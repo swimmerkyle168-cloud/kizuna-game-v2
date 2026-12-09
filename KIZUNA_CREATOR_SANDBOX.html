@@ -366,6 +366,104 @@
       flex-direction: column;
       gap: 10px;
     }
+    #driveSyncModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 110;
+    }
+    #driveSyncModal .modal-card {
+      width: 580px;
+    }
+    .drive-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .drive-progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    #driveProgressFill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-cyan);
+      transition: width 0.2s ease;
+    }
+    #driveScanSummary {
+      font-size: 11px;
+      color: var(--text-main);
+    }
+    #driveSyncStatus {
+      font-size: 11px;
+      color: #93c5fd;
+      min-height: 16px;
+    }
+    .gsi-material-button {
+      -moz-user-select: none;
+      -webkit-user-select: none;
+      -ms-user-select: none;
+      -webkit-appearance: none;
+      background-color: #ffffff;
+      background-image: none;
+      border: 1px solid #747775;
+      border-radius: 4px;
+      box-sizing: border-box;
+      color: #1f1f1f;
+      cursor: pointer;
+      font-family: 'Roboto', arial, sans-serif;
+      font-size: 13px;
+      height: 36px;
+      letter-spacing: 0.25px;
+      outline: none;
+      overflow: hidden;
+      padding: 0 12px;
+      position: relative;
+      text-align: center;
+      transition: background-color .218s, border-color .218s, box-shadow .218s;
+      vertical-align: middle;
+      white-space: nowrap;
+      width: auto;
+      max-width: 400px;
+      min-width: min-content;
+      display: inline-flex;
+      align-items: center;
+    }
+    .gsi-material-button:hover {
+      background-color: #f8fafc;
+      border-color: #38bdf8;
+    }
+    .gsi-material-button .gsi-material-button-content-wrapper {
+      display: flex;
+      align-items: center;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      height: 100%;
+      justify-content: space-between;
+      position: relative;
+      width: 100%;
+    }
+    .gsi-material-button .gsi-material-button-icon {
+      height: 18px;
+      margin-right: 10px;
+      min-width: 18px;
+      width: 18px;
+    }
+    .gsi-material-button .gsi-material-button-contents {
+      flex-grow: 1;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: top;
+    }
   </style>
 </head>
 <body>
@@ -446,6 +544,7 @@
       <button id="btnDebugToggle" aria-label="Toggle Debug Overlays">Debug: OFF</button>
       <button id="btnPlayerMarkerToggle" class="active" aria-label="Toggle Player Reference Marker">@ PLAYER: ON</button>
       <span id="badgeManifestParity" class="badge approved" title="Sandbox Manifest Hash === Runtime Export Hash === Production Ledger Hash">PARITY: VERIFIED</span>
+      <button id="btnOpenDriveSync" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
       <button id="btnToggleInspector" aria-label="Collapse or Expand Right Inspector">Inspector</button>
       <button id="btnOpenShortcuts" aria-label="Keyboard Shortcuts Help">?</button>
     </div>
@@ -530,6 +629,62 @@
       <div class="kv-row"><span class="kv-key">F</span><span class="kv-val">Cycle Scale Mode (Gameplay / Fit Attack / Fit Body / Review)</span></div>
       <div class="kv-row"><span class="kv-key">R</span><span class="kv-val">Reset Current Attack / Animation &amp; @ PLAYER</span></div>
       <div class="kv-row"><span class="kv-key">?</span><span class="kv-val">Toggle Shortcut Help</span></div>
+    </div>
+  </div>
+
+  <!-- GOOGLE DRIVE MISSING FILES SYNC MODAL -->
+  <div id="driveSyncModal" role="dialog" aria-modal="true" aria-label="Google Drive Sync">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:6px;">
+        <strong style="color:var(--accent-cyan);">GOOGLE DRIVE WORKSPACE SYNC (100 FILES / BATCH)</strong>
+        <button id="btnCloseDriveSync">Close</button>
+      </div>
+      <div class="drive-row" style="justify-content:space-between;">
+        <span id="driveAuthUser" style="color:var(--text-muted);font-size:11px;">Not signed in</span>
+        <div class="drive-row">
+          <button id="btnDriveGoogleSignIn" class="gsi-material-button" type="button">
+            <div class="gsi-material-button-state"></div>
+            <div class="gsi-material-button-content-wrapper">
+              <div class="gsi-material-button-icon">
+                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" style="display: block;">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                  <path fill="none" d="M0 0h48v48H0z"></path>
+                </svg>
+              </div>
+              <span class="gsi-material-button-contents">Sign in with Google</span>
+              <span style="display: none;">Sign in with Google</span>
+            </div>
+          </button>
+          <button id="btnDriveGoogleSignOut" type="button" style="display:none;">Sign out</button>
+        </div>
+      </div>
+
+      <div id="driveSyncControls" style="display:none;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:8px;">
+        <div class="drive-row">
+          <label for="txtDriveFolderQuery" style="font-size:10px;color:var(--text-muted);">Folder:</label>
+          <input id="txtDriveFolderQuery" type="text" value="kizuna 2" style="flex:1;" aria-label="Google Drive Folder Name" />
+          <button id="btnDriveFindFolder" type="button">Find Folder</button>
+        </div>
+        <div class="drive-row">
+          <select id="selDriveFolder" style="flex:1;" aria-label="Matched Drive Folders"></select>
+          <button id="btnDriveScanFolder" type="button">Scan Missing Files</button>
+        </div>
+        <div id="driveScanSummary">Select a folder and click "Scan Missing Files".</div>
+        <div class="drive-progress-track">
+          <div id="driveProgressFill"></div>
+        </div>
+        <div class="drive-row" style="justify-content:space-between;">
+          <span id="driveProgressText" style="font-size:10px;color:var(--text-muted);">0/0 processed</span>
+          <div class="drive-row">
+            <button id="btnDriveDownloadMissing" type="button" class="active" disabled>Download Missing (100/batch)</button>
+            <button id="btnDriveReloadSandbox" type="button" style="display:none;">Reload Sandbox</button>
+          </div>
+        </div>
+      </div>
+      <div id="driveSyncStatus">Connect Google Drive to scan your "kizuna 2" folder and download any missing files.</div>
     </div>
   </div>
 
@@ -10793,5 +10948,6 @@
     bootUnifiedSandbox();
   })();
   </script>
+  <script type="module" src="/sandbox/drive-sync.js"></script>
 </body>
 </html>
