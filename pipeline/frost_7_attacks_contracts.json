@@ -1,0 +1,1693 @@
+{
+  "schema_version": "1.2.0-kizuna-frost-attack-contracts",
+  "generated_at": "2026-12-07T01:14:54.388Z",
+  "boss_id": "frost",
+  "boss_display_name": "Frost",
+  "frost_pipeline_status": {
+    "body_and_core_pipeline": "READY_FOR_ROSTER_CALIBRATION_USE",
+    "a01_projectile": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+    "a02_projectile": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+    "a03_to_a07_effect_polish": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+    "a05_blizzard_hail_checkpoint": "DEVELOPMENT_CHECKPOINT_RETAINED_NOT_FINAL_UNTIL_CREATOR_REVIEW"
+  },
+  "shared_material_language": [
+    "crystalline_ice",
+    "pale_cyan",
+    "silver_blue",
+    "cold_white",
+    "deep_navy_structure",
+    "staff_based_casting",
+    "sharp_frost_facets",
+    "brittle_fracture",
+    "snow_and_rime",
+    "controlled_local_frost_lighting"
+  ],
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": 1,
+      "slot_code": "ATK 1",
+      "spreadsheet_key": "attack 1",
+      "attack_name": "Frost Bolt",
+      "excel_verbatim": "regular projectile takes 2 s to summon cause she materializes a frost bolt but when it hits it does dmg and slows",
+      "excel_record": {
+        "boss_id": "frost",
+        "attack_id": "A01",
+        "slot": "attack 1",
+        "current_attack_name": "Frost Bolt",
+        "excel_description_verbatim": "regular projectile takes 2 s to summon cause she materializes a frost bolt but when it hits it does dmg and slows",
+        "attack_class": "LINEAR_SINGLE_PROJECTILE",
+        "source": "CRYSTAL_STAFF -> STAFF_TIP",
+        "formation": "approx 2s summon/materialization from free-hand vapor into narrow STAFF_TIP crystal seed",
+        "load": "2.0s summon/materialization windup in Excel; torso coils & staff draws back",
+        "release": "single straight forward staff thrust releasing bolt from STAFF_TIP",
+        "telegraph_geometry": "narrow_linear_aim_corridor",
+        "projectile_count": 1,
+        "trajectory": "linear_toward_target",
+        "active_duration": "NOT_SPECIFIED_IN_EXCEL",
+        "contact": "concentrated frost puncture on single target hit",
+        "impact": "damage + slow status effect; compact crystal crack",
+        "status_effect": "SLOW",
+        "recovery": "short staff recoil and wrist settle",
+        "values_not_specified_in_excel": [
+          "damage_numeric",
+          "slow_pct",
+          "slow_duration_s",
+          "projectile_speed_px_s",
+          "range_px",
+          "hitbox_width_px",
+          "cooldown_s"
+        ]
+      },
+      "identity_contract": {
+        "attack_id": "A01",
+        "attack_name": "Frost Bolt",
+        "mechanical_authority": "kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 1",
+        "attack_class": "LINEAR_SINGLE_PROJECTILE",
+        "body_signature": "Compact precise single-target stance; torso coils -30deg then snaps +24deg toward target; right hand guides condensation into left staff grip",
+        "staff_signature": "VERBS: draw backward -> point -> thrust -> short recoil; left-hand one-handed spear grip tilted back then aligned horizontally forward",
+        "free_hand_signature": "Right free hand cups cryo vapor near chest then sweeps smoothly across to feed left staff arm",
+        "energy_source": "chest_core -> torso_upper -> shoulder_L -> upper_arm_L -> forearm_L -> left_hand -> staff_grip -> staff_shaft -> staff_crystal_core -> STAFF_TIP",
+        "accumulation_shape": "POINT_CONDENSATION (narrow razor crystal seed sharpens cleanly at STAFF_TIP)",
+        "accumulation_rhythm": "steady accelerating build over load frames 1..6 -> crisp snap saturation at aim-lock -> instant release at frame 7",
+        "release_socket": "STAFF_TIP",
+        "telegraph_signature": "Restrained narrow linear corridor on 2.5D floor plane during windup (clears cleanly upon F07 launch); zero large circle",
+        "projectile_or_active_signature": "12-part sculpted faceted crystalline lance aimed directly from STAFF_TIP to player target with 2.5D ground shadow + vertical cryo-drip height column below the flying bolt + short rear wake behind it",
+        "contact_signature": "Concentrated frost puncture pinpointing impact point with directional deceleration",
+        "impact_signature": "Compact multi-shard crystal crack + cold vapor puff (non-radial-bloom)",
+        "residue_signature": "Small localized floor/surface rime crystal patch that sublimates cleanly",
+        "recoil_signature": "Tight wrist and staff kickback (delta ~12deg) along firing axis",
+        "recovery_signature": "Quick crisp return from extended thrust back to balanced floating hover stance (3 frames)",
+        "uniqueness_reason": "Only compact single-hand pointed thrust releasing a narrow piercing crystal lance along a restrained narrow line."
+      },
+      "differentiation_vectors": {
+        "stance_code": "COMPACT_COIL_THRUST",
+        "staff_verb_tuple": [
+          "draw_backward",
+          "point",
+          "thrust"
+        ],
+        "staff_axis": "HORIZONTAL_FORWARD_THRUST",
+        "free_hand_role": "FEED_CONDENSATION_TO_STAFF",
+        "energy_topology": "POINT_CONDENSATION",
+        "telegraph_geometry": "NARROW_LINEAR_CORRIDOR",
+        "released_object_class": "NARROW_LANCE_PROJECTILE",
+        "impact_class": "COMPACT_PUNCTURE_CRACK",
+        "recovery_class": "SHORT_WRIST_SNAP",
+        "timing_profile": "COMPACT_2S_DIRECT"
+      },
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A01_BOLT",
+        "projectile_body_asset": "models/export/frost_projectile_family1_runtime.json#travel_frames",
+        "projectile_core_asset": "models/export/frost_projectile_family1_runtime.json#inner_energy_core",
+        "trail_asset": "models/export/frost_projectile_family1_runtime.json#trailOnly",
+        "release_frame": 7,
+        "collision_owner": "FROST_A01_BOLT",
+        "damage_owner": "FROST_A01_BOLT",
+        "status_effect_owner": "FROST_A01_BOLT",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A01",
+        "attack_name": "Frost Bolt",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 1",
+        "attack_class": "LINEAR_SINGLE_PROJECTILE",
+        "formation_origin": {
+          "type": "SOCKET",
+          "id": "STAFF_TIP",
+          "offset_rule": "EXACT_STAFF_TIP_CRYSTAL_APEX"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "torso_upper",
+          "shoulder_L",
+          "upper_arm_L",
+          "forearm_L",
+          "left_hand",
+          "staff_grip",
+          "staff_shaft",
+          "staff_crystal_core",
+          "STAFF_TIP"
+        ],
+        "release_socket": "STAFF_TIP",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "NARROW_LINEAR_CORRIDOR",
+          "origin": "STAFF_TIP_GROUND_PROJECTION",
+          "orientation": "BOSS_TO_TARGET_RAY",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 11
+        },
+        "active_asset_class": "NARROW_LANCE_PROJECTILE",
+        "trajectory": "LINEAR_TOWARD_TARGET",
+        "contact_point": "PROJECTILE_SPEARHEAD_TIP_OR_TERMINAL_RANGE",
+        "impact_class": "COMPACT_PUNCTURE_CRACK",
+        "residue_class": "LOCAL_RIME_CRYSTAL_PATCH",
+        "collision_owner": "FROST_A01_BOLT",
+        "damage_owner": "FROST_A01_BOLT",
+        "status_owner": "FROST_A01_BOLT",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_numeric",
+          "slow_pct",
+          "slow_duration_s",
+          "projectile_speed_px_s",
+          "range_px",
+          "hitbox_width_px",
+          "cooldown_s"
+        ]
+      },
+      "origin_debug_label": "SOCKET: STAFF_TIP",
+      "stage_lifetimes": {
+        "formationStart": 0,
+        "formationEnd": 6,
+        "releaseStart": 7,
+        "releaseEnd": 7,
+        "travelStart": 7,
+        "travelEnd": 11,
+        "activeStart": 7,
+        "activeEnd": 11,
+        "contactStart": 11,
+        "contactEnd": 12,
+        "residueStart": 12,
+        "residueEnd": 15
+      },
+      "visible_layers_by_stage": {
+        "INTENT": [
+          "FROST_BODY",
+          "STAFF_LOCAL_AURA",
+          "A01_LINEAR_TELEGRAPH_CORRIDOR"
+        ],
+        "FORMATION": [
+          "FROST_BODY",
+          "STAFF_TIP_BOLT_SEED",
+          "A01_LINEAR_TELEGRAPH_CORRIDOR"
+        ],
+        "LOAD": [
+          "FROST_BODY",
+          "STAFF_TIP_BOLT_CONDENSATION",
+          "A01_LINEAR_TELEGRAPH_CORRIDOR"
+        ],
+        "RELEASE": [
+          "FROST_BODY",
+          "STAFF_TIP_RELEASE_FLASH",
+          "FROST_A01_BOLT"
+        ],
+        "TRAVEL_OR_ACTIVE": [
+          "FROST_BODY",
+          "FROST_A01_BOLT",
+          "A01_ATTACHED_CRYSTAL_WAKE"
+        ],
+        "CONTACT": [
+          "FROST_BODY",
+          "A01_CONTACT_PUNCTURE_FLASH"
+        ],
+        "IMPACT": [
+          "FROST_BODY",
+          "A01_DIRECTIONAL_SHARD_CRACK"
+        ],
+        "RECOVERY": [
+          "FROST_BODY",
+          "A01_LOCAL_RIME_PATCH"
+        ],
+        "DISSIPATION": [
+          "FROST_BODY",
+          "A01_FADING_RIME_PATCH"
+        ]
+      },
+      "prohibited_layers": [
+        "FROST_SHARED_GHOST_SFX",
+        "LEGACY_TRAVEL_FALLBACK",
+        "SHARED_CASTING_SFX",
+        "TARGET_LINK_MARKER",
+        "ARENA_PRODUCTION_TEXT_LABEL"
+      ],
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "visual_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "creator_decision": "V2 BODY + ENHANCED MULTI-RING ENERGY ACCUMULATION + 25% SCALE BOLT (8x18c)",
+      "lock_state": "COLD_REVIEW_REV3",
+      "revision_status": "LOCAL_ART_REVISION_PROJECTILE_SCALE",
+      "prior_approval_history": "CREATOR_APPROVED_SUPERSEDED_BY_SCOPED_SCALE_REVISION",
+      "windup_signature": {
+        "body_silhouette_code": "COMPACT_FORWARD_AIM",
+        "staff_pose_code": "DIRECT_TARGET_AXIS",
+        "staff_motion_path": "RECOIL_BACK_SNAP_FORWARD",
+        "free_hand_role": "FUNNEL_POINT_CONDENSATION",
+        "energy_source": "STAFF_TIP",
+        "accumulation_origin": "STAFF_TIP_POINT",
+        "accumulation_geometry": "SINGLE_POINT_COMPRESSING",
+        "accumulation_direction": "INWARD_TO_POINT",
+        "accumulation_rhythm": "FAST_SINGLE_COMPRESSION",
+        "telegraph_onset": "NARROW_LANE_AIM",
+        "commitment_cue": "DIRECT_FORWARD_THRUST",
+        "first_unique_tick": 2,
+        "activation_tick": 7
+      }
+    },
+    {
+      "attack_id": "A02",
+      "slot": 2,
+      "slot_code": "ATK 2",
+      "spreadsheet_key": "attack 2",
+      "attack_name": "Frost Orb Shatter",
+      "excel_verbatim": "she takes time to summon a larger frost orb and she throws it at the player 2-3 s animation and when it reaches end range it explodes into shards of frost damaging and slowing",
+      "excel_record": {
+        "boss_id": "frost",
+        "attack_id": "A02",
+        "slot": "attack 2",
+        "current_attack_name": "Frost Orb Shatter",
+        "excel_description_verbatim": "she takes time to summon a larger frost orb and she throws it at the player 2-3 s animation and when it reaches end range it explodes into shards of frost damaging and slowing",
+        "attack_class": "HEAVY_CARRIER_ORB_WITH_END_SHATTER",
+        "source": "CRYSTAL_STAFF + FREE_HAND_CRADLE -> ORB_CORE_SOCKET",
+        "formation": "two-hand cradle shell layers grow around collapsing frost rings between staff crystal and free hand",
+        "load": "2-3s heavy summon/gather animation per Excel",
+        "release": "two-arm heavy forward heave/lob along carrier line",
+        "telegraph_geometry": "carrier_travel_lane_plus_endpoint_shatter_circle",
+        "projectile_count": "1 large orb -> multi-shard end shatter (exact shard count NOT_SPECIFIED_IN_EXCEL)",
+        "trajectory": "linear_carrier_to_end_range_then_radial_shatter",
+        "active_duration": "NOT_SPECIFIED_IN_EXCEL",
+        "contact": "carrier orb pressure contact or end-range detonation trigger",
+        "impact": "shell rupture exploding into frost shards damaging and slowing",
+        "status_effect": "DAMAGE_AND_SLOW",
+        "recovery": "heavy two-arm backswing & torso counterweight recovery",
+        "values_not_specified_in_excel": [
+          "damage_numeric",
+          "shard_count",
+          "end_range_px",
+          "shatter_radius_px",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "identity_contract": {
+        "attack_id": "A02",
+        "attack_name": "Frost Orb Shatter",
+        "mechanical_authority": "kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 2",
+        "attack_class": "HEAVY_CARRIER_ORB_WITH_END_SHATTER",
+        "body_signature": "Wide asymmetric two-hand cradling stance; torso leans backward counterweighting heavy pressurized orb held laterally",
+        "staff_signature": "VERBS: hold_diagonally -> brace -> heavy_sweep_lob -> heavy_follow_recoil; staff cradled laterally across front body",
+        "free_hand_signature": "Free hand cups the opposite hemisphere of the expanding pressurized orb, visibly bracing against outward shell expansion",
+        "energy_source": "chest_core -> dual_arms_and_staff_lateral -> imploding_rings -> expanding_pressurized_shell",
+        "accumulation_shape": "SHELL_GROWTH (imploding cryo rings compress into concentric layered crystalline orb with hairline pressure cracks)",
+        "accumulation_rhythm": "heavy surging 3-pulse inflation with visible fracture flicker before commit (2-3s)",
+        "release_socket": "STAFF_TIP",
+        "telegraph_signature": "Wide carrier lane clears on F07 launch while endpoint shatter danger circle holds through terminal rupture",
+        "projectile_or_active_signature": "Large faceted pressurized layered Frost Orb aimed directly from ORB_CENTRE to player target with 2.5D ground shadow + vertical cryo-drip height column beneath the orb + rear rime wake -> bursts into angular shatter shards",
+        "contact_signature": "Heavy concussive frost-shell compression before membrane failure",
+        "impact_signature": "Violent radial shell rupture firing directional crystalline shards + turbulent cold vapor plume",
+        "residue_signature": "Scattered angular ice chunks + radial shatter score marks fading on floor",
+        "recoil_signature": "Wide two-arm kickback; torso rocks backward, hover height dips briefly to absorb heave momentum",
+        "recovery_signature": "Slow weighted two-hand reset lowering staff back to neutral poise",
+        "uniqueness_reason": "Only heavy two-arm lateral cradle stance casting an unstable pressurized multi-layer orb that ruptures at end range."
+      },
+      "differentiation_vectors": {
+        "stance_code": "WIDE_LEANBACK_CRADLE",
+        "staff_verb_tuple": [
+          "brace",
+          "sweep",
+          "lob_recoil"
+        ],
+        "staff_axis": "DIAGONAL_LATERAL_CRADLE",
+        "free_hand_role": "BRACE_OPPOSITE_ORB_HEMISPHERE",
+        "energy_topology": "SHELL_GROWTH",
+        "telegraph_geometry": "CARRIER_LANE_PLUS_ENDPOINT_CIRCLE",
+        "released_object_class": "PRESSURIZED_LAYERED_ORB_SHATTER",
+        "impact_class": "RADIAL_SHELL_RUPTURE_SHARDS",
+        "recovery_class": "HEAVY_COUNTERWEIGHT_RESET",
+        "timing_profile": "HEAVY_2_5S_PRESSURIZED"
+      },
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A02_CARRIER_ORB",
+        "projectile_body_asset": "models/export/frost_projectile_family2_orb_runtime.json#travel_frames",
+        "projectile_core_asset": "embedded_glacial_core_and_cryo_eye",
+        "trail_asset": "embedded_rear_rime_wake",
+        "shatter_child_entity": "FROST_A02_SHATTER_SHARD (x8)",
+        "release_frame": 7,
+        "collision_owner": "FROST_A02_CARRIER_ORB",
+        "damage_owner": "FROST_A02_CARRIER_ORB",
+        "status_effect_owner": "FROST_A02_CARRIER_ORB",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK",
+        "frozen_visual_candidate": "FROST_A02_FACETED_ORB_VISUAL_CANDIDATE_V1"
+      },
+      "effect_interface": {
+        "attack_id": "A02",
+        "attack_name": "Frost Orb Shatter",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 2",
+        "attack_class": "HEAVY_CARRIER_ORB_WITH_END_SHATTER",
+        "formation_origin": {
+          "type": "SOCKET",
+          "id": "STAFF_TIP",
+          "offset_rule": "orbFormationCentre = STAFF_TIP + staffForwardVector * (0.48 * orbRadius)",
+          "bridge": "staff_crystal -> narrow_frost_bridge -> growing_orb_shell",
+          "frozen_visual_candidate": "FROST_A02_FACETED_ORB_VISUAL_CANDIDATE_V1"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L_and_shoulder_R",
+          "dual_forearms",
+          "staff_crystal_core_and_right_palm",
+          "imploding_compression_rings",
+          "TWO_HAND_CRADLE_FOCUS"
+        ],
+        "release_socket": "STAFF_TIP",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "CARRIER_LANE_PLUS_ENDPOINT_SHATTER_CIRCLE",
+          "origin": "TWO_HAND_CRADLE_GROUND_PROJECTION",
+          "orientation": "BOSS_TO_ENDPOINT_SHATTER_CENTER",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 12
+        },
+        "active_asset_class": "PRESSURIZED_LAYERED_ORB_SHATTER",
+        "trajectory": "LINEAR_CARRIER_TO_END_RANGE_THEN_8_RADIAL_SHARDS",
+        "contact_point": "CARRIER_ORB_MEMBRANE_OR_ENDPOINT_SHATTER_CENTER",
+        "impact_class": "RADIAL_SHELL_RUPTURE_8_SHARDS",
+        "residue_class": "SHATTER_CRATER_AND_ANGULAR_ICE_CHUNKS",
+        "collision_owner": "FROST_A02_CARRIER_ORB",
+        "damage_owner": "FROST_A02_CARRIER_ORB",
+        "status_owner": "FROST_A02_CARRIER_ORB",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_numeric",
+          "shard_count",
+          "end_range_px",
+          "shatter_radius_px",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "origin_debug_label": "SOCKET: STAFF_TIP",
+      "stage_lifetimes": {
+        "formationStart": 0,
+        "formationEnd": 6,
+        "releaseStart": 7,
+        "releaseEnd": 7,
+        "travelStart": 7,
+        "travelEnd": 11,
+        "activeStart": 7,
+        "activeEnd": 13,
+        "contactStart": 11,
+        "contactEnd": 11,
+        "residueStart": 13,
+        "residueEnd": 15
+      },
+      "visible_layers_by_stage": {
+        "INTENT": [
+          "FROST_BODY",
+          "STAFF_TIP_IGNITION",
+          "A02_CARRIER_LANE_AND_SHATTER_ZONE_TELEGRAPH"
+        ],
+        "FORMATION": [
+          "FROST_BODY",
+          "STAFF_TIP_FROST_BRIDGE",
+          "FROST_A02_GROWING_ORB_AT_STAFF_TIP",
+          "A02_CARRIER_LANE_AND_SHATTER_ZONE_TELEGRAPH"
+        ],
+        "LOAD": [
+          "FROST_BODY",
+          "STAFF_TIP_FROST_BRIDGE",
+          "FROST_A02_PRESSURIZED_ORB_AT_STAFF_TIP",
+          "A02_CARRIER_LANE_AND_SHATTER_ZONE_TELEGRAPH"
+        ],
+        "RELEASE": [
+          "FROST_BODY",
+          "STAFF_TIP_RELEASE_SNAP",
+          "FROST_A02_CARRIER_ORB"
+        ],
+        "TRAVEL_OR_ACTIVE": [
+          "FROST_BODY",
+          "FROST_A02_CARRIER_ORB",
+          "A02_ENDPOINT_SHATTER_ZONE_TELEGRAPH"
+        ],
+        "CONTACT": [
+          "FROST_BODY",
+          "A02_SHELL_RUPTURE_CORE_FLASH"
+        ],
+        "IMPACT": [
+          "FROST_BODY",
+          "FROST_A02_SHATTER_SHARDS_X8",
+          "A02_RUPTURE_VAPOR_RING"
+        ],
+        "RECOVERY": [
+          "FROST_BODY",
+          "A02_SHATTER_CRATER_RIME_RESIDUE"
+        ],
+        "DISSIPATION": [
+          "FROST_BODY",
+          "A02_FADING_FLOOR_RIME"
+        ]
+      },
+      "prohibited_layers": [
+        "FROST_SHARED_GHOST_SFX",
+        "LEGACY_TRAVEL_FALLBACK",
+        "SHARED_CASTING_SFX",
+        "TARGET_LINK_MARKER",
+        "ARENA_PRODUCTION_TEXT_LABEL"
+      ],
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "visual_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "creator_decision": "V2 BODY + APPROVED CARRIER ORB + 2X LARGER SHATTER AOE (4.0D / 128c / 360px)",
+      "lock_state": "COLD_REVIEW_REV3",
+      "carrier_orb_status": "CREATOR_APPROVED_CARRIER_ORB",
+      "revision_status": "LOCAL_ART_REVISION_SHATTER_AOE",
+      "windup_signature": {
+        "body_silhouette_code": "WIDE_TWO_HAND_CRADLE",
+        "staff_pose_code": "DIAGONAL_ORB_SUPPORT",
+        "staff_motion_path": "SLOW_ROTATIONAL_SWEEP",
+        "free_hand_role": "OPPOSITE_SHELL_COMPRESSION",
+        "energy_source": "STAFF_TIP_EXTENDED",
+        "accumulation_origin": "ORB_CENTRE",
+        "accumulation_geometry": "ROTATING_SHELL_ARCS_AND_CORE",
+        "accumulation_direction": "RADIAL_INWARD_PRESSURE",
+        "accumulation_rhythm": "SLOW_ROTATING_BUILD_WITH_PULSES",
+        "telegraph_onset": "CARRIER_LANE_AND_ENDPOINT_SHATTER",
+        "commitment_cue": "ORB_PEAK_PRESSURE_CRACK",
+        "first_unique_tick": 3,
+        "activation_tick": 10
+      }
+    },
+    {
+      "attack_id": "A03",
+      "slot": 3,
+      "slot_code": "ATK 3",
+      "spreadsheet_key": "attack 3",
+      "attack_name": "Solid Frost Ring",
+      "excel_verbatim": "she has a solid frost ring around her ppl who hit are slowed and dmgd",
+      "excel_record": {
+        "boss_id": "frost",
+        "attack_id": "A03",
+        "slot": "attack 3",
+        "current_attack_name": "Solid Frost Ring",
+        "excel_description_verbatim": "she has a solid frost ring around her ppl who hit are slowed and dmgd",
+        "attack_class": "SELF_CENTERED_PERSISTENT_RING_AURA",
+        "source": "CRYSTAL_STAFF_BASE + BODY_CORE -> RADIAL_FLOOR_RING",
+        "formation": "energy drops vertically down upright staff into floor below Frost and expands radially into solid frost ridge wall",
+        "load": "NOT_SPECIFIED_IN_EXCEL",
+        "release": "staff base anchors vertically at center while free hand sweeps 360 perimeter lock",
+        "telegraph_geometry": "self_centered_radial_ring_around_frost",
+        "projectile_count": 0,
+        "trajectory": "stationary_self_centered_perimeter",
+        "active_duration": "NOT_SPECIFIED_IN_EXCEL",
+        "contact": "local frost burst & slow on target touching ring perimeter",
+        "impact": "local ring crack + slowdown on perimeter contact",
+        "status_effect": "DAMAGE_AND_SLOW_ON_CONTACT",
+        "recovery": "central braced stance held until ring crystallizes and settles",
+        "values_not_specified_in_excel": [
+          "ring_radius_px",
+          "ring_thickness_px",
+          "duration_s",
+          "damage_numeric",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "identity_contract": {
+        "attack_id": "A03",
+        "attack_name": "Solid Frost Ring",
+        "mechanical_authority": "kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 3",
+        "attack_class": "SELF_CENTERED_PERSISTENT_RING_AURA",
+        "body_signature": "Planted central territorial stance; head upright, dress panels & snowflake cape flare radially downward in shockwave symmetry",
+        "staff_signature": "VERBS: hold_vertically -> plant -> stabilize; staff stays strictly vertical at Frost center axis rather than aiming at player",
+        "free_hand_signature": "Free hand sweeps in a horizontal 360-degree blessing/lock arc around torso waist level",
+        "energy_source": "chest_core -> vertical_staff_shaft -> staff_butt_anchor -> floor_radial_ripple -> perimeter_ridges",
+        "accumulation_shape": "RING_FORMATION (concentric radial ground wave solidifying into jagged frost perimeter around Frost)",
+        "accumulation_rhythm": "downward center pulse followed by smooth radial outward crystallization lock",
+        "release_socket": "SELF_GROUND_RING_ORIGIN",
+        "telegraph_signature": "Self-centered solid frost annulus around Frost (WARNING inner/outer dashes -> LOCKED jagged ridge line -> ACTIVE crystalline wall -> EXPIRED fractured rime)",
+        "projectile_or_active_signature": "Continuous floor-integrated jagged crystalline frost ring surrounding Frost (ZERO detached projectile)",
+        "contact_signature": "Localized spiky frost burst & contact flash strictly at point where target touches perimeter",
+        "impact_signature": "Local perimeter chip crack + slowing cold mist along touched arc segment (NOT full-ring explosion)",
+        "residue_signature": "Fading circular frost rime & broken crystal teeth tracing former perimeter",
+        "recoil_signature": "Subtle vertical settling compression downward along staff axis",
+        "recovery_signature": "Controlled central release lifting staff slightly off vertical center anchor once perimeter stabilizes",
+        "uniqueness_reason": "Only defensive self-centered vertical-staff radial territorial ring with zero launched projectile."
+      },
+      "differentiation_vectors": {
+        "stance_code": "CENTRAL_PLANTED_SYMMETRIC",
+        "staff_verb_tuple": [
+          "hold_vertically",
+          "plant",
+          "stabilize"
+        ],
+        "staff_axis": "VERTICAL_CENTER_PLUMB",
+        "free_hand_role": "SWEEP_360_PERIMETER_ARC",
+        "energy_topology": "RING_FORMATION",
+        "telegraph_geometry": "SELF_CENTERED_SOLID_RING",
+        "released_object_class": "PERSISTENT_SELF_FLOOR_RING",
+        "impact_class": "LOCAL_PERIMETER_CONTACT_BURST",
+        "recovery_class": "BRACED_CENTER_UNPLANT",
+        "timing_profile": "TERRITORIAL_RADIAL_LOCK"
+      },
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "NONE_SELF_FLOOR_RING",
+        "projectile_body_asset": "ROSTER_REVIEW.html#self_ring_ascii",
+        "projectile_core_asset": "NONE",
+        "trail_asset": "NONE",
+        "release_frame": 7,
+        "collision_owner": "FROST_A03_SELF_RING",
+        "damage_owner": "FROST_A03_SELF_RING",
+        "status_effect_owner": "FROST_A03_SELF_RING",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A03",
+        "attack_name": "Solid Frost Ring",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 3",
+        "attack_class": "SELF_CENTERED_PERSISTENT_RING_AURA",
+        "formation_origin": {
+          "type": "GROUND",
+          "id": "SELF_GROUND_RING_ORIGIN",
+          "offset_rule": "BOSS_GROUND_ANCHOR_CONCENTRIC"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L",
+          "left_hand",
+          "vertical_staff_shaft",
+          "staff_butt_anchor",
+          "SELF_GROUND_RING_ORIGIN",
+          "radial_perimeter_ridges"
+        ],
+        "release_socket": "SELF_GROUND_RING_ORIGIN",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "SELF_CENTERED_SOLID_ANNULUS_RING",
+          "origin": "BOSS_GROUND_ANCHOR",
+          "orientation": "RADIAL_360_SYMMETRIC",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 13
+        },
+        "active_asset_class": "PERSISTENT_SELF_FLOOR_RING",
+        "trajectory": "STATIONARY_SELF_CENTERED_PERIMETER",
+        "contact_point": "RING_PERIMETER_ARC_TOUCH_POINT",
+        "impact_class": "LOCAL_PERIMETER_CONTACT_BURST",
+        "residue_class": "CIRCULAR_RIME_AND_BROKEN_CRYSTAL_TEETH",
+        "collision_owner": "FROST_A03_SELF_RING",
+        "damage_owner": "FROST_A03_SELF_RING",
+        "status_owner": "FROST_A03_SELF_RING",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "ring_radius_px",
+          "ring_thickness_px",
+          "duration_s",
+          "damage_numeric",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "origin_debug_label": "GROUND: SELF_GROUND_RING_ORIGIN",
+      "stage_lifetimes": {
+        "formationStart": 0,
+        "formationEnd": 5,
+        "releaseStart": 6,
+        "releaseEnd": 6,
+        "travelStart": -1,
+        "travelEnd": -1,
+        "activeStart": 6,
+        "activeEnd": 12,
+        "contactStart": 9,
+        "contactEnd": 11,
+        "residueStart": 12,
+        "residueEnd": 15
+      },
+      "visible_layers_by_stage": {
+        "INTENT": [
+          "FROST_BODY",
+          "A03_SELF_RING_TELEGRAPH"
+        ],
+        "FORMATION": [
+          "FROST_BODY",
+          "VERTICAL_STAFF_GROUND_PULSE",
+          "A03_SELF_RING_TELEGRAPH"
+        ],
+        "LOAD": [
+          "FROST_BODY",
+          "RADIAL_FLOOR_FROST_WAVE",
+          "A03_SELF_RING_TELEGRAPH"
+        ],
+        "RELEASE": [
+          "FROST_BODY",
+          "FROST_A03_SELF_RING"
+        ],
+        "TRAVEL_OR_ACTIVE": [
+          "FROST_BODY",
+          "FROST_A03_SELF_RING"
+        ],
+        "CONTACT": [
+          "FROST_BODY",
+          "FROST_A03_SELF_RING",
+          "A03_PERIMETER_CONTACT_CHIP_BURST"
+        ],
+        "IMPACT": [
+          "FROST_BODY",
+          "FROST_A03_SELF_RING",
+          "A03_LOCAL_SLOW_MIST"
+        ],
+        "RECOVERY": [
+          "FROST_BODY",
+          "A03_RING_RIME_TEETH_RESIDUE"
+        ],
+        "DISSIPATION": [
+          "FROST_BODY",
+          "A03_FADING_RING_SCAR"
+        ]
+      },
+      "prohibited_layers": [
+        "FROST_SHARED_GHOST_SFX",
+        "LEGACY_TRAVEL_FALLBACK",
+        "SHARED_CASTING_SFX",
+        "TARGET_LINK_MARKER",
+        "ARENA_PRODUCTION_TEXT_LABEL"
+      ],
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "visual_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "creator_decision": "V2 BODY + 2X LARGER FLOOR NOVA AOE (400 / 480 / 560px)",
+      "range_status": "TEMPORARY_NONAUTHORITATIVE_RANGE",
+      "lock_state": "COLD_REVIEW_REV3",
+      "windup_signature": {
+        "body_silhouette_code": "LOWERED_GROUND_BRACE",
+        "staff_pose_code": "FLOOR_DIRECTED_VERTICAL",
+        "staff_motion_path": "VERTICAL_PLANT_INTO_FLOOR",
+        "free_hand_role": "LATERAL_OUTWARD_SWEEP",
+        "energy_source": "CHEST_TO_FLOOR_CONDUIT",
+        "accumulation_origin": "SELF_GROUND_RING_ORIGIN",
+        "accumulation_geometry": "RADIAL_FLOOR_VEINS_AND_SEED",
+        "accumulation_direction": "OUTWARD_FROM_CENTRE",
+        "accumulation_rhythm": "DOWNWARD_PULSE_ACCELERATING_SPREAD",
+        "telegraph_onset": "INNER_FLOOR_SEED_AND_VEINS",
+        "commitment_cue": "FLOOR_IMPACT_AND_NOVA_SURGE",
+        "first_unique_tick": 2,
+        "activation_tick": 7
+      }
+    },
+    {
+      "attack_id": "A04",
+      "slot": 4,
+      "slot_code": "ATK 4",
+      "spreadsheet_key": "attack 4",
+      "attack_name": "Three-Gap Ice Barrier",
+      "excel_verbatim": "she creates ice circle around the player with 3 large openings for the player to run through if hit the ice barrier they bounce back and are slowed",
+      "excel_record": {
+        "boss_id": "frost",
+        "attack_id": "A04",
+        "slot": "attack 4",
+        "current_attack_name": "Three-Gap Ice Barrier",
+        "excel_description_verbatim": "she creates ice circle around the player with 3 large openings for the player to run through if hit the ice barrier they bounce back and are slowed",
+        "attack_class": "REMOTE_PLAYER_CENTERED_SEGMENTED_WALL",
+        "source": "CRYSTAL_STAFF_TIP -> REMOTE_PLAYER_FLOOR_INSCRIPTION",
+        "formation": "energy traces remote circle around player while 3 deliberate interruption gaps remain uncharged",
+        "load": "NOT_SPECIFIED_IN_EXCEL",
+        "release": "three segmented crystalline ice walls erupt sequentially/wave around player leaving 3 large open escape gaps",
+        "telegraph_geometry": "player_centered_ring_with_3_large_clear_openings",
+        "projectile_count": 0,
+        "trajectory": "stationary_remote_cage_around_player_position",
+        "active_duration": "NOT_SPECIFIED_IN_EXCEL",
+        "contact": "bounce-back knockback + slow when player collides with solid wall segments (gaps pass safely)",
+        "impact": "localized ice-wall fracture chips + directional rebound vector away from wall normal",
+        "status_effect": "BOUNCE_BACK_AND_SLOW",
+        "recovery": "staff lowers only after all three wall arcs lock into ice",
+        "values_not_specified_in_excel": [
+          "cage_radius_px",
+          "gap_arc_deg",
+          "wall_height_px",
+          "duration_s",
+          "knockback_force",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "identity_contract": {
+        "attack_id": "A04",
+        "attack_name": "Three-Gap Ice Barrier",
+        "mechanical_authority": "kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 4",
+        "attack_class": "REMOTE_PLAYER_CENTERED_SEGMENTED_WALL",
+        "body_signature": "Remote commanding architect stance; torso stays upright & angled toward player arena zone while remaining strictly outside the cage",
+        "staff_signature": "VERBS: trace -> conduct -> lock; staff held forward like a conductor baton tracing three discrete circular arcs remotely over the player zone",
+        "free_hand_signature": "Free hand executes three crisp vertical slicing/interrupting chops corresponding directly to the 3 carved escape openings",
+        "energy_source": "chest_core -> arm_L -> staff_tip -> remote_air_arc -> player_floor_inscription_3_arcs",
+        "accumulation_shape": "FLOOR_INSCRIPTION (energy inscribes 3 separated arcs around player with 3 visibly dark void openings)",
+        "accumulation_rhythm": "architectural trace -> 3 crisp interruption beats -> sequential upward crystal wall rise",
+        "release_socket": "REMOTE_PLAYER_FLOOR_PERIMETER",
+        "telegraph_signature": "Player-centered segmented ring showing 3 thick danger wall arcs separated by 3 wide unobstructed safe escape gaps across WARNING & ACTIVE states",
+        "projectile_or_active_signature": "Three thick sculpted faceted crystal ice-wall barricade arcs erected on floor plane around player; zero wall voxels inside gaps",
+        "contact_signature": "Solid crystal collision compression with crisp directional bounce arrow/rebound cue along normal",
+        "impact_signature": "Localized wall surface chip spray & compression ring (NO radial explosion)",
+        "residue_signature": "Crumbled triangular crystal wall bases marking where the 3 barriers stood",
+        "recoil_signature": "Crisp conductor lock-down flick once third wall locks",
+        "recovery_signature": "Staff lowers only after barrier construction finishes locking",
+        "uniqueness_reason": "Only remote player-targeted architectural conductor cast carving 3 explicit escape openings."
+      },
+      "differentiation_vectors": {
+        "stance_code": "REMOTE_COMMAND_CONDUCTOR",
+        "staff_verb_tuple": [
+          "trace",
+          "conduct",
+          "lock"
+        ],
+        "staff_axis": "ELEVATED_CONDUCTOR_ARC",
+        "free_hand_role": "THREE_CARVING_GAP_CUTS",
+        "energy_topology": "FLOOR_INSCRIPTION",
+        "telegraph_geometry": "PLAYER_CENTERED_3GAP_SEGMENTS",
+        "released_object_class": "SEGMENTED_3GAP_ICE_WALLS",
+        "impact_class": "WALL_COLLISION_REBOUND_CHIPS",
+        "recovery_class": "POST_LOCK_STAFF_LOWER",
+        "timing_profile": "ARCHITECTURAL_3_CUT_CADENCE"
+      },
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "NONE_3GAP_ICE_WALLS",
+        "projectile_body_asset": "ROSTER_REVIEW.html#3gap_wall_ascii",
+        "projectile_core_asset": "NONE",
+        "trail_asset": "NONE",
+        "release_frame": 7,
+        "collision_owner": "FROST_A04_WALL_SEGMENTS",
+        "damage_owner": "FROST_A04_WALL_SEGMENTS",
+        "status_effect_owner": "FROST_A04_WALL_SEGMENTS",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A04",
+        "attack_name": "Three-Gap Ice Barrier",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 4",
+        "attack_class": "REMOTE_PLAYER_CENTERED_SEGMENTED_WALL",
+        "formation_origin": {
+          "type": "TARGET",
+          "id": "REMOTE_PLAYER_FLOOR_PERIMETER",
+          "offset_rule": "TARGET_CENTERED_3_ARC_PERIMETER"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L",
+          "left_hand",
+          "STAFF_TIP",
+          "remote_conductor_arc",
+          "REMOTE_PLAYER_FLOOR_PERIMETER"
+        ],
+        "release_socket": "REMOTE_PLAYER_FLOOR_PERIMETER",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "PLAYER_CENTERED_3_WALL_ARCS_WITH_3_ESCAPE_GAPS",
+          "origin": "TARGET_GROUND_POSITION_AT_CAST",
+          "orientation": "THREE_120DEG_SEGMENTED_ARCS",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 13
+        },
+        "active_asset_class": "SEGMENTED_3GAP_ICE_WALLS",
+        "trajectory": "STATIONARY_REMOTE_CAGE_AROUND_TARGET",
+        "contact_point": "SOLID_WALL_ARC_SURFACE_NORMAL",
+        "impact_class": "WALL_COLLISION_REBOUND_CHIPS",
+        "residue_class": "CRUMBLED_TRIANGULAR_WALL_BASES",
+        "collision_owner": "FROST_A04_WALL_SEGMENTS",
+        "damage_owner": "FROST_A04_WALL_SEGMENTS",
+        "status_owner": "FROST_A04_WALL_SEGMENTS",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "cage_radius_px",
+          "gap_arc_deg",
+          "wall_height_px",
+          "duration_s",
+          "knockback_force",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "origin_debug_label": "TARGET: PLAYER_PERIMETER",
+      "stage_lifetimes": {
+        "formationStart": 0,
+        "formationEnd": 5,
+        "releaseStart": 6,
+        "releaseEnd": 6,
+        "travelStart": -1,
+        "travelEnd": -1,
+        "activeStart": 6,
+        "activeEnd": 12,
+        "contactStart": 9,
+        "contactEnd": 11,
+        "residueStart": 12,
+        "residueEnd": 15
+      },
+      "visible_layers_by_stage": {
+        "INTENT": [
+          "FROST_BODY",
+          "A04_THREE_GAP_FLOOR_INSCRIPTION_TELEGRAPH"
+        ],
+        "FORMATION": [
+          "FROST_BODY",
+          "A04_THREE_GAP_FLOOR_INSCRIPTION_TELEGRAPH"
+        ],
+        "LOAD": [
+          "FROST_BODY",
+          "A04_THREE_GAP_CRYSTAL_SPROUT",
+          "A04_THREE_GAP_FLOOR_INSCRIPTION_TELEGRAPH"
+        ],
+        "RELEASE": [
+          "FROST_BODY",
+          "FROST_A04_WALL_SEGMENTS_X3"
+        ],
+        "TRAVEL_OR_ACTIVE": [
+          "FROST_BODY",
+          "FROST_A04_WALL_SEGMENTS_X3"
+        ],
+        "CONTACT": [
+          "FROST_BODY",
+          "FROST_A04_WALL_SEGMENTS_X3",
+          "A04_WALL_REBOUND_CONTACT_FLASH"
+        ],
+        "IMPACT": [
+          "FROST_BODY",
+          "FROST_A04_WALL_SEGMENTS_X3",
+          "A04_WALL_SURFACE_CHIP_SPRAY"
+        ],
+        "RECOVERY": [
+          "FROST_BODY",
+          "A04_CRUMBLED_WALL_BASE_RESIDUE"
+        ],
+        "DISSIPATION": [
+          "FROST_BODY",
+          "A04_FADING_PERIMETER_RIME"
+        ]
+      },
+      "prohibited_layers": [
+        "FROST_SHARED_GHOST_SFX",
+        "LEGACY_TRAVEL_FALLBACK",
+        "SHARED_CASTING_SFX",
+        "TARGET_LINK_MARKER",
+        "ARENA_PRODUCTION_TEXT_LABEL"
+      ],
+      "status": "CREATOR_ACCEPTED_CURRENT_DIRECTION",
+      "visual_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "creator_decision": "V2 BODY + TALLER 3-GAP ICE BARRIER (> REAL GAME PLAYER SPRITE HEIGHT 64/88)",
+      "lock_state": "COLD_REVIEW_REV3",
+      "windup_signature": {
+        "body_silhouette_code": "REMOTE_CONDUCTING_STANCE",
+        "staff_pose_code": "CIRCULAR_TRACING_STAFF",
+        "staff_motion_path": "THREE_BEAT_INTERRUPTED_SWEEP",
+        "free_hand_role": "THREE_GAP_SEPARATING_GESTURES",
+        "energy_source": "REMOTE_STAFF_LINK",
+        "accumulation_origin": "PLAYER_PERIMETER_RING",
+        "accumulation_geometry": "THREE_GAP_SEGMENTED_WALLS",
+        "accumulation_direction": "CIRCUMFERENTIAL_INTRUSION",
+        "accumulation_rhythm": "LINK_PULSE_PLUS_THREE_GAP_BEATS",
+        "telegraph_onset": "PLAYER_CENTRED_PERIMETER_WITH_GAPS",
+        "commitment_cue": "WALL_LOCK_AND_GAP_CLEARANCE",
+        "first_unique_tick": 4,
+        "activation_tick": 8
+      }
+    },
+    {
+      "attack_id": "A05",
+      "slot": 5,
+      "slot_code": "SIG 1",
+      "spreadsheet_key": "signature attack1",
+      "attack_name": "Blizzard Hail",
+      "excel_verbatim": "she casts an aoe telegraph for 5 s and a blizzard of frost hail come down for 3-4 s she has to be still while doin this and she is channelling",
+      "excel_record": {
+        "boss_id": "frost",
+        "attack_id": "A05",
+        "slot": "signature attack1",
+        "current_attack_name": "Blizzard Hail",
+        "excel_description_verbatim": "she casts an aoe telegraph for 5 s and a blizzard of frost hail come down for 3-4 s she has to be still while doin this and she is channelling",
+        "attack_class": "SUSTAINED_CHANNEL_OVERHEAD_AOE_HAIL",
+        "source": "OVERHEAD_RAISED_STAFF -> CANOPY_STORM_CLOUD -> MULTI_HAIL_DROPS",
+        "formation": "energy rises vertically through Frost & raised overhead staff into atmospheric frost canopy before first hail drop",
+        "load": "Snappy non-channeling windup (F01-F04) locks storm at cast coordinates",
+        "release": "Non-channeling overhead blizzard cloud locks at cast target and rains vertical icicle hail autonomously for 10.0s while Frost performs other attacks",
+        "telegraph_geometry": "windup_floor_zone_cleared_on_launch_then_10s_locked_blizzard_shadow_ticks",
+        "projectile_count": "multiple falling hail objects with varied drop timing (exact count NOT_SPECIFIED_IN_EXCEL)",
+        "trajectory": "vertical_overhead_storm_fall_into_10s_locked_zone",
+        "active_duration": "10.0s autonomous non-channeling locked storm",
+        "contact": "individual hail stone vertical impact on ground/target",
+        "impact": "brittle shard splash + rime accumulation per hail drop",
+        "status_effect": "AOE_DAMAGE_SUSTAINED_10S",
+        "recovery": "crisp non-channeling cast release freeing Frost immediately while 10s blizzard continues",
+        "values_not_specified_in_excel": [
+          "aoe_radius_px",
+          "hail_count_per_sec",
+          "damage_per_hit",
+          "cooldown_s"
+        ]
+      },
+      "identity_contract": {
+        "attack_id": "A05",
+        "attack_name": "Blizzard Hail",
+        "mechanical_authority": "kizuna_bosses_27_rows_cc7f40f1.json#row2.signature attack1",
+        "attack_class": "NON_CHANNELING_LOCKED_10S_BLIZZARD",
+        "body_signature": "Brief high-cast skyward invocation freeing Frost cleanly into idle/follow-up attacks while the 10s storm persists at target",
+        "staff_signature": "VERBS: lift -> snap_cast_skyward -> immediate_release; non-channeling",
+        "free_hand_signature": "Right hand snaps upward to anchor canopy storm cloud at target position",
+        "energy_source": "chest_core -> both_arms -> vertical_overhead_staff -> locked_sky_storm_canopy -> descending_hail_nuclei",
+        "accumulation_shape": "VERTICAL_CAST_LOCK (brief upward burst anchors autonomous 10s overhead storm cloud over cast position)",
+        "accumulation_rhythm": "crisp windup -> lock -> autonomous 10.0s falling hail storm across follow-up boss attacks",
+        "release_socket": "OVERHEAD_CANOPY_CLOUD",
+        "telegraph_signature": "Windup floor ellipse clears when storm locks, leaving individual falling hail ground shadows and vertical descent drip columns",
+        "projectile_or_active_signature": "Staggered sculpted crystalline hail spears falling vertically with 2.5D ground shadows and vertical drip trails inside an autonomous 10.0s locked canopy",
+        "contact_signature": "Vertical downward hail pierce into floor shadow marker",
+        "impact_signature": "Brittle horizontal floor ice splash & crisp tiny crystal fragments on each drop",
+        "residue_signature": "Accumulating layered frost crust and drifting sub-zero ground vapor across 10s storm zone",
+        "recoil_signature": "Crisp skyward release snap freeing Frost immediately",
+        "recovery_signature": "Quick return to combat stance while 10s storm continues autonomously",
+        "uniqueness_reason": "Only non-channeling 10-second locked sky blizzard raining vertical hail autonomously across Frost follow-up attacks."
+      },
+      "differentiation_vectors": {
+        "stance_code": "STATIONARY_OVERHEAD_CHANNEL",
+        "staff_verb_tuple": [
+          "lift",
+          "brace_overhead",
+          "channel_hold"
+        ],
+        "staff_axis": "OVERHEAD_VERTICAL_CONDUIT",
+        "free_hand_role": "TWO_HAND_SHAFT_CONDUIT_LOCK",
+        "energy_topology": "VERTICAL_CHANNEL",
+        "telegraph_geometry": "BROAD_ELLIPSE_STORM_ZONE_WITH_HAIL_TICKS",
+        "released_object_class": "FALLING_HAIL_SWARM_AND_CANOPY",
+        "impact_class": "VERTICAL_FLOOR_ICE_SPLASH",
+        "recovery_class": "LONG_FATIGUE_CHANNEL_DROP",
+        "timing_profile": "SUSTAINED_5S_TELE_4S_CHANNEL"
+      },
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A05_HAIL",
+        "projectile_body_asset": "ROSTER_REVIEW.html#canonical_hail_drop",
+        "projectile_core_asset": "OVERHEAD_STORM_CANOPY",
+        "trail_asset": "FLOOR_RIME_RESIDUE",
+        "release_frame": 7,
+        "collision_owner": "FROST_A05_HAIL",
+        "damage_owner": "FROST_A05_HAIL",
+        "status_effect_owner": "FROST_A05_HAIL",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A05",
+        "attack_name": "Blizzard Hail",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.signature attack1",
+        "attack_class": "SUSTAINED_CHANNEL_OVERHEAD_AOE_HAIL",
+        "formation_origin": {
+          "type": "WORLD",
+          "id": "OVERHEAD_CANOPY_CLOUD",
+          "offset_rule": "ELEVATED_CANOPY_ABOVE_ELLIPTICAL_TARGET_ZONE"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "both_arms_overhead",
+          "vertical_overhead_staff_shaft",
+          "STAFF_TIP",
+          "OVERHEAD_CANOPY_CLOUD",
+          "staggered_descending_hail_nuclei"
+        ],
+        "release_socket": "OVERHEAD_CANOPY_CLOUD",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "BROAD_ELLIPSE_STORM_ZONE_WITH_STAGGERED_HAIL_TICKS",
+          "origin": "TARGET_ZONE_GROUND_CENTER",
+          "orientation": "VERTICAL_CANOPY_TO_ELLIPTICAL_FLOOR",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 14
+        },
+        "active_asset_class": "FALLING_HAIL_SWARM_AND_CANOPY",
+        "trajectory": "VERTICAL_OVERHEAD_CANOPY_DROP_INTO_ELLIPSE",
+        "contact_point": "INDIVIDUAL_HAIL_DROP_FLOOR_MARKER",
+        "impact_class": "VERTICAL_FLOOR_ICE_SPLASH",
+        "residue_class": "LAYERED_FROST_RIME_CRUST",
+        "collision_owner": "FROST_A05_HAIL",
+        "damage_owner": "FROST_A05_HAIL",
+        "status_owner": "FROST_A05_HAIL",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "aoe_radius_px",
+          "hail_count_per_sec",
+          "damage_per_hit",
+          "cooldown_s"
+        ]
+      },
+      "origin_debug_label": "WORLD: OVERHEAD_CANOPY",
+      "stage_lifetimes": {
+        "formationStart": 0,
+        "formationEnd": 5,
+        "releaseStart": 6,
+        "releaseEnd": 6,
+        "travelStart": 6,
+        "travelEnd": 12,
+        "activeStart": 6,
+        "activeEnd": 12,
+        "contactStart": 8,
+        "contactEnd": 12,
+        "residueStart": 12,
+        "residueEnd": 15
+      },
+      "visible_layers_by_stage": {
+        "INTENT": [
+          "FROST_BODY",
+          "OVERHEAD_STAFF_COLUMN",
+          "A05_BLIZZARD_ELLIPSE_TELEGRAPH"
+        ],
+        "FORMATION": [
+          "FROST_BODY",
+          "OVERHEAD_STORM_CANOPY_CLOUD",
+          "A05_BLIZZARD_ELLIPSE_TELEGRAPH"
+        ],
+        "LOAD": [
+          "FROST_BODY",
+          "OVERHEAD_STORM_CANOPY_CLOUD",
+          "A05_HAIL_NUCLEI_HIGH_ALTITUDE",
+          "A05_GROUND_PROJECTION_MARKERS"
+        ],
+        "RELEASE": [
+          "FROST_BODY",
+          "OVERHEAD_STORM_CANOPY_CLOUD",
+          "FROST_A05_DESCENDING_HAIL_STAGGERED",
+          "A05_GROUND_PROJECTION_MARKERS"
+        ],
+        "TRAVEL_OR_ACTIVE": [
+          "FROST_BODY",
+          "OVERHEAD_STORM_CANOPY_CLOUD",
+          "FROST_A05_DESCENDING_HAIL_STAGGERED",
+          "A05_GROUND_PROJECTION_MARKERS"
+        ],
+        "CONTACT": [
+          "FROST_BODY",
+          "FROST_A05_DESCENDING_HAIL_STAGGERED",
+          "A05_GROUND_CONTACT_FLASH"
+        ],
+        "IMPACT": [
+          "FROST_BODY",
+          "A05_ANGULAR_SHARD_BURST",
+          "A05_ACCUMULATING_RIME_CRUST"
+        ],
+        "RECOVERY": [
+          "FROST_BODY",
+          "A05_SETTLED_FROST_RIME_BED"
+        ],
+        "DISSIPATION": [
+          "FROST_BODY",
+          "A05_SUBLIMATING_GROUND_VAPOR"
+        ]
+      },
+      "prohibited_layers": [
+        "FROST_SHARED_GHOST_SFX",
+        "LEGACY_TRAVEL_FALLBACK",
+        "SHARED_CASTING_SFX",
+        "TARGET_LINK_MARKER",
+        "ARENA_PRODUCTION_TEXT_LABEL"
+      ],
+      "status": "CREATOR_APPROVED_VISUAL_DIRECTION",
+      "visual_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "creator_decision": "V2 BODY + DIABLO 2 BLIZZARD STYLE (1.5X BOSS-HEIGHT CLOUDS + FALLING ICICLE LANCES + SWIRLING SNOW + FLOOR SHATTERS)",
+      "lock_state": "COLD_REVIEW_REV4",
+      "windup_signature": {
+        "body_silhouette_code": "TALL_UPWARD_CHANNEL",
+        "staff_pose_code": "VERTICAL_CANOPY_SUPPORT",
+        "staff_motion_path": "REPEATED_RISING_PULSES",
+        "free_hand_role": "CANOPY_TIMING_AND_WAVE_CONDUCT",
+        "energy_source": "CHEST_STAFF_CANOPY_CONDUIT",
+        "accumulation_origin": "OVERHEAD_STORM_CANOPY",
+        "accumulation_geometry": "THREE_LAYER_CLOUD_AND_NODES",
+        "accumulation_direction": "VERTICAL_DOWNWARD_DESCENT",
+        "accumulation_rhythm": "LONG_SUSTAINED_RISE_WITH_OSCILLATION",
+        "telegraph_onset": "BROAD_FLOOR_ELLIPSE_AND_HIGH_CLOUD",
+        "commitment_cue": "HAIL_FIRST_DESCENT",
+        "first_unique_tick": 3,
+        "activation_tick": 6
+      }
+    },
+    {
+      "attack_id": "A06",
+      "slot": 6,
+      "slot_code": "SIG 5",
+      "spreadsheet_key": "signature attack 5",
+      "attack_name": "Five-Spike Ice Line",
+      "excel_verbatim": "a line in front of her shows blue or something like frost and then 4 s arrives and ice spikes like maybe 4-5 in the same diameter as the width of the line not too wide and it shoots once ice spike at a time in a line til the end of the range",
+      "excel_record": {
+        "boss_id": "frost",
+        "attack_id": "A06",
+        "slot": "signature attack 5",
+        "current_attack_name": "Five-Spike Ice Line",
+        "excel_description_verbatim": "a line in front of her shows blue or something like frost and then 4 s arrives and ice spikes like maybe 4-5 in the same diameter as the width of the line not too wide and it shoots once ice spike at a time in a line til the end of the range",
+        "attack_class": "SEQUENTIAL_GROUND_SPIKE_LINE",
+        "source": "DOWNWARD_STAFF_TIP -> GROUND_CONDUIT -> SEQUENTIAL_NODES_1_TO_5",
+        "formation": "energy drives downward into floor tip; conduit advances along blue line lighting nodes 1..5 sequentially",
+        "load": "4.0s linear ground warning per Excel",
+        "release": "4-5 ice spikes erupt one at a time sequentially down the line (locked to 5 spikes matching approved A06 card)",
+        "telegraph_geometry": "blue_linear_lane_with_5_sequential_order_nodes",
+        "projectile_count": 5,
+        "trajectory": "discrete_sequential_floor_eruptions_along_locked_line_persisting_10s",
+        "active_duration": "10.0s persistent spire barriers",
+        "contact": "solid physical collision barrier blocking player movement + applies CHILLED (-40% move speed) on contact",
+        "impact": "upward crystalline fracture + ground fissure per spike + persistent 10s barrier obelisk",
+        "status_effect": "BLOCKS_MOVEMENT_AND_CHILLS_PLAYER_40PCT",
+        "recovery": "staff lowers after all 5 spires erect while spires remain standing for 10s across attacks",
+        "values_not_specified_in_excel": [
+          "spike_interval_s",
+          "line_length_px",
+          "damage_per_spike",
+          "slow_effect",
+          "cooldown_s"
+        ]
+      },
+      "identity_contract": {
+        "attack_id": "A06",
+        "attack_name": "Five-Spike Ice Line",
+        "mechanical_authority": "kizuna_bosses_27_rows_cc7f40f1.json#row2.signature attack 5",
+        "attack_class": "SEQUENTIAL_GROUND_SPIKE_BARRIER_LINE",
+        "body_signature": "Low crouched floor-tracing stance; shoulders hunch downward focusing on arena floor while pulsing rhythmically 1-2-3-4-5",
+        "staff_signature": "VERBS: angle_down -> strike_floor -> trace -> pulse; staff pointed steeply downward into ground contact trace",
+        "free_hand_signature": "Free hand counts/beats 5 crisp downward rhythmic pulse gestures synchronized strictly to nodes 1..5",
+        "energy_source": "chest_core -> arm_L -> downward_staff_tip -> floor_conduit -> node_1 -> node_2 -> node_3 -> node_4 -> node_5",
+        "accumulation_shape": "LINEAR_CONDUIT (traveling subsurface frost vein igniting five evenly spaced floor nodes in strict order)",
+        "accumulation_rhythm": "metronomic 1-2-3-4-5 sequential beat surge down the floor line over telegraph -> sequential 10s barrier pop",
+        "release_socket": "GROUND_CONDUIT_NODES_1_TO_5",
+        "telegraph_signature": "Focused linear floor path segmented into 5 progressive diamond charge nodes showing explicit eruption order; each node telegraph clears once its spire erupts",
+        "projectile_or_active_signature": "Five tall full-height glacier spire obelisks erupting sequentially and persisting 10.0 seconds across attacks as solid map barriers that block movement and chill touched players (-40% speed)",
+        "contact_signature": "Solid barrier block pushing player back outside spire footprint + CHILLED (-40% move speed) debuff ring on player",
+        "impact_signature": "Floor rock/ice fissure crack outward around spire eruption collar",
+        "residue_signature": "Ten-second persistent ice spire pillars acting as physical terrain obstacles before sublimating",
+        "recoil_signature": "Five small rhythmic wrist recoil beats matching eruptions 1..5",
+        "recovery_signature": "Floor-directed pose returns to neutral while the 5 ice spires stand active for 10s",
+        "uniqueness_reason": "Only crouched downward staff strike driving a 5-beat sequential ground conduit & 10s physical barrier spires that block and chill players."
+      },
+      "differentiation_vectors": {
+        "stance_code": "LOW_FLOOR_TRACING_CROUCH",
+        "staff_verb_tuple": [
+          "angle_down",
+          "strike_floor",
+          "pulse"
+        ],
+        "staff_axis": "DOWNWARD_GROUND_PIERCE",
+        "free_hand_role": "FIVE_BEAT_RHYTHMIC_COUNT",
+        "energy_topology": "LINEAR_CONDUIT",
+        "telegraph_geometry": "ORDERED_5_NODE_FLOOR_LANE",
+        "released_object_class": "FIVE_SEQUENTIAL_GROUND_SPIKES",
+        "impact_class": "UPWARD_FLOOR_FISSURE_IMPALE",
+        "recovery_class": "POST_5TH_BEAT_LIFT",
+        "timing_profile": "RHYTHMIC_4S_SEQUENTIAL_5X"
+      },
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A06_SPIKE",
+        "projectile_body_asset": "ROSTER_REVIEW.html#canonical_ground_spike",
+        "projectile_core_asset": "NONE",
+        "trail_asset": "FLOOR_RIME_VEIN",
+        "release_frame": 7,
+        "collision_owner": "FROST_A06_SPIKE",
+        "damage_owner": "FROST_A06_SPIKE",
+        "status_effect_owner": "FROST_A06_SPIKE",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A06",
+        "attack_name": "Five-Spike Ice Line",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.signature attack 5",
+        "attack_class": "SEQUENTIAL_GROUND_SPIKE_LINE",
+        "formation_origin": {
+          "type": "GROUND",
+          "id": "GROUND_CONDUIT_NODES_1_TO_5",
+          "offset_rule": "ORDERED_FLOOR_VEIN_NODES_1_TO_5"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L",
+          "left_hand",
+          "downward_STAFF_TIP",
+          "floor_conduit_vein",
+          "node_1",
+          "node_2",
+          "node_3",
+          "node_4",
+          "node_5"
+        ],
+        "release_socket": "GROUND_CONDUIT_NODES_1_TO_5",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "ORDERED_5_NODE_FLOOR_LANE",
+          "origin": "STAFF_TIP_GROUND_STRIKE_POINT",
+          "orientation": "BOSS_TO_TARGET_5_STEP_LINE",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 13
+        },
+        "active_asset_class": "FIVE_SEQUENTIAL_GROUND_SPIKES",
+        "trajectory": "DISCRETE_SEQUENTIAL_FLOOR_ERUPTIONS_1_TO_5",
+        "contact_point": "UPWARD_SPIKE_NODE_COORDINATE",
+        "impact_class": "UPWARD_FLOOR_FISSURE_IMPALE",
+        "residue_class": "FIVE_JAGGED_SPIKE_STUMPS_AND_RIME_VEIN",
+        "collision_owner": "FROST_A06_SPIKE",
+        "damage_owner": "FROST_A06_SPIKE",
+        "status_owner": "FROST_A06_SPIKE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "spike_interval_s",
+          "line_length_px",
+          "damage_per_spike",
+          "slow_effect",
+          "cooldown_s"
+        ]
+      },
+      "origin_debug_label": "GROUND: SPIKE_NODE_1",
+      "stage_lifetimes": {
+        "formationStart": 0,
+        "formationEnd": 5,
+        "releaseStart": 6,
+        "releaseEnd": 6,
+        "travelStart": 6,
+        "travelEnd": 12,
+        "activeStart": 6,
+        "activeEnd": 12,
+        "contactStart": 7,
+        "contactEnd": 12,
+        "residueStart": 12,
+        "residueEnd": 15
+      },
+      "visible_layers_by_stage": {
+        "INTENT": [
+          "FROST_BODY",
+          "DOWNWARD_STAFF_FLOOR_TAP",
+          "A06_ORDERED_5_NODE_LANE_TELEGRAPH"
+        ],
+        "FORMATION": [
+          "FROST_BODY",
+          "SUBSURFACE_FROST_VEIN",
+          "A06_ORDERED_5_NODE_LANE_TELEGRAPH"
+        ],
+        "LOAD": [
+          "FROST_BODY",
+          "SEQUENTIAL_NODE_PRIME_1_TO_5",
+          "A06_ORDERED_5_NODE_LANE_TELEGRAPH"
+        ],
+        "RELEASE": [
+          "FROST_BODY",
+          "FROST_A06_SPIKE_NODE_1"
+        ],
+        "TRAVEL_OR_ACTIVE": [
+          "FROST_BODY",
+          "FROST_A06_SEQUENTIAL_SPIKES_1_TO_5"
+        ],
+        "CONTACT": [
+          "FROST_BODY",
+          "FROST_A06_SEQUENTIAL_SPIKES_1_TO_5",
+          "A06_UPWARD_IMPALE_FLASH"
+        ],
+        "IMPACT": [
+          "FROST_BODY",
+          "A06_FLOOR_FISSURE_COLLAR_SHARDS"
+        ],
+        "RECOVERY": [
+          "FROST_BODY",
+          "A06_BROKEN_SPIKE_STUMPS_1_TO_5"
+        ],
+        "DISSIPATION": [
+          "FROST_BODY",
+          "A06_FADING_CONDUIT_RIME_VEIN"
+        ]
+      },
+      "prohibited_layers": [
+        "FROST_SHARED_GHOST_SFX",
+        "LEGACY_TRAVEL_FALLBACK",
+        "SHARED_CASTING_SFX",
+        "TARGET_LINK_MARKER",
+        "ARENA_PRODUCTION_TEXT_LABEL"
+      ],
+      "status": "CREATOR_ACCEPTED_CURRENT_DIRECTION",
+      "visual_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "creator_decision": "V2 BODY + 5 ICE SPIKES AT FULL 1.0X BOSS SPRITE VERTICAL LENGTH",
+      "lock_state": "COLD_REVIEW_REV3",
+      "windup_signature": {
+        "body_silhouette_code": "LOW_FLOOR_DIRECTED_LEAN",
+        "staff_pose_code": "LOW_HORIZONTAL_FLOOR_LINE",
+        "staff_motion_path": "FIVE_SEQUENTIAL_FLOOR_PULSES",
+        "free_hand_role": "FIVE_NODE_COUNTING_GESTURES",
+        "energy_source": "FLOOR_CONDUIT_LINE",
+        "accumulation_origin": "SEQUENTIAL_FLOOR_NODES_1_TO_5",
+        "accumulation_geometry": "PRECURSOR_TEETH_AND_PRESSURE_CRACKS",
+        "accumulation_direction": "LINEAR_SEQUENTIAL_TRAVEL",
+        "accumulation_rhythm": "FIVE_DISCRETE_SEQUENTIAL_BEATS",
+        "telegraph_onset": "ORDERED_FLOOR_NODES_WITH_ACTIVE_EMPHASIS",
+        "commitment_cue": "NODE_1_ERUPTION",
+        "first_unique_tick": 2,
+        "activation_tick": 6
+      }
+    },
+    {
+      "attack_id": "A07",
+      "slot": 7,
+      "slot_code": "OHK",
+      "spreadsheet_key": "ohk",
+      "attack_name": "Central Crystal",
+      "excel_verbatim": "she takes 4 summons a large ice crystal in the middle between her and the player it takes 3 s to shatter and 8 slow moving small aoe easy to dodge ice shards come out in a small range",
+      "excel_record": {
+        "boss_id": "frost",
+        "attack_id": "A07",
+        "slot": "ohk",
+        "current_attack_name": "Central Crystal",
+        "excel_description_verbatim": "she takes 4 summons a large ice crystal in the middle between her and the player it takes 3 s to shatter and 8 slow moving small aoe easy to dodge ice shards come out in a small range",
+        "attack_class": "SUMMONED_WORLD_CRYSTAL_PLUS_8_SHARDS",
+        "source": "FULL_BODY_RITUAL -> STAFF -> ARENA_CENTER_CRYSTAL -> 8_RADIAL_SHARDS",
+        "formation": "4s summon builds massive faceted central crystal monolith between Frost and player; 3s internal fracture charge",
+        "load": "4.0s summon + 3.0s internal shatter buildup per Excel",
+        "release": "central crystal detonates firing exactly 8 slow readable small-AoE shards radially",
+        "telegraph_geometry": "central_crystal_footprint_plus_8_radial_shard_lanes_and_small_aoe_caps",
+        "projectile_count": 8,
+        "trajectory": "8_slow_radial_paths_from_arena_center_crystal",
+        "active_duration": "3.0s monolith dwell before shatter per Excel",
+        "contact": "individual slow shard small-AoE touch or monolith core proximity",
+        "impact": "central crystal monolith explosion + 8 distinct small shard frost AoE bursts",
+        "status_effect": "LETHAL_OHK_SHARD_AOE",
+        "recovery": "extended ceremonial follow-through held past central shatter event",
+        "values_not_specified_in_excel": [
+          "crystal_hp_if_destructible",
+          "shard_speed_px_s",
+          "shard_aoe_radius_px",
+          "shard_range_px",
+          "cooldown_s"
+        ]
+      },
+      "identity_contract": {
+        "attack_id": "A07",
+        "attack_name": "Central Crystal",
+        "mechanical_authority": "kizuna_bosses_27_rows_cc7f40f1.json#row2.ohk",
+        "attack_class": "SUMMONED_WORLD_CRYSTAL_PLUS_8_SHARDS",
+        "body_signature": "Ceremonial high-elevation ritual stance; dress panels & crystal cape billow upward around levitating Frost as both arms frame a distant arena-center monolith",
+        "staff_signature": "VERBS: raise_ceremonial -> rotate -> conduct_center; tall staff held majestically upright-angled like an orbital sceptre conducting central growth",
+        "free_hand_signature": "Free hand spreads open outward-forward sculpting the distant central crystal facets & conducting its 3s fracture split",
+        "energy_source": "full_body_ritual -> staff_crystal_spire -> remote_center_seed -> multi_stage_monolith -> 8_radial_fracture_channels",
+        "accumulation_shape": "CENTRAL_CRYSTALLIZATION (world-space crystal monolith grows in mid-arena through 4 growth/crack stages until 8 glowing fracture lines ignite)",
+        "accumulation_rhythm": "slow solemn 4s summon -> tense 3s internal crack crescendo -> dramatic monolith shatter",
+        "release_socket": "ARENA_CENTER_MONOLITH_8_PATHS",
+        "telegraph_signature": "Hexagonal central monolith ground footprint ringed by 8 crisp thin radial shard trajectories & 8 small readable terminal AoE circles",
+        "projectile_or_active_signature": "Massive multi-part summoned Central Crystal Obelisk (seed -> spire -> overcharged -> cracking) releasing 8 distinct slow spinning wide-prism AoE shards (visibly distinct from A01 bolt)",
+        "contact_signature": "Dual phase: central monolith shatter shockwave + individual slow shard small-AoE contact trigger",
+        "impact_signature": "Grand crystalline monolith cleave followed by 8 small localized frosty AoE petal detonations",
+        "residue_signature": "Heavy central jagged monolith stump craters + 8 small radial frost-star patches",
+        "recoil_signature": "Regal backwards dress/cape flare when central monolith ruptures",
+        "recovery_signature": "Longest ceremonial ritual unwind gently returning floating posture to floor height",
+        "uniqueness_reason": "Only slow multi-stage arena-center monolith summon shattering into 8 slow small-AoE prism shards."
+      },
+      "differentiation_vectors": {
+        "stance_code": "CEREMONIAL_ELEVATED_RITUAL",
+        "staff_verb_tuple": [
+          "raise_ceremonial",
+          "rotate",
+          "conduct_center"
+        ],
+        "staff_axis": "REGAL_DIAGONAL_SCEPTRE",
+        "free_hand_role": "SCULPT_DISTANT_MONOLITH",
+        "energy_topology": "CENTRAL_CRYSTALLIZATION",
+        "telegraph_geometry": "CENTER_FOOTPRINT_PLUS_8_SHARD_LANES",
+        "released_object_class": "SUMMONED_MONOLITH_AND_8_SLOW_PRISMS",
+        "impact_class": "MONOLITH_CLEAVE_AND_8_SMALL_AOES",
+        "recovery_class": "EXTENDED_CEREMONIAL_UNWIND",
+        "timing_profile": "CEREMONIAL_4S_SUMMON_3S_SHATTER"
+      },
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A07_PRISM",
+        "projectile_body_asset": "ROSTER_REVIEW.html#canonical_prism_shard",
+        "projectile_core_asset": "CENTRAL_CRYSTAL_MONOLITH",
+        "trail_asset": "RADIAL_RIME_PATCH",
+        "release_frame": 7,
+        "collision_owner": "FROST_A07_PRISM",
+        "damage_owner": "FROST_A07_PRISM",
+        "status_effect_owner": "FROST_A07_PRISM",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A07",
+        "attack_name": "Central Crystal",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.ohk",
+        "attack_class": "SUMMONED_WORLD_CRYSTAL_PLUS_8_SHARDS",
+        "formation_origin": {
+          "type": "WORLD",
+          "id": "ARENA_CENTER_CRYSTAL",
+          "offset_rule": "MIDPOINT_BETWEEN_FROST_AND_PLAYER"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "elevated_ritual_torso",
+          "STAFF_TIP_and_right_sculpting_hand",
+          "arena_midpoint_seed",
+          "4_stage_central_crystal_monolith",
+          "8_radial_fracture_channels"
+        ],
+        "release_socket": "ARENA_CENTER_MONOLITH_8_PATHS",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "CENTRAL_HEX_FOOTPRINT_PLUS_8_RADIAL_LANES_AND_SMALL_AOE_CAPS",
+          "origin": "ARENA_MIDPOINT_BETWEEN_BOSS_AND_PLAYER",
+          "orientation": "RADIAL_8_VECTORS_45DEG_STEP",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 14
+        },
+        "active_asset_class": "SUMMONED_MONOLITH_AND_8_SLOW_PRISMS",
+        "trajectory": "8_SLOW_RADIAL_PATHS_FROM_CENTRAL_CRYSTAL",
+        "contact_point": "CENTRAL_MONOLITH_CORE_OR_SLOW_PRISM_SMALL_AOE",
+        "impact_class": "MONOLITH_CLEAVE_AND_8_SMALL_AOES",
+        "residue_class": "CENTRAL_MONOLITH_STUMP_CRATER_AND_8_FROST_STARS",
+        "collision_owner": "FROST_A07_PRISM",
+        "damage_owner": "FROST_A07_PRISM",
+        "status_owner": "FROST_A07_PRISM",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "crystal_hp_if_destructible",
+          "shard_speed_px_s",
+          "shard_aoe_radius_px",
+          "shard_range_px",
+          "cooldown_s"
+        ]
+      },
+      "origin_debug_label": "SOCKET: FROST_TRANSFORMED_ENTITY_CENTRE",
+      "stage_lifetimes": {
+        "formationStart": 0,
+        "formationEnd": 5,
+        "releaseStart": 6,
+        "releaseEnd": 8,
+        "travelStart": 9,
+        "travelEnd": 13,
+        "activeStart": 6,
+        "activeEnd": 13,
+        "contactStart": 11,
+        "contactEnd": 13,
+        "residueStart": 13,
+        "residueEnd": 15
+      },
+      "visible_layers_by_stage": {
+        "IDLE": [
+          "FROST_BODY"
+        ],
+        "TELEGRAPH": [
+          "FROST_BODY",
+          "FROST_A07_CRYSTAL_SHELL_ENCASINGS",
+          "A07_FRACTURE_SEAMS",
+          "A07_TRANSFORMED_FOOTPRINT_AND_8_LANE_TELEGRAPH"
+        ],
+        "ACTIVE": [
+          "FROST_TRANSFORMED_ENTITY_RECOIL_BODY",
+          "FROST_A07_EXPLODING_SHELL_RING",
+          "FROST_A07_RADIAL_SHARDS_X8",
+          "A07_PETAL_AOE_CONTACTS"
+        ],
+        "RECOVERY": [
+          "FROST_BODY",
+          "A07_SHATTERED_SHELL_RIME_RESIDUE"
+        ]
+      },
+      "prohibited_layers": [
+        "FROST_SHARED_GHOST_SFX",
+        "LEGACY_TRAVEL_FALLBACK",
+        "SHARED_CASTING_SFX",
+        "TARGET_LINK_MARKER",
+        "ARENA_PRODUCTION_TEXT_LABEL"
+      ],
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "visual_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "creator_decision": "V2 BODY + MONUMENTAL ICE SCULPTURE / ICEBERG + TRUE SPINE CENTERLINE (COL 42) + WIDER 12-SLAB SHATTER AOE (440px)",
+      "recovery_model": "OPTION_B_SHELL_SHATTER",
+      "lock_state": "COLD_REVIEW_REV4",
+      "attack_concept_status": "ATTACK_CONCEPT_APPROVED",
+      "windup_signature": {
+        "body_silhouette_code": "INWARD_CEREMONIAL_ENCLOSURE",
+        "staff_pose_code": "STAFF_DRAWS_INWARD_TO_CORE",
+        "staff_motion_path": "INWARD_COLLAPSE_AND_HOLD",
+        "free_hand_role": "CHEST_CLOSURE_GESTURE",
+        "energy_source": "INTERNAL_CORE_INWARD_PULL",
+        "accumulation_origin": "BODY_SURFACE_AND_OUTER_SHELL",
+        "accumulation_geometry": "CONNECTED_ICEBERG_ENCLOSURE",
+        "accumulation_direction": "INWARD_GROWTH_THEN_OUTWARD_SHATTER",
+        "accumulation_rhythm": "SLOW_STAGED_CLOSURE_WITH_FRACTURE_PULSES",
+        "telegraph_onset": "CENTRAL_PRESSURE_AND_FRACTURE_LANES",
+        "commitment_cue": "FULL_ICEBERG_CLOSURE",
+        "first_unique_tick": 3,
+        "activation_tick": 11
+      }
+    }
+  ],
+  "duplicate_detection": {
+    "pairs_checked": 21,
+    "duplicate_flags_count": 0,
+    "duplicate_flags": [],
+    "max_pairwise_similarity_pct": 0,
+    "all_7_unique": true,
+    "pairwise_comparisons": [
+      {
+        "pair": "A01_vs_A02",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A03",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A04",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A03",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A04",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A04",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A04_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A04_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A04_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A05_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A05_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A06_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      }
+    ]
+  },
+  "default_shared_attack_sfx": "NONE",
+  "shared_ghost_sfx_audit": {
+    "defect_id": "FROST_SHARED_GHOST_SFX",
+    "classification": "LEGACY_FALLBACK",
+    "source_file": "models/export/frost_3d_attack_calibration_runtime.json",
+    "source_field": "frost_bolt_attack[6..13].ascii.final (compositing ascii.energy cols 56..106)",
+    "renderer_entry_points": [
+      "sandbox/debug/BossFixtureRegistry.js#getFrame (state === ATTACK -> packed = kf.ascii.body)",
+      "ROSTER_REVIEW.html#drawBossSprite -> getRawAsciiCanvas",
+      "FROST_ATTACK_SANDBOX.html#drawA02OrbShatterStage & drawCompareCell"
+    ],
+    "disposition": "REMOVED_AND_BLOCKED_BY_STAGE_ALLOWLIST",
+    "cache_key_format": "bossId|attackId|stage|direction|frame|entityId|visualAssetId|manifestHash|effectVersion|renderMode"
+  }
+}

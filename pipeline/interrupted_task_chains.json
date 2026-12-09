@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-06T18:45:00Z",
+  "chains": [
+    {
+      "chain_id": "ITC-001",
+      "original_requirement": "Frost A01 visible 16-frame physical body animation (staff, hand, arm, torso, recoil, recovery) with all effects turned off",
+      "last_completed_stage": "KINETIC_CHAIN_ANIMATION_REPAIRED_AND_VERIFIED",
+      "interruption_point": "Temporarily displaced when early projectile work reused a static neutral body frame in ROSTER_REVIEW.html before being caught by Creator Prompt 1.",
+      "later_task_that_displaced_it": "Early A01/A02 projectile effect pass",
+      "current_artifact_state": "CLOSED_AND_FROZEN (16 distinct ASCII body frames, 71.4% load peak diff, 73.7px staff tip travel, golden hashes locked)",
+      "risk": "LOW (guarded by test_frost_a01_visible_body_motion.mjs and golden hash check)",
+      "exact_action_required_to_close": "Closed and verified; keep automated regression gate active.",
+      "continuing_later_work_safe": true
+    },
+    {
+      "chain_id": "ITC-002",
+      "original_requirement": "Eliminate systemic duplicate projectile and shared mid-arena ghost SFX (FROST_SHARED_GHOST_SFX) across all 7 Frost attacks",
+      "last_completed_stage": "SYSTEMIC_GHOST_SFX_PURGED_AND_ALLOW_LISTS_ENFORCED",
+      "interruption_point": "Initially patched only on A01 legacy diamond fallback while leaving 919 baked energy cells at cols 56..106 in frost_bolt_attack[6..13].ascii.energy/.final and BossFixtureRegistry returning kf.ascii.final.",
+      "later_task_that_displaced_it": "Boss-body-first roster pipeline planning (Prompts 4 & 7)",
+      "current_artifact_state": "CLOSED_AND_VERIFIED (919 detached cells stripped, BossFixtureRegistry bodyLayerOnly=true, 49/49 attack-stage cells verified clean)",
+      "risk": "LOW (guarded by test_no_shared_ghost_sfx_across_frost_attacks)",
+      "exact_action_required_to_close": "Closed and verified in unified sandbox renderer.",
+      "continuing_later_work_safe": true
+    },
+    {
+      "chain_id": "ITC-003",
+      "original_requirement": "Complete Frost A03, A04, and A07 attack identity and range/wall/transformation fidelity before starting Lina Reverse 3D modelling",
+      "last_completed_stage": "A03_LARGE_NOVA_A04_BEEFY_BARRIER_A07_CRYSTAL_MAIDEN_BUILT_PENDING_CREATOR_REVIEW",
+      "interruption_point": "A03 (small torso ring), A04 (thin single-glyph wall), and A07 (separate monolith beside normal Frost) were initially deferred as CANONICAL_PROVISIONAL placeholders when preparing the Lina Reverse checkpoint.",
+      "later_task_that_displaced_it": "Lina Reverse 27-mask disassembly checkpoint (Prompt 7)",
+      "current_artifact_state": "REWORKED_IN_THIS_TURN (models/export/frost_a03_large_nova_runtime.json, frost_a04_beefy_barrier_runtime.json, frost_a07_crystal_maiden_transformation_runtime.json)",
+      "risk": "MEDIUM until creator visually approves A03 Large Nova, A04 Beefy Barrier, and A07 Shell-Shatter Transformation in KIZUNA_CREATOR_SANDBOX.html",
+      "exact_action_required_to_close": "Creator visual review of A03, A04, and A07 in KIZUNA_CREATOR_SANDBOX.html before unlocking Lina Reverse neutral 3D modelling.",
+      "continuing_later_work_safe": false
+    },
+    {
+      "chain_id": "ITC-004",
+      "original_requirement": "Single authoritative Creator Sandbox without desynchronized duplicate pages (ROSTER_REVIEW.html vs FROST_ATTACK_SANDBOX.html vs FROST_PROJECTILE_SANDBOX.html vs KIZUNA_CREATOR_REVIEW_HUB.html)",
+      "last_completed_stage": "UNIFIED_KIZUNA_CREATOR_SANDBOX_CONSOLIDATED",
+      "interruption_point": "Separate task-specific sandboxes were created across earlier prompts, causing state, socket, and cache drift between pages.",
+      "later_task_that_displaced_it": "Per-attack diagnostic sandboxes",
+      "current_artifact_state": "CONSOLIDATED into KIZUNA_CREATOR_SANDBOX.html; legacy pages archived with non-authoritative banners.",
+      "risk": "LOW (guarded by test_unified_sandbox_feature_parity and test_archived_sandboxes_not_authoritative)",
+      "exact_action_required_to_close": "Creator unified-UI review of KIZUNA_CREATOR_SANDBOX.html.",
+      "continuing_later_work_safe": true
+    }
+  ]
+}

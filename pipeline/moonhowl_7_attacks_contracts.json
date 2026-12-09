@@ -1,0 +1,151 @@
+{
+  "schema_version": "3.2.0-kizuna-moonhowl-7-attacks-contracts",
+  "boss_id": "moonhowl",
+  "display_name": "Moonhowl, Astral Carver",
+  "body_plan": "quadruped_wolf_beast",
+  "benchmark_skill": "skills/kizuna-boss-sprite-pipeline/SKILL.md",
+  "live_game_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+  "visual_centerline": {
+    "spine_col": 69,
+    "core_row": 30,
+    "feet_row": 61,
+    "cols": 128,
+    "rows": 74,
+    "visible_top_row": 8,
+    "visible_bottom_row": 61,
+    "visible_height_rows": 54,
+    "norm_x": 0.539063,
+    "norm_core_y": 0.405405,
+    "norm_feet_y": 0.824324,
+    "shatter_slab_count": 12,
+    "shatter_aoe_radius_px": 440
+  },
+  "ambient_presence": {
+    "self_lit_lunar_floor_glow": true,
+    "no_dark_ground_shadow": true,
+    "idle_wisps_reduced_50pct": true,
+    "precast_spectral_ramp_astral": [
+      "TWILIGHT_INDIGO",
+      "ASTRAL_CYAN",
+      "MOON_WHITE"
+    ],
+    "precast_spectral_ramp_blood": [
+      "ARTERIAL_CRIMSON",
+      "BLOOD_SCARLET",
+      "ROSE_WHITE"
+    ],
+    "causal_socket_morphing": true,
+    "crisp_ascii_anti_pixel_smudge": true,
+    "continuous_touching_floor_scorch": true,
+    "all_attacks_floor_scorch_sec": 3,
+    "telegraphed_ground_impact_scorch_sec": 5
+  },
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "code": "MOONHOWL",
+      "attack_category": "ENERGY",
+      "name": "Cyclone Razor Wind Chakrams",
+      "origin": "SOCKET: CRESCENT_CREST",
+      "burning_floor_duration_sec": 3,
+      "crescent_detach_frames": [
+        7,
+        12
+      ],
+      "cyclone_razor_back": true,
+      "windup_telegraph_clears_on_launch": true,
+      "vertical_height_drip": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "attack_id": "A02",
+      "code": "LUNARBEAM",
+      "attack_category": "ENERGY",
+      "name": "Sonic Howl Sound Beam",
+      "origin": "SOCKET: MAW_MOUTH",
+      "burning_floor_duration_sec": 3,
+      "beam_range_px": 980,
+      "sound_wave_beam": true,
+      "aim_socket_to_target": true,
+      "vertical_height_drip": true,
+      "parallel_ground_trail": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "attack_id": "A03",
+      "code": "POUNCE",
+      "attack_category": "PHYSICAL",
+      "name": "Savage Wolf Pounce!",
+      "origin": "SOCKET: CRIMSON_PAW",
+      "burning_floor_duration_sec": 5,
+      "cross_arena_lunge": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "attack_id": "A04",
+      "code": "PACKHUNT",
+      "attack_category": "PHYSICAL",
+      "name": "Multi-Stage Double Claw Forward",
+      "origin": "SOCKET: CRIMSON_PAW + LEFT_FOREPAW",
+      "burning_floor_duration_sec": 3.5,
+      "cross_arena_lunge": true,
+      "dual_paw_aoe": true,
+      "multi_stage_forward_slashes": true,
+      "claw_rake_prongs": 4,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "attack_id": "A05",
+      "code": "SIG_MOONHOWL",
+      "attack_category": "ENERGY",
+      "name": "Eclipse Haste Aura (-25% Skill CDs · 10s Buff)",
+      "origin": "SOCKET: CRESCENT_CREST",
+      "buff_effect": "skill_cooldown_reduction_25pct",
+      "cooldown_reduction_pct": 25,
+      "persists_across_other_attacks": true,
+      "burning_floor_duration_sec": 0,
+      "buff_duration_sec": 10,
+      "cooldown_sec": 10,
+      "aura_circle_duration_sec": 10,
+      "chakram_count": 6,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "attack_id": "A06",
+      "code": "SIG2_MOONHOWL",
+      "attack_category": "ENERGY",
+      "name": "Astral Starfall",
+      "origin": "SOCKET: MAW_MOUTH",
+      "burning_floor_duration_sec": 5,
+      "starfall_count": 7,
+      "portal_height_mult": 2,
+      "crisp_ascii_meteor_rule": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "attack_id": "A07",
+      "code": "OHK",
+      "attack_category": "HYBRID",
+      "name": "OHK Bloodlusted Twin Line-Strike",
+      "origin": "SOCKET: MOONHOWL_SPINE",
+      "burning_floor_duration_sec": 5,
+      "telegraph_type": "LONG_DELAYED_POUNCE_LINE_STRIKE",
+      "pounce_range_px": 520,
+      "dash_dodge_required": true,
+      "bloodlusted_crimson_state": true,
+      "twin_strikes": true,
+      "cross_arena_charge": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW"
+    }
+  ],
+  "directional_attack_packages": {
+    "S": "moonhowl_attack_dir_S.json",
+    "SE": "moonhowl_attack_dir_SE.json",
+    "E": "moonhowl_attack_dir_E.json",
+    "NE": "moonhowl_attack_dir_NE.json",
+    "N": "moonhowl_attack_dir_N.json",
+    "NW": "moonhowl_attack_dir_NW.json",
+    "W": "moonhowl_attack_dir_W.json",
+    "SW": "moonhowl_attack_dir_SW.json"
+  }
+}

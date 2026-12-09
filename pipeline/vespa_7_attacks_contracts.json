@@ -1,0 +1,68 @@
+{
+  "schema_version": "3.0.0-kizuna-7-attack-contracts",
+  "boss_id": "vespa",
+  "display_name": "Queen Vespa",
+  "theme_summary": "Royal Hive Empress — Amber/Crimson Chitin, Slinky Hornet Helix, Turret Bees & Barbed Red Stinger (NO green/blue poison)",
+  "energy_accumulation_matrix": {
+    "energy_theme": "Royal Amber Pheromone Resonance (#f59e0b / #fde047) + High-Frequency Wingbeat Buzz + Crimson Chitin Stinger Charge (#ef4444)",
+    "primary_sockets": [
+      "STINGER_TIP",
+      "COMMAND_CLAW",
+      "CROWN_APEX",
+      "ABDOMEN_SAC"
+    ],
+    "causal_rules": {
+      "A01": "Rapid wingbeat hover & COMMAND_CLAW sweep emit amber pheromone rings -> 3 hornets fly in an unrolled-slinky helix.",
+      "A02": "Abdomen & STINGER_TIP coil back with chitin tension -> straight-line barbed stinger lunge.",
+      "A03": "Compresses chitin pressure into STINGER_TIP (F01-F05) -> detaches and fires fast linear barbed stinger bolt.",
+      "A04": "Two-wing royal hover & CROWN_APEX pulse summon 3 flanking turret bees that lock aim and fire linearly.",
+      "A05": "CROWN_APEX royal command synchronizes flanked worker bees to fire stingers simultaneously with Queen Vespa.",
+      "A06": "Rapid wing-thrust propulsion drives 3 consecutive straight-line stinger dash lunges.",
+      "A07": "Crimson Royal Stinger extends glowing red along ABDOMEN_SAC & STINGER_TIP -> high-speed linear charge down fair OHK corridor."
+    }
+  },
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "name": "Slinky Helix Hornets",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Summons 3 hornets flying in slow swirling unrolled-slinky formation."
+    },
+    {
+      "attack_id": "A02",
+      "name": "Barbed Stinger Lunge",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Pulls out stinger and lunges straight at player."
+    },
+    {
+      "attack_id": "A03",
+      "name": "Linear Barbed Stinger Shot",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Shoots detached stinger linearly at player (fast, non-homing)."
+    },
+    {
+      "attack_id": "A04",
+      "name": "3 Side-Turret Hornets",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Summons 3 bees hovering on the sides that lock aim and shoot linearly."
+    },
+    {
+      "attack_id": "A05",
+      "name": "Worker Bee Sync Volley",
+      "category": "HYBRID",
+      "spreadsheet_rule": "Summons worker bees who fire stingers simultaneously with Queen Vespa."
+    },
+    {
+      "attack_id": "A06",
+      "name": "Triple Stinger Dash Lunge",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Performs 3 consecutive straight-line stinger lunges."
+    },
+    {
+      "attack_id": "A07",
+      "name": "Red Royal Stinger Charge (OHK)",
+      "category": "HYBRID",
+      "spreadsheet_rule": "Red royal stinger extends and charges along a fair linear HUD corridor."
+    }
+  ]
+}

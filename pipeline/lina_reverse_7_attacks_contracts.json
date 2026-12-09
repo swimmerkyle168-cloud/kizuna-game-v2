@@ -1,0 +1,454 @@
+{
+  "schema_version": "1.0.0-kizuna-boss-attack-contracts",
+  "generated_at": "2026-12-07T01:14:54.514Z",
+  "boss_id": "lina_reverse",
+  "roster_preview_id": "lina",
+  "boss_display_name": "Lina Reverse",
+  "authority_record": "pipeline/authority/lina_reverse.authority.json",
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": 1,
+      "slot_code": "ATK 1",
+      "spreadsheet_key": "attack 1",
+      "attack_name": "Solar Fireball",
+      "excel_verbatim": "regular projectile she casts a fireball",
+      "body_performance_contract": {
+        "intent": "Grounded split-step; torso rotates 18deg left; right hand lowers greatsword to rear low guard while left casting hand rises to chest core",
+        "formation_pose": "Left palm cups ignite at chest_fire_source, drawing ember spiral into LEFT_HAND_ORB_SOCKET",
+        "load": "Left shoulder coils back; right foot anchors weight; divided dress panels flare backward from thermal updraft",
+        "commitment": "Torso snaps forward; left arm extends straight along aim ray",
+        "release_activation_pose": "Crisp single-palm forward shove at F07 releasing concentrated fireball from LEFT_HAND_ORB_SOCKET",
+        "follow_through": "Left fingers spread open along trajectory; greatsword counter-balances behind right hip",
+        "recoil": "Left wrist and shoulder absorb 4px backward thermal kick",
+        "recovery": "Return left hand to raised guard and settle dress panels to grounded neutral"
+      },
+      "effect_interface": {
+        "attack_id": "A01",
+        "attack_name": "Solar Fireball",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1.attack 1",
+        "attack_class": "LINEAR_SINGLE_PROJECTILE",
+        "formation_origin": {
+          "type": "SOCKET",
+          "id": "LEFT_HAND_ORB_SOCKET"
+        },
+        "energy_source": "chest_fire_source",
+        "energy_path": [
+          "chest_fire_source",
+          "shoulder_L",
+          "elbow_L",
+          "wrist_L",
+          "hand_L",
+          "LEFT_HAND_ORB_SOCKET"
+        ],
+        "release_socket": "LEFT_HAND_ORB_SOCKET",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "NARROW_LINEAR_EMBER_CORRIDOR",
+          "origin": "LEFT_HAND_GROUND_PROJECTION",
+          "orientation": "BOSS_TO_TARGET_RAY",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 11
+        },
+        "active_asset_class": "SCULPTED_SOLAR_FIREBALL_PROJECTILE",
+        "trajectory": "LINEAR_TOWARD_TARGET",
+        "contact_point": "FIREBALL_LEADING_CORE_ON_TARGET",
+        "impact_class": "COMPACT_SOLAR_EMBER_BURST",
+        "residue_class": "LOCAL_SCORCH_EMBER_PATCH",
+        "collision_owner": "LINA_A01_FIREBALL",
+        "damage_owner": "LINA_A01_FIREBALL",
+        "status_owner": "LINA_A01_FIREBALL",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_numeric",
+          "windup_duration_s",
+          "projectile_speed_px_s",
+          "range_px",
+          "cooldown_s"
+        ]
+      }
+    },
+    {
+      "attack_id": "A02",
+      "slot": 2,
+      "slot_code": "ATK 2",
+      "spreadsheet_key": "attack 2",
+      "attack_name": "360 Eight-Fireball Ring",
+      "excel_verbatim": "she summons 8 fireballs around her in a 360 then they fly out in a linear aline with each fireball placed in equal distance apart in a circle around lina",
+      "body_performance_contract": {
+        "intent": "Wide centered stance; both knees bend; greatsword sweeps low in a circular horizontal arc around waist",
+        "formation_pose": "Right sword tip and left palm trace an equidistant 8-node halo ring at 45deg intervals around Lina",
+        "load": "Torso rises as all 8 orbital fireballs ignite and lock at equal radius around pelvis/chest",
+        "commitment": "Shoulders draw inward then snap radially outward in a twin-arm release cross",
+        "release_activation_pose": "Both arms fling outward at F07 launching all 8 fireballs simultaneously along 8 linear radial rays",
+        "follow_through": "Cape-like rear hair and divided skirt hems whip outward symmetrically",
+        "recoil": "Vertical torso compression as 360 thrust dissipates",
+        "recovery": "Greatsword returns to right-hand diagonal guard"
+      },
+      "effect_interface": {
+        "attack_id": "A02",
+        "attack_name": "360 Eight-Fireball Ring",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1.attack 2",
+        "attack_class": "RADIAL_8_PROJECTILE_RING_BURST",
+        "formation_origin": {
+          "type": "WORLD",
+          "id": "SELF_ORBITAL_8_NODE_RING"
+        },
+        "energy_source": "chest_fire_source",
+        "energy_path": [
+          "chest_fire_source",
+          "shoulder_L_and_shoulder_R",
+          "LEFT_HAND_ORB_SOCKET_and_SWORD_TIP",
+          "SELF_ORBITAL_8_NODE_RING"
+        ],
+        "release_socket": "SELF_ORBITAL_8_NODE_RING",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "SELF_ORBITAL_RING_PLUS_8_EQUIDISTANT_RADIAL_RAYS",
+          "origin": "BOSS_GROUND_ANCHOR",
+          "orientation": "RADIAL_8_VECTORS_45DEG_EQUAL_SPACING",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 12
+        },
+        "active_asset_class": "EIGHT_EQUIDISTANT_RADIAL_FIREBALLS",
+        "trajectory": "EIGHT_LINEAR_RADIAL_LINES_FROM_ORBIT_RING",
+        "contact_point": "INDIVIDUAL_RADIAL_FIREBALL_CORE",
+        "impact_class": "DIRECTIONAL_EMBER_SHATTER",
+        "residue_class": "RADIAL_CHAR_MARKS",
+        "collision_owner": "LINA_A02_RING_FIREBALL",
+        "damage_owner": "LINA_A02_RING_FIREBALL",
+        "status_owner": "LINA_A02_RING_FIREBALL",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_numeric",
+          "orbit_radius_px",
+          "projectile_speed_px_s",
+          "range_px",
+          "cooldown_s"
+        ]
+      }
+    },
+    {
+      "attack_id": "A03",
+      "slot": 3,
+      "slot_code": "ATK 3",
+      "spreadsheet_key": "attack 3",
+      "attack_name": "Diablo-Style Fire Nova Ring",
+      "excel_verbatim": "she casts a sold ring of fire in a nova around her like diablo 2",
+      "body_performance_contract": {
+        "intent": "Deep grounded crouch; right hand reverses greatsword grip pointing SWORD_TIP straight down toward floor anchor",
+        "formation_pose": "Greatsword plunges into ground_anchor; left palm presses onto sword pommel",
+        "load": "Concentrated white-hot thermal ring compresses tightly around planted boots",
+        "commitment": "Back arches and head throws back as ground pressure peaks",
+        "release_activation_pose": "Explosive upward torso pulse at F07 driving a solid continuous expanding ring of fire outward across the floor",
+        "follow_through": "Skirt panels lift vertically from ground thermal wave",
+        "recoil": "Boots brace against radial ground shockwave",
+        "recovery": "Unplant greatsword from floor and return to neutral stance"
+      },
+      "effect_interface": {
+        "attack_id": "A03",
+        "attack_name": "Diablo-Style Fire Nova Ring",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1.attack 3",
+        "attack_class": "EXPANDING_SOLID_RADIAL_NOVA_RING",
+        "formation_origin": {
+          "type": "GROUND",
+          "id": "GROUND_ANCHOR"
+        },
+        "energy_source": "chest_fire_source",
+        "energy_path": [
+          "chest_fire_source",
+          "shoulder_R",
+          "hand_R",
+          "sword_grip",
+          "sword_blade_mid",
+          "SWORD_TIP",
+          "GROUND_ANCHOR"
+        ],
+        "release_socket": "GROUND_ANCHOR",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "EXPANDING_CONCENTRIC_ANNULUS_WAVEFRONT",
+          "origin": "BOSS_GROUND_ANCHOR",
+          "orientation": "RADIAL_360_CONTINUOUS_RING",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 13
+        },
+        "active_asset_class": "CONTINUOUS_SOLID_FIRE_NOVA_WAVEFRONT",
+        "trajectory": "RADIAL_OUTWARD_FLOOR_EXPANSION",
+        "contact_point": "EXPANDING_RING_PERIMETER_WAVEFRONT",
+        "impact_class": "PERIMETER_FLAME_SEAR_BURST",
+        "residue_class": "CONCENTRIC_SCORCHED_ASH_RING",
+        "collision_owner": "LINA_A03_FIRE_NOVA_RING",
+        "damage_owner": "LINA_A03_FIRE_NOVA_RING",
+        "status_owner": "LINA_A03_FIRE_NOVA_RING",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_numeric",
+          "max_nova_radius_px",
+          "expansion_speed_px_s",
+          "cooldown_s"
+        ]
+      }
+    },
+    {
+      "attack_id": "A04",
+      "slot": 4,
+      "slot_code": "ATK 4",
+      "spreadsheet_key": "attack 4",
+      "attack_name": "Twin-Palm Flamethrower Cone",
+      "excel_verbatim": "she has a flamethrower type spell where she shoots a flamethrower with her hands at you",
+      "body_performance_contract": {
+        "intent": "Forward lunging brace; right hand locks greatsword across back/hip mount so both palms can join in front of chest",
+        "formation_pose": "Left and right wrists lock together at chest height forming a twin-palm nozzle",
+        "load": "Chest expands deeply; rear fire plumes draw forward over shoulders into twin palms",
+        "commitment": "Front knee bends into a heavy recoil-absorbing lean toward player",
+        "release_activation_pose": "Sustained twin-hand forward flamethrower stream erupts from locked palms across forward cone",
+        "follow_through": "Upper torso braces with subtle continuous thermal vibration during stream",
+        "recoil": "Front boot slides back 2 cells under sustained jet pressure",
+        "recovery": "Hands separate, right hand re-grips greatsword hilt, torso straightens"
+      },
+      "effect_interface": {
+        "attack_id": "A04",
+        "attack_name": "Twin-Palm Flamethrower Cone",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1.attack 4",
+        "attack_class": "SUSTAINED_DIRECTIONAL_CONE_STREAM",
+        "formation_origin": {
+          "type": "SOCKET",
+          "id": "LEFT_HAND_ORB_SOCKET"
+        },
+        "energy_source": "chest_fire_source",
+        "energy_path": [
+          "chest_fire_source",
+          "shoulder_L_and_shoulder_R",
+          "elbow_L_and_elbow_R",
+          "wrist_L_and_wrist_R",
+          "LEFT_HAND_ORB_SOCKET"
+        ],
+        "release_socket": "LEFT_HAND_ORB_SOCKET",
+        "release_frame": 6,
+        "telegraph": {
+          "geometry": "FORWARD_SECTOR_FLAMETHROWER_CONE",
+          "origin": "TWIN_PALM_NOZZLE_PROJECTION",
+          "orientation": "BOSS_TO_TARGET_CONE_35DEG",
+          "warning_start": 1,
+          "locked_start": 4,
+          "active_start": 6,
+          "expired_start": 13
+        },
+        "active_asset_class": "CONTINUOUS_MICRO_GLYPH_FLAME_JET_CONE",
+        "trajectory": "EXPANDING_FORWARD_CONE_STREAM",
+        "contact_point": "FLAME_CONE_INTERIOR_VOLUME",
+        "impact_class": "CONTINUOUS_EMBER_WASH",
+        "residue_class": "FAN_SHAPED_CINDER_SCORCH",
+        "collision_owner": "LINA_A04_FLAMETHROWER_CONE",
+        "damage_owner": "LINA_A04_FLAMETHROWER_CONE",
+        "status_owner": "LINA_A04_FLAMETHROWER_CONE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_per_tick",
+          "cone_angle_deg",
+          "cone_length_px",
+          "channel_duration_s",
+          "cooldown_s"
+        ]
+      }
+    },
+    {
+      "attack_id": "A05",
+      "slot": 5,
+      "slot_code": "SIG 1",
+      "spreadsheet_key": "signature attack1",
+      "attack_name": "Five-Second Meteor & Pepper Shards",
+      "excel_verbatim": "she casts a meteor with a telegraph of 5 s, and 3-4 metoers of a smaller aoe pepper the area for aoe dmg",
+      "body_performance_contract": {
+        "intent": "Commanding skyward stance; head tilts upward; greatsword raises high overhead in right hand while left hand points skyward",
+        "formation_pose": "SWORD_TIP pierces upward thermal column, feeding 5.0s sky-beacon above target area",
+        "load": "Rear flame wings climb vertically over 5.0s telegraph; left hand makes 3-4 distinct secondary beckoning beats for the smaller pepper meteors",
+        "commitment": "Greatsword slashes sharply downward from zenith toward target ground coordinate",
+        "release_activation_pose": "Primary meteor and 3-4 smaller satellite meteors descend onto their telegraphed ground impact rings",
+        "follow_through": "Greatsword held in low forward point as meteor craters detonate",
+        "recoil": "Dress and hair whip backward from distant shockwave",
+        "recovery": "Measured return from low sword point to neutral guard"
+      },
+      "effect_interface": {
+        "attack_id": "A05",
+        "attack_name": "Five-Second Meteor & Pepper Shards",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1.signature attack1",
+        "attack_class": "DELAYED_PRIMARY_METEOR_PLUS_SATELLITE_PEPPER_AOE",
+        "formation_origin": {
+          "type": "TARGET",
+          "id": "TARGET_METEOR_CLUSTER_ZONES"
+        },
+        "energy_source": "chest_fire_source",
+        "energy_path": [
+          "chest_fire_source",
+          "shoulder_R",
+          "hand_R",
+          "SWORD_TIP_OVERHEAD",
+          "sky_zenith_conduit",
+          "TARGET_METEOR_CLUSTER_ZONES"
+        ],
+        "release_socket": "SWORD_TIP",
+        "release_frame": 8,
+        "telegraph": {
+          "geometry": "PRIMARY_METEOR_CIRCLE_PLUS_3_TO_4_SMALLER_SATELLITE_CIRCLES_5S",
+          "origin": "TARGET_GROUND_CLUSTER",
+          "orientation": "DIAGONAL_SKY_DESCENT_TO_FLOOR_CIRCLES",
+          "warning_start": 1,
+          "locked_start": 6,
+          "active_start": 8,
+          "expired_start": 14
+        },
+        "active_asset_class": "PRIMARY_SOLAR_METEOR_AND_3_SATELLITE_METEORS",
+        "trajectory": "HIGH_ALTITUDE_DESCENT_ONTO_TELEGRAPHED_CIRCLES",
+        "contact_point": "GROUND_IMPACT_CIRCLES_PRIMARY_AND_SATELLITES",
+        "impact_class": "CRATER_DETONATION_PLUS_PEPPER_SHOCKWAVES",
+        "residue_class": "MOLTEN_CRATER_AND_3_SMALL_SCORCH_PITS",
+        "collision_owner": "LINA_A05_METEOR_CLUSTER",
+        "damage_owner": "LINA_A05_METEOR_CLUSTER",
+        "status_owner": "LINA_A05_METEOR_CLUSTER",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "primary_meteor_radius_px",
+          "satellite_meteor_radius_px",
+          "damage_primary",
+          "damage_satellite",
+          "cooldown_s"
+        ]
+      }
+    },
+    {
+      "attack_id": "A06",
+      "slot": 6,
+      "slot_code": "SIG 5",
+      "spreadsheet_key": "signature attack 5",
+      "attack_name": "Chinese Fire Seal (\"火\") Eruption",
+      "excel_verbatim": "a fireseal traditional chinese charcter with a circle in flame is made with a 5 s telegraph then it erupts with fire and anyone in the aoe is hurt byh the flames",
+      "body_performance_contract": {
+        "intent": "Ritual calligraphy stance; greatsword plants upright at left hip while right & left hands form twin finger-seal mudra",
+        "formation_pose": "Left casting hand traces the four strokes of the traditional Chinese character \"火\" (Fire) in mid-air",
+        "load": "Over the 5.0s telegraph, each stroke of \"火\" and its enclosing flame circle locks onto the arena floor under the target",
+        "commitment": "Both palms turn upward and clench simultaneously at 5.0s lock",
+        "release_activation_pose": "Sharp upward twin-palm lift at F08 causing the inscribed \"火\" seal circle to erupt into a vertical pillar of fire",
+        "follow_through": "Arms remain raised in ritual seal lock while the glyph pillar burns",
+        "recoil": "Subtle backward weight shift on rear heel",
+        "recovery": "Release mudra, re-grip greatsword in right hand, return to neutral"
+      },
+      "effect_interface": {
+        "attack_id": "A06",
+        "attack_name": "Chinese Fire Seal (\"火\") Eruption",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1.signature attack 5",
+        "attack_class": "REMOTE_FLOOR_GLYPH_SEAL_DELAYED_ERUPTION",
+        "formation_origin": {
+          "type": "TARGET",
+          "id": "TARGET_FLOOR_HUO_SEAL_CIRCLE"
+        },
+        "energy_source": "chest_fire_source",
+        "energy_path": [
+          "chest_fire_source",
+          "shoulder_L",
+          "hand_L_calligraphy_trace",
+          "LEFT_HAND_ORB_SOCKET",
+          "TARGET_FLOOR_HUO_SEAL_CIRCLE"
+        ],
+        "release_socket": "LEFT_HAND_ORB_SOCKET",
+        "release_frame": 8,
+        "telegraph": {
+          "geometry": "FLAME_CIRCLE_ENCLOSING_CHINESE_CHARACTER_HUO_5S",
+          "origin": "TARGET_GROUND_POSITION",
+          "orientation": "PLANAR_FLOOR_INSCRIPTION_UPWARD_PILLAR",
+          "warning_start": 1,
+          "locked_start": 6,
+          "active_start": 8,
+          "expired_start": 14
+        },
+        "active_asset_class": "ERUPTING_HUO_CHARACTER_FLAME_PILLAR",
+        "trajectory": "STATIONARY_FLOOR_SEAL_VERTICAL_ERUPTION",
+        "contact_point": "INSCRIBED_FLAME_CIRCLE_FOOTPRINT",
+        "impact_class": "VERTICAL_GLYPH_PILLAR_CONFLAGRATION",
+        "residue_class": "GLOWING_HUO_CHAR_CALLIGRAPHY_BRAND",
+        "collision_owner": "LINA_A06_HUO_FIRE_SEAL",
+        "damage_owner": "LINA_A06_HUO_FIRE_SEAL",
+        "status_owner": "LINA_A06_HUO_FIRE_SEAL",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "seal_radius_px",
+          "eruption_duration_s",
+          "damage_numeric",
+          "cooldown_s"
+        ]
+      }
+    },
+    {
+      "attack_id": "A07",
+      "slot": 7,
+      "slot_code": "OHK",
+      "spreadsheet_key": "ohk",
+      "attack_name": "Azure Lightning Piercing Beam (OHK)",
+      "excel_verbatim": "she raises her arm to telegraph like 4 s and a thin blue lightning beam shoots out its narrow long telegraph so its fair",
+      "body_performance_contract": {
+        "intent": "High-tension duelist profile stance; torso pivots side-on; right arm raises greatsword high above shoulder for 4.0s charge",
+        "formation_pose": "Red/orange flames invert to high-voltage azure-blue plasma along sword blade and raised right arm",
+        "load": "4.0s sustained high-arm telegraph; electrical arcs converge along sword fuller to SWORD_TIP",
+        "commitment": "Right arm drops into a razor-straight horizontal lunge pointing SWORD_TIP along narrow sightline",
+        "release_activation_pose": "Thin, high-velocity azure lightning beam fires across the full arena length from SWORD_TIP",
+        "follow_through": "Extended fencer lunge held motionless while beam discharges",
+        "recoil": "Sharp torso & shoulder kickback pushing boots 3 cells back",
+        "recovery": "Long cool-down unwind as blade transitions from blue plasma back to solar steel"
+      },
+      "effect_interface": {
+        "attack_id": "A07",
+        "attack_name": "Azure Lightning Piercing Beam (OHK)",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1.ohk",
+        "attack_class": "LONG_WINDUP_NARROW_LINEAR_OHK_BEAM",
+        "formation_origin": {
+          "type": "SOCKET",
+          "id": "SWORD_TIP"
+        },
+        "energy_source": "chest_fire_source",
+        "energy_path": [
+          "chest_fire_source",
+          "shoulder_R",
+          "elbow_R",
+          "wrist_R",
+          "hand_R",
+          "sword_grip",
+          "sword_guard",
+          "sword_blade_mid",
+          "SWORD_TIP"
+        ],
+        "release_socket": "SWORD_TIP",
+        "release_frame": 9,
+        "telegraph": {
+          "geometry": "NARROW_FULL_ARENA_AZURE_SIGHTLINE_4S",
+          "origin": "SWORD_TIP",
+          "orientation": "LOCKED_BOSS_TO_TARGET_RAY",
+          "warning_start": 1,
+          "locked_start": 7,
+          "active_start": 9,
+          "expired_start": 14
+        },
+        "active_asset_class": "THIN_AZURE_LIGHTNING_DISCHARGE_BEAM",
+        "trajectory": "INSTANT_NARROW_LINEAR_FULL_ARENA_RAY",
+        "contact_point": "NARROW_BEAM_CORE_CORRIDOR",
+        "impact_class": "HIGH_VOLTAGE_AZURE_ARC_RUPTURE",
+        "residue_class": "VITRIFIED_OZONE_FLOOR_LINE",
+        "collision_owner": "LINA_A07_AZURE_LIGHTNING_BEAM",
+        "damage_owner": "LINA_A07_AZURE_LIGHTNING_BEAM",
+        "status_owner": "LINA_A07_AZURE_LIGHTNING_BEAM",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "beam_width_px",
+          "beam_active_duration_s",
+          "cooldown_s"
+        ]
+      }
+    }
+  ]
+}

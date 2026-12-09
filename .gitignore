@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Secrets & environment files
+.env
+.env.*
+*.env.*
+*.key
+*.pem
+*credentials*
+*secret*
+*token*
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+*.zip

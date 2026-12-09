@@ -1,0 +1,76 @@
+{
+  "schema_version": "3.0.0-kizuna-7-attack-contracts",
+  "boss_id": "brinebeard",
+  "display_name": "Captain Brinebeard",
+  "theme_summary": "Concept-Art Whitebeard Admiral Brawler — Upward Crescent White Mustache, Bare Muscular Six-Pack Torso, White/Gold Admiral Cape-Coat, 1.5x Crimson-Gold Shock Fist, Hook-Pull Sea Anchor & Curling Tsunami Wave",
+  "energy_accumulation_matrix": {
+    "energy_theme": "Pressurized Brine Steam & 1.5x Iron Knuckle Crimson-Gold Shock (#dc2626 / #f59e0b / #fef08a) + Taut Hook Chain Torque (O=O=O) + 2x Whirlpool Geyser Plumes & Curling Tsunami Wall (#38bdf8 / #ffffff)",
+    "primary_sockets": [
+      "BRAWLER_FIST",
+      "ANCHOR_HEAD",
+      "HARPOON_HAND",
+      "SPYGLASS_HAND",
+      "CHEST_CORE"
+    ],
+    "causal_rules": {
+      "A01": "Deep rear-leg brawler brace cocks BRAWLER_FIST enlarged by 50% (1.5x scale) as a pulsing crimson-gold shock aura (#dc2626 / #f59e0b / #fef08a) builds lethal punch power (F01-F05) -> explosive full-body haymaker rush drives the 1.5x iron gauntlet and concussive crimson-gold shockwaves down a 1.5x wider rush corridor.",
+      "A02": "Reaches behind right shoulder to unhook the slung Sea Anchor with taut chain tension (F01-F05) -> hurls anchor forward (F06-F09) with parallel water wake -> hooks caught player during outbound/return reel (F10-F13), dragging them back to Brinebeard's front and releasing immediately on arrival.",
+      "A03": "Raises both arms gathering spiraling abyssal currents (F01-F06), then slams fists down driving 3 hydro-currents into 3 2x-wider spiraling whirlpools -> erupts as tall layered water-spout geyser plumes (F07-F15) that damage hit players, blast them vertically into the air, and hold them airborne immobile for 1.5s.",
+      "A04": "Plants boots wide (pelvisDx 0, crouchSq 0.87), unhooks chained anchor, and swings it for at least 5.5s through 3 full 360-degree revolutions at +25% larger AoE radii (Turn 1 -> Turn 2 -> Turn 3) with a 360-degree circular brine wake.",
+      "A05": "Raises SPYGLASS_HAND firing a golden-crimson Admiral signal flare (F01-F05) while naval crosshair tracks player -> crosshair locks stationary for 3.0s (F05-F08) -> Pirate War Galleon sails broadside and fires a 5-cannonball parabolic barrage into the locked circle.",
+      "A06": "Draws surging ocean currents into a swelling tidal reservoir in front of Brinebeard (F01-F05) -> unleashes a single massive curling Tsunami Tidal Wave wall (F06-F14) with deep teal base, glowing cyan curl tube, and crashing whitecap foam sweeping across the wide lane.",
+      "A07": "Two-handed tidal compression in front of CHEST_CORE gathers a sculpted multi-layered rotating Abyssal Vortex Sphere edged by crimson OHK danger rings (F01-F06) -> slow two-palm push sends the sculpted sphere gliding down the fair OHK corridor with a 2.5D ground shadow and vertical drip trail."
+    }
+  },
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "name": "1.5x Iron-Fist Power Charge Rush",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Runs in and punches with a 50% larger iron fist crackling with dangerous power.",
+      "weight_and_energy_transfer": "Deep rear-leg brace cocks the 1.5x enlarged Iron Gauntlet while a pulsing crimson-gold shock aura signals lethal charge power (F01-F05) -> lunging haymaker transfers weight into a 1.5x wide shock-fist impact."
+    },
+    {
+      "attack_id": "A02",
+      "name": "Chained Anchor Hook & Reel",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Throws chained anchor, hooks player on return reel, drags back to Brinebeard, and releases immediately.",
+      "weight_and_energy_transfer": "Unhooks Sea Anchor from right shoulder (F01-F05) -> hurls anchor forward on taut iron link chain (F06-F09) -> hooks player and reels them straight back to Brinebeard's front (F10-F13), releasing immediately."
+    },
+    {
+      "attack_id": "A03",
+      "name": "3 Arena Whirlpools (2x AoE · Geyser Air Launch)",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Summons 3 2x-wider swirling whirlpools that erupt as tall water-spout geysers, launching hit players vertically immobile for 1.5s.",
+      "weight_and_energy_transfer": "Dual-arm abyssal slam spawns 3 2x-wide spiraling whirlpools (F01-F06) -> erupts into towering multi-layer water-spout plumes (F07-F15) that damage hit targets and blast them vertically into the air, immobile for 1.5s."
+    },
+    {
+      "attack_id": "A04",
+      "name": "3-Turn Whirlwind Anchor (+25% AoE · 5.5s)",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Stands planted spinning chained anchor for at least 5s through 3 expanding 360° rings (+25% larger AoE).",
+      "weight_and_energy_transfer": "Plants boots wide and swings the chained Sea Anchor for 5.5s across 3 full 360° revolutions expanded +25% per ring with a 360° circular brine wake."
+    },
+    {
+      "attack_id": "A05",
+      "name": "Pirate Ship Crosshair Barrage",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Raises hand; auto-aim crosshair tracks player then stops 3s before pirate ship fires cannonballs.",
+      "weight_and_energy_transfer": "Raises SPYGLASS_HAND firing an Admiral signal flare (F01-F05) while naval crosshair tracks player -> crosshair locks stationary for 3.0s -> Pirate War Galleon sails broadside and fires a 5-cannonball parabolic barrage."
+    },
+    {
+      "attack_id": "A06",
+      "name": "Crashing Tsunami Tidal Wave",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Gathers surging ocean tide and shoots a single massive curling tsunami wall sweeping forward.",
+      "weight_and_energy_transfer": "Gathers a wide surging ocean swell reservoir in front of Brinebeard (F01-F05) -> releases a single massive curling tsunami wall sweeping forward with frothy whitecap foam and flood wake."
+    },
+    {
+      "attack_id": "A07",
+      "name": "Slow Sculpted Abyssal Water Orb (OHK)",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Gathers a sculpted rotating abyssal vortex orb and sends it slowly down a fair lane.",
+      "weight_and_energy_transfer": "Two-handed compression forms a multi-layered abyssal vortex sphere framed in crimson OHK hazard rings (F01-F06) -> slow two-palm push sends the orb gliding cleanly over a 2.5D ground shadow and vertical drip trail."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Kizuna",
+  "description": "Kizuna project workspace connected to swimmerkyle168-cloud/kizuna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
