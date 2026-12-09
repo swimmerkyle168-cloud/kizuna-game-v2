@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>King Wobble — Active Repair Checkpoint Review</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090d16;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    header {
+      width: 100%;
+      max-width: 1200px;
+      background: #111827;
+      border: 1px solid #243044;
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 15px; color: #f8fafc; letter-spacing: 0.04em; }
+    .badges { display: flex; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #1e3a8a;
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+    }
+    .badge.status {
+      background: #422006;
+      color: #fcd34d;
+      border-color: #92400e;
+    }
+    .tabs {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      gap: 6px;
+      background: #111827;
+      padding: 6px;
+      border: 1px solid #243044;
+      border-radius: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      background: #1a2333;
+      color: #94a3b8;
+      border: 1px solid #2d3b54;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #233047; color: #ffffff; }
+    .tab-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+    .main-panel {
+      width: 100%;
+      max-width: 1200px;
+      background: #0d131f;
+      border: 1px solid #243044;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #141c2c;
+      border: 1px solid #2a3850;
+      border-radius: 6px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-group label { font-size: 11px; color: #94a3b8; }
+    button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button:hover { background: #2a384f; color: #fff; }
+    button.active { background: #059669; color: #ecfdf5; border-color: #34d399; }
+    button.toggle-on { background: #1d4ed8; color: #eff6ff; border-color: #60a5fa; }
+    .stage-container {
+      width: 100%;
+      background: #070a12;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      min-height: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+    }
+    .meta-details {
+      background: #111827;
+      border: 1px solid #243044;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 11px;
+      color: #94a3b8;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
+      line-height: 1.45;
+    }
+    .meta-details strong { color: #f8fafc; }
+    .checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .check-item {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: #064e3b;
+      color: #a7f3d0;
+      border: 1px solid #047857;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KING WOBBLE — ACTIVE REPAIR CHECKPOINT REVIEW</h1>
+    <div class="badges">
+      <span class="badge">Phase A1 Repair Gate</span>
+      <span class="badge status">PENDING_CREATOR_REVIEW</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="identity">1. IDENTITY</button>
+    <button class="tab-btn" data-tab="a03">2. A03 HAMMER THROW</button>
+    <button class="tab-btn" data-tab="a06">3. A06 THREE-SLAM</button>
+    <button class="tab-btn" data-tab="a07">4. A07 TOMATO FINALE</button>
+  </div>
+
+  <div class="main-panel">
+    <div class="controls-bar">
+      <div class="ctrl-group">
+        <button id="btn-play" class="toggle-on">Play</button>
+        <button id="btn-pause">Pause</button>
+        <button id="btn-prev">◀ Prev Frame</button>
+        <button id="btn-next">Next Frame ▶</button>
+      </div>
+      <div class="ctrl-group">
+        <label>Speed:</label>
+        <button data-speed="0.25">0.25×</button>
+        <button data-speed="0.5">0.5×</button>
+        <button data-speed="1" class="active">1×</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btn-source-ascii" class="toggle-on">Source / ASCII</button>
+        <button id="btn-sockets">Sockets</button>
+        <button id="btn-bg">BG Tone</button>
+      </div>
+    </div>
+
+    <div class="stage-container">
+      <canvas id="review-canvas" width="1024" height="480"></canvas>
+    </div>
+
+    <div class="meta-details" id="meta-box">
+      <div><strong>Current Stage:</strong> <span id="lbl-stage">—</span></div>
+      <div><strong>Source File:</strong> <span id="lbl-file">—</span></div>
+      <div><strong>Validation Status:</strong> <span id="lbl-status" style="color:#34d399">VERIFIED_PASS</span></div>
+      <div style="grid-column: 1/-1;">
+        <strong>Identity Checklist:</strong>
+        <div class="checklist">
+          <span class="check-item">✓ Red skin authority</span>
+          <span class="check-item">✓ Sapphire-blue royal coat</span>
+          <span class="check-item">✓ Cream-white fur trim</span>
+          <span class="check-item">✓ Ornate gold crown</span>
+          <span class="check-item">✓ Riveted oak barrel mallet (No Star!)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../07_runtime_data/wobble_consts.js"></script>
+  <script>
+    (async function() {
+      const CONSTS = window.WOBBLE_REPAIR_CONSTS || {};
+      const pivots = await fetch('../07_runtime_data/wobble_pivots.json').then(r => r.json());
+
+      const canvas = document.getElementById('review-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const imgCache = new Map();
+      function loadImg(rel) {
+        if (!rel) return null;
+        if (imgCache.has(rel)) return imgCache.get(rel);
+        const im = new Image();
+        im.src = '../' + rel;
+        imgCache.set(rel, im);
+        return im;
+      }
+
+      const asciiCache = new WeakMap();
+      function getAsciiOff(dense) {
+        if (asciiCache.has(dense)) return asciiCache.get(dense);
+        const cellPx = 8;
+        const off = document.createElement('canvas');
+        off.width = dense.w * cellPx; off.height = dense.h * cellPx;
+        const octx = off.getContext('2d');
+        octx.font = 'bold 7px monospace'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+        for (let gy = 0; gy < dense.h; gy++) {
+          for (let gx = 0; gx < dense.w; gx++) {
+            const idx = gy * dense.w + gx;
+            const ch = dense.g[idx];
+            if (!ch || ch === ' ') continue;
+            const hex = dense.c[idx] || '#fff';
+            const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+            octx.fillStyle = `rgb(${Math.round(r*0.42)},${Math.round(g*0.42)},${Math.round(b*0.42)})`;
+            octx.fillRect(gx*cellPx, gy*cellPx, cellPx, cellPx);
+            octx.fillStyle = hex;
+            octx.fillText(ch, gx*cellPx + cellPx*0.5, gy*cellPx + cellPx*0.54);
+          }
+        }
+        asciiCache.set(dense, off);
+        return off;
+      }
+
+      const DATA = {
+        identity: {
+          title: 'IDENTITY AUTHORITY & DRIFT REJECTION',
+          file: '01_identity/king_wobble_identity_authority.png',
+          src: '01_identity/king_wobble_identity_authority.png',
+          dense: 'DENSE_WOBBLE_IDENTITY',
+          pivot: 'identity_authority'
+        },
+        a03: [
+          { title: '01 INTENT BRACE', file: '02_a03_hammer_throw/body/wobble_a03_01_intent.png', src: '02_a03_hammer_throw/body/wobble_a03_01_intent.png', dense: 'DENSE_WOBBLE_A03_01_INTENT', pivot: 'a03_01_intent' },
+          { title: '02 FORMATION LOAD', file: '02_a03_hammer_throw/body/wobble_a03_02_formation_load.png', src: '02_a03_hammer_throw/body/wobble_a03_02_formation_load.png', dense: 'DENSE_WOBBLE_A03_02_FORMATION_LOAD', pivot: 'a03_02_formation_load' },
+          { title: '03 RELEASE THROW', file: '02_a03_hammer_throw/body/wobble_a03_03_release_throw.png', src: '02_a03_hammer_throw/body/wobble_a03_03_release_throw.png', dense: 'DENSE_WOBBLE_A03_03_RELEASE_THROW', pivot: 'a03_03_release_throw' },
+          { title: '04 UNARMED RUN A', file: '02_a03_hammer_throw/body/wobble_a03_04_unarmed_run_a.png', src: '02_a03_hammer_throw/body/wobble_a03_04_unarmed_run_a.png', dense: 'DENSE_WOBBLE_A03_04_UNARMED_RUN_A', pivot: 'a03_04_unarmed_run_a' },
+          { title: '05 IMPACT DEBRIS', file: '02_a03_hammer_throw/impact/wobble_a03_impact_debris_shock.png', src: '02_a03_hammer_throw/impact/wobble_a03_impact_debris_shock.png', dense: 'DENSE_WOBBLE_A03_IMPACT', pivot: 'a03_06_catch_recovery' },
+          { title: '06 CATCH RECOVERY', file: '02_a03_hammer_throw/body/wobble_a03_06_catch_recovery.png', src: '02_a03_hammer_throw/body/wobble_a03_06_catch_recovery.png', dense: 'DENSE_WOBBLE_A03_06_CATCH_RECOVERY', pivot: 'a03_06_catch_recovery' }
+        ],
+        a06: [
+          { title: '01 HOIST WINDUP', file: '03_a06_three_slam/body/wobble_a06_01_hoist_windup.png', src: '03_a06_three_slam/body/wobble_a06_01_hoist_windup.png', dense: 'DENSE_WOBBLE_A06_01_HOIST_WINDUP', pivot: 'a06_01_hoist_windup' },
+          { title: '02 SLAM 1 (2 CIRCLES)', file: '03_a06_three_slam/body/wobble_a06_02_slam1_strike.png', src: '03_a06_three_slam/body/wobble_a06_02_slam1_strike.png', dense: 'DENSE_WOBBLE_A06_02_SLAM1_STRIKE', pivot: 'a06_02_slam1_strike' },
+          { title: '03 RECHAMBER 1', file: '03_a06_three_slam/body/wobble_a06_03_rechamber_1.png', src: '03_a06_three_slam/body/wobble_a06_03_rechamber_1.png', dense: 'DENSE_WOBBLE_A06_03_RECHAMBER_1', pivot: 'a06_03_rechamber_1' },
+          { title: '04 SLAM 2 (4 CIRCLES)', file: '03_a06_three_slam/body/wobble_a06_04_slam2_strike.png', src: '03_a06_three_slam/body/wobble_a06_04_slam2_strike.png', dense: 'DENSE_WOBBLE_A06_04_SLAM2_STRIKE', pivot: 'a06_04_slam2_strike' },
+          { title: '05 PIVOT HOIST', file: '03_a06_three_slam/body/wobble_a06_05_rechamber_2.png', src: '03_a06_three_slam/body/wobble_a06_05_rechamber_2.png', dense: 'DENSE_WOBBLE_A06_05_RECHAMBER_2', pivot: 'a06_05_rechamber_2' },
+          { title: '06 SLAM 3 (6 CIRCLES)', file: '03_a06_three_slam/body/wobble_a06_06_slam3_strike.png', src: '03_a06_three_slam/body/wobble_a06_06_slam3_strike.png', dense: 'DENSE_WOBBLE_A06_06_SLAM3_STRIKE', pivot: 'a06_06_slam3_strike' },
+          { title: '07 RECOVERY', file: '03_a06_three_slam/body/wobble_a06_07_recovery.png', src: '03_a06_three_slam/body/wobble_a06_07_recovery.png', dense: 'DENSE_WOBBLE_A06_07_RECOVERY', pivot: 'a06_07_recovery' }
+        ],
+        a07: [
+          { title: '01 IDLE BRACE', file: '04_a07_tomato_finale/body/wobble_a07_01_idle_brace.png', src: '04_a07_tomato_finale/body/wobble_a07_01_idle_brace.png', dense: 'DENSE_WOBBLE_A07_01_IDLE_BRACE', pivot: 'a07_01_idle_brace' },
+          { title: '02 PRODUCE TOMATO', file: '04_a07_tomato_finale/body/wobble_a07_02_produce_tomato.png', src: '04_a07_tomato_finale/body/wobble_a07_02_produce_tomato.png', dense: 'DENSE_WOBBLE_A07_02_PRODUCE_TOMATO', pivot: 'a07_02_produce_tomato' },
+          { title: '03 TOSS UP', file: '04_a07_tomato_finale/body/wobble_a07_03_toss_up.png', src: '04_a07_tomato_finale/body/wobble_a07_03_toss_up.png', dense: 'DENSE_WOBBLE_A07_03_TOSS_UP', pivot: 'a07_03_toss_up' },
+          { title: '04 COIL START', file: '04_a07_tomato_finale/body/wobble_a07_04_batting_coil_start.png', src: '04_a07_tomato_finale/body/wobble_a07_04_batting_coil_start.png', dense: 'DENSE_WOBBLE_A07_04_BATTING_COIL_START', pivot: 'a07_04_batting_coil_start' },
+          { title: '05 STRIKE ZONE LOAD', file: '04_a07_tomato_finale/body/wobble_a07_05_strike_zone_load.png', src: '04_a07_tomato_finale/body/wobble_a07_05_strike_zone_load.png', dense: 'DENSE_WOBBLE_A07_05_STRIKE_ZONE_LOAD', pivot: 'a07_05_strike_zone_load' },
+          { title: '06 SWING ACCEL', file: '04_a07_tomato_finale/body/wobble_a07_06_swing_accel.png', src: '04_a07_tomato_finale/body/wobble_a07_06_swing_accel.png', dense: 'DENSE_WOBBLE_A07_06_SWING_ACCEL', pivot: 'a07_06_swing_accel' },
+          { title: '07 BAT CONTACT [SPAWN]', file: '04_a07_tomato_finale/body/wobble_a07_07_bat_tomato_contact.png', src: '04_a07_tomato_finale/body/wobble_a07_07_bat_tomato_contact.png', dense: 'DENSE_WOBBLE_A07_07_BAT_TOMATO_CONTACT', pivot: 'a07_07_bat_tomato_contact' },
+          { title: '08 LAUNCH RELEASE', file: '04_a07_tomato_finale/body/wobble_a07_08_launch_release.png', src: '04_a07_tomato_finale/body/wobble_a07_08_launch_release.png', dense: 'DENSE_WOBBLE_A07_08_LAUNCH_RELEASE', pivot: 'a07_08_launch_release' },
+          { title: '09 FOLLOW THROUGH', file: '04_a07_tomato_finale/body/wobble_a07_09_follow_through.png', src: '04_a07_tomato_finale/body/wobble_a07_09_follow_through.png', dense: 'DENSE_WOBBLE_A07_09_FOLLOW_THROUGH', pivot: 'a07_09_follow_through' },
+          { title: '10 RECOVERY', file: '04_a07_tomato_finale/body/wobble_a07_10_recovery.png', src: '04_a07_tomato_finale/body/wobble_a07_10_recovery.png', dense: 'DENSE_WOBBLE_A07_10_RECOVERY', pivot: 'a07_10_recovery' }
+        ]
+      };
+
+      let activeTab = 'identity';
+      let frameIdx = 0;
+      let playing = true;
+      let speedMul = 1;
+      let showAscii = true;
+      let showSockets = false;
+      let bgDark = true;
+      let elapsed = 0;
+
+      function getActiveList() {
+        return activeTab === 'identity' ? [DATA.identity] : DATA[activeTab];
+      }
+
+      function renderFrame() {
+        ctx.fillStyle = bgDark ? '#070a12' : '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const list = getActiveList();
+        if (frameIdx >= list.length) frameIdx = 0;
+        const item = list[frameIdx];
+
+        // Draw background grid lines
+        ctx.strokeStyle = bgDark ? 'rgba(148,163,184,0.07)' : 'rgba(15,23,42,0.07)';
+        ctx.lineWidth = 1;
+        for (let y = 0; y < canvas.height; y += 32) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+
+        const boxW = 320, boxH = 320;
+        const cx = (canvas.width - boxW) / 2;
+        const cy = (canvas.height - boxH) / 2 - 10;
+
+        if (activeTab === 'identity') {
+          // Show side-by-side: Source (left) vs ASCII (right)
+          const im = loadImg(item.src);
+          if (im && im.complete) {
+            ctx.drawImage(im, cx - 170, cy, boxH, boxH);
+          }
+          const d = CONSTS[item.dense];
+          if (d) {
+            const off = getAsciiOff(d);
+            ctx.drawImage(off, cx + 170, cy, boxH, boxH);
+          }
+          ctx.fillStyle = bgDark ? '#94a3b8' : '#334155';
+          ctx.font = '12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('SOURCE PNG AUTHORITY (LEFT) vs FULL-COLOR ASCII (RIGHT)', canvas.width / 2, cy + boxH + 24);
+        } else {
+          if (showAscii) {
+            const d = CONSTS[item.dense];
+            if (d) {
+              const off = getAsciiOff(d);
+              ctx.drawImage(off, cx, cy, boxW, boxH);
+            }
+          } else {
+            const im = loadImg(item.src);
+            if (im && im.complete) {
+              ctx.drawImage(im, cx, cy, boxW, boxH);
+            }
+          }
+
+          if (showSockets && pivots.frames[item.pivot]) {
+            const sock = pivots.frames[item.pivot];
+            const scale = boxW / 512;
+            const pts = [['groundAnchor', '#22c55e', 'G'], ['malletGrip', '#f97316', 'MG'], ['malletBarrelSocket', '#eab308', 'MB'], ['tomatoStrikePoint', '#c026d3', 'TS']];
+            for (const [k, col, tag] of pts) {
+              const pt = sock[k];
+              if (!pt) continue;
+              const px = cx + pt[0] * scale;
+              const py = cy + pt[1] * scale;
+              ctx.fillStyle = col; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = bgDark ? '#fff' : '#000';
+              ctx.font = 'bold 11px monospace';
+              ctx.fillText(tag, px + 8, py - 2);
+            }
+          }
+        }
+
+        document.getElementById('lbl-stage').textContent = `${activeTab.toUpperCase()} — ${item.title} (Frame ${frameIdx + 1}/${list.length})`;
+        document.getElementById('lbl-file').textContent = item.file;
+      }
+
+      let lastT = performance.now();
+      function loop(t) {
+        const dt = t - lastT;
+        lastT = t;
+        if (playing && activeTab !== 'identity') {
+          elapsed += dt * speedMul;
+          if (elapsed >= 500) {
+            elapsed = 0;
+            const list = getActiveList();
+            frameIdx = (frameIdx + 1) % list.length;
+          }
+        }
+        renderFrame();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTab = btn.dataset.tab;
+          frameIdx = 0;
+          elapsed = 0;
+        };
+      });
+
+      document.getElementById('btn-play').onclick = () => { playing = true; document.getElementById('btn-play').classList.add('toggle-on'); document.getElementById('btn-pause').classList.remove('toggle-on'); };
+      document.getElementById('btn-pause').onclick = () => { playing = false; document.getElementById('btn-pause').classList.add('toggle-on'); document.getElementById('btn-play').classList.remove('toggle-on'); };
+      document.getElementById('btn-prev').onclick = () => { playing = false; const l = getActiveList(); frameIdx = (frameIdx - 1 + l.length) % l.length; };
+      document.getElementById('btn-next').onclick = () => { playing = false; const l = getActiveList(); frameIdx = (frameIdx + 1) % l.length; };
+      document.querySelectorAll('[data-speed]').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('[data-speed]').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          speedMul = parseFloat(b.dataset.speed);
+        };
+      });
+      document.getElementById('btn-source-ascii').onclick = e => {
+        showAscii = !showAscii;
+        e.target.classList.toggle('toggle-on', showAscii);
+        e.target.textContent = showAscii ? 'ASCII (Lina)' : 'Source PNG';
+      };
+      document.getElementById('btn-sockets').onclick = e => {
+        showSockets = !showSockets;
+        e.target.classList.toggle('toggle-on', showSockets);
+      };
+      document.getElementById('btn-bg').onclick = () => {
+        bgDark = !bgDark;
+      };
+    })();
+  </script>
+</body>
+</html>

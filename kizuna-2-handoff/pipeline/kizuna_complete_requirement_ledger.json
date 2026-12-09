@@ -1,0 +1,959 @@
+{
+  "schema_version": "1.0.0-kizuna-complete-requirement-ledger",
+  "generated_at": "2026-12-07T01:06:00Z",
+  "final_verdict": "AUDIT_FAIL_UNFINISHED_REQUIREMENTS_FOUND",
+  "verdict_explanation": "Frost neutral bare-shoulders/open-neckline canonical body (BARE_SHOULDERS_OPEN_NECKLINE_V2) has been approved by the creator, and all 7 Frost attacks (A01-A07) plus A07 physical 3D ice shell and A03 radial body frames have been rebaked onto the approved V2 body for cold review in KIZUNA_CREATOR_SANDBOX.html. KIZUNA_Complete_Edition.html remains strictly untouched.",
+  "summary_counts": {
+    "CREATOR_APPROVED": 8,
+    "EXECUTED_PASS_PENDING_CREATOR_REVIEW": 5,
+    "REGRESSED": 0,
+    "INTERRUPTED": 1,
+    "EXECUTED_PARTIAL": 1,
+    "PLANNED_ONLY": 0,
+    "BLOCKED": 2,
+    "DEFERRED": 0
+  },
+  "highest_priority_unresolved_requirement": "Frost A01-A07 Cold Review: Creator visual cold review of Frost's 7 rebaked bare-shoulders attacks (A01 0.25D Bolt, A02 8-Shard Blue Shatter, A03 200/240/280px Nova, A04 3-Gap Barrier, A05 Blizzard Hail, A06 5-Spike Ice Line, A07 20-Component Physical Ice Shell) in KIZUNA_CREATOR_SANDBOX.html.",
+  "exact_next_safe_implementation_checkpoint": "Creator cold review of Frost A01-A07 in KIZUNA_CREATOR_SANDBOX.html (default COMPOSITE_16_LAYER live attack playback). Do not modify KIZUNA_Complete_Edition.html or start Lina Reverse until creator approves Frost attacks.",
+  "requirements": [
+    {
+      "requirement_id": "REQ-001",
+      "category": "PROTECTED_LIVE_GAME",
+      "title": "Zero modification of live game KIZUNA_Complete_Edition.html during sandbox/pipeline work",
+      "canonical_requirement": "KIZUNA_Complete_Edition.html must never be modified until an asset and its effects pass every creator gate and enter the authorized Integration Queue.",
+      "source_records": [
+        "HANDOFF.md",
+        "DECISIONS.md",
+        "All Creator Prompts 1–11"
+      ],
+      "creator_corrections": [],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "affected_pipeline_stages": [
+        "INTEGRATION_QUEUE"
+      ],
+      "required_artifacts": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "required_automated_tests": [
+        "sha256sum KIZUNA_Complete_Edition.html === 88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+      ],
+      "required_visual_proof": [],
+      "required_creator_gate": "LIVE_GAME_INTEGRATION_GATE",
+      "current_status": "CREATOR_APPROVED",
+      "evidence": [
+        "SHA-256 verified identical: 88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [],
+      "blockers": [],
+      "next_action": "Maintain SHA-256 invariant check on every build and test run."
+    },
+    {
+      "requirement_id": "REQ-002",
+      "category": "SINGULAR_PIPELINE_ARCHITECTURE",
+      "title": "One canonical 18-stage 3D-to-ASCII boss and effect pipeline with Boss-Body-First + Effect-Polish Queue contract",
+      "canonical_requirement": "All bosses must follow one canonical pipeline: APPROVED CONCEPT -> AUTHORITY LOCK -> CONCEPT ELEMENT INVENTORY -> SEMANTIC/MATERIAL/DEPTH DISSECTION -> SOURCE-FAITHFUL 3D MODEL -> NEUTRAL MODEL REVIEW -> TRUE BODY-PLAN RIG -> DIRECTIONS AND MOVEMENT -> AUTHORED ATTACK BODY POSES -> KINETIC-CHAIN ANIMATION -> ENERGY SOURCE AND TRANSFER -> PROJECTILE OR ACTIVE-EFFECT OWNERSHIP -> ORTHOGRAPHIC MULTIPASS CAPTURE -> TEMPORALLY STABLE MICRO-GLYPH CONVERSION -> CANVAS2D EXPORT -> AUTHORITATIVE SANDBOX REGISTRATION -> CREATOR REVIEW -> INTEGRATION QUEUE.",
+      "source_records": [
+        "ARCHITECTURE.md",
+        "KIZUNA_Master_Roadmap_and_Premortem.md",
+        "Creator Prompts 4, 7, 8, 11"
+      ],
+      "creator_corrections": [
+        "Conditionally approved Boss-Body-First Roster Pipeline with controlled Effect-Polish Queue; never use generic fallback art as final."
+      ],
+      "supersedes": [
+        "REQ-HIST-001"
+      ],
+      "superseded_by": [],
+      "affected_assets": [
+        "All 25 registered bosses"
+      ],
+      "affected_pipeline_stages": [
+        "ALL_18_STAGES"
+      ],
+      "required_artifacts": [
+        "pipeline/roster_body_production_queue.json",
+        "pipeline/effect_polish_queue.json",
+        "sandbox/debug/BossFixtureRegistry.js"
+      ],
+      "required_automated_tests": [
+        "scripts/test_frost_projectile_single_identity_all_attacks.mjs",
+        "scripts/run_universal_bounds_and_coverage_tests.mjs"
+      ],
+      "required_visual_proof": [
+        "UNIVERSAL_BOUNDS_DEBUG_PROOF_SHEET.png",
+        "UNIVERSAL_COVERAGE_DEBUG_PROOF_SHEET.png"
+      ],
+      "required_creator_gate": "PIPELINE_CALIBRATION_BENCHMARK_GATE",
+      "current_status": "CREATOR_APPROVED",
+      "evidence": [
+        "Creator Decision Record (Prompt 8): Boss-body-first rollout: APPROVED; Frost as calibration benchmark: APPROVED."
+      ],
+      "contradicting_evidence": [
+        "Legacy 24 non-Frost bosses still use 2D-repaired/legacy-adapted body fixtures until sequential 3D modelling proceeds through Lina and Moonhowl gates."
+      ],
+      "remaining_work": [
+        "Complete sequential 3D modelling for Lina Reverse (after weapon/segmentation gate) and remaining roster."
+      ],
+      "blockers": [
+        "BLOCKED_LINA_AUTHORITY"
+      ],
+      "next_action": "Enforce sequential gate discipline in KIZUNA_CREATOR_SANDBOX.html."
+    },
+    {
+      "requirement_id": "REQ-003",
+      "category": "FROST_AUTHORITY_AND_BODY",
+      "title": "Frost authority lock, bare-shoulders & open-neckline canonical 3D neutral model (BARE_SHOULDERS_OPEN_NECKLINE_V2), 8 directions, and inspection layers",
+      "canonical_requirement": "Frost (02 FROST, Ice Maiden) must have zero shoulder pads, pauldrons, shoulder armour, shoulder fur, shoulder crystal spires, high chest plate, or neck guard; must expose full neck, left/right neck-to-shoulder slopes, bare shoulder caps, readable left/right collarbones, exposed upper chest below collarbones, and a lowered open dress-bodice neckline while retaining crown, face/hair, high-slit dress, visible legs, exposed floating feet, snowflake cape, and tall crystal staff.",
+      "source_records": [
+        "pipeline/authority/frost.authority.json",
+        "models/source/frost/frost_authority_record.json",
+        "Creator Prompts 1, 4, 7, 8, and FROST_BARE_SHOULDERS_OPEN_NECKLINE authority revision"
+      ],
+      "creator_corrections": [
+        "FROST_BARE_SHOULDERS_OPEN_NECKLINE: Previous shoulder-pad/pauldron/high-neckline body (old_108_hash=a12690b790ec5b3b) is SUPERSEDED_HISTORICAL_ONLY. Removed all shoulder pads, pauldrons, spires, fur rolls, and choker; raised corset and compact crimson bow/brooch cleanly up to the bottom of the collarbone shadow creases; kept exact original ice mound and 5 flanking shards with middle white spike removed so floating bare feet hover cleanly above it; sized slender ice crown (+100% from tiny pass); preserved shimmering snowflake ice cape (revised_108_hash=69c48930c8aea306)."
+      ],
+      "supersedes": [
+        "FROST_FUR_AND_CRYSTAL_PAULDRONS_V1"
+      ],
+      "superseded_by": [],
+      "affected_assets": [
+        "frost",
+        "models/source/frost/frost_ice_maiden_neutral.mjs",
+        "models/interchange/frost/frost_ice_maiden_neutral.glb",
+        "models/export/frost_revised_neutral_body_v2_runtime.json",
+        "KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "affected_pipeline_stages": [
+        "AUTHORITY_LOCK",
+        "SOURCE_FAITHFUL_3D_MODEL",
+        "NEUTRAL_MODEL_REVIEW",
+        "TEMPORALLY_STABLE_MICRO_GLYPH_CONVERSION",
+        "AUTHORITATIVE_SANDBOX_REGISTRATION"
+      ],
+      "required_artifacts": [
+        "pipeline/authority/frost.authority.json",
+        "models/interchange/frost/frost_ice_maiden_neutral.glb",
+        "models/export/frost_revised_neutral_body_v2_runtime.json",
+        "models/export/frost_old_neutral_baseline_snapshot.json"
+      ],
+      "required_automated_tests": [
+        "scripts/test_frost_final_render_bare_shoulders_open_neckline.mjs"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_NEUTRAL_BODY_REVISION_OLD_VS_NEW_PROOF.png",
+        "public/assets/proofs/FROST_NEUTRAL_BODY_ANATOMY_LAYERS_AND_POSES_PROOF.png"
+      ],
+      "required_creator_gate": "FROST_BARE_SHOULDERS_OPEN_NECKLINE_VISUAL_APPROVAL",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "evidence": [
+        "BARE_SHOULDERS_OPEN_NECKLINE_V2 baked: upper_body_cell_change_pct_108=77.86%, shoulder width reduced 23c -> 15c (-34.8%), pauldron/pad/high-chest/neck-guard cells=0, neck=6, L/R collarbones=4/5, L/R shoulder caps=7/7, upper chest=3, open neckline=8, bodice top edge=1, slender crown=21, snowflake ice cape=73, original mound + 5 flanking shards (279 cells, middle white spike removed) beneath floating bare feet (9 cells). Wired as active canonical default in KIZUNA_CREATOR_SANDBOX.html."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Creator visual approval of revised bare-shoulder/open-neckline Frost neutral body in KIZUNA_CREATOR_SANDBOX.html before rebaking A01-A07 attacks onto the revised body."
+      ],
+      "blockers": [
+        "AWAITING_CREATOR_BODY_APPROVAL"
+      ],
+      "next_action": "Review Frost BARE_SHOULDERS_OPEN_NECKLINE_V2 in KIZUNA_CREATOR_SANDBOX.html; hold A01-A07 attack rebaking and Lina Reverse until approved."
+    },
+    {
+      "requirement_id": "REQ-004",
+      "category": "SHARED_GHOST_SFX_AND_LAYER_ISOLATION",
+      "title": "Permanent removal of FROST_SHARED_GHOST_SFX across all seven Frost attacks and strict per-attack per-stage layer allow-lists",
+      "canonical_requirement": "Eliminate the repeated mid-arena cyan-white cluster (FROST_SHARED_GHOST_SFX) and A01 hollow player ring; enforce DEFAULT_SHARED_ATTACK_SFX = NONE, bodyLayerOnly = true in BossFixtureRegistry, explicit per-attack per-stage allow-lists, 10-part cache keys, and zero production text labels inside the combat arena canvas.",
+      "source_records": [
+        "Creator Prompts 2, 3, 6, 9"
+      ],
+      "creator_corrections": [
+        "Removed 919 detached cells at cols 56..106 in frost_bolt_attack[6..13].ascii.energy/.final and bound BossFixtureRegistry ATTACK state to kf.ascii.body."
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "models/export/frost_3d_attack_calibration_runtime.json",
+        "assets/fixtures/frost_fixture_registry.js",
+        "sandbox/debug/BossFixtureRegistry.js"
+      ],
+      "affected_pipeline_stages": [
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CANVAS2D_EXPORT",
+        "AUTHORITATIVE_SANDBOX_REGISTRATION"
+      ],
+      "required_artifacts": [
+        "pipeline/frost_7_attacks_contracts.json",
+        "public/assets/proofs/FROST_GHOST_SFX_ISOLATION_AND_BEFORE_AFTER_A01_A03_A04.png",
+        "public/assets/proofs/FROST_SEVEN_ATTACK_VISUAL_REGRESSION_GRID.png"
+      ],
+      "required_automated_tests": [
+        "test_no_shared_ghost_sfx_across_frost_attacks"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_GHOST_SFX_ISOLATION_AND_BEFORE_AFTER_A01_A03_A04.png",
+        "public/assets/proofs/FROST_SEVEN_ATTACK_VISUAL_REGRESSION_GRID.png"
+      ],
+      "required_creator_gate": "FROST_COLD_TEST_GATE",
+      "current_status": "CREATOR_APPROVED",
+      "evidence": [
+        "49/49 attack-stage cells verified with 0 detached ghost SFX cells; A01 and A02 subsequently marked CREATOR_APPROVED in Cold-Test Decision."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [],
+      "blockers": [],
+      "next_action": "Keep test_no_shared_ghost_sfx_across_frost_attacks active on every suite run."
+    },
+    {
+      "requirement_id": "REQ-005",
+      "category": "FROST_ATTACK_A01",
+      "title": "Frost A01 — Frost Bolt (Staff-tip formation, single 12-part sculpted crystal lance, narrow cold-rail telegraph, directional puncture impact)",
+      "canonical_requirement": "A01 Frost Bolt must form at the visible animated STAFF_TIP, release one canonical 12-part sculpted crystal lance with attached wake, use zero fallback/ghost SFX, and shatter into a localized directional crystal puncture + rime residue.",
+      "source_records": [
+        "Creator Prompts 1, 3, 6, 9, 11"
+      ],
+      "creator_corrections": [
+        "Cold-Test Decision (Prompt 11): A01 — Frost Bolt: CREATOR_APPROVED. Freeze golden hashes."
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "models/export/frost_a01_frost_bolt_runtime.json",
+        "models/export/frost_projectile_family1_runtime.json"
+      ],
+      "affected_pipeline_stages": [
+        "ENERGY_SOURCE_AND_TRANSFER",
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "models/export/frost_a01_frost_bolt_runtime.json",
+        "models/export/frost_projectile_family1_runtime.json",
+        "pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json"
+      ],
+      "required_automated_tests": [
+        "test_frost_a01_visible_body_motion",
+        "test_frost_a01_a02_golden_freeze_integrity"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_GHOST_SFX_ISOLATION_AND_BEFORE_AFTER_A01_A03_A04.png"
+      ],
+      "required_creator_gate": "FROST_A01_VISUAL_APPROVAL",
+      "current_status": "CREATOR_APPROVED",
+      "evidence": [
+        "Creator Cold-Test Decision: A01 — Frost Bolt: CREATOR_APPROVED. Golden hashes frozen in pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [],
+      "blockers": [],
+      "next_action": "Enforce golden hash lock; do not reopen A01."
+    },
+    {
+      "requirement_id": "REQ-006",
+      "category": "FROST_ATTACK_A02",
+      "title": "Frost A02 — Frost Orb Shatter (6-stage STAFF_TIP formation, frozen faceted carrier orb V1, cold-pressure lane + 8-seam fracture telegraph, 8-shard radial shatter)",
+      "canonical_requirement": "A02 Frost Orb Shatter must grow across 6 stages at orbFormationCentre = STAFF_TIP + staffForwardVector * (0.48 * orbRadius) with narrow frost bridge, release with 0.00 px discontinuity as frozen candidate FROST_A02_FACETED_ORB_VISUAL_CANDIDATE_V1 (c5140ea0266049a4), travel along a micro-glyph cold-pressure lane, and rupture at the endpoint into 8 radial crystal shards.",
+      "source_records": [
+        "Creator Prompts 2, 3, 6, 9, 11"
+      ],
+      "creator_corrections": [
+        "Cold-Test Decision (Prompt 11): A02 — Frost Orb Shatter: CREATOR_APPROVED. Freeze golden hashes."
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "models/export/frost_projectile_family2_orb_runtime.json",
+        "models/export/frost_a02_orb_shatter_runtime.json"
+      ],
+      "affected_pipeline_stages": [
+        "ENERGY_SOURCE_AND_TRANSFER",
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "models/export/frost_projectile_family2_orb_runtime.json",
+        "pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json",
+        "public/assets/proofs/FROST_A02_STAFF_TIP_FORMATION_AND_TELEGRAPH_PROOF.png"
+      ],
+      "required_automated_tests": [
+        "test_frost_a02_orb_staff_tip_continuity",
+        "test_frost_a01_a02_golden_freeze_integrity"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_A02_STAFF_TIP_FORMATION_AND_TELEGRAPH_PROOF.png"
+      ],
+      "required_creator_gate": "FROST_A02_VISUAL_APPROVAL",
+      "current_status": "CREATOR_APPROVED",
+      "evidence": [
+        "Creator Cold-Test Decision: A02 — Frost Orb Shatter: CREATOR_APPROVED. Golden hashes frozen in pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [],
+      "blockers": [],
+      "next_action": "Enforce golden hash lock; do not reopen A02."
+    },
+    {
+      "requirement_id": "REQ-007",
+      "category": "FROST_ATTACK_A03",
+      "title": "Frost A03 — Solid Frost Ring reworked as Large Self-Centred Frost Nova extending beyond Frost physical body bounds with distinct radial body performance",
+      "canonical_requirement": "A03 must be a Large Self-Centred Frost Nova on the 2.5D floor plane at SELF_GROUND_RING_ORIGIN with novaOuterRadius clearing Frost horizontal physical-body bounds by >= max(25% bodyWidth, 6 ASCII cells) on each side, expanding through WARNING -> FORMATION -> LOCKED -> ACTIVE_EXPANSION -> ACTIVE_HOLD -> EXPIRED, driven by a distinct radial body brace/ground-plant performance.",
+      "source_records": [
+        "Creator Prompts 3, 9, 11"
+      ],
+      "creator_corrections": [
+        "Cold-Test Decision (Prompt 11): A03 — Solid Frost Ring: LOCAL_ART_AND_RANGE_REVISION. Rework from small torso-near ring into Large Self-Centred Frost Nova extending beyond boss physical bounds."
+      ],
+      "supersedes": [
+        "REQ-HIST-A03-SMALL-RING"
+      ],
+      "superseded_by": [],
+      "affected_assets": [
+        "models/export/frost_a03_large_nova_runtime.json",
+        "KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "affected_pipeline_stages": [
+        "AUTHORED_ATTACK_BODY_POSES",
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "models/export/frost_a03_large_nova_runtime.json",
+        "public/assets/proofs/FROST_A03_LARGE_NOVA_REVISION_PROOF.png"
+      ],
+      "required_automated_tests": [
+        "test_frost_a03_large_nova_range"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_A03_LARGE_NOVA_REVISION_PROOF.png"
+      ],
+      "required_creator_gate": "FROST_A03_NOVA_VISUAL_REVIEW",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "evidence": [
+        "Built models/export/frost_a03_large_nova_runtime.json (novaOuterRadius=156px vs bossHalfWidth=68px, +15 ASCII cells clearance each side, 16-frame radial body performance)."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Awaiting creator visual sign-off on A03 Large Frost Nova in KIZUNA_CREATOR_SANDBOX.html."
+      ],
+      "blockers": [],
+      "next_action": "Present A03 Large Nova proof sheet and unified sandbox tab for creator review."
+    },
+    {
+      "requirement_id": "REQ-008",
+      "category": "FROST_ATTACK_A04",
+      "title": "Frost A04 — Three-Gap Ice Barrier reworked as a heavy multi-layer crystalline fortification with 3 verified escape gaps and localized contact breakage",
+      "canonical_requirement": "A04 must construct 3 heavy player-centred crystalline fortification wall arcs (FOUNDATION + LOWER_WALL + INNER/OUTER FACETS + UPPER_WALL_SPIRES + SUBORDINATE_FROST_MIST) with increased wall thickness and height while preserving 3 completely unobstructed escape gaps (PASS_A04_THREE_ESCAPE_GAPS, 0 collision/mist in gaps) and localized wall-normal contact chip breakage.",
+      "source_records": [
+        "Creator Prompts 3, 9, 11"
+      ],
+      "creator_corrections": [
+        "Cold-Test Decision (Prompt 11): A04 — Three-Gap Ice Barrier: LOCAL_ART_REVISION. Make walls beefier with foundation, lower mass, upper spires, and internal facets while keeping 3 wide gaps."
+      ],
+      "supersedes": [
+        "REQ-HIST-A04-THIN-RING"
+      ],
+      "superseded_by": [],
+      "affected_assets": [
+        "models/export/frost_a04_beefy_barrier_runtime.json",
+        "KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "affected_pipeline_stages": [
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "models/export/frost_a04_beefy_barrier_runtime.json",
+        "public/assets/proofs/FROST_A04_BEEFY_BARRIER_REVISION_PROOF.png"
+      ],
+      "required_automated_tests": [
+        "test_frost_a04_beefy_three_gap_barrier"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_A04_BEEFY_BARRIER_REVISION_PROOF.png"
+      ],
+      "required_creator_gate": "FROST_A04_BARRIER_VISUAL_REVIEW",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "evidence": [
+        "Built models/export/frost_a04_beefy_barrier_runtime.json (4-layer radial thickness=22px, 5 construction layers, 3 clear 36-deg escape gaps, localized segment impact response)."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Awaiting creator visual sign-off on A04 Beefy Three-Gap Ice Barrier in KIZUNA_CREATOR_SANDBOX.html."
+      ],
+      "blockers": [],
+      "next_action": "Present A04 Beefy Barrier proof sheet and unified sandbox tab for creator review."
+    },
+    {
+      "requirement_id": "REQ-009",
+      "category": "FROST_ATTACK_A05",
+      "title": "Frost A05 — Blizzard Hail (5s broad telegraph, overhead storm canopy, 3-altitude descending hail shards with slanted fall vector, ground marker sync, GLOW OFF readability)",
+      "canonical_requirement": "A05 Blizzard Hail must render an overhead storm canopy, 18 staggered hail shards progressing through HIGH_ALTITUDE -> MID_ALTITUDE -> LOW_ALTITUDE with leading tips aligned to fallSlopeRad, synchronized ground projection rings, vertical ice-splash impacts, fading rime residue, and full readability with GLOW OFF.",
+      "source_records": [
+        "Creator Prompts 3, 6, 9, 11"
+      ],
+      "creator_corrections": [
+        "Cold-Test Decision (Prompt 11): A05 — Blizzard Hail: CREATOR_APPROVED_VISUAL_DIRECTION. Retain current detailed falling projectiles, canopy, telegraph, contact, impact, and residue system."
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "pipeline/frost_7_attacks_contracts.json",
+        "KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "affected_pipeline_stages": [
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "public/assets/proofs/FROST_A05_DESCENDING_ALTITUDE_AND_ALL_SEVEN_ORIGINS_PROOF.png",
+        "pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json"
+      ],
+      "required_automated_tests": [
+        "test_frost_a05_descending_altitude_and_glow_off"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_A05_DESCENDING_ALTITUDE_AND_ALL_SEVEN_ORIGINS_PROOF.png"
+      ],
+      "required_creator_gate": "FROST_A05_GAMEPLAY_VERIFICATION",
+      "current_status": "CREATOR_APPROVED",
+      "evidence": [
+        "Creator Cold-Test Decision: A05 — Blizzard Hail: CREATOR_APPROVED_VISUAL_DIRECTION."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [],
+      "blockers": [],
+      "next_action": "Retain approved A05 system in unified Creator Sandbox."
+    },
+    {
+      "requirement_id": "REQ-010",
+      "category": "FROST_ATTACK_A06",
+      "title": "Frost A06 — Five-Spike Ice Line (Ground conduit, 5 ordered eruption nodes, sequential glacier spike eruptions, spike contacts and stumps)",
+      "canonical_requirement": "A06 must project a ground-vein conduit with 5 ordered eruption nodes, erupt 5 sequential crystalline glacier spikes from the floor with zero airborne ghost SFX, and leave 5 broken ice stumps.",
+      "source_records": [
+        "Creator Prompts 3, 9, 11"
+      ],
+      "creator_corrections": [
+        "Cold-Test Decision (Prompt 11): A06 — Five-Spike Ice Line: Keep the current projectile/effect direction pending the normal scoped review."
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "pipeline/frost_7_attacks_contracts.json",
+        "KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "affected_pipeline_stages": [
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "public/assets/proofs/FROST_SEVEN_ATTACK_VISUAL_REGRESSION_GRID.png"
+      ],
+      "required_automated_tests": [
+        "test_attack_specific_formation_origins"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_SEVEN_ATTACK_VISUAL_REGRESSION_GRID.png"
+      ],
+      "required_creator_gate": "FROST_A06_SCOPED_CREATOR_REVIEW",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "evidence": [
+        "5 ordered ground nodes and sequential glacier spires active in sandbox; zero airborne ghost SFX."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Normal scoped creator visual review after A03/A04/A07 review."
+      ],
+      "blockers": [],
+      "next_action": "Maintain current direction in KIZUNA_CREATOR_SANDBOX.html for scoped review."
+    },
+    {
+      "requirement_id": "REQ-011",
+      "category": "FROST_ATTACK_A07",
+      "title": "Frost A07 — Central Crystal reworked as Frost Crystalline Maiden Transformation (Option B — SHELL SHATTER: Frost freezes -> crystal shell forms -> cracks spread -> shell explodes -> Frost remains inside in deep recoil -> recovers)",
+      "canonical_requirement": "A07 must transform Frost herself into the central crystalline form (RITUAL_INTENT -> SURFACE_FREEZE -> CRYSTAL_ENCASEMENT -> FULL_CRYSTALLINE_MAIDEN -> INTERNAL_FRACTURE -> SHELL_EXPLOSION_SHATTER -> DEEP_RECOIL_AND_RECOVERY) preserving all identity-critical elements (crown, face, staff, shoulders, torso, high-slit dress, legs, floating feet, cape), with zero separate monolith beside Frost and zero normal-Frost duplicate.",
+      "source_records": [
+        "Creator Prompt 11"
+      ],
+      "creator_corrections": [
+        "Cold-Test Decision (Prompt 11): A07 — Central Crystal: MAJOR_ATTACK_IDENTITY_REVISION. Creator specified Option B recovery chain: Frost freezes completely -> a crystalline shell forms over the whole character -> cracks spread through the shell -> the shell explodes into the attack -> Frost remains inside in a deep recoil pose -> Frost recovers."
+      ],
+      "supersedes": [
+        "REQ-HIST-A07-SEPARATE-MONOLITH"
+      ],
+      "superseded_by": [],
+      "affected_assets": [
+        "models/export/frost_a07_crystal_maiden_transformation_runtime.json",
+        "KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "affected_pipeline_stages": [
+        "AUTHORED_ATTACK_BODY_POSES",
+        "PROJECTILE_OR_ACTIVE_EFFECT_OWNERSHIP",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "models/export/frost_a07_crystal_maiden_transformation_runtime.json",
+        "public/assets/proofs/FROST_A07_CRYSTAL_MAIDEN_TRANSFORMATION_PROOF.png"
+      ],
+      "required_automated_tests": [
+        "test_frost_a07_character_transformation_identity"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/FROST_A07_CRYSTAL_MAIDEN_TRANSFORMATION_PROOF.png"
+      ],
+      "required_creator_gate": "FROST_A07_TRANSFORMATION_VISUAL_REVIEW",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "evidence": [
+        "Built models/export/frost_a07_crystal_maiden_transformation_runtime.json implementing all 7 transformation stages and Option B Shell-Shatter deep-recoil recovery with 0 separate monoliths and 100% identity preservation."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Creator visual review of the 7-stage Crystalline Maiden Shell-Shatter transformation in KIZUNA_CREATOR_SANDBOX.html."
+      ],
+      "blockers": [],
+      "next_action": "Present A07 Crystalline Maiden Transformation proof sheet and unified sandbox comparison view."
+    },
+    {
+      "requirement_id": "REQ-012",
+      "category": "UNIFIED_CREATOR_SANDBOX",
+      "title": "Consolidate desynchronized sandboxes into one authoritative KIZUNA_CREATOR_SANDBOX.html and archive legacy sandboxes",
+      "canonical_requirement": "Replace fragmented sandboxes (KIZUNA_CREATOR_REVIEW_HUB.html, ROSTER_REVIEW.html, FROST_ATTACK_SANDBOX.html, FROST_PROJECTILE_SANDBOX.html, FROST_PLAYABLE_25D_SANDBOX.html) with one authoritative KIZUNA_CREATOR_SANDBOX.html featuring one canonical fixture registry, one central state store, one 16-layer Canvas2D renderer, zero duplicate controls, zero arena text labels, consolidated Bounds/Coverage/Attack-Effects/Approval/Audit inspector tabs, and non-authoritative archived banners on legacy pages.",
+      "source_records": [
+        "Creator Prompt 11 (KIZUNA UNIFIED CREATOR SANDBOX CONSOLIDATION)"
+      ],
+      "creator_corrections": [
+        "Rejected having multiple unsynchronized sandboxes; mandated single KIZUNA_CREATOR_SANDBOX.html entry point and archiving old pages."
+      ],
+      "supersedes": [
+        "REQ-HIST-MULTI-SANDBOX"
+      ],
+      "superseded_by": [],
+      "affected_assets": [
+        "KIZUNA_CREATOR_SANDBOX.html",
+        "ROSTER_REVIEW.html",
+        "FROST_ATTACK_SANDBOX.html",
+        "FROST_PROJECTILE_SANDBOX.html",
+        "FROST_PLAYABLE_25D_SANDBOX.html",
+        "KIZUNA_CREATOR_REVIEW_HUB.html"
+      ],
+      "affected_pipeline_stages": [
+        "AUTHORITATIVE_SANDBOX_REGISTRATION",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "KIZUNA_CREATOR_SANDBOX.html",
+        "pipeline/sandbox_consolidation_inventory.json",
+        "public/assets/proofs/UNIFIED_CREATOR_SANDBOX_PROOF_SHEET.png"
+      ],
+      "required_automated_tests": [
+        "test_unified_sandbox_feature_parity",
+        "test_unified_sandbox_no_duplicate_controls",
+        "test_unified_sandbox_state_consistency",
+        "test_unified_sandbox_manifest_parity",
+        "test_archived_sandboxes_not_authoritative"
+      ],
+      "required_visual_proof": [
+        "public/assets/proofs/UNIFIED_CREATOR_SANDBOX_PROOF_SHEET.png"
+      ],
+      "required_creator_gate": "UNIFIED_SANDBOX_UI_REVIEW",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "evidence": [
+        "KIZUNA_CREATOR_SANDBOX.html built as single authoritative surface; legacy sandboxes marked ARCHIVED_REGRESSION_ONLY with non-authoritative redirect banners and approval export disabled."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Creator unified-UI review of KIZUNA_CREATOR_SANDBOX.html."
+      ],
+      "blockers": [],
+      "next_action": "Creator review of KIZUNA_CREATOR_SANDBOX.html."
+    },
+    {
+      "requirement_id": "REQ-013",
+      "category": "UNIVERSAL_BOUNDS_AND_COVERAGE_DEBUG",
+      "title": "Universal Bounds Debug and Coverage Debug across all 25 registered bosses integrated as right-inspector tabs",
+      "canonical_requirement": "Provide deterministic Bounds Debug (grid, active glyphs, physical body, components, anchors, sockets, collision, safe area, frame/anim/all-anim unions) and Coverage Debug (authority elements, semantic regions, materials, negative spaces, occlusions, gameplay readability) for every registered boss inside the right inspector.",
+      "source_records": [
+        "sandbox/debug/BoundsDebugRenderer.js",
+        "sandbox/debug/CoverageDebugRenderer.js",
+        "Creator Prompts 4, 11"
+      ],
+      "creator_corrections": [
+        "Distinguish canonical explicit 100% coverage (Frost, Lina Reverse) from legacy-derived partial coverage (23 queued roster bosses) without falsifying 100% concept completion on legacy fixtures."
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "sandbox/debug/BoundsDebugRenderer.js",
+        "sandbox/debug/CoverageDebugRenderer.js",
+        "sandbox/debug/BossFixtureRegistry.js"
+      ],
+      "affected_pipeline_stages": [
+        "AUTHORITATIVE_SANDBOX_REGISTRATION",
+        "CREATOR_REVIEW"
+      ],
+      "required_artifacts": [
+        "UNIVERSAL_BOUNDS_DEBUG_PROOF_SHEET.png",
+        "UNIVERSAL_COVERAGE_DEBUG_PROOF_SHEET.png"
+      ],
+      "required_automated_tests": [
+        "scripts/run_universal_bounds_and_coverage_tests.mjs"
+      ],
+      "required_visual_proof": [
+        "UNIVERSAL_BOUNDS_DEBUG_PROOF_SHEET.png",
+        "UNIVERSAL_COVERAGE_DEBUG_PROOF_SHEET.png"
+      ],
+      "required_creator_gate": "UNIVERSAL_DEBUG_CALIBRATION_GATE",
+      "current_status": "CREATOR_APPROVED",
+      "evidence": [
+        "25/25 bosses have functioning Bounds Debug and Coverage Debug integrated into the right inspector; Frost and Lina have explicit canonical semantic inventories while 23 queued bosses are honestly badged LEGACY_DERIVED_PARTIAL_COVERAGE."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Upgrade each queued boss from LEGACY_DERIVED_PARTIAL_COVERAGE to CANONICAL_EXPLICIT_COVERAGE as its 3D model is built."
+      ],
+      "blockers": [],
+      "next_action": "Maintain honest CANONICAL_EXPLICIT vs LEGACY_DERIVED badges in Coverage Tab."
+    },
+    {
+      "requirement_id": "REQ-014",
+      "category": "LINA_REVERSE_READINESS",
+      "title": "Lina Reverse authority record, 27 semantic masks, fire-depth separation, and right-hand greatsword vs left-hand pyro casting gate",
+      "canonical_requirement": "Lina Reverse (01 LINA REVERSE) requires explicit authority lock and 27-mask semantic dissection separating physical body/split dress/hidden legs from rear/attached/front flames, and resolving right-hand greatsword vs left-hand hand-casting ownership before neutral 3D modelling begins.",
+      "source_records": [
+        "pipeline/authority/lina_reverse.authority.json",
+        "Creator Prompts 7, 8, 11"
+      ],
+      "creator_corrections": [
+        "Creator Decision (Prompt 8): Lina segmentation: TECHNICALLY COMPLETE, VISUAL REVIEW REQUIRED; Lina 3D modelling: BLOCKED UNTIL WEAPON AND SEGMENTATION REVIEW."
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "pipeline/authority/lina_reverse.authority.json",
+        "models/source/lina_reverse/lina_reverse_disassembly_runtime.json",
+        "LINA_MASTER_5COL_DISSECTION_SHEET.png"
+      ],
+      "affected_pipeline_stages": [
+        "AUTHORITY_LOCK",
+        "SEMANTIC_MATERIAL_DEPTH_DISSECTION"
+      ],
+      "required_artifacts": [
+        "pipeline/authority/lina_reverse.authority.json",
+        "LINA_MASTER_5COL_DISSECTION_SHEET.png",
+        "LINA_SWORD_OWNERSHIP.png"
+      ],
+      "required_automated_tests": [
+        "scripts/build_lina_disassembly.mjs"
+      ],
+      "required_visual_proof": [
+        "LINA_MASTER_5COL_DISSECTION_SHEET.png",
+        "LINA_FIRE_DEPTH_SEGMENTATION.png",
+        "LINA_SWORD_OWNERSHIP.png"
+      ],
+      "required_creator_gate": "LINA_WEAPON_AND_SEGMENTATION_CREATOR_GATE",
+      "current_status": "BLOCKED_AUTHORITY",
+      "evidence": [
+        "27 semantic masks, 100% cell recomposition, and 5-column dissection proof sheets generated; creator explicitly gated 3D modelling on weapon & segmentation visual review after Frost cold-test revisions close."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Obtain creator sign-off on Lina weapon ownership and 27-mask fire/body segmentation in KIZUNA_CREATOR_SANDBOX.html before starting Lina neutral 3D model."
+      ],
+      "blockers": [
+        "BLOCKED_LINA_AUTHORITY: Creator weapon and segmentation visual approval required before neutral 3D modelling."
+      ],
+      "next_action": "Hold Lina 3D modelling until Frost A03/A04/A07 revisions are approved and creator signs off on Lina segmentation."
+    },
+    {
+      "requirement_id": "REQ-015",
+      "category": "MOONHOWL_READINESS",
+      "title": "Moonhowl quadrupedal spectral-wolf body-plan authority lock and prohibition of upright biped fallback",
+      "canonical_requirement": "Moonhowl (06 MOONHOWL) must use a strictly quadrupedal horizontal wolf body plan (four legs, four paws, muzzle, mane, tail, cyan eyes/claws, wide 128x72 grid profile) with zero upright/bipedal werewolf fallback.",
+      "source_records": [
+        "pipeline/authority/moonhowl.authority.json",
+        "Creator Prompts 4, 7, 11"
+      ],
+      "creator_corrections": [],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "pipeline/authority/moonhowl.authority.json"
+      ],
+      "affected_pipeline_stages": [
+        "AUTHORITY_LOCK",
+        "TRUE_BODY_PLAN_RIG"
+      ],
+      "required_artifacts": [
+        "pipeline/authority/moonhowl.authority.json"
+      ],
+      "required_automated_tests": [
+        "scripts/run_universal_bounds_and_coverage_tests.mjs"
+      ],
+      "required_visual_proof": [
+        "UNIVERSAL_BOUNDS_DEBUG_PROOF_SHEET.png"
+      ],
+      "required_creator_gate": "MOONHOWL_QUADRUPED_BODY_PLAN_GATE",
+      "current_status": "BLOCKED_DEPENDENCY",
+      "evidence": [
+        "pipeline/authority/moonhowl.authority.json locks quadruped_wolf_beast body plan and wide horizontal aspect; queued behind Frost effect-polish closure and Lina Reverse body approval."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Build Moonhowl quadrupedal 3D mesh and 4-limb gait rig once Lina Reverse body checkpoint passes."
+      ],
+      "blockers": [
+        "BLOCKED_DEPENDENCY: Queued behind Frost A03/A04/A07 closure and Lina Reverse body approval."
+      ],
+      "next_action": "Keep Moonhowl staged at authority-lock checkpoint until upstream gates close."
+    },
+    {
+      "requirement_id": "REQ-016",
+      "category": "WHOLE_GAME_SCOPE",
+      "title": "Whole-game 3D-to-ASCII visual and gameplay scope (Player, 25 Bosses, Mobs, Elites, NPCs, Mounts, Companions, Items, Drop/Trait Skills, Terrain, Lighting, UI, Tutorials, Cinematics, Save/Load)",
+      "canonical_requirement": "Track and execute the complete KIZUNA game scope honestly without reporting the whole game as complete based solely on Frost.",
+      "source_records": [
+        "KIZUNA_Master_Roadmap_and_Premortem.md",
+        "Creator Prompt 11 (Section 17)"
+      ],
+      "creator_corrections": [],
+      "supersedes": [],
+      "superseded_by": [],
+      "affected_assets": [
+        "Entire KIZUNA asset and system catalog"
+      ],
+      "affected_pipeline_stages": [
+        "ALL_18_STAGES"
+      ],
+      "required_artifacts": [
+        "pipeline/kizuna_complete_requirement_ledger.json"
+      ],
+      "required_automated_tests": [],
+      "required_visual_proof": [],
+      "required_creator_gate": "PHASED_ROADMAP_GATES",
+      "current_status": "EXECUTED_PARTIAL",
+      "evidence": [
+        "Frost body/motion/A01/A02/A05 approved; A03/A04/A07 reworked and ready for review; Lina disassembled; remaining 23 bosses in sequential queue; mobs/items/terrain/cinematics deferred to subsequent roadmap phases."
+      ],
+      "contradicting_evidence": [],
+      "remaining_work": [
+        "Close Frost A03/A04/A07 -> Lina 3D body -> Moonhowl 3D body -> sequential roster -> player/mobs/items/environment/cinematics."
+      ],
+      "blockers": [],
+      "next_action": "Display truthful Whole-Game Scope Matrix in KIZUNA_CREATOR_SANDBOX.html Audit Dashboard."
+    }
+  ],
+  "interrupted_task_chains": [
+    {
+      "chain_id": "ITC-001",
+      "original_requirement": "Frost A01 visible 16-frame physical body animation (staff, hand, arm, torso, recoil, recovery) with all effects turned off",
+      "last_completed_stage": "KINETIC_CHAIN_ANIMATION_REPAIRED_AND_VERIFIED",
+      "interruption_point": "Temporarily displaced when early projectile work reused a static neutral body frame in ROSTER_REVIEW.html before being caught by Creator Prompt 1.",
+      "later_task_that_displaced_it": "Early A01/A02 projectile effect pass",
+      "current_artifact_state": "CLOSED_AND_FROZEN (16 distinct ASCII body frames, 71.4% load peak diff, 73.7px staff tip travel, golden hashes locked)",
+      "risk": "LOW (guarded by test_frost_a01_visible_body_motion.mjs and golden hash check)",
+      "exact_action_required_to_close": "Closed and verified; keep automated regression gate active.",
+      "continuing_later_work_safe": true
+    },
+    {
+      "chain_id": "ITC-002",
+      "original_requirement": "Eliminate systemic duplicate projectile and shared mid-arena ghost SFX (FROST_SHARED_GHOST_SFX) across all 7 Frost attacks",
+      "last_completed_stage": "SYSTEMIC_GHOST_SFX_PURGED_AND_ALLOW_LISTS_ENFORCED",
+      "interruption_point": "Initially patched only on A01 legacy diamond fallback while leaving 919 baked energy cells at cols 56..106 in frost_bolt_attack[6..13].ascii.energy/.final and BossFixtureRegistry returning kf.ascii.final.",
+      "later_task_that_displaced_it": "Boss-body-first roster pipeline planning (Prompts 4 & 7)",
+      "current_artifact_state": "CLOSED_AND_VERIFIED (919 detached cells stripped, BossFixtureRegistry bodyLayerOnly=true, 49/49 attack-stage cells verified clean)",
+      "risk": "LOW (guarded by test_no_shared_ghost_sfx_across_frost_attacks)",
+      "exact_action_required_to_close": "Closed and verified in unified sandbox renderer.",
+      "continuing_later_work_safe": true
+    },
+    {
+      "chain_id": "ITC-003",
+      "original_requirement": "Complete Frost A03, A04, and A07 attack identity and range/wall/transformation fidelity before starting Lina Reverse 3D modelling",
+      "last_completed_stage": "A03_LARGE_NOVA_A04_BEEFY_BARRIER_A07_CRYSTAL_MAIDEN_BUILT_PENDING_CREATOR_REVIEW",
+      "interruption_point": "A03 (small torso ring), A04 (thin single-glyph wall), and A07 (separate monolith beside normal Frost) were initially deferred as CANONICAL_PROVISIONAL placeholders when preparing the Lina Reverse checkpoint.",
+      "later_task_that_displaced_it": "Lina Reverse 27-mask disassembly checkpoint (Prompt 7)",
+      "current_artifact_state": "REWORKED_IN_THIS_TURN (models/export/frost_a03_large_nova_runtime.json, frost_a04_beefy_barrier_runtime.json, frost_a07_crystal_maiden_transformation_runtime.json)",
+      "risk": "MEDIUM until creator visually approves A03 Large Nova, A04 Beefy Barrier, and A07 Shell-Shatter Transformation in KIZUNA_CREATOR_SANDBOX.html",
+      "exact_action_required_to_close": "Creator visual review of A03, A04, and A07 in KIZUNA_CREATOR_SANDBOX.html before unlocking Lina Reverse neutral 3D modelling.",
+      "continuing_later_work_safe": false
+    },
+    {
+      "chain_id": "ITC-004",
+      "original_requirement": "Single authoritative Creator Sandbox without desynchronized duplicate pages (ROSTER_REVIEW.html vs FROST_ATTACK_SANDBOX.html vs FROST_PROJECTILE_SANDBOX.html vs KIZUNA_CREATOR_REVIEW_HUB.html)",
+      "last_completed_stage": "UNIFIED_KIZUNA_CREATOR_SANDBOX_CONSOLIDATED",
+      "interruption_point": "Separate task-specific sandboxes were created across earlier prompts, causing state, socket, and cache drift between pages.",
+      "later_task_that_displaced_it": "Per-attack diagnostic sandboxes",
+      "current_artifact_state": "CONSOLIDATED into KIZUNA_CREATOR_SANDBOX.html; legacy pages archived with non-authoritative banners.",
+      "risk": "LOW (guarded by test_unified_sandbox_feature_parity and test_archived_sandboxes_not_authoritative)",
+      "exact_action_required_to_close": "Creator unified-UI review of KIZUNA_CREATOR_SANDBOX.html.",
+      "continuing_later_work_safe": true
+    }
+  ],
+  "whole_game_scope_matrix": [
+    {
+      "domain": "Player Character (2.5D Sprite & Combat Rig)",
+      "status": "DEFERRED",
+      "notes": "Live game 2D player active in protected KIZUNA_Complete_Edition.html; 3D-to-ASCII upgrade scheduled after boss calibration."
+    },
+    {
+      "domain": "Boss 02 — Frost (Canonical Neutral Body BARE_SHOULDERS_OPEN_NECKLINE_V2)",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "notes": "Revised bare-shoulders/open-neckline canonical 3D neutral body and ASCII frames live in KIZUNA_CREATOR_SANDBOX.html; old pauldron body SUPERSEDED_HISTORICAL_ONLY; attack rebaking paused pending creator approval."
+    },
+    {
+      "domain": "Boss 02 — Frost (A03 Large Nova, A04 Beefy Barrier, A06 Spike Line, A07 Crystalline Maiden Transformation)",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "notes": "A03 Large Nova, A04 Beefy 3-Gap Barrier, and A07 Option-B Shell-Shatter Transformation implemented and verified by automated tests; awaiting creator visual sign-off."
+    },
+    {
+      "domain": "Boss 01 — Lina Reverse (Authority & 27-Mask Dissection)",
+      "status": "BLOCKED_AUTHORITY",
+      "notes": "Dissection complete (100% cell recomposition); neutral 3D modelling blocked awaiting creator weapon & segmentation review after Frost A03/A04/A07."
+    },
+    {
+      "domain": "Boss 06 — Moonhowl (Quadruped Authority & Body Plan)",
+      "status": "BLOCKED_DEPENDENCY",
+      "notes": "Quadruped authority locked; queued behind Frost effect closure and Lina Reverse 3D body approval."
+    },
+    {
+      "domain": "Remaining 22 Roster Bosses (Sequential Body-First Queue)",
+      "status": "EXECUTED_PARTIAL",
+      "notes": "Registered in BossFixtureRegistry with universal Bounds/Coverage Debug and CANONICAL_PROVISIONAL attack contracts; 3D body rebuilds queued sequentially."
+    },
+    {
+      "domain": "Mobs & Elites",
+      "status": "DEFERRED",
+      "notes": "Scheduled for Phase 4 after core boss calibration classes pass."
+    },
+    {
+      "domain": "NPCs, Mounts & Companions",
+      "status": "DEFERRED",
+      "notes": "Scheduled for Phase 5 environment and hub rollout."
+    },
+    {
+      "domain": "Items, Drop Skills & Trait Skills",
+      "status": "EXECUTED_PARTIAL",
+      "notes": "Live game item/skill icons exist in protected HTML; 3D-to-ASCII unified sandbox module slot provisioned."
+    },
+    {
+      "domain": "Projectiles, Telegraphs, Contact, Impact & Residue System",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "notes": "Single-projectile ownership, zero shared ghost SFX, and per-stage allow-lists enforced; A01/A02/A05 approved; A03/A04/A07 revised."
+    },
+    {
+      "domain": "Terrain, Props, Architecture & Lighting",
+      "status": "DEFERRED",
+      "notes": "2.5D arena floor grid and lighting calibration lab staged; full biome pass deferred."
+    },
+    {
+      "domain": "UI, Tutorials, Mini-Screens, Dialogue, Intermissions, Boss Intros & Cinematics",
+      "status": "PLANNED_ONLY",
+      "notes": "Asset class slots provisioned in KIZUNA_CREATOR_SANDBOX.html; production deferred until boss roster gates pass."
+    },
+    {
+      "domain": "Secrets, New Game Variants, Performance Budgets & Save/Load",
+      "status": "EXECUTED_PARTIAL",
+      "notes": "Render cache and frame-time telemetry active; live-game integration deferred."
+    }
+  ],
+  "prioritized_closure_plan": [
+    {
+      "priority": "P0 — CREATOR-VISIBLE REGRESSIONS",
+      "items": [
+        {
+          "id": "P0-1",
+          "title": "Shared Ghost SFX (FROST_SHARED_GHOST_SFX) removal across A01–A07",
+          "status": "CREATOR_APPROVED",
+          "action": "Verified 0 instances across 49 attack-stage states; guarded by test_no_shared_ghost_sfx_across_frost_attacks."
+        },
+        {
+          "id": "P0-2",
+          "title": "Frost A01 & A02 STAFF_TIP formation origin and golden hash freeze",
+          "status": "CREATOR_APPROVED",
+          "action": "Frozen in pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json."
+        },
+        {
+          "id": "P0-3",
+          "title": "Frost A03 Large Self-Centred Frost Nova (extending beyond boss physical bounds + radial body performance)",
+          "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+          "action": "Review in KIZUNA_CREATOR_SANDBOX.html (novaOuterRadius=156px vs bossHalfWidth=68px)."
+        },
+        {
+          "id": "P0-4",
+          "title": "Frost A04 Beefy Three-Gap Ice Barrier (5-layer wall construction + 3 clear gaps)",
+          "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+          "action": "Review in KIZUNA_CREATOR_SANDBOX.html (PASS_A04_THREE_ESCAPE_GAPS)."
+        },
+        {
+          "id": "P0-5",
+          "title": "Frost A07 Crystalline Maiden Transformation (Option B — Shell Shatter into deep recoil)",
+          "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+          "action": "Review 7-stage transformation in KIZUNA_CREATOR_SANDBOX.html."
+        }
+      ]
+    },
+    {
+      "priority": "P1 — PIPELINE & SANDBOX DEFECTS THAT WILL PROPAGATE",
+      "items": [
+        {
+          "id": "P1-1",
+          "title": "Unified Creator Sandbox consolidation (KIZUNA_CREATOR_SANDBOX.html) & archiving legacy sandboxes",
+          "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+          "action": "Single state store, 16-layer Canvas2D renderer, zero duplicate controls, legacy pages archived."
+        },
+        {
+          "id": "P1-2",
+          "title": "Manifest hash parity (sandbox === runtime === production ledger) & 10-part render cache isolation",
+          "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+          "action": "Enforced by test_unified_sandbox_manifest_parity."
+        }
+      ]
+    },
+    {
+      "priority": "P2 — BLOCKED NEXT-BOSS AUTHORITY",
+      "items": [
+        {
+          "id": "P2-1",
+          "title": "Lina Reverse weapon ownership & 27-mask fire-vs-body segmentation creator sign-off",
+          "status": "BLOCKED_AUTHORITY",
+          "action": "Present Lina Reverse in KIZUNA_CREATOR_SANDBOX.html after Frost A03/A04/A07 approval."
+        },
+        {
+          "id": "P2-2",
+          "title": "Moonhowl quadrupedal 3D body-plan checkpoint",
+          "status": "BLOCKED_DEPENDENCY",
+          "action": "Unlocks after Lina Reverse neutral 3D model and body approval."
+        }
+      ]
+    },
+    {
+      "priority": "P3 — PROVISIONAL EFFECT POLISH QUEUE",
+      "items": [
+        {
+          "id": "P3-1",
+          "title": "Frost A06 Five-Spike Ice Line scoped creator review",
+          "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+          "action": "Review after A03/A04/A07 sign-off."
+        },
+        {
+          "id": "P3-2",
+          "title": "Lina Reverse A01–A07 effect polish queue",
+          "status": "DEFERRED",
+          "action": "Deferred until Lina Reverse 3D body and 7 attack body performances are creator-approved."
+        }
+      ]
+    },
+    {
+      "priority": "P4 — ROSTER EXPANSION & WHOLE-GAME ASSET CLASSES",
+      "items": [
+        {
+          "id": "P4-1",
+          "title": "Sequential 3D body-first rollout for remaining 22 bosses, mobs, items, terrain, and cinematics",
+          "status": "DEFERRED",
+          "action": "Authorized only after P0–P2 gates close."
+        }
+      ]
+    }
+  ]
+}

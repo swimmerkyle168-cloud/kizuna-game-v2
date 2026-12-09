@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0.0-kizuna-sandbox-consolidation-inventory",
+  "authoritative_entry_point": "KIZUNA_CREATOR_SANDBOX.html",
+  "canonical_data_flow": "PRODUCTION LEDGER -> CANONICAL FIXTURE REGISTRY -> SELECTED FIXTURE MANIFEST -> SHARED STATE STORE -> SHARED CANVAS2D RENDERER -> CONTEXTUAL INSPECTOR TABS -> SCOPED APPROVAL EXPORT",
+  "pages_and_modules": [
+    {
+      "path": "KIZUNA_CREATOR_SANDBOX.html",
+      "purpose": "Single Authoritative KIZUNA Creator Review & Approval Sandbox for all asset classes (Bosses, Attacks, Projectiles, Telegraphs, Bounds, Coverage, Semantics, Audit Ledger)",
+      "authority_status": "AUTHORITATIVE_ACTIVE",
+      "migration_decision": "KEEP_AND_MERGE",
+      "feature_parity_status": "MIGRATED_AND_TESTED"
+    },
+    {
+      "path": "ROSTER_REVIEW.html",
+      "purpose": "Legacy 25-boss roster and combat arena previewer",
+      "authority_status": "ARCHIVED_NONAUTHORITATIVE",
+      "migration_decision": "ARCHIVE_REGRESSION_ONLY",
+      "feature_parity_status": "ARCHIVED_REGRESSION_ONLY"
+    },
+    {
+      "path": "FROST_ATTACK_SANDBOX.html",
+      "purpose": "Legacy Frost 7-attack and 5-layer sync diagnostic page",
+      "authority_status": "ARCHIVED_NONAUTHORITATIVE",
+      "migration_decision": "ARCHIVE_REGRESSION_ONLY",
+      "feature_parity_status": "ARCHIVED_REGRESSION_ONLY"
+    },
+    {
+      "path": "FROST_PROJECTILE_SANDBOX.html",
+      "purpose": "Legacy Frost Family-1/Family-2 projectile construction lab",
+      "authority_status": "ARCHIVED_NONAUTHORITATIVE",
+      "migration_decision": "ARCHIVE_REGRESSION_ONLY",
+      "feature_parity_status": "ARCHIVED_REGRESSION_ONLY"
+    },
+    {
+      "path": "FROST_PLAYABLE_25D_SANDBOX.html",
+      "purpose": "Legacy Frost 2.5D locomotion and cast testbed",
+      "authority_status": "ARCHIVED_NONAUTHORITATIVE",
+      "migration_decision": "ARCHIVE_REGRESSION_ONLY",
+      "feature_parity_status": "ARCHIVED_REGRESSION_ONLY"
+    },
+    {
+      "path": "KIZUNA_CREATOR_REVIEW_HUB.html",
+      "purpose": "Legacy multi-page link directory hub",
+      "authority_status": "ARCHIVED_NONAUTHORITATIVE",
+      "migration_decision": "ARCHIVE_REGRESSION_ONLY",
+      "feature_parity_status": "ARCHIVED_REGRESSION_ONLY"
+    },
+    {
+      "path": "sandbox/debug/BossFixtureRegistry.js",
+      "purpose": "Canonical shared fixture loader, hash verifier, and frame/socket provider",
+      "authority_status": "CANONICAL_SHARED_MODULE",
+      "migration_decision": "KEEP_AND_MERGE",
+      "feature_parity_status": "MIGRATED_AND_TESTED"
+    },
+    {
+      "path": "sandbox/debug/BoundsDebugRenderer.js",
+      "purpose": "Canonical shared Bounds Debug evaluator and Canvas2D overlay renderer",
+      "authority_status": "CANONICAL_SHARED_MODULE",
+      "migration_decision": "KEEP_AND_MERGE",
+      "feature_parity_status": "MIGRATED_AND_TESTED"
+    },
+    {
+      "path": "sandbox/debug/CoverageDebugRenderer.js",
+      "purpose": "Canonical shared Coverage Debug evaluator and semantic overlay renderer",
+      "authority_status": "CANONICAL_SHARED_MODULE",
+      "migration_decision": "KEEP_AND_MERGE",
+      "feature_parity_status": "MIGRATED_AND_TESTED"
+    }
+  ],
+  "duplicate_functions_consolidated": [
+    {
+      "capability": "Manifest Loading & Hash Parity",
+      "existing": [
+        "ROSTER_REVIEW fetch()",
+        "FROST_ATTACK_SANDBOX boot()",
+        "FROST_PROJECTILE_SANDBOX init()"
+      ],
+      "canonical": "UnifiedSandboxLoader.loadAllCanonicalManifests()",
+      "tests": "test_unified_sandbox_manifest_parity"
+    },
+    {
+      "capability": "Application State Management",
+      "existing": [
+        "ROSTER_REVIEW universalState/anim",
+        "FROST_ATTACK_SANDBOX STATE",
+        "FROST_PROJECTILE_SANDBOX state"
+      ],
+      "canonical": "UnifiedStateStore (single centralized 24-field store + subscribers)",
+      "tests": "test_unified_sandbox_state_consistency"
+    },
+    {
+      "capability": "ASCII Tile Baking & 10-Part Cache",
+      "existing": [
+        "getBakedSpriteTile",
+        "bakeAsciiTile",
+        "bakeProjectileTile"
+      ],
+      "canonical": "UnifiedCanvas2DRenderer.bakeGlyphTile10Part()",
+      "tests": "test_no_shared_ghost_sfx_across_frost_attacks"
+    },
+    {
+      "capability": "16-Layer Ordered Arena Compositor",
+      "existing": [
+        "ROSTER_REVIEW render()",
+        "FROST_ATTACK_SANDBOX renderStage()"
+      ],
+      "canonical": "UnifiedCanvas2DRenderer.renderOrdered16Layers()",
+      "tests": "test_unified_sandbox_feature_parity"
+    },
+    {
+      "capability": "Scoped Creator Approval Export",
+      "existing": [
+        "Hub approval modal",
+        "Attack sandbox JSON export"
+      ],
+      "canonical": "UnifiedApprovalWorkflow.exportScopedDecisionRecord()",
+      "tests": "test_archived_sandboxes_not_authoritative"
+    }
+  ],
+  "duplicate_controls_consolidated": [
+    {
+      "control": "Play / Pause",
+      "old_locations": [
+        "Top bar",
+        "Bottom bar",
+        "Floating HUD"
+      ],
+      "canonical_location": "Bottom Timeline (#btnPlayPause) + Space shortcut"
+    },
+    {
+      "control": "Prev / Next Frame",
+      "old_locations": [
+        "Top bar",
+        "Timeline",
+        "Inspector"
+      ],
+      "canonical_location": "Bottom Timeline (#btnPrevFrame, #btnNextFrame) + Left/Right arrows"
+    },
+    {
+      "control": "Playback Speed",
+      "old_locations": [
+        "Top bar",
+        "Timeline"
+      ],
+      "canonical_location": "Bottom Timeline (#selPlaybackSpeed)"
+    },
+    {
+      "control": "Reset Cast",
+      "old_locations": [
+        "Top bar",
+        "Timeline",
+        "Sidebar"
+      ],
+      "canonical_location": "Bottom Timeline (#btnResetCast) + R shortcut"
+    },
+    {
+      "control": "Direction Selector (8-Dir)",
+      "old_locations": [
+        "Top bar",
+        "Inspector",
+        "Canvas overlay"
+      ],
+      "canonical_location": "Top Context Bar (#selDirection)"
+    },
+    {
+      "control": "Scale Mode (Fit / Gameplay / Review)",
+      "old_locations": [
+        "Top bar",
+        "Bottom deck"
+      ],
+      "canonical_location": "Top Context Bar (#selScaleMode) + F shortcut"
+    },
+    {
+      "control": "Render Mode (Composite / Body Only / 5-Layer Sync / Transformation Comparison)",
+      "old_locations": [
+        "Top bar",
+        "View tabs"
+      ],
+      "canonical_location": "Top Context Bar (#selRenderMode)"
+    },
+    {
+      "control": "Effects & Glow Toggles",
+      "old_locations": [
+        "Top bar",
+        "Inspector drawer"
+      ],
+      "canonical_location": "Top Context Bar (#btnEffectsToggle, #btnGlowToggle)"
+    },
+    {
+      "control": "Bounds & Coverage Panels",
+      "old_locations": [
+        "Top toolbar buttons + separate drawers"
+      ],
+      "canonical_location": "Right Contextual Inspector Tabs (Bounds, Coverage) + B/C shortcuts"
+    },
+    {
+      "control": "Approval Actions",
+      "old_locations": [
+        "Top bar",
+        "Floating modal"
+      ],
+      "canonical_location": "Right Contextual Inspector (Approval Tab)"
+    }
+  ]
+}

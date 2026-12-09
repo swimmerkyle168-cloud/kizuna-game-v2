@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0-kizuna-3d-model-manifest",
+  "generated_at": "2026-12-06T21:49:29.098Z",
+  "boss_id": "frost",
+  "display_name": "Frost, Ice Sovereign",
+  "editable_source": "models/source/frost/frost_3d_model.mjs",
+  "element_inventory": "models/source/frost/frost_element_inventory.json",
+  "interchange_glb": "models/interchange/frost/frost_sovereign_3d.glb",
+  "interchange_gltf": "models/interchange/frost/frost_sovereign_3d.gltf",
+  "hashes": {
+    "source_model_sha256": "83d037e73347d03b5fa5a31fbed03be7b9c3e251f1d9d6723bce6bc07157db99",
+    "element_inventory_sha256": "87b885a84ab2d2386eb238978ef9e44e813b4e7cc4558a5566dd0786d87f9619",
+    "glb_sha256": "c4fc800b28e64658fc6f5ad99d59f73516524021804fa8286a7f978444b570a3",
+    "gltf_sha256": "2fc5e9e89d2ef25778516f68166103bf09fdddef872354c6d56d1fe14a3f6d2d",
+    "runtime_manifest_sha256": "a04218b5e84c0e7ec8d1822fcad67d4ea597960f5f3921840c389ebb66e8322c",
+    "concept_authority_sha256": "abe76ca153444d3998331c2ef1738c66b6d10d485eb02e425dc3c417837611ba"
+  },
+  "rig": {
+    "bone_count": 38,
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "chest",
+      "neck",
+      "head",
+      "crown_ctrl",
+      "hair_01",
+      "hair_02",
+      "hair_03",
+      "clavicle_L",
+      "upper_arm_L",
+      "forearm_L",
+      "hand_L",
+      "scepter_ctrl",
+      "clavicle_R",
+      "upper_arm_R",
+      "forearm_R",
+      "hand_R",
+      "floating_focus_ctrl",
+      "thigh_L",
+      "calf_L",
+      "foot_L",
+      "toe_L",
+      "thigh_R",
+      "calf_R",
+      "foot_R",
+      "toe_R",
+      "skirt_front_L",
+      "skirt_front_R",
+      "skirt_side_L",
+      "skirt_side_R",
+      "skirt_back",
+      "cape_L",
+      "cape_C",
+      "cape_R",
+      "projectile_ctrl"
+    ],
+    "socket_count": 18,
+    "sockets": [
+      "root",
+      "ground_anchor",
+      "shadow_anchor",
+      "chest_core",
+      "head",
+      "eyes_emitter",
+      "shoulder_conduit",
+      "forearm_conduit",
+      "left_hand",
+      "right_hand",
+      "weapon_grip",
+      "weapon_tip",
+      "floating_focus",
+      "spell_formation",
+      "projectile_release",
+      "contact_point",
+      "left_foot_contact",
+      "right_foot_contact"
+    ],
+    "animation_clips": [
+      {
+        "name": "neutral_idle",
+        "duration": 1.6,
+        "tracks": 76
+      },
+      {
+        "name": "move_cycle",
+        "duration": 1,
+        "tracks": 76
+      },
+      {
+        "name": "attack_01_frost_bolt",
+        "duration": 2.6,
+        "tracks": 76
+      }
+    ]
+  },
+  "camera_contract": {
+    "projection": "ORTHOGRAPHIC",
+    "elevation_deg": 18,
+    "ortho_half_height": 1.24,
+    "ortho_half_width": 1.24,
+    "target": [
+      0,
+      1.02,
+      0
+    ],
+    "distance": 6.5,
+    "floor_plane_y": 0,
+    "ascii_grid": {
+      "cols": 128,
+      "rows": 74,
+      "cellW": 8,
+      "cellH": 14
+    },
+    "render_resolution": {
+      "width": 256,
+      "height": 256
+    },
+    "sev_height_ratio": 1.52,
+    "directions": {
+      "EAST": {
+        "azimuth_deg": 72,
+        "label": "East (Canonical Right 3/4)",
+        "mirrored": false
+      },
+      "WEST": {
+        "azimuth_deg": -72,
+        "label": "West (Native Left 3/4)",
+        "mirrored": false
+      },
+      "SOUTHEAST": {
+        "azimuth_deg": 28,
+        "label": "Southeast (Front-Right 3/4)",
+        "mirrored": false
+      },
+      "SOUTHWEST": {
+        "azimuth_deg": -28,
+        "label": "Southwest (Front-Left 3/4)",
+        "mirrored": false
+      },
+      "NORTHEAST": {
+        "azimuth_deg": 138,
+        "label": "Northeast (Rear-Right 3/4)",
+        "mirrored": false
+      },
+      "NORTHWEST": {
+        "azimuth_deg": -138,
+        "label": "Northwest (Rear-Left 3/4)",
+        "mirrored": false
+      }
+    }
+  }
+}

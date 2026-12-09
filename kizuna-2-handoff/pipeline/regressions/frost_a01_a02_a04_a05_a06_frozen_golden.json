@@ -1,0 +1,46 @@
+{
+  "schema_version": "2.0.0-frost-cold-test-revision2-frozen-lock",
+  "frozen_at": "2026-12-06T19:44:00-08:00",
+  "failure_code_on_mutation": "FAIL_UNRELATED_FROST_ATTACK_REGRESSION",
+  "protected_live_game": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+  },
+  "frozen_attacks": {
+    "A01_FROST_BOLT": {
+      "status": "CREATOR_APPROVED",
+      "lock_state": "LOCKED",
+      "calibration_runtime_sha256": "f7a667a8c306b0335671d08fe2bc9e58739382086b9f4e019c8827d7cca753dc",
+      "projectile_family1_sha256": "3cf5568e9cb9ebb78e58384fffdf723a7e3a16d6883d03b6d98ed48728f888c2",
+      "a01_runtime_sha256": "0c92bcff6a28d27587ae0ae675057a3f398c6db0f3116b23084de80933c8dc8f"
+    },
+    "A02_FROST_ORB_SHATTER": {
+      "status": "CREATOR_APPROVED",
+      "lock_state": "LOCKED",
+      "frozen_candidate_hash_16": "c5140ea0266049a4",
+      "projectile_family2_sha256": "59d12f0aa4af5efd3b538ade13c2b2890cfd8b91f31e5b851caa04e16e355419",
+      "a02_runtime_sha256": "a10f31816b5c7002d576224d826ba1e60fa8a4b8528e301f0e8c9249cd3bd5df"
+    },
+    "A04_THREE_GAP_ICE_BARRIER": {
+      "status": "CREATOR_ACCEPTED_CURRENT_DIRECTION",
+      "lock_state": "PENDING_ONLY_FINAL_LOCK",
+      "a04_runtime_sha256": "1b7d6dd77627f6b26da1fb983b3d7236e5a9bca530019b981e677fb922895b4e"
+    },
+    "A05_BLIZZARD_HAIL": {
+      "status": "CREATOR_APPROVED_VISUAL_DIRECTION",
+      "lock_state": "LOCK_CURRENT_DIRECTION",
+      "origin": "WORLD: OVERHEAD_CANOPY",
+      "altitude_stages": [
+        "HIGH_ALTITUDE",
+        "MID_ALTITUDE",
+        "LOW_ALTITUDE"
+      ]
+    },
+    "A06_FIVE_SPIKE_ICE_LINE": {
+      "status": "CREATOR_ACCEPTED_CURRENT_DIRECTION",
+      "lock_state": "PENDING_ONLY_FINAL_LOCK",
+      "origin": "GROUND: SPIKE_NODE_1",
+      "node_count": 5
+    }
+  }
+}

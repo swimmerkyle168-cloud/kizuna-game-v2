@@ -1,0 +1,343 @@
+{
+  "schema_version": "1.1.0-kizuna-roster-body-production-queue",
+  "generated_at": "2026-12-07T01:14:54.515Z",
+  "workflow_contract": "BOSS_BODY_AND_MOTION_PASS -> CREATOR_BODY_APPROVAL -> NEXT_BOSS -> EFFECT_POLISH_PASS -> ATTACK_BY_ATTACK_CREATOR_APPROVAL -> INTEGRATION_QUEUE",
+  "allowed_effect_states": [
+    "CANONICAL_FINAL",
+    "CANONICAL_PROVISIONAL",
+    "DIAGNOSTIC_ONLY",
+    "MISSING_BLOCKED"
+  ],
+  "prohibited_effect_states": [
+    "GENERIC_FALLBACK_PRESENTED_AS_FINAL"
+  ],
+  "standardized_creator_review_package_structure": {
+    "package_root_pattern": "reviews/boss_bodies/<boss_id>/",
+    "required_views": [
+      "1. Concept Resemblance & Authority Comparison (Concept vs 3D Unlit/Lit vs Micro-Glyph ASCII)",
+      "2. Neutral Sprite & Material Readability Proof (Zero black-pit interiors, zero outline-only collapse)",
+      "3. 8-Direction Orthographic Turnaround (S, SE, E, NE, N, NW, W, SW)",
+      "4. Directional Locomotion, Hurt, and Defeat Clips",
+      "5. Seven Attack-Specific Body-Only Performances (Effects OFF + Randomized Blind-ID Quiz)",
+      "6. Energy-Origin, Transfer-Path, Release-Socket & Effect-Interface Diagnostics",
+      "7. Gameplay-Scale Arena Preview with @ PLAYER Reference & CANONICAL_PROVISIONAL Effect Labels",
+      "8. Universal Bounds Debug & Coverage Debug Audit Drawer"
+    ],
+    "creator_decision_enum": [
+      "APPROVE_BODY_AND_MOTION",
+      "LOCAL_ART_REVISION",
+      "MAJOR_ART_REVISION",
+      "REBUILD"
+    ]
+  },
+  "whole_roster_stop_conditions": [
+    "STOP_AUTHORITY_CONFLICT",
+    "STOP_INCOMPLETE_CONCEPT_INVENTORY",
+    "STOP_WRONG_BODY_PLAN",
+    "STOP_UNSEPARATED_BODY_AND_EFFECTS",
+    "STOP_SHARED_OR_DUPLICATE_ATTACK_BODY_MOTION",
+    "STOP_ABSENT_VISIBLE_BODY_MOTION",
+    "STOP_BOUNDS_OR_COVERAGE_FAILURE",
+    "STOP_STALE_OR_FALLBACK_SANDBOX_DATA",
+    "STOP_TEMPORAL_STABILITY_BELOW_THRESHOLD",
+    "STOP_CREATOR_REJECTION"
+  ],
+  "untouched_protected_files": [
+    {
+      "path": "KIZUNA_Complete_Edition.html",
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+      "verified_untouched": true
+    },
+    {
+      "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+      "sha256": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8",
+      "role": "Frost Approved Neutral ASCII Golden Fixture"
+    },
+    {
+      "path": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+      "sha256": "ae02e3c613ef226f4cb8eda7b18634aae576b08efb1193f01710593c6447af57",
+      "role": "Frost Approved Neutral 3D Source GLB"
+    }
+  ],
+  "roster_queue": [
+    {
+      "queue_order": 0,
+      "boss_id": "frost",
+      "display_name": "Frost",
+      "calibration_tier": "REFERENCE_CALIBRATION_CLASS_1",
+      "body_plan": "biped_floating",
+      "primary_instrument": "CRYSTAL_STAFF (STAFF_TIP)",
+      "body_pipeline_status": "CREATOR_APPROVED_BENCHMARK",
+      "gates_a_through_h_status": "PASS_REFERENCE_BENCHMARK",
+      "effect_status": "CREATOR_APPROVED_BENCHMARK_REV4",
+      "notes": "Body, movement, A01 16-frame body performance, universal Bounds Debug, and Coverage Debug accepted as roster reference pipeline."
+    },
+    {
+      "queue_order": 1,
+      "boss_id": "lina_reverse",
+      "roster_preview_id": "lina",
+      "display_name": "Lina Reverse",
+      "calibration_tier": "CALIBRATION_CLASS_2_BODY_VS_FLAME_SEPARATION",
+      "body_plan": "biped_grounded_split_dress",
+      "primary_instrument": "RIGHT_HAND_GREATSWORD + LEFT_HAND_PYRO_PALM",
+      "body_pipeline_status": "CREATOR_APPROVED_BENCHMARK",
+      "gates_a_through_h_status": "PASS_REFERENCE_BENCHMARK",
+      "effect_status": "CREATOR_APPROVED_BENCHMARK",
+      "proves": [
+        "Physical body vs rear/attached/front flame separation",
+        "Fitted bodice + divided dress panels over hidden articulated legs",
+        "Right-hand greatsword vs left-hand pyro casting ownership",
+        "Seven distinct attack-specific body performances & fire accumulation paths"
+      ]
+    },
+    {
+      "queue_order": 2,
+      "boss_id": "moonhowl",
+      "display_name": "Moonhowl",
+      "calibration_tier": "CALIBRATION_CLASS_3_QUADRUPED_BODY_PLAN",
+      "body_plan": "quadruped_wolf_beast",
+      "primary_instrument": "FOREPAW_CLAWS + LUNAR_HOWL_MAW",
+      "body_pipeline_status": "CREATOR_APPROVED_BENCHMARK",
+      "gates_a_through_h_status": "PASS_REFERENCE_BENCHMARK",
+      "effect_status": "CREATOR_APPROVED_BENCHMARK",
+      "proves": [
+        "Quadrupedal horizontal body plan (zero upright biped drift)",
+        "Four-limb gait & paw-contact chart",
+        "Mane and tail secondary motion",
+        "Pounce, 3-claw combo, boulder swipe, and crimson paw lunge choreography",
+        "Horizontal camera framing & 2.5D depth sorting"
+      ]
+    },
+    {
+      "queue_order": 3,
+      "boss_id": "hollowwarden",
+      "display_name": "Hollow Warden",
+      "calibration_tier": "CALIBRATION_CLASS_4_WEAK_BLACK_PIT_OUTLINE_REBUILD",
+      "body_plan": "tall_horned_armoured_vessel_biped",
+      "primary_instrument": "SOUL_NAIL_GREATSWORD + VOID_CLOAK",
+      "body_pipeline_status": "QUEUED_BEHIND_MOONHOWL_BODY_APPROVAL",
+      "gates_a_through_h_status": "AUDITED_FOR_BLACK_PIT_INTERIOR_RECOVERY",
+      "effect_status": "CANONICAL_PROVISIONAL",
+      "proves": [
+        "Repair vs full 3D rebuild from partial-coverage / dark-interior state",
+        "Internal cloak, breastplate, horn crown, and soul-nail material recovery",
+        "Elimination of black-pit interior collapse"
+      ]
+    },
+    {
+      "queue_order": 4,
+      "boss_id": "isoka",
+      "display_name": "Isoka (Court Jester)",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "agile_biped_jester",
+      "primary_instrument": "ARCANE_PLAYING_CARDS + BUNGEE_GUM_HANDS",
+      "body_pipeline_status": "CREATOR_APPROVED_BENCHMARK",
+      "effect_status": "CREATOR_APPROVED_BENCHMARK",
+      "gates_a_through_h_status": "PASS_REFERENCE_BENCHMARK"
+    },
+    {
+      "queue_order": 5,
+      "boss_id": "brinebeard",
+      "display_name": "Captain Brinebeard",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "heavy_brawler_biped_with_chained_anchor",
+      "primary_instrument": "CHAINED_SEA_ANCHOR + WATER_HARPOONS",
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
+    },
+    {
+      "queue_order": 6,
+      "boss_id": "ronin",
+      "display_name": "Ronin",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "biped_iaijutsu_swordsman",
+      "primary_instrument": "KATANA_SHEATH + SHURIKEN + LONGBOW",
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
+    },
+    {
+      "queue_order": 7,
+      "boss_id": "conductor",
+      "display_name": "Conductor",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "biped_maestro_multi_instrument",
+      "primary_instrument": "MAESTRO_BATON + GUQIN_ZITHER + WAR_DRUMS",
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
+    },
+    {
+      "queue_order": 8,
+      "boss_id": "honeybear",
+      "display_name": "Honey Bear",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "ursine_heavy_biped",
+      "primary_instrument": "WOODEN_HONEY_SPOON + HONEY_POTS",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 9,
+      "boss_id": "vespa",
+      "display_name": "Queen Vespa",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "airborne_insectoid_queen",
+      "primary_instrument": "ROYAL_STINGER_LANCE + WING_THORAX",
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
+    },
+    {
+      "queue_order": 10,
+      "boss_id": "wobble",
+      "display_name": "King Wobble",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "heavy_regal_penguin_biped",
+      "primary_instrument": "BARREL_GREAT_MALLET",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 11,
+      "boss_id": "librarian",
+      "display_name": "Librarian",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "floating_scholar_with_orbiting_tomes",
+      "primary_instrument": "GRAND_GRIMOIRE + QUILL_STAFF",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 12,
+      "boss_id": "gargantua",
+      "display_name": "Gargantua",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "colossal_stone_behemoth",
+      "primary_instrument": "SEISMIC_BOULDER_FISTS +_TAIL",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 13,
+      "boss_id": "dreadnot",
+      "display_name": "Dreadnought",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "mechanized_artillery_colossus",
+      "primary_instrument": "SHOULDER_MISSILE_PODS + RAIL_CANNON",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 14,
+      "boss_id": "starweaver",
+      "display_name": "Starweaver",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "celestial_floating_astromancer",
+      "primary_instrument": "ASTROLABE_SPHERE + CONSTELLATION_LOOM",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 15,
+      "boss_id": "bananqueen",
+      "display_name": "Bananqueen",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "regal_simian_matriarch",
+      "primary_instrument": "GOLDEN_BANANA_SCEPTRE",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 16,
+      "boss_id": "timeoracle",
+      "display_name": "Time Oracle",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "chronomancer_with_floating_clock_halo",
+      "primary_instrument": "MINUTE_AND_HOUR_SPEAR_HANDS",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 17,
+      "boss_id": "sugarplum",
+      "display_name": "Sugar Plum Fairy",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "winged_fae_caster",
+      "primary_instrument": "CONFECTION_WAND + NUTCRACKER_SUMMONS",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 18,
+      "boss_id": "thorndjinn",
+      "display_name": "Thorn Elemental Djinn",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "rooted_briar_elemental",
+      "primary_instrument": "COILED_OAKEN_VINE_ARMS",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 19,
+      "boss_id": "leviathan",
+      "display_name": "Leviathan",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "submersible_abyssal_sea_leviathan",
+      "primary_instrument": "ABYSSAL_ANCHOR + DORSAL_FIN + TENTACLES",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 20,
+      "boss_id": "indie",
+      "display_name": "Indie Jones",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "agile_explorer_biped",
+      "primary_instrument": "COILED_BULLWHIP + REVOLVER + SNAKE_JARS",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 21,
+      "boss_id": "sora",
+      "display_name": "Sora Gateguard",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "armoured_keyblade_sentinel",
+      "primary_instrument": "GIANT_KEYSWORD + CHEST_HEART_CORE",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 22,
+      "boss_id": "pip",
+      "display_name": "Pip (Duo)",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "chained_duo_twin_pip",
+      "primary_instrument": "ORBITAL_SPHERES + DUO_TETHER_CHAIN",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 23,
+      "boss_id": "pop",
+      "display_name": "Pop (Duo)",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "chained_duo_twin_pop",
+      "primary_instrument": "SHARD_ORBS + DUO_TETHER_CHAIN",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    },
+    {
+      "queue_order": 24,
+      "boss_id": "porkking",
+      "display_name": "Pork King",
+      "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
+      "body_plan": "armoured_boar_monarch",
+      "primary_instrument": "ROYAL_BUTCHER_CLEAVER + IRON_TRUFFLE_POTS",
+      "body_pipeline_status": "QUEUED_SEQUENTIAL",
+      "effect_status": "CANONICAL_PROVISIONAL"
+    }
+  ]
+}

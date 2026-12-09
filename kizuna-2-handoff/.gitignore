@@ -1,0 +1,17 @@
+# Keys, tokens, and credentials never go in this repo.
+*.key
+*.pem
+.env
+*.env.*
+*credentials*
+*secret*
+*token*
+
+# Local and generated files
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+venv/
+.DS_Store
+*.log

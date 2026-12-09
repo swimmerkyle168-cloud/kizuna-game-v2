@@ -1,0 +1,23 @@
+{
+  "boss_128_pure": {
+    "cols": 128,
+    "aspectCorrection": 0.58,
+    "fontSize": 14,
+    "pureMonospace": true,
+    "pixelUnderlayAlpha": 0.0
+  },
+  "closeup_88_pure": {
+    "cols": 88,
+    "aspectCorrection": 0.58,
+    "fontSize": 20,
+    "pureMonospace": true,
+    "pixelUnderlayAlpha": 0.0
+  },
+  "projectile_48_pure": {
+    "cols": 48,
+    "aspectCorrection": 0.58,
+    "fontSize": 14,
+    "pureMonospace": true,
+    "pixelUnderlayAlpha": 0.0
+  }
+}

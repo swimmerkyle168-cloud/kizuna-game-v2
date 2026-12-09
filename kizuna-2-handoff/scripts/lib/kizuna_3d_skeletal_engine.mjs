@@ -1,0 +1,902 @@
+/**
+ * KIZUNA AAA 3D XYZ SKELETAL ENGINE & VOLUMETRIC 128x74 ASCII RASTERIZER
+ *
+ * Canonical Right-Handed XYZ Model Space (identical to Frost & Moonhowl benchmarks):
+ *   +Y = Up (feet planted on ground plane y = 0.0, crown at y ~ 1.85..2.08m)
+ *   +Z = Character Forward / Aim Axis (faces viewer in FRONT / SOUTH view, yaw = 0)
+ *   +X = Character's LEFT side (viewer's right in FRONT / SOUTH view)
+ *   -X = Character's RIGHT side (viewer's left in FRONT / SOUTH view)
+ *
+ * Compass Yaw Table (rootGroup.rotation.y, camera fixed on +Z looking at origin):
+ *   S  (South / Front):      0.0
+ *   SE (Southeast / +45°):  +Math.PI * 0.25
+ *   E  (East / +90° Right): +Math.PI * 0.50
+ *   NE (Northeast / +135°): +Math.PI * 0.75
+ *   N  (North / Rear 180°):  Math.PI
+ *   NW (Northwest / -135°): -Math.PI * 0.75
+ *   W  (West / -90° Left):  -Math.PI * 0.50
+ *   SW (Southwest / -45°):  -Math.PI * 0.25
+ *
+ * Anatomical Right-Handed Joint Laws (enforced by applyAnatomicalPose):
+ *   - Downward-hanging limbs (upper_arm, forearm, thigh, calf along -Y):
+ *       rotation.x < 0 swings limb FORWARD (+Z)
+ *       rotation.x > 0 swings limb BACKWARD (-Z)
+ *       Elbow flexion bends FORWARD (+Z) -> forearm.rotation.x <= 0 (NEVER hyperextends backward)
+ *       Knee flexion bends BACKWARD (-Z) -> calf.rotation.x >= 0 (NEVER bends forward)
+ *   - Upward-pointing spine/chest/head/weapon along +Y:
+ *       rotation.x > 0 leans/pitches FORWARD (+Z)
+ *       rotation.x < 0 arches/pitches BACKWARD (-Z)
+ *   - Torso yaw (rotation.y):
+ *       rotation.y > 0 drives RIGHT shoulder (-X) FORWARD (+Z) and LEFT shoulder (+X) BACK (-Z)
+ *       rotation.y < 0 drives LEFT shoulder (+X) FORWARD (+Z) and RIGHT shoulder (-X) BACK (-Z)
+ */
+import * as THREE from 'three';
+
+export const COLS = 128;
+export const ROWS = 74;
+export const REF_W = 512;
+export const REF_H = 444;
+
+export const DIRS_8_SPEC = [
+  { code: 'S',  key: 'FRONT',      yaw: 0.0 },
+  { code: 'SE', key: 'SOUTHEAST',  yaw: Math.PI * 0.25 },
+  { code: 'E',  key: 'LEFT_SIDE',  yaw: Math.PI * 0.50 },
+  { code: 'NE', key: 'NORTHEAST',  yaw: Math.PI * 0.75 },
+  { code: 'N',  key: 'REAR',       yaw: Math.PI },
+  { code: 'NW', key: 'NORTHWEST',  yaw: -Math.PI * 0.75 },
+  { code: 'W',  key: 'RIGHT_SIDE', yaw: -Math.PI * 0.50 },
+  { code: 'SW', key: 'SOUTHWEST',  yaw: -Math.PI * 0.25 }
+];
+
+export const MATERIAL_BANKS = {
+  skin:     [':', ';', '+', 'o', '%', '@'],
+  cloth:    [':', ';', '+', '*', '#', '%'],
+  armor:    [':', '/', '=', '+', '#', '@'],
+  gold:     ['+', '*', '=', '#', '%', '@'],
+  hair:     [';', '/', '\\', '~', '#', '%'],
+  metal:    ['/', '\\', '=', '+', '#', '@'],
+  glow:     ['+', '*', '%', '#', '@', '@'],
+  chitin:   [':', ';', '=', '#', '%', '@'],
+  wing:     ['.', '`', ':', '/', '\\', '~'],
+  dark:     ['.', ':', ';', '%', '#', '@'],
+  flame:    ['.', "'", '^', '~', 's', 'S']
+};
+
+export function hexToRgb(hex) {
+  const n = parseInt(String(hex || '#94a3b8').replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+export function mixRgb(a, b, t) {
+  const ct = Math.max(0, Math.min(1, t));
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * ct),
+    Math.round(a[1] + (b[1] - a[1]) * ct),
+    Math.round(a[2] + (b[2] - a[2]) * ct)
+  ];
+}
+
+// Quantized 12-step RGB hex keeps rich painterly warm highlights & gold filigree gradients crisp while staying compact
+export function rgbToHexQ(r, g, b) {
+  const q = (v) => Math.max(0, Math.min(255, Math.round(v / 12) * 12)).toString(16).padStart(2, '0');
+  return `#${q(r)}${q(g)}${q(b)}`;
+}
+
+export function packAscii128(gStr, cArr, cols = COLS, rows = ROWS) {
+  const p = [];
+  const pMap = new Map();
+  const ci = [];
+  let occupied = 0;
+  for (let i = 0; i < gStr.length; i++) {
+    if (gStr[i] === ' ') continue;
+    occupied++;
+    const hex = (cArr[i] || '#94a3b8').toLowerCase();
+    let pi = pMap.get(hex);
+    if (pi === undefined) {
+      pi = p.length;
+      pMap.set(hex, pi);
+      p.push(hex);
+    }
+    ci.push(pi);
+  }
+  return { cols, rows, g: gStr, p, ci, occupied };
+}
+
+export function createCameraForRig(spec = {}) {
+  const halfH = spec.halfHeight ?? 1.24;
+  // Match 128x74 visual display aspect (cellW=2.6, cellH=4.05 -> 332.8 / 299.7 = 1.1104)
+  const aspect = spec.aspect ?? ((128 * 2.6) / (74 * 4.05));
+  const halfW = halfH * aspect;
+  const cam = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 30);
+  const el = THREE.MathUtils.degToRad(spec.elevationDeg ?? 14);
+  const d = 8.0;
+  const [tx, ty, tz] = spec.target ?? [0.0, 1.02, 0.0];
+  cam.position.set(tx, ty + Math.sin(el) * d, tz + Math.cos(el) * d);
+  cam.lookAt(tx, ty, tz);
+  cam.updateMatrixWorld(true);
+  cam.updateProjectionMatrix();
+  return cam;
+}
+
+/* ============================================================================
+ * 1. SCULPTED 3D GEOMETRY PRIMITIVES (True Volumetric XYZ Forms)
+ * ============================================================================ */
+
+export function makePartMesh(geometry, matSpec, partObjId, opts = {}) {
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({ color: matSpec.baseHex, side: THREE.DoubleSide })
+  );
+  mesh.name = opts.name || partObjId;
+  mesh.userData = {
+    partObjId,
+    partLayer: opts.partLayer || 'BODY',
+    bank: matSpec.bank || 'cloth',
+    baseRgb: hexToRgb(matSpec.baseHex),
+    shadowRgb: hexToRgb(matSpec.shadowHex || matSpec.baseHex),
+    hiRgb: hexToRgb(matSpec.hiHex || matSpec.baseHex),
+    accentRgb: matSpec.accentHex ? hexToRgb(matSpec.accentHex) : null,
+    detailPattern: opts.detailPattern || matSpec.detailPattern || null,
+    emissive: !!matSpec.emissive,
+    forceGlyph: opts.forceGlyph || null
+  };
+  return mesh;
+}
+
+/**
+ * Downward-hanging sculpted limb (t=0 at top pivot y=0, t=1 at bottom y=-length).
+ * Elliptical cross-section (scaleX, scaleZ) gives real anatomical muscle & side-profile depth!
+ */
+export function createTaperedLimbGeo(profile, length, radialSegs = 10, scaleX = 1.0, scaleZ = 1.0) {
+  const pts = [new THREE.Vector2(0.002, -length)];
+  for (let i = profile.length - 1; i >= 0; i--) {
+    pts.push(new THREE.Vector2(Math.max(0.002, profile[i][1]), -profile[i][0] * length));
+  }
+  pts.push(new THREE.Vector2(0.002, 0));
+  const geo = new THREE.LatheGeometry(pts, radialSegs);
+  geo.scale(scaleX, 1.0, scaleZ);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Upward-growing sculpted volume (t=0 at bottom y=0, t=1 at top y=+height).
+ * Used for torsos, waists, necks, hats, crowns, collars.
+ */
+export function createUpwardLatheGeo(profile, height, radialSegs = 12, scaleX = 1.0, scaleZ = 1.0) {
+  const pts = [new THREE.Vector2(0.002, 0)];
+  for (let i = 0; i < profile.length; i++) {
+    pts.push(new THREE.Vector2(Math.max(0.002, profile[i][1]), profile[i][0] * height));
+  }
+  pts.push(new THREE.Vector2(0.002, height));
+  const geo = new THREE.LatheGeometry(pts, radialSegs);
+  geo.scale(scaleX, 1.0, scaleZ);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Curved 3D cloth/coat/skirt/hair panel with real backward (-Z) sweep & flare
+ * so side profiles (E/W) show dramatic silhouette flow!
+ */
+export function createCurvedPanelGeo(widthFn, curveZFn, curveXFn, height, segsY = 7, segsX = 4, archDepth = 0.04) {
+  const geo = new THREE.BufferGeometry();
+  const pos = [];
+  const idx = [];
+  for (let iy = 0; iy <= segsY; iy++) {
+    const v = iy / segsY;
+    const y = -v * height;
+    const w = widthFn(v);
+    const cz = curveZFn(v);
+    const cx = curveXFn(v);
+    for (let ix = 0; ix <= segsX; ix++) {
+      const u = ix / segsX;
+      const lx = (u - 0.5) * w;
+      const arch = Math.cos((u - 0.5) * Math.PI) * archDepth;
+      pos.push(cx + lx, y, cz + arch);
+    }
+  }
+  for (let iy = 0; iy < segsY; iy++) {
+    for (let ix = 0; ix < segsX; ix++) {
+      const a = iy * (segsX + 1) + ix;
+      const b = a + 1;
+      const c = a + (segsX + 1);
+      const d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Extruded beveled 3D polygon (for greatswords, katanas, sea anchors, cards, wings, crowns).
+ */
+export function createExtrudedGeo(points2D, depth = 0.03, bevel = 0.008) {
+  const shape = new THREE.Shape();
+  shape.moveTo(points2D[0][0], points2D[0][1]);
+  for (let i = 1; i < points2D.length; i++) shape.lineTo(points2D[i][0], points2D[i][1]);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 1,
+    curveSegments: 4
+  });
+  geo.translate(0, 0, -depth * 0.5);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Adds a sculpted 3D anatomical head (cranium, jaw/chin, projecting nose bridge,
+ * brow ridge, and glowing twin eyes) so BOTH front and 90° side views read immediately as a face!
+ */
+export function buildSculptedHeadParts(headBone, skinMat, eyeMat, partPrefix, scale = 1.0) {
+  // Cranium + jaw (slightly elongated front-to-back along Z for true 3D profile!)
+  const skullGeo = new THREE.SphereGeometry(0.145 * scale, 10, 8);
+  skullGeo.scale(0.92, 1.12, 1.06);
+  const skull = makePartMesh(skullGeo, skinMat, `${partPrefix}_FACE_CORE`, { partLayer: 'BODY' });
+  skull.position.set(0, 0.14 * scale, 0.01 * scale);
+  headBone.add(skull);
+
+  // Sculpted chin / jaw projecting slightly forward (+Z)
+  const jawGeo = new THREE.ConeGeometry(0.088 * scale, 0.13 * scale, 8);
+  jawGeo.rotateX(Math.PI);
+  jawGeo.scale(0.92, 1.0, 1.05);
+  const jaw = makePartMesh(jawGeo, skinMat, `${partPrefix}_JAW`, { partLayer: 'BODY' });
+  jaw.position.set(0, 0.035 * scale, 0.048 * scale);
+  headBone.add(jaw);
+
+  // Projecting 3D nose bridge (+Z) — crucial for unmistakable 90° side profile!
+  const noseGeo = new THREE.ConeGeometry(0.026 * scale, 0.068 * scale, 5);
+  noseGeo.rotateX(Math.PI * 0.5);
+  const nose = makePartMesh(noseGeo, skinMat, `${partPrefix}_FACE_CORE`, { partLayer: 'BODY' });
+  nose.position.set(0, 0.125 * scale, 0.155 * scale);
+  headBone.add(nose);
+
+  // Twin glowing eyes set on +Z face plane
+  const eyeGeo = new THREE.SphereGeometry(0.026 * scale, 6, 5);
+  eyeGeo.scale(1.25, 0.72, 0.65);
+  for (const sgn of [-1, 1]) {
+    const eye = makePartMesh(eyeGeo.clone(), eyeMat, `${partPrefix}_EYES`, {
+      partLayer: 'BODY',
+      forceGlyph: '@'
+    });
+    eye.position.set(sgn * 0.052 * scale, 0.155 * scale, 0.132 * scale);
+    headBone.add(eye);
+  }
+}
+
+/* ============================================================================
+ * 2. CANONICAL HUMANOID 3D SKELETON BUILDER & ANATOMICAL POSE DRIVER
+ * ============================================================================ */
+
+export function createHumanoidSkeleton(cfg = {}) {
+  const rootGroup = new THREE.Group();
+  rootGroup.name = 'root';
+
+  const pelvisY = cfg.pelvisY ?? 0.96;
+  const spineH = cfg.spineH ?? 0.24;
+  const chestH = cfg.chestH ?? 0.28;
+  const neckY = cfg.neckY ?? 0.30;
+  const shoulderX = cfg.shoulderX ?? 0.24;
+  const shoulderY = cfg.shoulderY ?? 0.24;
+  const upperArmL = cfg.upperArmL ?? 0.32;
+  const forearmL = cfg.forearmL ?? 0.30;
+  const hipX = cfg.hipX ?? 0.12;
+  const thighL = cfg.thighL ?? 0.44;
+  const calfL = cfg.calfL ?? 0.44;
+
+  const bones = {};
+  const addBone = (name, parent, x = 0, y = 0, z = 0) => {
+    const g = new THREE.Group();
+    g.name = name;
+    g.position.set(x, y, z);
+    parent.add(g);
+    bones[name] = g;
+    return g;
+  };
+
+  const pelvis = addBone('pelvis', rootGroup, 0, pelvisY, 0);
+  const spine = addBone('spine', pelvis, 0, spineH, 0);
+  const chest = addBone('chest', spine, 0, chestH, 0);
+  const neck = addBone('neck', chest, 0, neckY, 0.01);
+  const head = addBone('head', neck, 0, 0.08, 0.01);
+
+  // Right arm (-X in model space, viewer's left in Front/South view)
+  const clavicle_R = addBone('clavicle_R', chest, -shoulderX * 0.45, shoulderY, 0);
+  const upper_arm_R = addBone('upper_arm_R', clavicle_R, -shoulderX * 0.55, -0.02, 0.02);
+  const forearm_R = addBone('forearm_R', upper_arm_R, 0, -upperArmL, 0);
+  const hand_R = addBone('hand_R', forearm_R, 0, -forearmL, 0);
+  const weapon_R = addBone('weapon_R', hand_R, 0, -0.04, 0.03);
+
+  // Left arm (+X in model space, viewer's right in Front/South view)
+  const clavicle_L = addBone('clavicle_L', chest, shoulderX * 0.45, shoulderY, 0);
+  const upper_arm_L = addBone('upper_arm_L', clavicle_L, shoulderX * 0.55, -0.02, 0.02);
+  const forearm_L = addBone('forearm_L', upper_arm_L, 0, -upperArmL, 0);
+  const hand_L = addBone('hand_L', forearm_L, 0, -forearmL, 0);
+  const weapon_L = addBone('weapon_L', hand_L, 0, -0.04, 0.03);
+
+  // Legs (Right at -X, Left at +X)
+  const thigh_R = addBone('thigh_R', pelvis, -hipX, -0.04, 0);
+  const calf_R = addBone('calf_R', thigh_R, 0, -thighL, 0);
+  const foot_R = addBone('foot_R', calf_R, 0, -calfL, 0);
+
+  const thigh_L = addBone('thigh_L', pelvis, hipX, -0.04, 0);
+  const calf_L = addBone('calf_L', thigh_L, 0, -thighL, 0);
+  const foot_L = addBone('foot_L', calf_L, 0, -calfL, 0);
+
+  // Secondary articulated chains (back prop/cape, hair chain, skirt/coat tails)
+  const back_prop = addBone('back_prop', chest, 0, shoulderY * 0.72, -0.14);
+  const hair_root = addBone('hair_root', head, 0, 0.16, -0.10);
+  const hair_mid = addBone('hair_mid', hair_root, 0, -0.18, -0.12);
+  const hair_tip = addBone('hair_tip', hair_mid, 0, -0.20, -0.12);
+  const skirt_back = addBone('skirt_back', pelvis, 0, -0.04, -0.12);
+  const skirt_R = addBone('skirt_R', pelvis, -hipX * 1.15, -0.02, 0.0);
+  const skirt_L = addBone('skirt_L', pelvis, hipX * 1.15, -0.02, 0.0);
+  const skirt_front = addBone('skirt_front', pelvis, 0, -0.03, 0.11);
+
+  const sockets = {};
+  const addSocket = (name, parentBone, lx = 0, ly = 0, lz = 0) => {
+    const s = new THREE.Object3D();
+    s.name = `socket_${name}`;
+    s.position.set(lx, ly, lz);
+    parentBone.add(s);
+    sockets[name] = s;
+    return s;
+  };
+
+  addSocket('GROUND_ANCHOR', rootGroup, 0, 0, 0);
+  addSocket('CHEST_CORE', chest, 0, 0.14, 0.14);
+
+  return { rootGroup, bones, sockets, addBone, addSocket, rest: null };
+}
+
+export function captureRestPose(rig) {
+  const rest = {};
+  for (const [k, b] of Object.entries(rig.bones)) {
+    rest[k] = { pos: b.position.clone(), rot: b.rotation.clone(), scale: b.scale.clone() };
+  }
+  rig.rest = rest;
+}
+
+export function resetRigPose(rig) {
+  if (!rig.rest) return;
+  for (const [k, b] of Object.entries(rig.bones)) {
+    const r = rig.rest[k];
+    if (!r) continue;
+    b.position.copy(r.pos);
+    b.rotation.copy(r.rot);
+    b.scale.copy(r.scale);
+  }
+  rig.rootGroup.rotation.set(0, 0, 0);
+  rig.rootGroup.position.set(0, 0, 0);
+}
+
+/**
+ * Applies anatomically-signed 3D XYZ pose deltas relative to rest pose.
+ * Guarantees true 3D human/insectoid biomechanics in ALL 8 compass directions:
+ *   - lungeZ > 0 moves pelvis FORWARD (+Z)
+ *   - spinePitch > 0 leans upper body FORWARD (+Z)
+ *   - spineYaw > 0 drives RIGHT shoulder (-X) FORWARD (+Z)
+ *   - armRFwd / armLFwd > 0 swings arm FORWARD & UP (+Z)
+ *   - armROut / armLOut > 0 abducts arm OUTWARD away from body
+ *   - elbowRBend / elbowLBend >= 0 flexes elbow FORWARD (+Z) (clamped >= 0)
+ *   - thighRFwd / thighLFwd > 0 swings thigh FORWARD (+Z)
+ *   - kneeRBend / kneeLBend >= 0 flexes knee BACKWARD (-Z) (clamped >= 0)
+ */
+export function applyAnatomicalPose(rig, p = {}) {
+  resetRigPose(rig);
+  const b = rig.bones;
+  const r = rig.rest;
+
+  if (b.pelvis) {
+    b.pelvis.position.x = r.pelvis.pos.x + (p.shiftX || 0);
+    b.pelvis.position.y = r.pelvis.pos.y + (p.liftY || 0);
+    b.pelvis.position.z = r.pelvis.pos.z + (p.lungeZ || 0);
+    b.pelvis.rotation.x = r.pelvis.rot.x + (p.pelvisPitch || 0);
+    b.pelvis.rotation.y = r.pelvis.rot.y + (p.pelvisYaw || 0);
+    b.pelvis.rotation.z = r.pelvis.rot.z + (p.pelvisRoll || 0);
+  }
+  if (b.spine) {
+    b.spine.rotation.x = r.spine.rot.x + (p.spinePitch || 0) * 0.55;
+    b.spine.rotation.y = r.spine.rot.y + (p.spineYaw || 0) * 0.50;
+    b.spine.rotation.z = r.spine.rot.z + (p.spineRoll || 0) * 0.50;
+  }
+  if (b.chest) {
+    b.chest.rotation.x = r.chest.rot.x + (p.spinePitch || 0) * 0.45;
+    b.chest.rotation.y = r.chest.rot.y + (p.spineYaw || 0) * 0.50;
+    b.chest.rotation.z = r.chest.rot.z + (p.spineRoll || 0) * 0.50;
+  }
+  if (b.head) {
+    // Head counter-rotates automatically to keep gaze locked on target (+Z) unless overridden
+    const autoHeadYaw = -(p.pelvisYaw || 0) * 0.45 - (p.spineYaw || 0) * 0.55;
+    b.head.rotation.y = r.head.rot.y + (p.headYaw ?? autoHeadYaw);
+    b.head.rotation.x = r.head.rot.x + (p.headPitch || 0);
+    b.head.rotation.z = r.head.rot.z + (p.headRoll || 0);
+  }
+
+  // Right Arm (-X): armRFwd > 0 -> rx < 0 (forward +Z), armROut > 0 -> rz < 0 (outward -X)
+  if (b.upper_arm_R) {
+    b.upper_arm_R.rotation.x = r.upper_arm_R.rot.x - (p.armRFwd || 0);
+    b.upper_arm_R.rotation.z = r.upper_arm_R.rot.z - (p.armROut || 0);
+    b.upper_arm_R.rotation.y = r.upper_arm_R.rot.y + (p.armRTwist || 0);
+  }
+  if (b.forearm_R) {
+    const bendR = Math.max(-0.08, p.elbowRBend || 0);
+    b.forearm_R.rotation.x = r.forearm_R.rot.x - bendR;
+    b.forearm_R.rotation.z = r.forearm_R.rot.z + (p.forearmRRoll || 0);
+  }
+  if (b.weapon_R) {
+    b.weapon_R.rotation.x = r.weapon_R.rot.x + (p.weaponRPitch || 0);
+    b.weapon_R.rotation.y = r.weapon_R.rot.y + (p.weaponRYaw || 0);
+    b.weapon_R.rotation.z = r.weapon_R.rot.z + (p.weaponRRoll || 0);
+  }
+
+  // Left Arm (+X): armLFwd > 0 -> rx < 0 (forward +Z), armLOut > 0 -> rz > 0 (outward +X)
+  if (b.upper_arm_L) {
+    b.upper_arm_L.rotation.x = r.upper_arm_L.rot.x - (p.armLFwd || 0);
+    b.upper_arm_L.rotation.z = r.upper_arm_L.rot.z + (p.armLOut || 0);
+    b.upper_arm_L.rotation.y = r.upper_arm_L.rot.y + (p.armLTwist || 0);
+  }
+  if (b.forearm_L) {
+    const bendL = Math.max(-0.08, p.elbowLBend || 0);
+    b.forearm_L.rotation.x = r.forearm_L.rot.x - bendL;
+    b.forearm_L.rotation.z = r.forearm_L.rot.z + (p.forearmLRoll || 0);
+  }
+  if (b.weapon_L) {
+    b.weapon_L.rotation.x = r.weapon_L.rot.x + (p.weaponLPitch || 0);
+    b.weapon_L.rotation.y = r.weapon_L.rot.y + (p.weaponLYaw || 0);
+    b.weapon_L.rotation.z = r.weapon_L.rot.z + (p.weaponLRoll || 0);
+  }
+
+  // Legs: thighFwd > 0 -> rx < 0 (forward +Z), kneeBend >= 0 -> rx > 0 (bends backward -Z)
+  if (b.thigh_R) {
+    b.thigh_R.rotation.x = r.thigh_R.rot.x - (p.thighRFwd || 0);
+    b.thigh_R.rotation.z = r.thigh_R.rot.z - (p.thighROut || 0);
+  }
+  if (b.calf_R) {
+    b.calf_R.rotation.x = r.calf_R.rot.x + Math.max(0, p.kneeRBend || 0);
+  }
+  if (b.thigh_L) {
+    b.thigh_L.rotation.x = r.thigh_L.rot.x - (p.thighLFwd || 0);
+    b.thigh_L.rotation.z = r.thigh_L.rot.z + (p.thighLOut || 0);
+  }
+  if (b.calf_L) {
+    b.calf_L.rotation.x = r.calf_L.rot.x + Math.max(0, p.kneeLBend || 0);
+  }
+
+  // Secondary follow-through chains (hair, cloak, skirt/coattails)
+  const lag = (p.lungeZ || 0) * 1.4 + (p.cloakFlow || 0);
+  if (b.back_prop) {
+    b.back_prop.rotation.x = r.back_prop.rot.x + Math.max(-0.25, lag * 0.45);
+  }
+  if (b.hair_root) {
+    const hFlow = (p.hairFlow || 0) + lag * 0.4;
+    b.hair_root.rotation.x = r.hair_root.rot.x + hFlow * 0.45;
+    b.hair_root.rotation.y = r.hair_root.rot.y - (p.spineYaw || 0) * 0.25;
+  }
+  if (b.hair_mid) b.hair_mid.rotation.x = r.hair_mid.rot.x + ((p.hairFlow || 0) + lag * 0.5) * 0.35;
+  if (b.hair_tip) b.hair_tip.rotation.x = r.hair_tip.rot.x + ((p.hairFlow || 0) + lag * 0.6) * 0.35;
+  if (b.skirt_back) b.skirt_back.rotation.x = r.skirt_back.rot.x + Math.max(-0.2, lag * 0.55);
+  if (b.skirt_R) b.skirt_R.rotation.z = r.skirt_R.rot.z - Math.abs(lag) * 0.22 - (p.skirtFlare || 0);
+  if (b.skirt_L) b.skirt_L.rotation.z = r.skirt_L.rot.z + Math.abs(lag) * 0.22 + (p.skirtFlare || 0);
+
+  // Optional insectoid/special bones (Queen Vespa wings & abdomen/stinger)
+  if (b.wing_UR) b.wing_UR.rotation.y = r.wing_UR.rot.y + (p.wingFlap || 0);
+  if (b.wing_UL) b.wing_UL.rotation.y = r.wing_UL.rot.y - (p.wingFlap || 0);
+  if (b.wing_LR) b.wing_LR.rotation.y = r.wing_LR.rot.y + (p.wingFlap || 0) * 0.85;
+  if (b.wing_LL) b.wing_LL.rotation.y = r.wing_LL.rot.y - (p.wingFlap || 0) * 0.85;
+  if (b.abdomen) {
+    b.abdomen.rotation.x = r.abdomen.rot.x + (p.abdomenCurl || 0);
+  }
+  if (b.stinger) {
+    b.stinger.position.z = r.stinger.pos.z + (p.stingerThrust || 0);
+    b.stinger.rotation.x = r.stinger.rot.x + (p.stingerPitch || 0);
+  }
+}
+
+export function listPartObjectsManifest(rootObj) {
+  const map = new Map();
+  rootObj.traverse((o) => {
+    if (!o.isMesh || !o.userData?.partObjId) return;
+    const id = o.userData.partObjId;
+    const triCount = o.geometry?.index ? o.geometry.index.count / 3 : (o.geometry?.attributes?.position?.count || 0) / 3;
+    const cur = map.get(id) || { object_id: id, parent_layer: o.userData.partLayer || 'BODY', mesh_count: 0, tri_count: 0 };
+    cur.mesh_count++;
+    cur.tri_count += Math.round(triCount);
+    map.set(id, cur);
+  });
+  return Array.from(map.values());
+}
+
+/* ============================================================================
+ * 3. HIGH-FIDELITY 3D -> 128x74 VOLUMETRIC ASCII MULTIPASS RASTERIZER
+ * ============================================================================ */
+
+let _bufW = 0;
+let _bufH = 0;
+let _zbuf = new Float32Array(0);
+let _alpha = new Uint8Array(0);
+let _colR = new Uint8Array(0);
+let _colG = new Uint8Array(0);
+let _colB = new Uint8Array(0);
+let _nxBuf = new Float32Array(0);
+let _nyBuf = new Float32Array(0);
+let _bankIdx = new Uint8Array(0);
+let _forceCh = new Uint8Array(0);
+
+function ensureRasterBuffers(rw, rh) {
+  if (rw === _bufW && rh === _bufH) return;
+  _bufW = rw;
+  _bufH = rh;
+  const rn = rw * rh;
+  _zbuf = new Float32Array(rn);
+  _alpha = new Uint8Array(rn);
+  _colR = new Uint8Array(rn);
+  _colG = new Uint8Array(rn);
+  _colB = new Uint8Array(rn);
+  _nxBuf = new Float32Array(rn);
+  _nyBuf = new Float32Array(rn);
+  _bankIdx = new Uint8Array(rn);
+  _forceCh = new Uint8Array(rn);
+}
+
+const BANK_LIST = Object.keys(MATERIAL_BANKS);
+const BANK_INDEX = Object.fromEntries(BANK_LIST.map((k, i) => [k, i]));
+
+const _v0 = new THREE.Vector3();
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _e1 = new THREE.Vector3();
+const _e2 = new THREE.Vector3();
+const _n = new THREE.Vector3();
+const _vp = new THREE.Matrix4();
+const _camFwd = new THREE.Vector3();
+const _camRight = new THREE.Vector3();
+const _camUp = new THREE.Vector3();
+const _worldUp = new THREE.Vector3(0, 1, 0);
+const _keyDir = new THREE.Vector3();
+const _sockVec = new THREE.Vector3();
+
+/**
+ * Rasterizes a posed Three.js 3D rig into a crisp volumetric ASCII frame (default 128x74,
+ * or expanded action-box cols x rows) with directional silhouette bevels & 3-point lighting.
+ */
+export function rasterizeRigToAscii128(rootObj, camera, opts = {}) {
+  const outCols = opts.cols || COLS;
+  const outRows = opts.rows || ROWS;
+  const RW = outCols * 3;
+  const RH = outRows * 4;
+  ensureRasterBuffers(RW, RH);
+
+  rootObj.updateMatrixWorld(true);
+  _zbuf.fill(Infinity);
+  _alpha.fill(0);
+  _forceCh.fill(0);
+
+  _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  const m = _vp.elements;
+  camera.getWorldDirection(_camFwd);
+  _camRight.crossVectors(_camFwd, _worldUp).normalize();
+  _camUp.crossVectors(_camRight, _camFwd).normalize();
+  _keyDir
+    .set(0, 0, 0)
+    .addScaledVector(_camFwd, -0.60)
+    .addScaledVector(_camUp, 0.66)
+    .addScaledVector(_camRight, 0.44)
+    .normalize();
+
+  const halfW = (RW - 1) * 0.5;
+  const halfH = (RH - 1) * 0.5;
+  const allowedLayers = opts.allowedLayers || null;
+  const crimsonTint = opts.crimsonTint || 0;
+  const goldTint = opts.goldTint || 0;
+  const fireBounce = opts.fireBounce || 0;
+  const flamePhase = opts.flamePhase || 0;
+
+  rootObj.traverse((obj) => {
+    if (!obj.isMesh || !obj.visible || !obj.geometry) return;
+    let cur = obj;
+    while (cur) {
+      if (!cur.visible) return;
+      cur = cur.parent;
+    }
+    const ud = obj.userData || {};
+    if (allowedLayers && !allowedLayers.has(ud.partLayer || 'BODY')) return;
+    const pos = obj.geometry.attributes.position;
+    if (!pos) return;
+
+    const baseRgb = ud.baseRgb || [180, 180, 195];
+    const shadowRgb = ud.shadowRgb || [70, 75, 95];
+    const hiRgb = ud.hiRgb || [245, 245, 255];
+    const accentRgb = ud.accentRgb || hiRgb;
+    const detailPattern = ud.detailPattern || null;
+    const emissive = !!ud.emissive;
+    const bIdx = BANK_INDEX[ud.bank] ?? 1;
+    const fChCode = ud.forceGlyph ? ud.forceGlyph.charCodeAt(0) : 0;
+
+    const index = obj.geometry.index;
+    const triCount = index ? index.count / 3 : pos.count / 3;
+    const mw = obj.matrixWorld;
+
+    for (let t = 0; t < triCount; t++) {
+      const i0 = index ? index.getX(t * 3) : t * 3;
+      const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+
+      // Local-space centroid (bone-locked so filigree, hair strands & pleats NEVER swim when rotating 360°!)
+      const lx = (pos.getX(i0) + pos.getX(i1) + pos.getX(i2)) / 3;
+      const ly = (pos.getY(i0) + pos.getY(i1) + pos.getY(i2)) / 3;
+      const lz = (pos.getZ(i0) + pos.getZ(i1) + pos.getZ(i2)) / 3;
+
+      _v0.fromBufferAttribute(pos, i0).applyMatrix4(mw);
+      _v1.fromBufferAttribute(pos, i1).applyMatrix4(mw);
+      _v2.fromBufferAttribute(pos, i2).applyMatrix4(mw);
+
+      const sx0 = (m[0] * _v0.x + m[4] * _v0.y + m[8] * _v0.z + m[12]) * halfW + halfW;
+      const sy0 = halfH - (m[1] * _v0.x + m[5] * _v0.y + m[9] * _v0.z + m[13]) * halfH;
+      const sz0 = m[2] * _v0.x + m[6] * _v0.y + m[10] * _v0.z + m[14];
+
+      const sx1 = (m[0] * _v1.x + m[4] * _v1.y + m[8] * _v1.z + m[12]) * halfW + halfW;
+      const sy1 = halfH - (m[1] * _v1.x + m[5] * _v1.y + m[9] * _v1.z + m[13]) * halfH;
+      const sz1 = m[2] * _v1.x + m[6] * _v1.y + m[10] * _v1.z + m[14];
+
+      const sx2 = (m[0] * _v2.x + m[4] * _v2.y + m[8] * _v2.z + m[12]) * halfW + halfW;
+      const sy2 = halfH - (m[1] * _v2.x + m[5] * _v2.y + m[9] * _v2.z + m[13]) * halfH;
+      const sz2 = m[2] * _v2.x + m[6] * _v2.y + m[10] * _v2.z + m[14];
+
+      const area = (sx1 - sx0) * (sy2 - sy0) - (sy1 - sy0) * (sx2 - sx0);
+      if (Math.abs(area) < 0.04) continue;
+
+      const xMin = Math.max(0, Math.floor(Math.min(sx0, sx1, sx2)));
+      const xMax = Math.min(RW - 1, Math.ceil(Math.max(sx0, sx1, sx2)));
+      const yMin = Math.max(0, Math.floor(Math.min(sy0, sy1, sy2)));
+      const yMax = Math.min(RH - 1, Math.ceil(Math.max(sy0, sy1, sy2)));
+      if (xMin > xMax || yMin > yMax) continue;
+
+      _e1.subVectors(_v1, _v0);
+      _e2.subVectors(_v2, _v0);
+      _n.crossVectors(_e1, _e2);
+      const nLen = _n.length();
+      if (nLen < 1e-8) continue;
+      _n.divideScalar(nLen);
+      if (_n.dot(_camFwd) > 0) _n.negate();
+
+      const cnx = _n.dot(_camRight);
+      const cny = _n.dot(_camUp);
+      const cnz = -_n.dot(_camFwd);
+      const ndl = _n.dot(_keyDir);
+      const hemi = _n.y * 0.5 + 0.5;
+      const rim = Math.pow(Math.max(0, 1 - Math.abs(cnz)), 1.75) * (0.28 + fireBounce * 0.34);
+      let shade = emissive ? 0.94 : (ndl * 0.58 + hemi * 0.34 + rim + 0.06);
+
+      let col = shade >= 0.44
+        ? mixRgb(baseRgb, hiRgb, Math.min(1, (shade - 0.44) / 0.56))
+        : mixRgb(shadowRgb, baseRgb, Math.max(0, (shade + 0.22) / 0.66));
+
+      // Bone-locked 3D painterly concept-art detail patterns (filigree gold stitching, hair waves, dress pleats, blade runes)
+      if (detailPattern === 'filigree') {
+        const wave = Math.sin(lx * 38 + ly * 26) * Math.cos(lz * 34 - ly * 22);
+        const seam = Math.abs(Math.sin(ly * 28));
+        if (wave > 0.42 || seam > 0.92) col = mixRgb(col, accentRgb, 0.78);
+        else if (wave < -0.52) col = mixRgb(col, shadowRgb, 0.45);
+      } else if (detailPattern === 'hair_waves') {
+        const strand = Math.sin(lx * 44 + lz * 36 + Math.sin(ly * 14) * 2.2);
+        const halo = Math.max(0, 1 - Math.abs(cnz)) * 0.65;
+        if (strand > 0.55 || halo > 0.42) col = mixRgb(col, accentRgb, Math.min(0.88, 0.52 + halo * 0.45));
+        else if (strand < -0.58) col = mixRgb(col, shadowRgb, 0.48);
+      } else if (detailPattern === 'pleats') {
+        const pleat = Math.sin((Math.atan2(lx, lz + 0.001) * 10) + lx * 28);
+        const hemGlow = ly < -0.52 ? 0.78 : (ly < -0.44 ? 0.38 : 0);
+        if (hemGlow > 0) col = mixRgb(col, accentRgb, hemGlow);
+        else if (pleat > 0.58) col = mixRgb(col, accentRgb, 0.55);
+        else if (pleat < -0.55) col = mixRgb(col, shadowRgb, 0.45);
+      } else if (detailPattern === 'blade_runes') {
+        const rune = Math.sin(ly * 42) * Math.cos(lx * 60);
+        if (Math.abs(lx) < 0.032 || rune > 0.52) col = mixRgb(col, accentRgb, 0.85);
+      } else if (detailPattern === 'living_flame') {
+        // Real organic upward-rising flame turbulence: white-gold core -> bright orange body -> crimson wispy tips!
+        const turb = Math.sin(lx * 26 + Math.sin(ly * 15 - flamePhase * 1.6) * 2.4 + lz * 18) * 0.52
+                   + Math.cos(ly * 20 - flamePhase * 2.1 + lx * 14) * 0.48;
+        const edgeFade = Math.max(0, 1 - Math.abs(cnz));
+        const heat = Math.max(0, Math.min(1, 0.52 + turb * 0.44 - edgeFade * 0.34));
+        if (heat > 0.72) {
+          col = mixRgb([255, 198, 52], [255, 250, 196], (heat - 0.72) / 0.28);
+        } else if (heat > 0.40) {
+          col = mixRgb([255, 92, 24], [255, 196, 48], (heat - 0.40) / 0.32);
+        } else {
+          col = mixRgb([196, 26, 20], [255, 88, 24], heat / 0.40);
+        }
+      } else if (detailPattern === 'skirt_flames') {
+        // Wavy upward-licking golden-orange flame motif woven directly into the lower princess skirt!
+        const pleat = Math.sin((Math.atan2(lx, lz + 0.001) * 10) + lx * 26);
+        const tongueWave = -0.58 + Math.sin(lx * 32 + lz * 24 + flamePhase * 0.9) * 0.16
+                         + Math.cos(lx * 58 - flamePhase * 1.2) * 0.08;
+        if (ly < tongueWave - 0.14) {
+          // Blazing gold-white lower fire hem
+          const core = Math.sin(lx * 44 + ly * 26 - flamePhase * 1.4);
+          col = core > 0.2 ? [255, 244, 168] : [255, 174, 38];
+        } else if (ly < tongueWave) {
+          // Licking orange-gold flame tongues rising up the crimson skirt
+          col = mixRgb([255, 118, 28], [255, 224, 96], Math.max(0, Math.min(1, (tongueWave - ly) / 0.14)));
+        } else if (pleat > 0.58) {
+          col = mixRgb(col, accentRgb, 0.48);
+        } else if (pleat < -0.55) {
+          col = mixRgb(col, shadowRgb, 0.45);
+        }
+      }
+
+      if (fireBounce > 0 && !emissive) {
+        // Saturated molten-gold firelight grazing the silhouette edges & under-planes (1:1 Lina PYRE concept look!)
+        const underBounce = Math.max(0, -_n.y) * 0.42 + rim * 0.72;
+        if (underBounce > 0.16) {
+          col = mixRgb(col, [255, 164, 40], Math.min(0.58, underBounce * fireBounce));
+        }
+      }
+
+      if (crimsonTint > 0) {
+        const lum = (0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2]) / 255;
+        const tCol = lum > 0.65 ? [255, 195, 200] : (lum > 0.35 ? [238, 42, 62] : [138, 16, 32]);
+        col = mixRgb(col, tCol, crimsonTint);
+      }
+      if (goldTint > 0) {
+        const lum = (0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2]) / 255;
+        const tCol = lum > 0.65 ? [255, 245, 180] : [245, 168, 36];
+        col = mixRgb(col, tCol, goldTint);
+      }
+
+      const invArea = 1 / area;
+      for (let py = yMin; py <= yMax; py++) {
+        const fy = py + 0.5;
+        const rowOff = py * RW;
+        for (let px = xMin; px <= xMax; px++) {
+          const fx = px + 0.5;
+          const w0 = ((sx1 - fx) * (sy2 - fy) - (sy1 - fy) * (sx2 - fx)) * invArea;
+          if (w0 < -1e-4) continue;
+          const w1 = ((sx2 - fx) * (sy0 - fy) - (sy2 - fy) * (sx0 - fx)) * invArea;
+          if (w1 < -1e-4) continue;
+          const w2 = 1 - w0 - w1;
+          if (w2 < -1e-4) continue;
+          const z = w0 * sz0 + w1 * sz1 + w2 * sz2;
+          const pIdx = rowOff + px;
+          if (z < _zbuf[pIdx]) {
+            _zbuf[pIdx] = z;
+            _alpha[pIdx] = 255;
+            _colR[pIdx] = col[0];
+            _colG[pIdx] = col[1];
+            _colB[pIdx] = col[2];
+            _nxBuf[pIdx] = cnx;
+            _nyBuf[pIdx] = cny;
+            _bankIdx[pIdx] = bIdx;
+            _forceCh[pIdx] = fChCode;
+          }
+        }
+      }
+    }
+  });
+
+  const glyphs = new Array(outCols * outRows).fill(' ');
+  const colors = new Array(outCols * outRows).fill('');
+  let minRow = outRows - 1, maxRow = 0, minCol = outCols - 1, maxCol = 0;
+
+  // Downsample 3x4 supersampled pixels -> outCols x outRows ASCII grid
+  for (let r = 0; r < outRows; r++) {
+    const py0 = r * 4;
+    for (let c = 0; c < outCols; c++) {
+      const px0 = c * 3;
+      let hits = 0, sumR = 0, sumG = 0, sumB = 0, sumNx = 0, sumNy = 0;
+      let frontZ = Infinity, domBank = 1, forced = 0;
+      for (let dy = 0; dy < 4; dy++) {
+        const rowOff = (py0 + dy) * RW;
+        for (let dx = 0; dx < 3; dx++) {
+          const pi = rowOff + px0 + dx;
+          if (_alpha[pi]) {
+            hits++;
+            sumR += _colR[pi];
+            sumG += _colG[pi];
+            sumB += _colB[pi];
+            sumNx += _nxBuf[pi];
+            sumNy += _nyBuf[pi];
+            if (_zbuf[pi] < frontZ) {
+              frontZ = _zbuf[pi];
+              domBank = _bankIdx[pi];
+              if (_forceCh[pi]) forced = _forceCh[pi];
+            }
+          }
+        }
+      }
+      if (hits >= 3) {
+        if (r < minRow) minRow = r;
+        if (r > maxRow) maxRow = r;
+        if (c < minCol) minCol = c;
+        if (c > maxCol) maxCol = c;
+
+        const avgR = sumR / hits;
+        const avgG = sumG / hits;
+        const avgB = sumB / hits;
+        const avgNx = sumNx / hits;
+        const avgNy = sumNy / hits;
+        const lum = (0.299 * avgR + 0.587 * avgG + 0.114 * avgB) / 255;
+
+        const bankName = BANK_LIST[domBank];
+        let ch;
+        if (forced) {
+          ch = String.fromCharCode(forced);
+        } else if (bankName === 'flame') {
+          // Organic flickering ASCII fire glyphs: wispy rising embers/tips at edges, curling S/~ flame tongues inside (NEVER stiff metal bevels!)
+          const waveHash = Math.sin(r * 0.85 + c * 0.45 - flamePhase * 1.8) + Math.cos(c * 1.15 - r * 0.55 + flamePhase * 1.3);
+          if (hits <= 5) {
+            // Feather/flicker thin outer edges into licking sparks & flame tips (occasional airy gaps like real fire!)
+            if (waveHash < -0.78) continue;
+            const edgeChars = ['^', "'", '~', '.', '*', '`'];
+            ch = edgeChars[Math.abs(Math.floor((r * 7 + c * 13 + flamePhase * 5))) % edgeChars.length];
+          } else if (hits <= 9) {
+            const curlChars = ['~', 's', 'S', '(', ')', '^', '*'];
+            ch = curlChars[Math.abs(Math.floor((r * 5 + c * 11 + flamePhase * 4 + waveHash * 3))) % curlChars.length];
+          } else {
+            const coreChars = lum > 0.78 ? ['S', '*', '~', 's'] : (lum > 0.52 ? ['s', '~', 'S', '^'] : ['~', '^', '(', ')']);
+            ch = coreChars[Math.abs(Math.floor((r * 3 + c * 7 + flamePhase * 3 + waveHash * 2))) % coreChars.length];
+          }
+        } else if (hits <= 8) {
+          // Crisp directional silhouette edge bevel aligned to 3D surface normal
+          const ang = Math.atan2(avgNy, avgNx);
+          const absA = Math.abs(ang);
+          if (absA > 2.6 || absA < 0.55) ch = '|';
+          else if (absA > 1.15 && absA < 1.95) ch = '-';
+          else ch = (avgNx * avgNy > 0) ? '/' : '\\';
+        } else {
+          const slope = Math.hypot(avgNx, avgNy);
+          const bank = MATERIAL_BANKS[bankName] || MATERIAL_BANKS.cloth;
+          if (slope > 0.62 && lum > 0.25 && lum < 0.85) {
+            // Sculptural 3D contour strokes along curved ridges, armor bevels & hair waves
+            const ang = Math.atan2(avgNy, avgNx);
+            const absA = Math.abs(ang);
+            if (absA > 2.45 || absA < 0.65) ch = ((r + c) % 3 === 0) ? '#' : '|';
+            else if (absA > 1.2 && absA < 1.9) ch = ((r + c) % 2 === 0) ? '=' : '+';
+            else ch = (avgNx * avgNy > 0) ? '/' : '\\';
+          } else {
+            const jitter = ((r * 7 + c * 13) % 3 === 0) ? 0.08 : 0;
+            const bi = Math.max(0, Math.min(bank.length - 1, Math.floor((lum + jitter) * bank.length)));
+            ch = bank[bi];
+          }
+        }
+        const idx = r * outCols + c;
+        glyphs[idx] = ch;
+        colors[idx] = rgbToHexQ(avgR, avgG, avgB);
+      }
+    }
+  }
+
+  return {
+    packed: packAscii128(glyphs.join(''), colors, outCols, outRows),
+    bounds: { minRow, maxRow, minCol, maxCol }
+  };
+}
+
+/**
+ * Projects all named 3D socket Object3Ds to dynamic pixel & cell coordinates WITHOUT artificial border clamping!
+ */
+export function sampleRigSockets(rig, camera, opts = {}) {
+  const outCols = opts.cols || COLS;
+  const outRows = opts.rows || ROWS;
+  const refW = outCols * 4;
+  const refH = outRows * 6;
+  rig.rootGroup.updateMatrixWorld(true);
+  const out = {};
+  for (const [name, obj] of Object.entries(rig.sockets)) {
+    obj.getWorldPosition(_sockVec);
+    _sockVec.project(camera);
+    const px = Math.round((_sockVec.x * 0.5 + 0.5) * refW);
+    const py = Math.round((-_sockVec.y * 0.5 + 0.5) * refH);
+    const col = Math.round((px / refW) * outCols);
+    const row = Math.round((py / refH) * outRows);
+    out[name] = { pixel: [px, py], cell: [col, row] };
+  }
+  return out;
+}

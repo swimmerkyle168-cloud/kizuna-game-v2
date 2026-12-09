@@ -1,0 +1,243 @@
+{
+  "schema_bundle_version": "1.1.0-kizuna-singular-pipeline",
+  "updated_at": "2026-12-06T22:50:00Z",
+  "artifact_status_enum": [
+    "PLANNED",
+    "WRITTEN_UNRUN",
+    "EXECUTED_FAILED",
+    "EXECUTED_PASS",
+    "CREATOR_APPROVED",
+    "SUPERSEDED"
+  ],
+  "normalized_quality_thresholds": {
+    "unchanged_region_glyph_retention": {
+      "minimum_pct": 90.0,
+      "target_pct": 95.0,
+      "identity_critical_pct": 97.0,
+      "critical_regions": [
+        "face",
+        "eyes",
+        "crown",
+        "hands",
+        "staff_grip",
+        "staff_tip",
+        "garment_trim",
+        "feet",
+        "projectile_core"
+      ],
+      "anti_freeze_rule": "Do not freeze moving elements to satisfy retention thresholds."
+    },
+    "identity_critical_element_coverage_pct": 100.0,
+    "negative_space_coverage_pct": 100.0,
+    "foreground_vfx_coverage_over_body_max_pct": 12.0,
+    "base_character_detail_preservation_min_pct": 94.0,
+    "camera_safety_margin": {
+      "min_logical_px": 20,
+      "min_final_ascii_cells": 2,
+      "rule": "max(min_logical_px, min_final_ascii_cells * cell_size_px)"
+    },
+    "release_socket_alignment": {
+      "max_3d_socket_space_error_world_units": 0.001,
+      "max_projected_pre_snap_error_logical_px": 0.25,
+      "final_canvas2d_origin": "same_snapped_integer_pixel"
+    },
+    "id_buffer_validity": {
+      "max_unknown_semantic_or_material_pixels": 0
+    },
+    "sprite_render_budget_ms": {
+      "p95_max_ms": 8.0,
+      "p99_max_ms": 12.0,
+      "scope": "rendering_subsystem_only"
+    },
+    "creator_authority_rule": "Numeric gates never override visible artistic failure. The creator remains final visual authority."
+  },
+  "enforced_hard_gates": [
+    "GATE_01_ONE_COMMAND_REPRODUCIBILITY",
+    "GATE_02_AUTHORITY_STATUS_LOCKED",
+    "GATE_03_SEMANTIC_DISSECTION_COMPLETE",
+    "GATE_04_NEUTRAL_3D_FIDELITY_AND_UNLIT_APPROVAL",
+    "GATE_05_BODY_ONLY_ANIMATION_ENERGY_OFF",
+    "GATE_06_ENERGY_SOURCE_AND_CAUSALITY_NO_SILHOUETTE_OUTLINE",
+    "GATE_07_ELEMENT_BY_ELEMENT_ASCII_COMPLETENESS",
+    "GATE_08_TEMPORAL_STABILITY_GE_90_PCT_TARGET_95_CRIT_97",
+    "GATE_09_LOCKED_NATIVE_8DIR_ORTHO_ZERO_CLIPPING",
+    "GATE_10_SANDBOX_FIXTURE_HASH_PARITY",
+    "GATE_11_CALIBRATION_CLASSES_BEFORE_ROSTER_ROLLOUT",
+    "GATE_12_LIVE_GAME_UNTOUCHED_UNTIL_CREATOR_INTEGRATION_APPROVAL",
+    "GATE_A_GOLDEN_FIXTURE_REGRESSION",
+    "GATE_B_CONCEPT_ELEMENT_OMISSION_AUDIT",
+    "GATE_C_MATERIAL_SEMANTIC_ID_PURITY",
+    "GATE_D_MANUAL_CORRECTION_PATCH_LOADER",
+    "GATE_E_CANVAS2D_ROUND_TRIP_PARITY",
+    "GATE_F_CANVAS2D_PERFORMANCE_BENCHMARK"
+  ],
+  "schemas": {
+    "authority_record": {
+      "required": [
+        "runtime_id",
+        "current_display_name",
+        "historical_display_name",
+        "primary_authority",
+        "authority_sha256",
+        "primary_casting_instrument",
+        "primary_release_socket",
+        "explicit_creator_updates",
+        "secondary_references",
+        "prohibited_references",
+        "unresolved_decisions",
+        "approval_status"
+      ],
+      "approval_status_enum": [
+        "LOCKED",
+        "DISSECTION_LOCKED_PENDING_PREVIOUS_PHASE",
+        "PENDING_CREATOR_AUTHORITY",
+        "BLOCKED_VISUAL_AUTHORITY",
+        "BLOCKED_MECHANICAL_AUTHORITY"
+      ]
+    },
+    "artifact_audit_record": {
+      "required": [
+        "path",
+        "asset_id",
+        "purpose",
+        "status",
+        "sha256",
+        "source_hashes",
+        "generator_script",
+        "generator_script_hash",
+        "command_used",
+        "execution_timestamp",
+        "exit_status",
+        "output_files",
+        "validation_report",
+        "creator_approval_status",
+        "current_dependencies",
+        "stale_status"
+      ]
+    },
+    "manual_correction_patch": {
+      "required": [
+        "patch_id",
+        "asset",
+        "frame",
+        "direction",
+        "cell",
+        "semantic_element",
+        "before_glyph",
+        "after_glyph",
+        "before_color",
+        "after_color",
+        "source_evidence",
+        "reason"
+      ]
+    },
+    "canonical_fixture_manifest": {
+      "required": [
+        "schema_version",
+        "fixture_id",
+        "golden_fixture_id",
+        "golden_sha256",
+        "character",
+        "source_fps",
+        "runtime_sim_hz",
+        "gameplay_scale",
+        "anchor",
+        "draw_order",
+        "quality_gates",
+        "temporal_stability",
+        "no_clipping_report",
+        "release_proof"
+      ]
+    },
+    "audit_disposition_enum": [
+      "PASS_CURRENT_STANDARD",
+      "PRESERVE_AS_GOLDEN_FIXTURE",
+      "LOCAL_REPAIR",
+      "MAJOR_REPAIR",
+      "REBUILD",
+      "DEFERRED_CREATOR_AUTHORING",
+      "BLOCKED_VISUAL_AUTHORITY",
+      "BLOCKED_MECHANICAL_AUTHORITY",
+      "HISTORICAL_ONLY",
+      "TEST_ONLY_DO_NOT_SHIP"
+    ],
+    "creator_review_decision": {
+      "required": ["asset_id", "phase", "decision", "timestamp", "notes", "fixture_sha256"],
+      "decision_enum": ["APPROVE", "REJECT", "REQUEST_ARTISTIC_ADJUSTMENT"]
+    },
+    "body_plan_enum": [
+      "BIPED_GROUNDED",
+      "BIPED_FLOATING",
+      "QUADRUPED",
+      "MOUNTED",
+      "WINGED",
+      "SERPENTINE",
+      "WIDE_GIANT",
+      "SMALL_BOSS",
+      "DUO_BOSS",
+      "AMORPHOUS",
+      "CUSTOM"
+    ],
+    "migration_status_enum": [
+      "CANONICAL_READY",
+      "LEGACY_ADAPTED",
+      "REQUIRES_LOCAL_REPAIR",
+      "REQUIRES_MAJOR_REPAIR",
+      "REQUIRES_REBUILD",
+      "BLOCKED_AUTHORITY",
+      "DEFERRED_CREATOR_AUTHORING",
+      "MISSING_FIXTURE"
+    ],
+    "migration_disposition_enum": [
+      "PASS",
+      "LOCAL_REPAIR",
+      "MAJOR_REPAIR",
+      "REBUILD",
+      "BLOCKED",
+      "DEFERRED"
+    ],
+    "boss_fixture_manifest": {
+      "required": [
+        "schema_version",
+        "fixture_id",
+        "boss_id",
+        "display_name",
+        "legacy_names",
+        "roster_index",
+        "authority_record",
+        "authority_sha256",
+        "pipeline_version",
+        "fixture_status",
+        "disposition",
+        "body_plan",
+        "grid_profile",
+        "gameplay_scale",
+        "canonical_facing",
+        "directions",
+        "root",
+        "ground_or_hover_anchor",
+        "shadow_anchor",
+        "sort_y_offset",
+        "semantic_manifest",
+        "material_manifest",
+        "concept_element_inventory",
+        "bounds_manifest",
+        "coverage_manifest",
+        "rig_manifest",
+        "socket_manifest",
+        "animations",
+        "attacks",
+        "projectiles",
+        "telegraphs",
+        "contacts",
+        "impacts",
+        "residues",
+        "review_package",
+        "runtime_manifest",
+        "runtime_sha256",
+        "approval_status"
+      ]
+    }
+  }
+}
+

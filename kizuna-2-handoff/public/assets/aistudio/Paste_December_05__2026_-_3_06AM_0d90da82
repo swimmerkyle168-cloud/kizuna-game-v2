@@ -1,0 +1,1287 @@
+KIZUNA PLAYER EXPERIENCE AND COMBAT-SYSTEM DESIGN DIRECTIVE
+
+You are defining how KIZUNA is actually played.
+
+Do not redesign KIZUNA as a fully automatic bullet-heaven game.
+
+Do not redesign KIZUNA as a conventional twin-stick shooter where every
+attack requires manual aiming.
+
+Do not treat Drop Skills, items, item traits, and synergies as
+interchangeable systems.
+
+KIZUNA intentionally combines:
+
+1. MANUAL PLAYER EXPRESSION
+   Drop Skills that the player actively aims and fires using click,
+   controller input, or mapped action controls.
+
+2. AUTOMATIC BUILD EXPRESSION
+   Equipped items and each unique item's Trait Skill automatically
+   attack, trigger, orbit, defend, retaliate, summon, pulse, or modify
+   combat according to their defined mechanics.
+
+3. DISCOVERY AND COMBINATION
+   Drop Skills, item attacks, Trait Skills, elements, statuses, and
+   secrets interact so the player can discover builds rather than merely
+   equip higher numbers.
+
+4. REPEAT-RUN WORLD EVOLUTION
+   New Game versions alter waves, bosses, secrets, lore, rewards, and
+   system relationships rather than only increasing health and damage.
+
+The core experience is:
+
+MOVE AND DODGE MANUALLY
++
+AIM AND FIRE DROP SKILLS MANUALLY
++
+BUILD AUTOMATIC ITEM AND TRAIT-SKILL SYSTEMS
++
+DISCOVER INTERACTIONS
++
+ADAPT TO WAVES AND BOSSES
++
+UNLOCK DEEPER VERSIONS OF THE WORLD
+
+======================================================================
+1. CORE CONTROL MODEL
+======================================================================
+
+The player always controls:
+
+- movement
+- positioning
+- dodging
+- target priority
+- manual Drop Skill aiming
+- manual Drop Skill firing
+- item pickup decisions
+- equipment decisions
+- build direction
+- secret-route decisions
+- risk and reward choices
+
+The game automatically controls:
+
+- equipped-item attacks
+- unique-item Trait Skills
+- periodic effects
+- orbiting effects
+- retaliation effects
+- conditional defensive effects
+- passive summons
+- triggered AoEs
+- automatically released item projectiles
+- proc timing
+- set effects
+- persistent auras
+- chain reactions after the player creates them
+
+This division is intentional.
+
+Manual Drop Skills provide immediate player skill and expression.
+
+Automatic items and Trait Skills provide build identity, planning,
+emergent interactions, and escalating spectacle.
+
+Do not remove either half.
+
+======================================================================
+2. MOMENT-TO-MOMENT PLAY
+======================================================================
+
+The typical combat loop is:
+
+1. Read the current wave and terrain.
+2. Move into a safe and useful position.
+3. Identify priority threats.
+4. Aim a Drop Skill.
+5. Click or press the mapped fire action.
+6. Dodge enemy attacks and boss telegraphs.
+7. Let equipped items and Trait Skills activate automatically according
+   to their triggers.
+8. Observe how the manual attack interacts with automatic effects.
+9. Reposition to exploit the interaction.
+10. Collect drops and choose whether the new option changes the build.
+11. Discover a synergy, secret trigger, or alternate route.
+12. Adapt before the next wave or boss phase.
+
+The player should never feel like combat is playing itself.
+
+The player should also never feel required to manually activate dozens
+of individual item procs.
+
+The player owns:
+
+- aim
+- movement
+- timing
+- positioning
+- build composition
+- experimentation
+
+The build owns:
+
+- automatic expression
+- conditional reactions
+- periodic attacks
+- passive protection
+- proc chains
+- escalating interactions
+
+======================================================================
+3. DROP SKILLS
+======================================================================
+
+Drop Skills are manually aimed and manually fired combat abilities that
+can drop during a run.
+
+The player uses:
+
+- mouse position and click
+- controller aim and mapped fire button
+- keyboard aiming only where supported accessibly
+- remappable inputs
+
+Drop Skills are not generic item pickups.
+
+Drop Skills are the player's direct offensive vocabulary.
+
+Every Drop Skill requires:
+
+- Drop Skill ID
+- display name
+- manual-input action
+- aiming model
+- firing model
+- charge model where applicable
+- cooldown or resource rule
+- projectile or attack form
+- range
+- travel behavior
+- collision
+- contact
+- impact
+- status effect
+- visual material
+- sound family
+- synergy tags
+- upgrade behavior
+- source provenance
+- Canvas2D metadata
+
+Possible aiming models include:
+
+- cursor-directed
+- controller-stick-directed
+- nearest-target assistance
+- ground-targeted
+- directional line
+- cone
+- arc
+- radial around player
+- held charge and release
+- channel while held
+- placement
+- throw trajectory
+- lock-on with manual confirmation
+
+Do not assign the same aiming model to every Drop Skill.
+
+======================================================================
+4. DROP SKILL FIRING RULE
+======================================================================
+
+A Drop Skill attack must occur because the player intentionally fired it.
+
+The causal chain is:
+
+PLAYER AIMS
+→ PLAYER PRESSES FIRE
+→ SKILL FORMS OR LOADS
+→ SKILL RELEASES
+→ PROJECTILE OR ACTIVE REGION TRAVELS
+→ CONTACT
+→ IMPACT
+→ RECOVERY OR COOLDOWN
+
+Do not automatically fire the player's active Drop Skill unless a
+specific upgrade or synergy explicitly grants auto-fire behavior.
+
+If an upgrade grants auto-fire, preserve a clear distinction between:
+
+MANUAL DROP SKILL
+
+and:
+
+AUTO-FIRE MODIFIED DROP SKILL
+
+The UI must show when the firing model has changed.
+
+======================================================================
+5. DROP SKILL OWNERSHIP
+======================================================================
+
+Every Drop Skill must visibly originate from the player or the
+appropriate player-controlled instrument.
+
+Possible source sockets include:
+
+- hand
+- weapon
+- orbiting focus
+- body centre
+- ground placement point
+- summoned device
+- cursor-selected point
+- companion
+
+The attack must not appear from an unexplained generic screen position.
+
+Formation, load, release, travel, contact, and impact should use the
+same material and shape language.
+
+The skill should look like one object or substance changing state.
+
+Do not create:
+
+PLAYER
++
+UNRELATED CHARGE EFFECT
++
+UNRELATED PROJECTILE
++
+UNRELATED IMPACT
+
+Create:
+
+PLAYER'S MATERIAL OR INSTRUMENT
+→ FORMATION
+→ CONDENSATION
+→ RELEASE
+→ TRAVEL
+→ CONTACT
+→ TRANSFORMATION
+
+======================================================================
+6. DROP SKILL ACQUISITION
+======================================================================
+
+Drop Skills may be acquired through approved systems such as:
+
+- enemy drops
+- elite rewards
+- wave rewards
+- boss rewards
+- secret rooms
+- hidden encounters
+- Stash-related discoveries
+- shops
+- challenges
+- New Game unlocks
+- environmental interactions
+
+Audit the actual code and design files before finalizing drop sources.
+
+Every Drop Skill pickup must present:
+
+- detailed world-drop art
+- short readable name
+- clear manual firing identity
+- one-sentence behavior
+- control prompt
+- important synergy tags
+- comparison against current Drop Skill
+- optional detailed inspection
+
+Do not represent Drop Skills as generic terminals with labels.
+
+The Drop Skill must be recognizable by silhouette and material before
+the player reads the name.
+
+======================================================================
+7. DROP SKILL SLOT MODEL
+======================================================================
+
+Audit the existing code to determine the current number of active Drop
+Skill slots.
+
+If the final slot count is not defined, propose and test:
+
+PRIMARY DROP SKILL
+
+The main click-fired skill.
+
+SECONDARY DROP SKILL
+
+Optional alternate skill, utility fire, or charged ability.
+
+Do not assume unlimited active Drop Skills.
+
+Too many manual attacks would overload the player while movement and
+dodging already require attention.
+
+If two active slots are used, controls should remain simple:
+
+- primary fire
+- secondary fire
+- movement
+- dodge or mobility action
+- interact
+- optional inspect/pause
+
+Any additional active control must prove that the added decision is worth
+the input complexity.
+
+======================================================================
+8. ITEMS
+======================================================================
+
+Items are equipped build components that act automatically or modify
+other systems.
+
+Every item must have:
+
+- item ID
+- display name
+- category
+- slot
+- rarity
+- visual identity
+- held or equipped interpretation
+- base statistical effects
+- passive behavior
+- automatic attack behavior where applicable
+- Trait Skill
+- trigger
+- cooldown or proc interval
+- projectile family where applicable
+- AoE where applicable
+- synergy tags
+- set membership
+- acquisition source
+- lore connection
+- Excel source row
+- approval status
+
+Items must not become passive numerical modifiers only.
+
+The item should have a functional identity that can be seen, heard, or
+understood during play.
+
+======================================================================
+9. EVERY UNIQUE ITEM HAS A TRAIT SKILL
+======================================================================
+
+Every unique item must have one distinctive Trait Skill.
+
+The Trait Skill is the item's signature behavior.
+
+A Trait Skill may:
+
+- auto-fire a projectile
+- retaliate when struck
+- pulse periodically
+- orbit the player
+- summon an entity
+- create an aura
+- intercept projectiles
+- mark enemies
+- trigger after a dodge
+- trigger after a manual Drop Skill
+- trigger after a critical hit
+- modify contact behavior
+- alter terrain
+- change another item
+- change a Drop Skill
+- transform after a condition
+- interact with a boss material
+- reveal a secret condition
+
+Trait Skills are normally automatic.
+
+The player controls whether the item is equipped and how the build is
+composed.
+
+The game controls the item's trigger once its conditions are met.
+
+A Trait Skill must not duplicate another item's Trait Skill under a
+different name or color.
+
+======================================================================
+10. TRAIT SKILL SCHEMA
+======================================================================
+
+For each unique item, create or validate:
+
+{
+  "item_id": "",
+  "item_name": "",
+  "trait_skill_id": "",
+  "trait_skill_name": "",
+  "trait_skill_summary": "",
+  "trigger_type": "",
+  "trigger_condition": "",
+  "automatic": true,
+  "cooldown_ticks": null,
+  "period_ticks": null,
+  "proc_chance": null,
+  "source_socket": "",
+  "targeting_rule": "",
+  "projectile_id": null,
+  "aoe_id": null,
+  "status_effect": null,
+  "interaction_tags": [],
+  "visual_assets": [],
+  "audio_assets": [],
+  "excel_source": {},
+  "approval_status": ""
+}
+
+Do not invent values absent from the Excel workbook.
+
+Use:
+
+NOT_SPECIFIED_IN_EXCEL
+
+or:
+
+BLOCKED: ITEM MECHANIC REQUIRED
+
+where necessary.
+
+======================================================================
+11. ITEM AUTO-SHOOTERS
+======================================================================
+
+Items and Trait Skills may act as auto-shooters.
+
+Automatic targeting rules may include:
+
+- nearest enemy
+- highest-health enemy
+- lowest-health enemy
+- marked enemy
+- enemy nearest cursor
+- enemy inside an arc
+- random valid enemy
+- last enemy damaged by the player
+- enemy attacking the player
+- fixed forward direction
+- orbit release
+- ground area around the player
+
+Every item must document its targeting rule.
+
+Do not use nearest-enemy targeting for every item.
+
+Targeting should reflect the item's name, material, and purpose.
+
+Examples:
+
+A precision item may target the last manually aimed enemy.
+
+A defensive item may retaliate against the attacker.
+
+A crown aura may not target at all and instead pulse around the wearer.
+
+A javelin may periodically seek a distant target.
+
+A shield may intercept or retaliate rather than function as a gun.
+
+======================================================================
+12. ITEM PROJECTILES
+======================================================================
+
+Every automatic item projectile must derive from:
+
+- item name
+- item silhouette
+- material
+- Trait Skill
+- targeting rule
+- trajectory
+- collision
+- contact
+- impact
+- status effect
+
+Do not reuse one red square for unrelated items.
+
+Do not create generic colored orbs for all automatic attacks.
+
+Where applicable, define:
+
+- formation
+- release
+- travel
+- contact
+- impact
+- dissipation
+- trail
+- shadow
+- ground marker
+
+A projectile should remain identifiable without a text label.
+
+======================================================================
+13. ITEMS WITHOUT PROJECTILES
+======================================================================
+
+Not every item should shoot.
+
+Valid non-projectile Trait Skills include:
+
+- shield blocks
+- retaliation field
+- movement modifier
+- periodic healing
+- damage conversion
+- pickup transformation
+- enemy mark
+- aura
+- terrain effect
+- summon
+- economy behavior
+- cooldown manipulation
+- inventory interaction
+- secret detection
+- Stash interaction
+
+Use:
+
+PROJECTILE: NOT APPLICABLE
+
+when the mechanic does not require one.
+
+Do not force every item into the auto-shooter model.
+
+The unifying rule is automatic Trait Skill expression, not universal
+projectile firing.
+
+======================================================================
+14. MANUAL AND AUTOMATIC ATTACK PRIORITY
+======================================================================
+
+The manual Drop Skill must remain visually and mechanically legible even
+when several items auto-fire.
+
+Establish render and sound priority.
+
+Priority example:
+
+1. Enemy one-hit-kill telegraph
+2. Immediate player danger
+3. Player manual Drop Skill
+4. Boss attack formation and release
+5. Major Trait Skill activation
+6. Ordinary item auto-shots
+7. Minor passive effects
+8. Decorative particles
+
+Automatic item effects must not hide:
+
+- enemy telegraphs
+- boss contact points
+- the player's manually aimed shot
+- ground hazards
+- item drops
+- secret clues
+
+Provide options to reduce automatic-effect opacity without removing
+mechanical information.
+
+======================================================================
+15. BUILD COMPOSITION
+======================================================================
+
+A KIZUNA build is composed of:
+
+- active Drop Skill or skills
+- equipped hand items
+- equipped neck items
+- unique Trait Skills
+- mythic effects
+- set effects
+- passive statistics
+- status interactions
+- secret modifiers
+- New Game modifiers
+
+The most important build question is not:
+
+"Which item has the largest number?"
+
+It is:
+
+"What behavior does this item add, and what happens when that behavior
+meets my Drop Skill and other Trait Skills?"
+
+Builds should support identities such as:
+
+- manual burst plus automatic cleanup
+- piercing line control
+- homing swarm
+- defensive retaliation
+- periodic aura pressure
+- status stacking
+- terrain control
+- summon ecosystem
+- contact build
+- critical trigger chain
+- projectile conversion
+- slow and shatter
+- burn and steam
+- item pickup economy
+- secret interaction build
+
+Do not hard-code these as rigid classes.
+
+Let the player discover them from combinations.
+
+======================================================================
+16. SYNERGY RULES
+======================================================================
+
+A synergy should transform behavior, not merely add a hidden percentage.
+
+Possible synergy transformations include:
+
+- projectile changes material
+- projectile changes trajectory
+- contact produces a new effect
+- Drop Skill triggers an item Trait Skill
+- item auto-shot inherits a Drop Skill property
+- an aura changes a projectile
+- two statuses create a third reaction
+- set effect changes the item's firing pattern
+- terrain modifies an attack
+- boss material reacts uniquely
+- a secret condition becomes possible
+
+Every synergy must define:
+
+- inputs
+- trigger
+- visible transformation
+- mechanical transformation
+- ownership
+- sound
+- tooltip state
+- discovery state
+- persistence
+- Excel or code source
+- validation
+
+Do not disclose all synergies in advance.
+
+After discovery, record them clearly enough for deliberate reuse.
+
+======================================================================
+17. WAVE-TO-WAVE BUILD PROGRESSION
+======================================================================
+
+Waves should pace access to Drop Skills and items.
+
+A run should not immediately give the player every system.
+
+Possible progression:
+
+EARLY WAVES
+
+- movement fundamentals
+- first manual Drop Skill
+- simple item auto-shot
+- clear low-density enemies
+
+EARLY-MID WAVES
+
+- second item behavior
+- first meaningful synergy possibility
+- enemy feature that pressures simple positioning
+
+MID WAVES
+
+- build direction becomes visible
+- rarity and equipment trade-offs
+- elite or mini-boss test
+- first secret clue
+
+LATE-MID WAVES
+
+- item and Drop Skill interactions intensify
+- projectile density increases
+- terrain matters
+- anti-build enemy or modifier appears
+
+PRE-BOSS
+
+- final adjustment opportunity
+- clear preview of boss-relevant movement or dodge requirement
+- no guaranteed perfect counter
+
+BOSS
+
+- build expression
+- manual skill expression
+- movement test
+- telegraph readability
+- Trait Skill interaction
+- recovery windows
+
+AFTERMATH
+
+- boss-specific reward
+- lore
+- choice
+- secret or route consequence
+- New Game progress
+
+======================================================================
+18. BOSS RELATIONSHIP TO BUILDS
+======================================================================
+
+Bosses must test builds without invalidating them arbitrarily.
+
+A boss may:
+
+- reward range
+- pressure standing still
+- challenge projectile spam
+- expose contact windows
+- move out of persistent AoEs
+- create adds
+- alter terrain
+- interact with statuses
+- punish poor target priority
+- create a timing challenge
+
+A boss must not require one exact item or Drop Skill unless that
+requirement belongs to an explicitly communicated secret puzzle.
+
+Every boss should have:
+
+- movement test
+- manual aiming test where relevant
+- automatic-build interaction
+- recovery opportunity
+- build-specific advantages
+- multiple viable answers
+
+======================================================================
+19. NEW GAME VERSION STRUCTURE
+======================================================================
+
+Audit the current implementation for all New Game versions.
+
+Do not assume New Game means only:
+
+- more enemy health
+- more enemy damage
+- more enemy speed
+
+New Game versions should reveal deeper forms of the same world.
+
+Use explicit version naming from the code where available.
+
+If naming is absent, use placeholders:
+
+NG0
+NG1
+NG2
+NG3
+NG4+
+
+Do not invent marketing names until approved.
+
+======================================================================
+20. NG0: FIRST DISCOVERY RUN
+======================================================================
+
+NG0 introduces the visible game.
+
+Priorities:
+
+- readable movement
+- understandable Drop Skill firing
+- recognizable item drops
+- limited automatic complexity early
+- clear boss ownership
+- fair secret clues
+- foundational lore
+- build discovery
+- one credible ending or completion state
+
+NG0 should not reveal every secret or every system relationship.
+
+The player should finish NG0 understanding that more exists.
+
+======================================================================
+21. NG1: WORLD REMEMBERS
+======================================================================
+
+NG1 should acknowledge the completed run.
+
+Possible approved changes include:
+
+- altered NPC or narrator lines
+- changed item descriptions
+- new wave combinations
+- additional item pool
+- modified boss openings
+- secrets reacting to previous choices
+- previously decorative objects becoming functional
+- first stronger Stash clue
+- new Trait Skill interactions
+- boss attacks gaining one meaningful variation
+
+NG1 should feel familiar but observably changed.
+
+Do not make NG1 a raw stat increase.
+
+======================================================================
+22. NG2: SYSTEMS INTERLOCK
+======================================================================
+
+NG2 may deepen interactions.
+
+Possible approved changes:
+
+- bosses combine attack stages differently
+- enemies appear in deliberate material combinations
+- item and Drop Skill transformations expand
+- arenas retain more attack residue
+- secret waves appear
+- hidden bosses become possible
+- world-state contradictions become visible
+- Stash-related mechanics affect ordinary runs
+- drop tables expose deeper build archetypes
+
+Maintain readability.
+
+Do not multiply visual effects faster than the player can interpret
+them.
+
+======================================================================
+23. NG3 AND LATER: HIDDEN WORLD
+======================================================================
+
+Later New Game versions may reveal:
+
+- alternate boss phases
+- altered wave order
+- hidden routes
+- secret bosses
+- deeper lore
+- cross-run memory
+- Stash access or consequences
+- universe-level connections
+- different ending conditions
+- rare item forms
+- transformed Trait Skills
+- new synergies
+- route-specific arena changes
+
+Do not place essential basic tutorials only in late NG versions.
+
+Do not require all players to discover every secret to finish the main
+game.
+
+The late-game goal is deeper meaning, not only larger numbers.
+
+======================================================================
+24. NG CHANGE MATRIX
+======================================================================
+
+Create a matrix for every New Game version.
+
+Required fields:
+
+- NG version
+- unlock condition
+- world changes
+- wave changes
+- enemy changes
+- boss changes
+- item-pool changes
+- Drop Skill changes
+- Trait Skill changes
+- secret changes
+- lore changes
+- Stash changes
+- save changes
+- visual changes
+- audio changes
+- difficulty changes
+- completion condition
+- validation status
+
+Mark every field:
+
+UNCHANGED
+EXPANDED
+REMIXED
+TRANSFORMED
+NEW
+REMOVED
+UNKNOWN
+REQUIRES_APPROVAL
+
+Do not leave changes implicit.
+
+======================================================================
+25. DROP SKILLS ACROSS NEW GAME VERSIONS
+======================================================================
+
+New Game versions may change Drop Skills through:
+
+- additional variants
+- alternate material forms
+- upgraded formation
+- changed projectile behavior
+- new synergy tags
+- rare transformations
+- secret triggers
+- boss-specific reactions
+- Stash-related forms
+
+Do not simply increase damage by a fixed percentage.
+
+A transformed Drop Skill should visibly communicate the transformation.
+
+The control relationship remains understandable:
+
+AIM
+→ FIRE
+→ OBSERVE RESULT
+
+======================================================================
+26. ITEMS ACROSS NEW GAME VERSIONS
+======================================================================
+
+New Game versions may change items through:
+
+- awakened Trait Skills
+- alternate Trait Skill branches
+- set completion
+- mythic transformation
+- secret interaction
+- item memory
+- cross-run discovery
+- new visual form
+- new projectile family
+- altered trigger
+- changed relationship to Stash
+
+Do not silently replace an item's behavior.
+
+When a Trait Skill changes, show:
+
+- what changed
+- why it changed
+- new trigger
+- new visual
+- new interaction
+- whether the change persists
+
+======================================================================
+27. NEW GAME DIFFICULTY
+======================================================================
+
+Difficulty scaling may include:
+
+- new enemy combinations
+- faster decision cadence
+- altered elite modifiers
+- reduced safe space
+- more complex boss sequencing
+- less predictable but still readable patterns
+- stronger secret consequences
+- new environmental hazards
+- changed item economy
+
+Use health and damage scaling sparingly.
+
+Avoid damage-sponge bosses.
+
+Avoid invisible speed increases that break learned dodge timing.
+
+Every stronger pattern should remain telegraphed.
+
+======================================================================
+28. INPUT AND ACCESSIBILITY
+======================================================================
+
+Manual Drop Skill firing must support:
+
+- mouse click
+- remappable controller button
+- controller aim stick
+- optional aim assistance
+- keyboard-only accessibility
+- hold versus toggle where useful
+- reduced repeated-click strain
+- configurable auto-fire only as an accessibility option or explicit
+  mechanic
+
+Accessibility auto-fire must not silently change leaderboard, challenge,
+or secret conditions without clear rules.
+
+Provide options for:
+
+- automatic repeat while fire is held
+- aim-assist strength
+- target snapping
+- reduced flashing
+- reduced projectile opacity
+- high-contrast telegraphs
+- larger cursor
+- slower game-speed modes where appropriate
+
+======================================================================
+29. UI COMMUNICATION
+======================================================================
+
+The HUD must clearly separate:
+
+MANUAL DROP SKILL
+
+- icon
+- cooldown or resource
+- aiming state
+- charge
+- current transformation
+
+AUTOMATIC ITEM TRAITS
+
+- equipped-item icons
+- proc indicators only when useful
+- cooldown rings for important traits
+- no permanent wall of technical text
+
+TEMPORARY EVENTS
+
+- synergy discovered
+- Trait Skill awakened
+- secret condition progressed
+- New Game change noticed
+
+Do not show every automatic shot's name during combat.
+
+Do not use generic textboxes as world objects.
+
+======================================================================
+30. AUDIO COMMUNICATION
+======================================================================
+
+Manual Drop Skills need player-controlled audio ownership:
+
+- aim or charge cue
+- release cue
+- travel cue
+- impact cue
+- cooldown-ready cue where appropriate
+
+Automatic Trait Skills need distinct but lower-priority audio:
+
+- activation cue
+- periodic signature
+- contact
+- cooldown-ready cue only for major traits
+
+Prevent audio clutter through:
+
+- priority groups
+- cooldowns
+- voice limits
+- distance attenuation
+- duplicate suppression
+- mix ducking for boss danger cues
+
+The player must hear the difference between:
+
+"I fired this"
+
+and:
+
+"My build triggered this"
+
+======================================================================
+31. DATA SCHEMAS
+======================================================================
+
+Create schemas for:
+
+DROP_SKILL
+ITEM
+TRAIT_SKILL
+PROJECTILE
+SYNERGY
+NG_VERSION
+WAVE_REWARD
+BUILD_STATE
+
+Each schema must include:
+
+- stable ID
+- display name
+- legacy ID
+- description
+- trigger
+- targeting
+- input ownership
+- automatic/manual classification
+- visual authority
+- audio authority
+- Excel source
+- runtime status
+- approval status
+- version
+- provenance
+- validation
+
+======================================================================
+32. VALIDATION TESTS
+======================================================================
+
+Create tests proving:
+
+MANUAL CONTROL
+
+- clicking fires the selected Drop Skill
+- controller firing works
+- aim direction is correct
+- cooldown is respected
+- manual firing never occurs without input unless explicitly modified
+
+AUTOMATIC TRAITS
+
+- every equipped unique item exposes one Trait Skill
+- triggers fire only under the defined condition
+- cooldown and proc chance work
+- targeting matches the item's rule
+- projectiles originate from correct sockets
+
+INTERACTIONS
+
+- Drop Skill and Trait Skill ownership remain distinguishable
+- synergies transform behavior correctly
+- no projectile becomes orphaned
+- no generic fallback art replaces approved item art
+- automatic effects do not hide boss telegraphs
+
+NEW GAME
+
+- unlock condition works
+- correct changes activate
+- unchanged systems remain stable
+- save migration works
+- secrets remain valid
+- no content duplicates
+- no progression resets unintentionally
+
+======================================================================
+33. FIRST PLAYABILITY VERTICAL SLICE
+======================================================================
+
+Build the gameplay plan around one vertical slice containing:
+
+- player movement
+- one manual click-fired Drop Skill
+- one alternate manual Drop Skill
+- one automatically firing unique item
+- one defensive Trait Skill
+- one periodic aura Trait Skill
+- one item projectile
+- one Drop Skill projectile
+- one synergy between manual and automatic systems
+- one wave sequence
+- one elite
+- one boss
+- one secret clue
+- NG0 completion
+- one visible NG1 change
+
+The slice must prove that manual action and automatic build expression
+coexist without visual or input overload.
+
+======================================================================
+34. REQUIRED OUTPUT
+======================================================================
+
+Produce a gameplay specification containing:
+
+1. Player control map
+2. Moment-to-moment loop
+3. Drop Skill rules
+4. Drop Skill acquisition
+5. Drop Skill slot design
+6. Item equipment system
+7. Unique Trait Skill system
+8. Auto-shooter architecture
+9. Non-projectile Trait Skills
+10. Targeting rules
+11. Projectile ownership
+12. Synergy system
+13. Wave reward pacing
+14. Boss-build interaction
+15. NG0 structure
+16. NG1 structure
+17. NG2 structure
+18. NG3+ structure
+19. NG change matrix
+20. HUD communication
+21. Audio hierarchy
+22. Accessibility
+23. Save state
+24. Data schemas
+25. Tests
+26. Vertical-slice plan
+27. Open decisions
+
+For every section include:
+
+- current verified behavior
+- intended behavior
+- conflicts
+- missing data
+- recommendation
+- definition of done
+
+======================================================================
+35. FIRST RESPONSE REQUIRED
+======================================================================
+
+Do not modify code or files yet.
+
+First inspect supplied code, Excel workbooks, and design documents.
+
+Return:
+
+1. Current player control model
+2. Current Drop Skill count and slot structure
+3. Current manual-firing behavior
+4. Current item categories
+5. Current unique-item count
+6. Current Trait Skills
+7. Items missing Trait Skills
+8. Current automatic targeting rules
+9. Current item projectile patterns
+10. Current synergies
+11. Current wave reward pacing
+12. Every New Game version found
+13. Current NG differences
+14. Secret and Stash relationships to NG
+15. Contradictions between code and documents
+16. Missing Excel fields
+17. Proposed vertical slice
+18. Decisions requiring creator approval
+
+Do not invent missing mechanics.
+
+End with:
+
+KIZUNA PLAY MODEL AUDIT COMPLETE.
+MANUAL DROP SKILLS AND AUTOMATIC TRAIT SKILLS REMAIN DISTINCT.
+AWAITING GAMEPLAY-SPECIFICATION AUTHORIZATION.

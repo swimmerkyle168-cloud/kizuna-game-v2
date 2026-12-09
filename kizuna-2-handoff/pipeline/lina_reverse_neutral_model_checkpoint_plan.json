@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0-neutral-model-checkpoint-plan",
+  "generated_at": "2026-12-07T01:14:54.515Z",
+  "boss_id": "lina_reverse",
+  "display_name": "Lina Reverse",
+  "current_checkpoint_gate": "AUTHORITY_AND_CONCEPT_DISSECTION_REVIEW",
+  "dissection_summary": {
+    "source_fixture": "public/assets/aistudio/pyre_a2690e86.json",
+    "grid_dimensions": [
+      128,
+      74
+    ],
+    "total_active_cells": 3716,
+    "recomposition_parity_pct": 100,
+    "mismatch_cells": 0,
+    "semantic_categories": {
+      "physical_body": [
+        "LINA_BODY_HEAD (62 cells)",
+        "LINA_HAIR_FRONT (322 cells)",
+        "LINA_HAIR_REAR (356 cells)",
+        "LINA_TORSO (123 cells)",
+        "LINA_PELVIS (36 cells)",
+        "LINA_ARM_LEFT_UPPER (25 cells)",
+        "LINA_ARM_LEFT_FOREARM (17 cells)",
+        "LINA_HAND_LEFT (34 cells)",
+        "LINA_ARM_RIGHT_UPPER (66 cells)",
+        "LINA_ARM_RIGHT_FOREARM (36 cells)",
+        "LINA_HAND_RIGHT (11 cells)"
+      ],
+      "hidden_rigging_anatomy": [
+        "LINA_LEG_RIGHT (61 cells)",
+        "LINA_LEG_LEFT (71 cells)",
+        "LINA_FOOT_RIGHT (41 cells)",
+        "LINA_FOOT_LEFT (37 cells)"
+      ],
+      "garments_and_armour": [
+        "LINA_DRESS_BODICE (120 cells — crimson/gold fitted corset bodice)",
+        "LINA_DRESS_CENTRE (120 cells — front tabard panel)",
+        "LINA_DRESS_LEFT (145 cells — left split skirt panel)",
+        "LINA_DRESS_RIGHT (194 cells — right split skirt panel)",
+        "LINA_DRESS_REAR (14 visible / 166 mask cells — inner/rear skirt lining)",
+        "LINA_DRESS_TRIM (71 cells — gold metallic embroidery)",
+        "LINA_DRESS_HEM (81 cells — lower flared border)"
+      ],
+      "weapons": [
+        "LINA_SWORD_GRIP (29 cells — right-hand hilt & pommel)",
+        "LINA_SWORD_GUARD (26 cells — wide gold crossguard)",
+        "LINA_SWORD_BLADE (71 cells — solar steel fuller & edges)",
+        "LINA_SWORD_TIP (43 cells — distal blade point & release socket)"
+      ],
+      "mount_or_companion": [],
+      "rear_effects": [
+        "LINA_FIRE_REAR_LEFT (504 cells)",
+        "LINA_FIRE_REAR_RIGHT (530 cells)",
+        "LINA_FIRE_REAR_CENTRE (3 cells)"
+      ],
+      "attached_energy": [
+        "LINA_FIRE_ATTACHED_LEFT (175 cells — left-hand fireball orb)",
+        "LINA_FIRE_ATTACHED_RIGHT (8 cells — sword blade edge ember)"
+      ],
+      "front_effects": [
+        "LINA_FIRE_FRONT_LEFT (98 cells)",
+        "LINA_FIRE_FRONT_RIGHT (139 cells)",
+        "LINA_FIRE_PARTICLES (47 cells)"
+      ],
+      "reflected_light": [
+        "lina_reflected_firelight_mask (465 cells — warm rim lighting on dress trim, hair, and blade)"
+      ],
+      "negative_spaces": [
+        "lina_negative_space_mask (5756 empty cells including inter-leg gap, under-arm voids, and blade-to-skirt separation)"
+      ],
+      "uncertain_regions": [
+        {
+          "region_id": "occluded_upper_thigh_right_transition",
+          "grid_bounds": [
+            58,
+            46,
+            60,
+            51
+          ],
+          "competing_classifications": [
+            "LINA_LEG_RIGHT",
+            "LINA_DRESS_REAR"
+          ],
+          "reason": "Upper right thigh edge is shadowed beneath the flared crimson skirt hem in the 128x74 source grid.",
+          "resolution": "Assigned to LINA_LEG_RIGHT for continuous hidden leg rig; marked with diagonal gray uncertainty hatch on LINA_COMPLETE_LAYER_STACK.png and exported to lina_uncertain_mask.png."
+        },
+        {
+          "region_id": "occluded_upper_thigh_left_transition",
+          "grid_bounds": [
+            71,
+            49,
+            73,
+            53
+          ],
+          "competing_classifications": [
+            "LINA_LEG_LEFT",
+            "LINA_DRESS_LEFT"
+          ],
+          "reason": "Left inner thigh sits behind the overlapping left dress panel and diagonal front flame arc.",
+          "resolution": "Assigned to LINA_LEG_LEFT for continuous hidden leg rig; marked with diagonal gray uncertainty hatch on LINA_COMPLETE_LAYER_STACK.png and exported to lina_uncertain_mask.png."
+        }
+      ]
+    }
+  },
+  "neutral_3d_model_checkpoint_plan": {
+    "target_glb_path": "models/interchange/lina/lina_reverse_neutral.glb",
+    "source_builder_path": "models/source/lina/lina_reverse_3d_model.mjs",
+    "construction_requirements": [
+      "Complete front, rear, side, and 3/4 construction of physical humanoid body + hidden anatomical legs/boots inside split skirt",
+      "Independent 3D meshes for head, front/rear hair volumes, fitted bodice, left/centre/right/rear dress panels, right-hand greatsword (grip/guard/blade/tip), and separate toggleable fire envelope emitters",
+      "All visible semantic material IDs assigned with 0 unknown ID-buffer pixels",
+      "Unlit readability verified with all fire layers turned OFF",
+      "Zero generic proxy parts and zero clipping across 8 orthographic directions (min margin >= 6 cells)"
+    ],
+    "rig_and_socket_plan": {
+      "body_plan_rig": "24-joint articulated biped + split-dress + greatsword hierarchy",
+      "required_sockets": [
+        "ground_anchor (root)",
+        "chest_fire_source (chest)",
+        "LEFT_HAND_ORB_SOCKET (hand_L)",
+        "right_hand_grip (hand_R)",
+        "sword_guard_socket (sword_guard)",
+        "SWORD_TIP (sword_tip)"
+      ]
+    },
+    "gate_sequence": [
+      "Gate 1: Creator approval of Lina Reverse Authority Record & 27-Mask Dissection Checkpoint (CURRENT GATE)",
+      "Gate 2: Neutral 3D Model build + 8-direction unlit/lit turntable + GLB round-trip parity",
+      "Gate 3: Directional movement + hurt/defeat + 7 attack-specific body performances (fire OFF blind-identification pass)",
+      "Gate 4: Micro-glyph ASCII body bake + universal Bounds Debug & Coverage Debug pass + Creator Body Approval"
+    ]
+  }
+}

@@ -1,0 +1,1313 @@
+============================================================
+UNIVERSAL KIZUNA ATTACK-MANIFESTATION FRAMEWORK
+FOR BOSSES, ENEMIES, PLAYER CHARACTERS, AND EQUIPPED ITEMS
+============================================================
+
+The Sev fireball is a reference example for a universal production method.
+
+Do not copy fire, hand flames, or fireballs onto every character.
+
+Instead, copy the underlying causal structure:
+
+OWNER
+→ INTENT
+→ SOURCE
+→ MATERIAL FORMATION
+→ LOAD
+→ AIM
+→ RELEASE POINT
+→ DANGEROUS OBJECT
+→ TRAVEL
+→ CONTACT
+→ RECOVERY
+
+The Sev reference succeeds because the player can see:
+
+1. who owns the attack;
+2. where the material begins;
+3. how the material gathers;
+4. where the material is stored;
+5. how the owner aims;
+6. what movement releases the attack;
+7. where the projectile leaves;
+8. how the loaded object becomes the travelling object;
+9. where the object makes contact;
+10. how the owner completes the action.
+
+Apply those principles to every boss, ordinary enemy, elite enemy, player attack, equipped-item auto-attack, and equipped-item signature ability.
+
+Do not apply the same visual effect to every entity.
+
+Each entity needs an individual:
+
+- source;
+- instrument;
+- material;
+- formation behavior;
+- loading behavior;
+- release point;
+- projectile silhouette;
+- travel behavior;
+- contact behavior;
+- recovery behavior.
+
+============================================================
+1. UNIVERSAL OWNERSHIP REQUIREMENT
+============================================================
+
+Every attack must visibly belong to its source.
+
+A player should be able to answer:
+
+- Who created the attack?
+- What body part, weapon, item, instrument, or construct created it?
+- What material was manipulated?
+- Where did the material begin?
+- Where did the material move?
+- What held the material during loading?
+- What action released it?
+- Where did it leave from?
+- Is the travelling danger the same object or material that was loaded?
+- Where did it make contact?
+
+The attack fails if the answer is:
+
+“A projectile appeared near the entity.”
+
+The attack passes if the answer is:
+
+“The entity gathered a recognizable material, loaded it into a visible source or instrument, aimed it, and released that same material as the dangerous object.”
+
+============================================================
+2. UNIVERSAL ENTITY ATTACK PROFILE
+============================================================
+
+Before making an attack, create an ATTACK PROFILE for the owner.
+
+The profile must define:
+
+OWNER ID:
+The exact boss, enemy, player form, or equipped item.
+
+OWNER TYPE:
+Boss, elite, ordinary enemy, player character, equipped item, summon, environmental actor, or another proven type.
+
+PRIMARY BEHAVIOR:
+The main verb that describes how the owner creates danger.
+
+Examples:
+
+- cut;
+- flare;
+- preserve;
+- deceive;
+- impact;
+- consume;
+- conduct;
+- summon;
+- bind;
+- throw;
+- sting;
+- howl;
+- crush.
+
+SECONDARY BEHAVIOR:
+A supporting verb that expands the attack vocabulary without contradicting the primary behavior.
+
+INSTRUMENT:
+The object, limb, weapon, tool, spell focus, voice, body part, or construct used to control the attack.
+
+Examples:
+
+- sword;
+- claws;
+- mouth;
+- hands;
+- stinger;
+- crystal;
+- card;
+- baton;
+- firearm;
+- wand;
+- equipped item;
+- shield;
+- summoned moon;
+- nautical anchor weapon.
+
+MATERIAL:
+The physical or magical substance being controlled.
+
+Examples:
+
+- flame;
+- steel pressure;
+- crystal;
+- lunar matter;
+- card stock;
+- water;
+- lightning;
+- honey;
+- venom;
+- sound pressure;
+- shadow;
+- physical debris.
+
+SOURCE POINT:
+Where the material first becomes visible.
+
+FORMATION POINT:
+Where the material gathers into a usable state.
+
+LOAD POINT:
+Where the completed danger is held before release.
+
+RELEASE POINT:
+The exact body-relative or instrument-relative point where the projectile separates.
+
+CONTACT LANGUAGE:
+How the attack resolves when it reaches the target.
+
+RECOVERY LANGUAGE:
+How the owner visibly unloads and returns to readiness.
+
+Do not call technical coordinates “anchors.”
+
+Use:
+
+- attachment point;
+- formation point;
+- load point;
+- release point;
+- weapon tip;
+- muzzle point;
+- hand socket;
+- mouth point;
+- body-relative coordinate.
+
+Only use “nautical anchor weapon” for Brinebeard’s literal ship anchor.
+
+============================================================
+3. THE BORN-FROM TEST
+============================================================
+
+Every projectile or dangerous object must pass the BORN-FROM TEST.
+
+Ask:
+
+“Can the player see this dangerous object being born from its owner?”
+
+PASS:
+
+- Fire gathers around Sev’s hands and becomes the fireball.
+- Flame travels into Pyre’s blade and leaves the sword tip.
+- A crystal grows beside Frost Warden and becomes the released shard.
+- A card leaves Jester’s deck or orbit, loads at the hand, and becomes the projectile.
+- A stinger forms from Vespa’s abdomen and becomes the fired stinger.
+- A moon fractures and the missing fragment becomes Moonhowl’s projectile.
+- A cannonball visibly leaves Brinebeard’s cannon or maritime firing source.
+- An equipped item forms and releases its own projectile from the item’s tip.
+
+FAIL:
+
+- A projectile appears at actor.x and actor.y.
+- A generic orb appears beside the sprite.
+- A triangle replaces the object shown during the windup.
+- A card windup releases an unrelated blob.
+- A sword windup creates damage from the target’s position without a visible delivery mechanism.
+- An equipped item activates, but the projectile appears from the player’s torso.
+- A mouth attack is released from the feet.
+- A projectile is hidden inside an explosion and cannot be tracked.
+
+============================================================
+4. MECHANISM VISIBILITY LAW
+============================================================
+
+The player must be able to watch the attack mechanism working.
+
+Do not merely show:
+
+Material exists near owner
+→ projectile exists somewhere else
+
+Show:
+
+Material begins at source
+→ material visibly moves
+→ material gathers
+→ material changes state
+→ material loads into owner or instrument
+→ loaded object aims
+→ loaded object separates
+→ same object travels
+
+Critical state changes must be visible.
+
+Examples:
+
+FIRE:
+
+small hand flames
+→ streams converge
+→ core forms
+→ core compresses
+→ fireball stabilizes
+→ fireball separates
+→ fireball travels
+
+CRYSTAL:
+
+fragments appear
+→ fragments connect
+→ structure grows
+→ lead shard locks
+→ hand or instrument commits aim
+→ lead shard separates
+→ lead shard travels
+
+CARD:
+
+card identified
+→ card leaves deck or orbit
+→ card moves to hand
+→ card receives charge or changes state
+→ hand aligns
+→ card separates
+→ same card travels
+
+STINGER:
+
+abdomen or tail braces
+→ stinger visibly grows or extends
+→ body compresses
+→ stinger aligns
+→ stinger separates
+→ same stinger travels
+→ body recoils
+
+Do not make the player imagine the critical transfer.
+
+============================================================
+5. MATERIAL CONSERVATION LAW
+============================================================
+
+The dangerous object must preserve the visual identity of the material shown during formation.
+
+Track:
+
+- shape;
+- palette;
+- brightness;
+- size;
+- orientation;
+- texture;
+- edge behavior;
+- movement rhythm;
+- ownership markings.
+
+If the owner loads flame, the projectile must look like that flame.
+
+If the owner loads a crystal, the projectile must be that crystal or an unmistakable separated fragment.
+
+If the owner holds a card, the projectile must remain that card.
+
+If the owner forms a stinger, the projectile must remain that stinger.
+
+If the owner throws a nautical anchor weapon, the projectile must remain that nautical anchor weapon.
+
+Do not transform the loaded object into a generic:
+
+- triangle;
+- circle;
+- orb;
+- square;
+- rectangle;
+- courier glyph;
+- particle cloud;
+- unspecified blob.
+
+If the attack intentionally transforms material, show the transformation before release.
+
+The player must be able to track:
+
+ORIGINAL MATERIAL
+→ TRANSFORMATION
+→ SEPARATED OBJECT
+→ TRAVELLING OBJECT
+→ CONTACT
+
+============================================================
+6. RELEASE-POINT LAW
+============================================================
+
+The attack must leave from the endpoint of the mechanism established during the windup.
+
+Examples:
+
+- energy loaded into a sword leaves from the sword tip or cutting edge;
+- energy gathered between hands leaves from the hand formation point;
+- energy loaded into a firearm leaves from the muzzle;
+- a stinger formed at the abdomen leaves from the stinger source;
+- a howl generated in the chest and throat leaves from the mouth;
+- a charged card leaves from the throwing hand;
+- a baton-directed spell follows the baton’s line;
+- an equipped item’s projectile leaves from that item’s visible tip or release point.
+
+The release point must be:
+
+- visible;
+- pose-relative;
+- facing-aware;
+- aligned with the aim vector;
+- synchronized with the release frame;
+- connected to the loaded object;
+- consistent with the instrument.
+
+Do not spawn attacks from the generic entity center unless the attack is explicitly a body-centered release and the full-body mechanism communicates that fact.
+
+============================================================
+7. CONTACT-FRAME LAW
+============================================================
+
+Physical attacks need a visible frame where ownership changes.
+
+The player should see:
+
+held
+→ separating
+→ travelling
+
+Do not skip directly from:
+
+held
+→ already far away
+
+Examples:
+
+- a card leaving the fingertips;
+- a stinger detaching from the abdomen;
+- a fireball separating from the hand flames;
+- a sword-pressure wave beginning at the cutting edge;
+- a crystal breaking away from the formation;
+- a nautical anchor weapon leaving the hands or chain;
+- a projectile separating from an equipped item.
+
+The contact frame is the moment the dangerous object becomes independently active.
+
+This frame should synchronize with the gameplay release event.
+
+============================================================
+8. COMMITMENT AND BODY-PHYSICS REQUIREMENT
+============================================================
+
+The owner must visibly perform the attack.
+
+Do not let effects perform while the sprite remains static.
+
+Show appropriate:
+
+- lower-body support;
+- weight shift;
+- torso turn;
+- shoulder movement;
+- arm or limb extension;
+- recoil;
+- follow-through;
+- recovery.
+
+The amount of movement depends on entity scale and attack strength.
+
+ORDINARY ENEMY:
+
+Use concise, readable movement.
+
+A small enemy might need only:
+
+- one anticipation pose;
+- one loaded pose;
+- one release pose;
+- one recovery pose.
+
+ELITE ENEMY:
+
+Use additional commitment or held loading to distinguish stronger authority.
+
+BOSS:
+
+Use a more complete and recognizable mechanism, especially for signature attacks.
+
+EQUIPPED ITEM:
+
+The item itself may move, rotate, open, charge, recoil, or transform.
+
+The player body should not perform every equipped-item attack if the item is supposed to act independently.
+
+============================================================
+9. APPLYING THE METHOD TO BOSSES
+============================================================
+
+Boss attacks need the most complete ownership chain.
+
+Each boss should have a visual grammar shared across the boss’s attacks.
+
+The boss profile must define:
+
+- primary verb;
+- secondary verb;
+- primary instrument;
+- secondary instrument;
+- primary material;
+- recurring shapes;
+- characteristic loading behavior;
+- characteristic release behavior;
+- characteristic contact behavior;
+- characteristic recovery behavior.
+
+Each boss attack must be distinguishable from the other attacks while still belonging to the same boss.
+
+Do not create seven attacks that use:
+
+- the same pose;
+- the same circular charge;
+- the same projectile;
+- different colors;
+- different labels.
+
+Differentiate attacks through:
+
+- silhouette;
+- formation point;
+- loading rhythm;
+- instrument;
+- trajectory;
+- danger geometry;
+- projectile shape;
+- contact;
+- recovery.
+
+BOSS EXAMPLES:
+
+RONIN:
+
+Behavior:
+Cut, draw, counter, execute.
+
+Instrument:
+Katana and disciplined body movement.
+
+Material:
+Steel pressure and cutting force.
+
+Possible mechanisms:
+
+- sword draw becomes narrow cut wave;
+- dash body becomes the moving danger;
+- crossed blade movement creates crossing cut lines;
+- held counter stance stores force before release.
+
+Do not give Ronin unexplained generic magic projectiles.
+
+PYRE:
+
+Behavior:
+Flare, inscribe, ignite, ascend.
+
+Instrument:
+Hands, body flame, sword, fictional royal-fire seal.
+
+Material:
+Layered flame and heat.
+
+Mechanism:
+
+hands gather
+→ fire transfers to sword
+→ blade loads
+→ blade aims
+→ sword tip or edge releases
+
+Do not let fire ignore the instrument it visibly loaded.
+
+FROST WARDEN:
+
+Behavior:
+Grow, preserve, assemble, imprison, fracture.
+
+Instrument:
+Hands and crystal constructs.
+
+Material:
+Ice and crystal.
+
+Mechanism:
+
+fragments form
+→ fragments connect
+→ lead crystal locks
+→ hand commits aim
+→ lead crystal separates
+
+MOONHOWL:
+
+Behavior:
+Stalk, pounce, howl, fracture, call.
+
+Instrument:
+Body momentum, claws, mouth, moon construct.
+
+Material:
+Lunar pressure and physical force.
+
+Mechanisms:
+
+- body crouch → pounce → arrival-owned contact;
+- chest/throat load → mouth release → howl pressure;
+- whole moon → fracture → separated crescent projectile;
+- lunar call → wolf-like summon formation.
+
+JESTER:
+
+Behavior:
+Deal, palm, conceal, reveal, deceive.
+
+Instrument:
+Hands, cards, deck, masks, performance props.
+
+Material:
+Cards and controlled illusion.
+
+Mechanism:
+
+card identified
+→ card leaves orbit or deck
+→ card loads at hand
+→ card aligns
+→ same card travels
+
+Prevent baked-card and runtime-card duplication.
+
+BRINEBEARD:
+
+Behavior:
+Haul, cast, drag, fire, command.
+
+Instrument:
+Spear, cannon, chain, and literal nautical anchor weapon if used.
+
+Material:
+Water pressure, maritime force, metal weight.
+
+For Anchor Drop:
+
+Brinebeard loads the nautical anchor weapon
+→ throwing motion releases the nautical anchor weapon
+→ same nautical anchor weapon travels
+→ danger begins where the nautical anchor weapon lands
+
+Do not confuse an attachment point with a nautical anchor weapon.
+
+CONDUCTOR:
+
+Behavior:
+Cue, conduct, accelerate, hold, cut off, downbeat.
+
+Instrument:
+Baton and conducting gesture.
+
+Material:
+Sound, rhythm, lightning, or coordinated force.
+
+The baton must determine direction and rhythm.
+
+HONEYBEAR:
+
+Behavior:
+Drip, spread, slam, trap, charge, consume.
+
+Instrument:
+Paws, body weight, honey containers, traps.
+
+Material:
+Honey and physical body force.
+
+Do not give Honeybear precise sword or formal spellcaster behavior.
+
+============================================================
+10. APPLYING THE METHOD TO ORDINARY ENEMIES
+============================================================
+
+Ordinary enemies need shorter mechanisms, not absent mechanisms.
+
+The player should still understand:
+
+- enemy intention;
+- attack source;
+- release direction;
+- projectile identity;
+- contact.
+
+Use a compact structure:
+
+ANTICIPATION
+→ LOAD
+→ RELEASE
+→ RECOVERY
+
+Examples:
+
+SPITTER:
+
+mouth opens
+→ material gathers in mouth
+→ head aims
+→ glob leaves mouth
+→ mouth closes
+
+ARCHER:
+
+bow raises
+→ string draws
+→ arrow aligns
+→ string releases
+→ arrow travels
+→ arms recover
+
+STINGER ENEMY:
+
+abdomen braces
+→ stinger extends
+→ body aligns
+→ stinger releases
+→ abdomen recoils
+
+CASTER:
+
+hands or focus raise
+→ material forms
+→ material compresses
+→ hand or focus points
+→ projectile leaves release point
+
+CHARGER:
+
+body crouches
+→ weight shifts
+→ path locks
+→ body launches
+→ body contact creates danger
+→ body decelerates or recovers
+
+Do not add six or ten frames if four strong poses communicate the action.
+
+Ordinary-enemy attacks should remain quick, readable, and inexpensive to render.
+
+============================================================
+11. APPLYING THE METHOD TO ELITE ENEMIES
+============================================================
+
+Elite enemies may reuse an ordinary enemy’s attack family but need stronger authority.
+
+Elite differentiation can come from:
+
+- longer or more deliberate loading;
+- an additional formation stage;
+- a larger conserved projectile;
+- multiple projectiles visibly separated from one loaded source;
+- stronger recoil;
+- a second release beat;
+- a more complex but honest floor telegraph;
+- a persistent material state.
+
+Do not distinguish elites only by:
+
+- full-body color tint;
+- giant aura globe;
+- larger particle explosion;
+- more confetti;
+- unrelated circular glow.
+
+The elite still needs to visibly create the attack.
+
+============================================================
+12. APPLYING THE METHOD TO PLAYER ATTACKS
+============================================================
+
+Player attacks must follow the same world physics as enemy attacks.
+
+The player should not receive less causality merely because attacks happen frequently.
+
+For the player’s native attack:
+
+- identify the firing hand, weapon, item, or body point;
+- show a restrained release cue;
+- spawn from the correct facing-aware release point;
+- align the sprite, release point, velocity, and projectile;
+- preserve projectile identity;
+- keep firing responsive.
+
+Do not make every ordinary player shot use a long boss-style windup.
+
+The amount of anticipation should match the attack’s cadence.
+
+FAST BASIC ATTACK:
+
+- tiny recoil;
+- compact muzzle or hand cue;
+- immediate release;
+- fast recovery.
+
+HEAVY ATTACK:
+
+- visible brace;
+- load;
+- committed release;
+- recoil;
+- longer recovery.
+
+SIGNATURE ATTACK:
+
+- complete formation and loading chain;
+- strong ownership;
+- distinct release;
+- trackable danger object.
+
+============================================================
+13. APPLYING THE METHOD TO EQUIPPED ITEMS
+============================================================
+
+Equipped items are not passive icons.
+
+Each equipped item should act like a small combat system attached to the player’s build.
+
+Each equipped item has two key expressions:
+
+AUTO-ATTACK PROJECTILE:
+The item’s repeated combat vocabulary.
+
+SIGNATURE ABILITY:
+The item’s defining sentence or culmination.
+
+The item doctrine is:
+
+“The auto-attack teaches the vocabulary.
+The signature completes the sentence.”
+
+Both should visibly belong to the equipped item.
+
+EQUIPPED-ITEM AUDIT:
+
+For each item, identify:
+
+- item sprite;
+- item location relative to the player;
+- item orientation;
+- item facing behavior;
+- active tip or release surface;
+- auto-attack formation point;
+- auto-attack release point;
+- signature formation point;
+- signature release point;
+- recoil or transformation;
+- projectile owner;
+- signature owner;
+- collision owner;
+- cleanup owner.
+
+Do not let an equipped item’s projectile spawn from the player’s torso unless the item is explicitly embedded in the torso and the animation establishes that fact.
+
+============================================================
+14. EQUIPPED-ITEM AUTO-ATTACK STANDARD
+============================================================
+
+The auto-attack should teach the item’s basic material and behavior.
+
+Examples:
+
+FIRE ITEM:
+
+item tip ignites
+→ compact flame loads
+→ small flame projectile leaves tip
+
+CARD ITEM:
+
+card-like item rotates or opens
+→ card forms or separates
+→ card projectile leaves item
+
+CRYSTAL ITEM:
+
+small facets assemble
+→ one shard aligns
+→ shard separates
+
+LIGHTNING ITEM:
+
+charge moves across item
+→ charge reaches terminal point
+→ bolt releases
+
+SHIELD ITEM:
+
+shield changes stance
+→ shield receives contact
+→ stored force becomes visible
+→ shield releases a return effect
+
+The auto-attack should remain concise because it happens frequently.
+
+Do not cover normal combat with a full signature-level animation every time the item fires.
+
+============================================================
+15. EQUIPPED-ITEM SIGNATURE STANDARD
+============================================================
+
+The signature should expand, transform, consume, combine, or culminate the auto-attack’s vocabulary.
+
+Ask:
+
+- What basic concept did the auto-attack teach?
+- How does the signature deepen that concept?
+- Does the signature visibly begin from the same item?
+- Does the item change state before the signature?
+- Does the signature use the same material family?
+- Can the player identify which equipped item activated?
+- Does the signature return the item to a readable ready state?
+
+Example:
+
+AUTO-ATTACK:
+
+small flame forms at item tip
+→ small fire projectile
+
+SIGNATURE:
+
+item gathers several flame cores
+→ cores merge into one loaded structure
+→ item changes posture or opens
+→ large fire wave releases from item tip
+→ item visibly cools and recovers
+
+Do not create an unrelated signature that could belong to a different item.
+
+============================================================
+16. ITEM COMBINATION READABILITY
+============================================================
+
+Multiple equipped items and drop skills may operate simultaneously.
+
+The screen must still show ownership.
+
+Every projectile should include enough visual identity to trace it to its source through:
+
+- shape;
+- palette;
+- internal marking;
+- release point;
+- trajectory;
+- motion;
+- scale;
+- sound;
+- timing;
+- contact behavior.
+
+Do not solve crowded builds by adding larger glow halos.
+
+Use restrained source-specific distinctions.
+
+If two items use the same element, distinguish them through:
+
+- projectile silhouette;
+- motion;
+- formation behavior;
+- release rhythm;
+- internal pattern;
+- contact behavior.
+
+============================================================
+17. APPLYING THE METHOD TO SUMMONS
+============================================================
+
+Summoned entities must also have visible ownership.
+
+The summoner should:
+
+- call;
+- build;
+- open;
+- release;
+- project;
+- or transform material into the summon.
+
+The summon should:
+
+- appear from the established formation point;
+- preserve the summoner’s material or visual signature briefly;
+- then establish its own readable body and attack ownership.
+
+If a summon attacks, the summon becomes the direct attack owner.
+
+Do not keep spawning the summon’s attacks from the original summoner after the summon is active unless the mechanic explicitly represents remote control.
+
+============================================================
+18. APPLYING THE METHOD TO FLOOR-TELEGRAPH ATTACKS
+============================================================
+
+For timed danger zones, use five agreeing systems:
+
+BOSS OR ENEMY ANIMATION:
+Explains the source.
+
+FLOOR TELEGRAPH:
+Explains the location.
+
+COUNTDOWN:
+Explains the timing.
+
+PROJECTILE, SPELL, OR BODY:
+Explains delivery.
+
+CONTACT EFFECT:
+Explains activation.
+
+All five must agree.
+
+Example:
+
+caster loads fireball
+→ floor area becomes marked
+→ countdown progresses
+→ caster releases fireball
+→ fireball reaches marked area at zero
+→ danger activates at contact
+
+Do not damage the area before the visible delivery arrives.
+
+Do not create duplicate damage from both the delivery projectile and the floor-zone resolution unless the attack explicitly has two approved damage stages.
+
+============================================================
+19. UNIVERSAL RENDERING ARCHITECTURE
+============================================================
+
+Use separate responsibilities:
+
+ACTOR STATE OWNER:
+Controls attack phase.
+
+POSE OWNER:
+Controls body animation.
+
+ATTACHMENT-POINT OWNER:
+Supplies body-relative formation and release coordinates.
+
+MATERIAL OWNER:
+Controls visible gathering and loading.
+
+CARRIER OWNER:
+Preserves the dangerous object between loading and travel.
+
+PROJECTILE OWNER:
+Controls gameplay position, velocity, collision, damage, lifetime, and cleanup.
+
+CONTACT OWNER:
+Controls impact and mechanical resolution.
+
+RECOVERY OWNER:
+Returns the actor or item to readiness.
+
+The visible effect should follow gameplay authority.
+
+Do not create separate visual and gameplay objects that can diverge.
+
+If separate entities are required:
+
+- bind them to one shared source of truth;
+- compare their positions every frame;
+- destroy both through one lifecycle;
+- verify that visual and collision positions remain within tolerance.
+
+============================================================
+20. TEMPLATE FOR EVERY ATTACK
+============================================================
+
+For every boss, enemy, player attack, or equipped-item action, produce:
+
+ATTACK OWNER:
+Exact entity or item.
+
+ATTACK ID:
+Existing code identifier.
+
+ATTACK NAME:
+Player-facing name.
+
+OWNER TYPE:
+Boss, enemy, elite, player, equipped item, summon, or environment.
+
+PRIMARY VERB:
+Core behavior.
+
+INSTRUMENT:
+Weapon, limb, body part, item, focus, voice, construct, or tool.
+
+MATERIAL:
+What becomes dangerous.
+
+INTENT POSE:
+First visible commitment.
+
+SOURCE POINT:
+Where material begins.
+
+FORMATION:
+How material becomes visible.
+
+LOAD:
+Where and how stored force is shown.
+
+AIM:
+How direction or area becomes understandable.
+
+RELEASE POINT:
+Exact pose-relative coordinate or instrument endpoint.
+
+CONTACT FRAME:
+Moment the object separates.
+
+DANGEROUS OBJECT:
+What becomes mechanically active.
+
+TRAVEL:
+How the object moves and preserves identity.
+
+CONTACT:
+What happens at collision or resolution.
+
+RECOVERY:
+How the owner unloads.
+
+MECHANICAL AUTHORITY:
+Damage, collision, timing, speed, range, cooldown, count, status, and cleanup owners.
+
+VISUAL AUTHORITY:
+Sprite and draw systems.
+
+DUPLICATION RISKS:
+Potential duplicated limbs, weapons, items, projectiles, or effects.
+
+MECHANICS TO PRESERVE:
+Everything not explicitly authorized for change.
+
+VALIDATION:
+Required captures and automated tests.
+
+============================================================
+21. UNIVERSAL REJECTION CONDITIONS
+============================================================
+
+Reject any attack implementation if:
+
+- the projectile appears from the generic entity center without justification;
+- the projectile direction conflicts with the pose;
+- the source material changes into an unrelated object;
+- the loaded object remains visible after a duplicate projectile spawns;
+- particles perform the action while the sprite remains idle;
+- the owner does not visibly commit to a major attack;
+- the release point does not move with the pose;
+- sprite flipping breaks the release coordinate;
+- item projectiles spawn from the player instead of the item;
+- a boss’s attack could visually belong to any other boss;
+- every attack uses the same circular charge;
+- an ordinary enemy uses excessive boss-level VFX;
+- an elite is represented only by a tint or aura;
+- contact occurs away from the projectile;
+- the visual carrier and collision entity diverge;
+- trail effects obscure the projectile body;
+- the owner snaps directly to idle;
+- real projectiles are removed while trying to reduce VFX;
+- damage, timing, speed, range, collision, cooldown, count, or status is changed without approval.
+
+============================================================
+22. UNIVERSAL VALIDATION HARNESS
+============================================================
+
+For each implemented attack, capture:
+
+1. Idle.
+2. Intent.
+3. Early formation.
+4. Late formation.
+5. Loaded hold.
+6. Aim.
+7. Contact frame or separation frame.
+8. First travel frame.
+9. Mid-travel.
+10. Contact.
+11. Follow-through.
+12. Recovery.
+
+Enable optional diagnostic overlays for:
+
+- actor pivot;
+- facing direction;
+- hand or weapon attachment points;
+- formation point;
+- release point;
+- aim vector;
+- projectile position;
+- previous projectile position;
+- collision radius;
+- telegraph geometry;
+- target point;
+- contact point;
+- lifecycle timer.
+
+Automated checks should confirm:
+
+- projectile begins at approved release point;
+- projectile velocity follows aim vector;
+- release happens on the approved frame;
+- visual and gameplay positions agree;
+- collision matches visible object;
+- lifetime and cleanup complete;
+- restart creates no stale entities;
+- no duplicated projectile exists;
+- hidden or phased entities preserve their mechanics;
+- mechanics remain unchanged.
+
+============================================================
+23. ENTITY-SCALE BUDGET
+============================================================
+
+Do not give every attack the same animation budget.
+
+Use an appropriate budget:
+
+ORDINARY ENEMY BASIC ATTACK:
+Approximately three to five readable stages.
+
+ELITE ATTACK:
+Approximately four to seven readable stages.
+
+BOSS STANDARD ATTACK:
+Approximately five to eight readable stages.
+
+BOSS SIGNATURE:
+Full causal chain with distinct loading, release, contact, and recovery.
+
+PLAYER BASIC ATTACK:
+Minimal latency with compact source and recoil cues.
+
+EQUIPPED-ITEM AUTO-ATTACK:
+Compact formation and release.
+
+EQUIPPED-ITEM SIGNATURE:
+Full item-owned mechanism.
+
+These are planning ranges, not mandatory frame counts.
+
+The correct number is the smallest number that makes the mechanism readable at gameplay speed.
+
+============================================================
+24. UNIVERSAL COLD-READ TEST
+============================================================
+
+Hide:
+
+- attack names;
+- debugging overlays;
+- tooltips;
+- developer notes.
+
+Show the animation to a reviewer.
+
+Ask:
+
+1. Who attacked?
+2. What did the owner use?
+3. What material was gathered?
+4. Where was it stored?
+5. Where did it leave from?
+6. What travelled?
+7. Where did it land?
+8. What attack family was this?
+9. Could this attack belong to a different boss, enemy, or item?
+
+A good result produces a specific answer:
+
+“Sev gathered fire in the hands, condensed it into a fireball, aimed it, and cast that same fireball.”
+
+“Ronin loaded the sword draw and released a narrow cut along the blade line.”
+
+“Frost Warden assembled the lead crystal and projected it toward the target.”
+
+“The equipped fire item ignited at its tip and launched its own projectile.”
+
+A failed result produces:
+
+“Something glowed and a projectile appeared.”
+
+============================================================
+25. IMPLEMENTATION ORDER
+============================================================
+
+Do not apply this framework to the entire game simultaneously.
+
+Use this sequence:
+
+1. Choose one entity.
+2. Choose one attack.
+3. Audit exact source and mechanics.
+4. Produce the attack profile.
+5. Create the naked mechanism without decorative VFX.
+6. Align pose, attachment points, release point, projectile, and collision.
+7. Validate material conservation.
+8. Validate contact and recovery.
+9. Add only the minimum supporting VFX.
+10. Capture and test.
+11. Save a separate checkpoint.
+12. Get approval.
+13. Convert the proven solution into a reusable framework.
+14. Apply to the next attack in the same family.
+15. Expand to another entity only after the first family passes.
+
+============================================================
+26. FINAL UNIVERSAL QUALITY TARGET
+============================================================
+
+Do not aim for:
+
+“Every object has more effects.”
+
+Aim for:
+
+“Every dangerous object has an understandable owner, formation process, release point, trajectory, contact event, and cleanup.”
+
+The player should see a coherent world where:
+
+- bosses manipulate their own materials;
+- enemies physically perform their attacks;
+- player attacks originate from the player’s actual weapon or body;
+- equipped items visibly fire their own auto-attacks;
+- equipped-item signatures deepen the same item language;
+- summons visibly belong to their summoners;
+- floor danger is delivered by a visible cause;
+- projectiles preserve the material loaded during the windup;
+- collision occurs where the visible object arrives.
+
+The Sev fireball is the first example:
+
+hands ignite
+→ flames converge
+→ fireball loads
+→ hands aim
+→ fireball separates
+→ same fireball travels
+→ contact occurs
+→ Sev recovers
+
+The universal lesson is not “use hand flames.”
+
+The universal lesson is:
+
+SHOW THE OWNER MANUFACTURING THE EXACT DANGEROUS OBJECT THAT LATER ENTERS GAMEPLAY.

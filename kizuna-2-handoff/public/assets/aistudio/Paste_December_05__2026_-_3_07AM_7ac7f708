@@ -1,0 +1,1275 @@
+======================================================================
+KIZUNA LEVELS, BOSS ROTATION, SECRETS, LORE, AND EASTER-EGG DIRECTIVE
+======================================================================
+
+Define how KIZUNA's levels, waves, boss rotation, secret levels, secret
+items, lore discoveries, and Easter eggs work together.
+
+Do not treat levels as interchangeable empty arenas.
+
+Do not treat boss rotation as a random list of 26 bosses.
+
+Do not treat secret levels as ordinary stages hidden behind an arbitrary
+percentage chance.
+
+Do not treat lore as detached text entries.
+
+Do not treat Easter eggs as meaningless references that have no
+relationship to the world.
+
+The complete level structure must support:
+
+- escalating waves
+- manual Drop Skill play
+- automatic item and Trait Skill expression
+- build discovery
+- boss foreshadowing
+- boss rotation
+- secret conditions
+- item lore
+- world-state changes
+- New Game changes
+- Stash discovery
+- repeat-run variation
+- coherent progression through the universal KIZUNA world
+
+The uploaded code, Excel workbooks, boss definitions, save flags, secret
+logic, and design documents control the current facts.
+
+If the sources do not define a mechanic, label it:
+
+UNKNOWN
+
+or:
+
+PROVISIONAL DESIGN PROPOSAL
+
+Do not present a proposal as established game behavior.
+
+======================================================================
+1. LEVEL TERMINOLOGY
+======================================================================
+
+Use the following hierarchy unless the existing implementation proves a
+different structure.
+
+RUN
+
+One complete attempt from entry until defeat, ending, extraction, or
+transition into another major world state.
+
+WORLD OR CHAPTER
+
+A major thematic progression region containing one or more zones,
+arenas, bosses, secrets, and lore states.
+
+ZONE
+
+A group of connected levels sharing terrain, enemies, materials, story,
+and a boss family.
+
+LEVEL OR ARENA
+
+The active playable combat space where waves, drops, enemies, secrets,
+and bosses occur.
+
+WAVE
+
+One designed combat composition inside a level.
+
+ENCOUNTER
+
+A specific combat or interactive event that may occupy one or more
+waves.
+
+BOSS ENCOUNTER
+
+A staged encounter containing introduction, attack phases, transitions,
+defeat consequences, rewards, and lore.
+
+SECRET LEVEL
+
+A playable location outside the ordinary visible route, entered through
+a discovered condition rather than normal stage selection.
+
+SECRET ENCOUNTER
+
+A hidden event that may occur inside a normal level without loading a
+separate level.
+
+STASH LAYER
+
+The hidden game, world, interface, or playable state connected to
+KIZUNA. The exact relationship must be reconstructed from supplied
+evidence rather than invented.
+
+Do not use these terms interchangeably in the design bible.
+
+======================================================================
+2. LEVEL PURPOSE
+======================================================================
+
+Every level must have a clear purpose.
+
+Classify each level as one or more of:
+
+INTRODUCTION
+
+Introduces a world, material, enemy family, control, or build concept.
+
+EXPERIMENTATION
+
+Provides room to test a newly acquired Drop Skill, item, Trait Skill, or
+synergy.
+
+PRESSURE
+
+Tests movement, targeting, resource management, or build adaptation.
+
+COMBINATION
+
+Combines previously understood enemies, hazards, terrain, or mechanics.
+
+FORESHADOWING
+
+Prepares the player for a boss's verbs, projectiles, terrain effects, or
+timing.
+
+BOSS
+
+Delivers the major staged encounter.
+
+AFTERMATH
+
+Shows the consequences of the boss result and provides reward, lore,
+route, or world-state choice.
+
+SECRET
+
+Contains hidden content, unusual rules, rare rewards, Stash clues, or
+alternate lore.
+
+TRANSITION
+
+Moves the player between worlds, timelines, layers, or game states.
+
+REST OR INSPECTION
+
+Allows equipment comparison, lore review, build planning, and controlled
+recovery.
+
+No level should exist only to increase playtime.
+
+======================================================================
+3. LEVEL FLOW
+======================================================================
+
+A standard level should follow a readable dramatic sequence.
+
+ENTRY
+
+- establish terrain
+- show immediate route information
+- preserve safe orientation time
+- reveal the current visual and material language
+- avoid spawning damage directly on the player
+
+EARLY WAVE
+
+- introduce one enemy or hazard idea
+- keep projectile density readable
+- provide an early opportunity for a meaningful drop
+
+DEVELOPMENT WAVES
+
+- combine enemy families
+- alter terrain or positioning
+- make item and Trait Skill interactions matter
+- allow the current build to express itself
+
+DISRUPTION WAVE
+
+- introduce a threat that prevents one repeated tactic
+- preserve multiple viable responses
+- avoid hard-countering the player's entire build
+
+ELITE OR MINI-BOSS TEST
+
+- test a boss-relevant movement or build skill
+- foreshadow an upcoming attack without copying the boss encounter
+
+PRE-BOSS PREPARATION
+
+- permit one final item, Drop Skill, or route decision
+- communicate that a major encounter is approaching
+- avoid an untelegraphed boss transition
+
+BOSS
+
+- introduction
+- readable attack cycle
+- phase development
+- recovery windows
+- build interactions
+- secrets where supported
+
+AFTERMATH
+
+- reward
+- lore
+- world-state change
+- route decision
+- secret check
+- save checkpoint where appropriate
+
+Not every level needs every stage, but the reason for omission must be
+documented.
+
+======================================================================
+4. WAVE STRUCTURE
+======================================================================
+
+Every wave must be authored with a purpose.
+
+For every wave, record:
+
+- wave ID
+- world ID
+- zone ID
+- level ID
+- wave number
+- intended duration
+- wave purpose
+- enemy budget
+- enemy families
+- elite rules
+- terrain state
+- hazards
+- item-drop opportunities
+- Drop Skill opportunities
+- guaranteed teaching reward
+- secret conditions
+- boss foreshadowing
+- entry event
+- completion event
+- failure rule
+- New Game modifiers
+- performance budget
+
+Wave purposes may include:
+
+TEACH
+PRESSURE
+COMBINE
+FORESHADOW
+REWARD
+TRANSFORM
+SECRET_CHECK
+BUILD_CHECK
+MOVEMENT_CHECK
+SURVIVAL
+ESCORT
+DEFEND
+ELITE
+BOSS
+
+Do not use waves only as increasingly large enemy counts.
+
+======================================================================
+5. BOSS ROTATION
+======================================================================
+
+Audit the actual code for:
+
+- BOSS_ORDER
+- BOSS_DEF
+- rotation indexes
+- world assignments
+- wave assignments
+- special bosses
+- secret bosses
+- optional triggered bosses
+- excluded bosses
+- disabled bosses
+- save-state boss history
+- repeat-protection rules
+- difficulty gates
+- New Game conditions
+
+Do not assume all 26 boss definitions appear in one ordinary rotation.
+
+Distinguish:
+
+ROTATION BOSS
+
+Appears through the expected run progression.
+
+SPECIAL BOSS
+
+Appears at a defined story, wave, or system boundary.
+
+OPTIONAL BOSS
+
+Can be encountered through a player decision.
+
+SECRET BOSS
+
+Requires hidden conditions or unusual discovery.
+
+TRIGGERED BOSS
+
+Appears when a specific gameplay or world-state trigger occurs.
+
+NEW GAME BOSS
+
+Appears only in a later New Game version.
+
+STASH-RELATED BOSS
+
+Connects directly to Stash or the hidden universal layer.
+
+DORMANT OR LEGACY BOSS
+
+Exists in code for compatibility or history but is not currently
+scheduled.
+
+Do not classify a boss from the presence of a definition alone.
+
+======================================================================
+6. BOSS ROTATION RULES
+======================================================================
+
+The ordinary boss rotation should balance:
+
+- visual contrast
+- movement contrast
+- material contrast
+- arena contrast
+- projectile density
+- range
+- difficulty
+- required player skills
+- build interactions
+- lore progression
+- previous boss history
+
+Avoid rotations that place bosses with nearly identical demands directly
+beside each other unless the repetition is narratively intentional.
+
+Examples of contrasting boss demands:
+
+- grounded heavy boss
+- airborne boss
+- precision weapon user
+- summoner
+- arena-control boss
+- mobility boss
+- defensive boss
+- projectile pattern boss
+- contact-pressure boss
+- terrain-transforming boss
+
+Use boss history to reduce unwanted repetition.
+
+Possible repeat-control fields:
+
+- last encountered run
+- last defeated run
+- encounter count
+- recent rotation window
+- world eligibility
+- secret eligibility
+- New Game eligibility
+- narrative eligibility
+- build interaction eligibility
+
+Do not make boss rotation fully random if randomness can break lore,
+difficulty progression, or secret chains.
+
+======================================================================
+7. BOSS ROTATION DATA MODEL
+======================================================================
+
+Create a boss-rotation record equivalent to:
+
+{
+  "boss_id": "",
+  "display_name": "",
+  "rotation_class": "",
+  "eligible_worlds": [],
+  "minimum_wave": 0,
+  "maximum_wave": null,
+  "minimum_ng": 0,
+  "required_flags": [],
+  "forbidden_flags": [],
+  "required_previous_bosses": [],
+  "excluded_recent_bosses": [],
+  "weight": 1.0,
+  "difficulty_tier": 0,
+  "movement_profile": "",
+  "projectile_profile": "",
+  "arena_profile": "",
+  "lore_role": "",
+  "secret_relationship": null,
+  "reward_table": "",
+  "validation_status": ""
+}
+
+Do not invent values without evidence.
+
+Mark missing values:
+
+NOT_SPECIFIED
+
+======================================================================
+8. CURRENT IDENTITY AND ROTATION CORRECTIONS
+======================================================================
+
+Preserve the following approved identity decisions:
+
+FROST
+
+- current display name: Frost
+- historical display name: Frost Warden
+- approved sprite: the reassigned former Crystal Warden sprite
+- legacy constant names do not override the approved assignment
+
+LINA REVERSE
+
+- current display name: Lina Reverse
+- historical name: Pyre
+- runtime ID may remain pyre for compatibility
+- Lina Reverse and Pyre are one boss identity, not two rotation entries
+
+MOONHOWL
+
+- approved body plan: quadrupedal spectral wolf
+- do not restore the superseded bipedal anatomy
+- retain low stalking, crouching, pouncing, and four-legged recovery
+
+KING WOBBLE
+
+- current approved visual direction: red skin, blue jacket
+- no mallet star emblem
+- do not restore older conflicting designs
+
+Do not use legacy labels to duplicate bosses in the rotation.
+
+======================================================================
+9. LEVEL-TO-BOSS FORESHADOWING
+======================================================================
+
+The waves before a boss should teach pieces of the upcoming encounter.
+
+Foreshadow through:
+
+- enemy movement
+- projectile geometry
+- terrain effects
+- material
+- timing
+- audio motif
+- arena decorations
+- item descriptions
+- environmental damage
+- non-damaging visual clues
+
+Do not reveal the entire boss attack set before the encounter.
+
+The goal is:
+
+RECOGNITION
+
+not:
+
+COMPLETE FOREKNOWLEDGE
+
+Examples:
+
+- Moonhowl's level may teach low pounce lanes, spectral claw marks, and
+  frost residue before Moonhowl appears.
+- King Wobble's level may show mallet cracks, royal debris, tomato stains,
+  and broad impact zones.
+- Vespa's level may teach hive geometry, narrow stinger lanes, honey
+  zones, and airborne sorting.
+
+Use approved concepts and mechanics for final content.
+
+======================================================================
+10. SECRET LEVELS
+======================================================================
+
+Secret levels must have:
+
+- discoverable clues
+- a reliable trigger
+- a meaningful reason for secrecy
+- distinct rules or presentation
+- appropriate reward
+- lore consequence
+- save-state behavior
+- a way to retry or rediscover
+- New Game relationship
+- anti-spoiler handling
+
+A secret level should not be:
+
+- an ordinary level selected from an unmarked menu
+- a random 0.1% door with no clue
+- permanently lost because of one unnoticed action
+- a decorative room with no systemic meaning
+- required for basic completion without sufficient clues
+
+Secret-level triggers may derive from:
+
+- item combinations
+- Trait Skill behavior
+- Drop Skill interaction
+- boss order
+- wave performance
+- environmental action
+- unusual restraint
+- carrying a specific lore item
+- repeated New Game state
+- secret boss defeat
+- Stash-related condition
+- save-history condition
+- interaction with an apparently decorative object
+
+Do not finalize triggers until the existing code and documents are
+audited.
+
+======================================================================
+11. SECRET LEVEL CATEGORIES
+======================================================================
+
+Classify secret levels as:
+
+HIDDEN ROUTE
+
+An alternate path inside a known world.
+
+POCKET ARENA
+
+A concealed combat or challenge space.
+
+LORE VAULT
+
+A location focused on world truth, records, or memory.
+
+ITEM SANCTUM
+
+A location tied to a rare item, set, or Trait Skill.
+
+BOSS DOMAIN
+
+A concealed boss encounter.
+
+WORLD FRACTURE
+
+A place where ordinary KIZUNA rules begin to fail.
+
+STASH THRESHOLD
+
+A clue or entry point connected to the hidden Stash layer.
+
+NEW GAME ECHO
+
+A level available because the world remembers an earlier completion.
+
+CROSS-UNIVERSE SPACE
+
+A location linking KIZUNA to the broader universal setting.
+
+Do not use every category unless supported.
+
+======================================================================
+12. SECRET LEVEL RECORD
+======================================================================
+
+Every secret level requires:
+
+{
+  "secret_level_id": "",
+  "display_name": "",
+  "hidden_display_name": "",
+  "category": "",
+  "entry_world": "",
+  "entry_level": "",
+  "clue_chain": [],
+  "trigger_conditions": [],
+  "minimum_ng": 0,
+  "required_items": [],
+  "required_drop_skills": [],
+  "required_trait_skills": [],
+  "required_boss_history": [],
+  "required_lore_flags": [],
+  "entry_event": "",
+  "level_rules": [],
+  "enemy_roster": [],
+  "boss_id": null,
+  "rewards": [],
+  "lore_reveal": "",
+  "stash_relationship": null,
+  "save_flags": [],
+  "retry_rule": "",
+  "anti_spoiler_rule": "",
+  "validation_status": ""
+}
+
+======================================================================
+13. SECRET BOSS ENCOUNTERS
+======================================================================
+
+Secret bosses should reveal something important about:
+
+- the world
+- the run
+- a boss relationship
+- the universal setting
+- Stash
+- a corrupted system
+- an item or Trait Skill
+- a hidden faction
+- the player's prior actions
+
+Secret bosses must not merely be stronger recolors.
+
+Provide:
+
+- unique identity
+- unique introduction
+- unique attack logic
+- distinct reward
+- lore consequence
+- future-run consequence
+- secret flags
+- clear but hidden clue chain
+
+Optional triggered bosses such as Storm must remain distinct from the
+ordinary 26-boss definition roster when code and design classify them
+that way.
+
+Do not insert optional bosses into the ordinary rotation silently.
+
+======================================================================
+14. SECRET ITEMS
+======================================================================
+
+Secret items are discovered through meaning, not only rarity.
+
+A secret item may be hidden because of:
+
+- unusual acquisition condition
+- boss relationship
+- complete set
+- lore chain
+- Item + Drop Skill interaction
+- New Game state
+- secret-level reward
+- Stash connection
+- environmental transformation
+- concealed crafting relation
+- choice consequence
+
+Every secret item requires:
+
+- item ID
+- public-facing name
+- hidden or unidentified name
+- visual identity
+- item category
+- rarity
+- Trait Skill
+- acquisition condition
+- clue chain
+- lore entry
+- projectile or effect where applicable
+- synergy tags
+- New Game behavior
+- Stash behavior
+- save flags
+- reveal state
+- codex state
+
+Do not make a secret item only numerically stronger.
+
+The secret should reveal a behavior, relationship, or world truth.
+
+======================================================================
+15. SECRET ITEM IDENTIFICATION
+======================================================================
+
+Support staged identification where appropriate.
+
+UNKNOWN STATE
+
+The player sees an unusual object but does not know the complete effect.
+
+OBSERVED STATE
+
+The player has seen one behavior.
+
+TESTED STATE
+
+The player intentionally triggers the behavior.
+
+IDENTIFIED STATE
+
+The game reveals the name and core mechanic.
+
+MASTERED STATE
+
+The player discovers hidden Trait Skill interactions, synergy, lore, or
+New Game transformation.
+
+Do not hide essential safety information such as whether an item damages
+the player.
+
+Mystery should encourage experimentation without becoming deception by
+the interface.
+
+======================================================================
+16. ITEM LORE
+======================================================================
+
+Every important item should answer some combination of:
+
+- Who made this?
+- Who used this?
+- Why does this item exist?
+- What material is the item?
+- Why does the Trait Skill behave this way?
+- Which boss, faction, level, or secret is connected?
+- Has this item changed owners?
+- Does the item remember previous runs?
+- Does Stash recognize this item?
+- Does the item's appearance change after discovery?
+
+Item lore should connect directly to mechanics.
+
+Examples:
+
+- A retaliating shield's history should explain the shield's response to
+  being struck.
+- A spiral javelin's lore should support the periodic returning or
+  spiraling behavior.
+- A fire crown's history should support the persistent aura.
+- A secret item connected to Stash should alter something more meaningful
+  than one stat.
+
+Do not write lore that could be attached to any item.
+
+======================================================================
+17. ITEM LORE DELIVERY
+======================================================================
+
+Deliver item lore through layers.
+
+WORLD DROP
+
+Silhouette, material, animation, and pickup sound provide the first clue.
+
+SHORT TOOLTIP
+
+One mechanical sentence and one evocative line.
+
+INSPECTION
+
+Complete known mechanic and discovered Trait Skill.
+
+CODEX
+
+History, connections, discovered interactions, and source.
+
+SECRET RECORD
+
+Hidden information unlocked through rare conditions, New Game, or Stash.
+
+ENVIRONMENT
+
+Matching symbols, materials, owners, or locations reinforce the item.
+
+BOSS REACTION
+
+Some bosses may react to particular items through dialogue, attack
+variation, or alternate reward where supported.
+
+Do not reveal secret lore in the default item tooltip.
+
+======================================================================
+18. EASTER EGGS
+======================================================================
+
+Easter eggs should reward attentive players without breaking the world.
+
+Classify Easter eggs as:
+
+VISUAL
+
+A background glyph, object, animation, or composition.
+
+AUDIO
+
+A motif, hidden sound, reversed cue, or unusual instrument phrase.
+
+MECHANICAL
+
+An unusual but harmless interaction.
+
+NARRATIVE
+
+A line, record, item description, or world relationship.
+
+CROSS-GAME
+
+A reference to Stash or another connected game.
+
+CREATOR SIGNATURE
+
+A subtle signature, date, phrase, or personal symbol.
+
+COMMUNITY DISCOVERY
+
+A clue designed for collective interpretation.
+
+META
+
+The game acknowledges code, saves, repeated runs, records, or observation
+without destroying immersion.
+
+Do not use real-world references that create copyright or trademark risk.
+
+Do not copy another game's characters, icons, music, or distinctive
+assets.
+
+======================================================================
+19. EASTER-EGG QUALITY RULE
+======================================================================
+
+Every Easter egg should satisfy at least two of:
+
+- fits the world
+- rewards attention
+- reveals character
+- hints at a secret
+- changes after New Game
+- relates to an item
+- relates to a boss
+- relates to Stash
+- supports community discussion
+- creates a memorable reaction
+
+Avoid:
+
+- random meme text
+- references that date the game immediately
+- large branded objects
+- references requiring legal clearance
+- jokes that cover combat information
+- Easter eggs more visually prominent than the main objective
+
+======================================================================
+20. EASTER-EGG DISCOVERY STATES
+======================================================================
+
+Track Easter eggs with:
+
+UNSEEN
+
+The player has not encountered the clue.
+
+SEEN
+
+The clue appeared, but no interaction occurred.
+
+INTERACTED
+
+The player triggered the immediate response.
+
+CONNECTED
+
+The player linked it to another clue, item, boss, or level.
+
+RESOLVED
+
+The full meaning or reward is unlocked.
+
+NEW_GAME_CHANGED
+
+The Easter egg behaves differently in a later New Game version.
+
+STASH_RECOGNIZED
+
+The Easter egg is acknowledged by the hidden Stash layer.
+
+Not every Easter egg needs every state.
+
+======================================================================
+21. LORE FLAGS
+======================================================================
+
+Use stable lore and secret flags.
+
+Examples of flag categories:
+
+- boss encountered
+- boss defeated
+- boss spared where applicable
+- item found
+- item identified
+- Trait Skill observed
+- synergy discovered
+- secret clue seen
+- secret clue connected
+- secret level entered
+- secret boss defeated
+- Stash hint seen
+- Stash threshold reached
+- New Game version completed
+- world contradiction observed
+- Easter egg resolved
+
+Do not use display text as the flag identifier.
+
+Preserve compatibility when names change.
+
+For example, runtime ID `pyre` may continue to store Lina Reverse's
+history.
+
+======================================================================
+22. SECRET GRAPH
+======================================================================
+
+Build a directed graph of secrets.
+
+Nodes may include:
+
+- items
+- Trait Skills
+- Drop Skills
+- bosses
+- waves
+- levels
+- lore entries
+- environmental clues
+- New Game states
+- Stash states
+- Easter eggs
+
+Edges must explain why two nodes connect.
+
+Examples:
+
+ITEM FOUND
+→ ITEM TRAIT OBSERVED
+→ SYMBOL RECOGNIZED IN LEVEL
+→ SECRET DOOR ENABLED
+→ LORE VAULT ENTERED
+→ STASH CLUE ACQUIRED
+
+Do not build secrets as unrelated isolated flags.
+
+The player should be able to reconstruct the logic after discovery.
+
+======================================================================
+23. NEW GAME EFFECT ON LEVELS
+======================================================================
+
+Each New Game version may change:
+
+- level order
+- available zones
+- wave composition
+- terrain state
+- boss rotation
+- secret entrance conditions
+- item pools
+- clue visibility
+- environmental dialogue
+- Easter-egg behavior
+- Stash clues
+- secret bosses
+- endings
+
+Use the actual code and saved-state logic where available.
+
+Do not change everything at once.
+
+Each version must preserve enough familiarity for the player to notice
+the difference.
+
+======================================================================
+24. NG0 LEVEL EXPERIENCE
+======================================================================
+
+NG0 establishes the visible world.
+
+NG0 should provide:
+
+- readable route
+- understandable waves
+- first Drop Skill
+- early item Trait Skill
+- clear ordinary boss route
+- fair secret clues
+- one or more unresolved contradictions
+- hints that the world extends beyond the visible game
+
+NG0 should be complete enough to satisfy a player who never finds the
+deepest secrets.
+
+======================================================================
+25. NG1 LEVEL EXPERIENCE
+======================================================================
+
+NG1 should demonstrate that the world remembers.
+
+Possible changes:
+
+- altered opening room
+- reordered ordinary waves
+- one new wave type per zone
+- changed boss introduction
+- new item-drop condition
+- previously decorative symbol becomes interactive
+- secret-level clue becomes clearer
+- item lore gains a second layer
+- Easter egg changes state
+- first strong Stash hint appears
+
+Do not merely multiply enemy statistics.
+
+======================================================================
+26. NG2 AND LATER LEVEL EXPERIENCE
+======================================================================
+
+Later versions may introduce:
+
+- alternate level routes
+- secret versions of normal arenas
+- hidden boss domains
+- new terrain states
+- mixed boss foreshadowing
+- secret item transformations
+- changed boss rotation
+- world fractures
+- Stash thresholds
+- cross-universe spaces
+- alternate endings
+
+Maintain source authority and readability.
+
+Do not convert the world into random surrealism without rules.
+
+======================================================================
+27. LEVEL SELECT AND MAP PRESENTATION
+======================================================================
+
+Audit whether KIZUNA uses:
+
+- direct sequential levels
+- world map
+- branching map
+- wave list
+- room-to-room progression
+- hidden route selection
+- implicit background progression
+
+Do not invent a visible map if the intended design is concealed or
+sequential.
+
+If a map exists, it should show:
+
+- known route
+- discovered route
+- unresolved clue
+- boss boundary
+- completed level
+- optional level
+- secret location only after discovery
+
+Do not display undiscovered secret levels as empty map slots unless that
+absence is an intentional clue.
+
+======================================================================
+28. LEVEL REWARDS
+======================================================================
+
+A level may reward:
+
+- item
+- Drop Skill
+- Trait Skill awakening
+- currency
+- lore
+- route
+- secret flag
+- boss access
+- Stash clue
+- arena transformation
+- new shop stock
+- save checkpoint
+- New Game progress
+
+Every reward should connect to the level's purpose.
+
+Do not give unrelated rewards merely because the reward table selected
+one randomly.
+
+Use weighted randomness inside a coherent thematic pool.
+
+======================================================================
+29. FAILURE, RETRY, AND SECRET FAIRNESS
+======================================================================
+
+Specify what happens when the player:
+
+- dies during a wave
+- dies during a boss
+- leaves a secret level
+- fails a secret condition
+- misses an item
+- abandons a route
+- completes a level without finding a clue
+- enters a later New Game version
+
+Avoid permanent loss of major content from one untelegraphed mistake.
+
+Secret retry methods may include:
+
+- later wave opportunity
+- future run
+- New Game variant
+- Stash intervention
+- codex clue
+- NPC hint
+- item transformation
+- alternate trigger
+
+The exact method must fit the established game.
+
+======================================================================
+30. SPOILER POLICY
+======================================================================
+
+Create three documentation levels.
+
+PLAYER-FACING
+
+No secret names or trigger details before discovery.
+
+HINT-SAFE
+
+Describes general clue categories without revealing full solutions.
+
+DEVELOPER
+
+Complete triggers, flags, routes, rewards, and validation.
+
+STASH-related information requires especially careful separation.
+
+Do not place secret trigger strings in ordinary UI or filenames exposed
+to players where avoidable.
+
+======================================================================
+31. TESTING SECRET CONTENT
+======================================================================
+
+Every secret needs deterministic tests.
+
+Test:
+
+- clue appears when intended
+- clue does not appear prematurely
+- trigger succeeds
+- trigger fails correctly
+- save and reload preserve state
+- future runs preserve intended discovery
+- ordinary completion remains possible
+- secret reward does not duplicate incorrectly
+- secret boss loads
+- secret level exits correctly
+- item lore updates
+- Easter-egg states progress
+- Stash flags remain compatible
+- renamed bosses preserve legacy IDs
+
+Provide debug tools that can inspect secret flags without exposing them
+in normal play.
+
+======================================================================
+32. REQUIRED LEVEL AND SECRET DATA OUTPUTS
+======================================================================
+
+Produce:
+
+- level registry
+- world and zone registry
+- wave tables
+- boss-rotation table
+- ordinary boss eligibility table
+- secret boss table
+- secret-level table
+- item-lore table
+- Easter-egg table
+- secret graph
+- lore-flag registry
+- New Game change matrix
+- Stash relationship matrix
+- save-state schema
+- validation checklist
+
+Every record must include:
+
+- stable ID
+- display name
+- current status
+- source
+- New Game availability
+- flags
+- dependencies
+- rewards
+- blockers
+- approval status
+
+======================================================================
+33. FIRST RESPONSE REQUIRED
+======================================================================
+
+Do not invent new secret levels or Easter eggs yet.
+
+Audit the supplied code, Excel sheets, and design documents first.
+
+Return:
+
+1. Current level hierarchy
+2. Current wave structure
+3. Current boss-rotation logic
+4. Bosses in ordinary rotation
+5. Bosses outside rotation
+6. Special bosses
+7. Optional or triggered bosses
+8. Secret bosses
+9. Existing secret levels
+10. Existing hidden encounters
+11. Existing secret items
+12. Existing item lore
+13. Existing Easter eggs
+14. Existing lore flags
+15. Existing New Game level changes
+16. Existing Stash-related triggers
+17. Missing level data
+18. Missing boss-rotation data
+19. Missing secret data
+20. Conflicts between code and documents
+21. Proposed developer-only schemas
+22. Questions requiring creator decisions
+
+Do not present proposals as established facts.
+
+End with:
+
+KIZUNA LEVEL, ROTATION, SECRET, LORE, AND EASTER-EGG AUDIT COMPLETE.
+NO SECRET CONTENT INVENTED.
+AWAITING LEVEL-SYSTEM DESIGN AUTHORIZATION.

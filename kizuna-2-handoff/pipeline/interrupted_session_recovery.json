@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0-interrupted-session-recovery",
+  "interrupted_requirement_ids": [
+    "FROST_A01_TO_A07_REVISIONS",
+    "FROST_WINDUP_DIFFERENTIATION",
+    "BLUE_SANDBOX_CONSOLIDATION",
+    "EXACT_SCALE_CORRECTIONS"
+  ],
+  "last_creator_request": "URGENT FROST SEVEN-ATTACK WINDUP REBUILD AND EXACT SCALE CORRECTIONS",
+  "canonical_requirement": "Rebuild all 7 Frost attack windups for unique silhouettes, apply exact scale corrections (A03 2x radius, A04 1.5 player height, A05 1.5 boss height canopy, A06 boss height primary spires, A07 physical iceberg sculpture 1.5w x 1.35h), consolidate on clean blue sandbox, archive yellow sandbox.",
+  "work_started": [
+    "blue_sandbox_consolidation",
+    "frost_bare_shoulders",
+    "windup_differentiation_tests"
+  ],
+  "work_completed": [
+    "blue_sandbox_sole_authority",
+    "yellow_sandbox_archival",
+    "windup_differentiation_contract_tests",
+    "protected_live_game_verification"
+  ],
+  "work_partially_completed": [
+    "seven_windup_runtime_animation_rebuild",
+    "exact_scale_runtime_rebuild"
+  ],
+  "work_written_but_unrun": [],
+  "work_failed": [],
+  "work_not_started": [
+    "lina_reverse"
+  ],
+  "current_artifacts": [
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "pipeline/frost_7_attacks_contracts.json",
+    "pipeline/regressions/frost_a01_a02_a04_a05_a06_frozen_golden.json"
+  ],
+  "required_artifacts_missing": [],
+  "current_stop_condition": "PENDING_CREATOR_COLD_REVIEW",
+  "safe_resume_stage": "RESUME_FROM_WINDUP_AND_SCALE_CHECKPOINT",
+  "files_to_preserve": [
+    "KIZUNA_Complete_Edition.html",
+    "KIZUNA_CREATOR_SANDBOX.html"
+  ],
+  "files_allowed_to_change": [
+    "scripts/*",
+    "pipeline/*",
+    "models/export/*"
+  ],
+  "files_forbidden_to_change": [
+    "KIZUNA_Complete_Edition.html"
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0.0-kizuna-creator-approved-golden-freeze",
+  "frozen_at": "2026-12-06T18:45:00Z",
+  "authority_directive": "FROST COLD-TEST DECISION AND TARGETED A03/A04/A07 CORRECTIONS",
+  "protected_live_game": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+  },
+  "A01_FROST_BOLT": {
+    "creator_decision": "CREATOR_APPROVED",
+    "visual_status": "CREATOR_APPROVED_VISUAL",
+    "manifest_files": {
+      "calibration_runtime_sha256": "5e881b956c3368e43d2577e25164e68916cf788cb5ee4732f0d19bdccc55782a",
+      "projectile_family1_sha256": "aa2479217471cf13cfdae4db5b74dd829542caf254a796ff311d828697af487f"
+    },
+    "formation_origin": "SOCKET: STAFF_TIP",
+    "body_frame_hashes_16": [
+      "3a5e3a464368fe8a",
+      "bfd5c58f0f20aaf4",
+      "2c78868f57ccb860",
+      "656f7834e14f21f2",
+      "41f91c8aca0774fa",
+      "3c90a54ace631a1b",
+      "670d770817002a96",
+      "f62f2f52cfb8bc02",
+      "b36d1f1cd73e6bfb",
+      "a2802609ecbcfa15",
+      "f79ad9d4876cd8ac",
+      "3c3d36a40d28f708",
+      "17731e6807ea53b1",
+      "97221adc5c657708",
+      "e1ef4d373b5acaab",
+      "be8e172e02d172e9"
+    ],
+    "projectile_travel_hashes": [
+      "7ad6dcd1555bdf42",
+      "9c3f3b45e4155810",
+      "068a3979d03ef242",
+      "e88d31e64195e760",
+      "0418043d1ce81a35",
+      "7f800d1d13eb22f1"
+    ],
+    "projectile_impact_hashes": [
+      "8134ee0a4ce18114",
+      "9731f5d6d314e711",
+      "e227c4674e0e119b",
+      "d8b803cfe43e6ac0"
+    ],
+    "projectile_residue_hashes": [
+      "e44aebef8f007303",
+      "fb6d7d8751a283a1",
+      "fe669735395fcf2f",
+      "41839cec12d0ecd1"
+    ],
+    "telegraph_contract": "4-state narrow crystalline cold-rail corridor (. : - ~ = + *) with zero arena text"
+  },
+  "A02_FROST_ORB_SHATTER": {
+    "creator_decision": "CREATOR_APPROVED",
+    "visual_status": "CREATOR_APPROVED_VISUAL",
+    "frozen_candidate_id": "FROST_A02_FACETED_ORB_VISUAL_CANDIDATE_V1",
+    "frozen_candidate_hash_16": "c5140ea0266049a4",
+    "manifest_files": {
+      "projectile_family2_sha256": "4e767a89f32bc57b341e8d2924a1d082797bfe61c767ae4d8e46765f71c0a75c"
+    },
+    "formation_origin": "SOCKET: STAFF_TIP",
+    "formation_formula": "orbFormationCentre = STAFF_TIP + staffForwardVector * (0.48 * orbRadius)",
+    "formation_hashes_6": [
+      "31bbdc7941d641ce",
+      "13223b8da9cd4afc",
+      "14be9e881844c5c5",
+      "99c4a0834a0a08b8",
+      "6d04bc11f84b0b19",
+      "2e076afa13153838"
+    ],
+    "travel_hashes_6": [
+      "b9032d5c5c0f55b9",
+      "a9aa717c18cb63ea",
+      "2c7e2001a2f1fe6c",
+      "ec0c93450f5ebb8f",
+      "36e81c86d77c9958",
+      "364c265053ea1a57"
+    ],
+    "contact_hashes": [
+      "34e041f7d4fecace",
+      "4038a87df30c132c"
+    ],
+    "impact_hashes": [
+      "6ca3d5b03f2c087b",
+      "654d783c6b0936aa",
+      "6f0ffa5d43c3b120",
+      "33e52e83bf56633b"
+    ],
+    "shard_hashes_8": [
+      "dfde42a7098ace00",
+      "a29b4e051497bc5c",
+      "dfde42a7098ace00",
+      "a29b4e051497bc5c"
+    ],
+    "residue_hashes": [
+      "0d7c593014b05b7c",
+      "8065f7f67337f1c3",
+      "5e2866156ac92ce9",
+      "e50ddbed2be271de"
+    ],
+    "telegraph_contract": "Wide cold-pressure carrier lane (. : - ~ =) + endpoint 8-seam fracture zone (<#%#>)"
+  },
+  "A05_BLIZZARD_HAIL": {
+    "creator_decision": "CREATOR_APPROVED_VISUAL_DIRECTION",
+    "visual_status": "CREATOR_APPROVED_VISUAL_DIRECTION",
+    "formation_origin": "WORLD: OVERHEAD_CANOPY",
+    "altitude_stages": [
+      "HIGH_ALTITUDE",
+      "MID_ALTITUDE",
+      "LOW_ALTITUDE"
+    ],
+    "slanted_fall_vector_alignment": true,
+    "ground_projection_sync": true,
+    "glow_off_readability_verified": true
+  }
+}

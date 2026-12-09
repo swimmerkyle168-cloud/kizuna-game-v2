@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1.0-production-queue",
+  "updated_at": "2026-12-07T01:14:54.529Z",
+  "operating_rule": "BOSS-BODY-FIRST ROSTER PIPELINE: Complete every boss body, rig, directions, movement, 7 attack-specific body performances, and locked CANONICAL_PROVISIONAL effect interfaces sequentially with creator gates. Defer full projectile/telegraph/impact/residue visual polish to the controlled Effect-Polish Queue (/pipeline/effect_polish_queue.json). Never use generic bright fallback effects or modify KIZUNA_Complete_Edition.html.",
+  "phases": [
+    {
+      "phase_id": "PHASE_0",
+      "title": "Stabilize Today's Work & Singular Pipeline Control Plane",
+      "status": "COMPLETE_AWAITING_REVIEW",
+      "no_new_final_art_enforced": true,
+      "deliverables": [
+        "Complete workspace file inventory with byte sizes & SHA-256 hashes",
+        "Canonical status map & duplicate/superseded map",
+        "Locked machine-readable authority records (/pipeline/authority/)",
+        "Non-destructive migration & rollback plan",
+        "Updated singular production skill (/docs/kizuna-3d-ascii-production/SKILL.md)",
+        "Canonical Golden Fixture Registry (/pipeline/golden_fixture_registry.json)",
+        "One-command pipeline CLI & automated gate validator (scripts/kizuna_pipeline.mjs)",
+        "Standardized Hands-Off Creator Review Hub (/KIZUNA_CREATOR_REVIEW_HUB.html)"
+      ]
+    },
+    {
+      "phase_id": "PHASE_1",
+      "title": "Frost End-to-End Calibration & Projectile Family 1",
+      "status": "BODY_AND_CORE_PIPELINE_ACCEPTED_FOR_ROSTER_CALIBRATION_EFFECTS_IN_POLISH_QUEUE",
+      "authority_status": "LOCKED",
+      "reproduce_command": "node scripts/kizuna_pipeline.mjs build frost",
+      "validate_command": "node scripts/kizuna_pipeline.mjs validate frost",
+      "artifacts": {
+        "sandbox": "/FROST_PLAYABLE_25D_SANDBOX.html",
+        "runtime_manifest": "models/export/frost_3d_attack_calibration_runtime.json",
+        "projectile_family1_source_prepared": "models/source/frost/frost_bolt_projectile_3d.mjs (held at Phase 0 no-new-art gate until creator sign-off)"
+      }
+    },
+    {
+      "phase_id": "PHASE_2",
+      "title": "Lina Reverse End-to-End (Separated Physical Body / Dress / Sword vs Fire)",
+      "status": "ACTIVE_AUTHORITY_AND_SEGMENTATION_CHECKPOINT",
+      "authority_status": "READY_FOR_AUTHORITY_AND_SEGMENTATION_CREATOR_REVIEW",
+      "prepared_work": "27 binary semantic masks & 100.0% neutral recomposition parity complete in models/source/lina/"
+    },
+    {
+      "phase_id": "PHASE_3",
+      "title": "Moonhowl or Approved Mount (Quadruped Body Plan)",
+      "status": "LOCKED_BEHIND_PHASE_2",
+      "authority_status": "PENDING_CREATOR_AUTHORITY",
+      "requirements": [
+        "Four-limb locomotion",
+        "Paw/hoof contact chart",
+        "Mane & tail lag",
+        "Horizontal body plan",
+        "Pounce or mounted action",
+        "2.5D depth sorting"
+      ]
+    },
+    {
+      "phase_id": "PHASE_4",
+      "title": "Independent Audit & Repair/Rebuild of One Weak Existing Boss",
+      "status": "LOCKED_BEHIND_PHASE_3",
+      "requirements": [
+        "Autonomous audit & disposition",
+        "Repair or rebuild from black-pit/outline state",
+        "Standardized review package submission"
+      ]
+    },
+    {
+      "phase_id": "PHASE_5",
+      "title": "Miniature Finished KIZUNA Vertical Slice",
+      "status": "LOCKED_BEHIND_PHASE_4",
+      "vertical_slice_checklist": [
+        "Boot and title",
+        "One tutorial",
+        "Sev (playable protagonist)",
+        "One terrain family",
+        "One mob family",
+        "One elite",
+        "One manual Drop Skill",
+        "Three Item / Trait Skill types",
+        "Frost encounter (with Boss intro)",
+        "One short cinematic",
+        "Reward / intermission",
+        "One secret clue",
+        "Ending & NG mutation",
+        "Save / reload verification",
+        "60Hz Canvas2D performance test"
+      ]
+    }
+  ],
+  "approval_ledger": [
+    {
+      "asset_id": "frost",
+      "gate": "BODY_AND_CORE_PIPELINE_CALIBRATION_REFERENCE",
+      "status": "READY_FOR_ROSTER_CALIBRATION_USE",
+      "a01_status": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+      "a02_status": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+      "a03_a07_status": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "live_game_touched": false
+    },
+    {
+      "asset_id": "lina_reverse",
+      "gate": "PHASE_2_AUTHORITY_AND_CONCEPT_DISSECTION_CHECKPOINT",
+      "status": "AWAITING_NEXT_BOSS_AUTHORITY_AND_SEGMENTATION_REVIEW",
+      "live_game_touched": false
+    }
+  ],
+  "frost_reference_status": {
+    "body_and_core_pipeline": "READY_FOR_ROSTER_CALIBRATION_USE",
+    "a01_projectile": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+    "a02_projectile": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+    "a03_to_a07_effect_polish": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+    "a05_blizzard_hail": "DEVELOPMENT_CHECKPOINT_RETAINED_NOT_FINAL_UNTIL_CREATOR_REVIEW"
+  }
+}

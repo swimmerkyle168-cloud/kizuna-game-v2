@@ -1,0 +1,864 @@
+{
+  "test_name": "test_frost_a01_visible_body_motion",
+  "generated_at": "2026-12-07T11:06:55.946Z",
+  "rig_motion_verdict": "PASS_RIG_MOTION",
+  "visible_ascii_body_motion_verdict": "PASS_VISIBLE_ASCII_BODY_MOTION",
+  "sandbox_and_cache_verdict": "PASS_SANDBOX_PLAYBACK_AND_CACHE",
+  "coverage_audit_verdict": "FAIL_COVERAGE_AUDIT",
+  "overall_pass": false,
+  "failure_codes_triggered": [],
+  "live_game_protected": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "expected_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "actual_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "untouched": true
+  },
+  "thresholds_and_measurements": {
+    "distinct_body_frames": {
+      "actual": 16,
+      "total": 16,
+      "min_required": 5,
+      "pass": true
+    },
+    "load_peak_body_diff_pct": {
+      "actual": 76.9,
+      "min_required": 8,
+      "pass": true
+    },
+    "overall_max_body_diff_pct": {
+      "actual": 84.9,
+      "min_required": 8,
+      "pass": true
+    },
+    "staff_tip_travel_px": {
+      "actual": 67.9,
+      "min_required": 8,
+      "pass": true
+    },
+    "casting_hand_L_travel_px": {
+      "actual": 81.1,
+      "min_required": 4,
+      "pass": true
+    },
+    "free_hand_R_travel_px": {
+      "actual": 96,
+      "min_required": 4,
+      "pass": true
+    },
+    "shoulder_L_travel_px": {
+      "actual": 31.7,
+      "min_required": 4,
+      "pass": true
+    },
+    "elbow_L_travel_px": {
+      "actual": 47.7,
+      "min_required": 4,
+      "pass": true
+    },
+    "chest_torso_travel_px": {
+      "actual": 59.9,
+      "min_required": 4,
+      "pass": true
+    },
+    "cape_tip_travel_px": {
+      "actual": 99.7,
+      "min_required": 4,
+      "pass": true
+    },
+    "recoil_backward_pull_px": {
+      "actual": 46.3,
+      "min_required": 8,
+      "pass": true
+    },
+    "recovery_return_to_f0_px": {
+      "actual": 4.2,
+      "max_allowed": 8,
+      "pass": true
+    }
+  },
+  "coverage_fix_verification": {
+    "neutral_s_f0": {
+      "coverage_pct": 100,
+      "ok": 24,
+      "required": 24,
+      "verdict": "PASS_COVERAGE_COMPLETE"
+    },
+    "attack_s_f7": {
+      "coverage_pct": 91.7,
+      "ok": 22,
+      "required": 24,
+      "verdict": "FAIL_MISSING_OR_CLIPPED_ELEMENTS",
+      "gap_summary": "22/24 (91.7%) — incomplete: frost_eyes (COMPLETELY_MISSING, 0 cells); FROST_SHOULDER_CAP_RIGHT (COMPLETELY_MISSING, 0 cells)",
+      "incomplete_elements": [
+        {
+          "elementId": "frost_eyes",
+          "name": "Glacial-Blue Eyes & Brow Ridge",
+          "status": "COMPLETELY_MISSING",
+          "gridRect": [
+            37,
+            17,
+            40,
+            18
+          ],
+          "activeCells": 0,
+          "rationale": "Zero active glyphs detected inside expected concept region."
+        },
+        {
+          "elementId": "FROST_SHOULDER_CAP_RIGHT",
+          "name": "Completely Uncovered Right Shoulder Cap & Deltoid-to-Upper-Arm Connection",
+          "status": "COMPLETELY_MISSING",
+          "gridRect": [
+            33,
+            21,
+            36,
+            23
+          ],
+          "activeCells": 0,
+          "rationale": "Zero active glyphs detected inside expected concept region."
+        }
+      ]
+    }
+  },
+  "sandbox_audit": [
+    {
+      "file": "FROST_ATTACK_SANDBOX.html",
+      "sha256": "1c4ff635e1f8456803e7f59f8703cec94c85b958bc11c74e5df82ddbde25e84d",
+      "inline_syntax_pass": true,
+      "syntax_errors": [],
+      "legacy_slice64_collision_present": false,
+      "broken_drawCanvasOverlays_present": false,
+      "required_repairs_verified": true,
+      "pass": true
+    },
+    {
+      "file": "ROSTER_REVIEW.html",
+      "sha256": "2c6628b0e37a7bb9eb1efdf402c971492c33ce62d715dbcbd039cf3bd89c1083",
+      "inline_syntax_pass": true,
+      "syntax_errors": [],
+      "legacy_slice64_collision_present": false,
+      "broken_drawCanvasOverlays_present": false,
+      "required_repairs_verified": true,
+      "pass": true
+    },
+    {
+      "file": "KIZUNA_CREATOR_REVIEW_HUB.html",
+      "sha256": "77c8f3bc7082c448c79bd602424c3c7b906e7d7f06bcd4028ec05f4e9cb88f29",
+      "inline_syntax_pass": true,
+      "syntax_errors": [],
+      "legacy_slice64_collision_present": false,
+      "broken_drawCanvasOverlays_present": false,
+      "required_repairs_verified": true,
+      "pass": true
+    },
+    {
+      "file": "FROST_PROJECTILE_SANDBOX.html",
+      "sha256": "1f813c714464874614059985726c6eb37631cdde051f098b7b32d08a9821776e",
+      "inline_syntax_pass": true,
+      "syntax_errors": [],
+      "legacy_slice64_collision_present": false,
+      "broken_drawCanvasOverlays_present": false,
+      "required_repairs_verified": true,
+      "pass": true
+    },
+    {
+      "file": "FROST_PLAYABLE_25D_SANDBOX.html",
+      "sha256": "9e5b05c6319f8ca798db0ba8c0e861f7ba4c3ff18b14a295e3c8627e12067cd8",
+      "inline_syntax_pass": true,
+      "syntax_errors": [],
+      "legacy_slice64_collision_present": false,
+      "broken_drawCanvasOverlays_present": false,
+      "required_repairs_verified": true,
+      "pass": true
+    }
+  ],
+  "frame_table_16": [
+    {
+      "frame": 0,
+      "tick": 0,
+      "stage": "INTENT",
+      "changed_body_cells": 0,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 0,
+      "color_diff_count": 0,
+      "body_g_sha256": "4455d3a789eb01023ed7f8e305aeba4f8cf4c9319a39337ebb0387066b0e7e5a",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        249.3,
+        59
+      ],
+      "staff_grip_px": [
+        244.6,
+        163.6
+      ],
+      "casting_hand_L_px": [
+        243.6,
+        163.1
+      ],
+      "free_hand_R_px": [
+        123.8,
+        192.4
+      ],
+      "elbow_L_px": [
+        213,
+        154.4
+      ],
+      "shoulder_L_px": [
+        192.8,
+        132
+      ],
+      "chest_px": [
+        167.1,
+        136
+      ],
+      "cape_tip_px": [
+        114.4,
+        209.7
+      ]
+    },
+    {
+      "frame": 1,
+      "tick": 3,
+      "stage": "FORMATION_START",
+      "changed_body_cells": 632,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 62.8,
+      "color_diff_count": 960,
+      "body_g_sha256": "0c956991ad32a8adcbeed3db9983df6eaf6ccbc32a1a29a3dc900308247956ea",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        240.1,
+        58.3
+      ],
+      "staff_grip_px": [
+        234.3,
+        154.5
+      ],
+      "casting_hand_L_px": [
+        233.4,
+        154.1
+      ],
+      "free_hand_R_px": [
+        111,
+        181.8
+      ],
+      "elbow_L_px": [
+        207.2,
+        149.5
+      ],
+      "shoulder_L_px": [
+        188.2,
+        128.6
+      ],
+      "chest_px": [
+        160.1,
+        131.2
+      ],
+      "cape_tip_px": [
+        130.3,
+        213.5
+      ]
+    },
+    {
+      "frame": 2,
+      "tick": 6,
+      "stage": "FORMATION_PEAK",
+      "changed_body_cells": 745,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 74.1,
+      "color_diff_count": 943,
+      "body_g_sha256": "607a6dae997fd21e2f9c525acaceca3be1cf97fcdd5bf77e09b575b12ce1cbef",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        234.7,
+        63.6
+      ],
+      "staff_grip_px": [
+        220.1,
+        142.6
+      ],
+      "casting_hand_L_px": [
+        219.3,
+        142.4
+      ],
+      "free_hand_R_px": [
+        96.7,
+        165.4
+      ],
+      "elbow_L_px": [
+        198.9,
+        143.3
+      ],
+      "shoulder_L_px": [
+        182.6,
+        125
+      ],
+      "chest_px": [
+        153.7,
+        126.8
+      ],
+      "cape_tip_px": [
+        145.3,
+        216
+      ]
+    },
+    {
+      "frame": 3,
+      "tick": 9,
+      "stage": "LOAD_EARLY",
+      "changed_body_cells": 759,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 75.4,
+      "color_diff_count": 986,
+      "body_g_sha256": "05b39a91d719e8a88560cbdb6e844040aa00356b7bf32114729dd200c86fe3a6",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        234,
+        78.6
+      ],
+      "staff_grip_px": [
+        203.7,
+        128.4
+      ],
+      "casting_hand_L_px": [
+        203.2,
+        128.5
+      ],
+      "free_hand_R_px": [
+        85.7,
+        146.3
+      ],
+      "elbow_L_px": [
+        188.4,
+        135.8
+      ],
+      "shoulder_L_px": [
+        176.2,
+        121.1
+      ],
+      "chest_px": [
+        147.7,
+        122.3
+      ],
+      "cape_tip_px": [
+        159.2,
+        219.1
+      ]
+    },
+    {
+      "frame": 4,
+      "tick": 12,
+      "stage": "LOAD_MID",
+      "changed_body_cells": 748,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 74.4,
+      "color_diff_count": 981,
+      "body_g_sha256": "1d32d52c2be9d6bf1546ff5724758300183e0986c73387bd602b7ea8884601d6",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        235.1,
+        97.1
+      ],
+      "staff_grip_px": [
+        192.5,
+        117.1
+      ],
+      "casting_hand_L_px": [
+        192.1,
+        117.3
+      ],
+      "free_hand_R_px": [
+        81.7,
+        132
+      ],
+      "elbow_L_px": [
+        180.5,
+        129.8
+      ],
+      "shoulder_L_px": [
+        171.5,
+        118.4
+      ],
+      "chest_px": [
+        144,
+        119.2
+      ],
+      "cape_tip_px": [
+        167.2,
+        221.3
+      ]
+    },
+    {
+      "frame": 5,
+      "tick": 15,
+      "stage": "LOAD_PEAK",
+      "changed_body_cells": 774,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 76.9,
+      "color_diff_count": 982,
+      "body_g_sha256": "1a2f52b7247be703a44af721ae24e482e9eed08629176ca2fcf04be67cf2c6bd",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        234.7,
+        111.8
+      ],
+      "staff_grip_px": [
+        186,
+        109.8
+      ],
+      "casting_hand_L_px": [
+        185.7,
+        110.1
+      ],
+      "free_hand_R_px": [
+        81.8,
+        122.5
+      ],
+      "elbow_L_px": [
+        175.5,
+        125.9
+      ],
+      "shoulder_L_px": [
+        168.5,
+        116.9
+      ],
+      "chest_px": [
+        142.1,
+        117.6
+      ],
+      "cape_tip_px": [
+        172.1,
+        223.1
+      ]
+    },
+    {
+      "frame": 6,
+      "tick": 18,
+      "stage": "AIM_LOCK",
+      "changed_body_cells": 685,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 68.1,
+      "color_diff_count": 955,
+      "body_g_sha256": "3f2590f1c6824eff1a86c055b468d2347ed527a033430d4297a4533edcaa62be",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        282.8,
+        63.9
+      ],
+      "staff_grip_px": [
+        240.6,
+        161
+      ],
+      "casting_hand_L_px": [
+        239.7,
+        160.3
+      ],
+      "free_hand_R_px": [
+        128.9,
+        177.1
+      ],
+      "elbow_L_px": [
+        209.8,
+        146.3
+      ],
+      "shoulder_L_px": [
+        194.2,
+        122.6
+      ],
+      "chest_px": [
+        175.6,
+        128.2
+      ],
+      "cape_tip_px": [
+        112.8,
+        210.7
+      ]
+    },
+    {
+      "frame": 7,
+      "tick": 21,
+      "stage": "RELEASE",
+      "changed_body_cells": 835,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 83,
+      "color_diff_count": 966,
+      "body_g_sha256": "dd821df0ca8339a95161c0eca00258f88e2527b8a6e40f701cb7c968d8d35208",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        284.1,
+        92.6
+      ],
+      "staff_grip_px": [
+        205,
+        159.2
+      ],
+      "casting_hand_L_px": [
+        204.9,
+        158.7
+      ],
+      "free_hand_R_px": [
+        147.5,
+        191.9
+      ],
+      "elbow_L_px": [
+        195.7,
+        145.5
+      ],
+      "shoulder_L_px": [
+        198.3,
+        124.4
+      ],
+      "chest_px": [
+        194.2,
+        132.7
+      ],
+      "cape_tip_px": [
+        89.4,
+        201.5
+      ]
+    },
+    {
+      "frame": 8,
+      "tick": 24,
+      "stage": "FIRST_PROJECTILE_FRAME",
+      "changed_body_cells": 850,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 84.5,
+      "color_diff_count": 964,
+      "body_g_sha256": "d2bd566648d98215545346e96667944e89d362439b4f8a719e9eff266b11667f",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        265.6,
+        93.4
+      ],
+      "staff_grip_px": [
+        191.1,
+        155.4
+      ],
+      "casting_hand_L_px": [
+        191.3,
+        155
+      ],
+      "free_hand_R_px": [
+        148.8,
+        191.2
+      ],
+      "elbow_L_px": [
+        190.3,
+        144.1
+      ],
+      "shoulder_L_px": [
+        199.2,
+        124.9
+      ],
+      "chest_px": [
+        199.7,
+        134.1
+      ],
+      "cape_tip_px": [
+        88.4,
+        196.4
+      ]
+    },
+    {
+      "frame": 9,
+      "tick": 27,
+      "stage": "FOLLOW_THROUGH",
+      "changed_body_cells": 854,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 84.9,
+      "color_diff_count": 979,
+      "body_g_sha256": "4127fd686a88cf4eb6c3b6712d2707ee347fb5b794dbf2dea2e53fd0cb6d7e06",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        256.3,
+        95.8
+      ],
+      "staff_grip_px": [
+        185.1,
+        156.8
+      ],
+      "casting_hand_L_px": [
+        185.3,
+        156.4
+      ],
+      "free_hand_R_px": [
+        146.7,
+        191.5
+      ],
+      "elbow_L_px": [
+        186.3,
+        145
+      ],
+      "shoulder_L_px": [
+        197,
+        126.1
+      ],
+      "chest_px": [
+        198.9,
+        135
+      ],
+      "cape_tip_px": [
+        85.7,
+        192.4
+      ]
+    },
+    {
+      "frame": 10,
+      "tick": 30,
+      "stage": "CONTACT",
+      "changed_body_cells": 836,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 83.1,
+      "color_diff_count": 965,
+      "body_g_sha256": "bf682e2fe76548a331115ff0896ef7f7e393e2222b6a7595ce7898e3cdcc9ec3",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        285.3,
+        91.2
+      ],
+      "staff_grip_px": [
+        209.7,
+        164.2
+      ],
+      "casting_hand_L_px": [
+        209.4,
+        163.6
+      ],
+      "free_hand_R_px": [
+        143.5,
+        194.5
+      ],
+      "elbow_L_px": [
+        196,
+        149.6
+      ],
+      "shoulder_L_px": [
+        196.2,
+        128.3
+      ],
+      "chest_px": [
+        191.4,
+        135.7
+      ],
+      "cape_tip_px": [
+        77.6,
+        191.3
+      ]
+    },
+    {
+      "frame": 11,
+      "tick": 33,
+      "stage": "IMPACT",
+      "changed_body_cells": 698,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 69.4,
+      "color_diff_count": 1070,
+      "body_g_sha256": "9458f04008403d6619c7879e3cfb7424c00676da8a7656a33981922a10671056",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        279.4,
+        66.3
+      ],
+      "staff_grip_px": [
+        238.5,
+        164.8
+      ],
+      "casting_hand_L_px": [
+        237.5,
+        164.2
+      ],
+      "free_hand_R_px": [
+        133.9,
+        192.4
+      ],
+      "elbow_L_px": [
+        207.9,
+        150.8
+      ],
+      "shoulder_L_px": [
+        193.1,
+        127.3
+      ],
+      "chest_px": [
+        177.1,
+        131.5
+      ],
+      "cape_tip_px": [
+        77,
+        194.4
+      ]
+    },
+    {
+      "frame": 12,
+      "tick": 36,
+      "stage": "RECOIL",
+      "changed_body_cells": 695,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 69.1,
+      "color_diff_count": 927,
+      "body_g_sha256": "c6283dd0f1c51d81730eaa04f12d557c5cade8ccb3c2035b29018ed546d9c5df",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        237.8,
+        52.7
+      ],
+      "staff_grip_px": [
+        240.7,
+        154.5
+      ],
+      "casting_hand_L_px": [
+        239.7,
+        154.1
+      ],
+      "free_hand_R_px": [
+        118.6,
+        186.1
+      ],
+      "elbow_L_px": [
+        209,
+        147.3
+      ],
+      "shoulder_L_px": [
+        188.1,
+        125.8
+      ],
+      "chest_px": [
+        162.2,
+        128.5
+      ],
+      "cape_tip_px": [
+        98.3,
+        198.4
+      ]
+    },
+    {
+      "frame": 13,
+      "tick": 40,
+      "stage": "RECOVERY",
+      "changed_body_cells": 510,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 50.7,
+      "color_diff_count": 899,
+      "body_g_sha256": "9ba23b220fd7e79c9992b2405ac6e89df33149b666e01fb40106312f56904a95",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        245.5,
+        55.1
+      ],
+      "staff_grip_px": [
+        243.3,
+        159.6
+      ],
+      "casting_hand_L_px": [
+        242.2,
+        159.1
+      ],
+      "free_hand_R_px": [
+        122.9,
+        189.5
+      ],
+      "elbow_L_px": [
+        210.9,
+        150.5
+      ],
+      "shoulder_L_px": [
+        190.5,
+        128.2
+      ],
+      "chest_px": [
+        165.4,
+        131.6
+      ],
+      "cape_tip_px": [
+        103.2,
+        204
+      ]
+    },
+    {
+      "frame": 14,
+      "tick": 45,
+      "stage": "DISSIPATION",
+      "changed_body_cells": 261,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 25.9,
+      "color_diff_count": 1005,
+      "body_g_sha256": "9aa821c01891d6e6aab34a3adf538b8054de4184fff095018985c3cceab8f5a4",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        251.8,
+        58.5
+      ],
+      "staff_grip_px": [
+        245.9,
+        164.1
+      ],
+      "casting_hand_L_px": [
+        244.9,
+        163.6
+      ],
+      "free_hand_R_px": [
+        127.1,
+        193.4
+      ],
+      "elbow_L_px": [
+        213,
+        153.8
+      ],
+      "shoulder_L_px": [
+        192.9,
+        131.1
+      ],
+      "chest_px": [
+        169,
+        135
+      ],
+      "cape_tip_px": [
+        105,
+        209.3
+      ]
+    },
+    {
+      "frame": 15,
+      "tick": 50,
+      "stage": "NEUTRAL_RETURN",
+      "changed_body_cells": 295,
+      "f0_occupied_cells": 1006,
+      "changed_body_pct": 29.3,
+      "color_diff_count": 987,
+      "body_g_sha256": "69c48930c8aea306dea68390a384b5d1962ae9db03a65a72d7b6857dfed42ab6",
+      "distinct_body_pose": true,
+      "staff_tip_px": [
+        253.2,
+        60.6
+      ],
+      "staff_grip_px": [
+        245.8,
+        166.4
+      ],
+      "casting_hand_L_px": [
+        244.7,
+        165.8
+      ],
+      "free_hand_R_px": [
+        127.2,
+        195.4
+      ],
+      "elbow_L_px": [
+        212.8,
+        155.7
+      ],
+      "shoulder_L_px": [
+        192.9,
+        132.8
+      ],
+      "chest_px": [
+        169.4,
+        136.8
+      ],
+      "cape_tip_px": [
+        105,
+        212.2
+      ]
+    }
+  ]
+}

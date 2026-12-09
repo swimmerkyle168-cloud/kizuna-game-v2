@@ -1,0 +1,17 @@
+{
+  "reproductionGate": "PASS_EXACT",
+  "maxAllowedPixelUnderlayAlpha": 0.0,
+  "maxAllowedBlurRadius": 0.0,
+  "maxAllowedGlowRadius": 0.0,
+  "minActiveCellsFrost128": 4500,
+  "minDistinctActiveGlyphs": 10,
+  "requiredSemanticRegions": [
+    "crown",
+    "face",
+    "shoulders",
+    "crystalline_body",
+    "lower_garment",
+    "left_crystals_hair",
+    "right_shard_focus"
+  ]
+}

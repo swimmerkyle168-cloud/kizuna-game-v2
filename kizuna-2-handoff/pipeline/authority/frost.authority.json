@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.2.0-authority-record",
+  "runtime_id": "frost",
+  "current_display_name": "Frost",
+  "historical_display_name": "Frost Warden",
+  "canonical_roster_slot": "Boss #2 (Wave 2)",
+  "owner_guard": "Detailed full-color Ice Maiden sprite remains strictly assigned to Frost; MUST NOT be silently returned to Crystal Warden.",
+  "primary_authority": "public/assets/aistudio/image_b470d595.png",
+  "authority_sha256": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+  "body_plan": "biped_floating",
+  "primary_casting_instrument": "CRYSTAL_STAFF",
+  "primary_release_socket": "STAFF_TIP",
+  "CREATOR_AUTHORITY_UPDATE": "FROST_BARE_SHOULDERS_OPEN_NECKLINE",
+  "character_design_authority": {
+    "shoulder_pads": false,
+    "pauldrons": false,
+    "shoulder_armour": false,
+    "fur_shoulder_covering": false,
+    "shoulders_exposed": true,
+    "neck_visible": true,
+    "collarbones_visible": true,
+    "upper_chest_visible": true,
+    "neckline": "OPEN_LOW_STRUCTURED",
+    "chest_armour": "NONE",
+    "torso_structure": "DRESS_BODICE_WITH_OPEN_NECK_AND_UPPER_CHEST"
+  },
+  "shoulder_pads": false,
+  "pauldrons": false,
+  "shoulder_armour": false,
+  "fur_shoulder_covering": false,
+  "shoulders_exposed": true,
+  "neck_visible": true,
+  "collarbones_visible": true,
+  "upper_chest_visible": true,
+  "neckline": "OPEN_LOW_STRUCTURED",
+  "chest_armour": "NONE",
+  "torso_structure": "DRESS_BODICE_WITH_OPEN_NECK_AND_UPPER_CHEST",
+  "superseded_shoulder_definitions": [
+    {
+      "historical_definition_id": "FROST_FUR_AND_CRYSTAL_PAULDRONS_V1",
+      "superseded_elements": [
+        "FROST_PAULDRON_LEFT",
+        "FROST_PAULDRON_RIGHT",
+        "FROST_SHOULDER_ARMOUR_LEFT",
+        "FROST_SHOULDER_ARMOUR_RIGHT",
+        "FROST_HIGH_CHEST_PLATE",
+        "FROST_NECK_GUARD"
+      ],
+      "superseded_materials": [
+        "armour_primary_on_shoulders",
+        "crystal_pauldron",
+        "fur_pauldron",
+        "shoulder_metal",
+        "shoulder_plate_trim"
+      ],
+      "status": "SUPERSEDED_BY_CREATOR_AUTHORITY_UPDATE",
+      "superseded_by": "FROST_BARE_SHOULDERS_OPEN_NECKLINE",
+      "rule": "Never render shoulder pads, pauldrons, shoulder armour, fur shoulder coverings, or high chest plates on normal Frost. Temporary ice encasement is permitted only during A07 Crystal Maiden active transformation stages and must clear completely on recovery."
+    }
+  ],
+  "active_upper_torso_semantic_inventory": [
+    { "id": "FROST_NECK", "identity_critical": true },
+    { "id": "FROST_COLLARBONE_LEFT", "identity_critical": true },
+    { "id": "FROST_COLLARBONE_RIGHT", "identity_critical": true },
+    { "id": "FROST_UPPER_CHEST", "identity_critical": true },
+    { "id": "FROST_SHOULDER_CAP_LEFT", "identity_critical": true },
+    { "id": "FROST_SHOULDER_CAP_RIGHT", "identity_critical": true },
+    { "id": "FROST_OPEN_NECKLINE", "identity_critical": true },
+    { "id": "FROST_BODICE_TOP_EDGE", "identity_critical": true },
+    { "id": "FROST_CENTRAL_BODICE_ORNAMENT", "identity_critical": true }
+  ],
+  "secondary_elements": [
+    {
+      "element_id": "floating_shard_optional",
+      "status": "SUPERSEDED_AS_PRIMARY",
+      "rule": "Historical floating-shard-only release model is SUPERSEDED. A floating shard may only exist if separately approved as a secondary element and must never replace the tall crystal staff."
+    }
+  ],
+  "explicit_creator_updates": [
+    "CREATOR_AUTHORITY_UPDATE: FROST_BARE_SHOULDERS_OPEN_NECKLINE — completely uncovered shoulders, clearly visible neck, visible collarbones and upper chest, open low-structured dress bodice neckline, zero shoulder pads/pauldrons/chest armour",
+    "high-slit royal-blue and silver dress approved",
+    "visible sculpted legs approved",
+    "exposed floating bare feet approved",
+    "tall ornate blue/gold crystal staff approved as primary casting instrument (STAFF_TIP release socket)",
+    "crystalline 7-spire crown, blonde hair, central bodice ornament/brooch below open upper chest, and shimmering snowflake ice cape approved",
+    "floating pose above faceted glacial ice pedestal approved with complete lower body and ground shadow locked on floor plane"
+  ],
+  "secondary_references": [
+    {
+      "path": "public/assets/aistudio/image_6b05e968.png",
+      "sha256": "6b05e968d57e73740d4d9c3e99b953578e91ffe5d7cd2c0eadf32de3ce215333",
+      "role": "Secondary support reference (primary_authority and CREATOR_AUTHORITY_UPDATE control wherever they differ)"
+    }
+  ],
+  "prohibited_references": [
+    "Superseded shoulder pads, pauldrons, shoulder armour, fur shoulder coverings, or high chest plate concealing neck/upper chest",
+    "Hidden-leg floor-sweeping gown-only interpretation",
+    "Historical floating-shard-only release model replacing CRYSTAL_STAFF",
+    "Historical DENSE_CRYSTALWARDEN dark-interior or outline-only conversion",
+    "Generic 32x32 proj_frost dot/orb/diamond/wedge placeholder"
+  ],
+  "unresolved_decisions": [
+    "Husky companion strictly excluded for now (DEFERRED_CREATOR_DECISION)"
+  ],
+  "body_authority_version": "BARE_SHOULDERS_OPEN_NECKLINE_V2",
+  "canonical_neutral_model": {
+    "source_script": "models/source/frost/frost_ice_maiden_neutral.mjs",
+    "glb_path": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+    "glb_sha256": "ae794cd4675a1498009da3e1978fa5b6fbefbca5ba9e642302701049d6821669",
+    "runtime_manifest": "models/export/frost_revised_neutral_body_v2_runtime.json",
+    "runtime_manifest_sha256": "765c16a1a9f3b7835b2ece9d0cf6fefc72035bff08726ad1a119cd985a64393b",
+    "revised_body_108_hash": "69c48930c8aea306dea68390a384b5d1962ae9db03a65a72d7b6857dfed42ab6",
+    "old_superseded_108_hash": "a12690b790ec5b3b6f9a2b7844bef94c2b298094ec102556b4d83d3b66cccaab",
+    "old_baseline_snapshot": "models/export/frost_old_neutral_baseline_snapshot.json",
+    "original_mound_without_center_spike": true,
+    "slender_regal_ice_crown": true,
+    "snowflake_ice_cape_preserved": true,
+    "floating_bare_feet_and_toes": true,
+    "corset_raised_to_collarbone_creases": true,
+    "proof_sheets": [
+      "public/assets/proofs/FROST_NEUTRAL_BODY_REVISION_OLD_VS_NEW_PROOF.png",
+      "public/assets/proofs/FROST_NEUTRAL_BODY_ANATOMY_LAYERS_AND_POSES_PROOF.png"
+    ],
+    "final_render_metrics": {
+      "upper_body_cell_change_pct_108": 77.86,
+      "old_shoulder_width_cells_108": 23,
+      "revised_shoulder_width_cells_108": 15,
+      "pauldron_cells_visible": 0,
+      "shoulder_pad_components_visible": 0,
+      "high_chest_plate_cells": 0,
+      "neck_guard_cells": 0,
+      "floating_feet_cells": 9,
+      "ice_cape_cells": 73,
+      "crown_cells": 21,
+      "ice_pedestal_cells": 279,
+      "exposed_neck_cells": 6,
+      "left_collarbone_cells": 4,
+      "right_collarbone_cells": 5,
+      "left_shoulder_cap_cells": 7,
+      "right_shoulder_cap_cells": 7,
+      "upper_chest_cells": 3,
+      "open_neckline_cells": 8,
+      "bodice_top_edge_cells": 1
+    }
+  },
+  "status_tracking": {
+    "FROST_BASE_CHARACTER_DESIGN": "CREATOR_APPROVED_BARE_SHOULDERS_OPEN_NECKLINE_V2",
+    "FROST_BARE_SHOULDERS_OPEN_NECKLINE": "CREATOR_APPROVED",
+    "FROST_PREVIOUS_SHOULDER_PAD_DESIGN": "SUPERSEDED_HISTORICAL_ONLY",
+    "FROST_BODY_AND_MOTION": "CREATOR_APPROVED",
+    "FROST_ATTACK_REBAKE_GATE": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+    "FROST_ATTACK_MECHANICS": "UNCHANGED",
+    "FROST_APPROVED_PROJECTILE_EFFECT_DESIGNS": "PRESERVED"
+  },
+  "approval_status": "BODY_APPROVED_ATTACKS_PENDING_CREATOR_COLD_REVIEW"
+}

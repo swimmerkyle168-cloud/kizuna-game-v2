@@ -1,0 +1,1105 @@
+KIZUNA CARTRIDGE-ERA AND DEMOSCENE ENGINEERING DIRECTION
+
+Apply the completed read-only audit, but revise the target engineering
+and presentation philosophy.
+
+KIZUNA should feel like an impossible cartridge-era game or an elite
+1990s/early-2000s demoscene production:
+
+- compact
+- immediate
+- deterministic
+- visually extravagant
+- mechanically dense
+- technically clever
+- highly authored
+- built from reusable primitives
+- fast on modest hardware
+- full of secrets
+- free from modern web-app visual language
+
+The goal is not to imitate one specific retro game.
+
+The goal is to create the feeling that KIZUNA was built by developers
+who understood the machine so deeply that the game appears to exceed
+its technical limits.
+
+Do not impose an arbitrary file-size or code-length cap.
+
+Do impose cartridge-era discipline:
+
+- every byte has a purpose
+- every frame has a budget
+- every asset is reused intelligently
+- every effect is constructed from a small visual vocabulary
+- every system is deterministic where practical
+- every expensive operation is measured
+- every boss shares the engine but feels individually authored
+
+The engine should be small so the game can feel large.
+
+======================================================================
+1. CORE EXPERIENCE TARGET
+======================================================================
+
+KIZUNA should feel like:
+
+A LOST HIGH-END CARTRIDGE GAME
++
+A TECHNICALLY IMPOSSIBLE DEMOSCENE SHOWPIECE
++
+A MODERN ACTION ROGUELITE
++
+A BRIGHT FULL-COLOR ASCII WORLD
++
+A DEEP SECRET-LAYERED UNIVERSAL GAME
+
+The player should perceive:
+
+- immediate input
+- crisp movement
+- complicated but readable projectile behavior
+- dramatic boss entrances
+- animated terrain
+- strong color cycling
+- local light
+- screen distortion
+- impact feedback
+- layered parallax
+- hidden rooms
+- strange cartridge-like secrets
+- persistent world memory
+- a game that appears bigger than the code producing it
+
+Do not make KIZUNA look like:
+
+- a website
+- a dashboard
+- a text editor
+- a debugging console
+- a collection of generic textboxes
+- generic HTML widgets over a black background
+- a plain developer grid
+- disconnected AI-generated sprites
+- a modern UI template
+- a conventional ASCII terminal
+
+Develop a cohesive game machine.
+
+======================================================================
+2. HARDWARE-LIKE RULES
+======================================================================
+
+Treat the KIZUNA engine as though the team designed a fictional console
+with strict and documented capabilities.
+
+Define a KIZUNA virtual hardware specification containing:
+
+LOGICAL RESOLUTION
+The fixed internal gameplay resolution.
+
+SIMULATION RATE
+Fixed deterministic ticks per second.
+
+CHARACTER CELL
+Authoritative width, height, aspect ratio, and baseline.
+
+GLYPH BANK
+Approved gameplay glyphs.
+
+COLOR SYSTEM
+Full RGB or controlled palette groups depending on asset type.
+
+SPRITE OR DENSE LIMITS
+Maximum active bosses, enemies, projectiles, impacts, lights, and item
+drops.
+
+LAYER SYSTEM
+Ground, rear effects, shadows, entities, projectiles, impacts,
+foreground, UI, and debug.
+
+AUDIO CHANNELS
+Priority-controlled sound groups.
+
+MEMORY BUDGETS
+Terrain, DENSE art, projectiles, particles, audio, saves, and current
+room data.
+
+The limits should come from profiling and readability.
+
+Do not use arbitrary restrictions merely to appear retro.
+
+The virtual hardware rules must help:
+
+- prevent uncontrolled feature growth
+- maintain stable frame pacing
+- make content predictable
+- encourage visual invention
+- make every boss run on one shared engine
+
+======================================================================
+3. DEMOSCENE PRINCIPLE: MAXIMUM OUTPUT FROM MINIMUM PRIMITIVES
+======================================================================
+
+Build spectacular scenes from a small reusable set of primitives.
+
+Reusable visual primitives may include:
+
+- colored glyph cell
+- line
+- arc
+- ring
+- ellipse
+- cone
+- ribbon
+- trail
+- palette cycle
+- dither pattern
+- noise field
+- wave distortion
+- scanline
+- parallax plane
+- particle emitter
+- ground decal
+- local light
+- shadow ellipse
+- tile transition
+- sprite or DENSE frame
+- text reveal
+- screen-space flash
+- screen shake
+- controlled chromatic offset
+
+Do not create a unique heavyweight renderer for every effect.
+
+Instead, define compact effect records interpreted by one effect engine.
+
+Example:
+
+{
+  "effect_id": "moonhowl_claw_arc",
+  "primitive": "ARC_RIBBON",
+  "material": "SPECTRAL_FROST",
+  "palette_id": 12,
+  "thickness": 4,
+  "length": 96,
+  "life_ticks": 18,
+  "fade_curve": "FAST_TAIL",
+  "distortion": "RIME_BREAK",
+  "light_id": "CYAN_FLASH",
+  "ground_response": "FROST_SCRATCH"
+}
+
+One engine should produce many effects through compact data.
+
+======================================================================
+4. DO NOT USE MODERN WEB VISUAL LANGUAGE
+======================================================================
+
+Remove or replace presentation that looks like:
+
+- bordered HTML panels
+- generic colored rectangles
+- permanent skill labels
+- laptop or terminal-shaped item boxes
+- CSS-card layouts
+- developer status messages
+- long cyan technical strings across the playfield
+- form controls inside combat
+- large text descriptions over sprites
+
+World objects must be represented by world art.
+
+Examples:
+
+ITEM DROP
+Detailed full-color ASCII item with separate shadow and rarity effect.
+
+DROP SKILL
+Distinct world object that communicates the skill before text appears.
+
+BOSS
+Complete readable body art with unique movement and material.
+
+TELEGRAPH
+Floor-integrated warning geometry.
+
+SECRET
+Environmental irregularity, unusual glyph behavior, repeated symbol,
+sound, or world reaction.
+
+Text should support the game rather than replace the game.
+
+======================================================================
+5. CARTRIDGE-ERA SCENE COMPOSITION
+======================================================================
+
+Every room or chamber should be authored like a strong cartridge-era
+scene.
+
+The scene needs:
+
+- dominant focal point
+- readable foreground
+- readable combat plane
+- rear terrain silhouette
+- limited but strong palette hierarchy
+- clear exits
+- clear hazards
+- environmental storytelling
+- local animation
+- visual rhythm
+- minimal wasted screen space
+
+Use a small number of strong animated regions instead of making every
+cell flicker.
+
+Example scene budget:
+
+- one primary animated terrain family
+- one secondary material
+- one foreground layer
+- one background parallax layer
+- one local light family
+- one arena motif
+- one boss-specific environmental response
+- limited decorative particles
+
+The result should feel rich because the elements interact coherently,
+not because the screen contains uncontrolled noise.
+
+======================================================================
+6. OLD-SCHOOL VISUAL TRICKS
+======================================================================
+
+Evaluate and selectively use classic efficiency techniques.
+
+PALETTE CYCLING
+
+Animate water, fire, frost, corruption, honey, magical energy, and
+electricity by changing colors rather than replacing complete frames.
+
+GLYPH CYCLING
+
+Animate texture by cycling a small sequence of glyph densities.
+
+DITHER PATTERNS
+
+Create gradients, transparency impressions, spectral edges, and
+material transitions using controlled character patterns.
+
+PARALLAX PLANES
+
+Use a few cached layers moving at different rates to create depth.
+
+ROW OR COLUMN OFFSETS
+
+Use controlled horizontal or vertical offsets for water, heat,
+distortion, wind, dream states, and secret fractures.
+
+PARTIAL REDRAW
+
+Update only dirty terrain chunks and dynamic regions.
+
+FRAME REUSE
+
+Reuse stable animation frames with timing variations rather than
+generating unnecessary unique images.
+
+MIRRORING
+
+Use corrected horizontal mirroring for compatible boss and enemy
+frames.
+
+TILE AND METATILE REUSE
+
+Build arenas from reusable character-cell tiles and larger thematic
+metatiles.
+
+LOOKUP TABLES
+
+Use precomputed:
+
+- easing
+- sine and wave motion
+- light falloff
+- palette transitions
+- attack curves
+- particle motion families
+
+SPRITE MULTIPLEXING MINDSET
+
+Reuse pooled runtime slots for projectiles, particles, impacts, and
+temporary lights.
+
+Do not recreate the old hardware's actual limitations where doing so
+would reduce accessibility or readability.
+
+======================================================================
+7. SPECTACLE MUST BE DETERMINISTIC
+======================================================================
+
+Demoscene-style spectacle must remain reproducible.
+
+Use:
+
+- fixed simulation ticks
+- seeded random numbers
+- event timelines
+- compact effect scripts
+- deterministic palette changes
+- deterministic particle emission
+- stable glyph selection
+- stable frame anchors
+
+A boss entrance, secret reveal, or New Game transition should reproduce
+identically from the same:
+
+- seed
+- save state
+- room state
+- tick
+- event record
+
+Do not use uncontrolled Math.random calls in production gameplay or
+important visual sequences.
+
+Record random seeds for:
+
+- rooms
+- waves
+- rewards
+- visual decoration
+- secrets
+- boss selections
+- procedural effects
+
+Gameplay randomness and cosmetic randomness must use separate streams.
+
+======================================================================
+8. SHOWPIECE MOMENTS
+======================================================================
+
+Each world, major boss, and secret layer should contain at least one
+showpiece moment built from reusable systems.
+
+Possible showpiece categories:
+
+BOSS ENTRANCE
+
+Terrain, audio, light, palette, and glyph behavior transform together.
+
+PHASE TRANSITION
+
+The battle changes material or spatial rules.
+
+SECRET REVEAL
+
+Ordinary terrain becomes a hidden route or a different game layer.
+
+NEW GAME SHIFT
+
+A familiar room behaves differently because the world remembers.
+
+STASH THRESHOLD
+
+The player realizes the visible game is not the whole game.
+
+ITEM AWAKENING
+
+A unique item's Trait Skill changes form or reveals hidden behavior.
+
+SYNERGY TRANSFORMATION
+
+Manual Drop Skill and automatic Trait Skill visibly create a new state.
+
+The showpiece must be:
+
+- mechanically meaningful
+- readable
+- replayable
+- deterministic
+- efficient
+- distinctive
+
+Do not use a full-screen flash and particles as a substitute for event
+design.
+
+======================================================================
+9. EFFECT SCRIPTING
+======================================================================
+
+Create a compact effect-script format.
+
+Example:
+
+{
+  "sequence_id": "boss_phase_shift_01",
+  "duration_ticks": 180,
+  "events": [
+    {
+      "tick": 0,
+      "type": "PALETTE_FADE",
+      "target": "ARENA",
+      "value": "MOON_NIGHT"
+    },
+    {
+      "tick": 20,
+      "type": "GROUND_GLYPH_CYCLE",
+      "target": "FROST_CELLS"
+    },
+    {
+      "tick": 32,
+      "type": "LOCAL_LIGHT",
+      "source": "BOSS_ROOT"
+    },
+    {
+      "tick": 44,
+      "type": "BOSS_POSE",
+      "value": "PHASE_TRANSITION"
+    },
+    {
+      "tick": 60,
+      "type": "AUDIO_CUE",
+      "value": "PHASE_BREAK"
+    },
+    {
+      "tick": 72,
+      "type": "SHOCKWAVE",
+      "value": "SPECTRAL_RING"
+    }
+  ]
+}
+
+The event system must remain data-driven.
+
+Do not hard-code every showpiece into unrelated rendering functions.
+
+======================================================================
+10. COMPACT BOSS ARCHITECTURE
+======================================================================
+
+All bosses should use one shared state-machine engine.
+
+Boss-specific data controls:
+
+- identity
+- body frames
+- movement profile
+- instrument
+- materials
+- attack records
+- projectile families
+- telegraphs
+- contact
+- impact
+- recovery
+- phase rules
+- arena response
+- showpiece sequences
+- loot
+- lore
+- secrets
+
+The engine controls:
+
+- state timing
+- tick progression
+- movement application
+- socket lookup
+- projectile spawning
+- collision
+- damage activation
+- recovery
+- event dispatch
+- rendering layers
+
+Do not create 26 separate boss engines.
+
+Do not create 182 separately coded attack functions when the attack
+stage system can interpret compact records.
+
+Allow rare custom hooks only when necessary.
+
+Track every custom hook and justify the exception.
+
+======================================================================
+11. COMPACT ITEM AND TRAIT ENGINE
+======================================================================
+
+Do not create 233 separate per-frame update functions.
+
+Represent items through:
+
+TRIGGER
++
+CONDITION
++
+TARGETING RULE
++
+ACTION
++
+MATERIAL
++
+VISUAL FAMILY
++
+AUDIO FAMILY
++
+COOLDOWN
++
+SYNERGY TAGS
+
+Typical triggers:
+
+- periodic
+- when struck
+- on dodge
+- on manual fire
+- on contact
+- on kill
+- on wave start
+- on boss recovery
+- on pickup
+- on status reaction
+
+Typical actions:
+
+- spawn projectile
+- create AoE
+- shield
+- retaliate
+- summon
+- modify Drop Skill
+- alter terrain
+- expose secret
+- change economy
+- change targeting
+
+Only genuinely unique items should require custom code.
+
+The unique behavior should come from composition and data whenever
+possible.
+
+======================================================================
+12. PLANNED SCARCITY
+======================================================================
+
+The engine should use explicit budgets, similar to designing for a
+specific cartridge.
+
+Budgets must be profiled and adjustable.
+
+Define budgets for:
+
+- active enemies
+- active bosses
+- active gameplay projectiles
+- active cosmetic particles
+- simultaneous telegraphs
+- persistent AoEs
+- animated terrain cells
+- ground decals
+- dynamic lights
+- audio voices
+- item drops
+- floating labels
+- foreground props
+
+When a budget fills:
+
+GAMEPLAY-CRITICAL CONTENT
+
+Must retain correctness and readability.
+
+COSMETIC CONTENT
+
+May:
+
+- reduce emission
+- combine particles
+- lower update rate
+- use simpler glyphs
+- recycle oldest low-priority effects
+
+Never drop:
+
+- active hitboxes
+- boss telegraphs
+- player Drop Skill projectiles
+- required drops
+- secret clues
+- contact markers
+
+======================================================================
+13. LOAD LIKE A CARTRIDGE
+======================================================================
+
+Use small, intentional loading boundaries.
+
+At startup load only:
+
+- core engine
+- input
+- font and glyph atlas
+- shared UI
+- player essentials
+- lightweight menu data
+
+At world entry load:
+
+- current terrain
+- current chamber family
+- eligible enemies
+- eligible bosses
+- current item art subset
+- current audio bank
+- required secret data
+
+At encounter entry load:
+
+- boss-specific frames
+- projectiles
+- effects
+- music layers
+- arena responses
+
+Unload or release references to assets that are no longer needed.
+
+Do not place every boss, all 233 items, all audio, every concept image,
+and every production report inside the active runtime bundle.
+
+======================================================================
+14. SOURCE VERSUS ROM-LIKE BUILD
+======================================================================
+
+Create two clear products.
+
+DEVELOPMENT SOURCE
+
+Readable, tested, documented, version controlled.
+
+Contains:
+
+- code modules
+- Excel sources
+- visual authorities
+- production PNGs
+- validation
+- provenance
+- debug tools
+
+ROM-LIKE RELEASE BUILD
+
+Compact and purpose-built.
+
+Contains only:
+
+- compiled engine
+- approved DENSE data
+- runtime manifests
+- packed audio
+- required text
+- active migrations
+- approved secrets
+- release metadata
+
+Exclude:
+
+- review sheets
+- rejected images
+- superseded concepts
+- duplicate workbooks
+- audit reports
+- temporary ZIP files
+- obsolete base64 payloads
+- unused constants
+
+The release should feel like a deliberate cartridge image, even though
+the delivery format is a modern web build.
+
+======================================================================
+15. SECRETS LIKE OLD CARTRIDGE GAMES, BUT FAIR
+======================================================================
+
+Use old-game mystery without old-game cruelty.
+
+Secrets may be hidden through:
+
+- repeated symbols
+- unusual terrain glyphs
+- item behavior
+- boss order
+- New Game changes
+- sound cues
+- palette anomalies
+- environmental patterns
+- strange save-state reactions
+- Stash clues
+- inputs that follow an in-world clue
+
+Avoid:
+
+- unknowable one-frame inputs
+- permanent lockouts
+- undocumented random chance with no clue
+- requiring external data mining
+- deleting saves
+- fake corruption that risks real data
+- inaccessible secrets with no recovery path
+
+Secrets should feel legendary after discovery but explainable in
+retrospect.
+
+======================================================================
+16. TINY DETAILS WITH SYSTEMIC VALUE
+======================================================================
+
+Small cartridge-era details should connect to systems.
+
+Examples:
+
+- footprints that indicate movement history
+- item glints that use rarity colors
+- damaged ground that reveals impact material
+- repeated glyphs that hint at secret routes
+- boss residue that foreshadows another arena
+- palette changes that signal New Game memory
+- item rendering changes after Trait Skill mastery
+- music channel changes when Stash is near
+- environmental symbols that update after boss defeat
+
+Do not add detail that consumes performance without improving:
+
+- readability
+- identity
+- lore
+- secrets
+- navigation
+- feedback
+- atmosphere
+
+======================================================================
+17. SCREEN TRANSITIONS
+======================================================================
+
+Use compact but memorable transitions.
+
+Possible techniques:
+
+- glyph dissolve
+- palette collapse
+- character-cell wipe
+- row displacement
+- text-mode iris
+- scanline reveal
+- terrain-to-symbol morph
+- sprite break into particles
+- DENSE frame decomposition
+- staged color remap
+
+Do not use generic CSS fades for every transition.
+
+Use a small transition library with boss, world, and secret variants.
+
+Keep transitions short enough to preserve responsiveness.
+
+======================================================================
+18. AUDIO LIKE A LIMITED CHANNEL SYSTEM
+======================================================================
+
+Design audio with a channel-budget mindset.
+
+Create priority groups:
+
+1. immediate player danger
+2. boss telegraph
+3. player manual Drop Skill
+4. boss release and contact
+5. major Trait Skill
+6. ordinary auto-shots
+7. environment
+8. decorative sounds
+
+Use:
+
+- voice limits
+- duplicate suppression
+- pitch variation
+- material-based sound families
+- layered music channels
+- event-driven stems
+- short reusable samples
+- procedural variation where beneficial
+
+Do not let 200 projectiles create 200 simultaneous impact sounds.
+
+Combine or throttle low-priority repeated sounds.
+
+Preserve audio identity for important attacks.
+
+======================================================================
+19. USER INTERFACE AS A GAME LAYER
+======================================================================
+
+The UI should look like it belongs to the fictional hardware.
+
+Use:
+
+- compact panels
+- glyph-framed windows
+- icon-first communication
+- cartridge-like menus
+- readable color coding
+- limited typography
+- fast transitions
+- no generic browser controls
+- no modern dashboard cards
+- no developer text inside gameplay
+
+The UI may feel like game hardware, archive software, or a hidden
+machine, but must remain readable and accessible.
+
+Stash may intentionally alter the interface language when discovered,
+provided the change remains usable.
+
+======================================================================
+20. CONTROLLED GLITCHES
+======================================================================
+
+Glitch effects may be used for:
+
+- secrets
+- Stash
+- world fractures
+- New Game transitions
+- corrupted entities
+- hidden-layer reveals
+
+All glitches must be deliberate and bounded.
+
+A glitch effect must not:
+
+- obscure required telegraphs
+- imitate a real browser failure without clarification
+- cause seizures
+- corrupt save data
+- make text unreadable for long periods
+- lower frame rate unpredictably
+
+Provide:
+
+- reduce flashing
+- reduce glitch
+- reduce distortion
+- high-readability secret mode
+
+======================================================================
+21. ONE-ZONE CARTRIDGE VERTICAL SLICE
+======================================================================
+
+Before expanding the roster, create one complete ROM-like vertical
+slice.
+
+The slice must include:
+
+- one world
+- one terrain family plus one secondary material
+- chamber progression
+- one intermission
+- one manual Drop Skill
+- three automatic Trait Skills
+- several ordinary enemies
+- one elite
+- one boss
+- one complete boss attack set
+- item drops
+- synergy
+- secret clue
+- secret chamber or hidden encounter
+- New Game change
+- Stash hint
+- deterministic showpiece
+- save and reload
+- configurable visual effects
+- performance stress test
+
+The slice should feel like a small complete cartridge game.
+
+Only after the slice passes should the full 26-boss and 233-item content
+pipeline scale up.
+
+======================================================================
+22. CURRENT AUDIT ACTIONS
+======================================================================
+
+Use the completed KIZUNA lean-engine audit as evidence.
+
+Current known high-priority findings include:
+
+- 640 × 480 fixed logical presentation
+- current PNG atlas approximately 865.6 KB
+- active ASCII drawDense path
+- unpooled projectiles and particles
+- dead rebuildSpatialGrid() allocation
+- Drop Skill manual/automatic firing conflict involving synergyPeriod
+- incomplete workbook coverage
+- unresolved runtime-art format authority
+- visual-authority conflicts
+- need for transactional saves
+
+Do not re-audit these claims as facts unless the source files support
+them.
+
+Verify each one directly before editing.
+
+Prioritize measurements over intuition.
+
+======================================================================
+23. RECOMMENDED IMPLEMENTATION ORDER
+======================================================================
+
+Use this order unless source evidence requires another sequence.
+
+P0: AUTHORITY
+
+- resolve runtime source of truth
+- select visual authorities
+- resolve workbook authority
+- preserve current approved identities
+
+P1: PLAY MODEL
+
+- repair manual Drop Skill firing
+- preserve automatic item and Trait Skill firing
+- separate input ownership
+- test synergy triggers
+
+P1: CORE PERFORMANCE
+
+- pool projectiles
+- pool particles
+- remove or fix dead spatial-grid allocations
+- profile collision
+- cache terrain
+- add fixed budgets
+
+P1: SAVE SECURITY
+
+- transactional save writes
+- schema validation
+- rollback
+- migration tests
+
+P2: ONE-ZONE VERTICAL SLICE
+
+- chamber rhythm
+- detailed ground
+- boss
+- items
+- synergy
+- secret
+- NG1 change
+- Stash hint
+
+P2: VISUAL SPECTACLE SYSTEM
+
+- compact effect scripts
+- palette cycling
+- glyph cycling
+- local lighting
+- transitions
+- showpieces
+
+P3: PIPELINE LOCK
+
+- source PNG to DENSE compilation
+- Excel-to-runtime manifests
+- validation
+- duplicate detection
+
+P4: CONTENT EXPANSION
+
+- approved bosses
+- remaining Excel attacks
+- item production
+- secret content
+- New Game expansion
+
+Do not optimize or scale systems before the core play model is correct.
+
+======================================================================
+24. REQUIRED CARTRIDGE-ERA DESIGN REPORT
+======================================================================
+
+Produce:
+
+1. Fictional KIZUNA hardware specification
+2. Runtime budgets
+3. Core primitive library
+4. Effect-script format
+5. Palette strategy
+6. Glyph strategy
+7. Terrain strategy
+8. Boss state-machine strategy
+9. Item/Trait strategy
+10. Wave data format
+11. Loading-boundary plan
+12. ROM-like release-build plan
+13. Audio channel plan
+14. UI hardware-language plan
+15. Secret presentation plan
+16. Deterministic showpiece plan
+17. One-zone vertical-slice specification
+18. Performance test plan
+19. Memory test plan
+20. Source-versus-release file inventory
+21. Current blockers
+22. Definition of done
+
+Every recommendation must include:
+
+- measured reason
+- expected benefit
+- implementation cost
+- risk
+- rollback
+- validation
+
+======================================================================
+25. FIRST RESPONSE REQUIRED
+======================================================================
+
+Do not modify KIZUNA immediately.
+
+Use the existing audit and inspect the active source.
+
+Return:
+
+1. Current engine architecture
+2. Current virtual-hardware-like constraints
+3. Current largest runtime costs
+4. Current duplicated systems
+5. Current rendering primitives
+6. Current DENSE format
+7. Current terrain cache behavior
+8. Current collision behavior
+9. Current pool usage
+10. Current loading behavior
+11. Current showpiece capabilities
+12. Current transition capabilities
+13. Current audio voice behavior
+14. Current save safety
+15. Proposed cartridge-era virtual hardware
+16. Proposed runtime budgets
+17. Proposed reusable primitive library
+18. Proposed compact effect format
+19. Proposed one-zone ROM-like vertical slice
+20. Exact modifications required
+21. Exact files that remain untouched
+22. Creator decisions required
+
+End with:
+
+KIZUNA CARTRIDGE-ERA ENGINE AUDIT COMPLETE.
+THE ENGINE WILL BE SMALL SO THE GAME CAN FEEL IMPOSSIBLY LARGE.
+AWAITING VERTICAL-SLICE AUTHORIZATION.

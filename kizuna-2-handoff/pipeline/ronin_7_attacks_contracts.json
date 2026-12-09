@@ -1,0 +1,68 @@
+{
+  "schema_version": "3.0.0-kizuna-7-attack-contracts",
+  "boss_id": "ronin",
+  "display_name": "Ronin",
+  "theme_summary": "Severed Horizon — Iaijutsu Draw Cuts, Staggered Windslashes, Shuriken Cone, Caltrops & Yumi Bow",
+  "energy_accumulation_matrix": {
+    "energy_theme": "Iaijutsu Scabbard Tension Sparks (#ffffff / #ef4444) + Razor Vacuum Windpressure (#99f6e4) + Yumi Bowstring Draw (#fde047)",
+    "primary_sockets": [
+      "SCABBARD_MOUTH",
+      "KATANA_TIP",
+      "THROW_HAND",
+      "BOW_NOCK"
+    ],
+    "causal_rules": {
+      "A01": "Low iaijutsu crouch builds metallic tension at SCABBARD_MOUTH (F01-F05) -> explosive forward dash & horizontal steel cut.",
+      "A02": "Two-handed katana draw gathers compressed wind-shear along KATANA_TIP (F01-F05) -> horizontal slash releases crescent wind blade + parallel floor wake.",
+      "A03": "3 distinct sword swings separated by 0.5s launch 3 non-overlapping staggered windslash blades.",
+      "A04": "Left THROW_HAND draws 3 steel shurikens at cone apex (F01-F05) -> throws in an ice-cream cone widening toward player.",
+      "A05": "3-stage Iaijutsu dash combo with mandatory 1.0s poise rests between cuts.",
+      "A06": "Underhand toss scatters 3 caltrop spike traps onto 2.0s warning rings (4s slow + bleed).",
+      "A07": "5-6s Yumi longbow draw builds glowing crimson arrowhead tension at BOW_NOCK -> supersonic linear arrow down fair OHK lane."
+    }
+  },
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "name": "Iaijutsu Dash Slash",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Telegraphed close-range lunge slash."
+    },
+    {
+      "attack_id": "A02",
+      "name": "Windslash Wave",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Slashes air to launch a single crescent windslash projectile."
+    },
+    {
+      "attack_id": "A03",
+      "name": "3 Staggered Windslashes (0.5s Apart)",
+      "category": "ENERGY",
+      "spreadsheet_rule": "3 rapid windslashes separated by 0.5s so they never overlap."
+    },
+    {
+      "attack_id": "A04",
+      "name": "3 Shuriken Ice-Cream Cone",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Throws 3 shurikens in an ice-cream cone formation with apex at Ronin."
+    },
+    {
+      "attack_id": "A05",
+      "name": "3-Dash Iaijutsu Combo (1s Poise Rests)",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Dashes and cuts 3 times with a clear 1s rest between each dash."
+    },
+    {
+      "attack_id": "A06",
+      "name": "Caltrop Spike Traps (4s Slow + DoT)",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Throws caltrop spikes on ground: 2s warning -> 4s spikes that slow and damage."
+    },
+    {
+      "attack_id": "A07",
+      "name": "Samurai Yumi Longbow Piercing Arrow (OHK)",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Pulls out a bow: 5-6s aim windup -> supersonic arrow down thin fair OHK corridor."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "fontFamily": "DejaVu Sans Mono",
+  "fontStyle": "Bold",
+  "fontFile": "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+  "fontSha256": "2964f6dac8e6e9d71613928340f17bf868e9ea51692cca333c79e74962f02233",
+  "fullBossFontSizePx": 14,
+  "fullBossCellWidthPx": 9,
+  "fullBossCellHeightPx": 15,
+  "fullBossAscentPx": 13,
+  "fullBossDescentPx": 4,
+  "fullBossBaselineOffsetPx": 13,
+  "fullBossAtGlyphBbox": [
+    0,
+    3,
+    8,
+    15
+  ],
+  "closeupFontSizePx": 20,
+  "closeupCellWidthPx": 13,
+  "closeupCellHeightPx": 20
+}

@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.2.0-kizuna-attack-validation",
+  "generated_at": "2026-12-07T00:40:40.995Z",
+  "attack_id": "A01",
+  "attack_name": "Frost Bolt",
+  "classification": "CREATOR_VISUAL_REPAIR_REQUIRED",
+  "creator_approval_status": "CREATOR_VISUAL_REPAIR_REQUIRED",
+  "single_projectile_ownership": {
+    "canonicalProjectileAvailable": true,
+    "allowLegacyFallback": false,
+    "canonical_projectile_entity": "FROST_A01_BOLT",
+    "collision_owner": "FROST_A01_BOLT",
+    "damage_owner": "FROST_A01_BOLT",
+    "status_effect_owner": "FROST_A01_BOLT",
+    "allow_legacy_fallback": false,
+    "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+  },
+  "prior_regression_record": "FROST_A01_STATIC_BODY_REGRESSION",
+  "bounds_all_passed": true,
+  "coverage_audit_f07": {
+    "coverage_pct": 94.1,
+    "ok_elements": 16,
+    "required_elements": 17,
+    "verdict": "PARTIAL_COVERAGE_POSE_SHIFT",
+    "exception_element": "frost_right_arm_bracer",
+    "cause": "CALCULATION_MISMATCH_AND_POSE_SHIFT"
+  },
+  "visible_body_motion_gate": {
+    "rig_motion_verdict": "PASS_RIG_MOTION",
+    "visible_ascii_body_motion_verdict": "PASS_VISIBLE_ASCII_BODY_MOTION",
+    "thresholds": {
+      "distinct_body_frames": {
+        "actual": 16,
+        "total": 16,
+        "min_required": 5,
+        "pass": true
+      },
+      "load_peak_body_diff_pct": {
+        "actual": 71.4,
+        "min_required": 8,
+        "pass": true
+      },
+      "overall_max_body_diff_pct": {
+        "actual": 80.2,
+        "min_required": 8,
+        "pass": true
+      },
+      "staff_tip_travel_px": {
+        "actual": 73.7,
+        "min_required": 8,
+        "pass": true
+      },
+      "casting_hand_L_travel_px": {
+        "actual": 80.5,
+        "min_required": 4,
+        "pass": true
+      },
+      "free_hand_R_travel_px": {
+        "actual": 97,
+        "min_required": 4,
+        "pass": true
+      },
+      "shoulder_L_travel_px": {
+        "actual": 32.4,
+        "min_required": 4,
+        "pass": true
+      },
+      "elbow_L_travel_px": {
+        "actual": 48.6,
+        "min_required": 4,
+        "pass": true
+      },
+      "chest_torso_travel_px": {
+        "actual": 59.9,
+        "min_required": 4,
+        "pass": true
+      },
+      "cape_tip_travel_px": {
+        "actual": 107.2,
+        "min_required": 4,
+        "pass": true
+      },
+      "recoil_backward_pull_px": {
+        "actual": 53.6,
+        "min_required": 8,
+        "pass": true
+      },
+      "recovery_return_to_f0_px": {
+        "actual": 3.9,
+        "max_allowed": 8,
+        "pass": true
+      }
+    }
+  },
+  "temporal_stability": {
+    "threshold_pct": 85,
+    "min_unchanged_retention_pct": 95.12,
+    "avg_unchanged_retention_pct": 99.34,
+    "avg_moving_cells_per_frame": 1137,
+    "min_base_character_preserved_pct": 94.9,
+    "pass": true
+  },
+  "projectile_temporal_stability": {
+    "min_threshold_pct": 90,
+    "target_threshold_pct": 95,
+    "critical_threshold_pct": 97,
+    "min_unchanged_retention_pct": 99.53,
+    "avg_unchanged_retention_pct": 99.81,
+    "min_critical_core_retention_pct": 99.22,
+    "avg_moving_cells_per_frame": 84,
+    "pass": true
+  },
+  "release_socket_alignment": {
+    "release_frame": 7,
+    "release_socket": "STAFF_TIP",
+    "socket_3d_error_world_units": 0,
+    "projected_pre_snap_error_px": 0,
+    "snapped_socket_pixel": [
+      289,
+      80
+    ],
+    "snapped_projectile_origin": [
+      289,
+      80
+    ],
+    "same_snapped_integer_pixel": true,
+    "pass": true
+  },
+  "motion_tests": {
+    "BODY_ONLY_TEST": {
+      "pass": false,
+      "verdict": "PASS_VISIBLE_ASCII_BODY_MOTION",
+      "evidence": "16 distinct body frames (F00..F15, 71.4% diff at F05 load peak, 80.2% max diff at F09, 73.7px STAFF_TIP travel, 80.5px casting hand travel, -53.6px recoil, 3.9px neutral return) rendered with energy/telegraph/proj/sockets OFF"
+    },
+    "ENERGY_ONLY_TEST": {
+      "pass": true,
+      "evidence": "Ordered 10-node chain chest_core -> ... -> STAFF_TIP activates progressively frames 1..7 with zero full-silhouette outline glow"
+    },
+    "TELEGRAPH_ONLY_TEST": {
+      "pass": true,
+      "evidence": "4-state narrow linear Frost floor corridor (WARNING/LOCKED/ACTIVE/EXPIRED), zero large circle or debug label"
+    },
+    "PROJECTILE_ACTIVE_ONLY_TEST": {
+      "pass": true,
+      "evidence": "12-part sculpted crystalline lance released strictly at Frame 7 (STAFF_TIP delta <= 0.25px), 1 canonical entity, 0 legacy fallbacks"
+    },
+    "COMPOSITE_TEST": {
+      "pass": true,
+      "evidence": "Continuous causal chain: Intent -> Formation -> Load -> Commit -> Release -> Travel -> Puncture Contact -> Crystal Crack Impact -> Rime Residue -> Recovery"
+    },
+    "GAMEPLAY_SCALE_TEST": {
+      "pass": true,
+      "evidence": "Heavy combat render budget p95=1.24ms <= 8ms"
+    }
+  },
+  "runtime_sha256": "19d5decc1786d114d73c824554a6a904821cb97044999c0b490772d4f324651f"
+}

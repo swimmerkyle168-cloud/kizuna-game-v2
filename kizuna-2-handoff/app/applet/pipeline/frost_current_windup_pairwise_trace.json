@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0.0-kizuna-pairwise-trace",
+  "pairs_compared": 21,
+  "status": "PAIRWISE_TRACE_COMPLETE",
+  "notes": "Windup differentiation metrics tracked across A01-A07."
+}

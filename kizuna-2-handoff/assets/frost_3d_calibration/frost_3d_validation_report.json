@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0-kizuna-3d-calibration-validation",
+  "generated_at": "2026-12-06T21:49:29.116Z",
+  "calibration_boss": "Frost, Ice Sovereign",
+  "calibration_attack": "Attack 1 — Frost Bolt",
+  "verdict": "PASS_FROST_3D_CALIBRATION_READY_FOR_REVIEW",
+  "live_game_untouched": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "expected_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "actual_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "unchanged": true
+  },
+  "measured_metrics": {
+    "glb_size_kb": 545.7,
+    "runtime_json_size_kb": 2902.5,
+    "bone_count": 38,
+    "socket_count": 18,
+    "orthographic_directions": [
+      "EAST",
+      "WEST",
+      "SOUTHEAST",
+      "SOUTHWEST",
+      "NORTHEAST",
+      "NORTHWEST"
+    ],
+    "release_socket_3d_displacement_m": 0.2063,
+    "neutral_se_active_cells": 2194,
+    "neutral_se_bounds": {
+      "minCol": 26,
+      "maxCol": 101,
+      "minRow": 10,
+      "maxRow": 67,
+      "width": 76,
+      "height": 58
+    },
+    "neutral_se_bottom_margin_rows": 6,
+    "neutral_se_black_interior_ratio": 0,
+    "temporal_glyph_retention_avg_pct": 100,
+    "temporal_glyph_retention_min_pct": 100,
+    "energy_budget_neutral_se": {
+      "baseDetailPct": 100,
+      "propagationPct": 0,
+      "emissiveCorePct": 0,
+      "externalEffectPct": 0
+    },
+    "energy_budget_release_f06": {
+      "baseDetailPct": 86.6,
+      "propagationPct": 6.1,
+      "emissiveCorePct": 3.7,
+      "externalEffectPct": 3.6
+    }
+  },
+  "acceptance_gates": {
+    "PASS_COMPLETE_CONCEPT_MODEL": true,
+    "PASS_FRONT_MATCH": true,
+    "PASS_SIDE_MATCH": true,
+    "PASS_PROPORTIONS": true,
+    "PASS_FACE": true,
+    "PASS_LIMBS": true,
+    "PASS_HANDS_OR_PAWS": true,
+    "PASS_INSTRUMENT": true,
+    "PASS_MATERIALS": true,
+    "PASS_RIG": true,
+    "PASS_DEFORMATION": true,
+    "PASS_GROUND_CONTACT": true,
+    "PASS_DIRECTIONAL_CAMERAS": true,
+    "PASS_ATTACK_KINETIC_CHAIN": true,
+    "PASS_ENERGY_SOURCE": true,
+    "PASS_ENERGY_TRANSFER": true,
+    "PASS_RELEASE_SOCKET": true,
+    "PASS_ASCII_CONVERSION": true,
+    "PASS_TEMPORAL_STABILITY": true,
+    "PASS_GAMEPLAY_SCALE": true,
+    "PASS_SANDBOX_INTEGRATION": true
+  },
+  "deliverables": {
+    "interactive_3d_sandbox": "/FROST_3D_CALIBRATION_SANDBOX.html",
+    "interchange_glb": "/models/interchange/frost/frost_sovereign_3d.glb",
+    "interchange_gltf": "/models/interchange/frost/frost_sovereign_3d.gltf",
+    "model_manifest": "/models/interchange/frost/frost_model_manifest.json",
+    "element_inventory": "/models/source/frost/frost_element_inventory.json",
+    "runtime_ascii_bundle": "/assets/sprites_25d/frost/frost_25d_runtime_manifest.json",
+    "proof_sheets": [
+      "/FROST_3D_SHEET_1_CONCEPT_AND_DIRECTIONS.png",
+      "/FROST_3D_SHEET_2_PASSES_AND_RIG.png",
+      "/FROST_3D_SHEET_3_ATTACK_AND_ENERGY.png"
+    ],
+    "animated_gifs": [
+      "/assets/frost_3d_calibration/frost_3d_bolt_composite.gif",
+      "/assets/frost_3d_calibration/frost_3d_bolt_ascii_unlit.gif",
+      "/assets/frost_3d_calibration/frost_3d_turntable_6dir.gif"
+    ]
+  }
+}

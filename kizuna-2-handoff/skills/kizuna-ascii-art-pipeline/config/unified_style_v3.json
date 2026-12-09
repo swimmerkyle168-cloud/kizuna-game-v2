@@ -1,0 +1,103 @@
+{
+  "schema_version": "4.0.0",
+  "style_name": "KIZUNA Source-Driven Internal Energy Lighting & Pure-ASCII Pipeline",
+  "purpose": "Single unified art-direction and lighting skill so every boss, player (Sev), enemy, projectile, prop, and arena element looks crafted for ONE cohesive game—detailed base art first, source-driven internal energy second, zero uniform silhouette outlines.",
+  "grid_contract": {
+    "boss_fullbody": { "w": 128, "h": 74, "cell_aspect_ratio": 0.60 },
+    "player_sev": { "w": 72, "h": 48, "cell_aspect_ratio": 0.60 },
+    "projectile_large": { "w": 32, "h": 20, "cell_aspect_ratio": 0.60 },
+    "projectile_small": { "w": 18, "h": 12, "cell_aspect_ratio": 0.60 },
+    "font_family": "JetBrains Mono",
+    "font_weight": "bold",
+    "void_background_hex": "#050608",
+    "pixel_underlay_alpha": 0.0
+  },
+  "visual_budget_targets": {
+    "base_character_detail_pct": [70, 85],
+    "energy_propagation_pct": [10, 20],
+    "bright_emissive_core_pct": [2, 5],
+    "external_glow_particles_pct": [3, 10],
+    "idle_exterior_energy_outline_pct": [15, 35],
+    "uniform_silhouette_outline_allowed": false,
+    "permanent_ground_ellipse_allowed": false
+  },
+  "base_art_lighting": {
+    "global_key_light_dir": [-0.42, -0.78],
+    "global_key_light_tint": "#dce8ff",
+    "global_key_strength": 0.22,
+    "shadow_floor_luma": 24,
+    "midtone_ceiling_luma": 182,
+    "interior_detail_highlight_luma": 216,
+    "highpass_detail_radius": 2,
+    "highpass_detail_gain": 1.32,
+    "chroma_boost_base": 1.24,
+    "must_pass_without_energy": true
+  },
+  "four_band_energy_palette_rules": {
+    "CORE": {
+      "role": "Hottest source cells (2-5% of figure)",
+      "min_cluster_size": 2,
+      "glyphs": ["@", "%", "#", "*"],
+      "luma_range": [232, 255]
+    },
+    "ACTIVE_ENERGY": {
+      "role": "Connected conduits, runes, facets, weapon edges propagating from source",
+      "min_cluster_size": 3,
+      "preserve_base_glyph_where_directional": true,
+      "luma_range": [185, 232]
+    },
+    "REFLECTED_LIGHT": {
+      "role": "Lower-value, lower-saturation energy bounce mixed with underlying material hue",
+      "preserve_base_glyph": true,
+      "max_energy_mix_ratio": 0.45,
+      "luma_boost_max": 58
+    },
+    "DISSIPATION": {
+      "role": "Sparse muted particles/fading cells near emitters or attack dissipation",
+      "glyphs": [".", ":", "'", "`", "~", "*"],
+      "luma_range": [72, 145]
+    }
+  },
+  "material_responses": {
+    "METAL":    { "reflect_gain": 1.25, "falloff_exp": 2.4, "hue_preserve": 0.58, "specular_sharpness": 1.5, "glyph_upgrade": true,  "breakup": 0.05 },
+    "CRYSTAL":  { "reflect_gain": 1.35, "falloff_exp": 1.6, "hue_preserve": 0.55, "specular_sharpness": 1.4, "glyph_upgrade": true,  "breakup": 0.08 },
+    "CLOTH":    { "reflect_gain": 0.55, "falloff_exp": 1.35,"hue_preserve": 0.78, "specular_sharpness": 0.5, "glyph_upgrade": false, "breakup": 0.12 },
+    "FUR":      { "reflect_gain": 0.62, "falloff_exp": 1.75,"hue_preserve": 0.76, "specular_sharpness": 0.7, "glyph_upgrade": false, "breakup": 0.42 },
+    "WOOD":     { "reflect_gain": 0.45, "falloff_exp": 2.0, "hue_preserve": 0.84, "specular_sharpness": 0.6, "glyph_upgrade": false, "breakup": 0.18 },
+    "STONE":    { "reflect_gain": 0.50, "falloff_exp": 2.2, "hue_preserve": 0.82, "specular_sharpness": 1.1, "glyph_upgrade": false, "breakup": 0.30 },
+    "SKIN":     { "reflect_gain": 0.42, "falloff_exp": 1.9, "hue_preserve": 0.86, "specular_sharpness": 0.5, "glyph_upgrade": false, "breakup": 0.05 },
+    "SPECTRAL": { "reflect_gain": 0.95, "falloff_exp": 1.5, "hue_preserve": 0.62, "specular_sharpness": 1.0, "glyph_upgrade": false, "breakup": 0.35 }
+  },
+  "attack_stages": [
+    "IDLE",
+    "INTENT",
+    "FORMATION",
+    "LOAD",
+    "RELEASE",
+    "TRAVEL",
+    "CONTACT",
+    "IMPACT",
+    "RECOVERY",
+    "DISSIPATION"
+  ],
+  "quality_gates": {
+    "PASS_COMPLETE_CONCEPT_COVERAGE": true,
+    "PASS_FULL_BOUNDS": true,
+    "PASS_NEGATIVE_SPACE": true,
+    "PASS_HORIZONTAL_BAND_LIMIT": { "max_regional_pct": 45 },
+    "PASS_BASE_ART_INDEPENDENT": { "min_base_luma_p85": 110, "min_contrast_ratio": 4.2 },
+    "PASS_SOURCE_DRIVEN_ENERGY": {
+      "max_idle_exterior_outline_pct": 35,
+      "min_base_character_detail_pct": 70,
+      "max_base_character_detail_pct": 85,
+      "min_energy_propagation_pct": 10,
+      "max_energy_propagation_pct": 20,
+      "min_emissive_core_pct": 2,
+      "max_emissive_core_pct": 5,
+      "min_external_glow_particles_pct": 3,
+      "max_external_glow_particles_pct": 10,
+      "max_isolated_high_value_speckles": 3,
+      "min_base_glyph_preservation_pct": 85
+    }
+  }
+}

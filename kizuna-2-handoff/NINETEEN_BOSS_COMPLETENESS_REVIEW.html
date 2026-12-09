@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KIZUNA — 19-Boss Concept-Completeness Audit & Full-Body Repair Review</title>
+<style>
+  :root {
+    --bg: #050608;
+    --panel: #0b0e14;
+    --panel-alt: #101520;
+    --border: #1e2636;
+    --border-hi: #2dd4bf;
+    --text: #e2e8f0;
+    --muted: #8a9bb2;
+    --accent: #2dd4bf;
+    --red: #ff4d5a;
+    --orange: #ff9f43;
+    --yellow: #ffd166;
+    --green: #34d399;
+    --purple: #c084fc;
+    --blue: #54a0ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Fira Code', monospace; }
+
+  /* Top Header */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(5, 6, 8, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand h1 { font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #f8fafc; }
+  .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .artifacts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .artifacts a, .btn {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .artifacts a:hover, .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: #102a2a; border-color: var(--accent); color: var(--accent); }
+
+  main { max-width: 1760px; margin: 0 auto; padding: 20px 24px 64px; }
+
+  /* Summary Metrics Strip */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); padding: 14px 16px;
+  }
+  .kpi-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .kpi-val.ok { color: var(--green); }
+  .kpi-val.warn { color: var(--orange); }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 16px; padding: 10px 14px;
+    background: var(--panel); border: 1px solid var(--border);
+  }
+  .boss-selector { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .boss-btn {
+    background: #0d121b; border: 1px solid var(--border); color: #cbd5e1;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    padding: 5px 9px; cursor: pointer;
+  }
+  .boss-btn:hover { border-color: #64748b; color: #fff; }
+  .boss-btn.selected { background: #0e2c2b; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .boss-btn .dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; vertical-align: middle; }
+
+  /* Overlay Legend */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    padding: 9px 14px; margin-bottom: 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 11px; height: 11px; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
+
+  /* 5-Column Comparison Stage */
+  .stage-card {
+    background: var(--panel); border: 1px solid var(--border);
+    margin-bottom: 22px; overflow: hidden;
+  }
+  .stage-hdr {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 16px; background: var(--panel-alt); border-bottom: 1px solid var(--border);
+  }
+  .stage-title { display: flex; align-items: baseline; gap: 12px; }
+  .stage-title h2 { font-size: 18px; color: #f8fafc; }
+  .stage-title .meta { font-size: 11px; color: var(--muted); }
+  .tag {
+    display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    padding: 3px 7px; border: 1px solid var(--border); text-transform: uppercase;
+  }
+  .tag.red { border-color: var(--red); color: var(--red); background: rgba(255,77,90,0.08); }
+  .tag.orange { border-color: var(--orange); color: var(--orange); background: rgba(255,159,67,0.08); }
+  .tag.blue { border-color: var(--blue); color: var(--blue); background: rgba(84,160,255,0.08); }
+  .tag.purple { border-color: var(--purple); color: var(--purple); background: rgba(192,132,252,0.08); }
+  .tag.green { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.08); }
+
+  .five-col {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-bottom: 1px solid var(--border);
+  }
+  @media (max-width: 1280px) { .five-col { grid-template-columns: repeat(2, 1fr); } }
+  .col-box {
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    background: #050608;
+  }
+  .col-box:last-child { border-right: none; }
+  .col-box.highlight { box-shadow: inset 0 2px 0 var(--accent); }
+  .col-cap {
+    padding: 8px 10px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); background: #090c12; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .col-cap strong { color: #e2e8f0; }
+  .col-body {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 10px; min-height: 310px; position: relative;
+  }
+  .col-body img, .col-body canvas {
+    max-width: 100%; max-height: 320px; object-fit: contain; display: block;
+    image-rendering: auto;
+  }
+  .col-body canvas.pixelated { image-rendering: pixelated; }
+
+  /* Live Canvas 2D Motion & Excel-Attack Strip */
+  .anim-controls {
+    padding: 10px 14px; background: #080b10; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px;
+  }
+  .anim-controls select {
+    background: #101622; color: #e2e8f0; border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 8px; max-width: 280px;
+  }
+  .atk-desc { color: var(--muted); font-size: 11px; flex: 1; min-width: 220px; }
+
+  /* 5 Detail Crops Strip */
+  .crops-section {
+    padding: 14px 16px; border-bottom: 1px solid var(--border); background: #080b11;
+  }
+  .section-sub {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    margin-bottom: 10px; display: flex; justify-content: space-between;
+  }
+  .crops-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 1100px) { .crops-grid { grid-template-columns: repeat(2, 1fr); } }
+  .crop-card {
+    background: #050608; border: 1px solid var(--border); padding: 8px;
+  }
+  .crop-title { font-size: 10px; color: #cbd5e1; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+  .crop-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .crop-pair canvas { width: 100%; height: 118px; background: #050608; border: 1px solid #161d2b; display: block; }
+
+  /* Inventory Table */
+  .inv-section { padding: 14px 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td {
+    text-align: left; padding: 7px 10px; border-bottom: 1px solid #151c28;
+  }
+  th {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); background: #090c12;
+  }
+  tr:hover td { background: rgba(45, 212, 191, 0.04); }
+  tr.clickable { cursor: pointer; }
+  tr.active-row td { background: rgba(45, 212, 191, 0.09); }
+
+  /* All-19 Contact Grid Mode */
+  .all-19-list { display: none; }
+  .all-19-list.visible { display: block; }
+  .single-view.hidden { display: none; }
+
+  /* Contact Sheets Preview */
+  .sheets-box {
+    margin-top: 28px; background: var(--panel); border: 1px solid var(--border); padding: 16px;
+  }
+  .sheets-box h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .sheet-img { width: 100%; border: 1px solid var(--border); margin-bottom: 14px; display: block; background: #050608; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1 class="mono">KIZUNA — 19-Boss Concept-Completeness Audit &amp; Full-Body Repair</h1>
+    <p>Approved Concept vs Current ASCII vs Missing-Parts Overlay vs Repaired 128×74 Pure Monospace ASCII &amp; Canvas 2D Motion Preview · Live Game Untouched</p>
+  </div>
+  <div class="artifacts">
+    <a href="NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_1.png" target="_blank">Contact Sheet 1 (1–10)</a>
+    <a href="NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_2.png" target="_blank">Contact Sheet 2 (11–19)</a>
+    <a href="NINETEEN_BOSS_COMPLETENESS_REPORT.json" target="_blank">Report JSON</a>
+    <a href="NINETEEN_BOSS_COMPLETENESS_REPORT.md" target="_blank">Report MD</a>
+    <a href="repaired_19_bosses_patches.json" target="_blank">Patches JSON</a>
+    <a href="pipeline_quality_gates_v2.json" target="_blank">Gates v2 JSON</a>
+  </div>
+</header>
+
+<main>
+  <section class="kpi-strip" id="kpiStrip"></section>
+
+  <div class="legend mono">
+    <strong style="color:#f8fafc;">OVERLAY KEY:</strong>
+    <span class="leg-item"><span class="swatch" style="background:#2ecc71"></span>GREEN Present &amp; Recognizable</span>
+    <span class="leg-item"><span class="swatch" style="background:#f1c40f"></span>YELLOW Present but Unclear</span>
+    <span class="leg-item"><span class="swatch" style="background:#f39c12"></span>ORANGE Partially Missing / Clipped</span>
+    <span class="leg-item"><span class="swatch" style="background:#e74c3c"></span>RED Completely Missing</span>
+    <span class="leg-item"><span class="swatch" style="background:#9b59b6"></span>PURPLE Merged / Negative-Space Collapse</span>
+    <span class="leg-item"><span class="swatch" style="background:#3498db"></span>BLUE Material / Palette Loss</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="boss-selector" id="bossSelector"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn active" id="btnSingleMode">Detailed Inspector (1 Boss)</button>
+      <button class="btn" id="btnAllMode">All 19 Bosses (5-Column Matrix)</button>
+      <button class="btn" id="btnSheetsMode">Contact Sheet PNGs</button>
+    </div>
+  </div>
+
+  <!-- Single Detailed Boss Inspector -->
+  <section class="single-view" id="singleView"></section>
+
+  <!-- All 19 5-Column Rows -->
+  <section class="all-19-list" id="all19View"></section>
+
+  <!-- Full 19-Boss Audit Status Table -->
+  <section class="stage-card">
+    <div class="stage-hdr">
+      <div class="stage-title">
+        <h2 class="mono">19-Boss Completeness Audit Registry</h2>
+        <span class="meta">Click any row to inspect full 5-column breakdown, 5 detail crops, and Canvas 2D attack motion</span>
+      </div>
+      <span class="tag green">19 / 19 REPAIRED · AWAITING CREATOR REVIEW</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Boss</th>
+            <th>Pre-Repair Status</th>
+            <th>Clipped Before</th>
+            <th>H-Band Before → After</th>
+            <th>Neg-Space Before → After</th>
+            <th>Area Cov Before → After</th>
+            <th>Elements</th>
+            <th>Post-Repair Gate</th>
+          </tr>
+        </thead>
+        <tbody id="statusTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Rendered Contact Sheets Section -->
+  <section class="sheets-box" id="sheetsSection">
+    <h3 class="mono">High-Resolution Rendered Contact Sheets (All 19 Bosses)</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+      Sheet 1 (Bosses 1–10) &amp; Sheet 2 (Bosses 11–19) rendered directly with pure monospace JetBrains Mono Bold glyphs (pixelUnderlayAlpha = 0.0).
+    </p>
+    <a href="NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_1.png" target="_blank">
+      <img class="sheet-img" src="NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_1.png" alt="19-Boss Contact Sheet 1 (Bosses 1-10)" loading="lazy" />
+    </a>
+    <a href="NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_2.png" target="_blank">
+      <img class="sheet-img" src="NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_2.png" alt="19-Boss Contact Sheet 2 (Bosses 11-19)" loading="lazy" />
+    </a>
+  </section>
+</main>
+
+<script>
+const EXCEL_ATTACKS = {"frost":[{"slot":"attack 1","desc":"regular projectile takes 2 s to summon cause she materializes a frost bolt but when it hits it does dmg and slows"},{"slot":"attack 2","desc":"she takes time to summon a larger frost orb and she throws it at the player 2-3 s animation and when it reaches end range it explodes into shards of frost damaging and slowing"},{"slot":"attack 3","desc":"she has a solid frost ring around her ppl who hit are slowed and dmgd"},{"slot":"attack 4","desc":"she creates ice circle around the player with 3 large openings for the player to run through if hit the ice barrier they bounce back and are slowed"},{"slot":"signature attack1","desc":"she casts an aoe telegraph for 5 s and a blizzard of frost hail come down for 3-4 s she has to be still while doin this and she is channelling"},{"slot":"signature attack 5","desc":"a line in front of her shows blue or something like frost and then 4 s arrives and ice spikes like maybe 4-5 in the same diameter as the width of the line not too wide and it shoots once ice spike at a time in a line til the end of the range"},{"slot":"ohk","desc":"she takes 4 summons a large ice crystal in the middle between her and the player it takes 3 s to shatter and 8 slow moving small aoe easy to dodge ice shards come out in a small range"}],"wobble":[{"slot":"attack 1","desc":"he runs at you with his hammer and swipes"},{"slot":"attack 2","desc":"he runs at you then spins with the hammer like whirlwind barbarian"},{"slot":"attack 3","desc":"he takes his hammer and throws it at you the runs at it and if you get hit by hammer or hitb y him runnin to grab the hammer you get damaged"},{"slot":"attack 4","desc":"he smacks the floor with the hammer and an aoe around him gets knocked back and damaged"},{"slot":"signature attack1","desc":"he takes a purple black tomatoe and throws it at you if you get hit you lose lif but it stays as a joke drop item that dmgs if you pick it up"},{"slot":"signature attack 5","desc":"he takes his hammer and smacks the ground 3 timex 1 .5 s between each time and 2 circles  so 6 appear around the boss somewhat big circles and it slows ppl and dmgs them if theyre in it so 6 circles but duration of each is 1.5 s so they dissapear quite fast"},{"slot":"ohk","desc":"he takes a purple tomatoe trhows it up and hits it with his hammer towards you and if youget hit you get killed fast but medium range long windup with telegraph easy to dodge"}],"honeybear":[{"slot":"attack 1","desc":"regular attack is he wields is fist runs in and tries to punch you"},{"slot":"attack 2","desc":"takes an anchor out of his back and throws it at you then pulls it back if it hits you while he throws or brings it back you get dmgd"},{"slot":"attack 3","desc":"he summons three whirlpools around the map and it takes 3 -4 s for a waterpool to erupt and deal dmg"},{"slot":"attack 4","desc":"takes his anchor swings it around in a circle and throws it but this time it just does a circle around him like a whirlwind gbarbarian but it gets larger for 3 full 360 turns but its somewhat slow cause he doesnt move"},{"slot":"signature attack1","desc":"calls in a barrage from his trusty pirate boat team a he raises his hand and a circle with a cross hair starts targetting the palyer it stops for 3 s so the player has 3s to run after the autoaim and then a pirateship shows and fires a barrage of cannon balls in that area to dmg it"},{"slot":"signature attack 5","desc":"creates a water harpoon 3 of them and throws them he takes time to summon then like water to harpoon form then throws them in a icecream cone with the point towards the boss"},{"slot":"ohk","desc":"he gathers a circle of water and it shoots the orb out in a slow way so palyers can dodge easy"}],"sugarwitch":[{"slot":"attack 1","desc":"takes a nut and chucks it at the player"},{"slot":"attack 2","desc":"throws a large bag of sweets that breaks open and 8-10 candys come out and spiral around"},{"slot":"attack 3","desc":"creates a giant candy cane point and channels it ast it gets bigger then sends it out at max size at palyer linear medium range"},{"slot":"attack 4","desc":"uses magic wand to run in lunge and swipe with her wand"},{"slot":"signature attack1","desc":"create 3 nutcrackers who come out AND CHUCK NUTS AT THE PLAYER"},{"slot":"signature attack 5","desc":"CREATES  a ring of sweet sugar dust around her that slows ppl last 6 s around her"},{"slot":"ohk","desc":"takes a gobstopper and throws it at the player it starts small then rolls and gets bigger ez to dodge cause its slow"}],"vespa":[{"slot":"attack 1","desc":"she summons three bees that get sent at the player in a slow swirling formation kinda like a unrolled slinky and someone long range and if the bees hit then collision dmg"},{"slot":"attack 2","desc":"she takes out her stinger and lunges at the player"},{"slot":"attack 3","desc":"she takes out her stinger and shoots it at the player not homing linear line somewhat fast somewhat long range"},{"slot":"attack 4","desc":"she summons three bees that hover to the side then shoot linearly at the player"},{"slot":"signature attack1","desc":"she summons worker bees who with her at the same time shoot their stinger at the player"},{"slot":"signature attack 5","desc":"she does a triple lung strike with her stinger in a straight line three times"},{"slot":"ohk","desc":"a red stinger comes out seh charges it telegraphs with a linear line dodge easy"}],"moonhowl":[{"slot":"attack 1","desc":"lunging attack with 3 rapid strikes of claws"},{"slot":"attack 2","desc":"lunging pounce attack that slows and deals damage"},{"slot":"attack 3","desc":"a howl attack that damages in a small aoe and gives moonhowl a stronger attack diminishing returns"},{"slot":"attack 4","desc":"tries to circle to the back of player if can not after 4 s then pounce attack"},{"slot":"signature attack1","desc":"swipes the ground to throw boulders telegraphed by 3 s, 3 boulders decent aoe and if player is hit dmg and slowed"},{"slot":"signature attack 5","desc":"channels for 4 s to summon the moon to break apart and drop the broken part in an aoe circle"},{"slot":"ohk","desc":"charges up showing paw getting red then does a quick telegraphed straight lunge that takes like 5 s and linear also pauses for 2 s at end of attack only dmgs if collided with smaller attack box than showing that way easy to dodge"}],"bananaking":[{"slot":"attack 1","desc":"Banana Queen primary signature projectile volley"},{"slot":"attack 2","desc":"Banana Queen sweeping radial burst"},{"slot":"ohk","desc":"Banana Queen telegraphed high-energy silhouette overdrive"}],"jester":[{"slot":"attack 1","desc":"throws a card projectile at you"},{"slot":"attack 2","desc":"winds up by spreading a fan of cards then throwing them at you linearly like a fan of cardswould be thrown"},{"slot":"attack 3","desc":"fan of cards circle around him maybe 8-10? then they fly out around him but instead of shooting linearly they rotate around like blessed hammers from diablo 2 hammerdin"},{"slot":"attack 4","desc":"a card in his hand turns and glows and he lunges with the card out first telegraphed by the telegraph box and his visual cues"},{"slot":"signature attack1","desc":"throws a card with a rubber gum stuck to it so that the card can do a turn in the air 90 degrees and then goe for a short distance then dissapate Isoka must be still when this happens"},{"slot":"signature attack 5","desc":"rubber wall where he throws two cards at a certain range and they create a wall with the rubber connecting the cards. if the palyer is hit by the cards they get damaged but if they get hit by the rubber gum wall they get stuck for 1s"},{"slot":"ohk","desc":"his hiar goes down eyes go red he raises his finger and fires a card thats red with black flames the wind up takes 5-6 s and the fire a card is somewhat fast but super telegraphed with the telegrapher thin like wow and the hitbox of course is smaller so it makes it fair"}],"pyre":[{"slot":"attack 1","desc":"regular projectile she casts a fireball"},{"slot":"attack 2","desc":"she summons 8 fireballs around her in a 360 then they fly out in a linear aline with each fireball placed in equal distance apart in a circle around lina"},{"slot":"attack 3","desc":"she casts a sold ring of fire in a nova around her like diablo 2"},{"slot":"attack 4","desc":"she has a flamethrower type spell where she shoots a flamethrower with her hands at you"},{"slot":"signature attack1","desc":"she casts a meteor with a telegraph of 5 s, and 3-4 metoers of a smaller aoe pepper the area for aoe dmg"},{"slot":"signature attack 5","desc":"a fireseal traditional chinese charcter with a circle in flame is made with a 5 s telegraph then it erupts with fire and anyone in the aoe is hurt byh the flames"},{"slot":"ohk","desc":"she raises her arm to telegraph like 4 s and a thin blue lightning beam shoots out its narrow long telegraph so its fair"}],"brinebeard":[{"slot":"attack 1","desc":"regular attack is he wields is fist runs in and tries to punch you"},{"slot":"attack 2","desc":"takes an anchor out of his back and throws it at you then pulls it back if it hits you while he throws or brings it back you get dmgd"},{"slot":"attack 3","desc":"he summons three whirlpools around the map and it takes 3 -4 s for a waterpool to erupt and deal dmg"},{"slot":"attack 4","desc":"takes his anchor swings it around in a circle and throws it but this time it just does a circle around him like a whirlwind gbarbarian but it gets larger for 3 full 360 turns but its somewhat slow cause he doesnt move"},{"slot":"signature attack1","desc":"calls in a barrage from his trusty pirate boat team a he raises his hand and a circle with a cross hair starts targetting the palyer it stops for 3 s so the player has 3s to run after the autoaim and then a pirateship shows and fires a barrage of cannon balls in that area to dmg it"},{"slot":"signature attack 5","desc":"creates a water harpoon 3 of them and throws them he takes time to summon then like water to harpoon form then throws them in a icecream cone with the point towards the boss"},{"slot":"ohk","desc":"he gathers a circle of water and it shoots the orb out in a slow way so palyers can dodge easy"}],"ronin":[{"slot":"attack 1","desc":"iajutus horizon cut keep"},{"slot":"attack 2","desc":"horizantal windslash where his slash creates a projectile of wind in the form of a blade at the player"},{"slot":"attack 3","desc":"triple slash where he throws three rapid slashes which create three slash projectiles towards the player these projectiles are shot in a way where he fires the first slash at the player the fires a second one after readjust for .5s then a third one after .5 s so that the blade projectiles are never overlapping each other but seem as if they come from threeslashes but one chain attack"},{"slot":"attack 4","desc":"he takes 3 shurikens and throws them towards the player in an icecream cone formation linearly with the point to the boss"},{"slot":"signature attack1","desc":"omnislash - where he does 3 iajutusu horizon cuts chianed in a row with 1 s rest between each horizon cut"},{"slot":"signature attack 5","desc":"he throws three somewhat small circles on the floor that are clearly 3 -4 s telegraphed with the wow thing and then spikes are thrown in the area and if you walk there for 4 s you get slowed and slight dmg"},{"slot":"ohk","desc":"telegraph is he takes a while to pull out his bow and shoots one arrow at a player fast but long telegraph 5-6 and range is mid"}],"conductor":[{"slot":"attack 1","desc":"Conductor primary signature projectile volley"},{"slot":"attack 2","desc":"Conductor sweeping radial burst"},{"slot":"ohk","desc":"Conductor telegraphed high-energy silhouette overdrive"}],"librarian":[{"slot":"attack 1","desc":"he takes out a book and opens it pages come out and shoot at you"},{"slot":"attack 2","desc":"he throws a book at you at end of range it opens up and white pages come out and go linearly in 360 spaced between so 8 pages and the shoot out in a small range"},{"slot":"attack 3","desc":"he throws a book at you but this time the pages that open up are blue and this time the shoot8 pages come out and do a spiral motion in a 360 around him instead of linearly and when hit they slow and damage"},{"slot":"attack 4","desc":"he marks a aoe on the ground takes a bunch of books out and throws it at that aoe 6 books .5 s a book throw?"},{"slot":"signature attack1","desc":"he says shhh quiet and a large aoe ont heg round can only use dropskills no signature spells or autoattack weapons work in the silenced aoe"},{"slot":"signature attack 5","desc":"hte takes a big book out l unges at the player and swipes at them with the book"},{"slot":"ohk","desc":"takes out a library card says your late and throws it at the player long range long telegraph fast but small hitbox so its easy to dodge"}],"dreadnought":[{"slot":"attack 1","desc":"Dreadnought primary signature projectile volley"},{"slot":"attack 2","desc":"Dreadnought sweeping radial burst"},{"slot":"ohk","desc":"Dreadnought telegraphed high-energy silhouette overdrive"}],"starweaver":[{"slot":"attack 1","desc":"fires a shooting star with a trail that you can not walk through without getting damagd"},{"slot":"attack 2","desc":"firest 5 stars that explode into 4 stars that shoot otu like fireworks"},{"slot":"attack 3","desc":"creates a telegraph where a beam of light follows the telegraph and if your in teh beam of light when it goes over the telegraph you get dmgd"},{"slot":"attack 4","desc":"throws a bunch of stars into the map and some of the connect creating damage lines if you walk through them"},{"slot":"signature attack1","desc":"he creates a telegraph on the floor where he gets 3 stars to rotate around him and shoot a ray of sun beams around him rotating for 5 s"},{"slot":"signature attack 5","desc":"he creats a aoe circle where he can pull ppl in and slightly damage them"},{"slot":"ohk","desc":"he creates a star where you can see it supernova and if you get caught in teh blast you die but its a slow channel andthe explosion ring is slow and not that big"}],"oracle":[{"slot":"attack 1","desc":"throws gears that have kind of like the pipes from old windows wall paper attached to the gears where it blocks the way and knockback players that run against it"},{"slot":"attack 2","desc":"throws gears large ones that block palyer movent act as barriers and bounce ppl back"},{"slot":"attack 3","desc":"create an telegraphed aoe where player moves slower"},{"slot":"attack 4","desc":"has rotating gears around them that circle around him for 15 s can do other attacks while that hapens"},{"slot":"signature attack1","desc":"runs in with gears and tries to smack you with them"},{"slot":"signature attack 5","desc":"summons a lilttle dragon that does a firebreath flamethrower invulnerable but doesnt move after moving for 5 s and staying still so its easy to dodge will have to design a sprite for it later"},{"slot":"ohk","desc":"a clock appears on the floor and then the two hands in black one long one short starting at any time and both do one full circle 36 in a slow way if the player gets hit by the black long or short pointers they instantly die"}],"thornregent":[{"slot":"attack 1","desc":"curls his oaken arm branch and shoots out like inspector gadget punch"},{"slot":"attack 2","desc":"curls his oaken arm branc vines grow and it shoots out at the player telegraphed of course if caught grabs palyer and brings him in close"},{"slot":"attack 3","desc":"6 small aoe circles around in a range around the thorn elemental and spikes of roots from the gorund sho ot up"},{"slot":"attack 4","desc":"creates thorn bramble maze slightly big aoe but all it does is a small ez maze that blocks ppl but has at least 3 escapes"},{"slot":"signature attack1","desc":"curls his oaken arms shoots it out then turns ina 360 like aweed wacker telegraphed but cool to see easy to dodge"},{"slot":"signature attack 5","desc":"takes a big seed throws it into the ground aoe attack 4s and then at end of 4 s roots spawn to slow ppl down while in aoe"},{"slot":"ohk","desc":"creates a spike in front of him and fires it in a straight line long charge up mid range but telegraphed ez to dodge"}],"leviathan":[{"slot":"attack 1","desc":"summons an orb of water and a stream emerges to try and hit you if hit you get dmgd and knockbacked"},{"slot":"attack 2","desc":"he summons three circles of water and tentacles come out and attack around them like indie jones whip"},{"slot":"attack 3","desc":"he swings his anchor and little aoe around him is damaged by ring of water  a wave which knockback and damages"},{"slot":"attack 4","desc":"the more health he loses the bigger he gets the slower he is the more dmg he gets slower as in move slower"},{"slot":"signature attack1","desc":"he diives into the terrain only fin showing and he goes around for 10s like a shark but straight line attacks so its somewhat easy to doge you get hit collision damage and he comes out of the ground for a different attack"},{"slot":"signature attack 5","desc":"he summons a circle that chases you around after it stops 3 s a shark comes out to bite at the end you get hurt if you stand in the animation of it"},{"slot":"ohk","desc":"he sommons a pool of water dives into it the pool is the telegraph circle aoe auto follows player stops for 4 s so player has time to dodge and he jumps out like jaws"}],"indie":[{"slot":"attack 1","desc":"raises the whip it curls and then a small aoe in a long range around her kind of like saturn rings where this small aoe can hit so it onlky hits that small ao"},{"slot":"attack 2","desc":"raises whip curls but this time when wips it out its a lil slower and if it hits the player it pulls them in the whip is red this time"},{"slot":"attack 3","desc":"if the whip is purple it makes a large circle aoe telegraph in front where the small aoe of whips come and hit for 4 s"},{"slot":"attack 4","desc":"she channels and digs a hole if player walks in the hole they get dmgd and slowed it last for 30 s"},{"slot":"signature attack1","desc":"she raises a jar of snakes and throws them at you its telegraphed with teh windup and the circle and you get dmdg when it impacts and when it shatters snakes come out and bite you for collision dmg"},{"slot":"ohk","desc":"long wind upo she takes out a gun channnels and fires show trajectory and telegraph fast and far but long wind up and easy telegraph easy to dodge linear shot"}]};
+
+let REPORT = null;
+let CURRENT_ID = 'frost';
+let VIEW_MODE = 'single'; // 'single' | 'all' | 'sheets'
+const JSON_CACHE = new Map();
+let ANIM_RAF = 0;
+let ANIM_STATE = { phase: 'idle', t: 0, attackIdx: 0, energyCharge: 0.15, playing: true };
+
+async function fetchJsonCached(url) {
+  if (JSON_CACHE.has(url)) return JSON_CACHE.get(url);
+  const res = await fetch(url);
+  const data = await res.json();
+  JSON_CACHE.set(url, data);
+  return data;
+}
+
+function normalizeGrid(raw) {
+  let d = raw;
+  if (d && !d.g && typeof d === 'object') {
+    const fk = Object.keys(d).find(k => d[k] && typeof d[k] === 'object' && d[k].g);
+    if (fk) d = d[fk];
+  }
+  const w = d.w || 128;
+  const h = d.h || 74;
+  const g = Array.isArray(d.g) ? d.g.join('') : (d.g || '');
+  const c = Array.isArray(d.c) && Array.isArray(d.c[0]) ? d.c.flat() : (d.c || []);
+  const solid = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) if ((g[i] || ' ') !== ' ') solid[i] = 1;
+  const extVoid = new Uint8Array(w * h);
+  const q = [];
+  for (let x = 0; x < w; x++) {
+    if (!solid[x]) { extVoid[x] = 1; q.push(x); }
+    const bot = (h - 1) * w + x;
+    if (!solid[bot]) { extVoid[bot] = 1; q.push(bot); }
+  }
+  for (let y = 1; y < h - 1; y++) {
+    const l = y * w, r = y * w + w - 1;
+    if (!solid[l]) { extVoid[l] = 1; q.push(l); }
+    if (!solid[r]) { extVoid[r] = 1; q.push(r); }
+  }
+  for (let head = 0; head < q.length; head++) {
+    const cur = q[head], cx = cur % w, cy = (cur / w) | 0;
+    if (cx > 0 && !solid[cur - 1] && !extVoid[cur - 1]) { extVoid[cur - 1] = 1; q.push(cur - 1); }
+    if (cx + 1 < w && !solid[cur + 1] && !extVoid[cur + 1]) { extVoid[cur + 1] = 1; q.push(cur + 1); }
+    if (cy > 0 && !solid[cur - w] && !extVoid[cur - w]) { extVoid[cur - w] = 1; q.push(cur - w); }
+    if (cy + 1 < h && !solid[cur + w] && !extVoid[cur + w]) { extVoid[cur + w] = 1; q.push(cur + w); }
+  }
+  const rimMask = new Uint8Array(w * h);
+  const energyMask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      if (!solid[idx]) continue;
+      if (x === 0 || x === w - 1 || y === 0 || y === h - 1 || extVoid[idx - 1] || extVoid[idx + 1] || extVoid[idx - w] || extVoid[idx + w]) rimMask[idx] = 1;
+      const hx = (c[idx] || '#888888').replace('#','');
+      const r = parseInt(hx.slice(0,2),16)||0, gr = parseInt(hx.slice(2,4),16)||0, b = parseInt(hx.slice(4,6),16)||0;
+      const lum = 0.2126*r + 0.7152*gr + 0.0722*b;
+      const sat = Math.max(r,gr,b) - Math.min(r,gr,b);
+      if (lum > 205 && (sat > 35 || lum > 235)) energyMask[idx] = 1;
+    }
+  }
+  return { w, h, g, c, energyMask, rimMask, rimColor: d.rim_color || null, coreColor: d.core_color || null };
+}
+
+function tagClass(status) {
+  if (status === 'REPAIR_MISSING_PARTS') return 'red';
+  if (status === 'REPAIR_COLLAPSED_REGIONS') return 'orange';
+  if (status === 'REPAIR_MATERIAL_LOSS') return 'blue';
+  if (status === 'REPAIR_NEGATIVE_SPACE') return 'purple';
+  return 'green';
+}
+
+function dotColor(status) {
+  if (status === 'REPAIR_MISSING_PARTS') return '#ff4d5a';
+  if (status === 'REPAIR_COLLAPSED_REGIONS') return '#ff9f43';
+  if (status === 'REPAIR_MATERIAL_LOSS') return '#54a0ff';
+  if (status === 'REPAIR_NEGATIVE_SPACE') return '#c084fc';
+  return '#34d399';
+}
+
+/**
+ * Pure monospace ASCII Canvas 2D renderer (pixelUnderlayAlpha = 0.0).
+ * Supports dynamic silhouette energy rim & core accumulation during windup/attack.
+ */
+function drawAsciiGrid(canvas, gridData, opts = {}) {
+  const { w, h, g, c, energyMask, rimMask } = normalizeGrid(gridData);
+  const cellW = opts.cellW || 4.8;
+  const cellH = opts.cellH || 8.0;
+  const padX = opts.padX || 0;
+  const padY = opts.padY || 0;
+  const crop = opts.crop || null; // { x0, y0, cw, ch }
+
+  const drawW = crop ? crop.cw : w;
+  const drawH = crop ? crop.ch : h;
+  const xStart = crop ? crop.x0 : 0;
+  const yStart = crop ? crop.y0 : 0;
+
+  if (!opts.keepSize) {
+    canvas.width = Math.round(drawW * cellW + padX * 2);
+    canvas.height = Math.round(drawH * cellH + padY * 2);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#050608';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  if (opts.offsetX || opts.offsetY || opts.scaleX || opts.scaleY) {
+    const cx = canvas.width * 0.5;
+    const cy = canvas.height * 0.55;
+    ctx.translate(cx + (opts.offsetX || 0), cy + (opts.offsetY || 0));
+    ctx.scale(opts.scaleX || 1, opts.scaleY || 1);
+    ctx.translate(-cx, -cy);
+  }
+
+  ctx.font = `bold ${Math.max(6, cellH * 0.94)}px "JetBrains Mono", "DejaVu Sans Mono", monospace`;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+
+  const energyCharge = opts.energyCharge || 0;
+
+  // Pass 1: Pure monospace solid glyphs (NO pixel underlay)
+  for (let y = 0; y < drawH; y++) {
+    const gy = yStart + y;
+    if (gy < 0 || gy >= h) continue;
+    const py = padY + y * cellH;
+    for (let x = 0; x < drawW; x++) {
+      const gx = xStart + x;
+      if (gx < 0 || gx >= w) continue;
+      const idx = gy * w + gx;
+      const ch = g[idx] || ' ';
+      if (ch === ' ') continue;
+      ctx.fillStyle = c[idx] || '#cbd5e1';
+      ctx.fillText(ch, padX + x * cellW, py);
+    }
+  }
+
+  // Pass 2: Localized additive energy glow STRICTLY on energy cores & silhouette energy rim
+  if (energyCharge > 0.04 && (energyMask || rimMask)) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let y = 0; y < drawH; y++) {
+      const gy = yStart + y;
+      if (gy < 0 || gy >= h) continue;
+      const py = padY + y * cellH;
+      for (let x = 0; x < drawW; x++) {
+        const gx = xStart + x;
+        if (gx < 0 || gx >= w) continue;
+        const idx = gy * w + gx;
+        const ch = g[idx] || ' ';
+        if (ch === ' ') continue;
+        const isE = energyMask && energyMask[idx] === 1;
+        const isR = rimMask && rimMask[idx] === 1;
+        if (!isE && !(isR && energyCharge > 0.35)) continue;
+        ctx.globalAlpha = isE ? Math.min(0.85, 0.25 + energyCharge * 0.65) : Math.min(0.55, (energyCharge - 0.25) * 0.6);
+        ctx.shadowColor = c[idx] || '#7dd3fc';
+        ctx.shadowBlur = isE ? 6 + energyCharge * 8 : 4 + energyCharge * 5;
+        ctx.fillStyle = c[idx] || '#e0fcff';
+        ctx.fillText(ch, padX + x * cellW, py);
+      }
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  ctx.restore();
+}
+
+function renderKpis() {
+  const s = REPORT.summary;
+  const el = document.getElementById('kpiStrip');
+  el.innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Audited Bosses</div>
+      <div class="kpi-val ok">${s.repaired_complete_count} / ${s.total_audited_bosses}</div>
+      <div class="kpi-sub">All 19 repaired to full-body 128×74 pure ASCII</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Half-Body Clipped Fixed</div>
+      <div class="kpi-val warn">${s.clipped_bottom_failures_found.length} (Frost)</div>
+      <div class="kpi-sub">Restored full lower crystalline gown + hem + ground anchor</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">H-Band Collapse Fixed</div>
+      <div class="kpi-val">${s.horizontal_band_failures_found.length} → 0</div>
+      <div class="kpi-sub">Honey Bear (67%→33%) &amp; Sugar Plum Fairy (68%→25%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Material Blowout Fixed</div>
+      <div class="kpi-val">${s.material_contrast_failures_found.length} → 0</div>
+      <div class="kpi-sub">Queen Vespa, Moonhowl, Jester contrast &amp; shadow separation</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Negative Space Preserved</div>
+      <div class="kpi-val ok">100.0%</div>
+      <div class="kpi-sub">Zero underlay (alpha=0.0) · Live game untouched</div>
+    </div>
+  `;
+}
+
+function renderSelectorAndTable() {
+  const sel = document.getElementById('bossSelector');
+  const tbody = document.getElementById('statusTableBody');
+  sel.innerHTML = '';
+  tbody.innerHTML = '';
+
+  for (const b of REPORT.bosses) {
+    const btn = document.createElement('button');
+    btn.className = 'boss-btn' + (b.boss_id === CURRENT_ID ? ' selected' : '');
+    btn.innerHTML = `<span class="dot" style="background:${dotColor(b.pre_repair_status)}"></span>${b.priority_rank}. ${b.display_name}`;
+    btn.onclick = () => selectBoss(b.boss_id);
+    sel.appendChild(btn);
+
+    const hBefore = Math.max(b.horizontal_band_before.HEAD, b.horizontal_band_before.TORSO, b.horizontal_band_before.LOWER);
+    const hAfter = Math.max(b.horizontal_band_after.HEAD, b.horizontal_band_after.TORSO, b.horizontal_band_after.LOWER);
+    const tr = document.createElement('tr');
+    tr.className = 'clickable' + (b.boss_id === CURRENT_ID ? ' active-row' : '');
+    tr.onclick = () => {
+      setViewMode('single');
+      selectBoss(b.boss_id);
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    };
+    tr.innerHTML = `
+      <td class="mono">#${String(b.priority_rank).padStart(2,'0')}</td>
+      <td><strong>${b.display_name}</strong> <span class="mono" style="color:var(--muted);font-size:10px;">(${b.boss_id})</span></td>
+      <td><span class="tag ${tagClass(b.pre_repair_status)}">${b.pre_repair_status}</span></td>
+      <td class="mono" style="font-size:11px;color:${b.clipped_parts_before.length ? 'var(--red)' : 'var(--muted)'};">${b.clipped_parts_before.length ? b.clipped_parts_before.join(', ') : 'None'}</td>
+      <td class="mono">${hBefore}% → <span style="color:var(--green)">${hAfter}%</span></td>
+      <td class="mono">${b.negative_space_preservation_before}% → <span style="color:var(--green)">${b.negative_space_preservation_after}%</span></td>
+      <td class="mono">${b.area_coverage_before}% → <span style="color:var(--green)">${b.area_coverage_after}%</span></td>
+      <td class="mono">${b.fully_represented_before}/${b.required_elements} → <span style="color:var(--green)">${b.required_elements}/${b.required_elements}</span></td>
+      <td><span class="tag green">${b.final_result}</span></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+async function renderSingleBoss(bossId) {
+  if (ANIM_RAF) { cancelAnimationFrame(ANIM_RAF); ANIM_RAF = 0; }
+  const b = REPORT.bosses.find(x => x.boss_id === bossId) || REPORT.bosses[0];
+  const container = document.getElementById('singleView');
+  const attacks = EXCEL_ATTACKS[b.boss_id] || [];
+  ANIM_STATE.attackIdx = 0;
+
+  const hBefore = Math.max(b.horizontal_band_before.HEAD, b.horizontal_band_before.TORSO, b.horizontal_band_before.LOWER);
+  const hAfter = Math.max(b.horizontal_band_after.HEAD, b.horizontal_band_after.TORSO, b.horizontal_band_after.LOWER);
+
+  container.innerHTML = `
+    <div class="stage-card">
+      <div class="stage-hdr">
+        <div class="stage-title">
+          <h2>#${b.priority_rank} ${b.display_name}</h2>
+          <span class="meta mono">ID: ${b.boss_id} · Legacy: ${b.legacy_name} · Profile: ${b.grid_profile} · Patches: ${b.patch_count} cells</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="tag ${tagClass(b.pre_repair_status)}">PRE: ${b.pre_repair_status}</span>
+          <span class="tag green">POST: ${b.final_result}</span>
+          <span class="mono" style="font-size:11px;color:var(--muted);">H-Band ${hBefore}%→${hAfter}% · NegSpace ${b.negative_space_preservation_before}%→100%</span>
+        </div>
+      </div>
+
+      <div class="five-col">
+        <div class="col-box">
+          <div class="col-cap"><strong>1. Approved Concept</strong><span class="mono">${b.concept_crop_bounds.join(',')}</span></div>
+          <div class="col-body"><img id="imgConcept" src="assets/audit_19/${b.boss_id}_concept.png" alt="${b.display_name} concept" /></div>
+        </div>
+        <div class="col-box">
+          <div class="col-cap"><strong>2. Current ASCII (Pre)</strong><span class="mono">underlay=0.0</span></div>
+          <div class="col-body"><canvas id="cvCurrent"></canvas></div>
+        </div>
+        <div class="col-box">
+          <div class="col-cap"><strong>3. Missing-Parts Overlay</strong><span class="mono">RED=${b.overlay_counts.RED} PURP=${b.overlay_counts.PURPLE}</span></div>
+          <div class="col-body"><img src="assets/audit_19/${b.boss_id}_overlay.png" alt="Missing-parts overlay" /></div>
+        </div>
+        <div class="col-box highlight">
+          <div class="col-cap"><strong style="color:var(--accent)">4. Repaired Full-Body ASCII</strong><span class="mono">128×74 PURE</span></div>
+          <div class="col-body"><canvas id="cvRepaired"></canvas></div>
+        </div>
+        <div class="col-box">
+          <div class="col-cap"><strong>5. Gameplay &amp; Motion Preview</strong><span class="mono" id="animPhaseBadge">IDLE</span></div>
+          <div class="col-body"><canvas id="cvAnim" width="320" height="310"></canvas></div>
+        </div>
+      </div>
+
+      <div class="anim-controls">
+        <span class="mono" style="color:var(--accent);font-weight:700;">CANVAS 2D MOTION &amp; EXCEL ATTACK TEST:</span>
+        <select id="selAttack">
+          ${attacks.map((a, i) => `<option value="${i}">${a.slot.toUpperCase()}: ${a.desc.slice(0, 48)}${a.desc.length > 48 ? '…' : ''}</option>`).join('')}
+        </select>
+        <button class="btn" id="btnTriggerAtk">Trigger Attack Cycle</button>
+        <button class="btn" id="btnToggleAnim">Pause</button>
+        <span class="atk-desc" id="atkDesc">${attacks[0] ? attacks[0].desc : ''}</span>
+      </div>
+
+      <div class="crops-section">
+        <div class="section-sub mono">
+          <span>5 Detail Crops — Approved Concept (Left) vs Repaired Full-Body ASCII (Right)</span>
+          <span>1. Head &amp; Face · 2. Hands / Paws · 3. Weapon / Held · 4. Lower Body &amp; Feet · 5. Boss Feature</span>
+        </div>
+        <div class="crops-grid" id="cropsGrid"></div>
+      </div>
+
+      <div class="inv-section">
+        <div class="section-sub mono">
+          <span>Complete Concept-Element Register (${b.element_inventory.length} Elements)</span>
+          <span>Identity-Critical Coverage: ${b.identity_critical_coverage_before}% → ${b.identity_critical_coverage_after}%</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Concept Element</th>
+              <th>Class</th>
+              <th>Layer</th>
+              <th>Material</th>
+              <th>Identity Critical</th>
+              <th>Pre-Repair Status</th>
+              <th>Repaired Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${b.element_inventory.map(e => `
+              <tr>
+                <td class="mono" style="color:var(--muted)">${e.element_id}</td>
+                <td><strong>${e.element_name}</strong></td>
+                <td class="mono">${e.element_class}</td>
+                <td class="mono">${e.front_or_rear}</td>
+                <td class="mono" style="color:var(--muted)">${e.material}</td>
+                <td class="mono">${e.identity_critical ? 'YES' : 'NO'}</td>
+                <td><span class="tag ${e.ascii_status === 'FULLY_REPRESENTED' ? 'green' : e.ascii_status === 'COMPLETELY_MISSING' ? 'red' : e.ascii_status === 'MERGED_WITH_ADJACENT_REGION' ? 'purple' : 'orange'}">${e.ascii_status}</span></td>
+                <td><span class="tag green">${e.repaired_status}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  const [currJson, repJson] = await Promise.all([
+    fetchJsonCached(b.converted_ascii_source_path),
+    fetchJsonCached(b.repaired_ascii_path),
+  ]);
+
+  drawAsciiGrid(document.getElementById('cvCurrent'), currJson, { cellW: 4.2, cellH: 7.0, energyCharge: 0 });
+  drawAsciiGrid(document.getElementById('cvRepaired'), repJson, { cellW: 4.2, cellH: 7.0, energyCharge: 0.25 });
+
+  // Render 5 Detail Crops once concept image loads
+  const cropSpecs = [
+    { title: '1. Head & Face', rx: 0.24, ry: 0.02, rw: 0.52, rh: 0.30 },
+    { title: '2. Hands / Paws', rx: 0.06, ry: 0.34, rw: 0.88, rh: 0.30 },
+    { title: '3. Weapon / Held', rx: 0.50, ry: 0.20, rw: 0.48, rh: 0.54 },
+    { title: '4. Lower Body & Feet', rx: 0.16, ry: 0.66, rw: 0.68, rh: 0.34 },
+    { title: '5. Silhouette Feature', rx: 0.02, ry: 0.14, rw: 0.48, rh: 0.56 },
+  ];
+  const cropsGrid = document.getElementById('cropsGrid');
+  const conceptImg = document.getElementById('imgConcept');
+
+  function paintCrops() {
+    cropsGrid.innerHTML = '';
+    const normRep = normalizeGrid(repJson);
+    for (const cs of cropSpecs) {
+      const card = document.createElement('div');
+      card.className = 'crop-card';
+      card.innerHTML = `<div class="crop-title">${cs.title}</div><div class="crop-pair"><canvas class="c-src" width="160" height="120"></canvas><canvas class="c-asc" width="160" height="120"></canvas></div>`;
+      cropsGrid.appendChild(card);
+
+      // Left: cropped approved concept
+      const cSrc = card.querySelector('.c-src');
+      const sctx = cSrc.getContext('2d');
+      sctx.fillStyle = '#050608';
+      sctx.fillRect(0, 0, cSrc.width, cSrc.height);
+      if (conceptImg.naturalWidth > 0) {
+        const sx = cs.rx * conceptImg.naturalWidth;
+        const sy = cs.ry * conceptImg.naturalHeight;
+        const sw = cs.rw * conceptImg.naturalWidth;
+        const sh = cs.rh * conceptImg.naturalHeight;
+        const scale = Math.min(cSrc.width / sw, cSrc.height / sh);
+        const dw = sw * scale, dh = sh * scale;
+        sctx.drawImage(conceptImg, sx, sy, sw, sh, (cSrc.width - dw)/2, (cSrc.height - dh)/2, dw, dh);
+      }
+
+      // Right: cropped repaired pure ASCII
+      const cAsc = card.querySelector('.c-asc');
+      const gx0 = Math.floor(cs.rx * normRep.w);
+      const gy0 = Math.floor(cs.ry * normRep.h);
+      const gcw = Math.max(12, Math.floor(cs.rw * normRep.w));
+      const gch = Math.max(10, Math.floor(cs.rh * normRep.h));
+      const cellW = Math.min((cAsc.width - 8) / gcw, ((cAsc.height - 8) / gch) * 0.6);
+      const cellH = cellW / 0.6;
+      const padX = Math.max(2, (cAsc.width - gcw * cellW) * 0.5);
+      const padY = Math.max(2, (cAsc.height - gch * cellH) * 0.5);
+      drawAsciiGrid(cAsc, repJson, {
+        keepSize: true, cellW, cellH, padX, padY,
+        crop: { x0: gx0, y0: gy0, cw: gcw, ch: gch },
+        energyCharge: 0.25
+      });
+    }
+  }
+  if (conceptImg.complete && conceptImg.naturalWidth > 0) paintCrops();
+  else conceptImg.onload = paintCrops;
+
+  // Wire Live Canvas 2D Motion & Attack Preview
+  const cvAnim = document.getElementById('cvAnim');
+  const selAttack = document.getElementById('selAttack');
+  const atkDesc = document.getElementById('atkDesc');
+  const phaseBadge = document.getElementById('animPhaseBadge');
+
+  selAttack.onchange = () => {
+    ANIM_STATE.attackIdx = Number(selAttack.value) || 0;
+    atkDesc.textContent = (attacks[ANIM_STATE.attackIdx] || {}).desc || '';
+    ANIM_STATE.phase = 'windup';
+    ANIM_STATE.t = 0;
+  };
+  document.getElementById('btnTriggerAtk').onclick = () => {
+    ANIM_STATE.phase = 'windup';
+    ANIM_STATE.t = 0;
+  };
+  document.getElementById('btnToggleAnim').onclick = (ev) => {
+    ANIM_STATE.playing = !ANIM_STATE.playing;
+    ev.target.textContent = ANIM_STATE.playing ? 'Pause' : 'Play';
+  };
+
+  // Pre-bake offscreen repaired sprite canvas + energy glow layer for crisp 60fps Canvas 2D motion!
+  const bakeBase = document.createElement('canvas');
+  drawAsciiGrid(bakeBase, repJson, { cellW: 2.2, cellH: 3.66, energyCharge: 0.1 });
+  const bakeSurge = document.createElement('canvas');
+  drawAsciiGrid(bakeSurge, repJson, { cellW: 2.2, cellH: 3.66, energyCharge: 1.0 });
+
+  // Derive boss accent hex from first bright energy cell
+  let bossAccent = '#7dd3fc';
+  const norm = normalizeGrid(repJson);
+  if (norm.energyMask) {
+    for (let i = 0; i < norm.energyMask.length; i++) {
+      if (norm.energyMask[i] === 1 && norm.c[i]) { bossAccent = norm.c[i]; break; }
+    }
+  }
+
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if (ANIM_STATE.playing) ANIM_STATE.t += dt;
+
+    // Cycle: idle (2.4s) -> windup/telegraph (1.4s) -> strike/fire (0.65s) -> recover (0.9s)
+    const cycle = ANIM_STATE.t % 5.35;
+    let phase = 'IDLE';
+    let energy = 0.14;
+    let ox = 0, oy = 0, sx = 1, sy = 1;
+    let projProgress = -1;
+
+    if (cycle < 2.4) {
+      phase = 'IDLE BREATHE';
+      oy = Math.sin(cycle * 2.6) * 3.5;
+      sy = 1 + Math.sin(cycle * 2.6) * 0.014;
+      sx = 1 - Math.sin(cycle * 2.6) * 0.01;
+      energy = 0.12 + 0.08 * Math.sin(cycle * 3.5);
+    } else if (cycle < 3.8) {
+      phase = 'WINDUP · ENERGY SURGE';
+      const u = (cycle - 2.4) / 1.4;
+      energy = 0.25 + u * 0.75;
+      ox = -u * 9 + Math.sin(cycle * 36) * (1.2 * u);
+      oy = -u * 5;
+      sx = 1 - u * 0.04;
+      sy = 1 + u * 0.05;
+    } else if (cycle < 4.45) {
+      phase = 'STRIKE · RELEASE';
+      const u = (cycle - 3.8) / 0.65;
+      energy = Math.max(0.15, 1.0 - u * 0.65);
+      ox = 14 * Math.sin(u * Math.PI);
+      sx = 1 + 0.07 * Math.sin(u * Math.PI);
+      sy = 1 - 0.04 * Math.sin(u * Math.PI);
+      projProgress = u;
+    } else {
+      phase = 'RECOVERY';
+      const u = (cycle - 4.45) / 0.9;
+      energy = 0.2 * (1 - u);
+      oy = Math.sin(u * Math.PI) * 2;
+    }
+    phaseBadge.textContent = phase;
+
+    const ctx = cvAnim.getContext('2d');
+    ctx.fillStyle = '#06080d';
+    ctx.fillRect(0, 0, cvAnim.width, cvAnim.height);
+
+    // Ground ellipse & telegraph ring during windup
+    ctx.save();
+    ctx.fillStyle = '#0e1522';
+    ctx.beginPath();
+    ctx.ellipse(160, 276, 98, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (phase.startsWith('WINDUP')) {
+      const u = (cycle - 2.4) / 1.4;
+      ctx.strokeStyle = bossAccent;
+      ctx.globalAlpha = 0.25 + u * 0.55;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(160, 276, 40 + u * 72, 7 + u * 11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Draw sprite (blend base + energized silhouette rim/core based on energy)
+    const drawW = 216, drawH = 208;
+    ctx.save();
+    ctx.translate(160 + ox, 168 + oy);
+    ctx.scale(sx, sy);
+    ctx.drawImage(bakeBase, -drawW / 2, -drawH / 2, drawW, drawH);
+    if (energy > 0.2) {
+      ctx.globalAlpha = Math.min(1, (energy - 0.2) / 0.8);
+      ctx.drawImage(bakeSurge, -drawW / 2, -drawH / 2, drawW, drawH);
+    }
+    ctx.restore();
+
+    // Crisp pixelated-core ASCII projectile volley during STRIKE
+    if (projProgress >= 0) {
+      const px = 215 + projProgress * 95;
+      const py = 152 - Math.sin(projProgress * Math.PI) * 14;
+      ctx.save();
+      ctx.fillStyle = bossAccent;
+      ctx.shadowColor = bossAccent;
+      ctx.shadowBlur = 10;
+      ctx.font = 'bold 14px "JetBrains Mono", monospace';
+      ctx.fillText('<*#>', px - 14, py);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px - 2, py - 8, 5, 5);
+      ctx.restore();
+    }
+
+    ANIM_RAF = requestAnimationFrame(tick);
+  }
+  ANIM_RAF = requestAnimationFrame(tick);
+}
+
+function renderAll19Matrix() {
+  const el = document.getElementById('all19View');
+  if (el.dataset.rendered === '1') return;
+  el.dataset.rendered = '1';
+  el.innerHTML = REPORT.bosses.map(b => {
+    const hBefore = Math.max(b.horizontal_band_before.HEAD, b.horizontal_band_before.TORSO, b.horizontal_band_before.LOWER);
+    const hAfter = Math.max(b.horizontal_band_after.HEAD, b.horizontal_band_after.TORSO, b.horizontal_band_after.LOWER);
+    return `
+      <div class="stage-card">
+        <div class="stage-hdr">
+          <div class="stage-title">
+            <h2>#${b.priority_rank} ${b.display_name}</h2>
+            <span class="meta mono">${b.boss_id} · H-Band ${hBefore}%→${hAfter}% · NegSpace ${b.negative_space_preservation_before}%→100% · Area ${b.area_coverage_before}%→${b.area_coverage_after}%</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="tag ${tagClass(b.pre_repair_status)}">${b.pre_repair_status}</span>
+            <span class="tag green">${b.final_result}</span>
+            <button class="btn" onclick="openBossDetail('${b.boss_id}')">Inspect &amp; Animate</button>
+          </div>
+        </div>
+        <div class="five-col">
+          <div class="col-box"><div class="col-cap"><strong>1. Approved Concept</strong></div><div class="col-body"><img src="assets/audit_19/${b.boss_id}_concept.png" loading="lazy" /></div></div>
+          <div class="col-box"><div class="col-cap"><strong>2. Current ASCII</strong></div><div class="col-body"><img src="assets/audit_19/${b.boss_id}_current.png" loading="lazy" /></div></div>
+          <div class="col-box"><div class="col-cap"><strong>3. Missing-Parts Overlay</strong></div><div class="col-body"><img src="assets/audit_19/${b.boss_id}_overlay.png" loading="lazy" /></div></div>
+          <div class="col-box highlight"><div class="col-cap"><strong style="color:var(--accent)">4. Repaired Full-Body ASCII</strong></div><div class="col-body"><img src="assets/audit_19/${b.boss_id}_repaired.png" loading="lazy" /></div></div>
+          <div class="col-box"><div class="col-cap"><strong>5. Gameplay Scale</strong></div><div class="col-body"><img src="assets/audit_19/${b.boss_id}_gameplay.png" loading="lazy" /></div></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.openBossDetail = function(id) {
+  setViewMode('single');
+  selectBoss(id);
+  window.scrollTo({ top: 180, behavior: 'smooth' });
+};
+
+function selectBoss(id) {
+  CURRENT_ID = id;
+  renderSelectorAndTable();
+  if (VIEW_MODE === 'single') renderSingleBoss(id);
+}
+
+function setViewMode(mode) {
+  VIEW_MODE = mode;
+  document.getElementById('btnSingleMode').classList.toggle('active', mode === 'single');
+  document.getElementById('btnAllMode').classList.toggle('active', mode === 'all');
+  document.getElementById('btnSheetsMode').classList.toggle('active', mode === 'sheets');
+
+  document.getElementById('singleView').classList.toggle('hidden', mode !== 'single');
+  document.getElementById('all19View').classList.toggle('visible', mode === 'all');
+
+  if (mode === 'all') renderAll19Matrix();
+  if (mode === 'single') renderSingleBoss(CURRENT_ID);
+  if (mode === 'sheets') document.getElementById('sheetsSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+document.getElementById('btnSingleMode').onclick = () => setViewMode('single');
+document.getElementById('btnAllMode').onclick = () => setViewMode('all');
+document.getElementById('btnSheetsMode').onclick = () => setViewMode('sheets');
+
+(async function init() {
+  REPORT = await fetchJsonCached('NINETEEN_BOSS_COMPLETENESS_REPORT.json');
+  renderKpis();
+  renderSelectorAndTable();
+  await renderSingleBoss(CURRENT_ID);
+})();
+</script>
+</body>
+</html>

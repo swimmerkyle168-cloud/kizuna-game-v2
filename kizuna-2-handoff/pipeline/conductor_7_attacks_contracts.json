@@ -1,0 +1,68 @@
+{
+  "schema_version": "3.0.0-kizuna-7-attack-contracts",
+  "boss_id": "conductor",
+  "display_name": "The Grand Conductor",
+  "theme_summary": "Grand Finale Maestro — 4/4 Time Signatures, Sine & Zigzag Melodies, Guqin 16-Beat Barrage & Timpani Drums",
+  "energy_accumulation_matrix": {
+    "energy_theme": "4/4 Symphonic Resonance (#fde047 / #ffffff) + Acoustic Guqin Harmonics (#fb7185) + Timpani Drum Seismic Tremors",
+    "primary_sockets": [
+      "BATON_TIP",
+      "OPEN_PALM_L",
+      "INSTRUMENT_CORE",
+      "MOUTH_CHANT"
+    ],
+    "causal_rules": {
+      "A01": "Smooth 4/4 conducting sweeps gather golden harmonic cadence at BATON_TIP -> 4 quarter notes travel along a precalculated sine wave.",
+      "A02": "4.0s intense 4/4 crescendo buildup at BATON_TIP & OPEN_PALM_L -> 8 rapid half-notes fire in angular zigzag parabolas.",
+      "A03": "Crossed two-arm symphony sweep links two eighth notes at BATON_TIP -> fires tethered double note.",
+      "A04": "Chest expansion & head-back inhale at MOUTH_CHANT -> radial sonic crescendo howl blast (knockback + light damage).",
+      "A05": "Materializes horizontal Chinese Guqin Zither across INSTRUMENT_CORE -> plucks 16 beats (4x 4/4 bars of mixed 0.5s & 1.0s notes).",
+      "A06": "Materializes twin War Timpani Kettle Drums at INSTRUMENT_CORE -> alternating mallet strikes turn floor circles unstable for 5s (slow + DoT).",
+      "A07": "Deep shoulder wind-back coils kinetic spin into BATON_TIP -> hurls baton flipping end-over-end slowly down fair OHK lane."
+    }
+  },
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "name": "4/4 Quarter Note Sine Wave",
+      "category": "ENERGY",
+      "spreadsheet_rule": "4/4 time: 4 quarter notes 1s apart emerge along winding precalculated sine wave."
+    },
+    {
+      "attack_id": "A02",
+      "name": "8-Note Zigzag Half-Note Mania",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Channels 4s in 4/4 then fires 8 faster half-notes in angular zigzag parabolas."
+    },
+    {
+      "attack_id": "A03",
+      "name": "Chained Double Note",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Fires two linked musical notes chained together."
+    },
+    {
+      "attack_id": "A04",
+      "name": "Sonic Crescendo Howl",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Radial sonic howl blast causing knockback and light damage."
+    },
+    {
+      "attack_id": "A05",
+      "name": "Guqin Lay-Down Zither (16 Beats)",
+      "category": "ENERGY",
+      "spreadsheet_rule": "Pulls out Chinese lay-down guitar and fires 4x 4/4 bars (16 beats of mixed 0.5s & 1s notes)."
+    },
+    {
+      "attack_id": "A06",
+      "name": "Timpani War Drums (Unstable 5s)",
+      "category": "HYBRID",
+      "spreadsheet_rule": "Beats drums turning floor circles unstable: slow + DoT for 5s if stood in."
+    },
+    {
+      "attack_id": "A07",
+      "name": "Flipping Baton Throw (OHK)",
+      "category": "PHYSICAL",
+      "spreadsheet_rule": "Long-distance slow baton chuck flipping end-over-end in mid-air down fair OHK lane."
+    }
+  ]
+}

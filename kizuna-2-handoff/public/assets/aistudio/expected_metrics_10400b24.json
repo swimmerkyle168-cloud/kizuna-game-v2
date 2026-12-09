@@ -1,0 +1,29 @@
+{
+  "fixture": "Frost",
+  "legacyConstant": "DENSE_CRYSTALWARDEN",
+  "gridWidth": 128,
+  "gridHeight": 74,
+  "totalCells": 9472,
+  "activeCells": 5514,
+  "emptyCells": 3958,
+  "fillRatio": 0.582137,
+  "distinctGlyphs": [
+    "#",
+    "%",
+    "*",
+    "+",
+    "-",
+    ".",
+    "/",
+    ":",
+    "=",
+    "\\",
+    "|"
+  ],
+  "distinctGlyphCount": 11,
+  "fullImageWidthPx": 1152,
+  "fullImageHeightPx": 1110,
+  "closeupImageWidthPx": 1144,
+  "closeupImageHeightPx": 820,
+  "pixelUnderlayAlpha": 0.0
+}

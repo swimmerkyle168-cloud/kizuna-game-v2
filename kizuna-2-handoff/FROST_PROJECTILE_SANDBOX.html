@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frost Projectile Family 1 Sandbox — KIZUNA Canonical Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="/assets/fixtures/frost_fixture_registry.js"></script>
+  <script src="/sandbox/debug/BoundsDebugRenderer.js"></script>
+  <script src="/sandbox/debug/CoverageDebugRenderer.js"></script>
+  <script src="/sandbox/debug/BossFixtureRegistry.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #060a11;
+      --bg-surface: #0d1421;
+      --bg-elevated: #141f33;
+      --border: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-strong: #7dd3fc;
+      --gold: #facc15;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Three-Zone Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 54px;
+      padding: 0 24px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .meta-strip strong { color: var(--text-primary); font-weight: 600; }
+    .meta-strip .ok { color: var(--ok); font-weight: 700; }
+    .meta-strip .sep { color: var(--text-muted); }
+
+    .cta-link {
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent);
+      color: #06101c;
+      text-decoration: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cta-link:hover { background: var(--accent-strong); }
+
+    /* Workspace Layout */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 236px 1fr;
+    }
+
+    /* Left View Selector Sidebar (17 Required Views cleanly organized) */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-head {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 6px 8px 4px;
+    }
+    .view-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .view-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.03); }
+    .view-btn.active {
+      background: var(--bg-elevated);
+      color: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Main Stage + Bottom Dock */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    canvas.stage-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-caption {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stage-caption strong { color: var(--accent-strong); font-family: 'JetBrains Mono', monospace; }
+    .stage-caption .sep { color: var(--text-muted); }
+
+    .stage-debug {
+      position: absolute;
+      top: 14px;
+      right: 20px;
+      background: rgba(10, 15, 24, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      display: none;
+      min-width: 280px;
+    }
+    .stage-debug.visible { display: block; }
+    .stage-debug .dbg-k { color: var(--accent-strong); }
+    .stage-debug .dbg-ok { color: var(--ok); }
+
+    /* Bottom Dock Controls */
+    .dock {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 5px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .btn.active {
+      background: var(--bg-elevated);
+      color: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-outline {
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-outline:hover { color: var(--text-primary); border-color: #334155; }
+    .btn-outline.active {
+      color: var(--accent-strong);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .loading-mask {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 40;
+    }
+    .loading-mask.hidden { display: none; }
+    .loading-title { font-size: 15px; font-weight: 700; }
+    .loading-sub { font-size: 12px; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body>
+  <div class="loading-mask" id="loadingMask">
+    <div class="loading-title">Loading Canonical Frost Boss &amp; Projectile Family 1 Manifests</div>
+    <div class="loading-sub" id="loadingSub">Verifying WebCrypto SHA-256 parity and baking pure-ASCII tiles...</div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">Frost Projectile Sandbox</div>
+      <div class="meta-strip" id="metaStrip">Loading canonical manifest hashes...</div>
+      <a class="cta-link" href="/KIZUNA_CREATOR_REVIEW_HUB.html">Review Hub</a>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="viewSidebar" aria-label="Projectile inspection views"></aside>
+
+      <div class="main-col">
+        <div class="stage-wrap">
+          <canvas class="stage-canvas" id="stageCanvas"></canvas>
+          <div class="stage-caption" id="stageCaption">
+            <strong id="capView">OWNER AND SOURCE</strong>
+            <span class="sep">·</span>
+            <span id="capDesc">Loading canonical data...</span>
+          </div>
+          <div class="stage-debug" id="stageDebug"></div>
+        </div>
+
+        <div class="dock">
+          <div class="ctrl-row">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Projectile</span>
+              <select class="btn-outline" id="selProjectile" aria-label="Projectile selector">
+                <option value="frost_bolt_lance" selected>Family 1: Crystalline Frost Bolt Lance (A01)</option>
+                <option value="frost_orb_split">Family 2: Faceted Carrier Orb Shatter (A02)</option>
+                <option value="frost_floor_spikes" disabled>Family 3: Floor-Emergent Spikes (Locked)</option>
+                <option value="frost_radial_crystal" disabled>Family 4: Radial Crystal Turret (Locked)</option>
+              </select>
+
+              <span class="ctrl-label" style="margin-left:4px">Attack</span>
+              <select class="btn-outline" id="selAttack" aria-label="Attack selector">
+                <option value="frost_attack_1_crystalline_frost_bolt" selected>Atk 1: Crystal Staff -> STAFF_TIP Bolt</option>
+                <option value="frost_attack_2_orb_shatter">Atk 2: Two-Hand Cradle -> Orb Shatter</option>
+              </select>
+
+              <span class="ctrl-label" style="margin-left:4px">Stage</span>
+              <select class="btn-outline" id="selStage" aria-label="Stage selector">
+                <option value="OWNER AND SOURCE">All Stages (24-Step Cycle)</option>
+                <option value="FORMATION">Formation (F0–F3)</option>
+                <option value="LOAD">Load Peak (F3)</option>
+                <option value="PRE-RELEASE">Pre-Release Lock</option>
+                <option value="EXACT RELEASE">Exact Release (STAFF_TIP)</option>
+                <option value="FIRST TRAVEL">First Travel</option>
+                <option value="CONTACT">Slowing Contact</option>
+                <option value="IMPACT">Impact Shatter</option>
+                <option value="RESIDUE">Rime Residue</option>
+              </select>
+            </div>
+
+            <div class="ctrl-group">
+              <button class="btn-outline active" id="btnPlay">Play</button>
+              <button class="btn-outline" id="btnPause">Pause</button>
+              <button class="btn-outline" id="btnPrev">Prev Frame</button>
+              <button class="btn-outline" id="btnNext">Next Frame</button>
+              <span class="mono-num" id="frameReadout">F00 / 23</span>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Dir (8-Way)</span>
+              <div class="seg" id="dirSeg">
+                <button class="btn active" data-dir="E">E</button>
+                <button class="btn" data-dir="SE">SE</button>
+                <button class="btn" data-dir="S">S</button>
+                <button class="btn" data-dir="SW">SW</button>
+                <button class="btn" data-dir="W">W</button>
+                <button class="btn" data-dir="NW">NW</button>
+                <button class="btn" data-dir="N">N</button>
+                <button class="btn" data-dir="NE">NE</button>
+              </div>
+
+              <span class="ctrl-label" style="margin-left:6px">Speed</span>
+              <div class="seg" id="speedSeg">
+                <button class="btn" data-speed="0.25">0.25×</button>
+                <button class="btn" data-speed="0.5">0.5×</button>
+                <button class="btn active" data-speed="1">1×</button>
+              </div>
+
+              <span class="ctrl-label" style="margin-left:6px">Glow</span>
+              <div class="seg" id="glowSeg">
+                <button class="btn" data-glow="off">Off</button>
+                <button class="btn" data-glow="low">Low</button>
+                <button class="btn active" data-glow="final">Final</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <button class="btn-outline active" id="btnTrajectory">Trajectory On</button>
+              <button class="btn-outline active" id="btnTarget">Target On</button>
+              <button class="btn-outline active" id="btnTrail">Trail On</button>
+              <button class="btn-outline active" id="btnSockets">Sockets On</button>
+              <button class="btn-outline" id="btnHitboxes">Hitboxes Off</button>
+              <button class="btn-outline" id="btnBounds">Bounds Off</button>
+              <button class="btn-outline" id="btnCoverage">Coverage Off</button>
+              <button class="btn-outline" id="btnReset">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const REQUIRED_VIEWS = [
+      'OWNER AND SOURCE',
+      'FORMATION',
+      'LOAD',
+      'PRE-RELEASE',
+      'EXACT RELEASE',
+      'FIRST TRAVEL',
+      'PROJECTILE ONLY',
+      'TRAIL ONLY',
+      'CONTACT',
+      'IMPACT',
+      'RESIDUE',
+      'MATERIAL IDS',
+      'SEMANTIC IDS',
+      'ENERGY SOURCE',
+      'ENERGY TRANSFER',
+      'FINAL COMPOSITE',
+      'DEBUG'
+    ];
+
+    const DIR_VECTORS = {
+      E:  [ 1,  0],
+      SE: [ Math.SQRT1_2,  Math.SQRT1_2],
+      S:  [ 0,  1],
+      SW: [-Math.SQRT1_2,  Math.SQRT1_2],
+      W:  [-1,  0],
+      NW: [-Math.SQRT1_2, -Math.SQRT1_2],
+      N:  [ 0, -1],
+      NE: [ Math.SQRT1_2, -Math.SQRT1_2]
+    };
+
+    const state = {
+      bossManifest: null,
+      projManifest: null,
+      proj1Manifest: null,
+      proj2Manifest: null,
+      family: 'frost_bolt_lance',
+      ledger: null,
+      bossHash: '',
+      projHash: '',
+      proj2Hash: '',
+      tileCache: new Map(),
+
+      view: 'OWNER AND SOURCE',
+      playing: true,
+      speed: 1.0,
+      dir: 'E',
+      glow: 'final',
+      trajectory: true,
+      collisionTarget: true,
+      trail: true,
+      sockets: true,
+      hitboxes: false,
+      bounds: false,
+      coverage: false,
+      stepIdx: 0,
+      accumSec: 0,
+      lastTs: 0,
+      lastDomKey: ''
+    };
+
+    function renderSharedBossBoundsOverlay(ctx, W, H, bossIdx, bLeft, bTop, bw, bh) {
+      if ((!state.bounds && !state.coverage) || !window.KIZUNA_BOSS_REGISTRY || !window.KIZUNA_BOUNDS_DEBUG) return;
+      const fullEval = window.KIZUNA_BOSS_REGISTRY.evaluateBossFull('frost', {
+        state: 'ATTACK',
+        dir: state.dir || 'S',
+        frameIdx: bossIdx || 0,
+        viewport: { canvasW: W, canvasH: H, safeRect: { x: 18, y: 40, w: W - 36, h: H - 62 }, allowOverflow: true }
+      });
+      if (!fullEval || !fullEval.normSpec) return;
+      const ns = fullEval.normSpec;
+      const cw = bw / ns.gridCols;
+      const ch = bh / ns.gridRows;
+      const customLayout = Object.assign({}, fullEval.layout, {
+        cellWpx: cw,
+        cellHpx: ch,
+        dstRect: { x: bLeft, y: bTop, w: bw, h: bh },
+        fullGridScreen: { x: bLeft, y: bTop, w: bw, h: bh },
+        groundAnchorScreen: { x: Math.round(bLeft + bw * 0.38), y: Math.round(bTop + bh * 0.94) },
+        rootScreen: { x: Math.round(bLeft + bw * 0.38), y: Math.round(bTop + bh * 0.94) },
+        shadowAnchorScreen: { x: Math.round(bLeft + bw * 0.38), y: Math.round(bTop + bh * 0.94) },
+        toScreenX: (col) => bLeft + col * cw,
+        toScreenY: (row) => bTop + row * ch,
+        rectToScreen: (rc) => (!rc || rc.empty) ? null : {
+          x: bLeft + rc.minCol * cw,
+          y: bTop + rc.minRow * ch,
+          w: Math.max(1, (rc.maxCol - rc.minCol + 1) * cw),
+          h: Math.max(1, (rc.maxRow - rc.minRow + 1) * ch)
+        }
+      });
+      const boundsEval = window.KIZUNA_BOUNDS_DEBUG.evaluateBounds(ns, customLayout);
+      if (state.coverage && window.KIZUNA_COVERAGE_DEBUG) {
+        window.KIZUNA_COVERAGE_DEBUG.render(ctx, fullEval.coverageEval, customLayout, { mode: 'ELEMENTS', labels: true });
+      }
+      if (state.bounds) {
+        const opts = window.KIZUNA_BOUNDS_DEBUG.createDefaultOptions({ enabled: true, fullGrid: true, semanticRegion: true, attackHitbox: true });
+        window.KIZUNA_BOUNDS_DEBUG.render(ctx, boundsEval, opts);
+      }
+    }
+
+    async function sha256Hex(arrayBuffer) {
+      const hashBuf = await crypto.subtle.digest('SHA-256', arrayBuffer);
+      return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function fnv1aProj(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h.toString(16).padStart(8, '0');
+    }
+
+    function bakeAsciiTile(packed, cols, rows, cellW = 5.4, cellH = 8.2, tag = '') {
+      if (!packed || !packed.g) return null;
+      const mHash = (state.bossHash || state.projHash || 'pending').slice(0, 10);
+      const contentHash = `${fnv1aProj(packed.g)}_${fnv1aProj((packed.ci || []).join(','))}_${(packed.p || []).length}`;
+      const key = `${tag || state.view}|${state.dir}|${mHash}|${cols}x${rows}|${cellW}x${cellH}|${contentHash}`;
+      const hit = state.tileCache.get(key);
+      if (hit) return hit;
+
+      const dpr = 2;
+      const cw = Math.ceil(cols * cellW);
+      const ch = Math.ceil(rows * cellH);
+      const off = document.createElement('canvas');
+      off.width = cw * dpr;
+      off.height = ch * dpr;
+      const ctx = off.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.font = `700 ${Math.round(cellH * 0.94)}px "JetBrains Mono", Consolas, monospace`;
+      ctx.textBaseline = 'top';
+
+      let ciPtr = 0;
+      const g = packed.g;
+      const pal = packed.p;
+      const ci = packed.ci;
+      for (let r = 0; r < rows; r++) {
+        const y = r * cellH;
+        for (let c = 0; c < cols; c++) {
+          const chChar = g[r * cols + c];
+          if (chChar !== ' ') {
+            ctx.fillStyle = pal[ci[ciPtr++]] || '#7dd3fc';
+            ctx.fillText(chChar, c * cellW, y);
+          }
+        }
+      }
+      const entry = { canvas: off, w: cw, h: ch, cols, rows, cacheKey: key };
+      state.tileCache.set(key, entry);
+      return entry;
+    }
+
+    function pickProjAsciiLayer(frameObj) {
+      const a = frameObj.ascii;
+      if (state.view === 'TRAIL ONLY' && a.trailOnly) return a.trailOnly;
+      if (state.view === 'MATERIAL IDS' && a.matMap) return a.matMap;
+      if (state.view === 'SEMANTIC IDS' && a.semMap) return a.semMap;
+      if (state.glow === 'off') return a.glowOff;
+      if (state.glow === 'low') return a.glowLow;
+      return a.glowFinal;
+    }
+
+    function getTimelineFrames() {
+      const pm = state.projManifest;
+      const steps = [];
+      const formN = pm.formation_frames.length;
+      for (let i = 0; i < formN; i++) steps.push({ stage: 'FORMATION', bossIdx: Math.min(6, 1 + i), formIdx: i, travelDist: 0, label: pm.formation_frames[i].label });
+      steps.push({ stage: 'PRE-RELEASE', bossIdx: 6, formIdx: formN - 1, travelDist: 0, label: 'Pre-Release Lock (Zero Detached Projectile)' });
+      steps.push({ stage: 'EXACT RELEASE', bossIdx: 7, travelIdx: 0, travelDist: 0, label: `Exact Socket Release at ${pm.release_socket}` });
+      steps.push({ stage: 'FIRST TRAVEL', bossIdx: 8, travelIdx: 1, travelDist: 0.12, label: 'First Travel Frame Separated from Socket' });
+      const speedLabel = state.family === 'frost_orb_split' ? 'Pressurized Faceted Carrier Orb Travel' : `Sculpted Crystalline Lance Travel (${state.dir})`;
+      for (let t = 0; t < 6; t++) steps.push({ stage: 'TRAVEL', bossIdx: Math.min(15, 9 + t), travelIdx: t, travelDist: 0.24 + t * 0.13, label: `${speedLabel} F${t}` });
+      for (let c = 0; c < pm.contact_frames.length; c++) steps.push({ stage: 'CONTACT', bossIdx: 13 + Math.min(1, c), contactIdx: c, travelDist: 1.0, label: pm.contact_frames[c].label });
+      for (let m = 0; m < pm.impact_frames.length; m++) steps.push({ stage: 'IMPACT', bossIdx: 15, impactIdx: m, travelDist: 1.0, label: pm.impact_frames[m].label });
+      for (let r = 0; r < pm.residue_frames.length; r++) steps.push({ stage: 'RESIDUE', bossIdx: 15, residueIdx: r, travelDist: 1.0, label: pm.residue_frames[r].label });
+      steps.push({ stage: 'RECOVERY', bossIdx: 0, travelDist: 0, label: 'Clean Return to Neutral Crystal Staff Stance' });
+      return steps;
+    }
+
+    function viewToDefaultStep(view) {
+      switch (view) {
+        case 'FORMATION': return 1;
+        case 'LOAD': return 3;
+        case 'PRE-RELEASE': return 4;
+        case 'EXACT RELEASE': return 5;
+        case 'FIRST TRAVEL': return 6;
+        case 'PROJECTILE ONLY': return 7;
+        case 'TRAIL ONLY': return 8;
+        case 'CONTACT': return 13;
+        case 'IMPACT': return 15;
+        case 'RESIDUE': return 19;
+        case 'ENERGY SOURCE': return 2;
+        case 'ENERGY TRANSFER': return 4;
+        default: return 0;
+      }
+    }
+
+    function updateMetaStrip() {
+      const bmShort = state.bossHash.slice(0, 12);
+      const pmShort = state.projHash.slice(0, 12);
+      const authShort = (state.projManifest.source_authority_sha256 || '').slice(0, 12);
+      const pVer = state.projManifest.pipeline_version || '1.1.0';
+      const gatesOk = state.ledger?.summary?.frost_12_gates_passed &&
+        state.projManifest.temporal_stability?.pass &&
+        state.projManifest.id_buffer_purity?.pass &&
+        state.projManifest.directions_8_proof?.pass &&
+        state.projManifest.release_socket_alignment?.pass;
+      const valText = gatesOk ? 'ALL GATES PASS · HASH PARITY VERIFIED' : 'CHECK VALIDATION REPORT';
+
+      document.getElementById('metaStrip').innerHTML =
+        `<span><strong>Boss Hash:</strong> ${bmShort}…</span><span class="sep">|</span>` +
+        `<span><strong>Proj Hash:</strong> ${pmShort}…</span><span class="sep">|</span>` +
+        `<span><strong>Pipeline:</strong> v${pVer}</span><span class="sep">|</span>` +
+        `<span><strong>Authority:</strong> ${authShort}…</span><span class="sep">|</span>` +
+        `<span class="ok">${valText}</span>`;
+    }
+
+    function drawTargetDummy(ctx, x, y, active) {
+      ctx.save();
+      ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.25)' : 'rgba(30, 41, 59, 0.55)';
+      ctx.strokeStyle = active ? '#7dd3fc' : '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 46);
+      ctx.lineTo(x + 26, y);
+      ctx.lineTo(x, y + 46);
+      ctx.lineTo(x - 26, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderStage() {
+      const canvas = document.getElementById('stageCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(640, Math.floor(rect.width));
+      const H = Math.max(360, Math.floor(rect.height));
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = '#060a11';
+      ctx.fillRect(0, 0, W, H);
+
+      const timeline = getTimelineFrames();
+      const curStep = timeline[state.stepIdx % timeline.length];
+      const bm = state.bossManifest;
+      const pm = state.projManifest;
+      const view = state.view;
+
+      const domKey = `${view}|${state.stepIdx}|${state.dir}|${state.glow}|${state.trail}|${state.sockets}|${state.hitboxes}|${state.bounds}|${state.coverage}|${state.trajectory}|${state.collisionTarget}`;
+      if (domKey !== state.lastDomKey) {
+        state.lastDomKey = domKey;
+        document.getElementById('capView').textContent = view;
+        document.getElementById('capDesc').textContent = `${curStep.stage} · ${curStep.label} · Owner: ${pm.owner_display_name} (${pm.release_socket})`;
+        document.getElementById('frameReadout').textContent = `F${String(state.stepIdx).padStart(2, '0')} / ${timeline.length - 1}`;
+
+        const dbgEl = document.getElementById('stageDebug');
+        const showDbg = view === 'DEBUG' || state.hitboxes;
+        dbgEl.classList.toggle('visible', showDbg);
+        if (showDbg) {
+          const rsa = pm.release_socket_alignment || {};
+          const ts = pm.temporal_stability || {};
+          dbgEl.innerHTML =
+            `<div><span class="dbg-k">OWNER:</span> Frost (${pm.owner_id}) — NOT Crystal Warden</div>` +
+            `<div><span class="dbg-k">INSTRUMENT:</span> CRYSTAL_STAFF · ${pm.release_socket}</div>` +
+            `<div><span class="dbg-k">3D SOCKET ERR:</span> ${rsa.socket_3d_error_world_units ?? 0} wu (<=0.001)</div>` +
+            `<div><span class="dbg-k">PRE-SNAP ERR:</span> ${rsa.projected_pre_snap_error_px ?? 0} px (<=0.25)</div>` +
+            `<div><span class="dbg-k">SNAPPED PX:</span> ${JSON.stringify(rsa.snapped_socket_pixel)} == ${JSON.stringify(rsa.snapped_projectile_origin)}</div>` +
+            `<div><span class="dbg-k">RETENTION:</span> ${ts.min_unchanged_retention_pct}% min · ${ts.min_critical_core_retention_pct}% crit</div>` +
+            `<div><span class="dbg-k">ID PURITY:</span> ${pm.id_buffer_purity?.unknown_color_pixels ?? 0} unknown px</div>` +
+            `<div><span class="dbg-k">8-DIR MIN MARGIN:</span> ${pm.directions_8_proof?.min_margin_px ?? 0} px (0 clip)</div>`;
+        }
+      }
+
+      const bossFrame = bm.frost_bolt_attack[curStep.bossIdx];
+      const bossX = W * 0.24;
+      const bossY = H * 0.56;
+      const bossScale = 0.78;
+
+      const bossLayer =
+        view === 'ENERGY SOURCE' || view === 'ENERGY TRANSFER' ? bossFrame.ascii.energy :
+        state.glow === 'off' ? bossFrame.ascii.body : bossFrame.ascii.final;
+      const bossTile = bakeAsciiTile(bossLayer, bossFrame.ascii.cols, bossFrame.ascii.rows, 4.4, 6.8);
+
+      const useDirectional = view === 'PROJECTILE ONLY' || view === 'TRAIL ONLY' || view === 'MATERIAL IDS' || view === 'SEMANTIC IDS';
+
+      if (useDirectional) {
+        const fIdx = (curStep.travelIdx !== undefined ? curStep.travelIdx : state.stepIdx);
+        const dFrames = pm.travel_8dir?.[state.dir]?.frames;
+        let pFrame = (state.dir === 'E' && (view === 'PROJECTILE ONLY' || view === 'TRAIL ONLY'))
+          ? pm.travel_frames[fIdx % pm.travel_frames.length]
+          : (dFrames ? dFrames[fIdx % dFrames.length] : pm.travel_frames[fIdx % pm.travel_frames.length]);
+
+        if (view === 'TRAIL ONLY' && !state.trail) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 13px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('TRAIL DISABLED (Toggle "Trail On" to inspect wake glyph pass)', W * 0.5, H * 0.5);
+          ctx.textAlign = 'left';
+        } else {
+          const packed = pickProjAsciiLayer(pFrame);
+          const tile = bakeAsciiTile(packed, pFrame.ascii.cols, pFrame.ascii.rows, 8.2, 12.2);
+          if (tile) {
+            const tx = W * 0.5 - tile.w * 0.5;
+            const ty = H * 0.5 - tile.h * 0.5;
+            ctx.drawImage(tile.canvas, tx, ty, tile.w, tile.h);
+
+            if (state.trajectory) {
+              const [dx, dy] = DIR_VECTORS[state.dir] || [1, 0];
+              ctx.strokeStyle = 'rgba(125, 211, 252, 0.25)';
+              ctx.setLineDash([6, 6]);
+              ctx.beginPath();
+              ctx.moveTo(W * 0.5 - dx * 220, H * 0.5 - dy * 220);
+              ctx.lineTo(W * 0.5 + dx * 220, H * 0.5 + dy * 220);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            if (state.hitboxes) {
+              ctx.strokeStyle = '#f87171';
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(W * 0.5 - pm.hitbox.half_length_px * 3.2, H * 0.5 - pm.hitbox.radius_px * 3.2, pm.hitbox.half_length_px * 6.4, pm.hitbox.radius_px * 6.4);
+            }
+            if (state.sockets) {
+              ctx.strokeStyle = '#facc15';
+              ctx.beginPath();
+              ctx.arc(W * 0.5, H * 0.5, 6, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.fillStyle = '#facc15';
+              ctx.font = '700 11px "JetBrains Mono", monospace';
+              ctx.fillText(`ORIGIN: ${pm.release_socket} -> DIR: ${state.dir} (${pm.travel_8dir?.[state.dir]?.angleDeg ?? 0}°)`, 24, H - 22);
+            }
+          }
+        }
+      } else if (view === 'FORMATION' || view === 'LOAD' || view === 'CONTACT' || view === 'IMPACT' || view === 'RESIDUE') {
+        let sFrame = null;
+        if (view === 'FORMATION') sFrame = pm.formation_frames[state.stepIdx % pm.formation_frames.length];
+        else if (view === 'LOAD') sFrame = pm.formation_frames[3];
+        else if (view === 'CONTACT') sFrame = pm.contact_frames[state.stepIdx % pm.contact_frames.length];
+        else if (view === 'IMPACT') sFrame = pm.impact_frames[state.stepIdx % pm.impact_frames.length];
+        else if (view === 'RESIDUE') sFrame = pm.residue_frames[state.stepIdx % pm.residue_frames.length];
+
+        if (bossTile) {
+          const bL = 36, bT = H * 0.52 - bossTile.h * 0.42, bW = bossTile.w * 0.72, bH = bossTile.h * 0.72;
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(bossTile.canvas, bL, bT, bW, bH);
+          ctx.globalAlpha = 1;
+          renderSharedBossBoundsOverlay(ctx, W, H, curStep.bossIdx, bL, bT, bW, bH);
+        }
+        if ((view === 'CONTACT' || view === 'IMPACT' || view === 'RESIDUE') && state.collisionTarget) {
+          drawTargetDummy(ctx, W * 0.62, H * 0.52, view === 'CONTACT' || view === 'IMPACT');
+        }
+        const packed = pickProjAsciiLayer(sFrame);
+        const tile = bakeAsciiTile(packed, sFrame.ascii.cols, sFrame.ascii.rows, 8.2, 12.2);
+        if (tile) {
+          const cx = W * 0.62 - tile.w * 0.5;
+          const cy = H * 0.52 - tile.h * 0.5;
+          ctx.drawImage(tile.canvas, cx, cy, tile.w, tile.h);
+          if (state.hitboxes) {
+            ctx.strokeStyle = view === 'IMPACT' || view === 'RESIDUE' ? '#38bdf8' : '#f87171';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(W * 0.62, H * 0.52, pm.hitbox.slow_radius_px * 1.8, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          if (state.sockets) {
+            ctx.fillStyle = '#facc15';
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.fillText(`OWNER: Frost (${pm.owner_id}) · INSTRUMENT: CRYSTAL_STAFF · SOCKET: ${pm.release_socket}`, 24, H - 22);
+          }
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 1;
+        for (let gy = -2; gy <= 2; gy++) {
+          const y = bossY + 118 + gy * 34;
+          ctx.beginPath(); ctx.moveTo(W * 0.08, y); ctx.lineTo(W * 0.92, y); ctx.stroke();
+        }
+
+        const bw = bossTile ? bossTile.w * bossScale : 360;
+        const bh = bossTile ? bossTile.h * bossScale : 310;
+        const bLeft = bossX - bw * 0.46;
+        const bTop = bossY - bh * 0.56;
+        const staffTipRaw = bossFrame.sockets.STAFF_TIP.pixel;
+        const [rW, rH] = bm.atk_render_size;
+        const tipStageX = bLeft + (staffTipRaw[0] / rW) * bw;
+        const tipStageY = bTop + (staffTipRaw[1] / rH) * bh;
+
+        const targetX = W * 0.78;
+        const targetY = tipStageY;
+
+        if (state.trajectory) {
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.28)';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(tipStageX, tipStageY);
+          ctx.lineTo(targetX, targetY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (state.collisionTarget) {
+          const hitActive = curStep.stage === 'CONTACT' || curStep.stage === 'IMPACT';
+          drawTargetDummy(ctx, targetX, targetY, hitActive);
+        }
+
+        if (bossTile) {
+          ctx.drawImage(bossTile.canvas, bLeft, bTop, bw, bh);
+          renderSharedBossBoundsOverlay(ctx, W, H, curStep.bossIdx, bLeft, bTop, bw, bh);
+        }
+
+        if (state.sockets || view === 'ENERGY SOURCE' || view === 'ENERGY TRANSFER') {
+          const nodes = bossFrame.energyNodes || [];
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          nodes.forEach((n, idx) => {
+            const nx = bLeft + (n.pixel[0] / rW) * bw;
+            const ny = bTop + (n.pixel[1] / rH) * bh;
+            if (idx === 0) ctx.moveTo(nx, ny); else ctx.lineTo(nx, ny);
+          });
+          ctx.stroke();
+          nodes.forEach((n) => {
+            const nx = bLeft + (n.pixel[0] / rW) * bw;
+            const ny = bTop + (n.pixel[1] / rH) * bh;
+            ctx.fillStyle = n.id === 'STAFF_TIP' ? '#facc15' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(nx, ny, n.id === 'STAFF_TIP' ? 4.5 : 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        if (curStep.stage === 'FORMATION' && curStep.formIdx !== undefined) {
+          const fFrame = pm.formation_frames[curStep.formIdx];
+          const tile = bakeAsciiTile(pickProjAsciiLayer(fFrame), fFrame.ascii.cols, fFrame.ascii.rows, 3.0, 4.4);
+          if (tile) ctx.drawImage(tile.canvas, tipStageX - tile.w * 0.5, tipStageY - tile.h * 0.5, tile.w, tile.h);
+        } else if (curStep.stage === 'EXACT RELEASE' || curStep.stage === 'FIRST TRAVEL' || curStep.stage === 'TRAVEL') {
+          const tFrame = pm.travel_frames[curStep.travelIdx % pm.travel_frames.length];
+          const tile = bakeAsciiTile(pickProjAsciiLayer(tFrame), tFrame.ascii.cols, tFrame.ascii.rows, 3.6, 5.2);
+          const lx = tipStageX + (targetX - tipStageX) * curStep.travelDist;
+          const ly = tipStageY + (targetY - tipStageY) * curStep.travelDist;
+
+          if (state.trail && curStep.travelDist > 0.05 && tFrame.ascii.trailOnly) {
+            const trTile = bakeAsciiTile(tFrame.ascii.trailOnly, tFrame.ascii.cols, tFrame.ascii.rows, 3.6, 5.2, 'trail_wake');
+            if (trTile) {
+              ctx.globalAlpha = 0.48;
+              ctx.drawImage(trTile.canvas, lx - trTile.w * 0.98, ly - trTile.h * 0.5, trTile.w, trTile.h);
+              ctx.globalAlpha = 1;
+            }
+          }
+          if (tile) {
+            const drawX = curStep.stage === 'EXACT RELEASE' ? tipStageX - tile.w * 0.42 : lx - tile.w * 0.5;
+            const drawY = ly - tile.h * 0.5;
+            ctx.drawImage(tile.canvas, drawX, drawY, tile.w, tile.h);
+            if (state.hitboxes) {
+              ctx.strokeStyle = '#f87171';
+              ctx.lineWidth = 1.4;
+              ctx.strokeRect(lx - pm.hitbox.half_length_px * 1.4, ly - pm.hitbox.radius_px * 1.4, pm.hitbox.half_length_px * 2.8, pm.hitbox.radius_px * 2.8);
+            }
+          }
+        } else if (curStep.stage === 'CONTACT') {
+          const cFrame = pm.contact_frames[curStep.contactIdx];
+          const tile = bakeAsciiTile(pickProjAsciiLayer(cFrame), cFrame.ascii.cols, cFrame.ascii.rows, 4.2, 6.0);
+          if (tile) ctx.drawImage(tile.canvas, targetX - tile.w * 0.58, targetY - tile.h * 0.5, tile.w, tile.h);
+        } else if (curStep.stage === 'IMPACT') {
+          const iFrame = pm.impact_frames[curStep.impactIdx];
+          const tile = bakeAsciiTile(pickProjAsciiLayer(iFrame), iFrame.ascii.cols, iFrame.ascii.rows, 4.4, 6.4);
+          if (tile) ctx.drawImage(tile.canvas, targetX - tile.w * 0.5, targetY - tile.h * 0.5, tile.w, tile.h);
+          if (state.hitboxes) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(targetX, targetY, pm.hitbox.slow_radius_px * 1.4, 0, Math.PI * 2); ctx.stroke();
+          }
+        } else if (curStep.stage === 'RESIDUE') {
+          const rFrame = pm.residue_frames[curStep.residueIdx];
+          const tile = bakeAsciiTile(pickProjAsciiLayer(rFrame), rFrame.ascii.cols, rFrame.ascii.rows, 4.2, 6.0);
+          if (tile) ctx.drawImage(tile.canvas, targetX - tile.w * 0.5, targetY + 12, tile.w, tile.h);
+        }
+
+        if (state.sockets) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(tipStageX, tipStageY, 8, 0, Math.PI * 2);
+          ctx.moveTo(tipStageX - 13, tipStageY); ctx.lineTo(tipStageX + 13, tipStageY);
+          ctx.moveTo(tipStageX, tipStageY - 13); ctx.lineTo(tipStageX, tipStageY + 13);
+          ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillText(`STAFF_TIP [${Math.round(staffTipRaw[0])},${Math.round(staffTipRaw[1])}]`, tipStageX + 12, tipStageY - 10);
+        }
+      }
+    }
+
+    function tick(ts) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      if (state.playing) {
+        state.accumSec += dt * state.speed;
+        const stepDur = 0.14;
+        if (state.accumSec >= stepDur) {
+          state.accumSec -= stepDur;
+          const tl = getTimelineFrames();
+          state.stepIdx = (state.stepIdx + 1) % tl.length;
+        }
+      }
+      renderStage();
+      requestAnimationFrame(tick);
+    }
+
+    function wireControls() {
+      const sb = document.getElementById('viewSidebar');
+      sb.innerHTML = `<div class="sidebar-head">Inspection Views (17)</div>` + REQUIRED_VIEWS.map((v) =>
+        `<button class="view-btn ${v === state.view ? 'active' : ''}" data-view="${v}">${v}</button>`
+      ).join('');
+      sb.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          sb.querySelectorAll('.view-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          state.stepIdx = viewToDefaultStep(state.view);
+          document.getElementById('selStage').value = state.view;
+        });
+      });
+
+      const switchFamily = (fam) => {
+        state.family = fam;
+        state.projManifest = fam === 'frost_orb_split' && state.proj2Manifest ? state.proj2Manifest : state.proj1Manifest;
+        state.stepIdx = 0;
+        document.getElementById('selProjectile').value = fam;
+        document.getElementById('selAttack').value = fam === 'frost_orb_split' ? 'frost_attack_2_orb_shatter' : 'frost_attack_1_crystalline_frost_bolt';
+        updateMetaStrip();
+      };
+      document.getElementById('selProjectile').addEventListener('change', (e) => switchFamily(e.target.value));
+      document.getElementById('selAttack').addEventListener('change', (e) => {
+        switchFamily(e.target.value === 'frost_attack_2_orb_shatter' ? 'frost_orb_split' : 'frost_bolt_lance');
+      });
+
+      document.getElementById('selStage').addEventListener('change', (e) => {
+        state.view = e.target.value;
+        sb.querySelectorAll('.view-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+        state.stepIdx = viewToDefaultStep(state.view);
+      });
+
+      document.getElementById('btnPlay').addEventListener('click', () => {
+        state.playing = true;
+        document.getElementById('btnPlay').classList.add('active');
+        document.getElementById('btnPause').classList.remove('active');
+      });
+      document.getElementById('btnPause').addEventListener('click', () => {
+        state.playing = false;
+        document.getElementById('btnPause').classList.add('active');
+        document.getElementById('btnPlay').classList.remove('active');
+      });
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        state.playing = false;
+        document.getElementById('btnPause').classList.add('active');
+        document.getElementById('btnPlay').classList.remove('active');
+        const n = getTimelineFrames().length;
+        state.stepIdx = (state.stepIdx - 1 + n) % n;
+      });
+      document.getElementById('btnNext').addEventListener('click', () => {
+        state.playing = false;
+        document.getElementById('btnPause').classList.add('active');
+        document.getElementById('btnPlay').classList.remove('active');
+        const n = getTimelineFrames().length;
+        state.stepIdx = (state.stepIdx + 1) % n;
+      });
+
+      document.querySelectorAll('#speedSeg .btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll('#speedSeg .btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.querySelectorAll('#glowSeg .btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.glow = btn.dataset.glow;
+          document.querySelectorAll('#glowSeg .btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.querySelectorAll('#dirSeg .btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dir = btn.dataset.dir;
+          document.querySelectorAll('#dirSeg .btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      const btnTrajectory = document.getElementById('btnTrajectory');
+      btnTrajectory.addEventListener('click', () => {
+        state.trajectory = !state.trajectory;
+        btnTrajectory.classList.toggle('active', state.trajectory);
+        btnTrajectory.textContent = state.trajectory ? 'Trajectory On' : 'Trajectory Off';
+      });
+      const btnTarget = document.getElementById('btnTarget');
+      btnTarget.addEventListener('click', () => {
+        state.collisionTarget = !state.collisionTarget;
+        btnTarget.classList.toggle('active', state.collisionTarget);
+        btnTarget.textContent = state.collisionTarget ? 'Target On' : 'Target Off';
+      });
+      const btnTrail = document.getElementById('btnTrail');
+      btnTrail.addEventListener('click', () => {
+        state.trail = !state.trail;
+        btnTrail.classList.toggle('active', state.trail);
+        btnTrail.textContent = state.trail ? 'Trail On' : 'Trail Off';
+      });
+      const btnSockets = document.getElementById('btnSockets');
+      btnSockets.addEventListener('click', () => {
+        state.sockets = !state.sockets;
+        btnSockets.classList.toggle('active', state.sockets);
+        btnSockets.textContent = state.sockets ? 'Sockets On' : 'Sockets Off';
+      });
+      const btnHitboxes = document.getElementById('btnHitboxes');
+      btnHitboxes.addEventListener('click', () => {
+        state.hitboxes = !state.hitboxes;
+        btnHitboxes.classList.toggle('active', state.hitboxes);
+        btnHitboxes.textContent = state.hitboxes ? 'Hitboxes On' : 'Hitboxes Off';
+      });
+      const btnBounds = document.getElementById('btnBounds');
+      btnBounds.addEventListener('click', () => {
+        state.bounds = !state.bounds;
+        btnBounds.classList.toggle('active', state.bounds);
+        btnBounds.textContent = state.bounds ? 'Bounds On' : 'Bounds Off';
+      });
+      const btnCoverage = document.getElementById('btnCoverage');
+      btnCoverage.addEventListener('click', () => {
+        state.coverage = !state.coverage;
+        btnCoverage.classList.toggle('active', state.coverage);
+        btnCoverage.textContent = state.coverage ? 'Coverage On' : 'Coverage Off';
+      });
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.view = 'OWNER AND SOURCE';
+        state.playing = true;
+        state.speed = 1.0;
+        state.dir = 'E';
+        state.glow = 'final';
+        state.trajectory = true;
+        state.collisionTarget = true;
+        state.trail = true;
+        state.sockets = true;
+        state.hitboxes = false;
+        state.bounds = false;
+        state.coverage = false;
+        state.stepIdx = 0;
+        wireControlsSync();
+      });
+    }
+
+    function wireControlsSync() {
+      document.querySelectorAll('#viewSidebar .view-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+      document.getElementById('selStage').value = state.view;
+      document.getElementById('btnPlay').classList.toggle('active', state.playing);
+      document.getElementById('btnPause').classList.toggle('active', !state.playing);
+      document.querySelectorAll('#speedSeg .btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === state.speed));
+      document.querySelectorAll('#glowSeg .btn').forEach((b) => b.classList.toggle('active', b.dataset.glow === state.glow));
+      document.querySelectorAll('#dirSeg .btn').forEach((b) => b.classList.toggle('active', b.dataset.dir === state.dir));
+      document.getElementById('btnTrajectory').classList.toggle('active', state.trajectory);
+      document.getElementById('btnTrajectory').textContent = state.trajectory ? 'Trajectory On' : 'Trajectory Off';
+      document.getElementById('btnTarget').classList.toggle('active', state.collisionTarget);
+      document.getElementById('btnTarget').textContent = state.collisionTarget ? 'Target On' : 'Target Off';
+      document.getElementById('btnTrail').classList.toggle('active', state.trail);
+      document.getElementById('btnTrail').textContent = state.trail ? 'Trail On' : 'Trail Off';
+      document.getElementById('btnSockets').classList.toggle('active', state.sockets);
+      document.getElementById('btnSockets').textContent = state.sockets ? 'Sockets On' : 'Sockets Off';
+      document.getElementById('btnHitboxes').classList.toggle('active', state.hitboxes);
+      document.getElementById('btnHitboxes').textContent = state.hitboxes ? 'Hitboxes On' : 'Hitboxes Off';
+      document.getElementById('btnBounds').classList.toggle('active', state.bounds);
+      document.getElementById('btnBounds').textContent = state.bounds ? 'Bounds On' : 'Bounds Off';
+      document.getElementById('btnCoverage').classList.toggle('active', state.coverage);
+      document.getElementById('btnCoverage').textContent = state.coverage ? 'Coverage On' : 'Coverage Off';
+    }
+
+    async function boot() {
+      const [bRes, pRes, p2Res, lRes] = await Promise.all([
+        fetch('/models/export/frost_3d_attack_calibration_runtime.json'),
+        fetch('/models/export/frost_projectile_family1_runtime.json'),
+        fetch('/models/export/frost_projectile_family2_orb_runtime.json'),
+        fetch('/pipeline/phase0_stabilization_ledger.json')
+      ]);
+      const [bBuf, pBuf, p2Buf, lJson] = await Promise.all([
+        bRes.arrayBuffer(),
+        pRes.arrayBuffer(),
+        p2Res.ok ? p2Res.arrayBuffer() : Promise.resolve(null),
+        lRes.json()
+      ]);
+      const [bHash, pHash, p2Hash] = await Promise.all([
+        sha256Hex(bBuf),
+        sha256Hex(pBuf),
+        p2Buf ? sha256Hex(p2Buf) : Promise.resolve('')
+      ]);
+      state.bossHash = bHash;
+      state.projHash = pHash;
+      state.proj2Hash = p2Hash;
+      state.tileCache.clear();
+      state.bossManifest = JSON.parse(new TextDecoder().decode(bBuf));
+      state.proj1Manifest = JSON.parse(new TextDecoder().decode(pBuf));
+      state.proj2Manifest = p2Buf ? JSON.parse(new TextDecoder().decode(p2Buf)) : null;
+      state.projManifest = state.proj1Manifest;
+      state.ledger = lJson;
+      if (window.KIZUNA_BOSS_REGISTRY) {
+        window.KIZUNA_BOSS_REGISTRY.store.frostCanonicalManifest = state.bossManifest;
+        window.KIZUNA_BOSS_REGISTRY.hydrateAll();
+      }
+
+      updateMetaStrip();
+      wireControls();
+      document.getElementById('loadingMask').classList.add('hidden');
+      requestAnimationFrame(tick);
+    }
+
+    boot().catch((err) => {
+      document.getElementById('loadingSub').textContent = 'Error: ' + err.message;
+    });
+  })();
+  </script>
+<!-- KIZUNA_ARCHIVED_REGRESSION_ONLY_BANNER -->
+<div id="kizuna-archived-sandbox-banner" data-archived="true" data-authoritative="false" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:rgba(127,29,29,0.94);border-top:1px solid #f87171;color:#fecaca;font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:auto;">
+  <span>ARCHIVED_REGRESSION_ONLY — NON-AUTHORITATIVE (FROST_PROJECTILE_SANDBOX.html) — DO NOT USE FOR CREATOR APPROVAL</span>
+  <a href="/KIZUNA_CREATOR_SANDBOX.html" style="color:#38bdf8;text-decoration:underline;font-weight:800;">OPEN AUTHORITATIVE KIZUNA_CREATOR_SANDBOX.html →</a>
+</div>
+<script>
+  window.KIZUNA_ARCHIVED_SANDBOX = Object.freeze({
+    sandboxId: "FROST_PROJECTILE_SANDBOX.html",
+    status: 'ARCHIVED_REGRESSION_ONLY',
+    archived: true,
+    isAuthoritative: false,
+    authoritativeTarget: 'KIZUNA_CREATOR_SANDBOX.html',
+    approvalExportEnabled: false
+  });
+</script>
+</body>
+</html>

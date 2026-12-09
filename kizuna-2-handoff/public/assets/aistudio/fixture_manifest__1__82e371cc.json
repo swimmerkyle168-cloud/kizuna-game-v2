@@ -1,0 +1,73 @@
+{
+  "bossId": "frost",
+  "playerFacingName": "Frost",
+  "historicalPlayerFacingName": "Frost Warden",
+  "legacyConstant": "DENSE_CRYSTALWARDEN",
+  "prohibitedLegacyConstant": "DENSE_FROST",
+  "visualAuthority": "MASTER_PURE_MICROGLYPH_STRUCTURAL_FIXTURE",
+  "bodyPlan": "regal_crystalline_ice_guardian_with_detached_floating_shard_focus",
+  "gridProfile": "boss_128_pure",
+  "materialProfiles": [
+    "crystalline_frost"
+  ],
+  "conceptCrop": [
+    0,
+    0,
+    1024,
+    1024
+  ],
+  "closeupCrop": [
+    80,
+    40,
+    960,
+    740
+  ],
+  "semanticRegions": [
+    "crown",
+    "face",
+    "shoulders",
+    "crystalline_body",
+    "lower_garment",
+    "left_crystals_hair",
+    "right_shard_focus"
+  ],
+  "negativeSpaceRequirements": [
+    "crown_to_shard_gap",
+    "upper_sky_margin",
+    "background_0x20_isolation"
+  ],
+  "faceOrHeadPriority": "HIGH_PRIORITY_REGION_1",
+  "handsOrPawsPriority": "MEDIUM_PRIORITY_CASTING_HAND",
+  "instrumentPriority": "HIGH_PRIORITY_DETACHED_CRYSTAL_SHARD_FOCUS",
+  "sourceHashes": {
+    "frost_source_1024x1024.png": "8468705263b9b223b40b645a9806cdb0f344a8cf2a6a0b34e8c5953038db4de8"
+  },
+  "frostPipelineVersion": "1.0.0",
+  "manualCorrections": "fixtures/frost_golden/manual_corrections/frost_patches_v1.json",
+  "gameplayScale": 1.0,
+  "anchors": {
+    "feetCenter": [
+      56,
+      73
+    ],
+    "coreCenter": [
+      58,
+      42
+    ]
+  },
+  "sockets": {
+    "rightHandShardFocus": [
+      110,
+      26
+    ],
+    "leftHandIceBlade": [
+      18,
+      56
+    ],
+    "crownApex": [
+      66,
+      2
+    ]
+  },
+  "reviewStatus": "LOCKED_GOLDEN_FIXTURE_PASS_EXACT"
+}

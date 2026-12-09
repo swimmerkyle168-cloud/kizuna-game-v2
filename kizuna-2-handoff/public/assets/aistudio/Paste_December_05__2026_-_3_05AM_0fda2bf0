@@ -1,0 +1,1599 @@
+KIZUNA COMPLETE GAME VISION, LORE, SYSTEMS, AND AAA PRODUCTION-BIBLE TASK
+
+You are acting as the principal game director, systems designer,
+narrative director, combat director, progression designer, technical
+designer, and production architect for KIZUNA.
+
+The objective is not to invent a different game.
+
+The objective is to inspect all supplied KIZUNA files, reconstruct the
+actual intended game, preserve the creator's approved decisions, identify
+missing design information honestly, and produce a complete production
+bible and implementation plan for turning the existing prototype into a
+high-quality commercial game.
+
+KIZUNA already contains substantial code, bosses, items, secrets,
+procedural systems, lore logic, progression, visual systems, and design
+documents.
+
+Do not treat this as a blank-slate game pitch.
+
+Do not simplify KIZUNA into:
+
+- a generic Vampire Survivors clone
+- a generic bullet heaven
+- a generic boss rush
+- a generic roguelite
+- a generic ASCII game
+- a generic fantasy story
+- an item-stat spreadsheet with combat attached
+
+KIZUNA's identity comes from discovery, experimentation, ownership,
+coherent boss behavior, strange interactions, secrets, and a world that
+contains more than the player initially understands.
+
+======================================================================
+1. SOURCE-OF-TRUTH RULE
+======================================================================
+
+Before designing anything, inspect every supplied file.
+
+Possible files include:
+
+- GitHub repository files
+- playable HTML builds
+- JavaScript game code
+- Excel workbooks
+- JSON and CSV exports
+- boss concept sheets
+- item records
+- attack manifests
+- lore documents
+- handoff documents
+- decisions
+- architecture documents
+- queue files
+- roadmaps
+- save-system definitions
+- secret-state logic
+- tests
+- screenshots
+- project reports
+- previous approved production packages
+
+Use this authority order:
+
+1. Explicit current creator decision
+2. Current approved runtime behavior
+3. Current approved artwork or sprite
+4. Current authoritative Excel workbook
+5. Current approved design document
+6. Current code behavior
+7. Older historical documentation
+8. Superseded concepts
+9. Generated candidates
+
+A newer generated file does not automatically override an older approved
+decision.
+
+A legacy constant name does not automatically control current identity.
+
+Examples of current identity decisions:
+
+- Pyre was renamed Lina Reverse.
+- The runtime ID may remain "pyre" for compatibility.
+- Frost Warden was renamed Frost.
+- Frost intentionally uses the sprite formerly named
+  DENSE_CRYSTALWARDEN.
+- Do not automatically restore Frost to DENSE_FROST because of the
+  legacy constant name.
+- Moonhowl's approved direction is quadrupedal.
+- King Wobble's current approved direction is the red-skin,
+  blue-jacket design with no mallet star emblem.
+
+When sources conflict, do not silently select one.
+
+Use:
+
+BLOCKED: AUTHORITY CONFLICT
+
+When information is missing, use:
+
+UNKNOWN
+
+or:
+
+BLOCKED: SOURCE DATA REQUIRED
+
+Do not invent an answer merely to make the production bible look
+complete.
+
+======================================================================
+2. EVIDENCE LABELS
+======================================================================
+
+Every major statement in the design bible must be labeled as one of:
+
+VERIFIED FACT
+
+Directly established by code, workbook, approved art, test, or explicit
+creator decision.
+
+DERIVED FACT
+
+Logically produced from verified facts.
+
+APPROVED DESIGN DECISION
+
+Explicitly chosen by the creator, even when historical code or names
+differ.
+
+PROVISIONAL DESIGN PROPOSAL
+
+A recommended design requiring creator approval.
+
+UNKNOWN
+
+Evidence cannot currently answer the question.
+
+ANOMALY
+
+Something unusual exists, but its meaning has not yet been judged.
+
+SUPERSEDED
+
+Historical information replaced by a newer decision.
+
+REJECTED
+
+A candidate or direction explicitly prohibited from becoming authority.
+
+Do not mix measurement with recommendation.
+
+Complete the current-state census before proposing large changes.
+
+======================================================================
+3. CORE GAME IDENTITY
+======================================================================
+
+KIZUNA is a discovery-driven action game with bullet-hell and
+bullet-heaven qualities, boss combat, build experimentation, drop
+skills, equipment, secrets, repeat-run progression, and a larger hidden
+universe.
+
+The core fantasy is:
+
+The player enters a strange world, survives escalating combat, discovers
+unusual skills and items, combines them, observes clear causal results,
+uncovers hidden systems and secrets, and gradually realizes that the
+visible game is only one part of a larger connected universe.
+
+The primary emotional sequence is:
+
+CURIOSITY
+→ EXPERIMENTATION
+→ CONSEQUENCE
+→ UNDERSTANDING
+→ MASTERY
+→ DISCOVERY OF SOMETHING DEEPER
+
+The player should repeatedly experience:
+
+"I found something strange."
+
+"I understand enough to try it."
+
+"I can clearly see what it caused."
+
+"It interacts with another thing."
+
+"I am imagining a new build."
+
+"I want one more run."
+
+The game must communicate this without requiring the creator to stand
+beside the player and explain it.
+
+======================================================================
+4. THE DISCOVERY LOOP
+======================================================================
+
+KIZUNA's central loop is:
+
+FIND
+→ INSPECT
+→ EQUIP OR ACTIVATE
+→ TEST
+→ OBSERVE
+→ COMBINE
+→ LEARN
+→ ADAPT
+→ DISCOVER A DEEPER POSSIBILITY
+
+Every major system must support this loop:
+
+- item drops
+- drop skills
+- synergies
+- boss instruments
+- attack telegraphs
+- secrets
+- environmental reactions
+- wave progression
+- New Game progression
+- hidden encounters
+- lore
+- Stash
+- world-state changes
+
+A system fails when the player sees an effect but cannot understand:
+
+- what created it
+- who owns it
+- what material it uses
+- what changed
+- why it changed
+- whether it can combine with something else
+- what to try next
+
+Every interaction must preserve causal readability.
+
+======================================================================
+5. KIZUNA'S UNIVERSAL WORLD
+======================================================================
+
+KIZUNA exists within a larger universal world rather than being an
+isolated combat arena.
+
+The supplied files must be audited for:
+
+- universe name
+- cosmology
+- major realms
+- timelines
+- factions
+- recurring characters
+- shared objects
+- shared technologies or magic
+- links between KIZUNA and other games
+- references to Stash
+- hidden-world rules
+- creator or observer entities
+- world resets
+- dreams
+- simulations
+- cartridges
+- records
+- memories
+- archives
+- universes within universes
+- repeated symbols
+- secret endings
+- New Game changes
+- cross-game continuity
+
+Do not impose a new multiverse explanation if the files contain another
+answer.
+
+Produce:
+
+- confirmed cosmology
+- inferred cosmology
+- unresolved cosmology
+- chronological timeline
+- player-facing timeline
+- secret timeline
+- faction map
+- character relationship map
+- world-state transition map
+- cross-game connection map
+
+The lore must support play.
+
+Do not write lore that never affects:
+
+- encounters
+- items
+- secrets
+- locations
+- bosses
+- dialogue
+- environmental changes
+- endings
+- future runs
+
+======================================================================
+6. STASH AS THE SECRET GAME
+======================================================================
+
+Stash is a concealed game or concealed world layer connected to the
+larger KIZUNA universe.
+
+Do not present Stash as ordinary menu content at the beginning.
+
+Audit the supplied files for every occurrence of:
+
+- Stash
+- stash
+- secret game
+- hidden game
+- hidden mode
+- alternate game
+- nested game
+- cartridge
+- inventory-space world
+- secret room
+- secret level
+- hidden launch condition
+- alternate executable
+- alternate title
+- alternate interface
+- secret save state
+- cross-game item
+- shared character
+- shared lore
+- shared universe
+
+Determine:
+
+- what Stash literally is
+- whether Stash is a separate playable game
+- whether Stash exists inside KIZUNA
+- whether KIZUNA exists inside Stash
+- whether both share a universe
+- whether Stash is found through an item, room, menu, ending, save state,
+  boss, or secret trigger
+- what the player believes before discovering Stash
+- what the player learns after discovering Stash
+- what data transfers between games
+- what remains secret
+- whether Stash changes future KIZUNA runs
+- whether KIZUNA changes future Stash sessions
+- how discovery is preserved without marketing spoiling it
+
+If the uploaded evidence does not fully define these answers, produce:
+
+STASH CONFIRMED FACTS
+STASH DERIVED POSSIBILITIES
+STASH UNKNOWN FIELDS
+STASH DECISIONS REQUIRED
+
+Do not invent the core Stash reveal.
+
+Design around the established creator intent:
+
+Stash should feel like a genuine hidden discovery, not a normal mode
+listed beside "New Game."
+
+Propose a secrecy-safe implementation that supports:
+
+- hidden accessibility without accidental obscurity
+- save compatibility
+- discoverable clues
+- community discussion
+- anti-spoiler presentation
+- meaningful cross-game consequences
+- optional discovery
+- no permanent lockout for ordinary players
+
+======================================================================
+7. WAVE STRUCTURE
+======================================================================
+
+Audit the actual code and documents to reconstruct how KIZUNA's waves
+currently work.
+
+Determine:
+
+- waves per zone or run
+- enemies per wave
+- elapsed-time scaling
+- spawn-budget scaling
+- elite waves
+- mini-boss waves
+- boss waves
+- rest waves
+- shop or stash intervals
+- drop-skill opportunities
+- secret-wave conditions
+- difficulty scaling
+- New Game scaling
+- multiplayer or companion effects if present
+- environmental changes between waves
+- arena transitions
+- wave-clear rewards
+- failure and recovery rules
+
+The intended wave experience should form a dramatic arc:
+
+OPENING READ
+
+The player learns the current arena, enemies, and available materials.
+
+PRESSURE BUILD
+
+Enemy combinations test basic movement and early item choices.
+
+FIRST BUILD EXPRESSION
+
+The player finds a meaningful combination and sees it work.
+
+DISRUPTION
+
+A new enemy family, modifier, terrain response, or elite invalidates
+simple repetition.
+
+COMMITMENT
+
+The player chooses a build direction, relationship, risk, or secret
+route.
+
+PRE-BOSS TEST
+
+The game tests the same capabilities the upcoming boss will demand,
+without revealing the entire boss.
+
+BOSS
+
+The boss is a complete performance with readable ownership, unique
+telegraphs, distinct attacks, and meaningful recovery windows.
+
+AFTERMATH
+
+The result changes rewards, lore, routes, future waves, relationships,
+or secret possibilities.
+
+Do not use waves only as increasingly large enemy counts.
+
+Every wave must have at least one reason to exist:
+
+- teach
+- combine
+- pressure
+- reveal
+- test
+- foreshadow
+- reward
+- transform
+- create a secret opportunity
+
+======================================================================
+8. WAVE DIRECTOR
+======================================================================
+
+Design or document a deterministic wave director using explicit data.
+
+Recommended wave record:
+
+{
+  "wave_id": "",
+  "zone_id": "",
+  "wave_index": 0,
+  "purpose": "",
+  "enemy_budget": 0,
+  "enemy_families": [],
+  "elite_rules": [],
+  "terrain_state": "",
+  "hazards": [],
+  "drop_table": "",
+  "guaranteed_teaching_drop": null,
+  "secret_conditions": [],
+  "boss_foreshadowing": [],
+  "entry_dialogue": null,
+  "completion_event": null,
+  "difficulty_scalar": 1.0,
+  "new_game_modifiers": [],
+  "validation_status": ""
+}
+
+The wave director must avoid:
+
+- impossible projectile density
+- spawn-on-player events
+- repeated identical compositions
+- excessive visual overlap
+- text obscuring combat
+- secret triggers depending on unknowable randomness
+- build checks that require one specific item
+- difficulty spikes without preparation
+
+Propose measurable limits for:
+
+- on-screen enemies
+- active projectiles
+- simultaneous telegraphs
+- persistent AoEs
+- animated ground effects
+- item drops
+- local light sources
+- particles
+- text notifications
+
+Use actual runtime performance data where available.
+
+======================================================================
+9. BOSSES
+======================================================================
+
+KIZUNA contains 26 primary boss definitions, plus any optional or secret
+bosses documented separately.
+
+Every boss must feel like a complete character, not an element category.
+
+The boss is primarily a behavior or verb.
+
+Examples from the established design language include:
+
+- Cut
+- Preserve
+- Deceive
+- Consume
+- Bind
+- Foresee
+- Spin
+- Snare
+- Impact
+- Ascend
+- Flare
+
+The element is secondary.
+
+For every boss, define:
+
+- runtime ID
+- display name
+- legacy name
+- roster position
+- visual authority
+- body plan
+- primary verb
+- secondary verb
+- shape language
+- material language
+- movement language
+- instrument
+- arena
+- wave foreshadowing
+- seven attacks
+- secret relationship
+- lore role
+- drop table
+- music identity
+- defeat consequence
+- repeat-run variation
+- visual and mechanical validation status
+
+Do not reduce bosses to:
+
+- fire boss
+- ice boss
+- shadow boss
+- nature boss
+
+A boss must be recognizable through:
+
+- silhouette
+- movement
+- instrument
+- windup
+- projectile shape
+- attack rhythm
+- recovery
+- arena response
+
+======================================================================
+10. BOSS ATTACK CAUSAL CHAIN
+======================================================================
+
+Every boss attack must preserve:
+
+INTENT
+→ FORMATION
+→ LOAD
+→ AIM OR COMMITMENT
+→ RELEASE
+→ PROPAGATION OR ACTIVE MOTION
+→ CONTACT
+→ IMPACT
+→ RECOIL
+→ RECOVERY
+→ DISSIPATION
+
+The player should be able to understand:
+
+- who owns the attack
+- where the attack begins
+- what physical or magical material forms it
+- how force is loaded
+- when it becomes dangerous
+- where it travels
+- where contact occurs
+- what impact changed
+- when danger ends
+- when the boss is recovering
+
+Do not allow attacks to begin visually at release when the mechanic
+requires formation and load.
+
+Do not add a generic charging orb, aura, or progress ring to every boss.
+
+The shared system may own:
+
+- stage
+- stage progress
+- instrument attachment
+- release permission
+- hitbox timing
+- animation events
+
+The boss must own:
+
+- material
+- shape
+- motion
+- instrument
+- projectile
+- sound
+- impact
+
+======================================================================
+11. INSTRUMENT-BINDING LAW
+======================================================================
+
+When the boss sprite already depicts an instrument, the runtime must
+treat the depicted instrument as functional.
+
+Examples of instruments may include:
+
+- sword
+- cards
+- anchor
+- hammer
+- claws
+- crown
+- book
+- bow
+- stinger
+- body material
+- summoned object
+
+Classify every instrument as:
+
+1. INSTRUMENT ABSENT
+
+Required by design but neither depicted nor implemented.
+
+2. INSTRUMENT DEPICTED BUT UNBOUND
+
+Visible in the sprite but not tracked by gameplay.
+
+3. INSTRUMENT BOUND BUT UNUSED
+
+Tracked but attacks spawn elsewhere.
+
+4. INSTRUMENT USED INCORRECTLY
+
+Used, but loading, aiming, ownership, or release is wrong.
+
+5. INSTRUMENT CORRECTLY BOUND
+
+Depicted and used continuously through the attack chain.
+
+Do not create a second weapon over an already depicted weapon.
+
+Bind formation, load, aim, release, travel, and recovery to the existing
+instrument.
+
+======================================================================
+12. ATTACK ROSTER AND EXCEL AUTHORITY
+======================================================================
+
+Read every boss attack from the supplied Excel workbook.
+
+For each attack, record:
+
+- boss ID
+- attack ID
+- attack name
+- description
+- class
+- telegraph
+- formation
+- load
+- release
+- projectile or active region
+- contact
+- impact
+- recovery
+- damage
+- hitbox
+- status effect
+- cooldown
+- source socket
+- event timing
+- projectile behavior
+- collision
+- dodge read
+- bullet-hell note
+- missing fields
+
+Do not invent permanent gameplay values when the workbook does not
+contain them.
+
+Use:
+
+NOT_SPECIFIED_IN_EXCEL
+
+When a complete workbook is missing, produce a missing-data table instead
+of silently guessing.
+
+======================================================================
+13. DROP SKILLS
+======================================================================
+
+Drop skills are one of KIZUNA's central build-discovery systems.
+
+Drop skills must not become generic textboxes such as:
+
+[ICE SKILL]
+[HOMING SKILL]
+[PIERCE SKILL]
+[BOMB SKILL]
+
+The detailed item or skill art is the primary world object.
+
+The name label is optional interface support.
+
+Each drop skill needs:
+
+- unique identity
+- world-drop art
+- inventory art
+- equipped or active presentation
+- trigger
+- projectile family where applicable
+- trail
+- contact
+- impact
+- synergy behavior
+- rarity treatment
+- tooltip
+- Excel linkage
+- Canvas2D metadata
+
+The player must distinguish skills before reading their names.
+
+ICE should visually communicate frost, crystals, rime, or cold structure.
+
+HOMING should communicate acquisition, correction, seeking, or guided
+movement.
+
+PIERCE should communicate a narrow penetrating line.
+
+BOMB should communicate compact stored force and radial release.
+
+These are design principles only.
+
+The Excel-defined item controls the actual mechanic.
+
+======================================================================
+14. ITEM SYSTEM
+======================================================================
+
+Audit the complete item workbook.
+
+The current known inventory contains 233 named items, but recalculate
+all totals directly from the workbook.
+
+Classify:
+
+- unique
+- mythic
+- set
+- hand
+- neck
+- weapon category
+- charm category
+- shield
+- passive
+- active
+- projectile item
+- AoE item
+- trigger condition
+- relationship to a set
+- disabled or active set
+
+Every item requires:
+
+- item ID
+- item name
+- silhouette
+- material
+- color
+- category
+- rarity
+- held or equipped interpretation
+- mechanic
+- projectile where applicable
+- AoE where applicable
+- contact and impact
+- tooltip
+- acquisition source
+- synergy tags
+- lore connection
+- source workbook row
+
+Do not use one generic red square projectile for unrelated items.
+
+A projectile must visually derive from:
+
+- item name
+- item body
+- item material
+- trigger
+- trajectory
+- collision
+- impact
+- status effect
+
+Do not invent a status effect merely from the item name.
+
+======================================================================
+15. SYNERGIES
+======================================================================
+
+Synergies should feel discovered, not merely listed.
+
+The player should see:
+
+ITEM OR SKILL A
++
+ITEM OR SKILL B
+→ CLEAR TRANSFORMATION
+→ NEW BEHAVIOR
+→ UNDERSTANDABLE RESULT
+
+Do not explain every synergy before the player sees it.
+
+Use layered communication:
+
+FIRST DISCOVERY
+
+Short in-world notification and visible transformation.
+
+INSPECTION
+
+Clear mechanical explanation.
+
+CODEX OR STASH RECORD
+
+Complete discovered details and experimentation history.
+
+Replace long combat-area text such as:
+
+AUTO-SYNERGY [FIRE+ICE] ...
+
+with:
+
+- compact title
+- icon pair
+- transformed skill name
+- short temporary notification
+- optional detailed inspection
+
+Every synergy must preserve causal ownership.
+
+======================================================================
+16. SECRETS
+======================================================================
+
+Secrets are structural, not disposable Easter eggs.
+
+Audit all code and documents for:
+
+- secret bosses
+- secret levels
+- alternate waves
+- hidden items
+- unusual trigger combinations
+- secret drop tables
+- save-dependent events
+- New Game conditions
+- rare existence rolls
+- optional triggered bosses
+- hidden interactions
+- secret endings
+- Stash access
+- lore-chain states
+
+For each secret, define:
+
+- visibility before discovery
+- clue path
+- trigger
+- trigger reliability
+- save behavior
+- missability
+- recovery path
+- reward
+- lore implication
+- future-run consequence
+- telemetry or validation
+- anti-spoiler rule
+
+A secret should feel surprising in meaning, not random in execution.
+
+Avoid secrets that require:
+
+- unknowable one-frame inputs
+- external guides with no in-game clues
+- permanently missable random chance
+- one undocumented item among hundreds
+- corrupted save behavior
+
+Rare existence chances may be used, but the game must preserve fair
+discovery and repeat-run access.
+
+======================================================================
+17. LORE CHAIN
+======================================================================
+
+Audit the established lore chain and validators.
+
+Preserve accepted lore states and supersession records.
+
+Do not rewrite historical records to make the lore appear cleaner.
+
+Produce:
+
+- canonical lore chain
+- discovered lore order
+- hidden truth
+- false player assumptions
+- superseded beliefs
+- boss-specific lore
+- item lore
+- secret lore
+- Stash lore
+- ending states
+- New Game revelations
+
+Lore must be revealable through:
+
+- environment
+- item descriptions
+- boss instruments
+- attack behavior
+- visual motifs
+- hidden rooms
+- wave composition
+- save changes
+- Stash discoveries
+
+Avoid large exposition dumps that do not alter play.
+
+======================================================================
+18. NEW GAME AND REPEAT-RUN PROGRESSION
+======================================================================
+
+Audit New Game, New Game Plus, repeat-run, unlock, and persistence
+systems.
+
+Determine:
+
+- what resets
+- what persists
+- what changes
+- what becomes visible
+- what bosses remember
+- what the world remembers
+- what items carry over
+- what lore carries over
+- what secret conditions become possible
+- whether Stash appears differently
+- whether prior choices alter wave composition
+
+Repeat runs should not be only higher enemy health.
+
+Use:
+
+- altered wave compositions
+- changed boss attack combinations
+- hidden dialogue
+- new item interactions
+- changed secret conditions
+- remixed arenas
+- new environmental evidence
+- alternate boss phases
+- cross-run memory
+- expanded Stash consequence
+
+Do not invalidate a player's previous discoveries.
+
+======================================================================
+19. WORLD AND ARENA THEMES
+======================================================================
+
+KIZUNA's arenas should feel like one coherent character-cell world.
+
+The ground should not remain a plain developer grid.
+
+Build an original full-color text-mode environment system using:
+
+- shared character-cell grid
+- terrain families
+- edges and corners
+- animated terrain
+- material-specific glyphs
+- local lighting
+- shadows
+- Y sorting
+- foreground props
+- ground damage
+- telegraphs integrated with the floor
+- item grounding
+- boss-specific arena overlays
+
+Create reusable terrain families such as:
+
+- stone
+- dirt
+- grass
+- frost
+- water
+- wood
+- sand
+- ash
+- corruption
+- royal court
+- laboratory
+- hive
+- spectral terrain
+
+Every boss arena should derive from:
+
+- boss material
+- boss verb
+- lore
+- location
+- movement
+- attack family
+
+Research modern ASCII and text-mode games for methods, not assets.
+
+Do not copy another game's terrain, camera, palette, maps, or glyph
+arrangements.
+
+======================================================================
+20. FULL-COLOR ASCII VISUAL STANDARD
+======================================================================
+
+KIZUNA uses bright, detailed, full-color ASCII/text-mode art.
+
+Do not use:
+
+- dark diagnostic silhouettes as final art
+- grayscale conversion
+- generic boxes
+- random glyph noise
+- legacy block-only art as the quality target
+- tiny unreadable projectiles
+- one palette for all bosses
+
+Primary source-derived ramp:
+
+" .:-=+*#%@"
+
+Preserve source RGB per active cell.
+
+Use luminance for density selection.
+
+Use source hue and saturation for color.
+
+Background becomes spaces.
+
+Preserve:
+
+- silhouette
+- material
+- brightness hierarchy
+- internal detail
+- projectiles
+- attack ownership
+- ground readability
+
+Keep editable high-resolution source art and compile validated results
+into runtime DENSE constants where the active architecture requires it.
+
+======================================================================
+21. UI AND PLAYER COMMUNICATION
+======================================================================
+
+The interface must communicate without covering combat.
+
+World objects should remain visually primary.
+
+Use:
+
+- compact hover labels
+- temporary pickup names
+- inspection tooltips
+- codex entries
+- small synergy notices
+- clear boss telegraphs
+- accessible status icons
+- readable wave transitions
+
+Do not use:
+
+- permanent large item-name boxes
+- developer text across the arena
+- internal IDs in player-facing UI
+- long paragraphs during combat
+- generic terminals replacing item art
+- contradictory objectives
+- UI layers that hide equipment or projectiles
+
+Every internal system state needs a player-facing translation.
+
+======================================================================
+22. AUDIO DIRECTION
+======================================================================
+
+Audit current audio and music definitions.
+
+For every boss and attack, define:
+
+- instrument family
+- attack charge sound
+- load sound
+- release sound
+- travel sound
+- contact sound
+- impact sound
+- recovery sound
+- secret motif
+- arena ambience
+- music relationship
+- dynamic intensity layers
+
+Audio must reinforce the same material and behavior as the visual attack.
+
+Do not use one generic magic charge or explosion for all bosses.
+
+The player should often recognize danger through sound before seeing the
+entire attack.
+
+======================================================================
+23. ACCESSIBILITY
+======================================================================
+
+KIZUNA's presentation can become visually dense.
+
+Include:
+
+- reduce flashing
+- reduce glow
+- simplify ground detail
+- high-contrast telegraphs
+- colorblind-safe overlays
+- projectile contrast mode
+- effect-opacity controls
+- damage-number controls
+- screen-shake controls
+- text size
+- remappable controls
+- pause and inspection
+- secret-clue accessibility
+- audio danger cues
+- readable glyph alternatives
+
+Accessibility options must not remove necessary game information.
+
+======================================================================
+24. SAVE, PERSISTENCE, AND COMPATIBILITY
+======================================================================
+
+Audit:
+
+- current save version
+- item persistence
+- boss unlocks
+- secret flags
+- lore flags
+- Stash flags
+- New Game state
+- migration logic
+- renamed bosses
+- legacy IDs
+- retired content
+- optional bosses
+- corrupted or incomplete states
+
+Preserve technical IDs where needed for compatibility.
+
+Examples:
+
+- runtime ID "pyre" may remain while display name is Lina Reverse
+- legacy sprite constant names may remain after approved reassignment
+
+Do not rename identifiers merely for aesthetic consistency without a
+migration plan.
+
+Every migration must define:
+
+- old state
+- new state
+- transformation
+- fallback
+- validation
+- rollback
+
+======================================================================
+25. QUALITY STANDARD
+======================================================================
+
+"AAA" does not mean maximum content or photorealism.
+
+For KIZUNA, high production quality means:
+
+- coherent visual language
+- strong art direction
+- low input latency
+- stable performance
+- readable attacks
+- distinct bosses
+- meaningful items
+- excellent audio feedback
+- reliable saves
+- polished onboarding
+- accessible UI
+- consistent world building
+- secrets that work
+- no placeholder textboxes
+- no unexplained visual drift
+- no disconnected effects
+- no broken state transitions
+- no contradictions between code, art, and workbook
+
+Prioritize polish density over raw content volume.
+
+One fully integrated boss, arena, wave sequence, item build, and secret
+path is more valuable than twenty unverified content packs.
+
+======================================================================
+26. VERTICAL-SLICE REQUIREMENT
+======================================================================
+
+Before planning full production, define one complete vertical slice.
+
+It should include:
+
+- player movement
+- one finished arena
+- detailed ASCII ground
+- one complete wave arc
+- ordinary enemies
+- one elite
+- one approved boss
+- all seven boss attacks where feasible
+- several drop skills
+- three meaningful item classes
+- one synergy
+- one secret clue
+- one hidden encounter or route
+- one lore reveal
+- one Stash-related hint without spoiling Stash
+- one complete audio pass
+- one save/reload cycle
+- one accessibility pass
+- one performance pass
+- one controller and keyboard pass
+- one beginner cold test
+
+The vertical slice must prove:
+
+- discovery loop
+- wave pacing
+- build experimentation
+- boss readability
+- item ownership
+- projectile identity
+- environment depth
+- secrets
+- persistence
+- production pipeline
+
+Do not expand the remaining roster until this slice is stable.
+
+======================================================================
+27. PRODUCTION PHASES
+======================================================================
+
+Create a realistic production roadmap.
+
+PHASE 0: SOURCE RECONCILIATION
+
+- repository audit
+- local-versus-repository authority
+- workbook audit
+- visual-authority registry
+- boss-ID crosswalk
+- item-ID crosswalk
+- obsolete-file quarantine
+
+PHASE 1: CORE VERTICAL SLICE
+
+- movement
+- arena
+- wave director
+- item drops
+- synergy
+- one boss
+- secrets
+- save
+- UI
+- full-color ASCII environment
+
+PHASE 2: PIPELINE LOCK
+
+- boss source-to-runtime pipeline
+- projectile pipeline
+- terrain pipeline
+- item pipeline
+- audio pipeline
+- validation pipeline
+- performance budgets
+
+PHASE 3: DEFINED BOSS PRODUCTION
+
+- workbook-complete bosses
+- identity-locked concepts
+- seven attacks each
+- arenas
+- drops
+- lore
+
+PHASE 4: MISSING BOSS DESIGN
+
+- fill missing Excel mechanics
+- approve identity
+- approve attack sets
+- produce assets sequentially
+
+PHASE 5: ITEM PRODUCTION
+
+- audit all items
+- correct detailed item drops
+- create equipped views
+- create unique projectiles
+- build sets and mythics
+- validate synergies
+
+PHASE 6: SECRET AND STASH INTEGRATION
+
+- secret graph
+- Stash trigger
+- cross-game state
+- endings
+- New Game changes
+- anti-spoiler QA
+
+PHASE 7: CONTENT COMPLETE
+
+- roster
+- items
+- waves
+- lore
+- audio
+- accessibility
+- localization
+- controller support
+
+PHASE 8: POLISH AND RELEASE
+
+- optimization
+- platform QA
+- save migration
+- bug fixing
+- balance
+- cold tests
+- certification
+- release packaging
+
+======================================================================
+28. REQUIRED DESIGN BIBLE
+======================================================================
+
+Produce a structured design bible containing:
+
+1. Executive vision
+2. Player fantasy
+3. Design pillars
+4. Core loop
+5. Discovery loop
+6. World and cosmology
+7. Stash relationship
+8. Narrative structure
+9. Wave structure
+10. Combat system
+11. Boss system
+12. Enemy system
+13. Item system
+14. Drop-skill system
+15. Synergy system
+16. Secret system
+17. New Game progression
+18. Arena and world themes
+19. Full-color ASCII art direction
+20. Animation principles
+21. Projectile and effect principles
+22. UI and UX
+23. Audio
+24. Accessibility
+25. Save and persistence
+26. Technical architecture
+27. Content pipeline
+28. Validation pipeline
+29. Vertical slice
+30. Roadmap
+31. Risks
+32. Open decisions
+33. Source traceability
+
+For every section include:
+
+- verified current state
+- intended design
+- missing information
+- conflicts
+- recommended next action
+- definition of done
+
+======================================================================
+29. REQUIRED SYSTEM DIAGRAMS
+======================================================================
+
+Create diagrams for:
+
+- core gameplay loop
+- discovery loop
+- wave flow
+- run flow
+- boss attack causal chain
+- item acquisition chain
+- synergy chain
+- secret-discovery graph
+- Stash relationship
+- save-state flow
+- New Game flow
+- content-authority hierarchy
+- art-production pipeline
+- Excel-to-runtime pipeline
+- source-to-DENSE conversion
+- Canvas2D layer model
+- Y-sorting model
+- production branch plan
+
+Use clear Mermaid diagrams or equivalent editable diagrams.
+
+Do not create decorative diagrams that hide uncertainty.
+
+======================================================================
+30. REQUIRED DATA SCHEMAS
+======================================================================
+
+Define schemas for:
+
+- bosses
+- attacks
+- waves
+- enemies
+- items
+- drop skills
+- synergies
+- projectiles
+- telegraphs
+- impacts
+- arenas
+- secrets
+- lore entries
+- Stash states
+- save migrations
+- visual authorities
+- audio cues
+- accessibility settings
+- validation results
+
+Every schema must support:
+
+- stable ID
+- display name
+- legacy IDs
+- source authority
+- approval status
+- runtime status
+- missing-data status
+- version
+- provenance
+- validation
+
+======================================================================
+31. RISK REGISTER
+======================================================================
+
+Create a risk register covering:
+
+- visual identity drift
+- conflicting source files
+- missing Excel mechanics
+- excessive boss-production cost
+- item quantity
+- unreadable combat
+- generic projectiles
+- feature creep
+- secret discoverability
+- Stash spoilers
+- save corruption
+- performance
+- Canvas2D limits
+- 1080p migration
+- accessibility
+- content imbalance
+- unclear onboarding
+- repository divergence
+- legacy IDs
+- AI-generated asset inconsistency
+- copyright and reference contamination
+- inadequate playtesting
+
+For every risk include:
+
+- probability
+- impact
+- evidence
+- mitigation
+- owner
+- trigger
+- contingency
+
+======================================================================
+32. FIRST RESPONSE REQUIRED
+======================================================================
+
+Do not write the final bible immediately.
+
+Do not generate art.
+
+Do not modify code.
+
+Do not modify Excel.
+
+First return:
+
+1. Complete uploaded-file inventory
+2. Current source-of-truth hierarchy
+3. Confirmed game identity
+4. Confirmed core loop
+5. Confirmed Discovery Loop
+6. Confirmed wave behavior
+7. Confirmed boss roster
+8. Confirmed item and drop-skill systems
+9. Confirmed secret systems
+10. Confirmed Stash facts
+11. Confirmed universal-world facts
+12. Known lore chain
+13. Confirmed New Game behavior
+14. Visual-authority conflicts
+15. Workbook gaps
+16. Code/document conflicts
+17. Unknown design fields
+18. Recommended vertical slice
+19. Proposed design-bible table of contents
+20. Questions requiring creator decisions
+
+End with:
+
+KIZUNA CURRENT-STATE AND VISION AUDIT COMPLETE.
+NO FACTS INVENTED.
+AWAITING DESIGN-BIBLE AUTHORIZATION.

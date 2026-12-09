@@ -1,0 +1,1196 @@
+KIZUNA Drop-Skill System 
+
+Creator Vision, Mechanical Contract, Combination Doctrine, and Recovery Handoff for Google AI Studio 
+
+Status: Binding design handoff. The current implementation must be audited against this document before further edits. 
+
+ 
+
+1. Primary Directive 
+
+Do not redesign the drop-skill system into a conventional inventory, equipment, perk-selection, or permanent-upgrade system. 
+
+The drop-skill system is one of KIZUNA's core discovery systems. It is designed to create immediate, temporary, run-specific combinations through objects that physically drop into the world and must be collected during play. 
+
+The system should support the player fantasy: 
+
+**See a skill drop, decide whether to risk reaching it, collect it, immediately feel its effect, combine it with other collected skills, and discover what the temporary build can do.** 
+
+The drop-skill system is not filler loot. It is not a replacement for equipped items. It is not merely a temporary damage buff. It is an active build-combination layer. 
+
+If Google AI Studio changed this system, pause additional implementation. First reconstruct what the current code does, compare it with this handoff, and report every divergence. Do not silently "restore" anything until the evidence and proposed repair are reviewed. 
+
+ 
+
+2. KIZUNA's Overall Design Philosophy 
+
+KIZUNA is intended to be easy to operate but deep to discover. 
+
+The player's basic actions remain simple: 
+
+move; 
+
+aim; 
+
+shoot; 
+
+dodge; 
+
+collect; 
+
+survive. 
+
+Depth comes from changing possibilities rather than constantly adding controls: 
+
+which items appear; 
+
+which drop skills appear; 
+
+which skills coexist; 
+
+how those skills combine; 
+
+how equipped-item attacks and signatures interact with collected skills; 
+
+which bosses appear; 
+
+which advanced boss attacks become active; 
+
+which secret routes and modes are discovered. 
+
+The core emotional sequence is: 
+
+What does this do? 
+        ↓ 
+What happens if I combine it with this? 
+        ↓ 
+Can I build around the result? 
+        ↓ 
+One more run. 
+
+The game should reward curiosity, experimentation, and unusual combinations rather than only obvious best-in-slot choices. 
+
+ 
+
+3. The Three Combat Layers Must Remain Distinct 
+
+Google AI Studio must not merge these systems merely because all three affect combat. 
+
+3.1 Player's native combat 
+
+This is the player's stable baseline: 
+
+movement; 
+
+aiming; 
+
+ordinary firing; 
+
+dodge/dash behavior; 
+
+health and survival rules. 
+
+This layer provides consistency between runs. 
+
+3.2 Equipped-item system 
+
+Equipped items are persistent build components during the relevant run or loadout context. 
+
+The intended item doctrine is: 
+
+AUTO-ATTACK PROJECTILE 
+teaches the item's vocabulary 
+ 
+SIGNATURE ABILITY 
+completes the item's sentence 
+
+Equipped items have sustained identities and signature identities. They are not the same thing as drop skills. 
+
+3.3 Drop-skill system 
+
+Drop skills are temporary powers collected from physical drops during active play. 
+
+They create immediate tactical and combinational changes without requiring the player to enter an inventory screen. 
+
+Drop skills should: 
+
+exist as world pickups; 
+
+remain visually identifiable; 
+
+move according to their floating/magnetic pickup behavior; 
+
+be collectable through the established contact rules; 
+
+join or upgrade the current temporary skill set; 
+
+become usable through the established shared activation controls; 
+
+coexist with other collected drop skills; 
+
+disappear or reset according to the mode/session rules already defined by the game. 
+
+Do not convert drop skills into equipped items, item signatures, permanent account upgrades, passive stat cards, or inventory objects. 
+
+ 
+
+4. Verified Historical Drop-System Surfaces 
+
+A prior preservation diff reported that the following drop-skill surfaces were unchanged across the compared builds: 
+
+eight drop-skill definitions; 
+
+tier-two upgrades; 
+
+skill-drop probabilities; 
+
+early-wave drop tuning; 
+
+skill lifetimes; 
+
+floating movement; 
+
+magnetic movement toward the player; 
+
+pickup radius and contact rules; 
+
+hover tooltips; 
+
+one shared left-click cooldown; 
+
+no projectile cap; 
+
+Grief flat-damage application; 
+
+Magic Find behavior; 
+
+damage, speed, range, and projectile visuals. 
+
+These are historically reported preservation findings, not permission to assume the current Google AI Studio build still matches them. 
+
+The current source must be censused again. 
+
+Do not invent the names or behavior of the eight skills if the current source has not been inspected. Extract them from the code and produce an eight-row skill register. 
+
+ 
+
+5. What "Combination" Means in KIZUNA 
+
+The word combination must not be interpreted as only one mechanic. 
+
+KIZUNA's combination fantasy has several layers. 
+
+5.1 Coexistence combination 
+
+Multiple collected drop skills may be active in the same temporary build. 
+
+The player experiences the combined result of their behaviors at the same time. 
+
+Example structure: 
+
+Skill A changes coverage 
++ 
+Skill B changes targeting 
++ 
+Skill C changes impact behavior 
+= 
+a temporary play style that none creates alone 
+
+This does not automatically mean that the three skills fuse into a new named skill. 
+
+5.2 Repeated-skill upgrade 
+
+Historical evidence says tier-two upgrades exist. 
+
+The current code must establish exactly how tier two is reached. Possible mechanisms must not be guessed. For example: 
+
+collecting the same skill again; 
+
+a dedicated upgrade drop; 
+
+a level threshold; 
+
+another system-defined condition. 
+
+Until the code proves the trigger, label the trigger UNKNOWN. 
+
+Preserve the existing tier-two behavior unless the owner explicitly changes it. 
+
+5.3 Behavioral synergy 
+
+Two skills can combine because one changes the conditions under which another operates. 
+
+Possible relationship categories include: 
+
+targeting synergy; 
+
+projectile-pattern synergy; 
+
+range synergy; 
+
+speed or cadence synergy; 
+
+status synergy; 
+
+damage-type synergy; 
+
+area-control synergy; 
+
+piercing, splitting, chaining, orbiting, returning, or homing synergy; 
+
+cooldown or activation synergy; 
+
+risk-versus-reward positioning synergy. 
+
+Only record a synergy as implemented if the code and playtest prove it. 
+
+5.4 Emergent combination 
+
+The most important combinations may not be hard-coded recipes. They may emerge because independent rules interact. 
+
+That is desirable. 
+
+The player should sometimes discover: 
+
+"These two separate skills happen to create a really useful pattern together." 
+
+Do not replace emergent interaction with a rigid recipe screen unless explicitly authorized. 
+
+5.5 Mode-specific combination 
+
+The main game and the hidden arcade throwback use the drop-skill system differently. 
+
+The same skill definitions may be reused, but the surrounding rules are not identical. 
+
+Do not use one mode's state rules to overwrite the other mode. 
+
+ 
+
+6. Main-Game Drop-Skill Role 
+
+In the main game, drop skills are one ingredient in a larger build ecosystem. 
+
+The main game can include: 
+
+Player baseline combat 
++ 
+Equipped items 
++ 
+Item auto-attacks 
++ 
+Item signature abilities 
++ 
+Drop skills 
++ 
+Drop-skill combinations 
++ 
+Boss-order pressure 
++ 
+Secrets and progression 
+
+The drop-skill system should complement equipped items rather than duplicate them. 
+
+Main-game identity 
+
+Equipped items provide persistent build structure. 
+
+Drop skills create temporary opportunities and redirections. 
+
+Bosses test whether the current combination works. 
+
+Different runs should produce different combinations and different boss examinations. 
+
+A drop should create a live decision: 
+
+Is the skill useful for the current build? 
+Is reaching it worth the positional risk? 
+Does it improve an existing combination? 
+Does it redirect the build into something new? 
+Should the player take a duplicate for a tier upgrade? 
+
+Do not stop combat and open a large selection menu unless that behavior already exists and is explicitly protected. 
+
+ 
+
+7. Hidden Arcade Throwback Mode 
+
+The hidden arcade throwback is a separate post-completion high-score minigame inspired by classic formation shooters. 
+
+It is not another ordinary campaign level. 
+
+Unlock and access 
+
+Locked at the start of a new profile. 
+
+Unlocked after the first normal playthrough is completed. 
+
+Permanently accessible afterward as a separate mode. 
+
+Not inserted into normal procedural level routing. 
+
+Does not advance, replace, or modify a normal playthrough. 
+
+Has an explicit entry, restart, score, and exit flow. 
+
+Movement and enemy structure 
+
+Player movement is restricted to the horizontal X-axis. 
+
+Enemies descend or pressure the player in formation-shooter patterns. 
+
+The mode should retain rapid recognition, lane management, survival pressure, scoring, and restarting. 
+
+Build rules 
+
+The arcade mode has: 
+
+no equipped items; 
+
+no item auto-attacks; 
+
+no item signatures; 
+
+no normal inventory build; 
+
+no permanent combat build during the attempt; 
+
+only temporary drop skills and their combinations. 
+
+Its run loop is: 
+
+Move left/right 
+        ↓ 
+Shoot formation enemies 
+        ↓ 
+A drop skill falls 
+        ↓ 
+Move into danger to collect it 
+        ↓ 
+Add or upgrade the temporary skill 
+        ↓ 
+Discover a combination 
+        ↓ 
+Clear more formations 
+        ↓ 
+Survive and chase score 
+        ↓ 
+Run ends 
+        ↓ 
+Temporary drop-skill state resets 
+        ↓ 
+Restart quickly 
+
+The classic formation-shooter structure provides the spatial discipline. KIZUNA's temporary drop-skill combinations provide the new identity. 
+
+Do not import equipped items or permanent build bonuses into this mode. 
+
+ 
+
+8. Pickup Lifecycle Contract 
+
+Every drop skill should have a traceable lifecycle. 
+
+ELIGIBLE EVENT 
+→ DROP ROLL 
+→ SKILL SELECTED 
+→ WORLD PICKUP CREATED 
+→ FLOAT / DRIFT 
+→ MAGNETIC ATTRACT CONDITION 
+→ CONTACT / PICKUP 
+→ SKILL STATE UPDATED 
+→ TOOLTIP / FEEDBACK 
+→ COOLDOWN / ACTIVATION 
+→ PROJECTILE OR EFFECT 
+→ CLEANUP / EXPIRY / MODE RESET 
+
+Google AI Studio must identify the exact code owner for every stage. 
+
+For each stage, record: 
+
+producer function; 
+
+state owner; 
+
+rendering owner; 
+
+collision/pickup owner; 
+
+activation owner; 
+
+projectile/effect owner; 
+
+cleanup owner; 
+
+save/reset behavior; 
+
+mode-specific branch. 
+
+No stage should be silently replaced because a different architecture appears cleaner. 
+
+ 
+
+9. Drop Generation and Pickup Hardpoints 
+
+Preserve or explicitly justify changes to: 
+
+drop probability; 
+
+early-wave tuning; 
+
+which enemies/events can create drops; 
+
+drop-selection weighting; 
+
+pickup lifetime; 
+
+initial drift or floating behavior; 
+
+magnetic-attraction threshold; 
+
+pickup radius; 
+
+contact test; 
+
+tooltip identity; 
+
+duplicate-skill behavior; 
+
+tier-two behavior; 
+
+mode-specific reset conditions. 
+
+Required player readability 
+
+A player should be able to tell: 
+
+that an object is a drop skill; 
+
+which skill it represents; 
+
+whether it is new, already owned, or an upgrade opportunity; 
+
+whether it is still collectable; 
+
+approximately when it will expire; 
+
+when magnetic attraction begins; 
+
+when the pickup is successfully collected; 
+
+what changed after collection. 
+
+Do not communicate these facts through a giant explosion or screen-filling VFX. 
+
+ 
+
+10. Activation and Shared Cooldown 
+
+Historical evidence reports a shared left-click cooldown. 
+
+Do not replace the shared cooldown with individual timers merely because individual cooldowns are common in other games. 
+
+The current code must answer: 
+
+1. Which collected skills respond to left click? 
+
+2. Does one click activate every eligible skill, one selected skill, or a scheduled sequence? 
+
+3. Which function owns the shared cooldown? 
+
+4. What starts the cooldown? 
+
+5. What reduces or resets it? 
+
+6. How do tier-two upgrades affect activation? 
+
+7. Does the arcade minigame use the identical cooldown owner? 
+
+8. What UI shows availability? 
+
+9. How does the system prevent accidental repeated activation? 
+
+Is the cooldown saved, reset between levels, or reset only between runs? 
+
+Do not guess any answer. 
+
+If Google AI Studio changed shared activation into per-skill hotkeys, individual cooldowns, passive auto-casting, or an inventory-selection system, report that as a design divergence. 
+
+ 
+
+11. No Projectile Cap Is an Intentional Historical Property 
+
+Historical evidence reports no projectile cap in the drop-skill system. 
+
+Do not add a cap as an unannounced optimization. 
+
+A projectile cap can silently change: 
+
+high-attack-speed builds; 
+
+dense combinations; 
+
+tier-two value; 
+
+piercing or splitting skills; 
+
+high-score arcade-mode strategy; 
+
+Magic Find or drop-driven snowball behavior; 
+
+the player's discovery of extreme combinations. 
+
+If performance requires protection, investigate first. 
+
+Potential safe approaches must be evaluated against mechanics: 
+
+object pooling without lowering count; 
+
+cheaper draw paths; 
+
+reduced decorative trails; 
+
+reduced particles while preserving projectiles; 
+
+spatial partitioning for collision; 
+
+offscreen cleanup; 
+
+lifetime correctness; 
+
+duplicate-owner cleanup; 
+
+batching. 
+
+Do not solve a VFX problem by deleting real gameplay projectiles. 
+
+ 
+
+12. Grief and Magic Find Are Protected Named Behaviors 
+
+Historical preservation evidence specifically identified: 
+
+**Grief flat-damage application**; 
+
+**Magic Find behavior**. 
+
+These must receive explicit regression checks. 
+
+Google AI Studio must locate the current definitions and answer: 
+
+Grief 
+
+What receives the flat damage? 
+
+At what stage is the flat damage applied? 
+
+Is the application per projectile, activation, hit, target, or another event? 
+
+Does tier two alter the amount or application? 
+
+Can combinations multiply the application? 
+
+Does the arcade mode preserve or isolate this behavior? 
+
+Magic Find 
+
+What probability or drop process does Magic Find modify? 
+
+Does it affect skill-drop chance, skill selection, rarity, or another system? 
+
+Is the modification additive, multiplicative, bucketed, or capped? 
+
+Does it operate in the hidden arcade mode? 
+
+Does it change score fairness or high-score comparability? 
+
+Do not change either behavior until the current code and intended mode rules are reconciled. 
+
+ 
+
+13. Combination Doctrine 
+
+The system should create understandable depth, not unreadable chaos. 
+
+Every skill must have: 
+
+an individual identity; 
+
+a readable projectile/effect silhouette; 
+
+a recognizable activation; 
+
+a clear gameplay verb; 
+
+an accurate tooltip; 
+
+a known tier-two relationship; 
+
+a combination role. 
+
+Suggested combination-role vocabulary 
+
+Use this vocabulary for analysis, not automatic redesign: 
+
+**Source:** creates projectiles or zones. 
+
+**Modifier:** changes another behavior. 
+
+**Delivery:** changes target acquisition or movement. 
+
+**Shape:** changes fan, line, ring, orbit, chain, split, or spread. 
+
+**Contact:** changes what happens on hit. 
+
+**Status:** applies or consumes a status. 
+
+**Economy:** changes drop, pickup, cooldown, or resource behavior. 
+
+**Defense:** blocks, absorbs, reflects, or creates space. 
+
+**Mobility:** changes positioning or safe access to drops. 
+
+**Finisher:** converts accumulated conditions into a larger payoff. 
+
+A skill can have more than one role. 
+
+Combination quality test 
+
+For any two collected skills, ask: 
+
+1. Can both operate without one deleting the other? 
+
+2. Is their combined behavior readable? 
+
+3. Is the result stronger through interaction rather than only summed damage? 
+
+4. Is the interaction intentional, emergent, or accidental? 
+
+5. Does the tooltip explain enough without revealing every discovery? 
+
+6. Does tier two deepen the same skill identity? 
+
+7. Does the combination preserve projectile ownership and world physics? 
+
+8. Does cleanup remain correct? 
+
+9. Does the combination behave consistently in the main game? 
+
+Is the arcade-mode behavior intentionally the same or intentionally isolated? 
+
+ 
+
+14. Visual Doctrine for Drop Skills 
+
+The owner dislikes the current exploding particles and undefined blob-like projectiles. 
+
+The mechanics should stay. Excessive presentation should be removed or rebuilt. 
+
+Remove or reduce 
+
+exploding confetti; 
+
+generic circular particle bursts; 
+
+screen-filling impact rings; 
+
+repeated AoE particle clouds; 
+
+full-body flashes unrelated to contact; 
+
+generic blobs that do not represent the skill; 
+
+decorative trails that overpower projectile shape; 
+
+death VFX mistakenly triggered by drop-skill contact; 
+
+stacked flash + ring + particles for one event. 
+
+Preserve 
+
+damage; 
+
+range; 
+
+speed; 
+
+projectile count; 
+
+collision; 
+
+status effects; 
+
+timing; 
+
+cooldown; 
+
+pickup behavior; 
+
+probability; 
+
+combination behavior; 
+
+tier-two mechanics; 
+
+loot and progression consequences. 
+
+Rebuild standard 
+
+Each drop-skill projectile or effect should communicate: 
+
+PLAYER OR ITEM SOURCE 
+→ MANIFESTATION 
+→ RELEASE POINT 
+→ TRAVEL 
+→ CONTACT 
+→ CLEANUP 
+
+The projectile must look like it belongs to KIZUNA's sprite language and to the skill that produced it. 
+
+Do not hide poor projectile identity under particles. 
+
+ 
+
+15. Main Game Versus Arcade Mode State Isolation 
+
+The two modes may share skill definitions, but they must not leak state. 
+
+Main-game state must not leak into arcade mode 
+
+equipped items; 
+
+item signatures; 
+
+active inventory modifiers; 
+
+normal-run temporary drop skills; 
+
+current level state; 
+
+boss progression; 
+
+secret-route state; 
+
+normal-run cooldown state, unless explicitly initialized from defaults; 
+
+permanent combat advantages that undermine score comparison. 
+
+Arcade-mode state must not leak into the main game 
+
+collected arcade drop skills; 
+
+arcade tier upgrades; 
+
+arcade cooldown state; 
+
+arcade projectiles; 
+
+arcade score multipliers; 
+
+arcade formation state; 
+
+arcade temporary effects; 
+
+arcade drops remaining on the floor. 
+
+Allowed persistence 
+
+Only explicitly approved meta-state should persist, such as: 
+
+arcade-mode unlocked; 
+
+best score; 
+
+settings; 
+
+accessibility options; 
+
+approved statistics or achievements. 
+
+The exact persisted fields must be listed and tested. 
+
+ 
+
+16. What Google AI Studio Must Audit Now 
+
+Before changing code, create the following evidence. 
+
+16.1 Eight-skill register 
+
+For each of the eight drop skills, report: 
+
+code ID; 
+
+display name; 
+
+tier-one behavior; 
+
+tier-two behavior; 
+
+exact upgrade trigger; 
+
+projectile/effect owner; 
+
+activation owner; 
+
+cooldown relationship; 
+
+damage; 
+
+speed; 
+
+range; 
+
+lifetime; 
+
+status behavior; 
+
+visual owner; 
+
+cleanup owner; 
+
+main-game availability; 
+
+arcade-mode availability; 
+
+known combinations; 
+
+unknown combinations; 
+
+current test coverage. 
+
+16.2 Drop lifecycle map 
+
+Trace every function from eligible drop event to cleanup. 
+
+16.3 Combination graph 
+
+Create nodes for skills and edges only for code-proven or playtest-proven relationships. 
+
+Every edge must be labeled: 
+
+`EXPLICIT_CODE`; 
+
+`EMERGENT_PROVEN`; 
+
+`EXPECTED_UNVERIFIED`; 
+
+`CONFLICT`; 
+
+`UNKNOWN`. 
+
+Do not turn design hopes into verified edges. 
+
+16.4 Main/arcade divergence map 
+
+For every skill-system function, state whether it is: 
+
+shared unchanged; 
+
+shared with mode parameters; 
+
+main-game only; 
+
+arcade only; 
+
+accidentally leaked; 
+
+unreachable; 
+
+unknown. 
+
+16.5 Change report 
+
+Compare the last trusted baseline with Google AI Studio's current build. 
+
+List every change touching: 
+
+skill definitions; 
+
+tier upgrades; 
+
+drop probability; 
+
+early tuning; 
+
+lifetime; 
+
+floating or magnetic movement; 
+
+pickup radius; 
+
+hover tooltips; 
+
+shared cooldown; 
+
+projectile count/cap; 
+
+Grief; 
+
+Magic Find; 
+
+damage, speed, range, visuals; 
+
+mode isolation; 
+
+combination logic. 
+
+ 
+
+17. Recovery Workflow if the System Was Changed 
+
+Do not restore the whole old file blindly. 
+
+Use this controlled process: 
+
+1. Preserve the current Google AI Studio build. 
+2. Preserve the last trusted baseline. 
+3. Hash both artifacts. 
+4. Extract the drop-skill system from both. 
+5. Build the eight-skill register for both. 
+6. Diff all protected surfaces. 
+7. Classify each difference: 
+   - intended improvement; 
+   - accidental mechanic change; 
+   - presentation-only change; 
+   - bug fix; 
+   - regression; 
+   - unknown. 
+8. Present the divergence report. 
+9. Restore only approved mechanics. 
+10. Keep approved fixes that do not violate the vision. 
+11. Run the complete regression suite. 
+12. Produce a new checkpoint, never overwrite the only trusted copy. 
+
+The recovery objective is: 
+
+**Restore the intended drop-skill fantasy and protected mechanics without discarding unrelated valid engineering work.** 
+
+ 
+
+18. Regression Tests Required 
+
+Definitions and upgrades 
+
+Exactly eight intended drop-skill definitions are found. 
+
+Every skill has its intended tier-two record. 
+
+Tier-two trigger matches the verified source contract. 
+
+No skill is silently converted into an item or passive perk. 
+
+Drop generation 
+
+Baseline probability tests pass. 
+
+Early-wave tuning matches the trusted baseline. 
+
+Magic Find modifies only its approved targets. 
+
+Every eligible event can produce the expected drops. 
+
+Ineligible events cannot produce drops. 
+
+Pickup behavior 
+
+Pickup lifetime is correct. 
+
+Float behavior is correct. 
+
+Magnetic attraction starts under the correct condition. 
+
+Pickup radius and contact rules match. 
+
+Hover tooltip matches the skill. 
+
+Expired pickups clean up correctly. 
+
+Activation 
+
+Shared left-click cooldown behaves as designed. 
+
+One activation does not create unintended repeated firing. 
+
+Tier-two activation remains correct. 
+
+Multiple collected skills coexist without deleting one another. 
+
+Projectile/effect mechanics 
+
+Damage, speed, range, lifetime, and collision match. 
+
+No unapproved projectile cap exists. 
+
+Offscreen and end-of-session cleanup works. 
+
+Grief flat damage matches its contract. 
+
+Decorative VFX removal does not remove actual gameplay objects. 
+
+Combinations 
+
+Every explicit combination is tested. 
+
+Representative emergent combinations are tested. 
+
+Tier-one plus tier-two interactions are tested. 
+
+Extreme projectile-density combinations are soak-tested. 
+
+Tooltips remain accurate. 
+
+Mode isolation 
+
+Main-game items do not enter arcade mode. 
+
+Arcade drop skills reset after the attempt. 
+
+Arcade skills do not return to the main run. 
+
+Best score and unlock state persist correctly. 
+
+Restarting the arcade mode starts from a clean temporary state. 
+
+ 
+
+19. Hard Prohibitions 
+
+Google AI Studio must not: 
+
+replace world drops with a between-wave selection menu; 
+
+make the skills permanent account upgrades; 
+
+merge drop skills into equipped items; 
+
+add item auto-attacks or item signatures to the arcade mode; 
+
+allow full X/Y movement in the formation-shooter mode; 
+
+carry arcade skills into the main game; 
+
+carry main-game inventory into the arcade mode; 
+
+add a projectile cap without explicit approval and performance evidence; 
+
+replace the shared cooldown without explicit approval; 
+
+invent combination recipes not supported by the design or code; 
+
+remove tier-two upgrades; 
+
+normalize every skill into generic damage boosts; 
+
+preserve ugly VFX merely because the mechanics depend on the same function; 
+
+remove real projectiles while trying to reduce particles; 
+
+claim that the system is preserved without a function-level diff and regression evidence. 
+
+ 
+
+20. Expected Deliverables From Google AI Studio 
+
+Return these before implementation: 
+
+1. Current eight-skill register. 
+
+2. Trusted-baseline eight-skill register. 
+
+3. Function-level drop lifecycle map. 
+
+4. Combination graph with evidence labels. 
+
+5. Main-game versus arcade-mode responsibility map. 
+
+6. Divergence report. 
+
+7. First proven broken link. 
+
+8. Smallest bounded repair proposal. 
+
+9. Mechanical invariants. 
+
+Regression plan. 
+
+Rollback plan. 
+
+After approval and implementation, return: 
+
+1. New checkpoint file. 
+
+2. Parent artifact and SHA-256. 
+
+3. Exact changed files/functions. 
+
+4. Exact mechanics preserved. 
+
+5. Exact intended changes. 
+
+6. Syntax/build/test results. 
+
+7. Probability and combination-test results. 
+
+8. Main/arcade isolation results. 
+
+9. Playable build. 
+
+Remaining unknowns and debt. 
+
+ 
+
+21. Immediate Prompt for Google AI Studio 
+
+Read KIZUNA-DROP-SKILLS-VISION-HANDOFF.md completely before editing. 
+ 
+I believe the drop-skill system may have been changed. Do not implement a repair yet. 
+ 
+First, audit the current build against the binding vision and the last trusted baseline. 
+ 
+Produce: 
+1. An eight-skill register for both builds. 
+2. A full lifecycle map from drop creation to pickup, activation, projectile/effect, and cleanup. 
+3. The exact tier-two upgrade trigger for every skill. 
+4. The exact shared left-click cooldown owner and behavior. 
+5. A combination graph with every relationship labeled EXPLICIT_CODE, EMERGENT_PROVEN, EXPECTED_UNVERIFIED, CONFLICT, or UNKNOWN. 
+6. A main-game versus hidden-arcade-mode responsibility map. 
+7. A diff covering probability, early-wave tuning, lifetime, floating, magnetism, pickup radius, hover tooltips, cooldown, projectile cap, Grief, Magic Find, damage, speed, range, visuals, and reset behavior. 
+8. The first proven divergence from the creator's vision. 
+9. The smallest bounded repair proposal. 
+10. A regression and rollback plan. 
+ 
+Do not guess the eight skill names or combination rules. Read them from the source. 
+ 
+Do not convert drop skills into items, inventory perks, permanent upgrades, or menu selections. 
+ 
+Protect the hidden arcade mode: 
+- separate post-completion high-score mode; 
+- X-axis movement only; 
+- formation enemies; 
+- no equipped items; 
+- no item auto-attacks; 
+- no item signatures; 
+- no main-game inventory; 
+- only temporary drop skills and combinations; 
+- temporary state resets at the end of every attempt; 
+- unlock and high score may persist. 
+ 
+Do not change code until the evidence report is reviewed. 
+
+ 
+
+22. Final Vision Statement 
+
+The drop-skill system exists to preserve the most important question in KIZUNA: 
+
+**What happens if I pick this up and combine it with what I already have?** 
+
+In the main game, drop skills redirect and enrich a larger item-driven build. 
+
+In the hidden arcade throwback, drop skills become the entire temporary build system inside a disciplined formation-shooter structure. 
+
+The controls stay simple. The possibilities change. 
+
+The player should not spend time managing menus. The player should see an opportunity fall into the world, move toward it under pressure, collect it, feel the build change, and discover a new interaction before the run ends. 
+
+That is the creator's vision. Preserve it.

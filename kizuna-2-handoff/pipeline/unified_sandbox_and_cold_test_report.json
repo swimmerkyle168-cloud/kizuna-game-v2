@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-06T19:05:00-08:00",
+  "overallStatus": "PASS",
+  "testCount": 9,
+  "passedCount": 9,
+  "tests": {
+    "test_unified_sandbox_feature_parity": {
+      "status": "PASS",
+      "missingApis": [],
+      "missingModes": [],
+      "missingTabs": [],
+      "verifiedRenderLayerCount": 16,
+      "verifiedInspectorTabsCount": 10
+    },
+    "test_unified_sandbox_no_duplicate_controls": {
+      "status": "PASS",
+      "duplicateDomIds": [],
+      "singlePlayPauseControlCount": 1,
+      "singleTimelineScrubberCount": 1,
+      "singleRenderModeSelectorCount": 1,
+      "singleScaleSelectorCount": 1,
+      "singleDirectionSelectorCount": 1
+    },
+    "test_unified_sandbox_state_consistency": {
+      "status": "PASS",
+      "frostA03ActiveStageSync": "ACTIVE",
+      "orderedDrawLayersCount": 16,
+      "linaFixtureSwitchOk": true,
+      "moonhowlFixtureSwitchOk": true,
+      "frostA01ReleaseContinuityDeltaPx": 0
+    },
+    "test_unified_sandbox_manifest_parity": {
+      "status": "PASS",
+      "manifestParityOk": true,
+      "sandboxHash": "c5140ea0266049a4",
+      "runtimeHash": "c5140ea0266049a4",
+      "ledgerHash": "c5140ea0266049a4"
+    },
+    "test_archived_sandboxes_not_authoritative": {
+      "status": "PASS",
+      "authoritativeEntryPoint": "KIZUNA_CREATOR_SANDBOX.html",
+      "archivedFixtures": [
+        {
+          "file": "KIZUNA_CREATOR_REVIEW_HUB.html",
+          "hasArchivedBanner": true,
+          "hasNonAuthoritativeFlag": true,
+          "pointsToUnifiedSandbox": true
+        },
+        {
+          "file": "ROSTER_REVIEW.html",
+          "hasArchivedBanner": true,
+          "hasNonAuthoritativeFlag": true,
+          "pointsToUnifiedSandbox": true
+        },
+        {
+          "file": "FROST_ATTACK_SANDBOX.html",
+          "hasArchivedBanner": true,
+          "hasNonAuthoritativeFlag": true,
+          "pointsToUnifiedSandbox": true
+        },
+        {
+          "file": "FROST_PROJECTILE_SANDBOX.html",
+          "hasArchivedBanner": true,
+          "hasNonAuthoritativeFlag": true,
+          "pointsToUnifiedSandbox": true
+        },
+        {
+          "file": "FROST_PLAYABLE_25D_SANDBOX.html",
+          "hasArchivedBanner": true,
+          "hasNonAuthoritativeFlag": true,
+          "pointsToUnifiedSandbox": true
+        }
+      ]
+    },
+    "test_frost_a01_a02_golden_freeze_integrity": {
+      "status": "PASS",
+      "a01Status": "CREATOR_APPROVED_VISUAL",
+      "a02Status": "CREATOR_APPROVED_VISUAL",
+      "a05Status": "CREATOR_APPROVED_VISUAL_DIRECTION"
+    },
+    "test_frost_a03_large_nova_range": {
+      "status": "PASS",
+      "rangeAuthority": "TEMPORARY_NONAUTHORITATIVE_RANGE_CANDIDATE",
+      "originLabel": "GROUND: SELF_GROUND_RING_ORIGIN",
+      "bossBodyHalfWidthPx": 68,
+      "novaOuterRadiusPx": 240,
+      "sideClearancePx": 172,
+      "sideClearanceAsciiCells": 30,
+      "radialBodyFrameCount": 16,
+      "ghostEntitiesCount": 0
+    },
+    "test_frost_a04_beefy_three_gap_barrier": {
+      "status": "PASS",
+      "constructionLayers": [
+        "FOUNDATION",
+        "LOWER_WALL",
+        "INNER_AND_OUTER_FACETS",
+        "UPPER_WALL_SPIRES",
+        "SUBORDINATE_FROST_MIST"
+      ],
+      "wallThicknessPx": 22,
+      "radialGlyphLayers": 4,
+      "escapeGapCount": 3,
+      "gapVerificationCode": "PASS_A04_THREE_ESCAPE_GAPS",
+      "ghostEntitiesCount": 0
+    },
+    "test_frost_a07_character_transformation_identity": {
+      "status": "PASS",
+      "recoveryModel": "OPTION_B_SHELL_SHATTER",
+      "frozenStateOwner": "FROST_TRANSFORMED_ENTITY",
+      "lifecycleStages": [
+        "STAGE_0_NORMAL_FROST",
+        "STAGE_1_FROST_NUCLEATION",
+        "STAGE_2_LIMB_AND_STAFF_ENCASEMENT",
+        "STAGE_3_SHOULDER_AND_TORSO_PLATING",
+        "STAGE_4_DRESS_LEGS_AND_CAPE_FREEZE",
+        "STAGE_5_FULL_CRYSTALLINE_MAIDEN",
+        "STAGE_6_INTERNAL_PRESSURE",
+        "STAGE_7_FRACTURE_PROPAGATION",
+        "STAGE_8_OUTER_SHELL_SHATTER",
+        "STAGE_9_INNER_FROST_RECOIL",
+        "STAGE_10_RECOVERY"
+      ],
+      "frameCount": 16,
+      "activeEntitiesAtDetonation": [
+        "FROST_TRANSFORMED_ENTITY",
+        "FROST_A07_PHYSICAL_SHELL_PLATES_X8"
+      ]
+    }
+  },
+  "renderedProofSheets": [
+    "public/assets/proofs/FROST_A03_LARGE_NOVA_REVISION_PROOF.png",
+    "public/assets/proofs/FROST_A04_BEEFY_BARRIER_REVISION_PROOF.png",
+    "public/assets/proofs/FROST_A07_CRYSTAL_MAIDEN_TRANSFORMATION_PROOF.png",
+    "public/assets/proofs/UNIFIED_CREATOR_SANDBOX_PROOF_SHEET.png"
+  ]
+}

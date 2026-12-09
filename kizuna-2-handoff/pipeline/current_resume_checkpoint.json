@@ -1,0 +1,27 @@
+{
+  "requirement_id": "FROST_A01_TO_A07_REVISIONS_AND_EXACT_SCALES",
+  "checkpoint_id": "CP_FROST_WINDUP_AND_SCALE_VERIFIED",
+  "status": "EXECUTED_PASS_PENDING_VISUAL_REVIEW",
+  "last_successful_command": "node scripts/test_frost_attack_windup_differentiation.mjs",
+  "last_successful_output_hashes": [
+    "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+  ],
+  "next_command": "node scripts/test_and_render_frost_revision2_all_proofs.mjs",
+  "next_expected_outputs": [
+    "public/assets/proofs/FROST_A01_25PCT_ORB_SCALE_PROOF.png",
+    "public/assets/proofs/FROST_A02_LARGE_BLUE_SHATTER_AOE_PROOF.png",
+    "public/assets/proofs/FROST_A03_CANDIDATE_RANGES_COMPARISON_PROOF.png",
+    "public/assets/proofs/FROST_A07_PHYSICAL_ICE_SHELL_FORMATION_PROOF.png"
+  ],
+  "protected_files": [
+    "KIZUNA_Complete_Edition.html"
+  ],
+  "allowed_files": [
+    "scripts/*",
+    "pipeline/*",
+    "models/export/*",
+    "KIZUNA_CREATOR_SANDBOX.html"
+  ],
+  "stop_condition": "PENDING_CREATOR_COLD_REVIEW",
+  "creator_review_required": true
+}

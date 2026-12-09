@@ -1,0 +1,64 @@
+{
+  "fixtureName": "Frost",
+  "legacyConstant": "DENSE_CRYSTALWARDEN",
+  "historicalReviewName": "Frost Warden",
+  "reviewBannerTitle": "FROST \u2014 PURE MONOSPACE ASCII GRID",
+  "sourceAssetPath": "tools/kizuna-ascii-pipeline/fixtures/frost_golden/source/frost_source_1024x1024.png",
+  "cleanCropPath": "tools/kizuna-ascii-pipeline/fixtures/frost_golden/source/frost_clean_crop_1024x1024.png",
+  "fullCropBox": [
+    0,
+    0,
+    1024,
+    1024
+  ],
+  "closeupCropBox": [
+    80,
+    40,
+    960,
+    740
+  ],
+  "inputWidth": 1024,
+  "inputHeight": 1024,
+  "outputColumns": 128,
+  "outputRows": 74,
+  "closeupColumns": 88,
+  "closeupRows": 41,
+  "cellAspectRatio": 0.58,
+  "supersamplingFactor": 1.0,
+  "subcellSamplingLayout": "1x1_bilinear_grid_with_3x3_central_difference_gradient",
+  "resamplingFilter": "BILINEAR",
+  "luminanceFormula": "L = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255.0",
+  "luminanceGamma": 0.82,
+  "luminanceScale": 1.12,
+  "flatCellGradientThreshold": 0.22,
+  "shapeDistanceMethod": "sobel_central_difference_gradient_angle_quantization_4way",
+  "contrastTransform": "none_pre_sample_post_luminance_gamma_0.82_scale_1.12",
+  "brightnessTransform": "highlight_white_mix_0.20_above_L_0.72",
+  "saturationTransform": "channel_gains_R1.25_G1.22_B1.25_clamped_0_255",
+  "alphaThreshold": 0,
+  "edgeCleanup": "euclidean_rgb_distance_lt_16.0_and_L_lt_0.14_mapped_to_space_0x20",
+  "backgroundColorRgb": [
+    9,
+    13,
+    18
+  ],
+  "backgroundColorHex": "#090d12",
+  "glowSettings": {
+    "enabled": false,
+    "radius": 0.0,
+    "alpha": 0.0
+  },
+  "temporalStability": {
+    "deterministic": true,
+    "randomSeed": null,
+    "frameJitter": 0.0,
+    "anchorMode": "top_left_grid_origin"
+  },
+  "serializationFormat": "KIZUNA_DENSE_V1_JSON_UTF8",
+  "reviewSheetZoom": {
+    "fullBossScale": 1.0,
+    "closeupTargetHeightPx": 900,
+    "paddingPx": 24,
+    "headerHeightPx": 56
+  }
+}

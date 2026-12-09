@@ -1,0 +1,73 @@
+{
+  "grid": {
+    "w": 128,
+    "h": 74
+  },
+  "regions": {
+    "crown": {
+      "x_min": 42,
+      "x_max": 78,
+      "y_min": 1,
+      "y_max": 15,
+      "priority": 1
+    },
+    "face": {
+      "x_min": 48,
+      "x_max": 68,
+      "y_min": 14,
+      "y_max": 25,
+      "priority": 1
+    },
+    "shoulders": {
+      "x_min": 28,
+      "x_max": 86,
+      "y_min": 16,
+      "y_max": 36,
+      "priority": 2
+    },
+    "crystalline_body": {
+      "x_min": 20,
+      "x_max": 92,
+      "y_min": 26,
+      "y_max": 60,
+      "priority": 2
+    },
+    "lower_garment": {
+      "x_min": 14,
+      "x_max": 98,
+      "y_min": 50,
+      "y_max": 73,
+      "priority": 3
+    },
+    "left_crystals_hair": {
+      "x_min": 2,
+      "x_max": 38,
+      "y_min": 14,
+      "y_max": 58,
+      "priority": 3
+    },
+    "right_shard_focus": {
+      "x_min": 96,
+      "x_max": 124,
+      "y_min": 9,
+      "y_max": 45,
+      "priority": 1
+    }
+  },
+  "negative_space_corridors": [
+    {
+      "name": "crown_to_shard_gap",
+      "x_min": 80,
+      "x_max": 96,
+      "y_min": 4,
+      "y_max": 32
+    },
+    {
+      "name": "upper_sky_margin",
+      "x_min": 0,
+      "x_max": 127,
+      "y_min": 0,
+      "y_max": 1
+    }
+  ]
+}

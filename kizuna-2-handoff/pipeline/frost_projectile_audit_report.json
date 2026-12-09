@@ -1,0 +1,185 @@
+{
+  "test_name": "test_frost_projectile_single_identity_all_attacks",
+  "generated_at": "2026-12-07T03:29:18.243Z",
+  "overall_pass": true,
+  "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK",
+  "all_25_canonical_bosses_fallback_disabled": true,
+  "live_game_untouched": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "verified_untouched": true
+  },
+  "attack_statuses": [
+    {
+      "attack_id": "A01",
+      "attack_name": "Frost Bolt",
+      "classification": "CREATOR_VISUAL_REPAIR_REQUIRED",
+      "creator_approval_status": "CREATOR_VISUAL_REPAIR_REQUIRED",
+      "effect_polish_disposition": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "canonical_projectile_entity": "FROST_A01_BOLT",
+      "allow_legacy_fallback": false
+    },
+    {
+      "attack_id": "A02",
+      "attack_name": "Frost Orb Shatter",
+      "classification": "REBUILD_IN_PROGRESS",
+      "creator_approval_status": "REBUILD_IN_PROGRESS",
+      "effect_polish_disposition": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "canonical_projectile_entity": "FROST_A02_CARRIER_ORB",
+      "allow_legacy_fallback": false
+    },
+    {
+      "attack_id": "A03",
+      "attack_name": "Solid Frost Ring",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "canonical_projectile_entity": "NONE_SELF_FLOOR_RING",
+      "allow_legacy_fallback": false
+    },
+    {
+      "attack_id": "A04",
+      "attack_name": "Three-Gap Ice Barrier",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "canonical_projectile_entity": "NONE_3GAP_ICE_WALLS",
+      "allow_legacy_fallback": false
+    },
+    {
+      "attack_id": "A05",
+      "attack_name": "Blizzard Hail",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "canonical_projectile_entity": "FROST_A05_HAIL",
+      "allow_legacy_fallback": false
+    },
+    {
+      "attack_id": "A06",
+      "attack_name": "Five-Spike Ice Line",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "canonical_projectile_entity": "FROST_A06_SPIKE",
+      "allow_legacy_fallback": false
+    },
+    {
+      "attack_id": "A07",
+      "attack_name": "Central Crystal",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "canonical_projectile_entity": "FROST_A07_PRISM",
+      "allow_legacy_fallback": false
+    }
+  ],
+  "a01_travel_entity_inventory": [
+    {
+      "entityId": "FROST_A01_BOLT",
+      "ownerId": "frost",
+      "attackId": "A01",
+      "lifecycleClass": "CANONICAL_PROJECTILE",
+      "renderLayer": "ACTIVE_PROJECTILE",
+      "visualAsset": "frost_projectile_family1_runtime.json",
+      "visualStatus": "CANONICAL_PROVISIONAL",
+      "collisionOwner": true,
+      "damageOwner": true,
+      "statusOwner": true,
+      "active": true,
+      "originLabel": "SOCKET: STAFF_TIP",
+      "altitudeStage": null,
+      "fallSlopeRad": null,
+      "bounds": "363,301",
+      "currentStage": "TRAVEL",
+      "fallbackStatus": "DISABLED_REMOVED"
+    }
+  ],
+  "a02_travel_entity_inventory": [
+    {
+      "entityId": "FROST_A02_CARRIER_ORB",
+      "ownerId": "frost",
+      "attackId": "A02",
+      "lifecycleClass": "CANONICAL_PROJECTILE",
+      "renderLayer": "ACTIVE_PROJECTILE",
+      "visualAsset": "FROST_A02_FACETED_ORB_VISUAL_CANDIDATE_V1",
+      "visualStatus": "CANONICAL_PROVISIONAL",
+      "collisionOwner": true,
+      "damageOwner": true,
+      "statusOwner": true,
+      "active": true,
+      "originLabel": "SOCKET: STAFF_TIP",
+      "altitudeStage": null,
+      "fallSlopeRad": null,
+      "bounds": "366,292",
+      "currentStage": "TRAVEL",
+      "fallbackStatus": "DISABLED_REMOVED"
+    },
+    {
+      "entityId": "A02_CARRIER_LANE_AND_SHATTER_ZONE_TELEGRAPH",
+      "ownerId": "frost",
+      "attackId": "A02",
+      "lifecycleClass": "ACTIVE_ZONE",
+      "renderLayer": "FLOOR_ZONE",
+      "visualAsset": "zone_orbLane",
+      "visualStatus": "CANONICAL_PROVISIONAL",
+      "collisionOwner": false,
+      "damageOwner": false,
+      "statusOwner": false,
+      "active": true,
+      "originLabel": "SOCKET: STAFF_TIP",
+      "bounds": "r=78",
+      "currentStage": "ACTIVE",
+      "fallbackStatus": "NONE"
+    }
+  ],
+  "roster_review_simulation_all_7_attacks": {
+    "A01": {
+      "pass": true,
+      "max_legacy_fallbacks": 0,
+      "travel_ticks_verified": 16,
+      "damage_events_during_travel": 0
+    },
+    "A02": {
+      "pass": true,
+      "max_legacy_fallbacks": 0,
+      "travel_ticks_verified": 28,
+      "shatter_shards_spawned": 8,
+      "damage_events_during_travel": 0
+    },
+    "A03": {
+      "pass": true,
+      "max_legacy_fallbacks": 0
+    },
+    "A04": {
+      "pass": true,
+      "max_legacy_fallbacks": 0
+    },
+    "A05": {
+      "pass": true,
+      "max_legacy_fallbacks": 0,
+      "tele_dur_s": 5,
+      "canopy_seen": true,
+      "floor_dump_at_release": false,
+      "rime_residue_seen": true
+    },
+    "A06": {
+      "pass": true,
+      "max_legacy_fallbacks": 0
+    },
+    "A07": {
+      "pass": true,
+      "max_legacy_fallbacks": 0
+    }
+  },
+  "frost_attack_sandbox_verified": true,
+  "frost_playable_25d_sandbox_verified": true,
+  "frost_projectile_sandbox_family2_verified": true
+}

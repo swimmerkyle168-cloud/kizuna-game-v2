@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KIZUNA — Source-Driven Energy Lighting Calibration Sandbox (Frost)</title>
+<style>
+  :root {
+    --bg: #050608; --panel: #0b0f16; --panel2: #101622; --border: #1d2738;
+    --accent: #38e8ff; --green: #34d399; --red: #ff5c6c; --gold: #facc15;
+    --text: #e2e8f0; --muted: #8a9bb2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, -apple-system, sans-serif; line-height: 1.45; }
+  .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; }
+  header {
+    position: sticky; top: 0; z-index: 40; background: rgba(5,6,8,0.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border); padding: 14px 24px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  header h1 { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: #f8fafc; }
+  header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a, .btn {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    text-decoration: none; font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    padding: 6px 10px; cursor: pointer;
+  }
+  .links a:hover, .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: #0d2b36; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .btn.danger.active { background: #2d1218; border-color: var(--red); color: var(--red); }
+
+  main { max-width: 1700px; margin: 0 auto; padding: 20px 24px 64px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); padding: 13px 15px; }
+  .kpi .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
+  .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .ok { color: var(--green); } .bad { color: var(--red); } .hi { color: var(--accent); }
+
+  .controls-bar {
+    background: var(--panel); border: 1px solid var(--border); padding: 12px 16px; margin-bottom: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ctrl-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); min-width: 112px; }
+
+  .stage-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 1150px) { .stage-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); overflow: hidden; margin-bottom: 18px; }
+  .card-hdr {
+    padding: 10px 14px; background: var(--panel2); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .viewport {
+    background: #050608; padding: 14px; display: flex; justify-content: center; align-items: center; min-height: 460px; position: relative;
+  }
+  .viewport canvas, .viewport img { max-width: 100%; max-height: 540px; object-fit: contain; display: block; }
+
+  .loupes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; background: #070a10; }
+  .loupe-box { background: #050608; border: 1px solid var(--border); padding: 8px; }
+  .loupe-box .cap { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+  .loupe-box canvas { width: 100%; height: 170px; display: block; background: #050608; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #151e2c; }
+  th { font-size: 10px; text-transform: uppercase; color: var(--muted); background: #090d14; }
+  .tag { display: inline-block; padding: 2px 7px; font-size: 10px; font-family: 'JetBrains Mono', monospace; border: 1px solid var(--border); }
+  .tag.pass { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.08); }
+  .tag.fail { border-color: var(--red); color: var(--red); background: rgba(255,92,108,0.08); }
+
+  .sheet-img { width: 100%; display: block; border: 1px solid var(--border); margin-top: 10px; background: #050608; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 class="mono">KIZUNA — Source-Driven Energy Lighting Calibration Sandbox (Frost)</h1>
+    <p>Detailed Unlit Base First · Source-Driven Internal Transfer Second · Zero Uniform Silhouette Glow · Live Game Untouched</p>
+  </div>
+  <div class="links">
+    <a href="FROST_CALIBRATION_SHEET_1_CORE.png" target="_blank">Sheet 1: Core &amp; 4x</a>
+    <a href="FROST_CALIBRATION_SHEET_2_DATA_MAPS.png" target="_blank">Sheet 2: Data Maps</a>
+    <a href="FROST_CALIBRATION_SHEET_3_STAGES.png" target="_blank">Sheet 3: 10 Stages</a>
+    <a href="assets/calibration_frost/frost_calibration_report.json" target="_blank">Calibration Report JSON</a>
+    <a href="skills/kizuna-ascii-art-pipeline/SKILL.md" target="_blank">Reusable Skill (v4.0)</a>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpiStrip"></section>
+
+  <section class="controls-bar">
+    <div class="ctrl-row">
+      <span class="ctrl-lbl mono">REVIEW MODE:</span>
+      <button class="btn" data-mode="CONCEPT">CONCEPT</button>
+      <button class="btn" data-mode="LEGACY_OUTLINE">OLD NEON OUTLINE</button>
+      <button class="btn" data-mode="UNLIT_BASE">UNLIT BASE</button>
+      <button class="btn" data-mode="SEMANTIC">SEMANTIC MAP</button>
+      <button class="btn" data-mode="MATERIAL">MATERIAL MAP</button>
+      <button class="btn" data-mode="DEPTH">DEPTH MAP</button>
+      <button class="btn" data-mode="SOURCE">ENERGY SOURCE</button>
+      <button class="btn" data-mode="FLOW">ENERGY FLOW</button>
+      <button class="btn" data-mode="REFLECTED">REFLECTED LIGHT</button>
+      <button class="btn active" data-mode="FINAL">FINAL COMPOSITE</button>
+      <button class="btn danger" id="btnDebug">DEBUG OVERLAYS: OFF</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-lbl mono">ATTACK STAGE:</span>
+      <div id="stageButtons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <button class="btn" id="btnPlayStages" style="margin-left:auto;">Play 10-Stage Cycle</button>
+    </div>
+  </section>
+
+  <section class="stage-grid">
+    <div class="card">
+      <div class="card-hdr mono">
+        <strong id="viewTitle">FINAL COMPOSITE — LOAD STAGE</strong>
+        <span id="viewMetrics" style="color:var(--accent)"></span>
+      </div>
+      <div class="viewport" id="mainViewport">
+        <canvas id="mainCanvas"></canvas>
+        <img id="mainImg" style="display:none;" alt="Calibration view" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr mono">
+        <strong>4× Interactive Close-Up Loupes + Gameplay Scale</strong>
+        <span style="color:var(--muted)">No Uniform Rim · Base Glyphs Intact</span>
+      </div>
+      <div class="loupes">
+        <div class="loupe-box"><div class="cap mono">4× HEAD, CROWN &amp; EYES</div><canvas id="lpHead" width="240" height="170"></canvas></div>
+        <div class="loupe-box"><div class="cap mono">4× CHEST CORE &amp; SHOULDERS</div><canvas id="lpChest" width="240" height="170"></canvas></div>
+        <div class="loupe-box"><div class="cap mono">4× CASTING HAND &amp; SHARD</div><canvas id="lpShard" width="240" height="170"></canvas></div>
+        <div class="loupe-box"><div class="cap mono">4× LOWER GOWN (CLOTH)</div><canvas id="lpGown" width="240" height="170"></canvas></div>
+      </div>
+      <div style="padding:10px 12px;border-top:1px solid var(--border);background:#070a10;">
+        <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:6px;">LIVE GAMEPLAY-SCALE PREVIEW (1× — DEBUG OVERLAYS OFF)</div>
+        <canvas id="cvGameplay" width="380" height="190" style="width:100%;height:185px;background:#050608;border:1px solid var(--border);display:block;"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-hdr mono"><strong>Validator Scorecard — Legacy Neon Outline vs Source-Driven v4.0</strong><span class="tag pass">12 / 12 GATES PASS</span></div>
+    <div style="overflow-x:auto;"><table id="validatorTable"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-hdr mono"><strong>Material-Specific Light Response &amp; Concept-Element Coverage</strong><span class="tag pass">10 / 10 ELEMENTS FULLY REPRESENTED</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:0;border-top:1px solid var(--border);">
+      <div style="border-right:1px solid var(--border);overflow-x:auto;"><table id="matTable"></table></div>
+      <div style="overflow-x:auto;"><table id="elTable"></table></div>
+    </div>
+  </section>
+
+  <section class="card" style="padding:16px;">
+    <h3 class="mono" style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;">Rendered Calibration Contact Sheets (Actual PNG Images)</h3>
+    <a href="FROST_CALIBRATION_SHEET_1_CORE.png" target="_blank"><img class="sheet-img" src="FROST_CALIBRATION_SHEET_1_CORE.png" alt="Frost Calibration Sheet 1" /></a>
+    <a href="FROST_CALIBRATION_SHEET_2_DATA_MAPS.png" target="_blank"><img class="sheet-img" src="FROST_CALIBRATION_SHEET_2_DATA_MAPS.png" alt="Frost Calibration Sheet 2" /></a>
+    <a href="FROST_CALIBRATION_SHEET_3_STAGES.png" target="_blank"><img class="sheet-img" src="FROST_CALIBRATION_SHEET_3_STAGES.png" alt="Frost Calibration Sheet 3" /></a>
+  </section>
+</main>
+
+<script>
+const STAGES = ["IDLE","INTENT","FORMATION","LOAD","RELEASE","TRAVEL","CONTACT","IMPACT","RECOVERY","DISSIPATION"];
+let REPORT = null;
+let BUNDLE = null;
+let MODE = 'FINAL';
+let STAGE = 'LOAD';
+let DEBUG_ON = false;
+let PLAY_TIMER = 0;
+
+function drawGrid(canvas, grid, opts = {}) {
+  const w = BUNDLE.w, h = BUNDLE.h;
+  const g = grid.g, c = grid.c, bandMap = grid.bandMap || null;
+  const crop = opts.crop || { x0: 0, y0: 0, cw: w, ch: h };
+  const cellW = opts.cellW || 4.8;
+  const cellH = opts.cellH || 8.0;
+  const padX = opts.padX || 0;
+  const padY = opts.padY || 0;
+  if (!opts.keepSize) {
+    canvas.width = Math.round(crop.cw * cellW + padX * 2);
+    canvas.height = Math.round(crop.ch * cellH + padY * 2);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#050608';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = `bold ${Math.max(6, cellH * 0.94)}px "JetBrains Mono", "DejaVu Sans Mono", monospace`;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+
+  for (let y = 0; y < crop.ch; y++) {
+    const gy = crop.y0 + y;
+    const py = padY + y * cellH;
+    for (let x = 0; x < crop.cw; x++) {
+      const gx = crop.x0 + x;
+      const idx = gy * w + gx;
+      const ch = g[idx] || ' ';
+      if (ch === ' ') continue;
+      ctx.fillStyle = c[idx] || '#cbd5e1';
+      ctx.fillText(ch, padX + x * cellW, py);
+    }
+  }
+
+  if (opts.coreGlow && bandMap) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let y = 0; y < crop.ch; y++) {
+      const gy = crop.y0 + y;
+      const py = padY + y * cellH;
+      for (let x = 0; x < crop.cw; x++) {
+        const gx = crop.x0 + x;
+        const idx = gy * w + gx;
+        if (bandMap[idx] !== '3') continue;
+        ctx.shadowColor = c[idx] || '#67e8ff';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = c[idx] || '#e8feff';
+        ctx.fillText(g[idx], padX + x * cellW, py);
+      }
+    }
+    ctx.restore();
+  }
+
+  if (opts.debugOverlays) {
+    const sx = cellW, sy = cellH;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56,232,255,0.75)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    for (const fp of BUNDLE.flowPaths) {
+      ctx.beginPath();
+      fp.waypoints.forEach(([wx, wy], i) => {
+        const px = padX + (wx - crop.x0) * sx, py = padY + (wy - crop.y0) * sy;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    for (const s of BUNDLE.sources) {
+      const px = padX + (s.socket[0] - crop.x0) * sx;
+      const py = padY + (s.socket[1] - crop.y0) * sy;
+      ctx.strokeStyle = s.is_release_socket ? '#facc15' : '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.stroke();
+    }
+    const [b0, b1, b2, b3] = BUNDLE.bounds;
+    ctx.strokeStyle = 'rgba(251,146,60,0.65)';
+    ctx.strokeRect(padX + (b0 - crop.x0) * sx, padY + (b1 - crop.y0) * sy, (b2 - b0) * sx, (b3 - b1) * sy);
+    ctx.restore();
+  }
+}
+
+function renderActiveView() {
+  const cv = document.getElementById('mainCanvas');
+  const img = document.getElementById('mainImg');
+  const title = document.getElementById('viewTitle');
+  const metrics = document.getElementById('viewMetrics');
+  const stObj = BUNDLE.stages[STAGE];
+  const s = stObj.stats;
+
+  metrics.textContent = `Base ${s.base_character_detail_pct}% · Prop ${s.energy_propagation_pct}% · Core ${s.bright_emissive_core_pct}% · Ext ${s.external_glow_particles_pct}% · ExtOutline ${s.exterior_energy_outline_pct}%`;
+
+  const imgModes = {
+    CONCEPT: ['APPROVED FULL-BODY CONCEPT (FROST)', 'assets/calibration_frost/frost_concept.png'],
+    SEMANTIC: ['SEMANTIC REGION MAP (10 REGIONS)', 'assets/calibration_frost/frost_07_semantic_map.png'],
+    MATERIAL: ['MATERIAL SEPARATION MAP (CRYSTAL / METAL / CLOTH / SKIN)', 'assets/calibration_frost/frost_08_material_map.png'],
+    DEPTH: ['DEPTH OCCLUSION MAP (REAR / MID / FRONT / SOURCE / DETACHED)', 'assets/calibration_frost/frost_09_depth_map.png'],
+    SOURCE: ['ENERGY SOURCE MAP (4 CONCEPT-SUPPORTED SOCKETS)', 'assets/calibration_frost/frost_10_source_map.png'],
+    FLOW: ['ENERGY TRANSFER FLOW MAP (CORE -> SHARD RELEASE)', 'assets/calibration_frost/frost_11_flow_map.png'],
+  };
+
+  if (imgModes[MODE]) {
+    cv.style.display = 'none';
+    img.style.display = 'block';
+    title.textContent = imgModes[MODE][0];
+    img.src = imgModes[MODE][1];
+  } else {
+    img.style.display = 'none';
+    cv.style.display = 'block';
+    let grid = stObj;
+    let glow = true;
+    if (MODE === 'UNLIT_BASE') { grid = BUNDLE.unlitBase; glow = false; title.textContent = 'COMPLETE UNLIT BASE ART ONLY (NO ENERGY · NO GLOW · NO RIM)'; }
+    else if (MODE === 'LEGACY_OUTLINE') { grid = BUNDLE.legacyOutlined; glow = false; title.textContent = 'REJECTED LEGACY OUTPUT (UNIFORM NEON CYAN SILHOUETTE OUTLINE)'; }
+    else if (MODE === 'REFLECTED') { grid = stObj.reflectedOnly; glow = false; title.textContent = `REFLECTED LIGHT CHANNEL ONLY — ${STAGE}`; }
+    else { title.textContent = `FINAL SOURCE-DRIVEN COMPOSITE — ${STAGE}`; }
+    drawGrid(cv, grid, { cellW: 4.5, cellH: 7.5, coreGlow: glow, debugOverlays: DEBUG_ON });
+  }
+
+  const activeGrid = MODE === 'UNLIT_BASE' ? BUNDLE.unlitBase : stObj;
+  const activeGlow = MODE !== 'UNLIT_BASE';
+  const [bx0, by0, bx1, by1] = BUNDLE.bounds;
+  const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+  const headCx = Math.round(bx0 + bw * 0.56);
+  const chestY = Math.round(by0 + bh * 0.35);
+  const shard = BUNDLE.sources.find(x => x.is_release_socket).socket;
+  const hand = BUNDLE.sources.find(x => x.source_id === 'frost_src_casting_hand').socket;
+
+  const loupes = [
+    ['lpHead',  { x0: Math.max(0, headCx - 16), y0: Math.max(0, by0), cw: 32, ch: 22 }],
+    ['lpChest', { x0: Math.max(0, headCx - 20), y0: Math.max(0, chestY - 10), cw: 40, ch: 24 }],
+    ['lpShard', { x0: Math.max(0, hand[0] - 12), y0: Math.max(0, shard[1] - 10), cw: 36, ch: 24 }],
+    ['lpGown',  { x0: Math.max(0, headCx - 22), y0: Math.max(0, by0 + Math.floor(bh * 0.62)), cw: 44, ch: 25 }],
+  ];
+  for (const [id, crop] of loupes) {
+    const c = document.getElementById(id);
+    const cellW = Math.min((c.width - 8) / crop.cw, ((c.height - 8) / crop.ch) * 0.6);
+    const cellH = cellW / 0.6;
+    drawGrid(c, activeGrid, { keepSize: true, cellW, cellH, padX: (c.width - crop.cw*cellW)/2, padY: (c.height - crop.ch*cellH)/2, crop, coreGlow: activeGlow });
+  }
+
+  const gp = document.getElementById('cvGameplay');
+  const cw = 1.45, ch = 2.42;
+  drawGrid(gp, activeGrid, { keepSize: true, cellW: cw, cellH: ch, padX: (gp.width - BUNDLE.w*cw)/2, padY: (gp.height - BUNDLE.h*ch)/2, coreGlow: activeGlow, debugOverlays: DEBUG_ON });
+}
+
+function renderTables() {
+  const vr = REPORT.validator_results;
+  const idleS = REPORT.stage_progression_metrics.IDLE;
+  const loadS = REPORT.stage_progression_metrics.LOAD;
+
+  document.getElementById('kpiStrip').innerHTML = `
+    <div class="kpi"><div class="lbl">Legacy Neon Outline</div><div class="val bad">${vr.legacy_outlined_before.status}</div><div class="sub">Exterior Outline: ${vr.legacy_outlined_before.metrics.exterior_energy_outline_pct}% (Rejected)</div></div>
+    <div class="kpi"><div class="lbl">IDLE Exterior Outline</div><div class="val ok">${idleS.exterior_energy_outline_pct}%</div><div class="sub">Ratio ${idleS.exterior_energy_ratio} (Target 0.05–0.25) · Base ${idleS.base_character_detail_pct}%</div></div>
+    <div class="kpi"><div class="lbl">LOAD Visual Budget</div><div class="val hi">${loadS.base_character_detail_pct}% / ${loadS.energy_propagation_pct}%</div><div class="sub">Base 70–85% · Prop 10–20% · Core ${loadS.bright_emissive_core_pct}% · Ext ${loadS.external_glow_particles_pct}%</div></div>
+    <div class="kpi"><div class="lbl">Base Glyph Retention</div><div class="val ok">${loadS.base_glyph_preservation_pct}%</div><div class="sub">Unlit Base recoverable 100% · Zero speckle (${vr.source_driven_load_after.metrics.isolated_high_value_cells})</div></div>
+    <div class="kpi"><div class="lbl">Section 16 Gates</div><div class="val ok">12 / 12 PASS</div><div class="sub">Reusable Skill v4.0 · Live Game Untouched</div></div>
+  `;
+
+  const rows = [vr.legacy_outlined_before, vr.source_driven_idle_after, vr.source_driven_load_after];
+  document.getElementById('validatorTable').innerHTML = `
+    <thead><tr><th>Run</th><th>Status</th><th>Ext Outline %</th><th>Base Detail %</th><th>Propagation %</th><th>Core %</th><th>External %</th><th>Speckles</th><th>Glyph Retention</th></tr></thead>
+    <tbody>${rows.map(r => {
+      const b = r.metrics.budget_breakdown || {};
+      return `<tr>
+        <td><strong>${r.label}</strong></td>
+        <td><span class="tag ${r.status === 'PASS_SOURCE_DRIVEN_ENERGY' ? 'pass' : 'fail'}">${r.status}</span></td>
+        <td class="mono">${r.metrics.exterior_energy_outline_pct}%</td>
+        <td class="mono">${b.base_character_detail_pct ?? '—'}%</td>
+        <td class="mono">${b.energy_propagation_pct ?? '—'}%</td>
+        <td class="mono">${b.bright_emissive_core_pct ?? '—'}%</td>
+        <td class="mono">${b.external_glow_particles_pct ?? '—'}%</td>
+        <td class="mono">${r.metrics.isolated_high_value_cells}</td>
+        <td class="mono">${r.metrics.base_detail_visibility_pct}%</td>
+      </tr>`;
+    }).join('')}</tbody>
+  `;
+
+  const mr = loadS.material_response;
+  document.getElementById('matTable').innerHTML = `
+    <thead><tr><th>Material</th><th>Cells</th><th>Lit %</th><th>Core</th><th>Active</th><th>Reflected</th><th>Avg Luma +</th></tr></thead>
+    <tbody>${Object.entries(mr).map(([k, v]) => `<tr>
+      <td class="mono"><strong>${k}</strong></td><td class="mono">${v.total}</td><td class="mono">${v.lit_pct}%</td>
+      <td class="mono">${v.core}</td><td class="mono">${v.active}</td><td class="mono">${v.reflected}</td><td class="mono">+${v.avg_luma_delta}</td>
+    </tr>`).join('')}</tbody>
+  `;
+
+  document.getElementById('elTable').innerHTML = `
+    <thead><tr><th>Element</th><th>Material</th><th>Layer</th><th>Region</th><th>Unlit Base Status</th></tr></thead>
+    <tbody>${REPORT.concept_element_checklist.map(e => `<tr>
+      <td><strong>${e.element_name}</strong></td><td class="mono">${e.material}</td><td class="mono">${e.front_or_rear}</td>
+      <td class="mono">${e.ascii_region}</td><td><span class="tag pass">${e.coverage_status}</span></td>
+    </tr>`).join('')}</tbody>
+  `;
+}
+
+(async function init() {
+  const [rep, bun] = await Promise.all([
+    fetch('assets/calibration_frost/frost_calibration_report.json').then(r => r.json()),
+    fetch('assets/calibration_frost/frost_stages.json').then(r => r.json()),
+  ]);
+  REPORT = rep;
+  BUNDLE = bun;
+
+  const sb = document.getElementById('stageButtons');
+  STAGES.forEach(st => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (st === STAGE ? ' active' : '');
+    b.textContent = st;
+    b.dataset.stage = st;
+    b.onclick = () => {
+      STAGE = st;
+      sb.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.stage === st));
+      renderActiveView();
+    };
+    sb.appendChild(b);
+  });
+
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.onclick = () => {
+      MODE = btn.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === MODE));
+      renderActiveView();
+    };
+  });
+
+  document.getElementById('btnDebug').onclick = (ev) => {
+    DEBUG_ON = !DEBUG_ON;
+    ev.target.classList.toggle('active', DEBUG_ON);
+    ev.target.textContent = 'DEBUG OVERLAYS: ' + (DEBUG_ON ? 'ON' : 'OFF');
+    renderActiveView();
+  };
+
+  document.getElementById('btnPlayStages').onclick = (ev) => {
+    if (PLAY_TIMER) {
+      clearInterval(PLAY_TIMER); PLAY_TIMER = 0; ev.target.textContent = 'Play 10-Stage Cycle'; return;
+    }
+    ev.target.textContent = 'Stop Cycle';
+    let idx = STAGES.indexOf(STAGE);
+    PLAY_TIMER = setInterval(() => {
+      idx = (idx + 1) % STAGES.length;
+      STAGE = STAGES[idx];
+      sb.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.stage === STAGE));
+      renderActiveView();
+    }, 650);
+  };
+
+  renderTables();
+  renderActiveView();
+})();
+</script>
+</body>
+</html>

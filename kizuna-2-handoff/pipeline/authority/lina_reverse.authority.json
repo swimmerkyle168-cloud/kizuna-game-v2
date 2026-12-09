@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.1.0-authority-record",
+  "runtime_id": "lina_reverse",
+  "roster_preview_id": "lina",
+  "historical_display_name": "Pyre / Pyro",
+  "current_display_name": "Lina Reverse",
+  "canonical_roster_slot": "Boss #1 (Wave 1) / Calibration Class #2 (Body/Dress/Sword vs Fire Envelope)",
+  "owner_guard": "Separated 27-mask crimson/gold battle-dress spellsword sprite remains strictly assigned to Lina Reverse; legacy name Pyre is retired.",
+  "primary_authority": "public/assets/aistudio/pyre_a2690e86.json",
+  "authority_sha256": "a2690e864dd28324105ae5c63a26518aa1ef1b5b1e4d3faff7fb8e435604dc66",
+  "source_concept_tile": "renders/lina_disassembly/lina_source_tile.png",
+  "source_concept_tile_sha256": "8073cccc6715c130dc3751837e9cac21638d00f9cd1615ebb9ffefe7d9eeac22",
+  "golden_recomposition_sha256": "450921d3c42f3d63232069d7a14fbadd0eb59740d3127b1f199f0ec23f16713d",
+  "excel_mechanical_authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row1",
+  "body_plan": "biped_grounded_split_dress",
+  "primary_casting_instrument": "RIGHT_HAND_GREATSWORD_AND_LEFT_HAND_PYRO_PALM",
+  "weapon_ownership_contract": {
+    "right_hand_weapon": "SOLAR_STEEL_GREATSWORD (grip, crossguard, blade, SWORD_TIP)",
+    "left_hand_instrument": "PYRO_CASTING_PALM (LEFT_HAND_ORB_SOCKET)",
+    "torso_source": "CHEST_FIRE_CORE (chest_fire_source)"
+  },
+  "primary_release_sockets": [
+    "LEFT_HAND_ORB_SOCKET",
+    "SWORD_TIP",
+    "CHEST_FIRE_SOURCE",
+    "GROUND_ANCHOR"
+  ],
+  "explicit_creator_updates": [
+    "Current display name locked as Lina Reverse (renamed from Pyro / Pyre per Excel Row 1)",
+    "Separate physical body, hidden rigging legs/feet, fitted crimson/gold bodice, divided left/centre/right/rear dress panels, greatsword, rear flames, attached fire, front flames, and reflected firelight BEFORE 3D modelling",
+    "Do not merge outer flame columns into the physical body silhouette or hurtbox",
+    "Preserve 100.0% neutral recomposition parity (3716/3716 active cells) across 27 binary semantic masks",
+    "Seven attacks must be distinguishable from body-only performance (Fireball palm cast vs 8-Orb 360 ring vs Diablo-2 Fire Nova vs Dual-hand Flamethrower vs 5s Meteor call vs Chinese Fire Seal \"火\" inscription vs 4s narrow Blue Lightning OHK beam)"
+  ],
+  "superseded_references": [
+    {
+      "reference_id": "LEGACY_PYRE_MERGED_FLAME_SILHOUETTE",
+      "status": "SUPERSEDED",
+      "reason": "Treated rear and front fire columns as rigid body mass; replaced by 27-mask physical-vs-fire separation."
+    },
+    {
+      "reference_id": "LEGACY_32X32_PROJ_PYRE_PLACEHOLDER",
+      "status": "SUPERSEDED",
+      "reason": "Generic bright fallback projectile prohibited by Section 4; replaced by CANONICAL_PROVISIONAL soft micro-glyph effect contracts."
+    }
+  ],
+  "secondary_references": [
+    {
+      "path": "models/source/lina/lina_disassembly_report.json",
+      "sha256": "96ed1fa669226222af899837f9ce05858c662b87e3b4b22558a39fa7e49b1c36",
+      "role": "Completed 27-mask semantic dissection achieving 100.0% neutral recomposition parity (3716/3716 cells)"
+    },
+    {
+      "path": "LINA_MASTER_5COL_DISSECTION_SHEET.png",
+      "sha256": "2dbb64097ba94331998af3190a858b7e7813fc5ac5ee680b25614eff43ba25d9",
+      "role": "Visual 5-column dissection proof (Full Composite, Physical Body Only, Garments+Sword, Fire Depth Layers, Hidden Rig+Sockets)"
+    }
+  ],
+  "prohibited_references": [
+    "Flattened orange flame-column silhouette treating flames as physical body",
+    "Rigid whole-sprite tilting instead of articulated shoulder/elbow/wrist/hip/knee/ankle/dress rig",
+    "Generic bright fallback diamond/orb/square projectiles"
+  ],
+  "unresolved_decisions": [
+    "Two occluded upper-thigh transition zones (x=58..60,y=46..51 and x=71..73,y=49..53) assigned to LINA_LEG_RIGHT and LINA_LEG_LEFT for continuous hidden-leg rigging and flagged in lina_uncertain_mask.png for creator confirmation."
+  ],
+  "approval_status": "READY_FOR_AUTHORITY_AND_SEGMENTATION_CREATOR_REVIEW"
+}

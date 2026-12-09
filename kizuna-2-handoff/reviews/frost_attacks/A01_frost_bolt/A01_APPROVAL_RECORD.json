@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.2.0-kizuna-attack-approval",
+  "asset_id": "frost_a01_frost_bolt",
+  "boss_id": "frost",
+  "attack_id": "A01",
+  "attack_name": "Frost Bolt",
+  "approval_status": "CREATOR_VISUAL_REPAIR_REQUIRED",
+  "next_queued_attack": "A02 — Frost Orb Shatter (REBUILD_IN_PROGRESS — paired for A01/A02 creator comparison review)",
+  "runtime_sha256": "19d5decc1786d114d73c824554a6a904821cb97044999c0b490772d4f324651f",
+  "decision": null
+}

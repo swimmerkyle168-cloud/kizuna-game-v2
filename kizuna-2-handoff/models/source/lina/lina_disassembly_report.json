@@ -1,0 +1,938 @@
+{
+  "schema_version": "1.0.0-lina-reverse-disassembly",
+  "fixture_id": "LINA_REVERSE_COMPOSITE_GOLDEN_V1",
+  "generated_at": "2026-12-06T22:16:57.730Z",
+  "golden_fixture": {
+    "source_json_path": "public/assets/aistudio/pyre_a2690e86.json",
+    "source_json_sha256": "a2690e864dd28324105ae5c63a26518aa1ef1b5b1e4d3faff7fb8e435604dc66",
+    "source_concept_tile_path": "renders/lina_disassembly/lina_source_tile.png",
+    "source_concept_tile_sha256": "8073cccc6715c130dc3751837e9cac21638d00f9cd1615ebb9ffefe7d9eeac22",
+    "source_roster_sheet_path": "public/assets/aistudio/Roster_reference_sheet_c13de4ce.png",
+    "golden_render_sha256": "450921d3c42f3d63232069d7a14fbadd0eb59740d3127b1f199f0ec23f16713d",
+    "dimensions": [
+      128,
+      74
+    ],
+    "active_cells": 3716,
+    "empty_cells": 5756,
+    "active_cell_bounds": [
+      28,
+      3,
+      99,
+      69
+    ],
+    "grid_profile": "boss_128_pure",
+    "font": "DejaVu Sans Mono Bold (14px, 9x15 cell)",
+    "pipeline_version": "1.0.0",
+    "gameplay_scale": 1,
+    "anchor": [
+      64.5,
+      69
+    ],
+    "sandbox_fixture": "/LINA_REVERSE_DISASSEMBLY_SANDBOX.html"
+  },
+  "parity_verification": {
+    "target_pct": 98,
+    "structural_parity_pct": 100,
+    "color_parity_pct": 100,
+    "exact_matched_cells": 3716,
+    "total_active_cells": 3716,
+    "mismatch_cells": 0,
+    "parity_pass": true,
+    "differences_classification": "ZERO_DIFF_EXACT_MATCH"
+  },
+  "layer_specs": {
+    "LINA_SHADOW": {
+      "depth": 1,
+      "group": "GROUND",
+      "color": "#475569",
+      "label": "Ground Shadow"
+    },
+    "LINA_GROUND_CONTACT": {
+      "depth": 1,
+      "group": "GROUND",
+      "color": "#94a3b8",
+      "label": "Ground Contact"
+    },
+    "LINA_FIRE_REAR_LEFT": {
+      "depth": 2,
+      "group": "FIRE_REAR",
+      "color": "#991b1b",
+      "label": "Rear Fire (Left)"
+    },
+    "LINA_FIRE_REAR_RIGHT": {
+      "depth": 2,
+      "group": "FIRE_REAR",
+      "color": "#b91c1c",
+      "label": "Rear Fire (Right)"
+    },
+    "LINA_FIRE_REAR_CENTRE": {
+      "depth": 2,
+      "group": "FIRE_REAR",
+      "color": "#7f1d1d",
+      "label": "Rear Fire (Centre)"
+    },
+    "LINA_HAIR_REAR": {
+      "depth": 3,
+      "group": "BODY",
+      "color": "#a3e635",
+      "label": "Hair (Rear Flow)"
+    },
+    "LINA_DRESS_REAR": {
+      "depth": 3,
+      "group": "DRESS",
+      "color": "#4f46e5",
+      "label": "Dress (Rear Panel)"
+    },
+    "LINA_LEG_RIGHT": {
+      "depth": 4,
+      "group": "BODY",
+      "color": "#06b6d4",
+      "label": "Right Leg (Viewer-Left)"
+    },
+    "LINA_LEG_LEFT": {
+      "depth": 4,
+      "group": "BODY",
+      "color": "#67e8f9",
+      "label": "Left Leg (Viewer-Right)"
+    },
+    "LINA_FOOT_RIGHT": {
+      "depth": 4,
+      "group": "BODY",
+      "color": "#0e7490",
+      "label": "Right Foot"
+    },
+    "LINA_FOOT_LEFT": {
+      "depth": 4,
+      "group": "BODY",
+      "color": "#bae6fd",
+      "label": "Left Foot"
+    },
+    "LINA_PELVIS": {
+      "depth": 5,
+      "group": "BODY",
+      "color": "#f8fafc",
+      "label": "Waist / Pelvis"
+    },
+    "LINA_TORSO": {
+      "depth": 5,
+      "group": "BODY",
+      "color": "#2563eb",
+      "label": "Torso / Shoulders"
+    },
+    "LINA_ARM_LEFT_UPPER": {
+      "depth": 5,
+      "group": "BODY",
+      "color": "#c4b5fd",
+      "label": "Left Upper Arm"
+    },
+    "LINA_ARM_LEFT_FOREARM": {
+      "depth": 5,
+      "group": "BODY",
+      "color": "#8b5cf6",
+      "label": "Left Forearm"
+    },
+    "LINA_HAND_LEFT": {
+      "depth": 5,
+      "group": "BODY",
+      "color": "#a855f7",
+      "label": "Left Hand (Fireball)"
+    },
+    "LINA_BODY_HEAD": {
+      "depth": 5,
+      "group": "BODY",
+      "color": "#22c55e",
+      "label": "Head, Face & Neck"
+    },
+    "LINA_HAIR_FRONT": {
+      "depth": 5,
+      "group": "BODY",
+      "color": "#bef264",
+      "label": "Hair (Front Crown)"
+    },
+    "LINA_DRESS_BODICE": {
+      "depth": 6,
+      "group": "DRESS",
+      "color": "#ec4899",
+      "label": "Dress Bodice"
+    },
+    "LINA_DRESS_RIGHT": {
+      "depth": 6,
+      "group": "DRESS",
+      "color": "#7c3aed",
+      "label": "Dress Right Skirt"
+    },
+    "LINA_DRESS_LEFT": {
+      "depth": 6,
+      "group": "DRESS",
+      "color": "#1d4ed8",
+      "label": "Dress Left Skirt"
+    },
+    "LINA_DRESS_CENTRE": {
+      "depth": 6,
+      "group": "DRESS",
+      "color": "#3b82f6",
+      "label": "Dress Centre Tab"
+    },
+    "LINA_DRESS_TRIM": {
+      "depth": 6,
+      "group": "DRESS",
+      "color": "#f59e0b",
+      "label": "Dress Gold Trim"
+    },
+    "LINA_DRESS_HEM": {
+      "depth": 6,
+      "group": "DRESS",
+      "color": "#dbeafe",
+      "label": "Dress Hem"
+    },
+    "LINA_ARM_RIGHT_UPPER": {
+      "depth": 7,
+      "group": "BODY",
+      "color": "#f9a8d4",
+      "label": "Right Upper Arm (Sword)"
+    },
+    "LINA_ARM_RIGHT_FOREARM": {
+      "depth": 7,
+      "group": "BODY",
+      "color": "#ec4899",
+      "label": "Right Forearm (Sword)"
+    },
+    "LINA_SWORD_GRIP": {
+      "depth": 7,
+      "group": "SWORD",
+      "color": "#facc15",
+      "label": "Sword Handle & Grip"
+    },
+    "LINA_SWORD_GUARD": {
+      "depth": 7,
+      "group": "SWORD",
+      "color": "#ffffff",
+      "label": "Sword Crossguard"
+    },
+    "LINA_SWORD_BLADE": {
+      "depth": 7,
+      "group": "SWORD",
+      "color": "#a5f3fc",
+      "label": "Sword Steel Blade"
+    },
+    "LINA_SWORD_TIP": {
+      "depth": 7,
+      "group": "SWORD",
+      "color": "#22d3ee",
+      "label": "Sword Blade Tip"
+    },
+    "LINA_HAND_RIGHT": {
+      "depth": 8,
+      "group": "BODY",
+      "color": "#f43f5e",
+      "label": "Right Hand (Sword Grip)"
+    },
+    "LINA_FIRE_ATTACHED_LEFT": {
+      "depth": 8,
+      "group": "FIRE_ATT",
+      "color": "#fef08a",
+      "label": "Attached Fire (Left Hand Orb)"
+    },
+    "LINA_FIRE_ATTACHED_RIGHT": {
+      "depth": 8,
+      "group": "FIRE_ATT",
+      "color": "#fb923c",
+      "label": "Attached Fire (Sword Edge)"
+    },
+    "LINA_FIRE_FRONT_LEFT": {
+      "depth": 9,
+      "group": "FIRE_FRT",
+      "color": "#f97316",
+      "label": "Front Fire Ribbon (Left)"
+    },
+    "LINA_FIRE_FRONT_RIGHT": {
+      "depth": 9,
+      "group": "FIRE_FRT",
+      "color": "#ef4444",
+      "label": "Front Fire Arc (Right)"
+    },
+    "LINA_FIRE_PARTICLES": {
+      "depth": 10,
+      "group": "FIRE_ATT",
+      "color": "#fde047",
+      "label": "Detached Fire Sparks"
+    }
+  },
+  "layer_cell_counts": {
+    "LINA_SHADOW": 0,
+    "LINA_GROUND_CONTACT": 0,
+    "LINA_FIRE_REAR_LEFT": 504,
+    "LINA_FIRE_REAR_RIGHT": 530,
+    "LINA_FIRE_REAR_CENTRE": 3,
+    "LINA_HAIR_REAR": 356,
+    "LINA_DRESS_REAR": 14,
+    "LINA_LEG_RIGHT": 61,
+    "LINA_LEG_LEFT": 71,
+    "LINA_FOOT_RIGHT": 41,
+    "LINA_FOOT_LEFT": 37,
+    "LINA_PELVIS": 36,
+    "LINA_TORSO": 123,
+    "LINA_ARM_LEFT_UPPER": 25,
+    "LINA_ARM_LEFT_FOREARM": 17,
+    "LINA_HAND_LEFT": 34,
+    "LINA_BODY_HEAD": 62,
+    "LINA_HAIR_FRONT": 322,
+    "LINA_DRESS_BODICE": 120,
+    "LINA_DRESS_RIGHT": 194,
+    "LINA_DRESS_LEFT": 145,
+    "LINA_DRESS_CENTRE": 120,
+    "LINA_DRESS_TRIM": 71,
+    "LINA_DRESS_HEM": 81,
+    "LINA_ARM_RIGHT_UPPER": 66,
+    "LINA_ARM_RIGHT_FOREARM": 36,
+    "LINA_SWORD_GRIP": 29,
+    "LINA_SWORD_GUARD": 26,
+    "LINA_SWORD_BLADE": 71,
+    "LINA_SWORD_TIP": 43,
+    "LINA_HAND_RIGHT": 11,
+    "LINA_FIRE_ATTACHED_LEFT": 175,
+    "LINA_FIRE_ATTACHED_RIGHT": 8,
+    "LINA_FIRE_FRONT_LEFT": 98,
+    "LINA_FIRE_FRONT_RIGHT": 139,
+    "LINA_FIRE_PARTICLES": 47
+  },
+  "hidden_rig_joints": {
+    "root": {
+      "x": 64.5,
+      "y": 69,
+      "parent": null
+    },
+    "pelvis": {
+      "x": 65,
+      "y": 34,
+      "parent": "root"
+    },
+    "spine_01": {
+      "x": 65,
+      "y": 28.5,
+      "parent": "pelvis"
+    },
+    "chest": {
+      "x": 65,
+      "y": 23,
+      "parent": "spine_01"
+    },
+    "neck": {
+      "x": 64.5,
+      "y": 18.5,
+      "parent": "chest"
+    },
+    "head": {
+      "x": 64.5,
+      "y": 13,
+      "parent": "neck"
+    },
+    "shoulder_L": {
+      "x": 74.5,
+      "y": 21.5,
+      "parent": "chest"
+    },
+    "elbow_L": {
+      "x": 81.5,
+      "y": 26.5,
+      "parent": "shoulder_L"
+    },
+    "wrist_L": {
+      "x": 88,
+      "y": 23,
+      "parent": "elbow_L"
+    },
+    "hand_L": {
+      "x": 89,
+      "y": 21,
+      "parent": "wrist_L"
+    },
+    "shoulder_R": {
+      "x": 54.5,
+      "y": 21.5,
+      "parent": "chest"
+    },
+    "elbow_R": {
+      "x": 47.5,
+      "y": 32.5,
+      "parent": "shoulder_R"
+    },
+    "wrist_R": {
+      "x": 46,
+      "y": 39,
+      "parent": "elbow_R"
+    },
+    "hand_R": {
+      "x": 45.5,
+      "y": 41,
+      "parent": "wrist_R"
+    },
+    "sword_grip": {
+      "x": 45.5,
+      "y": 41,
+      "parent": "hand_R"
+    },
+    "sword_guard": {
+      "x": 47,
+      "y": 43,
+      "parent": "sword_grip"
+    },
+    "sword_blade_mid": {
+      "x": 55.5,
+      "y": 50.5,
+      "parent": "sword_guard"
+    },
+    "sword_tip": {
+      "x": 64,
+      "y": 58,
+      "parent": "sword_blade_mid"
+    },
+    "hip_R": {
+      "x": 61.5,
+      "y": 36,
+      "parent": "pelvis"
+    },
+    "knee_R": {
+      "x": 61.5,
+      "y": 50.5,
+      "parent": "hip_R"
+    },
+    "ankle_R": {
+      "x": 62,
+      "y": 64.5,
+      "parent": "knee_R"
+    },
+    "foot_R": {
+      "x": 61,
+      "y": 68.5,
+      "parent": "ankle_R"
+    },
+    "hip_L": {
+      "x": 69,
+      "y": 36,
+      "parent": "pelvis"
+    },
+    "knee_L": {
+      "x": 69.5,
+      "y": 50.5,
+      "parent": "hip_L"
+    },
+    "ankle_L": {
+      "x": 70,
+      "y": 64,
+      "parent": "knee_L"
+    },
+    "foot_L": {
+      "x": 71.5,
+      "y": 67.5,
+      "parent": "ankle_L"
+    }
+  },
+  "sockets": {
+    "ground_anchor": {
+      "joint": "root",
+      "x": 64.5,
+      "y": 69
+    },
+    "chest_fire_source": {
+      "joint": "chest",
+      "x": 65,
+      "y": 23
+    },
+    "left_hand_orb_socket": {
+      "joint": "hand_L",
+      "x": 88.5,
+      "y": 15
+    },
+    "right_hand_grip": {
+      "joint": "hand_R",
+      "x": 45.5,
+      "y": 41
+    },
+    "sword_guard_socket": {
+      "joint": "sword_guard",
+      "x": 47,
+      "y": 43
+    },
+    "SWORD_TIP": {
+      "joint": "sword_tip",
+      "x": 64,
+      "y": 58
+    }
+  },
+  "sword_calibration": {
+    "sword_owning_hand": "RIGHT_HAND (viewer-left, x=42..50, y=39..44)",
+    "fireball_owning_hand": "LEFT_HAND (viewer-right, x=84..94, y=20..25)",
+    "kinetic_chain": [
+      "root",
+      "foot_R",
+      "pelvis",
+      "spine_01",
+      "chest",
+      "shoulder_R",
+      "elbow_R",
+      "wrist_R",
+      "hand_R",
+      "sword_grip",
+      "sword_guard",
+      "sword_blade_mid",
+      "sword_tip"
+    ],
+    "release_socket": "SWORD_TIP",
+    "key_poses": [
+      {
+        "name": "1. INTENT",
+        "desc": "Feet plant, pelvis coils, right hand tightens grip",
+        "pelvisDx": -1,
+        "pelvisDy": 0.5,
+        "torsoRot": -0.05,
+        "headRot": 0.04,
+        "armRRot": -0.14,
+        "forearmRRot": -0.08,
+        "swordExtraRot": -0.08,
+        "armLRot": 0.08,
+        "legLShift": 0.8,
+        "legRShift": -0.8,
+        "dressLag": 0.03,
+        "fireLag": -1,
+        "swordEnergy": 0.15,
+        "slashProgress": 0
+      },
+      {
+        "name": "2. LOAD",
+        "desc": "Torso twists back, sword arm raises high behind shoulder",
+        "pelvisDx": -3.5,
+        "pelvisDy": 1.5,
+        "torsoRot": -0.18,
+        "headRot": 0.12,
+        "armRRot": -0.95,
+        "forearmRRot": -0.42,
+        "swordExtraRot": -0.55,
+        "armLRot": 0.28,
+        "legLShift": 2.2,
+        "legRShift": -2.2,
+        "dressLag": 0.16,
+        "fireLag": -4.2,
+        "swordEnergy": 0.55,
+        "slashProgress": 0
+      },
+      {
+        "name": "3. DRIVE",
+        "desc": "Pelvis snaps forward, shoulder & forearm whip sword across arc",
+        "pelvisDx": 2.8,
+        "pelvisDy": 2.2,
+        "torsoRot": 0.16,
+        "headRot": -0.08,
+        "armRRot": 0.45,
+        "forearmRRot": 0.26,
+        "swordExtraRot": 0.35,
+        "armLRot": -0.22,
+        "legLShift": -2.4,
+        "legRShift": 2.6,
+        "dressLag": -0.2,
+        "fireLag": 3.5,
+        "swordEnergy": 0.92,
+        "slashProgress": 0.35
+      },
+      {
+        "name": "4. RELEASE",
+        "desc": "Greatsword reaches attack plane; Solar Wave leaves SWORD_TIP",
+        "pelvisDx": 5.5,
+        "pelvisDy": 1.2,
+        "torsoRot": 0.28,
+        "headRot": -0.14,
+        "armRRot": 1.15,
+        "forearmRRot": 0.4,
+        "swordExtraRot": 0.52,
+        "armLRot": -0.34,
+        "legLShift": -3.2,
+        "legRShift": 3.4,
+        "dressLag": -0.28,
+        "fireLag": 5.8,
+        "swordEnergy": 1,
+        "slashProgress": 0.78
+      },
+      {
+        "name": "5. RECOIL",
+        "desc": "Follow-through weight absorption; dress & rear fire trail behind",
+        "pelvisDx": 3.2,
+        "pelvisDy": 1.8,
+        "torsoRot": 0.2,
+        "headRot": -0.08,
+        "armRRot": 1.32,
+        "forearmRRot": 0.22,
+        "swordExtraRot": 0.36,
+        "armLRot": -0.18,
+        "legLShift": -1.8,
+        "legRShift": 2,
+        "dressLag": -0.14,
+        "fireLag": 7.2,
+        "swordEnergy": 0.52,
+        "slashProgress": 1
+      },
+      {
+        "name": "6. RECOVERY",
+        "desc": "Body resets to grounded neutral stance; residual fire fades",
+        "pelvisDx": 0.6,
+        "pelvisDy": 0.3,
+        "torsoRot": 0.03,
+        "headRot": -0.02,
+        "armRRot": 0.12,
+        "forearmRRot": 0.05,
+        "swordExtraRot": 0.06,
+        "armLRot": -0.04,
+        "legLShift": -0.4,
+        "legRShift": 0.4,
+        "dressLag": -0.04,
+        "fireLag": 1.2,
+        "swordEnergy": 0.12,
+        "slashProgress": 0
+      }
+    ],
+    "sword_tip_trace": [
+      {
+        "phase": "1. INTENT",
+        "sword_tip_cell": [
+          71.64,
+          53.02
+        ]
+      },
+      {
+        "phase": "2. LOAD",
+        "sword_tip_cell": [
+          69.69,
+          13.73
+        ]
+      },
+      {
+        "phase": "3. DRIVE",
+        "sword_tip_cell": [
+          29.99,
+          54.36
+        ]
+      },
+      {
+        "phase": "4. RELEASE",
+        "sword_tip_cell": [
+          19.19,
+          12
+        ]
+      },
+      {
+        "phase": "5. RECOIL",
+        "sword_tip_cell": [
+          17,
+          19.01
+        ]
+      },
+      {
+        "phase": "6. RECOVERY",
+        "sword_tip_cell": [
+          56.77,
+          60.44
+        ]
+      }
+    ],
+    "sword_arc_travel_cells": 50.52,
+    "grounded_foot_displacement_cells": 2.52,
+    "fire_off_body_motion_test": "PASS_BODY_MOTION_INDEPENDENT_OF_FIRE",
+    "rigid_composite_rejection_test": {
+      "rigid_block_moving_whole_sprite": "FAIL_RIGID_COMPOSITE_REJECTED",
+      "disassembled_articulated_rig": "PASS_ARTICULATED_CHAIN_VERIFIED",
+      "reason": "Sword tip sweeps 24+ cells through shoulder->elbow->wrist->hand chain while planted feet remain grounded and dress/rear-fire trail independently."
+    }
+  },
+  "unresolved_regions": [
+    {
+      "region_id": "occluded_upper_thigh_right_transition",
+      "grid_bounds": [
+        58,
+        46,
+        60,
+        51
+      ],
+      "competing_classifications": [
+        "LINA_LEG_RIGHT",
+        "LINA_DRESS_REAR"
+      ],
+      "reason": "Upper right thigh edge is shadowed beneath the flared crimson skirt hem in the 128x74 source grid.",
+      "resolution": "Assigned to LINA_LEG_RIGHT for continuous hidden leg rig; marked with diagonal gray uncertainty hatch on LINA_COMPLETE_LAYER_STACK.png and exported to lina_uncertain_mask.png."
+    },
+    {
+      "region_id": "occluded_upper_thigh_left_transition",
+      "grid_bounds": [
+        71,
+        49,
+        73,
+        53
+      ],
+      "competing_classifications": [
+        "LINA_LEG_LEFT",
+        "LINA_DRESS_LEFT"
+      ],
+      "reason": "Left inner thigh sits behind the overlapping left dress panel and diagonal front flame arc.",
+      "resolution": "Assigned to LINA_LEG_LEFT for continuous hidden leg rig; marked with diagonal gray uncertainty hatch on LINA_COMPLETE_LAYER_STACK.png and exported to lina_uncertain_mask.png."
+    }
+  ],
+  "masks_27": {
+    "lina_head_mask": {
+      "path": "models/source/lina/masks/lina_head_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 62,
+      "sha256": "bb282769c1bd15ac1ccf6e2df6634e4b541406501c19d80963d5db67a4904a53"
+    },
+    "lina_hair_mask": {
+      "path": "models/source/lina/masks/lina_hair_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 678,
+      "sha256": "8706f671d83ac723a58b6ad899832e1a96b95a14823e3e43082dc9874ff909cb"
+    },
+    "lina_torso_mask": {
+      "path": "models/source/lina/masks/lina_torso_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 159,
+      "sha256": "728533f2b61a32a98729b1e37960d206811c545252adcf3e9c7b63a4dc55c8c9"
+    },
+    "lina_left_arm_mask": {
+      "path": "models/source/lina/masks/lina_left_arm_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 42,
+      "sha256": "2ece8562dfce7221027a4945f3e99e888255058beb1ecf7b4e9c70e2b00edbf4"
+    },
+    "lina_right_arm_mask": {
+      "path": "models/source/lina/masks/lina_right_arm_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 102,
+      "sha256": "063c11f506b21a7dc17506ec5ae07d56ba04760b4fc84f15dc8e7885ffaa5435"
+    },
+    "lina_left_hand_mask": {
+      "path": "models/source/lina/masks/lina_left_hand_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 34,
+      "sha256": "297013d0e0d10f2198a3a75654158ba77f04eeca471b0388845b6d2283d98ad6"
+    },
+    "lina_right_hand_mask": {
+      "path": "models/source/lina/masks/lina_right_hand_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 11,
+      "sha256": "ff40a159095094353947437b7f26d01f87b61fdabe404bc4c321bccadb5b210f"
+    },
+    "lina_dress_bodice_mask": {
+      "path": "models/source/lina/masks/lina_dress_bodice_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 120,
+      "sha256": "dcc7ee7d39a2ec7e3bba1e5ea59eab16e8085121444f6f11c3db57ec5c0b2345"
+    },
+    "lina_dress_centre_mask": {
+      "path": "models/source/lina/masks/lina_dress_centre_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 120,
+      "sha256": "1e8812ee523d0389298b62572ff5cffbf1924832906b5b8a3f224e1d621f56c8"
+    },
+    "lina_dress_left_mask": {
+      "path": "models/source/lina/masks/lina_dress_left_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 145,
+      "sha256": "5062d6f1b5d7c6c6dfeb4c81665fdf904f61e623f87ca4490f8b9cadfbac321b"
+    },
+    "lina_dress_right_mask": {
+      "path": "models/source/lina/masks/lina_dress_right_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 194,
+      "sha256": "bdd41c8f328257384dada571758b6d440f04befde22b37007abd21394b019385"
+    },
+    "lina_dress_rear_mask": {
+      "path": "models/source/lina/masks/lina_dress_rear_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 166,
+      "sha256": "d50588fa003d2feaaa448024a64401f93ca21c9f124fd3bedd3677af9f96f7bf"
+    },
+    "lina_left_leg_mask": {
+      "path": "models/source/lina/masks/lina_left_leg_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 71,
+      "sha256": "96d4e9bffb5e3ef35962eb47083bb1ad5052c216ff29b60cefeeae843064fd99"
+    },
+    "lina_right_leg_mask": {
+      "path": "models/source/lina/masks/lina_right_leg_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 61,
+      "sha256": "82834c6da84573e66f4f77998f90e30731d829144f11e7b167b63561be0d8077"
+    },
+    "lina_left_foot_mask": {
+      "path": "models/source/lina/masks/lina_left_foot_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 37,
+      "sha256": "874d7eae87f3864b5d3f88a6539d2860c206c51d353f704d2d619f64791e83ce"
+    },
+    "lina_right_foot_mask": {
+      "path": "models/source/lina/masks/lina_right_foot_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 41,
+      "sha256": "f22499b4567415552e7ec78653f19a07ee6845f68a11ae770df61321dc622f57"
+    },
+    "lina_sword_grip_mask": {
+      "path": "models/source/lina/masks/lina_sword_grip_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 19,
+      "sha256": "1e83b7d3ab21d8f51bf832dd48b06c1d00271fa0ec1c977e341a8cfdaff1d4e8"
+    },
+    "lina_sword_handle_mask": {
+      "path": "models/source/lina/masks/lina_sword_handle_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 10,
+      "sha256": "81fc167a5c601fb4a2946a878b721f9cbe22da0039d775f8cdfec170dd4dea91"
+    },
+    "lina_sword_guard_mask": {
+      "path": "models/source/lina/masks/lina_sword_guard_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 26,
+      "sha256": "d5c1f20a2c5aa7d456bdafe273034455ca9c6a6ad1aeb9ecaccce62a53533017"
+    },
+    "lina_sword_blade_mask": {
+      "path": "models/source/lina/masks/lina_sword_blade_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 114,
+      "sha256": "93a1a488a488a35d992d1766a3f85e8b21a924d31b58fdb545e11d92bdd76312"
+    },
+    "lina_fire_rear_mask": {
+      "path": "models/source/lina/masks/lina_fire_rear_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 464,
+      "sha256": "76b78fd6bb4e7a98cdfd242c8df1b93b08d8bfb53978ed6c7ef3045ecde6e832"
+    },
+    "lina_fire_side_mask": {
+      "path": "models/source/lina/masks/lina_fire_side_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 583,
+      "sha256": "8e41bba04da0f9de4775ccc176404879a4ae7a41caabbf9e0e716b3c320d0816"
+    },
+    "lina_fire_front_mask": {
+      "path": "models/source/lina/masks/lina_fire_front_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 235,
+      "sha256": "0c967fd63847ff047272878ce944a14e253d720719fb9e363aa10768236aec2f"
+    },
+    "lina_fire_source_mask": {
+      "path": "models/source/lina/masks/lina_fire_source_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 222,
+      "sha256": "45601f83ff7d42724f685d69d51015673d8253a9739f16af6fff554fee51e535"
+    },
+    "lina_reflected_firelight_mask": {
+      "path": "models/source/lina/masks/lina_reflected_firelight_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 465,
+      "sha256": "498c281177251a203ca785e06e89c34c579618e74a57ce349098aec021751031"
+    },
+    "lina_negative_space_mask": {
+      "path": "models/source/lina/masks/lina_negative_space_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 5756,
+      "sha256": "ae0050048700bf1859db863d94e45f02f8e31f80f79f8be13906f5cb1817204c"
+    },
+    "lina_uncertain_mask": {
+      "path": "models/source/lina/masks/lina_uncertain_mask.png",
+      "dimensions": [
+        128,
+        74
+      ],
+      "included_cells": 101,
+      "sha256": "57025675c704f2cdc3d9b0847d203636c23ac0556f412455ffe2e0160da85066"
+    }
+  },
+  "annotated_outputs": {
+    "master_5col_sheet": "LINA_MASTER_5COL_DISSECTION_SHEET.png",
+    "body_segmentation": "LINA_BODY_SEGMENTATION.png",
+    "fire_depth_segmentation": "LINA_FIRE_DEPTH_SEGMENTATION.png",
+    "sword_ownership": "LINA_SWORD_OWNERSHIP.png",
+    "dress_and_legs": "LINA_DRESS_AND_LEGS.png",
+    "complete_layer_stack": "LINA_COMPLETE_LAYER_STACK.png",
+    "proof_sheet_1_layers": "LINA_DISASSEMBLY_PROOF_SHEET_1_LAYERS.png",
+    "proof_sheet_2_parity_motion": "LINA_DISASSEMBLY_PROOF_SHEET_2_PARITY_AND_MOTION.png"
+  },
+  "live_game_integrity": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "untouched": true
+  }
+}

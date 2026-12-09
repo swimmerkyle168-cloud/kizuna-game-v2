@@ -1,0 +1,54 @@
+{
+  "schema_version": "2.0.0",
+  "updated_at": "2026-12-06",
+  "enforcement": "BLOCKING",
+  "gates": {
+    "PASS_COMPLETE_CONCEPT_COVERAGE": {
+      "required": true,
+      "min_element_coverage_pct": 100,
+      "min_area_coverage_pct": 95
+    },
+    "PASS_IDENTITY_CRITICAL_ELEMENTS": {
+      "required": true,
+      "min_identity_critical_pct": 100,
+      "zero_omissions_allowed": true
+    },
+    "PASS_FULL_BOUNDS": {
+      "required": true,
+      "disallow_flags": [
+        "CLIPPED_TOP",
+        "CLIPPED_BOTTOM",
+        "CLIPPED_LEFT",
+        "CLIPPED_RIGHT",
+        "GROUND_CONTACT_MISSING",
+        "WEAPON_BOUNDS_TRUNCATED"
+      ]
+    },
+    "PASS_NEGATIVE_SPACE": {
+      "required": true,
+      "min_negative_space_preservation_pct": 100,
+      "fail_code": "FAIL_NEGATIVE_SPACE_COLLAPSE"
+    },
+    "PASS_EQUIPMENT_COMPLETENESS": {
+      "required": true,
+      "require_weapons_instruments_held_detached": true
+    },
+    "PASS_LIMB_COMPLETENESS": {
+      "required": true,
+      "require_hands_paws_legs_feet_wings_tails": true
+    },
+    "PASS_POSE_OCCLUSION": {
+      "required": true,
+      "require_explicit_valid_pose_occlusion_rationale": true
+    },
+    "PASS_PROJECTILE_COMPLETENESS": {
+      "required": true,
+      "disallow_generic_markers": true,
+      "require_owner_material_and_silhouette": true
+    },
+    "PASS_HORIZONTAL_BAND_LIMIT": {
+      "required": true,
+      "max_regional_horizontal_glyph_pct": 55
+    }
+  }
+}

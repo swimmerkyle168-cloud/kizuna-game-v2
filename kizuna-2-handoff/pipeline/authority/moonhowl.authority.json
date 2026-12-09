@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0-authority-record",
+  "runtime_id": "moonhowl",
+  "current_display_name": "Moonhowl",
+  "canonical_roster_slot": "Calibration Class #3 (Quadruped / Mount Body Plan)",
+  "primary_authority": "assets/audit_19/moonhowl_concept.png",
+  "authority_sha256": "37451c02643ad00cba4e04b2bdd2ba916966b76feea789080cf72006ab33495b",
+  "explicit_creator_updates": [
+    "Quadrupedal horizontal wolf/beast body plan required — reject upright humanoid biped drift",
+    "Must prove 4-limb gait, paw contact chart, mane/tail secondary motion, pounce choreography, and 2.5D depth sorting"
+  ],
+  "secondary_references": [],
+  "prohibited_references": [
+    "Upright humanoid biped Moonhowl proxy",
+    "Generic biped rig applied to quadruped anatomy"
+  ],
+  "unresolved_decisions": [
+    "Primary concept reference path and SHA-256 to be locked when Phase 3 opens"
+  ],
+  "approval_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+  "rig_source": "models/source/moonhowl/moonhowl_quadruped_neutral.mjs",
+  "glb_interchange": "models/interchange/moonhowl/moonhowl_quadruped_neutral.glb"
+}

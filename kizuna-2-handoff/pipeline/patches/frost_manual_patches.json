@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0-kizuna-manual-correction-patches",
+  "asset": "frost",
+  "authority_sha256": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+  "golden_fixture_id": "FROST_FULL_BODY_ASCII_GOLDEN_V1",
+  "golden_sha256": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8",
+  "policy": "Declarative, deterministic, reversible cell-level artistic repairs applied after automated conversion. Every entry must validate exact before_glyph and before_color before mutating.",
+  "patches": []
+}

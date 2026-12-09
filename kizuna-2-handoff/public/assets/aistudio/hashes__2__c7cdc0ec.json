@@ -1,0 +1,16 @@
+{
+  "fixture": "Frost",
+  "legacyConstant": "DENSE_CRYSTALWARDEN",
+  "files": {
+    "source/frost_source_1024x1024.png": "8468705263b9b223b40b645a9806cdb0f344a8cf2a6a0b34e8c5953038db4de8",
+    "source/frost_clean_crop_1024x1024.png": "1ba78475ed5efeeb007a7c0a12b02a487e20d882e6005d54117b9cb8a5ca1ebc",
+    "expected/frost_full_128x74.png": "86458c65f9099d5fefb0c85781209cc10d6e3be83cfdf5c4db00f11d2b4da45c",
+    "expected/DENSE_CRYSTALWARDEN.json": "652cf52555b67a9645432f4633b6a8e72ae3ff1da3c0a432849fbbda7b5925d5",
+    "closeups/frost_closeup_88x41.png": "c6d0be5c2c9a7a20606d711e2f5bb5520fa5931f91410d49086806e33898cd54",
+    "closeups/DENSE_CRYSTALWARDEN_CLOSEUP.json": "a8071d7524d98893425505c415c1b7f2fdf661b95657541b23e6b234ea557a58",
+    "semantic_masks/frost_semantic_masks_v1.json": "14610803f1e8255b3f86c9d1a03277b86dfa4ca124a41e03054ab735ddc9ddc6",
+    "manual_corrections/frost_patches_v1.json": "0a2b501ae3c1d28e487fa5e162ce1d3fc5f56f3f13e9169e26aa7ea9beb9f05d",
+    "font/DejaVuSansMono-Bold.ttf": "2964f6dac8e6e9d71613928340f17bf868e9ea51692cca333c79e74962f02233",
+    "config/frost_golden_config_v1.json": "a4cc4a1510eebfe57102ba505cf21abc58b821c57585887d3119d78474d4b943"
+  }
+}

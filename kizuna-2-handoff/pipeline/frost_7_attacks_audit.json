@@ -1,0 +1,955 @@
+{
+  "schema_version": "1.2.0-kizuna-frost-7-attacks-audit",
+  "generated_at": "2026-12-07T01:14:54.388Z",
+  "boss_id": "frost",
+  "frost_pipeline_status": {
+    "body_and_core_pipeline": "READY_FOR_ROSTER_CALIBRATION_USE",
+    "a01_projectile": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+    "a02_projectile": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+    "a03_to_a07_effect_polish": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+    "a05_blizzard_hail_checkpoint": "DEVELOPMENT_CHECKPOINT_RETAINED_NOT_FINAL_UNTIL_CREATOR_REVIEW"
+  },
+  "sequential_production_order": [
+    "1. Frost Body & Core Pipeline: READY_FOR_ROSTER_CALIBRATION_USE",
+    "2. Frost A01 Projectile: TECHNICALLY_REPAIRED / AWAITING_FINAL_CREATOR_VISUAL_APPROVAL (CANONICAL_PROVISIONAL)",
+    "3. Frost A02 Projectile: REBUILT / AWAITING_CREATOR_VISUAL_APPROVAL (CANONICAL_PROVISIONAL)",
+    "4. Frost A03–A07 Effect Polish: DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE (CANONICAL_PROVISIONAL, zero generic bright fallback)",
+    "5. Boss-Body-First Roster Rollout: Proceed sequentially starting with Next Boss #1 (Lina Reverse Authority & Dissection Checkpoint)"
+  ],
+  "live_game_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+  "duplicate_detection_summary": {
+    "pairs_checked": 21,
+    "duplicate_flags_count": 0,
+    "duplicate_flags": [],
+    "max_pairwise_similarity_pct": 0,
+    "all_7_unique": true,
+    "pairwise_comparisons": [
+      {
+        "pair": "A01_vs_A02",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A03",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A04",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A01_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A03",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A04",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A02_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A04",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A03_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A04_vs_A05",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A04_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A04_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A05_vs_A06",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A05_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      },
+      {
+        "pair": "A06_vs_A07",
+        "shared_dimensions": [],
+        "similarity_pct": 0,
+        "distinct": true
+      }
+    ]
+  },
+  "audit_table": [
+    {
+      "attack_id": "A01",
+      "slot": 1,
+      "slot_code": "ATK 1",
+      "attack_name": "Frost Bolt",
+      "excel_fidelity": true,
+      "unique_body_animation": true,
+      "unique_staff_motion": true,
+      "unique_energy_formation": true,
+      "correct_4state_telegraph": true,
+      "detailed_projectile_or_active": true,
+      "contact": true,
+      "impact": true,
+      "residue": true,
+      "recoil_and_recovery": true,
+      "gameplay_readability": true,
+      "hash_parity": true,
+      "sandbox_registration": true,
+      "classification": "CREATOR_VISUAL_REPAIR_REQUIRED",
+      "creator_approval_status": "CREATOR_VISUAL_REPAIR_REQUIRED",
+      "effect_polish_disposition": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A01_BOLT",
+        "projectile_body_asset": "models/export/frost_projectile_family1_runtime.json#travel_frames",
+        "projectile_core_asset": "models/export/frost_projectile_family1_runtime.json#inner_energy_core",
+        "trail_asset": "models/export/frost_projectile_family1_runtime.json#trailOnly",
+        "release_frame": 7,
+        "collision_owner": "FROST_A01_BOLT",
+        "damage_owner": "FROST_A01_BOLT",
+        "status_effect_owner": "FROST_A01_BOLT",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A01",
+        "attack_name": "Frost Bolt",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 1",
+        "attack_class": "LINEAR_SINGLE_PROJECTILE",
+        "formation_origin": {
+          "type": "SOCKET",
+          "id": "STAFF_TIP"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "torso_upper",
+          "shoulder_L",
+          "upper_arm_L",
+          "forearm_L",
+          "left_hand",
+          "staff_grip",
+          "staff_shaft",
+          "staff_crystal_core",
+          "STAFF_TIP"
+        ],
+        "release_socket": "STAFF_TIP",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "NARROW_LINEAR_CORRIDOR",
+          "origin": "STAFF_TIP_GROUND_PROJECTION",
+          "orientation": "BOSS_TO_TARGET_RAY",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 11
+        },
+        "active_asset_class": "NARROW_LANCE_PROJECTILE",
+        "trajectory": "LINEAR_TOWARD_TARGET",
+        "contact_point": "PROJECTILE_SPEARHEAD_TIP_OR_TERMINAL_RANGE",
+        "impact_class": "COMPACT_PUNCTURE_CRACK",
+        "residue_class": "LOCAL_RIME_CRYSTAL_PATCH",
+        "collision_owner": "FROST_A01_BOLT",
+        "damage_owner": "FROST_A01_BOLT",
+        "status_owner": "FROST_A01_BOLT",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_numeric",
+          "slow_pct",
+          "slow_duration_s",
+          "projectile_speed_px_s",
+          "range_px",
+          "hitbox_width_px",
+          "cooldown_s"
+        ]
+      },
+      "repair_ticket": {
+        "ticket_id": "FROST_A01_TICKET",
+        "attack_id": "A01",
+        "attack_name": "Frost Bolt",
+        "classification": "CREATOR_VISUAL_REPAIR_REQUIRED",
+        "effect_polish_disposition": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "prior_failure_classifications": [],
+        "priority": "P0_COMPARISON_REVIEW",
+        "required_build": "NARROW_LANCE_PROJECTILE",
+        "notes": [
+          "Duplicate bright fallback (drawPixelatedProjectile) removed across sandboxes; awaiting A01 vs A02 creator comparison review before CREATOR_APPROVED."
+        ]
+      }
+    },
+    {
+      "attack_id": "A02",
+      "slot": 2,
+      "slot_code": "ATK 2",
+      "attack_name": "Frost Orb Shatter",
+      "excel_fidelity": true,
+      "unique_body_animation": false,
+      "unique_staff_motion": false,
+      "unique_energy_formation": false,
+      "correct_4state_telegraph": true,
+      "detailed_projectile_or_active": true,
+      "contact": true,
+      "impact": true,
+      "residue": true,
+      "recoil_and_recovery": false,
+      "gameplay_readability": false,
+      "hash_parity": true,
+      "sandbox_registration": true,
+      "classification": "REBUILD_IN_PROGRESS",
+      "creator_approval_status": "REBUILD_IN_PROGRESS",
+      "effect_polish_disposition": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [
+        "CREATOR_VISUAL_FAIL_DUPLICATE_PROJECTILE",
+        "CREATOR_VISUAL_FAIL_ATTACK_IDENTITY"
+      ],
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A02_CARRIER_ORB",
+        "projectile_body_asset": "models/export/frost_projectile_family2_orb_runtime.json#travel_frames",
+        "projectile_core_asset": "embedded_glacial_core_and_cryo_eye",
+        "trail_asset": "embedded_rear_rime_wake",
+        "shatter_child_entity": "FROST_A02_SHATTER_SHARD (x8)",
+        "release_frame": 7,
+        "collision_owner": "FROST_A02_CARRIER_ORB",
+        "damage_owner": "FROST_A02_CARRIER_ORB",
+        "status_effect_owner": "FROST_A02_CARRIER_ORB",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A02",
+        "attack_name": "Frost Orb Shatter",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 2",
+        "attack_class": "HEAVY_CARRIER_ORB_WITH_END_SHATTER",
+        "formation_origin": {
+          "type": "SOCKET",
+          "id": "TWO_HAND_CRADLE_FOCUS"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L_and_shoulder_R",
+          "dual_forearms",
+          "staff_crystal_core_and_right_palm",
+          "imploding_compression_rings",
+          "TWO_HAND_CRADLE_FOCUS"
+        ],
+        "release_socket": "TWO_HAND_CRADLE_FOCUS",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "CARRIER_LANE_PLUS_ENDPOINT_SHATTER_CIRCLE",
+          "origin": "TWO_HAND_CRADLE_GROUND_PROJECTION",
+          "orientation": "BOSS_TO_ENDPOINT_SHATTER_CENTER",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 12
+        },
+        "active_asset_class": "PRESSURIZED_LAYERED_ORB_SHATTER",
+        "trajectory": "LINEAR_CARRIER_TO_END_RANGE_THEN_8_RADIAL_SHARDS",
+        "contact_point": "CARRIER_ORB_MEMBRANE_OR_ENDPOINT_SHATTER_CENTER",
+        "impact_class": "RADIAL_SHELL_RUPTURE_8_SHARDS",
+        "residue_class": "SHATTER_CRATER_AND_ANGULAR_ICE_CHUNKS",
+        "collision_owner": "FROST_A02_CARRIER_ORB",
+        "damage_owner": "FROST_A02_CARRIER_ORB",
+        "status_owner": "FROST_A02_CARRIER_ORB",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "damage_numeric",
+          "shard_count",
+          "end_range_px",
+          "shatter_radius_px",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "repair_ticket": {
+        "ticket_id": "FROST_A02_TICKET",
+        "attack_id": "A02",
+        "attack_name": "Frost Orb Shatter",
+        "classification": "REBUILD_IN_PROGRESS",
+        "effect_polish_disposition": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "prior_failure_classifications": [
+          "CREATOR_VISUAL_FAIL_DUPLICATE_PROJECTILE",
+          "CREATOR_VISUAL_FAIL_ATTACK_IDENTITY"
+        ],
+        "priority": "P0_REBUILD_IN_PROGRESS",
+        "required_build": "PRESSURIZED_LAYERED_ORB_SHATTER",
+        "notes": [
+          "Prior failures: CREATOR_VISUAL_FAIL_DUPLICATE_PROJECTILE & CREATOR_VISUAL_FAIL_ATTACK_IDENTITY.",
+          "Sculpted 3D faceted carrier orb runtime (6-stage formation + shell/core travel + 8-shard shatter) rebuilt; awaiting A01/A02 comparison sign-off before unique 3D A02 cradle body clip."
+        ]
+      }
+    },
+    {
+      "attack_id": "A03",
+      "slot": 3,
+      "slot_code": "ATK 3",
+      "attack_name": "Solid Frost Ring",
+      "excel_fidelity": true,
+      "unique_body_animation": false,
+      "unique_staff_motion": false,
+      "unique_energy_formation": false,
+      "correct_4state_telegraph": false,
+      "detailed_projectile_or_active": false,
+      "contact": false,
+      "impact": false,
+      "residue": false,
+      "recoil_and_recovery": false,
+      "gameplay_readability": false,
+      "hash_parity": false,
+      "sandbox_registration": false,
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "NONE_SELF_FLOOR_RING",
+        "projectile_body_asset": "ROSTER_REVIEW.html#self_ring_ascii",
+        "projectile_core_asset": "NONE",
+        "trail_asset": "NONE",
+        "release_frame": 7,
+        "collision_owner": "FROST_A03_SELF_RING",
+        "damage_owner": "FROST_A03_SELF_RING",
+        "status_effect_owner": "FROST_A03_SELF_RING",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A03",
+        "attack_name": "Solid Frost Ring",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 3",
+        "attack_class": "SELF_CENTERED_PERSISTENT_RING_AURA",
+        "formation_origin": {
+          "type": "GROUND",
+          "id": "SELF_GROUND_RING_ORIGIN"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L",
+          "left_hand",
+          "vertical_staff_shaft",
+          "staff_butt_anchor",
+          "SELF_GROUND_RING_ORIGIN",
+          "radial_perimeter_ridges"
+        ],
+        "release_socket": "SELF_GROUND_RING_ORIGIN",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "SELF_CENTERED_SOLID_ANNULUS_RING",
+          "origin": "BOSS_GROUND_ANCHOR",
+          "orientation": "RADIAL_360_SYMMETRIC",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 13
+        },
+        "active_asset_class": "PERSISTENT_SELF_FLOOR_RING",
+        "trajectory": "STATIONARY_SELF_CENTERED_PERIMETER",
+        "contact_point": "RING_PERIMETER_ARC_TOUCH_POINT",
+        "impact_class": "LOCAL_PERIMETER_CONTACT_BURST",
+        "residue_class": "CIRCULAR_RIME_AND_BROKEN_CRYSTAL_TEETH",
+        "collision_owner": "FROST_A03_SELF_RING",
+        "damage_owner": "FROST_A03_SELF_RING",
+        "status_owner": "FROST_A03_SELF_RING",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "ring_radius_px",
+          "ring_thickness_px",
+          "duration_s",
+          "damage_numeric",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "repair_ticket": {
+        "ticket_id": "FROST_A03_TICKET",
+        "attack_id": "A03",
+        "attack_name": "Solid Frost Ring",
+        "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+        "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "prior_failure_classifications": [],
+        "priority": "P2_EFFECT_POLISH_QUEUE",
+        "required_build": "PERSISTENT_SELF_FLOOR_RING",
+        "notes": [
+          "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+        ]
+      }
+    },
+    {
+      "attack_id": "A04",
+      "slot": 4,
+      "slot_code": "ATK 4",
+      "attack_name": "Three-Gap Ice Barrier",
+      "excel_fidelity": true,
+      "unique_body_animation": false,
+      "unique_staff_motion": false,
+      "unique_energy_formation": false,
+      "correct_4state_telegraph": false,
+      "detailed_projectile_or_active": false,
+      "contact": false,
+      "impact": false,
+      "residue": false,
+      "recoil_and_recovery": false,
+      "gameplay_readability": false,
+      "hash_parity": false,
+      "sandbox_registration": false,
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "NONE_3GAP_ICE_WALLS",
+        "projectile_body_asset": "ROSTER_REVIEW.html#3gap_wall_ascii",
+        "projectile_core_asset": "NONE",
+        "trail_asset": "NONE",
+        "release_frame": 7,
+        "collision_owner": "FROST_A04_WALL_SEGMENTS",
+        "damage_owner": "FROST_A04_WALL_SEGMENTS",
+        "status_effect_owner": "FROST_A04_WALL_SEGMENTS",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A04",
+        "attack_name": "Three-Gap Ice Barrier",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.attack 4",
+        "attack_class": "REMOTE_PLAYER_CENTERED_SEGMENTED_WALL",
+        "formation_origin": {
+          "type": "TARGET",
+          "id": "REMOTE_PLAYER_FLOOR_PERIMETER"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L",
+          "left_hand",
+          "STAFF_TIP",
+          "remote_conductor_arc",
+          "REMOTE_PLAYER_FLOOR_PERIMETER"
+        ],
+        "release_socket": "REMOTE_PLAYER_FLOOR_PERIMETER",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "PLAYER_CENTERED_3_WALL_ARCS_WITH_3_ESCAPE_GAPS",
+          "origin": "TARGET_GROUND_POSITION_AT_CAST",
+          "orientation": "THREE_120DEG_SEGMENTED_ARCS",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 13
+        },
+        "active_asset_class": "SEGMENTED_3GAP_ICE_WALLS",
+        "trajectory": "STATIONARY_REMOTE_CAGE_AROUND_TARGET",
+        "contact_point": "SOLID_WALL_ARC_SURFACE_NORMAL",
+        "impact_class": "WALL_COLLISION_REBOUND_CHIPS",
+        "residue_class": "CRUMBLED_TRIANGULAR_WALL_BASES",
+        "collision_owner": "FROST_A04_WALL_SEGMENTS",
+        "damage_owner": "FROST_A04_WALL_SEGMENTS",
+        "status_owner": "FROST_A04_WALL_SEGMENTS",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "cage_radius_px",
+          "gap_arc_deg",
+          "wall_height_px",
+          "duration_s",
+          "knockback_force",
+          "slow_pct",
+          "cooldown_s"
+        ]
+      },
+      "repair_ticket": {
+        "ticket_id": "FROST_A04_TICKET",
+        "attack_id": "A04",
+        "attack_name": "Three-Gap Ice Barrier",
+        "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+        "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "prior_failure_classifications": [],
+        "priority": "P3_EFFECT_POLISH_QUEUE",
+        "required_build": "SEGMENTED_3GAP_ICE_WALLS",
+        "notes": [
+          "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+        ]
+      }
+    },
+    {
+      "attack_id": "A05",
+      "slot": 5,
+      "slot_code": "SIG 1",
+      "attack_name": "Blizzard Hail",
+      "excel_fidelity": true,
+      "unique_body_animation": false,
+      "unique_staff_motion": false,
+      "unique_energy_formation": false,
+      "correct_4state_telegraph": false,
+      "detailed_projectile_or_active": false,
+      "contact": false,
+      "impact": false,
+      "residue": false,
+      "recoil_and_recovery": false,
+      "gameplay_readability": false,
+      "hash_parity": false,
+      "sandbox_registration": false,
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A05_HAIL",
+        "projectile_body_asset": "ROSTER_REVIEW.html#canonical_hail_drop",
+        "projectile_core_asset": "OVERHEAD_STORM_CANOPY",
+        "trail_asset": "FLOOR_RIME_RESIDUE",
+        "release_frame": 7,
+        "collision_owner": "FROST_A05_HAIL",
+        "damage_owner": "FROST_A05_HAIL",
+        "status_effect_owner": "FROST_A05_HAIL",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A05",
+        "attack_name": "Blizzard Hail",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.signature attack1",
+        "attack_class": "SUSTAINED_CHANNEL_OVERHEAD_AOE_HAIL",
+        "formation_origin": {
+          "type": "WORLD",
+          "id": "OVERHEAD_CANOPY_CLOUD"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "both_arms_overhead",
+          "vertical_overhead_staff_shaft",
+          "STAFF_TIP",
+          "OVERHEAD_CANOPY_CLOUD",
+          "staggered_descending_hail_nuclei"
+        ],
+        "release_socket": "OVERHEAD_CANOPY_CLOUD",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "BROAD_ELLIPSE_STORM_ZONE_WITH_STAGGERED_HAIL_TICKS",
+          "origin": "TARGET_ZONE_GROUND_CENTER",
+          "orientation": "VERTICAL_CANOPY_TO_ELLIPTICAL_FLOOR",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 14
+        },
+        "active_asset_class": "FALLING_HAIL_SWARM_AND_CANOPY",
+        "trajectory": "VERTICAL_OVERHEAD_CANOPY_DROP_INTO_ELLIPSE",
+        "contact_point": "INDIVIDUAL_HAIL_DROP_FLOOR_MARKER",
+        "impact_class": "VERTICAL_FLOOR_ICE_SPLASH",
+        "residue_class": "LAYERED_FROST_RIME_CRUST",
+        "collision_owner": "FROST_A05_HAIL",
+        "damage_owner": "FROST_A05_HAIL",
+        "status_owner": "FROST_A05_HAIL",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "aoe_radius_px",
+          "hail_count_per_sec",
+          "damage_per_hit",
+          "cooldown_s"
+        ]
+      },
+      "repair_ticket": {
+        "ticket_id": "FROST_A05_TICKET",
+        "attack_id": "A05",
+        "attack_name": "Blizzard Hail",
+        "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+        "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "prior_failure_classifications": [],
+        "priority": "P4_EFFECT_POLISH_QUEUE",
+        "required_build": "FALLING_HAIL_SWARM_AND_CANOPY",
+        "notes": [
+          "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+        ]
+      }
+    },
+    {
+      "attack_id": "A06",
+      "slot": 6,
+      "slot_code": "SIG 5",
+      "attack_name": "Five-Spike Ice Line",
+      "excel_fidelity": true,
+      "unique_body_animation": false,
+      "unique_staff_motion": false,
+      "unique_energy_formation": false,
+      "correct_4state_telegraph": false,
+      "detailed_projectile_or_active": false,
+      "contact": false,
+      "impact": false,
+      "residue": false,
+      "recoil_and_recovery": false,
+      "gameplay_readability": false,
+      "hash_parity": false,
+      "sandbox_registration": false,
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A06_SPIKE",
+        "projectile_body_asset": "ROSTER_REVIEW.html#canonical_ground_spike",
+        "projectile_core_asset": "NONE",
+        "trail_asset": "FLOOR_RIME_VEIN",
+        "release_frame": 7,
+        "collision_owner": "FROST_A06_SPIKE",
+        "damage_owner": "FROST_A06_SPIKE",
+        "status_effect_owner": "FROST_A06_SPIKE",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A06",
+        "attack_name": "Five-Spike Ice Line",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.signature attack 5",
+        "attack_class": "SEQUENTIAL_GROUND_SPIKE_LINE",
+        "formation_origin": {
+          "type": "GROUND",
+          "id": "GROUND_CONDUIT_NODES_1_TO_5"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "shoulder_L",
+          "left_hand",
+          "downward_STAFF_TIP",
+          "floor_conduit_vein",
+          "node_1",
+          "node_2",
+          "node_3",
+          "node_4",
+          "node_5"
+        ],
+        "release_socket": "GROUND_CONDUIT_NODES_1_TO_5",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "ORDERED_5_NODE_FLOOR_LANE",
+          "origin": "STAFF_TIP_GROUND_STRIKE_POINT",
+          "orientation": "BOSS_TO_TARGET_5_STEP_LINE",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 13
+        },
+        "active_asset_class": "FIVE_SEQUENTIAL_GROUND_SPIKES",
+        "trajectory": "DISCRETE_SEQUENTIAL_FLOOR_ERUPTIONS_1_TO_5",
+        "contact_point": "UPWARD_SPIKE_NODE_COORDINATE",
+        "impact_class": "UPWARD_FLOOR_FISSURE_IMPALE",
+        "residue_class": "FIVE_JAGGED_SPIKE_STUMPS_AND_RIME_VEIN",
+        "collision_owner": "FROST_A06_SPIKE",
+        "damage_owner": "FROST_A06_SPIKE",
+        "status_owner": "FROST_A06_SPIKE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "spike_interval_s",
+          "line_length_px",
+          "damage_per_spike",
+          "slow_effect",
+          "cooldown_s"
+        ]
+      },
+      "repair_ticket": {
+        "ticket_id": "FROST_A06_TICKET",
+        "attack_id": "A06",
+        "attack_name": "Five-Spike Ice Line",
+        "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+        "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "prior_failure_classifications": [],
+        "priority": "P5_EFFECT_POLISH_QUEUE",
+        "required_build": "FIVE_SEQUENTIAL_GROUND_SPIKES",
+        "notes": [
+          "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+        ]
+      }
+    },
+    {
+      "attack_id": "A07",
+      "slot": 7,
+      "slot_code": "OHK",
+      "attack_name": "Central Crystal",
+      "excel_fidelity": true,
+      "unique_body_animation": false,
+      "unique_staff_motion": false,
+      "unique_energy_formation": false,
+      "correct_4state_telegraph": false,
+      "detailed_projectile_or_active": false,
+      "contact": false,
+      "impact": false,
+      "residue": false,
+      "recoil_and_recovery": false,
+      "gameplay_readability": false,
+      "hash_parity": false,
+      "sandbox_registration": false,
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "creator_approval_status": "REQUIRES_DUPLICATE_PROJECTILE_AUDIT",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "single_projectile_ownership": {
+        "canonical_projectile_entity": "FROST_A07_PRISM",
+        "projectile_body_asset": "ROSTER_REVIEW.html#canonical_prism_shard",
+        "projectile_core_asset": "CENTRAL_CRYSTAL_MONOLITH",
+        "trail_asset": "RADIAL_RIME_PATCH",
+        "release_frame": 7,
+        "collision_owner": "FROST_A07_PRISM",
+        "damage_owner": "FROST_A07_PRISM",
+        "status_effect_owner": "FROST_A07_PRISM",
+        "allow_legacy_fallback": false,
+        "bright_fallback_disposition": "REMOVE_LEGACY_FALLBACK"
+      },
+      "effect_interface": {
+        "attack_id": "A07",
+        "attack_name": "Central Crystal",
+        "authority": "public/assets/aistudio/kizuna_bosses_27_rows_cc7f40f1.json#row2.ohk",
+        "attack_class": "SUMMONED_WORLD_CRYSTAL_PLUS_8_SHARDS",
+        "formation_origin": {
+          "type": "WORLD",
+          "id": "ARENA_CENTER_MONOLITH_8_PATHS"
+        },
+        "energy_source": "chest_core",
+        "energy_path": [
+          "chest_core",
+          "elevated_ritual_torso",
+          "STAFF_TIP_and_right_sculpting_hand",
+          "arena_midpoint_seed",
+          "4_stage_central_crystal_monolith",
+          "8_radial_fracture_channels"
+        ],
+        "release_socket": "ARENA_CENTER_MONOLITH_8_PATHS",
+        "release_frame": 7,
+        "telegraph": {
+          "geometry": "CENTRAL_HEX_FOOTPRINT_PLUS_8_RADIAL_LANES_AND_SMALL_AOE_CAPS",
+          "origin": "ARENA_MIDPOINT_BETWEEN_BOSS_AND_PLAYER",
+          "orientation": "RADIAL_8_VECTORS_45DEG_STEP",
+          "warning_start": 1,
+          "locked_start": 5,
+          "active_start": 7,
+          "expired_start": 14
+        },
+        "active_asset_class": "SUMMONED_MONOLITH_AND_8_SLOW_PRISMS",
+        "trajectory": "8_SLOW_RADIAL_PATHS_FROM_CENTRAL_CRYSTAL",
+        "contact_point": "CENTRAL_MONOLITH_CORE_OR_SLOW_PRISM_SMALL_AOE",
+        "impact_class": "MONOLITH_CLEAVE_AND_8_SMALL_AOES",
+        "residue_class": "CENTRAL_MONOLITH_STUMP_CRATER_AND_8_FROST_STARS",
+        "collision_owner": "FROST_A07_PRISM",
+        "damage_owner": "FROST_A07_PRISM",
+        "status_owner": "FROST_A07_PRISM",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "not_specified_fields": [
+          "crystal_hp_if_destructible",
+          "shard_speed_px_s",
+          "shard_aoe_radius_px",
+          "shard_range_px",
+          "cooldown_s"
+        ]
+      },
+      "repair_ticket": {
+        "ticket_id": "FROST_A07_TICKET",
+        "attack_id": "A07",
+        "attack_name": "Central Crystal",
+        "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+        "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+        "visual_status": "CANONICAL_PROVISIONAL",
+        "prior_failure_classifications": [],
+        "priority": "P6_EFFECT_POLISH_QUEUE",
+        "required_build": "SUMMONED_MONOLITH_AND_8_SLOW_PRISMS",
+        "notes": [
+          "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+        ]
+      }
+    }
+  ],
+  "repair_tickets": [
+    {
+      "ticket_id": "FROST_A01_TICKET",
+      "attack_id": "A01",
+      "attack_name": "Frost Bolt",
+      "classification": "CREATOR_VISUAL_REPAIR_REQUIRED",
+      "effect_polish_disposition": "TECHNICALLY_REPAIRED_AWAITING_FINAL_CREATOR_VISUAL_APPROVAL",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "priority": "P0_COMPARISON_REVIEW",
+      "required_build": "NARROW_LANCE_PROJECTILE",
+      "notes": [
+        "Duplicate bright fallback (drawPixelatedProjectile) removed across sandboxes; awaiting A01 vs A02 creator comparison review before CREATOR_APPROVED."
+      ]
+    },
+    {
+      "ticket_id": "FROST_A02_TICKET",
+      "attack_id": "A02",
+      "attack_name": "Frost Orb Shatter",
+      "classification": "REBUILD_IN_PROGRESS",
+      "effect_polish_disposition": "REBUILT_AWAITING_CREATOR_VISUAL_APPROVAL",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [
+        "CREATOR_VISUAL_FAIL_DUPLICATE_PROJECTILE",
+        "CREATOR_VISUAL_FAIL_ATTACK_IDENTITY"
+      ],
+      "priority": "P0_REBUILD_IN_PROGRESS",
+      "required_build": "PRESSURIZED_LAYERED_ORB_SHATTER",
+      "notes": [
+        "Prior failures: CREATOR_VISUAL_FAIL_DUPLICATE_PROJECTILE & CREATOR_VISUAL_FAIL_ATTACK_IDENTITY.",
+        "Sculpted 3D faceted carrier orb runtime (6-stage formation + shell/core travel + 8-shard shatter) rebuilt; awaiting A01/A02 comparison sign-off before unique 3D A02 cradle body clip."
+      ]
+    },
+    {
+      "ticket_id": "FROST_A03_TICKET",
+      "attack_id": "A03",
+      "attack_name": "Solid Frost Ring",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "priority": "P2_EFFECT_POLISH_QUEUE",
+      "required_build": "PERSISTENT_SELF_FLOOR_RING",
+      "notes": [
+        "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+      ]
+    },
+    {
+      "ticket_id": "FROST_A04_TICKET",
+      "attack_id": "A04",
+      "attack_name": "Three-Gap Ice Barrier",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "priority": "P3_EFFECT_POLISH_QUEUE",
+      "required_build": "SEGMENTED_3GAP_ICE_WALLS",
+      "notes": [
+        "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+      ]
+    },
+    {
+      "ticket_id": "FROST_A05_TICKET",
+      "attack_id": "A05",
+      "attack_name": "Blizzard Hail",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "priority": "P4_EFFECT_POLISH_QUEUE",
+      "required_build": "FALLING_HAIL_SWARM_AND_CANOPY",
+      "notes": [
+        "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+      ]
+    },
+    {
+      "ticket_id": "FROST_A06_TICKET",
+      "attack_id": "A06",
+      "attack_name": "Five-Spike Ice Line",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "priority": "P5_EFFECT_POLISH_QUEUE",
+      "required_build": "FIVE_SEQUENTIAL_GROUND_SPIKES",
+      "notes": [
+        "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+      ]
+    },
+    {
+      "ticket_id": "FROST_A07_TICKET",
+      "attack_id": "A07",
+      "attack_name": "Central Crystal",
+      "classification": "LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR",
+      "effect_polish_disposition": "DEFERRED_TO_FROST_EFFECT_POLISH_QUEUE",
+      "visual_status": "CANONICAL_PROVISIONAL",
+      "prior_failure_classifications": [],
+      "priority": "P6_EFFECT_POLISH_QUEUE",
+      "required_build": "SUMMONED_MONOLITH_AND_8_SLOW_PRISMS",
+      "notes": [
+        "Shared renderer legacy bright fallback removed in ROSTER_REVIEW.html (including A05 Blizzard Hail floor-dump repair); full effect polish deferred to Frost Effect-Polish Queue."
+      ]
+    }
+  ]
+}

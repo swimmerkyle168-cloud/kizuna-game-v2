@@ -1,0 +1,2221 @@
+{
+  "schema_version": "2.0.0-kizuna-frost-neutral-checkpoint",
+  "generated_at": "2026-12-06T22:02:48.347Z",
+  "checkpoint_stage": "NEUTRAL_MODEL_CHECKPOINT",
+  "render_settings": {
+    "energy": "OFF",
+    "glow": "OFF",
+    "debug": "OFF",
+    "lighting_mode": "UNLIT_BASE",
+    "animation_active": false,
+    "ascii_conversion_run": false,
+    "husky_companion_included": false,
+    "husky_companion_status": "DEFERRED_CREATOR_DECISION"
+  },
+  "authority": {
+    "record_path": "models/source/frost/frost_authority_record.json",
+    "decision": "CREATOR_APPROVED_FULL_COLOR_ICE_MAIDEN",
+    "primary_reference": {
+      "path": "public/assets/aistudio/image_b470d595.png",
+      "sha256": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+      "dimensions": [
+        485,
+        346
+      ]
+    },
+    "secondary_reference": {
+      "path": "public/assets/aistudio/image_6b05e968.png",
+      "sha256": "6b05e968d57e73740d4d9c3e99b953578e91ffe5d7cd2c0eadf32de3ce215333",
+      "dimensions": [
+        495,
+        569
+      ]
+    },
+    "element_inventory_path": "models/source/frost/frost_element_inventory.json",
+    "superseded_previous_decision": "SUPERSEDED_BY_CREATOR_AUTHORITY_CORRECTION"
+  },
+  "model_stats": {
+    "source_module": "models/source/frost/frost_ice_maiden_neutral.mjs",
+    "mesh_count": 149,
+    "triangle_count": 15170,
+    "vertex_count": 14176,
+    "bone_count": 41,
+    "bone_names": [
+      "root",
+      "pedestal_ctrl",
+      "float_altitude_ctrl",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "chest",
+      "neck",
+      "head",
+      "crown_ctrl",
+      "hair_L",
+      "hair_R",
+      "hair_01",
+      "hair_02",
+      "clavicle_R",
+      "upper_arm_R",
+      "forearm_R",
+      "hand_R",
+      "clavicle_L",
+      "upper_arm_L",
+      "forearm_L",
+      "hand_L",
+      "staff_ctrl",
+      "thigh_R",
+      "calf_R",
+      "foot_R",
+      "toe_R",
+      "thigh_L",
+      "calf_L",
+      "foot_L",
+      "toe_L",
+      "skirt_center_tab",
+      "skirt_slit_L",
+      "skirt_slit_R",
+      "skirt_side_L",
+      "skirt_side_R",
+      "skirt_back",
+      "cape_L",
+      "cape_C",
+      "cape_R",
+      "cape_outer_sweep"
+    ],
+    "socket_count": 18,
+    "socket_names": [
+      "root",
+      "ground_anchor",
+      "shadow_anchor",
+      "pedestal_apex",
+      "chest_core",
+      "head",
+      "eyes_center",
+      "shoulder_L",
+      "shoulder_R",
+      "left_hand",
+      "right_hand",
+      "staff_grip",
+      "staff_secondary",
+      "staff_crystal_core",
+      "STAFF_TIP",
+      "left_foot_toe",
+      "right_foot_toe",
+      "cape_sweep_tip"
+    ],
+    "material_count": 16,
+    "semantic_region_count": 18,
+    "world_bounds_meters": {
+      "min": [
+        -1.0852,
+        0,
+        -0.7909
+      ],
+      "max": [
+        0.9205,
+        2.2262,
+        0.5624
+      ],
+      "size": [
+        2.0057,
+        2.2262,
+        1.3533
+      ],
+      "center": [
+        -0.0823,
+        1.1131,
+        -0.1142
+      ]
+    }
+  },
+  "glb_roundtrip_proof": {
+    "glb_path": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+    "glb_size_bytes": 733036,
+    "glb_sha256": "180151db08b004f2c98b94e4f2cb8e1d242beaaae37fcc8d1658690b3e9ff4c2",
+    "gltf_path": "models/interchange/frost/frost_ice_maiden_neutral.gltf",
+    "gltf_sha256": "64f5113233fe84af88dbc27fbf32205133baac93777552f4335e25da6b235300",
+    "reimport_loader": "three/examples/jsm/loaders/GLTFLoader.js (GLTFLoader.parse)",
+    "reimported_mesh_count": 149,
+    "reimported_triangle_count": 15170,
+    "reimported_vertex_count": 14176,
+    "reimported_bone_count": 41,
+    "reimported_socket_count": 18,
+    "reimported_bbox_max_delta_meters": 0,
+    "roundtrip_pass": true,
+    "reimported_render_path": "renders/frost_neutral_checkpoint/glb_reimport_front.png"
+  },
+  "no_clipping_proof": {
+    "all_8_directions_unclipped": false,
+    "minimum_edge_margin_px": 0,
+    "safety_margin_target_px": 12,
+    "camera_contract": {
+      "projection": "ORTHOGRAPHIC",
+      "elevation_deg": 6,
+      "ortho_half_height": 1.38,
+      "target": [
+        0.02,
+        1.16,
+        0
+      ],
+      "distance": 7.5,
+      "floor_plane_y": 0,
+      "render_resolution": {
+        "width": 384,
+        "height": 420
+      },
+      "safety_margin_min_px": 12,
+      "directions_8": {
+        "FRONT": {
+          "azimuth_deg": 0,
+          "compass": "SOUTH",
+          "label": "Front (South 0°)"
+        },
+        "SOUTHEAST": {
+          "azimuth_deg": 36,
+          "compass": "SOUTHEAST",
+          "label": "Front-Right 3/4 (SE +36°)"
+        },
+        "LEFT_SIDE": {
+          "azimuth_deg": 90,
+          "compass": "EAST",
+          "label": "Left Side (East +90°)"
+        },
+        "NORTHEAST": {
+          "azimuth_deg": 138,
+          "compass": "NORTHEAST",
+          "label": "Rear-Right 3/4 (NE +138°)"
+        },
+        "REAR": {
+          "azimuth_deg": 180,
+          "compass": "NORTH",
+          "label": "Rear (North 180°)"
+        },
+        "NORTHWEST": {
+          "azimuth_deg": -138,
+          "compass": "NORTHWEST",
+          "label": "Rear-Left 3/4 (NW -138°)"
+        },
+        "RIGHT_SIDE": {
+          "azimuth_deg": -90,
+          "compass": "WEST",
+          "label": "Right Side (West -90°)"
+        },
+        "SOUTHWEST": {
+          "azimuth_deg": -36,
+          "compass": "SOUTHWEST",
+          "label": "Front-Left 3/4 (SW -36°)"
+        }
+      },
+      "closeups": {
+        "face_crown": {
+          "target": [
+            0,
+            1.86,
+            0.04
+          ],
+          "halfHeight": 0.34,
+          "azimuth_deg": -10,
+          "elevation_deg": 4,
+          "label": "10. Face & Crown Close-Up"
+        },
+        "shoulder_cape": {
+          "target": [
+            -0.14,
+            1.46,
+            -0.02
+          ],
+          "halfHeight": 0.48,
+          "azimuth_deg": -24,
+          "elevation_deg": 8,
+          "label": "11. Shoulder & Cape Close-Up"
+        },
+        "hands_grip": {
+          "target": [
+            0.1,
+            1.32,
+            0.08
+          ],
+          "halfHeight": 0.56,
+          "azimuth_deg": 6,
+          "elevation_deg": 4,
+          "label": "12. Both Hands & Staff Grip"
+        },
+        "full_staff": {
+          "target": [
+            0.58,
+            1.44,
+            0.06
+          ],
+          "halfHeight": 0.98,
+          "azimuth_deg": 12,
+          "elevation_deg": 3,
+          "label": "13. Full Crystal Staff Close-Up"
+        },
+        "high_slit_dress": {
+          "target": [
+            0,
+            0.86,
+            0.08
+          ],
+          "halfHeight": 0.54,
+          "azimuth_deg": 6,
+          "elevation_deg": 5,
+          "label": "14. High-Slit Dress Close-Up"
+        },
+        "visible_legs": {
+          "target": [
+            0,
+            0.74,
+            0.06
+          ],
+          "halfHeight": 0.44,
+          "azimuth_deg": -8,
+          "elevation_deg": 5,
+          "label": "15. Visible Legs Close-Up"
+        },
+        "floating_feet": {
+          "target": [
+            0.02,
+            0.37,
+            0.06
+          ],
+          "halfHeight": 0.24,
+          "azimuth_deg": -12,
+          "elevation_deg": 10,
+          "label": "16. Floating Feet & Toes Close-Up"
+        },
+        "ice_pedestal": {
+          "target": [
+            0,
+            0.22,
+            0
+          ],
+          "halfHeight": 0.38,
+          "azimuth_deg": 8,
+          "elevation_deg": 14,
+          "label": "17. Ice Pedestal & Projection"
+        }
+      }
+    },
+    "directions": {
+      "FRONT": {
+        "compass": "SOUTH",
+        "azimuth_deg": 0,
+        "render_path": "renders/frost_neutral_checkpoint/dir_FRONT.png",
+        "active_pixels": 47977,
+        "bounds": {
+          "minX": 28,
+          "minY": 48,
+          "maxX": 320,
+          "maxY": 393,
+          "widthPx": 293,
+          "heightPx": 346,
+          "marginLeftPx": 28,
+          "marginRightPx": 63,
+          "marginTopPx": 48,
+          "marginBottomPx": 26,
+          "clipped": false
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              188.5,
+              384.6
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              188.5,
+              384.6
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              188.5,
+              384
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              188.5,
+              320.9
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              188.3,
+              160
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              188.1,
+              113.1
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              190,
+              116.2
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              222.2,
+              148.3
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              155.6,
+              149
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              289.5,
+              184.5
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              131.9,
+              226.6
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              290.9,
+              185.1
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              291.4,
+              224.1
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              289.6,
+              83.1
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              289.2,
+              53
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              201,
+              351.7
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              183.1,
+              352.6
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              63.8,
+              184.7
+            ]
+          }
+        }
+      },
+      "SOUTHEAST": {
+        "compass": "SOUTHEAST",
+        "azimuth_deg": 36,
+        "render_path": "renders/frost_neutral_checkpoint/dir_SOUTHEAST.png",
+        "active_pixels": 37084,
+        "bounds": {
+          "minX": 69,
+          "minY": 54,
+          "maxX": 316,
+          "maxY": 394,
+          "widthPx": 248,
+          "heightPx": 341,
+          "marginLeftPx": 69,
+          "marginRightPx": 67,
+          "marginTopPx": 54,
+          "marginBottomPx": 25,
+          "clipped": false
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              189,
+              384.5
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              189,
+              384.5
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              189,
+              383.8
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              190.8,
+              320.8
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              176.3,
+              159.4
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              187.6,
+              112.8
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              179.3,
+              115.7
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              216.4,
+              150.2
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              162.4,
+              146.8
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              264.2,
+              190.3
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              138.6,
+              222.8
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              265.2,
+              191
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              259.7,
+              229.8
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              279.5,
+              89.4
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              283.8,
+              59.5
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              187,
+              351.8
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              182.5,
+              352
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              137.8,
+              178.6
+            ]
+          }
+        }
+      },
+      "LEFT_SIDE": {
+        "compass": "EAST",
+        "azimuth_deg": 90,
+        "render_path": "renders/frost_neutral_checkpoint/dir_LEFT_SIDE.png",
+        "active_pixels": 27881,
+        "bounds": {
+          "minX": 106,
+          "minY": 60,
+          "maxX": 307,
+          "maxY": 397,
+          "widthPx": 202,
+          "heightPx": 338,
+          "marginLeftPx": 106,
+          "marginRightPx": 76,
+          "marginTopPx": 60,
+          "marginBottomPx": 22,
+          "clipped": false
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              191.5,
+              384.3
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              191.5,
+              384.3
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              191.5,
+              383.7
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              194.5,
+              320.9
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              170,
+              157.4
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              189.5,
+              112.5
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              172.8,
+              114.1
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              191.6,
+              151.6
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              191.4,
+              145.2
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              180.4,
+              193.6
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              183.4,
+              219.5
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              180.1,
+              194.3
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              170.1,
+              232.3
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              206.3,
+              94.9
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              214,
+              65.6
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              170.8,
+              350.5
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              187.7,
+              351.4
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              275.8,
+              180.2
+            ]
+          }
+        }
+      },
+      "NORTHEAST": {
+        "compass": "NORTHEAST",
+        "azimuth_deg": 138,
+        "render_path": "renders/frost_neutral_checkpoint/dir_NORTHEAST.png",
+        "active_pixels": 44824,
+        "bounds": {
+          "minX": 79,
+          "minY": 59,
+          "maxX": 383,
+          "maxY": 395,
+          "widthPx": 305,
+          "heightPx": 337,
+          "marginLeftPx": 79,
+          "marginRightPx": 0,
+          "marginTopPx": 59,
+          "marginBottomPx": 24,
+          "clipped": true
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              193.8,
+              384.4
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              193.8,
+              384.4
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              193.8,
+              383.8
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              195.8,
+              321.2
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              179.4,
+              155.9
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              192.7,
+              112.5
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              180.1,
+              112.7
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              168.8,
+              150.5
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              218.1,
+              146.4
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              111.2,
+              189.3
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              230.4,
+              221
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              110.1,
+              190
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              103,
+              227.2
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              128.6,
+              92.6
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              134,
+              64
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              170.6,
+              348.5
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              195.2,
+              351.4
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              342.8,
+              191.2
+            ]
+          }
+        }
+      },
+      "REAR": {
+        "compass": "NORTH",
+        "azimuth_deg": 180,
+        "render_path": "renders/frost_neutral_checkpoint/dir_REAR.png",
+        "active_pixels": 48565,
+        "bounds": {
+          "minX": 62,
+          "minY": 52,
+          "maxX": 354,
+          "maxY": 393,
+          "widthPx": 293,
+          "heightPx": 342,
+          "marginLeftPx": 62,
+          "marginRightPx": 29,
+          "marginTopPx": 52,
+          "marginBottomPx": 26,
+          "clipped": false
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              194.5,
+              384.6
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              194.5,
+              384.6
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              194.5,
+              384
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              194.5,
+              321.5
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              194.7,
+              155.5
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              194.9,
+              112.7
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              193,
+              112.3
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              160.8,
+              148.4
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              227.4,
+              148.9
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              93.5,
+              182.2
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              251.1,
+              224.9
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              92.1,
+              182.7
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              91.6,
+              219.6
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              93.4,
+              86.2
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              93.8,
+              57.8
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              182,
+              347.3
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              199.9,
+              351.8
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              319.2,
+              202.4
+            ]
+          }
+        }
+      },
+      "NORTHWEST": {
+        "compass": "NORTHWEST",
+        "azimuth_deg": -138,
+        "render_path": "renders/frost_neutral_checkpoint/dir_NORTHWEST.png",
+        "active_pixels": 35757,
+        "bounds": {
+          "minX": 66,
+          "minY": 44,
+          "maxX": 306,
+          "maxY": 395,
+          "widthPx": 241,
+          "heightPx": 352,
+          "marginLeftPx": 66,
+          "marginRightPx": 77,
+          "marginTopPx": 44,
+          "marginBottomPx": 24,
+          "clipped": false
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              193.8,
+              384.8
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              193.8,
+              384.8
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              193.8,
+              384.2
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              191.7,
+              321.7
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              208.2,
+              156.3
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              195.4,
+              112.9
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              205.2,
+              112.9
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              168.6,
+              146.2
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              218.2,
+              151.5
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              126.2,
+              175.6
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              241.2,
+              229.3
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              125.3,
+              176.1
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              131.6,
+              213.2
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              108.7,
+              78.9
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              103.8,
+              50.3
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              198.3,
+              347.2
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              200.2,
+              352.5
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              229.9,
+              209
+            ]
+          }
+        }
+      },
+      "RIGHT_SIDE": {
+        "compass": "WEST",
+        "azimuth_deg": -90,
+        "render_path": "renders/frost_neutral_checkpoint/dir_RIGHT_SIDE.png",
+        "active_pixels": 26534,
+        "bounds": {
+          "minX": 75,
+          "minY": 39,
+          "maxX": 276,
+          "maxY": 397,
+          "widthPx": 202,
+          "heightPx": 359,
+          "marginLeftPx": 75,
+          "marginRightPx": 107,
+          "marginTopPx": 39,
+          "marginBottomPx": 22,
+          "clipped": false
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              191.5,
+              385
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              191.5,
+              385
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              191.5,
+              384.4
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              188.5,
+              321.5
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              213,
+              158.1
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              193.5,
+              113.2
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              210.2,
+              114.4
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              191.4,
+              145.1
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              191.6,
+              152.7
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              202.6,
+              173.1
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              199.6,
+              232
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              202.9,
+              173.5
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              212.9,
+              211.4
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              176.7,
+              74.4
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              169,
+              45.2
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              212.2,
+              348.5
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              195.3,
+              353.1
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              107.2,
+              206.9
+            ]
+          }
+        }
+      },
+      "SOUTHWEST": {
+        "compass": "SOUTHWEST",
+        "azimuth_deg": -36,
+        "render_path": "renders/frost_neutral_checkpoint/dir_SOUTHWEST.png",
+        "active_pixels": 45380,
+        "bounds": {
+          "minX": 0,
+          "minY": 42,
+          "maxX": 308,
+          "maxY": 395,
+          "widthPx": 309,
+          "heightPx": 354,
+          "marginLeftPx": 0,
+          "marginRightPx": 75,
+          "marginTopPx": 42,
+          "marginBottomPx": 24,
+          "clipped": true
+        },
+        "sockets": {
+          "root": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              189,
+              384.8
+            ]
+          },
+          "ground_anchor": {
+            "world": [
+              0,
+              0,
+              0
+            ],
+            "pixel": [
+              189,
+              384.8
+            ]
+          },
+          "shadow_anchor": {
+            "world": [
+              0,
+              0.004,
+              0
+            ],
+            "pixel": [
+              189,
+              384.2
+            ]
+          },
+          "pedestal_apex": {
+            "world": [
+              0,
+              0.42,
+              -0.02
+            ],
+            "pixel": [
+              187.3,
+              321.2
+            ]
+          },
+          "chest_core": {
+            "world": [
+              -0.0008,
+              1.5027,
+              0.1418
+            ],
+            "pixel": [
+              201.6,
+              159.8
+            ]
+          },
+          "head": {
+            "world": [
+              -0.0026,
+              1.8001,
+              0.0129
+            ],
+            "pixel": [
+              189.9,
+              113.2
+            ]
+          },
+          "eyes_center": {
+            "world": [
+              0.0099,
+              1.7909,
+              0.1233
+            ],
+            "pixel": [
+              201.3,
+              115.9
+            ]
+          },
+          "shoulder_L": {
+            "world": [
+              0.222,
+              1.565,
+              -0.0007
+            ],
+            "pixel": [
+              216.2,
+              146.5
+            ]
+          },
+          "shoulder_R": {
+            "world": [
+              -0.2163,
+              1.561,
+              0.0008
+            ],
+            "pixel": [
+              162.6,
+              151.2
+            ]
+          },
+          "left_hand": {
+            "world": [
+              0.6655,
+              1.3332,
+              0.0734
+            ],
+            "pixel": [
+              277.3,
+              178.3
+            ]
+          },
+          "right_hand": {
+            "world": [
+              -0.3726,
+              1.0523,
+              0.053
+            ],
+            "pixel": [
+              148,
+              230.1
+            ]
+          },
+          "staff_grip": {
+            "world": [
+              0.6747,
+              1.3295,
+              0.0748
+            ],
+            "pixel": [
+              278.6,
+              178.8
+            ]
+          },
+          "staff_secondary": {
+            "world": [
+              0.678,
+              1.078,
+              0.1408
+            ],
+            "pixel": [
+              284.9,
+              217.5
+            ]
+          },
+          "staff_crystal_core": {
+            "world": [
+              0.666,
+              1.9872,
+              -0.0977
+            ],
+            "pixel": [
+              262.1,
+              77.3
+            ]
+          },
+          "STAFF_TIP": {
+            "world": [
+              0.6635,
+              2.1807,
+              -0.1484
+            ],
+            "pixel": [
+              257.3,
+              47.5
+            ]
+          },
+          "left_foot_toe": {
+            "world": [
+              0.0823,
+              0.2328,
+              0.1364
+            ],
+            "pixel": [
+              211.3,
+              350.7
+            ]
+          },
+          "right_foot_toe": {
+            "world": [
+              -0.035,
+              0.2146,
+              0.025
+            ],
+            "pixel": [
+              187,
+              353.1
+            ]
+          },
+          "cape_sweep_tip": {
+            "world": [
+              -0.8211,
+              1.2656,
+              -0.5555
+            ],
+            "pixel": [
+              38.7,
+              194.3
+            ]
+          }
+        }
+      }
+    }
+  },
+  "closeups": {
+    "face_crown": {
+      "label": "10. Face & Crown Close-Up",
+      "render_path": "renders/frost_neutral_checkpoint/cu_face_crown.png",
+      "active_pixels": 69385,
+      "bounds": {
+        "minX": 0,
+        "minY": 49,
+        "maxX": 383,
+        "maxY": 383,
+        "widthPx": 384,
+        "heightPx": 335,
+        "marginLeftPx": 0,
+        "marginRightPx": 0,
+        "marginTopPx": 49,
+        "marginBottomPx": 0,
+        "clipped": true
+      }
+    },
+    "shoulder_cape": {
+      "label": "11. Shoulder & Cape Close-Up",
+      "render_path": "renders/frost_neutral_checkpoint/cu_shoulder_cape.png",
+      "active_pixels": 112262,
+      "bounds": {
+        "minX": 0,
+        "minY": 0,
+        "maxX": 383,
+        "maxY": 383,
+        "widthPx": 384,
+        "heightPx": 384,
+        "marginLeftPx": 0,
+        "marginRightPx": 0,
+        "marginTopPx": 0,
+        "marginBottomPx": 0,
+        "clipped": true
+      }
+    },
+    "hands_grip": {
+      "label": "12. Both Hands & Staff Grip",
+      "render_path": "renders/frost_neutral_checkpoint/cu_hands_grip.png",
+      "active_pixels": 114868,
+      "bounds": {
+        "minX": 0,
+        "minY": 0,
+        "maxX": 383,
+        "maxY": 383,
+        "widthPx": 384,
+        "heightPx": 384,
+        "marginLeftPx": 0,
+        "marginRightPx": 0,
+        "marginTopPx": 0,
+        "marginBottomPx": 0,
+        "clipped": true
+      }
+    },
+    "full_staff": {
+      "label": "13. Full Crystal Staff Close-Up",
+      "render_path": "renders/frost_neutral_checkpoint/cu_full_staff.png",
+      "active_pixels": 50918,
+      "bounds": {
+        "minX": 0,
+        "minY": 38,
+        "maxX": 257,
+        "maxY": 383,
+        "widthPx": 258,
+        "heightPx": 346,
+        "marginLeftPx": 0,
+        "marginRightPx": 126,
+        "marginTopPx": 38,
+        "marginBottomPx": 0,
+        "clipped": true
+      }
+    },
+    "high_slit_dress": {
+      "label": "14. High-Slit Dress Close-Up",
+      "render_path": "renders/frost_neutral_checkpoint/cu_high_slit_dress.png",
+      "active_pixels": 111482,
+      "bounds": {
+        "minX": 0,
+        "minY": 0,
+        "maxX": 383,
+        "maxY": 383,
+        "widthPx": 384,
+        "heightPx": 384,
+        "marginLeftPx": 0,
+        "marginRightPx": 0,
+        "marginTopPx": 0,
+        "marginBottomPx": 0,
+        "clipped": true
+      }
+    },
+    "visible_legs": {
+      "label": "15. Visible Legs Close-Up",
+      "render_path": "renders/frost_neutral_checkpoint/cu_visible_legs.png",
+      "active_pixels": 112806,
+      "bounds": {
+        "minX": 0,
+        "minY": 0,
+        "maxX": 383,
+        "maxY": 383,
+        "widthPx": 384,
+        "heightPx": 384,
+        "marginLeftPx": 0,
+        "marginRightPx": 0,
+        "marginTopPx": 0,
+        "marginBottomPx": 0,
+        "clipped": true
+      }
+    },
+    "floating_feet": {
+      "label": "16. Floating Feet & Toes Close-Up",
+      "render_path": "renders/frost_neutral_checkpoint/cu_floating_feet.png",
+      "active_pixels": 106865,
+      "bounds": {
+        "minX": 0,
+        "minY": 0,
+        "maxX": 383,
+        "maxY": 383,
+        "widthPx": 384,
+        "heightPx": 384,
+        "marginLeftPx": 0,
+        "marginRightPx": 0,
+        "marginTopPx": 0,
+        "marginBottomPx": 0,
+        "clipped": true
+      }
+    },
+    "ice_pedestal": {
+      "label": "17. Ice Pedestal & Projection",
+      "render_path": "renders/frost_neutral_checkpoint/cu_ice_pedestal.png",
+      "active_pixels": 104031,
+      "bounds": {
+        "minX": 0,
+        "minY": 0,
+        "maxX": 383,
+        "maxY": 366,
+        "widthPx": 384,
+        "heightPx": 367,
+        "marginLeftPx": 0,
+        "marginRightPx": 0,
+        "marginTopPx": 0,
+        "marginBottomPx": 17,
+        "clipped": true
+      }
+    }
+  },
+  "proof_sheets": {
+    "sheet_1_8dirs_and_overlay": "FROST_NEUTRAL_SHEET_1_8DIRS_AND_OVERLAY.png",
+    "sheet_2_closeups": "FROST_NEUTRAL_SHEET_2_CLOSEUPS.png",
+    "sheet_3_maps_rig_glb": "FROST_NEUTRAL_SHEET_3_MAPS_RIG_GLB.png"
+  },
+  "section_9_updated_plans": {
+    "updated_frost_model_brief": "Full-Color Floating Ice Maiden based on image_b470d595.png (primary) and image_6b05e968.png (secondary): 7-spire jagged ice crown, blonde hair, sculpted face & eyes, fur-trimmed crystalline pauldrons with shoulder spires, crimson ribbon bow with long vertical tails & sapphire chest orb on deep royal-navy corset bodice, high-slit royal-blue/silver dress with center tab and wide thigh openings, complete visible thighs/knees/calves, exposed bare floating feet with 5 toes each, faceted glacial ice pedestal & central frost projection, tall ornate blue/gold crystal staff held in left hand (+X) with STAFF_TIP release socket, shimmering layered snowflake ice cape. Husky companion explicitly deferred.",
+    "updated_rig_plan": "42-bone full floating Ice Maiden rig: root (y=0), pedestal_ctrl (y=0), float_altitude_ctrl (tracks hover altitude separately from ground shadow), pelvis, spine_01..02, chest, neck, head, crown_ctrl, hair chains, clavicle/arm/forearm/hand L+R, staff_ctrl, full asymmetric legs/calves/feet/toes L+R, 6 high-slit dress panel chains, 4 snowflake cape chains.",
+    "updated_material_plan": "16 distinct full-color materials (zero black-interior darks): skin, face, eye_iris, hair, cloth_primary (#1f64d8), cloth_deep (#17337d), cloth_trim (#dceeff), fur_trim (#eaf4ff), ribbon_crimson (#c92e4e), armour_primary (#248ae6), gold (#e6ae35), staff_grip (#636c7e), crystal (#5ac4ff), staff_orb_core (#f7df79), ice_cape (#63c2ff), ice_pedestal (#a8dfff).",
+    "updated_socket_plan": "18 dynamic sockets attached to bones: root, ground_anchor, shadow_anchor, pedestal_apex, chest_core, head, eyes_center, shoulder_L, shoulder_R, left_hand, right_hand, staff_grip, staff_secondary, staff_crystal_core, STAFF_TIP (official Frost Bolt release socket), left_foot_toe, right_foot_toe, cape_sweep_tip.",
+    "updated_attack_plan_deferred_until_approval": "Staff-based 16-step Frost Bolt chain (GROUND_OR_FLOAT_SUPPORT -> ... -> ENERGY_ENTERS_STAFF_GRIP -> ENERGY_TRAVELS_UP_STAFF_SHAFT -> STAFF_CRYSTAL_ACCUMULATES_ENERGY -> PROJECTILE_FORMS_AT_STAFF_TIP_RELEASE_SOCKET -> FROST_BOLT_SEPARATES -> RECOIL -> RECOVERY). Strictly LOCKED until neutral model approval.",
+    "updated_production_queue": "1) Frost Neutral Model Checkpoint [CURRENT STAGE — AWAITING REVIEW] -> 2) Frost Staff-Based Frost Bolt & Floating Locomotion -> 3) Frost Depth/Normal/Emission & Pure Micro-Glyph ASCII -> 4) Remaining Roster Bosses."
+  },
+  "live_game_integrity": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "untouched": true
+  },
+  "sandbox_review_url": "/FROST_NEUTRAL_CHECKPOINT_REVIEW.html"
+}

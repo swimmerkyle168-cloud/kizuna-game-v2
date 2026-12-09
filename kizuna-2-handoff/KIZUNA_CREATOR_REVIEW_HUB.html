@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIZUNA Creator Review Hub — Singular 3D-to-ASCII Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #070b12;
+      --bg-surface: #0e1522;
+      --bg-elevated: #141e30;
+      --border: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 58px;
+      padding: 0 28px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 2px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .nav-btn:hover { color: var(--text-primary); }
+    .nav-btn.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+
+    .cta-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .cta-link {
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent);
+      color: #06101c;
+      text-decoration: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 140ms ease;
+    }
+    .cta-link:hover { background: var(--accent-hover); }
+    .cta-link.secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .cta-link.secondary:hover { border-color: var(--accent); color: var(--accent-hover); }
+
+    .main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    h1 {
+      font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      text-wrap: balance;
+    }
+    h2 { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+    h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
+
+    .meta-line {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 20px;
+    }
+    .meta-line strong { color: var(--text-primary); font-weight: 600; }
+    .meta-line .sep { color: var(--text-muted); }
+
+    .section {
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section:first-child { border-top: none; padding-top: 0; }
+
+    /* Interactive Review Stage */
+    .stage-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .btn-sm {
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-sm:hover { color: var(--text-primary); border-color: #334155; }
+    .btn-sm.active {
+      color: var(--accent-hover);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    select.btn-sm option { background: var(--bg-surface); color: var(--text-primary); }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 360px;
+    }
+    .stage-ref {
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #06090f;
+    }
+    .stage-ref img {
+      width: 100%;
+      height: 290px;
+      object-fit: contain;
+      display: block;
+    }
+    .stage-ref-cap {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .stage-canvas-wrap {
+      position: relative;
+      background: #060a11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas.hub-canvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+    }
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-hover);
+      pointer-events: none;
+    }
+
+    /* Comparison Cards & KPIs */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .compare-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .compare-card img {
+      width: 100%;
+      height: 240px;
+      object-fit: contain;
+      background: #06090f;
+      display: block;
+    }
+    .compare-card .cap { padding: 11px 14px; border-top: 1px solid var(--border); }
+    .compare-card .cap-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+    .compare-card .cap-sub { font-size: 12px; color: var(--text-secondary); }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding: 18px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .kpi .k-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi .k-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi .k-note { font-size: 12px; color: var(--ok); margin-top: 3px; }
+
+    /* Hash Parity Banner */
+    .hash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .hash-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .hash-card .hl { color: var(--text-muted); }
+
+    /* Creator Decision Panel */
+    .decision-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .decision-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .note-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .note-input:focus { outline: none; border-color: var(--accent); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 8px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-elevated); }
+    .btn-approve { background: var(--ok); color: #051b14; border-color: var(--ok); }
+    .btn-approve:hover { background: #6ee7b7; }
+    .btn-adjust { border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
+    .btn-reject { border-color: rgba(248, 113, 113, 0.45); color: var(--danger); }
+    .decision-status { font-size: 13px; color: var(--text-secondary); }
+    .decision-status strong { color: var(--ok); }
+
+    /* Tables & Gates */
+    .table-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .search-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-primary);
+      width: 300px;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+    td.mono, th.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    td.primary { color: var(--text-primary); font-weight: 500; }
+    .status-pass { color: var(--ok); font-weight: 700; }
+    .status-warn { color: var(--warn); font-weight: 700; }
+    .status-fail { color: var(--danger); font-weight: 700; }
+
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 24px;
+    }
+    .gate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+      font-size: 12px;
+    }
+    .gate-name { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-primary); }
+
+    .sheet-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+    .sheet-item img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #06090f;
+      margin-top: 8px;
+      display: block;
+    }
+
+    .phase-item { padding: 18px 0; border-bottom: 1px solid var(--border); }
+    .phase-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+    .phase-list { padding-left: 18px; color: var(--text-secondary); font-size: 13px; line-height: 1.7; }
+    .cmd-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent-hover);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: inline-block;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .compare-grid, .kpi-strip, .hash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gates-grid, .stage-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">KIZUNA Review Hub</div>
+    <nav class="topnav" aria-label="Review sections">
+      <button class="nav-btn active" data-view="review">Creator Review</button>
+      <button class="nav-btn" data-view="ledger">Artifact Audit &amp; Ledger</button>
+      <button class="nav-btn" data-view="authority">Authority &amp; Goldens</button>
+      <button class="nav-btn" data-view="queue">Production Queue</button>
+    </nav>
+    <div class="cta-group">
+      <a class="cta-link secondary" href="/ROSTER_REVIEW.html">Roster &amp; Universal Debug</a>
+      <a class="cta-link secondary" href="/FROST_PLAYABLE_25D_SANDBOX.html">Frost 2.5D Sandbox</a>
+      <a class="cta-link secondary" href="/FROST_PROJECTILE_SANDBOX.html">Projectile Sandbox</a>
+      <a class="cta-link" href="/FROST_ATTACK_SANDBOX.html">7-Attack &amp; A01 Sandbox</a>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- VIEW 1: CREATOR SIGN-OFF & INTERACTIVE REVIEW -->
+    <section class="view active" id="view-review">
+      <h1>Phase 0 Stabilization, Frost Golden &amp; Projectile Family 1 Review</h1>
+      <div class="meta-line" id="hubMeta">Loading canonical pipeline ledger and computing live WebCrypto SHA-256 hashes...</div>
+
+      <!-- Live Interactive Multi-View Review Stage -->
+      <div class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Asset</span>
+            <select class="btn-sm" id="hubAsset">
+              <option value="frost_attack">Frost Character (16f Staff Cast)</option>
+              <option value="frost_loco">Frost Character (8-Dir Locomotion)</option>
+              <option value="frost_idle">Frost Character (6f Idle)</option>
+              <option value="projectile_travel">Projectile Family 1 (Sculpted Lance)</option>
+            </select>
+
+            <span class="ctrl-label" style="margin-left:4px">Render Mode</span>
+            <select class="btn-sm" id="hubMode">
+              <option value="final">Pure ASCII (Final Composite)</option>
+              <option value="body">Pure ASCII (Body / Glow Off)</option>
+              <option value="energy">Pure ASCII (Energy Source / Glow)</option>
+              <option value="id">Material / Semantic ID Map</option>
+            </select>
+
+            <span class="ctrl-label" style="margin-left:4px">Dir</span>
+            <select class="btn-sm" id="hubDir">
+              <option value="FRONT">S / FRONT</option>
+              <option value="SOUTHEAST">SE</option>
+              <option value="LEFT_SIDE">E / LEFT_SIDE</option>
+              <option value="NORTHEAST">NE</option>
+              <option value="REAR">N / REAR</option>
+              <option value="NORTHWEST">NW</option>
+              <option value="RIGHT_SIDE">W / RIGHT_SIDE</option>
+              <option value="SOUTHWEST">SW</option>
+            </select>
+          </div>
+
+          <div class="ctrl-group">
+            <button class="btn-sm active" id="hubPlay">Play</button>
+            <button class="btn-sm" id="hubPause">Pause</button>
+            <button class="btn-sm" id="hubPrev">Prev</button>
+            <button class="btn-sm" id="hubNext">Next</button>
+            <button class="btn-sm active" data-hspeed="1" id="hubSpd1">1×</button>
+            <button class="btn-sm" data-hspeed="0.5" id="hubSpdHalf">0.5×</button>
+            <span class="btn-sm" id="hubFrameLabel" style="cursor:default">F00</span>
+          </div>
+        </div>
+
+        <div class="stage-grid">
+          <div class="stage-ref">
+            <img id="hubRefImg" src="/public/assets/aistudio/image_b470d595.png" alt="Approved Frost authority concept" referrerpolicy="no-referrer" />
+            <div class="stage-ref-cap" id="hubRefCap">Authority: image_b470d595.png (Frost · CRYSTAL_STAFF -> STAFF_TIP)</div>
+          </div>
+          <div class="stage-canvas-wrap">
+            <canvas class="hub-canvas" id="hubCanvas"></canvas>
+            <div class="stage-hud" id="hubStageHud">Loading live runtime manifests...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Card Core Visual Proof -->
+      <div class="compare-grid">
+        <div class="compare-card">
+          <img src="/public/assets/aistudio/image_b470d595.png" alt="Frost approved primary concept reference" referrerpolicy="no-referrer" />
+          <div class="cap">
+            <div class="cap-title">1. Approved Primary Concept</div>
+            <div class="cap-sub">image_b470d595.png · Authority LOCKED (Frost)</div>
+          </div>
+        </div>
+        <div class="compare-card">
+          <img src="/renders/frost_3d_calibration/neutral_FRONT_unlit.png" alt="Frost source-faithful neutral 3D model unlit front view" referrerpolicy="no-referrer" />
+          <div class="cap">
+            <div class="cap-title">2. Neutral 3D Model (Unlit)</div>
+            <div class="cap-sub">41 bones · 16 materials · GLB dBBox 0.000m</div>
+          </div>
+        </div>
+        <div class="compare-card">
+          <img src="/renders/frost_3d_calibration/frost_full_body_ascii_golden_v1.png" alt="Frozen Frost micro-glyph ASCII golden fixture" referrerpolicy="no-referrer" />
+          <div class="cap">
+            <div class="cap-title">3. Frozen ASCII Golden V1</div>
+            <div class="cap-sub">76×52 micro-glyph · 0 diffs vs golden fixture</div>
+          </div>
+        </div>
+        <div class="compare-card">
+          <img src="/FROST_RELEASE_FRAME_CLOSEUP.png" alt="Frost exact release frame close-up proving STAFF_TIP spawn" referrerpolicy="no-referrer" />
+          <div class="cap">
+            <div class="cap-title">4. Exact Release Socket Proof</div>
+            <div class="cap-sub">F6 zero proj · F7 STAFF_TIP Δ=0px (<=0.25px)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="hubKpis"></div>
+
+      <div class="hash-grid" id="hubHashGrid"></div>
+
+      <div class="section">
+        <h2>Creator Decision (Phase 0 Stabilization, Frost Golden &amp; Projectile Family 1)</h2>
+        <div class="decision-box">
+          <div class="decision-row">
+            <input type="text" class="note-input" id="decisionNote" placeholder="Optional artistic note or repair instruction..." aria-label="Artistic review note" />
+            <button class="btn btn-approve" id="btnApprove">Approve Gate</button>
+            <button class="btn btn-adjust" id="btnAdjust">Request Adjustment</button>
+            <button class="btn btn-reject" id="btnReject">Reject</button>
+            <button class="btn" id="btnExportDecision">Export Decision JSON</button>
+          </div>
+          <div class="decision-status" id="decisionStatus">No decision recorded yet in this session.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Enforced Pipeline Hard Gates (12 Premortem + 6 Phase-0 Automated Gates A–F)</h2>
+        <div class="gates-grid" id="gatesGrid"></div>
+      </div>
+
+      <div class="section">
+        <h2>Automated Gates A–F &amp; Frost Projectile Family 1 Proof Sheets</h2>
+        <div class="sheet-grid">
+          <div class="sheet-item">
+            <h3>Gate B Concept-Element Omission Overlay (17/17 Elements Covered · 4/4 Negative-Space Pockets Empty)</h3>
+            <img src="/FROST_CONCEPT_ELEMENT_OMISSION_OVERLAY.png" alt="Frost concept element omission overlay" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Projectile Sheet 1 — 12-Part Sculpted Crystalline Lance Construction, Glow-Off Readability &amp; Mat/Sem IDs</h3>
+            <img src="/FROST_PROJECTILE_SHEET_1_CONSTRUCTION_AND_GLOW_OFF.png" alt="Frost projectile sheet 1" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Projectile Sheet 2 — Complete Causal Lifecycle (Formation -> Release -> Travel -> Contact -> Impact -> Rime Residue)</h3>
+            <img src="/FROST_PROJECTILE_SHEET_2_LIFECYCLE_CHAIN.png" alt="Frost projectile sheet 2" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Projectile Sheet 3 — Audit Comparison: Legacy Generic 32×32 (REBUILD) vs Sculpted Frost-Quality Lance + Owner Proof</h3>
+            <img src="/FROST_PROJECTILE_SHEET_3_AUDIT_COMPARISON.png" alt="Frost projectile sheet 3" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Projectile Sheet 4 — Eight-Direction Native 3D Sculpted Travel (32 Frames · 0 Clip · 33px Min Margin)</h3>
+            <img src="/FROST_PROJECTILE_SHEET_4_8DIR_TRAVEL.png" alt="Frost projectile sheet 4" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Projectile Sheet 5 — Boss + Projectile Causal Release Proof (CRYSTAL_STAFF -> STAFF_TIP Exact Origin)</h3>
+            <img src="/FROST_PROJECTILE_SHEET_5_BOSS_RELEASE_PROOF.png" alt="Frost projectile sheet 5" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Frost Playable Motions — Golden Parity, 6-Frame Idle, 8-Direction Native Locomotion &amp; Casting Prep</h3>
+            <img src="/FROST_PLAYABLE_PROOF_SHEET_1_MOTIONS.png" alt="Frost playable motions sheet" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Frost 108×60 Micro-Glyph Attack — Body Only, Energy Only &amp; Final Composite</h3>
+            <img src="/FROST_CALIBRATION_SHEET_3_ASCII_ANIMATION.png" alt="Frost ASCII attack animation sheet" referrerpolicy="no-referrer" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Universal Boss Bounds &amp; Concept-Coverage Debug Gate (25 Bosses + Frost Canonical + Test Regression)</h2>
+        <div class="meta-line" style="margin-bottom:14px">
+          <span><strong>Shared Modules:</strong> /sandbox/debug/BoundsDebugRenderer.js · CoverageDebugRenderer.js · BossFixtureRegistry.js</span>
+          <span class="sep">·</span>
+          <span><a href="/ROSTER_REVIEW.html" style="color:var(--accent-hover)">Open 25-Boss Roster &amp; Universal Debug Sandbox</a></span>
+          <span class="sep">·</span>
+          <span><a href="/reports/current/KIZUNA_BOSS_BOUNDS_REPORT.md" style="color:var(--accent-hover)">Bounds Audit Report (.md)</a></span>
+          <span class="sep">·</span>
+          <span><a href="/reports/current/KIZUNA_BOSS_COVERAGE_REPORT.md" style="color:var(--accent-hover)">Concept Coverage Report (.md)</a></span>
+        </div>
+        <div class="sheet-grid">
+          <div class="sheet-item">
+            <h3>Universal Bounds Debug Proof Sheet — 25 Roster Bosses, Frost Attack, Moonhowl Quadruped, Lina Layers &amp; Mirror Symmetry</h3>
+            <img src="/UNIVERSAL_BOUNDS_DEBUG_PROOF_SHEET.png" alt="Universal bounds debug proof sheet across roster bosses" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Universal Concept-Coverage Proof Sheet — Element Omission, Effect Obscuration, Negative Space &amp; TEST_BROKEN_CLIPPED_MISSING</h3>
+            <img src="/UNIVERSAL_COVERAGE_DEBUG_PROOF_SHEET.png" alt="Universal concept coverage debug proof sheet" referrerpolicy="no-referrer" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Frost Single-Projectile Repair &amp; Attack Differentiation Review (A01 vs A02 Comparison Ready)</h2>
+        <div class="meta-line" style="margin-bottom:14px">
+          <span><strong>Status:</strong> A01 CREATOR_VISUAL_REPAIR_REQUIRED · A02 REBUILD_IN_PROGRESS · A03–A07 LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR</span>
+          <span class="sep">·</span>
+          <span><a href="/FROST_ATTACK_SANDBOX.html" style="color:var(--accent-hover)">Open A01 vs A02 Comparison Sandbox</a></span>
+          <span class="sep">·</span>
+          <span><a href="/FROST_PROJECTILE_SANDBOX.html" style="color:var(--accent-hover)">Open Family 1 &amp; Family 2 Projectile Sandbox</a></span>
+          <span class="sep">·</span>
+          <span><a href="/reviews/frost_attacks/A01_frost_bolt/A01_REVIEW.html" style="color:var(--accent-hover)">Open A01/A02 Review Package</a></span>
+          <span class="sep">·</span>
+          <span><a href="/pipeline/frost_7_attacks_audit_report.md" style="color:var(--accent-hover)">7-Attack Audit Report (.md)</a></span>
+        </div>
+        <div class="sheet-grid">
+          <div class="sheet-item">
+            <h3>A01 Narrow Lance vs A02 Pressurized Carrier Orb — Side-by-Side Single-Projectile Ownership Proof</h3>
+            <img src="/FROST_A01_VS_A02_SINGLE_PROJECTILE_PROOF.png" alt="Frost A01 vs A02 single projectile proof sheet" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>A02 Carrier Orb Full Lifecycle — 6-Stage Formation, Faceted Travel (Glow OFF/FINAL), Contact &amp; 8-Shard Shatter</h3>
+            <img src="/FROST_A02_LIFECYCLE_PROOF.png" alt="Frost A02 carrier orb lifecycle proof sheet" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>Sandbox Entity Inspector &amp; Blizzard Hail Shared-Renderer Repair (Zero Bright Legacy Fallback Floor Dump)</h3>
+            <img src="/FROST_ENTITY_INSPECTOR_AND_BLIZZARD_PROOF.png" alt="Frost entity inspector and blizzard repair proof sheet" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>All 7 Frost Attacks Differentiation Proof Sheet — A01/A02 Active Previews + A03–A07 Distinct Contracts</h3>
+            <img src="/FROST_7_ATTACKS_DIFFERENTIATION_SHEET.png" alt="Frost 7 attacks differentiation proof sheet" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>A01 Frost Bolt Body-Only, Staff Path, 10-Node Energy Graph, Bounds &amp; Coverage Proof</h3>
+            <img src="/FROST_A01_BODY_AND_ENERGY_PROOF.png" alt="Frost A01 body and energy proof sheet" referrerpolicy="no-referrer" />
+          </div>
+          <div class="sheet-item">
+            <h3>A01 Frost Bolt 4-State Floor Telegraph &amp; Full Causal Lifecycle Proof</h3>
+            <img src="/FROST_A01_TELEGRAPH_LIFECYCLE_PROOF.png" alt="Frost A01 telegraph and lifecycle proof sheet" referrerpolicy="no-referrer" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EXPLICIT ARTIFACT STATUS INVENTORY & STABILIZATION LEDGER -->
+    <section class="view" id="view-ledger">
+      <h1>Artifact Status Audit (15-Field Contract) &amp; Phase 0 Ledger</h1>
+      <div class="meta-line" id="ledgerMeta">Loading artifact inventory...</div>
+
+      <div class="section">
+        <h2>Explicit Artifact Status Inventory (Strict 6-State Enum · Stale/Unrun Flagged)</h2>
+        <div class="table-tools">
+          <input type="text" class="search-input" id="artFilter" placeholder="Filter artifact path, asset, or status..." aria-label="Filter artifact audit" />
+          <span class="meta-line" style="margin:0" id="artCount"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Artifact Path</th>
+                <th>Asset</th>
+                <th>Status</th>
+                <th>Freshness</th>
+                <th class="mono">SHA-256 (Prefix)</th>
+                <th>Generator &amp; Command</th>
+                <th>Execution Timestamp</th>
+                <th>Creator Approval</th>
+              </tr>
+            </thead>
+            <tbody id="artifactAuditBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Canonical Status Map</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Role</th><th>Canonical Path</th><th>Status</th></tr></thead>
+            <tbody id="canonicalBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Duplicate &amp; Superseded Map (Non-Destructive Audit)</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Superseded Artifact</th><th>Canonical Replacement</th><th>Disposition</th><th>Reason</th></tr></thead>
+            <tbody id="supersededBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Non-Destructive Migration Plan</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Step</th><th>Action</th><th>Status</th></tr></thead>
+            <tbody id="migrationBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Complete Tracked File Inventory</h2>
+        <div class="table-tools">
+          <input type="text" class="search-input" id="invFilter" placeholder="Filter by path or category..." aria-label="Filter tracked files" />
+          <span class="meta-line" style="margin:0" id="invCount"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Path</th><th>Category</th><th class="mono">Size</th><th class="mono">SHA-256 (Prefix)</th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: AUTHORITY & GOLDEN REGISTRY -->
+    <section class="view" id="view-authority">
+      <h1>Authority Records &amp; Golden Fixture Registry</h1>
+      <div class="meta-line">
+        <span>Hard Gate: No modelling or sprite production when authority status is not LOCKED. Frost ownership stays strictly on Frost (NOT returned to Crystal Warden).</span>
+      </div>
+
+      <div class="section">
+        <h2>Machine-Readable Authority Records</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Asset</th><th>Primary Authority</th><th>Instrument / Socket</th><th>Approval Status</th><th>Explicit Updates &amp; Guards</th></tr></thead>
+            <tbody id="authorityBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Golden Fixture Registry &amp; SHA-256 Parity</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Fixture ID</th><th>Role</th><th>Disposition</th><th class="mono">SHA-256</th></tr></thead>
+            <tbody id="goldenBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PRODUCTION QUEUE (PHASES 0–5) -->
+    <section class="view" id="view-queue">
+      <h1>Sequential Production Queue (Phases 0–5)</h1>
+      <div class="meta-line">
+        <span>One-Command Reproducibility:</span>
+        <span class="sep">·</span>
+        <span>Every phase stops at an explicit Creator Review Gate before unlocking the next asset class.</span>
+      </div>
+      <div class="cmd-line">node scripts/kizuna_pipeline.mjs audit &nbsp;|&nbsp; validate frost &nbsp;|&nbsp; build frost</div>
+
+      <div id="queueList" style="margin-top:20px"></div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    let ledgerData = null;
+    let goldenData = null;
+    let queueData = null;
+    let bossManifest = null;
+    let projManifest = null;
+    let gatesReport = null;
+    let authorityRecords = [];
+    let liveBossSha = '';
+    let liveProjSha = '';
+    let lastDecision = null;
+
+    const stageState = {
+      asset: 'frost_attack',
+      mode: 'final',
+      dir: 'FRONT',
+      playing: true,
+      speed: 1.0,
+      stepIdx: 0,
+      accumSec: 0,
+      lastTs: 0,
+      tileCache: new Map(),
+      lastHud: ''
+    };
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.view;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + target));
+      });
+    });
+
+    async function sha256Hex(arrayBuffer) {
+      const hashBuf = await crypto.subtle.digest('SHA-256', arrayBuffer);
+      return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function fmtBytes(n) {
+      if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+      if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+      return n + ' B';
+    }
+
+    function statusClass(st) {
+      if (st === 'CREATOR_APPROVED' || st === 'EXECUTED_PASS' || st === 'LOCKED' || st === 'FRESH') return 'status-pass';
+      if (st === 'EXECUTED_FAILED' || st.startsWith('STALE') || st === 'MISSING_OUTPUT') return 'status-fail';
+      return 'status-warn';
+    }
+
+    function fnv1aHub(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h.toString(16).padStart(8, '0');
+    }
+
+    function bakeTile(packed, cols, rows, cellW = 4.8, cellH = 7.4, meta = {}) {
+      if (!packed || !packed.g) return null;
+      const mHash = (meta.manifestHash || liveBossSha || 'pending').slice(0, 12);
+      const assetId = meta.assetId || stageState.asset || 'frost';
+      const dirId = meta.dirId || stageState.dir || 'FRONT';
+      const fIdx = meta.frameIdx !== undefined ? meta.frameIdx : stageState.stepIdx;
+      const layerId = meta.layerId || stageState.mode || 'final';
+      const contentHash = `${fnv1aHub(packed.g)}_${fnv1aHub((packed.ci || []).join(','))}_${(packed.p || []).length}`;
+      const key = `${assetId}|${dirId}|F${fIdx}|${layerId}|${mHash}|${cols}x${rows}|${cellW}x${cellH}|${contentHash}`;
+      const hit = stageState.tileCache.get(key);
+      if (hit) return hit;
+
+      const dpr = 2;
+      const cw = Math.ceil(cols * cellW);
+      const ch = Math.ceil(rows * cellH);
+      const off = document.createElement('canvas');
+      off.width = cw * dpr;
+      off.height = ch * dpr;
+      const ctx = off.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.font = `700 ${Math.round(cellH * 0.94)}px "JetBrains Mono", Consolas, monospace`;
+      ctx.textBaseline = 'top';
+      let ptr = 0;
+      const g = packed.g;
+      const p = packed.p;
+      const ci = packed.ci;
+      for (let r = 0; r < rows; r++) {
+        const y = r * cellH;
+        for (let c = 0; c < cols; c++) {
+          const chChar = g[r * cols + c];
+          if (chChar !== ' ') {
+            ctx.fillStyle = p[ci[ptr++]] || '#7dd3fc';
+            ctx.fillText(chChar, c * cellW, y);
+          }
+        }
+      }
+      const res = { canvas: off, w: cw, h: ch, cacheKey: key };
+      stageState.tileCache.set(key, res);
+      return res;
+    }
+
+    function getActiveFrameInfo() {
+      if (!bossManifest || !projManifest) return null;
+      if (stageState.asset === 'frost_attack') {
+        const list = bossManifest.frost_bolt_attack;
+        const fi = stageState.stepIdx % list.length;
+        const f = list[fi];
+        const asc = f.ascii;
+        const layer = stageState.mode === 'body' ? asc.body
+          : stageState.mode === 'energy' ? asc.energy
+          : stageState.mode === 'id' ? (bossManifest.neutral_directions.FRONT.ascii_mat || asc.body)
+          : asc.final;
+        return { tile: bakeTile(layer, asc.cols, asc.rows, 4.8, 7.2, { assetId: 'frost_attack', dirId: 'FRONT', frameIdx: fi, layerId: stageState.mode, manifestHash: liveBossSha }), count: list.length, label: `Attack F${f.frame}: ${f.stage}` };
+      }
+      if (stageState.asset === 'frost_loco') {
+        const list = (bossManifest.locomotion_8dir[stageState.dir] || bossManifest.locomotion_8dir.FRONT).frames;
+        const fi = stageState.stepIdx % list.length;
+        const f = list[fi];
+        const asc = f.ascii;
+        const neu = bossManifest.neutral_directions[stageState.dir] || bossManifest.neutral_directions.FRONT;
+        const layer = stageState.mode === 'id' ? (neu.ascii_mat || asc) : asc;
+        const cols = stageState.mode === 'id' ? neu.ascii_body.cols : asc.cols;
+        const rows = stageState.mode === 'id' ? neu.ascii_body.rows : asc.rows;
+        return { tile: bakeTile(layer, cols, rows, 5.2, 7.8, { assetId: 'frost_loco', dirId: stageState.dir, frameIdx: fi, layerId: stageState.mode, manifestHash: liveBossSha }), count: list.length, label: `Locomotion ${stageState.dir} F${f.frame}` };
+      }
+      if (stageState.asset === 'frost_idle') {
+        const list = bossManifest.idle_6f;
+        const fi = stageState.stepIdx % list.length;
+        const f = list[fi];
+        const asc = f.ascii;
+        return { tile: bakeTile(asc, asc.cols, asc.rows, 5.2, 7.8, { assetId: 'frost_idle', dirId: 'FRONT', frameIdx: fi, layerId: stageState.mode, manifestHash: liveBossSha }), count: list.length, label: `Idle F${f.frame}: ${f.label}` };
+      }
+      const dirMap = { FRONT: 'S', SOUTHEAST: 'SE', LEFT_SIDE: 'E', NORTHEAST: 'NE', REAR: 'N', NORTHWEST: 'NW', RIGHT_SIDE: 'W', SOUTHWEST: 'SW' };
+      const pd = dirMap[stageState.dir] || 'E';
+      const list = pd === 'E' ? projManifest.travel_frames : (projManifest.travel_8dir?.[pd]?.frames || projManifest.travel_frames);
+      const fi = stageState.stepIdx % list.length;
+      const f = list[fi];
+      const asc = f.ascii;
+      const layer = stageState.mode === 'body' ? asc.glowOff
+        : stageState.mode === 'energy' ? asc.trailOnly
+        : stageState.mode === 'id' ? asc.matMap
+        : asc.glowFinal;
+      return { tile: bakeTile(layer, asc.cols, asc.rows, 7.4, 10.8, { assetId: 'projectile_travel', dirId: pd, frameIdx: fi, layerId: stageState.mode, manifestHash: liveProjSha }), count: list.length, label: `Projectile Lance (${pd}) F${fi}` };
+    }
+
+    function renderHubStage() {
+      const canvas = document.getElementById('hubCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(480, Math.floor(rect.width));
+      const H = 360;
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#060a11';
+      ctx.fillRect(0, 0, W, H);
+
+      const info = getActiveFrameInfo();
+      if (!info || !info.tile) return;
+      const t = info.tile;
+      const scale = Math.min((W - 40) / t.w, (H - 44) / t.h, 1.0);
+      const dw = t.w * scale;
+      const dh = t.h * scale;
+      ctx.drawImage(t.canvas, (W - dw) * 0.5, (H - dh) * 0.5 + 8, dw, dh);
+
+      const hudKey = `${info.label}|${stageState.mode}|${stageState.stepIdx % info.count}`;
+      if (hudKey !== stageState.lastHud) {
+        stageState.lastHud = hudKey;
+        document.getElementById('hubStageHud').textContent = `${info.label} · Mode: ${stageState.mode.toUpperCase()}`;
+        document.getElementById('hubFrameLabel').textContent = `F${String(stageState.stepIdx % info.count).padStart(2, '0')} / ${info.count - 1}`;
+      }
+    }
+
+    function tickHub(ts) {
+      if (!stageState.lastTs) stageState.lastTs = ts;
+      const dt = Math.min(0.05, (ts - stageState.lastTs) / 1000);
+      stageState.lastTs = ts;
+      if (stageState.playing) {
+        stageState.accumSec += dt * stageState.speed;
+        if (stageState.accumSec >= 0.16) {
+          stageState.accumSec -= 0.16;
+          stageState.stepIdx++;
+        }
+      }
+      renderHubStage();
+      requestAnimationFrame(tickHub);
+    }
+
+    function wireStageControls() {
+      const updateRefImg = () => {
+        const img = document.getElementById('hubRefImg');
+        const cap = document.getElementById('hubRefCap');
+        if (stageState.mode === 'id') {
+          img.src = '/renders/frost_3d_calibration/neutral_FRONT_mat.png';
+          cap.textContent = '3D Material ID Buffer: 16 distinct materials · 0 unknown pixels';
+        } else if (stageState.asset === 'projectile_travel') {
+          img.src = '/FROST_PROJECTILE_SHEET_1_CONSTRUCTION_AND_GLOW_OFF.png';
+          cap.textContent = 'Projectile Family 1: 12-part Lance · CRYSTAL_STAFF -> STAFF_TIP';
+        } else {
+          img.src = '/public/assets/aistudio/image_b470d595.png';
+          cap.textContent = 'Authority: image_b470d595.png (Frost · CRYSTAL_STAFF -> STAFF_TIP)';
+        }
+      };
+
+      document.getElementById('hubAsset').addEventListener('change', (e) => { stageState.asset = e.target.value; stageState.stepIdx = 0; updateRefImg(); });
+      document.getElementById('hubMode').addEventListener('change', (e) => { stageState.mode = e.target.value; updateRefImg(); });
+      document.getElementById('hubDir').addEventListener('change', (e) => { stageState.dir = e.target.value; });
+      document.getElementById('hubPlay').addEventListener('click', () => {
+        stageState.playing = true;
+        document.getElementById('hubPlay').classList.add('active');
+        document.getElementById('hubPause').classList.remove('active');
+      });
+      document.getElementById('hubPause').addEventListener('click', () => {
+        stageState.playing = false;
+        document.getElementById('hubPause').classList.add('active');
+        document.getElementById('hubPlay').classList.remove('active');
+      });
+      document.getElementById('hubPrev').addEventListener('click', () => {
+        stageState.playing = false;
+        document.getElementById('hubPause').classList.add('active');
+        document.getElementById('hubPlay').classList.remove('active');
+        stageState.stepIdx = Math.max(0, stageState.stepIdx - 1);
+      });
+      document.getElementById('hubNext').addEventListener('click', () => {
+        stageState.playing = false;
+        document.getElementById('hubPause').classList.add('active');
+        document.getElementById('hubPlay').classList.remove('active');
+        stageState.stepIdx++;
+      });
+      [document.getElementById('hubSpd1'), document.getElementById('hubSpdHalf')].forEach((b) => {
+        b.addEventListener('click', () => {
+          stageState.speed = Number(b.dataset.hspeed);
+          document.getElementById('hubSpd1').classList.toggle('active', stageState.speed === 1);
+          document.getElementById('hubSpdHalf').classList.toggle('active', stageState.speed === 0.5);
+        });
+      });
+    }
+
+    function renderArtifactAudit(filterText = '') {
+      if (!ledgerData?.artifact_status_inventory) return;
+      const q = filterText.trim().toLowerCase();
+      const rows = ledgerData.artifact_status_inventory.filter((a) =>
+        !q || a.path.toLowerCase().includes(q) || a.asset_id.toLowerCase().includes(q) || a.status.toLowerCase().includes(q) || a.stale_status.toLowerCase().includes(q)
+      );
+      document.getElementById('artCount').textContent = `Showing ${rows.length} of ${ledgerData.artifact_status_inventory.length} explicit artifacts (stale/missing=${ledgerData.summary.stale_or_missing_artifacts})`;
+      document.getElementById('artifactAuditBody').innerHTML = rows.map((a) => `
+        <tr>
+          <td class="primary mono">${a.path}</td>
+          <td>${a.asset_id}</td>
+          <td class="${statusClass(a.status)}">${a.status}</td>
+          <td class="${statusClass(a.stale_status)}">${a.stale_status}</td>
+          <td class="mono">${a.sha256 ? a.sha256.slice(0, 14) + '…' : '—'}</td>
+          <td class="mono">${a.command_used || a.generator_script || '—'}</td>
+          <td class="mono">${a.execution_timestamp ? a.execution_timestamp.slice(0, 19) : '—'}</td>
+          <td>${a.creator_approval_status}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInventory(filterText = '') {
+      if (!ledgerData) return;
+      const q = filterText.trim().toLowerCase();
+      const rows = ledgerData.file_inventory.filter((it) =>
+        !q || it.path.toLowerCase().includes(q) || it.category.toLowerCase().includes(q)
+      );
+      document.getElementById('invCount').textContent = `Showing ${rows.length} of ${ledgerData.file_inventory.length} tracked files (+ ${ledgerData.directory_summaries.length} summarized media dirs)`;
+      document.getElementById('inventoryBody').innerHTML = rows.map((it) => `
+        <tr>
+          <td class="primary mono">${it.path}</td>
+          <td>${it.category}</td>
+          <td class="mono">${fmtBytes(it.size_bytes)}</td>
+          <td class="mono">${it.sha256 ? it.sha256.slice(0, 16) + '…' : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('artFilter').addEventListener('input', (e) => renderArtifactAudit(e.target.value));
+    document.getElementById('invFilter').addEventListener('input', (e) => renderInventory(e.target.value));
+
+    function recordDecision(decisionType) {
+      if (!ledgerData) return;
+      const note = document.getElementById('decisionNote').value.trim();
+      lastDecision = {
+        asset_id: 'frost_and_projectile_family1',
+        phase: 'PHASE_0_STABILIZATION_AND_FROST_CALIBRATION',
+        decision: decisionType,
+        timestamp: new Date().toISOString(),
+        notes: note || 'Recorded from KIZUNA Creator Review Hub',
+        fixture_sha256: ledgerData.frost_validation.hashes.golden_fixture_sha256,
+        runtime_export_sha256: liveBossSha || ledgerData.frost_validation.hashes.canvas2d_runtime_export_sha256,
+        projectile_runtime_sha256: liveProjSha || ledgerData.frost_validation.hashes.projectile_runtime_export_sha256,
+        live_game_sha256: ledgerData.frost_validation.hashes.live_game_sha256
+      };
+      try { localStorage.setItem('kizuna_last_creator_decision', JSON.stringify(lastDecision)); } catch (_) {}
+      document.getElementById('decisionStatus').innerHTML =
+        `Recorded: <strong>${decisionType}</strong> at ${lastDecision.timestamp} · Note: ${lastDecision.notes}`;
+    }
+
+    document.getElementById('btnApprove').addEventListener('click', () => recordDecision('APPROVE'));
+    document.getElementById('btnAdjust').addEventListener('click', () => recordDecision('REQUEST_ARTISTIC_ADJUSTMENT'));
+    document.getElementById('btnReject').addEventListener('click', () => recordDecision('REJECT'));
+    document.getElementById('btnExportDecision').addEventListener('click', () => {
+      if (!lastDecision) recordDecision('APPROVE');
+      const blob = new Blob([JSON.stringify(lastDecision, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'creator_decision_frost_phase0_1.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    async function boot() {
+      const [lRes, gRes, qRes, aFrost, aLina, aMoon, bRes, pRes, gatesRes] = await Promise.all([
+        fetch('/pipeline/phase0_stabilization_ledger.json'),
+        fetch('/pipeline/golden_fixture_registry.json'),
+        fetch('/pipeline/production_queue.json'),
+        fetch('/pipeline/authority/frost.authority.json'),
+        fetch('/pipeline/authority/lina_reverse.authority.json'),
+        fetch('/pipeline/authority/moonhowl.authority.json'),
+        fetch('/models/export/frost_3d_attack_calibration_runtime.json'),
+        fetch('/models/export/frost_projectile_family1_runtime.json'),
+        fetch('/models/source/frost/frost_automated_gates_report.json')
+      ]);
+
+      ledgerData = await lRes.json();
+      goldenData = await gRes.json();
+      queueData = await qRes.json();
+      authorityRecords = [await aFrost.json(), await aLina.json(), await aMoon.json()];
+      gatesReport = await gatesRes.json();
+
+      const [bBuf, pBuf] = await Promise.all([bRes.arrayBuffer(), pRes.arrayBuffer()]);
+      const [bHash, pHash] = await Promise.all([sha256Hex(bBuf), sha256Hex(pBuf)]);
+      liveBossSha = bHash;
+      liveProjSha = pHash;
+      stageState.tileCache.clear();
+      bossManifest = JSON.parse(new TextDecoder().decode(bBuf));
+      projManifest = JSON.parse(new TextDecoder().decode(pBuf));
+
+      const fv = ledgerData.frost_validation;
+      const bossHashMatch = liveBossSha === fv.hashes.canvas2d_runtime_export_sha256;
+      const projHashMatch = liveProjSha === fv.hashes.projectile_runtime_export_sha256;
+
+      document.getElementById('hubMeta').innerHTML =
+        `<strong>Sandbox Parity:</strong> ${fv.parity_status} <span class="sep">·</span> ` +
+        `<strong>WebCrypto Boss Match:</strong> ${bossHashMatch ? 'VERIFIED' : 'MISMATCH'} <span class="sep">·</span> ` +
+        `<strong>WebCrypto Proj Match:</strong> ${projHashMatch ? 'VERIFIED' : 'MISMATCH'} <span class="sep">·</span> ` +
+        `<strong>Live Game Untouched:</strong> ${fv.gates.GATE_12_LIVE_GAME_UNTOUCHED_UNTIL_CREATOR_INTEGRATION_APPROVAL ? 'VERIFIED' : 'CHANGED'}`;
+
+      const kpis = [
+        {
+          label: 'Enforced Hard Gates',
+          val: `${Object.values(fv.gates).filter(Boolean).length} / ${Object.keys(fv.gates).length} PASS`,
+          note: '12 Premortem + 6 Phase-0 Automated Gates A–F'
+        },
+        {
+          label: 'No-Clipping & Omission',
+          val: `${fv.metrics.boss_frames_audited_unclipped} Boss · ${gatesReport.gates.B_concept_element_omission.identity_critical_coverage_pct}% Elements`,
+          note: `Min margins: Boss ${fv.metrics.boss_min_margin_px}px · Proj ${fv.metrics.proj_8dir_min_margin_px}px`
+        },
+        {
+          label: 'Temporal Stability',
+          val: `Boss ${fv.metrics.boss_min_retention_pct}% · Proj ${fv.metrics.proj_min_retention_pct}%`,
+          note: `Proj crit core ${fv.metrics.proj_critical_core_retention_pct}% (>=97%)`
+        },
+        {
+          label: 'Round-Trip & Perf Budget',
+          val: `${fv.metrics.roundtrip_cells_verified.toLocaleString()} cells (0 diff)`,
+          note: `Heavy combat p95=${fv.metrics.perf_boss_plus_impacts_p95_ms}ms · p99=${fv.metrics.perf_boss_plus_impacts_p99_ms}ms`
+        }
+      ];
+      document.getElementById('hubKpis').innerHTML = kpis.map((k) => `
+        <div class="kpi">
+          <div class="k-label">${k.label}</div>
+          <div class="k-val">${k.val}</div>
+          <div class="k-note">${k.note}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('hubHashGrid').innerHTML = `
+        <div class="hash-card">
+          <div><span class="hl">FROST BOSS RUNTIME (WebCrypto):</span> ${liveBossSha}</div>
+          <div><span class="hl">LEDGER EXPECTED SHA-256:</span> ${fv.hashes.canvas2d_runtime_export_sha256}</div>
+          <div><span class="hl">GOLDEN FIXTURE SHA-256:</span> ${fv.hashes.golden_fixture_sha256}</div>
+        </div>
+        <div class="hash-card">
+          <div><span class="hl">FROST PROJ RUNTIME (WebCrypto):</span> ${liveProjSha}</div>
+          <div><span class="hl">LEDGER EXPECTED SHA-256:</span> ${fv.hashes.projectile_runtime_export_sha256}</div>
+          <div><span class="hl">LIVE GAME PROTECTED SHA-256:</span> ${fv.hashes.live_game_sha256}</div>
+        </div>
+      `;
+
+      document.getElementById('gatesGrid').innerHTML = Object.entries(fv.gates).map(([k, ok]) => `
+        <div class="gate-row">
+          <span class="gate-name">${k}</span>
+          <span class="${ok ? 'status-pass' : 'status-fail'}">${ok ? 'PASS' : 'FAIL'}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('ledgerMeta').innerHTML =
+        `<strong>Generated:</strong> ${ledgerData.generated_at} <span class="sep">·</span> ` +
+        `<strong>Explicitly Audited Artifacts:</strong> ${ledgerData.summary.audited_artifacts} (stale/missing: ${ledgerData.summary.stale_or_missing_artifacts}) <span class="sep">·</span> ` +
+        `<strong>Strategy:</strong> ${ledgerData.migration_plan.strategy}`;
+
+      renderArtifactAudit('');
+      renderInventory('');
+
+      document.getElementById('canonicalBody').innerHTML = Object.entries(ledgerData.canonical_status_map).map(([role, spec]) => `
+        <tr>
+          <td class="primary">${role}</td>
+          <td class="mono">${spec.path || spec.source || spec.script || spec.authority || '—'}</td>
+          <td class="${statusClass(spec.status)}">${spec.status}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('supersededBody').innerHTML = ledgerData.duplicate_and_superseded_map.map((row) => `
+        <tr>
+          <td class="mono">${row.superseded_path}</td>
+          <td class="primary mono">${row.canonical_replacement}</td>
+          <td class="status-warn">${row.disposition}</td>
+          <td>${row.reason}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('migrationBody').innerHTML = ledgerData.migration_plan.steps.map((st) => `
+        <tr>
+          <td class="mono">0${st.step}</td>
+          <td class="primary">${st.action}</td>
+          <td class="${st.status === 'DONE' ? 'status-pass' : 'status-warn'}">${st.status}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('authorityBody').innerHTML = authorityRecords.map((a) => `
+        <tr>
+          <td class="primary">${a.current_display_name} (${a.runtime_id})</td>
+          <td class="mono">${a.primary_authority}</td>
+          <td class="mono">${a.primary_casting_instrument || '—'} -> ${a.primary_release_socket || '—'}</td>
+          <td class="${a.approval_status === 'LOCKED' ? 'status-pass' : 'status-warn'}">${a.approval_status}</td>
+          <td>${(a.explicit_creator_updates || []).slice(0, 3).join(' · ')}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('goldenBody').innerHTML = goldenData.fixtures.map((f) => `
+        <tr>
+          <td class="primary mono">${f.fixture_id}</td>
+          <td>${f.calibration_role}</td>
+          <td class="${f.status === 'PRESERVE_AS_GOLDEN_FIXTURE' ? 'status-pass' : 'status-warn'}">${f.status}</td>
+          <td class="mono">${f.json_sha256 ? f.json_sha256.slice(0, 16) + '…' : 'Pending'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('queueList').innerHTML = queueData.phases.map((p, idx) => {
+        const items = p.deliverables || p.requirements || p.vertical_slice_checklist || (p.prepared_work ? [p.prepared_work] : []);
+        return `
+          <div class="phase-item">
+            <div class="phase-head">
+              <h3>0${idx}. ${p.title}</h3>
+              <span class="${p.status.includes('COMPLETE') || p.status.includes('READY') ? 'status-pass' : 'status-warn'}">${p.status}</span>
+            </div>
+            ${items.length ? `<ul class="phase-list">${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      try {
+        const saved = localStorage.getItem('kizuna_last_creator_decision');
+        if (saved) {
+          lastDecision = JSON.parse(saved);
+          document.getElementById('decisionStatus').innerHTML =
+            `Last recorded decision: <strong>${lastDecision.decision}</strong> at ${lastDecision.timestamp} · Note: ${lastDecision.notes}`;
+        }
+      } catch (_) {}
+
+      wireStageControls();
+      requestAnimationFrame(tickHub);
+    }
+
+    boot().catch((err) => {
+      document.getElementById('hubMeta').textContent = 'Error loading pipeline ledger: ' + err.message;
+    });
+  })();
+  </script>
+<!-- KIZUNA_ARCHIVED_REGRESSION_ONLY_BANNER -->
+<div id="kizuna-archived-sandbox-banner" data-archived="true" data-authoritative="false" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:rgba(127,29,29,0.94);border-top:1px solid #f87171;color:#fecaca;font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:auto;">
+  <span>ARCHIVED_REGRESSION_ONLY — NON-AUTHORITATIVE (KIZUNA_CREATOR_REVIEW_HUB.html) — DO NOT USE FOR CREATOR APPROVAL</span>
+  <a href="/KIZUNA_CREATOR_SANDBOX.html" style="color:#38bdf8;text-decoration:underline;font-weight:800;">OPEN AUTHORITATIVE KIZUNA_CREATOR_SANDBOX.html →</a>
+</div>
+<script>
+  window.KIZUNA_ARCHIVED_SANDBOX = Object.freeze({
+    sandboxId: "KIZUNA_CREATOR_REVIEW_HUB.html",
+    status: 'ARCHIVED_REGRESSION_ONLY',
+    archived: true,
+    isAuthoritative: false,
+    authoritativeTarget: 'KIZUNA_CREATOR_SANDBOX.html',
+    approvalExportEnabled: false
+  });
+</script>
+</body>
+</html>

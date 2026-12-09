@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0-kizuna-logic-trace",
+  "traced_at": "2026-12-07T05:00:00Z",
+  "scope": "Frost attacks A01–A07 runtime build and render logic trace",
+  "status": "LOGIC_TRACED_NO_REPAIR_PERFORMED",
+  "protected_file": {
+    "path": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "modified": false
+  }
+}

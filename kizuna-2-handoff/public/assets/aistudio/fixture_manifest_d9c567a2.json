@@ -1,0 +1,23 @@
+{
+  "bossId": "king_wobble",
+  "playerFacingName": "King Wobble",
+  "visualAuthority": "SECONDARY_MATERIAL_AND_FX_FIXTURE",
+  "bodyPlan": "heavy_crowned_monarch_with_barrel_mallet_and_tomato_projectiles",
+  "gridProfile": "boss_128_pure",
+  "materialProfiles": [
+    "organic_cloth_wood_iron_pulp"
+  ],
+  "provesMaterials": [
+    "skin",
+    "fur",
+    "blue_cloth",
+    "cream_trim",
+    "oak_wood",
+    "iron_bands",
+    "tomato_skin",
+    "pulp",
+    "earth_debris"
+  ],
+  "frostPipelineVersion": "1.0.0",
+  "reviewStatus": "RETAINED_SECONDARY_MATERIAL_FIXTURE"
+}

@@ -1,0 +1,569 @@
+{
+  "schema_version": "1.1.0-kizuna-automated-gates-report",
+  "executed_at": "2026-12-07T00:44:14.724Z",
+  "asset_id": "frost",
+  "all_6_automated_gates_passed": true,
+  "gates": {
+    "A_golden_regression": {
+      "gate": "GATE_A_GOLDEN_FIXTURE_REGRESSION",
+      "pass": true,
+      "golden_fixture_id": "FROST_FULL_BODY_ASCII_GOLDEN_V1",
+      "golden_sha256": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8",
+      "grid": [
+        76,
+        52
+      ],
+      "total_cells_compared": 3952,
+      "glyph_diffs": 0,
+      "color_diffs": 0,
+      "alpha_diffs": 0,
+      "bounds_match": true,
+      "metadata_match": true,
+      "manual_patches_applied": 0,
+      "manual_patch_errors": 0
+    },
+    "B_concept_element_omission": {
+      "gate": "GATE_B_CONCEPT_ELEMENT_OMISSION_AUDIT",
+      "pass": true,
+      "identity_critical_coverage_pct": 100,
+      "negative_space_coverage_pct": 100,
+      "elements_audited": 17,
+      "missing_in_ascii": 0,
+      "directions_8_results": {
+        "FRONT": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "SOUTHEAST": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "LEFT_SIDE": {
+          "represented_count": 15,
+          "missing_required": [],
+          "pass": true
+        },
+        "NORTHEAST": {
+          "represented_count": 15,
+          "missing_required": [],
+          "pass": true
+        },
+        "REAR": {
+          "represented_count": 15,
+          "missing_required": [],
+          "pass": true
+        },
+        "NORTHWEST": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "RIGHT_SIDE": {
+          "represented_count": 15,
+          "missing_required": [],
+          "pass": true
+        },
+        "SOUTHWEST": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        }
+      },
+      "attack_keyframe_results": {
+        "F0_INTENT": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "F3_LOAD_EARLY": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "F5_LOAD_PEAK": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "F7_RELEASE": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "F11_IMPACT": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        },
+        "F15_NEUTRAL_RETURN": {
+          "represented_count": 17,
+          "missing_required": [],
+          "pass": true
+        }
+      },
+      "element_coverage": [
+        {
+          "element_id": "frost_crystal_crown",
+          "name": "7-Spire Jagged Crystalline Ice Crown & Gold Tiara Band",
+          "neutral_3d_pixels": 571,
+          "ascii_bbox": [
+            32,
+            8,
+            43,
+            14
+          ],
+          "ascii_active_cells": 43,
+          "gameplay_scale_px": [
+            23,
+            21
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_head_face",
+          "name": "Sculpted Head, Cheekbones, Nose Bridge, Lips & Forehead Sapphire Gem",
+          "neutral_3d_pixels": 340,
+          "ascii_bbox": [
+            35,
+            12,
+            40,
+            16
+          ],
+          "ascii_active_cells": 30,
+          "gameplay_scale_px": [
+            11,
+            15
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_eyes",
+          "name": "Glacial-Blue Eyes & Brow Ridge",
+          "neutral_3d_pixels": 340,
+          "ascii_bbox": [
+            35,
+            12,
+            40,
+            16
+          ],
+          "ascii_active_cells": 30,
+          "gameplay_scale_px": [
+            11,
+            15
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_blonde_hair",
+          "name": "Wavy Pale-Blonde / Frost-Tinted Shoulder-Length Hair",
+          "neutral_3d_pixels": 389,
+          "ascii_bbox": [
+            32,
+            13,
+            43,
+            19
+          ],
+          "ascii_active_cells": 75,
+          "gameplay_scale_px": [
+            23,
+            21
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_fur_pauldrons",
+          "name": "Fur-Trimmed Crystalline Pauldrons, Crimson Collar Trim & Shoulder Ice Spires",
+          "neutral_3d_pixels": 1206,
+          "ascii_bbox": [
+            25,
+            12,
+            50,
+            19
+          ],
+          "ascii_active_cells": 142,
+          "gameplay_scale_px": [
+            49,
+            24
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_ribbon_bow_brooch",
+          "name": "Crimson-Red & Silver-Edged Bodice Ribbon Bow, Long Tails & Sapphire Chest Orb",
+          "neutral_3d_pixels": 778,
+          "ascii_bbox": [
+            33,
+            17,
+            42,
+            24
+          ],
+          "ascii_active_cells": 80,
+          "gameplay_scale_px": [
+            19,
+            24
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_corset_bodice",
+          "name": "Deep Royal-Navy Corset Bodice with Silver Embroidery Piping",
+          "neutral_3d_pixels": 1432,
+          "ascii_bbox": [
+            32,
+            15,
+            43,
+            26
+          ],
+          "ascii_active_cells": 144,
+          "gameplay_scale_px": [
+            23,
+            36
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_right_arm_bracer",
+          "name": "Right Arm (Viewer-Left), Fur Wrist Cuff & Coiled Gold Bracer",
+          "neutral_3d_pixels": 556,
+          "ascii_bbox": [
+            27,
+            18,
+            33,
+            27
+          ],
+          "ascii_active_cells": 67,
+          "gameplay_scale_px": [
+            13,
+            30
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_right_hand",
+          "name": "Right Open Channeling Hand & 5 Articulated Fingers",
+          "neutral_3d_pixels": 82,
+          "ascii_bbox": [
+            25,
+            26,
+            29,
+            29
+          ],
+          "ascii_active_cells": 20,
+          "gameplay_scale_px": [
+            9,
+            12
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_left_arm_gauntlet",
+          "name": "Left Arm (Viewer-Right) Extended to Staff + Royal-Blue/Gold Gauntlet",
+          "neutral_3d_pixels": 541,
+          "ascii_bbox": [
+            43,
+            18,
+            56,
+            23
+          ],
+          "ascii_active_cells": 52,
+          "gameplay_scale_px": [
+            27,
+            18
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_left_hand_grip",
+          "name": "Left Hand & Articulated Fingers Wrapped Around Crystal Staff Grip",
+          "neutral_3d_pixels": 28,
+          "ascii_bbox": [
+            55,
+            21,
+            58,
+            23
+          ],
+          "ascii_active_cells": 7,
+          "gameplay_scale_px": [
+            8,
+            9
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_crystal_staff",
+          "name": "Tall Ornate Blue/Gold Crystal Staff (Gold Pommel, Shaft, Grip, Crystal Prongs, Golden-Ice Core Orb, STAFF_TIP Release Socket)",
+          "neutral_3d_pixels": 2565,
+          "ascii_bbox": [
+            51,
+            6,
+            63,
+            39
+          ],
+          "ascii_active_cells": 128,
+          "gameplay_scale_px": [
+            25,
+            103
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_high_slit_dress",
+          "name": "High-Slit Royal-Blue & Silver-Trimmed Dress (Long Center-Front Tapered Tab + Angled Side-Hip Slit Panels + Rear Layered Panels)",
+          "neutral_3d_pixels": 5492,
+          "ascii_bbox": [
+            23,
+            19,
+            52,
+            39
+          ],
+          "ascii_active_cells": 506,
+          "gameplay_scale_px": [
+            57,
+            64
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_visible_legs",
+          "name": "Complete Visible Upper Thighs, Knees & Tapered Calves (Asymmetric Floating Pose)",
+          "neutral_3d_pixels": 1456,
+          "ascii_bbox": [
+            33,
+            26,
+            43,
+            40
+          ],
+          "ascii_active_cells": 153,
+          "gameplay_scale_px": [
+            21,
+            46
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_floating_feet",
+          "name": "Exposed Bare Floating Feet with Arched Insteps, Ankles & 5 Articulated Toes Each",
+          "neutral_3d_pixels": 163,
+          "ascii_bbox": [
+            35,
+            39,
+            42,
+            42
+          ],
+          "ascii_active_cells": 30,
+          "gameplay_scale_px": [
+            15,
+            12
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_ice_pedestal",
+          "name": "Faceted Glacial Ice Pedestal & Central Frost Projection Beneath Floating Feet",
+          "neutral_3d_pixels": 6835,
+          "ascii_bbox": [
+            13,
+            37,
+            63,
+            48
+          ],
+          "ascii_active_cells": 291,
+          "gameplay_scale_px": [
+            97,
+            36
+          ],
+          "represented": true
+        },
+        {
+          "element_id": "frost_snowflake_cape",
+          "name": "Shimmering Layered Ice-Crystal Cape with Faceted Icicle Fringe & Geometric Snowflake Ornaments",
+          "neutral_3d_pixels": 5069,
+          "ascii_bbox": [
+            16,
+            18,
+            53,
+            36
+          ],
+          "ascii_active_cells": 545,
+          "gameplay_scale_px": [
+            72,
+            58
+          ],
+          "represented": true
+        }
+      ],
+      "negative_space_results": [
+        {
+          "id": "crown_to_staff_air_gap",
+          "cell_box": [
+            44,
+            5,
+            52,
+            11
+          ],
+          "empty_cells": 61,
+          "total_cells": 63,
+          "empty_pct": 96.8,
+          "preserved": true
+        },
+        {
+          "id": "dress_cape_to_staff_air_gap",
+          "cell_box": [
+            52,
+            24,
+            55,
+            32
+          ],
+          "empty_cells": 34,
+          "total_cells": 36,
+          "empty_pct": 94.4,
+          "preserved": true
+        },
+        {
+          "id": "left_cape_to_pedestal_air_gap",
+          "cell_box": [
+            18,
+            34,
+            27,
+            40
+          ],
+          "empty_cells": 62,
+          "total_cells": 70,
+          "empty_pct": 88.6,
+          "preserved": true
+        },
+        {
+          "id": "right_legs_to_staff_air_gap",
+          "cell_box": [
+            46,
+            37,
+            56,
+            41
+          ],
+          "empty_cells": 53,
+          "total_cells": 55,
+          "empty_pct": 96.4,
+          "preserved": true
+        }
+      ],
+      "omission_overlay_png": "FROST_CONCEPT_ELEMENT_OMISSION_OVERLAY.png",
+      "omission_overlay_sha256": "2ecb04cce85d18a0b6646718e4471ed443c28c66249ad27771fda397cea5ecd1"
+    },
+    "C_id_buffer_purity": {
+      "gate": "GATE_C_MATERIAL_SEMANTIC_ID_PURITY",
+      "pass": true,
+      "total_unknown_color_pixels": 0,
+      "buffers_checked": [
+        {
+          "target": "frost_neutral_FRONT",
+          "totalPixelsScanned": 112000,
+          "unknownMaterialPixels": 0,
+          "unknownSemanticPixels": 0,
+          "unknownColorPixels": 0,
+          "pass": true
+        },
+        {
+          "target": "frost_neutral_REAR",
+          "totalPixelsScanned": 112000,
+          "unknownMaterialPixels": 0,
+          "unknownSemanticPixels": 0,
+          "unknownColorPixels": 0,
+          "pass": true
+        },
+        {
+          "target": "frost_attack_release_f7",
+          "totalPixelsScanned": 155520,
+          "unknownMaterialPixels": 0,
+          "unknownSemanticPixels": 0,
+          "unknownColorPixels": 0,
+          "pass": true
+        },
+        {
+          "target": "frost_projectile_family1_38_frames",
+          "totalPixelsScanned": 2539200,
+          "unknownMaterialPixels": 0,
+          "unknownSemanticPixels": 0,
+          "unknownColorPixels": 0,
+          "pass": true
+        }
+      ]
+    },
+    "D_manual_correction_patch_loader": {
+      "gate": "GATE_D_MANUAL_CORRECTION_PATCH_LOADER",
+      "pass": true,
+      "patch_file": "pipeline/patches/frost_manual_patches.json",
+      "patch_file_sha256": "aa27aeb23acb710bd148e38abe40fec8225b69d1b09c1b2bde7e4bcae73d1382",
+      "schema_valid": true,
+      "active_production_patches": 0,
+      "dry_run_apply_ok": true,
+      "dry_run_drift_guard_rejected_mismatch": true,
+      "dry_run_revert_exact_parity": true
+    },
+    "E_canvas2d_round_trip": {
+      "gate": "GATE_E_CANVAS2D_ROUND_TRIP_PARITY",
+      "pass": true,
+      "manifests_tested": [
+        "models/export/frost_3d_attack_calibration_runtime.json",
+        "models/export/frost_projectile_family1_runtime.json"
+      ],
+      "layers_round_tripped": 396,
+      "cells_verified": 1047136,
+      "mismatched_cells": 0,
+      "cell_parity_pct": 100
+    },
+    "F_performance_benchmark": {
+      "gate": "GATE_F_CANVAS2D_PERFORMANCE_BENCHMARK",
+      "pass": true,
+      "budget_ms": {
+        "p95_max_ms": 8,
+        "p99_max_ms": 12
+      },
+      "cache_build_time_ms": 84.744,
+      "decoded_memory_kb": 24270.9,
+      "scenarios": [
+        {
+          "scenario": "boss_only",
+          "frames_measured": 400,
+          "average_ms": 0.277,
+          "p50_ms": 0.255,
+          "p95_ms": 0.373,
+          "p99_ms": 0.483,
+          "worst_frame_ms": 1.059,
+          "pass": true
+        },
+        {
+          "scenario": "boss_plus_full_frost_bolt_volley",
+          "frames_measured": 400,
+          "average_ms": 0.743,
+          "p50_ms": 0.68,
+          "p95_ms": 0.903,
+          "p99_ms": 2.81,
+          "worst_frame_ms": 4.857,
+          "pass": true
+        },
+        {
+          "scenario": "boss_plus_projectiles_and_impacts",
+          "frames_measured": 400,
+          "average_ms": 1.146,
+          "p50_ms": 1.062,
+          "p95_ms": 1.345,
+          "p99_ms": 3.407,
+          "worst_frame_ms": 6.019,
+          "pass": true
+        },
+        {
+          "scenario": "effects_reduced_mode",
+          "frames_measured": 400,
+          "average_ms": 0.702,
+          "p50_ms": 0.659,
+          "p95_ms": 0.883,
+          "p99_ms": 1.27,
+          "worst_frame_ms": 2.517,
+          "pass": true
+        }
+      ]
+    }
+  }
+}

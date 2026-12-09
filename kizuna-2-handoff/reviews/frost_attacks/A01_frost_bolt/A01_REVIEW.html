@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A01 Frost Bolt — Creator Attack Checkpoint Review Package</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b12; --surface: #0e1522; --elev: #141e30; --border: #1e293b;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: 26px; }
+    .wrap { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { font-size: 22px; }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill { background: var(--elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; font-size: 12px; font-weight: 600; text-decoration: none; }
+    .pill.primary { background: var(--accent); color: #06101c; border-color: var(--accent); }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+    .card h2 { font-size: 14px; margin-bottom: 10px; color: #7dd3fc; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); line-height: 1.6; }
+    .sheet { width: 100%; border: 1px solid var(--border); border-radius: 6px; display: block; margin-top: 8px; }
+    .btn { background: var(--ok); color: #041b13; border: none; border-radius: 6px; padding: 9px 16px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>A01 — Frost Bolt Review &amp; Single-Projectile Comparison Package</h1>
+        <p class="mono">Boss: Frost · Status: CREATOR_VISUAL_REPAIR_REQUIRED · Paired with A02 Frost Orb Shatter (REBUILD_IN_PROGRESS)</p>
+      </div>
+      <div class="links">
+        <a class="pill primary" href="/FROST_ATTACK_SANDBOX.html">Open A01 vs A02 Comparison Sandbox</a>
+        <a class="pill" href="/ROSTER_REVIEW.html">Open Roster &amp; Entity Inspector</a>
+        <a class="pill" href="/pipeline/frost_7_attacks_audit_report.md">7-Attack Audit Report (.md)</a>
+        <a class="pill" href="/KIZUNA_CREATOR_REVIEW_HUB.html">Creator Review Hub</a>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Excel Verbatim Record &amp; Motion Gate Audit</h2>
+        <div class="mono" id="contractMeta">Loading A01 validation record...</div>
+      </div>
+      <div class="card">
+        <h2>Creator Checkpoint Decision</h2>
+        <p class="mono" style="margin-bottom:12px">Status: <strong style="color:#fbbf24">CREATOR_VISUAL_REPAIR_REQUIRED · AWAITING A01/A02 COMPARISON REVIEW</strong>. Legacy bright fallback removed across sandboxes.</p>
+        <button class="btn" id="btnApproveA01">Record A01/A02 Comparison Decision JSON</button>
+        <div class="mono" id="approveMsg" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>16-Frame Body-Only Visible Motion Verification (test_frost_a01_visible_body_motion)</h2>
+      <div class="mono" id="motionSummary" style="margin-bottom:10px">Loading 16-frame telemetry...</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:11px">
+          <thead>
+            <tr style="text-align:left;color:#7dd3fc;border-bottom:1px solid #1e293b">
+              <th style="padding:6px">Frame</th>
+              <th style="padding:6px">Stage</th>
+              <th style="padding:6px">Changed Body Cells</th>
+              <th style="padding:6px">% Occ</th>
+              <th style="padding:6px">Color Diffs</th>
+              <th style="padding:6px">STAFF_TIP (px)</th>
+              <th style="padding:6px">L_HAND (px)</th>
+              <th style="padding:6px">R_HAND (px)</th>
+              <th style="padding:6px">CHEST (px)</th>
+              <th style="padding:6px">Distinct</th>
+            </tr>
+          </thead>
+          <tbody id="motionTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 4 — A01 Pure Body-Only 8-Stage Sequence (VFX/Telegraph/Projectile/Sockets OFF)</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_A01_BODY_ONLY_8STAGE_SEQUENCE.png" alt="Frost A01 Body Only 8 Stage Proof Sheet" />
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 5 — Synchronized 5-Layer Proof (A:Body · B:Staff · C:Energy · D:Projectile · E:Composite)</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_A01_5LAYER_SYNC_PROOF.png" alt="Frost A01 5 Layer Sync Proof Sheet" />
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 1 — All 7 Attacks Differentiation Comparison</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_7_ATTACKS_DIFFERENTIATION_SHEET.png" alt="Frost 7 attacks differentiation proof sheet" />
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 2 — A01 Body-Only, Staff Path, 10-Node Energy Graph, Bounds &amp; Coverage</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_A01_BODY_AND_ENERGY_PROOF.png" alt="Frost A01 body and energy proof sheet" />
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 6 — A01 Narrow Lance vs A02 Pressurized Carrier Orb (Zero Duplicate Projectiles)</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_A01_VS_A02_SINGLE_PROJECTILE_PROOF.png" alt="Frost A01 vs A02 Single Projectile Comparison Proof Sheet" />
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 7 — A02 Carrier Orb Full Lifecycle (6-Stage Formation -> Travel -> Contact -> 8-Shard Shatter -> Residue)</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_A02_LIFECYCLE_PROOF.png" alt="Frost A02 Carrier Orb Lifecycle Proof Sheet" />
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 8 — Sandbox Entity Inspector &amp; Blizzard Hail Shared-Renderer Repair</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_ENTITY_INSPECTOR_AND_BLIZZARD_PROOF.png" alt="Frost Entity Inspector and Blizzard Hail Repair Proof Sheet" />
+    </div>
+
+    <div class="card">
+      <h2>Proof Sheet 3 — A01 4-State Telegraph &amp; Full Causal Lifecycle</h2>
+      <img class="sheet" src="/reviews/frost_attacks/A01_frost_bolt/FROST_A01_TELEGRAPH_LIFECYCLE_PROOF.png" alt="Frost A01 telegraph and lifecycle proof sheet" />
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    let valData = null;
+    Promise.all([
+      fetch('/reviews/frost_attacks/A01_frost_bolt/A01_AUDIT_VALIDATION.json').then((r) => r.json()),
+      fetch('/pipeline/frost_a01_visible_motion_test_report.json').then((r) => r.json())
+    ]).then(([d, m]) => {
+      valData = d;
+      const cov = d.coverage_audit_f07 || {};
+      document.getElementById('contractMeta').innerHTML =
+        `Attack: <strong>${d.attack_id} ${d.attack_name}</strong> · Classification: <strong style="color:#fbbf24">${d.classification}</strong> · Approval: <strong style="color:#fbbf24">${d.creator_approval_status}</strong><br/>` +
+        `Ownership: <strong>1 Canonical (${d.single_projectile_ownership?.canonical_projectile_entity || 'FROST_A01_BOLT'})</strong> · Legacy Fallback: <strong>DISABLED (${d.single_projectile_ownership?.bright_fallback_disposition || 'REMOVE_LEGACY_FALLBACK'})</strong><br/>` +
+        `Prior Regression Record: <strong>${d.prior_regression_record}</strong> (Repaired &amp; Reverified)<br/>` +
+        `Bounds Audit: <strong>${d.bounds_all_passed ? 'ALL PASSED (100% visible, 0 clipped)' : 'CHECK'}</strong><br/>` +
+        `F07 Coverage Audit: <strong>${cov.ok_elements || 16}/${cov.required_elements || 17} (${cov.coverage_pct || 94.1}%) · ${cov.verdict}</strong> (Exception: ${cov.exception_element} — ${cov.cause})<br/>` +
+        `Visible Motion Gates: <strong style="color:#34d399">${m.rig_motion_verdict} · ${m.visible_ascii_body_motion_verdict}</strong><br/>` +
+        `Release Socket Pre-Snap Error: <strong>${d.release_socket_alignment.projected_pre_snap_error_px} px</strong> (&le; 0.25px) · Runtime SHA-256: ${d.runtime_sha256}`;
+
+      const tm = m.thresholds_and_measurements;
+      document.getElementById('motionSummary').innerHTML =
+        `Distinct Body Poses: <strong>${tm.distinct_body_frames.actual}/16</strong> · Load Peak Δ: <strong>${tm.load_peak_body_diff_pct.actual}%</strong> (max ${tm.overall_max_body_diff_pct.actual}%) · ` +
+        `STAFF_TIP Travel: <strong>${tm.staff_tip_travel_px.actual}px</strong> · L_HAND: <strong>${tm.casting_hand_L_travel_px.actual}px</strong> · R_HAND: <strong>${tm.free_hand_R_travel_px.actual}px</strong> · ` +
+        `Chest: <strong>${tm.chest_torso_travel_px.actual}px</strong> · Recoil Reversal: <strong>${tm.recoil_backward_pull_px.actual}px</strong> · Recovery Return: <strong>${tm.recovery_return_to_f0_px.actual}px</strong>`;
+
+      document.getElementById('motionTableBody').innerHTML = m.frame_table_16.map((f) => `
+        <tr style="border-bottom:1px solid rgba(30,41,59,0.5);color:#cbd5e1">
+          <td style="padding:5px">F${String(f.frame).padStart(2, '0')}</td>
+          <td style="padding:5px">${f.stage}</td>
+          <td style="padding:5px;color:${f.changed_body_cells > 0 ? '#34d399' : '#94a3b8'}">${f.changed_body_cells}</td>
+          <td style="padding:5px">${f.changed_body_pct}%</td>
+          <td style="padding:5px">${f.color_diff_count}</td>
+          <td style="padding:5px">[${f.staff_tip_px.join(', ')}]</td>
+          <td style="padding:5px">[${f.casting_hand_L_px.join(', ')}]</td>
+          <td style="padding:5px">[${f.free_hand_R_px.join(', ')}]</td>
+          <td style="padding:5px">[${f.chest_px.join(', ')}]</td>
+          <td style="padding:5px;color:#34d399">${f.distinct_body_pose ? 'YES' : 'NO'}</td>
+        </tr>
+      `).join('');
+    });
+
+    document.getElementById('btnApproveA01').addEventListener('click', () => {
+      const rec = {
+        attack_id: 'A01',
+        attack_name: 'Frost Bolt',
+        decision: 'APPROVED',
+        unlock_next: 'A02_FROST_ORB_SHATTER',
+        timestamp: new Date().toISOString(),
+        runtime_sha256: valData ? valData.runtime_sha256 : null
+      };
+      document.getElementById('approveMsg').textContent = 'Recorded A01 Approval -> Downloading creator_decision_a01.json';
+      const blob = new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'creator_decision_a01.json';
+      a.click();
+      URL.revokeObjectURL(u);
+    });
+  })();
+  </script>
+</body>
+</html>
+

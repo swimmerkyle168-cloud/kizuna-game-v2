@@ -1,0 +1,1468 @@
+======================================================================
+KIZUNA LEAN-ENGINEERING AND PERFORMANCE DIRECTIVE
+======================================================================
+
+Build KIZUNA with the efficiency mindset of excellent 1990s and early
+2000s game development, implemented safely with modern JavaScript and
+Canvas2D.
+
+There is no arbitrary maximum file-size or line-count limit.
+
+Do not remove valuable gameplay, visual detail, lore, secrets, or
+accessibility merely to satisfy a symbolic size target.
+
+However, treat every unnecessary:
+
+- byte
+- allocation
+- object
+- array
+- string
+- texture
+- glyph
+- draw call
+- state change
+- loop
+- branch
+- event listener
+- timer
+- particle
+- projectile
+- DOM operation
+- canvas resize
+- cache miss
+- duplicate asset
+- duplicate table
+- duplicate manifest
+- duplicated game system
+
+as production debt.
+
+The goal is:
+
+SMALL
+LEAN
+FAST
+DETERMINISTIC
+DATA-DRIVEN
+CACHE-FRIENDLY
+EASY TO PROFILE
+EASY TO TEST
+EASY TO MODIFY
+
+Do not optimize for the fewest readable source-code characters.
+
+Optimize for:
+
+- low runtime cost
+- low memory churn
+- low asset duplication
+- compact data
+- predictable simulation
+- fast startup
+- stable frame pacing
+- maintainable systems
+- reproducible builds
+- small release output where practical
+
+======================================================================
+1. EFFICIENCY PRINCIPLE
+======================================================================
+
+Use the following order:
+
+1. Correctness
+2. Gameplay readability
+3. Deterministic behavior
+4. Stable performance
+5. Maintainability
+6. Memory and byte efficiency
+7. Packaging compression
+
+Do not perform micro-optimizations that make the game fragile while
+saving negligible time or memory.
+
+Do not use a heavy framework for a feature that Canvas2D and a compact
+data table can implement clearly.
+
+Do not duplicate logic boss by boss.
+
+One verified system should interpret compact boss-specific data.
+
+Prefer:
+
+small engine
++
+rich data
++
+reusable renderers
++
+reusable attack stages
++
+boss-specific materials and behavior
+
+over:
+
+large duplicated scripts
++
+one custom implementation per boss
+
+======================================================================
+2. 1990s/2000s DESIGN MINDSET
+======================================================================
+
+Use proven older-game engineering principles:
+
+- fixed logical resolution
+- integer coordinates where practical
+- sprite and glyph atlases
+- lookup tables
+- compact state machines
+- deterministic fixed-step simulation
+- explicit object limits
+- reusable object pools
+- precomputed animation frames
+- precomputed trigonometry where profiling justifies it
+- indexed identifiers rather than repeated long strings at runtime
+- bit flags for frequently checked state
+- spatial partitioning
+- dirty rectangles or dirty chunks
+- cached environmental layers
+- compact binary or packed data for release builds
+- shared animation systems
+- palette and color reuse
+- data-oriented iteration
+- load only what the current level needs
+- release temporary level data when leaving
+- predictable memory budgets
+- aggressive duplicate detection
+
+Use modern development tools to make these practices safer.
+
+Do not copy obsolete limitations blindly.
+
+Modern source code should remain:
+
+- readable
+- version controlled
+- testable
+- documented
+- modular
+- standards compliant
+
+The release build may be minified, packed, and compressed after the
+readable source is validated.
+
+======================================================================
+3. FIXED LOGICAL RESOLUTION
+======================================================================
+
+Run gameplay at one fixed logical resolution.
+
+Render that logical image to the display canvas using proportional
+scaling.
+
+Do not calculate gameplay in CSS pixels.
+
+Do not change gameplay coordinates because of monitor size.
+
+Required separation:
+
+LOGICAL WORLD
+
+- simulation coordinates
+- collisions
+- AI
+- projectiles
+- hitboxes
+- telegraphs
+- ground anchors
+- Y sorting
+
+DISPLAY
+
+- CSS size
+- device pixel ratio
+- fullscreen scaling
+- letterboxing
+- accessibility zoom
+- capture resolution
+
+Use integer pixel snapping for final text-mode and pixel-art placement
+where it improves clarity.
+
+Disable smoothing whenever a Canvas2D context is created or resized:
+
+ctx.imageSmoothingEnabled = false
+
+Do not set canvas.width or canvas.height every frame.
+
+Setting either dimension resets Canvas2D state and discards the current
+drawing surface.
+
+======================================================================
+4. FIXED-STEP SIMULATION
+======================================================================
+
+Use a deterministic fixed simulation step.
+
+Recommended starting point:
+
+SIMULATION:
+60 ticks per second
+
+RENDERING:
+requestAnimationFrame
+
+Use an accumulator so rendering and simulation remain separate.
+
+Clamp excessive frame backlog after tab suspension or severe lag.
+
+Do not base gameplay directly on a variable frame rate.
+
+Do not create independent setInterval timers for every:
+
+- boss
+- item
+- projectile
+- Trait Skill
+- particle
+- wave
+- cooldown
+
+Use one authoritative simulation clock and explicit tick counters.
+
+Record important gameplay timing as integer ticks.
+
+This improves:
+
+- reproducibility
+- replay testing
+- save compatibility
+- attack timing
+- networking readiness
+- deterministic debugging
+- New Game validation
+
+======================================================================
+5. COMPACT ENTITY MODEL
+======================================================================
+
+Use compact numeric IDs for frequently processed runtime data.
+
+Example:
+
+entityTypeId
+bossId
+attackId
+projectileTypeId
+stateId
+materialId
+layerId
+
+Keep readable string names in source manifests and developer tools.
+
+Compile strings to numeric IDs for hot runtime paths where profiling
+shows value.
+
+Do not repeatedly compare long strings inside projectile and collision
+loops.
+
+Prefer compact structures for hot entities:
+
+{
+  id,
+  type,
+  x,
+  y,
+  vx,
+  vy,
+  state,
+  life,
+  owner,
+  flags
+}
+
+Avoid deeply nested object graphs for thousands of temporary entities.
+
+Use structures of arrays or typed arrays when projectile and particle
+counts justify them.
+
+Do not convert everything to typed arrays before profiling.
+
+======================================================================
+6. OBJECT POOLS
+======================================================================
+
+Pool frequently created and destroyed objects:
+
+- projectiles
+- particles
+- damage numbers
+- temporary lights
+- impact effects
+- telegraph instances
+- ground decals
+- enemy instances where practical
+- collision candidates
+
+Do not allocate a new object for every particle every frame.
+
+A pool must:
+
+- reset all mutable fields
+- return inactive objects safely
+- prevent stale references
+- track capacity
+- expose overflow statistics
+- grow only according to a documented policy
+
+Use fixed capacities for constrained systems where practical.
+
+Example provisional budgets:
+
+- active ordinary enemies: 100–250
+- active elite enemies: 4–12
+- active bosses: normally 1
+- active gameplay projectiles: 500–2,000
+- active cosmetic particles: 1,000–5,000
+- simultaneous damaging AoEs: 16–64
+- dynamic local lights: 8–32
+- visible item drops: 16–64
+
+These are benchmark ranges, not permanent design limits.
+
+Set final limits from profiling on the target hardware.
+
+When a cosmetic pool reaches capacity:
+
+- recycle the oldest low-priority effect
+- reduce emission
+- combine particles
+- omit decorative particles
+
+Never silently omit:
+
+- boss telegraphs
+- active hitboxes
+- player projectiles
+- required item drops
+- secret clues
+
+======================================================================
+7. COLLISION EFFICIENCY
+======================================================================
+
+Do not compare every entity against every other entity.
+
+Avoid unrestricted O(n²) collision loops.
+
+Use a uniform spatial grid, spatial hash, or another simple partition
+appropriate to the arena.
+
+A uniform grid is preferred initially because KIZUNA uses a bounded 2D
+combat arena.
+
+Store entities only in cells touched by their collision bounds.
+
+Query nearby cells for:
+
+- player versus enemy
+- projectile versus enemy
+- enemy projectile versus player
+- AoE versus entity
+- item pickup
+- secret trigger
+- terrain effect
+
+Keep collision geometry simple where possible:
+
+- circle
+- capsule
+- axis-aligned rectangle
+- oriented line segment
+- cone
+- ring
+
+Visual art may be detailed while collision remains readable and
+predictable.
+
+Do not use per-pixel collision for ordinary combat.
+
+======================================================================
+8. CANVAS LAYER ARCHITECTURE
+======================================================================
+
+Use a small number of canvases or offscreen surfaces with clear roles.
+
+Recommended starting architecture:
+
+STATIC TERRAIN CACHE
+
+- floor
+- permanent environment
+- unchanged background props
+
+DYNAMIC WORLD CACHE
+
+- animated terrain
+- temporary ground decals
+- shadows
+- ground telegraphs
+
+ENTITY CANVAS
+
+- enemies
+- player
+- bosses
+- items
+- projectiles
+- effects
+
+UI CANVAS
+
+- HUD
+- tooltips
+- notifications
+- pause interface
+
+DEBUG CANVAS
+
+- hitboxes
+- anchors
+- sockets
+- IDs
+- performance counters
+
+Do not create one canvas per entity.
+
+Do not use DOM elements for gameplay sprites or particles.
+
+Do not rerender static terrain every frame.
+
+Cache static terrain in chunks or an offscreen canvas.
+
+Rebuild only dirty terrain regions.
+
+======================================================================
+9. ASCII GLYPH ATLAS
+======================================================================
+
+Pre-render the approved full-color ASCII glyph set into an atlas.
+
+Primary ramp:
+
+" .:-=+*#%@"
+
+Support only the glyphs required by the active content.
+
+Cache glyphs by:
+
+- character
+- color or palette index
+- font
+- font size
+- effect variant
+
+Avoid calling fillText separately for every glyph when an atlas blit is
+faster on the target browser.
+
+Benchmark both:
+
+- native text rendering
+- glyph-atlas drawImage rendering
+
+Use the faster validated path.
+
+Do not assume the glyph atlas is faster without measurement.
+
+Pack frequently used colors into controlled palettes where visual
+quality remains acceptable.
+
+Retain per-cell RGB where character identity requires it.
+
+======================================================================
+10. DENSE ASSET COMPILATION
+======================================================================
+
+Keep high-quality editable production sources separate from runtime
+data.
+
+Production source:
+
+- transparent PNG
+- layered source
+- Excel records
+- JSON metadata
+- sockets
+- pivots
+- provenance
+- validation
+
+Compiled runtime:
+
+- width
+- height
+- glyph data
+- color data
+- anchors
+- frame timing
+- events
+- sockets
+- bounds
+- flags
+
+Compile approved assets into compact DENSE constants or external packed
+data.
+
+Do not hand-maintain duplicated source and runtime versions.
+
+Runtime data must be generated from one approved production source.
+
+Every compiled artifact must record:
+
+- source hash
+- compiler version
+- settings hash
+- output hash
+- timestamp
+- approval status
+
+======================================================================
+11. COLOR PACKING
+======================================================================
+
+Do not repeat long color strings for every active cell when compact
+packing materially reduces size and load time.
+
+Possible formats to benchmark:
+
+- packed 24-bit RGB integers
+- packed 32-bit RGBA integers
+- palette index plus palette table
+- run-length encoded repeated colors
+- delta encoding against previous frame
+
+Use the smallest format that preserves the required appearance.
+
+Bosses and detailed items may need per-cell RGB.
+
+Terrain may benefit from palette indexing.
+
+Do not force all asset classes into one color format.
+
+Do not compress data at runtime if decompression causes frame spikes.
+
+Decompress at load time or per level.
+
+======================================================================
+12. FRAME DELTA ENCODING
+======================================================================
+
+Many animation frames share most cells.
+
+Benchmark storing:
+
+KEYFRAME
+
+Complete glyph and color grid.
+
+DELTA FRAME
+
+Only changed cells and values.
+
+Use delta frames for:
+
+- idle animations
+- subtle breathing
+- terrain movement
+- small projectile loops
+- glow cycles
+- recovery effects
+
+Use complete frames where:
+
+- most cells change
+- random access is required
+- delta decoding is slower
+- complexity exceeds the saved size
+
+Provide checkpoints or periodic full keyframes so seeking does not
+require replaying an entire animation chain.
+
+======================================================================
+13. TERRAIN CHUNKS
+======================================================================
+
+Build the ASCII ground from reusable chunks or tiles.
+
+Cache:
+
+- terrain glyphs
+- colors
+- autotile transitions
+- static props
+- collision
+- material tags
+
+Update only:
+
+- animated terrain
+- damaged cells
+- temporary hazards
+- secret-state changes
+- local lighting response
+
+Do not regenerate the full floor because one projectile lands.
+
+Use dirty flags and chunk version numbers.
+
+A terrain response such as:
+
+- frost
+- scorch
+- crack
+- honey
+- corruption
+- water
+- spectral residue
+
+should update the affected cells or chunk only.
+
+======================================================================
+14. DRAW-CALL REDUCTION
+======================================================================
+
+Sort and batch rendering by:
+
+- layer
+- atlas
+- blend mode
+- color group where useful
+- Y-sort anchor
+
+Avoid excessive Canvas2D state changes.
+
+Minimize repeated calls to:
+
+- save
+- restore
+- globalCompositeOperation
+- globalAlpha
+- font
+- textAlign
+- textBaseline
+- shadowBlur
+- filter
+
+Do not use Canvas2D shadowBlur for thousands of cells.
+
+Prefer pre-rendered glow variants or small offscreen effects.
+
+Use expensive blending only for major moments.
+
+======================================================================
+15. LIGHTING EFFICIENCY
+======================================================================
+
+Use a limited number of dynamic gameplay lights.
+
+Characters and terrain may respond through:
+
+- palette shifts
+- cell brightness
+- glyph density
+- local overlay
+- precomputed light masks
+
+Do not calculate physically accurate per-pixel lighting.
+
+Do not blur full-screen light maps every frame.
+
+Use:
+
+- radial lookup tables
+- small local light masks
+- chunk-local updates
+- additive overlays
+- precomputed falloff curves
+
+Boss telegraphs and projectiles receive priority over decorative lights.
+
+When the light budget is exceeded:
+
+- merge nearby decorative lights
+- remove low-priority lights
+- lower update frequency
+- use static glow art
+
+Never degrade required attack readability.
+
+======================================================================
+16. PROJECTILE AND PARTICLE LOD
+======================================================================
+
+Gameplay projectiles retain full simulation and readable visuals.
+
+Cosmetic particles may use distance, density, and priority-based
+reduction.
+
+Possible particle LOD:
+
+NEAR OR IMPORTANT
+
+- complete glyph detail
+- color variation
+- full update rate
+
+MID
+
+- fewer particles
+- simpler glyph
+- lower update frequency
+
+FAR OR LOW PRIORITY
+
+- combined particle
+- one representative glyph
+- reduced animation
+- omitted when saturated
+
+Do not apply LOD to:
+
+- collision
+- telegraphs
+- item drops
+- secret clues
+- boss attacks
+- the current manual Drop Skill
+- major Trait Skill activation
+
+======================================================================
+17. ATTACK DATA REUSE
+======================================================================
+
+Implement one shared attack-stage engine.
+
+Stages:
+
+INTENT
+FORMATION
+LOAD
+AIM
+RELEASE
+TRAVEL_OR_ACTIVE
+CONTACT
+IMPACT
+RECOIL
+RECOVERY
+DISSIPATION
+
+Boss data should specify:
+
+- duration
+- material
+- shape
+- sockets
+- projectile
+- hitbox
+- effects
+- transitions
+- audio
+- events
+
+Do not implement eleven separate timer systems for eleven stages.
+
+Use compact state transitions.
+
+Boss identity must come from data and assets, not duplicated engine
+logic.
+
+======================================================================
+18. WAVE DATA REUSE
+======================================================================
+
+Implement waves as compact records interpreted by one wave director.
+
+Avoid hard-coded per-wave functions where a data record can express the
+behavior.
+
+A wave record may contain:
+
+- chamber
+- enemy groups
+- spawn formation
+- budget
+- objective
+- optional objective
+- terrain state
+- reward
+- secret checks
+- completion event
+
+Use deterministic seeds for procedural selections.
+
+Record the seed in save files and debugging output.
+
+This makes bugs reproducible.
+
+======================================================================
+19. ITEM AND TRAIT-SKILL REUSE
+======================================================================
+
+Implement item behavior through composable triggers and actions.
+
+Possible triggers:
+
+- periodic
+- when struck
+- on dodge
+- on manual fire
+- on contact
+- on kill
+- on pickup
+- on boss recovery
+- on status application
+- on room entry
+
+Possible actions:
+
+- spawn projectile
+- create AoE
+- modify Drop Skill
+- apply status
+- summon
+- shield
+- retaliate
+- alter terrain
+- reveal secret
+- change economy
+
+Do not write a unique update loop for each of 233 items.
+
+Use:
+
+ITEM DATA
++
+TRIGGER
++
+CONDITION
++
+ACTION
++
+VISUAL FAMILY
++
+AUDIO FAMILY
+
+Permit custom code only when an item cannot be represented safely by the
+shared system.
+
+Track every custom exception.
+
+======================================================================
+20. STRING AND TEXT EFFICIENCY
+======================================================================
+
+Keep long lore and developer documentation outside hot gameplay loops.
+
+Load lore and codex text on demand.
+
+Use stable IDs at runtime.
+
+Do not construct large formatted strings every frame.
+
+Cache:
+
+- tooltip layout
+- item names
+- formatted stat lines
+- discovered synergy text
+- boss labels
+
+Do not render long text across the combat arena.
+
+Avoid repeated text measurement during every frame.
+
+Measure and cache until the content or font changes.
+
+======================================================================
+21. INPUT EFFICIENCY
+======================================================================
+
+Use one input-state object updated through event listeners.
+
+Do not attach listeners per room, item, boss, or UI state.
+
+Separate:
+
+- raw input
+- mapped action
+- gameplay command
+
+Example:
+
+pointer event
+→ logical cursor coordinate
+→ FIRE_PRIMARY command
+→ Drop Skill activation
+
+Cache the bounding rectangle and refresh it only when layout changes.
+
+Do not call getBoundingClientRect for every pointer event or frame unless
+profiling proves the need.
+
+Avoid allocations inside high-frequency input handlers.
+
+======================================================================
+22. SAVE EFFICIENCY
+======================================================================
+
+Save stable state, not the complete runtime object graph.
+
+Persist:
+
+- version
+- player unlocks
+- New Game state
+- item discoveries
+- lore flags
+- secret flags
+- Stash flags
+- boss history
+- options
+- persistent progression
+- deterministic run seed where applicable
+- current checkpoint state where supported
+
+Do not persist:
+
+- temporary particles
+- cached glyph atlases
+- derived terrain visuals
+- transient collision lists
+- debug data
+- redundant calculated values
+
+Use compact migrations.
+
+Never rely on object-key order.
+
+Validate saves before replacing the previous known-good save.
+
+======================================================================
+23. LOADING STRATEGY
+======================================================================
+
+Create a small boot path.
+
+Load first:
+
+- core code
+- menu
+- settings
+- font
+- shared glyph atlas
+- immediate player data
+
+Load later:
+
+- current chamber
+- current enemies
+- eligible bosses
+- current item art
+- current sound bank
+- current terrain
+- secret assets only when conditions permit
+
+Do not load all 26 bosses, 233 items, every arena, every audio file, and
+every secret at startup unless measurement proves it is acceptable.
+
+Use preload lists per world or chamber group.
+
+Avoid loading secret names or art into player-visible logs if doing so
+would spoil discovery.
+
+======================================================================
+24. SOURCE AND RELEASE BUILDS
+======================================================================
+
+Maintain two forms.
+
+READABLE SOURCE BUILD
+
+- clear modules
+- comments explaining non-obvious optimizations
+- descriptive identifiers
+- tests
+- schemas
+- validation
+- source maps where appropriate
+
+OPTIMIZED RELEASE BUILD
+
+- bundled
+- minified
+- dead-code eliminated
+- asset data packed
+- duplicate data removed
+- compression enabled
+- source maps excluded or protected as appropriate
+- debug systems disabled by default
+
+Do not write the source as unreadable minified code.
+
+Let the build process create the compact release.
+
+======================================================================
+25. DUPLICATE DETECTION
+======================================================================
+
+Add automated checks for:
+
+- duplicate images
+- duplicate DENSE constants
+- identical projectile families
+- duplicate item art
+- duplicate attack rows
+- copy-pasted socket coordinates
+- duplicate manifests
+- duplicate lore entries
+- repeated base64 payloads
+- unused runtime constants
+- unreachable code
+- stale superseded assets
+- old ZIP packages
+- conflicting workbook copies
+
+Use hashes and semantic checks.
+
+Do not delete duplicates automatically.
+
+Produce a review report first.
+
+======================================================================
+26. PERFORMANCE BUDGETS
+======================================================================
+
+Define budgets from the vertical slice and target hardware.
+
+Initial frame budget at 60 fps:
+
+TOTAL:
+16.67 ms
+
+Provisional allocation:
+
+- simulation: 3–5 ms
+- collision: 1–3 ms
+- AI and wave logic: 1–3 ms
+- terrain updates: 0.5–2 ms
+- rendering: 5–8 ms
+- UI: under 1.5 ms
+- reserve: at least 2 ms where possible
+
+These are starting targets.
+
+Profile actual hardware.
+
+Record:
+
+- average frame time
+- 95th percentile
+- 99th percentile
+- worst frame
+- allocations per frame
+- garbage collection pauses
+- active entities
+- active projectiles
+- draw calls or blits
+- dirty chunks
+- canvas memory
+- load time
+- save time
+
+Prioritize stable frame pacing over a high average frame rate.
+
+======================================================================
+27. MEMORY BUDGETS
+======================================================================
+
+Measure:
+
+- JavaScript heap
+- canvases
+- offscreen canvases
+- decoded images
+- audio
+- DENSE data
+- terrain chunks
+- save state
+- temporary buffers
+
+Dispose of or reuse:
+
+- old chamber assets
+- unused preview canvases
+- temporary conversion images
+- rejected production candidates
+- obsolete audio buffers
+
+Do not retain references that prevent garbage collection.
+
+Do not create oversized offscreen canvases without a measured need.
+
+A 1920 × 1080 RGBA canvas may consume roughly 8 MB before browser and
+implementation overhead.
+
+Multiple full-resolution canvases can consume substantial memory.
+
+Use logical-resolution canvases and scale to display where practical.
+
+======================================================================
+28. PROFILING GATES
+======================================================================
+
+Do not optimize entire systems based on intuition alone.
+
+Profile:
+
+- vertical slice
+- worst ordinary wave
+- elite wave
+- boss encounter
+- projectile-heavy build
+- summon-heavy build
+- terrain-effect build
+- item-drop-heavy room
+- secret room
+- intermission
+- NG+ variant
+
+Use browser performance tools and in-game counters.
+
+Every optimization must record:
+
+- original measurement
+- change
+- new measurement
+- visual or gameplay impact
+- code complexity cost
+- rollback method
+
+Reject optimizations that save negligible time while harming
+maintainability or readability.
+
+======================================================================
+29. LOW-END AND HIGH-DPI TESTING
+======================================================================
+
+Test at:
+
+- logical game resolution
+- 1280 × 720 display
+- 1920 × 1080 display
+- high device-pixel-ratio display
+- reduced-power hardware
+- browser background-tab recovery
+- fullscreen
+- window resize
+- accessibility settings enabled
+
+Do not scale simulation complexity with display resolution.
+
+Do not render more gameplay entities merely because the display is
+larger.
+
+High-DPI rendering must not double or quadruple the logical simulation
+cost.
+
+======================================================================
+30. VISUAL QUALITY SCALING
+======================================================================
+
+Provide quality settings that reduce cost without changing mechanics.
+
+ULTRA OR HIGH
+
+- full terrain animation
+- full particles
+- complete local lighting
+- detailed impacts
+- full environmental decoration
+
+MEDIUM
+
+- reduced particles
+- fewer decorative lights
+- lower terrain-animation frequency
+- same gameplay projectiles
+- same telegraphs
+- same collision
+
+LOW
+
+- static or reduced terrain animation
+- minimal decorative particles
+- simplified glow
+- reduced background detail
+- unchanged gameplay readability
+- unchanged hitboxes
+- unchanged boss timing
+
+Do not remove essential visual information on low settings.
+
+======================================================================
+31. NETWORK AND CO-OP READINESS
+======================================================================
+
+Do not implement online co-op unless explicitly approved.
+
+However, keep simulation systems deterministic enough that future
+networking remains possible.
+
+Use:
+
+- stable entity IDs
+- deterministic random seeds
+- fixed ticks
+- explicit commands
+- compact state
+- no dependence on display frame rate
+
+Do not increase present scope for speculative networking.
+
+This is architecture readiness, not a feature commitment.
+
+======================================================================
+32. SMALL-ENGINE RULE
+======================================================================
+
+Before adding a dependency, answer:
+
+- What exact problem does the dependency solve?
+- How much code and data does it add?
+- Can the platform already solve the problem?
+- Is the dependency maintained?
+- Does the dependency work offline?
+- Does it create security or licensing risk?
+- Can the feature be implemented more clearly in less code?
+- Does the dependency affect save determinism or rendering?
+
+Prefer native browser APIs for:
+
+- Canvas2D rendering
+- audio
+- input
+- storage
+- animation scheduling
+- file parsing where practical
+
+Use a library when it materially improves correctness, accessibility,
+format support, tooling, or maintainability.
+
+Do not reject a useful library solely to appear minimal.
+
+======================================================================
+33. LEAN CONTENT PIPELINE
+======================================================================
+
+Do not embed every intermediate production asset in the runtime.
+
+Separate:
+
+SOURCE
+
+- large concept art
+- layered files
+- review images
+- comparison sheets
+- Excel workbooks
+- rejected candidates
+- provenance
+
+BUILD INPUT
+
+- approved transparent source
+- metadata
+- sockets
+- frames
+- palette
+
+RUNTIME
+
+- compiled DENSE data
+- compact manifests
+- packed audio
+- required lore text
+- current terrain
+- release metadata
+
+ARCHIVE
+
+- superseded assets
+- rejected generations
+- historical builds
+- ZIP packages
+
+Only runtime-ready approved data should ship in the runtime bundle.
+
+======================================================================
+34. SECURITY AND ROBUSTNESS
+======================================================================
+
+Efficiency must not remove safety.
+
+Avoid:
+
+- eval
+- dynamic Function construction
+- untrusted HTML injection
+- unsafe localStorage parsing
+- unsanitized filenames
+- exposed tokens
+- remote executable dependencies
+- save deserialization without validation
+- infinite loops
+- unbounded arrays
+- unchecked image dimensions
+
+Validate external and generated data.
+
+Use strict content schemas.
+
+Cap counts and lengths before allocation.
+
+Fail safely when an asset is missing.
+
+Do not let optimization remove validation.
+
+======================================================================
+35. REQUIRED EFFICIENCY REPORT
+======================================================================
+
+For every major system, document:
+
+- current implementation
+- hot path
+- entity count
+- time complexity
+- memory use
+- allocations
+- draw behavior
+- duplicated data
+- cache strategy
+- optimization opportunities
+- measured bottleneck
+- recommended action
+- expected benefit
+- complexity cost
+- validation
+- rollback
+
+Systems include:
+
+- main loop
+- input
+- rendering
+- ASCII glyphs
+- terrain
+- Y sorting
+- collisions
+- projectiles
+- particles
+- enemies
+- bosses
+- wave director
+- Drop Skills
+- items
+- Trait Skills
+- synergies
+- audio
+- UI
+- secrets
+- saves
+- loading
+- New Game versions
+- Stash integration
+
+======================================================================
+36. VERTICAL-SLICE PERFORMANCE TEST
+======================================================================
+
+The KIZUNA vertical slice must include a stress test.
+
+Test:
+
+- detailed ASCII terrain
+- player
+- one boss
+- ordinary enemies
+- one elite
+- manual Drop Skill
+- several automatic Trait Skills
+- projectile-heavy interaction
+- circular AoE
+- moving telegraph
+- item drops
+- local lights
+- ground decals
+- particle effects
+- UI
+- audio
+- save checkpoint
+
+Produce:
+
+- ordinary-play profile
+- worst-wave profile
+- boss profile
+- projectile-stress profile
+- low-quality profile
+- high-quality profile
+
+Do not continue full content production until the slice remains stable
+under the approved performance budget.
+
+======================================================================
+37. FIRST RESPONSE REQUIRED
+======================================================================
+
+Do not rewrite the engine immediately.
+
+Audit the supplied KIZUNA source first.
+
+Return:
+
+1. Current logical resolution
+2. Current display scaling
+3. Current simulation loop
+4. Current rendering path
+5. Canvas count
+6. Offscreen-canvas use
+7. Current glyph rendering
+8. Current DENSE format
+9. Current terrain rendering
+10. Current collision method
+11. Current object allocations
+12. Current projectile limits
+13. Current particle limits
+14. Current entity limits
+15. Current input path
+16. Current save format
+17. Current loading strategy
+18. Current duplicate data
+19. Current large embedded assets
+20. Current performance measurements
+21. Highest-risk bottlenecks
+22. Recommended optimizations
+23. Optimizations that should not be attempted yet
+24. Proposed vertical-slice budgets
+25. Decisions requiring creator approval
+
+Do not infer measurements without profiling.
+
+End with:
+
+KIZUNA LEAN-ENGINE AUDIT COMPLETE.
+NO ARBITRARY SIZE LIMIT IMPOSED.
+AWAITING MEASURED OPTIMIZATION AUTHORIZATION.

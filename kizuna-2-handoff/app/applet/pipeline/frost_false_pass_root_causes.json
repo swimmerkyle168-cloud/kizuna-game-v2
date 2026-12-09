@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0-kizuna-false-pass",
+  "root_causes": [
+    {
+      "id": "RC_1",
+      "category": "TESTED_METADATA_NOT_OUTPUT",
+      "description": "Automated tests validated manifest properties rather than pixel/glyph output differences."
+    },
+    {
+      "id": "RC_2",
+      "category": "CACHE_OR_MANIFEST_STALE",
+      "description": "Runtime frames loaded cached atlases referencing earlier fallback models."
+    }
+  ]
+}

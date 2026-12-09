@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "kizuna-boss-repair-manifest-v1",
+  "bossId": "wobble",
+  "displayName": "King Wobble",
+  "checkpointPhase": "PHASE_A1_ACTIVE_REPAIR_GATE",
+  "identityAuthority": {
+    "status": "APPROVED_ACTIVE_GATE",
+    "canonicalVisualSpec": "Crimson/red-skinned royal monarch, ornate gold crown, royal sapphire-blue coat with cream-white fur trim, crimson inner doublet with gold buttons, buckled dark boots, riveted oak-and-iron cylindrical barrel mallet (wooden handle socketed into curved side of barrel, NO star emblem).",
+    "rejectedDriftIdentities": [
+      {
+        "source": "public/assets/aistudio/all26-densecolfix.png (and live HTML DENSE_WOBBLE)",
+        "verdict": "REJECT_IDENTITY_DRIFT",
+        "reason": "Old Penguin mascot with wooden star-emblem mallet."
+      },
+      {
+        "source": "01-EARLY-NEW-BOSSES-CONCEPT.png / 03-LATEST-KING-WOBBLE-HONEY-BEAR-REFERENCE.png",
+        "verdict": "REJECT_IDENTITY_DRIFT",
+        "reason": "Early purple/white jester-hood clown concept."
+      }
+    ],
+    "identityAssets": {
+      "png512": "assets/bosses/wobble/01_identity/king_wobble_identity_authority.png",
+      "facingPair": "assets/bosses/wobble/01_identity/king_wobble_facing_pair.png",
+      "asciiConst": "DENSE_WOBBLE_IDENTITY",
+      "grid": "48x54",
+      "ramp": " .:-=+*#%@",
+      "intendedGameplayHeightPx": 186,
+      "scaleRelativeToSev72Px": 2.58,
+      "generatedBodyHeightPx": 416
+    }
+  },
+  "attacks": [
+    {
+      "assetId": "WOBBLE_A01",
+      "slot": "Attack 1",
+      "excelText": "he runs at you with his hammer and swipes",
+      "attackClass": "MELEE_COLLISION",
+      "telegraph": { "required": true, "type": "LINE", "workbookDefaultFrames": 30, "excelTiming": "NOT_SPECIFIED_IN_EXCEL" },
+      "checkpointStatus": "DEFERRED_TO_SUBSEQUENT_WOBBLE_BATCH"
+    },
+    {
+      "assetId": "WOBBLE_A02",
+      "slot": "Attack 2",
+      "excelText": "he runs at you then spins with the hammer like whirlwind barbarian",
+      "attackClass": "MELEE_COLLISION",
+      "telegraph": { "required": true, "type": "RING", "workbookDefaultFrames": 30, "excelTiming": "NOT_SPECIFIED_IN_EXCEL" },
+      "checkpointStatus": "DEFERRED_TO_SUBSEQUENT_WOBBLE_BATCH"
+    },
+    {
+      "assetId": "WOBBLE_A03",
+      "slot": "Attack 3",
+      "excelText": "he takes his hammer and throws it at you the runs at it and if you get hit by hammer or hitb y him runnin to grab the hammer you get damaged",
+      "attackClass": "PROJECTILE+MELEE",
+      "checkpointStatus": "READY_FOR_CREATOR_REVIEW",
+      "excelFields": {
+        "telegraphRequired": true,
+        "telegraphType": "MULTI (LINE + LINE)",
+        "throwSpeed": "NOT_SPECIFIED_IN_EXCEL",
+        "throwDistancePx": "NOT_SPECIFIED_IN_EXCEL",
+        "rushSpeed": "NOT_SPECIFIED_IN_EXCEL",
+        "windupFrames": "30 (workbook Quick class default — NOT_SPECIFIED_IN_EXCEL)"
+      },
+      "assets": {
+        "bodyFrames": [
+          "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_01_intent.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_02_formation_load.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_03_release_throw.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_04_unarmed_run_a.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_05_unarmed_run_b.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_06_catch_recovery.png"
+        ],
+        "bodyStrip": "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_body_strip.png",
+        "projectileFrames": [
+          "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_01.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_02.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_03.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_04.png"
+        ],
+        "projectileStrip": "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_hammer_proj_strip.png",
+        "telegraphs": [
+          "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_telegraph.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_locked.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_active.png",
+          "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_expired.png"
+        ],
+        "contact": "assets/bosses/wobble/02_a03_hammer_throw/impact/wobble_a03_contact_wood_iron.png",
+        "impact": "assets/bosses/wobble/02_a03_hammer_throw/impact/wobble_a03_impact_debris_shock.png",
+        "socketOverlay": "assets/bosses/wobble/05_sockets/wobble_sockets_a03_overlay.png",
+        "asciiConsts": [
+          "DENSE_WOBBLE_A03_01_INTENT",
+          "DENSE_WOBBLE_A03_02_FORMATION_LOAD",
+          "DENSE_WOBBLE_A03_03_RELEASE_THROW",
+          "DENSE_WOBBLE_A03_04_UNARMED_RUN_A",
+          "DENSE_WOBBLE_A03_05_UNARMED_RUN_B",
+          "DENSE_WOBBLE_A03_06_CATCH_RECOVERY",
+          "DENSE_WOBBLE_A03_PROJ_SPIN_01",
+          "DENSE_WOBBLE_A03_PROJ_SPIN_02",
+          "DENSE_WOBBLE_A03_PROJ_SPIN_03",
+          "DENSE_WOBBLE_A03_PROJ_SPIN_04",
+          "DENSE_WOBBLE_A03_CONTACT",
+          "DENSE_WOBBLE_A03_IMPACT",
+          "DENSE_WOBBLE_A03_TELE_TELEGRAPH",
+          "DENSE_WOBBLE_A03_TELE_ACTIVE"
+        ]
+      }
+    },
+    {
+      "assetId": "WOBBLE_A04",
+      "slot": "Attack 4",
+      "excelText": "he smacks the floor with the hammer and an aoe around him gets knocked back and damaged",
+      "attackClass": "AOE_FIELD",
+      "telegraph": { "required": true, "type": "CIRCLE", "workbookDefaultFrames": 75, "excelTiming": "NOT_SPECIFIED_IN_EXCEL" },
+      "checkpointStatus": "DEFERRED_TO_SUBSEQUENT_WOBBLE_BATCH"
+    },
+    {
+      "assetId": "WOBBLE_A05",
+      "slot": "Signature Attack 1",
+      "excelText": "he takes a purple black tomatoe and throws it at you if you get hit you lose lif but it stays as a joke drop item that dmgs if you pick it up",
+      "attackClass": "PROJECTILE",
+      "telegraph": { "required": true, "type": "CIRCLE", "workbookLockedFrames": 65 },
+      "checkpointStatus": "DEFERRED_TO_SUBSEQUENT_WOBBLE_BATCH"
+    },
+    {
+      "assetId": "WOBBLE_A06",
+      "slot": "Signature Attack 2",
+      "excelText": "he takes his hammer and smacks the ground 3 timex 1 .5 s between each time and 2 circles  so 6 appear around the boss somewhat big circles and it slows ppl and dmgs them if theyre in it so 6 circles but duration of each is 1.5 s so they dissapear quite fast",
+      "attackClass": "AOE_FIELD",
+      "checkpointStatus": "READY_FOR_CREATOR_REVIEW",
+      "excelFields": {
+        "slamCount": 3,
+        "slamIntervalSec": 1.5,
+        "circlesPerSlam": 2,
+        "totalCircles": 6,
+        "circleActiveDurationSec": 1.5,
+        "statusEffect": "damage + slow",
+        "circleRadiusPx": "NOT_SPECIFIED_IN_EXCEL (described as 'somewhat big')",
+        "exactCircleOffsets": "NOT_SPECIFIED_IN_EXCEL (paired ground layout around boss)",
+        "windupFrames": "65 (workbook Sig class locked)"
+      },
+      "assets": {
+        "bodyFrames": [
+          "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_01_hoist_windup.png",
+          "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_02_slam1_strike.png",
+          "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_03_rechamber_1.png",
+          "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_04_slam2_strike.png",
+          "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_05_rechamber_2.png",
+          "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_06_slam3_strike.png",
+          "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_07_recovery.png"
+        ],
+        "bodyStrip": "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_body_strip.png",
+        "telegraphs": [
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_telegraph.png",
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_locked.png",
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_active.png",
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_expired.png",
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_beat1_2circles.png",
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_beat2_4circles.png",
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_beat3_6circles.png",
+          "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_sequence.png"
+        ],
+        "contact": "assets/bosses/wobble/03_a06_three_slam/impact/wobble_a06_contact_slam.png",
+        "impact": "assets/bosses/wobble/03_a06_three_slam/impact/wobble_a06_impact_crackle_debris.png",
+        "socketOverlay": "assets/bosses/wobble/05_sockets/wobble_sockets_a06_overlay.png",
+        "asciiConsts": [
+          "DENSE_WOBBLE_A06_01_HOIST_WINDUP",
+          "DENSE_WOBBLE_A06_02_SLAM1_STRIKE",
+          "DENSE_WOBBLE_A06_03_RECHAMBER_1",
+          "DENSE_WOBBLE_A06_04_SLAM2_STRIKE",
+          "DENSE_WOBBLE_A06_05_RECHAMBER_2",
+          "DENSE_WOBBLE_A06_06_SLAM3_STRIKE",
+          "DENSE_WOBBLE_A06_07_RECOVERY",
+          "DENSE_WOBBLE_A06_CONTACT",
+          "DENSE_WOBBLE_A06_IMPACT",
+          "DENSE_WOBBLE_A06_TELE_6CIRCLES_ACTIVE"
+        ]
+      }
+    },
+    {
+      "assetId": "WOBBLE_A07",
+      "slot": "OHK Attack",
+      "excelText": "he takes a purple tomatoe trhows it up and hits it with his hammer towards you and if youget hit you get killed fast but medium range long windup with telegraph easy to dodge",
+      "attackClass": "PROJECTILE_OHK",
+      "checkpointStatus": "READY_FOR_CREATOR_REVIEW",
+      "excelFields": {
+        "telegraphRequired": true,
+        "telegraphType": "LINE",
+        "rangeBand": "medium range",
+        "lethality": "OHK (one-hit kill)",
+        "projectileCount": 1,
+        "projectileSpeedPxPerFrame": "NOT_SPECIFIED_IN_EXCEL",
+        "exactRangePx": "NOT_SPECIFIED_IN_EXCEL",
+        "windupFrames": "105 (workbook OHK class locked)"
+      },
+      "assets": {
+        "bodyFrames": [
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_01_idle_brace.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_02_produce_tomato.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_03_toss_up.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_04_batting_coil_start.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_05_strike_zone_load.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_06_swing_accel.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_07_bat_tomato_contact.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_08_launch_release.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_09_follow_through.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_10_recovery.png"
+        ],
+        "bodyStrip10Step": "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_body_strip_10step.png",
+        "causalComposite10Step": "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_causal_10step_composite.png",
+        "projectileFrames": [
+          "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_idle_toss.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_trail.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_batted_flight_01.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_batted_flight_02.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_bat_tomato_contact_flash.png"
+        ],
+        "projectileStrip": "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_batted_flight_strip.png",
+        "telegraphs": [
+          "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_telegraph.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_locked.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_active.png",
+          "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_expired.png"
+        ],
+        "contact": "assets/bosses/wobble/04_a07_tomato_finale/impact/wobble_a07_contact_pulp_burst.png",
+        "impact": "assets/bosses/wobble/04_a07_tomato_finale/impact/wobble_a07_result_bruise_splat.png",
+        "socketOverlay": "assets/bosses/wobble/05_sockets/wobble_sockets_a07_overlay.png",
+        "asciiConsts": [
+          "DENSE_WOBBLE_A07_01_IDLE_BRACE",
+          "DENSE_WOBBLE_A07_02_PRODUCE_TOMATO",
+          "DENSE_WOBBLE_A07_03_TOSS_UP",
+          "DENSE_WOBBLE_A07_04_BATTING_COIL_START",
+          "DENSE_WOBBLE_A07_05_STRIKE_ZONE_LOAD",
+          "DENSE_WOBBLE_A07_06_SWING_ACCEL",
+          "DENSE_WOBBLE_A07_07_BAT_TOMATO_CONTACT",
+          "DENSE_WOBBLE_A07_08_LAUNCH_RELEASE",
+          "DENSE_WOBBLE_A07_09_FOLLOW_THROUGH",
+          "DENSE_WOBBLE_A07_10_RECOVERY",
+          "DENSE_WOBBLE_A07_TOMATO_IDLE",
+          "DENSE_WOBBLE_A07_TOMATO_TRAIL",
+          "DENSE_WOBBLE_A07_TOMATO_PROJ_01",
+          "DENSE_WOBBLE_A07_TOMATO_PROJ_02",
+          "DENSE_WOBBLE_A07_CONTACT_FLASH",
+          "DENSE_WOBBLE_A07_PULP_BURST",
+          "DENSE_WOBBLE_A07_SPLAT_RESULT",
+          "DENSE_WOBBLE_A07_TELE_ACTIVE"
+        ]
+      }
+    }
+  ]
+}

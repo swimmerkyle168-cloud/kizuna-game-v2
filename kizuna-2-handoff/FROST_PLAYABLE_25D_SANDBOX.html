@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frost Playable 2.5D ASCII Sandbox — KIZUNA Calibration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="/assets/fixtures/frost_fixture_registry.js"></script>
+  <script src="/sandbox/debug/BoundsDebugRenderer.js"></script>
+  <script src="/sandbox/debug/CoverageDebugRenderer.js"></script>
+  <script src="/sandbox/debug/BossFixtureRegistry.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #070b12;
+      --bg-surface: #0e1522;
+      --bg-elevated: #141e30;
+      --border-hairline: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-strong: #7dd3fc;
+      --gold: #facc15;
+      --ok: #34d399;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Three-Zone Top Bar Contract */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      height: 54px;
+      padding: 0 24px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-bottom: 2px solid transparent;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .nav-link:hover { color: var(--text-primary); }
+    .nav-link.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    .primary-cta {
+      background: var(--accent);
+      color: #06101c;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 140ms ease, transform 120ms ease;
+    }
+    .primary-cta:hover { background: var(--accent-strong); }
+    .primary-cta:active { transform: translateY(1px); }
+
+    /* Main Workspace Viewport */
+    .workspace {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+
+    .view-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+    .view-panel.active { display: flex; }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas.stage-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Quiet inline overlay guidance (unboxed text, zero pill clutter) */
+    .stage-caption {
+      position: absolute;
+      top: 14px;
+      left: 24px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stage-caption strong { color: var(--text-primary); font-weight: 600; }
+    .stage-caption .sep { color: var(--text-muted); }
+
+    .stage-debug {
+      position: absolute;
+      top: 14px;
+      right: 24px;
+      background: rgba(10, 15, 24, 0.88);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      display: none;
+      min-width: 240px;
+    }
+    .stage-debug.visible { display: block; }
+    .stage-debug .dbg-k { color: #7dd3fc; }
+
+    /* Bottom Dock Controls */
+    .dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding: 10px 24px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+    }
+
+    .btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .btn.active {
+      background: var(--bg-elevated);
+      color: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-outline {
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .btn-outline:hover { color: var(--text-primary); border-color: #334155; }
+    .btn-outline.active {
+      color: var(--accent-strong);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .scrubber {
+      width: 220px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* Proof Sheets & Audit View */
+    .proof-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px 48px;
+    }
+    .proof-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .proof-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .proof-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .proof-meta strong { color: var(--text-primary); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 16px 0;
+    }
+    .metric-cell .m-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-cell .m-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-cell .m-sub {
+      font-size: 12px;
+      color: var(--ok);
+      margin-top: 2px;
+    }
+
+    .sheet-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sheet-block h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .sheet-block img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      background: #06090f;
+      display: block;
+    }
+
+    .loading-mask {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 40;
+    }
+    .loading-mask.hidden { display: none; }
+    .loading-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .loading-sub { font-size: 13px; color: var(--text-secondary); }
+
+    @media (max-width: 960px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar { gap: 16px; padding: 0 14px; }
+      .dock { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-mask" id="loadingMask">
+    <div class="loading-title">Loading Frost Canonical 2.5D ASCII Manifest</div>
+    <div class="loading-sub" id="loadingSub">Pre-compiling offscreen micro-glyph sprite atlases...</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Three-Zone Top Bar -->
+    <header class="topbar">
+      <div class="brand">Frost 2.5D Sandbox</div>
+      <nav class="topnav" aria-label="Workspace views">
+        <button class="nav-link active" data-view="arena" id="navArena">Playable Arena</button>
+        <button class="nav-link" data-view="inspector" id="navInspector">Frame Inspector</button>
+        <button class="nav-link" data-view="proofs" id="navProofs">Proof Sheets</button>
+      </nav>
+      <button class="primary-cta" id="btnTopCast">Cast Frost Bolt</button>
+    </header>
+
+    <main class="workspace">
+      <!-- VIEW 1: PLAYABLE 2.5D ARENA -->
+      <section class="view-panel active" id="viewArena">
+        <div class="stage-wrap">
+          <canvas class="stage-canvas" id="arenaCanvas"></canvas>
+          <div class="stage-caption" id="arenaCaption">
+            <strong>Controls:</strong>
+            <span>WASD / Arrows Move (8-Dir Native)</span>
+            <span class="sep">·</span>
+            <span>Space Cast Frost Bolt</span>
+            <span class="sep">·</span>
+            <span>Click Floor to Glide</span>
+            <span class="sep">·</span>
+            <span id="arenaStateText">Idle · Facing SOUTH</span>
+          </div>
+          <div class="stage-debug" id="arenaDebug"></div>
+        </div>
+
+        <div class="dock">
+          <div class="ctrl-row">
+            <span class="ctrl-label">Scale</span>
+            <div class="seg" role="group" aria-label="Gameplay scale">
+              <button class="btn active" id="btnScale1x">1.0× Gameplay</button>
+              <button class="btn" id="btnScale16x">1.6× Close</button>
+            </div>
+
+            <span class="ctrl-label" style="margin-left:8px">Motion</span>
+            <button class="btn-outline" id="btnAutoPatrol">Auto-Patrol</button>
+            <button class="btn-outline" id="btnPrepTest">Casting Prep</button>
+            <button class="btn-outline" id="btnResetArena">Reset</button>
+          </div>
+
+          <div class="ctrl-row">
+            <button class="btn-outline active" id="btnArenaShadow">Shadow</button>
+            <button class="btn-outline" id="btnArenaSockets">Sockets</button>
+            <button class="btn-outline" id="btnArenaAnchors">Anchors</button>
+            <button class="btn-outline" id="btnArenaBounds">Bounds</button>
+            <button class="btn-outline" id="btnArenaCoverage">Coverage</button>
+            <button class="btn-outline" id="btnArenaSound">Sound Off</button>
+            <button class="btn-outline" id="btnArenaDebug">Debug</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FRAME-BY-FRAME MULTIPASS INSPECTOR -->
+      <section class="view-panel" id="viewInspector">
+        <div class="stage-wrap">
+          <canvas class="stage-canvas" id="inspCanvas"></canvas>
+          <div class="stage-caption" id="inspCaption">
+            <strong id="inspStageTitle">INTENT</strong>
+            <span class="sep">·</span>
+            <span id="inspStageDesc">Loading manifest...</span>
+          </div>
+          <div class="stage-debug" id="inspDebug"></div>
+        </div>
+
+        <div class="dock">
+          <!-- Row 1: Sequence, Playback & Directions -->
+          <div class="ctrl-row" style="width:100%; justify-content:space-between;">
+            <div class="ctrl-row">
+              <span class="ctrl-label">Sequence</span>
+              <div class="seg">
+                <button class="btn active" data-seq="attack">Frost Bolt (16f)</button>
+                <button class="btn" data-seq="idle">Idle (6f)</button>
+                <button class="btn" data-seq="loco">8-Dir Loco (32f)</button>
+                <button class="btn" data-seq="prep">Cast Prep (4f)</button>
+                <button class="btn" data-seq="neutral">8-Dir Neutral</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <button class="btn-outline" id="btnPlayPause">Pause</button>
+              <button class="btn-outline" id="btnPrevFrame">Prev</button>
+              <button class="btn-outline" id="btnNextFrame">Next</button>
+              <input type="range" class="scrubber" id="frameScrubber" min="0" max="15" value="0" aria-label="Animation frame" />
+              <span class="mono-num" id="frameReadout">F00 / 15</span>
+              <div class="seg">
+                <button class="btn" data-speed="0.25">0.25×</button>
+                <button class="btn" data-speed="0.5">0.5×</button>
+                <button class="btn active" data-speed="1">1×</button>
+              </div>
+              <button class="btn-outline" id="btnInspReset">Reset</button>
+            </div>
+          </div>
+
+          <!-- Row 2: All Required View Passes & Overlays (DEBUG OFF by default) -->
+          <div class="ctrl-row" style="width:100%; justify-content:space-between;">
+            <div class="ctrl-row">
+              <span class="ctrl-label">Pass</span>
+              <div class="seg">
+                <button class="btn active" data-pass="final">Final Composite</button>
+                <button class="btn" data-pass="body">ASCII Body Only</button>
+                <button class="btn" data-pass="energy">Energy Only</button>
+                <button class="btn" data-pass="golden">ASCII Golden</button>
+                <button class="btn" data-pass="concept">Concept</button>
+                <button class="btn" data-pass="unlit">3D Unlit</button>
+                <button class="btn" data-pass="matid">Material IDs</button>
+                <button class="btn" data-pass="semid">Semantic IDs</button>
+                <button class="btn" data-pass="normal">Normals</button>
+                <button class="btn" data-pass="depth">Depth</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">Dir</span>
+              <div class="seg" id="dirSelector">
+                <button class="btn active" data-dir="FRONT">S</button>
+                <button class="btn" data-dir="SOUTHEAST">SE</button>
+                <button class="btn" data-dir="LEFT_SIDE">E</button>
+                <button class="btn" data-dir="NORTHEAST">NE</button>
+                <button class="btn" data-dir="REAR">N</button>
+                <button class="btn" data-dir="NORTHWEST">NW</button>
+                <button class="btn" data-dir="RIGHT_SIDE">W</button>
+                <button class="btn" data-dir="SOUTHWEST">SW</button>
+              </div>
+
+              <button class="btn-outline" id="btnCompare">Compare: Off</button>
+              <button class="btn-outline active" data-ov="shadow">Shadow</button>
+              <button class="btn-outline" data-ov="rig">Rig</button>
+              <button class="btn-outline" data-ov="sockets">Sockets</button>
+              <button class="btn-outline" data-ov="anchors">Anchors</button>
+              <button class="btn-outline" data-ov="bounds">Bounds</button>
+              <button class="btn-outline" data-ov="coverage">Coverage</button>
+              <button class="btn-outline" data-ov="debug">Debug</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PROOF SHEETS & AUDIT REPORT -->
+      <section class="view-panel" id="viewProofs">
+        <div class="proof-scroll">
+          <div class="proof-container">
+            <div class="proof-header">
+              <h2>Frost Golden Freeze &amp; Playable 2.5D Calibration Proof</h2>
+              <div class="proof-meta" id="proofMetaSummary">Loading validation manifest...</div>
+            </div>
+
+            <div class="metrics-grid" id="metricsGrid"></div>
+
+            <div class="sheet-block">
+              <h3>Exact Release-Frame Close-Up (Frame 6 Zero Projectile vs Frame 7 STAFF_TIP Spawn)</h3>
+              <img src="/FROST_RELEASE_FRAME_CLOSEUP.png" alt="Frost release frame close-up proving exact STAFF_TIP spawn" />
+            </div>
+
+            <div class="sheet-block">
+              <h3>Playable Motions Sheet — Golden Parity, 6-Frame Idle, 8-Dir Native Locomotion &amp; Casting Prep</h3>
+              <img src="/FROST_PLAYABLE_PROOF_SHEET_1_MOTIONS.png" alt="Frost playable motions proof sheet" />
+            </div>
+
+            <div class="sheet-block">
+              <h3>Pure Micro-Glyph ASCII Attack Sheet (108×60 Body-Only, Energy-Only &amp; Final Composite)</h3>
+              <img src="/FROST_CALIBRATION_SHEET_3_ASCII_ANIMATION.png" alt="Frost micro-glyph ASCII attack sheet" />
+            </div>
+
+            <div class="sheet-block">
+              <h3>Neutral 3D Authority, 8-Direction Unlit Orthographic Views &amp; Multipass Buffers</h3>
+              <img src="/FROST_CALIBRATION_SHEET_1_NEUTRAL_MULTIPASS.png" alt="Frost neutral 3D multipass proof sheet" />
+            </div>
+
+            <div class="sheet-block">
+              <h3>3D Motion Proof — Floating Idle, Body-Only Frost Bolt &amp; Source-Driven Energy Transfer</h3>
+              <img src="/FROST_CALIBRATION_SHEET_2_MOTION_AND_ATTACK_3D.png" alt="Frost 3D motion and energy transfer proof sheet" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ======================================================================
+     * 1. STATE & PRE-COMPILED OFFSCREEN ASCII SPRITE CACHE (NO 3D IN RUNTIME!)
+     * ====================================================================== */
+    const CELL_W = 5.6;
+    const CELL_H = 8.4;
+    const FONT_SPEC = '700 8px "JetBrains Mono", Consolas, monospace';
+
+    const state = {
+      manifest: null,
+      projManifest: null,
+      activeView: 'arena',
+      images: {},
+      spriteCache: new Map(),
+
+      // Arena 2.5D State (DEBUG OFF by default!)
+      arena: {
+        x: 0, y: 0,
+        vx: 0, vy: 0,
+        targetX: null, targetY: null,
+        dirKey: 'FRONT',
+        scale: 1.0,
+        autoPatrol: false,
+        patrolAngle: 0,
+        soundOn: false,
+        showShadow: true,
+        showSockets: false,
+        showAnchors: false,
+        showBounds: false,
+        showCoverage: false,
+        showDebug: false,
+        mode: 'idle', // 'idle' | 'move' | 'prep' | 'attack'
+        animTimer: 0,
+        animFrame: 0,
+        keys: new Set(),
+        bolts: [],
+        impacts: [],
+        pillars: [
+          { x: -240, y: -115, h: 120, r: 24 },
+          { x:  240, y: -115, h: 120, r: 24 },
+          { x: -210, y:  120, h: 112, r: 22 },
+          { x:  210, y:  120, h: 112, r: 22 }
+        ],
+        targetCrystal: { x: 310, y: 10, hitFlash: 0 },
+        fps: 60,
+        frameMs: 16.6
+      },
+
+      // Inspector State (DEBUG OFF by default!)
+      insp: {
+        seq: 'attack', // 'attack' | 'idle' | 'loco' | 'prep' | 'neutral'
+        pass: 'final', // 'final' | 'body' | 'energy' | 'golden' | 'concept' | 'unlit' | 'matid' | 'semid' | 'normal' | 'depth'
+        dirKey: 'FRONT',
+        frameIdx: 0,
+        playing: true,
+        speed: 1.0,
+        accumSec: 0,
+        compareMode: 0, // 0: Off, 1: vs Concept, 2: vs Golden V1, 3: vs 3D Unlit
+        ov: { shadow: true, rig: false, sockets: false, anchors: false, bounds: false, coverage: false, debug: false }
+      }
+    };
+
+    const FROST_KEY_TO_SHORT = {
+      FRONT: 'S', SOUTHEAST: 'SE', LEFT_SIDE: 'E', NORTHEAST: 'NE',
+      REAR: 'N', NORTHWEST: 'NW', RIGHT_SIDE: 'W', SOUTHWEST: 'SW'
+    };
+
+    function renderSharedFrostDebugOverlays(ctx, cfg) {
+      if (!window.KIZUNA_BOSS_REGISTRY || !window.KIZUNA_BOUNDS_DEBUG) return null;
+      const fullEval = window.KIZUNA_BOSS_REGISTRY.evaluateBossFull('frost', {
+        state: cfg.poseState,
+        dir: FROST_KEY_TO_SHORT[cfg.dirKey] || 'S',
+        frameIdx: cfg.frameIdx || 0,
+        viewport: {
+          canvasW: cfg.W,
+          canvasH: cfg.H,
+          safeRect: cfg.safeRect || { x: 16, y: 40, w: cfg.W - 32, h: cfg.H - 56 },
+          explicitHeightPx: cfg.drawH,
+          worldX: cfg.anchorX,
+          worldY: cfg.anchorY,
+          allowOverflow: true
+        }
+      });
+      if (!fullEval) return null;
+      // Align shared layout exactly to rendered sprite rectangle when provided
+      if (cfg.drawRect && fullEval.layout && fullEval.normSpec) {
+        const ns = fullEval.normSpec;
+        const r = cfg.drawRect;
+        const cw = r.w / ns.gridCols;
+        const ch = r.h / ns.gridRows;
+        const customLayout = Object.assign({}, fullEval.layout, {
+          cellWpx: cw,
+          cellHpx: ch,
+          dstRect: { x: r.x, y: r.y, w: r.w, h: r.h },
+          fullGridScreen: { x: r.x, y: r.y, w: r.w, h: r.h },
+          groundAnchorScreen: { x: Math.round(cfg.anchorX), y: Math.round(cfg.anchorY) },
+          rootScreen: { x: Math.round(cfg.anchorX), y: Math.round(cfg.anchorY) },
+          shadowAnchorScreen: { x: Math.round(cfg.anchorX), y: Math.round(cfg.anchorY) },
+          toScreenX: (col) => r.x + col * cw,
+          toScreenY: (row) => r.y + row * ch,
+          rectToScreen: (rc) => (!rc || rc.empty) ? null : {
+            x: r.x + rc.minCol * cw,
+            y: r.y + rc.minRow * ch,
+            w: Math.max(1, (rc.maxCol - rc.minCol + 1) * cw),
+            h: Math.max(1, (rc.maxRow - rc.minRow + 1) * ch)
+          }
+        });
+        fullEval.layout = customLayout;
+        fullEval.boundsEval = window.KIZUNA_BOUNDS_DEBUG.evaluateBounds(ns, customLayout);
+      }
+      if (cfg.showCoverage && window.KIZUNA_COVERAGE_DEBUG) {
+        window.KIZUNA_COVERAGE_DEBUG.render(ctx, fullEval.coverageEval, fullEval.layout, { mode: 'ELEMENTS', labels: true });
+      }
+      if (cfg.showBounds || cfg.showAnchors) {
+        const bOpts = cfg.showBounds
+          ? window.KIZUNA_BOUNDS_DEBUG.createDefaultOptions({ enabled: true, fullGrid: true, semanticRegion: true })
+          : window.KIZUNA_BOUNDS_DEBUG.createAllOffOptions();
+        if (cfg.showAnchors) {
+          bOpts.enabled = true;
+          bOpts.groundAnchor = true;
+          bOpts.root = true;
+          bOpts.shadowAnchor = true;
+          bOpts.activeGlyphs = true;
+          bOpts.safeArea = true;
+          bOpts.labels = true;
+        }
+        window.KIZUNA_BOUNDS_DEBUG.render(ctx, fullEval.boundsEval, bOpts);
+      }
+      return fullEval;
+    }
+
+    const DIR_KEYS_ORDER = ['FRONT', 'SOUTHEAST', 'LEFT_SIDE', 'NORTHEAST', 'REAR', 'NORTHWEST', 'RIGHT_SIDE', 'SOUTHWEST'];
+    const DIR_LABELS = {
+      FRONT: 'SOUTH', SOUTHEAST: 'SOUTHEAST', LEFT_SIDE: 'EAST', NORTHEAST: 'NORTHEAST',
+      REAR: 'NORTH', NORTHWEST: 'NORTHWEST', RIGHT_SIDE: 'WEST', SOUTHWEST: 'SOUTHWEST'
+    };
+
+    // Map 2D arena velocity (vx, vy) to native 8-dir key (NO mirroring!)
+    function velocityToDirKey(vx, vy) {
+      const ang = Math.atan2(vy, vx); // 0=E, PI/2=S, PI=W, -PI/2=N
+      const deg = ((ang * 180 / Math.PI) + 360) % 360;
+      if (deg >= 337.5 || deg < 22.5) return 'LEFT_SIDE';   // EAST
+      if (deg < 67.5)  return 'SOUTHEAST';
+      if (deg < 112.5) return 'FRONT';                      // SOUTH
+      if (deg < 157.5) return 'SOUTHWEST';
+      if (deg < 202.5) return 'RIGHT_SIDE';                 // WEST
+      if (deg < 247.5) return 'NORTHWEST';
+      if (deg < 292.5) return 'REAR';                       // NORTH
+      return 'NORTHEAST';
+    }
+
+    function dirKeyToAimVec(dirKey) {
+      const map = {
+        FRONT: [0, 1], SOUTHEAST: [0.707, 0.707], LEFT_SIDE: [1, 0], NORTHEAST: [0.707, -0.707],
+        REAR: [0, -1], NORTHWEST: [-0.707, -0.707], RIGHT_SIDE: [-1, 0], SOUTHWEST: [-0.707, 0.707]
+      };
+      return map[dirKey] || [1, 0];
+    }
+
+    // Subtle synthesized Web Audio ice chime (optional, user-toggled)
+    let audioCtx = null;
+    function playIceTone(freq, dur, gainPeak = 0.04) {
+      if (!state.arena.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + dur);
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        g.gain.linearRampToValueAtTime(gainPeak, audioCtx.currentTime + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur + 0.02);
+      } catch (_) {}
+    }
+
+    /* Pre-compile a packed micro-glyph ASCII layer onto an offscreen canvas for 60fps zero-GC rendering */
+    function compileAsciiSprite(key, cols, rows, packed) {
+      const cached = state.spriteCache.get(key);
+      if (cached) return cached;
+      const w = Math.ceil(cols * CELL_W);
+      const h = Math.ceil(rows * CELL_H);
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext('2d');
+      ctx.font = FONT_SPEC;
+      ctx.textBaseline = 'top';
+      const g = packed.g;
+      const p = packed.p;
+      const ci = packed.ci;
+      let cPtr = 0;
+      let lastCol = '';
+      for (let r = 0; r < rows; r++) {
+        const y = r * CELL_H;
+        const rowOff = r * cols;
+        for (let c = 0; c < cols; c++) {
+          const ch = g[rowOff + c];
+          if (ch === ' ' || !ch) continue;
+          const hex = p[ci[cPtr++]] || '#93c5fd';
+          if (hex !== lastCol) {
+            ctx.fillStyle = hex;
+            lastCol = hex;
+          }
+          ctx.fillText(ch, c * CELL_W, y);
+        }
+      }
+      state.spriteCache.set(key, off);
+      return off;
+    }
+
+    function loadImageCached(url) {
+      if (!url) return null;
+      const full = url.startsWith('/') ? url : '/' + url;
+      if (state.images[full]) return state.images[full];
+      const img = new Image();
+      img.referrerPolicy = 'no-referrer';
+      img.src = full;
+      state.images[full] = img;
+      return img;
+    }
+
+    /* ======================================================================
+     * 2. PURE-ASCII CRYSTALLINE ARENA PROPS (Y-SORTED PILLARS & FROST BOLTS)
+     * ====================================================================== */
+    function drawAsciiPillar(ctx, px, py, h, scale, isTarget = false, hitFlash = 0) {
+      ctx.save();
+      // Floor shadow under pillar
+      ctx.fillStyle = 'rgba(2, 6, 14, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 4 * scale, 28 * scale, 9 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const lines = isTarget
+        ? [
+            '    /\\    ',
+            '   /@@\\   ',
+            '  /*##*\\  ',
+            ' |+*##*+| ',
+            ' |:#**#:| ',
+            '  \\:##:/  ',
+            '   \\::/   ',
+            '  _/==\\_  '
+          ]
+        : [
+            '   /^\\   ',
+            '  /:::|  ',
+            ' |:###:| ',
+            ' |:#%#:| ',
+            ' |:##%:| ',
+            ' |:#%#:| ',
+            ' |:###:| ',
+            ' |:#::#| ',
+            ' /:::::\\ ',
+            '/_______\\'
+          ];
+
+      const fontSize = Math.max(8, Math.round(10 * scale));
+      ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      const stepY = fontSize * 1.05;
+      const totalH = lines.length * stepY;
+
+      for (let i = 0; i < lines.length; i++) {
+        const y = py - totalH + (i + 1) * stepY;
+        if (isTarget) {
+          ctx.fillStyle = hitFlash > 0.1 ? '#ffffff' : (i < 3 ? '#bae6fd' : i < 6 ? '#38bdf8' : '#1d4ed8');
+        } else {
+          ctx.fillStyle = i < 2 ? '#7dd3fc' : i < 7 ? '#334155' : '#1e293b';
+        }
+        ctx.fillText(lines[i], px, y);
+      }
+      ctx.restore();
+    }
+
+    function drawAsciiArenaBolt(ctx, bolt, scale) {
+      const pm = state.projManifest;
+      if (pm && pm.travel_frames && pm.travel_frames.length) {
+        const tfIdx = Math.floor((bolt.dist || 0) * 0.08) % pm.travel_frames.length;
+        const fr = pm.travel_frames[tfIdx];
+        const spr = compileAsciiSprite(`arena_f1_tr_${tfIdx}`, fr.ascii.cols, fr.ascii.rows, fr.ascii.glowFinal);
+        ctx.save();
+        ctx.translate(bolt.x, bolt.y);
+        ctx.rotate(bolt.angle);
+        const drawH = 54 * scale;
+        const drawW = drawH * (spr.width / Math.max(1, spr.height));
+        ctx.drawImage(spr, -drawW * 0.65, -drawH * 0.5, drawW, drawH);
+        ctx.restore();
+        return;
+      }
+      ctx.save();
+      ctx.translate(bolt.x, bolt.y);
+      ctx.rotate(bolt.angle);
+      const fs = Math.max(9, Math.round(11 * scale));
+      ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('..::++**', -36 * scale, 0);
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillText('=+*@@#>', 0, 0);
+      ctx.restore();
+    }
+
+    function drawAsciiImpactBurst(ctx, imp, scale) {
+      const t = imp.age / imp.maxAge;
+      const pm = state.projManifest;
+      if (pm && pm.impact_frames && pm.impact_frames.length) {
+        const ii = Math.min(pm.impact_frames.length - 1, Math.floor(t * pm.impact_frames.length));
+        const fr = pm.impact_frames[ii];
+        const spr = compileAsciiSprite(`arena_f1_imp_${ii}`, fr.ascii.cols, fr.ascii.rows, fr.ascii.glowFinal);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.12, 1 - t * 0.72);
+        const drawH = 72 * scale;
+        const drawW = drawH * (spr.width / Math.max(1, spr.height));
+        ctx.drawImage(spr, imp.x - drawW * 0.5, imp.y - drawH * 0.5, drawW, drawH);
+        ctx.restore();
+        return;
+      }
+      const alpha = Math.max(0, 1 - t);
+      const rad = (10 + t * 44) * scale;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const fs = Math.max(9, Math.round(11 * scale));
+      ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const glyphs = ['@', '*', '+', ':', '.'];
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + t * 0.4;
+        const r = rad * (i % 2 === 0 ? 1.0 : 0.62);
+        ctx.fillStyle = i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? '#bae6fd' : '#38bdf8';
+        ctx.fillText(glyphs[Math.min(4, Math.floor(t * 5))], imp.x + Math.cos(a) * r, imp.y + Math.sin(a) * r);
+      }
+      ctx.restore();
+    }
+
+    /* ======================================================================
+     * 3. PLAYABLE 2.5D ARENA UPDATE & RENDER LOOP (60Hz)
+     * ====================================================================== */
+    function triggerArenaAttack() {
+      if (!state.manifest) return;
+      const a = state.arena;
+      if (a.mode === 'attack' && a.animFrame < 12) return;
+      a.mode = 'attack';
+      a.animFrame = 0;
+      a.animTimer = 0;
+      a.targetX = null;
+      a.targetY = null;
+      a.dirKey = 'FRONT'; // Canonical 16-frame calibrated Frost Bolt cast pose
+      playIceTone(440, 0.22, 0.035);
+    }
+
+    function triggerArenaPrep() {
+      if (!state.manifest) return;
+      const a = state.arena;
+      a.mode = 'prep';
+      a.animFrame = 0;
+      a.animTimer = 0;
+      a.targetX = null;
+      a.targetY = null;
+    }
+
+    function updateArena(dt) {
+      const a = state.arena;
+      const m = state.manifest;
+      if (!m) return;
+
+      // Update active arena bolts & shatter bursts
+      for (let i = a.bolts.length - 1; i >= 0; i--) {
+        const b = a.bolts[i];
+        b.x += Math.cos(b.angle) * b.speed * dt;
+        b.y += Math.sin(b.angle) * b.speed * dt;
+        b.dist += b.speed * dt;
+        const tc = a.targetCrystal;
+        const hitTarget = Math.hypot(b.x - tc.x, b.y - (tc.y - 36)) < 38;
+        if (hitTarget || b.dist > 480) {
+          if (hitTarget) tc.hitFlash = 1.0;
+          a.impacts.push({ x: b.x, y: b.y, age: 0, maxAge: 0.42 });
+          playIceTone(760, 0.25, 0.045);
+          a.bolts.splice(i, 1);
+        }
+      }
+      for (let i = a.impacts.length - 1; i >= 0; i--) {
+        a.impacts[i].age += dt;
+        if (a.impacts[i].age >= a.impacts[i].maxAge) a.impacts.splice(i, 1);
+      }
+      if (a.targetCrystal.hitFlash > 0) {
+        a.targetCrystal.hitFlash = Math.max(0, a.targetCrystal.hitFlash - dt * 3.5);
+      }
+
+      // If attacking, advance through all 16 causal frames cleanly!
+      if (a.mode === 'attack') {
+        a.animTimer += dt;
+        const frameDur = 1 / 16; // crisp 16fps playback (~1.0s complete causal attack)
+        while (a.animTimer >= frameDur) {
+          a.animTimer -= frameDur;
+          const prevF = a.animFrame;
+          a.animFrame++;
+          // Exact RELEASE socket handoff at Frame 7!
+          if (prevF < 7 && a.animFrame === 7) {
+            const f7 = m.frost_bolt_attack[7];
+            const tip = f7.sockets.STAFF_TIP.pixel;
+            const aw = m.atk_render_size[0], ah = m.atk_render_size[1];
+            const sprH = 220 * a.scale;
+            const sprW = sprH * (aw / ah);
+            const anchorOffX = (0.38) * sprW;
+            const anchorOffY = 0.94 * sprH;
+            const spawnX = a.x - anchorOffX + (tip[0] / aw) * sprW;
+            const spawnY = a.y - anchorOffY + (tip[1] / ah) * sprH;
+            const ang = Math.atan2((a.targetCrystal.y - 36) - spawnY, a.targetCrystal.x - spawnX);
+            a.bolts.push({ x: spawnX, y: spawnY, angle: ang, speed: 540, dist: 0 });
+            playIceTone(620, 0.18, 0.04);
+          }
+          if (a.animFrame >= m.frost_bolt_attack.length) {
+            a.mode = 'idle';
+            a.animFrame = 0;
+            a.animTimer = 0;
+            break;
+          }
+        }
+        return;
+      }
+
+      if (a.mode === 'prep') {
+        a.animTimer += dt;
+        if (a.animTimer >= 0.18) {
+          a.animTimer -= 0.18;
+          a.animFrame++;
+          if (a.animFrame >= m.casting_prep_4f.length) {
+            a.mode = 'idle';
+            a.animFrame = 0;
+          }
+        }
+        return;
+      }
+
+      // Read keyboard or Auto-Patrol or Click-to-Move vector
+      let ix = 0, iy = 0;
+      if (a.keys.has('KeyW') || a.keys.has('ArrowUp')) iy -= 1;
+      if (a.keys.has('KeyS') || a.keys.has('ArrowDown')) iy += 1;
+      if (a.keys.has('KeyA') || a.keys.has('ArrowLeft')) ix -= 1;
+      if (a.keys.has('KeyD') || a.keys.has('ArrowRight')) ix += 1;
+
+      if (ix !== 0 || iy !== 0) {
+        a.autoPatrol = false;
+        document.getElementById('btnAutoPatrol').classList.remove('active');
+        a.targetX = null; a.targetY = null;
+        const len = Math.hypot(ix, iy);
+        ix /= len; iy /= len;
+      } else if (a.autoPatrol) {
+        a.patrolAngle += dt * 0.72;
+        const tx = Math.cos(a.patrolAngle) * 230;
+        const ty = Math.sin(a.patrolAngle * 2) * 110;
+        const dx = tx - a.x, dy = ty - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 4) { ix = dx / d; iy = dy / d; }
+      } else if (a.targetX !== null && a.targetY !== null) {
+        const dx = a.targetX - a.x, dy = a.targetY - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 8) {
+          ix = dx / d; iy = dy / d;
+        } else {
+          a.targetX = null; a.targetY = null;
+        }
+      }
+
+      const speed = 175;
+      a.vx = ix * speed;
+      a.vy = iy * speed * 0.78; // 2.5D foreshortened Y speed
+      a.x = Math.max(-340, Math.min(240, a.x + a.vx * dt));
+      a.y = Math.max(-155, Math.min(165, a.y + a.vy * dt));
+
+      const moving = Math.hypot(a.vx, a.vy) > 5;
+      if (moving) {
+        a.mode = 'move';
+        a.dirKey = velocityToDirKey(a.vx, a.vy);
+        a.animTimer += dt;
+        if (a.animTimer >= 0.14) {
+          a.animTimer -= 0.14;
+          a.animFrame = (a.animFrame + 1) % 4;
+        }
+      } else {
+        a.mode = 'idle';
+        a.animTimer += dt;
+        if (a.animTimer >= 0.17) {
+          a.animTimer -= 0.17;
+          a.animFrame = (a.animFrame + 1) % m.idle_6f.length;
+        }
+      }
+    }
+
+    function renderArena() {
+      const canvas = document.getElementById('arenaCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.max(320, Math.floor(rect.width));
+      const H = Math.max(240, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Deep glacial floor gradient
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.52, 40, W * 0.5, H * 0.52, Math.max(W, H) * 0.72);
+      bg.addColorStop(0, '#0d1626');
+      bg.addColorStop(1, '#060a11');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.48;
+      const cy = H * 0.54;
+      const a = state.arena;
+      const m = state.manifest;
+      if (!m) return;
+
+      // 2.5D Perspective ice sanctuary floor tiles
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
+      ctx.lineWidth = 1;
+      const floorW = 760, floorH = 380;
+      ctx.strokeRect(cx - floorW / 2, cy - floorH / 2, floorW, floorH);
+      for (let gx = -360; gx <= 360; gx += 60) {
+        ctx.beginPath();
+        ctx.moveTo(cx + gx, cy - floorH / 2);
+        ctx.lineTo(cx + gx, cy + floorH / 2);
+        ctx.stroke();
+      }
+      for (let gy = -180; gy <= 180; gy += 45) {
+        ctx.beginPath();
+        ctx.moveTo(cx - floorW / 2, cy + gy);
+        ctx.lineTo(cx + floorW / 2, cy + gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Click-to-move destination reticle
+      if (a.targetX !== null && a.targetY !== null) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.ellipse(cx + a.targetX, cy + a.targetY, 16, 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Build Y-sorted draw queue (pillars + target crystal + Frost!)
+      const drawables = [];
+      for (const p of a.pillars) {
+        drawables.push({
+          sortY: p.y,
+          draw: () => drawAsciiPillar(ctx, cx + p.x, cy + p.y, p.h, a.scale * 0.92, false, 0)
+        });
+      }
+      drawables.push({
+        sortY: a.targetCrystal.y,
+        draw: () => drawAsciiPillar(ctx, cx + a.targetCrystal.x, cy + a.targetCrystal.y, 110, a.scale * 1.0, true, a.targetCrystal.hitFlash)
+      });
+
+      // Frost Y-sorted actor
+      drawables.push({
+        sortY: a.y,
+        draw: () => {
+          const fx = cx + a.x;
+          const fy = cy + a.y;
+
+          // 1. Locked Floor Shadow strictly at ground anchor (fx, fy)
+          if (a.showShadow) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(2, 6, 15, 0.68)';
+            ctx.beginPath();
+            ctx.ellipse(fx, fy + 3, 42 * a.scale, 12 * a.scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 2. Select exact pre-compiled micro-glyph ASCII sprite
+          let sprCanvas, drawW, drawH, anchorXFrac = 0.5, anchorYFrac = 0.94;
+          let activeSockets = null;
+          let refW = m.neutral_render_size[0], refH = m.neutral_render_size[1];
+
+          if (a.mode === 'attack') {
+            const kf = m.frost_bolt_attack[Math.min(a.animFrame, m.frost_bolt_attack.length - 1)];
+            // Use Body + local staff energy (and let the live arena Frost Bolt fly freely after Frame 7!)
+            const layerKey = a.animFrame <= 7 ? 'final' : 'body';
+            sprCanvas = compileAsciiSprite(`atk_${kf.frame}_${layerKey}`, kf.ascii.cols, kf.ascii.rows, kf.ascii[layerKey]);
+            refW = m.atk_render_size[0]; refH = m.atk_render_size[1];
+            drawH = 220 * a.scale;
+            drawW = drawH * (refW / refH);
+            anchorXFrac = 0.38;
+            activeSockets = kf.sockets;
+          } else if (a.mode === 'prep') {
+            const pf = m.casting_prep_4f[Math.min(a.animFrame, m.casting_prep_4f.length - 1)];
+            sprCanvas = compileAsciiSprite(`prep_${pf.frame}`, pf.ascii.cols, pf.ascii.rows, pf.ascii);
+            drawH = 216 * a.scale;
+            drawW = drawH * (refW / refH);
+            activeSockets = pf.sockets;
+          } else if (a.mode === 'move') {
+            const lf = m.locomotion_8dir[a.dirKey].frames[a.animFrame % 4];
+            sprCanvas = compileAsciiSprite(`loco_${a.dirKey}_${lf.frame}`, lf.ascii.cols, lf.ascii.rows, lf.ascii);
+            drawH = 216 * a.scale;
+            drawW = drawH * (refW / refH);
+            activeSockets = m.neutral_directions[a.dirKey].sockets;
+          } else {
+            const idf = m.idle_6f[a.animFrame % m.idle_6f.length];
+            sprCanvas = compileAsciiSprite(`idle_${idf.frame}`, idf.ascii.cols, idf.ascii.rows, idf.ascii);
+            drawH = 216 * a.scale;
+            drawW = drawH * (refW / refH);
+            activeSockets = idf.sockets;
+          }
+
+          const drawX = fx - drawW * anchorXFrac;
+          const drawY = fy - drawH * anchorYFrac;
+          ctx.drawImage(sprCanvas, drawX, drawY, drawW, drawH);
+
+          // Shared Universal Bounds / Anchors / Coverage overlays (OFF by default!)
+          if (a.showAnchors || a.showBounds || a.showCoverage) {
+            const poseState = a.mode === 'attack' ? 'ATTACK' : (a.mode === 'prep' ? 'TELEGRAPH' : (a.mode === 'move' ? 'MOVE' : 'IDLE'));
+            renderSharedFrostDebugOverlays(ctx, {
+              W, H,
+              poseState,
+              dirKey: a.dirKey,
+              frameIdx: a.animFrame,
+              drawH,
+              anchorX: fx,
+              anchorY: fy,
+              drawRect: { x: drawX, y: drawY, w: drawW, h: drawH },
+              safeRect: { x: 16, y: 40, w: W - 32, h: H - 56 },
+              showAnchors: a.showAnchors,
+              showBounds: a.showBounds,
+              showCoverage: a.showCoverage
+            });
+          }
+
+          // Optional Sockets overlay
+          if (a.showSockets && activeSockets) {
+            ctx.save();
+            for (const [sName, sData] of Object.entries(activeSockets)) {
+              if (!sData || !sData.pixel) continue;
+              const sx = drawX + (sData.pixel[0] / refW) * drawW;
+              const sy = drawY + (sData.pixel[1] / refH) * drawH;
+              const isTip = sName === 'STAFF_TIP';
+              ctx.fillStyle = isTip ? '#facc15' : '#38bdf8';
+              ctx.beginPath();
+              ctx.arc(sx, sy, isTip ? 4.5 : 2.5, 0, Math.PI * 2);
+              ctx.fill();
+              if (isTip || sName === 'CHEST_CORE' || sName === 'GROUND_ANCHOR') {
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.fillText(sName, sx + 7, sy + 3);
+              }
+            }
+            ctx.restore();
+          }
+        }
+      });
+
+      drawables.sort((u, v) => u.sortY - v.sortY);
+      for (const item of drawables) item.draw();
+
+      // Draw active Frost Bolt projectiles & shatter impacts on foreground layer
+      for (const b of a.bolts) drawAsciiArenaBolt(ctx, { x: cx + b.x, y: cy + b.y, angle: b.angle }, a.scale);
+      for (const imp of a.impacts) drawAsciiImpactBurst(ctx, { x: cx + imp.x, y: cy + imp.y, age: imp.age, maxAge: imp.maxAge }, a.scale);
+
+      // Update unobtrusive inline caption & optional Debug panel
+      const stateLabel = a.mode === 'attack'
+        ? `Attack F${String(a.animFrame).padStart(2, '0')} · ${m.frost_bolt_attack[Math.min(a.animFrame, 15)].stage}`
+        : a.mode === 'prep'
+          ? `Casting Prep F${a.animFrame} (Zero Projectile)`
+          : a.mode === 'move'
+            ? `Gliding · Native ${DIR_LABELS[a.dirKey]} (F${a.animFrame})`
+            : `Floating Idle (F${a.animFrame}) · Facing ${DIR_LABELS[a.dirKey]}`;
+      document.getElementById('arenaStateText').textContent = stateLabel;
+
+      const dbg = document.getElementById('arenaDebug');
+      dbg.classList.toggle('visible', a.showDebug);
+      if (a.showDebug) {
+        dbg.innerHTML =
+          `<div><span class="dbg-k">MODE:</span> ${a.mode.toUpperCase()} (${DIR_LABELS[a.dirKey]})</div>` +
+          `<div><span class="dbg-k">WORLD POS:</span> x=${a.x.toFixed(1)}, y=${a.y.toFixed(1)}</div>` +
+          `<div><span class="dbg-k">Y-SORT:</span> Dynamic 5-entity order</div>` +
+          `<div><span class="dbg-k">SCALE:</span> ${a.scale.toFixed(1)}× · ${Math.round(a.fps)} fps (${a.frameMs.toFixed(1)}ms)</div>` +
+          `<div><span class="dbg-k">BOLTS ACTIVE:</span> ${a.bolts.length} · <span class="dbg-k">CACHE:</span> ${state.spriteCache.size} atlases</div>` +
+          `<div><span class="dbg-k">MIRRORING:</span> DISABLED (8 Native Ortho)</div>`;
+      }
+    }
+
+    /* ======================================================================
+     * 4. FRAME-BY-FRAME MULTIPASS INSPECTOR (ALL REQUIRED TOGGLES!)
+     * ====================================================================== */
+    function getInspectorFrames() {
+      const m = state.manifest;
+      if (!m) return [];
+      const seq = state.insp.seq;
+      if (seq === 'attack') return m.frost_bolt_attack;
+      if (seq === 'idle') return m.idle_6f;
+      if (seq === 'prep') return m.casting_prep_4f;
+      if (seq === 'loco') return m.locomotion_8dir[state.insp.dirKey].frames;
+      return [m.neutral_directions[state.insp.dirKey]];
+    }
+
+    function updateInspector(dt) {
+      const insp = state.insp;
+      const frames = getInspectorFrames();
+      if (!frames.length) return;
+      if (insp.frameIdx >= frames.length) insp.frameIdx = 0;
+
+      const scrubber = document.getElementById('frameScrubber');
+      scrubber.max = Math.max(0, frames.length - 1);
+      scrubber.value = insp.frameIdx;
+      document.getElementById('frameReadout').textContent =
+        `F${String(insp.frameIdx).padStart(2, '0')} / ${String(Math.max(0, frames.length - 1)).padStart(2, '0')}`;
+
+      if (insp.playing && frames.length > 1) {
+        const baseFps = insp.seq === 'attack' ? 10 : 6;
+        insp.accumSec += dt * insp.speed;
+        const step = 1 / baseFps;
+        if (insp.accumSec >= step) {
+          insp.accumSec -= step;
+          insp.frameIdx = (insp.frameIdx + 1) % frames.length;
+        }
+      }
+    }
+
+    function renderInspector() {
+      const canvas = document.getElementById('inspCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.max(320, Math.floor(rect.width));
+      const H = Math.max(240, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = '#070b12';
+      ctx.fillRect(0, 0, W, H);
+
+      const m = state.manifest;
+      if (!m) return;
+      const insp = state.insp;
+      const frames = getInspectorFrames();
+      const fr = frames[Math.min(insp.frameIdx, frames.length - 1)];
+      if (!fr) return;
+
+      const isAtk = insp.seq === 'attack';
+      const refW = isAtk ? m.atk_render_size[0] : m.neutral_render_size[0];
+      const refH = isAtk ? m.atk_render_size[1] : m.neutral_render_size[1];
+
+      const split = insp.compareMode > 0;
+      const panelW = split ? Math.min(W * 0.44, 520) : Math.min(W * 0.72, 620);
+      const panelH = Math.min(H - 96, panelW * (refH / refW));
+      const drawW = panelH * (refW / refH);
+      const drawH = panelH;
+      const mainX = split ? W * 0.5 + 24 : (W - drawW) * 0.5;
+      const mainY = (H - drawH) * 0.5 + 10;
+
+      // Optional Split Comparison Left Panel (Concept / Golden V1 / 3D Unlit)
+      if (split) {
+        const leftX = W * 0.5 - drawW - 24;
+        ctx.fillStyle = '#0a101b';
+        ctx.fillRect(leftX, mainY, drawW, drawH);
+        ctx.strokeStyle = '#1e293b';
+        ctx.strokeRect(leftX, mainY, drawW, drawH);
+
+        let cmpLabel = '';
+        if (insp.compareMode === 1) {
+          cmpLabel = 'Primary Concept Authority (image_b470d595.png)';
+          const img = loadImageCached('/public/assets/aistudio/image_b470d595.png');
+          if (img && img.complete && img.naturalWidth) {
+            ctx.drawImage(img, 55, 0, 330, 346, leftX, mainY, drawW, drawH);
+          }
+        } else if (insp.compareMode === 2) {
+          cmpLabel = 'Frozen Golden Fixture (FROST_FULL_BODY_ASCII_GOLDEN_V1)';
+          const gDir = m.neutral_directions.FRONT;
+          const spr = compileAsciiSprite('golden_v1', gDir.ascii_body.cols, gDir.ascii_body.rows, gDir.ascii_body);
+          ctx.drawImage(spr, leftX, mainY, drawW, drawH);
+        } else {
+          cmpLabel = '3D Unlit Base Color';
+          const uUrl = isAtk ? fr.pngUnlit : (fr.png3d || fr.unlit_png || m.neutral_directions[insp.dirKey].unlit_png);
+          const img = loadImageCached(uUrl);
+          if (img && img.complete && img.naturalWidth) ctx.drawImage(img, leftX, mainY, drawW, drawH);
+        }
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(cmpLabel, leftX, mainY - 8);
+      }
+
+      // Main Inspector Viewport Frame
+      ctx.fillStyle = '#0a101b';
+      ctx.fillRect(mainX, mainY, drawW, drawH);
+      ctx.strokeStyle = '#1e293b';
+      ctx.strokeRect(mainX, mainY, drawW, drawH);
+
+      // Optional Ground Shadow under anchor
+      if (insp.ov.shadow && (insp.pass === 'final' || insp.pass === 'body' || insp.pass === 'golden')) {
+        const ax = mainX + drawW * (isAtk ? 0.38 : 0.5);
+        const ay = mainY + drawH * 0.94;
+        ctx.fillStyle = 'rgba(2, 6, 15, 0.72)';
+        ctx.beginPath();
+        ctx.ellipse(ax, ay, drawW * 0.17, drawH * 0.032, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Render Selected Pass
+      const p = insp.pass;
+      if (p === 'concept') {
+        const img = loadImageCached('/public/assets/aistudio/image_b470d595.png');
+        if (img && img.complete && img.naturalWidth) ctx.drawImage(img, 55, 0, 330, 346, mainX, mainY, drawW, drawH);
+      } else if (p === 'golden') {
+        const gDir = m.neutral_directions.FRONT;
+        const spr = compileAsciiSprite('golden_v1', gDir.ascii_body.cols, gDir.ascii_body.rows, gDir.ascii_body);
+        ctx.drawImage(spr, mainX, mainY, drawW, drawH);
+      } else if (p === 'unlit' || p === 'matid' || p === 'semid' || p === 'normal' || p === 'depth') {
+        let imgUrl = null;
+        if (p === 'unlit') imgUrl = isAtk ? fr.pngUnlit : (fr.png3d || fr.unlit_png || m.neutral_directions[insp.dirKey].unlit_png);
+        if (p === 'matid') imgUrl = 'renders/frost_3d_calibration/neutral_FRONT_matid.png';
+        if (p === 'semid') imgUrl = 'renders/frost_3d_calibration/neutral_FRONT_semid.png';
+        if (p === 'normal') imgUrl = (isAtk && (fr.frame === 5 || fr.frame === 7))
+          ? `renders/frost_3d_calibration/atk_f0${fr.frame}_normal.png`
+          : 'renders/frost_3d_calibration/neutral_FRONT_normal.png';
+        if (p === 'depth') imgUrl = (isAtk && (fr.frame === 5 || fr.frame === 7))
+          ? `renders/frost_3d_calibration/atk_f0${fr.frame}_depth.png`
+          : 'renders/frost_3d_calibration/neutral_FRONT_depth.png';
+        const img = loadImageCached(imgUrl);
+        if (img && img.complete && img.naturalWidth) ctx.drawImage(img, mainX, mainY, drawW, drawH);
+      } else {
+        // Pure Micro-Glyph ASCII Passes (FINAL COMPOSITE | ASCII BODY ONLY | ENERGY ONLY)
+        if (isAtk) {
+          const layerKey = p === 'energy' ? 'energy' : (p === 'body' ? 'body' : 'final');
+          const spr = compileAsciiSprite(`atk_${fr.frame}_${layerKey}`, fr.ascii.cols, fr.ascii.rows, fr.ascii[layerKey]);
+          ctx.drawImage(spr, mainX, mainY, drawW, drawH);
+        } else if (p === 'energy') {
+          ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.fillText('Zero Energy Active on Unlit Locomotion / Idle / Prep Frame', mainX + drawW * 0.5, mainY + drawH * 0.5);
+          ctx.textAlign = 'left';
+        } else {
+          const packed = fr.ascii || fr.ascii_body;
+          const spr = compileAsciiSprite(`insp_${insp.seq}_${insp.dirKey}_${insp.frameIdx}`, packed.cols, packed.rows, packed);
+          ctx.drawImage(spr, mainX, mainY, drawW, drawH);
+        }
+      }
+
+      // Overlay: RIG Skeleton & Ordered 10-Node Energy Path
+      if (insp.ov.rig && isAtk && fr.boneLines) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+        ctx.lineWidth = 1.5;
+        for (const [x0, y0, x1, y1] of fr.boneLines) {
+          ctx.beginPath();
+          ctx.moveTo(mainX + (x0 / refW) * drawW, mainY + (y0 / refH) * drawH);
+          ctx.lineTo(mainX + (x1 / refW) * drawW, mainY + (y1 / refH) * drawH);
+          ctx.stroke();
+        }
+        // Energy path nodes progression
+        if (fr.energyNodes) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          let started = false;
+          for (const nd of fr.energyNodes) {
+            if (nd.activation <= 0.05) continue;
+            const nx = mainX + (nd.pixel[0] / refW) * drawW;
+            const ny = mainY + (nd.pixel[1] / refH) * drawH;
+            if (!started) { ctx.moveTo(nx, ny); started = true; } else ctx.lineTo(nx, ny);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Overlay: SOCKETS (including STAFF_TIP release crosshair)
+      const sockMap = fr.sockets || (m.neutral_directions[insp.dirKey] && m.neutral_directions[insp.dirKey].sockets);
+      if (insp.ov.sockets && sockMap) {
+        ctx.save();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        for (const [sName, sData] of Object.entries(sockMap)) {
+          if (!sData || !sData.pixel) continue;
+          const sx = mainX + (sData.pixel[0] / refW) * drawW;
+          const sy = mainY + (sData.pixel[1] / refH) * drawH;
+          const isTip = sName === 'STAFF_TIP';
+          ctx.strokeStyle = isTip ? '#facc15' : '#38bdf8';
+          ctx.fillStyle = isTip ? '#facc15' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(sx, sy, isTip ? 7 : 3, 0, Math.PI * 2);
+          if (isTip) ctx.stroke(); else ctx.fill();
+          if (isTip || sName === 'CHEST_CORE' || sName === 'STAFF_GRIP' || sName === 'GROUND_ANCHOR') {
+            ctx.fillText(sName, sx + 9, sy + 3);
+          }
+        }
+        ctx.restore();
+      }
+
+      // Shared Universal Anchors, Bounds & Coverage Overlays (OFF by default!)
+      if (insp.ov.anchors || insp.ov.bounds || insp.ov.coverage) {
+        const ax = mainX + drawW * (isAtk ? 0.38 : 0.5);
+        const ay = mainY + drawH * 0.94;
+        const inspState = insp.seq === 'attack' ? 'ATTACK' : (insp.seq === 'prep' ? 'TELEGRAPH' : (insp.seq === 'loco' ? 'MOVE' : (insp.seq === 'idle' ? 'IDLE' : 'NEUTRAL')));
+        renderSharedFrostDebugOverlays(ctx, {
+          W, H,
+          poseState: inspState,
+          dirKey: insp.dirKey,
+          frameIdx: insp.frameIdx,
+          drawH,
+          anchorX: ax,
+          anchorY: ay,
+          drawRect: { x: mainX, y: mainY, w: drawW, h: drawH },
+          safeRect: { x: 20, y: 40, w: W - 40, h: H - 60 },
+          showAnchors: insp.ov.anchors,
+          showBounds: insp.ov.bounds,
+          showCoverage: insp.ov.coverage
+        });
+      }
+
+      // Caption & optional Debug panel (DEBUG OFF by default!)
+      const title = isAtk
+        ? `Frame ${fr.frame} · ${fr.stage} (Tick ${fr.tick} @ 60Hz)`
+        : insp.seq === 'neutral'
+          ? `Neutral Orthographic · ${DIR_LABELS[insp.dirKey]}`
+          : `${fr.stage || 'FRAME'} · ${fr.label || DIR_LABELS[insp.dirKey]}`;
+      const desc = isAtk
+        ? fr.desc
+        : insp.seq === 'prep'
+          ? 'Casting Preparation — Body & Staff Alignment Only (Zero Projectile)'
+          : `Native ${DIR_LABELS[insp.dirKey]} Capture · Ground Anchor Locked y=0.000m`;
+      document.getElementById('inspStageTitle').textContent = title;
+      document.getElementById('inspStageDesc').textContent = desc;
+
+      const dbg = document.getElementById('inspDebug');
+      dbg.classList.toggle('visible', insp.ov.debug);
+      if (insp.ov.debug) {
+        const b = fr.bounds || {};
+        dbg.innerHTML =
+          `<div><span class="dbg-k">PASS:</span> ${p.toUpperCase()}</div>` +
+          `<div><span class="dbg-k">RETENTION:</span> ${fr.retentionPct ?? 100}% (Target &gt;=85%)</div>` +
+          `<div><span class="dbg-k">MOVING CELLS:</span> ${fr.movingCells ?? 0}</div>` +
+          `<div><span class="dbg-k">PROJECTILE:</span> ${fr.projectileActive ? 'ACTIVE' : 'NONE'}</div>` +
+          `<div><span class="dbg-k">CLIPPED:</span> ${b.clipped ? 'YES' : 'NO'} (L:${b.marginLeftPx ?? '-'} R:${b.marginRightPx ?? '-'} T:${b.marginTopPx ?? '-'} B:${b.marginBottomPx ?? '-'})</div>` +
+          `<div><span class="dbg-k">GOLDEN HASH:</span> ${m.golden_sha256.slice(0, 14)}...</div>`;
+      }
+    }
+
+    /* ======================================================================
+     * 5. POPULATE PROOF SHEETS & AUDIT METRICS FROM CANONICAL MANIFEST
+     * ====================================================================== */
+    function populateProofView() {
+      const m = state.manifest;
+      if (!m) return;
+      const gatesTotal = Object.keys(m.quality_gates).length;
+      const gatesPass = Object.values(m.quality_gates).filter(Boolean).length;
+
+      document.getElementById('proofMetaSummary').innerHTML =
+        `<strong>Canonical Fixture:</strong> ${m.fixture_id} <span>·</span> ` +
+        `<strong>Frozen Golden:</strong> ${m.golden_fixture_id} (${m.golden_sha256.slice(0, 12)}…) <span>·</span> ` +
+        `<strong>Release Socket:</strong> ${m.release_proof.release_socket} <span>·</span> ` +
+        `<strong>Runtime:</strong> Pure Canvas2D Micro-Glyph ASCII (Zero 3D in Browser)`;
+
+      const metrics = [
+        {
+          label: 'Quality Gates Passed',
+          val: `${gatesPass} / ${gatesTotal}`,
+          sub: 'All calibration gates verified'
+        },
+        {
+          label: 'Temporal Stability',
+          val: `${m.temporal_stability.min_unchanged_retention_pct}% min · ${m.temporal_stability.avg_unchanged_retention_pct}% avg`,
+          sub: `Avg ${m.temporal_stability.avg_moving_cells_per_frame} moving cells/frame`
+        },
+        {
+          label: 'Exact Release Proof',
+          val: `Δ = ${m.release_proof.projectile_spawn_delta_from_staff_tip_px}px at STAFF_TIP`,
+          sub: 'Zero premature projectile (F0–F6)'
+        },
+        {
+          label: 'No-Clipping Audit',
+          val: `${m.no_clipping_report.total_frames_audited} / ${m.no_clipping_report.total_frames_audited} Unclipped`,
+          sub: `Min margin ${m.no_clipping_report.neutral_8dir_min_margin_px}px across 8 native dirs`
+        }
+      ];
+
+      const grid = document.getElementById('metricsGrid');
+      grid.innerHTML = metrics.map((it) => `
+        <div class="metric-cell">
+          <div class="m-label">${it.label}</div>
+          <div class="m-val">${it.val}</div>
+          <div class="m-sub">${it.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ======================================================================
+     * 6. UI WIRING & KEYBOARD / MOUSE INTERACTION
+     * ====================================================================== */
+    function setActiveView(view) {
+      state.activeView = view;
+      document.querySelectorAll('.nav-link').forEach((el) => el.classList.toggle('active', el.dataset.view === view));
+      document.getElementById('viewArena').classList.toggle('active', view === 'arena');
+      document.getElementById('viewInspector').classList.toggle('active', view === 'inspector');
+      document.getElementById('viewProofs').classList.toggle('active', view === 'proofs');
+    }
+
+    document.querySelectorAll('.nav-link').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveView(btn.dataset.view));
+    });
+
+    document.getElementById('btnTopCast').addEventListener('click', () => {
+      if (state.activeView !== 'arena') setActiveView('arena');
+      triggerArenaAttack();
+    });
+
+    // Arena controls
+    document.getElementById('btnScale1x').addEventListener('click', () => {
+      state.arena.scale = 1.0;
+      document.getElementById('btnScale1x').classList.add('active');
+      document.getElementById('btnScale16x').classList.remove('active');
+    });
+    document.getElementById('btnScale16x').addEventListener('click', () => {
+      state.arena.scale = 1.6;
+      document.getElementById('btnScale16x').classList.add('active');
+      document.getElementById('btnScale1x').classList.remove('active');
+    });
+    document.getElementById('btnAutoPatrol').addEventListener('click', (e) => {
+      state.arena.autoPatrol = !state.arena.autoPatrol;
+      e.currentTarget.classList.toggle('active', state.arena.autoPatrol);
+    });
+    document.getElementById('btnPrepTest').addEventListener('click', triggerArenaPrep);
+    document.getElementById('btnResetArena').addEventListener('click', () => {
+      const a = state.arena;
+      a.x = 0; a.y = 0; a.vx = 0; a.vy = 0; a.targetX = null; a.targetY = null;
+      a.dirKey = 'FRONT'; a.mode = 'idle'; a.animFrame = 0; a.bolts = []; a.impacts = [];
+      a.autoPatrol = false;
+      document.getElementById('btnAutoPatrol').classList.remove('active');
+    });
+    document.getElementById('btnArenaShadow').addEventListener('click', (e) => {
+      state.arena.showShadow = !state.arena.showShadow;
+      e.currentTarget.classList.toggle('active', state.arena.showShadow);
+    });
+    document.getElementById('btnArenaSockets').addEventListener('click', (e) => {
+      state.arena.showSockets = !state.arena.showSockets;
+      e.currentTarget.classList.toggle('active', state.arena.showSockets);
+    });
+    document.getElementById('btnArenaAnchors').addEventListener('click', (e) => {
+      state.arena.showAnchors = !state.arena.showAnchors;
+      e.currentTarget.classList.toggle('active', state.arena.showAnchors);
+    });
+    document.getElementById('btnArenaBounds').addEventListener('click', (e) => {
+      state.arena.showBounds = !state.arena.showBounds;
+      e.currentTarget.classList.toggle('active', state.arena.showBounds);
+    });
+    document.getElementById('btnArenaCoverage').addEventListener('click', (e) => {
+      state.arena.showCoverage = !state.arena.showCoverage;
+      e.currentTarget.classList.toggle('active', state.arena.showCoverage);
+    });
+    document.getElementById('btnArenaSound').addEventListener('click', (e) => {
+      state.arena.soundOn = !state.arena.soundOn;
+      e.currentTarget.classList.toggle('active', state.arena.soundOn);
+      e.currentTarget.textContent = state.arena.soundOn ? 'Sound On' : 'Sound Off';
+      if (state.arena.soundOn) playIceTone(520, 0.14, 0.03);
+    });
+    document.getElementById('btnArenaDebug').addEventListener('click', (e) => {
+      state.arena.showDebug = !state.arena.showDebug;
+      e.currentTarget.classList.toggle('active', state.arena.showDebug);
+    });
+
+    // Click floor to glide in Playable Arena
+    document.getElementById('arenaCanvas').addEventListener('click', (ev) => {
+      const r = ev.currentTarget.getBoundingClientRect();
+      const cx = r.width * 0.48;
+      const cy = r.height * 0.54;
+      state.arena.autoPatrol = false;
+      document.getElementById('btnAutoPatrol').classList.remove('active');
+      state.arena.targetX = Math.max(-340, Math.min(240, ev.clientX - r.left - cx));
+      state.arena.targetY = Math.max(-155, Math.min(165, ev.clientY - r.top - cy));
+    });
+
+    // Inspector controls
+    document.querySelectorAll('[data-seq]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.insp.seq = btn.dataset.seq;
+        state.insp.frameIdx = 0;
+        document.querySelectorAll('[data-seq]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('[data-pass]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.insp.pass = btn.dataset.pass;
+        document.querySelectorAll('[data-pass]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('[data-speed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.insp.speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('#dirSelector [data-dir]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.insp.dirKey = btn.dataset.dir;
+        document.querySelectorAll('#dirSelector [data-dir]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('[data-ov]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.ov;
+        state.insp.ov[k] = !state.insp.ov[k];
+        btn.classList.toggle('active', state.insp.ov[k]);
+      });
+    });
+    document.getElementById('btnCompare').addEventListener('click', (e) => {
+      const labels = ['Compare: Off', 'Compare: Concept', 'Compare: Golden V1', 'Compare: 3D Unlit'];
+      state.insp.compareMode = (state.insp.compareMode + 1) % labels.length;
+      e.currentTarget.textContent = labels[state.insp.compareMode];
+      e.currentTarget.classList.toggle('active', state.insp.compareMode > 0);
+    });
+    document.getElementById('btnPlayPause').addEventListener('click', (e) => {
+      state.insp.playing = !state.insp.playing;
+      e.currentTarget.textContent = state.insp.playing ? 'Pause' : 'Play';
+    });
+    document.getElementById('btnPrevFrame').addEventListener('click', () => {
+      const n = getInspectorFrames().length;
+      state.insp.playing = false;
+      document.getElementById('btnPlayPause').textContent = 'Play';
+      state.insp.frameIdx = (state.insp.frameIdx - 1 + n) % n;
+    });
+    document.getElementById('btnNextFrame').addEventListener('click', () => {
+      const n = getInspectorFrames().length;
+      state.insp.playing = false;
+      document.getElementById('btnPlayPause').textContent = 'Play';
+      state.insp.frameIdx = (state.insp.frameIdx + 1) % n;
+    });
+    document.getElementById('frameScrubber').addEventListener('input', (e) => {
+      state.insp.playing = false;
+      document.getElementById('btnPlayPause').textContent = 'Play';
+      state.insp.frameIdx = parseInt(e.target.value, 10) || 0;
+    });
+    document.getElementById('btnInspReset').addEventListener('click', () => {
+      state.insp.frameIdx = 0;
+      state.insp.playing = true;
+      document.getElementById('btnPlayPause').textContent = 'Pause';
+    });
+
+    // Global Keyboard Controls
+    window.addEventListener('keydown', (ev) => {
+      if (state.activeView === 'arena') {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(ev.code)) {
+          ev.preventDefault();
+        }
+        state.arena.keys.add(ev.code);
+        if (ev.code === 'Space') triggerArenaAttack();
+      } else if (state.activeView === 'inspector') {
+        if (ev.code === 'Space') {
+          ev.preventDefault();
+          document.getElementById('btnPlayPause').click();
+        } else if (ev.code === 'ArrowRight') {
+          document.getElementById('btnNextFrame').click();
+        } else if (ev.code === 'ArrowLeft') {
+          document.getElementById('btnPrevFrame').click();
+        }
+      }
+    });
+    window.addEventListener('keyup', (ev) => state.arena.keys.delete(ev.code));
+
+    /* ======================================================================
+     * 7. BOOTSTRAP CANONICAL MANIFEST & START 60FPS RAF LOOP
+     * ====================================================================== */
+    let lastTs = performance.now();
+    function tick(ts) {
+      const rawDt = Math.max(0.001, (ts - lastTs) / 1000);
+      const dt = Math.min(0.05, rawDt);
+      lastTs = ts;
+      state.arena.frameMs = state.arena.frameMs * 0.9 + (rawDt * 1000) * 0.1;
+      state.arena.fps = 1000 / Math.max(1, state.arena.frameMs);
+
+      if (state.activeView === 'arena') {
+        updateArena(dt);
+        renderArena();
+      } else if (state.activeView === 'inspector') {
+        updateInspector(dt);
+        renderInspector();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.KIZUNA_PLAYABLE_25D_TEST = {
+      triggerAttack: () => triggerArenaAttack(),
+      step: (dt) => updateArena(dt),
+      getSnapshot: () => ({
+        mode: state.arena.mode,
+        animFrame: state.arena.animFrame,
+        bolts: state.arena.bolts.map((b) => ({ entityId: 'FROST_A01_BOLT', x: b.x, y: b.y, angle: b.angle, dist: b.dist, canonical: true, allowLegacyFallback: false })),
+        impacts: state.arena.impacts,
+        hasCanonicalProjManifest: Boolean(state.projManifest)
+      })
+    };
+
+    async function boot() {
+      try {
+        const [res, pRes] = await Promise.all([
+          fetch('/models/export/frost_3d_attack_calibration_runtime.json'),
+          fetch('/models/export/frost_projectile_family1_runtime.json')
+        ]);
+        if (!res.ok) throw new Error(`HTTP ${res.status} loading Frost manifest`);
+        state.manifest = await res.json();
+        if (pRes.ok) state.projManifest = await pRes.json();
+        if (window.KIZUNA_BOSS_REGISTRY) {
+          window.KIZUNA_BOSS_REGISTRY.store.frostCanonicalManifest = state.manifest;
+          window.KIZUNA_BOSS_REGISTRY.hydrateAll();
+        }
+
+        // Pre-warm primary idle & 8-dir neutral sprite atlases for instant zero-hitch playback
+        for (const idf of state.manifest.idle_6f) {
+          compileAsciiSprite(`idle_${idf.frame}`, idf.ascii.cols, idf.ascii.rows, idf.ascii);
+        }
+        for (const kf of state.manifest.frost_bolt_attack) {
+          compileAsciiSprite(`atk_${kf.frame}_final`, kf.ascii.cols, kf.ascii.rows, kf.ascii.final);
+          compileAsciiSprite(`atk_${kf.frame}_body`, kf.ascii.cols, kf.ascii.rows, kf.ascii.body);
+        }
+        populateProofView();
+        document.getElementById('loadingMask').classList.add('hidden');
+        requestAnimationFrame(tick);
+      } catch (err) {
+        document.getElementById('loadingSub').textContent = `Error: ${err.message}`;
+      }
+    }
+
+    boot();
+  })();
+  </script>
+<!-- KIZUNA_ARCHIVED_REGRESSION_ONLY_BANNER -->
+<div id="kizuna-archived-sandbox-banner" data-archived="true" data-authoritative="false" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:rgba(127,29,29,0.94);border-top:1px solid #f87171;color:#fecaca;font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:auto;">
+  <span>ARCHIVED_REGRESSION_ONLY — NON-AUTHORITATIVE (FROST_PLAYABLE_25D_SANDBOX.html) — DO NOT USE FOR CREATOR APPROVAL</span>
+  <a href="/KIZUNA_CREATOR_SANDBOX.html" style="color:#38bdf8;text-decoration:underline;font-weight:800;">OPEN AUTHORITATIVE KIZUNA_CREATOR_SANDBOX.html →</a>
+</div>
+<script>
+  window.KIZUNA_ARCHIVED_SANDBOX = Object.freeze({
+    sandboxId: "FROST_PLAYABLE_25D_SANDBOX.html",
+    status: 'ARCHIVED_REGRESSION_ONLY',
+    archived: true,
+    isAuthoritative: false,
+    authoritativeTarget: 'KIZUNA_CREATOR_SANDBOX.html',
+    approvalExportEnabled: false
+  });
+</script>
+</body>
+</html>

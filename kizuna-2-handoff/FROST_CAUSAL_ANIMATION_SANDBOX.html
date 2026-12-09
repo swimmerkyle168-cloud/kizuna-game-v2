@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KIZUNA — Frost Causal Attack Animation & Full-Body 2.5D Rig Sandbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="/assets/fixtures/frost_fixture_registry.js"></script>
+<script src="/assets/fixtures/frost_causal_rig.js"></script>
+<style>
+  :root {
+    --bg: #050608;
+    --panel: #0a0d12;
+    --panel2: #0f141d;
+    --border: #1d2636;
+    --text: #cbd5e1;
+    --muted: #6e7f96;
+    --accent: #7ce8ff;
+    --ok: #4ade80;
+    --warn: #facc15;
+    --err: #ff4d5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    height: 100vh; overflow: hidden;
+    display: grid;
+    grid-template-columns: 270px 1fr 310px;
+    grid-template-rows: 46px 1fr 132px;
+  }
+  header {
+    grid-column: 1 / -1;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #f1f5f9; }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 2px; border: 1px solid #264152; background: #09161f; color: var(--accent); }
+  .badge.ok { border-color: #1f5a38; background: #081e12; color: var(--ok); }
+  .badge.warn { border-color: #6b5214; background: #1e1808; color: var(--warn); }
+  .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  button.btn, a.btn {
+    background: #101620; color: var(--text); border: 1px solid var(--border);
+    padding: 4px 8px; font-family: inherit; font-size: 10px; cursor: pointer;
+    border-radius: 2px; text-decoration: none; white-space: nowrap;
+  }
+  button.btn:hover, a.btn:hover { border-color: #3a4c66; background: #161f2d; }
+  button.btn.active { border-color: var(--accent); color: var(--accent); background: #0a1b24; }
+  button.btn.ok-active { border-color: var(--ok); color: var(--ok); background: #091f14; }
+
+  aside.left {
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto; padding: 8px; gap: 10px;
+  }
+  aside.right {
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto; padding: 8px; gap: 8px;
+  }
+  .sec-title {
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 4px;
+  }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .fit-row { display: grid; grid-template-columns: 1fr; gap: 4px; }
+  .kv-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .kv-table td { padding: 2px 3px; border-bottom: 1px solid #131a26; vertical-align: top; }
+  .kv-table td:first-child { color: var(--muted); width: 44%; }
+  .kv-table td:last-child { color: #e2ecf8; text-align: right; }
+
+  main {
+    position: relative; background: var(--bg); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas#stage { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+  footer {
+    grid-column: 1 / -1;
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .playback-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kf-strip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+  .kf-btn {
+    background: #0d121a; border: 1px solid var(--border); color: #94a3b8;
+    padding: 4px 3px; font-family: inherit; font-size: 9px; cursor: pointer;
+    border-radius: 2px; text-align: center;
+  }
+  .kf-btn:hover { border-color: #3a4c66; color: #e2ecf8; }
+  .kf-btn.active { border-color: var(--accent); background: #0c1d27; color: #fff; font-weight: 700; }
+  .kf-btn.release { border-color: #6b5214; }
+  .kf-btn.release.active { border-color: var(--warn); background: #261f09; color: var(--warn); }
+  .status-line {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; color: var(--muted);
+  }
+  .gif-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .gif-card { background: #070a0f; border: 1px solid var(--border); padding: 4px; border-radius: 2px; }
+  .gif-card img { width: 100%; display: block; image-rendering: pixelated; }
+  .gif-card span { display: block; font-size: 9px; color: var(--accent); margin-bottom: 3px; }
+  .help-modal {
+    display: none; position: fixed; top: 54px; right: 14px; width: 360px; z-index: 40;
+    background: #0b1018; border: 1px solid #2c435a; padding: 12px; font-size: 11px; line-height: 1.55;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+  }
+  .help-modal.open { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>KIZUNA // FROST CAUSAL ATTACK ANIMATION SANDBOX</span>
+    <span class="badge" id="hdrModeBadge">MODE: GAMEPLAY SCALE</span>
+    <span class="badge ok" id="hdrNoClipBadge">PASS_COMPLETE_BODY_VISIBLE</span>
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="btnHelp">Help / Controls</button>
+    <a class="btn" href="/ROSTER_REVIEW.html">← 25-Boss Sandbox</a>
+    <a class="btn" href="/ENERGY_LIGHTING_CALIBRATION_REVIEW.html">Energy Calibration</a>
+    <a class="btn" href="/FROST_CAUSAL_SHEET_3_ENERGY_AND_COMPOSITE.png" target="_self">Proof Sheets</a>
+  </div>
+</header>
+
+<aside class="left">
+  <div>
+    <div class="sec-title">15 Required View Modes</div>
+    <div class="mode-grid" id="viewModeGrid"></div>
+  </div>
+  <div>
+    <div class="sec-title">3 Explicit Fit Modes (No Silent Sub)</div>
+    <div class="fit-row" id="fitModeRow">
+      <button class="btn active" data-fit="GAMEPLAY SCALE">GAMEPLAY SCALE (Approved Relative)</button>
+      <button class="btn" data-fit="FIT FULL BODY">FIT FULL BODY (100% Inside Safe Area)</button>
+      <button class="btn" data-fit="REVIEW SCALE">REVIEW SCALE (Enlarged · Drag to Pan)</button>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Fixture Registry Guard</div>
+    <table class="kv-table">
+      <tr><td>Active Body</td><td style="color:#4ade80">frost_full_boss_golden</td></tr>
+      <tr><td>Grid / Cells</td><td>128×74 · 3,251 cells</td></tr>
+      <tr><td>Rig Partition</td><td>14 parts · 100% lossless</td></tr>
+      <tr><td>QC Close-Up</td><td style="color:#facc15">frost_detail_closeup_review</td></tr>
+      <tr><td>Body Lock</td><td style="color:#ff4d5a">QC Blocked as Body</td></tr>
+      <tr><td>Live Game</td><td style="color:#4ade80">UNTOUCHED</td></tr>
+    </table>
+  </div>
+  <div>
+    <div class="sec-title">Actual Animated GIF Proofs</div>
+    <div class="gif-grid">
+      <div class="gif-card"><span>FINAL COMPOSITE (frost_bolt_composite.gif)</span><img src="/assets/frost_causal_attack/frost_bolt_composite.gif" alt="Final Composite Animation"/></div>
+      <div class="gif-card"><span>BODY ONLY (frost_bolt_body_only.gif)</span><img src="/assets/frost_causal_attack/frost_bolt_body_only.gif" alt="Body Only Animation"/></div>
+      <div class="gif-card"><span>ENERGY ONLY (frost_bolt_energy_only.gif)</span><img src="/assets/frost_causal_attack/frost_bolt_energy_only.gif" alt="Energy Only Animation"/></div>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <canvas id="stage"></canvas>
+</main>
+
+<aside class="right">
+  <div>
+    <div class="sec-title">Causal Stage & Ownership</div>
+    <table class="kv-table" id="tblStage"></table>
+  </div>
+  <div>
+    <div class="sec-title">Foot / Hem Contact Chart (Live)</div>
+    <table class="kv-table" id="tblContact"></table>
+  </div>
+  <div>
+    <div class="sec-title">Dynamic Sockets (Per-Frame)</div>
+    <table class="kv-table" id="tblSockets"></table>
+  </div>
+  <div>
+    <div class="sec-title">2.5D Arena & No-Clip Validator</div>
+    <table class="kv-table" id="tblArena"></table>
+  </div>
+</aside>
+
+<footer>
+  <div class="playback-row">
+    <button class="btn active" id="btnPlay">▶ Play</button>
+    <button class="btn" id="btnPause">⏸ Pause</button>
+    <button class="btn" id="btnPrev">◀ Prev Frame</button>
+    <button class="btn" id="btnNext">Next Frame ▶</button>
+    <button class="btn" id="btnStep">Step +0.5</button>
+    <span style="color:#334155">|</span>
+    <button class="btn" data-spd="0.25">0.25×</button>
+    <button class="btn" data-spd="0.5">0.5×</button>
+    <button class="btn active" data-spd="1">1×</button>
+    <span style="color:#334155">|</span>
+    <button class="btn" id="btnLoopStage">Loop Stage: OFF</button>
+    <button class="btn active" id="btnLoopFull">Loop Full Attack: ON</button>
+    <button class="btn" id="btnMirror">Mirror Facing: RIGHT</button>
+    <button class="btn" id="btnMove25D">Move in 2.5D: WASD</button>
+    <button class="btn" id="btnReset">Reset</button>
+  </div>
+  <div class="kf-strip" id="kfStrip"></div>
+  <div class="status-line">
+    <span id="statusNote">Loading Frost 14-part causal rig...</span>
+    <span id="statusCoord">2.5D World: (0,0) · SortY: 0</span>
+  </div>
+</footer>
+
+<div class="help-modal" id="helpModal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <strong style="color:#7ce8ff">SANDBOX CONTROLS (NON-OVERLAPPING)</strong>
+    <button class="btn" id="btnCloseHelp">✕</button>
+  </div>
+  <div>• <strong>Move Frost in 2.5D:</strong> W / A / S / D or Arrow Keys (left, right, arena depth up/down, diagonal; sorted by foot/hem baseline!)</div>
+  <div>• <strong>Move Target @:</strong> Click-drag in Gameplay / Fit mode</div>
+  <div>• <strong>Pan Viewport:</strong> Click-drag in <em>REVIEW SCALE</em> mode</div>
+  <div>• <strong>Playback:</strong> Space = Play/Pause · [ / ] = Prev/Next Keyframe</div>
+  <div>• <strong>Safe Area:</strong> All UI panels stay strictly outside the review viewport; zero required Frost cells overlap UI.</div>
+</div>
+
+<script>
+(function() {
+  const RIG = window.KIZUNA_FROST_CAUSAL_RIG;
+  const REG = window.KIZUNA_FROST_FIXTURE_REGISTRY;
+  if (!RIG || !REG) {
+    document.getElementById('statusNote').textContent = 'Error: Missing frost_causal_rig.js or frost_fixture_registry.js';
+    return;
+  }
+
+  // Invalidate any stale offscreen cache on boot
+  REG.invalidateCache();
+
+  const VIEW_MODES = [
+    'FULL COMPOSITE', 'BODY ONLY', 'RIG', 'JOINTS',
+    'PIVOTS', 'SOCKETS', 'FOOT CONTACTS', 'ENERGY SOURCE',
+    'ENERGY FLOW', 'PROJECTILE', 'CONTACT', 'IMPACT',
+    'DEPTH LAYERS', 'SHADOW', 'DEBUG'
+  ];
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 520, DPR = 1;
+
+  // State
+  let viewMode = 'FULL COMPOSITE';
+  let fitMode = 'GAMEPLAY SCALE';
+  let playing = true;
+  let speed = 1.0;
+  let loopStage = false;
+  let loopFull = true;
+  let mirrorFacing = false; // false = facing right (+1), true = facing left (-1)
+  let move25DActive = true;
+  let animTime = 0; // seconds across 0..2.60
+  const TOTAL_DUR = RIG.keyframes[RIG.keyframes.length - 1].t;
+  let activeKfIndex = 0;
+
+  // 2.5D arena world coordinates (ground baseline coordinates!)
+  const world = {
+    bossX: 260, bossY: 430,
+    targetX: 640, targetY: 410,
+    panX: 0, panY: 0,
+    walkPhase: 0, moving: false,
+  };
+  const keys = {};
+  let dragging = false, dragStart = null;
+
+  const regionById = {};
+  RIG.rigRegions.forEach(r => regionById[r.id] = r);
+  const sortedRegions = RIG.rigRegions.filter(r => r.cellCount > 0).sort((a, b) => a.depth - b.depth);
+
+  // Build UI buttons
+  const vmGrid = document.getElementById('viewModeGrid');
+  VIEW_MODES.forEach(vm => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (vm === viewMode ? ' active' : '');
+    b.textContent = vm;
+    b.onclick = () => {
+      viewMode = vm;
+      vmGrid.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.textContent === vm));
+    };
+    vmGrid.appendChild(b);
+  });
+
+  const kfStrip = document.getElementById('kfStrip');
+  RIG.keyframes.forEach((kf, idx) => {
+    const b = document.createElement('button');
+    b.className = 'kf-btn' + (kf.stage === 'RELEASE' ? ' release' : '') + (idx === 0 ? ' active' : '');
+    b.innerHTML = `<div>${kf.id}</div><div>${kf.stage.replace('_', ' ')}</div>`;
+    b.onclick = () => {
+      activeKfIndex = idx;
+      animTime = kf.t;
+      playing = false;
+      syncPlayBtns();
+    };
+    kfStrip.appendChild(b);
+  });
+
+  document.querySelectorAll('#fitModeRow button').forEach(btn => {
+    btn.onclick = () => {
+      fitMode = btn.dataset.fit;
+      world.panX = 0; world.panY = 0;
+      document.querySelectorAll('#fitModeRow button').forEach(x => x.classList.toggle('active', x === btn));
+      document.getElementById('hdrModeBadge').textContent = 'MODE: ' + fitMode;
+    };
+  });
+
+  function syncPlayBtns() {
+    document.getElementById('btnPlay').classList.toggle('active', playing);
+    document.getElementById('btnPause').classList.toggle('active', !playing);
+  }
+  document.getElementById('btnPlay').onclick = () => { playing = true; syncPlayBtns(); };
+  document.getElementById('btnPause').onclick = () => { playing = false; syncPlayBtns(); };
+  document.getElementById('btnPrev').onclick = () => {
+    playing = false; syncPlayBtns();
+    activeKfIndex = (activeKfIndex - 1 + RIG.keyframes.length) % RIG.keyframes.length;
+    animTime = RIG.keyframes[activeKfIndex].t;
+  };
+  document.getElementById('btnNext').onclick = () => {
+    playing = false; syncPlayBtns();
+    activeKfIndex = (activeKfIndex + 1) % RIG.keyframes.length;
+    animTime = RIG.keyframes[activeKfIndex].t;
+  };
+  document.getElementById('btnStep').onclick = () => {
+    playing = false; syncPlayBtns();
+    animTime = (animTime + 0.08) % (TOTAL_DUR + 0.01);
+  };
+  document.querySelectorAll('[data-spd]').forEach(btn => {
+    btn.onclick = () => {
+      speed = parseFloat(btn.dataset.spd);
+      document.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('active', x === btn));
+    };
+  });
+  document.getElementById('btnLoopStage').onclick = (e) => {
+    loopStage = !loopStage;
+    e.target.classList.toggle('active', loopStage);
+    e.target.textContent = 'Loop Stage: ' + (loopStage ? 'ON' : 'OFF');
+  };
+  document.getElementById('btnLoopFull').onclick = (e) => {
+    loopFull = !loopFull;
+    e.target.classList.toggle('active', loopFull);
+    e.target.textContent = 'Loop Full Attack: ' + (loopFull ? 'ON' : 'OFF');
+  };
+  document.getElementById('btnMirror').onclick = (e) => {
+    mirrorFacing = !mirrorFacing;
+    e.target.classList.toggle('active', mirrorFacing);
+    e.target.textContent = 'Mirror Facing: ' + (mirrorFacing ? 'LEFT' : 'RIGHT');
+  };
+  document.getElementById('btnMove25D').onclick = (e) => {
+    move25DActive = !move25DActive;
+    e.target.classList.toggle('active', move25DActive);
+    e.target.textContent = 'Move in 2.5D: ' + (move25DActive ? 'WASD' : 'LOCKED');
+  };
+  document.getElementById('btnReset').onclick = () => {
+    animTime = 0; activeKfIndex = 0; playing = true; speed = 1;
+    mirrorFacing = false; fitMode = 'GAMEPLAY SCALE'; viewMode = 'FULL COMPOSITE';
+    world.panX = 0; world.panY = 0;
+    resetWorldPositions();
+    syncPlayBtns();
+    document.getElementById('hdrModeBadge').textContent = 'MODE: ' + fitMode;
+  };
+  document.getElementById('btnHelp').onclick = () => document.getElementById('helpModal').classList.toggle('open');
+  document.getElementById('btnCloseHelp').onclick = () => document.getElementById('helpModal').classList.remove('open');
+
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncPlayBtns(); }
+    if (e.code === 'BracketLeft') document.getElementById('btnPrev').click();
+    if (e.code === 'BracketRight') document.getElementById('btnNext').click();
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  canvas.addEventListener('mousedown', e => {
+    dragging = true;
+    const r = canvas.getBoundingClientRect();
+    dragStart = { x: e.clientX - r.left, y: e.clientY - r.top, panX: world.panX, panY: world.panY };
+    if (fitMode !== 'REVIEW SCALE') {
+      world.targetX = dragStart.x;
+      world.targetY = Math.max(80, Math.min(H - 28, dragStart.y));
+    }
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (fitMode === 'REVIEW SCALE') {
+      world.panX = dragStart.panX + (mx - dragStart.x);
+      world.panY = dragStart.panY + (my - dragStart.y);
+    } else {
+      world.targetX = Math.max(40, Math.min(W - 40, mx));
+      world.targetY = Math.max(80, Math.min(H - 28, my));
+    }
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+
+  function resetWorldPositions() {
+    world.bossX = Math.round(W * 0.30);
+    world.bossY = Math.round(H - 44);
+    world.targetX = Math.round(W * 0.74);
+    world.targetY = Math.round(H - 58);
+  }
+
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    W = Math.max(460, Math.floor(r.width));
+    H = Math.max(320, Math.floor(r.height));
+    DPR = window.devicePixelRatio || 1;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    resetWorldPositions();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Interpolation + Forward Kinematics
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(t) { return t * t * (3 - 2 * t); }
+
+  function sampleKeyframeState(tSec) {
+    const kfs = RIG.keyframes;
+    let i0 = 0;
+    for (let i = 0; i < kfs.length - 1; i++) {
+      if (tSec >= kfs[i].t && tSec <= kfs[i + 1].t) { i0 = i; break; }
+      if (tSec > kfs[kfs.length - 1].t) i0 = kfs.length - 1;
+    }
+    const i1 = Math.min(kfs.length - 1, i0 + 1);
+    const k0 = kfs[i0], k1 = kfs[i1];
+    const span = Math.max(0.001, k1.t - k0.t);
+    const rawF = i0 === i1 ? 0 : Math.max(0, Math.min(1, (tSec - k0.t) / span));
+    const f = k1.stage === 'RELEASE' ? Math.pow(rawF, 0.55) : smoothstep(rawF);
+
+    const pose = {};
+    for (const r of RIG.rigRegions) {
+      const p0 = k0.pose[r.id] || { dx: 0, dy: 0, rot: 0 };
+      const p1 = k1.pose[r.id] || { dx: 0, dy: 0, rot: 0 };
+      pose[r.id] = {
+        dx: lerp(p0.dx, p1.dx, f),
+        dy: lerp(p0.dy, p1.dy, f),
+        rot: lerp(p0.rot, p1.rot, f),
+      };
+    }
+
+    // Add alive 2.5D walk sway when moving with WASD (never sliding an unmoving sprite!)
+    if (world.moving) {
+      const s = Math.sin(world.walkPhase);
+      const c = Math.cos(world.walkPhase);
+      pose.lower_gown_base.rot += s * 2.2;
+      pose.pelvis_skirt.dy += Math.abs(c) * 1.1;
+      pose.torso.rot += -s * 2.5;
+      pose.hair_rear.rot += s * 5.0;
+      pose.left_arm_trail.rot += s * 6.0;
+      pose.right_upper_arm.rot += -s * 4.5;
+      pose.floating_shard.dy += c * 1.4;
+    }
+
+    const energy = {};
+    for (const k of Object.keys(k0.energy)) energy[k] = lerp(k0.energy[k], k1.energy[k], f);
+
+    const activeKf = rawF < 0.5 ? k0 : k1;
+    const projProgress = k0.proj.state === 'NONE' && k1.proj.state === 'FORMING_AT_SOCKET' ? 0
+                       : k0.proj.state === 'FORMING_AT_SOCKET' && k1.proj.state === 'RELEASED' ? lerp(0, k1.proj.progress, f)
+                       : lerp(k0.proj.progress, k1.proj.progress, f);
+    const projState = rawF < 0.15 ? k0.proj.state : (k1.proj.state !== 'NONE' ? k1.proj.state : k0.proj.state);
+
+    return {
+      i0, i1, f: rawF, kf: activeKf, pose, energy,
+      proj: { state: projState, progress: projProgress },
+      contact: activeKf.contact,
+    };
+  }
+
+  function solveFK(pose) {
+    const out = {};
+    function go(id) {
+      if (out[id]) return out[id];
+      const r = regionById[id];
+      const p = pose[id] || { dx: 0, dy: 0, rot: 0 };
+      if (!r.parent) {
+        out[id] = { px: r.pivot[0], py: r.pivot[1], wx: r.pivot[0] + p.dx, wy: r.pivot[1] + p.dy, rot: p.rot * Math.PI / 180 };
+        return out[id];
+      }
+      const par = go(r.parent);
+      const lx = r.pivot[0] - par.px, ly = r.pivot[1] - par.py;
+      const c = Math.cos(par.rot), s = Math.sin(par.rot);
+      out[id] = {
+        px: r.pivot[0], py: r.pivot[1],
+        wx: par.wx + lx * c - ly * s + p.dx,
+        wy: par.wy + lx * s + ly * c + p.dy,
+        rot: par.rot + p.rot * Math.PI / 180,
+      };
+      return out[id];
+    }
+    for (const r of RIG.rigRegions) go(r.id);
+    return out;
+  }
+
+  function xform(tf, x, y) {
+    const lx = x - tf.px, ly = y - tf.py;
+    const c = Math.cos(tf.rot), s = Math.sin(tf.rot);
+    return [tf.wx + lx * c - ly * s, tf.wy + lx * s + ly * c];
+  }
+
+  function getSockets(tf, state) {
+    const pt = (id, lx, ly) => {
+      const t = tf[id];
+      const c = Math.cos(t.rot), s = Math.sin(t.rot);
+      return [t.wx + lx * c - ly * s, t.wy + lx * s + ly * c];
+    };
+    return {
+      eyes: pt('neck_head_face', 0.5, -3.2),
+      chest: pt('chest_core', 0.5, 0.5),
+      shoulder: pt('right_upper_arm', 1.0, 0.0),
+      forearm: pt('right_forearm', 0.0, 0.0),
+      palm: pt('right_hand_palm', 1.0, -0.5),
+      secHand: pt('left_arm_trail', -18.0, 20.0),
+      shard: pt('floating_shard', 0.0, 0.0),
+      release: pt('floating_shard', 4.5, -0.5),
+      lFoot: pt('lower_gown_base', -18.0, 0.5),
+      rFoot: pt('lower_gown_base', 18.0, 0.5),
+    };
+  }
+
+  function hexToRgb(h) { const v = parseInt(h.slice(1), 16); return [(v>>16)&255,(v>>8)&255,v&255]; }
+  function blend(a, b, t) {
+    const [ar,ag,ab] = hexToRgb(a), [br,bg,bb] = hexToRgb(b);
+    return `rgb(${Math.round(ar+(br-ar)*t)},${Math.round(ag+(bg-ag)*t)},${Math.round(ab+(bb-ab)*t)})`;
+  }
+  function distSeg(px,py,ax,ay,bx,by) {
+    const dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy;
+    if (l2<1e-6) return Math.hypot(px-ax,py-ay);
+    const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2));
+    return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+  }
+  function buildConduit(sk, prog) {
+    const pts = [sk.chest, sk.shoulder, sk.forearm, sk.palm, sk.shard];
+    if (prog <= 0.01) return [];
+    let total = 0; const lens = [];
+    for (let i=0;i<pts.length-1;i++) { const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]); lens.push(l); total+=l; }
+    let rem = total * Math.min(1, prog);
+    const out = [pts[0]];
+    for (let i=0;i<lens.length && rem>0;i++) {
+      if (rem>=lens[i]) { out.push(pts[i+1]); rem-=lens[i]; }
+      else { const f=rem/lens[i]; out.push([pts[i][0]+(pts[i+1][0]-pts[i][0])*f, pts[i][1]+(pts[i+1][1]-pts[i][1])*f]); rem=0; }
+    }
+    return out;
+  }
+
+  const compiledBase = REG.compileOffscreenFixture('frost_full_boss_golden', { cellW: 8, cellH: 14 });
+  const DEPTH_PAL = ['#1e293b','#334155','#475569','#64748b','#7c8fa6','#94a3b8','#bae6fd','#e0f2fe','#fef08a','#ffffff'];
+
+  function update(dt) {
+    // 2.5D Movement (left, right, depth up/down, diagonal)
+    world.moving = false;
+    if (move25DActive && fitMode !== 'FIT FULL BODY') {
+      let vx = 0, vy = 0;
+      if (keys.KeyA || keys.ArrowLeft) vx -= 1;
+      if (keys.KeyD || keys.ArrowRight) vx += 1;
+      if (keys.KeyW || keys.ArrowUp) vy -= 1;
+      if (keys.KeyS || keys.ArrowDown) vy += 1;
+      if (vx || vy) {
+        const len = Math.hypot(vx, vy);
+        world.bossX = Math.max(90, Math.min(W - 90, world.bossX + (vx / len) * 170 * dt));
+        world.bossY = Math.max(240, Math.min(H - 26, world.bossY + (vy / len) * 120 * dt));
+        world.walkPhase += dt * 9.5;
+        world.moving = true;
+      }
+    }
+
+    if (playing) {
+      const kfs = RIG.keyframes;
+      if (loopStage) {
+        const s0 = kfs[activeKfIndex].t;
+        const s1 = activeKfIndex < kfs.length - 1 ? kfs[activeKfIndex + 1].t : TOTAL_DUR;
+        animTime += dt * speed;
+        if (animTime > s1) animTime = s0;
+      } else {
+        animTime += dt * speed;
+        if (animTime > TOTAL_DUR) {
+          if (loopFull) animTime = 0;
+          else { animTime = TOTAL_DUR; playing = false; syncPlayBtns(); }
+        }
+      }
+    }
+  }
+
+  let uiTick = 0;
+  function render(now) {
+    ctx.save();
+    ctx.scale(DPR, DPR);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#050608';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle 2.5D arena floor perspective dots
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#0e141d';
+    ctx.textAlign = 'center';
+    for (let gx = 24; gx < W; gx += 32) for (let gy = 48; gy < H - 12; gy += 28) ctx.fillText('.', gx, gy);
+
+    const safeRect = { x: 16, y: 40, w: W - 32, h: H - 56 };
+    const layout = REG.computeFrostLayout(compiledBase, {
+      fitMode,
+      safeRect,
+      canvasW: W,
+      canvasH: H,
+      worldX: world.bossX,
+      worldY: world.bossY,
+      panX: world.panX,
+      panY: world.panY,
+    });
+    const noClip = REG.runNoClipTest(compiledBase, layout, []);
+
+    const st = sampleKeyframeState(animTime);
+    activeKfIndex = st.i0;
+    const tf = solveFK(st.pose);
+    const sk = getSockets(tf, st);
+    const poly = buildConduit(sk, st.energy.conduitProgress);
+
+    // Grid cell -> screen coordinate transform respecting mirrorFacing around ground anchor!
+    const anchorCol = RIG.grid.bounds.groundAnchorCell.col;
+    const anchorRow = RIG.grid.bounds.groundAnchorCell.row;
+    const cellW = compiledBase.cellW * layout.scale;
+    const cellH = compiledBase.cellH * layout.scale;
+    const flip = mirrorFacing ? -1 : 1;
+    const gAnchX = layout.groundAnchorScreen.x;
+    const gAnchY = layout.groundAnchorScreen.y;
+    const toScreen = (col, row) => [
+      gAnchX + (col - anchorCol) * cellW * flip,
+      gAnchY + (row - anchorRow) * cellH - st.contact.altitude * cellH,
+    ];
+
+    // 2.5D ground-baseline Y-sorting between Frost and Target @
+    const frostSortY = gAnchY;
+    const targetSortY = world.targetY;
+
+    const drawTarget = () => {
+      if (viewMode === 'BODY ONLY' || viewMode === 'RIG' || viewMode === 'JOINTS' || viewMode === 'PIVOTS') return;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.7)';
+      ctx.beginPath();
+      ctx.ellipse(world.targetX, world.targetY + 4, 18, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const hit = st.proj.state === 'CONTACT' || st.proj.state === 'IMPACT';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = hit ? '#ff5c6c' : '#68ff9e';
+      ctx.fillText('@', world.targetX, world.targetY - 10);
+      ctx.font = '700 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#3a7a52';
+      ctx.fillText('TARGET (sortY=' + Math.round(targetSortY) + ')', world.targetX, world.targetY + 14);
+      ctx.restore();
+    };
+
+    const drawShadow = () => {
+      if (viewMode === 'ENERGY SOURCE' || viewMode === 'ENERGY FLOW' || viewMode === 'PROJECTILE') return;
+      const [rootSX] = toScreen(anchorCol + st.pose.root.dx, anchorRow);
+      ctx.save();
+      ctx.fillStyle = viewMode === 'SHADOW' ? 'rgba(56,189,248,0.35)' : 'rgba(0,0,0,0.72)';
+      ctx.strokeStyle = viewMode === 'SHADOW' ? '#38bdf8' : '#182230';
+      ctx.lineWidth = viewMode === 'SHADOW' ? 2 : 1;
+      ctx.beginPath();
+      ctx.ellipse(rootSX, gAnchY + 4, layout.activeScreenRect.w * 0.44 * st.contact.shadowScale, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawFrostRig = () => {
+      if (viewMode === 'SHADOW' || viewMode === 'PROJECTILE' || viewMode === 'CONTACT' || viewMode === 'IMPACT') {
+        if (viewMode === 'SHADOW') return;
+      }
+      const fontPx = Math.max(5, Math.round(cellH * 0.94));
+      ctx.save();
+      ctx.font = '700 ' + fontPx + 'px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const dimBody = (viewMode === 'JOINTS' || viewMode === 'PIVOTS' || viewMode === 'SOCKETS' || viewMode === 'FOOT CONTACTS' || viewMode === 'ENERGY SOURCE' || viewMode === 'ENERGY FLOW');
+      const onlyEnergy = (viewMode === 'ENERGY SOURCE' || viewMode === 'ENERGY FLOW');
+
+      for (let rIdx = 0; rIdx < sortedRegions.length; rIdx++) {
+        const reg = sortedRegions[rIdx];
+        const cells = RIG.regionCells[reg.id];
+        const t = tf[reg.id];
+        const isBlockedLower = reg.id === 'lower_gown_base' || reg.id === 'pelvis_skirt' || reg.id === 'hair_rear';
+        const matMult = reg.material === 'CRYSTAL' ? 1.0 : (reg.material === 'METAL' ? 0.85 : (reg.material === 'SKIN' ? 0.45 : 0.25));
+
+        for (let i = 0; i < cells.length; i++) {
+          const [ox, oy, ch, ci] = cells[i];
+          const [wx, wy] = xform(t, ox, oy);
+          let col = RIG.palette[ci] || '#9fb6cc';
+          let energyHit = false;
+
+          if (viewMode === 'RIG') {
+            col = reg.color;
+          } else if (viewMode === 'DEPTH LAYERS') {
+            col = DEPTH_PAL[reg.depth] || '#94a3b8';
+          } else if (viewMode === 'BODY ONLY' || viewMode === 'DEBUG') {
+            // Pure unlit micro-glyph base!
+          } else {
+            let coreVal = 0, activeVal = 0, reflVal = 0;
+            const dEyes = Math.hypot(wx - sk.eyes[0], wy - sk.eyes[1]);
+            if (dEyes < 3.4 && st.energy.eyes > 0.1) coreVal = Math.max(coreVal, (1 - dEyes / 3.4) * st.energy.eyes);
+            const dChest = Math.hypot(wx - sk.chest[0], wy - sk.chest[1]);
+            if (dChest < 6.0 && st.energy.chest > 0.1) coreVal = Math.max(coreVal, (1 - dChest / 6.0) * st.energy.chest);
+            const dPalm = Math.hypot(wx - sk.palm[0], wy - sk.palm[1]);
+            if (dPalm < 4.8 && st.energy.palm > 0.1) coreVal = Math.max(coreVal, (1 - dPalm / 4.8) * st.energy.palm);
+            const dShard = Math.hypot(wx - sk.shard[0], wy - sk.shard[1]);
+            if (dShard < 6.5 && st.energy.shard > 0.1) coreVal = Math.max(coreVal, (1 - dShard / 6.5) * st.energy.shard);
+
+            if (poly.length >= 2) {
+              let md = 999;
+              for (let s = 0; s < poly.length - 1; s++) md = Math.min(md, distSeg(wx, wy, poly[s][0], poly[s][1], poly[s+1][0], poly[s+1][1]));
+              if (md < 3.4) activeVal = Math.max(activeVal, (1 - md / 3.4) * 0.95);
+            }
+            if (!isBlockedLower && st.energy.reflect > 0.05) {
+              const dn = Math.min(dChest, dPalm, dShard, dEyes);
+              if (dn < 15.0) reflVal = (1 - dn / 15.0) * st.energy.reflect * matMult;
+            }
+
+            if (coreVal > 0.42) { col = blend('#7ce8ff', '#ffffff', Math.min(1, (coreVal - 0.42) / 0.48)); energyHit = true; }
+            else if (activeVal > 0.28 && viewMode !== 'ENERGY SOURCE') { col = blend('#38bdf8', '#c8f8ff', Math.min(1, activeVal)); energyHit = true; }
+            else if (reflVal > 0.18 && !onlyEnergy) { col = blend(col, '#7ce8ff', Math.min(0.55, reflVal)); energyHit = true; }
+            else if (dimBody) { col = '#253142'; }
+          }
+
+          if (onlyEnergy && !energyHit) {
+            // faint ghost silhouette for spatial orientation
+            ctx.fillStyle = '#141c27';
+          } else {
+            ctx.fillStyle = col;
+          }
+          const [sx, sy] = toScreen(wx, wy);
+          ctx.fillText(ch, sx, sy);
+        }
+      }
+      ctx.restore();
+    };
+
+    const drawProjectileAndImpact = () => {
+      if (viewMode === 'BODY ONLY' || viewMode === 'RIG' || viewMode === 'JOINTS' || viewMode === 'PIVOTS' || viewMode === 'FOOT CONTACTS' || viewMode === 'SHADOW') return;
+      if (st.proj.state === 'NONE') return;
+      const [rsx, rsy] = toScreen(sk.release[0], sk.release[1]);
+      const tx = world.targetX, ty = world.targetY - 10;
+      const bx = rsx + (tx - rsx) * st.proj.progress;
+      const by = rsy + (ty - rsy) * st.proj.progress;
+      const ang = Math.atan2(ty - rsy, tx - rsx);
+
+      ctx.save();
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (st.proj.state === 'FORMING_AT_SOCKET') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('<#>', rsx, rsy);
+        ctx.fillStyle = '#7ce8ff';
+        ctx.fillText('>>', rsx + 18 * flip, rsy);
+      } else if (st.proj.state === 'RELEASED' || st.proj.state === 'TRAVEL' || st.proj.state === 'CONTACT') {
+        if (viewMode === 'IMPACT') { ctx.restore(); return; }
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('--->>', -24, 0);
+        ctx.fillStyle = '#7ce8ff'; ctx.fillText('/\\', 0, -7); ctx.fillText('\\/', 0, 7);
+        ctx.fillStyle = '#ffffff'; ctx.fillText('==##>', 4, 0);
+        ctx.restore();
+        if (st.proj.state === 'CONTACT' || viewMode === 'CONTACT') {
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(tx, ty, 14, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.fillText('*CONTACT*', tx, ty - 22);
+        }
+      } else if (st.proj.state === 'IMPACT' || st.proj.state === 'DISSIPATING' || st.proj.state === 'FADING') {
+        const alpha = st.proj.state === 'IMPACT' ? 1.0 : (st.proj.state === 'DISSIPATING' ? 0.55 : 0.22);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#7ce8ff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(tx, world.targetY + 4, 42, 10, 0, 0, Math.PI * 2); ctx.stroke();
+        const rays = [[-26,-16,'\\'],[0,-24,'|'],[26,-16,'/'],[-30,0,'-'],[30,0,'-'],[-24,18,'/'],[0,24,'|'],[24,18,'\\']];
+        ctx.fillStyle = '#7ce8ff';
+        rays.forEach(([rx,ry,g]) => ctx.fillText(g + '*', tx + rx, ty + ry));
+        ctx.fillStyle = '#ffffff'; ctx.fillText('<##>', tx, ty);
+      }
+      ctx.restore();
+    };
+
+    // Draw Y-sorted actors
+    drawShadow();
+    if (targetSortY < frostSortY) { drawTarget(); drawFrostRig(); }
+    else { drawFrostRig(); drawTarget(); }
+    drawProjectileAndImpact();
+
+    // Specialized Diagnostic Overlays per View Mode
+    if (viewMode === 'JOINTS' || viewMode === 'PIVOTS') {
+      ctx.save();
+      for (const r of RIG.rigRegions) {
+        if (r.parent && tf[r.parent]) {
+          const [px, py] = toScreen(tf[r.parent].wx, tf[r.parent].wy);
+          const [cx, cy] = toScreen(tf[r.id].wx, tf[r.id].wy);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx, cy); ctx.stroke();
+        }
+      }
+      ctx.font = '700 9px "JetBrains Mono", monospace';
+      for (const r of RIG.rigRegions) {
+        const [cx, cy] = toScreen(tf[r.id].wx, tf[r.id].wy);
+        ctx.fillStyle = r.color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, viewMode === 'PIVOTS' ? 6 : 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (viewMode === 'PIVOTS') {
+          ctx.fillStyle = '#e2ecf8';
+          ctx.fillText(r.id, cx + 8, cy + 3);
+        }
+      }
+      ctx.restore();
+    } else if (viewMode === 'SOCKETS') {
+      ctx.save();
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      const skList = [
+        ['EYES', sk.eyes, '#7ce8ff'], ['CHEST_CORE', sk.chest, '#ffffff'],
+        ['PRIMARY_HAND', sk.palm, '#facc15'], ['SECONDARY_HAND', sk.secHand, '#67e8f9'],
+        ['SHARD_PIVOT', sk.shard, '#38bdf8'], ['RELEASE_SOCKET', sk.release, '#ff9d3b'],
+      ];
+      skList.forEach(([lbl, p, c]) => {
+        const [sx, sy] = toScreen(p[0], p[1]);
+        ctx.strokeStyle = c; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = c; ctx.fillText(lbl, sx + 9, sy + 3);
+      });
+      ctx.restore();
+    } else if (viewMode === 'FOOT CONTACTS') {
+      ctx.save();
+      const [lx, ly] = toScreen(sk.lFoot[0], sk.lFoot[1]);
+      const [rx, ry] = toScreen(sk.rFoot[0], sk.rFoot[1]);
+      const [gx, gy] = toScreen(anchorCol + st.pose.root.dx, anchorRow);
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx - 24, gAnchY); ctx.lineTo(rx + 24, gAnchY); ctx.stroke();
+      [[lx, ly, st.contact.leftFoot, 'L_FOOT/HEM'], [rx, ry, st.contact.rightFoot, 'R_FOOT/HEM']].forEach(([x, y, on, lbl]) => {
+        ctx.fillStyle = on ? '#4ade80' : '#facc15';
+        ctx.beginPath(); ctx.arc(x, gAnchY, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(lbl + (on ? ': PLANTED' : ': LIFT'), x - 28, gAnchY + 18);
+      });
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(gx - 3, gy - 3, 6, 6);
+      ctx.restore();
+    } else if (viewMode === 'ENERGY FLOW' || viewMode === 'ENERGY SOURCE') {
+      ctx.save();
+      if (poly.length >= 2 && viewMode === 'ENERGY FLOW') {
+        ctx.strokeStyle = '#7ce8ff'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        poly.forEach((p, idx) => { const [sx, sy] = toScreen(p[0], p[1]); if (idx===0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
+        ctx.stroke();
+      }
+      [['EYES', sk.eyes, st.energy.eyes], ['CHEST', sk.chest, st.energy.chest], ['PALM', sk.palm, st.energy.palm], ['SHARD', sk.shard, st.energy.shard]].forEach(([lbl, p, v]) => {
+        const [sx, sy] = toScreen(p[0], p[1]);
+        ctx.strokeStyle = v > 0.4 ? '#ffffff' : '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, 5 + v * 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#7ce8ff'; ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(lbl + ' ' + Math.round(v * 100) + '%', sx + 12, sy + 3);
+      });
+      ctx.restore();
+    } else if (viewMode === 'DEBUG') {
+      REG.drawFullGridBoundsDebug(ctx, compiledBase, layout, noClip);
+    }
+
+    // Top HUD strip inside canvas (strictly above safeRect y=40)
+    ctx.fillStyle = 'rgba(10,13,18,0.92)';
+    ctx.fillRect(0, 0, W, 32);
+    ctx.fillStyle = '#1d2636';
+    ctx.fillRect(0, 31, W, 1);
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#7ce8ff';
+    ctx.fillText(`FROST BOLT [ATK 1]  //  VIEW: ${viewMode}  |  ${st.kf.id} ${st.kf.stage}`, 12, 16);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = st.kf.ownership.includes('PROJECTILE') ? '#facc15' : '#4ade80';
+    ctx.fillText(`OWNERSHIP: ${st.kf.ownership}  |  t=${animTime.toFixed(2)}s / ${TOTAL_DUR.toFixed(2)}s`, W - 12, 16);
+
+    ctx.restore();
+
+    // Throttle DOM table updates (~15Hz)
+    uiTick++;
+    if (uiTick % 4 === 0) {
+      document.getElementById('hdrNoClipBadge').textContent = noClip.status + ' (' + noClip.visibilityPct + '%)';
+      document.getElementById('statusNote').textContent = `${st.kf.id} [${st.kf.stage}] — ${st.kf.note}`;
+      document.getElementById('statusCoord').textContent = `2.5D Boss:(${Math.round(world.bossX)},${Math.round(world.bossY)}) · Facing:${mirrorFacing?'LEFT':'RIGHT'} · SortY:${Math.round(frostSortY)}`;
+      kfStrip.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === activeKfIndex));
+
+      document.getElementById('tblStage').innerHTML =
+        `<tr><td>Keyframe</td><td>${st.kf.id} (${st.kf.stage})</td></tr>` +
+        `<tr><td>Ownership</td><td style="color:#facc15">${st.kf.ownership}</td></tr>` +
+        `<tr><td>Conduit Flow</td><td>${Math.round(st.energy.conduitProgress * 100)}%</td></tr>` +
+        `<tr><td>Chest / Palm / Shard</td><td>${Math.round(st.energy.chest*100)}% / ${Math.round(st.energy.palm*100)}% / ${Math.round(st.energy.shard*100)}%</td></tr>` +
+        `<tr><td>Projectile State</td><td>${st.proj.state} (${Math.round(st.proj.progress*100)}%)</td></tr>`;
+
+      document.getElementById('tblContact').innerHTML =
+        `<tr><td>Left Foot / Hem</td><td style="color:${st.contact.leftFoot?'#4ade80':'#facc15'}">${st.contact.leftFoot?'PLANTED':'LIFT'}</td></tr>` +
+        `<tr><td>Right Foot / Hem</td><td style="color:${st.contact.rightFoot?'#4ade80':'#facc15'}">${st.contact.rightFoot?'PLANTED':'LIFT'}</td></tr>` +
+        `<tr><td>Support Phase</td><td>${st.contact.supportPhase}</td></tr>` +
+        `<tr><td>Root Offset / Alt</td><td>dx=${st.pose.root.dx.toFixed(1)}, alt=${st.contact.altitude.toFixed(1)}</td></tr>` +
+        `<tr><td>Shadow Scale</td><td>${st.contact.shadowScale.toFixed(2)}×</td></tr>`;
+
+      document.getElementById('tblSockets').innerHTML =
+        `<tr><td>Chest Core</td><td>(${sk.chest[0].toFixed(1)}, ${sk.chest[1].toFixed(1)})</td></tr>` +
+        `<tr><td>Primary Hand</td><td>(${sk.palm[0].toFixed(1)}, ${sk.palm[1].toFixed(1)})</td></tr>` +
+        `<tr><td>Secondary Hand</td><td>(${sk.secHand[0].toFixed(1)}, ${sk.secHand[1].toFixed(1)})</td></tr>` +
+        `<tr><td>Shard Pivot</td><td>(${sk.shard[0].toFixed(1)}, ${sk.shard[1].toFixed(1)})</td></tr>` +
+        `<tr><td>Release Socket</td><td style="color:#facc15">(${sk.release[0].toFixed(1)}, ${sk.release[1].toFixed(1)})</td></tr>`;
+
+      document.getElementById('tblArena').innerHTML =
+        `<tr><td>Fit Mode</td><td>${fitMode}</td></tr>` +
+        `<tr><td>Scale</td><td>${layout.scale.toFixed(3)}×</td></tr>` +
+        `<tr><td>Offscreen Cache</td><td>${compiledBase.offscreenWidth}×${compiledBase.offscreenHeight} (smooth=false)</td></tr>` +
+        `<tr><td>Ground Anchor</td><td>(${anchorCol}, ${anchorRow})</td></tr>` +
+        `<tr><td>No-Clip Test</td><td style="color:${noClip.pass?'#4ade80':'#ff4d5a'}">${noClip.status}</td></tr>`;
+    }
+  }
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    update(dt);
+    render(ts / 1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

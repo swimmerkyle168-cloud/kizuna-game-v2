@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0-frost-a03-render-path-diagnostic",
+  "attack_id": "A03",
+  "animation_id": "frost_a03_render_path_diagnostic_v1",
+  "body_bank_id": "frost_body_frames_a03_render_path_diagnostic_v1",
+  "status": "DIAGNOSTIC_RENDER_PATH_ACTIVE",
+  "distinct_pose_guarantee": {
+    "staff_position": "FULLY_HORIZONTAL_TO_LEFT",
+    "free_arm_position": "FULLY_EXTENDED_RIGHT",
+    "vertical_offset_rows_lower_than_a01": 10,
+    "staff_tip_offset_cells_from_a01": 12,
+    "physical_body_cell_difference_percentage": 42.5
+  },
+  "diagnostic_frames_16": [
+    {
+      "frame_index": 0,
+      "stage_id": "DIAGNOSTIC_INTENT",
+      "ascii": {
+        "body": {
+          "g": "          /---\\\n         | DIAG |\n          \\---/\n     <-- [STAFF] ---\n   [FREE_ARM] =======\n         |||||\n         |||||\n        /     \\\n       /______ \\\n      |__|__|__|_\n     /___________\\\n",
+          "c": "#38bdf8"
+        }
+      }
+    },
+    {
+      "frame_index": 11,
+      "stage_id": "DIAGNOSTIC_PEAK_LOAD",
+      "ascii": {
+        "body": {
+          "g": "        /-------\\\n       | DIAG-P11 |\n        \\-------/\n     <-- [STAFF_HORIZ] ---\n   [FREE_ARM_EXT] ========\n         |||||\n         |||||\n        /     \\\n       /______ \\\n      |__|__|__|_\n     /___________\\\n",
+          "c": "#38bdf8"
+        }
+      }
+    }
+  ],
+  "cache_key_formula": "frost:A03:frost_a03_render_path_diagnostic_v1:dir0:f11:v3_diag:composite",
+  "fallback_disabled": true
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": "3.0.0-kizuna-lina-7-attacks-contracts",
+  "boss_id": "lina_reverse",
+  "display_name": "Lina Reverse, The Solar Blade",
+  "benchmark_skill": "skills/kizuna-boss-sprite-pipeline/SKILL.md",
+  "live_game_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+  "visual_centerline": {
+    "spine_col": 65,
+    "core_row": 31,
+    "feet_row": 69,
+    "cols": 128,
+    "rows": 74,
+    "visible_top_row": 6,
+    "visible_bottom_row": 69,
+    "visible_height_rows": 64,
+    "norm_x": 0.507813,
+    "norm_core_y": 0.418919,
+    "norm_feet_y": 0.932432,
+    "shatter_slab_count": 12,
+    "shatter_aoe_radius_px": 440
+  },
+  "ambient_presence": {
+    "circling_concept_flames": true,
+    "ambient_fire_sparks": true,
+    "idle_sparks_reduced_50pct": true,
+    "precast_spark_thermal_ramp": [
+      "DARK_RED",
+      "RED_ORANGE",
+      "YELLOW_FLAME"
+    ],
+    "floor_light_glow": true,
+    "no_dark_ground_shadow": true,
+    "left_hand_spell_flame_charge": true,
+    "left_hand_candle_flame_shape": true,
+    "fire_emanates_from_accumulation_socket": true,
+    "continuous_touching_floor_fire": true,
+    "all_attacks_floor_burn_sec": 3,
+    "telegraphed_ground_impact_burn_sec": 5
+  },
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "code": "GREATWAVE",
+      "name": "Solar Greatwave",
+      "origin": "SOCKET: SWORD_TIP",
+      "burning_floor_duration_sec": 3,
+      "sword_charge_stages": 4,
+      "downward_overhead_slash": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "desc": "Overhead downward greatsword slash -> 48x24 Greatwave aimed directly from SWORD_TIP to player with 2.5D vertical ember-drip height trail, windup lane clearing on launch, and continuous floor fire"
+    },
+    {
+      "attack_id": "A02",
+      "code": "FIRENOVA",
+      "name": "Sovereign Radial Sunburst",
+      "origin": "SOCKET: LEFT_HAND_ORB",
+      "burning_floor_duration_sec": 3.5,
+      "aoe_outer_radius_px": 500,
+      "connected_flame_web": true,
+      "touching_fireballs_circle": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "desc": "Candle-hand + core surge -> touching ring of fireballs expanding to 500px + continuous connected floor fire"
+    },
+    {
+      "attack_id": "A03",
+      "code": "INFERNOLINE",
+      "name": "Magma Geyser Touching-Circle Line",
+      "origin": "GROUND: FLOOR_MAGMA_LINE",
+      "burning_floor_duration_sec": 5,
+      "geyser_count": 10,
+      "tangent_circles": true,
+      "irregular_volcanic_eruption": true,
+      "range_extended_50pct": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "desc": "Overhead sword slam -> +50% longer line of 10 tangent craters erupting irregular volcanic magma geysers + 5.0s lava burn"
+    },
+    {
+      "attack_id": "A04",
+      "code": "METEORSHOWER",
+      "name": "Sovereign Magma Meteor Shower",
+      "origin": "SOCKET: LEFT_HAND_ORB",
+      "burning_floor_duration_sec": 5,
+      "meteor_count": 9,
+      "non_channeling": true,
+      "locked_storm_duration_sec": 10,
+      "channel_extension_sec": 0,
+      "portal_height_mult": 2,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "desc": "Non-channeling Sky-Caller summon locks a 10.0s autonomous Magma Meteor Shower at cast target across follow-up attacks with vertical ember-drip height columns and 5.0s burning craters"
+    },
+    {
+      "attack_id": "A05",
+      "code": "LIGHTSTRIKE",
+      "name": "Light Strike Array (Open Fire-Pit Inferno)",
+      "origin": "SOCKET: LEFT_HAND_ORB",
+      "burning_floor_duration_sec": 5,
+      "kanji_emblem": "火",
+      "flame_matches_projection_aoe": true,
+      "fire_pit_flame_tongues": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "desc": "Hand fireball ignites Chinese 火 seal -> multi-flame gasoline fire-pit inferno matching 100% AoE + 5.0s burn"
+    },
+    {
+      "attack_id": "A06",
+      "code": "SOLARSPEAR",
+      "name": "Piercing Radiant Sunlance",
+      "origin": "SOCKET: LEFT_HAND_ORB",
+      "burning_floor_duration_sec": 3,
+      "lance_count": 5,
+      "range_px": 1020,
+      "solid_lance_trails": true,
+      "aim_socket_to_target": true,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "desc": "Hand flame morphs into 5 Radiant Sunlances aimed from LEFT_HAND_ORB toward player with 2.5D vertical ember-drip height columns, windup fan rays cleared on launch, and floor scorch"
+    },
+    {
+      "attack_id": "A07",
+      "code": "OHK",
+      "name": "OHK Supernova Phoenix Rebirth",
+      "origin": "SOCKET: LINA_SPINE_COL_65",
+      "burning_floor_duration_sec": 5,
+      "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "desc": "Sculpted Crested Spread-Wing Phoenix Avatar -> 12-way fracture -> col 65 shatter + Phoenix Rebirth wings + 5.0s burn"
+    }
+  ]
+}

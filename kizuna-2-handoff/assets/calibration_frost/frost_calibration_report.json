@@ -1,0 +1,2055 @@
+{
+  "schema_version": "4.0.0",
+  "calibration_fixture": "frost",
+  "display_name": "Frost",
+  "skill_path": "skills/kizuna-ascii-art-pipeline/SKILL.md",
+  "live_game_modified": false,
+  "other_18_bosses_modified": false,
+  "concept_element_checklist": [
+    {
+      "element_id": "frost_el_01",
+      "element_name": "Sovereign 5-Point Ice Crown",
+      "element_class": "CROWN",
+      "material": "METAL/CRYSTAL",
+      "base_palette": [
+        "#8ca9c4",
+        "#b9d6ee"
+      ],
+      "front_or_rear": "FRONT",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "CROWN",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_02",
+      "element_name": "Regal Face & Cryo Eyes",
+      "element_class": "FACE",
+      "material": "SKIN/CRYSTAL",
+      "base_palette": [
+        "#9ab0c2",
+        "#d2e8f5"
+      ],
+      "front_or_rear": "FRONT",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "FACE_EYES",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_03",
+      "element_name": "Flowing Left Hair & Cloak Drape",
+      "element_class": "HAIR",
+      "material": "CLOTH",
+      "base_palette": [
+        "#4b6580",
+        "#7c9cb8"
+      ],
+      "front_or_rear": "REAR",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "HAIR_REAR",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_04",
+      "element_name": "Faceted Crystal Shoulder Pauldrons",
+      "element_class": "SHOULDERS",
+      "material": "CRYSTAL",
+      "base_palette": [
+        "#6789a8",
+        "#b8d7f0"
+      ],
+      "front_or_rear": "FRONT",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "SHOULDER_FACETS",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_05",
+      "element_name": "Armored Crystal Bodice & Chest Core",
+      "element_class": "TORSO",
+      "material": "CRYSTAL/METAL",
+      "base_palette": [
+        "#5c7c9a",
+        "#a3c7e6"
+      ],
+      "front_or_rear": "FRONT",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "TORSO_BODICE",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_06",
+      "element_name": "Extended Left Sleeve & Ice Trail",
+      "element_class": "ARM_LEFT",
+      "material": "CLOTH",
+      "base_palette": [
+        "#4c6782",
+        "#82a2be"
+      ],
+      "front_or_rear": "MID",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "LEFT_ARM_DRAPE",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_07",
+      "element_name": "Raised Right Casting Hand",
+      "element_class": "HAND_RIGHT",
+      "material": "SKIN/CRYSTAL",
+      "base_palette": [
+        "#84a2bc",
+        "#cbe2f5"
+      ],
+      "front_or_rear": "FRONT",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "CASTING_HAND",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_08",
+      "element_name": "Detached Floating Crystal Shard Focus",
+      "element_class": "FLOATING_OBJECT",
+      "material": "CRYSTAL",
+      "base_palette": [
+        "#76b5d8",
+        "#d9f4ff"
+      ],
+      "front_or_rear": "DETACHED_OBJECT",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "FLOATING_SHARD",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_09",
+      "element_name": "Full-Length Pleated Ice-Silk Gown",
+      "element_class": "GARMENT",
+      "material": "CLOTH/METAL",
+      "base_palette": [
+        "#3d546c",
+        "#7f9cb6"
+      ],
+      "front_or_rear": "MID",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "LOWER_GOWN",
+      "coverage_status": "FULLY_REPRESENTED"
+    },
+    {
+      "element_id": "frost_el_10",
+      "element_name": "Grounded Gown Hem & Floor Contact",
+      "element_class": "GROUND_CONTACT",
+      "material": "CLOTH",
+      "base_palette": [
+        "#33475c",
+        "#66829b"
+      ],
+      "front_or_rear": "MID",
+      "identity_critical": true,
+      "required_in_frame": true,
+      "occlusion_allowed": false,
+      "ascii_region": "GROUNDED_HEM",
+      "coverage_status": "FULLY_REPRESENTED"
+    }
+  ],
+  "energy_source_map": [
+    {
+      "source_id": "frost_src_chest_core",
+      "boss_id": "frost",
+      "attack_id": "attack_1_frost_bolt",
+      "frame_id": "calibration_v4",
+      "semantic_region": "TORSO_BODICE",
+      "source_region": "TORSO_BODICE",
+      "socket": [
+        70,
+        27
+      ],
+      "source_socket": [
+        70,
+        27
+      ],
+      "energy_material": "cryo_crystal_core",
+      "material": "CRYSTAL",
+      "energy_color_core": "#f0feff",
+      "energy_color_mid": "#5ce1ff",
+      "energy_color_edge": "#166e8f",
+      "core_rgb": [
+        240,
+        254,
+        255
+      ],
+      "active_rgb": [
+        92,
+        225,
+        255
+      ],
+      "edge_rgb": [
+        22,
+        110,
+        143
+      ],
+      "intensity": 0.96,
+      "radius_cells": 11,
+      "direction": [
+        0.45,
+        -0.35
+      ],
+      "falloff": "inverse_power_material",
+      "active_stage": "IDLE_TO_RELEASE",
+      "is_release_socket": false,
+      "concept_evidence": "Central faceted cryo-crystal sternum plate in approved full-body Frost concept.",
+      "excel_evidence": "Attack 1 & Signature 1 channeling core inside Frost bodice."
+    },
+    {
+      "source_id": "frost_src_floating_shard",
+      "boss_id": "frost",
+      "attack_id": "attack_1_frost_bolt",
+      "frame_id": "calibration_v4",
+      "semantic_region": "FLOATING_SHARD",
+      "source_region": "FLOATING_SHARD",
+      "socket": [
+        97,
+        13
+      ],
+      "source_socket": [
+        97,
+        13
+      ],
+      "energy_material": "faceted_ice_focus",
+      "material": "CRYSTAL",
+      "energy_color_core": "#f5ffff",
+      "energy_color_mid": "#67e8ff",
+      "energy_color_edge": "#1a7ca0",
+      "core_rgb": [
+        245,
+        255,
+        255
+      ],
+      "active_rgb": [
+        103,
+        232,
+        255
+      ],
+      "edge_rgb": [
+        26,
+        124,
+        160
+      ],
+      "intensity": 1,
+      "radius_cells": 10,
+      "direction": [
+        1,
+        -0.15
+      ],
+      "falloff": "crystal_facet_sharp",
+      "active_stage": "FORMATION_TO_RELEASE",
+      "is_release_socket": true,
+      "concept_evidence": "Detached hovering crystal shard above Frost raised left hand.",
+      "excel_evidence": "Attack 1: materializes a frost bolt (2s) that damages and slows — released from floating shard socket."
+    },
+    {
+      "source_id": "frost_src_casting_hand",
+      "boss_id": "frost",
+      "attack_id": "attack_1_frost_bolt",
+      "frame_id": "calibration_v4",
+      "semantic_region": "CASTING_HAND",
+      "source_region": "CASTING_HAND",
+      "socket": [
+        95,
+        23
+      ],
+      "source_socket": [
+        95,
+        23
+      ],
+      "energy_material": "cryo_palm_conduit",
+      "material": "CRYSTAL",
+      "energy_color_core": "#e8feff",
+      "energy_color_mid": "#4cd8f7",
+      "energy_color_edge": "#166582",
+      "core_rgb": [
+        232,
+        254,
+        255
+      ],
+      "active_rgb": [
+        76,
+        216,
+        247
+      ],
+      "edge_rgb": [
+        22,
+        101,
+        130
+      ],
+      "intensity": 0.8,
+      "radius_cells": 8,
+      "direction": [
+        0.5,
+        -0.8
+      ],
+      "falloff": "skin_and_facet_local",
+      "active_stage": "INTENT_TO_RELEASE",
+      "is_release_socket": false,
+      "concept_evidence": "Raised palm channeling energy upward into floating crystal focus.",
+      "excel_evidence": "Attack 1 & 2 hand-channeling posture."
+    },
+    {
+      "source_id": "frost_src_eyes",
+      "boss_id": "frost",
+      "attack_id": "attack_1_frost_bolt",
+      "frame_id": "calibration_v4",
+      "semantic_region": "FACE_EYES",
+      "source_region": "FACE_EYES",
+      "socket": [
+        70,
+        15
+      ],
+      "source_socket": [
+        70,
+        15
+      ],
+      "energy_material": "cryo_ocular_glow",
+      "material": "CRYSTAL",
+      "energy_color_core": "#f2ffff",
+      "energy_color_mid": "#7ceeff",
+      "energy_color_edge": "#1f7091",
+      "core_rgb": [
+        242,
+        255,
+        255
+      ],
+      "active_rgb": [
+        124,
+        238,
+        255
+      ],
+      "edge_rgb": [
+        31,
+        112,
+        145
+      ],
+      "intensity": 0.78,
+      "radius_cells": 6.5,
+      "direction": [
+        0,
+        -0.5
+      ],
+      "falloff": "tight_facial_specular",
+      "active_stage": "IDLE_TO_LOAD",
+      "is_release_socket": false,
+      "concept_evidence": "Luminous pale-cyan cryo eyes beneath sovereign ice crown.",
+      "excel_evidence": "Intent telegraph cue at start of Frost attacks."
+    }
+  ],
+  "energy_flow_map": {
+    "boss_id": "frost",
+    "attack_id": "attack_1_frost_bolt",
+    "sources": [
+      "frost_src_chest_core",
+      "frost_src_floating_shard",
+      "frost_src_casting_hand",
+      "frost_src_eyes"
+    ],
+    "primary_route": {
+      "id": "path_core_to_shard_release",
+      "label": "CHEST CORE -> RIGHT SHOULDER FACETS -> CASTING HAND -> FLOATING SHARD -> FROST BOLT",
+      "waypoints": [
+        [
+          70,
+          27
+        ],
+        [
+          81,
+          23
+        ],
+        [
+          95,
+          23
+        ],
+        [
+          97,
+          13
+        ]
+      ],
+      "width_cells": 1.9,
+      "intensity": 0.96,
+      "color": "#4de0ff"
+    },
+    "secondary_routes": [
+      {
+        "id": "path_core_to_crown",
+        "label": "CHEST CORE -> COLLAR -> CROWN CENTRAL PRONG",
+        "waypoints": [
+          [
+            70,
+            27
+          ],
+          [
+            70,
+            19
+          ],
+          [
+            70,
+            7
+          ]
+        ],
+        "width_cells": 1.5,
+        "intensity": 0.72,
+        "color": "#6ce8ff"
+      },
+      {
+        "id": "path_core_to_left_shoulder",
+        "label": "CHEST CORE -> LEFT SHOULDER CRYSTAL FACET",
+        "waypoints": [
+          [
+            70,
+            27
+          ],
+          [
+            58,
+            23
+          ]
+        ],
+        "width_cells": 1.5,
+        "intensity": 0.64,
+        "color": "#42cde8"
+      }
+    ],
+    "receiving_surfaces": [
+      "TORSO_BODICE",
+      "SHOULDER_FACETS",
+      "CASTING_HAND",
+      "CROWN",
+      "FACE_EYES",
+      "FLOATING_SHARD"
+    ],
+    "release_socket": [
+      97,
+      13
+    ],
+    "blocked_surfaces": [
+      "LOWER_GOWN",
+      "GROUNDED_HEM",
+      "HAIR_REAR"
+    ],
+    "flow_direction": [
+      0.85,
+      -0.35
+    ],
+    "falloff": "material_weighted_directional"
+  },
+  "cell_layer_sample": [
+    {
+      "x": 70,
+      "y": 5,
+      "glyph": "/",
+      "base_rgb": [
+        36,
+        44,
+        50
+      ],
+      "alpha": 1,
+      "material_id": "METAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        0.5,
+        0.87
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0.32,
+      "final_rgb": [
+        40,
+        63,
+        70
+      ]
+    },
+    {
+      "x": 69,
+      "y": 6,
+      "glyph": "#",
+      "base_rgb": [
+        142,
+        168,
+        185
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        -0.51,
+        0.86
+      ],
+      "energy_emission": 0.23,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        128,
+        208,
+        221
+      ]
+    },
+    {
+      "x": 74,
+      "y": 6,
+      "glyph": "o",
+      "base_rgb": [
+        99,
+        118,
+        135
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        -0.36,
+        0.93
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0.13,
+      "final_rgb": [
+        103,
+        129,
+        147
+      ]
+    },
+    {
+      "x": 73,
+      "y": 7,
+      "glyph": "o",
+      "base_rgb": [
+        85,
+        104,
+        117
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        -0.93,
+        0.38
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0.42,
+      "final_rgb": [
+        91,
+        131,
+        146
+      ]
+    },
+    {
+      "x": 67,
+      "y": 8,
+      "glyph": "%",
+      "base_rgb": [
+        135,
+        162,
+        179
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        -0.15,
+        0.99
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0.42,
+      "final_rgb": [
+        139,
+        189,
+        208
+      ]
+    },
+    {
+      "x": 97,
+      "y": 8,
+      "glyph": ")",
+      "base_rgb": [
+        166,
+        183,
+        191
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        -0.96,
+        0.27
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        78,
+        197,
+        225
+      ],
+      "reflected_energy": 0.2,
+      "final_rgb": [
+        166,
+        196,
+        207
+      ]
+    },
+    {
+      "x": 66,
+      "y": 9,
+      "glyph": "%",
+      "base_rgb": [
+        129,
+        162,
+        182
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        -0.32,
+        -0.95
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0.2,
+      "final_rgb": [
+        131,
+        175,
+        196
+      ]
+    },
+    {
+      "x": 71,
+      "y": 9,
+      "glyph": "o",
+      "base_rgb": [
+        88,
+        108,
+        122
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        0.96,
+        -0.28
+      ],
+      "energy_emission": 0.54,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        104,
+        192,
+        203
+      ]
+    },
+    {
+      "x": 96,
+      "y": 9,
+      "glyph": "o",
+      "base_rgb": [
+        99,
+        114,
+        122
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        0.92,
+        0.38
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        78,
+        197,
+        225
+      ],
+      "reflected_energy": 0.36,
+      "final_rgb": [
+        101,
+        137,
+        150
+      ]
+    },
+    {
+      "x": 70,
+      "y": 10,
+      "glyph": "~",
+      "base_rgb": [
+        47,
+        68,
+        80
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        0.04,
+        -1
+      ],
+      "energy_emission": 0.71,
+      "energy_rgb": [
+        108,
+        231,
+        254
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        90,
+        181,
+        192
+      ]
+    },
+    {
+      "x": 95,
+      "y": 10,
+      "glyph": ")",
+      "base_rgb": [
+        202,
+        218,
+        226
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        0.96,
+        0.27
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        105,
+        213,
+        237
+      ],
+      "reflected_energy": 0.68,
+      "final_rgb": [
+        173,
+        215,
+        215
+      ]
+    },
+    {
+      "x": 100,
+      "y": 10,
+      "glyph": "\\",
+      "base_rgb": [
+        22,
+        25,
+        28
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        -0.82,
+        0.58
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        78,
+        202,
+        229
+      ],
+      "reflected_energy": 0.72,
+      "final_rgb": [
+        35,
+        70,
+        80
+      ]
+    },
+    {
+      "x": 69,
+      "y": 11,
+      "glyph": "/",
+      "base_rgb": [
+        109,
+        136,
+        155
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        0.43,
+        0.9
+      ],
+      "energy_emission": 0.54,
+      "energy_rgb": [
+        105,
+        225,
+        248
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        111,
+        199,
+        216
+      ]
+    },
+    {
+      "x": 74,
+      "y": 11,
+      "glyph": "-",
+      "base_rgb": [
+        108,
+        139,
+        160
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "CROWN",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        -0.02,
+        1
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        103,
+        219,
+        242
+      ],
+      "reflected_energy": 0.31,
+      "final_rgb": [
+        113,
+        159,
+        182
+      ]
+    },
+    {
+      "x": 94,
+      "y": 11,
+      "glyph": "#",
+      "base_rgb": [
+        145,
+        163,
+        174
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        0.38,
+        0.92
+      ],
+      "energy_emission": 0.25,
+      "energy_rgb": [
+        129,
+        222,
+        241
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        161,
+        220,
+        234
+      ]
+    },
+    {
+      "x": 99,
+      "y": 11,
+      "glyph": "#",
+      "base_rgb": [
+        169,
+        188,
+        196
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        -0.65,
+        0.76
+      ],
+      "energy_emission": 0.42,
+      "energy_rgb": [
+        142,
+        226,
+        244
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        173,
+        227,
+        239
+      ]
+    },
+    {
+      "x": 73,
+      "y": 12,
+      "glyph": "s",
+      "base_rgb": [
+        94,
+        126,
+        144
+      ],
+      "alpha": 1,
+      "material_id": "SKIN",
+      "semantic_region_id": "FACE_EYES",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        1,
+        0
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        108,
+        232,
+        255
+      ],
+      "reflected_energy": 0.13,
+      "final_rgb": [
+        101,
+        137,
+        156
+      ]
+    },
+    {
+      "x": 93,
+      "y": 12,
+      "glyph": "#",
+      "base_rgb": [
+        194,
+        222,
+        230
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        1,
+        -0.09
+      ],
+      "energy_emission": 0.34,
+      "energy_rgb": [
+        140,
+        225,
+        243
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        176,
+        232,
+        244
+      ]
+    },
+    {
+      "x": 98,
+      "y": 12,
+      "glyph": "@",
+      "base_rgb": [
+        186,
+        210,
+        213
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        -0.46,
+        0.89
+      ],
+      "energy_emission": 0.94,
+      "energy_rgb": [
+        165,
+        233,
+        246
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        189,
+        234,
+        243
+      ]
+    },
+    {
+      "x": 67,
+      "y": 13,
+      "glyph": "c",
+      "base_rgb": [
+        82,
+        101,
+        112
+      ],
+      "alpha": 1,
+      "material_id": "SKIN",
+      "semantic_region_id": "FACE_EYES",
+      "depth_layer": "FRONT",
+      "surface_normal": [
+        -0.24,
+        -0.97
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        113,
+        226,
+        248
+      ],
+      "reflected_energy": 0.17,
+      "final_rgb": [
+        89,
+        111,
+        124
+      ]
+    },
+    {
+      "x": 97,
+      "y": 13,
+      "glyph": "@",
+      "base_rgb": [
+        123,
+        144,
+        148
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        0.08,
+        -1
+      ],
+      "energy_emission": 1,
+      "energy_rgb": [
+        166,
+        238,
+        252
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        180,
+        227,
+        236
+      ]
+    },
+    {
+      "x": 66,
+      "y": 14,
+      "glyph": "c",
+      "base_rgb": [
+        68,
+        87,
+        97
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FACE_EYES",
+      "depth_layer": "EMISSIVE_SOURCE",
+      "surface_normal": [
+        -0.94,
+        0.34
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        123,
+        223,
+        243
+      ],
+      "reflected_energy": 0.34,
+      "final_rgb": [
+        76,
+        107,
+        118
+      ]
+    },
+    {
+      "x": 71,
+      "y": 14,
+      "glyph": "#",
+      "base_rgb": [
+        92,
+        127,
+        145
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FACE_EYES",
+      "depth_layer": "EMISSIVE_SOURCE",
+      "surface_normal": [
+        0.74,
+        0.68
+      ],
+      "energy_emission": 0.5,
+      "energy_rgb": [
+        175,
+        238,
+        249
+      ],
+      "reflected_energy": 0,
+      "final_rgb": [
+        180,
+        224,
+        234
+      ]
+    },
+    {
+      "x": 91,
+      "y": 14,
+      "glyph": "|",
+      "base_rgb": [
+        30,
+        37,
+        39
+      ],
+      "alpha": 1,
+      "material_id": "CRYSTAL",
+      "semantic_region_id": "FLOATING_SHARD",
+      "depth_layer": "DETACHED_OBJECT",
+      "surface_normal": [
+        1,
+        0
+      ],
+      "energy_emission": 0,
+      "energy_rgb": [
+        78,
+        202,
+        230
+      ],
+      "reflected_energy": 0.71,
+      "final_rgb": [
+        42,
+        82,
+        91
+      ]
+    }
+  ],
+  "stage_progression_metrics": {
+    "IDLE": {
+      "stage": "IDLE",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 90.7,
+      "energy_propagation_pct": 6.8,
+      "active_conduit_pct": 0.8,
+      "reflected_light_pct": 6.1,
+      "bright_emissive_core_pct": 2.4,
+      "external_glow_particles_pct": 1.7,
+      "exterior_energy_ratio": 0.102,
+      "exterior_energy_outline_pct": 10.2,
+      "interior_energy_pct": 9.1,
+      "base_glyph_preservation_pct": 97.6,
+      "avg_energy_distance_cells": 4.28,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 10,
+          "core": 0,
+          "active": 2,
+          "reflected": 8,
+          "lit_pct": 5,
+          "avg_luma_delta": 6.1
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 273,
+          "core": 69,
+          "active": 23,
+          "reflected": 181,
+          "lit_pct": 44.9,
+          "avg_luma_delta": 35.6
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 18,
+          "core": 10,
+          "active": 0,
+          "reflected": 8,
+          "lit_pct": 12.9,
+          "avg_luma_delta": 47.5
+        }
+      }
+    },
+    "INTENT": {
+      "stage": "INTENT",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 87.4,
+      "energy_propagation_pct": 9.6,
+      "active_conduit_pct": 2.5,
+      "reflected_light_pct": 7.1,
+      "bright_emissive_core_pct": 3,
+      "external_glow_particles_pct": 2.2,
+      "exterior_energy_ratio": 0.14,
+      "exterior_energy_outline_pct": 14,
+      "interior_energy_pct": 12.4,
+      "base_glyph_preservation_pct": 97,
+      "avg_energy_distance_cells": 5.13,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 25,
+          "core": 0,
+          "active": 6,
+          "reflected": 19,
+          "lit_pct": 12.4,
+          "avg_luma_delta": 7.6
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 349,
+          "core": 88,
+          "active": 73,
+          "reflected": 188,
+          "lit_pct": 57.4,
+          "avg_luma_delta": 41.8
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 36,
+          "core": 11,
+          "active": 1,
+          "reflected": 24,
+          "lit_pct": 25.9,
+          "avg_luma_delta": 31
+        }
+      }
+    },
+    "FORMATION": {
+      "stage": "FORMATION",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 85.3,
+      "energy_propagation_pct": 11,
+      "active_conduit_pct": 2.9,
+      "reflected_light_pct": 8.2,
+      "bright_emissive_core_pct": 3.6,
+      "external_glow_particles_pct": 2.7,
+      "exterior_energy_ratio": 0.156,
+      "exterior_energy_outline_pct": 15.6,
+      "interior_energy_pct": 14.5,
+      "base_glyph_preservation_pct": 96.3,
+      "avg_energy_distance_cells": 5.4,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 29,
+          "core": 0,
+          "active": 7,
+          "reflected": 22,
+          "lit_pct": 14.4,
+          "avg_luma_delta": 8.4
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 396,
+          "core": 99,
+          "active": 84,
+          "reflected": 213,
+          "lit_pct": 65.1,
+          "avg_luma_delta": 44.2
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 52,
+          "core": 19,
+          "active": 2,
+          "reflected": 31,
+          "lit_pct": 37.4,
+          "avg_luma_delta": 34.9
+        }
+      }
+    },
+    "LOAD": {
+      "stage": "LOAD",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 84.2,
+      "energy_propagation_pct": 11.8,
+      "active_conduit_pct": 3.3,
+      "reflected_light_pct": 8.6,
+      "bright_emissive_core_pct": 3.9,
+      "external_glow_particles_pct": 3.4,
+      "exterior_energy_ratio": 0.162,
+      "exterior_energy_outline_pct": 16.2,
+      "interior_energy_pct": 15.7,
+      "base_glyph_preservation_pct": 96,
+      "avg_energy_distance_cells": 5.76,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 33,
+          "core": 0,
+          "active": 10,
+          "reflected": 23,
+          "lit_pct": 16.3,
+          "avg_luma_delta": 9.6
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 422,
+          "core": 106,
+          "active": 93,
+          "reflected": 223,
+          "lit_pct": 69.4,
+          "avg_luma_delta": 46.1
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 58,
+          "core": 22,
+          "active": 3,
+          "reflected": 33,
+          "lit_pct": 41.7,
+          "avg_luma_delta": 37.3
+        }
+      }
+    },
+    "RELEASE": {
+      "stage": "RELEASE",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 84.8,
+      "energy_propagation_pct": 11.6,
+      "active_conduit_pct": 3,
+      "reflected_light_pct": 8.5,
+      "bright_emissive_core_pct": 3.7,
+      "external_glow_particles_pct": 4.1,
+      "exterior_energy_ratio": 0.162,
+      "exterior_energy_outline_pct": 16.2,
+      "interior_energy_pct": 15.1,
+      "base_glyph_preservation_pct": 96.3,
+      "avg_energy_distance_cells": 5.62,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 33,
+          "core": 0,
+          "active": 8,
+          "reflected": 25,
+          "lit_pct": 16.3,
+          "avg_luma_delta": 8.9
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 407,
+          "core": 99,
+          "active": 88,
+          "reflected": 220,
+          "lit_pct": 66.9,
+          "avg_luma_delta": 44.6
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 55,
+          "core": 20,
+          "active": 3,
+          "reflected": 32,
+          "lit_pct": 39.6,
+          "avg_luma_delta": 35
+        }
+      }
+    },
+    "TRAVEL": {
+      "stage": "TRAVEL",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 88.1,
+      "energy_propagation_pct": 9.2,
+      "active_conduit_pct": 2.4,
+      "reflected_light_pct": 6.8,
+      "bright_emissive_core_pct": 2.6,
+      "external_glow_particles_pct": 3.8,
+      "exterior_energy_ratio": 0.13,
+      "exterior_energy_outline_pct": 13,
+      "interior_energy_pct": 11.7,
+      "base_glyph_preservation_pct": 97.4,
+      "avg_energy_distance_cells": 5.06,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 23,
+          "core": 0,
+          "active": 6,
+          "reflected": 17,
+          "lit_pct": 11.4,
+          "avg_luma_delta": 7.4
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 335,
+          "core": 75,
+          "active": 72,
+          "reflected": 188,
+          "lit_pct": 55.1,
+          "avg_luma_delta": 39.1
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 28,
+          "core": 11,
+          "active": 1,
+          "reflected": 16,
+          "lit_pct": 20.1,
+          "avg_luma_delta": 36.9
+        }
+      }
+    },
+    "CONTACT": {
+      "stage": "CONTACT",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 88.6,
+      "energy_propagation_pct": 8.8,
+      "active_conduit_pct": 2.2,
+      "reflected_light_pct": 6.7,
+      "bright_emissive_core_pct": 2.5,
+      "external_glow_particles_pct": 4.2,
+      "exterior_energy_ratio": 0.123,
+      "exterior_energy_outline_pct": 12.3,
+      "interior_energy_pct": 11.2,
+      "base_glyph_preservation_pct": 97.5,
+      "avg_energy_distance_cells": 4.95,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 20,
+          "core": 0,
+          "active": 6,
+          "reflected": 14,
+          "lit_pct": 9.9,
+          "avg_luma_delta": 7.4
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 322,
+          "core": 71,
+          "active": 63,
+          "reflected": 188,
+          "lit_pct": 53,
+          "avg_luma_delta": 37.7
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 27,
+          "core": 11,
+          "active": 1,
+          "reflected": 15,
+          "lit_pct": 19.4,
+          "avg_luma_delta": 37.9
+        }
+      }
+    },
+    "IMPACT": {
+      "stage": "IMPACT",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 87,
+      "energy_propagation_pct": 10.5,
+      "active_conduit_pct": 2.1,
+      "reflected_light_pct": 8.4,
+      "bright_emissive_core_pct": 2.5,
+      "external_glow_particles_pct": 4.5,
+      "exterior_energy_ratio": 0.145,
+      "exterior_energy_outline_pct": 14.5,
+      "interior_energy_pct": 12.8,
+      "base_glyph_preservation_pct": 97.5,
+      "avg_energy_distance_cells": 4.96,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 27,
+          "core": 0,
+          "active": 6,
+          "reflected": 21,
+          "lit_pct": 13.4,
+          "avg_luma_delta": 7.4
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 363,
+          "core": 71,
+          "active": 62,
+          "reflected": 230,
+          "lit_pct": 59.7,
+          "avg_luma_delta": 34.8
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 34,
+          "core": 11,
+          "active": 0,
+          "reflected": 23,
+          "lit_pct": 24.5,
+          "avg_luma_delta": 32.2
+        }
+      }
+    },
+    "RECOVERY": {
+      "stage": "RECOVERY",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 90.7,
+      "energy_propagation_pct": 7.2,
+      "active_conduit_pct": 1.1,
+      "reflected_light_pct": 6.2,
+      "bright_emissive_core_pct": 2,
+      "external_glow_particles_pct": 2,
+      "exterior_energy_ratio": 0.104,
+      "exterior_energy_outline_pct": 10.4,
+      "interior_energy_pct": 9.1,
+      "base_glyph_preservation_pct": 98,
+      "avg_energy_distance_cells": 4.33,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 10,
+          "core": 0,
+          "active": 2,
+          "reflected": 8,
+          "lit_pct": 5,
+          "avg_luma_delta": 6.1
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 276,
+          "core": 59,
+          "active": 33,
+          "reflected": 184,
+          "lit_pct": 45.4,
+          "avg_luma_delta": 32.4
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 15,
+          "core": 7,
+          "active": 0,
+          "reflected": 8,
+          "lit_pct": 10.8,
+          "avg_luma_delta": 41.6
+        }
+      }
+    },
+    "DISSIPATION": {
+      "stage": "DISSIPATION",
+      "foreground_cells": 3251,
+      "base_character_detail_pct": 94.3,
+      "energy_propagation_pct": 4.2,
+      "active_conduit_pct": 0,
+      "reflected_light_pct": 4.2,
+      "bright_emissive_core_pct": 1.4,
+      "external_glow_particles_pct": 1.7,
+      "exterior_energy_ratio": 0.06,
+      "exterior_energy_outline_pct": 6,
+      "interior_energy_pct": 5.6,
+      "base_glyph_preservation_pct": 98.6,
+      "avg_energy_distance_cells": 3.11,
+      "material_response": {
+        "METAL": {
+          "total": 202,
+          "lit": 4,
+          "core": 0,
+          "active": 0,
+          "reflected": 4,
+          "lit_pct": 2,
+          "avg_luma_delta": 4.5
+        },
+        "CRYSTAL": {
+          "total": 608,
+          "lit": 175,
+          "core": 42,
+          "active": 0,
+          "reflected": 133,
+          "lit_pct": 28.8,
+          "avg_luma_delta": 31.4
+        },
+        "CLOTH": {
+          "total": 2302,
+          "lit": 0,
+          "core": 0,
+          "active": 0,
+          "reflected": 0,
+          "lit_pct": 0,
+          "avg_luma_delta": 0
+        },
+        "SKIN": {
+          "total": 139,
+          "lit": 6,
+          "core": 5,
+          "active": 0,
+          "reflected": 1,
+          "lit_pct": 4.3,
+          "avg_luma_delta": 58.7
+        }
+      }
+    }
+  },
+  "validator_results": {
+    "legacy_outlined_before": {
+      "label": "LEGACY_UNIFORM_CYAN_OUTLINE (BEFORE)",
+      "stage": "IDLE",
+      "status": "FAIL_ENERGY_WITHOUT_SOURCE",
+      "failures": [
+        "FAIL_ENERGY_WITHOUT_SOURCE",
+        "FAIL_NEON_SILHOUETTE",
+        "FAIL_UNIFORM_ENERGY_OUTLINE",
+        "FAIL_MATERIAL_ERASURE"
+      ],
+      "gates": {
+        "PASS_COMPLETE_UNLIT_CONCEPT": true,
+        "PASS_SEMANTIC_REGION_COVERAGE": true,
+        "PASS_MATERIAL_SEPARATION": false,
+        "PASS_ENERGY_SOURCE": false,
+        "PASS_ENERGY_TRANSFER_PATH": false,
+        "PASS_DIRECTIONAL_LIGHTING": false,
+        "PASS_MATERIAL_RESPONSE": false,
+        "PASS_BASE_DETAIL_UNDER_LIGHT": true,
+        "PASS_STAGE_CONTINUITY": true,
+        "PASS_RELEASE_SOCKET": false,
+        "PASS_COLOR_HIERARCHY": false,
+        "PASS_GAMEPLAY_SCALE": false
+      },
+      "metrics": {
+        "base_art_passes_without_energy": true,
+        "base_luma_p85": 194.1,
+        "base_contrast_ratio": 6.21,
+        "exterior_energy_ratio": 1,
+        "exterior_energy_outline_pct": 100,
+        "interior_energy_pct": 0,
+        "energy_source_regions": 0,
+        "isolated_high_value_cells": 1,
+        "avg_energy_distance_cells": null,
+        "base_detail_visibility_pct": 100,
+        "concept_elements_obscured_by_glow": 0,
+        "cluster_continuity_pass": true,
+        "reflected_light_coverage_pct": null,
+        "budget_breakdown": null
+      }
+    },
+    "source_driven_idle_after": {
+      "label": "FROST_SOURCE_DRIVEN_IDLE (AFTER)",
+      "stage": "IDLE",
+      "status": "PASS_SOURCE_DRIVEN_ENERGY",
+      "failures": [],
+      "gates": {
+        "PASS_COMPLETE_UNLIT_CONCEPT": true,
+        "PASS_SEMANTIC_REGION_COVERAGE": true,
+        "PASS_MATERIAL_SEPARATION": true,
+        "PASS_ENERGY_SOURCE": true,
+        "PASS_ENERGY_TRANSFER_PATH": true,
+        "PASS_DIRECTIONAL_LIGHTING": true,
+        "PASS_MATERIAL_RESPONSE": true,
+        "PASS_BASE_DETAIL_UNDER_LIGHT": true,
+        "PASS_STAGE_CONTINUITY": true,
+        "PASS_RELEASE_SOCKET": true,
+        "PASS_COLOR_HIERARCHY": true,
+        "PASS_GAMEPLAY_SCALE": true
+      },
+      "metrics": {
+        "base_art_passes_without_energy": true,
+        "base_luma_p85": 194.1,
+        "base_contrast_ratio": 6.21,
+        "exterior_energy_ratio": 0.102,
+        "exterior_energy_outline_pct": 10.2,
+        "interior_energy_pct": 9.1,
+        "energy_source_regions": 4,
+        "isolated_high_value_cells": 0,
+        "avg_energy_distance_cells": 4.28,
+        "base_detail_visibility_pct": 97.7,
+        "concept_elements_obscured_by_glow": 0,
+        "cluster_continuity_pass": true,
+        "reflected_light_coverage_pct": 6.1,
+        "budget_breakdown": {
+          "base_character_detail_pct": 90.7,
+          "energy_propagation_pct": 6.8,
+          "bright_emissive_core_pct": 2.4,
+          "external_glow_particles_pct": 1.7
+        }
+      }
+    },
+    "source_driven_load_after": {
+      "label": "FROST_SOURCE_DRIVEN_LOAD (AFTER)",
+      "stage": "LOAD",
+      "status": "PASS_SOURCE_DRIVEN_ENERGY",
+      "failures": [],
+      "gates": {
+        "PASS_COMPLETE_UNLIT_CONCEPT": true,
+        "PASS_SEMANTIC_REGION_COVERAGE": true,
+        "PASS_MATERIAL_SEPARATION": true,
+        "PASS_ENERGY_SOURCE": true,
+        "PASS_ENERGY_TRANSFER_PATH": true,
+        "PASS_DIRECTIONAL_LIGHTING": true,
+        "PASS_MATERIAL_RESPONSE": true,
+        "PASS_BASE_DETAIL_UNDER_LIGHT": true,
+        "PASS_STAGE_CONTINUITY": true,
+        "PASS_RELEASE_SOCKET": true,
+        "PASS_COLOR_HIERARCHY": true,
+        "PASS_GAMEPLAY_SCALE": true
+      },
+      "metrics": {
+        "base_art_passes_without_energy": true,
+        "base_luma_p85": 194.1,
+        "base_contrast_ratio": 6.21,
+        "exterior_energy_ratio": 0.162,
+        "exterior_energy_outline_pct": 16.2,
+        "interior_energy_pct": 15.7,
+        "energy_source_regions": 4,
+        "isolated_high_value_cells": 0,
+        "avg_energy_distance_cells": 5.76,
+        "base_detail_visibility_pct": 96.1,
+        "concept_elements_obscured_by_glow": 0,
+        "cluster_continuity_pass": true,
+        "reflected_light_coverage_pct": 8.6,
+        "budget_breakdown": {
+          "base_character_detail_pct": 84.2,
+          "energy_propagation_pct": 11.8,
+          "bright_emissive_core_pct": 3.9,
+          "external_glow_particles_pct": 3.4
+        }
+      }
+    }
+  },
+  "updated_pipeline_rules": {
+    "schema_version": "4.0.0",
+    "style_name": "KIZUNA Source-Driven Internal Energy Lighting & Pure-ASCII Pipeline",
+    "purpose": "Single unified art-direction and lighting skill so every boss, player (Sev), enemy, projectile, prop, and arena element looks crafted for ONE cohesive game—detailed base art first, source-driven internal energy second, zero uniform silhouette outlines.",
+    "grid_contract": {
+      "boss_fullbody": {
+        "w": 128,
+        "h": 74,
+        "cell_aspect_ratio": 0.6
+      },
+      "player_sev": {
+        "w": 72,
+        "h": 48,
+        "cell_aspect_ratio": 0.6
+      },
+      "projectile_large": {
+        "w": 32,
+        "h": 20,
+        "cell_aspect_ratio": 0.6
+      },
+      "projectile_small": {
+        "w": 18,
+        "h": 12,
+        "cell_aspect_ratio": 0.6
+      },
+      "font_family": "JetBrains Mono",
+      "font_weight": "bold",
+      "void_background_hex": "#050608",
+      "pixel_underlay_alpha": 0
+    },
+    "visual_budget_targets": {
+      "base_character_detail_pct": [
+        70,
+        85
+      ],
+      "energy_propagation_pct": [
+        10,
+        20
+      ],
+      "bright_emissive_core_pct": [
+        2,
+        5
+      ],
+      "external_glow_particles_pct": [
+        3,
+        10
+      ],
+      "idle_exterior_energy_outline_pct": [
+        15,
+        35
+      ],
+      "uniform_silhouette_outline_allowed": false,
+      "permanent_ground_ellipse_allowed": false
+    },
+    "base_art_lighting": {
+      "global_key_light_dir": [
+        -0.42,
+        -0.78
+      ],
+      "global_key_light_tint": "#dce8ff",
+      "global_key_strength": 0.22,
+      "shadow_floor_luma": 24,
+      "midtone_ceiling_luma": 182,
+      "interior_detail_highlight_luma": 216,
+      "highpass_detail_radius": 2,
+      "highpass_detail_gain": 1.32,
+      "chroma_boost_base": 1.24,
+      "must_pass_without_energy": true
+    },
+    "four_band_energy_palette_rules": {
+      "CORE": {
+        "role": "Hottest source cells (2-5% of figure)",
+        "min_cluster_size": 2,
+        "glyphs": [
+          "@",
+          "%",
+          "#",
+          "*"
+        ],
+        "luma_range": [
+          232,
+          255
+        ]
+      },
+      "ACTIVE_ENERGY": {
+        "role": "Connected conduits, runes, facets, weapon edges propagating from source",
+        "min_cluster_size": 3,
+        "preserve_base_glyph_where_directional": true,
+        "luma_range": [
+          185,
+          232
+        ]
+      },
+      "REFLECTED_LIGHT": {
+        "role": "Lower-value, lower-saturation energy bounce mixed with underlying material hue",
+        "preserve_base_glyph": true,
+        "max_energy_mix_ratio": 0.45,
+        "luma_boost_max": 58
+      },
+      "DISSIPATION": {
+        "role": "Sparse muted particles/fading cells near emitters or attack dissipation",
+        "glyphs": [
+          ".",
+          ":",
+          "'",
+          "`",
+          "~",
+          "*"
+        ],
+        "luma_range": [
+          72,
+          145
+        ]
+      }
+    },
+    "material_responses": {
+      "METAL": {
+        "reflect_gain": 1.25,
+        "falloff_exp": 2.4,
+        "hue_preserve": 0.58,
+        "specular_sharpness": 1.5,
+        "glyph_upgrade": true,
+        "breakup": 0.05
+      },
+      "CRYSTAL": {
+        "reflect_gain": 1.35,
+        "falloff_exp": 1.6,
+        "hue_preserve": 0.55,
+        "specular_sharpness": 1.4,
+        "glyph_upgrade": true,
+        "breakup": 0.08
+      },
+      "CLOTH": {
+        "reflect_gain": 0.55,
+        "falloff_exp": 1.35,
+        "hue_preserve": 0.78,
+        "specular_sharpness": 0.5,
+        "glyph_upgrade": false,
+        "breakup": 0.12
+      },
+      "FUR": {
+        "reflect_gain": 0.62,
+        "falloff_exp": 1.75,
+        "hue_preserve": 0.76,
+        "specular_sharpness": 0.7,
+        "glyph_upgrade": false,
+        "breakup": 0.42
+      },
+      "WOOD": {
+        "reflect_gain": 0.45,
+        "falloff_exp": 2,
+        "hue_preserve": 0.84,
+        "specular_sharpness": 0.6,
+        "glyph_upgrade": false,
+        "breakup": 0.18
+      },
+      "STONE": {
+        "reflect_gain": 0.5,
+        "falloff_exp": 2.2,
+        "hue_preserve": 0.82,
+        "specular_sharpness": 1.1,
+        "glyph_upgrade": false,
+        "breakup": 0.3
+      },
+      "SKIN": {
+        "reflect_gain": 0.42,
+        "falloff_exp": 1.9,
+        "hue_preserve": 0.86,
+        "specular_sharpness": 0.5,
+        "glyph_upgrade": false,
+        "breakup": 0.05
+      },
+      "SPECTRAL": {
+        "reflect_gain": 0.95,
+        "falloff_exp": 1.5,
+        "hue_preserve": 0.62,
+        "specular_sharpness": 1,
+        "glyph_upgrade": false,
+        "breakup": 0.35
+      }
+    },
+    "attack_stages": [
+      "IDLE",
+      "INTENT",
+      "FORMATION",
+      "LOAD",
+      "RELEASE",
+      "TRAVEL",
+      "CONTACT",
+      "IMPACT",
+      "RECOVERY",
+      "DISSIPATION"
+    ],
+    "quality_gates": {
+      "PASS_COMPLETE_CONCEPT_COVERAGE": true,
+      "PASS_FULL_BOUNDS": true,
+      "PASS_NEGATIVE_SPACE": true,
+      "PASS_HORIZONTAL_BAND_LIMIT": {
+        "max_regional_pct": 45
+      },
+      "PASS_BASE_ART_INDEPENDENT": {
+        "min_base_luma_p85": 110,
+        "min_contrast_ratio": 4.2
+      },
+      "PASS_SOURCE_DRIVEN_ENERGY": {
+        "max_idle_exterior_outline_pct": 35,
+        "min_base_character_detail_pct": 70,
+        "max_base_character_detail_pct": 85,
+        "min_energy_propagation_pct": 10,
+        "max_energy_propagation_pct": 20,
+        "min_emissive_core_pct": 2,
+        "max_emissive_core_pct": 5,
+        "min_external_glow_particles_pct": 3,
+        "max_external_glow_particles_pct": 10,
+        "max_isolated_high_value_speckles": 3,
+        "min_base_glyph_preservation_pct": 85
+      }
+    }
+  }
+}

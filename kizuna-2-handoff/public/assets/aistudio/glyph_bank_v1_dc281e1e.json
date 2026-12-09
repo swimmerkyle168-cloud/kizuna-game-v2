@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "densityRamp": "@#%#*+=-:. ",
+  "activeDensityGlyphs": [
+    "@",
+    "#",
+    "%",
+    "*",
+    "+",
+    "=",
+    "-",
+    ":",
+    "."
+  ],
+  "contourGlyphs": {
+    "diagonalForward": "/",
+    "diagonalBack": "\\",
+    "vertical": "|",
+    "horizontal": "-"
+  },
+  "emptyGlyph": " ",
+  "completeAllowedSet": [
+    "@",
+    "#",
+    "%",
+    "*",
+    "+",
+    "=",
+    "-",
+    ":",
+    ".",
+    "/",
+    "\\",
+    "|",
+    " "
+  ],
+  "angleQuantizationDegrees": {
+    "vertical": "angle < 22.5 or angle >= 157.5",
+    "diagonalForward": "22.5 <= angle < 67.5",
+    "horizontal": "67.5 <= angle < 112.5",
+    "diagonalBack": "112.5 <= angle < 157.5"
+  }
+}

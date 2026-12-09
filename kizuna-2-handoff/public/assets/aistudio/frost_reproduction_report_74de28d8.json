@@ -1,0 +1,17 @@
+{
+  "gate": "PASS_EXACT",
+  "fixture": "Frost",
+  "legacyConstant": "DENSE_CRYSTALWARDEN",
+  "sourceSha256": "8468705263b9b223b40b645a9806cdb0f344a8cf2a6a0b34e8c5953038db4de8",
+  "fontSha256": "2964f6dac8e6e9d71613928340f17bf868e9ea51692cca333c79e74962f02233",
+  "configSha256": "a4cc4a1510eebfe57102ba505cf21abc58b821c57585887d3119d78474d4b943",
+  "reproducedFullPngSha256": "86458c65f9099d5fefb0c85781209cc10d6e3be83cfdf5c4db00f11d2b4da45c",
+  "expectedFullPngSha256": "86458c65f9099d5fefb0c85781209cc10d6e3be83cfdf5c4db00f11d2b4da45c",
+  "reproducedCloseupPngSha256": "c6d0be5c2c9a7a20606d711e2f5bb5520fa5931f91410d49086806e33898cd54",
+  "expectedCloseupPngSha256": "c6d0be5c2c9a7a20606d711e2f5bb5520fa5931f91410d49086806e33898cd54",
+  "reproducedJsonSha256": "652cf52555b67a9645432f4633b6a8e72ae3ff1da3c0a432849fbbda7b5925d5",
+  "expectedJsonSha256": "652cf52555b67a9645432f4633b6a8e72ae3ff1da3c0a432849fbbda7b5925d5",
+  "reviewSheetPath": "tools/kizuna-ascii-pipeline/out/test_repro/frost_review_sheet_v1.png",
+  "fullReviewPath": "tools/kizuna-ascii-pipeline/out/test_repro/frost_full_128x74.reproduced.png",
+  "closeupReviewPath": "tools/kizuna-ascii-pipeline/out/test_repro/frost_closeup_88x41.reproduced.png"
+}

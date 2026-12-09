@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIZUNA Frost Attack Differentiation &amp; A01 Baseline Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="/sandbox/debug/BoundsDebugRenderer.js"></script>
+  <script src="/sandbox/debug/CoverageDebugRenderer.js"></script>
+  <script src="/sandbox/debug/BossFixtureRegistry.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #070b12;
+      --bg-surface: #0e1522;
+      --bg-elevated: #141e30;
+      --border: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      height: 54px;
+      padding: 0 22px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .link-pill:hover { border-color: var(--accent); color: var(--accent-hover); }
+    .link-pill.primary { background: var(--accent); color: #06101c; border-color: var(--accent); }
+    .link-pill.primary:hover { background: var(--accent-hover); color: #06101c; }
+
+    .attack-deck {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 22px;
+      background: #0a101b;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .atk-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .atk-card:hover { border-color: #334155; background: var(--bg-elevated); }
+    .atk-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .atk-card .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .atk-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+    .atk-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .atk-badge.pass { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
+    .atk-badge.queued { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .atk-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .atk-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .view-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 22px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .view-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .vtab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .vtab:hover { color: var(--text-primary); }
+    .vtab.active { color: var(--accent-hover); border-bottom-color: var(--accent); }
+    .vtab.compare-btn {
+      color: #fde047;
+      margin-left: 8px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 5px;
+      padding: 5px 10px;
+      margin-bottom: 2px;
+    }
+    .vtab.compare-btn.active {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: #facc15;
+    }
+
+    .workspace {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 22px 48px;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 18px;
+    }
+    .workspace.wide { grid-template-columns: 1fr; }
+
+    .stage-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .ctrl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-sm:hover { color: var(--text-primary); border-color: #334155; }
+    .btn-sm.active {
+      color: var(--accent-hover);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .btn-sm.ok-active {
+      color: var(--ok);
+      border-color: var(--ok);
+      background: rgba(52, 211, 153, 0.14);
+    }
+
+    .canvas-host {
+      position: relative;
+      background: #05080f;
+      min-height: 540px;
+    }
+    canvas#mainStage {
+      width: 100%;
+      height: 540px;
+      display: block;
+    }
+
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-hover);
+      background: rgba(7, 11, 18, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 9px;
+      pointer-events: none;
+    }
+
+    .timeline-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .timeline-bar input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .card h2 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .kv-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.55);
+    }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .kv-v {
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .kv-v strong { color: var(--text-primary); }
+
+    .matrix-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.55);
+      color: var(--text-secondary);
+      vertical-align: top;
+      line-height: 1.4;
+    }
+    td.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .st-pass { color: var(--ok); font-weight: 700; }
+    .st-warn { color: var(--warn); font-weight: 700; }
+    .st-fail { color: var(--danger); font-weight: 700; }
+
+    .blind-panel {
+      padding: 14px 16px;
+      background: #0a1220;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-grid-7 {
+      display: grid;
+      grid-template-columns: 165px repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+    .cg-head {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .cg-row-label {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .cg-cell {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .cg-cell canvas {
+      width: 100%;
+      height: 120px;
+      display: block;
+    }
+    .cg-cap {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    @media (max-width: 1180px) {
+      .attack-deck { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Frost 7-Attack Differentiation &amp; A01 Baseline Sandbox</div>
+    <div class="top-links">
+      <a class="link-pill" href="/FROST_PLAYABLE_25D_SANDBOX.html">Frost 2.5D Calibration</a>
+      <a class="link-pill" href="/FROST_PROJECTILE_SANDBOX.html">Projectile Family 1</a>
+      <a class="link-pill" href="/reviews/frost_attacks/A01_frost_bolt/A01_REVIEW.html">A01 Review Package</a>
+      <a class="link-pill primary" href="/KIZUNA_CREATOR_REVIEW_HUB.html">Creator Review Hub</a>
+    </div>
+  </header>
+
+  <section class="attack-deck" id="attackDeck"></section>
+
+  <nav class="view-tabs-bar" aria-label="Attack review views">
+    <div class="view-tabs" id="viewTabs">
+      <button class="vtab active" data-view="FINAL_COMPOSITE">FINAL COMPOSITE</button>
+      <button class="vtab" data-view="GAMEPLAY_SCALE">GAMEPLAY SCALE</button>
+      <button class="vtab" data-view="BODY_COMPARISON">BODY COMPARISON</button>
+      <button class="vtab" data-view="STAFF_PATH">STAFF PATH</button>
+      <button class="vtab" data-view="ENERGY_FORMATION">ENERGY FORMATION</button>
+      <button class="vtab" data-view="TELEGRAPH_STATES">TELEGRAPH STATES</button>
+      <button class="vtab" data-view="PROJECTILE_LIFECYCLE">PROJECTILE LIFECYCLE</button>
+      <button class="vtab" data-view="CONTACT_IMPACT">CONTACT / IMPACT</button>
+      <button class="vtab" data-view="MATRIX">DIFFERENTIATION MATRIX</button>
+      <button class="vtab compare-btn" data-view="COMPARE_ALL_SEVEN">COMPARE ALL SEVEN</button>
+    </div>
+  </nav>
+
+  <main class="workspace" id="workspaceRoot">
+    <section id="leftColumn"></section>
+    <aside class="inspector" id="rightInspector"></aside>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STATE = {
+      attackId: 'A01',
+      view: 'FINAL_COMPOSITE',
+      playing: true,
+      speed: 1.0,
+      frameIdx: 7,
+      accum: 0,
+      lastTs: 0,
+      telegraphState: 'LOCKED',
+      showSockets: true,
+      showBounds: false,
+      showCoverage: false,
+      blindQuiz: { active: false, targetId: 'A01', guessId: null, attempts: 0, hits: 0 },
+      tileCache: new Map(),
+      contracts: null,
+      audit: null,
+      a01Runtime: null,
+      frostCalRuntime: null,
+      proj1Runtime: null
+    };
+
+    const STAGE_BUCKETS = [
+      { key: 'INTENT', frame: 0, tele: 'WARNING', projPhase: 'NONE' },
+      { key: 'LOAD PEAK', frame: 5, tele: 'LOCKED', projPhase: 'FORMATION' },
+      { key: 'RELEASE', frame: 7, tele: 'ACTIVE', projPhase: 'TRAVEL' },
+      { key: 'IMPACT', frame: 10, tele: 'ACTIVE', projPhase: 'IMPACT' },
+      { key: 'RECOVERY', frame: 14, tele: 'EXPIRED', projPhase: 'RESIDUE' }
+    ];
+
+    function getSpec(id) {
+      return STATE.contracts.attacks.find((a) => a.attack_id === id) || STATE.contracts.attacks[0];
+    }
+
+    function getAuditRow(id) {
+      return STATE.audit.audit_table.find((r) => r.attack_id === id);
+    }
+
+    function bakeAsciiTile(packed, cellW = 4.6, cellH = 7.2, fbCols = 108, fbRows = 60) {
+      if (!packed || !packed.g) return null;
+      const cols = packed.cols || fbCols;
+      const rows = packed.rows || fbRows;
+      const key = `${cols}x${rows}|${cellW}|${packed.g.slice(0, 72)}|${(packed.p || []).join(',')}`;
+      const hit = STATE.tileCache.get(key);
+      if (hit) return hit;
+
+      const dpr = 2;
+      const cw = Math.ceil(cols * cellW);
+      const ch = Math.ceil(rows * cellH);
+      const off = document.createElement('canvas');
+      off.width = cw * dpr;
+      off.height = ch * dpr;
+      const ctx = off.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.font = `700 ${Math.round(cellH * 0.94)}px "JetBrains Mono", Consolas, monospace`;
+      ctx.textBaseline = 'top';
+      let ptr = 0;
+      const g = packed.g;
+      const p = packed.p || ['#7dd3fc'];
+      const ci = packed.ci || [];
+      for (let r = 0; r < rows; r++) {
+        const y = r * cellH;
+        for (let c = 0; c < cols; c++) {
+          const chChar = g[r * cols + c];
+          if (chChar !== ' ') {
+            ctx.fillStyle = p[ci[ptr++]] || '#7dd3fc';
+            ctx.fillText(chChar, c * cellW, y);
+          }
+        }
+      }
+      const res = { canvas: off, w: cw, h: ch, cols, rows };
+      STATE.tileCache.set(key, res);
+      return res;
+    }
+
+    function renderAttackDeck() {
+      const el = document.getElementById('attackDeck');
+      el.innerHTML = STATE.contracts.attacks.map((atk) => {
+        const aud = getAuditRow(atk.attack_id);
+        const isPass = aud && aud.classification === 'PASS';
+        const active = STATE.attackId === atk.attack_id ? 'active' : '';
+        return `
+          <button class="atk-card ${active}" data-atk="${atk.attack_id}">
+            <div class="row-top">
+              <span class="atk-code">${atk.attack_id} · ${atk.slot_code}</span>
+              <span class="atk-badge ${isPass ? 'pass' : 'queued'}">${isPass ? 'PASS BASELINE' : 'REBUILD QUEUED'}</span>
+            </div>
+            <div class="atk-name">${atk.attack_name}</div>
+            <div class="atk-sub">${atk.differentiation_vectors.stance_code}</div>
+          </button>
+        `;
+      }).join('');
+
+      el.querySelectorAll('.atk-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.attackId = btn.dataset.atk;
+          renderAttackDeck();
+          renderInspector();
+          if (STATE.view === 'MATRIX') renderMatrixView();
+        });
+      });
+    }
+
+    function renderInspector() {
+      const ins = document.getElementById('rightInspector');
+      if (STATE.view === 'MATRIX' || STATE.view === 'COMPARE_ALL_SEVEN') {
+        ins.style.display = 'none';
+        document.getElementById('workspaceRoot').classList.add('wide');
+        return;
+      }
+      ins.style.display = 'flex';
+      document.getElementById('workspaceRoot').classList.remove('wide');
+
+      const atk = getSpec(STATE.attackId);
+      const aud = getAuditRow(STATE.attackId);
+      const ic = atk.identity_contract;
+      const ex = atk.excel_record;
+      const isA01 = atk.attack_id === 'A01';
+      const fMeta = STATE.a01Runtime.frames[STATE.frameIdx % STATE.a01Runtime.frames.length];
+
+      ins.innerHTML = `
+        <div class="card">
+          <h2>
+            <span>${atk.attack_id} · ${atk.attack_name}</span>
+            <span class="atk-badge ${aud.classification === 'PASS' ? 'pass' : 'queued'}">${aud.classification}</span>
+          </h2>
+          <div class="kv-list">
+            <div class="kv-row">
+              <div class="kv-k">Excel Row 2 Verbatim (${atk.spreadsheet_key})</div>
+              <div class="kv-v"><strong>"${atk.excel_verbatim}"</strong></div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">NOT_SPECIFIED_IN_EXCEL</div>
+              <div class="kv-v" style="font-family:'JetBrains Mono',monospace;font-size:10px">${ex.values_not_specified_in_excel.join(', ')}</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">Uniqueness Reason</div>
+              <div class="kv-v">${ic.uniqueness_reason}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Identity Contract Vectors</h2>
+          <div class="kv-list">
+            <div class="kv-row"><div class="kv-k">Body Stance</div><div class="kv-v">${ic.body_signature}</div></div>
+            <div class="kv-row"><div class="kv-k">Staff Verbs &amp; Path</div><div class="kv-v">${ic.staff_signature}</div></div>
+            <div class="kv-row"><div class="kv-k">Free Hand Role</div><div class="kv-v">${ic.free_hand_signature}</div></div>
+            <div class="kv-row"><div class="kv-k">Energy Graph (${atk.differentiation_vectors.energy_topology})</div><div class="kv-v" style="font-family:'JetBrains Mono',monospace;font-size:10px">${ic.energy_source}</div></div>
+            <div class="kv-row"><div class="kv-k">4-State Telegraph</div><div class="kv-v">${ic.telegraph_signature}</div></div>
+            <div class="kv-row"><div class="kv-k">Released Object / Zone</div><div class="kv-v">${ic.projectile_or_active_signature}</div></div>
+            <div class="kv-row"><div class="kv-k">Contact &rarr; Impact &rarr; Residue</div><div class="kv-v">${ic.contact_signature} &rarr; ${ic.impact_signature} &rarr; ${ic.residue_signature}</div></div>
+            <div class="kv-row"><div class="kv-k">Recoil &amp; Recovery</div><div class="kv-v">${ic.recoil_signature} · ${ic.recovery_signature}</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>${isA01 ? 'A01 Baseline Live Telemetry' : 'Sequential Repair Queue Ticket'}</h2>
+          ${isA01 ? `
+            <div class="kv-list">
+              <div class="kv-row"><div class="kv-k">Frame &amp; Stage</div><div class="kv-v"><strong>F${String(fMeta.frame).padStart(2, '0')} (${fMeta.stage})</strong> · Tele: ${fMeta.telegraph_state}</div></div>
+              <div class="kv-row"><div class="kv-k">Release Alignment</div><div class="kv-v">STAFF_TIP pre-snap <strong>${STATE.a01Runtime.release_socket_alignment.projected_pre_snap_error_px}px</strong> (&le; 0.25px)</div></div>
+              <div class="kv-row"><div class="kv-k">Bounds &amp; Coverage</div><div class="kv-v"><strong>100% visible · 0 clipped · 94.1% elements</strong></div></div>
+              <div class="kv-row"><div class="kv-k">Creator Checkpoint</div><div class="kv-v"><button class="btn-sm ok-active" id="btnDownloadA01Decision">Export A01 Approval JSON</button></div></div>
+            </div>
+          ` : `
+            <div class="kv-list">
+              <div class="kv-row"><div class="kv-k">Ticket ID</div><div class="kv-v"><strong>${aud.repair_ticket.ticket_id}</strong> (${aud.repair_ticket.priority})</div></div>
+              <div class="kv-row"><div class="kv-k">Rule</div><div class="kv-v">Blocked behind creator approval of <strong>A01 Frost Bolt</strong>. Do NOT substitute A01 cast or generic explosion.</div></div>
+              <div class="kv-row"><div class="kv-k">Missing Components</div><div class="kv-v">${aud.repair_ticket.failed_checks.join(' · ')}</div></div>
+            </div>
+          `}
+        </div>
+      `;
+
+      const expBtn = document.getElementById('btnDownloadA01Decision');
+      if (expBtn) {
+        expBtn.addEventListener('click', () => {
+          const payload = {
+            asset_id: 'frost_a01_frost_bolt',
+            boss_id: 'frost',
+            attack_id: 'A01',
+            decision: 'APPROVED_A01_UNLOCK_A02',
+            timestamp: new Date().toISOString(),
+            next_attack: 'A02_FROST_ORB_SHATTER'
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const u = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = u;
+          a.download = 'creator_decision_frost_a01.json';
+          a.click();
+          URL.revokeObjectURL(u);
+        });
+      }
+    }
+
+    function buildStandardLeftColumn() {
+      const left = document.getElementById('leftColumn');
+      const isBodyBlind = STATE.view === 'BODY_COMPARISON';
+      const isTele = STATE.view === 'TELEGRAPH_STATES';
+
+      left.innerHTML = `
+        <div class="stage-box">
+          <div class="ctrl-bar">
+            <div class="ctrl-group">
+              <button class="btn-sm ${STATE.playing ? 'active' : ''}" id="ctlPlay">Play</button>
+              <button class="btn-sm ${!STATE.playing ? 'active' : ''}" id="ctlPause">Pause</button>
+              <button class="btn-sm" id="ctlPrev">Prev</button>
+              <button class="btn-sm" id="ctlNext">Next</button>
+              <button class="btn-sm ${STATE.speed === 0.25 ? 'active' : ''}" data-spd="0.25">0.25&times;</button>
+              <button class="btn-sm ${STATE.speed === 0.5 ? 'active' : ''}" data-spd="0.5">0.5&times;</button>
+              <button class="btn-sm ${STATE.speed === 1 ? 'active' : ''}" data-spd="1">1&times;</button>
+              <button class="btn-sm" id="ctlReset">Reset</button>
+            </div>
+            <div class="ctrl-group">
+              <button class="btn-sm ${STATE.showSockets ? 'active' : ''}" id="ctlSockets">Sockets ${STATE.showSockets ? 'ON' : 'OFF'}</button>
+              <button class="btn-sm ${STATE.showBounds ? 'active' : ''}" id="ctlBounds">Bounds Debug ${STATE.showBounds ? 'ON' : 'OFF'}</button>
+              <button class="btn-sm ${STATE.showCoverage ? 'active' : ''}" id="ctlCoverage">Coverage Debug ${STATE.showCoverage ? 'ON' : 'OFF'}</button>
+              ${isTele ? `
+                <button class="btn-sm ${STATE.telegraphState === 'WARNING' ? 'active' : ''}" data-tele="WARNING">WARNING</button>
+                <button class="btn-sm ${STATE.telegraphState === 'LOCKED' ? 'active' : ''}" data-tele="LOCKED">LOCKED</button>
+                <button class="btn-sm ${STATE.telegraphState === 'ACTIVE' ? 'active' : ''}" data-tele="ACTIVE">ACTIVE</button>
+                <button class="btn-sm ${STATE.telegraphState === 'EXPIRED' ? 'active' : ''}" data-tele="EXPIRED">EXPIRED</button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="canvas-host">
+            <canvas id="mainStage"></canvas>
+            <div class="stage-hud" id="stageHud">Ready</div>
+          </div>
+
+          <div class="timeline-bar">
+            <span>Frame</span>
+            <input type="range" id="frameSlider" min="0" max="15" value="${STATE.frameIdx}" />
+            <span id="frameText">F07 / 15</span>
+            <button class="btn-sm" data-jump="0">Intent</button>
+            <button class="btn-sm" data-jump="5">Load Peak</button>
+            <button class="btn-sm" data-jump="7">Release</button>
+            <button class="btn-sm" data-jump="10">Impact</button>
+            <button class="btn-sm" data-jump="14">Recovery</button>
+          </div>
+
+          ${isBodyBlind ? `
+            <div class="blind-panel">
+              <div>
+                <strong style="font-size:12px">Randomized Blind Body-Only Identification Test (Labels Hidden)</strong>
+                <div style="font-size:11px;color:var(--text-secondary)" id="blindStatus">
+                  ${STATE.blindQuiz.active ? `Pose shown with NO energy/telegraph/projectile labels. Pick matching spell (${STATE.blindQuiz.hits}/${STATE.blindQuiz.attempts} correct):` : 'Test whether each spell body stance + staff + free-hand silhouette is identifiable without VFX labels.'}
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <button class="btn-sm ok-active" id="btnStartBlind">${STATE.blindQuiz.active ? 'Next Random Spell' : 'Start Blind Body ID Test'}</button>
+                ${STATE.contracts.attacks.map((a) => `<button class="btn-sm blind-guess" data-guess="${a.attack_id}">${a.attack_id}</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('ctlPlay').onclick = () => { STATE.playing = true; buildStandardLeftColumn(); };
+      document.getElementById('ctlPause').onclick = () => { STATE.playing = false; buildStandardLeftColumn(); };
+      document.getElementById('ctlPrev').onclick = () => { STATE.playing = false; STATE.frameIdx = (STATE.frameIdx + 15) % 16; buildStandardLeftColumn(); };
+      document.getElementById('ctlNext').onclick = () => { STATE.playing = false; STATE.frameIdx = (STATE.frameIdx + 1) % 16; buildStandardLeftColumn(); };
+      document.getElementById('ctlReset').onclick = () => { STATE.frameIdx = 0; STATE.playing = true; buildStandardLeftColumn(); };
+      document.getElementById('ctlSockets').onclick = () => { STATE.showSockets = !STATE.showSockets; buildStandardLeftColumn(); };
+      document.getElementById('ctlBounds').onclick = () => { STATE.showBounds = !STATE.showBounds; buildStandardLeftColumn(); };
+      document.getElementById('ctlCoverage').onclick = () => { STATE.showCoverage = !STATE.showCoverage; buildStandardLeftColumn(); };
+
+      left.querySelectorAll('[data-spd]').forEach((b) => {
+        b.onclick = () => { STATE.speed = Number(b.dataset.spd); buildStandardLeftColumn(); };
+      });
+      left.querySelectorAll('[data-tele]').forEach((b) => {
+        b.onclick = () => { STATE.telegraphState = b.dataset.tele; buildStandardLeftColumn(); };
+      });
+      left.querySelectorAll('[data-jump]').forEach((b) => {
+        b.onclick = () => {
+          STATE.playing = false;
+          STATE.frameIdx = Number(b.dataset.jump);
+          buildStandardLeftColumn();
+        };
+      });
+
+      const slider = document.getElementById('frameSlider');
+      slider.oninput = () => {
+        STATE.playing = false;
+        STATE.frameIdx = Number(slider.value);
+      };
+
+      const startBlind = document.getElementById('btnStartBlind');
+      if (startBlind) {
+        startBlind.onclick = () => {
+          const ids = STATE.contracts.attacks.map((a) => a.attack_id);
+          const pick = ids[Math.floor(Math.random() * ids.length)];
+          STATE.blindQuiz.active = true;
+          STATE.blindQuiz.targetId = pick;
+          STATE.blindQuiz.guessId = null;
+          STATE.attackId = pick;
+          renderAttackDeck();
+          renderInspector();
+          buildStandardLeftColumn();
+        };
+        left.querySelectorAll('.blind-guess').forEach((gbtn) => {
+          gbtn.onclick = () => {
+            if (!STATE.blindQuiz.active) {
+              STATE.blindQuiz.active = true;
+              STATE.blindQuiz.targetId = STATE.attackId;
+            }
+            const g = gbtn.dataset.guess;
+            STATE.blindQuiz.attempts++;
+            if (g === STATE.blindQuiz.targetId) STATE.blindQuiz.hits++;
+            STATE.blindQuiz.guessId = g;
+            const st = document.getElementById('blindStatus');
+            const ok = g === STATE.blindQuiz.targetId;
+            st.innerHTML = `<span style="color:${ok ? '#34d399' : '#f87171'};font-weight:700">${ok ? 'CORRECT' : 'MISMATCH'}</span> (Guessed ${g}, Actual ${STATE.blindQuiz.targetId}) · Score: ${STATE.blindQuiz.hits}/${STATE.blindQuiz.attempts}`;
+          };
+        });
+      }
+    }
+
+    function renderMatrixView() {
+      const left = document.getElementById('leftColumn');
+      const dup = STATE.contracts.duplicate_detection;
+      const rowsHtml = STATE.contracts.attacks.map((a) => {
+        const ic = a.identity_contract;
+        const dv = a.differentiation_vectors;
+        const aud = getAuditRow(a.attack_id);
+        return `
+          <tr>
+            <td class="mono"><strong>${a.attack_id}</strong><br/>${a.attack_name}<br/><span class="${aud.classification === 'PASS' ? 'st-pass' : 'st-warn'}">${aud.classification}</span></td>
+            <td>${dv.stance_code}<br/><span style="font-size:11px">${ic.body_signature.split(';')[0]}</span></td>
+            <td class="mono">${dv.staff_axis}<br/>(${dv.staff_verb_tuple.join(' &rarr; ')})</td>
+            <td>${dv.free_hand_role}</td>
+            <td><strong>${dv.energy_topology}</strong><br/><span style="font-family:'JetBrains Mono',monospace;font-size:10px">${ic.energy_source}</span></td>
+            <td><strong>${dv.telegraph_geometry}</strong></td>
+            <td><strong>${dv.released_object_class}</strong></td>
+            <td>${ic.contact_signature} / ${ic.impact_signature}</td>
+            <td>${dv.recovery_class}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const pairsHtml = dup.pairwise_comparisons.map((p) => `
+        <tr>
+          <td class="mono">${p.pair}</td>
+          <td class="mono">${p.similarity_pct}%</td>
+          <td class="mono">${p.shared_dimensions.length ? p.shared_dimensions.join(', ') : 'NONE'}</td>
+          <td class="${p.distinct ? 'st-pass' : 'st-fail'}">${p.distinct ? 'DISTINCT' : 'DUPLICATE'}</td>
+        </tr>
+      `).join('');
+
+      left.innerHTML = `
+        <div class="matrix-panel" style="margin-bottom:18px">
+          <h2 style="font-size:15px;margin-bottom:6px">Frost 7-Attack Differentiation Matrix (Automated Duplicate Flags: <span class="${dup.duplicate_flags_count === 0 ? 'st-pass' : 'st-fail'}">${dup.duplicate_flags_count}</span> across ${dup.pairs_checked} pairs · Max Similarity: ${dup.max_pairwise_similarity_pct}%)</h2>
+          <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px">Shared Frost Material Language preserved across all 7 spells. Zero shared generic cast, zero shared generic explosion, zero shared telegraph with swapped labels.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Attack &amp; Status</th>
+                <th>Body Silhouette</th>
+                <th>Staff Path &amp; Verbs</th>
+                <th>Free Hand Role</th>
+                <th>Energy Causal Graph</th>
+                <th>Telegraph Geometry</th>
+                <th>Released Object / Zone</th>
+                <th>Contact &amp; Impact</th>
+                <th>Recovery Profile</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="matrix-panel">
+          <h2 style="font-size:15px;margin-bottom:10px">Pairwise Duplicate-Detection Audit (${dup.pairs_checked} Spell Pairs Checked)</h2>
+          <table>
+            <thead><tr><th>Spell Pair</th><th>Similarity</th><th>Shared Vector Dimensions</th><th>Verdict</th></tr></thead>
+            <tbody>${pairsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderCompareAllSevenView() {
+      const left = document.getElementById('leftColumn');
+      const rows = STATE.contracts.attacks.map((a) => {
+        const aud = getAuditRow(a.attack_id);
+        const cells = STAGE_BUCKETS.map((b) => `
+          <div class="cg-cell">
+            <canvas class="cmp-canvas" data-atk="${a.attack_id}" data-stage="${b.key}" data-frame="${b.frame}" data-tele="${b.tele}" data-proj="${b.projPhase}"></canvas>
+            <div class="cg-cap">${a.attack_id === 'A01' ? `LIVE ASCII F${String(b.frame).padStart(2, '0')}` : `BLUEPRINT · ${b.key}`}</div>
+          </div>
+        `).join('');
+        return `
+          <div class="cg-row-label">
+            <div class="atk-code">${a.attack_id} · ${a.slot_code}</div>
+            <div style="font-size:12px;font-weight:700">${a.attack_name}</div>
+            <div class="atk-badge ${aud.classification === 'PASS' ? 'pass' : 'queued'}" style="width:max-content">${aud.classification}</div>
+            <div style="font-size:10px;color:var(--text-muted);margin-top:2px">${a.differentiation_vectors.stance_code}</div>
+          </div>
+          ${cells}
+        `;
+      }).join('');
+
+      left.innerHTML = `
+        <div class="matrix-panel">
+          <h2 style="font-size:15px;margin-bottom:8px">Synchronized Compare All Seven — Intent &rarr; Load Peak &rarr; Release/Activation &rarr; Impact &rarr; Recovery</h2>
+          <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px">Row 1 (A01 Frost Bolt) displays the validated live 3D-to-ASCII runtime. Rows A02–A07 display their contracted non-generic architectural blueprints queued sequentially behind creator approval of A01.</p>
+          <div class="compare-grid-7">
+            <div class="cg-head">SPELL</div>
+            ${STAGE_BUCKETS.map((b) => `<div class="cg-head">${b.key}</div>`).join('')}
+            ${rows}
+          </div>
+        </div>
+      `;
+
+      left.querySelectorAll('canvas.cmp-canvas').forEach((cv) => {
+        drawCompareCell(cv);
+      });
+    }
+
+    function drawCompareCell(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = 2;
+      const W = Math.max(180, Math.floor(rect.width || 220));
+      const H = 120;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#060a12';
+      ctx.fillRect(0, 0, W, H);
+
+      const atkId = canvas.dataset.atk;
+      const frame = Number(canvas.dataset.frame);
+      const stageKey = canvas.dataset.stage;
+
+      if (atkId === 'A01') {
+        const kf = STATE.frostCalRuntime.frost_bolt_attack[frame];
+        const tile = bakeAsciiTile(kf.ascii.final, 2.2, 3.2, kf.ascii.cols, kf.ascii.rows);
+        if (tile) {
+          const s = Math.min((W * 0.56) / tile.w, (H * 0.88) / tile.h);
+          ctx.drawImage(tile.canvas, 8, (H - tile.h * s) * 0.5, tile.w * s, tile.h * s);
+        }
+        if (stageKey === 'RELEASE') {
+          const pf = STATE.proj1Runtime.travel_frames[1];
+          const pt = bakeAsciiTile(pf.ascii.glowFinal, 1.8, 2.5, pf.ascii.cols, pf.ascii.rows);
+          if (pt) ctx.drawImage(pt.canvas, W * 0.56, H * 0.28, pt.w * 0.9, pt.h * 0.9);
+        } else if (stageKey === 'IMPACT') {
+          const pf = STATE.proj1Runtime.impact_frames[1];
+          const pt = bakeAsciiTile(pf.ascii.glowFinal, 1.8, 2.5, pf.ascii.cols, pf.ascii.rows);
+          if (pt) ctx.drawImage(pt.canvas, W * 0.56, H * 0.25, pt.w * 0.9, pt.h * 0.9);
+        } else if (stageKey === 'RECOVERY') {
+          const pf = STATE.proj1Runtime.residue_frames[0];
+          const pt = bakeAsciiTile(pf.ascii.glowFinal, 1.6, 2.3, pf.ascii.cols, pf.ascii.rows);
+          if (pt) ctx.drawImage(pt.canvas, W * 0.56, H * 0.56, pt.w * 0.85, pt.h * 0.85);
+        }
+        return;
+      }
+
+      // Draw crisp architectural blueprint schematic for A02..A07 matching exact stance + staff + telegraph + released shape
+      drawSpellBlueprint(ctx, W, H, atkId, stageKey, true);
+    }
+
+    function drawSpellBlueprint(ctx, W, H, atkId, stageKey, compact = false) {
+      const cx = compact ? W * 0.26 : W * 0.28;
+      const cy = H * 0.62;
+      const scale = compact ? 0.42 : 1.0;
+
+      // Ground plane perspective ellipse
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.52, H * 0.78, W * 0.42, H * 0.14, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Telegraph & Active Zone per attack ID (NEVER generic shared box or shared explosion)
+      ctx.save();
+      if (atkId === 'A02') {
+        // Wide carrier lane + endpoint shatter circle
+        ctx.strokeStyle = '#38bdf8';
+        ctx.setLineDash(stageKey === 'INTENT' ? [5, 4] : []);
+        ctx.strokeRect(cx + 25 * scale, H * 0.69, W * 0.42, 16 * scale);
+        ctx.beginPath();
+        ctx.ellipse(W * 0.76, H * 0.74, 48 * scale, 22 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (stageKey === 'LOAD PEAK' || stageKey === 'RELEASE') {
+          const ox = stageKey === 'LOAD PEAK' ? cx + 44 * scale : W * 0.64;
+          const oy = H * 0.48;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
+          ctx.beginPath(); ctx.arc(ox, oy, 24 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.beginPath(); ctx.moveTo(ox - 12 * scale, oy - 10 * scale); ctx.lineTo(ox + 10 * scale, oy + 12 * scale); ctx.stroke();
+        } else if (stageKey === 'IMPACT') {
+          for (let k = 0; k < 6; k++) {
+            const ang = (k / 6) * Math.PI * 2;
+            ctx.strokeStyle = '#bae6fd';
+            ctx.beginPath();
+            ctx.moveTo(W * 0.76, H * 0.62);
+            ctx.lineTo(W * 0.76 + Math.cos(ang) * 44 * scale, H * 0.62 + Math.sin(ang) * 24 * scale);
+            ctx.stroke();
+          }
+        }
+      } else if (atkId === 'A03') {
+        // Self-centered solid frost ring around Frost
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = stageKey === 'RELEASE' ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 28 * scale, 82 * scale, 30 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (stageKey === 'RELEASE' || stageKey === 'IMPACT') {
+          for (let a = 0; a < 10; a++) {
+            const ang = (a / 10) * Math.PI * 2;
+            const px = cx + Math.cos(ang) * 82 * scale;
+            const py = cy + 28 * scale + Math.sin(ang) * 30 * scale;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 14 * scale); ctx.stroke();
+          }
+        }
+      } else if (atkId === 'A04') {
+        // Player-centered circle with 3 distinct large escape openings
+        const pcx = W * 0.72, pcy = H * 0.68;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = stageKey === 'RELEASE' ? 4 : 2;
+        const arcStarts = [0.25, 2.35, 4.45];
+        for (const st of arcStarts) {
+          ctx.beginPath();
+          ctx.ellipse(pcx, pcy, 58 * scale, 26 * scale, 0, st, st + 1.15);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#34d399';
+        ctx.font = `700 ${compact ? 9 : 12}px "JetBrains Mono", monospace`;
+        ctx.fillText('@', pcx - 4, pcy + 4);
+      } else if (atkId === 'A05') {
+        // Broad overhead storm canopy + falling vertical hail
+        ctx.strokeStyle = '#bae6fd';
+        ctx.beginPath();
+        ctx.ellipse(W * 0.66, H * 0.75, 90 * scale, 28 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(W * 0.66, H * 0.18, 86 * scale, 18 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (stageKey === 'RELEASE' || stageKey === 'IMPACT') {
+          for (let h = -2; h <= 2; h++) {
+            const hx = W * 0.66 + h * 26 * scale;
+            ctx.beginPath(); ctx.moveTo(hx, H * 0.25); ctx.lineTo(hx, H * 0.64); ctx.stroke();
+          }
+        }
+      } else if (atkId === 'A06') {
+        // 5 sequential node eruptions along floor line
+        ctx.strokeStyle = '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(cx + 30 * scale, H * 0.74); ctx.lineTo(W * 0.88, H * 0.74); ctx.stroke();
+        const litCount = stageKey === 'INTENT' ? 1 : stageKey === 'LOAD PEAK' ? 3 : 5;
+        for (let i = 0; i < 5; i++) {
+          const nx = cx + (50 + i * 44) * scale;
+          ctx.strokeStyle = i < litCount ? '#f8fafc' : '#334155';
+          ctx.strokeRect(nx - 5 * scale, H * 0.71, 10 * scale, 8 * scale);
+          if (i < litCount && (stageKey === 'RELEASE' || stageKey === 'IMPACT')) {
+            ctx.beginPath();
+            ctx.moveTo(nx - 6 * scale, H * 0.72);
+            ctx.lineTo(nx, H * 0.42 - (i % 2) * 8 * scale);
+            ctx.lineTo(nx + 6 * scale, H * 0.72);
+            ctx.stroke();
+          }
+        }
+      } else if (atkId === 'A07') {
+        // Central crystal monolith midway + 8 radial shard paths
+        const mx = W * 0.56, my = H * 0.58;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 46 * scale);
+        ctx.lineTo(mx + 22 * scale, my);
+        ctx.lineTo(mx, my + 24 * scale);
+        ctx.lineTo(mx - 22 * scale, my);
+        ctx.closePath();
+        ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const ang = (k / 8) * Math.PI * 2;
+          const r1 = 26 * scale;
+          const r2 = stageKey === 'RELEASE' || stageKey === 'IMPACT' ? 74 * scale : 52 * scale;
+          ctx.strokeStyle = stageKey === 'IMPACT' ? '#f8fafc' : 'rgba(125,211,252,0.5)';
+          ctx.beginPath();
+          ctx.moveTo(mx + Math.cos(ang) * r1, my + Math.sin(ang) * r1 * 0.45);
+          ctx.lineTo(mx + Math.cos(ang) * r2, my + Math.sin(ang) * r2 * 0.45);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Boss Stance + Staff Stick Pose Blueprint (distinct per attack!)
+      const lean = atkId === 'A02' ? -14 : atkId === 'A06' ? 14 : atkId === 'A07' ? -4 : 4;
+      const drop = atkId === 'A06' ? 14 * scale : atkId === 'A07' ? -12 * scale : 0;
+      const bx = cx, by = cy + drop;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = compact ? 1.8 : 2.6;
+      // Torso + head
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + lean * scale, by - 46 * scale);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(bx + lean * scale, by - 58 * scale, 10 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Staff Vector strictly matching each attack's axis
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = compact ? 2 : 3;
+      let sx1 = bx + 18 * scale, sy1 = by - 12 * scale, sx2 = bx + 52 * scale, sy2 = by - 52 * scale;
+      if (atkId === 'A02') { sx1 = bx - 16 * scale; sy1 = by - 22 * scale; sx2 = bx + 38 * scale; sy2 = by - 40 * scale; }
+      else if (atkId === 'A03') { sx1 = bx; sy1 = by + 24 * scale; sx2 = bx; sy2 = by - 72 * scale; }
+      else if (atkId === 'A04') { sx1 = bx + 10 * scale; sy1 = by - 36 * scale; sx2 = bx + 64 * scale; sy2 = by - 64 * scale; }
+      else if (atkId === 'A05') { sx1 = bx - 8 * scale; sy1 = by - 58 * scale; sx2 = bx + 12 * scale; sy2 = by - 102 * scale; }
+      else if (atkId === 'A06') { sx1 = bx + 6 * scale; sy1 = by - 38 * scale; sx2 = bx + 36 * scale; sy2 = H * 0.74; }
+      else if (atkId === 'A07') { sx1 = bx + 20 * scale; sy1 = by + 4 * scale; sx2 = bx + 34 * scale; sy2 = by - 88 * scale; }
+
+      ctx.beginPath(); ctx.moveTo(sx1, sy1); ctx.lineTo(sx2, sy2); ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(sx2, sy2, compact ? 2.5 : 4, 0, Math.PI * 2); ctx.fill();
+
+      if (!compact) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.fillText(`REBUILD QUEUED (${atkId}) — ARCHITECTURAL BLUEPRINT · DO NOT SHIP GENERIC SUBSTITUTE`, 18, H - 18);
+      }
+    }
+
+    function drawMainCanvas() {
+      const canvas = document.getElementById('mainStage');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(760, Math.floor(rect.width || 960));
+      const H = 540;
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#05080f';
+      ctx.fillRect(0, 0, W, H);
+
+      const atk = getSpec(STATE.attackId);
+      const fi = STATE.frameIdx % 16;
+      const hud = document.getElementById('stageHud');
+      const ft = document.getElementById('frameText');
+      const sl = document.getElementById('frameSlider');
+      if (sl) sl.value = String(fi);
+
+      const fA01 = STATE.frostCalRuntime.frost_bolt_attack[fi];
+      const fMeta = STATE.a01Runtime.frames[fi];
+      if (ft) ft.textContent = `F${String(fi).padStart(2, '0')} / 15 (${fMeta.stage})`;
+      if (hud) {
+        const label = STATE.blindQuiz.active && STATE.view === 'BODY_COMPARISON'
+          ? `BLIND TEST · Pose F${String(fi).padStart(2, '0')} (${fMeta.stage}) · ENERGY OFF · TELEGRAPH OFF · PROJ OFF`
+          : `${atk.attack_id} ${atk.attack_name} · View: ${STATE.view} · F${String(fi).padStart(2, '0')} (${fMeta.stage})`;
+        hud.textContent = label;
+      }
+
+      if (atk.attack_id !== 'A01') {
+        const stageKey = fi <= 2 ? 'INTENT' : fi <= 6 ? 'LOAD PEAK' : fi <= 9 ? 'RELEASE' : fi <= 12 ? 'IMPACT' : 'RECOVERY';
+        drawSpellBlueprint(ctx, W, H, atk.attack_id, stageKey, false);
+        return;
+      }
+
+      // === A01 FROST BOLT AUTHORITATIVE MICRO-GLYPH RENDER ===
+      if (STATE.view === 'TELEGRAPH_STATES') {
+        const states = ['WARNING', 'LOCKED', 'ACTIVE', 'EXPIRED'];
+        const pw = (W - 36) / 2, ph = (H - 36) / 2;
+        states.forEach((stName, idx) => {
+          const px = 12 + (idx % 2) * (pw + 12);
+          const py = 12 + Math.floor(idx / 2) * (ph + 12);
+          ctx.strokeStyle = stName === STATE.telegraphState ? '#38bdf8' : '#1e293b';
+          ctx.strokeRect(px, py, pw, ph);
+          ctx.fillStyle = '#bae6fd';
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          ctx.fillText(`A01 TELEGRAPH STATE: ${stName}`, px + 12, py + 20);
+          const tPacked = STATE.a01Runtime.telegraph_4state_floor[stName];
+          const tTile = bakeAsciiTile(tPacked, 5.4, 8.8);
+          if (tTile) ctx.drawImage(tTile.canvas, px + 18, py + 44, pw - 36, ph - 66);
+        });
+        return;
+      }
+
+      if (STATE.view === 'PROJECTILE_LIFECYCLE') {
+        const wrapProj = (fr) => fr ? { ...fr.ascii.glowFinal, cols: fr.ascii.cols, rows: fr.ascii.rows } : null;
+        const panels = [
+          { title: '1. FORMATION (STAFF_TIP)', f: wrapProj(STATE.proj1Runtime.formation_frames[0]) },
+          { title: '2. TRAVEL (8-DIR E)', f: wrapProj(STATE.proj1Runtime.travel_frames[1]) },
+          { title: '3. PUNCTURE CONTACT', f: wrapProj(STATE.proj1Runtime.contact_frames[0]) },
+          { title: '4. CRYSTAL CRACK IMPACT', f: wrapProj(STATE.proj1Runtime.impact_frames[1]) },
+          { title: '5. RIME RESIDUE', f: wrapProj(STATE.proj1Runtime.residue_frames[0]) }
+        ];
+        const colW = (W - 48) / 3;
+        panels.forEach((pn, idx) => {
+          const px = 14 + (idx % 3) * (colW + 10);
+          const py = 44 + Math.floor(idx / 3) * 242;
+          ctx.strokeStyle = '#1e293b';
+          ctx.strokeRect(px, py, colW, 224);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          ctx.fillText(pn.title, px + 10, py + 18);
+          const tile = bakeAsciiTile(pn.f, 4.4, 6.8);
+          if (tile) {
+            const s = Math.min((colW - 24) / tile.w, 175 / tile.h);
+            ctx.drawImage(tile.canvas, px + (colW - tile.w * s) * 0.5, py + 32 + (175 - tile.h * s) * 0.5, tile.w * s, tile.h * s);
+          }
+        });
+        return;
+      }
+
+      if (STATE.view === 'CONTACT_IMPACT') {
+        const wrapProj = (fr) => fr ? { ...fr.ascii.glowFinal, cols: fr.ascii.cols, rows: fr.ascii.rows } : null;
+        const panels = [
+          { title: 'A01 PUNCTURE CONTACT', f: wrapProj(STATE.proj1Runtime.contact_frames[0]) },
+          { title: 'A01 CRYSTAL CRACK IMPACT (Compact)', f: wrapProj(STATE.proj1Runtime.impact_frames[1]) },
+          { title: 'A01 RIME CRYSTAL RESIDUE', f: wrapProj(STATE.proj1Runtime.residue_frames[0]) }
+        ];
+        const cw = (W - 48) / 3;
+        panels.forEach((pn, idx) => {
+          const px = 14 + idx * (cw + 10);
+          ctx.strokeStyle = '#1e293b';
+          ctx.strokeRect(px, 54, cw, 450);
+          ctx.fillStyle = '#34d399';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.fillText(pn.title, px + 12, 76);
+          const tile = bakeAsciiTile(pn.f, 5.2, 8.0);
+          if (tile) {
+            const s = Math.min((cw - 24) / tile.w, 370 / tile.h);
+            ctx.drawImage(tile.canvas, px + (cw - tile.w * s) * 0.5, 100 + (370 - tile.h * s) * 0.5, tile.w * s, tile.h * s);
+          }
+        });
+        return;
+      }
+
+      // Draw Body / Energy / Final / Staff / Gameplay Scale
+      const layer = STATE.view === 'BODY_COMPARISON' ? fA01.ascii.body
+        : STATE.view === 'ENERGY_FORMATION' ? fA01.ascii.energy
+        : fA01.ascii.final;
+
+      const tile = bakeAsciiTile(layer, 4.6, 7.0, fA01.ascii.cols, fA01.ascii.rows);
+      const refW = fMeta.ref_size[0];
+      const refH = fMeta.ref_size[1];
+
+      const isGameplay = STATE.view === 'GAMEPLAY_SCALE';
+      const maxDh = isGameplay ? 320 : 420;
+      const scale = tile ? Math.min(maxDh / tile.h, (W * 0.52) / tile.w) : 1;
+      const dw = tile ? tile.w * scale : 320;
+      const dh = tile ? tile.h * scale : 360;
+      const drawX = isGameplay ? 84 : Math.max(48, W * 0.14);
+      const drawY = isGameplay ? 132 : 76;
+
+      // Floor Telegraph (strictly OFF in BODY_COMPARISON, STAFF_PATH, ENERGY_FORMATION)
+      if ((STATE.view === 'FINAL_COMPOSITE' || STATE.view === 'GAMEPLAY_SCALE') && fMeta.telegraph_state !== 'NONE') {
+        const tPacked = STATE.a01Runtime.telegraph_4state_floor[fMeta.telegraph_state];
+        const tTile = bakeAsciiTile(tPacked, 4.2, 6.2);
+        if (tTile) {
+          ctx.save();
+          ctx.globalAlpha = fMeta.telegraph_state === 'EXPIRED' ? 0.45 : 0.85;
+          ctx.drawImage(tTile.canvas, drawX + dw * 0.56, drawY + dh * 0.66, 360, 72);
+          ctx.restore();
+        }
+      }
+
+      if (tile) ctx.drawImage(tile.canvas, drawX, drawY, dw, dh);
+
+      const toScreen = (pxArr) => [
+        drawX + (pxArr[0] / refW) * dw,
+        drawY + (pxArr[1] / refH) * dh
+      ];
+
+      // Staff Path Trace across 16 frames
+      if (STATE.view === 'STAFF_PATH' || STATE.showSockets) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = STATE.view === 'STAFF_PATH' ? 2.5 : 1.3;
+        ctx.beginPath();
+        STATE.a01Runtime.frames.forEach((fr, idx) => {
+          const [sx, sy] = toScreen(fr.sockets_px.STAFF_TIP);
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Energy Causal Graph chain
+      if (STATE.view === 'ENERGY_FORMATION' || (STATE.view === 'FINAL_COMPOSITE' && fMeta.energy_node_count > 0)) {
+        const activeNodes = fMeta.energy_nodes.filter((n) => n.active);
+        if (activeNodes.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          activeNodes.forEach((n, idx) => {
+            const [nx, ny] = toScreen([n.x_px, n.y_px]);
+            if (idx === 0) ctx.moveTo(nx, ny); else ctx.lineTo(nx, ny);
+          });
+          ctx.stroke();
+          activeNodes.forEach((n) => {
+            const [nx, ny] = toScreen([n.x_px, n.y_px]);
+            ctx.fillStyle = n.id === 'STAFF_TIP' ? '#facc15' : '#bae6fd';
+            ctx.beginPath(); ctx.arc(nx, ny, 3.8, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+        }
+      }
+
+      // Socket markers
+      if (STATE.showSockets) {
+        for (const [skName, px] of Object.entries(fMeta.sockets_px)) {
+          const [sx, sy] = toScreen(px);
+          ctx.fillStyle = skName === 'STAFF_TIP' ? '#facc15' : '#34d399';
+          ctx.beginPath(); ctx.arc(sx, sy, skName === 'STAFF_TIP' ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillText(skName, sx + 7, sy + 3);
+        }
+      }
+
+      // Projectile release from exact STAFF_TIP at Frame 7+ (OFF in BODY_COMPARISON, STAFF_PATH, ENERGY_FORMATION)
+      if ((STATE.view === 'FINAL_COMPOSITE' || STATE.view === 'GAMEPLAY_SCALE') && fi >= 7) {
+        const [tipX, tipY] = toScreen(STATE.a01Runtime.frames[7].sockets_px.STAFF_TIP);
+        if (fi <= 9) {
+          const tr = STATE.proj1Runtime.travel_frames[(fi - 7) % STATE.proj1Runtime.travel_frames.length];
+          const pTile = bakeAsciiTile(tr.ascii.glowFinal, 3.8, 5.6, tr.ascii.cols, tr.ascii.rows);
+          if (pTile) {
+            const travelX = tipX + (fi - 7) * 115;
+            ctx.drawImage(pTile.canvas, travelX - pTile.w * 0.25, tipY - pTile.h * 0.5);
+          }
+        } else if (fi === 10) {
+          const imp = STATE.proj1Runtime.impact_frames[1];
+          const pTile = bakeAsciiTile(imp.ascii.glowFinal, 4.0, 5.8, imp.ascii.cols, imp.ascii.rows);
+          if (pTile) ctx.drawImage(pTile.canvas, tipX + 260, tipY - pTile.h * 0.5);
+        } else if (fi >= 11) {
+          const res = STATE.proj1Runtime.residue_frames[0];
+          const pTile = bakeAsciiTile(res.ascii.glowFinal, 3.6, 5.4, res.ascii.cols, res.ascii.rows);
+          if (pTile) ctx.drawImage(pTile.canvas, tipX + 275, drawY + dh * 0.72);
+        }
+      }
+
+      // @ PLAYER gameplay reference
+      if (STATE.view === 'FINAL_COMPOSITE' || STATE.view === 'GAMEPLAY_SCALE') {
+        const px = drawX + dw + 290;
+        const py = drawY + dh * 0.78;
+        ctx.fillStyle = '#34d399';
+        ctx.font = '700 15px "JetBrains Mono", monospace';
+        ctx.fillText('@ PLAYER', px, py);
+      }
+
+      // Shared Universal Bounds & Coverage Debug Overlays (OFF by default)
+      if ((STATE.showBounds || STATE.showCoverage) && window.KIZUNA_BOSS_REGISTRY) {
+        const ev = window.KIZUNA_BOSS_REGISTRY.evaluateBossFull('frost', {
+          state: 'ATTACK',
+          dir: 'S',
+          frameIdx: fi,
+          viewport: { canvasW: W, canvasH: H, safeRect: { x: 16, y: 40, w: W - 32, h: H - 64 }, fitMode: isGameplay ? 'GAMEPLAY SCALE' : 'FIT FULL BODY' }
+        });
+        if (STATE.showBounds && window.KIZUNA_BOUNDS_DEBUG) {
+          window.KIZUNA_BOUNDS_DEBUG.drawCanvasOverlays(ctx, ev.boundsEval, { labels: true, sockets: false });
+        }
+        if (STATE.showCoverage && window.KIZUNA_COVERAGE_DEBUG) {
+          window.KIZUNA_COVERAGE_DEBUG.drawCanvasOverlays(ctx, ev.coverageEval, ev.layout, { onlyIssues: false, labels: true });
+        }
+      }
+    }
+
+    function tick(ts) {
+      if (!STATE.lastTs) STATE.lastTs = ts;
+      const dt = Math.min(0.05, (ts - STATE.lastTs) / 1000);
+      STATE.lastTs = ts;
+      if (STATE.playing && STATE.view !== 'MATRIX' && STATE.view !== 'COMPARE_ALL_SEVEN') {
+        STATE.accum += dt * STATE.speed;
+        if (STATE.accum >= 0.16) {
+          STATE.accum -= 0.16;
+          STATE.frameIdx = (STATE.frameIdx + 1) % 16;
+        }
+      }
+      if (STATE.view !== 'MATRIX' && STATE.view !== 'COMPARE_ALL_SEVEN') {
+        drawMainCanvas();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function switchView(nextView) {
+      STATE.view = nextView;
+      document.querySelectorAll('.vtab').forEach((b) => b.classList.toggle('active', b.dataset.view === nextView));
+      renderInspector();
+      if (nextView === 'MATRIX') {
+        renderMatrixView();
+      } else if (nextView === 'COMPARE_ALL_SEVEN') {
+        renderCompareAllSevenView();
+      } else {
+        buildStandardLeftColumn();
+      }
+    }
+
+    async function boot() {
+      const [cRes, aRes, a01Res, calRes, p1Res] = await Promise.all([
+        fetch('/pipeline/frost_7_attacks_contracts.json'),
+        fetch('/pipeline/frost_7_attacks_audit.json'),
+        fetch('/models/export/frost_a01_frost_bolt_runtime.json'),
+        fetch('/models/export/frost_3d_attack_calibration_runtime.json'),
+        fetch('/models/export/frost_projectile_family1_runtime.json')
+      ]);
+
+      STATE.contracts = await cRes.json();
+      STATE.audit = await aRes.json();
+      STATE.a01Runtime = await a01Res.json();
+      STATE.frostCalRuntime = await calRes.json();
+      STATE.proj1Runtime = await p1Res.json();
+
+      if (window.KIZUNA_BOSS_REGISTRY) {
+        await window.KIZUNA_BOSS_REGISTRY.hydrateAll({ basePath: '' });
+      }
+
+      document.querySelectorAll('.vtab').forEach((b) => {
+        b.addEventListener('click', () => switchView(b.dataset.view));
+      });
+
+      renderAttackDeck();
+      renderInspector();
+      buildStandardLeftColumn();
+      requestAnimationFrame(tick);
+    }
+
+    boot().catch((err) => {
+      document.getElementById('leftColumn').innerHTML = `<div class="card"><strong>Boot Error:</strong> ${err.message}</div>`;
+    });
+  })();
+  </script>
+</body>
+</html>

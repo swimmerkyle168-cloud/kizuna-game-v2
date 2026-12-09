@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0-kizuna-frost-revision2-test-report",
+  "generated_at": "2026-12-07T12:13:17.358Z",
+  "protected_live_game_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+  "all_passed": true,
+  "results": [
+    {
+      "test_name": "test_frost_a01_is_25_percent_of_a02_orb",
+      "verdict": "PASS_FROST_A01_25_PERCENT_ORB_SCALE",
+      "metrics": {
+        "orbVisibleWidthCells": 32,
+        "orbVisibleHeightCells": 32,
+        "orbEquivalentDiameterCells": 32,
+        "boltCrossSectionCells": 8,
+        "boltLengthCells": 18,
+        "boltToOrbCrossSectionRatio": 0.25,
+        "boltLengthToThicknessRatio": 2.25,
+        "wakeWidthCells": 4,
+        "wakeLengthCells": 32,
+        "formationOvershoot": false,
+        "collisionHitboxCells": "18x8",
+        "allSixSemanticRegionsPresent": true,
+        "a02CarrierOrbUnmodified": true
+      }
+    },
+    {
+      "test_name": "test_frost_a02_large_blue_shatter_aoe",
+      "verdict": "PASS_FROST_A02_LARGE_BLUE_SHATTER_AOE_2X",
+      "metrics": {
+        "carrierOrbFormationAndTravelUnmodified": true,
+        "preShatterPreparationStages": [
+          "CONTACT_OR_RANGE_END_COMPRESSION",
+          "CRACK_PROPAGATION",
+          "PEAK_PRESSURE"
+        ],
+        "fragmentCount": 8,
+        "fragmentAnglesDeg": [
+          0,
+          45,
+          90,
+          135,
+          180,
+          225,
+          270,
+          315
+        ],
+        "carrierStateOnBreak": "SHATTERED_INACTIVE_AS_CARRIER",
+        "duplicateIntactOrbAfterBreak": false,
+        "fragmentTravelStages": [
+          "INITIAL_BREAK",
+          "EARLY_SPREAD",
+          "MID_SPREAD",
+          "OUTER_SPREAD",
+          "CONTACT_OR_EXPIRY"
+        ],
+        "candidateRadiiCells": {
+          "CANDIDATE_A_3_0D": 96,
+          "CANDIDATE_B_4_0D_RECOMMENDED": 128,
+          "CANDIDATE_C_5_0D": 160
+        },
+        "aoeScaleMultiplierVsRev2": 2,
+        "secondaryShardImpactRadiusCells": 20
+      }
+    },
+    {
+      "test_name": "test_frost_a03_large_nova_candidate_ranges",
+      "verdict": "PASS_FROST_A03_CANDIDATE_RANGES_2X",
+      "metrics": {
+        "previousBaselinePx": 240,
+        "bossHalfWidthPx": 68,
+        "aoeScaleMultiplierVsRev2": 2,
+        "candidateOptions": {
+          "OPTION_1_400PX": {
+            "radiusPx": 400,
+            "clearancePx": 332,
+            "visualEqualsCollision": true
+          },
+          "OPTION_2_480PX_RECOMMENDED": {
+            "radiusPx": 480,
+            "clearancePx": 412,
+            "visualEqualsCollision": true
+          },
+          "OPTION_3_560PX": {
+            "radiusPx": 560,
+            "clearancePx": 492,
+            "visualEqualsCollision": true
+          }
+        },
+        "spatialExpansionStages": [
+          "INNER_SEED",
+          "EARLY_WAVE",
+          "MID_WAVE",
+          "LATE_WAVE",
+          "FULL_ACTIVE_NOVA",
+          "FRACTURED_HOLD",
+          "DISSIPATION"
+        ],
+        "travellingProjectileEntities": 0
+      }
+    },
+    {
+      "test_name": "test_frost_a07_physical_shell_growth",
+      "verdict": "PASS_FROST_A07_MONUMENTAL_ICE_SCULPTURE_ICEBERG",
+      "metrics": {
+        "shellComponentFamilyCount": 20,
+        "icebergSculptureActive": true,
+        "stage5UnderlyingFrostBodyCells": 921,
+        "stage5CombinedMaidenCells": 3222,
+        "addedPhysicalShellSilhouetteCells": 2301,
+        "stage5PhysicalShellLayerCells": 3222,
+        "stage5TraceableOriginalMaterialCells": 921,
+        "stage7FractureChannelCells": 290,
+        "stage8ShatterFragmentCells": 150,
+        "desaturatedSilhouetteCells": 3222,
+        "noSeparateMonolith": true,
+        "noNormalFrostDuplicate": true
+      }
+    },
+    {
+      "test_name": "test_frozen_attacks_a04_a05_a06_no_regression",
+      "verdict": "PASS_A04_TALL_PLAYER_BARRIER_AND_A05_A06_CONTRACTS",
+      "metrics": {
+        "liveGameHtmlSha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+        "a04RuntimeSha256Synced": true,
+        "a04GapCount": 3,
+        "a04WallThicknessPx": 22,
+        "a04WallHeightRows": 16,
+        "a04SandboxWallHeightPx": 188,
+        "a05Status": "CREATOR_APPROVED_VISUAL_DIRECTION",
+        "a06Status": "CREATOR_ACCEPTED_CURRENT_DIRECTION"
+      }
+    }
+  ]
+}

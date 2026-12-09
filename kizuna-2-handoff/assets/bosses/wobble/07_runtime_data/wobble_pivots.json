@@ -1,0 +1,1020 @@
+{
+  "bossId": "wobble",
+  "displayName": "King Wobble",
+  "canonicalFacing": "right",
+  "mirrorRule": "Invert X around 512 center (x_mirrored = 511 - x) for body and all non-null sockets.",
+  "sharedCanvas": {
+    "width": 512,
+    "height": 512
+  },
+  "scaleRecord": {
+    "authoritySourceHeightPx": 958,
+    "generatedBodyHeightPx": 416,
+    "sevRuntimeTargetHeightPx": 72,
+    "bossStandardRuntimeHeightPx": 190,
+    "intendedGameplayHeightPx": 186,
+    "scaleRelativeToSev": 2.58,
+    "anchorType": "ground"
+  },
+  "frames": {
+    "identity_authority": {
+      "bbox": {
+        "x": 72,
+        "y": 68,
+        "w": 369,
+        "h": 416
+      },
+      "visibleBodyHeightPx": 416,
+      "groundAnchor": [
+        267,
+        483
+      ],
+      "shadowAnchor": [
+        267,
+        485
+      ],
+      "bodyRoot": [
+        257,
+        284
+      ],
+      "crownTop": [
+        121,
+        82
+      ],
+      "leftHand": [
+        207,
+        343
+      ],
+      "rightHand": [
+        302,
+        261
+      ],
+      "malletGrip": [
+        302,
+        261
+      ],
+      "malletBarrelSocket": [
+        140,
+        84
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a03_01_intent": {
+      "bbox": {
+        "x": 81,
+        "y": 86,
+        "w": 351,
+        "h": 396
+      },
+      "visibleBodyHeightPx": 396,
+      "groundAnchor": [
+        266,
+        481
+      ],
+      "shadowAnchor": [
+        266,
+        483
+      ],
+      "bodyRoot": [
+        257,
+        292
+      ],
+      "crownTop": [
+        131,
+        91
+      ],
+      "leftHand": [
+        210,
+        346
+      ],
+      "rightHand": [
+        300,
+        270
+      ],
+      "malletGrip": [
+        300,
+        270
+      ],
+      "malletBarrelSocket": [
+        145,
+        87
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a03_02_formation_load": {
+      "bbox": {
+        "x": 92,
+        "y": 108,
+        "w": 328,
+        "h": 374
+      },
+      "visibleBodyHeightPx": 374,
+      "groundAnchor": [
+        272,
+        481
+      ],
+      "shadowAnchor": [
+        272,
+        483
+      ],
+      "bodyRoot": [
+        256,
+        302
+      ],
+      "crownTop": [
+        316,
+        133
+      ],
+      "leftHand": null,
+      "rightHand": null,
+      "malletGrip": [
+        183,
+        164
+      ],
+      "malletBarrelSocket": [
+        108,
+        144
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a03_03_release_throw": {
+      "bbox": {
+        "x": 28,
+        "y": 126,
+        "w": 445,
+        "h": 356
+      },
+      "visibleBodyHeightPx": 356,
+      "groundAnchor": [
+        174,
+        481
+      ],
+      "shadowAnchor": [
+        174,
+        483
+      ],
+      "bodyRoot": [
+        251,
+        311
+      ],
+      "crownTop": [
+        272,
+        129
+      ],
+      "leftHand": null,
+      "rightHand": [
+        419,
+        241
+      ],
+      "malletGrip": null,
+      "malletBarrelSocket": null,
+      "tomatoStrikePoint": null,
+      "contactPoint": [
+        360,
+        210
+      ]
+    },
+    "a03_04_unarmed_run_a": {
+      "bbox": {
+        "x": 73,
+        "y": 138,
+        "w": 374,
+        "h": 344
+      },
+      "visibleBodyHeightPx": 344,
+      "groundAnchor": [
+        208,
+        481
+      ],
+      "shadowAnchor": [
+        208,
+        483
+      ],
+      "bodyRoot": [
+        260,
+        317
+      ],
+      "crownTop": [
+        360,
+        141
+      ],
+      "leftHand": null,
+      "rightHand": [
+        366,
+        323
+      ],
+      "malletGrip": null,
+      "malletBarrelSocket": null,
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a03_05_unarmed_run_b": {
+      "bbox": {
+        "x": 54,
+        "y": 140,
+        "w": 404,
+        "h": 340
+      },
+      "visibleBodyHeightPx": 340,
+      "groundAnchor": [
+        212,
+        479
+      ],
+      "shadowAnchor": [
+        212,
+        481
+      ],
+      "bodyRoot": [
+        256,
+        317
+      ],
+      "crownTop": [
+        377,
+        143
+      ],
+      "leftHand": null,
+      "rightHand": [
+        371,
+        326
+      ],
+      "malletGrip": null,
+      "malletBarrelSocket": null,
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a03_06_catch_recovery": {
+      "bbox": {
+        "x": 18,
+        "y": 126,
+        "w": 476,
+        "h": 356
+      },
+      "visibleBodyHeightPx": 356,
+      "groundAnchor": [
+        162,
+        481
+      ],
+      "shadowAnchor": [
+        162,
+        483
+      ],
+      "bodyRoot": [
+        256,
+        311
+      ],
+      "crownTop": [
+        231,
+        132
+      ],
+      "leftHand": null,
+      "rightHand": [
+        332,
+        305
+      ],
+      "malletGrip": [
+        332,
+        305
+      ],
+      "malletBarrelSocket": [
+        137,
+        195
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a06_01_hoist_windup": {
+      "bbox": {
+        "x": 140,
+        "y": 57,
+        "w": 233,
+        "h": 425
+      },
+      "visibleBodyHeightPx": 425,
+      "groundAnchor": [
+        257,
+        481
+      ],
+      "shadowAnchor": [
+        257,
+        483
+      ],
+      "bodyRoot": [
+        257,
+        278
+      ],
+      "crownTop": [
+        197,
+        74
+      ],
+      "leftHand": null,
+      "rightHand": [
+        295,
+        235
+      ],
+      "malletGrip": [
+        295,
+        235
+      ],
+      "malletBarrelSocket": [
+        162,
+        59
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a06_02_slam1_strike": {
+      "bbox": {
+        "x": 44,
+        "y": 144,
+        "w": 377,
+        "h": 337
+      },
+      "visibleBodyHeightPx": 337,
+      "groundAnchor": [
+        287,
+        480
+      ],
+      "shadowAnchor": [
+        287,
+        482
+      ],
+      "bodyRoot": [
+        233,
+        319
+      ],
+      "crownTop": [
+        262,
+        148
+      ],
+      "leftHand": null,
+      "rightHand": [
+        273,
+        342
+      ],
+      "malletGrip": [
+        273,
+        342
+      ],
+      "malletBarrelSocket": [
+        57,
+        343
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": [
+        356,
+        468
+      ]
+    },
+    "a06_03_rechamber_1": {
+      "bbox": {
+        "x": 69,
+        "y": 132,
+        "w": 375,
+        "h": 350
+      },
+      "visibleBodyHeightPx": 350,
+      "groundAnchor": [
+        211,
+        481
+      ],
+      "shadowAnchor": [
+        211,
+        483
+      ],
+      "bodyRoot": [
+        257,
+        314
+      ],
+      "crownTop": [
+        213,
+        143
+      ],
+      "leftHand": [
+        182,
+        346
+      ],
+      "rightHand": [
+        304,
+        301
+      ],
+      "malletGrip": [
+        304,
+        301
+      ],
+      "malletBarrelSocket": [
+        209,
+        141
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a06_04_slam2_strike": {
+      "bbox": {
+        "x": 63,
+        "y": 132,
+        "w": 386,
+        "h": 350
+      },
+      "visibleBodyHeightPx": 350,
+      "groundAnchor": [
+        259,
+        481
+      ],
+      "shadowAnchor": [
+        259,
+        483
+      ],
+      "bodyRoot": [
+        256,
+        314
+      ],
+      "crownTop": [
+        292,
+        152
+      ],
+      "leftHand": [
+        228,
+        334
+      ],
+      "rightHand": [
+        298,
+        239
+      ],
+      "malletGrip": [
+        298,
+        239
+      ],
+      "malletBarrelSocket": [
+        95,
+        346
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": [
+        356,
+        468
+      ]
+    },
+    "a06_05_rechamber_2": {
+      "bbox": {
+        "x": 140,
+        "y": 57,
+        "w": 233,
+        "h": 425
+      },
+      "visibleBodyHeightPx": 425,
+      "groundAnchor": [
+        255,
+        481
+      ],
+      "shadowAnchor": [
+        255,
+        483
+      ],
+      "bodyRoot": [
+        257,
+        278
+      ],
+      "crownTop": [
+        314,
+        74
+      ],
+      "leftHand": [
+        217,
+        235
+      ],
+      "rightHand": null,
+      "malletGrip": [
+        217,
+        235
+      ],
+      "malletBarrelSocket": [
+        350,
+        59
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a06_06_slam3_strike": {
+      "bbox": {
+        "x": 91,
+        "y": 144,
+        "w": 377,
+        "h": 337
+      },
+      "visibleBodyHeightPx": 337,
+      "groundAnchor": [
+        224,
+        480
+      ],
+      "shadowAnchor": [
+        224,
+        482
+      ],
+      "bodyRoot": [
+        280,
+        319
+      ],
+      "crownTop": [
+        248,
+        148
+      ],
+      "leftHand": [
+        238,
+        342
+      ],
+      "rightHand": null,
+      "malletGrip": [
+        238,
+        342
+      ],
+      "malletBarrelSocket": [
+        454,
+        343
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": [
+        156,
+        468
+      ]
+    },
+    "a06_07_recovery": {
+      "bbox": {
+        "x": 65,
+        "y": 126,
+        "w": 382,
+        "h": 356
+      },
+      "visibleBodyHeightPx": 356,
+      "groundAnchor": [
+        210,
+        481
+      ],
+      "shadowAnchor": [
+        210,
+        483
+      ],
+      "bodyRoot": [
+        256,
+        311
+      ],
+      "crownTop": [
+        212,
+        137
+      ],
+      "leftHand": [
+        180,
+        344
+      ],
+      "rightHand": [
+        304,
+        298
+      ],
+      "malletGrip": [
+        304,
+        298
+      ],
+      "malletBarrelSocket": [
+        209,
+        134
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a07_01_idle_brace": {
+      "bbox": {
+        "x": 73,
+        "y": 68,
+        "w": 368,
+        "h": 416
+      },
+      "visibleBodyHeightPx": 416,
+      "groundAnchor": [
+        267,
+        483
+      ],
+      "shadowAnchor": [
+        267,
+        485
+      ],
+      "bodyRoot": [
+        257,
+        284
+      ],
+      "crownTop": [
+        121,
+        82
+      ],
+      "leftHand": [
+        207,
+        343
+      ],
+      "rightHand": [
+        302,
+        261
+      ],
+      "malletGrip": [
+        302,
+        261
+      ],
+      "malletBarrelSocket": [
+        140,
+        84
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a07_02_produce_tomato": {
+      "bbox": {
+        "x": 103,
+        "y": 82,
+        "w": 298,
+        "h": 404
+      },
+      "visibleBodyHeightPx": 404,
+      "groundAnchor": [
+        254,
+        485
+      ],
+      "shadowAnchor": [
+        254,
+        487
+      ],
+      "bodyRoot": [
+        252,
+        292
+      ],
+      "crownTop": [
+        227,
+        87
+      ],
+      "leftHand": [
+        162,
+        359
+      ],
+      "rightHand": [
+        283,
+        285
+      ],
+      "malletGrip": [
+        283,
+        285
+      ],
+      "malletBarrelSocket": [
+        228,
+        83
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a07_03_toss_up": {
+      "bbox": {
+        "x": 107,
+        "y": 78,
+        "w": 298,
+        "h": 404
+      },
+      "visibleBodyHeightPx": 404,
+      "groundAnchor": [
+        258,
+        481
+      ],
+      "shadowAnchor": [
+        258,
+        483
+      ],
+      "bodyRoot": [
+        256,
+        288
+      ],
+      "crownTop": [
+        231,
+        83
+      ],
+      "leftHand": [
+        166,
+        355
+      ],
+      "rightHand": [
+        287,
+        281
+      ],
+      "malletGrip": [
+        287,
+        281
+      ],
+      "malletBarrelSocket": [
+        232,
+        79
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a07_04_batting_coil_start": {
+      "bbox": {
+        "x": 115,
+        "y": 68,
+        "w": 266,
+        "h": 416
+      },
+      "visibleBodyHeightPx": 416,
+      "groundAnchor": [
+        258,
+        483
+      ],
+      "shadowAnchor": [
+        258,
+        485
+      ],
+      "bodyRoot": [
+        248,
+        284
+      ],
+      "crownTop": [
+        259,
+        93
+      ],
+      "leftHand": [
+        190,
+        249
+      ],
+      "rightHand": [
+        258,
+        236
+      ],
+      "malletGrip": [
+        258,
+        236
+      ],
+      "malletBarrelSocket": [
+        236,
+        73
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a07_05_strike_zone_load": {
+      "bbox": {
+        "x": 123,
+        "y": 66,
+        "w": 266,
+        "h": 416
+      },
+      "visibleBodyHeightPx": 416,
+      "groundAnchor": [
+        266,
+        481
+      ],
+      "shadowAnchor": [
+        266,
+        483
+      ],
+      "bodyRoot": [
+        256,
+        282
+      ],
+      "crownTop": [
+        267,
+        91
+      ],
+      "leftHand": [
+        198,
+        247
+      ],
+      "rightHand": [
+        266,
+        234
+      ],
+      "malletGrip": [
+        266,
+        234
+      ],
+      "malletBarrelSocket": [
+        244,
+        71
+      ],
+      "tomatoStrikePoint": [
+        382,
+        206
+      ],
+      "contactPoint": null
+    },
+    "a07_06_swing_accel": {
+      "bbox": {
+        "x": 60,
+        "y": 126,
+        "w": 393,
+        "h": 356
+      },
+      "visibleBodyHeightPx": 356,
+      "groundAnchor": [
+        259,
+        481
+      ],
+      "shadowAnchor": [
+        259,
+        483
+      ],
+      "bodyRoot": [
+        257,
+        311
+      ],
+      "crownTop": [
+        293,
+        146
+      ],
+      "leftHand": [
+        228,
+        331
+      ],
+      "rightHand": [
+        299,
+        235
+      ],
+      "malletGrip": [
+        299,
+        235
+      ],
+      "malletBarrelSocket": [
+        94,
+        346
+      ],
+      "tomatoStrikePoint": [
+        412,
+        218
+      ],
+      "contactPoint": null
+    },
+    "a07_07_bat_tomato_contact": {
+      "bbox": {
+        "x": 13,
+        "y": 123,
+        "w": 480,
+        "h": 359
+      },
+      "visibleBodyHeightPx": 359,
+      "groundAnchor": [
+        159,
+        481
+      ],
+      "shadowAnchor": [
+        159,
+        483
+      ],
+      "bodyRoot": [
+        253,
+        310
+      ],
+      "crownTop": [
+        228,
+        129
+      ],
+      "leftHand": null,
+      "rightHand": [
+        330,
+        304
+      ],
+      "malletGrip": [
+        330,
+        304
+      ],
+      "malletBarrelSocket": [
+        133,
+        192
+      ],
+      "tomatoStrikePoint": [
+        446,
+        218
+      ],
+      "contactPoint": [
+        438,
+        218
+      ]
+    },
+    "a07_08_launch_release": {
+      "bbox": {
+        "x": 92,
+        "y": 88,
+        "w": 304,
+        "h": 396
+      },
+      "visibleBodyHeightPx": 396,
+      "groundAnchor": [
+        274,
+        483
+      ],
+      "shadowAnchor": [
+        274,
+        485
+      ],
+      "bodyRoot": [
+        244,
+        294
+      ],
+      "crownTop": [
+        290,
+        94
+      ],
+      "leftHand": null,
+      "rightHand": [
+        320,
+        322
+      ],
+      "malletGrip": [
+        320,
+        322
+      ],
+      "malletBarrelSocket": [
+        192,
+        119
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a07_09_follow_through": {
+      "bbox": {
+        "x": 104,
+        "y": 86,
+        "w": 304,
+        "h": 396
+      },
+      "visibleBodyHeightPx": 396,
+      "groundAnchor": [
+        286,
+        481
+      ],
+      "shadowAnchor": [
+        286,
+        483
+      ],
+      "bodyRoot": [
+        256,
+        292
+      ],
+      "crownTop": [
+        302,
+        92
+      ],
+      "leftHand": null,
+      "rightHand": [
+        332,
+        320
+      ],
+      "malletGrip": [
+        332,
+        320
+      ],
+      "malletBarrelSocket": [
+        204,
+        117
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    },
+    "a07_10_recovery": {
+      "bbox": {
+        "x": 75,
+        "y": 68,
+        "w": 368,
+        "h": 416
+      },
+      "visibleBodyHeightPx": 416,
+      "groundAnchor": [
+        269,
+        483
+      ],
+      "shadowAnchor": [
+        269,
+        485
+      ],
+      "bodyRoot": [
+        259,
+        284
+      ],
+      "crownTop": [
+        123,
+        82
+      ],
+      "leftHand": [
+        209,
+        343
+      ],
+      "rightHand": [
+        304,
+        261
+      ],
+      "malletGrip": [
+        304,
+        261
+      ],
+      "malletBarrelSocket": [
+        142,
+        84
+      ],
+      "tomatoStrikePoint": null,
+      "contactPoint": null
+    }
+  }
+}

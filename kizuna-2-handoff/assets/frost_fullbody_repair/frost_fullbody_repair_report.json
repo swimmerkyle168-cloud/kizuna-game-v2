@@ -1,0 +1,509 @@
+{
+  "schema_version": "2.0.0-frost-fullbody-repair",
+  "generated_at": "2026-12-06T21:18:08.708Z",
+  "exact_root_cause": {
+    "summary": "ROSTER_REVIEW.html loaded legacy KIZUNA_PURE_ASCII_BOSSES.frost from pure_ascii_128_registry.js, which compiled DENSE_CRYSTALWARDEN_652cf525.json (an upper-body/thigh-cropped 128x74 asset with 66 active cells hard-truncated at row 73 and further trimmed to 128x71). In addition, ROSTER_REVIEW.html placed Frost by sprite center instead of measured ground anchor, set imageSmoothingEnabled=true, lacked FIT FULL BODY / GAMEPLAY SCALE / REVIEW SCALE modes, and overlaid .canvas-hint over the canvas viewport.",
+    "legacy_loaded_asset": {
+      "fixture_id": "frost",
+      "boss_id": "frost",
+      "display_name": "Frost",
+      "source_asset_path": "public/assets/aistudio/DENSE_CRYSTALWARDEN_652cf525.json",
+      "runtime_asset_path": "/assets/bosses/roster/pure_ascii_128_registry.js#frost",
+      "asset_hash": "652cf52555b67a9645432f4633b6a8e72ae3ff1da3c0a432849fbbda7b5925d5",
+      "grid_columns": 128,
+      "grid_rows": 74,
+      "runtime_trimmed_rows": 71,
+      "active_cell_bounds": {
+        "gridCols": 128,
+        "gridRows": 74,
+        "activeCells": 5514,
+        "minCol": 0,
+        "maxCol": 127,
+        "minRow": 3,
+        "maxRow": 73,
+        "totalActiveWidth": 128,
+        "totalActiveHeight": 71,
+        "topmostCrownCell": {
+          "col": 66,
+          "row": 3,
+          "glyph": "-"
+        },
+        "bottommostFootGarmentCell": {
+          "col": 16,
+          "row": 73,
+          "glyph": "|"
+        },
+        "leftmostBodyEffectCell": {
+          "col": 0,
+          "row": 33,
+          "glyph": "#"
+        },
+        "rightmostShardEffectCell": {
+          "col": 127,
+          "row": 25,
+          "glyph": "#"
+        },
+        "bottomEdgeRowActiveCells": 66,
+        "bottomMarginRows": 0,
+        "groundAnchorCell": {
+          "col": 57.04,
+          "row": 74
+        },
+        "rootCell": {
+          "col": 57.04,
+          "row": 74
+        },
+        "detachedShard": {
+          "activeCells": 327,
+          "bounds": [
+            91,
+            7,
+            127,
+            28
+          ]
+        }
+      },
+      "semantic_mask_path": "public/assets/aistudio/frost_semantic_masks_v1_14610803.json",
+      "placement_mode_old": "sprite_center (bossPos.baseY = H*0.52, dy = -dh/2)",
+      "anchor_old": {
+        "x": 64,
+        "y": 35.5,
+        "mode": "center"
+      },
+      "classification_before": "FAIL_FROST_BOTTOM_CLIPPED"
+    },
+    "repaired_loaded_asset": {
+      "fixture_id": "frost_full_boss_golden",
+      "closeup_review_fixture_id": "frost_detail_closeup_review",
+      "boss_id": "frost",
+      "display_name": "Frost",
+      "source_concept_path": "public/assets/aistudio/fddf7da1-0a7b-4a26-ad75-674e315519e0_9968d00c.webp",
+      "source_asset_path": "assets/calibration_frost/frost_stages.json#unlitBase",
+      "runtime_asset_path": "/assets/fixtures/frost_fixture_registry.js#frost_full_boss_golden",
+      "asset_hash": "9914519b79fd00aeda2c9233cd52119813eb386b97dca150707534660add2e32",
+      "grid_columns": 128,
+      "grid_rows": 74,
+      "active_cell_bounds": {
+        "gridCols": 128,
+        "gridRows": 74,
+        "activeCells": 3251,
+        "minCol": 14,
+        "maxCol": 112,
+        "minRow": 2,
+        "maxRow": 71,
+        "totalActiveWidth": 99,
+        "totalActiveHeight": 70,
+        "topmostCrownCell": {
+          "col": 72,
+          "row": 2,
+          "glyph": "-"
+        },
+        "bottommostFootGarmentCell": {
+          "col": 40,
+          "row": 71,
+          "glyph": "\\"
+        },
+        "leftmostBodyEffectCell": {
+          "col": 14,
+          "row": 65,
+          "glyph": "|"
+        },
+        "rightmostShardEffectCell": {
+          "col": 112,
+          "row": 66,
+          "glyph": "\\"
+        },
+        "bottomEdgeRowActiveCells": 0,
+        "bottomMarginRows": 2,
+        "groundAnchorCell": {
+          "col": 64.22,
+          "row": 72
+        },
+        "rootCell": {
+          "col": 64.22,
+          "row": 72
+        },
+        "detachedShard": {
+          "activeCells": 144,
+          "bounds": [
+            84,
+            6,
+            102,
+            26
+          ]
+        }
+      },
+      "offscreen_allocation": {
+        "exact_cell_width": 8,
+        "exact_cell_height": 14,
+        "pad_left": 8,
+        "pad_right": 8,
+        "pad_top": 8,
+        "pad_bottom": 8,
+        "offscreen_width": 1040,
+        "offscreen_height": 1052,
+        "image_smoothing_enabled": false
+      },
+      "placement_mode_new": "ground_anchor (screen_x = world_x - ground_anchor_x * scale, screen_y = world_y - ground_anchor_y * scale)",
+      "anchor_new": {
+        "col": 64.22,
+        "row": 72
+      },
+      "cache_invalidation": "Invalidated on boot via KIZUNA_FROST_FIXTURE_REGISTRY.invalidateCache() (generation bumped)"
+    }
+  },
+  "concept_element_coverage": [
+    {
+      "region_id": "crown",
+      "label": "Crown (5-Point Sovereign)",
+      "golden_rect": [
+        56,
+        2,
+        81,
+        12
+      ],
+      "golden_active_cells": 147,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#fbbf24"
+    },
+    {
+      "region_id": "face",
+      "label": "Face & Cryo Eyes",
+      "golden_rect": [
+        60,
+        11,
+        77,
+        18
+      ],
+      "golden_active_cells": 135,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#f472b6"
+    },
+    {
+      "region_id": "head",
+      "label": "Head & Hair Crest",
+      "golden_rect": [
+        50,
+        8,
+        81,
+        20
+      ],
+      "golden_active_cells": 306,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#c084fc"
+    },
+    {
+      "region_id": "shoulders",
+      "label": "Crystalline Shoulders / Pauldrons",
+      "golden_rect": [
+        46,
+        17,
+        87,
+        26
+      ],
+      "golden_active_cells": 356,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#60a5fa"
+    },
+    {
+      "region_id": "torso",
+      "label": "Faceted Torso & Chest Core",
+      "golden_rect": [
+        52,
+        22,
+        81,
+        36
+      ],
+      "golden_active_cells": 393,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#34d399"
+    },
+    {
+      "region_id": "left_arm",
+      "label": "Left Trailing Icicle Arm",
+      "golden_rect": [
+        28,
+        26,
+        56,
+        50
+      ],
+      "golden_active_cells": 356,
+      "legacy_sandbox_status": "PARTIALLY_CLIPPED",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#38bdf8"
+    },
+    {
+      "region_id": "right_arm",
+      "label": "Right Raised Casting Arm",
+      "golden_rect": [
+        81,
+        20,
+        102,
+        35
+      ],
+      "golden_active_cells": 140,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#fb923c"
+    },
+    {
+      "region_id": "hands_endpoints",
+      "label": "Hands & Icicle Endpoints",
+      "golden_rect": [
+        22,
+        41,
+        103,
+        51
+      ],
+      "golden_active_cells": 521,
+      "legacy_sandbox_status": "PARTIALLY_CLIPPED",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#facc15"
+    },
+    {
+      "region_id": "central_body_garment",
+      "label": "Central Body / Waist Garment",
+      "golden_rect": [
+        48,
+        34,
+        85,
+        48
+      ],
+      "golden_active_cells": 472,
+      "legacy_sandbox_status": "PARTIALLY_CLIPPED",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#22d3ee"
+    },
+    {
+      "region_id": "lower_garment_taper",
+      "label": "Lower Garment / Gown Cascade",
+      "golden_rect": [
+        36,
+        48,
+        95,
+        65
+      ],
+      "golden_active_cells": 930,
+      "legacy_sandbox_status": "COMPLETELY_MISSING",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#818cf8"
+    },
+    {
+      "region_id": "left_lower_structure",
+      "label": "Left Lower Gown Flare",
+      "golden_rect": [
+        14,
+        52,
+        56,
+        71
+      ],
+      "golden_active_cells": 521,
+      "legacy_sandbox_status": "COMPLETELY_MISSING",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#a78bfa"
+    },
+    {
+      "region_id": "right_lower_structure",
+      "label": "Right Lower Gown Flare",
+      "golden_rect": [
+        75,
+        52,
+        113,
+        71
+      ],
+      "golden_active_cells": 507,
+      "legacy_sandbox_status": "COMPLETELY_MISSING",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#c084fc"
+    },
+    {
+      "region_id": "feet_ground_contact",
+      "label": "Ground-Contact Hem & Feet Zone",
+      "golden_rect": [
+        18,
+        65,
+        109,
+        72
+      ],
+      "golden_active_cells": 540,
+      "legacy_sandbox_status": "COMPLETELY_MISSING",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#4ade80"
+    },
+    {
+      "region_id": "side_crystal_structures",
+      "label": "Flowing Hair & Side Crystals",
+      "golden_rect": [
+        30,
+        13,
+        58,
+        38
+      ],
+      "golden_active_cells": 384,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#67e8f9"
+    },
+    {
+      "region_id": "floating_shard_focus",
+      "label": "Detached Floating Crystal Shard",
+      "golden_rect": [
+        89,
+        5,
+        108,
+        22
+      ],
+      "golden_active_cells": 114,
+      "legacy_sandbox_status": "FULLY_VISIBLE",
+      "repaired_sandbox_status": "FULLY_VISIBLE",
+      "color": "#ffffff"
+    }
+  ],
+  "no_clip_tests": {
+    "legacy_before": {
+      "fixture_id": "frost_legacy_cutoff_rejected",
+      "source_asset_path": "public/assets/aistudio/DENSE_CRYSTALWARDEN_652cf525.json",
+      "bottom_edge_active_cells_truncated": 66,
+      "missing_required_regions": [
+        "lower_garment_taper",
+        "left_lower_structure",
+        "right_lower_structure",
+        "feet_ground_contact"
+      ],
+      "status": "FAIL_FROST_BOTTOM_CLIPPED",
+      "failure_codes": [
+        "FAIL_FROST_BOTTOM_CLIPPED",
+        "FAIL_WRONG_FIXTURE",
+        "FAIL_SOURCE_CROP",
+        "FAIL_ANCHOR_PLACEMENT",
+        "FAIL_UI_OCCLUSION"
+      ]
+    },
+    "repaired_fit_full_body": {
+      "mode": "FIT FULL BODY",
+      "canvas": [
+        1020,
+        560
+      ],
+      "safeRect": {
+        "x": 16,
+        "y": 40,
+        "w": 988,
+        "h": 504
+      },
+      "offscreenSize": [
+        1040,
+        1052
+      ],
+      "scale": 0.4673,
+      "worldAnchor": [
+        512.7,
+        516
+      ],
+      "screenOrigin": [
+        269,
+        41
+      ],
+      "dstRect": [
+        269,
+        41,
+        486,
+        492
+      ],
+      "totalRequiredCells": 3251,
+      "visibleCellsInSafeArea": 3251,
+      "visibilityPct": 100,
+      "clipCounts": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "status": "PASS_COMPLETE_BODY_VISIBLE"
+    },
+    "repaired_gameplay_scale": {
+      "mode": "GAMEPLAY SCALE",
+      "canvas": [
+        1020,
+        560
+      ],
+      "safeRect": {
+        "x": 16,
+        "y": 40,
+        "w": 988,
+        "h": 504
+      },
+      "offscreenSize": [
+        1040,
+        1052
+      ],
+      "scale": 0.3163,
+      "worldAnchor": [
+        282.8,
+        506
+      ],
+      "screenOrigin": [
+        118,
+        185
+      ],
+      "dstRect": [
+        118,
+        185,
+        329,
+        333
+      ],
+      "totalRequiredCells": 3251,
+      "visibleCellsInSafeArea": 3251,
+      "visibilityPct": 100,
+      "clipCounts": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "status": "PASS_COMPLETE_BODY_VISIBLE"
+    },
+    "closeup_body_selection_guard": {
+      "fixture_id": "frost_detail_closeup_review",
+      "attempted_usage": "GAMEPLAY_BODY",
+      "blocked": true,
+      "code": "FAIL_WRONG_FIXTURE"
+    }
+  },
+  "proof_screenshots": [
+    "assets/frost_fullbody_repair/01_approved_frost_concept.png",
+    "assets/frost_fullbody_repair/02_full_frost_golden_fixture.png",
+    "assets/frost_fullbody_repair/03_current_clipped_sandbox.png",
+    "assets/frost_fullbody_repair/04_full_grid_bounds_debug.png",
+    "assets/frost_fullbody_repair/05_corrected_fit_full_body.png",
+    "assets/frost_fullbody_repair/06_corrected_gameplay_scale.png",
+    "assets/frost_fullbody_repair/07_lower_body_closeup.png",
+    "assets/frost_fullbody_repair/08_ground_anchor_and_shadow.png",
+    "assets/frost_fullbody_repair/09_concept_element_coverage_overlay.png",
+    "assets/frost_fullbody_repair/10_sandbox_ui_safe_area.png",
+    "FROST_FULLBODY_REPAIR_PROOF_SHEET_1.png",
+    "FROST_FULLBODY_REPAIR_PROOF_SHEET_2.png"
+  ],
+  "files_changed": [
+    "scripts/build_frost_fullbody_repair.mjs",
+    "assets/fixtures/frost_fixture_registry.json",
+    "assets/fixtures/frost_fixture_registry.js",
+    "ROSTER_REVIEW.html"
+  ],
+  "files_left_untouched": [
+    "KIZUNA_Complete_Edition.html",
+    "assets/bosses/roster/pure_ascii_128_registry.js",
+    "assets/bosses/repaired_19/*.json (other 18 bosses)",
+    "public/assets/aistudio/*"
+  ],
+  "live_game_hash_confirmation": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "unchanged": true
+  }
+}

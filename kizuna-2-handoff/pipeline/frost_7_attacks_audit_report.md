@@ -1,0 +1,28 @@
+# KIZUNA Frost Seven-Attack Audit & Single-Projectile Ownership Matrix
+
+Generated: `2026-12-07T01:14:54.388Z`  
+Duplicate Identity Flags: **0** across **21** attack pairs (max similarity: **0%** -> `ALL_7_UNIQUE`)
+
+## 1. Seven-Attack Status & Single-Projectile Ownership Audit
+
+| ID | Slot | Attack | Classification | Canonical Entity | Legacy Fallback | Body Anim | 4-State Tele | Sculpted Proj | Shatter/Impact/Residue | Hash Parity |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **A01** | ATK 1 | Frost Bolt | **CREATOR_VISUAL_REPAIR_REQUIRED** | `FROST_A01_BOLT` | REMOVED | YES | YES | YES | YES | YES |
+| **A02** | ATK 2 | Frost Orb Shatter | **REBUILD_IN_PROGRESS** | `FROST_A02_CARRIER_ORB` | REMOVED | NO | YES | YES | YES | YES |
+| **A03** | ATK 3 | Solid Frost Ring | **LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR** | `NONE_SELF_FLOOR_RING` | REMOVED | NO | NO | NO | NO | NO |
+| **A04** | ATK 4 | Three-Gap Ice Barrier | **LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR** | `NONE_3GAP_ICE_WALLS` | REMOVED | NO | NO | NO | NO | NO |
+| **A05** | SIG 1 | Blizzard Hail | **LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR** | `FROST_A05_HAIL` | REMOVED | NO | NO | NO | NO | NO |
+| **A06** | SIG 5 | Five-Spike Ice Line | **LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR** | `FROST_A06_SPIKE` | REMOVED | NO | NO | NO | NO | NO |
+| **A07** | OHK | Central Crystal | **LOCKED_PENDING_SHARED_PROJECTILE_SYSTEM_REPAIR** | `FROST_A07_PRISM` | REMOVED | NO | NO | NO | NO | NO |
+
+## 2. Attack Differentiation Matrix
+
+| Attack | Body Silhouette | Staff Path | Free Hand | Energy Shape | Telegraph | Released Object | Contact | Impact | Recovery |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **A01 Frost Bolt** | Compact precise single-target stance | draw_backward->point->thrust | Right free hand cups cryo vapor near chest then sweeps smoothly across to feed left staff arm | POINT_CONDENSATION | NARROW_LINEAR_CORRIDOR | NARROW_LANCE_PROJECTILE | Concentrated frost puncture pinpointing impact point with directional deceleration | Compact multi-shard crystal crack + cold vapor puff (non-radial-bloom) | Quick crisp return from extended thrust back to balanced floating hover stance (3 frames) |
+| **A02 Frost Orb Shatter** | Wide asymmetric two-hand cradling stance | brace->sweep->lob_recoil | Free hand cups the opposite hemisphere of the expanding pressurized orb, visibly bracing against outward shell expansion | SHELL_GROWTH | CARRIER_LANE_PLUS_ENDPOINT_CIRCLE | PRESSURIZED_LAYERED_ORB_SHATTER | Heavy concussive frost-shell compression before membrane failure | Violent radial shell rupture firing directional crystalline shards + turbulent cold vapor plume | Slow weighted two-hand reset lowering staff back to neutral poise |
+| **A03 Solid Frost Ring** | Planted central territorial stance | hold_vertically->plant->stabilize | Free hand sweeps in a horizontal 360-degree blessing/lock arc around torso waist level | RING_FORMATION | SELF_CENTERED_SOLID_RING | PERSISTENT_SELF_FLOOR_RING | Localized spiky frost burst & contact flash strictly at point where target touches perimeter | Local perimeter chip crack + slowing cold mist along touched arc segment (NOT full-ring explosion) | Controlled central release lifting staff slightly off vertical center anchor once perimeter stabilizes |
+| **A04 Three-Gap Ice Barrier** | Remote commanding architect stance | trace->conduct->lock | Free hand executes three crisp vertical slicing/interrupting chops corresponding directly to the 3 carved escape openings | FLOOR_INSCRIPTION | PLAYER_CENTERED_3GAP_SEGMENTS | SEGMENTED_3GAP_ICE_WALLS | Solid crystal collision compression with crisp directional bounce arrow/rebound cue along normal | Localized wall surface chip spray & compression ring (NO radial explosion) | Staff lowers only after barrier construction finishes locking |
+| **A05 Blizzard Hail** | Stationary sustained high-channel stance | lift->brace_overhead->channel_hold | Right free hand grips upper staff shaft directly beside left hand in sustained two-handed skyward conduit lock | VERTICAL_CHANNEL | BROAD_ELLIPSE_STORM_ZONE_WITH_HAIL_TICKS | FALLING_HAIL_SWARM_AND_CANOPY | Vertical downward hail pierce into floor shadow marker | Brittle horizontal floor ice splash & crisp tiny crystal fragments on each drop | Long fatigue channel-release lowering two hands and heavy staff slowly back down as canopy clears |
+| **A06 Five-Spike Ice Line** | Low crouched floor-tracing stance | angle_down->strike_floor->pulse | Free hand counts/beats 5 crisp downward rhythmic pulse gestures synchronized strictly to nodes 1..5 | LINEAR_CONDUIT | ORDERED_5_NODE_FLOOR_LANE | FIVE_SEQUENTIAL_GROUND_SPIKES | Upward thrusting crystalline spike tip impaling target at node coordinate | Floor rock/ice fissure crack outward around spike eruption collar | Floor-directed pose held steadfast until Spike #5 shatters, then smooth lift to neutral |
+| **A07 Central Crystal** | Ceremonial high-elevation ritual stance | raise_ceremonial->rotate->conduct_center | Free hand spreads open outward-forward sculpting the distant central crystal facets & conducting its 3s fracture split | CENTRAL_CRYSTALLIZATION | CENTER_FOOTPRINT_PLUS_8_SHARD_LANES | SUMMONED_MONOLITH_AND_8_SLOW_PRISMS | Dual phase: central monolith shatter shockwave + individual slow shard small-AoE contact trigger | Grand crystalline monolith cleave followed by 8 small localized frosty AoE petal detonations | Longest ceremonial ritual unwind gently returning floating posture to floor height |

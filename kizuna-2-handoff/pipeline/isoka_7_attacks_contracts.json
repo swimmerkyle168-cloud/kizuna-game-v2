@@ -1,0 +1,93 @@
+{
+  "schema_version": "3.0.0-kizuna-7-attack-contracts",
+  "boss_id": "isoka",
+  "display_name": "Isoka (Dark Phantom Magician)",
+  "theme_summary": "Sinister Phantom Magician — Razor Playing Cards, Elastic Pink Bungee Gum Tethers & Bloodlust Black-Flame Execution",
+  "energy_accumulation_matrix": {
+    "energy_theme": "Elastic Pink Bungee Gum Aura (#ff7ccb) + Crimson Razor Card Edge Gleam (#f43f5e) + Black-Flame Bloodlust (#3b0764 / #ef4444)",
+    "primary_sockets": [
+      "CARD_HAND_R",
+      "CARD_FAN_L",
+      "CHEST_CORE",
+      "EYES_BROW"
+    ],
+    "causal_rules": {
+      "A01": "Highlights and plucks a color-coded card from Isoka's orbiting deck into CARD_HAND_R (F01-F05) while showing a windup floor lane that clears at throw (F06); flying card casts a 2.5D ground shadow + vertical height drip directly underneath and plants as a field obstruction (max 5; 6th recalls all 5).",
+      "A02": "Plucks cyan-violet color-coded fan cards onto CARD_FAN_L (F01-F05) with aligned windup fan rays that clear at release (F06) -> launches 5 cards aimed toward the target with 2.5D vertical height drip trails; cards do NOT stay on the field.",
+      "A03": "Plucks ONE rotating set of 9 amber-gold cards (F01-F04) -> spirals outward to an intermediate AoE (F05-F08) -> expands outward and hovers/orbits slowly in a single outer circle around Isoka for 5.0 seconds with vertical height shadows beneath each card.",
+      "A04": "Coils into a low assassin crouch while the blood-crimson dagger card flashes in CARD_HAND_R (F01-F05) -> dashes explosively across the target delivering a horizontal throat/neck-height razor card swipe.",
+      "A05": "Isoka stays stationary coiling hot-pink Bungee Gum around CARD_HAND_R (F01-F05) -> launches a single card that makes 4 sharp 90-degree turns across 5 full-length straight legs (preserving the original leg distance).",
+      "A06": "Throws 1 new card if 1-3 cards are out (2 if 0) and connects all field cards with 15-second Bungee Gum walls; if 4 or 5 cards are already out, NEVER throws a 6th card and only connects the existing cards. Walls persist 15s or until a 6th card resets the field; walking into Bungee Gum stops movement/dashes and roots the player for 1.0s.",
+      "A07": "5-6s Bloodlust transformation: swept hair drops down in dark locks over face, slit eyes blaze blood-red, black-and-crimson flames swirl into raised index finger (CARD_HAND_R) charging the Black-Flame Red Ace along fair OHK corridor (clears after firing) -> fast socket-to-target Ace flight with 2.5D vertical height drip."
+    }
+  },
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "name": "Razor Card Throw (Color-Coded Pluck -> Field Obstruction, 6th Retrieves All 5)",
+      "category": "PHYSICAL",
+      "max_field_cards": 5,
+      "sixth_card_retrieves_all": true,
+      "persists_as_obstruction": true,
+      "spreadsheet_rule": "Highlights and plucks a rose-gold card from Isoka's orbiting ring; stays on the field as an obstruction up to 5 cards. Throwing a 6th card retrieves all 5 field cards and resets Bungee Gum walls.",
+      "weight_and_energy_transfer": "Orbiting card shifts to rose-gold and pulls into CARD_HAND_R (F01-F05) as windup lane aligns to landing spot (clears F06) -> card flies toward target with 2.5D ground shadow and vertical height drip directly underneath and plants upright as a field obstruction."
+    },
+    {
+      "attack_id": "A02",
+      "name": "5-Card Linear Fan Spread",
+      "category": "PHYSICAL",
+      "persists_as_obstruction": false,
+      "spreadsheet_rule": "Plucks cyan-violet fan cards and shoots 5 linearly off-arena; these cards do not stay on the field.",
+      "weight_and_energy_transfer": "Cross-body left-arm windup spreads 5 cyan-violet cards across CARD_FAN_L (F01-F05) matching aligned floor rays (cleared on throw F06) -> launches 5 cards aimed toward target with 2.5D vertical height drip trails."
+    },
+    {
+      "attack_id": "A03",
+      "name": "Blessed Hammer Single Card Set (Spiral Out -> 5s Hover Circle)",
+      "category": "ENERGY",
+      "orbit_duration_sec": 5,
+      "single_card_set": true,
+      "hover_circle_after_spiral": true,
+      "aoe_scale_mult": 3,
+      "rotation_speed_mult": 0.25,
+      "spreadsheet_rule": "ONE rotating set of 9 cards spirals out to an AoE and then expands out to hover and orbit in an outer circle for 5 seconds.",
+      "weight_and_energy_transfer": "ONE set of 9 cards materializes around CHEST_CORE (F01-F04) -> spirals outward to intermediate AoE (F05-F08) -> rotates outward into a single outer circle that hovers and orbits for 5.0 seconds with vertical height shadows beneath each card."
+    },
+    {
+      "attack_id": "A04",
+      "name": "Assassin Dash Dagger Neck-Swipe",
+      "category": "PHYSICAL",
+      "dash_assassin_neck_swipe": true,
+      "spreadsheet_rule": "Crimson dagger card flashes in Isoka's hand during low crouch before he dashes across the target with a horizontal neck-height razor card swipe.",
+      "weight_and_energy_transfer": "Held blood-crimson card flashes in CARD_HAND_R (F01-F05) -> explosive assassin dash across target unleashes a horizontal throat-height razor swipe."
+    },
+    {
+      "attack_id": "A05",
+      "name": "Bungee Gum 4-Turn Full-Length Bending Card",
+      "category": "ENERGY",
+      "bend_count": 4,
+      "equal_segment_lengths": true,
+      "original_segment_length_preserved": true,
+      "spreadsheet_rule": "Isoka holds still; hot-pink Bungee Gum card bends 4 times at 90 degrees while keeping each of the 5 straight legs the same full length as the original spell.",
+      "weight_and_energy_transfer": "Isoka remains stationary coiling hot-pink Bungee Gum on CARD_HAND_R (F01-F05) -> flicks card across 5 full-length original-distance straight legs connected by 4 sharp 90-degree turns."
+    },
+    {
+      "attack_id": "A06",
+      "name": "Bungee Gum Field-Card Snare Wall (15s · Smart <4 Card Add)",
+      "category": "ENERGY",
+      "links_field_cards": true,
+      "bungee_wall_duration_sec": 15,
+      "adds_card_when_under_4": true,
+      "never_casts_sixth_card": true,
+      "bungee_wall_effect": "Walking or dashing into Bungee Gum physically blocks passage and sticks/roots the player in place for 1.0s on contact (unable to move or dash through), leaving them vulnerable to follow-up cards; anchor cards deal razor damage.",
+      "spreadsheet_rule": "If 1-3 cards are out, throws 1 card (2 if 0) and connects all field cards with 15s Bungee Gum walls; if 4 or 5 cards are out, only connects without throwing a 6th card. Resets after 15s or when a 6th card retrieves all 5.",
+      "weight_and_energy_transfer": "Tethers existing field cards (adding 1 card if <4, never casting a 6th) and stretches elastic 15-second Bungee Gum barrier walls between them."
+    },
+    {
+      "attack_id": "A07",
+      "name": "Bloodlust Black-Flame Red Ace (OHK)",
+      "category": "HYBRID",
+      "spreadsheet_rule": "5-6s windup: hair drops, eyes turn red, raises one finger -> thin fair corridor black-flame red card.",
+      "weight_and_energy_transfer": "5-6s Bloodlust transformation drops hair over face, ignites red slit eyes, and channels swirling black-and-crimson flames into CARD_HAND_R along fair OHK corridor (clears after release) -> fast CARD_HAND_R-to-target flight with 2.5D ground shadow and vertical height drip."
+    }
+  ]
+}

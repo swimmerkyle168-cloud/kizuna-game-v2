@@ -1,0 +1,41 @@
+{
+  "crystalline_frost": {
+    "authorityFixture": "Frost",
+    "rGain": 1.25,
+    "gGain": 1.22,
+    "bGain": 1.25,
+    "lumGamma": 0.82,
+    "lumScale": 1.12,
+    "gradThresh": 0.22,
+    "highlightThresh": 0.72,
+    "highlightWhiteMix": 0.2,
+    "paletteSignature": [
+      "#e8f9ff",
+      "#9fe6ff",
+      "#4cb8e8",
+      "#1d4e6e",
+      "#090d12"
+    ]
+  },
+  "organic_cloth_wood_iron_pulp": {
+    "authorityFixture": "King Wobble",
+    "materials": [
+      "skin",
+      "fur",
+      "blue_cloth",
+      "cream_trim",
+      "oak_wood",
+      "iron_bands",
+      "tomato_skin",
+      "pulp",
+      "earth_debris"
+    ],
+    "paletteSignature": [
+      "#d92b4b",
+      "#1e4e8c",
+      "#f5e6c8",
+      "#c68b3c",
+      "#6e7681"
+    ]
+  }
+}

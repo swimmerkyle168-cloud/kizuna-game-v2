@@ -1,0 +1,2131 @@
+{
+  "schema_version": "1.1.0-phase0-stabilization-ledger",
+  "generated_at": "2026-12-07T01:14:56.559Z",
+  "no_new_final_art_generated": true,
+  "live_game_untouched": true,
+  "summary": {
+    "total_tracked_files": 201,
+    "total_summarized_asset_dirs": 14,
+    "category_counts": {
+      "proof_sheets_and_renders": 67,
+      "sandboxes_and_html": 13,
+      "other_assets": 7,
+      "prompts_briefs_and_skills": 3,
+      "canvas2d_runtime_exports": 3,
+      "projectiles": 10,
+      "3d_interchange_models": 4,
+      "rig_and_animation_files": 1,
+      "reports_and_inventories": 6,
+      "3d_source_files": 2,
+      "authority_records": 1,
+      "golden_fixtures": 1,
+      "semantic_masks": 32,
+      "pipeline_control_plane": 22,
+      "pipeline_scripts": 29
+    },
+    "canonical_entries": 14,
+    "superseded_entries": 12,
+    "audited_artifacts": 15,
+    "stale_or_missing_artifacts": 0,
+    "frost_12_gates_passed": true,
+    "all_18_enforced_gates_passed": true,
+    "sandbox_parity_status": "PASS_SANDBOX_FIXTURE_PARITY"
+  },
+  "canonical_status_map": {
+    "live_game_protected": {
+      "path": "KIZUNA_Complete_Edition.html",
+      "status": "PROTECTED_UNTOUCHED",
+      "expected_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    "singular_pipeline_cli": {
+      "path": "scripts/kizuna_pipeline.mjs",
+      "status": "CANONICAL_ACTIVE"
+    },
+    "creator_review_hub": {
+      "path": "KIZUNA_CREATOR_REVIEW_HUB.html",
+      "status": "CANONICAL_ACTIVE"
+    },
+    "production_skill": {
+      "path": "docs/kizuna-3d-ascii-production/SKILL.md",
+      "status": "CANONICAL_ACTIVE"
+    },
+    "frost_authority": {
+      "path": "pipeline/authority/frost.authority.json",
+      "mirror": "models/source/frost/frost_authority_record.json",
+      "status": "LOCKED"
+    },
+    "frost_golden_fixture": {
+      "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+      "status": "PRESERVE_AS_GOLDEN_FIXTURE"
+    },
+    "frost_neutral_3d": {
+      "source": "models/source/frost/frost_ice_maiden_neutral.mjs",
+      "glb": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+      "status": "EXECUTED_PASS"
+    },
+    "frost_rig_animator": {
+      "path": "models/source/frost/frost_3d_animator.mjs",
+      "status": "EXECUTED_PASS"
+    },
+    "frost_calibration_builder": {
+      "path": "scripts/build_frost_3d_attack_calibration.mjs",
+      "status": "EXECUTED_PASS"
+    },
+    "frost_canvas2d_runtime_export": {
+      "path": "models/export/frost_3d_attack_calibration_runtime.json",
+      "status": "EXECUTED_PASS"
+    },
+    "frost_playable_sandbox": {
+      "path": "FROST_PLAYABLE_25D_SANDBOX.html",
+      "status": "CANONICAL_ACTIVE"
+    },
+    "frost_projectile_family1_3d": {
+      "source": "models/source/frost/frost_bolt_projectile_3d.mjs",
+      "glb": "models/interchange/frost/frost_bolt_projectile.glb",
+      "builder": "scripts/build_frost_projectile_calibration.mjs",
+      "runtime": "models/export/frost_projectile_family1_runtime.json",
+      "sandbox": "FROST_PROJECTILE_SANDBOX.html",
+      "status": "EXECUTED_PASS"
+    },
+    "frost_automated_gates": {
+      "script": "scripts/run_frost_automated_gates.mjs",
+      "report": "models/source/frost/frost_automated_gates_report.json",
+      "patch_loader": "scripts/manual_patch_loader.mjs",
+      "patches": "pipeline/patches/frost_manual_patches.json",
+      "status": "EXECUTED_PASS"
+    },
+    "lina_disassembly": {
+      "authority": "pipeline/authority/lina_reverse.authority.json",
+      "builder": "scripts/build_lina_disassembly.mjs",
+      "report": "models/source/lina/lina_disassembly_report.json",
+      "masks_dir": "models/source/lina/masks/",
+      "status": "DISSECTION_LOCKED_PENDING_PHASE_1_APPROVAL"
+    }
+  },
+  "duplicate_and_superseded_map": [
+    {
+      "superseded_path": "models/source/frost/frost_3d_model.mjs",
+      "canonical_replacement": "models/source/frost/frost_ice_maiden_neutral.mjs",
+      "disposition": "SUPERSEDED",
+      "reason": "Early prototype combining detached floating shard & simplified dress; superseded by full-color Ice Maiden authority (image_b470d595.png)."
+    },
+    {
+      "superseded_path": "models/interchange/frost/frost_sovereign_3d.glb + .gltf",
+      "canonical_replacement": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+      "disposition": "SUPERSEDED",
+      "reason": "Early sovereign prototype GLB/GLTF superseded by verified neutral Ice Maiden GLB."
+    },
+    {
+      "superseded_path": "Historical floating-shard-only release model (Frost)",
+      "canonical_replacement": "CRYSTAL_STAFF -> STAFF_TIP primary release socket (pipeline/authority/frost.authority.json)",
+      "disposition": "SUPERSEDED",
+      "reason": "Floating shard may only exist if separately approved as secondary element; never replaces CRYSTAL_STAFF."
+    },
+    {
+      "superseded_path": "scripts/build_frost_3d_calibration.mjs",
+      "canonical_replacement": "scripts/build_frost_3d_attack_calibration.mjs (via scripts/kizuna_pipeline.mjs build frost)",
+      "disposition": "SUPERSEDED",
+      "reason": "Superseded by unified Frost golden freeze + 8-dir locomotion + 16-frame causal attack pipeline."
+    },
+    {
+      "superseded_path": "scripts/build_frost_causal_attack.mjs",
+      "canonical_replacement": "scripts/build_frost_3d_attack_calibration.mjs",
+      "disposition": "SUPERSEDED",
+      "reason": "Earlier 2D-deformed Frost causal prototype; replaced by true rigged 3D-to-ASCII calibration."
+    },
+    {
+      "superseded_path": "scripts/build_frost_fullbody_repair.mjs",
+      "canonical_replacement": "scripts/build_frost_3d_attack_calibration.mjs",
+      "disposition": "SUPERSEDED",
+      "reason": "Intermediate full-body bounds repair pass; all fixes absorbed into canonical locked ortho camera contract."
+    },
+    {
+      "superseded_path": "scripts/build_frost_neutral_checkpoint.mjs",
+      "canonical_replacement": "scripts/build_frost_3d_attack_calibration.mjs",
+      "disposition": "SUPERSEDED",
+      "reason": "Neutral checkpoint standalone script folded into the single Frost pipeline."
+    },
+    {
+      "superseded_path": "scripts/run_frost_energy_calibration.mjs",
+      "canonical_replacement": "scripts/build_frost_3d_attack_calibration.mjs",
+      "disposition": "SUPERSEDED",
+      "reason": "Early energy calibration script; source-driven 10-node energy causality now executes inside canonical pipeline."
+    },
+    {
+      "superseded_path": "FROST_CAUSAL_ANIMATION_SANDBOX.html + ENERGY_LIGHTING_CALIBRATION_REVIEW.html",
+      "canonical_replacement": "FROST_PLAYABLE_25D_SANDBOX.html + FROST_PROJECTILE_SANDBOX.html + KIZUNA_CREATOR_REVIEW_HUB.html",
+      "disposition": "SUPERSEDED",
+      "reason": "Legacy standalone review sandboxes superseded by canonical hash-verified Playable & Projectile Sandboxes + Creator Review Hub."
+    },
+    {
+      "superseded_path": "assets/sprites_25d/frost/frost_25d_runtime_manifest.json + .js",
+      "canonical_replacement": "models/export/frost_3d_attack_calibration_runtime.json",
+      "disposition": "SUPERSEDED",
+      "reason": "Oversized 2.9MB earlier manifest replaced by compact lossless 1.5MB canonical runtime export."
+    },
+    {
+      "superseded_path": "FROST_3D_SHEET_*.png / FROST_CAUSAL_SHEET_*.png / FROST_FULLBODY_REPAIR_PROOF_SHEET_*.png / FROST_CALIBRATION_SHEET_1_CORE.png",
+      "canonical_replacement": "FROST_CALIBRATION_SHEET_1_NEUTRAL_MULTIPASS.png, SHEET_2_MOTION_AND_ATTACK_3D.png, SHEET_3_ASCII_ANIMATION.png, FROST_PLAYABLE_PROOF_SHEET_1_MOTIONS.png, FROST_RELEASE_FRAME_CLOSEUP.png",
+      "disposition": "SUPERSEDED",
+      "reason": "Intermediate iteration contact sheets preserved read-only for audit trail; Creator Review Hub loads only canonical sheets."
+    },
+    {
+      "superseded_path": "Legacy 32x32 proj_frost (401B) & proj_crystalwarden (301B) inside KIZUNA_Complete_Edition.html",
+      "canonical_replacement": "models/export/frost_projectile_family1_runtime.json (awaiting Creator Projectile Approval)",
+      "disposition": "SUPERSEDED",
+      "reason": "Generic 32x32 flat/glow dot placeholders; fails multi-material construction and glow-off readability."
+    }
+  ],
+  "migration_plan": {
+    "strategy": "NON_DESTRUCTIVE_CANONICAL_LOCK",
+    "rollback_guarantee": "Zero historical files deleted during Phase 0; every superseded file remains readable on disk until creator signs off on archive cleanup.",
+    "steps": [
+      {
+        "step": 1,
+        "action": "Lock canonical control plane under /pipeline/ (schemas, authority records, golden fixture registry, production queue, patch schema, stabilization ledger).",
+        "status": "DONE"
+      },
+      {
+        "step": 2,
+        "action": "Route all future builds and validation through one singular CLI: node scripts/kizuna_pipeline.mjs <audit|validate|build>.",
+        "status": "DONE"
+      },
+      {
+        "step": 3,
+        "action": "Enforce normalized thresholds (90/95/97% retention, 100% omission coverage, 0 unknown ID px, <=0.25px socket alignment, >=20px margin, p95<=8ms/p99<=12ms) via automated Gates A-F.",
+        "status": "DONE"
+      },
+      {
+        "step": 4,
+        "action": "Point Creator Review Hub, Frost Playable Sandbox, and Frost Projectile Sandbox exclusively to canonical manifests with live WebCrypto SHA-256 parity verification.",
+        "status": "DONE"
+      },
+      {
+        "step": 5,
+        "action": "Upon creator approval of Phase 0 + Frost + Projectile Family 1, move SUPERSEDED files into /archive/phase0_historical/ and unlock Frost Family 2 -> Lina Reverse -> Moonhowl.",
+        "status": "AWAITING_CREATOR_APPROVAL"
+      }
+    ]
+  },
+  "artifact_status_inventory": [
+    {
+      "path": "KIZUNA_Complete_Edition.html",
+      "asset_id": "kizuna_live_game",
+      "purpose": "Protected live Canvas2D game runtime (strictly untouched during Phase 0–1)",
+      "status": "CREATOR_APPROVED",
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+      "source_hashes": {},
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": "sha256sum KIZUNA_Complete_Edition.html",
+      "execution_timestamp": "2026-12-07T01:14:56.507Z",
+      "exit_status": 0,
+      "output_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "validation_report": "pipeline/phase0_stabilization_ledger.json",
+      "creator_approval_status": "LIVE_PROTECTED_DO_NOT_MODIFY",
+      "current_dependencies": [],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "pipeline/authority/frost.authority.json",
+      "asset_id": "frost",
+      "purpose": "Locked Frost ownership & mechanical authority record (CRYSTAL_STAFF -> STAFF_TIP; NOT Crystal Warden)",
+      "status": "CREATOR_APPROVED",
+      "sha256": "4f72af63ddd6aead0d401d22f39708a0c8c90a03be3a6fa35bbd062a2acb3058",
+      "source_hashes": {
+        "public/assets/aistudio/image_b470d595.png": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+        "public/assets/aistudio/image_6b05e968.png": "6b05e968d57e73740d4d9c3e99b953578e91ffe5d7cd2c0eadf32de3ce215333"
+      },
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": "node scripts/kizuna_pipeline.mjs validate frost",
+      "execution_timestamp": "2026-12-07T01:14:56.517Z",
+      "exit_status": 0,
+      "output_files": [
+        "pipeline/authority/frost.authority.json"
+      ],
+      "validation_report": "pipeline/phase0_stabilization_ledger.json",
+      "creator_approval_status": "CREATOR_APPROVED_LOCKED",
+      "current_dependencies": [
+        "public/assets/aistudio/image_b470d595.png",
+        "public/assets/aistudio/image_6b05e968.png"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+      "asset_id": "frost",
+      "purpose": "Frozen 76x52 micro-glyph ASCII neutral front golden fixture",
+      "status": "CREATOR_APPROVED",
+      "sha256": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8",
+      "source_hashes": {
+        "public/assets/aistudio/image_b470d595.png": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+        "models/source/frost/frost_ice_maiden_neutral.mjs": "f088d964556c2e359fea72d2265d58955ed90d51ba79aef291a794d357f4fa47"
+      },
+      "generator_script": "scripts/build_frost_3d_attack_calibration.mjs",
+      "generator_script_hash": "7719dfa614c452794143240d47def9bcaa4d9f5cf8b53527695106b2b8a3ebf9",
+      "command_used": "node scripts/kizuna_pipeline.mjs build frost",
+      "execution_timestamp": "2026-12-06T23:14:07.824Z",
+      "exit_status": 0,
+      "output_files": [
+        "models/source/frost/frost_full_body_ascii_golden_v1.json",
+        "renders/frost_3d_calibration/frost_full_body_ascii_golden_v1.png"
+      ],
+      "validation_report": "models/source/frost/frost_automated_gates_report.json",
+      "creator_approval_status": "CREATOR_APPROVED_GOLDEN_TARGET",
+      "current_dependencies": [
+        "scripts/build_frost_3d_attack_calibration.mjs",
+        "public/assets/aistudio/image_b470d595.png",
+        "models/source/frost/frost_ice_maiden_neutral.mjs"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+      "asset_id": "frost",
+      "purpose": "Source-faithful 41-bone 16-material neutral 3D Frost model (GLB round-trip 0.000m)",
+      "status": "EXECUTED_PASS",
+      "sha256": "ae02e3c613ef226f4cb8eda7b18634aae576b08efb1193f01710593c6447af57",
+      "source_hashes": {
+        "models/source/frost/frost_ice_maiden_neutral.mjs": "f088d964556c2e359fea72d2265d58955ed90d51ba79aef291a794d357f4fa47",
+        "models/source/frost/frost_3d_animator.mjs": "bb68f5bf07a62c72e75aefc52c05af2d534c1ed5526bdad10384119b7e1dc7cc"
+      },
+      "generator_script": "scripts/build_frost_3d_attack_calibration.mjs",
+      "generator_script_hash": "7719dfa614c452794143240d47def9bcaa4d9f5cf8b53527695106b2b8a3ebf9",
+      "command_used": "node scripts/build_frost_3d_attack_calibration.mjs",
+      "execution_timestamp": "2026-12-06T23:14:07.824Z",
+      "exit_status": 0,
+      "output_files": [
+        "models/interchange/frost/frost_ice_maiden_neutral.glb"
+      ],
+      "validation_report": "models/source/frost/frost_3d_attack_calibration_report.json",
+      "creator_approval_status": "AWAITING_CREATOR_PHASE_0_1_APPROVAL",
+      "current_dependencies": [
+        "scripts/build_frost_3d_attack_calibration.mjs",
+        "models/source/frost/frost_ice_maiden_neutral.mjs",
+        "models/source/frost/frost_3d_animator.mjs"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/export/frost_3d_attack_calibration_runtime.json",
+      "asset_id": "frost",
+      "purpose": "Canonical Canvas2D Frost sprite runtime export (8-dir, 6f idle, 32f loco, 4f prep, 16f attack)",
+      "status": "EXECUTED_PASS",
+      "sha256": "babf3b4715ed6c9e000139c6fc98df5883a26e8ed9006a5ac0a268653a98afc4",
+      "source_hashes": {
+        "models/source/frost/frost_ice_maiden_neutral.mjs": "f088d964556c2e359fea72d2265d58955ed90d51ba79aef291a794d357f4fa47",
+        "models/source/frost/frost_3d_animator.mjs": "bb68f5bf07a62c72e75aefc52c05af2d534c1ed5526bdad10384119b7e1dc7cc",
+        "models/source/frost/frost_full_body_ascii_golden_v1.json": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8"
+      },
+      "generator_script": "scripts/build_frost_3d_attack_calibration.mjs",
+      "generator_script_hash": "7719dfa614c452794143240d47def9bcaa4d9f5cf8b53527695106b2b8a3ebf9",
+      "command_used": "node scripts/build_frost_3d_attack_calibration.mjs",
+      "execution_timestamp": "2026-12-06T23:14:07.824Z",
+      "exit_status": 0,
+      "output_files": [
+        "models/export/frost_3d_attack_calibration_runtime.json",
+        "models/source/frost/frost_3d_attack_calibration_report.json",
+        "FROST_CALIBRATION_SHEET_1_NEUTRAL_MULTIPASS.png",
+        "FROST_CALIBRATION_SHEET_2_MOTION_AND_ATTACK_3D.png",
+        "FROST_CALIBRATION_SHEET_3_ASCII_ANIMATION.png",
+        "FROST_PLAYABLE_PROOF_SHEET_1_MOTIONS.png",
+        "FROST_RELEASE_FRAME_CLOSEUP.png"
+      ],
+      "validation_report": "models/source/frost/frost_3d_attack_calibration_report.json",
+      "creator_approval_status": "AWAITING_CREATOR_PHASE_0_1_APPROVAL",
+      "current_dependencies": [
+        "scripts/build_frost_3d_attack_calibration.mjs",
+        "models/source/frost/frost_ice_maiden_neutral.mjs",
+        "models/source/frost/frost_3d_animator.mjs",
+        "models/source/frost/frost_full_body_ascii_golden_v1.json"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "FROST_PLAYABLE_25D_SANDBOX.html",
+      "asset_id": "frost",
+      "purpose": "Interactive Canvas2D 2.5D Frost character verification sandbox (dynamically fetches runtime manifest)",
+      "status": "EXECUTED_PASS",
+      "sha256": "5e20b45af258fb4ef481ce2be23b32167fa01444acbbe1aba948b38aa8efa9da",
+      "source_hashes": {},
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": "node --check & HTTP 200 GET /FROST_PLAYABLE_25D_SANDBOX.html",
+      "execution_timestamp": "2026-12-07T01:14:56.534Z",
+      "exit_status": 0,
+      "output_files": [
+        "FROST_PLAYABLE_25D_SANDBOX.html"
+      ],
+      "validation_report": "pipeline/phase0_stabilization_ledger.json",
+      "creator_approval_status": "AWAITING_CREATOR_PHASE_0_1_APPROVAL",
+      "current_dependencies": [],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/interchange/frost/frost_bolt_projectile.glb",
+      "asset_id": "frost_projectile_family1",
+      "purpose": "Sculpted 12-part, 6-material, 8-semantic Frost Bolt Lance 3D model",
+      "status": "EXECUTED_PASS",
+      "sha256": "597783dfacf03a414659fb0e1c928b9861a1af5d862f3eaae0899498c26b259b",
+      "source_hashes": {
+        "models/source/frost/frost_bolt_projectile_3d.mjs": "79509d8ecf70713769c99532c03c00b1705546831e10bd283083948a8ed6c568"
+      },
+      "generator_script": "scripts/build_frost_projectile_calibration.mjs",
+      "generator_script_hash": "430f43b23bc6e97ee64ce1655d6c1ed856b01ca284557d8f346978eaf7a7b0ee",
+      "command_used": "node scripts/build_frost_projectile_calibration.mjs",
+      "execution_timestamp": "2026-12-07T00:40:40.244Z",
+      "exit_status": 0,
+      "output_files": [
+        "models/interchange/frost/frost_bolt_projectile.glb"
+      ],
+      "validation_report": "models/source/frost/frost_projectile_family1_audit_report.json",
+      "creator_approval_status": "AWAITING_CREATOR_PROJECTILE_APPROVAL",
+      "current_dependencies": [
+        "scripts/build_frost_projectile_calibration.mjs",
+        "models/source/frost/frost_bolt_projectile_3d.mjs"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/export/frost_projectile_family1_runtime.json",
+      "asset_id": "frost_projectile_family1",
+      "purpose": "Frost Projectile Family 1 Canvas2D runtime manifest (Formation, 8-Dir Travel, Contact, Impact, Residue)",
+      "status": "EXECUTED_PASS",
+      "sha256": "efbbd5b3e0d226f3c7e76ecf12f415477a8e246c22a149b199787d6245d67a65",
+      "source_hashes": {
+        "models/source/frost/frost_bolt_projectile_3d.mjs": "79509d8ecf70713769c99532c03c00b1705546831e10bd283083948a8ed6c568",
+        "models/export/frost_3d_attack_calibration_runtime.json": "babf3b4715ed6c9e000139c6fc98df5883a26e8ed9006a5ac0a268653a98afc4",
+        "pipeline/authority/frost.authority.json": "4f72af63ddd6aead0d401d22f39708a0c8c90a03be3a6fa35bbd062a2acb3058"
+      },
+      "generator_script": "scripts/build_frost_projectile_calibration.mjs",
+      "generator_script_hash": "430f43b23bc6e97ee64ce1655d6c1ed856b01ca284557d8f346978eaf7a7b0ee",
+      "command_used": "node scripts/build_frost_projectile_calibration.mjs",
+      "execution_timestamp": "2026-12-07T00:40:40.244Z",
+      "exit_status": 0,
+      "output_files": [
+        "models/export/frost_projectile_family1_runtime.json",
+        "models/source/frost/frost_projectile_family1_audit_report.json",
+        "FROST_PROJECTILE_SHEET_1_CONSTRUCTION_AND_GLOW_OFF.png",
+        "FROST_PROJECTILE_SHEET_2_LIFECYCLE_CHAIN.png",
+        "FROST_PROJECTILE_SHEET_3_AUDIT_COMPARISON.png",
+        "FROST_PROJECTILE_SHEET_4_8DIR_TRAVEL.png",
+        "FROST_PROJECTILE_SHEET_5_BOSS_RELEASE_PROOF.png"
+      ],
+      "validation_report": "models/source/frost/frost_projectile_family1_audit_report.json",
+      "creator_approval_status": "AWAITING_CREATOR_PROJECTILE_APPROVAL",
+      "current_dependencies": [
+        "scripts/build_frost_projectile_calibration.mjs",
+        "models/source/frost/frost_bolt_projectile_3d.mjs",
+        "models/export/frost_3d_attack_calibration_runtime.json",
+        "pipeline/authority/frost.authority.json"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "FROST_PROJECTILE_SANDBOX.html",
+      "asset_id": "frost_projectile_family1",
+      "purpose": "Canonical Frost Projectile Family 1 Sandbox (17 inspection views & full playback/toggle suite)",
+      "status": "EXECUTED_PASS",
+      "sha256": "59f42cd059f611ec774289f3fd4eb3db19bf9ad1ae1ae0d7a167631b28160e35",
+      "source_hashes": {},
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": "node --check & HTTP 200 GET /FROST_PROJECTILE_SANDBOX.html",
+      "execution_timestamp": "2026-12-07T01:14:56.545Z",
+      "exit_status": 0,
+      "output_files": [
+        "FROST_PROJECTILE_SANDBOX.html"
+      ],
+      "validation_report": "pipeline/phase0_stabilization_ledger.json",
+      "creator_approval_status": "AWAITING_CREATOR_PROJECTILE_APPROVAL",
+      "current_dependencies": [],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/source/frost/frost_automated_gates_report.json",
+      "asset_id": "frost",
+      "purpose": "Executed automated proof for Phase 0 Gates A–F (Golden Regression, Omission, ID Purity, Patch Loader, Round-Trip, Perf)",
+      "status": "EXECUTED_PASS",
+      "sha256": "dcda2d1b7ffd840368a43c8178490fc0c7d1f50c1f2eb297c223f535a4a55eee",
+      "source_hashes": {
+        "models/source/frost/frost_full_body_ascii_golden_v1.json": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8",
+        "models/export/frost_3d_attack_calibration_runtime.json": "babf3b4715ed6c9e000139c6fc98df5883a26e8ed9006a5ac0a268653a98afc4",
+        "models/export/frost_projectile_family1_runtime.json": "efbbd5b3e0d226f3c7e76ecf12f415477a8e246c22a149b199787d6245d67a65",
+        "pipeline/patches/frost_manual_patches.json": "aa27aeb23acb710bd148e38abe40fec8225b69d1b09c1b2bde7e4bcae73d1382",
+        "scripts/manual_patch_loader.mjs": "01540a8e510ed89c39018a8c585da71f6bbf1f1cef8d3e5054e91c393ef360c4"
+      },
+      "generator_script": "scripts/run_frost_automated_gates.mjs",
+      "generator_script_hash": "fe06fe12043f3e22916288dfb50529bd3fb6184d999fd6a1a85973cd13a843ef",
+      "command_used": "node scripts/run_frost_automated_gates.mjs",
+      "execution_timestamp": "2026-12-07T00:44:14.724Z",
+      "exit_status": 0,
+      "output_files": [
+        "models/source/frost/frost_automated_gates_report.json",
+        "FROST_CONCEPT_ELEMENT_OMISSION_OVERLAY.png"
+      ],
+      "validation_report": "models/source/frost/frost_automated_gates_report.json",
+      "creator_approval_status": "AWAITING_CREATOR_PHASE_0_1_APPROVAL",
+      "current_dependencies": [
+        "scripts/run_frost_automated_gates.mjs",
+        "models/source/frost/frost_full_body_ascii_golden_v1.json",
+        "models/export/frost_3d_attack_calibration_runtime.json",
+        "models/export/frost_projectile_family1_runtime.json",
+        "pipeline/patches/frost_manual_patches.json",
+        "scripts/manual_patch_loader.mjs"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "KIZUNA_CREATOR_REVIEW_HUB.html",
+      "asset_id": "phase0_hub",
+      "purpose": "Standardized Creator Review Hub (Concept/3D/ASCII stage, 15-field inventory, Premortem+A-F gates, SHA-256 parity, decision export)",
+      "status": "EXECUTED_PASS",
+      "sha256": "151e598878e210d11c90607afe6cca9bcbe44b351361c40e77c3aeaa6a9f2036",
+      "source_hashes": {},
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": "node --check & HTTP 200 GET /KIZUNA_CREATOR_REVIEW_HUB.html",
+      "execution_timestamp": "2026-12-07T01:14:56.556Z",
+      "exit_status": 0,
+      "output_files": [
+        "KIZUNA_CREATOR_REVIEW_HUB.html"
+      ],
+      "validation_report": "pipeline/phase0_stabilization_ledger.json",
+      "creator_approval_status": "AWAITING_CREATOR_PHASE_0_1_APPROVAL",
+      "current_dependencies": [],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/source/lina/lina_disassembly_report.json",
+      "asset_id": "lina_reverse",
+      "purpose": "Lina Reverse 27 semantic dissection masks & 100% neutral recomposition parity (3D modeling NOT started)",
+      "status": "EXECUTED_PASS",
+      "sha256": "96ed1fa669226222af899837f9ce05858c662b87e3b4b22558a39fa7e49b1c36",
+      "source_hashes": {
+        "public/assets/aistudio/pyre_a2690e86.json": "a2690e864dd28324105ae5c63a26518aa1ef1b5b1e4d3faff7fb8e435604dc66",
+        "assets/audit_19/pyre_current.png": "ba88a9f2428b299d0d215e6e073b7a8056b9d2578e9ad53e21225c494b259395"
+      },
+      "generator_script": "scripts/build_lina_disassembly.mjs",
+      "generator_script_hash": "ac9bb32b388674d37111adbbcea33ab21113bad3abde5c0c6b8bd6594ecaf03f",
+      "command_used": "node scripts/build_lina_disassembly.mjs",
+      "execution_timestamp": "2026-12-06T22:16:57.730Z",
+      "exit_status": 0,
+      "output_files": [
+        "models/source/lina/lina_disassembly_report.json",
+        "LINA_MASTER_5COL_DISSECTION_SHEET.png"
+      ],
+      "validation_report": "models/source/lina/lina_disassembly_report.json",
+      "creator_approval_status": "DISSECTION_LOCKED_PENDING_PHASE_1_APPROVAL",
+      "current_dependencies": [
+        "scripts/build_lina_disassembly.mjs",
+        "public/assets/aistudio/pyre_a2690e86.json",
+        "assets/audit_19/pyre_current.png"
+      ],
+      "stale_status": "FRESH"
+    },
+    {
+      "path": "models/interchange/lina/lina_reverse_neutral.glb",
+      "asset_id": "lina_reverse",
+      "purpose": "Lina Reverse 3D rigged character rebuild (strictly blocked until Frost + Projectile Family 1 approval)",
+      "status": "PLANNED",
+      "sha256": null,
+      "source_hashes": {},
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": null,
+      "execution_timestamp": null,
+      "exit_status": null,
+      "output_files": [],
+      "validation_report": null,
+      "creator_approval_status": "BLOCKED_BEHIND_PHASE_1",
+      "current_dependencies": [
+        "pipeline/authority/lina_reverse.authority.json"
+      ],
+      "stale_status": "NOT_APPLICABLE_UNRUN"
+    },
+    {
+      "path": "models/interchange/moonhowl/moonhowl_quadruped_neutral.glb",
+      "asset_id": "moonhowl",
+      "purpose": "Phase 3 quadruped benchmark (strictly blocked until Phase 2)",
+      "status": "PLANNED",
+      "sha256": null,
+      "source_hashes": {},
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": null,
+      "execution_timestamp": null,
+      "exit_status": null,
+      "output_files": [],
+      "validation_report": null,
+      "creator_approval_status": "BLOCKED_BEHIND_PHASE_2",
+      "current_dependencies": [
+        "pipeline/authority/moonhowl.authority.json"
+      ],
+      "stale_status": "NOT_APPLICABLE_UNRUN"
+    },
+    {
+      "path": "models/source/frost/frost_3d_model.mjs",
+      "asset_id": "frost",
+      "purpose": "Early floating-shard-only / simplified-gown Frost prototype",
+      "status": "SUPERSEDED",
+      "sha256": "83d037e73347d03b5fa5a31fbed03be7b9c3e251f1d9d6723bce6bc07157db99",
+      "source_hashes": {},
+      "generator_script": null,
+      "generator_script_hash": null,
+      "command_used": null,
+      "execution_timestamp": null,
+      "exit_status": null,
+      "output_files": [],
+      "validation_report": null,
+      "creator_approval_status": "SUPERSEDED_BY_ICE_MAIDEN_AUTHORITY",
+      "current_dependencies": [],
+      "stale_status": "SUPERSEDED"
+    }
+  ],
+  "frost_validation": {
+    "asset_id": "frost",
+    "parity_status": "PASS_SANDBOX_FIXTURE_PARITY",
+    "all_12_premortem_gates_passed": true,
+    "all_18_enforced_gates_passed": true,
+    "hashes": {
+      "primary_authority_sha256": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+      "golden_fixture_sha256": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8",
+      "neutral_glb_sha256": "ae02e3c613ef226f4cb8eda7b18634aae576b08efb1193f01710593c6447af57",
+      "canvas2d_runtime_export_sha256": "babf3b4715ed6c9e000139c6fc98df5883a26e8ed9006a5ac0a268653a98afc4",
+      "projectile_glb_sha256": "597783dfacf03a414659fb0e1c928b9861a1af5d862f3eaae0899498c26b259b",
+      "projectile_runtime_export_sha256": "efbbd5b3e0d226f3c7e76ecf12f415477a8e246c22a149b199787d6245d67a65",
+      "live_game_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    "metrics": {
+      "boss_frames_audited_unclipped": "66/66",
+      "boss_min_margin_px": 22,
+      "boss_min_retention_pct": 95.12,
+      "boss_avg_retention_pct": 99.34,
+      "boss_avg_moving_cells_per_frame": 1137,
+      "boss_base_character_preserved_min_pct": 94.9,
+      "proj_min_retention_pct": 99.53,
+      "proj_avg_retention_pct": 99.81,
+      "proj_critical_core_retention_pct": 99.22,
+      "proj_8dir_min_margin_px": 33,
+      "release_socket_delta_px": 0,
+      "release_3d_error_wu": 0,
+      "release_presnap_error_px": 0,
+      "unknown_id_pixels": 0,
+      "roundtrip_cells_verified": 1047136,
+      "roundtrip_mismatched_cells": 0,
+      "perf_boss_plus_impacts_p95_ms": 1.345,
+      "perf_boss_plus_impacts_p99_ms": 3.407,
+      "frames_audited_unclipped": "66/66",
+      "min_margin_px": 22,
+      "min_retention_pct": 95.12,
+      "avg_retention_pct": 99.34,
+      "avg_moving_cells_per_frame": 1137,
+      "base_character_preserved_min_pct": 94.9,
+      "projectile_frames_audited": 52
+    },
+    "gates": {
+      "GATE_01_ONE_COMMAND_REPRODUCIBILITY": true,
+      "GATE_02_AUTHORITY_STATUS_LOCKED": true,
+      "GATE_03_SEMANTIC_DISSECTION_COMPLETE": true,
+      "GATE_04_NEUTRAL_3D_FIDELITY_AND_UNLIT_APPROVAL": true,
+      "GATE_05_BODY_ONLY_ANIMATION_ENERGY_OFF": true,
+      "GATE_06_ENERGY_SOURCE_AND_CAUSALITY_NO_SILHOUETTE_OUTLINE": true,
+      "GATE_07_ELEMENT_BY_ELEMENT_ASCII_COMPLETENESS": true,
+      "GATE_08_TEMPORAL_STABILITY_GE_90_PCT_TARGET_95_CRIT_97": true,
+      "GATE_09_LOCKED_NATIVE_8DIR_ORTHO_ZERO_CLIPPING": true,
+      "GATE_10_SANDBOX_FIXTURE_HASH_PARITY": true,
+      "GATE_11_CALIBRATION_CLASSES_BEFORE_ROSTER_ROLLOUT": true,
+      "GATE_12_LIVE_GAME_UNTOUCHED_UNTIL_CREATOR_INTEGRATION_APPROVAL": true,
+      "GATE_A_GOLDEN_FIXTURE_REGRESSION": true,
+      "GATE_B_CONCEPT_ELEMENT_OMISSION_AUDIT": true,
+      "GATE_C_MATERIAL_SEMANTIC_ID_PURITY": true,
+      "GATE_D_MANUAL_CORRECTION_PATCH_LOADER": true,
+      "GATE_E_CANVAS2D_ROUND_TRIP_PARITY": true,
+      "GATE_F_CANVAS2D_PERFORMANCE_BENCHMARK": true
+    }
+  },
+  "directory_summaries": [
+    {
+      "path": "assets/audit_19",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 95
+    },
+    {
+      "path": "assets/calibration_frost",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 30
+    },
+    {
+      "path": "assets/frost_3d_calibration",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 4
+    },
+    {
+      "path": "assets/frost_causal_attack",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 46
+    },
+    {
+      "path": "assets/frost_fullbody_repair",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 12
+    },
+    {
+      "path": "kizuna-sprites/dense-frames",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 1728
+    },
+    {
+      "path": "kizuna-sprites/png-renders",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 190
+    },
+    {
+      "path": "public/assets/aistudio",
+      "category": "concepts_and_references",
+      "file_count": 163
+    },
+    {
+      "path": "renders/frost_3d_calibration",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 179
+    },
+    {
+      "path": "renders/frost_neutral_checkpoint",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 24
+    },
+    {
+      "path": "renders/frost_projectile_family1",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 43
+    },
+    {
+      "path": "renders/frost_projectile_family2",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 32
+    },
+    {
+      "path": "renders/lina_disassembly",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 31
+    },
+    {
+      "path": "renders/universal_debug",
+      "category": "render_passes_and_historical_bundles",
+      "file_count": 20
+    }
+  ],
+  "file_inventory": [
+    {
+      "path": "assets/bosses/wobble/01_identity/king_wobble_facing_pair.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 355007,
+      "mtime_iso": "2026-12-06T20:59:44.517Z",
+      "sha256": "ca5aa2da0674691b90f00ca371b5d146aaaa227b44810c8a461bf87d9fe2b1fd"
+    },
+    {
+      "path": "assets/bosses/wobble/01_identity/king_wobble_identity_authority.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 179720,
+      "mtime_iso": "2026-12-06T20:59:45.380Z",
+      "sha256": "12c21c5c6ad224bcf2b6543ac84b3b5833e1f6051716967e459d9ac00df33e06"
+    },
+    {
+      "path": "assets/bosses/wobble/05_sockets/wobble_sockets_a03_overlay.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 675622,
+      "mtime_iso": "2026-12-06T20:59:44.812Z",
+      "sha256": "2f7c598929c8454e7fe69af7b228395c6e7b7e650f80524b2a822ceca5eb6782"
+    },
+    {
+      "path": "assets/bosses/wobble/05_sockets/wobble_sockets_a06_overlay.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 869085,
+      "mtime_iso": "2026-12-06T20:59:40.215Z",
+      "sha256": "0b1bbab2ab662cbb01fe8caa3d3e7801716b1e9f78d43da35e4c79097ccc8d9a"
+    },
+    {
+      "path": "assets/bosses/wobble/05_sockets/wobble_sockets_a07_overlay.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1127795,
+      "mtime_iso": "2026-12-06T20:59:44.906Z",
+      "sha256": "964d06c0719d2227ce278323b9dc1517c9bde948c34fce96e96df5f3a43e81eb"
+    },
+    {
+      "path": "assets/bosses/wobble/05_sockets/wobble_sockets_identity_overlay.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 182797,
+      "mtime_iso": "2026-12-06T20:59:44.060Z",
+      "sha256": "dc962b9b7176edb68f695f173dd371396e3b45a0e68bbba15609c00a74c69115"
+    },
+    {
+      "path": "assets/bosses/wobble/06_comparisons/wobble_concept_vs_source_comparison.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 248940,
+      "mtime_iso": "2026-12-06T20:59:44.246Z",
+      "sha256": "972541525c1402d91ed3472627d24be9b0da25539c4df4ac022d35da3c49f8e2"
+    },
+    {
+      "path": "assets/bosses/wobble/06_comparisons/wobble_qc_sheet_2x.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 521491,
+      "mtime_iso": "2026-12-06T20:59:42.048Z",
+      "sha256": "a9a730edab82927cd6a47a6074cdb6e7bae41e2a689e1b64336a27b90598fca2"
+    },
+    {
+      "path": "assets/bosses/wobble/06_comparisons/wobble_source_vs_ascii_compare.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 473984,
+      "mtime_iso": "2026-12-06T20:59:44.410Z",
+      "sha256": "f1fac0c665f30e0c810ec335fa0aa5c9d3a0f15450c062b997abc99fc5556361"
+    },
+    {
+      "path": "assets/bosses/wobble/06_comparisons/wobble_telegraph_states_comparison.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 332276,
+      "mtime_iso": "2026-12-06T20:59:44.232Z",
+      "sha256": "a09d09a609caffcc402f7c472de3a86f5bf3febebf35eef5318f3ca8c0b8da40"
+    },
+    {
+      "path": "assets/bosses/wobble/preview/wobble-preview.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 32154,
+      "mtime_iso": "2026-12-06T20:59:42.500Z",
+      "sha256": "f0753b90b98c8640dcd2b5bf1b4bfd6fd1de5f5fc0955e88eb9888b508a6883d"
+    },
+    {
+      "path": "assets/bosses/wobble/review/KING_WOBBLE_REPAIR_CONTACT_SHEET_1.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 33559,
+      "mtime_iso": "2026-12-06T20:59:42.476Z",
+      "sha256": "363988475337fd9532367f26990fb2b87ac16e657c82fae1137b526704ffe3cf"
+    },
+    {
+      "path": "assets/bosses/wobble/review/KING_WOBBLE_REPAIR_CONTACT_SHEET_2.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 72587,
+      "mtime_iso": "2026-12-06T20:59:43.568Z",
+      "sha256": "83d656f8ea71732fc4838394ac85473595d764c09bafccd105e16d53c99e9fdc"
+    },
+    {
+      "path": "assets/bosses/wobble/review/KING_WOBBLE_REPAIR_CONTACT_SHEET.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 33559,
+      "mtime_iso": "2026-12-06T20:59:42.605Z",
+      "sha256": "363988475337fd9532367f26990fb2b87ac16e657c82fae1137b526704ffe3cf"
+    },
+    {
+      "path": "assets/bosses/wobble/review/KING_WOBBLE_REPAIR_REVIEW.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 19930,
+      "mtime_iso": "2026-12-06T20:59:39.486Z",
+      "sha256": "fb9086387005fc221ff45fcf591313cc8a5b45a987357540fc7c783dd2157e56"
+    },
+    {
+      "path": "assets/fixtures/frost_causal_rig.js",
+      "category": "other_assets",
+      "size_bytes": 114893,
+      "mtime_iso": "2026-12-06T21:28:49.650Z",
+      "sha256": "19c9ff4ca5bd742ba155e46f72e1767a2077bca30b459afcba2a433dae1ffa99"
+    },
+    {
+      "path": "assets/fixtures/frost_causal_rig.json",
+      "category": "other_assets",
+      "size_bytes": 114776,
+      "mtime_iso": "2026-12-06T21:28:49.648Z",
+      "sha256": "e96aa744a0ae4cc3de45705889769577229a936af8c46c65c0f48b4e72064c86"
+    },
+    {
+      "path": "assets/fixtures/frost_fixture_registry.js",
+      "category": "other_assets",
+      "size_bytes": 116948,
+      "mtime_iso": "2026-12-06T21:17:41.818Z",
+      "sha256": "77fac5926dd4091bc23cf8aa80b70c3b91c62937a78c684287ef762b4848648b"
+    },
+    {
+      "path": "assets/fixtures/frost_fixture_registry.json",
+      "category": "other_assets",
+      "size_bytes": 13090,
+      "mtime_iso": "2026-12-06T21:17:41.815Z",
+      "sha256": "9532c9ebcda46b95f2facfc89931fd662033e0ee77e1f553028b6e488a15255e"
+    },
+    {
+      "path": "assets/sprites_25d/frost/frost_25d_runtime_manifest.js",
+      "category": "other_assets",
+      "size_bytes": 2972230,
+      "mtime_iso": "2026-12-06T21:49:11.689Z",
+      "sha256": "24b00be24810b610c221f082c85df45eb34357c0b7f836999ef11d7bc5d5087a"
+    },
+    {
+      "path": "assets/sprites_25d/frost/frost_25d_runtime_manifest.json",
+      "category": "other_assets",
+      "size_bytes": 2972133,
+      "mtime_iso": "2026-12-06T21:49:11.653Z",
+      "sha256": "a04218b5e84c0e7ec8d1822fcad67d4ea597960f5f3921840c389ebb66e8322c"
+    },
+    {
+      "path": "docs/companion-attack-reconciliation-manifest.json",
+      "category": "prompts_briefs_and_skills",
+      "size_bytes": 16729,
+      "mtime_iso": "2026-12-06T20:59:43.180Z",
+      "sha256": "291e43675427bc35c92f5d25f62679dc723ef589e19ecf8ac3e288b5222adff4"
+    },
+    {
+      "path": "docs/companion-attack-reconciliation-manifest.md",
+      "category": "prompts_briefs_and_skills",
+      "size_bytes": 6593,
+      "mtime_iso": "2026-12-06T20:59:44.451Z",
+      "sha256": "d139727fd77037114cca3f2f3c804be610cf98a842df48adfb826d50bf765268"
+    },
+    {
+      "path": "docs/kizuna-3d-ascii-production/SKILL.md",
+      "category": "prompts_briefs_and_skills",
+      "size_bytes": 3976,
+      "mtime_iso": "2026-12-06T22:36:21.192Z",
+      "sha256": "be5c00dc62853e546a5de93712d56b85e6668fb7f55212ca7810d4e47f653515"
+    },
+    {
+      "path": "ENERGY_LIGHTING_CALIBRATION_REVIEW.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 22153,
+      "mtime_iso": "2026-12-06T21:05:30.854Z",
+      "sha256": "3ff9eb48eabef18f1247ff53b6c85cbda3330e4949e5fe00374a2d19463bf87e"
+    },
+    {
+      "path": "FROST_3D_SHEET_1_CONCEPT_AND_DIRECTIONS.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1243842,
+      "mtime_iso": "2026-12-06T21:49:24.375Z",
+      "sha256": "495832626e5ce3700b9468833efcd0f4a33cad96fac8029f306f68ef6bedc96b"
+    },
+    {
+      "path": "FROST_3D_SHEET_2_PASSES_AND_RIG.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 891217,
+      "mtime_iso": "2026-12-06T21:49:26.013Z",
+      "sha256": "4462ab68cf37936d844f302a89f2db2c29d1c2c442a06a62c68c7d69fc10f37d"
+    },
+    {
+      "path": "FROST_3D_SHEET_3_ATTACK_AND_ENERGY.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1401770,
+      "mtime_iso": "2026-12-06T21:49:29.086Z",
+      "sha256": "3711c10e41d1ceccbc1594b4959f8f048a1cc9e0ca07f87bb43774f3e331e05d"
+    },
+    {
+      "path": "FROST_7_ATTACKS_DIFFERENTIATION_SHEET.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 585305,
+      "mtime_iso": "2026-12-07T00:41:06.141Z",
+      "sha256": "ecd93b78447a1e7ea686900677a41c096bf0de42300cc7d1d050251d7fabd399"
+    },
+    {
+      "path": "FROST_A01_5LAYER_SYNC_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 571953,
+      "mtime_iso": "2026-12-07T00:41:40.853Z",
+      "sha256": "31804a0893f8ad84d99d77cd30db1c6b38c6241989dae75c63cc1ee4b8db14b5"
+    },
+    {
+      "path": "FROST_A01_BODY_AND_ENERGY_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 398672,
+      "mtime_iso": "2026-12-07T00:41:11.271Z",
+      "sha256": "ca00c533447f38e0901ea0398461c6003071b34fafebaa6b1e95ad09417698e9"
+    },
+    {
+      "path": "FROST_A01_BODY_ONLY_8STAGE_SEQUENCE.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 691573,
+      "mtime_iso": "2026-12-07T00:41:23.764Z",
+      "sha256": "ca57a6d900cd06473e3a79ba1b8aeaaa8a424b7a69668ffe164fc679fa305b10"
+    },
+    {
+      "path": "FROST_A01_TELEGRAPH_LIFECYCLE_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 331498,
+      "mtime_iso": "2026-12-07T00:41:15.707Z",
+      "sha256": "12db5e0edea2f704e09be324f387d021846ba1680aec2ee02116407accac49f0"
+    },
+    {
+      "path": "FROST_A01_VS_A02_SINGLE_PROJECTILE_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 571103,
+      "mtime_iso": "2026-12-07T00:41:46.440Z",
+      "sha256": "af220caaf597af644422afa9b91609bb6e2bc76812e590c2804ff40f9d432bb2"
+    },
+    {
+      "path": "FROST_A02_LIFECYCLE_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 559496,
+      "mtime_iso": "2026-12-07T00:41:51.907Z",
+      "sha256": "002dffe654af4f97f542759b4e830d3c276f4b31d56c4a579102afb1c426737a"
+    },
+    {
+      "path": "FROST_A02_ORB_PROJECTILE_SHEET.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 105385,
+      "mtime_iso": "2026-12-07T00:32:32.088Z",
+      "sha256": "80594d4d837b40329f9dffb8f0e9a0aea4b3a7a33f1d8910d3db6b758ede64ac"
+    },
+    {
+      "path": "FROST_ATTACK_SANDBOX.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 101479,
+      "mtime_iso": "2026-12-07T01:13:42.495Z",
+      "sha256": "8ecbc75804617258810cc6497af49b8e4b01c20a4565fcb545c54776dc1f77a3"
+    },
+    {
+      "path": "FROST_CALIBRATION_SHEET_1_CORE.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1725566,
+      "mtime_iso": "2026-12-06T21:05:29.086Z",
+      "sha256": "83df8eee685944932f3af3cae6556d0fbd4e11b94b9b6692793e54c373c5321d"
+    },
+    {
+      "path": "FROST_CALIBRATION_SHEET_1_NEUTRAL_MULTIPASS.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 931727,
+      "mtime_iso": "2026-12-06T23:14:02.736Z",
+      "sha256": "981597ed252ca3050458e9992bde468658f0423cb8fb5ce7a93f76a877bb3306"
+    },
+    {
+      "path": "FROST_CALIBRATION_SHEET_2_DATA_MAPS.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 108581,
+      "mtime_iso": "2026-12-06T21:05:29.608Z",
+      "sha256": "326c77e05cde071559257f3a58b513a99ba3ed2da921a28ee9fb133bcf591c2f"
+    },
+    {
+      "path": "FROST_CALIBRATION_SHEET_2_MOTION_AND_ATTACK_3D.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 757716,
+      "mtime_iso": "2026-12-06T23:14:04.091Z",
+      "sha256": "bca045331bdc509dafff3e0153660b7864e15eb952a927dae42db8e90dede695"
+    },
+    {
+      "path": "FROST_CALIBRATION_SHEET_3_ASCII_ANIMATION.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 640229,
+      "mtime_iso": "2026-12-06T23:14:05.520Z",
+      "sha256": "21d00e15f8739e2f5432a222d9b5ec50e72e2556869e263ffdcf3326215c7e8e"
+    },
+    {
+      "path": "FROST_CALIBRATION_SHEET_3_STAGES.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 619332,
+      "mtime_iso": "2026-12-06T21:05:30.770Z",
+      "sha256": "20cde41ad6b49cedb0bf15920b4d8057324082bdbdbedb69f40b46c87c05aa1d"
+    },
+    {
+      "path": "FROST_CAUSAL_ANIMATION_SANDBOX.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 41868,
+      "mtime_iso": "2026-12-06T21:24:58.079Z",
+      "sha256": "87318f4df9f44efa0316480b07372385c78b884c1e244ae49cdccbf341b636f1"
+    },
+    {
+      "path": "FROST_CAUSAL_SHEET_1_RIG_AND_DATA.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1233708,
+      "mtime_iso": "2026-12-06T21:28:46.389Z",
+      "sha256": "f738df696262c0f12d2b042d1cac3b3590f1fdcc863bd3c98f5206cd273c0d53"
+    },
+    {
+      "path": "FROST_CAUSAL_SHEET_2_BODY_KEYFRAMES.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1677921,
+      "mtime_iso": "2026-12-06T21:28:48.030Z",
+      "sha256": "b687e02d675799849b5608c83763445c4bf42eada76042e343566e65eb9dd827"
+    },
+    {
+      "path": "FROST_CAUSAL_SHEET_3_ENERGY_AND_COMPOSITE.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1701834,
+      "mtime_iso": "2026-12-06T21:28:49.643Z",
+      "sha256": "5016acedcce01800b52e21fe00dd2397e7b96bb44a2448c8d9a1c56d542dba2a"
+    },
+    {
+      "path": "FROST_CONCEPT_ELEMENT_OMISSION_OVERLAY.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 102549,
+      "mtime_iso": "2026-12-07T00:44:13.305Z",
+      "sha256": "2ecb04cce85d18a0b6646718e4471ed443c28c66249ad27771fda397cea5ecd1"
+    },
+    {
+      "path": "FROST_ENTITY_INSPECTOR_AND_BLIZZARD_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 319600,
+      "mtime_iso": "2026-12-07T00:41:52.725Z",
+      "sha256": "b959f437cd059b060d23d38dc7ad86627308c822de736dcd0f2876e8f536cdef"
+    },
+    {
+      "path": "FROST_FULLBODY_REPAIR_PROOF_SHEET_1.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1029831,
+      "mtime_iso": "2026-12-06T21:18:07.633Z",
+      "sha256": "879dfad4fe5e5ace0840890577b38cfdbe7f04ad27e8aae8f04520657949c953"
+    },
+    {
+      "path": "FROST_FULLBODY_REPAIR_PROOF_SHEET_2.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1105519,
+      "mtime_iso": "2026-12-06T21:18:08.706Z",
+      "sha256": "2f8ca2635aa882482f92553ee3b9a7218acf96178c8c3f11d3c1a7925fb52f6e"
+    },
+    {
+      "path": "FROST_NEUTRAL_SHEET_1_8DIRS_AND_OVERLAY.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1427027,
+      "mtime_iso": "2026-12-06T22:02:46.872Z",
+      "sha256": "3199cae0c207e2a67a002a7e4822f0c2f4170d987da3ff5a8ee3d48feb77429f"
+    },
+    {
+      "path": "FROST_NEUTRAL_SHEET_2_CLOSEUPS.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 349816,
+      "mtime_iso": "2026-12-06T22:02:47.741Z",
+      "sha256": "5b5358777687eb9b048a411fb8e25683fe3e3ae637df0ba67e4b74c1cb08e4ce"
+    },
+    {
+      "path": "FROST_NEUTRAL_SHEET_3_MAPS_RIG_GLB.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 165649,
+      "mtime_iso": "2026-12-06T22:02:48.343Z",
+      "sha256": "0bb17ec54b7910b3c0a07ff34ab4522c8ba543e739bda082dab00801006777ae"
+    },
+    {
+      "path": "FROST_PLAYABLE_25D_SANDBOX.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 72469,
+      "mtime_iso": "2026-12-07T00:35:19.340Z",
+      "sha256": "5e20b45af258fb4ef481ce2be23b32167fa01444acbbe1aba948b38aa8efa9da"
+    },
+    {
+      "path": "FROST_PLAYABLE_PROOF_SHEET_1_MOTIONS.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1199945,
+      "mtime_iso": "2026-12-06T23:14:07.191Z",
+      "sha256": "1d95b02e9e99eb1241923135aa1b04a235a4a5f202473bcaa4cff714a37f31bb"
+    },
+    {
+      "path": "FROST_PROJECTILE_SANDBOX.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 48512,
+      "mtime_iso": "2026-12-07T00:35:19.781Z",
+      "sha256": "59f42cd059f611ec774289f3fd4eb3db19bf9ad1ae1ae0d7a167631b28160e35"
+    },
+    {
+      "path": "FROST_PROJECTILE_SHEET_1_CONSTRUCTION_AND_GLOW_OFF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 247212,
+      "mtime_iso": "2026-12-07T00:40:37.925Z",
+      "sha256": "f495b54ffb66bd7317b3868c36d7000cd936bfec23cc2a072cbdf34ac8e4ff74"
+    },
+    {
+      "path": "FROST_PROJECTILE_SHEET_2_LIFECYCLE_CHAIN.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 127865,
+      "mtime_iso": "2026-12-07T00:40:38.937Z",
+      "sha256": "d90659f08326c515acb981ffe9563e38cbf8f9f176f2af63df2b81a4f2d6fd83"
+    },
+    {
+      "path": "FROST_PROJECTILE_SHEET_3_AUDIT_COMPARISON.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 70882,
+      "mtime_iso": "2026-12-07T00:40:39.278Z",
+      "sha256": "0b111a31e323c043c95525a9b939be49d833accbc12f1760909aec008e9e8572"
+    },
+    {
+      "path": "FROST_PROJECTILE_SHEET_4_8DIR_TRAVEL.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 60367,
+      "mtime_iso": "2026-12-07T00:40:39.844Z",
+      "sha256": "ccffb170b4faac3da3538c3f485ddb099bbba011d7c1a2063f211875fe517119"
+    },
+    {
+      "path": "FROST_PROJECTILE_SHEET_5_BOSS_RELEASE_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 71344,
+      "mtime_iso": "2026-12-07T00:40:40.237Z",
+      "sha256": "d33f2534c0872955cddc7e1bebfcfeb207c37bdc7db622b7d0eed3eca1ca2ab6"
+    },
+    {
+      "path": "FROST_RELEASE_FRAME_CLOSEUP.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 341961,
+      "mtime_iso": "2026-12-06T23:14:07.811Z",
+      "sha256": "57f532b0608840956ec86574c4dbdaeed946257f0a2cd8533e5f01ffa5f8bc72"
+    },
+    {
+      "path": "index.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 682,
+      "mtime_iso": "2026-12-06T20:59:40.153Z",
+      "sha256": "cafbf3c731c7f349f5518c9b60a7604a4a9bdb1277635d4d695b5936682c96d5"
+    },
+    {
+      "path": "KIZUNA_Complete_Edition.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 1383445,
+      "mtime_iso": "2026-12-06T20:59:42.212Z",
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    {
+      "path": "KIZUNA_CREATOR_REVIEW_HUB.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 55598,
+      "mtime_iso": "2026-12-07T00:39:01.225Z",
+      "sha256": "151e598878e210d11c90607afe6cca9bcbe44b351361c40e77c3aeaa6a9f2036"
+    },
+    {
+      "path": "LINA_BODY_SEGMENTATION.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 86904,
+      "mtime_iso": "2026-12-06T22:16:51.106Z",
+      "sha256": "1aeac3b466a78a7895c56e352a8b46b6d6c02f01b2f6ee79c5621bc4110b05e7"
+    },
+    {
+      "path": "LINA_COMPLETE_LAYER_STACK.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 105919,
+      "mtime_iso": "2026-12-06T22:16:51.536Z",
+      "sha256": "0f6c1e791e230ce5840d554118d70b1271de40cc502fdcae60a5a9105cb26933"
+    },
+    {
+      "path": "LINA_DISASSEMBLY_PROOF_SHEET_1_LAYERS.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1498554,
+      "mtime_iso": "2026-12-06T22:16:55.802Z",
+      "sha256": "2570da6858518af269efd56ff67eea7306c8e00217b854484823f24f47aa85bf"
+    },
+    {
+      "path": "LINA_DISASSEMBLY_PROOF_SHEET_2_PARITY_AND_MOTION.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1872398,
+      "mtime_iso": "2026-12-06T22:16:57.726Z",
+      "sha256": "4e6d74ae927dd01f3db7f7e460d4ef7f818f754259fdbe3c84b7354c7cc98dc0"
+    },
+    {
+      "path": "LINA_DRESS_AND_LEGS.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 83980,
+      "mtime_iso": "2026-12-06T22:16:51.394Z",
+      "sha256": "2781ae78f3d9c33a06b7480c69013c509305d9912862e4c5e120fe5d79a2403a"
+    },
+    {
+      "path": "LINA_FIRE_DEPTH_SEGMENTATION.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 92127,
+      "mtime_iso": "2026-12-06T22:16:51.196Z",
+      "sha256": "b8fcfe0b011532f48fa143819c2ae0cc335205610b29f8f99d7d3a822e1f48c9"
+    },
+    {
+      "path": "LINA_MASTER_5COL_DISSECTION_SHEET.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1060023,
+      "mtime_iso": "2026-12-06T22:16:54.160Z",
+      "sha256": "2dbb64097ba94331998af3190a858b7e7813fc5ac5ee680b25614eff43ba25d9"
+    },
+    {
+      "path": "LINA_SWORD_OWNERSHIP.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 91090,
+      "mtime_iso": "2026-12-06T22:16:51.327Z",
+      "sha256": "4df3b302467d4d583389c5aa120b97227765f4a9dc1614364d5c6779e214fe22"
+    },
+    {
+      "path": "models/export/frost_3d_attack_calibration_runtime.json",
+      "category": "canvas2d_runtime_exports",
+      "size_bytes": 1551239,
+      "mtime_iso": "2026-12-06T23:14:07.841Z",
+      "sha256": "babf3b4715ed6c9e000139c6fc98df5883a26e8ed9006a5ac0a268653a98afc4"
+    },
+    {
+      "path": "models/export/frost_a01_frost_bolt_runtime.json",
+      "category": "canvas2d_runtime_exports",
+      "size_bytes": 66700,
+      "mtime_iso": "2026-12-07T00:40:40.978Z",
+      "sha256": "19d5decc1786d114d73c824554a6a904821cb97044999c0b490772d4f324651f"
+    },
+    {
+      "path": "models/export/frost_a02_orb_shatter_runtime.json",
+      "category": "canvas2d_runtime_exports",
+      "size_bytes": 24015,
+      "mtime_iso": "2026-12-07T00:40:40.995Z",
+      "sha256": "5499797a7bbee1d087f619018e213b3f4abae53d31978cfbe250e5a27804197f"
+    },
+    {
+      "path": "models/export/frost_projectile_family1_runtime.json",
+      "category": "projectiles",
+      "size_bytes": 1102595,
+      "mtime_iso": "2026-12-07T00:40:40.282Z",
+      "sha256": "efbbd5b3e0d226f3c7e76ecf12f415477a8e246c22a149b199787d6245d67a65"
+    },
+    {
+      "path": "models/export/frost_projectile_family2_orb_runtime.json",
+      "category": "projectiles",
+      "size_bytes": 486106,
+      "mtime_iso": "2026-12-07T00:32:32.104Z",
+      "sha256": "1b64a2331fd0c22124ee9ee2c78f9f23f6520053bb8f56140e37ce6ce5da3707"
+    },
+    {
+      "path": "models/interchange/frost/frost_bolt_projectile.glb",
+      "category": "projectiles",
+      "size_bytes": 74716,
+      "mtime_iso": "2026-12-07T00:40:33.816Z",
+      "sha256": "597783dfacf03a414659fb0e1c928b9861a1af5d862f3eaae0899498c26b259b"
+    },
+    {
+      "path": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+      "category": "3d_interchange_models",
+      "size_bytes": 746672,
+      "mtime_iso": "2026-12-06T23:13:50.109Z",
+      "sha256": "ae02e3c613ef226f4cb8eda7b18634aae576b08efb1193f01710593c6447af57"
+    },
+    {
+      "path": "models/interchange/frost/frost_ice_maiden_neutral.gltf",
+      "category": "3d_interchange_models",
+      "size_bytes": 1073866,
+      "mtime_iso": "2026-12-06T22:02:42.448Z",
+      "sha256": "64f5113233fe84af88dbc27fbf32205133baac93777552f4335e25da6b235300"
+    },
+    {
+      "path": "models/interchange/frost/frost_model_manifest.json",
+      "category": "other_assets",
+      "size_bytes": 3801,
+      "mtime_iso": "2026-12-06T21:49:29.116Z",
+      "sha256": "bdbccd6f2737a41f100b4950acddbea6cebc4ee54f019052cc83c48bfedeb420"
+    },
+    {
+      "path": "models/interchange/frost/frost_orb_projectile.glb",
+      "category": "projectiles",
+      "size_bytes": 72736,
+      "mtime_iso": "2026-12-07T00:32:28.959Z",
+      "sha256": "3de34e2e3e1bd1f9fe2ef189b74a1399cafe1ff9425edea8583f9d92870ac2ea"
+    },
+    {
+      "path": "models/interchange/frost/frost_sovereign_3d.glb",
+      "category": "3d_interchange_models",
+      "size_bytes": 558748,
+      "mtime_iso": "2026-12-06T21:49:02.902Z",
+      "sha256": "c4fc800b28e64658fc6f5ad99d59f73516524021804fa8286a7f978444b570a3"
+    },
+    {
+      "path": "models/interchange/frost/frost_sovereign_3d.gltf",
+      "category": "3d_interchange_models",
+      "size_bytes": 864436,
+      "mtime_iso": "2026-12-06T21:49:02.858Z",
+      "sha256": "2fc5e9e89d2ef25778516f68166103bf09fdddef872354c6d56d1fe14a3f6d2d"
+    },
+    {
+      "path": "models/source/frost/frost_3d_animator.mjs",
+      "category": "rig_and_animation_files",
+      "size_bytes": 23688,
+      "mtime_iso": "2026-12-06T22:18:47.706Z",
+      "sha256": "bb68f5bf07a62c72e75aefc52c05af2d534c1ed5526bdad10384119b7e1dc7cc"
+    },
+    {
+      "path": "models/source/frost/frost_3d_attack_calibration_report.json",
+      "category": "reports_and_inventories",
+      "size_bytes": 3792,
+      "mtime_iso": "2026-12-06T23:14:07.830Z",
+      "sha256": "f53c53deec54ed97c89b353a8e57b19d42cc16873a31696fdc1a51047a1b2e57"
+    },
+    {
+      "path": "models/source/frost/frost_3d_model.mjs",
+      "category": "3d_source_files",
+      "size_bytes": 57133,
+      "mtime_iso": "2026-12-06T21:43:22.288Z",
+      "sha256": "83d037e73347d03b5fa5a31fbed03be7b9c3e251f1d9d6723bce6bc07157db99"
+    },
+    {
+      "path": "models/source/frost/frost_authority_record.json",
+      "category": "authority_records",
+      "size_bytes": 3723,
+      "mtime_iso": "2026-12-06T21:57:28.454Z",
+      "sha256": "f21c0b3fd409d66e9a6e52e552bbf1dd69d3cfd1c2ddb516711774959a7d35c7"
+    },
+    {
+      "path": "models/source/frost/frost_automated_gates_report.json",
+      "category": "reports_and_inventories",
+      "size_bytes": 15199,
+      "mtime_iso": "2026-12-07T00:44:14.726Z",
+      "sha256": "dcda2d1b7ffd840368a43c8178490fc0c7d1f50c1f2eb297c223f535a4a55eee"
+    },
+    {
+      "path": "models/source/frost/frost_bolt_projectile_3d.mjs",
+      "category": "projectiles",
+      "size_bytes": 17506,
+      "mtime_iso": "2026-12-06T22:32:14.389Z",
+      "sha256": "79509d8ecf70713769c99532c03c00b1705546831e10bd283083948a8ed6c568"
+    },
+    {
+      "path": "models/source/frost/frost_element_inventory.json",
+      "category": "reports_and_inventories",
+      "size_bytes": 11755,
+      "mtime_iso": "2026-12-06T21:59:45.633Z",
+      "sha256": "4175953c7b9317269dd38781d473f8dd5e8924832168910e9c5cefee11ef0f62"
+    },
+    {
+      "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+      "category": "golden_fixtures",
+      "size_bytes": 39028,
+      "mtime_iso": "2026-12-06T23:12:35.836Z",
+      "sha256": "b0e1477d80bb6233787d40fc70fa6adf7410aa0167fe36c46304dca0d78a40c8"
+    },
+    {
+      "path": "models/source/frost/frost_ice_maiden_neutral.mjs",
+      "category": "3d_source_files",
+      "size_bytes": 48070,
+      "mtime_iso": "2026-12-06T22:05:25.286Z",
+      "sha256": "f088d964556c2e359fea72d2265d58955ed90d51ba79aef291a794d357f4fa47"
+    },
+    {
+      "path": "models/source/frost/frost_neutral_checkpoint_report.json",
+      "category": "reports_and_inventories",
+      "size_bytes": 50151,
+      "mtime_iso": "2026-12-06T22:02:48.361Z",
+      "sha256": "779bacb8c0ed13c495e92a4927145c59fd2ee188f5a4c41661d90a1b2726612b"
+    },
+    {
+      "path": "models/source/frost/frost_orb_projectile_3d.mjs",
+      "category": "projectiles",
+      "size_bytes": 16553,
+      "mtime_iso": "2026-12-07T00:31:00.188Z",
+      "sha256": "826fbd5b31c7e174a0d5ba1dedb8b94aaa534adc00805a11c02d5396aba99d54"
+    },
+    {
+      "path": "models/source/frost/frost_projectile_family1_audit_report.json",
+      "category": "projectiles",
+      "size_bytes": 10579,
+      "mtime_iso": "2026-12-07T00:40:40.269Z",
+      "sha256": "abd2e59a909231b9d947935c0223cc0fb7f343287234d09de3c069b90a72ca39"
+    },
+    {
+      "path": "models/source/frost/masks/frost_crystal_cape_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 872,
+      "mtime_iso": "2026-12-06T23:13:50.798Z",
+      "sha256": "004749d43c332ac4fdb59bd030f5adaa6380f01249e113db1c1e7fb209ba6539"
+    },
+    {
+      "path": "models/source/frost/masks/frost_dress_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 714,
+      "mtime_iso": "2026-12-06T23:13:50.724Z",
+      "sha256": "04c6bfa7ee03f74ede2e408b42564790785b13d1ebf0642baba9179504f66f41"
+    },
+    {
+      "path": "models/source/frost/masks/frost_ice_support_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 519,
+      "mtime_iso": "2026-12-06T23:13:50.837Z",
+      "sha256": "c5982720c447e402a0fade3aa3b7e51ef1dbd91fd7b4fb79f002e650d9840eda"
+    },
+    {
+      "path": "models/source/frost/masks/frost_physical_body_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 1070,
+      "mtime_iso": "2026-12-06T23:13:50.685Z",
+      "sha256": "81de6751a1d48d9d391fc2739b38ca876d7aab128b09749c50f49313063681ea"
+    },
+    {
+      "path": "models/source/frost/masks/frost_staff_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 507,
+      "mtime_iso": "2026-12-06T23:13:50.763Z",
+      "sha256": "419154d33107bc85c7ad18ec4baa510941ae670156704a1d8905df17aedf68f5"
+    },
+    {
+      "path": "models/source/lina/lina_disassembly_report.json",
+      "category": "reports_and_inventories",
+      "size_bytes": 24105,
+      "mtime_iso": "2026-12-06T22:16:57.748Z",
+      "sha256": "96ed1fa669226222af899837f9ce05858c662b87e3b4b22558a39fa7e49b1c36"
+    },
+    {
+      "path": "models/source/lina/lina_disassembly_runtime.json",
+      "category": "reports_and_inventories",
+      "size_bytes": 122331,
+      "mtime_iso": "2026-12-06T22:16:57.752Z",
+      "sha256": "19607fdde6a7e0f53dd41cf7b6f08e5c24052c4e92cc012bede7d6c5d984706e"
+    },
+    {
+      "path": "models/source/lina/masks/lina_dress_bodice_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 299,
+      "mtime_iso": "2026-12-06T22:16:50.490Z",
+      "sha256": "dcc7ee7d39a2ec7e3bba1e5ea59eab16e8085121444f6f11c3db57ec5c0b2345"
+    },
+    {
+      "path": "models/source/lina/masks/lina_dress_centre_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 284,
+      "mtime_iso": "2026-12-06T22:16:50.513Z",
+      "sha256": "1e8812ee523d0389298b62572ff5cffbf1924832906b5b8a3f224e1d621f56c8"
+    },
+    {
+      "path": "models/source/lina/masks/lina_dress_left_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 318,
+      "mtime_iso": "2026-12-06T22:16:50.539Z",
+      "sha256": "5062d6f1b5d7c6c6dfeb4c81665fdf904f61e623f87ca4490f8b9cadfbac321b"
+    },
+    {
+      "path": "models/source/lina/masks/lina_dress_rear_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 340,
+      "mtime_iso": "2026-12-06T22:16:50.585Z",
+      "sha256": "d50588fa003d2feaaa448024a64401f93ca21c9f124fd3bedd3677af9f96f7bf"
+    },
+    {
+      "path": "models/source/lina/masks/lina_dress_right_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 322,
+      "mtime_iso": "2026-12-06T22:16:50.561Z",
+      "sha256": "bdd41c8f328257384dada571758b6d440f04befde22b37007abd21394b019385"
+    },
+    {
+      "path": "models/source/lina/masks/lina_fire_front_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 395,
+      "mtime_iso": "2026-12-06T22:16:50.858Z",
+      "sha256": "0c967fd63847ff047272878ce944a14e253d720719fb9e363aa10768236aec2f"
+    },
+    {
+      "path": "models/source/lina/masks/lina_fire_rear_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 438,
+      "mtime_iso": "2026-12-06T22:16:50.807Z",
+      "sha256": "76b78fd6bb4e7a98cdfd242c8df1b93b08d8bfb53978ed6c7ef3045ecde6e832"
+    },
+    {
+      "path": "models/source/lina/masks/lina_fire_side_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 503,
+      "mtime_iso": "2026-12-06T22:16:50.833Z",
+      "sha256": "8e41bba04da0f9de4775ccc176404879a4ae7a41caabbf9e0e716b3c320d0816"
+    },
+    {
+      "path": "models/source/lina/masks/lina_fire_source_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 322,
+      "mtime_iso": "2026-12-06T22:16:50.881Z",
+      "sha256": "45601f83ff7d42724f685d69d51015673d8253a9739f16af6fff554fee51e535"
+    },
+    {
+      "path": "models/source/lina/masks/lina_hair_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 393,
+      "mtime_iso": "2026-12-06T22:16:50.336Z",
+      "sha256": "8706f671d83ac723a58b6ad899832e1a96b95a14823e3e43082dc9874ff909cb"
+    },
+    {
+      "path": "models/source/lina/masks/lina_head_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 297,
+      "mtime_iso": "2026-12-06T22:16:50.306Z",
+      "sha256": "bb282769c1bd15ac1ccf6e2df6634e4b541406501c19d80963d5db67a4904a53"
+    },
+    {
+      "path": "models/source/lina/masks/lina_left_arm_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 282,
+      "mtime_iso": "2026-12-06T22:16:50.386Z",
+      "sha256": "2ece8562dfce7221027a4945f3e99e888255058beb1ecf7b4e9c70e2b00edbf4"
+    },
+    {
+      "path": "models/source/lina/masks/lina_left_foot_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 285,
+      "mtime_iso": "2026-12-06T22:16:50.657Z",
+      "sha256": "874d7eae87f3864b5d3f88a6539d2860c206c51d353f704d2d619f64791e83ce"
+    },
+    {
+      "path": "models/source/lina/masks/lina_left_hand_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 285,
+      "mtime_iso": "2026-12-06T22:16:50.434Z",
+      "sha256": "297013d0e0d10f2198a3a75654158ba77f04eeca471b0388845b6d2283d98ad6"
+    },
+    {
+      "path": "models/source/lina/masks/lina_left_leg_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 313,
+      "mtime_iso": "2026-12-06T22:16:50.612Z",
+      "sha256": "96d4e9bffb5e3ef35962eb47083bb1ad5052c216ff29b60cefeeae843064fd99"
+    },
+    {
+      "path": "models/source/lina/masks/lina_negative_space_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 695,
+      "mtime_iso": "2026-12-06T22:16:50.926Z",
+      "sha256": "ae0050048700bf1859db863d94e45f02f8e31f80f79f8be13906f5cb1817204c"
+    },
+    {
+      "path": "models/source/lina/masks/lina_reflected_firelight_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 523,
+      "mtime_iso": "2026-12-06T22:16:50.903Z",
+      "sha256": "498c281177251a203ca785e06e89c34c579618e74a57ce349098aec021751031"
+    },
+    {
+      "path": "models/source/lina/masks/lina_right_arm_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 309,
+      "mtime_iso": "2026-12-06T22:16:50.409Z",
+      "sha256": "063c11f506b21a7dc17506ec5ae07d56ba04760b4fc84f15dc8e7885ffaa5435"
+    },
+    {
+      "path": "models/source/lina/masks/lina_right_foot_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 282,
+      "mtime_iso": "2026-12-06T22:16:50.681Z",
+      "sha256": "f22499b4567415552e7ec78653f19a07ee6845f68a11ae770df61321dc622f57"
+    },
+    {
+      "path": "models/source/lina/masks/lina_right_hand_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 279,
+      "mtime_iso": "2026-12-06T22:16:50.464Z",
+      "sha256": "ff40a159095094353947437b7f26d01f87b61fdabe404bc4c321bccadb5b210f"
+    },
+    {
+      "path": "models/source/lina/masks/lina_right_leg_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 301,
+      "mtime_iso": "2026-12-06T22:16:50.636Z",
+      "sha256": "82834c6da84573e66f4f77998f90e30731d829144f11e7b167b63561be0d8077"
+    },
+    {
+      "path": "models/source/lina/masks/lina_sword_blade_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 325,
+      "mtime_iso": "2026-12-06T22:16:50.782Z",
+      "sha256": "93a1a488a488a35d992d1766a3f85e8b21a924d31b58fdb545e11d92bdd76312"
+    },
+    {
+      "path": "models/source/lina/masks/lina_sword_grip_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 282,
+      "mtime_iso": "2026-12-06T22:16:50.707Z",
+      "sha256": "1e83b7d3ab21d8f51bf832dd48b06c1d00271fa0ec1c977e341a8cfdaff1d4e8"
+    },
+    {
+      "path": "models/source/lina/masks/lina_sword_guard_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 287,
+      "mtime_iso": "2026-12-06T22:16:50.760Z",
+      "sha256": "d5c1f20a2c5aa7d456bdafe273034455ca9c6a6ad1aeb9ecaccce62a53533017"
+    },
+    {
+      "path": "models/source/lina/masks/lina_sword_handle_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 284,
+      "mtime_iso": "2026-12-06T22:16:50.729Z",
+      "sha256": "81fc167a5c601fb4a2946a878b721f9cbe22da0039d775f8cdfec170dd4dea91"
+    },
+    {
+      "path": "models/source/lina/masks/lina_torso_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 326,
+      "mtime_iso": "2026-12-06T22:16:50.363Z",
+      "sha256": "728533f2b61a32a98729b1e37960d206811c545252adcf3e9c7b63a4dc55c8c9"
+    },
+    {
+      "path": "models/source/lina/masks/lina_uncertain_mask.png",
+      "category": "semantic_masks",
+      "size_bytes": 317,
+      "mtime_iso": "2026-12-06T22:16:50.949Z",
+      "sha256": "57025675c704f2cdc3d9b0847d203636c23ac0556f412455ffe2e0160da85066"
+    },
+    {
+      "path": "NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_1.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 6715414,
+      "mtime_iso": "2026-12-06T20:59:39.956Z",
+      "sha256": "4b3c84c406b5d4c124f60eedd88d6be773b8cc9d1dbba0f72ea445586e5b82a1"
+    },
+    {
+      "path": "NINETEEN_BOSS_COMPLETENESS_CONTACT_SHEET_2.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 5663404,
+      "mtime_iso": "2026-12-06T20:59:44.974Z",
+      "sha256": "19c6b737e684267584986b1190c6a167f4f11b687550f2b7ffde5e9265792210"
+    },
+    {
+      "path": "NINETEEN_BOSS_COMPLETENESS_REVIEW.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 58242,
+      "mtime_iso": "2026-12-06T20:59:45.314Z",
+      "sha256": "36d716bb1b6f7f77cd48bcb8e3f36106744854b27ab6b96e6e3a6996afcf3459"
+    },
+    {
+      "path": "pipeline/authority/frost.authority.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 2229,
+      "mtime_iso": "2026-12-06T22:50:46.169Z",
+      "sha256": "4f72af63ddd6aead0d401d22f39708a0c8c90a03be3a6fa35bbd062a2acb3058"
+    },
+    {
+      "path": "pipeline/authority/lina_reverse.authority.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 4041,
+      "mtime_iso": "2026-12-07T01:14:54.514Z",
+      "sha256": "2fd89b02f48abe92edc358164b6e2786eaa2cd4e558f6d657e40546eb2d4c640"
+    },
+    {
+      "path": "pipeline/authority/moonhowl.authority.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 873,
+      "mtime_iso": "2026-12-06T22:36:04.287Z",
+      "sha256": "99351f53628fbb78733804cf534c9fefd508b12934d005a1492c4423a716cd05"
+    },
+    {
+      "path": "pipeline/effect_polish_queue.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 23783,
+      "mtime_iso": "2026-12-07T01:14:54.529Z",
+      "sha256": "62059a1b0dfed5abd7268c7a02090bdeb0da34dc5966412796d3c71e396adb15"
+    },
+    {
+      "path": "pipeline/effect_polish_queue.md",
+      "category": "pipeline_control_plane",
+      "size_bytes": 8777,
+      "mtime_iso": "2026-12-07T01:14:54.529Z",
+      "sha256": "636efce309eaa7d9c88eb58966ccc522a7cf1aad0247dc3991a0bd72362353a4"
+    },
+    {
+      "path": "pipeline/frost_7_attacks_audit_report.md",
+      "category": "pipeline_control_plane",
+      "size_bytes": 5602,
+      "mtime_iso": "2026-12-07T01:14:54.399Z",
+      "sha256": "4036392d37dd539684c3379e47d130cb6bddddc1078ba64ba66ea3f8b16a1461"
+    },
+    {
+      "path": "pipeline/frost_7_attacks_audit.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 37050,
+      "mtime_iso": "2026-12-07T01:14:54.399Z",
+      "sha256": "0fa5494e9a4aa57dfdfe5ae4c46e2288486bedfefd55890f8388f0efd4ec7271"
+    },
+    {
+      "path": "pipeline/frost_7_attacks_contracts.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 53742,
+      "mtime_iso": "2026-12-07T01:14:54.398Z",
+      "sha256": "f408d8417d2c115b28ea89850dcc48bd3b820da7534a2f66768808e9fdcfcf06"
+    },
+    {
+      "path": "pipeline/frost_a01_visible_motion_test_report.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 17902,
+      "mtime_iso": "2026-12-07T01:14:55.666Z",
+      "sha256": "ef5f7fd67ad81eb1ed9f75221ff3c2fd4991cdf6ee4daf9088bd6e08cfde6f51"
+    },
+    {
+      "path": "pipeline/frost_projectile_audit_report.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 6108,
+      "mtime_iso": "2026-12-07T01:14:55.230Z",
+      "sha256": "8df8bf4e98de27c1f131dcaf3dc5271a5c66f2a541d76574c47533646f53df75"
+    },
+    {
+      "path": "pipeline/golden_fixture_registry.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 2610,
+      "mtime_iso": "2026-12-06T23:13:42.959Z",
+      "sha256": "73c93fc6dd50ea846dbf924aaf746b3d5d3fbbe4eb1e9a54a61f3737aa064da7"
+    },
+    {
+      "path": "pipeline/lina_reverse_7_attacks_contracts.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 20945,
+      "mtime_iso": "2026-12-07T01:14:54.515Z",
+      "sha256": "1c2c94775918a99bf0b8f84c32ab8355e7e2f9555158ab91473ddc64dbc528a4"
+    },
+    {
+      "path": "pipeline/lina_reverse_neutral_model_checkpoint_plan.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 5838,
+      "mtime_iso": "2026-12-07T01:14:54.515Z",
+      "sha256": "bd7c2f8001033bf80a08fded316d71b5a0f7c141c184097c43ad0b6a7e96f310"
+    },
+    {
+      "path": "pipeline/patches/frost_manual_patches.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 534,
+      "mtime_iso": "2026-12-06T23:13:43.490Z",
+      "sha256": "aa27aeb23acb710bd148e38abe40fec8225b69d1b09c1b2bde7e4bcae73d1382"
+    },
+    {
+      "path": "pipeline/phase0_stabilization_ledger.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 86958,
+      "mtime_iso": "2026-12-07T00:44:15.936Z",
+      "sha256": "f961257795670a9db65d25edd5602ab521a0fadf7f8ebf7803eb266ff3cae062"
+    },
+    {
+      "path": "pipeline/phase0_stabilization_report.md",
+      "category": "pipeline_control_plane",
+      "size_bytes": 5030,
+      "mtime_iso": "2026-12-07T00:44:15.936Z",
+      "sha256": "52ba12b925d1585bb4edac4c2bc8d1b5782430d9f30c78fdb28223a929b34ff6"
+    },
+    {
+      "path": "pipeline/production_queue.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 5038,
+      "mtime_iso": "2026-12-07T01:14:54.529Z",
+      "sha256": "7cbc179a519b1577351f970e3744cbc4f43b21df13972eed57c803800087e56d"
+    },
+    {
+      "path": "pipeline/regressions/FROST_A01_STATIC_BODY_REGRESSION.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 220337,
+      "mtime_iso": "2026-12-07T00:21:33.937Z",
+      "sha256": "17d6d674af4e61c270f78fc9082bad024acb3639af9ec5e287b6972f3d4ce8eb"
+    },
+    {
+      "path": "pipeline/regressions/FROST_ATTACK_SANDBOX.static_regression.html",
+      "category": "pipeline_control_plane",
+      "size_bytes": 57978,
+      "mtime_iso": "2026-12-07T00:18:56.425Z",
+      "sha256": "7b1203bcc152f51b0ee60aa34ea3f463098f433e9461da3ef175ed7b934715a5"
+    },
+    {
+      "path": "pipeline/regressions/ROSTER_REVIEW.static_regression.html",
+      "category": "pipeline_control_plane",
+      "size_bytes": 131508,
+      "mtime_iso": "2026-12-07T00:21:33.902Z",
+      "sha256": "9a8d52e616a86c3b34d89ac6946ead819dc6e75f2d158397a050bb493e32be42"
+    },
+    {
+      "path": "pipeline/roster_body_production_queue.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 13387,
+      "mtime_iso": "2026-12-07T01:14:54.527Z",
+      "sha256": "51a6435e2dae0d91e4749dd36aae0064842a9f6c0595032fe4d1ad42c4ef0283"
+    },
+    {
+      "path": "pipeline/schemas/kizuna_pipeline_schemas.json",
+      "category": "pipeline_control_plane",
+      "size_bytes": 6695,
+      "mtime_iso": "2026-12-07T00:02:36.610Z",
+      "sha256": "a0336aa32f5e86939ed685cf4c4ffd541755c97062fa830574b435278114ef94"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/A01_REVIEW.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 11532,
+      "mtime_iso": "2026-12-07T00:39:00.421Z",
+      "sha256": "657d0ec66fc2763682fcb40d2e2dbcdb2552c71765081ea5da4193b59842f8eb"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_7_ATTACKS_DIFFERENTIATION_SHEET.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 585305,
+      "mtime_iso": "2026-12-07T00:41:06.148Z",
+      "sha256": "ecd93b78447a1e7ea686900677a41c096bf0de42300cc7d1d050251d7fabd399"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_A01_5LAYER_SYNC_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 571953,
+      "mtime_iso": "2026-12-07T00:41:40.856Z",
+      "sha256": "31804a0893f8ad84d99d77cd30db1c6b38c6241989dae75c63cc1ee4b8db14b5"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_A01_BODY_AND_ENERGY_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 398672,
+      "mtime_iso": "2026-12-07T00:41:11.275Z",
+      "sha256": "ca00c533447f38e0901ea0398461c6003071b34fafebaa6b1e95ad09417698e9"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_A01_BODY_ONLY_8STAGE_SEQUENCE.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 691573,
+      "mtime_iso": "2026-12-07T00:41:23.768Z",
+      "sha256": "ca57a6d900cd06473e3a79ba1b8aeaaa8a424b7a69668ffe164fc679fa305b10"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_A01_TELEGRAPH_LIFECYCLE_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 331498,
+      "mtime_iso": "2026-12-07T00:41:15.710Z",
+      "sha256": "12db5e0edea2f704e09be324f387d021846ba1680aec2ee02116407accac49f0"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_A01_VS_A02_SINGLE_PROJECTILE_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 571103,
+      "mtime_iso": "2026-12-07T00:41:46.443Z",
+      "sha256": "af220caaf597af644422afa9b91609bb6e2bc76812e590c2804ff40f9d432bb2"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_A02_LIFECYCLE_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 559496,
+      "mtime_iso": "2026-12-07T00:41:51.910Z",
+      "sha256": "002dffe654af4f97f542759b4e830d3c276f4b31d56c4a579102afb1c426737a"
+    },
+    {
+      "path": "reviews/frost_attacks/A01_frost_bolt/FROST_ENTITY_INSPECTOR_AND_BLIZZARD_PROOF.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 319600,
+      "mtime_iso": "2026-12-07T00:41:52.728Z",
+      "sha256": "b959f437cd059b060d23d38dc7ad86627308c822de736dcd0f2876e8f536cdef"
+    },
+    {
+      "path": "ROSTER_REVIEW.html",
+      "category": "sandboxes_and_html",
+      "size_bytes": 161073,
+      "mtime_iso": "2026-12-07T01:13:01.536Z",
+      "sha256": "215b682d77ba1cf049da2ca1e955002cff5d67336c34125cb752e63f3c45df19"
+    },
+    {
+      "path": "scripts/audit_frost_7_attacks.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 58495,
+      "mtime_iso": "2026-12-07T01:04:39.443Z",
+      "sha256": "3e79cc54d53de23437a3328b7dd0ebdd2c4275299f970ab3996802577e3ce9fc"
+    },
+    {
+      "path": "scripts/build_19_boss_review_and_sheets.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 58457,
+      "mtime_iso": "2026-12-06T20:59:42.228Z",
+      "sha256": "a6fa61850e42ecab58560daf805597e9ae9215a9d1773b709d7f06a945ffd6f3"
+    },
+    {
+      "path": "scripts/build_body_first_roster_and_effect_queues.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 61509,
+      "mtime_iso": "2026-12-07T01:10:52.132Z",
+      "sha256": "27dc084dbb784803e1d0d38dd170b8c32716a957d1330310bce63247180dbe96"
+    },
+    {
+      "path": "scripts/build_frost_3d_attack_calibration.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 69249,
+      "mtime_iso": "2026-12-06T23:12:21.107Z",
+      "sha256": "7719dfa614c452794143240d47def9bcaa4d9f5cf8b53527695106b2b8a3ebf9"
+    },
+    {
+      "path": "scripts/build_frost_3d_calibration.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 62700,
+      "mtime_iso": "2026-12-06T21:49:01.798Z",
+      "sha256": "73064d3eb1c99c8d926fcf26ed7c3aaccace1f8e1120f1019fb9f63229d09724"
+    },
+    {
+      "path": "scripts/build_frost_a01_attack_package.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 19458,
+      "mtime_iso": "2026-12-07T00:38:55.178Z",
+      "sha256": "f16a63e97ab4c32fabb272e02e8a286b34217ca4fda73bed147b6b73161b6ab8"
+    },
+    {
+      "path": "scripts/build_frost_causal_attack.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 54401,
+      "mtime_iso": "2026-12-06T21:27:22.567Z",
+      "sha256": "b656317daf92d31354c71ae5fe4c466bf0fb351627fc98e9d01deaf8ae5f7dbf"
+    },
+    {
+      "path": "scripts/build_frost_fullbody_repair.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 63295,
+      "mtime_iso": "2026-12-06T21:17:40.493Z",
+      "sha256": "b89b32634fbe955b2626dd20d31c322c48a9bb7f762fd25956f84b9cb6e82537"
+    },
+    {
+      "path": "scripts/build_frost_neutral_checkpoint.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 38370,
+      "mtime_iso": "2026-12-06T22:05:25.668Z",
+      "sha256": "49fc47b877b4a3297affb789b897a3655a1d19d23b224a354e8f71135c214cc2"
+    },
+    {
+      "path": "scripts/build_frost_orb_projectile.mjs",
+      "category": "projectiles",
+      "size_bytes": 38303,
+      "mtime_iso": "2026-12-07T00:32:24.289Z",
+      "sha256": "040827b5a292d5f9e4bfb817a996269ff18b9ed138b2b620def5de4912b1c9aa"
+    },
+    {
+      "path": "scripts/build_frost_projectile_calibration.mjs",
+      "category": "projectiles",
+      "size_bytes": 62674,
+      "mtime_iso": "2026-12-07T00:38:29.872Z",
+      "sha256": "430f43b23bc6e97ee64ce1655d6c1ed856b01ca284557d8f346978eaf7a7b0ee"
+    },
+    {
+      "path": "scripts/build_lina_disassembly.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 73465,
+      "mtime_iso": "2026-12-06T22:11:33.288Z",
+      "sha256": "ac9bb32b388674d37111adbbcea33ab21113bad3abde5c0c6b8bd6594ecaf03f"
+    },
+    {
+      "path": "scripts/build_master_ascii_registry.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 7230,
+      "mtime_iso": "2026-12-06T20:59:44.867Z",
+      "sha256": "2c86b13847379f09823ca8d44116972f91cea3050ea2edf870ff2a3b275eb6d0"
+    },
+    {
+      "path": "scripts/build_pure_ascii_128_registry.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 28042,
+      "mtime_iso": "2026-12-06T20:59:45.381Z",
+      "sha256": "9ca52ed194ea120993e7bb6f924f14cbe2e467fe69ed651fe5120e4563492338"
+    },
+    {
+      "path": "scripts/build_pure_ascii_previewer.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 25045,
+      "mtime_iso": "2026-12-06T20:59:40.070Z",
+      "sha256": "9234dba1de55b7d9949e3cb7a06a8a0a7e6e52cada2b44d850fa95c3774e7686"
+    },
+    {
+      "path": "scripts/build_roster_pipeline.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 6230,
+      "mtime_iso": "2026-12-06T20:59:44.504Z",
+      "sha256": "98ed6e0d57585cb7de9a1ee1f7472db480def6f18e53c791c1cd5ac943517f01"
+    },
+    {
+      "path": "scripts/build_roster_review_html.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 26586,
+      "mtime_iso": "2026-12-06T20:59:40.065Z",
+      "sha256": "2072f8f0800a59d03ddd30dc4c7704a2bfc61cd5dca9c1d2042fc5804c5c52e2"
+    },
+    {
+      "path": "scripts/build_wobble_checkpoint.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 74323,
+      "mtime_iso": "2026-12-06T20:59:39.712Z",
+      "sha256": "29b46b60ded8bb5c65584bc8847bb1a067196076eae9cb7ad409bc0f33f76853"
+    },
+    {
+      "path": "scripts/freeze_frost_a01_regression.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 9548,
+      "mtime_iso": "2026-12-07T00:21:30.021Z",
+      "sha256": "c9129e094ed6d0a8baca54ccaa9a282ee516e0df0fb114cb8ac9ab292b61ad94"
+    },
+    {
+      "path": "scripts/generate_master_roster_review.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 36782,
+      "mtime_iso": "2026-12-06T20:59:43.040Z",
+      "sha256": "dfe0e97be643f168f765eb4e18e701995b2bba9a20fcf565f5f0d2615a14d39a"
+    },
+    {
+      "path": "scripts/kizuna_pipeline.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 48563,
+      "mtime_iso": "2026-12-06T23:12:21.705Z",
+      "sha256": "7aef2a9e2cbb924cc2b25f1151672d7b654f72dbcecc852b1e329f4f11d3d880"
+    },
+    {
+      "path": "scripts/manual_patch_loader.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 6236,
+      "mtime_iso": "2026-12-06T22:51:03.003Z",
+      "sha256": "01540a8e510ed89c39018a8c585da71f6bbf1f1cef8d3e5054e91c393ef360c4"
+    },
+    {
+      "path": "scripts/patch_sandbox_cleanup.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 16310,
+      "mtime_iso": "2026-12-06T20:59:43.274Z",
+      "sha256": "1edf2bf27a7319f596b53f003e9da6fb001e31c05725a7c1a150efe4a692ddd1"
+    },
+    {
+      "path": "scripts/rebuild_clean_sandbox.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 28380,
+      "mtime_iso": "2026-12-06T20:59:44.802Z",
+      "sha256": "05be893010f9d63519b754f651aa2b675ce4edde83b6cff08724b49ec14ac12f"
+    },
+    {
+      "path": "scripts/render_frost_attack_proofs.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 49500,
+      "mtime_iso": "2026-12-07T00:39:42.116Z",
+      "sha256": "520d6500ef157a7ce154451dd740cf09c413a37535888ff99c2614a366cf9cdd"
+    },
+    {
+      "path": "scripts/render_universal_debug_proof_sheets.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 32151,
+      "mtime_iso": "2026-12-06T23:46:21.588Z",
+      "sha256": "b26b450f4c4b7c13edd562671895e23e464c2e6e534d69b0a1ab1a5478459cc7"
+    },
+    {
+      "path": "scripts/run_19_boss_completeness_audit.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 60704,
+      "mtime_iso": "2026-12-06T20:59:45.324Z",
+      "sha256": "ba7dbdeb68894f506fdd1d55fce82213a2f2063dd31f6e0b00919dbeb452fba9"
+    },
+    {
+      "path": "scripts/run_frost_automated_gates.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 39609,
+      "mtime_iso": "2026-12-06T23:02:47.216Z",
+      "sha256": "fe06fe12043f3e22916288dfb50529bd3fb6184d999fd6a1a85973cd13a843ef"
+    },
+    {
+      "path": "scripts/run_frost_energy_calibration.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 62090,
+      "mtime_iso": "2026-12-06T21:05:23.928Z",
+      "sha256": "235b0876a7cf204e3a68d4152dc031c7dbbc0bfb1edd9063a16d43c048c5c9d3"
+    },
+    {
+      "path": "scripts/run_universal_bounds_and_coverage_tests.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 19268,
+      "mtime_iso": "2026-12-06T23:37:47.386Z",
+      "sha256": "fa2db8e6b7dee95e74c930fd0b6dbfa93ac153611ab8b5ee50461fd4941a3edb"
+    },
+    {
+      "path": "scripts/test_frost_a01_visible_body_motion.mjs",
+      "category": "pipeline_scripts",
+      "size_bytes": 13442,
+      "mtime_iso": "2026-12-07T00:24:54.034Z",
+      "sha256": "8ae570622700ecc7cc46a53fbb70dc16d2fdb612fcf849f49789a05e81266b99"
+    },
+    {
+      "path": "scripts/test_frost_projectile_single_identity_all_attacks.mjs",
+      "category": "projectiles",
+      "size_bytes": 23529,
+      "mtime_iso": "2026-12-07T01:14:34.150Z",
+      "sha256": "27ebd72d550ff3bbd68e68de153012ff00eb07a08504c8cc1c11f5a9bf861c83"
+    },
+    {
+      "path": "UNIVERSAL_BOUNDS_DEBUG_PROOF_SHEET.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 1822952,
+      "mtime_iso": "2026-12-06T23:48:47.953Z",
+      "sha256": "0f3ef055428f0b4c148c577945b838830064dc5e57e0d7595190537418e53936"
+    },
+    {
+      "path": "UNIVERSAL_COVERAGE_DEBUG_PROOF_SHEET.png",
+      "category": "proof_sheets_and_renders",
+      "size_bytes": 2080746,
+      "mtime_iso": "2026-12-06T23:48:48.923Z",
+      "sha256": "6f880f8ea41ce01616678d9c14a45ad0f79778b42f89299eda610529fccd4332"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0-frost-windup-runtime-audit",
+  "audit_timestamp": "2026-12-06T20:41:00Z",
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "selected_animation_id": "attack_16f_a01",
+      "body_silhouette_code": "COMPACT_FORWARD_AIM",
+      "staff_motion_path": "RECOIL_BACK_SNAP_FORWARD",
+      "accumulation_geometry": "SINGLE_POINT_COMPRESSING",
+      "accumulation_rhythm": "FAST_SINGLE_COMPRESSION",
+      "status": "UNIQUE_WINDUP_VERIFIED"
+    },
+    {
+      "attack_id": "A02",
+      "selected_animation_id": "attack_16f_a02",
+      "body_silhouette_code": "WIDE_TWO_HAND_CRADLE",
+      "staff_motion_path": "SLOW_ROTATIONAL_SWEEP",
+      "accumulation_geometry": "ROTATING_SHELL_ARCS_AND_CORE",
+      "accumulation_rhythm": "SLOW_ROTATING_BUILD_WITH_PULSES",
+      "status": "UNIQUE_WINDUP_VERIFIED"
+    },
+    {
+      "attack_id": "A03",
+      "selected_animation_id": "attack_16f_a03",
+      "body_silhouette_code": "LOWERED_GROUND_BRACE",
+      "staff_motion_path": "VERTICAL_PLANT_INTO_FLOOR",
+      "accumulation_geometry": "RADIAL_FLOOR_VEINS_AND_SEED",
+      "accumulation_rhythm": "DOWNWARD_PULSE_ACCELERATING_SPREAD",
+      "status": "UNIQUE_WINDUP_VERIFIED"
+    },
+    {
+      "attack_id": "A04",
+      "selected_animation_id": "attack_16f_a04",
+      "body_silhouette_code": "REMOTE_CONDUCTING_STANCE",
+      "staff_motion_path": "THREE_BEAT_INTERRUPTED_SWEEP",
+      "accumulation_geometry": "THREE_GAP_SEGMENTED_WALLS",
+      "accumulation_rhythm": "LINK_PULSE_PLUS_THREE_GAP_BEATS",
+      "status": "UNIQUE_WINDUP_VERIFIED"
+    },
+    {
+      "attack_id": "A05",
+      "selected_animation_id": "attack_16f_a05",
+      "body_silhouette_code": "TALL_UPWARD_CHANNEL",
+      "staff_motion_path": "REPEATED_RISING_PULSES",
+      "accumulation_geometry": "THREE_LAYER_CLOUD_AND_NODES",
+      "accumulation_rhythm": "LONG_SUSTAINED_RISE_WITH_OSCILLATION",
+      "status": "UNIQUE_WINDUP_VERIFIED"
+    },
+    {
+      "attack_id": "A06",
+      "selected_animation_id": "attack_16f_a06",
+      "body_silhouette_code": "LOW_FLOOR_DIRECTED_LEAN",
+      "staff_motion_path": "FIVE_SEQUENTIAL_FLOOR_PULSES",
+      "accumulation_geometry": "PRECURSOR_TEETH_AND_PRESSURE_CRACKS",
+      "accumulation_rhythm": "FIVE_DISCRETE_SEQUENTIAL_BEATS",
+      "status": "UNIQUE_WINDUP_VERIFIED"
+    },
+    {
+      "attack_id": "A07",
+      "selected_animation_id": "attack_16f_a07",
+      "body_silhouette_code": "INWARD_CEREMONIAL_ENCLOSURE",
+      "staff_motion_path": "INWARD_COLLAPSE_AND_HOLD",
+      "accumulation_geometry": "CONNECTED_ICEBERG_ENCLOSURE",
+      "accumulation_rhythm": "SLOW_STAGED_CLOSURE_WITH_FRACTURE_PULSES",
+      "status": "UNIQUE_WINDUP_VERIFIED"
+    }
+  ],
+  "duplicate_windups_found": 0
+}

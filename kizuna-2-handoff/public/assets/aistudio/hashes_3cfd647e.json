@@ -1,0 +1,9 @@
+{
+  "fixture": "King Wobble",
+  "role": "SECONDARY_MATERIAL_FIXTURE",
+  "files": {
+    "expected/wobble-arm-b-sprites-12.json": "6b59054e32475fb39d744769b9a49374e8fd2683a2abf0ccc07ffbb4ea04307b",
+    "expected/wobble-arm-b-sprites.json": "2cdfdbdbbc82161e3ad5622034cba1280b693d6fc8ec634c6405bb66fd9838d8",
+    "expected/wobble-microglyph-bake.js": "daf1c9e45530f10f98d8445673e62be470489e06b09020fbf2d632aac184d872"
+  }
+}

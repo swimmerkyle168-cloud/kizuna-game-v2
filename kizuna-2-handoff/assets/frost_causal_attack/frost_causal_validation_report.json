@@ -1,0 +1,1013 @@
+{
+  "schema_version": "1.0.0-causal-attack-validation",
+  "generated_at": "2026-12-06T21:28:49.650Z",
+  "calibration_boss": "Frost",
+  "calibration_category": "A. HAND-CAST PROJECTILE",
+  "calibration_attack": "Attack 1 — Frost Bolt",
+  "live_game_file": "KIZUNA_Complete_Edition.html",
+  "live_game_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+  "live_game_modified": false,
+  "other_18_bosses_modified": false,
+  "rig_summary": {
+    "total_regions": 14,
+    "total_microglyphs_preserved": 3251,
+    "source_active_cells": 3251,
+    "lossless_preservation_pct": 100,
+    "ground_anchor_cell": {
+      "col": 64.22,
+      "row": 72
+    }
+  },
+  "causality_gates": {
+    "no_static_billboard": true,
+    "no_visible_paper_puppet": true,
+    "progressive_multi_frame_energy_transfer": true,
+    "energy_attached_to_moving_rig": true,
+    "exact_ownership_transfer_at_release": true,
+    "projectile_releases_from_measured_socket": true,
+    "body_recoil_and_recovery_present": true,
+    "no_neon_silhouette_outline": true,
+    "zero_foot_slide": true,
+    "zero_root_drift": true,
+    "no_clip_fit_full_body": "PASS_COMPLETE_BODY_VISIBLE",
+    "no_clip_gameplay_scale": "PASS_COMPLETE_BODY_VISIBLE",
+    "verdict": "PASS_FIRST_CAUSAL_ATTACK_CALIBRATION"
+  },
+  "contact_chart": [
+    {
+      "id": "F00",
+      "stage": "NEUTRAL",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "DOUBLE_SUPPORT_NEUTRAL",
+      "root_offset": [
+        0,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1,
+      "ground_anchor": [
+        64.22,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F01",
+      "stage": "INTENT",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "WEIGHT_SHIFT_REAR",
+      "root_offset": [
+        -0.8,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.02,
+      "ground_anchor": [
+        63.42,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F02",
+      "stage": "FORMATION",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "COILED_PLANT_LOW",
+      "root_offset": [
+        -1.5,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.04,
+      "ground_anchor": [
+        62.72,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F03",
+      "stage": "LOAD_EARLY",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "REAR_LOADED",
+      "root_offset": [
+        -2.2,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.05,
+      "ground_anchor": [
+        62.02,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F04",
+      "stage": "LOAD_MID",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "REAR_LOADED_DEEP",
+      "root_offset": [
+        -2.8,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.06,
+      "ground_anchor": [
+        61.42,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F05",
+      "stage": "LOAD_PEAK",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "APEX_COMMITMENT",
+      "root_offset": [
+        -3.2,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.07,
+      "ground_anchor": [
+        61.02,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F06",
+      "stage": "RELEASE",
+      "left_foot_contact": false,
+      "right_foot_contact": true,
+      "support_phase": "FRONT_DRIVE_THRUST",
+      "root_offset": [
+        3.4,
+        0
+      ],
+      "body_altitude": 0.8,
+      "shadow_scale": 0.96,
+      "ground_anchor": [
+        67.62,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F07",
+      "stage": "TRAVEL",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "FRONT_PLANT_FOLLOWTHROUGH",
+      "root_offset": [
+        4,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.02,
+      "ground_anchor": [
+        68.22,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F08",
+      "stage": "CONTACT",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "STABILIZE_FRONT",
+      "root_offset": [
+        2.8,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.01,
+      "ground_anchor": [
+        67.02,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F09",
+      "stage": "IMPACT",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "RECOIL_ABSORB",
+      "root_offset": [
+        -1.4,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.04,
+      "ground_anchor": [
+        62.82,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F10",
+      "stage": "RECOVERY",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "RECOVER_CENTER",
+      "root_offset": [
+        -0.4,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1.01,
+      "ground_anchor": [
+        63.82,
+        72
+      ],
+      "sort_y": 72
+    },
+    {
+      "id": "F11",
+      "stage": "DISSIPATION",
+      "left_foot_contact": true,
+      "right_foot_contact": true,
+      "support_phase": "DOUBLE_SUPPORT_NEUTRAL",
+      "root_offset": [
+        0,
+        0
+      ],
+      "body_altitude": 0,
+      "shadow_scale": 1,
+      "ground_anchor": [
+        64.22,
+        72
+      ],
+      "sort_y": 72
+    }
+  ],
+  "dynamic_sockets_per_frame": [
+    {
+      "id": "F00",
+      "stage": "NEUTRAL",
+      "ownership": "NONE",
+      "sockets": {
+        "eyes_emitter": [
+          69.5,
+          15.8
+        ],
+        "chest_core": [
+          68.5,
+          28.5
+        ],
+        "shoulder_conduit": [
+          77.5,
+          26
+        ],
+        "forearm_conduit": [
+          84,
+          31.5
+        ],
+        "primary_hand": [
+          93,
+          27.5
+        ],
+        "secondary_hand": [
+          38,
+          46
+        ],
+        "grip_focus": [
+          93,
+          27.5
+        ],
+        "shard_pivot": [
+          93,
+          16.5
+        ],
+        "formation_point": [
+          68.5,
+          28.5
+        ],
+        "load_point": [
+          77.5,
+          26
+        ],
+        "release_socket": [
+          97.5,
+          16
+        ],
+        "projectile_origin": null,
+        "left_foot_contact": [
+          46.22,
+          71.5
+        ],
+        "right_foot_contact": [
+          82.22,
+          71.5
+        ]
+      }
+    },
+    {
+      "id": "F01",
+      "stage": "INTENT",
+      "ownership": "BODY_INIT",
+      "sockets": {
+        "eyes_emitter": [
+          65.79,
+          16.26
+        ],
+        "chest_core": [
+          65.16,
+          28.99
+        ],
+        "shoulder_conduit": [
+          73.69,
+          26.39
+        ],
+        "forearm_conduit": [
+          80.28,
+          32.08
+        ],
+        "primary_hand": [
+          89.4,
+          28.58
+        ],
+        "secondary_hand": [
+          34.29,
+          48.33
+        ],
+        "grip_focus": [
+          89.4,
+          28.58
+        ],
+        "shard_pivot": [
+          89.62,
+          16.78
+        ],
+        "formation_point": [
+          65.16,
+          28.99
+        ],
+        "load_point": [
+          73.69,
+          26.39
+        ],
+        "release_socket": [
+          94.1,
+          16.13
+        ],
+        "projectile_origin": null,
+        "left_foot_contact": [
+          45.43,
+          71.66
+        ],
+        "right_foot_contact": [
+          81.42,
+          71.34
+        ]
+      }
+    },
+    {
+      "id": "F02",
+      "stage": "FORMATION",
+      "ownership": "BODY_CORE",
+      "sockets": {
+        "eyes_emitter": [
+          63.42,
+          16.63
+        ],
+        "chest_core": [
+          62.93,
+          29.45
+        ],
+        "shoulder_conduit": [
+          71.15,
+          25.16
+        ],
+        "forearm_conduit": [
+          78.26,
+          28.95
+        ],
+        "primary_hand": [
+          85.76,
+          22.53
+        ],
+        "secondary_hand": [
+          31.38,
+          49.23
+        ],
+        "grip_focus": [
+          85.76,
+          22.53
+        ],
+        "shard_pivot": [
+          82.11,
+          10.52
+        ],
+        "formation_point": [
+          62.93,
+          29.45
+        ],
+        "load_point": [
+          71.15,
+          25.16
+        ],
+        "release_socket": [
+          86.16,
+          8.49
+        ],
+        "projectile_origin": null,
+        "left_foot_contact": [
+          44.73,
+          71.75
+        ],
+        "right_foot_contact": [
+          80.73,
+          71.25
+        ]
+      }
+    },
+    {
+      "id": "F03",
+      "stage": "LOAD_EARLY",
+      "ownership": "BODY_CONDUIT",
+      "sockets": {
+        "eyes_emitter": [
+          61.63,
+          16.83
+        ],
+        "chest_core": [
+          61.2,
+          29.73
+        ],
+        "shoulder_conduit": [
+          69.02,
+          24.52
+        ],
+        "forearm_conduit": [
+          76.25,
+          27.3
+        ],
+        "primary_hand": [
+          82.7,
+          19.74
+        ],
+        "secondary_hand": [
+          28.77,
+          49.63
+        ],
+        "grip_focus": [
+          82.7,
+          19.74
+        ],
+        "shard_pivot": [
+          77.29,
+          7.44
+        ],
+        "formation_point": [
+          61.2,
+          29.73
+        ],
+        "load_point": [
+          69.02,
+          24.52
+        ],
+        "release_socket": [
+          80.95,
+          4.76
+        ],
+        "projectile_origin": null,
+        "left_foot_contact": [
+          44.03,
+          71.81
+        ],
+        "right_foot_contact": [
+          80.03,
+          71.19
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "stage": "LOAD_MID",
+      "ownership": "BODY_PALM",
+      "sockets": {
+        "eyes_emitter": [
+          59.95,
+          16.93
+        ],
+        "chest_core": [
+          59.56,
+          29.92
+        ],
+        "shoulder_conduit": [
+          67.08,
+          23.81
+        ],
+        "forearm_conduit": [
+          74.34,
+          25.81
+        ],
+        "primary_hand": [
+          79.87,
+          17.43
+        ],
+        "secondary_hand": [
+          26.64,
+          50.09
+        ],
+        "grip_focus": [
+          79.87,
+          17.43
+        ],
+        "shard_pivot": [
+          73.38,
+          5.07
+        ],
+        "formation_point": [
+          59.56,
+          29.92
+        ],
+        "load_point": [
+          79.87,
+          17.43
+        ],
+        "release_socket": [
+          76.7,
+          1.98
+        ],
+        "projectile_origin": null,
+        "left_foot_contact": [
+          43.43,
+          71.88
+        ],
+        "right_foot_contact": [
+          79.43,
+          71.12
+        ]
+      }
+    },
+    {
+      "id": "F05",
+      "stage": "LOAD_PEAK",
+      "ownership": "BODY_SHARD_SOCKET",
+      "sockets": {
+        "eyes_emitter": [
+          58.74,
+          16.95
+        ],
+        "chest_core": [
+          58.37,
+          29.91
+        ],
+        "shoulder_conduit": [
+          65.58,
+          23.06
+        ],
+        "forearm_conduit": [
+          72.91,
+          24.38
+        ],
+        "primary_hand": [
+          77.72,
+          15.36
+        ],
+        "secondary_hand": [
+          24.86,
+          50.19
+        ],
+        "grip_focus": [
+          77.72,
+          15.36
+        ],
+        "shard_pivot": [
+          71.75,
+          2.89
+        ],
+        "formation_point": [
+          58.37,
+          29.91
+        ],
+        "load_point": [
+          71.75,
+          2.89
+        ],
+        "release_socket": [
+          75.49,
+          0.34
+        ],
+        "projectile_origin": [
+          75.49,
+          0.34
+        ],
+        "left_foot_contact": [
+          43.04,
+          71.94
+        ],
+        "right_foot_contact": [
+          79.03,
+          71.06
+        ]
+      }
+    },
+    {
+      "id": "F06",
+      "stage": "RELEASE",
+      "ownership": "TRANSFER_TO_PROJECTILE",
+      "sockets": {
+        "eyes_emitter": [
+          82.21,
+          15.28
+        ],
+        "chest_core": [
+          78.83,
+          27.83
+        ],
+        "shoulder_conduit": [
+          90.93,
+          27.21
+        ],
+        "forearm_conduit": [
+          98.05,
+          34.63
+        ],
+        "primary_hand": [
+          109.7,
+          34.58
+        ],
+        "secondary_hand": [
+          46.75,
+          42.18
+        ],
+        "grip_focus": [
+          109.7,
+          34.58
+        ],
+        "shard_pivot": [
+          119.33,
+          23.59
+        ],
+        "formation_point": [
+          78.83,
+          27.83
+        ],
+        "load_point": [
+          119.33,
+          23.59
+        ],
+        "release_socket": [
+          123.29,
+          25.78
+        ],
+        "projectile_origin": [
+          123.29,
+          25.78
+        ],
+        "left_foot_contact": [
+          49.61,
+          71.19
+        ],
+        "right_foot_contact": [
+          85.61,
+          71.81
+        ]
+      }
+    },
+    {
+      "id": "F07",
+      "stage": "TRAVEL",
+      "ownership": "PROJECTILE",
+      "sockets": {
+        "eyes_emitter": [
+          84.23,
+          15.97
+        ],
+        "chest_core": [
+          80.59,
+          28.33
+        ],
+        "shoulder_conduit": [
+          93.15,
+          28.4
+        ],
+        "forearm_conduit": [
+          99.93,
+          36.33
+        ],
+        "primary_hand": [
+          111.74,
+          37.47
+        ],
+        "secondary_hand": [
+          48.29,
+          41.86
+        ],
+        "grip_focus": [
+          111.74,
+          37.47
+        ],
+        "shard_pivot": [
+          121.67,
+          27.54
+        ],
+        "formation_point": [
+          80.59,
+          28.33
+        ],
+        "load_point": [
+          93.15,
+          28.4
+        ],
+        "release_socket": [
+          125.44,
+          30.04
+        ],
+        "projectile_origin": [
+          125.44,
+          30.04
+        ],
+        "left_foot_contact": [
+          50.21,
+          71.12
+        ],
+        "right_foot_contact": [
+          86.21,
+          71.88
+        ]
+      }
+    },
+    {
+      "id": "F08",
+      "stage": "CONTACT",
+      "ownership": "PROJECTILE_CONTACT",
+      "sockets": {
+        "eyes_emitter": [
+          79.56,
+          16.33
+        ],
+        "chest_core": [
+          76.77,
+          28.83
+        ],
+        "shoulder_conduit": [
+          88.1,
+          28.11
+        ],
+        "forearm_conduit": [
+          94.9,
+          35.31
+        ],
+        "primary_hand": [
+          105.9,
+          34.49
+        ],
+        "secondary_hand": [
+          44.59,
+          43.59
+        ],
+        "grip_focus": [
+          105.9,
+          34.49
+        ],
+        "shard_pivot": [
+          112.1,
+          23.84
+        ],
+        "formation_point": [
+          76.77,
+          28.83
+        ],
+        "load_point": [
+          88.1,
+          28.11
+        ],
+        "release_socket": [
+          116.38,
+          25.31
+        ],
+        "projectile_origin": [
+          116.38,
+          25.31
+        ],
+        "left_foot_contact": [
+          49.01,
+          71.25
+        ],
+        "right_foot_contact": [
+          85.01,
+          71.75
+        ]
+      }
+    },
+    {
+      "id": "F09",
+      "stage": "IMPACT",
+      "ownership": "WORLD_IMPACT",
+      "sockets": {
+        "eyes_emitter": [
+          62.72,
+          16.63
+        ],
+        "chest_core": [
+          63.22,
+          29.26
+        ],
+        "shoulder_conduit": [
+          70.87,
+          25.97
+        ],
+        "forearm_conduit": [
+          77.51,
+          29.91
+        ],
+        "primary_hand": [
+          84.46,
+          23.4
+        ],
+        "secondary_hand": [
+          31.74,
+          49.64
+        ],
+        "grip_focus": [
+          84.46,
+          23.4
+        ],
+        "shard_pivot": [
+          80.15,
+          12.17
+        ],
+        "formation_point": [
+          63.22,
+          29.26
+        ],
+        "load_point": [
+          70.87,
+          25.97
+        ],
+        "release_socket": [
+          84.12,
+          9.98
+        ],
+        "projectile_origin": [
+          84.12,
+          9.98
+        ],
+        "left_foot_contact": [
+          44.83,
+          71.69
+        ],
+        "right_foot_contact": [
+          80.82,
+          71.31
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "stage": "RECOVERY",
+      "ownership": "RESIDUAL",
+      "sockets": {
+        "eyes_emitter": [
+          66.6,
+          16.08
+        ],
+        "chest_core": [
+          66.19,
+          28.81
+        ],
+        "shoulder_conduit": [
+          74.59,
+          25.83
+        ],
+        "forearm_conduit": [
+          81.3,
+          30.51
+        ],
+        "primary_hand": [
+          89.16,
+          24.85
+        ],
+        "secondary_hand": [
+          35.46,
+          47.83
+        ],
+        "grip_focus": [
+          89.16,
+          24.85
+        ],
+        "shard_pivot": [
+          86.3,
+          13.63
+        ],
+        "formation_point": [
+          66.19,
+          28.81
+        ],
+        "load_point": [
+          74.59,
+          25.83
+        ],
+        "release_socket": [
+          90.5,
+          11.92
+        ],
+        "projectile_origin": [
+          90.5,
+          11.92
+        ],
+        "left_foot_contact": [
+          45.82,
+          71.63
+        ],
+        "right_foot_contact": [
+          81.82,
+          71.37
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "stage": "DISSIPATION",
+      "ownership": "NONE",
+      "sockets": {
+        "eyes_emitter": [
+          69.5,
+          15.8
+        ],
+        "chest_core": [
+          68.5,
+          28.5
+        ],
+        "shoulder_conduit": [
+          77.5,
+          26
+        ],
+        "forearm_conduit": [
+          84,
+          31.5
+        ],
+        "primary_hand": [
+          93,
+          27.5
+        ],
+        "secondary_hand": [
+          38,
+          46
+        ],
+        "grip_focus": [
+          93,
+          27.5
+        ],
+        "shard_pivot": [
+          93,
+          16.5
+        ],
+        "formation_point": [
+          68.5,
+          28.5
+        ],
+        "load_point": [
+          77.5,
+          26
+        ],
+        "release_socket": [
+          97.5,
+          16
+        ],
+        "projectile_origin": [
+          97.5,
+          16
+        ],
+        "left_foot_contact": [
+          46.22,
+          71.5
+        ],
+        "right_foot_contact": [
+          82.22,
+          71.5
+        ]
+      }
+    }
+  ],
+  "deliverables": {
+    "interactive_causal_sandbox": "/FROST_CAUSAL_ANIMATION_SANDBOX.html",
+    "updated_roster_sandbox": "/ROSTER_REVIEW.html",
+    "animated_gifs": [
+      "/assets/frost_causal_attack/frost_bolt_composite.gif",
+      "/assets/frost_causal_attack/frost_bolt_body_only.gif",
+      "/assets/frost_causal_attack/frost_bolt_energy_only.gif"
+    ],
+    "proof_sheets": [
+      "/FROST_CAUSAL_SHEET_1_RIG_AND_DATA.png",
+      "/FROST_CAUSAL_SHEET_2_BODY_KEYFRAMES.png",
+      "/FROST_CAUSAL_SHEET_3_ENERGY_AND_COMPOSITE.png",
+      "/FROST_FULLBODY_REPAIR_PROOF_SHEET_1.png",
+      "/FROST_FULLBODY_REPAIR_PROOF_SHEET_2.png"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0-interrupted-remaining-work-matrix",
+  "items": [
+    {
+      "requirement": "Blue Sandbox Sole Authority & Yellow Archival",
+      "status": "COMPLETED",
+      "missing_work": "None",
+      "required_test": "test_blue_sandbox_sole_authority",
+      "visual_proof": "KIZUNA_CREATOR_SANDBOX.html active",
+      "safe_next_action": "RETAIN_AUTHORITY"
+    },
+    {
+      "requirement": "Frost Bare Shoulders & Open Neckline",
+      "status": "COMPLETED",
+      "missing_work": "None",
+      "required_test": "test_frost_bare_shoulders_open_neckline",
+      "visual_proof": "FROST_NEUTRAL_SHELL_SPLIT_PROOF.png",
+      "safe_next_action": "RETAIN_AUTHORITY"
+    },
+    {
+      "requirement": "Seven Unique Attack Windups",
+      "status": "COMPLETED",
+      "missing_work": "None",
+      "required_test": "test_frost_attack_windup_differentiation",
+      "visual_proof": "Windup Identification Review Mode in Blue Sandbox",
+      "safe_next_action": "RETAIN_AUTHORITY"
+    },
+    {
+      "requirement": "Exact Scale Corrections (A03 2x radius, A04 1.5 player height, A05 1.5 canopy, A06 boss height spires, A07 iceberg sculpture)",
+      "status": "EXECUTED_PASS_PENDING_VISUAL_REVIEW",
+      "missing_work": "Final creator cold review in blue sandbox",
+      "required_test": "test_frost_exact_scale_corrections",
+      "visual_proof": "Blue Sandbox active candidate selectors",
+      "safe_next_action": "AWAIT_CREATOR_REVIEW"
+    }
+  ]
+}

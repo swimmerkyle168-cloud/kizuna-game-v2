@@ -1,0 +1,16 @@
+{
+  "pipelineVersion": "1.0.0",
+  "masterStructuralFixture": "Frost",
+  "masterLegacyConstant": "DENSE_CRYSTALWARDEN",
+  "prohibitedConstants": [
+    "DENSE_FROST"
+  ],
+  "secondaryMaterialFixture": "King Wobble",
+  "pureMonospaceMode": true,
+  "noPixelShadingMode": true,
+  "pixelUnderlayAlpha": 0.0,
+  "blurRadius": 0.0,
+  "glowRadius": 0.0,
+  "defaultGridProfile": "boss_128_pure",
+  "reproductionGateDefault": "PASS_EXACT"
+}
