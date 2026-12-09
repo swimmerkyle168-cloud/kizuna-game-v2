@@ -2,9 +2,9 @@
   "schema_version": "3.0.0-kizuna-7-attack-contracts",
   "boss_id": "brinebeard",
   "display_name": "Captain Brinebeard",
-  "theme_summary": "Concept-Art Whitebeard Admiral Brawler — Upward Crescent White Mustache, Bare Muscular Six-Pack Torso, White/Gold Admiral Cape-Coat, 1.5x Crimson-Gold Shock Fist, Hook-Pull Sea Anchor & Curling Tsunami Wave",
+  "theme_summary": "Concept-Art Whitebeard Admiral Brawler — Upward Crescent White Mustache, Bare Muscular Six-Pack Torso, White/Gold Admiral Cape-Coat, Expanded 3D Sprite Iron Fist, Held-Anchor Ownership & Pure-ASCII Whirlpool/Geyser/Galleon/Tsunami/Orb VFX",
   "energy_accumulation_matrix": {
-    "energy_theme": "Pressurized Brine Steam & 1.5x Iron Knuckle Crimson-Gold Shock (#dc2626 / #f59e0b / #fef08a) + Taut Hook Chain Torque (O=O=O) + 2x Whirlpool Geyser Plumes & Curling Tsunami Wall (#38bdf8 / #ffffff)",
+    "energy_theme": "Pressurized Brine Steam & Expanded 3D Iron Gauntlet Crimson-Gold Shock (#dc2626 / #f59e0b / #fef08a) + Held-Anchor Hook/Whirlwind Ownership (O=O=O) + Pure-ASCII Full-AoE Whirlpool Geysers, Opposite-Side Pirate Galleon, Volumetric Tsunami Wall & Turbulent OHK Water Ball (#38bdf8 / #ffffff)",
     "primary_sockets": [
       "BRAWLER_FIST",
       "ANCHOR_HEAD",
@@ -13,13 +13,13 @@
       "CHEST_CORE"
     ],
     "causal_rules": {
-      "A01": "Deep rear-leg brawler brace cocks BRAWLER_FIST enlarged by 50% (1.5x scale) as a pulsing crimson-gold shock aura (#dc2626 / #f59e0b / #fef08a) builds lethal punch power (F01-F05) -> explosive full-body haymaker rush drives the 1.5x iron gauntlet and concussive crimson-gold shockwaves down a 1.5x wider rush corridor.",
-      "A02": "Reaches behind right shoulder to unhook the slung Sea Anchor with taut chain tension (F01-F05) -> hurls anchor forward (F06-F09) with parallel water wake -> hooks caught player during outbound/return reel (F10-F13), dragging them back to Brinebeard's front and releasing immediately on arrival.",
-      "A03": "Raises both arms gathering spiraling abyssal currents (F01-F06), then slams fists down driving 3 hydro-currents into 3 2x-wider spiraling whirlpools -> erupts as tall layered water-spout geyser plumes (F07-F15) that damage hit players, blast them vertically into the air, and hold them airborne immobile for 1.5s.",
-      "A04": "Plants boots wide (pelvisDx 0, crouchSq 0.87), unhooks chained anchor, and swings it for at least 5.5s through 3 full 360-degree revolutions at +25% larger AoE radii (Turn 1 -> Turn 2 -> Turn 3) with a 360-degree circular brine wake.",
-      "A05": "Raises SPYGLASS_HAND firing a golden-crimson Admiral signal flare (F01-F05) while naval crosshair tracks player -> crosshair locks stationary for 3.0s (F05-F08) -> Pirate War Galleon sails broadside and fires a 5-cannonball parabolic barrage into the locked circle.",
-      "A06": "Draws surging ocean currents into a swelling tidal reservoir in front of Brinebeard (F01-F05) -> unleashes a single massive curling Tsunami Tidal Wave wall (F06-F14) with deep teal base, glowing cyan curl tube, and crashing whitecap foam sweeping across the wide lane.",
-      "A07": "Two-handed tidal compression in front of CHEST_CORE gathers a sculpted multi-layered rotating Abyssal Vortex Sphere edged by crimson OHK danger rings (F01-F06) -> slow two-palm push sends the sculpted sphere gliding down the fair OHK corridor with a 2.5D ground shadow and vertical drip trail."
+      "A01": "Deep rear-leg brawler brace expands Brinebeard's actual 3D sprite Iron Fist (hand_R / BRINE_IRON_FIST_R) with pure-ASCII crimson-gold shock sparks (F01-F05) -> explosive haymaker rush drives his expanded 3D fist and ASCII shockwaves down the rush corridor.",
+      "A02": "Unhooks the actual 3D Sea Anchor held in weapon_L (F01-F05) -> hides weapon_L and hurls the chained anchor forward (F06-F09) with water wake -> hooks caught player during outbound/return reel (F10-F13), dragging them back to Brinebeard's front and returning anchor to hand on F14+.",
+      "A03": "Raises both arms gathering spiraling abyssal currents (F01-F06), then slams fists down spawning 3 pure-ASCII swirling whirlpools (rx=100, ry=48) -> erupts as towering pure-ASCII water-spout geysers matching the full whirlpool telegraph AoE width (F07-F15) that launch hit players vertically immobile for 1.5s.",
+      "A04": "Plants boots wide, unhooks his actual held 3D anchor (hiding weapon_L during F03-F14), and swings it for at least 5.5s through 3 full 360-degree revolutions at +25% larger AoE radii with a pure-ASCII circular brine wake.",
+      "A05": "Raises SPYGLASS_HAND firing an Admiral signal flare (F01-F05) while animated pure-ASCII naval crosshair & 5 splash reticles track and lock for 3.0s -> large pure-ASCII Pirate War Galleon sails from the opposite far side of the player, opens gunports, extends & recoils cannons, and fires 5 cannonballs with multi-frame ASCII fire/smoke/shrapnel explosions.",
+      "A06": "Draws surging ocean currents into a pure-ASCII gathering swell (F01-F05) -> unleashes a towering, volumetric pure-ASCII curling Tsunami Tidal Wave wall (F06-F14) with shadowed concave barrel, whitecap lip, spray, and ASCII flood wake.",
+      "A07": "Two-handed tidal compression in front of CHEST_CORE gathers a turbulent pure-ASCII Water Ball edged by counter-rotating crimson-cyan OHK rings (F01-F06) -> slow two-palm push sends the turbulent ASCII orb gliding down the fair OHK corridor."
     }
   },
   "attacks": [

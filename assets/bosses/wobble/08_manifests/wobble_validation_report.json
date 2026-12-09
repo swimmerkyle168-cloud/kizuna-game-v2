@@ -1,0 +1,414 @@
+{
+  "schemaVersion": "kizuna-validation-report-v1",
+  "generatedAt": "2026-12-05T09:13:00Z",
+  "checkpoint": "KING_WOBBLE_ACTIVE_REPAIR_GATE",
+  "projectilePhysicalityFiveQuestionAudit": {
+    "A03_HammerThrow": {
+      "origin": "PASS — spawns from Wobble throwing hand / malletGrip socket on a03_03_release_throw",
+      "formation": "PASS — visible two-handed overhead load in a03_02_formation_load",
+      "material": "PASS — riveted oak-and-iron barrel mallet (NO star emblem, side-socketed handle)",
+      "projectile": "PASS — 4-frame single-head spinning barrel mallet strip + wood/iron impact sparks (excluded defective double-head specimen)",
+      "result": "PASS — unarmed boss sprint frames a03_04/05 (malletGrip=null, malletBarrelSocket=null) converge on a03_06_catch_recovery"
+    },
+    "A06_ThreeSlam": {
+      "origin": "PASS — 3 alternating overhead hoist-and-slam strikes (beats 1, 2, 3 at +1.5s rhythm)",
+      "formation": "PASS — distinct hoist windup + slam impact poses; floor sparks separated from body sprites",
+      "material": "PASS — heavy oak barrel head driving floor shockwave",
+      "projectile": "N/A_AOE_FIELD — 6 ground circles (2 circles per slam x 3 slams), separated from body",
+      "result": "PASS — radial golden crackle ring + cracked debris burst cleanly separated from body panels"
+    },
+    "A07_TomatoFinale": {
+      "origin": "PASS — heirloom bruised purple-black tomato produced in open palm (02) and tossed into strike zone (03..05)",
+      "formation": "PASS — 10-step causal chain with barrel mallet continuity (04..07), zero bat morph, zero star",
+      "material": "PASS — same dark heirloom purple-black tomato with bruised purple-black aerodynamic wake",
+      "projectile": "PASS — tomato projectile spawns strictly at step 07 (BAT_TOMATO_CONTACT [438,218]) aligned with linear OHK floor corridor",
+      "result": "PASS — organic dark purple tomato pulp, seeds, stem shred burst + dark bruised floor splat puddle"
+    }
+  },
+  "telegraphGapRecalculationOn160ActiveAttacks": {
+    "note": "Recalculated strictly on the 160 active defined attacks (140 master workbook rows + 20 companion attacks), never conflating 140 with 160 and excluding 29 blank creator-deferred rows.",
+    "masterWorkbook140": {
+      "totalRows": 140,
+      "telegraphYes": 137,
+      "telegraphNo": 3,
+      "nonTelegraphedRows": [
+        "GARGANTUA_A06 (SELF_BUFF+MELEE)",
+        "BANANAKING_A04 (SELF_BUFF+AOE_FIELD)",
+        "LEVIATHAN_A04 (SELF_BUFF)"
+      ]
+    },
+    "companionManifest20": {
+      "totalRows": 20,
+      "breakdown": {
+        "indie": {
+          "active": 6,
+          "blankDeferred": 1,
+          "telegraphYes": 6,
+          "telegraphNo": 0
+        },
+        "pip": {
+          "active": 7,
+          "telegraphYes": 6,
+          "confirmAtIntegration": 1,
+          "confirmRow": "PIP_A05 (DUO_LINK+SELF_BUFF 15s)"
+        },
+        "pop": {
+          "active": 7,
+          "telegraphYes": 6,
+          "confirmAtIntegration": 1,
+          "confirmRow": "POP_A05 (DUO_LINK+SELF_BUFF 15s)"
+        }
+      }
+    },
+    "reconciled160Totals": {
+      "activeDefinedTotal": 160,
+      "confirmedTelegraphYes": 155,
+      "confirmedSelfBuffNoTelegraph": 3,
+      "duoBuffPendingTelegraphConfirmation": 2,
+      "telegraphCoverageRangePct": "96.88% - 98.13% (155-157 / 160)",
+      "remainingCreatorDeferredBlankRows": 29
+    }
+  },
+  "asciiAndRuntimeVerification": {
+    "constsFile": "assets/bosses/wobble/07_runtime_data/wobble_consts.js",
+    "nodeSyntaxCheck": "PASS",
+    "exportedConstCount": 43,
+    "asciiRampUsed": " .:-=+*#%@",
+    "legacyBlockCharCount_u2588": 0,
+    "invalidRampCharCount": 0,
+    "linaBrightnessFormula": "clamp(v * 1.12 + 8, 0, 255) + peak-downscale + top-25% brighten"
+  },
+  "protectedFilesUnchangedProof": {
+    "KIZUNA_Complete_Edition.html": {
+      "expected": "4788686d189bd8dabfc26c507ff4365439c578daf5df7f51f2f7ba7274ad7743",
+      "actual": "4788686d189bd8dabfc26c507ff4365439c578daf5df7f51f2f7ba7274ad7743",
+      "unchanged": true
+    },
+    "public/assets/aistudio/2_3f8a4597.zip": {
+      "expected": "3f8a459789c4697f49bf111fbcf2695c1ec90be8c3c8e10ff69d716af713ab60",
+      "actual": "3f8a459789c4697f49bf111fbcf2695c1ec90be8c3c8e10ff69d716af713ab60",
+      "unchanged": true
+    },
+    "public/assets/aistudio/1_9decfb6e.zip": {
+      "expected": "9decfb6e32e6ab2558fb27fca357770ee2691c4ba550dde4a15466e96dd4b4b9",
+      "actual": "9decfb6e32e6ab2558fb27fca357770ee2691c4ba550dde4a15466e96dd4b4b9",
+      "unchanged": true
+    },
+    "public/assets/aistudio/spreadsheet-6-attacks_0e006b97.csv": {
+      "expected": "0e006b97a03b888070a784793a23e6d293d206a4b63c4bb9477fb54dbeacc096",
+      "actual": "0e006b97a03b888070a784793a23e6d293d206a4b63c4bb9477fb54dbeacc096",
+      "unchanged": true
+    },
+    "kizuna-sprites/dense-frames/DENSE_WOBBLE.json": {
+      "expected": "aec5a93903fcfd8b96994857f83b201cff88c79b235e6e984fb56d3bf58fa5e8",
+      "actual": "aec5a93903fcfd8b96994857f83b201cff88c79b235e6e984fb56d3bf58fa5e8",
+      "unchanged": true
+    }
+  },
+  "generatedPackageInventory": {
+    "assets/bosses/wobble/01_identity/king_wobble_facing_pair.png": {
+      "bytes": 355007,
+      "sha256": "6e290bb8f021f1d4acc8edb076bf5e5d6306c6914551442a151abe76add3ee3c"
+    },
+    "assets/bosses/wobble/01_identity/king_wobble_identity_authority.png": {
+      "bytes": 179720,
+      "sha256": "45ecefd330cf71133e992f7a2e5c42ec5c8a876f984a2d1e55048e09ac654c10"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_01_intent.png": {
+      "bytes": 165102,
+      "sha256": "62d3c0a8c95d11d4ad703cfd8fc4b82fce6565466ee31c0a5784189c7b1246ad"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_02_formation_load.png": {
+      "bytes": 113547,
+      "sha256": "be40d5a05bd209dc7d3d61b96bdc71cc31b92a4b77dcb84aef3e7bc518f92ec9"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_03_release_throw.png": {
+      "bytes": 91969,
+      "sha256": "723cc60817f32e1eaceae603521f0f9d667a21cbd96fb5cc32c4c1696046bfb4"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_04_unarmed_run_a.png": {
+      "bytes": 95591,
+      "sha256": "4188c3aeacdda0a33737f9ee3849cd15a844ef7514fabce37f96668b67c18fb5"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_05_unarmed_run_b.png": {
+      "bytes": 93900,
+      "sha256": "85cac6c27f3c2dffb789509b67161294cc8ebed1939b7e4204ef9b555af65f7c"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_06_catch_recovery.png": {
+      "bytes": 100910,
+      "sha256": "396521e98b042ab6fa34783893a86933e0a1cbdddee9c374ff02afb0c93d1282"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/body/wobble_a03_body_strip.png": {
+      "bytes": 662180,
+      "sha256": "35824b9cfb4fa8f94082697035039509008ab808244071163c9a915bffc0a441"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/impact/wobble_a03_contact_wood_iron.png": {
+      "bytes": 147232,
+      "sha256": "96d017b59314e2ce9c76110724d399708aaa9ff3273a571eaa6846ef6a33a0df"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/impact/wobble_a03_impact_debris_shock.png": {
+      "bytes": 170459,
+      "sha256": "4168bc2d12eed15f4da9f69ef6b822b0da948af9dcb3b1d3aa4bb14721178ff4"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/impact/wobble_a03_impact_sheet.png": {
+      "bytes": 317828,
+      "sha256": "93435c78a9dc41da9cd57c4cd58c29130e2bba0e575f4f7123c22c42ae034374"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_hammer_proj_strip.png": {
+      "bytes": 146595,
+      "sha256": "6eae0f958edfc21c341d58094df53dae45ca785861ae7d692feb9c99b9901072"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_01.png": {
+      "bytes": 37477,
+      "sha256": "0ff6c07b8655960bb6e761247c6f306d08911dff473b93f29777b12927933c67"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_02.png": {
+      "bytes": 34656,
+      "sha256": "e869f23b85674371733012cea5d73bb1946fbceac9d3b89443988428d2260d75"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_03.png": {
+      "bytes": 42552,
+      "sha256": "e09c34cf53dd52724019794d10e5021ef3ba7671451d28a5a3b2c117166f27d1"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/projectile/wobble_a03_proj_spin_04.png": {
+      "bytes": 31537,
+      "sha256": "dcb8f20612a5e16c4c216304bff29357e08e215964a0f8e7684b39261d64506b"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_active.png": {
+      "bytes": 10524,
+      "sha256": "c6206adf348b7156fe650e556f30fb20c0bdf02e1d2a558f37ee3bae30bcaf8b"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_expired.png": {
+      "bytes": 11344,
+      "sha256": "1d46fa0172180e1febcabaeef32e566178fa7f1867e0dd96529945738b661426"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_locked.png": {
+      "bytes": 10682,
+      "sha256": "b15a91e06e7dc37134f064117d0f838cbabc6356a5440d68fbdceb302a8b8cdb"
+    },
+    "assets/bosses/wobble/02_a03_hammer_throw/telegraph/wobble_a03_telegraph_telegraph.png": {
+      "bytes": 14522,
+      "sha256": "16445ea876e1cd3f625a6c244ea32c9874ab2a71ae613fc52f6f23eef5e33f58"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_01_hoist_windup.png": {
+      "bytes": 133399,
+      "sha256": "5d2c5b8e046914a8c8676f6316db99219f53bee08e903d7d9bebed7363265f59"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_02_slam1_strike.png": {
+      "bytes": 122906,
+      "sha256": "b570383493a1bbe02cd0edeb09683f0750e389a38d82d51b0ed3d59e91809666"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_03_rechamber_1.png": {
+      "bytes": 126076,
+      "sha256": "276e579b4121027889b3c444dfe39e800f2594d88cc4099074f15ed0e0b81c0f"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_04_slam2_strike.png": {
+      "bytes": 120902,
+      "sha256": "1fdf26c3016bb66420ed529ca1fa44cbcacb437c8e159b1f2e2994d09693c316"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_05_rechamber_2.png": {
+      "bytes": 133066,
+      "sha256": "7322bea8d4702b5b7874c2e94997cc3590e57c6d3b86a57641f0251af706fcdd"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_06_slam3_strike.png": {
+      "bytes": 123187,
+      "sha256": "c3080dbc132116af5f9553d8874b3784450c10ee037dc02b0677d288c37b0583"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_07_recovery.png": {
+      "bytes": 126777,
+      "sha256": "72f6ca586619d16470d61a9f80ad1e618279c55008bd2f81059d92d4f9e7bac5"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/body/wobble_a06_body_strip.png": {
+      "bytes": 854569,
+      "sha256": "c2a82d9e9af949e99b5be1bb6ac7a071cffd4a21d0552a765dece5b276798720"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/impact/wobble_a06_contact_slam.png": {
+      "bytes": 21774,
+      "sha256": "71ee3dbae39f2571c080ed5d1b81f1e477b9ee971408a44a166dd78ada7e20ec"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/impact/wobble_a06_impact_crackle_debris.png": {
+      "bytes": 175333,
+      "sha256": "d09304061c1df1944e9baa78d3682b0e7c3803d292cf5db00618601d830b7978"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/impact/wobble_a06_impact_sheet.png": {
+      "bytes": 203153,
+      "sha256": "51166ea5f338a15c6d8f09f8d88313022c945d7d5525be7a8e1b7dd1502cb446"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_beat1_2circles.png": {
+      "bytes": 16710,
+      "sha256": "0bf0c9dcf5204a2d4992d51e7bc4741874a994c6664258293386a8af0a19d514"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_beat2_4circles.png": {
+      "bytes": 30491,
+      "sha256": "1e2771b3c6a3b7a95f5b1b831248bbd3a0e1c8e93195bd414b93de123e0bc9be"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_beat3_6circles.png": {
+      "bytes": 43290,
+      "sha256": "25a4cd253e8f3d38bece5b9fd9cee029e351cc41866a3efa8bf4e38e66881857"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_active.png": {
+      "bytes": 40788,
+      "sha256": "9d817fb000c5a8277951ef5e7aa6d9cb73e6340c24ea3c71ca0be135a9f6987b"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_expired.png": {
+      "bytes": 43349,
+      "sha256": "f80165ab236c7ce77d50f01c7336d686cfafc6b39f54ede96ec3eadbbcf5b798"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_locked.png": {
+      "bytes": 40686,
+      "sha256": "15fd14b374764bd04f6a9ddff8d3caf23c071831a7158af4a5b458e4ee30eaf2"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_6circles_telegraph.png": {
+      "bytes": 46658,
+      "sha256": "ef37543c117b32c928ae0019b5c9c1a8d1248e963863f4ba364b44c954239c68"
+    },
+    "assets/bosses/wobble/03_a06_three_slam/telegraph/wobble_a06_telegraph_sequence.png": {
+      "bytes": 42697,
+      "sha256": "a1db9def0905378b277fdcc485098c6cad06f101a1d1ed35a104ac91edde4825"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_01_idle_brace.png": {
+      "bytes": 179743,
+      "sha256": "be7f4cfdc3e3999b96e0fe0bfd3ff632cf8e62e5fdf3ef1956556d8f8416c63e"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_02_produce_tomato.png": {
+      "bytes": 120732,
+      "sha256": "136538bae228959f15608c27f33654465c661d545a24d99611c6d793c567f87a"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_03_toss_up.png": {
+      "bytes": 120728,
+      "sha256": "3b64082af987feeb44fea84b9a195fcf55fd95bbdcc9e05203d508849ce70633"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_04_batting_coil_start.png": {
+      "bytes": 116188,
+      "sha256": "260a63f5ea19576e6fb691c43580f8fd8edc59d55aeb32b1b8218581a1b2b42b"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_05_strike_zone_load.png": {
+      "bytes": 116156,
+      "sha256": "9673508176f29c6207a3fd59aa4b6892ea94376b8b68fdf825538e1253227d94"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_06_swing_accel.png": {
+      "bytes": 121795,
+      "sha256": "7933e78b95f380a3fafddb4af98e0cf1d701eabac07faced4ff67eb557f58bcc"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_07_bat_tomato_contact.png": {
+      "bytes": 101244,
+      "sha256": "1911ae4e1241b35f2fba68cc684ca04e6407899b27c4155f06abc40dff8db528"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_08_launch_release.png": {
+      "bytes": 113950,
+      "sha256": "dae6b2fe14f3169da617c00bf4522152615d56967df0edf42ea30386ebceb792"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_09_follow_through.png": {
+      "bytes": 113985,
+      "sha256": "7bccd9920764d4173f31bf3fdcf40c6f8b536b993675d3c69f57798362d9d27f"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_10_recovery.png": {
+      "bytes": 179739,
+      "sha256": "1f7f2bc6136117b9d5da80bca0b641d2183fb6652b9045885b03a7dd53278e5a"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_body_strip_10step.png": {
+      "bytes": 1108830,
+      "sha256": "88fdfcc0ffea1c9b05274dae4c23231563e1fbc7e3a3cb743bb01375d1c5ee1c"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/body/wobble_a07_causal_10step_composite.png": {
+      "bytes": 1157405,
+      "sha256": "a234fa8e7036da302b7954f9e137f725a907800a13b98ead96a2a9b25f2e57c4"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/impact/wobble_a07_contact_pulp_burst.png": {
+      "bytes": 135659,
+      "sha256": "ada41be92e86855a5ebab31d1c315215971ce005531912dc64605d6487c5187f"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/impact/wobble_a07_impact_sheet.png": {
+      "bytes": 194108,
+      "sha256": "76c97973ea2cb8d47c6055863b07e745bb384bf867bfbb7ca49561286363285f"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/impact/wobble_a07_result_bruise_splat.png": {
+      "bytes": 58125,
+      "sha256": "dcf493dcf894cef1e0d9c7f090301af2bd89397f809efbd92ebcff7b272573b6"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_bat_tomato_contact_flash.png": {
+      "bytes": 14992,
+      "sha256": "6947802b11e2e46f45f1f72414c823eda7199fe3881b0c402bcb50ea4b65a873"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_batted_flight_01.png": {
+      "bytes": 30557,
+      "sha256": "1e05f7798218d63ffa80c6f89fcf2c2bd69072fa3caafa4869ee59c67e0f9f81"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_batted_flight_02.png": {
+      "bytes": 31334,
+      "sha256": "2dd3a3a764f69591d8db1e98e910f286de136c076138a6444a3c3d1a3eb8f590"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_batted_flight_strip.png": {
+      "bytes": 123409,
+      "sha256": "98ff1be306ade877843a2f20b19466620d9236535ff1ea59c780bc67aa135eb4"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_idle_toss.png": {
+      "bytes": 41772,
+      "sha256": "0e284239425773e6516769be4ec688fe8ca10e4e5975ae12e5b83e76a99aa063"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/projectile/wobble_a07_tomato_trail.png": {
+      "bytes": 20368,
+      "sha256": "720e2ab1c10cf4b3541a481f80dc015909424e0a0c72076c35eebd8eb59dbb52"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_active.png": {
+      "bytes": 10522,
+      "sha256": "f430e8e5b54018b32fa1e5dd385939bb3f5b24fc322f8b91fcf1a605a6e69f33"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_expired.png": {
+      "bytes": 10509,
+      "sha256": "1a2dd14afb3b12dd6fa8d440b1f0000685698ebdb3ac1e38a1a476b2315e5de4"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_locked.png": {
+      "bytes": 10690,
+      "sha256": "3c64bb71af22b6b01102ccfd958fe65091f163cee2794d61e83c58b3b3eab044"
+    },
+    "assets/bosses/wobble/04_a07_tomato_finale/telegraph/wobble_a07_telegraph_telegraph.png": {
+      "bytes": 11951,
+      "sha256": "b4b9170b1c6731203a99f21794e80c3876ff5e443644c2fd7fc5484290b6b80f"
+    },
+    "assets/bosses/wobble/05_sockets/wobble_sockets_a03_overlay.png": {
+      "bytes": 675622,
+      "sha256": "e5d2e24efac95a673e5a5b9cd1244133749dce8f2a55fd7d2322efb764cb0bf8"
+    },
+    "assets/bosses/wobble/05_sockets/wobble_sockets_a06_overlay.png": {
+      "bytes": 869085,
+      "sha256": "0d8ee348ec7508b30e6d4979911808b3c71262dba75889bed2c7d91c8de58721"
+    },
+    "assets/bosses/wobble/05_sockets/wobble_sockets_a07_overlay.png": {
+      "bytes": 1127795,
+      "sha256": "b4cb021835816551d3c4c03318b2c7cc1bcc51baed243b191c1454bde4e81a83"
+    },
+    "assets/bosses/wobble/05_sockets/wobble_sockets_identity_overlay.png": {
+      "bytes": 182797,
+      "sha256": "7abcec9aebf34f00738937b8c392f3a84e2edb332e2d37445e9954eb57212d43"
+    },
+    "assets/bosses/wobble/06_comparisons/wobble_concept_vs_source_comparison.png": {
+      "bytes": 492462,
+      "sha256": "5cb5ae2b853adb52eb0d6c2555c63dd7172e120524a2ec48e520feeb7564a49f"
+    },
+    "assets/bosses/wobble/06_comparisons/wobble_qc_sheet_2x.png": {
+      "bytes": 516206,
+      "sha256": "0caeb3af5c410e48de45dc251f0c7623170e2f5318655ed516e41e74e849e30c"
+    },
+    "assets/bosses/wobble/06_comparisons/wobble_source_vs_ascii_compare.png": {
+      "bytes": 469038,
+      "sha256": "b87fec2d4c697a24c47721602d765e14dc5be00294b27dba6a837630ae42e83b"
+    },
+    "assets/bosses/wobble/06_comparisons/wobble_telegraph_states_comparison.png": {
+      "bytes": 332276,
+      "sha256": "6d4b54365bdb3361eb7660f0bbde04ee2ea0d48fc120c20704920ad9625e7690"
+    },
+    "assets/bosses/wobble/07_runtime_data/wobble_consts.js": {
+      "bytes": 917862,
+      "sha256": "e5058df71379ecd3ec6bf4614ac972035740686cb0df54f7cb0e5ff64f724510"
+    },
+    "assets/bosses/wobble/07_runtime_data/wobble_pivots.json": {
+      "bytes": 16451,
+      "sha256": "dd8d6c4d138e526cfb4d296d618d8808be9624fcd3dc861697b10ec8a69fdfad"
+    },
+    "assets/bosses/wobble/08_manifests/wobble_excel_to_asset_manifest.json": {
+      "bytes": 13785,
+      "sha256": "e1e4e7d0664abc71b9116ed00a4393fe20b59cffae74bf16ebcb5f26ee9562d7"
+    }
+  }
+}

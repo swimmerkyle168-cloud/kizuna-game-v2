@@ -486,13 +486,13 @@ export function createRonin3DRig() {
   scabbard.rotation.z = 0.16;
   bones.pelvis.add(scabbard);
 
-  // Samurai Yumi Longbow (visible on A07 OHK!)
+  // Authentic Full-Height Asymmetrical Japanese Yumi Longbow (~2.16m tall, matching Ronin's full sprite stature, gripped 1/3 from bottom!)
   const bowGeo = createExtrudedGeo([
-    [-0.02, -0.74], [0.16, -0.38], [0.22, 0], [0.16, 0.38], [-0.02, 0.74],
-    [-0.07, 0.70], [0.10, 0.35], [0.15, 0], [0.10, -0.35], [-0.07, -0.70]
-  ], 0.024, 0.006);
+    [-0.04, -0.78], [0.14, -0.42], [0.18, -0.08], [0.16, 0.28], [0.24, 0.78], [0.12, 1.18], [-0.06, 1.38],
+    [-0.12, 1.34], [0.05, 1.14], [0.17, 0.76], [0.09, 0.28], [0.11, -0.08], [0.07, -0.40], [-0.10, -0.74]
+  ], 0.032, 0.008);
   const yumiBow = makePartMesh(bowGeo, RONIN_MATS.woodBow, 'RONIN_YUMI_BOW');
-  yumiBow.position.set(0.05, -0.02, 0.09);
+  yumiBow.position.set(0.06, -0.04, 0.12);
   yumiBow.visible = false;
   bones.weapon_L.add(yumiBow);
   rig.yumiBow = yumiBow;
@@ -515,6 +515,7 @@ export function createRonin3DRig() {
   }
 
   addSocket('KATANA_TIP', bones.weapon_R, 0.11, 1.66, 0);
+  addSocket('KATANA_HILT', bones.weapon_R, 0.0, 0.12, 0);
   addSocket('THROW_HAND', bones.hand_L, 0, -0.04, 0.11);
   addSocket('BOW_NOCK', bones.weapon_L, 0.18, 0.0, 0.12);
   addSocket('SCABBARD_MOUTH', bones.pelvis, 0.19, 0.14, 0.16);
@@ -539,20 +540,67 @@ export function createRonin3DRig() {
 
 export function applyRoninAttackPose3D(rig, atkId, fi) {
   const f = Math.max(0, Math.min(15, Math.round(fi)));
-  if (rig.yumiBow) rig.yumiBow.visible = (atkId === 'A07' && f >= 1 && f <= 13);
   let p = {};
   if (atkId === 'A01') {
-    const cr = [0, 0.4, 0.78, 0.96, 1.0, 0.95, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
-    const cut = [0, 0, 0, 0, 0, 0, 0.35, 1.0, 0.98, 0.88, 0.65, 0.40, 0.18, 0.06, 0, 0][f];
-    p = { lungeZ: -cr * 0.20 + cut * 0.44, liftY: -cr * 0.22 - cut * 0.12, pelvisYaw: -cr * 0.52 + cut * 0.65, spineYaw: -cr * 0.58 + cut * 0.72, spinePitch: cr * 0.42 + cut * 0.38, armRFwd: -cr * 0.22 + cut * 0.92, armROut: -cr * 0.35 + cut * 0.78, elbowRBend: cr * 0.65, weaponRPitch: cut * 0.95, weaponRRoll: -cr * 0.65 + cut * 0.85, armLFwd: cr * 0.55 - cut * 0.45, thighLFwd: cut * 0.56, kneeLBend: cr * 0.62 + cut * 0.48, thighRFwd: -cut * 0.44, cloakFlow: cut * 0.75 };
+    // Iaijutsu Reaching Katana Sweep: F01..F05 coils blade back across left hip; F06..F11 sweeps 1.85x extended sprite katana far out toward @ PLAYER!
+    const cr = [0, 0.40, 0.78, 0.96, 1.0, 0.92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const cut = [0, 0, 0, 0, 0, 0, 0.75, 1.0, 1.0, 0.95, 0.82, 0.55, 0.25, 0.08, 0, 0][f];
+    // Sweep progresses from -1.0 (right-side reach) through 0.0 (dead-center forward extension toward player) to +1.0 (left-side follow-through)
+    const sweep = (f >= 6 && f <= 11) ? (((f - 6) / 5) * 2 - 1) : 0;
+    p = {
+      lungeZ: -cr * 0.22 + cut * 0.52,
+      liftY: -cr * 0.22 - cut * 0.10,
+      pelvisYaw: -cr * 0.55 + cut * (0.25 - sweep * 0.52),
+      spineYaw: -cr * 0.64 + cut * (0.35 - sweep * 0.68),
+      spinePitch: cr * 0.36 + cut * 0.44,
+      armRFwd: cr * 0.35 + cut * 1.12,
+      armROut: -cr * 0.58 + cut * (0.45 - sweep * 0.75),
+      armRTwist: cut * (-sweep * 0.55),
+      elbowRBend: cr * 0.72 - cut * 0.48,
+      weaponRPitch: -cr * 0.25 + cut * 1.18,
+      weaponRYaw: cut * (-sweep * 0.65),
+      weaponRRoll: -cr * 0.85 + cut * (0.15 - sweep * 1.15),
+      armLFwd: cr * 0.55 - cut * 0.45,
+      thighLFwd: cut * 0.58,
+      kneeLBend: cr * 0.62 + cut * 0.48,
+      thighRFwd: -cut * 0.46,
+      cloakFlow: cut * 0.75
+    };
   } else if (atkId === 'A02') {
-    const w = [0, 0.35, 0.70, 0.95, 1.0, 0.90, 0.20, -0.95, -1.0, -0.88, -0.62, -0.34, -0.14, 0, 0, 0][f];
+    const w = [0, 0.35, 0.70, 0.95, 1.0, 0.90, -0.85, -1.0, -0.95, -0.82, -0.58, -0.32, -0.14, 0, 0, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
-    p = { lungeZ: -c * 0.14 + s * 0.28, pelvisYaw: -c * 0.48 + s * 0.58, spineYaw: -c * 0.55 + s * 0.68, spinePitch: s * 0.24, armRFwd: c * 0.85 + s * 0.72, armROut: c * 0.92 - s * 0.48, elbowRBend: c * 0.32, weaponRPitch: 0.75, weaponRRoll: -c * 0.90 + s * 1.15, thighLFwd: s * 0.38, kneeLBend: s * 0.30, cloakFlow: s * 0.50 };
+    p = {
+      lungeZ: -c * 0.14 + s * 0.38,
+      pelvisYaw: -c * 0.38 + s * 0.48,
+      spineYaw: -c * 0.45 + s * 0.58,
+      spinePitch: -c * 0.18 + s * 0.38,
+      armRFwd: c * 1.35 + s * 0.95,
+      armROut: c * 0.35 - s * 0.25,
+      elbowRBend: c * 0.32 - s * 0.35,
+      weaponRPitch: -c * 0.35 + s * 1.22,
+      weaponRRoll: -c * 0.45 + s * 0.35,
+      thighLFwd: s * 0.42,
+      kneeLBend: s * 0.34,
+      cloakFlow: s * 0.55
+    };
   } else if (atkId === 'A03') {
     const wave = Math.sin((f - 2) * 0.95) * (f >= 2 && f <= 12 ? 1 : 0);
     const active = f >= 2 && f <= 12 ? 1 : 0;
-    p = { lungeZ: active * 0.22, spineYaw: wave * 0.68, pelvisYaw: wave * 0.42, spinePitch: active * 0.26, armRFwd: active * 0.92 + Math.abs(wave) * 0.35, armROut: wave * 0.65, weaponRPitch: 0.65 + wave * 0.55, weaponRRoll: wave * 1.10, armLFwd: active * 0.45, thighLFwd: active * 0.35, kneeLBend: active * 0.32, cloakFlow: active * 0.48 };
+    p = {
+      lungeZ: active * 0.34,
+      spineYaw: wave * 0.68,
+      pelvisYaw: wave * 0.42,
+      spinePitch: active * 0.34,
+      armRFwd: active * 1.08 + Math.abs(wave) * 0.28,
+      armROut: wave * 0.65,
+      elbowRBend: -active * 0.32,
+      weaponRPitch: active * 1.15,
+      weaponRRoll: wave * 0.95,
+      armLFwd: active * 0.45,
+      thighLFwd: active * 0.38,
+      kneeLBend: active * 0.34,
+      cloakFlow: active * 0.52
+    };
   } else if (atkId === 'A04') {
     const w = [0, 0.35, 0.72, 0.96, 1.0, 0.88, -0.88, -1.0, -0.90, -0.68, -0.40, -0.20, -0.06, 0, 0, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
@@ -560,16 +608,78 @@ export function applyRoninAttackPose3D(rig, atkId, fi) {
   } else if (atkId === 'A05') {
     const burst = ((f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12)) ? 1.0 : 0.22;
     const dirSgn = (f >= 6 && f <= 8) ? -1 : 1;
-    p = { lungeZ: burst * 0.40, liftY: -burst * 0.18, spineYaw: dirSgn * burst * 0.74, pelvisYaw: dirSgn * burst * 0.52, spinePitch: burst * 0.48, armRFwd: burst * 1.05, armROut: dirSgn * burst * 0.72, weaponRPitch: 0.95, weaponRRoll: dirSgn * burst * 1.05, thighLFwd: burst * 0.54, kneeLBend: burst * 0.54, thighRFwd: -burst * 0.42, cloakFlow: burst * 0.82 };
+    p = {
+      lungeZ: burst * 0.46,
+      liftY: -burst * 0.18,
+      spineYaw: dirSgn * burst * 0.74,
+      pelvisYaw: dirSgn * burst * 0.52,
+      spinePitch: burst * 0.48,
+      armRFwd: burst * 1.14,
+      armROut: dirSgn * burst * 0.68,
+      elbowRBend: -burst * 0.35,
+      weaponRPitch: burst * 1.18,
+      weaponRRoll: dirSgn * burst * 0.98,
+      thighLFwd: burst * 0.54,
+      kneeLBend: burst * 0.54,
+      thighRFwd: -burst * 0.42,
+      cloakFlow: burst * 0.82
+    };
   } else if (atkId === 'A06') {
     const low = [0, 0.35, 0.72, 0.96, 1.0, 0.95, 0.88, 0.80, 0.62, 0.42, 0.22, 0.08, 0, 0, 0, 0][f];
     p = { liftY: -low * 0.18, lungeZ: low * 0.18, spinePitch: low * 0.44, spineYaw: -low * 0.38, armLFwd: low * 0.75, armLOut: low * 0.55, elbowLBend: 0.25, armRFwd: -low * 0.28, thighLFwd: low * 0.42, kneeLBend: low * 0.52, kneeRBend: low * 0.46 };
   } else {
     const draw = [0, 0.25, 0.50, 0.75, 0.92, 1.0, 1.0, 1.0, 1.0, 0.35, 0, 0, 0, 0, 0, 0][f];
     const rel = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.75, 1.0, 0.92, 0.72, 0.44, 0.18, 0][f];
-    p = { lungeZ: -draw * 0.10 + rel * 0.12, pelvisYaw: (draw + rel * 0.7) * -0.58, spineYaw: (draw + rel * 0.7) * -0.45, headYaw: (draw + rel * 0.7) * 0.92, armLFwd: (draw + rel * 0.8) * 1.38, armLOut: (draw + rel * 0.8) * 0.18, elbowLBend: 0.05, armRFwd: draw * 0.95 - rel * 0.35, armROut: draw * 0.65 + rel * 0.75, elbowRBend: draw * 1.35 + rel * 0.30, weaponRPitch: -0.90, thighLFwd: 0.28, kneeLBend: 0.26, thighRFwd: -0.24, cloakFlow: rel * 0.55 };
+    p = {
+      lungeZ: -draw * 0.10 + rel * 0.12,
+      pelvisYaw: (draw + rel * 0.7) * -0.58,
+      spineYaw: (draw + rel * 0.7) * -0.45,
+      headYaw: (draw + rel * 0.7) * 0.92,
+      armLFwd: (draw + rel * 0.8) * 1.15,
+      armLOut: (draw + rel * 0.8) * 0.24,
+      elbowLBend: -0.65 * (draw + rel * 0.8),
+      weaponLPitch: 1.32 * (draw + rel * 0.8),
+      armRFwd: draw * 0.95 - rel * 0.35,
+      armROut: draw * 0.65 + rel * 0.75,
+      elbowRBend: draw * 1.35 + rel * 0.30,
+      weaponRPitch: -0.90,
+      thighLFwd: 0.28,
+      kneeLBend: 0.26,
+      thighRFwd: -0.24,
+      cloakFlow: rel * 0.55
+    };
   }
   applyAnatomicalPose(rig, p);
+
+  // Dynamically lengthen Ronin's 3D sprite katana (1.85x lengthwise along blade axis!) when slashing with his sword,
+  // and hide his held katana on A07 (F03..F14) once he has sheathed it into his hip scabbard to draw his Yumi longbow!
+  if (rig.bones.weapon_R) {
+    if (atkId === 'A07' && f >= 3 && f <= 14) {
+      rig.bones.weapon_R.visible = false;
+      rig.bones.weapon_R.scale.set(1, 1, 1);
+    } else {
+      rig.bones.weapon_R.visible = true;
+      let bladeLenScale = 1.0;
+      let bladeWidthScale = 1.0;
+      if (atkId === 'A01' && f >= 5 && f <= 12) {
+        bladeLenScale = (f >= 6 && f <= 10) ? 1.88 : 1.48;
+        bladeWidthScale = (f >= 6 && f <= 10) ? 1.35 : 1.18;
+      } else if (atkId === 'A02' && f >= 5 && f <= 10) {
+        bladeLenScale = (f >= 6 && f <= 8) ? 1.82 : 1.42;
+        bladeWidthScale = 1.30;
+      } else if (atkId === 'A03' && f >= 2 && f <= 12) {
+        bladeLenScale = 1.80;
+        bladeWidthScale = 1.28;
+      } else if (atkId === 'A05' && f >= 2 && f <= 12) {
+        bladeLenScale = ((f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12)) ? 1.86 : 1.38;
+        bladeWidthScale = 1.32;
+      }
+      rig.bones.weapon_R.scale.set(bladeWidthScale, bladeLenScale, bladeWidthScale);
+    }
+  }
+  if (rig.yumiBow) {
+    rig.yumiBow.visible = (atkId === 'A07' && f >= 3 && f <= 14);
+  }
 }
 
 /* ============================================================================
@@ -688,9 +798,16 @@ export function createBrinebeard3DRig() {
   const hugeLo = [[0, 0.094], [0.35, 0.110], [0.80, 0.084], [1, 0.078]];
   bones.upper_arm_R.add(makePartMesh(createTaperedLimbGeo(hugeUp, 0.40, 9, 1.05, 1.10), BRINE_MATS.skin, 'BRINE_BICEP_R'));
   bones.forearm_R.add(makePartMesh(createTaperedLimbGeo(hugeLo, 0.36, 9, 1.08, 1.10), BRINE_MATS.skin, 'BRINE_FOREARM_R'));
-  const fistR = makePartMesh(new THREE.DodecahedronGeometry(0.114, 0), BRINE_MATS.iron, 'BRINE_IRON_FIST_R');
-  fistR.position.set(0, -0.05, 0.03);
+  const fistR = makePartMesh(new THREE.DodecahedronGeometry(0.122, 0), BRINE_MATS.iron, 'BRINE_IRON_FIST_R');
+  fistR.scale.set(1.06, 1.0, 1.16);
+  fistR.position.set(0, -0.055, 0.035);
   bones.hand_R.add(fistR);
+  const fistCuffR = makePartMesh(new THREE.CylinderGeometry(0.092, 0.102, 0.068, 8), BRINE_MATS.gold, 'BRINE_FIST_CUFF_R');
+  fistCuffR.position.set(0, 0.015, 0.01);
+  bones.hand_R.add(fistCuffR);
+  const fistKnucklesR = makePartMesh(new THREE.BoxGeometry(0.155, 0.064, 0.072), BRINE_MATS.gold, 'BRINE_FIST_KNUCKLES_R');
+  fistKnucklesR.position.set(0, -0.072, 0.118);
+  bones.hand_R.add(fistKnucklesR);
 
   bones.upper_arm_L.add(makePartMesh(createTaperedLimbGeo(hugeUp, 0.40, 9, 1.05, 1.10), BRINE_MATS.skin, 'BRINE_BICEP_L'));
   bones.forearm_L.add(makePartMesh(createTaperedLimbGeo(hugeLo, 0.36, 9, 1.08, 1.10), BRINE_MATS.skin, 'BRINE_FOREARM_L'));
@@ -748,9 +865,27 @@ export function applyBrinebeardAttackPose3D(rig, atkId, fi) {
   const f = Math.max(0, Math.min(15, Math.round(fi)));
   let p = {};
   if (atkId === 'A01') {
-    const w = [0, 0.35, 0.72, 0.95, 1.0, 0.92, -0.88, -1.0, -0.92, -0.72, -0.44, -0.22, -0.08, 0, 0, 0][f];
+    // True 3D Boss Sprite Power-Fist Uppercut:
+    // F01..F05 (c > 0): Deep brawler crouch with enlarged 3D Iron Gauntlet fist cocked low by his right hip!
+    // F06..F11 (s > 0): Explosive rising uppercut driving his right arm & expanded 3D sprite fist skyward above his head!
+    const w = [0, 0.35, 0.72, 0.95, 1.0, 0.92, -0.78, -1.0, -0.98, -0.82, -0.52, -0.24, -0.08, 0, 0, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
-    p = { lungeZ: -c * 0.18 + s * 0.42, liftY: -s * 0.10, pelvisYaw: -c * 0.45 + s * 0.56, spineYaw: -c * 0.52 + s * 0.66, spinePitch: -c * 0.12 + s * 0.34, armRFwd: -c * 0.58 + s * 1.48, armROut: c * 0.52 - s * 0.16, elbowRBend: c * 0.95, armLFwd: c * 0.42 - s * 0.42, thighLFwd: s * 0.48, kneeLBend: s * 0.44, thighRFwd: -s * 0.38, cloakFlow: s * 0.78 };
+    p = {
+      lungeZ: -c * 0.22 + s * 0.44,
+      liftY: -c * 0.26 + s * 0.22,
+      pelvisYaw: -c * 0.48 + s * 0.58,
+      spineYaw: -c * 0.56 + s * 0.68,
+      spinePitch: c * 0.28 - s * 0.26,
+      armRFwd: -c * 0.68 + s * 1.92,
+      armROut: c * 0.38 - s * 0.22,
+      elbowRBend: c * 0.45 + s * 0.62,
+      armLFwd: c * 0.45 - s * 0.48,
+      thighLFwd: c * 0.36 + s * 0.46,
+      kneeLBend: c * 0.68 + s * 0.24,
+      thighRFwd: c * 0.28 - s * 0.36,
+      kneeRBend: c * 0.64 + s * 0.18,
+      cloakFlow: s * 0.85
+    };
   } else if (atkId === 'A02') {
     const hurl = [0, 0.32, 0.68, 0.95, 1.0, 0.85, -0.92, -1.0, -0.88, -0.40, 0.45, 0.75, 0.52, 0.25, 0.08, 0][f];
     const back = Math.max(0, hurl), fwd = Math.max(0, -hurl);
@@ -760,9 +895,10 @@ export function applyBrinebeardAttackPose3D(rig, atkId, fi) {
     const up = Math.max(0, st), slam = Math.max(0, -st);
     p = { liftY: up * 0.16 - slam * 0.24, lungeZ: slam * 0.20, spinePitch: -up * 0.20 + slam * 0.48, armRFwd: up * 1.65 + slam * 0.42, armROut: up * 0.48 + slam * 0.28, armLFwd: up * 1.55 + slam * 0.42, armLOut: up * 0.48 + slam * 0.28, thighRFwd: up * 0.48 + slam * 0.32, kneeRBend: up * 0.65 + slam * 0.52, kneeLBend: slam * 0.48, cloakFlow: slam * 0.58 };
   } else if (atkId === 'A04') {
-    const spin = f >= 2 && f <= 12 ? 1.0 : 0.0;
-    const ang = ((f - 2) / 10) * Math.PI * 3.0;
-    p = { liftY: -spin * 0.08, pelvisYaw: spin * Math.sin(ang) * 0.62, spineYaw: spin * Math.cos(ang) * 0.72, spinePitch: spin * 0.18, armLFwd: spin * 0.85, armLOut: spin * 1.15, weaponLPitch: spin * 1.25, armRFwd: spin * 0.55, armROut: spin * 0.65, kneeLBend: spin * 0.32, kneeRBend: spin * 0.32, cloakFlow: spin * 0.72 };
+    const spin = f >= 3 && f <= 14 ? 1.0 : 0.0;
+    const pre = (f === 1 || f === 2) ? f * 0.45 : 0.0;
+    const ang = ((f - 3) / 11) * Math.PI * 3.0;
+    p = { liftY: -spin * 0.08, pelvisYaw: spin * Math.sin(ang) * 0.62 - pre * 0.30, spineYaw: spin * Math.cos(ang) * 0.72 - pre * 0.35, spinePitch: spin * 0.18, armLFwd: spin * 0.85 + pre * 0.70, armLOut: spin * 1.15 + pre * 0.35, weaponLPitch: spin * 1.25, armRFwd: spin * 0.55, armROut: spin * 0.65, kneeLBend: spin * 0.32, kneeRBend: spin * 0.32, cloakFlow: spin * 0.72 };
   } else if (atkId === 'A05') {
     const raise = [0, 0.35, 0.72, 0.96, 1.0, 1.0, 0.95, 0.82, 0.65, 0.45, 0.28, 0.14, 0, 0, 0, 0][f];
     const point = f >= 6 && f <= 11 ? 1.0 : 0.0;
@@ -777,6 +913,23 @@ export function applyBrinebeardAttackPose3D(rig, atkId, fi) {
     p = { lungeZ: -gather * 0.16 + heave * 0.38, liftY: -gather * 0.14 - heave * 0.08, spinePitch: -gather * 0.20 + heave * 0.42, armRFwd: gather * 0.72 + heave * 1.35, armROut: gather * 0.42 - heave * 0.18, elbowRBend: gather * 0.72, armLFwd: gather * 0.72 + heave * 1.35, armLOut: gather * 0.42 - heave * 0.18, elbowLBend: gather * 0.72, thighLFwd: heave * 0.44, kneeLBend: gather * 0.36 + heave * 0.42, kneeRBend: gather * 0.36, cloakFlow: heave * 0.80 };
   }
   applyAnatomicalPose(rig, p);
+
+  // A01: Expand Brinebeard's actual 3D Iron Gauntlet sprite fist for the rising uppercut!
+  if (rig.bones.hand_R) {
+    if (atkId === 'A01') {
+      const fScale = [1.0, 1.35, 1.65, 1.92, 2.10, 2.18, 2.30, 2.35, 2.25, 2.02, 1.72, 1.40, 1.16, 1.0, 1.0, 1.0][f];
+      rig.bones.hand_R.scale.setScalar(fScale);
+    } else {
+      rig.bones.hand_R.scale.setScalar(1.0);
+    }
+  }
+
+  // A02 & A04: Hide held 3D anchor in weapon_L whenever Brinebeard has thrown or is swinging it!
+  if (rig.bones.weapon_L) {
+    const anchorOutInA02 = (atkId === 'A02' && f >= 6 && f <= 13);
+    const anchorOutInA04 = (atkId === 'A04' && f >= 3 && f <= 14);
+    rig.bones.weapon_L.visible = !(anchorOutInA02 || anchorOutInA04);
+  }
 }
 
 /* ============================================================================

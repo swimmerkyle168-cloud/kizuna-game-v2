@@ -360,7 +360,7 @@ export function createHumanoidSkeleton(cfg = {}) {
 export function captureRestPose(rig) {
   const rest = {};
   for (const [k, b] of Object.entries(rig.bones)) {
-    rest[k] = { pos: b.position.clone(), rot: b.rotation.clone(), scale: b.scale.clone() };
+    rest[k] = { pos: b.position.clone(), rot: b.rotation.clone(), scale: b.scale.clone(), visible: b.visible };
   }
   rig.rest = rest;
 }
@@ -373,6 +373,7 @@ export function resetRigPose(rig) {
     b.position.copy(r.pos);
     b.rotation.copy(r.rot);
     b.scale.copy(r.scale);
+    b.visible = r.visible !== undefined ? r.visible : true;
   }
   rig.rootGroup.rotation.set(0, 0, 0);
   rig.rootGroup.position.set(0, 0, 0);

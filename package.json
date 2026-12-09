@@ -7,10 +7,17 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check sandbox/drive-sync.js",
-    "lint": "node --check server.js && node --check sandbox/drive-sync.js"
+    "build": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs",
+    "lint": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs",
+    "pipeline:run": "node scripts/run-handoff.mjs",
+    "pipeline:sync": "node scripts/run-handoff.mjs --sync-exports",
+    "pipeline:audit": "node scripts/run-handoff.mjs kizuna_pipeline.mjs audit",
+    "pipeline:test:moonhowl": "node scripts/run-handoff.mjs test_moonhowl_7_attacks_cold_review.mjs",
+    "pipeline:build:batch1": "node scripts/run-handoff.mjs build_all_3d_skeletal_bosses.mjs"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@types/three": "^0.187.0",
+    "express": "^4.21.2",
+    "three": "^0.187.0"
   }
 }

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>King Wobble — Phase A1 Isolated Asset &amp; Combat Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0e16;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      gap: 10px;
+    }
+    .banner {
+      width: 100%;
+      max-width: 1120px;
+      background: #141c2b;
+      border: 1px solid #2b3850;
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .banner h1 { font-size: 14px; color: #f8fafc; letter-spacing: 0.04em; }
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #422006;
+      color: #fcd34d;
+      border: 1px solid #92400e;
+    }
+    .controls {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #111827;
+      border: 1px solid #243044;
+      border-radius: 6px;
+      padding: 10px 12px;
+      align-items: center;
+    }
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-right: 10px;
+      border-right: 1px solid #243044;
+    }
+    .group:last-child { border-right: none; padding-right: 0; }
+    .group label { font-size: 11px; color: #94a3b8; margin-right: 2px; }
+    button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button:hover { background: #273549; color: #ffffff; }
+    button.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+    button.toggle-on {
+      background: #065f46;
+      color: #d1fae5;
+      border-color: #34d399;
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 1120px;
+      background: #0d131f;
+      border: 1px solid #243044;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+    }
+    .readout {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #243044;
+      border-radius: 6px;
+      padding: 8px 11px;
+      line-height: 1.45;
+    }
+    .card strong { color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>KING WOBBLE — PHASE A1 ISOLATED ASSET PREVIEW (2.5D CANVAS + LINA ASCII)</h1>
+    <span class="tag">TEMPORARY_NONAUTHORITATIVE_TEST_VALUES • ISOLATED PREVIEW ONLY</span>
+  </div>
+
+  <div class="controls">
+    <div class="group">
+      <label>SEQ:</label>
+      <button data-mode="IDLE" class="active">Idle</button>
+      <button data-mode="A03">A03 Hammer Throw</button>
+      <button data-mode="A06">A06 Three-Slam</button>
+      <button data-mode="A07">A07 Tomato Finale</button>
+    </div>
+    <div class="group">
+      <label>RENDER:</label>
+      <button data-render="ascii" class="active">ASCII (Lina)</button>
+      <button data-render="source">Source PNG</button>
+      <button data-render="split">Side-by-Side</button>
+    </div>
+    <div class="group">
+      <label>CHECK:</label>
+      <button id="btn-silhouette">Silhouette</button>
+      <button id="btn-sockets">Sockets</button>
+      <button id="btn-mirror">Face Left</button>
+      <button id="btn-play" class="toggle-on">Playing</button>
+      <button id="btn-step">Step</button>
+      <button id="btn-reset">Reset</button>
+    </div>
+    <div class="group">
+      <label>TELEGRAPH:</label>
+      <button data-tele="AUTO" class="active">Auto</button>
+      <button data-tele="TELEGRAPH">Warn</button>
+      <button data-tele="LOCKED">Locked</button>
+      <button data-tele="ACTIVE">Active</button>
+      <button data-tele="EXPIRED">Expired</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="arena" width="1120" height="540"></canvas>
+  </div>
+
+  <div class="readout">
+    <div class="card" id="info-frame"><strong>Frame:</strong> —</div>
+    <div class="card" id="info-sockets"><strong>Sockets:</strong> —</div>
+    <div class="card" id="info-controls">
+      <strong>Dodge Test:</strong> WASD / Arrow keys move the green test dodge ring (72px player scale benchmark). Spacebar toggles Pause.
+    </div>
+  </div>
+
+  <script src="../07_runtime_data/wobble_consts.js"></script>
+  <script>
+    (async function () {
+      const CONSTS = window.WOBBLE_REPAIR_CONSTS || {};
+      const pivots = await fetch('../07_runtime_data/wobble_pivots.json').then(r => r.json());
+
+      const canvas = document.getElementById('arena');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      // Lazy-load optional Source PNGs from repair folders
+      const imageCache = new Map();
+      function getSrcImg(relPath) {
+        if (!relPath) return null;
+        if (imageCache.has(relPath)) return imageCache.get(relPath);
+        const im = new Image();
+        im.src = '../' + relPath;
+        imageCache.set(relPath, im);
+        return im;
+      }
+
+      // Offscreen ASCII grid cache for 1990s Canvas2D zero-GC speed
+      const asciiCache = new WeakMap();
+      function getAsciiCanvas(dense, silhouetteOnly) {
+        const key = silhouetteOnly ? 'sil' : 'col';
+        let pair = asciiCache.get(dense);
+        if (!pair) { pair = {}; asciiCache.set(dense, pair); }
+        if (pair[key]) return pair[key];
+
+        const cellPx = 8;
+        const off = document.createElement('canvas');
+        off.width = dense.w * cellPx;
+        off.height = dense.h * cellPx;
+        const octx = off.getContext('2d');
+        octx.font = 'bold 7px ui-monospace, Consolas, monospace';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+
+        for (let gy = 0; gy < dense.h; gy++) {
+          for (let gx = 0; gx < dense.w; gx++) {
+            const idx = gy * dense.w + gx;
+            const ch = dense.g[idx];
+            if (!ch || ch === ' ') continue;
+            const px = gx * cellPx;
+            const py = gy * cellPx;
+            if (silhouetteOnly) {
+              octx.fillStyle = '#05070a';
+              octx.fillRect(px, py, cellPx, cellPx);
+            } else {
+              const hex = dense.c[idx] || '#ffffff';
+              const r = parseInt(hex.slice(1, 3), 16);
+              const g = parseInt(hex.slice(3, 5), 16);
+              const b = parseInt(hex.slice(5, 7), 16);
+              octx.fillStyle = `rgb(${Math.round(r * 0.42)},${Math.round(g * 0.42)},${Math.round(b * 0.42)})`;
+              octx.fillRect(px, py, cellPx, cellPx);
+              octx.fillStyle = hex;
+              octx.fillText(ch, px + cellPx * 0.5, py + cellPx * 0.54);
+            }
+          }
+        }
+        pair[key] = off;
+        return off;
+      }
+
+      // State
+      const state = {
+        mode: 'A07',
+        renderMode: 'ascii',
+        silhouette: false,
+        showSockets: true,
+        mirror: false,
+        playing: true,
+        teleOverride: 'AUTO',
+        stepIdx: 0,
+        elapsedMs: 0,
+        playerX: 830,
+        playerY: 360,
+        keys: {},
+      };
+
+      // Non-authoritative isolated preview timelines (strictly preview-only pacing)
+      const SEQUENCES = {
+        IDLE: [
+          { pivot: 'identity_authority', dense: 'DENSE_WOBBLE_IDENTITY', src: '01_identity/king_wobble_identity_authority.png', dur: 1000, label: 'IDLE AUTHORITY' }
+        ],
+        A03: [
+          { pivot: 'a03_01_intent', dense: 'DENSE_WOBBLE_A03_01_INTENT', src: '02_a03_hammer_throw/body/wobble_a03_01_intent.png', dur: 380, tele: 'TELEGRAPH', label: 'A03 01 INTENT BRACE' },
+          { pivot: 'a03_02_formation_load', dense: 'DENSE_WOBBLE_A03_02_FORMATION_LOAD', src: '02_a03_hammer_throw/body/wobble_a03_02_formation_load.png', dur: 420, tele: 'LOCKED', label: 'A03 02 FORMATION LOAD' },
+          { pivot: 'a03_03_release_throw', dense: 'DENSE_WOBBLE_A03_03_RELEASE_THROW', src: '02_a03_hammer_throw/body/wobble_a03_03_release_throw.png', dur: 320, tele: 'ACTIVE', spawnHammer: true, label: 'A03 03 RELEASE THROW [SPAWN]' },
+          { pivot: 'a03_04_unarmed_run_a', dense: 'DENSE_WOBBLE_A03_04_UNARMED_RUN_A', src: '02_a03_hammer_throw/body/wobble_a03_04_unarmed_run_a.png', dur: 260, tele: 'ACTIVE', bossShiftX: 90, label: 'A03 04 UNARMED RUN A' },
+          { pivot: 'a03_05_unarmed_run_b', dense: 'DENSE_WOBBLE_A03_05_UNARMED_RUN_B', src: '02_a03_hammer_throw/body/wobble_a03_05_UNARMED_RUN_B.png', dur: 260, tele: 'ACTIVE', bossShiftX: 195, label: 'A03 05 UNARMED RUN B' },
+          { pivot: 'a03_04_unarmed_run_a', dense: 'DENSE_WOBBLE_A03_04_UNARMED_RUN_A', src: '02_a03_hammer_throw/body/wobble_a03_04_unarmed_run_a.png', dur: 240, tele: 'ACTIVE', bossShiftX: 290, label: 'A03 05b UNARMED SURGE' },
+          { pivot: 'a03_06_catch_recovery', dense: 'DENSE_WOBBLE_A03_06_CATCH_RECOVERY', src: '02_a03_hammer_throw/body/wobble_a03_06_catch_recovery.png', dur: 650, tele: 'EXPIRED', bossShiftX: 330, label: 'A03 06 CATCH RECOVERY' },
+        ],
+        A06: [
+          { pivot: 'a06_01_hoist_windup', dense: 'DENSE_WOBBLE_A06_01_HOIST_WINDUP', src: '03_a06_three_slam/body/wobble_a06_01_hoist_windup.png', dur: 620, tele: 'TELEGRAPH', slamBeat: 0, label: 'A06 01 HOIST WINDUP' },
+          { pivot: 'a06_02_slam1_strike', dense: 'DENSE_WOBBLE_A06_02_SLAM1_STRIKE', src: '03_a06_three_slam/body/wobble_a06_02_slam1_strike.png', dur: 750, tele: 'ACTIVE', slamBeat: 1, showContact: true, label: 'A06 02 SLAM 1 (+0.0s, 2 CIRCLES)' },
+          { pivot: 'a06_03_rechamber_1', dense: 'DENSE_WOBBLE_A06_03_RECHAMBER_1', src: '03_a06_three_slam/body/wobble_a06_03_rechamber_1.png', dur: 750, tele: 'LOCKED', slamBeat: 1, label: 'A06 03 RECHAMBER (+0.75s)' },
+          { pivot: 'a06_04_slam2_strike', dense: 'DENSE_WOBBLE_A06_04_SLAM2_STRIKE', src: '03_a06_three_slam/body/wobble_a06_04_slam2_strike.png', dur: 750, tele: 'ACTIVE', slamBeat: 2, showContact: true, label: 'A06 04 SLAM 2 (+1.5s, 4 CIRCLES)' },
+          { pivot: 'a06_05_rechamber_2', dense: 'DENSE_WOBBLE_A06_05_RECHAMBER_2', src: '03_a06_three_slam/body/wobble_a06_05_rechamber_2.png', dur: 750, tele: 'LOCKED', slamBeat: 2, label: 'A06 05 PIVOT HOIST (+2.25s)' },
+          { pivot: 'a06_06_slam3_strike', dense: 'DENSE_WOBBLE_A06_06_SLAM3_STRIKE', src: '03_a06_three_slam/body/wobble_a06_06_slam3_strike.png', dur: 820, tele: 'ACTIVE', slamBeat: 3, showContact: true, label: 'A06 06 SLAM 3 (+3.0s, 6 CIRCLES)' },
+          { pivot: 'a06_07_recovery', dense: 'DENSE_WOBBLE_A06_07_RECOVERY', src: '03_a06_three_slam/body/wobble_a06_07_recovery.png', dur: 900, tele: 'EXPIRED', slamBeat: 3, label: 'A06 07 RECOVERY (CIRCLES FADE)' },
+        ],
+        A07: [
+          { pivot: 'a07_01_idle_brace', dense: 'DENSE_WOBBLE_A07_01_IDLE_BRACE', src: '04_a07_tomato_finale/body/wobble_a07_01_idle_brace.png', dur: 360, tele: 'TELEGRAPH', label: 'A07 01 IDLE BRACE' },
+          { pivot: 'a07_02_produce_tomato', dense: 'DENSE_WOBBLE_A07_02_PRODUCE_TOMATO', src: '04_a07_tomato_finale/body/wobble_a07_02_produce_tomato.png', dur: 380, tele: 'TELEGRAPH', heldTomato: [374, 106], label: 'A07 02 PRODUCE TOMATO' },
+          { pivot: 'a07_03_toss_up', dense: 'DENSE_WOBBLE_A07_03_TOSS_UP', src: '04_a07_tomato_finale/body/wobble_a07_03_toss_up.png', dur: 340, tele: 'TELEGRAPH', heldTomato: [378, 52], label: 'A07 03 TOSS UP' },
+          { pivot: 'a07_04_batting_coil_start', dense: 'DENSE_WOBBLE_A07_04_BATTING_COIL_START', src: '04_a07_tomato_finale/body/wobble_a07_04_batting_coil_start.png', dur: 360, tele: 'LOCKED', heldTomato: [376, 124], label: 'A07 04 COIL START' },
+          { pivot: 'a07_05_strike_zone_load', dense: 'DENSE_WOBBLE_A07_05_STRIKE_ZONE_LOAD', src: '04_a07_tomato_finale/body/wobble_a07_05_strike_zone_load.png', dur: 380, tele: 'LOCKED', heldTomato: [382, 206], label: 'A07 05 STRIKE ZONE LOAD' },
+          { pivot: 'a07_06_swing_accel', dense: 'DENSE_WOBBLE_A07_06_SWING_ACCEL', src: '04_a07_tomato_finale/body/wobble_a07_06_swing_accel.png', dur: 280, tele: 'LOCKED', heldTomato: [412, 218], label: 'A07 06 SWING ACCEL' },
+          { pivot: 'a07_07_bat_tomato_contact', dense: 'DENSE_WOBBLE_A07_07_BAT_TOMATO_CONTACT', src: '04_a07_tomato_finale/body/wobble_a07_07_bat_tomato_contact.png', dur: 280, tele: 'ACTIVE', spawnTomato: true, label: 'A07 07 BAT CONTACT [SPAWN TOMATO]' },
+          { pivot: 'a07_08_launch_release', dense: 'DENSE_WOBBLE_A07_08_LAUNCH_RELEASE', src: '04_a07_tomato_finale/body/wobble_a07_08_launch_release.png', dur: 340, tele: 'ACTIVE', label: 'A07 08 LAUNCH RELEASE' },
+          { pivot: 'a07_09_follow_through', dense: 'DENSE_WOBBLE_A07_09_FOLLOW_THROUGH', src: '04_a07_tomato_finale/body/wobble_a07_09_follow_through.png', dur: 420, tele: 'ACTIVE', label: 'A07 09 FOLLOW THROUGH' },
+          { pivot: 'a07_10_recovery', dense: 'DENSE_WOBBLE_A07_10_RECOVERY', src: '04_a07_tomato_finale/body/wobble_a07_10_recovery.png', dur: 700, tele: 'EXPIRED', label: 'A07 10 RECOVERY' },
+        ],
+      };
+
+      // Projectile & FX transient runtime state
+      let projectiles = [];
+      let impacts = [];
+      let lastStepTrigger = -1;
+
+      function resetRuntime() {
+        state.stepIdx = 0;
+        state.elapsedMs = 0;
+        projectiles = [];
+        impacts = [];
+        lastStepTrigger = -1;
+      }
+
+      // Draw floor-plane geometric telegraphs directly from crisp procedural vectors + optional sprite
+      const TELE_COLORS = {
+        TELEGRAPH: { stroke: '#ff9e2c', fill: 'rgba(255,140,30,0.20)', inner: '#ffe07d' },
+        LOCKED:    { stroke: '#ff3b30', fill: 'rgba(255,59,48,0.34)', inner: '#ffd166' },
+        ACTIVE:    { stroke: '#ff1e42', fill: 'rgba(255,30,66,0.50)', inner: '#ffffff' },
+        EXPIRED:   { stroke: '#7a869a', fill: 'rgba(122,134,154,0.12)', inner: '#9aa5b5' },
+      };
+
+      function drawArenaFloor(bossX, groundY, curFrame, teleState) {
+        const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        g.addColorStop(0, '#0b101b');
+        g.addColorStop(0.52, '#131b2b');
+        g.addColorStop(1, '#1a2334');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Perspective grid lines (zero text!)
+        ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+        ctx.lineWidth = 1;
+        for (let y = 240; y < canvas.height; y += 36) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+        for (let x = 40; x < canvas.width; x += 80) {
+          ctx.beginPath(); ctx.moveTo(x, 240); ctx.lineTo(x + (x - 560) * 0.25, canvas.height); ctx.stroke();
+        }
+
+        const dir = state.mirror ? -1 : 1;
+        const st = TELE_COLORS[teleState] || TELE_COLORS.TELEGRAPH;
+
+        if (state.mode === 'A03') {
+          const xStart = bossX + dir * 20;
+          const xEnd = bossX + dir * 480;
+          const left = Math.min(xStart, xEnd), right = Math.max(xStart, xEnd);
+          ctx.fillStyle = st.fill;
+          ctx.strokeStyle = st.stroke;
+          ctx.lineWidth = teleState === 'ACTIVE' ? 3 : 2;
+          ctx.beginPath();
+          ctx.roundRect(left, groundY - 46, right - left, 92, 22);
+          ctx.fill(); ctx.stroke();
+
+          ctx.strokeStyle = st.inner;
+          ctx.beginPath();
+          ctx.moveTo(xStart, groundY);
+          ctx.lineTo(xEnd, groundY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.ellipse(xEnd, groundY, 34, 18, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        } else if (state.mode === 'A06') {
+          const pairs = [
+            { beat: 1, xOff: 120, yOff: -56 },
+            { beat: 1, xOff: 120, yOff: 56 },
+            { beat: 2, xOff: 235, yOff: -68 },
+            { beat: 2, xOff: 235, yOff: 68 },
+            { beat: 3, xOff: 345, yOff: -48 },
+            { beat: 3, xOff: 345, yOff: 48 },
+          ];
+          const curBeat = curFrame.slamBeat || 0;
+          for (const c of pairs) {
+            const visible = state.teleOverride !== 'AUTO' || c.beat <= curBeat || curBeat === 0;
+            if (!visible) continue;
+            const isFresh = state.teleOverride === 'AUTO' && c.beat === curBeat;
+            const col = isFresh ? TELE_COLORS.ACTIVE : st;
+            ctx.fillStyle = col.fill;
+            ctx.strokeStyle = col.stroke;
+            ctx.lineWidth = isFresh ? 3 : 2;
+            ctx.beginPath();
+            ctx.ellipse(bossX + dir * c.xOff, groundY + c.yOff * 0.55, 58, 28, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          }
+        } else if (state.mode === 'A07') {
+          const originX = bossX + dir * 92;
+          const endX = originX + dir * 560;
+          const left = Math.min(originX, endX), right = Math.max(originX, endX);
+          const pal = {
+            TELEGRAPH: { stroke: '#d946ef', fill: 'rgba(168,85,247,0.22)', inner: '#f5d0fe' },
+            LOCKED:    { stroke: '#ec4899', fill: 'rgba(236,72,153,0.36)', inner: '#fbcfe8' },
+            ACTIVE:    { stroke: '#ff1e56', fill: 'rgba(225,29,72,0.52)', inner: '#ffffff' },
+            EXPIRED:   { stroke: '#7a869a', fill: 'rgba(122,134,154,0.12)', inner: '#9aa5b5' },
+          }[teleState] || TELE_COLORS.TELEGRAPH;
+
+          ctx.fillStyle = pal.fill;
+          ctx.strokeStyle = pal.stroke;
+          ctx.lineWidth = teleState === 'ACTIVE' ? 3 : 2;
+          ctx.beginPath();
+          ctx.roundRect(left, groundY - 26, right - left, 52, 16);
+          ctx.fill(); ctx.stroke();
+
+          ctx.strokeStyle = pal.inner;
+          ctx.beginPath();
+          ctx.moveTo(originX, groundY);
+          ctx.lineTo(endX, groundY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.ellipse(originX, groundY, 24, 14, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
+      }
+
+      // Unified renderer for ASCII or PNG anchored strictly on groundAnchor
+      function drawCharacter(denseKey, srcPath, pivotKey, worldX, groundY, drawType) {
+        const sock = pivots.frames[pivotKey];
+        const drawScale = 230 / 512; // ~186px visible height matching 2.58x Sev (72px)
+        const boxSize = 512 * drawScale;
+        const gAnchor = sock ? sock.groundAnchor : [256, 482];
+        const ax = state.mirror ? (511 - gAnchor[0]) : gAnchor[0];
+        const ay = gAnchor[1];
+
+        const topLeftX = worldX - ax * drawScale;
+        const topLeftY = groundY - ay * drawScale;
+
+        // Ground drop shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(worldX, groundY + 4, 62, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (drawType === 'ascii') {
+          const d = CONSTS[denseKey];
+          if (d) {
+            const off = getAsciiCanvas(d, state.silhouette);
+            ctx.save();
+            if (state.mirror) {
+              ctx.translate(topLeftX + boxSize, topLeftY);
+              ctx.scale(-1, 1);
+              ctx.drawImage(off, 0, 0, boxSize, boxSize);
+            } else {
+              ctx.drawImage(off, topLeftX, topLeftY, boxSize, boxSize);
+            }
+            ctx.restore();
+          }
+        } else {
+          const im = getSrcImg(srcPath);
+          if (im && im.complete && im.naturalWidth > 0) {
+            ctx.save();
+            if (state.mirror) {
+              ctx.translate(topLeftX + boxSize, topLeftY);
+              ctx.scale(-1, 1);
+              ctx.drawImage(im, 0, 0, boxSize, boxSize);
+            } else {
+              ctx.drawImage(im, topLeftX, topLeftY, boxSize, boxSize);
+            }
+            ctx.restore();
+          }
+        }
+
+        if (state.showSockets && sock) {
+          const pts = [
+            ['groundAnchor', '#22c55e', 'G'],
+            ['bodyRoot', '#38bdf8', 'B'],
+            ['crownTop', '#facc15', 'C'],
+            ['leftHand', '#fb7185', 'LH'],
+            ['rightHand', '#f43f5e', 'RH'],
+            ['malletGrip', '#f97316', 'MG'],
+            ['malletBarrelSocket', '#eab308', 'MB'],
+            ['tomatoStrikePoint', '#c026d3', 'TS'],
+            ['contactPoint', '#ef4444', 'CP'],
+          ];
+          for (const [k, col, tag] of pts) {
+            const pt = sock[k];
+            if (!pt) continue;
+            const px = topLeftX + (state.mirror ? (511 - pt[0]) : pt[0]) * drawScale;
+            const py = topLeftY + pt[1] * drawScale;
+            ctx.fillStyle = col;
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(tag, px + 6, py - 2);
+          }
+        }
+        return { topLeftX, topLeftY, drawScale, sock };
+      }
+
+      function drawSmallSprite(denseKey, srcPath, cx, cy, sizePx, drawType, flipX) {
+        if (drawType === 'ascii') {
+          const d = CONSTS[denseKey];
+          if (!d) return;
+          const off = getAsciiCanvas(d, state.silhouette);
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (flipX) ctx.scale(-1, 1);
+          ctx.drawImage(off, -sizePx / 2, -sizePx / 2, sizePx, sizePx);
+          ctx.restore();
+        } else {
+          const im = getSrcImg(srcPath);
+          if (im && im.complete && im.naturalWidth > 0) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            if (flipX) ctx.scale(-1, 1);
+            ctx.drawImage(im, -sizePx / 2, -sizePx / 2, sizePx, sizePx);
+            ctx.restore();
+          }
+        }
+      }
+
+      let prevTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(50, now - prevTime);
+        prevTime = now;
+
+        // Player test dodge marker movement (Sev 72px scale benchmark)
+        const pSpd = 0.28 * dt;
+        if (state.keys['ArrowLeft'] || state.keys['KeyA']) state.playerX -= pSpd;
+        if (state.keys['ArrowRight'] || state.keys['KeyD']) state.playerX += pSpd;
+        if (state.keys['ArrowUp'] || state.keys['KeyW']) state.playerY -= pSpd;
+        if (state.keys['ArrowDown'] || state.keys['KeyS']) state.playerY += pSpd;
+        state.playerX = Math.max(40, Math.min(canvas.width - 40, state.playerX));
+        state.playerY = Math.max(250, Math.min(canvas.height - 30, state.playerY));
+
+        const seq = SEQUENCES[state.mode];
+        if (state.playing) {
+          state.elapsedMs += dt;
+          const curDur = seq[state.stepIdx].dur;
+          if (state.elapsedMs >= curDur) {
+            state.elapsedMs -= curDur;
+            state.stepIdx = (state.stepIdx + 1) % seq.length;
+            if (state.stepIdx === 0) lastStepTrigger = -1;
+          }
+        }
+
+        const cur = seq[state.stepIdx];
+        const baseBossX = state.mirror ? 780 : 280;
+        const dir = state.mirror ? -1 : 1;
+        const bossX = baseBossX + (cur.bossShiftX || 0) * dir;
+        const groundY = 360;
+        const teleState = state.teleOverride === 'AUTO' ? (cur.tele || 'TELEGRAPH') : state.teleOverride;
+
+        // Spawn authentic projectile strictly at causal frame!
+        if (lastStepTrigger !== state.stepIdx) {
+          lastStepTrigger = state.stepIdx;
+          if (cur.spawnHammer) {
+            projectiles.push({
+              kind: 'hammer',
+              x: bossX + dir * 75,
+              y: groundY - 96,
+              vx: dir * 0.56,
+              ttl: 720,
+              age: 0,
+            });
+          }
+          if (cur.spawnTomato) {
+            projectiles.push({
+              kind: 'tomato',
+              x: bossX + dir * 92,
+              y: groundY - 102,
+              vx: dir * 0.85,
+              ttl: 720,
+              age: 0,
+            });
+            impacts.push({ kind: 'flash', x: bossX + dir * 92, y: groundY - 102, ttl: 190, age: 0 });
+          }
+          if (cur.showContact) {
+            impacts.push({ kind: 'a06', x: bossX + dir * 56, y: groundY - 10, ttl: 420, age: 0 });
+          }
+        }
+
+        // Update projectiles & impacts
+        projectiles = projectiles.filter(p => {
+          p.age += dt;
+          p.x += p.vx * dt;
+          if (p.age >= p.ttl) {
+            if (p.kind === 'hammer') impacts.push({ kind: 'a03', x: p.x, y: groundY - 22, ttl: 550, age: 0 });
+            if (p.kind === 'tomato') {
+              impacts.push({ kind: 'a07_burst', x: p.x, y: groundY - 40, ttl: 420, age: 0 });
+              impacts.push({ kind: 'a07_splat', x: p.x, y: groundY + 6, ttl: 1200, age: 0 });
+            }
+            return false;
+          }
+          return true;
+        });
+        impacts = impacts.filter(im => { im.age += dt; return im.age < im.ttl; });
+
+        drawArenaFloor(baseBossX, groundY, cur, teleState);
+
+        // Render helper
+        const activeDrawType = state.renderMode === 'source' ? 'source' : 'ascii';
+        drawCharacter(cur.dense, cur.src, cur.pivot, bossX, groundY, activeDrawType);
+
+        if (state.renderMode === 'split') {
+          drawCharacter(cur.dense, cur.src, cur.pivot, bossX + 520 * (state.mirror ? -1 : 1), groundY, 'source');
+        }
+
+        // Held tomato during toss/coil before launch
+        if (cur.heldTomato) {
+          const scale = 230 / 512;
+          const sock = pivots.frames[cur.pivot];
+          const gx = state.mirror ? (511 - sock.groundAnchor[0]) : sock.groundAnchor[0];
+          const tx = state.mirror ? (511 - cur.heldTomato[0]) : cur.heldTomato[0];
+          const px = bossX + (tx - gx) * scale;
+          const py = groundY + (cur.heldTomato[1] - sock.groundAnchor[1]) * scale;
+          drawSmallSprite('DENSE_WOBBLE_A07_TOMATO_IDLE', '04_a07_tomato_finale/projectile/wobble_a07_tomato_idle_toss.png', px, py, 34, activeDrawType, state.mirror);
+        }
+
+        // Active flying projectiles
+        for (const p of projectiles) {
+          if (p.kind === 'hammer') {
+            const fIdx = Math.floor(p.age / 70) % 4 + 1;
+            drawSmallSprite(`DENSE_WOBBLE_A03_PROJ_SPIN_0${fIdx}`, `02_a03_hammer_throw/projectile/wobble_a03_proj_spin_0${fIdx}.png`, p.x, p.y, 82, activeDrawType, state.mirror);
+          } else if (p.kind === 'tomato') {
+            drawSmallSprite('DENSE_WOBBLE_A07_TOMATO_TRAIL', '04_a07_tomato_finale/projectile/wobble_a07_tomato_trail.png', p.x - dir * 28, p.y, 72, activeDrawType, state.mirror);
+            const tf = (Math.floor(p.age / 80) % 2) + 1;
+            drawSmallSprite(`DENSE_WOBBLE_A07_TOMATO_PROJ_0${tf}`, `04_a07_tomato_finale/projectile/wobble_a07_tomato_batted_flight_0${tf}.png`, p.x, p.y, 68, activeDrawType, state.mirror);
+          }
+        }
+
+        // Impacts
+        for (const im of impacts) {
+          if (im.kind === 'flash') {
+            drawSmallSprite('DENSE_WOBBLE_A07_CONTACT_FLASH', '04_a07_tomato_finale/projectile/wobble_a07_bat_tomato_contact_flash.png', im.x, im.y, 74, activeDrawType, state.mirror);
+          } else if (im.kind === 'a03') {
+            const useImpact = im.age > 210;
+            drawSmallSprite(useImpact ? 'DENSE_WOBBLE_A03_IMPACT' : 'DENSE_WOBBLE_A03_CONTACT', useImpact ? '02_a03_hammer_throw/impact/wobble_a03_impact_debris_shock.png' : '02_a03_hammer_throw/impact/wobble_a03_contact_wood_iron.png', im.x, im.y, 128, activeDrawType, state.mirror);
+          } else if (im.kind === 'a06') {
+            const useDebris = im.age > 180;
+            drawSmallSprite(useDebris ? 'DENSE_WOBBLE_A06_IMPACT' : 'DENSE_WOBBLE_A06_CONTACT', useDebris ? '03_a06_three_slam/impact/wobble_a06_impact_crackle_debris.png' : '03_a06_three_slam/impact/wobble_a06_contact_slam.png', im.x, im.y, 118, activeDrawType, state.mirror);
+          } else if (im.kind === 'a07_burst') {
+            drawSmallSprite('DENSE_WOBBLE_A07_PULP_BURST', '04_a07_tomato_finale/impact/wobble_a07_contact_pulp_burst.png', im.x, im.y, 140, activeDrawType, state.mirror);
+          } else if (im.kind === 'a07_splat') {
+            drawSmallSprite('DENSE_WOBBLE_A07_SPLAT_RESULT', '04_a07_tomato_finale/impact/wobble_a07_result_bruise_splat.png', im.x, im.y, 118, activeDrawType, state.mirror);
+          }
+        }
+
+        // Player test dodge marker (72px height benchmark vs 186px Wobble = 2.58x)
+        ctx.fillStyle = 'rgba(16,185,129,0.28)';
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(state.playerX, state.playerY, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(state.playerX - 10, state.playerY - 72, 20, 72);
+
+        // UI telemetry panel update
+        const sock = pivots.frames[cur.pivot];
+        document.getElementById('info-frame').innerHTML =
+          `<strong>Step ${state.stepIdx + 1}/${seq.length}:</strong> ${cur.label}<br/><strong>Telegraph:</strong> ${teleState} • <strong>Scale:</strong> 186px vs 72px Sev (2.58x)`;
+        document.getElementById('info-sockets').innerHTML = sock
+          ? `<strong>ground:</strong> [${sock.groundAnchor}] • <strong>malletGrip:</strong> ${sock.malletGrip ? `[${sock.malletGrip}]` : 'null (unarmed)'} • <strong>tomatoStrike:</strong> ${sock.tomatoStrikePoint ? `[${sock.tomatoStrikePoint}]` : 'null'}`
+          : '<strong>Sockets:</strong> —';
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // UI wiring
+      document.querySelectorAll('[data-mode]').forEach(btn => btn.onclick = () => {
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        resetRuntime();
+      });
+      document.querySelectorAll('[data-render]').forEach(btn => btn.onclick = () => {
+        document.querySelectorAll('[data-render]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.renderMode = btn.dataset.render;
+      });
+      document.querySelectorAll('[data-tele]').forEach(btn => btn.onclick = () => {
+        document.querySelectorAll('[data-tele]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.teleOverride = btn.dataset.tele;
+      });
+      document.getElementById('btn-silhouette').onclick = e => {
+        state.silhouette = !state.silhouette;
+        e.target.classList.toggle('toggle-on', state.silhouette);
+      };
+      document.getElementById('btn-sockets').onclick = e => {
+        state.showSockets = !state.showSockets;
+        e.target.classList.toggle('toggle-on', state.showSockets);
+      };
+      document.getElementById('btn-sockets').classList.toggle('toggle-on', state.showSockets);
+      document.getElementById('btn-mirror').onclick = e => {
+        state.mirror = !state.mirror;
+        e.target.classList.toggle('toggle-on', state.mirror);
+      };
+      document.getElementById('btn-play').onclick = e => {
+        state.playing = !state.playing;
+        e.target.textContent = state.playing ? 'Playing' : 'Paused';
+        e.target.classList.toggle('toggle-on', state.playing);
+      };
+      document.getElementById('btn-step').onclick = () => {
+        state.playing = false;
+        const pBtn = document.getElementById('btn-play');
+        pBtn.textContent = 'Paused';
+        pBtn.classList.remove('toggle-on');
+        const seq = SEQUENCES[state.mode];
+        state.stepIdx = (state.stepIdx + 1) % seq.length;
+        state.elapsedMs = 0;
+        lastStepTrigger = -1;
+      };
+      document.getElementById('btn-reset').onclick = resetRuntime;
+      window.addEventListener('keydown', e => {
+        state.keys[e.code] = true;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          document.getElementById('btn-play').click();
+        }
+      });
+      window.addEventListener('keyup', e => { state.keys[e.code] = false; });
+    })();
+  </script>
+</body>
+</html>

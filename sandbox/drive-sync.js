@@ -9,6 +9,14 @@ import {
 
 const SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
 const BATCH_SIZE = 100;
+const PROTECTED_PATHS = new Set([
+  'server.js',
+  'server.ts',
+  'package.json',
+  'package-lock.json',
+  'firebase-applet-config.json',
+  '.gitignore',
+]);
 
 let auth = null;
 let provider = null;
@@ -44,6 +52,34 @@ function setAuthUi(signedIn, userEmail = '') {
   if (controlsBox) controlsBox.style.display = signedIn ? 'flex' : 'none';
 }
 
+function escapeDriveQuery(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function normalizeRelativePath(relPath) {
+  if (typeof relPath !== 'string') return null;
+  const cleaned = relPath.replace(/\\/g, '/').replace(/^\/+/, '').trim();
+  if (!cleaned || cleaned.includes('\0')) return null;
+  const segments = cleaned.split('/').filter(Boolean);
+  if (segments.length === 0) return null;
+  for (const seg of segments) {
+    if (seg === '.' || seg === '..') return null;
+  }
+  const normalized = segments.join('/');
+  const lower = normalized.toLowerCase();
+  if (
+    PROTECTED_PATHS.has(lower) ||
+    lower.startsWith('.env') ||
+    lower.startsWith('.git/') ||
+    lower === '.git' ||
+    lower.startsWith('node_modules/') ||
+    lower === 'node_modules'
+  ) {
+    return null;
+  }
+  return normalized;
+}
+
 async function ensureFirebaseAuth() {
   if (auth && provider) return;
   const res = await fetch('/api/firebase-config', { cache: 'no-store' });
@@ -57,6 +93,7 @@ async function ensureFirebaseAuth() {
   for (const scope of SCOPES) {
     provider.addScope(scope);
   }
+  provider.setCustomParameters({ prompt: 'consent' });
 
   onAuthStateChanged(auth, (user) => {
     if (user && cachedAccessToken) {
@@ -66,6 +103,27 @@ async function ensureFirebaseAuth() {
       setAuthUi(false);
     }
   });
+}
+
+async function driveFetchJson(url) {
+  if (!cachedAccessToken) {
+    setAuthUi(false);
+    throw new Error('Please sign in with Google first.');
+  }
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${cachedAccessToken}` },
+  });
+  if (res.status === 401) {
+    cachedAccessToken = null;
+    setAuthUi(false);
+    throw new Error('Google Drive session expired. Please sign in with Google again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const apiMsg = data?.error?.message || `Google Drive request failed (${res.status})`;
+    throw new Error(apiMsg);
+  }
+  return data;
 }
 
 async function handleGoogleSignIn() {
@@ -80,8 +138,11 @@ async function handleGoogleSignIn() {
     }
     cachedAccessToken = credential.accessToken;
     setAuthUi(true, result.user?.email || result.user?.displayName || 'Google User');
-    setStatus('Connected to Google Drive. Searching for "kizuna 2" folder...', 'ok');
-    await findKizunaFolder();
+    setStatus('Connected to Google Drive. Searching for your Kizuna folder...', 'ok');
+    const found = await findKizunaFolder();
+    if (found) {
+      await scanSelectedFolder();
+    }
   } catch (err) {
     console.error('Google sign-in error:', err);
     setStatus(err?.message || 'Sign-in failed.', 'error');
@@ -106,45 +167,49 @@ async function handleGoogleSignOut() {
   }
 }
 
-async function apiPost(url, body) {
-  if (!cachedAccessToken) {
-    setAuthUi(false);
-    throw new Error('Please sign in with Google first.');
-  }
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${cachedAccessToken}`,
-    },
-    body: JSON.stringify(body),
+async function searchFoldersByName(query) {
+  const q = `mimeType = 'application/vnd.google-apps.folder' and trashed = false and name contains '${escapeDriveQuery(query)}'`;
+  const params = new URLSearchParams({
+    q,
+    fields: 'files(id,name,modifiedTime,driveId)',
+    pageSize: '50',
+    supportsAllDrives: 'true',
+    includeItemsFromAllDrives: 'true',
+    orderBy: 'modifiedTime desc',
   });
-  if (res.status === 401) {
-    cachedAccessToken = null;
-    setAuthUi(false);
-    throw new Error('Google Drive session expired. Please sign in with Google again.');
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
-  }
-  return data;
+  const data = await driveFetchJson(`https://www.googleapis.com/drive/v3/files?${params.toString()}`);
+  const folders = Array.isArray(data.files) ? data.files : [];
+  const targetLower = query.toLowerCase();
+  folders.sort((a, b) => {
+    const aExact = (a.name || '').toLowerCase() === targetLower ? 1 : 0;
+    const bExact = (b.name || '').toLowerCase() === targetLower ? 1 : 0;
+    return bExact - aExact;
+  });
+  return folders;
 }
 
-async function findKizunaFolder() {
+async function findKizunaFolder(autoFallback = true) {
   const queryInput = el('txtDriveFolderQuery');
   const query = (queryInput?.value || 'kizuna 2').trim();
   setStatus(`Searching Google Drive for "${query}"...`);
-  const data = await apiPost('/api/drive/find-folder', { query });
-  const folders = data.folders || [];
+  let folders = await searchFoldersByName(query);
+
+  if (folders.length === 0 && autoFallback && query.toLowerCase() !== 'kizuna') {
+    setStatus(`No "${query}" folder found; searching for "kizuna"...`);
+    folders = await searchFoldersByName('kizuna');
+    if (folders.length > 0 && queryInput) {
+      queryInput.value = 'kizuna';
+    }
+  }
+
   const sel = el('selDriveFolder');
-  if (!sel) return;
+  if (!sel) return false;
   sel.innerHTML = '';
 
   if (folders.length === 0) {
     activeFolderId = null;
-    setStatus(`No folders matching "${query}" found in Google Drive.`, 'error');
-    return;
+    setStatus(`No folders matching "${query}" found in Google Drive. Try typing the exact folder name.`, 'error');
+    return false;
   }
 
   for (const f of folders) {
@@ -154,7 +219,17 @@ async function findKizunaFolder() {
     sel.appendChild(opt);
   }
   activeFolderId = folders[0].id;
-  setStatus(`Found ${folders.length} matching folder(s). Click "Scan Missing Files" to compare against workspace.`, 'ok');
+  setStatus(`Found ${folders.length} matching folder(s). Scanning "${folders[0].name}"...`, 'ok');
+  return true;
+}
+
+async function fetchLocalWorkspaceFileSet() {
+  const res = await fetch('/api/workspace/files', { cache: 'no-store' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Failed to read local workspace files (${res.status})`);
+  }
+  return new Set(Array.isArray(data.files) ? data.files : []);
 }
 
 async function scanSelectedFolder() {
@@ -169,15 +244,77 @@ async function scanSelectedFolder() {
   const dlBtn = el('btnDriveDownloadMissing');
   if (dlBtn) dlBtn.disabled = true;
 
-  setStatus('Scanning folder recursively in Google Drive (100 entries/page)...');
-  const data = await apiPost('/api/drive/scan-folder', { folderId });
-  scannedMissingFiles = data.missingFiles || [];
-  const total = data.totalRemoteFiles || 0;
-  const existing = data.existingCount || 0;
+  setStatus('Loading local workspace file list and scanning Google Drive folder...');
+  const localFiles = await fetchLocalWorkspaceFileSet();
 
+  const queue = [{ id: folderId, prefix: '' }];
+  const visitedFolders = new Set([folderId]);
+  const missingFiles = [];
+  let totalRemoteFiles = 0;
+  let existingCount = 0;
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    let pageToken = '';
+
+    do {
+      const params = new URLSearchParams({
+        q: `'${escapeDriveQuery(current.id)}' in parents and trashed = false`,
+        fields: 'nextPageToken,files(id,name,mimeType,size)',
+        pageSize: '100',
+        supportsAllDrives: 'true',
+        includeItemsFromAllDrives: 'true',
+      });
+      if (pageToken) params.set('pageToken', pageToken);
+
+      const data = await driveFetchJson(`https://www.googleapis.com/drive/v3/files?${params.toString()}`);
+      const items = Array.isArray(data.files) ? data.files : [];
+
+      for (const item of items) {
+        const name = typeof item.name === 'string' ? item.name.trim() : '';
+        if (!name || name === '.' || name === '..' || name.includes('/') || name.includes('\\') || name.includes('\0')) {
+          continue;
+        }
+
+        if (item.mimeType === 'application/vnd.google-apps.folder') {
+          if (!visitedFolders.has(item.id)) {
+            visitedFolders.add(item.id);
+            const nextPrefix = current.prefix ? `${current.prefix}/${name}` : name;
+            queue.push({ id: item.id, prefix: nextPrefix });
+          }
+          continue;
+        }
+
+        if (typeof item.mimeType === 'string' && item.mimeType.startsWith('application/vnd.google-apps.')) {
+          continue;
+        }
+
+        const relPath = normalizeRelativePath(current.prefix ? `${current.prefix}/${name}` : name);
+        if (!relPath) continue;
+
+        totalRemoteFiles++;
+        if (localFiles.has(relPath)) {
+          existingCount++;
+        } else {
+          missingFiles.push({
+            id: item.id,
+            name,
+            relativePath: relPath,
+            mimeType: item.mimeType || 'application/octet-stream',
+            size: Number(item.size || 0),
+          });
+        }
+      }
+
+      setStatus(`Scanning Google Drive... (${totalRemoteFiles} files checked, ${missingFiles.length} missing so far)`);
+      pageToken = data.nextPageToken || '';
+    } while (pageToken);
+  }
+
+  scannedMissingFiles = missingFiles;
   const summaryEl = el('driveScanSummary');
   if (summaryEl) {
-    summaryEl.textContent = `Drive files: ${total} · Already local: ${existing} · Missing: ${scannedMissingFiles.length}`;
+    summaryEl.textContent = `Drive files: ${totalRemoteFiles} · Already local: ${existingCount} · Missing: ${scannedMissingFiles.length}`;
   }
 
   if (scannedMissingFiles.length === 0) {
@@ -187,6 +324,42 @@ async function scanSelectedFolder() {
     const batches = Math.ceil(scannedMissingFiles.length / BATCH_SIZE);
     setStatus(`Ready to download ${scannedMissingFiles.length} missing file(s) in ${batches} batch(es) of up to ${BATCH_SIZE}.`, 'ok');
   }
+}
+
+async function downloadAndSaveSingleFile(file) {
+  if (!cachedAccessToken) {
+    const err = new Error('Google Drive session expired. Please sign in with Google again.');
+    err.authExpired = true;
+    throw err;
+  }
+
+  const dlRes = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`,
+    { headers: { Authorization: `Bearer ${cachedAccessToken}` } },
+  );
+
+  if (dlRes.status === 401) {
+    const err = new Error('Google Drive session expired. Please sign in with Google again.');
+    err.authExpired = true;
+    throw err;
+  }
+
+  if (!dlRes.ok) {
+    throw new Error(`Drive download failed (${dlRes.status})`);
+  }
+
+  const blobBuffer = await dlRes.arrayBuffer();
+  const writeRes = await fetch(`/api/workspace/write-file?path=${encodeURIComponent(file.relativePath)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: blobBuffer,
+  });
+
+  const writeData = await writeRes.json().catch(() => ({}));
+  if (!writeRes.ok) {
+    throw new Error(writeData.error || `Save failed (${writeRes.status})`);
+  }
+  return writeData.status;
 }
 
 async function downloadMissingInBatches() {
@@ -205,21 +378,49 @@ async function downloadMissingInBatches() {
   let totalDownloaded = 0;
   let totalSkipped = 0;
   let totalFailed = 0;
+  let processed = 0;
 
   try {
     for (let i = 0; i < totalBatches; i++) {
       const batch = scannedMissingFiles.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
       setStatus(`Downloading batch ${i + 1} of ${totalBatches} (${batch.length} files)...`);
-      const res = await apiPost('/api/drive/download-batch', { files: batch });
-      totalDownloaded += res.downloaded || 0;
-      totalSkipped += res.skipped || 0;
-      totalFailed += (res.failed || []).length;
 
-      const processed = Math.min(total, (i + 1) * BATCH_SIZE);
-      const pct = Math.round((processed / total) * 100);
-      if (progressBar) progressBar.style.width = `${pct}%`;
-      if (progressText) {
-        progressText.textContent = `${processed}/${total} processed (${totalDownloaded} downloaded, ${totalSkipped} skipped, ${totalFailed} failed)`;
+      let cursor = 0;
+      let authExpiredErr = null;
+      const CONCURRENCY = 6;
+
+      async function worker() {
+        while (cursor < batch.length && !authExpiredErr) {
+          const item = batch[cursor++];
+          try {
+            const status = await downloadAndSaveSingleFile(item);
+            if (status === 'skipped') totalSkipped++;
+            else totalDownloaded++;
+          } catch (err) {
+            if (err?.authExpired) {
+              authExpiredErr = err;
+              return;
+            }
+            console.warn('Failed to sync file:', item.relativePath, err);
+            totalFailed++;
+          } finally {
+            processed++;
+            const pct = Math.round((processed / total) * 100);
+            if (progressBar) progressBar.style.width = `${pct}%`;
+            if (progressText) {
+              progressText.textContent = `${processed}/${total} processed (${totalDownloaded} downloaded, ${totalSkipped} skipped, ${totalFailed} failed)`;
+            }
+          }
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(CONCURRENCY, batch.length) }, () => worker());
+      await Promise.all(workers);
+
+      if (authExpiredErr) {
+        cachedAccessToken = null;
+        setAuthUi(false);
+        throw authExpiredErr;
       }
     }
 
@@ -254,6 +455,7 @@ function closeDriveModal() {
 
 function initDriveSyncUi() {
   const openBtn = el('btnOpenDriveSync');
+  const sidebarOpenBtn = el('btnSidebarDriveSync');
   const closeBtn = el('btnCloseDriveSync');
   const signInBtn = el('btnDriveGoogleSignIn');
   const signOutBtn = el('btnDriveGoogleSignOut');
@@ -265,6 +467,7 @@ function initDriveSyncUi() {
   const modal = el('driveSyncModal');
 
   if (openBtn) openBtn.addEventListener('click', openDriveModal);
+  if (sidebarOpenBtn) sidebarOpenBtn.addEventListener('click', openDriveModal);
   if (closeBtn) closeBtn.addEventListener('click', closeDriveModal);
   if (modal) {
     modal.addEventListener('click', (e) => {
@@ -273,7 +476,13 @@ function initDriveSyncUi() {
   }
   if (signInBtn) signInBtn.addEventListener('click', handleGoogleSignIn);
   if (signOutBtn) signOutBtn.addEventListener('click', handleGoogleSignOut);
-  if (searchBtn) searchBtn.addEventListener('click', () => findKizunaFolder().catch((e) => setStatus(e.message, 'error')));
+  if (searchBtn) {
+    searchBtn.addEventListener('click', () =>
+      findKizunaFolder(false)
+        .then((found) => (found ? scanSelectedFolder() : null))
+        .catch((e) => setStatus(e.message, 'error')),
+    );
+  }
   if (scanBtn) scanBtn.addEventListener('click', () => scanSelectedFolder().catch((e) => setStatus(e.message, 'error')));
   if (dlBtn) dlBtn.addEventListener('click', downloadMissingInBatches);
   if (reloadBtn) reloadBtn.addEventListener('click', () => window.location.reload());
