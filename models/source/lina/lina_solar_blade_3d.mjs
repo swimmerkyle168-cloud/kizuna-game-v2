@@ -33,7 +33,8 @@ import {
   createUpwardLatheGeo,
   createCurvedPanelGeo,
   createExtrudedGeo,
-  buildSculptedHeadParts
+  buildSculptedHeadParts,
+  assertRigFinite
 } from '../../../scripts/lib/kizuna_3d_skeletal_engine.mjs';
 
 const LINA_MATS = {
@@ -45,6 +46,8 @@ const LINA_MATS = {
   hairDeep:      { baseHex: '#c82418', shadowHex: '#6e0d12', hiHex: '#ea580c', accentHex: '#fde047', bank: 'hair', detailPattern: 'hair_waves' },
   livingFlame:   { baseHex: '#f97316', shadowHex: '#b91c1c', hiHex: '#fef08a', accentHex: '#ffffff', bank: 'flame', detailPattern: 'living_flame', emissive: true },
   flameDeep:     { baseHex: '#dc2626', shadowHex: '#7f1d1d', hiHex: '#fb923c', accentHex: '#fde047', bank: 'flame', detailPattern: 'living_flame', emissive: true },
+  wingFlameCore:   { baseHex: '#fb923c', shadowHex: '#ea580c', hiHex: '#fef9c3', accentHex: '#ffffff', bank: 'flame', detailPattern: 'wing_flame', emissive: true },
+  wingFlameBright: { baseHex: '#f97316', shadowHex: '#dc2626', hiHex: '#fde047', accentHex: '#fef9c3', bank: 'flame', detailPattern: 'wing_flame', emissive: true },
   // Regal crimson & metallic gold battle dress with clean shading separation (never washed out white)
   bodiceRed:     { baseHex: '#cf2328', shadowHex: '#6c0d14', hiHex: '#f87148', accentHex: '#fde047', bank: 'armor', detailPattern: 'filigree' },
   armorBronze:   { baseHex: '#b84e24', shadowHex: '#5c1c12', hiHex: '#ea8c42', accentHex: '#fde047', bank: 'armor', detailPattern: 'filigree' },
@@ -364,39 +367,39 @@ export function createLinaSolarBladeRig() {
   addBone('wing_outer_L', bones.cloak_L, 0.42, 0.24, -0.08);
   addBone('wing_outer_R', bones.cloak_R, -0.42, 0.24, -0.08);
 
-  const createFlameWingPlumeGeo = (len, width, sgn, curl = 0.08, thick = 0.015) => {
+  const createFlameWingPlumeGeo = (len, width, sgn, curl = 0.08, thick = 0.022) => {
     // Organic swept flame plume (tapered tip with sinuous fire-tongue silhouette, NOT stiff bat leather)
     const pts = [
       [0, 0],
-      [sgn * width * 0.46, -len * 0.16],
-      [sgn * width * 0.56, -len * 0.44],
-      [sgn * (width * 0.34 + curl * 0.45), -len * 0.76],
+      [sgn * width * 0.48, -len * 0.16],
+      [sgn * width * 0.58, -len * 0.44],
+      [sgn * (width * 0.36 + curl * 0.45), -len * 0.76],
       [sgn * curl, -len],
-      [sgn * (-width * 0.24 + curl * 0.25), -len * 0.78],
-      [sgn * -width * 0.44, -len * 0.46],
-      [sgn * -width * 0.36, -len * 0.16]
+      [sgn * (-width * 0.26 + curl * 0.25), -len * 0.78],
+      [sgn * -width * 0.46, -len * 0.46],
+      [sgn * -width * 0.38, -len * 0.16]
     ];
-    return createExtrudedGeo(pts, thick, 0.004);
+    return createExtrudedGeo(pts, thick, 0.005);
   };
 
   for (const [rootBone, outerBone, sgn, side] of [
     [bones.cloak_L, bones.wing_outer_L, 1, 'L'],
     [bones.cloak_R, bones.wing_outer_R, -1, 'R']
   ]) {
-    // A) Swept Crimson-Gold Demon-Wing Leading Flame Spine arching up & out from shoulder blades
+    // A) Swept Molten-Gold & Flame Demon-Wing Leading Spine arching up & out from shoulder blades
     const innerArchCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
       new THREE.Vector3(sgn * 0.16, 0.14, -0.04),
       new THREE.Vector3(sgn * 0.31, 0.24, -0.06),
       new THREE.Vector3(sgn * 0.42, 0.24, -0.08)
     ]);
-    rootBone.add(makePartMesh(new THREE.TubeGeometry(innerArchCurve, 12, 0.024, 6, false), LINA_MATS.livingFlame, `LINA_FLAME_WING_ARCH_${side}`, { partLayer: 'BODY' }));
+    rootBone.add(makePartMesh(new THREE.TubeGeometry(innerArchCurve, 12, 0.030, 6, false), LINA_MATS.wingFlameCore, `LINA_FLAME_WING_ARCH_${side}`, { partLayer: 'BODY' }));
 
     // Demon-wing apex Flame Horn Spur rising sharply above the elbow crest
     const hornBone = addBone(`wing_horn_${side}`, rootBone, sgn * 0.40, 0.24, -0.07);
     const hornMesh = makePartMesh(
-      createCurlingFlameStrandGeo(0.28, 0.044, sgn * 0.05, -0.04, 1.3, sgn > 0 ? 0.5 : 2.1, 10, 6),
-      LINA_MATS.livingFlame,
+      createCurlingFlameStrandGeo(0.32, 0.052, sgn * 0.05, -0.04, 1.3, sgn > 0 ? 0.5 : 2.1, 10, 6),
+      LINA_MATS.wingFlameCore,
       `LINA_FLAME_WING_HORN_${side}`,
       { partLayer: 'BODY' }
     );
@@ -410,30 +413,30 @@ export function createLinaSolarBladeRig() {
       new THREE.Vector3(sgn * 0.36, 0.15, -0.07),
       new THREE.Vector3(sgn * 0.52, 0.02, -0.10)
     ]);
-    outerBone.add(makePartMesh(new THREE.TubeGeometry(outerArchCurve, 10, 0.020, 6, false), LINA_MATS.livingFlame, `LINA_FLAME_WING_TIPARCH_${side}`, { partLayer: 'BODY' }));
+    outerBone.add(makePartMesh(new THREE.TubeGeometry(outerArchCurve, 10, 0.026, 6, false), LINA_MATS.wingFlameCore, `LINA_FLAME_WING_TIPARCH_${side}`, { partLayer: 'BODY' }));
 
     // B) Inner Rippling Living-Flame Wing Web (scalloped fiery tongue hem instead of flat leather!)
     const innerWebGeo = createRipplingFlameCurtainGeo(
-      (v) => 0.34 + v * 0.14,
+      (v) => 0.36 + v * 0.15,
       (v) => -0.02 - v * 0.06,
       (v) => sgn * (0.20 + v * 0.05),
-      0.56, 3.5, 0.12, 9, 7, -0.045
+      0.58, 3.5, 0.12, 9, 7, -0.045
     );
-    const innerWeb = makePartMesh(innerWebGeo, LINA_MATS.livingFlame, `LINA_FLAME_WING_WEB_${side}`, { partLayer: 'BODY' });
+    const innerWeb = makePartMesh(innerWebGeo, LINA_MATS.wingFlameBright, `LINA_FLAME_WING_WEB_${side}`, { partLayer: 'BODY' });
     innerWeb.position.set(0, 0.14, -0.04);
     innerWeb.rotation.z = sgn * 0.14;
     rootBone.add(innerWeb);
 
     // C) 5 Inner Secondary Flame Plumes framing demon-wing rib scallops
     const secFlameSpecs = [
-      { x: 0.09, y: 0.06, z: -0.03, len: 0.48, w: 0.115, rz: 0.18, mat: LINA_MATS.livingFlame },
-      { x: 0.17, y: 0.13, z: -0.04, len: 0.58, w: 0.125, rz: 0.28, mat: LINA_MATS.flameDeep },
-      { x: 0.25, y: 0.19, z: -0.05, len: 0.66, w: 0.130, rz: 0.38, mat: LINA_MATS.livingFlame },
-      { x: 0.33, y: 0.23, z: -0.06, len: 0.72, w: 0.128, rz: 0.48, mat: LINA_MATS.flameDeep },
-      { x: 0.41, y: 0.24, z: -0.07, len: 0.76, w: 0.122, rz: 0.58, mat: LINA_MATS.livingFlame }
+      { x: 0.09, y: 0.06, z: -0.03, len: 0.50, w: 0.132, rz: 0.18, mat: LINA_MATS.wingFlameCore },
+      { x: 0.17, y: 0.13, z: -0.04, len: 0.60, w: 0.142, rz: 0.28, mat: LINA_MATS.wingFlameBright },
+      { x: 0.25, y: 0.19, z: -0.05, len: 0.68, w: 0.146, rz: 0.38, mat: LINA_MATS.wingFlameCore },
+      { x: 0.33, y: 0.23, z: -0.06, len: 0.74, w: 0.142, rz: 0.48, mat: LINA_MATS.wingFlameBright },
+      { x: 0.41, y: 0.24, z: -0.07, len: 0.78, w: 0.136, rz: 0.58, mat: LINA_MATS.wingFlameCore }
     ];
     secFlameSpecs.forEach((fSpec, idx) => {
-      const fm = makePartMesh(createFlameWingPlumeGeo(fSpec.len, fSpec.w, sgn, 0.07, 0.016), fSpec.mat, `LINA_FLAME_WING_SEC_${side}_${idx}`, { partLayer: 'BODY' });
+      const fm = makePartMesh(createFlameWingPlumeGeo(fSpec.len, fSpec.w, sgn, 0.07, 0.022), fSpec.mat, `LINA_FLAME_WING_SEC_${side}_${idx}`, { partLayer: 'BODY' });
       fm.position.set(sgn * fSpec.x, fSpec.y, fSpec.z);
       fm.rotation.set(0.06, -sgn * 0.08, sgn * fSpec.rz);
       rootBone.add(fm);
@@ -442,7 +445,7 @@ export function createLinaSolarBladeRig() {
     // D) 4 Upper Blazing Crest Tongues curling along upper demon-wing ridge
     for (let c = 0; c < 4; c++) {
       const u = (c + 0.35) / 4;
-      const cm = makePartMesh(createFlameWingPlumeGeo(0.28 + u * 0.15, 0.095, sgn, 0.05, 0.015), c % 2 === 0 ? LINA_MATS.livingFlame : LINA_MATS.flameDeep, `LINA_FLAME_WING_COVERT_${side}_${c}`, { partLayer: 'BODY' });
+      const cm = makePartMesh(createFlameWingPlumeGeo(0.30 + u * 0.16, 0.112, sgn, 0.05, 0.020), c % 2 === 0 ? LINA_MATS.wingFlameCore : LINA_MATS.wingFlameBright, `LINA_FLAME_WING_COVERT_${side}_${c}`, { partLayer: 'BODY' });
       cm.position.set(sgn * (0.10 + u * 0.31), 0.10 + u * 0.15, -0.02 - u * 0.04);
       cm.rotation.set(0.05, -sgn * 0.06, sgn * (0.44 + u * 0.34));
       rootBone.add(cm);
@@ -450,15 +453,15 @@ export function createLinaSolarBladeRig() {
 
     // E) 6 Sweeping Primary Outer Demon-Wing Flame Pinions (flare wide on wing_outer_L/R!)
     const primFlameSpecs = [
-      { x: 0.06, y: 0.05, z: -0.02, len: 0.78, w: 0.125, rz: 0.68, mat: LINA_MATS.livingFlame },
-      { x: 0.15, y: 0.10, z: -0.04, len: 0.84, w: 0.128, rz: 0.82, mat: LINA_MATS.flameDeep },
-      { x: 0.25, y: 0.13, z: -0.06, len: 0.86, w: 0.124, rz: 0.98, mat: LINA_MATS.livingFlame },
-      { x: 0.34, y: 0.13, z: -0.08, len: 0.78, w: 0.114, rz: 1.15, mat: LINA_MATS.flameDeep },
-      { x: 0.43, y: 0.09, z: -0.09, len: 0.64, w: 0.100, rz: 1.34, mat: LINA_MATS.livingFlame },
-      { x: 0.48, y: 0.03, z: -0.10, len: 0.48, w: 0.086, rz: 1.50, mat: LINA_MATS.livingFlame }
+      { x: 0.06, y: 0.05, z: -0.02, len: 0.80, w: 0.140, rz: 0.68, mat: LINA_MATS.wingFlameCore },
+      { x: 0.15, y: 0.10, z: -0.04, len: 0.86, w: 0.144, rz: 0.82, mat: LINA_MATS.wingFlameBright },
+      { x: 0.25, y: 0.13, z: -0.06, len: 0.88, w: 0.140, rz: 0.98, mat: LINA_MATS.wingFlameCore },
+      { x: 0.34, y: 0.13, z: -0.08, len: 0.80, w: 0.130, rz: 1.15, mat: LINA_MATS.wingFlameBright },
+      { x: 0.43, y: 0.09, z: -0.09, len: 0.66, w: 0.116, rz: 1.34, mat: LINA_MATS.wingFlameCore },
+      { x: 0.48, y: 0.03, z: -0.10, len: 0.50, w: 0.102, rz: 1.50, mat: LINA_MATS.wingFlameBright }
     ];
     primFlameSpecs.forEach((pSpec, idx) => {
-      const pm = makePartMesh(createFlameWingPlumeGeo(pSpec.len, pSpec.w, sgn, 0.09, 0.015), pSpec.mat, `LINA_FLAME_WING_PRIM_${side}_${idx}`, { partLayer: 'BODY' });
+      const pm = makePartMesh(createFlameWingPlumeGeo(pSpec.len, pSpec.w, sgn, 0.09, 0.022), pSpec.mat, `LINA_FLAME_WING_PRIM_${side}_${idx}`, { partLayer: 'BODY' });
       pm.position.set(sgn * pSpec.x, pSpec.y, pSpec.z);
       pm.rotation.set(0.08, -sgn * 0.10, sgn * pSpec.rz);
       outerBone.add(pm);
@@ -682,10 +685,32 @@ export function createLinaSolarBladeRig() {
  * Animates Lina's organic curling living flames (hair tendrils, cloak ribbons, skirt wisps)
  * with continuous staggered wave-flicker motion every single frame — plus full Super-Saiyan hair rise in A07!
  */
-function applyLinaFlameHairAndCloak(rig, { superSaiyan = 0, hairBurst = 0, cloakFlare = 0, cloakWingSpread = 0, cloakSweep = 0, fi = 0 } = {}) {
+function applyLinaFlameHairAndCloak(rig, {
+  superSaiyan = 0,
+  hairBurst = 0,
+  cloakFlare = 0,
+  cloakWingSpread = 0,
+  cloakSweep = 0,
+  wingDihedral = 0,
+  wingSweep = 0,
+  wingPitch = 0,
+  outerSnap = 0,
+  wingAsym = 0,
+  fi = 0
+} = {}) {
   const b = rig.bones;
   const r = rig.rest;
-  const ssj = Math.max(0, Math.min(1.2, superSaiyan));
+  const ssj = Math.max(0, Math.min(1.2, Number(superSaiyan) || 0));
+  const fBurst = Number(hairBurst) || 0;
+  const cFlare = Number(cloakFlare) || 0;
+  const cSpread = Number(cloakWingSpread) || 0;
+  const cSweep = Number(cloakSweep) || 0;
+  const wDihedral = Number(wingDihedral) || 0;
+  const wSweep = Number(wingSweep) || 0;
+  const wPitch = Number(wingPitch) || 0;
+  const oSnap = Number(outerSnap) || 0;
+  const wAsym = Number(wingAsym) || 0;
+  const fTick = Number(fi) || 0;
 
   // 1. 7 Curling Living-Flame Hair Tendrils: dance organically every frame -> erupt UPWARD like roaring fire in A07 OHK!
   const tendrilDrivers = [
@@ -699,39 +724,46 @@ function applyLinaFlameHairAndCloak(rig, { superSaiyan = 0, hairBurst = 0, cloak
   ];
   for (const [key, sgn, pitchUp, spreadZ, growY, ph] of tendrilDrivers) {
     if (!b[key] || !r[key]) continue;
-    const sway = Math.sin(fi * 1.55 + ph);
-    const twist = Math.cos(fi * 1.30 + ph * 1.3);
-    b[key].rotation.x = r[key].rot[0] + ssj * pitchUp + hairBurst * 0.42 + sway * (0.12 + ssj * 0.14);
-    b[key].rotation.y = r[key].rot[1] + twist * (0.28 + ssj * 0.35);
-    b[key].rotation.z = r[key].rot[2] + sgn * (ssj * spreadZ - hairBurst * 0.08) + sway * 0.10;
-    const scY = r[key].scale[1] + ssj * growY + hairBurst * 0.28 + sway * 0.08;
-    const scW = r[key].scale[0] + ssj * 0.38 + hairBurst * 0.12;
-    b[key].scale.set(scW, Math.max(0.25, scY), scW);
+    const sway = Math.sin(fTick * 1.55 + ph);
+    const twist = Math.cos(fTick * 1.30 + ph * 1.3);
+    b[key].rotation.x = r[key].rot.x + ssj * pitchUp + fBurst * 0.42 + sway * (0.12 + ssj * 0.14);
+    b[key].rotation.y = r[key].rot.y + twist * (0.28 + ssj * 0.35);
+    b[key].rotation.z = r[key].rot.z + sgn * (ssj * spreadZ - fBurst * 0.08) + sway * 0.10;
+    const scY = r[key].scale.y + ssj * growY + fBurst * 0.28 + sway * 0.08;
+    const scW = r[key].scale.x + ssj * 0.38 + fBurst * 0.12;
+    b[key].scale.set(Math.max(0.15, scW), Math.max(0.25, scY), Math.max(0.15, scW));
   }
 
   // Lift her cascading flame mane upward during full Super-Saiyan OHK!
   if (ssj > 0.02 && b.hair_root) {
-    b.hair_root.rotation.x += ssj * 1.34 + Math.sin(fi * 1.4) * 0.12 * ssj;
+    b.hair_root.rotation.x += ssj * 1.34 + Math.sin(fTick * 1.4) * 0.12 * ssj;
     if (b.hair_mid) b.hair_mid.rotation.x += ssj * 0.68;
     if (b.hair_tip) b.hair_tip.rotation.x += ssj * 0.52;
   }
 
-  // 2. Sculpted Fiery Angel Wings: graceful layered feather flutter at idle -> sweeping seraph flare on attacks & A07 Supernova!
-  const wingPulse = Math.sin(fi * 1.15);
-  for (const [key, outerKey, sgn, ph] of [['cloak_L', 'wing_outer_L', 1, 0.4], ['cloak_R', 'wing_outer_R', -1, 0.4]]) {
+  // 2. Individualized Sculpted Wings of Flame (A01..A07 responsive dihedral, sweep, pitch, outer-pinion snap & asymmetry!)
+  const wingPulse = Math.sin(fTick * 1.15);
+  for (const [key, outerKey, sgn, ph] of [['cloak_L', 'wing_outer_L', 1, 0.4], ['cloak_R', 'wing_outer_R', -1, 0.9]]) {
     if (!b[key] || !r[key]) continue;
-    const flutter = Math.sin(fi * 1.25 + ph);
-    const tipFlutter = Math.sin(fi * 1.45 + ph + 0.7);
-    const flare = cloakFlare * 0.42 + cloakWingSpread * 0.65 + ssj * 0.48;
-    b[key].rotation.x = r[key].rot[0] + cloakSweep * 0.22 + flare * 0.14 + flutter * 0.05;
-    b[key].rotation.y = r[key].rot[1] - sgn * (flare * 0.34 - cloakSweep * 0.26) + sgn * wingPulse * 0.08;
-    b[key].rotation.z = r[key].rot[2] + sgn * (flare * 0.28) + sgn * flutter * 0.06;
-    b[key].scale.set(1 + cloakWingSpread * 0.15 + ssj * 0.16, 1 + cloakWingSpread * 0.14 + ssj * 0.16, 1);
+    const flutter = Math.sin(fTick * 1.25 + ph);
+    const tipFlutter = Math.sin(fTick * 1.45 + ph + 0.7);
+    const flare = cFlare * 0.42 + cSpread * 0.65 + ssj * 0.48;
+    const asymBias = sgn * wAsym;
+
+    b[key].rotation.x = r[key].rot.x + wPitch + cSweep * 0.24 + flare * 0.14 + flutter * 0.05;
+    b[key].rotation.y = r[key].rot.y - sgn * (flare * 0.34 + wSweep - cSweep * 0.28) + asymBias * 0.28 + sgn * wingPulse * 0.08;
+    b[key].rotation.z = r[key].rot.z + sgn * (flare * 0.26 + wDihedral) + asymBias * 0.22 + sgn * flutter * 0.06;
+
+    const wScX = Math.max(0.45, 1 + cSpread * 0.16 + ssj * 0.18 + asymBias * 0.08);
+    const wScY = Math.max(0.45, 1 + cSpread * 0.15 + ssj * 0.18 + Math.max(-0.12, wDihedral * 0.16));
+    b[key].scale.set(wScX, wScY, 1);
 
     if (b[outerKey] && r[outerKey]) {
-      b[outerKey].rotation.x = r[outerKey].rot[0] + flare * 0.10 + tipFlutter * 0.06;
-      b[outerKey].rotation.y = r[outerKey].rot[1] - sgn * (flare * 0.26 - cloakSweep * 0.18) + sgn * tipFlutter * 0.10;
-      b[outerKey].rotation.z = r[outerKey].rot[2] + sgn * (flare * 0.22) + sgn * tipFlutter * 0.08;
+      b[outerKey].rotation.x = r[outerKey].rot.x + wPitch * 0.45 + flare * 0.10 + tipFlutter * 0.06;
+      b[outerKey].rotation.y = r[outerKey].rot.y - sgn * (flare * 0.26 + oSnap * 0.42 - cSweep * 0.20) + asymBias * 0.24 + sgn * tipFlutter * 0.10;
+      b[outerKey].rotation.z = r[outerKey].rot.z + sgn * (flare * 0.22 + oSnap * 0.36 + wDihedral * 0.35) + sgn * tipFlutter * 0.08;
+      const oScale = Math.max(0.55, 1 + Math.abs(oSnap) * 0.14 + ssj * 0.14);
+      b[outerKey].scale.set(oScale, oScale, 1);
     }
   }
 
@@ -743,12 +775,12 @@ function applyLinaFlameHairAndCloak(rig, { superSaiyan = 0, hairBurst = 0, cloak
   ];
   for (const [wKey, ph] of wispBones) {
     if (!b[wKey] || !r[wKey]) continue;
-    const dance = Math.sin(fi * 1.85 + ph);
-    const curl = Math.cos(fi * 1.45 + ph * 1.2);
-    b[wKey].rotation.x = r[wKey].rot[0] + dance * 0.22;
-    b[wKey].rotation.y = r[wKey].rot[1] + curl * 0.55;
-    b[wKey].rotation.z = r[wKey].rot[2] + dance * 0.18;
-    const grow = 0.85 + cloakFlare * 0.35 + ssj * 0.45 + dance * 0.16;
+    const dance = Math.sin(fTick * 1.85 + ph);
+    const curl = Math.cos(fTick * 1.45 + ph * 1.2);
+    b[wKey].rotation.x = r[wKey].rot.x + dance * 0.22 + wPitch * 0.18;
+    b[wKey].rotation.y = r[wKey].rot.y + curl * 0.55;
+    b[wKey].rotation.z = r[wKey].rot.z + dance * 0.18;
+    const grow = 0.85 + cFlare * 0.35 + ssj * 0.45 + dance * 0.16;
     b[wKey].scale.set(0.95 + ssj * 0.25, Math.max(0.55, grow), 0.95 + ssj * 0.25);
   }
 }
@@ -762,7 +794,7 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
   let flameFx = { fi: f };
 
   if (attackId === 'A01') {
-    // A01 SOLAR GREATWAVE: Monotonic 190° semicircular overhead-to-ground downward cleave along +Z!
+    // A01 SOLAR GREATWAVE: Backward crescent arch during overhead sword heave -> snap-forward cleave wing whip!
     const load  = [0.0, 0.24, 0.52, 0.78, 0.96, 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.0][f];
     const mid   = [0.0, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.14, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.0][f];
     const slash = [0.0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.86, 1.00, 0.90, 0.70, 0.46, 0.24, 0.10, 0.03, 0.0][f];
@@ -791,12 +823,18 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
     flameFx = {
       superSaiyan: load * 0.28 + mid * 0.35,
       hairBurst: load * 0.45 + mid * 0.72 + slash * 0.55,
-      cloakFlare: load * 0.25 + mid * 0.45 + slash * 0.85,
-      cloakWingSpread: load * 0.22 + slash * 0.38,
-      cloakSweep: slash * 0.85,
+      cloakFlare: load * 0.30 + mid * 0.55 + slash * 0.88,
+      cloakWingSpread: load * 0.28 + slash * 0.46,
+      cloakSweep: slash * 0.92,
+      wingDihedral: load * 0.42 - slash * 0.14,
+      wingSweep: load * 0.38 - slash * 0.44,
+      wingPitch: -load * 0.26 + slash * 0.34,
+      outerSnap: load * 0.24 + mid * 0.48 + slash * 0.36,
+      wingAsym: -load * 0.14 + slash * 0.18,
       fi: f
     };
   } else if (attackId === 'A02') {
+    // A02 RADIAL SUNBURST: Tight inward solar-cocoon wrap (F01..F06) -> explosive 180-deg horizontal wing snap!
     const coil  = [0.0, 0.35, 0.68, 0.92, 1.0, 1.0, 0.45, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0][f];
     const burst = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25, 1.0, 0.96, 0.84, 0.68, 0.48, 0.28, 0.14, 0.04, 0.0][f];
     p = {
@@ -820,11 +858,16 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
     flameFx = {
       superSaiyan: burst * 0.56,
       hairBurst: coil * 0.25 + burst * 0.95,
-      cloakFlare: burst * 0.90,
-      cloakWingSpread: burst * 0.78,
+      cloakFlare: -coil * 0.18 + burst * 0.98,
+      cloakWingSpread: -coil * 0.26 + burst * 0.92,
+      wingDihedral: -coil * 0.28 + burst * 0.16,
+      wingSweep: -coil * 0.68 + burst * 0.52,
+      wingPitch: coil * 0.18 - burst * 0.12,
+      outerSnap: -coil * 0.45 + burst * 0.78,
       fi: f
     };
   } else if (attackId === 'A03') {
+    // A03 MAGMA GEYSER LINE: Towering vertical spire lift on hoist -> plunging downward exhaust-vent flare on floor impale!
     const raise = [0.0, 0.30, 0.62, 0.88, 1.0, 1.0, 0.35, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0][f];
     const slam  = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.32, 1.0, 1.0, 0.94, 0.82, 0.64, 0.42, 0.22, 0.08, 0.0][f];
     p = {
@@ -849,11 +892,16 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       superSaiyan: raise * 0.34 + slam * 0.44,
       hairBurst: raise * 0.55 + slam * 0.85,
       cloakFlare: raise * 0.42 + slam * 0.95,
-      cloakWingSpread: raise * 0.32 + slam * 0.58,
-      cloakSweep: slam * 0.65,
+      cloakWingSpread: raise * 0.22 + slam * 0.68,
+      cloakSweep: slam * 0.72,
+      wingDihedral: raise * 0.68 - slam * 0.34,
+      wingSweep: raise * 0.24 + slam * 0.46,
+      wingPitch: -raise * 0.30 + slam * 0.48,
+      outerSnap: raise * 0.38 + slam * 0.45,
       fi: f
     };
   } else if (attackId === 'A04') {
+    // A04 MAGMA METEOR SHOWER: Celestial sky-caller dihedral crown open upward -> abrupt forward-downward beckoning sweep!
     const call = [0.0, 0.35, 0.68, 0.92, 1.0, 1.0, 0.92, 0.60, 0.32, 0.22, 0.18, 0.14, 0.10, 0.06, 0.02, 0.0][f];
     const pull = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.18, 0.72, 0.98, 1.0, 0.88, 0.68, 0.44, 0.22, 0.08, 0.0][f];
     p = {
@@ -873,11 +921,17 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
     flameFx = {
       superSaiyan: call * 0.58 + pull * 0.24,
       hairBurst: call * 0.88 + pull * 0.46,
-      cloakFlare: call * 0.68 + pull * 0.45,
-      cloakWingSpread: call * 0.48,
+      cloakFlare: call * 0.76 + pull * 0.45,
+      cloakWingSpread: call * 0.62 + pull * 0.22,
+      wingDihedral: call * 0.54 - pull * 0.22,
+      wingSweep: -call * 0.16 + pull * 0.36,
+      wingPitch: -call * 0.36 + pull * 0.30,
+      outerSnap: call * 0.48 - pull * 0.18,
+      wingAsym: call * 0.24 - pull * 0.20,
       fi: f
     };
   } else if (attackId === 'A05') {
+    // A05 LIGHT STRIKE ARRAY: Asymmetric arcane duelist counterbalance (left wing tucks back, right wing counter-flares wide) + snap-flare!
     const charge = [0.0, 0.32, 0.62, 0.86, 0.96, 1.0, 0.96, 0.84, 0.50, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0][f];
     const snap   = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.38, 1.0, 0.94, 0.78, 0.52, 0.28, 0.10, 0.0][f];
     p = {
@@ -899,12 +953,18 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
     flameFx = {
       superSaiyan: charge * 0.26 + snap * 0.42,
       hairBurst: charge * 0.42 + snap * 0.82,
-      cloakFlare: charge * 0.35 + snap * 0.78,
-      cloakWingSpread: snap * 0.45,
-      cloakSweep: snap * 0.55,
+      cloakFlare: charge * 0.35 + snap * 0.86,
+      cloakWingSpread: charge * 0.18 + snap * 0.64,
+      cloakSweep: snap * 0.60,
+      wingDihedral: charge * 0.16 + snap * 0.28,
+      wingSweep: charge * 0.22 - snap * 0.18,
+      wingPitch: snap * 0.22,
+      outerSnap: charge * 0.18 + snap * 0.72,
+      wingAsym: charge * 0.48 - snap * 0.32,
       fi: f
     };
   } else if (attackId === 'A06') {
+    // A06 DRAGON-BREATH CONVERGENCE / SUNLANCE: Sleek swept-back arrowhead tuck -> rigid locked cannon-stabilizer fin brace!
     const draw   = [0.0, 0.30, 0.58, 0.84, 0.96, 1.0, 0.72, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0][f];
     const thrust = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.22, 1.0, 0.98, 0.90, 0.72, 0.48, 0.28, 0.14, 0.04, 0.0][f];
     p = {
@@ -929,12 +989,17 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       superSaiyan: draw * 0.20 + thrust * 0.36,
       hairBurst: draw * 0.35 + thrust * 0.85,
       cloakFlare: thrust * 0.92,
-      cloakWingSpread: thrust * 0.36,
+      cloakWingSpread: -draw * 0.12 + thrust * 0.76,
       cloakSweep: thrust * 0.95,
+      wingDihedral: -draw * 0.16 + thrust * 0.10,
+      wingSweep: draw * 0.58 + thrust * 0.36,
+      wingPitch: -draw * 0.14 + thrust * 0.24,
+      outerSnap: -draw * 0.24 + thrust * 0.68,
+      wingAsym: draw * 0.22 - thrust * 0.18,
       fi: f
     };
   } else {
-    // A07 SOLAR SUPERNOVA OHK — FULL SUPER-SAIYAN LIVING-FLAME ASCENSION!
+    // A07 SOLAR SUPERNOVA OHK — FULL CRUCIFORM DEMON-PHOENIX ASCENSION & PEAK REBIRTH WINGSPAN!
     const ascend  = [0.0, 0.28, 0.56, 0.82, 0.96, 1.0, 1.0, 1.0, 0.92, 0.84, 0.45, 0.30, 0.20, 0.12, 0.05, 0.0][f];
     const rebirth = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.18, 0.94, 1.0, 0.90, 0.64, 0.30, 0.0][f];
     const ssjPeak = Math.min(1.15, ascend * 1.05 + rebirth * 0.92);
@@ -955,12 +1020,18 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
     flameFx = {
       superSaiyan: ssjPeak,
       hairBurst: ssjPeak,
-      cloakFlare: ascend * 0.45 + rebirth * 0.95,
-      cloakWingSpread: ascend * 0.52 + rebirth * 1.08,
+      cloakFlare: ascend * 0.52 + rebirth * 1.05,
+      cloakWingSpread: ascend * 0.58 + rebirth * 1.15,
+      wingDihedral: ascend * 0.46 + rebirth * 0.54,
+      wingSweep: -ascend * 0.18 + rebirth * 0.34,
+      wingPitch: -ascend * 0.18 - rebirth * 0.24,
+      outerSnap: ascend * 0.42 + rebirth * 0.92,
       fi: f
     };
   }
 
   applyAnatomicalPose(rig, p);
   applyLinaFlameHairAndCloak(rig, flameFx);
+  assertRigFinite(rig, `Lina:${attackId}:F${f}`);
 }
+

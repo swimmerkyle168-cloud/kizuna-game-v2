@@ -28,6 +28,8 @@ const SYNC_FILES = [
   'pipeline/ronin_7_attacks_contracts.json',
   'pipeline/roster_body_production_queue.json',
   'pipeline/vespa_7_attacks_contracts.json',
+  'pipeline/KIZUNA_PIPELINE_V3_PREMORTEM_AND_DESIGN_STANDARDS.md',
+  'pipeline_quality_gates_v3.json',
 ];
 
 function copyIfChanged(src, dst) {

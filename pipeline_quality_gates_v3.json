@@ -1,0 +1,91 @@
+{
+  "schema_version": "3.0.0",
+  "updated_at": "2026-12-09",
+  "enforcement": "BLOCKING",
+  "protected_live_game": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+  },
+  "gates": {
+    "PASS_COMPLETE_CONCEPT_COVERAGE": {
+      "required": true,
+      "min_element_coverage_pct": 100,
+      "min_area_coverage_pct": 95
+    },
+    "PASS_IDENTITY_CRITICAL_ELEMENTS": {
+      "required": true,
+      "min_identity_critical_pct": 100,
+      "zero_omissions_allowed": true
+    },
+    "PASS_FULL_BOUNDS": {
+      "required": true,
+      "disallow_flags": [
+        "CLIPPED_TOP",
+        "CLIPPED_BOTTOM",
+        "CLIPPED_LEFT",
+        "CLIPPED_RIGHT",
+        "GROUND_CONTACT_MISSING",
+        "WEAPON_BOUNDS_TRUNCATED"
+      ]
+    },
+    "PASS_NEGATIVE_SPACE": {
+      "required": true,
+      "min_negative_space_preservation_pct": 100,
+      "fail_code": "FAIL_NEGATIVE_SPACE_COLLAPSE"
+    },
+    "PASS_EQUIPMENT_COMPLETENESS": {
+      "required": true,
+      "require_weapons_instruments_held_detached": true
+    },
+    "PASS_LIMB_COMPLETENESS": {
+      "required": true,
+      "require_hands_paws_legs_feet_wings_tails": true
+    },
+    "PASS_POSE_OCCLUSION": {
+      "required": true,
+      "require_explicit_valid_pose_occlusion_rationale": true
+    },
+    "PASS_PROJECTILE_COMPLETENESS": {
+      "required": true,
+      "disallow_generic_markers": true,
+      "require_owner_material_and_silhouette": true
+    },
+    "PASS_HORIZONTAL_BAND_LIMIT": {
+      "required": true,
+      "max_regional_horizontal_glyph_pct": 55
+    },
+    "PASS_THEMATIC_LOGIC_SYNC": {
+      "required": true,
+      "require_unified_boss_theme_chain": true,
+      "require_contract_to_sandbox_attack_parity": true,
+      "disallow_orphan_generic_markers": true
+    },
+    "PASS_ART_STYLE_PALETTE_COHESION": {
+      "required": true,
+      "require_shared_3d_to_2d_palette_tokens": true,
+      "require_brightness_saturation_parity": true,
+      "require_glow_on_and_off_readability": true,
+      "shared_palettes": {
+        "lina_wing_flame": [
+          "#e42a16",
+          "#ff7420",
+          "#ff7620",
+          "#ffd446",
+          "#fffcd0"
+        ]
+      }
+    },
+    "PASS_RIG_MATH_AND_ATTACK_MOTION": {
+      "required": true,
+      "require_finite_rig_transforms": true,
+      "require_unique_per_attack_motions": true,
+      "min_unique_attack_signatures_per_boss": 7
+    },
+    "PASS_SYNC_AND_LIVE_GAME_LOCK": {
+      "required": true,
+      "require_dual_sandbox_byte_parity": true,
+      "require_handoff_to_root_export_parity": true,
+      "require_live_game_sha256_match": true
+    }
+  }
+}

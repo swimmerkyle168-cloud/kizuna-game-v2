@@ -953,7 +953,7 @@
       { id: 'A03', slot: 3, name: 'Magma Geyser Line (10 Irregular Volcanic Craters · +50% Range · 5s)', status: 'APPROVED_BENCHMARK', badgeClass: 'approved', origin: 'GROUND: FLOOR_MAGMA_LINE', projClass: 'IRREGULAR_VOLCANIC_MAGMA_X10', windup_signature: { body_silhouette_code: 'HEAVY_OVERHEAD_MAGMA_SLAM', sword_motion_path: 'COILED_HEAVE_TO_FLOOR_IMPALE', accumulation_geometry: 'TEN_TANGENT_VOLCANIC_CRATERS', accumulation_rhythm: 'SEQUENTIAL_IRREGULAR_MAGMA_ERUPTION' } },
       { id: 'A04', slot: 4, name: 'Magma Meteor Shower (Non-Channeling · 10s Locked Storm · 9 Meteors)', status: 'APPROVED_BENCHMARK', badgeClass: 'approved', origin: 'SOCKET: LEFT_HAND_ORB', projClass: 'A04_MAGMA_METEOR_44X24_X9', windup_signature: { body_silhouette_code: 'SKY_CALLER_SUMMON_AND_PULL', sword_motion_path: 'HAND_RAISE_VORTEX_CONDUIT_TO_PULL', accumulation_geometry: 'HIGH_CELESTIAL_MAGMA_VORTEX_PORTAL', accumulation_rhythm: 'NON_CHANNEL_CAST_TO_10S_LOCKED_METEORS' } },
       { id: 'A05', slot: 5, name: 'Light Strike Array (Fire-Pit Inferno Plumes · 火 Seal · 5s)', status: 'APPROVED_BENCHMARK', badgeClass: 'approved', origin: 'SOCKET: LEFT_HAND_ORB', projClass: 'A05_LIGHT_STRIKE_FIRE_PIT_INFERNO', windup_signature: { body_silhouette_code: 'LEFT_HAND_FIREBALL_SEAL_CAST', sword_motion_path: 'HAND_FIREBALL_TO_FIRE_PIT', accumulation_geometry: 'CHINESE_FIRE_SEAL_MULTI_FLAME_PIT', accumulation_rhythm: 'HAND_STREAM_SEAL_GASOLINE_INFERNO' } },
-      { id: 'A06', slot: 6, name: 'Radiant Sunlance (5 Solid Lances · 1020px · 3s)', status: 'APPROVED_BENCHMARK', badgeClass: 'approved', origin: 'SOCKET: LEFT_HAND_ORB', projClass: 'A06_RADIANT_SUNLANCE_48X10_5WAY', windup_signature: { body_silhouette_code: 'LEFT_HAND_LANCE_MORPH_VOLLEY', sword_motion_path: 'PALM_FLAME_MORPH_TO_5_SOLID_LANCES', accumulation_geometry: 'FIVE_SOLID_SUNLANCE_RAYS', accumulation_rhythm: 'MORPH_AND_LONG_RANGE_VOLLEY' } },
+      { id: 'A06', slot: 6, name: 'Twin Dragon-Breath Convergence (Converging Solar Beams · 760px · 3s)', status: 'APPROVED_BENCHMARK', badgeClass: 'approved', origin: 'SOCKET: LEFT_HAND_ORB', projClass: 'A06_RADIANT_SUNLANCE_48X10_5WAY', windup_signature: { body_silhouette_code: 'DUAL_SERPENT_PERCH_CONVERGENCE', sword_motion_path: 'SWEPT_FIN_STANCE_TO_CONVERGING_BEAMS', accumulation_geometry: 'TWIN_SERPENT_PERCH_CONVERGENCE_NEXUS', accumulation_rhythm: 'COIL_PERCH_CHARGE_TO_UNIFIED_DRAGON_BEAM' } },
       { id: 'A07', slot: 7, name: 'Supernova Phoenix (Sculpted Phoenix -> Rebirth · 5s)', status: 'APPROVED_BENCHMARK', badgeClass: 'approved', origin: 'SOCKET: LINA_SUPERNOVA_AVATAR_ENTITY', projClass: 'SCULPTED_PHOENIX_TO_REBIRTH_WINGS', windup_signature: { body_silhouette_code: 'CEREMONIAL_PHOENIX_ASCENSION', sword_motion_path: 'CRUCIFORM_RISE_AND_REBIRTH', accumulation_geometry: 'CRESTED_SPREAD_WING_PHOENIX_AVATAR', accumulation_rhythm: 'PHOENIX_FORM_SHATTER_REBIRTH' } }
     ];
 
@@ -5755,6 +5755,8 @@
       }
       if (fxOn && isLina) {
         const linaRearGeom = {
+          swordTipX: staffTipX, swordTipY: staffTipY, swordGuardX, swordGuardY,
+          leftOrbX: staffCrystalX, leftOrbY: staffCrystalY,
           bodyCenterX, bodyCoreY, groundOriginX, groundOriginY, bossVisibleH, scaleMul,
           playerX: targetX, playerY: targetY,
           handSpellX: staffCrystalX, handSpellY: Math.round(staffCrystalY - 12 * scaleMul)
@@ -8603,13 +8605,12 @@
       };
     }
 
-    // ALWAYS-ON 2: Twin Radiant Semi-Translucent Eastern Fire Dragons with Fine ASCII Flame Scales!
-    // Crisp high-saturation ember-crimson ribbons + luminous ASCII scale glyphs (`s`, `~`, `^`, `*`)
-    // gleaming vividly around Lina's sculpted regal silhouette!
+    // ALWAYS-ON 2: Twin Radiant Wing-Flame Eastern Fire Dragons matched 1:1 to Lina's 3D flame wings
+    // (Exact wing_flame thermal palette, brightness & saturation: #e42a16 rim -> #ff7420 ember -> #ffd446 gold -> #fffcd0 white-gold core)
     function drawLinaOrbitingFireDragon(ctx, pts, pass, sMul, opts = {}) {
-      const { chargeBoost = 0, supernovaBoost = 0, animTime = 0, a06Perch = 0, mawOpen = 0, aimAng = null } = opts;
+      const { chargeBoost = 0, supernovaBoost = 0, animTime = 0, a06Perch = 0, mawOpen = 0, aimAng = null, flareBoost = 0 } = opts;
       const isRear = pass === 'REAR';
-      const baseAlpha = (isRear ? 0.56 : 0.46) + chargeBoost * 0.10 + supernovaBoost * 0.12 + a06Perch * 0.16;
+      const baseAlpha = Math.min(0.98, (isRear ? 0.76 : 0.70) + chargeBoost * 0.14 + supernovaBoost * 0.16 + a06Perch * 0.14 + flareBoost * 0.12);
       const n = pts.length;
       if (n < 4) return;
 
@@ -8617,7 +8618,7 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Radiant Translucent Tapered Ribbon Body (Rich Crimson outer -> Vibrant Solar Orange mid -> Gleaming Gold spine)
+      // 1. Wing-Flame Sculpted Pinion Plumes + 4-Stop Thermal Body Ramp
       for (let i = 0; i < n - 1; i++) {
         const a = pts[i];
         const b = pts[i + 1];
@@ -8625,155 +8626,200 @@
         if (isRear && midDepth >= 0) continue;
         if (!isRear && midDepth < 0) continue;
 
-        const u = (i + 0.5) / (n - 1); // 0 = forked flame tail -> 1 = horned dragon neck/head
-        const thickness = (Math.sin(Math.pow(u, 0.72) * Math.PI) * 0.86 + 0.24 * Math.pow(u, 1.35)) * (1 + supernovaBoost * 0.18 + a06Perch * 0.14);
-        const coreW = Math.max(1.4, (7.8 * thickness) * sMul);
-        const depthEdgeFade = Math.min(1, 0.56 + Math.abs(midDepth) * 1.15);
-        const segAlpha = Math.min(0.95, baseAlpha * depthEdgeFade * (0.58 + u * 0.42));
+        const u = (i + 0.5) / (n - 1); // 0 = flame tail -> 1 = dragon skull
+        const thickness = (Math.sin(Math.pow(u, 0.70) * Math.PI) * 0.90 + 0.28 * Math.pow(u, 1.32)) * (1 + supernovaBoost * 0.22 + a06Perch * 0.16 + flareBoost * 0.14);
+        const coreW = Math.max(1.6, (8.6 * thickness) * sMul);
+        const depthEdgeFade = Math.min(1, 0.74 + Math.abs(midDepth) * 0.85);
+        const segAlpha = Math.min(0.98, baseAlpha * depthEdgeFade * (0.70 + u * 0.30));
 
-        // Vivid crimson outer flame sheath
-        ctx.strokeStyle = `rgba(220, 38, 38, ${(segAlpha * 0.64).toFixed(3)})`;
-        ctx.lineWidth = coreW * 1.9;
+        // 1A. Outer crimson-ember rim (#e42a16)
+        ctx.strokeStyle = `rgba(228, 42, 22, ${(segAlpha * 0.76).toFixed(3)})`;
+        ctx.lineWidth = coreW * 1.92;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
 
-        // Luminous solar-orange dragon ribbon
-        ctx.strokeStyle = `rgba(249, 115, 22, ${(Math.min(0.96, segAlpha * 0.86)).toFixed(3)})`;
-        ctx.lineWidth = coreW * 1.08;
+        // 1B. Blazing solar-orange body (#ff7620)
+        ctx.strokeStyle = `rgba(255, 118, 32, ${(Math.min(0.98, segAlpha * 0.92)).toFixed(3)})`;
+        ctx.lineWidth = coreW * 1.26;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
 
-        // Bright white-gold inner spine filament
-        ctx.strokeStyle = `rgba(255, 251, 235, ${(Math.min(0.86, segAlpha * (0.82 + a06Perch * 0.20))).toFixed(3)})`;
-        ctx.lineWidth = coreW * 0.38;
+        // 1C. High-brightness blazing gold core (#ffd446)
+        ctx.strokeStyle = `rgba(255, 212, 70, ${(Math.min(0.98, segAlpha * 0.96)).toFixed(3)})`;
+        ctx.lineWidth = coreW * 0.74;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
 
-        // Crisp glowing ASCII Flame Scales riding along the dragon's ribbon spine (`s`, `~`, `^`, `*`)
+        // 1D. Incandescent white-gold spine heart (#fffcd0)
+        ctx.strokeStyle = `rgba(255, 252, 208, ${(Math.min(1.0, segAlpha * (0.92 + chargeBoost * 0.08 + a06Perch * 0.08))).toFixed(3)})`;
+        ctx.lineWidth = coreW * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // 1E. Sculpted Swept Wing-Flame Pinion Plumes sprouting along dragon dorsal/ventral flank
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const segAng = Math.atan2(dy, dx);
+        if (i >= 2 && i <= n - 3 && i % 2 === 0) {
+          const mx = (a.x + b.x) * 0.5;
+          const my = (a.y + b.y) * 0.5;
+          const plumeSide = (i % 4 === 0) ? -1 : 1;
+          const flick = Math.sin(animTime * 6.5 + i * 0.9) * 0.16;
+          const plumeAng = segAng + Math.PI + plumeSide * (0.58 + flick);
+          const plumeLen = (11.5 + thickness * 11.0 + chargeBoost * 4.5 + supernovaBoost * 6.0) * sMul;
+          const cx = mx + Math.cos(plumeAng - plumeSide * 0.22) * plumeLen * 0.55;
+          const cy = my + Math.sin(plumeAng - plumeSide * 0.22) * plumeLen * 0.55;
+          const tx = mx + Math.cos(plumeAng) * plumeLen;
+          const ty = my + Math.sin(plumeAng) * plumeLen;
+
+          ctx.strokeStyle = `rgba(255, 116, 32, ${(segAlpha * 0.78).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1.2, 2.5 * thickness * sMul);
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.quadraticCurveTo(cx, cy, tx, ty);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(255, 212, 70, ${(segAlpha * 0.92).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.8, 1.35 * thickness * sMul);
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.quadraticCurveTo(cx, cy, mx + Math.cos(plumeAng) * plumeLen * 0.78, my + Math.sin(plumeAng) * plumeLen * 0.78);
+          ctx.stroke();
+        }
+
+        // 1F. High-contrast 3D-matched ASCII flame-bank scale glyphs ('.', "'", '^', '~', 's', 'S', '*')
         if (i >= 1 && i <= n - 2) {
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const segAng = Math.atan2(dy, dx);
-          const scaleGlyphs = ['s', '~', '^', '*', '~', 's'];
-          const ch = scaleGlyphs[(i + Math.floor(animTime * 4)) % scaleGlyphs.length];
+          const scaleGlyphs = ['^', '~', 's', 'S', '*', '~', 's'];
+          const ch = scaleGlyphs[(i + Math.floor(animTime * 4.5)) % scaleGlyphs.length];
           const mx = (a.x + b.x) * 0.5;
           const my = (a.y + b.y) * 0.5;
           ctx.save();
           ctx.translate(mx, my);
           ctx.rotate(segAng);
-          ctx.font = `800 ${Math.max(8, Math.round((8.6 + thickness * 2.4) * sMul))}px "JetBrains Mono", monospace`;
+          ctx.font = `800 ${Math.max(8, Math.round((9.0 + thickness * 2.5) * sMul))}px "JetBrains Mono", monospace`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = i % 3 === 0
-            ? `rgba(255, 251, 235, ${(Math.min(0.95, segAlpha * 1.25)).toFixed(3)})`
-            : `rgba(253, 186, 116, ${(Math.min(0.90, segAlpha * 1.15)).toFixed(3)})`;
+            ? `rgba(255, 252, 208, ${(Math.min(1.0, segAlpha * 1.10)).toFixed(3)})`
+            : `rgba(255, 214, 72, ${(Math.min(0.96, segAlpha * 1.05)).toFixed(3)})`;
           ctx.fillText(ch, 0, 0);
           ctx.restore();
         }
       }
 
-      // 2. Radiant Forked Flame Tail Plume
+      // 2. Sculpted Multi-Plume Wing-Flame Tail Fan (#e42a16 -> #ff7620 -> #ffd446 -> #fffcd0)
       const tail = pts[0];
       const tailNext = pts[1];
       if ((isRear && tail.depth < 0) || (!isRear && tail.depth >= 0)) {
         const tAng = Math.atan2(tail.y - tailNext.y, tail.x - tailNext.x);
-        const tAlpha = Math.min(0.92, baseAlpha * 0.95);
+        const tAlpha = Math.min(0.98, baseAlpha * 1.04);
         ctx.save();
         ctx.translate(tail.x, tail.y);
         ctx.rotate(tAng);
-        [-0.34, 0, 0.34].forEach((spread, idx) => {
-          const len = (idx === 1 ? 16 : 11.5) * sMul;
-          ctx.strokeStyle = idx === 1
-            ? `rgba(254, 240, 138, ${(tAlpha * 0.92).toFixed(3)})`
-            : `rgba(239, 68, 68, ${(tAlpha * 0.85).toFixed(3)})`;
-          ctx.lineWidth = (idx === 1 ? 2.1 : 1.5) * sMul;
+        [-0.52, -0.26, 0, 0.26, 0.52].forEach((spread, idx) => {
+          const isCenter = idx === 2;
+          const isInner = idx === 1 || idx === 3;
+          const len = (isCenter ? 21 : (isInner ? 16 : 12)) * (1 + supernovaBoost * 0.22) * sMul;
+          ctx.strokeStyle = isCenter
+            ? `rgba(255, 252, 208, ${(tAlpha * 0.98).toFixed(3)})`
+            : (isInner ? `rgba(255, 212, 70, ${(tAlpha * 0.92).toFixed(3)})` : `rgba(255, 116, 32, ${(tAlpha * 0.88).toFixed(3)})`);
+          ctx.lineWidth = (isCenter ? 2.6 : (isInner ? 2.0 : 1.5)) * sMul;
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(len * 0.55, Math.sin(spread) * len * 0.45, len, Math.sin(spread) * len * 0.70);
+          ctx.quadraticCurveTo(len * 0.52, Math.sin(spread) * len * 0.45, len, Math.sin(spread) * len * 0.72);
           ctx.stroke();
         });
         ctx.restore();
       }
 
-      // 3. Sculpted Radiant Eastern Dragon Head (Antlers, Whiskers, Glowing Maw & Sharp Gold Eye)
+      // 3. Sculpted Radiant Wing-Flame Eastern Dragon Head (High-Saturation Amber-Gold Skull, Flame Mane, Antlers & White-Gold Eye)
       const head = pts[n - 1];
       const neck = pts[n - 2];
       if ((isRear && head.depth < 0) || (!isRear && head.depth >= 0)) {
         const rawAng = Math.atan2(head.y - neck.y, head.x - neck.x);
         const hAng = (aimAng != null && a06Perch > 0.35) ? aimAng : rawAng;
-        const hAlpha = Math.min(0.95, baseAlpha * 1.38 + a06Perch * 0.16);
-        const hs = (0.98 + supernovaBoost * 0.14 + a06Perch * 0.16) * sMul;
-        const jawSpread = mawOpen * 4.2 * hs;
+        const hAlpha = Math.min(1.0, baseAlpha * 1.18 + a06Perch * 0.14);
+        const hs = (1.04 + supernovaBoost * 0.16 + a06Perch * 0.16 + chargeBoost * 0.08) * sMul;
+        const jawSpread = mawOpen * 4.4 * hs;
 
         ctx.save();
         ctx.translate(head.x, head.y);
         ctx.rotate(hAng);
 
         if (STATE.glowMode === 'ON') {
-          ctx.shadowColor = '#f97316';
-          ctx.shadowBlur = 10 * sMul;
+          ctx.shadowColor = '#ff7620';
+          ctx.shadowBlur = (11 + chargeBoost * 4 + supernovaBoost * 6) * sMul;
         }
 
-        // Swept-back fiery crimson flame mane behind skull
-        ctx.strokeStyle = `rgba(239, 68, 68, ${(hAlpha * 0.86).toFixed(3)})`;
-        ctx.lineWidth = 2.2 * hs;
-        for (const my of [-6.5, -3.0, 3.0, 6.5]) {
+        // Swept-back wing-flame mane plumes (#e42a16 -> #ffd446) behind skull
+        for (const my of [-7.5, -3.5, 3.5, 7.5]) {
+          ctx.strokeStyle = `rgba(255, 116, 32, ${(hAlpha * 0.90).toFixed(3)})`;
+          ctx.lineWidth = 2.6 * hs;
           ctx.beginPath();
-          ctx.moveTo(-2 * hs, my * 0.55 * hs);
-          ctx.quadraticCurveTo(-10 * hs, my * 1.12 * hs, -17 * hs, my * 1.35 * hs);
+          ctx.moveTo(-2 * hs, my * 0.52 * hs);
+          ctx.quadraticCurveTo(-11 * hs, my * 1.15 * hs, -19 * hs, my * 1.40 * hs);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(255, 212, 70, ${(hAlpha * 0.92).toFixed(3)})`;
+          ctx.lineWidth = 1.2 * hs;
+          ctx.beginPath();
+          ctx.moveTo(-2 * hs, my * 0.52 * hs);
+          ctx.quadraticCurveTo(-9 * hs, my * 1.05 * hs, -14 * hs, my * 1.24 * hs);
           ctx.stroke();
         }
 
-        // Elongated Eastern Dragon upper skull & hinged lower jaw
-        ctx.fillStyle = `rgba(249, 115, 22, ${(hAlpha * 0.78).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(255, 251, 235, ${(Math.min(1, hAlpha * 0.96)).toFixed(3)})`;
-        ctx.lineWidth = 1.6 * hs;
+        // Elongated Eastern Dragon upper skull & hinged lower jaw with bright gold-ember gradient luminance
+        ctx.fillStyle = `rgba(255, 148, 42, ${(Math.min(0.95, hAlpha * 0.92)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 252, 208, ${(Math.min(1, hAlpha * 0.98)).toFixed(3)})`;
+        ctx.lineWidth = 1.75 * hs;
         ctx.beginPath();
-        ctx.moveTo(15 * hs, -1.6 * hs - jawSpread * 0.45);
-        ctx.lineTo(6.5 * hs, -5.6 * hs - jawSpread * 0.2);
-        ctx.lineTo(-4 * hs, -6.0 * hs);
-        ctx.lineTo(-8 * hs, 0);
-        ctx.lineTo(-4 * hs, 5.8 * hs);
-        ctx.lineTo(12.5 * hs, 3.8 * hs + jawSpread);
-        ctx.lineTo(5.5 * hs, 0.8 * hs + jawSpread * 0.35);
-        ctx.lineTo(15 * hs, -1.6 * hs - jawSpread * 0.45);
+        ctx.moveTo(15.5 * hs, -1.7 * hs - jawSpread * 0.45);
+        ctx.lineTo(6.8 * hs, -5.8 * hs - jawSpread * 0.2);
+        ctx.lineTo(-4.2 * hs, -6.2 * hs);
+        ctx.lineTo(-8.4 * hs, 0);
+        ctx.lineTo(-4.2 * hs, 6.0 * hs);
+        ctx.lineTo(13.0 * hs, 4.0 * hs + jawSpread);
+        ctx.lineTo(5.6 * hs, 0.9 * hs + jawSpread * 0.35);
+        ctx.lineTo(15.5 * hs, -1.7 * hs - jawSpread * 0.45);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Twin Swept-Back Branching Golden-Ivory Dragon Antlers
-        ctx.strokeStyle = `rgba(254, 249, 195, ${(Math.min(1, hAlpha * 0.94)).toFixed(3)})`;
-        ctx.lineWidth = 1.8 * hs;
+        // Twin Swept-Back Branching White-Gold Dragon Antlers (#fffcd0)
+        ctx.strokeStyle = `rgba(255, 252, 208, ${(Math.min(1, hAlpha * 0.98)).toFixed(3)})`;
+        ctx.lineWidth = 1.9 * hs;
         for (const sgn of [-1, 1]) {
           ctx.beginPath();
-          ctx.moveTo(-1 * hs, sgn * 4.2 * hs);
-          ctx.quadraticCurveTo(-10 * hs, sgn * 10.5 * hs, -20 * hs, sgn * 9.5 * hs);
+          ctx.moveTo(-1 * hs, sgn * 4.4 * hs);
+          ctx.quadraticCurveTo(-10.5 * hs, sgn * 11.2 * hs, -21 * hs, sgn * 10.0 * hs);
           ctx.stroke();
-          ctx.lineWidth = 1.25 * hs;
+          ctx.lineWidth = 1.3 * hs;
           ctx.beginPath();
-          ctx.moveTo(-10 * hs, sgn * 8.8 * hs);
-          ctx.lineTo(-14.5 * hs, sgn * 14.0 * hs);
+          ctx.moveTo(-10.5 * hs, sgn * 9.2 * hs);
+          ctx.lineTo(-15.5 * hs, sgn * 14.6 * hs);
           ctx.stroke();
-          ctx.lineWidth = 1.8 * hs;
+          ctx.lineWidth = 1.9 * hs;
         }
 
-        // Two Flowing Sinuous Whiskers
-        const wWave = Math.sin(animTime * 5.2) * 3.0 * hs;
-        ctx.strokeStyle = `rgba(254, 240, 138, ${(hAlpha * 0.86).toFixed(3)})`;
-        ctx.lineWidth = 1.25 * hs;
+        // Two Flowing Luminous Gold Whiskers (#ffd446)
+        const wWave = Math.sin(animTime * 5.2) * 3.2 * hs;
+        ctx.strokeStyle = `rgba(255, 212, 70, ${(Math.min(0.98, hAlpha * 0.94)).toFixed(3)})`;
+        ctx.lineWidth = 1.35 * hs;
         for (const sgn of [-1, 1]) {
           ctx.beginPath();
-          ctx.moveTo(12 * hs, sgn * 2.0 * hs);
+          ctx.moveTo(12.5 * hs, sgn * 2.1 * hs);
           ctx.bezierCurveTo(
-            4 * hs, sgn * 10.5 * hs + wWave,
-            -7 * hs, sgn * 12.5 * hs - wWave,
-            -18 * hs, sgn * 15.5 * hs + wWave * 0.6
+            4 * hs, sgn * 10.8 * hs + wWave,
+            -7 * hs, sgn * 12.8 * hs - wWave,
+            -19 * hs, sgn * 16.0 * hs + wWave * 0.6
           );
           ctx.stroke();
         }
@@ -8781,7 +8827,7 @@
         // Radiant Incandescent Dragon Eye
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.ellipse(4.2 * hs, -2.4 * hs - jawSpread * 0.15, 2.6 * hs, 1.4 * hs, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(4.4 * hs, -2.5 * hs - jawSpread * 0.15, 2.8 * hs, 1.5 * hs, -0.25, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -8795,27 +8841,60 @@
       const isCharging = fi >= 1 && fi <= 6;
       const isActive = fi >= 7 && fi <= 13;
       const isSupernova = atkId === 'A07' && fi >= 2;
-      const chargeBoost = isCharging ? (fi / 6) : (isActive ? 0.45 : 0);
+      const chargeBoost = isCharging ? (fi / 6) : (isActive ? 0.55 : 0);
       const supernovaBoost = isSupernova ? Math.min(1, fi / 8) : 0;
       const isA06 = (atkId === 'A06' && fi >= 1 && fi <= 15);
       const a06Geom = isA06 ? getLinaA06SerpentPerches(g, fi) : null;
       const perchBlend = a06Geom ? a06Geom.perchBlend : 0;
-      const mawOpen = isA06 ? (fi >= 7 && fi <= 13 ? 1.0 : (fi >= 2 && fi <= 6 ? (fi - 1) / 5 : 0.25)) : 0;
+      const mawOpen = isA06
+        ? (fi >= 7 && fi <= 13 ? 1.0 : (fi >= 2 && fi <= 6 ? (fi - 1) / 5 : 0.25))
+        : ((atkId === 'A01' || atkId === 'A03' || atkId === 'A07') && fi >= 6 && fi <= 12 ? 0.55 : 0);
 
-      const spinRate = 1.02 + chargeBoost * 0.85 + supernovaBoost * 0.45;
-      const baseRx = (94 - chargeBoost * 10 + (isActive ? 12 : 0) + supernovaBoost * 20) * g.scaleMul;
-      const spanY = g.bossVisibleH * (0.78 + supernovaBoost * 0.12);
+      const spinRate = 1.02 + chargeBoost * 0.90 + supernovaBoost * 0.48;
+      const baseRx = (94 - chargeBoost * 8 + (isActive ? 14 : 0) + supernovaBoost * 24) * g.scaleMul;
+      const spanY = g.bossVisibleH * (0.78 + supernovaBoost * 0.14);
       const centerY = g.groundOriginY - g.bossVisibleH * 0.52;
       const segCount = 26;
+      const lVec = getLinaParallelVector(g);
+      const perpX = -lVec.uy;
+      const perpY = lVec.ux;
+      const s = g.scaleMul || 1;
+      const smoothWin = (a, b, v) => {
+        if (v <= a) return 0;
+        if (v >= b) return 1;
+        const x = (v - a) / Math.max(0.0001, b - a);
+        return x * x * (3 - 2 * x);
+      };
 
-      // Twin Counter-Phased Coiled Eastern Fire Dragons: smooth ambient orbits -> coiled A06 attack perches aimed at target!
+      // Individualized per-attack dragon choreography for all 7 attacks (A01..A07) + neutral orbit
       for (let dIdx = 0; dIdx < 2; dIdx++) {
         const dirSign = dIdx === 0 ? 1 : -1;
         const headTheta = dirSign * (tClock * spinRate + fi * 0.28) + dIdx * Math.PI;
         const arcSpan = Math.PI * 1.46;
         const pts = [];
-
         const maw = a06Geom ? (dIdx === 0 ? a06Geom.leftMaw : a06Geom.rightMaw) : null;
+        let customAimAng = maw ? maw.ang : null;
+        let flareBoost = 0;
+
+        if (fi >= 1 && fi <= 15 && atkId !== 'A06') {
+          if (atkId === 'A01') {
+            customAimAng = lVec.ang;
+            flareBoost = fi >= 6 && fi <= 11 ? 0.75 : 0.35;
+          } else if (atkId === 'A02') {
+            flareBoost = fi >= 7 && fi <= 12 ? 0.90 : 0.45;
+          } else if (atkId === 'A03') {
+            customAimAng = fi >= 6 && fi <= 12 ? lVec.ang : -Math.PI * 0.5;
+            flareBoost = fi >= 6 && fi <= 12 ? 0.85 : 0.40;
+          } else if (atkId === 'A04') {
+            customAimAng = fi >= 7 && fi <= 11 ? Math.atan2(g.playerY - (centerY - g.bossVisibleH * 0.5), g.playerX - g.bodyCenterX) : -Math.PI * 0.5;
+            flareBoost = 0.55;
+          } else if (atkId === 'A05') {
+            customAimAng = fi >= 9 && fi <= 13 ? lVec.ang : null;
+            flareBoost = fi >= 9 && fi <= 13 ? 0.75 : 0.40;
+          } else if (atkId === 'A07') {
+            flareBoost = fi >= 10 ? 1.0 : 0.65;
+          }
+        }
 
         for (let i = 0; i <= segCount; i++) {
           const u = i / segCount; // 0 = tail -> 1 = head
@@ -8823,25 +8902,123 @@
           const orbDepth = Math.sin(theta);
           const verticalWave = Math.sin(theta * 1.0 + dIdx * Math.PI * 0.65) * (spanY * 0.33);
           const coilLift = (u - 0.5) * spanY * (dIdx === 0 ? 0.34 : -0.30);
-          const slither = Math.sin(u * Math.PI * 4.0 - tClock * 7.2 + dIdx * 2.1) * 6.5 * g.scaleMul * Math.sin(u * Math.PI);
+          const slither = Math.sin(u * Math.PI * 4.0 - tClock * 7.2 + dIdx * 2.1) * 6.5 * s * Math.sin(u * Math.PI);
           const rx = baseRx * (0.86 + 0.16 * Math.cos(theta * 2.0 + dIdx));
           const orbX = g.bodyCenterX + Math.cos(theta) * rx + slither * 0.40;
-          const orbY = centerY + verticalWave + coilLift + orbDepth * 16 * g.scaleMul + slither;
+          const orbY = centerY + verticalWave + coilLift + orbDepth * 16 * s + slither;
 
-          if (perchBlend > 0.001 && maw && a06Geom) {
-            // Smooth side-flank S-coil: dragon body sweeps behind Lina's torso flank and arches cleanly into chest-height maw perch!
+          if (atkId === 'A06' && perchBlend > 0.001 && maw && a06Geom) {
+            // A06: Smooth side-flank S-coil into chest-height dual dragon-breath aiming perches
             const sideSgn = dIdx === 0 ? 1 : -1;
-            const backDist = (1 - u) * 96 * g.scaleMul;
-            const archLift = Math.sin(u * Math.PI) * 34 * g.scaleMul;
-            const sCoil = Math.sin((1 - u) * Math.PI * 2.0 - tClock * 4.8 + dIdx * 1.4) * (1 - u * 0.72) * 18 * g.scaleMul;
-            const perchX = maw.x - a06Geom.ux * backDist + a06Geom.px * sideSgn * (1 - u) * 36 * g.scaleMul - a06Geom.py * sCoil * 0.5;
-            const perchY = maw.y - a06Geom.uy * backDist * 0.45 + (1 - u) * 18 * g.scaleMul - archLift + sCoil * 0.45;
-            // Tail sweeps behind Lina (depth < 0), arched neck & open jaws project at chest flank (depth > 0)
+            const backDist = (1 - u) * 96 * s;
+            const archLift = Math.sin(u * Math.PI) * 34 * s;
+            const sCoil = Math.sin((1 - u) * Math.PI * 2.0 - tClock * 4.8 + dIdx * 1.4) * (1 - u * 0.72) * 18 * s;
+            const perchX = maw.x - a06Geom.ux * backDist + a06Geom.px * sideSgn * (1 - u) * 36 * s - a06Geom.py * sCoil * 0.5;
+            const perchY = maw.y - a06Geom.uy * backDist * 0.45 + (1 - u) * 18 * s - archLift + sCoil * 0.45;
             const perchDepth = (u < 0.45) ? -0.65 : 0.78;
             pts.push({
               x: orbX + (perchX - orbX) * perchBlend,
               y: orbY + (perchY - orbY) * perchBlend,
               depth: orbDepth + (perchDepth - orbDepth) * perchBlend
+            });
+          } else if (fi >= 1 && fi <= 15) {
+            let tx = orbX;
+            let ty = orbY;
+            let tDepth = orbDepth;
+            const atkFadeOut = fi >= 13 ? Math.max(0, 1 - (fi - 12) / 3.5) : 1.0;
+            const atkFadeIn = Math.min(1, fi / 2.2);
+            const blend = atkFadeIn * atkFadeOut;
+
+            if (atkId === 'A01') {
+              // A01 SOLAR GREATWAVE: Coil up around raised Solar Blade apex (F01..F05) -> surge forward flanking Greatwave slash (F06..F12)!
+              const bladeTipX = g.swordTipX ?? (g.bodyCenterX - 36 * s);
+              const bladeTipY = g.swordTipY ?? (centerY - g.bossVisibleH * 0.34);
+              const slashFrac = fi <= 5 ? 0 : smoothWin(5, 10, fi);
+              const windFrac = 1 - slashFrac;
+              const flankOffset = dirSign * (32 + (1 - u) * 18) * s;
+              const coilAng = u * Math.PI * 2.4 + dirSign * (tClock * 5.0 + dIdx * Math.PI);
+              const windX = bladeTipX + Math.cos(coilAng) * (34 - u * 18) * s;
+              const windY = bladeTipY + Math.sin(coilAng) * (24 - u * 12) * s + (1 - u) * 44 * s;
+              const reachDist = (45 * s) + slashFrac * Math.min(260 * s, lVec.len * 0.72 + 90 * s) * (0.25 + u * 0.75);
+              const waveX = g.bodyCenterX + lVec.ux * reachDist + perpX * flankOffset;
+              const waveY = (centerY - 10 * s) + lVec.uy * reachDist * 0.78 + perpY * flankOffset - Math.sin(u * Math.PI) * 26 * s;
+              tx = windX * windFrac + waveX * slashFrac;
+              ty = windY * windFrac + waveY * slashFrac;
+              tDepth = slashFrac > 0.2 ? (u > 0.35 ? 0.65 : -0.45) : Math.sin(coilAng);
+            } else if (atkId === 'A02') {
+              // A02 RADIAL SUNBURST: Tight equatorial waist compression cocoon (F01..F06) -> explosive 360 radial ring burst (F07..F12)!
+              const comp = fi <= 6 ? smoothWin(0, 6, fi) : 0;
+              const burst = fi >= 7 ? smoothWin(6, 10, fi) * (1 - smoothWin(11, 15, fi)) : 0;
+              const radialR = ((94 - comp * 44) + burst * 124) * s;
+              const fastTheta = dirSign * (tClock * (2.6 + comp * 3.8 + burst * 1.4) + fi * 0.55) + dIdx * Math.PI - dirSign * (1 - u) * (Math.PI * 1.35);
+              tx = g.bodyCenterX + Math.cos(fastTheta) * radialR;
+              ty = (g.groundOriginY - g.bossVisibleH * 0.44) + Math.sin(fastTheta) * radialR * 0.42 + (burst * Math.sin(u * Math.PI) * 14 * s);
+              tDepth = Math.sin(fastTheta);
+            } else if (atkId === 'A03') {
+              // A03 MAGMA GEYSER LINE: Twin vertical volcanic spires rising steeply -> headfirst floor skim along the 10 magma craters!
+              const diveFrac = fi <= 5 ? 0 : smoothWin(5, 8, fi);
+              const riseFrac = 1 - diveFrac;
+              const spireAng = u * Math.PI * 2.5 + tClock * 4.5 + dIdx * Math.PI;
+              const spireX = g.bodyCenterX + dirSign * (44 * s) + Math.cos(spireAng) * 18 * s;
+              const spireY = g.groundOriginY - g.bossVisibleH * (0.28 + u * 0.72);
+              const craterProg = Math.min(1, Math.max(0, (fi - 6) / 6));
+              const craterDist = (42 * s) + craterProg * u * 310 * s;
+              const skimWave = Math.sin(u * Math.PI * 3.0 - tClock * 8.0) * 14 * s;
+              const skimX = g.groundOriginX + lVec.ux * craterDist + perpX * dirSign * (28 * s + skimWave * 0.3);
+              const skimY = g.groundOriginY + lVec.uy * craterDist + perpY * dirSign * (20 * s) - Math.abs(Math.sin(u * Math.PI * 2)) * 22 * s;
+              tx = spireX * riseFrac + skimX * diveFrac;
+              ty = spireY * riseFrac + skimY * diveFrac;
+              tDepth = diveFrac > 0.3 ? (dIdx === 0 ? 0.58 : 0.42) : Math.sin(spireAng);
+            } else if (atkId === 'A04') {
+              // A04 MAGMA METEOR SHOWER: Ascend into high celestial sky portal vortex (F01..F06) -> synchronized downward talon-dive (F07..F11)!
+              const skyY = getLinaA04SkyPortalY(g) + 18 * s;
+              const pullFrac = fi <= 6 ? 0 : smoothWin(6, 9, fi) * (1 - smoothWin(11, 15, fi));
+              const vortexAng = dirSign * (tClock * 3.4 + fi * 0.4) + dIdx * Math.PI - dirSign * (1 - u) * Math.PI * 1.4;
+              const highX = g.bodyCenterX + Math.cos(vortexAng) * (74 - u * 26) * s;
+              const highY = skyY + (1 - u) * (g.bossVisibleH * 0.55) + Math.sin(vortexAng) * 20 * s;
+              const diveStartX = g.bodyCenterX + dirSign * 56 * s;
+              const diveStartY = skyY + 12 * s;
+              const diveEndX = g.playerX + dirSign * 42 * s;
+              const diveEndY = g.playerY - 26 * s;
+              const diveX = diveStartX + (diveEndX - diveStartX) * u + dirSign * Math.sin(u * Math.PI) * 34 * s;
+              const diveY = diveStartY + (diveEndY - diveStartY) * u - Math.sin(u * Math.PI) * 28 * s;
+              tx = highX * (1 - pullFrac) + diveX * pullFrac;
+              ty = highY * (1 - pullFrac) + diveY * pullFrac;
+              tDepth = pullFrac > 0.3 ? 0.72 : Math.sin(vortexAng);
+            } else if (atkId === 'A05') {
+              // A05 LIGHT STRIKE ARRAY: Braided double helix around left palm seal (F01..F08) -> whip wide around fire pit (F09..F13)!
+              const palmX = g.leftOrbX ?? (g.bodyCenterX + 42 * s);
+              const palmY = g.leftOrbY ?? (centerY - 8 * s);
+              const pitFrac = fi <= 8 ? 0 : smoothWin(8, 10, fi);
+              const helixAng = u * Math.PI * 3.2 + dirSign * (tClock * 5.2 + fi * 0.45) + dIdx * Math.PI;
+              const sealX = palmX + Math.cos(helixAng) * (34 - u * 14) * s;
+              const sealY = palmY + Math.sin(helixAng) * (26 - u * 10) * s;
+              const pitAng = (dIdx === 0 ? -0.45 : Math.PI + 0.45) + dirSign * u * 1.15 + Math.sin(tClock * 3.0) * 0.25;
+              const pitX = g.playerX + Math.cos(pitAng) * (135 * s);
+              const pitY = g.playerY + Math.sin(pitAng) * (54 * s) - (u * 26 + Math.sin(u * Math.PI) * 18) * s;
+              tx = sealX * (1 - pitFrac) + pitX * pitFrac;
+              ty = sealY * (1 - pitFrac) + pitY * pitFrac;
+              tDepth = pitFrac > 0.3 ? Math.sin(pitAng) : Math.sin(helixAng);
+            } else if (atkId === 'A07') {
+              // A07 SUPERNOVA PHOENIX: Climbing cruciform vortex (F01..F09) -> wide radiant wing-flame escort spread (F10..F14)!
+              const rebirthFrac = fi <= 9 ? 0 : smoothWin(9, 11, fi) * (1 - smoothWin(13, 15, fi));
+              const climbFrac = 1 - rebirthFrac;
+              const vortexAng = dirSign * (tClock * 4.2 + fi * 0.5) + dIdx * Math.PI - dirSign * (1 - u) * Math.PI * 1.4;
+              const climbX = g.bodyCenterX + Math.cos(vortexAng) * (88 - u * 22) * s;
+              const climbY = centerY + (0.5 - u) * g.bossVisibleH * 0.85 + Math.sin(vortexAng) * 20 * s;
+              const wingSpanX = dirSign * (44 + u * 148) * s;
+              const wingArchY = -Math.sin(u * Math.PI * 0.92) * 86 * s - u * 48 * s + Math.sin(u * Math.PI * 2 - tClock * 6.0) * 10 * s;
+              const wingX = g.bodyCenterX + wingSpanX;
+              const wingY = (g.groundOriginY - g.bossVisibleH * 0.48) + wingArchY;
+              tx = climbX * climbFrac + wingX * rebirthFrac;
+              ty = climbY * climbFrac + wingY * rebirthFrac;
+              tDepth = rebirthFrac > 0.2 ? 0.78 : Math.sin(vortexAng);
+            }
+
+            pts.push({
+              x: orbX + (tx - orbX) * blend,
+              y: orbY + (ty - orbY) * blend,
+              depth: orbDepth + (tDepth - orbDepth) * blend
             });
           } else {
             pts.push({ x: orbX, y: orbY, depth: orbDepth });
@@ -8854,7 +9031,8 @@
           animTime: tClock + dIdx * 1.7,
           a06Perch: perchBlend,
           mawOpen,
-          aimAng: maw ? maw.ang : null
+          aimAng: customAimAng,
+          flareBoost
         });
       }
     }
@@ -12647,10 +12825,12 @@
           ctx.restore();
         }
 
-        // 2. Natural Midpoint-Displaced Forked Dark-Purple Lightning Bolts (escalating sharply to 6..10 bolts during windup F01..F05!)
+        // 2. Natural Midpoint-Displaced Forked Dark-Purple Lightning Bolts:
+        //    ~75% cleaner density, alternating faint static wisps <-> strong bright discharges, building charge across F01..F05 pre-cast windup!
+        const isAttacking = fi >= 1;
         const isWindup = (fi >= 1 && fi <= 5);
-        const totalBolts = isWindup ? (5 + fi) : (fi === 0 ? 3 : 4);
-        const boltBucket = Math.floor(tIso * (isWindup ? 11.5 : 7.5));
+        const isActiveBurst = (fi >= 6 && fi <= 11);
+        const boltBucket = Math.floor(tIso * (isWindup ? (7.5 + fi * 1.1) : (isActiveBurst ? 8.5 : (isAttacking ? 6.5 : 4.5))));
         const isoHandX = (atkId === 'A02' && typeof g.sockB_X === 'number') ? g.sockB_X : (g.sockA_X ?? g.bodyCenterX);
         const isoHandY = (atkId === 'A02' && typeof g.sockB_Y === 'number') ? g.sockB_Y : (g.sockA_Y ?? g.bodyCoreY);
 
@@ -12676,9 +12856,9 @@
           for (let i = 2; i < cur.length - 2; i += 3) {
             const mp = cur[i];
             const bAng = Math.atan2(y1 - y0, x1 - x0) + (Math.sin(seedBase + i * 5.1) >= 0 ? 0.62 : -0.62);
-            const bLen = (18 + Math.abs(Math.cos(seedBase + i)) * 22) * g.scaleMul;
-            const bmX = mp.x + Math.cos(bAng) * bLen * 0.5 + Math.sin(seedBase + i * 2) * 5 * g.scaleMul;
-            const bmY = mp.y + Math.sin(bAng) * bLen * 0.5 + Math.cos(seedBase + i * 2) * 5 * g.scaleMul;
+            const bLen = (12 + Math.abs(Math.cos(seedBase + i)) * 18) * g.scaleMul;
+            const bmX = mp.x + Math.cos(bAng) * bLen * 0.5 + Math.sin(seedBase + i * 2) * 3.5 * g.scaleMul;
+            const bmY = mp.y + Math.sin(bAng) * bLen * 0.5 + Math.cos(seedBase + i * 2) * 3.5 * g.scaleMul;
             const beX = mp.x + Math.cos(bAng) * bLen;
             const beY = mp.y + Math.sin(bAng) * bLen;
             branches.push([mp, { x: bmX, y: bmY }, { x: beX, y: beY }]);
@@ -12686,43 +12866,25 @@
           return { main: cur, branches };
         };
 
-        for (let b = 0; b < totalBolts; b++) {
-          const isRearBolt = (b % 2 === 0);
-          if ((pass === 'REAR' && !isRearBolt) || (pass === 'FRONT' && isRearBolt)) continue;
-          const gate = Math.sin(boltBucket * 3.7 + b * 2.3);
-          if (!isWindup && gate < -0.22) continue;
-
-          const a0 = ((boltBucket * 1.9 + (b / totalBolts) * Math.PI * 2) % (Math.PI * 2));
-          let x0, y0, x1, y1;
-          if (isWindup && b % 2 === 1) {
-            const outerR = (88 + (b % 3) * 18) * g.scaleMul;
-            x0 = g.bodyCenterX + Math.cos(a0) * outerR;
-            y0 = g.bodyCoreY - 12 * g.scaleMul + Math.sin(a0) * outerR * 0.62;
-            x1 = isoHandX + Math.sin(boltBucket + b) * 6 * g.scaleMul;
-            y1 = isoHandY + Math.cos(boltBucket + b) * 6 * g.scaleMul;
-          } else {
-            x0 = g.bodyCenterX + Math.cos(a0) * (22 + (b % 3) * 14) * g.scaleMul;
-            y0 = g.bodyCoreY - 40 * g.scaleMul + Math.sin(a0) * 34 * g.scaleMul;
-            x1 = g.bodyCenterX + Math.cos(a0 + 0.95) * (88 + (isWindup ? 18 : 0)) * g.scaleMul;
-            y1 = g.bodyCoreY + Math.sin(a0 + 0.95) * (54 + (isWindup ? 10 : 0)) * g.scaleMul;
-          }
-
-          const boltGeom = buildNaturalBoltSegs(x0, y0, x1, y1, boltBucket * 2.1 + b * 4.7, (isWindup ? 19 : 15) * g.scaleMul);
+        const renderBoltTree = (boltGeom, isStrong, chargeWeight = 1.0) => {
           ctx.save();
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          if (STATE.glowMode === 'ON') {
+          const strengthMul = isStrong ? (0.94 + chargeWeight * 0.16) : 0.44;
+          const alphaMul = isStrong ? (0.86 + chargeWeight * 0.14) : 0.30;
+          if (STATE.glowMode === 'ON' && isStrong) {
             ctx.shadowColor = '#9333ea';
-            ctx.shadowBlur = (isWindup ? 13 : 10) * g.scaleMul;
+            ctx.shadowBlur = Math.max(0, (8 + chargeWeight * 5) * g.scaleMul);
+          } else {
+            ctx.shadowBlur = 0;
           }
-
           const strokeBoltTree = (widthMain, widthBranch, colorHex) => {
             ctx.strokeStyle = colorHex;
-            ctx.lineWidth = widthMain;
+            ctx.lineWidth = Math.max(0.22, widthMain * strengthMul);
             ctx.beginPath();
             boltGeom.main.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
             ctx.stroke();
-            ctx.lineWidth = widthBranch;
+            ctx.lineWidth = Math.max(0.18, widthBranch * strengthMul);
             boltGeom.branches.forEach((br) => {
               ctx.beginPath();
               ctx.moveTo(br[0].x, br[0].y);
@@ -12731,11 +12893,110 @@
               ctx.stroke();
             });
           };
-
-          strokeBoltTree(4.4 * g.scaleMul, 2.5 * g.scaleMul, 'rgba(88, 28, 135, 0.90)');
-          strokeBoltTree(2.1 * g.scaleMul, 1.3 * g.scaleMul, '#a855f7');
-          strokeBoltTree(0.95 * g.scaleMul, 0.65 * g.scaleMul, '#fae8ff');
+          strokeBoltTree(4.2 * g.scaleMul, 2.3 * g.scaleMul, `rgba(88, 28, 135, ${(0.88 * alphaMul).toFixed(3)})`);
+          strokeBoltTree(2.0 * g.scaleMul, 1.2 * g.scaleMul, `rgba(168, 85, 247, ${(0.95 * alphaMul).toFixed(3)})`);
+          if (isStrong) {
+            strokeBoltTree(0.95 * g.scaleMul, 0.62 * g.scaleMul, `rgba(250, 232, 255, ${(0.98 * Math.min(1, alphaMul)).toFixed(3)})`);
+          }
           ctx.restore();
+        };
+
+        // Anatomical full-body node map (Crown -> Brow -> Shoulders -> Hands -> Chest -> Coat -> Boots)
+        const bodyH = Math.max(80 * g.scaleMul, g.bossVisibleH || 240 * g.scaleMul);
+        const feetY = g.groundOriginY;
+        const headTopY = feetY - bodyH;
+        const handRX = typeof g.sockA_X === 'number' ? g.sockA_X : (g.bodyCenterX - bodyH * 0.24);
+        const handRY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (headTopY + bodyH * 0.44);
+        const handLX = typeof g.sockB_X === 'number' ? g.sockB_X : (g.bodyCenterX + bodyH * 0.24);
+        const handLY = typeof g.sockB_Y === 'number' ? g.sockB_Y : (headTopY + bodyH * 0.42);
+        const browX = typeof g.sockC_X === 'number' ? g.sockC_X : g.bodyCenterX;
+        const browY = typeof g.sockC_Y === 'number' ? g.sockC_Y : (headTopY + bodyH * 0.16);
+        const chestX = typeof g.sockD_X === 'number' ? g.sockD_X : g.bodyCenterX;
+        const chestY = typeof g.sockD_Y === 'number' ? g.sockD_Y : g.bodyCoreY;
+        const isoNodes = {
+          crownL:    { x: g.bodyCenterX - bodyH * 0.10, y: headTopY + bodyH * 0.08 },
+          crownR:    { x: g.bodyCenterX + bodyH * 0.10, y: headTopY + bodyH * 0.08 },
+          brow:      { x: browX, y: browY },
+          shoulderL: { x: g.bodyCenterX + bodyH * 0.20, y: headTopY + bodyH * 0.26 },
+          shoulderR: { x: g.bodyCenterX - bodyH * 0.20, y: headTopY + bodyH * 0.26 },
+          chest:     { x: chestX, y: chestY },
+          handR:     { x: handRX, y: handRY },
+          handL:     { x: handLX, y: handLY },
+          hipL:      { x: g.bodyCenterX + bodyH * 0.18, y: headTopY + bodyH * 0.56 },
+          hipR:      { x: g.bodyCenterX - bodyH * 0.18, y: headTopY + bodyH * 0.56 },
+          coatL:     { x: g.bodyCenterX + bodyH * 0.22, y: headTopY + bodyH * 0.77 },
+          coatR:     { x: g.bodyCenterX - bodyH * 0.22, y: headTopY + bodyH * 0.77 },
+          bootL:     { x: g.bodyCenterX + bodyH * 0.12, y: feetY - bodyH * 0.04 },
+          bootR:     { x: g.bodyCenterX - bodyH * 0.12, y: feetY - bodyH * 0.04 }
+        };
+        const bodyPairs = [
+          ['crownL', 'shoulderR'], ['crownR', 'shoulderL'], ['brow', 'chest'],
+          ['shoulderR', 'handR'], ['shoulderL', 'handL'], ['shoulderR', 'chest'],
+          ['shoulderL', 'chest'], ['chest', 'hipR'], ['chest', 'hipL'],
+          ['handR', 'hipR'], ['handL', 'hipL'], ['hipR', 'coatR'],
+          ['hipL', 'coatL'], ['coatR', 'bootR'], ['coatL', 'bootL'],
+          ['hipL', 'coatR'], ['coatL', 'bootR'], ['brow', 'shoulderL']
+        ];
+
+        if (!isAttacking) {
+          // IDLE (F00): 1 quiet faint micro-spark alternating occasionally across shoulder/wrist
+          const idlePassMatch = ((boltBucket % 2 === 0) ? 'FRONT' : 'REAR') === pass;
+          const gate = Math.sin(boltBucket * 2.9);
+          if (idlePassMatch && gate > 0.22) {
+            const pIdx = Math.abs(boltBucket) % 3;
+            const pair = pIdx === 0 ? ['shoulderR', 'handR'] : (pIdx === 1 ? ['shoulderL', 'chest'] : ['hipL', 'coatL']);
+            const nA = isoNodes[pair[0]], nB = isoNodes[pair[1]];
+            const geom = buildNaturalBoltSegs(nA.x, nA.y, nB.x, nB.y, boltBucket * 1.7, 5.5 * g.scaleMul);
+            renderBoltTree(geom, false, 0.25);
+          }
+        } else {
+          // ATTACKS (F01..F15): ~75% fewer total bolts, ramping up pre-cast F01..F05 before F06 spell release, alternating faint <-> strong!
+          const windupRamp = isWindup ? (fi / 5) : 0;
+          const totalBodyArcs = isWindup ? Math.max(1, Math.min(4, Math.ceil(fi * 0.8))) : (isActiveBurst ? 2 : 1);
+          for (let b = 0; b < totalBodyArcs; b++) {
+            const isRearBody = ((b + boltBucket) % 3 === 0);
+            if ((pass === 'REAR' && !isRearBody) || (pass === 'FRONT' && isRearBody)) continue;
+
+            const pairIdx = (b * 5 + boltBucket) % bodyPairs.length;
+            const pA = isoNodes[bodyPairs[pairIdx][0]];
+            const pB = isoNodes[bodyPairs[pairIdx][1]];
+            const jSeed = boltBucket * 2.9 + b * 5.3;
+            const jMag = (isWindup ? (5 + windupRamp * 3) : 5.5) * g.scaleMul;
+            const x0 = pA.x + Math.sin(jSeed) * jMag;
+            const y0 = pA.y + Math.cos(jSeed * 1.3) * jMag;
+            const x1 = pB.x + Math.cos(jSeed * 0.9) * jMag;
+            const y1 = pB.y + Math.sin(jSeed * 1.7) * jMag;
+
+            const disp = (isWindup ? (8 + windupRamp * 4) : 9) * g.scaleMul;
+            const geom = buildNaturalBoltSegs(x0, y0, x1, y1, jSeed, disp);
+            const isStrong = ((b + boltBucket) % 2 === 0);
+            renderBoltTree(geom, isStrong, isWindup ? (0.45 + windupRamp * 0.55) : 0.65);
+          }
+
+          // B) Sparse Outer Halo Discharges (builds from 1 -> 2 bolts right before F06 cast, alternating faint <-> strong)
+          const totalHaloBolts = isWindup ? (fi >= 4 ? 2 : 1) : 1;
+          for (let b = 0; b < totalHaloBolts; b++) {
+            const isRearBolt = ((b + boltBucket) % 2 === 1);
+            if ((pass === 'REAR' && !isRearBolt) || (pass === 'FRONT' && isRearBolt)) continue;
+
+            const a0 = ((boltBucket * 1.9 + (b / Math.max(1, totalHaloBolts)) * Math.PI * 2) % (Math.PI * 2));
+            let x0, y0, x1, y1;
+            if (isWindup && fi >= 3) {
+              const outerR = (80 + (b % 2) * 18) * g.scaleMul;
+              x0 = g.bodyCenterX + Math.cos(a0) * outerR;
+              y0 = g.bodyCoreY - 12 * g.scaleMul + Math.sin(a0) * outerR * 0.62;
+              x1 = isoHandX + Math.sin(boltBucket + b) * 5 * g.scaleMul;
+              y1 = isoHandY + Math.cos(boltBucket + b) * 5 * g.scaleMul;
+            } else {
+              x0 = g.bodyCenterX + Math.cos(a0) * 26 * g.scaleMul;
+              y0 = g.bodyCoreY - 34 * g.scaleMul + Math.sin(a0) * 28 * g.scaleMul;
+              x1 = g.bodyCenterX + Math.cos(a0 + 0.95) * (82 + (isWindup ? windupRamp * 18 : 4)) * g.scaleMul;
+              y1 = g.bodyCoreY + Math.sin(a0 + 0.95) * (50 + (isWindup ? windupRamp * 10 : 4)) * g.scaleMul;
+            }
+            const boltGeom = buildNaturalBoltSegs(x0, y0, x1, y1, boltBucket * 2.1 + b * 4.7, (isWindup ? (13 + windupRamp * 6) : 13) * g.scaleMul);
+            const isStrong = ((b + boltBucket + 1) % 2 === 0);
+            renderBoltTree(boltGeom, isStrong, isWindup ? (0.50 + windupRamp * 0.50) : 0.70);
+          }
         }
 
         const plantedSlots = new Set(STATE.isokaFieldCards.map((c) => c.slotIdx));
@@ -16542,18 +16803,18 @@
         fetchJsonSafe('models/export/frost_attack_dir_NW.json?v=FROST_STAFF_WINGS_OHK_V22'),
         fetchJsonSafe('models/export/frost_attack_dir_W.json?v=FROST_STAFF_WINGS_OHK_V22'),
         fetchJsonSafe('models/export/frost_attack_dir_SW.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('pipeline/lina_7_attacks_contracts.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_neutral_body_v1_runtime.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_calibration_runtime.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_projectiles_runtime.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_a07_supernova_transformation_runtime.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_SE.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_E.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_NE.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_N.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_NW.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_W.json?v=LINA_FLAME_DEMON_WINGS_V23'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_SW.json?v=LINA_FLAME_DEMON_WINGS_V23'),
+        fetchJsonSafe('pipeline/lina_7_attacks_contracts.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_neutral_body_v1_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_calibration_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_projectiles_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_a07_supernova_transformation_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_dir_SE.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_dir_E.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_dir_NE.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_dir_N.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_dir_NW.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_dir_W.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+        fetchJsonSafe('models/export/lina_reverse_attack_dir_SW.json?v=LINA_FLAME_DEMON_WINGS_V25'),
         fetchJsonSafe('pipeline/moonhowl_7_attacks_contracts.json?v=MOONHOWL_BENCHMARK_V7'),
         fetchJsonSafe('models/export/moonhowl_neutral_body_v1_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
         fetchJsonSafe('models/export/moonhowl_attack_calibration_runtime.json?v=MOONHOWL_BENCHMARK_V7'),

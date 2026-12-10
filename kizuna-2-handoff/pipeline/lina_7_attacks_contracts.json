@@ -1,9 +1,17 @@
 {
-  "schema_version": "3.0.0-kizuna-lina-7-attacks-contracts",
+  "schema_version": "3.1.0-kizuna-lina-7-attacks-contracts",
   "boss_id": "lina_reverse",
   "display_name": "Lina Reverse, The Solar Blade",
   "benchmark_skill": "skills/kizuna-boss-sprite-pipeline/SKILL.md",
   "live_game_sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+  "shared_palette_id": "wing_flame",
+  "wing_flame_palette": [
+    "#e42a16",
+    "#ff7420",
+    "#ff7620",
+    "#ffd446",
+    "#fffcd0"
+  ],
   "visual_centerline": {
     "spine_col": 65,
     "core_row": 31,
@@ -21,6 +29,7 @@
   },
   "ambient_presence": {
     "circling_concept_flames": true,
+    "wing_flame_dragons_synced": true,
     "ambient_fire_sparks": true,
     "idle_sparks_reduced_50pct": true,
     "precast_spark_thermal_ramp": [
@@ -46,8 +55,10 @@
       "burning_floor_duration_sec": 3,
       "sword_charge_stages": 4,
       "downward_overhead_slash": true,
+      "wing_motion_profile": "BACKWARD_CRESCENT_ARCH_TO_CLEAVE_SNAP",
+      "dragon_motion_profile": "BLADE_APEX_COIL_TO_WAVE_FLANK_SURGE",
       "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
-      "desc": "Overhead downward greatsword slash -> 48x24 Greatwave aimed directly from SWORD_TIP to player with 2.5D vertical ember-drip height trail, windup lane clearing on launch, and continuous floor fire"
+      "desc": "Overhead downward greatsword slash -> 48x24 Greatwave aimed directly from SWORD_TIP to player with 2.5D vertical ember-drip height trail, individualized flame-wing cleave whip, blade-to-wave dragon surge, and continuous floor fire"
     },
     {
       "attack_id": "A02",
@@ -58,8 +69,10 @@
       "aoe_outer_radius_px": 500,
       "connected_flame_web": true,
       "touching_fireballs_circle": true,
+      "wing_motion_profile": "INWARD_COCOON_TUCK_TO_HORIZONTAL_BURST",
+      "dragon_motion_profile": "TIGHT_WAIST_SPIN_TO_360_RADIAL_FLING",
       "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
-      "desc": "Candle-hand + core surge -> touching ring of fireballs expanding to 500px + continuous connected floor fire"
+      "desc": "Candle-hand + core surge -> touching ring of fireballs expanding to 500px with cocoon-to-burst wing snap, radial dragon fling, and continuous connected floor fire"
     },
     {
       "attack_id": "A03",
@@ -71,8 +84,10 @@
       "tangent_circles": true,
       "irregular_volcanic_eruption": true,
       "range_extended_50pct": true,
+      "wing_motion_profile": "VERTICAL_SPIRE_HOIST_TO_FLOOR_EXHAUST_FLARE",
+      "dragon_motion_profile": "VERTICAL_CORKSCREW_TO_CRATER_LINE_SKIM",
       "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
-      "desc": "Overhead sword slam -> +50% longer line of 10 tangent craters erupting irregular volcanic magma geysers + 5.0s lava burn"
+      "desc": "Overhead sword slam -> +50% longer line of 10 tangent craters erupting irregular volcanic magma geysers with spire-to-exhaust wing plunge, ground-skimming dragons, and 5.0s lava burn"
     },
     {
       "attack_id": "A04",
@@ -85,8 +100,10 @@
       "locked_storm_duration_sec": 10,
       "channel_extension_sec": 0,
       "portal_height_mult": 2,
+      "wing_motion_profile": "CELESTIAL_CROWN_LIFT_TO_PULL_SWEEP",
+      "dragon_motion_profile": "SKY_PORTAL_VORTEX_SPIRAL_TO_TALON_DIVE",
       "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
-      "desc": "Non-channeling Sky-Caller summon locks a 10.0s autonomous Magma Meteor Shower at cast target across follow-up attacks with vertical ember-drip height columns and 5.0s burning craters"
+      "desc": "Non-channeling Sky-Caller summon locks a 10.0s autonomous Magma Meteor Shower at cast target with upward angel-crown wings, portal-diving dragons, and 5.0s burning craters"
     },
     {
       "attack_id": "A05",
@@ -97,21 +114,25 @@
       "kanji_emblem": "火",
       "flame_matches_projection_aoe": true,
       "fire_pit_flame_tongues": true,
+      "wing_motion_profile": "ASYMMETRIC_DUELIST_COUNTERWEIGHT_TO_OUTER_SNAP",
+      "dragon_motion_profile": "LEFT_PALM_SEAL_HELIX_TO_FIRE_PIT_FLANK",
       "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
-      "desc": "Hand fireball ignites Chinese 火 seal -> multi-flame gasoline fire-pit inferno matching 100% AoE + 5.0s burn"
+      "desc": "Hand fireball ignites Chinese 火 seal -> multi-flame gasoline fire-pit inferno with asymmetric duelist wing flare, palm-helix-to-pit dragons, and 5.0s burn"
     },
     {
       "attack_id": "A06",
-      "code": "SOLARSPEAR",
-      "name": "Piercing Radiant Sunlance",
+      "code": "DRAGONCONVERGENCE",
+      "name": "Twin Dragon-Breath Convergence",
       "origin": "SOCKET: LEFT_HAND_ORB",
       "burning_floor_duration_sec": 3,
-      "lance_count": 5,
-      "range_px": 1020,
-      "solid_lance_trails": true,
+      "beam_count": 2,
+      "range_px": 760,
+      "converging_serpent_beams": true,
       "aim_socket_to_target": true,
+      "wing_motion_profile": "SWEPT_ARROWHEAD_TUCK_TO_STABILIZER_FIN_BRACE",
+      "dragon_motion_profile": "SIDE_FLANK_S_COIL_PERCH_AND_RECOIL",
       "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
-      "desc": "Hand flame morphs into 5 Radiant Sunlances aimed from LEFT_HAND_ORB toward player with 2.5D vertical ember-drip height columns, windup fan rays cleared on launch, and floor scorch"
+      "desc": "Twin wing-flame dragons coil into side-flank chest perches while Lina's wings brace as swept stabilizer fins, firing converging Dragon-Breath Solar Beams into a unified 760px corridor + floor scorch"
     },
     {
       "attack_id": "A07",
@@ -119,8 +140,10 @@
       "name": "OHK Supernova Phoenix Rebirth",
       "origin": "SOCKET: LINA_SPINE_COL_65",
       "burning_floor_duration_sec": 5,
+      "wing_motion_profile": "CRUCIFORM_ASCENSION_TO_DEMON_PHOENIX_MAX_FLARE",
+      "dragon_motion_profile": "CONVERGING_PHOENIX_VORTEX_TO_WIDE_ESCORT_WINGS",
       "status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
-      "desc": "Sculpted Crested Spread-Wing Phoenix Avatar -> 12-way fracture -> col 65 shatter + Phoenix Rebirth wings + 5.0s burn"
+      "desc": "Sculpted Crested Spread-Wing Phoenix Avatar -> 12-way fracture -> col 65 shatter + peak Phoenix Rebirth wings + twin wide escort dragons + 5.0s burn"
     }
   ]
 }

@@ -4,6 +4,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import {
   COLS,
@@ -37,7 +38,8 @@ const STAGES_16 = [
   'RECOVERY', 'RECOVERY', 'RECOVERY', 'RECOVERY'
 ];
 
-const EXPORT_DIR = path.resolve('kizuna-2-handoff/models/export');
+const __SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const EXPORT_DIR = path.resolve(__SCRIPT_DIR, '../models/export');
 
 function hydrateFrostUserData(rootGroup) {
   rootGroup.traverse((obj) => {
@@ -279,7 +281,7 @@ function bakeLinaWings() {
   const botRow = Math.max(sBounds ? sBounds.maxRow : 67, gAnchorCell[1]);
   const visHeightRows = Math.max(40, botRow - topRow + 1);
 
-  neutralDoc.body_authority_version = 'lina_flame_demon_wings_v23';
+  neutralDoc.body_authority_version = 'lina_flame_demon_wings_v25';
   neutralDoc.grid_dimensions = [COLS, ROWS];
   neutralDoc.visual_centerline = {
     spine_col: gAnchorCell[0],
@@ -365,7 +367,7 @@ function bakeLinaWings() {
     fs.writeFileSync(path.join(EXPORT_DIR, `lina_reverse_attack_dir_${dirSpec.code}.json`), JSON.stringify(dirDoc));
 
     if (dirSpec.code === 'S') {
-      calibDoc.body_authority_version = 'lina_flame_demon_wings_v23';
+      calibDoc.body_authority_version = 'lina_flame_demon_wings_v25';
       calibDoc.atk_render_size = [LINA_ATK_COLS * 4, LINA_ATK_ROWS * 6];
       calibDoc.visual_centerline = atkCenterline;
       calibDoc.attack_body_cycles = attackBodyCycles;
@@ -373,7 +375,20 @@ function bakeLinaWings() {
     }
   }
 
-  return { neutralCounts, atkOccRange: [minOcc, maxOcc], centerline: atkCenterline };
+  // Verify A01..A07 attack wing/body differentiation on South peak frames (F04, F08, F11)
+  const sCalib = JSON.parse(fs.readFileSync(calibPath, 'utf8'));
+  const sigs = ATK_IDS.map((id) => {
+    const f4 = sCalib.attack_body_cycles[id][4]?.metrics?.occupied_cells || 0;
+    const f8 = sCalib.attack_body_cycles[id][8]?.metrics?.occupied_cells || 0;
+    const f11 = sCalib.attack_body_cycles[id][11]?.metrics?.occupied_cells || 0;
+    return `${id}:${f4}-${f8}-${f11}`;
+  });
+  const uniqueSigs = new Set(sigs);
+  if (uniqueSigs.size < ATK_IDS.length) {
+    throw new Error(`[LINA_MOTION_DIFF_GATE] Non-unique attack silhouettes: ${sigs.join(', ')}`);
+  }
+
+  return { neutralCounts, atkOccRange: [minOcc, maxOcc], atkSigs: sigs, centerline: atkCenterline };
 }
 
 const t0 = performance.now();

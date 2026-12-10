@@ -502,6 +502,24 @@ export function applyAnatomicalPose(rig, p = {}) {
   }
 }
 
+export function assertRigFinite(rig, label = 'pose') {
+  for (const [k, b] of Object.entries(rig?.bones || {})) {
+    const vals = [
+      b.position.x, b.position.y, b.position.z,
+      b.rotation.x, b.rotation.y, b.rotation.z,
+      b.scale.x, b.scale.y, b.scale.z
+    ];
+    for (const v of vals) {
+      if (!Number.isFinite(v)) {
+        throw new Error(`[RIG_NAN_GUARD] Non-finite transform on bone "${k}" during ${label}`);
+      }
+    }
+    if (b.scale.x <= 0.01 || b.scale.y <= 0.01 || b.scale.z <= 0.01) {
+      throw new Error(`[RIG_SCALE_GUARD] Collapsed bone "${k}" scale during ${label}`);
+    }
+  }
+}
+
 export function listPartObjectsManifest(rootObj) {
   const map = new Map();
   rootObj.traverse((o) => {
@@ -701,6 +719,19 @@ export function rasterizeRigToAscii128(rootObj, camera, opts = {}) {
       } else if (detailPattern === 'blade_runes') {
         const rune = Math.sin(ly * 42) * Math.cos(lx * 60);
         if (Math.abs(lx) < 0.032 || rune > 0.52) col = mixRgb(col, accentRgb, 0.85);
+      } else if (detailPattern === 'wing_flame') {
+        // High-contrast blazing fire wings: luminous white-gold heart -> vivid amber-orange -> bright crimson edge
+        const turb = Math.sin(lx * 24 + Math.sin(ly * 14 - flamePhase * 1.6) * 2.2 + lz * 16) * 0.48
+                   + Math.cos(ly * 18 - flamePhase * 2.0 + lx * 12) * 0.46;
+        const edgeFade = Math.max(0, 1 - Math.abs(cnz));
+        const heat = Math.max(0.24, Math.min(1, 0.66 + turb * 0.36 - edgeFade * 0.20));
+        if (heat > 0.72) {
+          col = mixRgb([255, 214, 72], [255, 252, 208], (heat - 0.72) / 0.28);
+        } else if (heat > 0.44) {
+          col = mixRgb([255, 118, 32], [255, 212, 70], (heat - 0.44) / 0.28);
+        } else {
+          col = mixRgb([228, 42, 22], [255, 116, 32], (heat - 0.24) / 0.20);
+        }
       } else if (detailPattern === 'living_flame') {
         // Real organic upward-rising flame turbulence: white-gold core -> bright orange body -> crimson wispy tips!
         const turb = Math.sin(lx * 26 + Math.sin(ly * 15 - flamePhase * 1.6) * 2.4 + lz * 18) * 0.52
@@ -832,16 +863,16 @@ export function rasterizeRigToAscii128(rootObj, camera, opts = {}) {
         } else if (bankName === 'flame') {
           // Organic flickering ASCII fire glyphs: wispy rising embers/tips at edges, curling S/~ flame tongues inside (NEVER stiff metal bevels!)
           const waveHash = Math.sin(r * 0.85 + c * 0.45 - flamePhase * 1.8) + Math.cos(c * 1.15 - r * 0.55 + flamePhase * 1.3);
-          if (hits <= 5) {
-            // Feather/flicker thin outer edges into licking sparks & flame tips (occasional airy gaps like real fire!)
-            if (waveHash < -0.78) continue;
-            const edgeChars = ['^', "'", '~', '.', '*', '`'];
+          if (hits <= 4) {
+            // Keep crisp wing silhouette tips while lightly feathering outermost wisps
+            if (waveHash < -0.92) continue;
+            const edgeChars = ['^', "'", '~', '*', 's', '`'];
             ch = edgeChars[Math.abs(Math.floor((r * 7 + c * 13 + flamePhase * 5))) % edgeChars.length];
           } else if (hits <= 9) {
             const curlChars = ['~', 's', 'S', '(', ')', '^', '*'];
             ch = curlChars[Math.abs(Math.floor((r * 5 + c * 11 + flamePhase * 4 + waveHash * 3))) % curlChars.length];
           } else {
-            const coreChars = lum > 0.78 ? ['S', '*', '~', 's'] : (lum > 0.52 ? ['s', '~', 'S', '^'] : ['~', '^', '(', ')']);
+            const coreChars = lum > 0.74 ? ['S', '*', '~', 's'] : (lum > 0.48 ? ['s', '~', 'S', '^'] : ['~', '^', 's', '*']);
             ch = coreChars[Math.abs(Math.floor((r * 3 + c * 7 + flamePhase * 3 + waveHash * 2))) % coreChars.length];
           }
         } else if (hits <= 8) {
