@@ -440,16 +440,28 @@ export function createRonin3DRig() {
   kasaApex.position.set(0, 0.188, 0);
   kasaGroup.add(kasaApex);
 
-  // Structured masculine kimono sleeves tapering into tight cobalt-wrapped warrior forearms
+  // Structured masculine kimono sleeves tapering into tight cobalt-wrapped warrior forearms + solid joint spheres (zero gaps at any angle!)
   const sleeveUp = [[0, 0.102], [0.48, 0.114], [1, 0.096]];
   const forearmWrap = [[0, 0.076], [0.45, 0.068], [0.85, 0.052], [1, 0.044]];
+  const rShoulderSphere = makePartMesh(new THREE.SphereGeometry(0.096, 8, 6), RONIN_MATS.kimonoWhite, 'RONIN_SLEEVE_UP_R');
+  rShoulderSphere.position.set(0, 0.01, 0);
+  bones.upper_arm_R.add(rShoulderSphere);
   bones.upper_arm_R.add(makePartMesh(createTaperedLimbGeo(sleeveUp, 0.36, 9, 1.06, 1.12), RONIN_MATS.kimonoWhite, 'RONIN_SLEEVE_UP_R'));
+  const rElbowSphere = makePartMesh(new THREE.SphereGeometry(0.078, 8, 6), RONIN_MATS.kimonoWhite, 'RONIN_SLEEVE_UP_R');
+  rElbowSphere.position.set(0, 0.0, 0);
+  bones.forearm_R.add(rElbowSphere);
   bones.forearm_R.add(makePartMesh(createTaperedLimbGeo(forearmWrap, 0.33, 9, 1.04, 1.08), RONIN_MATS.obiNavy, 'RONIN_WRISTWRAP_R'));
-  bones.hand_R.add(makePartMesh(new THREE.SphereGeometry(0.048, 7, 6), RONIN_MATS.skin, 'RONIN_HAND_R'));
+  bones.hand_R.add(makePartMesh(new THREE.SphereGeometry(0.052, 7, 6), RONIN_MATS.skin, 'RONIN_HAND_R'));
 
+  const lShoulderSphere = makePartMesh(new THREE.SphereGeometry(0.096, 8, 6), RONIN_MATS.kimonoWhite, 'RONIN_SLEEVE_UP_L');
+  lShoulderSphere.position.set(0, 0.01, 0);
+  bones.upper_arm_L.add(lShoulderSphere);
   bones.upper_arm_L.add(makePartMesh(createTaperedLimbGeo(sleeveUp, 0.36, 9, 1.06, 1.12), RONIN_MATS.kimonoWhite, 'RONIN_SLEEVE_UP_L'));
+  const lElbowSphere = makePartMesh(new THREE.SphereGeometry(0.078, 8, 6), RONIN_MATS.kimonoWhite, 'RONIN_SLEEVE_UP_L');
+  lElbowSphere.position.set(0, 0.0, 0);
+  bones.forearm_L.add(lElbowSphere);
   bones.forearm_L.add(makePartMesh(createTaperedLimbGeo(forearmWrap, 0.33, 9, 1.04, 1.08), RONIN_MATS.obiNavy, 'RONIN_WRISTWRAP_L'));
-  bones.hand_L.add(makePartMesh(new THREE.SphereGeometry(0.048, 7, 6), RONIN_MATS.skin, 'RONIN_HAND_L'));
+  bones.hand_L.add(makePartMesh(new THREE.SphereGeometry(0.052, 7, 6), RONIN_MATS.skin, 'RONIN_HAND_L'));
 
   // AUTHENTIC LONG, SLENDER, GRACEFULLY CURVED SAMURAI KATANA (Two-handed Tsuka + Circular Tsuba + Dark-Steel Spine + Razor Luminous Edge!)
   const tsuka = makePartMesh(new THREE.CylinderGeometry(0.019, 0.022, 0.38, 8), RONIN_MATS.obiNavy, 'RONIN_KATANA_HILT');
@@ -486,7 +498,8 @@ export function createRonin3DRig() {
   scabbard.rotation.z = 0.16;
   bones.pelvis.add(scabbard);
 
-  // Authentic Full-Height Asymmetrical Japanese Yumi Longbow (~2.16m tall, matching Ronin's full sprite stature, gripped 1/3 from bottom!)
+  // Note: 2D canvas drawRoninYumiBowAndArrow renders the authentic full-height upright Yumi bow on A07;
+  // keep 3D yumiBow mesh hidden so it never bakes as a rotated horizontal brown stick!
   const bowGeo = createExtrudedGeo([
     [-0.04, -0.78], [0.14, -0.42], [0.18, -0.08], [0.16, 0.28], [0.24, 0.78], [0.12, 1.18], [-0.06, 1.38],
     [-0.12, 1.34], [0.05, 1.14], [0.17, 0.76], [0.09, 0.28], [0.11, -0.08], [0.07, -0.40], [-0.10, -0.74]
@@ -517,7 +530,8 @@ export function createRonin3DRig() {
   addSocket('KATANA_TIP', bones.weapon_R, 0.11, 1.66, 0);
   addSocket('KATANA_HILT', bones.weapon_R, 0.0, 0.12, 0);
   addSocket('THROW_HAND', bones.hand_L, 0, -0.04, 0.11);
-  addSocket('BOW_NOCK', bones.weapon_L, 0.18, 0.0, 0.12);
+  addSocket('BOW_GRIP', bones.hand_L, 0, -0.04, 0.09);
+  addSocket('BOW_NOCK', bones.hand_R, 0, -0.04, 0.09);
   addSocket('SCABBARD_MOUTH', bones.pelvis, 0.19, 0.14, 0.16);
 
   // Grounded Wide Masculine Samurai Kendo / Iaijutsu Ready Stance (clear gap between legs!)
@@ -542,143 +556,361 @@ export function applyRoninAttackPose3D(rig, atkId, fi) {
   const f = Math.max(0, Math.min(15, Math.round(fi)));
   let p = {};
   if (atkId === 'A01') {
-    // Iaijutsu Reaching Katana Sweep: F01..F05 coils blade back across left hip; F06..F11 sweeps 1.85x extended sprite katana far out toward @ PLAYER!
-    const cr = [0, 0.40, 0.78, 0.96, 1.0, 0.92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
-    const cut = [0, 0, 0, 0, 0, 0, 0.75, 1.0, 1.0, 0.95, 0.82, 0.55, 0.25, 0.08, 0, 0][f];
-    // Sweep progresses from -1.0 (right-side reach) through 0.0 (dead-center forward extension toward player) to +1.0 (left-side follow-through)
-    const sweep = (f >= 6 && f <= 11) ? (((f - 6) / 5) * 2 - 1) : 0;
+    // True Horizontal Iaijutsu Quick-Draw (Horizon Cut):
+    // F01..F05 Windup (no damage): deep low samurai crouch with right hand gripping katana low at left hip scabbard.
+    // F06..F09 Active Horizontal Sweep (damage ON): uncoils forward & whips katana horizontally at chest height far beyond silhouette!
+    // F10..F15 Recovery (no damage): crisp horizontal zanshin follow-through hold, then returns cleanly to neutral guard.
+    const wind = [0, 0.32, 0.66, 0.88, 0.98, 1.00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const lunge = [0, -0.08, -0.14, -0.18, -0.20, -0.18, 0.08, 0.14, 0.16, 0.14, 0.12, 0.08, 0.05, 0.02, 0, 0][f];
+    const pitch = [0, 0.14, 0.24, 0.34, 0.38, 0.40, 0.22, 0.18, 0.16, 0.16, 0.14, 0.10, 0.06, 0.02, 0, 0][f];
+    const yaw   = [0, -0.22, -0.40, -0.52, -0.58, -0.56, 0.08, 0.34, 0.48, 0.56, 0.52, 0.38, 0.22, 0.10, 0.03, 0][f];
+    const crouch = [0, 0.10, 0.20, 0.28, 0.32, 0.32, 0.18, 0.14, 0.14, 0.14, 0.12, 0.08, 0.05, 0.02, 0, 0][f];
     p = {
-      lungeZ: -cr * 0.22 + cut * 0.52,
-      liftY: -cr * 0.22 - cut * 0.10,
-      pelvisYaw: -cr * 0.55 + cut * (0.25 - sweep * 0.52),
-      spineYaw: -cr * 0.64 + cut * (0.35 - sweep * 0.68),
-      spinePitch: cr * 0.36 + cut * 0.44,
-      armRFwd: cr * 0.35 + cut * 1.12,
-      armROut: -cr * 0.58 + cut * (0.45 - sweep * 0.75),
-      armRTwist: cut * (-sweep * 0.55),
-      elbowRBend: cr * 0.72 - cut * 0.48,
-      weaponRPitch: -cr * 0.25 + cut * 1.18,
-      weaponRYaw: cut * (-sweep * 0.65),
-      weaponRRoll: -cr * 0.85 + cut * (0.15 - sweep * 1.15),
-      armLFwd: cr * 0.55 - cut * 0.45,
-      thighLFwd: cut * 0.58,
-      kneeLBend: cr * 0.62 + cut * 0.48,
-      thighRFwd: -cut * 0.46,
-      cloakFlow: cut * 0.75
+      lungeZ: lunge,
+      liftY: -crouch,
+      pelvisYaw: yaw * 0.72,
+      spineYaw: yaw,
+      spinePitch: pitch,
+      armLFwd: wind * 0.42 - Math.max(0, lunge) * 0.65,
+      armLOut: wind * 0.24 + Math.max(0, lunge) * 0.52,
+      elbowLBend: wind * 0.95 + 0.30,
+      thighLFwd: wind * 0.32 + Math.max(0, lunge) * 1.35,
+      kneeLBend: crouch * 2.3 + Math.max(0, lunge) * 0.8,
+      thighRFwd: -wind * 0.20 - Math.max(0, lunge) * 1.05,
+      kneeRBend: crouch * 2.1,
+      cloakFlow: Math.max(0, lunge) * 1.9
     };
   } else if (atkId === 'A02') {
-    const w = [0, 0.35, 0.70, 0.95, 1.0, 0.90, -0.85, -1.0, -0.95, -0.82, -0.58, -0.32, -0.14, 0, 0, 0][f];
-    const c = Math.max(0, w), s = Math.max(0, -w);
+    // Jump-and-Downswing Wind-Slash Cleave (F01..F05 jump & overhead chamber -> F06..F09 forward-reaching downswing cleave -> F10..F15 recovery)
+    const c = [0, 0.35, 0.70, 0.95, 1.0, 0.92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const s = [0, 0, 0, 0, 0, 0, 0.75, 1.0, 0.96, 0.85, 0.62, 0.38, 0.18, 0.06, 0, 0][f];
     p = {
-      lungeZ: -c * 0.14 + s * 0.38,
-      pelvisYaw: -c * 0.38 + s * 0.48,
-      spineYaw: -c * 0.45 + s * 0.58,
-      spinePitch: -c * 0.18 + s * 0.38,
-      armRFwd: c * 1.35 + s * 0.95,
-      armROut: c * 0.35 - s * 0.25,
-      elbowRBend: c * 0.32 - s * 0.35,
-      weaponRPitch: -c * 0.35 + s * 1.22,
-      weaponRRoll: -c * 0.45 + s * 0.35,
-      thighLFwd: s * 0.42,
-      kneeLBend: s * 0.34,
-      cloakFlow: s * 0.55
+      lungeZ: -c * 0.12 + s * 0.16,
+      liftY: -s * 0.14,
+      pelvisYaw: -c * 0.35 + s * 0.34,
+      spineYaw: -c * 0.44 + s * 0.44,
+      spinePitch: -c * 0.18 + s * 0.30,
+      armLFwd: c * 0.45 - s * 0.35,
+      thighLFwd: s * 0.48,
+      kneeLBend: s * 0.44,
+      thighRFwd: -s * 0.38,
+      cloakFlow: s * 0.65
     };
   } else if (atkId === 'A03') {
-    const wave = Math.sin((f - 2) * 0.95) * (f >= 2 && f <= 12 ? 1 : 0);
-    const active = f >= 2 && f <= 12 ? 1 : 0;
+    // Triple Jump-Slash Cleaves (3 forward-reaching downswings at F03, F06, F09!)
+    const isSlam = (f === 3 || f === 6 || f === 9);
+    const isFollow = (f === 4 || f === 7 || f === 10);
+    const active = f >= 1 && f <= 12 ? 1 : 0;
+    const s = isSlam ? 1.0 : (isFollow ? 0.65 : 0.25 * active);
     p = {
-      lungeZ: active * 0.34,
-      spineYaw: wave * 0.68,
-      pelvisYaw: wave * 0.42,
-      spinePitch: active * 0.34,
-      armRFwd: active * 1.08 + Math.abs(wave) * 0.28,
-      armROut: wave * 0.65,
-      elbowRBend: -active * 0.32,
-      weaponRPitch: active * 1.15,
-      weaponRRoll: wave * 0.95,
-      armLFwd: active * 0.45,
-      thighLFwd: active * 0.38,
-      kneeLBend: active * 0.34,
-      cloakFlow: active * 0.52
+      lungeZ: s * 0.16,
+      liftY: isSlam ? -0.14 : (active ? 0.04 : 0),
+      spineYaw: isSlam ? 0.44 : (active ? -0.36 : 0),
+      pelvisYaw: isSlam ? 0.32 : (active ? -0.26 : 0),
+      spinePitch: isSlam ? 0.32 : (active ? -0.14 : 0),
+      armLFwd: active * 0.35,
+      thighLFwd: s * 0.42,
+      kneeLBend: s * 0.38,
+      cloakFlow: s * 0.58
     };
   } else if (atkId === 'A04') {
     const w = [0, 0.35, 0.72, 0.96, 1.0, 0.88, -0.88, -1.0, -0.90, -0.68, -0.40, -0.20, -0.06, 0, 0, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
     p = { lungeZ: -c * 0.12 + s * 0.26, pelvisYaw: c * 0.42 - s * 0.48, spineYaw: c * 0.48 - s * 0.56, spinePitch: s * 0.22, armLFwd: -c * 0.35 + s * 1.15, armLOut: c * 0.68 - s * 0.16, elbowLBend: c * 0.55, armRFwd: -0.25, weaponRPitch: -0.35, thighRFwd: s * 0.38, kneeRBend: s * 0.32, cloakFlow: s * 0.42 };
   } else if (atkId === 'A05') {
-    const burst = ((f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12)) ? 1.0 : 0.22;
-    const dirSgn = (f >= 6 && f <= 8) ? -1 : 1;
+    // Omnislash: 3 target-following forward-reaching katana downswing combos (F02..F04, F06..F08, F10..F12)!
+    const isStrike = ((f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12));
+    const isSecond = (f >= 6 && f <= 8);
+    const burst = isStrike ? 1.0 : ((f === 1 || f === 5 || f === 9) ? 0.25 : 0.0);
+    const dirSgn = isSecond ? -1 : 1;
     p = {
-      lungeZ: burst * 0.46,
-      liftY: -burst * 0.18,
-      spineYaw: dirSgn * burst * 0.74,
-      pelvisYaw: dirSgn * burst * 0.52,
-      spinePitch: burst * 0.48,
-      armRFwd: burst * 1.14,
-      armROut: dirSgn * burst * 0.68,
-      elbowRBend: -burst * 0.35,
-      weaponRPitch: burst * 1.18,
-      weaponRRoll: dirSgn * burst * 0.98,
-      thighLFwd: burst * 0.54,
-      kneeLBend: burst * 0.54,
-      thighRFwd: -burst * 0.42,
+      lungeZ: isStrike ? 0.16 : -burst * 0.12,
+      liftY: -burst * 0.14,
+      spineYaw: isStrike ? (dirSgn * 0.44) : (-dirSgn * burst * 0.38),
+      pelvisYaw: isStrike ? (dirSgn * 0.32) : (-dirSgn * burst * 0.28),
+      spinePitch: isStrike ? 0.28 : -burst * 0.12,
+      thighLFwd: burst * 0.50,
+      kneeLBend: burst * 0.48,
+      thighRFwd: -burst * 0.38,
       cloakFlow: burst * 0.82
     };
   } else if (atkId === 'A06') {
-    const low = [0, 0.35, 0.72, 0.96, 1.0, 0.95, 0.88, 0.80, 0.62, 0.42, 0.22, 0.08, 0, 0, 0, 0][f];
-    p = { liftY: -low * 0.18, lungeZ: low * 0.18, spinePitch: low * 0.44, spineYaw: -low * 0.38, armLFwd: low * 0.75, armLOut: low * 0.55, elbowLBend: 0.25, armRFwd: -low * 0.28, thighLFwd: low * 0.42, kneeLBend: low * 0.52, kneeRBend: low * 0.46 };
-  } else {
-    const draw = [0, 0.25, 0.50, 0.75, 0.92, 1.0, 1.0, 1.0, 1.0, 0.35, 0, 0, 0, 0, 0, 0][f];
-    const rel = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.75, 1.0, 0.92, 0.72, 0.44, 0.18, 0][f];
+    // A06 Caltrop Scatter Throw:
+    // F01..F04: Deep low crouch reaching down/back into left waist pouch (underhand scoop)
+    // F05..F08: Explosive upward-forward torso uncoil & wide high-arc scatter fling
+    // F09..F10: Wide release follow-through hold while caltrops soar & land
+    // F11..F15: Smooth return to neutral samurai guard
+    const scoop = [0, 0.35, 0.72, 0.96, 1.00, 0.25, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0][f];
+    const fling = [0, 0.00, 0.00, 0.00, 0.00, 0.62, 0.96, 1.00, 0.92, 0.76, 0.56, 0.36, 0.20, 0.08, 0.02, 0][f];
     p = {
-      lungeZ: -draw * 0.10 + rel * 0.12,
-      pelvisYaw: (draw + rel * 0.7) * -0.58,
-      spineYaw: (draw + rel * 0.7) * -0.45,
-      headYaw: (draw + rel * 0.7) * 0.92,
-      armLFwd: (draw + rel * 0.8) * 1.15,
-      armLOut: (draw + rel * 0.8) * 0.24,
-      elbowLBend: -0.65 * (draw + rel * 0.8),
-      weaponLPitch: 1.32 * (draw + rel * 0.8),
-      armRFwd: draw * 0.95 - rel * 0.35,
-      armROut: draw * 0.65 + rel * 0.75,
-      elbowRBend: draw * 1.35 + rel * 0.30,
-      weaponRPitch: -0.90,
-      thighLFwd: 0.28,
-      kneeLBend: 0.26,
-      thighRFwd: -0.24,
-      cloakFlow: rel * 0.55
+      liftY: -scoop * 0.22 + fling * 0.06,
+      lungeZ: -scoop * 0.10 + fling * 0.16,
+      pelvisYaw: scoop * 0.34 - fling * 0.42,
+      spineYaw: scoop * 0.46 - fling * 0.56,
+      spinePitch: scoop * 0.28 - fling * 0.16,
+      thighLFwd: scoop * 0.26 + fling * 0.44,
+      kneeLBend: scoop * 0.68 + fling * 0.28,
+      thighRFwd: -scoop * 0.24 - fling * 0.32,
+      kneeRBend: scoop * 0.60 + fling * 0.18,
+      cloakFlow: scoop * 0.18 + fling * 0.78
+    };
+  } else {
+    // A07: Authentic Physical Kyudo Bow Draw!
+    // F01..F02: Sheathe katana at left hip while pivoting side-on.
+    // F03..F09: Left bow arm locks straight ahead toward target (+Z) while right draw hand pulls smoothly back across chest to cheek/shoulder!
+    // F10..F12: Crisp Kyudo release follow-through (zanshin) as right arm snaps back/open!
+    // F13..F15: Smooth return to neutral samurai stance.
+    const stance = [0, 0.35, 0.72, 0.96, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.92, 0.72, 0.42, 0.16, 0][f];
+    const rel = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.92, 1.0, 0.85, 0.50, 0.18, 0][f];
+    p = {
+      liftY: -stance * 0.06,
+      lungeZ: -stance * 0.06 + rel * 0.10,
+      pelvisYaw: stance * -0.78,
+      spineYaw: stance * -0.34,
+      headYaw: stance * 1.04,
+      headPitch: stance * -0.04,
+      thighLFwd: 0.34 * stance,
+      kneeLBend: 0.30 * stance,
+      thighRFwd: -0.28 * stance,
+      kneeRBend: 0.24 * stance,
+      cloakFlow: rel * 0.65
     };
   }
   applyAnatomicalPose(rig, p);
 
-  // Dynamically lengthen Ronin's 3D sprite katana (1.85x lengthwise along blade axis!) when slashing with his sword,
-  // and hide his held katana on A07 (F03..F14) once he has sheathed it into his hip scabbard to draw his Yumi longbow!
-  if (rig.bones.weapon_R) {
-    if (atkId === 'A07' && f >= 3 && f <= 14) {
-      rig.bones.weapon_R.visible = false;
-      rig.bones.weapon_R.scale.set(1, 1, 1);
-    } else {
-      rig.bones.weapon_R.visible = true;
-      let bladeLenScale = 1.0;
-      let bladeWidthScale = 1.0;
-      if (atkId === 'A01' && f >= 5 && f <= 12) {
-        bladeLenScale = (f >= 6 && f <= 10) ? 1.88 : 1.48;
-        bladeWidthScale = (f >= 6 && f <= 10) ? 1.35 : 1.18;
-      } else if (atkId === 'A02' && f >= 5 && f <= 10) {
-        bladeLenScale = (f >= 6 && f <= 8) ? 1.82 : 1.42;
-        bladeWidthScale = 1.30;
-      } else if (atkId === 'A03' && f >= 2 && f <= 12) {
-        bladeLenScale = 1.80;
-        bladeWidthScale = 1.28;
-      } else if (atkId === 'A05' && f >= 2 && f <= 12) {
-        bladeLenScale = ((f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12)) ? 1.86 : 1.38;
-        bladeWidthScale = 1.32;
+  const b = rig.bones;
+  // Helper: orient Ronin's connected right arm + katana around the hand/grip pivot (weapon_R)
+  // so bladeWorldPitch (rad) maps cleanly:
+  //   -0.65 rad = chambered high/back overhead (windup)
+  //   +0.55 rad = high-forward start of downswing
+  //   +1.45 rad = horizontal straight forward (+Z) reaching far beyond silhouette at chest height
+  //   +2.05 rad = low-forward downswing cut through target
+  //   +2.42 rad = low follow-through finish
+  const setKatanaPivotPose = (armRx, armRy, armRz, elbowRx, bladeWorldPitch, bladeRollZ = 0.06, bladeYawY = 0.0) => {
+    const torsoRx = (b.pelvis.rotation.x || 0) + (b.spine.rotation.x || 0) + (b.chest.rotation.x || 0);
+    const torsoRy = (b.pelvis.rotation.y || 0) + (b.spine.rotation.y || 0) + (b.chest.rotation.y || 0);
+    // Align the striking shoulder plane straight along the forward target axis (+Z) even during dynamic hip/torso twist
+    b.clavicle_R.rotation.y = -torsoRy * 0.88;
+    b.upper_arm_R.rotation.set(armRx, armRy, armRz);
+    b.forearm_R.rotation.set(elbowRx, 0, 0);
+    const parentPitch = torsoRx + armRx + elbowRx;
+    b.weapon_R.rotation.set(bladeWorldPitch - parentPitch, bladeYawY, bladeRollZ);
+  };
+
+  if (b.weapon_R && b.upper_arm_R && b.forearm_R && b.hand_R && b.clavicle_R) {
+    // Keep original katana proportions & 100% solid connected arm joints (zero detached segments!)
+    b.clavicle_R.rotation.y = 0;
+    if (b.clavicle_L) b.clavicle_L.rotation.y = 0;
+    b.weapon_R.scale.set(1, 1, 1);
+    b.upper_arm_R.scale.set(1, 1, 1);
+    b.forearm_R.scale.set(1, 1, 1);
+
+    if (atkId === 'A07' && f >= 1 && f <= 14) {
+      if (f <= 2) {
+        // F01..F02: Actively sheathing katana smoothly toward left hip scabbard
+        b.weapon_R.visible = true;
+        const sh = f / 2;
+        setKatanaPivotPose(-0.48 * sh, 0.42 * sh, 0.34 * sh, -0.96 * sh, -1.45 * sh, 0.25);
+        b.upper_arm_L.rotation.set(-0.45 * sh, -0.22, 0.26);
+        b.forearm_L.rotation.set(-0.68 * sh, 0, 0);
+      } else {
+        // F03..F14: Katana safely sheathed; authentic physical two-hand Kyudo bow draw & release!
+        b.weapon_R.visible = false;
+        const torsoRy = (b.pelvis.rotation.y || 0) + (b.spine.rotation.y || 0) + (b.chest.rotation.y || 0);
+        // Align left bow shoulder straight down the +Z aim axis so left hand holds the upright Yumi bow far in front of Ronin!
+        if (b.clavicle_L) b.clavicle_L.rotation.y = -torsoRy * 0.92;
+        const bowHold = (f <= 12) ? 1.0 : Math.max(0.2, 1 - (f - 12) / 3);
+        b.upper_arm_L.rotation.set(-1.54 * bowHold, 0.04, 0.08 * bowHold);
+        b.forearm_L.rotation.set(-0.08 * bowHold, 0, 0);
+        b.weapon_L.rotation.set(1.48, 0, 0);
+
+        // Right drawing arm (BOW_NOCK):
+        // F03 -> reaches forward toward the bowstring right near left hand (drawT = 0.06)
+        // F04..F09 -> pulls smoothly straight back along the aim line past chest & cheek (drawT = 0.24 -> 1.00!)
+        // F10..F12 -> snaps backward & wide in crisp Kyudo release follow-through (zanshin!)
+        // F13..F14 -> relaxes smoothly back toward neutral
+        b.clavicle_R.rotation.y = -torsoRy * 0.85;
+        if (f <= 9) {
+          const drawKey = [
+            // [armRx, armRy, armRz, elbowRx] — hand_R starts right next to bow grip at F03 & pulls smoothly straight BACK to F09!
+            [-1.50,  0.14,  0.22, -0.10], // F03: Right hand reaches forward right onto the bowstring by left grip!
+            [-1.36,  0.28, -0.08, -0.34], // F04: Drawing string back off the bow
+            [-1.20,  0.44, -0.40, -0.58], // F05: Pulling steadily across chest
+            [-1.02,  0.60, -0.72, -0.76], // F06: Mid-draw tension building
+            [-0.86,  0.74, -0.98, -0.84], // F07: Deep draw approaching cheek
+            [-0.72,  0.86, -1.16, -0.78], // F08: Pulling past cheek toward ear
+            [-0.60,  0.94, -1.28, -0.66]  // F09: FULL KYUDO DRAW past cheek/shoulder!
+          ][f - 3];
+          b.upper_arm_R.rotation.set(drawKey[0], drawKey[1], drawKey[2]);
+          b.forearm_R.rotation.set(drawKey[3], 0, 0);
+        } else if (f <= 12) {
+          // F10..F12: Release recoil! Right arm snaps straight open & back behind right shoulder!
+          const recKey = [
+            [-0.48,  0.96, -1.44, -0.18], // F10: Instant string release snap-back!
+            [-0.44,  0.88, -1.50, -0.12], // F11: Crisp Kyudo zanshin hold!
+            [-0.54,  0.68, -1.22, -0.28]  // F12: Holding follow-through
+          ][f - 10];
+          b.upper_arm_R.rotation.set(recKey[0], recKey[1], recKey[2]);
+          b.forearm_R.rotation.set(recKey[3], 0, 0);
+        } else {
+          // F13..F14: Settling smoothly back to neutral guard
+          const settle = (f === 13) ? 0.55 : 0.22;
+          b.upper_arm_R.rotation.set(-0.72, 0.35 * settle, -0.58 * settle);
+          b.forearm_R.rotation.set(-0.66, 0, 0);
+        }
       }
-      rig.bones.weapon_R.scale.set(bladeWidthScale, bladeLenScale, bladeWidthScale);
+    } else if (atkId === 'A01') {
+      // A01 Iaijutsu Horizon Cut:
+      // F01..F05 Windup (NO damage): low hip crouch with right hand gripping katana horizontally low at left hip scabbard.
+      // F06..F09 Active Horizontal Quick-Draw Sweep (damage ON): rapid chest-high level horizontal sweep far past silhouette!
+      // F10..F15 Recovery (NO damage): horizontal zanshin follow-through pause, then returns cleanly to guard.
+      b.weapon_R.visible = true;
+      const setIaiHorizontalPose = (sweepAzY, armRx, armRz, elbowRx, bladeWorldPitch, bladeRollZ = 0.0) => {
+        const torsoRx = (b.pelvis.rotation.x || 0) + (b.spine.rotation.x || 0) + (b.chest.rotation.x || 0);
+        const torsoRy = (b.pelvis.rotation.y || 0) + (b.spine.rotation.y || 0) + (b.chest.rotation.y || 0);
+        // Place arm + blade plane at exact world azimuth sweepAzY (0 = dead ahead +Z, + = left hip, - = right follow-through)
+        b.clavicle_R.rotation.y = sweepAzY - torsoRy;
+        b.upper_arm_R.rotation.set(armRx, 0, armRz);
+        b.forearm_R.rotation.set(elbowRx, 0, 0);
+        const parentPitch = torsoRx + armRx + elbowRx;
+        b.weapon_R.rotation.set(bladeWorldPitch - parentPitch, 0, bladeRollZ);
+      };
+      const key = [
+        // [sweepAzY, armRx, armRz, elbowRx, bladeWorldPitch, bladeRollZ]
+        [ 0.00, -0.76, -0.26, -0.80, -0.90,  0.44], // F00 Neutral
+        [ 0.42, -0.58,  0.18, -0.82, -1.25,  0.22], // F01 Windup: dropping to hip grip
+        [ 0.64, -0.44,  0.34, -0.92, -1.52,  0.12], // F02 Windup: hand reaching left scabbard
+        [ 0.78, -0.36,  0.42, -0.98, -1.68,  0.06], // F03 Windup: deep low iai crouch at hip
+        [ 0.84, -0.34,  0.45, -1.02, -1.72,  0.04], // F04 Windup: coiled horizontal hip hold
+        [ 0.86, -0.34,  0.46, -1.02, -1.74,  0.04], // F05 Windup: taut pre-draw tension at hip
+        [ 0.56, -1.22,  0.16, -0.18,  1.72,  0.08], // F06 HORIZONTAL SWEEP 1: lightning quick-draw out at chest height!
+        [ 0.14, -1.52,  0.02, -0.05,  1.56,  0.02], // F07 HORIZONTAL SWEEP 2: full chest-high horizontal reach into target!
+        [-0.26, -1.50, -0.06, -0.05,  1.48, -0.04], // F08 HORIZONTAL SWEEP 3: level horizontal cleave across chest plane!
+        [-0.68, -1.38, -0.14, -0.10,  1.38, -0.08], // F09 HORIZONTAL SWEEP 4: wide horizontal zanshin finish!
+        [-0.72, -1.32, -0.16, -0.14,  1.36, -0.08], // F10 Recovery: crisp zanshin hold
+        [-0.56, -1.16, -0.18, -0.28,  1.10,  0.04], // F11 Recovery: relaxing sweep
+        [-0.36, -1.00, -0.20, -0.46,  0.55,  0.16], // F12 Recovery: returning toward guard
+        [-0.18, -0.88, -0.22, -0.62, -0.10,  0.28], // F13 Recovery
+        [-0.06, -0.80, -0.24, -0.74, -0.58,  0.38], // F14 Recovery
+        [ 0.00, -0.76, -0.26, -0.80, -0.90,  0.44]  // F15 Neutral
+      ][f];
+      if (f > 0 && f < 15) {
+        setIaiHorizontalPose(key[0], key[1], key[2], key[3], key[4], key[5]);
+      }
+    } else if (atkId === 'A02') {
+      // A02 Single Jump-Slash Wind-Wave: F01..F05 overhead chamber -> F06..F09 forward downswing cleave!
+      b.weapon_R.visible = true;
+      const key = [
+        [-0.76, 0.22, -0.26, -0.80, -0.90, 0.44],
+        [-1.55, 0.16, -0.18, -0.70, -0.35, 0.28],
+        [-2.10, 0.12, -0.22, -0.58, -0.55, 0.18],
+        [-2.48, 0.08, -0.26, -0.50, -0.72, 0.12],
+        [-2.58, 0.06, -0.28, -0.46, -0.80, 0.10],
+        [-2.42, 0.06, -0.22, -0.36, -0.50, 0.08],
+        [-1.95, 0.02, -0.04, -0.12,  0.72, 0.05], // F06 Downswing launch
+        [-1.48, 0.02,  0.04, -0.06,  1.52, 0.04], // F07 Peak horizontal forward cleave
+        [-1.12, 0.04,  0.08, -0.08,  2.05, 0.06], // F08 Low-forward cleave
+        [-0.90, 0.06,  0.10, -0.12,  2.36, 0.10], // F09 Low finish
+        [-0.86, 0.10,  0.06, -0.24,  2.05, 0.16],
+        [-0.82, 0.14, -0.04, -0.40,  1.30, 0.24],
+        [-0.78, 0.18, -0.14, -0.56,  0.40, 0.34],
+        [-0.76, 0.20, -0.22, -0.70, -0.35, 0.40],
+        [-0.76, 0.22, -0.26, -0.80, -0.90, 0.44],
+        [-0.76, 0.22, -0.26, -0.80, -0.90, 0.44]
+      ][f];
+      if (f > 0 && f < 14) {
+        setKatanaPivotPose(key[0], key[1], key[2], key[3], key[4], key[5]);
+      }
+    } else if (atkId === 'A03') {
+      // A03 Triple Jump-Slash: 3 fast overhead-to-forward downswings on F03, F06, F09!
+      b.weapon_R.visible = true;
+      const key = [
+        [-0.76, 0.22, -0.26, -0.80, -0.90,  0.44], // F00 Neutral
+        [-2.20, 0.12, -0.24, -0.54, -0.58,  0.16], // F01 Jump 1 up
+        [-2.55, 0.08, -0.28, -0.46, -0.78,  0.10], // F02 Jump 1 apex chamber
+        [-1.46, 0.02,  0.04, -0.06,  1.54,  0.04], // F03 SLAM 1 forward cleave!
+        [-1.08, 0.04,  0.10, -0.10,  2.14,  0.08], // F04 Follow 1 / start Jump 2
+        [-2.55, 0.08, -0.28, -0.46, -0.78, -0.12], // F05 Jump 2 apex chamber
+        [-1.46, 0.02, -0.04, -0.06,  1.54, -0.04], // F06 SLAM 2 forward cleave!
+        [-1.08, 0.04, -0.08, -0.10,  2.14, -0.08], // F07 Follow 2 / start Jump 3
+        [-2.62, 0.06, -0.30, -0.44, -0.84,  0.08], // F08 Jump 3 apex chamber (Crimson finisher!)
+        [-1.44, 0.02,  0.04, -0.05,  1.58,  0.04], // F09 SLAM 3 CRIMSON forward cleave!
+        [-1.02, 0.04,  0.10, -0.10,  2.26,  0.08], // F10 Crimson follow-through
+        [-0.86, 0.10,  0.04, -0.26,  1.80,  0.16], // F11 Recovery
+        [-0.80, 0.16, -0.10, -0.48,  0.75,  0.28], // F12 Recovery
+        [-0.78, 0.20, -0.20, -0.68, -0.25,  0.38], // F13 Recovery
+        [-0.76, 0.22, -0.26, -0.80, -0.90,  0.44],
+        [-0.76, 0.22, -0.26, -0.80, -0.90,  0.44]
+      ][f];
+      if (f > 0 && f < 14) {
+        setKatanaPivotPose(key[0], key[1], key[2], key[3], key[4], key[5]);
+      }
+    } else if (atkId === 'A05') {
+      // A05 Omnislash: 3 chained target-following forward-reaching katana downswings!
+      // Slash 1 (F02..F04): Diagonal right-to-left downswing (\)
+      // Slash 2 (F06..F08): Reverse diagonal cross-downswing (/)
+      // Slash 3 (F10..F12): Full-extension forward cleave finisher (—)
+      b.weapon_R.visible = true;
+      const key = [
+        // [armRx, armRy, armRz, elbowRx, bladeWorldPitch, bladeRollZ, bladeYawY]
+        [-0.76,  0.22, -0.26, -0.80, -0.90,  0.44,  0.00], // F00 Neutral
+        [-2.46,  0.12, -0.28, -0.50, -0.72,  0.24,  0.00], // F01 Windup chamber (NO dmg)
+        [-2.02,  0.08, -0.16, -0.14,  0.62,  0.22,  0.14], // F02 SLASH 1 start
+        [-1.52,  0.02,  0.06, -0.06,  1.48,  0.14, -0.06], // F03 SLASH 1 peak forward cleave!
+        [-1.04,  0.04,  0.22, -0.08,  2.22,  0.18, -0.22], // F04 SLASH 1 low finish
+        [-2.38, -0.12,  0.26, -0.46, -0.62, -0.28,  0.00], // F05 Poise chamber 2 (NO dmg)
+        [-1.98, -0.08,  0.18, -0.14,  0.66, -0.22, -0.14], // F06 SLASH 2 start
+        [-1.52,  0.00, -0.06, -0.06,  1.50, -0.14,  0.06], // F07 SLASH 2 peak forward cleave!
+        [-1.06,  0.02, -0.20, -0.08,  2.18, -0.18,  0.22], // F08 SLASH 2 low finish
+        [-2.56,  0.10, -0.26, -0.48, -0.78,  0.10,  0.00], // F09 Poise chamber 3 (NO dmg)
+        [-2.04,  0.04, -0.08, -0.14,  0.58,  0.06,  0.06], // F10 SLASH 3 start
+        [-1.54,  0.02,  0.04, -0.05,  1.46,  0.04,  0.00], // F11 SLASH 3 full-reach peak finisher!
+        [-0.96,  0.04,  0.12, -0.08,  2.34,  0.08, -0.06], // F12 SLASH 3 low finish
+        [-0.86,  0.12,  0.02, -0.32,  1.65,  0.20,  0.00], // F13 Recovery (NO dmg)
+        [-0.78,  0.18, -0.16, -0.60,  0.25,  0.34,  0.00], // F14 Recovery (NO dmg)
+        [-0.76,  0.22, -0.26, -0.80, -0.90,  0.44,  0.00]  // F15 Neutral
+      ][f];
+      if (f > 0 && f < 15) {
+        setKatanaPivotPose(key[0], key[1], key[2], key[3], key[4], key[5], key[6]);
+      }
+    } else if (atkId === 'A06') {
+      // A06 Caltrop Scatter: explicit left throwing-arm pouch scoop -> high-arc wide scatter toss,
+      // while right katana braces cleanly behind/right so the throwing arm & THROW_HAND read unmistakably!
+      b.weapon_R.visible = true;
+      const keyL = [
+        // [armLx, armLy, armLz, elbowLx, clavLy]
+        [-0.66, -0.32,  0.22, -0.88,  0.00], // F00 Neutral
+        [-0.12, -0.26,  0.24, -0.92, -0.06], // F01 Reaching down toward waist pouch
+        [ 0.28, -0.22,  0.28, -0.98, -0.10], // F02 Deep pouch scoop
+        [ 0.46, -0.20,  0.30, -1.04, -0.14], // F03 Scooping handful of caltrops low at hip
+        [ 0.52, -0.18,  0.32, -1.06, -0.16], // F04 Coiled low pouch hold pre-fling
+        [-0.96, -0.10,  0.38, -0.34,  0.18], // F05 Explosive underhand upward-forward launch!
+        [-1.92, -0.18,  0.64, -0.14,  0.28], // F06 High-arc skyward scatter toss!
+        [-2.28, -0.26,  0.84, -0.08,  0.32], // F07 Peak wide high-arc open-hand release!
+        [-2.06, -0.36,  0.96, -0.12,  0.28], // F08 Wide horizontal scatter follow-through
+        [-1.72, -0.36,  0.82, -0.24,  0.20], // F09 Follow-through hold
+        [-1.38, -0.34,  0.62, -0.42,  0.12], // F10 Settling from throw
+        [-1.08, -0.34,  0.44, -0.60,  0.06], // F11 Recovery
+        [-0.86, -0.33,  0.32, -0.74,  0.02], // F12 Recovery
+        [-0.74, -0.32,  0.26, -0.82,  0.00], // F13 Recovery
+        [-0.68, -0.32,  0.23, -0.86,  0.00], // F14 Recovery
+        [-0.66, -0.32,  0.22, -0.88,  0.00]  // F15 Neutral
+      ][f];
+      if (f > 0 && f < 15) {
+        if (b.clavicle_L) b.clavicle_L.rotation.y = keyL[4];
+        b.upper_arm_L.rotation.set(keyL[0], keyL[1], keyL[2]);
+        b.forearm_L.rotation.set(keyL[3], 0, 0);
+        // Brace katana low & back-right so it balances the throw and never blocks THROW_HAND
+        const brace = [0, 0.25, 0.55, 0.78, 0.85, 0.95, 1.00, 1.00, 0.92, 0.78, 0.58, 0.38, 0.22, 0.10, 0.04, 0][f];
+        setKatanaPivotPose(-0.48 + brace * 0.32, 0.26 + brace * 0.24, -0.30 - brace * 0.22, -0.68 + brace * 0.24, -0.88 - brace * 0.42, 0.44);
+      }
+    } else {
+      b.weapon_R.visible = true;
     }
   }
+  // Always keep the 3D yumiBow mesh hidden so it never renders as a rotated brown stick (2D drawRoninYumiBowAndArrow draws the upright Yumi bow)
   if (rig.yumiBow) {
-    rig.yumiBow.visible = (atkId === 'A07' && f >= 3 && f <= 14);
+    rig.yumiBow.visible = false;
   }
 }
 
@@ -793,11 +1025,20 @@ export function createBrinebeard3DRig() {
     bones.head.add(must);
   }
 
-  // Colossal muscular bare arms + heavy Iron Brawler Gauntlet (Right) + Gold-Stocked Sea Anchor (Left)
-  const hugeUp = [[0, 0.112], [0.40, 0.124], [0.85, 0.094], [1, 0.082]];
-  const hugeLo = [[0, 0.094], [0.35, 0.110], [0.80, 0.084], [1, 0.078]];
+  // Colossal muscular bare arms + overlapping deltoid & elbow joint spheres (100% solid arm continuity!) + heavy Iron Brawler Gauntlet (Right)
+  const hugeUp = [[0, 0.112], [0.40, 0.124], [0.85, 0.094], [1, 0.088]];
+  const hugeLo = [[0, 0.098], [0.35, 0.110], [0.80, 0.088], [1, 0.082]];
+  const deltoidR = makePartMesh(new THREE.SphereGeometry(0.118, 9, 7), BRINE_MATS.skin, 'BRINE_BICEP_R');
+  deltoidR.position.set(0, 0.01, 0);
+  bones.upper_arm_R.add(deltoidR);
   bones.upper_arm_R.add(makePartMesh(createTaperedLimbGeo(hugeUp, 0.40, 9, 1.05, 1.10), BRINE_MATS.skin, 'BRINE_BICEP_R'));
+  const elbowR = makePartMesh(new THREE.SphereGeometry(0.102, 9, 7), BRINE_MATS.skin, 'BRINE_FOREARM_R');
+  elbowR.position.set(0, 0.0, 0);
+  bones.forearm_R.add(elbowR);
   bones.forearm_R.add(makePartMesh(createTaperedLimbGeo(hugeLo, 0.36, 9, 1.08, 1.10), BRINE_MATS.skin, 'BRINE_FOREARM_R'));
+  const wristR = makePartMesh(new THREE.SphereGeometry(0.090, 8, 6), BRINE_MATS.skin, 'BRINE_FOREARM_R');
+  wristR.position.set(0, 0.01, 0);
+  bones.hand_R.add(wristR);
   const fistR = makePartMesh(new THREE.DodecahedronGeometry(0.122, 0), BRINE_MATS.iron, 'BRINE_IRON_FIST_R');
   fistR.scale.set(1.06, 1.0, 1.16);
   fistR.position.set(0, -0.055, 0.035);
@@ -809,7 +1050,13 @@ export function createBrinebeard3DRig() {
   fistKnucklesR.position.set(0, -0.072, 0.118);
   bones.hand_R.add(fistKnucklesR);
 
+  const deltoidL = makePartMesh(new THREE.SphereGeometry(0.118, 9, 7), BRINE_MATS.skin, 'BRINE_BICEP_L');
+  deltoidL.position.set(0, 0.01, 0);
+  bones.upper_arm_L.add(deltoidL);
   bones.upper_arm_L.add(makePartMesh(createTaperedLimbGeo(hugeUp, 0.40, 9, 1.05, 1.10), BRINE_MATS.skin, 'BRINE_BICEP_L'));
+  const elbowL = makePartMesh(new THREE.SphereGeometry(0.102, 9, 7), BRINE_MATS.skin, 'BRINE_FOREARM_L');
+  elbowL.position.set(0, 0.0, 0);
+  bones.forearm_L.add(elbowL);
   bones.forearm_L.add(makePartMesh(createTaperedLimbGeo(hugeLo, 0.36, 9, 1.08, 1.10), BRINE_MATS.skin, 'BRINE_FOREARM_L'));
   bones.hand_L.add(makePartMesh(new THREE.DodecahedronGeometry(0.092, 0), BRINE_MATS.skin, 'BRINE_HAND_L'));
 
@@ -867,18 +1114,18 @@ export function applyBrinebeardAttackPose3D(rig, atkId, fi) {
   if (atkId === 'A01') {
     // True 3D Boss Sprite Power-Fist Uppercut:
     // F01..F05 (c > 0): Deep brawler crouch with enlarged 3D Iron Gauntlet fist cocked low by his right hip!
-    // F06..F11 (s > 0): Explosive rising uppercut driving his right arm & expanded 3D sprite fist skyward above his head!
+    // F06..F11 (s > 0): Explosive forward-rising uppercut driving his connected muscular right arm & expanded 3D sprite fist far in front of his body!
     const w = [0, 0.35, 0.72, 0.95, 1.0, 0.92, -0.78, -1.0, -0.98, -0.82, -0.52, -0.24, -0.08, 0, 0, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
     p = {
-      lungeZ: -c * 0.22 + s * 0.44,
-      liftY: -c * 0.26 + s * 0.22,
-      pelvisYaw: -c * 0.48 + s * 0.58,
-      spineYaw: -c * 0.56 + s * 0.68,
-      spinePitch: c * 0.28 - s * 0.26,
-      armRFwd: -c * 0.68 + s * 1.92,
-      armROut: c * 0.38 - s * 0.22,
-      elbowRBend: c * 0.45 + s * 0.62,
+      lungeZ: -c * 0.22 + s * 0.24,
+      liftY: -c * 0.26 + s * 0.14,
+      pelvisYaw: -c * 0.48 + s * 0.44,
+      spineYaw: -c * 0.56 + s * 0.54,
+      spinePitch: c * 0.28 + s * 0.26,
+      armRFwd: -c * 0.68 + s * 1.48,
+      armROut: c * 0.38 - s * 0.18,
+      elbowRBend: c * 0.45 + s * 0.24,
       armLFwd: c * 0.45 - s * 0.48,
       thighLFwd: c * 0.36 + s * 0.46,
       kneeLBend: c * 0.68 + s * 0.24,
@@ -914,13 +1161,50 @@ export function applyBrinebeardAttackPose3D(rig, atkId, fi) {
   }
   applyAnatomicalPose(rig, p);
 
-  // A01: Expand Brinebeard's actual 3D Iron Gauntlet sprite fist for the rising uppercut!
-  if (rig.bones.hand_R) {
+  const b = rig.bones;
+  // A01: Connected Far-Reaching 3D Power-Fist Uppercut!
+  // Keeps every right-arm joint locked at its exact anatomical parent-child pivot (ZERO gaps or detached hand!)
+  // while stretching bicep & forearm cleanly along the bone chain so his massive iron gauntlet drives far beyond his silhouette (+Z ~ 1.85m..2.05m)!
+  if (b.hand_R && b.upper_arm_R && b.forearm_R && b.clavicle_R) {
+    b.clavicle_R.rotation.y = 0;
+    b.upper_arm_R.scale.set(1, 1, 1);
+    b.forearm_R.scale.set(1, 1, 1);
+    b.hand_R.scale.set(1, 1, 1);
     if (atkId === 'A01') {
-      const fScale = [1.0, 1.35, 1.65, 1.92, 2.10, 2.18, 2.30, 2.35, 2.25, 2.02, 1.72, 1.40, 1.16, 1.0, 1.0, 1.0][f];
-      rig.bones.hand_R.scale.setScalar(fScale);
-    } else {
-      rig.bones.hand_R.scale.setScalar(1.0);
+      const fScale = [1.0, 1.20, 1.40, 1.58, 1.72, 1.80, 1.98, 2.15, 2.18, 2.04, 1.80, 1.48, 1.22, 1.06, 1.0, 1.0][f];
+      if (f >= 1 && f <= 5) {
+        // Low coiled brawler crouch: big fist cocked back & down by his right hip (windup, NO damage!)
+        const c = f / 5;
+        b.upper_arm_R.rotation.set(0.32 * c, 0.18 * c, -0.34 * c);
+        b.forearm_R.rotation.set(-0.95 * c, 0, 0);
+        b.hand_R.scale.setScalar(fScale);
+      } else if (f >= 6 && f <= 11) {
+        // Active Forward-Rising Uppercut (F06..F10 damage ON, F11 decelerating):
+        // Counter-rotate clavicle yaw against torso torque so the connected iron fist drives STRAIGHT forward (+Z)
+        // far beyond Brinebeard's body silhouette while inverse-scaling hand_R Y keeps the gauntlet chunky!
+        const torsoRy = (b.pelvis.rotation.y || 0) + (b.spine.rotation.y || 0) + (b.chest.rotation.y || 0);
+        b.clavicle_R.rotation.y = -torsoRy * 0.85;
+        const key = [
+          // [bicepY, forearmY, armRx, armRy, armRz, elbowRx]
+          [1.62, 1.16, -1.26, 0.02,  0.02, -0.24], // F06 Low forward drive into target!
+          [1.76, 1.20, -1.58, 0.02,  0.04, -0.12], // F07 MAX horizontal forward reach past silhouette!
+          [1.72, 1.18, -1.86, 0.02,  0.06, -0.20], // F08 Explosive rising uppercut upward surge!
+          [1.62, 1.14, -2.08, 0.02,  0.06, -0.28], // F09 Uppercut high apex!
+          [1.44, 1.08, -2.14, 0.04,  0.04, -0.36], // F10 High follow-through
+          [1.18, 1.02, -1.65, 0.06, -0.06, -0.48]  // F11 Retracting back toward stance
+        ][f - 6];
+        const [bY, fY, armRx, armRy, armRz, elbowRx] = key;
+        b.upper_arm_R.scale.set(1.12, bY, 1.12);
+        b.forearm_R.scale.set(1.04, fY, 1.04);
+        b.upper_arm_R.rotation.set(armRx, armRy, armRz);
+        b.forearm_R.rotation.set(elbowRx, 0, 0);
+        // Counter-scale parent Y stretch so the giant iron gauntlet retains solid chunky proportions
+        const totalArmY = bY * fY;
+        const totalArmXZ = 1.12 * 1.04;
+        b.hand_R.scale.set(fScale / totalArmXZ, fScale / totalArmY, fScale / totalArmXZ);
+      } else {
+        b.hand_R.scale.setScalar(fScale);
+      }
     }
   }
 
@@ -933,146 +1217,443 @@ export function applyBrinebeardAttackPose3D(rig, atkId, fi) {
 }
 
 /* ============================================================================
- * 4. THE GRAND CONDUCTOR (BOSS #7 — TALL ARISTOCRATIC RESONANCE MAESTRO)
- * V3 WORD-CUE SCULPT CONTRACT (Roster_reference_sheet_c13de4ce.png Row 1 Col 4):
- *   - Proportion Lock: ~7.3 heads tall (~2.26m rail-slender aristocratic silhouette, 0.80 head scale) — ZERO dark blob!
- *   - Silhouette Cues: luminous royal-violet velvet tailcoat with crisp gold lapels & epaulets, gleaming
- *     golden waistcoat & cuffs, snow-white cravat & white gloved hands, sharp pale face with glowing golden
- *     eyes & swept dark-indigo hair, long slender split swallowtail coattails with gold filigree trim,
- *     long slender trousers & gold-trimmed boots, luminous ivory-gold conducting baton held gracefully high.
+ * 4. THE GRAND CONDUCTOR (BOSS #7 — SAD PHANTOM HALF-MASK · LONG BLONDE HAIR · JOJO ROYAL-VIOLET CAPE & CONDUCTOR'S SUIT)
+ * REDESIGN CONTRACT:
+ *   - Face & Mask: Warm pale visage with sculpted sad ivory Phantom of the Opera half-mask over the
+ *     right upper face & cheek (downturned melancholic brow + tear contour), leaving his left cheek &
+ *     luminous golden-amber eye visible.
+ *   - Hair: Long, dramatic flowing golden-blonde hair — sweeping bangs, cascading full back mane, and a
+ *     signature long golden lock draped forward over his left shoulder.
+ *   - Suit: Tailored midnight-navy conductor's swallowtail tuxedo suit with crisp white pleated cravat
+ *     shirtfront, burnished gold buttons/cuffs/lapel piping, and crisp ivory conductor's gloves.
+ *   - Cape: Big JoJo-style high-collar flared cape in deep royal violet with bold gold trim, broad
+ *     structured shoulder-mantle wings, gold clasp chain, and wide billowing silhouette that flares in attacks!
+ *   - Pipeline-Baked 3D Instruments Dynamically Manifested & Played Per Attack:
+ *       * Neutral / A01 / A02 / A07 (F00..F07): Ivory & Burnished-Gold Maestro Baton
+ *       * A03: Gleaming Silver-Gold Transverse Concert Flute held horizontally at lips with two-hand fingering!
+ *       * A05: Floating Dark-Lacquer Ebony 7-String Wuxia Chinese Guqin with jade/gold bridges & taut silk strings!
+ *       * A06: Twin Hovering Royal-Violet & Gold-Rimmed Taiko War Drums + Dual Gold-Tipped Drumsticks!
  * ============================================================================ */
 const COND_MATS = {
-  skin:       { baseHex: '#f0eaf4', shadowHex: '#a498b4', hiHex: '#ffffff', bank: 'skin' },
-  eyeGold:    { baseHex: '#fde047', shadowHex: '#f59e0b', hiHex: '#ffffff', bank: 'glow', emissive: true },
-  hairDark:   { baseHex: '#3c245c', shadowHex: '#1c1030', hiHex: '#7c52b0', accentHex: '#c084fc', bank: 'hair', detailPattern: 'hair_waves' },
-  coatVelvet: { baseHex: '#7e3c9c', shadowHex: '#3c1650', hiHex: '#c074e6', accentHex: '#fde047', bank: 'cloth', detailPattern: 'filigree' },
-  vestGold:   { baseHex: '#f59e0b', shadowHex: '#92400e', hiHex: '#fef08a', accentHex: '#ffffff', bank: 'gold', detailPattern: 'filigree' },
-  shirtWhite: { baseHex: '#ffffff', shadowHex: '#cbd5e1', hiHex: '#ffffff', bank: 'cloth' },
-  pantsPlum:  { baseHex: '#522c6c', shadowHex: '#241034', hiHex: '#8c54b4', bank: 'cloth', detailPattern: 'pleats' },
-  batonGlow:  { baseHex: '#fef08a', shadowHex: '#f59e0b', hiHex: '#ffffff', bank: 'glow', emissive: true }
+  skinPale:      { baseHex: '#f5d6be', shadowHex: '#b88264', hiHex: '#fff4ea', bank: 'skin' },
+  maskIvory:     { baseHex: '#f8fafc', shadowHex: '#cbd5e1', hiHex: '#ffffff', bank: 'armor' },
+  maskTear:      { baseHex: '#6366f1', shadowHex: '#312e81', hiHex: '#c7d2fe', bank: 'glow', emissive: true },
+  eyeGold:       { baseHex: '#fde047', shadowHex: '#ca8a04', hiHex: '#ffffff', bank: 'glow', emissive: true },
+  hairBlonde:    { baseHex: '#facc15', shadowHex: '#a16207', hiHex: '#fef9c3', accentHex: '#fffbeb', bank: 'hair', detailPattern: 'hair_waves' },
+  capeViolet:    { baseHex: '#6d28d9', shadowHex: '#2e1065', hiHex: '#a78bfa', accentHex: '#eab308', bank: 'cloth', detailPattern: 'pleats' },
+  capeLining:    { baseHex: '#31105c', shadowHex: '#15062b', hiHex: '#5b21b6', bank: 'cloth' },
+  goldTrim:      { baseHex: '#eab308', shadowHex: '#92400e', hiHex: '#fef08a', bank: 'gold' },
+  suitNavy:      { baseHex: '#1e293b', shadowHex: '#0b1120', hiHex: '#475569', bank: 'cloth', detailPattern: 'pleats' },
+  shirtIvory:    { baseHex: '#f8fafc', shadowHex: '#cbd5e1', hiHex: '#ffffff', bank: 'cloth' },
+  gloveIvory:    { baseHex: '#f8fafc', shadowHex: '#94a3b8', hiHex: '#ffffff', bank: 'cloth' },
+  pantsNavy:     { baseHex: '#172033', shadowHex: '#090e1a', hiHex: '#3b4a66', bank: 'cloth', detailPattern: 'pleats' },
+  batonIvory:    { baseHex: '#f8fafc', shadowHex: '#94a3b8', hiHex: '#ffffff', bank: 'metal' },
+  fluteSilver:   { baseHex: '#e2e8f0', shadowHex: '#64748b', hiHex: '#ffffff', bank: 'metal' },
+  guqinLacquer:  { baseHex: '#3b1d2e', shadowHex: '#1a0a14', hiHex: '#7c3f60', bank: 'wood' },
+  guqinString:   { baseHex: '#fef08a', shadowHex: '#c4b5fd', hiHex: '#ffffff', bank: 'glow', emissive: true },
+  drumLacquer:   { baseHex: '#4c1d95', shadowHex: '#1e0b3d', hiHex: '#8b5cf6', bank: 'cloth' },
+  drumHead:      { baseHex: '#fef3c7', shadowHex: '#d4b483', hiHex: '#ffffff', bank: 'cloth' }
 };
 
 export function createConductor3DRig() {
   const rig = createHumanoidSkeleton({
-    pelvisY: 1.17, spineH: 0.21, chestH: 0.23, neckY: 0.27,
-    shoulderX: 0.198, shoulderY: 0.21, upperArmL: 0.36, forearmL: 0.34,
-    hipX: 0.102, thighL: 0.57, calfL: 0.56
+    pelvisY: 1.18, spineH: 0.22, chestH: 0.24, neckY: 0.28,
+    shoulderX: 0.225, shoulderY: 0.22, upperArmL: 0.36, forearmL: 0.34,
+    hipX: 0.104, thighL: 0.58, calfL: 0.56
   });
   const { bones, addSocket } = rig;
 
-  // Tailored gleaming gold waistcoat & seamless slender waist
-  const hipVest = makePartMesh(
-    createUpwardLatheGeo([[0, 0.132], [0.5, 0.118], [1, 0.128]], 0.27, 14, 1.04, 0.80),
-    COND_MATS.vestGold, 'COND_WAISTCOAT'
+  // 1. Tailored Midnight-Navy Conductor's Suit Torso, Crisp Ivory Pleated Shirtfront & Burnished Gold Sash/Buttons
+  const hipSuit = makePartMesh(
+    createUpwardLatheGeo([[0, 0.132], [0.5, 0.116], [1, 0.128]], 0.28, 14, 1.04, 0.82),
+    COND_MATS.suitNavy, 'COND_SUIT_WAIST'
   );
-  hipVest.position.set(0, -0.05, 0);
-  bones.pelvis.add(hipVest);
+  hipSuit.position.set(0, -0.05, 0);
+  bones.pelvis.add(hipSuit);
 
-  const spineVest = makePartMesh(
-    createUpwardLatheGeo([[0, 0.118], [0.4, 0.106], [1, 0.148]], 0.34, 14, 1.04, 0.82),
-    COND_MATS.vestGold, 'COND_SPINE_WAISTCOAT'
+  const goldBelt = makePartMesh(
+    createUpwardLatheGeo([[0, 0.130], [0.5, 0.124], [1, 0.130]], 0.064, 14, 1.07, 0.86),
+    COND_MATS.goldTrim, 'COND_GOLD_WAIST_TRIM'
   );
-  spineVest.position.set(0, -0.08, 0.005);
-  bones.spine.add(spineVest);
+  goldBelt.position.set(0, 0.03, 0.006);
+  bones.pelvis.add(goldBelt);
 
-  // Royal-violet velvet tuxedo jacket with crisp white cravat & ornate gold lapels!
-  const tuxChest = makePartMesh(
-    createUpwardLatheGeo([[0, 0.128], [0.4, 0.168], [0.8, 0.188], [1, 0.120]], 0.34, 14, 1.08, 0.84),
-    COND_MATS.coatVelvet, 'COND_TUXEDO_JACKET'
+  const spineSuit = makePartMesh(
+    createUpwardLatheGeo([[0, 0.120], [0.45, 0.116], [1, 0.158]], 0.35, 14, 1.06, 0.84),
+    COND_MATS.suitNavy, 'COND_SUIT_TORSO_LOWER'
   );
-  tuxChest.position.set(0, -0.03, 0.01);
-  bones.chest.add(tuxChest);
+  spineSuit.position.set(0, -0.08, 0.008);
+  bones.spine.add(spineSuit);
 
-  const cravat = makePartMesh(new THREE.BoxGeometry(0.088, 0.22, 0.055), COND_MATS.shirtWhite, 'COND_WHITE_CRAVAT');
-  cravat.position.set(0, 0.175, 0.152);
-  bones.chest.add(cravat);
+  // Tailored Conductor's Tuxedo Jacket Chest
+  const suitChest = makePartMesh(
+    createUpwardLatheGeo([[0, 0.138], [0.44, 0.184], [0.86, 0.212], [1, 0.132]], 0.37, 14, 1.14, 0.88),
+    COND_MATS.suitNavy, 'COND_SUIT_CHEST'
+  );
+  suitChest.position.set(0, -0.03, -0.006);
+  bones.chest.add(suitChest);
+
+  // Crisp White Pleated Shirtfront & Opera Cravat V-Placket
+  const shirtFront = makePartMesh(new THREE.BoxGeometry(0.112, 0.30, 0.068), COND_MATS.shirtIvory, 'COND_SHIRT_FRONT');
+  shirtFront.position.set(0, 0.13, 0.146);
+  bones.chest.add(shirtFront);
+
+  // Sculpted Opera Cravat Tie + Burnished Gold Jewel Clasp
+  const cravatKnot = makePartMesh(new THREE.BoxGeometry(0.072, 0.14, 0.045), COND_MATS.capeViolet, 'COND_ROYAL_CRAVAT');
+  cravatKnot.position.set(0, 0.185, 0.168);
+  bones.chest.add(cravatKnot);
+  const throatBrooch = makePartMesh(new THREE.OctahedronGeometry(0.036, 0), COND_MATS.goldTrim, 'COND_GOLD_BROOCH');
+  throatBrooch.position.set(0, 0.238, 0.188);
+  bones.chest.add(throatBrooch);
+
+  // Crisp Gold-Edged Tuxedo Lapels & Double-Breasted Conductor's Suit Buttons
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const lapel = makePartMesh(new THREE.BoxGeometry(0.048, 0.27, 0.055), COND_MATS.vestGold, `COND_GOLD_LAPEL_${side}`);
-    lapel.position.set(sgn * 0.068, 0.16, 0.148);
-    lapel.rotation.z = -sgn * 0.20;
+    const lapel = makePartMesh(new THREE.BoxGeometry(0.070, 0.31, 0.052), COND_MATS.suitNavy, `COND_SUIT_LAPEL_${side}`);
+    lapel.position.set(sgn * 0.086, 0.156, 0.156);
+    lapel.rotation.z = -sgn * 0.17;
     bones.chest.add(lapel);
+    const lapelGold = makePartMesh(new THREE.BoxGeometry(0.018, 0.31, 0.056), COND_MATS.goldTrim, `COND_LAPEL_GOLD_${side}`);
+    lapelGold.position.set(sgn * 0.054, 0.156, 0.162);
+    lapelGold.rotation.z = -sgn * 0.17;
+    bones.chest.add(lapelGold);
+    for (let bi = 0; bi < 3; bi++) {
+      const btn = makePartMesh(new THREE.SphereGeometry(0.016, 6, 5), COND_MATS.goldTrim, `COND_SUIT_BTN_${side}_${bi}`);
+      btn.position.set(sgn * 0.078, 0.03 + bi * 0.068, 0.172);
+      bones.chest.add(btn);
+    }
   }
 
-  // Ornate gold maestro shoulder epaulets
+  // 2. BIG JOJO-STYLE HIGH-COLLAR FLARED ROYAL-VIOLET CAPE WITH GOLD TRIM & DRAMATIC SHOULDER MANTLE!
+  // Towering flared JoJo high collar rising cleanly behind & beside his long golden hair and sad Phantom mask
+  const jojoCollarOuter = makePartMesh(
+    createCurvedPanelGeo((v) => 0.32 + v * 0.28, (v) => -0.04 - v * 0.14, () => 0, 0.42, 9, 5, 0.046),
+    COND_MATS.capeViolet, 'COND_JOJO_HIGH_COLLAR'
+  );
+  jojoCollarOuter.position.set(0, 0.56, -0.072);
+  bones.chest.add(jojoCollarOuter);
+
+  // Gold top-rim piping crowning the flared JoJo high collar
+  const jojoCollarGoldRim = makePartMesh(
+    createCurvedPanelGeo((v) => 0.56 + v * 0.05, (v) => -0.15 - v * 0.03, () => 0, 0.058, 9, 2, 0.054),
+    COND_MATS.goldTrim, 'COND_JOJO_COLLAR_GOLD_TRIM'
+  );
+  jojoCollarGoldRim.position.set(0, 0.575, -0.072);
+  bones.chest.add(jojoCollarGoldRim);
+
+  // Broad dramatic JoJo-style angular flared shoulder cape-mantle wings & gold shoulder clasps
   for (const [sgn, side, clav] of [[-1, 'R', bones.clavicle_R], [1, 'L', bones.clavicle_L]]) {
-    const ep = makePartMesh(new THREE.BoxGeometry(0.135, 0.048, 0.135), COND_MATS.vestGold, `COND_EPAULET_${side}`);
-    ep.position.set(sgn * 0.108, 0.042, 0);
-    clav.add(ep);
+    const jojoShoulderWing = makePartMesh(
+      createUpwardLatheGeo([[0, 0.125], [0.45, 0.185], [0.85, 0.165], [1, 0.065]], 0.155, 10, 1.48, 1.08),
+      COND_MATS.capeViolet, `COND_JOJO_SHOULDER_CAPE_${side}`
+    );
+    jojoShoulderWing.position.set(sgn * 0.145, 0.035, -0.01);
+    jojoShoulderWing.rotation.z = -sgn * 0.18;
+    clav.add(jojoShoulderWing);
+
+    // Bold gold epaulette rim framing the broad JoJo shoulder silhouette
+    const goldEpaulette = makePartMesh(
+      new THREE.TorusGeometry(0.115, 0.022, 6, 12, Math.PI * 1.15),
+      COND_MATS.goldTrim, `COND_JOJO_GOLD_EPAULETTE_${side}`
+    );
+    goldEpaulette.position.set(sgn * 0.165, 0.088, 0.025);
+    goldEpaulette.rotation.set(0.32, sgn * 0.25, -sgn * 0.22);
+    clav.add(goldEpaulette);
+
+    // Front cape shoulder clasp medallion
+    const clasp = makePartMesh(new THREE.OctahedronGeometry(0.038, 0), COND_MATS.goldTrim, `COND_CAPE_CLASP_${side}`);
+    clasp.position.set(sgn * 0.152, 0.245, 0.145);
+    bones.chest.add(clasp);
+  }
+  // Dramatic gold chain linking the two JoJo cape clasps across his chest
+  const chainCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.15, 0.245, 0.155),
+    new THREE.Vector3( 0.00, 0.182, 0.186),
+    new THREE.Vector3( 0.15, 0.245, 0.155)
+  ]);
+  bones.chest.add(makePartMesh(new THREE.TubeGeometry(chainCurve, 10, 0.012, 6, false), COND_MATS.goldTrim, 'COND_JOJO_CAPE_CHAIN'));
+
+  // Big Billowing JoJo-Style Deep Royal-Violet Back Cape with Broad Flared Hem & Gold Border Trim!
+  const capeMain = makePartMesh(
+    createCurvedPanelGeo((v) => 0.48 + v * 0.56, (v) => -0.10 - v * 0.48, () => 0, 1.38, 11, 7, 0.062),
+    COND_MATS.capeViolet, 'COND_JOJO_CAPE_MAIN'
+  );
+  capeMain.position.set(0, 0.26, -0.095);
+  bones.chest.add(capeMain);
+
+  const capeInner = makePartMesh(
+    createCurvedPanelGeo((v) => 0.42 + v * 0.48, (v) => -0.07 - v * 0.42, () => 0, 1.28, 9, 6, 0.044),
+    COND_MATS.capeLining, 'COND_JOJO_CAPE_LINING'
+  );
+  capeInner.position.set(0, 0.25, -0.072);
+  bones.chest.add(capeInner);
+
+  // Gold border ribbons flanking the dramatic wide royal-violet cape edges
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const capeEdge = makePartMesh(
+      createCurvedPanelGeo(() => 0.068, (v) => -0.09 - v * 0.45, (v) => sgn * (0.24 + v * 0.26), 1.36, 4, 6, 0.042),
+      COND_MATS.goldTrim, `COND_JOJO_CAPE_GOLD_TRIM_${side}`
+    );
+    capeEdge.position.set(0, 0.25, -0.088);
+    bones.chest.add(capeEdge);
   }
 
-  // Slender white collared neck, aristocratic pale head (0.80 scale => 7.3-head Maestro!), swept dark hair
-  bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.056], [0.5, 0.048], [1, 0.052]], 0.14, 8), COND_MATS.shirtWhite, 'COND_COLLAR_NECK'));
-  buildSculptedHeadParts(bones.head, COND_MATS.skin, COND_MATS.eyeGold, 'COND', 0.80);
-  const hairDom = makePartMesh(new THREE.SphereGeometry(0.144, 10, 8), COND_MATS.hairDark, 'COND_HAIR_CROWN');
-  hairDom.scale.set(1.02, 1.04, 1.16);
-  hairDom.position.set(0, 0.158, -0.032);
-  bones.head.add(hairDom);
-  bones.hair_root.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.21 * (1 - v * 0.45), (v) => -0.03 - v * 0.20, () => 0, 0.30, 5, 4, 0.048),
-    COND_MATS.hairDark, 'COND_HAIR_BACK_SWEEP'
+  // 3. HEAD: PALE VISAGE + SAD IVORY PHANTOM OF THE OPERA HALF-MASK + LONG FLOWING GOLDEN-BLONDE HAIR!
+  bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.054], [0.5, 0.046], [1, 0.050]], 0.14, 8), COND_MATS.skinPale, 'COND_NECK'));
+  buildSculptedHeadParts(bones.head, COND_MATS.skinPale, COND_MATS.eyeGold, 'COND', 0.85);
+
+  // Sad Ivory Phantom of the Opera Half-Mask (covers right upper brow/cheek [-X], leaving left cheek/mouth visible!)
+  const phantomHalfMask = makePartMesh(
+    new THREE.SphereGeometry(0.124, 14, 10, -Math.PI * 0.56, Math.PI * 0.62, Math.PI * 0.16, Math.PI * 0.48),
+    COND_MATS.maskIvory, 'COND_PHANTOM_HALF_MASK'
+  );
+  phantomHalfMask.position.set(-0.012, 0.122, 0.026);
+  phantomHalfMask.rotation.y = Math.PI * 0.5;
+  bones.head.add(phantomHalfMask);
+
+  // Sculpted asymmetric lower-cheek mask contour curving gracefully across the nose bridge & right cheekbone
+  const maskSweepCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.102, 0.165, 0.072),
+    new THREE.Vector3(-0.088, 0.095, 0.114),
+    new THREE.Vector3(-0.034, 0.066, 0.128),
+    new THREE.Vector3( 0.018, 0.098, 0.124)
+  ]);
+  bones.head.add(makePartMesh(
+    new THREE.TubeGeometry(maskSweepCurve, 12, 0.024, 7, false),
+    COND_MATS.maskIvory, 'COND_PHANTOM_MASK_CHEEK'
   ));
 
-  // Long slender velvet tuxedo sleeves, gleaming gold cuffs & snow-white conducting gloves
-  const armUp = [[0, 0.058], [0.5, 0.052], [1, 0.046]];
-  const armLo = [[0, 0.050], [0.5, 0.052], [0.85, 0.048], [1, 0.038]];
-  bones.upper_arm_R.add(makePartMesh(createTaperedLimbGeo(armUp, 0.36, 9, 1.0, 1.05), COND_MATS.coatVelvet, 'COND_SLEEVE_UP_R'));
-  bones.forearm_R.add(makePartMesh(createTaperedLimbGeo(armLo, 0.34, 9, 1.0, 1.05), COND_MATS.coatVelvet, 'COND_SLEEVE_LO_R'));
-  const cuffR = makePartMesh(new THREE.CylinderGeometry(0.050, 0.054, 0.058, 8), COND_MATS.vestGold, 'COND_CUFF_R');
+  // Melancholic downturned "sad" brow arch & subtle tear-drop line etched on the ivory Phantom mask
+  const sadBrowCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.012, 0.168, 0.126),
+    new THREE.Vector3(-0.052, 0.156, 0.124),
+    new THREE.Vector3(-0.092, 0.136, 0.104)
+  ]);
+  bones.head.add(makePartMesh(new THREE.TubeGeometry(sadBrowCurve, 8, 0.010, 5, false), COND_MATS.suitNavy, 'COND_PHANTOM_SAD_BROW'));
+  const sadTear = makePartMesh(new THREE.ConeGeometry(0.012, 0.044, 5), COND_MATS.maskTear, 'COND_PHANTOM_SAD_TEAR');
+  sadTear.position.set(-0.056, 0.104, 0.126);
+  sadTear.rotation.z = 0.14;
+  bones.head.add(sadTear);
+
+  // LONG FLOWING GOLDEN-BLONDE HAIR (Crown + Dramatic Sweeping Bangs + Cascading Full Back Mane + Front Shoulder Lock!)
+  const hairCrown = makePartMesh(new THREE.SphereGeometry(0.150, 12, 9), COND_MATS.hairBlonde, 'COND_BLONDE_HAIR_CROWN');
+  hairCrown.scale.set(1.06, 1.08, 1.18);
+  hairCrown.position.set(0, 0.168, -0.028);
+  bones.head.add(hairCrown);
+
+  // Sweeping golden-blonde front bangs framing the Phantom mask and exposed left eye
+  const bangL = new THREE.CatmullRomCurve3([
+    new THREE.Vector3( 0.02, 0.255, 0.075),
+    new THREE.Vector3( 0.098, 0.195, 0.105),
+    new THREE.Vector3( 0.132, 0.085, 0.085),
+    new THREE.Vector3( 0.148, -0.04, 0.062)
+  ]);
+  bones.head.add(makePartMesh(new THREE.TubeGeometry(bangL, 10, 0.036, 7, false), COND_MATS.hairBlonde, 'COND_BLONDE_BANG_L'));
+
+  const bangR = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.01, 0.260, 0.072),
+    new THREE.Vector3(-0.095, 0.215, 0.088),
+    new THREE.Vector3(-0.135, 0.115, 0.055),
+    new THREE.Vector3(-0.145, -0.02, 0.015)
+  ]);
+  bones.head.add(makePartMesh(new THREE.TubeGeometry(bangR, 10, 0.034, 7, false), COND_MATS.hairBlonde, 'COND_BLONDE_BANG_R'));
+
+  // Long cascading golden-blonde back mane flowing far down past his shoulders inside the high collar!
+  bones.hair_root.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.30 + v * 0.16 * Math.sin(v * Math.PI), (v) => -0.04 - v * 0.26, () => 0, 0.84, 8, 6, 0.058),
+    COND_MATS.hairBlonde, 'COND_BLONDE_LONG_MANE'
+  ));
+  // Signature long golden-blonde lock draping forward over his left chest/shoulder so blonde hair reads boldly from FRONT (S)!
+  const frontHairLock = new THREE.CatmullRomCurve3([
+    new THREE.Vector3( 0.11, 0.26, 0.04),
+    new THREE.Vector3( 0.16, 0.14, 0.11),
+    new THREE.Vector3( 0.14, -0.02, 0.14),
+    new THREE.Vector3( 0.11, -0.18, 0.12)
+  ]);
+  bones.chest.add(makePartMesh(new THREE.TubeGeometry(frontHairLock, 12, 0.042, 7, false), COND_MATS.hairBlonde, 'COND_BLONDE_CHEST_LOCK'));
+
+  // 4. Tailored Midnight-Navy Conductor's Suit Sleeves, Burnished-Gold Cuffs & Crisp Ivory Gloves
+  const armUp = [[0, 0.062], [0.5, 0.054], [1, 0.048]];
+  const armLo = [[0, 0.052], [0.5, 0.054], [0.85, 0.048], [1, 0.042]];
+  bones.upper_arm_R.add(makePartMesh(createTaperedLimbGeo(armUp, 0.36, 9, 1.02, 1.05), COND_MATS.suitNavy, 'COND_SLEEVE_UP_R'));
+  bones.forearm_R.add(makePartMesh(createTaperedLimbGeo(armLo, 0.34, 9, 1.02, 1.05), COND_MATS.suitNavy, 'COND_SLEEVE_LO_R'));
+  const cuffR = makePartMesh(new THREE.CylinderGeometry(0.052, 0.056, 0.060, 8), COND_MATS.goldTrim, 'COND_CUFF_GOLD_R');
   cuffR.position.set(0, -0.31, 0);
   bones.forearm_R.add(cuffR);
-  bones.hand_R.add(makePartMesh(new THREE.SphereGeometry(0.044, 7, 6), COND_MATS.shirtWhite, 'COND_GLOVE_R'));
+  bones.hand_R.add(makePartMesh(new THREE.SphereGeometry(0.046, 7, 6), COND_MATS.gloveIvory, 'COND_GLOVE_R'));
 
-  bones.upper_arm_L.add(makePartMesh(createTaperedLimbGeo(armUp, 0.36, 9, 1.0, 1.05), COND_MATS.coatVelvet, 'COND_SLEEVE_UP_L'));
-  bones.forearm_L.add(makePartMesh(createTaperedLimbGeo(armLo, 0.34, 9, 1.0, 1.05), COND_MATS.coatVelvet, 'COND_SLEEVE_LO_L'));
-  const cuffL = makePartMesh(new THREE.CylinderGeometry(0.050, 0.054, 0.058, 8), COND_MATS.vestGold, 'COND_CUFF_L');
+  bones.upper_arm_L.add(makePartMesh(createTaperedLimbGeo(armUp, 0.36, 9, 1.02, 1.05), COND_MATS.suitNavy, 'COND_SLEEVE_UP_L'));
+  bones.forearm_L.add(makePartMesh(createTaperedLimbGeo(armLo, 0.34, 9, 1.02, 1.05), COND_MATS.suitNavy, 'COND_SLEEVE_LO_L'));
+  const cuffL = makePartMesh(new THREE.CylinderGeometry(0.052, 0.056, 0.060, 8), COND_MATS.goldTrim, 'COND_CUFF_GOLD_L');
   cuffL.position.set(0, -0.31, 0);
   bones.forearm_L.add(cuffL);
-  bones.hand_L.add(makePartMesh(new THREE.SphereGeometry(0.044, 7, 6), COND_MATS.shirtWhite, 'COND_GLOVE_L'));
+  bones.hand_L.add(makePartMesh(new THREE.SphereGeometry(0.046, 7, 6), COND_MATS.gloveIvory, 'COND_GLOVE_L'));
 
-  // Luminous Golden Conducting Baton held gracefully high in Right Hand (weapon_R)
-  const batonHandle = makePartMesh(new THREE.SphereGeometry(0.034, 7, 6), COND_MATS.vestGold, 'COND_BATON_HANDLE');
-  bones.weapon_R.add(batonHandle);
-  const batonShaft = makePartMesh(new THREE.CylinderGeometry(0.014, 0.022, 0.78, 7), COND_MATS.batonGlow, 'COND_BATON_SHAFT');
-  batonShaft.position.set(0, 0.39, 0);
-  bones.weapon_R.add(batonShaft);
+  // 5. PIPELINE-BAKED 3D INSTRUMENTS (Rich Royal-Violet, Gold & Wuxia Ebony Aesthetic!)
+  // [A] Ivory & Gold-Ferruled Maestro Baton (Neutral, A01, A02, A07 F00..F07)
+  const instBaton = new THREE.Group();
+  instBaton.name = 'COND_INST_BATON';
+  const batonPommel = makePartMesh(new THREE.SphereGeometry(0.036, 8, 6), COND_MATS.capeViolet, 'COND_BATON_POMMEL');
+  instBaton.add(batonPommel);
+  const batonFerrule = makePartMesh(new THREE.CylinderGeometry(0.025, 0.030, 0.070, 8), COND_MATS.goldTrim, 'COND_BATON_FERRULE');
+  batonFerrule.position.set(0, 0.054, 0);
+  instBaton.add(batonFerrule);
+  const batonShaft = makePartMesh(new THREE.CylinderGeometry(0.012, 0.020, 0.72, 8), COND_MATS.batonIvory, 'COND_BATON_SHAFT');
+  batonShaft.position.set(0, 0.42, 0);
+  instBaton.add(batonShaft);
+  const batonTipStar = makePartMesh(new THREE.OctahedronGeometry(0.036, 0), COND_MATS.eyeGold, 'COND_BATON_TIP_STAR');
+  batonTipStar.position.set(0, 0.78, 0);
+  instBaton.add(batonTipStar);
+  bones.weapon_R.add(instBaton);
+  rig.instBaton = instBaton;
 
-  // Tall Slender Draped Velvet & Gold Swallowtail Coattails (sweeping gracefully down & back!)
+  // [B] Gleaming Silver-Gold Transverse Concert Flute (A03 — held horizontally at lips extending to right -X!)
+  const instFlute = new THREE.Group();
+  instFlute.name = 'COND_INST_FLUTE';
+  instFlute.position.set(-0.24, 0.068, 0.148);
+  const fluteBody = makePartMesh(new THREE.CylinderGeometry(0.022, 0.024, 0.68, 10), COND_MATS.fluteSilver, 'COND_FLUTE_TUBE');
+  fluteBody.rotation.z = Math.PI * 0.5;
+  instFlute.add(fluteBody);
+  const fluteCrown = makePartMesh(new THREE.CylinderGeometry(0.029, 0.029, 0.056, 8), COND_MATS.goldTrim, 'COND_FLUTE_CROWN');
+  fluteCrown.rotation.z = Math.PI * 0.5;
+  fluteCrown.position.set(0.34, 0, 0);
+  instFlute.add(fluteCrown);
+  const fluteLip = makePartMesh(new THREE.BoxGeometry(0.065, 0.030, 0.036), COND_MATS.goldTrim, 'COND_FLUTE_EMBOUCHURE');
+  fluteLip.position.set(0.24, 0.012, -0.012);
+  instFlute.add(fluteLip);
+  for (let k = 0; k < 5; k++) {
+    const keyRing = makePartMesh(new THREE.CylinderGeometry(0.028, 0.028, 0.022, 8), COND_MATS.goldTrim, `COND_FLUTE_KEY_${k + 1}`);
+    keyRing.rotation.z = Math.PI * 0.5;
+    keyRing.position.set(0.11 - k * 0.092, 0.008, 0.008);
+    instFlute.add(keyRing);
+  }
+  const fluteFoot = makePartMesh(new THREE.CylinderGeometry(0.028, 0.024, 0.062, 8), COND_MATS.eyeGold, 'COND_FLUTE_FOOTJOINT');
+  fluteFoot.rotation.z = Math.PI * 0.5;
+  fluteFoot.position.set(-0.35, 0, 0);
+  instFlute.add(fluteFoot);
+  instFlute.visible = false;
+  bones.head.add(instFlute);
+  rig.instFlute = instFlute;
+
+  // [C] Floating Dark-Lacquer Ebony 7-String Chinese Wuxia Guqin (A05 — taut silk strings & gleaming gold bridges!)
+  const instGuzheng = new THREE.Group();
+  instGuzheng.name = 'COND_INST_GUZHENG';
+  instGuzheng.position.set(0, 0.13, 0.46);
+  instGuzheng.rotation.x = 0.24;
+  const gzBoard = makePartMesh(new THREE.BoxGeometry(1.12, 0.072, 0.27), COND_MATS.guqinLacquer, 'COND_GUQIN_SOUNDBOARD');
+  instGuzheng.add(gzBoard);
+  for (const [sgn, tag] of [[-1, 'BACK'], [1, 'FRONT']]) {
+    const rail = makePartMesh(new THREE.BoxGeometry(1.14, 0.032, 0.024), COND_MATS.goldTrim, `COND_GUQIN_RAIL_${tag}`);
+    rail.position.set(0, 0.032, sgn * 0.132);
+    instGuzheng.add(rail);
+  }
+  for (const [sgn, tag] of [[-1, 'R'], [1, 'L']]) {
+    const scrollEnd = makePartMesh(new THREE.CylinderGeometry(0.050, 0.054, 0.29, 8), COND_MATS.goldTrim, `COND_GUQIN_SCROLL_${tag}`);
+    scrollEnd.rotation.x = Math.PI * 0.5;
+    scrollEnd.position.set(sgn * 0.56, 0.022, 0);
+    instGuzheng.add(scrollEnd);
+  }
+  for (let s = 0; s < 7; s++) {
+    const zOff = -0.094 + s * 0.031;
+    const strMesh = makePartMesh(new THREE.BoxGeometry(1.04, 0.009, 0.009), COND_MATS.guqinString, `COND_GUQIN_STR_${s + 1}`);
+    strMesh.position.set(0, 0.056, zOff);
+    instGuzheng.add(strMesh);
+    const bridgeX = -0.24 + s * 0.082 + Math.sin(s * 0.65) * 0.032;
+    const bridge = makePartMesh(new THREE.ConeGeometry(0.018, 0.044, 4), COND_MATS.goldTrim, `COND_GUQIN_BRIDGE_${s + 1}`);
+    bridge.position.set(bridgeX, 0.052, zOff);
+    instGuzheng.add(bridge);
+  }
+  instGuzheng.visible = false;
+  bones.spine.add(instGuzheng);
+  rig.instGuzheng = instGuzheng;
+
+  // [D] Twin Hovering Deep Royal-Violet & Gold-Rimmed Taiko War Drums (A06) + Dual Gold-Tipped Drumsticks
+  const instDrums = new THREE.Group();
+  instDrums.name = 'COND_INST_TAIKO_DRUMS';
+  const makeTaikoDrum = (sideTag, xPos) => {
+    const drumGrp = new THREE.Group();
+    drumGrp.name = `COND_TAIKO_${sideTag}`;
+    drumGrp.position.set(xPos, 0.14, 0.42);
+    drumGrp.rotation.set(0.46, xPos > 0 ? -0.24 : 0.24, 0);
+    const barrel = makePartMesh(new THREE.CylinderGeometry(0.22, 0.19, 0.24, 14), COND_MATS.drumLacquer, `COND_TAIKO_BARREL_${sideTag}`);
+    drumGrp.add(barrel);
+    const headTop = makePartMesh(new THREE.CylinderGeometry(0.215, 0.215, 0.026, 14), COND_MATS.drumHead, `COND_TAIKO_HEAD_${sideTag}`);
+    headTop.position.set(0, 0.122, 0);
+    drumGrp.add(headTop);
+    const rimTop = makePartMesh(new THREE.TorusGeometry(0.224, 0.022, 7, 16), COND_MATS.goldTrim, `COND_TAIKO_RIM_TOP_${sideTag}`);
+    rimTop.rotation.x = Math.PI * 0.5;
+    rimTop.position.set(0, 0.115, 0);
+    drumGrp.add(rimTop);
+    const rimBot = makePartMesh(new THREE.TorusGeometry(0.196, 0.020, 7, 16), COND_MATS.goldTrim, `COND_TAIKO_RIM_BOT_${sideTag}`);
+    rimBot.rotation.x = Math.PI * 0.5;
+    rimBot.position.set(0, -0.108, 0);
+    drumGrp.add(rimBot);
+    return drumGrp;
+  };
+  rig.taikoR = makeTaikoDrum('R', -0.34);
+  rig.taikoL = makeTaikoDrum('L', 0.34);
+  instDrums.add(rig.taikoR);
+  instDrums.add(rig.taikoL);
+  instDrums.visible = false;
+  bones.spine.add(instDrums);
+  rig.instDrums = instDrums;
+
+  const makeDrumstick = (sideTag) => {
+    const grp = new THREE.Group();
+    grp.name = `COND_DRUMSTICK_${sideTag}`;
+    const shaft = makePartMesh(new THREE.CylinderGeometry(0.015, 0.021, 0.48, 7), COND_MATS.batonIvory, `COND_BACHI_SHAFT_${sideTag}`);
+    shaft.position.set(0, 0.24, 0);
+    grp.add(shaft);
+    const tip = makePartMesh(new THREE.SphereGeometry(0.032, 7, 6), COND_MATS.eyeGold, `COND_BACHI_TIP_${sideTag}`);
+    tip.position.set(0, 0.48, 0);
+    grp.add(tip);
+    grp.visible = false;
+    return grp;
+  };
+  rig.instStickR = makeDrumstick('R');
+  rig.instStickL = makeDrumstick('L');
+  bones.weapon_R.add(rig.instStickR);
+  bones.weapon_L.add(rig.instStickL);
+
+  // 6. Tailored Midnight-Navy Conductor's Swallowtail Coattails, Trousers & Gold-Buckled Dress Boots
   bones.skirt_back.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.28 + v * 0.30, (v) => -0.06 - v * 0.36, () => 0, 1.04, 7, 5, 0.072),
-    COND_MATS.coatVelvet, 'COND_SWALLOWTAIL_BACK'
+    createCurvedPanelGeo((v) => 0.28 + v * 0.28, (v) => -0.05 - v * 0.34, () => 0, 1.04, 7, 5, 0.060),
+    COND_MATS.suitNavy, 'COND_SWALLOWTAIL_BACK'
   ));
   bones.skirt_R.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.16 + v * 0.14, (v) => -0.03 - v * 0.22, (v) => -0.05 - v * 0.18, 0.96, 6, 4, 0.042),
-    COND_MATS.coatVelvet, 'COND_COATTAIL_R'
+    createCurvedPanelGeo((v) => 0.16 + v * 0.14, (v) => -0.03 - v * 0.20, (v) => -0.05 - v * 0.15, 0.92, 6, 4, 0.038),
+    COND_MATS.suitNavy, 'COND_COATTAIL_R'
   ));
   bones.skirt_L.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.16 + v * 0.14, (v) => -0.03 - v * 0.22, (v) => 0.05 + v * 0.18, 0.96, 6, 4, 0.042),
-    COND_MATS.coatVelvet, 'COND_COATTAIL_L'
+    createCurvedPanelGeo((v) => 0.16 + v * 0.14, (v) => -0.03 - v * 0.20, (v) => 0.05 + v * 0.15, 0.92, 6, 4, 0.038),
+    COND_MATS.suitNavy, 'COND_COATTAIL_L'
   ));
 
-  // Long slender formal plum trousers & gold-trimmed dress boots
-  const thighP = [[0, 0.080], [0.5, 0.068], [1, 0.052]];
-  const calfP = [[0, 0.054], [0.35, 0.058], [0.85, 0.044], [1, 0.046]];
+  const thighP = [[0, 0.080], [0.5, 0.068], [1, 0.054]];
+  const calfP = [[0, 0.056], [0.35, 0.060], [0.85, 0.046], [1, 0.048]];
   for (const [side, th, ca, ft] of [['R', bones.thigh_R, bones.calf_R, bones.foot_R], ['L', bones.thigh_L, bones.calf_L, bones.foot_L]]) {
-    th.add(makePartMesh(createTaperedLimbGeo(thighP, 0.57, 9, 1.0, 1.05), COND_MATS.pantsPlum, `COND_THIGH_${side}`));
-    ca.add(makePartMesh(createTaperedLimbGeo(calfP, 0.56, 9, 1.0, 1.06), COND_MATS.pantsPlum, `COND_BOOT_LEG_${side}`));
-    const boot = makePartMesh(new THREE.BoxGeometry(0.088, 0.072, 0.23), COND_MATS.vestGold, `COND_BOOT_${side}`);
+    th.add(makePartMesh(createTaperedLimbGeo(thighP, 0.58, 9, 1.0, 1.05), COND_MATS.pantsNavy, `COND_THIGH_${side}`));
+    ca.add(makePartMesh(createTaperedLimbGeo(calfP, 0.56, 9, 1.0, 1.06), COND_MATS.suitNavy, `COND_BOOT_LEG_${side}`));
+    const boot = makePartMesh(new THREE.BoxGeometry(0.088, 0.072, 0.24), COND_MATS.goldTrim, `COND_BOOT_${side}`);
     boot.position.set(0, -0.02, 0.06);
     ft.add(boot);
   }
 
+  // Exact Emission Sockets (matches Baton, Flute, Guqin, Taiko Drums & Vocal Chant!)
   addSocket('BATON_TIP', bones.weapon_R, 0, 0.78, 0);
   addSocket('OPEN_PALM_L', bones.hand_L, 0, -0.04, 0.11);
-  addSocket('MOUTH_CHANT', bones.head, 0, 0.075, 0.13);
-  addSocket('INSTRUMENT_CORE', bones.chest, 0, 0.10, 0.20);
+  addSocket('MOUTH_CHANT', bones.head, 0, 0.075, 0.14);
+  addSocket('INSTRUMENT_CORE', bones.spine, 0, 0.18, 0.44);
+  addSocket('FLUTE_TIP', instFlute, -0.35, 0, 0);
+  addSocket('DRUM_L', rig.taikoL, 0, 0.14, 0);
+  addSocket('DRUM_R', rig.taikoR, 0, 0.14, 0);
 
-  // Expressive Aristocratic Maestro Conducting Stance
-  bones.pelvis.rotation.y = 0.16;
-  bones.spine.rotation.y = -0.10;
-  bones.upper_arm_R.rotation.set(-1.32, 0.12, -0.40);
-  bones.forearm_R.rotation.set(-0.54, 0, 0);
-  bones.weapon_R.rotation.set(0.30, 0, -0.20);
-  bones.upper_arm_L.rotation.set(-0.64, -0.16, 0.54);
+  // Dramatic JoJo-Style Phantom Maestro Conducting Stance
+  bones.pelvis.rotation.y = 0.22;
+  bones.spine.rotation.y = -0.14;
+  bones.upper_arm_R.rotation.set(-1.38, 0.12, -0.40);
+  bones.forearm_R.rotation.set(-0.52, 0, 0);
+  bones.weapon_R.rotation.set(0.28, 0, -0.18);
+  bones.upper_arm_L.rotation.set(-0.68, -0.18, 0.56);
   bones.forearm_L.rotation.set(-0.62, 0, 0);
   bones.thigh_L.rotation.set(-0.16, 0, 0.08);
   bones.calf_L.rotation.set(0.14, 0, 0);
@@ -1087,32 +1668,164 @@ export function applyConductorAttackPose3D(rig, atkId, fi) {
   const f = Math.max(0, Math.min(15, Math.round(fi)));
   const beat4 = Math.sin((f / 15) * Math.PI * 4);
   let p = {};
+
+  // Reset dynamic instrument visibility cleanly before each frame pose
+  if (rig.instBaton)   rig.instBaton.visible   = (atkId === 'A01' || atkId === 'A02' || (atkId === 'A07' && f <= 7));
+  if (rig.instFlute)   rig.instFlute.visible   = (atkId === 'A03' && f >= 1 && f <= 14);
+  if (rig.instGuzheng) rig.instGuzheng.visible = (atkId === 'A05' && f >= 1 && f <= 14);
+  if (rig.instDrums)   rig.instDrums.visible   = (atkId === 'A06' && f >= 1 && f <= 14);
+  if (rig.instStickR)  rig.instStickR.visible  = (atkId === 'A06' && f >= 1 && f <= 14);
+  if (rig.instStickL)  rig.instStickL.visible  = (atkId === 'A06' && f >= 1 && f <= 14);
+  if (rig.taikoR) rig.taikoR.position.y = 0.14;
+  if (rig.taikoL) rig.taikoL.position.y = 0.14;
+
   if (atkId === 'A01') {
-    p = { spineYaw: beat4 * 0.36, spinePitch: Math.abs(beat4) * 0.18, armRFwd: 0.45 + beat4 * 0.68, armROut: 0.32 + Math.cos(f * 0.8) * 0.38, weaponRPitch: beat4 * 0.55, armLFwd: 0.35 - beat4 * 0.28, armLOut: 0.35, cloakFlow: Math.abs(beat4) * 0.36 };
+    // A01: Lyrical 4/4 Chanting & Sine-Wave Conducting (4 graceful 1s beats)
+    const active = f >= 1 && f <= 14 ? 1 : 0;
+    p = {
+      spineYaw: beat4 * 0.36 * active,
+      spinePitch: (-0.08 + Math.abs(beat4) * 0.16) * active,
+      headPitch: -0.14 * active,
+      armRFwd: (0.48 + beat4 * 0.68) * active,
+      armROut: (0.34 + Math.cos(f * 0.8) * 0.38) * active,
+      weaponRPitch: beat4 * 0.58 * active,
+      armLFwd: (0.42 - beat4 * 0.32) * active,
+      armLOut: 0.42 * active,
+      cloakFlow: (0.24 + Math.abs(beat4) * 0.36) * active
+    };
   } else if (atkId === 'A02') {
-    const fast = Math.sin(f * 1.45);
-    p = { liftY: Math.abs(fast) * 0.10, spineYaw: fast * 0.54, spinePitch: 0.18 + Math.abs(fast) * 0.16, armRFwd: 0.55 + fast * 0.88, armROut: 0.45 + fast * 0.45, weaponRPitch: fast * 0.85, armLFwd: 0.55 - fast * 0.72, armLOut: 0.48, cloakFlow: 0.52 };
+    // A02: Faster 4/4 Staccato Half-Note Chanting & Angular Zigzag Conducting Cuts!
+    const fast = Math.sin(f * 1.55);
+    const active = f >= 1 && f <= 14 ? 1 : 0;
+    p = {
+      liftY: Math.abs(fast) * 0.10 * active,
+      spineYaw: fast * 0.56 * active,
+      spinePitch: (0.16 + Math.abs(fast) * 0.16) * active,
+      headPitch: -0.10 * active,
+      armRFwd: (0.58 + fast * 0.90) * active,
+      armROut: (0.46 + fast * 0.48) * active,
+      weaponRPitch: fast * 0.88 * active,
+      armLFwd: (0.56 - fast * 0.74) * active,
+      armLOut: 0.50 * active,
+      cloakFlow: 0.62 * active
+    };
   } else if (atkId === 'A03') {
-    const spread = [0, 0.25, 0.55, 0.85, 1.0, 0.92, -0.88, -1.0, -0.90, -0.68, -0.40, -0.20, 0, 0, 0, 0][f];
-    const inW = Math.max(0, spread), outW = Math.max(0, -spread);
-    p = { lungeZ: -inW * 0.10 + outW * 0.24, spinePitch: inW * 0.14 - outW * 0.12, armRFwd: inW * 0.65 + outW * 0.85, armROut: -inW * 0.35 + outW * 0.88, armLFwd: inW * 0.65 + outW * 0.85, armLOut: -inW * 0.35 + outW * 0.88, cloakFlow: outW * 0.55 };
+    // A03: Moving Concert Flute Performance — glides gracefully while holding flute to lips!
+    const active = f >= 1 && f <= 14 ? 1 : 0;
+    const sway = Math.sin((f / 14) * Math.PI * 2.5);
+    p = {
+      liftY: 0.08 * active + Math.abs(sway) * 0.04 * active,
+      lungeZ: Math.sin((f / 15) * Math.PI) * 0.16 * active,
+      pelvisYaw: (0.22 + sway * 0.14) * active,
+      spineYaw: (-0.12 + sway * 0.18) * active,
+      spinePitch: -0.06 * active,
+      headPitch: 0.04 * active,
+      thighLFwd: 0.36 * active,
+      kneeLBend: 0.26 * active,
+      thighRFwd: -0.32 * active,
+      kneeRBend: 0.32 * active,
+      cloakFlow: 0.76 * active
+    };
   } else if (atkId === 'A04') {
-    const howl = [0, 0.35, 0.72, 0.96, 1.0, 1.0, 0.95, 0.85, 0.65, 0.42, 0.22, 0.08, 0, 0, 0, 0][f];
-    p = { liftY: howl * 0.14, spinePitch: -howl * 0.36, headPitch: -howl * 0.44, armRFwd: -howl * 0.35, armROut: howl * 1.18, armLFwd: -howl * 0.35, armLOut: howl * 1.18, skirtFlare: howl * 0.45, cloakFlow: howl * 0.62 };
+    // A04: Sonic Howl — deep chest crouch inhale (F01..F05) -> dramatic head-thrown-back howling roar & wide-flung ivory coat (F06..F12)!
+    const inhale = [0, 0.38, 0.76, 0.98, 1.0, 0.85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const howl = [0, 0, 0, 0, 0, 0.25, 0.96, 1.0, 1.0, 0.94, 0.78, 0.52, 0.26, 0.08, 0, 0][f];
+    p = {
+      liftY: -inhale * 0.12 + howl * 0.20,
+      spinePitch: inhale * 0.28 - howl * 0.46,
+      headPitch: inhale * 0.22 - howl * 0.64,
+      armRFwd: inhale * 0.76 - howl * 0.42,
+      armROut: -inhale * 0.38 + howl * 1.38,
+      armLFwd: inhale * 0.76 - howl * 0.42,
+      armLOut: -inhale * 0.38 + howl * 1.38,
+      skirtFlare: howl * 0.68,
+      cloakFlow: inhale * 0.14 + howl * 0.96
+    };
   } else if (atkId === 'A05') {
-    const pluck = Math.sin(f * 1.9);
-    const active = f >= 1 && f <= 13 ? 1.0 : 0.0;
-    p = { spinePitch: active * 0.24, spineYaw: pluck * 0.18 * active, armRFwd: active * (0.68 + pluck * 0.25), armROut: active * 0.18, elbowRBend: active * 0.72, armLFwd: active * (0.72 - pluck * 0.25), armLOut: active * 0.18, elbowLBend: active * 0.76, thighLFwd: active * 0.22, kneeLBend: active * 0.24 };
+    // A05: Floating Ornate Chinese Guzheng Zither — leans gracefully over floating horizontal strings plucking 16 beats!
+    const active = f >= 1 && f <= 14 ? 1 : 0;
+    const pluck = Math.sin(f * 2.15);
+    p = {
+      liftY: 0.04 * active,
+      spinePitch: 0.20 * active,
+      spineYaw: pluck * 0.16 * active,
+      headPitch: 0.18 * active,
+      thighLFwd: 0.24 * active,
+      kneeLBend: 0.26 * active,
+      thighRFwd: -0.18 * active,
+      kneeRBend: 0.22 * active,
+      cloakFlow: 0.46 * active
+    };
   } else if (atkId === 'A06') {
-    const beat = Math.sin(f * 1.25);
-    const active = f >= 1 && f <= 13 ? 1.0 : 0.0;
-    p = { liftY: -Math.abs(beat) * 0.12 * active, spinePitch: active * 0.26, spineYaw: beat * 0.38 * active, armRFwd: active * (0.85 + beat * 0.85), elbowRBend: active * 0.42, armLFwd: active * (0.85 - beat * 0.85), elbowLBend: active * 0.42, kneeLBend: active * 0.28, kneeRBend: active * 0.28 };
+    // A06: Twin Hovering Taiko War Drums — thunderous alternating overhead drumstick strikes!
+    const active = f >= 1 && f <= 14 ? 1 : 0;
+    const beat = Math.sin(f * 1.65);
+    p = {
+      liftY: -Math.abs(beat) * 0.10 * active,
+      spinePitch: 0.22 * active,
+      spineYaw: beat * 0.36 * active,
+      headPitch: 0.12 * active,
+      kneeLBend: 0.32 * active,
+      kneeRBend: 0.32 * active,
+      cloakFlow: 0.56 * active
+    };
   } else {
-    const w = [0, 0.25, 0.50, 0.75, 0.92, 1.0, 1.0, 0.96, 0.60, -0.95, -1.0, -0.92, -0.70, -0.42, -0.18, 0][f];
+    // A07: Slow Long-Distance Baton Chuck — deep overarm wind-back (F01..F07) -> clean forward pitch release at F08!
+    const w = [0, 0.28, 0.56, 0.82, 0.96, 1.0, 1.0, 0.92, -0.88, -1.0, -0.94, -0.74, -0.46, -0.22, -0.06, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
-    p = { lungeZ: -c * 0.18 + s * 0.38, pelvisYaw: -c * 0.48 + s * 0.58, spineYaw: -c * 0.55 + s * 0.68, spinePitch: -c * 0.24 + s * 0.36, armRFwd: c * 1.45 + s * 0.95, armROut: c * 0.42 - s * 0.22, weaponRPitch: -c * 0.75 + s * 1.35, armLFwd: c * 0.45 - s * 0.48, thighLFwd: s * 0.48, kneeLBend: s * 0.42, cloakFlow: s * 0.78 };
+    p = {
+      lungeZ: -c * 0.16 + s * 0.26,
+      pelvisYaw: -c * 0.46 + s * 0.52,
+      spineYaw: -c * 0.54 + s * 0.62,
+      spinePitch: -c * 0.22 + s * 0.30,
+      armRFwd: c * 1.48 + s * 0.92,
+      armROut: c * 0.40 - s * 0.20,
+      weaponRPitch: -c * 0.78 + s * 1.32,
+      armLFwd: c * 0.46 - s * 0.44,
+      thighLFwd: s * 0.44,
+      kneeLBend: s * 0.38,
+      cloakFlow: s * 0.72
+    };
   }
   applyAnatomicalPose(rig, p);
+
+  // Explicit instrument-playing arm/hand kinematics so Conductor genuinely PLAYS each 3D instrument!
+  const b = rig.bones;
+  if (atkId === 'A03' && f >= 1 && f <= 14) {
+    // Authentic Two-Hand Transverse Concert Flute Embouchure Posture:
+    // Both hands rise smoothly to lip/cheek level fingering along the silver-gold flute barrel (-X)!
+    const fingerVib = Math.sin(f * 2.2) * 0.08;
+    b.head.rotation.z = -0.14;
+    b.upper_arm_R.rotation.set(-1.34 + fingerVib, 0.18, -0.68);
+    b.forearm_R.rotation.set(-1.42 - fingerVib, 0.22, 0.18);
+    b.upper_arm_L.rotation.set(-1.44 - fingerVib, -0.48, 0.24);
+    b.forearm_L.rotation.set(-1.38 + fingerVib, -0.34, -0.22);
+  } else if (atkId === 'A05' && f >= 1 && f <= 14) {
+    // Authentic Floating Chinese Guzheng Zither Plucking Posture:
+    // Right hand sweeps rapidly across the lower strings; left hand presses vibrato over the upper bridges!
+    const sweepR = Math.sin(f * 2.1);
+    const pressL = Math.cos(f * 1.5);
+    b.upper_arm_R.rotation.set(-0.98 + sweepR * 0.18, 0.22 + sweepR * 0.28, -0.28);
+    b.forearm_R.rotation.set(-0.88 - sweepR * 0.18, 0, 0);
+    b.upper_arm_L.rotation.set(-0.96 - pressL * 0.12, -0.20 + pressL * 0.18, 0.26);
+    b.forearm_L.rotation.set(-0.92 + pressL * 0.14, 0, 0);
+  } else if (atkId === 'A06' && f >= 1 && f <= 14) {
+    // Thunderous Alternating Twin Hovering Taiko Drum Strikes (Right slams down while Left chambers high, and vice versa!)
+    const hitR = Math.sin(f * 1.65); // +1 = Right arm raised high, -1 = Right stick slamming Right drum!
+    const rDown = Math.max(0, -hitR);
+    const lDown = Math.max(0, hitR);
+    b.upper_arm_R.rotation.set(-1.42 - hitR * 0.78, 0.14, -0.26 - Math.max(0, hitR) * 0.28);
+    b.forearm_R.rotation.set(-0.32 - Math.max(0, hitR) * 0.58, 0, 0);
+    b.weapon_R.rotation.set(1.18 + rDown * 0.55, 0, 0);
+
+    b.upper_arm_L.rotation.set(-1.42 + hitR * 0.78, -0.14, 0.26 + Math.max(0, -hitR) * 0.28);
+    b.forearm_L.rotation.set(-0.32 - Math.max(0, -hitR) * 0.58, 0, 0);
+    b.weapon_L.rotation.set(1.18 + lDown * 0.55, 0, 0);
+
+    // Visibly recoil each hovering taiko drum downward on the exact beat it is struck!
+    if (rig.taikoR) rig.taikoR.position.y = 0.14 - rDown * 0.065;
+    if (rig.taikoL) rig.taikoL.position.y = 0.14 - lDown * 0.065;
+  }
 }
 
 /* ============================================================================

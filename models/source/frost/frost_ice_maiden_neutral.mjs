@@ -65,7 +65,7 @@ export const SEMANTIC_REGISTRY = {
   dress_trim:               { id: 14, color: '#e2e8f0', label: 'Silver Dress Embroidery' },
   visible_legs:             { id: 15, color: '#fda4af', label: 'Visible Thighs & Calves' },
   floating_feet:            { id: 16, color: '#4ade80', label: 'Exposed Floating Feet & Toes' },
-  ice_cape:                 { id: 17, color: '#67e8f9', label: 'Snowflake Ice Cape (Mid-Back Mount)' },
+  ice_cape:                 { id: 17, color: '#67e8f9', label: 'Ice Angel Wings (Mid-Back Mount)' },
   ice_pedestal:             { id: 18, color: '#a5b4fc', label: 'Compact 25% White Ice Base & Blue Icicles' },
   FROST_NECK:               { id: 19, color: '#fca5a5', label: 'Exposed Neck Column' },
   FROST_COLLARBONE_LEFT:    { id: 20, color: '#fdba74', label: 'Left Collarbone Region' },
@@ -373,11 +373,12 @@ export function buildFrostIceMaidenNeutral() {
   const bSkirtSideR= regBone('skirt_side_R', bPelvis, [-0.16, -0.02, -0.03], [0.06, -1.15, -0.24]);
   const bSkirtBack = regBone('skirt_back', bPelvis, [0, -0.02, -0.12], [0.14, Math.PI, 0]);
 
-  // Shimmering Ice-Crystal & Snowflake Rear Cape (mounted cleanly at mid-upper back BELOW bare shoulders!)
-  const bCapeL     = regBone('cape_L', bChest, [0.085, -0.11, -0.12], [0.22, 0.14, 0.16]);
-  const bCapeC     = regBone('cape_C', bChest, [-0.02, -0.12, -0.135], [0.24, -0.08, -0.12]);
-  const bCapeR     = regBone('cape_R', bChest, [-0.095, -0.11, -0.12], [0.20, -0.18, -0.24]);
-  const bCapeOuter = regBone('cape_outer_sweep', bCapeR, [-0.10, -0.34, -0.05], [0.08, -0.10, -0.12]);
+  // Sculpted Translucent Crystalline Ice Angel Wings (mounted cleanly at upper-mid back BELOW bare shoulders!)
+  const bCapeL     = regBone('cape_L', bChest, [0.095, -0.02, -0.11], [0.06, -0.18, 0.08]);
+  const bCapeC     = regBone('cape_C', bChest, [0.0, -0.06, -0.12], [0.10, 0.0, 0.0]);
+  const bCapeR     = regBone('cape_R', bChest, [-0.095, -0.02, -0.11], [0.06, 0.18, -0.08]);
+  const bCapeOuter = regBone('cape_outer_sweep', bCapeR, [-0.46, 0.24, -0.08], [0.02, 0.14, -0.06]);
+  const bWingOuterL= regBone('wing_outer_L', bCapeL, [0.46, 0.24, -0.08], [0.02, -0.14, 0.06]);
 
   /* --- 18 STABLE DYNAMIC SOCKETS --- */
   regSocket('root',              bRoot,      [0, 0, 0]);
@@ -981,43 +982,104 @@ export function buildFrostIceMaidenNeutral() {
   addMesh(bSkirtSideR, makePart(createCurvedClothStrip(v => THREE.MathUtils.lerp(0.18, 0.24, v), v => 0.02 + v * 0.10, () => 0, 0.64, 10, 5, 0.012), 'cloth_deep', 'high_slit_dress', 'frost_dress_side_R'));
   addMesh(bSkirtBack,  makePart(createCurvedClothStrip(v => THREE.MathUtils.lerp(0.28, 0.42, v), v => 0.03 + v * 0.12, () => 0, 0.74, 12, 6, 0.016), 'cloth_deep', 'high_slit_dress', 'frost_dress_rear_panel'));
 
-  // 11. SHIMMERING LAYERED ICE-CRYSTAL & SNOWFLAKE REAR CAPE (Mounted at Mid-Back Below Bare Shoulders!)
-  const addCapeWing = (bone, topW, botW, len, sweepX, suf) => {
-    const wing = makePart(
-      createCurvedClothStrip(
-        v => THREE.MathUtils.lerp(topW, botW, Math.pow(v, 0.85)),
-        v => -0.02 - v * 0.11,
-        v => sweepX * v,
-        len, 14, 6, 0.014
-      ),
-      'ice_cape', 'ice_cape', `frost_cape_wing_${suf}`
-    );
-    addMesh(bone, wing);
-    // Jagged crystalline icicle fringe tips along cape edge
-    for (let k = -1; k <= 1; k++) {
-      const tip = makePart(createCrystalSpire(0.024, 0.030, 0.16, 4), 'crystal', 'ice_cape', `frost_cape_icicle_${suf}_${k + 1}`);
-      tip.rotation.x = Math.PI - 0.14;
-      tip.position.set(sweepX + k * botW * 0.26, -len + 0.02, -0.11);
-      addMesh(bone, tip);
-    }
+  // 11. SCULPTED TRANSLUCENT CRYSTALLINE ICE ANGEL WINGS (Replaces Rear Cape — Wide, Tall, Feathered & Articulated!)
+  // Helper builds a crisp faceted diamond-ice feather blade with tapered tip (origin at quill root, extends along -Y)
+  const createIceFeatherGeo = (len, width, thick = 0.014) => {
+    const pts = [
+      [0, 0],
+      [width * 0.44, -len * 0.16],
+      [width * 0.52, -len * 0.48],
+      [width * 0.30, -len * 0.80],
+      [0, -len],
+      [-width * 0.30, -len * 0.80],
+      [-width * 0.52, -len * 0.48],
+      [-width * 0.44, -len * 0.16]
+    ];
+    return createExtrudedPlate(pts, thick, 0.004);
   };
-  addCapeWing(bCapeL, 0.11, 0.22, 0.78, 0.05, 'L');
-  addCapeWing(bCapeC, 0.16, 0.34, 0.88, -0.06, 'C');
-  addCapeWing(bCapeR, 0.12, 0.28, 0.82, -0.11, 'R');
-  addCapeWing(bCapeOuter, 0.13, 0.22, 0.44, -0.09, 'Outer');
 
-  // Sculpted 6-point geometric snowflake ornaments across cape mantle
-  [
-    [bCapeR,     [-0.14, -0.46, -0.05], 0.055],
-    [bCapeOuter, [-0.12, -0.26, -0.05], 0.048],
-    [bCapeC,     [-0.06, -0.58, -0.06], 0.050],
-    [bCapeL,     [0.08,  -0.48, -0.05], 0.044]
-  ].forEach(([parentB, pos, rad], idx) => {
-    const sf = createSnowflakeMesh(rad, 'cloth_trim', 'ice_cape', `frost_cape_snowflake_${idx}`);
-    sf.group.position.set(pos[0], pos[1], pos[2]);
-    parentB.add(sf.group);
-    sf.meshes.forEach(m => meshes.push(m));
-  });
+  const buildIceAngelWingSide = (rootBone, outerBone, sgn, suf) => {
+    // A) Radiant sculpted leading-edge wing arch curving UP & OUT from behind shoulder blade
+    const archCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(sgn * 0.18, 0.14, -0.04),
+      new THREE.Vector3(sgn * 0.36, 0.24, -0.07),
+      new THREE.Vector3(sgn * 0.48, 0.25, -0.09)
+    ]);
+    addMesh(rootBone, makePart(new THREE.TubeGeometry(archCurve, 12, 0.022, 6, false), 'cloth_trim', 'ice_cape', `frost_angel_wing_arch_${suf}`));
+
+    // Outer wingtip extension arch (on outerBone so wingtips flutter & flare dramatically!)
+    const outerArch = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(sgn * 0.18, 0.12, -0.04),
+      new THREE.Vector3(sgn * 0.38, 0.16, -0.08),
+      new THREE.Vector3(sgn * 0.52, 0.06, -0.11)
+    ]);
+    addMesh(outerBone, makePart(new THREE.TubeGeometry(outerArch, 10, 0.017, 6, false), 'cloth_trim', 'ice_cape', `frost_angel_wing_tiparch_${suf}`));
+
+    // B) Inner Wing Translucent Crystal Core Web + Tiered Secondary & Covert Feathers
+    const innerWeb = makePart(
+      createExtrudedPlate([
+        [0, 0.02],
+        [sgn * 0.18, 0.15],
+        [sgn * 0.46, 0.25],
+        [sgn * 0.44, -0.26],
+        [sgn * 0.24, -0.44],
+        [sgn * 0.04, -0.34]
+      ], 0.012, 0.003),
+      'ice_cape', 'ice_cape', `frost_angel_wing_core_${suf}`
+    );
+    innerWeb.position.set(0, 0, -0.04);
+    addMesh(rootBone, innerWeb);
+
+    // 5 Inner Secondary Ice Pinions (layered downward-sweeping feathered crystal plumes)
+    const secSpecs = [
+      { x: 0.09, y: 0.05, z: -0.03, len: 0.46, w: 0.095, rz: 0.16, mat: 'ice_cape' },
+      { x: 0.17, y: 0.12, z: -0.04, len: 0.56, w: 0.105, rz: 0.26, mat: 'crystal' },
+      { x: 0.26, y: 0.18, z: -0.05, len: 0.64, w: 0.110, rz: 0.36, mat: 'ice_cape' },
+      { x: 0.35, y: 0.22, z: -0.06, len: 0.70, w: 0.112, rz: 0.46, mat: 'crystal' },
+      { x: 0.44, y: 0.24, z: -0.07, len: 0.74, w: 0.110, rz: 0.56, mat: 'ice_cape' }
+    ];
+    secSpecs.forEach((f, idx) => {
+      const m = makePart(createIceFeatherGeo(f.len, f.w, 0.015), f.mat, 'ice_cape', `frost_angel_sec_feather_${suf}_${idx}`);
+      m.position.set(sgn * f.x, f.y, f.z);
+      m.rotation.set(0.08, -sgn * 0.10, sgn * f.rz);
+      addMesh(rootBone, m);
+    });
+
+    // 4 Upper Luminous Silver-Ice Covert Crest Feathers framing the upper wing arc
+    for (let c = 0; c < 4; c++) {
+      const u = (c + 0.4) / 4;
+      const cm = makePart(createIceFeatherGeo(0.24 + u * 0.14, 0.082, 0.016), 'cloth_trim', 'ice_cape', `frost_angel_covert_${suf}_${c}`);
+      cm.position.set(sgn * (0.10 + u * 0.34), 0.09 + u * 0.16, -0.02 - u * 0.04);
+      cm.rotation.set(0.06, -sgn * 0.08, sgn * (0.42 + u * 0.34));
+      addMesh(rootBone, cm);
+    }
+
+    // C) 6 Tall Sweeping Primary Outer Seraph Flight Pinions (mounted on outerBone for majestic wide flare & flutter!)
+    const primSpecs = [
+      { x: 0.06, y: 0.05, z: -0.02, len: 0.78, w: 0.112, rz: 0.66, mat: 'crystal' },
+      { x: 0.15, y: 0.10, z: -0.04, len: 0.84, w: 0.115, rz: 0.80, mat: 'ice_cape' },
+      { x: 0.25, y: 0.13, z: -0.06, len: 0.86, w: 0.112, rz: 0.96, mat: 'cloth_trim' },
+      { x: 0.34, y: 0.14, z: -0.08, len: 0.80, w: 0.105, rz: 1.14, mat: 'crystal' },
+      { x: 0.43, y: 0.11, z: -0.10, len: 0.68, w: 0.095, rz: 1.32, mat: 'ice_cape' },
+      { x: 0.49, y: 0.06, z: -0.11, len: 0.54, w: 0.082, rz: 1.48, mat: 'cloth_trim' }
+    ];
+    primSpecs.forEach((p, idx) => {
+      const pm = makePart(createIceFeatherGeo(p.len, p.w, 0.014), p.mat, 'ice_cape', `frost_angel_prim_feather_${suf}_${idx}`);
+      pm.position.set(sgn * p.x, p.y, p.z);
+      pm.rotation.set(0.06, -sgn * 0.14, sgn * p.rz);
+      addMesh(outerBone, pm);
+    });
+  };
+
+  buildIceAngelWingSide(bCapeL, bWingOuterL, 1, 'L');
+  buildIceAngelWingSide(bCapeR, bCapeOuter, -1, 'R');
+
+  // Subtle crystalline spinal crest brooch anchoring both Ice Angel Wings cleanly at mid-back
+  const wingClasp = makePart(createCrystalSpire(0.042, 0.052, 0.16, 6), 'crystal', 'ice_cape', 'frost_angel_wing_clasp');
+  wingClasp.position.set(0, 0.02, -0.02);
+  addMesh(bCapeC, wingClasp);
 
   rootGroup.updateMatrixWorld(true);
 

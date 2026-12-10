@@ -1,68 +1,70 @@
 {
-  "schema_version": "3.0.0-kizuna-7-attack-contracts",
+  "schema_version": "3.2.0-kizuna-7-attack-contracts",
   "boss_id": "conductor",
   "display_name": "The Grand Conductor",
-  "theme_summary": "Grand Finale Maestro — 4/4 Time Signatures, Sine & Zigzag Melodies, Guqin 16-Beat Barrage & Timpani Drums",
+  "theme_summary": "Sleek Phantom Maestro in Ivory Coat & Crescent Mask — Soft Violet-Lavender Notes (+50% Scale) on Silver-White 5-Line Staff, Dual-Action Singing + Hands (Guzheng/Drums + Spectral Voice Echo on Flute), 345px Sonic Howl Blast, and Whole-Map 3x Larger Random Drums",
   "energy_accumulation_matrix": {
-    "energy_theme": "4/4 Symphonic Resonance (#fde047 / #ffffff) + Acoustic Guqin Harmonics (#fb7185) + Timpani Drum Seismic Tremors",
+    "energy_theme": "Soft Violet-Lavender Musical Notes (#c4b5fd / #a78bfa, +50% scale) gliding along a Crisp Silver-White 5-Line Staff (#e2e8f0 / #f8fafc)",
     "primary_sockets": [
       "BATON_TIP",
-      "OPEN_PALM_L",
+      "FLUTE_TIP",
+      "MOUTH_CHANT",
       "INSTRUMENT_CORE",
-      "MOUTH_CHANT"
+      "DRUM_L",
+      "DRUM_R"
     ],
     "causal_rules": {
-      "A01": "Smooth 4/4 conducting sweeps gather golden harmonic cadence at BATON_TIP -> 4 quarter notes travel along a precalculated sine wave.",
-      "A02": "4.0s intense 4/4 crescendo buildup at BATON_TIP & OPEN_PALM_L -> 8 rapid half-notes fire in angular zigzag parabolas.",
-      "A03": "Crossed two-arm symphony sweep links two eighth notes at BATON_TIP -> fires tethered double note.",
-      "A04": "Chest expansion & head-back inhale at MOUTH_CHANT -> radial sonic crescendo howl blast (knockback + light damage).",
-      "A05": "Materializes horizontal Chinese Guqin Zither across INSTRUMENT_CORE -> plucks 16 beats (4x 4/4 bars of mixed 0.5s & 1.0s notes).",
-      "A06": "Materializes twin War Timpani Kettle Drums at INSTRUMENT_CORE -> alternating mallet strikes turn floor circles unstable for 5s (slow + DoT).",
-      "A07": "Deep shoulder wind-back coils kinetic spin into BATON_TIP -> hurls baton flipping end-over-end slowly down fair OHK lane."
+      "A01": "Chants & conducts 4/4 across 4 bars (1s per note) -> winding silver-white 5-line staff with +50% soft violet-lavender notes floats free down a 660px sine wave (1.5x range).",
+      "A02": "Chants & conducts 4/4 across 4 bars with faster Half-Notes -> 8 large soft violet-lavender notes on a silver-white staff zigzag 840px in angular parabolas (Full=100%, Half=50%, Quarter=25%).",
+      "A03": "Draws silver 3D Concert Flute and glides while playing -> hurls a 725px 4-bar 4/4 chained piano score; when Dual-Cast Singing is active, a hovering Spectral Voice Echo beside his mask sings the accompanying vocal harmony.",
+      "A04": "Inhales and throws head & ivory coat dramatically back -> massive 345px (+50% AoE) radial Sonic Howl sound-wave blast visibly pushing nearby players back with slight damage.",
+      "A05": "Summons floating satin 3D Chinese Guzheng -> channels 4x 4/4 bars (16 beats of 1.0s Full & 0.5s Half notes) firing 900px (1.5x range) in random bar order; can simultaneously sing a live vocal score while both hands pluck!",
+      "A06": "Summons twin hovering 3D Taiko Drums -> beats alternating rhythms spawning 3 whole-map, well-separated, always-randomized 3x-area (108px radius) unstable ground circles (5.0s slow + DoT); can simultaneously sing while drumming!",
+      "A07": "Winds up and chucks his small brushed-silver baton 720px -> flips slowly end-over-end in mid-air so it is easy to dodge."
     }
   },
   "attacks": [
     {
       "attack_id": "A01",
-      "name": "4/4 Quarter Note Sine Wave",
+      "name": "4/4 Chant Sine-Wave Score (660px · 4 Bars · 1s Notes)",
       "category": "ENERGY",
-      "spreadsheet_rule": "4/4 time: 4 quarter notes 1s apart emerge along winding precalculated sine wave."
+      "spreadsheet_rule": "Chants 4/4 time signature x 4 bars: 4 large (+50%) violet-lavender notes (1s cadence each) emerge on a silver-white staff and float free along a 660px (1.5x) sine wave."
     },
     {
       "attack_id": "A02",
-      "name": "8-Note Zigzag Half-Note Mania",
+      "name": "4/4 Half-Note Zigzag Parabolas (840px · 4 Bars)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Channels 4s in 4/4 then fires 8 faster half-notes in angular zigzag parabolas."
+      "spreadsheet_rule": "Chants 4/4 x 4 bars with faster half-notes snapping 840px (1.5x) along angular parabola zigzags; damage scales strictly with note value (Full=100%, Half=50%, Quarter=25%)."
     },
     {
       "attack_id": "A03",
-      "name": "Chained Double Note",
+      "name": "Moving Concert Flute — 4-Bar Score (+ Spectral Voice Echo)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Fires two linked musical notes chained together."
+      "spreadsheet_rule": "Draws silver concert flute and glides while playing, hurling a 725px 4-bar 4/4 chained piano score (Full/Half/Quarter/Trills); Dual-Cast summons a hovering Spectral Voice Echo to sing alongside the flute."
     },
     {
       "attack_id": "A04",
-      "name": "Sonic Crescendo Howl",
+      "name": "Sonic Howl Knockback Blast (345px +50% AoE)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Radial sonic howl blast causing knockback and light damage."
+      "spreadsheet_rule": "Throws head back and unleashes a massive 345px (+50% AoE) radial sonic howl wave pushing anyone in range backward with slight damage."
     },
     {
       "attack_id": "A05",
-      "name": "Guqin Lay-Down Zither (16 Beats)",
+      "name": "Floating Guzheng — 16-Beat Random Bars (900px · Dual-Sing)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Pulls out Chinese lay-down guitar and fires 4x 4/4 bars (16 beats of mixed 0.5s & 1s notes)."
+      "spreadsheet_rule": "Plays floating Chinese Guzheng firing 4x 4/4 bars (16 beats of 1.0s Full & 0.5s Half notes) 900px (1.5x) in random order; supports live Dual-Action Singing while both hands play."
     },
     {
       "attack_id": "A06",
-      "name": "Timpani War Drums (Unstable 5s)",
+      "name": "Whole-Map Taiko Drums (3x Larger Random Circles · Dual-Sing)",
       "category": "HYBRID",
-      "spreadsheet_rule": "Beats drums turning floor circles unstable: slow + DoT for 5s if stood in."
+      "spreadsheet_rule": "Beats twin hovering taiko drums spawning 3 whole-map, well-separated random 108px-radius (3x area) unstable circles (5.0s slow + DoT); supports live Dual-Action Singing while drumming."
     },
     {
       "attack_id": "A07",
-      "name": "Flipping Baton Throw (OHK)",
+      "name": "Slow Flipping Baton Chuck (720px Long Distance)",
       "category": "PHYSICAL",
-      "spreadsheet_rule": "Long-distance slow baton chuck flipping end-over-end in mid-air down fair OHK lane."
+      "spreadsheet_rule": "Chucks his small brushed-silver baton 720px; it flips slowly end-over-end in mid-air so it is easy to dodge."
     }
   ]
 }

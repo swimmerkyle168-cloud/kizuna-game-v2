@@ -37,34 +37,31 @@ import {
 } from '../../../scripts/lib/kizuna_3d_skeletal_engine.mjs';
 
 const LINA_MATS = {
-  skin:          { baseHex: '#ffe0be', shadowHex: '#d88860', hiHex: '#fff9ec', bank: 'skin' },
-  skinBright:    { baseHex: '#ffebd0', shadowHex: '#e09a72', hiHex: '#ffffff', bank: 'skin' },
-  eyeGold:       { baseHex: '#fef08a', shadowHex: '#f59e0b', hiHex: '#ffffff', bank: 'glow', emissive: true },
-  // Living fire hair: silky scarlet-orange waves dissolving into dancing S/~ flame tips!
-  hairMain:      { baseHex: '#ff5420', shadowHex: '#b8181c', hiHex: '#ffb038', accentHex: '#fff49c', bank: 'hair', detailPattern: 'hair_waves' },
-  hairDeep:      { baseHex: '#e4281c', shadowHex: '#8e1018', hiHex: '#ff802c', accentHex: '#ffde60', bank: 'hair', detailPattern: 'hair_waves' },
-  livingFlame:   { baseHex: '#ff9624', shadowHex: '#dc2626', hiHex: '#fff9c0', accentHex: '#ffffff', bank: 'flame', detailPattern: 'living_flame', emissive: true },
-  // Princess bodice & flame-embroidered crimson gown
-  bodiceRed:     { baseHex: '#ea2e28', shadowHex: '#8e1218', hiHex: '#ff7a38', accentHex: '#ffe062', bank: 'armor', detailPattern: 'filigree' },
-  armorBronze:   { baseHex: '#c8582c', shadowHex: '#742416', hiHex: '#ffaa48', accentHex: '#ffea78', bank: 'armor', detailPattern: 'filigree' },
-  goldFiligree:  { baseHex: '#ffd048', shadowHex: '#c86a18', hiHex: '#fff9c0', bank: 'gold' },
-  rubyGem:       { baseHex: '#ff3b5c', shadowHex: '#9f1239', hiHex: '#fff1f2', bank: 'glow', emissive: true },
-  dressCrimson:  { baseHex: '#e42824', shadowHex: '#881018', hiHex: '#ff7232', accentHex: '#ffdc58', bank: 'cloth', detailPattern: 'skirt_flames' },
-  dressLining:   { baseHex: '#ffaa28', shadowHex: '#cc4814', hiHex: '#fff6a4', bank: 'gold' },
-  // Cloak of Living Flames: genuine wispy dancing fire (bank: 'flame', detailPattern: 'living_flame')!
-  cloakFlameOut: { baseHex: '#ff521e', shadowHex: '#b41818', hiHex: '#ffa830', accentHex: '#fff398', bank: 'flame', detailPattern: 'living_flame', emissive: true },
-  cloakFlameIn:  { baseHex: '#ffaa22', shadowHex: '#dc3814', hiHex: '#fff8b8', accentHex: '#ffffff', bank: 'flame', detailPattern: 'living_flame', emissive: true },
-  bootLeather:   { baseHex: '#b84226', shadowHex: '#681c16', hiHex: '#ffa048', accentHex: '#ffe672', bank: 'armor', detailPattern: 'filigree' },
-  // Slender deadly royal solar sword
-  bladeSteel:    { baseHex: '#ffe49c', shadowHex: '#d46c26', hiHex: '#ffffff', accentHex: '#ffffff', bank: 'metal', detailPattern: 'blade_runes' },
-  bladeEdgeRed:  { baseHex: '#ff5e24', shadowHex: '#b81d18', hiHex: '#ffe680', bank: 'glow', emissive: true },
-  bladeCore:     { baseHex: '#fff6a6', shadowHex: '#f97316', hiHex: '#ffffff', bank: 'glow', emissive: true },
-  fireRibbon:    { baseHex: '#ff8a24', shadowHex: '#dc2626', hiHex: '#fef08a', bank: 'flame', detailPattern: 'living_flame', emissive: true }
+  skin:          { baseHex: '#eabfa0', shadowHex: '#b46949', hiHex: '#fce4d2', bank: 'skin' },
+  skinBright:    { baseHex: '#f1ccb0', shadowHex: '#c07454', hiHex: '#fff0e2', bank: 'skin' },
+  eyeGold:       { baseHex: '#fef08a', shadowHex: '#eab308', hiHex: '#ffffff', bank: 'glow', emissive: true },
+  // Rich auburn-scarlet fiery hair with clear sculpted shadow planes & selective flame-gold highlights
+  hairMain:      { baseHex: '#ea4c1e', shadowHex: '#8c1414', hiHex: '#fb923c', accentHex: '#fef08a', bank: 'hair', detailPattern: 'hair_waves' },
+  hairDeep:      { baseHex: '#c82418', shadowHex: '#6e0d12', hiHex: '#ea580c', accentHex: '#fde047', bank: 'hair', detailPattern: 'hair_waves' },
+  livingFlame:   { baseHex: '#f97316', shadowHex: '#b91c1c', hiHex: '#fef08a', accentHex: '#ffffff', bank: 'flame', detailPattern: 'living_flame', emissive: true },
+  flameDeep:     { baseHex: '#dc2626', shadowHex: '#7f1d1d', hiHex: '#fb923c', accentHex: '#fde047', bank: 'flame', detailPattern: 'living_flame', emissive: true },
+  // Regal crimson & metallic gold battle dress with clean shading separation (never washed out white)
+  bodiceRed:     { baseHex: '#cf2328', shadowHex: '#6c0d14', hiHex: '#f87148', accentHex: '#fde047', bank: 'armor', detailPattern: 'filigree' },
+  armorBronze:   { baseHex: '#b84e24', shadowHex: '#5c1c12', hiHex: '#ea8c42', accentHex: '#fde047', bank: 'armor', detailPattern: 'filigree' },
+  goldFiligree:  { baseHex: '#eab308', shadowHex: '#854d0e', hiHex: '#fef08a', bank: 'gold' },
+  rubyGem:       { baseHex: '#f43f5e', shadowHex: '#9f1239', hiHex: '#ffe4e6', bank: 'glow', emissive: true },
+  dressCrimson:  { baseHex: '#c81e24', shadowHex: '#660b12', hiHex: '#ef4444', accentHex: '#facc15', bank: 'cloth', detailPattern: 'skirt_flames' },
+  dressLining:   { baseHex: '#d97706', shadowHex: '#78350f', hiHex: '#fde047', bank: 'gold' },
+  bootLeather:   { baseHex: '#9f2c20', shadowHex: '#4f1210', hiHex: '#ea580c', accentHex: '#fde047', bank: 'armor', detailPattern: 'filigree' },
+  // Incandescent slender royal solar sword
+  bladeSteel:    { baseHex: '#fde68a', shadowHex: '#b45309', hiHex: '#ffffff', accentHex: '#ffffff', bank: 'metal', detailPattern: 'blade_runes', emissive: true },
+  bladeEdgeRed:  { baseHex: '#ef4444', shadowHex: '#991b1b', hiHex: '#fef08a', bank: 'glow', emissive: true },
+  bladeCore:     { baseHex: '#fef9c3', shadowHex: '#f97316', hiHex: '#ffffff', bank: 'glow', emissive: true }
 };
 
 export const LINA_CAMERA_SPEC = {
-  target: [-0.02, 1.15, 0.0],
-  halfHeight: 1.24,
+  target: [0.0, 1.18, 0.0],
+  halfHeight: 1.44,
   elevationDeg: 13
 };
 
@@ -162,46 +159,48 @@ export function createLinaSolarBladeRig() {
   const { bones, addBone, addSocket } = rig;
 
   // ==========================================================================
-  // 1. BARE-SHOULDERED PRINCESS BODICE, VISIBLE COLLARBONES & WASP CORSET
+  // 1. REGAL BATTLE DRESS SCULPTED BODICE, COLLARBONES & HOURGLASS CORSET
   // ==========================================================================
   const hipCorsetGeo = createUpwardLatheGeo(
-    [[0.0, 0.136], [0.35, 0.128], [0.75, 0.110], [1.0, 0.100]],
-    0.27, 14, 1.04, 0.78
+    [[0.0, 0.146], [0.35, 0.130], [0.75, 0.104], [1.0, 0.088]],
+    0.27, 16, 1.06, 0.78
   );
   const hipCorset = makePartMesh(hipCorsetGeo, LINA_MATS.bodiceRed, 'LINA_CORSET_WAIST', { partLayer: 'BODY' });
   hipCorset.position.set(0, -0.06, 0);
   bones.pelvis.add(hipCorset);
 
   const spineCorsetGeo = createUpwardLatheGeo(
-    [[0.0, 0.114], [0.34, 0.094], [0.70, 0.118], [1.0, 0.144]],
-    0.36, 14, 1.05, 0.80
+    [[0.0, 0.102], [0.34, 0.084], [0.70, 0.114], [1.0, 0.146]],
+    0.36, 16, 1.06, 0.80
   );
   const spineCorset = makePartMesh(spineCorsetGeo, LINA_MATS.bodiceRed, 'LINA_SPINE_CORSET', { partLayer: 'BODY' });
   spineCorset.position.set(0, -0.09, 0.005);
   bones.spine.add(spineCorset);
 
   for (const sgn of [-1, 1]) {
-    const stay = makePartMesh(new THREE.CylinderGeometry(0.013, 0.015, 0.30, 6), LINA_MATS.goldFiligree, 'LINA_SPINE_FILIGREE', { partLayer: 'BODY' });
-    stay.position.set(sgn * 0.052, 0.09, 0.096);
-    stay.rotation.z = -sgn * 0.13;
-    bones.spine.add(stay);
+    const stayCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(sgn * 0.042, -0.05, 0.082),
+      new THREE.Vector3(sgn * 0.036, 0.06, 0.084),
+      new THREE.Vector3(sgn * 0.064, 0.21, 0.106)
+    ]);
+    bones.spine.add(makePartMesh(new THREE.TubeGeometry(stayCurve, 8, 0.011, 6, false), LINA_MATS.goldFiligree, 'LINA_SPINE_FILIGREE', { partLayer: 'BODY' }));
   }
 
-  const beltGeo = new THREE.TorusGeometry(0.132, 0.022, 7, 16);
+  const beltGeo = new THREE.TorusGeometry(0.128, 0.020, 8, 18);
   beltGeo.rotateX(Math.PI * 0.5);
-  beltGeo.scale(1.05, 1.0, 0.80);
+  beltGeo.scale(1.06, 1.0, 0.79);
   const belt = makePartMesh(beltGeo, LINA_MATS.goldFiligree, 'LINA_BELT_BUCKLE', { partLayer: 'BODY' });
   belt.position.set(0, 0.06, 0.008);
   bones.pelvis.add(belt);
 
-  const buckleGem = makePartMesh(new THREE.OctahedronGeometry(0.042, 0), LINA_MATS.bladeCore, 'LINA_BELT_GEM', { partLayer: 'BODY' });
-  buckleGem.position.set(0, 0.05, 0.116);
+  const buckleGem = makePartMesh(new THREE.OctahedronGeometry(0.038, 0), LINA_MATS.rubyGem, 'LINA_BELT_GEM', { partLayer: 'BODY' });
+  buckleGem.position.set(0, 0.05, 0.112);
   bones.pelvis.add(buckleGem);
 
-  // Sweetheart-neckline crimson princess bodice (bust line y = +0.16 -> bare upper chest & collarbones!)
+  // Regal sculpted sweetheart bodice (clear hourglass taper & clean bustline shaping)
   const bodiceGeo = createUpwardLatheGeo(
-    [[0.0, 0.118], [0.42, 0.156], [0.82, 0.164], [1.0, 0.146]],
-    0.20, 14, 1.05, 0.85
+    [[0.0, 0.108], [0.42, 0.158], [0.82, 0.166], [1.0, 0.142]],
+    0.20, 16, 1.06, 0.86
   );
   const bodiceMesh = makePartMesh(bodiceGeo, LINA_MATS.bodiceRed, 'LINA_PRINCESS_BODICE', { partLayer: 'BODY' });
   bodiceMesh.position.set(0, -0.04, 0.012);
@@ -209,15 +208,15 @@ export function createLinaSolarBladeRig() {
 
   for (const sgn of [-1, 1]) {
     const sweetCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.125, 0.144),
-      new THREE.Vector3(sgn * 0.068, 0.162, 0.134),
-      new THREE.Vector3(sgn * 0.132, 0.142, 0.072),
-      new THREE.Vector3(sgn * 0.136, 0.132, -0.058)
+      new THREE.Vector3(0, 0.122, 0.146),
+      new THREE.Vector3(sgn * 0.068, 0.162, 0.136),
+      new THREE.Vector3(sgn * 0.132, 0.142, 0.074),
+      new THREE.Vector3(sgn * 0.134, 0.132, -0.056)
     ]);
-    bones.chest.add(makePartMesh(new THREE.TubeGeometry(sweetCurve, 10, 0.014, 5, false), LINA_MATS.goldFiligree, `LINA_SWEETHEART_TRIM_${sgn < 0 ? 'R' : 'L'}`, { partLayer: 'BODY' }));
+    bones.chest.add(makePartMesh(new THREE.TubeGeometry(sweetCurve, 10, 0.013, 6, false), LINA_MATS.goldFiligree, `LINA_SWEETHEART_TRIM_${sgn < 0 ? 'R' : 'L'}`, { partLayer: 'BODY' }));
   }
-  const bodiceGem = makePartMesh(new THREE.OctahedronGeometry(0.036, 0), LINA_MATS.rubyGem, 'LINA_BODICE_RUBY', { partLayer: 'BODY' });
-  bodiceGem.position.set(0, 0.112, 0.148);
+  const bodiceGem = makePartMesh(new THREE.OctahedronGeometry(0.034, 0), LINA_MATS.rubyGem, 'LINA_BODICE_RUBY', { partLayer: 'BODY' });
+  bodiceGem.position.set(0, 0.112, 0.150);
   bones.chest.add(bodiceGem);
 
   // BARE UPPER CHEST / DÉCOLLETAGE + VISIBLE COLLARBONES + BARE SHOULDERS (ZERO PAULDRONS!)
@@ -357,62 +356,130 @@ export function createLinaSolarBladeRig() {
   bones.hair_tip.add(makePartMesh(hairTipGeo, LINA_MATS.livingFlame, 'LINA_HAIR_STREAM_TIP', { partLayer: 'HAIR' }));
 
   // ==========================================================================
-  // 3. ORGANIC CLOAK OF LIVING FLAMES (Rippling fire curtains + S-curved rising flame wisps — ZERO TRIANGLES!)
+  // 3. SCULPTED 3D WINGS OF FLAME (Swept Demon-Wing Silhouette — Frost Method!)
   // ==========================================================================
-  const cloak_back = addBone('cloak_back', bones.chest, 0, 0.13, -0.11);
-  const cloakBackOuterGeo = createRipplingFlameCurtainGeo(
-    (v) => 0.28 + v * 0.48,
-    (v) => -0.04 - v * 0.44 - Math.sin(v * Math.PI) * 0.09,
-    () => 0,
-    1.18, 5.0, 0.16, 10, 8, -0.085
-  );
-  cloak_back.add(makePartMesh(cloakBackOuterGeo, LINA_MATS.cloakFlameOut, 'LINA_FLAME_CLOAK_OUTER', { partLayer: 'BODY' }));
+  addBone('cloak_back', bones.chest, 0, 0.10, -0.10);
+  addBone('cloak_L', bones.chest, 0.095, 0.06, -0.11);
+  addBone('cloak_R', bones.chest, -0.095, 0.06, -0.11);
+  addBone('wing_outer_L', bones.cloak_L, 0.42, 0.24, -0.08);
+  addBone('wing_outer_R', bones.cloak_R, -0.42, 0.24, -0.08);
 
-  const cloakBackCoreGeo = createRipplingFlameCurtainGeo(
-    (v) => 0.20 + v * 0.30,
-    (v) => -0.01 - v * 0.36,
-    () => 0,
-    1.02, 4.0, 0.12, 9, 6, -0.056
-  );
-  cloak_back.add(makePartMesh(cloakBackCoreGeo, LINA_MATS.cloakFlameIn, 'LINA_FLAME_CLOAK_CORE', { partLayer: 'BODY' }));
+  const createFlameWingPlumeGeo = (len, width, sgn, curl = 0.08, thick = 0.015) => {
+    // Organic swept flame plume (tapered tip with sinuous fire-tongue silhouette, NOT stiff bat leather)
+    const pts = [
+      [0, 0],
+      [sgn * width * 0.46, -len * 0.16],
+      [sgn * width * 0.56, -len * 0.44],
+      [sgn * (width * 0.34 + curl * 0.45), -len * 0.76],
+      [sgn * curl, -len],
+      [sgn * (-width * 0.24 + curl * 0.25), -len * 0.78],
+      [sgn * -width * 0.44, -len * 0.46],
+      [sgn * -width * 0.36, -len * 0.16]
+    ];
+    return createExtrudedGeo(pts, thick, 0.004);
+  };
 
-  // Articulated Left & Right Living-Flame Mantle Curtains + sinuous upward-curling fire wisps along their billowing borders!
-  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const cWing = addBone(`cloak_${side}`, bones.chest, sgn * 0.14, 0.12, -0.10);
-    const wingPanelGeo = createRipplingFlameCurtainGeo(
-      (v) => 0.18 + v * 0.20,
-      (v) => -0.03 - v * 0.28,
-      (v) => sgn * (0.08 + v * 0.24),
-      0.98, 3.5, 0.14, 9, 6, 0.042
+  for (const [rootBone, outerBone, sgn, side] of [
+    [bones.cloak_L, bones.wing_outer_L, 1, 'L'],
+    [bones.cloak_R, bones.wing_outer_R, -1, 'R']
+  ]) {
+    // A) Swept Crimson-Gold Demon-Wing Leading Flame Spine arching up & out from shoulder blades
+    const innerArchCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(sgn * 0.16, 0.14, -0.04),
+      new THREE.Vector3(sgn * 0.31, 0.24, -0.06),
+      new THREE.Vector3(sgn * 0.42, 0.24, -0.08)
+    ]);
+    rootBone.add(makePartMesh(new THREE.TubeGeometry(innerArchCurve, 12, 0.024, 6, false), LINA_MATS.livingFlame, `LINA_FLAME_WING_ARCH_${side}`, { partLayer: 'BODY' }));
+
+    // Demon-wing apex Flame Horn Spur rising sharply above the elbow crest
+    const hornBone = addBone(`wing_horn_${side}`, rootBone, sgn * 0.40, 0.24, -0.07);
+    const hornMesh = makePartMesh(
+      createCurlingFlameStrandGeo(0.28, 0.044, sgn * 0.05, -0.04, 1.3, sgn > 0 ? 0.5 : 2.1, 10, 6),
+      LINA_MATS.livingFlame,
+      `LINA_FLAME_WING_HORN_${side}`,
+      { partLayer: 'BODY' }
     );
-    cWing.add(makePartMesh(wingPanelGeo, LINA_MATS.cloakFlameOut, `LINA_FLAME_CLOAK_WING_${side}`, { partLayer: 'BODY' }));
+    hornMesh.rotation.z = -sgn * 0.26;
+    hornBone.add(hornMesh);
 
-    // Delicate curling S-curved flame tendrils licking smoothly upward along the flame cloak's edges!
-    const wispHi = addBone(`cloak_wisp_hi_${side}`, cWing, sgn * 0.16, -0.34, -0.14);
-    wispHi.add(makePartMesh(
-      createCurlingFlameStrandGeo(0.46, 0.038, sgn * 0.09, 0.05, 2.0, sgn > 0 ? 0.5 : 2.6),
-      LINA_MATS.livingFlame, `LINA_FLAME_CLOAK_WISP_HI_${side}`, { partLayer: 'BODY' }
-    ));
+    // Outer swept flame-wing tip arch curving smoothly outward to sharp pinion tips
+    const outerArchCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(sgn * 0.18, 0.13, -0.04),
+      new THREE.Vector3(sgn * 0.36, 0.15, -0.07),
+      new THREE.Vector3(sgn * 0.52, 0.02, -0.10)
+    ]);
+    outerBone.add(makePartMesh(new THREE.TubeGeometry(outerArchCurve, 10, 0.020, 6, false), LINA_MATS.livingFlame, `LINA_FLAME_WING_TIPARCH_${side}`, { partLayer: 'BODY' }));
 
-    const wispLo = addBone(`cloak_wisp_lo_${side}`, cWing, sgn * 0.23, -0.82, -0.22);
-    wispLo.add(makePartMesh(
-      createCurlingFlameStrandGeo(0.50, 0.040, sgn * 0.11, 0.06, 2.1, sgn > 0 ? 1.8 : 3.9),
-      LINA_MATS.livingFlame, `LINA_FLAME_CLOAK_WISP_LO_${side}`, { partLayer: 'BODY' }
-    ));
+    // B) Inner Rippling Living-Flame Wing Web (scalloped fiery tongue hem instead of flat leather!)
+    const innerWebGeo = createRipplingFlameCurtainGeo(
+      (v) => 0.34 + v * 0.14,
+      (v) => -0.02 - v * 0.06,
+      (v) => sgn * (0.20 + v * 0.05),
+      0.56, 3.5, 0.12, 9, 7, -0.045
+    );
+    const innerWeb = makePartMesh(innerWebGeo, LINA_MATS.livingFlame, `LINA_FLAME_WING_WEB_${side}`, { partLayer: 'BODY' });
+    innerWeb.position.set(0, 0.14, -0.04);
+    innerWeb.rotation.z = sgn * 0.14;
+    rootBone.add(innerWeb);
+
+    // C) 5 Inner Secondary Flame Plumes framing demon-wing rib scallops
+    const secFlameSpecs = [
+      { x: 0.09, y: 0.06, z: -0.03, len: 0.48, w: 0.115, rz: 0.18, mat: LINA_MATS.livingFlame },
+      { x: 0.17, y: 0.13, z: -0.04, len: 0.58, w: 0.125, rz: 0.28, mat: LINA_MATS.flameDeep },
+      { x: 0.25, y: 0.19, z: -0.05, len: 0.66, w: 0.130, rz: 0.38, mat: LINA_MATS.livingFlame },
+      { x: 0.33, y: 0.23, z: -0.06, len: 0.72, w: 0.128, rz: 0.48, mat: LINA_MATS.flameDeep },
+      { x: 0.41, y: 0.24, z: -0.07, len: 0.76, w: 0.122, rz: 0.58, mat: LINA_MATS.livingFlame }
+    ];
+    secFlameSpecs.forEach((fSpec, idx) => {
+      const fm = makePartMesh(createFlameWingPlumeGeo(fSpec.len, fSpec.w, sgn, 0.07, 0.016), fSpec.mat, `LINA_FLAME_WING_SEC_${side}_${idx}`, { partLayer: 'BODY' });
+      fm.position.set(sgn * fSpec.x, fSpec.y, fSpec.z);
+      fm.rotation.set(0.06, -sgn * 0.08, sgn * fSpec.rz);
+      rootBone.add(fm);
+    });
+
+    // D) 4 Upper Blazing Crest Tongues curling along upper demon-wing ridge
+    for (let c = 0; c < 4; c++) {
+      const u = (c + 0.35) / 4;
+      const cm = makePartMesh(createFlameWingPlumeGeo(0.28 + u * 0.15, 0.095, sgn, 0.05, 0.015), c % 2 === 0 ? LINA_MATS.livingFlame : LINA_MATS.flameDeep, `LINA_FLAME_WING_COVERT_${side}_${c}`, { partLayer: 'BODY' });
+      cm.position.set(sgn * (0.10 + u * 0.31), 0.10 + u * 0.15, -0.02 - u * 0.04);
+      cm.rotation.set(0.05, -sgn * 0.06, sgn * (0.44 + u * 0.34));
+      rootBone.add(cm);
+    }
+
+    // E) 6 Sweeping Primary Outer Demon-Wing Flame Pinions (flare wide on wing_outer_L/R!)
+    const primFlameSpecs = [
+      { x: 0.06, y: 0.05, z: -0.02, len: 0.78, w: 0.125, rz: 0.68, mat: LINA_MATS.livingFlame },
+      { x: 0.15, y: 0.10, z: -0.04, len: 0.84, w: 0.128, rz: 0.82, mat: LINA_MATS.flameDeep },
+      { x: 0.25, y: 0.13, z: -0.06, len: 0.86, w: 0.124, rz: 0.98, mat: LINA_MATS.livingFlame },
+      { x: 0.34, y: 0.13, z: -0.08, len: 0.78, w: 0.114, rz: 1.15, mat: LINA_MATS.flameDeep },
+      { x: 0.43, y: 0.09, z: -0.09, len: 0.64, w: 0.100, rz: 1.34, mat: LINA_MATS.livingFlame },
+      { x: 0.48, y: 0.03, z: -0.10, len: 0.48, w: 0.086, rz: 1.50, mat: LINA_MATS.livingFlame }
+    ];
+    primFlameSpecs.forEach((pSpec, idx) => {
+      const pm = makePartMesh(createFlameWingPlumeGeo(pSpec.len, pSpec.w, sgn, 0.09, 0.015), pSpec.mat, `LINA_FLAME_WING_PRIM_${side}_${idx}`, { partLayer: 'BODY' });
+      pm.position.set(sgn * pSpec.x, pSpec.y, pSpec.z);
+      pm.rotation.set(0.08, -sgn * 0.10, sgn * pSpec.rz);
+      outerBone.add(pm);
+    });
   }
 
   // ==========================================================================
-  // 4. LONG SLENDER BARE UPPER ARMS, DELICATE GOLD BRACERS & SLENDER ROYAL SOLAR BLADE
+  // 4. GRACEFUL SLENDER ARMS, SCULPTED GOLD BRACERS & SLENDER ROYAL SOLAR BLADE
   // ==========================================================================
-  const upperArmProfile = [[0, 0.048], [0.5, 0.041], [1, 0.036]];
-  const forearmProfile = [[0, 0.038], [0.55, 0.042], [1, 0.032]];
-  bones.upper_arm_R.add(makePartMesh(createTaperedLimbGeo(upperArmProfile, 0.35, 9, 1.0, 1.04), LINA_MATS.skin, 'LINA_ARM_UPPER_R', { partLayer: 'BODY' }));
-  bones.forearm_R.add(makePartMesh(createTaperedLimbGeo(forearmProfile, 0.33, 9, 1.04, 1.04), LINA_MATS.goldFiligree, 'LINA_GAUNTLET_R', { partLayer: 'BODY' }));
-  bones.hand_R.add(makePartMesh(new THREE.SphereGeometry(0.040, 8, 6), LINA_MATS.skinBright, 'LINA_HAND_R', { partLayer: 'BODY' }));
+  const upperArmProfile = [[0, 0.043], [0.45, 0.036], [1, 0.031]];
+  const forearmProfile = [[0, 0.033], [0.50, 0.036], [1, 0.026]];
+  const handRGeo = new THREE.SphereGeometry(0.036, 10, 8);
+  handRGeo.scale(0.84, 1.16, 0.72);
+  const handLGeo = handRGeo.clone();
+  bones.upper_arm_R.add(makePartMesh(createTaperedLimbGeo(upperArmProfile, 0.35, 10, 1.0, 1.04), LINA_MATS.skin, 'LINA_ARM_UPPER_R', { partLayer: 'BODY' }));
+  bones.forearm_R.add(makePartMesh(createTaperedLimbGeo(forearmProfile, 0.33, 10, 1.04, 1.04), LINA_MATS.goldFiligree, 'LINA_GAUNTLET_R', { partLayer: 'BODY' }));
+  bones.hand_R.add(makePartMesh(handRGeo, LINA_MATS.skinBright, 'LINA_HAND_R', { partLayer: 'BODY' }));
 
-  bones.upper_arm_L.add(makePartMesh(createTaperedLimbGeo(upperArmProfile, 0.35, 9, 1.0, 1.04), LINA_MATS.skin, 'LINA_ARM_UPPER_L', { partLayer: 'BODY' }));
-  bones.forearm_L.add(makePartMesh(createTaperedLimbGeo(forearmProfile, 0.33, 9, 1.04, 1.04), LINA_MATS.goldFiligree, 'LINA_GAUNTLET_L', { partLayer: 'BODY' }));
-  bones.hand_L.add(makePartMesh(new THREE.SphereGeometry(0.040, 8, 6), LINA_MATS.skinBright, 'LINA_HAND_L', { partLayer: 'BODY' }));
+  bones.upper_arm_L.add(makePartMesh(createTaperedLimbGeo(upperArmProfile, 0.35, 10, 1.0, 1.04), LINA_MATS.skin, 'LINA_ARM_UPPER_L', { partLayer: 'BODY' }));
+  bones.forearm_L.add(makePartMesh(createTaperedLimbGeo(forearmProfile, 0.33, 10, 1.04, 1.04), LINA_MATS.goldFiligree, 'LINA_GAUNTLET_L', { partLayer: 'BODY' }));
+  bones.hand_L.add(makePartMesh(handLGeo, LINA_MATS.skinBright, 'LINA_HAND_L', { partLayer: 'BODY' }));
 
   // SLENDER, COOLER, DEADLIER ROYAL SOLAR BLADE
   const hiltGeo = new THREE.CylinderGeometry(0.015, 0.018, 0.28, 8);
@@ -457,86 +524,99 @@ export function createLinaSolarBladeRig() {
   bones.weapon_R.add(makePartMesh(coreGeo, LINA_MATS.bladeCore, 'LINA_SWORD_CORE', { partLayer: 'SWORD' }));
 
   // ==========================================================================
-  // 5. FLAME-EMBROIDERED ROYAL PRINCESS SKIRT (Wavy woven flame hems + delicate curling fire wisps — ZERO TRIANGLES!)
+  // 5. REGAL FLARED BATTLE DRESS SKIRT (Curved Layered Flounces & Flame-Gold Hem!)
   // ==========================================================================
   const frontFlapGeo = createCurvedPanelGeo(
-    (v) => 0.115 * (1 - v * 0.82),
-    (v) => 0.035 + v * 0.055,
+    (v) => 0.145 * (1 - v * 0.65),
+    (v) => 0.042 + v * 0.072,
     () => 0,
-    0.58, 6, 4, 0.024
+    0.56, 8, 5, 0.032
   );
   bones.skirt_front.add(makePartMesh(frontFlapGeo, LINA_MATS.bodiceRed, 'LINA_DRESS_HEM', { partLayer: 'DRESS_LEGS' }));
 
+  const peplumRGeo = createCurvedPanelGeo(
+    (v) => 0.14 + v * 0.14,
+    (v) => 0.02 - v * 0.06,
+    (v) => -0.05 - v * 0.12,
+    0.34, 7, 5, 0.048
+  );
+  bones.skirt_R.add(makePartMesh(peplumRGeo, LINA_MATS.goldFiligree, 'LINA_PEPLUM_R', { partLayer: 'DRESS_LEGS' }));
+
+  const peplumLGeo = createCurvedPanelGeo(
+    (v) => 0.14 + v * 0.14,
+    (v) => 0.02 - v * 0.06,
+    (v) => 0.05 + v * 0.12,
+    0.34, 7, 5, 0.048
+  );
+  bones.skirt_L.add(makePartMesh(peplumLGeo, LINA_MATS.goldFiligree, 'LINA_PEPLUM_L', { partLayer: 'DRESS_LEGS' }));
+
   const skirtBackGeo = createRipplingFlameCurtainGeo(
-    (v) => 0.24 + v * 0.28,
-    (v) => -0.02 - v * 0.26,
+    (v) => 0.28 + v * 0.42,
+    (v) => -0.02 - v * 0.34,
     () => 0,
-    1.04, 4.0, 0.06, 9, 6, -0.072
+    1.04, 4.0, 0.055, 10, 8, -0.088
   );
   bones.skirt_back.add(makePartMesh(skirtBackGeo, LINA_MATS.dressCrimson, 'LINA_DRESS_REAR', { partLayer: 'DRESS_LEGS' }));
 
   const skirtBackLineGeo = createCurvedPanelGeo(
-    (v) => 0.21 + v * 0.23,
-    (v) => 0.006 - v * 0.22,
+    (v) => 0.24 + v * 0.36,
+    (v) => 0.008 - v * 0.29,
     () => 0,
-    0.98, 7, 5, -0.056
+    0.98, 8, 6, -0.068
   );
   bones.skirt_back.add(makePartMesh(skirtBackLineGeo, LINA_MATS.dressLining, 'LINA_DRESS_LINING_REAR', { partLayer: 'DRESS_LEGS' }));
 
-  // High-slit princess side skirt panels with woven golden flame motifs + ultra-delicate curling fire wisps rising softly off the hem!
+  // Fuller curved flared side battle skirt panels framing her legs cleanly without stiff blocks!
   const skirtSideRGeo = createRipplingFlameCurtainGeo(
-    (v) => 0.17 + v * 0.14,
-    (v) => -0.02 - v * 0.14,
-    (v) => -0.04 - v * 0.14,
-    0.96, 3.0, 0.05, 8, 5, 0.046
+    (v) => 0.20 + v * 0.24,
+    (v) => -0.02 - v * 0.18,
+    (v) => -0.05 - v * 0.21,
+    0.96, 3.0, 0.048, 9, 6, 0.058
   );
   bones.skirt_R.add(makePartMesh(skirtSideRGeo, LINA_MATS.dressCrimson, 'LINA_DRESS_RIGHT', { partLayer: 'DRESS_LEGS' }));
-  const skirtWispR = addBone('skirt_wisp_R', bones.skirt_R, -0.17, -0.92, -0.09);
-  skirtWispR.add(makePartMesh(createCurlingFlameStrandGeo(0.38, 0.030, -0.06, 0.04, 2.0, 0.7), LINA_MATS.livingFlame, 'LINA_SKIRT_FLAME_WISP_R', { partLayer: 'DRESS_LEGS' }));
 
   const skirtSideLGeo = createRipplingFlameCurtainGeo(
-    (v) => 0.17 + v * 0.14,
-    (v) => -0.02 - v * 0.14,
-    (v) => 0.04 + v * 0.14,
-    0.96, 3.0, 0.05, 8, 5, 0.046
+    (v) => 0.20 + v * 0.24,
+    (v) => -0.02 - v * 0.18,
+    (v) => 0.05 + v * 0.21,
+    0.96, 3.0, 0.048, 9, 6, 0.058
   );
   bones.skirt_L.add(makePartMesh(skirtSideLGeo, LINA_MATS.dressCrimson, 'LINA_DRESS_LEFT', { partLayer: 'DRESS_LEGS' }));
-  const skirtWispL = addBone('skirt_wisp_L', bones.skirt_L, 0.17, -0.92, -0.09);
-  skirtWispL.add(makePartMesh(createCurlingFlameStrandGeo(0.38, 0.030, 0.06, 0.04, 2.0, 2.4), LINA_MATS.livingFlame, 'LINA_SKIRT_FLAME_WISP_L', { partLayer: 'DRESS_LEGS' }));
 
-  // Long slender sculpted warm-skin thighs + sleek crimson-gold knee-high princess boots!
-  const thighProfile = [[0, 0.070], [0.5, 0.056], [1, 0.045]];
-  const calfProfile = [[0, 0.048], [0.42, 0.054], [1, 0.038]];
+  // Slender sculpted legs + contoured crimson-gold knee-high greaves & pointed heeled sabatons (NO BoxGeometry boots!)
+  const thighProfile = [[0, 0.066], [0.46, 0.053], [1, 0.040]];
+  const calfProfile = [[0, 0.044], [0.36, 0.049], [0.76, 0.034], [1, 0.030]];
   for (const [side, thigh, calf, foot] of [
     ['R', bones.thigh_R, bones.calf_R, bones.foot_R],
     ['L', bones.thigh_L, bones.calf_L, bones.foot_L]
   ]) {
-    thigh.add(makePartMesh(createTaperedLimbGeo(thighProfile, 0.565, 10, 1.0, 1.06), LINA_MATS.skin, `LINA_THIGH_${side}`, { partLayer: 'DRESS_LEGS' }));
-    calf.add(makePartMesh(createTaperedLimbGeo(calfProfile, 0.565, 10, 1.04, 1.10), LINA_MATS.bootLeather, `LINA_GREAVE_${side}`, { partLayer: 'DRESS_LEGS' }));
-    const kneeCap = makePartMesh(new THREE.OctahedronGeometry(0.040, 0), LINA_MATS.goldFiligree, `LINA_KNEE_GUARD_${side}`, { partLayer: 'DRESS_LEGS' });
-    kneeCap.position.set(0, -0.02, 0.042);
+    thigh.add(makePartMesh(createTaperedLimbGeo(thighProfile, 0.565, 12, 1.0, 1.05), LINA_MATS.skin, `LINA_THIGH_${side}`, { partLayer: 'DRESS_LEGS' }));
+    calf.add(makePartMesh(createTaperedLimbGeo(calfProfile, 0.565, 12, 1.02, 1.08), LINA_MATS.bootLeather, `LINA_GREAVE_${side}`, { partLayer: 'DRESS_LEGS' }));
+    const kneeCap = makePartMesh(new THREE.OctahedronGeometry(0.035, 0), LINA_MATS.goldFiligree, `LINA_KNEE_GUARD_${side}`, { partLayer: 'DRESS_LEGS' });
+    kneeCap.scale.set(0.9, 1.2, 0.7);
+    kneeCap.position.set(0, -0.02, 0.038);
     calf.add(kneeCap);
-    const bootGeo = new THREE.BoxGeometry(0.082, 0.072, 0.205);
-    const boot = makePartMesh(bootGeo, LINA_MATS.goldFiligree, `LINA_BOOT_${side}`, { partLayer: 'DRESS_LEGS' });
-    boot.position.set(0, -0.026, 0.048);
-    foot.add(boot);
+
+    // Sculpted arched high-heeled sabaton / slipper (extruded curved profile rotated into Z-forward)
+    const shoeShape = createExtrudedGeo([
+      [-0.036, -0.045], [0.036, -0.045], [0.040, 0.045], [0.028, 0.115], [0.0, 0.155], [-0.028, 0.115], [-0.040, 0.045]
+    ], 0.044, 0.008);
+    shoeShape.rotateX(Math.PI * 0.5);
+    const bootVamp = makePartMesh(shoeShape, LINA_MATS.bootLeather, `LINA_BOOT_${side}`, { partLayer: 'DRESS_LEGS' });
+    bootVamp.position.set(0, -0.022, 0.024);
+    foot.add(bootVamp);
+
+    const toeTip = makePartMesh(new THREE.ConeGeometry(0.028, 0.068, 8), LINA_MATS.goldFiligree, `LINA_BOOT_TOE_${side}`, { partLayer: 'DRESS_LEGS' });
+    toeTip.rotation.x = Math.PI * 0.5;
+    toeTip.position.set(0, -0.036, 0.155);
+    foot.add(toeTip);
+
+    const heel = makePartMesh(new THREE.CylinderGeometry(0.015, 0.010, 0.056, 8), LINA_MATS.goldFiligree, `LINA_BOOT_HEEL_${side}`, { partLayer: 'DRESS_LEGS' });
+    heel.position.set(0, -0.046, -0.032);
+    foot.add(heel);
   }
 
-  // ==========================================================================
-  // 6. OPTIONAL INSPECTION-ONLY CIRCLING FIRE RIBBONS (partLayer: 'FIRE' — 0 in body/attacks!)
-  // ==========================================================================
-  for (let i = 0; i < 2; i++) {
-    const pts = [];
-    for (let k = 0; k <= 20; k++) {
-      const t = k / 20;
-      const a = t * Math.PI * 2.5 + i * Math.PI;
-      const r = 0.42 + Math.sin(t * Math.PI) * 0.14;
-      pts.push(new THREE.Vector3(Math.cos(a) * r, 0.20 + t * 1.92, Math.sin(a) * r));
-    }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const tube = new THREE.TubeGeometry(curve, 24, 0.032, 5, false);
-    rig.rootGroup.add(makePartMesh(tube, LINA_MATS.fireRibbon, `LINA_FIRE_RIBBON_${i}`, { partLayer: 'FIRE' }));
-  }
+  // (Helical 3D LINA_FIRE_RIBBON_0/1 intentionally removed — ONLY the two living canvas Fire Dragons circle Lina!)
 
   // ==========================================================================
   // 7. NAMED 3D SOCKETS
@@ -584,10 +664,12 @@ export function createLinaSolarBladeRig() {
   bones.hair_ssj_outerR.rotation.set(-1.62, 0.30, 0.72);
   bones.hair_ssj_outerR.scale.set(0.68, 0.42, 0.68);
 
-  // Flowing Cloak of Living Flames + vertical skirt drape
-  bones.cloak_back.rotation.set(0.16, 0, 0);
-  bones.cloak_L.rotation.set(0.12, -0.18, 0.14);
-  bones.cloak_R.rotation.set(0.12, 0.18, -0.14);
+  // Sculpted Fiery Angel Wings poised gracefully back & wide (matching Frost's majestic winged poise!)
+  bones.cloak_back.rotation.set(0.06, 0, 0);
+  bones.cloak_L.rotation.set(0.05, -0.20, 0.08);
+  bones.cloak_R.rotation.set(0.05, 0.20, -0.08);
+  if (bones.wing_outer_L) bones.wing_outer_L.rotation.set(0.04, -0.14, 0.06);
+  if (bones.wing_outer_R) bones.wing_outer_R.rotation.set(0.04, 0.14, -0.06);
   bones.skirt_back.rotation.set(0.12, 0, 0);
   bones.skirt_R.rotation.set(0.06, 0, -0.08);
   bones.skirt_L.rotation.set(0.06, 0, 0.08);
@@ -634,19 +716,23 @@ function applyLinaFlameHairAndCloak(rig, { superSaiyan = 0, hairBurst = 0, cloak
     if (b.hair_tip) b.hair_tip.rotation.x += ssj * 0.52;
   }
 
-  // 2. Cloak of Living Flames: ripples, twists, billows behind lunges, and spreads wide like fire wings in A07!
-  const cloakWave = Math.sin(fi * 1.45);
-  if (b.cloak_back && r.cloak_back) {
-    b.cloak_back.rotation.x = r.cloak_back.rot[0] + cloakFlare * 0.56 + cloakSweep * 0.42 + cloakWave * 0.08;
-    b.cloak_back.scale.set(1 + cloakWingSpread * 0.36, 1 + cloakFlare * 0.10 + cloakWave * 0.04, 1);
-  }
-  for (const [key, sgn, ph] of [['cloak_L', 1, 0.4], ['cloak_R', -1, 2.3]]) {
+  // 2. Sculpted Fiery Angel Wings: graceful layered feather flutter at idle -> sweeping seraph flare on attacks & A07 Supernova!
+  const wingPulse = Math.sin(fi * 1.15);
+  for (const [key, outerKey, sgn, ph] of [['cloak_L', 'wing_outer_L', 1, 0.4], ['cloak_R', 'wing_outer_R', -1, 0.4]]) {
     if (!b[key] || !r[key]) continue;
-    const w = Math.sin(fi * 1.6 + ph);
-    b[key].rotation.x = r[key].rot[0] + cloakFlare * 0.34 + cloakSweep * 0.32 + w * 0.07;
-    b[key].rotation.y = r[key].rot[1] - sgn * cloakWingSpread * 0.45 + w * 0.10;
-    b[key].rotation.z = r[key].rot[2] + sgn * (cloakWingSpread * 0.86 + cloakFlare * 0.26) + w * 0.06;
-    b[key].scale.set(1 + cloakWingSpread * 0.40, 1 + cloakWingSpread * 0.16, 1);
+    const flutter = Math.sin(fi * 1.25 + ph);
+    const tipFlutter = Math.sin(fi * 1.45 + ph + 0.7);
+    const flare = cloakFlare * 0.42 + cloakWingSpread * 0.65 + ssj * 0.48;
+    b[key].rotation.x = r[key].rot[0] + cloakSweep * 0.22 + flare * 0.14 + flutter * 0.05;
+    b[key].rotation.y = r[key].rot[1] - sgn * (flare * 0.34 - cloakSweep * 0.26) + sgn * wingPulse * 0.08;
+    b[key].rotation.z = r[key].rot[2] + sgn * (flare * 0.28) + sgn * flutter * 0.06;
+    b[key].scale.set(1 + cloakWingSpread * 0.15 + ssj * 0.16, 1 + cloakWingSpread * 0.14 + ssj * 0.16, 1);
+
+    if (b[outerKey] && r[outerKey]) {
+      b[outerKey].rotation.x = r[outerKey].rot[0] + flare * 0.10 + tipFlutter * 0.06;
+      b[outerKey].rotation.y = r[outerKey].rot[1] - sgn * (flare * 0.26 - cloakSweep * 0.18) + sgn * tipFlutter * 0.10;
+      b[outerKey].rotation.z = r[outerKey].rot[2] + sgn * (flare * 0.22) + sgn * tipFlutter * 0.08;
+    }
   }
 
   // 3. Individual Curling Flame Wisps on Cloak & Skirt: dance & twist upward like real rising tongues of fire!

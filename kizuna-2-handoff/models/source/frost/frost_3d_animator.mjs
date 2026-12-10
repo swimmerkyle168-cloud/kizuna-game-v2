@@ -245,12 +245,20 @@ export function applyIdlePose(rig, idf) {
   b.upper_arm_R.rotation.z = r.upper_arm_R.rot.z + s * 0.05;
   b.upper_arm_L.rotation.z = r.upper_arm_L.rot.z - s * 0.03;
   b.staff_ctrl.rotation.z = r.staff_ctrl.rot.z + s * 0.035;
-  // Gentle gown, cape & hair drift
+  // Gentle gown, hair drift & rhythmic Ice Angel Wing flutter
   b.skirt_center_tab.rotation.z = r.skirt_center_tab.rot.z + c * 0.04;
   b.skirt_slit_L.rotation.z = r.skirt_slit_L.rot.z + s * 0.04;
   b.skirt_slit_R.rotation.z = r.skirt_slit_R.rot.z - s * 0.04;
-  b.cape_R.rotation.z = r.cape_R.rot.z + c * 0.06;
-  b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z + s * 0.09;
+  b.cape_L.rotation.y = r.cape_L.rot.y - s * 0.12;
+  b.cape_L.rotation.z = r.cape_L.rot.z + c * 0.08;
+  b.cape_R.rotation.y = r.cape_R.rot.y + s * 0.12;
+  b.cape_R.rotation.z = r.cape_R.rot.z - c * 0.08;
+  b.cape_outer_sweep.rotation.y = r.cape_outer_sweep.rot.y + c * 0.14;
+  b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z - s * 0.10;
+  if (b.wing_outer_L && r.wing_outer_L) {
+    b.wing_outer_L.rotation.y = r.wing_outer_L.rot.y - c * 0.14;
+    b.wing_outer_L.rotation.z = r.wing_outer_L.rot.z + s * 0.10;
+  }
   b.hair_L.rotation.z = r.hair_L.rot.z + c * 0.04;
   b.hair_R.rotation.z = r.hair_R.rot.z - c * 0.04;
   // Subtle bare foot & leg float balance
@@ -379,10 +387,19 @@ export function applyFrostBoltPose(rig, kf) {
   b.skirt_slit_R.rotation.z = r.skirt_slit_R.rot.z + kf.dressLag * 0.65;
   b.skirt_back.rotation.x = r.skirt_back.rot.x + Math.abs(kf.dressLag) * 0.45;
 
-  b.cape_R.rotation.z = r.cape_R.rot.z + kf.capeLag * 0.45;
-  b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z + kf.capeLag * 0.55;
-  b.cape_C.rotation.x = r.cape_C.rot.x + Math.abs(kf.capeLag) * 0.38;
-  b.cape_L.rotation.z = r.cape_L.rot.z + kf.capeLag * 0.30;
+  // Symmetric wide Ice Angel Wing flare during cast windup -> forward snap on release
+  const wingSpread = Math.abs(kf.capeLag) * 0.72 + (kf.energyIntensity || 0) * 0.24;
+  b.cape_L.rotation.y = r.cape_L.rot.y - wingSpread * 0.55;
+  b.cape_L.rotation.z = r.cape_L.rot.z + wingSpread * 0.36;
+  b.cape_R.rotation.y = r.cape_R.rot.y + wingSpread * 0.55;
+  b.cape_R.rotation.z = r.cape_R.rot.z - wingSpread * 0.36;
+  b.cape_outer_sweep.rotation.y = r.cape_outer_sweep.rot.y + wingSpread * 0.42;
+  b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z - wingSpread * 0.28;
+  if (b.wing_outer_L && r.wing_outer_L) {
+    b.wing_outer_L.rotation.y = r.wing_outer_L.rot.y - wingSpread * 0.42;
+    b.wing_outer_L.rotation.z = r.wing_outer_L.rot.z + wingSpread * 0.28;
+  }
+  b.cape_C.rotation.x = r.cape_C.rot.x + Math.abs(kf.capeLag) * 0.16;
 
   // 7. Hair wave follow-through
   b.hair_L.rotation.z = r.hair_L.rot.z + kf.dressLag * 0.32;
@@ -473,11 +490,16 @@ export function applyFrostAttackPose(rig, attackId, frameIdx) {
     b.upper_arm_R.rotation.x = r.upper_arm_R.rot.x - cradle * 0.24 - heave * 0.68;
     b.forearm_R.rotation.x = r.forearm_R.rot.x - cradle * 0.48 - heave * 0.12;
 
-    // Legs & cape counterweight
+    // Legs & wide dramatic Ice Angel Wing spread on orb heave
     b.thigh_R.rotation.x = r.thigh_R.rot.x + cradle * 0.24 - heave * 0.22;
     b.thigh_L.rotation.x = r.thigh_L.rot.x - cradle * 0.22 + heave * 0.24;
-    b.cape_R.rotation.z = r.cape_R.rot.z + cradle * 0.38 - heave * 0.28;
-    b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z + cradle * 0.48 - heave * 0.34;
+    const wFl = cradle * 0.48 + heave * 0.62;
+    b.cape_L.rotation.y = r.cape_L.rot.y - wFl * 0.52;
+    b.cape_L.rotation.z = r.cape_L.rot.z + wFl * 0.32;
+    b.cape_R.rotation.y = r.cape_R.rot.y + wFl * 0.52;
+    b.cape_R.rotation.z = r.cape_R.rot.z - wFl * 0.32;
+    b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z - wFl * 0.24;
+    if (b.wing_outer_L && r.wing_outer_L) b.wing_outer_L.rotation.z = r.wing_outer_L.rot.z + wFl * 0.24;
     b.skirt_slit_L.rotation.z = r.skirt_slit_L.rot.z + cradle * 0.24 - heave * 0.22;
     b.skirt_slit_R.rotation.z = r.skirt_slit_R.rot.z + cradle * 0.24 - heave * 0.22;
   } else if (attackId === 'A03') {
@@ -505,13 +527,16 @@ export function applyFrostAttackPose(rig, attackId, frameIdx) {
     b.upper_arm_R.rotation.x = r.upper_arm_R.rot.x - brace * (0.28 + Math.cos(sweepAng) * 0.34);
     b.forearm_R.rotation.x = r.forearm_R.rot.x - brace * 0.22;
 
-    // Symmetric radial skirt & cape shockwave flare
+    // Symmetric 360° seraphic Ice Angel Wing shockwave spread!
     b.skirt_slit_L.rotation.z = r.skirt_slit_L.rot.z + brace * 0.28;
     b.skirt_slit_R.rotation.z = r.skirt_slit_R.rot.z - brace * 0.28;
-    b.cape_R.rotation.z = r.cape_R.rot.z - brace * 0.28;
-    b.cape_L.rotation.z = r.cape_L.rot.z + brace * 0.26;
-    b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z - brace * 0.34;
-    b.cape_C.rotation.x = r.cape_C.rot.x + brace * 0.26;
+    b.cape_L.rotation.y = r.cape_L.rot.y - brace * 0.48;
+    b.cape_L.rotation.z = r.cape_L.rot.z + brace * 0.36;
+    b.cape_R.rotation.y = r.cape_R.rot.y + brace * 0.48;
+    b.cape_R.rotation.z = r.cape_R.rot.z - brace * 0.36;
+    b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z - brace * 0.26;
+    if (b.wing_outer_L && r.wing_outer_L) b.wing_outer_L.rotation.z = r.wing_outer_L.rot.z + brace * 0.26;
+    b.cape_C.rotation.x = r.cape_C.rot.x + brace * 0.14;
   } else if (attackId === 'A04') {
     // A04 THREE-GAP ICE BARRIER — Upright remote conductor stance, elevated tracing staff + 3 crisp free-hand gap-carving chops
     const conduct = [0.0, 0.35, 0.65, 0.85, 0.95, 1.0, 1.0, 0.92, 0.88, 0.82, 0.72, 0.56, 0.38, 0.22, 0.08, 0.0][fi];
@@ -562,11 +587,15 @@ export function applyFrostAttackPose(rig, attackId, frameIdx) {
     b.upper_arm_R.rotation.x = r.upper_arm_R.rot.x - channel * 0.28;
     b.forearm_R.rotation.z = r.forearm_R.rot.z - channel * 0.24;
 
-    // Updraft billowing hair, dress, and snowflake cape
+    // Updraft billowing hair, dress, and towering skyward Ice Angel Wings!
     b.hair_L.rotation.z = r.hair_L.rot.z + channel * (0.24 + tremor);
     b.hair_R.rotation.z = r.hair_R.rot.z - channel * (0.24 - tremor);
-    b.cape_R.rotation.z = r.cape_R.rot.z - channel * (0.26 + tremor * 2);
+    b.cape_L.rotation.y = r.cape_L.rot.y - channel * (0.42 + tremor * 2);
+    b.cape_L.rotation.z = r.cape_L.rot.z + channel * (0.48 + tremor * 2);
+    b.cape_R.rotation.y = r.cape_R.rot.y + channel * (0.42 - tremor * 2);
+    b.cape_R.rotation.z = r.cape_R.rot.z - channel * (0.48 - tremor * 2);
     b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z - channel * (0.34 - tremor * 2);
+    if (b.wing_outer_L && r.wing_outer_L) b.wing_outer_L.rotation.z = r.wing_outer_L.rot.z + channel * (0.34 + tremor * 2);
     b.skirt_slit_L.rotation.z = r.skirt_slit_L.rot.z + channel * 0.18;
     b.skirt_slit_R.rotation.z = r.skirt_slit_R.rot.z - channel * 0.18;
   } else if (attackId === 'A06') {
@@ -620,8 +649,20 @@ export function applyFrostAttackPose(rig, attackId, frameIdx) {
     b.upper_arm_R.rotation.x = r.upper_arm_R.rot.x - enclose * 0.36 - recoil * 0.22;
     b.forearm_R.rotation.x = r.forearm_R.rot.x - enclose * 0.56 + recoil * 0.16;
 
-    b.cape_R.rotation.z = r.cape_R.rot.z + enclose * 0.12 - recoil * 0.44;
-    b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z + enclose * 0.16 - recoil * 0.54;
+    // During A07 encasement (F01-F09): Ice Angel Wings wrap tightly FORWARD & INWARD across her shoulders/torso as a protective angel-wing cocoon while freezing over!
+    // On F10-F13 shatter: wings EXPLODE wide back & outward into a grand triumphant seraph wingspan!
+    b.cape_L.rotation.x = r.cape_L.rot.x + enclose * 0.16 - recoil * 0.08;
+    b.cape_L.rotation.y = r.cape_L.rot.y + enclose * 1.18 - recoil * 0.68;
+    b.cape_L.rotation.z = r.cape_L.rot.z - enclose * 0.42 + recoil * 0.52;
+    b.cape_R.rotation.x = r.cape_R.rot.x + enclose * 0.16 - recoil * 0.08;
+    b.cape_R.rotation.y = r.cape_R.rot.y - enclose * 1.18 + recoil * 0.68;
+    b.cape_R.rotation.z = r.cape_R.rot.z + enclose * 0.42 - recoil * 0.52;
+    b.cape_outer_sweep.rotation.y = r.cape_outer_sweep.rot.y - enclose * 0.78 + recoil * 0.46;
+    b.cape_outer_sweep.rotation.z = r.cape_outer_sweep.rot.z + enclose * 0.34 - recoil * 0.44;
+    if (b.wing_outer_L && r.wing_outer_L) {
+      b.wing_outer_L.rotation.y = r.wing_outer_L.rot.y + enclose * 0.78 - recoil * 0.46;
+      b.wing_outer_L.rotation.z = r.wing_outer_L.rot.z - enclose * 0.34 + recoil * 0.44;
+    }
     b.skirt_slit_L.rotation.z = r.skirt_slit_L.rot.z - enclose * 0.10 + recoil * 0.26;
     b.skirt_slit_R.rotation.z = r.skirt_slit_R.rot.z + enclose * 0.10 - recoil * 0.26;
   }
