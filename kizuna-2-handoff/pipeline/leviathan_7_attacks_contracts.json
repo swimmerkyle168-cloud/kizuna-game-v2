@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "leviathan",
+  "display_name": "Leviathan",
+  "excel_row": 19,
+  "excel_raw_name": "leviathan",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Hydro Orb Water Stream",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "summons an orb of water and a stream emerges to try and hit you if hit you get dmgd and knockbacked"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "3-Pool Tentacle Whip Flail",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "he summons three circles of water and tentacles come out and attack around them like indie jones whip"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "Abyssal Anchor Wave Ring",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "he swings his anchor and little aoe around him is damaged by ring of water  a wave which knockback and damages"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "Enraging Abyssal Growth",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "the more health he loses the bigger he gets the slower he is the more dmg he gets slower as in move slower"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "10s Shark Fin Dive Cruises",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "he diives into the terrain only fin showing and he goes around for 10s like a shark but straight line attacks so its somewhat easy to doge you get hit collision damage and he comes out of the ground for a different attack"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "Chasing Shark Bite Pool (3s)",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "he summons a circle that chases you around after it stops 3 s a shark comes out to bite at the end you get hurt if you stand in the animation of it"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "Jaws Dive & Breach Pool (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "he sommons a pool of water dives into it the pool is the telegraph circle aoe auto follows player stops for 4 s so player has time to dodge and he jumps out like jaws"
+    }
+  ]
+}

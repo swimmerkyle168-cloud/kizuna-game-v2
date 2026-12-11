@@ -1,16 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   COLS,
   ROWS,
   DIRS_8_SPEC,
   createCameraForRig,
   resetRigPose,
+  assertRigFinite,
   listPartObjectsManifest,
   rasterizeRigToAscii128,
   sampleRigSockets
 } from './lib/kizuna_3d_skeletal_engine.mjs';
 import { BATCH1_3D_REGISTRY } from '../models/source/batch1/batch1_five_bosses_3d.mjs';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const HANDOFF_ROOT = path.resolve(__dirname, '..');
+const EXPORT_DIR = path.join(HANDOFF_ROOT, 'models', 'export');
 
 const ATK_COLS = 232;
 const ATK_ROWS = 144;
@@ -34,8 +41,9 @@ function buildBatch1Boss3D(bossId, spec) {
     elevationDeg: spec.camSpec.elevationDeg ?? 13
   });
 
-  const neutralPath = path.resolve(`models/export/${bossId}_neutral_body_v1_runtime.json`);
-  const calibPath = path.resolve(`models/export/${bossId}_attack_calibration_runtime.json`);
+  fs.mkdirSync(EXPORT_DIR, { recursive: true });
+  const neutralPath = path.join(EXPORT_DIR, `${bossId}_neutral_body_v1_runtime.json`);
+  const calibPath = path.join(EXPORT_DIR, `${bossId}_attack_calibration_runtime.json`);
   const neutralDoc = fs.existsSync(neutralPath) ? JSON.parse(fs.readFileSync(neutralPath, 'utf8')) : {
     schema_version: 'kizuna_neutral_body_v1',
     boss_id: bossId
@@ -52,6 +60,7 @@ function buildBatch1Boss3D(bossId, spec) {
   let sBounds = null;
 
   resetRigPose(rig);
+  assertRigFinite(rig, `${bossId}_neutral_rest`);
   for (const dirSpec of DIRS_8_SPEC) {
     rig.rootGroup.rotation.y = dirSpec.yaw;
     const { packed, bounds } = rasterizeRigToAscii128(rig.rootGroup, neutralCam, { cols: COLS, rows: ROWS });
@@ -117,6 +126,7 @@ function buildBatch1Boss3D(bossId, spec) {
       const frames = [];
       for (let f = 0; f < 16; f++) {
         spec.applyPose(rig, atkId, f);
+        assertRigFinite(rig, `${bossId}_${dirSpec.code}_${atkId}_F${String(f).padStart(2, '0')}`);
         rig.rootGroup.rotation.y = dirSpec.yaw;
         const crimsonTint = (atkId === 'A07' && ohkCrimsonSet.has(f)) ? 0.55 : 0;
         const { packed, bounds } = rasterizeRigToAscii128(rig.rootGroup, atkCam, {
@@ -156,7 +166,7 @@ function buildBatch1Boss3D(bossId, spec) {
       visual_centerline: atkCenterline,
       attack_body_cycles: attackBodyCycles
     };
-    const dirOutPath = path.resolve(`models/export/${bossId}_attack_dir_${dirSpec.code}.json`);
+    const dirOutPath = path.join(EXPORT_DIR, `${bossId}_attack_dir_${dirSpec.code}.json`);
     fs.writeFileSync(dirOutPath, JSON.stringify(dirDoc));
 
     if (dirSpec.code === 'S') {

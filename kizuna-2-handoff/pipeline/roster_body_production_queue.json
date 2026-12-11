@@ -115,9 +115,9 @@
       "calibration_tier": "CALIBRATION_CLASS_4_WEAK_BLACK_PIT_OUTLINE_REBUILD",
       "body_plan": "tall_horned_armoured_vessel_biped",
       "primary_instrument": "SOUL_NAIL_GREATSWORD + VOID_CLOAK",
-      "body_pipeline_status": "QUEUED_BEHIND_MOONHOWL_BODY_APPROVAL",
-      "gates_a_through_h_status": "AUDITED_FOR_BLACK_PIT_INTERIOR_RECOVERY",
-      "effect_status": "CANONICAL_PROVISIONAL",
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW_NEUTRAL_STUB",
+      "gates_a_through_h_status": "BODY_BUILT_FOR_COLD_REVIEW_EXCEL_SLOTS_TBD",
+      "effect_status": "EXCEL_SLOT_TBD",
       "proves": [
         "Repair vs full 3D rebuild from partial-coverage / dark-interior state",
         "Internal cloak, breastplate, horn crown, and soul-nail material recovery",
@@ -175,8 +175,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "ursine_heavy_biped",
       "primary_instrument": "WOODEN_HONEY_SPOON + HONEY_POTS",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 9,
@@ -196,8 +197,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "heavy_regal_penguin_biped",
       "primary_instrument": "BARREL_GREAT_MALLET",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 11,
@@ -206,8 +208,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "floating_scholar_with_orbiting_tomes",
       "primary_instrument": "GRAND_GRIMOIRE + QUILL_STAFF",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 12,
@@ -216,8 +219,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "colossal_stone_behemoth",
       "primary_instrument": "SEISMIC_BOULDER_FISTS +_TAIL",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 13,
@@ -226,8 +230,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "mechanized_artillery_colossus",
       "primary_instrument": "SHOULDER_MISSILE_PODS + RAIL_CANNON",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 14,
@@ -236,8 +241,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "celestial_floating_astromancer",
       "primary_instrument": "ASTROLABE_SPHERE + CONSTELLATION_LOOM",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 15,
@@ -246,8 +252,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "regal_simian_matriarch",
       "primary_instrument": "GOLDEN_BANANA_SCEPTRE",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 16,
@@ -256,8 +263,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "chronomancer_with_floating_clock_halo",
       "primary_instrument": "MINUTE_AND_HOUR_SPEAR_HANDS",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 17,
@@ -266,8 +274,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "winged_fae_caster",
       "primary_instrument": "CONFECTION_WAND + NUTCRACKER_SUMMONS",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 18,
@@ -276,8 +285,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "rooted_briar_elemental",
       "primary_instrument": "COILED_OAKEN_VINE_ARMS",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 19,
@@ -286,8 +296,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "submersible_abyssal_sea_leviathan",
       "primary_instrument": "ABYSSAL_ANCHOR + DORSAL_FIN + TENTACLES",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 20,
@@ -296,8 +307,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "agile_explorer_biped",
       "primary_instrument": "COILED_BULLWHIP + REVOLVER + SNAKE_JARS",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_6_ATTACKS_BUILT_A06_EXCEL_TBD"
     },
     {
       "queue_order": 21,
@@ -306,8 +318,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "armoured_keyblade_sentinel",
       "primary_instrument": "GIANT_KEYSWORD + CHEST_HEART_CORE",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 22,
@@ -316,8 +329,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "chained_duo_twin_pip",
       "primary_instrument": "ORBITAL_SPHERES + DUO_TETHER_CHAIN",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 23,
@@ -326,8 +340,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "chained_duo_twin_pop",
       "primary_instrument": "SHARD_ORBS + DUO_TETHER_CHAIN",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
+      "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+      "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
     },
     {
       "queue_order": 24,
@@ -336,8 +351,9 @@
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
       "body_plan": "armoured_boar_monarch",
       "primary_instrument": "ROYAL_BUTCHER_CLEAVER + IRON_TRUFFLE_POTS",
-      "body_pipeline_status": "QUEUED_SEQUENTIAL",
-      "effect_status": "CANONICAL_PROVISIONAL"
+      "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW_NEUTRAL_STUB",
+      "effect_status": "EXCEL_SLOT_TBD",
+      "gates_a_through_h_status": "BODY_BUILT_FOR_COLD_REVIEW_EXCEL_SLOTS_TBD"
     }
   ]
 }

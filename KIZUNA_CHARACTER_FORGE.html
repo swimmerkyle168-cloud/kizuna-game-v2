@@ -1,0 +1,3556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIZUNA Character Forge v3 — Modular 3D-to-ASCII Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-base: #04070d;
+      --bg-chrome: #080e1a;
+      --bg-rail: #060b14;
+      --bg-panel: #0d1627;
+      --bg-panel-hover: #122038;
+      --bg-input: #09101e;
+      --border: #17253d;
+      --border-strong: #263d63;
+      --text: #e6eef9;
+      --text-muted: #8298b8;
+      --text-dim: #546987;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --err: #fb7185;
+      --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Strict 3-Zone Top Bar */
+    .topbar {
+      height: 48px;
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      align-items: center;
+      gap: 24px;
+      padding: 0 16px;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.015em;
+      color: #f4f8ff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 11px;
+      color: #04070d;
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .nav-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+    .nav-tab.active {
+      color: #f0f9ff;
+      background: #101e36;
+      border-color: var(--border-strong);
+    }
+    .topbar-cta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #04101d;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--bg-panel-hover); }
+    .btn-secondary.active {
+      border-color: var(--accent);
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.12);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-danger:hover {
+      background: rgba(251, 113, 133, 0.24);
+      border-color: var(--err);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      height: calc(100vh - 48px);
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .view-panel { display: none; width: 100%; height: 100%; }
+    .view-panel.active { display: flex; }
+
+    /* Dual Viewport Stage (50/50 Balanced 3D Sculpt + Pro 2D ASCII Arena) */
+    .forge-stage {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg-base);
+    }
+    .dual-viewports {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    .viewport-pane {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-base);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-header {
+      height: 36px;
+      padding: 0 10px;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 4;
+    }
+    .pane-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pane-meta strong { color: var(--text); font-weight: 700; }
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pane-actions::-webkit-scrollbar { display: none; }
+    .cam-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .cam-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .cam-btn.active {
+      color: #f0f9ff;
+      border-color: var(--accent);
+      background: #10203a;
+    }
+    .cam-select {
+      width: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* CRITICAL 3D FRAMING FIX: Force WebGL canvas to fill 100% of #threeHost! */
+    #threeHost {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #050a14;
+    }
+    #threeHost canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Pro 2D ASCII Arena Pane — fills 100% of right pane cleanly */
+    #asciiHost {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #04070d;
+    }
+    #asciiCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Collapsible Bottom Turntable & Pose Dock */
+    .bottom-dock {
+      background: var(--bg-chrome);
+      border-top: 1px solid var(--border);
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 6;
+      flex-shrink: 0;
+    }
+    .bottom-dock.collapsed { display: none; }
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .dock-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-right: 3px;
+    }
+    .dir-btn, .pose-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dir-btn:hover, .pose-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .dir-btn.active, .pose-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #f0f9ff;
+    }
+    .dock-toggle-btn {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      z-index: 7;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: none;
+    }
+    .dock-toggle-btn.visible { display: block; }
+
+    /* =========================================================================
+       RIGHT VISUAL ICON-RAIL STUDIO EDITOR (58px Rail + 372px Studio Pane)
+       ========================================================================= */
+    .forge-editor {
+      width: 430px;
+      flex-shrink: 0;
+      display: flex;
+      background: var(--bg-chrome);
+      border-left: 1px solid var(--border);
+      min-height: 0;
+    }
+
+    .icon-rail {
+      width: 58px;
+      flex-shrink: 0;
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .icon-rail::-webkit-scrollbar { width: 4px; }
+    .icon-rail::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .rail-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+      flex-shrink: 0;
+    }
+    .rail-btn {
+      width: 100%;
+      min-height: 41px;
+      padding: 4px 2px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .rail-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+    .rail-btn.active {
+      color: #f0f9ff;
+      background: #10203a;
+      border-color: var(--accent);
+    }
+    .rail-btn.tuned::after {
+      content: "";
+      width: 14px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--gold);
+      margin-top: 1px;
+    }
+    .rail-btn.locked::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: var(--accent);
+    }
+    .rail-icon {
+      width: 15px;
+      height: 15px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .rail-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .editor-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* Front-and-Center Active Character Identity & Save Bar */
+    .char-bar {
+      padding: 9px 12px;
+      background: #0a1222;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .char-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .char-bar-name {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #f4f8ff;
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .char-bar-name:focus { border-color: var(--accent); }
+    .char-bar-role {
+      width: 96px;
+      flex-shrink: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 5px;
+      padding: 5px 6px;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .char-bar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .char-bar-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .save-state {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .save-state.dirty { color: var(--gold); }
+
+    /* Inline "+ New Character" Creator Drawer */
+    .new-drawer {
+      display: none;
+      padding: 10px 12px;
+      background: #0c172b;
+      border-bottom: 1px solid var(--border-strong);
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .new-drawer.open { display: flex; }
+
+    .editor-head {
+      padding: 10px 12px 9px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .editor-title-wrap { min-width: 0; }
+    .editor-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f4f8ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .editor-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .editor-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 11px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .editor-body::-webkit-scrollbar { width: 5px; }
+    .editor-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    /* Form Controls */
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label, .slider-head {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text);
+    }
+    .sub-heading {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2px;
+    }
+    .divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+    /* Visual Clickable Part & Preset Cards (Zero Pills, Zero Thick Left Stripes) */
+    .card-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .card-grid-1 { display: flex; flex-direction: column; gap: 6px; }
+    .visual-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 9px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.13s ease, background 0.13s ease;
+    }
+    .visual-card:hover { border-color: var(--accent); background: var(--bg-panel-hover); }
+    .visual-card.active {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .saved-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .saved-row .visual-card { flex: 1; min-width: 0; }
+    .vc-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #f0f6ff;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vc-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .vc-meta .src { color: var(--accent); font-weight: 700; }
+    .vc-meta .ok { color: var(--ok); font-weight: 700; }
+    .vc-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.32;
+    }
+    .vc-palette-strip {
+      display: flex;
+      height: 5px;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 3px;
+      width: 100%;
+    }
+    .vc-palette-strip span { flex: 1; }
+
+    /* Collapsible Fine-Tune Active Part Panel */
+    .tune-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tune-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .tune-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .tune-fields.hidden { display: none; }
+    .tint-row { display: flex; align-items: center; gap: 8px; }
+    .tint-row input[type="color"] {
+      width: 42px;
+      height: 26px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      padding: 1px;
+    }
+
+    .stance-grid, .palette-grid, .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .swatch-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+    .swatch-btn:hover { border-color: var(--accent); }
+    .swatch-btn.active {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .swatch-bars {
+      display: flex;
+      width: 100%;
+      height: 7px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .swatch-bars span { flex: 1; }
+    .swatch-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .color-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .color-item input[type="color"] {
+      width: 100%;
+      height: 26px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #0f203b;
+      border: 1px solid var(--accent);
+      color: #f0f9ff;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 40;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Full Views: Part Catalog & Pipeline Gates */
+    .full-page {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 24px 32px 48px;
+      background: var(--bg-base);
+    }
+    .page-header {
+      max-width: 1240px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header h1 { font-size: 20px; font-weight: 700; color: #f4f8ff; }
+    .page-header p { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .catalog-wrap, .gates-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .catalog-group-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .gate-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .metric-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .metric-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .metric-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 6px;
+      color: #f4f8ff;
+    }
+    .metric-value.ok { color: var(--ok); }
+    .metric-value.err { color: var(--err); }
+    .gate-list {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .gate-row {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .gate-row:last-child { border-bottom: none; }
+    .gate-status-pass { color: var(--ok); font-weight: 700; }
+    .gate-status-fail { color: var(--err); font-weight: 700; }
+    .gate-status-queued { color: var(--gold); font-weight: 700; }
+
+    .playbook-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .playbook-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .playbook-card h3 { font-size: 13px; font-weight: 700; color: #f4f8ff; }
+    .playbook-card p { font-size: 12px; color: var(--text-muted); line-height: 1.48; }
+
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 9px;
+    }
+    .queue-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .queue-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 1180px) {
+      .dual-viewports { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+      .forge-editor { width: 380px; }
+      .playbook-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">K4</div>
+      <span>KIZUNA Forge</span>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab" id="tabSandbox" type="button">Combat Sandbox</button>
+      <button class="nav-tab active" data-view="forge" type="button">Character Forge</button>
+      <button class="nav-tab" data-view="catalog" type="button">Part Catalog</button>
+      <button class="nav-tab" data-view="gates" type="button">Pipeline Gates</button>
+    </nav>
+    <div class="topbar-cta">
+      <button class="btn-primary" id="btnBakeAndTest" type="button">Bake &amp; Test in Arena</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- VIEW 1: CHARACTER FORGE -->
+    <section class="view-panel active" id="view-forge">
+      <div class="forge-stage">
+        <div class="dual-viewports">
+          <!-- LEFT: 3D SCULPT VIEWPORT (Full-Pane Framing Fixed) -->
+          <div class="viewport-pane">
+            <div class="pane-header">
+              <div class="pane-meta" id="meta3d"><strong>3D Rig</strong> · 0 meshes · 7 sockets</div>
+              <div class="pane-actions">
+                <button class="cam-btn active" id="btnShadingMode" type="button" title="Toggle Studio PBR / Sculpt Toon shading">Studio PBR</button>
+                <button class="cam-btn active" data-cam="front" type="button">Front</button>
+                <button class="cam-btn" data-cam="threeQuarter" type="button">3/4</button>
+                <button class="cam-btn" data-cam="side" type="button">Side</button>
+                <button class="cam-btn" data-cam="rear" type="button">Rear</button>
+              </div>
+            </div>
+            <div id="threeHost"></div>
+          </div>
+
+          <!-- RIGHT: PRO 2D CANVAS ASCII ARENA STAGE -->
+          <div class="viewport-pane">
+            <div class="pane-header">
+              <div class="pane-meta" id="metaAscii"><strong>Canvas2D 128×74</strong> · Dir S</div>
+              <div class="pane-actions">
+                <button class="cam-btn active" id="btnViewSingle" type="button" title="Single direction view">Single</button>
+                <button class="cam-btn" id="btnViewStrip" type="button" title="8-Direction 4x2 turnaround sheet">8-Dir</button>
+                <select class="cam-select" id="selAsciiZoom" title="2D ASCII Preview Zoom">
+                  <option value="fit" selected>Fit</option>
+                  <option value="1">1×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+                <button class="cam-btn active" id="btnGlow" type="button">Glow</button>
+                <button class="cam-btn active" id="btnFxOn" type="button" title="Toggle Companions, Tethers & Body Surface FX">FX</button>
+                <button class="cam-btn" id="btnSilhouette" type="button" title="Monochrome silhouette readability check">Silh</button>
+                <button class="cam-btn" id="btnScaleRuler" type="button" title="Show 64px KIZUNA Player reference ruler">Scale</button>
+                <button class="cam-btn" id="btnCombatPreview" type="button" title="Stress-test floor telegraph + projectile">Telegraph</button>
+              </div>
+            </div>
+            <div id="asciiHost">
+              <canvas id="asciiCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <button class="dock-toggle-btn" id="btnShowDock" type="button">Show Controls (H)</button>
+        <div class="bottom-dock" id="bottomDock">
+          <div class="dock-group">
+            <span class="dock-label">Direction</span>
+            <button class="dir-btn active" data-dir="S" type="button">S</button>
+            <button class="dir-btn" data-dir="SE" type="button">SE</button>
+            <button class="dir-btn" data-dir="E" type="button">E</button>
+            <button class="dir-btn" data-dir="NE" type="button">NE</button>
+            <button class="dir-btn" data-dir="N" type="button">N</button>
+            <button class="dir-btn" data-dir="NW" type="button">NW</button>
+            <button class="dir-btn" data-dir="W" type="button">W</button>
+            <button class="dir-btn" data-dir="SW" type="button">SW</button>
+          </div>
+
+          <div class="dock-group" id="poseButtons"></div>
+
+          <div class="dock-group">
+            <button class="btn-secondary" id="btnPlayPose" type="button">Play</button>
+            <button class="btn-secondary" id="btnSockets" type="button">Sockets</button>
+            <button class="btn-secondary" id="btnHideDock" type="button" title="Toggle Bottom Dock (H)">Hide</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT VISUAL ICON-RAIL STUDIO EDITOR -->
+      <aside class="forge-editor" aria-label="Modular Character Studio">
+        <nav class="icon-rail" id="iconRail" aria-label="Part Categories"></nav>
+        <div class="editor-pane">
+          <!-- FRONT-AND-CENTER ACTIVE CHARACTER IDENTITY & SAVE BAR -->
+          <div class="char-bar">
+            <div class="char-bar-row">
+              <input id="inpActiveName" class="char-bar-name" type="text" maxlength="72" placeholder="Character name..." />
+              <select id="selActiveRole" class="char-bar-role" aria-label="Character Class">
+                <option value="BOSS">Boss</option>
+                <option value="MINI_BOSS">Mini-Boss</option>
+                <option value="MOB">Mob</option>
+                <option value="NPC">NPC</option>
+              </select>
+            </div>
+            <div class="char-bar-actions">
+              <div class="char-bar-btns">
+                <button class="btn-secondary" id="btnNewChar" type="button">+ New</button>
+                <button class="btn-secondary active" id="btnSaveChar" type="button">Save</button>
+                <button class="btn-secondary" id="btnCopyChar" type="button">Copy</button>
+                <button class="btn-secondary" id="btnUndo" type="button" title="Undo (Ctrl+Z)" disabled>Undo</button>
+                <button class="btn-secondary" id="btnRedo" type="button" title="Redo (Ctrl+Y)" disabled>Redo</button>
+              </div>
+              <span class="save-state" id="lblSaveState">Saved</span>
+            </div>
+          </div>
+
+          <!-- INLINE "+ NEW CHARACTER" CREATOR DRAWER -->
+          <div class="new-drawer" id="newCharDrawer">
+            <div class="sub-heading">
+              <span>Create New Character</span>
+              <button class="cam-btn" id="btnCloseNewDrawer" type="button">Close</button>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="inpNewName">Name</label>
+                <input id="inpNewName" type="text" maxlength="72" placeholder="e.g. Ember Hound" />
+              </div>
+              <div class="field">
+                <label for="selNewRole">Role</label>
+                <select id="selNewRole">
+                  <option value="BOSS">Boss</option>
+                  <option value="MINI_BOSS">Mini-Boss</option>
+                  <option value="MOB" selected>Mob</option>
+                  <option value="NPC">NPC</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="selNewBase">Starting Base</label>
+              <select id="selNewBase">
+                <option value="blank_biped">Blank Biped Frame (Athletic)</option>
+                <option value="blank_quadruped">Blank Quadruped Wolf Frame (Moonhowl Rig)</option>
+                <option value="blank_mob">Blank Agile Mob Frame (5.4-Head)</option>
+                <option value="clone_current">Clone Current Character</option>
+              </select>
+            </div>
+            <button class="btn-primary" id="btnCreateNewConfirm" type="button" style="width:100%;">Create &amp; Load in Forge</button>
+          </div>
+
+          <div class="editor-head">
+            <div class="editor-title-wrap">
+              <div class="editor-title" id="editorTitle">Roster &amp; Presets</div>
+              <div class="editor-sub" id="editorSub">8 KIZUNA Boss Benchmarks · 2 Mob Starters</div>
+            </div>
+            <div style="display:flex;gap:4px;" id="editorHeadActions"></div>
+          </div>
+          <div class="editor-body" id="editorBody"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: FULL PART CATALOG -->
+    <section class="view-panel" id="view-catalog">
+      <div class="full-page">
+        <div class="page-header">
+          <div>
+            <h1>Modular Part &amp; FX Catalog</h1>
+            <p id="catalogSummary">Browse all benchmark-extracted 3D pieces &amp; companions across 14 slots. Click any piece to equip it live.</p>
+          </div>
+          <div style="width:280px;">
+            <input id="inpCatalogSearch" type="text" placeholder="Filter by part, boss source, or slot..." />
+          </div>
+        </div>
+        <div class="catalog-wrap" id="catalogWrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PIPELINE GATES & 25-BOSS QUEUE -->
+    <section class="view-panel" id="view-gates">
+      <div class="full-page">
+        <div class="page-header">
+          <div>
+            <h1>Pipeline v4 Quality Gates &amp; 25-Boss Queue</h1>
+            <p>Automated checks enforcing render layering, combat clutter caps, 14-slot modular contracts, and the full 25-boss Stage 2 roadmap.</p>
+          </div>
+          <button class="btn-secondary" id="btnRunAudit" type="button">Re-run Audit</button>
+        </div>
+        <div class="gates-wrap" id="gatesWrap">
+          <div style="color:var(--text-muted);">Loading Pipeline v4 audit report &amp; 25-boss queue...</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <input id="inpGlbFile" type="file" accept=".glb,.gltf" style="display:none;" />
+  <input id="inpRecipeFile" type="file" accept=".json" style="display:none;" />
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import {
+      ARCHETYPES,
+      STANCE_PRESETS,
+      PALETTE_PRESETS,
+      MODULAR_SLOT_ORDER,
+      MODULAR_PART_CATALOG,
+      POSE_PRESETS,
+      DEFAULT_PROPORTIONS,
+      DEFAULT_FORGE_RECIPES,
+      ENERGY_TYPES,
+      ENERGY_TETHER_ROUTES,
+      ENERGY_TETHER_STYLES,
+      BODY_OVERLAY_CATALOG,
+      BODY_OVERLAY_PASSES,
+      ASCII_RAMP_PRESETS,
+      DEFAULT_ENERGY_TETHER,
+      DEFAULT_BODY_OVERLAY,
+      DEFAULT_ASCII_STYLE,
+      applyAsciiStyleToPacked,
+      drawModularAmbientFloorGlow2D,
+      drawModularCharacterFx2D,
+      normalizeModularRecipe,
+      buildCharacterRigFromRecipe,
+      updateRigDynamicFx3D,
+      applyForgePose,
+      disposeRigResources,
+      bakeRecipeToCanvas2DPack,
+      createCameraForRig,
+      rasterizeRigToAscii128,
+      sampleRigSockets,
+      COLS,
+      ROWS,
+      DIRS_8_SPEC
+    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V3_6';
+
+    const SAVED_RECIPES_KEY = 'kizuna_forge_saved_recipes_v1';
+    const CUSTOM_FIXTURES_KEY = 'kizuna_custom_forge_fixtures_v1';
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const SLOT_META = {
+      head:       { label: 'Face',   full: 'Face & Mask',           icon: '<circle cx="12" cy="11" r="6"/><path d="M9 10h.01M15 10h.01M9.5 14a3.5 3.5 0 0 0 5 0"/>' },
+      hair:       { label: 'Hair',   full: 'Hair & Bangs',          icon: '<path d="M6 12a6 6 0 0 1 12 0c0 4-1 7-2 8M6 12c0 4 1 7 2 8M9 6c1 2 4 2 6 0"/>' },
+      headgear:   { label: 'Helm',   full: 'Crowns & Headgear',     icon: '<path d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9z"/>' },
+      collar:     { label: 'Collar', full: 'Neck & Collar',         icon: '<path d="M6 7l3 5 3-3 3 3 3-5v10H6z"/>' },
+      torso:      { label: 'Torso',  full: 'Torso & Bodice',        icon: '<path d="M7 5h10l2 5-3 2v7H8v-7L5 10z"/>' },
+      shoulders:  { label: 'Shldr',  full: 'Shoulders & Mantle',    icon: '<path d="M3 13c0-4 3-7 7-7h4c4 0 7 3 7 7l-3 2-3-3H9l-3 3z"/>' },
+      waist:      { label: 'Waist',  full: 'Waist, Belt & Sash',    icon: '<rect x="4" y="9" width="16" height="6" rx="2"/><rect x="10" y="8" width="4" height="8" rx="1"/>' },
+      legs:       { label: 'Legs',   full: 'Skirts, Pants & Paws',  icon: '<path d="M7 4h10l2 16h-5l-2-9-2 9H5z"/>' },
+      arms:       { label: 'Arms',   full: 'Arms & Forepaws',       icon: '<path d="M5 7l4-2 2 8-3 6-3-2 2-6zM19 7l-4-2-2 8 3 6 3-2-2-6z"/>' },
+      backProp:   { label: 'Wings',  full: 'Wings, Capes & Tails',  icon: '<path d="M12 12C9 6 4 4 2 7c0 5 4 8 8 10M12 12c3-6 8-8 10-5 0 5-4 8-8 10"/>' },
+      weaponR:    { label: 'Wep R',  full: 'Right Hand Weapon',     icon: '<path d="M18 4l2 2-9 9-3-3zM8 14l-4 4M11 17l-4-4"/>' },
+      weaponL:    { label: 'Wep L',  full: 'Off-Hand & Focus',      icon: '<circle cx="12" cy="12" r="5"/><path d="M4 12a8 8 0 0 1 16 0"/>' },
+      aura:       { label: 'Aura',   full: 'Floating Accents',      icon: '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/>' },
+      companions: { label: 'Orbit',  full: 'Orbiting Companions',   icon: '<ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-28 12 12)"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="17" r="2"/>' }
+    };
+
+    const RAIL_TABS = [
+      { id: 'presets', label: 'Roster', full: 'Roster & Boss Benchmarks', icon: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
+      { id: 'body',    label: 'Body',   full: 'Body, Archetype & Stance', icon: '<circle cx="12" cy="5" r="2.5"/><path d="M7 10h10M12 10v6m-4 5l4-5 4 5"/>' },
+      { sep: true },
+      ...MODULAR_SLOT_ORDER.filter((s) => s !== 'companions').map((s) => ({ id: s, ...SLOT_META[s], isSlot: true })),
+      { sep: true },
+      { id: 'companions', ...SLOT_META.companions, isSlot: true },
+      { id: 'tether',  label: 'Tether', full: 'Energy Tethering',         icon: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 16l4-5 2 2 4-5"/>' },
+      { id: 'bodyFx',  label: 'BodyFX', full: 'Body Surface Effects',     icon: '<path d="M12 2c2 4 6 6 6 11a6 6 0 1 1-12 0c0-3 2-5 3-7 0 2 1.5 3 3 3-1-2-1-4 0-7z"/>' },
+      { sep: true },
+      { id: 'colors',  label: 'Colors', full: 'Theme & Custom Colors',    icon: '<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="9" r="1"/><circle cx="15" cy="14" r="1"/>' },
+      { id: 'ascii',   label: 'ASCII',  full: '2D ASCII Render Style',    icon: '<path d="M4 7h16M4 12h10M4 17h14"/><circle cx="18" cy="12" r="2"/>' },
+      { id: 'export',  label: 'Export', full: 'Blender .GLB & Packs',     icon: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>' }
+    ];
+
+    const appState = {
+      recipe: normalizeModularRecipe(structuredClone(DEFAULT_FORGE_RECIPES[0])),
+      activeTab: 'presets',
+      slotSearch: '',
+      tuneExpanded: true,
+      shadingMode: 'pbr',
+      dirCode: 'S',
+      poseId: 'idle',
+      playing: false,
+      animPhase: 0,
+      fxTimeSec: 0,
+      glowOn: true,
+      fxOn: true,
+      silhouetteOn: false,
+      scaleRulerOn: false,
+      combatPreview: false,
+      asciiViewMode: 'single', // 'single' | 'strip'
+      asciiZoom: 'fit',
+      showSockets: false,
+      lockedSlots: new Set(),
+      dirty: false,
+      projectCharacters: [],
+      undoStack: [],
+      redoStack: [],
+      glbAttachment: null,
+      glbBone: 'head',
+      glbScale: 1.0,
+      glbOffsetY: 0.0,
+      rig: null,
+      latestPacked: null,
+      latestStyledPacked: null,
+      latestSockets: null,
+      latestBounds: null,
+      stripCacheKey: '',
+      stripCacheDirs: null
+    };
+
+    // -------------------------------------------------------------------------
+    // Undo / Redo & Dirty State Management
+    // -------------------------------------------------------------------------
+    function pushUndoSnapshot() {
+      appState.undoStack.push(structuredClone(appState.recipe));
+      if (appState.undoStack.length > 50) appState.undoStack.shift();
+      appState.redoStack.length = 0;
+      markDirty(true);
+      updateUndoButtons();
+    }
+
+    function updateUndoButtons() {
+      const btnU = document.getElementById('btnUndo');
+      const btnR = document.getElementById('btnRedo');
+      if (btnU) btnU.disabled = appState.undoStack.length === 0;
+      if (btnR) btnR.disabled = appState.redoStack.length === 0;
+    }
+
+    function markDirty(isDirty) {
+      appState.dirty = isDirty;
+      const lbl = document.getElementById('lblSaveState');
+      if (lbl) {
+        lbl.textContent = isDirty ? 'Unsaved' : 'Saved';
+        lbl.classList.toggle('dirty', isDirty);
+      }
+    }
+
+    function syncActiveCharBar() {
+      const nameInp = document.getElementById('inpActiveName');
+      const roleSel = document.getElementById('selActiveRole');
+      if (nameInp && document.activeElement !== nameInp) {
+        nameInp.value = appState.recipe.name || '';
+      }
+      if (roleSel) {
+        roleSel.value = appState.recipe.entityClass || 'BOSS';
+      }
+    }
+
+    function undoRecipe() {
+      if (!appState.undoStack.length) return;
+      appState.redoStack.push(structuredClone(appState.recipe));
+      appState.recipe = normalizeModularRecipe(appState.undoStack.pop());
+      updateUndoButtons();
+      syncActiveCharBar();
+      rebuildRig();
+      renderIconRail();
+      renderEditorPane();
+      showToast('Undid last change');
+    }
+
+    function redoRecipe() {
+      if (!appState.redoStack.length) return;
+      appState.undoStack.push(structuredClone(appState.recipe));
+      appState.recipe = normalizeModularRecipe(appState.redoStack.pop());
+      updateUndoButtons();
+      syncActiveCharBar();
+      rebuildRig();
+      renderIconRail();
+      renderEditorPane();
+      showToast('Redid change');
+    }
+
+    // -------------------------------------------------------------------------
+    // Toast Helper
+    // -------------------------------------------------------------------------
+    let toastTimer = 0;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // -------------------------------------------------------------------------
+    // Three.js 3D Viewport (Framing Fixed + Quadruped Aware + Live Dynamic FX)
+    // -------------------------------------------------------------------------
+    const threeHost = document.getElementById('threeHost');
+    const isSoftwareGl = (() => {
+      const probe = document.createElement('canvas').getContext('webgl2');
+      if (!probe) return true;
+      const ext = probe.getExtension('WEBGL_debug_renderer_info');
+      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : probe.RENDERER;
+      const gpu = String(probe.getParameter(param) || '');
+      probe.getExtension('WEBGL_lose_context')?.loseContext();
+      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render|Warp/i.test(gpu);
+    })();
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#050a14');
+    scene.fog = new THREE.FogExp2('#050a14', 0.042);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.94;
+    threeHost.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
+    scene.add(new THREE.HemisphereLight('#b8d4f4', '#0e1628', 0.50));
+    const keyLight = new THREE.DirectionalLight('#fff4e4', 1.25);
+    keyLight.position.set(2.8, 4.6, 3.8);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight('#93c5fd', 0.38);
+    fillLight.position.set(-3.4, 2.2, 2.6);
+    scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight('#38bdf8', 0.72);
+    rimLight.position.set(-2.6, 2.8, -3.4);
+    scene.add(rimLight);
+
+    const toonGradientMap = (() => {
+      const data = new Uint8Array([46, 108, 186, 255]);
+      const tex = new THREE.DataTexture(data, 4, 1, THREE.RedFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    })();
+
+    const floorGrid = new THREE.GridHelper(5.6, 18, '#1f3659', '#0d182b');
+    scene.add(floorGrid);
+
+    const contactShadowTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+      g.addColorStop(0, 'rgba(0,0,0,0.62)');
+      g.addColorStop(0.55, 'rgba(0,0,0,0.24)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    })();
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.7, 1.7),
+      new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false })
+    );
+    contactShadow.rotation.x = -Math.PI * 0.5;
+    contactShadow.position.y = 0.002;
+    scene.add(contactShadow);
+
+    const floorRingGeo = new THREE.RingGeometry(0.48, 0.515, 40);
+    floorRingGeo.rotateX(-Math.PI * 0.5);
+    const floorRing = new THREE.Mesh(
+      floorRingGeo,
+      new THREE.MeshBasicMaterial({ color: '#eab308', transparent: true, opacity: 0.44, depthWrite: false })
+    );
+    floorRing.position.y = 0.006;
+    scene.add(floorRing);
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
+    camera.position.set(0.0, 1.62, 4.75);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !isSoftwareGl;
+    controls.dampingFactor = 0.08;
+    controls.target.set(0, 1.15, 0);
+    controls.minDistance = 1.9;
+    controls.maxDistance = 9.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    const rigMount = new THREE.Group();
+    scene.add(rigMount);
+
+    let camLerpTarget = null;
+    function getCamPresetsForRig() {
+      const isQuad = Boolean(appState.rig?.isQuadruped);
+      const tgtY = isQuad ? 0.78 : 1.14;
+      const dist = isQuad ? 4.25 : 4.75;
+      return {
+        front:        { pos: new THREE.Vector3(0.0, tgtY + 0.46, dist), tgt: new THREE.Vector3(0, tgtY, 0) },
+        threeQuarter: { pos: new THREE.Vector3(dist * 0.58, tgtY + 0.62, dist * 0.78), tgt: new THREE.Vector3(0, tgtY, 0) },
+        side:         { pos: new THREE.Vector3(dist * 0.96, tgtY + 0.36, 0.05), tgt: new THREE.Vector3(0, tgtY, 0) },
+        rear:         { pos: new THREE.Vector3(0.0, tgtY + 0.50, -dist), tgt: new THREE.Vector3(0, tgtY, 0) }
+      };
+    }
+
+    let renderBusy = false;
+    let renderDirty = false;
+
+    function afterDraw(cb) {
+      const glCtx = renderer.getContext();
+      const sync = glCtx.fenceSync ? glCtx.fenceSync(glCtx.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+      if (!sync) { setTimeout(cb, 80); return; }
+      glCtx.flush();
+      const poll = () => {
+        const st = glCtx.getSyncParameter(sync, glCtx.SYNC_STATUS);
+        if (st === glCtx.UNSIGNALED) setTimeout(poll, 5);
+        else { glCtx.deleteSync(sync); setTimeout(cb, 80); }
+      };
+      setTimeout(poll, 5);
+    }
+
+    function requestRender() {
+      if (renderBusy) { renderDirty = true; return; }
+      renderBusy = true;
+      requestAnimationFrame(() => {
+        renderDirty = false;
+        let keepAnimating = false;
+        if (camLerpTarget) {
+          camera.position.lerp(camLerpTarget.pos, isSoftwareGl ? 1.0 : 0.16);
+          controls.target.lerp(camLerpTarget.tgt, isSoftwareGl ? 1.0 : 0.16);
+          if (camera.position.distanceTo(camLerpTarget.pos) < 0.015) {
+            camera.position.copy(camLerpTarget.pos);
+            controls.target.copy(camLerpTarget.tgt);
+            camLerpTarget = null;
+          } else {
+            keepAnimating = true;
+          }
+        }
+        const damped = controls.update();
+        if (damped && !isSoftwareGl) keepAnimating = true;
+        renderer.render(scene, camera);
+
+        const done = () => {
+          renderBusy = false;
+          if (renderDirty || keepAnimating) requestRender();
+        };
+        if (isSoftwareGl) afterDraw(done);
+        else done();
+      });
+    }
+
+    controls.addEventListener('start', () => { camLerpTarget = null; });
+    controls.addEventListener('change', requestRender);
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      showToast('WebGL context paused — restoring viewport...');
+    });
+    renderer.domElement.addEventListener('webglcontextrestored', () => requestRender());
+
+    function resizeThree() {
+      const w = Math.max(120, threeHost.clientWidth);
+      const h = Math.max(120, threeHost.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      requestRender();
+    }
+    new ResizeObserver(resizeThree).observe(threeHost);
+
+    // Responsive 2D ASCII Canvas Sizing
+    const asciiHost = document.getElementById('asciiHost');
+    const asciiCanvas = document.getElementById('asciiCanvas');
+    function resizeAsciiCanvas() {
+      const w = Math.max(200, Math.floor(asciiHost.clientWidth));
+      const h = Math.max(200, Math.floor(asciiHost.clientHeight));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      asciiCanvas.width = Math.round(w * dpr);
+      asciiCanvas.height = Math.round(h * dpr);
+      asciiCanvas._cssW = w;
+      asciiCanvas._cssH = h;
+      asciiCanvas._dpr = dpr;
+      drawAsciiCanvas();
+    }
+    new ResizeObserver(resizeAsciiCanvas).observe(asciiHost);
+
+    // -------------------------------------------------------------------------
+    // Color-True 3D Material Upgrader
+    // -------------------------------------------------------------------------
+    // 4-stop Sandbox wing_flame thermal gradient (#fffcd0 core -> #ffd446 gold -> #ff7620 orange -> #e42a16 crimson tips)
+    function applyFlameThermalVertexColors(geo, isBrightCore) {
+      if (!geo || !geo.attributes?.position) return false;
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      if (!bb) return false;
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const minX = bb.min.x, maxX = bb.max.x;
+      const minY = bb.min.y, maxY = bb.max.y;
+      const spanX = Math.max(0.001, maxX - minX);
+      const spanY = Math.max(0.001, maxY - minY);
+      const stops = isBrightCore
+        ? [
+            new THREE.Color('#fffcd0'),
+            new THREE.Color('#ffd446'),
+            new THREE.Color('#ff8a28'),
+            new THREE.Color('#f03e1a')
+          ]
+        : [
+            new THREE.Color('#fff4b8'),
+            new THREE.Color('#ffd446'),
+            new THREE.Color('#ff7620'),
+            new THREE.Color('#e42a16')
+          ];
+      const tmp = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const vz = pos.getZ(i);
+        const ny = Math.max(0, Math.min(1, (vy - minY) / spanY));
+        const nx = Math.max(0, Math.min(1, Math.abs(vx - (minX + maxX) * 0.5) / (spanX * 0.52)));
+        const ripple = Math.sin(vx * 9.5 + vy * 7.2 + vz * 5.0) * 0.08;
+        const heat = Math.max(0, Math.min(1, ny * 0.58 + nx * 0.48 + ripple));
+        const seg = heat * 3;
+        const idx = Math.min(2, Math.floor(seg));
+        const frac = seg - idx;
+        tmp.copy(stops[idx]).lerp(stops[idx + 1], frac);
+        colors[i * 3] = tmp.r;
+        colors[i * 3 + 1] = tmp.g;
+        colors[i * 3 + 2] = tmp.b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      return true;
+    }
+
+    function applyViewportMaterials(rig) {
+      const useToon = appState.shadingMode === 'toon';
+      rig.rootGroup.traverse((obj) => {
+        if (!obj.isMesh || !obj.userData?.baseRgb || obj.name.startsWith('marker_') || obj.userData?.isDynamicFx) return;
+        const [r, g, b] = obj.userData.baseRgb;
+        const col = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+        const bank = obj.userData.bank;
+        const isMetal = bank === 'metal' || bank === 'gold';
+        const isArmor = bank === 'armor' || bank === 'chitin';
+        const isFlame = bank === 'flame';
+        const isGlow = Boolean(obj.userData.emissive) || bank === 'glow' || isFlame;
+
+        let useVtxFlame = false;
+        if (isFlame && obj.geometry) {
+          const isBrightCore = (r + g + b) > 540;
+          useVtxFlame = applyFlameThermalVertexColors(obj.geometry, isBrightCore);
+        }
+
+        const oldMat = obj.material;
+        if (useVtxFlame) {
+          obj.material = new THREE.MeshStandardMaterial({
+            color: new THREE.Color('#ffffff'),
+            vertexColors: true,
+            roughness: 0.24,
+            metalness: 0.02,
+            emissive: new THREE.Color('#ff5a16'),
+            emissiveIntensity: 0.42,
+            side: THREE.DoubleSide
+          });
+        } else if (useToon) {
+          obj.material = new THREE.MeshToonMaterial({
+            color: col,
+            gradientMap: toonGradientMap,
+            emissive: isGlow ? col : new THREE.Color('#000000'),
+            emissiveIntensity: isGlow ? 0.52 : 0,
+            side: THREE.DoubleSide
+          });
+        } else {
+          obj.material = new THREE.MeshStandardMaterial({
+            color: col,
+            roughness: isGlow ? 0.28 : (isMetal ? 0.24 : (isArmor ? 0.42 : 0.72)),
+            metalness: isMetal ? 0.78 : (isArmor ? 0.28 : 0.06),
+            envMapIntensity: isMetal ? 0.85 : (isArmor ? 0.48 : 0.28),
+            emissive: isGlow ? col : new THREE.Color('#000000'),
+            emissiveIntensity: isGlow ? 0.58 : 0,
+            side: THREE.DoubleSide
+          });
+        }
+        oldMat?.dispose?.();
+      });
+    }
+
+    function buildSocketMarkers(rig) {
+      const geo = new THREE.SphereGeometry(0.042, 8, 6);
+      const mat = new THREE.MeshBasicMaterial({ color: '#fbbf24' });
+      for (const [name, obj] of Object.entries(rig.sockets)) {
+        const m = new THREE.Mesh(geo, mat);
+        m.name = `marker_${name}`;
+        m.visible = appState.showSockets;
+        obj.add(m);
+      }
+    }
+
+    function setSocketMarkersVisible(visible) {
+      if (!appState.rig) return;
+      for (const obj of Object.values(appState.rig.sockets)) {
+        obj.children.forEach((ch) => {
+          if (ch.name?.startsWith('marker_')) ch.visible = visible;
+        });
+      }
+    }
+
+    function rebuildRig(autoFrameIfArchetypeChanged = false) {
+      const prevQuad = Boolean(appState.rig?.isQuadruped);
+      if (appState.rig) {
+        rigMount.remove(appState.rig.rootGroup);
+        disposeRigResources(appState.rig);
+      }
+      const attachments = appState.glbAttachment
+        ? [{ ...appState.glbAttachment, boneName: appState.glbBone, scale: appState.glbScale, offsetY: appState.glbOffsetY }]
+        : [];
+      const rig = buildCharacterRigFromRecipe(appState.recipe, attachments);
+      applyViewportMaterials(rig);
+      buildSocketMarkers(rig);
+      setSocketMarkersVisible(appState.showSockets);
+      rigMount.add(rig.rootGroup);
+      appState.rig = rig;
+      appState.stripCacheKey = '';
+
+      if (autoFrameIfArchetypeChanged && prevQuad !== Boolean(rig.isQuadruped)) {
+        const p = getCamPresetsForRig().front;
+        camLerpTarget = { pos: p.pos.clone(), tgt: p.tgt.clone() };
+      }
+
+      floorRing.material.color.set(rig.materials.accentHex || '#38bdf8');
+      updatePoseAndAscii(true);
+    }
+
+    function rasterizeCurrentPose(dirCode) {
+      const rig = appState.rig;
+      const dirObj = DIRS_8_SPEC.find((d) => d.code === dirCode) || DIRS_8_SPEC[0];
+      rig.rootGroup.rotation.y = dirObj.yaw;
+
+      setSocketMarkersVisible(false);
+      const prevDynVis = rig.dynamicFxGroup ? rig.dynamicFxGroup.visible : true;
+      if (rig.dynamicFxGroup) rig.dynamicFxGroup.visible = false;
+
+      const orthoCam = createCameraForRig(rig.camSpec || rig.archetype.camSpec);
+      const fireBounce = (appState.recipe.parts.backProp === 'lina_demon_flame_wings' || appState.recipe.parts.hair === 'lina_living_flame') ? 0.55 : 0.0;
+      const { packed, bounds } = rasterizeRigToAscii128(rig.rootGroup, orthoCam, {
+        cols: COLS,
+        rows: ROWS,
+        flamePhase: appState.animPhase * 6.0,
+        fireBounce
+      });
+      const sockets = sampleRigSockets(rig, orthoCam, { cols: COLS, rows: ROWS });
+
+      if (rig.dynamicFxGroup) rig.dynamicFxGroup.visible = appState.fxOn && prevDynVis;
+      setSocketMarkersVisible(appState.showSockets);
+
+      const styled = applyAsciiStyleToPacked(packed, appState.recipe.asciiStyle);
+      return { packed, styled, bounds, sockets };
+    }
+
+    function updatePoseAndAscii(forceReraster = true) {
+      const rig = appState.rig;
+      if (!rig) return;
+
+      applyForgePose(rig, appState.poseId, appState.animPhase);
+      if (rig.dynamicFxGroup) {
+        rig.dynamicFxGroup.visible = appState.fxOn;
+        if (appState.fxOn) updateRigDynamicFx3D(rig, appState.fxTimeSec);
+      }
+
+      if (forceReraster || !appState.latestPacked) {
+        if (appState.asciiViewMode === 'strip') {
+          const stripKey = `${appState.recipe.id}_${appState.poseId}_${Math.round(appState.animPhase * 20)}_${JSON.stringify(appState.recipe.asciiStyle)}`;
+          if (appState.stripCacheKey !== stripKey || !appState.stripCacheDirs) {
+            const dirs = [];
+            for (const d of DIRS_8_SPEC) {
+              const res = rasterizeCurrentPose(d.code);
+              dirs.push({ code: d.code, ...res });
+            }
+            appState.stripCacheDirs = dirs;
+            appState.stripCacheKey = stripKey;
+          }
+          const activeDir = appState.stripCacheDirs.find((x) => x.code === appState.dirCode) || appState.stripCacheDirs[0];
+          appState.latestPacked = activeDir.packed;
+          appState.latestStyledPacked = activeDir.styled;
+          appState.latestSockets = activeDir.sockets;
+          appState.latestBounds = activeDir.bounds;
+          const dirObj = DIRS_8_SPEC.find((d) => d.code === appState.dirCode) || DIRS_8_SPEC[0];
+          rig.rootGroup.rotation.y = dirObj.yaw;
+        } else {
+          const res = rasterizeCurrentPose(appState.dirCode);
+          appState.latestPacked = res.packed;
+          appState.latestStyledPacked = res.styled;
+          appState.latestSockets = res.sockets;
+          appState.latestBounds = res.bounds;
+        }
+      }
+
+      let meshParts = 0;
+      rig.rootGroup.traverse((o) => {
+        if (o.isMesh && !o.name.startsWith('marker_') && !o.userData?.isDynamicFx) meshParts++;
+      });
+      const sockCount = Object.keys(rig.sockets).length;
+      const visRows = Math.max(1, (appState.latestBounds.maxRow - appState.latestBounds.minRow) + 1);
+
+      document.getElementById('meta3d').innerHTML =
+        `<strong>3D Rig</strong> · ${meshParts} meshes · ${sockCount} sockets · ${escHtml(rig.archetype.label)}`;
+      document.getElementById('metaAscii').innerHTML = appState.asciiViewMode === 'strip'
+        ? `<strong>8-Dir Turnaround</strong> · 128×74 · ${appState.latestPacked.occupied} cells`
+        : `<strong>Canvas2D 128×74</strong> · Dir ${appState.dirCode} · ${appState.latestPacked.occupied} cells · ${visRows} rows`;
+
+      drawAsciiCanvas();
+      requestRender();
+    }
+
+    // -------------------------------------------------------------------------
+    // Pro 2D Canvas ASCII Arena Renderer (Full-Pane + 2-Pass FX + 8-Dir Strip)
+    // -------------------------------------------------------------------------
+    function buildFxSpecForCurrentRecipe() {
+      return {
+        companions: appState.recipe.parts?.companions || 'none',
+        companionEnergyType: appState.recipe.energyTether?.energyType || 'match_glow',
+        energyTether: appState.recipe.energyTether || DEFAULT_ENERGY_TETHER,
+        bodyOverlayFx: appState.recipe.bodyOverlayFx || DEFAULT_BODY_OVERLAY,
+        glowHex: appState.rig?.materials?.glowHex || '#38bdf8'
+      };
+    }
+
+    function renderSingleAsciiUnit(ctx, packed, sockets, bounds, rect, opts = {}) {
+      const { x, y, w, h } = rect;
+      const accentHex = appState.rig?.materials?.accentHex || '#38bdf8';
+      const glowHex = appState.rig?.materials?.glowHex || '#38bdf8';
+
+      // Fit 128x74 grid nicely inside target rect with optional user zoom
+      const baseCellW = w / (packed.cols * 1.12);
+      const baseCellH = h / (packed.rows * 1.16);
+      const aspectRatio = 1.56; // crisp JetBrains Mono glyph aspect
+      let cellW = Math.min(baseCellW, baseCellH / aspectRatio);
+      const zoomMul = opts.zoomMul || 1;
+      cellW *= zoomMul;
+      const cellH = cellW * aspectRatio;
+
+      const ox = Math.round(x + (w - packed.cols * cellW) * 0.5);
+      const oy = Math.round(y + (h - packed.rows * cellH) * 0.52);
+
+      const gCell = sockets?.GROUND_ANCHOR?.cell || [64, 68];
+      const gx = ox + gCell[0] * cellW;
+      const gy = oy + gCell[1] * cellH;
+      const visRows = Math.max(12, ((bounds?.maxRow ?? 66) - (bounds?.minRow ?? 10)) + 1);
+      const visCols = Math.max(16, ((bounds?.maxCol ?? 96) - (bounds?.minCol ?? 32)) + 1);
+      const bodyH = visRows * cellH;
+      const bodyW = visCols * cellW;
+      const scaleMul = Math.max(0.35, bodyH / 230);
+
+      const socketsPx = {};
+      if (sockets) {
+        for (const [k, info] of Object.entries(sockets)) {
+          if (info?.cell) socketsPx[k] = [ox + info.cell[0] * cellW, oy + info.cell[1] * cellH];
+        }
+      }
+      const geom = {
+        centerX: gx,
+        groundY: gy,
+        bodyH,
+        bodyW,
+        scaleMul,
+        socketsPx
+      };
+      const fxSpec = buildFxSpecForCurrentRecipe();
+
+      // Layer 2: Ground Telegraph OR Combat Sandbox 1:1 Ambient Floor Glow
+      if (opts.telegraph && !opts.isMini) {
+        const rx = Math.max(96, bodyW * 0.72);
+        const ry = rx * 0.34;
+        ctx.save();
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const fillP = 0.35 + 0.65 * ((appState.fxTimeSec * 0.65) % 1);
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, rx * fillP, ry * fillP, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      } else if (appState.fxOn && !appState.silhouetteOn) {
+        drawModularAmbientFloorGlow2D(ctx, fxSpec, geom, appState.fxTimeSec, { glowOn: appState.glowOn });
+      } else {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, Math.max(24, bodyW * 0.32), Math.max(8, bodyW * 0.10), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 5: REAR FX Pass (Behind ASCII Sprite — Lina's Rear Dragon Coils, Rear Body Overlay)
+      if (appState.fxOn && !appState.silhouetteOn) {
+        drawModularCharacterFx2D(ctx, fxSpec, geom, 'REAR', appState.fxTimeSec, { glowOn: appState.glowOn });
+      }
+
+      // Layer 6: Physical Volumetric ASCII Body (Razor-sharp 1:1 Combat Sandbox clarity — zero muddy glyph blur)
+      ctx.save();
+      const fontSize = Math.max(4, Math.round(cellH * 1.08));
+      ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      let ciPtr = 0;
+      const gStr = packed.g;
+      const palette = packed.p;
+      const ci = packed.ci;
+      for (let r = 0; r < packed.rows; r++) {
+        const py = oy + (r + 0.5) * cellH;
+        const rowOff = r * packed.cols;
+        for (let c = 0; c < packed.cols; c++) {
+          const ch = gStr[rowOff + c];
+          if (ch === ' ') continue;
+          const colHex = palette[ci[ciPtr++]] || '#e2e8f0';
+          ctx.fillStyle = appState.silhouetteOn ? '#e2e8f0' : colHex;
+          ctx.fillText(appState.silhouetteOn ? '█' : ch, ox + (c + 0.5) * cellW, py);
+        }
+      }
+      ctx.restore();
+
+      // Layer 7: FRONT FX Pass (In Front of ASCII Sprite — Dragon Heads, Energy Tethers, Surface Overlays)
+      if (appState.fxOn && !appState.silhouetteOn) {
+        drawModularCharacterFx2D(ctx, fxSpec, geom, 'FRONT', appState.fxTimeSec, { glowOn: appState.glowOn });
+      }
+
+      // Layer 13: Combat Telegraph Stress-Test Projectile from WEAPON_TIP_R
+      if (opts.telegraph && !opts.isMini && socketsPx.WEAPON_TIP_R) {
+        const [sx, sy] = socketsPx.WEAPON_TIP_R;
+        const prog = (appState.fxTimeSec * 0.9) % 1;
+        ctx.save();
+        if (appState.glowOn) { ctx.shadowColor = glowHex; ctx.shadowBlur = 10; }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(15 * scaleMul)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('==✦>>>', sx + prog * 150 * scaleMul, sy + prog * 14 * scaleMul);
+        ctx.restore();
+      }
+
+      // Layer 16: Optional 64px KIZUNA Player Scale Ruler (Real Arena Comparison)
+      if (appState.scaleRulerOn && !opts.isMini) {
+        const playerH = Math.max(44, bodyH * (appState.recipe.entityClass === 'MOB' ? 0.72 : 0.42));
+        const px = gx - Math.max(85, bodyW * 0.62);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+        ctx.lineWidth = 1.4;
+        // Player stylized silhouette (head + torso + stance)
+        const headR = playerH * 0.12;
+        ctx.beginPath();
+        ctx.arc(px, gy - playerH + headR, headR, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(px, gy - playerH + headR * 2);
+        ctx.lineTo(px - headR * 1.4, gy - playerH * 0.36);
+        ctx.lineTo(px + headR * 1.4, gy - playerH * 0.36);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(px - headR * 0.7, gy - playerH * 0.36);
+        ctx.lineTo(px - headR * 0.9, gy);
+        ctx.moveTo(px + headR * 0.7, gy - playerH * 0.36);
+        ctx.lineTo(px + headR * 0.9, gy);
+        ctx.stroke();
+
+        // Dimension tick bar
+        ctx.strokeStyle = 'rgba(130, 152, 184, 0.55)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px - 22, gy - playerH);
+        ctx.lineTo(gx + bodyW * 0.48, gy - playerH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('PLAYER (64px)', px, gy + 14);
+        ctx.restore();
+      }
+
+      // Layer 16b: Socket Anchor Overlay
+      if (appState.showSockets && !opts.isMini && socketsPx) {
+        ctx.save();
+        ctx.font = '700 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        for (const [name, [sx, sy]] of Object.entries(socketsPx)) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(name.replace(/_/g, ' '), sx + 6, sy);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawAsciiCanvas() {
+      const ctx = asciiCanvas.getContext('2d');
+      const W = asciiCanvas._cssW || asciiCanvas.clientWidth || 480;
+      const H = asciiCanvas._cssH || asciiCanvas.clientHeight || 440;
+      const dpr = asciiCanvas._dpr || 1;
+      if (!W || !H) return;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const palId = appState.recipe?.palettePreset || '';
+      const ARENA_THEMES = {
+        crimson_pyre: ['#090507', '#1d0d10'],
+        glacial_empress: ['#040914', '#0d1e36'],
+        bloodmoon_astral: ['#050814', '#111a33'],
+        phantom_jester: ['#0c0512', '#1f0e2c'],
+        ronin_steel: ['#05080f', '#101a28'],
+        emperor_brass: ['#050a10', '#0e1d2a'],
+        grand_opera: ['#0a060b', '#1d1222'],
+        hive_sovereign: ['#0b0804', '#21180b']
+      };
+      const [bgHex, gridHex] = ARENA_THEMES[palId] || ['#04070d', '#0b1628'];
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle arena tactical grid
+      ctx.strokeStyle = gridHex;
+      ctx.lineWidth = 1;
+      for (let gx = 28; gx < W; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 28; gy < H; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      if (appState.asciiViewMode === 'strip' && appState.stripCacheDirs) {
+        const cols = 4;
+        const rows = 2;
+        const pad = 10;
+        const tileW = (W - pad * (cols + 1)) / cols;
+        const tileH = (H - pad * (rows + 1)) / rows;
+        appState.stripCacheDirs.forEach((d, idx) => {
+          const c = idx % cols;
+          const r = Math.floor(idx / cols);
+          const tx = pad + c * (tileW + pad);
+          const ty = pad + r * (tileH + pad);
+          ctx.fillStyle = '#070e1b';
+          ctx.strokeStyle = d.code === appState.dirCode ? '#38bdf8' : '#17253d';
+          ctx.lineWidth = d.code === appState.dirCode ? 1.5 : 1;
+          ctx.fillRect(tx, ty, tileW, tileH);
+          ctx.strokeRect(tx, ty, tileW, tileH);
+
+          renderSingleAsciiUnit(ctx, d.styled, d.sockets, d.bounds, {
+            x: tx + 2, y: ty + 14, w: tileW - 4, h: tileH - 18
+          }, { isMini: true, zoomMul: 1 });
+
+          ctx.fillStyle = d.code === appState.dirCode ? '#38bdf8' : '#8298b8';
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(d.code, tx + 7, ty + 13);
+        });
+      } else if (appState.latestStyledPacked) {
+        const zoomMul = appState.asciiZoom === 'fit' ? 1.0 : Number(appState.asciiZoom || 1);
+        renderSingleAsciiUnit(
+          ctx,
+          appState.latestStyledPacked,
+          appState.latestSockets,
+          appState.latestBounds,
+          { x: 0, y: 0, w: W, h: H },
+          { isMini: false, zoomMul, telegraph: appState.combatPreview }
+        );
+      }
+
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // Unified Smooth Playback & Live FX Loop
+    // -------------------------------------------------------------------------
+    let lastTickTs = 0;
+    let lastPoseRasterAt = 0;
+    function mainAnimLoop(ts) {
+      if (!lastTickTs) lastTickTs = ts;
+      const dt = Math.min(0.06, (ts - lastTickTs) / 1000);
+      lastTickTs = ts;
+
+      const hasLiveFx = appState.fxOn && (
+        (appState.recipe.parts?.companions && appState.recipe.parts.companions !== 'none') ||
+        (appState.recipe.energyTether?.route && appState.recipe.energyTether.route !== 'none') ||
+        (appState.recipe.bodyOverlayFx?.type && appState.recipe.bodyOverlayFx.type !== 'none')
+      );
+
+      if (appState.playing || appState.combatPreview || hasLiveFx) {
+        appState.fxTimeSec += dt;
+        if (appState.playing) {
+          appState.animPhase = (appState.animPhase + dt * 0.36) % 1;
+        }
+
+        const rig = appState.rig;
+        if (rig) {
+          if (appState.playing && ts - lastPoseRasterAt > (isSoftwareGl ? 180 : 65)) {
+            lastPoseRasterAt = ts;
+            updatePoseAndAscii(true);
+          } else {
+            if (rig.dynamicFxGroup && appState.fxOn) {
+              updateRigDynamicFx3D(rig, appState.fxTimeSec);
+              if (!isSoftwareGl || ts - lastPoseRasterAt > 220) {
+                if (isSoftwareGl) lastPoseRasterAt = ts;
+                requestRender();
+              }
+            }
+            drawAsciiCanvas();
+          }
+        }
+      }
+
+      if (isSoftwareGl) setTimeout(() => requestAnimationFrame(mainAnimLoop), 95);
+      else requestAnimationFrame(mainAnimLoop);
+    }
+
+    // -------------------------------------------------------------------------
+    // Dual Persistence (Project Files via /api/forge/characters + localStorage)
+    // -------------------------------------------------------------------------
+    function getSavedRecipesLocal() {
+      try {
+        const raw = localStorage.getItem(SAVED_RECIPES_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.map((r) => normalizeModularRecipe(r)) : [];
+      } catch (_e) { return []; }
+    }
+
+    function saveRecipeToLocal(recipe) {
+      const clean = normalizeModularRecipe(recipe);
+      const list = getSavedRecipesLocal().filter((r) => r.id !== clean.id);
+      list.unshift(structuredClone(clean));
+      localStorage.setItem(SAVED_RECIPES_KEY, JSON.stringify(list.slice(0, 32)));
+    }
+
+    function deleteRecipeFromLocal(id) {
+      const list = getSavedRecipesLocal().filter((r) => r.id !== id);
+      localStorage.setItem(SAVED_RECIPES_KEY, JSON.stringify(list));
+    }
+
+    function saveBakedFixtureForSandbox(pack) {
+      let existing = [];
+      try {
+        const raw = localStorage.getItem(CUSTOM_FIXTURES_KEY);
+        existing = raw ? JSON.parse(raw) : [];
+      } catch (_e) { existing = []; }
+      if (!Array.isArray(existing)) existing = [];
+      const filtered = existing.filter((f) => f.id !== pack.id);
+      filtered.unshift(pack);
+      localStorage.setItem(CUSTOM_FIXTURES_KEY, JSON.stringify(filtered.slice(0, 8)));
+    }
+
+    function slugId(name) {
+      const s = String(name || 'custom').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 52);
+      return `forge_${s || 'character'}`;
+    }
+
+    function requestJson(url, { method = 'GET', body = null, timeoutMs = 20000 } = {}) {
+      if (typeof XMLHttpRequest !== 'undefined') {
+        return new Promise((resolve) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open(method, url, true);
+          xhr.timeout = timeoutMs;
+          xhr.responseType = 'json';
+          xhr.setRequestHeader('Accept', 'application/json');
+          if (body !== null && body !== undefined) {
+            xhr.setRequestHeader('Content-Type', 'application/json');
+          }
+          xhr.onload = () => {
+            let data = xhr.response;
+            if ((!data || typeof data !== 'object') && xhr.responseText) {
+              try { data = JSON.parse(xhr.responseText); } catch (_e) { data = null; }
+            }
+            resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data });
+          };
+          xhr.onerror = () => resolve({ ok: false, status: 0, data: null });
+          xhr.ontimeout = () => resolve({ ok: false, status: 408, data: null });
+          try {
+            xhr.send(body !== null && body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : null);
+          } catch (_e) {
+            resolve({ ok: false, status: 0, data: null });
+          }
+        });
+      }
+      return fetch(url, {
+        method,
+        headers: body !== null && body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+        body: body !== null && body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined
+      }).then(async (res) => ({
+        ok: res.ok,
+        status: res.status,
+        data: res.ok ? await res.json().catch(() => null) : null
+      })).catch(() => ({ ok: false, status: 0, data: null }));
+    }
+
+    async function refreshProjectCharacters() {
+      try {
+        const res = await requestJson('/api/forge/characters');
+        if (!res.ok || !res.data) return;
+        appState.projectCharacters = Array.isArray(res.data.characters) ? res.data.characters : [];
+        if (appState.activeTab === 'presets') renderEditorPane();
+      } catch (_err) {
+        // Offline / browser-only fallback stays functional
+      }
+    }
+
+    function hasKizunaShellParent() {
+      try {
+        return Boolean(window.parent && window.parent !== window && window.parent.__KIZUNA_SHELL__);
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    function goToCombatSandbox(fixtureId = '') {
+      if (hasKizunaShellParent()) {
+        if (fixtureId) {
+          window.parent.postMessage({ type: 'KIZUNA_OPEN_SANDBOX_WITH_FIXTURE', fixtureId }, '*');
+        } else {
+          window.parent.postMessage({ type: 'KIZUNA_SWITCH_VIEW', view: 'sandbox' }, '*');
+        }
+      } else {
+        const qs = fixtureId
+          ? `?fixture=${encodeURIComponent(fixtureId)}&v=FORGE_V3_5`
+          : '?v=FORGE_V3_5';
+        window.location.href = `/KIZUNA_CREATOR_SANDBOX.html${qs}`;
+      }
+    }
+
+    async function saveActiveCharacter({ openSandbox = false } = {}) {
+      appState.recipe.name = (appState.recipe.name || '').trim() || 'Custom Unit';
+      // Keep custom slug distinct from built-in defaults if user renamed or edited a built-in
+      const isDefaultId = DEFAULT_FORGE_RECIPES.some((d) => d.id === appState.recipe.id);
+      const targetId = isDefaultId ? slugId(`${appState.recipe.name}_custom`) : slugId(appState.recipe.name);
+      appState.recipe.id = targetId;
+
+      const cleanRecipe = normalizeModularRecipe(appState.recipe);
+      const pack = bakeRecipeToCanvas2DPack(cleanRecipe, {
+        glbAttachments: appState.glbAttachment
+          ? [{ ...appState.glbAttachment, boneName: appState.glbBone, scale: appState.glbScale, offsetY: appState.glbOffsetY }]
+          : [],
+        activePoseId: appState.poseId === 'idle' ? 'slash' : appState.poseId
+      });
+
+      saveRecipeToLocal(cleanRecipe);
+      saveBakedFixtureForSandbox(pack);
+
+      let savedToDisk = false;
+      try {
+        const res = await requestJson('/api/forge/characters', {
+          method: 'POST',
+          body: {
+            id: cleanRecipe.id,
+            name: cleanRecipe.name,
+            entityClass: cleanRecipe.entityClass,
+            recipe: cleanRecipe,
+            pack
+          }
+        });
+        savedToDisk = res.ok;
+      } catch (_err) {
+        savedToDisk = false;
+      }
+
+      markDirty(false);
+      await refreshProjectCharacters();
+
+      if (openSandbox) {
+        showToast(`Baked "${pack.display_name}" (8 dirs) — launching Combat Sandbox...`);
+        goToCombatSandbox(pack.id);
+      } else {
+        showToast(savedToDisk
+          ? `Saved "${cleanRecipe.name}" to models/custom/${cleanRecipe.id} & browser library`
+          : `Saved "${cleanRecipe.name}" to browser library`);
+      }
+    }
+
+    async function deleteSavedCharacter(id, name) {
+      deleteRecipeFromLocal(id);
+      try {
+        await requestJson(`/api/forge/characters/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch (_err) {
+        // Ignore server miss if it only existed locally
+      }
+      await refreshProjectCharacters();
+      renderEditorPane();
+      showToast(`Deleted "${name || id}"`);
+    }
+
+    function createNewCharacterFromDrawer() {
+      const name = document.getElementById('inpNewName').value.trim() || 'New KIZUNA Unit';
+      const role = document.getElementById('selNewRole').value || 'MOB';
+      const base = document.getElementById('selNewBase').value || 'blank_biped';
+
+      pushUndoSnapshot();
+      let nextRec;
+      if (base === 'clone_current') {
+        nextRec = structuredClone(appState.recipe);
+      } else if (base === 'blank_quadruped') {
+        nextRec = normalizeModularRecipe({
+          id: slugId(name),
+          name,
+          entityClass: role,
+          archetype: 'quadruped_beast',
+          stanceId: 'quadruped_prowl',
+          paletteId: 'bloodmoon_astral',
+          scale: 1.0,
+          parts: {
+            head: 'lupine_snout_head',
+            hair: 'none',
+            headgear: 'none',
+            collar: 'none',
+            torso: 'moon_lupine_ribcage',
+            shoulders: 'none',
+            waist: 'none',
+            legs: 'moon_digitigrade_hind',
+            arms: 'moon_crimson_forepaws',
+            backProp: 'moon_plumed_wolf_tail',
+            weaponR: 'none',
+            weaponL: 'none',
+            aura: 'none',
+            companions: 'none'
+          }
+        });
+      } else if (base === 'blank_mob') {
+        nextRec = normalizeModularRecipe({
+          id: slugId(name),
+          name,
+          entityClass: role,
+          archetype: 'agile_mob',
+          stanceId: 'duelist_ready',
+          paletteId: 'ronin_steel',
+          scale: 0.92,
+          parts: {
+            head: 'oni_phantom_mask',
+            hair: 'ronin_topknot',
+            headgear: 'none',
+            collar: 'none',
+            torso: 'ronin_haori_armor',
+            shoulders: 'none',
+            waist: 'none',
+            legs: 'ronin_hakama',
+            arms: 'armored_gauntlets',
+            backProp: 'none',
+            weaponR: 'ronin_curved_katana',
+            weaponL: 'none',
+            aura: 'none',
+            companions: 'none'
+          }
+        });
+      } else {
+        nextRec = normalizeModularRecipe({
+          id: slugId(name),
+          name,
+          entityClass: role,
+          archetype: 'humanoid_athletic',
+          stanceId: 'neutral',
+          paletteId: 'crimson_pyre',
+          scale: 1.0,
+          parts: {
+            head: 'anime_noble_face',
+            hair: 'none',
+            headgear: 'none',
+            collar: 'none',
+            torso: 'isoka_jester_bodice',
+            shoulders: 'none',
+            waist: 'none',
+            legs: 'isoka_striped_tights',
+            arms: 'armored_gauntlets',
+            backProp: 'none',
+            weaponR: 'none',
+            weaponL: 'none',
+            aura: 'none',
+            companions: 'none'
+          }
+        });
+      }
+
+      nextRec.name = name;
+      nextRec.id = slugId(name);
+      nextRec.entityClass = role;
+      appState.recipe = normalizeModularRecipe(nextRec);
+      document.getElementById('newCharDrawer').classList.remove('open');
+      document.getElementById('inpNewName').value = '';
+      syncActiveCharBar();
+      rebuildRig(true);
+      renderIconRail();
+      renderEditorPane();
+      showToast(`Created "${name}" (${role})`);
+    }
+
+    function downloadJsonFile(filename, dataObj) {
+      const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // -------------------------------------------------------------------------
+    // Visual Icon-Rail Studio Renderer
+    // -------------------------------------------------------------------------
+    function renderIconRail() {
+      const rail = document.getElementById('iconRail');
+      rail.innerHTML = RAIL_TABS.map((t) => {
+        if (t.sep) return '<div class="rail-sep"></div>';
+        const active = appState.activeTab === t.id ? 'active' : '';
+        const tuned = (t.isSlot && appState.recipe.partTweaks?.[t.id])
+          || (t.id === 'tether' && appState.recipe.energyTether?.route && appState.recipe.energyTether.route !== 'none')
+          || (t.id === 'bodyFx' && appState.recipe.bodyOverlayFx?.type && appState.recipe.bodyOverlayFx.type !== 'none')
+          || (t.id === 'companions' && appState.recipe.parts?.companions && appState.recipe.parts.companions !== 'none')
+          ? 'tuned' : '';
+        const locked = t.isSlot && appState.lockedSlots.has(t.id) ? 'locked' : '';
+        return `
+          <button class="rail-btn ${active} ${tuned} ${locked}" data-rail="${t.id}" type="button" title="${escHtml(t.full)}">
+            <svg class="rail-icon" viewBox="0 0 24 24">${t.icon}</svg>
+            <span class="rail-label">${escHtml(t.label)}</span>
+          </button>`;
+      }).join('');
+
+      rail.querySelectorAll('.rail-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.activeTab = btn.dataset.rail;
+          appState.slotSearch = '';
+          renderIconRail();
+          renderEditorPane();
+        });
+      });
+    }
+
+    function randomizeCharacter() {
+      pushUndoSnapshot();
+      const palKeys = Object.keys(PALETTE_PRESETS);
+      const energyKeys = Object.keys(ENERGY_TYPES);
+      appState.recipe.stanceId = appState.recipe.archetype === 'quadruped_beast'
+        ? 'quadruped_prowl'
+        : STANCE_PRESETS[Math.floor(Math.random() * 5)].id;
+      appState.recipe.paletteId = palKeys[Math.floor(Math.random() * palKeys.length)];
+      appState.recipe.paletteOverrides = {};
+      for (const slot of MODULAR_SLOT_ORDER) {
+        if (appState.lockedSlots.has(slot)) continue;
+        const items = MODULAR_PART_CATALOG[slot];
+        appState.recipe.parts[slot] = items[Math.floor(Math.random() * items.length)].id;
+      }
+      // Also roll tasteful tether & body overlay if companions isn't locked
+      if (!appState.lockedSlots.has('companions')) {
+        const randRoute = ENERGY_TETHER_ROUTES[Math.floor(Math.random() * ENERGY_TETHER_ROUTES.length)].id;
+        appState.recipe.energyTether = {
+          ...appState.recipe.energyTether,
+          route: randRoute,
+          energyType: energyKeys[Math.floor(Math.random() * energyKeys.length)]
+        };
+      }
+      const adj = ['Crimson', 'Astral', 'Glacial', 'Abyssal', 'Tempest', 'Obsidian', 'Radiant', 'Cursed'];
+      const noun = ['Sovereign', 'Duelist', 'Ronin', 'Howler', 'Maestro', 'Corsair', 'Monarch', 'Warden'];
+      appState.recipe.name = `${adj[Math.floor(Math.random() * adj.length)]} ${noun[Math.floor(Math.random() * noun.length)]}`;
+      appState.recipe.id = slugId(appState.recipe.name);
+      syncActiveCharBar();
+      rebuildRig();
+      renderIconRail();
+      renderEditorPane();
+      showToast(`Randomized "${appState.recipe.name}" (${appState.lockedSlots.size} slots locked)`);
+    }
+
+    function renderEnergyPaletteGrid(selectedId, includeMatchGlow = false) {
+      const entries = includeMatchGlow
+        ? [{ id: 'match_glow', label: 'Match Glow', core: '#f8fafc', mid: appState.rig?.materials?.glowHex || '#38bdf8', outer: appState.rig?.materials?.accentHex || '#fbbf24', deep: '#0f172a' }, ...Object.values(ENERGY_TYPES)]
+        : Object.values(ENERGY_TYPES);
+
+      return `
+        <div class="palette-grid">
+          ${entries.map((e) => `
+            <button class="swatch-btn ${selectedId === e.id ? 'active' : ''}" data-energy-type="${e.id}" type="button">
+              <div class="swatch-bars">
+                <span style="background:${e.core}"></span>
+                <span style="background:${e.mid}"></span>
+                <span style="background:${e.outer}"></span>
+                <span style="background:${e.deep}"></span>
+              </div>
+              <span class="swatch-name">${escHtml(e.label)}</span>
+            </button>`).join('')}
+        </div>`;
+    }
+
+    function renderEditorPane() {
+      const tab = RAIL_TABS.find((t) => t.id === appState.activeTab) || RAIL_TABS[0];
+      const titleEl = document.getElementById('editorTitle');
+      const subEl = document.getElementById('editorSub');
+      const actionsEl = document.getElementById('editorHeadActions');
+      const bodyEl = document.getElementById('editorBody');
+
+      titleEl.textContent = tab.full;
+      actionsEl.innerHTML = '';
+
+      // 1. ROSTER & BENCHMARKS TAB
+      if (tab.id === 'presets') {
+        const projIds = new Set(appState.projectCharacters.map((c) => c.id));
+        const localOnly = getSavedRecipesLocal().filter((s) => !projIds.has(s.id) && !DEFAULT_FORGE_RECIPES.some((d) => d.id === s.id));
+        const customAll = [
+          ...appState.projectCharacters.map((c) => ({ ...normalizeModularRecipe(c.recipe || c), _source: 'Project File', _hasPack: c.hasPack })),
+          ...localOnly.map((r) => ({ ...r, _source: 'Browser', _hasPack: false }))
+        ];
+
+        subEl.textContent = `${customAll.length} saved · 8 KIZUNA bosses · 2 mobs`;
+        actionsEl.innerHTML = `<button class="cam-btn" id="btnRandHead" type="button">Randomize</button>`;
+        document.getElementById('btnRandHead').addEventListener('click', randomizeCharacter);
+
+        const renderCard = (r, isCustom) => {
+          const pal = PALETTE_PRESETS[r.paletteId] || PALETTE_PRESETS.crimson_pyre;
+          const active = appState.recipe.id === r.id ? 'active' : '';
+          const archLabel = ARCHETYPES[r.archetype]?.label.split(' ')[0] || 'Rig';
+          const srcHtml = isCustom
+            ? `<span class="ok">${escHtml(r._source)}</span>`
+            : `<span class="src">${escHtml(r.entityClass)}</span>`;
+          const inner = `
+            <button class="visual-card ${active}" data-preset-id="${escHtml(r.id)}" data-custom="${isCustom ? '1' : '0'}" type="button">
+              <div class="vc-title">${escHtml(r.name)}</div>
+              <div class="vc-meta">${srcHtml} · ${escHtml(archLabel)} · ${escHtml(pal.label.split(' (')[0])}</div>
+              <div class="vc-palette-strip">
+                <span style="background:${pal.primary}"></span>
+                <span style="background:${pal.secondary}"></span>
+                <span style="background:${pal.accent}"></span>
+                <span style="background:${pal.glow}"></span>
+              </div>
+            </button>`;
+          if (!isCustom) return inner;
+          return `<div class="saved-row">${inner}<button class="btn-danger" data-del-id="${escHtml(r.id)}" data-del-name="${escHtml(r.name)}" type="button" title="Delete saved character">Del</button></div>`;
+        };
+
+        const bosses = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass === 'BOSS');
+        const mobs = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass !== 'BOSS');
+
+        bodyEl.innerHTML = `
+          ${customAll.length ? `
+            <div class="sub-heading"><span>My Saved Characters (${customAll.length})</span></div>
+            <div class="card-grid-1">${customAll.map((r) => renderCard(r, true)).join('')}</div>
+            <div class="divider"></div>` : ''}
+          <div class="sub-heading"><span>All 8 KIZUNA Boss Benchmarks</span></div>
+          <div class="card-grid-1">${bosses.map((r) => renderCard(r, false)).join('')}</div>
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Mob Starters</span></div>
+          <div class="card-grid-1">${mobs.map((r) => renderCard(r, false)).join('')}</div>
+        `;
+
+        bodyEl.querySelectorAll('.visual-card[data-preset-id]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const id = card.dataset.presetId;
+            const pool = [
+              ...appState.projectCharacters.map((c) => normalizeModularRecipe(c.recipe || c)),
+              ...getSavedRecipesLocal(),
+              ...DEFAULT_FORGE_RECIPES
+            ];
+            const found = pool.find((x) => x.id === id);
+            if (!found) return;
+            pushUndoSnapshot();
+            appState.recipe = normalizeModularRecipe(structuredClone(found));
+            markDirty(false);
+            syncActiveCharBar();
+            rebuildRig(true);
+            renderIconRail();
+            renderEditorPane();
+            showToast(`Loaded "${appState.recipe.name}"`);
+          });
+        });
+
+        bodyEl.querySelectorAll('[data-del-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            deleteSavedCharacter(btn.dataset.delId, btn.dataset.delName);
+          });
+        });
+        return;
+      }
+
+      // 2. BODY, ARCHETYPE & STANCE TAB
+      if (tab.id === 'body') {
+        subEl.textContent = `${ARCHETYPES[appState.recipe.archetype]?.label} · ${appState.recipe.entityClass}`;
+        actionsEl.innerHTML = `<button class="cam-btn" id="btnResetBody" type="button">Reset</button>`;
+        document.getElementById('btnResetBody').addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.scale = 1.0;
+          appState.recipe.proportions = { ...DEFAULT_PROPORTIONS };
+          rebuildRig();
+          renderEditorPane();
+          showToast('Reset body proportions to benchmark defaults');
+        });
+
+        const pr = appState.recipe.proportions;
+        const sliders = [
+          { key: 'height',    label: 'Height',      min: 0.82, max: 1.18, val: pr.height },
+          { key: 'shoulders', label: 'Shoulders',   min: 0.78, max: 1.30, val: pr.shoulders },
+          { key: 'waist',     label: 'Waist Width', min: 0.75, max: 1.30, val: pr.waist },
+          { key: 'headScale', label: 'Head Scale',  min: 0.78, max: 1.20, val: pr.headScale },
+          { key: 'limbLen',   label: 'Limb Length', min: 0.84, max: 1.20, val: pr.limbLen }
+        ];
+
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>Body Archetype (6 Rigs)</span></div>
+          <div class="card-grid-2">
+            ${Object.values(ARCHETYPES).map((a) => `
+              <button class="visual-card ${appState.recipe.archetype === a.id ? 'active' : ''}" data-arch="${a.id}" type="button">
+                <div class="vc-title">${escHtml(a.label.split(' (')[0])}</div>
+                <div class="vc-meta">${escHtml(a.entityHint)}</div>
+              </button>`).join('')}
+          </div>
+
+          <div class="sub-heading"><span>Heroic Rest Stance (6)</span></div>
+          <div class="stance-grid">
+            ${STANCE_PRESETS.map((st) => `
+              <button class="btn-secondary ${appState.recipe.stanceId === st.id ? 'active' : ''}" data-stance="${st.id}" type="button">${escHtml(st.label)}</button>
+            `).join('')}
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Proportions &amp; Scale</span></div>
+          <div class="field">
+            <div class="slider-head"><span>Overall Scale</span><span class="slider-val" id="valOverallScale">${appState.recipe.scale.toFixed(2)}×</span></div>
+            <input id="rngOverallScale" type="range" min="0.72" max="1.32" step="0.02" value="${appState.recipe.scale}" />
+          </div>
+          ${sliders.map((s) => `
+            <div class="field">
+              <div class="slider-head"><span>${s.label}</span><span class="slider-val" id="valProp_${s.key}">${Math.round(s.val * 100)}%</span></div>
+              <input data-prop-key="${s.key}" type="range" min="${s.min}" max="${s.max}" step="0.02" value="${s.val}" />
+            </div>`).join('')}
+        `;
+
+        bodyEl.querySelectorAll('[data-arch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.archetype = btn.dataset.arch;
+            appState.recipe.stanceId = ARCHETYPES[btn.dataset.arch].defaultStance;
+            rebuildRig(true);
+            renderEditorPane();
+          });
+        });
+        bodyEl.querySelectorAll('[data-stance]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.stanceId = btn.dataset.stance;
+            rebuildRig();
+            renderEditorPane();
+          });
+        });
+        document.getElementById('rngOverallScale').addEventListener('change', () => pushUndoSnapshot());
+        document.getElementById('rngOverallScale').addEventListener('input', (e) => {
+          appState.recipe.scale = Number(e.target.value);
+          document.getElementById('valOverallScale').textContent = `${appState.recipe.scale.toFixed(2)}×`;
+          markDirty(true);
+          rebuildRig();
+        });
+        bodyEl.querySelectorAll('[data-prop-key]').forEach((rng) => {
+          rng.addEventListener('change', () => pushUndoSnapshot());
+          rng.addEventListener('input', () => {
+            const k = rng.dataset.propKey;
+            const v = Number(rng.value);
+            appState.recipe.proportions[k] = v;
+            document.getElementById(`valProp_${k}`).textContent = `${Math.round(v * 100)}%`;
+            markDirty(true);
+            rebuildRig();
+          });
+        });
+        return;
+      }
+
+      // 3. SLOT #15 — ENERGY TETHERING TAB
+      if (tab.id === 'tether') {
+        const te = appState.recipe.energyTether || { ...DEFAULT_ENERGY_TETHER };
+        const routeDef = ENERGY_TETHER_ROUTES.find((r) => r.id === te.route) || ENERGY_TETHER_ROUTES[0];
+        subEl.textContent = `${routeDef.label} · ${ENERGY_TYPES[te.energyType]?.label || 'Solar Flame'}`;
+        actionsEl.innerHTML = `<button class="cam-btn" id="btnResetTether" type="button">Clear</button>`;
+        document.getElementById('btnResetTether').addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.energyTether = { ...DEFAULT_ENERGY_TETHER };
+          rebuildRig();
+          renderIconRail();
+          renderEditorPane();
+        });
+
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>Socket-to-Socket Conduit Route</span></div>
+          <div class="card-grid-1">
+            ${ENERGY_TETHER_ROUTES.map((r) => `
+              <button class="visual-card ${te.route === r.id ? 'active' : ''}" data-tether-route="${r.id}" type="button">
+                <div class="vc-title">${escHtml(r.label)}</div>
+                <div class="vc-desc">${escHtml(r.tag)}</div>
+              </button>`).join('')}
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Energy Type Palette (9)</span></div>
+          ${renderEnergyPaletteGrid(te.energyType, false)}
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Conduit Visual Style</span></div>
+          <div class="stance-grid">
+            ${ENERGY_TETHER_STYLES.map((st) => `
+              <button class="btn-secondary ${te.style === st.id ? 'active' : ''}" data-tether-style="${st.id}" type="button">${escHtml(st.label)}</button>
+            `).join('')}
+          </div>
+
+          <div class="field">
+            <div class="slider-head"><span>Conduit Intensity (Clutter-Capped)</span><span class="slider-val" id="valTetherInt">${Math.round((te.intensity ?? 0.75) * 100)}%</span></div>
+            <input id="rngTetherInt" type="range" min="0.2" max="1.0" step="0.05" value="${te.intensity ?? 0.75}" />
+          </div>
+        `;
+
+        bodyEl.querySelectorAll('[data-tether-route]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.energyTether = { ...appState.recipe.energyTether, route: btn.dataset.tetherRoute };
+            rebuildRig();
+            renderIconRail();
+            renderEditorPane();
+          });
+        });
+        bodyEl.querySelectorAll('[data-energy-type]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.energyTether = { ...appState.recipe.energyTether, energyType: btn.dataset.energyType };
+            rebuildRig();
+            renderEditorPane();
+          });
+        });
+        bodyEl.querySelectorAll('[data-tether-style]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.energyTether = { ...appState.recipe.energyTether, style: btn.dataset.tetherStyle };
+            drawAsciiCanvas();
+            renderEditorPane();
+          });
+        });
+        document.getElementById('rngTetherInt').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          appState.recipe.energyTether = { ...appState.recipe.energyTether, intensity: v };
+          document.getElementById('valTetherInt').textContent = `${Math.round(v * 100)}%`;
+          markDirty(true);
+          drawAsciiCanvas();
+        });
+        return;
+      }
+
+      // 4. SLOT #16 — BODY SURFACE EFFECTS OVER SPRITE TAB
+      if (tab.id === 'bodyFx') {
+        const bf = appState.recipe.bodyOverlayFx || { ...DEFAULT_BODY_OVERLAY };
+        const fxDef = BODY_OVERLAY_CATALOG.find((x) => x.id === bf.type) || BODY_OVERLAY_CATALOG[0];
+        subEl.textContent = `${fxDef.label} · ${bf.layerPass || 'wrap'}`;
+        actionsEl.innerHTML = `<button class="cam-btn" id="btnResetBodyFx" type="button">Clear</button>`;
+        document.getElementById('btnResetBodyFx').addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.bodyOverlayFx = { ...DEFAULT_BODY_OVERLAY };
+          rebuildRig();
+          renderIconRail();
+          renderEditorPane();
+        });
+
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>Surface Effect Over Sprite (10)</span></div>
+          <div class="card-grid-2">
+            ${BODY_OVERLAY_CATALOG.map((item) => `
+              <button class="visual-card ${bf.type === item.id ? 'active' : ''}" data-bf-type="${item.id}" type="button">
+                <div class="vc-title">${escHtml(item.label)}</div>
+                <div class="vc-meta"><span class="src">${escHtml(item.source)}</span></div>
+                <div class="vc-desc">${escHtml(item.tag)}</div>
+              </button>`).join('')}
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Layer Pass Placement</span></div>
+          <div class="card-grid-1">
+            ${BODY_OVERLAY_PASSES.map((p) => `
+              <button class="btn-secondary ${bf.layerPass === p.id ? 'active' : ''}" data-bf-pass="${p.id}" type="button">${escHtml(p.label)}</button>
+            `).join('')}
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Effect Energy Palette</span></div>
+          ${renderEnergyPaletteGrid(bf.energyType || 'match_glow', true)}
+
+          <div class="field">
+            <div class="slider-head"><span>Effect Intensity (Clutter-Safe)</span><span class="slider-val" id="valBfInt">${Math.round((bf.intensity ?? 0.65) * 100)}%</span></div>
+            <input id="rngBfInt" type="range" min="0.2" max="1.0" step="0.05" value="${bf.intensity ?? 0.65}" />
+          </div>
+        `;
+
+        bodyEl.querySelectorAll('[data-bf-type]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.bodyOverlayFx = { ...appState.recipe.bodyOverlayFx, type: btn.dataset.bfType };
+            rebuildRig();
+            renderIconRail();
+            renderEditorPane();
+          });
+        });
+        bodyEl.querySelectorAll('[data-bf-pass]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.bodyOverlayFx = { ...appState.recipe.bodyOverlayFx, layerPass: btn.dataset.bfPass };
+            drawAsciiCanvas();
+            renderEditorPane();
+          });
+        });
+        bodyEl.querySelectorAll('[data-energy-type]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.bodyOverlayFx = { ...appState.recipe.bodyOverlayFx, energyType: btn.dataset.energyType };
+            rebuildRig();
+            renderEditorPane();
+          });
+        });
+        document.getElementById('rngBfInt').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          appState.recipe.bodyOverlayFx = { ...appState.recipe.bodyOverlayFx, intensity: v };
+          document.getElementById('valBfInt').textContent = `${Math.round(v * 100)}%`;
+          markDirty(true);
+          drawAsciiCanvas();
+        });
+        return;
+      }
+
+      // 5. COLORS TAB
+      if (tab.id === 'colors') {
+        const curPal = PALETTE_PRESETS[appState.recipe.paletteId] || PALETTE_PRESETS.crimson_pyre;
+        const ov = appState.recipe.paletteOverrides || {};
+        subEl.textContent = curPal.label;
+        actionsEl.innerHTML = `<button class="cam-btn" id="btnResetCols" type="button">Reset</button>`;
+        document.getElementById('btnResetCols').addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.paletteOverrides = {};
+          rebuildRig();
+          renderEditorPane();
+          showToast('Reset theme color overrides');
+        });
+
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>KIZUNA Boss Theme Palettes</span></div>
+          <div class="palette-grid">
+            ${Object.values(PALETTE_PRESETS).map((p) => `
+              <button class="swatch-btn ${appState.recipe.paletteId === p.id ? 'active' : ''}" data-pal="${p.id}" type="button">
+                <div class="swatch-bars">
+                  <span style="background:${p.primary}"></span>
+                  <span style="background:${p.secondary}"></span>
+                  <span style="background:${p.accent}"></span>
+                  <span style="background:${p.glow}"></span>
+                </div>
+                <span class="swatch-name">${escHtml(p.label.split(' (')[0])}</span>
+              </button>`).join('')}
+          </div>
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Global Material Channels</span></div>
+          <div class="color-row">
+            <label class="color-item">Primary<input type="color" data-col="primary" value="${ov.primary || curPal.primary}" /></label>
+            <label class="color-item">Dark<input type="color" data-col="secondary" value="${ov.secondary || curPal.secondary}" /></label>
+            <label class="color-item">Gold / Accent<input type="color" data-col="accent" value="${ov.accent || curPal.accent}" /></label>
+            <label class="color-item">Skin<input type="color" data-col="skin" value="${ov.skin || curPal.skin}" /></label>
+            <label class="color-item">Hair<input type="color" data-col="hair" value="${ov.hair || curPal.hair}" /></label>
+            <label class="color-item">Glow / Fire<input type="color" data-col="glow" value="${ov.glow || curPal.glow}" /></label>
+          </div>
+        `;
+
+        bodyEl.querySelectorAll('[data-pal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.paletteId = btn.dataset.pal;
+            appState.recipe.paletteOverrides = {};
+            rebuildRig();
+            renderEditorPane();
+          });
+        });
+        bodyEl.querySelectorAll('[data-col]').forEach((inp) => {
+          inp.addEventListener('change', () => pushUndoSnapshot());
+          inp.addEventListener('input', () => {
+            appState.recipe.paletteOverrides[inp.dataset.col] = inp.value;
+            markDirty(true);
+            rebuildRig();
+          });
+        });
+        return;
+      }
+
+      // 6. FAST 2D ASCII RENDER STYLE TAB
+      if (tab.id === 'ascii') {
+        const st = appState.recipe.asciiStyle || { ...DEFAULT_ASCII_STYLE };
+        subEl.textContent = `${ASCII_RAMP_PRESETS[st.ramp]?.label || 'KIZUNA Classic'} · Instant 2D Grade`;
+        actionsEl.innerHTML = `<button class="cam-btn" id="btnResetAscii" type="button">Reset</button>`;
+        document.getElementById('btnResetAscii').addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.asciiStyle = { ...DEFAULT_ASCII_STYLE };
+          updatePoseAndAscii(true);
+          renderEditorPane();
+        });
+
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>Glyph Density Ramp</span></div>
+          <div class="card-grid-2">
+            ${Object.values(ASCII_RAMP_PRESETS).map((r) => `
+              <button class="visual-card ${st.ramp === r.id ? 'active' : ''}" data-ramp="${r.id}" type="button">
+                <div class="vc-title">${escHtml(r.label)}</div>
+                <div class="vc-meta">${escHtml(r.chars.slice(0, 12))}</div>
+              </button>`).join('')}
+          </div>
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Canvas2D Readability Grading</span></div>
+          <div class="field">
+            <div class="slider-head"><span>Contrast</span><span class="slider-val" id="valAscCon">${(st.contrast ?? 1).toFixed(2)}×</span></div>
+            <input id="rngAscCon" type="range" min="0.7" max="1.6" step="0.05" value="${st.contrast ?? 1}" />
+          </div>
+          <div class="field">
+            <div class="slider-head"><span>Brightness</span><span class="slider-val" id="valAscBri">${(st.brightness ?? 1).toFixed(2)}×</span></div>
+            <input id="rngAscBri" type="range" min="0.7" max="1.4" step="0.05" value="${st.brightness ?? 1}" />
+          </div>
+          <div class="field">
+            <div class="slider-head"><span>Color Saturation</span><span class="slider-val" id="valAscSat">${(st.saturation ?? 1).toFixed(2)}×</span></div>
+            <input id="rngAscSat" type="range" min="0.4" max="1.6" step="0.05" value="${st.saturation ?? 1}" />
+          </div>
+          <div class="field">
+            <div class="slider-head"><span>Silhouette Outline Ink</span><span class="slider-val" id="valAscInk">${Math.round((st.outlineInk ?? 0) * 100)}%</span></div>
+            <input id="rngAscInk" type="range" min="0" max="1" step="0.05" value="${st.outlineInk ?? 0}" />
+          </div>
+        `;
+
+        const applyAsciiPatch = (patch) => {
+          appState.recipe.asciiStyle = { ...appState.recipe.asciiStyle, ...patch };
+          appState.stripCacheKey = '';
+          markDirty(true);
+          if (appState.latestPacked) {
+            appState.latestStyledPacked = applyAsciiStyleToPacked(appState.latestPacked, appState.recipe.asciiStyle);
+            drawAsciiCanvas();
+          }
+          if (appState.asciiViewMode === 'strip') updatePoseAndAscii(true);
+        };
+
+        bodyEl.querySelectorAll('[data-ramp]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            applyAsciiPatch({ ramp: btn.dataset.ramp });
+            renderEditorPane();
+          });
+        });
+        document.getElementById('rngAscCon').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valAscCon').textContent = `${v.toFixed(2)}×`;
+          applyAsciiPatch({ contrast: v });
+        });
+        document.getElementById('rngAscBri').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valAscBri').textContent = `${v.toFixed(2)}×`;
+          applyAsciiPatch({ brightness: v });
+        });
+        document.getElementById('rngAscSat').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valAscSat').textContent = `${v.toFixed(2)}×`;
+          applyAsciiPatch({ saturation: v });
+        });
+        document.getElementById('rngAscInk').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valAscInk').textContent = `${Math.round(v * 100)}%`;
+          applyAsciiPatch({ outlineInk: v });
+        });
+        return;
+      }
+
+      // 7. EXPORT & BLENDER .GLB TAB
+      if (tab.id === 'export') {
+        subEl.textContent = 'Project files, Blender .GLB & 8-dir packs';
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>Blender .GLB Part Drop-In</span></div>
+          <div class="field-row">
+            <div class="field">
+              <label for="selGlbBone">Attach Socket</label>
+              <select id="selGlbBone">
+                <option value="head" ${appState.glbBone === 'head' ? 'selected' : ''}>Head / Helm</option>
+                <option value="chest" ${appState.glbBone === 'chest' ? 'selected' : ''}>Chest / Torso</option>
+                <option value="back_prop" ${appState.glbBone === 'back_prop' ? 'selected' : ''}>Back / Wings</option>
+                <option value="weapon_R" ${appState.glbBone === 'weapon_R' ? 'selected' : ''}>Right Hand</option>
+                <option value="weapon_L" ${appState.glbBone === 'weapon_L' ? 'selected' : ''}>Left Hand</option>
+                <option value="pelvis" ${appState.glbBone === 'pelvis' ? 'selected' : ''}>Pelvis / Waist</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Mesh File</label>
+              <button class="btn-secondary" id="btnPickGlb" type="button" style="width:100%;">Import .GLB</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <div class="slider-head"><span>GLB Scale</span><span class="slider-val" id="valGlbSc">${appState.glbScale.toFixed(2)}×</span></div>
+              <input id="rngGlbScale" type="range" min="0.3" max="2.5" step="0.05" value="${appState.glbScale}" />
+            </div>
+            <div class="field">
+              <div class="slider-head"><span>Y Offset</span><span class="slider-val" id="valGlbY">${appState.glbOffsetY.toFixed(2)}</span></div>
+              <input id="rngGlbY" type="range" min="-0.6" max="0.6" step="0.02" value="${appState.glbOffsetY}" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">${appState.glbAttachment ? `Loaded: ${escHtml(appState.glbAttachment.name)}` : 'No custom .GLB attached'}</span>
+            <button class="cam-btn" id="btnClearGlb" type="button">Clear</button>
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Save &amp; Pipeline Export</span></div>
+          <div class="action-grid">
+            <button class="btn-secondary" id="btnSaveDiskExport" type="button">Save to Project</button>
+            <button class="btn-secondary" id="btnDownloadPack" type="button">Download Pack</button>
+            <button class="btn-secondary" id="btnExportJson" type="button">Export JSON</button>
+            <button class="btn-secondary" id="btnImportJson" type="button">Import JSON</button>
+            <button class="btn-secondary" id="btnExportGlb" type="button" style="grid-column:span 2;">Export Blender .GLB Rig</button>
+          </div>
+        `;
+
+        document.getElementById('selGlbBone').addEventListener('change', (e) => {
+          appState.glbBone = e.target.value;
+          if (appState.glbAttachment) rebuildRig();
+        });
+        document.getElementById('btnPickGlb').addEventListener('click', () => document.getElementById('inpGlbFile').click());
+        document.getElementById('btnClearGlb').addEventListener('click', () => {
+          appState.glbAttachment = null;
+          rebuildRig();
+          renderEditorPane();
+          showToast('Cleared attached .GLB mesh');
+        });
+        document.getElementById('rngGlbScale').addEventListener('input', (e) => {
+          appState.glbScale = Number(e.target.value);
+          document.getElementById('valGlbSc').textContent = `${appState.glbScale.toFixed(2)}×`;
+          if (appState.glbAttachment) rebuildRig();
+        });
+        document.getElementById('rngGlbY').addEventListener('input', (e) => {
+          appState.glbOffsetY = Number(e.target.value);
+          document.getElementById('valGlbY').textContent = appState.glbOffsetY.toFixed(2);
+          if (appState.glbAttachment) rebuildRig();
+        });
+        document.getElementById('btnSaveDiskExport').addEventListener('click', () => saveActiveCharacter({ openSandbox: false }));
+        document.getElementById('btnDownloadPack').addEventListener('click', () => {
+          appState.recipe.id = slugId(appState.recipe.name);
+          const pack = bakeRecipeToCanvas2DPack(appState.recipe, {
+            glbAttachments: appState.glbAttachment ? [{ ...appState.glbAttachment, boneName: appState.glbBone, scale: appState.glbScale, offsetY: appState.glbOffsetY }] : []
+          });
+          downloadJsonFile(`${pack.id}_canvas2d_pack.json`, pack);
+          showToast(`Downloaded 8-dir Canvas2D pack (${pack.id})`);
+        });
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          appState.recipe.id = slugId(appState.recipe.name);
+          downloadJsonFile(`${appState.recipe.id}_recipe.json`, appState.recipe);
+          showToast('Exported modular recipe JSON');
+        });
+        document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('inpRecipeFile').click());
+        document.getElementById('btnExportGlb').addEventListener('click', () => {
+          if (!appState.rig) return;
+          setSocketMarkersVisible(false);
+          const exporter = new GLTFExporter();
+          exporter.parse(appState.rig.rootGroup, (result) => {
+            setSocketMarkersVisible(appState.showSockets);
+            const blob = new Blob([result], { type: 'model/gltf-binary' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${slugId(appState.recipe.name)}.glb`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Exported Blender-ready .GLB character rig');
+          }, (err) => {
+            setSocketMarkersVisible(appState.showSockets);
+            showToast(`GLB export error: ${err?.message || err}`);
+          }, { binary: true });
+        });
+        return;
+      }
+
+      // 8. ANY OF THE 14 MODULAR PART / COMPANION SLOTS
+      const slot = tab.id;
+      const items = MODULAR_PART_CATALOG[slot] || [];
+      const curId = appState.recipe.parts[slot];
+      const curItem = items.find((i) => i.id === curId) || items[0];
+      const q = appState.slotSearch.trim().toLowerCase();
+      const filtered = items.filter((i) => !q || i.label.toLowerCase().includes(q) || i.source.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
+      const tw = appState.recipe.partTweaks?.[slot] || {};
+      const isLocked = appState.lockedSlots.has(slot);
+
+      subEl.textContent = `${curItem?.label || ''} · ${items.length} pieces`;
+      actionsEl.innerHTML = `
+        <button class="cam-btn ${isLocked ? 'active' : ''}" id="btnSlotLock" type="button" title="Lock slot during Randomize">${isLocked ? 'Locked' : 'Lock'}</button>
+        <button class="cam-btn" id="btnSlotPrev" type="button" title="Previous part">‹</button>
+        <button class="cam-btn" id="btnSlotNext" type="button" title="Next part">›</button>
+      `;
+
+      document.getElementById('btnSlotLock').addEventListener('click', () => {
+        if (appState.lockedSlots.has(slot)) appState.lockedSlots.delete(slot);
+        else appState.lockedSlots.add(slot);
+        renderIconRail();
+        renderEditorPane();
+      });
+
+      const cycleSlot = (dir) => {
+        pushUndoSnapshot();
+        const idx = items.findIndex((i) => i.id === appState.recipe.parts[slot]);
+        const nextIdx = (idx + dir + items.length) % items.length;
+        appState.recipe.parts[slot] = items[nextIdx].id;
+        rebuildRig();
+        renderIconRail();
+        renderEditorPane();
+      };
+      document.getElementById('btnSlotPrev').addEventListener('click', () => cycleSlot(-1));
+      document.getElementById('btnSlotNext').addEventListener('click', () => cycleSlot(1));
+
+      const isCompanionSlot = slot === 'companions';
+
+      bodyEl.innerHTML = `
+        <input id="inpSlotSearch" type="text" placeholder="Search ${escHtml(tab.full.toLowerCase())}..." value="${escHtml(appState.slotSearch)}" />
+        <div class="card-grid-2">
+          ${filtered.map((item) => `
+            <button class="visual-card ${item.id === curId ? 'active' : ''}" data-part-id="${item.id}" type="button">
+              <div class="vc-title">${escHtml(item.label)}</div>
+              <div class="vc-meta"><span class="src">${escHtml(item.source)}</span></div>
+              <div class="vc-desc">${escHtml(item.tag)}</div>
+            </button>`).join('')}
+        </div>
+
+        ${isCompanionSlot ? `
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Companion Energy Color</span></div>
+          ${renderEnergyPaletteGrid(appState.recipe.energyTether?.energyType || 'solar_flame', false)}
+        ` : `
+          <div class="tune-box">
+            <button class="tune-toggle" id="btnTuneToggle" type="button">
+              <span>Tune Active Part (${escHtml(tab.label)})</span>
+              <span style="font-size:11px;color:var(--text-muted);">${appState.tuneExpanded ? 'Hide' : 'Show'}</span>
+            </button>
+            <div class="tune-fields ${appState.tuneExpanded ? '' : 'hidden'}" id="tuneFields">
+              <div class="field">
+                <div class="slider-head"><span>Part Scale</span><span class="slider-val" id="valTwScale">${(tw.scale ?? 1.0).toFixed(2)}×</span></div>
+                <input id="rngTwScale" type="range" min="0.65" max="1.45" step="0.02" value="${tw.scale ?? 1.0}" />
+              </div>
+              <div class="field">
+                <div class="slider-head"><span>Height Offset (Y)</span><span class="slider-val" id="valTwY">${(tw.offsetY ?? 0).toFixed(2)}</span></div>
+                <input id="rngTwY" type="range" min="-0.25" max="0.25" step="0.01" value="${tw.offsetY ?? 0}" />
+              </div>
+              <div class="field">
+                <div class="slider-head"><span>Depth Offset (Z)</span><span class="slider-val" id="valTwZ">${(tw.offsetZ ?? 0).toFixed(2)}</span></div>
+                <input id="rngTwZ" type="range" min="-0.25" max="0.25" step="0.01" value="${tw.offsetZ ?? 0}" />
+              </div>
+              <div class="field">
+                <div class="slider-head"><span>Width / Spread (X)</span><span class="slider-val" id="valTwSpread">${(tw.spread ?? 0).toFixed(2)}</span></div>
+                <input id="rngTwSpread" type="range" min="-0.20" max="0.25" step="0.01" value="${tw.spread ?? 0}" />
+              </div>
+              <div class="tint-row">
+                <input id="colTwTint" type="color" value="${tw.tintHex || appState.rig?.materials?.primaryHex || '#c81e24'}" />
+                <span style="font-size:11px;color:var(--text-muted);flex:1;">${tw.tintHex ? `Custom tint ${escHtml(tw.tintHex)}` : 'Using theme palette'}</span>
+                <button class="cam-btn" id="btnResetSlotTweak" type="button">Reset</button>
+              </div>
+            </div>
+          </div>
+        `}
+      `;
+
+      const searchInp = document.getElementById('inpSlotSearch');
+      searchInp.addEventListener('input', (e) => {
+        appState.slotSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderEditorPane();
+        const nextInp = document.getElementById('inpSlotSearch');
+        if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+      });
+
+      bodyEl.querySelectorAll('[data-part-id]').forEach((card) => {
+        card.addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.parts[slot] = card.dataset.partId;
+          rebuildRig();
+          renderIconRail();
+          renderEditorPane();
+        });
+      });
+
+      if (isCompanionSlot) {
+        bodyEl.querySelectorAll('[data-energy-type]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            appState.recipe.energyTether = { ...appState.recipe.energyTether, energyType: btn.dataset.energyType };
+            rebuildRig();
+            renderEditorPane();
+          });
+        });
+      } else {
+        document.getElementById('btnTuneToggle').addEventListener('click', () => {
+          appState.tuneExpanded = !appState.tuneExpanded;
+          renderEditorPane();
+        });
+
+        const setTweak = (patch) => {
+          if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+          appState.recipe.partTweaks[slot] = { ...(appState.recipe.partTweaks[slot] || {}), ...patch };
+          markDirty(true);
+          rebuildRig();
+          renderIconRail();
+        };
+
+        ['rngTwScale', 'rngTwY', 'rngTwZ', 'rngTwSpread', 'colTwTint'].forEach((id) => {
+          document.getElementById(id).addEventListener('change', () => pushUndoSnapshot());
+        });
+        document.getElementById('rngTwScale').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwScale').textContent = `${v.toFixed(2)}×`;
+          setTweak({ scale: v });
+        });
+        document.getElementById('rngTwY').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwY').textContent = v.toFixed(2);
+          setTweak({ offsetY: v });
+        });
+        document.getElementById('rngTwZ').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwZ').textContent = v.toFixed(2);
+          setTweak({ offsetZ: v });
+        });
+        document.getElementById('rngTwSpread').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwSpread').textContent = v.toFixed(2);
+          setTweak({ spread: v });
+        });
+        document.getElementById('colTwTint').addEventListener('input', (e) => setTweak({ tintHex: e.target.value }));
+        document.getElementById('btnResetSlotTweak').addEventListener('click', () => {
+          pushUndoSnapshot();
+          if (appState.recipe.partTweaks) delete appState.recipe.partTweaks[slot];
+          rebuildRig();
+          renderIconRail();
+          renderEditorPane();
+          showToast(`Reset ${tab.label} fine-tuning`);
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Full Catalog & Pipeline Gates + 25-Boss Queue Views
+    // -------------------------------------------------------------------------
+    function renderCatalogView(filterText = '') {
+      const wrap = document.getElementById('catalogWrap');
+      const q = filterText.trim().toLowerCase();
+      let totalCount = 0;
+      MODULAR_SLOT_ORDER.forEach((s) => { totalCount += (MODULAR_PART_CATALOG[s] || []).length; });
+      const sumEl = document.getElementById('catalogSummary');
+      if (sumEl) sumEl.textContent = `Browse all ${totalCount} benchmark-extracted 3D pieces & orbiting companions across ${MODULAR_SLOT_ORDER.length} slots. Click any piece to equip it live.`;
+
+      wrap.innerHTML = MODULAR_SLOT_ORDER.map((slot) => {
+        const meta = SLOT_META[slot];
+        const items = MODULAR_PART_CATALOG[slot].filter((item) =>
+          !q || item.label.toLowerCase().includes(q) || item.source.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q) || meta.full.toLowerCase().includes(q)
+        );
+        if (!items.length) return '';
+        return `
+          <div>
+            <div class="catalog-group-title">${escHtml(meta.full)} (${items.length})</div>
+            <div class="catalog-grid">
+              ${items.map((item) => `
+                <button class="visual-card ${appState.recipe.parts[slot] === item.id ? 'active' : ''}" data-cat-slot="${slot}" data-cat-id="${item.id}" type="button">
+                  <div class="vc-title">${escHtml(item.label)}</div>
+                  <div class="vc-meta"><span class="src">${escHtml(item.source)}</span> · ${escHtml(item.id)}</div>
+                  <div class="vc-desc">${escHtml(item.tag)}</div>
+                </button>`).join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      wrap.querySelectorAll('.visual-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.parts[card.dataset.catSlot] = card.dataset.catId;
+          appState.activeTab = card.dataset.catSlot;
+          rebuildRig();
+          renderIconRail();
+          renderEditorPane();
+          switchView('forge');
+          showToast(`Equipped ${card.querySelector('.vc-title').textContent}`);
+        });
+      });
+    }
+
+    async function loadPipelineGatesView() {
+      const wrap = document.getElementById('gatesWrap');
+      wrap.innerHTML = `<div style="color:var(--text-muted);">Running Pipeline v4 audit &amp; loading 25-boss queue...</div>`;
+      try {
+        const [auditRes, queueRes] = await Promise.all([
+          requestJson('/api/pipeline/audit-status?refresh=1', { timeoutMs: 30000 }),
+          requestJson('/api/pipeline/queue')
+        ]);
+        const data = auditRes.data || { passed: 0, failed: 1, failures: ['Audit request failed.'] };
+        const queue = queueRes.ok ? queueRes.data : null;
+        const rows = Array.isArray(data.results)
+          ? data.results
+          : [
+              ...(Array.isArray(data.checks) ? data.checks.map((label) => ({ label, pass: true })) : []),
+              ...(Array.isArray(data.failures) ? data.failures.map((label) => ({ label, pass: false })) : [])
+            ];
+        const passed = typeof data.passed === 'number' ? data.passed : rows.filter((r) => r.pass).length;
+        const failed = typeof data.failed === 'number' ? data.failed : rows.filter((r) => !r.pass).length;
+        const isOk = typeof data.ok === 'boolean' ? data.ok : failed === 0;
+
+        const rosterItems = Array.isArray(queue?.roster_queue) ? queue.roster_queue : [];
+        const isBossBuilt = (r) => {
+          const st = String(r.body_pipeline_status || '');
+          return st.includes('APPROVED') || st.includes('COLD_REVIEW') || st.includes('READY') || st.includes('PASS');
+        };
+        const builtCount = rosterItems.filter(isBossBuilt).length;
+        const queuedCount = Math.max(0, rosterItems.length - builtCount);
+
+        wrap.innerHTML = `
+          <div class="gate-summary">
+            <div class="metric-card"><div class="metric-label">Pipeline Status</div><div class="metric-value ${isOk ? 'ok' : 'err'}">${isOk ? 'PASS' : 'BLOCKED'}</div></div>
+            <div class="metric-card"><div class="metric-label">Checks Passed</div><div class="metric-value ok">${passed}</div></div>
+            <div class="metric-card"><div class="metric-label">Checks Failed</div><div class="metric-value ${failed ? 'err' : 'ok'}">${failed}</div></div>
+            <div class="metric-card"><div class="metric-label">25-Boss Roster</div><div class="metric-value">${builtCount} / ${rosterItems.length || 25}</div></div>
+          </div>
+
+          <div>
+            <div class="catalog-group-title">KIZUNA Boss Design &amp; Combat Playbook (Stage 2 Rollout Rules)</div>
+            <div class="playbook-grid">
+              <div class="playbook-card">
+                <h3>1. Strict Canvas2D Render Layering</h3>
+                <p>Floor telegraphs always stay strictly on Layer 2 beneath every sprite. Orbiting companions and body overlays split across Layer 5 (REAR behind body) and Layer 7 (FRONT over body) so silhouettes never smudge.</p>
+              </div>
+              <div class="playbook-card">
+                <h3>2. Clutter Caps &amp; Projectile Specificity</h3>
+                <p>Each boss gets 7 distinct Excel kit moves with unique thematic projectiles (Lina fire dragons, Frost cryo spears, Moonhowl crescent blades, Isoka razor cards) capped below visual noise ceilings.</p>
+              </div>
+              <div class="playbook-card">
+                <h3>3. Silhouette vs. Detail Balance</h3>
+                <p>Verify every boss and mob with the Forge <strong>Silh</strong> and <strong>Scale</strong> tools. Keep primary silhouettes bold and uncluttered at 128×74 ASCII; add signature details through 1–2 focal landmarks (crown, wings, weapon, companion) rather than noisy torso greebles.</p>
+              </div>
+              <div class="playbook-card">
+                <h3>4. Stage 2 Workflow (Finish All 25 Bosses -&gt; Forge Feedback)</h3>
+                <p>All 8 built bosses now have full Forge v3 parity. Next stage: complete all 7 Excel moves across the remaining ${queuedCount || 17} bosses, cold-test projectiles/telegraphs in Combat Sandbox, and fold each boss's validated parts &amp; FX back into the Forge library.</p>
+              </div>
+            </div>
+          </div>
+
+          ${rosterItems.length ? `
+            <div>
+              <div class="catalog-group-title">25-Boss Production Queue (${builtCount} Built · ${queuedCount} Queued for Stage 2)</div>
+              <div class="queue-grid">
+                ${rosterItems.map((b) => {
+                  const isBuilt = isBossBuilt(b);
+                  return `
+                    <div class="queue-item">
+                      <div class="queue-item-head">
+                        <span class="vc-title">${escHtml(b.display_name || b.boss_id)}</span>
+                        <span class="${isBuilt ? 'gate-status-pass' : 'gate-status-queued'}" style="font-family:var(--font-mono);font-size:10.5px;">${isBuilt ? 'BUILT' : 'QUEUED'}</span>
+                      </div>
+                      <div class="vc-meta">${escHtml(b.body_plan || 'boss')} · ${escHtml(b.primary_instrument || 'Excel Kit')}</div>
+                      ${b.notes ? `<div class="vc-desc">${escHtml(b.notes)}</div>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>` : ''}
+
+          <div>
+            <div class="catalog-group-title">Automated Pipeline v4.3 Quality Gates</div>
+            <div class="gate-list">
+              ${rows.map((r) => `
+                <div class="gate-row">
+                  <span>${escHtml(r.label)}</span>
+                  <span class="${r.pass ? 'gate-status-pass' : 'gate-status-fail'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      } catch (err) {
+        wrap.innerHTML = `<div style="color:var(--err);">Could not load Pipeline v4 audit: ${escHtml(err.message)}</div>`;
+      }
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.nav-tab[data-view]').forEach((t) => t.classList.toggle('active', t.dataset.view === viewId));
+      document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${viewId}`));
+      if (viewId === 'catalog') renderCatalogView(document.getElementById('inpCatalogSearch').value);
+      if (viewId === 'gates') loadPipelineGatesView();
+      if (viewId === 'forge') setTimeout(() => { resizeThree(); resizeAsciiCanvas(); }, 20);
+    }
+
+    // -------------------------------------------------------------------------
+    // Global UI Wiring
+    // -------------------------------------------------------------------------
+    function wireGlobalUI() {
+      // Active Character Bar
+      const inpActiveName = document.getElementById('inpActiveName');
+      const selActiveRole = document.getElementById('selActiveRole');
+      inpActiveName.addEventListener('input', (e) => {
+        appState.recipe.name = e.target.value;
+        markDirty(true);
+      });
+      selActiveRole.addEventListener('change', (e) => {
+        pushUndoSnapshot();
+        appState.recipe.entityClass = e.target.value;
+        drawAsciiCanvas();
+      });
+
+      document.getElementById('btnNewChar').addEventListener('click', () => {
+        const drawer = document.getElementById('newCharDrawer');
+        drawer.classList.toggle('open');
+        if (drawer.classList.contains('open')) document.getElementById('inpNewName').focus();
+      });
+      document.getElementById('btnCloseNewDrawer').addEventListener('click', () => {
+        document.getElementById('newCharDrawer').classList.remove('open');
+      });
+      document.getElementById('btnCreateNewConfirm').addEventListener('click', createNewCharacterFromDrawer);
+      document.getElementById('btnSaveChar').addEventListener('click', () => saveActiveCharacter({ openSandbox: false }));
+      document.getElementById('btnCopyChar').addEventListener('click', () => {
+        pushUndoSnapshot();
+        appState.recipe = normalizeModularRecipe(structuredClone(appState.recipe));
+        appState.recipe.name = `${appState.recipe.name} Copy`;
+        appState.recipe.id = slugId(appState.recipe.name);
+        syncActiveCharBar();
+        markDirty(true);
+        showToast(`Duplicated as "${appState.recipe.name}" — click Save to persist`);
+      });
+      document.getElementById('btnUndo').addEventListener('click', undoRecipe);
+      document.getElementById('btnRedo').addEventListener('click', redoRecipe);
+
+      // Pose buttons in bottom dock
+      const poseBox = document.getElementById('poseButtons');
+      poseBox.innerHTML = `<span class="dock-label">Pose</span>` + POSE_PRESETS.map((p) =>
+        `<button class="pose-btn ${p.id === appState.poseId ? 'active' : ''}" data-pose="${p.id}" type="button">${escHtml(p.label.split(' ')[0])}</button>`
+      ).join('');
+      poseBox.querySelectorAll('.pose-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.poseId = btn.dataset.pose;
+          poseBox.querySelectorAll('.pose-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          appState.stripCacheKey = '';
+          updatePoseAndAscii(true);
+        });
+      });
+
+      // Direction buttons
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.dirCode = btn.dataset.dir;
+          document.querySelectorAll('.dir-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          updatePoseAndAscii(true);
+        });
+      });
+
+      // 3D Camera presets & shading toggle
+      document.querySelectorAll('.cam-btn[data-cam]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = getCamPresetsForRig()[btn.dataset.cam];
+          if (!preset) return;
+          document.querySelectorAll('.cam-btn[data-cam]').forEach((b) => b.classList.toggle('active', b === btn));
+          camLerpTarget = { pos: preset.pos.clone(), tgt: preset.tgt.clone() };
+          requestRender();
+        });
+      });
+
+      const btnShading = document.getElementById('btnShadingMode');
+      btnShading.addEventListener('click', () => {
+        appState.shadingMode = appState.shadingMode === 'pbr' ? 'toon' : 'pbr';
+        btnShading.textContent = appState.shadingMode === 'pbr' ? 'Studio PBR' : 'Sculpt Toon';
+        if (appState.rig) {
+          applyViewportMaterials(appState.rig);
+          requestRender();
+        }
+      });
+
+      // 2D ASCII Arena Header Controls
+      const btnSingle = document.getElementById('btnViewSingle');
+      const btnStrip = document.getElementById('btnViewStrip');
+      btnSingle.addEventListener('click', () => {
+        appState.asciiViewMode = 'single';
+        btnSingle.classList.add('active');
+        btnStrip.classList.remove('active');
+        updatePoseAndAscii(true);
+      });
+      btnStrip.addEventListener('click', () => {
+        appState.asciiViewMode = 'strip';
+        btnStrip.classList.add('active');
+        btnSingle.classList.remove('active');
+        updatePoseAndAscii(true);
+      });
+
+      document.getElementById('selAsciiZoom').addEventListener('change', (e) => {
+        appState.asciiZoom = e.target.value;
+        drawAsciiCanvas();
+      });
+
+      document.getElementById('btnGlow').addEventListener('click', (e) => {
+        appState.glowOn = !appState.glowOn;
+        e.currentTarget.classList.toggle('active', appState.glowOn);
+        drawAsciiCanvas();
+      });
+
+      document.getElementById('btnFxOn').addEventListener('click', (e) => {
+        appState.fxOn = !appState.fxOn;
+        e.currentTarget.classList.toggle('active', appState.fxOn);
+        if (appState.rig?.dynamicFxGroup) appState.rig.dynamicFxGroup.visible = appState.fxOn;
+        drawAsciiCanvas();
+        requestRender();
+      });
+
+      document.getElementById('btnSilhouette').addEventListener('click', (e) => {
+        appState.silhouetteOn = !appState.silhouetteOn;
+        e.currentTarget.classList.toggle('active', appState.silhouetteOn);
+        drawAsciiCanvas();
+      });
+
+      document.getElementById('btnScaleRuler').addEventListener('click', (e) => {
+        appState.scaleRulerOn = !appState.scaleRulerOn;
+        e.currentTarget.classList.toggle('active', appState.scaleRulerOn);
+        drawAsciiCanvas();
+      });
+
+      document.getElementById('btnCombatPreview').addEventListener('click', (e) => {
+        appState.combatPreview = !appState.combatPreview;
+        e.currentTarget.classList.toggle('active', appState.combatPreview);
+        drawAsciiCanvas();
+      });
+
+      document.getElementById('btnPlayPose').addEventListener('click', (e) => {
+        appState.playing = !appState.playing;
+        e.currentTarget.classList.toggle('active', appState.playing);
+        e.currentTarget.textContent = appState.playing ? 'Pause' : 'Play';
+      });
+
+      document.getElementById('btnSockets').addEventListener('click', (e) => {
+        appState.showSockets = !appState.showSockets;
+        e.currentTarget.classList.toggle('active', appState.showSockets);
+        setSocketMarkersVisible(appState.showSockets);
+        drawAsciiCanvas();
+        requestRender();
+      });
+
+      const toggleDock = () => {
+        const dock = document.getElementById('bottomDock');
+        const showBtn = document.getElementById('btnShowDock');
+        const collapsed = dock.classList.toggle('collapsed');
+        showBtn.classList.toggle('visible', collapsed);
+        setTimeout(() => { resizeThree(); resizeAsciiCanvas(); }, 20);
+      };
+      document.getElementById('btnHideDock').addEventListener('click', toggleDock);
+      document.getElementById('btnShowDock').addEventListener('click', toggleDock);
+
+      window.addEventListener('keydown', (e) => {
+        const inField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          undoRecipe();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+          e.preventDefault();
+          redoRecipe();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveActiveCharacter({ openSandbox: false });
+          return;
+        }
+        if (!inField && (e.key === 'h' || e.key === 'H')) {
+          toggleDock();
+        }
+      });
+
+      // Hidden file inputs for GLB drop-in and JSON import
+      const gltfLoader = new GLTFLoader();
+      document.getElementById('inpGlbFile').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        gltfLoader.load(url, (gltf) => {
+          URL.revokeObjectURL(url);
+          appState.glbAttachment = { scene: gltf.scene, name: file.name };
+          rebuildRig();
+          renderEditorPane();
+          showToast(`Attached Blender mesh "${file.name}" to ${appState.glbBone}`);
+        }, undefined, (err) => {
+          URL.revokeObjectURL(url);
+          showToast(`Failed to load GLB: ${err?.message || 'invalid file'}`);
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('inpRecipeFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          pushUndoSnapshot();
+          appState.recipe = normalizeModularRecipe(parsed.recipe || parsed);
+          syncActiveCharBar();
+          rebuildRig(true);
+          renderIconRail();
+          renderEditorPane();
+          showToast(`Imported "${appState.recipe.name}"`);
+        } catch (err) {
+          showToast(`Invalid recipe JSON: ${err.message}`);
+        }
+        e.target.value = '';
+      });
+
+      // Top navigation & primary CTA
+      document.getElementById('tabSandbox').addEventListener('click', () => goToCombatSandbox());
+      document.querySelectorAll('.nav-tab[data-view]').forEach((t) => {
+        t.addEventListener('click', () => switchView(t.dataset.view));
+      });
+      document.getElementById('btnBakeAndTest').addEventListener('click', () => saveActiveCharacter({ openSandbox: true }));
+      document.getElementById('inpCatalogSearch').addEventListener('input', (e) => renderCatalogView(e.target.value));
+      document.getElementById('btnRunAudit').addEventListener('click', loadPipelineGatesView);
+    }
+
+    // Boot Character Forge v3
+    wireGlobalUI();
+    syncActiveCharBar();
+    renderIconRail();
+    renderEditorPane();
+    resizeThree();
+    resizeAsciiCanvas();
+    rebuildRig(false);
+    refreshProjectCharacters();
+    requestAnimationFrame(mainAnimLoop);
+  </script>
+</body>
+</html>

@@ -29,7 +29,9 @@ const SYNC_FILES = [
   'pipeline/roster_body_production_queue.json',
   'pipeline/vespa_7_attacks_contracts.json',
   'pipeline/KIZUNA_PIPELINE_V3_PREMORTEM_AND_DESIGN_STANDARDS.md',
+  'pipeline/KIZUNA_PIPELINE_V4_MODULAR_ENGINE_STANDARDS.md',
   'pipeline_quality_gates_v3.json',
+  'pipeline_quality_gates_v4.json',
 ];
 
 function copyIfChanged(src, dst) {

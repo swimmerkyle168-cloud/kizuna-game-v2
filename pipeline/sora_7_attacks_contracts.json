@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "sora",
+  "display_name": "Sora Gateguard",
+  "excel_row": 21,
+  "excel_raw_name": "sora gateguard",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Keyblade Slide Dash",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "key slide raises his keysword wings it and slides forward"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "Boomerang Keysword Throw",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "takes his key out and throws it like a boomerang"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "Triple Energy Particle Shot",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "takes his key out and shoots 3 energy particles out"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "4-Chain Keyblade Flurry",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "runs at player then does 4 chained keyattacks in a flurry"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "Crimson Key Meteor Cast",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "takes out his key turns red and a meteor tahts telegraphed is casted and if the player is in the aoe when ithe metoer impacts its dmg"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "Lightning Spark Ground Circle",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "takes his key out creates a circle on the ground that has lightning sparks anyone who walks through gets dmgd by the sparks"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "Black Heart Chest Pulse (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "sora opens up his chest to reveal a blach heart and it pulses before it hurtles towards the player somewhat fast but super telegraphed and its linear so easy to dodge"
+    }
+  ]
+}

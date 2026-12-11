@@ -1261,7 +1261,7 @@ export function createConductor3DRig() {
     shoulderX: 0.225, shoulderY: 0.22, upperArmL: 0.36, forearmL: 0.34,
     hipX: 0.104, thighL: 0.58, calfL: 0.56
   });
-  const { bones, addSocket } = rig;
+  const { bones, addBone, addSocket } = rig;
 
   // 1. Tailored Midnight-Navy Conductor's Suit Torso, Crisp Ivory Pleated Shirtfront & Burnished Gold Sash/Buttons
   const hipSuit = makePartMesh(
@@ -1372,30 +1372,63 @@ export function createConductor3DRig() {
   ]);
   bones.chest.add(makePartMesh(new THREE.TubeGeometry(chainCurve, 10, 0.012, 6, false), COND_MATS.goldTrim, 'COND_JOJO_CAPE_CHAIN'));
 
-  // Big Billowing JoJo-Style Deep Royal-Violet Back Cape with Broad Flared Hem & Gold Border Trim!
-  const capeMain = makePartMesh(
-    createCurvedPanelGeo((v) => 0.48 + v * 0.56, (v) => -0.10 - v * 0.48, () => 0, 1.38, 11, 7, 0.062),
+  // Big Billowing 3-Tier Articulated JoJo-Style Royal-Violet Wind Cape (Upper Mantle -> Mid Drape -> Flared Hem Tail)!
+  const capeUpper = addBone('cape_upper', bones.chest, 0, 0.28, -0.095);
+  const capeMid   = addBone('cape_mid', capeUpper, 0, -0.42, -0.11);
+  const capeTail  = addBone('cape_tail', capeMid, 0, -0.44, -0.12);
+
+  capeUpper.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.46 + v * 0.20, (v) => -0.02 - v * 0.12, () => 0, 0.48, 11, 5, 0.068),
+    COND_MATS.capeViolet, 'COND_JOJO_CAPE_UPPER'
+  ));
+  capeUpper.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.40 + v * 0.18, (v) => 0.01 - v * 0.10, () => 0, 0.45, 9, 4, 0.046),
+    COND_MATS.capeLining, 'COND_JOJO_CAPE_LINING_UPPER'
+  ));
+
+  capeMid.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.64 + v * 0.22, (v) => -0.02 - v * 0.14, (v) => Math.sin(v * Math.PI) * 0.035, 0.50, 12, 6, 0.088),
+    COND_MATS.capeViolet, 'COND_JOJO_CAPE_MID'
+  ));
+  capeMid.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.56 + v * 0.20, (v) => 0.01 - v * 0.12, (v) => Math.sin(v * Math.PI) * 0.028, 0.47, 10, 5, 0.056),
+    COND_MATS.capeLining, 'COND_JOJO_CAPE_LINING_MID'
+  ));
+
+  capeTail.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.84 + v * 0.26, (v) => -0.02 - v * 0.20, (v) => Math.sin(v * Math.PI * 1.4) * 0.055, 0.48, 13, 6, 0.105),
     COND_MATS.capeViolet, 'COND_JOJO_CAPE_MAIN'
-  );
-  capeMain.position.set(0, 0.26, -0.095);
-  bones.chest.add(capeMain);
-
-  const capeInner = makePartMesh(
-    createCurvedPanelGeo((v) => 0.42 + v * 0.48, (v) => -0.07 - v * 0.42, () => 0, 1.28, 9, 6, 0.044),
+  ));
+  capeTail.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.74 + v * 0.22, (v) => 0.01 - v * 0.16, (v) => Math.sin(v * Math.PI * 1.4) * 0.042, 0.44, 11, 5, 0.068),
     COND_MATS.capeLining, 'COND_JOJO_CAPE_LINING'
-  );
-  capeInner.position.set(0, 0.25, -0.072);
-  bones.chest.add(capeInner);
+  ));
 
-  // Gold border ribbons flanking the dramatic wide royal-violet cape edges
+  // Gold border ribbons flanking every articulated tier so the edges ripple cohesively in the wind
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const capeEdge = makePartMesh(
-      createCurvedPanelGeo(() => 0.068, (v) => -0.09 - v * 0.45, (v) => sgn * (0.24 + v * 0.26), 1.36, 4, 6, 0.042),
+    capeUpper.add(makePartMesh(
+      createCurvedPanelGeo(() => 0.058, (v) => -0.01 - v * 0.11, (v) => sgn * (0.23 + v * 0.10), 0.48, 4, 4, 0.044),
+      COND_MATS.goldTrim, `COND_JOJO_CAPE_GOLD_UP_${side}`
+    ));
+    capeMid.add(makePartMesh(
+      createCurvedPanelGeo(() => 0.064, (v) => -0.01 - v * 0.13, (v) => sgn * (0.32 + v * 0.11), 0.50, 4, 4, 0.048),
+      COND_MATS.goldTrim, `COND_JOJO_CAPE_GOLD_MID_${side}`
+    ));
+    capeTail.add(makePartMesh(
+      createCurvedPanelGeo(() => 0.070, (v) => -0.01 - v * 0.18, (v) => sgn * (0.42 + v * 0.13), 0.48, 4, 4, 0.052),
       COND_MATS.goldTrim, `COND_JOJO_CAPE_GOLD_TRIM_${side}`
-    );
-    capeEdge.position.set(0, 0.25, -0.088);
-    bones.chest.add(capeEdge);
+    ));
   }
+  capeTail.add(makePartMesh(
+    createCurvedPanelGeo((v) => 1.02 + v * 0.08, (v) => -0.18 - v * 0.04, () => 0, 0.065, 11, 2, 0.065),
+    COND_MATS.goldTrim, 'COND_JOJO_CAPE_HEM_GOLD'
+  ));
+
+  // Natural resting breeze flare captured into rest pose so neutral idle shows flowing opera fabric
+  capeUpper.rotation.set(0.14, 0.04, 0.02);
+  capeMid.rotation.set(0.14, -0.06, 0.04);
+  capeTail.rotation.set(0.18, 0.08, -0.05);
+  rig.capeChain = { upper: capeUpper, mid: capeMid, tail: capeTail };
 
   // 3. HEAD: PALE VISAGE + SAD IVORY PHANTOM OF THE OPERA HALF-MASK + LONG FLOWING GOLDEN-BLONDE HAIR!
   bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.054], [0.5, 0.046], [1, 0.050]], 0.14, 8), COND_MATS.skinPale, 'COND_NECK'));
@@ -1789,8 +1822,34 @@ export function applyConductorAttackPose3D(rig, atkId, fi) {
   }
   applyAnatomicalPose(rig, p);
 
-  // Explicit instrument-playing arm/hand kinematics so Conductor genuinely PLAYS each 3D instrument!
+  // Dynamic travelling wind billow & movement inertia across the 3-tier cape chain
   const b = rig.bones;
+  if (b.cape_upper && b.cape_mid && b.cape_tail) {
+    const flow = Math.max(0.14, (p.cloakFlow || 0) + Math.abs(p.lungeZ || 0) * 0.9);
+    const windPh = (f / 15) * Math.PI * 2.0;
+    const w0 = Math.sin(windPh);
+    const w1 = Math.sin(windPh - 0.95);
+    const w2 = Math.sin(windPh - 1.90);
+    const yawDrag = -((p.spineYaw || 0) + (p.pelvisYaw || 0) * 0.6);
+
+    b.cape_upper.rotation.set(
+      0.16 + flow * 0.34 + w0 * 0.12,
+      yawDrag * 0.22 + w0 * 0.09,
+      yawDrag * 0.10 + Math.cos(windPh) * 0.06
+    );
+    b.cape_mid.rotation.set(
+      0.14 + flow * 0.30 + w1 * 0.20,
+      yawDrag * 0.26 + w1 * 0.14,
+      yawDrag * 0.14 + Math.cos(windPh - 0.85) * 0.11
+    );
+    b.cape_tail.rotation.set(
+      0.18 + flow * 0.36 + w2 * 0.26,
+      yawDrag * 0.32 + w2 * 0.18,
+      yawDrag * 0.18 + Math.cos(windPh - 1.70) * 0.14
+    );
+  }
+
+  // Explicit instrument-playing arm/hand kinematics so Conductor genuinely PLAYS each 3D instrument!
   if (atkId === 'A03' && f >= 1 && f <= 14) {
     // Authentic Two-Hand Transverse Concert Flute Embouchure Posture:
     // Both hands rise smoothly to lip/cheek level fingering along the silver-gold flute barrel (-X)!

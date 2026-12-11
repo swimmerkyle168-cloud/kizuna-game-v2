@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "dreadnot",
+  "display_name": "Dreadnought",
+  "excel_row": 13,
+  "excel_raw_name": "dreadnot",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Samus Plasma Orb",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "particle gun like samus small blue plasma orb"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "4s Charged Giant Plasma",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "stores blue energy in plasma orb like 4 s channel then fire sa big circle out for more dmg"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "Thin Red Laser Beam",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "particle gun charge red and shoots a red beam out thin like l azer"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "5s Heavy Red Charge Beam",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "particle gun charge up red more than smaller one a a thicker charge beam cannon 5 s charge?"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "3-Zone Rocket Barrage",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "telegraphs 3 big circles on teh ground and fires big rockets into the area"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "Cluster Homing 4-Missiles",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "shoots a missile that explodes and does kind of a clutter homing type action 4 missles"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "10s Proximity Landmine (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "he throws out a lil tiny mine that lays on the ground for 10 s if you walk over it you die in a big explosion"
+    }
+  ]
+}

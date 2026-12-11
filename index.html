@@ -1,18 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kizuna</title>
-    <meta name="description" content="Kizuna project workspace connected to swimmerkyle168-cloud/kizuna." />
-    <meta property="og:title" content="Kizuna" />
-    <meta property="og:description" content="Kizuna project workspace connected to swimmerkyle168-cloud/kizuna." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <title>KIZUNA — Modular 3D-to-ASCII Character Forge &amp; Combat Sandbox</title>
+    <meta name="description" content="KIZUNA 2.5D ASCII ARPG Creator Sandbox, Pipeline v4 Quality Gates, and Modular Character Forge." />
+    <meta property="og:title" content="KIZUNA — Modular 3D-to-ASCII Character Forge &amp; Combat Sandbox" />
+    <meta property="og:description" content="Author modular 3D characters, drop in Blender GLB parts, bake 8-direction ASCII sprite packs, and test live in the KIZUNA Combat Sandbox." />
+    <style>
+      body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #04070d;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const initialView = (params.get('view') || '').toLowerCase();
+        const initialFixture = params.get('fixture') || '';
+        const t = Date.now();
+        if (initialView === 'sandbox' || initialFixture) {
+          const qs = initialFixture
+            ? `?fixture=${encodeURIComponent(initialFixture)}&v=FORGE_V3_5&_t=${t}`
+            : `?v=FORGE_V3_5&_t=${t}`;
+          window.location.replace(`/KIZUNA_CREATOR_SANDBOX.html${qs}`);
+        } else {
+          window.location.replace(`/KIZUNA_CHARACTER_FORGE.html?v=FORGE_V3_5&_t=${t}`);
+        }
+      })();
+    </script>
   </body>
 </html>
-

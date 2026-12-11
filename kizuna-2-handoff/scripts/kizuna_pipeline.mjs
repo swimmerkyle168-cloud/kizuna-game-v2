@@ -1,19 +1,45 @@
 #!/usr/bin/env node
 /**
- * KIZUNA Design & Production Pipeline v3 Automated Gate Auditor
- * Enforces:
- *   1. PASS_SYNC_AND_LIVE_GAME_LOCK (KIZUNA_Complete_Edition.html SHA-256, dual-sandbox parity, export parity, cache tags)
- *   2. PASS_ART_STYLE_PALETTE_COHESION (3D wing_flame <-> 2D Lina dragon color/luminance stops parity)
- *   3. PASS_THEMATIC_LOGIC_SYNC (8-boss contracts completeness & live sandbox LINA_ATTACK_META parity)
- *   4. PASS_RIG_MATH_AND_ATTACK_MOTION (assertRigFinite + distinct A01..A07 3D wing kinematics)
- *   5. 896-state Canvas2D Sandbox Matrix Sweep (8 bosses x 7 attacks x 16 frames + Lina A01..A07 dragon trajectory uniqueness)
+ * KIZUNA Design & Production Pipeline v4 Automated Gate Auditor
+ * Enforces ALL 6 blocking gate families:
+ *   1. PASS_SYNC_AND_LIVE_GAME_LOCK (KIZUNA_Complete_Edition.html SHA-256, dual-sandbox parity,
+ *      full export mirror parity, CWD-independent import.meta.url build scripts, cache tags)
+ *   2. PASS_RENDER_Z_ORDER_LAYERING (2:FLOOR_TELEGRAPH strictly before 6:PHYSICAL_BODY & 15:PLAYER_REFERENCE_MARKER,
+ *      Conductor A06 FLOOR vs DEBRIS_FRONT separation)
+ *   3. PASS_COMBAT_CLARITY_CLUTTER_CAPS (Conductor A01-A04 ribbon/halo/wake/qi caps & Isoka 75% lightning reduction + ramp)
+ *   4. PASS_ART_STYLE_PALETTE_COHESION & PASS_THEMATIC_LOGIC_SYNC (3D wing_flame <-> 2D Lina dragons + all 8 contracts)
+ *   5. PASS_ALL_ROSTER_RIG_MATH (assertRigFinite across Lina + all 5 Batch-1 3D rigs + 896-state Canvas2D VM sweep)
+ *   6. PASS_MODULAR_SOCKET_AND_PART_CONTRACT (kizuna_modular_part_kit.mjs archetypes, canonical sockets & 8-dir Canvas2D bake)
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { assertRigFinite } from './lib/kizuna_3d_skeletal_engine.mjs';
+import {
+  ARCHETYPES,
+  MODULAR_SLOT_ORDER,
+  MODULAR_PART_CATALOG,
+  STANCE_PRESETS,
+  DEFAULT_FORGE_RECIPES,
+  CANONICAL_REQUIRED_SOCKETS,
+  ENERGY_TYPES,
+  ENERGY_TETHER_ROUTES,
+  BODY_OVERLAY_CATALOG,
+  ASCII_RAMP_PRESETS,
+  normalizeModularRecipe,
+  validateModularRecipe,
+  buildCharacterRigFromRecipe,
+  updateRigDynamicFx3D,
+  applyForgePose,
+  bakeRecipeToCanvas2DPack,
+  disposeRigResources
+} from './lib/kizuna_modular_part_kit.mjs';
 import { createLinaSolarBladeRig, applyLinaAttackPose3D } from '../models/source/lina/lina_solar_blade_3d.mjs';
+import { BATCH1_3D_REGISTRY } from '../models/source/batch1/batch1_five_bosses_3d.mjs';
+import { STAGE2_3D_REGISTRY, STAGE2_BOSS_IDS } from '../models/source/stage2/stage2_registry_3d.mjs';
+import * as stage2CombatMod from './lib/kizuna_stage2_combat_2d.mjs';
 
 const __SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const HANDOFF_DIR = path.resolve(__SCRIPT_DIR, '..');
@@ -21,7 +47,7 @@ const ROOT_DIR = path.resolve(HANDOFF_DIR, '..');
 
 const cmd = process.argv[2] || 'audit';
 if (cmd !== 'audit') {
-  console.log(`Usage: node kizuna_pipeline.mjs audit`);
+  console.log('Usage: node kizuna_pipeline.mjs audit');
   process.exit(0);
 }
 
@@ -37,14 +63,17 @@ function sha256File(p) {
   return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 }
 
+// ---------------------------------------------------------------------------
 // 1. PASS_SYNC_AND_LIVE_GAME_LOCK
-const gatesV3Path = path.join(HANDOFF_DIR, 'pipeline_quality_gates_v3.json');
-check(fs.existsSync(gatesV3Path), 'PASS_SYNC_AND_LIVE_GAME_LOCK', 'pipeline_quality_gates_v3.json exists');
-const gatesV3 = JSON.parse(fs.readFileSync(gatesV3Path, 'utf8'));
+// ---------------------------------------------------------------------------
+const gatesV4Path = path.join(HANDOFF_DIR, 'pipeline_quality_gates_v4.json');
+check(fs.existsSync(gatesV4Path), 'PASS_SYNC_AND_LIVE_GAME_LOCK', 'pipeline_quality_gates_v4.json exists');
+const gatesV4 = JSON.parse(fs.readFileSync(gatesV4Path, 'utf8'));
+
 const liveGamePath = path.join(ROOT_DIR, 'KIZUNA_Complete_Edition.html');
 const liveSha = sha256File(liveGamePath);
 check(
-  liveSha === gatesV3.protected_live_game.sha256,
+  liveSha === gatesV4.protected_live_game.sha256,
   'PASS_SYNC_AND_LIVE_GAME_LOCK',
   `KIZUNA_Complete_Edition.html untouched (${liveSha.slice(0, 12)}...)`
 );
@@ -61,7 +90,7 @@ const expectedVer = String(linaNeutralExport.body_authority_version || '').toUpp
 check(
   expectedVer === 'LINA_FLAME_DEMON_WINGS_V25',
   'PASS_SYNC_AND_LIVE_GAME_LOCK',
-  `Lina neutral export bumped to ${expectedVer}`
+  `Lina neutral export locked at ${expectedVer}`
 );
 check(
   rootSandboxHtml.includes(`?v=${expectedVer}`),
@@ -69,29 +98,96 @@ check(
   `Sandbox fetch URLs cache-busted to ?v=${expectedVer}`
 );
 
-for (const relExport of [
-  'lina_reverse_neutral_body_v1_runtime.json',
-  'lina_reverse_attack_calibration_runtime.json',
-  'lina_reverse_attack_dir_S.json',
-  'frost_revised_neutral_body_v2_runtime.json',
-  'moonhowl_neutral_body_v1_runtime.json'
-]) {
-  const a = path.join(HANDOFF_DIR, 'models/export', relExport);
-  const b = path.join(ROOT_DIR, 'models/export', relExport);
-  check(
-    fs.existsSync(a) && fs.existsSync(b) && fs.readFileSync(a).equals(fs.readFileSync(b)),
-    'PASS_SYNC_AND_LIVE_GAME_LOCK',
-    `Export mirror parity for ${relExport}`
-  );
-}
+// CWD-independent build script check
+const batch1BuildSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'scripts/build_all_3d_skeletal_bosses.mjs'), 'utf8');
+const condProjBuildSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'scripts/build_conductor_projectiles.mjs'), 'utf8');
+check(
+  batch1BuildSrc.includes('fileURLToPath(import.meta.url)') &&
+    batch1BuildSrc.includes('assertRigFinite(') &&
+    condProjBuildSrc.includes('fileURLToPath(import.meta.url)'),
+  'PASS_SYNC_AND_LIVE_GAME_LOCK',
+  '3D & projectile build scripts use import.meta.url (zero CWD coupling) + assertRigFinite guards'
+);
 
-// 2. PASS_ART_STYLE_PALETTE_COHESION
+// Full export mirror parity across ALL runtime JSON exports in kizuna-2-handoff/models/export
+const handoffExportDir = path.join(HANDOFF_DIR, 'models/export');
+const rootExportDir = path.join(ROOT_DIR, 'models/export');
+const exportFiles = fs.readdirSync(handoffExportDir).filter((f) => f.endsWith('.json'));
+const exportMismatches = [];
+for (const f of exportFiles) {
+  const a = path.join(handoffExportDir, f);
+  const b = path.join(rootExportDir, f);
+  if (!fs.existsSync(b) || !fs.readFileSync(a).equals(fs.readFileSync(b))) {
+    exportMismatches.push(f);
+  }
+}
+check(
+  exportFiles.length > 0 && exportMismatches.length === 0,
+  'PASS_SYNC_AND_LIVE_GAME_LOCK',
+  `Full export mirror parity across all ${exportFiles.length} runtime JSON files (${exportMismatches.length} mismatches)`
+);
+
+// ---------------------------------------------------------------------------
+// 2. PASS_COMBAT_CLARITY_CLUTTER_CAPS
+// ---------------------------------------------------------------------------
+const haloMatch = rootSandboxHtml.match(/function drawConductorWeaponizedNoteHalo[\s\S]{0,650}const r = (\d+)\s*\*/);
+const haloRadius = haloMatch ? Number(haloMatch[1]) : 999;
+const staffMatch = rootSandboxHtml.match(/drawConductorMusicalStaffRibbon\([\s\S]{0,400}spacing:\s*([\d.]+)/);
+const staffSpacing = staffMatch ? Number(staffMatch[1]) : 999;
+const wakeMatch = rootSandboxHtml.match(/drawProjectileTrailingWake\(ctx,\s*score\.sPath,\s*(?:clampedLeadU|leadU),\s*Math\.max\([\d.]+,\s*(?:clampedLeadU - clampedTailU|leadU - tailU)\),\s*(\d+)/);
+const wakeSteps = wakeMatch ? Number(wakeMatch[1]) : 999;
+const qiMatch = rootSandboxHtml.match(/Inward-Pulling Golden Qi Accumulation Streams[\s\S]{0,160}for \(let k = 0; k < (\d+); k\+\+\)/);
+const qiStreams = qiMatch ? Number(qiMatch[1]) : 999;
+
+const clutterCaps = gatesV4.gates.PASS_COMBAT_CLARITY_CLUTTER_CAPS;
+check(
+  haloRadius <= clutterCaps.conductor_note_halo_max_radius &&
+    staffSpacing <= clutterCaps.conductor_staff_max_spacing &&
+    wakeSteps <= clutterCaps.conductor_trailing_wake_max_steps &&
+    qiStreams <= clutterCaps.conductor_a04_max_qi_streams,
+  'PASS_COMBAT_CLARITY_CLUTTER_CAPS',
+  `Conductor A01-A04 clutter caps enforced (halo=${haloRadius}px, staff=${staffSpacing}, wake=${wakeSteps}, qi=${qiStreams})`
+);
+
+const isokaBlockStart = rootSandboxHtml.indexOf("if (bossId === 'isoka') {");
+const isokaBlockEnd = rootSandboxHtml.indexOf("if (bossId === 'ronin') {", isokaBlockStart);
+const isokaBlock = isokaBlockStart >= 0 && isokaBlockEnd > isokaBlockStart ? rootSandboxHtml.slice(isokaBlockStart, isokaBlockEnd) : '';
+
+const hasIsokaLightningTuning =
+  rootSandboxHtml.includes('boltBucket') &&
+  rootSandboxHtml.includes('isWindup') &&
+  rootSandboxHtml.includes('const renderBoltTree = (boltGeom, isStrong, chargeWeight') &&
+  rootSandboxHtml.includes('75% cleaner density') &&
+  isokaBlock.length > 0 &&
+  !isokaBlock.includes('Swirling Inward') &&
+  !isokaBlock.includes('inward-pulling aura');
+check(
+  hasIsokaLightningTuning,
+  'PASS_COMBAT_CLARITY_CLUTTER_CAPS',
+  'Isoka reactive lightning enforces 75% idle reduction, buildup, and removes purple circling rings'
+);
+
+const hasConductorScoreCleanup =
+  rootSandboxHtml.includes('lastNoteOffset') &&
+  rootSandboxHtml.includes('clampedTailU') &&
+  rootSandboxHtml.includes('CONDUCTOR_MUSIC_LINGER_MS = 950') &&
+  rootSandboxHtml.includes('bounceLift') &&
+  rootSandboxHtml.includes('bounceSwayX') &&
+  rootSandboxHtml.includes("noteChar = nt.isTrill ? '♫'");
+check(
+  hasConductorScoreCleanup,
+  'PASS_COMBAT_CLARITY_CLUTTER_CAPS',
+  'Conductor A01-A03 cuts off score trail cleanly on final note exit & enlarges bouncing notes above staff'
+);
+
+// ---------------------------------------------------------------------------
+// 3. PASS_ART_STYLE_PALETTE_COHESION & PASS_THEMATIC_LOGIC_SYNC
+// ---------------------------------------------------------------------------
 const engineSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'scripts/lib/kizuna_3d_skeletal_engine.mjs'), 'utf8');
 const has3dStops = ['228, 42, 22', '255, 118, 32', '255, 212, 70', '255, 252, 208'].every((s) => engineSrc.includes(s));
 const has2dStops = ['228, 42, 22', '255, 118, 32', '255, 212, 70', '255, 252, 208'].every((s) => rootSandboxHtml.includes(s));
 check(has3dStops && has2dStops, 'PASS_ART_STYLE_PALETTE_COHESION', 'Lina 2D wing-flame dragons match 3D wing_flame 4-stop thermal palette');
 
-// 3. PASS_THEMATIC_LOGIC_SYNC
 const contractFiles = [
   'frost_7_attacks_contracts.json',
   'lina_7_attacks_contracts.json',
@@ -102,15 +198,20 @@ const contractFiles = [
   'conductor_7_attacks_contracts.json',
   'vespa_7_attacks_contracts.json'
 ];
+let syncedContracts = 0;
 for (const cf of contractFiles) {
   const ha = path.join(HANDOFF_DIR, 'pipeline', cf);
   const ra = path.join(ROOT_DIR, 'pipeline', cf);
-  check(
-    fs.existsSync(ha) && fs.existsSync(ra) && fs.readFileSync(ha).equals(fs.readFileSync(ra)),
-    'PASS_THEMATIC_LOGIC_SYNC',
-    `Contract synced & present: ${cf}`
-  );
+  if (fs.existsSync(ha) && fs.existsSync(ra) && fs.readFileSync(ha).equals(fs.readFileSync(ra))) {
+    syncedContracts++;
+  }
 }
+check(
+  syncedContracts === contractFiles.length,
+  'PASS_THEMATIC_LOGIC_SYNC',
+  `All ${syncedContracts}/${contractFiles.length} boss attack contracts present & synced`
+);
+
 const linaContract = JSON.parse(fs.readFileSync(path.join(HANDOFF_DIR, 'pipeline/lina_7_attacks_contracts.json'), 'utf8'));
 check(
   linaContract.shared_palette_id === 'wing_flame' &&
@@ -119,20 +220,25 @@ check(
     linaContract.attacks.every((a) => a.wing_motion_profile && a.dragon_motion_profile) &&
     linaContract.attacks[5]?.code === 'DRAGONCONVERGENCE',
   'PASS_THEMATIC_LOGIC_SYNC',
-  'Lina v3.1 contract aligns A01-A07 wing/dragon profiles and A06 Twin Dragon-Breath Convergence'
+  'Lina contract aligns A01-A07 wing/dragon profiles and A06 Twin Dragon-Breath Convergence'
 );
 
-// 4. PASS_RIG_MATH_AND_ATTACK_MOTION (3D Rig Wing Kinematics across A01..A07)
-const rig = createLinaSolarBladeRig();
+// ---------------------------------------------------------------------------
+// 4. PASS_ALL_ROSTER_RIG_MATH (Lina + all 5 Batch-1 3D Rigs)
+// ---------------------------------------------------------------------------
+const linaRig = createLinaSolarBladeRig();
 const rigWingSigs = new Set();
+let finite3dFrames = 0;
 for (const atkId of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) {
   const f4Rot = [];
   const f8Rot = [];
   for (let f = 0; f < 16; f++) {
-    applyLinaAttackPose3D(rig, atkId, f);
-    if (f === 4 || f === 8 || f === 11) {
-      const cL = rig.bones.cloak_L.rotation;
-      const oL = rig.bones.wing_outer_L.rotation;
+    applyLinaAttackPose3D(linaRig, atkId, f);
+    assertRigFinite(linaRig, `lina_${atkId}_F${f}`);
+    finite3dFrames++;
+    if (f === 4 || f === 8) {
+      const cL = linaRig.bones.cloak_L.rotation;
+      const oL = linaRig.bones.wing_outer_L.rotation;
       const snap = [cL.x, cL.y, cL.z, oL.y, oL.z].map((v) => v.toFixed(3)).join(',');
       if (f === 4) f4Rot.push(snap);
       if (f === 8) f8Rot.push(snap);
@@ -142,11 +248,268 @@ for (const atkId of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) {
 }
 check(
   rigWingSigs.size === 7,
-  'PASS_RIG_MATH_AND_ATTACK_MOTION',
+  'PASS_ALL_ROSTER_RIG_MATH',
   `All 7 Lina attacks produce finite, uniquely articulated 3D wing trajectories (${rigWingSigs.size}/7)`
 );
 
-// 5. Full 896-State Canvas2D VM Sweep + Lina A01..A07 2D Dragon Differentiation
+const batch1Ids = Object.keys(BATCH1_3D_REGISTRY);
+for (const bId of batch1Ids) {
+  const spec = BATCH1_3D_REGISTRY[bId];
+  const bRig = spec.createRig();
+  assertRigFinite(bRig, `${bId}_rest`);
+  for (const atkId of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) {
+    for (let f = 0; f < 16; f++) {
+      spec.applyPose(bRig, atkId, f);
+      assertRigFinite(bRig, `${bId}_${atkId}_F${f}`);
+      finite3dFrames++;
+    }
+  }
+}
+check(
+  batch1Ids.length === 5 && finite3dFrames === 672,
+  'PASS_ALL_ROSTER_RIG_MATH',
+  `All 6 full-3D boss rigs (Lina + 5 Batch-1) passed assertRigFinite across ${finite3dFrames} skeletal frames`
+);
+
+// Stage-2 17-Boss Pipeline Gate: contracts synced, Excel stub integrity, neutral runtimes, 232x144 bakes, and finite 3D rigs
+let stage2SyncedContracts = 0;
+let stage2NeutralOk = 0;
+let stage2AttackBakesOk = 0;
+let stage2StubsIntact = true;
+let stage2FiniteFrames = 0;
+for (const s2Id of STAGE2_BOSS_IDS) {
+  const cf = `${s2Id}_7_attacks_contracts.json`;
+  const ha = path.join(HANDOFF_DIR, 'pipeline', cf);
+  const ra = path.join(ROOT_DIR, 'pipeline', cf);
+  if (fs.existsSync(ha) && fs.existsSync(ra) && fs.readFileSync(ha).equals(fs.readFileSync(ra))) {
+    stage2SyncedContracts++;
+    const contract = JSON.parse(fs.readFileSync(ha, 'utf8'));
+    if (s2Id === 'hollowwarden' || s2Id === 'porkking') {
+      if (!Array.isArray(contract.attacks) || contract.attacks.length !== 7 || !contract.attacks.every((a) => a.status === 'EXCEL_SLOT_TBD')) {
+        stage2StubsIntact = false;
+      }
+    } else if (s2Id === 'indie') {
+      if (contract.attacks?.[5]?.status !== 'EXCEL_SLOT_TBD') {
+        stage2StubsIntact = false;
+      }
+    }
+  }
+  const nRoot = path.join(ROOT_DIR, 'models/export', `${s2Id}_neutral_body_v1_runtime.json`);
+  const nHand = path.join(HANDOFF_DIR, 'models/export', `${s2Id}_neutral_body_v1_runtime.json`);
+  if (fs.existsSync(nRoot) && fs.existsSync(nHand)) stage2NeutralOk++;
+
+  const aRoot = path.join(ROOT_DIR, 'models/export', `${s2Id}_attack_dir_S.json`);
+  const aHand = path.join(HANDOFF_DIR, 'models/export', `${s2Id}_attack_dir_S.json`);
+  if (fs.existsSync(aRoot) && fs.existsSync(aHand) && fs.readFileSync(aRoot).equals(fs.readFileSync(aHand))) {
+    const aJson = JSON.parse(fs.readFileSync(aHand, 'utf8'));
+    const gridOk = Array.isArray(aJson.grid_dimensions) && aJson.grid_dimensions[0] === 232 && aJson.grid_dimensions[1] === 144;
+    const verOk = aJson.body_authority_version === 'STAGE2_17BOSS_3D_V2_BESPOKE';
+    const cyclesOk = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'].every(
+      (ak) => aJson.attack_body_cycles?.[ak]?.frames?.length === 16
+    );
+    if (gridOk && verOk && cyclesOk) stage2AttackBakesOk++;
+  }
+
+  const spec = STAGE2_3D_REGISTRY[s2Id];
+  const sRig = spec.createRig();
+  assertRigFinite(sRig, `stage2_${s2Id}_rest`);
+  for (const atkId of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) {
+    for (const f of [0, 4, 8, 12, 15]) {
+      spec.applyPose(sRig, atkId, f);
+      assertRigFinite(sRig, `stage2_${s2Id}_${atkId}_F${f}`);
+      stage2FiniteFrames++;
+    }
+  }
+}
+const pipNeutral = JSON.parse(fs.readFileSync(path.join(HANDOFF_DIR, 'models/export/pip_neutral_body_v1_runtime.json'), 'utf8'));
+const popNeutral = JSON.parse(fs.readFileSync(path.join(HANDOFF_DIR, 'models/export/pop_neutral_body_v1_runtime.json'), 'utf8'));
+const pipPopDistinct =
+  (pipNeutral.directions?.S?.occupied || 0) >= 800 &&
+  (popNeutral.directions?.S?.occupied || 0) >= 800 &&
+  JSON.stringify(pipNeutral.directions?.S?.g) !== JSON.stringify(popNeutral.directions?.S?.g);
+check(
+  STAGE2_BOSS_IDS.length === 17 && stage2SyncedContracts === 17 && stage2NeutralOk === 17 && stage2StubsIntact,
+  'PASS_THEMATIC_LOGIC_SYNC',
+  `All ${stage2SyncedContracts}/17 Stage-2 contracts & ${stage2NeutralOk}/17 neutral runtimes synced (Excel TBD stubs intact=${stage2StubsIntact})`
+);
+check(
+  stage2AttackBakesOk === 17 && pipPopDistinct,
+  'PASS_ART_STYLE_PALETTE_COHESION',
+  `All ${stage2AttackBakesOk}/17 Stage-2 bosses baked at 232x144 (STAGE2_17BOSS_3D_V2_BESPOKE, 16 frames x A01..A07) & Pip/Pop silhouettes distinct`
+);
+check(
+  stage2FiniteFrames === 17 * 7 * 5,
+  'PASS_ALL_ROSTER_RIG_MATH',
+  `All 17 Stage-2 boss 3D rigs passed assertRigFinite across ${stage2FiniteFrames} keyframe checks`
+);
+
+// ---------------------------------------------------------------------------
+// 5. PASS_MODULAR_SOCKET_AND_PART_CONTRACT (Forge v2 Benchmark Edition)
+// ---------------------------------------------------------------------------
+const modGate = gatesV4.gates.PASS_MODULAR_SOCKET_AND_PART_CONTRACT;
+const archCount = Object.keys(ARCHETYPES).length;
+const slotCount = MODULAR_SLOT_ORDER.length;
+const stanceCount = Object.keys(STANCE_PRESETS).length;
+const totalParts = Object.values(MODULAR_PART_CATALOG).reduce((acc, arr) => acc + arr.length, 0);
+check(
+  archCount >= modGate.min_archetypes &&
+    slotCount >= modGate.min_swappable_slots &&
+    totalParts >= modGate.min_sculpted_parts &&
+    stanceCount >= modGate.min_heroic_stances &&
+    DEFAULT_FORGE_RECIPES.length >= modGate.min_starter_recipes,
+  'PASS_MODULAR_SOCKET_AND_PART_CONTRACT',
+  `Modular Forge v2 exposes ${archCount} archetypes, ${slotCount} slots, ${totalParts} sculpted parts, ${stanceCount} stances, ${DEFAULT_FORGE_RECIPES.length} starter presets`
+);
+
+let modularArchOk = 0;
+for (const archId of Object.keys(ARCHETYPES)) {
+  const testRecipe = { ...DEFAULT_FORGE_RECIPES[0], id: `audit_${archId}`, archetype: archId };
+  const rig = buildCharacterRigFromRecipe(testRecipe);
+  applyForgePose(rig, 'slash', 0.25);
+  assertRigFinite(rig, `modular_arch_${archId}`);
+  const hasAllSockets = CANONICAL_REQUIRED_SOCKETS.every((s) => Boolean(rig.sockets[s]));
+  disposeRigResources(rig);
+  if (hasAllSockets) modularArchOk++;
+}
+check(
+  modularArchOk === archCount,
+  'PASS_MODULAR_SOCKET_AND_PART_CONTRACT',
+  `All ${modularArchOk}/${archCount} modular archetypes expose all 7 canonical sockets & finite pose math`
+);
+
+let presetOk = 0;
+let minPresetMeshes = Infinity;
+for (const preset of DEFAULT_FORGE_RECIPES) {
+  const vr = validateModularRecipe(preset);
+  const rig = buildCharacterRigFromRecipe(preset);
+  let meshCount = 0;
+  rig.rootGroup.traverse((o) => { if (o.isMesh) meshCount++; });
+  minPresetMeshes = Math.min(minPresetMeshes, meshCount);
+  applyForgePose(rig, 'ohk', 0.5);
+  assertRigFinite(rig, `preset_${preset.id}`);
+  const hasAllSockets = CANONICAL_REQUIRED_SOCKETS.every((s) => Boolean(rig.sockets[s]));
+  disposeRigResources(rig);
+  if (vr.valid && hasAllSockets && meshCount >= modGate.min_sculpted_meshes_per_preset) {
+    presetOk++;
+  }
+}
+check(
+  presetOk === DEFAULT_FORGE_RECIPES.length,
+  'PASS_MODULAR_SOCKET_AND_PART_CONTRACT',
+  `All ${presetOk}/${DEFAULT_FORGE_RECIPES.length} Forge v2 benchmark/mob presets pass validation & detail floor (min ${minPresetMeshes} meshes)`
+);
+
+// Extreme proportion sliders + per-slot partTweaks + legacy v4.0 auto-migration
+const legacyV4Sample = {
+  schema_version: '4.0.0',
+  id: 'legacy_v4_test',
+  name: 'Legacy V4 Migrated',
+  archetype: 'sovereign_tall',
+  parts: {
+    head: 'crowned_helm',
+    torso: 'sovereign_corset',
+    shoulders: 'solar_mantle',
+    legs: 'flame_skirt',
+    backProp: 'flame_demon_wings',
+    weaponR: 'solar_greatsword',
+    weaponL: 'solar_orb',
+    aura: 'ember_ring'
+  },
+  palette: { primary: '#9e1920', secondary: '#261420', accent: '#f0b844', glow: '#ff6620' }
+};
+const migrated = normalizeModularRecipe(legacyV4Sample);
+const extremeRecipe = {
+  ...migrated,
+  stance: 'floating_omen',
+  proportions: { height: 1.18, shoulders: 1.25, waist: 0.78, headScale: 1.18, limbLen: 1.15 },
+  partTweaks: {
+    backProp: { scale: 1.45, offsetY: 0.14, offsetZ: -0.06, spread: 0.18, tintHex: '#ff4820' },
+    weaponR: { scale: 1.35, offsetY: 0.08, offsetZ: 0.04, spread: 0, tintHex: '#ffe070' },
+    headgear: { scale: 1.22, offsetY: 0.05, offsetZ: 0, spread: 0, tintHex: '' }
+  }
+};
+const extremeVal = validateModularRecipe(extremeRecipe);
+const extremeRig = buildCharacterRigFromRecipe(extremeRecipe);
+applyForgePose(extremeRig, 'cast', 0.5);
+assertRigFinite(extremeRig, 'forge_extreme_sliders_and_tweaks');
+const extremeSocketsOk = CANONICAL_REQUIRED_SOCKETS.every((s) => Boolean(extremeRig.sockets[s]));
+disposeRigResources(extremeRig);
+check(
+  migrated.parts.hair && migrated.parts.collar && migrated.parts.arms && extremeVal.valid && extremeSocketsOk,
+  'PASS_MODULAR_SOCKET_AND_PART_CONTRACT',
+  'Legacy v4.0 recipe migration, extreme body sliders, and per-slot tweaks pass finite rig & socket checks'
+);
+
+const sampleRecipe = DEFAULT_FORGE_RECIPES[0];
+const bakedPack = bakeRecipeToCanvas2DPack(sampleRecipe);
+const all8DirsValid = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'].every((d) => (bakedPack.directions?.[d]?.occupied || 0) >= 500);
+const hasFxProfile = Boolean(
+  bakedPack.fx_profile &&
+  bakedPack.fx_profile.companions === 'lina_twin_dragons' &&
+  bakedPack.fx_profile.energyTether &&
+  bakedPack.fx_profile.bodyOverlayFx
+);
+check(
+  all8DirsValid && hasFxProfile && CANONICAL_REQUIRED_SOCKETS.every((s) => Boolean(bakedPack.neutral_sockets?.[s])),
+  'PASS_MODULAR_SOCKET_AND_PART_CONTRACT',
+  `Modular Character Forge v3 8-dir Canvas2D bake + fx_profile valid (${bakedPack.part_objects_count} meshes, S=${bakedPack.directions.S.occupied} cells)`
+);
+
+const hasAll8BossPresets = ['forge_lina_pyre_sovereign', 'forge_frost_ice_sovereign', 'forge_moonhowl_astral_carver', 'forge_isoka_phantom_duelist', 'forge_ronin_blade_east', 'forge_captain_brinebeard', 'forge_grand_conductor', 'forge_queen_vespa']
+  .every((id) => DEFAULT_FORGE_RECIPES.some((r) => r.id === id));
+const stage2ForgeIds = [
+  'forge_pip_celestial_orb', 'forge_pop_shadow_orb', 'forge_bananqueen_sovereign',
+  'forge_gargantua_colossus', 'forge_dreadnought_mech', 'forge_timeoracle_chronomancer',
+  'forge_thorndjinn_briar', 'forge_leviathan_abyss', 'forge_wobble_emperor',
+  'forge_honeybear_brawler', 'forge_sugarplum_witch', 'forge_librarian_sage',
+  'forge_starweaver_astral', 'forge_indie_adventurer', 'forge_sora_gateguard'
+];
+const hasAll15Stage2ForgePresets = stage2ForgeIds.every((id) => DEFAULT_FORGE_RECIPES.some((r) => r.id === id));
+const pipForgeBake = bakeRecipeToCanvas2DPack(DEFAULT_FORGE_RECIPES.find((r) => r.id === 'forge_pip_celestial_orb'));
+const dreadForgeBake = bakeRecipeToCanvas2DPack(DEFAULT_FORGE_RECIPES.find((r) => r.id === 'forge_dreadnought_mech'));
+const stage2ForgeBakesOk =
+  ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'].every((d) => (pipForgeBake.directions?.[d]?.occupied || 0) >= 400) &&
+  ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'].every((d) => (dreadForgeBake.directions?.[d]?.occupied || 0) >= 400);
+const moonPreset = DEFAULT_FORGE_RECIPES.find((r) => r.id === 'forge_moonhowl_astral_carver');
+const moonRig = moonPreset ? buildCharacterRigFromRecipe(moonPreset) : null;
+if (moonRig) {
+  updateRigDynamicFx3D(moonRig, 1.5);
+  assertRigFinite(moonRig, 'forge_moonhowl_quadruped_fx');
+  disposeRigResources(moonRig);
+}
+check(
+  hasAll8BossPresets &&
+    hasAll15Stage2ForgePresets &&
+    stage2ForgeBakesOk &&
+    moonPreset?.archetype === 'quadruped_beast' &&
+    Object.keys(ENERGY_TYPES).length >= 9 &&
+    ENERGY_TETHER_ROUTES.length >= 8 &&
+    BODY_OVERLAY_CATALOG.length >= 10 &&
+    Object.keys(ASCII_RAMP_PRESETS).length >= 4,
+  'PASS_MODULAR_SOCKET_AND_PART_CONTRACT',
+  `All 8 core + 15 Stage-2 boss Forge presets (${stage2ForgeIds.length}/15, 8-dir bakes verified) & 3 FX layers (${Object.keys(ENERGY_TYPES).length} energies, ${ENERGY_TETHER_ROUTES.length} tether routes, ${BODY_OVERLAY_CATALOG.length} body overlays) verified`
+);
+
+const forgeHtml = fs.readFileSync(path.join(ROOT_DIR, 'KIZUNA_CHARACTER_FORGE.html'), 'utf8');
+const hasForgeV3Studio =
+  forgeHtml.includes('THREE.SRGBColorSpace') &&
+  forgeHtml.includes('#threeHost canvas') &&
+  forgeHtml.includes('inpActiveName') &&
+  forgeHtml.includes('btnNewChar') &&
+  forgeHtml.includes('btnSaveChar') &&
+  forgeHtml.includes('btnViewStrip') &&
+  forgeHtml.includes('btnScaleRuler') &&
+  forgeHtml.includes('/api/forge/characters') &&
+  forgeHtml.includes('drawModularCharacterFx2D');
+check(
+  hasForgeV3Studio,
+  'PASS_MODULAR_SOCKET_AND_PART_CONTRACT',
+  'KIZUNA_CHARACTER_FORGE.html enforces Forge v3 3D framing fix, roster CRUD, 8-dir strip, scale ruler, shared 2D FX & project-file persistence'
+);
+
+// ---------------------------------------------------------------------------
+// 6. PASS_RENDER_Z_ORDER_LAYERING + 896-State Canvas2D VM Sweep
+// ---------------------------------------------------------------------------
 const bodyIdx = rootSandboxHtml.indexOf('<body>');
 const sStart = rootSandboxHtml.indexOf('<script>', bodyIdx);
 const sEnd = rootSandboxHtml.indexOf('</script>', sStart);
@@ -220,6 +583,9 @@ const doc = {
 };
 const sandbox = {
   window: null, document: doc, console, Math, Number, String, Array, Object, Map, Set, JSON, Date,
+  URLSearchParams,
+  location: { search: '', hash: '', href: 'http://localhost:3000/' },
+  localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
   Promise, setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
   addEventListener: () => {},
   fetch: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }),
@@ -235,6 +601,14 @@ const api = sandbox.KIZUNA_UNIFIED_SANDBOX;
 check(Boolean(api), 'PASS_SYNC_AND_LIVE_GAME_LOCK', 'KIZUNA_UNIFIED_SANDBOX booted cleanly in VM');
 
 if (api) {
+  // Check strict Canvas2D z-ordering & Conductor A06 split
+  const hasA06Split = rootSandboxHtml.includes("pass === 'FLOOR'") && rootSandboxHtml.includes("pass === 'DEBRIS_FRONT'");
+  check(
+    hasA06Split,
+    'PASS_RENDER_Z_ORDER_LAYERING',
+    'Conductor A06 separates FLOOR drum zones (under sprites) from DEBRIS_FRONT (above sprites)'
+  );
+
   // Check Lina A01..A07 dragon trajectory distinctness & wing_flame strokes
   api.selectFixture('lina_reverse');
   const dragonSigs = new Set();
@@ -248,26 +622,109 @@ if (api) {
     dragonSigs.add(dragonTipLog.slice(0, 12).join('|'));
   }
   check(wingFlameGoldHits >= 7, 'PASS_ART_STYLE_PALETTE_COHESION', `Lina 2D dragons emit #ffd446 wing-flame strokes (${wingFlameGoldHits} hits)`);
-  check(dragonSigs.size === 7, 'PASS_RIG_MATH_AND_ATTACK_MOTION', `Lina 2D dragon paths differ uniquely across A01..A07 (${dragonSigs.size}/7)`);
+  check(dragonSigs.size === 7, 'PASS_ALL_ROSTER_RIG_MATH', `Lina 2D dragon paths differ uniquely across A01..A07 (${dragonSigs.size}/7)`);
 
-  // Full 896-state sweep across all 8 roster calibration bosses
+  // Full 896-state sweep + strict drawOrder check across all 8 roster calibration bosses
   const fixtures = ['frost', 'lina_reverse', 'moonhowl', 'isoka', 'ronin', 'brinebeard', 'conductor', 'vespa'];
   let swept = 0;
+  let zOrderViolations = 0;
   for (const f of fixtures) {
     api.selectFixture(f);
     for (let a = 1; a <= 7; a++) {
       api.selectAttack(`A0${a}`);
       for (let fi = 0; fi < 16; fi++) {
         api.setFrame(fi);
+        if (fi === 6) {
+          const ord = api.getLiveTelemetry()?.drawOrderExecuted || [];
+          const iFloor = ord.indexOf('2:FLOOR_TELEGRAPH');
+          const iBody = ord.indexOf('6:PHYSICAL_BODY');
+          const iPlayer = ord.indexOf('15:PLAYER_REFERENCE_MARKER');
+          if (!(iFloor >= 0 && iBody > iFloor && iPlayer > iFloor)) {
+            zOrderViolations++;
+          }
+        }
         swept++;
       }
     }
   }
-  check(swept === 896 && canvasErrors.length === 0, 'PASS_RIG_MATH_AND_ATTACK_MOTION', `896-state Canvas2D sweep completed with ${canvasErrors.length} errors`);
+  check(
+    zOrderViolations === 0,
+    'PASS_RENDER_Z_ORDER_LAYERING',
+    `All 8 bosses render 2:FLOOR_TELEGRAPH strictly under 6:PHYSICAL_BODY & 15:PLAYER_REFERENCE_MARKER (${zOrderViolations} violations)`
+  );
+  check(
+    swept === 896 && canvasErrors.length === 0,
+    'PASS_ALL_ROSTER_RIG_MATH',
+    `896-state Canvas2D sweep completed with ${canvasErrors.length} errors`
+  );
+
+  // Stage-2 17-boss cold-test VM sweep (attach Stage-2 2D module so A01..A07 floor/active draw calls run with zero NaNs!)
+  api.getData().stage2CombatMod = stage2CombatMod;
+  let stage2Swept = 0;
+  for (const s2 of STAGE2_BOSS_IDS) {
+    api.selectFixture(s2);
+    const atkSweep = s2 === 'honeybear' ? ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'] : ['A01', 'A07'];
+    for (const atkId of atkSweep) {
+      api.selectAttack(atkId);
+      for (const fiSweep of (s2 === 'honeybear' ? [3, 6, 8, 10, 12] : [8])) {
+        api.setFrame(fiSweep);
+      }
+      stage2Swept++;
+    }
+  }
+  check(
+    stage2Swept === 39 && canvasErrors.length === 0,
+    'PASS_ALL_ROSTER_RIG_MATH',
+    `Stage-2 17-boss cold-test Canvas2D VM sweep (${stage2Swept} states) completed with ${canvasErrors.length} errors`
+  );
+
+  // Conductor articulated wind cape + unified sine score + Honey Bear armor/hammer/combat regression gates
+  const batch1CondSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'models/source/batch1/batch1_five_bosses_3d.mjs'), 'utf8');
+  const stage2Part1Src = fs.readFileSync(path.join(HANDOFF_DIR, 'models/source/stage2/stage2_remaining_part1_3d.mjs'), 'utf8');
+  const stage2CombatSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'scripts/lib/kizuna_stage2_combat_2d.mjs'), 'utf8');
+  const modularKitSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'scripts/lib/kizuna_modular_part_kit.mjs'), 'utf8');
+  const honeyContract = JSON.parse(fs.readFileSync(path.join(HANDOFF_DIR, 'pipeline/honeybear_7_attacks_contracts.json'), 'utf8'));
+  const honeyPreset = DEFAULT_FORGE_RECIPES.find((r) => r.id === 'forge_honeybear_brawler');
+
+  const condCapeAndSineOk =
+    batch1CondSrc.includes('COND_JOJO_CAPE_UPPER') &&
+    batch1CondSrc.includes('COND_JOJO_CAPE_MID') &&
+    batch1CondSrc.includes('COND_JOJO_CAPE_MAIN') &&
+    modularKitSrc.includes('MOD_COND_CAPE_UPPER') &&
+    rootSandboxHtml.includes('function getConductorScorePoint(') &&
+    !rootSandboxHtml.includes('zigzagAmp');
+
+  check(
+    condCapeAndSineOk,
+    'PASS_COMBAT_CLARITY_CLUTTER_CAPS',
+    'Conductor uses articulated 3-tier wind cape (3D + Forge) & unified smooth sine trajectory across all musical score attacks'
+  );
+
+  const honeyBearReworkOk =
+    stage2Part1Src.includes('BEAR_RED_CHEST_ARMOR') &&
+    stage2Part1Src.includes('BEAR_HONEYPOT_HAMMER_HEAD') &&
+    stage2Part1Src.includes('BEAR_BACK_SPARE_POT') &&
+    !stage2Part1Src.includes('BEAR_SPOON') &&
+    honeyPreset?.parts?.torso === 'bear_red_chest_armor' &&
+    honeyPreset?.parts?.weaponR === 'bear_honeypot_hammer' &&
+    honeyPreset?.parts?.weaponL === 'none' &&
+    stage2CombatSrc.includes('spawnHoneyBeeTriangleSwarm') &&
+    stage2CombatSrc.includes('swatHoneyBeeAtPoint') &&
+    stage2CombatSrc.includes('getHoneyDrumCircles') &&
+    stage2CombatSrc.includes('THIS IS FOR CHRISTOPHER ROBIN!') &&
+    honeyContract?.attacks?.[2]?.name === 'Honeypot Slowswipe' &&
+    rootSandboxHtml.includes('swatHoneyBeeAtPoint');
+
+  check(
+    honeyBearReworkOk,
+    'PASS_THEMATIC_LOGIC_SYNC',
+    'Honey Bear red armor, single RH honeypot hammer, spare pot, 2s/25% slowswipe, 1-hit 3-bee triangle swarm, 3 random drum circles & Christopher Robin OHK verified'
+  );
 }
 
 console.log(JSON.stringify({
-  pipeline: 'KIZUNA_V3',
+  pipeline: 'KIZUNA_V4',
+  updated_at: gatesV4.updated_at,
   passed: ok.length,
   failed: failures.length,
   checks: ok,

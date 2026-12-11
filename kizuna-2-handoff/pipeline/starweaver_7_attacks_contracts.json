@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "starweaver",
+  "display_name": "Starweaver",
+  "excel_row": 14,
+  "excel_raw_name": "starweaver",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Shooting Star Trail",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "fires a shooting star with a trail that you can not walk through without getting damagd"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "5-Star Firework Split (x4)",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "firest 5 stars that explode into 4 stars that shoot otu like fireworks"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "Tracking Telegraph Sunbeam",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "creates a telegraph where a beam of light follows the telegraph and if your in teh beam of light when it goes over the telegraph you get dmgd"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "Constellation Laser Web",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "throws a bunch of stars into the map and some of the connect creating damage lines if you walk through them"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "3-Star Rotating Sunbeams (5s)",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "he creates a telegraph on the floor where he gets 3 stars to rotate around him and shoot a ray of sun beams around him rotating for 5 s"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "Gravity Pull Vortex",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "he creats a aoe circle where he can pull ppl in and slightly damage them"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "Supernova Star Collapse (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "he creates a star where you can see it supernova and if you get caught in teh blast you die but its a slow channel andthe explosion ring is slow and not that big"
+    }
+  ]
+}

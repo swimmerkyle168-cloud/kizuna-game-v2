@@ -2,9 +2,9 @@
   "schema_version": "3.2.0-kizuna-7-attack-contracts",
   "boss_id": "conductor",
   "display_name": "The Grand Conductor",
-  "theme_summary": "Sleek Phantom Maestro in Ivory Coat & Crescent Mask — Soft Violet-Lavender Notes (+50% Scale) on Silver-White 5-Line Staff, Dual-Action Singing + Hands (Guzheng/Drums + Spectral Voice Echo on Flute), 345px Sonic Howl Blast, and Whole-Map 3x Larger Random Drums",
+  "theme_summary": "Sleek Phantom Maestro in Billowing Articulated Opera Cape & Crescent Mask — Soft Violet-Lavender Notes (+50% Scale) on Silver-White 5-Line Staff Flowing Along Unified Smooth Musical Sine Arches, Dual-Action Singing + Hands (Guzheng/Drums + Spectral Voice Echo on Flute), 345px Sonic Howl Blast, and Whole-Map 3x Larger Random Drums",
   "energy_accumulation_matrix": {
-    "energy_theme": "Soft Violet-Lavender Musical Notes (#c4b5fd / #a78bfa, +50% scale) gliding along a Crisp Silver-White 5-Line Staff (#e2e8f0 / #f8fafc)",
+    "energy_theme": "Soft Violet-Lavender Musical Notes (#c4b5fd / #a78bfa, +50% scale) gliding along Crisp Silver-White 5-Line Staves (#e2e8f0 / #f8fafc) tracing Unified Smooth Sine Arches",
     "primary_sockets": [
       "BATON_TIP",
       "FLUTE_TIP",
@@ -14,33 +14,33 @@
       "DRUM_R"
     ],
     "causal_rules": {
-      "A01": "Chants & conducts 4/4 across 4 bars (1s per note) -> winding silver-white 5-line staff with +50% soft violet-lavender notes floats free down a 660px sine wave (1.5x range).",
-      "A02": "Chants & conducts 4/4 across 4 bars with faster Half-Notes -> 8 large soft violet-lavender notes on a silver-white staff zigzag 840px in angular parabolas (Full=100%, Half=50%, Quarter=25%).",
-      "A03": "Draws silver 3D Concert Flute and glides while playing -> hurls a 725px 4-bar 4/4 chained piano score; when Dual-Cast Singing is active, a hovering Spectral Voice Echo beside his mask sings the accompanying vocal harmony.",
-      "A04": "Inhales and throws head & ivory coat dramatically back -> massive 345px (+50% AoE) radial Sonic Howl sound-wave blast visibly pushing nearby players back with slight damage.",
-      "A05": "Summons floating satin 3D Chinese Guzheng -> channels 4x 4/4 bars (16 beats of 1.0s Full & 0.5s Half notes) firing 900px (1.5x range) in random bar order; can simultaneously sing a live vocal score while both hands pluck!",
+      "A01": "Chants & conducts 4/4 across 4 bars (1s per note) -> winding silver-white 5-line staff with +50% large bouncing notes floats free down a 660px unified smooth sine arch.",
+      "A02": "Chants & conducts 4/4 across 4 bars with faster Half-Notes -> 8 large bouncing notes on a silver-white staff glide 840px along the same unified smooth musical sine arch (Full=100%, Half=50%, Quarter=25%).",
+      "A03": "Draws silver 3D Concert Flute and glides while playing -> hurls a 725px 4-bar 4/4 chained piano score along the unified smooth sine arch; when Dual-Cast Singing is active, a hovering Spectral Voice Echo beside his mask sings the accompanying vocal harmony.",
+      "A04": "Inhales and throws head & billowing opera cape dramatically back -> massive 345px (+50% AoE) radial Sonic Howl sound-wave blast visibly pushing nearby players back with slight damage.",
+      "A05": "Summons floating satin 3D Chinese Guzheng -> channels 3 tethered crescent waves & musical score ribbon across 900px along the unified smooth sine arch; can simultaneously sing a live vocal score while both hands pluck!",
       "A06": "Summons twin hovering 3D Taiko Drums -> beats alternating rhythms spawning 3 whole-map, well-separated, always-randomized 3x-area (108px radius) unstable ground circles (5.0s slow + DoT); can simultaneously sing while drumming!",
-      "A07": "Winds up and chucks his small brushed-silver baton 720px -> flips slowly end-over-end in mid-air so it is easy to dodge."
+      "A07": "Winds up with billowing cape and chucks his small brushed-silver baton 720px -> flips slowly end-over-end in mid-air so it is easy to dodge."
     }
   },
   "attacks": [
     {
       "attack_id": "A01",
-      "name": "4/4 Chant Sine-Wave Score (660px · 4 Bars · 1s Notes)",
+      "name": "4/4 Chant Smooth Sine-Arch Score (660px · 4 Bars · 1s Notes)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Chants 4/4 time signature x 4 bars: 4 large (+50%) violet-lavender notes (1s cadence each) emerge on a silver-white staff and float free along a 660px (1.5x) sine wave."
+      "spreadsheet_rule": "Chants 4/4 time signature x 4 bars: 4 large bouncing notes (1s cadence each) emerge on a silver-white staff and float free along a 660px (1.5x) unified smooth sine arch."
     },
     {
       "attack_id": "A02",
-      "name": "4/4 Half-Note Zigzag Parabolas (840px · 4 Bars)",
+      "name": "4/4 Half-Note Smooth Sine Score (840px · 4 Bars)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Chants 4/4 x 4 bars with faster half-notes snapping 840px (1.5x) along angular parabola zigzags; damage scales strictly with note value (Full=100%, Half=50%, Quarter=25%)."
+      "spreadsheet_rule": "Chants 4/4 x 4 bars with faster half-notes gliding 840px (1.5x) along the unified smooth musical sine arch; damage scales strictly with note value (Full=100%, Half=50%, Quarter=25%)."
     },
     {
       "attack_id": "A03",
-      "name": "Moving Concert Flute — 4-Bar Score (+ Spectral Voice Echo)",
+      "name": "Moving Concert Flute — 4-Bar Sine Score (+ Spectral Voice Echo)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Draws silver concert flute and glides while playing, hurling a 725px 4-bar 4/4 chained piano score (Full/Half/Quarter/Trills); Dual-Cast summons a hovering Spectral Voice Echo to sing alongside the flute."
+      "spreadsheet_rule": "Draws silver concert flute and glides while playing, hurling a 725px 4-bar 4/4 chained piano score along the unified smooth sine arch; Dual-Cast summons a hovering Spectral Voice Echo to sing alongside the flute."
     },
     {
       "attack_id": "A04",
@@ -50,9 +50,9 @@
     },
     {
       "attack_id": "A05",
-      "name": "Floating Guzheng — 16-Beat Random Bars (900px · Dual-Sing)",
+      "name": "Floating Guzheng — 3-Way Musical Sine Arches (900px · Dual-Sing)",
       "category": "ENERGY",
-      "spreadsheet_rule": "Plays floating Chinese Guzheng firing 4x 4/4 bars (16 beats of 1.0s Full & 0.5s Half notes) 900px (1.5x) in random order; supports live Dual-Action Singing while both hands play."
+      "spreadsheet_rule": "Plays floating Chinese Guzheng firing 3 tethered sonic waves & 4/4 score ribbon 900px along unified smooth musical sine arches; supports live Dual-Action Singing while both hands play."
     },
     {
       "attack_id": "A06",

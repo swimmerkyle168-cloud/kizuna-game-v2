@@ -1,0 +1,100 @@
+{
+  "schema_version": "4.3.0",
+  "updated_at": "2026-12-11",
+  "enforcement": "BLOCKING",
+  "protected_live_game": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+  },
+  "gates": {
+    "PASS_RENDER_Z_ORDER_LAYERING": {
+      "required": true,
+      "enforce_floor_telegraph_before_sprites": true,
+      "required_order": [
+        "1:ARENA_BACKGROUND",
+        "2:FLOOR_TELEGRAPH",
+        "6:PHYSICAL_BODY",
+        "15:PLAYER_REFERENCE_MARKER"
+      ],
+      "require_conductor_a06_floor_debris_split": true
+    },
+    "PASS_COMBAT_CLARITY_CLUTTER_CAPS": {
+      "required": true,
+      "conductor_note_halo_max_radius": 14,
+      "conductor_staff_max_spacing": 4.5,
+      "conductor_trailing_wake_max_steps": 8,
+      "conductor_a04_max_qi_streams": 10,
+      "isoka_lightning_reduction_pct": 75,
+      "isoka_require_alternating_faint_strong": true,
+      "isoka_require_precast_ramp": true
+    },
+    "PASS_ART_STYLE_PALETTE_COHESION": {
+      "required": true,
+      "require_shared_3d_to_2d_palette_tokens": true,
+      "require_brightness_saturation_parity": true,
+      "require_glow_on_and_off_readability": true,
+      "shared_palettes": {
+        "lina_wing_flame": [
+          "#e42a16",
+          "#ff7420",
+          "#ff7620",
+          "#ffd446",
+          "#fffcd0"
+        ]
+      }
+    },
+    "PASS_THEMATIC_LOGIC_SYNC": {
+      "required": true,
+      "require_unified_boss_theme_chain": true,
+      "require_contract_to_sandbox_attack_parity": true,
+      "require_all_8_boss_contracts_synced": true
+    },
+    "PASS_ALL_ROSTER_RIG_MATH": {
+      "required": true,
+      "require_finite_rig_transforms_all_bosses": true,
+      "audited_3d_bosses": [
+        "lina",
+        "isoka",
+        "ronin",
+        "brinebeard",
+        "conductor",
+        "vespa"
+      ],
+      "require_unique_lina_attack_motions": 7,
+      "require_896_state_canvas2d_sweep_zero_errors": true
+    },
+    "PASS_MODULAR_SOCKET_AND_PART_CONTRACT": {
+      "required": true,
+      "engine_module": "kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs",
+      "min_archetypes": 6,
+      "min_swappable_slots": 14,
+      "min_sculpted_parts": 100,
+      "min_starter_recipes": 10,
+      "min_heroic_stances": 6,
+      "min_sculpted_meshes_per_preset": 40,
+      "required_canonical_sockets": [
+        "GROUND_ANCHOR",
+        "CHEST_CORE",
+        "CROWN_APEX",
+        "WEAPON_TIP_R",
+        "HAND_CAST_L",
+        "BACK_WING_L",
+        "BACK_WING_R"
+      ],
+      "require_8dir_canvas2d_bake": true,
+      "require_fx_profile_export": true,
+      "require_proportion_sliders_finite": true,
+      "require_part_tweaks_finite": true,
+      "require_legacy_v4_recipe_migration": true,
+      "require_forge_srgb_color_management": true,
+      "require_blender_glb_socket_adapter": true
+    },
+    "PASS_SYNC_AND_LIVE_GAME_LOCK": {
+      "required": true,
+      "require_cwd_independent_build_scripts": true,
+      "require_dual_sandbox_byte_parity": true,
+      "require_full_export_mirror_parity": true,
+      "require_live_game_sha256_match": true
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "librarian",
+  "display_name": "Librarian",
+  "excel_row": 11,
+  "excel_raw_name": "librarian",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Open Grimoire Page Volley",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "he takes out a book and opens it pages come out and shoot at you"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "360 White Page Burst",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "he throws a book at you at end of range it opens up and white pages come out and go linearly in 360 spaced between so 8 pages and the shoot out in a small range"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "360 Blue Frost Spiral Pages",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "he throws a book at you but this time the pages that open up are blue and this time the shoot8 pages come out and do a spiral motion in a 360 around him instead of linearly and when hit they slow and damage"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "6-Book AoE Barrage",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "he marks a aoe on the ground takes a bunch of books out and throws it at that aoe 6 books .5 s a book throw?"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "SHHH! Silence Zone",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "he says shhh quiet and a large aoe ont heg round can only use dropskills no signature spells or autoattack weapons work in the silenced aoe"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "Giant Tome Lunge Swipe",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "hte takes a big book out l unges at the player and swipes at them with the book"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "Overdue Library Card (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "takes out a library card says your late and throws it at the player long range long telegraph fast but small hitbox so its easy to dodge"
+    }
+  ]
+}

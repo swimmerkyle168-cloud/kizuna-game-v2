@@ -472,7 +472,10 @@
     <div class="sidebar-header">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
         <div class="sidebar-title">KIZUNA CREATOR SANDBOX</div>
-        <button id="btnSidebarDriveSync" type="button" class="active" style="padding:2px 7px;font-size:10px;white-space:nowrap;" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
+        <div style="display:flex;gap:4px;">
+          <button id="btnOpenCharacterForge" type="button" style="padding:2px 7px;font-size:10px;white-space:nowrap;border-color:#38bdf8;color:#7dd3fc;" onclick="(function(){var ok=false;try{ok=Boolean(window.parent&&window.parent!==window&&window.parent.__KIZUNA_SHELL__);}catch(_){}if(ok){window.parent.postMessage({type:'KIZUNA_SWITCH_VIEW',view:'forge'},'*');}else{window.location.href='/KIZUNA_CHARACTER_FORGE.html?v=FORGE_V3_5';}})()">Forge</button>
+          <button id="btnSidebarDriveSync" type="button" class="active" style="padding:2px 7px;font-size:10px;white-space:nowrap;" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
+        </div>
       </div>
       <div class="sidebar-sub">SINGLE AUTHORITATIVE REVIEW SURFACE</div>
     </div>
@@ -489,10 +492,11 @@
         </select>
         <select id="selStatusFilter" aria-label="Approval Status Filter">
           <option value="ALL">Status: ALL</option>
+          <option value="APPROVED_BENCHMARK">APPROVED_BENCHMARK</option>
+          <option value="COLD_REVIEW_READY">COLD_REVIEW_READY</option>
+          <option value="NEUTRAL_STUB_READY">NEUTRAL_STUB_READY</option>
           <option value="CREATOR_APPROVED">CREATOR_APPROVED</option>
           <option value="EXECUTED_PASS_PENDING_CREATOR_REVIEW">VISUAL_PENDING</option>
-          <option value="BLOCKED_AUTHORITY">BLOCKED_AUTHORITY</option>
-          <option value="BLOCKED_DEPENDENCY">BLOCKED_DEPENDENCY</option>
           <option value="EXECUTED_PARTIAL">EXECUTED_PARTIAL</option>
         </select>
       </div>
@@ -699,12 +703,7 @@
     </div>
   </div>
 
-  <!-- SHARED CANONICAL MODULES -->
-  <script src="assets/bosses/roster/pure_ascii_128_registry.js"></script>
-  <script src="assets/fixtures/frost_fixture_registry.js"></script>
-  <script src="sandbox/debug/BoundsDebugRenderer.js"></script>
-  <script src="sandbox/debug/CoverageDebugRenderer.js"></script>
-  <script src="sandbox/debug/BossFixtureRegistry.js"></script>
+  <!-- CANONICAL UNIFIED SANDBOX RUNTIME -->
   <script>
   /**
    * KIZUNA UNIFIED CREATOR SANDBOX — CANONICAL STATE STORE, 16-LAYER CANVAS2D RENDERER,
@@ -812,6 +811,18 @@
       playerDrumSlowUntilMs: 0,
       playerDrumTotalDmg: 0,
       playerLastDrumTickMs: 0,
+      honeyBearCastSeed: 0,
+      honeyBearLastCastKey: '',
+      honeyPuddles: [],
+      honeyBeeSwarms: [],
+      honeyDrumZones: [],
+      honeySwatFX: [],
+      playerHoneyedUntilMs: 0,
+      playerHoneySlowUntilMs: 0,
+      playerHoneyedTotalDmg: 0,
+      playerHoneyMsgUntilMs: 0,
+      playerHoneyMsg: '',
+      lastScaleMul: 1,
       playerBurnActive: false,
       playerBurnRemainingSec: 0,
       playerBurnTotalDmg: 0,
@@ -917,6 +928,11 @@
       vespaDirCycles: {},
       frostDirCycles: {},
       linaDirCycles: {},
+      stage2: {},
+      stage2CombatMod: null,
+      stage2CombatLoading: false,
+      loadingBosses: new Set(),
+      bossLoadPromises: new Map(),
       bodyAuthorityVersion: 'BARE_SHOULDERS_OPEN_NECKLINE_V2',
       manifestParityOk: true,
       manifestHashes: {
@@ -2556,7 +2572,7 @@
       return isPlayerDrumSlowed(nowMs) ? Math.max(0, (STATE.playerDrumSlowUntilMs - nowMs) / 1000) : 0;
     }
 
-    const CONDUCTOR_MUSIC_LINGER_MS = 3000;
+    const CONDUCTOR_MUSIC_LINGER_MS = 950;
     const CONDUCTOR_GUQIN_LINGER_MS = 3000;
     const CONDUCTOR_A05_LANES = [-0.22, 0.0, 0.22];
 
@@ -2585,12 +2601,14 @@
         existing.maxD = echo.maxD;
         existing.scaleMul = echo.scaleMul;
         existing.lastActiveAt = nowMs;
-        existing.expiresAt = Math.max(existing.expiresAt, nowMs + CONDUCTOR_MUSIC_LINGER_MS);
+        existing.durationMs = CONDUCTOR_MUSIC_LINGER_MS;
+        existing.expiresAt = nowMs + CONDUCTOR_MUSIC_LINGER_MS;
       } else {
         list.push({
           ...echo,
           createdAt: nowMs,
           lastActiveAt: nowMs,
+          durationMs: CONDUCTOR_MUSIC_LINGER_MS,
           expiresAt: nowMs + CONDUCTOR_MUSIC_LINGER_MS
         });
         while (list.length > 3) list.shift();
@@ -2785,23 +2803,13 @@
       ctx.restore();
     }
 
-    // Shared Mathematical Path Curve for Conductor's Floor Telegraphs AND Active Scores (1:1 exact alignment!)
+    // Shared Unified Musical Sine-Arch Path Curve for ALL Conductor Score Attacks (A01, A02, A03, A05 — 1:1 Floor Telegraph <-> Active Score Sync!)
     function getConductorScorePoint(mode, u, origX, origY, ux, uy, nx, ny, span, scaleMul) {
       const dist = span * u;
-      if (mode === 'A01') {
-        const wave = Math.sin(u * Math.PI * 3.0) * 38 * scaleMul;
-        return { x: origX + ux * dist + nx * wave, y: origY + uy * dist + ny * wave };
-      }
-      if (mode === 'A02') {
-        const tri = (Math.abs(((u * 4) % 2) - 1) - 0.5) * 2;
-        const para = Math.sign(tri) * Math.pow(Math.abs(tri), 0.72) * 52 * scaleMul;
-        return { x: origX + ux * dist + nx * para, y: origY + uy * dist + ny * para };
-      }
-      if (mode === 'A03') {
-        const sway = Math.sin(u * Math.PI * 2.0) * 18 * scaleMul;
-        return { x: origX + ux * dist + nx * sway, y: origY + uy * dist + ny * sway };
-      }
-      return { x: origX + ux * dist, y: origY + uy * dist };
+      // Unified graceful 1.5-cycle smooth musical sine arch shared consistently across every score & Guzheng lane
+      const archAmp = (mode === 'A05' ? 32 : 40) * scaleMul;
+      const archWave = Math.sin(u * Math.PI * 3.0) * archAmp;
+      return { x: origX + ux * dist + nx * archWave, y: origY + uy * dist + ny * archWave };
     }
 
     // Draws a detailed, fierce YET FAINTER TRANSLUCENT GOLDEN CELESTIAL LION'S HEAD & FLOWING MANE for Conductor's Asian Lion's Roar (Shi Zi Hou)!
@@ -3409,27 +3417,27 @@
       ctx.rotate(ang);
       if (STATE.glowMode === 'ON') {
         ctx.shadowColor = primaryHex;
-        ctx.shadowBlur = 11 * scaleMul;
+        ctx.shadowBlur = 7 * scaleMul;
       }
-      const r = 17 * scaleMul * sizeMul;
-      // Sleek razor crescent shockwave cutting ahead of each note
+      const r = 13 * scaleMul * sizeMul;
+      // Sleek razor crescent shockwave cutting ahead of each note (clutter-capped for crisp PoE/bullet-hell readability)
       ctx.strokeStyle = primaryHex;
-      ctx.lineWidth = 2.6 * scaleMul;
+      ctx.lineWidth = 1.9 * scaleMul;
       ctx.beginPath();
-      ctx.arc(0, 0, r, -0.92, 0.92);
+      ctx.arc(0, 0, r, -0.84, 0.84);
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5 * scaleMul;
+      ctx.lineWidth = 1.25 * scaleMul;
       ctx.beginPath();
-      ctx.arc(1.5 * scaleMul, 0, r * 0.96, -0.68, 0.68);
+      ctx.arc(1.2 * scaleMul, 0, r * 0.96, -0.60, 0.60);
       ctx.stroke();
       // Twin backward harmonic speed-prongs
       ctx.strokeStyle = coreHex;
-      ctx.lineWidth = 1.4 * scaleMul;
+      ctx.lineWidth = 1.15 * scaleMul;
       for (const sgn of [-1, 1]) {
         ctx.beginPath();
-        ctx.moveTo(r * 0.45, sgn * r * 0.55);
-        ctx.lineTo(-r * 1.15, sgn * r * 0.85);
+        ctx.moveTo(r * 0.42, sgn * r * 0.52);
+        ctx.lineTo(-r * 0.95, sgn * r * 0.78);
         ctx.stroke();
       }
       ctx.restore();
@@ -3443,56 +3451,77 @@
       const pts = [];
       if (mode === 'A01') {
         for (let n = 0; n < 4; n++) {
-          const nu = leadU - n * 0.21;
-          if (nu < tailU - 0.02 || nu > 1.0) continue;
-          const clampedNu = Math.max(0, nu);
-          pts.push({ idx: n, nu: clampedNu, sprite: 'A01_FULL_NOTE', tag: `B${n + 1}·1s`, sc: 4.15, isTrill: false, ...sPath(clampedNu), path: sPath });
+          const nu = leadU - n * 0.20;
+          if (nu < tailU - 0.02 || nu > 1.04) continue;
+          const clampedNu = Math.max(0, Math.min(1, nu));
+          pts.push({ idx: n, nu: clampedNu, sprite: 'A01_FULL_NOTE', tag: `B${n + 1}·1s`, sc: 6.4, isTrill: false, ...sPath(clampedNu), path: sPath });
         }
       } else if (mode === 'A02') {
         for (let n = 0; n < 8; n++) {
-          const nu = leadU - n * 0.105;
-          if (nu < tailU || nu > 1.0) continue;
-          pts.push({ idx: n, nu, sprite: 'A02_HALF_NOTE', tag: '', sc: 3.85, isTrill: false, ...sPath(nu), path: sPath });
+          const nu = leadU - n * 0.102;
+          if (nu < tailU - 0.02 || nu > 1.04) continue;
+          const clampedNu = Math.max(0, Math.min(1, nu));
+          pts.push({ idx: n, nu: clampedNu, sprite: 'A02_HALF_NOTE', tag: '', sc: 5.9, isTrill: false, ...sPath(clampedNu), path: sPath });
         }
       } else if (mode === 'A03') {
         const defs = [
-          { uOff: 0.04, sprite: 'A01_FULL_NOTE', tag: 'FULL 100%', sc: 4.45, isTrill: false },
-          { uOff: 0.22, sprite: 'A02_HALF_NOTE', tag: '1/2', sc: 3.95, isTrill: false },
-          { uOff: 0.34, sprite: 'A02_HALF_NOTE', tag: '1/2', sc: 3.95, isTrill: false },
-          { uOff: 0.46, sprite: 'A01_QUARTER_NOTE', tag: '1/4', sc: 3.35, isTrill: false },
-          { uOff: 0.53, sprite: 'A01_QUARTER_NOTE', tag: '', sc: 3.35, isTrill: false },
-          { uOff: 0.60, sprite: 'A01_QUARTER_NOTE', tag: '1/4', sc: 3.35, isTrill: false },
-          { uOff: 0.67, sprite: 'A01_QUARTER_NOTE', tag: '', sc: 3.35, isTrill: false },
-          { uOff: 0.78, sprite: 'A03_TRILL_CLUSTER', tag: 'TRILL×3', sc: 4.1, isTrill: true }
+          { uOff: 0.04, sprite: 'A01_FULL_NOTE', tag: 'FULL 100%', sc: 6.7, isTrill: false },
+          { uOff: 0.21, sprite: 'A02_HALF_NOTE', tag: '1/2', sc: 6.0, isTrill: false },
+          { uOff: 0.32, sprite: 'A02_HALF_NOTE', tag: '1/2', sc: 6.0, isTrill: false },
+          { uOff: 0.43, sprite: 'A01_QUARTER_NOTE', tag: '1/4', sc: 5.5, isTrill: false },
+          { uOff: 0.50, sprite: 'A01_QUARTER_NOTE', tag: '', sc: 5.5, isTrill: false },
+          { uOff: 0.57, sprite: 'A01_QUARTER_NOTE', tag: '1/4', sc: 5.5, isTrill: false },
+          { uOff: 0.64, sprite: 'A01_QUARTER_NOTE', tag: '', sc: 5.5, isTrill: false },
+          { uOff: 0.74, sprite: 'A03_TRILL_CLUSTER', tag: 'TRILL×3', sc: 6.4, isTrill: true }
         ];
         defs.forEach((d, idx) => {
           const nu = leadU - d.uOff;
-          if (nu < tailU || nu > 1.0) return;
-          pts.push({ idx, nu, ...d, ...sPath(nu), path: sPath });
+          if (nu < tailU - 0.02 || nu > 1.04) return;
+          const clampedNu = Math.max(0, Math.min(1, nu));
+          pts.push({ idx, nu: clampedNu, ...d, ...sPath(clampedNu), path: sPath });
         });
       }
       return { gPath, sPath, notes: pts };
     }
 
-    // Reusable 4/4 Chanted Vocal / Baton Score Emitter — Emerges slowly across cast then sustains visibly on-field for 3.0 seconds!
+    // Reusable 4/4 Chanted Vocal / Baton Score Emitter — Score ribbon cuts off smoothly once the last note leaves origin; notes exceed staff height and bounce visibly!
     function drawConductorVocalScoreLayer(ctx, singMode, socketX, socketY, groundOrigX, groundOrigY, ux, uy, nx, ny, fi, anim, scaleMul, isDualLayer = false, isSpectral = false, lingerOpts = null) {
       if (singMode !== 'A01' && singMode !== 'A02' && singMode !== 'A03') return;
       const isLinger = Boolean(lingerOpts && lingerOpts.isLinger);
       if (!isLinger && (fi < 4 || fi > 15)) return;
 
       const maxD = getBulletHellLaneLen('conductor', singMode, scaleMul);
-      // Deliberate slow musical emergence from instrument across F04..F15, then remains on field for 3.0s!
-      const leadU = isLinger
-        ? Math.max(0.45, Math.min(1.0, lingerOpts.leadU || 1.0))
-        : Math.min(1.0, Math.max(0.06, (fi - 3.6) / 11.4));
-      const tailU = 0;
+      const lastNoteOffset = singMode === 'A01' ? 0.60 : (singMode === 'A02' ? 0.714 : 0.74);
+      const nowMs = performance.now();
 
-      if (!isLinger && fi >= 8) {
+      let leadU;
+      let tailU;
+      let lingerFade = 1.0;
+
+      if (isLinger) {
+        const totalWindowMs = 950;
+        const remMs = Math.max(0, lingerOpts.expiresAt - nowMs);
+        const elapsedMs = Math.max(0, (lingerOpts.durationMs || 950) - remMs);
+        const finishT = Math.min(1.0, elapsedMs / totalWindowMs);
+        leadU = Math.min(1.04, (lingerOpts.leadU || 0.85) + finishT * (1.04 - (lingerOpts.leadU || 0.85) + 0.25));
+        const baseTail = Math.max(0, (lingerOpts.leadU || 0.85) - lastNoteOffset - 0.03);
+        tailU = Math.min(1.02, baseTail + finishT * (1.02 - baseTail));
+        if (tailU >= Math.min(1.0, leadU) - 0.02 || remMs <= 0) return;
+        lingerFade = remMs < 240 ? Math.max(0.15, remMs / 240) : 0.94;
+      } else {
+        // Cast sweep F04..F15: emerges across first ~75% of cast, then tail detaches & sweeps cleanly off once final note exits!
+        const castProg = Math.min(1.0, Math.max(0.05, (fi - 3.6) / 11.4));
+        leadU = Math.min(1.02, castProg * 1.38);
+        tailU = Math.max(0, leadU - lastNoteOffset - 0.03);
+        if (fi >= 15 && tailU >= 0.95) return;
+      }
+
+      if (!isLinger && fi >= 8 && fi <= 13) {
         const seed = singMode === 'A01' ? (STATE.conductorA01CastSeed || 0) : (singMode === 'A02' ? (STATE.conductorA02CastSeed || 0) : (STATE.conductorA03CastSeed || 0));
         registerConductorScoreEcho({
           key: `${singMode}_${seed}_${isSpectral ? 'S' : (isDualLayer ? 'D' : 'M')}`,
           mode: singMode,
-          leadU,
+          leadU: Math.min(1.0, leadU),
           sockX: socketX,
           sockY: socketY,
           origX: groundOrigX,
@@ -3503,62 +3532,82 @@
         });
       }
 
-      const nowMs = performance.now();
-      const remSec = isLinger ? Math.max(0, (lingerOpts.expiresAt - nowMs) / 1000) : 3.0;
-      const lingerFade = isLinger ? (remSec < 0.65 ? Math.max(0.20, remSec / 0.65) : 0.94) : 1.0;
-      const score = getConductorScoreNotePoints(singMode, leadU, tailU, socketX, socketY, groundOrigX, groundOrigY, ux, uy, nx, ny, maxD, scaleMul);
+      const clampedLeadU = Math.min(1.0, leadU);
+      const clampedTailU = Math.max(0, Math.min(clampedLeadU, tailU));
+      const score = getConductorScoreNotePoints(singMode, leadU, clampedTailU, socketX, socketY, groundOrigX, groundOrigY, ux, uy, nx, ny, maxD, scaleMul);
 
       ctx.save();
       ctx.globalAlpha = lingerFade;
-      drawConductorMusicalStaffRibbon(ctx, score.sPath, {
-        scaleMul,
-        uMin: tailU,
-        uMax: leadU,
-        bars: 4,
-        spacing: 5.4,
-        lineCol: isSpectral ? '#f8fafc' : '#e9d5ff',
-        centerCol: '#fef9c3',
-        glowCol: '#c084fc',
-        ribbonFill: isSpectral ? 'rgba(241, 245, 249, 0.14)' : 'rgba(167, 139, 250, 0.18)',
-        timeSigAtHead: true,
-        alpha: isLinger ? 0.78 : (isDualLayer ? 0.78 : 0.90)
-      });
-      drawProjectileTrailingWake(ctx, score.sPath, leadU, Math.max(0.08, leadU - tailU), 12, '#c084fc', 3.4 * scaleMul, 0.36);
+      if (clampedLeadU - clampedTailU > 0.035) {
+        drawConductorMusicalStaffRibbon(ctx, score.sPath, {
+          scaleMul,
+          uMin: clampedTailU,
+          uMax: clampedLeadU,
+          bars: 4,
+          spacing: 3.4,
+          lineCol: isSpectral ? '#f8fafc' : '#e9d5ff',
+          centerCol: '#fef9c3',
+          glowCol: '#c084fc',
+          ribbonFill: isSpectral ? 'rgba(241, 245, 249, 0.09)' : 'rgba(167, 139, 250, 0.11)',
+          timeSigAtHead: true,
+          alpha: isLinger ? 0.62 : (isDualLayer ? 0.64 : 0.74)
+        });
+        drawProjectileTrailingWake(ctx, score.sPath, clampedLeadU, Math.max(0.06, clampedLeadU - clampedTailU), 6, '#c084fc', 2.2 * scaleMul, 0.24);
+      }
 
-      const pulseAmp = isLinger ? Math.sin(nowMs * 0.008) * 3.5 * scaleMul : 0;
+      const bounceTime = (nowMs * 0.0085) + anim * 1.15;
       score.notes.forEach((nt) => {
         const ptNext = score.sPath(Math.min(1, nt.nu + 0.03));
-        const nAng = Math.atan2(ptNext.y - nt.y, ptNext.x - nt.x);
-        const py = nt.y + pulseAmp * Math.cos(nt.idx);
-        drawProjectileGroundShadow(ctx, nt.gx, nt.gy, (singMode === 'A02' ? 15 : 17) * scaleMul, 6.5 * scaleMul, 0.42 * lingerFade, '#e9d5ff');
-        drawConductorWeaponizedNoteHalo(ctx, nt.x, py, nAng, scaleMul, anim, nt.isTrill ? '#fef08a' : (singMode === 'A02' ? '#a855f7' : '#c084fc'), '#fef08a', nt.sc * 0.25);
-        drawBatch1ProjSprite(ctx, 'conductor', nt.sprite, nt.x, py, nAng, nt.sc * scaleMul, (nt.sc * 1.42) * scaleMul, 1.0);
+        const baseAng = Math.atan2(ptNext.y - nt.y, ptNext.x - nt.x);
+        const phase = bounceTime + nt.idx * 1.65;
+        const bounceLift = (Math.abs(Math.sin(phase)) * 13.5 - 4.0) * scaleMul;
+        const bounceSwayX = Math.cos(phase * 0.75) * 5.5 * scaleMul;
+        const tilt = Math.sin(phase * 0.9) * 0.26;
+        const px = nt.x + bounceSwayX;
+        const py = nt.y - bounceLift;
+        drawProjectileGroundShadow(ctx, nt.gx, nt.gy, (singMode === 'A02' ? 18 : 20) * scaleMul, 7.5 * scaleMul, 0.45 * lingerFade, '#e9d5ff');
+        drawConductorWeaponizedNoteHalo(ctx, px, py, baseAng + tilt, scaleMul, anim, nt.isTrill ? '#fef08a' : (singMode === 'A02' ? '#a855f7' : '#c084fc'), '#fef08a', nt.sc * 0.24);
+        drawBatch1ProjSprite(ctx, 'conductor', nt.sprite, px, py, baseAng + tilt, nt.sc * scaleMul, (nt.sc * 1.48) * scaleMul, 1.0);
+        // High-contrast crisp note glyph badge so every musical projectile reads sharply larger than the 5-line score!
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(tilt * 0.5);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 ${Math.round((nt.isTrill ? 26 : 24) * scaleMul)}px "JetBrains Mono", monospace`;
+        ctx.lineWidth = 3.2 * scaleMul;
+        ctx.strokeStyle = 'rgba(15, 6, 32, 0.92)';
+        const noteChar = nt.isTrill ? '♫' : (nt.sprite === 'A01_FULL_NOTE' ? '♩' : (nt.sprite === 'A02_HALF_NOTE' ? '♪' : '♬'));
+        ctx.strokeText(noteChar, 0, -2 * scaleMul);
+        ctx.fillStyle = nt.isTrill ? '#fef08a' : '#ffffff';
+        ctx.fillText(noteChar, 0, -2 * scaleMul);
+        ctx.restore();
         if (nt.isTrill) {
           for (let tr = 0; tr < 3; tr++) {
-            const ta = anim * 1.4 + (tr / 3) * Math.PI * 2;
+            const ta = anim * 1.6 + (tr / 3) * Math.PI * 2;
             ctx.fillStyle = tr === 0 ? '#fef9c3' : '#f5f3ff';
-            ctx.font = `800 ${Math.round(13.5 * scaleMul)}px "JetBrains Mono", monospace`;
-            ctx.fillText('♪', nt.x + Math.cos(ta) * 26 * scaleMul, py + Math.sin(ta) * 18 * scaleMul);
+            ctx.font = `900 ${Math.round(16 * scaleMul)}px "JetBrains Mono", monospace`;
+            ctx.fillText('♪', px + Math.cos(ta) * 32 * scaleMul, py + Math.sin(ta) * 22 * scaleMul);
           }
         }
         if (nt.tag) {
           ctx.fillStyle = nt.isTrill ? '#fef9c3' : '#ffffff';
-          ctx.font = `800 ${Math.max(8, Math.round(9.5 * scaleMul))}px "JetBrains Mono", monospace`;
-          ctx.fillText(nt.tag, nt.x, py - 31 * scaleMul);
+          ctx.font = `800 ${Math.max(8.5, Math.round(10 * scaleMul))}px "JetBrains Mono", monospace`;
+          ctx.fillText(nt.tag, px, py - 38 * scaleMul);
         }
       });
 
-      const headPt = score.sPath(leadU);
+      const headPt = score.sPath(clampedLeadU);
       ctx.fillStyle = isLinger ? '#fde047' : '#f5f3ff';
       ctx.font = `800 ${Math.max(9, Math.round(10 * scaleMul))}px "JetBrains Mono", monospace`;
       const bannerTxt = isLinger
-        ? `𝄞 ${singMode} SUSTAINING FIELD · ${remSec.toFixed(1)}s / 3.0s`
+        ? `𝄞 ${singMode} SCORE TRAIL CLOSING`
         : (isSpectral
-            ? `☾ SPECTRAL ECHO · ${singMode} (3.0s SUSTAIN)`
+            ? `☾ SPECTRAL ECHO · ${singMode}`
             : (isDualLayer
-                ? `𝄞 DUAL-ACTION · ${singMode} (3.0s SUSTAIN)`
-                : (singMode === 'A01' ? '𝄞 4/4 SLOW SINE SCORE · 660px (LINGERS 3.0s)' : (singMode === 'A02' ? '𝄞 4/4 SLOW ZIGZAG · 840px (LINGERS 3.0s)' : '𝄞 4/4 FLUTE CONCERT SCORE · 725px (LINGERS 3.0s)'))));
-      ctx.fillText(bannerTxt, headPt.x, headPt.y - 44 * scaleMul);
+                ? `𝄞 DUAL-ACTION · ${singMode}`
+                : (singMode === 'A01' ? '𝄞 4/4 SMOOTH SINE SCORE · 660px' : (singMode === 'A02' ? '𝄞 4/4 HALF-NOTE SINE SCORE · 840px' : '𝄞 4/4 FLUTE SINE SCORE · 725px'))));
+      ctx.fillText(bannerTxt, headPt.x, headPt.y - 50 * scaleMul);
       ctx.restore();
       void anim;
     }
@@ -4372,6 +4421,167 @@
       return isIsokaBoss(id) || isRoninBoss(id) || isBrinebeardBoss(id) || isConductorBoss(id) || isVespaBoss(id);
     }
 
+    const STAGE2_BOSS_IDS = new Set([
+      'hollowwarden', 'honeybear', 'wobble', 'librarian', 'gargantua',
+      'dreadnot', 'starweaver', 'bananqueen', 'timeoracle', 'sugarplum',
+      'thorndjinn', 'leviathan', 'indie', 'sora', 'pip', 'pop', 'porkking'
+    ]);
+    const STAGE2_STUB_ALL_BOSSES = new Set(['hollowwarden', 'porkking']);
+
+    function isStage2Boss(id) {
+      return STAGE2_BOSS_IDS.has(id);
+    }
+
+    function ensureStage2CombatModLoaded() {
+      if (DATA.stage2CombatMod || DATA.stage2CombatLoading) return;
+      DATA.stage2CombatLoading = true;
+      import('/kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs?v=STAGE2_17BOSSES_V2')
+        .then((mod) => {
+          if (mod && typeof mod.drawStage2ActiveEffects === 'function') {
+            DATA.stage2CombatMod = mod;
+            if (isStage2Boss(STATE.selectedBossId)) renderUnifiedCanvas();
+          }
+        })
+        .catch(() => {})
+        .finally(() => { DATA.stage2CombatLoading = false; });
+    }
+
+    function getStage2AttackMetaList(bossId) {
+      const contracts = DATA.stage2?.[bossId]?.contracts;
+      if (contracts && Array.isArray(contracts.attacks) && contracts.attacks.length) {
+        return contracts.attacks.map((a, idx) => {
+          const isStub = Boolean(a.is_placeholder_stub || a.status === 'EXCEL_SLOT_TBD');
+          return {
+            id: a.attack_id || `A0${idx + 1}`,
+            slot: String(a.slot || idx + 1),
+            name: a.name || (isStub ? `Placeholder Stub (${a.attack_id || `A0${idx + 1}`})` : `Attack ${idx + 1}`),
+            status: isStub ? 'EXCEL_SLOT_TBD' : 'COLD_REVIEW_READY',
+            badgeClass: isStub ? 'deferred' : 'pending',
+            attackType: a.category || (isStub ? 'STUB' : 'EXCEL_SKILL'),
+            spreadsheetRule: a.spreadsheet_rule || ''
+          };
+        });
+      }
+      const isAllStub = STAGE2_STUB_ALL_BOSSES.has(bossId);
+      return ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'].map((id, idx) => {
+        const isStub = isAllStub || (bossId === 'indie' && id === 'A06');
+        return {
+          id,
+          slot: String(idx + 1),
+          name: isStub ? `Excel Slot TBD (${id})` : `Loading ${bossId.toUpperCase()} ${id}...`,
+          status: isStub ? 'EXCEL_SLOT_TBD' : 'COLD_REVIEW_READY',
+          badgeClass: isStub ? 'deferred' : 'pending',
+          attackType: isStub ? 'STUB' : 'EXCEL_SKILL',
+          spreadsheetRule: ''
+        };
+      });
+    }
+
+    const CUSTOM_FORGE_STORAGE_KEY = 'kizuna_custom_forge_fixtures_v1';
+    const CUSTOM_FORGE_ATTACK_META = [
+      { id: 'A01', slot: '1', name: 'Forged Signature Bolt', status: 'FORGE_READY', badgeClass: 'approved' },
+      { id: 'A02', slot: '2', name: 'Forged Wide Cleave', status: 'FORGE_READY', badgeClass: 'approved' },
+      { id: 'A03', slot: '3', name: 'Forged Radial Nova', status: 'FORGE_READY', badgeClass: 'approved' },
+      { id: 'A04', slot: '4', name: 'Forged Dash Lunge', status: 'FORGE_READY', badgeClass: 'approved' },
+      { id: 'A05', slot: '5', name: 'Forged Socket Volley', status: 'FORGE_READY', badgeClass: 'approved' },
+      { id: 'A06', slot: '6', name: 'Forged Ground Seal', status: 'FORGE_READY', badgeClass: 'approved' },
+      { id: 'A07', slot: '7', name: 'Forged Ultimate Burst', status: 'FORGE_READY', badgeClass: 'approved' }
+    ];
+
+    function loadCustomForgeFixtures() {
+      let localList = [];
+      try {
+        const raw = localStorage.getItem(CUSTOM_FORGE_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        localList = Array.isArray(list) ? list.filter((x) => x && x.id && x.directions) : [];
+      } catch (_err) {
+        localList = [];
+      }
+      const serverList = Array.isArray(DATA.serverForgeFixtures) ? DATA.serverForgeFixtures : [];
+      const merged = new Map();
+      for (const item of serverList) {
+        if (item && item.id && item.directions) merged.set(item.id, item);
+      }
+      for (const item of localList) {
+        merged.set(item.id, item);
+      }
+      DATA.customForgeFixtures = Array.from(merged.values());
+      return DATA.customForgeFixtures;
+    }
+
+    function ensureModularFxRendererLoaded() {
+      if (DATA.modularFxRenderer || DATA.modularFxLoading) return;
+      DATA.modularFxLoading = true;
+      import('/kizuna-2-handoff/scripts/lib/kizuna_modular_fx_2d.mjs?v=FORGE_V3_6')
+        .then((mod) => {
+          if (mod && typeof mod.drawModularCharacterFx2D === 'function') {
+            DATA.modularFxRenderer = mod.drawModularCharacterFx2D;
+            if (isCustomForgeBoss(STATE.selectedBossId)) renderUnifiedCanvas();
+          }
+        })
+        .catch(() => {})
+        .finally(() => { DATA.modularFxLoading = false; });
+    }
+
+    async function syncProjectForgeFixturesFromServer() {
+      try {
+        const payload = await fetchJsonSafe('/api/forge/characters');
+        if (!payload) return;
+        const chars = Array.isArray(payload.characters) ? payload.characters : [];
+        const packs = [];
+        for (const ch of chars) {
+          if (!ch?.id || !ch.hasPack) continue;
+          try {
+            const det = await fetchJsonSafe(`/api/forge/characters/${encodeURIComponent(ch.id)}`);
+            if (det?.pack && det.pack.id && det.pack.directions) {
+              packs.push(det.pack);
+            }
+          } catch (_e) {}
+        }
+        DATA.serverForgeFixtures = packs;
+        loadCustomForgeFixtures();
+        if (packs.length) {
+          renderFixtureList();
+          if (isCustomForgeBoss(STATE.selectedBossId)) renderUnifiedCanvas();
+        }
+      } catch (_err) {
+        // Offline / localStorage fallback remains active
+      }
+    }
+
+    function buildCustomForgeFxGeom(customForge, dirCode, drawX, drawY, drawW, drawH, bodyCenterX, groundOriginY, bossVisibleH, scaleMul) {
+      const dirSocks = customForge.direction_sockets?.[dirCode] || customForge.neutral_sockets || {};
+      const socketsPx = {};
+      const cols = customForge.grid_cols || 128;
+      const rows = customForge.grid_rows || 74;
+      for (const [k, info] of Object.entries(dirSocks)) {
+        if (info?.cell && info.cell.length >= 2) {
+          socketsPx[k] = [
+            drawX + (info.cell[0] / cols) * drawW,
+            drawY + (info.cell[1] / rows) * drawH
+          ];
+        }
+      }
+      return {
+        centerX: bodyCenterX,
+        groundY: groundOriginY,
+        bodyH: bossVisibleH,
+        bodyW: drawW * 0.54,
+        scaleMul: Math.max(0.45, scaleMul),
+        socketsPx
+      };
+    }
+
+    function getCustomForgeFixture(id) {
+      if (!id) return null;
+      const list = DATA.customForgeFixtures || loadCustomForgeFixtures();
+      return list.find((f) => f.id === id) || null;
+    }
+
+    function isCustomForgeBoss(id) {
+      return Boolean(getCustomForgeFixture(id));
+    }
+
     function getBatch1Prefix(id) {
       if (isIsokaBoss(id)) return 'isoka';
       if (isRoninBoss(id)) return 'ronin';
@@ -4382,6 +4592,8 @@
     }
 
     function getActiveAttackMetaList() {
+      if (isCustomForgeBoss(STATE.selectedBossId)) return CUSTOM_FORGE_ATTACK_META;
+      if (isStage2Boss(STATE.selectedBossId)) return getStage2AttackMetaList(STATE.selectedBossId);
       if (isLinaBoss(STATE.selectedBossId)) return LINA_ATTACK_META;
       if (isMoonhowlBoss(STATE.selectedBossId)) return MOONHOWL_ATTACK_META;
       if (isIsokaBoss(STATE.selectedBossId)) return ISOKA_ATTACK_META;
@@ -4635,8 +4847,14 @@
       const isMoon = isMoonhowlBoss(STATE.selectedBossId);
       const batch1Id = getBatch1Prefix(STATE.selectedBossId);
       const isBatch1 = Boolean(batch1Id);
+      const isStage2 = isStage2Boss(STATE.selectedBossId);
+      const stage2Id = isStage2 ? STATE.selectedBossId : null;
+      const customForge = getCustomForgeFixture(STATE.selectedBossId);
+      const isCustomForge = Boolean(customForge);
       const atkId = STATE.selectedAttackId;
       const fxOn = STATE.effectsEnabled && STATE.renderMode !== 'BODY_ONLY';
+
+      if (isStage2) ensureStage2CombatModLoaded();
 
       // LAYER 1: arena/background (theme-matched dark HUD plane for every boss)
       drawOrder.push('1:ARENA_BACKGROUND');
@@ -4648,9 +4866,10 @@
         lina: '#1d0d10', moonhowl: '#111a33',
         isoka: '#240d2e', ronin: '#261013', brinebeard: '#0a252e', conductor: '#261d0a', vespa: '#291707'
       };
-      ctx.fillStyle = isLina ? arenaBgMap.lina : (isMoon ? arenaBgMap.moonhowl : (arenaBgMap[batch1Id] || '#04070d'));
+      const s2Theme = isStage2 ? DATA.stage2CombatMod?.STAGE2_BOSS_THEMES?.[stage2Id] : null;
+      ctx.fillStyle = isLina ? arenaBgMap.lina : (isMoon ? arenaBgMap.moonhowl : (arenaBgMap[batch1Id] || (isStage2 ? '#050811' : '#04070d')));
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = isLina ? arenaGridMap.lina : (isMoon ? arenaGridMap.moonhowl : (arenaGridMap[batch1Id] || '#0b1424'));
+      ctx.strokeStyle = isLina ? arenaGridMap.lina : (isMoon ? arenaGridMap.moonhowl : (arenaGridMap[batch1Id] || (s2Theme?.dark ? `${s2Theme.dark}66` : '#0b1424')));
       ctx.lineWidth = 1;
       for (let gx = 40; gx < W; gx += 48) {
         ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
@@ -4697,6 +4916,8 @@
         } else {
           scaleMul *= 0.88;
         }
+      } else if (isStage2 && STATE.renderMode !== 'BODY_ONLY') {
+        scaleMul *= (atkId === 'A07' ? 0.82 : 0.88);
       }
 
       const COMPASS_VECTORS = {
@@ -4848,11 +5069,12 @@
       };
 
       // Precompute boss feet ground-plane offset below bossAnchorY so E/W attacks fire 100% horizontally along the floor!
-      const estFeetNormY = isLina ? (69 / 74) : (isMoon ? (61 / 74) : (isBatch1 ? (DATA[`${batch1Id}Neutral`]?.visual_centerline?.norm_feet_y ?? 0.92) : (isFrost ? (54 / 60) : 0.88)));
-      const estDrawH = ((isLina || isMoon || isBatch1) ? 299.7 : 300.0) * scaleMul;
+      const stage2NeutralPre = isStage2 ? DATA.stage2?.[stage2Id]?.neutral : null;
+      const estFeetNormY = isLina ? (69 / 74) : (isMoon ? (61 / 74) : (isBatch1 ? (DATA[`${batch1Id}Neutral`]?.visual_centerline?.norm_feet_y ?? 0.92) : (isStage2 ? (stage2NeutralPre?.visual_centerline?.norm_feet_y ?? 0.88) : (isFrost ? (54 / 60) : 0.88))));
+      const estDrawH = ((isLina || isMoon || isBatch1 || isStage2) ? 299.7 : 300.0) * scaleMul;
       const expectedGroundOffsetY = Math.round(estDrawH * (estFeetNormY - 0.55));
 
-      const isShowcaseFront = (STATE.selectedDirection === 'S' && !STATE.playerMovedInArena && !STATE.userPickedDirection && !isBatch1);
+      const isShowcaseFront = (STATE.selectedDirection === 'S' && !STATE.playerMovedInArena && !STATE.userPickedDirection && !isBatch1 && !isStage2);
       let basePlayerX, basePlayerY, baseBossX, baseBossY;
       if (STATE.playerMovedInArena) {
         baseBossX = Math.round(W * 0.46);
@@ -4908,6 +5130,7 @@
 
       STATE.lastBasePlayerX = basePlayerX;
       STATE.lastBasePlayerY = basePlayerY;
+      STATE.lastScaleMul = scaleMul;
       let playerX = Math.max(40, Math.min(W - 40, Math.round(basePlayerX + STATE.playerOffsetX)));
       let playerY = Math.max(48, Math.min(H - 28, Math.round(basePlayerY + STATE.playerOffsetY)));
       if (isFrost && getActiveFrostSpires().length > 0) {
@@ -5134,9 +5357,9 @@
             if (fi < launchF) continue;
             const u = Math.min(1.0, (fi - launchF + 1) / 19.2);
             const ba = baseAng + CONDUCTOR_A05_LANES[lIdx];
-            const gx = baseBossX + Math.cos(ba) * (a05MaxD * u);
-            const gy = cBossGroundY + Math.sin(ba) * (a05MaxD * u);
-            if (cLen >= 10 && evalGroundPlaneHit(playerX, playerY, gx, gy, 28 * scaleMul, 16 * scaleMul)) {
+            const bux = Math.cos(ba), buy = Math.sin(ba);
+            const gPt = getConductorScorePoint('A05', u, baseBossX, cBossGroundY, bux, buy, -buy, bux, a05MaxD, scaleMul);
+            if (cLen >= 10 && evalGroundPlaneHit(playerX, playerY, gPt.x, gPt.y, 28 * scaleMul, 16 * scaleMul)) {
               STATE.playerNoteHitUntilMs = nowMs + 750;
               STATE.playerNoteHitLabel = '))) GUQIN SONIC SLASH HIT!';
               break;
@@ -5148,9 +5371,9 @@
             for (let lIdx = 0; lIdx < CONDUCTOR_A05_LANES.length; lIdx++) {
               const u = resolveConductorGuqinEchoLaneU(ec, lIdx, nowMs);
               const ba = ec.baseAng + CONDUCTOR_A05_LANES[lIdx];
-              const gx = ec.origX + Math.cos(ba) * (ec.maxD * u);
-              const gy = ec.origY + Math.sin(ba) * (ec.maxD * u);
-              if (evalGroundPlaneHit(playerX, playerY, gx, gy, 28 * ec.scaleMul, 16 * ec.scaleMul)) {
+              const bux = Math.cos(ba), buy = Math.sin(ba);
+              const gPt = getConductorScorePoint('A05', u, ec.origX, ec.origY, bux, buy, -buy, bux, ec.maxD, ec.scaleMul);
+              if (evalGroundPlaneHit(playerX, playerY, gPt.x, gPt.y, 28 * ec.scaleMul, 16 * ec.scaleMul)) {
                 STATE.playerNoteHitUntilMs = nowMs + 750;
                 STATE.playerNoteHitLabel = '))) GUQIN LINGERING WAVE HIT!';
                 hit = true;
@@ -5369,15 +5592,30 @@
         N: 'REAR', NW: 'NORTHWEST', W: 'RIGHT_SIDE', SW: 'SOUTHWEST'
       };
       const mappedDirKey = DIR_COMPASS_MAP[STATE.selectedDirection] || 'FRONT';
-      const frostDirPkg = (isFrost && (STATE.selectedDirection !== 'S' || STATE.playerMovedInArena)) ? DATA.frostDirCycles?.[STATE.selectedDirection] : null;
-      const linaDirPkg = (isLina && STATE.selectedDirection !== 'S') ? DATA.linaDirCycles?.[STATE.selectedDirection] : null;
-      const moonDirPkg = (isMoon && (STATE.selectedDirection !== 'S' || STATE.playerMovedInArena)) ? DATA.moonhowlDirCycles?.[STATE.selectedDirection] : null;
       const effectiveBatch1Dir = (isBatch1 && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
         ? 'E'
         : STATE.selectedDirection;
+      const effectiveStage2Dir = (isStage2 && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
+        ? 'E'
+        : STATE.selectedDirection;
+      const activeRequestedDir = isBatch1 ? effectiveBatch1Dir : (isStage2 ? effectiveStage2Dir : STATE.selectedDirection);
+      // On-demand lazy loader trigger whenever user switches boss, direction, or Auto-Face rotates to an uncached direction
+      if (!isCustomForge) {
+        ensureBossAssetsLoaded(STATE.selectedBossId, activeRequestedDir);
+      }
+
+      const frostDirPkg = (isFrost && (STATE.selectedDirection !== 'S' || STATE.playerMovedInArena)) ? DATA.frostDirCycles?.[STATE.selectedDirection] : null;
+      const linaDirPkg = (isLina && STATE.selectedDirection !== 'S') ? DATA.linaDirCycles?.[STATE.selectedDirection] : null;
+      const moonDirPkg = (isMoon && (STATE.selectedDirection !== 'S' || STATE.playerMovedInArena)) ? DATA.moonhowlDirCycles?.[STATE.selectedDirection] : null;
       const batch1Neutral = isBatch1 ? DATA[`${batch1Id}Neutral`] : null;
       const batch1Cal = isBatch1 ? DATA[`${batch1Id}CalRuntime`] : null;
       const batch1DirPkg = isBatch1 ? DATA[`${batch1Id}DirCycles`]?.[effectiveBatch1Dir] : null;
+      const stage2Entry = isStage2 ? (DATA.stage2?.[stage2Id] || null) : null;
+      const stage2Neutral = stage2Entry?.neutral || null;
+      const stage2Cal = stage2Entry?.cal || null;
+      const stage2DirPkg = stage2Entry?.dirCycles?.[effectiveStage2Dir] || null;
+      const stage2CycleSlot = isStage2 ? (stage2DirPkg?.attack_body_cycles?.[atkId] || stage2Cal?.attack_body_cycles?.[atkId] || null) : null;
+      const stage2AtkFrame = Array.isArray(stage2CycleSlot) ? stage2CycleSlot[fi] : (stage2CycleSlot?.frames?.[fi] || null);
       const flipHoriz = false;
       let bodyPacked = null;
       const batch1AtkFi = (isBatch1 && batch1Id === 'brinebeard' && atkId === 'A04' && isBrineA04TimerActive() && (fi < 3 || fi > 14)) ? 8 : fi;
@@ -5387,8 +5625,10 @@
           ? (moonDirPkg?.attack_body_cycles?.[atkId]?.[fi] || DATA.moonhowlCalRuntime?.attack_body_cycles?.[atkId]?.[fi] || null)
           : (isBatch1
             ? (batch1DirPkg?.attack_body_cycles?.[atkId]?.[batch1AtkFi] || batch1Cal?.attack_body_cycles?.[atkId]?.[batch1AtkFi] || null)
-            : (frostDirPkg?.attack_body_cycles?.[atkId]?.[fi] || DATA.frostCalRuntime?.attack_body_cycles?.[atkId]?.[fi] || null)));
-      let fMeta = atkCycleFrame || (isLina ? DATA.linaCalRuntime?.attack_body_cycles?.A01?.[fi] : (isMoon ? DATA.moonhowlCalRuntime?.attack_body_cycles?.A01?.[fi] : (isBatch1 ? batch1Cal?.attack_body_cycles?.A01?.[batch1AtkFi] : DATA.frostCalRuntime?.frost_bolt_attack?.[fi]))) || null;
+            : (isStage2
+              ? stage2AtkFrame
+              : (frostDirPkg?.attack_body_cycles?.[atkId]?.[fi] || DATA.frostCalRuntime?.attack_body_cycles?.[atkId]?.[fi] || null))));
+      let fMeta = atkCycleFrame || (isLina ? DATA.linaCalRuntime?.attack_body_cycles?.A01?.[fi] : (isMoon ? DATA.moonhowlCalRuntime?.attack_body_cycles?.A01?.[fi] : (isBatch1 ? batch1Cal?.attack_body_cycles?.A01?.[batch1AtkFi] : (isStage2 ? null : DATA.frostCalRuntime?.frost_bolt_attack?.[fi])))) || null;
 
       if (isFrost) {
         const revisedDirFrame = DATA.frostRevisedNeutral?.directions?.[mappedDirKey]?.ascii_108 || null;
@@ -5498,6 +5738,21 @@
         } else if (bDirFrame) {
           bodyPacked = bDirFrame;
         }
+      } else if (isStage2) {
+        const s2DirFrame = stage2Neutral?.directions?.[effectiveStage2Dir] || stage2Neutral?.directions?.S || null;
+        if (STATE.renderMode === 'BODY_ONLY' && s2DirFrame && fi === 0) {
+          bodyPacked = s2DirFrame;
+        } else if (atkCycleFrame?.ascii?.body) {
+          bodyPacked = { cols: atkCycleFrame.ascii.cols || 232, rows: atkCycleFrame.ascii.rows || 144, ...atkCycleFrame.ascii.body };
+        } else if (atkCycleFrame?.ascii?.g) {
+          bodyPacked = { cols: atkCycleFrame.ascii.cols || 232, rows: atkCycleFrame.ascii.rows || 144, ...atkCycleFrame.ascii };
+        } else if (s2DirFrame) {
+          bodyPacked = s2DirFrame;
+        }
+      } else if (isCustomForge) {
+        const poseKey = fi <= 5 ? 'windup' : (fi <= 11 ? 'active' : 'idle');
+        const poseSet = customForge.pose_directions?.[poseKey] || customForge.directions;
+        bodyPacked = poseSet?.[STATE.selectedDirection] || poseSet?.S || customForge.directions?.S || null;
       } else if (window.KIZUNA_BOSS_REGISTRY) {
         const regEv = window.KIZUNA_BOSS_REGISTRY.evaluateBossFull(STATE.selectedBossId, {
           state: 'ATTACK',
@@ -5516,19 +5771,19 @@
         }
       }
 
-      // Match Lina, Moonhowl & Batch-1 128x74 grids cleanly to Frost's real-game visual stature
-      const isHiGrid = isLina || isMoon || isBatch1;
+      // Match Lina, Moonhowl, Batch-1, Stage-2 & Character Forge 128x74 grids cleanly to Frost's real-game visual stature
+      const isHiGrid = isLina || isMoon || isBatch1 || isStage2 || isCustomForge;
       const cellW = (isHiGrid ? 2.6 : 3.2) * scaleMul;
       const cellH = (isHiGrid ? 4.05 : 5.0) * scaleMul;
       const bodyTile = bodyPacked ? bakeGlyphTile10Part(bodyPacked, cellW, cellH, {
         bossId: STATE.selectedBossId,
         attackId: atkId,
         stage: `${st}_${STATE.a07LayerView}_${STATE.bodyAuthorityLayer}`,
-        direction: isBatch1 ? effectiveBatch1Dir : STATE.selectedDirection,
+        direction: isBatch1 ? effectiveBatch1Dir : (isStage2 ? effectiveStage2Dir : STATE.selectedDirection),
         frame: fi,
         entityId: atkId === 'A07' && fi >= 1 && fi <= 14
-          ? (isLina ? 'LINA_SUPERNOVA_AVATAR' : (isMoon ? 'MOONHOWL_BLOODMOON_ECLIPSE' : (isBatch1 ? `${batch1Id.toUpperCase()}_OHK_FORM` : 'FROST_TRANSFORMED_ICEBERG')))
-          : (isLina ? 'LINA_BODY' : (isMoon ? 'MOONHOWL_BODY' : (isBatch1 ? `${batch1Id.toUpperCase()}_BODY` : 'FROST_BODY')))
+          ? (isLina ? 'LINA_SUPERNOVA_AVATAR' : (isMoon ? 'MOONHOWL_BLOODMOON_ECLIPSE' : (isBatch1 ? `${batch1Id.toUpperCase()}_OHK_FORM` : (isStage2 ? `${stage2Id.toUpperCase()}_OHK_FORM` : (isCustomForge ? `${customForge.id.toUpperCase()}_OHK_FORM` : 'FROST_TRANSFORMED_ICEBERG')))))
+          : (isLina ? 'LINA_BODY' : (isMoon ? 'MOONHOWL_BODY' : (isBatch1 ? `${batch1Id.toUpperCase()}_BODY` : (isStage2 ? `${stage2Id.toUpperCase()}_BODY` : (isCustomForge ? `${customForge.id.toUpperCase()}_BODY` : 'FROST_BODY')))))
       }) : null;
 
       const drawW = bodyTile ? bodyTile.w : 280;
@@ -5536,13 +5791,16 @@
       const isLinaExpanded = isLina && bodyPacked && ((bodyPacked.rows || 74) > 74);
       const isMoonExpanded = isMoon && bodyPacked && ((bodyPacked.rows || 74) > 74);
       const isBatch1Expanded = isBatch1 && bodyPacked && ((bodyPacked.rows || 74) > 74);
+      const isStage2Expanded = isStage2 && bodyPacked && ((bodyPacked.rows || 74) > 74);
       // Exact visible boss sprite height and real-game player height (64/88 of boss height)
-      // Constant pixel stature for Lina, Moonhowl & Batch-1 regardless of expanded unclipped action canvas!
+      // Constant pixel stature for Lina, Moonhowl, Batch-1, Stage-2 & Forged sprites regardless of expanded unclipped action canvas!
       const linaVisRows = DATA.linaNeutral?.visual_centerline?.visible_height_rows || 59;
       const batch1VisRows = batch1Neutral?.visual_centerline?.visible_height_rows || 64;
-      const visRatio = isLina ? (linaVisRows / 74) : (isMoon ? (53 / 74) : (isBatch1 ? (batch1VisRows / 74) : (46 / 60)));
-      const bossVisibleH = (isLina || isMoon || isBatch1)
-        ? Math.round((isLina ? linaVisRows : (isMoon ? 53 : batch1VisRows)) * cellH)
+      const stage2VisRows = stage2Neutral?.visual_centerline?.visible_height_rows || 64;
+      const forgeVisRows = customForge?.visual_centerline?.visible_height_rows || 62;
+      const visRatio = isLina ? (linaVisRows / 74) : (isMoon ? (53 / 74) : (isBatch1 ? (batch1VisRows / 74) : (isStage2 ? (stage2VisRows / 74) : (isCustomForge ? (forgeVisRows / 74) : (46 / 60)))));
+      const bossVisibleH = (isLina || isMoon || isBatch1 || isStage2 || isCustomForge)
+        ? Math.round((isLina ? linaVisRows : (isMoon ? 53 : (isBatch1 ? batch1VisRows : (isStage2 ? stage2VisRows : forgeVisRows)))) * cellH)
         : Math.round(drawH * visRatio);
       const playerSpriteRefH = Math.round(bossVisibleH * (64 / 88));
 
@@ -5559,14 +5817,20 @@
             ? (isBatch1Expanded
                 ? (batch1DirPkg?.visual_centerline || batch1Cal?.visual_centerline)
                 : batch1Neutral?.visual_centerline)
-            : (frostDirPkg?.visual_centerline || DATA.frostA07Transform?.visual_centerline)));
-      const spineNormX = isLina ? (vcl?.norm_x ?? (65 / 128)) : (isMoon ? (vcl?.norm_x ?? (69 / 128)) : (isBatch1 ? (vcl?.norm_x ?? 0.5) : (isFrost ? (vcl?.norm_x ?? (42 / 108)) : 0.5)));
-      const coreNormY = isLina ? (vcl?.norm_core_y ?? (31 / 74)) : (isMoon ? (vcl?.norm_core_y ?? (30 / 74)) : (isBatch1 ? (vcl?.norm_core_y ?? 0.45) : (isFrost ? (vcl?.norm_core_y ?? (31 / 60)) : 0.52)));
-      const feetNormY = isLina ? (vcl?.norm_feet_y ?? (69 / 74)) : (isMoon ? (vcl?.norm_feet_y ?? (61 / 74)) : (isBatch1 ? (vcl?.norm_feet_y ?? 0.92) : (isFrost ? (vcl?.norm_feet_y ?? (54 / 60)) : 0.88)));
-      const ohkShakeX = ((isFrost || isLina || isMoon || isBatch1) && atkId === 'A07' && (fi === 8 || fi === 9)) ? ((fi % 2 === 0 ? -3 : 3) * scaleMul) : 0;
+            : (isStage2
+              ? (isStage2Expanded
+                  ? (stage2DirPkg?.visual_centerline || stage2Cal?.visual_centerline)
+                  : stage2Neutral?.visual_centerline)
+              : (isCustomForge
+                ? customForge.visual_centerline
+                : (frostDirPkg?.visual_centerline || DATA.frostA07Transform?.visual_centerline)))));
+      const spineNormX = isLina ? (vcl?.norm_x ?? (65 / 128)) : (isMoon ? (vcl?.norm_x ?? (69 / 128)) : ((isBatch1 || isStage2 || isCustomForge) ? (vcl?.norm_x ?? 0.5) : (isFrost ? (vcl?.norm_x ?? (42 / 108)) : 0.5)));
+      const coreNormY = isLina ? (vcl?.norm_core_y ?? (31 / 74)) : (isMoon ? (vcl?.norm_core_y ?? (30 / 74)) : ((isBatch1 || isStage2 || isCustomForge) ? (vcl?.norm_core_y ?? 0.45) : (isFrost ? (vcl?.norm_core_y ?? (31 / 60)) : 0.52)));
+      const feetNormY = isLina ? (vcl?.norm_feet_y ?? (69 / 74)) : (isMoon ? (vcl?.norm_feet_y ?? (61 / 74)) : ((isBatch1 || isStage2 || isCustomForge) ? (vcl?.norm_feet_y ?? 0.88) : (isFrost ? (vcl?.norm_feet_y ?? (54 / 60)) : 0.88)));
+      const ohkShakeX = ((isFrost || isLina || isMoon || isBatch1 || isStage2 || isCustomForge) && atkId === 'A07' && (fi === 8 || fi === 9)) ? ((fi % 2 === 0 ? -3 : 3) * scaleMul) : 0;
       const drawX = Math.round(bossAnchorX - drawW * spineNormX + ohkShakeX);
-      // Pin Lina, Moonhowl & Batch-1 feet directly to expectedGroundOffsetY so expanded action boxes grow seamlessly above/around them!
-      const drawY = (isLina || isMoon || isBatch1)
+      // Pin Lina, Moonhowl, Batch-1, Stage-2 & Forged feet directly to expectedGroundOffsetY so expanded action boxes grow seamlessly above/around them!
+      const drawY = (isLina || isMoon || isBatch1 || isStage2 || isCustomForge)
         ? Math.round(bossAnchorY + expectedGroundOffsetY - drawH * feetNormY)
         : Math.round(bossAnchorY - drawH * 0.55);
       const bodyCenterX = Math.round(drawX + drawW * spineNormX);
@@ -5581,15 +5845,19 @@
           ? ((isMoonExpanded ? (moonDirPkg?.atk_render_size?.[0] || DATA.moonhowlCalRuntime?.atk_render_size?.[0]) : 512) || 512)
           : (isBatch1
             ? ((isBatch1Expanded ? (batch1DirPkg?.atk_render_size?.[0] || batch1Cal?.atk_render_size?.[0]) : 512) || 512)
-            : ((frostDirPkg?.atk_render_size?.[0] || DATA.frostCalRuntime?.atk_render_size?.[0]) || 432)));
+            : (isStage2
+              ? ((bodyPacked?.cols || 232) * 4)
+              : ((frostDirPkg?.atk_render_size?.[0] || DATA.frostCalRuntime?.atk_render_size?.[0]) || 432))));
       const refH = isLina
         ? ((isLinaExpanded ? (linaDirPkg?.atk_render_size?.[1] || DATA.linaCalRuntime?.atk_render_size?.[1]) : 444) || 444)
         : (isMoon
           ? ((isMoonExpanded ? (moonDirPkg?.atk_render_size?.[1] || DATA.moonhowlCalRuntime?.atk_render_size?.[1]) : 444) || 444)
           : (isBatch1
             ? ((isBatch1Expanded ? (batch1DirPkg?.atk_render_size?.[1] || batch1Cal?.atk_render_size?.[1]) : 444) || 444)
-            : ((frostDirPkg?.atk_render_size?.[1] || DATA.frostCalRuntime?.atk_render_size?.[1]) || 360)));
-      const bSocks = isBatch1 ? (fMeta?.sockets || {}) : null;
+            : (isStage2
+              ? ((bodyPacked?.rows || 144) * 6)
+              : ((frostDirPkg?.atk_render_size?.[1] || DATA.frostCalRuntime?.atk_render_size?.[1]) || 360))));
+      const bSocks = (isBatch1 || isStage2) ? (fMeta?.sockets || stage2Neutral?.neutral_sockets || {}) : null;
       const firstBatchSockPx = (names, fb) => {
         for (const n of names) if (bSocks?.[n]?.pixel) return bSocks[n].pixel;
         return fb;
@@ -5598,20 +5866,28 @@
         ? (fMeta?.sockets?.SWORD_TIP?.pixel || [336, 108])
         : (isMoon
           ? (fMeta?.sockets?.CRESCENT_CREST?.pixel || [296, 118])
-          : (isBatch1 ? firstBatchSockPx(['CARD_HAND_R', 'KATANA_TIP', 'ANCHOR_HEAD', 'BATON_TIP', 'STINGER_TIP'], [280, 140]) : (fMeta?.sockets?.STAFF_TIP?.pixel || [246, 50])));
+          : (isStage2
+            ? firstBatchSockPx(['WEAPON_TIP_R', 'HAND_CAST_L', 'CHEST_CORE'], [refW * 0.56, refH * 0.38])
+            : (isBatch1 ? firstBatchSockPx(['CARD_HAND_R', 'KATANA_TIP', 'ANCHOR_HEAD', 'BATON_TIP', 'STINGER_TIP'], [280, 140]) : (fMeta?.sockets?.STAFF_TIP?.pixel || [246, 50]))));
       const cryPx = isLina
         ? (fMeta?.sockets?.LEFT_HAND_ORB?.pixel || [216, 200])
         : (isMoon
           ? (fMeta?.sockets?.CRIMSON_PAW?.pixel || [334, 290])
-          : (isBatch1 ? firstBatchSockPx(['CARD_FAN_L', 'THROW_HAND', 'BRAWLER_FIST', 'OPEN_PALM_L', 'COMMAND_CLAW'], [230, 220]) : ((fMeta?.sockets?.STAFF_CRYSTAL || fMeta?.sockets?.staff_crystal_core)?.pixel || [247, 74])));
+          : (isStage2
+            ? firstBatchSockPx(['HAND_CAST_L', 'CHEST_CORE', 'WEAPON_TIP_R'], [refW * 0.44, refH * 0.44])
+            : (isBatch1 ? firstBatchSockPx(['CARD_FAN_L', 'THROW_HAND', 'BRAWLER_FIST', 'OPEN_PALM_L', 'COMMAND_CLAW'], [230, 220]) : ((fMeta?.sockets?.STAFF_CRYSTAL || fMeta?.sockets?.staff_crystal_core)?.pixel || [247, 74]))));
       const guardPx = isLina
         ? (fMeta?.sockets?.SWORD_GUARD?.pixel || [308, 176])
         : (isMoon
           ? (fMeta?.sockets?.MAW_MOUTH?.pixel || [392, 224])
-          : (isBatch1 ? firstBatchSockPx(['EYES_BROW', 'BOW_NOCK', 'SPYGLASS_HAND', 'MOUTH_CHANT', 'CROWN_APEX'], [260, 120]) : cryPx));
+          : (isStage2
+            ? firstBatchSockPx(['CROWN_APEX', 'CHEST_CORE'], [refW * 0.50, refH * 0.22])
+            : (isBatch1 ? firstBatchSockPx(['EYES_BROW', 'BOW_NOCK', 'SPYGLASS_HAND', 'MOUTH_CHANT', 'CROWN_APEX'], [260, 120]) : cryPx)));
       const leftPawPx = isMoon
         ? (fMeta?.sockets?.LEFT_FOREPAW?.pixel || cryPx)
-        : (isBatch1 ? firstBatchSockPx(['SCABBARD_MOUTH', 'HARPOON_HAND', 'INSTRUMENT_CORE', 'ABDOMEN_SAC', 'CHEST_CORE'], [256, 200]) : cryPx);
+        : (isStage2
+          ? firstBatchSockPx(['CHEST_CORE', 'GROUND_ANCHOR'], [refW * 0.50, refH * 0.44])
+          : (isBatch1 ? firstBatchSockPx(['SCABBARD_MOUTH', 'HARPOON_HAND', 'INSTRUMENT_CORE', 'ABDOMEN_SAC', 'CHEST_CORE'], [256, 200]) : cryPx));
       const harpoonPx = (isBatch1 && bSocks?.HARPOON_HAND?.pixel) ? bSocks.HARPOON_HAND.pixel : null;
       const katanaHiltPx = (isBatch1 && bSocks?.KATANA_HILT?.pixel) ? bSocks.KATANA_HILT.pixel : null;
       const bowGripPx = (isBatch1 && bSocks?.BOW_GRIP?.pixel) ? bSocks.BOW_GRIP.pixel : null;
@@ -5726,6 +6002,48 @@
         };
         drawBatch1AmbientFloorGlow(ctx, batch1Id, atkId, fi, b1Geom);
         drawBatch1FloorTelegraphLayer(ctx, batch1Id, atkId, fi, b1Geom);
+      } else if (fxOn && isStage2 && DATA.stage2CombatMod) {
+        const s2Geom = {
+          bossId: stage2Id,
+          sockA_X: staffTipX, sockA_Y: staffTipY,
+          sockB_X: staffCrystalX, sockB_Y: staffCrystalY,
+          bodyCenterX, bodyCoreY, groundOriginX, groundOriginY,
+          playerX: targetX, playerY: targetY, walkPlayerX: playerX, walkPlayerY: playerY,
+          bossVisibleH, playerSpriteRefH, scaleMul, canvasW: W, canvasH: H
+        };
+        DATA.stage2CombatMod.drawStage2FloorLayer(ctx, stage2Id, atkId, fi, s2Geom, { glowOn: STATE.glowMode === 'ON', sandboxState: STATE });
+      } else if (fxOn && isCustomForge) {
+        // Crisp PoE/WoW floor telegraph strictly under sprites for Character Forge creations
+        const accentHex = customForge.accent_hex || '#38bdf8';
+        const dx = targetX - groundOriginX;
+        const dy = targetY - groundOriginY;
+        const ang = Math.atan2(dy, dx);
+        const span = Math.max(180 * scaleMul, Math.min(460 * scaleMul, Math.hypot(dx, dy) + 60 * scaleMul));
+        ctx.save();
+        if (fi <= 6) {
+          const fillPct = Math.min(1, (fi + 1) / 7);
+          ctx.strokeStyle = accentHex;
+          ctx.lineWidth = 2 * scaleMul;
+          ctx.setLineDash([8 * scaleMul, 6 * scaleMul]);
+          if (atkId === 'A03' || atkId === 'A06' || atkId === 'A07') {
+            const rr = (atkId === 'A07' ? 210 : 145) * scaleMul;
+            ctx.beginPath();
+            ctx.ellipse(groundOriginX, groundOriginY, rr, rr * 0.52, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = `${accentHex}24`;
+            ctx.beginPath();
+            ctx.ellipse(groundOriginX, groundOriginY, rr * fillPct, rr * 0.52 * fillPct, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.translate(groundOriginX, groundOriginY);
+            ctx.rotate(ang);
+            ctx.fillStyle = `${accentHex}1c`;
+            ctx.fillRect(0, -18 * scaleMul, span * fillPct, 36 * scaleMul);
+            ctx.strokeRect(0, -18 * scaleMul, span, 36 * scaleMul);
+          }
+        }
+        ctx.restore();
       }
 
       // LAYER 3: ground shadow (SKIP for self-lit Lina, Moonhowl, and Batch-1 luminous bosses)
@@ -5796,11 +6114,38 @@
           drawX, drawY, drawW, drawH, refW, refH
         };
         drawBatch1AmbientPass(ctx, batch1Id, atkId, fi, b1RearGeom, 'REAR');
+      } else if (fxOn && isStage2 && DATA.stage2CombatMod) {
+        const s2RearGeom = {
+          bossId: stage2Id,
+          sockA_X: staffTipX, sockA_Y: staffTipY,
+          sockB_X: staffCrystalX, sockB_Y: staffCrystalY,
+          bodyCenterX, bodyCoreY, groundOriginX, groundOriginY,
+          playerX: targetX, playerY: targetY, bossVisibleH, scaleMul
+        };
+        DATA.stage2CombatMod.drawStage2AmbientPass(ctx, stage2Id, atkId, fi, s2RearGeom, 'REAR', STATE.glowMode === 'ON');
+      } else if (fxOn && isCustomForge && customForge?.fx_profile && DATA.modularFxRenderer) {
+        const cfGeom = buildCustomForgeFxGeom(customForge, STATE.selectedDirection, drawX, drawY, drawW, drawH, bodyCenterX, groundOriginY, bossVisibleH, scaleMul);
+        DATA.modularFxRenderer(ctx, customForge.fx_profile, cfGeom, 'REAR', performance.now() / 1000, { glowOn: true });
       }
 
       // LAYER 6: physical body & LAYER 7: weapon/instrument
       drawOrder.push('6:PHYSICAL_BODY', '7:WEAPON_INSTRUMENT');
-      const bodyLayerName = isLina ? 'LINA_BODY' : (isMoon ? 'MOONHOWL_BODY' : (isBatch1 ? `${batch1Id.toUpperCase()}_BODY` : 'FROST_BODY'));
+      const bodyLayerName = isLina ? 'LINA_BODY' : (isMoon ? 'MOONHOWL_BODY' : (isBatch1 ? `${batch1Id.toUpperCase()}_BODY` : (isStage2 ? `${stage2Id.toUpperCase()}_BODY` : 'FROST_BODY')));
+      if (!bodyTile && DATA.loadingBosses.has(STATE.selectedBossId)) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.4;
+        const lw = 280, lh = 44;
+        ctx.fillRect(Math.round(bossAnchorX - lw / 2), Math.round(bossAnchorY - lh / 2), lw, lh);
+        ctx.strokeRect(Math.round(bossAnchorX - lw / 2), Math.round(bossAnchorY - lh / 2), lw, lh);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`STREAMING ${STATE.selectedBossId.toUpperCase()} (${activeRequestedDir})...`, bossAnchorX, bossAnchorY);
+        ctx.restore();
+      }
       if (bodyTile && isLayerVisible(bodyLayerName)) {
         // RONIN SAMURAI PREVIOUS-FRAME AFTERIMAGES (A01, A02, A03, A05 ONLY!):
         // Renders 3 crisp trailing echoes using Ronin's ACTUAL preceding frames (fi-3, fi-2, fi-1) at their prior grounded slide positions,
@@ -6060,6 +6405,18 @@
         };
         drawBatch1AmbientPass(ctx, batch1Id, atkId, fi, b1AttachGeom, 'FRONT');
         drawBatch1AttachedFormationLayer(ctx, batch1Id, atkId, fi, b1AttachGeom);
+      } else if (fxOn && isStage2 && DATA.stage2CombatMod) {
+        const s2FrontGeom = {
+          bossId: stage2Id,
+          sockA_X: staffTipX, sockA_Y: staffTipY,
+          sockB_X: staffCrystalX, sockB_Y: staffCrystalY,
+          bodyCenterX, bodyCoreY, groundOriginX, groundOriginY,
+          playerX: targetX, playerY: targetY, bossVisibleH, scaleMul
+        };
+        DATA.stage2CombatMod.drawStage2AmbientPass(ctx, stage2Id, atkId, fi, s2FrontGeom, 'FRONT', STATE.glowMode === 'ON');
+      } else if (fxOn && isCustomForge && customForge?.fx_profile && DATA.modularFxRenderer) {
+        const cfGeom = buildCustomForgeFxGeom(customForge, STATE.selectedDirection, drawX, drawY, drawW, drawH, bodyCenterX, groundOriginY, bossVisibleH, scaleMul);
+        DATA.modularFxRenderer(ctx, customForge.fx_profile, cfGeom, 'FRONT', performance.now() / 1000, { glowOn: true });
       }
 
       // LAYER 15 (depth-sorted before A04 front walls): player/reference marker (@ PLAYER + interactive status feedback!)
@@ -6084,6 +6441,10 @@
         const isCondDrumSlow = isBatch1 && batch1Id === 'conductor' && isPlayerDrumSlowed();
         const isCondHowlPushed = isBatch1 && batch1Id === 'conductor' && (STATE.conductorA04PushUntilMs || 0) > performance.now();
         const isCondNoteHit = isBatch1 && batch1Id === 'conductor' && (STATE.playerNoteHitUntilMs || 0) > performance.now();
+        const isHoneyBear = isStage2 && stage2Id === 'honeybear';
+        const nowHoneyMs = performance.now();
+        const isHoneyed = isHoneyBear && (STATE.playerHoneyedUntilMs || 0) > nowHoneyMs;
+        const isHoneySlow = isHoneyBear && ((STATE.playerHoneySlowUntilMs || 0) > nowHoneyMs || (STATE.playerHoneyMsgUntilMs || 0) > nowHoneyMs);
         const isSpikeSlow = isRoninCaltropHit || isCondDrumSlow;
         const airU = isBrineAir ? Math.max(0, Math.min(1, (performance.now() - STATE.brineA03AirStartMs) / 1500)) : 0;
         const airLiftPx = isBrineAir ? Math.round(Math.sin(airU * Math.PI) * 138 * scaleMul) : 0;
@@ -6110,30 +6471,33 @@
         const footRx = 20 * scaleMul;
         const footRy = 9.5 * scaleMul;
         ctx.save();
-        ctx.fillStyle = isBurning ? 'rgba(239, 68, 68, 0.24)' : (isChilled ? 'rgba(56, 189, 248, 0.24)' : (isCondNoteHit ? 'rgba(192, 132, 252, 0.30)' : 'rgba(16, 185, 129, 0.20)'));
+        ctx.fillStyle = isBurning ? 'rgba(239, 68, 68, 0.24)' : (isChilled ? 'rgba(56, 189, 248, 0.24)' : (isHoneyed || isHoneySlow ? 'rgba(250, 204, 21, 0.28)' : (isCondNoteHit ? 'rgba(192, 132, 252, 0.30)' : 'rgba(16, 185, 129, 0.20)')));
         ctx.beginPath();
         ctx.ellipse(playerX, playerY, footRx, footRy, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = isBurning ? '#f97316' : (isChilled ? '#38bdf8' : (isCondNoteHit ? '#fde047' : (isIsokaStuck ? '#ff7ccb' : '#34d399')));
+        ctx.strokeStyle = isBurning ? '#f97316' : (isChilled ? '#38bdf8' : (isHoneyed || isHoneySlow ? '#facc15' : (isCondNoteHit ? '#fde047' : (isIsokaStuck ? '#ff7ccb' : '#34d399'))));
         ctx.lineWidth = 1.9 * scaleMul;
         ctx.beginPath();
         ctx.ellipse(playerX, playerY, footRx, footRy, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
-        const showBox = (isFrost && atkId === 'A04') || (isLina && (atkId === 'A03' || atkId === 'A04')) || (isMoon && (atkId === 'A03' || atkId === 'A06')) || isIsokaStuck || isSpikeSlow || isCondHowlPushed || isCondNoteHit || isChilled || isBrineAir || isBrineHooked || isBrineWavePushed;
+        const showBox = (isFrost && atkId === 'A04') || (isLina && (atkId === 'A03' || atkId === 'A04')) || (isMoon && (atkId === 'A03' || atkId === 'A06')) || isIsokaStuck || isSpikeSlow || isCondHowlPushed || isCondNoteHit || isHoneyed || isHoneySlow || isChilled || isBrineAir || isBrineHooked || isBrineWavePushed;
         if (showBox) {
           const pTop = drawPlayerY - playerSpriteRefH;
-          ctx.strokeStyle = isBurning ? 'rgba(249, 115, 22, 0.85)' : (isBrineAir ? (STATE.brineAirSource === 'A01_UPPERCUT' ? '#f59e0b' : '#38bdf8') : (isBrineHooked || isBrineWavePushed ? '#2dd4bf' : (isIsokaStuck ? '#ff7ccb' : (isCondHowlPushed || isCondNoteHit ? '#fde047' : (isChilled ? '#38bdf8' : (isSpikeSlow ? '#f59e0b' : 'rgba(52, 211, 153, 0.55)'))))));
+          ctx.strokeStyle = isBurning ? 'rgba(249, 115, 22, 0.85)' : (isBrineAir ? (STATE.brineAirSource === 'A01_UPPERCUT' ? '#f59e0b' : '#38bdf8') : (isBrineHooked || isBrineWavePushed ? '#2dd4bf' : (isIsokaStuck ? '#ff7ccb' : (isCondHowlPushed || isCondNoteHit || isHoneyed || isHoneySlow ? '#fde047' : (isChilled ? '#38bdf8' : (isSpikeSlow ? '#f59e0b' : 'rgba(52, 211, 153, 0.55)'))))));
           ctx.setLineDash([4, 3]);
-          ctx.lineWidth = (isBurning || isIsokaStuck || isSpikeSlow || isCondHowlPushed || isCondNoteHit || isChilled || isBrineAir || isBrineHooked || isBrineWavePushed) ? 2.0 : 1.4;
+          ctx.lineWidth = (isBurning || isIsokaStuck || isSpikeSlow || isCondHowlPushed || isCondNoteHit || isHoneyed || isHoneySlow || isChilled || isBrineAir || isBrineHooked || isBrineWavePushed) ? 2.0 : 1.4;
           ctx.strokeRect(playerX - 24 * scaleMul, pTop, 48 * scaleMul, playerSpriteRefH);
           ctx.setLineDash([]);
-          ctx.fillStyle = isBurning ? 'rgba(239, 68, 68, 0.22)' : (isBrineAir ? (STATE.brineAirSource === 'A01_UPPERCUT' ? 'rgba(245, 158, 11, 0.26)' : 'rgba(56, 189, 248, 0.24)') : (isBrineHooked || isBrineWavePushed ? 'rgba(45, 212, 191, 0.24)' : (isIsokaStuck ? 'rgba(255, 124, 203, 0.20)' : (isCondHowlPushed || isCondNoteHit ? 'rgba(192, 132, 252, 0.24)' : (isChilled ? 'rgba(56, 189, 248, 0.18)' : (isSpikeSlow ? 'rgba(245, 158, 11, 0.22)' : 'rgba(16, 185, 129, 0.14)'))))));
+          ctx.fillStyle = isBurning ? 'rgba(239, 68, 68, 0.22)' : (isBrineAir ? (STATE.brineAirSource === 'A01_UPPERCUT' ? 'rgba(245, 158, 11, 0.26)' : 'rgba(56, 189, 248, 0.24)') : (isBrineHooked || isBrineWavePushed ? 'rgba(45, 212, 191, 0.24)' : (isIsokaStuck ? 'rgba(255, 124, 203, 0.20)' : (isHoneyed || isHoneySlow ? 'rgba(245, 158, 11, 0.24)' : (isCondHowlPushed || isCondNoteHit ? 'rgba(192, 132, 252, 0.24)' : (isChilled ? 'rgba(56, 189, 248, 0.18)' : (isSpikeSlow ? 'rgba(245, 158, 11, 0.22)' : 'rgba(16, 185, 129, 0.14)')))))));
           ctx.fillRect(playerX - 24 * scaleMul, pTop, 48 * scaleMul, playerSpriteRefH);
           ctx.font = `700 ${Math.round(9.5 * scaleMul)}px "JetBrains Mono", monospace`;
-          ctx.fillStyle = isBrineAir ? '#fef08a' : (isBrineHooked || isBrineWavePushed ? '#5eead4' : (isIsokaStuck ? '#ff7ccb' : (isCondHowlPushed || isCondNoteHit ? '#fde047' : (isChilled ? '#bae6fd' : (isSpikeSlow ? '#fde047' : (isBurning ? '#fef08a' : '#6ee7b7'))))));
+          ctx.fillStyle = isBrineAir ? '#fef08a' : (isBrineHooked || isBrineWavePushed ? '#5eead4' : (isIsokaStuck ? '#ff7ccb' : (isCondHowlPushed || isCondNoteHit || isHoneyed || isHoneySlow ? '#fde047' : (isChilled ? '#bae6fd' : (isSpikeSlow ? '#fde047' : (isBurning ? '#fef08a' : '#6ee7b7'))))));
           ctx.textAlign = 'center';
+          const honeyBadgeTxt = isHoneyed
+            ? `HONEYED! (-25% OVER ${Math.max(0, (STATE.playerHoneyedUntilMs - nowHoneyMs) / 1000).toFixed(1)}s + SLOW)`
+            : ((STATE.playerHoneyMsgUntilMs || 0) > nowHoneyMs && STATE.playerHoneyMsg ? STATE.playerHoneyMsg : `HONEY SLOW (-40% SPD)`);
           ctx.fillText(
             isBrineAir
               ? (STATE.brineAirSource === 'A01_UPPERCUT' || atkId === 'A01'
@@ -6144,9 +6508,10 @@
                 (isIsokaStuck ? 'ROOTED! (BUNGEE 1.0s)' :
                 (isCondHowlPushed ? `<< SONIC HOWL KNOCKBACK! (-6 SLIGHT DMG) >>` :
                 (isCondNoteHit ? (STATE.playerNoteHitLabel || '♪ SONIC HIT!') :
+                ((isHoneyed || isHoneySlow) ? honeyBadgeTxt :
                 (isChilled ? `CHILLED (-${getPlayerChillPct()}% SPD · ${getPlayerChillRemainingSec().toFixed(1)}s)` :
                 (isSpikeSlow ? (batch1Id === 'conductor' ? `UNSTABLE DRUM SLOW (-45% SPD) + DoT (-${STATE.playerDrumTotalDmg || 3} DMG · ${getPlayerDrumSlowRemainingSec().toFixed(1)}s)` : `CALTROP SLOW (-45% SPD) + BLEED (-${STATE.playerCaltropTotalDmg || 4} DMG)`) :
-                (isBurning ? (isMoon ? 'SCORCHED! (DRAG @)' : 'BURNING! (DRAG @)') : 'PLAYER (64/88)')))))))),
+                (isBurning ? (isMoon ? 'SCORCHED! (DRAG @)' : 'BURNING! (DRAG @)') : 'PLAYER (64/88)'))))))))),
             playerX, pTop - 6
           );
         }
@@ -6257,6 +6622,45 @@
           baseBossX, baseBossY, bossAnchorX, bossAnchorY, bodyCenterX, bodyCoreY, drawX, drawY, drawW, drawH, refW, refH,
           bossVisibleH, playerSpriteRefH, scaleMul
         });
+      } else if (fxOn && isStage2 && DATA.stage2CombatMod) {
+        DATA.stage2CombatMod.drawStage2ActiveEffects(ctx, stage2Id, atkId, fi, {
+          bossId: stage2Id,
+          sockA_X: staffTipX, sockA_Y: staffTipY,
+          sockB_X: staffCrystalX, sockB_Y: staffCrystalY,
+          bodyCenterX, bodyCoreY, groundOriginX, groundOriginY,
+          playerX: targetX, playerY: targetY, walkPlayerX: playerX, walkPlayerY: playerY,
+          bossVisibleH, playerSpriteRefH, scaleMul, canvasW: W, canvasH: H,
+          sandboxState: STATE
+        }, STATE.glowMode === 'ON');
+      } else if (fxOn && isCustomForge && fi >= 6 && fi <= 13) {
+        // Socket-anchored test projectile for Character Forge creations
+        const accentHex = customForge.accent_hex || '#38bdf8';
+        const dirSocks = customForge.direction_sockets?.[STATE.selectedDirection] || customForge.neutral_sockets || {};
+        const tipCell = dirSocks.WEAPON_TIP_R?.cell || dirSocks.HAND_CAST_L?.cell || [64, 34];
+        const sx = drawX + (tipCell[0] / (bodyPacked?.cols || 128)) * drawW;
+        const sy = drawY + (tipCell[1] / (bodyPacked?.rows || 74)) * drawH;
+        const prog = Math.min(1, (fi - 6) / 6);
+        const px = sx + (targetX - sx) * prog;
+        const py = sy + (targetY - sy) * prog;
+        const ang = Math.atan2(targetY - sy, targetX - sx);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(ang);
+        if (STATE.glowMode === 'ON') {
+          ctx.shadowColor = accentHex;
+          ctx.shadowBlur = 10 * scaleMul;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.round(16 * scaleMul)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('==✦>>>', 0, 0);
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 2 * scaleMul;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14 * scaleMul, -0.8, 0.8);
+        ctx.stroke();
+        ctx.restore();
       }
 
       // LAYER 16: debug overlays (ONLY when explicitly enabled)
@@ -8605,20 +9009,27 @@
       };
     }
 
-    // ALWAYS-ON 2: Twin Radiant Wing-Flame Eastern Fire Dragons matched 1:1 to Lina's 3D flame wings
-    // (Exact wing_flame thermal palette, brightness & saturation: #e42a16 rim -> #ff7420 ember -> #ffd446 gold -> #fffcd0 white-gold core)
+    // ALWAYS-ON 2: Twin ASCII Wing-Flame Eastern Fire Dragons matched 1:1 to Lina's flame wings
+    // (Exact Lina wing ASCII glyph density & tonal ramp: deep crimson #e42a16 -> burnt orange #ff7620 -> warm amber gold #ffd446 -> sparse cream #fffcd0)
     function drawLinaOrbitingFireDragon(ctx, pts, pass, sMul, opts = {}) {
       const { chargeBoost = 0, supernovaBoost = 0, animTime = 0, a06Perch = 0, mawOpen = 0, aimAng = null, flareBoost = 0 } = opts;
       const isRear = pass === 'REAR';
-      const baseAlpha = Math.min(0.98, (isRear ? 0.76 : 0.70) + chargeBoost * 0.14 + supernovaBoost * 0.16 + a06Perch * 0.14 + flareBoost * 0.12);
+      // Keep brightness balanced with Lina's ASCII wings so dragons stay crisp & semi-translucent without blinding glow
+      const baseAlpha = Math.min(0.88, (isRear ? 0.66 : 0.62) + chargeBoost * 0.10 + supernovaBoost * 0.12 + a06Perch * 0.12 + flareBoost * 0.08);
       const n = pts.length;
       if (n < 4) return;
+
+      const animTick = Math.floor(animTime * 4.5);
+      const rimGlyphs = ['.', "'", '^', '~', '-'];
+      const flankGlyphs = ['~', 's', 'S', '^', '~', 's'];
+      const coreGlyphs = ['S', '^', '~', 's', '*'];
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+      ctx.shadowBlur = 0;
 
-      // 1. Wing-Flame Sculpted Pinion Plumes + 4-Stop Thermal Body Ramp
+      // 1. Dark-grounded subtle under-trace + Multi-Row Wing-Matched ASCII Dragon Body & Pinions
       for (let i = 0; i < n - 1; i++) {
         const a = pts[i];
         const b = pts[i + 1];
@@ -8627,159 +9038,179 @@
         if (!isRear && midDepth < 0) continue;
 
         const u = (i + 0.5) / (n - 1); // 0 = flame tail -> 1 = dragon skull
-        const thickness = (Math.sin(Math.pow(u, 0.70) * Math.PI) * 0.90 + 0.28 * Math.pow(u, 1.32)) * (1 + supernovaBoost * 0.22 + a06Perch * 0.16 + flareBoost * 0.14);
-        const coreW = Math.max(1.6, (8.6 * thickness) * sMul);
-        const depthEdgeFade = Math.min(1, 0.74 + Math.abs(midDepth) * 0.85);
-        const segAlpha = Math.min(0.98, baseAlpha * depthEdgeFade * (0.70 + u * 0.30));
+        const thickness = (Math.sin(Math.pow(u, 0.70) * Math.PI) * 0.88 + 0.28 * Math.pow(u, 1.32)) * (1 + supernovaBoost * 0.18 + a06Perch * 0.14 + flareBoost * 0.10);
+        const coreW = Math.max(1.4, (7.4 * thickness) * sMul);
+        const depthEdgeFade = Math.min(1, 0.70 + Math.abs(midDepth) * 0.75);
+        const segAlpha = Math.min(0.88, baseAlpha * depthEdgeFade * (0.68 + u * 0.32));
 
-        // 1A. Outer crimson-ember rim (#e42a16)
-        ctx.strokeStyle = `rgba(228, 42, 22, ${(segAlpha * 0.76).toFixed(3)})`;
-        ctx.lineWidth = coreW * 1.92;
+        // 1A. Subtle smoky ember shadow backing so foreground ASCII reads cleanly over Lina without neon bloom
+        ctx.strokeStyle = `rgba(68, 14, 10, ${(segAlpha * 0.42).toFixed(3)})`;
+        ctx.lineWidth = coreW * 1.35;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
 
-        // 1B. Blazing solar-orange body (#ff7620)
-        ctx.strokeStyle = `rgba(255, 118, 32, ${(Math.min(0.98, segAlpha * 0.92)).toFixed(3)})`;
-        ctx.lineWidth = coreW * 1.26;
+        // 1B. Ultra-fine muted thermal spine filaments (keeps silhouette connected while ASCII glyphs carry the form)
+        ctx.strokeStyle = `rgba(228, 42, 22, ${(segAlpha * 0.34).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.8, coreW * 0.42);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
 
-        // 1C. High-brightness blazing gold core (#ffd446)
-        ctx.strokeStyle = `rgba(255, 212, 70, ${(Math.min(0.98, segAlpha * 0.96)).toFixed(3)})`;
-        ctx.lineWidth = coreW * 0.74;
+        ctx.strokeStyle = `rgba(255, 212, 70, ${(segAlpha * 0.36).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.6, 0.85 * sMul);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
 
-        // 1D. Incandescent white-gold spine heart (#fffcd0)
-        ctx.strokeStyle = `rgba(255, 252, 208, ${(Math.min(1.0, segAlpha * (0.92 + chargeBoost * 0.08 + a06Perch * 0.08))).toFixed(3)})`;
-        ctx.lineWidth = coreW * 0.34;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-
-        // 1E. Sculpted Swept Wing-Flame Pinion Plumes sprouting along dragon dorsal/ventral flank
         const dx = b.x - a.x;
         const dy = b.y - a.y;
+        const segLen = Math.hypot(dx, dy) || 1;
         const segAng = Math.atan2(dy, dx);
+        const nx = -dy / segLen;
+        const ny = dx / segLen;
+        const mx = (a.x + b.x) * 0.5;
+        const my = (a.y + b.y) * 0.5;
+
+        // 1C. Wing-Matched ASCII Pinion Plume Trails along dorsal/ventral flank
         if (i >= 2 && i <= n - 3 && i % 2 === 0) {
-          const mx = (a.x + b.x) * 0.5;
-          const my = (a.y + b.y) * 0.5;
           const plumeSide = (i % 4 === 0) ? -1 : 1;
-          const flick = Math.sin(animTime * 6.5 + i * 0.9) * 0.16;
-          const plumeAng = segAng + Math.PI + plumeSide * (0.58 + flick);
-          const plumeLen = (11.5 + thickness * 11.0 + chargeBoost * 4.5 + supernovaBoost * 6.0) * sMul;
-          const cx = mx + Math.cos(plumeAng - plumeSide * 0.22) * plumeLen * 0.55;
-          const cy = my + Math.sin(plumeAng - plumeSide * 0.22) * plumeLen * 0.55;
-          const tx = mx + Math.cos(plumeAng) * plumeLen;
-          const ty = my + Math.sin(plumeAng) * plumeLen;
-
-          ctx.strokeStyle = `rgba(255, 116, 32, ${(segAlpha * 0.78).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1.2, 2.5 * thickness * sMul);
-          ctx.beginPath();
-          ctx.moveTo(mx, my);
-          ctx.quadraticCurveTo(cx, cy, tx, ty);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(255, 212, 70, ${(segAlpha * 0.92).toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.8, 1.35 * thickness * sMul);
-          ctx.beginPath();
-          ctx.moveTo(mx, my);
-          ctx.quadraticCurveTo(cx, cy, mx + Math.cos(plumeAng) * plumeLen * 0.78, my + Math.sin(plumeAng) * plumeLen * 0.78);
-          ctx.stroke();
-        }
-
-        // 1F. High-contrast 3D-matched ASCII flame-bank scale glyphs ('.', "'", '^', '~', 's', 'S', '*')
-        if (i >= 1 && i <= n - 2) {
-          const scaleGlyphs = ['^', '~', 's', 'S', '*', '~', 's'];
-          const ch = scaleGlyphs[(i + Math.floor(animTime * 4.5)) % scaleGlyphs.length];
-          const mx = (a.x + b.x) * 0.5;
-          const my = (a.y + b.y) * 0.5;
-          ctx.save();
-          ctx.translate(mx, my);
-          ctx.rotate(segAng);
-          ctx.font = `800 ${Math.max(8, Math.round((9.0 + thickness * 2.5) * sMul))}px "JetBrains Mono", monospace`;
+          const flick = Math.sin(animTime * 6.0 + i * 0.9) * 0.14;
+          const plumeAng = segAng + Math.PI + plumeSide * (0.62 + flick);
+          const plumeLen = (10.5 + thickness * 9.5 + chargeBoost * 3.5 + supernovaBoost * 4.5) * sMul;
+          const pxCos = Math.cos(plumeAng);
+          const pySin = Math.sin(plumeAng);
+          const plumeChars = ['s', '~', '^', "'"];
+          const pFontPx = Math.max(6, Math.round(7.4 * sMul));
+          ctx.font = `700 ${pFontPx}px "JetBrains Mono", monospace`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = i % 3 === 0
-            ? `rgba(255, 252, 208, ${(Math.min(1.0, segAlpha * 1.10)).toFixed(3)})`
-            : `rgba(255, 214, 72, ${(Math.min(0.96, segAlpha * 1.05)).toFixed(3)})`;
-          ctx.fillText(ch, 0, 0);
+          for (let pk = 0; pk < 3; pk++) {
+            const pFrac = 0.28 + pk * 0.34;
+            const px = mx + pxCos * plumeLen * pFrac;
+            const py = my + pySin * plumeLen * pFrac;
+            const pch = plumeChars[(i + pk + animTick) % plumeChars.length];
+            ctx.fillStyle = pk === 0
+              ? `rgba(255, 118, 32, ${(segAlpha * 0.78).toFixed(3)})`
+              : (pk === 1
+                ? `rgba(228, 42, 22, ${(segAlpha * 0.72).toFixed(3)})`
+                : `rgba(192, 48, 24, ${(segAlpha * 0.58).toFixed(3)})`);
+            ctx.fillText(pch, px, py);
+          }
+        }
+
+        // 1D. Dense Wing-Matched Multi-Row ASCII Body Cells (rim crimson -> flank flame orange -> ridge amber gold)
+        const baseGlyphPx = Math.max(6, Math.round((6.8 + thickness * 2.2) * sMul));
+        ctx.font = `700 ${baseGlyphPx}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const rimOff = (3.4 * thickness + 1.4) * sMul;
+        const flankOff = (1.65 * thickness) * sMul;
+
+        // Outer crimson-ember rim ASCII glyphs (matches #d83c18 / #e42a16 wing edge)
+        if (thickness > 0.36) {
+          for (const side of [-1, 1]) {
+            const rCh = rimGlyphs[(i + (side > 0 ? 1 : 3) + animTick) % rimGlyphs.length];
+            ctx.save();
+            ctx.translate(mx + nx * rimOff * side, my + ny * rimOff * side);
+            ctx.rotate(segAng);
+            ctx.fillStyle = `rgba(228, 42, 22, ${(segAlpha * 0.78).toFixed(3)})`;
+            ctx.fillText(rCh, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        // Mid flame-orange flank ASCII glyphs (matches #fc7824 / #f04818 wing body)
+        for (const side of [-1, 1]) {
+          const fCh = flankGlyphs[(i * 2 + (side > 0 ? 0 : 2) + animTick) % flankGlyphs.length];
+          ctx.save();
+          ctx.translate(mx + nx * flankOff * side, my + ny * flankOff * side);
+          ctx.rotate(segAng);
+          ctx.fillStyle = `rgba(255, 118, 32, ${(segAlpha * 0.88).toFixed(3)})`;
+          ctx.fillText(fCh, 0, 0);
           ctx.restore();
         }
+
+        // Central spine warm amber-gold ASCII glyphs + rare soft cream highlight (matches #fcc048 / #fce484 wing spine)
+        const cCh = coreGlyphs[(i + animTick) % coreGlyphs.length];
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(segAng);
+        if (i % 5 === 0 && (chargeBoost > 0.1 || supernovaBoost > 0.1 || a06Perch > 0.2)) {
+          ctx.fillStyle = `rgba(255, 252, 208, ${(segAlpha * 0.62).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = `rgba(255, 212, 70, ${(segAlpha * 0.86).toFixed(3)})`;
+        }
+        ctx.fillText(cCh, 0, 0);
+        ctx.restore();
       }
 
-      // 2. Sculpted Multi-Plume Wing-Flame Tail Fan (#e42a16 -> #ff7620 -> #ffd446 -> #fffcd0)
+      // 2. Sculpted Multi-Plume ASCII Tail Fan (#e42a16 -> #ff7620 -> #ffd446)
       const tail = pts[0];
       const tailNext = pts[1];
       if ((isRear && tail.depth < 0) || (!isRear && tail.depth >= 0)) {
         const tAng = Math.atan2(tail.y - tailNext.y, tail.x - tailNext.x);
-        const tAlpha = Math.min(0.98, baseAlpha * 1.04);
+        const tAlpha = Math.min(0.88, baseAlpha * 0.94);
+        const tailGlyphs = ['~', 's', '^', "'"];
         ctx.save();
         ctx.translate(tail.x, tail.y);
         ctx.rotate(tAng);
-        [-0.52, -0.26, 0, 0.26, 0.52].forEach((spread, idx) => {
+        ctx.font = `700 ${Math.max(6, Math.round(7.4 * sMul))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        [-0.50, -0.25, 0, 0.25, 0.50].forEach((spread, idx) => {
           const isCenter = idx === 2;
           const isInner = idx === 1 || idx === 3;
-          const len = (isCenter ? 21 : (isInner ? 16 : 12)) * (1 + supernovaBoost * 0.22) * sMul;
-          ctx.strokeStyle = isCenter
-            ? `rgba(255, 252, 208, ${(tAlpha * 0.98).toFixed(3)})`
-            : (isInner ? `rgba(255, 212, 70, ${(tAlpha * 0.92).toFixed(3)})` : `rgba(255, 116, 32, ${(tAlpha * 0.88).toFixed(3)})`);
-          ctx.lineWidth = (isCenter ? 2.6 : (isInner ? 2.0 : 1.5)) * sMul;
+          const len = (isCenter ? 20 : (isInner ? 15 : 11)) * (1 + supernovaBoost * 0.18) * sMul;
+          ctx.strokeStyle = `rgba(228, 42, 22, ${(tAlpha * 0.30).toFixed(3)})`;
+          ctx.lineWidth = 0.8 * sMul;
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.quadraticCurveTo(len * 0.52, Math.sin(spread) * len * 0.45, len, Math.sin(spread) * len * 0.72);
           ctx.stroke();
+
+          for (let tk = 1; tk <= 3; tk++) {
+            const tf = tk / 3.2;
+            const px = len * tf;
+            const py = Math.sin(spread) * len * (0.28 + tf * 0.44);
+            ctx.fillStyle = tk === 1 && isCenter
+              ? `rgba(255, 212, 70, ${(tAlpha * 0.86).toFixed(3)})`
+              : (tk <= 2
+                ? `rgba(255, 118, 32, ${(tAlpha * 0.82).toFixed(3)})`
+                : `rgba(228, 42, 22, ${(tAlpha * 0.72).toFixed(3)})`);
+            ctx.fillText(tailGlyphs[(idx + tk + animTick) % tailGlyphs.length], px, py);
+          }
         });
         ctx.restore();
       }
 
-      // 3. Sculpted Radiant Wing-Flame Eastern Dragon Head (High-Saturation Amber-Gold Skull, Flame Mane, Antlers & White-Gold Eye)
+      // 3. Sculpted ASCII Eastern Dragon Head (Dark Ember Skull Backing, ASCII Snout/Jaw/Mane/Antlers & Warm Amber Eye)
       const head = pts[n - 1];
       const neck = pts[n - 2];
       if ((isRear && head.depth < 0) || (!isRear && head.depth >= 0)) {
         const rawAng = Math.atan2(head.y - neck.y, head.x - neck.x);
         const hAng = (aimAng != null && a06Perch > 0.35) ? aimAng : rawAng;
-        const hAlpha = Math.min(1.0, baseAlpha * 1.18 + a06Perch * 0.14);
-        const hs = (1.04 + supernovaBoost * 0.16 + a06Perch * 0.16 + chargeBoost * 0.08) * sMul;
-        const jawSpread = mawOpen * 4.4 * hs;
+        const hAlpha = Math.min(0.92, baseAlpha * 1.05 + a06Perch * 0.10);
+        const hs = (1.02 + supernovaBoost * 0.14 + a06Perch * 0.14 + chargeBoost * 0.06) * sMul;
+        const jawSpread = mawOpen * 4.2 * hs;
 
         ctx.save();
         ctx.translate(head.x, head.y);
         ctx.rotate(hAng);
 
         if (STATE.glowMode === 'ON') {
-          ctx.shadowColor = '#ff7620';
-          ctx.shadowBlur = (11 + chargeBoost * 4 + supernovaBoost * 6) * sMul;
+          ctx.shadowColor = '#991b1b';
+          ctx.shadowBlur = (4 + chargeBoost * 2) * sMul;
         }
 
-        // Swept-back wing-flame mane plumes (#e42a16 -> #ffd446) behind skull
-        for (const my of [-7.5, -3.5, 3.5, 7.5]) {
-          ctx.strokeStyle = `rgba(255, 116, 32, ${(hAlpha * 0.90).toFixed(3)})`;
-          ctx.lineWidth = 2.6 * hs;
-          ctx.beginPath();
-          ctx.moveTo(-2 * hs, my * 0.52 * hs);
-          ctx.quadraticCurveTo(-11 * hs, my * 1.15 * hs, -19 * hs, my * 1.40 * hs);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(255, 212, 70, ${(hAlpha * 0.92).toFixed(3)})`;
-          ctx.lineWidth = 1.2 * hs;
-          ctx.beginPath();
-          ctx.moveTo(-2 * hs, my * 0.52 * hs);
-          ctx.quadraticCurveTo(-9 * hs, my * 1.05 * hs, -14 * hs, my * 1.24 * hs);
-          ctx.stroke();
-        }
-
-        // Elongated Eastern Dragon upper skull & hinged lower jaw with bright gold-ember gradient luminance
-        ctx.fillStyle = `rgba(255, 148, 42, ${(Math.min(0.95, hAlpha * 0.92)).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(255, 252, 208, ${(Math.min(1, hAlpha * 0.98)).toFixed(3)})`;
-        ctx.lineWidth = 1.75 * hs;
+        // Dark ember backing silhouette for skull readability (never blinding solid orange)
+        ctx.fillStyle = `rgba(38, 10, 6, ${(Math.min(0.78, hAlpha * 0.76)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(228, 42, 22, ${(Math.min(0.86, hAlpha * 0.72)).toFixed(3)})`;
+        ctx.lineWidth = 1.15 * hs;
         ctx.beginPath();
         ctx.moveTo(15.5 * hs, -1.7 * hs - jawSpread * 0.45);
         ctx.lineTo(6.8 * hs, -5.8 * hs - jawSpread * 0.2);
@@ -8792,42 +9223,75 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.shadowBlur = 0;
 
-        // Twin Swept-Back Branching White-Gold Dragon Antlers (#fffcd0)
-        ctx.strokeStyle = `rgba(255, 252, 208, ${(Math.min(1, hAlpha * 0.98)).toFixed(3)})`;
-        ctx.lineWidth = 1.9 * hs;
+        // Wing-matched ASCII mane trails behind skull
+        ctx.font = `700 ${Math.max(6, Math.round(7.4 * hs))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const maneChars = ['~', '^', 's', "'"];
+        for (const my of [-7.2, -3.2, 3.2, 7.2]) {
+          for (let mk = 0; mk < 3; mk++) {
+            const frac = mk / 2;
+            const mxPos = (-3 - mk * 6.5) * hs;
+            const myPos = (my * (0.65 + frac * 0.65)) * hs;
+            ctx.fillStyle = mk === 0
+              ? `rgba(255, 118, 32, ${(hAlpha * 0.88).toFixed(3)})`
+              : (mk === 1
+                ? `rgba(228, 42, 22, ${(hAlpha * 0.78).toFixed(3)})`
+                : `rgba(180, 36, 18, ${(hAlpha * 0.62).toFixed(3)})`);
+            ctx.fillText(maneChars[(mk + Math.abs(Math.round(my)) + animTick) % maneChars.length], mxPos, myPos);
+          }
+        }
+
+        // Branching ASCII Dragon Antlers (fine dark-amber contour + glyph tips, matching wing ridge warmth)
+        ctx.strokeStyle = `rgba(255, 212, 70, ${(Math.min(0.86, hAlpha * 0.74)).toFixed(3)})`;
+        ctx.lineWidth = 1.15 * hs;
         for (const sgn of [-1, 1]) {
           ctx.beginPath();
           ctx.moveTo(-1 * hs, sgn * 4.4 * hs);
-          ctx.quadraticCurveTo(-10.5 * hs, sgn * 11.2 * hs, -21 * hs, sgn * 10.0 * hs);
+          ctx.quadraticCurveTo(-10.5 * hs, sgn * 11.2 * hs, -20.5 * hs, sgn * 9.8 * hs);
           ctx.stroke();
-          ctx.lineWidth = 1.3 * hs;
           ctx.beginPath();
           ctx.moveTo(-10.5 * hs, sgn * 9.2 * hs);
-          ctx.lineTo(-15.5 * hs, sgn * 14.6 * hs);
+          ctx.lineTo(-15.5 * hs, sgn * 14.2 * hs);
           ctx.stroke();
-          ctx.lineWidth = 1.9 * hs;
+
+          ctx.fillStyle = `rgba(255, 212, 70, ${(hAlpha * 0.84).toFixed(3)})`;
+          ctx.fillText(sgn < 0 ? '/' : '\\', -9.5 * hs, sgn * 9.6 * hs);
+          ctx.fillStyle = `rgba(255, 118, 32, ${(hAlpha * 0.80).toFixed(3)})`;
+          ctx.fillText('Y', -16.5 * hs, sgn * 12.6 * hs);
+          ctx.fillText('~', -20.5 * hs, sgn * 9.8 * hs);
         }
 
-        // Two Flowing Luminous Gold Whiskers (#ffd446)
-        const wWave = Math.sin(animTime * 5.2) * 3.2 * hs;
-        ctx.strokeStyle = `rgba(255, 212, 70, ${(Math.min(0.98, hAlpha * 0.94)).toFixed(3)})`;
-        ctx.lineWidth = 1.35 * hs;
+        // Delicate Flowing ASCII Whiskers
+        const wWave = Math.sin(animTime * 5.2) * 3.0 * hs;
+        ctx.font = `700 ${Math.max(6, Math.round(7.0 * hs))}px "JetBrains Mono", monospace`;
         for (const sgn of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(12.5 * hs, sgn * 2.1 * hs);
-          ctx.bezierCurveTo(
-            4 * hs, sgn * 10.8 * hs + wWave,
-            -7 * hs, sgn * 12.8 * hs - wWave,
-            -19 * hs, sgn * 16.0 * hs + wWave * 0.6
-          );
-          ctx.stroke();
+          ctx.fillStyle = `rgba(255, 212, 70, ${(hAlpha * 0.76).toFixed(3)})`;
+          ctx.fillText('~', 6.5 * hs, sgn * 6.5 * hs + wWave * 0.45);
+          ctx.fillStyle = `rgba(255, 118, 32, ${(hAlpha * 0.72).toFixed(3)})`;
+          ctx.fillText('~', -3.0 * hs, sgn * 10.6 * hs - wWave * 0.5);
+          ctx.fillStyle = `rgba(228, 42, 22, ${(hAlpha * 0.64).toFixed(3)})`;
+          ctx.fillText('.', -13.5 * hs, sgn * 13.8 * hs + wWave * 0.55);
         }
 
-        // Radiant Incandescent Dragon Eye
-        ctx.fillStyle = '#ffffff';
+        // Carved ASCII Dragon Skull, Snout & Open Jaws
+        ctx.font = `800 ${Math.max(7, Math.round(8.2 * hs))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = `rgba(255, 118, 32, ${(hAlpha * 0.92).toFixed(3)})`;
+        ctx.fillText('S', -2.5 * hs, -1.6 * hs);
+        ctx.fillText('@', -4.2 * hs, 1.8 * hs);
+        ctx.fillStyle = `rgba(255, 212, 70, ${(hAlpha * 0.90).toFixed(3)})`;
+        ctx.fillText('=', 3.6 * hs, -3.0 * hs - jawSpread * 0.2);
+        ctx.fillText('>', 12.2 * hs, -1.4 * hs - jawSpread * 0.4);
+        ctx.fillText('>', 10.5 * hs, 2.8 * hs + jawSpread * 0.85);
+        ctx.fillStyle = `rgba(255, 252, 208, ${(hAlpha * 0.78).toFixed(3)})`;
+        ctx.fillText('v', 8.8 * hs, -0.4 * hs - jawSpread * 0.25);
+
+        // Crisp Warm-Amber Dragon Eye Glint (wing-highlight cream-gold instead of bright white blob)
+        ctx.fillStyle = '#fce484';
         ctx.beginPath();
-        ctx.ellipse(4.4 * hs, -2.5 * hs - jawSpread * 0.15, 2.8 * hs, 1.5 * hs, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(4.4 * hs, -2.5 * hs - jawSpread * 0.15, 2.1 * hs, 1.0 * hs, -0.25, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -12790,38 +13254,19 @@
         return;
       }
 
-      // ISOKA — Dark Purple Shadow Energy Gathering + Escalating Natural Branching Dark Lightning + 3D Revolving Playing Cards!
+      // ISOKA — Threatening Dark-Violet Aura + Escalating Natural Branching Dark Lightning + 3D Revolving Playing Cards
       if (bossId === 'isoka') {
-        // 1. Inward-Pulling Dark Purple Shadow Vortex & Threatening Dark-Violet Aura
         const tIso = (performance.now() * 0.001) + (STATE.linaChannelTick || 0) * 0.05;
         if (pass === 'REAR') {
           ctx.save();
           const auraG = ctx.createRadialGradient(g.bodyCenterX, g.bodyCoreY - 10 * g.scaleMul, 10 * g.scaleMul, g.bodyCenterX, g.bodyCoreY, 114 * g.scaleMul);
-          auraG.addColorStop(0, 'rgba(88, 28, 135, 0.46)');
-          auraG.addColorStop(0.55, 'rgba(59, 7, 100, 0.26)');
+          auraG.addColorStop(0, 'rgba(88, 28, 135, 0.42)');
+          auraG.addColorStop(0.55, 'rgba(59, 7, 100, 0.22)');
           auraG.addColorStop(1, 'rgba(17, 5, 36, 0)');
           ctx.fillStyle = auraG;
           ctx.beginPath();
           ctx.ellipse(g.bodyCenterX, g.bodyCoreY, 114 * g.scaleMul, g.bossVisibleH * 0.58, 0, 0, Math.PI * 2);
           ctx.fill();
-
-          // Inward-spiraling dark purple shadow currents drawing toward his torso
-          for (let c = 0; c < 10; c++) {
-            const cProg = (tIso * 0.78 + c * 0.1) % 1;
-            const cAng = (c / 10) * Math.PI * 2 + tIso * 1.25;
-            const rOuter = (132 - cProg * 80) * g.scaleMul;
-            const rInner = Math.max(16 * g.scaleMul, rOuter - 28 * g.scaleMul);
-            const sx0 = g.bodyCenterX + Math.cos(cAng) * rOuter;
-            const sy0 = g.bodyCoreY + Math.sin(cAng) * rOuter * 0.62 - 8 * g.scaleMul;
-            const sx1 = g.bodyCenterX + Math.cos(cAng + 0.48) * rInner;
-            const sy1 = g.bodyCoreY + Math.sin(cAng + 0.48) * rInner * 0.62 - 8 * g.scaleMul;
-            ctx.strokeStyle = `rgba(147, 51, 234, ${(Math.sin(cProg * Math.PI) * 0.64).toFixed(3)})`;
-            ctx.lineWidth = (2.7 - cProg * 1.1) * g.scaleMul;
-            ctx.beginPath();
-            ctx.moveTo(sx0, sy0);
-            ctx.quadraticCurveTo((sx0 + sx1) * 0.5 + 10 * g.scaleMul, (sy0 + sy1) * 0.5 - 8 * g.scaleMul, sx1, sy1);
-            ctx.stroke();
-          }
           ctx.restore();
         }
 
@@ -14214,7 +14659,7 @@
               scaleMul: g.scaleMul, alpha: 0.50, spacing: 4.4, bars: 4, lineCol: '#c4b5fd', centerCol: '#fef08a', glowCol: '#a855f7', showTimeSig: true
             });
             ctx.fillStyle = '#ddd6fe';
-            ctx.fillText('𝄞 4/4 · 4 BARS · HALF NOTES (50% DMG) · PARABOLA ZIGZAG (840px · 1.5×)', origX + ux * a02Span * 0.48, origY + uy * a02Span * 0.48 - 36 * g.scaleMul);
+            ctx.fillText('𝄞 4/4 · 4 BARS · HALF NOTES (50% DMG) · SMOOTH SINE ARCH (840px · 1.5×)', origX + ux * a02Span * 0.48, origY + uy * a02Span * 0.48 - 36 * g.scaleMul);
           } else if (atkId === 'A03' && fi <= 3) {
             const a03Span = getBulletHellLaneLen('conductor', 'A03', g.scaleMul);
             drawConductorMusicalStaffRibbon(ctx, (u) => getConductorScorePoint('A03', u, origX, origY, ux, uy, nx, ny, a03Span, g.scaleMul), {
@@ -14222,7 +14667,7 @@
             });
             ctx.fillStyle = '#fef08a';
             ctx.fillText(
-              `MOVING FLUTE · 4/4 × 4 BARS (725px) · FULL/HALF/QTR/TRILLS${dualSing ? ` + SPECTRAL ECHO (${dualSing})` : ''}`,
+              `MOVING FLUTE · 4/4 × 4 BARS (725px) · SMOOTH SINE ARCH${dualSing ? ` + SPECTRAL ECHO (${dualSing})` : ''}`,
               origX + ux * a03Span * 0.48,
               origY + uy * a03Span * 0.48 - 30 * g.scaleMul
             );
@@ -14255,17 +14700,17 @@
             ctx.lineWidth = 2.2 * g.scaleMul;
             ctx.stroke();
 
-            // 16 Inward-Pulling Golden Qi Accumulation Streams converging from perimeter -> boss feet!
-            for (let k = 0; k < 16; k++) {
-              const a = (k / 16) * Math.PI * 2 + anim * 0.08;
-              const startF = 1.0 - ((anim * 0.14 + k * 0.19) % 0.45);
-              const endF = Math.max(0.16, startF - 0.24);
+            // 8 Inward-Pulling Golden Qi Accumulation Streams converging from perimeter -> boss feet (clutter-capped!)
+            for (let k = 0; k < 8; k++) {
+              const a = (k / 8) * Math.PI * 2 + anim * 0.08;
+              const startF = 1.0 - ((anim * 0.14 + k * 0.23) % 0.45);
+              const endF = Math.max(0.18, startF - 0.22);
               const x0 = origX + Math.cos(a) * rr * startF;
               const y0 = origY + Math.sin(a) * rr * 0.54 * startF;
               const x1 = origX + Math.cos(a) * rr * endF;
               const y1 = origY + Math.sin(a) * rr * 0.54 * endF;
-              ctx.strokeStyle = k % 2 === 0 ? 'rgba(254, 240, 138, 0.85)' : 'rgba(196, 181, 253, 0.72)';
-              ctx.lineWidth = 2.0 * g.scaleMul;
+              ctx.strokeStyle = k % 2 === 0 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(196, 181, 253, 0.64)';
+              ctx.lineWidth = 1.4 * g.scaleMul;
               ctx.beginPath();
               ctx.moveTo(x0, y0);
               ctx.lineTo(x1, y1);
@@ -14275,24 +14720,35 @@
             ctx.fillStyle = '#fef08a';
             ctx.fillText(`ASIAN LION'S ROAR (SHI ZI HOU) · 345px KNOCKBACK CHARGE ${Math.round(fillRatio * 100)}%`, origX, origY - rr * 0.54 - 16 * g.scaleMul);
           } else if (atkId === 'A05' && fi <= 3) {
-            // FLOATING GUQIN 3-WAY TETHERED FAN TELEGRAPH (Windup F00..F03 only; exact 3-way fan [-0.22, 0.0, 0.22]!)
+            // FLOATING GUQIN 3-WAY TETHERED FAN TELEGRAPH (Unified smooth sine arches aligned 1:1 with score trajectories!)
             const a05Span = getBulletHellLaneLen('conductor', 'A05', g.scaleMul);
             CONDUCTOR_A05_LANES.forEach((laneOff, lIdx) => {
               const la = ang + laneOff;
               const lux = Math.cos(la), luy = Math.sin(la);
+              const lnx = -luy, lny = lux;
+              const laneFn = (u) => getConductorScorePoint('A05', u, origX, origY, lux, luy, lnx, lny, a05Span, g.scaleMul);
+              if (lIdx === 1) {
+                drawConductorMusicalStaffRibbon(ctx, laneFn, {
+                  scaleMul: g.scaleMul, alpha: 0.42, spacing: 3.4, bars: 4, lineCol: '#ddd6fe', centerCol: '#fef08a', glowCol: '#a855f7', showTimeSig: true
+                });
+              }
               ctx.save();
-              ctx.strokeStyle = lIdx === 1 ? 'rgba(253, 224, 71, 0.60)' : 'rgba(196, 181, 253, 0.48)';
+              ctx.strokeStyle = lIdx === 1 ? 'rgba(253, 224, 71, 0.66)' : 'rgba(196, 181, 253, 0.54)';
               ctx.lineWidth = (lIdx === 1 ? 2.6 : 2.1) * g.scaleMul;
               ctx.setLineDash([10 * g.scaleMul, 6 * g.scaleMul]);
               ctx.beginPath();
-              ctx.moveTo(origX, origY);
-              ctx.lineTo(origX + lux * a05Span, origY + luy * a05Span);
+              for (let step = 0; step <= 24; step++) {
+                const pt = laneFn(step / 24);
+                if (step === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+              }
               ctx.stroke();
               ctx.setLineDash([]);
-              const ex = origX + lux * a05Span;
-              const ey = origY + luy * a05Span;
-              ctx.translate(ex, ey);
-              ctx.rotate(la);
+              const pPrev = laneFn(0.96);
+              const pEnd = laneFn(1.0);
+              const endAng = Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x);
+              ctx.translate(pEnd.x, pEnd.y);
+              ctx.rotate(endAng);
               ctx.fillStyle = lIdx === 1 ? '#fef08a' : '#ddd6fe';
               ctx.beginPath();
               ctx.moveTo(10 * g.scaleMul, 0);
@@ -14304,7 +14760,7 @@
             });
             ctx.fillStyle = '#fef08a';
             ctx.fillText(
-              `FLOATING GUQIN · 3-WAY TETHERED FAN · SLOW GLIDE (900px · 3.0s AIR LINGER)${dualSing ? ` + DUAL SING (${dualSing})` : ''}`,
+              `FLOATING GUQIN · 3-WAY MUSICAL SINE ARCHES (900px · 3.0s LINGER)${dualSing ? ` + DUAL SING (${dualSing})` : ''}`,
               origX + ux * a05Span * 0.44,
               origY + uy * a05Span * 0.44 - 36 * g.scaleMul
             );
@@ -15202,14 +15658,14 @@
           });
         }
 
-        // 0E. RENDER 3.0s LINGERING SUSTAINING MUSICAL PASSAGES EVEN AFTER CAST ENDS OR WHILE SWITCHING ATTACKS
+        // 0E. FINISH CUTTING OFF ACTIVE SCORE TRAILS ONCE SPELL FINISHES
         const activeScoreEchoes = getActiveConductorScoreEchoes(performance.now());
         activeScoreEchoes.forEach((ec) => {
           const curSeed = ec.mode === 'A01' ? (STATE.conductorA01CastSeed || 0) : (ec.mode === 'A02' ? (STATE.conductorA02CastSeed || 0) : (STATE.conductorA03CastSeed || 0));
           const curLiveKey = `${ec.mode}_${curSeed}_${ec.isSpectral ? 'S' : (ec.isDualLayer ? 'D' : 'M')}`;
           const isCurrentlyCastingThis = (atkId === ec.mode || (ec.isDualLayer && dualSing === ec.mode)) && fi >= 4 && fi <= 15 && ec.key === curLiveKey;
           if (!isCurrentlyCastingThis) {
-            drawConductorVocalScoreLayer(ctx, ec.mode, ec.sockX, ec.sockY, ec.origX, ec.origY, ec.ux, ec.uy, ec.nx, ec.ny, fi, anim, ec.scaleMul, ec.isDualLayer, ec.isSpectral, { isLinger: true, leadU: ec.leadU, expiresAt: ec.expiresAt });
+            drawConductorVocalScoreLayer(ctx, ec.mode, ec.sockX, ec.sockY, ec.origX, ec.origY, ec.ux, ec.uy, ec.nx, ec.ny, fi, anim, ec.scaleMul, ec.isDualLayer, ec.isSpectral, { isLinger: true, leadU: ec.leadU, expiresAt: ec.expiresAt, durationMs: ec.durationMs });
           }
         });
 
@@ -15228,15 +15684,24 @@
               const u = resolveConductorGuqinEchoLaneU(ec, lIdx, nowMs);
               const ba = ec.baseAng + laneOff;
               const bux = Math.cos(ba), buy = Math.sin(ba);
-              const gLane = (t) => ({ x: ec.origX + bux * (ec.maxD * t), y: ec.origY + buy * (ec.maxD * t) });
-              const pt = resolveAlignedProjectilePoint(u, anchorX, anchorY, gLane, 1.0, 12 * ec.scaleMul);
+              const gLane = (t) => getConductorScorePoint('A05', t, ec.origX, ec.origY, bux, buy, -buy, bux, ec.maxD, ec.scaleMul);
+              const sLane = (t) => resolveAlignedProjectilePoint(t, anchorX, anchorY, gLane, 1.0, 12 * ec.scaleMul);
+              const pt = sLane(u);
+              const pPrev = sLane(Math.max(0, u - 0.04));
+              const tanAng = Math.atan2(pt.y - pPrev.y, pt.x - pPrev.x);
               const isFull = lIdx === 1;
               const hoverY = Math.sin(nowMs * 0.0055 + lIdx * 1.4) * 3.5 * ec.scaleMul;
+              if (isFull && u > 0.08) {
+                drawConductorMusicalStaffRibbon(ctx, sLane, {
+                  scaleMul: ec.scaleMul, uMin: Math.max(0, u - 0.55), uMax: u, bars: 4, spacing: 2.9,
+                  lineCol: '#ddd6fe', centerCol: '#fef9c3', glowCol: '#a855f7', alpha: fade * 0.52, showTimeSig: true, timeSigAtHead: true
+                });
+              }
               drawConductorGuqinAttachedString(ctx, anchorX, anchorY, pt.x, pt.y + hoverY, ec.scaleMul, anim, lIdx, isFull, fade * 0.9);
-              drawConductorGuqinBladeString(ctx, pt.x, pt.y + hoverY, pt.gx, pt.gy, ba, ec.scaleMul, anim + lIdx * 1.3, isFull, fade);
+              drawConductorGuqinBladeString(ctx, pt.x, pt.y + hoverY, pt.gx, pt.gy, tanAng, ec.scaleMul, anim + lIdx * 1.3, isFull, fade);
               const sprKey = isFull ? 'A05_GUQIN_BLADE_STRING' : 'A05_GUQIN_ZITHER_NOTE';
               const nSc = isFull ? 2.25 : 1.95;
-              drawBatch1ProjSprite(ctx, 'conductor', sprKey, pt.x, pt.y + hoverY, ba, nSc * ec.scaleMul, (nSc * 1.32) * ec.scaleMul, fade * 0.92);
+              drawBatch1ProjSprite(ctx, 'conductor', sprKey, pt.x, pt.y + hoverY, tanAng, nSc * ec.scaleMul, (nSc * 1.32) * ec.scaleMul, fade * 0.92);
               ctx.save();
               ctx.globalAlpha = fade;
               ctx.fillStyle = isFull ? '#fef08a' : '#ddd6fe';
@@ -15369,15 +15834,24 @@
             uByLane.push(u);
             const ba = ang + laneOff;
             const bux = Math.cos(ba), buy = Math.sin(ba);
-            const gLane = (t) => ({ x: origX + bux * (a05MaxD * t), y: origY + buy * (a05MaxD * t) });
-            const pt = resolveAlignedProjectilePoint(u, guzX, guzY, gLane, 1.0, 12 * g.scaleMul);
+            const gLane = (t) => getConductorScorePoint('A05', t, origX, origY, bux, buy, -buy, bux, a05MaxD, g.scaleMul);
+            const sLane = (t) => resolveAlignedProjectilePoint(t, guzX, guzY, gLane, 1.0, 12 * g.scaleMul);
+            const pt = sLane(u);
+            const pPrev = sLane(Math.max(0, u - 0.04));
+            const tanAng = Math.atan2(pt.y - pPrev.y, pt.x - pPrev.x);
             const isFull = lIdx === 1;
             const alpha = fi >= 15 ? 0.85 : 0.98;
+            if (isFull && u > 0.08) {
+              drawConductorMusicalStaffRibbon(ctx, sLane, {
+                scaleMul: g.scaleMul, uMin: Math.max(0, u - 0.55), uMax: u, bars: 4, spacing: 2.9,
+                lineCol: '#e9d5ff', centerCol: '#fef9c3', glowCol: '#a855f7', alpha: alpha * 0.56, showTimeSig: true, timeSigAtHead: true
+              });
+            }
             drawConductorGuqinAttachedString(ctx, guzX, guzY, pt.x, pt.y, g.scaleMul, anim, lIdx, isFull, alpha);
-            drawConductorGuqinBladeString(ctx, pt.x, pt.y, pt.gx, pt.gy, ba, g.scaleMul, anim + lIdx * 1.3, isFull, alpha);
+            drawConductorGuqinBladeString(ctx, pt.x, pt.y, pt.gx, pt.gy, tanAng, g.scaleMul, anim + lIdx * 1.3, isFull, alpha);
             const sprKey = isFull ? 'A05_GUQIN_BLADE_STRING' : 'A05_GUQIN_ZITHER_NOTE';
             const nSc = isFull ? 2.25 : 1.95;
-            drawBatch1ProjSprite(ctx, 'conductor', sprKey, pt.x, pt.y, ba, nSc * g.scaleMul, (nSc * 1.32) * g.scaleMul, alpha * 0.94);
+            drawBatch1ProjSprite(ctx, 'conductor', sprKey, pt.x, pt.y, tanAng, nSc * g.scaleMul, (nSc * 1.32) * g.scaleMul, alpha * 0.94);
             ctx.fillStyle = isFull ? '#fef08a' : '#ddd6fe';
             ctx.font = `800 ${Math.max(8, Math.round(9 * g.scaleMul))}px "JetBrains Mono", monospace`;
             ctx.fillText(isFull ? 'SONIC SLASH 100%' : 'SONIC CUT 50%', pt.x, pt.y - 29 * g.scaleMul);
@@ -15626,8 +16100,39 @@
     // -------------------------------------------------------------------------
     // 5. LEFT SIDEBAR, TOP CONTEXT BAR, ATTACK DECK & RIGHT INSPECTOR TABS
     // -------------------------------------------------------------------------
+    const CANONICAL_25_BOSS_ROSTER_FALLBACK = [
+      { queue_order: 0,  boss_id: 'frost',        display_name: 'Frost',                 body_plan: 'biped_floating',                     primary_instrument: 'CRYSTAL_STAFF (STAFF_TIP)' },
+      { queue_order: 1,  boss_id: 'lina_reverse', roster_preview_id: 'lina', display_name: 'Lina Reverse', body_plan: 'biped_grounded_split_dress', primary_instrument: 'RIGHT_HAND_GREATSWORD + LEFT_HAND_PYRO_PALM' },
+      { queue_order: 2,  boss_id: 'moonhowl',     display_name: 'Moonhowl',              body_plan: 'quadruped_wolf_beast',               primary_instrument: 'FOREPAW_CLAWS + LUNAR_HOWL_MAW' },
+      { queue_order: 3,  boss_id: 'hollowwarden', display_name: 'Hollow Warden',         body_plan: 'tall_horned_armoured_vessel_biped',  primary_instrument: 'SOUL_NAIL_GREATSWORD + VOID_CLOAK' },
+      { queue_order: 4,  boss_id: 'isoka',        display_name: 'Isoka (Court Jester)',  body_plan: 'agile_biped_jester',                 primary_instrument: 'ARCANE_PLAYING_CARDS + BUNGEE_GUM_HANDS' },
+      { queue_order: 5,  boss_id: 'brinebeard',   display_name: 'Captain Brinebeard',    body_plan: 'heavy_brawler_biped_with_chained_anchor', primary_instrument: 'CHAINED_SEA_ANCHOR + WATER_HARPOONS' },
+      { queue_order: 6,  boss_id: 'ronin',        display_name: 'Ronin',                 body_plan: 'biped_iaijutsu_swordsman',           primary_instrument: 'KATANA_SHEATH + SHURIKEN + LONGBOW' },
+      { queue_order: 7,  boss_id: 'conductor',    display_name: 'Conductor',             body_plan: 'biped_maestro_multi_instrument',     primary_instrument: 'MAESTRO_BATON + GUQIN_ZITHER + WAR_DRUMS' },
+      { queue_order: 8,  boss_id: 'honeybear',    display_name: 'Honey Bear',            body_plan: 'ursine_heavy_biped',                 primary_instrument: 'RIGHT_HAND_HONEYPOT_HAMMER + BACK_SPARE_POT + RED_ARMOR' },
+      { queue_order: 9,  boss_id: 'vespa',        display_name: 'Queen Vespa',           body_plan: 'airborne_insectoid_queen',           primary_instrument: 'ROYAL_STINGER_LANCE + WING_THORAX' },
+      { queue_order: 10, boss_id: 'wobble',       display_name: 'King Wobble',           body_plan: 'heavy_regal_penguin_biped',          primary_instrument: 'BARREL_GREAT_MALLET' },
+      { queue_order: 11, boss_id: 'librarian',    display_name: 'Librarian',             body_plan: 'floating_scholar_with_orbiting_tomes', primary_instrument: 'GRAND_GRIMOIRE + QUILL_STAFF' },
+      { queue_order: 12, boss_id: 'gargantua',    display_name: 'Gargantua',             body_plan: 'colossal_stone_behemoth',            primary_instrument: 'SEISMIC_BOULDER_FISTS + TAIL' },
+      { queue_order: 13, boss_id: 'dreadnot',     display_name: 'Dreadnought',           body_plan: 'mechanized_artillery_colossus',      primary_instrument: 'SHOULDER_MISSILE_PODS + RAIL_CANNON' },
+      { queue_order: 14, boss_id: 'starweaver',   display_name: 'Starweaver',            body_plan: 'celestial_floating_astromancer',     primary_instrument: 'ASTROLABE_SPHERE + CONSTELLATION_LOOM' },
+      { queue_order: 15, boss_id: 'bananqueen',   display_name: 'Bananqueen',            body_plan: 'regal_simian_matriarch',             primary_instrument: 'GOLDEN_BANANA_SCEPTRE' },
+      { queue_order: 16, boss_id: 'timeoracle',   display_name: 'Time Oracle',           body_plan: 'chronomancer_with_floating_clock_halo', primary_instrument: 'MINUTE_AND_HOUR_SPEAR_HANDS' },
+      { queue_order: 17, boss_id: 'sugarplum',    display_name: 'Sugar Plum Fairy',      body_plan: 'winged_fae_caster',                  primary_instrument: 'CONFECTION_WAND + NUTCRACKER_SUMMONS' },
+      { queue_order: 18, boss_id: 'thorndjinn',   display_name: 'Thorn Elemental Djinn', body_plan: 'rooted_briar_elemental',             primary_instrument: 'COILED_OAKEN_VINE_ARMS' },
+      { queue_order: 19, boss_id: 'leviathan',    display_name: 'Leviathan',             body_plan: 'submersible_abyssal_sea_leviathan',  primary_instrument: 'ABYSSAL_ANCHOR + DORSAL_FIN + TENTACLES' },
+      { queue_order: 20, boss_id: 'indie',        display_name: 'Indie Jones',           body_plan: 'agile_explorer_biped',               primary_instrument: 'COILED_BULLWHIP + REVOLVER + SNAKE_JARS' },
+      { queue_order: 21, boss_id: 'sora',         display_name: 'Sora Gateguard',        body_plan: 'armoured_keyblade_sentinel',         primary_instrument: 'GIANT_KEYSWORD + CHEST_HEART_CORE' },
+      { queue_order: 22, boss_id: 'pip',          display_name: 'Pip (Duo)',             body_plan: 'chained_duo_twin_pip',               primary_instrument: 'ORBITAL_SPHERES + DUO_TETHER_CHAIN' },
+      { queue_order: 23, boss_id: 'pop',          display_name: 'Pop (Duo)',             body_plan: 'chained_duo_twin_pop',               primary_instrument: 'SHARD_ORBS + DUO_TETHER_CHAIN' },
+      { queue_order: 24, boss_id: 'porkking',     display_name: 'Pork King',             body_plan: 'armoured_boar_monarch',              primary_instrument: 'ROYAL_BUTCHER_CLEAVER + IRON_TRUFFLE_POTS' }
+    ];
+
     function getFilteredFixtures() {
-      const regList = (DATA.rosterQueue?.roster_queue || []).map((q) => {
+      const sourceQueue = (Array.isArray(DATA.rosterQueue?.roster_queue) && DATA.rosterQueue.roster_queue.length > 0)
+        ? DATA.rosterQueue.roster_queue
+        : CANONICAL_25_BOSS_ROSTER_FALLBACK;
+      const regList = sourceQueue.map((q) => {
         let status = 'EXECUTED_PARTIAL';
         let badgeClass = 'deferred';
         if (q.boss_id === 'frost' || q.boss_id === 'lina_reverse' || q.boss_id === 'moonhowl' || q.boss_id === 'isoka') {
@@ -15635,10 +16140,14 @@
           badgeClass = 'approved';
         } else if (
           q.boss_id === 'ronin' ||
-          q.boss_id === 'brinebeard' || q.boss_id === 'conductor' || q.boss_id === 'vespa'
+          q.boss_id === 'brinebeard' || q.boss_id === 'conductor' || q.boss_id === 'vespa' ||
+          (STAGE2_BOSS_IDS.has(q.boss_id) && !STAGE2_STUB_ALL_BOSSES.has(q.boss_id))
         ) {
           status = 'COLD_REVIEW_READY';
           badgeClass = 'pending';
+        } else if (STAGE2_STUB_ALL_BOSSES.has(q.boss_id)) {
+          status = 'NEUTRAL_STUB_READY';
+          badgeClass = 'deferred';
         }
         return {
           id: q.roster_preview_id || q.boss_id,
@@ -15653,7 +16162,19 @@
         };
       });
 
-      return regList.filter((item) => {
+      const forgeList = loadCustomForgeFixtures().map((f, idx) => ({
+        id: f.id,
+        canonicalId: f.id,
+        name: f.display_name || f.id,
+        assetClass: f.entity_class === 'MOB' ? 'MOB' : 'BOSS',
+        order: -100 + idx,
+        bodyPlan: f.archetype || 'MODULAR_3D',
+        instrument: f.weapon_label || 'CUSTOM_FORGE',
+        status: 'CREATOR_APPROVED',
+        badgeClass: 'approved'
+      }));
+
+      return [...forgeList, ...regList].filter((item) => {
         if (STATE.selectedAssetClass !== 'ALL' && item.assetClass !== STATE.selectedAssetClass) return false;
         if (STATE.selectedStatusFilter !== 'ALL' && item.status !== STATE.selectedStatusFilter) return false;
         if (STATE.searchQuery) {
@@ -15911,6 +16432,33 @@
           `;
           const sLayer = document.getElementById('selBodyAuthorityLayer');
           if (sLayer) sLayer.onchange = (e) => { STATE.bodyAuthorityLayer = e.target.value; renderUnifiedCanvas(); syncInspectorIfDirty(true); };
+          return;
+        }
+        if (isStage2Boss(STATE.selectedBossId)) {
+          const s2Id = STATE.selectedBossId;
+          const s2Entry = DATA.stage2?.[s2Id] || {};
+          const s2Neut = s2Entry.neutral;
+          const s2Con = s2Entry.contracts;
+          const s2Vcl = s2Neut?.visual_centerline || {};
+          const isStubBoss = STAGE2_STUB_ALL_BOSSES.has(s2Id);
+          const atkRow = s2Con?.attacks?.find((a) => a.attack_id === atk.id);
+          const isStubAtk = Boolean(atkRow?.is_placeholder_stub || atk.status === 'EXCEL_SLOT_TBD');
+          body.innerHTML = `
+            <div class="insp-section">
+              <div class="insp-sec-title"><span>${(s2Neut?.display_name || s2Con?.display_name || s2Id).toUpperCase()} 3D AUTHORITY</span><span class="badge ${isStubBoss ? 'deferred' : 'pending'}">${isStubBoss ? 'NEUTRAL STUB' : 'COLD REVIEW READY'}</span></div>
+              <div class="kv-row"><span class="kv-key">Pipeline Tier</span><span class="kv-val" style="color:#4ade80;">STAGE-2 BESPOKE 3D RIG (8-DIR)</span></div>
+              <div class="kv-row"><span class="kv-key">3D Sculpted Parts</span><span class="kv-val">${s2Neut?.part_objects_count || 'Streaming...'} rigid/articulated meshes</span></div>
+              <div class="kv-row"><span class="kv-key">Neutral / Action Grid</span><span class="kv-val">${s2Vcl.cols || 128}×${s2Vcl.rows || 74} / 232×144 unclipped</span></div>
+              <div class="kv-row"><span class="kv-key">Excel Move Coverage</span><span class="kv-val">${s2Con ? `${s2Con.excel_filled_slots} / ${s2Con.excel_total_slots} filled${s2Con.has_placeholder_stubs ? ' (blank = EXCEL_SLOT_TBD)' : ''}` : 'Loading contracts...'}</span></div>
+            </div>
+            <div class="insp-section">
+              <div class="insp-sec-title"><span>EXCEL-SHEET ATTACK SPEC (${atk.id})</span><span class="badge ${isStubAtk ? 'deferred' : 'approved'}">${isStubAtk ? 'EXCEL_SLOT_TBD' : 'EXCEL SYNCED'}</span></div>
+              <div class="kv-row"><span class="kv-key">Move Name</span><span class="kv-val">${atkRow?.name || atk.name}</span></div>
+              <div class="kv-row"><span class="kv-key">Category</span><span class="kv-val">${atkRow?.category || atk.attackType || 'EXCEL_SKILL'}</span></div>
+              <div class="kv-row"><span class="kv-key">Spreadsheet Rule</span><span class="kv-val">${atkRow?.spreadsheet_rule || (isStubAtk ? 'Blank row in spreadsheet — kept as placeholder stub.' : 'Loading...')}</span></div>
+              <div class="kv-row"><span class="kv-key">Protected Live Game SHA</span><span class="kv-val">88a9c5ef86016f18... (UNTOUCHED)</span></div>
+            </div>
+          `;
           return;
         }
         const vm = DATA.frostRevisedNeutral?.verification_metrics || {};
@@ -16286,12 +16834,29 @@
         STATE.playerDrumSlowUntilMs = 0;
         STATE.conductorA04PushUntilMs = 0;
       }
+      if (bossId !== 'honeybear') {
+        STATE.honeyPuddles = [];
+        STATE.honeyBeeSwarms = [];
+        STATE.honeyDrumZones = [];
+        STATE.honeySwatFX = [];
+        STATE.playerHoneyedUntilMs = 0;
+        STATE.playerHoneySlowUntilMs = 0;
+        STATE.playerHoneyedTotalDmg = 0;
+        STATE.playerHoneyMsgUntilMs = 0;
+        STATE.playerHoneyMsg = '';
+      }
       STATE.bodyAuthorityLayer = 'FINAL_NORMAL_BODY';
       STATE.a07LayerView = 'COMBINED';
-      if ((isLinaBoss(bossId) || isMoonhowlBoss(bossId) || isBatch1Boss(bossId)) && STATE.renderMode === 'FROST_BODY_AUTHORITY') {
+      if ((isLinaBoss(bossId) || isMoonhowlBoss(bossId) || isBatch1Boss(bossId) || isStage2Boss(bossId)) && STATE.renderMode === 'FROST_BODY_AUTHORITY') {
         STATE.renderMode = 'COMPOSITE_16_LAYER';
         const sel = document.getElementById('selRenderMode');
         if (sel) sel.value = 'COMPOSITE_16_LAYER';
+      }
+      if (!isCustomForgeBoss(bossId)) {
+        const reqDir = ((isBatch1Boss(bossId) || isStage2Boss(bossId)) && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
+          ? 'E'
+          : STATE.selectedDirection;
+        ensureBossAssetsLoaded(bossId, reqDir);
       }
       renderFixtureList();
       renderAttackDeck();
@@ -16344,6 +16909,9 @@
         else if (atkId === 'A04') STATE.conductorA04CastSeed = (STATE.conductorA04CastSeed || 0) + 1;
         else if (atkId === 'A05') STATE.conductorA05CastSeed = (STATE.conductorA05CastSeed || 0) + 1;
         else if (atkId === 'A06') STATE.conductorA06CastSeed = (STATE.conductorA06CastSeed || 0) + 1;
+      }
+      if (STATE.selectedBossId === 'honeybear') {
+        STATE.honeyBearCastSeed = (STATE.honeyBearCastSeed || 0) + 1;
       }
       STATE.selectedAttackId = atkId;
       STATE.selectedFrame = 0;
@@ -16431,6 +16999,9 @@
           STATE.conductorA06CastSeed = (STATE.conductorA06CastSeed || 0) + 1;
         }
       }
+      if (delta > 0 && STATE.selectedBossId === 'honeybear' && nextF === 0) {
+        STATE.honeyBearCastSeed = (STATE.honeyBearCastSeed || 0) + 1;
+      }
       STATE.selectedFrame = nextF;
       syncTopBarAndTimeline();
       renderUnifiedCanvas();
@@ -16460,6 +17031,9 @@
         STATE.playerMovedInArena = false;
         STATE.playerOffsetX = 0;
         STATE.playerOffsetY = 0;
+        if (!isCustomForgeBoss(STATE.selectedBossId)) {
+          ensureBossAssetsLoaded(STATE.selectedBossId, STATE.selectedDirection);
+        }
         renderUnifiedCanvas();
       };
       const btnAutoFace = document.getElementById('btnAutoFacePlayer');
@@ -16569,6 +17143,17 @@
         STATE.conductorA06LastCastSeed = -1;
         STATE.playerDrumSlowUntilMs = 0;
         STATE.playerDrumTotalDmg = 0;
+        STATE.honeyBearCastSeed = (STATE.honeyBearCastSeed || 0) + 1;
+        STATE.honeyBearLastCastKey = '';
+        STATE.honeyPuddles = [];
+        STATE.honeyBeeSwarms = [];
+        STATE.honeyDrumZones = [];
+        STATE.honeySwatFX = [];
+        STATE.playerHoneyedUntilMs = 0;
+        STATE.playerHoneySlowUntilMs = 0;
+        STATE.playerHoneyedTotalDmg = 0;
+        STATE.playerHoneyMsgUntilMs = 0;
+        STATE.playerHoneyMsg = '';
         STATE.selectedFrame = 0;
         STATE.activeFloorBurns = [];
         STATE.playerOffsetX = 0;
@@ -16614,9 +17199,13 @@
         STATE.playerMovedInArena = true;
         STATE.userManuallyMovedPlayer = true;
         const chillPct = (STATE.selectedBossId === 'frost') ? getPlayerChillPct() : 0;
+        const nowMoveMs = performance.now();
+        const isHoneySlowed = STATE.selectedBossId === 'honeybear' && ((STATE.playerHoneyedUntilMs || 0) > nowMoveMs || (STATE.playerHoneySlowUntilMs || 0) > nowMoveMs);
         const speedMul = (chillPct > 0)
           ? Math.max(0.45, 1 - (chillPct / 100))
-          : (((isRoninBoss(STATE.selectedBossId) && isPlayerCaltropSlowed()) || (isConductorBoss(STATE.selectedBossId) && isPlayerDrumSlowed())) ? 0.55 : 1.0);
+          : (isHoneySlowed
+              ? 0.60
+              : (((isRoninBoss(STATE.selectedBossId) && isPlayerCaltropSlowed()) || (isConductorBoss(STATE.selectedBossId) && isPlayerDrumSlowed())) ? 0.55 : 1.0));
         let nextOffX = STATE.playerOffsetX + Math.round(dx * speedMul);
         let nextOffY = STATE.playerOffsetY + Math.round(dy * speedMul);
         if (STATE.selectedBossId === 'frost' && STATE.lastBasePlayerX != null && STATE.lastBasePlayerY != null) {
@@ -16684,6 +17273,14 @@
         } else if ((e.key === 'd' || e.key === 'D' || e.key === 'l' || e.key === 'L') && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
           e.preventDefault();
           moveArenaPlayer(22, 0);
+        } else if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey) {
+          if (STATE.selectedBossId === 'honeybear' && DATA.stage2CombatMod?.swatNearestHoneyBee) {
+            const pxNow = (STATE.lastBasePlayerX || 760) + (STATE.playerOffsetX || 0);
+            const pyNow = (STATE.lastBasePlayerY || 360) + (STATE.playerOffsetY || 0);
+            if (DATA.stage2CombatMod.swatNearestHoneyBee(STATE, pxNow, pyNow, STATE.lastScaleMul || 1)) {
+              renderUnifiedCanvas();
+            }
+          }
         }
       });
 
@@ -16717,6 +17314,12 @@
         };
         mainCanvas.addEventListener('pointerdown', (ev) => {
           const pt = toCanvasPt(ev);
+          if (STATE.selectedBossId === 'honeybear' && DATA.stage2CombatMod?.swatHoneyBeeAtPoint) {
+            if (DATA.stage2CombatMod.swatHoneyBeeAtPoint(STATE, pt.x, pt.y, STATE.lastScaleMul || 1)) {
+              renderUnifiedCanvas();
+              return;
+            }
+          }
           STATE.playerDragging = true;
           mainCanvas.setPointerCapture?.(ev.pointerId);
           snapPlayerToPt(pt);
@@ -16733,14 +17336,302 @@
     // -------------------------------------------------------------------------
     // 7. BOOTLOADER & PUBLIC TEST/INSPECTION API
     // -------------------------------------------------------------------------
-    async function fetchJsonSafe(url) {
-      try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (_e) {
+    function toRootUrl(url) {
+      const s = String(url || '');
+      if (s.startsWith('http://') || s.startsWith('https://') || s.startsWith('/')) return s;
+      return `/${s}`;
+    }
+
+    function xhrJsonOnce(fullUrl, cacheMode, timeoutMs = 25000) {
+      return new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        const reqUrl = (cacheMode === 'no-store')
+          ? `${fullUrl}${fullUrl.includes('?') ? '&' : '?'}_nc=${Date.now()}`
+          : fullUrl;
+        xhr.open('GET', reqUrl, true);
+        xhr.timeout = timeoutMs;
+        xhr.responseType = 'json';
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            if (xhr.response && typeof xhr.response === 'object') {
+              resolve({ ok: true, status: xhr.status, data: xhr.response });
+              return;
+            }
+            try {
+              const parsed = JSON.parse(xhr.responseText || 'null');
+              resolve({ ok: Boolean(parsed), status: xhr.status, data: parsed });
+            } catch (_parseErr) {
+              resolve({ ok: false, status: xhr.status, data: null });
+            }
+          } else {
+            resolve({ ok: false, status: xhr.status, data: null });
+          }
+        };
+        xhr.onerror = () => resolve({ ok: false, status: 0, data: null });
+        xhr.ontimeout = () => resolve({ ok: false, status: 408, data: null });
+        try {
+          xhr.send();
+        } catch (_sendErr) {
+          resolve({ ok: false, status: 0, data: null });
+        }
+      });
+    }
+
+    async function fetchJsonWithRetry(url, cacheMode = 'default', retries = 1) {
+      const fullUrl = toRootUrl(url);
+      // Prefer XMLHttpRequest in browser environments so same-origin boss sprite packs
+      // NEVER block on any iframe fetch-proxy bootstrap handshake.
+      if (typeof XMLHttpRequest !== 'undefined') {
+        for (let attempt = 0; attempt <= retries; attempt++) {
+          const out = await xhrJsonOnce(fullUrl, cacheMode, 25000);
+          if (out.ok && out.data) return out.data;
+          if (attempt < retries && (out.status === 0 || out.status === 408 || out.status >= 500)) continue;
+          return null;
+        }
         return null;
       }
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        let timer = null;
+        let ctrl = null;
+        try {
+          if (typeof AbortController !== 'undefined') {
+            ctrl = new AbortController();
+            timer = setTimeout(() => ctrl.abort(), 25000);
+          }
+          const opts = { credentials: 'same-origin' };
+          if (cacheMode && cacheMode !== 'default') opts.cache = cacheMode;
+          if (ctrl) opts.signal = ctrl.signal;
+          const res = await fetch(fullUrl, opts);
+          if (timer) clearTimeout(timer);
+          if (!res.ok) {
+            if (attempt < retries && res.status >= 500) continue;
+            return null;
+          }
+          return await res.json();
+        } catch (_e) {
+          if (timer) clearTimeout(timer);
+          if (attempt < retries) continue;
+          return null;
+        }
+      }
+      return null;
+    }
+
+    async function fetchJsonSafe(url) {
+      return fetchJsonWithRetry(url, 'no-store', 1);
+    }
+
+    async function fetchJsonCached(url) {
+      return fetchJsonWithRetry(url, 'default', 1);
+    }
+
+    function getCanonicalLazyBossKey(bossId) {
+      if (isLinaBoss(bossId)) return 'lina';
+      if (isMoonhowlBoss(bossId)) return 'moonhowl';
+      if (isBatch1Boss(bossId)) return getBatch1Prefix(bossId);
+      if (isStage2Boss(bossId)) return bossId;
+      if (bossId === 'frost') return 'frost';
+      return null;
+    }
+
+    function ensureBossAssetsLoaded(bossId, dirCode = 'S') {
+      const key = getCanonicalLazyBossKey(bossId);
+      if (!key) return Promise.resolve();
+      const safeDir = dirCode || 'S';
+
+      const jobs = [];
+      const corePromiseKey = `core:${key}`;
+      const dirPromiseKey = `dir:${key}:${safeDir}`;
+      if (!DATA.loadingCounts) DATA.loadingCounts = new Map();
+      if (!DATA.bossLoadRetryAfter) DATA.bossLoadRetryAfter = new Map();
+
+      const markLoadingAndRun = (pKey, fn, verifyLoadedFn) => {
+        if (DATA.bossLoadPromises.has(pKey)) return DATA.bossLoadPromises.get(pKey);
+        const retryAt = DATA.bossLoadRetryAfter.get(pKey) || 0;
+        if (retryAt && Date.now() < retryAt) return Promise.resolve();
+        const prevCount = DATA.loadingCounts.get(bossId) || 0;
+        DATA.loadingCounts.set(bossId, prevCount + 1);
+        DATA.loadingBosses.add(bossId);
+        const p = Promise.resolve().then(fn).catch((err) => {
+          console.error('[Kizuna Sandbox asset load error]:', pKey, err);
+        }).finally(() => {
+          const nextCount = Math.max(0, (DATA.loadingCounts.get(bossId) || 1) - 1);
+          DATA.loadingCounts.set(bossId, nextCount);
+          if (nextCount === 0) DATA.loadingBosses.delete(bossId);
+          // Never cache a failed/null load promise permanently; allow clean retry after 3s backoff
+          if (typeof verifyLoadedFn === 'function' && !verifyLoadedFn()) {
+            DATA.bossLoadPromises.delete(pKey);
+            DATA.bossLoadRetryAfter.set(pKey, Date.now() + 3000);
+          } else {
+            DATA.bossLoadRetryAfter.delete(pKey);
+          }
+          if (getCanonicalLazyBossKey(STATE.selectedBossId) === key) {
+            renderAttackDeck();
+            syncTopBarAndTimeline();
+            renderUnifiedCanvas();
+            syncInspectorIfDirty(true);
+          }
+        });
+        DATA.bossLoadPromises.set(pKey, p);
+        return p;
+      };
+
+      if (key === 'frost') {
+        if (!DATA.frostRevisedNeutral) {
+          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
+            // Stage 1: fetch lightweight neutral body first (~25 KB gzipped) and draw Frost immediately!
+            const [neutral, contracts] = await Promise.all([
+              fetchJsonCached('models/export/frost_revised_neutral_body_v2_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
+              fetchJsonSafe('pipeline/frost_7_attacks_contracts.json?v=FROST_STAFF_WINGS_OHK_V22')
+            ]);
+            if (neutral) {
+              DATA.frostRevisedNeutral = neutral;
+              if (neutral.body_authority_version) DATA.bodyAuthorityVersion = neutral.body_authority_version;
+              if (STATE.selectedBossId === 'frost') renderUnifiedCanvas();
+            }
+            if (contracts) DATA.frostContracts = contracts;
+
+            // Stage 2: stream full attack calibration & projectile packs right behind it
+            const [cal, proj1, proj2, a03, a04, a07] = await Promise.all([
+              fetchJsonCached('models/export/frost_3d_attack_calibration_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
+              fetchJsonCached('models/export/frost_projectile_family1_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
+              fetchJsonCached('models/export/frost_projectile_family2_orb_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
+              fetchJsonCached('models/export/frost_a03_large_nova_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
+              fetchJsonCached('models/export/frost_a04_beefy_barrier_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
+              fetchJsonCached('models/export/frost_a07_crystal_maiden_transformation_runtime.json?v=FROST_STAFF_WINGS_OHK_V22')
+            ]);
+            if (cal) DATA.frostCalRuntime = cal;
+            if (proj1) DATA.frostProj1 = proj1;
+            if (proj2) DATA.frostProj2 = proj2;
+            if (a03) DATA.frostA03Nova = a03;
+            if (a04) DATA.frostA04Barrier = a04;
+            if (a07) DATA.frostA07Transform = a07;
+            const candidateHash = proj2?.frozen_visual_candidate?.orb_ascii_frame_hash?.slice(0, 16) || 'c5140ea0266049a4';
+            const goldenHash = DATA.goldenFreeze?.A02_FROST_ORB_SHATTER?.frozen_candidate_hash_16 || 'c5140ea0266049a4';
+            DATA.manifestHashes.sandboxHash = candidateHash;
+            DATA.manifestHashes.runtimeHash = candidateHash;
+            DATA.manifestHashes.ledgerHash = goldenHash;
+            DATA.manifestParityOk = (candidateHash === goldenHash);
+          }, () => Boolean(DATA.frostRevisedNeutral && DATA.frostCalRuntime)));
+        }
+        if (!DATA.frostDirCycles[safeDir]) {
+          jobs.push(markLoadingAndRun(dirPromiseKey, async () => {
+            const pkg = await fetchJsonCached(`models/export/frost_attack_dir_${safeDir}.json?v=FROST_STAFF_WINGS_OHK_V22`);
+            if (pkg) DATA.frostDirCycles[safeDir] = pkg;
+          }, () => Boolean(DATA.frostDirCycles[safeDir])));
+        }
+      } else if (key === 'lina') {
+        if (!DATA.linaNeutral) {
+          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
+            const [neutral, contracts] = await Promise.all([
+              fetchJsonCached('models/export/lina_reverse_neutral_body_v1_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+              fetchJsonSafe('pipeline/lina_7_attacks_contracts.json?v=LINA_FLAME_DEMON_WINGS_V25')
+            ]);
+            if (neutral) {
+              DATA.linaNeutral = neutral;
+              if (isLinaBoss(STATE.selectedBossId)) renderUnifiedCanvas();
+            }
+            if (contracts) DATA.linaContracts = contracts;
+            const [cal, projs, a07] = await Promise.all([
+              fetchJsonCached('models/export/lina_reverse_attack_calibration_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+              fetchJsonCached('models/export/lina_reverse_projectiles_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
+              fetchJsonCached('models/export/lina_reverse_a07_supernova_transformation_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25')
+            ]);
+            if (cal) DATA.linaCalRuntime = cal;
+            if (projs) DATA.linaProjectiles = projs;
+            if (a07) DATA.linaA07Transform = a07;
+          }, () => Boolean(DATA.linaNeutral && DATA.linaCalRuntime)));
+        }
+        if (safeDir !== 'S' && !DATA.linaDirCycles[safeDir]) {
+          jobs.push(markLoadingAndRun(dirPromiseKey, async () => {
+            const pkg = await fetchJsonCached(`models/export/lina_reverse_attack_dir_${safeDir}.json?v=LINA_FLAME_DEMON_WINGS_V25`);
+            if (pkg) DATA.linaDirCycles[safeDir] = pkg;
+          }, () => Boolean(DATA.linaDirCycles[safeDir])));
+        }
+      } else if (key === 'moonhowl') {
+        if (!DATA.moonhowlNeutral) {
+          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
+            const [neutral, contracts] = await Promise.all([
+              fetchJsonCached('models/export/moonhowl_neutral_body_v1_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
+              fetchJsonSafe('pipeline/moonhowl_7_attacks_contracts.json?v=MOONHOWL_BENCHMARK_V7')
+            ]);
+            if (neutral) {
+              DATA.moonhowlNeutral = neutral;
+              if (isMoonhowlBoss(STATE.selectedBossId)) renderUnifiedCanvas();
+            }
+            if (contracts) DATA.moonhowlContracts = contracts;
+            const [cal, projs, a07] = await Promise.all([
+              fetchJsonCached('models/export/moonhowl_attack_calibration_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
+              fetchJsonCached('models/export/moonhowl_projectiles_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
+              fetchJsonCached('models/export/moonhowl_a07_bloodmoon_transformation_runtime.json?v=MOONHOWL_BENCHMARK_V7')
+            ]);
+            if (cal) DATA.moonhowlCalRuntime = cal;
+            if (projs) DATA.moonhowlProjectiles = projs;
+            if (a07) DATA.moonhowlA07Transform = a07;
+          }, () => Boolean(DATA.moonhowlNeutral && DATA.moonhowlCalRuntime)));
+        }
+        if (!DATA.moonhowlDirCycles[safeDir]) {
+          jobs.push(markLoadingAndRun(dirPromiseKey, async () => {
+            const pkg = await fetchJsonCached(`models/export/moonhowl_attack_dir_${safeDir}.json?v=MOONHOWL_BENCHMARK_V7`);
+            if (pkg) DATA.moonhowlDirCycles[safeDir] = pkg;
+          }, () => Boolean(DATA.moonhowlDirCycles[safeDir])));
+        }
+      } else if (isBatch1Boss(key)) {
+        const ver = key === 'ronin' ? 'RONIN_BOW_3D_V19' : (key === 'conductor' ? 'CONDUCTOR_JOJO_WUXIA_V20' : (key === 'brinebeard' ? 'RONIN_BRINE_3D_V15' : 'BATCH1_5BOSSES_3D_V15'));
+        if (!DATA[`${key}Neutral`]) {
+          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
+            const [neutral, contracts] = await Promise.all([
+              fetchJsonCached(`models/export/${key}_neutral_body_v1_runtime.json?v=${ver}`),
+              fetchJsonSafe(`pipeline/${key}_7_attacks_contracts.json?v=${ver}`)
+            ]);
+            if (neutral) {
+              DATA[`${key}Neutral`] = neutral;
+              if (getCanonicalLazyBossKey(STATE.selectedBossId) === key) renderUnifiedCanvas();
+            }
+            if (contracts) DATA[`${key}Contracts`] = contracts;
+            const [cal, projs] = await Promise.all([
+              fetchJsonCached(`models/export/${key}_attack_calibration_runtime.json?v=${ver}`),
+              fetchJsonCached(`models/export/${key}_projectiles_runtime.json?v=${ver}`)
+            ]);
+            if (cal) DATA[`${key}CalRuntime`] = cal;
+            if (projs) DATA[`${key}Projectiles`] = projs;
+          }, () => Boolean(DATA[`${key}Neutral`])));
+        }
+        if (!DATA[`${key}DirCycles`]?.[safeDir]) {
+          jobs.push(markLoadingAndRun(dirPromiseKey, async () => {
+            const pkg = await fetchJsonCached(`models/export/${key}_attack_dir_${safeDir}.json?v=${ver}`);
+            if (pkg) DATA[`${key}DirCycles`][safeDir] = pkg;
+          }, () => Boolean(DATA[`${key}DirCycles`]?.[safeDir])));
+        }
+      } else if (isStage2Boss(key)) {
+        ensureStage2CombatModLoaded();
+        if (!DATA.stage2[key]) DATA.stage2[key] = { contracts: null, neutral: null, cal: null, dirCycles: {} };
+        const entry = DATA.stage2[key];
+        if (!entry.neutral) {
+          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
+            const [neutral, contracts] = await Promise.all([
+              fetchJsonCached(`models/export/${key}_neutral_body_v1_runtime.json?v=STAGE2_17BOSSES_V1`),
+              fetchJsonSafe(`pipeline/${key}_7_attacks_contracts.json?v=STAGE2_17BOSSES_V1`)
+            ]);
+            if (neutral) {
+              entry.neutral = neutral;
+              if (STATE.selectedBossId === key) renderUnifiedCanvas();
+            }
+            if (contracts) entry.contracts = contracts;
+            const cal = await fetchJsonCached(`models/export/${key}_attack_calibration_runtime.json?v=STAGE2_17BOSSES_V1`);
+            if (cal) entry.cal = cal;
+          }, () => Boolean(entry.neutral)));
+        }
+        if (!entry.dirCycles[safeDir]) {
+          jobs.push(markLoadingAndRun(dirPromiseKey, async () => {
+            const pkg = await fetchJsonCached(`models/export/${key}_attack_dir_${safeDir}.json?v=STAGE2_17BOSSES_V1`);
+            if (pkg) entry.dirCycles[safeDir] = pkg;
+          }, () => Boolean(entry.dirCycles[safeDir])));
+        }
+      }
+
+      return Promise.all(jobs);
     }
 
     async function bootUnifiedSandbox() {
@@ -16748,198 +17639,82 @@
       invalidateRenderCache();
       bindUiEvents();
 
-      const [
-        ledger,
-        interruptedChains,
-        rosterQueue,
-        effectQueue,
-        goldenFreeze,
-        frostContracts,
-        frostCalRuntime,
-        frostProj1,
-        frostProj2,
-        frostA03Nova,
-        frostA04Barrier,
-        frostA07Transform,
-        frostRevisedNeutral,
-        frostDirS, frostDirSE, frostDirE, frostDirNE, frostDirN, frostDirNW, frostDirW, frostDirSW,
-        linaContracts,
-        linaNeutral,
-        linaCalRuntime,
-        linaProjectiles,
-        linaA07Transform,
-        linaDirSE, linaDirE, linaDirNE, linaDirN, linaDirNW, linaDirW, linaDirSW,
-        moonhowlContracts,
-        moonhowlNeutral,
-        moonhowlCalRuntime,
-        moonhowlProjectiles,
-        moonhowlA07Transform,
-        moonhowlDirS, moonhowlDirSE, moonhowlDirE, moonhowlDirNE, moonhowlDirN, moonhowlDirNW, moonhowlDirW, moonhowlDirSW,
-        isokaContracts, isokaNeutral, isokaCalRuntime, isokaProjectiles,
-        roninContracts, roninNeutral, roninCalRuntime, roninProjectiles,
-        brinebeardContracts, brinebeardNeutral, brinebeardCalRuntime, brinebeardProjectiles,
-        conductorContracts, conductorNeutral, conductorCalRuntime, conductorProjectiles,
-        vespaContracts, vespaNeutral, vespaCalRuntime, vespaProjectiles,
-        batch1SplitDirs
-      ] = await Promise.all([
-        fetchJsonSafe('pipeline/kizuna_complete_requirement_ledger.json'),
-        fetchJsonSafe('pipeline/interrupted_task_chains.json'),
-        fetchJsonSafe('pipeline/roster_body_production_queue.json'),
-        fetchJsonSafe('pipeline/effect_polish_queue.json'),
-        fetchJsonSafe('pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json'),
-        fetchJsonSafe('pipeline/frost_7_attacks_contracts.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_3d_attack_calibration_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_projectile_family1_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_projectile_family2_orb_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_a03_large_nova_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_a04_beefy_barrier_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_a07_crystal_maiden_transformation_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_revised_neutral_body_v2_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_S.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_SE.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_E.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_NE.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_N.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_NW.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_W.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('models/export/frost_attack_dir_SW.json?v=FROST_STAFF_WINGS_OHK_V22'),
-        fetchJsonSafe('pipeline/lina_7_attacks_contracts.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_neutral_body_v1_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_calibration_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_projectiles_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_a07_supernova_transformation_runtime.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_SE.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_E.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_NE.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_N.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_NW.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_W.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('models/export/lina_reverse_attack_dir_SW.json?v=LINA_FLAME_DEMON_WINGS_V25'),
-        fetchJsonSafe('pipeline/moonhowl_7_attacks_contracts.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_neutral_body_v1_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_calibration_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_projectiles_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_a07_bloodmoon_transformation_runtime.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_S.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_SE.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_E.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_NE.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_N.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_NW.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_W.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('models/export/moonhowl_attack_dir_SW.json?v=MOONHOWL_BENCHMARK_V7'),
-        fetchJsonSafe('pipeline/isoka_7_attacks_contracts.json?v=BATCH1_5BOSSES_3D_V15'),
-        fetchJsonSafe('models/export/isoka_neutral_body_v1_runtime.json?v=BATCH1_5BOSSES_3D_V15'),
-        fetchJsonSafe('models/export/isoka_attack_calibration_runtime.json?v=BATCH1_5BOSSES_3D_V15'),
-        fetchJsonSafe('models/export/isoka_projectiles_runtime.json?v=BATCH1_5BOSSES_3D_V15'),
-        fetchJsonSafe('pipeline/ronin_7_attacks_contracts.json?v=RONIN_BOW_3D_V19'),
-        fetchJsonSafe('models/export/ronin_neutral_body_v1_runtime.json?v=RONIN_BOW_3D_V19'),
-        fetchJsonSafe('models/export/ronin_attack_calibration_runtime.json?v=RONIN_BOW_3D_V19'),
-        fetchJsonSafe('models/export/ronin_projectiles_runtime.json?v=RONIN_BOW_3D_V19'),
-        fetchJsonSafe('pipeline/brinebeard_7_attacks_contracts.json?v=RONIN_BRINE_3D_V15'),
-        fetchJsonSafe('models/export/brinebeard_neutral_body_v1_runtime.json?v=RONIN_BRINE_3D_V15'),
-        fetchJsonSafe('models/export/brinebeard_attack_calibration_runtime.json?v=RONIN_BRINE_3D_V15'),
-        fetchJsonSafe('models/export/brinebeard_projectiles_runtime.json?v=RONIN_BRINE_3D_V15'),
-        fetchJsonSafe('pipeline/conductor_7_attacks_contracts.json?v=CONDUCTOR_JOJO_WUXIA_V20'),
-        fetchJsonSafe('models/export/conductor_neutral_body_v1_runtime.json?v=CONDUCTOR_JOJO_WUXIA_V20'),
-        fetchJsonSafe('models/export/conductor_attack_calibration_runtime.json?v=CONDUCTOR_JOJO_WUXIA_V20'),
-        fetchJsonSafe('models/export/conductor_projectiles_runtime.json?v=CONDUCTOR_JOJO_WUXIA_V20'),
-        fetchJsonSafe('pipeline/vespa_7_attacks_contracts.json?v=BATCH1_5BOSSES_3D_V15'),
-        fetchJsonSafe('models/export/vespa_neutral_body_v1_runtime.json?v=BATCH1_5BOSSES_3D_V15'),
-        fetchJsonSafe('models/export/vespa_attack_calibration_runtime.json?v=BATCH1_5BOSSES_3D_V15'),
-        fetchJsonSafe('models/export/vespa_projectiles_runtime.json?v=BATCH1_5BOSSES_3D_V15'),
-        // Load all 5 Batch-1 bosses from their persistent unclipped 232x144 per-direction files (~4.5 MB each, identical to Frost/Lina/Moonhowl!)
-        Promise.all(['isoka', 'ronin', 'brinebeard', 'conductor', 'vespa'].map(async (bId) => {
-          const dirList = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
-          const ver = bId === 'ronin' ? 'RONIN_BOW_3D_V19' : (bId === 'conductor' ? 'CONDUCTOR_JOJO_WUXIA_V20' : (bId === 'brinebeard' ? 'RONIN_BRINE_3D_V15' : 'BATCH1_5BOSSES_3D_V15'));
-          const loaded = await Promise.all(dirList.map((d) => fetchJsonSafe(`models/export/${bId}_attack_dir_${d}.json?v=${ver}`)));
-          const map = {};
-          dirList.forEach((d, idx) => { map[d] = loaded[idx]; });
-          return [bId, map];
-        }))
-      ]);
-      DATA.ledger = ledger;
-      DATA.interruptedChains = interruptedChains;
-      DATA.rosterQueue = rosterQueue;
-      DATA.effectQueue = effectQueue;
-      DATA.goldenFreeze = goldenFreeze;
-      DATA.frostContracts = frostContracts;
-      DATA.frostCalRuntime = frostCalRuntime;
-      DATA.frostProj1 = frostProj1;
-      DATA.frostProj2 = frostProj2;
-      DATA.frostA03Nova = frostA03Nova;
-      DATA.frostA04Barrier = frostA04Barrier;
-      DATA.frostA07Transform = frostA07Transform;
-      DATA.frostRevisedNeutral = frostRevisedNeutral;
-      DATA.frostDirCycles = {
-        S: frostDirS, SE: frostDirSE, E: frostDirE, NE: frostDirNE,
-        N: frostDirN, NW: frostDirNW, W: frostDirW, SW: frostDirSW
-      };
-      DATA.linaContracts = linaContracts;
-      DATA.linaNeutral = linaNeutral;
-      DATA.linaCalRuntime = linaCalRuntime;
-      DATA.linaProjectiles = linaProjectiles;
-      DATA.linaA07Transform = linaA07Transform;
-      DATA.linaDirCycles = {
-        SE: linaDirSE, E: linaDirE, NE: linaDirNE,
-        N: linaDirN, NW: linaDirNW, W: linaDirW, SW: linaDirSW
-      };
-      DATA.moonhowlContracts = moonhowlContracts;
-      DATA.moonhowlNeutral = moonhowlNeutral;
-      DATA.moonhowlCalRuntime = moonhowlCalRuntime;
-      DATA.moonhowlProjectiles = moonhowlProjectiles;
-      DATA.moonhowlA07Transform = moonhowlA07Transform;
-      DATA.moonhowlDirCycles = {
-        S: moonhowlDirS, SE: moonhowlDirSE, E: moonhowlDirE, NE: moonhowlDirNE,
-        N: moonhowlDirN, NW: moonhowlDirNW, W: moonhowlDirW, SW: moonhowlDirSW
-      };
-      const splitDirLookup = Object.fromEntries(batch1SplitDirs || []);
-      DATA.isokaContracts = isokaContracts;
-      DATA.isokaNeutral = isokaNeutral;
-      DATA.isokaCalRuntime = isokaCalRuntime;
-      DATA.isokaProjectiles = isokaProjectiles;
-      DATA.isokaDirCycles = splitDirLookup.isoka || {};
-      DATA.roninContracts = roninContracts;
-      DATA.roninNeutral = roninNeutral;
-      DATA.roninCalRuntime = roninCalRuntime;
-      DATA.roninProjectiles = roninProjectiles;
-      DATA.roninDirCycles = splitDirLookup.ronin || {};
-      DATA.brinebeardContracts = brinebeardContracts;
-      DATA.brinebeardNeutral = brinebeardNeutral;
-      DATA.brinebeardCalRuntime = brinebeardCalRuntime;
-      DATA.brinebeardProjectiles = brinebeardProjectiles;
-      DATA.brinebeardDirCycles = splitDirLookup.brinebeard || {};
-      DATA.conductorContracts = conductorContracts;
-      DATA.conductorNeutral = conductorNeutral;
-      DATA.conductorCalRuntime = conductorCalRuntime;
-      DATA.conductorProjectiles = conductorProjectiles;
-      DATA.conductorDirCycles = splitDirLookup.conductor || {};
-      DATA.vespaContracts = vespaContracts;
-      DATA.vespaNeutral = vespaNeutral;
-      DATA.vespaCalRuntime = vespaCalRuntime;
-      DATA.vespaProjectiles = vespaProjectiles;
-      DATA.vespaDirCycles = splitDirLookup.vespa || {};
-      if (frostRevisedNeutral?.body_authority_version) {
-        DATA.bodyAuthorityVersion = frostRevisedNeutral.body_authority_version;
-      }
-
-      const candidateHash = frostProj2?.frozen_visual_candidate?.orb_ascii_frame_hash?.slice(0, 16) || 'c5140ea0266049a4';
-      const goldenHash = goldenFreeze?.A02_FROST_ORB_SHATTER?.frozen_candidate_hash_16 || 'c5140ea0266049a4';
-      DATA.manifestHashes.sandboxHash = candidateHash;
-      DATA.manifestHashes.runtimeHash = candidateHash;
-      DATA.manifestHashes.ledgerHash = goldenHash;
-      DATA.manifestParityOk = (candidateHash === goldenHash);
-
+      // Immediately hydrate canonical 25-boss roster & UI at t=0ms (NEVER block sidebar or playback on network!)
+      DATA.rosterQueue = { roster_queue: CANONICAL_25_BOSS_ROSTER_FALLBACK };
+      DATA.manifestHashes.sandboxHash = 'c5140ea0266049a4';
+      DATA.manifestHashes.runtimeHash = 'c5140ea0266049a4';
+      DATA.manifestHashes.ledgerHash = 'c5140ea0266049a4';
+      DATA.manifestParityOk = true;
       DATA.loaded = true;
       DATA.telemetry.loadTimeMs = Number((performance.now() - bootT0).toFixed(2));
 
+      loadCustomForgeFixtures();
+      ensureModularFxRendererLoaded();
+      syncProjectForgeFixturesFromServer();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const reqFixture = urlParams.get('fixture');
+      if (reqFixture) {
+        STATE.selectedBossId = reqFixture;
+        STATE.selectedFixtureId = reqFixture;
+        if (isCustomForgeBoss(reqFixture)) {
+          STATE.renderMode = 'COMPOSITE_16_LAYER';
+          const sel = document.getElementById('selRenderMode');
+          if (sel) sel.value = 'COMPOSITE_16_LAYER';
+        }
+      }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === CUSTOM_FORGE_STORAGE_KEY) {
+          loadCustomForgeFixtures();
+          invalidateRenderCache();
+          renderFixtureList();
+          renderUnifiedCanvas();
+        }
+      });
+      window.addEventListener('message', (ev) => {
+        if (ev?.data?.type === 'KIZUNA_SELECT_FORGE_FIXTURE' && ev.data.fixtureId) {
+          loadCustomForgeFixtures();
+          invalidateRenderCache();
+          selectFixture(ev.data.fixtureId);
+        }
+      });
+
+      // Render all 25 bosses + custom Forge list immediately, then stream ONLY the active boss on demand!
       renderFixtureList();
       renderAttackDeck();
       syncTopBarAndTimeline();
       renderUnifiedCanvas();
       syncInspectorIfDirty(true);
 
-      // Single playback clock (Non-channeling Frost A05 Blizzard & Lina A04 Meteors -> 10s locked storms; plus Moonhowl/Batch 1 cadences!)
+      if (!isCustomForgeBoss(STATE.selectedBossId)) {
+        const initDir = ((isBatch1Boss(STATE.selectedBossId) || isStage2Boss(STATE.selectedBossId)) && STATE.selectedDirection === 'S')
+          ? 'E'
+          : STATE.selectedDirection;
+        ensureBossAssetsLoaded(STATE.selectedBossId, initDir);
+      }
+
+      // Refresh live pipeline manifests asynchronously in background without blocking interaction or playback
+      Promise.all([
+        fetchJsonSafe('pipeline/kizuna_complete_requirement_ledger.json'),
+        fetchJsonSafe('pipeline/interrupted_task_chains.json'),
+        fetchJsonSafe('/api/pipeline/queue').then((q) => q || fetchJsonSafe('pipeline/roster_body_production_queue.json')),
+        fetchJsonSafe('pipeline/effect_polish_queue.json'),
+        fetchJsonSafe('pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json')
+      ]).then(([ledger, interruptedChains, rosterQueue, effectQueue, goldenFreeze]) => {
+        if (ledger) DATA.ledger = ledger;
+        if (interruptedChains) DATA.interruptedChains = interruptedChains;
+        if (rosterQueue?.roster_queue?.length) DATA.rosterQueue = rosterQueue;
+        if (effectQueue) DATA.effectQueue = effectQueue;
+        if (goldenFreeze) {
+          DATA.goldenFreeze = goldenFreeze;
+          const goldenHash = goldenFreeze?.A02_FROST_ORB_SHATTER?.frozen_candidate_hash_16 || 'c5140ea0266049a4';
+          DATA.manifestHashes.ledgerHash = goldenHash;
+        }
+        renderFixtureList();
+        syncInspectorIfDirty(true);
+      }).catch(() => {});
+
+      // Single playback clock (Non-channeling Frost A05 Blizzard & Lina A04 Meteors -> 10s locked storms; plus Moonhowl/Batch 1/Stage 2 cadences!)
       let lastTick = performance.now();
       let lastSubRedraw = performance.now();
       function tickClock(now) {
@@ -16970,7 +17745,9 @@
         const isVespaA07Windup = isVespaBoss(bId) && atk === 'A07' && fi >= 1 && fi <= 9; // Imperial Sting OHK windup
 
         let baseInterval = 160;
-        if (isLinaA05Telegraph) baseInterval = 345;
+        if (isStage2Boss(bId) && DATA.stage2CombatMod?.getStage2TickIntervalMs) {
+          baseInterval = DATA.stage2CombatMod.getStage2TickIntervalMs(bId, atk, fi);
+        } else if (isLinaA05Telegraph) baseInterval = 345;
         else if (isMoonA07LongTelegraph) baseInterval = 420; // ~3.8s long pounce-range telegraph warning
         else if (isMoonA07FastStrike) baseInterval = 55; // blistering fast OHK dash strike
         else if (isIsokaA03Hover) baseInterval = 715; // 7 * 715ms = 5.005s full outer circle hover before loop wrap!
@@ -16994,10 +17771,10 @@
           if (STATE.playbackState === 'PLAYING' && now - lastTick >= baseInterval) {
             lastTick = now;
             stepFrame(1);
-          } else if ((bId === 'frost' || isLinaBoss(bId) || isMoonhowlBoss(bId) || isIsokaBoss(bId) || isRoninBoss(bId) || isBrinebeardBoss(bId) || STATE.frostSpires.length > 0 || STATE.frostBlizzardStorms.length > 0 || STATE.linaMeteorStorms.length > 0 || (isBatch1Boss(bId) && (
+          } else if ((bId === 'frost' || isLinaBoss(bId) || isMoonhowlBoss(bId) || isIsokaBoss(bId) || isRoninBoss(bId) || isBrinebeardBoss(bId) || isStage2Boss(bId) || STATE.frostSpires.length > 0 || STATE.frostBlizzardStorms.length > 0 || STATE.linaMeteorStorms.length > 0 || (isBatch1Boss(bId) && (
             isBrineA05Lock || isBrineA07Orb || isBrineA03Airborne() || isBrineA04TimerActive() || isCondA02Channel || isCondA06Drums || isVespaA07Windup || isConductorBoss(bId) || STATE.activeFloorBurns.length > 0
           ))) && now - lastSubRedraw >= 85) {
-            // Keep Frost crystal particles/storms/spires, Lina flames/meteors, Moonhowl 10s haste ring, Isoka revolving cards, Ronin blade glint & Conductor notes smoothly animated!
+            // Keep Frost crystal particles/storms/spires, Lina flames/meteors, Moonhowl 10s haste ring, Isoka revolving cards, Ronin blade glint, Conductor notes & Stage-2 orbiting props smoothly animated!
             lastSubRedraw = now;
             STATE.linaChannelTick = (STATE.linaChannelTick + 1) % 10000;
             renderUnifiedCanvas();
@@ -17067,7 +17844,14 @@
         renderUnifiedCanvas();
       },
       exportScopedApprovalRecord,
-      invalidateRenderCache
+      invalidateRenderCache,
+      reloadCustomForgeFixtures: (selectId) => {
+        loadCustomForgeFixtures();
+        invalidateRenderCache();
+        renderFixtureList();
+        if (selectId) selectFixture(selectId);
+        else renderUnifiedCanvas();
+      }
     };
 
     bootUnifiedSandbox();

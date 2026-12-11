@@ -1,0 +1,556 @@
+/**
+ * KIZUNA STAGE-2 BESPOKE 3D REBUILD — REMAINING GROUP (PART 2 OF 2)
+ *
+ * Strictly concept-locked 1:1 to Contact Sheet 2 & PNG Sprite Renders:
+ *   14. starweaver — Starweaver: Deep shadowed hood, golden head halo, astronomical indigo robes, tilted golden waist astrolabe rings, tall Sun-Star staff
+ *   15. indie      — Indie Jones: Angled leather fedora, open leather jacket + billowing duster coat tails, khaki shirt, crossbody satchel, coiled bullwhip
+ *   16. sora       — Sora Gateguard: Spiky brown hair, open black zip-hoodie + white tee, red shorts + blue hip pouches, chunky yellow shoes, Kingdom Keyblade
+ *   17. porkking   — Pork King: Bare rosy-pink belly, crimson-gold royal cape, gold ruby medallion chain, pig snout/tusks/ears + crown, giant meat drumstick scepter
+ */
+import * as THREE from 'three';
+import {
+  createHumanoidSkeleton,
+  captureRestPose,
+  makePartMesh,
+  createTaperedLimbGeo,
+  createUpwardLatheGeo,
+  createCurvedPanelGeo,
+  createExtrudedGeo,
+  buildSculptedHeadParts
+} from '../../../scripts/lib/kizuna_3d_skeletal_engine.mjs';
+import {
+  addSculptedHumanLimbs,
+  applyIdleBreathingStubPose,
+  applyCustom16FramePose
+} from './stage2_pose_helpers.mjs';
+
+/* ============================================================================
+ * 14. STARWEAVER — Shadowed Cosmic Sorcerer + Golden Halo + Astrolabe Rings
+ * ============================================================================ */
+const STAR_MATS = {
+  robe:      { baseHex: '#1e2145', shadowHex: '#090a1c', hiHex: '#474e94', accentHex: '#fde047', bank: 'cloth', detailPattern: 'filigree' },
+  mantle:    { baseHex: '#2b2f5e', shadowHex: '#11132b', hiHex: '#636ab8', accentHex: '#facc15', bank: 'armor', detailPattern: 'filigree' },
+  gold:      { baseHex: '#eab308', shadowHex: '#854d0e', hiHex: '#fef08a', bank: 'gold' },
+  starGlow:  { baseHex: '#fef08a', shadowHex: '#d97706', hiHex: '#ffffff', bank: 'glow', emissive: true },
+  shadow:    { baseHex: '#060712', shadowHex: '#020206', hiHex: '#1e1b4b', bank: 'dark' }
+};
+
+export function createStarweaver3DRig() {
+  const rig = createHumanoidSkeleton({
+    pelvisY: 1.18, spineH: 0.21, chestH: 0.26, neckY: 0.24,
+    shoulderX: 0.25, shoulderY: 0.22, upperArmL: 0.36, forearmL: 0.35,
+    hipX: 0.11, thighL: 0.56, calfL: 0.54
+  });
+  const { bones, addSocket } = rig;
+
+  // Tall Billowing Astronomical Robes & Filigree Mantle
+  const skirt = makePartMesh(
+    createUpwardLatheGeo([[0, 0.46], [0.28, 0.34], [0.65, 0.21], [1, 0.145]], 1.16, 16, 1.06, 0.88),
+    STAR_MATS.robe, 'STAR_COSMIC_ROBE'
+  );
+  skirt.position.set(0, -1.16, 0);
+  bones.pelvis.add(skirt);
+  bones.chest.add(makePartMesh(createUpwardLatheGeo([[0, 0.15], [0.55, 0.22], [1, 0.15]], 0.38, 14), STAR_MATS.mantle, 'STAR_CHEST'));
+  bones.skirt_back.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.40 + v * 0.50, (v) => -0.04 - v * 0.20, () => 0, 1.10, 7, 5, 0.08),
+    STAR_MATS.robe, 'STAR_CLOAK_BACK'
+  ));
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const pad = makePartMesh(new THREE.SphereGeometry(0.13, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.55), STAR_MATS.mantle, `STAR_MANTLE_${side}`);
+    pad.scale.set(1.2, 0.65, 0.95);
+    pad.position.set(sgn * 0.24, 0.24, 0);
+    bones.chest.add(pad);
+  }
+
+  // Wide Tilted Golden Astrolabe Rings Orbiting Waist!
+  const waistRing1 = makePartMesh(new THREE.TorusGeometry(0.68, 0.016, 6, 32), STAR_MATS.gold, 'STAR_WAIST_ASTROLABE_1');
+  waistRing1.position.set(0, 0.08, 0.02);
+  waistRing1.rotation.set(1.22, 0.36, 0.18);
+  bones.pelvis.add(waistRing1);
+  const waistRing2 = makePartMesh(new THREE.TorusGeometry(0.54, 0.014, 6, 28), STAR_MATS.starGlow, 'STAR_WAIST_ASTROLABE_2');
+  waistRing2.position.set(0, 0.10, 0.02);
+  waistRing2.rotation.set(1.36, -0.44, -0.14);
+  bones.pelvis.add(waistRing2);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.5;
+    const node = makePartMesh(new THREE.OctahedronGeometry(0.052, 0), STAR_MATS.starGlow, `STAR_ORBIT_NODE_${i}`);
+    node.position.set(Math.cos(a) * 0.68, 0.08 + Math.sin(a) * 0.22, Math.sin(a) * 0.38);
+    bones.pelvis.add(node);
+  }
+
+  // Deep Shadowed Hood + Glowing Slit Eyes + Circular Golden Celestial Halo Behind Head!
+  const cowl = makePartMesh(new THREE.SphereGeometry(0.145, 10, 8), STAR_MATS.shadow, 'STAR_HOOD_VOID');
+  cowl.position.set(0, 0.12, 0.02);
+  bones.head.add(cowl);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const eye = makePartMesh(new THREE.BoxGeometry(0.052, 0.018, 0.03), STAR_MATS.starGlow, `STAR_SLIT_EYE_${side}`, { forceGlyph: '-' });
+    eye.position.set(sgn * 0.048, 0.135, 0.155);
+    eye.rotation.z = sgn * 0.16;
+    bones.head.add(eye);
+  }
+  const hood = makePartMesh(new THREE.SphereGeometry(0.18, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), STAR_MATS.mantle, 'STAR_HOOD');
+  hood.scale.set(1.06, 1.15, 1.18);
+  hood.position.set(0, 0.16, -0.02);
+  hood.rotation.x = -0.28;
+  bones.head.add(hood);
+  const halo = makePartMesh(new THREE.TorusGeometry(0.30, 0.018, 6, 24), STAR_MATS.gold, 'STAR_HEAD_HALO');
+  halo.position.set(0, 0.22, -0.14);
+  bones.head.add(halo);
+
+  addSculptedHumanLimbs(bones, {
+    upperArm: STAR_MATS.robe,
+    forearm: STAR_MATS.mantle,
+    trim: STAR_MATS.gold,
+    skin: STAR_MATS.shadow
+  }, 'STAR', {
+    upperArmL: 0.36, forearmL: 0.35, armScale: 0.92, includeLegs: false
+  });
+
+  // Tall Golden Sun-Star Astrolabe Staff (Left Hand weapon_L) + Cosmic Orb (Right Hand weapon_R)
+  const staff = new THREE.Group();
+  staff.position.set(0, 0, 0.06);
+  staff.add(makePartMesh(new THREE.CylinderGeometry(0.020, 0.024, 1.48, 8), STAR_MATS.gold, 'STAR_STAFF_SHAFT'));
+  const ringTop = makePartMesh(new THREE.TorusGeometry(0.16, 0.020, 6, 18), STAR_MATS.gold, 'STAR_STAFF_RING_OUT');
+  ringTop.position.set(0, 0.80, 0);
+  staff.add(ringTop);
+  const ringIn = makePartMesh(new THREE.TorusGeometry(0.10, 0.016, 6, 14), STAR_MATS.starGlow, 'STAR_STAFF_RING_IN');
+  ringIn.position.set(0, 0.80, 0);
+  ringIn.rotation.y = 0.65;
+  staff.add(ringIn);
+  const starApex = makePartMesh(new THREE.OctahedronGeometry(0.088, 0), STAR_MATS.starGlow, 'STAR_STAFF_CORE');
+  starApex.position.set(0, 0.80, 0);
+  staff.add(starApex);
+  bones.weapon_L.add(staff);
+
+  const weaveOrb = makePartMesh(new THREE.OctahedronGeometry(0.09, 0), STAR_MATS.starGlow, 'STAR_WEAVE_ORB');
+  weaveOrb.position.set(0, -0.02, 0.08);
+  bones.weapon_R.add(weaveOrb);
+
+  bones.upper_arm_R.rotation.set(-0.46, 0.16, -0.24);
+  bones.forearm_R.rotation.set(-0.68, 0, 0);
+  bones.upper_arm_L.rotation.set(-0.34, -0.14, 0.24);
+  bones.forearm_L.rotation.set(-0.52, 0, 0);
+
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
+  addSocket('CHEST_CORE', bones.chest, 0, 0.18, 0.20);
+  addSocket('CROWN_APEX', bones.head, 0, 0.44, -0.08);
+  addSocket('WEAPON_TIP_R', bones.weapon_R, 0, -0.04, 0.10);
+  addSocket('HAND_CAST_L', staff, 0, 0.94, 0);
+  addSocket('BACK_WING_L', bones.chest, 0.56, 0.30, -0.18);
+  addSocket('BACK_WING_R', bones.chest, -0.56, 0.30, -0.18);
+
+  captureRestPose(rig);
+  return rig;
+}
+
+/* ============================================================================
+ * 15. INDIE JONES — Angled Fedora + Duster Jacket + Satchel + Coiled Bullwhip
+ * ============================================================================ */
+const INDIE_MATS = {
+  leather: { baseHex: '#5c3419', shadowHex: '#241207', hiHex: '#9c6034', accentHex: '#eab308', bank: 'armor', detailPattern: 'filigree' },
+  duster:  { baseHex: '#442815', shadowHex: '#1a0e06', hiHex: '#7c4c2a', bank: 'cloth', detailPattern: 'pleats' },
+  khaki:   { baseHex: '#cbb38a', shadowHex: '#736044', hiHex: '#fef3c7', bank: 'cloth' },
+  pants:   { baseHex: '#3f3b37', shadowHex: '#1a1816', hiHex: '#78716c', bank: 'cloth' },
+  whip:    { baseHex: '#783f18', shadowHex: '#331807', hiHex: '#c2783e', bank: 'gold' },
+  skin:    { baseHex: '#e2bfa2', shadowHex: '#8d6548', hiHex: '#fff1e6', bank: 'skin' },
+  eye:     { baseHex: '#fde047', shadowHex: '#ca8a04', hiHex: '#ffffff', bank: 'glow', emissive: true }
+};
+
+export function createIndie3DRig() {
+  const rig = createHumanoidSkeleton({
+    pelvisY: 1.16, spineH: 0.20, chestH: 0.26, neckY: 0.24,
+    shoulderX: 0.25, shoulderY: 0.22, upperArmL: 0.37, forearmL: 0.35,
+    hipX: 0.125, thighL: 0.56, calfL: 0.56
+  });
+  const { bones, addSocket } = rig;
+
+  // Khaki Expedition Shirt + Open Weathered Leather Duster Jacket + Billowing Coat Tails
+  bones.pelvis.add(makePartMesh(createUpwardLatheGeo([[0, 0.145], [1, 0.138]], 0.24, 12), INDIE_MATS.pants, 'INDIE_HIP'));
+  const belt = makePartMesh(new THREE.TorusGeometry(0.155, 0.022, 6, 14), INDIE_MATS.leather, 'INDIE_BELT');
+  belt.rotation.x = Math.PI * 0.5;
+  belt.position.set(0, 0.06, 0);
+  bones.pelvis.add(belt);
+  const shirt = makePartMesh(createUpwardLatheGeo([[0, 0.14], [0.55, 0.19], [1, 0.14]], 0.36, 12), INDIE_MATS.khaki, 'INDIE_KHAKI_SHIRT');
+  bones.chest.add(shirt);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const lapel = makePartMesh(new THREE.BoxGeometry(0.11, 0.38, 0.25), INDIE_MATS.leather, `INDIE_JACKET_${side}`);
+    lapel.position.set(sgn * 0.135, 0.16, 0.01);
+    bones.chest.add(lapel);
+  }
+  const satchelStrap = makePartMesh(new THREE.BoxGeometry(0.055, 0.52, 0.28), INDIE_MATS.leather, 'INDIE_SATCHEL_STRAP');
+  satchelStrap.position.set(0, 0.14, 0.02);
+  satchelStrap.rotation.z = -0.62;
+  bones.chest.add(satchelStrap);
+  const satchelBag = makePartMesh(new THREE.BoxGeometry(0.15, 0.20, 0.12), INDIE_MATS.leather, 'INDIE_SATCHEL_POUCH');
+  satchelBag.position.set(0.20, -0.02, 0.04);
+  bones.pelvis.add(satchelBag);
+
+  // Flowing Explorer Coat Tails behind legs (open in front so legs show cleanly!)
+  bones.skirt_back.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.34 + v * 0.28, (v) => -0.04 - v * 0.20, () => 0, 0.78, 6, 4, 0.06),
+    INDIE_MATS.duster, 'INDIE_COAT_TAIL_BACK'
+  ));
+  for (const [sgn, side, sb] of [[-1, 'R', bones.skirt_R], [1, 'L', bones.skirt_L]]) {
+    sb.add(makePartMesh(
+      createCurvedPanelGeo((v) => 0.16 + v * 0.14, (v) => -0.04 - v * 0.08, (v) => sgn * (0.04 + v * 0.14), 0.72, 6, 3, 0.04),
+      INDIE_MATS.duster, `INDIE_COAT_TAIL_${side}`
+    ));
+  }
+
+  // Head + Angled Classic Leather Fedora
+  buildSculptedHeadParts(bones.head, INDIE_MATS.skin, INDIE_MATS.eye, 'INDIE', 0.82);
+  const brim = makePartMesh(new THREE.CylinderGeometry(0.32, 0.34, 0.026, 14), INDIE_MATS.leather, 'INDIE_FEDORA_BRIM');
+  brim.position.set(0, 0.23, 0.02);
+  brim.rotation.set(0.14, 0, -0.08);
+  bones.head.add(brim);
+  const hatBand = makePartMesh(new THREE.TorusGeometry(0.155, 0.018, 5, 14), INDIE_MATS.duster, 'INDIE_FEDORA_BAND');
+  hatBand.rotation.x = Math.PI * 0.5;
+  hatBand.position.set(0, 0.26, 0.01);
+  bones.head.add(hatBand);
+  const hatCrown = makePartMesh(new THREE.CylinderGeometry(0.125, 0.155, 0.16, 12), INDIE_MATS.leather, 'INDIE_FEDORA_CROWN');
+  hatCrown.position.set(0, 0.33, 0);
+  hatCrown.rotation.z = -0.08;
+  bones.head.add(hatCrown);
+
+  addSculptedHumanLimbs(bones, {
+    upperArm: INDIE_MATS.leather,
+    forearm: INDIE_MATS.leather,
+    trim: INDIE_MATS.khaki,
+    skin: INDIE_MATS.skin,
+    thigh: INDIE_MATS.pants,
+    calf: INDIE_MATS.pants,
+    boots: INDIE_MATS.leather
+  }, 'INDIE', {
+    upperArmL: 0.37, forearmL: 0.35, thighL: 0.56, calfL: 0.56,
+    armScale: 0.96, legScale: 0.98
+  });
+
+  // Coiled Multi-Loop Leather Bullwhip (Right Hand weapon_R)
+  const whip = new THREE.Group();
+  whip.position.set(0, 0, 0.05);
+  whip.add(makePartMesh(new THREE.CylinderGeometry(0.022, 0.026, 0.26, 7), INDIE_MATS.leather, 'INDIE_WHIP_HANDLE'));
+  for (let i = 0; i < 3; i++) {
+    const coil = makePartMesh(new THREE.TorusGeometry(0.145 - i * 0.018, 0.018, 6, 14), INDIE_MATS.whip, `INDIE_WHIP_COIL_${i}`);
+    coil.position.set(0, -0.14, 0.02 + i * 0.014);
+    coil.rotation.y = 0.38;
+    whip.add(coil);
+  }
+  const lash = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -0.26, 0.04),
+    new THREE.Vector3(-0.18, -0.44, 0.18),
+    new THREE.Vector3(0.06, -0.58, 0.38)
+  ]);
+  whip.add(makePartMesh(new THREE.TubeGeometry(lash, 10, 0.016, 6, false), INDIE_MATS.whip, 'INDIE_WHIP_TIP'));
+  bones.weapon_R.add(whip);
+
+  // Ready Adventurer Stance
+  bones.upper_arm_R.rotation.set(-0.36, 0.14, -0.22);
+  bones.forearm_R.rotation.set(-0.62, 0, 0);
+  bones.upper_arm_L.rotation.set(-0.24, -0.12, 0.20);
+  bones.forearm_L.rotation.set(-0.44, 0, 0);
+
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
+  addSocket('CHEST_CORE', bones.chest, 0, 0.18, 0.18);
+  addSocket('CROWN_APEX', bones.head, 0, 0.44, 0);
+  addSocket('WEAPON_TIP_R', whip, 0.06, -0.56, 0.38);
+  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
+  addSocket('BACK_WING_L', bones.chest, 0.28, 0.22, -0.16);
+  addSocket('BACK_WING_R', bones.chest, -0.28, 0.22, -0.16);
+
+  captureRestPose(rig);
+  return rig;
+}
+
+export function applyIndiePose3D(rig, atkId, fi) {
+  if (atkId === 'A06') {
+    // EXCEL_SLOT_TBD stub
+    applyIdleBreathingStubPose(rig, fi);
+    return;
+  }
+  applyCustom16FramePose(rig, atkId, fi, {});
+}
+
+/* ============================================================================
+ * 16. SORA GATEGUARD — Spiky Brown Hair + Black Hoodie + Red Shorts + Yellow Shoes + Keyblade
+ * ============================================================================ */
+const SORA_MATS = {
+  skin:     { baseHex: '#f1d5c2', shadowHex: '#a67b63', hiHex: '#ffffff', bank: 'skin' },
+  hair:     { baseHex: '#7a4b2a', shadowHex: '#3b200e', hiHex: '#b87c52', accentHex: '#d69e74', bank: 'hair', detailPattern: 'hair_waves' },
+  hoodie:   { baseHex: '#232833', shadowHex: '#0b0e14', hiHex: '#4f586b', bank: 'cloth', detailPattern: 'pleats' },
+  whiteTee: { baseHex: '#eef2f6', shadowHex: '#94a3b8', hiHex: '#ffffff', bank: 'cloth' },
+  redShorts:{ baseHex: '#d63636', shadowHex: '#6b1212', hiHex: '#f87171', bank: 'cloth', detailPattern: 'pleats' },
+  bluePouch:{ baseHex: '#3268b8', shadowHex: '#152f59', hiHex: '#60a5fa', bank: 'armor' },
+  goldShoe: { baseHex: '#eab308', shadowHex: '#854d0e', hiHex: '#fef08a', bank: 'gold' },
+  silver:   { baseHex: '#cbd5e1', shadowHex: '#475569', hiHex: '#ffffff', bank: 'metal' },
+  eyeBlue:  { baseHex: '#38bdf8', shadowHex: '#0284c7', hiHex: '#ffffff', bank: 'glow', emissive: true }
+};
+
+export function createSora3DRig() {
+  const rig = createHumanoidSkeleton({
+    pelvisY: 1.04, spineH: 0.18, chestH: 0.24, neckY: 0.23,
+    shoulderX: 0.23, shoulderY: 0.20, upperArmL: 0.34, forearmL: 0.32,
+    hipX: 0.12, thighL: 0.48, calfL: 0.48
+  });
+  const { bones, addSocket } = rig;
+
+  // Bright Crimson-Red Baggy Shorts + Waist Belt + Blue Hip Pouches
+  const pelvisShorts = makePartMesh(createUpwardLatheGeo([[0, 0.17], [1, 0.16]], 0.24, 12), SORA_MATS.redShorts, 'SORA_SHORTS_WAIST');
+  bones.pelvis.add(pelvisShorts);
+  const belt = makePartMesh(new THREE.TorusGeometry(0.175, 0.020, 6, 14), SORA_MATS.hoodie, 'SORA_BELT');
+  belt.rotation.x = Math.PI * 0.5;
+  belt.position.set(0, 0.10, 0);
+  bones.pelvis.add(belt);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const pouch = makePartMesh(new THREE.BoxGeometry(0.11, 0.15, 0.11), SORA_MATS.bluePouch, `SORA_BLUE_POUCH_${side}`);
+    pouch.position.set(sgn * 0.20, 0.04, 0.02);
+    bones.pelvis.add(pouch);
+  }
+
+  // Open Black Zip-Hoodie Over White Inner Tee + High Upturned Collar
+  const innerTee = makePartMesh(createUpwardLatheGeo([[0, 0.145], [0.55, 0.18], [1, 0.14]], 0.34, 12), SORA_MATS.whiteTee, 'SORA_WHITE_TEE');
+  bones.chest.add(innerTee);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const sideJacket = makePartMesh(new THREE.BoxGeometry(0.125, 0.36, 0.24), SORA_MATS.hoodie, `SORA_HOODIE_${side}`);
+    sideJacket.position.set(sgn * 0.115, 0.14, 0.0);
+    bones.chest.add(sideJacket);
+  }
+  const jacketBack = makePartMesh(new THREE.BoxGeometry(0.32, 0.36, 0.12), SORA_MATS.hoodie, 'SORA_HOODIE_BACK');
+  jacketBack.position.set(0, 0.14, -0.09);
+  bones.chest.add(jacketBack);
+  const collar = makePartMesh(new THREE.CylinderGeometry(0.16, 0.13, 0.12, 10, 1, true, Math.PI * 0.25, Math.PI * 1.5), SORA_MATS.hoodie, 'SORA_HOOD_COLLAR');
+  collar.position.set(0, 0.29, -0.02);
+  bones.chest.add(collar);
+
+  // Youthful Face + Wild Spiky Chestnut-Brown Hair!
+  bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.052], [1, 0.048]], 0.12, 8), SORA_MATS.skin, 'SORA_NECK'));
+  buildSculptedHeadParts(bones.head, SORA_MATS.skin, SORA_MATS.eyeBlue, 'SORA', 0.90);
+  const hairBase = makePartMesh(new THREE.SphereGeometry(0.155, 10, 8), SORA_MATS.hair, 'SORA_HAIR_CAP');
+  hairBase.position.set(0, 0.17, -0.02);
+  bones.head.add(hairBase);
+  for (let i = 0; i < 9; i++) {
+    const a = ((i - 4) / 4) * 1.35;
+    const h = 0.26 + (i % 2 === 0 ? 0.10 : 0.0);
+    const sp = makePartMesh(new THREE.ConeGeometry(0.068, h, 5), SORA_MATS.hair, `SORA_HAIR_SPIKE_${i}`);
+    sp.position.set(Math.sin(a) * 0.18, 0.24 + Math.cos(a) * 0.09, -0.04 + (i % 3 - 1) * 0.04);
+    sp.rotation.z = -a * 0.92;
+    sp.rotation.x = -0.20;
+    bones.head.add(sp);
+  }
+
+  // Arms + Baggy Red Shorts Legs + Bare Shins + Iconic Oversized Chunky Yellow Shoes!
+  addSculptedHumanLimbs(bones, {
+    upperArm: SORA_MATS.hoodie,
+    forearm: SORA_MATS.skin,
+    trim: SORA_MATS.hoodie,
+    skin: SORA_MATS.skin,
+    thigh: SORA_MATS.redShorts,
+    calf: SORA_MATS.skin,
+    boots: SORA_MATS.goldShoe
+  }, 'SORA', {
+    upperArmL: 0.34, forearmL: 0.32, thighL: 0.48, calfL: 0.48,
+    armScale: 0.94, legScale: 1.12, bootStyle: 'chunky'
+  });
+
+  // Oversized Golden-and-Silver Kingdom Keyblade (`weapon_R`)
+  const keyblade = new THREE.Group();
+  keyblade.position.set(0, 0.02, 0.06);
+  keyblade.rotation.set(0.18, 0, 0.34);
+  const shaft = makePartMesh(new THREE.CylinderGeometry(0.036, 0.040, 1.32, 8), SORA_MATS.silver, 'SORA_KEY_SHAFT');
+  shaft.position.set(0, 0.62, 0);
+  keyblade.add(shaft);
+  const dGuard = makePartMesh(new THREE.BoxGeometry(0.28, 0.32, 0.055), SORA_MATS.goldShoe, 'SORA_KEY_GUARD_FRAME');
+  dGuard.position.set(0, 0.04, 0);
+  keyblade.add(dGuard);
+  const teeth = makePartMesh(new THREE.BoxGeometry(0.24, 0.26, 0.05), SORA_MATS.goldShoe, 'SORA_KEY_TEETH');
+  teeth.position.set(0.14, 1.14, 0);
+  keyblade.add(teeth);
+  const charm = makePartMesh(new THREE.SphereGeometry(0.055, 7, 6), SORA_MATS.silver, 'SORA_KEYCHAIN_CHARM');
+  charm.position.set(0, -0.20, 0);
+  keyblade.add(charm);
+  bones.weapon_R.add(keyblade);
+
+  bones.upper_arm_R.rotation.set(-0.46, 0.16, -0.18);
+  bones.forearm_R.rotation.set(-0.76, 0, 0);
+  bones.upper_arm_L.rotation.set(-0.44, -0.22, 0.14);
+  bones.forearm_L.rotation.set(-0.78, 0, 0);
+
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
+  addSocket('CHEST_CORE', bones.chest, 0, 0.16, 0.20);
+  addSocket('CROWN_APEX', bones.head, 0, 0.42, 0);
+  addSocket('WEAPON_TIP_R', keyblade, 0, 1.28, 0);
+  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
+  addSocket('BACK_WING_L', bones.chest, 0.30, 0.22, -0.16);
+  addSocket('BACK_WING_R', bones.chest, -0.30, 0.22, -0.16);
+
+  captureRestPose(rig);
+  return rig;
+}
+
+/* ============================================================================
+ * 17. PORK KING — Rosy Bare-Bellied Pig Monarch + Crimson Cape + Drumstick Scepter
+ * ============================================================================ */
+const PORK_MATS = {
+  pinkSkin: { baseHex: '#f6b3a8', shadowHex: '#b3665d', hiHex: '#ffe6e0', bank: 'skin' },
+  capeRed:  { baseHex: '#b82436', shadowHex: '#520a14', hiHex: '#e65064', accentHex: '#facc15', bank: 'cloth', detailPattern: 'pleats' },
+  gold:     { baseHex: '#eab308', shadowHex: '#854d0e', hiHex: '#fef08a', bank: 'gold' },
+  ruby:     { baseHex: '#dc2626', shadowHex: '#7f1d1d', hiHex: '#fca5a5', bank: 'glow', emissive: true },
+  meat:     { baseHex: '#d98a41', shadowHex: '#783f12', hiHex: '#f7be7c', bank: 'armor' },
+  bone:     { baseHex: '#f1ede4', shadowHex: '#9c9282', hiHex: '#ffffff', bank: 'armor' },
+  darkHoof: { baseHex: '#3f2e26', shadowHex: '#18100c', hiHex: '#6e5246', bank: 'dark' }
+};
+
+export function createPorkKing3DRig() {
+  const rig = createHumanoidSkeleton({
+    pelvisY: 0.90, spineH: 0.20, chestH: 0.30, neckY: 0.24,
+    shoulderX: 0.36, shoulderY: 0.22, upperArmL: 0.34, forearmL: 0.32,
+    hipX: 0.17, thighL: 0.44, calfL: 0.42
+  });
+  const { bones, addSocket } = rig;
+
+  // Exposed Plump Rosy-Pink Bare Belly + Gold Belt + Gold Ruby Necklace!
+  const belly = makePartMesh(new THREE.SphereGeometry(0.39, 14, 12), PORK_MATS.pinkSkin, 'PORK_BARE_BELLY');
+  belly.scale.set(1.12, 1.04, 1.04);
+  belly.position.set(0, 0.12, 0.04);
+  bones.pelvis.add(belly);
+  const chest = makePartMesh(createUpwardLatheGeo([[0, 0.34], [0.5, 0.36], [1, 0.24]], 0.36, 12), PORK_MATS.pinkSkin, 'PORK_BARE_CHEST');
+  bones.chest.add(chest);
+
+  const belt = makePartMesh(new THREE.TorusGeometry(0.40, 0.036, 7, 16), PORK_MATS.gold, 'PORK_ROYAL_BELT');
+  belt.rotation.x = Math.PI * 0.5;
+  belt.position.set(0, -0.02, 0.04);
+  bones.pelvis.add(belt);
+  const buckle = makePartMesh(new THREE.OctahedronGeometry(0.085, 0), PORK_MATS.gold, 'PORK_BELLY_CREST');
+  buckle.scale.set(1.0, 1.1, 0.4);
+  buckle.position.set(0, -0.02, 0.43);
+  bones.pelvis.add(buckle);
+
+  // Gold Chain & Ruby Chest Medallion
+  const chain = makePartMesh(new THREE.TorusGeometry(0.24, 0.022, 6, 16), PORK_MATS.gold, 'PORK_GOLD_CHAIN');
+  chain.rotation.x = Math.PI * 0.45;
+  chain.position.set(0, 0.25, 0.08);
+  bones.chest.add(chain);
+  const medallion = makePartMesh(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 10), PORK_MATS.ruby, 'PORK_RUBY_MEDALLION');
+  medallion.rotation.x = Math.PI * 0.5;
+  medallion.position.set(0, 0.14, 0.34);
+  bones.chest.add(medallion);
+
+  // Flowing Crimson Royal Velvet Cape Draped Over Shoulders
+  const cape = makePartMesh(
+    createCurvedPanelGeo((v) => 0.62 + v * 0.46, (v) => -0.06 - v * 0.22, () => 0, 1.12, 7, 5, 0.10),
+    PORK_MATS.capeRed, 'PORK_ROYAL_CAPE'
+  );
+  cape.position.set(0, 0.26, -0.06);
+  bones.chest.add(cape);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const shoulderMantle = makePartMesh(new THREE.SphereGeometry(0.18, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.58), PORK_MATS.capeRed, `PORK_CAPE_MANTLE_${side}`);
+    shoulderMantle.position.set(sgn * 0.32, 0.24, -0.02);
+    bones.chest.add(shoulderMantle);
+  }
+
+  // Boar King Head, Flat Round Pink Snout, Pointed Ears, Tusks & Small 5-Pt Gold Crown
+  const head = makePartMesh(new THREE.SphereGeometry(0.23, 12, 10), PORK_MATS.pinkSkin, 'PORK_HEAD');
+  head.scale.set(1.08, 0.96, 1.04);
+  head.position.set(0, 0.15, 0.02);
+  bones.head.add(head);
+  const snout = makePartMesh(new THREE.CylinderGeometry(0.095, 0.105, 0.14, 12), PORK_MATS.pinkSkin, 'PORK_SNOUT');
+  snout.rotation.x = Math.PI * 0.5;
+  snout.position.set(0, 0.12, 0.24);
+  bones.head.add(snout);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const ear = makePartMesh(new THREE.ConeGeometry(0.072, 0.16, 5), PORK_MATS.pinkSkin, `PORK_EAR_${side}`);
+    ear.position.set(sgn * 0.21, 0.28, 0);
+    ear.rotation.z = -sgn * 0.95;
+    bones.head.add(ear);
+    const tusk = makePartMesh(new THREE.ConeGeometry(0.028, 0.12, 5), PORK_MATS.bone, `PORK_TUSK_${side}`);
+    tusk.position.set(sgn * 0.11, 0.12, 0.23);
+    tusk.rotation.z = -sgn * 0.45;
+    bones.head.add(tusk);
+  }
+  const crown = makePartMesh(new THREE.CylinderGeometry(0.13, 0.115, 0.10, 10), PORK_MATS.gold, 'PORK_CROWN');
+  crown.position.set(0, 0.37, 0);
+  bones.head.add(crown);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const pt = makePartMesh(new THREE.ConeGeometry(0.028, 0.10, 5), PORK_MATS.gold, `PORK_CROWN_PT_${i}`);
+    pt.position.set(Math.cos(a) * 0.11, 0.46, Math.sin(a) * 0.11);
+    bones.head.add(pt);
+  }
+
+  addSculptedHumanLimbs(bones, {
+    upperArm: PORK_MATS.pinkSkin,
+    forearm: PORK_MATS.pinkSkin,
+    trim: PORK_MATS.gold,
+    skin: PORK_MATS.pinkSkin,
+    thigh: PORK_MATS.pinkSkin,
+    calf: PORK_MATS.pinkSkin,
+    boots: PORK_MATS.darkHoof
+  }, 'PORK', {
+    upperArmL: 0.34, forearmL: 0.32, thighL: 0.44, calfL: 0.42,
+    armScale: 1.38, legScale: 1.34
+  });
+
+  // Giant Roasted Meat Drumstick Scepter (`weapon_R`)
+  const drumstick = new THREE.Group();
+  drumstick.position.set(0, 0.0, 0.06);
+  drumstick.add(makePartMesh(new THREE.CylinderGeometry(0.036, 0.042, 0.56, 8), PORK_MATS.bone, 'PORK_DRUMSTICK_BONE'));
+  const meatClub = makePartMesh(new THREE.SphereGeometry(0.22, 12, 10), PORK_MATS.meat, 'PORK_DRUMSTICK_MEAT');
+  meatClub.scale.set(0.95, 1.38, 0.95);
+  meatClub.position.set(0, 0.42, 0);
+  drumstick.add(meatClub);
+  bones.weapon_R.add(drumstick);
+
+  bones.upper_arm_R.rotation.set(-0.42, 0.12, -0.24);
+  bones.forearm_R.rotation.set(-0.74, 0, 0);
+  bones.upper_arm_L.rotation.set(-0.18, -0.12, 0.32);
+  bones.forearm_L.rotation.set(-0.56, 0, 0);
+
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
+  addSocket('CHEST_CORE', bones.chest, 0, 0.14, 0.34);
+  addSocket('CROWN_APEX', bones.head, 0, 0.52, 0);
+  addSocket('WEAPON_TIP_R', drumstick, 0, 0.68, 0);
+  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
+  addSocket('BACK_WING_L', bones.chest, 0.36, 0.22, -0.22);
+  addSocket('BACK_WING_R', bones.chest, -0.36, 0.22, -0.22);
+
+  captureRestPose(rig);
+  return rig;
+}
+
+export const STAGE2_REMAINING_PART2_REGISTRY = {
+  starweaver: {
+    bossId: 'starweaver',
+    displayName: 'Starweaver',
+    excelFilled: 7,
+    stubAttacks: [],
+    camSpec: { target: [0, 1.14, 0], halfHeight: 1.36, elevationDeg: 13 },
+    createRig: createStarweaver3DRig,
+    applyPose: (rig, atkId, f) => applyCustom16FramePose(rig, atkId, f, { caster: true, floatH: 0.08, leftMain: true })
+  },
+  indie: {
+    bossId: 'indie',
+    displayName: 'Indie Jones',
+    excelFilled: 6,
+    stubAttacks: ['A06'],
+    camSpec: { target: [0, 1.08, 0], halfHeight: 1.32, elevationDeg: 13 },
+    createRig: createIndie3DRig,
+    applyPose: applyIndiePose3D
+  },
+  sora: {
+    bossId: 'sora',
+    displayName: 'Sora Gateguard',
+    excelFilled: 7,
+    stubAttacks: [],
+    camSpec: { target: [0, 1.02, 0], halfHeight: 1.28, elevationDeg: 13 },
+    createRig: createSora3DRig,
+    applyPose: (rig, atkId, f) => applyCustom16FramePose(rig, atkId, f, {})
+  },
+  porkking: {
+    bossId: 'porkking',
+    displayName: 'Pork King',
+    excelFilled: 0,
+    stubAttacks: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'],
+    camSpec: { target: [0, 0.94, 0], halfHeight: 1.26, elevationDeg: 14 },
+    createRig: createPorkKing3DRig,
+    applyPose: (rig, atkId, f) => applyIdleBreathingStubPose(rig, f)
+  }
+};

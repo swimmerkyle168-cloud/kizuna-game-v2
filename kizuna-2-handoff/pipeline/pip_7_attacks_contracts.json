@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "pip",
+  "display_name": "Pip (Duo)",
+  "excel_row": 23,
+  "excel_raw_name": "pip *pip and pop attacks can change when their chained",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "10s Orbiting Spheres (Chained: Fire)",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "little orbs orbit around pip 10 s which do colliosion damage and when chained to pop the orbs get bigger and now release projectiles orbs tha tmove linearly outwards"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "Duo Charge / Chain Swing",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "pip charges in and tries to collision damage the player when chained they kinda rotate each other and swing each other in but connected to the chain"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "200px Outer Orbit Shatter",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "the orbs now orbit farther away by 200px they explode after collision or after 10 s into smaller orbs that move linearly out"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "2 Static Mirror Images (10s)",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "mirror image - two fake images that do not move of pip are created die in one hit last 10 s  but does collision damage on player or saok the attack of the player providing defense for the boss"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "15s Duo Chain Link w/ Pop",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "a chain connects with pop and they attack as a duo for 15 s they move faster"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "6s Mirrored Boss Summon",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "summon boss - summons a boss that the player has faced in the run mirror version last 6 s and dies after one hit"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "5s Bright Pulse Nova (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "pulses birghtly for 5 s and releases a small aoe nova"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "wobble",
+  "display_name": "King Wobble",
+  "excel_row": 10,
+  "excel_raw_name": "wobble",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Royal Mallet Swipe",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "he runs at you with his hammer and swipes"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "Whirlwind Barrel Spin",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "he runs at you then spins with the hammer like whirlwind barbarian"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "Mallet Throw & Charge Retrieval",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "he takes his hammer and throws it at you the runs at it and if you get hit by hammer or hitb y him runnin to grab the hammer you get damaged"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "Seismic Floor Smack",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "he smacks the floor with the hammer and an aoe around him gets knocked back and damaged"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "Cursed Purple Tomato Drop",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "he takes a purple black tomatoe and throws it at you if you get hit you lose lif but it stays as a joke drop item that dmgs if you pick it up"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "Triple Slam 6-Circle Slow",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "he takes his hammer and smacks the ground 3 timex 1 .5 s between each time and 2 circles  so 6 appear around the boss somewhat big circles and it slows ppl and dmgs them if theyre in it so 6 circles but duration of each is 1.5 s so they dissapear quite fast"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "Tomato Baseball Grand Slam (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "he takes a purple tomatoe trhows it up and hits it with his hammer towards you and if youget hit you get killed fast but medium range long windup with telegraph easy to dodge"
+    }
+  ]
+}

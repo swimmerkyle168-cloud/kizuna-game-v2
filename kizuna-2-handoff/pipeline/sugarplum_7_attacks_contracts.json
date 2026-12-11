@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "sugarplum",
+  "display_name": "Sugar Plum Fairy",
+  "excel_row": 17,
+  "excel_raw_name": "sugar plum witch",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Nut Toss Projectile",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "takes a nut and chucks it at the player"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "Candy Bag 10-Sweet Spiral",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "throws a large bag of sweets that breaks open and 8-10 candys come out and spiral around"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "Growing Giant Candy Cane",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "creates a giant candy cane point and channels it ast it gets bigger then sends it out at max size at palyer linear medium range"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "Magic Wand Lunge Swipe",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "uses magic wand to run in lunge and swipe with her wand"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "3 Nutcracker Summon Volley",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "create 3 nutcrackers who come out AND CHUCK NUTS AT THE PLAYER"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "Sweet Sugar Dust Slow Ring (6s)",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "CREATES  a ring of sweet sugar dust around her that slows ppl last 6 s around her"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "Growing Rolling Gobstopper (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "takes a gobstopper and throws it at the player it starts small then rolls and gets bigger ez to dodge cause its slow"
+    }
+  ]
+}

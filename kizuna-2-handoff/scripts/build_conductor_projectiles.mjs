@@ -6,6 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 function packGrid(lines, palette, colorMap) {
   const rows = lines.length;
@@ -191,8 +192,13 @@ const doc = {
   }
 };
 
-const out1 = path.resolve('models/export/conductor_projectiles_runtime.json');
-const out2 = path.resolve('kizuna-2-handoff/models/export/conductor_projectiles_runtime.json');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const HANDOFF_ROOT = path.resolve(__dirname, '..');
+const WORKSPACE_ROOT = path.resolve(HANDOFF_ROOT, '..');
+
+const out1 = path.join(WORKSPACE_ROOT, 'models', 'export', 'conductor_projectiles_runtime.json');
+const out2 = path.join(HANDOFF_ROOT, 'models', 'export', 'conductor_projectiles_runtime.json');
 fs.mkdirSync(path.dirname(out1), { recursive: true });
 fs.mkdirSync(path.dirname(out2), { recursive: true });
 const jsonStr = JSON.stringify(doc);

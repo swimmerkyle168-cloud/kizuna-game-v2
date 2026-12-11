@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "bananqueen",
+  "display_name": "Banana Queen",
+  "excel_row": 15,
+  "excel_raw_name": "bananqueen",
+  "excel_filled_slots": 7,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": false,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "Slippery Banana Peel (30s)",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "takes a banan out and throws it at the palyer if it doesnt it it lands of the lfloor and if a plyer walks over it they slide for a few steps last 30 s on ground"
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "Banana Bunch Cluster Grenade",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "takes a bunch of bananas and throws it like a grenade and when it land a bunch of banans explode out in banana projectiles that damage the player if theyre in the aoe of the blast or the projectiles hit them"
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "Banana Sceptre Lunge Swipe",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "she runs and lunges ind and swipes at you with her banana"
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "Banana Feast Haste & Trail",
+      "category": "PRIMARY",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "she eats a banana and gets the ability to move a little faster tiny bit and have banana peeels drop behind her 6cd for bananas and she looks a bit bigger"
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "Banana Meteor Shower Jump",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "she jumps up and down and banans fall in an aoe around her hitting pple like a meteor shower type thing"
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "4-5 AoE Rapid Banana Toss",
+      "category": "SIGNATURE",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "she grabs bunch of banans tragets 4- 5 small aoes around the map and chucks 3-4 banans at each aoe /5 between each banana"
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "Spinning Royal Crown Throw (OHK)",
+      "category": "OHK",
+      "status": "COLD_REVIEW_READY",
+      "is_placeholder_stub": false,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "she takes her crown off and chucks it at the payer slow and the corwn flips long wind up and easy to dodge"
+    }
+  ]
+}

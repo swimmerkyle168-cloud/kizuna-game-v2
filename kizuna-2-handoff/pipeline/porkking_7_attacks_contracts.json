@@ -1,0 +1,82 @@
+{
+  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "boss_id": "porkking",
+  "display_name": "Pork King",
+  "excel_row": 27,
+  "excel_raw_name": "pork king",
+  "excel_filled_slots": 0,
+  "excel_total_slots": 7,
+  "has_placeholder_stubs": true,
+  "attacks": [
+    {
+      "attack_id": "A01",
+      "slot": "1",
+      "name": "EXCEL_SLOT_TBD (Attack 1)",
+      "category": "PRIMARY",
+      "status": "EXCEL_SLOT_TBD",
+      "is_placeholder_stub": true,
+      "spreadsheet_column": "attack 1",
+      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+    },
+    {
+      "attack_id": "A02",
+      "slot": "2",
+      "name": "EXCEL_SLOT_TBD (Attack 2)",
+      "category": "PRIMARY",
+      "status": "EXCEL_SLOT_TBD",
+      "is_placeholder_stub": true,
+      "spreadsheet_column": "attack 2",
+      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+    },
+    {
+      "attack_id": "A03",
+      "slot": "3",
+      "name": "EXCEL_SLOT_TBD (Attack 3)",
+      "category": "PRIMARY",
+      "status": "EXCEL_SLOT_TBD",
+      "is_placeholder_stub": true,
+      "spreadsheet_column": "attack 3",
+      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+    },
+    {
+      "attack_id": "A04",
+      "slot": "4",
+      "name": "EXCEL_SLOT_TBD (Attack 4)",
+      "category": "PRIMARY",
+      "status": "EXCEL_SLOT_TBD",
+      "is_placeholder_stub": true,
+      "spreadsheet_column": "attack 4",
+      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+    },
+    {
+      "attack_id": "A05",
+      "slot": "5",
+      "name": "EXCEL_SLOT_TBD (Signature 1)",
+      "category": "SIGNATURE",
+      "status": "EXCEL_SLOT_TBD",
+      "is_placeholder_stub": true,
+      "spreadsheet_column": "signature attack1",
+      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+    },
+    {
+      "attack_id": "A06",
+      "slot": "6",
+      "name": "EXCEL_SLOT_TBD (Signature 5)",
+      "category": "SIGNATURE",
+      "status": "EXCEL_SLOT_TBD",
+      "is_placeholder_stub": true,
+      "spreadsheet_column": "signature attack 5",
+      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+    },
+    {
+      "attack_id": "A07",
+      "slot": "7",
+      "name": "EXCEL_SLOT_TBD (OHK)",
+      "category": "OHK",
+      "status": "EXCEL_SLOT_TBD",
+      "is_placeholder_stub": true,
+      "spreadsheet_column": "ohk",
+      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+    }
+  ]
+}
