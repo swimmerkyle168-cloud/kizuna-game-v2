@@ -3,7 +3,7 @@
  *
  * Concept Authority: Roster_reference_sheet_c13de4ce.png (PYRE) + Fire Maiden Princess Direction
  * Canonical Right-Handed XYZ Model Space:
- *   +Y = Up (boots on ground plane y = 0.0, golden tiara/flame-hair apex at y = 2.06m)
+ *   +Y = Up (Nezha Wind-Fire Wheels skim ground plane y = 0.0, bare soles hover at y ~ 0.06m, crown apex at y ~ 2.13m)
  *   +Z = Forward / Aim Axis (faces viewer in SOUTH view)
  *   +X = Character's LEFT side (raised spell-casting Left Hand holding LEFT_HAND_ORB)
  *   -X = Character's RIGHT side (sword-wielding Right Hand gripping slender royal Solar Blade)
@@ -63,8 +63,8 @@ const LINA_MATS = {
 };
 
 export const LINA_CAMERA_SPEC = {
-  target: [0.0, 1.18, 0.0],
-  halfHeight: 1.44,
+  target: [0.0, 1.28, 0.0],
+  halfHeight: 1.50,
   elevationDeg: 13
 };
 
@@ -146,7 +146,7 @@ function createRipplingFlameCurtainGeo(widthFn, curveZFn, curveXFn, height, wave
 
 export function createLinaSolarBladeRig() {
   const rig = createHumanoidSkeleton({
-    pelvisY: 1.15,
+    pelvisY: 1.44,
     spineH: 0.20,
     chestH: 0.22,
     neckY: 0.27,
@@ -586,37 +586,84 @@ export function createLinaSolarBladeRig() {
   );
   bones.skirt_L.add(makePartMesh(skirtSideLGeo, LINA_MATS.dressCrimson, 'LINA_DRESS_LEFT', { partLayer: 'DRESS_LEGS' }));
 
-  // Slender sculpted legs + contoured crimson-gold knee-high greaves & pointed heeled sabatons (NO BoxGeometry boots!)
+  // Slender sculpted bare legs, bare feet with delicate gold anklets & vertical Nezha Wind-Fire Wheels (wing_flame ASCII!)
   const thighProfile = [[0, 0.066], [0.46, 0.053], [1, 0.040]];
-  const calfProfile = [[0, 0.044], [0.36, 0.049], [0.76, 0.034], [1, 0.030]];
-  for (const [side, thigh, calf, foot] of [
-    ['R', bones.thigh_R, bones.calf_R, bones.foot_R],
-    ['L', bones.thigh_L, bones.calf_L, bones.foot_L]
+  const calfProfile = [[0, 0.041], [0.32, 0.046], [0.76, 0.031], [1, 0.026]];
+  for (const [sgn, side, thigh, calf, foot] of [
+    [-1, 'R', bones.thigh_R, bones.calf_R, bones.foot_R],
+    [1, 'L', bones.thigh_L, bones.calf_L, bones.foot_L]
   ]) {
     thigh.add(makePartMesh(createTaperedLimbGeo(thighProfile, 0.565, 12, 1.0, 1.05), LINA_MATS.skin, `LINA_THIGH_${side}`, { partLayer: 'DRESS_LEGS' }));
-    calf.add(makePartMesh(createTaperedLimbGeo(calfProfile, 0.565, 12, 1.02, 1.08), LINA_MATS.bootLeather, `LINA_GREAVE_${side}`, { partLayer: 'DRESS_LEGS' }));
-    const kneeCap = makePartMesh(new THREE.OctahedronGeometry(0.035, 0), LINA_MATS.goldFiligree, `LINA_KNEE_GUARD_${side}`, { partLayer: 'DRESS_LEGS' });
-    kneeCap.scale.set(0.9, 1.2, 0.7);
-    kneeCap.position.set(0, -0.02, 0.038);
-    calf.add(kneeCap);
+    calf.add(makePartMesh(createTaperedLimbGeo(calfProfile, 0.555, 12, 1.0, 1.04), LINA_MATS.skin, `LINA_CALF_${side}`, { partLayer: 'DRESS_LEGS' }));
 
-    // Sculpted arched high-heeled sabaton / slipper (extruded curved profile rotated into Z-forward)
-    const shoeShape = createExtrudedGeo([
-      [-0.036, -0.045], [0.036, -0.045], [0.040, 0.045], [0.028, 0.115], [0.0, 0.155], [-0.028, 0.115], [-0.040, 0.045]
-    ], 0.044, 0.008);
-    shoeShape.rotateX(Math.PI * 0.5);
-    const bootVamp = makePartMesh(shoeShape, LINA_MATS.bootLeather, `LINA_BOOT_${side}`, { partLayer: 'DRESS_LEGS' });
-    bootVamp.position.set(0, -0.022, 0.024);
-    foot.add(bootVamp);
+    // Delicate gold filigree ankle ring + outer ruby charm
+    const ankletGeo = new THREE.TorusGeometry(0.032, 0.008, 8, 16);
+    ankletGeo.rotateX(Math.PI * 0.5);
+    const anklet = makePartMesh(ankletGeo, LINA_MATS.goldFiligree, `LINA_ANKLET_${side}`, { partLayer: 'DRESS_LEGS' });
+    anklet.position.set(0, 0.024, 0);
+    foot.add(anklet);
 
-    const toeTip = makePartMesh(new THREE.ConeGeometry(0.028, 0.068, 8), LINA_MATS.goldFiligree, `LINA_BOOT_TOE_${side}`, { partLayer: 'DRESS_LEGS' });
-    toeTip.rotation.x = Math.PI * 0.5;
-    toeTip.position.set(0, -0.036, 0.155);
-    foot.add(toeTip);
+    const ankletGem = makePartMesh(new THREE.OctahedronGeometry(0.012, 0), LINA_MATS.rubyGem, `LINA_ANKLET_GEM_${side}`, { partLayer: 'DRESS_LEGS' });
+    ankletGem.position.set(sgn * 0.034, 0.024, 0.004);
+    foot.add(ankletGem);
 
-    const heel = makePartMesh(new THREE.CylinderGeometry(0.015, 0.010, 0.056, 8), LINA_MATS.goldFiligree, `LINA_BOOT_HEEL_${side}`, { partLayer: 'DRESS_LEGS' });
-    heel.position.set(0, -0.046, -0.032);
-    foot.add(heel);
+    // Sculpted graceful bare arched foot & soft forefoot toes (NO shoes or boots!)
+    const footGeo = createExtrudedGeo([
+      [-0.029, -0.036], [0.029, -0.036], [0.033, 0.024], [0.036, 0.086],
+      [0.022, 0.120], [-0.022, 0.120], [-0.036, 0.086], [-0.033, 0.024]
+    ], 0.026, 0.007);
+    footGeo.rotateX(Math.PI * 0.5);
+    const bareFoot = makePartMesh(footGeo, LINA_MATS.skin, `LINA_FOOT_${side}`, { partLayer: 'DRESS_LEGS' });
+    bareFoot.position.set(0, -0.015, 0.012);
+    foot.add(bareFoot);
+
+    const toeGeo = new THREE.SphereGeometry(0.026, 8, 6);
+    toeGeo.scale(1.18, 0.52, 0.90);
+    const toes = makePartMesh(toeGeo, LINA_MATS.skinBright, `LINA_TOES_${side}`, { partLayer: 'DRESS_LEGS' });
+    toes.position.set(0, -0.020, 0.120);
+    foot.add(toes);
+
+    // Vertical Nezha Wind-Fire Wheel directly UNDERNEATH each bare sole/arch in a slightly toed-out V-stance!
+    const wheelMount = addBone(`wheel_mount_${side}`, foot, sgn * 0.008, -0.170, 0.036);
+    wheelMount.rotation.y = sgn * 0.16;
+    const wheelSpin = addBone(`wheel_${side}`, wheelMount, 0, 0, 0);
+
+    const hubGeo = new THREE.CylinderGeometry(0.030, 0.030, 0.038, 8);
+    hubGeo.rotateZ(Math.PI * 0.5);
+    wheelSpin.add(makePartMesh(hubGeo, LINA_MATS.goldFiligree, `LINA_FLAME_WHEEL_HUB_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+    const hubCoreGeo = new THREE.OctahedronGeometry(0.024, 0);
+    hubCoreGeo.scale(0.76, 1.0, 1.0);
+    wheelSpin.add(makePartMesh(hubCoreGeo, LINA_MATS.wingFlameCore, `LINA_FLAME_WHEEL_CORE_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+    const innerRingGeo = new THREE.TorusGeometry(0.112, 0.011, 6, 18);
+    innerRingGeo.rotateY(Math.PI * 0.5);
+    wheelSpin.add(makePartMesh(innerRingGeo, LINA_MATS.goldFiligree, `LINA_FLAME_WHEEL_RING_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+    for (let si = 0; si < 6; si++) {
+      const a = (si / 6) * Math.PI * 2;
+      const spoke = makePartMesh(new THREE.BoxGeometry(0.010, 0.096, 0.013), LINA_MATS.goldFiligree, `LINA_FLAME_WHEEL_SPOKE_${side}_${si}`, { partLayer: 'DRESS_LEGS' });
+      spoke.position.set(0, Math.cos(a) * 0.068, Math.sin(a) * 0.068);
+      spoke.rotation.x = a;
+      wheelSpin.add(spoke);
+    }
+
+    const flameRimGeo = new THREE.TorusGeometry(0.132, 0.023, 8, 22);
+    flameRimGeo.rotateY(Math.PI * 0.5);
+    wheelSpin.add(makePartMesh(flameRimGeo, LINA_MATS.wingFlameCore, `LINA_FLAME_WHEEL_RIM_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+    for (let fi = 0; fi < 8; fi++) {
+      const a = (fi / 8) * Math.PI * 2;
+      const petalPivot = new THREE.Group();
+      petalPivot.rotation.x = a;
+      const petalMat = fi % 2 === 0 ? LINA_MATS.wingFlameCore : LINA_MATS.wingFlameBright;
+      const petalGeo = createCurlingFlameStrandGeo(0.095, 0.022, 0.016, 0.012, 1.35, fi * 0.8 + (sgn < 0 ? 0 : 1.1), 7, 5);
+      const petal = makePartMesh(petalGeo, petalMat, `LINA_FLAME_WHEEL_FLARE_${side}_${fi}`, { partLayer: 'DRESS_LEGS' });
+      petal.position.set(0, 0.132, 0);
+      petal.rotation.set(-1.12, 0, 0);
+      petalPivot.add(petal);
+      wheelSpin.add(petalPivot);
+    }
   }
 
   // (Helical 3D LINA_FIRE_RIBBON_0/1 intentionally removed — ONLY the two living canvas Fire Dragons circle Lina!)
@@ -696,6 +743,8 @@ function applyLinaFlameHairAndCloak(rig, {
   wingPitch = 0,
   outerSnap = 0,
   wingAsym = 0,
+  wheelSpin = 0,
+  wheelFlare = 0,
   fi = 0
 } = {}) {
   const b = rig.bones;
@@ -710,6 +759,8 @@ function applyLinaFlameHairAndCloak(rig, {
   const wPitch = Number(wingPitch) || 0;
   const oSnap = Number(outerSnap) || 0;
   const wAsym = Number(wingAsym) || 0;
+  const wSpin = Number(wheelSpin) || 0;
+  const wFlare = Number(wheelFlare) || 0;
   const fTick = Number(fi) || 0;
 
   // 1. 7 Curling Living-Flame Hair Tendrils: dance organically every frame -> erupt UPWARD like roaring fire in A07 OHK!
@@ -783,6 +834,15 @@ function applyLinaFlameHairAndCloak(rig, {
     const grow = 0.85 + cFlare * 0.35 + ssj * 0.45 + dance * 0.16;
     b[wKey].scale.set(0.95 + ssj * 0.25, Math.max(0.55, grow), 0.95 + ssj * 0.25);
   }
+
+  // 4. Vertical Nezha Wind-Fire Wheels: smooth radial forward rotation + combat surge flare!
+  for (const [wKey, sgn] of [['wheel_R', -1], ['wheel_L', 1]]) {
+    if (!b[wKey] || !r[wKey]) continue;
+    const shimmer = Math.sin(fTick * 1.7 + sgn * 0.8) * 0.04;
+    b[wKey].rotation.x = r[wKey].rot.x + fTick * 0.42 + wSpin;
+    const wSc = Math.max(0.86, 1.0 + wFlare * 0.14 + ssj * 0.18 + shimmer);
+    b[wKey].scale.set(1.0 + wFlare * 0.08, wSc, wSc);
+  }
 }
 
 /**
@@ -831,6 +891,8 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       wingPitch: -load * 0.26 + slash * 0.34,
       outerSnap: load * 0.24 + mid * 0.48 + slash * 0.36,
       wingAsym: -load * 0.14 + slash * 0.18,
+      wheelSpin: slash * 1.85 + mid * 0.75,
+      wheelFlare: slash * 0.85,
       fi: f
     };
   } else if (attackId === 'A02') {
@@ -864,6 +926,8 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       wingSweep: -coil * 0.68 + burst * 0.52,
       wingPitch: coil * 0.18 - burst * 0.12,
       outerSnap: -coil * 0.45 + burst * 0.78,
+      wheelSpin: burst * 1.9,
+      wheelFlare: burst * 0.95,
       fi: f
     };
   } else if (attackId === 'A03') {
@@ -898,6 +962,8 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       wingSweep: raise * 0.24 + slam * 0.46,
       wingPitch: -raise * 0.30 + slam * 0.48,
       outerSnap: raise * 0.38 + slam * 0.45,
+      wheelSpin: raise * 0.65 + slam * 1.75,
+      wheelFlare: slam * 0.9,
       fi: f
     };
   } else if (attackId === 'A04') {
@@ -928,6 +994,8 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       wingPitch: -call * 0.36 + pull * 0.30,
       outerSnap: call * 0.48 - pull * 0.18,
       wingAsym: call * 0.24 - pull * 0.20,
+      wheelSpin: call * 1.2 + pull * 0.9,
+      wheelFlare: call * 0.75,
       fi: f
     };
   } else if (attackId === 'A05') {
@@ -961,6 +1029,8 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       wingPitch: snap * 0.22,
       outerSnap: charge * 0.18 + snap * 0.72,
       wingAsym: charge * 0.48 - snap * 0.32,
+      wheelSpin: charge * 0.45 + snap * 2.1,
+      wheelFlare: snap * 0.85,
       fi: f
     };
   } else if (attackId === 'A06') {
@@ -996,6 +1066,8 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       wingPitch: -draw * 0.14 + thrust * 0.24,
       outerSnap: -draw * 0.24 + thrust * 0.68,
       wingAsym: draw * 0.22 - thrust * 0.18,
+      wheelSpin: draw * 0.55 + thrust * 2.4,
+      wheelFlare: thrust * 1.0,
       fi: f
     };
   } else {
@@ -1026,6 +1098,8 @@ export function applyLinaAttackPose3D(rig, attackId, fi) {
       wingSweep: -ascend * 0.18 + rebirth * 0.34,
       wingPitch: -ascend * 0.18 - rebirth * 0.24,
       outerSnap: ascend * 0.42 + rebirth * 0.92,
+      wheelSpin: ascend * 1.4 + rebirth * 2.6,
+      wheelFlare: ascend * 0.65 + rebirth * 1.1,
       fi: f
     };
   }

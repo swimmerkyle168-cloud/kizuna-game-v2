@@ -132,51 +132,79 @@ export function createIsoka3DRig() {
   bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.058], [0.5, 0.050], [1, 0.054]], 0.15, 8), ISOKA_MATS.skin, 'ISOKA_NECK'));
   buildSculptedHeadParts(bones.head, ISOKA_MATS.skin, ISOKA_MATS.eyeAmber, 'ISOKA', 0.78);
 
-  // Full sculpted crimson-magenta rear & crown hair shell (100% covers back of skull, crown & temples -> ZERO bald spot when turned!)
+  // Full unified fiery crimson-magenta pompadour coiffure (continuous sweep from nape -> temples -> elevated crown -> tall crest spikes)
   const backHairCap = makePartMesh(
-    new THREE.SphereGeometry(0.126, 12, 10, Math.PI * 0.90, Math.PI * 1.20, 0, Math.PI * 0.96),
+    new THREE.SphereGeometry(0.136, 12, 10, Math.PI * 0.86, Math.PI * 1.28, 0, Math.PI * 0.96),
     ISOKA_MATS.hairCrimson,
     'ISOKA_HAIR_BACK_CAP'
   );
-  backHairCap.scale.set(1.03, 1.16, 1.18);
-  backHairCap.position.set(0, 0.115, -0.018);
+  backHairCap.scale.set(1.12, 1.30, 1.28);
+  backHairCap.position.set(0, 0.145, -0.024);
   bones.head.add(backHairCap);
 
-  // Swept-back hairline crown dome covering the top of the skull without blocking his face or amber eyes
+  // Elevated swept-up pompadour crown volume bridging face hairline straight into rear ridge (zero step-down shelf!)
   const crownHairCap = makePartMesh(
-    new THREE.SphereGeometry(0.122, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.36),
+    new THREE.SphereGeometry(0.148, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.58),
     ISOKA_MATS.hairCrimson,
     'ISOKA_HAIR_CROWN_CAP'
   );
-  crownHairCap.scale.set(1.00, 1.12, 1.12);
-  crownHairCap.rotation.x = -0.34;
-  crownHairCap.position.set(0, 0.126, -0.032);
+  crownHairCap.scale.set(1.06, 1.48, 1.38);
+  crownHairCap.rotation.x = -0.26;
+  crownHairCap.position.set(0, 0.205, -0.032);
   bones.head.add(crownHairCap);
 
-  // Swept-back sleek fiery crimson-magenta hair spikes (sharp mature silhouette!)
-  for (let i = 0; i < 5; i++) {
-    const u = (i - 2) * 0.060;
-    const spikeGeo = new THREE.ConeGeometry(0.068 - Math.abs(i - 2) * 0.009, 0.39 - Math.abs(i - 2) * 0.035, 6);
-    spikeGeo.rotateX(-Math.PI * 0.40);
-    const sp = makePartMesh(spikeGeo, ISOKA_MATS.hairCrimson, i < 2 ? 'ISOKA_HAIR_SPIKE_R' : (i > 2 ? 'ISOKA_HAIR_SPIKE_L' : 'ISOKA_HAIR_CREST'));
-    sp.position.set(u + 0.036, 0.225 + (2 - Math.abs(i - 2)) * 0.022, -0.12);
-    sp.rotation.z = -u * 1.35 - 0.22;
-    bones.head.add(sp);
+  // Swept-up side temple locks merging cheeks/temples seamlessly upward into the raised pompadour wall
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const sideGeo = new THREE.ConeGeometry(0.064, 0.30, 6);
+    sideGeo.rotateX(-Math.PI * 0.24);
+    const sideLock = makePartMesh(sideGeo, ISOKA_MATS.hairCrimson, `ISOKA_HAIR_TEMPLE_${side}`);
+    sideLock.position.set(sgn * 0.108, 0.215, -0.025);
+    sideLock.rotation.z = -sgn * 0.42;
+    bones.head.add(sideLock);
   }
-  // Layered rear occipital & nape hair locks so back/3-quarter views read as full sleek hair all the way to the collar
+
+  // Front crest spikes (tall lifted silhouette) + mid-crown & occipital bridging spikes for one continuous flowing mane
+  for (let i = 0; i < 5; i++) {
+    const u = (i - 2) * 0.058;
+    const spikeGeo = new THREE.ConeGeometry(0.072 - Math.abs(i - 2) * 0.008, 0.40 - Math.abs(i - 2) * 0.032, 6);
+    spikeGeo.rotateX(-Math.PI * 0.19);
+    const sp = makePartMesh(spikeGeo, ISOKA_MATS.hairCrimson, i < 2 ? 'ISOKA_HAIR_SPIKE_R' : (i > 2 ? 'ISOKA_HAIR_SPIKE_L' : 'ISOKA_HAIR_CREST'));
+    sp.position.set(u + 0.022, 0.295 + (2 - Math.abs(i - 2)) * 0.026, -0.042);
+    sp.rotation.z = -u * 1.25 - 0.14;
+    bones.head.add(sp);
+
+    // Mid-crown overlapping bridge spikes sloping cleanly back off the front crest
+    const midGeo = new THREE.ConeGeometry(0.070 - Math.abs(i - 2) * 0.008, 0.36 - Math.abs(i - 2) * 0.028, 6);
+    midGeo.rotateX(-Math.PI * 0.28);
+    const midSp = makePartMesh(midGeo, ISOKA_MATS.hairCrimson, 'ISOKA_HAIR_MID_CREST');
+    midSp.position.set(u * 0.92 + 0.015, 0.258 + (2 - Math.abs(i - 2)) * 0.020, -0.105);
+    midSp.rotation.z = -u * 1.05 - 0.10;
+    bones.head.add(midSp);
+  }
+
+  // Rear occipital crest & nape taper flowing up into the mid-crown so side/back views form a single unified sweep
   for (let i = 0; i < 3; i++) {
-    const u = (i - 1) * 0.064;
-    const napeGeo = new THREE.ConeGeometry(0.056, 0.22, 6);
-    napeGeo.rotateX(Math.PI * 0.82);
+    const u = (i - 1) * 0.068;
+    const rearGeo = new THREE.ConeGeometry(0.074, 0.32, 6);
+    rearGeo.rotateX(-Math.PI * 0.38);
+    const rearSp = makePartMesh(rearGeo, ISOKA_MATS.hairCrimson, 'ISOKA_HAIR_REAR_CREST');
+    rearSp.position.set(u, 0.205, -0.155);
+    rearSp.rotation.z = -u * 0.85;
+    bones.head.add(rearSp);
+
+    const napeGeo = new THREE.ConeGeometry(0.062, 0.24, 6);
+    napeGeo.rotateX(Math.PI * 0.78);
     const napeSp = makePartMesh(napeGeo, ISOKA_MATS.hairCrimson, 'ISOKA_HAIR_NAPE_BACK');
-    napeSp.position.set(u, 0.068, -0.145);
-    napeSp.rotation.z = u * 1.1;
+    napeSp.position.set(u, 0.095, -0.152);
+    napeSp.rotation.z = u * 0.95;
     bones.head.add(napeSp);
   }
-  bones.hair_root.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.25 * (1 - v * 0.58), (v) => -0.04 - v * 0.22, (v) => 0.04 + v * 0.14, 0.27, 5, 4, 0.045),
+  const sweepBack = makePartMesh(
+    createCurvedPanelGeo((v) => 0.28 * (1 - v * 0.56), (v) => -0.02 - v * 0.24, (v) => 0.05 + v * 0.12, 0.30, 6, 4, 0.055),
     ISOKA_MATS.hairCrimson, 'ISOKA_HAIR_SWEEP_BACK'
-  ));
+  );
+  sweepBack.position.set(0, 0.09, -0.03);
+  bones.hair_root.add(sweepBack);
 
   // Lean sculpted athletic bare upper arms + fitted crimson-gold forearm cuffs & sleek gloves
   const armUp = [[0, 0.070], [0.35, 0.074], [0.85, 0.056], [1, 0.048]];
@@ -1889,104 +1917,327 @@ export function applyConductorAttackPose3D(rig, atkId, fi) {
 
 /* ============================================================================
  * 5. QUEEN VESPA, SOVEREIGN OF THE HIVE (BOSS #8 — AMBER/GOLD/CREAM/OBSIDIAN ONLY!)
- * V3 WORD-CUE SCULPT CONTRACT (Roster_reference_sheet_c13de4ce.png Row 2 Col 4):
- *   - Proportion Lock: Regal, slender, hovering 3D Royal Hornet-Wasp Empress (ZERO green/blue!).
- *   - Silhouette Cues: delicate cream-gold faceted hornet head (0.86 scale) with gleaming crown crest &
- *     curving antennae, slender banded gold-obsidian thorax pinching to a true wasp-waist petiole,
- *     dramatic 6-segment black-and-bright-gold striped curved wasp abdomen sweeping back & down (-Z)
- *     so E/W side profiles scream 3D royal hornet, razor crimson-gold stinger, and 4 large translucent
- *     cream-white veined insectoid wings fanned in true 3D dihedral spread!
+ * V4 SCULPT CONTRACT (vespa_concept.png + Thick Golden Spiral Curls + Detailed Veined Wings):
+ *   - Proportion Lock: Regal, feminine hourglass hovering 3D Royal Wasp Empress (ZERO green/blue!).
+ *   - Hair: Thick cascading golden-honey spiral curls & articulated ringlets framing face & shoulders
+ *     underneath her gleaming 3-spire royal crown and curved obsidian antennae.
+ *   - Thorax: Sculpted gold-obsidian female bust cuirass, layered chevron corset waist tapering into
+ *     her pinched wasp petiole, high regal V-collar, tiered shoulder petals & flared hip armor.
+ *   - Wings: 4 ornate translucent veined honeycomb bee wings with raised gilded costa spars,
+ *     branching dark-gold veins, geometric cell ribs, and dynamic spell-glow / dive-blade edges
+ *     choreographed to flare high on spells (A01/A04/A05) and sweep razor-back on lunges (A02/A06/A07).
  * ============================================================================ */
 const VESPA_MATS = {
-  goldLight:  { baseHex: '#fef08a', shadowHex: '#ca8a04', hiHex: '#ffffff', bank: 'gold', detailPattern: 'filigree' },
-  goldAmber:  { baseHex: '#f59e0b', shadowHex: '#92400e', hiHex: '#fef9c3', accentHex: '#ffffff', bank: 'chitin', detailPattern: 'filigree' },
-  honeyBronze:{ baseHex: '#d97706', shadowHex: '#78350f', hiHex: '#fde047', bank: 'chitin' },
-  obsidian:   { baseHex: '#382a1e', shadowHex: '#18120c', hiHex: '#745a40', bank: 'dark' },
-  wingCream:  { baseHex: '#fffbeb', shadowHex: '#d4b468', hiHex: '#ffffff', accentHex: '#fef08a', bank: 'wing', detailPattern: 'pleats' },
-  eyeCrimson: { baseHex: '#ef4444', shadowHex: '#991b1b', hiHex: '#fef08a', bank: 'glow', emissive: true },
-  stingerRed: { baseHex: '#ef4444', shadowHex: '#7f1d1d', hiHex: '#fecaca', bank: 'metal' }
+  goldLight:   { baseHex: '#fef08a', shadowHex: '#ca8a04', hiHex: '#ffffff', bank: 'gold', detailPattern: 'filigree' },
+  goldAmber:   { baseHex: '#f59e0b', shadowHex: '#92400e', hiHex: '#fef9c3', accentHex: '#ffffff', bank: 'chitin', detailPattern: 'filigree' },
+  honeyBronze: { baseHex: '#d97706', shadowHex: '#78350f', hiHex: '#fde047', bank: 'chitin' },
+  obsidian:    { baseHex: '#382a1e', shadowHex: '#18120c', hiHex: '#745a40', bank: 'dark' },
+  hairGold:    { baseHex: '#fbbf24', shadowHex: '#92400e', hiHex: '#fef9c3', accentHex: '#fffbeb', bank: 'hair', detailPattern: 'hair_waves' },
+  hairHoney:   { baseHex: '#d97706', shadowHex: '#713f12', hiHex: '#fde047', accentHex: '#fef3c7', bank: 'hair', detailPattern: 'hair_waves' },
+  wingCream:   { baseHex: '#fffbeb', shadowHex: '#d4b468', hiHex: '#ffffff', accentHex: '#fef08a', bank: 'wing', detailPattern: 'pleats' },
+  wingVein:    { baseHex: '#78350f', shadowHex: '#3b1806', hiHex: '#f59e0b', bank: 'gold', detailPattern: 'filigree' },
+  wingGlow:    { baseHex: '#fde047', shadowHex: '#d97706', hiHex: '#ffffff', bank: 'glow', emissive: true },
+  eyeCrimson:  { baseHex: '#ef4444', shadowHex: '#991b1b', hiHex: '#fef08a', bank: 'glow', emissive: true },
+  stingerRed:  { baseHex: '#ef4444', shadowHex: '#7f1d1d', hiHex: '#fecaca', bank: 'metal' }
 };
+
+function createVespaSpiralCurlGeo(length, tubeR, coilR = 0.048, turns = 2.4, phase = 0, sgn = 1, segs = 18) {
+  const pts = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const ang = t * Math.PI * 2 * turns + phase;
+    const env = Math.sin(t * Math.PI * 0.86 + 0.14) * (1 - t * 0.22);
+    pts.push(new THREE.Vector3(
+      sgn * Math.cos(ang) * coilR * env + sgn * t * coilR * 0.35,
+      -t * length,
+      Math.sin(ang) * coilR * env - t * 0.05
+    ));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  return new THREE.TubeGeometry(curve, segs, tubeR, 6, false);
+}
+
+function buildDetailedVespaWing(wingBone, prefix, isUpper, sgn, mats, outSpellGlows, outDiveBlades) {
+  // Mirror via signed X directly (keeps strictly positive unit bone/group scale & clean normals!)
+  const rawContour = isUpper
+    ? [[0, 0.02], [0.24, 0.24], [0.64, 0.42], [1.02, 0.44], [1.22, 0.26], [1.14, 0.04], [0.84, -0.10], [0.42, -0.14], [0.12, -0.08]]
+    : [[0, 0.0], [0.22, 0.06], [0.60, -0.02], [0.88, -0.16], [0.84, -0.34], [0.56, -0.40], [0.26, -0.26], [0.08, -0.10]];
+  const contour = sgn < 0 ? rawContour.slice().reverse().map(([x, y]) => [-x, y]) : rawContour;
+  const memGeo = createExtrudedGeo(contour, isUpper ? 0.016 : 0.014, 0.003);
+  const mem = makePartMesh(memGeo, isUpper ? mats.wingCream : mats.goldLight, prefix);
+  wingBone.add(mem);
+
+  // 2. Raised Gilded Leading-Edge Costa Spar (defines crisp sweeping insect wing silhouette!)
+  const costaRaw = isUpper
+    ? [[0.0, 0.02, 0.012], [0.32, 0.27, 0.014], [0.76, 0.43, 0.014], [1.18, 0.28, 0.012]]
+    : [[0.0, 0.0, 0.010], [0.30, 0.04, 0.012], [0.68, -0.05, 0.012], [0.87, -0.20, 0.010]];
+  const costaPts = costaRaw.map(([x, y, z]) => new THREE.Vector3(sgn * x, y, z));
+  const costaMesh = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(costaPts), 12, isUpper ? 0.022 : 0.017, 6, false), mats.goldAmber, `${prefix}_COSTA`);
+  wingBone.add(costaMesh);
+
+  // 3. Branching Dark-Gold Structural Bee Wing Veins (both faces so front & back views read razor-detailed!)
+  const veinDefs = isUpper
+    ? [
+        [[0.04, 0.02], [0.46, 0.20], [0.98, 0.24], [1.18, 0.14]],
+        [[0.06, 0.0],  [0.44, 0.08], [0.88, 0.06], [1.10, -0.02]],
+        [[0.08, -0.03],[0.38, -0.04],[0.76, -0.08]],
+        [[0.46, 0.20], [0.70, 0.34], [0.96, 0.38]],
+        [[0.44, 0.08], [0.68, 0.18], [0.96, 0.14]]
+      ]
+    : [
+        [[0.04, 0.0],  [0.36, -0.05], [0.76, -0.18]],
+        [[0.06, -0.04],[0.34, -0.16], [0.68, -0.32]],
+        [[0.36, -0.05],[0.58, -0.12], [0.80, -0.26]]
+      ];
+  for (let v = 0; v < veinDefs.length; v++) {
+    const pts = veinDefs[v].map(([x, y]) => new THREE.Vector3(sgn * x, y, 0.0));
+    const vGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, isUpper ? 0.013 : 0.011, 5, false);
+    const veinMesh = makePartMesh(vGeo, mats.wingVein, `${prefix}_VEIN_${v}`);
+    veinMesh.scale.set(1, 1, 1.55);
+    wingBone.add(veinMesh);
+  }
+
+  // 4. Geometric Honeycomb Cross-Cell Struts (stained-glass insect cell lattice!)
+  const cellStruts = isUpper
+    ? [
+        [[0.42, 0.28], [0.46, 0.18], [0.43, 0.06]],
+        [[0.70, 0.36], [0.72, 0.21], [0.68, 0.06], [0.60, -0.07]],
+        [[0.96, 0.38], [0.98, 0.23], [0.92, 0.04]]
+      ]
+    : [
+        [[0.34, 0.03], [0.36, -0.06], [0.34, -0.18]],
+        [[0.62, -0.04],[0.60, -0.15], [0.54, -0.29]]
+      ];
+  for (let c = 0; c < cellStruts.length; c++) {
+    const pts = cellStruts[c].map(([x, y]) => new THREE.Vector3(sgn * x, y, 0.0));
+    const cGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 6, 0.0095, 4, false);
+    const cMesh = makePartMesh(cGeo, mats.wingVein, `${prefix}_CELL_${c}`);
+    cMesh.scale.set(1, 1, 1.6);
+    wingBone.add(cMesh);
+  }
+
+  // 5. Dynamic Spell-Cast Golden Rim Halo (lights up during A01/A04/A05 summons & A03 charge!)
+  const spellRaw = isUpper
+    ? [[0.55, 0.41, 0.014], [1.04, 0.44, 0.014], [1.23, 0.25, 0.014], [1.02, -0.04, 0.014]]
+    : [[0.45, -0.02, 0.012], [0.88, -0.17, 0.012], [0.80, -0.35, 0.012]];
+  const spellPts = spellRaw.map(([x, y, z]) => new THREE.Vector3(sgn * x, y, z));
+  const spellRim = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spellPts), 10, isUpper ? 0.026 : 0.020, 5, false), mats.wingGlow, `${prefix}_SPELL_GLOW`);
+  spellRim.visible = false;
+  wingBone.add(spellRim);
+  outSpellGlows.push(spellRim);
+
+  // 6. Dynamic Dive-Blade Crimson Edge (ignites along leading costa during A02/A06/A07 stinger lunges & OHK!)
+  const diveBlade = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(costaPts), 10, isUpper ? 0.028 : 0.022, 5, false), mats.eyeCrimson, `${prefix}_DIVE_BLADE`);
+  diveBlade.visible = false;
+  wingBone.add(diveBlade);
+  outDiveBlades.push(diveBlade);
+}
 
 export function createVespa3DRig() {
   const rig = createHumanoidSkeleton({
-    pelvisY: 1.06, spineH: 0.18, chestH: 0.25, neckY: 0.26,
-    shoulderX: 0.22, shoulderY: 0.20, upperArmL: 0.30, forearmL: 0.28,
-    hipX: 0.11, thighL: 0.36, calfL: 0.34
+    pelvisY: 1.06, spineH: 0.19, chestH: 0.26, neckY: 0.26,
+    shoulderX: 0.23, shoulderY: 0.21, upperArmL: 0.30, forearmL: 0.28,
+    hipX: 0.125, thighL: 0.36, calfL: 0.34
   });
   const { bones, addBone, addSocket } = rig;
 
-  // Slender pinched wasp-waist petiole (connects thorax -> striped abdomen cleanly!)
+  // 1. HOURGLASS FEMININE CORSET WAIST & PINCHED OBSIDIAN PETIOLE
   const petiole = makePartMesh(
-    createUpwardLatheGeo([[0, 0.088], [0.45, 0.068], [1, 0.128]], 0.24, 12, 1.0, 0.96),
+    createUpwardLatheGeo([[0, 0.105], [0.42, 0.078], [0.78, 0.105], [1, 0.145]], 0.25, 14, 1.08, 0.88),
     VESPA_MATS.obsidian, 'VESPA_PETIOLE_WAIST'
   );
-  petiole.position.set(0, -0.05, -0.02);
+  petiole.position.set(0, -0.05, -0.01);
   bones.spine.add(petiole);
 
-  // Sculpted armored golden-obsidian oval wasp thorax
-  const thorax = makePartMesh(
-    createUpwardLatheGeo([[0, 0.14], [0.35, 0.21], [0.74, 0.23], [1, 0.13]], 0.35, 14, 1.10, 1.12),
-    VESPA_MATS.goldAmber, 'VESPA_THORAX_CORE'
-  );
-  thorax.position.set(0, -0.02, 0.03);
-  bones.chest.add(thorax);
-
-  for (let i = 0; i < 2; i++) {
-    const band = makePartMesh(new THREE.TorusGeometry(0.205, 0.026, 6, 14), VESPA_MATS.obsidian, `VESPA_THORAX_BAND_${i}`);
-    band.rotation.x = Math.PI * 0.5;
-    band.position.set(0, 0.09 + i * 0.12, 0.03);
-    bones.chest.add(band);
+  // Sculpted V-Chevron Golden Corset Abdomen Ribs (matching vespa_concept.png hourglass armor!)
+  for (let r = 0; r < 3; r++) {
+    const rw = 0.095 + r * 0.022;
+    const corsetRib = makePartMesh(
+      createExtrudedGeo([[-rw, 0.032], [0, -0.015], [rw, 0.032], [rw * 0.84, -0.028], [0, -0.064], [-rw * 0.84, -0.028]], 0.055, 0.008),
+      r === 1 ? VESPA_MATS.goldLight : VESPA_MATS.goldAmber, `VESPA_CORSET_RIB_${r}`
+    );
+    corsetRib.position.set(0, 0.015 + r * 0.064, 0.088 + r * 0.010);
+    bones.spine.add(corsetRib);
   }
 
-  // Delicate Royal Hornet Head (0.86 scale) + Glowing Crimson Compound Eyes + Crown Crest & Antennae
-  bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.062], [1, 0.054]], 0.10, 8), VESPA_MATS.obsidian, 'VESPA_NECK_CHITIN'));
+  // Flared Royal Gold-Obsidian Hip Armor Plates framing feminine hips cleanly over thighs!
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const hipPlate = makePartMesh(
+      createExtrudedGeo([[0, 0.04], [sgn * 0.16, 0.02], [sgn * 0.20, -0.14], [sgn * 0.06, -0.20], [0, -0.10]], 0.065, 0.010),
+      VESPA_MATS.goldAmber, `VESPA_HIP_PLATE_${side}`
+    );
+    hipPlate.position.set(sgn * 0.06, 0.02, 0.04);
+    hipPlate.rotation.y = -sgn * 0.42;
+    hipPlate.rotation.z = -sgn * 0.14;
+    bones.pelvis.add(hipPlate);
+  }
+
+  // 2. SCULPTED FEMALE GOLD-OBSIDIAN BUST CUIRASS & REGAL HIGH V-COLLAR
+  const thorax = makePartMesh(
+    createUpwardLatheGeo([[0, 0.122], [0.30, 0.162], [0.68, 0.195], [1, 0.125]], 0.34, 14, 1.12, 0.92),
+    VESPA_MATS.obsidian, 'VESPA_THORAX_CORE'
+  );
+  thorax.position.set(0, -0.02, 0.02);
+  bones.chest.add(thorax);
+
+  // Paired Sculpted Female Bust Cuirass Plates + Golden Filigree Underbust Trim + Sternum Jewel!
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const bustCup = makePartMesh(
+      new THREE.SphereGeometry(0.118, 12, 10),
+      VESPA_MATS.goldAmber, `VESPA_FEMALE_BUST_${side}`
+    );
+    bustCup.scale.set(1.06, 0.94, 1.08);
+    bustCup.position.set(sgn * 0.095, 0.162, 0.142);
+    bones.chest.add(bustCup);
+
+    const bustHi = makePartMesh(
+      new THREE.TorusGeometry(0.094, 0.018, 6, 12, Math.PI * 1.15),
+      VESPA_MATS.goldLight, `VESPA_BUST_FILIGREE_${side}`
+    );
+    bustHi.position.set(sgn * 0.095, 0.146, 0.172);
+    bustHi.rotation.set(0.32, sgn * 0.25, Math.PI + sgn * 0.18);
+    bones.chest.add(bustHi);
+
+    // Tiered Sleek Royal Shoulder Petals + Subtle Upward Collar Spike (matching concept art!)
+    const shldrPetal = makePartMesh(
+      createExtrudedGeo([[0, 0.06], [sgn * 0.16, 0.08], [sgn * 0.21, -0.03], [sgn * 0.09, -0.08], [0, -0.04]], 0.14, 0.012),
+      VESPA_MATS.goldAmber, `VESPA_SHLDR_PETAL_${side}`
+    );
+    shldrPetal.position.set(sgn * 0.14, 0.23, 0.01);
+    shldrPetal.rotation.z = sgn * 0.16;
+    bones.chest.add(shldrPetal);
+
+    const collarSpike = makePartMesh(new THREE.ConeGeometry(0.028, 0.15, 5), VESPA_MATS.goldLight, `VESPA_COLLAR_SPIKE_${side}`);
+    collarSpike.position.set(sgn * 0.19, 0.34, -0.02);
+    collarSpike.rotation.z = -sgn * 0.24;
+    bones.chest.add(collarSpike);
+  }
+
+  // Center Royal Sternum Crest & Obsidian-Gold Collar Gorget
+  const sternumGem = makePartMesh(new THREE.OctahedronGeometry(0.042, 0), VESPA_MATS.goldLight, 'VESPA_STERNUM_GEM');
+  sternumGem.scale.set(0.85, 1.35, 0.65);
+  sternumGem.position.set(0, 0.215, 0.215);
+  bones.chest.add(sternumGem);
+
+  const collarRim = makePartMesh(
+    new THREE.CylinderGeometry(0.145, 0.125, 0.085, 10, 1, true, Math.PI * 0.18, Math.PI * 1.64),
+    VESPA_MATS.obsidian, 'VESPA_THORAX_BAND_0'
+  );
+  collarRim.position.set(0, 0.295, 0.01);
+  bones.chest.add(collarRim);
+
+  const waistTrim = makePartMesh(new THREE.TorusGeometry(0.152, 0.020, 6, 14), VESPA_MATS.goldLight, 'VESPA_THORAX_BAND_1');
+  waistTrim.rotation.x = Math.PI * 0.5;
+  waistTrim.scale.set(1.06, 0.90, 1.0);
+  waistTrim.position.set(0, 0.045, 0.02);
+  bones.chest.add(waistTrim);
+
+  // 3. ROYAL HORNET HEAD + THICK CASCADING GOLDEN-HONEY SPIRAL CURLY HAIR + CROWN & ANTENNAE!
+  bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.058], [1, 0.050]], 0.10, 8), VESPA_MATS.obsidian, 'VESPA_NECK_CHITIN'));
   buildSculptedHeadParts(bones.head, VESPA_MATS.goldLight, VESPA_MATS.eyeCrimson, 'VESPA', 0.86);
 
+  // Lush Voluminous Golden-Honey Curly Crown Cap sitting cleanly beneath her 3-spire royal crown!
+  const hairCrownCap = makePartMesh(new THREE.SphereGeometry(0.178, 12, 10), VESPA_MATS.hairGold, 'VESPA_HAIR_CROWN_CAP');
+  hairCrownCap.scale.set(1.16, 1.06, 1.18);
+  hairCrownCap.position.set(0, 0.16, -0.035);
+  bones.head.add(hairCrownCap);
+
+  // Fluffy Side Curly Volume Puffs framing both sides of her royal face
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const bangWave = makePartMesh(new THREE.SphereGeometry(0.095, 8, 6), VESPA_MATS.hairGold, `VESPA_HAIR_BANG_${side}`);
+    bangWave.scale.set(1.08, 1.15, 0.92);
+    bangWave.position.set(sgn * 0.13, 0.21, 0.06);
+    bones.head.add(bangWave);
+
+    // Thick Front-Framing Spiral Corkscrew Ringlets cascading over her shoulders!
+    const frontCurl = makePartMesh(
+      createVespaSpiralCurlGeo(0.46, 0.042, 0.044, 2.8, sgn > 0 ? 0.3 : 1.9, sgn, 18),
+      VESPA_MATS.hairGold, `VESPA_HAIR_CURL_FRONT_${side}`
+    );
+    frontCurl.position.set(sgn * 0.155, 0.14, 0.055);
+    frontCurl.rotation.set(-0.08, 0, sgn * 0.20);
+    bones.head.add(frontCurl);
+
+    const cheekCurl = makePartMesh(
+      createVespaSpiralCurlGeo(0.56, 0.046, 0.052, 3.0, sgn > 0 ? 1.2 : 2.8, sgn, 18),
+      VESPA_MATS.hairHoney, `VESPA_HAIR_CURL_SHOULDER_${side}`
+    );
+    cheekCurl.position.set(sgn * 0.19, 0.11, -0.02);
+    cheekCurl.rotation.set(0.08, 0, sgn * 0.28);
+    bones.head.add(cheekCurl);
+  }
+
+  // Articulated Thick Back Cascade of Golden-Honey Spiral Curls (`hair_root -> hair_mid -> hair_tip`)!
+  const backCurlSpecs = [
+    { x:  0.00, y: 0.04, z: -0.04, len: 0.68, r: 0.056, coil: 0.058, turns: 3.1, ph: 0.2, sgn:  1, mat: VESPA_MATS.hairGold },
+    { x:  0.09, y: 0.03, z: -0.03, len: 0.66, r: 0.052, coil: 0.054, turns: 3.0, ph: 1.4, sgn:  1, mat: VESPA_MATS.hairHoney },
+    { x: -0.09, y: 0.03, z: -0.03, len: 0.66, r: 0.052, coil: 0.054, turns: 3.0, ph: 2.6, sgn: -1, mat: VESPA_MATS.hairHoney },
+    { x:  0.17, y: 0.01, z: -0.01, len: 0.60, r: 0.048, coil: 0.052, turns: 2.9, ph: 0.9, sgn:  1, mat: VESPA_MATS.hairGold },
+    { x: -0.17, y: 0.01, z: -0.01, len: 0.60, r: 0.048, coil: 0.052, turns: 2.9, ph: 3.1, sgn: -1, mat: VESPA_MATS.hairGold },
+    { x:  0.23, y: -0.02, z: 0.01, len: 0.52, r: 0.044, coil: 0.048, turns: 2.7, ph: 2.1, sgn:  1, mat: VESPA_MATS.hairHoney },
+    { x: -0.23, y: -0.02, z: 0.01, len: 0.52, r: 0.044, coil: 0.048, turns: 2.7, ph: 4.0, sgn: -1, mat: VESPA_MATS.hairHoney }
+  ];
+  for (let i = 0; i < backCurlSpecs.length; i++) {
+    const c = backCurlSpecs[i];
+    const curl = makePartMesh(
+      createVespaSpiralCurlGeo(c.len, c.r, c.coil, c.turns, c.ph, c.sgn, 18),
+      c.mat, `VESPA_HAIR_CASCADE_${i}`
+    );
+    curl.position.set(c.x, c.y, c.z);
+    curl.rotation.set(0.18, 0, c.sgn * Math.abs(c.x) * 0.72);
+    bones.hair_root.add(curl);
+  }
+  // Lower cascading spiral ringlets on hair_mid & hair_tip for dynamic spell-billow & dash flow!
+  for (let i = -1; i <= 1; i++) {
+    const midCurl = makePartMesh(
+      createVespaSpiralCurlGeo(0.36, 0.044, 0.048, 2.2, i * 1.3 + 0.6, i >= 0 ? 1 : -1, 14),
+      i === 0 ? VESPA_MATS.hairGold : VESPA_MATS.hairHoney, `VESPA_HAIR_MID_CURL_${i + 1}`
+    );
+    midCurl.position.set(i * 0.12, -0.02, -0.04);
+    bones.hair_mid.add(midCurl);
+  }
+
+  // Sweeping Obsidian Antennae & Gleaming 3-Spire Royal Hive Crown nested atop her curly hair!
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
     const antCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(sgn * 0.05, 0.22, 0.06),
-      new THREE.Vector3(sgn * 0.14, 0.38, 0.14),
-      new THREE.Vector3(sgn * 0.26, 0.42, 0.06)
+      new THREE.Vector3(sgn * 0.05, 0.24, 0.07),
+      new THREE.Vector3(sgn * 0.15, 0.40, 0.15),
+      new THREE.Vector3(sgn * 0.27, 0.44, 0.06)
     ]);
     bones.head.add(makePartMesh(new THREE.TubeGeometry(antCurve, 8, 0.018, 5, false), VESPA_MATS.obsidian, `VESPA_ANTENNA_${side}`));
-    const horn = makePartMesh(new THREE.ConeGeometry(0.040, 0.22, 6), VESPA_MATS.goldAmber, `VESPA_CROWN_HORN_${side}`);
-    horn.position.set(sgn * 0.088, 0.29, -0.01);
+    const horn = makePartMesh(new THREE.ConeGeometry(0.042, 0.24, 6), VESPA_MATS.goldAmber, `VESPA_CROWN_HORN_${side}`);
+    horn.position.set(sgn * 0.095, 0.33, 0.0);
     horn.rotation.z = -sgn * 0.30;
     bones.head.add(horn);
   }
-  const crownApex = makePartMesh(new THREE.ConeGeometry(0.052, 0.26, 6), VESPA_MATS.goldLight, 'VESPA_CROWN_CENTER');
-  crownApex.position.set(0, 0.33, 0.02);
+  const crownApex = makePartMesh(new THREE.ConeGeometry(0.054, 0.28, 6), VESPA_MATS.goldLight, 'VESPA_CROWN_CENTER');
+  crownApex.position.set(0, 0.37, 0.03);
   bones.head.add(crownApex);
 
-  // 4 LARGE SWEEPING IRIDESCENT CREAM-GOLD VEINED WINGS (true 3D dihedral spread for dramatic side profiles!)
-  const upperWingGeo = createExtrudedGeo([
-    [0, 0], [0.36, 0.30], [0.88, 0.40], [1.04, 0.22], [0.82, -0.06], [0.28, -0.10]
-  ], 0.024, 0.005);
-  const lowerWingGeo = createExtrudedGeo([
-    [0, 0], [0.28, 0.04], [0.74, -0.10], [0.80, -0.28], [0.48, -0.36], [0.16, -0.18]
-  ], 0.022, 0.004);
+  // 4. FOUR ORNATE VEINED HONEYCOMB BEE WINGS (with Dynamic Spell-Glow & Crimson Dive-Blade Overlays!)
+  const wingSpellGlows = [];
+  const wingDiveBlades = [];
 
-  const wing_UL = addBone('wing_UL', bones.chest, 0.13, 0.23, -0.12);
-  wing_UL.add(makePartMesh(upperWingGeo, VESPA_MATS.wingCream, 'VESPA_WING_UPPER_L'));
-  wing_UL.rotation.set(0.20, -0.58, 0.12);
+  const wing_UL = addBone('wing_UL', bones.chest, 0.14, 0.23, -0.14);
+  buildDetailedVespaWing(wing_UL, 'VESPA_WING_UPPER_L', true, 1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
+  wing_UL.rotation.set(0.14, 0.44, 0.20);
 
-  const wing_UR = addBone('wing_UR', bones.chest, -0.13, 0.23, -0.12);
-  const uWingR = makePartMesh(upperWingGeo.clone(), VESPA_MATS.wingCream, 'VESPA_WING_UPPER_R');
-  uWingR.scale.x = -1;
-  wing_UR.add(uWingR);
-  wing_UR.rotation.set(0.20, 0.58, -0.12);
+  const wing_UR = addBone('wing_UR', bones.chest, -0.14, 0.23, -0.14);
+  buildDetailedVespaWing(wing_UR, 'VESPA_WING_UPPER_R', true, -1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
+  wing_UR.rotation.set(0.14, -0.44, -0.20);
 
-  const wing_LL = addBone('wing_LL', bones.chest, 0.12, 0.11, -0.14);
-  wing_LL.add(makePartMesh(lowerWingGeo, VESPA_MATS.goldLight, 'VESPA_WING_LOWER_L'));
-  wing_LL.rotation.set(0.12, -0.50, -0.10);
+  const wing_LL = addBone('wing_LL', bones.chest, 0.13, 0.11, -0.15);
+  buildDetailedVespaWing(wing_LL, 'VESPA_WING_LOWER_L', false, 1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
+  wing_LL.rotation.set(0.10, 0.38, -0.12);
 
-  const wing_LR = addBone('wing_LR', bones.chest, -0.12, 0.11, -0.14);
-  const lWingR = makePartMesh(lowerWingGeo.clone(), VESPA_MATS.goldLight, 'VESPA_WING_LOWER_R');
-  lWingR.scale.x = -1;
-  wing_LR.add(lWingR);
-  wing_LR.rotation.set(0.12, 0.50, 0.10);
+  const wing_LR = addBone('wing_LR', bones.chest, -0.13, 0.11, -0.15);
+  buildDetailedVespaWing(wing_LR, 'VESPA_WING_LOWER_R', false, -1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
+  wing_LR.rotation.set(0.10, -0.38, 0.12);
 
-  // BOLDLY BANDED 6-SEGMENT GOLD & OBSIDIAN 3D CURVED WASP ABDOMEN (deep Z curve for unmistakable side form!)
+  rig.wingSpellGlows = wingSpellGlows;
+  rig.wingDiveBlades = wingDiveBlades;
+
+  // 5. BOLDLY BANDED 6-SEGMENT GOLD & OBSIDIAN 3D CURVED WASP ABDOMEN + RETRACTABLE CRIMSON STINGER
   const abdomen = addBone('abdomen', bones.pelvis, 0, 0.04, -0.10);
   const segSpecs = [
     { y: -0.06, z: -0.10, r: 0.19, mat: VESPA_MATS.goldLight, id: 'VESPA_ABD_SEG_1' },
@@ -2003,7 +2254,6 @@ export function createVespa3DRig() {
     abdomen.add(seg);
   }
 
-  // Retractable Razor Crimson-Gold Royal Stinger emerging from abdomen tip!
   const stinger = addBone('stinger', abdomen, 0, -0.84, -0.08);
   const stingerGeo = new THREE.ConeGeometry(0.050, 0.46, 6);
   stingerGeo.rotateX(Math.PI * 0.74);
@@ -2011,9 +2261,9 @@ export function createVespa3DRig() {
   stingerMesh.position.set(0, -0.08, 0.14);
   stinger.add(stingerMesh);
 
-  // Slender Golden Chitin Arms & Hovering Insectoid Legs
-  const cArmUp = [[0, 0.056], [0.5, 0.052], [1, 0.042]];
-  const cArmLo = [[0, 0.048], [0.45, 0.058], [1, 0.036]];
+  // 6. SLENDER GOLDEN CHITIN ARMS & HOVERING INSECTOID LEGS
+  const cArmUp = [[0, 0.054], [0.5, 0.048], [1, 0.040]];
+  const cArmLo = [[0, 0.046], [0.45, 0.056], [1, 0.036]];
   for (const [side, ua, fa, ha] of [
     ['R', bones.upper_arm_R, bones.forearm_R, bones.hand_R],
     ['L', bones.upper_arm_L, bones.forearm_L, bones.hand_L]
@@ -2025,7 +2275,7 @@ export function createVespa3DRig() {
     claw.position.set(0, -0.055, 0.04);
     ha.add(claw);
   }
-  const legUp = [[0, 0.062], [0.5, 0.054], [1, 0.042]];
+  const legUp = [[0, 0.064], [0.5, 0.056], [1, 0.042]];
   const legLo = [[0, 0.046], [0.5, 0.038], [1, 0.026]];
   for (const [side, th, ca] of [['R', bones.thigh_R, bones.calf_R], ['L', bones.thigh_L, bones.calf_L]]) {
     th.add(makePartMesh(createTaperedLimbGeo(legUp, 0.36, 8), VESPA_MATS.obsidian, `VESPA_LEG_UP_${side}`));
@@ -2034,14 +2284,16 @@ export function createVespa3DRig() {
 
   addSocket('STINGER_TIP', stinger, 0, -0.22, 0.30);
   addSocket('COMMAND_CLAW', bones.hand_R, 0, -0.10, 0.11);
-  addSocket('CROWN_APEX', bones.head, 0, 0.44, 0.02);
+  addSocket('CROWN_APEX', bones.head, 0, 0.48, 0.03);
   addSocket('ABDOMEN_SAC', abdomen, 0, -0.38, -0.28);
+  addSocket('WING_TIP_L', wing_UL, 1.18, 0.26, 0.01);
+  addSocket('WING_TIP_R', wing_UR, -1.18, 0.26, 0.01);
 
   // Regal Hovering Wasp Monarch Stance
   bones.pelvis.position.y = 1.12;
-  bones.upper_arm_R.rotation.set(-0.62, 0.14, -0.38);
+  bones.upper_arm_R.rotation.set(-0.62, 0.14, -0.40);
   bones.forearm_R.rotation.set(-0.78, 0, 0);
-  bones.upper_arm_L.rotation.set(-0.52, -0.14, 0.38);
+  bones.upper_arm_L.rotation.set(-0.52, -0.14, 0.40);
   bones.forearm_L.rotation.set(-0.72, 0, 0);
   bones.thigh_R.rotation.set(-0.30, 0, -0.16);
   bones.calf_R.rotation.set(0.64, 0, 0);
@@ -2054,32 +2306,132 @@ export function createVespa3DRig() {
 
 export function applyVespaAttackPose3D(rig, atkId, fi) {
   const f = Math.max(0, Math.min(15, Math.round(fi)));
-  const flap = Math.sin(f * 1.8) * 0.38;
+  const buzz = Math.sin(f * 2.1) * 0.28;
+  const setWingOverlays = (spellOn, diveOn) => {
+    if (Array.isArray(rig.wingSpellGlows)) rig.wingSpellGlows.forEach((m) => { m.visible = spellOn; });
+    if (Array.isArray(rig.wingDiveBlades)) rig.wingDiveBlades.forEach((m) => { m.visible = diveOn; });
+  };
+  setWingOverlays(false, false);
+
   let p = {};
   if (atkId === 'A01') {
+    // A01 Slinky Helix Hornets (SPELL SUMMON): Wings flare HIGH & WIDE in a glowing monarch halo humming rapidly!
     const cmd = [0, 0.35, 0.72, 0.96, 1.0, 0.95, 0.88, 0.78, 0.60, 0.40, 0.22, 0.08, 0, 0, 0, 0][f];
-    p = { liftY: cmd * 0.14, spinePitch: -cmd * 0.18, armRFwd: cmd * 1.45, armROut: cmd * 0.48, armLFwd: cmd * 0.65, armLOut: cmd * 0.52, wingFlap: flap + cmd * 0.28, abdomenCurl: -cmd * 0.18 };
+    setWingOverlays(f >= 2 && f <= 11, false);
+    p = {
+      liftY: cmd * 0.16,
+      spinePitch: -cmd * 0.20,
+      armRFwd: cmd * 1.48, armROut: cmd * 0.50,
+      armLFwd: cmd * 0.68, armLOut: cmd * 0.56,
+      wingFlap: buzz * 1.15 + cmd * 0.36,
+      wingLift: cmd * 0.44 + Math.sin(f * 1.6) * 0.08 * cmd,
+      wingPitch: -cmd * 0.20,
+      hairFlow: -cmd * 0.45,
+      abdomenCurl: -cmd * 0.18
+    };
   } else if (atkId === 'A02') {
+    // A02 Barbed Stinger Lunge (PHYSICAL DASH): Coil wings wide -> SWEEP WINGS RAZOR-BACK INTO DIVE BLADES!
     const w = [0, 0.35, 0.72, 0.95, 1.0, 0.88, -0.94, -1.0, -0.92, -0.72, -0.45, -0.22, -0.06, 0, 0, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
-    p = { lungeZ: -c * 0.22 + s * 0.46, liftY: c * 0.14 - s * 0.06, spinePitch: -c * 0.24 + s * 0.48, armRFwd: -c * 0.25 + s * 0.85, armROut: s * 0.48, armLFwd: -c * 0.25 + s * 0.85, armLOut: s * 0.48, wingFlap: flap * 1.4 - s * 0.35, abdomenCurl: -c * 0.32 + s * 0.88, stingerThrust: s * 0.36, stingerPitch: s * 0.42 };
+    setWingOverlays(c > 0.45, s > 0.35);
+    p = {
+      lungeZ: -c * 0.22 + s * 0.48,
+      liftY: c * 0.16 - s * 0.08,
+      spinePitch: -c * 0.24 + s * 0.52,
+      armRFwd: -c * 0.25 + s * 0.88, armROut: s * 0.48,
+      armLFwd: -c * 0.25 + s * 0.88, armLOut: s * 0.48,
+      wingFlap: c * 0.42 - s * 0.74 + buzz * 0.35,
+      wingLift: c * 0.38 - s * 0.30,
+      wingPitch: -c * 0.16 + s * 0.44,
+      hairFlow: s * 0.95 - c * 0.30,
+      abdomenCurl: -c * 0.32 + s * 0.90,
+      stingerThrust: s * 0.38, stingerPitch: s * 0.44
+    };
   } else if (atkId === 'A03') {
+    // A03 Linear Barbed Stinger Shot: Flare wings wide to compress chitin hover -> sharp back-kick recoil on fire!
     const snap = [0, 0.30, 0.68, 0.96, 1.0, 0.80, -0.92, -1.0, -0.82, -0.52, -0.24, -0.08, 0, 0, 0, 0][f];
     const c = Math.max(0, snap), s = Math.max(0, -snap);
-    p = { lungeZ: -c * 0.14 + s * 0.22, spinePitch: -c * 0.28 + s * 0.32, armRFwd: c * 0.42 - s * 0.30, armROut: 0.45, armLFwd: c * 0.42 - s * 0.30, armLOut: 0.45, wingFlap: flap, abdomenCurl: -c * 0.42 + s * 0.95, stingerThrust: s * 0.28 };
+    setWingOverlays(f >= 2 && f <= 9, s > 0.5);
+    p = {
+      lungeZ: -c * 0.14 + s * 0.24,
+      spinePitch: -c * 0.28 + s * 0.34,
+      armRFwd: c * 0.42 - s * 0.30, armROut: 0.45 + c * 0.28,
+      armLFwd: c * 0.42 - s * 0.30, armLOut: 0.45 + c * 0.28,
+      wingFlap: c * 0.44 - s * 0.62 + buzz * 0.4,
+      wingLift: c * 0.34 - s * 0.22,
+      wingPitch: -c * 0.15 + s * 0.30,
+      hairFlow: s * 0.68 - c * 0.25,
+      abdomenCurl: -c * 0.42 + s * 0.95,
+      stingerThrust: s * 0.30
+    };
   } else if (atkId === 'A04') {
+    // A04 3 Side-Turret Hornets (ROYAL SUMMON): Towering wide monarch halo spread with shimmering golden veins!
     const fl = [0, 0.35, 0.72, 0.96, 1.0, 1.0, 0.95, 0.85, 0.68, 0.45, 0.24, 0.08, 0, 0, 0, 0][f];
-    p = { liftY: fl * 0.18, spinePitch: -fl * 0.14, armRFwd: fl * 0.45, armROut: fl * 1.15, armLFwd: fl * 0.45, armLOut: fl * 1.15, wingFlap: flap + fl * 0.48, abdomenCurl: fl * 0.22 };
+    setWingOverlays(f >= 2 && f <= 12, false);
+    p = {
+      liftY: fl * 0.20,
+      spinePitch: -fl * 0.16,
+      armRFwd: fl * 0.48, armROut: fl * 1.18,
+      armLFwd: fl * 0.48, armLOut: fl * 1.18,
+      wingFlap: buzz * 0.80 + fl * 0.44,
+      wingLift: fl * 0.54 + Math.cos(f * 1.5) * 0.08 * fl,
+      wingPitch: -fl * 0.24,
+      hairFlow: -fl * 0.55,
+      abdomenCurl: fl * 0.22
+    };
   } else if (atkId === 'A05') {
-    const sync = Math.sin((f - 1) * 0.85) * (f >= 1 && f <= 13 ? 1 : 0);
-    p = { lungeZ: Math.max(0, sync) * 0.24, liftY: sync * 0.12, spinePitch: Math.max(0, sync) * 0.30, armRFwd: 0.65 + sync * 0.55, armLFwd: 0.65 + sync * 0.55, wingFlap: flap * 1.3, abdomenCurl: 0.45 + sync * 0.42 };
+    // A05 Worker Bee Sync Volley (HYBRID COMMAND): Rhythmic synchronized monarch wing-beats driving volley!
+    const active = (f >= 1 && f <= 13) ? 1 : 0;
+    const sync = Math.sin((f - 1) * 0.85) * active;
+    setWingOverlays(f >= 2 && f <= 12, sync > 0.55);
+    p = {
+      lungeZ: Math.max(0, sync) * 0.24,
+      liftY: sync * 0.14 + active * 0.06,
+      spinePitch: Math.max(0, sync) * 0.30,
+      armRFwd: 0.68 + sync * 0.58, armROut: 0.32 + Math.abs(sync) * 0.28,
+      armLFwd: 0.68 + sync * 0.58, armLOut: 0.32 + Math.abs(sync) * 0.28,
+      wingFlap: sync * 0.56 + buzz * 0.7,
+      wingLift: active * 0.34 + sync * 0.24,
+      wingPitch: sync * 0.26,
+      hairFlow: sync * 0.55,
+      abdomenCurl: 0.45 + sync * 0.42
+    };
   } else if (atkId === 'A06') {
-    const dart = ((f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12)) ? 1.0 : -0.35;
-    p = { lungeZ: dart * 0.42, spinePitch: dart * 0.46, armRFwd: dart * 0.85, armROut: 0.55, armLFwd: dart * 0.85, armLOut: 0.55, wingFlap: -dart * 0.45 + flap, abdomenCurl: dart * 0.86, stingerThrust: Math.max(0, dart) * 0.32 };
+    // A06 Triple Stinger Dash Lunge: Snap wings wide between thrusts -> sweep razor-back on every single dash!
+    const isDash = (f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12);
+    const dart = isDash ? 1.0 : -0.45;
+    setWingOverlays(!isDash && f >= 1 && f <= 13, isDash);
+    p = {
+      lungeZ: dart * 0.44,
+      liftY: isDash ? -0.05 : 0.14,
+      spinePitch: dart * 0.48,
+      armRFwd: dart * 0.88, armROut: 0.55,
+      armLFwd: dart * 0.88, armLOut: 0.55,
+      wingFlap: isDash ? (-0.76 + buzz * 0.25) : (0.42 + buzz * 0.5),
+      wingLift: isDash ? -0.30 : 0.40,
+      wingPitch: isDash ? 0.46 : -0.18,
+      hairFlow: isDash ? 0.92 : -0.32,
+      abdomenCurl: dart * 0.88,
+      stingerThrust: Math.max(0, dart) * 0.34
+    };
   } else {
+    // A07 Red Royal Stinger Charge (OHK): Towering crimson-gold wing halo on windup -> razor jet-sweep on charge!
     const coil = [0, 0.25, 0.52, 0.78, 0.94, 1.0, 1.0, 1.0, 0.92, 0.35, 0, 0, 0, 0, 0, 0][f];
-    const chg = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.72, 1.0, 1.0, 0.85, 0.52, 0.22, 0][f];
-    p = { lungeZ: -coil * 0.24 + chg * 0.56, liftY: coil * 0.22 - chg * 0.08, spinePitch: -coil * 0.32 + chg * 0.62, armRFwd: -coil * 0.32 + chg * 1.15, armROut: coil * 0.72 - chg * 0.25, armLFwd: -coil * 0.32 + chg * 1.15, armLOut: coil * 0.72 - chg * 0.25, wingFlap: coil * 0.52 - chg * 0.62 + flap, abdomenCurl: -coil * 0.42 + chg * 1.05, stingerThrust: chg * 0.46, stingerPitch: chg * 0.48 };
+    const chg  = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.72, 1.0, 1.0, 0.85, 0.52, 0.22, 0][f];
+    setWingOverlays(coil > 0.35, f >= 5 && f <= 13);
+    p = {
+      lungeZ: -coil * 0.24 + chg * 0.58,
+      liftY: coil * 0.24 - chg * 0.10,
+      spinePitch: -coil * 0.32 + chg * 0.64,
+      armRFwd: -coil * 0.32 + chg * 1.18, armROut: coil * 0.76 - chg * 0.26,
+      armLFwd: -coil * 0.32 + chg * 1.18, armLOut: coil * 0.76 - chg * 0.26,
+      wingFlap: coil * 0.44 - chg * 0.84 + buzz * 0.3,
+      wingLift: coil * 0.58 - chg * 0.34,
+      wingPitch: -coil * 0.24 + chg * 0.52,
+      hairFlow: chg * 1.10 - coil * 0.45,
+      abdomenCurl: -coil * 0.42 + chg * 1.05,
+      stingerThrust: chg * 0.48, stingerPitch: chg * 0.50
+    };
   }
   applyAnatomicalPose(rig, p);
 }
@@ -2089,5 +2441,5 @@ export const BATCH1_3D_REGISTRY = {
   ronin:      { createRig: createRonin3DRig,      applyPose: applyRoninAttackPose3D,      camSpec: { target: [0.0, 1.22, 0.0], halfHeight: 1.38, elevationDeg: 13 }, atkTargetY: 1.32, ohkCrimsonFrames: [] },
   brinebeard: { createRig: createBrinebeard3DRig, applyPose: applyBrinebeardAttackPose3D, camSpec: { target: [0.0, 1.21, 0.0], halfHeight: 1.42, elevationDeg: 13 }, atkTargetY: 1.36, ohkCrimsonFrames: [] },
   conductor:  { createRig: createConductor3DRig,  applyPose: applyConductorAttackPose3D,  camSpec: { target: [0.0, 1.20, 0.0], halfHeight: 1.38, elevationDeg: 13 }, atkTargetY: 1.34, ohkCrimsonFrames: [] },
-  vespa:      { createRig: createVespa3DRig,      applyPose: applyVespaAttackPose3D,      camSpec: { target: [0.0, 1.12, 0.0], halfHeight: 1.36, elevationDeg: 14 }, atkTargetY: 1.22, ohkCrimsonFrames: [6, 7, 8, 9, 10, 11, 12] }
+  vespa:      { createRig: createVespa3DRig,      applyPose: applyVespaAttackPose3D,      camSpec: { target: [0.0, 1.20, 0.0], halfHeight: 1.52, elevationDeg: 14 }, atkTargetY: 1.22, ohkCrimsonFrames: [6, 7, 8, 9, 10, 11, 12] }
 };

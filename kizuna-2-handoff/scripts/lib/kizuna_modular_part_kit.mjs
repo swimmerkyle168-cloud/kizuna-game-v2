@@ -49,6 +49,12 @@ import {
   drawModularAmbientFloorGlow2D,
   drawModularCharacterFx2D
 } from './kizuna_modular_fx_2d.mjs?v=FORGE_V3_6';
+import {
+  CANONICAL_BOSS_META,
+  CANONICAL_SLOT_PARTS,
+  isCanonicalPartId,
+  attachCanonicalPartToRig
+} from './kizuna_canonical_boss_adapter.mjs?v=FORGE_V5_0';
 
 export {
   ENERGY_TYPES,
@@ -61,10 +67,34 @@ export {
   DEFAULT_ENERGY_TETHER,
   DEFAULT_BODY_OVERLAY,
   DEFAULT_ASCII_STYLE,
+  CANONICAL_BOSS_META,
   resolveEnergyPalette,
   applyAsciiStyleToPacked,
   drawModularAmbientFloorGlow2D,
   drawModularCharacterFx2D
+};
+
+export const DEFAULT_JOINT_POSE = {
+  spinePitch: 0.0,
+  spineYaw: 0.0,
+  chestPitch: 0.0,
+  neckPitch: 0.0,
+  headPitch: 0.0,
+  headYaw: 0.0,
+  headRoll: 0.0,
+  jawOpen: 0.0,
+  shoulderSpread: 0.0,
+  armRFwd: 0.0,
+  elbowRBend: 0.0,
+  armLFwd: 0.0,
+  elbowLBend: 0.0,
+  hipSpread: 0.0,
+  thighRFwd: 0.0,
+  kneeRBend: 0.0,
+  thighLFwd: 0.0,
+  kneeLBend: 0.0,
+  tailLift: 0.0,
+  floatHeight: 0.0
 };
 
 export const CANONICAL_REQUIRED_SOCKETS = [
@@ -81,8 +111,122 @@ export const DEFAULT_PROPORTIONS = {
   height: 1.0,
   shoulders: 1.0,
   waist: 1.0,
+  chestDepth: 1.0,
+  armBulk: 1.0,
+  legBulk: 1.0,
   headScale: 1.0,
-  limbLen: 1.0
+  limbLen: 1.0,
+  hunch: 0.0
+};
+
+export const BODY_TYPE_PRESETS = [
+  {
+    id: 'balanced_hero',
+    label: 'Balanced Hero',
+    tag: 'Standard heroic proportions',
+    proportions: { ...DEFAULT_PROPORTIONS }
+  },
+  {
+    id: 'agile_duelist',
+    label: 'Agile Duelist',
+    tag: 'Lean waist, long limbs, poised stride',
+    proportions: { height: 1.04, shoulders: 0.94, waist: 0.84, chestDepth: 0.90, armBulk: 0.86, legBulk: 0.92, headScale: 0.96, limbLen: 1.08, hunch: 0.04 }
+  },
+  {
+    id: 'hulking_brute',
+    label: 'Hulking Brute',
+    tag: 'Broad shoulders, heavy chest, thick limbs',
+    proportions: { height: 1.08, shoulders: 1.28, waist: 1.12, chestDepth: 1.28, armBulk: 1.34, legBulk: 1.22, headScale: 0.90, limbLen: 0.98, hunch: 0.24 }
+  },
+  {
+    id: 'regal_sovereign',
+    label: 'Regal Sovereign',
+    tag: 'Tall silhouette, narrow waist, arched posture',
+    proportions: { height: 1.06, shoulders: 0.96, waist: 0.82, chestDepth: 0.94, armBulk: 0.90, legBulk: 0.96, headScale: 0.98, limbLen: 1.06, hunch: -0.10 }
+  },
+  {
+    id: 'savage_beast',
+    label: 'Savage Beast',
+    tag: 'Predatory forward hunch & massive forelimbs',
+    proportions: { height: 0.96, shoulders: 1.24, waist: 0.94, chestDepth: 1.24, armBulk: 1.30, legBulk: 1.20, headScale: 1.04, limbLen: 1.02, hunch: 0.34 }
+  },
+  {
+    id: 'colossus_titan',
+    label: 'Colossus Titan',
+    tag: 'Towering scale with massive armored frame',
+    proportions: { height: 1.16, shoulders: 1.30, waist: 1.22, chestDepth: 1.32, armBulk: 1.36, legBulk: 1.32, headScale: 0.84, limbLen: 1.06, hunch: 0.14 }
+  }
+];
+
+export const SURFACE_DETAIL_PATTERNS = [
+  { id: 'inherit',       label: 'Theme Default',      tag: 'Use the part & palette default pattern' },
+  { id: 'smooth',        label: 'Clean Smooth',       tag: 'Flat beveled planes with crisp rim lighting' },
+  { id: 'feathers',      label: 'Feathers / Plumes',  tag: 'Layered feathered vanes & bright quill spines' },
+  { id: 'dragon_scales', label: 'Dragon Scales',      tag: 'Staggered imbricated scales with trim ridges' },
+  { id: 'plate_ribs',    label: 'Armor Plate Lames',  tag: 'Chamfered plate joints, bevels & edge rivets' },
+  { id: 'chitin_ribs',   label: 'Chitin Carapace',    tag: 'Segmented exoskeleton rings & dorsal crest' },
+  { id: 'pleats',        label: 'Fluted Pleats',      tag: 'Vertical tailored cloth folds & trim hem' },
+  { id: 'filigree',      label: 'Royal Filigree',     tag: 'Scrolled metallic ornament & trim seams' },
+  { id: 'blade_runes',   label: 'Etched Runes',       tag: 'Carved geometric runes & glowing spine' },
+  { id: 'hair_waves',    label: 'Flowing Strands',    tag: 'Directional layered hair & mane waves' },
+  { id: 'fur_tufts',     label: 'Beast Fur Pelts',    tag: 'Shaggy directional pelt locks & frosted tips' }
+];
+
+export const DEFAULT_WEAPON_FORGE = {
+  bladeShape: 'broad_greatsword',
+  bladeLen: 1.0,
+  bladeWidth: 1.0,
+  bladeThickness: 1.0,
+  edgeDetail: 'fullered',
+  guardStyle: 'winged_dragon',
+  guardWidth: 1.0,
+  gripLen: 1.0,
+  pommelStyle: 'crystal_hex',
+  detailPattern: 'blade_runes',
+  bladeHex: '',
+  guardHex: '',
+  edgeHex: ''
+};
+
+export const SWORD_SMITH_OPTIONS = {
+  bladeShapes: [
+    { id: 'broad_greatsword', label: 'Broad Greatsword' },
+    { id: 'curved_katana',    label: 'Curved Katana' },
+    { id: 'wavy_flamberge',   label: 'Flame Flamberge' },
+    { id: 'twin_fang',        label: 'Twin-Fang Split' },
+    { id: 'serrated_cleaver', label: 'Brutal Cleaver' },
+    { id: 'needle_rapier',    label: 'Needle Rapier' },
+    { id: 'crescent_scimitar',label: 'War Scimitar' },
+    { id: 'runic_claymore',   label: 'Runic Claymore' }
+  ],
+  edgeDetails: [
+    { id: 'clean',      label: 'Clean Bevel' },
+    { id: 'fullered',   label: 'Deep Fuller' },
+    { id: 'serrated',   label: 'Serrated Teeth' },
+    { id: 'runic_core', label: 'Glowing Rune Core' }
+  ],
+  guardStyles: [
+    { id: 'winged_dragon', label: 'Winged Dragon' },
+    { id: 'cruciform',     label: 'Knightly Cross' },
+    { id: 'ring_tsuba',    label: 'Samurai Tsuba' },
+    { id: 'horned_barbed', label: 'Barbed Horns' },
+    { id: 'basket_cage',   label: 'Basket Cage' },
+    { id: 'split_fang',    label: 'Split Fang' }
+  ],
+  pommelStyles: [
+    { id: 'crystal_hex',   label: 'Hex Crystal' },
+    { id: 'weighted_disk', label: 'Weighted Disk' },
+    { id: 'spiked_crown',  label: 'Spiked Crown' },
+    { id: 'claw_fang',     label: 'Claw Fang' }
+  ],
+  detailPatterns: [
+    { id: 'blade_runes',   label: 'Blade Runes' },
+    { id: 'dragon_scales', label: 'Dragon Scales' },
+    { id: 'filigree',      label: 'Gold Filigree' },
+    { id: 'plate_ribs',    label: 'Steel Lames' },
+    { id: 'feathers',      label: 'Etched Feathers' },
+    { id: 'smooth',        label: 'Mirror Steel' }
+  ]
 };
 
 export const ARCHETYPES = {
@@ -194,13 +338,17 @@ export const ARCHETYPES = {
 };
 
 export const STANCE_PRESETS = [
-  { id: 'regal_sovereign', label: 'Regal Poise',     source: 'LINA' },
-  { id: 'acrobat_duelist', label: 'Acrobat Duelist', source: 'ISOKA' },
-  { id: 'samurai_ready',   label: 'Samurai Ready',   source: 'RONIN' },
-  { id: 'heavy_corsair',   label: 'Heavy Emperor',   source: 'BRINE' },
-  { id: 'hover_monarch',   label: 'Hover Monarch',   source: 'VESPA' },
-  { id: 'quadruped_prowl', label: 'Quadruped Prowl', source: 'MOON' },
-  { id: 'celestial_float', label: 'Celestial Float', source: 'PIP' }
+  { id: 'regal_sovereign',      label: 'Regal Poise',     source: 'LINA' },
+  { id: 'regal_frost_floating', label: 'Floating Empress',source: 'FROST' },
+  { id: 'acrobat_duelist',      label: 'Acrobat Duelist', source: 'ISOKA' },
+  { id: 'samurai_ready',        label: 'Samurai Ready',   source: 'RONIN' },
+  { id: 'heavy_corsair',        label: 'Heavy Emperor',   source: 'BRINE' },
+  { id: 'hover_monarch',        label: 'Hover Monarch',   source: 'VESPA' },
+  { id: 'quadruped_prowl',      label: 'Quadruped Prowl', source: 'MOON' },
+  { id: 'quadruped_snarl',      label: 'Quadruped Snarl', source: 'MOON' },
+  { id: 'quadruped_howl',       label: 'Quadruped Howl',  source: 'MOON' },
+  { id: 'quadruped_pounce',     label: 'Quadruped Pounce',source: 'MOON' },
+  { id: 'celestial_float',      label: 'Celestial Float', source: 'PIP' }
 ];
 
 export const PALETTE_PRESETS = {
@@ -410,14 +558,14 @@ export const PALETTE_PRESETS = {
   },
   grizzly_honey: {
     id: 'grizzly_honey',
-    label: 'Grizzly Amber (Honey Bear)',
-    primary: '#9e6224',
-    secondary: '#4f331c',
-    accent: '#facc15',
-    skin: '#d9a468',
+    label: 'Red Dragon Grizzly (Honey Bear)',
+    primary: '#5c3314',
+    secondary: '#3b2210',
+    accent: '#eab308',
+    skin: '#a87646',
     glow: '#facc15',
-    metal: '#854c22',
-    hair: '#9e6224',
+    metal: '#334155',
+    hair: '#5c3314',
     detailPattern: 'hair_waves'
   },
   plum_gothic: {
@@ -479,6 +627,30 @@ export const PALETTE_PRESETS = {
     metal: '#cbd5e1',
     hair: '#7a4b2a',
     detailPattern: 'pleats'
+  },
+  hollow_warden: {
+    id: 'hollow_warden',
+    label: 'Hollow Warden (Spectral)',
+    primary: '#334155',
+    secondary: '#0f172a',
+    accent: '#38bdf8',
+    skin: '#e2e8f0',
+    glow: '#22d3ee',
+    metal: '#94a3b8',
+    hair: '#1e293b',
+    detailPattern: 'plate_ribs'
+  },
+  pork_king: {
+    id: 'pork_king',
+    label: 'Pork King (Imperial)',
+    primary: '#b91c1c',
+    secondary: '#451a03',
+    accent: '#facc15',
+    skin: '#f3b7a0',
+    glow: '#fbbf24',
+    metal: '#e2e8f0',
+    hair: '#78350f',
+    detailPattern: 'filigree'
   }
 };
 
@@ -519,7 +691,10 @@ export const MODULAR_PART_CATALOG = {
     { id: 'grizzly_head',         label: 'Grizzly Bear Head',    source: 'BEAR',   tag: 'Sculpted grizzly cranium, rounded ears & snout' },
     { id: 'sage_spectacles',      label: 'Bearded Sage Visage',  source: 'LIB',    tag: 'Elder spectacles & sculpted long white beard' },
     { id: 'star_slit_cowl',       label: 'Astral Slit Cowl',     source: 'STAR',   tag: 'Shadowed cosmic cowl & glowing slit eyes' },
-    { id: 'gargantua_sunken_crag',label: 'Sunken Crag Visage',   source: 'GARG',   tag: 'Hunched boulder brow, sunken crevice & ember eyes' }
+    { id: 'gargantua_sunken_crag',label: 'Sunken Crag Visage',   source: 'GARG',   tag: 'Hunched boulder brow, sunken crevice & ember eyes' },
+    { id: 'quad_drake_skull',     label: 'Drake Wyvern Skull',   source: 'QUAD',   tag: 'Quadruped horned drake skull & fangs' },
+    { id: 'quad_hound_skull',     label: 'Shadow Hound Skull',   source: 'QUAD',   tag: 'Quadruped armored hound head & astral visor' },
+    ...CANONICAL_SLOT_PARTS.head
   ],
   hair: [
     { id: 'none',                   label: 'None (Bare)',          source: 'CORE',   tag: 'Clean scalp for helmets & hoods' },
@@ -531,7 +706,9 @@ export const MODULAR_PART_CATALOG = {
     { id: 'corsair_bandana',        label: 'Captain Bandana',      source: 'BRINE',  tag: 'Fitted dark maritime head-wrap' },
     { id: 'banan_long_blonde',      label: 'Royal Blonde Cascade', source: 'BANAN',  tag: 'Regal cap, framing side locks & 3-tier mane' },
     { id: 'sora_spiky_brown',       label: 'Spiky Hero Hair',      source: 'SORA',   tag: '9-spike dynamic swept chestnut crown' },
-    { id: 'plum_gothic_locks',      label: 'Gothic Plum Locks',    source: 'SUGAR',  tag: 'Dark plum back hair cascade under witch hat' }
+    { id: 'plum_gothic_locks',      label: 'Gothic Plum Locks',    source: 'SUGAR',  tag: 'Dark plum back hair cascade under witch hat' },
+    { id: 'vespa_golden_curls',     label: 'Golden Spiral Curls',  source: 'VESPA',  tag: 'Thick cascading golden-honey spiral curls' },
+    ...CANONICAL_SLOT_PARTS.hair
   ],
   headgear: [
     { id: 'none',                 label: 'None',                 source: 'CORE',   tag: 'Unobstructed hair silhouette' },
@@ -549,9 +726,11 @@ export const MODULAR_PART_CATALOG = {
     { id: 'witch_wide_hat',       label: 'Sugar Plum Witch Hat', source: 'SUGAR',  tag: 'Wide-brimmed dark-plum pointed witch hat' },
     { id: 'sage_pointed_hood',    label: 'Scholar Pointed Hood', source: 'LIB',    tag: 'Draped arch-mage hood shell & peaked cowl' },
     { id: 'star_celestial_halo',  label: 'Astral Hood & Halo',   source: 'STAR',   tag: 'Cosmic hood + floating golden head halo ring' },
-    { id: 'indie_fedora',         label: 'Expedition Fedora',    source: 'INDIE',  tag: 'Angled weathered leather adventure fedora' }
+    { id: 'indie_fedora',         label: 'Expedition Fedora',    source: 'INDIE',  tag: 'Angled weathered leather adventure fedora' },
+    ...CANONICAL_SLOT_PARTS.headgear
   ],
   collar: [
+    { id: 'none',                 label: 'None (Bare Neck)',     source: 'CORE',   tag: 'Clean uncovered neckline & collarbones' },
     { id: 'bare_choker',          label: 'Ruby Gold Choker',     source: 'LINA',   tag: 'Slender bare neck + gold pendant' },
     { id: 'isoka_high_jester',    label: 'Upturned Jester Collar',source: 'ISOKA', tag: 'Sharp gold-rimmed high tailored collar' },
     { id: 'conductor_jojo_collar',label: 'Towering Opera Collar',source: 'COND',  tag: 'Flared JoJo high collar with gold top-rim' },
@@ -559,7 +738,8 @@ export const MODULAR_PART_CATALOG = {
     { id: 'wolf_fur_ruff',        label: 'Savage Fur Mane',      source: 'MOON',   tag: 'Layered predator neck ruff' },
     { id: 'armored_gorget',       label: 'Plated Steel Gorget',  source: 'CORE',   tag: 'High beveled knight neck guard' },
     { id: 'wobble_ermine_collar', label: 'Royal Ermine Collar',  source: 'WOBBLE', tag: 'Plush white ermine neck ruff & greatcoat trim' },
-    { id: 'sora_hood_collar',     label: 'Upturned Hoodie Collar',source: 'SORA',  tag: 'High open zip-hoodie neck wrap' }
+    { id: 'sora_hood_collar',     label: 'Upturned Hoodie Collar',source: 'SORA',  tag: 'High open zip-hoodie neck wrap' },
+    ...CANONICAL_SLOT_PARTS.collar
   ],
   torso: [
     { id: 'lina_sweetheart_bodice', label: 'Sweetheart Corset',   source: 'LINA',   tag: '16-seg hourglass corset, gold stays & décolletage' },
@@ -568,7 +748,7 @@ export const MODULAR_PART_CATALOG = {
     { id: 'brine_muscular_chest',   label: 'Emperor Bare Chest',  source: 'BRINE',  tag: 'V-taper muscular torso & sculpted pecs' },
     { id: 'conductor_tuxedo',       label: 'Grand Opera Tuxedo',  source: 'COND',   tag: 'Pleated shirtfront, cravat, brooch & gold buttons' },
     { id: 'frost_empress_robe',     label: 'Empress Gown Bodice', source: 'FROST',  tag: 'Sleek fitted royal battle tunic + cryo chest core' },
-    { id: 'vespa_banded_thorax',    label: 'Banded Wasp Thorax',  source: 'VESPA',  tag: 'Pinched petiole waist + ringed chitin carapace' },
+    { id: 'vespa_banded_thorax',    label: 'Queen Vespa Cuirass',  source: 'VESPA',  tag: 'Sculpted female bust cuirass, V-chevron waist & petiole' },
     { id: 'moon_lupine_ribcage',    label: 'Lupine Wolf Ribcage', source: 'MOON',   tag: 'Deep thoracic beast ribcage + tucked predator loin' },
     { id: 'celestial_orb_core',     label: 'Floating Orb Sphere', source: 'PIP',    tag: 'Floating elemental orb sphere + equatorial halo ring' },
     { id: 'gargantua_crag_torso',   label: 'Sandstone Crag Hull', source: 'GARG',   tag: 'Colossal sandstone boulder chest & sunken traps' },
@@ -580,9 +760,13 @@ export const MODULAR_PART_CATALOG = {
     { id: 'bear_x_harness',         label: 'Grizzly X-Harness',   source: 'BEAR',   tag: 'Barrel bear torso + crossed studded leather straps' },
     { id: 'bear_red_chest_armor',   label: 'Crimson Bear Armor',  source: 'BEAR',   tag: 'Red chest armor breastplate + tunic, collar & honey crest' },
     { id: 'indie_duster_jacket',    label: 'Explorer Duster Vest',source: 'INDIE',  tag: 'Khaki shirt, open leather jacket & crossbody satchel' },
-    { id: 'sora_open_hoodie',       label: 'Open Zip Hoodie',     source: 'SORA',   tag: 'Open black hoodie over crisp white inner tee' }
+    { id: 'sora_open_hoodie',       label: 'Open Zip Hoodie',     source: 'SORA',   tag: 'Open black hoodie over crisp white inner tee' },
+    { id: 'quad_armored_torso',     label: 'Armored Quad Torso',  source: 'QUAD',   tag: 'Plated quad beast thorax & dorsal spine plates' },
+    { id: 'quad_muscular_torso',    label: 'Muscular Quad Torso', source: 'QUAD',   tag: 'Lean wolf/panther deep ribcage & tucked loin' },
+    ...CANONICAL_SLOT_PARTS.torso
   ],
   shoulders: [
+    { id: 'none',                    label: 'None (Bare Shoulders)',source: 'CORE', tag: 'Bare anatomical shoulders & collarbones' },
     { id: 'bare_collarbones',        label: 'Bare Collarbones',    source: 'LINA',   tag: 'Sculpted collarbones & bare shoulders' },
     { id: 'isoka_tailored_caps',     label: 'Tailored Gold Caps',  source: 'ISOKA',  tag: 'Sleek sleeveless athletic shoulder trims' },
     { id: 'ronin_kataginu_plates',   label: 'Kataginu Plates',     source: 'RONIN',  tag: 'Squared masculine samurai shoulder wings' },
@@ -596,9 +780,11 @@ export const MODULAR_PART_CATALOG = {
     { id: 'thorn_bark_branches',     label: 'Gnarled Wood Branches',source: 'THORN', tag: 'Jagged deadwood shoulder knots & rising branches' },
     { id: 'bear_studded_pads',       label: 'Studded Bear Pads',   source: 'BEAR',   tag: 'Rounded brown leather bear shoulder armor' },
     { id: 'banan_royal_puffs',       label: 'Royal Bodice Puffs',  source: 'BANAN',  tag: 'Structured crimson sovereign shoulder caps' },
-    { id: 'pip_orb_shoulder_wisps',  label: 'Orb Orbit Coverts',   source: 'PIP',    tag: 'Floating stardust nodes & orbital shoulder rings' }
+    { id: 'pip_orb_shoulder_wisps',  label: 'Orb Orbit Coverts',   source: 'PIP',    tag: 'Floating stardust nodes & orbital shoulder rings' },
+    ...CANONICAL_SLOT_PARTS.shoulders
   ],
   waist: [
+    { id: 'none',                      label: 'None (Clean Waist)',    source: 'CORE',   tag: 'Unobstructed natural waistline' },
     { id: 'lina_filigree_belt_gem',    label: 'Filigree Belt & Gem',   source: 'LINA',   tag: 'Torus gold filigree belt + ruby clasp' },
     { id: 'isoka_diamond_belt',        label: 'Diamond Clasp Belt',    source: 'ISOKA',  tag: 'Tailored gold belt + crimson diamond buckle' },
     { id: 'ronin_obi_knot_saya',       label: 'Obi Sash & Hip Saya',   source: 'RONIN',  tag: 'Broad obi wrap, front knot & curved hip scabbard' },
@@ -610,10 +796,12 @@ export const MODULAR_PART_CATALOG = {
     { id: 'star_astrolabe_rings',      label: 'Waist Astrolabe Rings', source: 'STAR',   tag: 'Twin wide tilted golden astrolabe orbital rings' },
     { id: 'gargantua_loincloth',       label: 'Shredded Loincloth',    source: 'GARG',   tag: 'Craggy rock belt + front/back shredded leather drapes' },
     { id: 'sora_pouch_belt',           label: 'Dual Hip Pouches',      source: 'SORA',   tag: 'Dark adventurer waist belt + twin blue pouches' },
-    { id: 'bear_honey_belt',           label: 'Honey Buckle Belt',     source: 'BEAR',   tag: 'Thick studded leather belt + golden honey clasp' }
+    { id: 'bear_honey_belt',           label: 'Honey Buckle Belt',     source: 'BEAR',   tag: 'Thick studded leather belt + golden honey clasp' },
+    ...CANONICAL_SLOT_PARTS.waist
   ],
   legs: [
-    { id: 'lina_rippling_flame_skirt', label: 'Rippling Flame Skirt',  source: 'LINA',   tag: 'Peplum, flame-embroidered skirt, greaves & heels' },
+    { id: 'none',                      label: 'None (Floating Core)',  source: 'CORE',   tag: 'Zero legs — ethereal/orb floating silhouette' },
+    { id: 'lina_rippling_flame_skirt', label: 'Rippling Flame Skirt & Wheels', source: 'LINA', tag: 'Peplum, flame-embroidered skirt, bare gold-anklet feet & Nezha flame wheels' },
     { id: 'isoka_tuxedo_trousers',     label: 'Tuxedo Stripe Pants',   source: 'ISOKA',  tag: 'Tapered trousers, side seams & gold-trim boots' },
     { id: 'ronin_hakama_kyahan',       label: 'Hakama & Kyahan',       source: 'RONIN',  tag: 'Wide divided hakama thighs, wrapped shins & sandals' },
     { id: 'brine_sea_boots',           label: 'Heavy Sea-Boots',       source: 'BRINE',  tag: 'Thick pirate trousers & iron-capped boots' },
@@ -630,9 +818,13 @@ export const MODULAR_PART_CATALOG = {
     { id: 'dread_hydraulic_legs',      label: 'Hydraulic Mech Legs',   source: 'DREAD',  tag: 'Heavy armored dreadnought greaves & knee guards' },
     { id: 'wobble_penguin_legs',       label: 'Penguin Webbed Feet',   source: 'WOBBLE', tag: 'Plump penguin thighs + orange shins & webbed feet' },
     { id: 'indie_duster_legs',         label: 'Duster Coat & Trousers',source: 'INDIE',  tag: 'Open flowing duster coat tails + explorer boots' },
-    { id: 'sora_red_shorts_shoes',     label: 'Red Shorts & Big Shoes',source: 'SORA',   tag: 'Baggy red shorts + bare shins + chunky yellow shoes' }
+    { id: 'sora_red_shorts_shoes',     label: 'Red Shorts & Big Shoes',source: 'SORA',   tag: 'Baggy red shorts + bare shins + chunky yellow shoes' },
+    { id: 'bear_dragon_greaves',       label: 'Dragon Scale Greaves',  source: 'BEAR',   tag: 'Faceted grizzly thighs, horned knee plates & armored sabatons' },
+    { id: 'quad_digitigrade_legs',     label: 'Digitigrade Quad Hind', source: 'QUAD',   tag: 'Plated/muscular digitigrade beast hind legs' },
+    ...CANONICAL_SLOT_PARTS.legs
   ],
   arms: [
+    { id: 'none',                      label: 'None (Limbless)',       source: 'CORE',   tag: 'Zero arms for orbs/serpents' },
     { id: 'lina_bare_gold_bracers',    label: 'Bare Arms & Bracers',   source: 'LINA',   tag: 'Slender bare upper arms + sculpted gold gauntlets' },
     { id: 'isoka_bicep_bracers',       label: 'Athletic Bicep Cuffs',  source: 'ISOKA',  tag: 'Bare biceps, crimson bracers & duelist gloves' },
     { id: 'ronin_kimono_sleeves',      label: 'Kimono Sleeves',        source: 'RONIN',  tag: 'Jointed wide sleeves + wrapped warrior forearms' },
@@ -648,7 +840,9 @@ export const MODULAR_PART_CATALOG = {
     { id: 'thorn_clawed_branches',     label: 'Briar Clawed Branches', source: 'THORN',  tag: 'Gaunt bark arms + thorn spines + 6 briar claws' },
     { id: 'shark_fin_arms',            label: 'Fin-Vaned Shark Arms',  source: 'LEVI',   tag: 'Muscular teal arms + swept forearm shark fins' },
     { id: 'wobble_greatcoat_flippers', label: 'Ermine Coat Flippers',  source: 'WOBBLE', tag: 'Greatcoat sleeves, ermine fur cuffs & penguin flippers' },
-    { id: 'bear_grizzly_paws',         label: 'Grizzly Bear Forepaws', source: 'BEAR',   tag: 'Thick furred grizzly arms & leather cuff gauntlets' }
+    { id: 'bear_grizzly_paws',         label: 'Grizzly Bear Forepaws', source: 'BEAR',   tag: 'Thick furred grizzly arms & leather cuff gauntlets' },
+    { id: 'quad_armored_forepaws',     label: 'Armored Quad Forepaws', source: 'QUAD',   tag: 'Heavy clawed quadruped forelegs & vambraces' },
+    ...CANONICAL_SLOT_PARTS.arms
   ],
   backProp: [
     { id: 'none',                        label: 'None (Clean Back)',     source: 'CORE',   tag: 'Unobstructed capeless duelist profile' },
@@ -656,19 +850,30 @@ export const MODULAR_PART_CATALOG = {
     { id: 'frost_ice_angel_wings',       label: 'Glacial Angel Wings',   source: 'FROST',  tag: 'Multi-pinion crystalline frost wings' },
     { id: 'conductor_jojo_cape',         label: 'Billowing Opera Cape',  source: 'COND',   tag: 'Wide lined royal cape + gold border ribbons' },
     { id: 'brine_admiral_cape_coat',     label: 'Admiral Cape-Coat',     source: 'BRINE',  tag: 'Sweeping captain greatcoat + crimson lining' },
-    { id: 'vespa_quad_wings',            label: 'Quad Dihedral Wings',   source: 'VESPA',  tag: '4 animated swept translucent insectoid wings' },
+    { id: 'vespa_quad_wings',            label: 'Veined Honeycomb Wings', source: 'VESPA',  tag: '4 ornate gilded veined honeycomb bee wings' },
     { id: 'moon_plumed_wolf_tail',       label: 'Plumed Wolf Tail',      source: 'MOON',   tag: 'Wind-swept multi-tuft lupine tail & spine crest' },
     { id: 'floating_orchestra_halo',     label: 'Harmonic Rune Halo',    source: 'COND',   tag: 'Levitating gold ring + 4 orbital runes' },
     { id: 'twin_katana_scabbards',       label: 'Crossed Back Sheaths',  source: 'RONIN',  tag: 'Twin lacquered scabbards + gold guards' },
     { id: 'sugarplum_swallowtail_wings', label: 'Swallowtail Wings',     source: 'SUGAR',  tag: 'Large veined iridescent swallowtail fairy wings' },
     { id: 'honey_pot_backpack',          label: 'Overflowing Honey Pot', source: 'BEAR',   tag: 'Giant wooden honey jar w/ dripping honey on back' },
     { id: 'librarian_swirl_pages',       label: 'Swirling Tome Pages',   source: 'LIB',    tag: 'Halo arc of 9 floating parchment pages + cloak' },
-    { id: 'starweaver_cosmic_cloak',     label: 'Cosmic Star Cloak',     source: 'STAR',   tag: 'Deep astronomical shoulder cape & trailing mantle' }
+    { id: 'starweaver_cosmic_cloak',     label: 'Cosmic Star Cloak',     source: 'STAR',   tag: 'Deep astronomical shoulder cape & trailing mantle' },
+    { id: 'quad_spiked_tail',            label: 'Spiked Quad Tail',      source: 'QUAD',   tag: 'Armored segmented beast tail & blade fin' },
+    { id: 'quad_feathered_tail',         label: 'Plumed Quad Tail',      source: 'QUAD',   tag: 'Sweeping feathered beast tail plume' },
+    ...CANONICAL_SLOT_PARTS.backProp
   ],
   weaponR: [
     { id: 'none',                   label: 'Unarmed (Open Fist)',    source: 'CORE',   tag: 'Brawler / beast / spellcaster right hand' },
+    { id: 'custom_forged_sword',    label: 'Custom Sword Smith',     source: 'FORGE',  tag: 'Parametric custom blade shape, length, width, hilt, pommel & runes' },
     { id: 'lina_royal_solar_blade', label: 'Royal Solar Blade',      source: 'LINA',   tag: '7-mesh notched greatsword + phoenix guard & core' },
     { id: 'ronin_curved_katana',    label: 'Curved Samurai Katana',  source: 'RONIN',  tag: 'Authentic sori curve, tsuba & glowing steel edge' },
+    { id: 'claymore_sunburst',      label: 'Sunburst Claymore',      source: 'SWORD',  tag: 'Heavy fullered knightly greatsword & wide cruciform guard' },
+    { id: 'obsidian_flamberge',     label: 'Flame-Waved Flamberge',  source: 'SWORD',  tag: 'Undulating flame-edge zweihander & horned crossguard' },
+    { id: 'crimson_scimitar',       label: 'Swept War Scimitar',     source: 'SWORD',  tag: 'Deeply curved crescent blade with hooked clip point' },
+    { id: 'twin_fang_greatsword',   label: 'Twin-Fang Split Blade',  source: 'SWORD',  tag: 'Forked dual-blade greatsword with glowing rune core' },
+    { id: 'duelist_basket_rapier',  label: 'Basket-Hilt Rapier',     source: 'SWORD',  tag: 'Long pierced needle blade & swept cage knuckle guard' },
+    { id: 'serrated_saw_cleaver',   label: 'Beasthunter Cleaver',    source: 'SWORD',  tag: 'Heavy notched saw-tooth war cleaver & spiked crossguard' },
+    { id: 'jade_dragon_odachi',     label: 'Long Dragon Odachi',     source: 'SWORD',  tag: 'Oversized sweeping two-handed blade with dragon-scale fuller' },
     { id: 'isoka_razor_ace',        label: 'Razor Ace Card',         source: 'ISOKA',  tag: 'Oversized glowing beveled throwing card' },
     { id: 'conductor_maestro_baton',label: 'Maestro Conduct Baton',  source: 'COND',   tag: 'Pommel, gold ferrule, ivory shaft & star tip' },
     { id: 'glacial_spire_staff',    label: 'Glacial Spire Staff',    source: 'FROST',  tag: 'Tall crystal polearm + diamond finial' },
@@ -681,10 +886,15 @@ export const MODULAR_PART_CATALOG = {
     { id: 'sora_kingdom_keyblade',  label: 'Kingdom Keyblade',       source: 'SORA',   tag: 'Oversized silver & gold keyblade + charm' },
     { id: 'librarian_quill_wand',   label: 'Scholar Quill Wand',     source: 'LIB',    tag: 'Feathered golden-shaft scholar quill' },
     { id: 'sugar_star_wand',        label: 'Confection Star Wand',   source: 'SUGAR',  tag: 'Silver wand topped w/ glowing star & halo' },
-    { id: 'bear_honeypot_hammer',   label: 'Honeypot Hammer',        source: 'BEAR',   tag: 'Iron-banded wooden honeypot great-hammer oozing golden honey' }
+    { id: 'bear_honeypot_hammer',   label: 'Honeypot Hammer',        source: 'BEAR',   tag: 'Iron-banded wooden honeypot great-hammer oozing golden honey' },
+    ...CANONICAL_SLOT_PARTS.weaponR
   ],
   weaponL: [
     { id: 'none',                       label: 'Empty Off-Hand',       source: 'CORE',   tag: 'Free spellcasting hand socket' },
+    { id: 'custom_forged_blade_L',      label: 'Custom Off-Hand Blade',source: 'FORGE',  tag: 'Parametric off-hand sword, dagger or main-gauche' },
+    { id: 'parrying_main_gauche',       label: 'Main-Gauche Dagger',   source: 'SWORD',  tag: 'Swept knuckle-guard parrying sword' },
+    { id: 'twin_scimitar_offhand',      label: 'Off-Hand War Scimitar',source: 'SWORD',  tag: 'Curved twin scimitar for dual-wielding' },
+    { id: 'thorned_tower_shield',       label: 'Spiked Heater Shield', source: 'SWORD',  tag: 'Faceted heraldic kite shield with central spike ridge' },
     { id: 'lina_solar_orb',             label: 'Solar Focus Orb',      source: 'LINA',   tag: 'Levitating radiant sphere + orbiting gold ring' },
     { id: 'frost_floating_diamond',     label: 'Floating Cryo Shard',  source: 'FROST',  tag: 'Faceted crystal focus diamond + ice halo' },
     { id: 'isoka_five_card_fan',        label: '5-Card Razor Fan',     source: 'ISOKA',  tag: 'Alternating glowing 5-card duelist fan' },
@@ -696,7 +906,8 @@ export const MODULAR_PART_CATALOG = {
     { id: 'starweaver_sun_staff',       label: 'Sun-Star Astrolabe Staff',source:'STAR', tag: 'Tall golden dual-ring cosmic staff & star core' },
     { id: 'honeybear_dipper_pot',       label: 'Honey Dipper Spoon',   source: 'BEAR',   tag: 'Wooden honey dipper overflowing w/ golden honey' },
     { id: 'librarian_open_book',        label: 'Glowing Open Tome',    source: 'LIB',    tag: 'Cradled open arcane spellbook & light crystal' },
-    { id: 'chrono_watch_orb',           label: 'Chrono Focus Orb',     source: 'TIME',   tag: 'Luminous cyan-gold temporal orb focus' }
+    { id: 'chrono_watch_orb',           label: 'Chrono Focus Orb',     source: 'TIME',   tag: 'Luminous cyan-gold temporal orb focus' },
+    ...CANONICAL_SLOT_PARTS.weaponL
   ],
   aura: [
     { id: 'none',            label: 'None',               source: 'CORE',  tag: 'Clean silhouette without ambient particles' },
@@ -704,7 +915,8 @@ export const MODULAR_PART_CATALOG = {
     { id: 'orbiting_cards',  label: 'Orbiting Ace Cards', source: 'ISOKA', tag: '3 levitating beveled cards circling torso' },
     { id: 'harmonic_runes',  label: 'Harmonic Sigils',    source: 'COND',  tag: 'Floating treble octahedrons & chime shards' },
     { id: 'frost_crystals',  label: 'Glacial Shards',     source: 'FROST', tag: 'Orbiting hexagonal ice diamonds' },
-    { id: 'hive_sparks',     label: 'Royal Hive Motes',   source: 'VESPA', tag: 'Gilded pollen sparks trailing wings' }
+    { id: 'hive_sparks',     label: 'Royal Hive Motes',   source: 'VESPA', tag: 'Gilded pollen sparks trailing wings' },
+    ...CANONICAL_SLOT_PARTS.aura
   ],
   companions: COMPANION_CATALOG
 };
@@ -718,265 +930,164 @@ export const POSE_PRESETS = [
   { id: 'ohk',    label: 'Ultimate / OHK' }
 ];
 
+function makeCanonicalBossRecipe({
+  id, name, rosterSourceId, archetype, stanceId, paletteId,
+  paletteOverrides = {}, scale = 1.0, proportions = {},
+  energyTether = DEFAULT_ENERGY_TETHER, bodyOverlayFx = DEFAULT_BODY_OVERLAY,
+  companions = 'none', aura = null, overrides = {}
+}) {
+  const hasSlot = (slot, partId) => MODULAR_PART_CATALOG[slot]?.some((x) => x.id === partId);
+  const pickCanon = (slot) => {
+    const cid = `canon_${rosterSourceId}_${slot}`;
+    return hasSlot(slot, cid) ? cid : 'none';
+  };
+  return {
+    id,
+    name,
+    entityClass: 'BOSS',
+    rosterSourceId,
+    archetype,
+    stanceId,
+    paletteId,
+    paletteOverrides,
+    scale,
+    proportions: { ...DEFAULT_PROPORTIONS, ...proportions },
+    jointPose: { ...DEFAULT_JOINT_POSE },
+    partTweaks: {},
+    energyTether,
+    bodyOverlayFx,
+    asciiStyle: { ...DEFAULT_ASCII_STYLE },
+    parts: {
+      head: pickCanon('head'),
+      hair: pickCanon('hair'),
+      headgear: pickCanon('headgear'),
+      collar: pickCanon('collar'),
+      torso: pickCanon('torso'),
+      shoulders: pickCanon('shoulders'),
+      waist: pickCanon('waist'),
+      legs: pickCanon('legs'),
+      arms: pickCanon('arms'),
+      backProp: pickCanon('backProp'),
+      weaponR: pickCanon('weaponR'),
+      weaponL: pickCanon('weaponL'),
+      aura: aura !== null ? aura : pickCanon('aura'),
+      companions,
+      ...overrides
+    }
+  };
+}
+
 export const DEFAULT_FORGE_RECIPES = [
-  {
+  makeCanonicalBossRecipe({
     id: 'forge_lina_pyre_sovereign',
     name: 'Lina — Pyre Sovereign',
-    entityClass: 'BOSS',
+    rosterSourceId: 'lina',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'crimson_pyre',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'chest_to_weapon_r', energyType: 'solar_flame', style: 'arcing_stream', intensity: 0.72 },
     bodyOverlayFx: { type: 'flame_ribbons', energyType: 'solar_flame', layerPass: 'wrap', intensity: 0.62 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'princess_radiant',
-      hair: 'lina_living_flame',
-      headgear: 'lina_gold_tiara',
-      collar: 'bare_choker',
-      torso: 'lina_sweetheart_bodice',
-      shoulders: 'bare_collarbones',
-      waist: 'lina_filigree_belt_gem',
-      legs: 'lina_rippling_flame_skirt',
-      arms: 'lina_bare_gold_bracers',
-      backProp: 'lina_demon_flame_wings',
-      weaponR: 'lina_royal_solar_blade',
-      weaponL: 'lina_solar_orb',
-      aura: 'floating_embers',
-      companions: 'lina_twin_dragons'
-    }
-  },
-  {
+    companions: 'lina_twin_dragons',
+    aura: 'floating_embers'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_frost_ice_sovereign',
     name: 'Frost — Ice Sovereign',
-    entityClass: 'BOSS',
+    rosterSourceId: 'frost',
     archetype: 'humanoid_regal',
-    stanceId: 'regal_sovereign',
+    stanceId: 'regal_frost_floating',
     paletteId: 'glacial_empress',
-    paletteOverrides: { hair: '#d8b77e' },
-    scale: 1.0,
-    proportions: { height: 1.02, shoulders: 0.96, waist: 0.92, headScale: 0.98, limbLen: 1.02 },
-    partTweaks: {},
-    energyTether: { route: 'chest_to_weapon_r', energyType: 'cryo_frost', style: 'spiral_conduit', intensity: 0.75 },
+    paletteOverrides: { hair: '#e2d7bc' },
+    energyTether: { route: 'chest_to_hand_l', energyType: 'cryo_frost', style: 'spiral_conduit', intensity: 0.75 },
     bodyOverlayFx: { type: 'rime_frost', energyType: 'cryo_frost', layerPass: 'wrap', intensity: 0.65 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'princess_radiant',
-      hair: 'frost_flowing_waves',
-      headgear: 'frost_crystal_diadem',
-      collar: 'bare_choker',
-      torso: 'frost_empress_robe',
-      shoulders: 'frost_ice_crystal_mantle',
-      waist: 'frost_cryo_sash',
-      legs: 'frost_split_gown',
-      arms: 'frost_cryo_sleeves',
-      backProp: 'frost_ice_angel_wings',
-      weaponR: 'glacial_spire_staff',
-      weaponL: 'frost_floating_diamond',
-      aura: 'frost_crystals',
-      companions: 'frost_cryo_shards'
-    }
-  },
-  {
+    companions: 'frost_cryo_shards',
+    overrides: { collar: 'none', shoulders: 'none', weaponR: 'none' }
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_moonhowl_astral_carver',
     name: 'Moonhowl — Astral Carver',
-    entityClass: 'BOSS',
+    rosterSourceId: 'moonhowl',
     archetype: 'quadruped_beast',
     stanceId: 'quadruped_prowl',
     paletteId: 'bloodmoon_astral',
-    paletteOverrides: {},
-    scale: 1.04,
-    proportions: { height: 0.96, shoulders: 1.14, waist: 0.84, headScale: 1.08, limbLen: 1.02 },
-    partTweaks: {},
+    scale: 1.0,
     energyTether: { route: 'wings_to_weapon', energyType: 'astral_lunar', style: 'arcing_stream', intensity: 0.68 },
     bodyOverlayFx: { type: 'astral_starlight', energyType: 'astral_lunar', layerPass: 'wrap', intensity: 0.60 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'wolf_beast',
-      hair: 'none',
-      headgear: 'none',
-      collar: 'wolf_fur_ruff',
-      torso: 'moon_lupine_ribcage',
-      shoulders: 'moon_crescent_mantle',
-      waist: 'moon_obsidian_belt',
-      legs: 'moon_digitigrade_hind',
-      arms: 'moon_crimson_forepaws',
-      backProp: 'moon_plumed_wolf_tail',
-      weaponR: 'none',
-      weaponL: 'none',
-      aura: 'none',
-      companions: 'moonhowl_astral_wisps'
-    }
-  },
-  {
+    companions: 'moonhowl_astral_wisps',
+    aura: 'none'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_isoka_phantom_duelist',
     name: 'Isoka — Phantom Duelist',
-    entityClass: 'BOSS',
+    rosterSourceId: 'isoka',
     archetype: 'humanoid_athletic',
     stanceId: 'acrobat_duelist',
     paletteId: 'phantom_jester',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'weapon_to_hand', energyType: 'phantom_lightning', style: 'crackling_bolt', intensity: 0.65 },
     bodyOverlayFx: { type: 'lightning_sheath', energyType: 'phantom_lightning', layerPass: 'front', intensity: 0.50 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'duelist_sharp',
-      hair: 'isoka_crimson_spikes',
-      headgear: 'none',
-      collar: 'isoka_high_jester',
-      torso: 'isoka_split_vest',
-      shoulders: 'isoka_tailored_caps',
-      waist: 'isoka_diamond_belt',
-      legs: 'isoka_tuxedo_trousers',
-      arms: 'isoka_bicep_bracers',
-      backProp: 'none',
-      weaponR: 'isoka_razor_ace',
-      weaponL: 'isoka_five_card_fan',
-      aura: 'orbiting_cards',
-      companions: 'isoka_lightning_arcs'
-    }
-  },
-  {
+    companions: 'isoka_lightning_arcs',
+    aura: 'orbiting_cards'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_ronin_blade_east',
     name: 'Ronin — Blade of the East',
-    entityClass: 'BOSS',
+    rosterSourceId: 'ronin',
     archetype: 'humanoid_athletic',
     stanceId: 'samurai_ready',
     paletteId: 'ronin_steel',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'chest_to_weapon_r', energyType: 'abyssal_sea', style: 'taut_filament', intensity: 0.55 },
-    bodyOverlayFx: { type: 'none', energyType: 'match_glow', layerPass: 'wrap', intensity: 0.50 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'samurai_shadowed',
-      hair: 'ronin_topknot_ponytail',
-      headgear: 'ronin_bamboo_kasa',
-      collar: 'ronin_kimono_v_lapel',
-      torso: 'ronin_samurai_kimono',
-      shoulders: 'ronin_kataginu_plates',
-      waist: 'ronin_obi_knot_saya',
-      legs: 'ronin_hakama_kyahan',
-      arms: 'ronin_kimono_sleeves',
-      backProp: 'none',
-      weaponR: 'ronin_curved_katana',
-      weaponL: 'none',
-      aura: 'none',
-      companions: 'ronin_sakura_echoes'
-    }
-  },
-  {
+    companions: 'ronin_sakura_echoes',
+    aura: 'none'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_captain_brinebeard',
     name: 'Captain Brinebeard',
-    entityClass: 'BOSS',
+    rosterSourceId: 'brinebeard',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'abyssal_brass',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'chest_to_hand_l', energyType: 'abyssal_sea', style: 'taut_filament', intensity: 0.62 },
     bodyOverlayFx: { type: 'abyssal_spray', energyType: 'abyssal_sea', layerPass: 'front', intensity: 0.55 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'corsair_mustache',
-      hair: 'corsair_bandana',
-      headgear: 'none',
-      collar: 'bare_choker',
-      torso: 'brine_muscular_chest',
-      shoulders: 'brine_gold_epaulettes',
-      waist: 'brine_corsair_sash',
-      legs: 'brine_sea_boots',
-      arms: 'brine_iron_brawler_fist',
-      backProp: 'brine_admiral_cape_coat',
-      weaponR: 'none',
-      weaponL: 'brine_sea_anchor_offhand',
-      aura: 'none',
-      companions: 'brine_abyssal_spray'
-    }
-  },
-  {
+    companions: 'brine_abyssal_spray',
+    aura: 'none'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_grand_conductor',
     name: 'The Grand Conductor',
-    entityClass: 'BOSS',
+    rosterSourceId: 'conductor',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'maestro_amethyst',
-    paletteOverrides: {},
-    scale: 1.02,
-    proportions: { height: 1.04, shoulders: 1.08, waist: 0.96, headScale: 1.04, limbLen: 1.02 },
-    partTweaks: {},
+    scale: 1.0,
     energyTether: { route: 'chest_to_weapon_r', energyType: 'harmonic_gold', style: 'spiral_conduit', intensity: 0.70 },
     bodyOverlayFx: { type: 'golden_notes', energyType: 'harmonic_gold', layerPass: 'wrap', intensity: 0.58 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'phantom_half_mask',
-      hair: 'conductor_blonde_mane',
-      headgear: 'none',
-      collar: 'conductor_jojo_collar',
-      torso: 'conductor_tuxedo',
-      shoulders: 'conductor_jojo_mantle',
-      waist: 'conductor_gold_cummerbund',
-      legs: 'conductor_tailored_slacks',
-      arms: 'conductor_gold_cuff_gloves',
-      backProp: 'conductor_jojo_cape',
-      weaponR: 'conductor_maestro_baton',
-      weaponL: 'none',
-      aura: 'harmonic_runes',
-      companions: 'conductor_musical_staff'
-    }
-  },
-  {
+    companions: 'conductor_musical_staff',
+    aura: 'harmonic_runes'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_queen_vespa',
     name: 'Queen Vespa',
-    entityClass: 'BOSS',
+    rosterSourceId: 'vespa',
     archetype: 'hovering_insectoid',
     stanceId: 'hover_monarch',
     paletteId: 'vespa_amber',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'wings_to_weapon', energyType: 'venom_amber', style: 'arcing_stream', intensity: 0.60 },
     bodyOverlayFx: { type: 'venom_haze', energyType: 'venom_amber', layerPass: 'wrap', intensity: 0.58 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'wasp_royal',
-      hair: 'none',
-      headgear: 'vespa_royal_crown',
-      collar: 'armored_gorget',
-      torso: 'vespa_banded_thorax',
-      shoulders: 'isoka_tailored_caps',
-      waist: 'lina_filigree_belt_gem',
-      legs: 'vespa_banded_abdomen',
-      arms: 'vespa_chitin_claws',
-      backProp: 'vespa_quad_wings',
-      weaponR: 'none',
-      weaponL: 'none',
-      aura: 'hive_sparks',
-      companions: 'vespa_wasp_swarm'
-    }
-  },
+    companions: 'vespa_wasp_swarm',
+    aura: 'hive_sparks'
+  }),
   {
     id: 'forge_ash_stalker_mob',
     name: 'Ash Stalker Mob',
     entityClass: 'MOB',
+    rosterSourceId: '',
     archetype: 'agile_mob',
     stanceId: 'samurai_ready',
     paletteId: 'bloodmoon_astral',
     paletteOverrides: {},
     scale: 0.88,
-    proportions: { height: 0.94, shoulders: 0.94, waist: 0.92, headScale: 0.98, limbLen: 0.98 },
+    proportions: { ...DEFAULT_PROPORTIONS, height: 0.94, shoulders: 0.94, waist: 0.92, headScale: 0.98, limbLen: 0.98 },
+    jointPose: { ...DEFAULT_JOINT_POSE },
     partTweaks: {},
     energyTether: { ...DEFAULT_ENERGY_TETHER },
     bodyOverlayFx: { type: 'ember_sparks', energyType: 'blood_crimson', layerPass: 'front', intensity: 0.48 },
@@ -1002,12 +1113,14 @@ export const DEFAULT_FORGE_RECIPES = [
     id: 'forge_void_acolyte_mob',
     name: 'Void Acolyte Mob',
     entityClass: 'MOB',
+    rosterSourceId: '',
     archetype: 'agile_mob',
     stanceId: 'regal_sovereign',
     paletteId: 'glacial_empress',
     paletteOverrides: {},
     scale: 0.90,
-    proportions: { height: 0.95, shoulders: 0.92, waist: 0.92, headScale: 0.98, limbLen: 0.98 },
+    proportions: { ...DEFAULT_PROPORTIONS, height: 0.95, shoulders: 0.92, waist: 0.92, headScale: 0.98, limbLen: 0.98 },
+    jointPose: { ...DEFAULT_JOINT_POSE },
     partTweaks: {},
     energyTether: { route: 'chest_to_hand_l', energyType: 'void_violet', style: 'arcing_stream', intensity: 0.55 },
     bodyOverlayFx: { ...DEFAULT_BODY_OVERLAY },
@@ -1029,471 +1142,199 @@ export const DEFAULT_FORGE_RECIPES = [
       companions: 'shadow_wraith_orbs'
     }
   },
-  {
+  makeCanonicalBossRecipe({
     id: 'forge_pip_celestial_orb',
     name: 'Pip — Celestial Duo Orb',
-    entityClass: 'BOSS',
+    rosterSourceId: 'pip',
     archetype: 'floating_orb',
     stanceId: 'celestial_float',
     paletteId: 'sun_celestial',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'weapon_to_hand', energyType: 'harmonic_gold', style: 'arcing_stream', intensity: 0.62 },
     bodyOverlayFx: { type: 'golden_notes', energyType: 'harmonic_gold', layerPass: 'wrap', intensity: 0.45 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'pip_radiant_orb_face',
-      hair: 'none',
-      headgear: 'pip_3pt_halo_crown',
-      collar: 'bare_choker',
-      torso: 'celestial_orb_core',
-      shoulders: 'pip_orb_shoulder_wisps',
-      waist: 'lina_filigree_belt_gem',
-      legs: 'celestial_orb_wisp',
-      arms: 'pip_angel_wing_arms',
-      backProp: 'floating_orchestra_halo',
-      weaponR: 'none',
-      weaponL: 'none',
-      aura: 'harmonic_runes',
-      companions: 'none'
-    }
-  },
-  {
+    aura: 'harmonic_runes'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_pop_shadow_orb',
     name: 'Pop — Eclipse Duo Orb',
-    entityClass: 'BOSS',
+    rosterSourceId: 'pop',
     archetype: 'floating_orb',
     stanceId: 'celestial_float',
     paletteId: 'shadow_eclipse',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'weapon_to_hand', energyType: 'void_violet', style: 'crackling_bolt', intensity: 0.64 },
     bodyOverlayFx: { type: 'astral_starlight', energyType: 'void_violet', layerPass: 'wrap', intensity: 0.52 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'pop_shadow_orb_face',
-      hair: 'none',
-      headgear: 'pop_flame_crown',
-      collar: 'bare_choker',
-      torso: 'celestial_orb_core',
-      shoulders: 'pip_orb_shoulder_wisps',
-      waist: 'moon_obsidian_belt',
-      legs: 'celestial_orb_wisp',
-      arms: 'pop_bat_wing_arms',
-      backProp: 'none',
-      weaponR: 'none',
-      weaponL: 'none',
-      aura: 'harmonic_runes',
-      companions: 'shadow_wraith_orbs'
-    }
-  },
-  {
+    companions: 'moonhowl_astral_wisps',
+    aura: 'harmonic_runes'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_bananqueen_sovereign',
     name: 'Banana Queen — Sovereign',
-    entityClass: 'BOSS',
+    rosterSourceId: 'bananqueen',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'banana_sovereign',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'chest_to_weapon_r', energyType: 'harmonic_gold', style: 'arcing_stream', intensity: 0.58 },
     bodyOverlayFx: { type: 'golden_notes', energyType: 'harmonic_gold', layerPass: 'wrap', intensity: 0.45 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'princess_radiant',
-      hair: 'banan_long_blonde',
-      headgear: 'banan_5pt_crown',
-      collar: 'bare_choker',
-      torso: 'lina_sweetheart_bodice',
-      shoulders: 'banan_royal_puffs',
-      waist: 'lina_filigree_belt_gem',
-      legs: 'banan_pleated_ballgown',
-      arms: 'lina_bare_gold_bracers',
-      backProp: 'none',
-      weaponR: 'banan_crescent_sceptre',
-      weaponL: 'none',
-      aura: 'hive_sparks',
-      companions: 'none'
-    }
-  },
-  {
+    aura: 'hive_sparks'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_gargantua_colossus',
     name: 'Gargantua — Sandstone Colossus',
-    entityClass: 'BOSS',
+    rosterSourceId: 'gargantua',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'sandstone_titan',
-    paletteOverrides: {},
-    scale: 1.04,
-    proportions: { height: 1.0, shoulders: 1.24, waist: 1.12, headScale: 0.90, limbLen: 1.04 },
-    partTweaks: {},
-    energyTether: { route: 'none', energyType: 'solar_flame', style: 'taut_filament', intensity: 0.50 },
+    energyTether: { route: 'chest_to_weapon_r', energyType: 'solar_flame', style: 'taut_filament', intensity: 0.52 },
     bodyOverlayFx: { type: 'ember_sparks', energyType: 'match_glow', layerPass: 'rim', intensity: 0.40 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'gargantua_sunken_crag',
-      hair: 'none',
-      headgear: 'none',
-      collar: 'armored_gorget',
-      torso: 'gargantua_crag_torso',
-      shoulders: 'heavy_spiked_pauldrons',
-      waist: 'gargantua_loincloth',
-      legs: 'gargantua_boulder_legs',
-      arms: 'gargantua_boulder_arms',
-      backProp: 'none',
-      weaponR: 'none',
-      weaponL: 'none',
-      aura: 'floating_embers',
-      companions: 'none'
-    }
-  },
-  {
+    companions: 'frost_cryo_shards',
+    aura: 'floating_embers'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_dreadnought_mech',
     name: 'Dreadnought — Plasma Titan',
-    entityClass: 'BOSS',
+    rosterSourceId: 'dreadnot',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'dreadnought_steel',
-    paletteOverrides: {},
-    scale: 1.04,
-    proportions: { height: 1.02, shoulders: 1.22, waist: 1.08, headScale: 0.96, limbLen: 1.02 },
-    partTweaks: {},
     energyTether: { route: 'chest_to_hand_l', energyType: 'cryo_frost', style: 'taut_filament', intensity: 0.65 },
     bodyOverlayFx: { type: 'lightning_sheath', energyType: 'cryo_frost', layerPass: 'front', intensity: 0.45 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'dread_tvisor_helm',
-      hair: 'none',
-      headgear: 'none',
-      collar: 'armored_gorget',
-      torso: 'dread_mech_hull',
-      shoulders: 'dread_bolted_pauldrons',
-      waist: 'armored_hip_faulds',
-      legs: 'dread_hydraulic_legs',
-      arms: 'dread_plasma_cannon_arm',
-      backProp: 'none',
-      weaponR: 'none',
-      weaponL: 'none',
-      aura: 'frost_crystals',
-      companions: 'none'
-    }
-  },
-  {
+    aura: 'frost_crystals'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_timeoracle_chronomancer',
     name: 'Time Oracle — Chronomancer',
-    entityClass: 'BOSS',
+    rosterSourceId: 'timeoracle',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'chrono_indigo',
-    paletteOverrides: {},
-    scale: 1.02,
-    proportions: { height: 1.04, shoulders: 1.12, waist: 0.98, headScale: 1.0, limbLen: 1.0 },
-    partTweaks: {},
     energyTether: { route: 'chest_to_weapon_r', energyType: 'abyssal_sea', style: 'spiral_conduit', intensity: 0.62 },
     bodyOverlayFx: { type: 'golden_notes', energyType: 'harmonic_gold', layerPass: 'wrap', intensity: 0.48 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'oracle_hood_cowl',
-      hair: 'none',
-      headgear: 'wizard_gear_hat',
-      collar: 'armored_gorget',
-      torso: 'oracle_chest_clock',
-      shoulders: 'oracle_clockwork_gears',
-      waist: 'conductor_gold_cummerbund',
-      legs: 'oracle_draped_robe',
-      arms: 'conductor_gold_cuff_gloves',
-      backProp: 'floating_orchestra_halo',
-      weaponR: 'chrono_pocket_staff',
-      weaponL: 'chrono_watch_orb',
-      aura: 'harmonic_runes',
-      companions: 'none'
-    }
-  },
-  {
+    aura: 'harmonic_runes'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_thorndjinn_briar',
     name: 'Thorn Elemental Djinn',
-    entityClass: 'BOSS',
+    rosterSourceId: 'thorndjinn',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'briar_bark',
-    paletteOverrides: {},
-    scale: 1.02,
-    proportions: { height: 1.04, shoulders: 1.16, waist: 0.90, headScale: 1.0, limbLen: 1.12 },
-    partTweaks: {},
-    energyTether: { route: 'none', energyType: 'venom_amber', style: 'arcing_stream', intensity: 0.50 },
     bodyOverlayFx: { type: 'venom_haze', energyType: 'venom_amber', layerPass: 'wrap', intensity: 0.48 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'bark_antler_skull',
-      hair: 'none',
-      headgear: 'none',
-      collar: 'wolf_fur_ruff',
-      torso: 'thorn_wooden_ribcage',
-      shoulders: 'thorn_bark_branches',
-      waist: 'moon_obsidian_belt',
-      legs: 'thorn_root_tentacles',
-      arms: 'thorn_clawed_branches',
-      backProp: 'none',
-      weaponR: 'none',
-      weaponL: 'none',
-      aura: 'hive_sparks',
-      companions: 'none'
-    }
-  },
-  {
+    aura: 'hive_sparks'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_leviathan_abyss',
     name: 'Leviathan — Shark Titan',
-    entityClass: 'BOSS',
+    rosterSourceId: 'leviathan',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'abyssal_shark',
-    paletteOverrides: {},
-    scale: 1.04,
-    proportions: { height: 1.02, shoulders: 1.16, waist: 0.96, headScale: 1.04, limbLen: 1.0 },
-    partTweaks: {},
     energyTether: { route: 'chest_to_weapon_r', energyType: 'abyssal_sea', style: 'taut_filament', intensity: 0.60 },
     bodyOverlayFx: { type: 'abyssal_spray', energyType: 'abyssal_sea', layerPass: 'front', intensity: 0.55 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'shark_greatwhite',
-      hair: 'none',
-      headgear: 'none',
-      collar: 'armored_gorget',
-      torso: 'shark_scarred_torso',
-      shoulders: 'heavy_spiked_pauldrons',
-      waist: 'brine_corsair_sash',
-      legs: 'leviathan_shark_tail',
-      arms: 'shark_fin_arms',
-      backProp: 'none',
-      weaponR: 'abyssal_sea_anchor',
-      weaponL: 'none',
-      aura: 'frost_crystals',
-      companions: 'brine_abyssal_spray'
-    }
-  },
-  {
+    companions: 'brine_abyssal_spray',
+    aura: 'frost_crystals'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_wobble_emperor',
     name: 'King Wobble — Penguin Sovereign',
-    entityClass: 'BOSS',
+    rosterSourceId: 'wobble',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'emperor_penguin',
-    paletteOverrides: {},
-    scale: 0.96,
-    proportions: { height: 0.90, shoulders: 1.14, waist: 1.20, headScale: 1.08, limbLen: 0.92 },
-    partTweaks: {},
-    energyTether: { route: 'none', energyType: 'harmonic_gold', style: 'taut_filament', intensity: 0.45 },
-    bodyOverlayFx: { type: 'none', energyType: 'match_glow', layerPass: 'wrap', intensity: 0.45 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'penguin_monarch',
-      hair: 'none',
-      headgear: 'banan_5pt_crown',
-      collar: 'wobble_ermine_collar',
-      torso: 'wobble_penguin_coat',
-      shoulders: 'brine_gold_epaulettes',
-      waist: 'conductor_gold_cummerbund',
-      legs: 'wobble_penguin_legs',
-      arms: 'wobble_greatcoat_flippers',
-      backProp: 'brine_admiral_cape_coat',
-      weaponR: 'wobble_barrel_mallet',
-      weaponL: 'none',
-      aura: 'none',
-      companions: 'none'
-    }
-  },
-  {
+    bodyOverlayFx: { type: 'rime_frost', energyType: 'cryo_frost', layerPass: 'rim', intensity: 0.42 },
+    aura: 'frost_crystals'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_honeybear_brawler',
-    name: 'Honey Bear — Ursine Brawler',
-    entityClass: 'BOSS',
+    name: 'Honey Bear — Red Dragon Grizzly',
+    rosterSourceId: 'honeybear',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'grizzly_honey',
-    paletteOverrides: {},
-    scale: 0.98,
-    proportions: { height: 0.94, shoulders: 1.18, waist: 1.24, headScale: 1.06, limbLen: 0.94 },
-    partTweaks: {},
     energyTether: { route: 'none', energyType: 'venom_amber', style: 'arcing_stream', intensity: 0.50 },
     bodyOverlayFx: { type: 'venom_haze', energyType: 'venom_amber', layerPass: 'wrap', intensity: 0.42 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'grizzly_head',
-      hair: 'none',
-      headgear: 'none',
-      collar: 'wolf_fur_ruff',
+    aura: 'hive_sparks',
+    overrides: {
       torso: 'bear_red_chest_armor',
-      shoulders: 'bear_studded_pads',
-      waist: 'bear_honey_belt',
-      legs: 'brine_sea_boots',
-      arms: 'bear_grizzly_paws',
-      backProp: 'honey_pot_backpack',
       weaponR: 'bear_honeypot_hammer',
-      weaponL: 'none',
-      aura: 'hive_sparks',
-      companions: 'none'
+      weaponL: 'none'
     }
-  },
-  {
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_sugarplum_witch',
     name: 'Sugar Plum Fairy',
-    entityClass: 'BOSS',
+    rosterSourceId: 'sugarplum',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'plum_gothic',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'chest_to_weapon_r', energyType: 'void_violet', style: 'spiral_conduit', intensity: 0.55 },
     bodyOverlayFx: { type: 'astral_starlight', energyType: 'void_violet', layerPass: 'wrap', intensity: 0.48 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'princess_radiant',
-      hair: 'plum_gothic_locks',
-      headgear: 'witch_wide_hat',
-      collar: 'bare_choker',
-      torso: 'frost_empress_robe',
-      shoulders: 'banan_royal_puffs',
-      waist: 'frost_cryo_sash',
-      legs: 'banan_pleated_ballgown',
-      arms: 'frost_cryo_sleeves',
-      backProp: 'sugarplum_swallowtail_wings',
-      weaponR: 'sugar_star_wand',
-      weaponL: 'none',
-      aura: 'harmonic_runes',
-      companions: 'none'
-    }
-  },
-  {
+    companions: 'ronin_sakura_echoes',
+    aura: 'harmonic_runes'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_librarian_sage',
     name: 'Librarian — Arch-Sage',
-    entityClass: 'BOSS',
+    rosterSourceId: 'librarian',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'sage_library',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'chest_to_hand_l', energyType: 'cryo_frost', style: 'arcing_stream', intensity: 0.60 },
     bodyOverlayFx: { type: 'golden_notes', energyType: 'cryo_frost', layerPass: 'wrap', intensity: 0.46 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'sage_spectacles',
-      hair: 'none',
-      headgear: 'sage_pointed_hood',
-      collar: 'armored_gorget',
-      torso: 'frost_empress_robe',
-      shoulders: 'isoka_tailored_caps',
-      waist: 'conductor_gold_cummerbund',
-      legs: 'oracle_draped_robe',
-      arms: 'conductor_gold_cuff_gloves',
-      backProp: 'librarian_swirl_pages',
-      weaponR: 'librarian_quill_wand',
-      weaponL: 'librarian_open_book',
-      aura: 'frost_crystals',
-      companions: 'none'
-    }
-  },
-  {
+    aura: 'frost_crystals'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_starweaver_astral',
     name: 'Starweaver — Cosmic Oracle',
-    entityClass: 'BOSS',
+    rosterSourceId: 'starweaver',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'astral_weave',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
     energyTether: { route: 'chest_to_hand_l', energyType: 'harmonic_gold', style: 'spiral_conduit', intensity: 0.62 },
     bodyOverlayFx: { type: 'astral_starlight', energyType: 'harmonic_gold', layerPass: 'wrap', intensity: 0.56 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'star_slit_cowl',
-      hair: 'none',
-      headgear: 'star_celestial_halo',
-      collar: 'armored_gorget',
-      torso: 'frost_empress_robe',
-      shoulders: 'banan_royal_puffs',
-      waist: 'star_astrolabe_rings',
-      legs: 'oracle_draped_robe',
-      arms: 'conductor_gold_cuff_gloves',
-      backProp: 'starweaver_cosmic_cloak',
-      weaponR: 'none',
-      weaponL: 'starweaver_sun_staff',
-      aura: 'harmonic_runes',
-      companions: 'none'
-    }
-  },
-  {
+    companions: 'moonhowl_astral_wisps'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_indie_adventurer',
     name: 'Indie Jones — Relic Hunter',
-    entityClass: 'BOSS',
+    rosterSourceId: 'indie',
     archetype: 'humanoid_athletic',
     stanceId: 'acrobat_duelist',
     paletteId: 'frontier_leather',
-    paletteOverrides: {},
-    scale: 1.0,
-    proportions: { ...DEFAULT_PROPORTIONS },
-    partTweaks: {},
-    energyTether: { route: 'none', energyType: 'solar_flame', style: 'taut_filament', intensity: 0.45 },
-    bodyOverlayFx: { type: 'none', energyType: 'match_glow', layerPass: 'wrap', intensity: 0.45 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'duelist_sharp',
-      hair: 'none',
-      headgear: 'indie_fedora',
-      collar: 'ronin_kimono_v_lapel',
-      torso: 'indie_duster_jacket',
-      shoulders: 'isoka_tailored_caps',
-      waist: 'isoka_diamond_belt',
-      legs: 'indie_duster_legs',
-      arms: 'isoka_bicep_bracers',
-      backProp: 'none',
-      weaponR: 'indie_coiled_whip',
-      weaponL: 'none',
-      aura: 'none',
-      companions: 'none'
-    }
-  },
-  {
+    bodyOverlayFx: { type: 'ember_sparks', energyType: 'harmonic_gold', layerPass: 'rim', intensity: 0.36 },
+    aura: 'hive_sparks'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_sora_gateguard',
     name: 'Sora — Gateguard',
-    entityClass: 'BOSS',
+    rosterSourceId: 'sora',
     archetype: 'humanoid_athletic',
     stanceId: 'samurai_ready',
     paletteId: 'keyblade_hero',
-    paletteOverrides: {},
-    scale: 0.96,
-    proportions: { height: 0.94, shoulders: 0.98, waist: 0.96, headScale: 1.08, limbLen: 0.96 },
-    partTweaks: {},
     energyTether: { route: 'chest_to_weapon_r', energyType: 'cryo_frost', style: 'arcing_stream', intensity: 0.52 },
     bodyOverlayFx: { type: 'astral_starlight', energyType: 'cryo_frost', layerPass: 'wrap', intensity: 0.44 },
-    asciiStyle: { ...DEFAULT_ASCII_STYLE },
-    parts: {
-      head: 'duelist_sharp',
-      hair: 'sora_spiky_brown',
-      headgear: 'none',
-      collar: 'sora_hood_collar',
-      torso: 'sora_open_hoodie',
-      shoulders: 'isoka_tailored_caps',
-      waist: 'sora_pouch_belt',
-      legs: 'sora_red_shorts_shoes',
-      arms: 'isoka_bicep_bracers',
-      backProp: 'none',
-      weaponR: 'sora_kingdom_keyblade',
-      weaponL: 'none',
-      aura: 'frost_crystals',
-      companions: 'none'
-    }
-  }
+    aura: 'frost_crystals'
+  }),
+  makeCanonicalBossRecipe({
+    id: 'forge_hollowwarden_revenant',
+    name: 'Hollow Warden — Spectral Knight',
+    rosterSourceId: 'hollowwarden',
+    archetype: 'humanoid_heavy',
+    stanceId: 'heavy_corsair',
+    paletteId: 'hollow_warden',
+    energyTether: { route: 'chest_to_weapon_r', energyType: 'cryo_frost', style: 'crackling_bolt', intensity: 0.60 },
+    bodyOverlayFx: { type: 'rime_frost', energyType: 'cryo_frost', layerPass: 'wrap', intensity: 0.50 },
+    aura: 'frost_crystals'
+  }),
+  makeCanonicalBossRecipe({
+    id: 'forge_porkking_emperor',
+    name: 'Pork King — Imperial Boar',
+    rosterSourceId: 'porkking',
+    archetype: 'humanoid_heavy',
+    stanceId: 'heavy_corsair',
+    paletteId: 'pork_king',
+    energyTether: { route: 'none', energyType: 'solar_flame', style: 'arcing_stream', intensity: 0.50 },
+    bodyOverlayFx: { type: 'ember_sparks', energyType: 'solar_flame', layerPass: 'rim', intensity: 0.45 },
+    aura: 'floating_embers'
+  })
 ];
 
 /* ============================================================================
@@ -1624,8 +1465,8 @@ export function resolveRecipeMaterials(recipe) {
     darkArmor:    { baseHex: secondary, shadowHex: shadeHex(secondary, 0.40), hiHex: shadeHex(metal, 1.05), accentHex: accent, bank: 'armor', detailPattern: 'filigree' },
     metal:        { baseHex: metal, shadowHex: shadeHex(metal, 0.46), hiHex: '#ffffff', accentHex: accent, bank: 'metal', detailPattern: 'blade_runes' },
     gold:         { baseHex: accent, shadowHex: shadeHex(accent, 0.50), hiHex: '#fef9c3', bank: 'gold' },
-    redArmor:     { baseHex: '#dc2626', shadowHex: '#7f1d1d', hiHex: '#f87171', accentHex: accent, bank: 'armor', detailPattern: 'filigree' },
-    redCloth:     { baseHex: '#b91c1c', shadowHex: '#5c0f0f', hiHex: '#ef4444', accentHex: accent, bank: 'cloth', detailPattern: 'pleats' },
+    redArmor:     { baseHex: '#b91c1c', shadowHex: '#450a0a', hiHex: '#f87171', accentHex: accent, bank: 'armor', detailPattern: 'dragon_scales' },
+    redCloth:     { baseHex: '#881337', shadowHex: '#380614', hiHex: '#dc2626', accentHex: accent, bank: 'cloth', detailPattern: 'pleats' },
     hair:         { baseHex: hair, shadowHex: shadeHex(hair, 0.48), hiHex: shadeHex(hair, 1.35), accentHex: accent, bank: 'hair', detailPattern: 'hair_waves' },
     hairDeep:     { baseHex: shadeHex(hair, 0.78), shadowHex: shadeHex(hair, 0.38), hiHex: hair, accentHex: accent, bank: 'hair', detailPattern: 'hair_waves' },
     glow:         { baseHex: glow, shadowHex: primary, hiHex: '#ffffff', bank: 'glow', emissive: true },
@@ -1736,27 +1577,85 @@ export function normalizeModularRecipe(raw) {
 
   const rawProp = r.proportions || {};
   const proportions = {
-    height:    clampNum(rawProp.height,    0.82, 1.18, 1.0),
-    shoulders: clampNum(rawProp.shoulders, 0.78, 1.30, 1.0),
-    waist:     clampNum(rawProp.waist,     0.75, 1.30, 1.0),
-    headScale: clampNum(rawProp.headScale, 0.78, 1.20, 1.0),
-    limbLen:   clampNum(rawProp.limbLen,   0.84, 1.20, 1.0)
+    height:     clampNum(rawProp.height,     0.82, 1.18, 1.0),
+    shoulders:  clampNum(rawProp.shoulders,  0.78, 1.32, 1.0),
+    waist:      clampNum(rawProp.waist,      0.72, 1.32, 1.0),
+    chestDepth: clampNum(rawProp.chestDepth, 0.72, 1.38, 1.0),
+    armBulk:    clampNum(rawProp.armBulk,    0.72, 1.42, 1.0),
+    legBulk:    clampNum(rawProp.legBulk,    0.72, 1.42, 1.0),
+    headScale:  clampNum(rawProp.headScale,  0.76, 1.24, 1.0),
+    limbLen:    clampNum(rawProp.limbLen,    0.82, 1.22, 1.0),
+    hunch:      clampNum(rawProp.hunch,     -0.28, 0.42, 0.0)
   };
 
+  const validPatternSet = new Set(SURFACE_DETAIL_PATTERNS.map((p) => p.id));
   const partTweaks = {};
   if (r.partTweaks && typeof r.partTweaks === 'object') {
     for (const slot of MODULAR_SLOT_ORDER) {
       const tw = r.partTweaks[slot];
       if (!tw || typeof tw !== 'object') continue;
       const clean = {};
-      if (tw.scale !== undefined)   clean.scale   = clampNum(tw.scale,   0.65, 1.45, 1.0);
+      if (tw.scale !== undefined)   clean.scale   = clampNum(tw.scale,   0.60, 1.50, 1.0);
+      if (tw.scaleX !== undefined)  clean.scaleX  = clampNum(tw.scaleX,  0.55, 1.60, 1.0);
+      if (tw.scaleY !== undefined)  clean.scaleY  = clampNum(tw.scaleY,  0.55, 1.60, 1.0);
+      if (tw.scaleZ !== undefined)  clean.scaleZ  = clampNum(tw.scaleZ,  0.55, 1.60, 1.0);
+      if (tw.offsetX !== undefined) clean.offsetX = clampNum(tw.offsetX, -0.25, 0.25, 0.0);
       if (tw.offsetY !== undefined) clean.offsetY = clampNum(tw.offsetY, -0.25, 0.25, 0.0);
       if (tw.offsetZ !== undefined) clean.offsetZ = clampNum(tw.offsetZ, -0.25, 0.25, 0.0);
+      if (tw.rotX !== undefined)    clean.rotX    = clampNum(tw.rotX,   -180, 180, 0);
+      if (tw.rotY !== undefined)    clean.rotY    = clampNum(tw.rotY,   -180, 180, 0);
+      if (tw.rotZ !== undefined)    clean.rotZ    = clampNum(tw.rotZ,   -180, 180, 0);
       if (tw.spread !== undefined)  clean.spread  = clampNum(tw.spread,  -0.20, 0.25, 0.0);
+      if (typeof tw.detailPattern === 'string' && validPatternSet.has(tw.detailPattern) && tw.detailPattern !== 'inherit') {
+        clean.detailPattern = tw.detailPattern;
+      }
       if (typeof tw.tintHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(tw.tintHex)) clean.tintHex = tw.tintHex;
+      if (typeof tw.accentHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(tw.accentHex)) clean.accentHex = tw.accentHex;
       if (Object.keys(clean).length > 0) partTweaks[slot] = clean;
     }
   }
+
+  const rawJoint = r.jointPose && typeof r.jointPose === 'object' ? r.jointPose : {};
+  const jointPose = {};
+  for (const [jk, defVal] of Object.entries(DEFAULT_JOINT_POSE)) {
+    const isFloat = jk === 'floatHeight';
+    const lo = isFloat ? -0.45 : (jk === 'jawOpen' ? 0.0 : -1.4);
+    const hi = isFloat ? 0.65 : (jk === 'jawOpen' ? 1.2 : 1.4);
+    jointPose[jk] = clampNum(rawJoint[jk], lo, hi, defVal);
+  }
+
+  const normalizeWeaponSpec = (rawWf, fallback) => {
+    const wf = rawWf && typeof rawWf === 'object' ? rawWf : {};
+    const validShapes = new Set(SWORD_SMITH_OPTIONS.bladeShapes.map((x) => x.id));
+    const validEdges = new Set(SWORD_SMITH_OPTIONS.edgeDetails.map((x) => x.id));
+    const validGuards = new Set(SWORD_SMITH_OPTIONS.guardStyles.map((x) => x.id));
+    const validPommels = new Set(SWORD_SMITH_OPTIONS.pommelStyles.map((x) => x.id));
+    const validPatterns = new Set(SWORD_SMITH_OPTIONS.detailPatterns.map((x) => x.id));
+    return {
+      bladeShape:     validShapes.has(wf.bladeShape)     ? wf.bladeShape     : fallback.bladeShape,
+      bladeLen:       clampNum(wf.bladeLen,       0.65, 1.55, fallback.bladeLen),
+      bladeWidth:     clampNum(wf.bladeWidth,     0.60, 1.65, fallback.bladeWidth),
+      bladeThickness: clampNum(wf.bladeThickness, 0.65, 1.60, fallback.bladeThickness),
+      edgeDetail:     validEdges.has(wf.edgeDetail)      ? wf.edgeDetail     : fallback.edgeDetail,
+      guardStyle:     validGuards.has(wf.guardStyle)     ? wf.guardStyle     : fallback.guardStyle,
+      guardWidth:     clampNum(wf.guardWidth,     0.60, 1.65, fallback.guardWidth),
+      gripLen:        clampNum(wf.gripLen,        0.70, 1.50, fallback.gripLen),
+      pommelStyle:    validPommels.has(wf.pommelStyle)   ? wf.pommelStyle    : fallback.pommelStyle,
+      detailPattern:  validPatterns.has(wf.detailPattern)? wf.detailPattern  : fallback.detailPattern,
+      bladeHex: typeof wf.bladeHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(wf.bladeHex) ? wf.bladeHex : '',
+      guardHex: typeof wf.guardHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(wf.guardHex) ? wf.guardHex : '',
+      edgeHex:  typeof wf.edgeHex === 'string'  && /^#[0-9a-fA-F]{6}$/.test(wf.edgeHex)  ? wf.edgeHex  : ''
+    };
+  };
+
+  const weaponForge = normalizeWeaponSpec(r.weaponForge, DEFAULT_WEAPON_FORGE);
+  const weaponForgeL = normalizeWeaponSpec(r.weaponForgeL, {
+    ...DEFAULT_WEAPON_FORGE,
+    bladeShape: 'crescent_scimitar',
+    bladeLen: 0.78,
+    bladeWidth: 0.90,
+    guardStyle: 'horned_barbed'
+  });
 
   const rawTether = r.energyTether || {};
   const energyTether = {
@@ -1790,13 +1689,17 @@ export function normalizeModularRecipe(raw) {
     id: r.id || base.id,
     name: r.name || base.name,
     entityClass,
+    rosterSourceId: typeof r.rosterSourceId === 'string' ? r.rosterSourceId : '',
     archetype: archId,
     stanceId,
     paletteId,
     paletteOverrides: { ...(r.paletteOverrides || {}) },
     scale: clampNum(r.scale, 0.70, 1.35, 1.0),
     proportions,
+    jointPose,
     partTweaks,
+    weaponForge,
+    weaponForgeL,
     energyTether,
     bodyOverlayFx,
     asciiStyle,
@@ -1806,31 +1709,59 @@ export function normalizeModularRecipe(raw) {
 
 function applySlotTintAndTweaks(slotNodes, tweak) {
   if (!tweak || !slotNodes || slotNodes.length === 0) return;
-  const sc = clampNum(tweak.scale, 0.65, 1.45, 1.0);
+  const sc = clampNum(tweak.scale, 0.60, 1.50, 1.0);
+  const scX = clampNum(tweak.scaleX, 0.55, 1.60, 1.0);
+  const scY = clampNum(tweak.scaleY, 0.55, 1.60, 1.0);
+  const scZ = clampNum(tweak.scaleZ, 0.55, 1.60, 1.0);
+  const ox = clampNum(tweak.offsetX, -0.25, 0.25, 0.0);
   const oy = clampNum(tweak.offsetY, -0.25, 0.25, 0.0);
   const oz = clampNum(tweak.offsetZ, -0.25, 0.25, 0.0);
+  const rx = clampNum(tweak.rotX, -180, 180, 0);
+  const ry = clampNum(tweak.rotY, -180, 180, 0);
+  const rz = clampNum(tweak.rotZ, -180, 180, 0);
   const sp = clampNum(tweak.spread, -0.20, 0.25, 0.0);
   const tintHex = typeof tweak.tintHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(tweak.tintHex) ? tweak.tintHex : null;
+  const accentHex = typeof tweak.accentHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(tweak.accentHex) ? tweak.accentHex : null;
+  const detailPattern = typeof tweak.detailPattern === 'string' && tweak.detailPattern !== 'inherit' ? tweak.detailPattern : null;
   const tintBase = tintHex ? hexToRgb(tintHex) : null;
   const tintShadow = tintHex ? hexToRgb(shadeHex(tintHex, 0.44)) : null;
   const tintHi = tintHex ? hexToRgb(shadeHex(tintHex, 1.30)) : null;
+  const accentRgb = accentHex ? hexToRgb(accentHex) : null;
 
   for (const entry of slotNodes) {
     const obj = entry.node || entry;
     const sgn = entry.sgn || 0;
-    if (sc !== 1.0) obj.scale.multiplyScalar(sc);
+    const sym = sgn !== 0 ? sgn : 1;
+    if (sc !== 1.0 || scX !== 1.0 || scY !== 1.0 || scZ !== 1.0) {
+      obj.scale.set(obj.scale.x * sc * scX, obj.scale.y * sc * scY, obj.scale.z * sc * scZ);
+    }
+    if (ox !== 0.0) obj.position.x += ox;
     if (oy !== 0.0) obj.position.y += oy;
     if (oz !== 0.0) obj.position.z += oz;
+    if (rx !== 0.0) obj.rotation.x += THREE.MathUtils.degToRad(rx);
+    if (ry !== 0.0) obj.rotation.y += THREE.MathUtils.degToRad(ry * sym);
+    if (rz !== 0.0) obj.rotation.z += THREE.MathUtils.degToRad(rz * sym);
     if (sp !== 0.0 && sgn !== 0) obj.position.x += sgn * sp;
-    if (tintBase) {
+    if (tintBase || accentRgb || detailPattern) {
       obj.traverse((ch) => {
         if (!ch.isMesh || !ch.userData?.baseRgb) return;
         // Preserve bright eye glints / rubies if specifically marked emissive eye
         if (ch.userData.forceGlyph === '@') return;
-        ch.userData.baseRgb = tintBase.slice();
-        ch.userData.shadowRgb = tintShadow.slice();
-        ch.userData.hiRgb = tintHi.slice();
-        if (ch.material?.color) ch.material.color.set(tintHex);
+        if (tintBase) {
+          ch.userData.baseRgb = tintBase.slice();
+          ch.userData.shadowRgb = tintShadow.slice();
+          ch.userData.hiRgb = tintHi.slice();
+          if (ch.material?.color) ch.material.color.set(tintHex);
+        }
+        if (accentRgb) {
+          ch.userData.accentRgb = accentRgb.slice();
+        }
+        if (detailPattern) {
+          ch.userData.detailPattern = detailPattern === 'smooth' ? null : detailPattern;
+          if (!ch.userData.accentRgb) {
+            ch.userData.accentRgb = ch.userData.hiRgb ? ch.userData.hiRgb.slice() : [251, 191, 36];
+          }
+        }
       });
     }
   }
@@ -1850,7 +1781,52 @@ function makeSlotGroup(parent, name, sgn = 0, tracker = null) {
 
 // 1. HEAD (FACE & MASK)
 function attachHeadPart(rig, headId, mats, headScale, tracker) {
+  if (headId === 'none') return;
+  if (isCanonicalPartId(headId)) {
+    attachCanonicalPartToRig(rig, headId, mats, tracker);
+    return;
+  }
   const grp = makeSlotGroup(rig.bones.head, 'slot_head', 0, tracker);
+  if (headId === 'quad_drake_skull' || headId === 'quad_hound_skull') {
+    const isDrake = headId === 'quad_drake_skull';
+    const sc = headScale;
+    const headRoot = new THREE.Group();
+    if (!rig.isQuadruped) headRoot.rotation.y = -Math.PI * 0.5;
+    grp.add(headRoot);
+    const cranium = makePartMesh(new THREE.DodecahedronGeometry(0.165 * sc, 0), isDrake ? mats.darkArmor : mats.cloth, `MOD_QUAD_SKULL_${isDrake ? 'DRAKE' : 'HOUND'}`);
+    cranium.scale.set(1.32, 0.92, 0.94);
+    cranium.position.set(0.08 * sc, 0.04 * sc, 0);
+    headRoot.add(cranium);
+    const snout = makePartMesh(new THREE.CylinderGeometry(0.056 * sc, 0.105 * sc, 0.28 * sc, 6), isDrake ? mats.armor : mats.darkCloth, 'MOD_QUAD_SNOUT');
+    snout.rotation.z = -Math.PI * 0.5;
+    snout.scale.set(1.0, 1.0, 0.86);
+    snout.position.set(0.24 * sc, 0.01 * sc, 0);
+    headRoot.add(snout);
+    const jawBone = rig.bones.jawPivot || headRoot;
+    const jaw = makePartMesh(new THREE.BoxGeometry(0.22 * sc, 0.056 * sc, 0.11 * sc), mats.darkArmor, 'MOD_QUAD_LOWER_JAW');
+    jaw.position.set(rig.bones.jawPivot ? 0.12 * sc : 0.21 * sc, rig.bones.jawPivot ? 0 : -0.07 * sc, 0);
+    jawBone.add(jaw);
+    for (const sgn of [-1, 1]) {
+      const fang = makePartMesh(new THREE.ConeGeometry(0.018 * sc, 0.068 * sc, 4), mats.ivory, `MOD_QUAD_FANG_${sgn < 0 ? 'R' : 'L'}`);
+      fang.rotation.x = Math.PI;
+      fang.position.set(0.32 * sc, -0.025 * sc, sgn * 0.042 * sc);
+      headRoot.add(fang);
+      const eye = makePartMesh(new THREE.OctahedronGeometry(0.028 * sc, 0), mats.glow, `MOD_QUAD_EYE_${sgn < 0 ? 'R' : 'L'}`, { forceGlyph: '@' });
+      eye.scale.set(1.4, 0.72, 0.65);
+      eye.position.set(0.15 * sc, 0.055 * sc, sgn * 0.088 * sc);
+      headRoot.add(eye);
+      const ear = makePartMesh(new THREE.ConeGeometry(isDrake ? 0.036 * sc : 0.045 * sc, isDrake ? 0.24 * sc : 0.16 * sc, 5), isDrake ? mats.gold : mats.metal, `MOD_QUAD_EAR_${sgn < 0 ? 'R' : 'L'}`);
+      ear.rotation.z = isDrake ? 1.10 : 0.55;
+      ear.rotation.x = -sgn * 0.28;
+      ear.position.set(-0.04 * sc, 0.15 * sc, sgn * 0.085 * sc);
+      headRoot.add(ear);
+    }
+    return;
+  }
+  if (rig.isQuadruped) {
+    grp.rotation.y = Math.PI * 0.5;
+    grp.position.set(0.14, 0.02, 0);
+  }
   if (headId === 'samurai_shadowed') {
     buildSculptedHeadParts(grp, mats.skin, mats.glow, 'FORGE_RONIN', headScale);
     const browShadow = makePartMesh(new THREE.BoxGeometry(0.175 * headScale / 0.8, 0.030 * headScale / 0.8, 0.060 * headScale / 0.8), mats.darkCloth, 'MOD_RONIN_BROW');
@@ -2136,25 +2112,58 @@ function attachHeadPart(rig, headId, mats, headScale, tracker) {
     grp.add(beak);
   } else if (headId === 'grizzly_head') {
     const sc = headScale / 0.92;
-    const bearHead = makePartMesh(new THREE.SphereGeometry(0.24 * sc, 12, 10), mats.cloth, 'MOD_BEAR_HEAD');
-    bearHead.scale.set(1.08, 0.96, 1.02);
-    bearHead.position.set(0, 0.15 * sc, 0.02 * sc);
+    const bearHead = makePartMesh(
+      createExtrudedGeo([[-0.22 * sc, 0.20 * sc], [0, 0.26 * sc], [0.22 * sc, 0.20 * sc], [0.26 * sc, -0.02 * sc], [0.16 * sc, -0.16 * sc], [-0.16 * sc, -0.16 * sc], [-0.26 * sc, -0.02 * sc]], 0.34 * sc, 0.018 * sc),
+      mats.cloth, 'MOD_BEAR_HEAD'
+    );
+    bearHead.position.set(0, 0.14 * sc, 0.05 * sc);
     grp.add(bearHead);
-    const muzzle = makePartMesh(new THREE.SphereGeometry(0.125 * sc, 10, 8), mats.skin, 'MOD_BEAR_MUZZLE');
-    muzzle.scale.set(1.0, 0.82, 1.16);
-    muzzle.position.set(0, 0.10 * sc, 0.21 * sc);
+    const muzzle = makePartMesh(
+      createExtrudedGeo([[-0.11 * sc, 0.08 * sc], [0.11 * sc, 0.08 * sc], [0.09 * sc, -0.08 * sc], [-0.09 * sc, -0.08 * sc]], 0.24 * sc, 0.012 * sc),
+      mats.skin, 'MOD_BEAR_MUZZLE'
+    );
+    muzzle.position.set(0, 0.07 * sc, 0.22 * sc);
     grp.add(muzzle);
-    const nose = makePartMesh(new THREE.SphereGeometry(0.048 * sc, 8, 6), mats.darkCloth, 'MOD_BEAR_NOSE');
-    nose.position.set(0, 0.14 * sc, 0.32 * sc);
+    const jaw = makePartMesh(new THREE.BoxGeometry(0.21 * sc, 0.085 * sc, 0.20 * sc), mats.skin, 'MOD_BEAR_JAW');
+    jaw.position.set(0, -0.03 * sc, 0.21 * sc);
+    grp.add(jaw);
+    const nose = makePartMesh(new THREE.OctahedronGeometry(0.054 * sc, 0), mats.darkCloth, 'MOD_BEAR_NOSE');
+    nose.scale.set(1.25, 0.85, 0.95);
+    nose.position.set(0, 0.135 * sc, 0.35 * sc);
     grp.add(nose);
+    const helmCrest = makePartMesh(
+      createExtrudedGeo([[-0.24 * sc, 0.06 * sc], [0, 0.14 * sc], [0.24 * sc, 0.06 * sc], [0.22 * sc, -0.04 * sc], [0, 0.02 * sc], [-0.22 * sc, -0.04 * sc]], 0.26 * sc, 0.012 * sc),
+      mats.redArmor, 'MOD_BEAR_DRAGON_BAND'
+    );
+    helmCrest.position.set(0, 0.28 * sc, 0.11 * sc);
+    grp.add(helmCrest);
     for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-      const ear = makePartMesh(new THREE.SphereGeometry(0.082 * sc, 8, 8), mats.cloth, `MOD_BEAR_EAR_${side}`);
-      ear.scale.set(1.0, 1.0, 0.55);
-      ear.position.set(sgn * 0.19 * sc, 0.34 * sc, -0.01 * sc);
+      const ear = makePartMesh(
+        createExtrudedGeo([[0, 0], [sgn * 0.11 * sc, 0.14 * sc], [sgn * 0.14 * sc, -0.02 * sc]], 0.065 * sc, 0.008 * sc),
+        mats.cloth, `MOD_BEAR_EAR_${side}`
+      );
+      ear.position.set(sgn * 0.16 * sc, 0.29 * sc, -0.02 * sc);
       grp.add(ear);
-      const eye = makePartMesh(new THREE.SphereGeometry(0.026 * sc, 7, 6), mats.darkCloth, `MOD_BEAR_EYE_${side}`, { forceGlyph: '@' });
-      eye.position.set(sgn * 0.09 * sc, 0.21 * sc, 0.22 * sc);
+      const cheekTuft = makePartMesh(new THREE.ConeGeometry(0.062 * sc, 0.18 * sc, 4), mats.cloth, `MOD_BEAR_CHEEK_TUFT_${side}`);
+      cheekTuft.position.set(sgn * 0.25 * sc, 0.03 * sc, 0.08 * sc);
+      cheekTuft.rotation.z = -sgn * 1.15;
+      grp.add(cheekTuft);
+      const helmHorn = makePartMesh(new THREE.ConeGeometry(0.038 * sc, 0.18 * sc, 4), mats.gold, `MOD_BEAR_HELM_HORN_${side}`);
+      helmHorn.position.set(sgn * 0.19 * sc, 0.32 * sc, 0.14 * sc);
+      helmHorn.rotation.set(0.35, 0, -sgn * 0.55);
+      grp.add(helmHorn);
+      const brow = makePartMesh(new THREE.BoxGeometry(0.13 * sc, 0.044 * sc, 0.095 * sc), mats.redArmor, `MOD_BEAR_BROW_${side}`);
+      brow.position.set(sgn * 0.098 * sc, 0.225 * sc, 0.245 * sc);
+      brow.rotation.z = sgn * 0.32;
+      grp.add(brow);
+      const eye = makePartMesh(new THREE.OctahedronGeometry(0.030 * sc, 0), mats.glow, `MOD_BEAR_EYE_${side}`, { forceGlyph: '@' });
+      eye.scale.set(1.3, 0.72, 0.9);
+      eye.position.set(sgn * 0.096 * sc, 0.185 * sc, 0.258 * sc);
       grp.add(eye);
+      const fang = makePartMesh(new THREE.ConeGeometry(0.022 * sc, 0.082 * sc, 4), mats.ivory, `MOD_BEAR_FANG_${side}`);
+      fang.rotation.x = Math.PI;
+      fang.position.set(sgn * 0.072 * sc, 0.030 * sc, 0.325 * sc);
+      grp.add(fang);
     }
   } else if (headId === 'sage_spectacles') {
     const sc = headScale / 0.80;
@@ -2193,9 +2202,18 @@ function attachHeadPart(rig, headId, mats, headScale, tracker) {
 // 2. HAIR & BANGS
 function attachHairPart(rig, hairId, mats, headScale, tracker) {
   if (hairId === 'none') return;
+  if (isCanonicalPartId(hairId)) {
+    attachCanonicalPartToRig(rig, hairId, mats, tracker);
+    return;
+  }
   const sc = headScale / 0.80;
   const headGrp = makeSlotGroup(rig.bones.head, 'slot_hair_head', 0, tracker);
   const rootGrp = makeSlotGroup(rig.bones.hair_root, 'slot_hair_root', 0, tracker);
+  if (rig.isQuadruped) {
+    headGrp.rotation.y = Math.PI * 0.5;
+    headGrp.position.set(0.12, 0.02, 0);
+    rootGrp.rotation.y = Math.PI * 0.5;
+  }
 
   if (hairId === 'lina_living_flame') {
     const crownGeo = new THREE.SphereGeometry(0.144 * sc, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58);
@@ -2240,36 +2258,61 @@ function attachHairPart(rig, hairId, mats, headScale, tracker) {
     tipGrp.add(makePartMesh(createRipplingFlameCurtainGeo((v) => 0.30 * (1 - v * 0.72), (v) => -0.03 - v * 0.22, (v) => -0.12 - v * 0.10, 0.44, 4.0, 0.10, 8, 6, 0.042), mats.livingFlame, 'MOD_LINA_HAIR_TIP', { partLayer: 'HAIR' }));
   } else if (hairId === 'isoka_crimson_spikes') {
     const s2 = headScale / 0.78;
-    const backCap = makePartMesh(new THREE.SphereGeometry(0.126 * s2, 12, 10, Math.PI * 0.90, Math.PI * 1.20, 0, Math.PI * 0.96), mats.hair, 'MOD_ISOKA_HAIR_BACK', { partLayer: 'HAIR' });
-    backCap.scale.set(1.03, 1.16, 1.18);
-    backCap.position.set(0, 0.115 * s2, -0.018 * s2);
+    const backCap = makePartMesh(new THREE.SphereGeometry(0.136 * s2, 12, 10, Math.PI * 0.86, Math.PI * 1.28, 0, Math.PI * 0.96), mats.hair, 'MOD_ISOKA_HAIR_BACK', { partLayer: 'HAIR' });
+    backCap.scale.set(1.12, 1.30, 1.28);
+    backCap.position.set(0, 0.145 * s2, -0.024 * s2);
     headGrp.add(backCap);
 
-    const crownCap = makePartMesh(new THREE.SphereGeometry(0.122 * s2, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.36), mats.hair, 'MOD_ISOKA_HAIR_CROWN', { partLayer: 'HAIR' });
-    crownCap.scale.set(1.00, 1.12, 1.12);
-    crownCap.rotation.x = -0.34;
-    crownCap.position.set(0, 0.126 * s2, -0.032 * s2);
+    const crownCap = makePartMesh(new THREE.SphereGeometry(0.148 * s2, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.58), mats.hair, 'MOD_ISOKA_HAIR_CROWN', { partLayer: 'HAIR' });
+    crownCap.scale.set(1.06, 1.48, 1.38);
+    crownCap.rotation.x = -0.26;
+    crownCap.position.set(0, 0.205 * s2, -0.032 * s2);
     headGrp.add(crownCap);
 
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const sideGeo = new THREE.ConeGeometry(0.064 * s2, 0.30 * s2, 6);
+      sideGeo.rotateX(-Math.PI * 0.24);
+      const sideLock = makePartMesh(sideGeo, mats.hair, `MOD_ISOKA_TEMPLE_${side}`, { partLayer: 'HAIR' });
+      sideLock.position.set(sgn * 0.108 * s2, 0.215 * s2, -0.025 * s2);
+      sideLock.rotation.z = -sgn * 0.42;
+      headGrp.add(sideLock);
+    }
+
     for (let i = 0; i < 5; i++) {
-      const u = (i - 2) * 0.060 * s2;
-      const spikeGeo = new THREE.ConeGeometry((0.068 - Math.abs(i - 2) * 0.009) * s2, (0.39 - Math.abs(i - 2) * 0.035) * s2, 6);
-      spikeGeo.rotateX(-Math.PI * 0.40);
+      const u = (i - 2) * 0.058 * s2;
+      const spikeGeo = new THREE.ConeGeometry((0.072 - Math.abs(i - 2) * 0.008) * s2, (0.40 - Math.abs(i - 2) * 0.032) * s2, 6);
+      spikeGeo.rotateX(-Math.PI * 0.19);
       const sp = makePartMesh(spikeGeo, mats.hair, `MOD_ISOKA_SPIKE_${i}`, { partLayer: 'HAIR' });
-      sp.position.set(u + 0.036 * s2, (0.225 + (2 - Math.abs(i - 2)) * 0.022) * s2, -0.12 * s2);
-      sp.rotation.z = -u * 1.35 - 0.22;
+      sp.position.set(u + 0.022 * s2, (0.295 + (2 - Math.abs(i - 2)) * 0.026) * s2, -0.042 * s2);
+      sp.rotation.z = -u * 1.25 - 0.14;
       headGrp.add(sp);
+
+      const midGeo = new THREE.ConeGeometry((0.070 - Math.abs(i - 2) * 0.008) * s2, (0.36 - Math.abs(i - 2) * 0.028) * s2, 6);
+      midGeo.rotateX(-Math.PI * 0.28);
+      const midSp = makePartMesh(midGeo, mats.hair, `MOD_ISOKA_MID_SPIKE_${i}`, { partLayer: 'HAIR' });
+      midSp.position.set(u * 0.92 + 0.015 * s2, (0.258 + (2 - Math.abs(i - 2)) * 0.020) * s2, -0.105 * s2);
+      midSp.rotation.z = -u * 1.05 - 0.10;
+      headGrp.add(midSp);
     }
     for (let i = 0; i < 3; i++) {
-      const u = (i - 1) * 0.064 * s2;
-      const napeGeo = new THREE.ConeGeometry(0.056 * s2, 0.22 * s2, 6);
-      napeGeo.rotateX(Math.PI * 0.82);
+      const u = (i - 1) * 0.068 * s2;
+      const rearGeo = new THREE.ConeGeometry(0.074 * s2, 0.32 * s2, 6);
+      rearGeo.rotateX(-Math.PI * 0.38);
+      const rearSp = makePartMesh(rearGeo, mats.hair, `MOD_ISOKA_REAR_CREST_${i}`, { partLayer: 'HAIR' });
+      rearSp.position.set(u, 0.205 * s2, -0.155 * s2);
+      rearSp.rotation.z = -u * 0.85;
+      headGrp.add(rearSp);
+
+      const napeGeo = new THREE.ConeGeometry(0.062 * s2, 0.24 * s2, 6);
+      napeGeo.rotateX(Math.PI * 0.78);
       const nape = makePartMesh(napeGeo, mats.hair, `MOD_ISOKA_NAPE_${i}`, { partLayer: 'HAIR' });
-      nape.position.set(u, 0.068 * s2, -0.145 * s2);
-      nape.rotation.z = u * 1.1;
+      nape.position.set(u, 0.095 * s2, -0.152 * s2);
+      nape.rotation.z = u * 0.95;
       headGrp.add(nape);
     }
-    rootGrp.add(makePartMesh(createCurvedPanelGeo((v) => 0.25 * (1 - v * 0.58), (v) => -0.04 - v * 0.22, (v) => 0.04 + v * 0.14, 0.27, 5, 4, 0.045), mats.hair, 'MOD_ISOKA_HAIR_SWEEP', { partLayer: 'HAIR' }));
+    const sweepBack = makePartMesh(createCurvedPanelGeo((v) => 0.28 * (1 - v * 0.56), (v) => -0.02 - v * 0.24, (v) => 0.05 + v * 0.12, 0.30, 6, 4, 0.055), mats.hair, 'MOD_ISOKA_HAIR_SWEEP', { partLayer: 'HAIR' });
+    sweepBack.position.set(0, 0.09, -0.03);
+    rootGrp.add(sweepBack);
   } else if (hairId === 'ronin_topknot_ponytail') {
     const hairCap = makePartMesh(new THREE.SphereGeometry(0.144 * sc, 10, 8), mats.hair, 'MOD_RONIN_HAIR_CAP', { partLayer: 'HAIR' });
     hairCap.scale.set(1.02, 0.94, 1.12);
@@ -2380,14 +2423,71 @@ function attachHairPart(rig, hairId, mats, headScale, tracker) {
       headGrp.add(curl);
     }
     rootGrp.add(makePartMesh(createCurvedPanelGeo((v) => 0.28 + v * 0.14, (v) => -0.02 - v * 0.14, () => 0, 0.52, 5, 4, 0.05), mats.hair, 'MOD_SUGAR_HAIR_BACK', { partLayer: 'HAIR' }));
+  } else if (hairId === 'vespa_golden_curls') {
+    const makeSpiralCurl = (len, tubeR, coilR, turns, ph, sgn, segs = 16) => {
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const a = ph + t * Math.PI * 2 * turns * sgn;
+        const env = 0.45 + 0.55 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.85);
+        pts.push(new THREE.Vector3(Math.cos(a) * coilR * env * sc, -t * len * sc, Math.sin(a) * coilR * env * sc - t * 0.06 * sc));
+      }
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs, tubeR * sc, 6, false);
+    };
+    const crownCap = makePartMesh(new THREE.SphereGeometry(0.172 * sc, 12, 10), mats.hair, 'MOD_VESPA_HAIR_CAP', { partLayer: 'HAIR' });
+    crownCap.scale.set(1.14, 1.05, 1.16);
+    crownCap.position.set(0, 0.155 * sc, -0.032 * sc);
+    headGrp.add(crownCap);
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const puff = makePartMesh(new THREE.SphereGeometry(0.092 * sc, 8, 6), mats.hair, `MOD_VESPA_BANG_${side}`, { partLayer: 'HAIR' });
+      puff.scale.set(1.06, 1.12, 0.90);
+      puff.position.set(sgn * 0.128 * sc, 0.205 * sc, 0.058 * sc);
+      headGrp.add(puff);
+      const frontCurl = makePartMesh(makeSpiralCurl(0.45, 0.040, 0.042, 2.7, sgn > 0 ? 0.3 : 1.9, sgn, 16), mats.hair, `MOD_VESPA_CURL_FRONT_${side}`, { partLayer: 'HAIR' });
+      frontCurl.position.set(sgn * 0.15 * sc, 0.14 * sc, 0.05 * sc);
+      frontCurl.rotation.set(-0.08, 0, sgn * 0.20);
+      headGrp.add(frontCurl);
+      const sideCurl = makePartMesh(makeSpiralCurl(0.54, 0.044, 0.048, 2.9, sgn > 0 ? 1.2 : 2.8, sgn, 16), mats.hairDeep, `MOD_VESPA_CURL_SIDE_${side}`, { partLayer: 'HAIR' });
+      sideCurl.position.set(sgn * 0.185 * sc, 0.11 * sc, -0.02 * sc);
+      sideCurl.rotation.set(0.08, 0, sgn * 0.28);
+      headGrp.add(sideCurl);
+    }
+    const backSpecs = [
+      { x: 0.00, len: 0.66, r: 0.052, ph: 0.2, sgn: 1, mat: mats.hair },
+      { x: 0.10, len: 0.62, r: 0.048, ph: 1.4, sgn: 1, mat: mats.hairDeep },
+      { x: -0.10, len: 0.62, r: 0.048, ph: 2.6, sgn: -1, mat: mats.hairDeep },
+      { x: 0.19, len: 0.54, r: 0.044, ph: 0.9, sgn: 1, mat: mats.hair },
+      { x: -0.19, len: 0.54, r: 0.044, ph: 3.1, sgn: -1, mat: mats.hair }
+    ];
+    for (let i = 0; i < backSpecs.length; i++) {
+      const c = backSpecs[i];
+      const curl = makePartMesh(makeSpiralCurl(c.len, c.r, c.r * 1.05, 2.9, c.ph, c.sgn, 16), c.mat, `MOD_VESPA_CURL_BACK_${i}`, { partLayer: 'HAIR' });
+      curl.position.set(c.x * sc, 0.03 * sc, -0.04 * sc);
+      curl.rotation.set(0.18, 0, c.sgn * Math.abs(c.x) * 0.7);
+      rootGrp.add(curl);
+    }
+    const midGrp = makeSlotGroup(rig.bones.hair_mid, 'slot_hair_mid', 0, tracker);
+    for (let i = -1; i <= 1; i++) {
+      const mc = makePartMesh(makeSpiralCurl(0.34, 0.042, 0.044, 2.1, i * 1.3 + 0.5, i >= 0 ? 1 : -1, 12), i === 0 ? mats.hair : mats.hairDeep, `MOD_VESPA_CURL_MID_${i + 1}`, { partLayer: 'HAIR' });
+      mc.position.set(i * 0.11 * sc, -0.02 * sc, -0.04 * sc);
+      midGrp.add(mc);
+    }
   }
 }
 
 // 3. HEADGEAR (CROWNS, HATS & HORNS)
 function attachHeadgearPart(rig, gearId, mats, headScale, tracker) {
   if (gearId === 'none') return;
+  if (isCanonicalPartId(gearId)) {
+    attachCanonicalPartToRig(rig, gearId, mats, tracker);
+    return;
+  }
   const sc = headScale / 0.80;
   const grp = makeSlotGroup(rig.bones.head, 'slot_headgear', 0, tracker);
+  if (rig.isQuadruped) {
+    grp.rotation.y = Math.PI * 0.5;
+    grp.position.set(0.14, -0.04, 0);
+  }
 
   if (gearId === 'lina_gold_tiara') {
     const band = makePartMesh(new THREE.TorusGeometry(0.118 * sc, 0.012 * sc, 6, 14), mats.gold, 'MOD_LINA_TIARA_BAND', { partLayer: 'HAIR' });
@@ -2603,11 +2703,22 @@ function attachHeadgearPart(rig, gearId, mats, headScale, tracker) {
 
 // 4. COLLAR & NECK
 function attachCollarPart(rig, collarId, mats, sx, sy, sz, tracker) {
+  if (collarId === 'none') return;
+  if (isCanonicalPartId(collarId)) {
+    attachCanonicalPartToRig(rig, collarId, mats, tracker);
+    return;
+  }
   const neckGrp = makeSlotGroup(rig.bones.neck, 'slot_collar_neck', 0, tracker);
   const chestGrp = makeSlotGroup(rig.bones.chest, 'slot_collar_chest', 0, tracker);
+  if (rig.isQuadruped) {
+    neckGrp.rotation.y = Math.PI * 0.5;
+    chestGrp.rotation.y = Math.PI * 0.5;
+  }
 
-  // Shared anatomical neck core
-  neckGrp.add(makePartMesh(createUpwardLatheGeo([[0, 0.054 * sx], [0.55, 0.044 * sx], [1, 0.048 * sx]], 0.15, 10), mats.skin, 'MOD_NECK_CORE'));
+  // Shared anatomical neck core (humanoid only)
+  if (!rig.isQuadruped) {
+    neckGrp.add(makePartMesh(createUpwardLatheGeo([[0, 0.054 * sx], [0.55, 0.044 * sx], [1, 0.048 * sx]], 0.15, 10), mats.skin, 'MOD_NECK_CORE'));
+  }
 
   if (collarId === 'bare_choker') {
     const chokerGeo = new THREE.TorusGeometry(0.056 * sx, 0.010, 5, 12);
@@ -2677,10 +2788,48 @@ function attachCollarPart(rig, collarId, mats, sx, sy, sz, tracker) {
 
 // 5. TORSO & BODICE
 function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
+  if (torsoId === 'none') return;
+  if (isCanonicalPartId(torsoId)) {
+    attachCanonicalPartToRig(rig, torsoId, mats, tracker);
+    return;
+  }
   const pelvGrp = makeSlotGroup(rig.bones.pelvis, 'slot_torso_pelvis', 0, tracker);
   const spineGrp = makeSlotGroup(rig.bones.spine, 'slot_torso_spine', 0, tracker);
   const chestGrp = makeSlotGroup(rig.bones.chest, 'slot_torso_chest', 0, tracker);
   const wx = sx * waistMul;
+
+  if (torsoId === 'quad_armored_torso' || torsoId === 'quad_muscular_torso') {
+    const isArmored = torsoId === 'quad_armored_torso';
+    if (!rig.isQuadruped) {
+      pelvGrp.rotation.y = -Math.PI * 0.5;
+      chestGrp.rotation.y = -Math.PI * 0.5;
+    }
+    const loin = makePartMesh(new THREE.CylinderGeometry(0.19 * wx, 0.15 * wx, 0.48 * sy, 10), isArmored ? mats.darkArmor : mats.darkCloth, 'MOD_QUAD_LOIN');
+    loin.rotation.z = Math.PI * 0.5;
+    loin.scale.set(0.95, 1.0, 0.86 * sz);
+    loin.position.set(0.18 * sy, 0.02, 0);
+    pelvGrp.add(loin);
+    const ribcage = makePartMesh(createUpwardLatheGeo([[0, 0.17 * sx], [0.45, 0.27 * sx], [0.85, 0.24 * sx], [1, 0.15 * sx]], 0.56 * sy, 12, 1.0, 0.82 * sz), isArmored ? mats.armor : mats.cloth, `MOD_QUAD_RIBCAGE_${isArmored ? 'ARMOR' : 'BEAST'}`);
+    ribcage.rotation.z = -Math.PI * 0.5;
+    ribcage.position.set(-0.22 * sy, 0.0, 0);
+    chestGrp.add(ribcage);
+    const ridgeCount = isArmored ? 4 : 5;
+    for (let d = 0; d < ridgeCount; d++) {
+      const plate = isArmored
+        ? makePartMesh(new THREE.BoxGeometry(0.13 * sy, 0.09, 0.24 * sz), d % 2 === 0 ? mats.metal : mats.armor, `MOD_QUAD_DORSAL_PLATE_${d}`)
+        : makePartMesh(new THREE.ConeGeometry(0.055 * sx, 0.18 * sy, 5), mats.hair, `MOD_QUAD_DORSAL_TUFT_${d}`);
+      plate.position.set((0.18 - d * 0.12) * sy, 0.22 * sx, 0);
+      plate.rotation.z = 0.42;
+      chestGrp.add(plate);
+    }
+    return;
+  }
+
+  if (rig.isQuadruped) {
+    pelvGrp.rotation.y = Math.PI * 0.5;
+    spineGrp.rotation.y = Math.PI * 0.5;
+    chestGrp.rotation.y = Math.PI * 0.5;
+  }
 
   if (torsoId === 'lina_sweetheart_bodice') {
     const hipCorset = makePartMesh(createUpwardLatheGeo([[0, 0.146 * wx], [0.35, 0.130 * wx], [0.75, 0.104 * wx], [1, 0.088 * wx]], 0.27 * sy, 16, 1.06, 0.78 * sz), mats.armor, 'MOD_LINA_HIP_CORSET');
@@ -2795,18 +2944,39 @@ function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
       }
     }
   } else if (torsoId === 'vespa_banded_thorax') {
-    const petiole = makePartMesh(createUpwardLatheGeo([[0, 0.088 * wx], [0.45, 0.068 * wx], [1, 0.128 * sx]], 0.24 * sy, 12, 1.0, 0.96 * sz), mats.darkCloth, 'MOD_VESPA_PETIOLE');
-    petiole.position.set(0, -0.05, -0.02);
+    // Sculpted gold-obsidian female bust cuirass with V-chevron hourglass corset waist & pinched petiole!
+    const petiole = makePartMesh(createUpwardLatheGeo([[0, 0.072 * wx], [0.42, 0.062 * wx], [0.78, 0.095 * wx], [1, 0.132 * sx]], 0.24 * sy, 14, 1.04, 0.88 * sz), mats.darkCloth, 'MOD_VESPA_PETIOLE');
+    petiole.position.set(0, -0.05, 0.0);
     spineGrp.add(petiole);
-    const thorax = makePartMesh(createUpwardLatheGeo([[0, 0.14 * sx], [0.35, 0.21 * sx], [0.74, 0.23 * sx], [1, 0.13 * sx]], 0.35 * sy, 14, 1.10, 1.12 * sz), mats.chitin, 'MOD_VESPA_THORAX');
-    thorax.position.set(0, -0.02, 0.03);
-    chestGrp.add(thorax);
-    for (let i = 0; i < 2; i++) {
-      const band = makePartMesh(new THREE.TorusGeometry(0.205 * sx, 0.026, 6, 14), mats.darkCloth, `MOD_VESPA_BAND_${i}`);
-      band.rotation.x = Math.PI * 0.5;
-      band.position.set(0, (0.09 + i * 0.12) * sy, 0.03);
-      chestGrp.add(band);
+    for (let i = 0; i < 3; i++) {
+      const chev = makePartMesh(new THREE.TorusGeometry((0.088 + i * 0.020) * sx, 0.015, 6, 14), i % 2 === 0 ? mats.gold : mats.chitin, `MOD_VESPA_CORSET_${i}`);
+      chev.rotation.x = Math.PI * 0.5 + 0.18;
+      chev.scale.set(1.06, 0.88 * sz, 1.0);
+      chev.position.set(0, (0.01 + i * 0.055) * sy, 0.02 * sz);
+      spineGrp.add(chev);
     }
+    const thorax = makePartMesh(createUpwardLatheGeo([[0, 0.125 * sx], [0.32, 0.165 * sx], [0.68, 0.198 * sx], [1, 0.126 * sx]], 0.34 * sy, 14, 1.12, 0.94 * sz), mats.darkCloth, 'MOD_VESPA_THORAX');
+    thorax.position.set(0, -0.02, 0.02 * sz);
+    chestGrp.add(thorax);
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const bust = makePartMesh(new THREE.SphereGeometry(0.115 * sx, 12, 10), mats.chitin, `MOD_VESPA_BUST_${side}`);
+      bust.scale.set(1.06, 0.94 * sy, 1.08 * sz);
+      bust.position.set(sgn * 0.094 * sx, 0.162 * sy, 0.142 * sz);
+      chestGrp.add(bust);
+      const filigree = makePartMesh(new THREE.TorusGeometry(0.092 * sx, 0.017, 6, 12, Math.PI * 1.15), mats.gold, `MOD_VESPA_BUST_TRIM_${side}`);
+      filigree.position.set(sgn * 0.094 * sx, 0.146 * sy, 0.172 * sz);
+      filigree.rotation.set(0.32, sgn * 0.25, Math.PI + sgn * 0.18);
+      chestGrp.add(filigree);
+    }
+    const sternum = makePartMesh(new THREE.OctahedronGeometry(0.040 * sx, 0), mats.gold, 'MOD_VESPA_STERNUM');
+    sternum.scale.set(0.85, 1.35, 0.65);
+    sternum.position.set(0, 0.215 * sy, 0.212 * sz);
+    chestGrp.add(sternum);
+    const waistTrim = makePartMesh(new THREE.TorusGeometry(0.150 * sx, 0.020, 6, 14), mats.gold, 'MOD_VESPA_WAIST_TRIM');
+    waistTrim.rotation.x = Math.PI * 0.5;
+    waistTrim.scale.set(1.06, 0.90 * sz, 1.0);
+    waistTrim.position.set(0, 0.045 * sy, 0.02 * sz);
+    chestGrp.add(waistTrim);
   } else if (torsoId === 'moon_lupine_ribcage') {
     // Deep laterally-compressed canine thoracic ribcage + tucked predator loin (Moonhowl!)
     const loin = makePartMesh(createUpwardLatheGeo([[0, 0.135 * wx], [0.45, 0.102 * wx], [1, 0.118 * wx]], 0.30 * sy, 14, 0.90, 1.38 * sz), mats.darkCloth, 'MOD_MOON_LOIN');
@@ -2968,31 +3138,73 @@ function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
     }
   } else if (torsoId === 'bear_x_harness' || torsoId === 'bear_red_chest_armor') {
     const isRedArmor = torsoId === 'bear_red_chest_armor';
-    const belly = makePartMesh(new THREE.SphereGeometry(0.28 * wx, 14, 12), mats.cloth, 'MOD_BEAR_BELLY');
-    belly.scale.set(1.10, 1.04, 1.02 * sz);
-    belly.position.set(0, 0.08, 0.04);
-    pelvGrp.add(belly);
+    const waistCore = makePartMesh(
+      new THREE.CylinderGeometry(0.24 * wx, 0.26 * wx, 0.28 * sy, 6),
+      isRedArmor ? mats.darkCloth : mats.cloth, 'MOD_BEAR_BELLY'
+    );
+    waistCore.scale.set(1.16, 1.0, 0.84 * sz);
+    waistCore.position.set(0, 0.12 * sy, 0.02);
+    pelvGrp.add(waistCore);
+
+    for (let row = 0; row < 3; row++) {
+      const w = (0.21 + row * 0.028) * sx;
+      const abdLame = makePartMesh(
+        createExtrudedGeo([[-w, 0.045 * sy], [w, 0.045 * sy], [w * 0.86, -0.048 * sy], [0, -0.072 * sy], [-w * 0.86, -0.048 * sy]], 0.12 * sz, 0.012),
+        isRedArmor && row === 1 ? mats.metal : (isRedArmor ? mats.redArmor : mats.armor), `MOD_BEAR_FAULD_${row}`
+      );
+      abdLame.position.set(0, (0.04 + row * 0.075) * sy, (0.18 + row * 0.014) * sz);
+      spineGrp.add(abdLame);
+    }
+
     const chestM = makePartMesh(
-      createUpwardLatheGeo([[0, 0.27 * sx], [0.5, 0.32 * sx], [0.85, 0.28 * sx], [1, 0.18 * sx]], 0.38 * sy, 14, 1.12, 0.96 * sz),
+      new THREE.CylinderGeometry(0.36 * sx, 0.24 * sx, 0.40 * sy, 6),
       isRedArmor ? mats.redCloth : mats.cloth,
       isRedArmor ? 'MOD_BEAR_RED_SHIRT' : 'MOD_BEAR_CHEST'
     );
-    chestM.position.set(0, -0.02, 0.02);
+    chestM.scale.set(1.20, 1.0, 0.86 * sz);
+    chestM.position.set(0, 0.18 * sy, 0.01);
     chestGrp.add(chestM);
+
     if (isRedArmor) {
       const plate = makePartMesh(
-        createUpwardLatheGeo([[0, 0.25 * sx], [0.48, 0.34 * sx], [0.85, 0.30 * sx], [1, 0.20 * sx]], 0.32 * sy, 14, 1.16, 1.02 * sz),
+        createExtrudedGeo([[-0.36 * sx, 0.34 * sy], [0.36 * sx, 0.34 * sy], [0.30 * sx, 0.10 * sy], [0.20 * sx, -0.03 * sy], [-0.20 * sx, -0.03 * sy], [-0.30 * sx, 0.10 * sy]], 0.25 * sz, 0.018),
         mats.redArmor, 'MOD_BEAR_RED_CHEST_ARMOR'
       );
-      plate.position.set(0, 0.04, 0.03);
+      plate.position.set(0, 0.02 * sy, 0.08 * sz);
+      plate.rotation.x = 0.08;
       chestGrp.add(plate);
-      const collarRim = makePartMesh(new THREE.TorusGeometry(0.20 * sx, 0.038, 7, 14), mats.redArmor, 'MOD_BEAR_RED_COLLAR');
-      collarRim.rotation.x = Math.PI * 0.5;
-      collarRim.position.set(0, 0.35 * sy, 0.03);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const pec = makePartMesh(
+          createExtrudedGeo([[0, 0.18 * sy], [sgn * 0.26 * sx, 0.23 * sy], [sgn * 0.30 * sx, 0.06 * sy], [sgn * 0.12 * sx, 0], [0, 0.02 * sy]], 0.065 * sz, 0.010),
+          mats.redArmor, `MOD_BEAR_PEC_${side}`
+        );
+        pec.position.set(sgn * 0.02 * sx, 0.09 * sy, 0.23 * sz);
+        pec.rotation.y = -sgn * 0.24;
+        chestGrp.add(pec);
+      }
+      for (let d = 0; d < 3; d++) {
+        const dw = (0.36 - d * 0.06) * sx;
+        const carapace = makePartMesh(
+          createExtrudedGeo([[-dw, 0.13 * sy], [0, 0.20 * sy], [dw, 0.13 * sy], [dw * 0.85, -0.08 * sy], [-dw * 0.85, -0.08 * sy]], 0.12 * sz, 0.014),
+          d === 1 ? mats.metal : mats.redArmor, `MOD_BEAR_DORSAL_${d}`
+        );
+        carapace.position.set(0, (0.18 + d * 0.10) * sy, (-0.18 - d * 0.025) * sz);
+        carapace.rotation.x = -0.34 - d * 0.10;
+        chestGrp.add(carapace);
+      }
+      const collarRim = makePartMesh(new THREE.CylinderGeometry(0.26 * sx, 0.21 * sx, 0.10 * sy, 6, 1, true, Math.PI * 0.22, Math.PI * 1.56), mats.redArmor, 'MOD_BEAR_RED_COLLAR');
+      collarRim.position.set(0, 0.35 * sy, -0.02);
       chestGrp.add(collarRim);
-      const crest = makePartMesh(new THREE.CylinderGeometry(0.072, 0.072, 0.04, 6), mats.gold, 'MOD_BEAR_HONEY_CREST');
+      for (let i = 0; i < 4; i++) {
+        const a = -0.8 + (i / 3) * 1.6;
+        const spike = makePartMesh(new THREE.ConeGeometry(0.032, 0.12, 4), mats.gold, `MOD_BEAR_COLLAR_SPIKE_${i}`);
+        spike.position.set(Math.sin(a) * 0.24 * sx, 0.41 * sy, -Math.cos(a) * 0.20 * sz);
+        spike.rotation.x = -0.38;
+        chestGrp.add(spike);
+      }
+      const crest = makePartMesh(new THREE.CylinderGeometry(0.092, 0.092, 0.048, 6), mats.gold, 'MOD_BEAR_HONEY_CREST');
       crest.rotation.x = Math.PI * 0.5;
-      crest.position.set(0, 0.19 * sy, 0.31 * sz);
+      crest.position.set(0, 0.19 * sy, 0.29 * sz);
       chestGrp.add(crest);
     }
     for (const sgn of [-1, 1]) {
@@ -3000,7 +3212,7 @@ function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
       strap.position.set(0, 0.16 * sy, 0.04);
       strap.rotation.z = sgn * 0.54;
       chestGrp.add(strap);
-      const stud = makePartMesh(new THREE.SphereGeometry(0.026, 6, 5), mats.gold, `MOD_BEAR_STUD_${sgn > 0 ? 'L' : 'R'}`);
+      const stud = makePartMesh(new THREE.OctahedronGeometry(0.028, 0), mats.gold, `MOD_BEAR_STUD_${sgn > 0 ? 'L' : 'R'}`);
       stud.position.set(sgn * 0.11 * sx, 0.22 * sy, 0.26 * sz);
       chestGrp.add(stud);
     }
@@ -3083,9 +3295,19 @@ function buildForgeGear(radius, thickness, teethCount, mat, prefix) {
 
 // 6. SHOULDERS & PAULDRONS
 function attachShouldersPart(rig, shId, mats, sx, sy, sz, tracker) {
+  if (shId === 'none') return;
+  if (isCanonicalPartId(shId)) {
+    attachCanonicalPartToRig(rig, shId, mats, tracker);
+    return;
+  }
   const chestGrp = makeSlotGroup(rig.bones.chest, 'slot_shoulders_chest', 0, tracker);
   const clavR = makeSlotGroup(rig.bones.clavicle_R, 'slot_shoulders_R', -1, tracker);
   const clavL = makeSlotGroup(rig.bones.clavicle_L, 'slot_shoulders_L', 1, tracker);
+  if (rig.isQuadruped) {
+    chestGrp.rotation.y = Math.PI * 0.5;
+    clavR.rotation.y = Math.PI * 0.5;
+    clavL.rotation.y = Math.PI * 0.5;
+  }
 
   if (shId === 'bare_collarbones') {
     for (const [sgn, side, grp] of [[-1, 'R', clavR], [1, 'L', clavL]]) {
@@ -3229,14 +3451,27 @@ function attachShouldersPart(rig, shId, mats, sx, sy, sz, tracker) {
     }
   } else if (shId === 'bear_studded_pads') {
     for (const [sgn, side, grp] of [[-1, 'R', clavR], [1, 'L', clavL]]) {
-      const pad = makePartMesh(new THREE.SphereGeometry(0.13 * sx, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.58), mats.darkArmor, `MOD_BEAR_PAD_${side}`);
-      pad.position.set(sgn * 0.11 * sx, 0.04, 0);
-      grp.add(pad);
-      for (let k = 0; k < 2; k++) {
-        const st = makePartMesh(new THREE.SphereGeometry(0.024, 6, 5), mats.gold, `MOD_BEAR_PAD_STUD_${side}_${k}`);
-        st.position.set(sgn * (0.12 + k * 0.05) * sx, 0.13 - k * 0.02, 0.05 * sz);
-        grp.add(st);
-      }
+      const padUpper = makePartMesh(
+        createExtrudedGeo([[0, 0.08], [sgn * 0.30 * sx, 0.15], [sgn * 0.35 * sx, -0.03], [sgn * 0.14 * sx, -0.11], [0, -0.06]], 0.30 * sz, 0.020),
+        mats.redArmor, `MOD_BEAR_PAD_${side}`
+      );
+      padUpper.position.set(sgn * 0.08 * sx, 0.06, 0);
+      padUpper.rotation.z = sgn * 0.16;
+      grp.add(padUpper);
+      const padLower = makePartMesh(
+        createExtrudedGeo([[0, 0.01], [sgn * 0.24 * sx, 0.04], [sgn * 0.27 * sx, -0.10], [sgn * 0.10 * sx, -0.14], [0, -0.08]], 0.26 * sz, 0.015),
+        mats.metal, `MOD_BEAR_PAD_TRIM_${side}`
+      );
+      padLower.position.set(sgn * 0.09 * sx, -0.02, 0.02);
+      grp.add(padLower);
+      const horn = makePartMesh(new THREE.ConeGeometry(0.052 * sx, 0.28, 4), mats.gold, `MOD_BEAR_PAD_HORN_${side}`);
+      horn.position.set(sgn * 0.32 * sx, 0.19, -0.02);
+      horn.rotation.z = -sgn * 0.72;
+      grp.add(horn);
+      const ridge = makePartMesh(new THREE.ConeGeometry(0.040 * sx, 0.18, 4), mats.redArmor, `MOD_BEAR_PAD_RIDGE_${side}`);
+      ridge.position.set(sgn * 0.20 * sx, 0.20, 0.05);
+      ridge.rotation.z = -sgn * 0.34;
+      grp.add(ridge);
     }
   } else if (shId === 'banan_royal_puffs') {
     for (const [sgn, side, grp] of [[-1, 'R', clavR], [1, 'L', clavL]]) {
@@ -3279,7 +3514,13 @@ function attachShouldersPart(rig, shId, mats, sx, sy, sz, tracker) {
 
 // 7. WAIST, BELT & SASH
 function attachWaistPart(rig, waistId, mats, sx, sz, waistMul, tracker) {
+  if (waistId === 'none') return;
+  if (isCanonicalPartId(waistId)) {
+    attachCanonicalPartToRig(rig, waistId, mats, tracker);
+    return;
+  }
   const grp = makeSlotGroup(rig.bones.pelvis, 'slot_waist', 0, tracker);
+  if (rig.isQuadruped) grp.rotation.y = Math.PI * 0.5;
   const wx = sx * waistMul;
 
   if (waistId === 'lina_filigree_belt_gem') {
@@ -3389,16 +3630,30 @@ function attachWaistPart(rig, waistId, mats, sx, sz, waistMul, tracker) {
       grp.add(pouch);
     }
   } else if (waistId === 'bear_honey_belt') {
-    const belt = makePartMesh(new THREE.TorusGeometry(0.28 * wx, 0.034, 7, 16), mats.darkArmor, 'MOD_BEAR_BELT');
-    belt.rotation.x = Math.PI * 0.5;
-    belt.position.set(0, 0.02, 0.04);
+    const belt = makePartMesh(new THREE.CylinderGeometry(0.28 * wx, 0.29 * wx, 0.080, 8), mats.darkArmor, 'MOD_BEAR_BELT');
+    belt.scale.set(1.10, 1.0, 0.86 * sz);
+    belt.position.set(0, 0.03, 0.03);
     grp.add(belt);
-    const buckle = makePartMesh(new THREE.BoxGeometry(0.11, 0.09, 0.06), mats.glow, 'MOD_BEAR_BUCKLE');
-    buckle.position.set(0, 0.02, 0.30 * sz * wx);
+    const buckle = makePartMesh(
+      createExtrudedGeo([[-0.08, 0.06], [0.08, 0.06], [0.10, 0], [0.06, -0.07], [-0.06, -0.07], [-0.10, 0]], 0.05, 0.010),
+      mats.glow, 'MOD_BEAR_BUCKLE'
+    );
+    buckle.position.set(0, 0.03, 0.26 * sz * wx);
     grp.add(buckle);
+    for (let t = 0; t < 5; t++) {
+      const idx = t - 2;
+      const tasset = makePartMesh(
+        createExtrudedGeo([[-0.11, 0], [0.11, 0], [0.14, -0.17], [0, -0.24], [-0.14, -0.17]], 0.036, 0.008),
+        Math.abs(idx) === 2 ? mats.metal : mats.redArmor, `MOD_BEAR_TASSET_${t}`
+      );
+      tasset.position.set(idx * 0.15 * wx, 0.02, (0.24 - Math.abs(idx) * 0.09) * sz);
+      tasset.rotation.y = idx * 0.44;
+      tasset.rotation.x = -0.14;
+      grp.add(tasset);
+    }
     for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-      const jar = makePartMesh(new THREE.CylinderGeometry(0.055, 0.065, 0.11, 8), mats.gold, `MOD_BEAR_HIP_JAR_${side}`);
-      jar.position.set(sgn * 0.27 * wx, 0.0, 0.08);
+      const jar = makePartMesh(new THREE.CylinderGeometry(0.055, 0.065, 0.12, 6), mats.gold, `MOD_BEAR_HIP_JAR_${side}`);
+      jar.position.set(sgn * 0.26 * wx, 0.0, 0.05);
       grp.add(jar);
     }
   } else {
@@ -3420,12 +3675,42 @@ function attachWaistPart(rig, waistId, mats, sx, sz, waistMul, tracker) {
 
 // 8. LEGS & SKIRTS
 function attachLegsPart(rig, legsId, mats, ls, tLen, cLen, tracker) {
+  if (legsId === 'none') return;
+  if (isCanonicalPartId(legsId)) {
+    attachCanonicalPartToRig(rig, legsId, mats, tracker);
+    return;
+  }
   const thR = makeSlotGroup(rig.bones.thigh_R, 'slot_legs_thigh_R', -1, tracker);
   const caR = makeSlotGroup(rig.bones.calf_R, 'slot_legs_calf_R', -1, tracker);
   const ftR = makeSlotGroup(rig.bones.foot_R, 'slot_legs_foot_R', -1, tracker);
   const thL = makeSlotGroup(rig.bones.thigh_L, 'slot_legs_thigh_L', 1, tracker);
   const caL = makeSlotGroup(rig.bones.calf_L, 'slot_legs_calf_L', 1, tracker);
   const ftL = makeSlotGroup(rig.bones.foot_L, 'slot_legs_foot_L', 1, tracker);
+
+  if (legsId === 'quad_digitigrade_legs') {
+    const thP = [[0, 0.12 * ls], [0.45, 0.095 * ls], [1, 0.068 * ls]];
+    const hkP = [[0, 0.068 * ls], [0.5, 0.056 * ls], [1, 0.044 * ls]];
+    for (const [sgn, side, th, ca, ft] of [[-1, 'R', thR, caR, ftR], [1, 'L', thL, caL, ftL]]) {
+      if (!rig.isQuadruped) {
+        th.rotation.y = -Math.PI * 0.5;
+        ca.rotation.y = -Math.PI * 0.5;
+        ft.rotation.y = -Math.PI * 0.5;
+      }
+      th.add(makePartMesh(createTaperedLimbGeo(thP, tLen * 0.84, 9, 1.25, 0.92), mats.cloth, `MOD_QUAD_HIND_THIGH_${side}`));
+      ca.add(makePartMesh(createTaperedLimbGeo(hkP, cLen * 0.88, 9, 1.05, 0.88), mats.darkArmor, `MOD_QUAD_HIND_HOCK_${side}`));
+      const paw = makePartMesh(new THREE.DodecahedronGeometry(0.068 * ls, 0), mats.darkArmor, `MOD_QUAD_HIND_PAW_${side}`);
+      paw.scale.set(1.45, 0.65, 1.05);
+      paw.position.set(0.05 * ls, -0.02, 0);
+      ft.add(paw);
+      for (let c = -1; c <= 1; c++) {
+        const claw = makePartMesh(new THREE.ConeGeometry(0.015 * ls, 0.09 * ls, 4), mats.metal, `MOD_QUAD_HIND_CLAW_${side}_${c + 1}`);
+        claw.rotation.z = -Math.PI * 0.48;
+        claw.position.set(0.11 * ls, -0.03, c * 0.032 * ls);
+        ft.add(claw);
+      }
+    }
+    return;
+  }
 
   if (legsId === 'lina_rippling_flame_skirt') {
     const skF = makeSlotGroup(rig.bones.skirt_front, 'slot_skirt_F', 0, tracker);
@@ -3442,26 +3727,85 @@ function attachLegsPart(rig, legsId, mats, ls, tLen, cLen, tracker) {
     skL.add(makePartMesh(createRipplingFlameCurtainGeo((v) => 0.20 + v * 0.24, (v) => -0.02 - v * 0.18, (v) => 0.05 + v * 0.21, 0.94, 3.0, 0.048, 9, 6, 0.058), mats.clothCrimson, 'MOD_LINA_DRESS_LEFT', { partLayer: 'DRESS_LEGS' }));
 
     const thighProfile = [[0, 0.066 * ls], [0.46, 0.053 * ls], [1, 0.040 * ls]];
-    const calfProfile = [[0, 0.044 * ls], [0.36, 0.049 * ls], [0.76, 0.034 * ls], [1, 0.030 * ls]];
-    for (const [side, th, ca, ft] of [['R', thR, caR, ftR], ['L', thL, caL, ftL]]) {
+    const calfProfile = [[0, 0.041 * ls], [0.32, 0.046 * ls], [0.76, 0.031 * ls], [1, 0.026 * ls]];
+    for (const [sgn, side, th, ca, ft] of [[-1, 'R', thR, caR, ftR], [1, 'L', thL, caL, ftL]]) {
       th.add(makePartMesh(createTaperedLimbGeo(thighProfile, tLen, 12, 1.0, 1.05), mats.skin, `MOD_LINA_THIGH_${side}`, { partLayer: 'DRESS_LEGS' }));
-      ca.add(makePartMesh(createTaperedLimbGeo(calfProfile, cLen, 12, 1.02, 1.08), mats.darkArmor, `MOD_LINA_GREAVE_${side}`, { partLayer: 'DRESS_LEGS' }));
-      const knee = makePartMesh(new THREE.OctahedronGeometry(0.034 * ls, 0), mats.gold, `MOD_LINA_KNEE_${side}`, { partLayer: 'DRESS_LEGS' });
-      knee.scale.set(0.9, 1.2, 0.7);
-      knee.position.set(0, -0.02, 0.038 * ls);
-      ca.add(knee);
-      const shoe = createExtrudedGeo([[-0.036, -0.045], [0.036, -0.045], [0.040, 0.045], [0.028, 0.115], [0, 0.155], [-0.028, 0.115], [-0.040, 0.045]], 0.044, 0.008);
-      shoe.rotateX(Math.PI * 0.5);
-      const vamp = makePartMesh(shoe, mats.darkArmor, `MOD_LINA_BOOT_${side}`, { partLayer: 'DRESS_LEGS' });
-      vamp.position.set(0, -0.022, 0.024);
-      ft.add(vamp);
-      const toe = makePartMesh(new THREE.ConeGeometry(0.028, 0.068, 8), mats.gold, `MOD_LINA_TOE_${side}`, { partLayer: 'DRESS_LEGS' });
-      toe.rotation.x = Math.PI * 0.5;
-      toe.position.set(0, -0.036, 0.155);
-      ft.add(toe);
-      const heel = makePartMesh(new THREE.CylinderGeometry(0.015, 0.010, 0.056, 8), mats.gold, `MOD_LINA_HEEL_${side}`, { partLayer: 'DRESS_LEGS' });
-      heel.position.set(0, -0.046, -0.032);
-      ft.add(heel);
+      ca.add(makePartMesh(createTaperedLimbGeo(calfProfile, cLen, 12, 1.0, 1.04), mats.skin, `MOD_LINA_CALF_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+      const ankletGeo = new THREE.TorusGeometry(0.032 * ls, 0.008 * ls, 8, 16);
+      ankletGeo.rotateX(Math.PI * 0.5);
+      const anklet = makePartMesh(ankletGeo, mats.gold, `MOD_LINA_ANKLET_${side}`, { partLayer: 'DRESS_LEGS' });
+      anklet.position.set(0, 0.024 * ls, 0);
+      ft.add(anklet);
+
+      const ankletGem = makePartMesh(new THREE.OctahedronGeometry(0.012 * ls, 0), mats.ruby, `MOD_LINA_ANKLET_GEM_${side}`, { partLayer: 'DRESS_LEGS' });
+      ankletGem.position.set(sgn * 0.034 * ls, 0.024 * ls, 0.004);
+      ft.add(ankletGem);
+
+      const footGeo = createExtrudedGeo([
+        [-0.029 * ls, -0.036 * ls], [0.029 * ls, -0.036 * ls], [0.033 * ls, 0.024 * ls], [0.036 * ls, 0.086 * ls],
+        [0.022 * ls, 0.120 * ls], [-0.022 * ls, 0.120 * ls], [-0.036 * ls, 0.086 * ls], [-0.033 * ls, 0.024 * ls]
+      ], 0.026 * ls, 0.007 * ls);
+      footGeo.rotateX(Math.PI * 0.5);
+      const bareFoot = makePartMesh(footGeo, mats.skin, `MOD_LINA_FOOT_${side}`, { partLayer: 'DRESS_LEGS' });
+      bareFoot.position.set(0, -0.015 * ls, 0.012 * ls);
+      ft.add(bareFoot);
+
+      const toeGeo = new THREE.SphereGeometry(0.026 * ls, 8, 6);
+      toeGeo.scale(1.18, 0.52, 0.90);
+      const toes = makePartMesh(toeGeo, mats.skinBright, `MOD_LINA_TOES_${side}`, { partLayer: 'DRESS_LEGS' });
+      toes.position.set(0, -0.020 * ls, 0.120 * ls);
+      ft.add(toes);
+
+      // Vertical Nezha Wind-Fire Wheel directly UNDERNEATH each bare sole/arch in a slightly toed-out V-stance!
+      const wheelMount = new THREE.Group();
+      wheelMount.name = `wheel_mount_${side}`;
+      wheelMount.position.set(sgn * 0.008 * ls, -0.170 * ls, 0.036 * ls);
+      wheelMount.rotation.y = sgn * 0.16;
+      ft.add(wheelMount);
+      rig.bones[`wheel_mount_${side}`] = wheelMount;
+
+      const wheelSpin = new THREE.Group();
+      wheelSpin.name = `wheel_${side}`;
+      wheelMount.add(wheelSpin);
+      rig.bones[`wheel_${side}`] = wheelSpin;
+
+      const hubGeo = new THREE.CylinderGeometry(0.030 * ls, 0.030 * ls, 0.038 * ls, 8);
+      hubGeo.rotateZ(Math.PI * 0.5);
+      wheelSpin.add(makePartMesh(hubGeo, mats.gold, `MOD_LINA_FLAME_WHEEL_HUB_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+      const hubCoreGeo = new THREE.OctahedronGeometry(0.024 * ls, 0);
+      hubCoreGeo.scale(0.76, 1.0, 1.0);
+      wheelSpin.add(makePartMesh(hubCoreGeo, mats.flame, `MOD_LINA_FLAME_WHEEL_CORE_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+      const innerRingGeo = new THREE.TorusGeometry(0.112 * ls, 0.011 * ls, 6, 18);
+      innerRingGeo.rotateY(Math.PI * 0.5);
+      wheelSpin.add(makePartMesh(innerRingGeo, mats.gold, `MOD_LINA_FLAME_WHEEL_RING_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+      for (let si = 0; si < 6; si++) {
+        const a = (si / 6) * Math.PI * 2;
+        const spoke = makePartMesh(new THREE.BoxGeometry(0.010 * ls, 0.096 * ls, 0.013 * ls), mats.gold, `MOD_LINA_FLAME_WHEEL_SPOKE_${side}_${si}`, { partLayer: 'DRESS_LEGS' });
+        spoke.position.set(0, Math.cos(a) * 0.068 * ls, Math.sin(a) * 0.068 * ls);
+        spoke.rotation.x = a;
+        wheelSpin.add(spoke);
+      }
+
+      const flameRimGeo = new THREE.TorusGeometry(0.132 * ls, 0.023 * ls, 8, 22);
+      flameRimGeo.rotateY(Math.PI * 0.5);
+      wheelSpin.add(makePartMesh(flameRimGeo, mats.flame, `MOD_LINA_FLAME_WHEEL_RIM_${side}`, { partLayer: 'DRESS_LEGS' }));
+
+      for (let fi = 0; fi < 8; fi++) {
+        const a = (fi / 8) * Math.PI * 2;
+        const petalPivot = new THREE.Group();
+        petalPivot.rotation.x = a;
+        const petalMat = fi % 2 === 0 ? mats.flame : mats.flameBright;
+        const petalGeo = createCurlingFlameStrandGeo(0.095 * ls, 0.022 * ls, 0.016 * ls, 0.012 * ls, 1.35, fi * 0.8 + (sgn < 0 ? 0 : 1.1), 7, 5);
+        const petal = makePartMesh(petalGeo, petalMat, `MOD_LINA_FLAME_WHEEL_FLARE_${side}_${fi}`, { partLayer: 'DRESS_LEGS' });
+        petal.position.set(0, 0.132 * ls, 0);
+        petal.rotation.set(-1.12, 0, 0);
+        petalPivot.add(petal);
+        wheelSpin.add(petalPivot);
+      }
     }
   } else if (legsId === 'isoka_tuxedo_trousers') {
     const thighP = [[0, 0.094 * ls], [0.42, 0.086 * ls], [0.88, 0.066 * ls], [1, 0.062 * ls]];
@@ -3774,6 +4118,26 @@ function attachLegsPart(rig, legsId, mats, ls, tLen, cLen, tracker) {
       strap.position.set(0, 0.032, 0.04);
       ft.add(strap);
     }
+  } else if (legsId === 'bear_dragon_greaves') {
+    const thP = [[0, 0.145 * ls], [0.45, 0.132 * ls], [1, 0.105 * ls]];
+    const caP = [[0, 0.118 * ls], [0.35, 0.124 * ls], [0.85, 0.098 * ls], [1, 0.092 * ls]];
+    for (const [sgn, side, th, ca, ft] of [[-1, 'R', thR, caR, ftR], [1, 'L', thL, caL, ftL]]) {
+      th.add(makePartMesh(createTaperedLimbGeo(thP, tLen, 6, 1.06, 1.04), mats.cloth, `MOD_BEAR_THIGH_${side}`));
+      ca.add(makePartMesh(createTaperedLimbGeo(caP, cLen, 6, 1.10, 1.06), mats.redArmor, `MOD_BEAR_CALF_${side}`));
+      const kneePlate = makePartMesh(
+        createExtrudedGeo([[-0.08 * ls, 0.055], [0.08 * ls, 0.055], [0.095 * ls, -0.04], [0, -0.125], [-0.095 * ls, -0.04]], 0.058, 0.009),
+        mats.gold, `MOD_BEAR_KNEE_${side}`
+      );
+      kneePlate.position.set(0, 0.01, 0.098 * ls);
+      ca.add(kneePlate);
+      const shinFin = makePartMesh(new THREE.ConeGeometry(0.042 * ls, 0.17, 4), mats.metal, `MOD_BEAR_SHIN_FIN_${side}`);
+      shinFin.position.set(sgn * 0.10 * ls, -cLen * 0.35, 0.02);
+      shinFin.rotation.z = -sgn * 1.10;
+      ca.add(shinFin);
+      const sabaton = makePartMesh(new THREE.BoxGeometry(0.17 * ls, 0.105, 0.30 * ls), mats.metal, `MOD_BEAR_BOOT_${side}`);
+      sabaton.position.set(0, -0.02, 0.07);
+      ft.add(sabaton);
+    }
   } else {
     // conductor_tailored_slacks
     const thP = [[0, 0.082 * ls], [0.5, 0.072 * ls], [1, 0.058 * ls]];
@@ -3792,6 +4156,36 @@ function attachLegsPart(rig, legsId, mats, ls, tLen, cLen, tracker) {
 
 // 9. ARMS & GAUNTLETS
 function attachArmsPart(rig, armsId, mats, ls, uLen, fLen, tracker) {
+  if (armsId === 'none') return;
+  if (isCanonicalPartId(armsId)) {
+    attachCanonicalPartToRig(rig, armsId, mats, tracker);
+    return;
+  }
+  if (armsId === 'quad_armored_forepaws') {
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const uGrp = makeSlotGroup(rig.bones[`upper_arm_${side}`], `slot_arm_up_${side}`, sgn, tracker);
+      const fGrp = makeSlotGroup(rig.bones[`forearm_${side}`], `slot_arm_lo_${side}`, sgn, tracker);
+      const hGrp = makeSlotGroup(rig.bones[`hand_${side}`], `slot_arm_hand_${side}`, sgn, tracker);
+      if (!rig.isQuadruped) {
+        uGrp.rotation.y = -Math.PI * 0.5;
+        fGrp.rotation.y = -Math.PI * 0.5;
+        hGrp.rotation.y = -Math.PI * 0.5;
+      }
+      uGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.095 * ls], [0.5, 0.082 * ls], [1, 0.068 * ls]], uLen * 0.82, 9, 1.15, 0.94), mats.armor, `MOD_QUAD_FORE_UP_${side}`));
+      fGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.072 * ls], [0.4, 0.078 * ls], [1, 0.056 * ls]], fLen * 0.85, 9, 1.12, 0.96), side === 'R' ? mats.ruby : mats.darkArmor, `MOD_QUAD_FORE_LO_${side}`));
+      const paw = makePartMesh(new THREE.DodecahedronGeometry(0.078 * ls, 0), side === 'R' ? mats.ruby : mats.darkArmor, `MOD_QUAD_FORE_PAW_${side}`);
+      paw.scale.set(1.50, 0.68, 1.05);
+      paw.position.set(0.06 * ls, -0.02, 0);
+      hGrp.add(paw);
+      for (let c = -1; c <= 1; c++) {
+        const talon = makePartMesh(new THREE.ConeGeometry(0.018 * ls, 0.13 * ls, 5), side === 'R' ? mats.glow : mats.metal, `MOD_QUAD_FORE_TALON_${side}_${c + 1}`);
+        talon.rotation.z = -Math.PI * 0.46;
+        talon.position.set(0.14 * ls, -0.035, c * 0.036 * ls);
+        hGrp.add(talon);
+      }
+    }
+    return;
+  }
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
     const uGrp = makeSlotGroup(rig.bones[`upper_arm_${side}`], `slot_arm_up_${side}`, sgn, tracker);
     const fGrp = makeSlotGroup(rig.bones[`forearm_${side}`], `slot_arm_lo_${side}`, sgn, tracker);
@@ -4012,19 +4406,29 @@ function attachArmsPart(rig, armsId, mats, ls, uLen, fLen, tracker) {
       flip.scale.set(0.85, 1.3, 0.7);
       hGrp.add(flip);
     } else if (armsId === 'bear_grizzly_paws') {
-      uGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.096 * ls], [1, 0.084 * ls]], uLen, 9), mats.cloth, `MOD_BEAR_UARM_${side}`));
-      fGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.088 * ls], [1, 0.076 * ls]], fLen, 9), mats.cloth, `MOD_BEAR_FARM_${side}`));
-      const cuff = makePartMesh(new THREE.TorusGeometry(0.080 * ls, 0.022, 6, 12), mats.darkArmor, `MOD_BEAR_CUFF_${side}`);
-      cuff.rotation.x = Math.PI * 0.5;
+      uGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.106 * ls], [0.45, 0.100 * ls], [1, 0.086 * ls]], uLen, 6, 1.06, 1.04), mats.redCloth, `MOD_BEAR_UARM_${side}`));
+      fGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.098 * ls], [0.40, 0.115 * ls], [1, 0.082 * ls]], fLen, 6, 1.12, 1.08), mats.redArmor, `MOD_BEAR_FARM_${side}`));
+      const shieldPlate = makePartMesh(
+        createExtrudedGeo([[-0.068 * ls, 0.02], [0.068 * ls, 0.02], [0.095 * ls, -fLen * 0.44], [0, -fLen * 0.88], [-0.095 * ls, -fLen * 0.44]], 0.075 * ls, 0.010),
+        mats.redArmor, `MOD_BEAR_SHIELD_${side}`
+      );
+      shieldPlate.position.set(sgn * 0.068 * ls, -0.02, 0.02);
+      shieldPlate.rotation.y = sgn * Math.PI * 0.5;
+      fGrp.add(shieldPlate);
+      const cuff = makePartMesh(new THREE.CylinderGeometry(0.088 * ls, 0.088 * ls, 0.052, 6), mats.gold, `MOD_BEAR_CUFF_${side}`);
       cuff.position.set(0, -fLen + 0.03, 0);
       fGrp.add(cuff);
-      const paw = makePartMesh(new THREE.DodecahedronGeometry(0.086 * ls, 0), mats.darkCloth, `MOD_BEAR_PAW_${side}`);
-      paw.scale.set(1.06, 0.9, 1.2);
+      const fin = makePartMesh(new THREE.ConeGeometry(0.046 * ls, 0.19 * ls, 4), mats.gold, `MOD_BEAR_VAMBRACE_FIN_${side}`);
+      fin.position.set(sgn * 0.10 * ls, -fLen * 0.45, -0.02);
+      fin.rotation.z = -sgn * 1.18;
+      fGrp.add(fin);
+      const paw = makePartMesh(new THREE.BoxGeometry(0.13 * ls, 0.11 * ls, 0.15 * ls), mats.metal, `MOD_BEAR_PAW_${side}`);
+      paw.position.set(0, -0.01, 0.02);
       hGrp.add(paw);
-      for (let c = 0; c < 2; c++) {
-        const claw = makePartMesh(new THREE.ConeGeometry(0.018 * ls, 0.095 * ls, 4), mats.ivory, `MOD_BEAR_CLAW_${side}_${c}`);
-        claw.rotation.x = Math.PI * 0.6;
-        claw.position.set((c - 0.5) * 0.045 * ls, -0.04, 0.11 * ls);
+      for (let c = 0; c < 3; c++) {
+        const claw = makePartMesh(new THREE.ConeGeometry(0.018 * ls, 0.105 * ls, 4), mats.ivory, `MOD_BEAR_CLAW_${side}_${c}`);
+        claw.rotation.x = Math.PI * 0.58;
+        claw.position.set((c - 1) * 0.038 * ls, -0.035, 0.115 * ls);
         hGrp.add(claw);
       }
     } else {
@@ -4044,8 +4448,42 @@ function attachArmsPart(rig, armsId, mats, ls, uLen, fLen, tracker) {
 // 10. BACK PROPS, WINGS & CAPES
 function attachBackPropPart(rig, backId, mats, tracker) {
   if (backId === 'none') return;
+  if (isCanonicalPartId(backId)) {
+    attachCanonicalPartToRig(rig, backId, mats, tracker);
+    return;
+  }
   const chest = rig.bones.chest;
   const back = rig.bones.back_prop;
+  if (backId === 'quad_spiked_tail' || backId === 'quad_feathered_tail') {
+    const isSpiked = backId === 'quad_spiked_tail';
+    const baseBone = rig.bones.tailBase || rig.bones.skirt_back || rig.bones.pelvis;
+    const midBone = rig.bones.tailMid || rig.addBone('tailMid', baseBone, 0, -0.10, -0.34);
+    const tipBone = rig.bones.tailTip || rig.addBone('tailTip', midBone, 0, 0.02, -0.32);
+    const g0 = makeSlotGroup(baseBone, 'slot_quad_tail_0', 0, tracker);
+    const g1 = makeSlotGroup(midBone, 'slot_quad_tail_1', 0, tracker);
+    const g2 = makeSlotGroup(tipBone, 'slot_quad_tail_2', 0, tracker);
+    if (!rig.isQuadruped) g0.rotation.y = -Math.PI * 0.5;
+    const s0 = makePartMesh(new THREE.CylinderGeometry(0.056, 0.072, 0.36, 8), isSpiked ? mats.darkArmor : mats.cloth, 'MOD_QUAD_TAIL_BASE');
+    s0.rotation.z = Math.PI * 0.5;
+    s0.position.set(-0.17, 0, 0);
+    g0.add(s0);
+    const s1 = makePartMesh(new THREE.CylinderGeometry(0.042, 0.056, 0.34, 8), isSpiked ? mats.armor : mats.hair, 'MOD_QUAD_TAIL_MID');
+    s1.rotation.z = Math.PI * 0.5;
+    s1.position.set(-0.16, 0, 0);
+    g1.add(s1);
+    if (isSpiked) {
+      const blade = makePartMesh(createExtrudedGeo([[0, 0.04], [-0.34, 0.14], [-0.46, 0], [-0.30, -0.11]], 0.026, 0.005), mats.metal, 'MOD_QUAD_TAIL_BLADE');
+      g2.add(blade);
+    } else {
+      for (let f = -1; f <= 1; f++) {
+        const plume = makePartMesh(new THREE.ConeGeometry(0.065, 0.38, 6), f === 0 ? mats.glow : mats.hair, `MOD_QUAD_TAIL_PLUME_${f + 1}`);
+        plume.rotation.z = Math.PI * 0.45 + f * 0.14;
+        plume.position.set(-0.18, 0.06 + Math.abs(f) * 0.03, f * 0.06);
+        g2.add(plume);
+      }
+    }
+    return;
+  }
 
   if (backId === 'lina_demon_flame_wings' || backId === 'frost_ice_angel_wings') {
     const isFlame = backId === 'lina_demon_flame_wings';
@@ -4167,19 +4605,42 @@ function attachBackPropPart(rig, backId, mats, tracker) {
     grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.68 + v * 0.28, (v) => -0.04 - v * 0.40, () => 0, 1.42, 7, 5, 0.11), mats.cloth, 'MOD_BRINE_CAPE_COAT'));
     grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.58 + v * 0.22, (v) => 0.0 - v * 0.34, () => 0, 1.34, 6, 4, 0.08), mats.ruby, 'MOD_BRINE_CAPE_LINING'));
   } else if (backId === 'vespa_quad_wings') {
-    const upperGeo = createExtrudedGeo([[0, 0], [0.36, 0.30], [0.88, 0.40], [1.04, 0.22], [0.82, -0.06], [0.28, -0.10]], 0.024, 0.005);
-    const lowerGeo = createExtrudedGeo([[0, 0], [0.28, 0.04], [0.74, -0.10], [0.80, -0.28], [0.48, -0.36], [0.16, -0.18]], 0.022, 0.004);
-    for (const [key, sgn, geo, mat, yOff, rot] of [
-      ['wing_UL',  1, upperGeo, mats.ivory, 0.23, [0.20, -0.58,  0.12]],
-      ['wing_UR', -1, upperGeo, mats.ivory, 0.23, [0.20,  0.58, -0.12]],
-      ['wing_LL',  1, lowerGeo, mats.gold,  0.11, [0.12, -0.50, -0.10]],
-      ['wing_LR', -1, lowerGeo, mats.gold,  0.11, [0.12,  0.50,  0.10]]
+    // Detailed organic veined honeycomb bee wings with raised gilded costa spars & cross-cell struts!
+    const upperPts = [[0, 0], [0.28, 0.28], [0.74, 0.44], [1.14, 0.34], [1.20, 0.16], [1.02, -0.04], [0.64, -0.14], [0.24, -0.10]];
+    const lowerPts = [[0, 0], [0.26, 0.06], [0.66, -0.04], [0.88, -0.18], [0.78, -0.34], [0.46, -0.38], [0.16, -0.20]];
+    const wingParent = rig.isQuadruped ? rig.addBone('wing_quad_anchor', chest, 0, 0.16, 0) : chest;
+    if (rig.isQuadruped) wingParent.rotation.y = Math.PI * 0.5;
+    for (const [key, sgn, isUp, rawPts, mat, yOff, rot] of [
+      ['wing_UL',  1, true,  upperPts, mats.ivory, 0.23, [0.14,  0.44,  0.20]],
+      ['wing_UR', -1, true,  upperPts, mats.ivory, 0.23, [0.14, -0.44, -0.20]],
+      ['wing_LL',  1, false, lowerPts, mats.gold,  0.11, [0.10,  0.38, -0.12]],
+      ['wing_LR', -1, false, lowerPts, mats.gold,  0.11, [0.10, -0.38,  0.12]]
     ]) {
-      const wb = rig.addBone(key, chest, sgn * 0.125, yOff, -0.13);
+      const wb = rig.addBone(key, wingParent, sgn * 0.13, yOff, -0.14);
       const grp = makeSlotGroup(wb, `slot_${key}`, sgn, tracker);
-      const m = makePartMesh(geo.clone(), mat, `MOD_VESPA_${key.toUpperCase()}`, { partLayer: 'WINGS' });
-      if (sgn < 0) m.scale.x = -1;
-      grp.add(m);
+      const contour = sgn < 0 ? rawPts.slice().reverse().map(([x, y]) => [-x, y]) : rawPts;
+      grp.add(makePartMesh(createExtrudedGeo(contour, isUp ? 0.016 : 0.014, 0.004), mat, `MOD_VESPA_${key.toUpperCase()}`, { partLayer: 'WINGS' }));
+      const costaRaw = isUp
+        ? [[0, 0.01, 0.014], [0.32, 0.28, 0.016], [0.78, 0.42, 0.015], [1.16, 0.30, 0.012]]
+        : [[0, 0.0, 0.013], [0.30, 0.04, 0.014], [0.68, -0.06, 0.013], [0.86, -0.18, 0.011]];
+      const costaPts = costaRaw.map(([x, y, z]) => new THREE.Vector3(sgn * x, y, z));
+      grp.add(makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(costaPts), 8, isUp ? 0.022 : 0.017, 5, false), mats.gold, `MOD_VESPA_COSTA_${key.toUpperCase()}`, { partLayer: 'WINGS' }));
+      const veinBranches = isUp
+        ? [
+            [[0.04, 0.0], [0.46, 0.14], [1.06, 0.12]],
+            [[0.30, 0.10], [0.68, 0.02], [0.96, -0.04]],
+            [[0.46, 0.14], [0.76, 0.26], [1.08, 0.22]],
+            [[0.50, 0.16], [0.60, 0.04], [0.46, -0.08]],
+            [[0.74, 0.24], [0.84, 0.12], [0.72, -0.02]]
+          ]
+        : [
+            [[0.04, -0.02], [0.42, -0.14], [0.76, -0.26]],
+            [[0.26, -0.10], [0.50, -0.28], [0.68, -0.32]]
+          ];
+      for (let vi = 0; vi < veinBranches.length; vi++) {
+        const vPts = veinBranches[vi].map(([x, y]) => new THREE.Vector3(sgn * x, y, 0.013));
+        grp.add(makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vPts), 6, 0.011, 4, false), mats.darkCloth, `MOD_VESPA_VEIN_${key.toUpperCase()}_${vi}`, { partLayer: 'WINGS' }));
+      }
       wb.rotation.set(rot[0], rot[1], rot[2]);
     }
   } else if (backId === 'floating_orchestra_halo') {
@@ -4255,23 +4716,21 @@ function attachBackPropPart(rig, backId, mats, tracker) {
   } else if (backId === 'honey_pot_backpack') {
     const grp = makeSlotGroup(back, 'slot_honey_backpack', 0, tracker);
     const pot = makePartMesh(
-      createUpwardLatheGeo([[0, 0.16], [0.42, 0.30], [0.82, 0.22], [0.92, 0.18], [1, 0.20]], 0.52, 14),
+      createUpwardLatheGeo([[0, 0.16], [0.36, 0.30], [0.74, 0.24], [0.88, 0.18], [1, 0.22]], 0.52, 8),
       mats.metal, 'MOD_BEAR_BACK_POT'
     );
     pot.position.set(0.04, -0.14, -0.22);
     pot.rotation.z = -0.18;
     grp.add(pot);
-    const rim = makePartMesh(new THREE.TorusGeometry(0.19, 0.046, 7, 14), mats.glow, 'MOD_BEAR_BACK_HONEY_RIM');
-    rim.rotation.x = Math.PI * 0.5;
+    const rim = makePartMesh(new THREE.CylinderGeometry(0.22, 0.19, 0.065, 8), mats.glow, 'MOD_BEAR_BACK_HONEY_RIM');
     rim.position.set(0.11, 0.35, -0.22);
     grp.add(rim);
-    const drip = makePartMesh(new THREE.SphereGeometry(0.082, 7, 6), mats.glow, 'MOD_BEAR_BACK_DRIP');
-    drip.scale.set(0.75, 1.55, 0.65);
+    const drip = makePartMesh(new THREE.ConeGeometry(0.068, 0.18, 4), mats.glow, 'MOD_BEAR_BACK_DRIP');
+    drip.rotation.x = Math.PI;
     drip.position.set(0.14, 0.21, -0.04);
     grp.add(drip);
     for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-      const strap = makePartMesh(new THREE.TorusGeometry(0.20, 0.020, 5, 12), mats.darkArmor, `MOD_BEAR_PACK_STRAP_${side}`);
-      strap.rotation.y = Math.PI * 0.5;
+      const strap = makePartMesh(new THREE.BoxGeometry(0.055, 0.42, 0.36), mats.darkArmor, `MOD_BEAR_PACK_STRAP_${side}`);
       strap.position.set(sgn * 0.16, 0.10, -0.08);
       grp.add(strap);
     }
@@ -4298,13 +4757,348 @@ function attachBackPropPart(rig, backId, mats, tracker) {
   }
 }
 
-// 11. RIGHT WEAPON (Unified +Y Weapon Axis matching real Lina/Ronin/Conductor benchmarks!)
-function attachWeaponRPart(rig, weaponId, mats, tracker) {
+// 11. RIGHT WEAPON & PARAMETRIC SWORD SMITH (Unified +Y Weapon Axis)
+function buildCustomMat(baseMat, hex, patternOverride = null, forceGlow = false) {
+  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    if (!patternOverride) return baseMat;
+    return {
+      ...baseMat,
+      detailPattern: patternOverride === 'smooth' ? null : patternOverride
+    };
+  }
+  return {
+    ...baseMat,
+    baseHex: hex,
+    shadowHex: shadeHex(hex, 0.44),
+    hiHex: shadeHex(hex, 1.30),
+    detailPattern: patternOverride === 'smooth' ? null : (patternOverride || baseMat.detailPattern || null),
+    emissive: forceGlow || baseMat.emissive
+  };
+}
+
+function buildProceduralForgedSword(grp, wf, mats, prefix = 'FORGE_SWD') {
+  const bLen = clampNum(wf?.bladeLen, 0.65, 1.55, 1.0);
+  const bWid = clampNum(wf?.bladeWidth, 0.60, 1.65, 1.0);
+  const bThk = clampNum(wf?.bladeThickness, 0.65, 1.60, 1.0);
+  const gWid = clampNum(wf?.guardWidth, 0.60, 1.65, 1.0);
+  const grLen = clampNum(wf?.gripLen, 0.70, 1.50, 1.0);
+  const shape = wf?.bladeShape || 'broad_greatsword';
+  const edge = wf?.edgeDetail || 'fullered';
+  const gStyle = wf?.guardStyle || 'winged_dragon';
+  const pStyle = wf?.pommelStyle || 'crystal_hex';
+  const pat = wf?.detailPattern || 'blade_runes';
+
+  const bladeMat = buildCustomMat(mats.metal, wf?.bladeHex, pat, false);
+  const guardMat = buildCustomMat(mats.gold, wf?.guardHex, pat === 'smooth' ? null : 'filigree', false);
+  const edgeMat = buildCustomMat(mats.glow, wf?.edgeHex, pat, true);
+  const gripMat = buildCustomMat(mats.darkCloth, wf?.guardHex ? shadeHex(wf.guardHex, 0.35) : '', null, false);
+
+  const gripSpan = 0.28 * grLen;
+  const guardY = gripSpan * 0.46;
+  const bladeStartY = guardY + 0.03;
+  const bladeTotalH = 1.32 * bLen;
+
+  // 1. Grip + wrap rings
+  const grip = makePartMesh(new THREE.CylinderGeometry(0.017 * Math.sqrt(bThk), 0.021 * Math.sqrt(bThk), gripSpan, 8), gripMat, `${prefix}_GRIP`, { partLayer: 'SWORD' });
+  grip.position.y = guardY - gripSpan * 0.52;
+  grp.add(grip);
+  const wrapCount = grLen > 1.15 ? 4 : 3;
+  for (let i = 0; i < wrapCount; i++) {
+    const ring = makePartMesh(new THREE.TorusGeometry(0.022 * Math.sqrt(bThk), 0.0055, 5, 10), guardMat, `${prefix}_GRIP_RING_${i}`, { partLayer: 'SWORD' });
+    ring.rotation.x = Math.PI * 0.5;
+    ring.position.y = (guardY - gripSpan * 0.85) + (i / Math.max(1, wrapCount - 1)) * (gripSpan * 0.68);
+    grp.add(ring);
+  }
+
+  // 2. Pommel
+  const pommelY = guardY - gripSpan - 0.025;
+  if (pStyle === 'weighted_disk') {
+    const disk = makePartMesh(new THREE.CylinderGeometry(0.044, 0.036, 0.034, 10), guardMat, `${prefix}_POMMEL`, { partLayer: 'SWORD' });
+    disk.rotation.x = Math.PI * 0.5;
+    disk.position.y = pommelY;
+    grp.add(disk);
+  } else if (pStyle === 'spiked_crown') {
+    for (const sgn of [-1, 0, 1]) {
+      const spk = makePartMesh(new THREE.ConeGeometry(0.016, 0.075, 5), guardMat, `${prefix}_POMMEL_SPK_${sgn + 1}`, { partLayer: 'SWORD' });
+      spk.rotation.x = Math.PI;
+      spk.rotation.z = sgn * 0.48;
+      spk.position.set(sgn * 0.026, pommelY - 0.01, 0);
+      grp.add(spk);
+    }
+  } else if (pStyle === 'claw_fang') {
+    const claw = makePartMesh(new THREE.ConeGeometry(0.028, 0.11, 5), bladeMat, `${prefix}_POMMEL`, { partLayer: 'SWORD' });
+    claw.rotation.x = Math.PI;
+    claw.rotation.z = 0.24;
+    claw.position.set(0.01, pommelY - 0.02, 0);
+    grp.add(claw);
+  } else {
+    const gem = makePartMesh(new THREE.OctahedronGeometry(0.036, 0), edgeMat, `${prefix}_POMMEL`, { partLayer: 'SWORD' });
+    gem.scale.set(0.95, 1.25, 0.85);
+    gem.position.y = pommelY;
+    grp.add(gem);
+  }
+
+  // 3. Crossguard
+  if (gStyle === 'cruciform') {
+    const gw = 0.22 * gWid;
+    const barGeo = createExtrudedGeo([
+      [-gw, 0.018], [-gw * 0.72, 0.032], [0, 0.042], [gw * 0.72, 0.032], [gw, 0.018],
+      [gw * 0.85, -0.024], [0, -0.030], [-gw * 0.85, -0.024]
+    ], 0.028 * bThk, 0.006);
+    const bar = makePartMesh(barGeo, guardMat, `${prefix}_GUARD`, { partLayer: 'SWORD' });
+    bar.position.y = guardY;
+    grp.add(bar);
+  } else if (gStyle === 'ring_tsuba') {
+    const tsuba = makePartMesh(new THREE.CylinderGeometry(0.075 * gWid, 0.075 * gWid, 0.022, 12), guardMat, `${prefix}_GUARD`, { partLayer: 'SWORD' });
+    tsuba.position.y = guardY;
+    grp.add(tsuba);
+    const habaki = makePartMesh(new THREE.BoxGeometry(0.056 * bWid, 0.052, 0.030 * bThk), guardMat, `${prefix}_HABAKI`, { partLayer: 'SWORD' });
+    habaki.position.y = guardY + 0.032;
+    grp.add(habaki);
+  } else if (gStyle === 'horned_barbed') {
+    const gw = 0.21 * gWid;
+    const gGeo = createExtrudedGeo([
+      [-gw, -0.06], [-gw * 0.88, 0.09], [-gw * 0.48, 0.025], [0, 0.058],
+      [gw * 0.48, 0.025], [gw * 0.88, 0.09], [gw, -0.06],
+      [gw * 0.66, -0.018], [0, -0.042], [-gw * 0.66, -0.018]
+    ], 0.028 * bThk, 0.006);
+    const guard = makePartMesh(gGeo, guardMat, `${prefix}_GUARD`, { partLayer: 'SWORD' });
+    guard.position.y = guardY;
+    grp.add(guard);
+  } else if (gStyle === 'basket_cage') {
+    const tsuba = makePartMesh(new THREE.CylinderGeometry(0.062 * gWid, 0.056 * gWid, 0.020, 10), guardMat, `${prefix}_GUARD`, { partLayer: 'SWORD' });
+    tsuba.position.y = guardY;
+    grp.add(tsuba);
+    const hoop = makePartMesh(new THREE.TorusGeometry(gripSpan * 0.48, 0.011, 6, 12, Math.PI), guardMat, `${prefix}_BASKET_BOW`, { partLayer: 'SWORD' });
+    hoop.rotation.z = -Math.PI * 0.5;
+    hoop.position.set(0.034 * gWid, guardY - gripSpan * 0.48, 0);
+    grp.add(hoop);
+  } else if (gStyle === 'split_fang') {
+    for (const sgn of [-1, 1]) {
+      const fang = makePartMesh(new THREE.ConeGeometry(0.026 * gWid, 0.16 * gWid, 5), guardMat, `${prefix}_GUARD_FANG_${sgn > 0 ? 'L' : 'R'}`, { partLayer: 'SWORD' });
+      fang.rotation.z = -sgn * 1.15;
+      fang.position.set(sgn * 0.095 * gWid, guardY + 0.025, 0);
+      grp.add(fang);
+    }
+    const gGem = makePartMesh(new THREE.OctahedronGeometry(0.028, 0), edgeMat, `${prefix}_GUARD_GEM`, { partLayer: 'SWORD' });
+    gGem.position.set(0, guardY + 0.018, 0.018);
+    grp.add(gGem);
+  } else {
+    // winged_dragon
+    const gw = 0.205 * gWid;
+    const guardGeo = createExtrudedGeo([
+      [-gw, 0.11], [-gw * 0.58, 0.038], [-0.045, 0.068], [0, 0.105],
+      [0.045, 0.068], [gw * 0.58, 0.038], [gw, 0.11],
+      [gw * 0.70, 0.008], [0.055, -0.024], [0, -0.032], [-0.055, -0.024], [-gw * 0.70, 0.008]
+    ], 0.026 * bThk, 0.006);
+    const guard = makePartMesh(guardGeo, guardMat, `${prefix}_GUARD`, { partLayer: 'SWORD' });
+    guard.position.y = guardY;
+    grp.add(guard);
+    const gem = makePartMesh(new THREE.OctahedronGeometry(0.026, 0), edgeMat, `${prefix}_GUARD_GEM`, { partLayer: 'SWORD' });
+    gem.position.set(0, guardY + 0.026, 0.018);
+    grp.add(gem);
+  }
+
+  // 4. Blade Profile
+  let tipX = 0;
+  let tipY = bladeStartY + bladeTotalH;
+  const hw = 0.048 * bWid;
+  const depth = 0.020 * bThk;
+  const bevel = 0.0055 * Math.sqrt(bThk);
+
+  if (shape === 'curved_katana') {
+    const curveOffset = 0.115 * bLen;
+    tipX = curveOffset;
+    const pts = [];
+    for (let i = 0; i <= 6; i++) {
+      const u = i / 6;
+      const sway = Math.pow(u, 1.85) * curveOffset;
+      const w = hw * 0.62 * (1 - u * 0.42);
+      pts.push([sway - w, bladeStartY + u * bladeTotalH]);
+    }
+    pts.push([curveOffset + hw * 0.25, tipY + 0.05]);
+    for (let i = 6; i >= 0; i--) {
+      const u = i / 6;
+      const sway = Math.pow(u, 1.85) * curveOffset;
+      const w = hw * 0.68 * (1 - u * 0.36);
+      pts.push([sway + w, bladeStartY + u * bladeTotalH]);
+    }
+    grp.add(makePartMesh(createExtrudedGeo(pts, depth * 0.85, bevel * 0.85), bladeMat, `${prefix}_BLADE`, { partLayer: 'SWORD' }));
+  } else if (shape === 'wavy_flamberge') {
+    const leftPts = [];
+    const rightPts = [];
+    const steps = 14;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const y = bladeStartY + u * bladeTotalH * 0.94;
+      const taper = 1 - u * 0.46;
+      const wave = Math.sin(u * Math.PI * 5.0) * hw * 0.34 * taper;
+      const baseW = hw * taper;
+      leftPts.push([-(baseW + wave), y]);
+      rightPts.push([baseW - wave, y]);
+    }
+    const pts = [...leftPts, [0, tipY], ...rightPts.reverse()];
+    grp.add(makePartMesh(createExtrudedGeo(pts, depth, bevel), bladeMat, `${prefix}_BLADE`, { partLayer: 'SWORD' }));
+  } else if (shape === 'twin_fang') {
+    for (const sgn of [-1, 1]) {
+      const tineGeo = createExtrudedGeo([
+        [sgn * 0.012 * bWid, bladeStartY],
+        [sgn * hw * 1.15, bladeStartY + bladeTotalH * 0.12],
+        [sgn * hw * 1.05, bladeStartY + bladeTotalH * 0.72],
+        [sgn * hw * 0.58, tipY + 0.02],
+        [sgn * hw * 0.26, bladeStartY + bladeTotalH * 0.68],
+        [sgn * 0.018 * bWid, bladeStartY + bladeTotalH * 0.14]
+      ], depth, bevel);
+      grp.add(makePartMesh(tineGeo, bladeMat, `${prefix}_FANG_${sgn > 0 ? 'L' : 'R'}`, { partLayer: 'SWORD' }));
+    }
+    const core = makePartMesh(
+      createExtrudedGeo([[-0.014 * bWid, bladeStartY + 0.04], [0.014 * bWid, bladeStartY + 0.04], [0.008 * bWid, bladeStartY + bladeTotalH * 0.78], [-0.008 * bWid, bladeStartY + bladeTotalH * 0.78]], depth * 0.55, 0.002),
+      edgeMat, `${prefix}_RUNE_CORE`, { partLayer: 'SWORD' }
+    );
+    grp.add(core);
+  } else if (shape === 'serrated_cleaver') {
+    const pts = [
+      [-hw * 0.75, bladeStartY],
+      [-hw * 0.85, bladeStartY + bladeTotalH * 0.62],
+      [-hw * 0.45, bladeStartY + bladeTotalH * 0.88],
+      [hw * 0.95, tipY],
+      [hw * 1.55, bladeStartY + bladeTotalH * 0.84],
+      [hw * 1.10, bladeStartY + bladeTotalH * 0.64],
+      [hw * 1.38, bladeStartY + bladeTotalH * 0.52],
+      [hw * 0.98, bladeStartY + bladeTotalH * 0.40],
+      [hw * 1.28, bladeStartY + bladeTotalH * 0.28],
+      [hw * 0.82, bladeStartY + bladeTotalH * 0.16],
+      [hw * 0.95, bladeStartY]
+    ];
+    tipX = hw * 0.95;
+    grp.add(makePartMesh(createExtrudedGeo(pts, depth * 1.25, bevel), bladeMat, `${prefix}_BLADE`, { partLayer: 'SWORD' }));
+  } else if (shape === 'needle_rapier') {
+    const pts = [
+      [-hw * 0.55, bladeStartY], [hw * 0.55, bladeStartY],
+      [hw * 0.42, bladeStartY + bladeTotalH * 0.16], [hw * 0.24, bladeStartY + bladeTotalH * 0.68],
+      [0, tipY + 0.08],
+      [-hw * 0.24, bladeStartY + bladeTotalH * 0.68], [-hw * 0.42, bladeStartY + bladeTotalH * 0.16]
+    ];
+    tipY += 0.08;
+    grp.add(makePartMesh(createExtrudedGeo(pts, depth * 0.75, bevel * 0.75), bladeMat, `${prefix}_BLADE`, { partLayer: 'SWORD' }));
+  } else if (shape === 'crescent_scimitar') {
+    tipX = 0.22 * bLen;
+    const pts = [
+      [-hw * 0.55, bladeStartY],
+      [0.01 * bLen, bladeStartY + bladeTotalH * 0.38],
+      [0.08 * bLen, bladeStartY + bladeTotalH * 0.70],
+      [tipX, tipY],
+      [tipX + hw * 0.95, bladeStartY + bladeTotalH * 0.80],
+      [0.18 * bLen + hw * 1.15, bladeStartY + bladeTotalH * 0.55],
+      [0.07 * bLen + hw * 0.85, bladeStartY + bladeTotalH * 0.28],
+      [hw * 0.72, bladeStartY]
+    ];
+    grp.add(makePartMesh(createExtrudedGeo(pts, depth * 0.95, bevel), bladeMat, `${prefix}_BLADE`, { partLayer: 'SWORD' }));
+  } else if (shape === 'runic_claymore') {
+    const pts = [
+      [-hw * 0.82, bladeStartY], [hw * 0.82, bladeStartY],
+      [hw * 1.05, bladeStartY + bladeTotalH * 0.15], [hw * 0.78, bladeStartY + bladeTotalH * 0.24],
+      [hw * 0.94, bladeStartY + bladeTotalH * 0.78], [0, tipY],
+      [-hw * 0.94, bladeStartY + bladeTotalH * 0.78], [-hw * 0.78, bladeStartY + bladeTotalH * 0.24],
+      [-hw * 1.05, bladeStartY + bladeTotalH * 0.15]
+    ];
+    grp.add(makePartMesh(createExtrudedGeo(pts, depth * 1.1, bevel), bladeMat, `${prefix}_BLADE`, { partLayer: 'SWORD' }));
+  } else {
+    // broad_greatsword
+    const pts = [
+      [-hw * 0.92, bladeStartY], [hw * 0.92, bladeStartY],
+      [hw * 1.24, bladeStartY + bladeTotalH * 0.12], [hw * 0.95, bladeStartY + bladeTotalH * 0.22],
+      [hw * 1.12, bladeStartY + bladeTotalH * 0.42], [hw * 0.86, bladeStartY + bladeTotalH * 0.76],
+      [0, tipY],
+      [-hw * 0.86, bladeStartY + bladeTotalH * 0.76], [-hw * 1.12, bladeStartY + bladeTotalH * 0.42],
+      [-hw * 0.95, bladeStartY + bladeTotalH * 0.22], [-hw * 1.24, bladeStartY + bladeTotalH * 0.12]
+    ];
+    grp.add(makePartMesh(createExtrudedGeo(pts, depth, bevel), bladeMat, `${prefix}_BLADE`, { partLayer: 'SWORD' }));
+  }
+
+  // 5. Edge & Fuller Detail
+  if (edge === 'fullered' && shape !== 'twin_fang') {
+    const fullerGeo = createExtrudedGeo([
+      [-hw * 0.34, bladeStartY + 0.06], [hw * 0.34, bladeStartY + 0.06],
+      [tipX * 0.72 + hw * 0.18, bladeStartY + bladeTotalH * 0.74],
+      [tipX * 0.72 - hw * 0.18, bladeStartY + bladeTotalH * 0.74]
+    ], depth * 1.32, 0.002);
+    grp.add(makePartMesh(fullerGeo, guardMat, `${prefix}_FULLER`, { partLayer: 'SWORD' }));
+  } else if (edge === 'runic_core' && shape !== 'twin_fang') {
+    const coreGeo = createExtrudedGeo([
+      [-hw * 0.24, bladeStartY + 0.06], [hw * 0.24, bladeStartY + 0.06],
+      [tipX * 0.85, bladeStartY + bladeTotalH * 0.88]
+    ], depth * 1.48, 0.002);
+    grp.add(makePartMesh(coreGeo, edgeMat, `${prefix}_RUNE_CORE`, { partLayer: 'SWORD' }));
+  } else if (edge === 'serrated') {
+    const teethCount = 6;
+    for (let t = 0; t < teethCount; t++) {
+      const u = 0.16 + (t / teethCount) * 0.64;
+      const tooth = makePartMesh(new THREE.ConeGeometry(0.020 * bWid, 0.048 * bWid, 4), edgeMat, `${prefix}_TOOTH_${t}`, { partLayer: 'SWORD' });
+      tooth.rotation.z = -Math.PI * 0.45;
+      tooth.position.set(tipX * Math.pow(u, 1.5) + hw * 0.92, bladeStartY + u * bladeTotalH, 0);
+      grp.add(tooth);
+    }
+  }
+
+  return [tipX, tipY, 0];
+}
+
+function attachWeaponRPart(rig, weaponId, mats, tracker, weaponForge = null) {
   const wb = rig.bones.weapon_R;
+  if (weaponId === 'none') {
+    const tp = rig.isQuadruped ? [0.14, -0.08, 0.02] : [0, 0.14, 0.10];
+    rig.addSocket('WEAPON_TIP_R', wb, tp[0], tp[1], tp[2]);
+    return;
+  }
+  if (isCanonicalPartId(weaponId)) {
+    attachCanonicalPartToRig(rig, weaponId, mats, tracker);
+    const tp = rig.isQuadruped ? [0.14, -0.08, 0.02] : [0, 1.12, 0];
+    rig.addSocket('WEAPON_TIP_R', wb, tp[0], tp[1], tp[2]);
+    return;
+  }
   const grp = makeSlotGroup(wb, 'slot_weaponR', 0, tracker);
+  if (rig.isQuadruped) grp.rotation.y = Math.PI * 0.5;
   let tipPos = [0, 0.14, 0.10];
 
-  if (weaponId === 'lina_royal_solar_blade') {
+  if (weaponId === 'custom_forged_sword') {
+    tipPos = buildProceduralForgedSword(grp, weaponForge || DEFAULT_WEAPON_FORGE, mats, 'MOD_CUSTOM_SWD_R');
+  } else if (weaponId === 'claymore_sunburst') {
+    tipPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'runic_claymore', bladeLen: 1.15, bladeWidth: 1.15, guardStyle: 'cruciform', guardWidth: 1.25, edgeDetail: 'fullered', pommelStyle: 'weighted_disk'
+    }, mats, 'MOD_CLAYMORE_R');
+  } else if (weaponId === 'obsidian_flamberge') {
+    tipPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'wavy_flamberge', bladeLen: 1.18, bladeWidth: 1.10, guardStyle: 'horned_barbed', guardWidth: 1.20, edgeDetail: 'runic_core', pommelStyle: 'spiked_crown', detailPattern: 'dragon_scales'
+    }, mats, 'MOD_FLAMBERGE_R');
+  } else if (weaponId === 'crimson_scimitar') {
+    tipPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'crescent_scimitar', bladeLen: 1.02, bladeWidth: 1.18, guardStyle: 'winged_dragon', guardWidth: 0.95, edgeDetail: 'fullered', pommelStyle: 'claw_fang'
+    }, mats, 'MOD_SCIMITAR_R');
+  } else if (weaponId === 'twin_fang_greatsword') {
+    tipPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'twin_fang', bladeLen: 1.12, bladeWidth: 1.18, guardStyle: 'split_fang', guardWidth: 1.20, edgeDetail: 'runic_core', pommelStyle: 'spiked_crown'
+    }, mats, 'MOD_TWINFANG_R');
+  } else if (weaponId === 'duelist_basket_rapier') {
+    tipPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'needle_rapier', bladeLen: 1.10, bladeWidth: 0.80, guardStyle: 'basket_cage', guardWidth: 1.05, edgeDetail: 'clean', pommelStyle: 'weighted_disk', detailPattern: 'filigree'
+    }, mats, 'MOD_RAPIER_R');
+  } else if (weaponId === 'serrated_saw_cleaver') {
+    tipPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'serrated_cleaver', bladeLen: 0.96, bladeWidth: 1.32, bladeThickness: 1.25, guardStyle: 'horned_barbed', guardWidth: 1.10, edgeDetail: 'serrated', pommelStyle: 'claw_fang', detailPattern: 'plate_ribs'
+    }, mats, 'MOD_CLEAVER_R');
+  } else if (weaponId === 'jade_dragon_odachi') {
+    tipPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'curved_katana', bladeLen: 1.35, bladeWidth: 1.15, guardStyle: 'ring_tsuba', gripLen: 1.32, edgeDetail: 'runic_core', pommelStyle: 'weighted_disk', detailPattern: 'dragon_scales'
+    }, mats, 'MOD_ODACHI_R');
+  } else if (weaponId === 'lina_royal_solar_blade') {
     const hilt = makePartMesh(new THREE.CylinderGeometry(0.015, 0.018, 0.28, 8), mats.darkArmor, 'MOD_LINA_SWORD_HILT', { partLayer: 'SWORD' });
     hilt.position.y = -0.02;
     grp.add(hilt);
@@ -4521,46 +5315,113 @@ function attachWeaponRPart(rig, weaponId, mats, tracker) {
     grp.add(ribbon);
     tipPos = [0, 1.02, 0];
   } else if (weaponId === 'bear_honeypot_hammer') {
-    const shaft = makePartMesh(new THREE.CylinderGeometry(0.036, 0.042, 1.08, 8), mats.armor, 'MOD_BEAR_HAMMER_SHAFT', { partLayer: 'SWORD' });
-    shaft.position.set(0, 0.28, 0);
+    // Bottom-haft gripped Honeypot Great-Hammer (grip at y = 0, pommel at y = -0.22, massive head at far tip y = +1.22!)
+    const shaft = makePartMesh(new THREE.CylinderGeometry(0.048, 0.056, 1.44, 8), mats.metal, 'MOD_BEAR_HAMMER_SHAFT', { partLayer: 'SWORD' });
+    shaft.position.set(0, 0.52, 0);
     grp.add(shaft);
-    const pommel = makePartMesh(new THREE.SphereGeometry(0.056, 8, 6), mats.gold, 'MOD_BEAR_HAMMER_POMMEL', { partLayer: 'SWORD' });
-    pommel.position.set(0, -0.26, 0);
+    const gripWrap = makePartMesh(new THREE.CylinderGeometry(0.062, 0.062, 0.22, 8), mats.armor, 'MOD_BEAR_HAMMER_GRIP', { partLayer: 'SWORD' });
+    gripWrap.position.set(0, 0.02, 0);
+    grp.add(gripWrap);
+    const pommel = makePartMesh(new THREE.ConeGeometry(0.074, 0.14, 6), mats.gold, 'MOD_BEAR_HAMMER_POMMEL', { partLayer: 'SWORD' });
+    pommel.rotation.x = Math.PI;
+    pommel.position.set(0, -0.22, 0);
     grp.add(pommel);
+    const headY = 1.22;
     const headPot = makePartMesh(
-      createUpwardLatheGeo([[0, 0.15], [0.38, 0.26], [0.76, 0.20], [0.88, 0.16], [1, 0.19]], 0.52, 14),
+      createUpwardLatheGeo([[0, 0.20], [0.36, 0.34], [0.74, 0.29], [0.88, 0.20], [1, 0.24]], 0.70, 8),
       mats.armor, 'MOD_BEAR_HAMMER_POT_HEAD', { partLayer: 'SWORD' }
     );
     headPot.rotation.z = Math.PI * 0.5;
-    headPot.position.set(0.26, 0.80, 0);
+    headPot.position.set(0.35, headY, 0);
     grp.add(headPot);
-    for (const hx of [-0.14, 0.14]) {
-      const hoop = makePartMesh(new THREE.TorusGeometry(0.22, 0.024, 6, 12), mats.metal, `MOD_BEAR_HAMMER_HOOP_${hx > 0 ? 'L' : 'R'}`, { partLayer: 'SWORD' });
-      hoop.rotation.y = Math.PI * 0.5;
-      hoop.position.set(hx, 0.80, 0);
+    for (const hx of [-0.17, 0.17]) {
+      const hoop = makePartMesh(new THREE.CylinderGeometry(0.30, 0.30, 0.07, 8, 1, true), mats.metal, `MOD_BEAR_HAMMER_HOOP_${hx > 0 ? 'L' : 'R'}`, { partLayer: 'SWORD' });
+      hoop.rotation.z = Math.PI * 0.5;
+      hoop.position.set(hx, headY, 0);
       grp.add(hoop);
     }
-    const honeyRim = makePartMesh(new THREE.TorusGeometry(0.18, 0.042, 7, 14), mats.glow, 'MOD_BEAR_HAMMER_HONEY_RIM', { partLayer: 'SWORD' });
-    honeyRim.rotation.y = Math.PI * 0.5;
-    honeyRim.position.set(-0.22, 0.80, 0);
+    const strikeCap = makePartMesh(new THREE.CylinderGeometry(0.27, 0.21, 0.10, 8), mats.redArmor, 'MOD_BEAR_HAMMER_STRIKE_CAP', { partLayer: 'SWORD' });
+    strikeCap.rotation.z = Math.PI * 0.5;
+    strikeCap.position.set(0.34, headY, 0);
+    grp.add(strikeCap);
+    for (const fSgn of [-1, 1]) {
+      const flange = makePartMesh(
+        createExtrudedGeo([[-0.11, 0], [0.11, 0], [0.14, 0.22], [0, 0.30], [-0.14, 0.22]], 0.050, 0.008),
+        mats.gold, `MOD_BEAR_HAMMER_FLANGE_${fSgn > 0 ? 'F' : 'B'}`, { partLayer: 'SWORD' }
+      );
+      flange.position.set(0.02, headY + 0.14, fSgn * 0.24);
+      flange.rotation.x = fSgn * 0.42;
+      grp.add(flange);
+    }
+    const honeyRim = makePartMesh(new THREE.CylinderGeometry(0.22, 0.19, 0.11, 8), mats.glow, 'MOD_BEAR_HAMMER_HONEY_RIM', { partLayer: 'SWORD' });
+    honeyRim.rotation.z = Math.PI * 0.5;
+    honeyRim.position.set(-0.33, headY, 0);
     grp.add(honeyRim);
-    const honeyDrip = makePartMesh(new THREE.SphereGeometry(0.075, 7, 6), mats.glow, 'MOD_BEAR_HAMMER_HONEY_DRIP', { partLayer: 'SWORD' });
-    honeyDrip.scale.set(0.7, 1.5, 0.65);
-    honeyDrip.position.set(-0.24, 0.64, 0.06);
+    const honeyDrip = makePartMesh(new THREE.ConeGeometry(0.075, 0.24, 4), mats.glow, 'MOD_BEAR_HAMMER_HONEY_DRIP', { partLayer: 'SWORD' });
+    honeyDrip.position.set(-0.20, headY - 0.26, 0.10);
+    honeyDrip.rotation.z = Math.PI;
     grp.add(honeyDrip);
-    tipPos = [0, 1.04, 0];
+    for (let b = 0; b < 3; b++) {
+      const ba = (b / 3) * Math.PI * 2;
+      const bee = makePartMesh(new THREE.OctahedronGeometry(0.044, 0), mats.glow, `MOD_BEAR_HAMMER_BEE_${b}`, { partLayer: 'SWORD' });
+      bee.scale.set(0.85, 0.85, 1.5);
+      bee.position.set(Math.cos(ba) * 0.36, headY + 0.06 + Math.sin(ba) * 0.26, Math.sin(ba * 2) * 0.22);
+      grp.add(bee);
+    }
+    tipPos = [0, 1.48, 0];
   }
 
-  rig.addSocket('WEAPON_TIP_R', wb, tipPos[0], tipPos[1], tipPos[2]);
+  rig.addSocket('WEAPON_TIP_R', grp, tipPos[0], tipPos[1], tipPos[2]);
 }
 
 // 12. LEFT WEAPON / OFF-HAND
-function attachWeaponLPart(rig, weaponId, mats, tracker) {
+function attachWeaponLPart(rig, weaponId, mats, tracker, weaponForgeL = null) {
   const wb = rig.bones.weapon_L;
+  if (weaponId === 'none') {
+    const cp = rig.isQuadruped ? [0.12, -0.06, 0.0] : [0, -0.04, 0.14];
+    rig.addSocket('HAND_CAST_L', wb, cp[0], cp[1], cp[2]);
+    return;
+  }
+  if (isCanonicalPartId(weaponId)) {
+    attachCanonicalPartToRig(rig, weaponId, mats, tracker);
+    const cp = rig.isQuadruped ? [0.12, -0.06, 0.0] : (rig.bones.staff_ctrl ? [0, 0.88, 0] : [0, 0.42, 0.16]);
+    rig.addSocket('HAND_CAST_L', rig.bones.staff_ctrl || wb, cp[0], cp[1], cp[2]);
+    return;
+  }
   const grp = makeSlotGroup(wb, 'slot_weaponL', 0, tracker);
+  if (rig.isQuadruped) grp.rotation.y = Math.PI * 0.5;
   let castPos = [0, -0.04, 0.14];
 
-  if (weaponId === 'lina_solar_orb') {
+  if (weaponId === 'custom_forged_blade_L') {
+    castPos = buildProceduralForgedSword(grp, weaponForgeL || { ...DEFAULT_WEAPON_FORGE, bladeLen: 0.78 }, mats, 'MOD_CUSTOM_SWD_L');
+  } else if (weaponId === 'parrying_main_gauche') {
+    castPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'needle_rapier', bladeLen: 0.72, bladeWidth: 0.90, guardStyle: 'basket_cage', guardWidth: 1.10, gripLen: 0.85, edgeDetail: 'fullered', pommelStyle: 'weighted_disk', detailPattern: 'filigree'
+    }, mats, 'MOD_MAINGAUCHE_L');
+  } else if (weaponId === 'twin_scimitar_offhand') {
+    castPos = buildProceduralForgedSword(grp, {
+      ...DEFAULT_WEAPON_FORGE,
+      bladeShape: 'crescent_scimitar', bladeLen: 0.88, bladeWidth: 1.05, guardStyle: 'horned_barbed', guardWidth: 0.95, gripLen: 0.90, edgeDetail: 'runic_core', pommelStyle: 'claw_fang'
+    }, mats, 'MOD_SCIMITAR_L');
+  } else if (weaponId === 'thorned_tower_shield') {
+    const shieldGeo = createExtrudedGeo([
+      [-0.22, 0.24], [0.22, 0.24], [0.24, -0.02], [0.14, -0.26], [0, -0.36], [-0.14, -0.26], [-0.24, -0.02]
+    ], 0.045, 0.010);
+    const shield = makePartMesh(shieldGeo, mats.armor, 'MOD_HEATER_SHIELD_L');
+    shield.position.set(0.06, 0.02, 0.13);
+    shield.rotation.y = 0.25;
+    grp.add(shield);
+    const rim = makePartMesh(createExtrudedGeo([[-0.10, 0.18], [0.10, 0.18], [0.06, -0.22], [0, -0.28], [-0.06, -0.22]], 0.056, 0.005), mats.gold, 'MOD_HEATER_CREST_L');
+    rim.position.set(0.06, 0.02, 0.145);
+    rim.rotation.y = 0.25;
+    grp.add(rim);
+    const boss = makePartMesh(new THREE.ConeGeometry(0.068, 0.15, 6), mats.metal, 'MOD_HEATER_BOSS_L');
+    boss.rotation.x = Math.PI * 0.5;
+    boss.position.set(0.08, 0.02, 0.20);
+    grp.add(boss);
+    castPos = [0.08, 0.02, 0.28];
+  } else if (weaponId === 'lina_solar_orb') {
     const orb = makePartMesh(new THREE.SphereGeometry(0.10, 10, 8), mats.glow, 'MOD_LINA_ORB', { forceGlyph: '@' });
     orb.position.set(0, 0.02, 0.14);
     grp.add(orb);
@@ -4706,12 +5567,16 @@ function attachWeaponLPart(rig, weaponId, mats, tracker) {
     castPos = [0, 0.04, 0.22];
   }
 
-  rig.addSocket('HAND_CAST_L', wb, castPos[0], castPos[1], castPos[2]);
+  rig.addSocket('HAND_CAST_L', grp, castPos[0], castPos[1], castPos[2]);
 }
 
 // 13. AMBIENT FLOATING AURA ACCENTS
 function attachAuraPart(rig, auraId, mats, tracker) {
   if (auraId === 'none') return;
+  if (isCanonicalPartId(auraId)) {
+    attachCanonicalPartToRig(rig, auraId, mats, tracker);
+    return;
+  }
   const auraBone = rig.addBone('aura_orbit', rig.bones.chest, 0, 0.12, 0);
   const grp = makeSlotGroup(auraBone, 'slot_aura', 0, tracker);
 
@@ -4851,11 +5716,13 @@ function attachDynamicFx3D(rig, recipe, mats) {
       }
     } else if (compId === 'moonhowl_astral_wisps') {
       const p = ENERGY_TYPES.astral_lunar;
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2;
-        const geo = i % 2 === 0 ? new THREE.TorusGeometry(0.11, 0.022, 6, 12, Math.PI * 1.25) : new THREE.OctahedronGeometry(0.065, 0);
-        const m = makeFxMesh3D(geo, i % 2 === 0 ? p.core : p.mid, p.outer, `FX_MOON_COMP_${i}`, 0.92);
-        m.position.set(Math.cos(a) * 0.80, -0.15 + Math.sin(a * 2) * 0.20, Math.sin(a) * 0.80);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const isCrescent = i % 2 === 0;
+        const geo = isCrescent ? new THREE.TorusGeometry(0.11, 0.022, 6, 12, Math.PI * 1.25) : new THREE.OctahedronGeometry(0.055, 0);
+        const m = makeFxMesh3D(geo, isCrescent ? p.core : p.mid, p.outer, `FX_MOON_COMP_${i}`, 0.92);
+        const rad = isCrescent ? 0.80 : 0.66;
+        m.position.set(Math.cos(a) * rad, -0.10 + Math.sin(a * 2) * 0.22, Math.sin(a) * rad);
         orbitGrp.add(m);
       }
     } else if (compId === 'conductor_musical_staff') {
@@ -5004,6 +5871,332 @@ export function updateRigDynamicFx3D(rig, tSec = 0) {
       b.cape_tail.rotation.z = r.cape_tail.rot.z + Math.cos(tSec * 1.9 - 1.4) * 0.18;
     }
   }
+  for (const [wKey, ph] of [['wheel_R', 0.0], ['wheel_L', 1.2]]) {
+    if (b?.[wKey] && r?.[wKey]) {
+      b[wKey].rotation.x = r[wKey].rot.x + tSec * 3.8;
+      const pulse = 1.0 + Math.sin(tSec * 6.8 + ph) * 0.045;
+      b[wKey].scale.set(1.0, pulse, pulse);
+    }
+  }
+}
+
+/* ============================================================================
+ * NATIVE QUADRUPED SKELETON BUILDER & POSE DRIVER (Spore + Moonhowl 1:1)
+ * ============================================================================ */
+
+export function createQuadrupedSkeleton(p = {}) {
+  const rootGroup = new THREE.Group();
+  rootGroup.name = 'root';
+
+  const lenMul = p.limbLen ?? 1.0;
+  const hMul = p.height ?? 1.0;
+  const shMul = p.shoulders ?? 1.0;
+  const wMul = p.waist ?? 1.0;
+
+  const bones = {};
+  const addBone = (name, parent, x = 0, y = 0, z = 0) => {
+    const g = new THREE.Group();
+    g.name = name;
+    g.position.set(x, y, z);
+    parent.add(g);
+    bones[name] = g;
+    return g;
+  };
+
+  // Preserve canonical Moonhowl Front-3/4 orientation while keeping rootGroup yaw free for 8-dir turns
+  const quadYawRoot = addBone('quadYawRoot', rootGroup, 0, 0, 0);
+  quadYawRoot.rotation.y = -0.92;
+
+  const pelvisPivot = addBone('pelvisPivot', quadYawRoot, -0.56 * lenMul, 0.72 * hMul, 0.0);
+  const chestPivot = addBone('chestPivot', pelvisPivot, 0.66 * lenMul, 0.14 * hMul, 0.0);
+  const neckPivot = addBone('neckPivot', chestPivot, 0.32 * lenMul, -0.01, 0.0);
+  const headPivot = addBone('headPivot', neckPivot, 0.25 * lenMul, -0.03, 0.0);
+  const jawPivot = addBone('jawPivot', headPivot, 0.06, -0.10, 0.0);
+
+  const crestPivot = addBone('crestPivot', chestPivot, 0.0, 0.17 * hMul, 0.0);
+  addBone('crescentPlatePivot', crestPivot, 0.11, 0.21, 0.24);
+
+  const tailBase = addBone('tailBase', pelvisPivot, -0.24 * lenMul, 0.06, 0.0);
+  const tailMid = addBone('tailMid', tailBase, -0.34 * lenMul, -0.10, 0.0);
+  addBone('tailTip', tailMid, -0.32 * lenMul, 0.02, 0.0);
+
+  // Forelimbs (+X front / +Z right-viewer side)
+  const shoulderFR = addBone('shoulderFR', chestPivot, 0.10, -0.05, 0.25 * shMul);
+  const elbowFR = addBone('elbowFR', shoulderFR, -0.12, -0.30 * hMul, 0.0);
+  const pawFR = addBone('pawFR', elbowFR, 0.20, -0.34 * hMul, 0.0);
+
+  const shoulderFL = addBone('shoulderFL', chestPivot, 0.14, -0.04, -0.23 * shMul);
+  const elbowFL = addBone('elbowFL', shoulderFL, -0.10, -0.30 * hMul, 0.0);
+  const pawFL = addBone('pawFL', elbowFL, 0.22, -0.38 * hMul, 0.0);
+
+  // Digitigrade Hindlimbs
+  const hipHR = addBone('hipHR', pelvisPivot, -0.10, -0.04, 0.20 * wMul);
+  const hockHR = addBone('hockHR', hipHR, -0.18, -0.36 * hMul, 0.0);
+  const pawHR = addBone('pawHR', hockHR, 0.06, -0.38 * hMul, 0.0);
+
+  const hipHL = addBone('hipHL', pelvisPivot, 0.02, -0.06, -0.17 * wMul);
+  const hockHL = addBone('hockHL', hipHL, -0.14, -0.36 * hMul, 0.0);
+  const pawHL = addBone('pawHL', hockHL, 0.06, -0.38 * hMul, 0.0);
+
+  // Humanoid-slot compatibility aliases so ANY modular part attaches seamlessly
+  bones.pelvis = pelvisPivot;
+  bones.spine = pelvisPivot;
+  bones.chest = chestPivot;
+  bones.neck = neckPivot;
+  bones.head = headPivot;
+  bones.clavicle_R = crestPivot;
+  bones.clavicle_L = crestPivot;
+  bones.back_prop = crestPivot;
+  bones.upper_arm_R = shoulderFR;
+  bones.forearm_R = elbowFR;
+  bones.hand_R = pawFR;
+  bones.weapon_R = pawFR;
+  bones.upper_arm_L = shoulderFL;
+  bones.forearm_L = elbowFL;
+  bones.hand_L = pawFL;
+  bones.weapon_L = pawFL;
+  bones.thigh_R = hipHR;
+  bones.calf_R = hockHR;
+  bones.foot_R = pawHR;
+  bones.thigh_L = hipHL;
+  bones.calf_L = hockHL;
+  bones.foot_L = pawHL;
+  bones.hair_root = neckPivot;
+  bones.hair_mid = chestPivot;
+  bones.hair_tip = tailBase;
+  bones.skirt_back = tailBase;
+  bones.skirt_front = pelvisPivot;
+  bones.skirt_R = pelvisPivot;
+  bones.skirt_L = pelvisPivot;
+
+  const sockets = {};
+  const addSocket = (name, parentBone, lx = 0, ly = 0, lz = 0) => {
+    const s = new THREE.Object3D();
+    s.name = `socket_${name}`;
+    s.position.set(lx, ly, lz);
+    parentBone.add(s);
+    sockets[name] = s;
+    return s;
+  };
+  addSocket('GROUND_ANCHOR', rootGroup, 0, 0, 0);
+  addSocket('CHEST_CORE', chestPivot, -0.04, 0.02, 0);
+
+  return { rootGroup, bones, sockets, addBone, addSocket, isQuadruped: true, rest: null };
+}
+
+function applyQuadrupedStance(rig, stanceId) {
+  const b = rig.bones;
+  if (stanceId === 'quadruped_snarl') {
+    b.chestPivot.rotation.z = -0.14;
+    b.neckPivot.rotation.z = -0.16;
+    b.headPivot.rotation.z = 0.22;
+    b.jawPivot.rotation.z = -0.52;
+    b.shoulderFR.rotation.z = 0.14;
+    b.elbowFR.rotation.z = -0.18;
+    b.tailBase.rotation.z = 0.26;
+  } else if (stanceId === 'quadruped_howl') {
+    b.chestPivot.rotation.z = 0.16;
+    b.neckPivot.rotation.z = 0.42;
+    b.headPivot.rotation.z = 0.56;
+    b.jawPivot.rotation.z = -0.44;
+    b.tailBase.rotation.z = -0.18;
+    b.tailMid.rotation.z = -0.12;
+  } else if (stanceId === 'quadruped_pounce') {
+    b.pelvisPivot.position.y -= 0.07;
+    b.pelvisPivot.rotation.z = -0.12;
+    b.chestPivot.rotation.z = -0.08;
+    b.neckPivot.rotation.z = -0.12;
+    b.headPivot.rotation.z = 0.18;
+    b.shoulderFR.rotation.z = 0.44;
+    b.elbowFR.rotation.z = -0.32;
+    b.hipHR.rotation.z = 0.34;
+    b.hockHR.rotation.z = -0.42;
+    b.hipHL.rotation.z = 0.28;
+    b.hockHL.rotation.z = -0.36;
+  } else {
+    // quadruped_prowl — Moonhowl canonical neutral predator poise
+    b.chestPivot.rotation.z = -0.04;
+    b.neckPivot.rotation.z = -0.06;
+    b.headPivot.rotation.z = 0.08;
+    b.jawPivot.rotation.z = -0.12;
+    b.tailBase.rotation.z = 0.06;
+  }
+}
+
+function applyQuadrupedPose(rig, poseId = 'idle', phase = 0) {
+  resetRigPose(rig);
+  const b = rig.bones;
+  const r = rig.rest;
+  const s = Math.sin(phase * Math.PI * 2);
+  const c = Math.cos(phase * Math.PI * 2);
+
+  const addRot = (k, dx = 0, dy = 0, dz = 0) => {
+    if (!b[k] || !r[k]) return;
+    b[k].rotation.x = r[k].rot.x + dx;
+    b[k].rotation.y = r[k].rot.y + dy;
+    b[k].rotation.z = r[k].rot.z + dz;
+  };
+  const addPos = (k, dx = 0, dy = 0, dz = 0) => {
+    if (!b[k] || !r[k]) return;
+    b[k].position.x = r[k].pos.x + dx;
+    b[k].position.y = r[k].pos.y + dy;
+    b[k].position.z = r[k].pos.z + dz;
+  };
+
+  if (poseId === 'windup') {
+    addPos('pelvisPivot', -0.08, -0.06, 0);
+    addRot('pelvisPivot', 0, -0.18, 0.14);
+    addRot('chestPivot', 0, -0.22, -0.14);
+    addRot('neckPivot', 0, 0.14, -0.18);
+    addRot('headPivot', 0, 0.16, 0.22);
+    addRot('jawPivot', 0, 0, -0.26);
+    addRot('shoulderFR', 0, 0, 0.42);
+    addRot('elbowFR', 0, 0, -0.46);
+    addRot('tailBase', 0, 0.22, 0.28);
+  } else if (poseId === 'slash') {
+    addPos('pelvisPivot', 0.16, 0.03, 0);
+    addRot('pelvisPivot', 0, 0.22, -0.08);
+    addRot('chestPivot', 0, 0.28, -0.10);
+    addRot('neckPivot', 0, -0.16, -0.10);
+    addRot('headPivot', 0, -0.18, 0.16);
+    addRot('jawPivot', 0, 0, -0.52);
+    addRot('shoulderFR', 0.18, -0.22, 0.88);
+    addRot('elbowFR', 0, 0, 0.28);
+    addRot('pawFR', 0, 0, -0.22);
+    addRot('shoulderFL', 0, 0, -0.26);
+    addRot('tailBase', 0, -0.25, -0.22);
+  } else if (poseId === 'cast') {
+    addPos('pelvisPivot', 0, 0.04 + s * 0.02, 0);
+    addRot('chestPivot', 0, 0, 0.22);
+    addRot('neckPivot', 0, 0, 0.36);
+    addRot('headPivot', 0, 0, 0.48);
+    addRot('jawPivot', 0, 0, -0.44);
+    addRot('tailBase', 0, 0, -0.20 + s * 0.08);
+  } else if (poseId === 'lunge') {
+    addPos('pelvisPivot', 0.22, -0.05, 0);
+    addRot('pelvisPivot', 0, 0.06, -0.14);
+    addRot('chestPivot', 0, 0.10, -0.12);
+    addRot('shoulderFR', 0, 0, 0.72);
+    addRot('shoulderFL', 0, 0, 0.56);
+    addRot('hipHR', 0, 0, -0.52);
+    addRot('hipHL', 0, 0, -0.46);
+    addRot('jawPivot', 0, 0, -0.48);
+    addRot('tailBase', 0, 0, 0.16);
+  } else if (poseId === 'ohk') {
+    addPos('pelvisPivot', 0.08, 0.16 + s * 0.03, 0);
+    addRot('pelvisPivot', 0, 0.12, 0.28);
+    addRot('chestPivot', 0, 0, 0.36);
+    addRot('neckPivot', 0, 0, 0.28);
+    addRot('headPivot', 0, 0, 0.24);
+    addRot('jawPivot', 0, 0, -0.60);
+    addRot('shoulderFR', 0, -0.24, 0.94);
+    addRot('shoulderFL', 0, 0.24, 0.86);
+    addRot('tailBase', 0, 0, -0.32);
+  } else {
+    // Predator idle breath + crimson paw pulse
+    addPos('pelvisPivot', 0, s * 0.014, 0);
+    addRot('chestPivot', 0, 0, s * 0.025);
+    addRot('neckPivot', 0, 0, -s * 0.020);
+    addRot('jawPivot', 0, 0, -0.04 * (0.5 + 0.5 * s));
+    addRot('tailBase', 0, c * 0.08, s * 0.05);
+    addRot('tailMid', 0, -s * 0.10, c * 0.06);
+  }
+
+  for (const [k, sgn] of [['wing_UL', 1], ['wing_UR', -1], ['wing_LL', 1], ['wing_LR', -1]]) {
+    if (b[k] && r[k]) {
+      b[k].rotation.y = r[k].rot.y - sgn * s * 0.18;
+    }
+  }
+  if (b.aura_orbit && r.aura_orbit) {
+    b.aura_orbit.rotation.y = r.aura_orbit.rot.y + phase * Math.PI * 2;
+  }
+
+  assertRigFinite(rig, `quad_pose_${poseId}`);
+}
+
+function applyJointPoseDeltas(rig, jp) {
+  if (!jp) return;
+  const b = rig.bones;
+  if (rig.isQuadruped) {
+    if (b.pelvisPivot) {
+      b.pelvisPivot.position.y += jp.floatHeight || 0;
+      b.pelvisPivot.rotation.z -= (jp.spinePitch || 0) * 0.45;
+      b.pelvisPivot.rotation.y += (jp.spineYaw || 0) * 0.35;
+    }
+    if (b.chestPivot) {
+      b.chestPivot.rotation.z -= (jp.chestPitch || 0) * 0.55;
+      b.chestPivot.rotation.y += (jp.spineYaw || 0) * 0.50;
+    }
+    if (b.neckPivot) b.neckPivot.rotation.z += (jp.neckPitch || 0) * 0.65;
+    if (b.headPivot) {
+      b.headPivot.rotation.z += (jp.headPitch || 0) * 0.65;
+      b.headPivot.rotation.y += (jp.headYaw || 0) * 0.75;
+      b.headPivot.rotation.x += (jp.headRoll || 0) * 0.75;
+    }
+    if (b.jawPivot) b.jawPivot.rotation.z -= (jp.jawOpen || 0) * 0.65;
+    if (b.shoulderFR) {
+      b.shoulderFR.position.z += (jp.shoulderSpread || 0) * 0.14;
+      b.shoulderFR.rotation.z += (jp.armRFwd || 0) * 0.75;
+    }
+    if (b.elbowFR) b.elbowFR.rotation.z -= (jp.elbowRBend || 0) * 0.75;
+    if (b.shoulderFL) {
+      b.shoulderFL.position.z -= (jp.shoulderSpread || 0) * 0.14;
+      b.shoulderFL.rotation.z += (jp.armLFwd || 0) * 0.75;
+    }
+    if (b.elbowFL) b.elbowFL.rotation.z -= (jp.elbowLBend || 0) * 0.75;
+    if (b.hipHR) {
+      b.hipHR.position.z += (jp.hipSpread || 0) * 0.12;
+      b.hipHR.rotation.z += (jp.thighRFwd || 0) * 0.70;
+    }
+    if (b.hockHR) b.hockHR.rotation.z -= (jp.kneeRBend || 0) * 0.70;
+    if (b.hipHL) {
+      b.hipHL.position.z -= (jp.hipSpread || 0) * 0.12;
+      b.hipHL.rotation.z += (jp.thighLFwd || 0) * 0.70;
+    }
+    if (b.hockHL) b.hockHL.rotation.z -= (jp.kneeLBend || 0) * 0.70;
+    if (b.tailBase) b.tailBase.rotation.z -= (jp.tailLift || 0) * 0.65;
+    if (b.tailMid) b.tailMid.rotation.z -= (jp.tailLift || 0) * 0.45;
+    return;
+  }
+
+  // Biped joint shaping
+  if (b.pelvis) b.pelvis.position.y += jp.floatHeight || 0;
+  if (b.spine) {
+    b.spine.rotation.x += (jp.spinePitch || 0) * 0.65;
+    b.spine.rotation.y += (jp.spineYaw || 0) * 0.55;
+  }
+  if (b.chest) {
+    b.chest.rotation.x += (jp.chestPitch || 0) * 0.65;
+    b.chest.rotation.y += (jp.spineYaw || 0) * 0.45;
+  }
+  if (b.neck) b.neck.rotation.x += (jp.neckPitch || 0) * 0.65;
+  if (b.head) {
+    b.head.rotation.x += (jp.headPitch || 0) * 0.75;
+    b.head.rotation.y += (jp.headYaw || 0) * 0.85;
+    b.head.rotation.z += (jp.headRoll || 0) * 0.75;
+  }
+  if (b.upper_arm_R) {
+    b.upper_arm_R.rotation.z -= (jp.shoulderSpread || 0) * 0.55;
+    b.upper_arm_R.rotation.x -= (jp.armRFwd || 0) * 0.85;
+  }
+  if (b.forearm_R) b.forearm_R.rotation.x -= (jp.elbowRBend || 0) * 0.85;
+  if (b.upper_arm_L) {
+    b.upper_arm_L.rotation.z += (jp.shoulderSpread || 0) * 0.55;
+    b.upper_arm_L.rotation.x -= (jp.armLFwd || 0) * 0.85;
+  }
+  if (b.forearm_L) b.forearm_L.rotation.x -= (jp.elbowLBend || 0) * 0.85;
+  if (b.thigh_R) {
+    b.thigh_R.rotation.z -= (jp.hipSpread || 0) * 0.45;
+    b.thigh_R.rotation.x -= (jp.thighRFwd || 0) * 0.85;
+  }
+  if (b.calf_R) b.calf_R.rotation.x += (jp.kneeRBend || 0) * 0.85;
+  if (b.thigh_L) {
+    b.thigh_L.rotation.z += (jp.hipSpread || 0) * 0.45;
+    b.thigh_L.rotation.x -= (jp.thighLFwd || 0) * 0.85;
+  }
+  if (b.calf_L) b.calf_L.rotation.x += (jp.kneeLBend || 0) * 0.85;
+  if (b.skirt_back) b.skirt_back.rotation.x += (jp.tailLift || 0) * 0.55;
+  if (b.tailBase) b.tailBase.rotation.x += (jp.tailLift || 0) * 0.55;
 }
 
 /* ============================================================================
@@ -5011,11 +6204,40 @@ export function updateRigDynamicFx3D(rig, tSec = 0) {
  * ============================================================================ */
 
 function applyHeroicStance(rig, stanceId, archId, parts) {
+  if (rig.isQuadruped) {
+    applyQuadrupedStance(rig, stanceId);
+    return;
+  }
   const b = rig.bones;
-  const hasTwoHandBlade = parts.weaponR === 'lina_royal_solar_blade' || parts.weaponR === 'ronin_curved_katana' || parts.weaponR === 'glacial_spire_staff';
+  const hasTwoHandBlade = parts.weaponR === 'lina_royal_solar_blade' || parts.weaponR === 'ronin_curved_katana' || parts.weaponR === 'glacial_spire_staff' || parts.weaponR === 'custom_forged_sword' || parts.weaponR === 'claymore_sunburst' || parts.weaponR === 'obsidian_flamberge' || parts.weaponR === 'twin_fang_greatsword' || parts.weaponR === 'jade_dragon_odachi' || parts.weaponR === 'crimson_scimitar' || parts.weaponR === 'duelist_basket_rapier' || parts.weaponR === 'serrated_saw_cleaver';
+
+  if (stanceId === 'regal_frost_floating') {
+    // Frost Authoritative Neutral Floating Ice Maiden Stance (frost_ice_maiden_neutral.mjs)
+    b.pelvis.position.z += 0.04;
+    b.pelvis.rotation.set(0.02, -0.05, 0.015);
+    b.spine.rotation.set(-0.04, 0.04, -0.015);
+    b.chest.rotation.set(0, 0.02, 0);
+    b.head.rotation.set(-0.04, 0.06, 0.015);
+    b.upper_arm_R.rotation.set(0.08, -0.06, -0.24);
+    b.forearm_R.rotation.set(-0.24, 0.08, -0.10);
+    if (b.hand_R) b.hand_R.rotation.set(0.14, 0.12, -0.08);
+    b.upper_arm_L.rotation.set(-0.14, 0.10, 0.72);
+    b.forearm_L.rotation.set(-0.20, -0.08, 0.54);
+    if (b.hand_L) b.hand_L.rotation.set(0.06, 0.0, -0.18);
+    b.thigh_R.rotation.set(-0.08, 0.05, 0.04);
+    b.calf_R.rotation.set(0.16, 0, -0.02);
+    if (b.foot_R) b.foot_R.rotation.set(0.56, 0.06, 0.03);
+    b.thigh_L.rotation.set(-0.26, -0.06, -0.03);
+    b.calf_L.rotation.set(0.36, 0, 0.03);
+    if (b.foot_L) b.foot_L.rotation.set(0.44, -0.06, -0.03);
+    if (b.cloak_L) b.cloak_L.rotation.set(0.06, -0.18, 0.08);
+    if (b.cloak_R) b.cloak_R.rotation.set(0.06, 0.18, -0.08);
+    if (b.hair_root) b.hair_root.rotation.set(0.18, 0, 0);
+    if (b.hair_mid) b.hair_mid.rotation.set(0.10, 0, 0);
+    return;
+  }
 
   if (archId === 'quadruped_beast' || stanceId === 'quadruped_prowl') {
-    // True Moonhowl Quadruped Predator Wolf Stance (horizontal lupine spine, head low & snarling, digitigrade haunches!)
     b.pelvis.position.y -= 0.16;
     b.pelvis.rotation.set(0.32, 0.22, 0);
     b.spine.rotation.set(0.56, -0.06, 0);
@@ -5096,6 +6318,9 @@ function applyHeroicStance(rig, stanceId, archId, parts) {
     b.forearm_L.rotation.set(-0.12, 0, 0);
   } else {
     // regal_sovereign (Lina / Conductor graceful heroic poise!)
+    if (parts.legs === 'lina_rippling_flame_skirt') {
+      b.pelvis.position.y += 0.24;
+    }
     b.pelvis.rotation.y = 0.16;
     b.chest.rotation.y = -0.08;
     b.head.rotation.y = -0.08;
@@ -5203,12 +6428,16 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   const arch = ARCHETYPES[recipe.archetype] || ARCHETYPES.humanoid_regal;
   const mats = resolveRecipeMaterials(recipe);
   const p = recipe.proportions;
+  const parts = recipe.parts;
+
+  const isQuadArch = arch.id === 'quadruped_beast';
+  const isFrostRig = !isQuadArch && (recipe.rosterSourceId === 'frost' || parts.torso === 'canon_frost_torso');
 
   // Apply body proportion sliders directly into canonical skeleton bone lengths & widths
-  const baseCfg = arch.rigCfg;
+  const baseCfg = isFrostRig ? CANONICAL_BOSS_META.frost.rigCfg : arch.rigCfg;
   const legMul = p.height * p.limbLen;
   const rigCfg = {
-    pelvisY:   baseCfg.pelvisY * legMul,
+    pelvisY:   baseCfg.pelvisY * (isFrostRig ? p.height : legMul),
     spineH:    baseCfg.spineH * p.height,
     chestH:    baseCfg.chestH * p.height,
     neckY:     baseCfg.neckY * p.height,
@@ -5221,15 +6450,22 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
     calfL:     baseCfg.calfL * legMul
   };
 
-  const rig = createHumanoidSkeleton(rigCfg);
+  const rig = isQuadArch ? createQuadrupedSkeleton(p) : createHumanoidSkeleton(rigCfg);
+  if (isFrostRig) {
+    rig.isFrostRig = true;
+    rig.bones.neck.position.set(0, 0.09 * p.height, 0.008);
+    rig.bones.head.position.set(0, 0.13 * p.height, 0.012);
+  }
+
   const headScale = arch.headScale * p.headScale;
   const sx = arch.torsoScale[0] * p.shoulders;
   const sy = arch.torsoScale[1] * p.height;
-  const sz = arch.torsoScale[2] * (0.85 + 0.15 * p.shoulders);
+  const sz = arch.torsoScale[2] * (0.85 + 0.15 * p.shoulders) * (p.chestDepth ?? 1.0);
   const ls = arch.limbScale;
+  const legLs = ls * (p.legBulk ?? 1.0);
+  const armLs = ls * (p.armBulk ?? 1.0);
 
   const slotTrackers = Object.fromEntries(MODULAR_SLOT_ORDER.map((s) => [s, []]));
-  const parts = recipe.parts;
 
   attachHeadPart(rig, parts.head, mats, headScale, slotTrackers.head);
   attachHairPart(rig, parts.hair, mats, headScale, slotTrackers.hair);
@@ -5238,14 +6474,14 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   attachTorsoPart(rig, parts.torso, mats, sx, sy, sz, p.waist, slotTrackers.torso);
   attachShouldersPart(rig, parts.shoulders, mats, sx, sy, sz, slotTrackers.shoulders);
   attachWaistPart(rig, parts.waist, mats, sx, sz, p.waist, slotTrackers.waist);
-  attachLegsPart(rig, parts.legs, mats, ls, rigCfg.thighL, rigCfg.calfL, slotTrackers.legs);
-  attachArmsPart(rig, parts.arms, mats, ls, rigCfg.upperArmL, rigCfg.forearmL, slotTrackers.arms);
+  attachLegsPart(rig, parts.legs, mats, legLs, rigCfg.thighL, rigCfg.calfL, slotTrackers.legs);
+  attachArmsPart(rig, parts.arms, mats, armLs, rigCfg.upperArmL, rigCfg.forearmL, slotTrackers.arms);
   attachBackPropPart(rig, parts.backProp, mats, slotTrackers.backProp);
-  attachWeaponRPart(rig, parts.weaponR, mats, slotTrackers.weaponR);
-  attachWeaponLPart(rig, parts.weaponL, mats, slotTrackers.weaponL);
+  attachWeaponRPart(rig, parts.weaponR, mats, slotTrackers.weaponR, recipe.weaponForge);
+  attachWeaponLPart(rig, parts.weaponL, mats, slotTrackers.weaponL, recipe.weaponForgeL);
   attachAuraPart(rig, parts.aura, mats, slotTrackers.aura);
 
-  // Apply per-slot fine-tuning overrides (scale, offsetY, offsetZ, spread, tintHex)
+  // Apply per-slot fine-tuning overrides (3-axis scale, X/Y/Z offsets, rotX/Y/Z, detailPattern, primary/accent tintHex)
   for (const slot of MODULAR_SLOT_ORDER) {
     if (recipe.partTweaks?.[slot]) {
       applySlotTintAndTweaks(slotTrackers[slot], recipe.partTweaks[slot]);
@@ -5253,9 +6489,15 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   }
 
   // Canonical sockets guaranteed across EVERY modular rig
-  rig.addSocket('CROWN_APEX', rig.bones.head, 0, 0.34 * headScale, 0);
-  rig.addSocket('BACK_WING_L', rig.bones.back_prop,  0.64, 0.24, -0.10);
-  rig.addSocket('BACK_WING_R', rig.bones.back_prop, -0.64, 0.24, -0.10);
+  if (rig.isQuadruped) {
+    rig.addSocket('CROWN_APEX', rig.bones.headPivot, 0.10 * headScale, 0.24 * headScale, 0);
+    rig.addSocket('BACK_WING_L', rig.bones.crestPivot, 0.0, 0.24, -0.44);
+    rig.addSocket('BACK_WING_R', rig.bones.crestPivot, 0.0, 0.24, 0.44);
+  } else {
+    rig.addSocket('CROWN_APEX', rig.bones.head, 0, 0.34 * headScale, 0);
+    rig.addSocket('BACK_WING_L', rig.bones.back_prop,  0.64, 0.24, -0.10);
+    rig.addSocket('BACK_WING_R', rig.bones.back_prop, -0.64, 0.24, -0.10);
+  }
 
   if (Array.isArray(glbAttachments)) {
     for (const att of glbAttachments) {
@@ -5266,6 +6508,23 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   // Apply heroic rest stance BEFORE captureRestPose so every preset looks benchmark-ready!
   applyHeroicStance(rig, recipe.stanceId, arch.id, parts);
 
+  // Apply custom Spine Hunch / Posture Arch on top of the stance
+  const hunch = p.hunch ?? 0.0;
+  if (hunch !== 0.0) {
+    if (rig.isQuadruped) {
+      rig.bones.chestPivot.rotation.z -= hunch * 0.45;
+      rig.bones.neckPivot.rotation.z -= hunch * 0.35;
+      rig.bones.headPivot.rotation.z += hunch * 0.40;
+    } else {
+      rig.bones.spine.rotation.x += hunch * 0.65;
+      rig.bones.chest.rotation.x += hunch * 0.52;
+      rig.bones.head.rotation.x -= hunch * 0.52;
+    }
+  }
+
+  // Apply Spore user-sculpted jointPose BEFORE captureRestPose so it persists across poses & bakes!
+  applyJointPoseDeltas(rig, recipe.jointPose);
+
   // Mount live 3D Companions, Energy Tethering & Body Surface FX after stance settles sockets!
   attachDynamicFx3D(rig, recipe, mats);
 
@@ -5274,10 +6533,20 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   rig.archetype = arch;
   rig.materials = mats;
   rig.recipe = recipe;
+
+  const rosterMeta = recipe.rosterSourceId ? CANONICAL_BOSS_META[recipe.rosterSourceId] : null;
+  const specCam = (rosterMeta && rosterMeta.camSpec && (
+    (rosterMeta.isQuadruped && isQuadArch) || (!rosterMeta.isQuadruped && !isQuadArch)
+  )) ? {
+    target: rosterMeta.camSpec.target,
+    halfHeight: rosterMeta.camSpec.halfHeight ?? rosterMeta.camSpec.ortho_half_height ?? arch.camSpec.halfHeight,
+    elevationDeg: rosterMeta.camSpec.elevationDeg ?? rosterMeta.camSpec.elevation_deg ?? arch.camSpec.elevationDeg
+  } : arch.camSpec;
+
   rig.camSpec = {
-    target: [arch.camSpec.target[0], arch.camSpec.target[1] * p.height * uniformScale, arch.camSpec.target[2]],
-    halfHeight: arch.camSpec.halfHeight * Math.max(0.88, p.height * uniformScale),
-    elevationDeg: arch.camSpec.elevationDeg
+    target: [specCam.target[0], specCam.target[1] * p.height * uniformScale, specCam.target[2]],
+    halfHeight: specCam.halfHeight * Math.max(0.88, p.height * uniformScale),
+    elevationDeg: specCam.elevationDeg
   };
 
   captureRestPose(rig);
@@ -5286,6 +6555,10 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
 }
 
 export function applyForgePose(rig, poseId = 'idle', phase = 0) {
+  if (rig?.isQuadruped) {
+    applyQuadrupedPose(rig, poseId, phase);
+    return;
+  }
   const s = Math.sin(phase * Math.PI * 2);
   const c = Math.cos(phase * Math.PI * 2);
   let pose = {};
@@ -5381,6 +6654,15 @@ export function applyForgePose(rig, poseId = 'idle', phase = 0) {
     }
   }
 
+  for (const [wKey, sgn] of [['wheel_R', -1], ['wheel_L', 1]]) {
+    if (b[wKey] && r[wKey]) {
+      const surge = poseId === 'ohk' ? 1.18 : (poseId === 'lunge' || poseId === 'slash' ? 1.08 : 1.0);
+      const speedMul = poseId === 'lunge' || poseId === 'slash' ? 2.4 : (poseId === 'ohk' ? 2.8 : 1.2);
+      b[wKey].rotation.x = r[wKey].rot.x + phase * Math.PI * 2 * speedMul;
+      b[wKey].scale.set(1.0, surge + s * 0.03 * sgn, surge + s * 0.03 * sgn);
+    }
+  }
+
   assertRigFinite(rig, `forge_pose_${poseId}`);
 }
 
@@ -5399,7 +6681,12 @@ export function bakeRecipeToCanvas2DPack(rawRecipe, opts = {}) {
   const rig = buildCharacterRigFromRecipe(recipe, opts.glbAttachments || []);
   const cam = createCameraForRig(rig.camSpec || rig.archetype.camSpec);
   const flamePhase = opts.flamePhase ?? 0.4;
-  const fireBounce = (recipe.parts.backProp === 'lina_demon_flame_wings' || recipe.parts.hair === 'lina_living_flame') ? 0.55 : 0.0;
+  const fireBounce = (
+    recipe.parts.backProp === 'lina_demon_flame_wings' ||
+    recipe.parts.hair === 'lina_living_flame' ||
+    recipe.parts.backProp === 'canon_lina_backProp' ||
+    recipe.parts.hair === 'canon_lina_hair'
+  ) ? 0.55 : 0.0;
 
   const directions = {};
   const directionSockets = {};

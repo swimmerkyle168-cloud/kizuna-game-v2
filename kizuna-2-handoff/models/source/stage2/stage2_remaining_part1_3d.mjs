@@ -168,227 +168,592 @@ export function createKingWobble3DRig() {
 }
 
 /* ============================================================================
- * 11. HONEY BEAR — Crimson Red Chest Armor + Right-Hand Honeypot Hammer + Back Spare Pot
+ * 11. HONEY BEAR — Stocky Brown Grizzly in Strapped Crimson Dragon-Scale Chest Armor
+ *     & Forearm Bracers + Bare Round-Eared Fanged Bear Head + Bottom-Haft
+ *     Outward-Swinging Honeypot Great-Hammer + Back Spare Bowling Pot
  * ============================================================================ */
 const BEAR_MATS = {
-  fur:       { baseHex: '#9e6224', shadowHex: '#4a2909', hiHex: '#df994b', accentHex: '#f5c787', bank: 'hair', detailPattern: 'hair_waves' },
-  muzzle:    { baseHex: '#d9a468', shadowHex: '#805224', hiHex: '#fde6bd', bank: 'skin' },
-  redArmor:  { baseHex: '#dc2626', shadowHex: '#7f1d1d', hiHex: '#f87171', accentHex: '#facc15', bank: 'armor', detailPattern: 'filigree' },
-  redCloth:  { baseHex: '#b91c1c', shadowHex: '#5c0f0f', hiHex: '#ef4444', bank: 'cloth', detailPattern: 'pleats' },
-  leather:   { baseHex: '#4f331c', shadowHex: '#1f1208', hiHex: '#855a34', accentHex: '#eab308', bank: 'armor', detailPattern: 'filigree' },
-  potWood:   { baseHex: '#854c22', shadowHex: '#3b1d08', hiHex: '#c47b42', bank: 'armor' },
-  iron:      { baseHex: '#525f70', shadowHex: '#1e2631', hiHex: '#94a3b8', bank: 'metal' },
-  honeyGlow: { baseHex: '#facc15', shadowHex: '#b45309', hiHex: '#fef9c3', bank: 'glow', emissive: true },
-  parchment: { baseHex: '#fef3c7', shadowHex: '#b45309', hiHex: '#ffffff', bank: 'cloth' },
-  dark:      { baseHex: '#231914', shadowHex: '#0a0605', hiHex: '#4c382d', bank: 'dark' }
+  fur:        { baseHex: '#7c4720', shadowHex: '#3b1e0a', hiHex: '#c48349', accentHex: '#e6b17a', bank: 'hair', detailPattern: 'hair_waves' },
+  furDark:    { baseHex: '#593014', shadowHex: '#261205', hiHex: '#94582b', bank: 'hair', detailPattern: 'hair_waves' },
+  muzzle:     { baseHex: '#c99560', shadowHex: '#6b4523', hiHex: '#f0cfa0', bank: 'skin' },
+  redArmor:   { baseHex: '#b91c1c', shadowHex: '#450a0a', hiHex: '#f87171', accentHex: '#facc15', bank: 'armor', detailPattern: 'dragon_scales' },
+  redCloth:   { baseHex: '#881337', shadowHex: '#380614', hiHex: '#dc2626', accentHex: '#eab308', bank: 'cloth', detailPattern: 'pleats' },
+  dragonGold: { baseHex: '#eab308', shadowHex: '#78350f', hiHex: '#fef08a', accentHex: '#ffffff', bank: 'gold', detailPattern: 'filigree' },
+  leather:    { baseHex: '#3b2210', shadowHex: '#140a04', hiHex: '#6e4423', accentHex: '#eab308', bank: 'armor', detailPattern: 'filigree' },
+  potWood:    { baseHex: '#7c421a', shadowHex: '#331706', hiHex: '#bf7239', bank: 'armor' },
+  iron:       { baseHex: '#334155', shadowHex: '#0f172a', hiHex: '#94a3b8', bank: 'metal' },
+  honeyGlow:  { baseHex: '#eab308', shadowHex: '#92400e', hiHex: '#fef08a', bank: 'glow', emissive: true },
+  amberEye:   { baseHex: '#fbbf24', shadowHex: '#b45309', hiHex: '#ffffff', bank: 'glow', emissive: true },
+  parchment:  { baseHex: '#fef3c7', shadowHex: '#b45309', hiHex: '#ffffff', bank: 'cloth' },
+  ivory:      { baseHex: '#f8fafc', shadowHex: '#94a3b8', hiHex: '#ffffff', bank: 'ivory' },
+  dark:       { baseHex: '#1a110c', shadowHex: '#070403', hiHex: '#3b2820', bank: 'dark' }
 };
 
-function makeHoneyPotGroup(prefix, scale = 1.0) {
+export function makeHoneyPotGroup(prefix, scale = 1.0) {
   const g = new THREE.Group();
+  // Faceted octagonal iron-stave war-jar (crisp angular edges in ASCII rasterization, zero soft circle silhouette)
   const pot = makePartMesh(
-    createUpwardLatheGeo([[0, 0.13 * scale], [0.42, 0.24 * scale], [0.82, 0.18 * scale], [0.92, 0.14 * scale], [1, 0.165 * scale]], 0.42 * scale, 14),
+    createUpwardLatheGeo([[0, 0.14 * scale], [0.36, 0.25 * scale], [0.74, 0.22 * scale], [0.88, 0.155 * scale], [1, 0.195 * scale]], 0.46 * scale, 8),
     BEAR_MATS.potWood, `${prefix}_POT_BODY`
   );
-  pot.position.set(0, -0.18 * scale, 0);
+  pot.position.set(0, -0.20 * scale, 0);
   g.add(pot);
-  const hoop = makePartMesh(new THREE.TorusGeometry(0.215 * scale, 0.022 * scale, 6, 14), BEAR_MATS.iron, `${prefix}_POT_HOOP`);
-  hoop.rotation.x = Math.PI * 0.5;
-  hoop.position.set(0, -0.02 * scale, 0);
-  g.add(hoop);
-  const rim = makePartMesh(new THREE.TorusGeometry(0.15 * scale, 0.038 * scale, 7, 14), BEAR_MATS.honeyGlow, `${prefix}_HONEY_RIM`);
-  rim.rotation.x = Math.PI * 0.5;
-  rim.position.set(0, 0.22 * scale, 0);
+  for (const hy of [-0.06, 0.08]) {
+    const hoop = makePartMesh(new THREE.CylinderGeometry(0.245 * scale, 0.245 * scale, 0.048 * scale, 8, 1, true), BEAR_MATS.iron, `${prefix}_POT_HOOP_${hy > 0 ? 'HI' : 'LO'}`);
+    hoop.position.set(0, hy * scale, 0);
+    g.add(hoop);
+  }
+  const rim = makePartMesh(new THREE.CylinderGeometry(0.20 * scale, 0.18 * scale, 0.065 * scale, 8), BEAR_MATS.honeyGlow, `${prefix}_HONEY_RIM`);
+  rim.position.set(0, 0.24 * scale, 0);
   g.add(rim);
-  const cap = makePartMesh(new THREE.SphereGeometry(0.14 * scale, 9, 7), BEAR_MATS.honeyGlow, `${prefix}_HONEY_CAP`);
-  cap.scale.set(1.0, 0.42, 1.0);
-  cap.position.set(0, 0.23 * scale, 0);
+  const cap = makePartMesh(new THREE.CylinderGeometry(0.11 * scale, 0.17 * scale, 0.075 * scale, 6), BEAR_MATS.honeyGlow, `${prefix}_HONEY_CAP`);
+  cap.position.set(0, 0.29 * scale, 0);
   g.add(cap);
-  const drip = makePartMesh(new THREE.SphereGeometry(0.068 * scale, 7, 6), BEAR_MATS.honeyGlow, `${prefix}_HONEY_DRIP`);
-  drip.scale.set(0.75, 1.55, 0.65);
-  drip.position.set(0.08 * scale, 0.11 * scale, 0.16 * scale);
+  const drip = makePartMesh(new THREE.ConeGeometry(0.062 * scale, 0.18 * scale, 4), BEAR_MATS.honeyGlow, `${prefix}_HONEY_DRIP`);
+  drip.rotation.x = Math.PI;
+  drip.position.set(0.09 * scale, 0.13 * scale, 0.19 * scale);
   g.add(drip);
   return g;
 }
 
+export function makeSealedLetterGroup(prefix = 'BEAR_OHK_LETTER', scale = 1.0) {
+  const g = new THREE.Group();
+  const ohkLetter = makePartMesh(new THREE.BoxGeometry(0.28 * scale, 0.21 * scale, 0.032 * scale), BEAR_MATS.parchment, prefix);
+  g.add(ohkLetter);
+  const flap = makePartMesh(new THREE.ConeGeometry(0.14 * scale, 0.11 * scale, 3), BEAR_MATS.dragonGold, `${prefix}_FLAP`);
+  flap.rotation.set(0, 0, Math.PI);
+  flap.scale.set(1.25, 1.0, 0.28);
+  flap.position.set(0, 0.03 * scale, 0.018 * scale);
+  g.add(flap);
+  const waxSeal = makePartMesh(new THREE.CylinderGeometry(0.044 * scale, 0.044 * scale, 0.022 * scale, 6), BEAR_MATS.redArmor, `${prefix}_SEAL`);
+  waxSeal.rotation.x = Math.PI * 0.5;
+  waxSeal.position.set(0, -0.01 * scale, 0.024 * scale);
+  g.add(waxSeal);
+  return g;
+}
+
+function makeMicroBeeMesh(prefix, scale = 1.0) {
+  const bee = new THREE.Group();
+  const body = makePartMesh(new THREE.OctahedronGeometry(0.046 * scale, 0), BEAR_MATS.honeyGlow, `${prefix}_BODY`);
+  body.scale.set(0.85, 0.85, 1.55);
+  bee.add(body);
+  const band = makePartMesh(new THREE.BoxGeometry(0.072 * scale, 0.072 * scale, 0.028 * scale), BEAR_MATS.dark, `${prefix}_STRIPE`);
+  bee.add(band);
+  for (const sgn of [-1, 1]) {
+    const wing = makePartMesh(createExtrudedGeo([[0, 0], [sgn * 0.075 * scale, 0.03 * scale], [sgn * 0.055 * scale, -0.025 * scale]], 0.008 * scale, 0.002), BEAR_MATS.ivory, `${prefix}_WING_${sgn > 0 ? 'L' : 'R'}`);
+    wing.position.set(sgn * 0.02 * scale, 0.032 * scale, 0);
+    bee.add(wing);
+  }
+  return bee;
+}
+
 export function createHoneyBear3DRig() {
+  // Stocky, barrel-chested, low-centered Grizzly Bear proportions (NOT a tall slender humanoid knight!)
   const rig = createHumanoidSkeleton({
-    pelvisY: 0.94, spineH: 0.22, chestH: 0.30, neckY: 0.26,
-    shoulderX: 0.37, shoulderY: 0.24, upperArmL: 0.36, forearmL: 0.34,
-    hipX: 0.18, thighL: 0.45, calfL: 0.45
+    pelvisY: 0.84, spineH: 0.28, chestH: 0.42, neckY: 0.24,
+    shoulderX: 0.54, shoulderY: 0.27, upperArmL: 0.42, forearmL: 0.40,
+    hipX: 0.26, thighL: 0.40, calfL: 0.38
   });
   const { bones, addSocket } = rig;
 
-  // Heavy Muscled Ursine Belly (exposed below red chest armor for Tummy Drum!)
-  const belly = makePartMesh(new THREE.SphereGeometry(0.36, 14, 12), BEAR_MATS.fur, 'BEAR_BELLY');
-  belly.scale.set(1.12, 1.02, 1.04);
-  belly.position.set(0, 0.08, 0.04);
-  bones.pelvis.add(belly);
-
-  // Crimson Red Shirt Under-Tunic + Sculpted Red Chest Armor Breastplate & Brass Honey Crest!
-  const redShirt = makePartMesh(
-    createUpwardLatheGeo([[0, 0.34], [0.5, 0.40], [0.85, 0.35], [1, 0.23]], 0.42, 14, 1.14, 0.98),
-    BEAR_MATS.redCloth, 'BEAR_RED_SHIRT_BASE'
+  // 1. STOCKY FURRY GRIZZLY BELLY, FLANKS, LEATHER WAR-BELT & SHORT HIP FAULDS
+  const furryPelvis = makePartMesh(
+    new THREE.SphereGeometry(0.42, 12, 10),
+    BEAR_MATS.fur, 'BEAR_BELLY_PLATE_CORE'
   );
-  redShirt.position.set(0, -0.02, 0.02);
-  bones.chest.add(redShirt);
+  furryPelvis.scale.set(1.16, 0.86, 0.96);
+  furryPelvis.position.set(0, 0.14, 0.02);
+  bones.pelvis.add(furryPelvis);
 
-  const redBreastplate = makePartMesh(
-    createUpwardLatheGeo([[0, 0.31], [0.48, 0.42], [0.84, 0.37], [1, 0.25]], 0.34, 14, 1.18, 1.04),
-    BEAR_MATS.redArmor, 'BEAR_RED_CHEST_ARMOR'
+  // Broad furry lower bear belly (visible beneath the strapped crimson chestplate for Tummy Drum!)
+  const furryBelly = makePartMesh(
+    new THREE.SphereGeometry(0.39, 12, 10),
+    BEAR_MATS.fur, 'BEAR_FUR_ABDOMEN'
   );
-  redBreastplate.position.set(0, 0.04, 0.03);
-  bones.chest.add(redBreastplate);
+  furryBelly.scale.set(1.12, 0.92, 0.94);
+  furryBelly.position.set(0, 0.12, 0.06);
+  bones.spine.add(furryBelly);
 
-  const redCollar = makePartMesh(new THREE.TorusGeometry(0.24, 0.046, 8, 16), BEAR_MATS.redArmor, 'BEAR_RED_COLLAR_RIM');
-  redCollar.rotation.x = Math.PI * 0.5;
-  redCollar.position.set(0, 0.37, 0.03);
-  bones.chest.add(redCollar);
+  // Subtle warm tan belly fur patch (classic grizzly contrast!)
+  const bellyPatch = makePartMesh(
+    new THREE.SphereGeometry(0.24, 10, 8),
+    BEAR_MATS.muzzle, 'BEAR_FUR_BELLY_PATCH'
+  );
+  bellyPatch.scale.set(0.98, 0.85, 0.46);
+  bellyPatch.position.set(0, 0.11, 0.33);
+  bones.spine.add(bellyPatch);
 
-  const chestMedallion = makePartMesh(new THREE.CylinderGeometry(0.088, 0.088, 0.045, 6), BEAR_MATS.honeyGlow, 'BEAR_RED_ARMOR_CREST');
-  chestMedallion.rotation.x = Math.PI * 0.5;
-  chestMedallion.position.set(0, 0.21, 0.39);
-  bones.chest.add(chestMedallion);
+  // Sturdy short bear tail stub at back of pelvis
+  const bearTail = makePartMesh(new THREE.SphereGeometry(0.11, 8, 6), BEAR_MATS.furDark, 'BEAR_TAIL');
+  bearTail.scale.set(1.0, 0.92, 1.15);
+  bearTail.position.set(0, 0.06, -0.39);
+  bones.pelvis.add(bearTail);
 
-  for (const sgn of [-1, 1]) {
-    const chestBuckle = makePartMesh(new THREE.BoxGeometry(0.10, 0.065, 0.055), BEAR_MATS.leather, `BEAR_ARMOR_CLASP_${sgn > 0 ? 'L' : 'R'}`);
-    chestBuckle.position.set(sgn * 0.22, 0.28, 0.31);
-    chestBuckle.rotation.z = -sgn * 0.24;
-    bones.chest.add(chestBuckle);
-
-    // Crimson Pauldron Shoulder Plates over the Red Chest Armor
-    const pad = makePartMesh(new THREE.SphereGeometry(0.175, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), BEAR_MATS.redArmor, `BEAR_RED_SHLDR_PAD_${sgn > 0 ? 'L' : 'R'}`);
-    pad.position.set(sgn * 0.37, 0.27, 0);
-    bones.chest.add(pad);
-  }
-
-  // Leather Waist Belt & Pocket (stores Christopher Robin letter) + Back/Belt Spare Honey Pot!
-  const belt = makePartMesh(new THREE.TorusGeometry(0.365, 0.038, 7, 16), BEAR_MATS.leather, 'BEAR_WAIST_BELT');
-  belt.rotation.x = Math.PI * 0.5;
-  belt.position.set(0, 0.02, 0.04);
+  // Heavy Studded Leather War-Belt & Hexagonal Gold Buckle
+  const belt = makePartMesh(new THREE.CylinderGeometry(0.45, 0.46, 0.105, 10), BEAR_MATS.leather, 'BEAR_WAIST_BELT');
+  belt.scale.set(1.10, 1.0, 0.92);
+  belt.position.set(0, 0.03, 0.03);
   bones.pelvis.add(belt);
-  const buckle = makePartMesh(new THREE.BoxGeometry(0.12, 0.095, 0.065), BEAR_MATS.honeyGlow, 'BEAR_BELT_BUCKLE');
-  buckle.position.set(0, 0.02, 0.39);
+
+  const buckle = makePartMesh(
+    createExtrudedGeo([[-0.10, 0.08], [0.10, 0.08], [0.13, 0], [0.08, -0.09], [-0.08, -0.09], [-0.13, 0]], 0.055, 0.010),
+    BEAR_MATS.dragonGold, 'BEAR_BELT_BUCKLE'
+  );
+  buckle.position.set(0, 0.03, 0.43);
   bones.pelvis.add(buckle);
 
-  const backPot = makeHoneyPotGroup('BEAR_BACK_SPARE_POT', 1.24);
-  backPot.position.set(-0.04, 0.04, -0.32);
-  backPot.rotation.z = -0.18;
+  // 3 Compact Strapped Crimson Hip Tassets (leaving furry bear thighs clearly exposed!)
+  for (let t = 0; t < 3; t++) {
+    const idx = t - 1;
+    const tasset = makePartMesh(
+      createExtrudedGeo([[-0.12, 0], [0.12, 0], [0.14, -0.14], [0, -0.20], [-0.14, -0.14]], 0.036, 0.008),
+      idx === 0 ? BEAR_MATS.redArmor : BEAR_MATS.leather, `BEAR_DRAGON_TASSET_${t}`
+    );
+    tasset.position.set(idx * 0.26, 0.02, 0.39 - Math.abs(idx) * 0.12);
+    tasset.rotation.y = idx * 0.56;
+    tasset.rotation.x = -0.12;
+    bones.pelvis.add(tasset);
+  }
+
+  // 2. BROAD FURRY GRIZZLY BARREL CHEST + STRAPPED CRIMSON DRAGON-SCALE CUIRASS
+  const furryBarrelChest = makePartMesh(
+    new THREE.SphereGeometry(0.49, 14, 12),
+    BEAR_MATS.fur, 'BEAR_FUR_CHEST_CORE'
+  );
+  furryBarrelChest.scale.set(1.18, 0.96, 0.92);
+  furryBarrelChest.position.set(0, 0.22, 0.01);
+  bones.chest.add(furryBarrelChest);
+
+  // Iconic Hunched Grizzly Bear Back-Hump & Shaggy Shoulder Ruff (pure dark grizzly fur!)
+  const grizzlyHump = makePartMesh(
+    new THREE.SphereGeometry(0.36, 12, 10),
+    BEAR_MATS.furDark, 'BEAR_GRIZZLY_HUMP'
+  );
+  grizzlyHump.scale.set(1.26, 0.84, 0.88);
+  grizzlyHump.position.set(0, 0.37, -0.16);
+  bones.chest.add(grizzlyHump);
+
+  // Thick furry grizzly neck cylinder connecting broad shoulders cleanly up to bare bear head
+  const bearNeck = makePartMesh(
+    new THREE.CylinderGeometry(0.24, 0.32, 0.24, 10),
+    BEAR_MATS.fur, 'BEAR_FUR_NECK'
+  );
+  bearNeck.position.set(0, 0.44, 0.02);
+  bones.chest.add(bearNeck);
+
+  // Shaggy Grizzly Neck Ruff Tufts around base of neck
+  for (let f = -3; f <= 3; f++) {
+    const tuft = makePartMesh(new THREE.ConeGeometry(0.085, 0.20, 5), BEAR_MATS.furDark, `BEAR_MANE_TUFT_${f + 3}`);
+    const ang = f * 0.44;
+    tuft.position.set(Math.sin(ang) * 0.30, 0.43, -Math.cos(ang) * 0.20 - 0.02);
+    tuft.rotation.set(-0.28, 0, -Math.sin(ang) * 0.48);
+    bones.chest.add(tuft);
+  }
+
+  // Strapped Crimson Dragon-Scale Breastplate Cuirass (fitted OVER the furry chest, NOT enclosing the whole bear!)
+  const redBreastplate = makePartMesh(
+    createExtrudedGeo([[-0.42, 0.34], [0.42, 0.34], [0.36, 0.12], [0.24, -0.02], [-0.24, -0.02], [-0.36, 0.12]], 0.16, 0.018),
+    BEAR_MATS.redArmor, 'BEAR_RED_CHEST_ARMOR'
+  );
+  redBreastplate.position.set(0, 0.08, 0.28);
+  redBreastplate.rotation.x = 0.06;
+  bones.chest.add(redBreastplate);
+
+  // Sculpted Twin Crimson Pectoral Plates & Visible Leather Harness Straps buckling over furry shoulders
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const pec = makePartMesh(
+      createExtrudedGeo([[0, 0.20], [sgn * 0.30, 0.25], [sgn * 0.33, 0.08], [sgn * 0.13, 0.0], [0, 0.03]], 0.055, 0.010),
+      BEAR_MATS.redArmor, `BEAR_PEC_PLATE_${side}`
+    );
+    pec.position.set(sgn * 0.03, 0.14, 0.42);
+    pec.rotation.y = -sgn * 0.26;
+    bones.chest.add(pec);
+
+    // Thick leather shoulder harness strap looping over the furry upper shoulder
+    const shoulderStrap = makePartMesh(new THREE.BoxGeometry(0.10, 0.26, 0.56), BEAR_MATS.leather, `BEAR_ARMOR_STRAP_${side}`);
+    shoulderStrap.position.set(sgn * 0.29, 0.38, 0.02);
+    shoulderStrap.rotation.z = -sgn * 0.18;
+    bones.chest.add(shoulderStrap);
+
+    const chestBuckle = makePartMesh(new THREE.BoxGeometry(0.12, 0.055, 0.055), BEAR_MATS.dragonGold, `BEAR_ARMOR_CLASP_${side}`);
+    chestBuckle.position.set(sgn * 0.28, 0.35, 0.41);
+    chestBuckle.rotation.z = -sgn * 0.22;
+    bones.chest.add(chestBuckle);
+  }
+
+  // Side leather cinch straps wrapping the cuirass across the bear's furry ribs
+  for (const hy of [0.14, 0.26]) {
+    const ribStrap = makePartMesh(new THREE.CylinderGeometry(0.51, 0.51, 0.055, 10, 1, true), BEAR_MATS.leather, `BEAR_RIB_STRAP_${hy > 0.2 ? 'HI' : 'LO'}`);
+    ribStrap.scale.set(1.16, 1.0, 0.90);
+    ribStrap.position.set(0, hy, 0.02);
+    bones.chest.add(ribStrap);
+  }
+
+  // Low-profile Crimson-Gold Collar Rim sitting cleanly at collarbone level (ZERO face occlusion!)
+  const redCollar = makePartMesh(new THREE.CylinderGeometry(0.29, 0.28, 0.075, 8, 1, true, Math.PI * 0.18, Math.PI * 1.64), BEAR_MATS.redArmor, 'BEAR_RED_COLLAR_RIM');
+  redCollar.position.set(0, 0.38, 0.04);
+  bones.chest.add(redCollar);
+
+  // Hexagonal Dragon-Gold Chest Crest & Warm Amber Bee Medallion
+  const chestMedallion = makePartMesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 6), BEAR_MATS.dragonGold, 'BEAR_RED_ARMOR_CREST');
+  chestMedallion.rotation.x = Math.PI * 0.5;
+  chestMedallion.position.set(0, 0.24, 0.47);
+  bones.chest.add(chestMedallion);
+  const chestCore = makePartMesh(new THREE.CylinderGeometry(0.062, 0.062, 0.058, 6), BEAR_MATS.honeyGlow, 'BEAR_CREST_BEE_CORE');
+  chestCore.rotation.x = Math.PI * 0.5;
+  chestCore.position.set(0, 0.24, 0.48);
+  bones.chest.add(chestCore);
+
+  // 3. LOW-PROFILE FITTED CRIMSON SHOULDER CAPS (Below Ear Level so Bare Bear Head & Round Ears Pop!)
+  for (const [sgn, side, clav] of [[-1, 'R', bones.clavicle_R], [1, 'L', bones.clavicle_L]]) {
+    // Exposed furry grizzly shoulder deltoid underneath
+    const furDeltoid = makePartMesh(new THREE.SphereGeometry(0.19, 10, 8), BEAR_MATS.fur, `BEAR_FUR_SHOULDER_${side}`);
+    furDeltoid.scale.set(1.06, 0.96, 1.02);
+    furDeltoid.position.set(sgn * 0.08, -0.02, 0.0);
+    clav.add(furDeltoid);
+
+    // Compact strapped crimson dragon-scale shoulder cap hugging the outer shoulder
+    const padCap = makePartMesh(
+      new THREE.SphereGeometry(0.225, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      BEAR_MATS.redArmor, `BEAR_RED_SHLDR_PAD_${side}`
+    );
+    padCap.scale.set(1.12, 0.84, 1.08);
+    padCap.position.set(sgn * 0.11, 0.02, 0.0);
+    padCap.rotation.z = -sgn * 0.46;
+    clav.add(padCap);
+
+    // Gold trim rim & leather buckle strap
+    const padTrim = makePartMesh(new THREE.TorusGeometry(0.20, 0.024, 6, 10, Math.PI * 1.15), BEAR_MATS.dragonGold, `BEAR_PAD_TRIM_${side}`);
+    padTrim.position.set(sgn * 0.13, -0.03, 0.0);
+    padTrim.rotation.set(Math.PI * 0.5, sgn * 0.46, 0);
+    clav.add(padTrim);
+  }
+
+  // Strapped Back/Belt Faceted Spare Honey War-Jar (`BEAR_BACK_SPARE_POT`) tucked low on back so it never pokes behind head
+  const backPot = makeHoneyPotGroup('BEAR_BACK_SPARE_POT', 1.16);
+  backPot.position.set(-0.06, -0.08, -0.48);
+  backPot.rotation.z = -0.22;
   bones.back_prop.add(backPot);
   rig.sparePot = backPot;
 
-  // Leather sling crossing red chest armor to back/belt spare honey pot
-  const sling = makePartMesh(new THREE.BoxGeometry(0.075, 0.60, 0.48), BEAR_MATS.leather, 'BEAR_POT_SLING');
-  sling.position.set(0.02, 0.16, 0.02);
+  const sling = makePartMesh(new THREE.BoxGeometry(0.085, 0.64, 0.58), BEAR_MATS.leather, 'BEAR_POT_SLING');
+  sling.position.set(0.02, 0.19, -0.04);
   sling.rotation.z = 0.54;
   bones.chest.add(sling);
 
-  // Sculpted Grizzly Head, Rounded Ears, Snout & Dark Nose
-  const bearHead = makePartMesh(new THREE.SphereGeometry(0.24, 12, 10), BEAR_MATS.fur, 'BEAR_HEAD');
-  bearHead.scale.set(1.08, 0.96, 1.02);
-  bearHead.position.set(0, 0.15, 0.02);
+  // 4. UNMISTAKABLE BARE GRIZZLY BEAR HEAD — ROUND EARS, PROTRUDING TAN SNOUT, BLACK NOSE & SNARLING FANGS!
+  const bearHead = makePartMesh(
+    new THREE.SphereGeometry(0.28, 12, 10),
+    BEAR_MATS.fur, 'BEAR_HEAD'
+  );
+  bearHead.scale.set(1.18, 1.02, 1.12);
+  bearHead.position.set(0, 0.21, 0.04);
   bones.head.add(bearHead);
-  const muzzle = makePartMesh(new THREE.SphereGeometry(0.125, 10, 8), BEAR_MATS.muzzle, 'BEAR_MUZZLE');
-  muzzle.scale.set(1.0, 0.82, 1.16);
-  muzzle.position.set(0, 0.10, 0.21);
+
+  // Broad grizzly crown & brow volume
+  const bearForehead = makePartMesh(
+    new THREE.SphereGeometry(0.21, 10, 8),
+    BEAR_MATS.furDark, 'BEAR_FOREHEAD_FUR'
+  );
+  bearForehead.scale.set(1.12, 0.72, 0.96);
+  bearForehead.position.set(0, 0.34, 0.07);
+  bones.head.add(bearForehead);
+
+  // Prominent Protruding Warm-Tan Grizzly Snout / Muzzle
+  const muzzle = makePartMesh(
+    new THREE.SphereGeometry(0.165, 10, 8),
+    BEAR_MATS.muzzle, 'BEAR_MUZZLE'
+  );
+  muzzle.scale.set(1.06, 0.78, 1.38);
+  muzzle.position.set(0, 0.155, 0.30);
   bones.head.add(muzzle);
-  const nose = makePartMesh(new THREE.SphereGeometry(0.048, 8, 6), BEAR_MATS.dark, 'BEAR_NOSE');
-  nose.position.set(0, 0.14, 0.32);
+
+  // Snout bridge blending snout smoothly into skull
+  const snoutBridge = makePartMesh(new THREE.BoxGeometry(0.18, 0.10, 0.22), BEAR_MATS.fur, 'BEAR_SNOUT_BRIDGE');
+  snoutBridge.position.set(0, 0.23, 0.23);
+  snoutBridge.rotation.x = 0.24;
+  bones.head.add(snoutBridge);
+
+  // Dark Mouth Cavity + Open Snarling Lower Grizzly Jaw
+  const mouthDark = makePartMesh(new THREE.BoxGeometry(0.19, 0.075, 0.16), BEAR_MATS.dark, 'BEAR_MOUTH_INTERIOR');
+  mouthDark.position.set(0, 0.072, 0.30);
+  bones.head.add(mouthDark);
+
+  const jaw = makePartMesh(new THREE.BoxGeometry(0.22, 0.088, 0.22), BEAR_MATS.muzzle, 'BEAR_JAW');
+  jaw.position.set(0, 0.015, 0.28);
+  jaw.rotation.x = 0.14;
+  bones.head.add(jaw);
+
+  const chinFur = makePartMesh(new THREE.SphereGeometry(0.13, 8, 6), BEAR_MATS.furDark, 'BEAR_CHIN_FUR');
+  chinFur.scale.set(1.08, 0.65, 1.05);
+  chinFur.position.set(0, -0.02, 0.22);
+  bones.head.add(chinFur);
+
+  // Big Bold Black Bear Nose right at snout tip!
+  const nose = makePartMesh(new THREE.SphereGeometry(0.076, 8, 6), BEAR_MATS.dark, 'BEAR_NOSE');
+  nose.scale.set(1.32, 0.86, 0.94);
+  nose.position.set(0, 0.205, 0.485);
   bones.head.add(nose);
+
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const ear = makePartMesh(new THREE.SphereGeometry(0.082, 8, 8), BEAR_MATS.fur, `BEAR_EAR_${side}`);
-    ear.scale.set(1.0, 1.0, 0.55);
-    ear.position.set(sgn * 0.19, 0.34, -0.01);
-    bones.head.add(ear);
-    const eye = makePartMesh(new THREE.SphereGeometry(0.026, 7, 6), BEAR_MATS.dark, `BEAR_EYE_${side}`);
-    eye.position.set(sgn * 0.09, 0.21, 0.22);
+    // ICONIC ROUND GRIZZLY BEAR EARS (clearly silhouetted high on both sides of the bare skull!)
+    const earOuter = makePartMesh(
+      new THREE.CylinderGeometry(0.118, 0.125, 0.072, 10),
+      BEAR_MATS.furDark, `BEAR_EAR_${side}`
+    );
+    earOuter.rotation.x = Math.PI * 0.5;
+    earOuter.rotation.z = -sgn * 0.18;
+    earOuter.position.set(sgn * 0.26, 0.43, -0.02);
+    bones.head.add(earOuter);
+
+    const earInner = makePartMesh(
+      new THREE.CylinderGeometry(0.068, 0.072, 0.045, 8),
+      BEAR_MATS.muzzle, `BEAR_EAR_INNER_${side}`
+    );
+    earInner.rotation.x = Math.PI * 0.5;
+    earInner.rotation.z = -sgn * 0.18;
+    earInner.position.set(sgn * 0.255, 0.425, 0.024);
+    bones.head.add(earInner);
+
+    // Wide Shaggy Grizzly Jowls / Cheek Fur Puffs
+    const cheekPuff = makePartMesh(new THREE.SphereGeometry(0.14, 8, 6), BEAR_MATS.fur, `BEAR_CHEEK_PUFF_${side}`);
+    cheekPuff.scale.set(1.05, 0.88, 0.92);
+    cheekPuff.position.set(sgn * 0.26, 0.12, 0.08);
+    bones.head.add(cheekPuff);
+
+    const cheekTuft = makePartMesh(new THREE.ConeGeometry(0.065, 0.16, 5), BEAR_MATS.furDark, `BEAR_CHEEK_TUFT_${side}`);
+    cheekTuft.position.set(sgn * 0.34, 0.09, 0.04);
+    cheekTuft.rotation.z = -sgn * 1.25;
+    bones.head.add(cheekTuft);
+
+    // Fierce Furred Grizzly Brow Ridge (natural dark bear fur, preserving BEAR_BROW_RIDGE_ contract!)
+    const brow = makePartMesh(new THREE.BoxGeometry(0.125, 0.048, 0.095), BEAR_MATS.furDark, `BEAR_BROW_RIDGE_${side}`);
+    brow.position.set(sgn * 0.115, 0.295, 0.285);
+    brow.rotation.z = sgn * 0.26;
+    bones.head.add(brow);
+
+    // Bright Fierce Amber Bear Eyes
+    const eye = makePartMesh(new THREE.SphereGeometry(0.036, 8, 6), BEAR_MATS.amberEye, `BEAR_EYE_${side}`);
+    eye.scale.set(1.22, 0.82, 0.85);
+    eye.position.set(sgn * 0.118, 0.252, 0.305);
     bones.head.add(eye);
+
+    // Crisp White Snarling Bear Fangs protruding clearly from the growling snout!
+    const upperFang = makePartMesh(new THREE.ConeGeometry(0.026, 0.095, 4), BEAR_MATS.ivory, `BEAR_FANG_UP_${side}`);
+    upperFang.rotation.x = Math.PI;
+    upperFang.position.set(sgn * 0.082, 0.072, 0.405);
+    bones.head.add(upperFang);
+
+    const lowerFang = makePartMesh(new THREE.ConeGeometry(0.023, 0.082, 4), BEAR_MATS.ivory, `BEAR_FANG_LO_${side}`);
+    lowerFang.position.set(sgn * 0.068, 0.045, 0.388);
+    bones.head.add(lowerFang);
   }
 
-  // Crimson-Sleeved Upper Arms + Fur Forearms + Claws
-  addSculptedHumanLimbs(bones, {
-    upperArm: BEAR_MATS.redCloth,
-    forearm: BEAR_MATS.fur,
-    trim: BEAR_MATS.leather,
-    skin: BEAR_MATS.fur,
-    thigh: BEAR_MATS.fur,
-    calf: BEAR_MATS.fur,
-    boots: BEAR_MATS.dark
-  }, 'BEAR', {
-    upperArmL: 0.36, forearmL: 0.34, thighL: 0.45, calfL: 0.45,
-    armScale: 1.46, legScale: 1.42
-  });
+  // 5. THICK FURRY GRIZZLY ARMS + STRAPPED CRIMSON BRACERS + CLAWED BEAR PAWS & STOCKY FURRY LEGS
+  for (const [sgn, side, uArm, fArm, hand, thigh, calf, foot] of [
+    [-1, 'R', bones.upper_arm_R, bones.forearm_R, bones.hand_R, bones.thigh_R, bones.calf_R, bones.foot_R],
+    [1,  'L', bones.upper_arm_L, bones.forearm_L, bones.hand_L, bones.thigh_L, bones.calf_L, bones.foot_L]
+  ]) {
+    // 100% Thick Muscular Furry Brown Grizzly Upper Arms!
+    uArm.add(makePartMesh(createTaperedLimbGeo([[0, 0.158], [0.45, 0.148], [1, 0.128]], 0.42, 8, 1.08, 1.04), BEAR_MATS.fur, `BEAR_UPPER_ARM_${side}`));
 
-  // SINGLE SIGNATURE RIGHT-HAND HONEYPOT HAMMER (`bones.weapon_R` ONLY — zero dual/left-hand pots!)
+    // Thick Furry Forearm Base wrapped with a Strapped Crimson Dragon-Scale Bracer!
+    fArm.add(makePartMesh(createTaperedLimbGeo([[0, 0.132], [0.45, 0.138], [1, 0.112]], 0.40, 8, 1.08, 1.06), BEAR_MATS.fur, `BEAR_FOREARM_${side}`));
+
+    // Strapped Crimson Dragon-Scale Forearm Bracer (open inner wrist/elbow so fur shows cleanly!)
+    const bracer = makePartMesh(
+      new THREE.CylinderGeometry(0.148, 0.128, 0.24, 8, 1, false),
+      BEAR_MATS.redArmor, `BEAR_BRACER_${side}`
+    );
+    bracer.scale.set(1.06, 1.0, 1.06);
+    bracer.position.set(0, -0.22, 0.0);
+    fArm.add(bracer);
+
+    // Leather Cinch Straps & Gold Wrist Cuff on the Bracer
+    const bracerStrap = makePartMesh(new THREE.CylinderGeometry(0.154, 0.152, 0.044, 8), BEAR_MATS.leather, `BEAR_BRACER_STRAP_${side}`);
+    bracerStrap.position.set(0, -0.14, 0);
+    fArm.add(bracerStrap);
+
+    const cuff = makePartMesh(new THREE.CylinderGeometry(0.134, 0.134, 0.048, 8), BEAR_MATS.dragonGold, `BEAR_CUFF_${side}`);
+    cuff.position.set(0, -0.33, 0);
+    fArm.add(cuff);
+
+    // Broad Exposed Furry Brown Grizzly Bear Paws + 4 Curved Ivory Bear Claws!
+    const paw = makePartMesh(new THREE.SphereGeometry(0.132, 8, 6), BEAR_MATS.furDark, `BEAR_HAND_${side}`);
+    paw.scale.set(1.12, 0.88, 1.24);
+    paw.position.set(0, -0.02, 0.03);
+    hand.add(paw);
+    for (let c = 0; c < 4; c++) {
+      const claw = makePartMesh(new THREE.ConeGeometry(0.020, 0.12, 4), BEAR_MATS.ivory, `BEAR_GAUNTLET_CLAW_${side}_${c}`);
+      claw.rotation.x = Math.PI * 0.58;
+      claw.position.set((c - 1.5) * 0.038, -0.042, 0.165);
+      hand.add(claw);
+    }
+
+    // Heavy Stocky Furry Brown Grizzly Thighs & Calves (NOT skinny robot legs!)
+    thigh.add(makePartMesh(createTaperedLimbGeo([[0, 0.195], [0.45, 0.180], [1, 0.146]], 0.40, 8, 1.12, 1.06), BEAR_MATS.fur, `BEAR_THIGH_${side}`));
+    calf.add(makePartMesh(createTaperedLimbGeo([[0, 0.148], [0.45, 0.142], [1, 0.128]], 0.38, 8, 1.10, 1.08), BEAR_MATS.fur, `BEAR_CALF_${side}`));
+
+    // Compact Front-Strapped Crimson Shin Guard & Gold Knee Cap (leaving furry back & sides of bear legs visible!)
+    const shinPlate = makePartMesh(
+      createExtrudedGeo([[-0.11, 0.02], [0.11, 0.02], [0.12, -0.14], [0.09, -0.28], [-0.09, -0.28], [-0.12, -0.14]], 0.065, 0.010),
+      BEAR_MATS.redArmor, `BEAR_SHIN_GUARD_${side}`
+    );
+    shinPlate.position.set(0, -0.04, 0.125);
+    calf.add(shinPlate);
+
+    const shinStrap = makePartMesh(new THREE.CylinderGeometry(0.148, 0.145, 0.046, 8), BEAR_MATS.leather, `BEAR_SHIN_STRAP_${side}`);
+    shinStrap.position.set(0, -0.17, 0);
+    calf.add(shinStrap);
+
+    const kneePlate = makePartMesh(
+      createExtrudedGeo([[-0.085, 0.055], [0.085, 0.055], [0.10, -0.04], [0, -0.11], [-0.10, -0.04]], 0.055, 0.008),
+      BEAR_MATS.dragonGold, `BEAR_KNEE_${side}`
+    );
+    kneePlate.position.set(0, 0.01, 0.142);
+    calf.add(kneePlate);
+
+    // Wide Plantigrade Furry Grizzly Bear Feet + 3 Bold Ivory Bear Toe Claws!
+    const bearFoot = makePartMesh(new THREE.SphereGeometry(0.155, 8, 6), BEAR_MATS.furDark, `BEAR_BOOT_${side}`);
+    bearFoot.scale.set(1.16, 0.56, 1.52);
+    bearFoot.position.set(0, -0.02, 0.08);
+    foot.add(bearFoot);
+    for (let tc = -1; tc <= 1; tc++) {
+      const toeClaw = makePartMesh(new THREE.ConeGeometry(0.024, 0.105, 4), BEAR_MATS.ivory, `BEAR_TOE_CLAW_${side}_${tc + 1}`);
+      toeClaw.rotation.x = Math.PI * 0.54;
+      toeClaw.position.set(tc * 0.064, -0.045, 0.30);
+      foot.add(toeClaw);
+    }
+  }
+
+  // 6. BOTTOM-HAFT GRIPPED HONEYPOT GREAT-HAMMER (`bones.weapon_R` ONLY — Heavy Head Extends FAR OUTWARD!)
+  //    Grip is at y = 0 (right above pommel); entire long shaft + massive Honeypot War-Maul Head extend to y = +1.28!
   const hammer = new THREE.Group();
-  hammer.position.set(0, -0.04, 0.08);
-  hammer.rotation.x = 0.24;
-  hammer.add(makePartMesh(new THREE.CylinderGeometry(0.038, 0.045, 1.12, 8), BEAR_MATS.potWood, 'BEAR_HAMMER_SHAFT'));
-  const pommel = makePartMesh(new THREE.SphereGeometry(0.062, 8, 6), BEAR_MATS.iron, 'BEAR_HAMMER_POMMEL');
-  pommel.position.set(0, -0.56, 0);
+  hammer.position.set(0, -0.02, 0.06);
+
+  // Long Iron-Bound Hardwood Shaft running from y = -0.20 (pommel) up to y = +1.28 (far hammer head!)
+  const shaft = makePartMesh(new THREE.CylinderGeometry(0.050, 0.058, 1.48, 8), BEAR_MATS.iron, 'BEAR_HAMMER_SHAFT');
+  shaft.position.set(0, 0.54, 0);
+  hammer.add(shaft);
+
+  // Leather grip wrap right inside the bear's paw
+  const gripWrap = makePartMesh(new THREE.CylinderGeometry(0.064, 0.064, 0.24, 8), BEAR_MATS.leather, 'BEAR_HAMMER_GRIP');
+  gripWrap.position.set(0, 0.02, 0);
+  hammer.add(gripWrap);
+
+  // Compact Golden Pommel Cap just below the bear's paw (never sticks far behind!)
+  const pommel = makePartMesh(new THREE.ConeGeometry(0.078, 0.14, 6), BEAR_MATS.dragonGold, 'BEAR_HAMMER_POMMEL');
+  pommel.rotation.x = Math.PI;
+  pommel.position.set(0, -0.24, 0);
   hammer.add(pommel);
 
-  // Horizontal Iron-Banded Wooden Honeypot Hammerhead Overflowing with Golden Honey!
+  // Massive Faceted Honeypot War-Maul Head mounted at the FAR TIP (y = +1.26) so it swings WIDE OUTWARD!
   const hammerHead = new THREE.Group();
-  hammerHead.position.set(0, 0.54, 0);
+  hammerHead.position.set(0, 1.26, 0);
+
+  // Massive 8-sided Faceted Wooden Honeypot War-Maul Keg Body
   const headPot = makePartMesh(
-    createUpwardLatheGeo([[0, 0.16], [0.38, 0.28], [0.76, 0.22], [0.88, 0.17], [1, 0.20]], 0.56, 14),
+    createUpwardLatheGeo([[0, 0.22], [0.36, 0.36], [0.74, 0.31], [0.88, 0.22], [1, 0.26]], 0.74, 8),
     BEAR_MATS.potWood, 'BEAR_HONEYPOT_HAMMER_HEAD'
   );
   headPot.rotation.z = Math.PI * 0.5;
-  headPot.position.set(0.28, 0, 0);
+  headPot.position.set(0.37, 0, 0);
   hammerHead.add(headPot);
-  for (const hx of [-0.14, 0.14]) {
-    const band = makePartMesh(new THREE.TorusGeometry(0.24, 0.026, 6, 14), BEAR_MATS.iron, `BEAR_HAMMER_HOOP_${hx > 0 ? 'L' : 'R'}`);
-    band.rotation.y = Math.PI * 0.5;
+
+  // Heavy Faceted Iron Striker Collar Bands
+  for (const hx of [-0.18, 0.18]) {
+    const band = makePartMesh(new THREE.CylinderGeometry(0.325, 0.325, 0.075, 8, 1, true), BEAR_MATS.iron, `BEAR_HAMMER_HOOP_${hx > 0 ? 'L' : 'R'}`);
+    band.rotation.z = Math.PI * 0.5;
     band.position.set(hx, 0, 0);
     hammerHead.add(band);
   }
-  const headHoney = makePartMesh(new THREE.SphereGeometry(0.20, 10, 8), BEAR_MATS.honeyGlow, 'BEAR_HAMMER_HONEY_SLOSH');
-  headHoney.scale.set(0.58, 1.0, 1.0);
-  headHoney.position.set(-0.27, 0, 0);
+
+  // Crimson-Gold Impact Strike Cap on leading face
+  const strikeCap = makePartMesh(new THREE.CylinderGeometry(0.29, 0.23, 0.11, 8), BEAR_MATS.redArmor, 'BEAR_HAMMER_STRIKE_CAP');
+  strikeCap.rotation.z = Math.PI * 0.5;
+  strikeCap.position.set(0.36, 0, 0);
+  hammerHead.add(strikeCap);
+
+  for (const sideSgn of [-1, 1]) {
+    const flange = makePartMesh(
+      createExtrudedGeo([[-0.11, 0], [0.11, 0], [0.15, 0.22], [0, 0.30], [-0.15, 0.22]], 0.052, 0.010),
+      BEAR_MATS.dragonGold, `BEAR_HAMMER_DRAGON_WING_${sideSgn > 0 ? 'F' : 'B'}`
+    );
+    flange.position.set(0.02, 0.16, sideSgn * 0.25);
+    flange.rotation.x = sideSgn * 0.40;
+    hammerHead.add(flange);
+  }
+
+  // Golden Honey Sloshing Rim & Drip on trailing side of Honeypot Head
+  const headHoney = makePartMesh(new THREE.CylinderGeometry(0.23, 0.19, 0.11, 8), BEAR_MATS.honeyGlow, 'BEAR_HAMMER_HONEY_SLOSH');
+  headHoney.rotation.z = Math.PI * 0.5;
+  headHoney.position.set(-0.35, 0, 0);
   hammerHead.add(headHoney);
-  const headDrip = makePartMesh(new THREE.ConeGeometry(0.068, 0.22, 6), BEAR_MATS.honeyGlow, 'BEAR_HAMMER_DRIP');
-  headDrip.position.set(-0.14, -0.26, 0.10);
+  const headDrip = makePartMesh(new THREE.ConeGeometry(0.078, 0.26, 4), BEAR_MATS.honeyGlow, 'BEAR_HAMMER_DRIP');
+  headDrip.position.set(-0.20, -0.30, 0.10);
   headDrip.rotation.z = Math.PI;
   hammerHead.add(headDrip);
-  const hammerGlow = makePartMesh(new THREE.TorusGeometry(0.32, 0.042, 7, 16), BEAR_MATS.honeyGlow, 'BEAR_HAMMER_ENERGY_HALO');
-  hammerGlow.position.set(0, 0, 0);
+
+  const hammerGlow = makePartMesh(new THREE.CylinderGeometry(0.41, 0.41, 0.08, 8, 1, true), BEAR_MATS.honeyGlow, 'BEAR_HAMMER_ENERGY_HALO');
+  hammerGlow.rotation.z = Math.PI * 0.5;
   hammerGlow.visible = false;
   hammerHead.add(hammerGlow);
+
+  // 3 Golden Bees Orbiting the Honeypot War-Maul Head!
+  const hammerBees = [];
+  for (let b = 0; b < 3; b++) {
+    const ba = (b / 3) * Math.PI * 2;
+    const bee = makeMicroBeeMesh(`BEAR_HAMMER_BEE_${b}`, 1.15);
+    bee.position.set(Math.cos(ba) * 0.40, Math.sin(ba) * 0.36 + 0.08, Math.sin(ba * 2) * 0.26);
+    hammerHead.add(bee);
+    hammerBees.push(bee);
+  }
+
   hammer.add(hammerHead);
   bones.weapon_R.add(hammer);
   rig.hammerGlow = hammerGlow;
+  rig.hammerBees = hammerBees;
 
   // Dynamic Hand-Held Spare Honey Pot (hidden at rest; drawn from back/belt during A02 Bowling & A05 Overhead Throw!)
-  const handPot = makeHoneyPotGroup('BEAR_HAND_SPARE_POT', 0.96);
-  handPot.position.set(0, -0.02, 0.12);
+  const handPot = makeHoneyPotGroup('BEAR_HAND_SPARE_POT', 1.04);
+  handPot.position.set(0, -0.02, 0.14);
   handPot.visible = false;
   bones.weapon_L.add(handPot);
   rig.handPot = handPot;
 
   // Dynamic Sealed Christopher Robin OHK Letter Prop (drawn from pocket during A07 F01..F09!)
-  const ohkLetter = makePartMesh(new THREE.BoxGeometry(0.24, 0.18, 0.024), BEAR_MATS.parchment, 'BEAR_OHK_LETTER');
-  const waxSeal = makePartMesh(new THREE.SphereGeometry(0.036, 7, 6), BEAR_MATS.redArmor, 'BEAR_OHK_LETTER_SEAL');
-  waxSeal.position.set(0, 0, 0.018);
-  ohkLetter.add(waxSeal);
+  const ohkLetter = makeSealedLetterGroup('BEAR_OHK_LETTER', 1.08);
   ohkLetter.position.set(0, 0.04, 0.14);
   ohkLetter.visible = false;
   bones.weapon_L.add(ohkLetter);
   rig.ohkLetter = ohkLetter;
 
-  bones.upper_arm_R.rotation.set(-0.42, 0.16, -0.24);
-  bones.forearm_R.rotation.set(-0.72, 0, 0);
-  bones.weapon_R.rotation.set(0.35, 0, -0.18);
-  bones.upper_arm_L.rotation.set(-0.24, -0.12, 0.22);
-  bones.forearm_L.rotation.set(-0.46, 0, 0);
+  // Grounded Stocky Grizzly Stance at Rest:
+  //   - Bare grizzly head lifted cleanly forward (+Z) with zero collar/weapon occlusion!
+  //   - Right arm holds bottom-haft hammer OUT TO HIS RIGHT & FORWARD (+Z, -X) so the massive Honeypot Head
+  //     sits clearly outside his body silhouette and NEVER crosses his face or chest!
+  bones.spine.rotation.set(0.10, 0, 0);
+  bones.chest.rotation.set(0.08, 0, 0);
+  bones.head.rotation.set(-0.14, 0, 0);
+  bones.upper_arm_R.rotation.set(-0.22, 0.08, -0.38);
+  bones.forearm_R.rotation.set(-0.28, 0, 0);
+  // weapon_R pitches local +Y hammer shaft forward-outward (+Z, -X) cleanly clear of his right leg and head!
+  bones.weapon_R.rotation.set(1.52, -0.48, 0.36);
+  bones.upper_arm_L.rotation.set(-0.20, -0.10, 0.30);
+  bones.forearm_L.rotation.set(-0.40, 0, 0);
+  bones.thigh_R.rotation.set(-0.08, 0, -0.10);
+  bones.thigh_L.rotation.set(-0.08, 0, 0.10);
+  bones.calf_R.rotation.set(0.14, 0, 0.08);
+  bones.calf_L.rotation.set(0.14, 0, -0.08);
 
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
-  addSocket('CHEST_CORE', bones.chest, 0, 0.16, 0.30);
-  addSocket('CROWN_APEX', bones.head, 0, 0.42, 0);
-  addSocket('WEAPON_TIP_R', hammerHead, 0, 0.16, 0);
-  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.10);
-  addSocket('BACK_WING_L', bones.chest, 0.34, 0.22, -0.24);
-  addSocket('BACK_WING_R', bones.chest, -0.34, 0.22, -0.24);
+  addSocket('CHEST_CORE', bones.chest, 0, 0.24, 0.46);
+  addSocket('CROWN_APEX', bones.head, 0, 0.48, 0);
+  addSocket('WEAPON_GRIP_R', hammer, 0, 0.0, 0);
+  addSocket('WEAPON_TIP_R', hammerHead, 0, 0.26, 0);
+  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.12);
+  addSocket('BACK_WING_L', bones.chest, 0.48, 0.30, -0.26);
+  addSocket('BACK_WING_R', bones.chest, -0.48, 0.30, -0.26);
 
   captureRestPose(rig);
   return rig;
@@ -400,77 +765,105 @@ export function applyHoneyBearPose3D(rig, atkId, fi) {
   if (rig.handPot) rig.handPot.visible = false;
   if (rig.ohkLetter) rig.ohkLetter.visible = false;
   if (rig.hammerGlow) rig.hammerGlow.visible = false;
+  if (Array.isArray(rig.hammerBees)) {
+    for (let b = 0; b < rig.hammerBees.length; b++) {
+      const ba = (b / rig.hammerBees.length) * Math.PI * 2 + f * 0.42;
+      const orbR = (atkId === 'A01' || atkId === 'A03') ? 0.42 : 0.36;
+      rig.hammerBees[b].position.set(Math.cos(ba) * orbR, Math.sin(ba) * orbR * 0.85 + 0.08, Math.sin(ba * 2) * 0.26);
+    }
+  }
 
   let p = {};
   if (atkId === 'A01') {
-    // A01 Ursa Fury Swipes: Dash forward + 3 aggressive Honeypot Hammer swipes!
-    const dash = [0, -0.10, -0.16, 0.10, 0.42, 0.56, 0.60, 0.62, 0.62, 0.60, 0.56, 0.46, 0.30, 0.14, 0.04, 0][f];
-    const swp  = [0, -0.55, -0.82, -0.95, 0.85, 0.98, 0.35, -0.88, -0.96, 0.25, 0.96, 1.05, 0.62, 0.24, 0.06, 0][f];
-    const stride = Math.sin(f * 1.45) * (f >= 3 && f <= 12 ? 0.52 : 0);
+    // A01 Ursa Fury Swipes: Dash forward + 3 WIDE EXTENDED-ARM OUTWARD HAMMER-HEAD SWEEPS!
+    // swp < 0 = coiled/swept right (-X), swp > 0 = whipped far across front to left (+X);
+    // Extended elbow + outward weapon pitch keeps the heavy Honeypot Hammer Head sweeping far outside arm reach!
+    const dash = [0, -0.08, -0.14, 0.14, 0.40, 0.54, 0.58, 0.60, 0.60, 0.58, 0.54, 0.44, 0.28, 0.14, 0.04, 0][f];
+    const swp  = [0, -0.45, -0.88, -1.05, -0.15, 0.85, 1.02, 0.10, -0.92, -0.98, 0.05, 0.96, 1.12, 0.56, 0.20, 0][f];
+    const active = (f >= 3 && f <= 12) ? 1 : 0;
+    const stride = Math.sin(f * 1.45) * (active ? 0.46 : 0);
+    if (rig.hammerGlow) rig.hammerGlow.visible = (f >= 3 && f <= 12);
+    // Arc lift peaks when hammer sweeps straight across front (swp ≈ 0), keeping head horizontal & extended outward!
+    const frontPeak = active ? Math.max(0, 1 - Math.abs(swp) * 0.65) : 0;
     p = {
-      liftY: Math.abs(stride) * 0.08,
+      liftY: Math.abs(stride) * 0.07,
       lungeZ: dash,
-      pelvisYaw: swp * 0.45,
-      spineYaw: swp * 0.65,
-      spinePitch: f >= 4 && f <= 12 ? 0.34 : -0.14,
-      armRFwd: 0.48 + Math.abs(swp) * 0.72,
-      armROut: 0.36 + swp * 0.62,
-      elbowRBend: 0.34,
-      weaponRPitch: 0.42 + swp * 0.55,
-      armLFwd: 0.42 - swp * 0.32,
-      armLOut: 0.34,
+      pelvisYaw: swp * 0.48,
+      spineYaw: swp * 0.72,
+      spinePitch: active ? 0.24 : -0.08,
+      headYaw: -swp * 0.24,
+      armRFwd: 0.48 + frontPeak * 0.68 + Math.abs(swp) * 0.22,
+      armROut: 0.52 - swp * 0.78,
+      elbowRBend: active ? 0.04 : 0.14,
+      weaponRPitch: 1.06 + frontPeak * 0.40,
+      weaponRYaw: 0.48 + swp * 0.42,
+      weaponRRoll: -0.36 + swp * 0.72,
+      armLFwd: 0.34 - swp * 0.28,
+      armLOut: 0.38,
       thighRFwd: stride,
       thighLFwd: -stride,
-      kneeRBend: Math.max(0, stride) * 0.45,
-      kneeLBend: Math.max(0, -stride) * 0.45
+      kneeRBend: Math.max(0, stride) * 0.42,
+      kneeLBend: Math.max(0, -stride) * 0.42
     };
   } else if (atkId === 'A02') {
     // A02 Rolling Honey Jar: Reach behind back/belt for spare pot (F01-F05) -> Underhand Bowling Roll (F06-F13)!
     const reach = [0, 0.55, 0.95, 1.0, 0.85, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
     const bowl  = [0, 0, 0, 0, 0, -0.45, -0.95, 0.35, 1.0, 0.92, 0.68, 0.38, 0.16, 0.04, 0, 0][f];
     if (rig.sparePot) rig.sparePot.visible = (f < 2 || f >= 13);
-    if (rig.handPot) rig.handPot.visible = (f >= 2 && f <= 7);
+    if (rig.handPot) rig.handPot.visible = (f >= 2 && f <= 6);
     p = {
-      liftY: -Math.max(0, -bowl) * 0.12 - (f >= 7 && f <= 10 ? 0.10 : 0),
-      lungeZ: Math.max(0, bowl) * 0.36,
-      pelvisYaw: -reach * 0.32 + bowl * 0.46,
-      spineYaw: -reach * 0.38 + bowl * 0.58,
-      spinePitch: 0.16 + Math.max(0, bowl) * 0.44,
-      armRFwd: -0.25,
-      armROut: 0.42,
+      liftY: -Math.max(0, -bowl) * 0.10 - (f >= 7 && f <= 10 ? 0.08 : 0),
+      lungeZ: Math.max(0, bowl) * 0.34,
+      pelvisYaw: -reach * 0.32 + bowl * 0.44,
+      spineYaw: -reach * 0.38 + bowl * 0.56,
+      spinePitch: 0.14 + Math.max(0, bowl) * 0.40,
+      armRFwd: -0.22,
+      armROut: 0.52,
+      weaponRPitch: 0.18,
+      weaponRRoll: -0.28,
       armLFwd: -reach * 0.85 + bowl * 1.18,
       armLOut: reach * 0.38 + 0.18,
       elbowLBend: reach * 0.82 + 0.16,
-      thighLFwd: Math.max(0, bowl) * 0.48,
-      kneeLBend: Math.max(0, bowl) * 0.52
+      thighLFwd: Math.max(0, bowl) * 0.44,
+      kneeLBend: Math.max(0, bowl) * 0.48
     };
   } else if (atkId === 'A03') {
-    // A03 Honeypot Slowswipe: Charge glowing yellow honey hammer (F01-F05) -> Heavy Horizontal Smash (F06-F12)!
-    const w = [0, 0.34, 0.68, 0.92, 1.0, 0.95, -0.78, -1.0, -0.90, -0.64, -0.36, -0.16, -0.05, 0, 0, 0][f];
-    const wind = Math.max(0, w), strike = Math.max(0, -w);
+    // A03 Honeypot Slowswipe: Charge glowing yellow hammer coiled wide right (F01-F05) ->
+    // MASSIVE FULL-EXTENSION WIDE HORIZONTAL HAMMER-HEAD CLEAVE (F06-F12)!
+    const sweepArr = [0, -0.35, -0.68, -0.96, -1.12, -1.15, -0.42, 0.45, 1.02, 1.16, 0.86, 0.52, 0.24, 0.08, 0, 0];
+    const sw = sweepArr[f];
+    const wind = f <= 5 ? Math.min(1, -sw / 1.15) : 0;
+    const strike = (f >= 6 && f <= 12) ? Math.min(1, (f <= 9 ? (f - 5) / 3 : (13 - f) / 4)) : 0;
+    const frontPeak = (f >= 6 && f <= 10) ? Math.max(0, 1 - Math.abs(sw) * 0.65) : 0;
     if (rig.hammerGlow) rig.hammerGlow.visible = (f >= 1 && f <= 12);
     p = {
-      lungeZ: -wind * 0.14 + strike * 0.34,
-      pelvisYaw: -wind * 0.46 + strike * 0.60,
-      spineYaw: -wind * 0.58 + strike * 0.72,
-      spinePitch: -wind * 0.18 + strike * 0.36,
-      armRFwd: -wind * 0.44 + strike * 1.32,
-      armROut: wind * 0.76 - strike * 0.18,
-      elbowRBend: wind * 0.54 + 0.16,
-      weaponRPitch: wind * 0.30 + strike * 0.78,
-      armLFwd: 0.32 - strike * 0.35,
-      armLOut: 0.32,
-      thighRFwd: strike * 0.40,
-      kneeRBend: strike * 0.34
+      lungeZ: -wind * 0.14 + strike * 0.36,
+      pelvisYaw: sw * 0.52,
+      spineYaw: sw * 0.78,
+      spinePitch: -wind * 0.12 + strike * 0.28,
+      headYaw: -sw * 0.26,
+      armRFwd: -wind * 0.18 + strike * (0.72 + frontPeak * 0.56),
+      armROut: 0.56 - sw * 0.84,
+      elbowRBend: wind * 0.24 + (strike > 0 ? 0.02 : 0.08),
+      weaponRPitch: wind * 0.55 + strike * (1.18 + frontPeak * 0.42),
+      weaponRYaw: 0.48 + sw * 0.48,
+      weaponRRoll: -0.36 + sw * 0.78,
+      armLFwd: 0.28 - strike * 0.32,
+      armLOut: 0.36,
+      thighRFwd: strike * 0.38,
+      kneeRBend: strike * 0.32
     };
   } else if (atkId === 'A04') {
     // A04 Wide Honey Nova + Bee Swarm: Gather honey energy -> wide circular scatter toss!
     const radial = Math.sin((f / 15) * Math.PI);
+    if (rig.sparePot) rig.sparePot.visible = (f < 4 || f >= 12);
     p = {
-      liftY: radial * 0.12,
-      spinePitch: -radial * 0.12 + (f >= 6 && f <= 11 ? 0.30 : 0),
-      armRFwd: radial * 0.75,
-      armROut: radial * 1.05,
+      liftY: radial * 0.10,
+      spinePitch: -radial * 0.10 + (f >= 6 && f <= 11 ? 0.26 : 0),
+      armRFwd: radial * 0.45,
+      armROut: 0.45 + radial * 0.85,
+      weaponRPitch: radial * 0.35,
+      weaponRRoll: -radial * 0.45,
       armLFwd: radial * 0.85,
       armLOut: radial * 1.15,
       thighRFwd: radial * 0.14,
@@ -483,35 +876,39 @@ export function applyHoneyBearPose3D(rig, atkId, fi) {
     if (rig.sparePot) rig.sparePot.visible = (f < 2 || f >= 13);
     if (rig.handPot) rig.handPot.visible = (f >= 2 && f <= 7);
     p = {
-      liftY: hoist * 0.10 - hurl * 0.06,
-      lungeZ: -hoist * 0.12 + hurl * 0.34,
-      spinePitch: -hoist * 0.28 + hurl * 0.42,
-      headPitch: -hoist * 0.22 + hurl * 0.12,
-      armRFwd: -0.15 + hurl * 0.35,
-      armROut: 0.32,
+      liftY: hoist * 0.08 - hurl * 0.05,
+      lungeZ: -hoist * 0.10 + hurl * 0.32,
+      spinePitch: -hoist * 0.24 + hurl * 0.38,
+      headPitch: -hoist * 0.18 + hurl * 0.10,
+      armRFwd: -0.18 + hurl * 0.24,
+      armROut: 0.48,
+      weaponRPitch: 0.12,
+      weaponRRoll: -0.25,
       armLFwd: hoist * 1.95 + hurl * 1.12,
       armLOut: hoist * 0.22 + hurl * 0.24,
       elbowLBend: 0.18,
-      thighLFwd: hurl * 0.40,
-      kneeLBend: hurl * 0.34
+      thighLFwd: hurl * 0.38,
+      kneeLBend: hurl * 0.32
     };
   } else if (atkId === 'A06') {
     // A06 Tummy Drum Shockwave: Proud belly-drumming rhythm triggering arena shockwaves!
     const active = (f >= 1 && f <= 13) ? 1 : 0;
     const beat = Math.sin(f * 2.15) * active;
     p = {
-      liftY: Math.abs(beat) * 0.07,
-      spinePitch: -0.22 * active,
-      headPitch: -0.16 * active,
-      spineYaw: beat * 0.22,
-      armRFwd: 0.78 + beat * 0.38,
-      armROut: 0.46 - Math.abs(beat) * 0.24,
-      elbowRBend: 0.88,
-      armLFwd: 0.78 - beat * 0.38,
-      armLOut: 0.46 - Math.abs(beat) * 0.24,
-      elbowLBend: 0.88,
-      kneeRBend: 0.24 * active,
-      kneeLBend: 0.24 * active
+      liftY: Math.abs(beat) * 0.06,
+      spinePitch: -0.18 * active,
+      headPitch: -0.14 * active,
+      spineYaw: beat * 0.20,
+      armRFwd: 0.56 + beat * 0.32,
+      armROut: 0.42 - Math.abs(beat) * 0.16,
+      elbowRBend: 0.78,
+      weaponRPitch: -0.45 * active,
+      weaponRRoll: -0.55 * active,
+      armLFwd: 0.78 - beat * 0.36,
+      armLOut: 0.44 - Math.abs(beat) * 0.22,
+      elbowLBend: 0.86,
+      kneeRBend: 0.22 * active,
+      kneeLBend: 0.22 * active
     };
   } else {
     // A07 Christopher Robin Letter OHK: Draws sealed letter from pocket (F01-F09) -> fires fatal letter (F10-F14)!
@@ -519,17 +916,19 @@ export function applyHoneyBearPose3D(rig, atkId, fi) {
     const rel = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.95, 1.0, 0.84, 0.52, 0.22, 0][f];
     if (rig.ohkLetter) rig.ohkLetter.visible = (f >= 1 && f <= 9);
     p = {
-      lungeZ: -chg * 0.16 + rel * 0.46,
-      pelvisYaw: -chg * 0.34 + rel * 0.56,
-      spineYaw: -chg * 0.42 + rel * 0.68,
-      spinePitch: -chg * 0.14 + rel * 0.34,
-      armRFwd: -0.18,
-      armROut: 0.36,
+      lungeZ: -chg * 0.14 + rel * 0.42,
+      pelvisYaw: -chg * 0.34 + rel * 0.54,
+      spineYaw: -chg * 0.42 + rel * 0.66,
+      spinePitch: -chg * 0.12 + rel * 0.32,
+      armRFwd: -0.22,
+      armROut: 0.48,
+      weaponRPitch: 0.14,
+      weaponRRoll: -0.24,
       armLFwd: chg * 1.12 + rel * 1.48,
       armLOut: chg * 0.26 + rel * 0.18,
-      elbowLBend: chg * 0.32 - rel * 0.24,
+      elbowLBend: chg * 0.52 + rel * 0.10,
       thighLFwd: rel * 0.44,
-      kneeLBend: rel * 0.36
+      kneeLBend: rel * 0.34
     };
   }
   applyAnatomicalPose(rig, p);
@@ -780,7 +1179,7 @@ export const STAGE2_REMAINING_PART1_REGISTRY = {
     displayName: 'Honey Bear',
     excelFilled: 7,
     stubAttacks: [],
-    camSpec: { target: [0, 0.98, 0], halfHeight: 1.26, elevationDeg: 14 },
+    camSpec: { target: [0, 0.98, 0], halfHeight: 1.44, elevationDeg: 14 },
     createRig: createHoneyBear3DRig,
     applyPose: (rig, atkId, f) => applyHoneyBearPose3D(rig, atkId, f)
   },

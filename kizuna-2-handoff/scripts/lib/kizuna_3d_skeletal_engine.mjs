@@ -489,10 +489,29 @@ export function applyAnatomicalPose(rig, p = {}) {
   if (b.skirt_L) b.skirt_L.rotation.z = r.skirt_L.rot.z + Math.abs(lag) * 0.22 + (p.skirtFlare || 0);
 
   // Optional insectoid/special bones (Queen Vespa wings & abdomen/stinger)
-  if (b.wing_UR) b.wing_UR.rotation.y = r.wing_UR.rot.y + (p.wingFlap || 0);
-  if (b.wing_UL) b.wing_UL.rotation.y = r.wing_UL.rot.y - (p.wingFlap || 0);
-  if (b.wing_LR) b.wing_LR.rotation.y = r.wing_LR.rot.y + (p.wingFlap || 0) * 0.85;
-  if (b.wing_LL) b.wing_LL.rotation.y = r.wing_LL.rot.y - (p.wingFlap || 0) * 0.85;
+  const wFlap = p.wingFlap || 0;
+  const wLift = p.wingLift || 0;
+  const wPitch = p.wingPitch || 0;
+  if (b.wing_UR) {
+    b.wing_UR.rotation.x = r.wing_UR.rot.x + wPitch;
+    b.wing_UR.rotation.y = r.wing_UR.rot.y + wFlap;
+    b.wing_UR.rotation.z = r.wing_UR.rot.z - wLift;
+  }
+  if (b.wing_UL) {
+    b.wing_UL.rotation.x = r.wing_UL.rot.x + wPitch;
+    b.wing_UL.rotation.y = r.wing_UL.rot.y - wFlap;
+    b.wing_UL.rotation.z = r.wing_UL.rot.z + wLift;
+  }
+  if (b.wing_LR) {
+    b.wing_LR.rotation.x = r.wing_LR.rot.x + wPitch * 0.85;
+    b.wing_LR.rotation.y = r.wing_LR.rot.y + wFlap * 0.85;
+    b.wing_LR.rotation.z = r.wing_LR.rot.z - wLift * 0.72;
+  }
+  if (b.wing_LL) {
+    b.wing_LL.rotation.x = r.wing_LL.rot.x + wPitch * 0.85;
+    b.wing_LL.rotation.y = r.wing_LL.rot.y - wFlap * 0.85;
+    b.wing_LL.rotation.z = r.wing_LL.rot.z + wLift * 0.72;
+  }
   if (b.abdomen) {
     b.abdomen.rotation.x = r.abdomen.rot.x + (p.abdomenCurl || 0);
   }
@@ -761,6 +780,74 @@ export function rasterizeRigToAscii128(rootObj, camera, opts = {}) {
           col = mixRgb(col, accentRgb, 0.48);
         } else if (pleat < -0.55) {
           col = mixRgb(col, shadowRgb, 0.45);
+        }
+      } else if (detailPattern === 'dragon_scales' || detailPattern === 'scales') {
+        // Staggered imbricated dragon scales: deep beveled cups with burnished accent scale ridges
+        const row = ly * 24.0;
+        const rowInt = Math.floor(row);
+        const colCoord = (lx * 22.0 + lz * 14.0) + ((rowInt & 1) * 0.5);
+        const uRow = row - rowInt;
+        const uCol = colCoord - Math.floor(colCoord);
+        const rimDist = Math.hypot((uCol - 0.5) * 1.15, (uRow - 0.35) * 1.25);
+        if (rimDist > 0.64) {
+          col = mixRgb(col, shadowRgb, 0.72);
+        } else if (rimDist > 0.52) {
+          col = mixRgb(col, accentRgb, 0.62);
+        } else if (rimDist < 0.25) {
+          col = mixRgb(col, hiRgb, 0.42);
+        }
+      } else if (detailPattern === 'feathers') {
+        // Imbricated avian/angelic plumes: central bright rachis spine + angled vane barbs + shadowed overlap tips
+        const row = ly * 18.0;
+        const rowInt = Math.floor(row);
+        const colCoord = (lx * 18.0 + lz * 14.0) + ((rowInt & 1) * 0.5);
+        const uRow = row - rowInt;
+        const uCol = colCoord - Math.floor(colCoord);
+        const dx = Math.abs(uCol - 0.5);
+        const barb = Math.sin((dx * 16.0 + uRow * 7.5) * Math.PI);
+        if (dx < 0.085) {
+          col = mixRgb(col, hiRgb, 0.65);
+        } else if (uRow < 0.16) {
+          col = mixRgb(col, shadowRgb, 0.68);
+        } else if (uRow > 0.84) {
+          col = mixRgb(col, accentRgb, 0.62);
+        } else if (barb > 0.45) {
+          col = mixRgb(col, accentRgb, 0.32);
+        } else if (barb < -0.55) {
+          col = mixRgb(col, shadowRgb, 0.35);
+        }
+      } else if (detailPattern === 'plate_ribs' || detailPattern === 'armor_plates') {
+        // Chamfered overlapping plate lames with dark joint grooves, sunlit bevels, and edge rivets
+        const seam = ly * 16.0;
+        const f = seam - Math.floor(seam);
+        const rivetWave = Math.cos(lx * 38.0 + lz * 32.0);
+        if (f < 0.14) {
+          col = mixRgb(col, shadowRgb, 0.78);
+        } else if (f < 0.28) {
+          col = mixRgb(col, hiRgb, 0.56);
+        } else if (f > 0.78 && rivetWave > 0.72) {
+          col = mixRgb(col, accentRgb, 0.82);
+        } else if (Math.abs(lx) < 0.036) {
+          col = mixRgb(col, accentRgb, 0.48);
+        }
+      } else if (detailPattern === 'chitin_ribs') {
+        // Segmented insectoid/arthropod carapace bands with glossy dorsal crest
+        const ring = Math.sin(ly * 32.0 + Math.abs(lx) * 8.0);
+        const dorsal = Math.max(0, 1 - Math.abs(lx) * 5.0);
+        if (ring < -0.62) {
+          col = mixRgb(col, shadowRgb, 0.72);
+        } else if (ring > 0.55 || dorsal > 0.65) {
+          col = mixRgb(col, accentRgb, 0.58);
+        }
+      } else if (detailPattern === 'fur_tufts') {
+        // Shaggy layered pelt locks with jagged dark undercoat & tipped highlights
+        const tuft = Math.sin(lx * 34.0 + lz * 28.0 + Math.sin(ly * 22.0) * 1.8)
+                   * Math.cos(ly * 26.0 - Math.abs(lx) * 12.0);
+        const tipGlow = Math.max(0, 1 - Math.abs(cnz)) * 0.45;
+        if (tuft < -0.35) {
+          col = mixRgb(col, shadowRgb, 0.68);
+        } else if (tuft > 0.42 || tipGlow > 0.30) {
+          col = mixRgb(col, accentRgb, 0.54);
         }
       }
 

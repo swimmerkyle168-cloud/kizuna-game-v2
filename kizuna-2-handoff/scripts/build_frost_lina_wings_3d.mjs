@@ -243,7 +243,7 @@ function bakeLinaWings() {
   const atkHalfH = neutralCamSpec.halfHeight * (LINA_ATK_ROWS / ROWS);
   const atkAspect = (LINA_ATK_COLS * 2.6) / (LINA_ATK_ROWS * 4.05);
   const atkCam = createCameraForRig({
-    target: [0.0, 1.24, 0.0],
+    target: [0.0, LINA_CAMERA_SPEC.target[1] + 0.05, 0.0],
     halfHeight: atkHalfH,
     aspect: atkAspect,
     elevationDeg: LINA_CAMERA_SPEC.elevationDeg

@@ -717,6 +717,47 @@
       border-top: 1px solid var(--border);
     }
     .tune-fields.hidden { display: none; }
+    .tune-axis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .tune-axis-grid .field label,
+    .tune-axis-grid .slider-head {
+      font-size: 10.5px;
+    }
+    .tint-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .tint-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+    .tint-chip span {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tint-chip input[type="color"] {
+      width: 28px;
+      height: 22px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      padding: 1px;
+      flex-shrink: 0;
+    }
     .tint-row { display: flex; align-items: center; gap: 8px; }
     .tint-row input[type="color"] {
       width: 42px;
@@ -726,6 +767,102 @@
       background: transparent;
       cursor: pointer;
       padding: 1px;
+    }
+    .smith-templates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Spore Body Mode Segmented Switch & Skeleton Joint Graph */
+    .mode-segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+    .mode-seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .mode-seg-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+    .mode-seg-btn.active {
+      background: #10203a;
+      border-color: var(--accent);
+      color: #f0f9ff;
+    }
+    .roster-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+    .roster-filter-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .roster-filter-btn.active {
+      background: #10203a;
+      border-color: var(--border-strong);
+      color: #f0f9ff;
+    }
+    .joint-graph {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      padding: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+    .joint-node {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 5px 6px;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+    }
+    .joint-node:hover { color: var(--text); border-color: var(--border-strong); }
+    .joint-node.active {
+      color: #f0f9ff;
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .joint-node.edited {
+      border-color: var(--gold);
+      color: #fef3c7;
     }
 
     .stance-grid, .palette-grid, .action-grid {
@@ -1004,6 +1141,7 @@
 
           <div class="dock-group">
             <button class="btn-secondary" id="btnPlayPose" type="button">Play</button>
+            <button class="btn-secondary active" id="btnJointPins" type="button" title="Toggle clickable 3D skeleton joint pins">Joints</button>
             <button class="btn-secondary" id="btnSockets" type="button">Sockets</button>
             <button class="btn-secondary" id="btnHideDock" type="button" title="Toggle Bottom Dock (H)">Hide</button>
           </div>
@@ -1073,7 +1211,7 @@
           <div class="editor-head">
             <div class="editor-title-wrap">
               <div class="editor-title" id="editorTitle">Roster &amp; Presets</div>
-              <div class="editor-sub" id="editorSub">8 KIZUNA Boss Benchmarks · 2 Mob Starters</div>
+              <div class="editor-sub" id="editorSub">25 KIZUNA Roster Bosses · 2 Mob Starters</div>
             </div>
             <div style="display:flex;gap:4px;" id="editorHeadActions"></div>
           </div>
@@ -1133,7 +1271,13 @@
       MODULAR_PART_CATALOG,
       POSE_PRESETS,
       DEFAULT_PROPORTIONS,
+      BODY_TYPE_PRESETS,
+      SURFACE_DETAIL_PATTERNS,
+      DEFAULT_WEAPON_FORGE,
+      SWORD_SMITH_OPTIONS,
       DEFAULT_FORGE_RECIPES,
+      DEFAULT_JOINT_POSE,
+      CANONICAL_BOSS_META,
       ENERGY_TYPES,
       ENERGY_TETHER_ROUTES,
       ENERGY_TETHER_STYLES,
@@ -1158,7 +1302,7 @@
       COLS,
       ROWS,
       DIRS_8_SPEC
-    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V3_6';
+    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V5_0';
 
     const SAVED_RECIPES_KEY = 'kizuna_forge_saved_recipes_v1';
     const CUSTOM_FIXTURES_KEY = 'kizuna_custom_forge_fixtures_v1';
@@ -1209,6 +1353,7 @@
       activeTab: 'presets',
       slotSearch: '',
       tuneExpanded: true,
+      smithExpanded: true,
       shadingMode: 'pbr',
       dirCode: 'S',
       poseId: 'idle',
@@ -1223,6 +1368,13 @@
       asciiViewMode: 'single', // 'single' | 'strip'
       asciiZoom: 'fit',
       showSockets: false,
+      showJointPins: true,
+      selectedJoint: 'chest',
+      showAllJoints: false,
+      rosterFilter: 'all',
+      rosterSearch: '',
+      lastBipedArchetype: 'humanoid_regal',
+      lastBipedStance: 'regal_sovereign',
       lockedSlots: new Set(),
       dirty: false,
       projectCharacters: [],
@@ -1233,6 +1385,7 @@
       glbScale: 1.0,
       glbOffsetY: 0.0,
       rig: null,
+      jointPinMeshes: [],
       latestPacked: null,
       latestStyledPacked: null,
       latestSockets: null,
@@ -1559,6 +1712,80 @@
       return true;
     }
 
+    function applyPatternDetailVertexColors(geo, baseRgb, shadowRgb, hiRgb, accentRgb, pattern) {
+      if (!geo || !geo.attributes?.position || !pattern) return false;
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const ac = accentRgb || hiRgb || baseRgb;
+      const sh = shadowRgb || baseRgb;
+      const hi = hiRgb || baseRgb;
+      const mix = (a, b, t) => {
+        const ct = Math.max(0, Math.min(1, t));
+        return [
+          (a[0] + (b[0] - a[0]) * ct) / 255,
+          (a[1] + (b[1] - a[1]) * ct) / 255,
+          (a[2] + (b[2] - a[2]) * ct) / 255
+        ];
+      };
+      for (let i = 0; i < pos.count; i++) {
+        const lx = pos.getX(i);
+        const ly = pos.getY(i);
+        const lz = pos.getZ(i);
+        let c = [baseRgb[0] / 255, baseRgb[1] / 255, baseRgb[2] / 255];
+        if (pattern === 'dragon_scales' || pattern === 'scales') {
+          const row = ly * 22.0;
+          const ri = Math.floor(row);
+          const colCoord = (lx * 20.0 + lz * 12.0) + ((ri & 1) * 0.5);
+          const d = Math.hypot(((colCoord - Math.floor(colCoord)) - 0.5) * 1.15, ((row - ri) - 0.35) * 1.25);
+          if (d > 0.62) c = mix(baseRgb, sh, 0.70);
+          else if (d > 0.50) c = mix(baseRgb, ac, 0.65);
+          else if (d < 0.25) c = mix(baseRgb, hi, 0.38);
+        } else if (pattern === 'feathers') {
+          const row = ly * 16.0;
+          const ri = Math.floor(row);
+          const colCoord = (lx * 16.0 + lz * 12.0) + ((ri & 1) * 0.5);
+          const uRow = row - ri;
+          const dx = Math.abs((colCoord - Math.floor(colCoord)) - 0.5);
+          if (dx < 0.10) c = mix(baseRgb, hi, 0.65);
+          else if (uRow < 0.16) c = mix(baseRgb, sh, 0.65);
+          else if (uRow > 0.82) c = mix(baseRgb, ac, 0.60);
+        } else if (pattern === 'plate_ribs' || pattern === 'armor_plates') {
+          const f = (ly * 15.0) - Math.floor(ly * 15.0);
+          if (f < 0.14) c = mix(baseRgb, sh, 0.72);
+          else if (f < 0.28) c = mix(baseRgb, hi, 0.50);
+          else if (Math.abs(lx) < 0.036) c = mix(baseRgb, ac, 0.55);
+        } else if (pattern === 'chitin_ribs') {
+          const ring = Math.sin(ly * 30.0 + Math.abs(lx) * 8.0);
+          if (ring < -0.58) c = mix(baseRgb, sh, 0.68);
+          else if (ring > 0.52) c = mix(baseRgb, ac, 0.55);
+        } else if (pattern === 'fur_tufts') {
+          const tuft = Math.sin(lx * 30.0 + lz * 24.0) * Math.cos(ly * 24.0);
+          if (tuft < -0.35) c = mix(baseRgb, sh, 0.64);
+          else if (tuft > 0.42) c = mix(baseRgb, ac, 0.54);
+        } else if (pattern === 'blade_runes') {
+          const rune = Math.sin(ly * 38.0) * Math.cos(lx * 54.0);
+          if (Math.abs(lx) < 0.030 || rune > 0.52) c = mix(baseRgb, ac, 0.82);
+        } else if (pattern === 'filigree') {
+          const wave = Math.sin(lx * 34 + ly * 24) * Math.cos(lz * 30 - ly * 20);
+          if (wave > 0.42 || Math.abs(Math.sin(ly * 26)) > 0.92) c = mix(baseRgb, ac, 0.75);
+        } else if (pattern === 'pleats') {
+          const pleat = Math.sin((Math.atan2(lx, lz + 0.001) * 10) + lx * 26);
+          if (pleat > 0.55) c = mix(baseRgb, ac, 0.52);
+          else if (pleat < -0.55) c = mix(baseRgb, sh, 0.48);
+        } else if (pattern === 'hair_waves') {
+          const strand = Math.sin(lx * 40 + lz * 32 + Math.sin(ly * 14) * 2.0);
+          if (strand > 0.52) c = mix(baseRgb, ac, 0.48);
+          else if (strand < -0.55) c = mix(baseRgb, sh, 0.45);
+        }
+        const sr = new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
+        colors[i * 3] = sr.r;
+        colors[i * 3 + 1] = sr.g;
+        colors[i * 3 + 2] = sr.b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      return true;
+    }
+
     function applyViewportMaterials(rig) {
       const useToon = appState.shadingMode === 'toon';
       rig.rootGroup.traverse((obj) => {
@@ -1572,9 +1799,19 @@
         const isGlow = Boolean(obj.userData.emissive) || bank === 'glow' || isFlame;
 
         let useVtxFlame = false;
+        let useVtxPattern = false;
         if (isFlame && obj.geometry) {
           const isBrightCore = (r + g + b) > 540;
           useVtxFlame = applyFlameThermalVertexColors(obj.geometry, isBrightCore);
+        } else if (obj.userData.detailPattern && obj.geometry && obj.userData.detailPattern !== 'skirt_flames' && obj.userData.detailPattern !== 'smooth') {
+          useVtxPattern = applyPatternDetailVertexColors(
+            obj.geometry,
+            obj.userData.baseRgb,
+            obj.userData.shadowRgb,
+            obj.userData.hiRgb,
+            obj.userData.accentRgb,
+            obj.userData.detailPattern
+          );
         }
 
         const oldMat = obj.material;
@@ -1590,7 +1827,8 @@
           });
         } else if (useToon) {
           obj.material = new THREE.MeshToonMaterial({
-            color: col,
+            color: useVtxPattern ? new THREE.Color('#ffffff') : col,
+            vertexColors: useVtxPattern,
             gradientMap: toonGradientMap,
             emissive: isGlow ? col : new THREE.Color('#000000'),
             emissiveIntensity: isGlow ? 0.52 : 0,
@@ -1598,7 +1836,8 @@
           });
         } else {
           obj.material = new THREE.MeshStandardMaterial({
-            color: col,
+            color: useVtxPattern ? new THREE.Color('#ffffff') : col,
+            vertexColors: useVtxPattern,
             roughness: isGlow ? 0.28 : (isMetal ? 0.24 : (isArmor ? 0.42 : 0.72)),
             metalness: isMetal ? 0.78 : (isArmor ? 0.28 : 0.06),
             envMapIntensity: isMetal ? 0.85 : (isArmor ? 0.48 : 0.28),
@@ -1610,6 +1849,47 @@
         oldMat?.dispose?.();
       });
     }
+
+    const JOINT_SLIDER_META = {
+      spinePitch:     { label: 'Spine Pitch',     min: -1.0,  max: 1.0,  step: 0.02 },
+      spineYaw:       { label: 'Spine Twist',     min: -1.0,  max: 1.0,  step: 0.02 },
+      chestPitch:     { label: 'Chest Pitch',     min: -1.0,  max: 1.0,  step: 0.02 },
+      neckPitch:      { label: 'Neck Pitch',      min: -1.0,  max: 1.0,  step: 0.02 },
+      headPitch:      { label: 'Head Pitch',      min: -1.0,  max: 1.0,  step: 0.02 },
+      headYaw:        { label: 'Head Turn',       min: -1.2,  max: 1.2,  step: 0.02 },
+      headRoll:       { label: 'Head Tilt',       min: -0.8,  max: 0.8,  step: 0.02 },
+      jawOpen:        { label: 'Jaw Open',        min: 0.0,   max: 1.2,  step: 0.02 },
+      shoulderSpread: { label: 'Shoulder Spread', min: -0.6,  max: 0.8,  step: 0.02 },
+      armRFwd:        { label: 'R Arm Swing',     min: -1.5,  max: 1.5,  step: 0.02 },
+      elbowRBend:     { label: 'R Elbow Bend',    min: -1.4,  max: 1.4,  step: 0.02 },
+      armLFwd:        { label: 'L Arm Swing',     min: -1.5,  max: 1.5,  step: 0.02 },
+      elbowLBend:     { label: 'L Elbow Bend',    min: -1.4,  max: 1.4,  step: 0.02 },
+      hipSpread:      { label: 'Hip Spread',      min: -0.6,  max: 0.8,  step: 0.02 },
+      thighRFwd:      { label: 'R Thigh / Hind',  min: -1.2,  max: 1.2,  step: 0.02 },
+      kneeRBend:      { label: 'R Knee / Hock',   min: -1.2,  max: 1.2,  step: 0.02 },
+      thighLFwd:      { label: 'L Thigh / Hind',  min: -1.2,  max: 1.2,  step: 0.02 },
+      kneeLBend:      { label: 'L Knee / Hock',   min: -1.2,  max: 1.2,  step: 0.02 },
+      tailLift:       { label: 'Tail / Skirt Lift', min: -1.0, max: 1.2, step: 0.02 },
+      floatHeight:    { label: 'Float Height',    min: -0.35, max: 0.55, step: 0.01 }
+    };
+
+    const JOINT_PIN_SPECS = [
+      { id: 'head',   label: 'Head',     boneKeys: ['headPivot', 'head'],          sliders: ['headPitch', 'headYaw', 'headRoll'], offset: [0, 0.14, 0] },
+      { id: 'jaw',    label: 'Jaw',      boneKeys: ['jawPivot'],                   sliders: ['jawOpen'], offset: [0.06, -0.02, 0] },
+      { id: 'neck',   label: 'Neck',     boneKeys: ['neckPivot', 'neck'],          sliders: ['neckPitch'], offset: [0, 0.03, 0] },
+      { id: 'chest',  label: 'Chest',    boneKeys: ['chestPivot', 'chest'],        sliders: ['chestPitch', 'spineYaw', 'shoulderSpread'], offset: [0, 0.08, 0] },
+      { id: 'spine',  label: 'Spine',    boneKeys: ['pelvisPivot', 'spine'],       sliders: ['spinePitch', 'spineYaw', 'floatHeight'], offset: [0, 0.04, 0] },
+      { id: 'tail',   label: 'Tail',     boneKeys: ['tailBase', 'skirt_back'],     sliders: ['tailLift'], offset: [0, 0.02, 0] },
+      { id: 'armR',   label: 'R Shldr',  boneKeys: ['shoulderFR', 'upper_arm_R'],  sliders: ['armRFwd', 'shoulderSpread'], offset: [0, 0, 0] },
+      { id: 'elbowR', label: 'R Elbow',  boneKeys: ['elbowFR', 'forearm_R'],       sliders: ['elbowRBend'], offset: [0, 0, 0] },
+      { id: 'armL',   label: 'L Shldr',  boneKeys: ['shoulderFL', 'upper_arm_L'],  sliders: ['armLFwd', 'shoulderSpread'], offset: [0, 0, 0] },
+      { id: 'elbowL', label: 'L Elbow',  boneKeys: ['elbowFL', 'forearm_L'],       sliders: ['elbowLBend'], offset: [0, 0, 0] },
+      { id: 'thighR', label: 'R Hip',    boneKeys: ['hipHR', 'thigh_R'],           sliders: ['thighRFwd', 'hipSpread'], offset: [0, 0, 0] },
+      { id: 'kneeR',  label: 'R Knee',   boneKeys: ['hockHR', 'calf_R'],           sliders: ['kneeRBend'], offset: [0, 0, 0] },
+      { id: 'thighL', label: 'L Hip',    boneKeys: ['hipHL', 'thigh_L'],           sliders: ['thighLFwd', 'hipSpread'], offset: [0, 0, 0] },
+      { id: 'kneeL',  label: 'L Knee',   boneKeys: ['hockHL', 'calf_L'],           sliders: ['kneeLBend'], offset: [0, 0, 0] },
+      { id: 'float',  label: 'Float',    boneKeys: ['pelvisPivot', 'pelvis'],      sliders: ['floatHeight', 'hipSpread'], offset: [0, -0.06, 0], uiOnlyPin: false }
+    ];
 
     function buildSocketMarkers(rig) {
       const geo = new THREE.SphereGeometry(0.042, 8, 6);
@@ -1626,10 +1906,88 @@
       if (!appState.rig) return;
       for (const obj of Object.values(appState.rig.sockets)) {
         obj.children.forEach((ch) => {
-          if (ch.name?.startsWith('marker_')) ch.visible = visible;
+          if (ch.name?.startsWith('marker_') && !ch.userData?.isJointPin) ch.visible = visible;
         });
       }
     }
+
+    const jointPinGeo = new THREE.SphereGeometry(0.032, 10, 8);
+    function buildJointPins(rig) {
+      appState.jointPinMeshes = [];
+      for (const spec of JOINT_PIN_SPECS) {
+        if (spec.id === 'float') continue; // 'spine' / 'pelvis' already holds root pin cleanly
+        let bone = null;
+        for (const k of spec.boneKeys) {
+          if (rig.bones?.[k]) { bone = rig.bones[k]; break; }
+        }
+        if (!bone) continue;
+        const isActive = appState.selectedJoint === spec.id;
+        const mat = new THREE.MeshBasicMaterial({
+          color: isActive ? '#38bdf8' : '#fbbf24',
+          depthTest: false,
+          transparent: true,
+          opacity: isActive ? 0.96 : 0.72
+        });
+        const pin = new THREE.Mesh(jointPinGeo, mat);
+        pin.name = `marker_joint_${spec.id}`;
+        pin.renderOrder = 25;
+        pin.userData = { isJointPin: true, jointKey: spec.id };
+        pin.position.set(spec.offset[0], spec.offset[1], spec.offset[2]);
+        pin.scale.setScalar(isActive ? 1.38 : 1.0);
+        pin.visible = appState.showJointPins;
+        bone.add(pin);
+        appState.jointPinMeshes.push(pin);
+      }
+    }
+
+    function refreshJointPinColors() {
+      for (const pin of appState.jointPinMeshes || []) {
+        const isActive = pin.userData?.jointKey === appState.selectedJoint;
+        pin.material.color.set(isActive ? '#38bdf8' : '#fbbf24');
+        pin.material.opacity = isActive ? 0.96 : 0.72;
+        pin.scale.setScalar(isActive ? 1.38 : 1.0);
+      }
+    }
+
+    function setJointPinsVisible(visible) {
+      for (const pin of appState.jointPinMeshes || []) {
+        pin.visible = visible;
+      }
+    }
+
+    const jointRaycaster = new THREE.Raycaster();
+    let pointerDownXY = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      pointerDownXY = { x: e.clientX, y: e.clientY };
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!pointerDownXY || e.button !== 0) return;
+      const dist = Math.hypot(e.clientX - pointerDownXY.x, e.clientY - pointerDownXY.y);
+      pointerDownXY = null;
+      if (dist >= 5 || !appState.showJointPins || !appState.jointPinMeshes?.length) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const ndc = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      jointRaycaster.setFromCamera(ndc, camera);
+      const hits = jointRaycaster.intersectObjects(appState.jointPinMeshes, false);
+      if (hits.length) {
+        const jointKey = hits[0].object.userData?.jointKey;
+        if (jointKey) {
+          appState.selectedJoint = jointKey;
+          refreshJointPinColors();
+          if (appState.activeTab !== 'body') {
+            appState.activeTab = 'body';
+            renderIconRail();
+          }
+          renderEditorPane();
+          requestRender();
+        }
+      }
+    });
 
     function rebuildRig(autoFrameIfArchetypeChanged = false) {
       const prevQuad = Boolean(appState.rig?.isQuadruped);
@@ -1644,9 +2002,18 @@
       applyViewportMaterials(rig);
       buildSocketMarkers(rig);
       setSocketMarkersVisible(appState.showSockets);
+      buildJointPins(rig);
+      setJointPinsVisible(appState.showJointPins);
       rigMount.add(rig.rootGroup);
       appState.rig = rig;
       appState.stripCacheKey = '';
+
+      if (appState.recipe.archetype && appState.recipe.archetype !== 'quadruped_beast') {
+        appState.lastBipedArchetype = appState.recipe.archetype;
+        if (appState.recipe.stanceId && !appState.recipe.stanceId.startsWith('quadruped_')) {
+          appState.lastBipedStance = appState.recipe.stanceId;
+        }
+      }
 
       if (autoFrameIfArchetypeChanged && prevQuad !== Boolean(rig.isQuadruped)) {
         const p = getCamPresetsForRig().front;
@@ -1663,11 +2030,17 @@
       rig.rootGroup.rotation.y = dirObj.yaw;
 
       setSocketMarkersVisible(false);
+      setJointPinsVisible(false);
       const prevDynVis = rig.dynamicFxGroup ? rig.dynamicFxGroup.visible : true;
       if (rig.dynamicFxGroup) rig.dynamicFxGroup.visible = false;
 
       const orthoCam = createCameraForRig(rig.camSpec || rig.archetype.camSpec);
-      const fireBounce = (appState.recipe.parts.backProp === 'lina_demon_flame_wings' || appState.recipe.parts.hair === 'lina_living_flame') ? 0.55 : 0.0;
+      const fireBounce = (
+        appState.recipe.parts.backProp === 'lina_demon_flame_wings' ||
+        appState.recipe.parts.backProp === 'canon_lina_backProp' ||
+        appState.recipe.parts.hair === 'lina_living_flame' ||
+        appState.recipe.parts.hair === 'canon_lina_hair'
+      ) ? 0.55 : 0.0;
       const { packed, bounds } = rasterizeRigToAscii128(rig.rootGroup, orthoCam, {
         cols: COLS,
         rows: ROWS,
@@ -1678,6 +2051,7 @@
 
       if (rig.dynamicFxGroup) rig.dynamicFxGroup.visible = appState.fxOn && prevDynVis;
       setSocketMarkersVisible(appState.showSockets);
+      setJointPinsVisible(appState.showJointPins);
 
       const styled = applyAsciiStyleToPacked(packed, appState.recipe.asciiStyle);
       return { packed, styled, bounds, sockets };
@@ -2344,6 +2718,8 @@
         if (t.sep) return '<div class="rail-sep"></div>';
         const active = appState.activeTab === t.id ? 'active' : '';
         const tuned = (t.isSlot && appState.recipe.partTweaks?.[t.id])
+          || (t.id === 'weaponR' && appState.recipe.parts?.weaponR === 'custom_forged_sword')
+          || (t.id === 'weaponL' && appState.recipe.parts?.weaponL === 'custom_forged_blade_L')
           || (t.id === 'tether' && appState.recipe.energyTether?.route && appState.recipe.energyTether.route !== 'none')
           || (t.id === 'bodyFx' && appState.recipe.bodyOverlayFx?.type && appState.recipe.bodyOverlayFx.type !== 'none')
           || (t.id === 'companions' && appState.recipe.parts?.companions && appState.recipe.parts.companions !== 'none')
@@ -2439,17 +2815,38 @@
           ...localOnly.map((r) => ({ ...r, _source: 'Browser', _hasPack: false }))
         ];
 
-        subEl.textContent = `${customAll.length} saved · 8 KIZUNA bosses · 2 mobs`;
+        const allBosses = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass === 'BOSS');
+        const allMobs = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass !== 'BOSS');
+        const q = (appState.rosterSearch || '').trim().toLowerCase();
+        const fMode = appState.rosterFilter || 'all';
+        const matchItem = (r) => {
+          const isQuad = r.archetype === 'quadruped_beast';
+          if (fMode === 'biped' && isQuad) return false;
+          if (fMode === 'quadruped' && !isQuad) return false;
+          if (!q) return true;
+          const meta = r.rosterSourceId ? CANONICAL_BOSS_META[r.rosterSourceId] : null;
+          return r.name.toLowerCase().includes(q)
+            || (r.rosterSourceId || '').toLowerCase().includes(q)
+            || (meta?.sourceLabel || '').toLowerCase().includes(q)
+            || (ARCHETYPES[r.archetype]?.label || '').toLowerCase().includes(q);
+        };
+        const bosses = allBosses.filter(matchItem);
+        const mobs = allMobs.filter(matchItem);
+
+        subEl.textContent = `${customAll.length} saved · ${allBosses.length} KIZUNA bosses · ${allMobs.length} mobs`;
         actionsEl.innerHTML = `<button class="cam-btn" id="btnRandHead" type="button">Randomize</button>`;
         document.getElementById('btnRandHead').addEventListener('click', randomizeCharacter);
 
         const renderCard = (r, isCustom) => {
           const pal = PALETTE_PRESETS[r.paletteId] || PALETTE_PRESETS.crimson_pyre;
           const active = appState.recipe.id === r.id ? 'active' : '';
-          const archLabel = ARCHETYPES[r.archetype]?.label.split(' ')[0] || 'Rig';
+          const archLabel = r.archetype === 'quadruped_beast'
+            ? 'Quadruped'
+            : (ARCHETYPES[r.archetype]?.label.split(' (')[0] || 'Biped');
+          const canonMeta = r.rosterSourceId ? CANONICAL_BOSS_META[r.rosterSourceId] : null;
           const srcHtml = isCustom
             ? `<span class="ok">${escHtml(r._source)}</span>`
-            : `<span class="src">${escHtml(r.entityClass)}</span>`;
+            : `<span class="src">${escHtml(canonMeta?.sourceLabel || r.entityClass)}</span>`;
           const inner = `
             <button class="visual-card ${active}" data-preset-id="${escHtml(r.id)}" data-custom="${isCustom ? '1' : '0'}" type="button">
               <div class="vc-title">${escHtml(r.name)}</div>
@@ -2465,20 +2862,39 @@
           return `<div class="saved-row">${inner}<button class="btn-danger" data-del-id="${escHtml(r.id)}" data-del-name="${escHtml(r.name)}" type="button" title="Delete saved character">Del</button></div>`;
         };
 
-        const bosses = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass === 'BOSS');
-        const mobs = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass !== 'BOSS');
-
         bodyEl.innerHTML = `
+          <input id="inpRosterSearch" type="text" placeholder="Search 25 bosses, rigs, or saved units..." value="${escHtml(appState.rosterSearch)}" />
+          <div class="roster-filter-bar">
+            <button class="roster-filter-btn ${fMode === 'all' ? 'active' : ''}" data-rf="all" type="button">All (${allBosses.length + allMobs.length})</button>
+            <button class="roster-filter-btn ${fMode === 'biped' ? 'active' : ''}" data-rf="biped" type="button">Biped</button>
+            <button class="roster-filter-btn ${fMode === 'quadruped' ? 'active' : ''}" data-rf="quadruped" type="button">Quadruped</button>
+          </div>
           ${customAll.length ? `
             <div class="sub-heading"><span>My Saved Characters (${customAll.length})</span></div>
             <div class="card-grid-1">${customAll.map((r) => renderCard(r, true)).join('')}</div>
             <div class="divider"></div>` : ''}
-          <div class="sub-heading"><span>All 8 KIZUNA Boss Benchmarks</span></div>
-          <div class="card-grid-1">${bosses.map((r) => renderCard(r, false)).join('')}</div>
-          <div class="divider"></div>
-          <div class="sub-heading"><span>Mob Starters</span></div>
-          <div class="card-grid-1">${mobs.map((r) => renderCard(r, false)).join('')}</div>
+          <div class="sub-heading"><span>All ${allBosses.length} KIZUNA Roster Bosses${bosses.length !== allBosses.length ? ` (${bosses.length})` : ''}</span></div>
+          <div class="card-grid-1">${bosses.map((r) => renderCard(r, false)).join('') || '<div class="vc-desc">No matching bosses.</div>'}</div>
+          ${mobs.length ? `
+            <div class="divider"></div>
+            <div class="sub-heading"><span>Mob Starters (${mobs.length})</span></div>
+            <div class="card-grid-1">${mobs.map((r) => renderCard(r, false)).join('')}</div>` : ''}
         `;
+
+        const rSearch = document.getElementById('inpRosterSearch');
+        rSearch?.addEventListener('input', (e) => {
+          appState.rosterSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderEditorPane();
+          const nextInp = document.getElementById('inpRosterSearch');
+          if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+        });
+        bodyEl.querySelectorAll('[data-rf]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.rosterFilter = btn.dataset.rf;
+            renderEditorPane();
+          });
+        });
 
         bodyEl.querySelectorAll('.visual-card[data-preset-id]').forEach((card) => {
           card.addEventListener('click', () => {
@@ -2509,30 +2925,101 @@
         return;
       }
 
-      // 2. BODY, ARCHETYPE & STANCE TAB
+      // 2. BODY, SPORE SKELETON POSE, ARCHETYPE & STANCE TAB
       if (tab.id === 'body') {
-        subEl.textContent = `${ARCHETYPES[appState.recipe.archetype]?.label} · ${appState.recipe.entityClass}`;
+        const isQuad = appState.recipe.archetype === 'quadruped_beast';
+        subEl.textContent = `${isQuad ? 'Quadruped' : 'Biped'} · ${ARCHETYPES[appState.recipe.archetype]?.label} · ${appState.recipe.entityClass}`;
         actionsEl.innerHTML = `<button class="cam-btn" id="btnResetBody" type="button">Reset</button>`;
         document.getElementById('btnResetBody').addEventListener('click', () => {
           pushUndoSnapshot();
           appState.recipe.scale = 1.0;
           appState.recipe.proportions = { ...DEFAULT_PROPORTIONS };
+          appState.recipe.jointPose = { ...DEFAULT_JOINT_POSE };
           rebuildRig();
           renderEditorPane();
-          showToast('Reset body proportions to benchmark defaults');
+          showToast('Reset body proportions and joint pose');
         });
 
+        const jp = appState.recipe.jointPose || { ...DEFAULT_JOINT_POSE };
+        const activeSpec = JOINT_PIN_SPECS.find((s) => s.id === appState.selectedJoint) || JOINT_PIN_SPECS[3];
+        const isJointEdited = (spec) => spec.sliders.some((k) => Math.abs((jp[k] ?? 0) - (DEFAULT_JOINT_POSE[k] ?? 0)) > 0.005);
+        const focusedSliders = activeSpec.sliders.map((k) => ({ key: k, ...JOINT_SLIDER_META[k], val: jp[k] ?? 0 }));
+        const allJointEntries = Object.entries(JOINT_SLIDER_META).map(([key, meta]) => ({ key, ...meta, val: jp[key] ?? 0 }));
+
         const pr = appState.recipe.proportions;
+        const isBodyPresetMatch = (preset) => Object.keys(DEFAULT_PROPORTIONS).every(
+          (k) => Math.abs((pr[k] ?? DEFAULT_PROPORTIONS[k]) - (preset.proportions[k] ?? DEFAULT_PROPORTIONS[k])) < 0.015
+        );
         const sliders = [
-          { key: 'height',    label: 'Height',      min: 0.82, max: 1.18, val: pr.height },
-          { key: 'shoulders', label: 'Shoulders',   min: 0.78, max: 1.30, val: pr.shoulders },
-          { key: 'waist',     label: 'Waist Width', min: 0.75, max: 1.30, val: pr.waist },
-          { key: 'headScale', label: 'Head Scale',  min: 0.78, max: 1.20, val: pr.headScale },
-          { key: 'limbLen',   label: 'Limb Length', min: 0.84, max: 1.20, val: pr.limbLen }
+          { key: 'height',     label: 'Height',        min: 0.82,  max: 1.18, val: pr.height },
+          { key: 'shoulders',  label: 'Shoulders',     min: 0.78,  max: 1.32, val: pr.shoulders },
+          { key: 'waist',      label: 'Waist Width',   min: 0.72,  max: 1.32, val: pr.waist },
+          { key: 'chestDepth', label: 'Chest Depth',   min: 0.72,  max: 1.38, val: pr.chestDepth ?? 1.0 },
+          { key: 'armBulk',    label: 'Arm Bulk',      min: 0.72,  max: 1.42, val: pr.armBulk ?? 1.0 },
+          { key: 'legBulk',    label: 'Leg Bulk',      min: 0.72,  max: 1.42, val: pr.legBulk ?? 1.0 },
+          { key: 'headScale',  label: 'Head Scale',    min: 0.76,  max: 1.24, val: pr.headScale },
+          { key: 'limbLen',    label: 'Limb Length',   min: 0.82,  max: 1.22, val: pr.limbLen }
         ];
+        const hunchVal = pr.hunch ?? 0.0;
+        const hunchLabel = (v) => (Math.abs(v) < 0.02 ? 'Neutral' : (v > 0 ? `+${Math.round(v * 100)}% Hunch` : `${Math.round(v * 100)}% Arch`));
+        const orderedStances = [...STANCE_PRESETS].sort((a, b) => {
+          const aq = a.id.startsWith('quadruped_') ? 1 : 0;
+          const bq = b.id.startsWith('quadruped_') ? 1 : 0;
+          if (isQuad) return bq - aq;
+          return aq - bq;
+        });
+
+        const nodeOrder = [
+          'armR', 'head', 'armL',
+          'elbowR', 'neck', 'elbowL',
+          'chest', 'jaw', 'spine',
+          'thighR', 'tail', 'thighL',
+          'kneeR', 'float', 'kneeL'
+        ];
+        const graphNodes = nodeOrder.map((id) => JOINT_PIN_SPECS.find((s) => s.id === id)).filter(Boolean);
 
         bodyEl.innerHTML = `
-          <div class="sub-heading"><span>Body Archetype (6 Rigs)</span></div>
+          <div class="sub-heading"><span>Skeleton Body Mode</span></div>
+          <div class="mode-segmented" role="group" aria-label="Skeleton Body Mode">
+            <button class="mode-seg-btn ${!isQuad ? 'active' : ''}" id="btnModeBiped" type="button">Biped Frame</button>
+            <button class="mode-seg-btn ${isQuad ? 'active' : ''}" id="btnModeQuad" type="button">Quadruped Beast</button>
+          </div>
+
+          <div class="sub-heading">
+            <span>Spore Skeleton &amp; Joint Pose</span>
+            <button class="cam-btn" id="btnResetJointPose" type="button">Reset Pose</button>
+          </div>
+          <div class="joint-graph" role="group" aria-label="Skeleton Joint Selector">
+            ${graphNodes.map((sp) => `
+              <button class="joint-node ${appState.selectedJoint === sp.id ? 'active' : ''} ${isJointEdited(sp) ? 'edited' : ''}" data-joint-node="${sp.id}" type="button" title="Select ${escHtml(sp.label)} joint">${escHtml(sp.label)}</button>
+            `).join('')}
+          </div>
+          <div class="tune-box">
+            <div class="tune-toggle" style="cursor:default;">
+              <span>Selected Joint · ${escHtml(activeSpec.label)}</span>
+              <button class="cam-btn" id="btnToggleAllJoints" type="button">${appState.showAllJoints ? 'Focused' : 'All 20'}</button>
+            </div>
+            <div class="tune-fields">
+              ${(appState.showAllJoints ? allJointEntries : focusedSliders).map((js) => `
+                <div class="field">
+                  <div class="slider-head"><span>${escHtml(js.label)}</span><span class="slider-val" id="valJp_${js.key}">${js.val >= 0 ? '+' : ''}${js.val.toFixed(2)}</span></div>
+                  <input data-joint-key="${js.key}" type="range" min="${js.min}" max="${js.max}" step="${js.step}" value="${js.val}" />
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Body Type Presets (6)</span></div>
+          <div class="card-grid-2">
+            ${BODY_TYPE_PRESETS.map((bp) => `
+              <button class="visual-card ${isBodyPresetMatch(bp) ? 'active' : ''}" data-body-preset="${bp.id}" type="button">
+                <div class="vc-title">${escHtml(bp.label)}</div>
+                <div class="vc-desc">${escHtml(bp.tag)}</div>
+              </button>`).join('')}
+          </div>
+
+          <div class="divider"></div>
+          <div class="sub-heading"><span>Body Archetype (${Object.keys(ARCHETYPES).length} Rigs)</span></div>
           <div class="card-grid-2">
             ${Object.values(ARCHETYPES).map((a) => `
               <button class="visual-card ${appState.recipe.archetype === a.id ? 'active' : ''}" data-arch="${a.id}" type="button">
@@ -2541,15 +3028,15 @@
               </button>`).join('')}
           </div>
 
-          <div class="sub-heading"><span>Heroic Rest Stance (6)</span></div>
+          <div class="sub-heading"><span>Heroic Rest Stance (${STANCE_PRESETS.length})</span></div>
           <div class="stance-grid">
-            ${STANCE_PRESETS.map((st) => `
+            ${orderedStances.map((st) => `
               <button class="btn-secondary ${appState.recipe.stanceId === st.id ? 'active' : ''}" data-stance="${st.id}" type="button">${escHtml(st.label)}</button>
             `).join('')}
           </div>
 
           <div class="divider"></div>
-          <div class="sub-heading"><span>Proportions &amp; Scale</span></div>
+          <div class="sub-heading"><span>Anatomy &amp; Posture Morphs</span></div>
           <div class="field">
             <div class="slider-head"><span>Overall Scale</span><span class="slider-val" id="valOverallScale">${appState.recipe.scale.toFixed(2)}×</span></div>
             <input id="rngOverallScale" type="range" min="0.72" max="1.32" step="0.02" value="${appState.recipe.scale}" />
@@ -2559,8 +3046,80 @@
               <div class="slider-head"><span>${s.label}</span><span class="slider-val" id="valProp_${s.key}">${Math.round(s.val * 100)}%</span></div>
               <input data-prop-key="${s.key}" type="range" min="${s.min}" max="${s.max}" step="0.02" value="${s.val}" />
             </div>`).join('')}
+          <div class="field">
+            <div class="slider-head"><span>Spine Hunch / Posture Arch</span><span class="slider-val" id="valProp_hunch">${hunchLabel(hunchVal)}</span></div>
+            <input id="rngPropHunch" type="range" min="-0.28" max="0.42" step="0.02" value="${hunchVal}" />
+          </div>
         `;
 
+        document.getElementById('btnModeBiped')?.addEventListener('click', () => {
+          if (appState.recipe.archetype !== 'quadruped_beast') return;
+          pushUndoSnapshot();
+          const nextArch = appState.lastBipedArchetype || 'humanoid_regal';
+          appState.recipe.archetype = nextArch;
+          appState.recipe.stanceId = appState.lastBipedStance || ARCHETYPES[nextArch]?.defaultStance || 'regal_sovereign';
+          rebuildRig(true);
+          renderEditorPane();
+          showToast('Switched to Biped skeleton');
+        });
+        document.getElementById('btnModeQuad')?.addEventListener('click', () => {
+          if (appState.recipe.archetype === 'quadruped_beast') return;
+          pushUndoSnapshot();
+          appState.lastBipedArchetype = appState.recipe.archetype;
+          if (appState.recipe.stanceId && !appState.recipe.stanceId.startsWith('quadruped_')) {
+            appState.lastBipedStance = appState.recipe.stanceId;
+          }
+          appState.recipe.archetype = 'quadruped_beast';
+          appState.recipe.stanceId = 'quadruped_prowl';
+          rebuildRig(true);
+          renderEditorPane();
+          showToast('Switched to Quadruped skeleton');
+        });
+
+        bodyEl.querySelectorAll('[data-joint-node]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.selectedJoint = btn.dataset.jointNode;
+            refreshJointPinColors();
+            renderEditorPane();
+            requestRender();
+          });
+        });
+        document.getElementById('btnToggleAllJoints')?.addEventListener('click', () => {
+          appState.showAllJoints = !appState.showAllJoints;
+          renderEditorPane();
+        });
+        document.getElementById('btnResetJointPose')?.addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.jointPose = { ...DEFAULT_JOINT_POSE };
+          rebuildRig();
+          renderEditorPane();
+          showToast('Reset joint pose sliders');
+        });
+        bodyEl.querySelectorAll('[data-joint-key]').forEach((rng) => {
+          rng.addEventListener('change', () => pushUndoSnapshot());
+          rng.addEventListener('input', () => {
+            const k = rng.dataset.jointKey;
+            const v = Number(rng.value);
+            if (!appState.recipe.jointPose) appState.recipe.jointPose = { ...DEFAULT_JOINT_POSE };
+            appState.recipe.jointPose[k] = v;
+            const valEl = document.getElementById(`valJp_${k}`);
+            if (valEl) valEl.textContent = `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
+            markDirty(true);
+            rebuildRig();
+          });
+        });
+
+        bodyEl.querySelectorAll('[data-body-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const preset = BODY_TYPE_PRESETS.find((p) => p.id === btn.dataset.bodyPreset);
+            if (!preset) return;
+            pushUndoSnapshot();
+            appState.recipe.proportions = { ...DEFAULT_PROPORTIONS, ...preset.proportions };
+            rebuildRig();
+            renderEditorPane();
+            showToast(`Applied ${preset.label} body type`);
+          });
+        });
         bodyEl.querySelectorAll('[data-arch]').forEach((btn) => {
           btn.addEventListener('click', () => {
             pushUndoSnapshot();
@@ -2595,6 +3154,14 @@
             markDirty(true);
             rebuildRig();
           });
+        });
+        document.getElementById('rngPropHunch').addEventListener('change', () => pushUndoSnapshot());
+        document.getElementById('rngPropHunch').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          appState.recipe.proportions.hunch = v;
+          document.getElementById('valProp_hunch').textContent = hunchLabel(v);
+          markDirty(true);
+          rebuildRig();
         });
         return;
       }
@@ -2983,9 +3550,11 @@
         document.getElementById('btnExportGlb').addEventListener('click', () => {
           if (!appState.rig) return;
           setSocketMarkersVisible(false);
+          setJointPinsVisible(false);
           const exporter = new GLTFExporter();
           exporter.parse(appState.rig.rootGroup, (result) => {
             setSocketMarkersVisible(appState.showSockets);
+            setJointPinsVisible(appState.showJointPins);
             const blob = new Blob([result], { type: 'model/gltf-binary' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2998,6 +3567,7 @@
             showToast('Exported Blender-ready .GLB character rig');
           }, (err) => {
             setSocketMarkersVisible(appState.showSockets);
+            setJointPinsVisible(appState.showJointPins);
             showToast(`GLB export error: ${err?.message || err}`);
           }, { binary: true });
         });
@@ -3041,9 +3611,109 @@
       document.getElementById('btnSlotNext').addEventListener('click', () => cycleSlot(1));
 
       const isCompanionSlot = slot === 'companions';
+      const isWeaponSlot = slot === 'weaponR' || slot === 'weaponL';
+      const customWeaponId = slot === 'weaponR' ? 'custom_forged_sword' : 'custom_forged_blade_L';
+      const forgeKey = slot === 'weaponR' ? 'weaponForge' : 'weaponForgeL';
+      const wf = appState.recipe[forgeKey] || { ...DEFAULT_WEAPON_FORGE };
+      const isCustomForged = curId === customWeaponId;
+
+      const renderSwordSmithSection = () => {
+        if (!isWeaponSlot) return '';
+        const templates = [
+          { label: 'Greatsword', patch: { bladeShape: 'broad_greatsword', bladeLen: 1.10, bladeWidth: 1.15, guardStyle: 'winged_dragon', edgeDetail: 'fullered' } },
+          { label: 'Katana',     patch: { bladeShape: 'curved_katana',    bladeLen: 1.22, bladeWidth: 0.90, guardStyle: 'ring_tsuba',    edgeDetail: 'clean' } },
+          { label: 'Flamberge',  patch: { bladeShape: 'wavy_flamberge',   bladeLen: 1.15, bladeWidth: 1.05, guardStyle: 'horned_barbed', edgeDetail: 'runic_core' } },
+          { label: 'Scimitar',   patch: { bladeShape: 'crescent_scimitar',bladeLen: 1.00, bladeWidth: 1.15, guardStyle: 'winged_dragon', edgeDetail: 'fullered' } },
+          { label: 'Twin-Fang',  patch: { bladeShape: 'twin_fang',        bladeLen: 1.12, bladeWidth: 1.18, guardStyle: 'split_fang',    edgeDetail: 'runic_core' } },
+          { label: 'Cleaver',    patch: { bladeShape: 'serrated_cleaver', bladeLen: 0.95, bladeWidth: 1.35, guardStyle: 'horned_barbed', edgeDetail: 'serrated' } },
+          { label: 'Rapier',     patch: { bladeShape: 'needle_rapier',    bladeLen: 1.08, bladeWidth: 0.80, guardStyle: 'basket_cage',   edgeDetail: 'clean' } }
+        ];
+        return `
+          <div class="tune-box">
+            <button class="tune-toggle" id="btnSmithToggle" type="button">
+              <span>Sword &amp; Blade Smith ${isCustomForged ? '· Active' : ''}</span>
+              <span style="font-size:11px;color:var(--text-muted);">${appState.smithExpanded ? 'Hide' : 'Show'}</span>
+            </button>
+            <div class="tune-fields ${appState.smithExpanded ? '' : 'hidden'}" id="smithFields">
+              ${!isCustomForged ? `
+                <button class="btn-secondary active" id="btnActivateSmith" type="button" style="width:100%;">Equip Custom Forged ${slot === 'weaponR' ? 'Sword' : 'Off-Hand Blade'}</button>
+              ` : ''}
+              <div class="smith-templates">
+                ${templates.map((t, idx) => `<button class="cam-btn" data-smith-tpl="${idx}" type="button">${escHtml(t.label)}</button>`).join('')}
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="selWfShape">Blade Shape</label>
+                  <select id="selWfShape">
+                    ${SWORD_SMITH_OPTIONS.bladeShapes.map((o) => `<option value="${o.id}" ${wf.bladeShape === o.id ? 'selected' : ''}>${escHtml(o.label)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="selWfEdge">Edge &amp; Fuller</label>
+                  <select id="selWfEdge">
+                    ${SWORD_SMITH_OPTIONS.edgeDetails.map((o) => `<option value="${o.id}" ${wf.edgeDetail === o.id ? 'selected' : ''}>${escHtml(o.label)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="tune-axis-grid">
+                <div class="field">
+                  <div class="slider-head"><span>Length</span><span class="slider-val" id="valWfLen">${(wf.bladeLen ?? 1).toFixed(2)}×</span></div>
+                  <input id="rngWfLen" type="range" min="0.65" max="1.55" step="0.02" value="${wf.bladeLen ?? 1}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Width</span><span class="slider-val" id="valWfWid">${(wf.bladeWidth ?? 1).toFixed(2)}×</span></div>
+                  <input id="rngWfWid" type="range" min="0.60" max="1.65" step="0.02" value="${wf.bladeWidth ?? 1}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Thick</span><span class="slider-val" id="valWfThk">${(wf.bladeThickness ?? 1).toFixed(2)}×</span></div>
+                  <input id="rngWfThk" type="range" min="0.65" max="1.60" step="0.02" value="${wf.bladeThickness ?? 1}" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="selWfGuard">Crossguard / Hilt</label>
+                  <select id="selWfGuard">
+                    ${SWORD_SMITH_OPTIONS.guardStyles.map((o) => `<option value="${o.id}" ${wf.guardStyle === o.id ? 'selected' : ''}>${escHtml(o.label)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="selWfPommel">Pommel Style</label>
+                  <select id="selWfPommel">
+                    ${SWORD_SMITH_OPTIONS.pommelStyles.map((o) => `<option value="${o.id}" ${wf.pommelStyle === o.id ? 'selected' : ''}>${escHtml(o.label)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <div class="slider-head"><span>Guard Width</span><span class="slider-val" id="valWfGWid">${(wf.guardWidth ?? 1).toFixed(2)}×</span></div>
+                  <input id="rngWfGWid" type="range" min="0.60" max="1.65" step="0.02" value="${wf.guardWidth ?? 1}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Grip Length</span><span class="slider-val" id="valWfGrip">${(wf.gripLen ?? 1).toFixed(2)}×</span></div>
+                  <input id="rngWfGrip" type="range" min="0.70" max="1.50" step="0.02" value="${wf.gripLen ?? 1}" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="selWfPat">Blade Surface Etching</label>
+                <select id="selWfPat">
+                  ${SWORD_SMITH_OPTIONS.detailPatterns.map((o) => `<option value="${o.id}" ${wf.detailPattern === o.id ? 'selected' : ''}>${escHtml(o.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="tune-axis-grid">
+                <label class="tint-chip"><input id="colWfBlade" type="color" value="${wf.bladeHex || appState.rig?.materials?.metal?.baseHex || '#cbd5e1'}" /><span>Blade</span></label>
+                <label class="tint-chip"><input id="colWfGuard" type="color" value="${wf.guardHex || appState.rig?.materials?.accentHex || '#fbbf24'}" /><span>Hilt</span></label>
+                <label class="tint-chip"><input id="colWfEdge"  type="color" value="${wf.edgeHex  || appState.rig?.materials?.glowHex   || '#f97316'}" /><span>Edge</span></label>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="cam-btn" id="btnResetSmith" type="button">Reset Smith</button>
+              </div>
+            </div>
+          </div>`;
+      };
 
       bodyEl.innerHTML = `
         <input id="inpSlotSearch" type="text" placeholder="Search ${escHtml(tab.full.toLowerCase())}..." value="${escHtml(appState.slotSearch)}" />
+        ${renderSwordSmithSection()}
         <div class="card-grid-2">
           ${filtered.map((item) => `
             <button class="visual-card ${item.id === curId ? 'active' : ''}" data-part-id="${item.id}" type="button">
@@ -3060,30 +3730,81 @@
         ` : `
           <div class="tune-box">
             <button class="tune-toggle" id="btnTuneToggle" type="button">
-              <span>Tune Active Part (${escHtml(tab.label)})</span>
+              <span>Size, Texture &amp; Colors (${escHtml(tab.label)})</span>
               <span style="font-size:11px;color:var(--text-muted);">${appState.tuneExpanded ? 'Hide' : 'Show'}</span>
             </button>
             <div class="tune-fields ${appState.tuneExpanded ? '' : 'hidden'}" id="tuneFields">
               <div class="field">
-                <div class="slider-head"><span>Part Scale</span><span class="slider-val" id="valTwScale">${(tw.scale ?? 1.0).toFixed(2)}×</span></div>
-                <input id="rngTwScale" type="range" min="0.65" max="1.45" step="0.02" value="${tw.scale ?? 1.0}" />
+                <div class="slider-head"><span>Uniform Scale</span><span class="slider-val" id="valTwScale">${(tw.scale ?? 1.0).toFixed(2)}×</span></div>
+                <input id="rngTwScale" type="range" min="0.60" max="1.50" step="0.02" value="${tw.scale ?? 1.0}" />
+              </div>
+              <div class="tune-axis-grid">
+                <div class="field">
+                  <div class="slider-head"><span>Width X</span><span class="slider-val" id="valTwScX">${(tw.scaleX ?? 1.0).toFixed(2)}×</span></div>
+                  <input id="rngTwScX" type="range" min="0.55" max="1.60" step="0.02" value="${tw.scaleX ?? 1.0}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Height Y</span><span class="slider-val" id="valTwScY">${(tw.scaleY ?? 1.0).toFixed(2)}×</span></div>
+                  <input id="rngTwScY" type="range" min="0.55" max="1.60" step="0.02" value="${tw.scaleY ?? 1.0}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Depth Z</span><span class="slider-val" id="valTwScZ">${(tw.scaleZ ?? 1.0).toFixed(2)}×</span></div>
+                  <input id="rngTwScZ" type="range" min="0.55" max="1.60" step="0.02" value="${tw.scaleZ ?? 1.0}" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <div class="slider-head"><span>Side Offset (X)</span><span class="slider-val" id="valTwX">${(tw.offsetX ?? 0).toFixed(2)}</span></div>
+                  <input id="rngTwX" type="range" min="-0.25" max="0.25" step="0.01" value="${tw.offsetX ?? 0}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Height Offset (Y)</span><span class="slider-val" id="valTwY">${(tw.offsetY ?? 0).toFixed(2)}</span></div>
+                  <input id="rngTwY" type="range" min="-0.25" max="0.25" step="0.01" value="${tw.offsetY ?? 0}" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <div class="slider-head"><span>Depth Offset (Z)</span><span class="slider-val" id="valTwZ">${(tw.offsetZ ?? 0).toFixed(2)}</span></div>
+                  <input id="rngTwZ" type="range" min="-0.25" max="0.25" step="0.01" value="${tw.offsetZ ?? 0}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Mirror Spread</span><span class="slider-val" id="valTwSpread">${(tw.spread ?? 0).toFixed(2)}</span></div>
+                  <input id="rngTwSpread" type="range" min="-0.20" max="0.25" step="0.01" value="${tw.spread ?? 0}" />
+                </div>
+              </div>
+              <div class="tune-axis-grid">
+                <div class="field">
+                  <div class="slider-head"><span>Rot X</span><span class="slider-val" id="valTwRotX">${Math.round(tw.rotX ?? 0)}°</span></div>
+                  <input id="rngTwRotX" type="range" min="-180" max="180" step="1" value="${tw.rotX ?? 0}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Rot Y</span><span class="slider-val" id="valTwRotY">${Math.round(tw.rotY ?? 0)}°</span></div>
+                  <input id="rngTwRotY" type="range" min="-180" max="180" step="1" value="${tw.rotY ?? 0}" />
+                </div>
+                <div class="field">
+                  <div class="slider-head"><span>Rot Z</span><span class="slider-val" id="valTwRotZ">${Math.round(tw.rotZ ?? 0)}°</span></div>
+                  <input id="rngTwRotZ" type="range" min="-180" max="180" step="1" value="${tw.rotZ ?? 0}" />
+                </div>
               </div>
               <div class="field">
-                <div class="slider-head"><span>Height Offset (Y)</span><span class="slider-val" id="valTwY">${(tw.offsetY ?? 0).toFixed(2)}</span></div>
-                <input id="rngTwY" type="range" min="-0.25" max="0.25" step="0.01" value="${tw.offsetY ?? 0}" />
+                <label for="selTwPattern">Surface Detail Texture</label>
+                <select id="selTwPattern">
+                  ${SURFACE_DETAIL_PATTERNS.map((p) => `<option value="${p.id}" ${(tw.detailPattern || 'inherit') === p.id ? 'selected' : ''}>${escHtml(p.label)} — ${escHtml(p.tag)}</option>`).join('')}
+                </select>
               </div>
-              <div class="field">
-                <div class="slider-head"><span>Depth Offset (Z)</span><span class="slider-val" id="valTwZ">${(tw.offsetZ ?? 0).toFixed(2)}</span></div>
-                <input id="rngTwZ" type="range" min="-0.25" max="0.25" step="0.01" value="${tw.offsetZ ?? 0}" />
+              <div class="tint-grid">
+                <label class="tint-chip">
+                  <input id="colTwTint" type="color" value="${tw.tintHex || appState.rig?.materials?.primaryHex || '#c81e24'}" />
+                  <span>${tw.tintHex ? escHtml(tw.tintHex) : 'Primary'}</span>
+                </label>
+                <label class="tint-chip">
+                  <input id="colTwAccent" type="color" value="${tw.accentHex || appState.rig?.materials?.accentHex || '#fbbf24'}" />
+                  <span>${tw.accentHex ? escHtml(tw.accentHex) : 'Trim / Detail'}</span>
+                </label>
               </div>
-              <div class="field">
-                <div class="slider-head"><span>Width / Spread (X)</span><span class="slider-val" id="valTwSpread">${(tw.spread ?? 0).toFixed(2)}</span></div>
-                <input id="rngTwSpread" type="range" min="-0.20" max="0.25" step="0.01" value="${tw.spread ?? 0}" />
-              </div>
-              <div class="tint-row">
-                <input id="colTwTint" type="color" value="${tw.tintHex || appState.rig?.materials?.primaryHex || '#c81e24'}" />
-                <span style="font-size:11px;color:var(--text-muted);flex:1;">${tw.tintHex ? `Custom tint ${escHtml(tw.tintHex)}` : 'Using theme palette'}</span>
-                <button class="cam-btn" id="btnResetSlotTweak" type="button">Reset</button>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-size:11px;color:var(--text-muted);">${tw.tintHex || tw.accentHex || tw.detailPattern ? 'Custom slot finish active' : 'Using global theme colors'}</span>
+                <button class="cam-btn" id="btnResetSlotTweak" type="button">Reset Slot</button>
               </div>
             </div>
           </div>
@@ -3109,6 +3830,85 @@
         });
       });
 
+      if (isWeaponSlot) {
+        const templates = [
+          { bladeShape: 'broad_greatsword', bladeLen: 1.10, bladeWidth: 1.15, guardStyle: 'winged_dragon', edgeDetail: 'fullered' },
+          { bladeShape: 'curved_katana',    bladeLen: 1.22, bladeWidth: 0.90, guardStyle: 'ring_tsuba',    edgeDetail: 'clean' },
+          { bladeShape: 'wavy_flamberge',   bladeLen: 1.15, bladeWidth: 1.05, guardStyle: 'horned_barbed', edgeDetail: 'runic_core' },
+          { bladeShape: 'crescent_scimitar',bladeLen: 1.00, bladeWidth: 1.15, guardStyle: 'winged_dragon', edgeDetail: 'fullered' },
+          { bladeShape: 'twin_fang',        bladeLen: 1.12, bladeWidth: 1.18, guardStyle: 'split_fang',    edgeDetail: 'runic_core' },
+          { bladeShape: 'serrated_cleaver', bladeLen: 0.95, bladeWidth: 1.35, guardStyle: 'horned_barbed', edgeDetail: 'serrated' },
+          { bladeShape: 'needle_rapier',    bladeLen: 1.08, bladeWidth: 0.80, guardStyle: 'basket_cage',   edgeDetail: 'clean' }
+        ];
+        document.getElementById('btnSmithToggle')?.addEventListener('click', () => {
+          appState.smithExpanded = !appState.smithExpanded;
+          renderEditorPane();
+        });
+        document.getElementById('btnActivateSmith')?.addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe.parts[slot] = customWeaponId;
+          rebuildRig();
+          renderIconRail();
+          renderEditorPane();
+          showToast('Equipped Custom Forged Sword');
+        });
+        const setSmith = (patch, reRender = false) => {
+          const wasCustom = appState.recipe.parts[slot] === customWeaponId;
+          if (!wasCustom) appState.recipe.parts[slot] = customWeaponId;
+          appState.recipe[forgeKey] = { ...(appState.recipe[forgeKey] || DEFAULT_WEAPON_FORGE), ...patch };
+          markDirty(true);
+          rebuildRig();
+          renderIconRail();
+          if (reRender || !wasCustom) renderEditorPane();
+        };
+        bodyEl.querySelectorAll('[data-smith-tpl]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndoSnapshot();
+            setSmith(templates[Number(btn.dataset.smithTpl)], true);
+          });
+        });
+        ['selWfShape', 'selWfEdge', 'selWfGuard', 'selWfPommel', 'selWfPat'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('change', (e) => {
+            pushUndoSnapshot();
+            const map = { selWfShape: 'bladeShape', selWfEdge: 'edgeDetail', selWfGuard: 'guardStyle', selWfPommel: 'pommelStyle', selWfPat: 'detailPattern' };
+            setSmith({ [map[id]]: e.target.value });
+          });
+        });
+        [
+          ['rngWfLen',  'valWfLen',  'bladeLen'],
+          ['rngWfWid',  'valWfWid',  'bladeWidth'],
+          ['rngWfThk',  'valWfThk',  'bladeThickness'],
+          ['rngWfGWid', 'valWfGWid', 'guardWidth'],
+          ['rngWfGrip', 'valWfGrip', 'gripLen']
+        ].forEach(([rngId, valId, key]) => {
+          const el = document.getElementById(rngId);
+          el?.addEventListener('change', () => pushUndoSnapshot());
+          el?.addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            document.getElementById(valId).textContent = `${v.toFixed(2)}×`;
+            setSmith({ [key]: v });
+          });
+        });
+        [
+          ['colWfBlade', 'bladeHex'],
+          ['colWfGuard', 'guardHex'],
+          ['colWfEdge',  'edgeHex']
+        ].forEach(([colId, key]) => {
+          const el = document.getElementById(colId);
+          el?.addEventListener('change', () => pushUndoSnapshot());
+          el?.addEventListener('input', (e) => setSmith({ [key]: e.target.value }));
+        });
+        document.getElementById('btnResetSmith')?.addEventListener('click', () => {
+          pushUndoSnapshot();
+          appState.recipe[forgeKey] = slot === 'weaponR'
+            ? { ...DEFAULT_WEAPON_FORGE }
+            : { ...DEFAULT_WEAPON_FORGE, bladeShape: 'crescent_scimitar', bladeLen: 0.78, bladeWidth: 0.90, guardStyle: 'horned_barbed' };
+          rebuildRig();
+          renderEditorPane();
+          showToast('Reset Sword Smith parameters');
+        });
+      }
+
       if (isCompanionSlot) {
         bodyEl.querySelectorAll('[data-energy-type]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -3126,19 +3926,41 @@
 
         const setTweak = (patch) => {
           if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
-          appState.recipe.partTweaks[slot] = { ...(appState.recipe.partTweaks[slot] || {}), ...patch };
+          const merged = { ...(appState.recipe.partTweaks[slot] || {}), ...patch };
+          if (merged.detailPattern === 'inherit') delete merged.detailPattern;
+          appState.recipe.partTweaks[slot] = merged;
           markDirty(true);
           rebuildRig();
           renderIconRail();
         };
 
-        ['rngTwScale', 'rngTwY', 'rngTwZ', 'rngTwSpread', 'colTwTint'].forEach((id) => {
+        ['rngTwScale', 'rngTwScX', 'rngTwScY', 'rngTwScZ', 'rngTwX', 'rngTwY', 'rngTwZ', 'rngTwSpread', 'rngTwRotX', 'rngTwRotY', 'rngTwRotZ', 'colTwTint', 'colTwAccent'].forEach((id) => {
           document.getElementById(id).addEventListener('change', () => pushUndoSnapshot());
         });
         document.getElementById('rngTwScale').addEventListener('input', (e) => {
           const v = Number(e.target.value);
           document.getElementById('valTwScale').textContent = `${v.toFixed(2)}×`;
           setTweak({ scale: v });
+        });
+        document.getElementById('rngTwScX').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwScX').textContent = `${v.toFixed(2)}×`;
+          setTweak({ scaleX: v });
+        });
+        document.getElementById('rngTwScY').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwScY').textContent = `${v.toFixed(2)}×`;
+          setTweak({ scaleY: v });
+        });
+        document.getElementById('rngTwScZ').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwScZ').textContent = `${v.toFixed(2)}×`;
+          setTweak({ scaleZ: v });
+        });
+        document.getElementById('rngTwX').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwX').textContent = v.toFixed(2);
+          setTweak({ offsetX: v });
         });
         document.getElementById('rngTwY').addEventListener('input', (e) => {
           const v = Number(e.target.value);
@@ -3155,7 +3977,27 @@
           document.getElementById('valTwSpread').textContent = v.toFixed(2);
           setTweak({ spread: v });
         });
+        document.getElementById('rngTwRotX').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwRotX').textContent = `${Math.round(v)}°`;
+          setTweak({ rotX: v });
+        });
+        document.getElementById('rngTwRotY').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwRotY').textContent = `${Math.round(v)}°`;
+          setTweak({ rotY: v });
+        });
+        document.getElementById('rngTwRotZ').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('valTwRotZ').textContent = `${Math.round(v)}°`;
+          setTweak({ rotZ: v });
+        });
+        document.getElementById('selTwPattern').addEventListener('change', (e) => {
+          pushUndoSnapshot();
+          setTweak({ detailPattern: e.target.value });
+        });
         document.getElementById('colTwTint').addEventListener('input', (e) => setTweak({ tintHex: e.target.value }));
+        document.getElementById('colTwAccent').addEventListener('input', (e) => setTweak({ accentHex: e.target.value }));
         document.getElementById('btnResetSlotTweak').addEventListener('click', () => {
           pushUndoSnapshot();
           if (appState.recipe.partTweaks) delete appState.recipe.partTweaks[slot];
@@ -3452,6 +4294,13 @@
         appState.playing = !appState.playing;
         e.currentTarget.classList.toggle('active', appState.playing);
         e.currentTarget.textContent = appState.playing ? 'Pause' : 'Play';
+      });
+
+      document.getElementById('btnJointPins').addEventListener('click', (e) => {
+        appState.showJointPins = !appState.showJointPins;
+        e.currentTarget.classList.toggle('active', appState.showJointPins);
+        setJointPinsVisible(appState.showJointPins);
+        requestRender();
       });
 
       document.getElementById('btnSockets').addEventListener('click', (e) => {

@@ -5895,6 +5895,8 @@
       const fluteTipPx = (isBatch1 && bSocks?.FLUTE_TIP?.pixel) ? bSocks.FLUTE_TIP.pixel : null;
       const drumLPx = (isBatch1 && bSocks?.DRUM_L?.pixel) ? bSocks.DRUM_L.pixel : null;
       const drumRPx = (isBatch1 && bSocks?.DRUM_R?.pixel) ? bSocks.DRUM_R.pixel : null;
+      const wingTipLPx = (isBatch1 && bSocks?.WING_TIP_L?.pixel) ? bSocks.WING_TIP_L.pixel : null;
+      const wingTipRPx = (isBatch1 && bSocks?.WING_TIP_R?.pixel) ? bSocks.WING_TIP_R.pixel : null;
       const mapSockX = (pxVal) => flipHoriz
         ? Math.round(drawX + ((2 * refW * spineNormX - pxVal) / refW) * drawW)
         : Math.round(drawX + (pxVal / refW) * drawW);
@@ -5920,6 +5922,10 @@
       const drumLY = drumLPx ? Math.round(drawY + (drumLPx[1] / refH) * drawH) : undefined;
       const drumRX = drumRPx ? mapSockX(drumRPx[0]) : undefined;
       const drumRY = drumRPx ? Math.round(drawY + (drumRPx[1] / refH) * drawH) : undefined;
+      const wingTipLX = wingTipLPx ? mapSockX(wingTipLPx[0]) : undefined;
+      const wingTipLY = wingTipLPx ? Math.round(drawY + (wingTipLPx[1] / refH) * drawH) : undefined;
+      const wingTipRX = wingTipRPx ? mapSockX(wingTipRPx[0]) : undefined;
+      const wingTipRY = wingTipRPx ? Math.round(drawY + (wingTipRPx[1] / refH) * drawH) : undefined;
 
       const fdx = playerX - staffTipX;
       const fdy = playerY - staffTipY;
@@ -5992,6 +5998,7 @@
           katanaHiltX, katanaHiltY,
           bowGripX, bowGripY, bowNockX, bowNockY,
           fluteTipX, fluteTipY, drumLX, drumLY, drumRX, drumRY,
+          wingTipLX, wingTipLY, wingTipRX, wingTipRY,
           bodyCenterX, bodyCoreY, groundOriginX, groundOriginY,
           baseGroundOriginX: baseBossX, baseGroundOriginY: Math.round(baseBossY + expectedGroundOffsetY),
           baseBossX, baseBossY,
@@ -6003,10 +6010,27 @@
         drawBatch1AmbientFloorGlow(ctx, batch1Id, atkId, fi, b1Geom);
         drawBatch1FloorTelegraphLayer(ctx, batch1Id, atkId, fi, b1Geom);
       } else if (fxOn && isStage2 && DATA.stage2CombatMod) {
+        const s2PrevArr = Array.isArray(stage2CycleSlot) ? stage2CycleSlot : stage2CycleSlot?.frames;
+        const s2PrevTipPx = (fi > 0 && s2PrevArr?.[fi - 1]?.sockets?.WEAPON_TIP_R?.pixel) || null;
+        const s2Prev2TipPx = (fi > 1 && s2PrevArr?.[fi - 2]?.sockets?.WEAPON_TIP_R?.pixel) || null;
+        const s2GripPx = bSocks?.WEAPON_GRIP_R?.pixel || null;
+        const s2PrevGripPx = (fi > 0 && s2PrevArr?.[fi - 1]?.sockets?.WEAPON_GRIP_R?.pixel) || null;
+        const prevSockA_X = s2PrevTipPx ? mapSockX(s2PrevTipPx[0]) : undefined;
+        const prevSockA_Y = s2PrevTipPx ? Math.round(drawY + (s2PrevTipPx[1] / refH) * drawH) : undefined;
+        const prev2SockA_X = s2Prev2TipPx ? mapSockX(s2Prev2TipPx[0]) : undefined;
+        const prev2SockA_Y = s2Prev2TipPx ? Math.round(drawY + (s2Prev2TipPx[1] / refH) * drawH) : undefined;
+        const gripSockX = s2GripPx ? mapSockX(s2GripPx[0]) : undefined;
+        const gripSockY = s2GripPx ? Math.round(drawY + (s2GripPx[1] / refH) * drawH) : undefined;
+        const prevGripSockX = s2PrevGripPx ? mapSockX(s2PrevGripPx[0]) : undefined;
+        const prevGripSockY = s2PrevGripPx ? Math.round(drawY + (s2PrevGripPx[1] / refH) * drawH) : undefined;
         const s2Geom = {
           bossId: stage2Id,
           sockA_X: staffTipX, sockA_Y: staffTipY,
           sockB_X: staffCrystalX, sockB_Y: staffCrystalY,
+          sockC_X: swordGuardX, sockC_Y: swordGuardY,
+          sockD_X: leftForepawX, sockD_Y: leftForepawY,
+          gripSockX, gripSockY, prevGripSockX, prevGripSockY,
+          prevSockA_X, prevSockA_Y, prev2SockA_X, prev2SockA_Y,
           bodyCenterX, bodyCoreY, groundOriginX, groundOriginY,
           playerX: targetX, playerY: targetY, walkPlayerX: playerX, walkPlayerY: playerY,
           bossVisibleH, playerSpriteRefH, scaleMul, canvasW: W, canvasH: H
@@ -6614,6 +6638,7 @@
           katanaHiltX, katanaHiltY,
           bowGripX, bowGripY, bowNockX, bowNockY,
           fluteTipX, fluteTipY, drumLX, drumLY, drumRX, drumRY,
+          wingTipLX, wingTipLY, wingTipRX, wingTipRY,
           groundOriginX, groundOriginY,
           baseGroundOriginX: baseBossX, baseGroundOriginY: Math.round(baseBossY + expectedGroundOffsetY),
           playerX: targetX, playerY: targetY, walkPlayerX: playerX, walkPlayerY: playerY,
@@ -6623,13 +6648,58 @@
           bossVisibleH, playerSpriteRefH, scaleMul
         });
       } else if (fxOn && isStage2 && DATA.stage2CombatMod) {
+        const s2PrevArr = Array.isArray(stage2CycleSlot) ? stage2CycleSlot : stage2CycleSlot?.frames;
+        const s2PrevTipPx = (fi > 0 && s2PrevArr?.[fi - 1]?.sockets?.WEAPON_TIP_R?.pixel) || null;
+        const s2Prev2TipPx = (fi > 1 && s2PrevArr?.[fi - 2]?.sockets?.WEAPON_TIP_R?.pixel) || null;
+        const s2GripPx = bSocks?.WEAPON_GRIP_R?.pixel || null;
+        const s2PrevGripPx = (fi > 0 && s2PrevArr?.[fi - 1]?.sockets?.WEAPON_GRIP_R?.pixel) || null;
+        const prevSockA_X = s2PrevTipPx ? mapSockX(s2PrevTipPx[0]) : undefined;
+        const prevSockA_Y = s2PrevTipPx ? Math.round(drawY + (s2PrevTipPx[1] / refH) * drawH) : undefined;
+        const prev2SockA_X = s2Prev2TipPx ? mapSockX(s2Prev2TipPx[0]) : undefined;
+        const prev2SockA_Y = s2Prev2TipPx ? Math.round(drawY + (s2Prev2TipPx[1] / refH) * drawH) : undefined;
+        const gripSockX = s2GripPx ? mapSockX(s2GripPx[0]) : undefined;
+        const gripSockY = s2GripPx ? Math.round(drawY + (s2GripPx[1] / refH) * drawH) : undefined;
+        const prevGripSockX = s2PrevGripPx ? mapSockX(s2PrevGripPx[0]) : undefined;
+        const prevGripSockY = s2PrevGripPx ? Math.round(drawY + (s2PrevGripPx[1] / refH) * drawH) : undefined;
+        const drawStage2ProjSprite = (c2d, famKey, px, py, angleRad = 0, cw = 2.6, ch = 4.05, alpha = 1.0, shadowHex = '#facc15') => {
+          const fam = stage2Entry?.projectiles?.families?.[famKey];
+          if (!fam) return false;
+          const variant = STATE.glowMode === 'ON' ? 'glowFinal' : 'glowOff';
+          const packed = fam.ascii?.[variant] || fam.ascii?.glowFinal;
+          if (!packed) return false;
+          const tile = bakeGlyphTile10Part(packed, cw, ch, {
+            bossId: stage2Id,
+            attackId: fam.attack_id || 'A01',
+            stage: STATE.glowMode,
+            direction: 'S',
+            frame: 0,
+            entityId: famKey
+          });
+          if (!tile) return false;
+          c2d.save();
+          c2d.globalAlpha = alpha;
+          c2d.translate(px, py);
+          c2d.rotate(angleRad);
+          if (STATE.glowMode === 'ON') {
+            c2d.shadowColor = shadowHex;
+            c2d.shadowBlur = 8 * scaleMul;
+          }
+          c2d.drawImage(tile.canvas, -tile.w * 0.5, -tile.h * 0.5);
+          c2d.restore();
+          return true;
+        };
         DATA.stage2CombatMod.drawStage2ActiveEffects(ctx, stage2Id, atkId, fi, {
           bossId: stage2Id,
           sockA_X: staffTipX, sockA_Y: staffTipY,
           sockB_X: staffCrystalX, sockB_Y: staffCrystalY,
+          sockC_X: swordGuardX, sockC_Y: swordGuardY,
+          sockD_X: leftForepawX, sockD_Y: leftForepawY,
+          gripSockX, gripSockY, prevGripSockX, prevGripSockY,
+          prevSockA_X, prevSockA_Y, prev2SockA_X, prev2SockA_Y,
           bodyCenterX, bodyCoreY, groundOriginX, groundOriginY,
           playerX: targetX, playerY: targetY, walkPlayerX: playerX, walkPlayerY: playerY,
           bossVisibleH, playerSpriteRefH, scaleMul, canvasW: W, canvasH: H,
+          drawProjSprite: drawStage2ProjSprite,
           sandboxState: STATE
         }, STATE.glowMode === 'ON');
       } else if (fxOn && isCustomForge && fi >= 6 && fi <= 13) {
@@ -13346,7 +13416,7 @@
           ctx.restore();
         };
 
-        // Anatomical full-body node map (Crown -> Brow -> Shoulders -> Hands -> Chest -> Coat -> Boots)
+        // Anatomical full-body node map (Crown -> Brow -> Shoulders -> Hands -> Chest -> Thighs -> Knees -> Shins -> Boots)
         const bodyH = Math.max(80 * g.scaleMul, g.bossVisibleH || 240 * g.scaleMul);
         const feetY = g.groundOriginY;
         const headTopY = feetY - bodyH;
@@ -13369,33 +13439,44 @@
           handL:     { x: handLX, y: handLY },
           hipL:      { x: g.bodyCenterX + bodyH * 0.18, y: headTopY + bodyH * 0.56 },
           hipR:      { x: g.bodyCenterX - bodyH * 0.18, y: headTopY + bodyH * 0.56 },
+          thighL:    { x: g.bodyCenterX + bodyH * 0.17, y: headTopY + bodyH * 0.68 },
+          thighR:    { x: g.bodyCenterX - bodyH * 0.17, y: headTopY + bodyH * 0.68 },
+          kneeL:     { x: g.bodyCenterX + bodyH * 0.15, y: headTopY + bodyH * 0.79 },
+          kneeR:     { x: g.bodyCenterX - bodyH * 0.15, y: headTopY + bodyH * 0.79 },
           coatL:     { x: g.bodyCenterX + bodyH * 0.22, y: headTopY + bodyH * 0.77 },
           coatR:     { x: g.bodyCenterX - bodyH * 0.22, y: headTopY + bodyH * 0.77 },
-          bootL:     { x: g.bodyCenterX + bodyH * 0.12, y: feetY - bodyH * 0.04 },
-          bootR:     { x: g.bodyCenterX - bodyH * 0.12, y: feetY - bodyH * 0.04 }
+          shinL:     { x: g.bodyCenterX + bodyH * 0.13, y: feetY - bodyH * 0.12 },
+          shinR:     { x: g.bodyCenterX - bodyH * 0.13, y: feetY - bodyH * 0.12 },
+          bootL:     { x: g.bodyCenterX + bodyH * 0.12, y: feetY - bodyH * 0.03 },
+          bootR:     { x: g.bodyCenterX - bodyH * 0.12, y: feetY - bodyH * 0.03 }
         };
         const bodyPairs = [
-          ['crownL', 'shoulderR'], ['crownR', 'shoulderL'], ['brow', 'chest'],
-          ['shoulderR', 'handR'], ['shoulderL', 'handL'], ['shoulderR', 'chest'],
-          ['shoulderL', 'chest'], ['chest', 'hipR'], ['chest', 'hipL'],
-          ['handR', 'hipR'], ['handL', 'hipL'], ['hipR', 'coatR'],
-          ['hipL', 'coatL'], ['coatR', 'bootR'], ['coatL', 'bootL'],
-          ['hipL', 'coatR'], ['coatL', 'bootR'], ['brow', 'shoulderL']
+          ['crownL', 'shoulderR'], ['hipL', 'kneeR'], ['chest', 'handR'],
+          ['crownR', 'shoulderL'], ['thighR', 'shinR'], ['handL', 'hipL'],
+          ['brow', 'shoulderR'], ['kneeL', 'bootL'], ['shoulderR', 'chest'],
+          ['shoulderL', 'handL'], ['hipR', 'thighR'], ['chest', 'hipR'],
+          ['handR', 'hipR'], ['shinL', 'bootL'], ['shoulderL', 'chest'],
+          ['thighL', 'kneeL'], ['coatR', 'bootR'], ['coatL', 'shinL']
         ];
 
         if (!isAttacking) {
-          // IDLE (F00): 1 quiet faint micro-spark alternating occasionally across shoulder/wrist
+          // IDLE (F00): 1 quiet faint micro-spark balanced equally across upper, torso, thigh, and boot zones
           const idlePassMatch = ((boltBucket % 2 === 0) ? 'FRONT' : 'REAR') === pass;
           const gate = Math.sin(boltBucket * 2.9);
           if (idlePassMatch && gate > 0.22) {
-            const pIdx = Math.abs(boltBucket) % 3;
-            const pair = pIdx === 0 ? ['shoulderR', 'handR'] : (pIdx === 1 ? ['shoulderL', 'chest'] : ['hipL', 'coatL']);
+            const idlePairs = [
+              ['shoulderR', 'handR'],
+              ['chest', 'hipL'],
+              ['thighR', 'bootR'],
+              ['kneeL', 'bootL']
+            ];
+            const pair = idlePairs[Math.abs(boltBucket) % idlePairs.length];
             const nA = isoNodes[pair[0]], nB = isoNodes[pair[1]];
             const geom = buildNaturalBoltSegs(nA.x, nA.y, nB.x, nB.y, boltBucket * 1.7, 5.5 * g.scaleMul);
             renderBoltTree(geom, false, 0.25);
           }
         } else {
-          // ATTACKS (F01..F15): ~75% fewer total bolts, ramping up pre-cast F01..F05 before F06 spell release, alternating faint <-> strong!
+          // ATTACKS (F01..F15): ~75% fewer total bolts, evenly spanning crown-to-boots, ramping up pre-cast F01..F05
           const windupRamp = isWindup ? (fi / 5) : 0;
           const totalBodyArcs = isWindup ? Math.max(1, Math.min(4, Math.ceil(fi * 0.8))) : (isActiveBurst ? 2 : 1);
           for (let b = 0; b < totalBodyArcs; b++) {
@@ -13418,25 +13499,29 @@
             renderBoltTree(geom, isStrong, isWindup ? (0.45 + windupRamp * 0.55) : 0.65);
           }
 
-          // B) Sparse Outer Halo Discharges (builds from 1 -> 2 bolts right before F06 cast, alternating faint <-> strong)
+          // B) Sparse Outer Halo Discharges evenly distributed across upper, torso, and lower leg/boot bands
           const totalHaloBolts = isWindup ? (fi >= 4 ? 2 : 1) : 1;
           for (let b = 0; b < totalHaloBolts; b++) {
             const isRearBolt = ((b + boltBucket) % 2 === 1);
             if ((pass === 'REAR' && !isRearBolt) || (pass === 'FRONT' && isRearBolt)) continue;
 
             const a0 = ((boltBucket * 1.9 + (b / Math.max(1, totalHaloBolts)) * Math.PI * 2) % (Math.PI * 2));
+            const bandIdx = (b + boltBucket) % 3;
+            const bandFrac = 0.18 + bandIdx * 0.32;
+            const haloCy = headTopY + bodyH * bandFrac;
             let x0, y0, x1, y1;
             if (isWindup && fi >= 3) {
-              const outerR = (80 + (b % 2) * 18) * g.scaleMul;
+              const outerR = (76 + (b % 2) * 18) * g.scaleMul;
+              const targetNode = bandIdx === 0 ? isoNodes.brow : (bandIdx === 1 ? { x: isoHandX, y: isoHandY } : ((b % 2 === 0) ? isoNodes.kneeR : isoNodes.kneeL));
               x0 = g.bodyCenterX + Math.cos(a0) * outerR;
-              y0 = g.bodyCoreY - 12 * g.scaleMul + Math.sin(a0) * outerR * 0.62;
-              x1 = isoHandX + Math.sin(boltBucket + b) * 5 * g.scaleMul;
-              y1 = isoHandY + Math.cos(boltBucket + b) * 5 * g.scaleMul;
+              y0 = haloCy + Math.sin(a0) * 32 * g.scaleMul;
+              x1 = targetNode.x + Math.sin(boltBucket + b) * 5 * g.scaleMul;
+              y1 = targetNode.y + Math.cos(boltBucket + b) * 5 * g.scaleMul;
             } else {
-              x0 = g.bodyCenterX + Math.cos(a0) * 26 * g.scaleMul;
-              y0 = g.bodyCoreY - 34 * g.scaleMul + Math.sin(a0) * 28 * g.scaleMul;
-              x1 = g.bodyCenterX + Math.cos(a0 + 0.95) * (82 + (isWindup ? windupRamp * 18 : 4)) * g.scaleMul;
-              y1 = g.bodyCoreY + Math.sin(a0 + 0.95) * (50 + (isWindup ? windupRamp * 10 : 4)) * g.scaleMul;
+              x0 = g.bodyCenterX + Math.cos(a0) * 24 * g.scaleMul;
+              y0 = haloCy + Math.sin(a0) * 22 * g.scaleMul;
+              x1 = g.bodyCenterX + Math.cos(a0 + 0.95) * (78 + (isWindup ? windupRamp * 16 : 4)) * g.scaleMul;
+              y1 = haloCy + Math.sin(a0 + 0.95) * (36 + (isWindup ? windupRamp * 8 : 4)) * g.scaleMul;
             }
             const boltGeom = buildNaturalBoltSegs(x0, y0, x1, y1, boltBucket * 2.1 + b * 4.7, (isWindup ? (13 + windupRamp * 6) : 13) * g.scaleMul);
             const isStrong = ((b + boltBucket + 1) % 2 === 0);
@@ -13951,6 +14036,23 @@
             ctx.fillStyle = k % 3 === 0 ? '#4c1d95' : (k % 2 === 0 ? '#ef4444' : '#ff7ccb');
             ctx.fillText(k % 2 === 0 ? '^' : '~', g.sockA_X + Math.cos(a) * r, g.sockA_Y - 8 * g.scaleMul + Math.sin(a) * r);
           }
+        }
+        if ((atkId === 'A05' || atkId === 'A06') && fi >= 1 && fi <= 14) {
+          const bx = g.bodyCenterX;
+          const by = Math.max(30 * g.scaleMul, (g.groundOriginY - Math.max(120 * g.scaleMul, g.bossVisibleH || 240 * g.scaleMul)) - 22 * g.scaleMul);
+          const quote = 'My Bungee Gum has the properties of both rubber and gum.';
+          ctx.font = `800 ${Math.round(10.5 * g.scaleMul)}px "JetBrains Mono", monospace`;
+          const bw = Math.max(365 * g.scaleMul, ctx.measureText(quote).width + 24 * g.scaleMul);
+          const bh = 26 * g.scaleMul;
+          ctx.fillStyle = 'rgba(42, 8, 36, 0.92)';
+          ctx.strokeStyle = '#ff7ccb';
+          ctx.lineWidth = 1.6 * g.scaleMul;
+          ctx.fillRect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
+          ctx.strokeRect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
+          ctx.fillStyle = '#fdf2f8';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(quote, bx, by);
         }
         ctx.restore();
         return;
@@ -15931,6 +16033,90 @@
 
       /* --- QUEEN VESPA --- */
       else if (bossId === 'vespa') {
+        // Wing-synced combat FX anchored directly to Queen Vespa's live 3D WING_TIP_L & WING_TIP_R sockets!
+        const drawVespaWingFX = (mode, power = 1) => {
+          const wTips = [
+            [Number.isFinite(g.wingTipLX) ? g.wingTipLX : (g.bodyCenterX - 38 * g.scaleMul), Number.isFinite(g.wingTipLY) ? g.wingTipLY : (g.bodyCoreY - 22 * g.scaleMul), -1],
+            [Number.isFinite(g.wingTipRX) ? g.wingTipRX : (g.bodyCenterX + 38 * g.scaleMul), Number.isFinite(g.wingTipRY) ? g.wingTipRY : (g.bodyCoreY - 22 * g.scaleMul),  1]
+          ];
+          ctx.save();
+          if (mode === 'spell' || mode === 'ohk_halo') {
+            const isOhk = mode === 'ohk_halo';
+            const pulse = 0.65 + 0.35 * Math.sin(fi * 1.45);
+            const rBase = (isOhk ? 20 : 15) * g.scaleMul * (0.85 + 0.25 * pulse);
+            for (const [wx, wy, side] of wTips) {
+              // Luminous monarch pheromone wing-beat arcs
+              for (let ring = 0; ring < 2; ring++) {
+                const rr = rBase * (0.72 + ring * 0.48);
+                ctx.strokeStyle = isOhk
+                  ? `rgba(239, 68, 68, ${(0.52 - ring * 0.18) * power})`
+                  : `rgba(253, 224, 71, ${(0.56 - ring * 0.20) * power})`;
+                ctx.lineWidth = (2.1 - ring * 0.6) * g.scaleMul;
+                ctx.beginPath();
+                const startA = side < 0 ? Math.PI * 0.58 : -Math.PI * 0.42;
+                const endA = startA + Math.PI * 0.84;
+                ctx.arc(wx, wy, rr, startA, endA);
+                ctx.stroke();
+              }
+              // Crisp golden/crimson pollen motes pulsing off each flaring wing tip
+              for (let m = 0; m < 3; m++) {
+                const a = (side < 0 ? Math.PI : 0) + (m - 1) * 0.52 + Math.sin(fi * 0.9 + m) * 0.14;
+                const d = (10 + ((fi * 5 + m * 7) % 16)) * g.scaleMul;
+                ctx.fillStyle = isOhk
+                  ? (m === 1 ? 'rgba(254, 240, 138, 0.85)' : 'rgba(239, 68, 68, 0.78)')
+                  : (m === 1 ? 'rgba(254, 249, 195, 0.88)' : 'rgba(245, 158, 11, 0.78)');
+                ctx.beginPath();
+                ctx.arc(wx + Math.cos(a) * d, wy + Math.sin(a) * d - 4 * g.scaleMul, (2.2 - m * 0.25) * g.scaleMul, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          } else if (mode === 'dive') {
+            // Aerodynamic crimson-gold slipstream streaks trailing backward off both swept-back wing tips
+            const streakLen = (44 + 18 * power) * g.scaleMul;
+            for (const [wx, wy] of wTips) {
+              const tx = wx - ux * streakLen;
+              const ty = wy - uy * streakLen - 6 * g.scaleMul;
+              const grad = ctx.createLinearGradient(wx, wy, tx, ty);
+              grad.addColorStop(0, `rgba(254, 240, 138, ${0.82 * power})`);
+              grad.addColorStop(0.45, `rgba(239, 68, 68, ${0.68 * power})`);
+              grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+              ctx.strokeStyle = grad;
+              ctx.lineWidth = (3.0 * power) * g.scaleMul;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(wx, wy);
+              ctx.lineTo(tx, ty);
+              ctx.stroke();
+              // Secondary razor wake thread
+              ctx.strokeStyle = `rgba(251, 191, 36, ${0.42 * power})`;
+              ctx.lineWidth = 1.3 * g.scaleMul;
+              ctx.beginPath();
+              ctx.moveTo(wx - nx * 4 * g.scaleMul, wy - ny * 4 * g.scaleMul);
+              ctx.lineTo(tx - nx * 9 * g.scaleMul, ty - ny * 9 * g.scaleMul);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        };
+
+        if (atkId === 'A01' && fi >= 2 && fi <= 11) drawVespaWingFX('spell', fi <= 8 ? 1.0 : 0.65);
+        else if (atkId === 'A02') {
+          if (fi >= 2 && fi <= 5) drawVespaWingFX('spell', 0.72);
+          else if (fi >= 6 && fi <= 11) drawVespaWingFX('dive', fi <= 9 ? 1.0 : 0.65);
+        } else if (atkId === 'A03') {
+          if (fi >= 2 && fi <= 5) drawVespaWingFX('spell', 0.85);
+          else if (fi >= 6 && fi <= 9) drawVespaWingFX('dive', 0.78);
+        } else if (atkId === 'A04' && fi >= 2 && fi <= 12) drawVespaWingFX('spell', 1.0);
+        else if (atkId === 'A05' && fi >= 2 && fi <= 12) drawVespaWingFX('spell', 0.92);
+        else if (atkId === 'A06') {
+          const isDashF = (fi >= 2 && fi <= 4) || (fi >= 6 && fi <= 8) || (fi >= 10 && fi <= 12);
+          if (isDashF) drawVespaWingFX('dive', 1.0);
+          else if (fi >= 1 && fi <= 13) drawVespaWingFX('spell', 0.68);
+        } else if (atkId === 'A07') {
+          if (fi >= 2 && fi <= 8) drawVespaWingFX('ohk_halo', Math.min(1, (fi - 1) / 4));
+          else if (fi >= 9 && fi <= 14) drawVespaWingFX('dive', 1.15);
+        }
+
         if (atkId === 'A01' && fi >= 5 && fi <= 15) {
           // 3 Hornet Bees flying in slow unrolled-slinky helix formation aligned strictly to telegraphed floor lane!
           const a01MaxD = getBulletHellLaneLen('vespa', 'A01', g.scaleMul);
@@ -17621,6 +17807,10 @@
             if (contracts) entry.contracts = contracts;
             const cal = await fetchJsonCached(`models/export/${key}_attack_calibration_runtime.json?v=STAGE2_17BOSSES_V1`);
             if (cal) entry.cal = cal;
+            if (key === 'honeybear' && !entry.projectiles) {
+              const proj = await fetchJsonSafe(`models/export/honeybear_projectiles_runtime.json?v=STAGE2_17BOSSES_V1`);
+              if (proj) entry.projectiles = proj;
+            }
           }, () => Boolean(entry.neutral)));
         }
         if (!entry.dirCycles[safeDir]) {

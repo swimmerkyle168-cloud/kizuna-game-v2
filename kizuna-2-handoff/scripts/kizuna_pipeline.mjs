@@ -153,18 +153,24 @@ const isokaBlockStart = rootSandboxHtml.indexOf("if (bossId === 'isoka') {");
 const isokaBlockEnd = rootSandboxHtml.indexOf("if (bossId === 'ronin') {", isokaBlockStart);
 const isokaBlock = isokaBlockStart >= 0 && isokaBlockEnd > isokaBlockStart ? rootSandboxHtml.slice(isokaBlockStart, isokaBlockEnd) : '';
 
+const batch1FiveSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'models/source/batch1/batch1_five_bosses_3d.mjs'), 'utf8');
 const hasIsokaLightningTuning =
   rootSandboxHtml.includes('boltBucket') &&
   rootSandboxHtml.includes('isWindup') &&
   rootSandboxHtml.includes('const renderBoltTree = (boltGeom, isStrong, chargeWeight') &&
   rootSandboxHtml.includes('75% cleaner density') &&
+  rootSandboxHtml.includes('My Bungee Gum has the properties of both rubber and gum.') &&
+  isokaBlock.includes('thighL') &&
+  isokaBlock.includes('kneeL') &&
+  isokaBlock.includes('haloCy') &&
+  batch1FiveSrc.includes('-Math.PI * 0.19') &&
   isokaBlock.length > 0 &&
   !isokaBlock.includes('Swirling Inward') &&
   !isokaBlock.includes('inward-pulling aura');
 check(
   hasIsokaLightningTuning,
   'PASS_COMBAT_CLARITY_CLUTTER_CAPS',
-  'Isoka reactive lightning enforces 75% idle reduction, buildup, and removes purple circling rings'
+  'Isoka balances crown-to-boots lightning, pitches crimson hair upright, says Bungee Gum line on A05/A06, and removes purple rings'
 );
 
 const hasConductorScoreCleanup =
@@ -700,25 +706,78 @@ if (api) {
     'Conductor uses articulated 3-tier wind cape (3D + Forge) & unified smooth sine trajectory across all musical score attacks'
   );
 
+  const honeyProjPath = path.join(HANDOFF_DIR, 'models/export/honeybear_projectiles_runtime.json');
+  const honeyProjJson = fs.existsSync(honeyProjPath) ? JSON.parse(fs.readFileSync(honeyProjPath, 'utf8')) : null;
   const honeyBearReworkOk =
     stage2Part1Src.includes('BEAR_RED_CHEST_ARMOR') &&
     stage2Part1Src.includes('BEAR_HONEYPOT_HAMMER_HEAD') &&
     stage2Part1Src.includes('BEAR_BACK_SPARE_POT') &&
+    stage2Part1Src.includes("detailPattern: 'dragon_scales'") &&
+    stage2Part1Src.includes('BEAR_BROW_RIDGE_') &&
+    stage2Part1Src.includes('BEAR_FANG_UP_') &&
     !stage2Part1Src.includes('BEAR_SPOON') &&
     honeyPreset?.parts?.torso === 'bear_red_chest_armor' &&
     honeyPreset?.parts?.weaponR === 'bear_honeypot_hammer' &&
     honeyPreset?.parts?.weaponL === 'none' &&
+    stage2CombatSrc.includes('drawHoneyBearLiveHammerHitbox') &&
+    stage2CombatSrc.includes('A02_ROLLING_POT_') &&
+    stage2CombatSrc.includes('A05_THROWN_POT_') &&
+    stage2CombatSrc.includes('A07_CHRISTOPHER_ROBIN_LETTER') &&
+    Boolean(honeyProjJson?.families?.A02_ROLLING_POT_0) &&
+    Boolean(honeyProjJson?.families?.A05_THROWN_POT_0) &&
+    Boolean(honeyProjJson?.families?.A07_CHRISTOPHER_ROBIN_LETTER) &&
     stage2CombatSrc.includes('spawnHoneyBeeTriangleSwarm') &&
     stage2CombatSrc.includes('swatHoneyBeeAtPoint') &&
     stage2CombatSrc.includes('getHoneyDrumCircles') &&
     stage2CombatSrc.includes('THIS IS FOR CHRISTOPHER ROBIN!') &&
     honeyContract?.attacks?.[2]?.name === 'Honeypot Slowswipe' &&
+    rootSandboxHtml.includes('honeybear_projectiles_runtime.json') &&
     rootSandboxHtml.includes('swatHoneyBeeAtPoint');
 
   check(
     honeyBearReworkOk,
     'PASS_THEMATIC_LOGIC_SYNC',
-    'Honey Bear red armor, single RH honeypot hammer, spare pot, 2s/25% slowswipe, 1-hit 3-bee triangle swarm, 3 random drum circles & Christopher Robin OHK verified'
+    'Honey Bear hulking Red Dragon Scale Armor, fierce fanged grizzly head, live hammer sweep hitbox, and 3D-baked pot/letter projectile sprites verified'
+  );
+
+  const linaSrc = fs.readFileSync(path.join(HANDOFF_DIR, 'models/source/lina/lina_solar_blade_3d.mjs'), 'utf8');
+  const linaPartIds = new Set((linaNeutralExport.part_objects || []).map((p) => p.object_id));
+  const linaPreset = DEFAULT_FORGE_RECIPES.find((r) => r.id === 'forge_lina_pyre_sovereign');
+  const linaForgeRig = linaPreset ? buildCharacterRigFromRecipe(linaPreset) : null;
+  let linaForgeWheelOk = false;
+  if (linaForgeRig?.bones?.wheel_R && linaForgeRig?.bones?.wheel_L) {
+    const prevRotX = linaForgeRig.bones.wheel_R.rotation.x;
+    updateRigDynamicFx3D(linaForgeRig, 1.0);
+    assertRigFinite(linaForgeRig, 'forge_lina_flame_wheels_fx');
+    linaForgeWheelOk = Math.abs(linaForgeRig.bones.wheel_R.rotation.x - prevRotX) > 0.5;
+    disposeRigResources(linaForgeRig);
+  }
+  const linaBarefootWheelsOk =
+    linaSrc.includes('LINA_CALF_') &&
+    linaSrc.includes('LINA_ANKLET_') &&
+    linaSrc.includes('LINA_FOOT_') &&
+    linaSrc.includes('LINA_FLAME_WHEEL_RIM_') &&
+    linaSrc.includes('-0.170') &&
+    !linaSrc.includes('LINA_BOOT_') &&
+    !linaSrc.includes('LINA_GREAVE_') &&
+    linaPartIds.has('LINA_ANKLET_R') &&
+    linaPartIds.has('LINA_FOOT_R') &&
+    linaPartIds.has('LINA_FLAME_WHEEL_RIM_R') &&
+    linaPartIds.has('LINA_FLAME_WHEEL_RIM_L') &&
+    !['LINA_BOOT_R', 'LINA_GREAVE_R'].some((id) => linaPartIds.has(id)) &&
+    modularKitSrc.includes('MOD_LINA_CALF_') &&
+    modularKitSrc.includes('MOD_LINA_ANKLET_') &&
+    modularKitSrc.includes('MOD_LINA_FOOT_') &&
+    modularKitSrc.includes('MOD_LINA_FLAME_WHEEL_RIM_') &&
+    modularKitSrc.includes('-0.170') &&
+    !modularKitSrc.includes('MOD_LINA_BOOT_') &&
+    !modularKitSrc.includes('MOD_LINA_GREAVE_') &&
+    linaForgeWheelOk;
+
+  check(
+    linaBarefootWheelsOk,
+    'PASS_ART_STYLE_PALETTE_COHESION',
+    'Lina Reverse uses bare calves, gold-anklet bare feet, under-foot V-stance wing_flame Nezha Wind-Fire Wheels (3D + Forge), and zero boots/greaves'
   );
 }
 

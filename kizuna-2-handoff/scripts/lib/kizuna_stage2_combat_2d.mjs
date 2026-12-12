@@ -759,6 +759,102 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
   if (bossId === 'honeybear') {
     const sbState = g.sandboxState || null;
     const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+
+    const drawHoneyBearLiveHammerHitbox = (isActive, trailColor = '#facc15') => {
+      if (!isActive) return;
+      const headX = g.sockA_X;
+      const headY = g.sockA_Y;
+      const coreX = g.sockD_X ?? g.bodyCenterX;
+      const coreY = g.sockD_Y ?? g.bodyCoreY;
+      const gripX = typeof g.gripSockX === 'number' ? g.gripSockX : (coreX * 0.65 + headX * 0.35);
+      const gripY = typeof g.gripSockY === 'number' ? g.gripSockY : (coreY * 0.65 + headY * 0.35);
+      if (typeof headX !== 'number' || typeof headY !== 'number') return;
+
+      // Outer 32% hammer-head band ONLY (keeps the handle/grip completely clean so only the heavy hammer head swipes!)
+      const neckX = gripX + (headX - gripX) * 0.68;
+      const neckY = gripY + (headY - gripY) * 0.68;
+      const headDx = headX - gripX;
+      const headDy = headY - gripY;
+      const reachLen = Math.hypot(headDx, headDy);
+      if (reachLen < 8 * s) return;
+
+      const isRed = trailColor === '#ef4444';
+      ctx.save();
+      if (typeof g.prevSockA_X === 'number' && typeof g.prevSockA_Y === 'number') {
+        const prevGripX = typeof g.prevGripSockX === 'number' ? g.prevGripSockX : gripX;
+        const prevGripY = typeof g.prevGripSockY === 'number' ? g.prevGripSockY : gripY;
+        const prevNeckX = prevGripX + (g.prevSockA_X - prevGripX) * 0.68;
+        const prevNeckY = prevGripY + (g.prevSockA_Y - prevGripY) * 0.68;
+        const delta = Math.hypot(headX - g.prevSockA_X, headY - g.prevSockA_Y);
+        if (delta > 5 * s && delta < 340 * s) {
+          // Outer hammer-head sweep ribbon strictly between neck and tip (never dragging back to the handle!)
+          const grad = ctx.createLinearGradient(g.prevSockA_X, g.prevSockA_Y, headX, headY);
+          grad.addColorStop(0.0, 'rgba(254, 240, 138, 0.05)');
+          grad.addColorStop(0.55, isRed ? 'rgba(239, 68, 68, 0.34)' : 'rgba(250, 204, 21, 0.34)');
+          grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.62)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(prevNeckX, prevNeckY);
+          ctx.lineTo(g.prevSockA_X, g.prevSockA_Y);
+          ctx.lineTo(headX, headY);
+          ctx.lineTo(neckX, neckY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Leading curved outer hammer-tip slash streak (using 2-frame curve when available)
+          if (glowOn) { ctx.shadowColor = isRed ? '#ef4444' : '#facc15'; ctx.shadowBlur = 12 * s; }
+          ctx.strokeStyle = isRed ? 'rgba(254, 202, 202, 0.94)' : 'rgba(254, 249, 195, 0.95)';
+          ctx.lineWidth = 4.2 * s;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          if (typeof g.prev2SockA_X === 'number' && typeof g.prev2SockA_Y === 'number'
+            && Math.hypot(g.prevSockA_X - g.prev2SockA_X, g.prevSockA_Y - g.prev2SockA_Y) < 320 * s) {
+            ctx.moveTo(g.prev2SockA_X, g.prev2SockA_Y);
+            ctx.quadraticCurveTo(g.prevSockA_X, g.prevSockA_Y, headX, headY);
+          } else {
+            ctx.moveTo(g.prevSockA_X, g.prevSockA_Y);
+            ctx.lineTo(headX, headY);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Grounded HAMMER-HEAD-ONLY impact hitbox directly beneath the swinging outer WEAPON_TIP_R!
+      const gndY = g.groundOriginY ?? (headY + 42 * s);
+      const impactX = headX;
+      const impactY = gndY + (headY - gripY) * 0.36;
+      const headRadX = 28 * s;
+      const headRadY = 16 * s;
+
+      // Vertical drop plumb-line from the live swinging hammer head down to its floor impact ellipse
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = isRed ? 'rgba(248, 113, 113, 0.55)' : 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 1.4 * s;
+      ctx.setLineDash([3 * s, 3 * s]);
+      ctx.beginPath();
+      ctx.moveTo(headX, headY);
+      ctx.lineTo(impactX, impactY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Grounded Hammer-Head Impact Zone (strictly at the outer hammer head, never on the handle!)
+      ctx.beginPath();
+      ctx.ellipse(impactX, impactY, headRadX, headRadY, 0, 0, Math.PI * 2);
+      ctx.fillStyle = isRed ? 'rgba(239, 68, 68, 0.24)' : 'rgba(250, 204, 21, 0.24)';
+      ctx.fill();
+      ctx.strokeStyle = isRed ? '#f87171' : '#facc15';
+      ctx.lineWidth = 2.4 * s;
+      ctx.stroke();
+
+      // Bright strike ring right on the swinging hammer head tip itself
+      ctx.beginPath();
+      ctx.arc(headX, headY, 13 * s, 0, Math.PI * 2);
+      ctx.strokeStyle = isRed ? 'rgba(254, 202, 202, 0.85)' : 'rgba(254, 249, 195, 0.85)';
+      ctx.lineWidth = 2.0 * s;
+      ctx.stroke();
+      ctx.restore();
+    };
+
     // Always draw active interactive 3-bee triangle swarms + 1-hit swat FX on Layer 12!
     if (sbState && Array.isArray(sbState.honeyBeeSwarms)) {
       for (const sw of sbState.honeyBeeSwarms) {
@@ -847,31 +943,40 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.restore();
     }
 
+    // Weapon-driven live Honeypot Hammer hitboxes strictly during downswing frames (matching Ronin!)
+    drawHoneyBearLiveHammerHitbox(atkId === 'A01' && fi >= 4 && fi <= 12, '#facc15');
+    drawHoneyBearLiveHammerHitbox(atkId === 'A03' && fi >= 7 && fi <= 12, '#ef4444');
+
     if (fi < 6) return;
 
     if (atkId === 'A01') {
-      // Ursa Fury Swipes: Bear lunges forward across dash corridor & executes 3 sweeping hammer arcs!
-      const swIdx = fi < 9 ? 0 : (fi < 12 ? 1 : 2);
-      for (let k = 0; k <= swIdx; k++) {
-        const dDist = (72 + k * 66) * s;
-        const arcX = ox + aim.ux * dDist;
-        const arcY = oy + aim.uy * dDist - 24 * s;
-        const sweepSide = k % 2 === 0 ? 1 : -1;
-        ctx.save();
-        ctx.strokeStyle = k === swIdx ? '#fef08a' : 'rgba(245, 158, 11, 0.45)';
-        ctx.lineWidth = (k === swIdx ? 5.5 : 3.0) * s;
-        if (glowOn && k === swIdx) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12 * s; }
-        ctx.beginPath();
-        ctx.arc(arcX, arcY, 38 * s, aim.ang - 1.05 * sweepSide, aim.ang + 1.05 * sweepSide, sweepSide < 0);
-        ctx.stroke();
-        ctx.restore();
-        drawAsciiToken(ctx, arcX, arcY, k === 2 ? '///HAMMER///' : ')))', k === swIdx ? '#fef08a' : '#f59e0b', '#ffffff', (k === swIdx ? 22 : 16) * s, aim.ang + sweepSide * 0.25, glowOn);
-      }
+      // Ursa Fury Swipes: Bear lunges forward & whips the outer Honeypot Hammer Head through 3 sweeping arcs!
+      const swIdx = fi < 8 ? 0 : (fi < 11 ? 1 : 2);
+      const tipX = typeof g.sockA_X === 'number' ? g.sockA_X : (ox + aim.ux * 92 * s);
+      const tipY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (oy + aim.uy * 92 * s - 22 * s);
+      const sweepDir = (typeof g.prevSockA_X === 'number' && typeof g.prevSockA_Y === 'number')
+        ? Math.atan2(tipY - g.prevSockA_Y, tipX - g.prevSockA_X)
+        : aim.ang;
+      const pivotX = g.gripSockX ?? g.bodyCenterX ?? ox;
+      const pivotY = g.gripSockY ?? g.bodyCoreY ?? (oy - 26 * s);
+      const outerR = Math.max(46 * s, Math.hypot(tipX - pivotX, tipY - pivotY));
+      const tipAng = Math.atan2(tipY - pivotY, tipX - pivotX);
+      const sweepSide = swIdx % 2 === 0 ? 1 : -1;
+
+      // Active outer-radius hammerhead arc anchored directly at the live swinging hammer tip!
+      ctx.save();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 6.0 * s;
+      ctx.lineCap = 'round';
+      if (glowOn) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14 * s; }
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, outerR, tipAng - 0.55 * sweepSide, tipAng + 0.25 * sweepSide, sweepSide < 0);
+      ctx.stroke();
+      ctx.restore();
+      drawAsciiToken(ctx, tipX, tipY, swIdx === 2 ? '///HAMMER///' : ')))✦', '#fef08a', '#ffffff', (swIdx === 2 ? 21 : 17) * s, sweepDir, glowOn);
     } else if (atkId === 'A02') {
-      // Rolling Honey Jar: F06 windup in hand, F07-F15 rolls along ground lane like a bowling ball!
-      if (fi === 6) {
-        drawAsciiToken(ctx, g.sockB_X ?? (ox - 24 * s), g.sockB_Y ?? (oy - 22 * s), '(O)', '#d97706', '#fef08a', 20 * s, -0.6, glowOn);
-      } else {
+      // Rolling Honey Jar: F06 windup in hand, F07-F15 bowls 3D-baked Spare Honey Pot along straight floor lane!
+      if (fi >= 7) {
         const rollT = Math.min(1, (fi - 7) / 8);
         const dist = 310 * s * rollT;
         const gx = ox + aim.ux * dist;
@@ -885,44 +990,67 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         ctx.lineTo(gx, gy);
         ctx.stroke();
         ctx.restore();
-        drawGroundShadow(ctx, gx, gy, 14 * s, 6 * s);
-        drawAsciiToken(ctx, gx, gy - 10 * s, '(O)', '#d97706', '#fef08a', 24 * s, rollT * 12, glowOn);
+        drawGroundShadow(ctx, gx, gy, 16 * s, 7 * s);
+        const famKey = `A02_ROLLING_POT_${(fi - 7) % 4}`;
+        const drew = g.drawProjSprite?.(ctx, famKey, gx, gy - 12 * s, aim.ang * 0.25, 2.3 * s, 3.6 * s, 1.0, '#facc15');
+        if (!drew) {
+          drawAsciiToken(ctx, gx, gy - 10 * s, '(O)', '#d97706', '#fef08a', 24 * s, rollT * 12, glowOn);
+        }
       }
     } else if (atkId === 'A03') {
-      // Honeypot Slowswipe: heavy glowing yellow-honey arc + 2s/25% slow badge
-      if (fi >= 7 && fi <= 12) {
-        const cx = ox + aim.ux * 105 * s;
-        const cy = oy + aim.uy * 105 * s - 22 * s;
+      // Honeypot Slowswipe: heavy glowing yellow-honey cleave arc riding strictly on the outer swinging hammer head!
+      if (fi >= 6 && fi <= 12) {
+        const tipX = typeof g.sockA_X === 'number' ? g.sockA_X : (ox + aim.ux * 108 * s);
+        const tipY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (oy + aim.uy * 108 * s - 22 * s);
+        const pivotX = g.gripSockX ?? g.bodyCenterX ?? ox;
+        const pivotY = g.gripSockY ?? g.bodyCoreY ?? (oy - 24 * s);
+        const outerR = Math.max(58 * s, Math.hypot(tipX - pivotX, tipY - pivotY));
+        const tipAng = Math.atan2(tipY - pivotY, tipX - pivotX);
+        const sweepDir = (typeof g.prevSockA_X === 'number' && typeof g.prevSockA_Y === 'number')
+          ? Math.atan2(tipY - g.prevSockA_Y, tipX - g.prevSockA_X)
+          : aim.ang;
         ctx.save();
         ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 7 * s;
+        ctx.lineWidth = 7.5 * s;
+        ctx.lineCap = 'round';
         if (glowOn) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16 * s; }
         ctx.beginPath();
-        ctx.arc(ox, oy - 20 * s, 118 * s, aim.ang - 0.95, aim.ang + 0.95);
+        ctx.arc(pivotX, pivotY, outerR, tipAng - 0.85, tipAng + 0.22);
         ctx.stroke();
         ctx.restore();
-        drawAsciiToken(ctx, cx, cy, ')))✦HONEY', '#fde047', '#ffffff', 22 * s, aim.ang, glowOn);
+        drawAsciiToken(ctx, tipX, tipY, ')))✦HONEY', '#fde047', '#ffffff', 22 * s, sweepDir, glowOn);
       }
     } else if (atkId === 'A04') {
-      // Honey Nova + Bee Swarm: splashes honey outward into the 5s puddle
+      // Honey Nova + Bee Swarm: splashes 3D-baked honey pots outward into the 5s puddle
       if (fi >= 6 && fi <= 11) {
         const splashT = Math.min(1, (fi - 6) / 5);
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * Math.PI * 2 + 0.2;
           const r = 114 * s * splashT;
-          drawAsciiToken(ctx, ox + Math.cos(a) * r, oy + Math.sin(a) * r * 0.56 - (1 - splashT) * 26 * s, 'o@o', '#facc15', '#ffffff', 16 * s, a, glowOn);
+          const px = ox + Math.cos(a) * r;
+          const py = oy + Math.sin(a) * r * 0.56 - (1 - splashT) * 26 * s;
+          const drew = g.drawProjSprite?.(ctx, 'A04_SPLAT_POT', px, py, a, 1.8 * s, 2.8 * s, 0.96, '#f59e0b');
+          if (!drew) {
+            drawAsciiToken(ctx, px, py, 'o@o', '#facc15', '#ffffff', 16 * s, a, glowOn);
+          }
         }
       }
     } else if (atkId === 'A05') {
-      // Overhead Honey Pot Throw: high lobbed arc landing onto target -> consistent 5s puddle + 3-bee triangle swarm
-      if (fi >= 6 && fi <= 10) {
-        const lobT = Math.min(1, (fi - 6) / 4);
+      // Overhead Honey Pot Throw: high lobbed 3D-baked Spare Honey Pot landing onto target -> consistent 5s puddle + 3-bee triangle swarm
+      if (fi >= 8 && fi <= 11) {
+        const lobT = Math.min(1, (fi - 8) / 3);
+        const startX = g.sockB_X ?? sx;
+        const startY = g.sockB_Y ?? sy;
         const gx = ox + (g.playerX - ox) * lobT;
         const gy = oy + (g.playerY - oy) * lobT;
-        const pyAir = (sy + (g.playerY - sy) * lobT) - Math.sin(lobT * Math.PI) * 115 * s;
-        drawGroundShadow(ctx, gx, gy, 13 * s, 6 * s);
-        drawAsciiToken(ctx, gx, pyAir, '[H]', '#d97706', '#fef08a', 24 * s, lobT * 8, glowOn);
-      } else if (fi >= 11) {
+        const pyAir = (startY + (g.playerY - startY) * lobT) - Math.sin(lobT * Math.PI) * 115 * s;
+        drawGroundShadow(ctx, gx, gy, 15 * s, 7 * s);
+        const famKey = `A05_THROWN_POT_${(fi - 8) % 4}`;
+        const drew = g.drawProjSprite?.(ctx, famKey, gx, pyAir, lobT * 1.8, 2.3 * s, 3.6 * s, 1.0, '#f59e0b');
+        if (!drew) {
+          drawAsciiToken(ctx, gx, pyAir, '[H]', '#d97706', '#fef08a', 24 * s, lobT * 8, glowOn);
+        }
+      } else if (fi >= 12) {
         drawAsciiToken(ctx, g.playerX, g.playerY - 8 * s, '*SPLASH!*', '#facc15', '#ffffff', 15 * s, 0, glowOn);
       }
     } else if (atkId === 'A06') {
@@ -935,7 +1063,19 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         drawAsciiToken(ctx, c.x, c.y - 12 * s, c.isSelf ? 'BOOM! SLOW' : 'DRUM SLOW', '#fde047', '#ffffff', (c.isSelf ? 14 : 11.5) * s, 0, glowOn);
       }
     } else if (atkId === 'A07' && fi >= 10) {
-      fireLinear('[✉]', '#fef08a', 360 * s, 26, 4);
+      const startX = g.sockB_X ?? sx;
+      const startY = g.sockB_Y ?? sy;
+      const lt = Math.min(1, (fi - 10) / 5);
+      const dist = 360 * s * lt;
+      const gx = ox + aim.ux * dist;
+      const gy = oy + aim.uy * dist;
+      const px = startX + (gx - startX) * lt;
+      const py = startY + (gy - startY) * lt - Math.sin(lt * Math.PI) * 14 * s;
+      drawGroundShadow(ctx, gx, gy, 13 * s, 5.5 * s);
+      const drew = g.drawProjSprite?.(ctx, 'A07_CHRISTOPHER_ROBIN_LETTER', px, py, aim.ang, 2.3 * s, 3.6 * s, 1.0, '#ef4444');
+      if (!drew) {
+        drawAsciiToken(ctx, px, py, '[✉]', '#fef08a', '#ffffff', 26 * s, aim.ang, glowOn);
+      }
     }
   } else if (bossId === 'wobble') {
     if (atkId === 'A01') drawAsciiToken(ctx, ox + aim.ux * 100 * s, oy + aim.uy * 100 * s - 24 * s, '===)', '#38bdf8', '#ffffff', 26 * s, aim.ang, glowOn);
