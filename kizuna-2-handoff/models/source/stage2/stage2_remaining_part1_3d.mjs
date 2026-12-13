@@ -4,7 +4,7 @@
  * Strictly concept-locked 1:1 to Contact Sheet 1 & 2 approved concepts:
  *   10. wobble    — King Wobble: Dignified Emperor Penguin, 5-pt crown, plush ermine collar + fur-lined slate greatcoat, diagonal barrel mallet
  *   11. honeybear — Honey Bear: Grizzly in Crimson Red Chest Armor, single Right-Hand Honeypot Hammer, strapped back/belt spare bowling pot & OHK letter
- *   12. sugarplum — Sugar Plum Witch: Wide-brimmed dark-plum witch hat, gothic pleated dress, veined swallowtail wings, silver star wand
+ *   12. sugarplum — Sugar Plum Witch: Wingless gothic witch, crooked pointed hat, billowing ash-plum curls, spiked epaulets, tiered ruffled gown, raised starburst wand
  *   13. librarian — Librarian: Hooded elderly sage, spectacles, long white beard, open glowing grimoire, swirling arc of fluttering pages
  */
 import * as THREE from 'three';
@@ -130,41 +130,180 @@ export function createKingWobble3DRig() {
     foot.add(webFoot);
   }
 
-  // Huge Iron-Banded Wooden Barrel Great-Mallet Held Diagonally
+  // Huge Iron-Banded Wooden Barrel Great-Mallet Held by Lower Grip, Pitched Forward Barrel-First (+Z)
   const mallet = new THREE.Group();
   mallet.position.set(0, -0.02, 0.06);
-  mallet.rotation.set(0.24, 0, -0.58);
-  mallet.add(makePartMesh(new THREE.CylinderGeometry(0.036, 0.042, 1.24, 8), WOBBLE_MATS.wood, 'WOBBLE_MALLET_HAFT'));
+  const haftMesh = makePartMesh(new THREE.CylinderGeometry(0.036, 0.044, 1.18, 8), WOBBLE_MATS.wood, 'WOBBLE_MALLET_HAFT');
+  haftMesh.position.set(0, 0.44, 0);
+  mallet.add(haftMesh);
+  const pommel = makePartMesh(new THREE.SphereGeometry(0.056, 7, 6), WOBBLE_MATS.iron, 'WOBBLE_MALLET_POMMEL');
+  pommel.position.set(0, -0.15, 0);
+  mallet.add(pommel);
   const barrel = makePartMesh(
-    createUpwardLatheGeo([[0, 0.18], [0.5, 0.25], [1, 0.18]], 0.58, 14),
+    createUpwardLatheGeo([[0, 0.19], [0.5, 0.26], [1, 0.19]], 0.58, 14),
     WOBBLE_MATS.wood, 'WOBBLE_BARREL_HEAD'
   );
   barrel.rotation.z = Math.PI * 0.5;
-  barrel.position.set(0.29, 0.58, 0);
+  barrel.position.set(0.29, 1.00, 0);
   mallet.add(barrel);
   for (const ox of [-0.18, 0.18]) {
-    const band = makePartMesh(new THREE.TorusGeometry(0.225, 0.026, 6, 14), WOBBLE_MATS.iron, `WOBBLE_BARREL_BAND_${ox > 0 ? 'L' : 'R'}`);
+    const band = makePartMesh(new THREE.TorusGeometry(0.235, 0.026, 6, 14), WOBBLE_MATS.iron, `WOBBLE_BARREL_BAND_${ox > 0 ? 'L' : 'R'}`);
     band.rotation.y = Math.PI * 0.5;
-    band.position.set(ox, 0.58, 0);
+    band.position.set(ox, 1.00, 0);
     mallet.add(band);
   }
   bones.weapon_R.add(mallet);
 
-  bones.upper_arm_R.rotation.set(-0.34, 0.15, -0.22);
-  bones.forearm_R.rotation.set(-0.56, 0, 0);
+  bones.upper_arm_R.rotation.set(-0.24, 0.12, -0.36);
+  bones.forearm_R.rotation.set(-0.34, 0, 0);
+  // Pitch +Y barrel mallet forward (+Z) & slightly outward (-X) so the barrel head leads every strike!
+  bones.weapon_R.rotation.set(1.48, -0.32, 0.28);
   bones.upper_arm_L.rotation.set(-0.28, -0.15, 0.22);
   bones.forearm_L.rotation.set(-0.48, 0, 0);
 
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
   addSocket('CHEST_CORE', bones.chest, 0, 0.14, 0.28);
   addSocket('CROWN_APEX', bones.head, 0, 0.54, 0);
-  addSocket('WEAPON_TIP_R', mallet, 0, 0.78, 0);
+  addSocket('WEAPON_GRIP_R', mallet, 0, 0.0, 0);
+  addSocket('WEAPON_TIP_R', mallet, 0, 1.04, 0);
   addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
   addSocket('BACK_WING_L', bones.chest, 0.38, 0.20, -0.24);
   addSocket('BACK_WING_R', bones.chest, -0.38, 0.20, -0.24);
 
   captureRestPose(rig);
   return rig;
+}
+
+export function applyKingWobblePose3D(rig, atkId, fi) {
+  const f = Math.max(0, Math.min(15, Math.round(fi || 0)));
+  let p = {};
+  if (atkId === 'A01') {
+    // A01 Royal Mallet Swipe: Coil back right -> broad horizontal barrel-head smash across front!
+    const w = [0, 0.32, 0.68, 0.94, 1.0, 0.86, 0.12, -0.88, -1.0, -0.84, -0.56, -0.30, -0.12, -0.04, 0, 0][f];
+    const wind = Math.max(0, w), strike = Math.max(0, -w);
+    p = {
+      liftY: strike * 0.04,
+      lungeZ: -wind * 0.10 + strike * 0.34,
+      pelvisYaw: -wind * 0.38 + strike * 0.52,
+      spineYaw: -wind * 0.48 + strike * 0.64,
+      spinePitch: -wind * 0.10 + strike * 0.26,
+      armRFwd: -wind * 0.18 + strike * 0.54,
+      armROut: wind * 0.56 - strike * 0.32,
+      elbowRBend: wind * 0.32 + 0.10,
+      weaponRPitch: -wind * 0.18 + strike * 0.38,
+      weaponRYaw: -wind * 0.36 + strike * 0.54,
+      weaponRRoll: -wind * 0.20 + strike * 0.42,
+      armLFwd: 0.22 - strike * 0.18,
+      armLOut: 0.28,
+      thighRFwd: strike * 0.34,
+      kneeRBend: strike * 0.30
+    };
+  } else if (atkId === 'A02') {
+    // A02 Whirlwind Barrel Spin: Extend barrel head wide outward (+X/+Z) while spinning torso 360+ deg!
+    const spinEnv = [0, 0.25, 0.58, 0.88, 1.0, 1.0, 0.98, 0.94, 0.88, 0.78, 0.62, 0.44, 0.26, 0.12, 0.04, 0][f];
+    p = {
+      liftY: spinEnv * 0.08,
+      lungeZ: spinEnv * 0.18,
+      spineYaw: spinEnv * Math.PI * 1.75,
+      pelvisYaw: spinEnv * Math.PI * 0.35,
+      spinePitch: 0.16 * spinEnv,
+      armRFwd: 0.36 * spinEnv,
+      armROut: 0.72 * spinEnv,
+      elbowRBend: -0.05,
+      weaponRPitch: 0.22 * spinEnv,
+      weaponRYaw: -0.52 * spinEnv,
+      armLFwd: 0.42 * spinEnv,
+      armLOut: 0.62 * spinEnv,
+      thighLFwd: spinEnv * 0.22
+    };
+  } else if (atkId === 'A03') {
+    // A03 Mallet Throw & Retrieval: Wind barrel overhead-back -> snap barrel straight forward on release!
+    const wind = [0, 0.36, 0.72, 0.96, 1.0, 0.74, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const rel = [0, 0, 0, 0, 0, 0.24, 0.86, 1.0, 0.94, 0.78, 0.56, 0.34, 0.16, 0.06, 0, 0][f];
+    p = {
+      lungeZ: -wind * 0.14 + rel * 0.38,
+      pelvisYaw: -wind * 0.32 + rel * 0.48,
+      spineYaw: -wind * 0.42 + rel * 0.56,
+      spinePitch: -wind * 0.18 + rel * 0.28,
+      armRFwd: wind * 1.25 + rel * 0.62,
+      armROut: wind * 0.34 + 0.12,
+      elbowRBend: wind * 0.48,
+      weaponRPitch: -wind * 0.82 + rel * 0.42,
+      armLFwd: 0.38 - rel * 0.22,
+      thighLFwd: rel * 0.36,
+      kneeLBend: rel * 0.32
+    };
+  } else if (atkId === 'A04') {
+    // A04 Seismic Floor Smack: Coil down -> leap/heave barrel head overhead -> smash barrel flat onto floor!
+    const cr = [0, 0.35, 0.72, 0.96, 1.0, 0.40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const slam = [0, 0, 0, 0, 0, 0.35, 0.88, 1.0, 0.96, 0.84, 0.62, 0.38, 0.18, 0.06, 0, 0][f];
+    p = {
+      liftY: cr * 0.16 - slam * 0.08,
+      lungeZ: -cr * 0.12 + slam * 0.42,
+      spinePitch: -cr * 0.22 + slam * 0.46,
+      armRFwd: cr * 1.18 + slam * 0.72,
+      armROut: 0.22,
+      elbowRBend: cr * 0.32,
+      weaponRPitch: -cr * 0.65 + slam * 0.78,
+      armLFwd: cr * 0.92 + slam * 0.44,
+      armLOut: 0.34,
+      thighRFwd: slam * 0.38,
+      kneeRBend: cr * 0.40 + slam * 0.36
+    };
+  } else if (atkId === 'A05') {
+    // A05 Cursed Purple Tomato Lob: Two-step windup & forward barrel bat!
+    const w = [0, 0.30, 0.66, 0.95, 1.0, 0.60, -0.78, -1.0, -0.84, -0.56, -0.32, -0.16, -0.06, 0, 0, 0][f];
+    const wind = Math.max(0, w), bat = Math.max(0, -w);
+    p = {
+      lungeZ: -wind * 0.10 + bat * 0.26,
+      spineYaw: -wind * 0.44 + bat * 0.56,
+      spinePitch: -wind * 0.14 + bat * 0.22,
+      armRFwd: -wind * 0.16 + bat * 0.58,
+      armROut: wind * 0.48 - bat * 0.18,
+      weaponRPitch: -wind * 0.20 + bat * 0.34,
+      weaponRYaw: -wind * 0.30 + bat * 0.48,
+      armLFwd: wind * 0.64 + bat * 0.32,
+      armLOut: 0.30
+    };
+  } else if (atkId === 'A06') {
+    // A06 Triple Slam 6-Circle Slow: 3 crisp overhead barrel-head lifts -> 3 heavy forward ground smashes!
+    const beat = [0, 0.75, -0.85, -1.0, 0.65, 0.92, -0.92, -1.0, 0.70, 0.96, -0.96, -1.0, -0.60, -0.25, 0, 0][f];
+    const up = Math.max(0, beat), down = Math.max(0, -beat);
+    p = {
+      liftY: up * 0.16 - down * 0.06,
+      lungeZ: down * 0.28,
+      spinePitch: -up * 0.20 + down * 0.42,
+      armRFwd: up * 1.24 + down * 0.68,
+      armROut: up * 0.24 + 0.12,
+      elbowRBend: up * 0.36,
+      weaponRPitch: -up * 0.72 + down * 0.74,
+      armLFwd: up * 0.88 + down * 0.32,
+      armLOut: 0.32,
+      thighRFwd: down * 0.28,
+      kneeRBend: down * 0.28
+    };
+  } else {
+    // A07 Tomato Baseball Grand Slam OHK: Deep over-shoulder windup -> colossal barrel-first grand slam swing!
+    const chg = [0, 0.20, 0.42, 0.64, 0.82, 0.94, 1.0, 1.0, 0.92, 0.10, 0, 0, 0, 0, 0, 0][f];
+    const rel = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.35, 0.96, 1.0, 0.88, 0.56, 0.24, 0][f];
+    p = {
+      liftY: chg * 0.08 + rel * 0.04,
+      lungeZ: -chg * 0.18 + rel * 0.46,
+      pelvisYaw: -chg * 0.48 + rel * 0.68,
+      spineYaw: -chg * 0.60 + rel * 0.82,
+      spinePitch: -chg * 0.18 + rel * 0.30,
+      armRFwd: 0.18 + rel * 0.56,
+      armROut: chg * 0.68 - rel * 0.36,
+      elbowRBend: chg * 0.52,
+      weaponRPitch: -chg * 0.32 + rel * 0.46,
+      weaponRYaw: -chg * 0.48 + rel * 0.64,
+      armLFwd: chg * 0.54 + rel * 0.36,
+      armLOut: chg * 0.22 + 0.22,
+      thighRFwd: rel * 0.42,
+      kneeRBend: rel * 0.34
+    };
+  }
+  applyAnatomicalPose(rig, p);
 }
 
 /* ============================================================================
@@ -775,35 +914,34 @@ export function applyHoneyBearPose3D(rig, atkId, fi) {
 
   let p = {};
   if (atkId === 'A01') {
-    // A01 Ursa Fury Swipes: Dash forward + 3 WIDE EXTENDED-ARM OUTWARD HAMMER-HEAD SWEEPS!
-    // swp < 0 = coiled/swept right (-X), swp > 0 = whipped far across front to left (+X);
-    // Extended elbow + outward weapon pitch keeps the heavy Honeypot Hammer Head sweeping far outside arm reach!
-    const dash = [0, -0.08, -0.14, 0.14, 0.40, 0.54, 0.58, 0.60, 0.60, 0.58, 0.54, 0.44, 0.28, 0.14, 0.04, 0][f];
-    const swp  = [0, -0.45, -0.88, -1.05, -0.15, 0.85, 1.02, 0.10, -0.92, -0.98, 0.05, 0.96, 1.12, 0.56, 0.20, 0][f];
+    // A01 Ursa Fury Swipes: Dash forward + 3 FAST HORIZONTAL WAIST-HEIGHT OUTWARD HAMMER-HEAD SWEEPS!
+    // Keeps the Honeypot Hammer head purely horizontal at waist/chest level (zero floor plunge, zero edge clip!).
+    const dash = [0, -0.06, -0.10, 0.14, 0.36, 0.48, 0.52, 0.54, 0.54, 0.52, 0.48, 0.40, 0.24, 0.12, 0.04, 0][f];
+    const swp  = [0, -0.38, -0.78, -0.92, -0.12, 0.72, 0.88, 0.08, -0.82, -0.86, 0.06, 0.82, 0.94, 0.46, 0.16, 0][f];
     const active = (f >= 3 && f <= 12) ? 1 : 0;
-    const stride = Math.sin(f * 1.45) * (active ? 0.46 : 0);
+    const stride = Math.sin(f * 1.45) * (active ? 0.44 : 0);
     if (rig.hammerGlow) rig.hammerGlow.visible = (f >= 3 && f <= 12);
-    // Arc lift peaks when hammer sweeps straight across front (swp ≈ 0), keeping head horizontal & extended outward!
-    const frontPeak = active ? Math.max(0, 1 - Math.abs(swp) * 0.65) : 0;
+    const frontPeak = active ? Math.max(0, 1 - Math.abs(swp) * 0.70) : 0;
     p = {
-      liftY: Math.abs(stride) * 0.07,
+      liftY: Math.abs(stride) * 0.06,
       lungeZ: dash,
-      pelvisYaw: swp * 0.48,
-      spineYaw: swp * 0.72,
-      spinePitch: active ? 0.24 : -0.08,
-      headYaw: -swp * 0.24,
-      armRFwd: 0.48 + frontPeak * 0.68 + Math.abs(swp) * 0.22,
-      armROut: 0.52 - swp * 0.78,
-      elbowRBend: active ? 0.04 : 0.14,
-      weaponRPitch: 1.06 + frontPeak * 0.40,
-      weaponRYaw: 0.48 + swp * 0.42,
-      weaponRRoll: -0.36 + swp * 0.72,
-      armLFwd: 0.34 - swp * 0.28,
-      armLOut: 0.38,
+      pelvisYaw: swp * 0.42,
+      spineYaw: swp * 0.62,
+      spinePitch: active ? 0.14 : -0.06,
+      headYaw: -swp * 0.22,
+      armRFwd: 0.34 + frontPeak * 0.44 + Math.abs(swp) * 0.14,
+      armROut: 0.40 - swp * 0.56,
+      elbowRBend: active ? 0.14 : 0.20,
+      // Rest weapon_R.rot.x is already ~1.52 (horizontal forward), so small pitch deltas keep the hammer head cleanly horizontal!
+      weaponRPitch: -0.14 + frontPeak * 0.16,
+      weaponRYaw: 0.42 + swp * 0.36,
+      weaponRRoll: -0.26 + swp * 0.52,
+      armLFwd: 0.32 - swp * 0.26,
+      armLOut: 0.34,
       thighRFwd: stride,
       thighLFwd: -stride,
-      kneeRBend: Math.max(0, stride) * 0.42,
-      kneeLBend: Math.max(0, -stride) * 0.42
+      kneeRBend: Math.max(0, stride) * 0.40,
+      kneeLBend: Math.max(0, -stride) * 0.40
     };
   } else if (atkId === 'A02') {
     // A02 Rolling Honey Jar: Reach behind back/belt for spare pot (F01-F05) -> Underhand Bowling Roll (F06-F13)!
@@ -828,30 +966,37 @@ export function applyHoneyBearPose3D(rig, atkId, fi) {
       kneeLBend: Math.max(0, bowl) * 0.48
     };
   } else if (atkId === 'A03') {
-    // A03 Honeypot Slowswipe: Charge glowing yellow hammer coiled wide right (F01-F05) ->
-    // MASSIVE FULL-EXTENSION WIDE HORIZONTAL HAMMER-HEAD CLEAVE (F06-F12)!
-    const sweepArr = [0, -0.35, -0.68, -0.96, -1.12, -1.15, -0.42, 0.45, 1.02, 1.16, 0.86, 0.52, 0.24, 0.08, 0, 0];
-    const sw = sweepArr[f];
-    const wind = f <= 5 ? Math.min(1, -sw / 1.15) : 0;
-    const strike = (f >= 6 && f <= 12) ? Math.min(1, (f <= 9 ? (f - 5) / 3 : (13 - f) / 4)) : 0;
-    const frontPeak = (f >= 6 && f <= 10) ? Math.max(0, 1 - Math.abs(sw) * 0.65) : 0;
-    if (rig.hammerGlow) rig.hammerGlow.visible = (f >= 1 && f <= 12);
+    // A03 Honeypot Slowswipe: DIP HAMMER IN POT (F01-F04) -> FORWARD CROUCH-DASH SURGE (F05-F07) -> SLOW HEAVY RISING UPPERCUT (F08-F13)!
+    const dip        = [0, 0.55, 1.0, 1.0, 0.76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const dash       = [0, 0, 0, 0, 0.14, 0.62, 1.0, 0.94, 0.80, 0.74, 0.68, 0.58, 0.42, 0.24, 0.08, 0][f];
+    const crouch     = [0, 0, 0.14, 0.22, 0.28, 0.78, 1.0, 0.72, 0.20, 0, 0, 0, 0, 0, 0, 0][f];
+    const upper      = [0, 0, 0, 0, 0, 0, 0.04, 0.24, 0.66, 0.96, 1.0, 0.88, 0.64, 0.34, 0.12, 0][f];
+    const dashStride = [0, 0, 0, 0, 0, 0.52, -0.58, 0.46, 0.32, 0.22, 0.14, 0.08, 0.04, 0, 0, 0][f];
+    if (rig.sparePot) rig.sparePot.visible = (f < 1 || f >= 5);
+    if (rig.handPot) rig.handPot.visible = (f >= 1 && f <= 4);
+    if (rig.hammerGlow) rig.hammerGlow.visible = (f >= 2 && f <= 13);
     p = {
-      lungeZ: -wind * 0.14 + strike * 0.36,
-      pelvisYaw: sw * 0.52,
-      spineYaw: sw * 0.78,
-      spinePitch: -wind * 0.12 + strike * 0.28,
-      headYaw: -sw * 0.26,
-      armRFwd: -wind * 0.18 + strike * (0.72 + frontPeak * 0.56),
-      armROut: 0.56 - sw * 0.84,
-      elbowRBend: wind * 0.24 + (strike > 0 ? 0.02 : 0.08),
-      weaponRPitch: wind * 0.55 + strike * (1.18 + frontPeak * 0.42),
-      weaponRYaw: 0.48 + sw * 0.48,
-      weaponRRoll: -0.36 + sw * 0.78,
-      armLFwd: 0.28 - strike * 0.32,
-      armLOut: 0.36,
-      thighRFwd: strike * 0.38,
-      kneeRBend: strike * 0.32
+      liftY: -crouch * 0.14 + Math.abs(dashStride) * 0.05 + upper * 0.12,
+      lungeZ: -dip * 0.08 + dash * 0.42 + upper * 0.14,
+      pelvisYaw: dip * 0.18 - crouch * 0.34 + upper * 0.46,
+      spineYaw: dip * 0.24 - crouch * 0.42 + upper * 0.56,
+      spinePitch: dip * 0.28 + crouch * 0.44 - upper * 0.26,
+      headPitch: dip * 0.24 + crouch * 0.10 - upper * 0.22,
+      // Dip: right hand dips straight into held pot; Dash/Crouch: coils hammer low while surging forward; Uppercut: slow heavy rising heave!
+      armRFwd: dip * 0.54 - crouch * 0.46 + upper * 1.58,
+      armROut: -dip * 0.28 + crouch * 0.40 + upper * 0.22,
+      elbowRBend: dip * 0.46 + crouch * 0.36 + upper * 0.08,
+      weaponRPitch: dip * 0.45 + crouch * 0.40 - upper * 0.86,
+      weaponRYaw: dip * 0.55 - crouch * 0.24 + upper * 0.24,
+      weaponRRoll: -dip * 0.42 - crouch * 0.24 + upper * 0.38,
+      // Left arm holds honey pot forward during F01-F04, drives forward on dash, then counter-balances down during the rising uppercut!
+      armLFwd: dip * 0.96 + crouch * 0.32 - upper * 0.38,
+      armLOut: -dip * 0.22 + 0.34 + upper * 0.24,
+      elbowLBend: dip * 0.78 + 0.20,
+      thighRFwd: dashStride + upper * 0.26,
+      thighLFwd: -dashStride * 0.85 - upper * 0.16,
+      kneeRBend: crouch * 0.54 + Math.max(0, dashStride) * 0.32 + upper * 0.14,
+      kneeLBend: crouch * 0.48 + Math.max(0, -dashStride) * 0.32 + upper * 0.22
     };
   } else if (atkId === 'A04') {
     // A04 Wide Honey Nova + Bee Swarm: Gather honey energy -> wide circular scatter toss!
@@ -935,113 +1080,194 @@ export function applyHoneyBearPose3D(rig, atkId, fi) {
 }
 
 /* ============================================================================
- * 12. SUGAR PLUM WITCH — Pointed Witch Hat + Gothic Dress + Swallowtail Wings
+ * 12. SUGAR PLUM WITCH — Wingless Gothic Witch + Tiered Ruffled Gown + Star Wand
  * ============================================================================ */
 const SUGAR_MATS = {
-  plumCloth:{ baseHex: '#3b244e', shadowHex: '#180c24', hiHex: '#784e9a', accentHex: '#cbd5e1', bank: 'cloth', detailPattern: 'pleats' },
-  plumTrim: { baseHex: '#593373', shadowHex: '#241133', hiHex: '#9c66c2', accentHex: '#f5d0fe', bank: 'armor', detailPattern: 'filigree' },
-  silver:   { baseHex: '#cbd5e1', shadowHex: '#475569', hiHex: '#ffffff', bank: 'metal' },
-  wingIris: { baseHex: '#866aa6', shadowHex: '#35224d', hiHex: '#e9d5ff', accentHex: '#f5d0fe', bank: 'wing', detailPattern: 'filigree' },
-  starGlow: { baseHex: '#f5d0fe', shadowHex: '#c026d3', hiHex: '#ffffff', bank: 'glow', emissive: true },
-  skin:     { baseHex: '#e6d6df', shadowHex: '#94788c', hiHex: '#ffffff', bank: 'skin' }
+  plumVelvet:  { baseHex: '#331d38', shadowHex: '#0f0713', hiHex: '#6c4575', accentHex: '#f472b6', bank: 'cloth', detailPattern: 'pleats' },
+  plumTrim:    { baseHex: '#4f3056', shadowHex: '#1b0e20', hiHex: '#8d6196', accentHex: '#e2d4e8', bank: 'armor', detailPattern: 'filigree' },
+  ruffleMauve: { baseHex: '#7d627c', shadowHex: '#2d1c2e', hiHex: '#cdb5cf', accentHex: '#f472b6', bank: 'cloth', detailPattern: 'pleats' },
+  ruffleSilver:{ baseHex: '#b89fb8', shadowHex: '#4d374e', hiHex: '#f7e6f9', accentHex: '#f472b6', bank: 'cloth', detailPattern: 'pleats' },
+  witchHair:   { baseHex: '#65516d', shadowHex: '#24182b', hiHex: '#bca3c4', accentHex: '#f472b6', bank: 'hair', detailPattern: 'hair_waves' },
+  silver:      { baseHex: '#d8dee9', shadowHex: '#475569', hiHex: '#ffffff', bank: 'metal' },
+  starGlow:    { baseHex: '#fde0ff', shadowHex: '#ec4899', hiHex: '#ffffff', accentHex: '#f472b6', bank: 'glow', emissive: true },
+  skin:        { baseHex: '#e9dbe5', shadowHex: '#8e7488', hiHex: '#ffffff', bank: 'skin' }
 };
 
 export function createSugarPlum3DRig() {
   const rig = createHumanoidSkeleton({
-    pelvisY: 1.16, spineH: 0.20, chestH: 0.25, neckY: 0.24,
-    shoulderX: 0.22, shoulderY: 0.21, upperArmL: 0.34, forearmL: 0.33,
-    hipX: 0.105, thighL: 0.56, calfL: 0.54
+    pelvisY: 1.14, spineH: 0.20, chestH: 0.24, neckY: 0.22,
+    shoulderX: 0.21, shoulderY: 0.19, upperArmL: 0.34, forearmL: 0.32,
+    hipX: 0.10, thighL: 0.54, calfL: 0.54
   });
   const { bones, addSocket } = rig;
 
-  // Flowing Ruffled Gothic Witch Gown + Layered Bustle Drapes
-  const dress = makePartMesh(
-    createUpwardLatheGeo([[0, 0.54], [0.22, 0.42], [0.55, 0.27], [0.85, 0.16], [1, 0.13]], 1.14, 16, 1.08, 0.90),
-    SUGAR_MATS.plumCloth, 'SUGAR_GOTHIC_DRESS'
+  // 1. Continuous Gothic Corset + Asymmetrical 4-Tier Ruffled Ballgown (ZERO waist gap, ZERO wings!)
+  const waistCorset = makePartMesh(
+    createUpwardLatheGeo([[0, 0.19], [0.46, 0.138], [1, 0.175]], 0.52, 14, 1.04, 0.88),
+    SUGAR_MATS.plumTrim, 'SUGAR_CORSET_WAIST'
   );
-  dress.position.set(0, -1.14, 0);
-  bones.pelvis.add(dress);
-  bones.skirt_back.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.34 + v * 0.62, (v) => -0.04 - v * 0.22, () => 0, 1.06, 7, 5, 0.08),
-    SUGAR_MATS.plumTrim, 'SUGAR_DRESS_BUSTLE'
+  waistCorset.position.set(0, -0.24, 0);
+  bones.spine.add(waistCorset);
+
+  const sashBelt = makePartMesh(new THREE.TorusGeometry(0.15, 0.020, 6, 16), SUGAR_MATS.starGlow, 'SUGAR_WAIST_RIBBON');
+  sashBelt.rotation.x = Math.PI * 0.5;
+  sashBelt.scale.set(1.06, 0.88, 1.0);
+  sashBelt.position.set(0, -0.02, 0.01);
+  bones.spine.add(sashBelt);
+
+  bones.chest.add(makePartMesh(
+    createUpwardLatheGeo([[0, 0.135], [0.55, 0.185], [1, 0.135]], 0.34, 14, 1.04, 0.88),
+    SUGAR_MATS.plumVelvet, 'SUGAR_BODICE'
   ));
-  bones.chest.add(makePartMesh(createUpwardLatheGeo([[0, 0.13], [0.55, 0.19], [1, 0.135]], 0.35, 14), SUGAR_MATS.plumTrim, 'SUGAR_BODICE'));
 
-  // Large Veined Swallowtail Fairy/Witch Wings Behind Shoulders
+  // Pointed gothic spiked shoulder epaulets (signature witch silhouette!)
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const upWing = makePartMesh(
-      createExtrudedGeo([[0, 0], [sgn * 0.38, 0.52], [sgn * 0.78, 0.44], [sgn * 0.64, 0.04], [sgn * 0.28, -0.08]], 0.022, 0.005),
-      SUGAR_MATS.wingIris, `SUGAR_SWALLOW_UP_${side}`
+    const epaulet = makePartMesh(
+      createExtrudedGeo([[0, -0.04], [sgn * 0.22, 0.12], [sgn * 0.27, 0.04], [sgn * 0.15, -0.08]], 0.09, 0.014),
+      SUGAR_MATS.plumTrim, `SUGAR_EPAULET_${side}`
     );
-    upWing.position.set(sgn * 0.08, 0.22, -0.14);
-    upWing.rotation.y = -sgn * 0.24;
-    bones.chest.add(upWing);
-
-    const loWing = makePartMesh(
-      createExtrudedGeo([[0, 0], [sgn * 0.48, -0.06], [sgn * 0.54, -0.44], [sgn * 0.34, -0.62], [sgn * 0.12, -0.26]], 0.020, 0.005),
-      SUGAR_MATS.wingIris, `SUGAR_SWALLOW_TAIL_${side}`
-    );
-    loWing.position.set(sgn * 0.08, 0.14, -0.14);
-    loWing.rotation.y = -sgn * 0.22;
-    bones.chest.add(loWing);
+    epaulet.position.set(sgn * 0.15, 0.18, 0.0);
+    bones.chest.add(epaulet);
   }
 
-  // Slender Neck, Pale Gothic Face, Flowing Locks & Wide-Brimmed Pointed Witch Hat
-  bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.048], [1, 0.044]], 0.14, 8), SUGAR_MATS.skin, 'SUGAR_NECK'));
-  buildSculptedHeadParts(bones.head, SUGAR_MATS.skin, SUGAR_MATS.starGlow, 'SUGAR', 0.80);
-  bones.hair_root.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.28 + v * 0.14, (v) => -0.02 - v * 0.14, () => 0, 0.52, 5, 4, 0.05),
-    SUGAR_MATS.plumCloth, 'SUGAR_HAIR_BACK'
-  ));
-  const hatBrim = makePartMesh(new THREE.CylinderGeometry(0.38, 0.42, 0.026, 16), SUGAR_MATS.plumCloth, 'SUGAR_WITCH_BRIM');
-  hatBrim.position.set(0, 0.23, 0);
-  hatBrim.rotation.x = 0.06;
-  bones.head.add(hatBrim);
-  const hatBand = makePartMesh(new THREE.TorusGeometry(0.18, 0.020, 6, 16), SUGAR_MATS.silver, 'SUGAR_HAT_BAND');
-  hatBand.rotation.x = Math.PI * 0.5;
-  hatBand.position.set(0, 0.26, 0);
-  bones.head.add(hatBand);
-  const hatCone = makePartMesh(new THREE.ConeGeometry(0.18, 0.48, 12), SUGAR_MATS.plumCloth, 'SUGAR_HAT_CONE');
-  hatCone.position.set(0, 0.46, -0.04);
-  hatCone.rotation.x = -0.24;
-  bones.head.add(hatCone);
+  // Sweeping tiered ruffled diagonal ballgown tiers (pelvis -> floor)
+  const tier1 = makePartMesh(
+    createUpwardLatheGeo([[0, 0.32], [0.5, 0.24], [1, 0.18]], 0.34, 16, 1.08, 0.92),
+    SUGAR_MATS.plumVelvet, 'SUGAR_GOWN_TIER_1'
+  );
+  tier1.position.set(0, -0.28, 0);
+  bones.pelvis.add(tier1);
 
+  const tier2 = makePartMesh(
+    createUpwardLatheGeo([[0, 0.45], [0.45, 0.36], [1, 0.26]], 0.36, 18, 1.12, 0.94),
+    SUGAR_MATS.ruffleMauve, 'SUGAR_GOWN_TIER_2'
+  );
+  tier2.position.set(-0.02, -0.58, -0.02);
+  tier2.rotation.z = 0.05;
+  bones.pelvis.add(tier2);
+
+  const tier3 = makePartMesh(
+    createUpwardLatheGeo([[0, 0.56], [0.45, 0.47], [1, 0.36]], 0.36, 18, 1.14, 0.96),
+    SUGAR_MATS.plumVelvet, 'SUGAR_GOWN_TIER_3'
+  );
+  tier3.position.set(-0.04, -0.88, -0.03);
+  tier3.rotation.z = 0.06;
+  bones.pelvis.add(tier3);
+
+  const tier4 = makePartMesh(
+    createUpwardLatheGeo([[0, 0.72], [0.45, 0.60], [1, 0.46]], 0.34, 20, 1.20, 0.98),
+    SUGAR_MATS.ruffleSilver, 'SUGAR_GOWN_TIER_4'
+  );
+  tier4.position.set(-0.08, -1.14, -0.04);
+  tier4.rotation.z = 0.07;
+  bones.pelvis.add(tier4);
+
+  // Diagonal sweeping ruffled bustle train flaring off to her back/right
+  bones.skirt_back.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.38 + v * 0.78, (v) => -0.04 - v * 0.28, (v) => -v * 0.18, 1.12, 8, 5, 0.08),
+    SUGAR_MATS.ruffleMauve, 'SUGAR_DRESS_BUSTLE'
+  ));
+
+  // 2. Moonlit Gothic Face + Billowing Wavy Ash-Plum Hair Curls + Crooked Witch Hat
+  bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.046], [1, 0.042]], 0.12, 8), SUGAR_MATS.skin, 'SUGAR_NECK'));
+  buildSculptedHeadParts(bones.head, SUGAR_MATS.skin, SUGAR_MATS.starGlow, 'SUGAR', 0.84);
+
+  const hairCap = makePartMesh(new THREE.SphereGeometry(0.148, 10, 8), SUGAR_MATS.witchHair, 'SUGAR_HAIR_CAP');
+  hairCap.position.set(0, 0.155, -0.02);
+  bones.head.add(hairCap);
+  // Sweeping wind-tossed wavy gothic witch curls billowing outward on screen-left (-X)
+  const curlDefs = [
+    [-0.14, 0.12, -0.05, -0.38, -0.04, -0.10, -0.56, -0.30, -0.16],
+    [-0.12, 0.06, -0.08, -0.32, -0.22, -0.14, -0.46, -0.54, -0.18],
+    [ 0.12, 0.10, -0.06,  0.22, -0.10, -0.12,  0.22, -0.38, -0.16],
+    [-0.04, 0.08, -0.10, -0.22, -0.18, -0.18, -0.32, -0.56, -0.22]
+  ];
+  curlDefs.forEach(([x0, y0, z0, x1, y1, z1, x2, y2, z2], ci) => {
+    const cCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x0, y0, z0),
+      new THREE.Vector3(x1, y1, z1),
+      new THREE.Vector3(x2, y2, z2)
+    ]);
+    bones.head.add(makePartMesh(new THREE.TubeGeometry(cCurve, 10, 0.068 - ci * 0.004, 6, false), SUGAR_MATS.witchHair, `SUGAR_WAVY_CURL_${ci}`));
+  });
+  bones.hair_root.add(makePartMesh(
+    createCurvedPanelGeo((v) => 0.36 + v * 0.28, (v) => -0.05 - v * 0.22, (v) => -v * 0.18, 0.68, 6, 4, 0.06),
+    SUGAR_MATS.witchHair, 'SUGAR_HAIR_BACK'
+  ));
+
+  // Crooked curved pointed witch hat perched cleanly above eyes with rose-pink band!
+  const hatBrim = makePartMesh(new THREE.CylinderGeometry(0.35, 0.39, 0.024, 16), SUGAR_MATS.plumVelvet, 'SUGAR_WITCH_BRIM');
+  hatBrim.position.set(-0.02, 0.25, -0.01);
+  hatBrim.rotation.x = -0.12;
+  hatBrim.rotation.z = 0.08;
+  bones.head.add(hatBrim);
+  const hatBand = makePartMesh(new THREE.TorusGeometry(0.175, 0.020, 6, 16), SUGAR_MATS.starGlow, 'SUGAR_HAT_BAND');
+  hatBand.rotation.x = Math.PI * 0.5 - 0.12;
+  hatBand.position.set(-0.02, 0.28, -0.02);
+  bones.head.add(hatBand);
+  const hatLowerCone = makePartMesh(new THREE.CylinderGeometry(0.082, 0.172, 0.24, 12), SUGAR_MATS.plumVelvet, 'SUGAR_HAT_CONE');
+  hatLowerCone.position.set(-0.05, 0.39, -0.05);
+  hatLowerCone.rotation.x = -0.22;
+  hatLowerCone.rotation.z = 0.18;
+  bones.head.add(hatLowerCone);
+  const hatCrookedTip = makePartMesh(new THREE.ConeGeometry(0.082, 0.26, 10), SUGAR_MATS.plumVelvet, 'SUGAR_HAT_CROOKED_TIP');
+  hatCrookedTip.position.set(-0.15, 0.51, -0.13);
+  hatCrookedTip.rotation.x = -0.58;
+  hatCrookedTip.rotation.z = 0.72;
+  bones.head.add(hatCrookedTip);
+
+  // 3. Fitted Gothic Sleeves + Raised Glowing Starburst Wand in Extended Upward Arm (weapon_L)
   addSculptedHumanLimbs(bones, {
-    upperArm: SUGAR_MATS.plumCloth,
+    upperArm: SUGAR_MATS.plumVelvet,
     forearm: SUGAR_MATS.plumTrim,
-    trim: SUGAR_MATS.silver,
+    trim: SUGAR_MATS.ruffleSilver,
     skin: SUGAR_MATS.skin
   }, 'SUGAR', {
-    upperArmL: 0.34, forearmL: 0.33, armScale: 0.84, includeLegs: false
+    upperArmL: 0.34, forearmL: 0.32, armScale: 0.86, includeLegs: false
   });
 
-  // Tall Silver Star-Topped Confection Wand (`weapon_R`)
   const wand = new THREE.Group();
-  wand.position.set(0, 0, 0.05);
-  wand.add(makePartMesh(new THREE.CylinderGeometry(0.018, 0.022, 1.12, 8), SUGAR_MATS.silver, 'SUGAR_WAND_SHAFT'));
-  const starA = makePartMesh(new THREE.OctahedronGeometry(0.11, 0), SUGAR_MATS.starGlow, 'SUGAR_WAND_STAR');
-  starA.position.set(0, 0.60, 0);
-  wand.add(starA);
-  const starRing = makePartMesh(new THREE.TorusGeometry(0.135, 0.016, 6, 14), SUGAR_MATS.silver, 'SUGAR_WAND_HALO');
-  starRing.position.set(0, 0.60, 0);
+  wand.position.set(0, 0, 0.04);
+  const wandShaft = makePartMesh(new THREE.CylinderGeometry(0.019, 0.023, 0.88, 8), SUGAR_MATS.silver, 'SUGAR_WAND_SHAFT');
+  wandShaft.position.set(0, 0.34, 0);
+  wand.add(wandShaft);
+  const starCore = makePartMesh(new THREE.OctahedronGeometry(0.145, 0), SUGAR_MATS.starGlow, 'SUGAR_WAND_STAR', { forceGlyph: '*' });
+  starCore.position.set(0, 0.82, 0);
+  wand.add(starCore);
+  for (let r = 0; r < 6; r++) {
+    const a = (r / 6) * Math.PI * 2;
+    const ray = makePartMesh(new THREE.ConeGeometry(0.026, 0.21, 4), SUGAR_MATS.starGlow, `SUGAR_WAND_RAY_${r}`, { forceGlyph: '*' });
+    ray.position.set(Math.cos(a) * 0.16, 0.82 + Math.sin(a) * 0.16, 0);
+    ray.rotation.z = a - Math.PI * 0.5;
+    wand.add(ray);
+  }
+  const starRing = makePartMesh(new THREE.TorusGeometry(0.165, 0.018, 6, 14), SUGAR_MATS.silver, 'SUGAR_WAND_HALO');
+  starRing.position.set(0, 0.82, 0);
   wand.add(starRing);
-  bones.weapon_R.add(wand);
+  bones.weapon_L.add(wand);
 
-  bones.upper_arm_R.rotation.set(-0.42, 0.12, -0.26);
-  bones.forearm_R.rotation.set(-0.62, 0, 0);
-  bones.upper_arm_L.rotation.set(-0.34, -0.14, 0.24);
-  bones.forearm_L.rotation.set(-0.54, 0, 0);
+  // Iconic sugarwitch cast stance: Right hand drapes cleanly along dress, Left arm raises starburst wand UP & OUT!
+  bones.upper_arm_R.rotation.set(0.16, 0, -0.36);
+  bones.forearm_R.rotation.set(-0.26, 0, 0);
+  bones.upper_arm_L.rotation.set(-0.26, -0.10, 1.08);
+  bones.forearm_L.rotation.set(-0.34, 0, 0.58);
+  bones.weapon_L.rotation.set(0.18, 0.0, -2.12);
 
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
-  addSocket('CHEST_CORE', bones.chest, 0, 0.16, 0.18);
-  addSocket('CROWN_APEX', bones.head, 0, 0.68, -0.06);
-  addSocket('WEAPON_TIP_R', wand, 0, 0.70, 0);
-  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
-  addSocket('BACK_WING_L', bones.chest, 0.68, 0.36, -0.16);
-  addSocket('BACK_WING_R', bones.chest, -0.68, 0.36, -0.16);
+  addSocket('CHEST_CORE', bones.chest, 0, 0.14, 0.18);
+  addSocket('CROWN_APEX', bones.head, -0.12, 0.56, -0.10);
+  addSocket('WEAPON_TIP_R', bones.hand_R, 0, -0.02, 0.08);
+  addSocket('WEAPON_GRIP_L', wand, 0, 0.06, 0);
+  addSocket('HAND_CAST_L', wand, 0, 0.84, 0);
+  addSocket('BACK_WING_L', bones.chest, 0.24, 0.20, -0.14);
+  addSocket('BACK_WING_R', bones.chest, -0.24, 0.20, -0.14);
 
   captureRestPose(rig);
   return rig;
+}
+
+export function applySugarPlumPose3D(rig, atkId, fi) {
+  applyCustom16FramePose(rig, atkId, fi, { caster: true, floatH: 0.04, leftMain: true });
 }
 
 /* ============================================================================
@@ -1105,14 +1331,18 @@ export function createLibrarian3DRig() {
   beardMain.position.set(0, 0.06, 0.04);
   bones.head.add(beardMain);
 
-  // Dynamic Swirling Halo Arc of Fluttering Parchment Pages Behind Shoulders!
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8;
-    const a = -1.9 + t * 3.8;
-    const page = makePartMesh(new THREE.BoxGeometry(0.14, 0.18, 0.015), LIB_MATS.parchment, `LIB_SWIRL_PAGE_${i}`);
-    page.position.set(Math.sin(a) * 0.62, 0.28 + Math.cos(a) * 0.46, -0.14 + Math.sin(a * 2) * 0.08);
-    page.rotation.set(0.35 * Math.cos(a), 0.45 * Math.sin(a), -a * 0.65);
-    bones.chest.add(page);
+  // 3 Rolled Parchment Scrolls + 3 Circling Bound Gold-Trimmed Grimoires Behind Shoulders
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const scroll = makePartMesh(new THREE.CylinderGeometry(0.045, 0.045, 0.28, 8), LIB_MATS.parchment, `LIB_SCROLL_${i}`);
+    scroll.rotation.z = Math.PI * 0.5 + i * 0.2;
+    scroll.position.set(Math.sin(a) * 0.48, 0.32 + Math.cos(a) * 0.22, -0.16);
+    bones.chest.add(scroll);
+
+    const tome = makePartMesh(new THREE.BoxGeometry(0.22, 0.28, 0.08), LIB_MATS.gold, `LIB_GRIMOIRE_${i}`);
+    tome.position.set(Math.sin(a + 0.5) * 0.64, 0.22 + Math.cos(a) * 0.34, -0.22);
+    tome.rotation.set(0.2, a, 0.4);
+    bones.chest.add(tome);
   }
 
   addSculptedHumanLimbs(bones, {
@@ -1155,7 +1385,9 @@ export function createLibrarian3DRig() {
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
   addSocket('CHEST_CORE', bones.chest, 0, 0.18, 0.20);
   addSocket('CROWN_APEX', bones.head, 0, 0.38, -0.04);
+  addSocket('WEAPON_GRIP_R', quill, 0, 0.05, 0);
   addSocket('WEAPON_TIP_R', quill, 0, 0.72, 0);
+  addSocket('WEAPON_GRIP_L', book, 0, 0, 0);
   addSocket('HAND_CAST_L', book, 0, 0.08, 0.12);
   addSocket('BACK_WING_L', bones.chest, 0.56, 0.36, -0.16);
   addSocket('BACK_WING_R', bones.chest, -0.56, 0.36, -0.16);
@@ -1172,25 +1404,25 @@ export const STAGE2_REMAINING_PART1_REGISTRY = {
     stubAttacks: [],
     camSpec: { target: [0, 0.92, 0], halfHeight: 1.24, elevationDeg: 14 },
     createRig: createKingWobble3DRig,
-    applyPose: (rig, atkId, f) => applyCustom16FramePose(rig, atkId, f, { heavy: true, spinA02: true })
+    applyPose: (rig, atkId, f) => applyKingWobblePose3D(rig, atkId, f)
   },
   honeybear: {
     bossId: 'honeybear',
     displayName: 'Honey Bear',
     excelFilled: 7,
     stubAttacks: [],
-    camSpec: { target: [0, 0.98, 0], halfHeight: 1.44, elevationDeg: 14 },
+    camSpec: { target: [0, 1.06, 0], halfHeight: 1.66, elevationDeg: 14 },
     createRig: createHoneyBear3DRig,
     applyPose: (rig, atkId, f) => applyHoneyBearPose3D(rig, atkId, f)
   },
   sugarplum: {
     bossId: 'sugarplum',
-    displayName: 'Sugar Plum Fairy',
+    displayName: 'Sugar Plum Witch',
     excelFilled: 7,
     stubAttacks: [],
-    camSpec: { target: [0, 1.10, 0], halfHeight: 1.32, elevationDeg: 13 },
+    camSpec: { target: [0, 1.08, 0], halfHeight: 1.38, elevationDeg: 13 },
     createRig: createSugarPlum3DRig,
-    applyPose: (rig, atkId, f) => applyCustom16FramePose(rig, atkId, f, { caster: true, floatH: 0.08 })
+    applyPose: applySugarPlumPose3D
   },
   librarian: {
     bossId: 'librarian',

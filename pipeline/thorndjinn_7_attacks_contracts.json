@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "thorndjinn",
   "display_name": "Thorn Elemental Djinn",
+  "rig_archetype": "ARBOREAL_DJINN",
+  "world_lore": {
+    "floor": "Floor 18 — The Root-Choked Ossuary",
+    "epithet": "Antlered Briar-Heart of the Mire",
+    "folklore": "A gaunt deadwood spirit crowned in stag antlers whose hollow ribcage harbors a smoldering forest coal; its coiling root-tentacles erupt into spiked thorn mazes."
+  },
   "excel_row": 18,
   "excel_raw_name": "thorn elemental djinn",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Extending Oaken Arm Punch",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 320,
+        "halfW": 38
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "curls his oaken arm branch and shoots out like inspector gadget punch"
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "Vine Branch Grapple Pull",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 370,
+        "halfW": 30
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "curls his oaken arm branc vines grow and it shoots out at the player telegraphed of course if caught grabs palyer and brings him in close"
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "6-Circle Ground Root Spikes",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 300,
+        "aoeR": 54
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "6 small aoe circles around in a range around the thorn elemental and spikes of roots from the gorund sho ot up"
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "Thorn Bramble Escape Maze",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 245,
+        "aoeR": 185
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "creates thorn bramble maze slightly big aoe but all it does is a small ez maze that blocks ppl but has at least 3 escapes"
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "360 Weed-Wacker Vine Spin",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 178,
+        "aoeR": 168
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "curls his oaken arms shoots it out then turns ina 360 like aweed wacker telegraphed but cool to see easy to dodge"
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "4s Giant Seed Slow Roots",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 285,
+        "aoeR": 108
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "takes a big seed throws it into the ground aoe attack 4s and then at end of 4 s roots spawn to slow ppl down while in aoe"
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "Long-Charge Linear Thorn Spike (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 520,
+        "halfW": 34
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "creates a spike in front of him and fires it in a straight line long charge up mid range but telegraphed ez to dodge"

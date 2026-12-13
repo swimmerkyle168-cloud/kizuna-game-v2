@@ -1,82 +1,123 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "hollowwarden",
   "display_name": "Hollow Warden",
+  "rig_archetype": "HUMANOID",
+  "world_lore": {
+    "floor": "Floor 25 — The Ashen Bell-Nave",
+    "epithet": "Split-Shroud Keeper of the Funerary Lantern",
+    "folklore": "Half bone-ash penitent, half petrified bark sentinel; it stalks the upper nave swinging a rusted execution sword and an amber soul-lantern whose chime tolls instant doom."
+  },
   "excel_row": 25,
   "excel_raw_name": "hollowknight",
-  "excel_filled_slots": 0,
+  "excel_filled_slots": 7,
   "excel_total_slots": 7,
-  "has_placeholder_stubs": true,
+  "has_placeholder_stubs": false,
   "attacks": [
     {
       "attack_id": "A01",
       "slot": "1",
-      "name": "EXCEL_SLOT_TBD (Attack 1)",
+      "name": "Soul-Censer Cleave",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 205,
+        "halfW": 54
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Sweeps his rusted broadsword in a wide horizontal crypt-cleave corridor, kicking up ash sparks along the blade arc."
     },
     {
       "attack_id": "A02",
       "slot": "2",
-      "name": "EXCEL_SLOT_TBD (Attack 2)",
+      "name": "Will-o'-Wisp Tether Volley",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 420,
+        "halfW": 32
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Hoists his iron amber lantern to unleash a 3-wisp fanned tether volley that curves toward the player's last stance."
     },
     {
       "attack_id": "A03",
       "slot": "3",
-      "name": "EXCEL_SLOT_TBD (Attack 3)",
+      "name": "Grave-Shackle Double Sweep",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 195,
+        "halfW": 56
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Hunches low and drives a double grave-shackle sword arc across the floor, applying a brief Shackle Slow on hit."
     },
     {
       "attack_id": "A04",
       "slot": "4",
-      "name": "EXCEL_SLOT_TBD (Attack 4)",
+      "name": "Mourning Mist Zone",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 250,
+        "aoeR": 132
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Levitates with outstretched sleeves to flood a 5.0s Mourning Mist zoning circle that drains stamina and slows intruders."
     },
     {
       "attack_id": "A05",
       "slot": "5",
-      "name": "EXCEL_SLOT_TBD (Signature 1)",
+      "name": "Lantern Wisp Swarm (3× 1-HP)",
       "category": "SIGNATURE",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "INTERACTIVE_1HP_MINION",
+      "range_spec": {
+        "rangePx": 270,
+        "aoeR": 96
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Spins his funerary lantern 360° to release 3 interactive 1-HP Soul Wisps that drift toward the player until swatted ([E]/click)."
     },
     {
       "attack_id": "A06",
       "slot": "6",
-      "name": "EXCEL_SLOT_TBD (Signature 5)",
+      "name": "Spectral Phalanx Dash",
       "category": "SIGNATURE",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 340,
+        "halfW": 42
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Crouches and streaks forward in a spectral phalanx lunge with rusted blade level across a high-speed dash lane."
     },
     {
       "attack_id": "A07",
       "slot": "7",
-      "name": "EXCEL_SLOT_TBD (OHK)",
+      "name": "Toll of the Hollow Bell (OHK)",
       "category": "OHK",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 500,
+        "halfW": 36
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Rises in solemn 9-frame silence tolling the Hollow Bell overhead before slamming down an inescapable crimson death-knell beam (OHK)."
     }
   ]
 }

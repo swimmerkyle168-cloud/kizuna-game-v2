@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "sugarplum",
-  "display_name": "Sugar Plum Fairy",
+  "display_name": "Sugar Plum Witch",
+  "rig_archetype": "HUMANOID",
+  "world_lore": {
+    "floor": "Floor 17 — The Candied Briar Conservatory",
+    "epithet": "Hex-Confectioner of the Hollow Ball",
+    "folklore": "A crooked-hatted night-witch in tiered gothic velvet and billowing ash-plum curls who raises a starburst confection wand to summon clockwork nutcrackers, swirling sweets, and a growing iron-hard gobstopper."
+  },
   "excel_row": 17,
   "excel_raw_name": "sugar plum witch",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Nut Toss Projectile",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 420,
+        "halfW": 24
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "takes a nut and chucks it at the player"
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "Candy Bag 10-Sweet Spiral",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 280,
+        "aoeR": 255
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "throws a large bag of sweets that breaks open and 8-10 candys come out and spiral around"
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "Growing Giant Candy Cane",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 340,
+        "halfW": 44
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "creates a giant candy cane point and channels it ast it gets bigger then sends it out at max size at palyer linear medium range"
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "Magic Wand Lunge Swipe",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 195,
+        "halfW": 48
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "uses magic wand to run in lunge and swipe with her wand"
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "3 Nutcracker Summon Volley",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "INTERACTIVE_1HP_MINION",
+      "range_spec": {
+        "rangePx": 320,
+        "halfW": 32
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "create 3 nutcrackers who come out AND CHUCK NUTS AT THE PLAYER"
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "Sweet Sugar Dust Slow Ring (6s)",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 225,
+        "aoeR": 162
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "CREATES  a ring of sweet sugar dust around her that slows ppl last 6 s around her"
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "Growing Rolling Gobstopper (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 490,
+        "halfW": 52
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "takes a gobstopper and throws it at the player it starts small then rolls and gets bigger ez to dodge cause its slow"

@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import {
   createHumanoidSkeleton,
   captureRestPose,
+  applyAnatomicalPose,
   makePartMesh,
   createTaperedLimbGeo,
   createUpwardLatheGeo,
@@ -19,8 +20,8 @@ import {
   buildSculptedHeadParts
 } from '../../../scripts/lib/kizuna_3d_skeletal_engine.mjs';
 import {
+  clampFrame,
   addSculptedHumanLimbs,
-  applyIdleBreathingStubPose,
   applyCustom16FramePose
 } from './stage2_pose_helpers.mjs';
 
@@ -135,6 +136,7 @@ export function createStarweaver3DRig() {
   addSocket('CHEST_CORE', bones.chest, 0, 0.18, 0.20);
   addSocket('CROWN_APEX', bones.head, 0, 0.44, -0.08);
   addSocket('WEAPON_TIP_R', bones.weapon_R, 0, -0.04, 0.10);
+  addSocket('WEAPON_GRIP_L', staff, 0, 0.0, 0);
   addSocket('HAND_CAST_L', staff, 0, 0.94, 0);
   addSocket('BACK_WING_L', bones.chest, 0.56, 0.30, -0.18);
   addSocket('BACK_WING_R', bones.chest, -0.56, 0.30, -0.18);
@@ -252,6 +254,7 @@ export function createIndie3DRig() {
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
   addSocket('CHEST_CORE', bones.chest, 0, 0.18, 0.18);
   addSocket('CROWN_APEX', bones.head, 0, 0.44, 0);
+  addSocket('WEAPON_GRIP_R', whip, 0, 0, 0);
   addSocket('WEAPON_TIP_R', whip, 0.06, -0.56, 0.38);
   addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
   addSocket('BACK_WING_L', bones.chest, 0.28, 0.22, -0.16);
@@ -263,8 +266,30 @@ export function createIndie3DRig() {
 
 export function applyIndiePose3D(rig, atkId, fi) {
   if (atkId === 'A06') {
-    // EXCEL_SLOT_TBD stub
-    applyIdleBreathingStubPose(rig, fi);
+    // A06 Rolling Temple Boulder Trap: Indie cracks whip high overhead to trip idol pedestal, then ducks & sprints clear!
+    const f = clampFrame(fi);
+    const snap = [0, 0.32, 0.70, 0.96, 1.0, 0.84, 0.28, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const duck = [0, 0, 0, 0, 0, 0.24, 0.72, 1.0, 0.96, 0.82, 0.62, 0.42, 0.24, 0.10, 0.03, 0][f];
+    applyAnatomicalPose(rig, {
+      liftY: snap * 0.08 - duck * 0.24,
+      lungeZ: -snap * 0.14 + duck * 0.36,
+      shiftX: duck * 0.14,
+      pelvisYaw: -snap * 0.36 + duck * 0.52,
+      spineYaw: -snap * 0.44 + duck * 0.62,
+      spinePitch: -snap * 0.22 + duck * 0.56,
+      headPitch: -snap * 0.18 + duck * 0.24,
+      armRFwd: snap * 1.88 + duck * 0.48,
+      armROut: snap * 0.44 + duck * 0.36,
+      elbowRBend: snap * 0.22 + duck * 0.65,
+      armLFwd: snap * 0.42 + duck * 1.12,
+      armLOut: 0.28 + duck * 0.42,
+      elbowLBend: 0.36 + duck * 0.52,
+      thighRFwd: duck * 0.56,
+      kneeRBend: duck * 0.68,
+      thighLFwd: -duck * 0.38,
+      kneeLBend: duck * 0.52,
+      cloakFlow: snap * 0.42 + duck * 0.88
+    });
     return;
   }
   applyCustom16FramePose(rig, atkId, fi, {});
@@ -377,6 +402,7 @@ export function createSora3DRig() {
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
   addSocket('CHEST_CORE', bones.chest, 0, 0.16, 0.20);
   addSocket('CROWN_APEX', bones.head, 0, 0.42, 0);
+  addSocket('WEAPON_GRIP_R', keyblade, 0, 0.04, 0);
   addSocket('WEAPON_TIP_R', keyblade, 0, 1.28, 0);
   addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
   addSocket('BACK_WING_L', bones.chest, 0.30, 0.22, -0.16);
@@ -391,10 +417,11 @@ export function createSora3DRig() {
  * ============================================================================ */
 const PORK_MATS = {
   pinkSkin: { baseHex: '#f6b3a8', shadowHex: '#b3665d', hiHex: '#ffe6e0', bank: 'skin' },
-  capeRed:  { baseHex: '#b82436', shadowHex: '#520a14', hiHex: '#e65064', accentHex: '#facc15', bank: 'cloth', detailPattern: 'pleats' },
+  capeRed:  { baseHex: '#9f1239', shadowHex: '#450716', hiHex: '#e11d48', accentHex: '#facc15', bank: 'cloth', detailPattern: 'pleats' },
+  iron:     { baseHex: '#475569', shadowHex: '#18202c', hiHex: '#94a3b8', accentHex: '#eab308', bank: 'metal', detailPattern: 'filigree' },
   gold:     { baseHex: '#eab308', shadowHex: '#854d0e', hiHex: '#fef08a', bank: 'gold' },
   ruby:     { baseHex: '#dc2626', shadowHex: '#7f1d1d', hiHex: '#fca5a5', bank: 'glow', emissive: true },
-  meat:     { baseHex: '#d98a41', shadowHex: '#783f12', hiHex: '#f7be7c', bank: 'armor' },
+  meat:     { baseHex: '#c87732', shadowHex: '#63300c', hiHex: '#f7be7c', bank: 'armor' },
   bone:     { baseHex: '#f1ede4', shadowHex: '#9c9282', hiHex: '#ffffff', bank: 'armor' },
   darkHoof: { baseHex: '#3f2e26', shadowHex: '#18100c', hiHex: '#6e5246', bank: 'dark' }
 };
@@ -489,15 +516,46 @@ export function createPorkKing3DRig() {
     armScale: 1.38, legScale: 1.34
   });
 
-  // Giant Roasted Meat Drumstick Scepter (`weapon_R`)
+  // Dark-Folklore Iron-Studded Butcher Shoulder Mantle Caps + Crimson Cape
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const ironCap = makePartMesh(new THREE.SphereGeometry(0.195, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.50), PORK_MATS.iron, `PORK_IRON_PAULDRON_${side}`);
+    ironCap.position.set(sgn * 0.34, 0.26, 0.0);
+    ironCap.rotation.z = -sgn * 0.28;
+    bones.chest.add(ironCap);
+    const spike = makePartMesh(new THREE.ConeGeometry(0.036, 0.13, 5), PORK_MATS.gold, `PORK_PAULDRON_STUD_${side}`);
+    spike.position.set(sgn * 0.44, 0.34, 0.02);
+    spike.rotation.z = -sgn * 0.65;
+    bones.chest.add(spike);
+  }
+  const noseRing = makePartMesh(new THREE.TorusGeometry(0.052, 0.014, 6, 12), PORK_MATS.gold, 'PORK_NOSE_RING');
+  noseRing.position.set(0, 0.075, 0.315);
+  bones.head.add(noseRing);
+
+  // Giant Iron-Banded Roasted War-Haunch Cleaver Scepter (`weapon_R`)
   const drumstick = new THREE.Group();
   drumstick.position.set(0, 0.0, 0.06);
-  drumstick.add(makePartMesh(new THREE.CylinderGeometry(0.036, 0.042, 0.56, 8), PORK_MATS.bone, 'PORK_DRUMSTICK_BONE'));
+  drumstick.add(makePartMesh(new THREE.CylinderGeometry(0.036, 0.044, 0.62, 8), PORK_MATS.bone, 'PORK_DRUMSTICK_BONE'));
   const meatClub = makePartMesh(new THREE.SphereGeometry(0.22, 12, 10), PORK_MATS.meat, 'PORK_DRUMSTICK_MEAT');
   meatClub.scale.set(0.95, 1.38, 0.95);
-  meatClub.position.set(0, 0.42, 0);
+  meatClub.position.set(0, 0.44, 0);
   drumstick.add(meatClub);
+  const ironBand = makePartMesh(new THREE.TorusGeometry(0.215, 0.026, 6, 12), PORK_MATS.iron, 'PORK_CLUB_BAND');
+  ironBand.rotation.x = Math.PI * 0.5;
+  ironBand.position.set(0, 0.44, 0);
+  drumstick.add(ironBand);
+  const cleaverEdge = makePartMesh(
+    createExtrudedGeo([[0.16, -0.18], [0.36, -0.14], [0.40, 0.16], [0.16, 0.22]], 0.028, 0.006),
+    PORK_MATS.iron, 'PORK_CLEAVER_CREST'
+  );
+  cleaverEdge.position.set(0, 0.44, 0);
+  drumstick.add(cleaverEdge);
   bones.weapon_R.add(drumstick);
+
+  // Left-Hand Iron Butcher's Meat-Hook Ring (`weapon_L`, used in A04 Hook Pull & A03 Cauldron Heave)
+  const meatHook = new THREE.Group();
+  meatHook.position.set(0, -0.02, 0.06);
+  meatHook.add(makePartMesh(new THREE.TorusGeometry(0.11, 0.020, 6, 12, Math.PI * 1.35), PORK_MATS.iron, 'PORK_BUTCHER_HOOK'));
+  bones.weapon_L.add(meatHook);
 
   bones.upper_arm_R.rotation.set(-0.42, 0.12, -0.24);
   bones.forearm_R.rotation.set(-0.74, 0, 0);
@@ -507,13 +565,182 @@ export function createPorkKing3DRig() {
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
   addSocket('CHEST_CORE', bones.chest, 0, 0.14, 0.34);
   addSocket('CROWN_APEX', bones.head, 0, 0.52, 0);
-  addSocket('WEAPON_TIP_R', drumstick, 0, 0.68, 0);
-  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.08);
+  addSocket('WEAPON_GRIP_R', drumstick, 0, -0.16, 0);
+  addSocket('WEAPON_TIP_R', drumstick, 0.22, 0.70, 0);
+  addSocket('WEAPON_GRIP_L', meatHook, 0, -0.02, 0.04);
+  addSocket('HAND_CAST_L', bones.hand_L, 0, -0.02, 0.10);
   addSocket('BACK_WING_L', bones.chest, 0.36, 0.22, -0.22);
   addSocket('BACK_WING_R', bones.chest, -0.36, 0.22, -0.22);
 
   captureRestPose(rig);
   return rig;
+}
+
+export function applySoraPose3D(rig, atkId, fi) {
+  if (atkId === 'A04') {
+    // A04 4-Chain Keyblade Flurry: Alternating figure-eight cross slashes (distinct from A01 slide dash!)
+    const f = clampFrame(fi);
+    const active = (f >= 2 && f <= 13) ? 1 : 0;
+    const alt = Math.sin(f * 1.65) * active;
+    applyAnatomicalPose(rig, {
+      liftY: Math.abs(alt) * 0.12,
+      lungeZ: active * 0.28,
+      pelvisYaw: alt * 0.52,
+      spineYaw: alt * 0.72,
+      spinePitch: active * 0.18,
+      armRFwd: 0.65 + alt * 0.78,
+      armROut: 0.42 - alt * 0.52,
+      elbowRBend: 0.28 + Math.abs(alt) * 0.22,
+      weaponRPitch: alt * 0.55,
+      weaponRRoll: -alt * 0.62,
+      armLFwd: 0.48 - alt * 0.42,
+      armLOut: 0.46,
+      thighRFwd: alt * 0.42,
+      thighLFwd: -alt * 0.42,
+      cloakFlow: active * 0.65
+    });
+    return;
+  }
+  applyCustom16FramePose(rig, atkId, fi, {});
+}
+
+export function applyPorkKingPose3D(rig, atkId, fi) {
+  const f = clampFrame(fi);
+  const w1 = [0, 0.30, 0.62, 0.90, 1.0, 0.92, 0.28, -0.84, -1.0, -0.86, -0.56, -0.30, -0.14, -0.04, 0, 0][f];
+  const wind = Math.max(0, w1);
+  const strike = Math.max(0, -w1);
+
+  if (atkId === 'A01') {
+    // A01 Iron-Haunch Double Cleave: Heavy twin sweeping bone-cleaver combo
+    const sw = [0, -0.45, -0.88, -0.92, 0.25, 0.92, 0.85, -0.15, -0.94, 0.28, 0.96, 0.78, 0.44, 0.18, 0.06, 0][f];
+    const act = (f >= 3 && f <= 12) ? 1 : 0;
+    applyAnatomicalPose(rig, {
+      liftY: act * 0.05,
+      lungeZ: act * 0.36,
+      pelvisYaw: sw * 0.46,
+      spineYaw: sw * 0.66,
+      spinePitch: act * 0.24,
+      armRFwd: 0.48 + Math.abs(sw) * 0.65,
+      armROut: 0.34 - sw * 0.48,
+      elbowRBend: 0.22,
+      weaponRPitch: sw * 0.35,
+      armLFwd: 0.24 - sw * 0.28,
+      armLOut: 0.36,
+      thighRFwd: act * 0.38,
+      thighLFwd: -act * 0.24,
+      cloakFlow: act * 0.68
+    });
+  } else if (atkId === 'A02') {
+    // A02 Rolling Boar Charge: Low horned tusk-charge bullrush across the banquet hall
+    const tuck = [0, 0.35, 0.74, 1.0, 0.96, 0.30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const rush = [0, 0, 0, 0, 0, 0.42, 0.92, 1.0, 1.0, 0.96, 0.82, 0.56, 0.30, 0.12, 0.04, 0][f];
+    const stomp = Math.sin(f * 2.1) * rush;
+    applyAnatomicalPose(rig, {
+      liftY: -tuck * 0.12 + Math.abs(stomp) * 0.08,
+      lungeZ: -tuck * 0.18 + rush * 0.56,
+      spinePitch: tuck * 0.34 + rush * 0.52,
+      headPitch: rush * 0.26,
+      armRFwd: -tuck * 0.35 + rush * 0.44,
+      armROut: 0.52 + rush * 0.32,
+      armLFwd: -tuck * 0.35 + rush * 0.44,
+      armLOut: 0.52 + rush * 0.32,
+      thighRFwd: stomp * 0.52,
+      thighLFwd: -stomp * 0.52,
+      kneeRBend: rush * 0.42,
+      kneeLBend: rush * 0.42,
+      cloakFlow: rush * 0.92
+    });
+  } else if (atkId === 'A03') {
+    // A03 Scalding Broth Cauldron: Left-hand overhead cauldron lob onto target AoE
+    applyAnatomicalPose(rig, {
+      liftY: wind * 0.10 - strike * 0.06,
+      lungeZ: -wind * 0.10 + strike * 0.32,
+      pelvisYaw: -wind * 0.32 + strike * 0.44,
+      spineYaw: -wind * 0.40 + strike * 0.54,
+      spinePitch: -wind * 0.22 + strike * 0.38,
+      armRFwd: -0.18,
+      armROut: 0.46,
+      armLFwd: wind * 1.72 + strike * 0.96,
+      armLOut: 0.26 + strike * 0.22,
+      elbowLBend: wind * 0.42 + 0.12,
+      thighLFwd: strike * 0.38,
+      cloakFlow: strike * 0.60
+    });
+  } else if (atkId === 'A04') {
+    // A04 Butcher's Meat-Hook Pull: Casts iron hook far forward (F04-F07) -> violent yank back (F08-F13)!
+    const cast = [0, 0.25, 0.55, 0.88, 1.0, 0.96, 0.85, 0.20, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const yank = [0, 0, 0, 0, 0, 0, 0.20, 0.85, 1.0, 0.94, 0.72, 0.46, 0.22, 0.08, 0, 0][f];
+    applyAnatomicalPose(rig, {
+      liftY: -yank * 0.08,
+      lungeZ: cast * 0.34 - yank * 0.26,
+      pelvisYaw: cast * 0.42 - yank * 0.48,
+      spineYaw: cast * 0.52 - yank * 0.58,
+      spinePitch: cast * 0.30 - yank * 0.28,
+      armLFwd: cast * 1.45 - yank * 0.48,
+      armLOut: 0.22 + yank * 0.58,
+      elbowLBend: cast * 0.10 + yank * 0.96,
+      armRFwd: yank * 0.65,
+      armROut: 0.38,
+      thighLFwd: cast * 0.40 - yank * 0.22,
+      cloakFlow: yank * 0.72
+    });
+  } else if (atkId === 'A05') {
+    // A05 Royal Hoglet Raiders (3x 1-HP): Raises drumstick scepter skyward in a tyrant's banquet horn-bellow!
+    const roar = Math.sin((f / 15) * Math.PI);
+    applyAnatomicalPose(rig, {
+      liftY: roar * 0.12,
+      spinePitch: -roar * 0.28,
+      headPitch: -roar * 0.32,
+      spineYaw: Math.sin(f * 0.9) * 0.22 * roar,
+      armRFwd: roar * 1.82,
+      armROut: 0.28 + roar * 0.34,
+      elbowRBend: 0.18,
+      armLFwd: roar * 0.92,
+      armLOut: 0.48 + roar * 0.42,
+      kneeRBend: roar * 0.22,
+      kneeLBend: roar * 0.22,
+      cloakFlow: roar * 0.75
+    });
+  } else if (atkId === 'A06') {
+    // A06 Glutton's Belly-Quake: Massive leap into the air -> seismic belly-drop impact!
+    const jump = [0, 0.22, 0.52, 0.85, 1.0, 0.96, 0.68, 0.10, 0, 0, 0, 0, 0, 0, 0, 0][f];
+    const drop = [0, 0, 0, 0, 0, 0, 0.25, 0.92, 1.0, 0.90, 0.66, 0.38, 0.18, 0.06, 0, 0][f];
+    applyAnatomicalPose(rig, {
+      liftY: jump * 0.44 - drop * 0.22,
+      spinePitch: -jump * 0.24 + drop * 0.46,
+      pelvisPitch: drop * 0.22,
+      armRFwd: jump * 1.15 - drop * 0.32,
+      armROut: 0.45 + jump * 0.58 + drop * 0.32,
+      armLFwd: jump * 1.15 - drop * 0.32,
+      armLOut: 0.45 + jump * 0.58 + drop * 0.32,
+      thighROut: jump * 0.28 + drop * 0.24,
+      thighLOut: jump * 0.28 + drop * 0.24,
+      kneeRBend: jump * 0.56 + drop * 0.58,
+      kneeLBend: jump * 0.56 + drop * 0.58,
+      cloakFlow: jump * 0.50 + drop * 0.88
+    });
+  } else {
+    // A07 Crimson Guillotine Feast (OHK): 9-frame towering overhead execution hoist -> earth-splitting crimson slam!
+    const chg = [0, 0.18, 0.38, 0.58, 0.76, 0.90, 0.98, 1.0, 1.0, 0.92, 0.20, 0, 0, 0, 0, 0][f];
+    const rel = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.26, 0.96, 1.0, 0.88, 0.58, 0.26, 0][f];
+    applyAnatomicalPose(rig, {
+      liftY: chg * 0.24 - rel * 0.16,
+      lungeZ: -chg * 0.16 + rel * 0.48,
+      pelvisYaw: -chg * 0.30 + rel * 0.44,
+      spineYaw: -chg * 0.38 + rel * 0.56,
+      spinePitch: -chg * 0.34 + rel * 0.58,
+      headPitch: -chg * 0.22 + rel * 0.18,
+      armRFwd: chg * 1.98 + rel * 0.52,
+      armROut: chg * 0.30 + rel * 0.18,
+      elbowRBend: chg * 0.38 + rel * 0.08,
+      weaponRPitch: -chg * 0.35 + rel * 0.85,
+      armLFwd: chg * 1.68 + rel * 0.48,
+      armLOut: chg * 0.26 + rel * 0.24,
+      thighRFwd: rel * 0.48,
+      kneeRBend: rel * 0.44,
+      cloakFlow: chg * 0.45 + rel * 0.96
+    });
+  }
 }
 
 export const STAGE2_REMAINING_PART2_REGISTRY = {
@@ -529,8 +756,8 @@ export const STAGE2_REMAINING_PART2_REGISTRY = {
   indie: {
     bossId: 'indie',
     displayName: 'Indie Jones',
-    excelFilled: 6,
-    stubAttacks: ['A06'],
+    excelFilled: 7,
+    stubAttacks: [],
     camSpec: { target: [0, 1.08, 0], halfHeight: 1.32, elevationDeg: 13 },
     createRig: createIndie3DRig,
     applyPose: applyIndiePose3D
@@ -542,15 +769,15 @@ export const STAGE2_REMAINING_PART2_REGISTRY = {
     stubAttacks: [],
     camSpec: { target: [0, 1.02, 0], halfHeight: 1.28, elevationDeg: 13 },
     createRig: createSora3DRig,
-    applyPose: (rig, atkId, f) => applyCustom16FramePose(rig, atkId, f, {})
+    applyPose: applySoraPose3D
   },
   porkking: {
     bossId: 'porkking',
     displayName: 'Pork King',
-    excelFilled: 0,
-    stubAttacks: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'],
+    excelFilled: 7,
+    stubAttacks: [],
     camSpec: { target: [0, 0.94, 0], halfHeight: 1.26, elevationDeg: 14 },
     createRig: createPorkKing3DRig,
-    applyPose: (rig, atkId, f) => applyIdleBreathingStubPose(rig, f)
+    applyPose: applyPorkKingPose3D
   }
 };

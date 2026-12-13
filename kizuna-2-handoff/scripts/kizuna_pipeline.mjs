@@ -66,16 +66,35 @@ function sha256File(p) {
 // ---------------------------------------------------------------------------
 // 1. PASS_SYNC_AND_LIVE_GAME_LOCK
 // ---------------------------------------------------------------------------
-const gatesV4Path = path.join(HANDOFF_DIR, 'pipeline_quality_gates_v4.json');
-check(fs.existsSync(gatesV4Path), 'PASS_SYNC_AND_LIVE_GAME_LOCK', 'pipeline_quality_gates_v4.json exists');
-const gatesV4 = JSON.parse(fs.readFileSync(gatesV4Path, 'utf8'));
+const gatesV5Path = path.join(HANDOFF_DIR, 'pipeline_quality_gates_v5.json');
+check(fs.existsSync(gatesV5Path), 'PASS_SYNC_AND_LIVE_GAME_LOCK', 'pipeline_quality_gates_v5.json exists');
+const gatesV5 = JSON.parse(fs.readFileSync(gatesV5Path, 'utf8'));
+const gatesV4 = gatesV5;
 
 const liveGamePath = path.join(ROOT_DIR, 'KIZUNA_Complete_Edition.html');
 const liveSha = sha256File(liveGamePath);
 check(
-  liveSha === gatesV4.protected_live_game.sha256,
+  liveSha === gatesV5.protected_live_game.sha256,
   'PASS_SYNC_AND_LIVE_GAME_LOCK',
   `KIZUNA_Complete_Edition.html untouched (${liveSha.slice(0, 12)}...)`
+);
+
+// Pre-Vespa Strict Freeze Lock (all 8 bosses up to Queen Vespa byte-identical)
+const freezeLocks = gatesV5.frozen_pre_vespa_roster?.sha256_lock || {};
+let freezeVerified = 0;
+const freezeMismatches = [];
+for (const [relPath, expectedHash] of Object.entries(freezeLocks)) {
+  const fullPath = path.join(ROOT_DIR, relPath);
+  if (fs.existsSync(fullPath) && sha256File(fullPath) === expectedHash) {
+    freezeVerified++;
+  } else {
+    freezeMismatches.push(relPath);
+  }
+}
+check(
+  freezeVerified === Object.keys(freezeLocks).length && freezeMismatches.length === 0,
+  'PASS_SYNC_AND_LIVE_GAME_LOCK',
+  `Pre-Vespa freeze lock intact across all ${freezeVerified}/${Object.keys(freezeLocks).length} locked files (${freezeMismatches.length} mismatches)`
 );
 
 const rootSandboxPath = path.join(ROOT_DIR, 'KIZUNA_CREATOR_SANDBOX.html');
@@ -277,12 +296,18 @@ check(
   `All 6 full-3D boss rigs (Lina + 5 Batch-1) passed assertRigFinite across ${finite3dFrames} skeletal frames`
 );
 
-// Stage-2 17-Boss Pipeline Gate: contracts synced, Excel stub integrity, neutral runtimes, 232x144 bakes, and finite 3D rigs
+// Stage-2 17-Boss Pipeline v5 Gate: 0 TBD stubs, dark-folklore lore, 17 projectile packs, Celestial Orb Rig, 232x144 V5 bakes, finite 3D rigs
 let stage2SyncedContracts = 0;
 let stage2NeutralOk = 0;
 let stage2AttackBakesOk = 0;
-let stage2StubsIntact = true;
+let stage2ProjPacksOk = 0;
+let stage2ZeroStubs = true;
+let stage2WorldLoreOk = true;
 let stage2FiniteFrames = 0;
+let orbRigContractOk = true;
+const orbGate = gatesV5.gates.PASS_CELESTIAL_ORB_RIG_CONTRACT;
+const expectedStage2Ver = gatesV5.gates.PASS_ALL_ROSTER_RIG_MATH.stage2_body_authority_version;
+
 for (const s2Id of STAGE2_BOSS_IDS) {
   const cf = `${s2Id}_7_attacks_contracts.json`;
   const ha = path.join(HANDOFF_DIR, 'pipeline', cf);
@@ -290,26 +315,44 @@ for (const s2Id of STAGE2_BOSS_IDS) {
   if (fs.existsSync(ha) && fs.existsSync(ra) && fs.readFileSync(ha).equals(fs.readFileSync(ra))) {
     stage2SyncedContracts++;
     const contract = JSON.parse(fs.readFileSync(ha, 'utf8'));
-    if (s2Id === 'hollowwarden' || s2Id === 'porkking') {
-      if (!Array.isArray(contract.attacks) || contract.attacks.length !== 7 || !contract.attacks.every((a) => a.status === 'EXCEL_SLOT_TBD')) {
-        stage2StubsIntact = false;
-      }
-    } else if (s2Id === 'indie') {
-      if (contract.attacks?.[5]?.status !== 'EXCEL_SLOT_TBD') {
-        stage2StubsIntact = false;
+    const has7Active = Array.isArray(contract.attacks) && contract.attacks.length === 7 &&
+      contract.attacks.every((a) => a.status !== 'EXCEL_SLOT_TBD' && !a.is_placeholder_stub && Boolean(a.threat_class) && Boolean(a.range_spec));
+    if (!has7Active || contract.has_placeholder_stubs) stage2ZeroStubs = false;
+    if (!contract.world_lore?.floor || !contract.world_lore?.epithet || !contract.world_lore?.folklore) {
+      stage2WorldLoreOk = false;
+    }
+    if (orbGate.orb_boss_ids.includes(s2Id)) {
+      if (contract.rig_archetype !== orbGate.required_rig_archetype) {
+        orbRigContractOk = false;
       }
     }
   }
+
   const nRoot = path.join(ROOT_DIR, 'models/export', `${s2Id}_neutral_body_v1_runtime.json`);
   const nHand = path.join(HANDOFF_DIR, 'models/export', `${s2Id}_neutral_body_v1_runtime.json`);
-  if (fs.existsSync(nRoot) && fs.existsSync(nHand)) stage2NeutralOk++;
+  if (fs.existsSync(nRoot) && fs.existsSync(nHand) && fs.readFileSync(nRoot).equals(fs.readFileSync(nHand))) {
+    stage2NeutralOk++;
+    if (orbGate.orb_boss_ids.includes(s2Id)) {
+      const nJson = JSON.parse(fs.readFileSync(nHand, 'utf8'));
+      if (nJson.rig_archetype !== orbGate.required_rig_archetype || !nJson.is_orb_entity) {
+        orbRigContractOk = false;
+      }
+    }
+  }
+
+  const pRoot = path.join(ROOT_DIR, 'models/export', `${s2Id}_projectiles_runtime.json`);
+  const pHand = path.join(HANDOFF_DIR, 'models/export', `${s2Id}_projectiles_runtime.json`);
+  if (fs.existsSync(pRoot) && fs.existsSync(pHand) && fs.readFileSync(pRoot).equals(fs.readFileSync(pHand))) {
+    const pJson = JSON.parse(fs.readFileSync(pHand, 'utf8'));
+    if (Object.keys(pJson.families || {}).length >= 3) stage2ProjPacksOk++;
+  }
 
   const aRoot = path.join(ROOT_DIR, 'models/export', `${s2Id}_attack_dir_S.json`);
   const aHand = path.join(HANDOFF_DIR, 'models/export', `${s2Id}_attack_dir_S.json`);
   if (fs.existsSync(aRoot) && fs.existsSync(aHand) && fs.readFileSync(aRoot).equals(fs.readFileSync(aHand))) {
     const aJson = JSON.parse(fs.readFileSync(aHand, 'utf8'));
     const gridOk = Array.isArray(aJson.grid_dimensions) && aJson.grid_dimensions[0] === 232 && aJson.grid_dimensions[1] === 144;
-    const verOk = aJson.body_authority_version === 'STAGE2_17BOSS_3D_V2_BESPOKE';
+    const verOk = aJson.body_authority_version === expectedStage2Ver;
     const cyclesOk = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'].every(
       (ak) => aJson.attack_body_cycles?.[ak]?.frames?.length === 16
     );
@@ -319,6 +362,14 @@ for (const s2Id of STAGE2_BOSS_IDS) {
   const spec = STAGE2_3D_REGISTRY[s2Id];
   const sRig = spec.createRig();
   assertRigFinite(sRig, `stage2_${s2Id}_rest`);
+  if (orbGate.orb_boss_ids.includes(s2Id)) {
+    const hasForbidden = orbGate.forbidden_humanoid_bones.some((b) => Boolean(sRig.bones?.[b]));
+    const hasRequiredBones = orbGate.required_orb_bones.every((b) => Boolean(sRig.bones?.[b]));
+    const hasRequiredSocks = orbGate.required_orb_sockets.every((sk) => Boolean(sRig.sockets?.[sk]));
+    if (hasForbidden || !hasRequiredBones || !hasRequiredSocks || !sRig.isOrbEntity || sRig.rigArchetype !== 'ORB_ENTITY') {
+      orbRigContractOk = false;
+    }
+  }
   for (const atkId of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) {
     for (const f of [0, 4, 8, 12, 15]) {
       spec.applyPose(sRig, atkId, f);
@@ -327,21 +378,45 @@ for (const s2Id of STAGE2_BOSS_IDS) {
     }
   }
 }
+
+// Verify Forge Celestial Orb Rig & Orb Stances
+const forgeOrbStancesOk = orbGate.required_forge_orb_stances.every((sid) =>
+  Array.isArray(STANCE_PRESETS) ? STANCE_PRESETS.some((st) => st.id === sid) : Boolean(STANCE_PRESETS[sid])
+);
+const forgePipRecipe = DEFAULT_FORGE_RECIPES.find((r) => r.id === 'forge_pip_celestial_orb');
+const forgePipRig = forgePipRecipe ? buildCharacterRigFromRecipe(forgePipRecipe) : null;
+const forgeOrbNativeOk = Boolean(
+  forgePipRig &&
+  forgePipRig.isOrbEntity &&
+  forgePipRig.rigArchetype === 'ORB_ENTITY' &&
+  !forgePipRig.bones?.pelvis &&
+  forgePipRig.bones?.inner_ring &&
+  forgePipRig.bones?.outer_ring &&
+  forgePipRig.sockets?.CHAIN_LINK
+);
+if (forgePipRig) disposeRigResources(forgePipRig);
+
 const pipNeutral = JSON.parse(fs.readFileSync(path.join(HANDOFF_DIR, 'models/export/pip_neutral_body_v1_runtime.json'), 'utf8'));
 const popNeutral = JSON.parse(fs.readFileSync(path.join(HANDOFF_DIR, 'models/export/pop_neutral_body_v1_runtime.json'), 'utf8'));
 const pipPopDistinct =
   (pipNeutral.directions?.S?.occupied || 0) >= 800 &&
   (popNeutral.directions?.S?.occupied || 0) >= 800 &&
   JSON.stringify(pipNeutral.directions?.S?.g) !== JSON.stringify(popNeutral.directions?.S?.g);
+
 check(
-  STAGE2_BOSS_IDS.length === 17 && stage2SyncedContracts === 17 && stage2NeutralOk === 17 && stage2StubsIntact,
+  STAGE2_BOSS_IDS.length === 17 && stage2SyncedContracts === 17 && stage2NeutralOk === 17 && stage2ZeroStubs && stage2WorldLoreOk && stage2ProjPacksOk === 17,
   'PASS_THEMATIC_LOGIC_SYNC',
-  `All ${stage2SyncedContracts}/17 Stage-2 contracts & ${stage2NeutralOk}/17 neutral runtimes synced (Excel TBD stubs intact=${stage2StubsIntact})`
+  `All ${stage2SyncedContracts}/17 Stage-2 contracts (0 TBD stubs=${stage2ZeroStubs}, world lore=${stage2WorldLoreOk}), ${stage2NeutralOk}/17 neutral runtimes & ${stage2ProjPacksOk}/17 3D projectile packs synced`
+);
+check(
+  orbRigContractOk && forgeOrbStancesOk && forgeOrbNativeOk && pipPopDistinct,
+  'PASS_CELESTIAL_ORB_RIG_CONTRACT',
+  'Pip & Pop natively recognized as ORB_ENTITY (zero humanoid bones, gyro rings + chain_shackle sockets, Forge orb stances & distinct silhouettes)'
 );
 check(
   stage2AttackBakesOk === 17 && pipPopDistinct,
   'PASS_ART_STYLE_PALETTE_COHESION',
-  `All ${stage2AttackBakesOk}/17 Stage-2 bosses baked at 232x144 (STAGE2_17BOSS_3D_V2_BESPOKE, 16 frames x A01..A07) & Pip/Pop silhouettes distinct`
+  `All ${stage2AttackBakesOk}/17 Stage-2 bosses baked at 232x144 (${expectedStage2Ver}, 16 frames x A01..A07) & Pip/Pop silhouettes distinct`
 );
 check(
   stage2FiniteFrames === 17 * 7 * 5,
@@ -664,24 +739,52 @@ if (api) {
     `896-state Canvas2D sweep completed with ${canvasErrors.length} errors`
   );
 
-  // Stage-2 17-boss cold-test VM sweep (attach Stage-2 2D module so A01..A07 floor/active draw calls run with zero NaNs!)
+  // Stage-2 17-boss FULL 119-attack Canvas2D VM sweep + 1:1 Hitbox & FAIR_OHK verification!
   api.getData().stage2CombatMod = stage2CombatMod;
   let stage2Swept = 0;
+  let stage2HitboxAtksOk = 0;
+  let stage2OhkOk = 0;
   for (const s2 of STAGE2_BOSS_IDS) {
     api.selectFixture(s2);
-    const atkSweep = s2 === 'honeybear' ? ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'] : ['A01', 'A07'];
-    for (const atkId of atkSweep) {
+    for (const atkId of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) {
       api.selectAttack(atkId);
-      for (const fiSweep of (s2 === 'honeybear' ? [3, 6, 8, 10, 12] : [8])) {
+      let sawTelegraph = false;
+      let sawActive = false;
+      let sawOhk = false;
+      for (const fiSweep of [3, 8, 11]) {
         api.setFrame(fiSweep);
+        const hc = api.getLiveTelemetry()?.combatHitCheck;
+        if (hc && hc.shapeCount > 0) {
+          if (fiSweep === 3) sawTelegraph = true;
+          if (fiSweep >= 8) sawActive = true;
+        }
+        stage2Swept++;
       }
-      stage2Swept++;
+      if (atkId === 'A07') {
+        const ohkShapes = [];
+        const mockG = {
+          groundOriginX: 300, groundOriginY: 360, bodyCenterX: 300, bodyCoreY: 300,
+          playerX: 460, playerY: 360, walkPlayerX: 460, walkPlayerY: 360,
+          scaleMul: 1, canvasW: 1100, canvasH: 620,
+          registerHitbox: (sh) => ohkShapes.push(sh)
+        };
+        stage2CombatMod.drawStage2FloorLayer(makeCtx(), s2, 'A07', 4, mockG);
+        stage2CombatMod.drawStage2ActiveEffects(makeCtx(), s2, 'A07', 11, mockG, true);
+        if (ohkShapes.some((sh) => sh.isOhk && sh.active)) sawOhk = true;
+        if (sawOhk) stage2OhkOk++;
+      }
+      if (sawTelegraph && sawActive) stage2HitboxAtksOk++;
     }
   }
   check(
-    stage2Swept === 39 && canvasErrors.length === 0,
+    stage2Swept === 17 * 7 * 3 && canvasErrors.length === 0,
     'PASS_ALL_ROSTER_RIG_MATH',
-    `Stage-2 17-boss cold-test Canvas2D VM sweep (${stage2Swept} states) completed with ${canvasErrors.length} errors`
+    `Stage-2 17-boss full 119-attack Canvas2D VM sweep (${stage2Swept} states) completed with ${canvasErrors.length} errors`
+  );
+  check(
+    stage2HitboxAtksOk === 119 && stage2OhkOk === 17 && rootSandboxHtml.includes('HITBOX_FORGIVENESS_SCALE = 0.85'),
+    'PASS_1TO1_HITBOX_AND_85PCT_HURTBOX',
+    `All ${stage2HitboxAtksOk}/119 Stage-2 attacks register 1:1 telegraph & active hitboxes (${stage2OhkOk}/17 A07 marked FAIR_OHK, 85% hurtbox locked)`
   );
 
   // Conductor articulated wind cape + unified sine score + Honey Bear armor/hammer/combat regression gates
@@ -731,7 +834,7 @@ if (api) {
     stage2CombatSrc.includes('getHoneyDrumCircles') &&
     stage2CombatSrc.includes('THIS IS FOR CHRISTOPHER ROBIN!') &&
     honeyContract?.attacks?.[2]?.name === 'Honeypot Slowswipe' &&
-    rootSandboxHtml.includes('honeybear_projectiles_runtime.json') &&
+    rootSandboxHtml.includes('_projectiles_runtime.json') &&
     rootSandboxHtml.includes('swatHoneyBeeAtPoint');
 
   check(
@@ -782,8 +885,8 @@ if (api) {
 }
 
 console.log(JSON.stringify({
-  pipeline: 'KIZUNA_V4',
-  updated_at: gatesV4.updated_at,
+  pipeline: 'KIZUNA_V5',
+  updated_at: gatesV5.updated_at,
   passed: ok.length,
   failed: failures.length,
   checks: ok,

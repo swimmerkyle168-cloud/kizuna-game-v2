@@ -217,8 +217,8 @@
       "boss_id": "gargantua",
       "display_name": "Gargantua",
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
-      "body_plan": "colossal_stone_behemoth",
-      "primary_instrument": "SEISMIC_BOULDER_FISTS +_TAIL",
+      "body_plan": "sandstone_colossus_behemoth",
+      "primary_instrument": "SEISMIC_BOULDER_FISTS + EMBER_RIFT",
       "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
       "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
       "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
@@ -228,8 +228,8 @@
       "boss_id": "dreadnot",
       "display_name": "Dreadnought",
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
-      "body_plan": "mechanized_artillery_colossus",
-      "primary_instrument": "SHOULDER_MISSILE_PODS + RAIL_CANNON",
+      "body_plan": "studded_ironclad_siege_colossus",
+      "primary_instrument": "LEFT_ARM_PLASMA_CANNON + EXHAUST_STACKS",
       "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
       "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
       "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
@@ -261,8 +261,8 @@
       "boss_id": "timeoracle",
       "display_name": "Time Oracle",
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
-      "body_plan": "chronomancer_with_floating_clock_halo",
-      "primary_instrument": "MINUTE_AND_HOUR_SPEAR_HANDS",
+      "body_plan": "obsidian_prophet_with_chest_clock_and_flank_gears",
+      "primary_instrument": "CHEST_CLOCK_DIAL + CLOCKWORK_GEARS",
       "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
       "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
       "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
@@ -270,10 +270,10 @@
     {
       "queue_order": 17,
       "boss_id": "sugarplum",
-      "display_name": "Sugar Plum Fairy",
+      "display_name": "Sugar Plum Witch",
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
-      "body_plan": "winged_fae_caster",
-      "primary_instrument": "CONFECTION_WAND + NUTCRACKER_SUMMONS",
+      "body_plan": "wingless_gothic_witch_caster",
+      "primary_instrument": "STARBURST_WAND + NUTCRACKER_SUMMONS",
       "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
       "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
       "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"
@@ -283,8 +283,8 @@
       "boss_id": "thorndjinn",
       "display_name": "Thorn Elemental Djinn",
       "calibration_tier": "SEQUENTIAL_ROSTER_ROLLOUT",
-      "body_plan": "rooted_briar_elemental",
-      "primary_instrument": "COILED_OAKEN_VINE_ARMS",
+      "body_plan": "hollow_bark_antlered_spiral_root_elemental",
+      "primary_instrument": "BRIAR_CLAWS + SPIRAL_ROOT_TENTACLES",
       "body_pipeline_status": "READY_FOR_CREATOR_COLD_REVIEW",
       "effect_status": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
       "gates_a_through_h_status": "BODY_AND_7_ATTACKS_BUILT_FOR_COLD_REVIEW"

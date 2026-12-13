@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "sora",
   "display_name": "Sora Gateguard",
+  "rig_archetype": "HUMANOID",
+  "world_lore": {
+    "floor": "Floor 21 — The Threshold of Shattered Locks",
+    "epithet": "Astral Gatekeeper of the Sealed Door",
+    "folklore": "A youth sworn to guard the dimensional locks between Citadel strata, wielding a heavy golden-silver Keyblade that cleaves starlight arcs and seals errant hearts."
+  },
   "excel_row": 21,
   "excel_raw_name": "sora gateguard",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Keyblade Slide Dash",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 280,
+        "halfW": 44
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "key slide raises his keysword wings it and slides forward"
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "Boomerang Keysword Throw",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 410,
+        "halfW": 36
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "takes his key out and throws it like a boomerang"
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "Triple Energy Particle Shot",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 420,
+        "halfW": 34
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "takes his key out and shoots 3 energy particles out"
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "4-Chain Keyblade Flurry",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 195,
+        "halfW": 54
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "runs at player then does 4 chained keyattacks in a flurry"
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "Crimson Key Meteor Cast",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 295,
+        "aoeR": 96
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "takes out his key turns red and a meteor tahts telegraphed is casted and if the player is in the aoe when ithe metoer impacts its dmg"
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "Lightning Spark Ground Circle",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 255,
+        "aoeR": 108
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "takes his key out creates a circle on the ground that has lightning sparks anyone who walks through gets dmgd by the sparks"
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "Black Heart Chest Pulse (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 260,
+        "aoeR": 198
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "sora opens up his chest to reveal a blach heart and it pulses before it hurtles towards the player somewhat fast but super telegraphed and its linear so easy to dodge"

@@ -1934,11 +1934,14 @@ const VESPA_MATS = {
   obsidian:    { baseHex: '#382a1e', shadowHex: '#18120c', hiHex: '#745a40', bank: 'dark' },
   hairGold:    { baseHex: '#fbbf24', shadowHex: '#92400e', hiHex: '#fef9c3', accentHex: '#fffbeb', bank: 'hair', detailPattern: 'hair_waves' },
   hairHoney:   { baseHex: '#d97706', shadowHex: '#713f12', hiHex: '#fde047', accentHex: '#fef3c7', bank: 'hair', detailPattern: 'hair_waves' },
+  hairChestnut:{ baseHex: '#b45309', shadowHex: '#451a03', hiHex: '#fbbf24', accentHex: '#fef3c7', bank: 'hair', detailPattern: 'hair_waves' },
+  hairSunlit:  { baseHex: '#fde047', shadowHex: '#b45309', hiHex: '#ffffff', accentHex: '#fffbeb', bank: 'hair', detailPattern: 'hair_waves' },
   wingCream:   { baseHex: '#fffbeb', shadowHex: '#d4b468', hiHex: '#ffffff', accentHex: '#fef08a', bank: 'wing', detailPattern: 'pleats' },
   wingVein:    { baseHex: '#78350f', shadowHex: '#3b1806', hiHex: '#f59e0b', bank: 'gold', detailPattern: 'filigree' },
   wingGlow:    { baseHex: '#fde047', shadowHex: '#d97706', hiHex: '#ffffff', bank: 'glow', emissive: true },
   eyeCrimson:  { baseHex: '#ef4444', shadowHex: '#991b1b', hiHex: '#fef08a', bank: 'glow', emissive: true },
-  stingerRed:  { baseHex: '#ef4444', shadowHex: '#7f1d1d', hiHex: '#fecaca', bank: 'metal' }
+  stingerRed:  { baseHex: '#ef4444', shadowHex: '#7f1d1d', hiHex: '#fecaca', bank: 'metal' },
+  lanceCrimson:{ baseHex: '#b84a4f', shadowHex: '#6e2328', hiHex: '#dda09e', bank: 'metal' }
 };
 
 function createVespaSpiralCurlGeo(length, tubeR, coilR = 0.048, turns = 2.4, phase = 0, sgn = 1, segs = 18) {
@@ -1959,75 +1962,103 @@ function createVespaSpiralCurlGeo(length, tubeR, coilR = 0.048, turns = 2.4, pha
 
 function buildDetailedVespaWing(wingBone, prefix, isUpper, sgn, mats, outSpellGlows, outDiveBlades) {
   // Mirror via signed X directly (keeps strictly positive unit bone/group scale & clean normals!)
+  // Sharp swept-back predatory hornet blade contours with needle wingtips & crisp insect anal notch (zero rounded circles!)
   const rawContour = isUpper
-    ? [[0, 0.02], [0.24, 0.24], [0.64, 0.42], [1.02, 0.44], [1.22, 0.26], [1.14, 0.04], [0.84, -0.10], [0.42, -0.14], [0.12, -0.08]]
-    : [[0, 0.0], [0.22, 0.06], [0.60, -0.02], [0.88, -0.16], [0.84, -0.34], [0.56, -0.40], [0.26, -0.26], [0.08, -0.10]];
+    ? [[0, 0.02], [0.34, 0.24], [0.84, 0.44], [1.34, 0.54], [1.14, 0.26], [0.82, 0.05], [0.46, -0.05], [0.24, 0.00], [0.10, -0.08]]
+    : [[0, 0.0], [0.30, 0.06], [0.74, -0.02], [1.00, -0.16], [0.76, -0.30], [0.44, -0.25], [0.18, -0.12]];
   const contour = sgn < 0 ? rawContour.slice().reverse().map(([x, y]) => [-x, y]) : rawContour;
-  const memGeo = createExtrudedGeo(contour, isUpper ? 0.016 : 0.014, 0.003);
+  const memGeo = createExtrudedGeo(contour, isUpper ? 0.015 : 0.013, 0.002);
   const mem = makePartMesh(memGeo, isUpper ? mats.wingCream : mats.goldLight, prefix);
   wingBone.add(mem);
 
-  // 2. Raised Gilded Leading-Edge Costa Spar (defines crisp sweeping insect wing silhouette!)
-  const costaRaw = isUpper
-    ? [[0.0, 0.02, 0.012], [0.32, 0.27, 0.014], [0.76, 0.43, 0.014], [1.18, 0.28, 0.012]]
-    : [[0.0, 0.0, 0.010], [0.30, 0.04, 0.012], [0.68, -0.05, 0.012], [0.87, -0.20, 0.010]];
-  const costaPts = costaRaw.map(([x, y, z]) => new THREE.Vector3(sgn * x, y, z));
-  const costaMesh = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(costaPts), 12, isUpper ? 0.022 : 0.017, 6, false), mats.goldAmber, `${prefix}_COSTA`);
-  wingBone.add(costaMesh);
+  // Helper for crisp straight-segmented bug-wing veins (angular insect venation, never soft circular loops!)
+  const addStraightVein = (x0, y0, x1, y1, radius, mat, name, zOff = 0.0, zScale = 1.65) => {
+    const curve = new THREE.LineCurve3(
+      new THREE.Vector3(sgn * x0, y0, zOff),
+      new THREE.Vector3(sgn * x1, y1, zOff)
+    );
+    const mesh = makePartMesh(new THREE.TubeGeometry(curve, 2, radius, 4, false), mat, name);
+    mesh.scale.set(1, 1, zScale);
+    wingBone.add(mesh);
+    return mesh;
+  };
 
-  // 3. Branching Dark-Gold Structural Bee Wing Veins (both faces so front & back views read razor-detailed!)
-  const veinDefs = isUpper
-    ? [
-        [[0.04, 0.02], [0.46, 0.20], [0.98, 0.24], [1.18, 0.14]],
-        [[0.06, 0.0],  [0.44, 0.08], [0.88, 0.06], [1.10, -0.02]],
-        [[0.08, -0.03],[0.38, -0.04],[0.76, -0.08]],
-        [[0.46, 0.20], [0.70, 0.34], [0.96, 0.38]],
-        [[0.44, 0.08], [0.68, 0.18], [0.96, 0.14]]
-      ]
-    : [
-        [[0.04, 0.0],  [0.36, -0.05], [0.76, -0.18]],
-        [[0.06, -0.04],[0.34, -0.16], [0.68, -0.32]],
-        [[0.36, -0.05],[0.58, -0.12], [0.80, -0.26]]
-      ];
-  for (let v = 0; v < veinDefs.length; v++) {
-    const pts = veinDefs[v].map(([x, y]) => new THREE.Vector3(sgn * x, y, 0.0));
-    const vGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, isUpper ? 0.013 : 0.011, 5, false);
-    const veinMesh = makePartMesh(vGeo, mats.wingVein, `${prefix}_VEIN_${v}`);
-    veinMesh.scale.set(1, 1, 1.55);
-    wingBone.add(veinMesh);
+  // 2. Razor Dark-Chitin Leading-Edge Costa Spar + Subcosta Gold Trim (aggressive hornet blade outline!)
+  const costaSegs = isUpper
+    ? [[[0.0, 0.02], [0.34, 0.24]], [[0.34, 0.24], [0.84, 0.44]], [[0.84, 0.44], [1.34, 0.54]]]
+    : [[[0.0, 0.0], [0.30, 0.06]], [[0.30, 0.06], [0.74, -0.02]], [[0.74, -0.02], [1.00, -0.16]]];
+  for (let i = 0; i < costaSegs.length; i++) {
+    const [[x0, y0], [x1, y1]] = costaSegs[i];
+    addStraightVein(x0, y0, x1, y1, isUpper ? 0.020 : 0.015, mats.obsidian, `${prefix}_COSTA_${i}`, 0.0, 1.45);
+    addStraightVein(x0, y0 - 0.018, x1, y1 - 0.018, isUpper ? 0.010 : 0.008, mats.goldAmber, `${prefix}_SUBCOSTA_${i}`, 0.0, 1.50);
   }
 
-  // 4. Geometric Honeycomb Cross-Cell Struts (stained-glass insect cell lattice!)
-  const cellStruts = isUpper
+  // 3. Prominent Dark-Chitin Pterostigma (unmistakable angular dark node near the outer hornet leading edge!)
+  const stigmaRaw = isUpper
+    ? [[0.72, 0.39], [1.06, 0.48], [1.00, 0.39], [0.68, 0.32]]
+    : [[0.54, 0.01], [0.78, -0.04], [0.72, -0.10], [0.50, -0.05]];
+  const stigmaContour = sgn < 0 ? stigmaRaw.slice().reverse().map(([x, y]) => [-x, y]) : stigmaRaw;
+  const stigmaMesh = makePartMesh(createExtrudedGeo(stigmaContour, 0.030, 0.002), mats.obsidian, `${prefix}_STIGMA`);
+  stigmaMesh.position.z = -0.007;
+  wingBone.add(stigmaMesh);
+
+  // 4. Straight Branching Chitin Radial, Medial, Cubital Veins & Sharp Angular Cross-Veins (true bug-wing lattice!)
+  const veinSegs = isUpper
     ? [
-        [[0.42, 0.28], [0.46, 0.18], [0.43, 0.06]],
-        [[0.70, 0.36], [0.72, 0.21], [0.68, 0.06], [0.60, -0.07]],
-        [[0.96, 0.38], [0.98, 0.23], [0.92, 0.04]]
+        // Radial main trunk -> sharp wingtip apex
+        [[0.04, 0.02], [0.56, 0.27], 0.013],
+        [[0.56, 0.27], [1.00, 0.40], 0.012],
+        [[1.00, 0.40], [1.31, 0.52], 0.010],
+        // Radial sector upper fork
+        [[0.56, 0.27], [0.94, 0.30], 0.011],
+        [[0.94, 0.30], [1.22, 0.38], 0.009],
+        // Medial longitudinal vein
+        [[0.06, 0.00], [0.48, 0.14], 0.012],
+        [[0.48, 0.14], [0.88, 0.19], 0.011],
+        [[0.88, 0.19], [1.14, 0.25], 0.009],
+        // Cubital trailing vein
+        [[0.08, -0.03], [0.44, 0.03], 0.011],
+        [[0.44, 0.03], [0.78, 0.05], 0.010],
+        // Sharp angular insect cross-veins (polygonal wasp cells, zero circles!)
+        [[0.56, 0.27], [0.48, 0.14], 0.0095],
+        [[0.74, 0.34], [0.88, 0.19], 0.0095],
+        [[0.94, 0.30], [0.88, 0.19], 0.0090],
+        [[0.48, 0.14], [0.44, 0.03], 0.0095],
+        [[0.88, 0.19], [0.78, 0.05], 0.0090]
       ]
     : [
-        [[0.34, 0.03], [0.36, -0.06], [0.34, -0.18]],
-        [[0.62, -0.04],[0.60, -0.15], [0.54, -0.29]]
+        // Hindwing radial trunk -> pointed tip
+        [[0.04, 0.00], [0.46, -0.04], 0.011],
+        [[0.46, -0.04], [0.96, -0.16], 0.010],
+        // Medial fork
+        [[0.46, -0.04], [0.76, -0.16], 0.009],
+        // Cubital vein
+        [[0.06, -0.04], [0.42, -0.16], 0.010],
+        [[0.42, -0.16], [0.74, -0.28], 0.009],
+        // Angular cross-vein
+        [[0.46, -0.04], [0.42, -0.16], 0.0085]
       ];
-  for (let c = 0; c < cellStruts.length; c++) {
-    const pts = cellStruts[c].map(([x, y]) => new THREE.Vector3(sgn * x, y, 0.0));
-    const cGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 6, 0.0095, 4, false);
-    const cMesh = makePartMesh(cGeo, mats.wingVein, `${prefix}_CELL_${c}`);
-    cMesh.scale.set(1, 1, 1.6);
-    wingBone.add(cMesh);
+  for (let v = 0; v < veinSegs.length; v++) {
+    const [[x0, y0], [x1, y1], rad] = veinSegs[v];
+    addStraightVein(x0, y0, x1, y1, rad, mats.wingVein, `${prefix}_VEIN_${v}`);
   }
 
-  // 5. Dynamic Spell-Cast Golden Rim Halo (lights up during A01/A04/A05 summons & A03 charge!)
+  // 5. Dynamic Spell-Cast Golden Rim Halo (traces razor apex during A01/A04/A05 summons & A03 charge!)
   const spellRaw = isUpper
-    ? [[0.55, 0.41, 0.014], [1.04, 0.44, 0.014], [1.23, 0.25, 0.014], [1.02, -0.04, 0.014]]
-    : [[0.45, -0.02, 0.012], [0.88, -0.17, 0.012], [0.80, -0.35, 0.012]];
+    ? [[0.46, 0.29, 0.014], [0.86, 0.45, 0.014], [1.35, 0.55, 0.014], [1.14, 0.26, 0.014]]
+    : [[0.36, 0.05, 0.012], [0.76, -0.02, 0.012], [1.01, -0.16, 0.012], [0.76, -0.30, 0.012]];
   const spellPts = spellRaw.map(([x, y, z]) => new THREE.Vector3(sgn * x, y, z));
-  const spellRim = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spellPts), 10, isUpper ? 0.026 : 0.020, 5, false), mats.wingGlow, `${prefix}_SPELL_GLOW`);
+  const spellRim = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spellPts), 10, isUpper ? 0.024 : 0.018, 5, false), mats.wingGlow, `${prefix}_SPELL_GLOW`);
   spellRim.visible = false;
   wingBone.add(spellRim);
   outSpellGlows.push(spellRim);
 
-  // 6. Dynamic Dive-Blade Crimson Edge (ignites along leading costa during A02/A06/A07 stinger lunges & OHK!)
-  const diveBlade = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(costaPts), 10, isUpper ? 0.028 : 0.022, 5, false), mats.eyeCrimson, `${prefix}_DIVE_BLADE`);
+  // 6. Dynamic Dive-Blade Crimson Edge (ignites along sharp leading hornet blade during A02/A06/A07 stinger lunges & OHK!)
+  const diveRaw = isUpper
+    ? [[0.04, 0.04, 0.014], [0.36, 0.25, 0.014], [0.85, 0.45, 0.014], [1.35, 0.55, 0.014]]
+    : [[0.04, 0.01, 0.012], [0.32, 0.06, 0.012], [0.75, -0.02, 0.012], [1.01, -0.16, 0.012]];
+  const divePts = diveRaw.map(([x, y, z]) => new THREE.Vector3(sgn * x, y, z));
+  const diveBlade = makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(divePts), 10, isUpper ? 0.026 : 0.020, 5, false), mats.eyeCrimson, `${prefix}_DIVE_BLADE`);
   diveBlade.visible = false;
   wingBone.add(diveBlade);
   outDiveBlades.push(diveBlade);
@@ -2136,64 +2167,82 @@ export function createVespa3DRig() {
   bones.neck.add(makePartMesh(createUpwardLatheGeo([[0, 0.058], [1, 0.050]], 0.10, 8), VESPA_MATS.obsidian, 'VESPA_NECK_CHITIN'));
   buildSculptedHeadParts(bones.head, VESPA_MATS.goldLight, VESPA_MATS.eyeCrimson, 'VESPA', 0.86);
 
-  // Lush Voluminous Golden-Honey Curly Crown Cap sitting cleanly beneath her 3-spire royal crown!
-  const hairCrownCap = makePartMesh(new THREE.SphereGeometry(0.178, 12, 10), VESPA_MATS.hairGold, 'VESPA_HAIR_CROWN_CAP');
-  hairCrownCap.scale.set(1.16, 1.06, 1.18);
-  hairCrownCap.position.set(0, 0.16, -0.035);
+  // Lush Multi-Tone Golden-Honey & Warm-Chestnut Curly Crown Volume framing her royal face!
+  const hairCrownCap = makePartMesh(new THREE.SphereGeometry(0.192, 12, 10), VESPA_MATS.hairGold, 'VESPA_HAIR_CROWN_CAP');
+  hairCrownCap.scale.set(1.22, 1.10, 1.24);
+  hairCrownCap.position.set(0, 0.165, -0.04);
   bones.head.add(hairCrownCap);
 
-  // Fluffy Side Curly Volume Puffs framing both sides of her royal face
+  // Sculpted Crown Curl Puffs for rich wavy silhouette around her forehead and temples
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const bangWave = makePartMesh(new THREE.SphereGeometry(0.095, 8, 6), VESPA_MATS.hairGold, `VESPA_HAIR_BANG_${side}`);
-    bangWave.scale.set(1.08, 1.15, 0.92);
-    bangWave.position.set(sgn * 0.13, 0.21, 0.06);
+    const bangWave = makePartMesh(new THREE.SphereGeometry(0.106, 8, 6), VESPA_MATS.hairSunlit, `VESPA_HAIR_BANG_${side}`);
+    bangWave.scale.set(1.12, 1.18, 0.96);
+    bangWave.position.set(sgn * 0.135, 0.215, 0.068);
     bones.head.add(bangWave);
 
-    // Thick Front-Framing Spiral Corkscrew Ringlets cascading over her shoulders!
+    const templePuff = makePartMesh(new THREE.SphereGeometry(0.098, 8, 6), VESPA_MATS.hairHoney, `VESPA_HAIR_TEMPLE_${side}`);
+    templePuff.scale.set(1.08, 1.14, 1.05);
+    templePuff.position.set(sgn * 0.185, 0.155, -0.01);
+    bones.head.add(templePuff);
+
+    // Rich Double-Layered Front-Framing Spiral Corkscrew Ringlets cascading over her shoulders!
     const frontCurl = makePartMesh(
-      createVespaSpiralCurlGeo(0.46, 0.042, 0.044, 2.8, sgn > 0 ? 0.3 : 1.9, sgn, 18),
-      VESPA_MATS.hairGold, `VESPA_HAIR_CURL_FRONT_${side}`
+      createVespaSpiralCurlGeo(0.50, 0.048, 0.052, 3.1, sgn > 0 ? 0.3 : 1.9, sgn, 20),
+      VESPA_MATS.hairSunlit, `VESPA_HAIR_CURL_FRONT_${side}`
     );
-    frontCurl.position.set(sgn * 0.155, 0.14, 0.055);
-    frontCurl.rotation.set(-0.08, 0, sgn * 0.20);
+    frontCurl.position.set(sgn * 0.16, 0.145, 0.062);
+    frontCurl.rotation.set(-0.08, 0, sgn * 0.22);
     bones.head.add(frontCurl);
 
     const cheekCurl = makePartMesh(
-      createVespaSpiralCurlGeo(0.56, 0.046, 0.052, 3.0, sgn > 0 ? 1.2 : 2.8, sgn, 18),
+      createVespaSpiralCurlGeo(0.60, 0.052, 0.058, 3.3, sgn > 0 ? 1.2 : 2.8, sgn, 20),
       VESPA_MATS.hairHoney, `VESPA_HAIR_CURL_SHOULDER_${side}`
     );
-    cheekCurl.position.set(sgn * 0.19, 0.11, -0.02);
-    cheekCurl.rotation.set(0.08, 0, sgn * 0.28);
+    cheekCurl.position.set(sgn * 0.205, 0.115, -0.015);
+    cheekCurl.rotation.set(0.08, 0, sgn * 0.30);
     bones.head.add(cheekCurl);
+
+    const underCurl = makePartMesh(
+      createVespaSpiralCurlGeo(0.54, 0.046, 0.050, 3.0, sgn > 0 ? 2.1 : 0.7, -sgn, 18),
+      VESPA_MATS.hairChestnut, `VESPA_HAIR_CURL_DEEP_${side}`
+    );
+    underCurl.position.set(sgn * 0.175, 0.08, -0.06);
+    underCurl.rotation.set(0.14, 0, sgn * 0.24);
+    bones.head.add(underCurl);
   }
 
-  // Articulated Thick Back Cascade of Golden-Honey Spiral Curls (`hair_root -> hair_mid -> hair_tip`)!
+  // Articulated Thick 11-Strand Multi-Tone Back Cascade of Golden-Honey Spiral Curls (`hair_root -> hair_mid`)!
   const backCurlSpecs = [
-    { x:  0.00, y: 0.04, z: -0.04, len: 0.68, r: 0.056, coil: 0.058, turns: 3.1, ph: 0.2, sgn:  1, mat: VESPA_MATS.hairGold },
-    { x:  0.09, y: 0.03, z: -0.03, len: 0.66, r: 0.052, coil: 0.054, turns: 3.0, ph: 1.4, sgn:  1, mat: VESPA_MATS.hairHoney },
-    { x: -0.09, y: 0.03, z: -0.03, len: 0.66, r: 0.052, coil: 0.054, turns: 3.0, ph: 2.6, sgn: -1, mat: VESPA_MATS.hairHoney },
-    { x:  0.17, y: 0.01, z: -0.01, len: 0.60, r: 0.048, coil: 0.052, turns: 2.9, ph: 0.9, sgn:  1, mat: VESPA_MATS.hairGold },
-    { x: -0.17, y: 0.01, z: -0.01, len: 0.60, r: 0.048, coil: 0.052, turns: 2.9, ph: 3.1, sgn: -1, mat: VESPA_MATS.hairGold },
-    { x:  0.23, y: -0.02, z: 0.01, len: 0.52, r: 0.044, coil: 0.048, turns: 2.7, ph: 2.1, sgn:  1, mat: VESPA_MATS.hairHoney },
-    { x: -0.23, y: -0.02, z: 0.01, len: 0.52, r: 0.044, coil: 0.048, turns: 2.7, ph: 4.0, sgn: -1, mat: VESPA_MATS.hairHoney }
+    { x:  0.00, y: 0.05, z: -0.05, len: 0.76, r: 0.062, coil: 0.066, turns: 3.4, ph: 0.2, sgn:  1, mat: VESPA_MATS.hairSunlit },
+    { x:  0.08, y: 0.04, z: -0.04, len: 0.74, r: 0.058, coil: 0.062, turns: 3.3, ph: 1.4, sgn:  1, mat: VESPA_MATS.hairGold },
+    { x: -0.08, y: 0.04, z: -0.04, len: 0.74, r: 0.058, coil: 0.062, turns: 3.3, ph: 2.6, sgn: -1, mat: VESPA_MATS.hairGold },
+    { x:  0.15, y: 0.02, z: -0.02, len: 0.68, r: 0.054, coil: 0.058, turns: 3.1, ph: 0.9, sgn:  1, mat: VESPA_MATS.hairHoney },
+    { x: -0.15, y: 0.02, z: -0.02, len: 0.68, r: 0.054, coil: 0.058, turns: 3.1, ph: 3.1, sgn: -1, mat: VESPA_MATS.hairHoney },
+    { x:  0.22, y: 0.00, z:  0.00, len: 0.62, r: 0.050, coil: 0.054, turns: 3.0, ph: 2.1, sgn:  1, mat: VESPA_MATS.hairSunlit },
+    { x: -0.22, y: 0.00, z:  0.00, len: 0.62, r: 0.050, coil: 0.054, turns: 3.0, ph: 4.0, sgn: -1, mat: VESPA_MATS.hairSunlit },
+    { x:  0.28, y: -0.03, z: 0.02, len: 0.54, r: 0.046, coil: 0.050, turns: 2.8, ph: 0.5, sgn:  1, mat: VESPA_MATS.hairChestnut },
+    { x: -0.28, y: -0.03, z: 0.02, len: 0.54, r: 0.046, coil: 0.050, turns: 2.8, ph: 2.9, sgn: -1, mat: VESPA_MATS.hairChestnut },
+    { x:  0.05, y: 0.01, z: -0.09, len: 0.72, r: 0.054, coil: 0.058, turns: 3.2, ph: 3.7, sgn: -1, mat: VESPA_MATS.hairChestnut },
+    { x: -0.05, y: 0.01, z: -0.09, len: 0.72, r: 0.054, coil: 0.058, turns: 3.2, ph: 1.8, sgn:  1, mat: VESPA_MATS.hairChestnut }
   ];
   for (let i = 0; i < backCurlSpecs.length; i++) {
     const c = backCurlSpecs[i];
     const curl = makePartMesh(
-      createVespaSpiralCurlGeo(c.len, c.r, c.coil, c.turns, c.ph, c.sgn, 18),
+      createVespaSpiralCurlGeo(c.len, c.r, c.coil, c.turns, c.ph, c.sgn, 20),
       c.mat, `VESPA_HAIR_CASCADE_${i}`
     );
     curl.position.set(c.x, c.y, c.z);
     curl.rotation.set(0.18, 0, c.sgn * Math.abs(c.x) * 0.72);
     bones.hair_root.add(curl);
   }
-  // Lower cascading spiral ringlets on hair_mid & hair_tip for dynamic spell-billow & dash flow!
-  for (let i = -1; i <= 1; i++) {
+  // Rich 5-strand lower bouncing ringlets on hair_mid for dynamic spell-billow & dash flow!
+  for (let i = -2; i <= 2; i++) {
+    const midMat = Math.abs(i) === 0 ? VESPA_MATS.hairSunlit : (Math.abs(i) === 1 ? VESPA_MATS.hairGold : VESPA_MATS.hairChestnut);
     const midCurl = makePartMesh(
-      createVespaSpiralCurlGeo(0.36, 0.044, 0.048, 2.2, i * 1.3 + 0.6, i >= 0 ? 1 : -1, 14),
-      i === 0 ? VESPA_MATS.hairGold : VESPA_MATS.hairHoney, `VESPA_HAIR_MID_CURL_${i + 1}`
+      createVespaSpiralCurlGeo(0.42 - Math.abs(i) * 0.03, 0.048, 0.054, 2.5, i * 1.15 + 0.6, i >= 0 ? 1 : -1, 16),
+      midMat, `VESPA_HAIR_MID_CURL_${i + 2}`
     );
-    midCurl.position.set(i * 0.12, -0.02, -0.04);
+    midCurl.position.set(i * 0.10, -0.02, -0.045);
     bones.hair_mid.add(midCurl);
   }
 
@@ -2214,52 +2263,78 @@ export function createVespa3DRig() {
   crownApex.position.set(0, 0.37, 0.03);
   bones.head.add(crownApex);
 
-  // 4. FOUR ORNATE VEINED HONEYCOMB BEE WINGS (with Dynamic Spell-Glow & Crimson Dive-Blade Overlays!)
+  // 4. FOUR SWEPT-BACK PREDATORY HORNET BLADE WINGS (Branching Chitin Veins + Dark Stigma + Reactive Spell/Dive Overlays!)
   const wingSpellGlows = [];
   const wingDiveBlades = [];
 
   const wing_UL = addBone('wing_UL', bones.chest, 0.14, 0.23, -0.14);
   buildDetailedVespaWing(wing_UL, 'VESPA_WING_UPPER_L', true, 1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
-  wing_UL.rotation.set(0.14, 0.44, 0.20);
+  wing_UL.rotation.set(0.18, 0.58, 0.28);
 
   const wing_UR = addBone('wing_UR', bones.chest, -0.14, 0.23, -0.14);
   buildDetailedVespaWing(wing_UR, 'VESPA_WING_UPPER_R', true, -1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
-  wing_UR.rotation.set(0.14, -0.44, -0.20);
+  wing_UR.rotation.set(0.18, -0.58, -0.28);
 
   const wing_LL = addBone('wing_LL', bones.chest, 0.13, 0.11, -0.15);
   buildDetailedVespaWing(wing_LL, 'VESPA_WING_LOWER_L', false, 1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
-  wing_LL.rotation.set(0.10, 0.38, -0.12);
+  wing_LL.rotation.set(0.12, 0.50, -0.18);
 
   const wing_LR = addBone('wing_LR', bones.chest, -0.13, 0.11, -0.15);
   buildDetailedVespaWing(wing_LR, 'VESPA_WING_LOWER_R', false, -1, VESPA_MATS, wingSpellGlows, wingDiveBlades);
-  wing_LR.rotation.set(0.10, -0.38, 0.12);
+  wing_LR.rotation.set(0.12, -0.50, 0.18);
 
   rig.wingSpellGlows = wingSpellGlows;
   rig.wingDiveBlades = wingDiveBlades;
 
-  // 5. BOLDLY BANDED 6-SEGMENT GOLD & OBSIDIAN 3D CURVED WASP ABDOMEN + RETRACTABLE CRIMSON STINGER
-  const abdomen = addBone('abdomen', bones.pelvis, 0, 0.04, -0.10);
+  // 5. SCULPTED ROYAL QUEEN BEE ABDOMEN — Full Front Width Preserved (1.18), Rear/Back Depth Trimmed -15%!
+  const abdomen = addBone('abdomen', bones.pelvis, 0, 0.03, -0.11);
   const segSpecs = [
-    { y: -0.06, z: -0.10, r: 0.19, mat: VESPA_MATS.goldLight, id: 'VESPA_ABD_SEG_1' },
-    { y: -0.20, z: -0.24, r: 0.25, mat: VESPA_MATS.obsidian,  id: 'VESPA_ABD_SEG_2' },
-    { y: -0.36, z: -0.32, r: 0.24, mat: VESPA_MATS.goldAmber, id: 'VESPA_ABD_SEG_3' },
-    { y: -0.52, z: -0.32, r: 0.20, mat: VESPA_MATS.obsidian,  id: 'VESPA_ABD_SEG_4' },
-    { y: -0.66, z: -0.24, r: 0.15, mat: VESPA_MATS.goldLight, id: 'VESPA_ABD_SEG_5' },
-    { y: -0.77, z: -0.14, r: 0.10, mat: VESPA_MATS.obsidian,  id: 'VESPA_ABD_SEG_6' }
+    { y: -0.08, z: -0.12, r: 0.25, mat: VESPA_MATS.goldLight, id: 'VESPA_ABD_SEG_1' },
+    { y: -0.25, z: -0.27, r: 0.35, mat: VESPA_MATS.obsidian,  id: 'VESPA_ABD_SEG_2' },
+    { y: -0.46, z: -0.37, r: 0.36, mat: VESPA_MATS.goldAmber, id: 'VESPA_ABD_SEG_3' },
+    { y: -0.66, z: -0.37, r: 0.30, mat: VESPA_MATS.obsidian,  id: 'VESPA_ABD_SEG_4' },
+    { y: -0.83, z: -0.29, r: 0.22, mat: VESPA_MATS.goldLight, id: 'VESPA_ABD_SEG_5' },
+    { y: -0.96, z: -0.17, r: 0.14, mat: VESPA_MATS.obsidian,  id: 'VESPA_ABD_SEG_6' }
   ];
   for (const s of segSpecs) {
-    const seg = makePartMesh(new THREE.SphereGeometry(s.r, 12, 8), s.mat, s.id);
-    seg.scale.set(1.04, 0.72, 1.24);
+    const seg = makePartMesh(new THREE.SphereGeometry(s.r, 14, 10), s.mat, s.id);
+    // Keep front X-width (1.18) untouched; trim rear Z-depth -15% (1.38 -> 1.17) for a sleeker back profile!
+    seg.scale.set(1.18, 0.84, 1.17);
     seg.position.set(0, s.y, s.z);
     abdomen.add(seg);
   }
+  // Ornate gilded queen-hive band ridges trimmed -15% on rear projection while preserving front width!
+  for (const [ry, rz, rr, idx] of [[-0.25, -0.27, 0.37, 0], [-0.46, -0.37, 0.38, 1], [-0.66, -0.37, 0.32, 2]]) {
+    const ridge = makePartMesh(new THREE.TorusGeometry(rr, 0.024, 6, 16), VESPA_MATS.goldLight, `VESPA_ABD_RIDGE_${idx}`);
+    ridge.rotation.x = Math.PI * 0.42;
+    ridge.scale.set(1.16, 1.05, 1.0);
+    ridge.position.set(0, ry, rz);
+    abdomen.add(ridge);
+  }
 
-  const stinger = addBone('stinger', abdomen, 0, -0.84, -0.08);
-  const stingerGeo = new THREE.ConeGeometry(0.050, 0.46, 6);
+  const stinger = addBone('stinger', abdomen, 0, -1.04, -0.10);
+  const stingerGeo = new THREE.ConeGeometry(0.056, 0.50, 6);
   stingerGeo.rotateX(Math.PI * 0.74);
   const stingerMesh = makePartMesh(stingerGeo, VESPA_MATS.stingerRed, 'VESPA_ROYAL_STINGER');
-  stingerMesh.position.set(0, -0.08, 0.14);
+  stingerMesh.position.set(0, -0.08, 0.15);
   stinger.add(stingerMesh);
+
+  // Sleek Muted Dusty-Crimson OHK Stinger Lance (visible ONLY on A07; non-emissive metallic finish so it bakes cleanly in KIZUNA ASCII style!)
+  const ohkLanceGroup = new THREE.Group();
+  ohkLanceGroup.name = 'VESPA_OHK_LANCE_GROUP';
+  const ohkOuterGeo = new THREE.ConeGeometry(0.070, 0.96, 6);
+  ohkOuterGeo.rotateX(Math.PI * 0.74);
+  const ohkOuter = makePartMesh(ohkOuterGeo, VESPA_MATS.lanceCrimson, 'VESPA_OHK_CRIMSON_LANCE');
+  ohkOuter.position.set(0, -0.18, 0.30);
+  ohkLanceGroup.add(ohkOuter);
+  const ohkCoreGeo = new THREE.ConeGeometry(0.032, 1.02, 5);
+  ohkCoreGeo.rotateX(Math.PI * 0.74);
+  const ohkCore = makePartMesh(ohkCoreGeo, VESPA_MATS.lanceCrimson, 'VESPA_OHK_LANCE_CORE');
+  ohkCore.position.set(0, -0.19, 0.32);
+  ohkLanceGroup.add(ohkCore);
+  ohkLanceGroup.visible = false;
+  stinger.add(ohkLanceGroup);
+  rig.ohkLanceGroup = ohkLanceGroup;
 
   // 6. SLENDER GOLDEN CHITIN ARMS & HOVERING INSECTOID LEGS
   const cArmUp = [[0, 0.054], [0.5, 0.048], [1, 0.040]];
@@ -2285,9 +2360,9 @@ export function createVespa3DRig() {
   addSocket('STINGER_TIP', stinger, 0, -0.22, 0.30);
   addSocket('COMMAND_CLAW', bones.hand_R, 0, -0.10, 0.11);
   addSocket('CROWN_APEX', bones.head, 0, 0.48, 0.03);
-  addSocket('ABDOMEN_SAC', abdomen, 0, -0.38, -0.28);
-  addSocket('WING_TIP_L', wing_UL, 1.18, 0.26, 0.01);
-  addSocket('WING_TIP_R', wing_UR, -1.18, 0.26, 0.01);
+  addSocket('ABDOMEN_SAC', abdomen, 0, -0.38, -0.24);
+  addSocket('WING_TIP_L', wing_UL, 1.34, 0.54, 0.01);
+  addSocket('WING_TIP_R', wing_UR, -1.34, 0.54, 0.01);
 
   // Regal Hovering Wasp Monarch Stance
   bones.pelvis.position.y = 1.12;
@@ -2307,130 +2382,159 @@ export function createVespa3DRig() {
 export function applyVespaAttackPose3D(rig, atkId, fi) {
   const f = Math.max(0, Math.min(15, Math.round(fi)));
   const buzz = Math.sin(f * 2.1) * 0.28;
-  const setWingOverlays = (spellOn, diveOn) => {
+  const isOhkAtk = atkId === 'A07';
+  const windupEnd = isOhkAtk ? 8 : 5;
+  const preBeatAmp = (f >= 1 && f <= windupEnd) ? Math.min(1, f / 2) : 0;
+  const preAlt = (f % 2 === 0 ? 1 : -1) * preBeatAmp;
+  const rapidFlap = preAlt * 0.62 + Math.sin(f * 3.05) * 0.22 * preBeatAmp;
+  const rapidLift = preAlt * 0.26;
+  const rapidPitch = -preAlt * 0.14;
+  const setWingOverlays = (spellOn, diveOn, ohkLanceScale = 0) => {
     if (Array.isArray(rig.wingSpellGlows)) rig.wingSpellGlows.forEach((m) => { m.visible = spellOn; });
     if (Array.isArray(rig.wingDiveBlades)) rig.wingDiveBlades.forEach((m) => { m.visible = diveOn; });
+    if (rig.ohkLanceGroup) {
+      rig.ohkLanceGroup.visible = ohkLanceScale > 0.05;
+      const sc = Math.max(0.05, ohkLanceScale || 1.0);
+      rig.ohkLanceGroup.scale.set(sc, sc, sc);
+    }
   };
-  setWingOverlays(false, false);
+  setWingOverlays(false, false, 0);
 
   let p = {};
   if (atkId === 'A01') {
-    // A01 Slinky Helix Hornets (SPELL SUMMON): Wings flare HIGH & WIDE in a glowing monarch halo humming rapidly!
+    // A01 Loop-de-Loop Triangle Bees: Wings beat rapidly in windup (F01-F05) before launching 3 hornet triangle formation!
     const cmd = [0, 0.35, 0.72, 0.96, 1.0, 0.95, 0.88, 0.78, 0.60, 0.40, 0.22, 0.08, 0, 0, 0, 0][f];
-    setWingOverlays(f >= 2 && f <= 11, false);
+    setWingOverlays(f >= 1 && f <= 11, false, 0);
     p = {
-      liftY: cmd * 0.16,
+      liftY: cmd * 0.16 + Math.abs(rapidLift) * 0.10,
       spinePitch: -cmd * 0.20,
       armRFwd: cmd * 1.48, armROut: cmd * 0.50,
       armLFwd: cmd * 0.68, armLOut: cmd * 0.56,
-      wingFlap: buzz * 1.15 + cmd * 0.36,
-      wingLift: cmd * 0.44 + Math.sin(f * 1.6) * 0.08 * cmd,
-      wingPitch: -cmd * 0.20,
+      wingFlap: rapidFlap + buzz * 1.15 + cmd * 0.36,
+      wingLift: cmd * 0.44 + rapidLift + Math.sin(f * 1.6) * 0.08 * cmd,
+      wingPitch: -cmd * 0.20 + rapidPitch,
       hairFlow: -cmd * 0.45,
-      abdomenCurl: -cmd * 0.18
+      abdomenCurl: -cmd * 0.28
     };
   } else if (atkId === 'A02') {
-    // A02 Barbed Stinger Lunge (PHYSICAL DASH): Coil wings wide -> SWEEP WINGS RAZOR-BACK INTO DIVE BLADES!
+    // A02 Barbed Stinger Lunge: Rapid pre-attack wing-beats (F01-F05) -> aligned forward-low stinger lunge toward target!
     const w = [0, 0.35, 0.72, 0.95, 1.0, 0.88, -0.94, -1.0, -0.92, -0.72, -0.45, -0.22, -0.06, 0, 0, 0][f];
     const c = Math.max(0, w), s = Math.max(0, -w);
-    setWingOverlays(c > 0.45, s > 0.35);
+    setWingOverlays(f >= 1 && f <= 5, s > 0.35, 0);
     p = {
       lungeZ: -c * 0.22 + s * 0.48,
-      liftY: c * 0.16 - s * 0.08,
-      spinePitch: -c * 0.24 + s * 0.52,
-      armRFwd: -c * 0.25 + s * 0.88, armROut: s * 0.48,
-      armLFwd: -c * 0.25 + s * 0.88, armLOut: s * 0.48,
-      wingFlap: c * 0.42 - s * 0.74 + buzz * 0.35,
-      wingLift: c * 0.38 - s * 0.30,
-      wingPitch: -c * 0.16 + s * 0.44,
-      hairFlow: s * 0.95 - c * 0.30,
-      abdomenCurl: -c * 0.32 + s * 0.90,
-      stingerThrust: s * 0.38, stingerPitch: s * 0.44
+      liftY: c * 0.16 - s * 0.06 + Math.abs(rapidLift) * 0.08,
+      pelvisPitch: -s * 0.14,
+      spinePitch: -c * 0.22 + s * 0.22,
+      armRFwd: -c * 0.25 + s * 0.64, armROut: s * 0.48,
+      armLFwd: -c * 0.25 + s * 0.64, armLOut: s * 0.48,
+      wingFlap: c * 0.42 - s * 0.74 + rapidFlap + buzz * 0.35,
+      wingLift: c * 0.38 - s * 0.30 + rapidLift,
+      wingPitch: -c * 0.16 + s * 0.44 + rapidPitch,
+      hairFlow: s * 0.85 - c * 0.30,
+      // Calibrated abdomenCurl (-0.74) keeps stinger pointing straight at target corridor level instead of rising above chest!
+      abdomenCurl: c * 0.34 - s * 0.74,
+      stingerThrust: s * 0.42, stingerPitch: s * 0.10
     };
   } else if (atkId === 'A03') {
-    // A03 Linear Barbed Stinger Shot: Flare wings wide to compress chitin hover -> sharp back-kick recoil on fire!
+    // A03 Linear Barbed Stinger Shot: Rapid pre-attack wing-beats -> abdomen aligned toward target sniper rail & fire!
     const snap = [0, 0.30, 0.68, 0.96, 1.0, 0.80, -0.92, -1.0, -0.82, -0.52, -0.24, -0.08, 0, 0, 0, 0][f];
     const c = Math.max(0, snap), s = Math.max(0, -snap);
-    setWingOverlays(f >= 2 && f <= 9, s > 0.5);
+    setWingOverlays(f >= 1 && f <= 9, s > 0.5, 0);
     p = {
       lungeZ: -c * 0.14 + s * 0.24,
-      spinePitch: -c * 0.28 + s * 0.34,
+      liftY: c * 0.08 + Math.abs(rapidLift) * 0.08,
+      pelvisPitch: -s * 0.12,
+      spinePitch: -c * 0.24 + s * 0.16,
       armRFwd: c * 0.42 - s * 0.30, armROut: 0.45 + c * 0.28,
       armLFwd: c * 0.42 - s * 0.30, armLOut: 0.45 + c * 0.28,
-      wingFlap: c * 0.44 - s * 0.62 + buzz * 0.4,
-      wingLift: c * 0.34 - s * 0.22,
-      wingPitch: -c * 0.15 + s * 0.30,
+      wingFlap: c * 0.44 - s * 0.62 + rapidFlap + buzz * 0.4,
+      wingLift: c * 0.34 - s * 0.22 + rapidLift,
+      wingPitch: -c * 0.15 + s * 0.30 + rapidPitch,
       hairFlow: s * 0.68 - c * 0.25,
-      abdomenCurl: -c * 0.42 + s * 0.95,
-      stingerThrust: s * 0.30
+      abdomenCurl: c * 0.38 - s * 0.72,
+      stingerThrust: s * 0.34, stingerPitch: s * 0.10
     };
   } else if (atkId === 'A04') {
-    // A04 3 Side-Turret Hornets (ROYAL SUMMON): Towering wide monarch halo spread with shimmering golden veins!
+    // A04 3 Side-Turret Hornets (ROYAL SUMMON): Fast pre-attack wing-beats -> wide monarch halo spread!
     const fl = [0, 0.35, 0.72, 0.96, 1.0, 1.0, 0.95, 0.85, 0.68, 0.45, 0.24, 0.08, 0, 0, 0, 0][f];
-    setWingOverlays(f >= 2 && f <= 12, false);
+    setWingOverlays(f >= 1 && f <= 12, false, 0);
     p = {
-      liftY: fl * 0.20,
+      liftY: fl * 0.20 + Math.abs(rapidLift) * 0.08,
       spinePitch: -fl * 0.16,
       armRFwd: fl * 0.48, armROut: fl * 1.18,
       armLFwd: fl * 0.48, armLOut: fl * 1.18,
-      wingFlap: buzz * 0.80 + fl * 0.44,
-      wingLift: fl * 0.54 + Math.cos(f * 1.5) * 0.08 * fl,
-      wingPitch: -fl * 0.24,
+      wingFlap: rapidFlap + buzz * 0.80 + fl * 0.44,
+      wingLift: fl * 0.54 + rapidLift + Math.cos(f * 1.5) * 0.08 * fl,
+      wingPitch: -fl * 0.24 + rapidPitch,
       hairFlow: -fl * 0.55,
-      abdomenCurl: fl * 0.22
+      abdomenCurl: -fl * 0.22
     };
   } else if (atkId === 'A05') {
-    // A05 Worker Bee Sync Volley (HYBRID COMMAND): Rhythmic synchronized monarch wing-beats driving volley!
+    // A05 Interactive 1-HP Swarm Summon: Rapid windup wing-beats -> rhythmic swarm summon pulses!
     const active = (f >= 1 && f <= 13) ? 1 : 0;
     const sync = Math.sin((f - 1) * 0.85) * active;
-    setWingOverlays(f >= 2 && f <= 12, sync > 0.55);
+    setWingOverlays(f >= 1 && f <= 12, false, 0);
     p = {
-      lungeZ: Math.max(0, sync) * 0.24,
-      liftY: sync * 0.14 + active * 0.06,
-      spinePitch: Math.max(0, sync) * 0.30,
-      armRFwd: 0.68 + sync * 0.58, armROut: 0.32 + Math.abs(sync) * 0.28,
-      armLFwd: 0.68 + sync * 0.58, armLOut: 0.32 + Math.abs(sync) * 0.28,
-      wingFlap: sync * 0.56 + buzz * 0.7,
-      wingLift: active * 0.34 + sync * 0.24,
-      wingPitch: sync * 0.26,
-      hairFlow: sync * 0.55,
-      abdomenCurl: 0.45 + sync * 0.42
+      lungeZ: Math.max(0, sync) * 0.18,
+      liftY: sync * 0.16 + active * 0.10 + Math.abs(rapidLift) * 0.08,
+      spinePitch: -active * 0.14 + Math.max(0, sync) * 0.16,
+      armRFwd: 0.78 + sync * 0.52, armROut: 0.48 + Math.abs(sync) * 0.32,
+      armLFwd: 0.78 + sync * 0.52, armLOut: 0.48 + Math.abs(sync) * 0.32,
+      wingFlap: rapidFlap + sync * 0.56 + buzz * 0.85,
+      wingLift: active * 0.40 + rapidLift + sync * 0.24,
+      wingPitch: -active * 0.16 + rapidPitch + sync * 0.18,
+      hairFlow: -active * 0.36 + sync * 0.32,
+      abdomenCurl: -0.35 - Math.max(0, sync) * 0.30
     };
   } else if (atkId === 'A06') {
-    // A06 Triple Stinger Dash Lunge: Snap wings wide between thrusts -> sweep razor-back on every single dash!
-    const isDash = (f >= 2 && f <= 4) || (f >= 6 && f <= 8) || (f >= 10 && f <= 12);
-    const dart = isDash ? 1.0 : -0.45;
-    setWingOverlays(!isDash && f >= 1 && f <= 13, isDash);
+    // A06 Triple Stinger Dash Lunge: Rapid recoil/windup wing-beats + 3 forward stinger-first thrusts aligned cleanly to corridor!
+    const thrust = [0, -0.38, 0.76, 1.0, 0.72, -0.36, 0.82, 1.0, 0.74, -0.34, 0.88, 1.0, 0.84, 0.40, 0.14, 0][f];
+    const stab = Math.max(0, thrust);
+    const recoil = Math.max(0, -thrust);
+    const isDash = stab > 0.45;
+    setWingOverlays(!isDash && f >= 1 && f <= 13, isDash, 0);
     p = {
-      lungeZ: dart * 0.44,
-      liftY: isDash ? -0.05 : 0.14,
-      spinePitch: dart * 0.48,
-      armRFwd: dart * 0.88, armROut: 0.55,
-      armLFwd: dart * 0.88, armLOut: 0.55,
-      wingFlap: isDash ? (-0.76 + buzz * 0.25) : (0.42 + buzz * 0.5),
-      wingLift: isDash ? -0.30 : 0.40,
-      wingPitch: isDash ? 0.46 : -0.18,
-      hairFlow: isDash ? 0.92 : -0.32,
-      abdomenCurl: dart * 0.88,
-      stingerThrust: Math.max(0, dart) * 0.34
+      lungeZ: -recoil * 0.22 + stab * 0.44,
+      liftY: recoil * 0.14 - stab * 0.04 + Math.abs(rapidLift) * 0.06,
+      pelvisPitch: -stab * 0.15,
+      spinePitch: -recoil * 0.20 + stab * 0.16,
+      armRFwd: -recoil * 0.22 + stab * 0.54, armROut: 0.44 + recoil * 0.32,
+      armLFwd: -recoil * 0.22 + stab * 0.54, armLOut: 0.44 + recoil * 0.32,
+      wingFlap: (isDash ? (-0.78 + buzz * 0.20) : (0.46 + buzz * 0.45)) + rapidFlap * 0.75,
+      wingLift: (isDash ? -0.30 : 0.42) + rapidLift * 0.75,
+      wingPitch: (isDash ? 0.48 : -0.18) + rapidPitch * 0.75,
+      hairFlow: stab * 0.90 - recoil * 0.32,
+      // Calibrated abdomenCurl (-0.76) aligns stinger straight down the low target corridor on every stab!
+      abdomenCurl: recoil * 0.36 - stab * 0.76,
+      stingerThrust: stab * 0.46,
+      stingerPitch: stab * 0.10
     };
   } else {
-    // A07 Red Royal Stinger Charge (OHK): Towering crimson-gold wing halo on windup -> razor jet-sweep on charge!
-    const coil = [0, 0.25, 0.52, 0.78, 0.94, 1.0, 1.0, 1.0, 0.92, 0.35, 0, 0, 0, 0, 0, 0][f];
-    const chg  = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.72, 1.0, 1.0, 0.85, 0.52, 0.22, 0][f];
-    setWingOverlays(coil > 0.35, f >= 5 && f <= 13);
+    // A07 Red Royal Stinger Charge (OHK): Intense rapid pre-charge wing-beats (F01-F08) -> straight target-aligned crimson lance charge!
+    const lock = [0, 0.48, 0.92, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.55, 0.12, 0, 0, 0, 0, 0][f];
+    const chg  = [0, 0, 0, 0, 0, 0, 0, 0, 0.18, 0.62, 0.94, 1.0, 1.0, 0.86, 0.44, 0][f];
+    const aimHold = Math.min(1, lock + chg);
+    const lanceScale = f >= 2 && f <= 14 ? (0.45 + 0.45 * Math.min(1, (f - 1) / 5) + chg * 0.18) : 0;
+    setWingOverlays(f >= 1 && f <= 8, f >= 5 && f <= 14, lanceScale);
     p = {
-      lungeZ: -coil * 0.24 + chg * 0.58,
-      liftY: coil * 0.24 - chg * 0.10,
-      spinePitch: -coil * 0.32 + chg * 0.64,
-      armRFwd: -coil * 0.32 + chg * 1.18, armROut: coil * 0.76 - chg * 0.26,
-      armLFwd: -coil * 0.32 + chg * 1.18, armLOut: coil * 0.76 - chg * 0.26,
-      wingFlap: coil * 0.44 - chg * 0.84 + buzz * 0.3,
-      wingLift: coil * 0.58 - chg * 0.34,
-      wingPitch: -coil * 0.24 + chg * 0.52,
-      hairFlow: chg * 1.10 - coil * 0.45,
-      abdomenCurl: -coil * 0.42 + chg * 1.05,
-      stingerThrust: chg * 0.48, stingerPitch: chg * 0.50
+      // Smooth continuous forward drive (zero choppy jumps!)
+      lungeZ: -lock * 0.14 + chg * 0.50,
+      liftY: lock * 0.05 - chg * 0.02 + Math.abs(rapidLift) * 0.06,
+      // Gentle pelvis tilt + capped abdomen curl keeps stinger dead-level along target corridor height
+      pelvisPitch: -aimHold * 0.13,
+      spinePitch: -lock * 0.12 + chg * 0.10,
+      headPitch: aimHold * 0.14,
+      armRFwd: -aimHold * 0.38, armROut: 0.54 + lock * 0.22 - chg * 0.18,
+      armLFwd: -aimHold * 0.38, armLOut: 0.54 + lock * 0.22 - chg * 0.18,
+      // Rapid pre-charge buzzing wings (F01-F08) snapping into swept-back delta jet-wings during straight charge!
+      wingFlap: lock * 0.22 - chg * 0.84 + rapidFlap * (1 - chg * 0.8) + buzz * 0.18,
+      wingLift: lock * 0.40 - chg * 0.32 + rapidLift * (1 - chg * 0.8),
+      wingPitch: -lock * 0.12 + chg * 0.52 + rapidPitch * (1 - chg * 0.8),
+      hairFlow: chg * 1.00 - lock * 0.20,
+      abdomenCurl: -aimHold * 0.66,
+      stingerThrust: lock * 0.18 + chg * 0.42,
+      stingerPitch: aimHold * 0.10
     };
   }
   applyAnatomicalPose(rig, p);
@@ -2441,5 +2545,5 @@ export const BATCH1_3D_REGISTRY = {
   ronin:      { createRig: createRonin3DRig,      applyPose: applyRoninAttackPose3D,      camSpec: { target: [0.0, 1.22, 0.0], halfHeight: 1.38, elevationDeg: 13 }, atkTargetY: 1.32, ohkCrimsonFrames: [] },
   brinebeard: { createRig: createBrinebeard3DRig, applyPose: applyBrinebeardAttackPose3D, camSpec: { target: [0.0, 1.21, 0.0], halfHeight: 1.42, elevationDeg: 13 }, atkTargetY: 1.36, ohkCrimsonFrames: [] },
   conductor:  { createRig: createConductor3DRig,  applyPose: applyConductorAttackPose3D,  camSpec: { target: [0.0, 1.20, 0.0], halfHeight: 1.38, elevationDeg: 13 }, atkTargetY: 1.34, ohkCrimsonFrames: [] },
-  vespa:      { createRig: createVespa3DRig,      applyPose: applyVespaAttackPose3D,      camSpec: { target: [0.0, 1.20, 0.0], halfHeight: 1.52, elevationDeg: 14 }, atkTargetY: 1.22, ohkCrimsonFrames: [6, 7, 8, 9, 10, 11, 12] }
+  vespa:      { createRig: createVespa3DRig,      applyPose: applyVespaAttackPose3D,      camSpec: { target: [0.0, 1.16, 0.0], halfHeight: 1.60, elevationDeg: 14 }, atkTargetY: 1.22, ohkCrimsonFrames: [6, 7, 8, 9, 10, 11, 12] }
 };

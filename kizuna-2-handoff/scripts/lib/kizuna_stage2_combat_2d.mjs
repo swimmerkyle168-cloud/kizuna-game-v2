@@ -1,59 +1,283 @@
 /**
- * KIZUNA STAGE-2 17-BOSS COMBAT CHOREOGRAPHER (2D CANVAS + ASCII PROJECTILES & TELEGRAPHS)
+ * KIZUNA STAGE-2 17-BOSS COMBAT CHOREOGRAPHER — PIPELINE v5 (2D CANVAS + 3D-BAKED ASCII PROJECTILES + 1:1 HITBOXES)
  *
  * Pure ES module loaded by KIZUNA_CREATOR_SANDBOX.html for all 17 Stage-2 bosses:
- *   hollowwarden, honeybear, wobble, librarian, gargantua, dreadnot, starweaver,
- *   bananqueen, timeoracle, sugarplum, thorndjinn, leviathan, indie, sora, pip, pop, porkking
+ *   honeybear, wobble, librarian, gargantua, dreadnot, starweaver, bananqueen,
+ *   timeoracle, sugarplum, thorndjinn, leviathan, indie, sora, pip, pop, hollowwarden, porkking
  *
- * Strictly enforces Pipeline v4 Z-Order & Combat Clarity Rules:
- *   - Layer 2 (FLOOR_TELEGRAPH): drawn strictly UNDER boss body (Layer 6) and @ PLAYER (Layer 15)
- *   - Layer 4 (REAR) & Layer 9 (FRONT): thematic ambient aura/companions without cluttering silhouette
- *   - Layer 12 (ACTIVE_PROJECTILES_AND_EFFECTS): authentic Excel projectiles, summons, trails, shadows
- *   - Explicit EXCEL_SLOT_TBD stub handling for Hollow Warden (A01-A07), Pork King (A01-A07), and Indie Jones (A06)
+ * Pipeline v5 Guarantees:
+ *   - ZERO TBD stubs across all 17 Stage-2 bosses (119/119 active attacks!)
+ *   - Unified 1:1 Hitbox Registration (g.registerHitbox) locked to STAGE2_RANGE_SPECS
+ *     with 85% inner hurtbox / 85-100% GRAZE / FAIR_OHK support on both Layer 2 & Layer 12
+ *   - Canon Law 1: Muted ASCII restraint (shadowBlur <= 1.0 on tokens, pure ASCII glyphs + 3D-baked sprites)
+ *   - Strict Z-Order: Layer 2 telegraphs under boss/player, Layer 4/9 ambient depth-sorted, Layer 12 active effects
+ *   - Interactive 1-HP Minion Swat support across Honey Bear bees, Sugar Plum Nutcrackers,
+ *     Indie Snakes, Pip/Pop Mirror Decoys, Hollow Warden Wisps, and Pork King Hoglets
  */
 
 export const STAGE2_BOSS_THEMES = {
-  hollowwarden: { primary: '#94a3b8', glow: '#38bdf8', accent: '#f1f5f9', dark: '#1e293b', stubAll: true },
+  hollowwarden: { primary: '#94a3b8', glow: '#f59e0b', accent: '#f1f5f9', dark: '#1e293b' },
   honeybear:    { primary: '#f59e0b', glow: '#facc15', accent: '#dc2626', dark: '#78350f' },
   wobble:       { primary: '#38bdf8', glow: '#facc15', accent: '#a855f7', dark: '#1e3a5f' },
   librarian:    { primary: '#818cf8', glow: '#38bdf8', accent: '#fef3c7', dark: '#312e81' },
-  gargantua:    { primary: '#94a3b8', glow: '#f97316', accent: '#fde047', dark: '#334155' },
-  dreadnot:     { primary: '#38bdf8', glow: '#ef4444', accent: '#f59e0b', dark: '#1e293b' },
+  gargantua:    { primary: '#c8a484', glow: '#f97316', accent: '#dfc0a3', dark: '#5c4638' },
+  dreadnot:     { primary: '#38bdf8', glow: '#ef4444', accent: '#8c9bae', dark: '#151b22' },
   starweaver:   { primary: '#fde047', glow: '#a855f7', accent: '#ffffff', dark: '#1e1b4b' },
   bananqueen:   { primary: '#eab308', glow: '#facc15', accent: '#fef08a', dark: '#5a1e2e' },
-  timeoracle:   { primary: '#f59e0b', glow: '#38bdf8', accent: '#fef3c7', dark: '#1e1b4b' },
-  sugarplum:    { primary: '#c084fc', glow: '#f5d0fe', accent: '#fbcfe8', dark: '#3b244e' },
-  thorndjinn:   { primary: '#4ade80', glow: '#fde047', accent: '#8fa382', dark: '#1b221c' },
+  timeoracle:   { primary: '#e2a93b', glow: '#fde047', accent: '#7ef3ff', dark: '#1f2533' },
+  sugarplum:    { primary: '#f472b6', glow: '#fde0ff', accent: '#b89fb8', dark: '#331d38' },
+  thorndjinn:   { primary: '#7a9470', glow: '#fef08a', accent: '#4b5944', dark: '#20261f' },
   leviathan:    { primary: '#06b6d4', glow: '#67e8f9', accent: '#be123c', dark: '#0c2834' },
-  indie:        { primary: '#d97706', glow: '#facc15', accent: '#a855f7', dark: '#451a03', stubSet: new Set(['A06']) },
+  indie:        { primary: '#d97706', glow: '#facc15', accent: '#a855f7', dark: '#451a03' },
   sora:         { primary: '#3b82f6', glow: '#facc15', accent: '#ef4444', dark: '#1e1b4b' },
   pip:          { primary: '#fde68a', glow: '#fef08a', accent: '#ffffff', dark: '#78582c' },
   pop:          { primary: '#c084fc', glow: '#9333ea', accent: '#f5d0fe', dark: '#150d1e' },
-  porkking:     { primary: '#ef4444', glow: '#facc15', accent: '#fda4af', dark: '#450a0a', stubAll: true }
+  porkking:     { primary: '#ef4444', glow: '#facc15', accent: '#fda4af', dark: '#450a0a' }
+};
+
+/* ============================================================================
+ * LOCKED 1:1 RANGE & THREAT SPECS (SINGLE SOURCE OF TRUTH WITH PIPELINE v5)
+ * ============================================================================ */
+export const STAGE2_RANGE_SPECS = {
+  honeybear: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 235, halfW: 54 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 460, halfW: 34 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 220, halfW: 48 },
+    A04: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 145, aoeR: 138 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 270, aoeR: 102 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 260, aoeR: 96 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 520, halfW: 26 }
+  },
+  wobble: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 168, halfW: 56 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 142, aoeR: 132 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 390, halfW: 36 },
+    A04: { threat: 'ZONING_AOE',             rangePx: 195, aoeR: 184 },
+    A05: { threat: 'ZONING_AOE',             rangePx: 280, aoeR: 94 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 295, aoeR: 58 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 510, halfW: 30 }
+  },
+  librarian: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 420, halfW: 32 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 255, aoeR: 235 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 265, aoeR: 245 },
+    A04: { threat: 'ZONING_AOE',             rangePx: 300, aoeR: 56 },
+    A05: { threat: 'ZONING_AOE',             rangePx: 220, aoeR: 158 },
+    A06: { threat: 'DODGE_ONLY',             rangePx: 215, halfW: 52 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 500, halfW: 28 }
+  },
+  gargantua: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 440, halfW: 36 },
+    A02: { threat: 'ZONING_AOE',             rangePx: 320, aoeR: 88 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 225, halfW: 48 },
+    A04: { threat: 'DODGE_ONLY',             rangePx: 245, halfW: 44 },
+    A05: { threat: 'DODGE_ONLY',             rangePx: 170, aoeR: 154 },
+    A06: { threat: 'SELF_BUFF',              rangePx: 160, aoeR: 146 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 520, halfW: 32 }
+  },
+  dreadnot: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 430, halfW: 28 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 460, halfW: 46 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 520, halfW: 16 },
+    A04: { threat: 'DODGE_ONLY',             rangePx: 520, halfW: 42 },
+    A05: { threat: 'ZONING_AOE',             rangePx: 320, aoeR: 72 },
+    A06: { threat: 'DODGE_ONLY',             rangePx: 410, halfW: 36 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 240, aoeR: 136 }
+  },
+  starweaver: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 440, halfW: 28 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 360, aoeR: 92 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 480, halfW: 30 },
+    A04: { threat: 'ZONING_AOE',             rangePx: 340, halfW: 22 },
+    A05: { threat: 'ZONING_AOE',             rangePx: 320, halfW: 24 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 240, aoeR: 175 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 265, aoeR: 210 }
+  },
+  bananqueen: {
+    A01: { threat: 'ZONING_AOE',             rangePx: 260, aoeR: 62 },
+    A02: { threat: 'ZONING_AOE',             rangePx: 330, aoeR: 86 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 205, halfW: 52 },
+    A04: { threat: 'SELF_BUFF',              rangePx: 210, halfW: 44 },
+    A05: { threat: 'ZONING_AOE',             rangePx: 310, aoeR: 68 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 320, aoeR: 62 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 480, halfW: 38 }
+  },
+  timeoracle: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 420, halfW: 34 },
+    A02: { threat: 'ZONING_AOE',             rangePx: 235, halfW: 38 },
+    A03: { threat: 'ZONING_AOE',             rangePx: 260, aoeR: 126 },
+    A04: { threat: 'SELF_BUFF',              rangePx: 148, aoeR: 138 },
+    A05: { threat: 'DODGE_ONLY',             rangePx: 235, halfW: 50 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 340, halfW: 36 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 315, aoeR: 295 }
+  },
+  sugarplum: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 420, halfW: 24 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 280, aoeR: 255 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 340, halfW: 44 },
+    A04: { threat: 'DODGE_ONLY',             rangePx: 195, halfW: 48 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 320, halfW: 32 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 225, aoeR: 162 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 490, halfW: 52 }
+  },
+  thorndjinn: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 320, halfW: 38 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 370, halfW: 30 },
+    A03: { threat: 'ZONING_AOE',             rangePx: 300, aoeR: 54 },
+    A04: { threat: 'ZONING_AOE',             rangePx: 245, aoeR: 185 },
+    A05: { threat: 'DODGE_ONLY',             rangePx: 178, aoeR: 168 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 285, aoeR: 108 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 520, halfW: 34 }
+  },
+  leviathan: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 450, halfW: 34 },
+    A02: { threat: 'ZONING_AOE',             rangePx: 295, aoeR: 72 },
+    A03: { threat: 'ZONING_AOE',             rangePx: 225, aoeR: 205 },
+    A04: { threat: 'SELF_BUFF',              rangePx: 168, aoeR: 155 },
+    A05: { threat: 'DODGE_ONLY',             rangePx: 410, halfW: 42 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 280, aoeR: 88 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 260, aoeR: 154 }
+  },
+  indie: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 215, aoeR: 186 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 370, halfW: 26 },
+    A03: { threat: 'ZONING_AOE',             rangePx: 240, aoeR: 112 },
+    A04: { threat: 'ZONING_AOE',             rangePx: 255, aoeR: 76 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 285, aoeR: 88 },
+    A06: { threat: 'DODGE_ONLY',             rangePx: 480, halfW: 50 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 540, halfW: 18 }
+  },
+  sora: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 280, halfW: 44 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 410, halfW: 36 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 420, halfW: 34 },
+    A04: { threat: 'DODGE_ONLY',             rangePx: 195, halfW: 54 },
+    A05: { threat: 'ZONING_AOE',             rangePx: 295, aoeR: 96 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 255, aoeR: 108 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 260, aoeR: 198 }
+  },
+  pip: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 225, aoeR: 150 },
+    A02: { threat: 'DUO_TETHER',             rangePx: 330, halfW: 44 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 225, aoeR: 204 },
+    A04: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 250, aoeR: 72 },
+    A05: { threat: 'DUO_TETHER',             rangePx: 340, halfW: 28 },
+    A06: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 280, aoeR: 92 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 265, aoeR: 222 }
+  },
+  pop: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 235, aoeR: 144 },
+    A02: { threat: 'DUO_TETHER',             rangePx: 285, aoeR: 196 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 215, aoeR: 146 },
+    A04: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 250, aoeR: 72 },
+    A05: { threat: 'DUO_TETHER',             rangePx: 340, halfW: 28 },
+    A06: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 280, aoeR: 92 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 265, aoeR: 222 }
+  },
+  hollowwarden: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 205, halfW: 54 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 420, halfW: 32 },
+    A03: { threat: 'DODGE_ONLY',             rangePx: 195, halfW: 56 },
+    A04: { threat: 'ZONING_AOE',             rangePx: 250, aoeR: 132 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 270, aoeR: 96 },
+    A06: { threat: 'DODGE_ONLY',             rangePx: 340, halfW: 42 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 500, halfW: 36 }
+  },
+  porkking: {
+    A01: { threat: 'DODGE_ONLY',             rangePx: 210, halfW: 58 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 360, halfW: 48 },
+    A03: { threat: 'ZONING_AOE',             rangePx: 280, aoeR: 106 },
+    A04: { threat: 'DODGE_ONLY',             rangePx: 365, halfW: 28 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 275, aoeR: 96 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 235, aoeR: 196 },
+    A07: { threat: 'FAIR_OHK',               rangePx: 490, halfW: 44 }
+  }
 };
 
 export function isStage2BossId(id) {
   return Boolean(id && Object.prototype.hasOwnProperty.call(STAGE2_BOSS_THEMES, id));
 }
 
-export function isStage2StubAttack(bossId, atkId) {
-  const th = STAGE2_BOSS_THEMES[bossId];
-  if (!th) return false;
-  if (th.stubAll) return true;
-  return Boolean(th.stubSet && th.stubSet.has(atkId));
+export function isStage2StubAttack(_bossId, _atkId) {
+  // Pipeline v5: ZERO TBD stubs across all 17 Stage-2 bosses (119/119 active attacks)
+  return false;
+}
+
+export function getStage2RangeSpec(bossId, atkId) {
+  return STAGE2_RANGE_SPECS[bossId]?.[atkId] || { threat: 'DODGE_ONLY', rangePx: 280, halfW: 32, aoeR: 90 };
+}
+
+/**
+ * Computes physical melee dash / bullrush / leap displacement for Stage-2 bosses
+ * (excluding Honey Bear, whose bespoke Sandbox displacement stays untouched).
+ */
+export function getStage2ArenaDisplacement(bossId, atkId, fi, scaleMul = 1, aim = null) {
+  if (!aim || bossId === 'honeybear') return { dx: 0, dy: 0, liftY: 0 };
+  const s = scaleMul || 1;
+  const spec = getStage2RangeSpec(bossId, atkId);
+  const ux = aim.ux || 1;
+  const uy = aim.uy || 0;
+  let fwd = 0;
+  let liftY = 0;
+
+  // High-speed dashes & charges
+  if (
+    (bossId === 'hollowwarden' && atkId === 'A06') ||
+    (bossId === 'porkking' && atkId === 'A02') ||
+    (bossId === 'sora' && atkId === 'A01') ||
+    (bossId === 'pip' && atkId === 'A02')
+  ) {
+    if (fi >= 6 && fi <= 12) {
+      const u = Math.min(1, (fi - 5) / 6);
+      fwd = Math.min(spec.rangePx * 0.55, 165) * s * u;
+    } else if (fi >= 13) {
+      const u = Math.max(0, 1 - (fi - 12) / 3);
+      fwd = Math.min(spec.rangePx * 0.55, 165) * s * u;
+    }
+  } else if (
+    (bossId === 'porkking' && atkId === 'A06') ||
+    (bossId === 'bananqueen' && atkId === 'A05') ||
+    (bossId === 'wobble' && atkId === 'A04')
+  ) {
+    // Leap-and-slam belly quake / meteor jump / seismic smack
+    if (fi >= 4 && fi <= 9) {
+      liftY = Math.sin(((fi - 3) / 6) * Math.PI) * 58 * s;
+    }
+  } else if (
+    (bossId === 'porkking' && atkId === 'A01') ||
+    (bossId === 'hollowwarden' && (atkId === 'A01' || atkId === 'A03')) ||
+    (bossId === 'librarian' && atkId === 'A06') ||
+    (bossId === 'bananqueen' && atkId === 'A03') ||
+    (bossId === 'timeoracle' && atkId === 'A05') ||
+    (bossId === 'sugarplum' && atkId === 'A04') ||
+    (bossId === 'sora' && atkId === 'A04') ||
+    (bossId === 'gargantua' && (atkId === 'A03' || atkId === 'A04'))
+  ) {
+    // Short committed melee lunge step
+    if (fi >= 6 && fi <= 11) {
+      const u = Math.sin(((fi - 5) / 6) * Math.PI);
+      fwd = 54 * s * u;
+    }
+  }
+
+  return { dx: ux * fwd, dy: uy * fwd, liftY };
 }
 
 export function getStage2TickIntervalMs(bossId, atkId, fi) {
-  if (isStage2StubAttack(bossId, atkId)) return 240;
   if (atkId === 'A07') {
     if (fi >= 1 && fi <= 9) return 520; // ~4.7s fair OHK windup telegraph
     if (fi >= 10 && fi <= 13) return 115;
     return 180;
   }
   if (bossId === 'honeybear') {
-    if (atkId === 'A01' && fi >= 6 && fi <= 14) return 145;
+    if (atkId === 'A01' && fi >= 3 && fi <= 13) return 118;
     if (atkId === 'A02' && fi >= 7 && fi <= 15) return 135;
-    if (atkId === 'A03' && fi >= 1 && fi <= 6) return 195;
+    if (atkId === 'A03') {
+      if (fi >= 1 && fi <= 4) return 210;
+      if (fi >= 5 && fi <= 6) return 130;
+      if (fi >= 7 && fi <= 12) return 235;
+      return 185;
+    }
     if ((atkId === 'A04' || atkId === 'A05') && fi >= 1 && fi <= 7) return 210;
     if (atkId === 'A06' && fi >= 3 && fi <= 13) return 210;
   }
@@ -62,6 +286,7 @@ export function getStage2TickIntervalMs(bossId, atkId, fi) {
   if (bossId === 'leviathan' && (atkId === 'A05' || atkId === 'A06') && fi >= 2 && fi <= 12) return 280;
   if (bossId === 'starweaver' && atkId === 'A05' && fi >= 4 && fi <= 13) return 300;
   if (bossId === 'timeoracle' && atkId === 'A06' && fi >= 4 && fi <= 13) return 280;
+  if ((bossId === 'hollowwarden' || bossId === 'porkking') && atkId === 'A05' && fi >= 3 && fi <= 12) return 210;
   if (fi >= 1 && fi <= 6) return 185;
   return 155;
 }
@@ -73,6 +298,18 @@ function getAim(g) {
   const ux = dx / len;
   const uy = dy / len;
   return { dx, dy, len, ux, uy, nx: -uy, ny: ux, ang: Math.atan2(dy, dx) };
+}
+
+function getClampedTarget(ox, oy, aim, maxRangePx, s) {
+  const maxD = maxRangePx * s;
+  const d = Math.min(aim.len, maxD);
+  return { x: ox + aim.ux * d, y: oy + aim.uy * d, dist: d };
+}
+
+function reg(g, shape) {
+  if (g && typeof g.registerHitbox === 'function' && shape) {
+    g.registerHitbox(shape);
+  }
 }
 
 function drawFloorRing(ctx, x, y, r, color, fillAlpha = 0.14, progress = 1, dashed = false) {
@@ -115,13 +352,17 @@ function drawFloorLane(ctx, x0, y0, ang, len, halfW, color, progress = 0.5, isOh
   ctx.restore();
 }
 
+/**
+ * Canon Law 1 — Muted ASCII restraint:
+ * Pure ASCII glyphs with shadowBlur capped <= 1.0px so silhouettes stay razor-crisp.
+ */
 function drawAsciiToken(ctx, x, y, glyph, color, coreColor, sizePx, rot = 0, glowOn = true) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
   if (glowOn) {
     ctx.shadowColor = color;
-    ctx.shadowBlur = Math.max(6, sizePx * 0.55);
+    ctx.shadowBlur = Math.min(1.0, Math.max(0.5, sizePx * 0.05));
   }
   ctx.font = `900 ${Math.round(sizePx)}px "JetBrains Mono", monospace`;
   ctx.textAlign = 'center';
@@ -129,7 +370,7 @@ function drawAsciiToken(ctx, x, y, glyph, color, coreColor, sizePx, rot = 0, glo
   ctx.fillStyle = color;
   ctx.fillText(glyph, 0, 0);
   ctx.shadowBlur = 0;
-  ctx.fillStyle = coreColor || '#ffffff';
+  ctx.fillStyle = coreColor || '#f8fafc';
   ctx.font = `700 ${Math.round(sizePx * 0.62)}px "JetBrains Mono", monospace`;
   ctx.fillText(glyph, 0, 0);
   ctx.restore();
@@ -143,6 +384,18 @@ function drawGroundShadow(ctx, x, y, rx, ry, color = '#020617') {
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+}
+
+function drawSpriteOrAscii(
+  ctx, g, famKey, px, py, rot, cw, ch,
+  fallbackGlyph, color, coreColor, sz, glowOn,
+  stretchX = 1, stretchY = 1, anchorXFrac = 0.5, flipYOnLeft = true
+) {
+  const drew = g.drawProjSprite?.(ctx, famKey, px, py, rot, cw, ch, 1.0, color, stretchX, stretchY, anchorXFrac, flipYOnLeft);
+  if (!drew) {
+    drawAsciiToken(ctx, px, py, fallbackGlyph, color, coreColor, sz, rot, glowOn);
+  }
+  return drew;
 }
 
 function seededRand(seed) {
@@ -179,6 +432,9 @@ function getHoneyDrumCircles(ox, oy, scaleMul, canvasW, canvasH, seed) {
   return circles;
 }
 
+/* ============================================================================
+ * INTERACTIVE 1-HP MINION / DECOY SWAT SYSTEM (HONEY BEES + STAGE-2 MINIONS)
+ * ============================================================================ */
 function spawnHoneyBeeTriangleSwarm(sbState, originX, originY, nowMs, sourceTag) {
   if (!sbState) return null;
   if (!Array.isArray(sbState.honeyBeeSwarms)) sbState.honeyBeeSwarms = [];
@@ -208,8 +464,26 @@ function spawnHoneyBeeTriangleSwarm(sbState, originX, originY, nowMs, sourceTag)
 }
 
 export function swatHoneyBeeAtPoint(sbState, px, py, scaleMul = 1, nowMs = performance.now()) {
-  if (!sbState || !Array.isArray(sbState.honeyBeeSwarms)) return false;
-  const hitR = 26 * (scaleMul || 1);
+  if (!sbState) return false;
+  const hitR = 28 * (scaleMul || 1);
+  // Check generic Stage-2 1-HP minions first if present
+  if (Array.isArray(sbState.stage2Minions) && sbState.stage2Minions.length > 0) {
+    let hitM = null;
+    let bestD = hitR;
+    for (const m of sbState.stage2Minions) {
+      if (!m.alive || m.expiresAt <= nowMs) continue;
+      const d = Math.hypot(px - m.x, py - m.y);
+      if (d <= bestD) { bestD = d; hitM = m; }
+    }
+    if (hitM) {
+      hitM.alive = false;
+      if (!Array.isArray(sbState.honeySwatFX)) sbState.honeySwatFX = [];
+      sbState.honeySwatFX.push({ x: hitM.x, y: hitM.y, createdAt: nowMs, expiresAt: nowMs + 650, label: `SWAT! -1 ${hitM.label || 'MINION'}` });
+      sbState.stage2Minions = sbState.stage2Minions.filter((m) => m.alive && m.expiresAt > nowMs);
+      return true;
+    }
+  }
+  if (!Array.isArray(sbState.honeyBeeSwarms)) return false;
   let hitBee = null;
   let bestDist = hitR;
   for (const sw of sbState.honeyBeeSwarms) {
@@ -232,8 +506,25 @@ export function swatHoneyBeeAtPoint(sbState, px, py, scaleMul = 1, nowMs = perfo
 }
 
 export function swatNearestHoneyBee(sbState, playerX, playerY, scaleMul = 1, nowMs = performance.now()) {
-  if (!sbState || !Array.isArray(sbState.honeyBeeSwarms)) return false;
-  const reachR = 115 * (scaleMul || 1);
+  if (!sbState) return false;
+  const reachR = 120 * (scaleMul || 1);
+  if (Array.isArray(sbState.stage2Minions) && sbState.stage2Minions.length > 0) {
+    let hitM = null;
+    let bestD = reachR;
+    for (const m of sbState.stage2Minions) {
+      if (!m.alive || m.expiresAt <= nowMs) continue;
+      const d = Math.hypot(playerX - m.x, playerY - m.y);
+      if (d <= bestD) { bestD = d; hitM = m; }
+    }
+    if (hitM) {
+      hitM.alive = false;
+      if (!Array.isArray(sbState.honeySwatFX)) sbState.honeySwatFX = [];
+      sbState.honeySwatFX.push({ x: hitM.x, y: hitM.y, createdAt: nowMs, expiresAt: nowMs + 650, label: `SWAT! -1 ${hitM.label || 'MINION'}` });
+      sbState.stage2Minions = sbState.stage2Minions.filter((m) => m.alive && m.expiresAt > nowMs);
+      return true;
+    }
+  }
+  if (!Array.isArray(sbState.honeyBeeSwarms)) return false;
   let hitBee = null;
   let bestDist = reachR;
   for (const sw of sbState.honeyBeeSwarms) {
@@ -253,6 +544,46 @@ export function swatNearestHoneyBee(sbState, playerX, playerY, scaleMul = 1, now
   sbState.honeySwatFX.push({ x: hitBee.x, y: hitBee.y, createdAt: nowMs, expiresAt: nowMs + 650, label: 'SWAT! -1 BEE' });
   sbState.honeyBeeSwarms = sbState.honeyBeeSwarms.filter((sw) => sw.expiresAt > nowMs && sw.bees.some((b) => b.alive));
   return true;
+}
+
+export const swatStage2MinionAtPoint = swatHoneyBeeAtPoint;
+export const swatNearestStage2Minion = swatNearestHoneyBee;
+
+function syncTransientMinions(sbState, bossId, atkId, positions, label) {
+  if (!sbState) return;
+  const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if (!Array.isArray(sbState.stage2Minions)) sbState.stage2Minions = [];
+  const key = `${bossId}_${atkId}_${sbState.honeyBearCastSeed || 0}`;
+  const existing = sbState.stage2Minions.filter((m) => m.castKey === key);
+  if (existing.length === 0) {
+    sbState.stage2Minions = sbState.stage2Minions.filter((m) => m.alive && m.expiresAt > nowMs && m.bossId === bossId);
+    positions.forEach((pos, idx) => {
+      sbState.stage2Minions.push({
+        id: `${key}_${idx}`,
+        castKey: key,
+        bossId,
+        slot: idx,
+        label,
+        alive: true,
+        hp: 1,
+        x: pos.x,
+        y: pos.y,
+        expiresAt: nowMs + 4500
+      });
+    });
+  } else {
+    existing.forEach((m) => {
+      const p = positions[m.slot];
+      if (p && m.alive) { m.x = p.x; m.y = p.y; }
+    });
+  }
+}
+
+function isMinionAlive(sbState, bossId, atkId, slot) {
+  if (!sbState || !Array.isArray(sbState.stage2Minions)) return true;
+  const key = `${bossId}_${atkId}_${sbState.honeyBearCastSeed || 0}`;
+  const found = sbState.stage2Minions.find((m) => m.castKey === key && m.slot === slot);
+  return found ? found.alive : true;
 }
 
 function updateHoneyBearState(atkId, fi, g, sbState) {
@@ -276,16 +607,25 @@ function updateHoneyBearState(atkId, fi, g, sbState) {
   sbState.honeySwatFX = sbState.honeySwatFX.filter((fx) => fx.expiresAt > nowMs);
   sbState.honeyDrumZones = sbState.honeyDrumZones.filter((dz) => dz.expiresAt > nowMs);
 
-  // Attack-specific cast triggers (debounced per castSeed + attack)
-  if (atkId === 'A03' && fi >= 7 && fi <= 11) {
+  if (atkId === 'A03' && fi >= 7 && fi <= 12) {
+    const a03Key = `A03_PUDDLE_${castSeed}`;
+    if (fi === 8 && sbState.lastHoneyA03Key !== a03Key) {
+      sbState.lastHoneyA03Key = a03Key;
+      sbState.honeyPuddles.push({
+        x: ox + aim.ux * 102 * s,
+        y: oy + aim.uy * 102 * s,
+        r: 72 * s,
+        createdAt: nowMs,
+        expiresAt: nowMs + 5000,
+        source: 'A03'
+      });
+    }
     const dx = px - ox;
     const dy = py - oy;
     const dist = Math.hypot(dx, dy);
     const dot = dist > 1 ? ((dx / dist) * aim.ux + (dy / dist) * aim.uy) : 1;
     if (dist <= 168 * s && dot >= 0.42) {
-      if ((sbState.playerHoneyedUntilMs || 0) <= nowMs) {
-        sbState.playerHoneyedTotalDmg = 0;
-      }
+      if ((sbState.playerHoneyedUntilMs || 0) <= nowMs) sbState.playerHoneyedTotalDmg = 0;
       sbState.playerHoneyedUntilMs = nowMs + 2000;
       sbState.playerHoneySlowUntilMs = Math.max(sbState.playerHoneySlowUntilMs || 0, nowMs + 2000);
       sbState.playerHoneyedTotalDmg = 25;
@@ -296,40 +636,37 @@ function updateHoneyBearState(atkId, fi, g, sbState) {
     const key = `A04_${castSeed}`;
     if (sbState.honeyBearLastCastKey !== key) {
       sbState.honeyBearLastCastKey = key;
-      const puddle = {
+      sbState.honeyPuddles.push({
         id: key,
         source: 'A04',
         x: ox,
         y: oy,
-        r: 124 * s,
+        r: 138 * s,
         spawnedAt: nowMs,
         expiresAt: nowMs + 5000,
         swarmCooldownUntil: 0
-      };
-      sbState.honeyPuddles.push(puddle);
+      });
     }
   } else if (atkId === 'A05' && fi >= 10) {
     const key = `A05_${castSeed}`;
     if (sbState.honeyBearLastCastKey !== key) {
       sbState.honeyBearLastCastKey = key;
-      const tx = g.playerX;
-      const ty = g.playerY;
-      const puddle = {
+      const tPos = getClampedTarget(ox, oy, aim, 270, s);
+      sbState.honeyPuddles.push({
         id: key,
         source: 'A05',
-        x: tx,
-        y: ty,
-        r: 84 * s,
+        x: tPos.x,
+        y: tPos.y,
+        r: 102 * s,
         spawnedAt: nowMs,
         expiresAt: nowMs + 5000,
         swarmCooldownUntil: nowMs + 1500
-      };
-      sbState.honeyPuddles.push(puddle);
-      if (Math.hypot(px - tx, py - ty) <= 92 * s) {
+      });
+      if (Math.hypot(px - tPos.x, py - tPos.y) <= 102 * s) {
         sbState.playerHoneySlowUntilMs = Math.max(sbState.playerHoneySlowUntilMs || 0, nowMs + 2200);
         sbState.playerHoneyMsg = 'HONEYED POT HIT! 3 BEES SPAWNED';
         sbState.playerHoneyMsgUntilMs = nowMs + 2200;
-        spawnHoneyBeeTriangleSwarm(sbState, tx + 24 * s, ty - 22 * s, nowMs, 'A05');
+        spawnHoneyBeeTriangleSwarm(sbState, tPos.x + 24 * s, tPos.y - 22 * s, nowMs, 'A05');
       }
     }
   } else if (atkId === 'A06' && fi >= 7) {
@@ -352,7 +689,6 @@ function updateHoneyBearState(atkId, fi, g, sbState) {
     }
   }
 
-  // Persistent puddle walk-in slow + Bee Swarm trigger (consistent between A04 & A05!)
   for (const puddle of sbState.honeyPuddles) {
     const inPuddle = Math.hypot(px - puddle.x, py - puddle.y) <= puddle.r;
     if (inPuddle) {
@@ -364,7 +700,6 @@ function updateHoneyBearState(atkId, fi, g, sbState) {
     }
   }
 
-  // Update interactive 3-bee triangle swarms (slow chase + collision damage + triangle formation)
   for (const sw of sbState.honeyBeeSwarms) {
     const dtSec = Math.min(0.18, Math.max(0.016, (nowMs - (sw.lastTickAt || nowMs)) / 1000));
     sw.lastTickAt = nowMs;
@@ -372,8 +707,7 @@ function updateHoneyBearState(atkId, fi, g, sbState) {
     const dy = (py - 16 * s) - sw.cy;
     const dist = Math.hypot(dx, dy);
     if (dist > 4 * s) {
-      const chaseSpd = 66 * s; // Slow, fair bee chase speed
-      const step = Math.min(dist, chaseSpd * dtSec);
+      const step = Math.min(dist, 66 * s * dtSec);
       sw.cx += (dx / dist) * step;
       sw.cy += (dy / dist) * step;
     }
@@ -385,9 +719,7 @@ function updateHoneyBearState(atkId, fi, g, sbState) {
       const ba = sw.rotPhase + (bee.slot * Math.PI * 2) / 3;
       bee.x = sw.cx + Math.cos(ba) * triR;
       bee.y = sw.cy + Math.sin(ba) * triR * 0.72;
-      if (Math.hypot(px - bee.x, (py - 16 * s) - bee.y) <= 22 * s) {
-        touched = true;
-      }
+      if (Math.hypot(px - bee.x, (py - 16 * s) - bee.y) <= 22 * s) touched = true;
     }
     if (touched && nowMs - (sw.lastStingAt || 0) >= 850) {
       sw.lastStingAt = nowMs;
@@ -398,7 +730,7 @@ function updateHoneyBearState(atkId, fi, g, sbState) {
 }
 
 /* ============================================================================
- * 1. LAYER 2 — FLOOR TELEGRAPHS & AMBIENT FLOOR GLOW (STRICTLY UNDER BOSS/PLAYER)
+ * 1. LAYER 2 — FLOOR TELEGRAPHS & 1:1 TELEGRAPH HITBOX REGISTRATION
  * ============================================================================ */
 export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
   const th = STAGE2_BOSS_THEMES[bossId];
@@ -407,33 +739,34 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
   const ox = g.groundOriginX;
   const oy = g.groundOriginY;
   const aim = getAim(g);
+  const spec = getStage2RangeSpec(bossId, atkId);
   const wProg = Math.min(1, Math.max(0.08, fi / 7));
 
   // Subtle ambient ground aura beneath feet
   ctx.save();
-  const grd = ctx.createRadialGradient(ox, oy, 8 * s, ox, oy, 74 * s);
-  grd.addColorStop(0, `${th.glow}38`);
+  const grd = ctx.createRadialGradient(ox, oy, 8 * s, ox, oy, 72 * s);
+  grd.addColorStop(0, `${th.glow}34`);
   grd.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = grd;
   ctx.beginPath();
-  ctx.ellipse(ox, oy, 76 * s, 38 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(ox, oy, 74 * s, 36 * s, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  if (isStage2StubAttack(bossId, atkId)) {
-    drawFloorRing(ctx, ox, oy, 64 * s, '#64748b', 0.08, 1, true);
-    return;
+  const sbState = opts?.sandboxState || g.sandboxState || null;
+  if (bossId === 'honeybear') {
+    updateHoneyBearState(atkId, fi, g, sbState);
   }
 
   if (fi === 0) return;
 
-  // OHK A07 telegraphs (F01-F09 clear long warning, tailored per boss!)
+  // FAIR OHK A07 TELEGRAPHS (F01-F09 long warning, locked 1:1 to STAGE2_RANGE_SPECS)
   if (atkId === 'A07') {
     const ohkP = Math.min(1, fi / 9);
     if (bossId === 'timeoracle') {
-      // Giant Floor Clock Face with Black Minute & Hour Hands!
-      const R = 175 * s;
+      const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.14, ohkP, false);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
       ctx.save();
       ctx.strokeStyle = 'rgba(254, 243, 199, 0.55)';
       ctx.lineWidth = 1.5 * s;
@@ -447,43 +780,45 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       ctx.restore();
       return;
     }
-    if (bossId === 'starweaver' || bossId === 'pip' || bossId === 'pop') {
-      drawFloorRing(ctx, ox, oy, (bossId === 'starweaver' ? 145 : 130) * s, '#ef4444', 0.18, ohkP, false);
+    if (bossId === 'starweaver' || bossId === 'pip' || bossId === 'pop' || bossId === 'sora') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.18, ohkP, false);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
       return;
     }
     if (bossId === 'leviathan') {
-      // Chasing Jaws Water Pool under player
-      drawFloorRing(ctx, g.playerX, g.playerY, 74 * s, '#06b6d4', 0.24, ohkP, false);
-      drawFloorRing(ctx, g.playerX, g.playerY, 78 * s, '#ef4444', 0.08, ohkP, true);
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#06b6d4', 0.22, ohkP, false);
+      drawFloorRing(ctx, tPos.x, tPos.y, R * 1.03, '#ef4444', 0.08, ohkP, true);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
       return;
     }
     if (bossId === 'dreadnot') {
-      // Proximity Mine Drop Circle (10s hazard)
-      const mx = ox + aim.ux * Math.min(210 * s, aim.len * 0.85);
-      const my = oy + aim.uy * Math.min(210 * s, aim.len * 0.85);
-      drawFloorRing(ctx, mx, my, 52 * s, '#ef4444', 0.18, ohkP, true);
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#ef4444', 0.18, ohkP, true);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
       return;
     }
+    // Linear OHK corridor (honeybear, wobble, librarian, gargantua, bananqueen, sugarplum, thorndjinn, indie, hollowwarden, porkking)
+    const ohkLen = spec.rangePx * s;
+    const ohkHw = (spec.halfW || 28) * s;
     if (fi <= 10) {
-      const ohkLen = Math.max(300 * s, aim.len + 70 * s);
-      drawFloorLane(ctx, ox, oy, aim.ang, ohkLen, 18 * s, '#ef4444', ohkP, true);
+      drawFloorLane(ctx, ox, oy, aim.ang, ohkLen, ohkHw, '#ef4444', ohkP, true);
     }
+    reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len: ohkLen, halfW: ohkHw, active: false, isOhk: true, tag: 'A07' });
     return;
   }
 
-  const sbState = opts?.sandboxState || g.sandboxState || null;
-  if (bossId === 'honeybear') {
-    updateHoneyBearState(atkId, fi, g, sbState);
-  }
-
-  // Boss-specific authentic Excel Layer-2 floor telegraphs (A01-A06)
+  /* ---- HONEY BEAR (PRESERVED BESPOKE COMBAT + 1:1 HITBOX TELEGRAPH PARITY) ---- */
   if (bossId === 'honeybear') {
     const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    // Persistent 5.0s Honey Puddles (A04 wide nova + A05 overhead throw splatter) strictly on Layer 2!
     if (sbState && Array.isArray(sbState.honeyPuddles)) {
       for (const puddle of sbState.honeyPuddles) {
         const remSec = Math.max(0, (puddle.expiresAt - nowMs) / 1000);
         drawFloorRing(ctx, puddle.x, puddle.y, puddle.r, '#f59e0b', 0.24, 1, false);
+        reg(g, { type: 'ellipse', x: puddle.x, y: puddle.y, rx: puddle.r, ry: puddle.r * 0.56, active: true, tag: puddle.source || 'PUDDLE', statusFx: 'SLOW' });
         ctx.save();
         ctx.font = `800 ${Math.round(10.5 * s)}px "JetBrains Mono", monospace`;
         ctx.fillStyle = '#fef08a';
@@ -493,208 +828,543 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       }
     }
     if (atkId === 'A01') {
-      // Ursa Fury Swipes: forward dash lane + 3 staggered hammer swipe arc guides
-      drawFloorLane(ctx, ox, oy, aim.ang, 235 * s, 40 * s, '#f59e0b', wProg);
+      const len = spec.rangePx * s;
+      const hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#f59e0b', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: 'A01' });
       for (let sw = 0; sw < 3; sw++) {
         const dDist = (72 + sw * 66) * s;
         drawFloorRing(ctx, ox + aim.ux * dDist, oy + aim.uy * dDist, 36 * s, '#fde047', 0.14, wProg, true);
       }
     } else if (atkId === 'A02') {
-      // Rolling Honey Jar: straight bowling lane + end scatter ring
-      drawFloorLane(ctx, ox, oy, aim.ang, 310 * s, 26 * s, '#facc15', wProg);
-      drawFloorRing(ctx, ox + aim.ux * 310 * s, oy + aim.uy * 310 * s, 42 * s, '#f59e0b', 0.16, wProg);
+      const len = spec.rangePx * s;
+      const hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#facc15', wProg);
+      drawFloorRing(ctx, ox + aim.ux * len, oy + aim.uy * len, 42 * s, '#f59e0b', 0.16, wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: 'A02' });
     } else if (atkId === 'A03') {
-      // Honeypot Slowswipe: wide golden melee cleave warning
-      drawFloorLane(ctx, ox, oy, aim.ang, 168 * s, 44 * s, '#fde047', wProg);
+      const lx = typeof g.baseBossX === 'number' ? g.baseBossX : ox;
+      const ly = typeof g.baseBossY === 'number' ? g.baseBossY : oy;
+      const ldx = g.playerX - lx;
+      const ldy = g.playerY - ly;
+      const llen = Math.max(40, Math.hypot(ldx, ldy));
+      const lux = ldx / llen;
+      const luy = ldy / llen;
+      const lang = Math.atan2(ldy, ldx);
+      const len = spec.rangePx * s;
+      const hw = spec.halfW * s;
+      drawFloorLane(ctx, lx, ly, lang, len, hw, '#fde047', wProg);
+      drawFloorRing(ctx, lx + lux * 150 * s, ly + luy * 150 * s, 52 * s, '#f59e0b', 0.16, wProg, true);
+      reg(g, { type: 'obb', x0: lx, y0: ly, ang: lang, len, halfW: hw, active: false, tag: 'A03' });
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(lang);
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.82)';
+      ctx.lineWidth = 2.6 * s;
+      for (let ch = 0; ch < 3; ch++) {
+        const cx = (38 + ch * 34) * s;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10 * s, -12 * s);
+        ctx.lineTo(cx, 0);
+        ctx.lineTo(cx - 10 * s, 12 * s);
+        ctx.stroke();
+      }
+      ctx.restore();
     } else if (atkId === 'A04') {
-      // Honey Nova + Bee Swarm: smaller wide nova puddle (124*s, 5s slow + triggers 3-bee triangle swarm)
-      drawFloorRing(ctx, ox, oy, 124 * s, '#f59e0b', 0.20, wProg, false);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.22, wProg, false);
+      drawFloorRing(ctx, ox, oy, R * 0.68, '#fde047', 0.10, wProg, true);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
     } else if (atkId === 'A05') {
-      // Overhead Honey Pot Throw: telegraphed AoE circle at target -> 5s puddle + 3-bee swarm
-      drawFloorRing(ctx, g.playerX, g.playerY, 84 * s, '#f59e0b', 0.22, wProg, false);
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#f59e0b', 0.22, wProg, false);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
     } else if (atkId === 'A06') {
-      // Tummy Drum Shockwave: Bear self-circle + 3 randomized arena shockwave circles
       const seed = sbState ? (sbState.honeyBearCastSeed || 0) : 0;
       const circles = getHoneyDrumCircles(ox, oy, s, g.canvasW, g.canvasH, seed);
       for (const c of circles) {
         drawFloorRing(ctx, c.x, c.y, c.r, c.isSelf ? '#facc15' : '#f59e0b', c.isSelf ? 0.18 : 0.14, wProg, !c.isSelf);
+        reg(g, { type: 'ellipse', x: c.x, y: c.y, rx: c.r, ry: c.r * 0.56, active: false, tag: 'A06' });
       }
     }
-  } else if (bossId === 'wobble') {
-    if (atkId === 'A01' || atkId === 'A03') drawFloorLane(ctx, ox, oy, aim.ang, atkId === 'A03' ? 270 * s : 145 * s, 32 * s, '#38bdf8', wProg);
-    else if (atkId === 'A02' || atkId === 'A04') drawFloorRing(ctx, ox, oy, 140 * s, '#38bdf8', 0.18, wProg);
-    else if (atkId === 'A05') drawFloorRing(ctx, g.playerX, g.playerY, 44 * s, '#a855f7', 0.20, wProg, true);
-    else if (atkId === 'A06') {
+    return;
+  }
+
+  /* ---- HOLLOW WARDEN (A01-A06 — FULL DARK-FOLKLORE KIT, ZERO STUBS) ---- */
+  if (bossId === 'hollowwarden') {
+    if (atkId === 'A01' || atkId === 'A03' || atkId === 'A06') {
+      const len = spec.rangePx * s;
+      const hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, atkId === 'A06' ? '#f59e0b' : '#94a3b8', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A02') {
+      const len = spec.rangePx * s;
+      const hw = spec.halfW * s * 0.52;
+      [-0.22, 0, 0.22].forEach((da) => {
+        drawFloorLane(ctx, ox, oy, aim.ang + da, len, hw, '#f59e0b', wProg);
+        reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang + da, len, halfW: hw, active: false, tag: 'A02' });
+      });
+    } else if (atkId === 'A04') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#94a3b8', 0.22, wProg, true);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+    } else if (atkId === 'A05') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.16, wProg, true);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+    }
+    return;
+  }
+
+  /* ---- PORK KING (A01-A06 — FULL DARK-FOLKLORE KIT, ZERO STUBS) ---- */
+  if (bossId === 'porkking') {
+    if (atkId === 'A01' || atkId === 'A02' || atkId === 'A04') {
+      const len = spec.rangePx * s;
+      const hw = spec.halfW * s;
+      const col = atkId === 'A04' ? '#facc15' : '#ef4444';
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, col, wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A03') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#f97316', 0.22, wProg, false);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
+    } else if (atkId === 'A05') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.16, wProg, true);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+    } else if (atkId === 'A06') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.18, wProg, false);
+      drawFloorRing(ctx, ox, oy, R * 0.55, '#facc15', 0.12, wProg, true);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+    }
+    return;
+  }
+
+  /* ---- WOBBLE ---- */
+  if (bossId === 'wobble') {
+    if (atkId === 'A01' || atkId === 'A03') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#38bdf8', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A02' || atkId === 'A04') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#38bdf8', 0.18, wProg);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#a855f7', 0.20, wProg, true);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+    } else if (atkId === 'A06') {
       const pairs = fi < 6 ? 2 : (fi < 10 ? 4 : 6);
+      const R = spec.aoeR * s;
       for (let i = 0; i < pairs; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.3;
-        drawFloorRing(ctx, ox + Math.cos(a) * 128 * s, oy + Math.sin(a) * 76 * s, 52 * s, '#60a5fa', 0.18, wProg);
+        const cx = ox + Math.cos(a) * 145 * s;
+        const cy = oy + Math.sin(a) * 86 * s;
+        drawFloorRing(ctx, cx, cy, R, '#60a5fa', 0.18, wProg);
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
       }
     }
-  } else if (bossId === 'librarian') {
-    if (atkId === 'A01' || atkId === 'A06') drawFloorLane(ctx, ox, oy, aim.ang, atkId === 'A06' ? 170 * s : 280 * s, 26 * s, '#818cf8', wProg);
-    else if (atkId === 'A02' || atkId === 'A03') drawFloorRing(ctx, g.playerX, g.playerY, 96 * s, atkId === 'A03' ? '#38bdf8' : '#fef3c7', 0.16, wProg);
-    else if (atkId === 'A04') drawFloorRing(ctx, g.playerX, g.playerY, 76 * s, '#f59e0b', 0.18, wProg);
-    else if (atkId === 'A05') {
-      // SHHH! Giant Silence Zone
-      drawFloorRing(ctx, g.playerX, g.playerY, 132 * s, '#a855f7', 0.22, wProg, true);
+    return;
+  }
+
+  /* ---- LIBRARIAN ---- */
+  if (bossId === 'librarian') {
+    if (atkId === 'A01' || atkId === 'A06') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#818cf8', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A02' || atkId === 'A03') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, atkId === 'A03' ? '#38bdf8' : '#fef3c7', 0.15, wProg);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    } else if (atkId === 'A04') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#f59e0b', 0.18, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#a855f7', 0.22, wProg, true);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
       ctx.save();
-      ctx.font = `800 ${Math.round(13 * s)}px "JetBrains Mono", monospace`;
+      ctx.font = `800 ${Math.round(12 * s)}px "JetBrains Mono", monospace`;
       ctx.fillStyle = '#e9d5ff';
       ctx.textAlign = 'center';
-      ctx.fillText('SHHH! SILENCED (DROP-SKILLS ONLY)', g.playerX, g.playerY + 4 * s);
+      ctx.fillText('SHHH! SILENCED (DROP-SKILLS ONLY)', tPos.x, tPos.y + 4 * s);
       ctx.restore();
     }
-  } else if (bossId === 'gargantua') {
-    if (atkId === 'A01') drawFloorLane(ctx, ox, oy, aim.ang, 340 * s, 32 * s, '#f97316', wProg);
-    else if (atkId === 'A02') {
-      drawFloorRing(ctx, g.playerX, g.playerY, 58 * s, '#f97316', 0.20, wProg);
+    return;
+  }
+
+  /* ---- GARGANTUA ---- */
+  if (bossId === 'gargantua') {
+    if (atkId === 'A01' || atkId === 'A03' || atkId === 'A04') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#f97316', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#f97316', 0.20, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + 0.4;
-        drawFloorRing(ctx, g.playerX + Math.cos(a) * 74 * s, g.playerY + Math.sin(a) * 44 * s, 32 * s, '#fde047', 0.14, wProg);
+        const sx0 = tPos.x + Math.cos(a) * R * 0.88;
+        const sy0 = tPos.y + Math.sin(a) * R * 0.52;
+        drawFloorRing(ctx, sx0, sy0, 32 * s, '#fde047', 0.14, wProg);
+        reg(g, { type: 'ellipse', x: sx0, y: sy0, rx: 32 * s, ry: 32 * 0.56 * s, active: false, tag: 'A02' });
       }
-    } else if (atkId === 'A03' || atkId === 'A04' || atkId === 'A05') {
-      drawFloorLane(ctx, ox, oy, aim.ang, atkId === 'A05' ? 250 * s : 165 * s, 38 * s, '#f97316', wProg);
-    } else if (atkId === 'A06') drawFloorRing(ctx, ox, oy, 165 * s, '#ef4444', 0.18, wProg);
-  } else if (bossId === 'dreadnot') {
-    if (atkId === 'A01' || atkId === 'A02') drawFloorLane(ctx, ox, oy, aim.ang, 320 * s, atkId === 'A02' ? 36 * s : 18 * s, '#38bdf8', wProg);
-    else if (atkId === 'A03' || atkId === 'A04') drawFloorLane(ctx, ox, oy, aim.ang, 350 * s, atkId === 'A04' ? 32 * s : 12 * s, '#ef4444', wProg);
-    else if (atkId === 'A05') {
+    } else if (atkId === 'A05' || atkId === 'A06') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, atkId === 'A06' ? '#ef4444' : '#f97316', 0.18, wProg);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    }
+    return;
+  }
+
+  /* ---- DREADNOT ---- */
+  if (bossId === 'dreadnot') {
+    if (atkId === 'A01' || atkId === 'A02' || atkId === 'A03' || atkId === 'A04') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      const col = (atkId === 'A03' || atkId === 'A04') ? '#ef4444' : '#38bdf8';
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, col, wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
       [-1, 0, 1].forEach((k) => {
-        drawFloorRing(ctx, g.playerX + k * 84 * s, g.playerY + (k === 0 ? -18 : 22) * s, 54 * s, '#f59e0b', 0.20, wProg);
+        const zx = tPos.x + k * 84 * s;
+        const zy = tPos.y + (k === 0 ? -18 : 22) * s;
+        drawFloorRing(ctx, zx, zy, R, '#f59e0b', 0.20, wProg);
+        reg(g, { type: 'ellipse', x: zx, y: zy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
       });
-    } else if (atkId === 'A06') drawFloorRing(ctx, g.playerX, g.playerY, 92 * s, '#ef4444', 0.14, wProg, true);
-  } else if (bossId === 'starweaver') {
-    if (atkId === 'A01' || atkId === 'A03') drawFloorLane(ctx, ox, oy, aim.ang, 320 * s, 22 * s, '#fde047', wProg);
-    else if (atkId === 'A02') drawFloorRing(ctx, g.playerX, g.playerY, 94 * s, '#fde047', 0.14, wProg);
-    else if (atkId === 'A04') {
-      // Constellation floor hazard lines
+    } else if (atkId === 'A06') {
+      const len = spec.rangePx * s, hw = spec.halfW * s * 0.55;
+      [-0.36, -0.12, 0.12, 0.36].forEach((da) => {
+        drawFloorLane(ctx, ox, oy, aim.ang + da, len, hw, '#ef4444', wProg);
+        reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang + da, len, halfW: hw, active: false, tag: 'A06' });
+      });
+    }
+    return;
+  }
+
+  /* ---- STARWEAVER ---- */
+  if (bossId === 'starweaver') {
+    if (atkId === 'A01' || atkId === 'A03') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#fde047', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#fde047', 0.14, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+    } else if (atkId === 'A04') {
       const pts = [
         [ox + aim.ux * 95 * s - aim.nx * 70 * s, oy + aim.uy * 95 * s - aim.ny * 70 * s],
         [ox + aim.ux * 190 * s + aim.nx * 65 * s, oy + aim.uy * 190 * s + aim.ny * 65 * s],
-        [ox + aim.ux * 255 * s - aim.nx * 55 * s, oy + aim.uy * 255 * s - aim.ny * 55 * s],
+        [ox + aim.ux * 265 * s - aim.nx * 55 * s, oy + aim.uy * 265 * s - aim.ny * 55 * s],
         [ox + aim.ux * 145 * s + aim.nx * 95 * s, oy + aim.uy * 145 * s + aim.ny * 95 * s]
       ];
       ctx.save();
-      ctx.strokeStyle = fi >= 7 ? '#fde047' : 'rgba(253, 224, 71, 0.45)';
-      ctx.lineWidth = (fi >= 7 ? 3.2 : 1.6) * s;
+      ctx.strokeStyle = fi >= 7 ? '#fde047' : 'rgba(253, 224, 71, 0.52)';
+      ctx.lineWidth = (fi >= 7 ? 3.2 : 1.8) * s;
       ctx.beginPath();
       pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
       ctx.closePath();
       ctx.stroke();
       ctx.restore();
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        reg(g, { type: 'capsule', x0: a[0], y0: a[1], x1: b[0], y1: b[1], r: spec.halfW * s * 0.72, active: false, tag: 'A04' });
+      }
     } else if (atkId === 'A05') {
-      drawFloorRing(ctx, ox, oy, 170 * s, '#fde047', 0.12, wProg, true);
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorRing(ctx, ox, oy, len * 0.55, '#fde047', 0.10, wProg, true);
       const rotBase = (fi / 16) * Math.PI * 2;
-      for (let i = 0; i < 3; i++) drawFloorLane(ctx, ox, oy, rotBase + (i * Math.PI * 2) / 3, 210 * s, 14 * s, '#fde047', wProg);
-    } else if (atkId === 'A06') drawFloorRing(ctx, g.playerX, g.playerY, 118 * s, '#a855f7', 0.22, wProg);
-  } else if (bossId === 'bananqueen') {
-    if (atkId === 'A01' || atkId === 'A03') drawFloorLane(ctx, ox, oy, aim.ang, atkId === 'A03' ? 175 * s : 270 * s, 24 * s, '#facc15', wProg);
-    else if (atkId === 'A02') drawFloorRing(ctx, g.playerX, g.playerY, 82 * s, '#facc15', 0.18, wProg);
-    else if (atkId === 'A04') drawFloorRing(ctx, ox, oy, 88 * s, '#4ade80', 0.16, wProg, true);
-    else if (atkId === 'A05') drawFloorRing(ctx, ox, oy, 155 * s, '#facc15', 0.16, wProg);
-    else if (atkId === 'A06') {
+      for (let i = 0; i < 3; i++) {
+        const ba = rotBase + (i * Math.PI * 2) / 3;
+        drawFloorLane(ctx, ox, oy, ba, len, hw, '#fde047', wProg);
+        reg(g, { type: 'obb', x0: ox, y0: oy, ang: ba, len, halfW: hw, active: false, tag: 'A05' });
+      }
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#a855f7', 0.22, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+    }
+    return;
+  }
+
+  /* ---- BANANQUEEN ---- */
+  if (bossId === 'bananqueen') {
+    if (atkId === 'A03' || atkId === 'A04') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, atkId === 'A04' ? '#4ade80' : '#facc15', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A01' || atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#facc15', 0.18, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    } else if (atkId === 'A05' || atkId === 'A06') {
+      const base = atkId === 'A05' ? { x: ox, y: oy } : getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + 0.5;
-        drawFloorRing(ctx, g.playerX + Math.cos(a) * 66 * s, g.playerY + Math.sin(a) * 40 * s, 36 * s, '#facc15', 0.18, wProg);
+        const cx = base.x + Math.cos(a) * 82 * s;
+        const cy = base.y + Math.sin(a) * 48 * s;
+        drawFloorRing(ctx, cx, cy, R, '#facc15', 0.18, wProg);
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: atkId });
       }
     }
-  } else if (bossId === 'timeoracle') {
-    if (atkId === 'A01' || atkId === 'A02' || atkId === 'A05') drawFloorLane(ctx, ox, oy, aim.ang, 255 * s, 28 * s, '#f59e0b', wProg);
-    else if (atkId === 'A03') drawFloorRing(ctx, g.playerX, g.playerY, 104 * s, '#38bdf8', 0.22, wProg);
-    else if (atkId === 'A04') drawFloorRing(ctx, ox, oy, 116 * s, '#f59e0b', 0.14, wProg, true);
-    else if (atkId === 'A06') {
+    return;
+  }
+
+  /* ---- TIME ORACLE ---- */
+  if (bossId === 'timeoracle') {
+    if (atkId === 'A01' || atkId === 'A02' || atkId === 'A05') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#f59e0b', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A03') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#38bdf8', 0.22, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
+    } else if (atkId === 'A04') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.14, wProg, true);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+    } else if (atkId === 'A06') {
       const dxPos = ox + aim.nx * 88 * s;
       const dyPos = oy + aim.ny * 54 * s;
-      drawFloorLane(ctx, dxPos, dyPos, Math.atan2(g.playerY - dyPos, g.playerX - dxPos), 230 * s, 26 * s, '#f97316', wProg);
+      const dAng = Math.atan2(g.playerY - dyPos, g.playerX - dxPos);
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, dxPos, dyPos, dAng, len, hw, '#f97316', wProg);
+      reg(g, { type: 'obb', x0: dxPos, y0: dyPos, ang: dAng, len, halfW: hw, active: false, tag: 'A06' });
     }
-  } else if (bossId === 'sugarplum') {
-    if (atkId === 'A01' || atkId === 'A03' || atkId === 'A04') drawFloorLane(ctx, ox, oy, aim.ang, atkId === 'A04' ? 165 * s : 285 * s, atkId === 'A03' ? 30 * s : 20 * s, '#f43f5e', wProg);
-    else if (atkId === 'A02') drawFloorRing(ctx, g.playerX, g.playerY, 92 * s, '#e879f9', 0.18, wProg);
-    else if (atkId === 'A05') {
+    return;
+  }
+
+  /* ---- SUGAR PLUM ---- */
+  if (bossId === 'sugarplum') {
+    if (atkId === 'A01' || atkId === 'A03' || atkId === 'A04') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#f43f5e', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A02') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#e879f9', 0.16, wProg);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+    } else if (atkId === 'A05') {
+      const len = spec.rangePx * s, hw = spec.halfW * s * 0.56;
       [-1, 0, 1].forEach((k) => {
         const nx0 = ox + aim.nx * k * 68 * s;
         const ny0 = oy + aim.ny * k * 46 * s;
-        drawFloorLane(ctx, nx0, ny0, aim.ang, 260 * s, 14 * s, '#f43f5e', wProg);
+        drawFloorLane(ctx, nx0, ny0, aim.ang, len, hw, '#f43f5e', wProg);
+        reg(g, { type: 'obb', x0: nx0, y0: ny0, ang: aim.ang, len, halfW: hw, active: false, tag: 'A05' });
       });
-    } else if (atkId === 'A06') drawFloorRing(ctx, ox, oy, 148 * s, '#fbcfe8', 0.20, wProg, true);
-  } else if (bossId === 'thorndjinn') {
-    if (atkId === 'A01' || atkId === 'A02') drawFloorLane(ctx, ox, oy, aim.ang, 270 * s, 24 * s, '#22c55e', wProg);
-    else if (atkId === 'A03') {
+    } else if (atkId === 'A06') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#fbcfe8', 0.20, wProg, true);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+    }
+    return;
+  }
+
+  /* ---- THORN DJINN ---- */
+  if (bossId === 'thorndjinn') {
+    if (atkId === 'A01' || atkId === 'A02') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#22c55e', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A03') {
+      const R = spec.aoeR * s;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.25;
-        drawFloorRing(ctx, ox + Math.cos(a) * 124 * s, oy + Math.sin(a) * 74 * s, 34 * s, '#22c55e', 0.20, wProg);
+        const cx = ox + Math.cos(a) * 140 * s;
+        const cy = oy + Math.sin(a) * 84 * s;
+        drawFloorRing(ctx, cx, cy, R, '#22c55e', 0.20, wProg);
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
       }
     } else if (atkId === 'A04') {
-      // Bramble Maze with 3 clear escape gaps!
+      // Bramble Maze with 3 explicit safe escape gaps (exact ring_arc 1:1 parity!)
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const rx = spec.aoeR * 0.64 * s;
+      const ry = rx * 0.58;
+      const arcsDeg = [[18, 102], [138, 222], [258, 342]];
       ctx.save();
       ctx.strokeStyle = '#22c55e';
-      ctx.lineWidth = 4 * s;
-      for (let seg = 0; seg < 3; seg++) {
-        const a0 = seg * ((Math.PI * 2) / 3) + 0.32;
-        const a1 = a0 + ((Math.PI * 2) / 3) - 0.62;
+      ctx.lineWidth = 10 * s;
+      arcsDeg.forEach(([d0, d1]) => {
         ctx.beginPath();
-        ctx.ellipse(g.playerX, g.playerY, 96 * s, 56 * s, 0, a0, a1);
+        ctx.ellipse(tPos.x, tPos.y, rx, ry, 0, (d0 * Math.PI) / 180, (d1 * Math.PI) / 180);
         ctx.stroke();
-      }
-      ctx.restore();
-    } else if (atkId === 'A05') drawFloorRing(ctx, ox, oy, 160 * s, '#22c55e', 0.18, wProg);
-    else if (atkId === 'A06') drawFloorRing(ctx, g.playerX, g.playerY, 92 * s, '#84cc16', 0.20, wProg);
-  } else if (bossId === 'leviathan') {
-    if (atkId === 'A01' || atkId === 'A05') drawFloorLane(ctx, ox, oy, aim.ang, 310 * s, 28 * s, '#06b6d4', wProg);
-    else if (atkId === 'A02') {
-      [-1, 0, 1].forEach((k) => {
-        drawFloorRing(ctx, g.playerX + k * 74 * s, g.playerY + (k === 0 ? -24 : 24) * s, 44 * s, '#06b6d4', 0.20, wProg);
       });
-    } else if (atkId === 'A03' || atkId === 'A04') drawFloorRing(ctx, ox, oy, 145 * s, '#22d3ee', 0.18, wProg);
-    else if (atkId === 'A06') drawFloorRing(ctx, g.playerX, g.playerY, 64 * s, '#06b6d4', 0.24, wProg);
-  } else if (bossId === 'indie') {
-    if (atkId === 'A01') {
-      // Saturn-Ring outer whip band (only hits the narrow outer ring!)
-      drawFloorRing(ctx, ox, oy, 175 * s, '#facc15', 0.14, wProg);
-      drawFloorRing(ctx, ox, oy, 130 * s, '#04070d', 0.45, 1, true);
-    } else if (atkId === 'A02') drawFloorLane(ctx, ox, oy, aim.ang, 250 * s, 20 * s, '#ef4444', wProg);
-    else if (atkId === 'A03') drawFloorRing(ctx, ox + aim.ux * 135 * s, oy + aim.uy * 135 * s, 82 * s, '#a855f7', 0.20, wProg);
-    else if (atkId === 'A04') drawFloorRing(ctx, g.playerX, g.playerY, 54 * s, '#78350f', 0.34, wProg, true);
-    else if (atkId === 'A05') drawFloorRing(ctx, g.playerX, g.playerY, 66 * s, '#22c55e', 0.18, wProg);
-  } else if (bossId === 'sora') {
-    if (atkId === 'A01' || atkId === 'A02' || atkId === 'A04') drawFloorLane(ctx, ox, oy, aim.ang, atkId === 'A02' ? 280 * s : 210 * s, 28 * s, '#3b82f6', wProg);
-    else if (atkId === 'A03') {
-      [-0.24, 0, 0.24].forEach((da) => drawFloorLane(ctx, ox, oy, aim.ang + da, 275 * s, 14 * s, '#60a5fa', wProg));
-    } else if (atkId === 'A05') drawFloorRing(ctx, g.playerX, g.playerY, 82 * s, '#ef4444', 0.22, wProg);
-    else if (atkId === 'A06') drawFloorRing(ctx, g.playerX, g.playerY, 96 * s, '#facc15', 0.20, wProg, true);
-  } else if (bossId === 'pip' || bossId === 'pop') {
-    if (atkId === 'A01' || atkId === 'A03') drawFloorRing(ctx, ox, oy, (atkId === 'A03' ? 168 : 96) * s, th.primary, 0.14, wProg, true);
-    else if (atkId === 'A02') drawFloorLane(ctx, ox, oy, aim.ang, 240 * s, 34 * s, th.primary, wProg);
-    else if (atkId === 'A04' || atkId === 'A05' || atkId === 'A06') drawFloorRing(ctx, ox, oy, 124 * s, th.glow, 0.14, wProg, true);
+      ctx.restore();
+      reg(g, { type: 'ring_arc', x: tPos.x, y: tPos.y, rx, ry, thickness: 22 * s, arcsDeg, active: false, tag: 'A04' });
+    } else if (atkId === 'A05') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#22c55e', 0.18, wProg);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#84cc16', 0.20, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+    }
+    return;
   }
-  void opts;
+
+  /* ---- LEVIATHAN ---- */
+  if (bossId === 'leviathan') {
+    if (atkId === 'A01' || atkId === 'A05') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#06b6d4', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      [-1, 0, 1].forEach((k) => {
+        const cx = tPos.x + k * 78 * s;
+        const cy = tPos.y + (k === 0 ? -24 : 24) * s;
+        drawFloorRing(ctx, cx, cy, R, '#06b6d4', 0.20, wProg);
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+      });
+    } else if (atkId === 'A03' || atkId === 'A04') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#22d3ee', 0.18, wProg);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#06b6d4', 0.24, wProg);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+    }
+    return;
+  }
+
+  /* ---- INDIE JONES (ALL 7 ATTACKS INCLUDING NEW A06 ROLLING TEMPLE BOULDER) ---- */
+  if (bossId === 'indie') {
+    if (atkId === 'A01') {
+      // Saturn-Ring outer whip band: safe inner eye + outer ring_arc 1:1 hitbox!
+      const outerR = spec.aoeR * s;
+      const innerR = outerR * 0.72;
+      const midR = (outerR + innerR) * 0.5;
+      drawFloorRing(ctx, ox, oy, outerR, '#facc15', 0.16, wProg);
+      drawFloorRing(ctx, ox, oy, innerR, '#04070d', 0.48, 1, true);
+      reg(g, { type: 'ring_arc', x: ox, y: oy, rx: midR, ry: midR * 0.56, thickness: (outerR - innerR), active: false, tag: 'A01' });
+    } else if (atkId === 'A02' || atkId === 'A06') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, atkId === 'A06' ? '#d97706' : '#ef4444', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A03') {
+      const cx = ox + aim.ux * 135 * s;
+      const cy = oy + aim.uy * 135 * s;
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, cx, cy, R, '#a855f7', 0.20, wProg);
+      reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
+    } else if (atkId === 'A04' || atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, atkId === 'A04' ? '#78350f' : '#22c55e', atkId === 'A04' ? 0.34 : 0.18, wProg, atkId === 'A04');
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    }
+    return;
+  }
+
+  /* ---- SORA ---- */
+  if (bossId === 'sora') {
+    if (atkId === 'A01' || atkId === 'A02' || atkId === 'A04') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#3b82f6', wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
+    } else if (atkId === 'A03') {
+      const len = spec.rangePx * s, hw = spec.halfW * s * 0.48;
+      [-0.24, 0, 0.24].forEach((da) => {
+        drawFloorLane(ctx, ox, oy, aim.ang + da, len, hw, '#60a5fa', wProg);
+        reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang + da, len, halfW: hw, active: false, tag: 'A03' });
+      });
+    } else if (atkId === 'A05' || atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, atkId === 'A05' ? '#ef4444' : '#facc15', 0.22, wProg, atkId === 'A06');
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    }
+    return;
+  }
+
+  /* ---- PIP & POP (NATIVE CELESTIAL ORB DUO CHOREOGRAPHY) ---- */
+  if (bossId === 'pip' || bossId === 'pop') {
+    if (atkId === 'A01' || atkId === 'A03') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, th.primary, 0.15, wProg, true);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+    } else if (atkId === 'A02') {
+      if (bossId === 'pip') {
+        const len = spec.rangePx * s, hw = spec.halfW * s;
+        drawFloorLane(ctx, ox, oy, aim.ang, len, hw, th.primary, wProg);
+        reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: 'A02' });
+      } else {
+        // Pop's Chain-Swing Pip Flail sweeps a full orbital ring
+        const R = spec.aoeR * s;
+        drawFloorRing(ctx, ox, oy, R, th.primary, 0.16, wProg, false);
+        reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+      }
+    } else if (atkId === 'A04') {
+      const R = spec.aoeR * s;
+      [-1, 1].forEach((sgn) => {
+        const mx = ox + sgn * 102 * s;
+        const my = oy;
+        drawFloorRing(ctx, mx, my, R, th.glow, 0.16, wProg, true);
+        reg(g, { type: 'ellipse', x: mx, y: my, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+      });
+    } else if (atkId === 'A05') {
+      const len = spec.rangePx * s, hw = spec.halfW * s;
+      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, th.glow, wProg);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: 'A05' });
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx * 0.55, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, th.glow, 0.18, wProg, true);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+    }
+  }
 }
 
 /* ============================================================================
- * 2. LAYER 4 (REAR) & LAYER 9 (FRONT) — THEMATIC AMBIENT ORBITING PROPS/AURAS
+ * 2. LAYER 4 (REAR) & LAYER 9 (FRONT) — THEMATIC AMBIENT DEPTH-SORTED ORBITS
  * ============================================================================ */
 export function drawStage2AmbientPass(ctx, bossId, atkId, fi, g, pass, glowOn = true) {
   const th = STAGE2_BOSS_THEMES[bossId];
   if (!th) return;
   const s = g.scaleMul || 1;
-  const t = performance.now() * 0.0018 + fi * 0.22;
+  const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  const t = nowMs * 0.0018 + fi * 0.22;
   const cx = g.bodyCenterX;
   const cy = g.bodyCoreY;
   const isRear = pass === 'REAR';
 
-  // Orbiting Tomes / Gears / Stars / Twin Orbs with real front/back depth sorting
   let count = 0;
+  let famKey = '';
   let glyph = '*';
   let radX = 76 * s;
-  let radY = 26 * s;
-  if (bossId === 'librarian') { count = 4; glyph = '[~]'; radX = 84 * s; }
-  else if (bossId === 'starweaver') { count = 5; glyph = '✦'; radX = 90 * s; }
-  else if (bossId === 'timeoracle') { count = 4; glyph = '⚙'; radX = 88 * s; }
-  else if (bossId === 'pip') { count = 4; glyph = '✧'; radX = (atkId === 'A03' && fi >= 6 ? 156 : 74) * s; }
-  else if (bossId === 'pop') { count = 4; glyph = '◆'; radX = (atkId === 'A03' && fi >= 6 ? 128 : 74) * s; }
-  else if (bossId === 'sugarplum') { count = 4; glyph = '✧'; radX = 72 * s; }
-  else if (bossId === 'hollowwarden') { count = 3; glyph = '~'; radX = 62 * s; }
+  const radY = 26 * s;
+  if (bossId === 'librarian') { count = 4; famKey = 'A01_PAGE_WHITE'; glyph = '[~]'; radX = 84 * s; }
+  else if (bossId === 'starweaver') { count = 5; famKey = 'A00_ORB_STAR'; glyph = '*'; radX = 90 * s; }
+  else if (bossId === 'timeoracle') { count = 4; famKey = 'A01_GEAR'; glyph = '[O]'; radX = 92 * s; }
+  else if (bossId === 'pip') { count = 4; famKey = 'A01_SOLAR_ORB'; glyph = '<*>'; radX = (atkId === 'A03' && fi >= 6 ? 156 : 74) * s; }
+  else if (bossId === 'pop') { count = 4; famKey = 'A01_ECLIPSE_ORB'; glyph = '<>'; radX = (atkId === 'A03' && fi >= 6 ? 128 : 74) * s; }
+  else if (bossId === 'sugarplum') { count = 4; famKey = 'A06_SUGAR_DUST'; glyph = '*'; radX = 76 * s; }
+  else if (bossId === 'hollowwarden') { count = 3; famKey = 'A00_SPECTRAL_ORB'; glyph = '~o~'; radX = 64 * s; }
 
   for (let i = 0; i < count; i++) {
     const a = t + (i / count) * Math.PI * 2;
@@ -702,12 +1372,209 @@ export function drawStage2AmbientPass(ctx, bossId, atkId, fi, g, pass, glowOn = 
     if ((isRear && depth >= 0) || (!isRear && depth < 0)) continue;
     const px = cx + Math.cos(a) * radX;
     const py = cy + depth * radY + Math.sin(a * 2) * 10 * s;
-    drawAsciiToken(ctx, px, py, glyph, th.glow, '#ffffff', 14 * s, a * 0.5, glowOn);
+    drawSpriteOrAscii(ctx, g, famKey, px, py, a * 0.45, 1.35 * s, 2.05 * s, glyph, th.glow, '#f8fafc', 13 * s, glowOn);
   }
 }
 
 /* ============================================================================
- * 3. LAYER 12 — ACTIVE PROJECTILES, SUMMONS & EXCEL MOVE VISUALS
+ * 3. BENCHMARK LIVE WEAPON HITBOXES, TETHER RINGS & MULTI-SHEATH BEAMS
+ * ============================================================================ */
+function drawStage2LiveWeaponHitbox(ctx, g, opts) {
+  const s = g.scaleMul || 1;
+  const ox = g.groundOriginX;
+  const oy = g.groundOriginY;
+  const aim = opts.aim;
+  const fallbackLen = opts.fallbackLen || 115 * s;
+  const halfW = opts.halfW || 34 * s;
+  const isOhk = !!opts.isOhk;
+  const trailColor = opts.trailColor || '#facc15';
+  const glowOn = opts.glowOn !== false;
+
+  const hasLiveSockets = typeof opts.gripX === 'number' && typeof opts.gripY === 'number'
+    && typeof opts.tipX === 'number' && typeof opts.tipY === 'number'
+    && Math.hypot(opts.tipX - opts.gripX, opts.tipY - opts.gripY) >= 18 * s;
+
+  const hx = hasLiveSockets ? opts.gripX : ox;
+  const hy = hasLiveSockets ? opts.gripY : (oy - 22 * s);
+  const tx = hasLiveSockets ? opts.tipX : (hx + aim.ux * fallbackLen);
+  const ty = hasLiveSockets ? opts.tipY : (hy + aim.uy * fallbackLen);
+  const bDx = tx - hx;
+  const bDy = ty - hy;
+  const bladeLen = Math.max(24 * s, Math.hypot(bDx, bDy));
+  const bladeAng = Math.atan2(bDy, bDx);
+
+  ctx.save();
+  // 1. Tapered weapon sweep motion trail during active frames
+  if (opts.active && hasLiveSockets && typeof opts.prevTipX === 'number' && typeof opts.prevTipY === 'number') {
+    const pHx = typeof opts.prevGripX === 'number' ? opts.prevGripX : hx;
+    const pHy = typeof opts.prevGripY === 'number' ? opts.prevGripY : hy;
+    const tipDelta = Math.hypot(tx - opts.prevTipX, ty - opts.prevTipY);
+    if (tipDelta > 8 * s && tipDelta < 280 * s) {
+      const grad = ctx.createLinearGradient(opts.prevTipX, opts.prevTipY, tx, ty);
+      grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.04)');
+      grad.addColorStop(0.55, isOhk || trailColor === '#ef4444' ? 'rgba(239, 68, 68, 0.28)' : `${trailColor}44`);
+      grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.50)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(pHx, pHy);
+      ctx.lineTo(opts.prevTipX, opts.prevTipY);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(hx, hy);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = trailColor;
+      ctx.lineWidth = 2.4 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(opts.prevTipX, opts.prevTipY);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // 2. Render 3D-baked weapon/limb sprite locked directly from grip to live tip
+  const stretchX = Math.max(0.92, Math.min(1.65, bladeLen / (68 * s)));
+  if (opts.famKey) {
+    drawSpriteOrAscii(
+      ctx, g, opts.famKey, hx, hy, bladeAng,
+      opts.cw || 2.3 * s, opts.ch || 3.5 * s,
+      opts.fallbackGlyph || '==>', trailColor, '#ffffff',
+      18 * s, glowOn, stretchX, opts.stretchY || 1.0, opts.anchorXFrac ?? 0.14, true
+    );
+  }
+
+  if (!opts.active) return;
+
+  // 3. Ronin-pattern ground-projected live weapon collision OBB + vertical dashed drop-tether
+  const gndY = g.groundOriginY ?? (hy + 40 * s);
+  let ghx = hasLiveSockets ? hx : ox;
+  let ghy = hasLiveSockets ? (gndY - Math.max(0, gndY - hy) * 0.18) : oy;
+  let gtx = tx;
+  let gty = hasLiveSockets ? (gndY + (ty - hy) * 0.42) : (oy + aim.uy * fallbackLen);
+  let gDx = gtx - ghx;
+  let gDy = gty - ghy;
+  let gLen = Math.hypot(gDx, gDy);
+  if (gLen < Math.max(54 * s, fallbackLen * 0.45)) {
+    ghx = ox;
+    ghy = oy;
+    gLen = Math.max(64 * s, fallbackLen * 0.78);
+    gtx = ox + aim.ux * gLen;
+    gty = oy + aim.uy * gLen;
+    gDx = gtx - ghx;
+    gDy = gty - ghy;
+  }
+  const gAng = Math.atan2(gDy, gDx);
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(248, 113, 113, 0.44)';
+  ctx.lineWidth = 1.3 * s;
+  ctx.setLineDash([3.5 * s, 3 * s]);
+  ctx.beginPath();
+  ctx.moveTo(tx, ty);
+  ctx.lineTo(gtx, gty);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.translate(ghx, ghy);
+  ctx.rotate(gAng);
+  ctx.fillStyle = isOhk ? 'rgba(239, 68, 68, 0.28)' : 'rgba(239, 68, 68, 0.18)';
+  ctx.fillRect(0, -halfW, gLen, halfW * 2);
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 2.2 * s;
+  ctx.strokeRect(0, -halfW, gLen, halfW * 2);
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+  ctx.lineWidth = 1.15 * s;
+  ctx.strokeRect(1.5 * s, -(halfW - 2 * s), Math.max(4, gLen - 3 * s), Math.max(4, (halfW - 2 * s) * 2));
+  ctx.restore();
+
+  reg(g, {
+    type: 'obb', x0: ghx, y0: ghy, ang: gAng, len: gLen, halfW,
+    active: true, isOhk, tag: opts.tag || 'WEAPON', statusFx: opts.statusFx || ''
+  });
+}
+
+function drawStage2GroundRingWithTether(ctx, g, px, py, gx, gy, rx, ry, strokeHex, tag, statusFx = '', isOhk = false) {
+  const s = g.scaleMul || 1;
+  ctx.save();
+  if (Math.hypot(px - gx, py - gy) > 6 * s) {
+    ctx.strokeStyle = isOhk ? 'rgba(239, 68, 68, 0.55)' : 'rgba(254, 240, 138, 0.45)';
+    ctx.lineWidth = 1.4 * s;
+    ctx.setLineDash([4 * s, 3 * s]);
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(gx, gy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.fillStyle = isOhk ? 'rgba(239, 68, 68, 0.24)' : `${strokeHex}33`;
+  ctx.beginPath();
+  ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = isOhk ? '#ef4444' : strokeHex;
+  ctx.lineWidth = 2.4 * s;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+  ctx.lineWidth = 1.3 * s;
+  ctx.beginPath();
+  ctx.ellipse(gx, gy, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  reg(g, { type: 'ellipse', x: gx, y: gy, rx, ry, active: true, isOhk, tag, statusFx });
+}
+
+function drawCrispMultiSheathBeam(ctx, sx, sy, ox, oy, ang, len, halfW, outerCol, midCol, coreCol, s, g, famMuzzle, tag, glowOn = true) {
+  const ux = Math.cos(ang);
+  const uy = Math.sin(ang);
+  const ex = ox + ux * len;
+  const ey = oy + uy * len;
+  const beamEndY = ey - 18 * s;
+
+  // 1. Ground scorch lane directly underneath beam
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.rotate(ang);
+  ctx.fillStyle = `${outerCol}22`;
+  ctx.fillRect(0, -halfW, len, halfW * 2);
+  ctx.strokeStyle = outerCol;
+  ctx.lineWidth = 1.6 * s;
+  ctx.strokeRect(0, -halfW, len, halfW * 2);
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
+  ctx.lineWidth = 1.0 * s;
+  ctx.strokeRect(1.5 * s, -(halfW - 2 * s), Math.max(4, len - 3 * s), Math.max(4, (halfW - 2 * s) * 2));
+  ctx.restore();
+
+  // 2. Three-sheath crisp laser beam from barrel/staff
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(sx, sy);
+  ctx.lineTo(ex, beamEndY);
+  ctx.globalAlpha = 0.36;
+  ctx.strokeStyle = outerCol;
+  ctx.lineWidth = Math.max(12 * s, halfW * 1.15);
+  ctx.stroke();
+
+  ctx.globalAlpha = 0.88;
+  ctx.strokeStyle = midCol;
+  ctx.lineWidth = Math.max(6 * s, halfW * 0.56);
+  ctx.stroke();
+
+  ctx.globalAlpha = 0.98;
+  ctx.strokeStyle = coreCol || '#ffffff';
+  ctx.lineWidth = Math.max(2.6 * s, halfW * 0.22);
+  ctx.stroke();
+  ctx.restore();
+
+  if (famMuzzle) {
+    drawSpriteOrAscii(ctx, g, famMuzzle, sx, sy, ang, 2.0 * s, 3.0 * s, '*', midCol, '#ffffff', 16 * s, glowOn, 1.0, 1.0, 0.24, true);
+  }
+  reg(g, { type: 'obb', x0: ox, y0: oy, ang, len, halfW, active: true, tag });
+}
+
+/* ============================================================================
+ * 4. LAYER 12 — ACTIVE PROJECTILES, 3D-BAKED SPRITES & 1:1 ACTIVE HITBOXES
  * ============================================================================ */
 export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true) {
   const th = STAGE2_BOSS_THEMES[bossId];
@@ -715,79 +1582,54 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
   const s = g.scaleMul || 1;
   const ox = g.groundOriginX;
   const oy = g.groundOriginY;
-  // Left-handed main weapon/caster bosses emit from sockB (HAND_CAST_L); right-handed emit from sockA (WEAPON_TIP_R)
-  const useLeftEmitter = bossId === 'dreadnot' || bossId === 'starweaver' || (bossId === 'librarian' && atkId !== 'A06');
+  const spec = getStage2RangeSpec(bossId, atkId);
+  const useLeftEmitter = bossId === 'dreadnot' || bossId === 'starweaver' || bossId === 'sugarplum' || (bossId === 'librarian' && atkId !== 'A06');
   const sx = (useLeftEmitter ? g.sockB_X : g.sockA_X) ?? g.sockA_X ?? g.bodyCenterX;
   const sy = (useLeftEmitter ? g.sockB_Y : g.sockA_Y) ?? g.sockA_Y ?? g.bodyCoreY;
   const aim = getAim(g);
+  const sbState = g.sandboxState || null;
+  const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
 
-  // Explicit placeholder stub notice for blank Excel rows (Hollow Warden, Pork King, Indie A06)
-  if (isStage2StubAttack(bossId, atkId)) {
-    ctx.save();
-    const bw = 310 * s;
-    const bh = 38 * s;
-    const bx = g.bodyCenterX - bw * 0.5;
-    const by = oy + 18 * s;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1.4;
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeRect(bx, by, bw, bh);
-    ctx.font = `700 ${Math.round(11 * s)}px "JetBrains Mono", monospace`;
-    ctx.fillStyle = '#cbd5e1';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(`EXCEL_SLOT_TBD · ${bossId.toUpperCase()} ${atkId} PLACEHOLDER STUB`, g.bodyCenterX, by + bh * 0.5);
-    ctx.restore();
-    return;
+  // Draw floating 1-HP swat FX if any exist across any Stage-2 boss
+  if (sbState && Array.isArray(sbState.honeySwatFX) && bossId !== 'honeybear') {
+    for (const fx of sbState.honeySwatFX) {
+      if (fx.expiresAt <= nowMs) continue;
+      const u = Math.min(1, (nowMs - fx.createdAt) / 650);
+      ctx.save();
+      ctx.globalAlpha = 1 - u;
+      ctx.font = `900 ${Math.round(12 * s)}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = '#fef08a';
+      ctx.textAlign = 'center';
+      ctx.fillText(fx.label || 'SWAT!', fx.x, fx.y - u * 26 * s);
+      ctx.restore();
+    }
   }
 
-  if (fi < 6) return;
-  const t = Math.min(1, Math.max(0, (fi - 6) / 7));
-
-  const fireLinear = (glyph, color, dist, sz = 18, spin = 0, angleOff = 0, startX = sx, startY = sy) => {
-    const a = aim.ang + angleOff;
-    const gx = ox + Math.cos(a) * dist * t;
-    const gy = oy + Math.sin(a) * dist * t;
-    const px = startX + (gx - startX) * t;
-    const py = startY + (gy - startY) * t - Math.sin(t * Math.PI) * 14 * s;
-    drawGroundShadow(ctx, gx, gy, 11 * s, 5 * s);
-    drawAsciiToken(ctx, px, py, glyph, color, '#ffffff', sz * s, a + t * spin, glowOn);
-    return { px, py, gx, gy };
-  };
-
+  /* ---- HONEY BEAR (PRESERVED BESPOKE COMBAT + LIVE HAMMER & 3D SPRITE HITBOXES) ---- */
   if (bossId === 'honeybear') {
-    const sbState = g.sandboxState || null;
-    const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-
-    const drawHoneyBearLiveHammerHitbox = (isActive, trailColor = '#facc15') => {
+    const drawHoneyBearLiveHammerHitbox = (isActive, trailColor = '#facc15', tag = atkId, statusFx = '') => {
       if (!isActive) return;
-      const headX = g.sockA_X;
-      const headY = g.sockA_Y;
+      const headX = typeof g.sockA_X === 'number' ? g.sockA_X : (ox + aim.ux * 84 * s);
+      const headY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (oy + aim.uy * 84 * s - 22 * s);
       const coreX = g.sockD_X ?? g.bodyCenterX;
       const coreY = g.sockD_Y ?? g.bodyCoreY;
       const gripX = typeof g.gripSockX === 'number' ? g.gripSockX : (coreX * 0.65 + headX * 0.35);
       const gripY = typeof g.gripSockY === 'number' ? g.gripSockY : (coreY * 0.65 + headY * 0.35);
-      if (typeof headX !== 'number' || typeof headY !== 'number') return;
 
-      // Outer 32% hammer-head band ONLY (keeps the handle/grip completely clean so only the heavy hammer head swipes!)
       const neckX = gripX + (headX - gripX) * 0.68;
       const neckY = gripY + (headY - gripY) * 0.68;
-      const headDx = headX - gripX;
-      const headDy = headY - gripY;
-      const reachLen = Math.hypot(headDx, headDy);
-      if (reachLen < 8 * s) return;
-
+      const reachLen = Math.hypot(headX - gripX, headY - gripY);
+      const foreshortened = reachLen < 12 * s;
       const isRed = trailColor === '#ef4444';
+
       ctx.save();
-      if (typeof g.prevSockA_X === 'number' && typeof g.prevSockA_Y === 'number') {
+      if (!foreshortened && typeof g.prevSockA_X === 'number' && typeof g.prevSockA_Y === 'number') {
         const prevGripX = typeof g.prevGripSockX === 'number' ? g.prevGripSockX : gripX;
         const prevGripY = typeof g.prevGripSockY === 'number' ? g.prevGripSockY : gripY;
         const prevNeckX = prevGripX + (g.prevSockA_X - prevGripX) * 0.68;
         const prevNeckY = prevGripY + (g.prevSockA_Y - prevGripY) * 0.68;
         const delta = Math.hypot(headX - g.prevSockA_X, headY - g.prevSockA_Y);
         if (delta > 5 * s && delta < 340 * s) {
-          // Outer hammer-head sweep ribbon strictly between neck and tip (never dragging back to the handle!)
           const grad = ctx.createLinearGradient(g.prevSockA_X, g.prevSockA_Y, headX, headY);
           grad.addColorStop(0.0, 'rgba(254, 240, 138, 0.05)');
           grad.addColorStop(0.55, isRed ? 'rgba(239, 68, 68, 0.34)' : 'rgba(250, 204, 21, 0.34)');
@@ -801,8 +1643,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
           ctx.closePath();
           ctx.fill();
 
-          // Leading curved outer hammer-tip slash streak (using 2-frame curve when available)
-          if (glowOn) { ctx.shadowColor = isRed ? '#ef4444' : '#facc15'; ctx.shadowBlur = 12 * s; }
+          if (glowOn) { ctx.shadowColor = isRed ? '#ef4444' : '#facc15'; ctx.shadowBlur = 1.0; }
           ctx.strokeStyle = isRed ? 'rgba(254, 202, 202, 0.94)' : 'rgba(254, 249, 195, 0.95)';
           ctx.lineWidth = 4.2 * s;
           ctx.lineCap = 'round';
@@ -819,14 +1660,15 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         }
       }
 
-      // Grounded HAMMER-HEAD-ONLY impact hitbox directly beneath the swinging outer WEAPON_TIP_R!
       const gndY = g.groundOriginY ?? (headY + 42 * s);
-      const impactX = headX;
-      const impactY = gndY + (headY - gripY) * 0.36;
-      const headRadX = 28 * s;
-      const headRadY = 16 * s;
+      const impactX = foreshortened ? (ox + aim.ux * 84 * s) : headX;
+      const impactY = foreshortened ? (oy + aim.uy * 84 * s) : (gndY + (headY - gripY) * 0.36);
+      const headRadX = 34 * s;
+      const headRadY = 19 * s;
 
-      // Vertical drop plumb-line from the live swinging hammer head down to its floor impact ellipse
+      // Register live hammer-head ground ellipse for 1:1 Sandbox hit check!
+      reg(g, { type: 'ellipse', x: impactX, y: impactY, rx: headRadX, ry: headRadY, active: true, tag, statusFx });
+
       ctx.shadowBlur = 0;
       ctx.strokeStyle = isRed ? 'rgba(248, 113, 113, 0.55)' : 'rgba(250, 204, 21, 0.55)';
       ctx.lineWidth = 1.4 * s;
@@ -837,7 +1679,6 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Grounded Hammer-Head Impact Zone (strictly at the outer hammer head, never on the handle!)
       ctx.beginPath();
       ctx.ellipse(impactX, impactY, headRadX, headRadY, 0, 0, Math.PI * 2);
       ctx.fillStyle = isRed ? 'rgba(239, 68, 68, 0.24)' : 'rgba(250, 204, 21, 0.24)';
@@ -845,8 +1686,12 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.strokeStyle = isRed ? '#f87171' : '#facc15';
       ctx.lineWidth = 2.4 * s;
       ctx.stroke();
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+      ctx.lineWidth = 1.2 * s;
+      ctx.beginPath();
+      ctx.ellipse(impactX, impactY, headRadX * 0.85, headRadY * 0.85, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // Bright strike ring right on the swinging hammer head tip itself
       ctx.beginPath();
       ctx.arc(headX, headY, 13 * s, 0, Math.PI * 2);
       ctx.strokeStyle = isRed ? 'rgba(254, 202, 202, 0.85)' : 'rgba(254, 249, 195, 0.85)';
@@ -855,7 +1700,6 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.restore();
     };
 
-    // Always draw active interactive 3-bee triangle swarms + 1-hit swat FX on Layer 12!
     if (sbState && Array.isArray(sbState.honeyBeeSwarms)) {
       for (const sw of sbState.honeyBeeSwarms) {
         if (sw.expiresAt <= nowMs) continue;
@@ -876,8 +1720,10 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const remSec = Math.max(0, (sw.expiresAt - nowMs) / 1000);
         for (const bee of aliveBees) {
           const flutter = Math.sin(nowMs * 0.025 + bee.slot * 2.1) * 3.5 * s;
+          const beeAng = Math.atan2((g.walkPlayerY ?? g.playerY) - bee.y, (g.walkPlayerX ?? g.playerX) - bee.x);
           drawGroundShadow(ctx, bee.x, bee.y + 16 * s, 9 * s, 4 * s);
-          drawAsciiToken(ctx, bee.x, bee.y + flutter, '>B>', '#facc15', '#18181b', 16 * s, Math.atan2((g.walkPlayerY ?? g.playerY) - bee.y, (g.walkPlayerX ?? g.playerX) - bee.x), glowOn);
+          drawSpriteOrAscii(ctx, g, 'A04_APIARY_BEE', bee.x, bee.y + flutter, beeAng, 1.65 * s, 2.55 * s, '>B>', '#facc15', '#18181b', 16 * s, glowOn);
+          reg(g, { type: 'circle', x: bee.x, y: bee.y + 12 * s, r: 18 * s, active: true, tag: 'BEE_1HP' });
           ctx.save();
           ctx.fillStyle = '#fde047';
           ctx.font = `800 ${Math.round(8.5 * s)}px "JetBrains Mono", monospace`;
@@ -907,25 +1753,56 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       }
     }
 
-    // Glowing yellow honey hammer aura visible during A03 windup & active frames!
-    if (atkId === 'A03' && fi >= 1 && fi <= 12) {
+    if (atkId === 'A03' && fi >= 1 && fi <= 13) {
       ctx.save();
       const pulse = 0.72 + Math.sin(fi * 1.1) * 0.28;
-      if (glowOn) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 18 * s; }
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3.0 * s;
-      ctx.globalAlpha = 0.85 * pulse;
-      ctx.beginPath();
-      ctx.arc(sx, sy, (20 + (fi <= 6 ? fi * 2 : 12)) * s, 0, Math.PI * 2);
-      ctx.stroke();
-      drawAsciiToken(ctx, sx, sy, '✦HONEY✦', '#facc15', '#ffffff', 14 * s, fi * 0.25, glowOn);
+      if (fi <= 4) {
+        const potX = typeof g.sockB_X === 'number' ? g.sockB_X : (sx - 12 * s);
+        const potY = typeof g.sockB_Y === 'number' ? g.sockB_Y : (sy + 10 * s);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = 4.2 * s;
+        ctx.beginPath();
+        ctx.moveTo(potX, potY);
+        ctx.quadraticCurveTo((potX + sx) * 0.5, Math.min(potY, sy) - 10 * s, sx, sy);
+        ctx.stroke();
+        drawSpriteOrAscii(ctx, g, 'A04_SPLAT_POT', potX, potY - 8 * s, -0.3, 1.45 * s, 2.2 * s, '(H)', '#fde047', '#ffffff', 12 * s, glowOn);
+      } else if (fi <= 7) {
+        const dashOriginX = g.bodyCenterX ?? ox;
+        const dashOriginY = g.groundOriginY ?? oy;
+        for (let k = -2; k <= 2; k++) {
+          const offLat = k * 15 * s;
+          const tailLen = (66 + (2 - Math.abs(k)) * 22) * s;
+          const x1 = dashOriginX + aim.nx * offLat - aim.ux * 10 * s;
+          const y1 = dashOriginY - 26 * s + aim.ny * offLat - aim.uy * 10 * s;
+          ctx.strokeStyle = k % 2 === 0 ? 'rgba(253, 224, 71, 0.88)' : 'rgba(245, 158, 11, 0.72)';
+          ctx.lineWidth = (3.4 - Math.abs(k) * 0.4) * s;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x1 - aim.ux * tailLen, y1 - aim.uy * tailLen);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3.2 * s;
+        ctx.globalAlpha = 0.86 * pulse;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (22 + (fi <= 10 ? (fi - 7) * 3 : 10)) * s, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let d = 0; d < 4; d++) {
+          const dropY = sy + (12 + ((fi * 7 + d * 9) % 28)) * s;
+          const dropX = sx + (d - 1.5) * 11 * s;
+          ctx.fillStyle = d % 2 === 0 ? '#facc15' : '#d97706';
+          ctx.beginPath();
+          ctx.ellipse(dropX, dropY, 3.4 * s, 5.6 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       ctx.restore();
     }
 
-    // OHK Callout Banner visible from F02..F13 ("THIS IS FOR CHRISTOPHER ROBIN!")
     if (atkId === 'A07' && fi >= 2 && fi <= 13) {
       ctx.save();
-      const txt = 'THIS IS FOR CHRISTOPHER ROBIN!';
       const bx = g.bodyCenterX;
       const by = Math.max(34 * s, (g.bodyCoreY || oy) - 82 * s);
       const bw = 278 * s;
@@ -939,18 +1816,16 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.fillStyle = '#fef08a';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(txt, bx, by);
+      ctx.fillText('THIS IS FOR CHRISTOPHER ROBIN!', bx, by);
       ctx.restore();
     }
 
-    // Weapon-driven live Honeypot Hammer hitboxes strictly during downswing frames (matching Ronin!)
-    drawHoneyBearLiveHammerHitbox(atkId === 'A01' && fi >= 4 && fi <= 12, '#facc15');
-    drawHoneyBearLiveHammerHitbox(atkId === 'A03' && fi >= 7 && fi <= 12, '#ef4444');
+    drawHoneyBearLiveHammerHitbox(atkId === 'A01' && fi >= 4 && fi <= 12, '#facc15', 'A01');
+    drawHoneyBearLiveHammerHitbox(atkId === 'A03' && fi >= 8 && fi <= 13, '#ef4444', 'A03', 'HONEYED');
 
     if (fi < 6) return;
 
     if (atkId === 'A01') {
-      // Ursa Fury Swipes: Bear lunges forward & whips the outer Honeypot Hammer Head through 3 sweeping arcs!
       const swIdx = fi < 8 ? 0 : (fi < 11 ? 1 : 2);
       const tipX = typeof g.sockA_X === 'number' ? g.sockA_X : (ox + aim.ux * 92 * s);
       const tipY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (oy + aim.uy * 92 * s - 22 * s);
@@ -962,425 +1837,1128 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const outerR = Math.max(46 * s, Math.hypot(tipX - pivotX, tipY - pivotY));
       const tipAng = Math.atan2(tipY - pivotY, tipX - pivotX);
       const sweepSide = swIdx % 2 === 0 ? 1 : -1;
-
-      // Active outer-radius hammerhead arc anchored directly at the live swinging hammer tip!
       ctx.save();
       ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 6.0 * s;
+      ctx.lineWidth = 5.5 * s;
       ctx.lineCap = 'round';
-      if (glowOn) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14 * s; }
       ctx.beginPath();
       ctx.arc(pivotX, pivotY, outerR, tipAng - 0.55 * sweepSide, tipAng + 0.25 * sweepSide, sweepSide < 0);
       ctx.stroke();
       ctx.restore();
-      drawAsciiToken(ctx, tipX, tipY, swIdx === 2 ? '///HAMMER///' : ')))✦', '#fef08a', '#ffffff', (swIdx === 2 ? 21 : 17) * s, sweepDir, glowOn);
-    } else if (atkId === 'A02') {
-      // Rolling Honey Jar: F06 windup in hand, F07-F15 bowls 3D-baked Spare Honey Pot along straight floor lane!
-      if (fi >= 7) {
-        const rollT = Math.min(1, (fi - 7) / 8);
-        const dist = 310 * s * rollT;
-        const gx = ox + aim.ux * dist;
-        const gy = oy + aim.uy * dist;
-        // Golden honey slick streak behind bowling jar
-        ctx.save();
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.60)';
-        ctx.lineWidth = 10 * s;
-        ctx.beginPath();
-        ctx.moveTo(ox, oy);
-        ctx.lineTo(gx, gy);
-        ctx.stroke();
-        ctx.restore();
-        drawGroundShadow(ctx, gx, gy, 16 * s, 7 * s);
-        const famKey = `A02_ROLLING_POT_${(fi - 7) % 4}`;
-        const drew = g.drawProjSprite?.(ctx, famKey, gx, gy - 12 * s, aim.ang * 0.25, 2.3 * s, 3.6 * s, 1.0, '#facc15');
-        if (!drew) {
-          drawAsciiToken(ctx, gx, gy - 10 * s, '(O)', '#d97706', '#fef08a', 24 * s, rollT * 12, glowOn);
-        }
+      drawSpriteOrAscii(ctx, g, 'A01_HAMMER_STRIKE', tipX, tipY, sweepDir, 2.1 * s, 3.25 * s, ')))*', '#fef08a', '#ffffff', 18 * s, glowOn, 1.0, 1.0, 0.35, true);
+    } else if (atkId === 'A02' && fi >= 7) {
+      const rollT = Math.min(1, (fi - 7) / 8);
+      const dist = spec.rangePx * s * rollT;
+      const gx = ox + aim.ux * dist;
+      const gy = oy + aim.uy * dist;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.56)';
+      ctx.lineWidth = 10 * s;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(gx, gy);
+      ctx.stroke();
+      ctx.restore();
+      drawGroundShadow(ctx, gx, gy, 16 * s, 7 * s);
+      const famKey = `A02_ROLLING_POT_${(fi - 7) % 4}`;
+      drawSpriteOrAscii(ctx, g, famKey, gx, gy - 12 * s, aim.ang * 0.25, 2.3 * s, 3.6 * s, '(O)', '#d97706', '#fef08a', 24 * s, glowOn);
+      reg(g, { type: 'circle', x: gx, y: gy, r: spec.halfW * s, active: true, tag: 'A02' });
+    } else if (atkId === 'A03' && fi >= 7 && fi <= 13) {
+      const tipX = typeof g.sockA_X === 'number' ? g.sockA_X : (ox + aim.ux * 108 * s);
+      const tipY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (oy + aim.uy * 108 * s - 28 * s);
+      const lowX = ox + aim.ux * 54 * s;
+      const lowY = oy + aim.uy * 54 * s + 6 * s;
+      const midX = (lowX + tipX) * 0.5 + aim.ux * 34 * s;
+      const midY = (lowY + tipY) * 0.5 + 18 * s;
+      const upperAng = Math.atan2(tipY - lowY, tipX - lowX);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.78)';
+      ctx.lineWidth = 14 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lowX, lowY);
+      ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+      ctx.stroke();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 6.5 * s;
+      ctx.stroke();
+      ctx.restore();
+      drawSpriteOrAscii(ctx, g, 'A03_HONEY_UPPERCUT', tipX, tipY, upperAng, 2.2 * s, 3.4 * s, '^^^', '#fde047', '#ffffff', 16 * s, glowOn, 1.05, 1.0, 0.5, true);
+      if (fi === 7) {
+        const lungeLen = Math.max(64 * s, Math.hypot(tipX - ox, oy - oy));
+        reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len: Math.min(spec.rangePx * s, lungeLen), halfW: spec.halfW * 0.78 * s, active: true, tag: 'A03', statusFx: 'HONEYED' });
       }
-    } else if (atkId === 'A03') {
-      // Honeypot Slowswipe: heavy glowing yellow-honey cleave arc riding strictly on the outer swinging hammer head!
-      if (fi >= 6 && fi <= 12) {
-        const tipX = typeof g.sockA_X === 'number' ? g.sockA_X : (ox + aim.ux * 108 * s);
-        const tipY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (oy + aim.uy * 108 * s - 22 * s);
-        const pivotX = g.gripSockX ?? g.bodyCenterX ?? ox;
-        const pivotY = g.gripSockY ?? g.bodyCoreY ?? (oy - 24 * s);
-        const outerR = Math.max(58 * s, Math.hypot(tipX - pivotX, tipY - pivotY));
-        const tipAng = Math.atan2(tipY - pivotY, tipX - pivotX);
-        const sweepDir = (typeof g.prevSockA_X === 'number' && typeof g.prevSockA_Y === 'number')
-          ? Math.atan2(tipY - g.prevSockA_Y, tipX - g.prevSockA_X)
-          : aim.ang;
-        ctx.save();
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 7.5 * s;
-        ctx.lineCap = 'round';
-        if (glowOn) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16 * s; }
-        ctx.beginPath();
-        ctx.arc(pivotX, pivotY, outerR, tipAng - 0.85, tipAng + 0.22);
-        ctx.stroke();
-        ctx.restore();
-        drawAsciiToken(ctx, tipX, tipY, ')))✦HONEY', '#fde047', '#ffffff', 22 * s, sweepDir, glowOn);
+    } else if (atkId === 'A04' && fi >= 6 && fi <= 12) {
+      const splashT = Math.min(1, (fi - 6) / 5);
+      const R = spec.aoeR * s * splashT;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+      ctx.lineWidth = 4.0 * s;
+      ctx.beginPath();
+      ctx.ellipse(ox, oy, R, R * 0.56, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2 + 0.18;
+        const px = ox + Math.cos(a) * R * 0.92;
+        const py = oy + Math.sin(a) * R * 0.56 * 0.92 - (1 - splashT) * 30 * s;
+        drawSpriteOrAscii(ctx, g, 'A04_SPLAT_POT', px, py, a, 2.0 * s, 3.1 * s, 'o@o', '#facc15', '#ffffff', 17 * s, glowOn);
       }
-    } else if (atkId === 'A04') {
-      // Honey Nova + Bee Swarm: splashes 3D-baked honey pots outward into the 5s puddle
-      if (fi >= 6 && fi <= 11) {
-        const splashT = Math.min(1, (fi - 6) / 5);
-        for (let k = 0; k < 8; k++) {
-          const a = (k / 8) * Math.PI * 2 + 0.2;
-          const r = 114 * s * splashT;
-          const px = ox + Math.cos(a) * r;
-          const py = oy + Math.sin(a) * r * 0.56 - (1 - splashT) * 26 * s;
-          const drew = g.drawProjSprite?.(ctx, 'A04_SPLAT_POT', px, py, a, 1.8 * s, 2.8 * s, 0.96, '#f59e0b');
-          if (!drew) {
-            drawAsciiToken(ctx, px, py, 'o@o', '#facc15', '#ffffff', 16 * s, a, glowOn);
-          }
-        }
-      }
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: Math.max(24 * s, R), ry: Math.max(14 * s, R * 0.56), active: true, tag: 'A04', statusFx: 'SLOW' });
     } else if (atkId === 'A05') {
-      // Overhead Honey Pot Throw: high lobbed 3D-baked Spare Honey Pot landing onto target -> consistent 5s puddle + 3-bee triangle swarm
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       if (fi >= 8 && fi <= 11) {
         const lobT = Math.min(1, (fi - 8) / 3);
-        const startX = g.sockB_X ?? sx;
         const startY = g.sockB_Y ?? sy;
-        const gx = ox + (g.playerX - ox) * lobT;
-        const gy = oy + (g.playerY - oy) * lobT;
-        const pyAir = (startY + (g.playerY - startY) * lobT) - Math.sin(lobT * Math.PI) * 115 * s;
+        const gx = ox + (tPos.x - ox) * lobT;
+        const gy = oy + (tPos.y - oy) * lobT;
+        const pyAir = (startY + (tPos.y - startY) * lobT) - Math.sin(lobT * Math.PI) * 115 * s;
         drawGroundShadow(ctx, gx, gy, 15 * s, 7 * s);
         const famKey = `A05_THROWN_POT_${(fi - 8) % 4}`;
-        const drew = g.drawProjSprite?.(ctx, famKey, gx, pyAir, lobT * 1.8, 2.3 * s, 3.6 * s, 1.0, '#f59e0b');
-        if (!drew) {
-          drawAsciiToken(ctx, gx, pyAir, '[H]', '#d97706', '#fef08a', 24 * s, lobT * 8, glowOn);
+        drawSpriteOrAscii(ctx, g, famKey, gx, pyAir, lobT * 1.8, 2.3 * s, 3.6 * s, '[H]', '#d97706', '#fef08a', 24 * s, glowOn);
+        if (fi >= 10) {
+          drawStage2GroundRingWithTether(ctx, g, gx, pyAir, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#f59e0b', 'A05', 'SLOW');
         }
       } else if (fi >= 12) {
-        drawAsciiToken(ctx, g.playerX, g.playerY - 8 * s, '*SPLASH!*', '#facc15', '#ffffff', 15 * s, 0, glowOn);
+        drawSpriteOrAscii(ctx, g, 'A05_SPLASH_RING', tPos.x, tPos.y - 10 * s, 0, 2.35 * s, 3.55 * s, '*~*', '#facc15', '#ffffff', 16 * s, glowOn);
+        drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 10 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#facc15', 'A05', 'SLOW');
       }
     } else if (atkId === 'A06') {
-      // Tummy Drum Shockwave: Bear circle + 3 random arena shockwaves pulsing with golden-amber ripples
       const seed = sbState ? (sbState.honeyBearCastSeed || 0) : 0;
       const circles = getHoneyDrumCircles(ox, oy, s, g.canvasW, g.canvasH, seed);
       const pulse = 0.45 + Math.min(1, (fi - 6) / 6) * 0.55;
       for (const c of circles) {
         drawFloorRing(ctx, c.x, c.y, c.r * pulse, '#facc15', 0.20, 1);
-        drawAsciiToken(ctx, c.x, c.y - 12 * s, c.isSelf ? 'BOOM! SLOW' : 'DRUM SLOW', '#fde047', '#ffffff', (c.isSelf ? 14 : 11.5) * s, 0, glowOn);
+        drawSpriteOrAscii(ctx, g, 'A06_DRUM_WAVE', c.x, c.y - 10 * s, 0, (c.isSelf ? 2.45 : 1.95) * s, (c.isSelf ? 3.7 : 2.95) * s, '((o))', '#fde047', '#ffffff', 14 * s, glowOn);
+        reg(g, { type: 'ellipse', x: c.x, y: c.y, rx: c.r * pulse, ry: c.r * 0.56 * pulse, active: true, tag: 'A06', statusFx: 'SLOW' });
       }
     } else if (atkId === 'A07' && fi >= 10) {
       const startX = g.sockB_X ?? sx;
       const startY = g.sockB_Y ?? sy;
       const lt = Math.min(1, (fi - 10) / 5);
-      const dist = 360 * s * lt;
+      const dist = spec.rangePx * s * lt;
       const gx = ox + aim.ux * dist;
       const gy = oy + aim.uy * dist;
       const px = startX + (gx - startX) * lt;
       const py = startY + (gy - startY) * lt - Math.sin(lt * Math.PI) * 14 * s;
       drawGroundShadow(ctx, gx, gy, 13 * s, 5.5 * s);
-      const drew = g.drawProjSprite?.(ctx, 'A07_CHRISTOPHER_ROBIN_LETTER', px, py, aim.ang, 2.3 * s, 3.6 * s, 1.0, '#ef4444');
-      if (!drew) {
-        drawAsciiToken(ctx, px, py, '[✉]', '#fef08a', '#ffffff', 26 * s, aim.ang, glowOn);
-      }
+      drawSpriteOrAscii(ctx, g, 'A07_CHRISTOPHER_ROBIN_LETTER', px, py, aim.ang, 2.3 * s, 3.6 * s, '[LETTER]', '#fef08a', '#ffffff', 20 * s, glowOn);
+      reg(g, { type: 'capsule', x0: ox + aim.ux * Math.max(0, dist - 90 * s), y0: oy + aim.uy * Math.max(0, dist - 90 * s), x1: gx, y1: gy, r: spec.halfW * s, active: true, isOhk: true, tag: 'A07' });
     }
-  } else if (bossId === 'wobble') {
-    if (atkId === 'A01') drawAsciiToken(ctx, ox + aim.ux * 100 * s, oy + aim.uy * 100 * s - 24 * s, '===)', '#38bdf8', '#ffffff', 26 * s, aim.ang, glowOn);
-    else if (atkId === 'A02') {
-      const a = fi * 1.25;
-      drawAsciiToken(ctx, ox + Math.cos(a) * 95 * s, oy + Math.sin(a) * 58 * s - 24 * s, '[==]', '#facc15', '#ffffff', 22 * s, a, glowOn);
-    } else if (atkId === 'A03') fireLinear('[==]', '#d97706', 265 * s, 24, 12);
-    else if (atkId === 'A04') drawFloorRing(ctx, ox, oy, (44 + t * 110) * s, '#38bdf8', 0.28, 1);
-    else if (atkId === 'A05') fireLinear('(X)', '#a855f7', aim.len, 20, 4);
-    else if (atkId === 'A06') {
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.3;
-        drawAsciiToken(ctx, ox + Math.cos(a) * 128 * s, oy + Math.sin(a) * 76 * s - 12 * s, '###', '#60a5fa', '#ffffff', 16 * s, 0, glowOn);
-      }
-    } else if (atkId === 'A07' && fi >= 10) fireLinear('((*))', '#c084fc', 350 * s, 26, 14);
-  } else if (bossId === 'librarian') {
-    if (atkId === 'A01') [-0.14, 0, 0.14].forEach((da) => fireLinear('[=]', '#fef3c7', 280 * s, 16, 4, da));
-    else if (atkId === 'A02' || atkId === 'A03') {
-      const isBlue = atkId === 'A03';
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2 + (isBlue ? t * 2.4 : 0);
-        const r = (24 + t * 88) * s;
-        drawAsciiToken(ctx, g.playerX + Math.cos(a) * r, g.playerY + Math.sin(a) * r * 0.62 - 14 * s, '[~]', isBlue ? '#38bdf8' : '#fef3c7', '#ffffff', 15 * s, a, glowOn);
-      }
-    } else if (atkId === 'A04') {
-      for (let i = 0; i < 6; i++) {
-        const drop = Math.max(0, Math.min(1, t * 1.4 - i * 0.1));
-        const bx = g.playerX + Math.cos(i * 1.3) * 44 * s;
-        const by = g.playerY + Math.sin(i * 1.3) * 26 * s - (1 - drop) * 120 * s;
-        drawAsciiToken(ctx, bx, by, '[B]', '#f43f5e', '#fef3c7', 16 * s, drop * 3, glowOn);
-      }
-    } else if (atkId === 'A05') drawAsciiToken(ctx, g.playerX, g.playerY - 30 * s, 'S H H H !', '#e879f9', '#ffffff', 16 * s, 0, glowOn);
-    else if (atkId === 'A06') drawAsciiToken(ctx, ox + aim.ux * 110 * s, oy + aim.uy * 110 * s - 28 * s, '[[#]]', '#f59e0b', '#ffffff', 24 * s, aim.ang, glowOn);
-    else if (atkId === 'A07' && fi >= 10) fireLinear('[LATE!]', '#ef4444', 360 * s, 18, 0);
-  } else if (bossId === 'gargantua') {
-    if (atkId === 'A01') fireLinear('(@)', '#94a3b8', 340 * s, 26, 10);
-    else if (atkId === 'A02') {
-      fireLinear('(#)', '#f97316', aim.len, 24, 6);
-      if (fi >= 10) {
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2 + 0.4;
-          drawAsciiToken(ctx, g.playerX + Math.cos(a) * 74 * s, g.playerY + Math.sin(a) * 44 * s - 12 * s, '<#>', '#fde047', '#ffffff', 16 * s, a, glowOn);
-        }
-      }
-    } else if (atkId === 'A03' || atkId === 'A04') drawAsciiToken(ctx, ox + aim.ux * 115 * s, oy + aim.uy * 115 * s - 26 * s, atkId === 'A03' ? '>>>@' : '>>>/', '#f97316', '#fef08a', 26 * s, aim.ang, glowOn);
-    else if (atkId === 'A05') drawAsciiToken(ctx, ox + aim.ux * 145 * s * t, oy + aim.uy * 145 * s * t - 20 * s, '((@))', '#f97316', '#ffffff', 24 * s, fi * 1.4, glowOn);
-    else if (atkId === 'A06') drawFloorRing(ctx, ox, oy, 165 * s, '#f97316', 0.22, 1);
-    else if (atkId === 'A07' && fi >= 10) {
-      const pt = fireLinear('(o)', '#fde047', 320 * s, 20, 12);
-      drawGroundShadow(ctx, pt.gx, pt.gy, 14 * s, 6 * s, '#f97316');
+    return;
+  }
+
+  if (fi < 6) return;
+  const t = Math.min(1, Math.max(0, (fi - 6) / 7));
+  const ohkT = Math.min(1, Math.max(0, (fi - 10) / 5));
+
+  const fireLinear = (famKey, glyph, color, distPx, sz = 18, spin = 0, angleOff = 0, startX = sx, startY = sy, hitR = 24, isOhk = false, statusFx = '') => {
+    const a = aim.ang + angleOff;
+    const prog = isOhk ? ohkT : t;
+    const d = distPx * s * prog;
+    const gx = ox + Math.cos(a) * d;
+    const gy = oy + Math.sin(a) * d;
+    const px = startX + (gx - startX) * prog;
+    const py = startY + (gy - startY) * prog - Math.sin(prog * Math.PI) * 12 * s;
+    drawGroundShadow(ctx, gx, gy, 12 * s, 5.5 * s);
+    if (famKey) {
+      drawSpriteOrAscii(ctx, g, famKey, px, py, a + prog * spin, 2.1 * s, 3.25 * s, glyph, color, '#ffffff', sz * s, glowOn);
+    } else {
+      drawAsciiToken(ctx, px, py, glyph, color, '#ffffff', sz * s, a + prog * spin, glowOn);
     }
-  } else if (bossId === 'dreadnot') {
-    if (atkId === 'A01') {
-      const pt = fireLinear('((●))', '#38bdf8', 320 * s, 20, 0);
-      drawAsciiToken(ctx, sx, sy, '✦', '#e0f2fe', '#ffffff', 18 * s, fi * 0.6, glowOn);
-      void pt;
+    reg(g, { type: 'circle', x: gx, y: gy, r: hitR * s, active: true, isOhk, tag: atkId, statusFx });
+    return { px, py, gx, gy };
+  };
+
+  /* ---- HOLLOW WARDEN (A01-A07 — LIVE BROADSWORD SPRITE HITBOXES & MOURNING MIST) ---- */
+  if (bossId === 'hollowwarden') {
+    if (atkId === 'A01' || atkId === 'A03') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: g.sockA_X, tipY: g.sockA_Y,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: atkId === 'A03' ? '#38bdf8' : '#f59e0b',
+        famKey: 'A01_RUST_BROADSWORD',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.16,
+        fallbackGlyph: '==|==>', tag: atkId,
+        statusFx: atkId === 'A03' ? 'SLOW' : ''
+      });
     } else if (atkId === 'A02') {
-      const pt = fireLinear('(((◎)))', '#38bdf8', 320 * s, 32, 3);
-      drawFloorRing(ctx, pt.gx, pt.gy, 22 * s, '#38bdf8', 0.22, 1);
-    } else if (atkId === 'A03' || atkId === 'A04') {
-      ctx.save();
-      ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = (atkId === 'A04' ? 20 : 7) * s;
-      if (glowOn) { ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 18 * s; }
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(ox + aim.ux * 360 * s, oy + aim.uy * 360 * s - 18 * s);
-      ctx.stroke();
-      ctx.strokeStyle = '#fef2f2';
-      ctx.lineWidth = (atkId === 'A04' ? 7 : 2.5) * s;
-      ctx.stroke();
-      ctx.restore();
+      [-0.22, 0, 0.22].forEach((da) => fireLinear('A02_WISP_ORB', '(~o~)', '#f59e0b', spec.rangePx, 17, 2.5, da, g.sockB_X ?? sx, g.sockB_Y ?? sy, spec.halfW * 0.56));
+    } else if (atkId === 'A04') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      for (let m = 0; m < 3; m++) {
+        const ma = fi * 0.32 + (m * Math.PI * 2) / 3;
+        drawSpriteOrAscii(ctx, g, 'A04_MOURNING_MIST', tPos.x + Math.cos(ma) * R * 0.42, tPos.y + Math.sin(ma) * R * 0.22 - 14 * s, ma * 0.2, 2.1 * s, 3.2 * s, '(~)', '#cbd5e1', '#f8fafc', 16 * s, glowOn);
+      }
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, R, R * 0.56, '#94a3b8', 'A04', 'SLOW');
     } else if (atkId === 'A05') {
-      [-1, 0, 1].forEach((k) => {
-        const tx = g.playerX + k * 84 * s;
-        const ty = g.playerY + (k === 0 ? -18 : 22) * s;
-        const yAir = ty - (1 - t) * 145 * s;
-        drawGroundShadow(ctx, tx, ty, 16 * s, 8 * s, '#f59e0b');
-        drawAsciiToken(ctx, tx, yAir, 'v#v', '#f59e0b', '#fef08a', 22 * s, 0, glowOn);
+      const positions = [0, 1, 2].map((i) => {
+        const a = fi * 0.48 + (i * Math.PI * 2) / 3;
+        const r = (48 + t * 88) * s;
+        return { x: ox + Math.cos(a) * r, y: oy + Math.sin(a) * r * 0.58 };
+      });
+      syncTransientMinions(sbState, bossId, atkId, positions, 'WISP');
+      positions.forEach((pos, idx) => {
+        if (!isMinionAlive(sbState, bossId, atkId, idx)) return;
+        drawGroundShadow(ctx, pos.x, pos.y + 8 * s, 10 * s, 4.5 * s);
+        drawSpriteOrAscii(ctx, g, 'A05_SWARM_WISP', pos.x, pos.y - 14 * s, 0, 1.9 * s, 2.9 * s, '(o)', '#f59e0b', '#fef3c7', 16 * s, glowOn);
+        drawAsciiToken(ctx, pos.x, pos.y - 28 * s, '1HP', '#fef08a', '#ffffff', 9 * s, 0, false);
+        reg(g, { type: 'circle', x: pos.x, y: pos.y, r: 22 * s, active: true, tag: 'A05_1HP' });
       });
     } else if (atkId === 'A06') {
-      [-0.36, -0.12, 0.12, 0.36].forEach((da) => fireLinear('=>*', '#ef4444', 280 * s, 18, 0, da));
-    } else if (atkId === 'A07' && fi >= 9) {
-      const mx = ox + aim.ux * Math.min(210 * s, aim.len * 0.85);
-      const my = oy + aim.uy * Math.min(210 * s, aim.len * 0.85);
-      drawFloorRing(ctx, mx, my, 48 * s, '#ef4444', 0.25, 1, true);
-      drawAsciiToken(ctx, mx, my - 6 * s, '[◈]', '#ef4444', '#fef08a', 20 * s, 0, glowOn);
-    }
-  } else if (bossId === 'starweaver') {
-    if (atkId === 'A01') fireLinear('★===', '#fde047', 320 * s, 22, 0);
-    else if (atkId === 'A02') {
-      for (let i = 0; i < 5; i++) {
-        const pt = fireLinear('✦', '#fde047', 190 * s, 18, 4, (i - 2) * 0.26);
-        if (fi >= 10) {
-          for (let j = 0; j < 4; j++) {
-            const sa = (j / 4) * Math.PI * 2;
-            drawAsciiToken(ctx, pt.px + Math.cos(sa) * 34 * s, pt.py + Math.sin(sa) * 20 * s, '*', '#f5d0fe', '#ffffff', 13 * s, sa, glowOn);
-          }
-        }
-      }
-    } else if (atkId === 'A03') {
+      const dashLen = Math.max(64 * s, spec.rangePx * s * Math.min(1, t * 1.2));
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: ox + aim.ux * dashLen, tipY: oy + aim.uy * dashLen - 18 * s,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 6 && fi <= 13,
+        halfW: spec.halfW * s,
+        fallbackLen: dashLen,
+        trailColor: '#f59e0b',
+        famKey: 'A01_RUST_BROADSWORD',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.25,
+        fallbackGlyph: '==|==>', tag: 'A06'
+      });
+    } else if (atkId === 'A07' && fi >= 10) {
+      const len = spec.rangePx * s;
+      const ex = ox + aim.ux * len;
+      const ey = oy + aim.uy * len;
       ctx.save();
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 11 * s;
-      if (glowOn) { ctx.shadowColor = '#fde047'; ctx.shadowBlur = 14 * s; }
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(ox + aim.ux * 320 * s, oy + aim.uy * 320 * s - 16 * s);
-      ctx.stroke();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3 * s;
-      ctx.stroke();
-      ctx.restore();
-    } else if (atkId === 'A04') {
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + 0.3;
-        drawAsciiToken(ctx, ox + aim.ux * 165 * s + Math.cos(a) * 68 * s, oy + aim.uy * 165 * s + Math.sin(a) * 42 * s - 12 * s, '✦', '#fde047', '#ffffff', 20 * s, fi * 0.4, glowOn);
-      }
-    } else if (atkId === 'A05') {
-      const rotBase = (fi / 16) * Math.PI * 2;
-      for (let i = 0; i < 3; i++) {
-        const a = rotBase + (i * Math.PI * 2) / 3;
-        ctx.save();
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 6 * s;
-        if (glowOn) { ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12 * s; }
-        ctx.beginPath();
-        ctx.moveTo(ox + Math.cos(a) * 36 * s, oy + Math.sin(a) * 24 * s - 24 * s);
-        ctx.lineTo(ox + Math.cos(a) * 210 * s, oy + Math.sin(a) * 124 * s - 12 * s);
-        ctx.stroke();
-        ctx.restore();
-      }
-    } else if (atkId === 'A06') drawAsciiToken(ctx, g.playerX, g.playerY - 12 * s, '((✦))', '#a855f7', '#ffffff', 26 * s, -fi * 0.6, glowOn);
-    else if (atkId === 'A07' && fi >= 10) {
-      drawFloorRing(ctx, ox, oy, (52 + (fi - 9) * 26) * s, '#fde047', 0.34, 1);
-      drawAsciiToken(ctx, ox, oy - 36 * s, '✧SUPERNOVA✧', '#fef08a', '#ffffff', 16 * s, 0, glowOn);
-    }
-  } else if (bossId === 'bananqueen') {
-    if (atkId === 'A01') fireLinear(')', '#facc15', 265 * s, 22, 8);
-    else if (atkId === 'A02') {
-      fireLinear(')))', '#facc15', aim.len, 24, 6);
-      if (fi >= 10) for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        drawAsciiToken(ctx, g.playerX + Math.cos(a) * 58 * s, g.playerY + Math.sin(a) * 36 * s - 12 * s, ')', '#fef08a', '#ffffff', 18 * s, a, glowOn);
-      }
-    } else if (atkId === 'A03') drawAsciiToken(ctx, ox + aim.ux * 115 * s, oy + aim.uy * 115 * s - 22 * s, ')))>', '#facc15', '#ffffff', 26 * s, aim.ang, glowOn);
-    else if (atkId === 'A04') drawAsciiToken(ctx, ox - aim.ux * 54 * s, oy - aim.uy * 34 * s, ') )', '#facc15', '#4ade80', 18 * s, 0, glowOn);
-    else if (atkId === 'A05' || atkId === 'A06') {
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + 0.5;
-        const tx = (atkId === 'A05' ? ox : g.playerX) + Math.cos(a) * 68 * s;
-        const ty = (atkId === 'A05' ? oy : g.playerY) + Math.sin(a) * 40 * s - (1 - t) * 115 * s;
-        drawAsciiToken(ctx, tx, ty, ')', '#facc15', '#ffffff', 20 * s, fi, glowOn);
-      }
-    } else if (atkId === 'A07' && fi >= 10) fireLinear('♛', '#fde047', 340 * s, 30, 10);
-  } else if (bossId === 'timeoracle') {
-    if (atkId === 'A01' || atkId === 'A02') fireLinear(atkId === 'A02' ? '(⚙)' : '═⚙═', '#f59e0b', 255 * s, atkId === 'A02' ? 30 : 22, 6);
-    else if (atkId === 'A03') drawAsciiToken(ctx, g.playerX, g.playerY - 14 * s, '⌛ SLOW', '#38bdf8', '#ffffff', 16 * s, 0, glowOn);
-    else if (atkId === 'A04') {
-      for (let i = 0; i < 6; i++) {
-        const a = fi * 0.5 + (i / 6) * Math.PI * 2;
-        drawAsciiToken(ctx, ox + Math.cos(a) * 112 * s, oy + Math.sin(a) * 64 * s - 22 * s, '⚙', '#fbbf24', '#ffffff', 20 * s, a, glowOn);
-      }
-    } else if (atkId === 'A05') drawAsciiToken(ctx, ox + aim.ux * 120 * s, oy + aim.uy * 120 * s - 24 * s, '⚙>>', '#f59e0b', '#ffffff', 26 * s, aim.ang, glowOn);
-    else if (atkId === 'A06') {
-      const dxPos = ox + aim.nx * 88 * s;
-      const dyPos = oy + aim.ny * 54 * s - 24 * s;
-      const dAng = Math.atan2(g.playerY - dyPos, g.playerX - dxPos);
-      drawAsciiToken(ctx, dxPos, dyPos, '<^M^>', '#fb923c', '#fef08a', 20 * s, 0, glowOn);
-      for (let k = 1; k <= 5; k++) {
-        drawAsciiToken(ctx, dxPos + Math.cos(dAng) * k * 38 * s, dyPos + Math.sin(dAng) * k * 38 * s, '~^*', '#ff7620', '#fffcd0', (12 + k * 2) * s, dAng, glowOn);
-      }
-    } else if (atkId === 'A07' && fi >= 6) {
-      const sweep = ((fi - 6) / 10) * Math.PI * 2;
-      const R = 175 * s;
-      ctx.save();
-      ctx.strokeStyle = '#020617';
-      ctx.lineWidth = 8 * s;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ox + Math.cos(sweep) * R, oy + Math.sin(sweep) * R * 0.56);
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ox + Math.cos(sweep * 0.5 + 1.2) * R * 0.62, oy + Math.sin(sweep * 0.5 + 1.2) * R * 0.56 * 0.62);
-      ctx.stroke();
       ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 2.4 * s;
+      ctx.lineWidth = 20 * s;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy - 18 * s);
+      ctx.lineTo(ex, ey - 18 * s);
+      ctx.stroke();
+      ctx.strokeStyle = '#fef2f2';
+      ctx.lineWidth = 6 * s;
       ctx.stroke();
       ctx.restore();
+      drawSpriteOrAscii(ctx, g, 'A07_HOLLOW_BELL', ox + aim.ux * len * ohkT, oy + aim.uy * len * ohkT - 20 * s, 0, 2.4 * s, 3.7 * s, '[BELL]', '#ef4444', '#fef08a', 22 * s, glowOn);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: spec.halfW * s, active: true, isOhk: true, tag: 'A07' });
     }
-  } else if (bossId === 'sugarplum') {
-    if (atkId === 'A01') fireLinear('(●)', '#d97706', 280 * s, 18, 6);
-    else if (atkId === 'A02') {
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2 + t * 2.5;
-        const r = (22 + t * 76) * s;
-        drawAsciiToken(ctx, g.playerX + Math.cos(a) * r, g.playerY + Math.sin(a) * r * 0.6 - 12 * s, '<◆>', i % 2 ? '#e879f9' : '#f43f5e', '#ffffff', 16 * s, a, glowOn);
-      }
-    } else if (atkId === 'A03') fireLinear('==J>', '#f43f5e', 285 * s, 20 + t * 14, 0);
-    else if (atkId === 'A04') drawAsciiToken(ctx, ox + aim.ux * 115 * s, oy + aim.uy * 115 * s - 22 * s, '✦>>', '#e879f9', '#ffffff', 26 * s, aim.ang, glowOn);
-    else if (atkId === 'A05') {
-      [-1, 0, 1].forEach((k) => {
-        const nx0 = ox + aim.nx * k * 68 * s;
-        const ny0 = oy + aim.ny * k * 46 * s - 22 * s;
-        drawAsciiToken(ctx, nx0, ny0, '[N]', '#dc2626', '#fde047', 19 * s, 0, glowOn);
-        fireLinear('(o)', '#facc15', 250 * s, 15, 4, 0, nx0, ny0);
-      });
-    } else if (atkId === 'A06') drawFloorRing(ctx, ox, oy, 148 * s, '#fbcfe8', 0.24, 1);
-    else if (atkId === 'A07' && fi >= 10) fireLinear('(@)', '#e879f9', 310 * s, 18 + t * 24, 9);
-  } else if (bossId === 'thorndjinn') {
-    if (atkId === 'A01' || atkId === 'A02') {
-      const reach = 250 * s * Math.sin(t * Math.PI);
-      ctx.save();
-      ctx.strokeStyle = atkId === 'A02' ? '#22c55e' : '#a16207';
-      ctx.lineWidth = 7 * s;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(ox + aim.ux * reach, oy + aim.uy * reach - 20 * s);
-      ctx.stroke();
-      ctx.restore();
-      drawAsciiToken(ctx, ox + aim.ux * reach, oy + aim.uy * reach - 20 * s, atkId === 'A02' ? '<<<*' : '>>>#', '#4ade80', '#fef08a', 24 * s, aim.ang, glowOn);
-    } else if (atkId === 'A03') {
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.25;
-        drawAsciiToken(ctx, ox + Math.cos(a) * 124 * s, oy + Math.sin(a) * 74 * s - 16 * s, '/|\\', '#22c55e', '#fb7185', 22 * s, 0, glowOn);
-      }
-    } else if (atkId === 'A04') drawAsciiToken(ctx, g.playerX, g.playerY - 14 * s, 'BRIAR MAZE (3 GAPS)', '#4ade80', '#ffffff', 12 * s, 0, glowOn);
-    else if (atkId === 'A05') {
-      const a = fi * 1.1;
-      ctx.save();
-      ctx.strokeStyle = '#22c55e';
-      ctx.lineWidth = 7 * s;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy - 24 * s);
-      ctx.lineTo(ox + Math.cos(a) * 155 * s, oy + Math.sin(a) * 92 * s - 18 * s);
-      ctx.stroke();
-      ctx.restore();
-    } else if (atkId === 'A06') drawAsciiToken(ctx, g.playerX, g.playerY - 12 * s, '~~~ROOTS~~~', '#84cc16', '#ffffff', 18 * s, 0, glowOn);
-    else if (atkId === 'A07' && fi >= 10) fireLinear('===>>>', '#fb7185', 330 * s, 26, 0);
-  } else if (bossId === 'leviathan') {
-    if (atkId === 'A01') fireLinear('~~~O', '#22d3ee', 310 * s, 24, 0);
-    else if (atkId === 'A02') {
-      [-1, 0, 1].forEach((k) => {
-        drawAsciiToken(ctx, g.playerX + k * 74 * s, g.playerY + (k === 0 ? -24 : 24) * s - 18 * s, '~S~', '#06b6d4', '#ecfeff', 22 * s, fi * 0.4, glowOn);
-      });
-    } else if (atkId === 'A03') drawFloorRing(ctx, ox, oy, (42 + t * 110) * s, '#22d3ee', 0.28, 1);
-    else if (atkId === 'A04') drawAsciiToken(ctx, ox, oy - 72 * s, 'ENRAGE +SIZE / +DMG', '#67e8f9', '#ffffff', 12 * s, 0, glowOn);
-    else if (atkId === 'A05') fireLinear('/▲\\', '#38bdf8', 300 * s, 26, 0);
-    else if (atkId === 'A06') drawAsciiToken(ctx, g.playerX, g.playerY - 22 * s, '<JAWS>', '#67e8f9', '#ffffff', 24 * s, 0, glowOn);
-    else if (atkId === 'A07' && fi >= 10) drawAsciiToken(ctx, g.playerX, g.playerY - 34 * s, '/▲JAWS▲\\', '#ef4444', '#ecfeff', 28 * s, 0, glowOn);
-  } else if (bossId === 'indie') {
+    return;
+  }
+
+  /* ---- PORK KING (A01-A07 — LIVE WAR-HAUNCH, BOAR CHARGE, BROTH SPLASH & BELLY QUAKE) ---- */
+  if (bossId === 'porkking') {
     if (atkId === 'A01') {
-      const a = aim.ang + (t - 0.5) * 1.8;
-      drawAsciiToken(ctx, ox + Math.cos(a) * 155 * s, oy + Math.sin(a) * 90 * s - 14 * s, '~~~*', '#facc15', '#ffffff', 22 * s, a, glowOn);
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: g.sockA_X, tipY: g.sockA_Y,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: '#facc15',
+        famKey: 'A01_WAR_HAUNCH',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.16,
+        fallbackGlyph: '///#>', tag: 'A01'
+      });
     } else if (atkId === 'A02') {
-      ctx.save();
-      ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 4.5 * s;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(ox + aim.ux * 240 * s * t, oy + aim.uy * 240 * s * t - 14 * s);
-      ctx.stroke();
-      ctx.restore();
-    } else if (atkId === 'A03') drawAsciiToken(ctx, ox + aim.ux * 135 * s, oy + aim.uy * 135 * s - 16 * s, '~~~✦~~~', '#a855f7', '#ffffff', 22 * s, fi * 0.8, glowOn);
-    else if (atkId === 'A04') drawAsciiToken(ctx, g.playerX, g.playerY - 4 * s, '(PIT 30s)', '#d97706', '#fef3c7', 15 * s, 0, glowOn);
-    else if (atkId === 'A05') {
-      fireLinear('[J]', '#22c55e', aim.len, 20, 6);
-      if (fi >= 10) drawAsciiToken(ctx, g.playerX + 26 * s, g.playerY - 8 * s, '~S> ~S>', '#4ade80', '#ffffff', 15 * s, 0, glowOn);
-    } else if (atkId === 'A07' && fi >= 10) fireLinear('===•', '#fde047', 380 * s, 22, 0);
-  } else if (bossId === 'sora') {
-    if (atkId === 'A01' || atkId === 'A04') drawAsciiToken(ctx, ox + aim.ux * 125 * s, oy + aim.uy * 125 * s - 22 * s, '═══╦>', '#facc15', '#ffffff', 26 * s, aim.ang, glowOn);
-    else if (atkId === 'A02') {
-      const boomT = t <= 0.5 ? t * 2 : (1 - t) * 2;
-      const gx = ox + aim.ux * 270 * s * boomT;
-      const gy = oy + aim.uy * 270 * s * boomT;
-      drawAsciiToken(ctx, gx, gy - 20 * s, '══╦', '#facc15', '#ffffff', 26 * s, fi * 1.4, glowOn);
-    } else if (atkId === 'A03') [-0.24, 0, 0.24].forEach((da) => fireLinear('✦>', '#60a5fa', 275 * s, 19, 0, da));
-    else if (atkId === 'A05') {
-      const yAir = g.playerY - (1 - t) * 150 * s;
-      drawAsciiToken(ctx, g.playerX, yAir, '((★))', '#ef4444', '#fef08a', 28 * s, fi * 0.5, glowOn);
-    } else if (atkId === 'A06') drawAsciiToken(ctx, g.playerX, g.playerY - 12 * s, '⚡⚡⚡', '#facc15', '#ffffff', 22 * s, 0, glowOn);
-    else if (atkId === 'A07' && fi >= 10) fireLinear('♥', '#18181b', 340 * s, 32, 0);
-  } else if (bossId === 'pip' || bossId === 'pop') {
-    if (atkId === 'A01' || atkId === 'A03') {
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + fi * 0.35;
-        const r = (atkId === 'A03' ? 140 : 88) * s + t * 85 * s;
-        drawAsciiToken(ctx, ox + Math.cos(a) * r, oy + Math.sin(a) * r * 0.62 - 18 * s, bossId === 'pop' ? '◆' : '✧', th.primary, '#ffffff', 18 * s, a, glowOn);
+      const chargeLen = Math.max(54 * s, spec.rangePx * s * Math.min(1, t * 1.25));
+      const cx = ox + aim.ux * chargeLen;
+      const cy = oy + aim.uy * chargeLen;
+      drawSpriteOrAscii(ctx, g, 'A02_BOAR_CHARGE', cx, cy - 18 * s, aim.ang, 2.4 * s, 3.65 * s, '>>>', '#ef4444', '#fef08a', 18 * s, glowOn, 1.15, 1.0, 0.72, true);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len: chargeLen, halfW: spec.halfW * s, active: true, tag: 'A02' });
+    } else if (atkId === 'A03') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      if (fi <= 9) {
+        const lobT = Math.min(1, (fi - 6) / 3);
+        const gx = ox + (tPos.x - ox) * lobT;
+        const gy = oy + (tPos.y - oy) * lobT;
+        drawGroundShadow(ctx, gx, gy, 16 * s, 7 * s);
+        drawSpriteOrAscii(ctx, g, 'A03_CAULDRON', gx, gy - Math.sin(lobT * Math.PI) * 95 * s - 12 * s, lobT * 2.5, 2.2 * s, 3.4 * s, '[POT]', '#f97316', '#fef08a', 20 * s, glowOn);
+      } else {
+        drawSpriteOrAscii(ctx, g, 'A03_BROTH_SPLASH', tPos.x, tPos.y - 12 * s, 0, 2.4 * s, 3.6 * s, '~*~', '#f97316', '#ffffff', 16 * s, glowOn);
+        drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 12 * s, tPos.x, tPos.y, R, R * 0.56, '#f97316', 'A03', 'BURN');
       }
-    } else if (atkId === 'A02' || atkId === 'A05') {
-      const partnerX = ox + aim.ux * 120 * s + Math.cos(fi * 0.7) * 42 * s;
-      const partnerY = oy + aim.uy * 82 * s + Math.sin(fi * 0.7) * 28 * s - 22 * s;
+    } else if (atkId === 'A04') {
+      const reachT = t <= 0.55 ? t / 0.55 : (1 - t) / 0.45;
+      const hx = ox + aim.ux * spec.rangePx * s * reachT;
+      const hy = oy + aim.uy * spec.rangePx * s * reachT;
       ctx.save();
-      ctx.strokeStyle = bossId === 'pip' ? '#fde68a' : '#c084fc';
-      ctx.lineWidth = 3.2 * s;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3.5 * s;
       ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(partnerX, partnerY);
+      ctx.moveTo(g.sockB_X ?? sx, g.sockB_Y ?? sy);
+      ctx.lineTo(hx, hy - 14 * s);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
-      drawAsciiToken(ctx, partnerX, partnerY, bossId === 'pip' ? '[POP]' : '[PIP]', bossId === 'pip' ? '#c084fc' : '#fde68a', '#ffffff', 18 * s, 0, glowOn);
+      drawSpriteOrAscii(ctx, g, 'A04_MEAT_HOOK', hx, hy - 14 * s, aim.ang, 2.2 * s, 3.4 * s, '--J', '#cbd5e1', '#fef08a', 20 * s, glowOn);
+      reg(g, { type: 'capsule', x0: ox, y0: oy, x1: hx, y1: hy, r: spec.halfW * s, active: true, tag: 'A04', statusFx: 'PULL' });
+    } else if (atkId === 'A05') {
+      const positions = [-1, 0, 1].map((k) => {
+        const d = (64 + t * 185) * s;
+        return { x: ox + aim.ux * d + aim.nx * k * 54 * s, y: oy + aim.uy * d + aim.ny * k * 34 * s };
+      });
+      syncTransientMinions(sbState, bossId, atkId, positions, 'HOGLET');
+      positions.forEach((pos, idx) => {
+        if (!isMinionAlive(sbState, bossId, atkId, idx)) return;
+        drawGroundShadow(ctx, pos.x, pos.y + 6 * s, 12 * s, 5 * s);
+        drawSpriteOrAscii(ctx, g, 'A05_HOGLET', pos.x, pos.y - 12 * s, 0, 2.0 * s, 3.1 * s, '<H>', '#fda4af', '#facc15', 16 * s, glowOn);
+        drawAsciiToken(ctx, pos.x, pos.y - 26 * s, '1HP', '#fef08a', '#ffffff', 9 * s, 0, false);
+        reg(g, { type: 'circle', x: pos.x, y: pos.y, r: 24 * s, active: true, tag: 'A05_1HP' });
+      });
+    } else if (atkId === 'A06') {
+      const R = spec.aoeR * s * Math.min(1, 0.35 + t * 0.72);
+      drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.24, 1);
+      drawFloorRing(ctx, ox, oy, R * 0.62, '#facc15', 0.14, 1, true);
+      drawSpriteOrAscii(ctx, g, 'A06_BELLY_QUAKE', ox, oy - 14 * s, 0, 2.5 * s, 3.7 * s, '((@))', '#ef4444', '#fef08a', 18 * s, glowOn);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A06' });
+    } else if (atkId === 'A07' && fi >= 10) {
+      const len = spec.rangePx * s;
+      const cx = ox + aim.ux * len * ohkT;
+      const cy = oy + aim.uy * len * ohkT;
+      ctx.save();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 22 * s;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy - 16 * s);
+      ctx.lineTo(ox + aim.ux * len, oy + aim.uy * len - 16 * s);
+      ctx.stroke();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 6 * s;
+      ctx.stroke();
+      ctx.restore();
+      drawSpriteOrAscii(ctx, g, 'A07_CLEAVER', cx, cy - 16 * s, aim.ang + ohkT * 2.5, 2.5 * s, 3.8 * s, '[CLEAVER]', '#ef4444', '#fef08a', 22 * s, glowOn);
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: spec.halfW * s, active: true, isOhk: true, tag: 'A07' });
+    }
+    return;
+  }
+
+  /* ---- WOBBLE ---- */
+  if (bossId === 'wobble') {
+    if (atkId === 'A01') {
+      // Focus strike capsule on the barrel head impact zone (mid-haft -> barrel tip), never the hilt!
+      const gX = Number.isFinite(g.gripSockX) ? g.gripSockX : ox;
+      const gY = Number.isFinite(g.gripSockY) ? g.gripSockY : oy - 48 * s;
+      const tX = Number.isFinite(g.sockA_X) ? g.sockA_X : (ox + aim.ux * spec.rangePx * s * 0.78);
+      const tY = Number.isFinite(g.sockA_Y) ? g.sockA_Y : (oy + aim.uy * spec.rangePx * s * 0.78 - 32 * s);
+      const headStartX = gX + (tX - gX) * 0.45;
+      const headStartY = gY + (tY - gY) * 0.45;
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: headStartX, gripY: headStartY,
+        tipX: tX, tipY: tY,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: '#38bdf8',
+        famKey: 'A01_BARREL_MALLET_SWING',
+        cw: 2.4 * s, ch: 3.6 * s, anchorXFrac: 0.20,
+        fallbackGlyph: '===)', tag: 'A01'
+      });
+    } else if (atkId === 'A02') {
+      const a = fi * 1.25;
+      const mx = ox + Math.cos(a) * spec.aoeR * 0.78 * s;
+      const my = oy + Math.sin(a) * spec.aoeR * 0.44 * s;
+      drawSpriteOrAscii(ctx, g, `A03_MALLET_${fi % 2}`, mx, my - 22 * s, a, 2.25 * s, 3.4 * s, '[==]', '#facc15', '#ffffff', 22 * s, glowOn, 1, 1, 0.25, true);
+      drawStage2GroundRingWithTether(ctx, g, mx, my - 22 * s, mx, my, 34 * s, 19 * s, '#facc15', 'A02');
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+    } else if (atkId === 'A03') {
+      fireLinear(`A03_MALLET_${fi % 2}`, '[==]', '#d97706', spec.rangePx, 22, 10, 0, sx, sy, spec.halfW);
     } else if (atkId === 'A04') {
-      [-1, 1].forEach((sgn) => drawAsciiToken(ctx, ox + sgn * 92 * s, oy - 24 * s, '[MIRROR]', th.glow, '#ffffff', 14 * s, 0, glowOn));
-    } else if (atkId === 'A06') drawAsciiToken(ctx, ox + aim.ux * 96 * s, oy - 36 * s, '[BOSS ECHO 6s]', '#e879f9', '#ffffff', 14 * s, 0, glowOn);
-    else if (atkId === 'A07' && fi >= 10) drawFloorRing(ctx, ox, oy, (42 + (fi - 9) * 24) * s, '#ef4444', 0.34, 1);
+      const R = spec.aoeR * s * Math.min(1, 0.35 + t * 0.70);
+      drawSpriteOrAscii(ctx, g, 'A04_BRINE_SPLASH', ox, oy - 14 * s, 0, 2.4 * s, 3.6 * s, '~~~', '#38bdf8', '#ffffff', 18 * s, glowOn, 0.9 + t * 0.4, 0.9 + t * 0.3, 0.5, false);
+      if (fi >= 6 && fi <= 11 && Number.isFinite(g.sockA_X)) {
+        drawStage2GroundRingWithTether(ctx, g, g.sockA_X, g.sockA_Y, g.sockA_X, oy + 12 * s, 44 * s, 24 * s, '#38bdf8', 'A04');
+      }
+      drawFloorRing(ctx, ox, oy, R, '#38bdf8', 0.28, 1);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      fireLinear('A05_TOMATO', '(X)', '#a855f7', tPos.dist / s, 19, 4, 0, sx, sy, 28, false, 'SLOW');
+      if (fi >= 10) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05', statusFx: 'SLOW' });
+    } else if (atkId === 'A06') {
+      const R = spec.aoeR * s;
+      if (fi >= 2 && fi <= 12 && Number.isFinite(g.sockA_X)) {
+        drawStage2GroundRingWithTether(ctx, g, g.sockA_X, g.sockA_Y, g.sockA_X, oy + 10 * s, 36 * s, 20 * s, '#60a5fa', 'A06');
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.3;
+        const cx = ox + Math.cos(a) * 145 * s;
+        const cy = oy + Math.sin(a) * 86 * s;
+        drawSpriteOrAscii(ctx, g, 'A04_BRINE_SPLASH', cx, cy - 10 * s, a, 1.9 * s, 2.9 * s, '~~~', '#60a5fa', '#ffffff', 16 * s, glowOn);
+        drawStage2GroundRingWithTether(ctx, g, cx, cy - 10 * s, cx, cy, R, R * 0.56, '#60a5fa', 'A06', 'SLOW');
+      }
+    } else if (atkId === 'A07' && fi >= 10) {
+      fireLinear('A07_TOMATO_OHK', '((*))', '#c084fc', spec.rangePx, 24, 12, 0, sx, sy, spec.halfW, true);
+    }
+    return;
+  }
+
+  /* ---- LIBRARIAN ---- */
+  if (bossId === 'librarian') {
+    if (atkId === 'A01') {
+      [-0.14, 0, 0.14].forEach((da) => fireLinear('A01_PAGE_WHITE', '[=]', '#fef3c7', spec.rangePx, 16, 4, da, sx, sy, spec.halfW * 0.72));
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const prog = Math.min(1, t * 1.3);
+      const bx = ox + (tPos.x - ox) * prog;
+      const by = oy + (tPos.y - oy) * prog;
+      drawSpriteOrAscii(ctx, g, 'A02_SEALED_BOOK', bx, by - 12 * s, prog * 3, 2.0 * s, 3.0 * s, '[TOME]', '#fef3c7', '#ffffff', 16 * s, glowOn);
+      if (prog >= 1.0 || fi >= 8) {
+        const R = spec.aoeR * s * Math.min(1, (fi - 8) / 7);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const px = tPos.x + Math.cos(a) * R;
+          const py = tPos.y + Math.sin(a) * R * 0.56;
+          drawSpriteOrAscii(ctx, g, 'A01_PAGE_WHITE', px, py - 10 * s, a, 1.6 * s, 2.5 * s, '[~]', '#fef3c7', '#ffffff', 14 * s, glowOn);
+          reg(g, { type: 'circle', x: px, y: py, r: 22 * s, active: fi >= 9, tag: 'A02' });
+        }
+      }
+    } else if (atkId === 'A03') {
+      const R = (50 + t * (spec.aoeR - 50)) * s;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + t * 3.2;
+        const px = ox + Math.cos(a) * R;
+        const py = oy + Math.sin(a) * R * 0.56;
+        drawSpriteOrAscii(ctx, g, 'A03_PAGE_FROST', px, py - 12 * s, a, 1.8 * s, 2.8 * s, '[*]', '#38bdf8', '#ffffff', 15 * s, glowOn);
+        reg(g, { type: 'circle', x: px, y: py, r: 24 * s, active: true, tag: 'A03', statusFx: 'SLOW' });
+      }
+    } else if (atkId === 'A04') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      for (let i = 0; i < 6; i++) {
+        const drop = Math.max(0, Math.min(1, t * 1.4 - i * 0.1));
+        const bx = tPos.x + Math.cos(i * 1.3) * 42 * s;
+        const by = tPos.y + Math.sin(i * 1.3) * 24 * s;
+        drawSpriteOrAscii(ctx, g, 'A04_TOME_0', bx, by - (1 - drop) * 115 * s, drop * 2.4, 1.9 * s, 2.9 * s, '[B]', '#f43f5e', '#fef3c7', 16 * s, glowOn);
+      }
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: fi >= 8, tag: 'A04' });
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      drawSpriteOrAscii(ctx, g, 'A05_SILENCE_SEAL', tPos.x, tPos.y - 20 * s, 0, 2.2 * s, 3.4 * s, '[X]', '#e879f9', '#ffffff', 16 * s, glowOn);
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 20 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#a855f7', 'A05', 'SILENCE');
+    } else if (atkId === 'A06') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: g.sockA_X, tipY: g.sockA_Y,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: '#f59e0b',
+        famKey: 'A06_TOME_SWIPE',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.16,
+        fallbackGlyph: '[[#]]', tag: 'A06'
+      });
+    } else if (atkId === 'A07' && fi >= 10) {
+      fireLinear('A07_OVERDUE', '[LATE!]', '#ef4444', spec.rangePx, 18, 0, 0, sx, sy, spec.halfW, true);
+    }
+    return;
+  }
+
+  /* ---- GARGANTUA ---- */
+  if (bossId === 'gargantua') {
+    if (atkId === 'A01') {
+      fireLinear(`A01_BOULDER_${fi % 2}`, '(@)', '#c8a484', spec.rangePx, 24, 9, 0, sx, sy, spec.halfW);
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      fireLinear('A01_BOULDER_0', '(#)', '#c8a484', tPos.dist / s, 22, 6, 0, sx, sy, 32);
+      if (fi >= 10) {
+        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + 0.4;
+          const sx0 = tPos.x + Math.cos(a) * spec.aoeR * 0.88 * s;
+          const sy0 = tPos.y + Math.sin(a) * spec.aoeR * 0.52 * s;
+          drawSpriteOrAscii(ctx, g, 'A02_SHARD', sx0, sy0 - 12 * s, a, 1.9 * s, 2.9 * s, '<#>', '#fde047', '#ffffff', 16 * s, glowOn);
+          reg(g, { type: 'ellipse', x: sx0, y: sy0, rx: 32 * s, ry: 32 * 0.56 * s, active: true, tag: 'A02' });
+        }
+      }
+    } else if (atkId === 'A03') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: g.sockA_X, tipY: g.sockA_Y,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: '#f97316',
+        famKey: 'A03_BOULDER_FIST',
+        cw: 2.4 * s, ch: 3.65 * s, anchorXFrac: 0.14,
+        fallbackGlyph: '>>>@', tag: 'A03'
+      });
+    } else if (atkId === 'A04') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.bodyCenterX ?? ox, gripY: (g.bodyCoreY ?? oy) + 10 * s,
+        tipX: g.footRX, tipY: g.footRY,
+        prevTipX: g.prevFootRX, prevTipY: g.prevFootRY,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.90,
+        trailColor: '#f97316',
+        famKey: 'A04_FALCON_KICK',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.18,
+        fallbackGlyph: '>>>/', tag: 'A04'
+      });
+    } else if (atkId === 'A05') {
+      const gx = ox + aim.ux * 95 * s * t;
+      const gy = oy + aim.uy * 95 * s * t;
+      drawSpriteOrAscii(ctx, g, 'A05_GRAB_CLAW', gx, gy - 20 * s, aim.ang, 2.35 * s, 3.55 * s, '((@))', '#f97316', '#ffffff', 22 * s, glowOn);
+      drawStage2GroundRingWithTether(ctx, g, gx, gy - 20 * s, ox, oy, spec.aoeR * s, spec.aoeR * 0.56 * s, '#f97316', 'A05');
+    } else if (atkId === 'A06') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#f97316', 0.22, 1);
+      for (let i = 0; i < 4; i++) {
+        const a = fi * 0.45 + (i * Math.PI) / 2;
+        drawSpriteOrAscii(ctx, g, 'A06_TITAN_AURA', ox + Math.cos(a) * R * 0.58, oy + Math.sin(a) * R * 0.34 - 28 * s, a, 1.85 * s, 2.85 * s, '<#>', '#fde047', '#ffffff', 16 * s, glowOn);
+      }
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A06' });
+    } else if (atkId === 'A07' && fi >= 10) {
+      fireLinear('A07_SKIP_SLAB', '(o)', '#fde047', spec.rangePx, 20, 10, 0, sx, sy, spec.halfW, true);
+    }
+    return;
+  }
+
+  /* ---- DREADNOT ---- */
+  if (bossId === 'dreadnot') {
+    if (atkId === 'A01') {
+      fireLinear('A01_PLASMA', '((O))', '#38bdf8', spec.rangePx, 20, 0, 0, sx, sy, spec.halfW);
+      drawSpriteOrAscii(ctx, g, 'A01_MUZZLE_FLARE', sx, sy, aim.ang, 2.0 * s, 3.0 * s, '*', '#38bdf8', '#ffffff', 16 * s, glowOn, 1.0, 1.0, 0.22, true);
+    } else if (atkId === 'A02') {
+      const pt = fireLinear('A02_GIANT', '(((O)))', '#38bdf8', spec.rangePx, 30, 3, 0, sx, sy, spec.halfW);
+      drawFloorRing(ctx, pt.gx, pt.gy, 26 * s, '#38bdf8', 0.22, 1);
+    } else if (atkId === 'A03' || atkId === 'A04') {
+      drawCrispMultiSheathBeam(
+        ctx, sx, sy, ox, oy, aim.ang, spec.rangePx * s, spec.halfW * s,
+        '#ef4444', atkId === 'A04' ? '#38bdf8' : '#f87171', '#fef2f2',
+        s, g, 'A01_MUZZLE_FLARE', atkId, glowOn
+      );
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      [-1, 0, 1].forEach((k) => {
+        const tx = tPos.x + k * 84 * s;
+        const ty = tPos.y + (k === 0 ? -18 : 22) * s;
+        const yAir = ty - (1 - t) * 145 * s;
+        drawGroundShadow(ctx, tx, ty, 16 * s, 8 * s, '#f59e0b');
+        drawSpriteOrAscii(ctx, g, 'A05_ROCKET', tx, yAir, 0, 2.0 * s, 3.1 * s, 'v#v', '#f59e0b', '#fef08a', 20 * s, glowOn);
+        if (fi >= 9) reg(g, { type: 'ellipse', x: tx, y: ty, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05' });
+      });
+    } else if (atkId === 'A06') {
+      [-0.36, -0.12, 0.12, 0.36].forEach((da) => fireLinear('A05_ROCKET', '=>*', '#ef4444', spec.rangePx, 17, 0, da, sx, sy, spec.halfW * 0.6));
+    } else if (atkId === 'A07' && fi >= 9) {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#ef4444', 0.25, 1, true);
+      drawSpriteOrAscii(ctx, g, 'A07_LANDMINE', tPos.x, tPos.y - 8 * s, 0, 2.3 * s, 3.5 * s, '[X]', '#ef4444', '#fef08a', 20 * s, glowOn);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+    }
+    return;
+  }
+
+  /* ---- STARWEAVER ---- */
+  if (bossId === 'starweaver') {
+    if (atkId === 'A01') {
+      fireLinear('A01_STAR', '*===', '#fde047', spec.rangePx, 20, 0, 0, sx, sy, spec.halfW);
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      for (let i = 0; i < 5; i++) {
+        const pt = fireLinear('A02_FIREWORK', '*', '#fde047', tPos.dist / s, 17, 4, (i - 2) * 0.24, sx, sy, 22);
+        if (fi >= 10) {
+          for (let j = 0; j < 4; j++) {
+            const sa = (j / 4) * Math.PI * 2;
+            drawSpriteOrAscii(ctx, g, 'A00_ORB_STAR', pt.px + Math.cos(sa) * 34 * s, pt.py + Math.sin(sa) * 20 * s, sa, 1.45 * s, 2.2 * s, '+', '#f5d0fe', '#ffffff', 13 * s, glowOn);
+          }
+        }
+      }
+      if (fi >= 10) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+    } else if (atkId === 'A03') {
+      drawCrispMultiSheathBeam(ctx, sx, sy, ox, oy, aim.ang, spec.rangePx * s, spec.halfW * s, '#a855f7', '#fde047', '#ffffff', s, g, 'A01_STAR', 'A03', glowOn);
+    } else if (atkId === 'A04') {
+      const pts = [
+        [ox + aim.ux * 95 * s - aim.nx * 70 * s, oy + aim.uy * 95 * s - aim.ny * 70 * s],
+        [ox + aim.ux * 190 * s + aim.nx * 65 * s, oy + aim.uy * 190 * s + aim.ny * 65 * s],
+        [ox + aim.ux * 265 * s - aim.nx * 55 * s, oy + aim.uy * 265 * s - aim.ny * 55 * s],
+        [ox + aim.ux * 145 * s + aim.nx * 95 * s, oy + aim.uy * 145 * s + aim.ny * 95 * s]
+      ];
+      pts.forEach(([px, py]) => {
+        drawSpriteOrAscii(ctx, g, 'A01_STAR', px, py - 12 * s, fi * 0.4, 1.8 * s, 2.8 * s, '*', '#fde047', '#ffffff', 18 * s, glowOn);
+      });
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        reg(g, { type: 'capsule', x0: a[0], y0: a[1], x1: b[0], y1: b[1], r: spec.halfW * s * 0.72, active: fi >= 7, tag: 'A04' });
+      }
+    } else if (atkId === 'A05') {
+      const rotBase = (fi / 16) * Math.PI * 2;
+      const len = spec.rangePx * s;
+      for (let i = 0; i < 3; i++) {
+        const a = rotBase + (i * Math.PI * 2) / 3;
+        drawCrispMultiSheathBeam(
+          ctx, ox + Math.cos(a) * 30 * s, oy + Math.sin(a) * 18 * s - 22 * s,
+          ox, oy, a, len, spec.halfW * s, '#a855f7', '#fde047', '#ffffff', s, g, null, 'A05', glowOn
+        );
+      }
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      drawSpriteOrAscii(ctx, g, 'A06_GRAVITY_VORTEX', tPos.x, tPos.y - 14 * s, -fi * 0.45, 2.4 * s, 3.6 * s, '((*))', '#a855f7', '#ffffff', 24 * s, glowOn);
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#a855f7', 'A06', 'PULL');
+    } else if (atkId === 'A07' && fi >= 10) {
+      const R = spec.aoeR * s * Math.min(1, 0.35 + ohkT * 0.68);
+      drawFloorRing(ctx, ox, oy, R, '#fde047', 0.32, 1);
+      drawSpriteOrAscii(ctx, g, 'A07_SUPERNOVA', ox, oy - 34 * s, ohkT * 2, 2.5 * s, 3.8 * s, '*SUPERNOVA*', '#fef08a', '#ffffff', 16 * s, glowOn);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+    }
+    return;
+  }
+
+  /* ---- BANANQUEEN ---- */
+  if (bossId === 'bananqueen') {
+    if (atkId === 'A01') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      fireLinear('A01_PEEL', ')', '#facc15', tPos.dist / s, 18, 8, 0, sx, sy, 24);
+      if (fi >= 9) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A01', statusFx: 'SLOW' });
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      fireLinear('A02_BUNCH', ')))', '#facc15', tPos.dist / s, 20, 6, 0, sx, sy, 26);
+      if (fi >= 10) {
+        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          drawSpriteOrAscii(ctx, g, 'A01_PEEL', tPos.x + Math.cos(a) * 58 * s, tPos.y + Math.sin(a) * 36 * s - 12 * s, a, 1.7 * s, 2.6 * s, ')', '#fef08a', '#ffffff', 18 * s, glowOn);
+        }
+      }
+    } else if (atkId === 'A03') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: g.sockA_X, tipY: g.sockA_Y,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: '#facc15',
+        famKey: 'A03_BANANA_SCEPTRE',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.16,
+        fallbackGlyph: ')))>', tag: 'A03'
+      });
+    } else if (atkId === 'A04') {
+      drawFloorLane(ctx, ox, oy, aim.ang, spec.rangePx * s, spec.halfW * s, '#4ade80', 0.65, false);
+      for (let k = 1; k <= 4; k++) {
+        const px = ox - aim.ux * k * 28 * s + aim.nx * ((k % 2 ? 1 : -1) * 14 * s);
+        const py = oy - aim.uy * k * 18 * s + aim.ny * ((k % 2 ? 1 : -1) * 10 * s);
+        drawSpriteOrAscii(ctx, g, 'A01_PEEL', px, py - 6 * s, k * 0.9, 1.65 * s, 2.5 * s, ')', '#facc15', '#4ade80', 18 * s, glowOn);
+      }
+      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len: spec.rangePx * s, halfW: spec.halfW * s, active: true, tag: 'A04', statusFx: 'SLOW' });
+    } else if (atkId === 'A05' || atkId === 'A06') {
+      const base = atkId === 'A05' ? { x: ox, y: oy } : getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const R = spec.aoeR * s;
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.5;
+        const tx = base.x + Math.cos(a) * 82 * s;
+        const ty = base.y + Math.sin(a) * 48 * s;
+        drawSpriteOrAscii(ctx, g, 'A02_BUNCH', tx, ty - (1 - t) * 110 * s, fi, 1.8 * s, 2.8 * s, ')', '#facc15', '#ffffff', 18 * s, glowOn);
+        if (fi >= 9) reg(g, { type: 'ellipse', x: tx, y: ty, rx: R, ry: R * 0.56, active: true, tag: atkId });
+      }
+    } else if (atkId === 'A07' && fi >= 10) {
+      fireLinear(`A07_CROWN_${fi % 2}`, '{W}', '#fde047', spec.rangePx, 26, 10, 0, sx, sy, spec.halfW, true);
+    }
+    return;
+  }
+
+  /* ---- TIME ORACLE ---- */
+  if (bossId === 'timeoracle') {
+    if (atkId === 'A01' || atkId === 'A02') {
+      fireLinear('A01_GEAR', atkId === 'A02' ? '([O])' : '=[O]=', '#f59e0b', spec.rangePx, atkId === 'A02' ? 24 : 20, 6, 0, sx, sy, spec.halfW);
+    } else if (atkId === 'A03') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      drawSpriteOrAscii(ctx, g, 'A03_CHRONO_SUNDIAL', tPos.x, tPos.y - 14 * s, 0, 2.25 * s, 3.45 * s, '[T]', '#38bdf8', '#ffffff', 16 * s, glowOn);
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#38bdf8', 'A03', 'SLOW');
+    } else if (atkId === 'A04') {
+      const R = spec.aoeR * s;
+      for (let i = 0; i < 6; i++) {
+        const a = fi * 0.5 + (i / 6) * Math.PI * 2;
+        drawSpriteOrAscii(ctx, g, 'A04_SHIELD_GEAR', ox + Math.cos(a) * R * 0.85, oy + Math.sin(a) * R * 0.48 - 20 * s, a, 1.8 * s, 2.8 * s, '[O]', '#fbbf24', '#ffffff', 18 * s, glowOn);
+      }
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
+    } else if (atkId === 'A05') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: g.sockA_X, tipY: g.sockA_Y,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: '#f59e0b',
+        famKey: 'A05_GEAR_SMASH',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.16,
+        fallbackGlyph: '[O]>>', tag: 'A05'
+      });
+    } else if (atkId === 'A06') {
+      const dxPos = ox + aim.nx * 88 * s;
+      const dyPos = oy + aim.ny * 54 * s;
+      const dAng = Math.atan2(g.playerY - dyPos, g.playerX - dxPos);
+      drawSpriteOrAscii(ctx, g, 'A06_MINI_DRAGON', dxPos, dyPos - 24 * s, 0, 2.1 * s, 3.2 * s, '<^M^>', '#fb923c', '#fef08a', 20 * s, glowOn);
+      for (let k = 1; k <= 4; k++) {
+        const fx = dxPos + Math.cos(dAng) * k * 66 * s;
+        const fy = dyPos + Math.sin(dAng) * k * 66 * s - 16 * s;
+        drawSpriteOrAscii(ctx, g, 'A06_DRAGON_FLAME', fx, fy, dAng, (1.8 + k * 0.22) * s, (2.7 + k * 0.32) * s, '~^*', '#ff7620', '#fffcd0', 18 * s, glowOn, 1.1, 0.9 + k * 0.12, 0.5, true);
+      }
+      reg(g, { type: 'obb', x0: dxPos, y0: dyPos, ang: dAng, len: spec.rangePx * s, halfW: spec.halfW * s, active: true, tag: 'A06', statusFx: 'BURN' });
+    } else if (atkId === 'A07' && fi >= 6) {
+      const sweep = ((fi - 6) / 10) * Math.PI * 2;
+      const R = spec.aoeR * s;
+      const hx1 = ox + Math.cos(sweep) * R;
+      const hy1 = oy + Math.sin(sweep) * R * 0.56;
+      const hx2 = ox + Math.cos(sweep * 0.5 + 1.2) * R * 0.65;
+      const hy2 = oy + Math.sin(sweep * 0.5 + 1.2) * R * 0.56 * 0.65;
+      const a1 = Math.atan2(hy1 - oy, hx1 - ox);
+      const a2 = Math.atan2(hy2 - oy, hx2 - ox);
+      const d1 = Math.hypot(hx1 - ox, hy1 - oy);
+      const d2 = Math.hypot(hx2 - ox, hy2 - oy);
+      ctx.save();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(hx1, hy1);
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(hx2, hy2);
+      ctx.stroke();
+      ctx.restore();
+      drawSpriteOrAscii(ctx, g, 'A07_CLOCK_HAND', ox, oy - 10 * s, a1, 2.2 * s, 3.3 * s, '==>', '#ef4444', '#fef08a', 18 * s, glowOn, Math.max(1.2, d1 / (68 * s)), 1.0, 0.08, true);
+      drawSpriteOrAscii(ctx, g, 'A07_CLOCK_HAND', ox, oy - 10 * s, a2, 1.9 * s, 2.9 * s, '==>', '#f59e0b', '#fef08a', 16 * s, glowOn, Math.max(1.0, d2 / (68 * s)), 0.9, 0.08, true);
+      reg(g, { type: 'capsule', x0: ox, y0: oy, x1: hx1, y1: hy1, r: 24 * s, active: true, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'capsule', x0: ox, y0: oy, x1: hx2, y1: hy2, r: 22 * s, active: true, isOhk: true, tag: 'A07' });
+    }
+    return;
+  }
+
+  /* ---- SUGAR PLUM ---- */
+  if (bossId === 'sugarplum') {
+    if (atkId === 'A01') {
+      fireLinear('A01_NUT', '(o)', '#d97706', spec.rangePx, 18, 6, 0, sx, sy, spec.halfW);
+    } else if (atkId === 'A02') {
+      const R = (28 + t * (spec.aoeR - 28)) * s;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + t * 2.5;
+        const px = ox + Math.cos(a) * R;
+        const py = oy + Math.sin(a) * R * 0.56;
+        drawSpriteOrAscii(ctx, g, 'A02_CANDY', px, py - 12 * s, a, 1.8 * s, 2.8 * s, '<>', i % 2 ? '#e879f9' : '#f43f5e', '#ffffff', 16 * s, glowOn);
+        reg(g, { type: 'circle', x: px, y: py, r: 22 * s, active: true, tag: 'A02' });
+      }
+    } else if (atkId === 'A03') {
+      const d = spec.rangePx * s * t;
+      const gx = ox + aim.ux * d;
+      const gy = oy + aim.uy * d;
+      const px = sx + (gx - sx) * t;
+      const py = sy + (gy - sy) * t - 12 * s;
+      drawGroundShadow(ctx, gx, gy, (16 + t * 12) * s, (7 + t * 5) * s);
+      drawSpriteOrAscii(ctx, g, 'A03_GIANT_CANDY_CANE', px, py, aim.ang, 2.2 * s, 3.4 * s, '==J>', '#f43f5e', '#ffffff', 22 * s, glowOn, 1.0 + t * 0.85, 1.0 + t * 0.55, 0.5, true);
+      reg(g, { type: 'circle', x: gx, y: gy, r: spec.halfW * s * (0.85 + t * 0.35), active: true, tag: 'A03' });
+    } else if (atkId === 'A04') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockLX ?? g.gripSockX, gripY: g.gripSockLY ?? g.gripSockY,
+        tipX: g.sockB_X ?? g.sockA_X, tipY: g.sockB_Y ?? g.sockA_Y,
+        prevGripX: g.prevGripSockLX ?? g.prevGripSockX, prevGripY: g.prevGripSockLY ?? g.prevGripSockY,
+        prevTipX: g.prevSockB_X ?? g.prevSockA_X, prevTipY: g.prevSockB_Y ?? g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: '#e879f9',
+        famKey: 'A04_STAR_WAND',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.16,
+        fallbackGlyph: '*>>', tag: 'A04'
+      });
+    } else if (atkId === 'A05') {
+      const positions = [-1, 0, 1].map((k) => ({ x: ox + aim.nx * k * 68 * s, y: oy + aim.ny * k * 46 * s }));
+      syncTransientMinions(sbState, bossId, atkId, positions, 'NUTCRACKER');
+      positions.forEach((pos, idx) => {
+        if (!isMinionAlive(sbState, bossId, atkId, idx)) return;
+        drawSpriteOrAscii(ctx, g, 'A05_NUTCRACKER', pos.x, pos.y - 20 * s, 0, 2.0 * s, 3.0 * s, '[N]', '#dc2626', '#fde047', 18 * s, glowOn);
+        drawAsciiToken(ctx, pos.x, pos.y - 34 * s, '1HP', '#fef08a', '#ffffff', 9 * s, 0, false);
+        fireLinear('A01_NUT', '(o)', '#facc15', spec.rangePx, 15, 4, 0, pos.x, pos.y - 16 * s, 18);
+      });
+    } else if (atkId === 'A06') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#fbcfe8', 0.24, 1);
+      for (let i = 0; i < 8; i++) {
+        const a = fi * 0.45 + (i / 8) * Math.PI * 2;
+        drawSpriteOrAscii(ctx, g, 'A06_SUGAR_DUST', ox + Math.cos(a) * R * 0.68, oy + Math.sin(a) * R * 0.38 - 14 * s, a, 1.75 * s, 2.65 * s, '*', '#fbcfe8', '#ffffff', 16 * s, glowOn);
+      }
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A06', statusFx: 'SLOW' });
+    } else if (atkId === 'A07' && fi >= 10) {
+      fireLinear('A07_GOBSTOPPER', '(@)', '#e879f9', spec.rangePx, 20 + ohkT * 20, 9, 0, sx, sy, spec.halfW, true);
+    }
+    return;
+  }
+
+  /* ---- THORN DJINN (A01-A02 EXTENDING 3D LIMB PUNCH & VINE GRAPPLE, A04 BRAMBLE HEDGES, A05 WHIP) ---- */
+  if (bossId === 'thorndjinn') {
+    if (atkId === 'A01' || atkId === 'A02') {
+      const rootX = g.gripSockX ?? g.bodyCenterX ?? sx;
+      const rootY = g.gripSockY ?? (sy - 14 * s);
+      const reach = Math.max(58 * s, spec.rangePx * s * Math.sin(Math.min(0.95, Math.max(0.18, t)) * Math.PI));
+      const ex = ox + aim.ux * reach;
+      const ey = oy + aim.uy * reach;
+      const tipAirX = ex;
+      const tipAirY = ey - 16 * s;
+      const armLen = Math.max(36 * s, Math.hypot(tipAirX - rootX, tipAirY - rootY));
+      const armAng = Math.atan2(tipAirY - rootY, tipAirX - rootX);
+      const activeWindow = fi >= 7 && fi <= 12;
+
+      if (atkId === 'A01') {
+        // Anchored stretching oaken claw arm extending directly out of Thorn Djinn's hand!
+        const armStretch = Math.max(0.95, armLen / (76 * s));
+        drawSpriteOrAscii(
+          ctx, g, 'A01_BRIAR_ARM', rootX, rootY, armAng,
+          2.4 * s, 3.6 * s, '>>>#', '#7a9470', '#fef08a',
+          22 * s, glowOn, armStretch, 1.05, 0.08, true
+        );
+      } else {
+        // Braided barbed vine cord + grapple claw head at tip
+        ctx.save();
+        ctx.strokeStyle = '#4b5944';
+        ctx.lineWidth = 6.5 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rootX, rootY);
+        ctx.lineTo(tipAirX, tipAirY);
+        ctx.stroke();
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 2.6 * s;
+        ctx.setLineDash([7 * s, 5 * s]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        drawSpriteOrAscii(
+          ctx, g, 'A02_VINE_GRAPPLE', rootX, rootY, armAng,
+          2.3 * s, 3.5 * s, '<<<*', '#22c55e', '#fef08a',
+          22 * s, glowOn, Math.max(0.95, armLen / (74 * s)), 1.0, 0.08, true
+        );
+      }
+
+      if (activeWindow) {
+        const hw = spec.halfW * s;
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.rotate(aim.ang);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+        ctx.fillRect(0, -hw, reach, hw * 2);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.0 * s;
+        ctx.strokeRect(0, -hw, reach, hw * 2);
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.82)';
+        ctx.lineWidth = 1.1 * s;
+        ctx.strokeRect(1.5 * s, -(hw - 2 * s), Math.max(4, reach - 3 * s), Math.max(4, (hw - 2 * s) * 2));
+        ctx.restore();
+        drawStage2GroundRingWithTether(ctx, g, tipAirX, tipAirY, ex, ey, hw * 1.15, hw * 0.65, atkId === 'A02' ? '#22c55e' : '#f59e0b', atkId, atkId === 'A02' ? 'PULL' : '');
+        reg(g, { type: 'capsule', x0: ox, y0: oy, x1: ex, y1: ey, r: hw, active: true, tag: atkId, statusFx: atkId === 'A02' ? 'PULL' : '' });
+      }
+    } else if (atkId === 'A03') {
+      const R = spec.aoeR * s;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.25;
+        const cx = ox + Math.cos(a) * 140 * s;
+        const cy = oy + Math.sin(a) * 84 * s;
+        drawSpriteOrAscii(ctx, g, 'A03_THORN', cx, cy - 14 * s, 0, 1.9 * s, 2.9 * s, '/|\\', '#22c55e', '#fb7185', 20 * s, glowOn);
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: true, tag: 'A03' });
+      }
+    } else if (atkId === 'A04') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const rx = spec.aoeR * 0.64 * s;
+      const ry = rx * 0.58;
+      const arcsDeg = [[18, 102], [138, 222], [258, 342]];
+      arcsDeg.forEach(([d0, d1]) => {
+        for (let step = 0; step < 4; step++) {
+          const deg = d0 + ((d1 - d0) * (step + 0.5)) / 4;
+          const rad = (deg * Math.PI) / 180;
+          const hx = tPos.x + Math.cos(rad) * rx;
+          const hy = tPos.y + Math.sin(rad) * ry;
+          drawSpriteOrAscii(ctx, g, 'A04_BRAMBLE_WALL', hx, hy - 12 * s, rad + Math.PI * 0.5, 2.0 * s, 3.1 * s, '#@#', '#22c55e', '#fef08a', 16 * s, glowOn);
+        }
+      });
+      reg(g, { type: 'ring_arc', x: tPos.x, y: tPos.y, rx, ry, thickness: 22 * s, arcsDeg, active: true, tag: 'A04', statusFx: 'ROOT' });
+    } else if (atkId === 'A05') {
+      const a = fi * 1.1;
+      const R = spec.aoeR * s;
+      const whipStretch = Math.max(1.0, (R * 0.85) / (68 * s));
+      drawSpriteOrAscii(ctx, g, 'A05_VINE_WHIP', ox, oy - 20 * s, a, 2.3 * s, 3.5 * s, '~~~*', '#22c55e', '#fef08a', 20 * s, glowOn, whipStretch, 1.0, 0.08, true);
+      drawSpriteOrAscii(ctx, g, 'A05_VINE_WHIP', ox, oy - 20 * s, a + Math.PI, 2.3 * s, 3.5 * s, '~~~*', '#22c55e', '#fef08a', 20 * s, glowOn, whipStretch, 1.0, 0.08, true);
+      if (fi >= 7 && fi <= 12) {
+        drawStage2GroundRingWithTether(ctx, g, ox + Math.cos(a) * R * 0.8, oy + Math.sin(a) * R * 0.44 - 16 * s, ox, oy, R, R * 0.56, '#22c55e', 'A05');
+      }
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      drawSpriteOrAscii(ctx, g, 'A06_SEED', tPos.x, tPos.y - 14 * s, 0, 2.1 * s, 3.2 * s, '~~~ROOTS~~~', '#84cc16', '#ffffff', 16 * s, glowOn);
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A06', statusFx: 'SLOW' });
+    } else if (atkId === 'A07' && fi >= 10) {
+      fireLinear('A07_LANCE', '===>>>', '#fb7185', spec.rangePx, 24, 0, 0, sx, sy, spec.halfW, true);
+    }
+    return;
+  }
+
+  /* ---- LEVIATHAN ---- */
+  if (bossId === 'leviathan') {
+    if (atkId === 'A01') {
+      fireLinear('A01_HYDRO', '~~~O', '#22d3ee', spec.rangePx, 22, 0, 0, sx, sy, spec.halfW);
+    } else if (atkId === 'A02') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      [-1, 0, 1].forEach((k) => {
+        const cx = tPos.x + k * 78 * s;
+        const cy = tPos.y + (k === 0 ? -24 : 24) * s;
+        drawSpriteOrAscii(ctx, g, 'A02_TENTACLE_WHIP', cx, cy - 18 * s, fi * 0.35 - Math.PI * 0.4, 2.2 * s, 3.4 * s, '~S~', '#06b6d4', '#ecfeff', 20 * s, glowOn, 1.0, 1.0, 0.25, true);
+        drawStage2GroundRingWithTether(ctx, g, cx, cy - 18 * s, cx, cy, spec.aoeR * s, spec.aoeR * 0.56 * s, '#06b6d4', 'A02');
+      });
+    } else if (atkId === 'A03') {
+      const R = spec.aoeR * s * Math.min(1, 0.35 + t * 0.70);
+      drawFloorRing(ctx, ox, oy, R, '#22d3ee', 0.28, 1);
+      drawSpriteOrAscii(ctx, g, 'A03_ANCHOR', ox + Math.cos(fi) * R * 0.7, oy + Math.sin(fi) * R * 0.4 - 16 * s, fi * 0.5, 2.0 * s, 3.1 * s, '[+]', '#22d3ee', '#ffffff', 20 * s, glowOn);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A03' });
+    } else if (atkId === 'A04') {
+      const R = spec.aoeR * s;
+      drawFloorRing(ctx, ox, oy, R, '#22d3ee', 0.22, 1);
+      for (let i = 0; i < 4; i++) {
+        const a = fi * 0.45 + (i * Math.PI) / 2;
+        drawSpriteOrAscii(ctx, g, 'A04_ABYSS_CREST', ox + Math.cos(a) * R * 0.55, oy + Math.sin(a) * R * 0.32 - 32 * s, a, 1.9 * s, 2.9 * s, '<#>', '#67e8f9', '#ffffff', 16 * s, glowOn);
+      }
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
+    } else if (atkId === 'A05') {
+      fireLinear('A05_SHARK_FIN', '/^\\', '#38bdf8', spec.rangePx, 24, 0, 0, sx, sy, spec.halfW);
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      drawSpriteOrAscii(ctx, g, 'A06_SHARK_JAWS', tPos.x, tPos.y - 20 * s, 0, 2.4 * s, 3.6 * s, '<JAWS>', '#67e8f9', '#ffffff', 22 * s, glowOn, 1.0, 0.9 + Math.abs(Math.sin(fi)) * 0.3, 0.5, false);
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 20 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#06b6d4', 'A06');
+    } else if (atkId === 'A07' && fi >= 10) {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      drawSpriteOrAscii(ctx, g, 'A07_BREACH_JAWS_OHK', tPos.x, tPos.y - 28 * s, 0, 2.8 * s, 4.2 * s, '/^JAWS^\\', '#ef4444', '#ecfeff', 24 * s, glowOn, 1.05, 0.95 + ohkT * 0.3, 0.5, false);
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 28 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#ef4444', 'A07', '', true);
+    }
+    return;
+  }
+
+  /* ---- INDIE JONES (ALL 7 ATTACKS INCLUDING WHIP LASH, VIPERS, PITFALL & TEMPLE BOULDER) ---- */
+  if (bossId === 'indie') {
+    if (atkId === 'A01') {
+      const outerR = spec.aoeR * s;
+      const innerR = outerR * 0.72;
+      const midR = (outerR + innerR) * 0.5;
+      const a = aim.ang + (t - 0.5) * 2.1;
+      const tipX = ox + Math.cos(a) * midR;
+      const tipY = oy + Math.sin(a) * midR * 0.56 - 14 * s;
+      const rootX = g.gripSockX ?? sx;
+      const rootY = g.gripSockY ?? sy;
+      ctx.save();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 3.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(rootX, rootY);
+      ctx.quadraticCurveTo(ox + Math.cos(a - 0.5) * midR * 0.5, oy + Math.sin(a - 0.5) * midR * 0.28 - 22 * s, tipX, tipY);
+      ctx.stroke();
+      ctx.restore();
+      drawSpriteOrAscii(ctx, g, 'A01_BULLWHIP_LASH', tipX, tipY, a + Math.PI * 0.5, 2.4 * s, 3.6 * s, '~~~*', '#facc15', '#ffffff', 22 * s, glowOn);
+      reg(g, { type: 'ring_arc', x: ox, y: oy, rx: midR, ry: midR * 0.56, thickness: (outerR - innerR), active: fi >= 7 && fi <= 12, tag: 'A01' });
+    } else if (atkId === 'A02') {
+      const rootX = g.gripSockX ?? sx;
+      const rootY = g.gripSockY ?? sy;
+      const reach = Math.max(58 * s, spec.rangePx * s * Math.min(1, t * 1.15));
+      const ex = ox + aim.ux * reach;
+      const ey = oy + aim.uy * reach;
+      const tipAirX = ex;
+      const tipAirY = ey - 14 * s;
+      const whipLen = Math.max(36 * s, Math.hypot(tipAirX - rootX, tipAirY - rootY));
+      const whipAng = Math.atan2(tipAirY - rootY, tipAirX - rootX);
+      ctx.save();
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 3.8 * s;
+      ctx.beginPath();
+      ctx.moveTo(rootX, rootY);
+      ctx.lineTo(tipAirX, tipAirY);
+      ctx.stroke();
+      ctx.restore();
+      drawSpriteOrAscii(ctx, g, 'A02_GRAPPLE_WHIP', rootX, rootY, whipAng, 2.3 * s, 3.5 * s, '--->J', '#ef4444', '#fef08a', 20 * s, glowOn, Math.max(0.95, whipLen / (72 * s)), 1.0, 0.10, true);
+      if (fi >= 7 && fi <= 12) {
+        drawStage2GroundRingWithTether(ctx, g, tipAirX, tipAirY, ex, ey, spec.halfW * 1.1 * s, spec.halfW * 0.62 * s, '#ef4444', 'A02', 'PULL');
+        reg(g, { type: 'capsule', x0: ox, y0: oy, x1: ex, y1: ey, r: spec.halfW * s, active: true, tag: 'A02', statusFx: 'PULL' });
+      }
+    } else if (atkId === 'A03') {
+      const cx = ox + aim.ux * 135 * s;
+      const cy = oy + aim.uy * 135 * s;
+      drawSpriteOrAscii(ctx, g, 'A03_PURPLE_WHIP_FLURRY', cx, cy - 16 * s, fi * 0.8, 2.35 * s, 3.55 * s, '~~~*~~~', '#a855f7', '#ffffff', 20 * s, glowOn);
+      drawSpriteOrAscii(ctx, g, 'A03_PURPLE_WHIP_FLURRY', cx, cy - 16 * s, -fi * 0.8 + 1.5, 2.15 * s, 3.25 * s, '~~~', '#e879f9', '#ffffff', 16 * s, glowOn);
+      drawStage2GroundRingWithTether(ctx, g, cx, cy - 16 * s, cx, cy, spec.aoeR * s, spec.aoeR * 0.56 * s, '#a855f7', 'A03');
+    } else if (atkId === 'A04') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      drawSpriteOrAscii(ctx, g, 'A04_PITFALL_TRAP', tPos.x, tPos.y - 4 * s, 0, 2.4 * s, 3.6 * s, '(PIT)', '#d97706', '#fef3c7', 16 * s, glowOn);
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 4 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#d97706', 'A04', 'ROOT');
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      if (fi < 10) {
+        fireLinear('A05_SNAKE_JAR', '[J]', '#22c55e', tPos.dist / s, 20, 6, 0, sx, sy, 26);
+      } else {
+        const positions = [-1, 0, 1].map((k) => ({ x: tPos.x + k * 34 * s, y: tPos.y + (k === 0 ? -12 : 14) * s }));
+        syncTransientMinions(sbState, bossId, atkId, positions, 'SNAKE');
+        positions.forEach((pos, idx) => {
+          if (!isMinionAlive(sbState, bossId, atkId, idx)) return;
+          drawGroundShadow(ctx, pos.x, pos.y + 4 * s, 10 * s, 4 * s);
+          drawSpriteOrAscii(ctx, g, 'A05_TEMPLE_VIPER', pos.x, pos.y - 10 * s, aim.ang, 1.9 * s, 2.9 * s, '~S>', '#4ade80', '#ffffff', 16 * s, glowOn);
+          drawAsciiToken(ctx, pos.x, pos.y - 24 * s, '1HP', '#fef08a', '#ffffff', 9 * s, 0, false);
+          reg(g, { type: 'circle', x: pos.x, y: pos.y, r: 22 * s, active: true, tag: 'A05_1HP' });
+        });
+      }
+    } else if (atkId === 'A06') {
+      const rollDist = spec.rangePx * s * t;
+      const bx = ox + aim.ux * rollDist;
+      const by = oy + aim.uy * rollDist;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.52)';
+      ctx.lineWidth = 18 * s;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.restore();
+      drawGroundShadow(ctx, bx, by + 6 * s, 28 * s, 12 * s);
+      drawSpriteOrAscii(ctx, g, `A06_BOULDER_${fi % 2}`, bx, by - 22 * s, t * 8, 2.7 * s, 4.1 * s, '((@))', '#d97706', '#fef08a', 26 * s, glowOn);
+      reg(g, { type: 'circle', x: bx, y: by, r: spec.halfW * s, active: true, tag: 'A06' });
+    } else if (atkId === 'A07' && fi >= 10) {
+      fireLinear('A07_SLUG', '===o', '#fde047', spec.rangePx, 20, 0, 0, sx, sy, spec.halfW, true);
+    }
+    return;
+  }
+
+  /* ---- SORA ---- */
+  if (bossId === 'sora') {
+    if (atkId === 'A01' || atkId === 'A04') {
+      drawStage2LiveWeaponHitbox(ctx, g, {
+        aim, ox, oy, s, glowOn,
+        gripX: g.gripSockX, gripY: g.gripSockY,
+        tipX: g.sockA_X, tipY: g.sockA_Y,
+        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
+        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
+        active: fi >= 7 && fi <= 12,
+        halfW: spec.halfW * s,
+        fallbackLen: spec.rangePx * s * 0.88,
+        trailColor: atkId === 'A04' ? '#ef4444' : '#3b82f6',
+        famKey: 'A01_KEYBLADE_SLASH',
+        cw: 2.35 * s, ch: 3.55 * s, anchorXFrac: 0.16,
+        fallbackGlyph: atkId === 'A04' ? '///KEY-4///' : '===T>', tag: atkId
+      });
+    } else if (atkId === 'A02') {
+      const boomT = t <= 0.5 ? t * 2 : (1 - t) * 2;
+      const gx = ox + aim.ux * spec.rangePx * s * boomT;
+      const gy = oy + aim.uy * spec.rangePx * s * boomT;
+      drawGroundShadow(ctx, gx, gy, 15 * s, 6.5 * s);
+      drawSpriteOrAscii(ctx, g, `A02_KEYBLADE_${fi % 2}`, gx, gy - 20 * s, fi * 1.4, 2.2 * s, 3.4 * s, '==T', '#facc15', '#ffffff', 24 * s, glowOn);
+      reg(g, { type: 'circle', x: gx, y: gy, r: spec.halfW * s, active: true, tag: 'A02' });
+    } else if (atkId === 'A03') {
+      [-0.24, 0, 0.24].forEach((da) => fireLinear('A03_BOLT', '*>', '#60a5fa', spec.rangePx, 19, 0, da, sx, sy, spec.halfW * 0.6));
+    } else if (atkId === 'A05') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      const yAir = tPos.y - (1 - t) * 150 * s;
+      drawGroundShadow(ctx, tPos.x, tPos.y, 20 * s, 9 * s);
+      drawSpriteOrAscii(ctx, g, 'A05_METEOR', tPos.x, yAir, fi * 0.5, 2.3 * s, 3.5 * s, '((*))', '#ef4444', '#fef08a', 26 * s, glowOn);
+      if (fi >= 9) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05' });
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
+      [-1, 0, 1].forEach((k) => {
+        const bx = tPos.x + k * 34 * s;
+        const by = tPos.y + Math.abs(k) * 10 * s;
+        drawSpriteOrAscii(ctx, g, 'A06_THUNDER_BOLT', bx, by - 34 * s, 0, 2.1 * s, 3.2 * s, '/|/', '#facc15', '#ffffff', 20 * s, glowOn, 1.0, 1.25, 0.5, false);
+      });
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 34 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#facc15', 'A06');
+    } else if (atkId === 'A07' && fi >= 10) {
+      const R = spec.aoeR * s * Math.min(1, 0.35 + ohkT * 0.68);
+      drawFloorRing(ctx, ox, oy, R, '#18181b', 0.42, 1);
+      drawSpriteOrAscii(ctx, g, 'A07_BLACK_HEART', ox, oy - 30 * s, 0, 2.5 * s, 3.8 * s, '<BLACK HEART>', '#ef4444', '#ffffff', 20 * s, glowOn, 1.15 + ohkT * 0.45, 1.15 + ohkT * 0.45, 0.5, false);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+    }
+    return;
+  }
+
+  /* ---- PIP & POP (NATIVE CELESTIAL ORB DUO + CHAIN LINK SPRITES + 1-HP MIRROR DECOYS) ---- */
+  if (bossId === 'pip' || bossId === 'pop') {
+    const isPip = bossId === 'pip';
+    const orbFam = isPip ? 'A01_SOLAR_ORB' : 'A01_ECLIPSE_ORB';
+    const mirrorFam = isPip ? 'A04_MIRROR_PIP' : 'A04_MIRROR_POP';
+    const partnerFam = isPip ? 'A05_POP_PARTNER' : 'A05_PIP_PARTNER';
+    const novaFam = isPip ? 'A07_SOLAR_NOVA' : 'A07_ECLIPSE_NOVA';
+    const chainCol = isPip ? '#fde68a' : '#c084fc';
+
+    if (atkId === 'A01' || atkId === 'A03') {
+      const R = (atkId === 'A03' ? (spec.aoeR * 0.5 + t * spec.aoeR * 0.5) : spec.aoeR * 0.78) * s;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + fi * 0.36;
+        const px = ox + Math.cos(a) * R;
+        const py = oy + Math.sin(a) * R * 0.56;
+        drawSpriteOrAscii(ctx, g, orbFam, px, py - 18 * s, a, 1.9 * s, 2.9 * s, isPip ? '<*>' : '<>', th.primary, '#ffffff', 17 * s, glowOn);
+        reg(g, { type: 'circle', x: px, y: py, r: 24 * s, active: true, tag: atkId });
+      }
+    } else if (atkId === 'A02' || atkId === 'A05') {
+      let partnerX, partnerY;
+      if (!isPip && atkId === 'A02') {
+        const sweepA = fi * 0.85;
+        partnerX = ox + Math.cos(sweepA) * spec.aoeR * 0.85 * s;
+        partnerY = oy + Math.sin(sweepA) * spec.aoeR * 0.48 * s;
+      } else {
+        const d = spec.rangePx * s * Math.min(1, 0.35 + t * 0.65);
+        partnerX = ox + aim.ux * d + Math.cos(fi * 0.65) * 24 * s;
+        partnerY = oy + aim.uy * d + Math.sin(fi * 0.65) * 16 * s;
+      }
+      const chainEndY = partnerY - 18 * s;
+      const cDx = partnerX - sx;
+      const cDy = chainEndY - sy;
+      const cDist = Math.max(24 * s, Math.hypot(cDx, cDy));
+      const cAng = Math.atan2(cDy, cDx);
+      const links = Math.max(2, Math.min(12, Math.round(cDist / (26 * s))));
+      for (let l = 1; l < links; l++) {
+        const u = l / links;
+        drawSpriteOrAscii(ctx, g, 'A02_CHAIN_LINK', sx + cDx * u, sy + cDy * u, cAng, 1.55 * s, 2.35 * s, '=', chainCol, '#ffffff', 12 * s, glowOn);
+      }
+      drawGroundShadow(ctx, partnerX, partnerY + 6 * s, 18 * s, 8 * s);
+      drawSpriteOrAscii(ctx, g, partnerFam, partnerX, partnerY - 20 * s, fi * 0.3, 2.3 * s, 3.5 * s, isPip ? '[POP]' : '[PIP]', isPip ? '#c084fc' : '#fde68a', '#ffffff', 18 * s, glowOn);
+      reg(g, { type: 'capsule', x0: ox, y0: oy, x1: partnerX, y1: partnerY, r: (spec.halfW || 28) * s, active: true, tag: atkId });
+      reg(g, { type: 'circle', x: partnerX, y: partnerY, r: 34 * s, active: true, tag: atkId });
+    } else if (atkId === 'A04') {
+      const positions = [{ x: ox - 102 * s, y: oy }, { x: ox + 102 * s, y: oy }];
+      syncTransientMinions(sbState, bossId, atkId, positions, 'DECOY');
+      positions.forEach((pos, idx) => {
+        if (!isMinionAlive(sbState, bossId, atkId, idx)) return;
+        drawGroundShadow(ctx, pos.x, pos.y + 6 * s, 16 * s, 7 * s);
+        drawSpriteOrAscii(ctx, g, mirrorFam, pos.x, pos.y - 22 * s, 0, 2.2 * s, 3.4 * s, '[MIRROR]', th.glow, '#ffffff', 14 * s, glowOn);
+        drawAsciiToken(ctx, pos.x, pos.y - 42 * s, '1HP', '#fef08a', '#ffffff', 9 * s, 0, false);
+        reg(g, { type: 'ellipse', x: pos.x, y: pos.y, rx: spec.aoeR * 0.72 * s, ry: spec.aoeR * 0.40 * s, active: true, tag: 'A04_1HP' });
+      });
+    } else if (atkId === 'A06') {
+      const tPos = getClampedTarget(ox, oy, aim, spec.rangePx * 0.55, s);
+      const positions = [{ x: tPos.x, y: tPos.y }];
+      syncTransientMinions(sbState, bossId, atkId, positions, 'ECHO');
+      if (isMinionAlive(sbState, bossId, atkId, 0)) {
+        drawGroundShadow(ctx, tPos.x, tPos.y + 6 * s, 18 * s, 8 * s);
+        drawSpriteOrAscii(ctx, g, mirrorFam, tPos.x, tPos.y - 24 * s, 0, 2.3 * s, 3.5 * s, '[ECHO 6s]', '#e879f9', '#ffffff', 14 * s, glowOn);
+        drawAsciiToken(ctx, tPos.x, tPos.y - 44 * s, '1HP', '#fef08a', '#ffffff', 9 * s, 0, false);
+        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A06_1HP' });
+      }
+    } else if (atkId === 'A07' && fi >= 10) {
+      const R = spec.aoeR * s * Math.min(1, 0.35 + ohkT * 0.68);
+      drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.34, 1);
+      drawSpriteOrAscii(ctx, g, novaFam, ox, oy - 30 * s, ohkT * 1.4, 2.6 * s, 3.9 * s, isPip ? '*SOLAR NOVA*' : '*ECLIPSE NOVA*', '#fef08a', '#ffffff', 17 * s, glowOn, 1.2 + ohkT * 0.55, 1.2 + ohkT * 0.55, 0.5, false);
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+    }
   }
 }

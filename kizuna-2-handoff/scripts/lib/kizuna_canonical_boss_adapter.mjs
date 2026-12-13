@@ -157,20 +157,20 @@ export const CANONICAL_BOSS_META = {
   },
   gargantua: {
     id: 'gargantua',
-    displayName: 'Gargantua, Obsidian Colossus',
+    displayName: 'Gargantua, Sandstone Colossus',
     sourceLabel: 'STAGE-2 CANON 3D',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
-    paletteId: 'gargantua_magma',
+    paletteId: 'sandstone_titan',
     camSpec: STAGE2_3D_REGISTRY.gargantua.camSpec
   },
   dreadnot: {
     id: 'dreadnot',
-    displayName: 'Dread-Not',
+    displayName: 'Dreadnought, Ironclad Siege-Relic',
     sourceLabel: 'STAGE-2 CANON 3D',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
-    paletteId: 'dread_titanium',
+    paletteId: 'dreadnought_steel',
     camSpec: STAGE2_3D_REGISTRY.dreadnot.camSpec
   },
   starweaver: {
@@ -202,7 +202,7 @@ export const CANONICAL_BOSS_META = {
   },
   sugarplum: {
     id: 'sugarplum',
-    displayName: 'Sugar Plum, Candy Hexer',
+    displayName: 'Sugar Plum Witch, Candy Hexer',
     sourceLabel: 'STAGE-2 CANON 3D',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
@@ -211,11 +211,11 @@ export const CANONICAL_BOSS_META = {
   },
   thorndjinn: {
     id: 'thorndjinn',
-    displayName: 'Thorn-Djinn',
+    displayName: 'Thorn Elemental Djinn, Briar-Heart',
     sourceLabel: 'STAGE-2 CANON 3D',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
-    paletteId: 'thorndjinn_briar',
+    paletteId: 'briar_bark',
     camSpec: STAGE2_3D_REGISTRY.thorndjinn.camSpec
   },
   leviathan: {
@@ -440,7 +440,8 @@ function classifyGenericHumanoidSlot(mesh, parentName, boneAncestry) {
   }
   if (layer === 'HAIR' || p.startsWith('hair_') || id.includes('hair') || id.includes('bang') ||
       id.includes('ponytail') || id.includes('pigtail') || id.includes('bun') || id.includes('mane') ||
-      id.includes('beard') || id.includes('mustache') || id.includes('braid') || id.includes('tuft_head')) {
+      id.includes('beard') || id.includes('mustache') || id.includes('braid') || id.includes('tuft_head') ||
+      id.includes('curl')) {
     return 'hair';
   }
   if (p === 'head' || anc.includes('head')) {
@@ -451,7 +452,8 @@ function classifyGenericHumanoidSlot(mesh, parentName, boneAncestry) {
     return 'collar';
   }
   if (p === 'clavicle_r' || p === 'clavicle_l' || id.includes('pauldron') || id.includes('epaulet') ||
-      id.includes('shoulder') || id.includes('mantle') || id.includes('kataginu') || id.includes('spike_sh')) {
+      id.includes('shoulder') || id.includes('mantle') || id.includes('kataginu') || id.includes('spike_sh') ||
+      id.includes('time_gear')) {
     return 'shoulders';
   }
   if (layer === 'BACK' || p === 'back_prop' || p.startsWith('cloak_') || p.startsWith('wing_') ||
@@ -471,8 +473,9 @@ function classifyGenericHumanoidSlot(mesh, parentName, boneAncestry) {
   }
   if (p.includes('thigh') || p.includes('calf') || p.includes('foot') || p.includes('wheel_') ||
       p.startsWith('skirt_') || anc.some((b) => b.includes('thigh') || b.includes('calf') || b.includes('foot') || b.includes('wheel_')) ||
-      id.includes('skirt') || id.includes('dress') || id.includes('gown') || id.includes('boot') ||
-      id.includes('wheel') || id.includes('pant') || id.includes('greave')) {
+      id.includes('skirt') || id.includes('dress') || id.includes('gown') || id.includes('robe') || id.includes('boot') ||
+      id.includes('wheel') || id.includes('pant') || id.includes('greave') ||
+      id.includes('_leg_') || id.includes('spiral') || id.includes('tendril') || id.includes('root_core')) {
     if (id.includes('bodice')) return 'torso';
     return 'legs';
   }
@@ -596,10 +599,19 @@ function getCanonicalTemplate(bossId) {
 const FROST_AVAILABLE = new Set(['head', 'hair', 'headgear', 'torso', 'waist', 'legs', 'arms', 'backProp', 'weaponL', 'aura']);
 const MOON_AVAILABLE = new Set(['head', 'hair', 'headgear', 'collar', 'torso', 'shoulders', 'legs', 'arms', 'backProp', 'weaponR', 'weaponL']);
 
+const GARG_AVAILABLE = new Set(['head', 'torso', 'shoulders', 'waist', 'legs', 'arms']);
+const DREAD_AVAILABLE = new Set(['head', 'headgear', 'collar', 'torso', 'shoulders', 'waist', 'legs', 'arms', 'backProp', 'weaponL']);
+const THORN_AVAILABLE = new Set(['head', 'headgear', 'torso', 'shoulders', 'waist', 'legs', 'arms']);
+
 function inferCatalogPresence(bossId, slot) {
   if (bossId === 'frost') return FROST_AVAILABLE.has(slot);
   if (bossId === 'moonhowl') return MOON_AVAILABLE.has(slot);
+  if (bossId === 'gargantua') return GARG_AVAILABLE.has(slot);
+  if (bossId === 'dreadnot') return DREAD_AVAILABLE.has(slot);
+  if (bossId === 'thorndjinn') return THORN_AVAILABLE.has(slot);
   if (bossId === 'isoka' && slot === 'backProp') return false; // Isoka is explicitly capeless
+  if (bossId === 'sugarplum' && (slot === 'backProp' || slot === 'weaponR')) return false; // Wingless gothic witch with raised left-arm starburst wand
+  if (bossId === 'timeoracle' && (slot === 'weaponR' || slot === 'weaponL')) return false; // Open bell-sleeves in neutral
   if ((bossId === 'pip' || bossId === 'pop') && (slot === 'legs' || slot === 'waist')) return false;
   if (slot === 'aura') return bossId === 'lina' || bossId === 'frost' || bossId === 'starweaver' || bossId === 'timeoracle' || bossId === 'pip' || bossId === 'pop' || bossId === 'hollowwarden';
   return true;

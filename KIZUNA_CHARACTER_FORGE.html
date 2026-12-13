@@ -777,7 +777,7 @@
     /* Spore Body Mode Segmented Switch & Skeleton Joint Graph */
     .mode-segmented {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
       gap: 4px;
       padding: 4px;
       background: var(--bg-input);
@@ -1201,6 +1201,9 @@
               <select id="selNewBase">
                 <option value="blank_biped">Blank Biped Frame (Athletic)</option>
                 <option value="blank_quadruped">Blank Quadruped Wolf Frame (Moonhowl Rig)</option>
+                <option value="blank_flying_insect">Blank Flying Insect Frame (4 Wings / 6 Legs)</option>
+                <option value="blank_spider">Blank Spider Arachnid Frame (8-Leg)</option>
+                <option value="blank_ground_insect">Blank Ground Insect Frame (6-Leg Beetle)</option>
                 <option value="blank_mob">Blank Agile Mob Frame (5.4-Head)</option>
                 <option value="clone_current">Clone Current Character</option>
               </select>
@@ -1302,7 +1305,7 @@
       COLS,
       ROWS,
       DIRS_8_SPEC
-    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V5_0';
+    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V5_1';
 
     const SAVED_RECIPES_KEY = 'kizuna_forge_saved_recipes_v1';
     const CUSTOM_FIXTURES_KEY = 'kizuna_custom_forge_fixtures_v1';
@@ -2455,7 +2458,14 @@
       if (!Array.isArray(existing)) existing = [];
       const filtered = existing.filter((f) => f.id !== pack.id);
       filtered.unshift(pack);
-      localStorage.setItem(CUSTOM_FIXTURES_KEY, JSON.stringify(filtered.slice(0, 8)));
+      for (const maxKeep of [24, 16, 10, 6, 3]) {
+        try {
+          localStorage.setItem(CUSTOM_FIXTURES_KEY, JSON.stringify(filtered.slice(0, maxKeep)));
+          break;
+        } catch (_quotaErr) {
+          // Retry with fewer entries if browser localStorage quota is tight
+        }
+      }
     }
 
     function slugId(name) {
@@ -2614,16 +2624,94 @@
           paletteId: 'bloodmoon_astral',
           scale: 1.0,
           parts: {
-            head: 'lupine_snout_head',
+            head: 'quad_drake_skull',
             hair: 'none',
             headgear: 'none',
             collar: 'none',
-            torso: 'moon_lupine_ribcage',
+            torso: 'quad_muscular_torso',
             shoulders: 'none',
             waist: 'none',
-            legs: 'moon_digitigrade_hind',
-            arms: 'moon_crimson_forepaws',
-            backProp: 'moon_plumed_wolf_tail',
+            legs: 'quad_digitigrade_legs',
+            arms: 'quad_armored_forepaws',
+            backProp: 'quad_spiked_tail',
+            weaponR: 'none',
+            weaponL: 'none',
+            aura: 'none',
+            companions: 'none'
+          }
+        });
+      } else if (base === 'blank_flying_insect') {
+        nextRec = normalizeModularRecipe({
+          id: slugId(name),
+          name,
+          entityClass: role,
+          archetype: 'flying_insect',
+          stanceId: 'insect_hover',
+          paletteId: 'crimson_hornet',
+          scale: 1.0,
+          parts: {
+            head: 'hornet_compound_head',
+            hair: 'none',
+            headgear: 'none',
+            collar: 'none',
+            torso: 'hornet_banded_thorax',
+            shoulders: 'none',
+            waist: 'none',
+            legs: 'insect_six_tucked_legs',
+            arms: 'insect_raptorial_claws',
+            backProp: 'hornet_monarch_stinger_wings',
+            weaponR: 'none',
+            weaponL: 'none',
+            aura: 'none',
+            companions: 'none'
+          }
+        });
+      } else if (base === 'blank_spider') {
+        nextRec = normalizeModularRecipe({
+          id: slugId(name),
+          name,
+          entityClass: role,
+          archetype: 'arachnid_spider',
+          stanceId: 'spider_stalk',
+          paletteId: 'widow_obsidian',
+          scale: 1.0,
+          parts: {
+            head: 'spider_multi_eye_head',
+            hair: 'none',
+            headgear: 'none',
+            collar: 'none',
+            torso: 'spider_cephalothorax_sac',
+            shoulders: 'none',
+            waist: 'none',
+            legs: 'spider_eight_arched_legs',
+            arms: 'spider_venom_pedipalps',
+            backProp: 'spider_brood_spinneret_sac',
+            weaponR: 'none',
+            weaponL: 'none',
+            aura: 'none',
+            companions: 'none'
+          }
+        });
+      } else if (base === 'blank_ground_insect') {
+        nextRec = normalizeModularRecipe({
+          id: slugId(name),
+          name,
+          entityClass: role,
+          archetype: 'ground_insect',
+          stanceId: 'beetle_brace',
+          paletteId: 'gilded_scarab',
+          scale: 1.0,
+          parts: {
+            head: 'scarab_stag_head',
+            hair: 'none',
+            headgear: 'none',
+            collar: 'none',
+            torso: 'scarab_elytra_carapace',
+            shoulders: 'none',
+            waist: 'none',
+            legs: 'beetle_six_hexapod_legs',
+            arms: 'scarab_crusher_forelegs',
+            backProp: 'scarab_gilded_shell_crest',
             weaponR: 'none',
             weaponL: 'none',
             aura: 'none',
@@ -2819,10 +2907,13 @@
         const allMobs = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass !== 'BOSS');
         const q = (appState.rosterSearch || '').trim().toLowerCase();
         const fMode = appState.rosterFilter || 'all';
+        const isCreatureArchId = (id) => id === 'flying_insect' || id === 'arachnid_spider' || id === 'ground_insect';
         const matchItem = (r) => {
           const isQuad = r.archetype === 'quadruped_beast';
-          if (fMode === 'biped' && isQuad) return false;
+          const isCreat = isCreatureArchId(r.archetype);
+          if (fMode === 'biped' && (isQuad || isCreat)) return false;
           if (fMode === 'quadruped' && !isQuad) return false;
+          if (fMode === 'creature' && !isCreat) return false;
           if (!q) return true;
           const meta = r.rosterSourceId ? CANONICAL_BOSS_META[r.rosterSourceId] : null;
           return r.name.toLowerCase().includes(q)
@@ -2842,7 +2933,13 @@
           const active = appState.recipe.id === r.id ? 'active' : '';
           const archLabel = r.archetype === 'quadruped_beast'
             ? 'Quadruped'
-            : (ARCHETYPES[r.archetype]?.label.split(' (')[0] || 'Biped');
+            : r.archetype === 'flying_insect'
+              ? 'Flying Insect'
+              : r.archetype === 'arachnid_spider'
+                ? 'Spider (8-Leg)'
+                : r.archetype === 'ground_insect'
+                  ? 'Ground Insect'
+                  : (ARCHETYPES[r.archetype]?.label.split(' (')[0] || 'Biped');
           const canonMeta = r.rosterSourceId ? CANONICAL_BOSS_META[r.rosterSourceId] : null;
           const srcHtml = isCustom
             ? `<span class="ok">${escHtml(r._source)}</span>`
@@ -2863,11 +2960,12 @@
         };
 
         bodyEl.innerHTML = `
-          <input id="inpRosterSearch" type="text" placeholder="Search 25 bosses, rigs, or saved units..." value="${escHtml(appState.rosterSearch)}" />
+          <input id="inpRosterSearch" type="text" placeholder="Search bosses, insect/spider rigs, or saved units..." value="${escHtml(appState.rosterSearch)}" />
           <div class="roster-filter-bar">
             <button class="roster-filter-btn ${fMode === 'all' ? 'active' : ''}" data-rf="all" type="button">All (${allBosses.length + allMobs.length})</button>
             <button class="roster-filter-btn ${fMode === 'biped' ? 'active' : ''}" data-rf="biped" type="button">Biped</button>
-            <button class="roster-filter-btn ${fMode === 'quadruped' ? 'active' : ''}" data-rf="quadruped" type="button">Quadruped</button>
+            <button class="roster-filter-btn ${fMode === 'quadruped' ? 'active' : ''}" data-rf="quadruped" type="button">Quad</button>
+            <button class="roster-filter-btn ${fMode === 'creature' ? 'active' : ''}" data-rf="creature" type="button">Insect/Spider</button>
           </div>
           ${customAll.length ? `
             <div class="sub-heading"><span>My Saved Characters (${customAll.length})</span></div>
@@ -2927,8 +3025,15 @@
 
       // 2. BODY, SPORE SKELETON POSE, ARCHETYPE & STANCE TAB
       if (tab.id === 'body') {
-        const isQuad = appState.recipe.archetype === 'quadruped_beast';
-        subEl.textContent = `${isQuad ? 'Quadruped' : 'Biped'} · ${ARCHETYPES[appState.recipe.archetype]?.label} · ${appState.recipe.entityClass}`;
+        const curArch = appState.recipe.archetype;
+        const isQuad = curArch === 'quadruped_beast';
+        const isFly = curArch === 'flying_insect';
+        const isSpider = curArch === 'arachnid_spider';
+        const isGroundBug = curArch === 'ground_insect';
+        const isOrb = curArch === 'floating_orb';
+        const isBiped = !isQuad && !isFly && !isSpider && !isGroundBug && !isOrb;
+        const rigModeLabel = isOrb ? 'Celestial Orb' : isQuad ? 'Quadruped' : isFly ? 'Flying Insect' : isSpider ? 'Spider (8-Leg)' : isGroundBug ? 'Ground Insect' : 'Biped';
+        subEl.textContent = `${rigModeLabel} · ${ARCHETYPES[curArch]?.label} · ${appState.recipe.entityClass}`;
         actionsEl.innerHTML = `<button class="cam-btn" id="btnResetBody" type="button">Reset</button>`;
         document.getElementById('btnResetBody').addEventListener('click', () => {
           pushUndoSnapshot();
@@ -2962,12 +3067,15 @@
         ];
         const hunchVal = pr.hunch ?? 0.0;
         const hunchLabel = (v) => (Math.abs(v) < 0.02 ? 'Neutral' : (v > 0 ? `+${Math.round(v * 100)}% Hunch` : `${Math.round(v * 100)}% Arch`));
-        const orderedStances = [...STANCE_PRESETS].sort((a, b) => {
-          const aq = a.id.startsWith('quadruped_') ? 1 : 0;
-          const bq = b.id.startsWith('quadruped_') ? 1 : 0;
-          if (isQuad) return bq - aq;
-          return aq - bq;
-        });
+        const stancePriority = (st) => {
+          if (isOrb) return st.id.startsWith('orb_') ? 2 : 0;
+          if (isQuad) return st.id.startsWith('quadruped_') ? 2 : 0;
+          if (isFly) return st.id.startsWith('insect_') ? 2 : 0;
+          if (isSpider) return st.id.startsWith('spider_') ? 2 : 0;
+          if (isGroundBug) return st.id.startsWith('beetle_') ? 2 : 0;
+          return (!st.id.startsWith('orb_') && !st.id.startsWith('quadruped_') && !st.id.startsWith('insect_') && !st.id.startsWith('spider_') && !st.id.startsWith('beetle_')) ? 2 : 0;
+        };
+        const orderedStances = [...STANCE_PRESETS].sort((a, b) => stancePriority(b) - stancePriority(a));
 
         const nodeOrder = [
           'armR', 'head', 'armL',
@@ -2979,10 +3087,14 @@
         const graphNodes = nodeOrder.map((id) => JOINT_PIN_SPECS.find((s) => s.id === id)).filter(Boolean);
 
         bodyEl.innerHTML = `
-          <div class="sub-heading"><span>Skeleton Body Mode</span></div>
+          <div class="sub-heading"><span>Skeleton Body Mode (6 Rigs)</span></div>
           <div class="mode-segmented" role="group" aria-label="Skeleton Body Mode">
-            <button class="mode-seg-btn ${!isQuad ? 'active' : ''}" id="btnModeBiped" type="button">Biped Frame</button>
-            <button class="mode-seg-btn ${isQuad ? 'active' : ''}" id="btnModeQuad" type="button">Quadruped Beast</button>
+            <button class="mode-seg-btn ${isBiped ? 'active' : ''}" id="btnModeBiped" type="button">Biped</button>
+            <button class="mode-seg-btn ${isOrb ? 'active' : ''}" id="btnModeOrb" type="button">Celestial Orb</button>
+            <button class="mode-seg-btn ${isQuad ? 'active' : ''}" id="btnModeQuad" type="button">Quadruped</button>
+            <button class="mode-seg-btn ${isFly ? 'active' : ''}" id="btnModeFlyingInsect" type="button">Flying Insect</button>
+            <button class="mode-seg-btn ${isSpider ? 'active' : ''}" id="btnModeSpider" type="button">Spider (8-Leg)</button>
+            <button class="mode-seg-btn ${isGroundBug ? 'active' : ''}" id="btnModeGroundInsect" type="button">Ground Beetle</button>
           </div>
 
           <div class="sub-heading">
@@ -3052,29 +3164,30 @@
           </div>
         `;
 
-        document.getElementById('btnModeBiped')?.addEventListener('click', () => {
-          if (appState.recipe.archetype !== 'quadruped_beast') return;
+        const switchBodyMode = (targetArch, targetStance, label) => {
+          if (appState.recipe.archetype === targetArch) return;
           pushUndoSnapshot();
-          const nextArch = appState.lastBipedArchetype || 'humanoid_regal';
-          appState.recipe.archetype = nextArch;
-          appState.recipe.stanceId = appState.lastBipedStance || ARCHETYPES[nextArch]?.defaultStance || 'regal_sovereign';
-          rebuildRig(true);
-          renderEditorPane();
-          showToast('Switched to Biped skeleton');
-        });
-        document.getElementById('btnModeQuad')?.addEventListener('click', () => {
-          if (appState.recipe.archetype === 'quadruped_beast') return;
-          pushUndoSnapshot();
-          appState.lastBipedArchetype = appState.recipe.archetype;
-          if (appState.recipe.stanceId && !appState.recipe.stanceId.startsWith('quadruped_')) {
+          if (isBiped) {
+            appState.lastBipedArchetype = appState.recipe.archetype;
             appState.lastBipedStance = appState.recipe.stanceId;
           }
-          appState.recipe.archetype = 'quadruped_beast';
-          appState.recipe.stanceId = 'quadruped_prowl';
+          appState.recipe.archetype = targetArch;
+          appState.recipe.stanceId = targetStance || ARCHETYPES[targetArch]?.defaultStance || 'regal_sovereign';
           rebuildRig(true);
           renderEditorPane();
-          showToast('Switched to Quadruped skeleton');
+          showToast(`Switched to ${label} skeleton`);
+        };
+        document.getElementById('btnModeBiped')?.addEventListener('click', () => {
+          if (isBiped) return;
+          const nextArch = (appState.lastBipedArchetype && appState.lastBipedArchetype !== 'floating_orb' && appState.lastBipedArchetype !== 'quadruped_beast' && appState.lastBipedArchetype !== 'flying_insect' && appState.lastBipedArchetype !== 'arachnid_spider' && appState.lastBipedArchetype !== 'ground_insect')
+            ? appState.lastBipedArchetype : 'humanoid_regal';
+          switchBodyMode(nextArch, appState.lastBipedStance || ARCHETYPES[nextArch]?.defaultStance || 'regal_sovereign', 'Biped');
         });
+        document.getElementById('btnModeOrb')?.addEventListener('click', () => switchBodyMode('floating_orb', 'orb_gyro_surge', 'Celestial Orb'));
+        document.getElementById('btnModeQuad')?.addEventListener('click', () => switchBodyMode('quadruped_beast', 'quadruped_prowl', 'Quadruped'));
+        document.getElementById('btnModeFlyingInsect')?.addEventListener('click', () => switchBodyMode('flying_insect', 'insect_hover', 'Flying Insect'));
+        document.getElementById('btnModeSpider')?.addEventListener('click', () => switchBodyMode('arachnid_spider', 'spider_stalk', 'Spider (8-Leg)'));
+        document.getElementById('btnModeGroundInsect')?.addEventListener('click', () => switchBodyMode('ground_insect', 'beetle_brace', 'Ground Insect'));
 
         bodyEl.querySelectorAll('[data-joint-node]').forEach((btn) => {
           btn.addEventListener('click', () => {

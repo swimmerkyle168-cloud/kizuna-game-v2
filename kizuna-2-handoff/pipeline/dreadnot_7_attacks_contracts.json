@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "dreadnot",
   "display_name": "Dreadnought",
+  "rig_archetype": "CONSTRUCT",
+  "world_lore": {
+    "floor": "Floor 13 — The Sunken Foundry Bastion",
+    "epithet": "Ironclad Siege-Relic of the Deep",
+    "folklore": "A storm-forged brass-and-gunmetal golem left behind by the Citadel architects, its twin exhaust stacks venting astral steam to feed a howling plasma bore."
+  },
   "excel_row": 13,
   "excel_raw_name": "dreadnot",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Samus Plasma Orb",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 430,
+        "halfW": 28
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "particle gun like samus small blue plasma orb"
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "4s Charged Giant Plasma",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 460,
+        "halfW": 46
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "stores blue energy in plasma orb like 4 s channel then fire sa big circle out for more dmg"
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "Thin Red Laser Beam",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 520,
+        "halfW": 16
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "particle gun charge red and shoots a red beam out thin like l azer"
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "5s Heavy Red Charge Beam",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 520,
+        "halfW": 42
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "particle gun charge up red more than smaller one a a thicker charge beam cannon 5 s charge?"
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "3-Zone Rocket Barrage",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 320,
+        "aoeR": 72
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "telegraphs 3 big circles on teh ground and fires big rockets into the area"
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "Cluster Homing 4-Missiles",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 410,
+        "halfW": 36
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "shoots a missile that explodes and does kind of a clutter homing type action 4 missles"
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "10s Proximity Landmine (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 240,
+        "aoeR": 136
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "he throws out a lil tiny mine that lays on the ground for 10 s if you walk over it you die in a big explosion"

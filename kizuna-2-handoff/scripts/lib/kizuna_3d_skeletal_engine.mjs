@@ -521,6 +521,161 @@ export function applyAnatomicalPose(rig, p = {}) {
   }
 }
 
+/* ============================================================================
+ * 2B. CANONICAL CELESTIAL ORB ENTITY 3D SKELETON & ORBITAL POSE DRIVER
+ * Dedicated non-humanoid rig for Pip, Pop, and future floating orb bosses/mobs.
+ * Zero pelvis/thigh/calf/shoulder humanoid hacks: pure hovering faceted core,
+ * counter-rotating gyroscopic armillary rings, satellite mini-orbs, and chain.
+ * ============================================================================ */
+
+export function createOrbEntitySkeleton(cfg = {}) {
+  const rootGroup = new THREE.Group();
+  rootGroup.name = 'root';
+
+  const hoverY = cfg.hoverY ?? 1.16;
+  const coreRadius = cfg.coreRadius ?? 0.40;
+  const innerRingR = cfg.innerRingR ?? 0.62;
+  const outerRingR = cfg.outerRingR ?? 0.78;
+  const satOrbitR = cfg.satOrbitR ?? 0.92;
+  const satCount = Math.max(2, Math.min(6, cfg.satCount ?? 4));
+
+  const bones = {};
+  const addBone = (name, parent, x = 0, y = 0, z = 0) => {
+    const g = new THREE.Group();
+    g.name = name;
+    g.position.set(x, y, z);
+    parent.add(g);
+    bones[name] = g;
+    return g;
+  };
+
+  const hover_pivot = addBone('hover_pivot', rootGroup, 0, hoverY, 0);
+  const core = addBone('core', hover_pivot, 0, 0, 0);
+  const crown_apex = addBone('crown_apex', core, 0, coreRadius + 0.04, 0);
+  const gyro_tilt = addBone('gyro_tilt', hover_pivot, 0, 0, 0);
+  const inner_ring = addBone('inner_ring', gyro_tilt, 0, 0, 0);
+  const outer_ring = addBone('outer_ring', gyro_tilt, 0, 0, 0);
+  const equator_ring = addBone('equator_ring', gyro_tilt, 0, 0, 0);
+  const sat_orbit = addBone('sat_orbit', hover_pivot, 0, 0, 0);
+
+  for (let i = 0; i < satCount; i++) {
+    const a = (i / satCount) * Math.PI * 2;
+    addBone(`sat_${i}`, sat_orbit, Math.cos(a) * satOrbitR, Math.sin(a * 2) * 0.14, Math.sin(a) * satOrbitR);
+  }
+
+  const chain_shackle = addBone('chain_shackle', hover_pivot, 0, -(coreRadius + 0.12), -0.04);
+
+  const sockets = {};
+  const addSocket = (name, parentBone, lx = 0, ly = 0, lz = 0) => {
+    const s = new THREE.Object3D();
+    s.name = `socket_${name}`;
+    s.position.set(lx, ly, lz);
+    parentBone.add(s);
+    sockets[name] = s;
+    return s;
+  };
+
+  // Orb-native sockets + canonical KIZUNA pipeline compatibility aliases
+  addSocket('GROUND_ANCHOR', rootGroup, 0, 0, 0);
+  addSocket('CORE_PULSE', core, 0, 0, coreRadius * 0.55);
+  addSocket('CHEST_CORE', core, 0, 0, coreRadius * 0.45);
+  addSocket('CROWN_APEX', crown_apex, 0, 0.24, 0);
+  addSocket('ORBIT_RING_R', inner_ring, -innerRingR, 0, 0);
+  addSocket('ORBIT_RING_L', inner_ring, innerRingR, 0, 0);
+  addSocket('WEAPON_TIP_R', inner_ring, -innerRingR, 0, 0.06);
+  addSocket('HAND_CAST_L', inner_ring, innerRingR, 0, 0.06);
+  addSocket('BACK_WING_R', outer_ring, -outerRingR, 0.10, -0.06);
+  addSocket('BACK_WING_L', outer_ring, outerRingR, 0.10, -0.06);
+  addSocket('CHAIN_LINK', chain_shackle, 0, -0.18, 0);
+
+  return {
+    rootGroup,
+    bones,
+    sockets,
+    addBone,
+    addSocket,
+    rest: null,
+    rigArchetype: 'ORB_ENTITY',
+    rigKind: 'orb_entity',
+    isOrbEntity: true,
+    orbSpec: { hoverY, coreRadius, innerRingR, outerRingR, satOrbitR, satCount }
+  };
+}
+
+export function applyOrbPose(rig, p = {}) {
+  resetRigPose(rig);
+  const b = rig.bones;
+  const r = rig.rest;
+  if (!b || !r) return;
+
+  if (b.hover_pivot) {
+    b.hover_pivot.position.x = r.hover_pivot.pos.x + (p.shiftX || 0);
+    b.hover_pivot.position.y = r.hover_pivot.pos.y + (p.liftY || 0);
+    b.hover_pivot.position.z = r.hover_pivot.pos.z + (p.lungeZ || 0);
+    b.hover_pivot.rotation.x = r.hover_pivot.rot.x + (p.pitch || 0);
+    b.hover_pivot.rotation.y = r.hover_pivot.rot.y + (p.yaw || 0);
+    b.hover_pivot.rotation.z = r.hover_pivot.rot.z + (p.roll || 0);
+  }
+  if (b.core) {
+    b.core.rotation.x = r.core.rot.x + (p.coreSpinX || 0);
+    b.core.rotation.y = r.core.rot.y + (p.coreSpinY || 0);
+    b.core.rotation.z = r.core.rot.z + (p.coreSpinZ || 0);
+    const sc = Math.max(0.35, 1.0 + (p.corePulse || 0));
+    b.core.scale.set(sc, sc, sc);
+  }
+  if (b.crown_apex) {
+    b.crown_apex.position.y = r.crown_apex.pos.y + (p.crownLift || 0);
+    b.crown_apex.rotation.y = r.crown_apex.rot.y + (p.crownSpin || 0);
+  }
+  if (b.gyro_tilt) {
+    b.gyro_tilt.rotation.x = r.gyro_tilt.rot.x + (p.gyroPitch || 0);
+    b.gyro_tilt.rotation.y = r.gyro_tilt.rot.y + (p.gyroYaw || 0);
+    b.gyro_tilt.rotation.z = r.gyro_tilt.rot.z + (p.gyroRoll || 0);
+  }
+  if (b.inner_ring) {
+    b.inner_ring.rotation.x = r.inner_ring.rot.x + (p.innerSpinX || 0);
+    b.inner_ring.rotation.y = r.inner_ring.rot.y + (p.innerSpinY || 0);
+    b.inner_ring.rotation.z = r.inner_ring.rot.z + (p.innerSpinZ || 0);
+    const isc = Math.max(0.35, 1.0 + (p.innerScale || 0));
+    b.inner_ring.scale.set(isc, isc, isc);
+  }
+  if (b.outer_ring) {
+    b.outer_ring.rotation.x = r.outer_ring.rot.x + (p.outerSpinX || 0);
+    b.outer_ring.rotation.y = r.outer_ring.rot.y + (p.outerSpinY || 0);
+    b.outer_ring.rotation.z = r.outer_ring.rot.z + (p.outerSpinZ || 0);
+    const osc = Math.max(0.35, 1.0 + (p.outerScale || 0));
+    b.outer_ring.scale.set(osc, osc, osc);
+  }
+  if (b.equator_ring) {
+    b.equator_ring.rotation.x = r.equator_ring.rot.x + (p.equatorSpinX || 0);
+    b.equator_ring.rotation.y = r.equator_ring.rot.y + (p.equatorSpinY || 0);
+    b.equator_ring.rotation.z = r.equator_ring.rot.z + (p.equatorSpinZ || 0);
+    const esc = Math.max(0.35, 1.0 + (p.equatorScale || 0));
+    b.equator_ring.scale.set(esc, esc, esc);
+  }
+  if (b.sat_orbit) {
+    b.sat_orbit.rotation.x = r.sat_orbit.rot.x + (p.satOrbitPitch || 0);
+    b.sat_orbit.rotation.y = r.sat_orbit.rot.y + (p.satOrbitYaw || 0);
+    b.sat_orbit.rotation.z = r.sat_orbit.rot.z + (p.satOrbitRoll || 0);
+  }
+  const satSpread = Math.max(0.40, 1.0 + (p.satSpread || 0));
+  const satBob = p.satBob || 0;
+  for (let i = 0; i < 6; i++) {
+    const sb = b[`sat_${i}`];
+    const sr = r[`sat_${i}`];
+    if (!sb || !sr) continue;
+    sb.position.x = sr.pos.x * satSpread;
+    sb.position.z = sr.pos.z * satSpread;
+    sb.position.y = sr.pos.y + Math.sin((p.satOrbitYaw || 0) * 2 + i * 1.57) * satBob;
+    sb.rotation.y = sr.rot.y + (p.satOrbitYaw || 0) * 1.5;
+  }
+  if (b.chain_shackle) {
+    b.chain_shackle.rotation.x = r.chain_shackle.rot.x + (p.chainPitch || 0);
+    b.chain_shackle.rotation.y = r.chain_shackle.rot.y + (p.chainYaw || 0);
+    b.chain_shackle.rotation.z = r.chain_shackle.rot.z + (p.chainRoll || 0);
+  }
+}
+
 export function assertRigFinite(rig, label = 'pose') {
   for (const [k, b] of Object.entries(rig?.bones || {})) {
     const vals = [

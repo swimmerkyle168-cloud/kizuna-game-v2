@@ -25,9 +25,11 @@ import {
   createExtrudedGeo,
   buildSculptedHeadParts,
   createHumanoidSkeleton,
+  createOrbEntitySkeleton,
   captureRestPose,
   resetRigPose,
   applyAnatomicalPose,
+  applyOrbPose,
   assertRigFinite,
   listPartObjectsManifest,
   rasterizeRigToAscii128,
@@ -54,7 +56,7 @@ import {
   CANONICAL_SLOT_PARTS,
   isCanonicalPartId,
   attachCanonicalPartToRig
-} from './kizuna_canonical_boss_adapter.mjs?v=FORGE_V5_0';
+} from './kizuna_canonical_boss_adapter.mjs?v=FORGE_V5_1';
 
 export {
   ENERGY_TYPES,
@@ -322,9 +324,12 @@ export const ARCHETYPES = {
   },
   floating_orb: {
     id: 'floating_orb',
-    label: 'Floating Celestial Orb (Pip/Pop)',
-    entityHint: 'AERIAL ORB BOSS',
+    label: 'Celestial Orb Entity (Pip/Pop Gyro Rig)',
+    entityHint: 'CELESTIAL ORB BOSS',
+    rigKind: 'orb_entity',
+    isOrbEntity: true,
     defaultStance: 'celestial_float',
+    orbCfg: { hoverY: 1.16, coreRadius: 0.40, innerRingR: 0.62, outerRingR: 0.78, satOrbitR: 0.94, satCount: 4 },
     rigCfg: {
       pelvisY: 1.04, spineH: 0.12, chestH: 0.14, neckY: 0.02,
       shoulderX: 0.36, shoulderY: 0.14, upperArmL: 0.28, forearmL: 0.24,
@@ -334,21 +339,78 @@ export const ARCHETYPES = {
     headScale: 0.92,
     torsoScale: [1.0, 1.0, 1.0],
     limbScale: 0.92
+  },
+  flying_insect: {
+    id: 'flying_insect',
+    label: 'Flying Insect (4 Wings / 6 Legs)',
+    entityHint: 'AERIAL INSECT BOSS',
+    defaultStance: 'insect_hover',
+    rigCfg: {
+      pelvisY: 1.12, spineH: 0.20, chestH: 0.26, neckY: 0.20,
+      shoulderX: 0.22, shoulderY: 0.14, upperArmL: 0.34, forearmL: 0.34,
+      hipX: 0.16, thighL: 0.36, calfL: 0.36
+    },
+    camSpec: { target: [0.0, 1.08, 0.0], halfHeight: 1.50, elevationDeg: 13 },
+    headScale: 0.92,
+    torsoScale: [1.02, 1.0, 1.14],
+    limbScale: 0.96
+  },
+  arachnid_spider: {
+    id: 'arachnid_spider',
+    label: 'Spider Arachnid (8-Leg)',
+    entityHint: 'ARACHNID BOSS',
+    defaultStance: 'spider_stalk',
+    rigCfg: {
+      pelvisY: 0.68, spineH: 0.18, chestH: 0.24, neckY: 0.14,
+      shoulderX: 0.26, shoulderY: 0.08, upperArmL: 0.34, forearmL: 0.32,
+      hipX: 0.24, thighL: 0.56, calfL: 0.66
+    },
+    camSpec: { target: [0.0, 0.72, 0.0], halfHeight: 1.44, elevationDeg: 16 },
+    headScale: 0.96,
+    torsoScale: [1.14, 0.94, 1.26],
+    limbScale: 1.02
+  },
+  ground_insect: {
+    id: 'ground_insect',
+    label: 'Ground Insect (6-Leg Beetle)',
+    entityHint: 'BEETLE TANK BOSS',
+    defaultStance: 'beetle_brace',
+    rigCfg: {
+      pelvisY: 0.60, spineH: 0.20, chestH: 0.28, neckY: 0.16,
+      shoulderX: 0.30, shoulderY: 0.10, upperArmL: 0.36, forearmL: 0.34,
+      hipX: 0.24, thighL: 0.42, calfL: 0.46
+    },
+    camSpec: { target: [0.0, 0.70, 0.02], halfHeight: 1.38, elevationDeg: 15 },
+    headScale: 1.02,
+    torsoScale: [1.22, 1.0, 1.34],
+    limbScale: 1.10
   }
 };
 
 export const STANCE_PRESETS = [
-  { id: 'regal_sovereign',      label: 'Regal Poise',     source: 'LINA' },
-  { id: 'regal_frost_floating', label: 'Floating Empress',source: 'FROST' },
-  { id: 'acrobat_duelist',      label: 'Acrobat Duelist', source: 'ISOKA' },
-  { id: 'samurai_ready',        label: 'Samurai Ready',   source: 'RONIN' },
-  { id: 'heavy_corsair',        label: 'Heavy Emperor',   source: 'BRINE' },
-  { id: 'hover_monarch',        label: 'Hover Monarch',   source: 'VESPA' },
-  { id: 'quadruped_prowl',      label: 'Quadruped Prowl', source: 'MOON' },
-  { id: 'quadruped_snarl',      label: 'Quadruped Snarl', source: 'MOON' },
-  { id: 'quadruped_howl',       label: 'Quadruped Howl',  source: 'MOON' },
-  { id: 'quadruped_pounce',     label: 'Quadruped Pounce',source: 'MOON' },
-  { id: 'celestial_float',      label: 'Celestial Float', source: 'PIP' }
+  { id: 'regal_sovereign',      label: 'Regal Poise',       source: 'LINA' },
+  { id: 'regal_frost_floating', label: 'Floating Empress',  source: 'FROST' },
+  { id: 'acrobat_duelist',      label: 'Acrobat Duelist',   source: 'ISOKA' },
+  { id: 'samurai_ready',        label: 'Samurai Ready',     source: 'RONIN' },
+  { id: 'heavy_corsair',        label: 'Heavy Emperor',     source: 'BRINE' },
+  { id: 'hover_monarch',        label: 'Hover Monarch',     source: 'VESPA' },
+  { id: 'quadruped_prowl',      label: 'Quadruped Prowl',   source: 'MOON' },
+  { id: 'quadruped_snarl',      label: 'Quadruped Snarl',   source: 'MOON' },
+  { id: 'quadruped_howl',       label: 'Quadruped Howl',    source: 'MOON' },
+  { id: 'quadruped_pounce',     label: 'Quadruped Pounce',  source: 'MOON' },
+  { id: 'celestial_float',      label: 'Celestial Float',   source: 'ORB' },
+  { id: 'orb_gyro_surge',       label: 'Orb Gyro Surge',    source: 'ORB' },
+  { id: 'orb_chain_sling',      label: 'Orb Chain Sling',   source: 'ORB' },
+  { id: 'orb_nova_pulse',       label: 'Orb Nova Pulse',    source: 'ORB' },
+  { id: 'insect_hover',         label: 'Insect Hover',      source: 'FLY' },
+  { id: 'insect_dive',          label: 'Insect Razor Dive', source: 'FLY' },
+  { id: 'insect_swarm_cast',    label: 'Insect Swarm Cast', source: 'FLY' },
+  { id: 'spider_stalk',         label: 'Spider Stalk',      source: 'SPDR' },
+  { id: 'spider_rear_strike',   label: 'Spider Rear Strike',source: 'SPDR' },
+  { id: 'spider_web_drop',      label: 'Spider Web Drop',   source: 'SPDR' },
+  { id: 'beetle_brace',         label: 'Beetle Tank Brace', source: 'BUG' },
+  { id: 'beetle_charge',        label: 'Beetle Horn Charge',source: 'BUG' },
+  { id: 'beetle_burrow_rise',   label: 'Beetle Elytra Rise',source: 'BUG' }
 ];
 
 export const PALETTE_PRESETS = {
@@ -487,49 +549,49 @@ export const PALETTE_PRESETS = {
   sandstone_titan: {
     id: 'sandstone_titan',
     label: 'Sandstone Crag (Gargantua)',
-    primary: '#b4957c',
-    secondary: '#433328',
-    accent: '#6c5648',
-    skin: '#b4957c',
-    glow: '#d6a468',
-    metal: '#6c5648',
-    hair: '#231b16',
-    detailPattern: 'filigree'
+    primary: '#c8a484',
+    secondary: '#5c4638',
+    accent: '#7a5a43',
+    skin: '#c8a484',
+    glow: '#f97316',
+    metal: '#78716c',
+    hair: '#1e1612',
+    detailPattern: 'plate_ribs'
   },
   dreadnought_steel: {
     id: 'dreadnought_steel',
     label: 'Gunmetal Mech (Dreadnought)',
-    primary: '#35414f',
-    secondary: '#1c232b',
-    accent: '#7c8b9c',
-    skin: '#7c8b9c',
+    primary: '#28313b',
+    secondary: '#151b22',
+    accent: '#8c9bae',
+    skin: '#5b6978',
     glow: '#38bdf8',
     metal: '#94a3b8',
-    hair: '#1c232b',
-    detailPattern: 'filigree'
+    hair: '#151b22',
+    detailPattern: 'plate_ribs'
   },
   chrono_indigo: {
     id: 'chrono_indigo',
-    label: 'Chrono Indigo (Time Oracle)',
-    primary: '#252154',
-    secondary: '#141726',
-    accent: '#d99a26',
-    skin: '#070812',
-    glow: '#67e8f9',
-    metal: '#2d6870',
-    hair: '#352f75',
+    label: 'Chrono Obsidian (Time Oracle)',
+    primary: '#1f2533',
+    secondary: '#07090f',
+    accent: '#e2a93b',
+    skin: '#05060b',
+    glow: '#fde047',
+    metal: '#3e8c94',
+    hair: '#9fe6eb',
     detailPattern: 'pleats'
   },
   briar_bark: {
     id: 'briar_bark',
     label: 'Briar Deadwood (Thorn Djinn)',
-    primary: '#252d26',
-    secondary: '#3f573b',
-    accent: '#485647',
-    skin: '#485647',
+    primary: '#20261f',
+    secondary: '#334631',
+    accent: '#4b5944',
+    skin: '#4b5944',
     glow: '#fef08a',
-    metal: '#485647',
-    hair: '#3f573b',
+    metal: '#56654e',
+    hair: '#334631',
     detailPattern: 'hair_waves'
   },
   abyssal_shark: {
@@ -570,14 +632,14 @@ export const PALETTE_PRESETS = {
   },
   plum_gothic: {
     id: 'plum_gothic',
-    label: 'Sugar Plum (Sugar Plum Fairy)',
-    primary: '#3b244e',
-    secondary: '#593373',
-    accent: '#cbd5e1',
-    skin: '#e6d6df',
-    glow: '#f5d0fe',
-    metal: '#cbd5e1',
-    hair: '#866aa6',
+    label: 'Sugar Plum Witch (Gothic)',
+    primary: '#331d38',
+    secondary: '#7d627c',
+    accent: '#f472b6',
+    skin: '#e9dbe5',
+    glow: '#fde0ff',
+    metal: '#d8dee9',
+    hair: '#65516d',
     detailPattern: 'pleats'
   },
   sage_library: {
@@ -651,6 +713,42 @@ export const PALETTE_PRESETS = {
     metal: '#e2e8f0',
     hair: '#78350f',
     detailPattern: 'filigree'
+  },
+  crimson_hornet: {
+    id: 'crimson_hornet',
+    label: 'Crimson Hornet (Aerial)',
+    primary: '#b91c1c',
+    secondary: '#181111',
+    accent: '#f59e0b',
+    skin: '#fbbf24',
+    glow: '#fb923c',
+    metal: '#fde68a',
+    hair: '#f59e0b',
+    detailPattern: 'chitin_ribs'
+  },
+  widow_obsidian: {
+    id: 'widow_obsidian',
+    label: 'Widow Obsidian (Spider)',
+    primary: '#272038',
+    secondary: '#0d0a14',
+    accent: '#e11d48',
+    skin: '#4c1d95',
+    glow: '#fb7185',
+    metal: '#c084fc',
+    hair: '#9f1239',
+    detailPattern: 'chitin_ribs'
+  },
+  gilded_scarab: {
+    id: 'gilded_scarab',
+    label: 'Gilded Scarab (Beetle)',
+    primary: '#0f766e',
+    secondary: '#1c1917',
+    accent: '#eab308',
+    skin: '#115e59',
+    glow: '#fde047',
+    metal: '#facc15',
+    hair: '#ca8a04',
+    detailPattern: 'chitin_ribs'
   }
 };
 
@@ -694,6 +792,9 @@ export const MODULAR_PART_CATALOG = {
     { id: 'gargantua_sunken_crag',label: 'Sunken Crag Visage',   source: 'GARG',   tag: 'Hunched boulder brow, sunken crevice & ember eyes' },
     { id: 'quad_drake_skull',     label: 'Drake Wyvern Skull',   source: 'QUAD',   tag: 'Quadruped horned drake skull & fangs' },
     { id: 'quad_hound_skull',     label: 'Shadow Hound Skull',   source: 'QUAD',   tag: 'Quadruped armored hound head & astral visor' },
+    { id: 'hornet_compound_head', label: 'Hornet Compound Head', source: 'FLY',    tag: 'Faceted compound eyes, antennae & serrated mandibles' },
+    { id: 'spider_multi_eye_head',label: '8-Eye Widow Head',     source: 'SPDR',   tag: 'Cluster of 8 glowing crimson spider eyes & venom fangs' },
+    { id: 'scarab_stag_head',     label: 'Scarab Stag Horn Head',source: 'BUG',    tag: 'Armored beetle helm, forked rhino horn & crusher jaws' },
     ...CANONICAL_SLOT_PARTS.head
   ],
   hair: [
@@ -763,6 +864,9 @@ export const MODULAR_PART_CATALOG = {
     { id: 'sora_open_hoodie',       label: 'Open Zip Hoodie',     source: 'SORA',   tag: 'Open black hoodie over crisp white inner tee' },
     { id: 'quad_armored_torso',     label: 'Armored Quad Torso',  source: 'QUAD',   tag: 'Plated quad beast thorax & dorsal spine plates' },
     { id: 'quad_muscular_torso',    label: 'Muscular Quad Torso', source: 'QUAD',   tag: 'Lean wolf/panther deep ribcage & tucked loin' },
+    { id: 'hornet_banded_thorax',   label: 'Hornet Chitin Thorax',source: 'FLY',    tag: 'Segmented aerial insect thorax, dorsal hump & petiole' },
+    { id: 'spider_cephalothorax_sac',label:'Spider Cephalothorax',source: 'SPDR',   tag: 'Low armored arachnid prosoma shield & dorsal spines' },
+    { id: 'scarab_elytra_carapace', label: 'Scarab Armored Thorax',source: 'BUG',   tag: 'Heavy beveled beetle pronotum shield & golden ridge' },
     ...CANONICAL_SLOT_PARTS.torso
   ],
   shoulders: [
@@ -821,6 +925,9 @@ export const MODULAR_PART_CATALOG = {
     { id: 'sora_red_shorts_shoes',     label: 'Red Shorts & Big Shoes',source: 'SORA',   tag: 'Baggy red shorts + bare shins + chunky yellow shoes' },
     { id: 'bear_dragon_greaves',       label: 'Dragon Scale Greaves',  source: 'BEAR',   tag: 'Faceted grizzly thighs, horned knee plates & armored sabatons' },
     { id: 'quad_digitigrade_legs',     label: 'Digitigrade Quad Hind', source: 'QUAD',   tag: 'Plated/muscular digitigrade beast hind legs' },
+    { id: 'insect_six_tucked_legs',    label: '6 Tucked Insect Legs',  source: 'FLY',    tag: '3 pairs of articulated aerial hornet legs & spurs' },
+    { id: 'spider_eight_arched_legs',  label: '8 Arched Spider Legs',  source: 'SPDR',   tag: '8 multi-jointed tall arched arachnid legs & needles' },
+    { id: 'beetle_six_hexapod_legs',   label: '6 Splayed Beetle Legs', source: 'BUG',    tag: '6 heavy plated serrated hexapod ground tank legs' },
     ...CANONICAL_SLOT_PARTS.legs
   ],
   arms: [
@@ -842,6 +949,9 @@ export const MODULAR_PART_CATALOG = {
     { id: 'wobble_greatcoat_flippers', label: 'Ermine Coat Flippers',  source: 'WOBBLE', tag: 'Greatcoat sleeves, ermine fur cuffs & penguin flippers' },
     { id: 'bear_grizzly_paws',         label: 'Grizzly Bear Forepaws', source: 'BEAR',   tag: 'Thick furred grizzly arms & leather cuff gauntlets' },
     { id: 'quad_armored_forepaws',     label: 'Armored Quad Forepaws', source: 'QUAD',   tag: 'Heavy clawed quadruped forelegs & vambraces' },
+    { id: 'insect_raptorial_claws',    label: 'Raptorial Scythe Claws',source: 'FLY',    tag: 'Serrated mantis/hornet raptorial striking forelimbs' },
+    { id: 'spider_venom_pedipalps',    label: 'Venom Spider Pedipalps',source: 'SPDR',   tag: 'Armored arachnid pedipalp feelers & venom pincers' },
+    { id: 'scarab_crusher_forelegs',   label: 'Scarab Crusher Claws',  source: 'BUG',    tag: 'Heavy plated beetle forelegs & serrated crushers' },
     ...CANONICAL_SLOT_PARTS.arms
   ],
   backProp: [
@@ -850,7 +960,7 @@ export const MODULAR_PART_CATALOG = {
     { id: 'frost_ice_angel_wings',       label: 'Glacial Angel Wings',   source: 'FROST',  tag: 'Multi-pinion crystalline frost wings' },
     { id: 'conductor_jojo_cape',         label: 'Billowing Opera Cape',  source: 'COND',   tag: 'Wide lined royal cape + gold border ribbons' },
     { id: 'brine_admiral_cape_coat',     label: 'Admiral Cape-Coat',     source: 'BRINE',  tag: 'Sweeping captain greatcoat + crimson lining' },
-    { id: 'vespa_quad_wings',            label: 'Veined Honeycomb Wings', source: 'VESPA',  tag: '4 ornate gilded veined honeycomb bee wings' },
+    { id: 'vespa_quad_wings',            label: 'Predatory Hornet Wings', source: 'VESPA', tag: '4 sharp swept-back hornet blades w/ chitin veins & stigma' },
     { id: 'moon_plumed_wolf_tail',       label: 'Plumed Wolf Tail',      source: 'MOON',   tag: 'Wind-swept multi-tuft lupine tail & spine crest' },
     { id: 'floating_orchestra_halo',     label: 'Harmonic Rune Halo',    source: 'COND',   tag: 'Levitating gold ring + 4 orbital runes' },
     { id: 'twin_katana_scabbards',       label: 'Crossed Back Sheaths',  source: 'RONIN',  tag: 'Twin lacquered scabbards + gold guards' },
@@ -860,6 +970,9 @@ export const MODULAR_PART_CATALOG = {
     { id: 'starweaver_cosmic_cloak',     label: 'Cosmic Star Cloak',     source: 'STAR',   tag: 'Deep astronomical shoulder cape & trailing mantle' },
     { id: 'quad_spiked_tail',            label: 'Spiked Quad Tail',      source: 'QUAD',   tag: 'Armored segmented beast tail & blade fin' },
     { id: 'quad_feathered_tail',         label: 'Plumed Quad Tail',      source: 'QUAD',   tag: 'Sweeping feathered beast tail plume' },
+    { id: 'hornet_monarch_stinger_wings',label: '4 Veined Wings & Stinger',source: 'FLY',  tag: '4 articulated veined hornet wings + banded stinger tail' },
+    { id: 'spider_brood_spinneret_sac',  label: 'Widow Brood Abdomen',   source: 'SPDR',   tag: 'Bulbous hourglass spider abdomen + twin silk spinnerets' },
+    { id: 'scarab_gilded_shell_crest',   label: 'Hinged Gilded Elytra',  source: 'BUG',    tag: 'Split armored scarab wing-cases + glowing underwings' },
     ...CANONICAL_SLOT_PARTS.backProp
   ],
   weaponR: [
@@ -1183,21 +1296,22 @@ export const DEFAULT_FORGE_RECIPES = [
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'sandstone_titan',
-    energyTether: { route: 'chest_to_weapon_r', energyType: 'solar_flame', style: 'taut_filament', intensity: 0.52 },
-    bodyOverlayFx: { type: 'ember_sparks', energyType: 'match_glow', layerPass: 'rim', intensity: 0.40 },
-    companions: 'frost_cryo_shards',
-    aura: 'floating_embers'
+    energyTether: { route: 'none', energyType: 'solar_flame', style: 'taut_filament', intensity: 0.42 },
+    bodyOverlayFx: { type: 'ember_sparks', energyType: 'solar_flame', layerPass: 'rim', intensity: 0.34 },
+    companions: 'none',
+    aura: 'none'
   }),
   makeCanonicalBossRecipe({
     id: 'forge_dreadnought_mech',
-    name: 'Dreadnought — Plasma Titan',
+    name: 'Dreadnought — Ironclad Siege-Relic',
     rosterSourceId: 'dreadnot',
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'dreadnought_steel',
-    energyTether: { route: 'chest_to_hand_l', energyType: 'cryo_frost', style: 'taut_filament', intensity: 0.65 },
-    bodyOverlayFx: { type: 'lightning_sheath', energyType: 'cryo_frost', layerPass: 'front', intensity: 0.45 },
-    aura: 'frost_crystals'
+    energyTether: { route: 'chest_to_hand_l', energyType: 'cryo_frost', style: 'taut_filament', intensity: 0.62 },
+    bodyOverlayFx: { type: 'lightning_sheath', energyType: 'cryo_frost', layerPass: 'rim', intensity: 0.36 },
+    companions: 'none',
+    aura: 'none'
   }),
   makeCanonicalBossRecipe({
     id: 'forge_timeoracle_chronomancer',
@@ -1206,9 +1320,13 @@ export const DEFAULT_FORGE_RECIPES = [
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'chrono_indigo',
-    energyTether: { route: 'chest_to_weapon_r', energyType: 'abyssal_sea', style: 'spiral_conduit', intensity: 0.62 },
+    energyTether: { route: 'chest_to_hand_l', energyType: 'harmonic_gold', style: 'spiral_conduit', intensity: 0.62 },
     bodyOverlayFx: { type: 'golden_notes', energyType: 'harmonic_gold', layerPass: 'wrap', intensity: 0.48 },
-    aura: 'harmonic_runes'
+    aura: 'harmonic_runes',
+    overrides: {
+      weaponR: 'none',
+      weaponL: 'none'
+    }
   }),
   makeCanonicalBossRecipe({
     id: 'forge_thorndjinn_briar',
@@ -1217,8 +1335,10 @@ export const DEFAULT_FORGE_RECIPES = [
     archetype: 'humanoid_heavy',
     stanceId: 'heavy_corsair',
     paletteId: 'briar_bark',
-    bodyOverlayFx: { type: 'venom_haze', energyType: 'venom_amber', layerPass: 'wrap', intensity: 0.48 },
-    aura: 'hive_sparks'
+    energyTether: { route: 'none', energyType: 'venom_amber', style: 'taut_filament', intensity: 0.38 },
+    bodyOverlayFx: { type: 'none', energyType: 'venom_amber', layerPass: 'rim', intensity: 0.25 },
+    companions: 'none',
+    aura: 'none'
   }),
   makeCanonicalBossRecipe({
     id: 'forge_leviathan_abyss',
@@ -1260,15 +1380,19 @@ export const DEFAULT_FORGE_RECIPES = [
   }),
   makeCanonicalBossRecipe({
     id: 'forge_sugarplum_witch',
-    name: 'Sugar Plum Fairy',
+    name: 'Sugar Plum Witch',
     rosterSourceId: 'sugarplum',
     archetype: 'humanoid_regal',
     stanceId: 'regal_sovereign',
     paletteId: 'plum_gothic',
-    energyTether: { route: 'chest_to_weapon_r', energyType: 'void_violet', style: 'spiral_conduit', intensity: 0.55 },
+    energyTether: { route: 'chest_to_hand_l', energyType: 'void_violet', style: 'spiral_conduit', intensity: 0.55 },
     bodyOverlayFx: { type: 'astral_starlight', energyType: 'void_violet', layerPass: 'wrap', intensity: 0.48 },
-    companions: 'ronin_sakura_echoes',
-    aura: 'harmonic_runes'
+    companions: 'none',
+    aura: 'harmonic_runes',
+    overrides: {
+      backProp: 'none',
+      weaponR: 'none'
+    }
   }),
   makeCanonicalBossRecipe({
     id: 'forge_librarian_sage',
@@ -1334,7 +1458,97 @@ export const DEFAULT_FORGE_RECIPES = [
     energyTether: { route: 'none', energyType: 'solar_flame', style: 'arcing_stream', intensity: 0.50 },
     bodyOverlayFx: { type: 'ember_sparks', energyType: 'solar_flame', layerPass: 'rim', intensity: 0.45 },
     aura: 'floating_embers'
-  })
+  }),
+  {
+    id: 'forge_crimson_hornet',
+    name: 'Crimson Hornet Monarch',
+    entityClass: 'BOSS',
+    archetype: 'flying_insect',
+    stanceId: 'insect_hover',
+    paletteId: 'crimson_hornet',
+    scale: 1.0,
+    proportions: { ...DEFAULT_PROPORTIONS, shoulders: 1.06, chestDepth: 1.10 },
+    parts: {
+      head: 'hornet_compound_head',
+      hair: 'none',
+      headgear: 'vespa_royal_crown',
+      collar: 'none',
+      torso: 'hornet_banded_thorax',
+      shoulders: 'none',
+      waist: 'none',
+      legs: 'insect_six_tucked_legs',
+      arms: 'insect_raptorial_claws',
+      backProp: 'hornet_monarch_stinger_wings',
+      weaponR: 'none',
+      weaponL: 'none',
+      aura: 'hive_sparks',
+      companions: 'vespa_wasp_swarm'
+    },
+    energyTether: { route: 'none', energyType: 'venom_amber', style: 'arcing_stream', intensity: 0.45 },
+    bodyOverlayFx: { type: 'venom_haze', energyType: 'venom_amber', layerPass: 'rim', intensity: 0.42 },
+    asciiStyle: { ...DEFAULT_ASCII_STYLE },
+    jointPose: { ...DEFAULT_JOINT_POSE }
+  },
+  {
+    id: 'forge_broodmother_widow',
+    name: 'Obsidian Broodmother',
+    entityClass: 'BOSS',
+    archetype: 'arachnid_spider',
+    stanceId: 'spider_stalk',
+    paletteId: 'widow_obsidian',
+    scale: 1.0,
+    proportions: { ...DEFAULT_PROPORTIONS, shoulders: 1.10, limbLen: 1.04 },
+    parts: {
+      head: 'spider_multi_eye_head',
+      hair: 'none',
+      headgear: 'none',
+      collar: 'none',
+      torso: 'spider_cephalothorax_sac',
+      shoulders: 'none',
+      waist: 'none',
+      legs: 'spider_eight_arched_legs',
+      arms: 'spider_venom_pedipalps',
+      backProp: 'spider_brood_spinneret_sac',
+      weaponR: 'none',
+      weaponL: 'none',
+      aura: 'canon_pop_aura',
+      companions: 'shadow_wraith_orbs'
+    },
+    energyTether: { route: 'none', energyType: 'crimson_blood', style: 'spiral_conduit', intensity: 0.48 },
+    bodyOverlayFx: { type: 'void_miasma', energyType: 'void_violet', layerPass: 'wrap', intensity: 0.45 },
+    asciiStyle: { ...DEFAULT_ASCII_STYLE },
+    jointPose: { ...DEFAULT_JOINT_POSE }
+  },
+  {
+    id: 'forge_scarab_juggernaut',
+    name: 'Gilded Scarab Juggernaut',
+    entityClass: 'BOSS',
+    archetype: 'ground_insect',
+    stanceId: 'beetle_brace',
+    paletteId: 'gilded_scarab',
+    scale: 1.0,
+    proportions: { ...DEFAULT_PROPORTIONS, shoulders: 1.14, chestDepth: 1.18 },
+    parts: {
+      head: 'scarab_stag_head',
+      hair: 'none',
+      headgear: 'none',
+      collar: 'none',
+      torso: 'scarab_elytra_carapace',
+      shoulders: 'none',
+      waist: 'none',
+      legs: 'beetle_six_hexapod_legs',
+      arms: 'scarab_crusher_forelegs',
+      backProp: 'scarab_gilded_shell_crest',
+      weaponR: 'none',
+      weaponL: 'none',
+      aura: 'harmonic_runes',
+      companions: 'none'
+    },
+    energyTether: { route: 'none', energyType: 'harmonic_gold', style: 'arcing_stream', intensity: 0.45 },
+    bodyOverlayFx: { type: 'golden_notes', energyType: 'harmonic_gold', layerPass: 'rim', intensity: 0.40 },
+    asciiStyle: { ...DEFAULT_ASCII_STYLE },
+    jointPose: { ...DEFAULT_JOINT_POSE }
+  }
 ];
 
 /* ============================================================================
@@ -1595,13 +1809,13 @@ export function normalizeModularRecipe(raw) {
       const tw = r.partTweaks[slot];
       if (!tw || typeof tw !== 'object') continue;
       const clean = {};
-      if (tw.scale !== undefined)   clean.scale   = clampNum(tw.scale,   0.60, 1.50, 1.0);
-      if (tw.scaleX !== undefined)  clean.scaleX  = clampNum(tw.scaleX,  0.55, 1.60, 1.0);
-      if (tw.scaleY !== undefined)  clean.scaleY  = clampNum(tw.scaleY,  0.55, 1.60, 1.0);
-      if (tw.scaleZ !== undefined)  clean.scaleZ  = clampNum(tw.scaleZ,  0.55, 1.60, 1.0);
-      if (tw.offsetX !== undefined) clean.offsetX = clampNum(tw.offsetX, -0.25, 0.25, 0.0);
-      if (tw.offsetY !== undefined) clean.offsetY = clampNum(tw.offsetY, -0.25, 0.25, 0.0);
-      if (tw.offsetZ !== undefined) clean.offsetZ = clampNum(tw.offsetZ, -0.25, 0.25, 0.0);
+      if (tw.scale !== undefined)   clean.scale   = clampNum(tw.scale,   0.35, 2.25, 1.0);
+      if (tw.scaleX !== undefined)  clean.scaleX  = clampNum(tw.scaleX,  0.35, 2.25, 1.0);
+      if (tw.scaleY !== undefined)  clean.scaleY  = clampNum(tw.scaleY,  0.35, 2.25, 1.0);
+      if (tw.scaleZ !== undefined)  clean.scaleZ  = clampNum(tw.scaleZ,  0.35, 2.25, 1.0);
+      if (tw.offsetX !== undefined) clean.offsetX = clampNum(tw.offsetX, -0.75, 0.75, 0.0);
+      if (tw.offsetY !== undefined) clean.offsetY = clampNum(tw.offsetY, -0.75, 0.75, 0.0);
+      if (tw.offsetZ !== undefined) clean.offsetZ = clampNum(tw.offsetZ, -0.75, 0.75, 0.0);
       if (tw.rotX !== undefined)    clean.rotX    = clampNum(tw.rotX,   -180, 180, 0);
       if (tw.rotY !== undefined)    clean.rotY    = clampNum(tw.rotY,   -180, 180, 0);
       if (tw.rotZ !== undefined)    clean.rotZ    = clampNum(tw.rotZ,   -180, 180, 0);
@@ -1709,13 +1923,13 @@ export function normalizeModularRecipe(raw) {
 
 function applySlotTintAndTweaks(slotNodes, tweak) {
   if (!tweak || !slotNodes || slotNodes.length === 0) return;
-  const sc = clampNum(tweak.scale, 0.60, 1.50, 1.0);
-  const scX = clampNum(tweak.scaleX, 0.55, 1.60, 1.0);
-  const scY = clampNum(tweak.scaleY, 0.55, 1.60, 1.0);
-  const scZ = clampNum(tweak.scaleZ, 0.55, 1.60, 1.0);
-  const ox = clampNum(tweak.offsetX, -0.25, 0.25, 0.0);
-  const oy = clampNum(tweak.offsetY, -0.25, 0.25, 0.0);
-  const oz = clampNum(tweak.offsetZ, -0.25, 0.25, 0.0);
+  const sc = clampNum(tweak.scale, 0.35, 2.25, 1.0);
+  const scX = clampNum(tweak.scaleX, 0.35, 2.25, 1.0);
+  const scY = clampNum(tweak.scaleY, 0.35, 2.25, 1.0);
+  const scZ = clampNum(tweak.scaleZ, 0.35, 2.25, 1.0);
+  const ox = clampNum(tweak.offsetX, -0.75, 0.75, 0.0);
+  const oy = clampNum(tweak.offsetY, -0.75, 0.75, 0.0);
+  const oz = clampNum(tweak.offsetZ, -0.75, 0.75, 0.0);
   const rx = clampNum(tweak.rotX, -180, 180, 0);
   const ry = clampNum(tweak.rotY, -180, 180, 0);
   const rz = clampNum(tweak.rotZ, -180, 180, 0);
@@ -1787,6 +2001,129 @@ function attachHeadPart(rig, headId, mats, headScale, tracker) {
     return;
   }
   const grp = makeSlotGroup(rig.bones.head, 'slot_head', 0, tracker);
+  if (headId === 'hornet_compound_head' || headId === 'spider_multi_eye_head' || headId === 'scarab_stag_head') {
+    const sc = headScale;
+    const hRoot = new THREE.Group();
+    if (rig.isQuadruped) hRoot.rotation.y = Math.PI * 0.5;
+    grp.add(hRoot);
+    if (headId === 'hornet_compound_head') {
+      const cran = makePartMesh(new THREE.DodecahedronGeometry(0.155 * sc, 1), mats.darkArmor, 'MOD_FLY_CRANIUM');
+      cran.scale.set(1.06, 1.14, 1.02);
+      cran.position.set(0, 0.04 * sc, 0.02 * sc);
+      hRoot.add(cran);
+      const facePlate = makePartMesh(new THREE.ConeGeometry(0.105 * sc, 0.22 * sc, 6), mats.gold, 'MOD_FLY_FACE_SHIELD');
+      facePlate.rotation.x = Math.PI;
+      facePlate.scale.set(1.0, 1.0, 0.65);
+      facePlate.position.set(0, 0.01 * sc, 0.11 * sc);
+      hRoot.add(facePlate);
+      const crest = makePartMesh(new THREE.BoxGeometry(0.05 * sc, 0.14 * sc, 0.16 * sc), mats.armor, 'MOD_FLY_CREST');
+      crest.position.set(0, 0.18 * sc, 0.01 * sc);
+      crest.rotation.x = -0.25;
+      hRoot.add(crest);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const compEye = makePartMesh(new THREE.SphereGeometry(0.072 * sc, 10, 8), mats.glow, `MOD_FLY_COMP_EYE_${side}`, { forceGlyph: '@' });
+        compEye.scale.set(0.76, 1.24, 0.92);
+        compEye.position.set(sgn * 0.102 * sc, 0.065 * sc, 0.088 * sc);
+        hRoot.add(compEye);
+        const brow = makePartMesh(new THREE.BoxGeometry(0.068 * sc, 0.026 * sc, 0.085 * sc), mats.armor, `MOD_FLY_BROW_${side}`);
+        brow.position.set(sgn * 0.095 * sc, 0.135 * sc, 0.082 * sc);
+        brow.rotation.z = -sgn * 0.30;
+        hRoot.add(brow);
+        const mand = makePartMesh(new THREE.ConeGeometry(0.024 * sc, 0.13 * sc, 5), mats.metal, `MOD_FLY_MANDIBLE_${side}`);
+        mand.position.set(sgn * 0.052 * sc, -0.095 * sc, 0.115 * sc);
+        mand.rotation.set(0.32, 0, sgn * 0.44);
+        hRoot.add(mand);
+        const antParent = rig.bones[`antenna_${side}`] || hRoot;
+        const antBase = makePartMesh(new THREE.CylinderGeometry(0.012 * sc, 0.016 * sc, 0.18 * sc, 5), mats.darkArmor, `MOD_FLY_ANT1_${side}`);
+        antBase.position.set(rig.bones[`antenna_${side}`] ? 0 : sgn * 0.055 * sc, rig.bones[`antenna_${side}`] ? 0.07 * sc : 0.21 * sc, rig.bones[`antenna_${side}`] ? 0.03 * sc : 0.09 * sc);
+        antBase.rotation.set(0.45, 0, -sgn * 0.36);
+        antParent.add(antBase);
+        const antTip = makePartMesh(new THREE.CylinderGeometry(0.006 * sc, 0.012 * sc, 0.24 * sc, 5), mats.gold, `MOD_FLY_ANT2_${side}`);
+        antTip.position.set(rig.bones[`antenna_${side}`] ? sgn * 0.06 * sc : sgn * 0.115 * sc, rig.bones[`antenna_${side}`] ? 0.19 * sc : 0.33 * sc, rig.bones[`antenna_${side}`] ? 0.11 * sc : 0.18 * sc);
+        antTip.rotation.set(0.95, 0, -sgn * 0.42);
+        antParent.add(antTip);
+      }
+      return;
+    }
+    if (headId === 'spider_multi_eye_head') {
+      const cap = makePartMesh(new THREE.DodecahedronGeometry(0.165 * sc, 1), mats.darkArmor, 'MOD_SPDR_HEAD_CAP');
+      cap.scale.set(1.24, 0.86, 1.08);
+      cap.position.set(0, 0.02 * sc, 0.04 * sc);
+      hRoot.add(cap);
+      const browCrest = makePartMesh(new THREE.BoxGeometry(0.24 * sc, 0.055 * sc, 0.12 * sc), mats.armor, 'MOD_SPDR_BROW');
+      browCrest.position.set(0, 0.095 * sc, 0.10 * sc);
+      hRoot.add(browCrest);
+      // 8 glowing crimson spider eyes (2 primary median + 2 upper secondary + 4 lateral!)
+      const eyeSpecs = [
+        [-0.044, 0.042, 0.176, 0.030], [0.044, 0.042, 0.176, 0.030],
+        [-0.088, 0.076, 0.156, 0.022], [0.088, 0.076, 0.156, 0.022],
+        [-0.126, 0.044, 0.126, 0.018], [0.126, 0.044, 0.126, 0.018],
+        [-0.032, 0.092, 0.164, 0.017], [0.032, 0.092, 0.164, 0.017]
+      ];
+      for (let i = 0; i < eyeSpecs.length; i++) {
+        const [ex, ey, ez, er] = eyeSpecs[i];
+        const eye = makePartMesh(new THREE.SphereGeometry(er * sc, 8, 6), mats.ruby, `MOD_SPDR_EYE_${i}`, { forceGlyph: '@' });
+        eye.position.set(ex * sc, ey * sc, ez * sc);
+        hRoot.add(eye);
+      }
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const fBone = rig.bones[`fang_${side}`] || hRoot;
+        const offX = rig.bones[`fang_${side}`] ? 0 : sgn * 0.068 * sc;
+        const offY = rig.bones[`fang_${side}`] ? -0.05 * sc : -0.06 * sc;
+        const offZ = rig.bones[`fang_${side}`] ? 0.04 * sc : 0.16 * sc;
+        const chelicera = makePartMesh(new THREE.CylinderGeometry(0.034 * sc, 0.024 * sc, 0.13 * sc, 6), mats.armor, `MOD_SPDR_CHEL_${side}`);
+        chelicera.position.set(offX, offY, offZ);
+        chelicera.rotation.set(0.28, 0, sgn * 0.12);
+        fBone.add(chelicera);
+        const fang = makePartMesh(new THREE.ConeGeometry(0.019 * sc, 0.13 * sc, 5), mats.ruby, `MOD_SPDR_FANG_${side}`);
+        fang.rotation.set(Math.PI - 0.18, 0, -sgn * 0.24);
+        fang.position.set(offX - sgn * 0.015 * sc, offY - 0.11 * sc, offZ + 0.02 * sc);
+        fBone.add(fang);
+      }
+      return;
+    }
+    if (headId === 'scarab_stag_head') {
+      const helm = makePartMesh(new THREE.DodecahedronGeometry(0.185 * sc, 1), mats.armor, 'MOD_BUG_HELM');
+      helm.scale.set(1.26, 0.88, 1.15);
+      helm.position.set(0, 0.02 * sc, 0.03 * sc);
+      hRoot.add(helm);
+      const visor = makePartMesh(new THREE.BoxGeometry(0.28 * sc, 0.055 * sc, 0.16 * sc), mats.darkArmor, 'MOD_BUG_VISOR');
+      visor.position.set(0, 0.065 * sc, 0.12 * sc);
+      hRoot.add(visor);
+      // Giant central forked golden rhinoceros/scarab horn curving forward & upward!
+      const hornCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.06 * sc, 0.14 * sc),
+        new THREE.Vector3(0, 0.12 * sc, 0.34 * sc),
+        new THREE.Vector3(0, 0.30 * sc, 0.44 * sc),
+        new THREE.Vector3(0, 0.46 * sc, 0.38 * sc)
+      ]);
+      hRoot.add(makePartMesh(new THREE.TubeGeometry(hornCurve, 12, 0.036 * sc, 7, false), mats.gold, 'MOD_BUG_RHINO_HORN'));
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const fork = makePartMesh(new THREE.ConeGeometry(0.024 * sc, 0.18 * sc, 5), mats.gold, `MOD_BUG_HORN_FORK_${side}`);
+        fork.position.set(sgn * 0.065 * sc, 0.48 * sc, 0.38 * sc);
+        fork.rotation.set(-0.22, 0, -sgn * 0.56);
+        hRoot.add(fork);
+        const eye = makePartMesh(new THREE.SphereGeometry(0.034 * sc, 8, 6), mats.glow, `MOD_BUG_EYE_${side}`, { forceGlyph: '@' });
+        eye.position.set(sgn * 0.145 * sc, 0.035 * sc, 0.135 * sc);
+        hRoot.add(eye);
+        const mBone = rig.bones[`mandible_${side}`] || hRoot;
+        const mOffX = rig.bones[`mandible_${side}`] ? 0 : sgn * 0.11 * sc;
+        const mOffY = rig.bones[`mandible_${side}`] ? 0 : -0.04 * sc;
+        const mOffZ = rig.bones[`mandible_${side}`] ? 0 : 0.16 * sc;
+        const mCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(mOffX, mOffY, mOffZ),
+          new THREE.Vector3(mOffX + sgn * 0.12 * sc, mOffY - 0.01 * sc, mOffZ + 0.16 * sc),
+          new THREE.Vector3(mOffX + sgn * 0.03 * sc, mOffY + 0.02 * sc, mOffZ + 0.30 * sc)
+        ]);
+        mBone.add(makePartMesh(new THREE.TubeGeometry(mCurve, 10, 0.026 * sc, 6, false), mats.metal, `MOD_BUG_MANDIBLE_${side}`));
+        const tooth = makePartMesh(new THREE.ConeGeometry(0.018 * sc, 0.075 * sc, 4), mats.gold, `MOD_BUG_MAND_TOOTH_${side}`);
+        tooth.position.set(mOffX + sgn * 0.075 * sc, mOffY, mOffZ + 0.19 * sc);
+        tooth.rotation.z = sgn * Math.PI * 0.5;
+        mBone.add(tooth);
+      }
+      return;
+    }
+  }
   if (headId === 'quad_drake_skull' || headId === 'quad_hound_skull') {
     const isDrake = headId === 'quad_drake_skull';
     const sc = headScale;
@@ -2040,31 +2377,29 @@ function attachHeadPart(rig, headId, mats, headScale, tracker) {
     }
   } else if (headId === 'bark_antler_skull') {
     const sc = headScale / 0.92;
-    const skull = makePartMesh(new THREE.DodecahedronGeometry(0.185 * sc, 0), mats.armor, 'MOD_THORN_SKULL');
-    skull.scale.set(0.94, 1.18, 1.04);
+    const skull = makePartMesh(new THREE.DodecahedronGeometry(0.165 * sc, 0), mats.armor, 'MOD_THORN_SKULL');
+    skull.scale.set(0.92, 1.18, 1.02);
     skull.position.set(0, 0.14 * sc, 0.02 * sc);
     grp.add(skull);
-    const jaw = makePartMesh(new THREE.BoxGeometry(0.14 * sc, 0.09 * sc, 0.16 * sc), mats.darkCloth, 'MOD_THORN_JAW');
+    const jaw = makePartMesh(new THREE.BoxGeometry(0.13 * sc, 0.09 * sc, 0.15 * sc), mats.darkCloth, 'MOD_THORN_JAW');
     jaw.position.set(0, 0.03 * sc, 0.06 * sc);
     grp.add(jaw);
     for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-      const eye = makePartMesh(new THREE.SphereGeometry(0.028 * sc, 7, 5), mats.glow, `MOD_THORN_EYE_${side}`, { forceGlyph: '@' });
-      eye.position.set(sgn * 0.065 * sc, 0.155 * sc, 0.178 * sc);
+      const eye = makePartMesh(new THREE.SphereGeometry(0.026 * sc, 7, 5), mats.glow, `MOD_THORN_EYE_${side}`, { forceGlyph: '@' });
+      eye.position.set(sgn * 0.062 * sc, 0.155 * sc, 0.168 * sc);
       grp.add(eye);
       const beam = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(sgn * 0.08 * sc, 0.26 * sc, 0),
-        new THREE.Vector3(sgn * 0.26 * sc, 0.48 * sc, -0.04 * sc),
-        new THREE.Vector3(sgn * 0.38 * sc, 0.72 * sc, 0.02 * sc),
-        new THREE.Vector3(sgn * 0.32 * sc, 0.90 * sc, 0.06 * sc)
+        new THREE.Vector3(sgn * 0.10 * sc, 0.24 * sc, -0.02 * sc),
+        new THREE.Vector3(sgn * 0.36 * sc, 0.44 * sc, -0.04 * sc),
+        new THREE.Vector3(sgn * 0.54 * sc, 0.68 * sc, 0.02 * sc),
+        new THREE.Vector3(sgn * 0.42 * sc, 0.88 * sc, 0.08 * sc)
       ]);
-      grp.add(makePartMesh(new THREE.TubeGeometry(beam, 12, 0.032 * sc, 6, false), mats.metal, `MOD_THORN_ANTLER_${side}`));
-      for (let t = 0; t < 2; t++) {
-        const tine = makePartMesh(new THREE.ConeGeometry(0.026 * sc, 0.24 * sc, 5), mats.metal, `MOD_THORN_TINE_${side}_${t}`);
-        tine.position.set(sgn * (0.28 + t * 0.08) * sc, (0.56 + t * 0.18) * sc, 0.06 * sc);
-        tine.rotation.z = -sgn * (0.45 - t * 0.25);
-        tine.rotation.x = 0.28;
-        grp.add(tine);
-      }
+      grp.add(makePartMesh(new THREE.TubeGeometry(beam, 12, 0.030 * sc, 6, false), mats.metal, `MOD_THORN_ANTLER_${side}`));
+      const tine = makePartMesh(new THREE.ConeGeometry(0.026 * sc, 0.24 * sc, 5), mats.metal, `MOD_THORN_TINE_${side}_0`);
+      tine.position.set(sgn * 0.46 * sc, 0.56 * sc, 0.05 * sc);
+      tine.rotation.z = -sgn * 0.62;
+      tine.rotation.x = 0.24;
+      grp.add(tine);
     }
   } else if (headId === 'shark_greatwhite') {
     const sc = headScale / 0.92;
@@ -2429,47 +2764,56 @@ function attachHairPart(rig, hairId, mats, headScale, tracker) {
       for (let i = 0; i <= segs; i++) {
         const t = i / segs;
         const a = ph + t * Math.PI * 2 * turns * sgn;
-        const env = 0.45 + 0.55 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.85);
+        const env = 0.46 + 0.54 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.85);
         pts.push(new THREE.Vector3(Math.cos(a) * coilR * env * sc, -t * len * sc, Math.sin(a) * coilR * env * sc - t * 0.06 * sc));
       }
       return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs, tubeR * sc, 6, false);
     };
-    const crownCap = makePartMesh(new THREE.SphereGeometry(0.172 * sc, 12, 10), mats.hair, 'MOD_VESPA_HAIR_CAP', { partLayer: 'HAIR' });
-    crownCap.scale.set(1.14, 1.05, 1.16);
-    crownCap.position.set(0, 0.155 * sc, -0.032 * sc);
+    const crownCap = makePartMesh(new THREE.SphereGeometry(0.184 * sc, 12, 10), mats.hair, 'MOD_VESPA_HAIR_CAP', { partLayer: 'HAIR' });
+    crownCap.scale.set(1.22, 1.10, 1.24);
+    crownCap.position.set(0, 0.16 * sc, -0.036 * sc);
     headGrp.add(crownCap);
     for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-      const puff = makePartMesh(new THREE.SphereGeometry(0.092 * sc, 8, 6), mats.hair, `MOD_VESPA_BANG_${side}`, { partLayer: 'HAIR' });
-      puff.scale.set(1.06, 1.12, 0.90);
-      puff.position.set(sgn * 0.128 * sc, 0.205 * sc, 0.058 * sc);
+      const puff = makePartMesh(new THREE.SphereGeometry(0.104 * sc, 8, 6), mats.hair, `MOD_VESPA_BANG_${side}`, { partLayer: 'HAIR' });
+      puff.scale.set(1.12, 1.16, 0.94);
+      puff.position.set(sgn * 0.132 * sc, 0.212 * sc, 0.062 * sc);
       headGrp.add(puff);
-      const frontCurl = makePartMesh(makeSpiralCurl(0.45, 0.040, 0.042, 2.7, sgn > 0 ? 0.3 : 1.9, sgn, 16), mats.hair, `MOD_VESPA_CURL_FRONT_${side}`, { partLayer: 'HAIR' });
-      frontCurl.position.set(sgn * 0.15 * sc, 0.14 * sc, 0.05 * sc);
+      const puff2 = makePartMesh(new THREE.SphereGeometry(0.088 * sc, 8, 6), mats.hairDeep, `MOD_VESPA_BANG2_${side}`, { partLayer: 'HAIR' });
+      puff2.position.set(sgn * 0.162 * sc, 0.180 * sc, 0.014 * sc);
+      headGrp.add(puff2);
+      const frontCurl = makePartMesh(makeSpiralCurl(0.49, 0.045, 0.048, 3.0, sgn > 0 ? 0.3 : 1.9, sgn, 16), mats.gold, `MOD_VESPA_CURL_FRONT_${side}`, { partLayer: 'HAIR' });
+      frontCurl.position.set(sgn * 0.155 * sc, 0.145 * sc, 0.056 * sc);
       frontCurl.rotation.set(-0.08, 0, sgn * 0.20);
       headGrp.add(frontCurl);
-      const sideCurl = makePartMesh(makeSpiralCurl(0.54, 0.044, 0.048, 2.9, sgn > 0 ? 1.2 : 2.8, sgn, 16), mats.hairDeep, `MOD_VESPA_CURL_SIDE_${side}`, { partLayer: 'HAIR' });
-      sideCurl.position.set(sgn * 0.185 * sc, 0.11 * sc, -0.02 * sc);
+      const sideCurl = makePartMesh(makeSpiralCurl(0.58, 0.050, 0.054, 3.2, sgn > 0 ? 1.2 : 2.8, sgn, 16), mats.hairDeep, `MOD_VESPA_CURL_SIDE_${side}`, { partLayer: 'HAIR' });
+      sideCurl.position.set(sgn * 0.195 * sc, 0.118 * sc, -0.02 * sc);
       sideCurl.rotation.set(0.08, 0, sgn * 0.28);
       headGrp.add(sideCurl);
+      const outerCurl = makePartMesh(makeSpiralCurl(0.50, 0.044, 0.048, 2.8, sgn > 0 ? 2.4 : 0.7, sgn, 14), mats.hair, `MOD_VESPA_CURL_OUTER_${side}`, { partLayer: 'HAIR' });
+      outerCurl.position.set(sgn * 0.228 * sc, 0.095 * sc, -0.07 * sc);
+      outerCurl.rotation.set(0.14, 0, sgn * 0.34);
+      headGrp.add(outerCurl);
     }
     const backSpecs = [
-      { x: 0.00, len: 0.66, r: 0.052, ph: 0.2, sgn: 1, mat: mats.hair },
-      { x: 0.10, len: 0.62, r: 0.048, ph: 1.4, sgn: 1, mat: mats.hairDeep },
-      { x: -0.10, len: 0.62, r: 0.048, ph: 2.6, sgn: -1, mat: mats.hairDeep },
-      { x: 0.19, len: 0.54, r: 0.044, ph: 0.9, sgn: 1, mat: mats.hair },
-      { x: -0.19, len: 0.54, r: 0.044, ph: 3.1, sgn: -1, mat: mats.hair }
+      { x:  0.00, len: 0.72, r: 0.058, ph: 0.2, sgn:  1, mat: mats.hair },
+      { x:  0.09, len: 0.68, r: 0.054, ph: 1.4, sgn:  1, mat: mats.hairDeep },
+      { x: -0.09, len: 0.68, r: 0.054, ph: 2.6, sgn: -1, mat: mats.hairDeep },
+      { x:  0.17, len: 0.62, r: 0.050, ph: 0.9, sgn:  1, mat: mats.gold },
+      { x: -0.17, len: 0.62, r: 0.050, ph: 3.1, sgn: -1, mat: mats.gold },
+      { x:  0.25, len: 0.54, r: 0.046, ph: 2.0, sgn:  1, mat: mats.hair },
+      { x: -0.25, len: 0.54, r: 0.046, ph: 4.1, sgn: -1, mat: mats.hair }
     ];
     for (let i = 0; i < backSpecs.length; i++) {
       const c = backSpecs[i];
-      const curl = makePartMesh(makeSpiralCurl(c.len, c.r, c.r * 1.05, 2.9, c.ph, c.sgn, 16), c.mat, `MOD_VESPA_CURL_BACK_${i}`, { partLayer: 'HAIR' });
-      curl.position.set(c.x * sc, 0.03 * sc, -0.04 * sc);
-      curl.rotation.set(0.18, 0, c.sgn * Math.abs(c.x) * 0.7);
+      const curl = makePartMesh(makeSpiralCurl(c.len, c.r, c.r * 1.12, 3.2, c.ph, c.sgn, 16), c.mat, `MOD_VESPA_CURL_BACK_${i}`, { partLayer: 'HAIR' });
+      curl.position.set(c.x * sc, 0.04 * sc, -0.04 * sc);
+      curl.rotation.set(0.18, 0, c.sgn * Math.abs(c.x) * 0.72);
       rootGrp.add(curl);
     }
     const midGrp = makeSlotGroup(rig.bones.hair_mid, 'slot_hair_mid', 0, tracker);
-    for (let i = -1; i <= 1; i++) {
-      const mc = makePartMesh(makeSpiralCurl(0.34, 0.042, 0.044, 2.1, i * 1.3 + 0.5, i >= 0 ? 1 : -1, 12), i === 0 ? mats.hair : mats.hairDeep, `MOD_VESPA_CURL_MID_${i + 1}`, { partLayer: 'HAIR' });
-      mc.position.set(i * 0.11 * sc, -0.02 * sc, -0.04 * sc);
+    for (let i = -2; i <= 2; i++) {
+      const mc = makePartMesh(makeSpiralCurl(0.38, 0.046, 0.050, 2.5, i * 1.1 + 0.5, i >= 0 ? 1 : -1, 12), i % 2 === 0 ? mats.hair : mats.hairDeep, `MOD_VESPA_CURL_MID_${i + 2}`, { partLayer: 'HAIR' });
+      mc.position.set(i * 0.09 * sc, -0.02 * sc, -0.045 * sc);
       midGrp.add(mc);
     }
   }
@@ -2798,6 +3142,94 @@ function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
   const chestGrp = makeSlotGroup(rig.bones.chest, 'slot_torso_chest', 0, tracker);
   const wx = sx * waistMul;
 
+  if (torsoId === 'hornet_banded_thorax' || torsoId === 'spider_cephalothorax_sac' || torsoId === 'scarab_elytra_carapace') {
+    if (rig.isQuadruped) {
+      pelvGrp.rotation.y = Math.PI * 0.5;
+      chestGrp.rotation.y = Math.PI * 0.5;
+    }
+    if (torsoId === 'hornet_banded_thorax') {
+      const thorax = makePartMesh(new THREE.SphereGeometry(0.24 * sx, 12, 10), mats.armor, 'MOD_FLY_THORAX');
+      thorax.scale.set(0.92, 1.06, 1.32 * sz);
+      thorax.position.set(0, 0.06 * sy, 0.02 * sz);
+      chestGrp.add(thorax);
+      const dorsalHump = makePartMesh(new THREE.DodecahedronGeometry(0.18 * sx, 1), mats.darkArmor, 'MOD_FLY_DORSAL_HUMP');
+      dorsalHump.scale.set(1.06, 0.78, 1.24 * sz);
+      dorsalHump.position.set(0, 0.18 * sy, -0.02 * sz);
+      chestGrp.add(dorsalHump);
+      for (let r = 0; r < 3; r++) {
+        const band = makePartMesh(new THREE.TorusGeometry((0.18 - r * 0.02) * sx, 0.024, 6, 12), r === 1 ? mats.gold : mats.armor, `MOD_FLY_THORAX_BAND_${r}`);
+        band.rotation.x = Math.PI * 0.42;
+        band.position.set(0, (0.14 - r * 0.09) * sy, (0.04 - r * 0.04) * sz);
+        chestGrp.add(band);
+      }
+      const keel = makePartMesh(new THREE.ConeGeometry(0.11 * sx, 0.28 * sy, 6), mats.gold, 'MOD_FLY_STERNUM');
+      keel.rotation.x = Math.PI * 0.85;
+      keel.position.set(0, -0.06 * sy, 0.14 * sz);
+      chestGrp.add(keel);
+      const petiole = makePartMesh(new THREE.CylinderGeometry(0.065 * wx, 0.088 * wx, 0.22 * sy, 8), mats.darkArmor, 'MOD_FLY_PETIOLE');
+      petiole.rotation.x = 0.45;
+      petiole.position.set(0, -0.08 * sy, -0.10 * sz);
+      pelvGrp.add(petiole);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const wingPlate = makePartMesh(new THREE.BoxGeometry(0.10 * sx, 0.12 * sy, 0.16 * sz), mats.gold, `MOD_FLY_WING_MOUNT_${side}`);
+        wingPlate.position.set(sgn * 0.16 * sx, 0.15 * sy, -0.05 * sz);
+        chestGrp.add(wingPlate);
+      }
+      return;
+    }
+    if (torsoId === 'spider_cephalothorax_sac') {
+      const prosoma = makePartMesh(new THREE.DodecahedronGeometry(0.28 * sx, 1), mats.darkArmor, 'MOD_SPDR_PROSOMA');
+      prosoma.scale.set(1.16, 0.68, 1.32 * sz);
+      prosoma.position.set(0, 0.04 * sy, 0.02 * sz);
+      chestGrp.add(prosoma);
+      const carapace = makePartMesh(new THREE.SphereGeometry(0.24 * sx, 12, 8), mats.armor, 'MOD_SPDR_CARAPACE');
+      carapace.scale.set(1.10, 0.56, 1.24 * sz);
+      carapace.position.set(0, 0.12 * sy, 0.0 * sz);
+      chestGrp.add(carapace);
+      for (let i = 0; i < 4; i++) {
+        const sp = makePartMesh(new THREE.ConeGeometry(0.032 * sx, 0.14 * sy, 5), i % 2 === 0 ? mats.ruby : mats.metal, `MOD_SPDR_SPINE_${i}`);
+        sp.position.set(0, 0.22 * sy, (0.16 - i * 0.11) * sz);
+        sp.rotation.x = -0.35;
+        chestGrp.add(sp);
+      }
+      const sternum = makePartMesh(new THREE.CylinderGeometry(0.20 * wx, 0.16 * wx, 0.10 * sy, 8), mats.darkCloth, 'MOD_SPDR_STERNUM');
+      sternum.position.set(0, -0.08 * sy, 0.02 * sz);
+      pelvGrp.add(sternum);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const flank = makePartMesh(new THREE.BoxGeometry(0.12 * sx, 0.10 * sy, 0.36 * sz), mats.armor, `MOD_SPDR_FLANK_${side}`);
+        flank.position.set(sgn * 0.24 * sx, 0.02 * sy, 0.0);
+        chestGrp.add(flank);
+      }
+      return;
+    }
+    if (torsoId === 'scarab_elytra_carapace') {
+      const pronotum = makePartMesh(new THREE.DodecahedronGeometry(0.32 * sx, 1), mats.armor, 'MOD_BUG_PRONOTUM');
+      pronotum.scale.set(1.24, 0.80, 1.18 * sz);
+      pronotum.position.set(0, 0.10 * sy, 0.04 * sz);
+      chestGrp.add(pronotum);
+      const collar = makePartMesh(new THREE.TorusGeometry(0.25 * sx, 0.042, 7, 14), mats.gold, 'MOD_BUG_COLLAR_RING');
+      collar.rotation.x = Math.PI * 0.44;
+      collar.position.set(0, 0.09 * sy, 0.20 * sz);
+      chestGrp.add(collar);
+      const ridge = makePartMesh(new THREE.BoxGeometry(0.08 * sx, 0.12 * sy, 0.44 * sz), mats.gold, 'MOD_BUG_DORSAL_RIDGE');
+      ridge.position.set(0, 0.26 * sy, 0.02 * sz);
+      chestGrp.add(ridge);
+      const plastron = makePartMesh(new THREE.BoxGeometry(0.46 * wx, 0.18 * sy, 0.56 * sz), mats.darkArmor, 'MOD_BUG_PLASTRON');
+      plastron.position.set(0, -0.08 * sy, -0.04 * sz);
+      pelvGrp.add(plastron);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const hornGuard = makePartMesh(new THREE.ConeGeometry(0.055 * sx, 0.22 * sy, 5), mats.gold, `MOD_BUG_PRO_SPIKE_${side}`);
+        hornGuard.position.set(sgn * 0.30 * sx, 0.18 * sy, 0.14 * sz);
+        hornGuard.rotation.set(0.48, 0, -sgn * 0.62);
+        chestGrp.add(hornGuard);
+        const plate = makePartMesh(new THREE.BoxGeometry(0.14 * sx, 0.16 * sy, 0.34 * sz), mats.darkArmor, `MOD_BUG_FLANK_PLATE_${side}`);
+        plate.position.set(sgn * 0.32 * sx, 0.04 * sy, 0.0);
+        chestGrp.add(plate);
+      }
+      return;
+    }
+  }
+
   if (torsoId === 'quad_armored_torso' || torsoId === 'quad_muscular_torso') {
     const isArmored = torsoId === 'quad_armored_torso';
     if (!rig.isQuadruped) {
@@ -3017,18 +3449,28 @@ function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
     lowerCrest.position.set(0, -0.24, 0);
     chestGrp.add(lowerCrest);
   } else if (torsoId === 'gargantua_crag_torso') {
-    const waistR = makePartMesh(new THREE.DodecahedronGeometry(0.28 * wx, 0), mats.darkArmor, 'MOD_GARG_WAIST_ROCK');
+    const waistR = makePartMesh(new THREE.DodecahedronGeometry(0.27 * wx, 0), mats.darkArmor, 'MOD_GARG_WAIST_ROCK');
     waistR.scale.set(1.18, 0.92, 0.92 * sz);
     waistR.position.set(0, 0.06, 0);
     pelvGrp.add(waistR);
+    const spineBridge = makePartMesh(new THREE.DodecahedronGeometry(0.28 * wx, 0), mats.armor, 'MOD_GARG_SPINE_AB');
+    spineBridge.scale.set(1.22, 1.38, 0.94 * sz);
+    spineBridge.position.set(0, 0.10, 0);
+    spineGrp.add(spineBridge);
     const chestMain = makePartMesh(new THREE.DodecahedronGeometry(0.38 * sx, 0), mats.armor, 'MOD_GARG_CHEST_BOULDER');
-    chestMain.scale.set(1.22, 0.96, 0.94 * sz);
+    chestMain.scale.set(1.22, 0.98, 0.94 * sz);
     chestMain.position.set(0, 0.14 * sy, 0.02);
     chestGrp.add(chestMain);
+    const fissureWell = makePartMesh(new THREE.BoxGeometry(0.11 * sx, 0.24 * sy, 0.10 * sz), mats.darkCloth, 'MOD_GARG_FISSURE_WELL');
+    fissureWell.position.set(0, 0.14 * sy, 0.27 * sz);
+    chestGrp.add(fissureWell);
+    const fissureEmber = makePartMesh(new THREE.BoxGeometry(0.050 * sx, 0.16 * sy, 0.08 * sz), mats.glow, 'MOD_GARG_FISSURE_EMBER', { forceGlyph: '#' });
+    fissureEmber.position.set(0, 0.14 * sy, 0.285 * sz);
+    chestGrp.add(fissureEmber);
     for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
       const pec = makePartMesh(new THREE.DodecahedronGeometry(0.21 * sx, 0), mats.armor, `MOD_GARG_PEC_${side}`);
       pec.scale.set(1.06, 0.88, 0.72 * sz);
-      pec.position.set(sgn * 0.19 * sx, 0.18 * sy, 0.20 * sz);
+      pec.position.set(sgn * 0.20 * sx, 0.18 * sy, 0.20 * sz);
       chestGrp.add(pec);
       const trap = makePartMesh(new THREE.DodecahedronGeometry(0.19 * sx, 0), mats.darkArmor, `MOD_GARG_TRAP_${side}`);
       trap.scale.set(1.15, 0.72, 0.95 * sz);
@@ -3042,19 +3484,28 @@ function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
     const pelvPlate = makePartMesh(new THREE.BoxGeometry(0.46 * wx, 0.24 * sy, 0.34 * sz), mats.darkCloth, 'MOD_DREAD_PELVIS');
     pelvPlate.position.set(0, 0.04, 0);
     pelvGrp.add(pelvPlate);
+    const abCore = makePartMesh(new THREE.BoxGeometry(0.42 * wx, 0.42 * sy, 0.30 * sz), mats.darkCloth, 'MOD_DREAD_ABDOMEN_CORE');
+    abCore.position.set(0, 0.12 * sy, 0.0);
+    spineGrp.add(abCore);
+    for (let r = 0; r < 3; r++) {
+      const abPlate = makePartMesh(new THREE.BoxGeometry(0.46 * wx, 0.08 * sy, 0.33 * sz), mats.armor, `MOD_DREAD_AB_PLATE_${r}`);
+      abPlate.position.set(0, (0.01 + r * 0.11) * sy, 0.02);
+      spineGrp.add(abPlate);
+    }
     const hull = makePartMesh(createUpwardLatheGeo([[0, 0.22 * sx], [0.45, 0.32 * sx], [0.85, 0.34 * sx], [1, 0.22 * sx]], 0.44 * sy, 12, 1.18, 0.88 * sz), mats.armor, 'MOD_DREAD_HULL');
     hull.position.set(0, -0.06, 0);
     chestGrp.add(hull);
-    const plate = makePartMesh(new THREE.BoxGeometry(0.52 * sx, 0.30 * sy, 0.38 * sz), mats.armor, 'MOD_DREAD_BREASTPLATE');
+    const plate = makePartMesh(new THREE.BoxGeometry(0.54 * sx, 0.30 * sy, 0.38 * sz), mats.armor, 'MOD_DREAD_BREASTPLATE');
     plate.position.set(0, 0.16 * sy, 0.04);
     chestGrp.add(plate);
-    const grille = makePartMesh(new THREE.BoxGeometry(0.28 * sx, 0.18 * sy, 0.10 * sz), mats.darkCloth, 'MOD_DREAD_GRILLE');
-    grille.position.set(0, 0.14 * sy, 0.22 * sz);
+    const grille = makePartMesh(new THREE.BoxGeometry(0.24 * sx, 0.22 * sy, 0.10 * sz), mats.darkCloth, 'MOD_DREAD_GRILLE');
+    grille.position.set(0, 0.15 * sy, 0.22 * sz);
     chestGrp.add(grille);
-    const core = makePartMesh(new THREE.CylinderGeometry(0.062 * sx, 0.062 * sx, 0.08, 10), mats.glow, 'MOD_DREAD_CORE', { forceGlyph: '@' });
-    core.rotation.x = Math.PI * 0.5;
-    core.position.set(0, 0.16 * sy, 0.25 * sz);
-    chestGrp.add(core);
+    for (let g = 0; g < 3; g++) {
+      const slat = makePartMesh(new THREE.BoxGeometry(0.26 * sx, 0.024 * sy, 0.11 * sz), mats.metal, `MOD_DREAD_SLAT_${g}`);
+      slat.position.set(0, (0.08 + g * 0.07) * sy, 0.24 * sz);
+      chestGrp.add(slat);
+    }
   } else if (torsoId === 'oracle_chest_clock') {
     const chestB = makePartMesh(createUpwardLatheGeo([[0, 0.16 * sx], [0.55, 0.24 * sx], [1, 0.17 * sx]], 0.40 * sy, 14, 1.0, sz), mats.cloth, 'MOD_ORACLE_TORSO');
     chestB.position.set(0, -0.04, 0);
@@ -3082,22 +3533,25 @@ function attachTorsoPart(rig, torsoId, mats, sx, sy, sz, waistMul, tracker) {
     mHand.rotation.z = -0.58;
     chestGrp.add(mHand);
   } else if (torsoId === 'thorn_wooden_ribcage') {
-    const trunk = makePartMesh(createUpwardLatheGeo([[0, 0.16 * wx], [0.5, 0.12 * wx], [1, 0.15 * sx]], 0.48 * sy, 8), mats.armor, 'MOD_THORN_TRUNK');
-    trunk.position.set(0, -0.04, -0.06);
+    const abTrunk = makePartMesh(createUpwardLatheGeo([[0, 0.17 * wx], [0.5, 0.12 * wx], [1, 0.15 * sx]], 0.44 * sy, 8), mats.armor, 'MOD_THORN_SPINE_AB');
+    abTrunk.position.set(0, -0.06, -0.02);
+    spineGrp.add(abTrunk);
+    const trunk = makePartMesh(createUpwardLatheGeo([[0, 0.15 * wx], [0.5, 0.12 * wx], [1, 0.16 * sx]], 0.46 * sy, 8), mats.armor, 'MOD_THORN_TRUNK');
+    trunk.position.set(0, -0.04, -0.08);
     chestGrp.add(trunk);
-    const ember = makePartMesh(new THREE.OctahedronGeometry(0.085, 0), mats.glow, 'MOD_THORN_EMBER', { forceGlyph: '@' });
-    ember.position.set(0, 0.16 * sy, 0.06);
-    chestGrp.add(ember);
-    for (let r = 0; r < 3; r++) {
-      const ry = (0.04 + r * 0.105) * sy;
-      const rad = (0.18 + r * 0.032) * sx;
+    const hollowVoid = makePartMesh(new THREE.CylinderGeometry(0.11 * sx, 0.09 * sx, 0.28 * sy, 8), mats.darkCloth, 'MOD_THORN_HOLLOW');
+    hollowVoid.position.set(0, 0.13 * sy, 0.02);
+    chestGrp.add(hollowVoid);
+    for (let r = 0; r < 5; r++) {
+      const ry = (-0.02 + r * 0.082) * sy;
+      const rad = (0.16 + r * 0.026) * sx;
       for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
         const ribC = new THREE.CatmullRomCurve3([
           new THREE.Vector3(sgn * 0.06 * sx, ry, -0.10 * sz),
           new THREE.Vector3(sgn * rad, ry - 0.01, 0.02 * sz),
-          new THREE.Vector3(sgn * rad * 0.42, ry - 0.04, 0.17 * sz)
+          new THREE.Vector3(sgn * rad * 0.40, ry - 0.03, 0.16 * sz)
         ]);
-        chestGrp.add(makePartMesh(new THREE.TubeGeometry(ribC, 8, 0.030, 6, false), mats.metal, `MOD_THORN_RIB_${side}_${r}`));
+        chestGrp.add(makePartMesh(new THREE.TubeGeometry(ribC, 8, 0.026, 6, false), mats.metal, `MOD_THORN_RIB_${side}_${r}`));
       }
     }
   } else if (torsoId === 'shark_scarred_torso') {
@@ -3407,15 +3861,21 @@ function attachShouldersPart(rig, shId, mats, sx, sy, sz, tracker) {
     chestGrp.add(ruff);
   } else if (shId === 'dread_bolted_pauldrons') {
     for (const [sgn, side, grp] of [[-1, 'R', clavR], [1, 'L', clavL]]) {
-      const dome = makePartMesh(new THREE.SphereGeometry(0.20 * sx, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65), mats.armor, `MOD_DREAD_PAULDRON_${side}`);
-      dome.scale.set(1.12, 0.94, 1.05);
-      dome.position.set(sgn * 0.14 * sx, 0.06, 0);
+      const dome = makePartMesh(new THREE.SphereGeometry(0.21 * sx, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65), mats.armor, `MOD_DREAD_PAULDRON_${side}`);
+      dome.scale.set(1.16, 0.96, 1.08);
+      dome.position.set(sgn * 0.15 * sx, 0.06, 0);
       dome.rotation.z = -sgn * 0.22;
       grp.add(dome);
-      const rim = makePartMesh(new THREE.TorusGeometry(0.195 * sx, 0.022, 6, 14), mats.metal, `MOD_DREAD_RIM_${side}`);
+      const rim = makePartMesh(new THREE.TorusGeometry(0.20 * sx, 0.024, 6, 14), mats.metal, `MOD_DREAD_RIM_${side}`);
       rim.rotation.y = Math.PI * 0.5;
-      rim.position.set(sgn * 0.13 * sx, 0.03, 0);
+      rim.position.set(sgn * 0.14 * sx, 0.03, 0);
       grp.add(rim);
+      for (let b = 0; b < 3; b++) {
+        const spike = makePartMesh(new THREE.ConeGeometry(0.026 * sx, 0.13 * sx, 5), mats.metal, `MOD_DREAD_SPIKE_${side}_${b}`);
+        spike.position.set(sgn * (0.28 + b * 0.02) * sx, 0.12 - b * 0.04, (b - 1) * 0.08 * sz);
+        spike.rotation.z = -sgn * 1.15;
+        grp.add(spike);
+      }
       const stack = makePartMesh(new THREE.CylinderGeometry(0.056 * sx, 0.070 * sx, 0.44 * sy, 8), mats.darkCloth, `MOD_DREAD_EXHAUST_${side}`);
       stack.position.set(sgn * 0.20 * sx, 0.36 * sy, -0.20 * sz);
       stack.rotation.set(-0.26, 0, -sgn * 0.28);
@@ -3442,10 +3902,16 @@ function attachShouldersPart(rig, shId, mats, sx, sy, sz, tracker) {
       const knot = makePartMesh(new THREE.DodecahedronGeometry(0.14 * sx, 0), mats.armor, `MOD_THORN_SH_KNOT_${side}`);
       knot.position.set(sgn * 0.12 * sx, 0.04, 0);
       grp.add(knot);
-      for (let b = 0; b < 3; b++) {
-        const sp = makePartMesh(new THREE.ConeGeometry(0.038 * sx, (0.28 + b * 0.08) * sy, 5), mats.metal, `MOD_THORN_SH_BR_${side}_${b}`);
-        sp.position.set(sgn * (0.14 + b * 0.04) * sx, 0.14 + b * 0.05, -0.02 + b * 0.03);
-        sp.rotation.z = -sgn * (0.35 + b * 0.22);
+      const branchC = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(sgn * 0.12 * sx, 0.04, 0),
+        new THREE.Vector3(sgn * 0.30 * sx, 0.24 * sy, -0.02),
+        new THREE.Vector3(sgn * 0.44 * sx, 0.46 * sy, 0.02)
+      ]);
+      grp.add(makePartMesh(new THREE.TubeGeometry(branchC, 10, 0.034 * sx, 6, false), mats.metal, `MOD_THORN_SH_FORK_${side}`));
+      for (let b = 0; b < 2; b++) {
+        const sp = makePartMesh(new THREE.ConeGeometry(0.026 * sx, (0.24 + b * 0.06) * sy, 5), mats.metal, `MOD_THORN_SH_BR_${side}_${b}`);
+        sp.position.set(sgn * (0.28 + b * 0.12) * sx, 0.28 + b * 0.12, -0.02 + b * 0.04);
+        sp.rotation.z = -sgn * (0.55 + b * 0.24);
         grp.add(sp);
       }
     }
@@ -3604,10 +4070,20 @@ function attachWaistPart(rig, waistId, mats, sx, sz, waistMul, tracker) {
     belt.position.set(0, 0.05, 0);
     grp.add(belt);
   } else if (waistId === 'gargantua_loincloth') {
-    const belt = makePartMesh(new THREE.TorusGeometry(0.24 * wx, 0.032, 6, 12), mats.darkArmor, 'MOD_GARG_BELT');
+    const belt = makePartMesh(new THREE.TorusGeometry(0.245 * wx, 0.034, 6, 12), mats.darkCloth, 'MOD_GARG_BELT');
     belt.rotation.x = Math.PI * 0.5;
     belt.position.set(0, 0.04, 0);
     grp.add(belt);
+    const buckle = makePartMesh(new THREE.BoxGeometry(0.11, 0.09, 0.05), mats.metal, 'MOD_GARG_BUCKLE');
+    buckle.position.set(0, 0.04, 0.25 * sz * wx);
+    grp.add(buckle);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.5;
+      if (Math.abs(Math.sin(a)) < 0.25 && Math.cos(a) > 0) continue;
+      const stud = makePartMesh(new THREE.BoxGeometry(0.035, 0.045, 0.035), mats.metal, `MOD_GARG_BELT_STUD_${i}`);
+      stud.position.set(Math.sin(a) * 0.24 * wx, 0.04, Math.cos(a) * 0.24 * sz);
+      grp.add(stud);
+    }
     grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.32 * (1 - v * 0.42), (v) => 0.22 * sz - v * 0.02, () => 0, 0.44, 5, 3, 0.04), mats.darkCloth, 'MOD_GARG_LOIN_F'));
     grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.34 * (1 - v * 0.36), (v) => -0.22 * sz - v * 0.02, () => 0, 0.42, 5, 3, 0.04), mats.darkCloth, 'MOD_GARG_LOIN_B'));
     for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
@@ -3686,6 +4162,159 @@ function attachLegsPart(rig, legsId, mats, ls, tLen, cLen, tracker) {
   const thL = makeSlotGroup(rig.bones.thigh_L, 'slot_legs_thigh_L', 1, tracker);
   const caL = makeSlotGroup(rig.bones.calf_L, 'slot_legs_calf_L', 1, tracker);
   const ftL = makeSlotGroup(rig.bones.foot_L, 'slot_legs_foot_L', 1, tracker);
+
+  if (legsId === 'insect_six_tucked_legs') {
+    const legPairs = [
+      { idx: 1, yOff: 0.00,  zOff:  0.10, fLen: 0.30 * ls, tLen2: 0.34 * ls, flare: 0.42 },
+      { idx: 2, yOff: -0.04, zOff: -0.02, fLen: 0.34 * ls, tLen2: 0.38 * ls, flare: 0.52 },
+      { idx: 3, yOff: -0.08, zOff: -0.14, fLen: 0.42 * ls, tLen2: 0.48 * ls, flare: 0.68 }
+    ];
+    for (const lp of legPairs) {
+      if (lp.idx === 1 && !rig.bones[`fiCoxa1_R`] && rig.bones.upper_arm_R?.children?.length > 1) continue;
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const coxaB = rig.bones[`fiCoxa${lp.idx}_${side}`] || rig.bones.thoraxPivot || rig.bones.pelvis;
+        const femB = rig.bones[`fiFemur${lp.idx}_${side}`] || coxaB;
+        const tibB = rig.bones[`fiTibia${lp.idx}_${side}`] || femB;
+        const footB = rig.bones[`fiFoot${lp.idx}_${side}`] || tibB;
+        const isNative = Boolean(rig.bones[`fiFemur${lp.idx}_${side}`]);
+        const cG = makeSlotGroup(coxaB, `slot_fly_coxa_${lp.idx}_${side}`, sgn, tracker);
+        const fG = makeSlotGroup(femB, `slot_fly_fem_${lp.idx}_${side}`, sgn, tracker);
+        const tG = makeSlotGroup(tibB, `slot_fly_tib_${lp.idx}_${side}`, sgn, tracker);
+        const ftG = makeSlotGroup(footB, `slot_fly_foot_${lp.idx}_${side}`, sgn, tracker);
+        if (!isNative) {
+          cG.position.set(sgn * 0.16 * ls, lp.yOff, lp.zOff);
+          fG.position.set(sgn * 0.22 * ls, lp.yOff - 0.08, lp.zOff);
+          tG.position.set(sgn * 0.28 * ls, lp.yOff - 0.24, lp.zOff - 0.04);
+        }
+        cG.add(makePartMesh(new THREE.SphereGeometry(0.044 * ls, 7, 6), mats.gold, `MOD_FLY_COXA_${lp.idx}_${side}`));
+        const femMesh = makePartMesh(createTaperedLimbGeo([[0, 0.040 * ls], [0.45, 0.050 * ls], [1, 0.030 * ls]], lp.fLen, 7), mats.darkArmor, `MOD_FLY_FEMUR_${lp.idx}_${side}`);
+        if (!isNative) femMesh.rotation.z = sgn * lp.flare;
+        fG.add(femMesh);
+        const knee = makePartMesh(new THREE.OctahedronGeometry(0.036 * ls, 0), mats.gold, `MOD_FLY_KNEE_${lp.idx}_${side}`);
+        knee.position.set(0, isNative ? 0 : -lp.fLen * 0.5, 0);
+        tG.add(knee);
+        const tibMesh = makePartMesh(createTaperedLimbGeo([[0, 0.030 * ls], [0.55, 0.022 * ls], [1, 0.011 * ls]], lp.tLen2, 6), mats.armor, `MOD_FLY_TIBIA_${lp.idx}_${side}`);
+        tG.add(tibMesh);
+        const spur = makePartMesh(new THREE.ConeGeometry(0.015 * ls, 0.10 * ls, 4), mats.metal, `MOD_FLY_SPUR_${lp.idx}_${side}`);
+        spur.rotation.x = Math.PI * 0.85;
+        spur.position.set(0, isNative && footB !== tibB ? 0 : -lp.tLen2, 0.02 * ls);
+        ftG.add(spur);
+      }
+    }
+    return;
+  }
+
+  if (legsId === 'spider_eight_arched_legs') {
+    const legMeta = [
+      { idx: 1, fLen: 0.54 * ls, tLen2: 0.78 * ls, thick: 1.08 },
+      { idx: 2, fLen: 0.58 * ls, tLen2: 0.80 * ls, thick: 1.04 },
+      { idx: 3, fLen: 0.56 * ls, tLen2: 0.79 * ls, thick: 1.00 },
+      { idx: 4, fLen: 0.62 * ls, tLen2: 0.82 * ls, thick: 1.12 }
+    ];
+    for (const lm of legMeta) {
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const coxaB = rig.bones[`spCoxa${lm.idx}_${side}`];
+        const femB = rig.bones[`spFemur${lm.idx}_${side}`];
+        const tibB = rig.bones[`spTibia${lm.idx}_${side}`];
+        const isNative = Boolean(coxaB && femB && tibB);
+        const cG = makeSlotGroup(coxaB || rig.bones.pelvis, `slot_spdr_coxa_${lm.idx}_${side}`, sgn, tracker);
+        const fG = makeSlotGroup(femB || cG, `slot_spdr_fem_${lm.idx}_${side}`, sgn, tracker);
+        const tG = makeSlotGroup(tibB || fG, `slot_spdr_tib_${lm.idx}_${side}`, sgn, tracker);
+        if (!isNative) {
+          const zFan = (2.5 - lm.idx) * 0.16;
+          cG.position.set(sgn * 0.22, -0.02, zFan);
+          cG.rotation.y = sgn * (lm.idx - 2.5) * 0.36;
+          fG.position.set(sgn * 0.08, 0.02, 0);
+          fG.rotation.z = sgn * 0.92;
+          tG.position.set(sgn * lm.fLen * 0.82, lm.fLen * 0.58, 0);
+        }
+        cG.add(makePartMesh(new THREE.SphereGeometry(0.056 * ls * lm.thick, 7, 6), mats.darkArmor, `MOD_SPDR_COXA_${lm.idx}_${side}`));
+        const femCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(sgn * lm.fLen * 0.48, lm.fLen * 0.42, 0),
+          new THREE.Vector3(sgn * lm.fLen * 0.86, lm.fLen * 0.62, 0)
+        ]);
+        fG.add(makePartMesh(new THREE.TubeGeometry(femCurve, 8, 0.044 * ls * lm.thick, 6, false), mats.armor, `MOD_SPDR_FEMUR_${lm.idx}_${side}`));
+        const kneeCap = makePartMesh(new THREE.OctahedronGeometry(0.054 * ls * lm.thick, 0), mats.ruby, `MOD_SPDR_KNEE_${lm.idx}_${side}`);
+        tG.add(kneeCap);
+        const kneeSpike = makePartMesh(new THREE.ConeGeometry(0.022 * ls, 0.12 * ls, 4), mats.metal, `MOD_SPDR_KSPIKE_${lm.idx}_${side}`);
+        kneeSpike.position.set(0, 0.08 * ls, 0);
+        tG.add(kneeSpike);
+        const dropH = (0.70 + lm.fLen * 0.62) - 0.08;
+        const tibCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(sgn * lm.tLen2 * 0.34, -dropH * 0.48, 0),
+          new THREE.Vector3(sgn * lm.tLen2 * 0.50, -dropH * 0.92, 0)
+        ]);
+        tG.add(makePartMesh(new THREE.TubeGeometry(tibCurve, 9, 0.032 * ls * lm.thick, 6, false), mats.darkArmor, `MOD_SPDR_TIBIA_${lm.idx}_${side}`));
+        const tarsus = makePartMesh(new THREE.ConeGeometry(0.022 * ls, 0.20 * ls, 5), mats.ruby, `MOD_SPDR_TARSUS_${lm.idx}_${side}`);
+        tarsus.rotation.x = Math.PI;
+        tarsus.rotation.z = sgn * 0.18;
+        tarsus.position.set(sgn * lm.tLen2 * 0.52, -dropH, 0);
+        tG.add(tarsus);
+      }
+    }
+    return;
+  }
+
+  if (legsId === 'beetle_six_hexapod_legs') {
+    const legMeta = [
+      { idx: 1, fLen: 0.42 * ls, tLen2: 0.54 * ls },
+      { idx: 2, fLen: 0.44 * ls, tLen2: 0.56 * ls },
+      { idx: 3, fLen: 0.48 * ls, tLen2: 0.60 * ls }
+    ];
+    for (const lm of legMeta) {
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        const coxaB = rig.bones[`gxCoxa${lm.idx}_${side}`];
+        const femB = rig.bones[`gxFemur${lm.idx}_${side}`];
+        const tibB = rig.bones[`gxTibia${lm.idx}_${side}`];
+        const footB = rig.bones[`gxFoot${lm.idx}_${side}`];
+        const isNative = Boolean(coxaB && femB && tibB);
+        const cG = makeSlotGroup(coxaB || rig.bones.pelvis, `slot_bug_coxa_${lm.idx}_${side}`, sgn, tracker);
+        const fG = makeSlotGroup(femB || cG, `slot_bug_fem_${lm.idx}_${side}`, sgn, tracker);
+        const tG = makeSlotGroup(tibB || fG, `slot_bug_tib_${lm.idx}_${side}`, sgn, tracker);
+        const ftG = makeSlotGroup(footB || tG, `slot_bug_foot_${lm.idx}_${side}`, sgn, tracker);
+        if (!isNative) {
+          cG.position.set(sgn * 0.26, -0.04, (2 - lm.idx) * 0.24);
+          fG.position.set(sgn * 0.08, 0, 0);
+          tG.position.set(sgn * lm.fLen * 0.85, lm.fLen * 0.22, 0);
+        }
+        cG.add(makePartMesh(new THREE.DodecahedronGeometry(0.072 * ls, 0), mats.darkArmor, `MOD_BUG_COXA_${lm.idx}_${side}`));
+        const femCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(sgn * lm.fLen * 0.44, lm.fLen * 0.14, 0),
+          new THREE.Vector3(sgn * lm.fLen * 0.85, lm.fLen * 0.22, 0)
+        ]);
+        fG.add(makePartMesh(new THREE.TubeGeometry(femCurve, 6, 0.060 * ls, 6, false), mats.armor, `MOD_BUG_FEMUR_${lm.idx}_${side}`));
+        const knee = makePartMesh(new THREE.OctahedronGeometry(0.064 * ls, 0), mats.gold, `MOD_BUG_KNEE_${lm.idx}_${side}`);
+        tG.add(knee);
+        // Tibia leans slightly OUT (+sgn*X) and plants DOWN onto floor y = 0
+        const tibAngle = 0.28;
+        const tibMesh = makePartMesh(createTaperedLimbGeo([[0, 0.054 * ls], [0.55, 0.044 * ls], [1, 0.026 * ls]], lm.tLen2, 7), mats.darkArmor, `MOD_BUG_TIBIA_${lm.idx}_${side}`);
+        tibMesh.rotation.z = sgn * tibAngle;
+        tG.add(tibMesh);
+        for (let s = 0; s < 2; s++) {
+          const u = 0.35 + s * 0.30;
+          const spur = makePartMesh(new THREE.ConeGeometry(0.020 * ls, 0.10 * ls, 4), mats.gold, `MOD_BUG_SPUR_${lm.idx}_${side}_${s}`);
+          spur.position.set(sgn * (lm.tLen2 * u * Math.sin(tibAngle) + 0.045 * ls), -lm.tLen2 * u * Math.cos(tibAngle), 0);
+          spur.rotation.z = -sgn * 1.05;
+          tG.add(spur);
+        }
+        const footAnchorX = isNative && footB ? 0 : sgn * lm.tLen2 * Math.sin(tibAngle);
+        const footAnchorY = isNative && footB ? 0 : -lm.tLen2 * Math.cos(tibAngle);
+        const tarsusPad = makePartMesh(new THREE.BoxGeometry(0.082 * ls, 0.038 * ls, 0.11 * ls), mats.metal, `MOD_BUG_FOOT_${lm.idx}_${side}`);
+        tarsusPad.position.set(footAnchorX, footAnchorY - 0.015 * ls, 0.02 * ls);
+        ftG.add(tarsusPad);
+        for (const cSgn of [-1, 1]) {
+          const claw = makePartMesh(new THREE.ConeGeometry(0.016 * ls, 0.08 * ls, 4), mats.gold, `MOD_BUG_CLAW_${lm.idx}_${side}_${cSgn < 0 ? 'I' : 'O'}`);
+          claw.rotation.x = Math.PI * 0.56;
+          claw.position.set(footAnchorX + cSgn * 0.026 * ls, footAnchorY - 0.022 * ls, 0.075 * ls);
+          ftG.add(claw);
+        }
+      }
+    }
+    return;
+  }
 
   if (legsId === 'quad_digitigrade_legs') {
     const thP = [[0, 0.12 * ls], [0.45, 0.095 * ls], [1, 0.068 * ls]];
@@ -3991,23 +4620,24 @@ function attachLegsPart(rig, legsId, mats, ls, tLen, cLen, tracker) {
     }
   } else if (legsId === 'thorn_root_tentacles') {
     const pelvGrp = makeSlotGroup(rig.bones.pelvis, 'slot_thorn_roots', 0, tracker);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + 0.28;
-      const rOut = 0.46 + (i % 2) * 0.18;
-      const tCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(Math.cos(a) * 0.14, 0.04, Math.sin(a) * 0.12),
-        new THREE.Vector3(Math.cos(a + 0.45) * (rOut * 0.58), -0.44, Math.sin(a + 0.45) * (rOut * 0.54)),
-        new THREE.Vector3(Math.cos(a - 0.35) * rOut, -0.88, Math.sin(a - 0.35) * (rOut * 0.86)),
-        new THREE.Vector3(Math.cos(a + 0.25) * (rOut * 1.16), -1.00, Math.sin(a + 0.25) * (rOut * 0.92))
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.35;
+      const coreC = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.10),
+        new THREE.Vector3(Math.cos(a + 0.5) * 0.14, -0.45, Math.sin(a + 0.5) * 0.12),
+        new THREE.Vector3(Math.cos(a + 1.0) * 0.24, -0.96, Math.sin(a + 1.0) * 0.18)
       ]);
-      pelvGrp.add(makePartMesh(new THREE.TubeGeometry(tCurve, 14, 0.072 - (i % 2) * 0.012, 7, false), i % 2 === 0 ? mats.armor : mats.darkCloth, `MOD_THORN_ROOT_${i}`));
+      pelvGrp.add(makePartMesh(new THREE.TubeGeometry(coreC, 12, 0.075, 7, false), i % 2 === 0 ? mats.armor : mats.metal, `MOD_THORN_ROOT_CORE_${i}`));
     }
-    for (let k = 0; k < 4; k++) {
-      const a = (k / 4) * Math.PI * 2 + 0.7;
-      const spur = makePartMesh(new THREE.ConeGeometry(0.042, 0.26, 5), mats.metal, `MOD_THORN_ROOT_SPUR_${k}`);
-      spur.position.set(Math.cos(a) * 0.32, -0.58, Math.sin(a) * 0.28);
-      spur.rotation.z = -Math.cos(a) * 0.6;
-      pelvGrp.add(spur);
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const spC = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(sgn * 0.12, -0.34, 0.02),
+        new THREE.Vector3(sgn * 0.36, -0.78, 0.08),
+        new THREE.Vector3(sgn * 0.68, -1.00, 0.14),
+        new THREE.Vector3(sgn * 0.92, -0.92, -0.10),
+        new THREE.Vector3(sgn * 0.80, -0.78, -0.34)
+      ]);
+      pelvGrp.add(makePartMesh(new THREE.TubeGeometry(spC, 16, 0.068, 7, false), mats.armor, `MOD_THORN_SPIRAL_${side}`));
     }
   } else if (legsId === 'leviathan_shark_tail') {
     const pelvGrp = makeSlotGroup(rig.bones.pelvis, 'slot_lev_tail', 0, tracker);
@@ -4159,6 +4789,48 @@ function attachArmsPart(rig, armsId, mats, ls, uLen, fLen, tracker) {
   if (armsId === 'none') return;
   if (isCanonicalPartId(armsId)) {
     attachCanonicalPartToRig(rig, armsId, mats, tracker);
+    return;
+  }
+  if (armsId === 'insect_raptorial_claws' || armsId === 'spider_venom_pedipalps' || armsId === 'scarab_crusher_forelegs') {
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const uGrp = makeSlotGroup(rig.bones[`upper_arm_${side}`], `slot_arm_up_${side}`, sgn, tracker);
+      const fGrp = makeSlotGroup(rig.bones[`forearm_${side}`], `slot_arm_lo_${side}`, sgn, tracker);
+      const hGrp = makeSlotGroup(rig.bones[`hand_${side}`], `slot_arm_hand_${side}`, sgn, tracker);
+      if (armsId === 'insect_raptorial_claws') {
+        uGrp.add(makePartMesh(new THREE.SphereGeometry(0.062 * ls, 8, 6), mats.gold, `MOD_FLY_SH_${side}`));
+        uGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.054 * ls], [0.5, 0.062 * ls], [1, 0.040 * ls]], uLen * 0.94, 7), mats.armor, `MOD_FLY_UPARM_${side}`));
+        fGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.048 * ls], [0.45, 0.056 * ls], [1, 0.028 * ls]], fLen * 0.96, 7), mats.darkArmor, `MOD_FLY_FORE_${side}`));
+        for (let k = 0; k < 3; k++) {
+          const barb = makePartMesh(new THREE.ConeGeometry(0.015 * ls, 0.095 * ls, 4), mats.gold, `MOD_FLY_BARB_${side}_${k}`);
+          barb.position.set(0, -(0.08 + k * 0.08) * ls, 0.05 * ls);
+          barb.rotation.x = Math.PI * 0.55;
+          fGrp.add(barb);
+        }
+        const scythe = makePartMesh(createExtrudedGeo([[0, 0], [0.04 * ls, -0.14 * ls], [0.01 * ls, -0.34 * ls], [-0.045 * ls, -0.22 * ls], [-0.03 * ls, -0.04 * ls]], 0.022 * ls, 0.005), mats.glow, `MOD_FLY_SCYTHE_${side}`);
+        scythe.rotation.y = Math.PI * 0.5;
+        hGrp.add(scythe);
+      } else if (armsId === 'spider_venom_pedipalps') {
+        uGrp.add(makePartMesh(new THREE.SphereGeometry(0.052 * ls, 7, 6), mats.darkArmor, `MOD_SPDR_PALP_BASE_${side}`));
+        uGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.046 * ls], [0.6, 0.040 * ls], [1, 0.032 * ls]], uLen * 0.85, 7), mats.armor, `MOD_SPDR_PALP_UP_${side}`));
+        fGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.038 * ls], [0.5, 0.044 * ls], [1, 0.026 * ls]], fLen * 0.86, 7), mats.darkArmor, `MOD_SPDR_PALP_LO_${side}`));
+        const bulb = makePartMesh(new THREE.OctahedronGeometry(0.046 * ls, 0), mats.ruby, `MOD_SPDR_PALP_TIP_${side}`);
+        bulb.scale.set(0.9, 1.35, 0.9);
+        bulb.position.set(0, -0.04 * ls, 0.03 * ls);
+        hGrp.add(bulb);
+      } else {
+        // scarab_crusher_forelegs
+        uGrp.add(makePartMesh(new THREE.DodecahedronGeometry(0.086 * ls, 0), mats.gold, `MOD_BUG_FORE_SH_${side}`));
+        uGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.078 * ls], [0.5, 0.072 * ls], [1, 0.058 * ls]], uLen * 0.88, 7), mats.armor, `MOD_BUG_FORE_UP_${side}`));
+        fGrp.add(makePartMesh(createTaperedLimbGeo([[0, 0.068 * ls], [0.5, 0.074 * ls], [1, 0.048 * ls]], fLen * 0.90, 7), mats.darkArmor, `MOD_BUG_FORE_LO_${side}`));
+        for (const pSgn of [-1, 1]) {
+          const pincer = makePartMesh(new THREE.ConeGeometry(0.024 * ls, 0.16 * ls, 5), mats.gold, `MOD_BUG_PINCER_${side}_${pSgn < 0 ? 'I' : 'O'}`);
+          pincer.rotation.x = Math.PI * 0.88;
+          pincer.rotation.z = pSgn * 0.22;
+          pincer.position.set(pSgn * 0.028 * ls, -0.07 * ls, 0.04 * ls);
+          hGrp.add(pincer);
+        }
+      }
+    }
     return;
   }
   if (armsId === 'quad_armored_forepaws') {
@@ -4343,12 +5015,22 @@ function attachArmsPart(rig, armsId, mats, ls, uLen, fLen, tracker) {
         const muzzle = makePartMesh(new THREE.CylinderGeometry(0.11, 0.11, 0.10, 10), mats.glow, 'MOD_DREAD_CANNON_MUZZLE', { forceGlyph: '@' });
         muzzle.position.set(0.02, -fLen * 1.56, 0.04);
         hGrp.add(muzzle);
+        const cone = makePartMesh(new THREE.ConeGeometry(0.24, 0.44, 12), mats.glow, 'MOD_DREAD_PLASMA_CONE', { forceGlyph: '*' });
+        cone.position.set(0.02, -fLen * 1.88, 0.04);
+        hGrp.add(cone);
+        const ring0 = makePartMesh(new THREE.TorusGeometry(0.18, 0.018, 6, 14), mats.glow, 'MOD_DREAD_PLASMA_RING');
+        ring0.rotation.x = Math.PI * 0.5;
+        ring0.position.set(0.02, -fLen * 1.98, 0.04);
+        hGrp.add(ring0);
       } else {
         const loP = [[0, 0.095 * ls], [0.5, 0.105 * ls], [1, 0.085 * ls]];
         fGrp.add(makePartMesh(createTaperedLimbGeo(loP, fLen, 8), mats.armor, 'MOD_DREAD_ARM_LO_R'));
         const elbow = makePartMesh(new THREE.SphereGeometry(0.095 * ls, 8, 6), mats.metal, 'MOD_DREAD_ELBOW_R');
         fGrp.add(elbow);
-        const fist = makePartMesh(new THREE.BoxGeometry(0.14 * ls, 0.14 * ls, 0.14 * ls), mats.darkCloth, 'MOD_DREAD_FIST_R');
+        const gauntlet = makePartMesh(new THREE.BoxGeometry(0.16 * ls, fLen * 0.58, 0.16 * ls), mats.armor, 'MOD_DREAD_GAUNTLET_R');
+        gauntlet.position.set(0, -fLen * 0.65, 0);
+        fGrp.add(gauntlet);
+        const fist = makePartMesh(new THREE.BoxGeometry(0.16 * ls, 0.15 * ls, 0.16 * ls), mats.darkCloth, 'MOD_DREAD_FIST_R');
         hGrp.add(fist);
       }
     } else if (armsId === 'gargantua_boulder_arms') {
@@ -4454,6 +5136,172 @@ function attachBackPropPart(rig, backId, mats, tracker) {
   }
   const chest = rig.bones.chest;
   const back = rig.bones.back_prop;
+  if (backId === 'hornet_monarch_stinger_wings') {
+    const abBase = rig.bones.abdomenBase || rig.bones.pelvis;
+    const abMid = rig.bones.abdomenMid || abBase;
+    const stgBone = rig.bones.stingerPivot || abMid;
+    const abGrp = makeSlotGroup(abBase, 'slot_fly_abdomen', 0, tracker);
+    const stgGrp = makeSlotGroup(stgBone, 'slot_fly_stinger', 0, tracker);
+    const isNativeAb = Boolean(rig.bones.abdomenBase);
+    const segs = [
+      { y: -0.04, z: -0.08, r: 0.16, mat: mats.darkArmor },
+      { y: -0.14, z: -0.16, r: 0.22, mat: mats.armor },
+      { y: -0.25, z: -0.24, r: 0.24, mat: mats.gold },
+      { y: -0.37, z: -0.30, r: 0.21, mat: mats.darkArmor },
+      { y: -0.49, z: -0.33, r: 0.16, mat: mats.armor },
+      { y: -0.59, z: -0.32, r: 0.10, mat: mats.gold }
+    ];
+    for (let i = 0; i < segs.length; i++) {
+      const sg = segs[i];
+      const sMesh = makePartMesh(new THREE.SphereGeometry(sg.r, 12, 8), sg.mat, `MOD_FLY_ABDOMEN_${i}`);
+      sMesh.scale.set(1.06, 0.78, 1.24);
+      sMesh.position.set(0, sg.y + (isNativeAb ? 0 : -0.10), sg.z + (isNativeAb ? 0 : -0.12));
+      abGrp.add(sMesh);
+    }
+    const stinger = makePartMesh(new THREE.ConeGeometry(0.046, 0.32, 6), mats.ruby, 'MOD_FLY_STINGER_SPEAR');
+    stinger.rotation.x = Math.PI * 0.78;
+    stinger.position.set(0, isNativeAb ? -0.14 : -0.74, isNativeAb ? -0.04 : -0.36);
+    stgGrp.add(stinger);
+    // 4 Articulated Veined Hornet Wings (UL, UR, LL, LR)
+    const wingSpecs = [
+      { key: 'wing_UL', sgn:  1, isUp: true,  len: 1.08, w: 0.34, y: 0.16, z: -0.10 },
+      { key: 'wing_UR', sgn: -1, isUp: true,  len: 1.08, w: 0.34, y: 0.16, z: -0.10 },
+      { key: 'wing_LL', sgn:  1, isUp: false, len: 0.78, w: 0.25, y: 0.04, z: -0.12 },
+      { key: 'wing_LR', sgn: -1, isUp: false, len: 0.78, w: 0.25, y: 0.04, z: -0.12 }
+    ];
+    for (const ws of wingSpecs) {
+      const wBone = rig.bones[ws.key] || rig.addBone(ws.key, chest, ws.sgn * 0.12, ws.y, ws.z);
+      const wg = makeSlotGroup(wBone, `slot_fly_${ws.key}`, ws.sgn, tracker);
+      const shapePts = [
+        [0, 0.03],
+        [ws.sgn * ws.len * 0.42, ws.w * 0.56],
+        [ws.sgn * ws.len * 0.92, ws.w * 0.38],
+        [ws.sgn * ws.len, -ws.w * 0.08],
+        [ws.sgn * ws.len * 0.58, -ws.w * 0.44],
+        [ws.sgn * ws.len * 0.14, -ws.w * 0.22]
+      ];
+      wg.add(makePartMesh(createExtrudedGeo(shapePts, 0.012, 0.002), mats.wing, `MOD_FLY_WMEM_${ws.key}`, { partLayer: 'WINGS' }));
+      const sparCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.02, 0.01),
+        new THREE.Vector3(ws.sgn * ws.len * 0.46, ws.w * 0.50, 0.01),
+        new THREE.Vector3(ws.sgn * ws.len * 0.96, ws.w * 0.26, 0.01)
+      ]);
+      wg.add(makePartMesh(new THREE.TubeGeometry(sparCurve, 8, 0.016, 5, false), mats.gold, `MOD_FLY_WSPAR_${ws.key}`, { partLayer: 'WINGS' }));
+      for (let v = 1; v <= 2; v++) {
+        const vx = ws.sgn * ws.len * (0.28 + v * 0.24);
+        const rib = makePartMesh(new THREE.CylinderGeometry(0.007, 0.007, ws.w * 0.74, 4), mats.gold, `MOD_FLY_WRIB_${ws.key}_${v}`, { partLayer: 'WINGS' });
+        rib.position.set(vx, 0.02, 0.012);
+        rib.rotation.z = -ws.sgn * 0.38;
+        wg.add(rib);
+      }
+    }
+    return;
+  }
+
+  if (backId === 'spider_brood_spinneret_sac') {
+    const abBase = rig.bones.abdomenBase || rig.bones.pelvis;
+    const spTip = rig.bones.spinneretTip || abBase;
+    const abGrp = makeSlotGroup(abBase, 'slot_spdr_abdomen', 0, tracker);
+    const spGrp = makeSlotGroup(spTip, 'slot_spdr_spinnerets', 0, tracker);
+    const isNative = Boolean(rig.bones.abdomenBase);
+    const zOff = isNative ? -0.18 : -0.44;
+    const yOff = isNative ? 0.14 : 0.18;
+    const sac = makePartMesh(new THREE.SphereGeometry(0.42, 16, 12), mats.darkArmor, 'MOD_SPDR_ABDOMEN_SAC');
+    sac.scale.set(1.06, 0.96, 1.34);
+    sac.position.set(0, yOff, zOff);
+    abGrp.add(sac);
+    const armorCap = makePartMesh(new THREE.DodecahedronGeometry(0.36, 1), mats.armor, 'MOD_SPDR_ABDOMEN_CAP');
+    armorCap.scale.set(1.02, 0.62, 1.24);
+    armorCap.position.set(0, yOff + 0.20, zOff + 0.04);
+    abGrp.add(armorCap);
+    // Glowing Crimson Widow Hourglass Marking on top + rear of abdomen!
+    for (const triDir of [-1, 1]) {
+      const hg = makePartMesh(new THREE.ConeGeometry(0.11, 0.17, 4), mats.ruby, `MOD_SPDR_HOURGLASS_${triDir < 0 ? 'F' : 'B'}`, { forceGlyph: '@' });
+      hg.rotation.x = triDir < 0 ? Math.PI * 0.52 : -Math.PI * 0.48;
+      hg.scale.set(1.1, 1.0, 0.35);
+      hg.position.set(0, yOff + 0.36, zOff + triDir * 0.11);
+      abGrp.add(hg);
+    }
+    for (let r = 0; r < 3; r++) {
+      const rib = makePartMesh(new THREE.TorusGeometry(0.37 - r * 0.05, 0.024, 6, 14), r === 1 ? mats.ruby : mats.metal, `MOD_SPDR_AB_RIB_${r}`);
+      rib.position.set(0, yOff + 0.02, zOff + 0.14 - r * 0.18);
+      abGrp.add(rib);
+    }
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const barb = makePartMesh(new THREE.ConeGeometry(0.042, 0.19, 5), mats.metal, `MOD_SPDR_AB_SPIKE_${side}`);
+      barb.position.set(sgn * 0.34, yOff + 0.14, zOff - 0.08);
+      barb.rotation.set(-0.35, 0, -sgn * 0.72);
+      abGrp.add(barb);
+      const spin = makePartMesh(new THREE.ConeGeometry(0.038, 0.18, 5), mats.ruby, `MOD_SPDR_SPINNERET_${side}`);
+      spin.rotation.x = -Math.PI * 0.56;
+      spin.position.set(sgn * 0.085, isNative ? -0.02 : yOff - 0.08, isNative ? -0.14 : zOff - 0.52);
+      spGrp.add(spin);
+    }
+    return;
+  }
+
+  if (backId === 'scarab_gilded_shell_crest') {
+    const abBase = rig.bones.abdomenBase || rig.bones.pelvis;
+    const isNative = Boolean(rig.bones.abdomenBase);
+    const baseG = makeSlotGroup(abBase, 'slot_bug_elytra_base', 0, tracker);
+    const coreAb = makePartMesh(new THREE.SphereGeometry(0.30, 12, 9), mats.darkArmor, 'MOD_BUG_INNER_ABDOMEN');
+    coreAb.scale.set(1.18, 0.72, 1.48);
+    coreAb.position.set(0, isNative ? 0.04 : 0.06, isNative ? -0.18 : -0.32);
+    baseG.add(coreAb);
+    const solarCrest = makePartMesh(new THREE.OctahedronGeometry(0.11, 0), mats.glow, 'MOD_BUG_SOLAR_CORE', { forceGlyph: '@' });
+    solarCrest.position.set(0, isNative ? 0.24 : 0.28, isNative ? 0.02 : -0.10);
+    baseG.add(solarCrest);
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const eBone = rig.bones[`elytra_${side}`] || rig.addBone(`elytra_${side}`, abBase, sgn * 0.06, 0.18, 0.06);
+      const eg = makeSlotGroup(eBone, `slot_bug_elytra_${side}`, sgn, tracker);
+      const shell = makePartMesh(new THREE.SphereGeometry(0.32, 12, 10, 0, Math.PI, 0, Math.PI * 0.85), mats.armor, `MOD_BUG_ELYTRA_SHELL_${side}`);
+      shell.scale.set(0.82, 0.74, 1.56);
+      shell.rotation.y = sgn > 0 ? 0.0 : Math.PI;
+      shell.position.set(sgn * 0.15, 0.0, -0.26);
+      eg.add(shell);
+      const trim = makePartMesh(new THREE.BoxGeometry(0.055, 0.05, 0.68), mats.gold, `MOD_BUG_ELYTRA_TRIM_${side}`);
+      trim.position.set(sgn * 0.04, 0.16, -0.26);
+      eg.add(trim);
+      for (let k = 0; k < 2; k++) {
+        const rib = makePartMesh(new THREE.BoxGeometry(0.20, 0.036, 0.045), mats.gold, `MOD_BUG_ELYTRA_RIB_${side}_${k}`);
+        rib.position.set(sgn * 0.20, 0.10 - k * 0.04, -0.12 - k * 0.24);
+        rib.rotation.z = -sgn * 0.38;
+        eg.add(rib);
+      }
+      // Articulated bilateral veined membranous hindwing anchored cleanly on thorax/abdomen hinge beneath elytra!
+      const hwBone = rig.bones[`hindwing_${side}`] || rig.addBone(`hindwing_${side}`, abBase, sgn * 0.08, 0.15, 0.04);
+      const hwg = makeSlotGroup(hwBone, `slot_bug_hindwing_${side}`, sgn, tracker);
+      const hwPts = [
+        [0, 0.02],
+        [sgn * 0.36, 0.18],
+        [sgn * 0.88, 0.22],
+        [sgn * 1.04, 0.04],
+        [sgn * 0.84, -0.18],
+        [sgn * 0.42, -0.22],
+        [sgn * 0.12, -0.10]
+      ];
+      const innerWing = makePartMesh(createExtrudedGeo(hwPts, 0.011, 0.002), mats.wing, `MOD_BUG_INNER_WING_${side}`, { partLayer: 'WINGS' });
+      innerWing.position.set(0, 0, -0.08);
+      innerWing.rotation.x = 0.14;
+      hwg.add(innerWing);
+      const costalCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.02, -0.07),
+        new THREE.Vector3(sgn * 0.40, 0.18, -0.07),
+        new THREE.Vector3(sgn * 0.96, 0.14, -0.07)
+      ]);
+      hwg.add(makePartMesh(new THREE.TubeGeometry(costalCurve, 8, 0.014, 5, false), mats.gold, `MOD_BUG_HW_SPAR_${side}`, { partLayer: 'WINGS' }));
+      for (let v = 0; v < 3; v++) {
+        const ang = -0.18 + v * 0.22;
+        const veinLen = 0.52 + (1 - v * 0.16) * 0.34;
+        const vein = makePartMesh(new THREE.CylinderGeometry(0.006, 0.009, veinLen, 4), mats.darkArmor, `MOD_BUG_HW_VEIN_${side}_${v}`, { partLayer: 'WINGS' });
+        vein.position.set(sgn * veinLen * 0.50, Math.sin(ang) * veinLen * 0.32, -0.07);
+        vein.rotation.z = sgn * (Math.PI * 0.5 - ang);
+        hwg.add(vein);
+      }
+    }
+    return;
+  }
+
   if (backId === 'quad_spiked_tail' || backId === 'quad_feathered_tail') {
     const isSpiked = backId === 'quad_spiked_tail';
     const baseBone = rig.bones.tailBase || rig.bones.skirt_back || rig.bones.pelvis;
@@ -4605,41 +5453,54 @@ function attachBackPropPart(rig, backId, mats, tracker) {
     grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.68 + v * 0.28, (v) => -0.04 - v * 0.40, () => 0, 1.42, 7, 5, 0.11), mats.cloth, 'MOD_BRINE_CAPE_COAT'));
     grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.58 + v * 0.22, (v) => 0.0 - v * 0.34, () => 0, 1.34, 6, 4, 0.08), mats.ruby, 'MOD_BRINE_CAPE_LINING'));
   } else if (backId === 'vespa_quad_wings') {
-    // Detailed organic veined honeycomb bee wings with raised gilded costa spars & cross-cell struts!
-    const upperPts = [[0, 0], [0.28, 0.28], [0.74, 0.44], [1.14, 0.34], [1.20, 0.16], [1.02, -0.04], [0.64, -0.14], [0.24, -0.10]];
-    const lowerPts = [[0, 0], [0.26, 0.06], [0.66, -0.04], [0.88, -0.18], [0.78, -0.34], [0.46, -0.38], [0.16, -0.20]];
+    // Swept-back predatory hornet blade wings with straight branching chitin veins & dark wingtip pterostigma!
+    const upperPts = [[0, 0.02], [0.34, 0.24], [0.84, 0.44], [1.34, 0.54], [1.14, 0.26], [0.82, 0.05], [0.46, -0.05], [0.24, 0.00], [0.10, -0.08]];
+    const lowerPts = [[0, 0.0], [0.30, 0.06], [0.74, -0.02], [1.00, -0.16], [0.76, -0.30], [0.44, -0.25], [0.18, -0.12]];
     const wingParent = rig.isQuadruped ? rig.addBone('wing_quad_anchor', chest, 0, 0.16, 0) : chest;
     if (rig.isQuadruped) wingParent.rotation.y = Math.PI * 0.5;
     for (const [key, sgn, isUp, rawPts, mat, yOff, rot] of [
-      ['wing_UL',  1, true,  upperPts, mats.ivory, 0.23, [0.14,  0.44,  0.20]],
-      ['wing_UR', -1, true,  upperPts, mats.ivory, 0.23, [0.14, -0.44, -0.20]],
-      ['wing_LL',  1, false, lowerPts, mats.gold,  0.11, [0.10,  0.38, -0.12]],
-      ['wing_LR', -1, false, lowerPts, mats.gold,  0.11, [0.10, -0.38,  0.12]]
+      ['wing_UL',  1, true,  upperPts, mats.ivory, 0.23, [0.18,  0.58,  0.28]],
+      ['wing_UR', -1, true,  upperPts, mats.ivory, 0.23, [0.18, -0.58, -0.28]],
+      ['wing_LL',  1, false, lowerPts, mats.gold,  0.11, [0.12,  0.50, -0.18]],
+      ['wing_LR', -1, false, lowerPts, mats.gold,  0.11, [0.12, -0.50,  0.18]]
     ]) {
       const wb = rig.addBone(key, wingParent, sgn * 0.13, yOff, -0.14);
       const grp = makeSlotGroup(wb, `slot_${key}`, sgn, tracker);
       const contour = sgn < 0 ? rawPts.slice().reverse().map(([x, y]) => [-x, y]) : rawPts;
-      grp.add(makePartMesh(createExtrudedGeo(contour, isUp ? 0.016 : 0.014, 0.004), mat, `MOD_VESPA_${key.toUpperCase()}`, { partLayer: 'WINGS' }));
-      const costaRaw = isUp
-        ? [[0, 0.01, 0.014], [0.32, 0.28, 0.016], [0.78, 0.42, 0.015], [1.16, 0.30, 0.012]]
-        : [[0, 0.0, 0.013], [0.30, 0.04, 0.014], [0.68, -0.06, 0.013], [0.86, -0.18, 0.011]];
-      const costaPts = costaRaw.map(([x, y, z]) => new THREE.Vector3(sgn * x, y, z));
-      grp.add(makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(costaPts), 8, isUp ? 0.022 : 0.017, 5, false), mats.gold, `MOD_VESPA_COSTA_${key.toUpperCase()}`, { partLayer: 'WINGS' }));
-      const veinBranches = isUp
+      grp.add(makePartMesh(createExtrudedGeo(contour, isUp ? 0.015 : 0.013, 0.002), mat, `MOD_VESPA_${key.toUpperCase()}`, { partLayer: 'WINGS' }));
+      const addForgeVein = (x0, y0, x1, y1, rad, vMat, vName) => {
+        const line = new THREE.LineCurve3(new THREE.Vector3(sgn * x0, y0, 0.012), new THREE.Vector3(sgn * x1, y1, 0.012));
+        grp.add(makePartMesh(new THREE.TubeGeometry(line, 2, rad, 4, false), vMat, vName, { partLayer: 'WINGS' }));
+      };
+      const costaSegs = isUp
+        ? [[[0.0, 0.02], [0.34, 0.24]], [[0.34, 0.24], [0.84, 0.44]], [[0.84, 0.44], [1.34, 0.54]]]
+        : [[[0.0, 0.0], [0.30, 0.06]], [[0.30, 0.06], [0.74, -0.02]], [[0.74, -0.02], [1.00, -0.16]]];
+      for (let ci = 0; ci < costaSegs.length; ci++) {
+        const [[x0, y0], [x1, y1]] = costaSegs[ci];
+        addForgeVein(x0, y0, x1, y1, isUp ? 0.020 : 0.015, mats.darkCloth, `MOD_VESPA_COSTA_${key.toUpperCase()}_${ci}`);
+      }
+      const stigmaRaw = isUp
+        ? [[0.72, 0.39], [1.06, 0.48], [1.00, 0.39], [0.68, 0.32]]
+        : [[0.54, 0.01], [0.78, -0.04], [0.72, -0.10], [0.50, -0.05]];
+      const stigmaContour = sgn < 0 ? stigmaRaw.slice().reverse().map(([x, y]) => [-x, y]) : stigmaRaw;
+      const stigma = makePartMesh(createExtrudedGeo(stigmaContour, 0.026, 0.002), mats.darkCloth, `MOD_VESPA_STIGMA_${key.toUpperCase()}`, { partLayer: 'WINGS' });
+      stigma.position.z = -0.004;
+      grp.add(stigma);
+      const veinSegs = isUp
         ? [
-            [[0.04, 0.0], [0.46, 0.14], [1.06, 0.12]],
-            [[0.30, 0.10], [0.68, 0.02], [0.96, -0.04]],
-            [[0.46, 0.14], [0.76, 0.26], [1.08, 0.22]],
-            [[0.50, 0.16], [0.60, 0.04], [0.46, -0.08]],
-            [[0.74, 0.24], [0.84, 0.12], [0.72, -0.02]]
+            [[0.04, 0.02], [0.56, 0.27]], [[0.56, 0.27], [1.00, 0.40]], [[1.00, 0.40], [1.31, 0.52]],
+            [[0.56, 0.27], [0.94, 0.30]], [[0.94, 0.30], [1.22, 0.38]],
+            [[0.06, 0.00], [0.48, 0.14]], [[0.48, 0.14], [0.88, 0.19]], [[0.88, 0.19], [1.14, 0.25]],
+            [[0.08, -0.03], [0.44, 0.03]], [[0.44, 0.03], [0.78, 0.05]],
+            [[0.56, 0.27], [0.48, 0.14]], [[0.74, 0.34], [0.88, 0.19]], [[0.48, 0.14], [0.44, 0.03]]
           ]
         : [
-            [[0.04, -0.02], [0.42, -0.14], [0.76, -0.26]],
-            [[0.26, -0.10], [0.50, -0.28], [0.68, -0.32]]
+            [[0.04, 0.00], [0.46, -0.04]], [[0.46, -0.04], [0.96, -0.16]],
+            [[0.46, -0.04], [0.76, -0.16]], [[0.06, -0.04], [0.42, -0.16]], [[0.42, -0.16], [0.74, -0.28]]
           ];
-      for (let vi = 0; vi < veinBranches.length; vi++) {
-        const vPts = veinBranches[vi].map(([x, y]) => new THREE.Vector3(sgn * x, y, 0.013));
-        grp.add(makePartMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vPts), 6, 0.011, 4, false), mats.darkCloth, `MOD_VESPA_VEIN_${key.toUpperCase()}_${vi}`, { partLayer: 'WINGS' }));
+      for (let vi = 0; vi < veinSegs.length; vi++) {
+        const [[x0, y0], [x1, y1]] = veinSegs[vi];
+        addForgeVein(x0, y0, x1, y1, 0.010, mats.darkCloth, `MOD_VESPA_VEIN_${key.toUpperCase()}_${vi}`);
       }
       wb.rotation.set(rot[0], rot[1], rot[2]);
     }
@@ -5577,7 +6438,8 @@ function attachAuraPart(rig, auraId, mats, tracker) {
     attachCanonicalPartToRig(rig, auraId, mats, tracker);
     return;
   }
-  const auraBone = rig.addBone('aura_orbit', rig.bones.chest, 0, 0.12, 0);
+  const auraParent = rig.bones.chest || rig.bones.core || rig.rootGroup;
+  const auraBone = rig.addBone('aura_orbit', auraParent, 0, rig.isOrbEntity ? 0 : 0.12, 0);
   const grp = makeSlotGroup(auraBone, 'slot_aura', 0, tracker);
 
   if (auraId === 'floating_embers') {
@@ -6114,9 +6976,618 @@ function applyQuadrupedPose(rig, poseId = 'idle', phase = 0) {
   assertRigFinite(rig, `quad_pose_${poseId}`);
 }
 
+/* ============================================================================
+ * 3 NEW CREATURE 3D SKELETAL RIG BODIES:
+ *   1. createFlyingInsectSkeleton  (4 articulated wings, 6 tucked legs, stinger)
+ *   2. createArachnidSpiderSkeleton (8 multi-jointed arched legs, fangs, sac)
+ *   3. createGroundInsectSkeleton  (6 splayed hexapod beetle legs, hinged elytra)
+ * All bones strictly positive scale, exposing full humanoid compatibility aliases.
+ * ============================================================================ */
+
+function initCreatureSkeletonBase() {
+  const rootGroup = new THREE.Group();
+  rootGroup.name = 'root';
+  const bones = {};
+  const addBone = (name, parent, x = 0, y = 0, z = 0) => {
+    const g = new THREE.Group();
+    g.name = name;
+    g.position.set(x, y, z);
+    parent.add(g);
+    bones[name] = g;
+    return g;
+  };
+  const sockets = {};
+  const addSocket = (name, parentBone, lx = 0, ly = 0, lz = 0) => {
+    const s = new THREE.Object3D();
+    s.name = `socket_${name}`;
+    s.position.set(lx, ly, lz);
+    parentBone.add(s);
+    sockets[name] = s;
+    return s;
+  };
+  addSocket('GROUND_ANCHOR', rootGroup, 0, 0, 0);
+  return { rootGroup, bones, sockets, addBone, addSocket };
+}
+
+export function createFlyingInsectSkeleton(p = {}) {
+  const { rootGroup, bones, sockets, addBone, addSocket } = initCreatureSkeletonBase();
+  const lenMul = p.limbLen ?? 1.0;
+  const hMul = p.height ?? 1.0;
+  const shMul = p.shoulders ?? 1.0;
+  const wMul = p.waist ?? 1.0;
+
+  const bodyRoot = addBone('bodyRoot', rootGroup, 0, 1.12 * hMul, 0);
+  const pelvisPivot = addBone('pelvisPivot', bodyRoot, 0, -0.06 * hMul, -0.04);
+  const thoraxPivot = addBone('thoraxPivot', bodyRoot, 0, 0.08 * hMul, 0.04);
+  const neckPivot = addBone('neckPivot', thoraxPivot, 0, 0.16 * hMul, 0.18 * lenMul);
+  const headPivot = addBone('headPivot', neckPivot, 0, 0.06 * hMul, 0.08 * lenMul);
+  addBone('jawPivot', headPivot, 0, -0.08, 0.10);
+  addBone('antenna_R', headPivot, -0.055, 0.14, 0.07);
+  addBone('antenna_L', headPivot, 0.055, 0.14, 0.07);
+
+  // Curved aerial stinger abdomen chain
+  const abdomenBase = addBone('abdomenBase', pelvisPivot, 0, -0.06 * hMul, -0.14 * lenMul);
+  const abdomenMid = addBone('abdomenMid', abdomenBase, 0, -0.26 * hMul, -0.20 * lenMul);
+  addBone('stingerPivot', abdomenMid, 0, -0.28 * hMul, -0.10 * lenMul);
+
+  // 4 Articulated Wings (Upper & Lower L/R)
+  const wingUL = addBone('wing_UL', thoraxPivot, 0.14 * shMul, 0.16 * hMul, -0.08);
+  const wingUR = addBone('wing_UR', thoraxPivot, -0.14 * shMul, 0.16 * hMul, -0.08);
+  const wingLL = addBone('wing_LL', thoraxPivot, 0.12 * shMul, 0.04 * hMul, -0.10);
+  const wingLR = addBone('wing_LR', thoraxPivot, -0.12 * shMul, 0.04 * hMul, -0.10);
+  wingUL.rotation.set(0.10, -0.34, 0.24);
+  wingUR.rotation.set(0.10, 0.34, -0.24);
+  wingLL.rotation.set(0.06, -0.26, -0.12);
+  wingLR.rotation.set(0.06, 0.26, 0.12);
+
+  // Front Raptorial Forelegs (Pair 1 — acts as upper_arm/forearm/hand/weapon)
+  const upR = addBone('upper_arm_R', thoraxPivot, -0.22 * shMul, 0.04, 0.10);
+  const loR = addBone('forearm_R', upR, 0, -0.32 * lenMul, 0);
+  const hdR = addBone('hand_R', loR, 0, -0.32 * lenMul, 0);
+  const wpR = addBone('weapon_R', hdR, 0, -0.04, 0.04);
+
+  const upL = addBone('upper_arm_L', thoraxPivot, 0.22 * shMul, 0.04, 0.10);
+  const loL = addBone('forearm_L', upL, 0, -0.32 * lenMul, 0);
+  const hdL = addBone('hand_L', loL, 0, -0.32 * lenMul, 0);
+  const wpL = addBone('weapon_L', hdL, 0, -0.04, 0.04);
+
+  // Mid & Hind Tucked Aerial Legs (Pairs 2 & 3 -> 6 legs total!)
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const c2 = addBone(`fiCoxa2_${side}`, thoraxPivot, sgn * 0.18 * wMul, -0.08, 0.0);
+    const f2 = addBone(`fiFemur2_${side}`, c2, sgn * 0.06, -0.02, 0);
+    f2.rotation.set(-0.25, 0, sgn * 0.56);
+    const t2 = addBone(`fiTibia2_${side}`, f2, 0, -0.32 * lenMul, 0);
+    t2.rotation.set(0.75, 0, -sgn * 0.38);
+
+    const c3 = addBone(`fiCoxa3_${side}`, pelvisPivot, sgn * 0.16 * wMul, -0.06, -0.08);
+    const f3 = addBone(`fiFemur3_${side}`, c3, sgn * 0.06, -0.02, -0.04);
+    f3.rotation.set(0.28, 0, sgn * 0.68);
+    const t3 = addBone(`fiTibia3_${side}`, f3, 0, -0.38 * lenMul, 0);
+    t3.rotation.set(0.55, 0, -sgn * 0.42);
+    addBone(`fiFoot3_${side}`, t3, 0, -0.42 * lenMul, 0);
+  }
+
+  // Humanoid-slot compatibility aliases
+  bones.pelvis = pelvisPivot;
+  bones.spine = bodyRoot;
+  bones.chest = thoraxPivot;
+  bones.neck = neckPivot;
+  bones.head = headPivot;
+  bones.clavicle_R = thoraxPivot;
+  bones.clavicle_L = thoraxPivot;
+  bones.back_prop = thoraxPivot;
+  bones.thigh_R = bones.fiFemur3_R;
+  bones.calf_R = bones.fiTibia3_R;
+  bones.foot_R = bones.fiFoot3_R;
+  bones.thigh_L = bones.fiFemur3_L;
+  bones.calf_L = bones.fiTibia3_L;
+  bones.foot_L = bones.fiFoot3_L;
+  bones.hair_root = headPivot;
+  bones.hair_mid = thoraxPivot;
+  bones.hair_tip = abdomenBase;
+  bones.skirt_back = abdomenBase;
+  bones.skirt_front = pelvisPivot;
+  bones.skirt_R = pelvisPivot;
+  bones.skirt_L = pelvisPivot;
+  bones.tailBase = abdomenBase;
+  bones.tailMid = abdomenMid;
+
+  addSocket('CHEST_CORE', thoraxPivot, 0, 0.04, 0.08);
+  return {
+    rootGroup, bones, sockets, addBone, addSocket,
+    isQuadruped: false,
+    rigKind: 'flying_insect',
+    rest: null
+  };
+}
+
+export function createArachnidSpiderSkeleton(p = {}) {
+  const { rootGroup, bones, sockets, addBone, addSocket } = initCreatureSkeletonBase();
+  const lenMul = p.limbLen ?? 1.0;
+  const hMul = p.height ?? 1.0;
+  const shMul = p.shoulders ?? 1.0;
+
+  const bodyRoot = addBone('bodyRoot', rootGroup, 0, 0.68 * hMul, 0);
+  const pelvisPivot = addBone('pelvisPivot', bodyRoot, 0, 0, -0.06);
+  const cephaloPivot = addBone('cephaloPivot', bodyRoot, 0, 0.02, 0.14 * lenMul);
+  const neckPivot = addBone('neckPivot', cephaloPivot, 0, 0.0, 0.16 * lenMul);
+  const headPivot = addBone('headPivot', neckPivot, 0, 0.0, 0.10 * lenMul);
+
+  addBone('fang_R', headPivot, -0.068, -0.05, 0.14);
+  addBone('fang_L', headPivot, 0.068, -0.05, 0.14);
+
+  // Huge rear widow abdomen + spinneret tip
+  const abdomenBase = addBone('abdomenBase', pelvisPivot, 0, 0.08 * hMul, -0.20 * lenMul);
+  const abdomenMid = addBone('abdomenMid', abdomenBase, 0, 0.12 * hMul, -0.26 * lenMul);
+  addBone('spinneretTip', abdomenMid, 0, -0.06, -0.34 * lenMul);
+
+  // Pedipalps (upper_arm / forearm / hand / weapon compatibility)
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const up = addBone(`upper_arm_${side}`, cephaloPivot, sgn * 0.18 * shMul, -0.04, 0.22);
+    up.rotation.set(-0.92, -sgn * 0.24, -sgn * 0.22);
+    const lo = addBone(`forearm_${side}`, up, 0, -0.26 * lenMul, 0);
+    lo.rotation.set(0.65, 0, 0);
+    const hd = addBone(`hand_${side}`, lo, 0, -0.24 * lenMul, 0);
+    addBone(`weapon_${side}`, hd, 0, -0.04, 0.05);
+  }
+
+  // 8 Genuine Multi-Jointed Arched Spider Legs (4 Left + 4 Right)
+  // Radially fanned around the prosoma, knees arching HIGH and legs planting on y = 0!
+  const spiderLegSpecs = [
+    { idx: 1, zOff:  0.18, yaw:  0.62, fLen: 0.54 * lenMul },
+    { idx: 2, zOff:  0.07, yaw:  0.22, fLen: 0.58 * lenMul },
+    { idx: 3, zOff: -0.05, yaw: -0.22, fLen: 0.56 * lenMul },
+    { idx: 4, zOff: -0.17, yaw: -0.64, fLen: 0.62 * lenMul }
+  ];
+  for (const sp of spiderLegSpecs) {
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const coxa = addBone(`spCoxa${sp.idx}_${side}`, cephaloPivot, sgn * 0.24 * shMul, -0.02, sp.zOff);
+      coxa.rotation.y = sgn * sp.yaw;
+      const femur = addBone(`spFemur${sp.idx}_${side}`, coxa, sgn * 0.04, 0.02, 0);
+      const tibia = addBone(`spTibia${sp.idx}_${side}`, femur, sgn * sp.fLen * 0.86, sp.fLen * 0.62, 0);
+      addBone(`spFoot${sp.idx}_${side}`, tibia, sgn * 0.36 * lenMul, -0.82 * hMul, 0);
+    }
+  }
+
+  // Humanoid-slot compatibility aliases
+  bones.pelvis = pelvisPivot;
+  bones.spine = bodyRoot;
+  bones.chest = cephaloPivot;
+  bones.neck = neckPivot;
+  bones.head = headPivot;
+  bones.clavicle_R = cephaloPivot;
+  bones.clavicle_L = cephaloPivot;
+  bones.back_prop = abdomenBase;
+  bones.thigh_R = bones.spFemur3_R;
+  bones.calf_R = bones.spTibia3_R;
+  bones.foot_R = bones.spFoot3_R;
+  bones.thigh_L = bones.spFemur3_L;
+  bones.calf_L = bones.spTibia3_L;
+  bones.foot_L = bones.spFoot3_L;
+  bones.hair_root = headPivot;
+  bones.hair_mid = cephaloPivot;
+  bones.hair_tip = abdomenBase;
+  bones.skirt_back = abdomenBase;
+  bones.skirt_front = pelvisPivot;
+  bones.skirt_R = pelvisPivot;
+  bones.skirt_L = pelvisPivot;
+  bones.tailBase = abdomenBase;
+  bones.tailMid = abdomenMid;
+
+  addSocket('CHEST_CORE', cephaloPivot, 0, 0.08, 0.04);
+  return {
+    rootGroup, bones, sockets, addBone, addSocket,
+    isQuadruped: false,
+    rigKind: 'arachnid_spider',
+    rest: null
+  };
+}
+
+export function createGroundInsectSkeleton(p = {}) {
+  const { rootGroup, bones, sockets, addBone, addSocket } = initCreatureSkeletonBase();
+  const lenMul = p.limbLen ?? 1.0;
+  const hMul = p.height ?? 1.0;
+  const shMul = p.shoulders ?? 1.0;
+
+  const bodyRoot = addBone('bodyRoot', rootGroup, 0, 0.56 * hMul, 0);
+  const pelvisPivot = addBone('pelvisPivot', bodyRoot, 0, 0, -0.08);
+  const thoraxPivot = addBone('thoraxPivot', bodyRoot, 0, 0.04 * hMul, 0.14 * lenMul);
+  const neckPivot = addBone('neckPivot', thoraxPivot, 0, 0.0, 0.22 * lenMul);
+  const headPivot = addBone('headPivot', neckPivot, 0, -0.02, 0.12 * lenMul);
+
+  addBone('mandible_R', headPivot, -0.11, -0.04, 0.16);
+  addBone('mandible_L', headPivot, 0.11, -0.04, 0.16);
+
+  // Armored rear abdomen + split hinged left/right elytra wing-cases + unfolded membranous hindwings
+  const abdomenBase = addBone('abdomenBase', pelvisPivot, 0, 0.04 * hMul, -0.16 * lenMul);
+  addBone('elytra_R', abdomenBase, -0.05, 0.18 * hMul, 0.06);
+  addBone('elytra_L', abdomenBase, 0.05, 0.18 * hMul, 0.06);
+  const hwR = addBone('hindwing_R', abdomenBase, -0.08, 0.15 * hMul, 0.04);
+  const hwL = addBone('hindwing_L', abdomenBase, 0.08, 0.15 * hMul, 0.04);
+  hwR.rotation.set(0.18, 0.92, -0.12);
+  hwL.rotation.set(0.18, -0.92, 0.12);
+  const abdomenMid = addBone('abdomenMid', abdomenBase, 0, -0.02, -0.34 * lenMul);
+
+  // Crusher Forelegs (upper_arm / forearm / hand / weapon compatibility)
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const up = addBone(`upper_arm_${side}`, thoraxPivot, sgn * 0.28 * shMul, -0.04, 0.18);
+    up.rotation.set(-0.78, -sgn * 0.22, -sgn * 0.38);
+    const lo = addBone(`forearm_${side}`, up, 0, -0.30 * lenMul, 0);
+    lo.rotation.set(0.55, 0, sgn * 0.18);
+    const hd = addBone(`hand_${side}`, lo, 0, -0.28 * lenMul, 0);
+    addBone(`weapon_${side}`, hd, 0, -0.04, 0.05);
+  }
+
+  // 6 Splayed Articulated Hexapod Tank Beetle Legs (Pair 1 -> thorax, Pairs 2 & 3 -> pelvis/metathorax)
+  const hexLegSpecs = [
+    { idx: 1, parent: thoraxPivot, zOff:  0.08, yOff: -0.04 * hMul, yaw:  0.52, fLen: 0.42 * lenMul, tLen: 0.54 * hMul },
+    { idx: 2, parent: pelvisPivot, zOff:  0.02, yOff: -0.04 * hMul, yaw:  0.06, fLen: 0.44 * lenMul, tLen: 0.56 * hMul },
+    { idx: 3, parent: pelvisPivot, zOff: -0.18, yOff: -0.05 * hMul, yaw: -0.48, fLen: 0.48 * lenMul, tLen: 0.60 * hMul }
+  ];
+  for (const hx of hexLegSpecs) {
+    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+      const coxa = addBone(`gxCoxa${hx.idx}_${side}`, hx.parent, sgn * 0.28 * shMul, hx.yOff, hx.zOff);
+      coxa.rotation.y = sgn * hx.yaw;
+      const femur = addBone(`gxFemur${hx.idx}_${side}`, coxa, sgn * 0.06, 0, 0);
+      const tibia = addBone(`gxTibia${hx.idx}_${side}`, femur, sgn * hx.fLen * 0.85, hx.fLen * 0.22, 0);
+      addBone(`gxFoot${hx.idx}_${side}`, tibia, sgn * hx.tLen * Math.sin(0.28), -hx.tLen * Math.cos(0.28), 0);
+    }
+  }
+
+  // Humanoid-slot compatibility aliases
+  bones.pelvis = pelvisPivot;
+  bones.spine = bodyRoot;
+  bones.chest = thoraxPivot;
+  bones.neck = neckPivot;
+  bones.head = headPivot;
+  bones.clavicle_R = thoraxPivot;
+  bones.clavicle_L = thoraxPivot;
+  bones.back_prop = abdomenBase;
+  bones.thigh_R = bones.gxFemur3_R;
+  bones.calf_R = bones.gxTibia3_R;
+  bones.foot_R = bones.gxFoot3_R;
+  bones.thigh_L = bones.gxFemur3_L;
+  bones.calf_L = bones.gxTibia3_L;
+  bones.foot_L = bones.gxFoot3_L;
+  bones.hair_root = headPivot;
+  bones.hair_mid = thoraxPivot;
+  bones.hair_tip = abdomenBase;
+  bones.skirt_back = abdomenBase;
+  bones.skirt_front = pelvisPivot;
+  bones.skirt_R = pelvisPivot;
+  bones.skirt_L = pelvisPivot;
+  bones.tailBase = abdomenBase;
+  bones.tailMid = abdomenMid;
+
+  addSocket('CHEST_CORE', thoraxPivot, 0, 0.10, 0.06);
+  return {
+    rootGroup, bones, sockets, addBone, addSocket,
+    isQuadruped: false,
+    rigKind: 'ground_insect',
+    rest: null
+  };
+}
+
+function applyCreatureStance(rig, stanceId) {
+  const b = rig.bones;
+  if (rig.rigKind === 'flying_insect') {
+    if (stanceId === 'insect_dive') {
+      b.bodyRoot.rotation.x = 0.42;
+      b.abdomenBase.rotation.x = -0.32;
+      b.upper_arm_R.rotation.set(-1.12, 0.16, -0.24);
+      b.forearm_R.rotation.set(-0.65, 0, 0);
+      b.upper_arm_L.rotation.set(-1.12, -0.16, 0.24);
+      b.forearm_L.rotation.set(-0.65, 0, 0);
+      b.wing_UL.rotation.set(0.18, -0.66, 0.36);
+      b.wing_UR.rotation.set(0.18, 0.66, -0.36);
+    } else if (stanceId === 'insect_swarm_cast') {
+      b.bodyRoot.position.y += 0.10;
+      b.bodyRoot.rotation.x = -0.18;
+      b.abdomenBase.rotation.x = 0.24;
+      b.upper_arm_R.rotation.set(-0.96, 0.28, -0.68);
+      b.forearm_R.rotation.set(-0.72, 0, 0);
+      b.upper_arm_L.rotation.set(-0.96, -0.28, 0.68);
+      b.forearm_L.rotation.set(-0.72, 0, 0);
+      b.wing_UL.rotation.set(0.06, -0.16, 0.44);
+      b.wing_UR.rotation.set(0.06, 0.16, -0.44);
+    } else {
+      // insect_hover
+      b.bodyRoot.rotation.x = 0.10;
+      b.abdomenBase.rotation.x = 0.12;
+      b.upper_arm_R.rotation.set(-0.74, 0.18, -0.36);
+      b.forearm_R.rotation.set(-1.08, 0, 0);
+      b.upper_arm_L.rotation.set(-0.74, -0.18, 0.36);
+      b.forearm_L.rotation.set(-1.08, 0, 0);
+    }
+    return;
+  }
+
+  if (rig.rigKind === 'arachnid_spider') {
+    if (stanceId === 'spider_rear_strike') {
+      b.bodyRoot.position.y += 0.12;
+      b.bodyRoot.rotation.x = -0.38;
+      b.abdomenBase.rotation.x = 0.32;
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        b[`spFemur1_${side}`].rotation.z = sgn * 0.56;
+        b[`spTibia1_${side}`].rotation.z = sgn * 0.38;
+        b[`spFemur2_${side}`].rotation.z = sgn * 0.34;
+        b[`fang_${side}`].rotation.x = -0.44;
+      }
+    } else if (stanceId === 'spider_web_drop') {
+      b.bodyRoot.position.y += 0.22;
+      b.bodyRoot.rotation.x = 0.24;
+      b.abdomenBase.rotation.x = 0.38;
+      for (let i = 1; i <= 4; i++) {
+        for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+          b[`spFemur${i}_${side}`].rotation.z = sgn * 0.24;
+        }
+      }
+    } else {
+      // spider_stalk
+      b.bodyRoot.rotation.x = 0.04;
+      b.abdomenBase.rotation.x = 0.14;
+    }
+    return;
+  }
+
+  if (rig.rigKind === 'ground_insect') {
+    if (stanceId === 'beetle_charge') {
+      b.bodyRoot.position.y -= 0.06;
+      b.bodyRoot.rotation.x = 0.22;
+      b.headPivot.rotation.x = 0.28;
+      b.mandible_R.rotation.y = 0.28;
+      b.mandible_L.rotation.y = -0.28;
+      if (b.hindwing_R) b.hindwing_R.rotation.set(0.12, 1.15, -0.05);
+      if (b.hindwing_L) b.hindwing_L.rotation.set(0.12, -1.15, 0.05);
+    } else if (stanceId === 'beetle_burrow_rise') {
+      b.bodyRoot.position.y += 0.08;
+      b.bodyRoot.rotation.x = -0.28;
+      b.elytra_R.rotation.set(0.32, 0.42, -0.52);
+      b.elytra_L.rotation.set(0.32, -0.42, 0.52);
+      if (b.hindwing_R) b.hindwing_R.rotation.set(-0.08, 0.18, -0.28);
+      if (b.hindwing_L) b.hindwing_L.rotation.set(-0.08, -0.18, 0.28);
+      b.mandible_R.rotation.y = 0.36;
+      b.mandible_L.rotation.y = -0.36;
+    } else {
+      // beetle_brace
+      b.bodyRoot.rotation.x = 0.05;
+      b.elytra_R.rotation.set(0.06, 0.08, -0.06);
+      b.elytra_L.rotation.set(0.06, -0.08, 0.06);
+      if (b.hindwing_R) b.hindwing_R.rotation.set(0.22, 0.96, -0.10);
+      if (b.hindwing_L) b.hindwing_L.rotation.set(0.22, -0.96, 0.10);
+    }
+  }
+}
+
+function applyCreaturePose(rig, poseId = 'idle', phase = 0) {
+  resetRigPose(rig);
+  const b = rig.bones;
+  const r = rig.rest;
+  const s = Math.sin(phase * Math.PI * 2);
+  const c = Math.cos(phase * Math.PI * 2);
+  const fast = Math.sin(phase * Math.PI * 6);
+
+  const addRot = (k, dx = 0, dy = 0, dz = 0) => {
+    if (!b[k] || !r[k]) return;
+    b[k].rotation.x = r[k].rot.x + dx;
+    b[k].rotation.y = r[k].rot.y + dy;
+    b[k].rotation.z = r[k].rot.z + dz;
+  };
+  const addPos = (k, dx = 0, dy = 0, dz = 0) => {
+    if (!b[k] || !r[k]) return;
+    b[k].position.x = r[k].pos.x + dx;
+    b[k].position.y = r[k].pos.y + dy;
+    b[k].position.z = r[k].pos.z + dz;
+  };
+
+  if (rig.rigKind === 'flying_insect') {
+    const flap = fast * 0.42;
+    addRot('wing_UL', 0, -flap, flap * 0.55);
+    addRot('wing_UR', 0, flap, -flap * 0.55);
+    addRot('wing_LL', 0, -flap * 0.82, flap * 0.40);
+    addRot('wing_LR', 0, flap * 0.82, -flap * 0.40);
+    addRot('antenna_R', s * 0.14, 0, c * 0.10);
+    addRot('antenna_L', -s * 0.14, 0, -c * 0.10);
+
+    if (poseId === 'windup') {
+      addPos('bodyRoot', 0, 0.12, -0.14);
+      addRot('bodyRoot', -0.26, -0.22, 0);
+      addRot('abdomenBase', 0.45, 0, 0);
+      addRot('upper_arm_R', -0.65, 0.20, -0.45);
+      addRot('upper_arm_L', -0.50, -0.20, 0.45);
+      addRot('fiFemur2_R', 0.24, 0, -0.18);
+      addRot('fiFemur2_L', 0.24, 0, 0.18);
+      addRot('fiFemur3_R', 0.34, 0, -0.20);
+      addRot('fiFemur3_L', 0.34, 0, 0.20);
+    } else if (poseId === 'slash') {
+      addPos('bodyRoot', 0, -0.06, 0.28);
+      addRot('bodyRoot', 0.36, 0.34, 0);
+      addRot('abdomenBase', -0.42, 0, 0);
+      addRot('upper_arm_R', -0.95, -0.35, 0.40);
+      addRot('forearm_R', 0.72, 0, 0);
+      addRot('upper_arm_L', -0.60, 0.25, 0.35);
+      addRot('fiTibia2_R', 0.30, 0, 0);
+      addRot('fiTibia2_L', 0.30, 0, 0);
+    } else if (poseId === 'cast') {
+      addPos('bodyRoot', 0, 0.14 + s * 0.04, 0);
+      addRot('bodyRoot', -0.22, 0, 0);
+      addRot('abdomenBase', 0.32 + s * 0.10, 0, 0);
+      addRot('upper_arm_R', -0.70, 0.35, -0.70);
+      addRot('upper_arm_L', -0.70, -0.35, 0.70);
+    } else if (poseId === 'lunge') {
+      addPos('bodyRoot', 0, -0.08, 0.36);
+      addRot('bodyRoot', 0.52, 0, 0);
+      addRot('abdomenBase', -0.58, 0, 0);
+      addRot('stingerPivot', -0.35, 0, 0);
+      addRot('fiFemur2_R', 0.36, 0, 0);
+      addRot('fiFemur2_L', 0.36, 0, 0);
+      addRot('fiFemur3_R', 0.42, 0, 0);
+      addRot('fiFemur3_L', 0.42, 0, 0);
+    } else if (poseId === 'ohk') {
+      addPos('bodyRoot', 0, 0.22 + s * 0.04, 0.06);
+      addRot('bodyRoot', -0.32, 0, 0);
+      addRot('abdomenBase', 0.55, 0, 0);
+      addRot('upper_arm_R', -0.95, 0.42, -0.82);
+      addRot('upper_arm_L', -0.95, -0.42, 0.82);
+    } else {
+      addPos('bodyRoot', 0, s * 0.045, 0);
+      addRot('abdomenBase', s * 0.08, 0, 0);
+      addRot('fiFemur2_R', s * 0.06, 0, 0);
+      addRot('fiFemur2_L', -s * 0.06, 0, 0);
+      addRot('fiFemur3_R', -s * 0.06, 0, 0);
+      addRot('fiFemur3_L', s * 0.06, 0, 0);
+    }
+  } else if (rig.rigKind === 'arachnid_spider') {
+    if (poseId === 'windup') {
+      addPos('bodyRoot', 0, -0.10, -0.12);
+      addRot('bodyRoot', -0.24, 0, 0);
+      addRot('abdomenBase', 0.28, 0, 0);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        addRot(`spFemur1_${side}`, 0, 0, sgn * 0.48);
+        addRot(`spFemur2_${side}`, 0, 0, sgn * 0.28);
+        addRot(`fang_${side}`, -0.36, 0, -sgn * 0.16);
+      }
+    } else if (poseId === 'slash') {
+      addPos('bodyRoot', 0, 0.10, 0.24);
+      addRot('bodyRoot', -0.32, 0.18, 0);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        addRot(`spFemur1_${side}`, -0.35, -sgn * 0.24, sgn * 0.64);
+        addRot(`spTibia1_${side}`, 0, 0, -sgn * 0.35);
+        addRot(`spFemur2_${side}`, -0.20, 0, sgn * 0.36);
+        addRot(`fang_${side}`, -0.58, 0, -sgn * 0.24);
+      }
+    } else if (poseId === 'cast') {
+      addPos('bodyRoot', 0, 0.08 + s * 0.03, -0.06);
+      addRot('bodyRoot', 0.16, 0, 0);
+      addRot('abdomenBase', 0.46 + s * 0.12, 0, 0);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        addRot(`spFemur1_${side}`, 0, 0, sgn * (0.34 + s * 0.14));
+        addRot(`spFemur4_${side}`, 0, 0, sgn * (0.24 - s * 0.12));
+      }
+    } else if (poseId === 'lunge') {
+      addPos('bodyRoot', 0, 0.08, 0.34);
+      addRot('bodyRoot', 0.20, 0, 0);
+      for (let i = 1; i <= 4; i++) {
+        for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+          addRot(`spCoxa${i}_${side}`, 0, -sgn * 0.32, 0);
+          addRot(`spFemur${i}_${side}`, 0, 0, sgn * 0.22);
+        }
+      }
+    } else if (poseId === 'ohk') {
+      addPos('bodyRoot', 0, 0.22 + s * 0.03, 0.04);
+      addRot('bodyRoot', -0.52, 0, 0);
+      addRot('abdomenBase', 0.44, 0, 0);
+      for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+        addRot(`spFemur1_${side}`, -0.20, 0, sgn * 0.78);
+        addRot(`spTibia1_${side}`, 0, 0, sgn * 0.42);
+        addRot(`spFemur2_${side}`, -0.10, 0, sgn * 0.62);
+        addRot(`fang_${side}`, -0.66, 0, -sgn * 0.26);
+      }
+    } else {
+      // Alternating 8-leg spider idle breathing
+      addPos('bodyRoot', 0, s * 0.025, 0);
+      addRot('abdomenBase', s * 0.06, 0, 0);
+      for (let i = 1; i <= 4; i++) {
+        const alt = (i % 2 === 0 ? 1 : -1) * s;
+        for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+          addRot(`spFemur${i}_${side}`, 0, 0, sgn * alt * 0.07);
+          addRot(`spTibia${i}_${side}`, 0, 0, -sgn * alt * 0.05);
+        }
+      }
+      addRot('fang_R', -0.08 * (0.5 + 0.5 * s), 0, 0);
+      addRot('fang_L', -0.08 * (0.5 + 0.5 * c), 0, 0);
+    }
+  } else if (rig.rigKind === 'ground_insect') {
+    if (poseId === 'windup') {
+      addPos('bodyRoot', 0, -0.08, -0.14);
+      addRot('bodyRoot', 0.16, -0.14, 0);
+      addRot('headPivot', 0.22, 0, 0);
+      addRot('mandible_R', 0, 0.48, 0);
+      addRot('mandible_L', 0, -0.48, 0);
+      addRot('elytra_R', 0.22, 0.28, -0.34);
+      addRot('elytra_L', 0.22, -0.28, 0.34);
+      addRot('hindwing_R', -0.10, -0.52, -0.10);
+      addRot('hindwing_L', -0.10, 0.52, 0.10);
+    } else if (poseId === 'slash') {
+      addPos('bodyRoot', 0, 0.04, 0.26);
+      addRot('bodyRoot', -0.26, 0.16, 0);
+      addRot('headPivot', -0.42, 0, 0);
+      addRot('mandible_R', 0, -0.34, 0);
+      addRot('mandible_L', 0, 0.34, 0);
+      addRot('upper_arm_R', -0.70, 0, -0.28);
+      addRot('upper_arm_L', -0.70, 0, 0.28);
+    } else if (poseId === 'cast') {
+      addPos('bodyRoot', 0, 0.08 + s * 0.03, 0);
+      addRot('bodyRoot', -0.18, 0, 0);
+      addRot('elytra_R', 0.48 + fast * 0.08, 0.62, -0.78);
+      addRot('elytra_L', 0.48 + fast * 0.08, -0.62, 0.78);
+      addRot('hindwing_R', -0.22, -0.78, -0.22 + fast * 0.36);
+      addRot('hindwing_L', -0.22, 0.78, 0.22 - fast * 0.36);
+      addRot('mandible_R', 0, 0.32, 0);
+      addRot('mandible_L', 0, -0.32, 0);
+    } else if (poseId === 'lunge') {
+      addPos('bodyRoot', 0, -0.06, 0.36);
+      addRot('bodyRoot', 0.28, 0, 0);
+      addRot('headPivot', 0.36, 0, 0);
+      addRot('mandible_R', 0, 0.22, 0);
+      addRot('mandible_L', 0, -0.22, 0);
+      for (let i = 1; i <= 3; i++) {
+        for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+          addRot(`gxCoxa${i}_${side}`, 0, -sgn * 0.26, 0);
+        }
+      }
+    } else if (poseId === 'ohk') {
+      addPos('bodyRoot', 0, 0.18 + s * 0.03, 0.04);
+      addRot('bodyRoot', -0.44, 0, 0);
+      addRot('headPivot', -0.26, 0, 0);
+      addRot('elytra_R', 0.58, 0.72, -0.88);
+      addRot('elytra_L', 0.58, -0.72, 0.88);
+      addRot('hindwing_R', -0.24, -0.84, -0.26 + fast * 0.42);
+      addRot('hindwing_L', -0.24, 0.84, 0.26 - fast * 0.42);
+      addRot('mandible_R', 0, 0.52, 0);
+      addRot('mandible_L', 0, -0.52, 0);
+      addRot('upper_arm_R', -0.85, 0.24, -0.52);
+      addRot('upper_arm_L', -0.85, -0.24, 0.52);
+    } else {
+      addPos('bodyRoot', 0, s * 0.018, 0);
+      addRot('mandible_R', 0, 0.08 * (0.5 + 0.5 * s), 0);
+      addRot('mandible_L', 0, -0.08 * (0.5 + 0.5 * s), 0);
+      addRot('elytra_R', 0.04 * s, 0, -0.04 * s);
+      addRot('elytra_L', 0.04 * s, 0, 0.04 * s);
+      addRot('hindwing_R', 0, 0, -0.05 * s);
+      addRot('hindwing_L', 0, 0, 0.05 * s);
+      for (let i = 1; i <= 3; i++) {
+        const alt = (i % 2 === 0 ? 1 : -1) * s;
+        for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+          addRot(`gxFemur${i}_${side}`, 0, 0, sgn * alt * 0.05);
+        }
+      }
+    }
+  }
+
+  if (b.aura_orbit && r.aura_orbit) {
+    b.aura_orbit.rotation.y = r.aura_orbit.rot.y + phase * Math.PI * 2;
+  }
+  assertRigFinite(rig, `${rig.rigKind}_pose_${poseId}`);
+}
+
 function applyJointPoseDeltas(rig, jp) {
   if (!jp) return;
   const b = rig.bones;
+  if (rig.isOrbEntity) {
+    if (b.hover_pivot) {
+      b.hover_pivot.position.y += jp.floatHeight || 0;
+      b.hover_pivot.rotation.x += (jp.spinePitch || 0) * 0.55;
+      b.hover_pivot.rotation.y += (jp.spineYaw || 0) * 0.65;
+    }
+    if (b.gyro_tilt) {
+      b.gyro_tilt.rotation.x += (jp.chestPitch || 0) * 0.60;
+      b.gyro_tilt.rotation.z += (jp.headPitch || 0) * 0.45;
+    }
+    if (b.inner_ring) b.inner_ring.rotation.y += (jp.armRFwd || 0) * 0.80;
+    if (b.outer_ring) b.outer_ring.rotation.y -= (jp.armLFwd || 0) * 0.80;
+    return;
+  }
   if (rig.isQuadruped) {
     if (b.pelvisPivot) {
       b.pelvisPivot.position.y += jp.floatHeight || 0;
@@ -6203,9 +7674,131 @@ function applyJointPoseDeltas(rig, jp) {
  * HEROIC REST STANCES (Applied BEFORE captureRestPose — Zero Stiff Mannequins!)
  * ============================================================================ */
 
+function applyOrbStance(rig, stanceId) {
+  const b = rig.bones;
+  if (!b) return;
+  if (stanceId === 'orb_gyro_surge') {
+    b.hover_pivot.position.y += 0.08;
+    b.gyro_tilt.rotation.set(0.32, 0.18, -0.28);
+    b.inner_ring.rotation.set(0.55, 0.40, 0.25);
+    b.outer_ring.rotation.set(-0.48, -0.35, 0.62);
+    b.equator_ring.rotation.set(0.18, 0.0, -0.36);
+  } else if (stanceId === 'orb_chain_sling') {
+    b.hover_pivot.position.z += 0.14;
+    b.hover_pivot.rotation.set(0.24, 0.0, -0.22);
+    b.gyro_tilt.rotation.set(-0.26, 0.44, 0.34);
+    b.chain_shackle.rotation.set(-0.55, 0.0, 0.32);
+  } else if (stanceId === 'orb_nova_pulse') {
+    b.hover_pivot.position.y += 0.12;
+    b.core.scale.set(1.12, 1.12, 1.12);
+    b.inner_ring.rotation.set(0.78, 0.0, 0.42);
+    b.outer_ring.rotation.set(-0.72, 0.0, -0.45);
+    b.crown_apex.position.y += 0.08;
+  } else {
+    // celestial_float default
+    b.gyro_tilt.rotation.set(0.16, 0.12, -0.14);
+    b.inner_ring.rotation.set(0.42, 0.15, 0.28);
+    b.outer_ring.rotation.set(-0.38, -0.20, -0.44);
+    b.equator_ring.rotation.set(0.12, 0.0, 0.18);
+  }
+}
+
+function buildForgeOrbMeshes(rig, mats, recipe, trackers) {
+  const b = rig.bones;
+  const spec = rig.orbSpec || { coreRadius: 0.40, innerRingR: 0.62, outerRingR: 0.78, satOrbitR: 0.94, satCount: 4 };
+  const isEclipse = recipe.rosterSourceId === 'pop' || recipe.paletteId === 'shadow_eclipse';
+  const coreMat = mats.armor || mats.cloth;
+  const trimMat = mats.gold || mats.metal;
+  const accentMat = mats.metal || mats.gold;
+  const darkMat = mats.darkArmor || mats.darkCloth;
+  const glowMat = mats.glow || mats.flameBright || trimMat;
+  const addTracked = (slot, parent, geo, mat, id, opts = {}) => {
+    const m = makePartMesh(geo, mat, id, opts);
+    parent.add(m);
+    if (trackers?.[slot]) trackers[slot].push(m);
+    return m;
+  };
+
+  // 1. Faceted celestial crystal core (octa-faceted for solar / dodeca-faceted for eclipse) + inner glowing nucleus
+  const coreGeo = isEclipse ? new THREE.DodecahedronGeometry(spec.coreRadius, 1) : new THREE.OctahedronGeometry(spec.coreRadius, 1);
+  addTracked('torso', b.core, coreGeo, coreMat, 'ORB_FACETED_CORE');
+  addTracked('torso', b.core, new THREE.OctahedronGeometry(spec.coreRadius * 0.56, 0), glowMat, 'ORB_INNER_NUCLEUS');
+  // 8 equatorial & meridian beveled prism ribs framing the faceted sphere
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rib = addTracked('torso', b.core, new THREE.BoxGeometry(0.048, spec.coreRadius * 1.42, 0.052), trimMat, `ORB_CORE_RIB_${i}`);
+    rib.position.set(Math.cos(a) * spec.coreRadius * 0.86, 0, Math.sin(a) * spec.coreRadius * 0.86);
+    rib.rotation.y = -a;
+  }
+  // 2. Expressive celestial face-sigil mask on +Z front facet
+  const eyeGeo = isEclipse ? new THREE.BoxGeometry(0.13, 0.042, 0.045) : new THREE.OctahedronGeometry(0.052, 0);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const eye = addTracked('head', b.core, eyeGeo.clone(), glowMat, `ORB_SIGIL_EYE_${side}`, { forceGlyph: isEclipse ? '>' : '*' });
+    eye.position.set(sgn * 0.145, 0.08, spec.coreRadius * 0.92);
+    eye.rotation.z = sgn * (isEclipse ? -0.34 : 0.22);
+    const brow = addTracked('head', b.core, new THREE.BoxGeometry(0.12, 0.028, 0.04), darkMat, `ORB_SIGIL_BROW_${side}`);
+    brow.position.set(sgn * 0.145, 0.145, spec.coreRadius * 0.90);
+    brow.rotation.z = sgn * (isEclipse ? -0.28 : 0.16);
+  }
+  const mouth = addTracked('head', b.core, new THREE.TorusGeometry(0.10, 0.020, 6, 12, Math.PI), darkMat, 'ORB_SIGIL_CREST');
+  mouth.position.set(0, -0.05, spec.coreRadius * 0.92);
+  mouth.rotation.z = isEclipse ? 0 : Math.PI;
+
+  // 3. Crown apex finial (floating solar spire or lunar crescent horns)
+  const apexRing = addTracked('headgear', b.crown_apex, new THREE.TorusGeometry(0.16, 0.026, 6, 16), trimMat, 'ORB_CROWN_HALO');
+  apexRing.rotation.x = Math.PI * 0.5;
+  apexRing.position.set(0, 0.04, 0);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const h = i === 0 ? 0.24 : 0.16;
+    const sp = addTracked('headgear', b.crown_apex, new THREE.ConeGeometry(0.038, h, 4), i % 2 === 0 ? trimMat : accentMat, `ORB_CROWN_SPIRE_${i}`);
+    sp.position.set(Math.cos(a) * 0.14, 0.12 + (i === 0 ? 0.04 : 0), Math.sin(a) * 0.14);
+    sp.rotation.z = -Math.cos(a) * 0.35;
+    sp.rotation.x = Math.sin(a) * 0.35;
+  }
+
+  // 4. Counter-rotating armillary gyro rings with etched cardinal rune nodes
+  addTracked('shoulders', b.inner_ring, new THREE.TorusGeometry(spec.innerRingR, 0.032, 8, 28), trimMat, 'ORB_GYRO_INNER');
+  addTracked('backProp', b.outer_ring, new THREE.TorusGeometry(spec.outerRingR, 0.028, 8, 32), isEclipse ? accentMat : trimMat, 'ORB_GYRO_OUTER');
+  addTracked('collar', b.equator_ring, new THREE.TorusGeometry(spec.innerRingR * 0.88, 0.020, 6, 24), darkMat, 'ORB_GYRO_EQUATOR');
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const nodeIn = addTracked('shoulders', b.inner_ring, new THREE.OctahedronGeometry(0.056, 0), k % 2 === 0 ? glowMat : accentMat, `ORB_INNER_NODE_${k}`);
+    nodeIn.position.set(Math.cos(a) * spec.innerRingR, Math.sin(a) * spec.innerRingR, 0);
+    const finOut = addTracked('backProp', b.outer_ring, new THREE.ConeGeometry(0.042, 0.16, 4), k % 2 === 0 ? trimMat : darkMat, `ORB_OUTER_FIN_${k}`);
+    finOut.position.set(Math.cos(a) * (spec.outerRingR + 0.07), Math.sin(a) * (spec.outerRingR + 0.07), 0);
+    finOut.rotation.z = a - Math.PI * 0.5;
+  }
+
+  // 5. Orbiting satellite crystal mini-orbs (each with mini ring!)
+  for (let i = 0; i < spec.satCount; i++) {
+    const sb = b[`sat_${i}`];
+    if (!sb) continue;
+    addTracked('weaponR', sb, new THREE.OctahedronGeometry(0.11, 0), i % 2 === 0 ? glowMat : accentMat, `ORB_SAT_CORE_${i}`);
+    const sRing = addTracked('weaponL', sb, new THREE.TorusGeometry(0.16, 0.018, 6, 14), trimMat, `ORB_SAT_RING_${i}`);
+    sRing.rotation.set(0.5 + i * 0.4, 0.3 * i, 0.4);
+  }
+
+  // 6. Astral Duo Chain Shackle + hanging heavy forged chain links beneath the orb
+  addTracked('waist', b.chain_shackle, new THREE.TorusGeometry(0.11, 0.028, 6, 14), darkMat, 'ORB_CHAIN_COLLAR');
+  for (let c = 0; c < 4; c++) {
+    const link = addTracked('legs', b.chain_shackle, new THREE.TorusGeometry(0.068, 0.022, 6, 12), c % 2 === 0 ? trimMat : darkMat, `ORB_CHAIN_LINK_${c}`);
+    link.position.set(0, -0.09 - c * 0.088, -0.02 * c);
+    link.rotation.y = (c % 2) * (Math.PI * 0.5);
+  }
+}
+
 function applyHeroicStance(rig, stanceId, archId, parts) {
+  if (rig.isOrbEntity) {
+    applyOrbStance(rig, stanceId);
+    return;
+  }
   if (rig.isQuadruped) {
     applyQuadrupedStance(rig, stanceId);
+    return;
+  }
+  if (rig.rigKind === 'flying_insect' || rig.rigKind === 'arachnid_spider' || rig.rigKind === 'ground_insect') {
+    applyCreatureStance(rig, stanceId);
     return;
   }
   const b = rig.bones;
@@ -6431,7 +8024,9 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   const parts = recipe.parts;
 
   const isQuadArch = arch.id === 'quadruped_beast';
-  const isFrostRig = !isQuadArch && (recipe.rosterSourceId === 'frost' || parts.torso === 'canon_frost_torso');
+  const isOrbArch = arch.id === 'floating_orb' || Boolean(arch.isOrbEntity);
+  const isCreatureArch = arch.id === 'flying_insect' || arch.id === 'arachnid_spider' || arch.id === 'ground_insect';
+  const isFrostRig = !isQuadArch && !isOrbArch && !isCreatureArch && (recipe.rosterSourceId === 'frost' || parts.torso === 'canon_frost_torso');
 
   // Apply body proportion sliders directly into canonical skeleton bone lengths & widths
   const baseCfg = isFrostRig ? CANONICAL_BOSS_META.frost.rigCfg : arch.rigCfg;
@@ -6450,7 +8045,23 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
     calfL:     baseCfg.calfL * legMul
   };
 
-  const rig = isQuadArch ? createQuadrupedSkeleton(p) : createHumanoidSkeleton(rigCfg);
+  let rig;
+  if (isOrbArch) {
+    const oCfg = arch.orbCfg || {};
+    rig = createOrbEntitySkeleton({
+      hoverY: (oCfg.hoverY ?? 1.16) * p.height,
+      coreRadius: (oCfg.coreRadius ?? 0.40) * (0.72 + 0.28 * p.shoulders),
+      innerRingR: (oCfg.innerRingR ?? 0.62) * (0.76 + 0.24 * p.limbLen),
+      outerRingR: (oCfg.outerRingR ?? 0.78) * (0.76 + 0.24 * p.limbLen),
+      satOrbitR: (oCfg.satOrbitR ?? 0.94) * (0.76 + 0.24 * p.limbLen),
+      satCount: oCfg.satCount ?? 4
+    });
+  } else if (isQuadArch) rig = createQuadrupedSkeleton(p);
+  else if (arch.id === 'flying_insect') rig = createFlyingInsectSkeleton(p);
+  else if (arch.id === 'arachnid_spider') rig = createArachnidSpiderSkeleton(p);
+  else if (arch.id === 'ground_insect') rig = createGroundInsectSkeleton(p);
+  else rig = createHumanoidSkeleton(rigCfg);
+
   if (isFrostRig) {
     rig.isFrostRig = true;
     rig.bones.neck.position.set(0, 0.09 * p.height, 0.008);
@@ -6467,32 +8078,52 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
 
   const slotTrackers = Object.fromEntries(MODULAR_SLOT_ORDER.map((s) => [s, []]));
 
-  attachHeadPart(rig, parts.head, mats, headScale, slotTrackers.head);
-  attachHairPart(rig, parts.hair, mats, headScale, slotTrackers.hair);
-  attachHeadgearPart(rig, parts.headgear, mats, headScale, slotTrackers.headgear);
-  attachCollarPart(rig, parts.collar, mats, sx, sy, sz, slotTrackers.collar);
-  attachTorsoPart(rig, parts.torso, mats, sx, sy, sz, p.waist, slotTrackers.torso);
-  attachShouldersPart(rig, parts.shoulders, mats, sx, sy, sz, slotTrackers.shoulders);
-  attachWaistPart(rig, parts.waist, mats, sx, sz, p.waist, slotTrackers.waist);
-  attachLegsPart(rig, parts.legs, mats, legLs, rigCfg.thighL, rigCfg.calfL, slotTrackers.legs);
-  attachArmsPart(rig, parts.arms, mats, armLs, rigCfg.upperArmL, rigCfg.forearmL, slotTrackers.arms);
-  attachBackPropPart(rig, parts.backProp, mats, slotTrackers.backProp);
-  attachWeaponRPart(rig, parts.weaponR, mats, slotTrackers.weaponR, recipe.weaponForge);
-  attachWeaponLPart(rig, parts.weaponL, mats, slotTrackers.weaponL, recipe.weaponForgeL);
-  attachAuraPart(rig, parts.aura, mats, slotTrackers.aura);
+  if (isOrbArch) {
+    buildForgeOrbMeshes(rig, mats, recipe, slotTrackers);
+    attachAuraPart(rig, parts.aura, mats, slotTrackers.aura);
+  } else {
+    attachHeadPart(rig, parts.head, mats, headScale, slotTrackers.head);
+    attachHairPart(rig, parts.hair, mats, headScale, slotTrackers.hair);
+    attachHeadgearPart(rig, parts.headgear, mats, headScale, slotTrackers.headgear);
+    attachCollarPart(rig, parts.collar, mats, sx, sy, sz, slotTrackers.collar);
+    attachTorsoPart(rig, parts.torso, mats, sx, sy, sz, p.waist, slotTrackers.torso);
+    attachShouldersPart(rig, parts.shoulders, mats, sx, sy, sz, slotTrackers.shoulders);
+    attachWaistPart(rig, parts.waist, mats, sx, sz, p.waist, slotTrackers.waist);
+    attachLegsPart(rig, parts.legs, mats, legLs, rigCfg.thighL, rigCfg.calfL, slotTrackers.legs);
+    attachArmsPart(rig, parts.arms, mats, armLs, rigCfg.upperArmL, rigCfg.forearmL, slotTrackers.arms);
+    attachBackPropPart(rig, parts.backProp, mats, slotTrackers.backProp);
+    attachWeaponRPart(rig, parts.weaponR, mats, slotTrackers.weaponR, recipe.weaponForge);
+    attachWeaponLPart(rig, parts.weaponL, mats, slotTrackers.weaponL, recipe.weaponForgeL);
+    attachAuraPart(rig, parts.aura, mats, slotTrackers.aura);
+  }
 
-  // Apply per-slot fine-tuning overrides (3-axis scale, X/Y/Z offsets, rotX/Y/Z, detailPattern, primary/accent tintHex)
+  // Tag every slot group & child mesh with forgeSlot for click-drag picking in Forge, and apply partTweaks
   for (const slot of MODULAR_SLOT_ORDER) {
+    for (const entry of (slotTrackers[slot] || [])) {
+      const n = entry.node || entry;
+      n.userData = { ...(n.userData || {}), forgeSlot: slot, forgeSgn: entry.sgn || 0 };
+      n.traverse((ch) => {
+        if (ch.isMesh) {
+          ch.userData = { ...(ch.userData || {}), forgeSlot: slot, forgeSgn: entry.sgn || 0 };
+        }
+      });
+    }
     if (recipe.partTweaks?.[slot]) {
       applySlotTintAndTweaks(slotTrackers[slot], recipe.partTweaks[slot]);
     }
   }
 
   // Canonical sockets guaranteed across EVERY modular rig
-  if (rig.isQuadruped) {
+  if (isOrbArch) {
+    // Already registered natively by createOrbEntitySkeleton (GROUND_ANCHOR, CORE_PULSE, CHEST_CORE, CROWN_APEX, ORBIT_RING_L/R, WEAPON_TIP_R, HAND_CAST_L, BACK_WING_L/R, CHAIN_LINK)
+  } else if (rig.isQuadruped) {
     rig.addSocket('CROWN_APEX', rig.bones.headPivot, 0.10 * headScale, 0.24 * headScale, 0);
     rig.addSocket('BACK_WING_L', rig.bones.crestPivot, 0.0, 0.24, -0.44);
     rig.addSocket('BACK_WING_R', rig.bones.crestPivot, 0.0, 0.24, 0.44);
+  } else if (isCreatureArch) {
+    rig.addSocket('CROWN_APEX', rig.bones.headPivot, 0, 0.28 * headScale, 0.04);
+    rig.addSocket('BACK_WING_L', rig.bones.chest, 0.56, 0.22, -0.14);
+    rig.addSocket('BACK_WING_R', rig.bones.chest, -0.56, 0.22, -0.14);
   } else {
     rig.addSocket('CROWN_APEX', rig.bones.head, 0, 0.34 * headScale, 0);
     rig.addSocket('BACK_WING_L', rig.bones.back_prop,  0.64, 0.24, -0.10);
@@ -6511,10 +8142,16 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   // Apply custom Spine Hunch / Posture Arch on top of the stance
   const hunch = p.hunch ?? 0.0;
   if (hunch !== 0.0) {
-    if (rig.isQuadruped) {
+    if (isOrbArch) {
+      rig.bones.hover_pivot.rotation.x += hunch * 0.45;
+      rig.bones.gyro_tilt.rotation.x -= hunch * 0.30;
+    } else if (rig.isQuadruped) {
       rig.bones.chestPivot.rotation.z -= hunch * 0.45;
       rig.bones.neckPivot.rotation.z -= hunch * 0.35;
       rig.bones.headPivot.rotation.z += hunch * 0.40;
+    } else if (isCreatureArch) {
+      rig.bones.bodyRoot.rotation.x += hunch * 0.42;
+      rig.bones.headPivot.rotation.x -= hunch * 0.34;
     } else {
       rig.bones.spine.rotation.x += hunch * 0.65;
       rig.bones.chest.rotation.x += hunch * 0.52;
@@ -6535,7 +8172,7 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   rig.recipe = recipe;
 
   const rosterMeta = recipe.rosterSourceId ? CANONICAL_BOSS_META[recipe.rosterSourceId] : null;
-  const specCam = (rosterMeta && rosterMeta.camSpec && (
+  const specCam = (rosterMeta && rosterMeta.camSpec && !isCreatureArch && (
     (rosterMeta.isQuadruped && isQuadArch) || (!rosterMeta.isQuadruped && !isQuadArch)
   )) ? {
     target: rosterMeta.camSpec.target,
@@ -6555,8 +8192,49 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
 }
 
 export function applyForgePose(rig, poseId = 'idle', phase = 0) {
+  if (rig?.isOrbEntity) {
+    const a = phase * Math.PI * 2;
+    const s = Math.sin(a);
+    const c = Math.cos(a);
+    if (poseId === 'windup') {
+      applyOrbPose(rig, {
+        liftY: 0.08 + s * 0.04, lungeZ: -0.16, corePulse: 0.10 * Math.abs(s),
+        innerSpinX: a * 1.4, innerSpinY: a * 0.9, outerSpinZ: -a * 1.2,
+        satOrbitYaw: a * 1.8, satSpread: -0.18, chainPitch: 0.35
+      });
+    } else if (poseId === 'slash' || poseId === 'lunge') {
+      applyOrbPose(rig, {
+        liftY: -0.04, lungeZ: 0.34, pitch: 0.28, roll: -0.22 * s,
+        innerSpinZ: a * 2.4, outerSpinX: -a * 2.0,
+        satOrbitYaw: a * 2.5, satSpread: 0.26, chainPitch: -0.65
+      });
+    } else if (poseId === 'cast') {
+      applyOrbPose(rig, {
+        liftY: 0.10 + s * 0.05, coreSpinY: a * 0.7, crownLift: 0.06,
+        innerSpinY: a * 1.8, outerSpinY: -a * 1.5, equatorSpinZ: a * 1.2,
+        satOrbitYaw: a * 1.6, satSpread: 0.30, satBob: 0.08
+      });
+    } else if (poseId === 'ohk') {
+      applyOrbPose(rig, {
+        liftY: 0.16 + s * 0.04, corePulse: 0.22 + 0.08 * c, crownLift: 0.10,
+        innerSpinX: a * 2.6, innerSpinZ: a * 1.8, outerSpinX: -a * 2.4, outerSpinY: a * 1.8,
+        satOrbitYaw: a * 3.0, satSpread: 0.36, satBob: 0.10
+      });
+    } else {
+      applyOrbPose(rig, {
+        liftY: s * 0.05, coreSpinY: s * 0.22,
+        innerSpinZ: a * 0.85, outerSpinY: -a * 0.65, equatorSpinZ: a * 0.45,
+        satOrbitYaw: a * 0.95, satBob: 0.04, chainRoll: s * 0.14
+      });
+    }
+    return;
+  }
   if (rig?.isQuadruped) {
     applyQuadrupedPose(rig, poseId, phase);
+    return;
+  }
+  if (rig?.rigKind === 'flying_insect' || rig?.rigKind === 'arachnid_spider' || rig?.rigKind === 'ground_insect') {
+    applyCreaturePose(rig, poseId, phase);
     return;
   }
   const s = Math.sin(phase * Math.PI * 2);

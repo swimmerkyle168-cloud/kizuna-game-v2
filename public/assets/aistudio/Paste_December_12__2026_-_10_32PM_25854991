@@ -1,0 +1,2242 @@
+# Kizuna — Items by Rarity: what they do + stat roll ranges
+
+233 named items: 171 Unique, 23 Mythic, 39 Set (13 sets x 3 pieces). Organized by rarity, sorted by type then name inside each rarity.
+
+## Item roll rules (Diablo 2 model — Kyle, Dec 12)
+
+- Every named item rolls its trait values PER DROP, inside the band for its rarity. Uniques, mythics, and set items all roll. Two copies of the same item can have different values. A perfect roll (top of every band) is the chase.
+- Mythic and set items roll higher bands than uniques (for example Ironclad 18-23% at Unique, 23-28% at Mythic). Set items use the mythic bands; their edge is the set bonus, not higher trait rolls.
+- The ranges below are the roll bands. They are not fixed values. Implement per-drop rolling inside each band.
+- Base stats (Max HP +2, Armor +10%, etc.) are currently FIXED, not ranges. Flagged for Kyle: decide the base-stat roll ranges, or keep them fixed by design.
+- Fixed traits do not roll, by design (like D2 fixed +skills): sturdy, pierce, quickness, multishot, splitshot, grief. Presence traits are on/off mechanics: shock, voidt, venom. Mend is removed in code.
+- Counts: 185 items auto-cast a periodic signature spell; 10 shields proc when struck at 25%; 26 have a named non-periodic effect; 12 have no effect in code (their power is base stat + traits).
+
+## Traits reference (26 traits, roll ranges by rarity)
+
+| Trait (key) | Gear stat | What it does | Unique range | Mythic range | Set range |
+|---|---|---|---|---|---|
+| Swift (swift) | Fire Rate | +Fire Rate on all shots. | 18–23% | 23–28% | 23–28% |
+| Heavy (heavy) | AoE Size | +AoE size. | 25–30% | 30–35% | 30–35% |
+| Sturdy (sturdy) | Max HP | +1 Max HP per item. | +1 (fixed) | +1 (fixed) | +1 (fixed) |
+| Treasure (greedy) | Magic Find (points) | Magic Find points (rarity of loot rolls). Ranged by rarity — see MF ranges. | 30–50 MF points | 30–50 MF points | 30–50 MF points |
+| Magic Find (lucky) | Magic Find (points) | Magic Find points (rarity of loot rolls). Ranged by rarity — see MF ranges. | 35–55 MF points | 35–55 MF points | 35–55 MF points |
+| Vampiric (vamp) | Life Steal | Life steal — heal a fraction of damage dealt. | 20–25% | 25–30% | 25–30% |
+| Ember (fireA) | Fire — Patch | Fire mechanic A: Fire Patch left on kill (burn/slow duration in frames). | 50–60 frames | 60–70 frames | 60–70 frames |
+| Ignite (fireB) | Fire — Ignite | Fire mechanic B: Ignite spreads to nearby enemies (duration in frames). | 50–60 frames | 60–70 frames | 60–70 frames |
+| Brittle (frostA) | Frost — Vulnerability | Frost mechanic A: Vulnerability — hit enemies take more damage (duration in frames). | 50–60 frames | 60–70 frames | 60–70 frames |
+| Glacial (frostB) | Frost — Deep Freeze | Frost mechanic B: Deep Freeze (duration in frames). | 50–60 frames | 60–70 frames | 60–70 frames |
+| Piercing (pierce) | Pierce | +1 pierce per item — shots pass through one extra enemy. | +1 (fixed) | +1 (fixed) | +1 (fixed) |
+| Ironclad (iron) | Armor | Armor — reduces damage taken. | 18–23% | 23–28% | 23–28% |
+| Quick (quick) | Bullet Speed | +Bullet (projectile) speed. | 18–23% | 23–28% | 23–28% |
+| Haste (haste) | Fire Rate | +Fire Rate on all shots (drop skills + auto-weapons). | 25–30% | 30–35% | 30–35% |
+| Mending (mend) | Mending (removed) | HP regen — REMOVED in code (grants nothing; no current item carries it). Kept here because the trait still exists in the code table. | Removed (0) | Removed (0) | Removed (0) |
+| Seeking (seek) | Homing | Homing strength on shots. | 30–35% | 35–40% | 35–40% |
+| Voltaic (shock) | Lightning Mechanic | Lightning mechanic: Static Charge + Overload. Presence trait (on/off, no roll). | Presence (on/off) | Presence (on/off) | Presence (on/off) |
+| Null (voidt) | Void Mechanic | Void mechanic: Mini Singularity + Rift. Presence trait (on/off, no roll). | Presence (on/off) | Presence (on/off) | Presence (on/off) |
+| Toxic (venom) | Poison Mechanic | Poison mechanic: Venom Stacks + Toxic Cloud + Slow. Presence trait (on/off, no roll). | Presence (on/off) | Presence (on/off) | Presence (on/off) |
+| Fleet (fleet) | Move Speed | +Move speed. | 18–23% | 23–28% | 23–28% |
+| Quickness (quickness) | Quickness (projectile speed) | Quickness points (max 3 items): projectile speed = 1 + 0.15 x harmonic(points) for drop skills. | +1 (fixed) | +1 (fixed) | +1 (fixed) |
+| Quickening (cdr) | Cooldown Reduction | Cooldown Reduction on set-skill, drop-skill and auto-weapon cooldowns. Hard cap 50%. | 15–20% | 20–25% | 20–25% |
+| Twin Fangs (multishot) | Multishot (equipped weapons) | +1 projectile for EQUIPPED weapons only (cap +2). | +1 (fixed) | +1 (fixed) | +1 (fixed) |
+| Split Shot (splitshot) | Split Shot (drop skills) | +1 projectile for DROP SKILLS only (cap +2). | +1 (fixed) | +1 (fixed) | +1 (fixed) |
+| Precise (precise) | Precise Strike (crit chance) | Crit chance: chance to deal DOUBLE damage (cap 75%). Crit damage never rises above x2. | 20–25% | 25–30% | 25–30% |
+| Grief (grief) | Grief Flat Damage | Grief flat damage added to base damage BEFORE all % multipliers. Fixed per rarity (not rolled). | +2 flat (fixed) | +3 flat (fixed) | +4 flat (fixed) |
+
+## Sets (13 sets, 3 pieces each)
+
+6 sets are active; 7 weapon-type sets are disabled in code for a later patch.
+
+### MOONFANG — Active
+- 2-piece: 2pc +15% bullet speed
+- 3-piece: 3pc WEREWOLF (+30% armor, +25% bullet speed, +2 pierce)
+- Items: Fang of the Moon, Moonstone Collar, Pelt of Night
+
+### SUNFIRE — Active
+- 2-piece: 2pc +60 pyro
+- 3-piece: 3pc SUNFIRE FORM (fire always active, +15% AoE, burn stacks)
+- Items: Ashen Aegis, Cinder Blade, Ember Pendant
+
+### FROSTBOUND — Active
+- 2-piece: 2pc +60 frost
+- 3-piece: 3pc ICE FORM (frost always active, +1 max HP, enemies shatter)
+- Items: Frostbound Blade, Glacial Aegis, Winter's Heart
+
+### VENOM — Active
+- 2-piece: 2pc +1 pierce
+- 3-piece: 3pc SWARM FORM (swarm attacks, +25% move speed, poison spreads)
+- Items: Swarm Carapace, Swarmheart, Venomfang
+
+### TEMPEST — Active
+- 2-piece: 2pc +15% bullet speed
+- 3-piece: 3pc TEMPEST FORM (+20% bullet speed, +15% AoE, chain lightning)
+- Items: Tempest Aegis, Tempest Blade, Tempest Heart
+
+### VOID — Active
+- 2-piece: 2pc +1 max HP
+- 3-piece: 3pc VOID FORM (+10% armor, heal on kill)
+- Items: Void Aegis, Void Blade, Voidheart
+
+### STARWEAVER — Disabled in code (later patch)
+- 2-piece: 2pc +20% homing
+- 3-piece: 3pc STAR FORM (homing max, +20% bullet speed)
+- Items: Star Pendant, Star Shield, Star Wand
+
+### STORMCALLER — Disabled in code (later patch)
+- 2-piece: 2pc +15% AoE
+- 3-piece: 3pc STORM FORM (AoE +25%, chain lightning)
+- Items: Storm Pendant, Storm Shield, Storm Staff
+
+### DRAGONLANCE — Disabled in code (later patch)
+- 2-piece: 2pc +1 pierce
+- 3-piece: 3pc DRAGON FORM (pierce +2)
+- Items: Dragon Lance, Dragon Pendant, Dragon Shield
+
+### THUNDERBOLT — Disabled in code (later patch)
+- 2-piece: 2pc +15% bullet speed
+- 3-piece: 3pc THUNDER FORM (+30% bullet speed, +15% fire rate)
+- Items: Thunder Pendant, Thunder Shield, Thunderbolt
+
+### DEADEYE — Disabled in code (later patch)
+- 2-piece: 2pc —
+- 3-piece: 3pc DEADEYE FORM (+20% homing)
+- Items: Deadeye, Deadeye Pendant, Deadeye Shield
+
+### AEGIS — Disabled in code (later patch)
+- 2-piece: 2pc +15% armor
+- 3-piece: 3pc AEGIS FORM (+40% armor, +1 max HP)
+- Items: Aegis Blade, Aegis Pendant, Aegis Shield
+
+### CROWN — Disabled in code (later patch)
+- 2-piece: 2pc +10 MF
+- 3-piece: 3pc CROWN FORM (+25 MF, +1 max HP, Magic Find)
+- Items: Crown Blade, Crown Jewel, Crown Shield
+
+## Unique items (171)
+
+### Abyss Pearl — unique · Charm (neck) · neck · void
+- Base stat: Max HP +3 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Null (voidt)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 18–23%; Magic Find: 35–55 MF points; Null: Presence (mechanic on)
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Null (voidt).
+- Lore: "It glows with light that never was. The deep keeps its own counsel."
+- ID: 
+
+### Baron's Goblet — unique · Charm (neck) · hand · physical
+- Base stat: Magic Find +15% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Ironclad (iron), Heavy (heavy)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Ironclad: 18–23%; Heavy: 25–30%
+- Effect: effect key `gobletshot` · pattern arc · cooldown 600f / 10s
+- What it does: GOBLET SHOT (arcing projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Magic Find (lucky), Ironclad (iron), Heavy (heavy).
+- Lore: "He drank to every victory. The cup outlasted them all."
+- ID: 
+
+### Captain's Compass — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Magic Find (lucky), Treasure (greedy), Ironclad (iron)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Magic Find: 35–55 MF points; Treasure: 30–50 MF points; Ironclad: 18–23%
+- Effect: effect key `cannonbarrage` · cooldown 900f / 15s
+- What it does: CANNON BARRAGE (auto-casts every 15s). Missile barrage: telegraphed target circles, then cannon missiles land. One of the three original signature spells — implemented in its own cast function, so no pattern field in the spell table. Traits: Sturdy (sturdy), Magic Find (lucky), Treasure (greedy), Ironclad (iron).
+- Lore: "It points to treasure. Or trouble. The captain never learned the difference."
+- ID: 
+
+### Cinder Crown — unique · Charm (neck) · neck · fire
+- Base stat: Max HP +2 (fixed)
+- Traits: Ember (fireA), Sturdy (sturdy), Ironclad (iron), Treasure (greedy)
+- Roll ranges (per drop): Ember: 50–60 frames; Sturdy: +1 (fixed); Ironclad: 18–23%; Treasure: 30–50 MF points
+- Effect: effect key `holyfire`
+- What it does: HOLY FIRE AURA (item effect). Always-on aura while equipped: enemies within 120px take damage every 60 frames (1s). Traits: Ember (fireA), Sturdy (sturdy), Ironclad (iron), Treasure (greedy).
+- Lore: "Lina Reverse's crown. Warm to the touch, forever."
+- ID: 
+
+### Colossus Belt — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +3 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 18–23%; Fleet: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `unstoppable` · cooldown 1200f / 20s
+- What it does: UNSTOPPABLE (auto-casts every 20s). Buff spell: Unstoppable for 300 frames (5s) — immune to knockback while active. Traits: Sturdy (sturdy), Ironclad (iron), Fleet (fleet), Magic Find (lucky).
+- Lore: "It held up the sky for a giant. It barely holds your trousers."
+- ID: 
+
+### Deadeye Lens — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Precise (precise), Ironclad (iron), Swift (swift), Magic Find (lucky)
+- Roll ranges (per drop): Precise: 20–25%; Ironclad: 18–23%; Swift: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `lensmark` · pattern piercing · cooldown 600f / 10s
+- What it does: DEADEYE MARK (piercing projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Ironclad (iron), Swift (swift), Magic Find (lucky).
+- Lore: "It sees the one weak spot. Imogen's. Everything else is scenery."
+- ID: 
+
+### Double-Barrel Charm — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Twin Fangs (multishot), Magic Find (lucky), Seeking (seek), Swift (swift)
+- Roll ranges (per drop): Twin Fangs: +1 (fixed); Magic Find: 35–55 MF points; Seeking: 30–35%; Swift: 18–23%
+- Effect: effect key `doublebarrel` · pattern fan x2 · cooldown 600f / 10s
+- What it does: DOUBLE BARREL (fan of 2, physical element, auto-casts every 10s). Traits: Twin Fangs (multishot), Magic Find (lucky), Seeking (seek), Swift (swift).
+- Lore: "Two barrels. Twice the luck. Warden Hart's. He needed it."
+- ID: 
+
+### Emberheart Pendant — unique · Charm (neck) · neck · fire
+- Base stat: Max HP +2 (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Sturdy (sturdy), Ironclad (iron)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Sturdy: +1 (fixed); Ironclad: 18–23%
+- Effect: effect key `emberheart` · pattern single · cooldown 600f / 10s
+- What it does: EMBERHEART (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Heavy (heavy), Sturdy (sturdy), Ironclad (iron).
+- Lore: "A coal that never goes out. Lina's first ember. She kept it."
+- ID: 
+
+### Fedora — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Magic Find (lucky), Fleet (fleet), Ironclad (iron)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Magic Find: 35–55 MF points; Fleet: 18–23%; Ironclad: 18–23%
+- Effect: effect key `whipcrack` · pattern fan x7 · cooldown 600f / 10s
+- What it does: WHIP CRACK (fan of 7, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Magic Find (lucky), Fleet (fleet), Ironclad (iron).
+- Lore: "It has seen every trap. It tipped itself to none of them."
+- ID: 
+
+### Furnace Core — unique · Charm (neck) · neck · fire
+- Base stat: Max HP +2 (fixed)
+- Traits: Ember (fireA), Sturdy (sturdy), Ironclad (iron), Magic Find (lucky)
+- Roll ranges (per drop): Ember: 50–60 frames; Sturdy: +1 (fixed); Ironclad: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `furnaceblast` · pattern single · cooldown 600f / 10s
+- What it does: FURNACE BLAST (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Sturdy (sturdy), Ironclad (iron), Magic Find (lucky).
+- Lore: "The heart of the machine. It burns coal and grudges."
+- ID: 
+
+### Glacier Pendant — unique · Charm (neck) · neck · ice
+- Base stat: Max HP +2 (fixed)
+- Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet)
+- Roll ranges (per drop): Glacial: 50–60 frames; Ironclad: 18–23%; Sturdy: +1 (fixed); Fleet: 18–23%
+- Effect: effect key `glaciershard` · pattern single · cooldown 600f / 10s
+- What it does: GLACIER SHARD (single projectile, ice element, auto-casts every 10s). Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet).
+- Lore: "Cold that waited ten thousand years. It can wait for you."
+- ID: 
+
+### Golden Idol — unique · Charm (neck) · hand · physical
+- Base stat: Magic Find +20% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Heavy (heavy), Ironclad (iron)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Heavy: 25–30%; Ironclad: 18–23%
+- Effect: effect key `boulderrun` · pattern roamer · cooldown 600f / 10s
+- What it does: BOULDER RUN (roaming projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Magic Find (lucky), Heavy (heavy), Ironclad (iron).
+- Lore: "Worth the boulder. She says. The boulder disagrees."
+- ID: 
+
+### Golden Peel — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +3; Magic Find +20% (fixed)
+- Traits: Sturdy (sturdy), Treasure (greedy), Magic Find (lucky), Fleet (fleet)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Fleet: 18–23%
+- Effect: effect key `meteorcast`
+- What it does: CHANCE TO CAST METEOR (item effect). On kill: 25% chance to cast Meteor on the kill spot (boss kills included). Traits: Sturdy (sturdy), Treasure (greedy), Magic Find (lucky), Fleet (fleet).
+- Lore: "The Banana Queen's peel. Royalty is slippery."
+- ID: 
+
+### Gumball — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Treasure (greedy), Fleet (fleet), Ironclad (iron)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Treasure: 30–50 MF points; Fleet: 18–23%; Ironclad: 18–23%
+- Effect: effect key `sugarcrystals` · pattern fan x4 · cooldown 600f / 10s
+- What it does: SUGAR CRYSTALS (fan of 4, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Treasure (greedy), Fleet (fleet), Ironclad (iron).
+- Lore: "Chewed by the Sugar Witch herself. She blew a bubble the size of the Hole."
+- ID: 
+
+### Hollow Key — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 18–23%; Fleet: 18–23%; Magic Find: 35–55 MF points
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Sturdy (sturdy), Ironclad (iron), Fleet (fleet), Magic Find (lucky).
+- Lore: "Not a key. A tooth. The Hollow sheds them."
+- ID: 
+
+### Honeycomb — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Magic Find (lucky)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Treasure: 30–50 MF points; Ironclad: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `honeyshot` · pattern single · cooldown 600f / 10s
+- What it does: HONEY SHOT (single projectile, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Magic Find (lucky).
+- Lore: "From the hive behind the throne. The bees objected."
+- ID: 
+
+### Hourglass Pendant — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Quickening (cdr), Quick (quick), Haste (haste), Magic Find (lucky)
+- Roll ranges (per drop): Quickening: 15–20%; Quick: 18–23%; Haste: 25–30%; Magic Find: 35–55 MF points
+- Effect: effect key `hourglass` · pattern single · cooldown 600f / 10s
+- What it does: HOURGLASS (single projectile, physical element, auto-casts every 10s). Traits: Quickening (cdr), Quick (quick), Haste (haste), Magic Find (lucky).
+- Lore: "The sand falls faster when you wear it. The Oracle's joke."
+- ID: 
+
+### Inkwell of Endings — unique · Charm (neck) · neck · ice
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Brittle (frostA), Magic Find (lucky)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 18–23%; Brittle: 50–60 frames; Magic Find: 35–55 MF points
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Sturdy (sturdy), Ironclad (iron), Brittle (frostA), Magic Find (lucky).
+- Lore: "Every story ends in ink. Hers ended mid-sentence."
+- ID: 
+
+### Key Ward — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 18–23%; Fleet: 18–23%; Magic Find: 35–55 MF points
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Sturdy (sturdy), Ironclad (iron), Fleet (fleet), Magic Find (lucky).
+- Lore: "The last warden's key. It never turned. He wouldn't let it."
+- ID: 
+
+### Nightweave — unique · Charm (neck) · neck · void
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Fleet (fleet), Null (voidt), Ironclad (iron)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Fleet: 18–23%; Null: Presence (mechanic on); Ironclad: 18–23%
+- Effect: effect key `nightbolt` · pattern single · cooldown 600f / 10s
+- What it does: NIGHT BOLT (single projectile, void element, auto-casts every 10s). Traits: Sturdy (sturdy), Fleet (fleet), Null (voidt), Ironclad (iron).
+- Lore: "Woven from the night sky. It smells like cold."
+- ID: 
+
+### Null Charm — unique · Charm (neck) · neck · void
+- Base stat: Max HP +2 (fixed)
+- Traits: Null (voidt), Precise (precise), Swift (swift), Magic Find (lucky)
+- Roll ranges (per drop): Null: Presence (mechanic on); Precise: 20–25%; Swift: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `nullbolt` · pattern single · cooldown 600f / 10s
+- What it does: NULL BOLT (single projectile, void element, auto-casts every 10s). Traits: Null (voidt), Precise (precise), Swift (swift), Magic Find (lucky).
+- Lore: "It cancels everything it touches. Including doubt. Especially doubt."
+- ID: 
+
+### Oracle Gear — unique · Charm (neck) · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Swift (swift), Quick (quick), Haste (haste), Quickening (cdr)
+- Roll ranges (per drop): Swift: 18–23%; Quick: 18–23%; Haste: 25–30%; Quickening: 15–20%
+- Effect: effect key `gearshot` · pattern single · cooldown 600f / 10s
+- What it does: GEAR SHOT (single projectile, physical element, auto-casts every 10s). Traits: Swift (swift), Quick (quick), Haste (haste), Quickening (cdr).
+- Lore: "A gear that turns before it is wound. The Oracle never explained."
+- ID: 
+
+### Pork Crown — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Magic Find (lucky)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Treasure: 30–50 MF points; Ironclad: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `giantpig`
+- What it does: ONE GIANT PIG (item effect). Periodic, every 900 frames (15s): one giant pig charges/spirals for about 4.5s, damaging what it hits. Traits: Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Magic Find (lucky).
+- Lore: "The Pork King's crown. It fits. That's the worst part."
+- ID: 
+
+### Prism Charm — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Split Shot (splitshot), Seeking (seek), Quick (quick), Magic Find (lucky)
+- Roll ranges (per drop): Split Shot: +1 (fixed); Seeking: 30–35%; Quick: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `prismsplit` · pattern fan x3 · cooldown 600f / 10s
+- What it does: PRISM SPLIT (fan of 3, physical element, auto-casts every 10s). Traits: Split Shot (splitshot), Seeking (seek), Quick (quick), Magic Find (lucky).
+- Lore: "One beam in. A fan out. The Warden's spare eye."
+- ID: 
+
+### Ronin's Code — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Swift (swift), Ironclad (iron), Magic Find (lucky)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Swift: 18–23%; Ironclad: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `codeslash` · pattern single · cooldown 600f / 10s
+- What it does: CODE SLASH (single projectile, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Swift (swift), Ironclad (iron), Magic Find (lucky).
+- Lore: "Seven rules. He broke the eighth: survive."
+- ID: 
+
+### Seed Pouch — unique · Charm (neck) · neck · physical
+- Base stat: Magic Find +15% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Ironclad (iron), Sturdy (sturdy)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Ironclad: 18–23%; Sturdy: +1 (fixed)
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Treasure (greedy), Magic Find (lucky), Ironclad (iron), Sturdy (sturdy).
+- Lore: "Plant one. Get a forest. The forest remembers being planted."
+- ID: 
+
+### Silencing Veil — unique · Charm (neck) · neck · void
+- Base stat: Max HP +2 (fixed)
+- Traits: Null (voidt), Seeking (seek), Swift (swift), Magic Find (lucky)
+- Roll ranges (per drop): Null: Presence (mechanic on); Seeking: 30–35%; Swift: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `silencingveil` · pattern ring · cooldown 600f / 10s
+- What it does: SILENCING VEIL (ring of projectiles, void element, auto-casts every 10s). Traits: Null (voidt), Seeking (seek), Swift (swift), Magic Find (lucky).
+- Lore: "Spells die beneath it. The Librarian's bookmark for loud pages."
+- ID: 
+
+### Storm Eye — unique · Charm (neck) · neck · lightning
+- Base stat: Max HP +2 (fixed)
+- Traits: Voltaic (shock), Magic Find (lucky), Seeking (seek), Swift (swift)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Magic Find: 35–55 MF points; Seeking: 30–35%; Swift: 18–23%
+- Effect: effect key `stormeye` · pattern homing · cooldown 600f / 10s
+- What it does: STORM EYE (homing projectile, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Magic Find (lucky), Seeking (seek), Swift (swift).
+- Lore: "The calm in the center. Maren's eye. It watched the storm."
+- ID: 
+
+### Thorn Crown — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Fleet (fleet), Ironclad (iron), Quick (quick)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Fleet: 18–23%; Ironclad: 18–23%; Quick: 18–23%
+- Effect: effect key `thornshot` · pattern piercing · cooldown 600f / 10s
+- What it does: THORN SHOT (piercing projectile, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Fleet (fleet), Ironclad (iron), Quick (quick).
+- Lore: "Every rose has its price. His was the whole garden."
+- ID: 
+
+### Thunderheart Pendant — unique · Charm (neck) · neck · lightning
+- Base stat: Max HP +2 (fixed)
+- Traits: Voltaic (shock), Swift (swift), Quick (quick), Magic Find (lucky)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Swift: 18–23%; Quick: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `thunderheart` · pattern single · cooldown 600f / 10s
+- What it does: THUNDERHEART (single projectile, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Swift (swift), Quick (quick), Magic Find (lucky).
+- Lore: "It beats with the storm. Maren's heart, some say."
+- ID: 
+
+### Timepiece — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Quickening (cdr)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 18–23%; Magic Find: 35–55 MF points; Quickening: 15–20%
+- Effect: effect key `timeshard` · pattern fan x3 · cooldown 600f / 10s
+- What it does: TIME SHARD (fan of 3, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Quickening (cdr).
+- Lore: "It ticks backward. The Oracle called it 'early.'"
+- ID: 
+
+### Toxin Pendant — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Toxic (venom), Vampiric (vamp), Sturdy (sturdy), Ironclad (iron)
+- Roll ranges (per drop): Toxic: Presence (mechanic on); Vampiric: 20–25%; Sturdy: +1 (fixed); Ironclad: 18–23%
+- Effect: effect key `toxinbolt` · pattern single · cooldown 540f / 9s
+- What it does: TOXIN BOLT (single projectile, physical element, auto-casts every 9s). Traits: Toxic (venom), Vampiric (vamp), Sturdy (sturdy), Ironclad (iron).
+- Lore: "A drop of venom, sealed in glass. The glass sweats. So will you."
+- ID: 
+
+### Warden Lens — unique · Charm (neck) · neck · ice
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Brittle (frostA), Precise (precise)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 18–23%; Brittle: 50–60 frames; Precise: 20–25%
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Sturdy (sturdy), Ironclad (iron), Brittle (frostA), Precise (precise).
+- Lore: "See every facet. Including your own. Especially your own."
+- ID: 
+
+### Wobble Flask — unique · Charm (neck) · neck · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Magic Find (lucky), Ironclad (iron), Fleet (fleet)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Magic Find: 35–55 MF points; Ironclad: 18–23%; Fleet: 18–23%
+- Effect: effect key `noblestumble` · pattern burst2 x12 · cooldown 600f / 10s
+- What it does: NOBLE STUMBLE (burst of 12, void element, auto-casts every 10s). Traits: Sturdy (sturdy), Magic Find (lucky), Ironclad (iron), Fleet (fleet).
+- Lore: "Never empty. Never full. Like his promises."
+- ID: 
+
+### Bone Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Heavy (heavy), Ironclad (iron), Sturdy (sturdy), Piercing (pierce)
+- Roll ranges (per drop): Heavy: 25–30%; Ironclad: 18–23%; Sturdy: +1 (fixed); Piercing: +1 (fixed)
+- Effect: effect key `bonesummonarcher` · pattern summon x1 · cooldown 900f / 15s
+- What it does: BONE SUMMON (summons 1 ally, physical element, auto-casts every 15s). Traits: Heavy (heavy), Ironclad (iron), Sturdy (sturdy), Piercing (pierce).
+- Lore: "Strung with sinew. Carved from something big. Don't ask."
+- ID: 
+
+### Boulderfist — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Heavy (heavy), Quick (quick), Grief (grief), Sturdy (sturdy)
+- Roll ranges (per drop): Heavy: 25–30%; Quick: 18–23%; Grief: +2 flat damage (fixed); Sturdy: +1 (fixed)
+- Effect: effect key `earthquake` · cooldown 450f / 7.5s
+- What it does: EARTHQUAKE (auto-casts every 7.5s). A crack line radiates from the player and damages along it. One of the three original signature spells — implemented in its own cast function, so no pattern field in the spell table. Traits: Heavy (heavy), Quick (quick), Grief (grief), Sturdy (sturdy).
+- Lore: "Gargantua's glove. He moved a mountain with it. The mountain remembers."
+- ID: 
+
+### Doom Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Grief (grief), Vampiric (vamp), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Grief: +2 flat damage (fixed); Vampiric: 20–25%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `doomarrow` · pattern single · cooldown 600f / 10s
+- What it does: DOOM ARROW (single projectile, physical element, auto-casts every 10s). Traits: Grief (grief), Vampiric (vamp), Swift (swift), Piercing (pierce).
+- Lore: "It ends things. The Hollow's bell-ringers. One shot, one silence."
+- ID: 
+
+### Ember Bow — unique · Crossbow · hand · fire
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `emberarrow` · pattern single · cooldown 600f / 10s
+- What it does: EMBER ARROW (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Heavy (heavy), Swift (swift), Piercing (pierce).
+- Lore: "Its bolts burn. Lina's archers never aimed. They didn't need to."
+- ID: 
+
+### Frost Bow — unique · Crossbow · hand · ice
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Brittle (frostA), Ironclad (iron), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Brittle: 50–60 frames; Ironclad: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `frostarrow` · pattern single · cooldown 600f / 10s
+- What it does: FROST ARROW (single projectile, ice element, auto-casts every 10s). Traits: Brittle (frostA), Ironclad (iron), Swift (swift), Piercing (pierce).
+- Lore: "Its bolts freeze. Frostbite's honor guard. Polite. Lethal."
+- ID: 
+
+### Gilded Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Treasure (greedy), Ironclad (iron), Swift (swift), Magic Find (lucky)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Ironclad: 18–23%; Swift: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `gildedvolley` · pattern fan x3 · cooldown 600f / 10s
+- What it does: GILDED VOLLEY (fan of 3, physical element, auto-casts every 10s). Traits: Treasure (greedy), Ironclad (iron), Swift (swift), Magic Find (lucky).
+- Lore: "Gold bolts. The queen's guard. They missed. A lot."
+- ID: 
+
+### Honey Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Swift (swift), Seeking (seek)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Swift: 18–23%; Seeking: 30–35%
+- Effect: effect key `honeyarrow` · pattern single · cooldown 600f / 10s
+- What it does: HONEY ARROW (single projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Magic Find (lucky), Swift (swift), Seeking (seek).
+- Lore: "Sticky bolts. Honeybear's archers. The enemy stays for dinner."
+- ID: 
+
+### Moon Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Precise (precise), Fleet (fleet), Swift (swift), Seeking (seek)
+- Roll ranges (per drop): Precise: 20–25%; Fleet: 18–23%; Swift: 18–23%; Seeking: 30–35%
+- Effect: effect key `moonarrow` · pattern homing · cooldown 600f / 10s
+- What it does: MOON ARROW (homing projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Fleet (fleet), Swift (swift), Seeking (seek).
+- Lore: "It shoots moonlight. The pack hunts by it."
+- ID: 
+
+### Night Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Precise (precise), Quick (quick), Swift (swift), Fleet (fleet)
+- Roll ranges (per drop): Precise: 20–25%; Quick: 18–23%; Swift: 18–23%; Fleet: 18–23%
+- Effect: effect key `nightarrow` · pattern single · cooldown 450f / 7.5s
+- What it does: NIGHT ARROW (single projectile, physical element, auto-casts every 7.5s). Traits: Precise (precise), Quick (quick), Swift (swift), Fleet (fleet).
+- Lore: "It shoots from the dark. The dark doesn't miss."
+- ID: 
+
+### Quicksilver Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Quickness (quickness), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Quickness: +1 (fixed); Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `quicksilvershot` · pattern single · cooldown 450f / 7.5s
+- What it does: QUICKSILVER SHOT (single projectile, physical element, auto-casts every 7.5s). Traits: Quickness (quickness), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "Faster than the eye. Warden Pell again. She was that good."
+- ID: 
+
+### Sharpshooter — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Precise (precise), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Precise: 20–25%; Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `sharpshot` · pattern piercing · cooldown 600f / 10s
+- What it does: SHARPSHOT (piercing projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "One shot. One hit. Warden Imogen's. She saw the Rot coming."
+- ID: 
+
+### Splinter Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Split Shot (splitshot), Piercing (pierce), Heavy (heavy), Quick (quick)
+- Roll ranges (per drop): Split Shot: +1 (fixed); Piercing: +1 (fixed); Heavy: 25–30%; Quick: 18–23%
+- Effect: effect key `splinter` · pattern fan x3 · cooldown 600f / 10s
+- What it does: SPLINTER (fan of 3, physical element, auto-casts every 10s). Traits: Split Shot (splitshot), Piercing (pierce), Heavy (heavy), Quick (quick).
+- Lore: "The arrow splinters mid-flight. Every splinter finds a mark."
+- ID: 
+
+### Storm Bow — unique · Crossbow · hand · lightning
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Voltaic (shock), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `stormarrow` · pattern single · cooldown 600f / 10s
+- What it does: STORM ARROW (single projectile, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "Its bolts are lightning. The storm provides the ammunition."
+- ID: 
+
+### Sunfire Crossbow — unique · Crossbow · hand · fire
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Ember (fireA), Quick (quick), Seeking (seek), Heavy (heavy)
+- Roll ranges (per drop): Ember: 50–60 frames; Quick: 18–23%; Seeking: 30–35%; Heavy: 25–30%
+- Effect: effect key `sunfirebolt` · pattern single · cooldown 600f / 10s
+- What it does: SUNFIRE BOLT (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Quick (quick), Seeking (seek), Heavy (heavy).
+- Lore: "Bolts of pure dawn."
+- ID: 
+
+### Thorn Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Piercing (pierce), Ironclad (iron), Heavy (heavy), Seeking (seek)
+- Roll ranges (per drop): Piercing: +1 (fixed); Ironclad: 18–23%; Heavy: 25–30%; Seeking: 30–35%
+- Effect: effect key `thornvolley` · pattern fan x3 · cooldown 600f / 10s
+- What it does: THORN VOLLEY (fan of 3, physical element, auto-casts every 10s). Traits: Piercing (pierce), Ironclad (iron), Heavy (heavy), Seeking (seek).
+- Lore: "It shoots thorns. The garden approves of ranged combat."
+- ID: 
+
+### Tide Bow — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Heavy (heavy), Fleet (fleet), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Heavy: 25–30%; Fleet: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `tidevolley` · pattern fan x3 · cooldown 600f / 10s
+- What it does: TIDE VOLLEY (fan of 3, physical element, auto-casts every 10s). Traits: Heavy (heavy), Fleet (fleet), Swift (swift), Piercing (pierce).
+- Lore: "It shoots the tide. Leviathan's reef-guard."
+- ID: 
+
+### True Aim — unique · Crossbow · hand · physical
+- Base stat: Fire Rate +12% (fixed)
+- Traits: Quick (quick), Swift (swift), Precise (precise), Piercing (pierce)
+- Roll ranges (per drop): Quick: 18–23%; Swift: 18–23%; Precise: 20–25%; Piercing: +1 (fixed)
+- Effect: effect key `trueshot`
+- What it does: TRUE AIM (effect key: trueshot) (item effect). Passive: all your shots gain homing. Traits: Quick (quick), Swift (swift), Precise (precise), Piercing (pierce).
+- Lore: "Never misses. Never forgives. Imogen's."
+- ID: 
+
+### Void Bow — unique · Crossbow · hand · void
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Null (voidt), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Null: Presence (mechanic on); Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `voidarrow` · pattern single · cooldown 600f / 10s
+- What it does: VOID ARROW (single projectile, void element, auto-casts every 10s). Traits: Null (voidt), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "Its bolts unmake. The Jester's idea of archery."
+- ID: 
+
+### Anchor Chain — unique · Dagger · hand · ice
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Brittle: 50–60 frames; Fleet: 18–23%
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Fleet (fleet).
+- Lore: "From the deepest wreck. It held the ship. It holds grudges."
+- ID: 
+
+### Banish Dagger — unique · Dagger · hand · void
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Null (voidt), Precise (precise), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Null: Presence (mechanic on); Precise: 20–25%; Quick: 18–23%; Swift: 18–23%
+- Effect: effect key `banish` · pattern single · cooldown 450f / 7.5s
+- What it does: BANISH (single projectile, void element, auto-casts every 7.5s). Traits: Null (voidt), Precise (precise), Quick (quick), Swift (swift).
+- Lore: "It banishes what it touches. Vex's. She banished her doubts first."
+- ID: 
+
+### Bookmark of Silence — unique · Dagger · hand · ice
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Glacial (frostB), Swift (swift), Precise (precise), Quick (quick)
+- Roll ranges (per drop): Glacial: 50–60 frames; Swift: 18–23%; Precise: 20–25%; Quick: 18–23%
+- Effect: effect key `bookmarkdart` · pattern single · cooldown 450f / 7.5s
+- What it does: BOOKMARK DART (single projectile, ice element, auto-casts every 7.5s). Traits: Glacial (frostB), Swift (swift), Precise (precise), Quick (quick).
+- Lore: "It marks the page where the wardens' names stop."
+- ID: 
+
+### Brass Key — unique · Dagger · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Fleet (fleet), Swift (swift), Piercing (pierce), Precise (precise)
+- Roll ranges (per drop): Fleet: 18–23%; Swift: 18–23%; Piercing: +1 (fixed); Precise: 20–25%
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Fleet (fleet), Swift (swift), Piercing (pierce), Precise (precise).
+- Lore: "It opens yesterday. Getting back is the hard part."
+- ID: 
+
+### Crystal Shard — unique · Dagger · hand · ice
+- Base stat:  (fixed)
+- Traits: Brittle (frostA), Ironclad (iron), Swift (swift), Precise (precise)
+- Roll ranges (per drop): Brittle: 50–60 frames; Ironclad: 18–23%; Swift: 18–23%; Precise: 20–25%
+- Effect: effect key `frozennova` · pattern ring · cooldown 600f / 10s
+- What it does: FROZEN NOVA (ring of projectiles, ice element, auto-casts every 10s). Traits: Brittle (frostA), Ironclad (iron), Swift (swift), Precise (precise).
+- Lore: "A splinter of the Warden's gaze. Don't meet its eye."
+- ID: 
+
+### Ember Shiv — unique · Dagger · hand · fire
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `embershiv` · pattern single · cooldown 450f / 7.5s
+- What it does: EMBER SHIV (single projectile, fire element, auto-casts every 7.5s). Traits: Ember (fireA), Heavy (heavy), Swift (swift), Quick (quick).
+- Lore: "A shiv left in Lina's coals. Still warm. Still angry."
+- ID: 
+
+### Fan of Blades — unique · Dagger · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Split Shot (splitshot), Piercing (pierce), Fleet (fleet), Swift (swift)
+- Roll ranges (per drop): Split Shot: +1 (fixed); Piercing: +1 (fixed); Fleet: 18–23%; Swift: 18–23%
+- Effect: effect key `bladefan` · pattern fan x5 · cooldown 600f / 10s
+- What it does: FAN OF BLADES (fan of 5, physical element, auto-casts every 10s). Traits: Split Shot (splitshot), Piercing (pierce), Fleet (fleet), Swift (swift).
+- Lore: "Throw one. The air throws the rest. The Jester's idea of help."
+- ID: 
+
+### Hydra Fang — unique · Dagger · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Twin Fangs (multishot), Toxic (venom), Vampiric (vamp), Swift (swift)
+- Roll ranges (per drop): Twin Fangs: +1 (fixed); Toxic: Presence (mechanic on); Vampiric: 20–25%; Swift: 18–23%
+- Effect: effect key `hydrasummon`
+- What it does: HYDRA SUMMON (item effect). Periodic, every 900 frames (15s): summons 2 serpent minions. Traits: Twin Fangs (multishot), Toxic (venom), Vampiric (vamp), Swift (swift).
+- Lore: "Cut one head off. Two grow back. The Rot's whole philosophy."
+- ID: 
+
+### Lockbreaker — unique · Dagger · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Piercing (pierce), Heavy (heavy), Swift (swift), Precise (precise)
+- Roll ranges (per drop): Piercing: +1 (fixed); Heavy: 25–30%; Swift: 18–23%; Precise: 20–25%
+- Effect: effect key `keystorm` · pattern rain x7 · cooldown 900f / 15s
+- What it does: KEY STORM (rain of 7, physical element, auto-casts every 15s). Traits: Piercing (pierce), Heavy (heavy), Swift (swift), Precise (precise).
+- Lore: "Made to open the gate. The wardens broke every one."
+- ID: 
+
+### Mudflinger — unique · Dagger · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Heavy (heavy), Swift (swift), Ironclad (iron), Piercing (pierce)
+- Roll ranges (per drop): Heavy: 25–30%; Swift: 18–23%; Ironclad: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `mudbomb`
+- What it does: MUD BOMB (item effect). Periodic, every 600 frames (10s): drops a mud bomb that sits 120 frames (2s), then explodes in a small AoE. Traits: Heavy (heavy), Swift (swift), Ironclad (iron), Piercing (pierce).
+- Lore: "It flings. It sticks. The king's whole philosophy."
+- ID: 
+
+### Nullblade — unique · Dagger · hand · void
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Null (voidt), Precise (precise), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Null: Presence (mechanic on); Precise: 20–25%; Quick: 18–23%; Swift: 18–23%
+- Effect: effect key `nullblade` · pattern boomerang · cooldown 600f / 10s
+- What it does: NULLBLADE (boomerang projectile, void element, auto-casts every 10s). Traits: Null (voidt), Precise (precise), Quick (quick), Swift (swift).
+- Lore: "It cuts nothing. Nothing bleeds. Vex's other one."
+- ID: 
+
+### Star Shard — unique · Dagger · hand · physical
+- Base stat: Homing +10% (fixed)
+- Traits: Twin Fangs (multishot), Swift (swift), Precise (precise), Quick (quick)
+- Roll ranges (per drop): Twin Fangs: +1 (fixed); Swift: 18–23%; Precise: 20–25%; Quick: 18–23%
+- Effect: effect key `starshard` · pattern fan x3 · cooldown 600f / 10s
+- What it does: STAR SHARD (fan of 3, physical element, auto-casts every 10s). Traits: Twin Fangs (multishot), Swift (swift), Precise (precise), Quick (quick).
+- Lore: "A shard of a fallen star. It still finds its mark."
+- ID: 
+
+### Stinger — unique · Dagger · hand · physical
+- Base stat:  (fixed)
+- Traits: Fleet (fleet), Swift (swift), Precise (precise), Piercing (pierce)
+- Roll ranges (per drop): Fleet: 18–23%; Swift: 18–23%; Precise: 20–25%; Piercing: +1 (fixed)
+- Effect: effect key `stingersummon`
+- What it does: SUMMON (Stinger minions) (item effect). Periodic, every 600 frames (10s): summons up to 2 Stinger minions per equipped Stinger. Traits: Fleet (fleet), Swift (swift), Precise (precise), Piercing (pierce).
+- Lore: "Queen Vespa's stinger. Do not lick."
+- ID: 
+
+### Stormstrike — unique · Dagger · hand · lightning
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Voltaic (shock), Swift (swift), Quick (quick), Fleet (fleet)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Swift: 18–23%; Quick: 18–23%; Fleet: 18–23%
+- Effect: effect key `stormstrike` · pattern single · cooldown 450f / 7.5s
+- What it does: STORMSTRIKE (single projectile, lightning element, auto-casts every 7.5s). Traits: Voltaic (shock), Swift (swift), Quick (quick), Fleet (fleet).
+- Lore: "It strikes like lightning. Maren's. She struck first."
+- ID: 
+
+### Twin Fang Dagger — unique · Dagger · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Twin Fangs (multishot), Seeking (seek), Fleet (fleet), Swift (swift)
+- Roll ranges (per drop): Twin Fangs: +1 (fixed); Seeking: 30–35%; Fleet: 18–23%; Swift: 18–23%
+- Effect: effect key `twinfang` · pattern fan x2 · cooldown 600f / 10s
+- What it does: TWIN FANG (fan of 2, physical element, auto-casts every 10s). Traits: Twin Fangs (multishot), Seeking (seek), Fleet (fleet), Swift (swift).
+- Lore: "One throw. Two fangs. Vespa's twins. They share everything."
+- ID: 
+
+### Viper Fang — unique · Dagger · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Toxic (venom), Vampiric (vamp), Piercing (pierce), Quick (quick)
+- Roll ranges (per drop): Toxic: Presence (mechanic on); Vampiric: 20–25%; Piercing: +1 (fixed); Quick: 18–23%
+- Effect: effect key `viperstrike` · pattern homing · cooldown 600f / 10s
+- What it does: VIPER STRIKE (homing projectile, physical element, auto-casts every 10s). Traits: Toxic (venom), Vampiric (vamp), Piercing (pierce), Quick (quick).
+- Lore: "One bite. Vespa's smallest. The small ones are the worst."
+- ID: 
+
+### Winterbite — unique · Dagger · hand · ice
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Brittle (frostA), Precise (precise), Ironclad (iron), Swift (swift)
+- Roll ranges (per drop): Brittle: 50–60 frames; Precise: 20–25%; Ironclad: 18–23%; Swift: 18–23%
+- Effect: effect key `winterbite` · pattern single · cooldown 600f / 10s
+- What it does: WINTERBITE (single projectile, ice element, auto-casts every 10s). Traits: Brittle (frostA), Precise (precise), Ironclad (iron), Swift (swift).
+- Lore: "One nick. The blood freezes. Frostbite's mercy."
+- ID: 
+
+### Bone Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Heavy (heavy), Ironclad (iron), Sturdy (sturdy), Piercing (pierce)
+- Roll ranges (per drop): Heavy: 25–30%; Ironclad: 18–23%; Sturdy: +1 (fixed); Piercing: +1 (fixed)
+- Effect: effect key `bonejavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: BONE JAVELIN (boomerang projectile, physical element, auto-casts every 10s). Traits: Heavy (heavy), Ironclad (iron), Sturdy (sturdy), Piercing (pierce).
+- Lore: "Carved from a giant's femur. Gargantua donated. Unwillingly."
+- ID: 
+
+### Crystal Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Precise (precise), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Precise: 20–25%; Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `crystalvolleyjavelin` · pattern fan x3 · cooldown 600f / 10s
+- What it does: CRYSTAL VOLLEY (fan of 3, physical element, auto-casts every 10s). Traits: Precise (precise), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "It shines. The Warden's gaze, thrown."
+- ID: 
+
+### Doom Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Grief (grief), Vampiric (vamp), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Grief: +2 flat damage (fixed); Vampiric: 20–25%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `doomroll` · pattern roamer · cooldown 600f / 10s
+- What it does: DOOM ROLL (roaming projectile, physical element, auto-casts every 10s). Traits: Grief (grief), Vampiric (vamp), Swift (swift), Piercing (pierce).
+- Lore: "It dooms. The chapel's last word."
+- ID: 
+
+### Ember Javelin — unique · Javelin · hand · fire
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `emberjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: EMBER JAVELIN (boomerang projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Heavy (heavy), Swift (swift), Piercing (pierce).
+- Lore: "It burns in flight. Lina's skirmishers."
+- ID: 
+
+### Frost Javelin — unique · Javelin · hand · ice
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Brittle (frostA), Ironclad (iron), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Brittle: 50–60 frames; Ironclad: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `frostjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: FROST JAVELIN (boomerang projectile, ice element, auto-casts every 10s). Traits: Brittle (frostA), Ironclad (iron), Swift (swift), Piercing (pierce).
+- Lore: "It freezes in flight. The east door's guard."
+- ID: 
+
+### Gilded Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Treasure (greedy), Ironclad (iron), Swift (swift), Magic Find (lucky)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Ironclad: 18–23%; Swift: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `gildedjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: GILDED JAVELIN (boomerang projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Ironclad (iron), Swift (swift), Magic Find (lucky).
+- Lore: "Gold, thrown. The queen's idea of diplomacy."
+- ID: 
+
+### Honey Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Swift (swift), Seeking (seek)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Swift: 18–23%; Seeking: 30–35%
+- Effect: effect key `honeyjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: HONEY JAVELIN (boomerang projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Magic Find (lucky), Swift (swift), Seeking (seek).
+- Lore: "Sticky, thrown. Honeybear's guard. You stay."
+- ID: 
+
+### Moon Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Precise (precise), Fleet (fleet), Swift (swift), Seeking (seek)
+- Roll ranges (per drop): Precise: 20–25%; Fleet: 18–23%; Swift: 18–23%; Seeking: 30–35%
+- Effect: effect key `moonjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: MOON JAVELIN (boomerang projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Fleet (fleet), Swift (swift), Seeking (seek).
+- Lore: "It flies by moonlight. The pack's night hunt."
+- ID: 
+
+### Night Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Precise (precise), Quick (quick), Swift (swift), Fleet (fleet)
+- Roll ranges (per drop): Precise: 20–25%; Quick: 18–23%; Swift: 18–23%; Fleet: 18–23%
+- Effect: effect key `nightspiral` · pattern spiral · cooldown 600f / 10s
+- What it does: NIGHT SPIRAL (spiral of projectiles, physical element, auto-casts every 10s). Traits: Precise (precise), Quick (quick), Swift (swift), Fleet (fleet).
+- Lore: "It flies in the dark. The dark delivers."
+- ID: 
+
+### Quicksilver Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Quickness (quickness), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Quickness: +1 (fixed); Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `quicksilverjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: QUICKSILVER JAVELIN (boomerang projectile, physical element, auto-casts every 10s). Traits: Quickness (quickness), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "Faster than thrown. Pell's. She threw first."
+- ID: 
+
+### Seeker Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Seeking (seek), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Seeking: 30–35%; Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `seekerjavelin` · pattern homingboomerang · cooldown 600f / 10s
+- What it does: SEEKER JAVELIN (homing boomerang, physical element, auto-casts every 10s). Traits: Seeking (seek), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "It finds. It found the ninth warden."
+- ID: 
+
+### Siege Cannon — unique · Javelin · hand · fire
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Quick (quick), Split Shot (splitshot)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Quick: 18–23%; Split Shot: +1 (fixed)
+- Effect: effect key `mortarbarrage` · pattern rain x6 · cooldown 900f / 15s
+- What it does: MORTAR BARRAGE (rain of 6, physical element, auto-casts every 15s). Traits: Ember (fireA), Heavy (heavy), Quick (quick), Split Shot (splitshot).
+- Lore: "DREADNOT's cannon. It only fires forward. Like DREADNOT."
+- ID: 
+
+### Sky Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +12% (fixed)
+- Traits: Swift (swift), Quick (quick), Quickening (cdr), Piercing (pierce)
+- Roll ranges (per drop): Swift: 18–23%; Quick: 18–23%; Quickening: 15–20%; Piercing: +1 (fixed)
+- Effect: effect key `velocity`
+- What it does: VELOCITY (effect key: velocity) (item effect). Passive: Sky Javelin shots travel +30% faster. Traits: Swift (swift), Quick (quick), Quickening (cdr), Piercing (pierce).
+- Lore: "It never lands. It just keeps going."
+- ID: 
+
+### Storm Javelin — unique · Javelin · hand · lightning
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Voltaic (shock), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `stormjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: STORM JAVELIN (boomerang projectile, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "It is lightning, thrown. Maren's signature."
+- ID: 
+
+### Sunfire Javelin — unique · Javelin · hand · fire
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ignite (fireB), Swift (swift), Quick (quick), Haste (haste)
+- Roll ranges (per drop): Ignite: 50–60 frames; Swift: 18–23%; Quick: 18–23%; Haste: 25–30%
+- Effect: effect key `sunfirejavelin` · pattern homing · cooldown 600f / 10s
+- What it does: SUNFIRE JAVELIN (homing projectile, fire element, auto-casts every 10s). Traits: Ignite (fireB), Swift (swift), Quick (quick), Haste (haste).
+- Lore: "A falling star, thrown."
+- ID: 
+
+### Thorn Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Piercing (pierce), Ironclad (iron), Heavy (heavy), Seeking (seek)
+- Roll ranges (per drop): Piercing: +1 (fixed); Ironclad: 18–23%; Heavy: 25–30%; Seeking: 30–35%
+- Effect: effect key `thornjavelin` · pattern boomerang · cooldown 600f / 10s
+- What it does: THORN JAVELIN (boomerang projectile, physical element, auto-casts every 10s). Traits: Piercing (pierce), Ironclad (iron), Heavy (heavy), Seeking (seek).
+- Lore: "A thorn, thrown. The garden has range now."
+- ID: 
+
+### Tide Javelin — unique · Javelin · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Heavy (heavy), Fleet (fleet), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Heavy: 25–30%; Fleet: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `tidechain` · pattern bounce x3 · cooldown 600f / 10s
+- What it does: TIDE CHAIN (bouncing projectile (3 bounces), physical element, auto-casts every 10s). Traits: Heavy (heavy), Fleet (fleet), Swift (swift), Piercing (pierce).
+- Lore: "It rides the tide. Leviathan's reef-guard."
+- ID: 
+
+### Void Javelin — unique · Javelin · hand · void
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Null (voidt), Quick (quick), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Null: Presence (mechanic on); Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `voidjavelin` · pattern homing · cooldown 600f / 10s
+- What it does: VOID JAVELIN (homing projectile, void element, auto-casts every 10s). Traits: Null (voidt), Quick (quick), Swift (swift), Piercing (pierce).
+- Lore: "It unmakes in flight. The Jester's idea of fair."
+- ID: 
+
+### Anti-Magic Shield — unique · Shield · hand · void
+- Base stat: Armor +10% (fixed)
+- Traits: Null (voidt), Ironclad (iron), Sturdy (sturdy), Fleet (fleet)
+- Roll ranges (per drop): Null: Presence (mechanic on); Ironclad: 18–23%; Sturdy: +1 (fixed); Fleet: 18–23%
+- Effect: effect key `unmade` · pattern single
+- What it does: UNMADE (single projectile, void element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 400px. Traits: Null (voidt), Ironclad (iron), Sturdy (sturdy), Fleet (fleet).
+- Lore: "It doesn't block magic. It unmakes it. The wardens' last resort."
+- ID: 
+
+### Ember Shield — unique · Shield · hand · fire
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Ignite (fireB), Heavy (heavy)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Ignite: 50–60 frames; Heavy: 25–30%
+- Effect: effect key `embercounter` · pattern single
+- What it does: EMBER COUNTER (single projectile, fire element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 400px. Traits: Ironclad (iron), Sturdy (sturdy), Ignite (fireB), Heavy (heavy).
+- Lore: "It burns the hand that strikes it. Lina's guard."
+- ID: 
+
+### Frost Shield — unique · Shield · hand · ice
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Precise (precise)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Brittle: 50–60 frames; Precise: 20–25%
+- Effect: effect key `frostbite` · pattern single
+- What it does: FROSTBITE (single projectile, ice element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 400px. Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Precise (precise).
+- Lore: "It freezes the blow before it lands. The east door's shield-wall."
+- ID: 
+
+### Galvanic Shield — unique · Shield · hand · lightning
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Voltaic (shock), Swift (swift)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Voltaic: Presence (mechanic on); Swift: 18–23%
+- Effect: effect key `galvaniczap` · pattern zigzag
+- What it does: GALVANIC ZAP (zigzag projectile, lightning element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 600px. Traits: Ironclad (iron), Sturdy (sturdy), Voltaic (shock), Swift (swift).
+- Lore: "It grounds the lightning. Then returns it. With interest."
+- ID: 
+
+### Gilded Shield — unique · Shield · hand · physical
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Treasure (greedy), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Treasure: 30–50 MF points; Magic Find: 35–55 MF points
+- Effect: effect key `gildedspray` · pattern fan x5
+- What it does: GILDED SPRAY (fan of 5, physical element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 250px. Traits: Ironclad (iron), Sturdy (sturdy), Treasure (greedy), Magic Find (lucky).
+- Lore: "Gold-plated. The queen's guard. It paid for itself. Barely."
+- ID: 
+
+### Iron Plating — unique · Shield · hand · fire
+- Base stat: Armor +12% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Ember (fireA), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Ember: 50–60 frames; Fleet: 18–23%
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Ironclad (iron), Sturdy (sturdy), Ember (fireA), Fleet (fleet).
+- Lore: "Plating from the war machine. Still warm. Still angry."
+- ID: 
+
+### Leviathan Scale — unique · Shield · hand · ice
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Brittle: 50–60 frames; Fleet: 18–23%
+- Effect: effect key `scaleshot` · pattern piercing · cooldown 600f / 10s
+- What it does: SCALE SHOT (piercing projectile, ice element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Fleet (fleet).
+- Lore: "Harder than the deep is dark. The deep is very dark."
+- ID: 
+
+### Moon Shield — unique · Shield · hand · physical
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Precise (precise), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Precise: 20–25%; Fleet: 18–23%
+- Effect: effect key `moonbeam` · pattern piercing
+- What it does: MOONBEAM (piercing projectile, physical element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 800px. Traits: Ironclad (iron), Sturdy (sturdy), Precise (precise), Fleet (fleet).
+- Lore: "It waxes and wanes. So does the damage. The pack's shield."
+- ID: 
+
+### Null Shield — unique · Shield · hand · void
+- Base stat: Armor +10% (fixed)
+- Traits: Null (voidt), Ironclad (iron), Sturdy (sturdy), Vampiric (vamp)
+- Roll ranges (per drop): Null: Presence (mechanic on); Ironclad: 18–23%; Sturdy: +1 (fixed); Vampiric: 20–25%
+- Effect: effect key `nulldrain` · pattern single
+- What it does: NULL DRAIN (single projectile, void element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 400px. Traits: Null (voidt), Ironclad (iron), Sturdy (sturdy), Vampiric (vamp).
+- Lore: "It drinks what it blocks. Warden Vex's. She drank deep."
+- ID: 
+
+### Overdue Ledger — unique · Shield · hand · ice
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Glacial (frostB), Precise (precise)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Glacial: 50–60 frames; Precise: 20–25%
+- Effect: effect key `bookavalanche` · pattern rain x6 · cooldown 900f / 15s
+- What it does: BOOK AVALANCHE (rain of 6, ice element, auto-casts every 15s). Traits: Ironclad (iron), Sturdy (sturdy), Glacial (frostB), Precise (precise).
+- Lore: "Twenty-one names, paid in full. Nine still owe."
+- ID: 
+
+### Royal Peel Shield — unique · Shield · hand · physical
+- Base stat: Armor +10% (fixed)
+- Traits: Sturdy (sturdy), Treasure (greedy), Magic Find (lucky), Ironclad (iron)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Ironclad: 18–23%
+- Effect: effect key `royalburst` · pattern aoeAttacker
+- What it does: ROYAL BURST (AoE attacker, physical element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 100px. Traits: Sturdy (sturdy), Treasure (greedy), Magic Find (lucky), Ironclad (iron).
+- Lore: "The queen's guard. Slippery, but royal."
+- ID: 
+
+### Thorn Shield — unique · Shield · hand · physical
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Quick (quick)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Fleet: 18–23%; Quick: 18–23%
+- Effect: effect key `thornburst` · pattern ring8 x8
+- What it does: THORN BURST (ring of 8, physical element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 200px. Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Quick (quick).
+- Lore: "It bites back. The garden's idea of defense."
+- ID: 
+
+### Wobble Shield — unique · Shield · hand · physical
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 18–23%; Sturdy: +1 (fixed); Fleet: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `wobble` · pattern sinefan x5
+- What it does: WOBBLE BURST (sine-wave fan of 5, physical element, triggers when struck, 25% chance). When-Struck proc at 25% per equipped shield; range 250px. Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky).
+- Lore: "The Baron's shield. Wobbles, but never falls."
+- ID: 
+
+### Crystal Spear — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Precise (precise), Piercing (pierce), Quick (quick), Seeking (seek)
+- Roll ranges (per drop): Precise: 20–25%; Piercing: +1 (fixed); Quick: 18–23%; Seeking: 30–35%
+- Effect: effect key `crystallance` · pattern piercing · cooldown 600f / 10s
+- What it does: CRYSTAL LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Piercing (pierce), Quick (quick), Seeking (seek).
+- Lore: "It finds the crack in any armor. The Warden sees all cracks."
+- ID: 
+
+### Doom Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Grief (grief), Piercing (pierce), Vampiric (vamp), Heavy (heavy)
+- Roll ranges (per drop): Grief: +2 flat damage (fixed); Piercing: +1 (fixed); Vampiric: 20–25%; Heavy: 25–30%
+- Effect: effect key `doomlance` · pattern piercing · cooldown 600f / 10s
+- What it does: DOOM LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Grief (grief), Piercing (pierce), Vampiric (vamp), Heavy (heavy).
+- Lore: "It ends arguments. The Hollow's chapel bell-ringers carried them."
+- ID: 
+
+### Ember Lance — unique · Spear · hand · fire
+- Base stat: Pierce +1 (fixed)
+- Traits: Ember (fireA), Piercing (pierce), Quick (quick), Heavy (heavy)
+- Roll ranges (per drop): Ember: 50–60 frames; Piercing: +1 (fixed); Quick: 18–23%; Heavy: 25–30%
+- Effect: effect key `emberlance` · pattern piercing · cooldown 600f / 10s
+- What it does: EMBER LANCE (piercing projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Piercing (pierce), Quick (quick), Heavy (heavy).
+- Lore: "A lance of embers from Lina's first fire. Still warm."
+- ID: 
+
+### Frost Lance — unique · Spear · hand · ice
+- Base stat: Pierce +1 (fixed)
+- Traits: Brittle (frostA), Piercing (pierce), Quick (quick), Ironclad (iron)
+- Roll ranges (per drop): Brittle: 50–60 frames; Piercing: +1 (fixed); Quick: 18–23%; Ironclad: 18–23%
+- Effect: effect key `frostlance` · pattern piercing · cooldown 600f / 10s
+- What it does: FROST LANCE (piercing projectile, ice element, auto-casts every 10s). Traits: Brittle (frostA), Piercing (pierce), Quick (quick), Ironclad (iron).
+- Lore: "It pierced the blizzard that buried the east door. Kept going."
+- ID: 
+
+### Gilded Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Treasure (greedy), Piercing (pierce), Ironclad (iron), Magic Find (lucky)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Piercing: +1 (fixed); Ironclad: 18–23%; Magic Find: 35–55 MF points
+- Effect: effect key `gildedlance` · pattern piercing · cooldown 600f / 10s
+- What it does: GILDED LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Piercing (pierce), Ironclad (iron), Magic Find (lucky).
+- Lore: "Gold-tipped. It finds gold. It found the queen's treasury. Once."
+- ID: 
+
+### Honey Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Treasure (greedy), Piercing (pierce), Magic Find (lucky), Ironclad (iron)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Piercing: +1 (fixed); Magic Find: 35–55 MF points; Ironclad: 18–23%
+- Effect: effect key `honeylance` · pattern piercing · cooldown 600f / 10s
+- What it does: HONEY LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Piercing (pierce), Magic Find (lucky), Ironclad (iron).
+- Lore: "Sticky and sharp. Honeybear's honor guard. They never let go."
+- ID: 
+
+### Moon Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Precise (precise), Piercing (pierce), Fleet (fleet), Swift (swift)
+- Roll ranges (per drop): Precise: 20–25%; Piercing: +1 (fixed); Fleet: 18–23%; Swift: 18–23%
+- Effect: effect key `moonlance` · pattern piercing · cooldown 600f / 10s
+- What it does: MOON LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Piercing (pierce), Fleet (fleet), Swift (swift).
+- Lore: "It strikes by moonlight. The moon approves."
+- ID: 
+
+### Mountain Shard — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Heavy (heavy), Quick (quick), Piercing (pierce), Grief (grief)
+- Roll ranges (per drop): Heavy: 25–30%; Quick: 18–23%; Piercing: +1 (fixed); Grief: +2 flat damage (fixed)
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Heavy (heavy), Quick (quick), Piercing (pierce), Grief (grief).
+- Lore: "A chip off the mountain he moved. It still leans that way."
+- ID: 
+
+### Night Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Precise (precise), Piercing (pierce), Fleet (fleet), Swift (swift)
+- Roll ranges (per drop): Precise: 20–25%; Piercing: +1 (fixed); Fleet: 18–23%; Swift: 18–23%
+- Effect: effect key `nightlance` · pattern piercing · cooldown 600f / 10s
+- What it does: NIGHT LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Piercing (pierce), Fleet (fleet), Swift (swift).
+- Lore: "It strikes from the night. The night provides."
+- ID: 
+
+### Piercer — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Quick (quick), Swift (swift), Piercing (pierce), Precise (precise)
+- Roll ranges (per drop): Quick: 18–23%; Swift: 18–23%; Piercing: +1 (fixed); Precise: 20–25%
+- Effect: effect key `pierce1`
+- What it does: PIERCER (effect key: pierce1) (item effect). Passive: your shots gain +1 pierce. Traits: Quick (quick), Swift (swift), Piercing (pierce), Precise (precise).
+- Lore: "One thrust, three enemies. Warden Hart's. He was economical."
+- ID: 
+
+### Quicksilver Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Quickness (quickness), Piercing (pierce), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Quickness: +1 (fixed); Piercing: +1 (fixed); Quick: 18–23%; Swift: 18–23%
+- Effect: effect key `quicksilverfan` · pattern fan x3 · cooldown 600f / 10s
+- What it does: QUICKSILVER FAN (fan of 3, physical element, auto-casts every 10s). Traits: Quickness (quickness), Piercing (pierce), Quick (quick), Swift (swift).
+- Lore: "Faster than sight. Warden Pell's favorite. She never missed."
+- ID: 
+
+### Storm Lance — unique · Spear · hand · lightning
+- Base stat: Pierce +1 (fixed)
+- Traits: Voltaic (shock), Piercing (pierce), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Piercing: +1 (fixed); Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `stormchain` · pattern bounce x3 · cooldown 600f / 10s
+- What it does: STORM CHAIN (bouncing projectile (3 bounces), lightning element, auto-casts every 10s). Traits: Voltaic (shock), Piercing (pierce), Swift (swift), Quick (quick).
+- Lore: "Warden Maren threw it at the sky. The sky threw it back."
+- ID: 
+
+### Sunfire Spear — unique · Spear · hand · fire
+- Base stat: Pierce +1 (fixed)
+- Traits: Ignite (fireB), Heavy (heavy), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Ignite: 50–60 frames; Heavy: 25–30%; Swift: 18–23%; Piercing: +1 (fixed)
+- Effect: effect key `sunfirelance` · pattern piercing · cooldown 600f / 10s
+- What it does: SUNFIRE LANCE (piercing projectile, fire element, auto-casts every 10s). Traits: Ignite (fireB), Heavy (heavy), Swift (swift), Piercing (pierce).
+- Lore: "Burns through ranks."
+- ID: 
+
+### Thorn Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Piercing (pierce), Ironclad (iron), Heavy (heavy), Sturdy (sturdy)
+- Roll ranges (per drop): Piercing: +1 (fixed); Ironclad: 18–23%; Heavy: 25–30%; Sturdy: +1 (fixed)
+- Effect: effect key `thornlance` · pattern piercing · cooldown 600f / 10s
+- What it does: THORN LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Piercing (pierce), Ironclad (iron), Heavy (heavy), Sturdy (sturdy).
+- Lore: "A thorn grown to lance-size. The garden is getting ideas."
+- ID: 
+
+### Tide Lance — unique · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Piercing (pierce), Fleet (fleet), Heavy (heavy), Seeking (seek)
+- Roll ranges (per drop): Piercing: +1 (fixed); Fleet: 18–23%; Heavy: 25–30%; Seeking: 30–35%
+- Effect: effect key `tidewave` · pattern roamer · cooldown 600f / 10s
+- What it does: TIDE WAVE (roaming projectile, physical element, auto-casts every 10s). Traits: Piercing (pierce), Fleet (fleet), Heavy (heavy), Seeking (seek).
+- Lore: "It rides the tide. The tide rides Leviathan. Mind the chain."
+- ID: 
+
+### Void Lance — unique · Spear · hand · void
+- Base stat: Pierce +1 (fixed)
+- Traits: Null (voidt), Piercing (pierce), Quick (quick), Vampiric (vamp)
+- Roll ranges (per drop): Null: Presence (mechanic on); Piercing: +1 (fixed); Quick: 18–23%; Vampiric: 20–25%
+- Effect: effect key `voidlance` · pattern piercing · cooldown 600f / 10s
+- What it does: VOID LANCE (piercing projectile, void element, auto-casts every 10s). Traits: Null (voidt), Piercing (pierce), Quick (quick), Vampiric (vamp).
+- Lore: "It pierces the void. The void doesn't mind. That's the scary part."
+- ID: 
+
+### Voltaic Spear — unique · Spear · hand · lightning
+- Base stat: Pierce +1 (fixed)
+- Traits: Voltaic (shock), Piercing (pierce), Quickness (quickness), Quick (quick)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Piercing: +1 (fixed); Quickness: +1 (fixed); Quick: 18–23%
+- Effect: effect key `voltaiclance` · pattern piercing · cooldown 600f / 10s
+- What it does: VOLTAIC LANCE (piercing projectile, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Piercing (pierce), Quickness (quickness), Quick (quick).
+- Lore: "Thrown once. The lightning threw it back. They've been arguing since."
+- ID: 
+
+### Wyrm Lance — unique · Spear · hand · fire
+- Base stat: Pierce +1 (fixed)
+- Traits: Ignite (fireB), Piercing (pierce), Quick (quick), Heavy (heavy)
+- Roll ranges (per drop): Ignite: 50–60 frames; Piercing: +1 (fixed); Quick: 18–23%; Heavy: 25–30%
+- Effect: effect key `wyrmlance` · pattern piercing · cooldown 600f / 10s
+- What it does: WYRM LANCE (piercing projectile, fire element, auto-casts every 10s). Traits: Ignite (fireB), Piercing (pierce), Quick (quick), Heavy (heavy).
+- Lore: "Forged from a wyrm's tooth. The wyrm wants it back."
+- ID: 
+
+### Bone Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Heavy (heavy), Fleet (fleet), Sturdy (sturdy), Ironclad (iron)
+- Roll ranges (per drop): Heavy: 25–30%; Fleet: 18–23%; Sturdy: +1 (fixed); Ironclad: 18–23%
+- Effect: effect key `bonesummon` · pattern summon x1 · cooldown 900f / 15s
+- What it does: BONE SUMMON (summons 1 ally, physical element, auto-casts every 15s). Traits: Heavy (heavy), Fleet (fleet), Sturdy (sturdy), Ironclad (iron).
+- Lore: "Carved from bone. Whose? The staff isn't saying."
+- ID: 
+
+### Crystal Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Precise (precise), Heavy (heavy), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Precise: 20–25%; Heavy: 25–30%; Quick: 18–23%; Swift: 18–23%
+- Effect: effect key `crystalvolley` · pattern fan x3 · cooldown 600f / 10s
+- What it does: CRYSTAL VOLLEY (fan of 3, physical element, auto-casts every 10s). Traits: Precise (precise), Heavy (heavy), Quick (quick), Swift (swift).
+- Lore: "It focuses light. The Crystal Warden's spare lens."
+- ID: 
+
+### Doom Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Grief (grief), Heavy (heavy), Vampiric (vamp), Swift (swift)
+- Roll ranges (per drop): Grief: +2 flat damage (fixed); Heavy: 25–30%; Vampiric: 20–25%; Swift: 18–23%
+- Effect: effect key `doomnova` · pattern ring · cooldown 900f / 15s
+- What it does: DOOM NOVA (ring of projectiles, physical element, auto-casts every 15s). Traits: Grief (grief), Heavy (heavy), Vampiric (vamp), Swift (swift).
+- Lore: "It dooms. The chapel's last sermon, in staff form."
+- ID: 
+
+### Ember Staff — unique · Staff · hand · fire
+- Base stat: AoE Size +10% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Quick: 18–23%; Swift: 18–23%
+- Effect: effect key `embernova` · pattern ring · cooldown 600f / 10s
+- What it does: EMBER NOVA (ring of projectiles, fire element, auto-casts every 10s). Traits: Ember (fireA), Heavy (heavy), Quick (quick), Swift (swift).
+- Lore: "It burns. Lina's first staff. She outgrew it. It didn't."
+- ID: 
+
+### Gilded Sceptre — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Sturdy (sturdy), Heavy (heavy)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Sturdy: +1 (fixed); Heavy: 25–30%
+- Effect: effect key `goldenrain` · pattern rain x7 · cooldown 900f / 15s
+- What it does: GOLDEN RAIN (rain of 7, physical element, auto-casts every 15s). Traits: Treasure (greedy), Magic Find (lucky), Sturdy (sturdy), Heavy (heavy).
+- Lore: "Gold all the way down. Like her excuses."
+- ID: 
+
+### Gilded Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Heavy (heavy), Ironclad (iron)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Heavy: 25–30%; Ironclad: 18–23%
+- Effect: effect key `gildednova` · pattern ring · cooldown 600f / 10s
+- What it does: GILDED NOVA (ring of projectiles, physical element, auto-casts every 10s). Traits: Treasure (greedy), Magic Find (lucky), Heavy (heavy), Ironclad (iron).
+- Lore: "Gold staff. The queen's tax collectors. They taxed the magic too."
+- ID: 
+
+### Glacier Staff — unique · Staff · hand · ice
+- Base stat: AoE Size +10% (fixed)
+- Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet)
+- Roll ranges (per drop): Glacial: 50–60 frames; Ironclad: 18–23%; Sturdy: +1 (fixed); Fleet: 18–23%
+- Effect: effect key `glaciernova` · pattern ring · cooldown 900f / 15s
+- What it does: GLACIER NOVA (ring of projectiles, ice element, auto-casts every 15s). Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet).
+- Lore: "It freezes. The east door's last winter, bottled."
+- ID: 
+
+### Honey Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Treasure (greedy), Ironclad (iron), Magic Find (lucky), Heavy (heavy)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Ironclad: 18–23%; Magic Find: 35–55 MF points; Heavy: 25–30%
+- Effect: effect key `honeynova` · pattern ring · cooldown 600f / 10s
+- What it does: HONEY NOVA (ring of projectiles, physical element, auto-casts every 10s). Traits: Treasure (greedy), Ironclad (iron), Magic Find (lucky), Heavy (heavy).
+- Lore: "Sweet staff. Honeybear's court. Everything sticks."
+- ID: 
+
+### Moon Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Precise (precise), Heavy (heavy), Swift (swift), Fleet (fleet)
+- Roll ranges (per drop): Precise: 20–25%; Heavy: 25–30%; Swift: 18–23%; Fleet: 18–23%
+- Effect: effect key `moonnova` · pattern ring · cooldown 600f / 10s
+- What it does: MOON NOVA (ring of projectiles, physical element, auto-casts every 10s). Traits: Precise (precise), Heavy (heavy), Swift (swift), Fleet (fleet).
+- Lore: "It channels moonlight. The pack-shamans' focus."
+- ID: 
+
+### Prism Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Precise (precise), Seeking (seek), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Precise: 20–25%; Seeking: 30–35%; Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `prismvolley` · pattern fan x5 · cooldown 600f / 10s
+- What it does: PRISM VOLLEY (fan of 5, physical element, auto-casts every 10s). Traits: Precise (precise), Seeking (seek), Swift (swift), Quick (quick).
+- Lore: "Light bends. So do its bolts. So did the Warden's morals."
+- ID: 
+
+### Quicksilver Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Quickness (quickness), Heavy (heavy), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Quickness: +1 (fixed); Heavy: 25–30%; Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `quicksilverspiral` · pattern spiral · cooldown 600f / 10s
+- What it does: QUICKSILVER SPIRAL (spiral of projectiles, physical element, auto-casts every 10s). Traits: Quickness (quickness), Heavy (heavy), Swift (swift), Quick (quick).
+- Lore: "Faster than thought. Warden Pell's. Obviously."
+- ID: 
+
+### Seeking Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Seeking (seek), Heavy (heavy), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Seeking: 30–35%; Heavy: 25–30%; Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `seekingbolt` · pattern homing · cooldown 600f / 10s
+- What it does: SEEKING BOLT (homing projectile, physical element, auto-casts every 10s). Traits: Seeking (seek), Heavy (heavy), Swift (swift), Quick (quick).
+- Lore: "It seeks. It found the ninth warden. She wishes it hadn't."
+- ID: 
+
+### Sunfire Staff — unique · Staff · hand · fire
+- Base stat: AoE Size +10% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Seeking (seek), Haste (haste)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Seeking: 30–35%; Haste: 25–30%
+- Effect: effect key `sunfirerain` · pattern rain x3 · cooldown 900f / 15s
+- What it does: SUNFIRE RAIN (rain of 3, fire element, auto-casts every 15s). Traits: Ember (fireA), Heavy (heavy), Seeking (seek), Haste (haste).
+- Lore: "The sun's own scepter."
+- ID: 
+
+### Tempest Staff — unique · Staff · hand · lightning
+- Base stat: AoE Size +12% (fixed)
+- Traits: Heavy (heavy), Voltaic (shock), Haste (haste), Quick (quick)
+- Roll ranges (per drop): Heavy: 25–30%; Voltaic: Presence (mechanic on); Haste: 25–30%; Quick: 18–23%
+- Effect: effect key `tempest`
+- What it does: TEMPEST (item effect). Periodic: tempest bolts strike nearby enemies (element of the firing weapon). Traits: Heavy (heavy), Voltaic (shock), Haste (haste), Quick (quick).
+- Lore: "The Conductor's rehearsal baton. The storm learned its part."
+- ID: 
+
+### Thorn Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Heavy (heavy), Ironclad (iron), Sturdy (sturdy), Fleet (fleet)
+- Roll ranges (per drop): Heavy: 25–30%; Ironclad: 18–23%; Sturdy: +1 (fixed); Fleet: 18–23%
+- Effect: effect key `thornnova` · pattern ring · cooldown 600f / 10s
+- What it does: THORN NOVA (ring of projectiles, physical element, auto-casts every 10s). Traits: Heavy (heavy), Ironclad (iron), Sturdy (sturdy), Fleet (fleet).
+- Lore: "It grows thorns. The gardeners' walking stick."
+- ID: 
+
+### Thunder Staff — unique · Staff · hand · lightning
+- Base stat: AoE Size +10% (fixed)
+- Traits: Voltaic (shock), Heavy (heavy), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Heavy: 25–30%; Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `thundernova` · pattern ring · cooldown 600f / 10s
+- What it does: THUNDER NOVA (ring of projectiles, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Heavy (heavy), Swift (swift), Quick (quick).
+- Lore: "It calls thunder. Warden Maren's. She liked the noise."
+- ID: 
+
+### Tide Staff — unique · Staff · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Heavy (heavy), Seeking (seek), Swift (swift), Fleet (fleet)
+- Roll ranges (per drop): Heavy: 25–30%; Seeking: 30–35%; Swift: 18–23%; Fleet: 18–23%
+- Effect: effect key `tidenova` · pattern ring · cooldown 600f / 10s
+- What it does: TIDE NOVA (ring of projectiles, physical element, auto-casts every 10s). Traits: Heavy (heavy), Seeking (seek), Swift (swift), Fleet (fleet).
+- Lore: "It commands the tide. The tide pretends to listen."
+- ID: 
+
+### Void Staff — unique · Staff · hand · void
+- Base stat: AoE Size +10% (fixed)
+- Traits: Null (voidt), Heavy (heavy), Seeking (seek), Quick (quick)
+- Roll ranges (per drop): Null: Presence (mechanic on); Heavy: 25–30%; Seeking: 30–35%; Quick: 18–23%
+- Effect: effect key `voidnova` · pattern ring · cooldown 600f / 10s
+- What it does: VOID NOVA (ring of projectiles, void element, auto-casts every 10s). Traits: Null (voidt), Heavy (heavy), Seeking (seek), Quick (quick).
+- Lore: "It opens the void. The Jester's doorstop."
+- ID: 
+
+### Assassin's Blade — unique · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Precise (precise), Grief (grief), Piercing (pierce), Ironclad (iron)
+- Roll ranges (per drop): Precise: 20–25%; Grief: +2 flat damage (fixed); Piercing: +1 (fixed); Ironclad: 18–23%
+- Effect: effect key `assassinstrike` · pattern single · cooldown 450f / 7.5s
+- What it does: ASSASSIN'S STRIKE (single projectile, physical element, auto-casts every 7.5s). Traits: Precise (precise), Grief (grief), Piercing (pierce), Ironclad (iron).
+- Lore: "One cut. No second. The ninth warden's last argument."
+- ID: 
+
+### Bear Claw — unique · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Heavy (heavy), Ironclad (iron), Vampiric (vamp), Grief (grief)
+- Roll ranges (per drop): Heavy: 25–30%; Ironclad: 18–23%; Vampiric: 20–25%; Grief: +2 flat damage (fixed)
+- Effect: effect key `bearclaw` · pattern fan x3 · cooldown 600f / 10s
+- What it does: BEAR CLAW (fan of 3, physical element, auto-casts every 10s). Traits: Heavy (heavy), Ironclad (iron), Vampiric (vamp), Grief (grief).
+- Lore: "Honeybear's claw. It still drips. The bees follow it."
+- ID: 
+
+### Bramble Blade — unique · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ironclad (iron), Swift (swift), Vampiric (vamp), Piercing (pierce)
+- Roll ranges (per drop): Ironclad: 18–23%; Swift: 18–23%; Vampiric: 20–25%; Piercing: +1 (fixed)
+- Effect: effect key `brambleslash` · pattern fan x3 · cooldown 600f / 10s
+- What it does: BRAMBLE SLASH (fan of 3, physical element, auto-casts every 10s). Traits: Ironclad (iron), Swift (swift), Vampiric (vamp), Piercing (pierce).
+- Lore: "The thorns grow toward warm things. This one grew toward you."
+- ID: 
+
+### Brine Cutlass — unique · Sword · hand · ice
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Glacial (frostB), Quick (quick), Swift (swift), Ironclad (iron)
+- Roll ranges (per drop): Glacial: 50–60 frames; Quick: 18–23%; Swift: 18–23%; Ironclad: 18–23%
+- Effect: effect key `seashanty` · cooldown 600f / 10s
+- What it does: SEA SHANTY (auto-casts every 10s). Cone shock cast from the item (telegraphed cone). One of the three original signature spells — implemented in its own cast function, so no pattern field in the spell table. Traits: Glacial (frostB), Quick (quick), Swift (swift), Ironclad (iron).
+- Lore: "Brinebeard's cutlass. It sang the SEA SHANTY once. The sea sang back."
+- ID: 
+
+### Bullwhip — unique · Sword · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Heavy (heavy), Ironclad (iron), Piercing (pierce), Magic Find (lucky)
+- Roll ranges (per drop): Heavy: 25–30%; Ironclad: 18–23%; Piercing: +1 (fixed); Magic Find: 35–55 MF points
+- Effect: effect key `indie`
+- What it does: WHIP LASH (item effect). Periodic Whip Lash cast (Indie Jones signature effect, §29.146). Traits: Heavy (heavy), Ironclad (iron), Piercing (pierce), Magic Find (lucky).
+- Lore: "It dragged the fight to her. The fight regrets it."
+- ID: 
+
+### Candy Cane — unique · Sword · hand · fire
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ember (fireA), Swift (swift), Heavy (heavy), Split Shot (splitshot)
+- Roll ranges (per drop): Ember: 50–60 frames; Swift: 18–23%; Heavy: 25–30%; Split Shot: +1 (fixed)
+- Effect: effect key `sugarstorm` · pattern fan x5 · cooldown 900f / 15s
+- What it does: SUGAR STORM (fan of 5, fire element, auto-casts every 15s). Traits: Ember (fireA), Swift (swift), Heavy (heavy), Split Shot (splitshot).
+- Lore: "Sweet, sharp, slightly sticky. Like her advice."
+- ID: 
+
+### Duelist's Rapier — unique · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Precise (precise), Swift (swift), Ironclad (iron), Fleet (fleet)
+- Roll ranges (per drop): Precise: 20–25%; Swift: 18–23%; Ironclad: 18–23%; Fleet: 18–23%
+- Effect: effect key `riposte` · pattern boomerang · cooldown 600f / 10s
+- What it does: RIPOSTE (boomerang projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Swift (swift), Ironclad (iron), Fleet (fleet).
+- Lore: "The duel ends at the first touch. Ronin's student. Briefly."
+- ID: 
+
+### Fallen Blade — unique · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Vampiric (vamp), Swift (swift), Split Shot (splitshot), Piercing (pierce)
+- Roll ranges (per drop): Vampiric: 20–25%; Swift: 18–23%; Split Shot: +1 (fixed); Piercing: +1 (fixed)
+- Effect: effect key `fallenbleed`
+- What it does: BLEED (item effect). On hit: first hit on each enemy makes it bleed (damage over time, 1 dmg / 30 frames). Traits: Vampiric (vamp), Swift (swift), Split Shot (splitshot), Piercing (pierce).
+- Lore: "The blade Ronin dropped. It still remembers duels."
+- ID: 
+
+### Hollow Blade — unique · Sword · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Piercing (pierce), Heavy (heavy), Swift (swift), Precise (precise)
+- Roll ranges (per drop): Piercing: +1 (fixed); Heavy: 25–30%; Swift: 18–23%; Precise: 20–25%
+- Effect: effect key `hollowgate` · pattern single · cooldown 900f / 15s
+- What it does: HOLLOW GATE (single projectile, void element, auto-casts every 15s). Traits: Piercing (pierce), Heavy (heavy), Swift (swift), Precise (precise).
+- Lore: "It cuts toward the Hollow. Everything down here does, eventually."
+- ID: 
+
+### Null Edge — unique · Sword · hand · void
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Null (voidt), Quick (quick), Vampiric (vamp), Piercing (pierce)
+- Roll ranges (per drop): Null: Presence (mechanic on); Quick: 18–23%; Vampiric: 20–25%; Piercing: +1 (fixed)
+- Effect: effect key `nulledge` · pattern piercing · cooldown 600f / 10s
+- What it does: NULL EDGE (piercing projectile, void element, auto-casts every 10s). Traits: Null (voidt), Quick (quick), Vampiric (vamp), Piercing (pierce).
+- Lore: "The edge of nothing. The cut stays cut. So does the silence."
+- ID: 
+
+### Pyrebrand — unique · Sword · hand · fire
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ignite (fireB), Heavy (heavy), Quick (quick), Grief (grief)
+- Roll ranges (per drop): Ignite: 50–60 frames; Heavy: 25–30%; Quick: 18–23%; Grief: +2 flat damage (fixed)
+- Effect: effect key `pyreslash` · pattern fan x3 · cooldown 600f / 10s
+- What it does: PYRE SLASH (fan of 3, fire element, auto-casts every 10s). Traits: Ignite (fireB), Heavy (heavy), Quick (quick), Grief (grief).
+- Lore: "Branded by the pyre. It burns on both ends. Like Lina's temper."
+- ID: 
+
+### Quicksilver Blade — unique · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Quickening (cdr), Quickness (quickness), Quick (quick), Ironclad (iron)
+- Roll ranges (per drop): Quickening: 15–20%; Quickness: +1 (fixed); Quick: 18–23%; Ironclad: 18–23%
+- Effect: effect key `quicksilverslash` · pattern single · cooldown 450f / 7.5s
+- What it does: QUICKSILVER SLASH (single projectile, physical element, auto-casts every 7.5s). Traits: Quickening (cdr), Quickness (quickness), Quick (quick), Ironclad (iron).
+- Lore: "Liquid metal. Pell's. It was already where she aimed."
+- ID: 
+
+### Seppuku Blade — unique · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ironclad (iron), Swift (swift), Vampiric (vamp), Piercing (pierce)
+- Roll ranges (per drop): Ironclad: 18–23%; Swift: 18–23%; Vampiric: 20–25%; Piercing: +1 (fixed)
+- Effect: effect key `seppukublade` · pattern piercing · cooldown 600f / 10s
+- What it does: SEPPUKU BLADE (piercing projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Swift (swift), Vampiric (vamp), Piercing (pierce).
+- Lore: "The second blade. He never used it. That's the tragedy."
+- ID: 
+
+### Squeak Hammer — unique · Sword · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Swift (swift), Magic Find (lucky), Quick (quick), Heavy (heavy)
+- Roll ranges (per drop): Swift: 18–23%; Magic Find: 35–55 MF points; Quick: 18–23%; Heavy: 25–30%
+- Effect: effect key `squeak`
+- What it does: SQUEAK KNOCKBACK (item effect). On hit: knocks back ALL nearby enemies (200px radius, 30px push). Traits: Swift (swift), Magic Find (lucky), Quick (quick), Heavy (heavy).
+- Lore: "The Jester's hammer. Squeaks on impact. Devastating."
+- ID: 
+
+### Stormbrand — unique · Sword · hand · lightning
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Voltaic (shock), Swift (swift), Quick (quick), Fleet (fleet)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Swift: 18–23%; Quick: 18–23%; Fleet: 18–23%
+- Effect: effect key `stormslash` · pattern fan x3 · cooldown 600f / 10s
+- What it does: STORM SLASH (fan of 3, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Swift (swift), Quick (quick), Fleet (fleet).
+- Lore: "Struck by lightning twice. The third time it struck back. Maren's."
+- ID: 
+
+### Stormreaver — unique · Sword · hand · lightning
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Voltaic (shock), Swift (swift), Quick (quick), Fleet (fleet)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Swift: 18–23%; Quick: 18–23%; Fleet: 18–23%
+- Effect: effect key `stormreaver` · pattern spiral · cooldown 600f / 10s
+- What it does: STORM REAVER (spiral of projectiles, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Swift (swift), Quick (quick), Fleet (fleet).
+- Lore: "It reaves the storm. The storm reaves back. Maren's last."
+- ID: 
+
+### Winter's Edge — unique · Sword · hand · ice
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Brittle (frostA), Ironclad (iron), Quick (quick), Grief (grief)
+- Roll ranges (per drop): Brittle: 50–60 frames; Ironclad: 18–23%; Quick: 18–23%; Grief: +2 flat damage (fixed)
+- Effect: effect key `winteredge` · pattern fan x3 · cooldown 600f / 10s
+- What it does: WINTER'S EDGE (fan of 3, ice element, auto-casts every 10s). Traits: Brittle (frostA), Ironclad (iron), Quick (quick), Grief (grief).
+- Lore: "The edge of winter. Frostbite's. It cuts and stays cut."
+- ID: 
+
+### Baton of Endings — unique · Wand · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Heavy (heavy), Swift (swift), Quick (quick), Quickening (cdr)
+- Roll ranges (per drop): Heavy: 25–30%; Swift: 18–23%; Quick: 18–23%; Quickening: 15–20%
+- Effect: effect key `chord`
+- What it does: MUSICAL CHORD (item effect). Periodic cast: a 4-note chord of bolts in a row, every 600 frames (10s). Traits: Heavy (heavy), Swift (swift), Quick (quick), Quickening (cdr).
+- Lore: "The Conductor's baton. Every end has a score."
+- ID: 
+
+### Bloom Wand — unique · Wand · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Heavy (heavy), Ironclad (iron), Magic Find (lucky), Sturdy (sturdy)
+- Roll ranges (per drop): Heavy: 25–30%; Ironclad: 18–23%; Magic Find: 35–55 MF points; Sturdy: +1 (fixed)
+- Effect: effect key `bloomsummon` · pattern summon x1 · cooldown 900f / 15s
+- What it does: BLOOM (summons 1 ally, physical element, auto-casts every 15s). Traits: Heavy (heavy), Ironclad (iron), Magic Find (lucky), Sturdy (sturdy).
+- Lore: "The Thorn Regent's gardeners carried these. Things grew. Things."
+- ID: 
+
+### Chronomancer's Wand — unique · Wand · hand · physical
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Quickening (cdr), Haste (haste), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Quickening: 15–20%; Haste: 25–30%; Quick: 18–23%; Swift: 18–23%
+- Effect: effect key `chronobolt` · pattern single · cooldown 450f / 7.5s
+- What it does: CHRONO BOLT (single projectile, physical element, auto-casts every 7.5s). Traits: Quickening (cdr), Haste (haste), Quick (quick), Swift (swift).
+- Lore: "It casts tomorrow's spell today. The Oracle's spare."
+- ID: 
+
+### Ember Wand — unique · Wand · hand · fire
+- Base stat: AoE Size +10% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Ember: 50–60 frames; Heavy: 25–30%; Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `emberbolt` · pattern single · cooldown 600f / 10s
+- What it does: EMBER BOLT (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Heavy (heavy), Swift (swift), Quick (quick).
+- Lore: "Warden Hart's wand. He warmed his hands on it for thirty years."
+- ID: 
+
+### Galvanic Storm Wand — unique · Wand · hand · lightning
+- Base stat: Homing +10% (fixed)
+- Traits: Voltaic (shock), Seeking (seek), Swift (swift), Haste (haste)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Seeking: 30–35%; Swift: 18–23%; Haste: 25–30%
+- Effect: effect key `galvanicstorm` · pattern zigzag · cooldown 600f / 10s
+- What it does: GALVANIC STORM (zigzag projectile, lightning element, auto-casts every 10s). Traits: Voltaic (shock), Seeking (seek), Swift (swift), Haste (haste).
+- Lore: "The current that never rests. Neither did Maren."
+- ID: 
+
+### Gilded Wand — unique · Wand · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Swift (swift), Ironclad (iron)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Swift: 18–23%; Ironclad: 18–23%
+- Effect: effect key `gildedbolt` · pattern single · cooldown 600f / 10s
+- What it does: GILDED BOLT (single projectile, physical element, auto-casts every 10s). Traits: Treasure (greedy), Magic Find (lucky), Swift (swift), Ironclad (iron).
+- Lore: "Gold in, gold out. The Banana Queen's tax collectors carried them."
+- ID: 
+
+### Glacial Shard — unique · Wand · hand · ice
+- Base stat: Homing +10% (fixed)
+- Traits: Glacial (frostB), Quick (quick), Ironclad (iron), Fleet (fleet)
+- Roll ranges (per drop): Glacial: 50–60 frames; Quick: 18–23%; Ironclad: 18–23%; Fleet: 18–23%
+- Effect: effect key `chillshot`
+- What it does: CHILL SHOT (effect key: chillshot) (item effect). On hit: shots slow the enemy (slow 120 frames). Traits: Glacial (frostB), Quick (quick), Ironclad (iron), Fleet (fleet).
+- Lore: "A splinter of Frostbite's heart. It melts a little every spring."
+- ID: 
+
+### Glacier Wand — unique · Wand · hand · ice
+- Base stat: AoE Size +10% (fixed)
+- Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet)
+- Roll ranges (per drop): Glacial: 50–60 frames; Ironclad: 18–23%; Sturdy: +1 (fixed); Fleet: 18–23%
+- Effect: effect key `glacierbolt` · pattern single · cooldown 600f / 10s
+- What it does: GLACIER BOLT (single projectile, ice element, auto-casts every 10s). Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet).
+- Lore: "It froze the east door shut. The wardens thanked it. Then cursed it."
+- ID: 
+
+### Honey Dipper — unique · Wand · hand · physical
+- Base stat: Magic Find +15% (fixed)
+- Traits: Treasure (greedy), Magic Find (lucky), Ironclad (iron), Heavy (heavy)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Magic Find: 35–55 MF points; Ironclad: 18–23%; Heavy: 25–30%
+- Effect: effect key `honeymines`
+- What it does: TECHIES MINES (honey mines) (item effect). Periodic: lays honey mines that explode and slow enemies. Traits: Treasure (greedy), Magic Find (lucky), Ironclad (iron), Heavy (heavy).
+- Lore: "Honeybear's dipper. Everything sticks to it, even luck."
+- ID: 
+
+### Honey Wand — unique · Wand · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Treasure (greedy), Ironclad (iron), Magic Find (lucky), Seeking (seek)
+- Roll ranges (per drop): Treasure: 30–50 MF points; Ironclad: 18–23%; Magic Find: 35–55 MF points; Seeking: 30–35%
+- Effect: effect key `honeyswarm` · pattern summon x2 · cooldown 900f / 15s
+- What it does: HONEY SWARM (summons 2 allies, physical element, auto-casts every 15s). Traits: Treasure (greedy), Ironclad (iron), Magic Find (lucky), Seeking (seek).
+- Lore: "Honeybear's court wizards. Their spells stuck. Literally."
+- ID: 
+
+### Ink Wand — unique · Wand · hand · ice
+- Base stat: AoE Size +10% (fixed)
+- Traits: Brittle (frostA), Seeking (seek), Swift (swift), Ironclad (iron)
+- Roll ranges (per drop): Brittle: 50–60 frames; Seeking: 30–35%; Swift: 18–23%; Ironclad: 18–23%
+- Effect: effect key `inkshot` · pattern single · cooldown 600f / 10s
+- What it does: INK SHOT (single projectile, ice element, auto-casts every 10s). Traits: Brittle (frostA), Seeking (seek), Swift (swift), Ironclad (iron).
+- Lore: "The Librarian's pen. It writes in ice. The ice never melts."
+- ID: 
+
+### Lunar Wand — unique · Wand · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Precise (precise), Swift (swift), Fleet (fleet), Seeking (seek)
+- Roll ranges (per drop): Precise: 20–25%; Swift: 18–23%; Fleet: 18–23%; Seeking: 30–35%
+- Effect: effect key `lunarbolt` · pattern single · cooldown 600f / 10s
+- What it does: LUNAR BOLT (single projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Swift (swift), Fleet (fleet), Seeking (seek).
+- Lore: "Moonhowl's pack-shamans howled through it. It still echoes."
+- ID: 
+
+### Null Wand — unique · Wand · hand · void
+- Base stat: AoE Size +10% (fixed)
+- Traits: Null (voidt), Seeking (seek), Swift (swift), Quick (quick)
+- Roll ranges (per drop): Null: Presence (mechanic on); Seeking: 30–35%; Swift: 18–23%; Quick: 18–23%
+- Effect: effect key `nullspiral` · pattern spiral · cooldown 600f / 10s
+- What it does: NULL SPIRAL (spiral of projectiles, void element, auto-casts every 10s). Traits: Null (voidt), Seeking (seek), Swift (swift), Quick (quick).
+- Lore: "It unmakes what it points at. Warden Vex pointed it at her doubts."
+- ID: 
+
+### Prism Core — unique · Wand · hand · physical
+- Base stat: AoE Size +10% (fixed)
+- Traits: Precise (precise), Twin Fangs (multishot), Haste (haste), Ironclad (iron)
+- Roll ranges (per drop): Precise: 20–25%; Twin Fangs: +1 (fixed); Haste: 25–30%; Ironclad: 18–23%
+- Effect: effect key `iceprison` · pattern prison x8 · cooldown 600f / 10s
+- What it does: ICE PRISON (prison of 8, ice element, auto-casts every 10s). Traits: Precise (precise), Twin Fangs (multishot), Haste (haste), Ironclad (iron).
+- Lore: "Light goes in. The Warden decides what comes out."
+- ID: 
+
+### Starlight Wand — unique · Wand · hand · physical
+- Base stat: Homing +15% (fixed)
+- Traits: Twin Fangs (multishot), Swift (swift), Haste (haste), Magic Find (lucky)
+- Roll ranges (per drop): Twin Fangs: +1 (fixed); Swift: 18–23%; Haste: 25–30%; Magic Find: 35–55 MF points
+- Effect: effect key `frozenorb`
+- What it does: FROZEN ORB (item effect). Periodic, every 900 frames (15s): an orb spirals toward the target, shooting star bolts as it travels. Traits: Twin Fangs (multishot), Swift (swift), Haste (haste), Magic Find (lucky).
+- Lore: "Starweaver dropped a stitch of the night sky. This is the needle."
+- ID: 
+
+### Sugar Wand — unique · Wand · hand · fire
+- Base stat: AoE Size +10% (fixed)
+- Traits: Ignite (fireB), Split Shot (splitshot), Haste (haste), Treasure (greedy)
+- Roll ranges (per drop): Ignite: 50–60 frames; Split Shot: +1 (fixed); Haste: 25–30%; Treasure: 30–50 MF points
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Ignite (fireB), Split Shot (splitshot), Haste (haste), Treasure (greedy).
+- Lore: "It grants wishes. The wishes have cavities."
+- ID: 
+
+### Thunder Wand — unique · Wand · hand · lightning
+- Base stat: AoE Size +10% (fixed)
+- Traits: Voltaic (shock), Seeking (seek), Swift (swift), Haste (haste)
+- Roll ranges (per drop): Voltaic: Presence (mechanic on); Seeking: 30–35%; Swift: 18–23%; Haste: 25–30%
+- Effect: effect key `thunderchain` · pattern bounce x3 · cooldown 600f / 10s
+- What it does: THUNDER CHAIN (bouncing projectile (3 bounces), lightning element, auto-casts every 10s). Traits: Voltaic (shock), Seeking (seek), Swift (swift), Haste (haste).
+- Lore: "It called the thunder. The thunder came. It always comes."
+- ID: 
+
+### Tidecaller — unique · Wand · hand · physical
+- Base stat: Homing +10% (fixed)
+- Traits: Twin Fangs (multishot), Swift (swift), Haste (haste), Treasure (greedy)
+- Roll ranges (per drop): Twin Fangs: +1 (fixed); Swift: 18–23%; Haste: 25–30%; Treasure: 30–50 MF points
+- Effect: effect key `tsunami` · pattern roamer · cooldown 900f / 15s
+- What it does: TSUNAMI (roaming projectile, ice element, auto-casts every 15s). Traits: Twin Fangs (multishot), Swift (swift), Haste (haste), Treasure (greedy).
+- Lore: "The tide comes when it calls. It never asks why."
+- ID: 
+
+## Mythic items (23)
+
+### Betrayer's Whisper — mythic · Charm (neck) · neck · void
+- Base stat: Max HP +3 (fixed)
+- Traits: Vampiric (vamp), Sturdy (sturdy), Ironclad (iron), Null (voidt), Fleet (fleet)
+- Roll ranges (per drop): Vampiric: 25–30%; Sturdy: +1 (fixed); Ironclad: 23–28%; Null: Presence (mechanic on); Fleet: 23–28%
+- Effect: effect key `whisperbolt` · pattern single · cooldown 450f / 7.5s
+- What it does: WHISPER BOLT (single projectile, void element, auto-casts every 7.5s). Traits: Vampiric (vamp), Sturdy (sturdy), Ironclad (iron), Null (voidt), Fleet (fleet).
+- Lore: "Pop whispered. Pip laughed. You fell. The Hole carries sound down. Never up. Remember that."
+- ID: 
+
+### Ember of Treachery — mythic · Charm (neck) · neck · fire
+- Base stat: Max HP +3 (fixed)
+- Traits: Ember (fireA), Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Heavy (heavy)
+- Roll ranges (per drop): Ember: 60–70 frames; Sturdy: +1 (fixed); Treasure: 30–50 MF points; Ironclad: 23–28%; Heavy: 30–35%
+- Effect: effect key `embershot` · pattern single · cooldown 600f / 10s
+- What it does: EMBER SHOT (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Heavy (heavy).
+- Lore: "An ember from Pip's first lie. It never cooled. Grudges don't need oxygen."
+- ID: 
+
+### Heart of the Mountain — mythic · Charm (neck) · neck · physical
+- Base stat: Max HP +4 (fixed)
+- Traits: Sturdy (sturdy), Fleet (fleet), Ironclad (iron), Magic Find (lucky), Heavy (heavy)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Fleet: 23–28%; Ironclad: 23–28%; Magic Find: 35–55 MF points; Heavy: 30–35%
+- Effect: effect key `thorns`
+- What it does: THORNS (item effect). When you are hit: the attacker takes 1 damage. Traits: Sturdy (sturdy), Fleet (fleet), Ironclad (iron), Magic Find (lucky), Heavy (heavy).
+- Lore: "Gargantua's heart. Or a piece of it. He never noticed. It beats slower every year. So does the mountain."
+- ID: 
+
+### Doombringer — mythic · Crossbow · hand · physical
+- Base stat: Fire Rate +15% (fixed)
+- Traits: Ironclad (iron), Swift (swift), Precise (precise), Heavy (heavy), Vampiric (vamp)
+- Roll ranges (per drop): Ironclad: 23–28%; Swift: 23–28%; Precise: 25–30%; Heavy: 30–35%; Vampiric: 25–30%
+- Effect: effect key `doom`
+- What it does: DOOM (item effect). On kill (non-boss): nearby enemies (80px) take 1 damage. Traits: Ironclad (iron), Swift (swift), Precise (precise), Heavy (heavy), Vampiric (vamp).
+- Lore: "The bell of the Hollow's chapel. It rang once. Everyone who heard it is gone. You're holding the clapper."
+- ID: 
+
+### Godslayer Bow — mythic · Crossbow · hand · physical
+- Base stat: Fire Rate +15% (fixed)
+- Traits: Precise (precise), Quick (quick), Swift (swift), Piercing (pierce), Grief (grief)
+- Roll ranges (per drop): Precise: 25–30%; Quick: 23–28%; Swift: 23–28%; Piercing: +1 (fixed); Grief: +3 flat damage (fixed)
+- Effect: effect key `godslayer` · pattern piercing · cooldown 900f / 15s
+- What it does: GODSLAYER (piercing projectile, physical element, auto-casts every 15s). Traits: Precise (precise), Quick (quick), Swift (swift), Piercing (pierce), Grief (grief).
+- Lore: "No god was ever slain with it. The name was the weapon. Dacerd: 'Call it anything. Fear does the aiming.'"
+- ID: 
+
+### Heartseeker — mythic · Dagger · hand · physical
+- Base stat: Fire Rate +15% (fixed)
+- Traits: Precise (precise), Fleet (fleet), Swift (swift), Quick (quick), Piercing (pierce)
+- Roll ranges (per drop): Precise: 25–30%; Fleet: 23–28%; Swift: 23–28%; Quick: 23–28%; Piercing: +1 (fixed)
+- Effect: effect key `heartseeker` · pattern homing · cooldown 600f / 10s
+- What it does: HEARTSEEKER (homing projectile, physical element, auto-casts every 10s). Traits: Precise (precise), Fleet (fleet), Swift (swift), Quick (quick), Piercing (pierce).
+- Lore: "Warden Pell's dagger. She never missed the heart. The heart always knows. That's the problem."
+- ID: 
+
+### Void Grasp — mythic · Dagger · hand · void
+- Base stat: Fire Rate +15% (fixed)
+- Traits: Vampiric (vamp), Swift (swift), Null (voidt), Quick (quick), Piercing (pierce)
+- Roll ranges (per drop): Vampiric: 25–30%; Swift: 23–28%; Null: Presence (mechanic on); Quick: 23–28%; Piercing: +1 (fixed)
+- Effect: effect key `voidgrasp` · pattern single · cooldown 600f / 10s
+- What it does: VOID GRASP (single projectile, void element, auto-casts every 10s). Traits: Vampiric (vamp), Swift (swift), Null (voidt), Quick (quick), Piercing (pierce).
+- Lore: "Pop's grasp. It pulls you into the void. She held Sev's hand once. Just to see if he'd flinch."
+- ID: 
+
+### Voidtouched Dagger — mythic · Dagger · hand · void
+- Base stat: Fire Rate +15%; Pierce +1 (fixed)
+- Traits: Swift (swift), Quick (quick), Vampiric (vamp), Piercing (pierce), Null (voidt)
+- Roll ranges (per drop): Swift: 23–28%; Quick: 23–28%; Vampiric: 25–30%; Piercing: +1 (fixed); Null: Presence (mechanic on)
+- Effect: effect key `linetrap`
+- What it does: DAGGER LINE-TRAP (item effect). Every 120 frames (2s), your next shot leaves a line (320px, lasts 180 frames / 3s) that deals 4 dmg once per enemy. Traits: Swift (swift), Quick (quick), Vampiric (vamp), Piercing (pierce), Null (voidt).
+- Lore: "Pop's dagger. She never raised her voice. She didn't need to. It cuts the line between what you saw and what happened."
+- ID: 
+
+### Skybreaker — mythic · Javelin · hand · lightning
+- Base stat: Bullet Speed +15%; Fire Rate +10% (fixed)
+- Traits: Swift (swift), Quick (quick), Voltaic (shock), Quickening (cdr), Piercing (pierce)
+- Roll ranges (per drop): Swift: 23–28%; Quick: 23–28%; Voltaic: Presence (mechanic on); Quickening: 20–25%; Piercing: +1 (fixed)
+- Effect: effect key `skystorm`
+- What it does: SKY STORM (item effect). Periodic: sky-storm lightning strikes (3 dmg, lightning) on enemies while equipped. Traits: Swift (swift), Quick (quick), Voltaic (shock), Quickening (cdr), Piercing (pierce).
+- Lore: "The stormpeak's own bolt, caught by Warden Okafor. She held it three seconds. Her hair never lay flat again."
+- ID: 
+
+### Worldbreaker Javelin — mythic · Javelin · hand · physical
+- Base stat: Bullet Speed +15%; Fire Rate +10% (fixed)
+- Traits: Grief (grief), Quick (quick), Swift (swift), Piercing (pierce), Precise (precise)
+- Roll ranges (per drop): Grief: +3 flat damage (fixed); Quick: 23–28%; Swift: 23–28%; Piercing: +1 (fixed); Precise: 25–30%
+- Effect: effect key `worldbreakerroll` · pattern roamer · cooldown 600f / 10s
+- What it does: WORLDBREAKER ROLL (roaming projectile, physical element, auto-casts every 10s). Traits: Grief (grief), Quick (quick), Swift (swift), Piercing (pierce), Precise (precise).
+- Lore: "Thrown at the sky by the ninth warden, in anger. It came back down. Everything does."
+- ID: 
+
+### Aegis of Dawn — mythic · Shield · hand · physical
+- Base stat: Armor +15%; Max HP +2 (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky), Seeking (seek)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Fleet: 23–28%; Magic Find: 35–55 MF points; Seeking: 35–40%
+- Effect: effect key `dawnshield`
+- What it does: DAWN SHIELD — NEGATE ONE DEATH (item effect). Once per wave: if you would die, you survive at 1 HP instead (redesigned §29.255; non-lethal hits do not use it up). Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky), Seeking (seek).
+- Lore: "The first warden's shield. It saw the first sunrise over the Hole. There hasn't been one since."
+- ID: 
+
+### Portcullis — mythic · Shield · hand · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Heavy (heavy), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Heavy: 30–35%; Fleet: 23–28%
+- Effect: effect key `portcullisdrop` · pattern single · cooldown 600f / 10s
+- What it does: PORTCULLIS DROP (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Heavy (heavy), Fleet (fleet).
+- Lore: "A piece of the gate itself. The last warden tore it free. 'If the gate must fall,' he said, 'let it fall swinging.'"
+- ID: 
+
+### Void Ward — mythic · Shield · hand · physical
+- Base stat: Max HP +2 (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Heavy (heavy), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Heavy: 30–35%; Fleet: 23–28%
+- Effect: effect key `voidstorm` · pattern rain x7 · cooldown 900f / 15s
+- What it does: VOID STORM (rain of 7, void element, auto-casts every 15s). Traits: Ironclad (iron), Sturdy (sturdy), Heavy (heavy), Fleet (fleet).
+- Lore: "The ward that held the Hollow for a hundred years. It held. Then came a farm boy."
+- ID: 
+
+### Worldbreaker Lance — mythic · Spear · hand · physical
+- Base stat: Pierce +1; Bullet Speed +10% (fixed)
+- Traits: Grief (grief), Piercing (pierce), Quick (quick), Heavy (heavy), Precise (precise)
+- Roll ranges (per drop): Grief: +3 flat damage (fixed); Piercing: +1 (fixed); Quick: 23–28%; Heavy: 30–35%; Precise: 25–30%
+- Effect: effect key `worldbreakerlance` · pattern piercing · cooldown 600f / 10s
+- What it does: WORLDBREAKER LANCE (piercing projectile, physical element, auto-casts every 10s). Traits: Grief (grief), Piercing (pierce), Quick (quick), Heavy (heavy), Precise (precise).
+- Lore: "The Homeland's vanguard carried it through the first gate. It broke a world once. The Hole is next."
+- ID: 
+
+### Worldpiercer — mythic · Spear · hand · physical
+- Base stat: Pierce +1 (fixed)
+- Traits: Fleet (fleet), Swift (swift), Piercing (pierce), Heavy (heavy), Split Shot (splitshot)
+- Roll ranges (per drop): Fleet: 23–28%; Swift: 23–28%; Piercing: +1 (fixed); Heavy: 30–35%; Split Shot: +1 (fixed)
+- Effect: effect key `worldpierce`
+- What it does: WORLDPIERCE (effect key: worldpierce) (item effect). Passive: this weapon’s shots pierce everything (effectively infinite pierce). Traits: Fleet (fleet), Swift (swift), Piercing (pierce), Heavy (heavy), Split Shot (splitshot).
+- Lore: "No dragons in the Hole. That's what the last one said. Its tooth is in the lance. Its story isn't."
+- ID: 
+
+### World Staff — mythic · Staff · hand · physical
+- Base stat: AoE Size +15% (fixed)
+- Traits: Heavy (heavy), Seeking (seek), Swift (swift), Quick (quick), Twin Fangs (multishot)
+- Roll ranges (per drop): Heavy: 30–35%; Seeking: 35–40%; Swift: 23–28%; Quick: 23–28%; Twin Fangs: +1 (fixed)
+- Effect: effect key `knockback`
+- What it does: KNOCKBACK (item effect). On hit: knocks the enemy back (30px, World Staff). Traits: Heavy (heavy), Seeking (seek), Swift (swift), Quick (quick), Twin Fangs (multishot).
+- Lore: "Dacerd's walking staff, before the cane. Before everything. He leaned on it for forty years. It remembers his weight."
+- ID: 
+
+### Worldbreaker Staff — mythic · Staff · hand · physical
+- Base stat: AoE Size +15% (fixed)
+- Traits: Grief (grief), Heavy (heavy), Quick (quick), Swift (swift), Precise (precise)
+- Roll ranges (per drop): Grief: +3 flat damage (fixed); Heavy: 30–35%; Quick: 23–28%; Swift: 23–28%; Precise: 25–30%
+- Effect: effect key `worldbreakernova` · pattern ring · cooldown 900f / 15s
+- What it does: WORLDBREAKER NOVA (ring of projectiles, physical element, auto-casts every 15s). Traits: Grief (grief), Heavy (heavy), Quick (quick), Swift (swift), Precise (precise).
+- Lore: "The Homeland's first surveyor mapped the Hole with it, going down. She never mapped the way back up."
+- ID: 
+
+### Ham Hammer — mythic · Sword · hand · physical
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Heavy (heavy), Ironclad (iron), Grief (grief), Piercing (pierce)
+- Roll ranges (per drop): Heavy: 30–35%; Ironclad: 23–28%; Grief: +3 flat damage (fixed); Piercing: +1 (fixed)
+- Effect: effect key `hamsmash` · pattern single · cooldown 600f / 10s
+- What it does: HAM SMASH (single projectile, physical element, auto-casts every 10s). Traits: Heavy (heavy), Ironclad (iron), Grief (grief), Piercing (pierce).
+- Lore: "The Pork King's scepter of office. It is a ham. He knighted a hundred pigs with it. They all oinked."
+- ID: 
+
+### Pip's Grin — mythic · Sword · hand · fire
+- Base stat: Bullet Speed +15% (fixed)
+- Traits: Ignite (fireB), Swift (swift), Heavy (heavy), Quick (quick), Precise (precise)
+- Roll ranges (per drop): Ignite: 60–70 frames; Swift: 23–28%; Heavy: 30–35%; Quick: 23–28%; Precise: 25–30%
+- What it does: No signature spell in code. Its power is its base stat and traits. Traits: Ignite (fireB), Swift (swift), Heavy (heavy), Quick (quick), Precise (precise).
+- Lore: "He was smiling when he lied. He's smiling now. Count the teeth. Then count your friends."
+- ID: 
+
+### Worldsplitter — mythic · Sword · hand · physical
+- Base stat: Bullet Speed +15% (fixed)
+- Traits: Ironclad (iron), Swift (swift), Split Shot (splitshot), Heavy (heavy), Piercing (pierce)
+- Roll ranges (per drop): Ironclad: 23–28%; Swift: 23–28%; Split Shot: +1 (fixed); Heavy: 30–35%; Piercing: +1 (fixed)
+- Effect: effect key `shockwave`
+- What it does: SHOCKWAVE (item effect). On kill (non-boss): the kill explodes in a small shockwave (40px, 1 dmg, element of the firing weapon). Traits: Ironclad (iron), Swift (swift), Split Shot (splitshot), Heavy (heavy), Piercing (pierce).
+- Lore: "The Banana Queen split the sky with it once, showing off. The sky never forgave her. Neither did the ground."
+- ID: 
+
+### Betrayer's Flame — mythic · Wand · hand · fire
+- Base stat: AoE Size +15% (fixed)
+- Traits: Ember (fireA), Heavy (heavy), Precise (precise), Haste (haste), Quick (quick)
+- Roll ranges (per drop): Ember: 60–70 frames; Heavy: 30–35%; Precise: 25–30%; Haste: 30–35%; Quick: 23–28%
+- Effect: effect key `betrayerflame` · pattern homing · cooldown 600f / 10s
+- What it does: BETRAYER'S FLAME (homing projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Heavy (heavy), Precise (precise), Haste (haste), Quick (quick).
+- Lore: "Pip lit the fire. Pop blamed you. The fire's still burning. So is the lie."
+- ID: 
+
+### Starfall Wand — mythic · Wand · hand · physical
+- Base stat: AoE Size +15%; Homing +10% (fixed)
+- Traits: Precise (precise), Fleet (fleet), Swift (swift), Seeking (seek), Haste (haste)
+- Roll ranges (per drop): Precise: 25–30%; Fleet: 23–28%; Swift: 23–28%; Seeking: 35–40%; Haste: 30–35%
+- Effect: effect key `starrain` · pattern rain x3 · cooldown 900f / 15s
+- What it does: STAR RAIN (rain of 3, physical element, auto-casts every 15s). Traits: Precise (precise), Fleet (fleet), Swift (swift), Seeking (seek), Haste (haste).
+- Lore: "Starweaver wove it from a dying star's last light. It falls every night. It never lands."
+- ID: 
+
+### Stormcaller Wand — mythic · Wand · hand · lightning
+- Base stat: AoE Size +15%; Homing +10% (fixed)
+- Traits: Heavy (heavy), Voltaic (shock), Haste (haste), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Heavy: 30–35%; Voltaic: Presence (mechanic on); Haste: 30–35%; Quick: 23–28%; Swift: 23–28%
+- Effect: effect key `stormcall`
+- What it does: STORMCALL (item effect). Periodic: storm/lightning strikes on nearby enemies while equipped. Traits: Heavy (heavy), Voltaic (shock), Haste (haste), Quick (quick), Swift (swift).
+- Lore: "The Conductor's spare baton. He only ever needed one. It pointed at a storm once. The storm apologized."
+- ID: 
+
+## Set items (39)
+
+### Aegis Pendant — set · Charm (neck) · neck · physical
+- Set: aegis
+- Base stat: Max HP +2 (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Magic Find (lucky), Fleet (fleet), Seeking (seek)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Magic Find: 35–55 MF points; Fleet: 23–28%; Seeking: 35–40%
+- Effect: effect key `aegisbolt` · pattern single · cooldown 600f / 10s
+- What it does: AEGIS BOLT (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Magic Find (lucky), Fleet (fleet), Seeking (seek).
+- Lore: "The wardens wore them for luck. Luck ran out first."
+- ID: 
+
+### Crown Jewel — set · Charm (neck) · neck · physical
+- Set: crown
+- Base stat: Max HP +3 (fixed)
+- Traits: Sturdy (sturdy), Magic Find (lucky), Treasure (greedy), Ironclad (iron), Seeking (seek)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Magic Find: 35–55 MF points; Treasure: 30–50 MF points; Ironclad: 23–28%; Seeking: 35–40%
+- Effect: effect key `jewelshot` · pattern single · cooldown 600f / 10s
+- What it does: JEWEL SHOT (single projectile, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Magic Find (lucky), Treasure (greedy), Ironclad (iron), Seeking (seek).
+- Lore: "From the Banana Queen's crown. She never noticed it missing."
+- ID: 
+
+### Deadeye Pendant — set · Charm (neck) · neck · physical
+- Set: deadeye
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Seeking (seek), Magic Find (lucky), Ironclad (iron), Fleet (fleet)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Seeking: 35–40%; Magic Find: 35–55 MF points; Ironclad: 23–28%; Fleet: 23–28%
+- Effect: effect key `deadeyemark` · pattern homing · cooldown 600f / 10s
+- What it does: DEADEYE MARK (homing projectile, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Seeking (seek), Magic Find (lucky), Ironclad (iron), Fleet (fleet).
+- Lore: "Warden Imogen's lens. She saw the Rot coming."
+- ID: 
+
+### Dragon Pendant — set · Charm (neck) · neck · physical
+- Set: dragonlance
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Fleet (fleet), Treasure (greedy)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 23–28%; Magic Find: 35–55 MF points; Fleet: 23–28%; Treasure: 30–50 MF points
+- Effect: effect key `dragonbreath` · pattern fan x3 · cooldown 600f / 10s
+- What it does: DRAGON BREATH (fan of 3, fire element, auto-casts every 10s). Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Fleet (fleet), Treasure (greedy).
+- Lore: "A trophy tooth. The dragon disagrees about the word trophy."
+- ID: 
+
+### Ember Pendant — set · Charm (neck) · neck · physical
+- Set: sunfire
+- Base stat: Max HP +2 (fixed)
+- Traits: Ember (fireA), Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Seeking (seek)
+- Roll ranges (per drop): Ember: 60–70 frames; Sturdy: +1 (fixed); Treasure: 30–50 MF points; Ironclad: 23–28%; Seeking: 35–40%
+- Effect: effect key `emberpendant` · pattern single · cooldown 600f / 10s
+- What it does: EMBER SHOT (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Sturdy (sturdy), Treasure (greedy), Ironclad (iron), Seeking (seek).
+- Lore: "The last ember of the first fire she ever lit."
+- ID: 
+
+### Moonstone Collar — set · Charm (neck) · neck · physical
+- Set: moonfang
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Quick (quick), Fleet (fleet)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Ironclad: 23–28%; Magic Find: 35–55 MF points; Quick: 23–28%; Fleet: 23–28%
+- Effect: effect key `wolfpack` · pattern wolves x3 · cooldown 900f / 15s
+- What it does: WOLFPACK (summons 3 wolves, physical element, auto-casts every 15s). Traits: Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Quick (quick), Fleet (fleet).
+- Lore: "The first tame wolf's collar. It chose the wardens."
+- ID: 
+
+### Star Pendant — set · Charm (neck) · neck · physical
+- Set: starweaver
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Seeking (seek), Magic Find (lucky), Ironclad (iron), Treasure (greedy)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Seeking: 35–40%; Magic Find: 35–55 MF points; Ironclad: 23–28%; Treasure: 30–50 MF points
+- Effect: effect key `starfall` · pattern ring · cooldown 900f / 15s
+- What it does: STARFALL (ring of projectiles, physical element, auto-casts every 15s). Traits: Sturdy (sturdy), Seeking (seek), Magic Find (lucky), Ironclad (iron), Treasure (greedy).
+- Lore: "A star, worn close. She gave it to the ninth warden."
+- ID: 
+
+### Storm Pendant — set · Charm (neck) · neck · physical
+- Set: stormcaller
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Heavy (heavy), Magic Find (lucky), Ironclad (iron), Seeking (seek)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Heavy: 30–35%; Magic Find: 35–55 MF points; Ironclad: 23–28%; Seeking: 35–40%
+- Effect: effect key `stormcall2` · pattern homing · cooldown 600f / 10s
+- What it does: STORM CALL (homing projectile, lightning element, auto-casts every 10s). Traits: Sturdy (sturdy), Heavy (heavy), Magic Find (lucky), Ironclad (iron), Seeking (seek).
+- Lore: "Thunder, bottled by Warden Maren. She liked the noise."
+- ID: 
+
+### Swarmheart — set · Charm (neck) · neck · physical
+- Set: venom
+- Base stat: Max HP +2 (fixed)
+- Traits: Vampiric (vamp), Sturdy (sturdy), Toxic (venom), Fleet (fleet), Ironclad (iron)
+- Roll ranges (per drop): Vampiric: 25–30%; Sturdy: +1 (fixed); Toxic: Presence (mechanic on); Fleet: 23–28%; Ironclad: 23–28%
+- Effect: effect key `swarmshot` · pattern fan x5 · cooldown 600f / 10s
+- What it does: SWARM SHOT (fan of 5, physical element, auto-casts every 10s). Traits: Vampiric (vamp), Sturdy (sturdy), Toxic (venom), Fleet (fleet), Ironclad (iron).
+- Lore: "The hive's heart. It beats for the queen alone."
+- ID: 
+
+### Tempest Heart — set · Charm (neck) · neck · physical
+- Set: tempest
+- Base stat: Max HP +2 (fixed)
+- Traits: Haste (haste), Sturdy (sturdy), Magic Find (lucky), Ironclad (iron), Voltaic (shock)
+- Roll ranges (per drop): Haste: 30–35%; Sturdy: +1 (fixed); Magic Find: 35–55 MF points; Ironclad: 23–28%; Voltaic: Presence (mechanic on)
+- Effect: effect key `heartshock` · pattern fan x3 · cooldown 600f / 10s
+- What it does: HEART SHOCK (fan of 3, lightning element, auto-casts every 10s). Traits: Haste (haste), Sturdy (sturdy), Magic Find (lucky), Ironclad (iron), Voltaic (shock).
+- Lore: "The tempo of the Hole itself. It never changes."
+- ID: 
+
+### Thunder Pendant — set · Charm (neck) · neck · physical
+- Set: thunderbolt
+- Base stat: Max HP +2 (fixed)
+- Traits: Sturdy (sturdy), Swift (swift), Magic Find (lucky), Ironclad (iron), Seeking (seek)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Swift: 23–28%; Magic Find: 35–55 MF points; Ironclad: 23–28%; Seeking: 35–40%
+- Effect: effect key `thundercall` · pattern homing · cooldown 600f / 10s
+- What it does: THUNDER CALL (homing projectile, lightning element, auto-casts every 10s). Traits: Sturdy (sturdy), Swift (swift), Magic Find (lucky), Ironclad (iron), Seeking (seek).
+- Lore: "A spark from the first lightning to hit the Hole."
+- ID: 
+
+### Voidheart — set · Charm (neck) · neck · physical
+- Set: void
+- Base stat: Max HP +2 (fixed)
+- Traits: Vampiric (vamp), Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Null (voidt)
+- Roll ranges (per drop): Vampiric: 25–30%; Sturdy: +1 (fixed); Ironclad: 23–28%; Magic Find: 35–55 MF points; Null: Presence (mechanic on)
+- Effect: effect key `voidpulse` · pattern ring · cooldown 600f / 10s
+- What it does: VOID PULSE (ring of projectiles, void element, auto-casts every 10s). Traits: Vampiric (vamp), Sturdy (sturdy), Ironclad (iron), Magic Find (lucky), Null (voidt).
+- Lore: "The Jester's heart. It beats once per void. Nobody laughs."
+- ID: 
+
+### Winter's Heart — set · Charm (neck) · neck · ice
+- Set: frostbound
+- Base stat: Max HP +2 (fixed)
+- Traits: Brittle (frostA), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky), Ironclad (iron)
+- Roll ranges (per drop): Brittle: 60–70 frames; Sturdy: +1 (fixed); Fleet: 23–28%; Magic Find: 35–55 MF points; Ironclad: 23–28%
+- Effect: effect key `winterbolt` · pattern single · cooldown 600f / 10s
+- What it does: WINTER BOLT (single projectile, ice element, auto-casts every 10s). Traits: Brittle (frostA), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky), Ironclad (iron).
+- Lore: "The blizzard that buried the east door. Still beating."
+- ID: 
+
+### Deadeye — set · Crossbow · hand · physical
+- Set: deadeye
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Quick (quick), Swift (swift), Seeking (seek), Heavy (heavy), Piercing (pierce)
+- Roll ranges (per drop): Quick: 23–28%; Swift: 23–28%; Seeking: 35–40%; Heavy: 30–35%; Piercing: +1 (fixed)
+- Effect: effect key `deadeye2` · pattern piercing · cooldown 600f / 10s
+- What it does: DEADEYE SHOT (piercing projectile, physical element, auto-casts every 10s). Traits: Quick (quick), Swift (swift), Seeking (seek), Heavy (heavy), Piercing (pierce).
+- Lore: "The eye that never blinks. It watched the gate for a century."
+- ID: 
+
+### Fang of the Moon — set · Dagger · hand · physical
+- Set: moonfang
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Swift (swift), Fleet (fleet), Vampiric (vamp), Precise (precise), Piercing (pierce)
+- Roll ranges (per drop): Swift: 23–28%; Fleet: 23–28%; Vampiric: 25–30%; Precise: 25–30%; Piercing: +1 (fixed)
+- Effect: effect key `moonfang` · pattern piercing · cooldown 600f / 10s
+- What it does: MOON FANG (piercing projectile, physical element, auto-casts every 10s). Traits: Swift (swift), Fleet (fleet), Vampiric (vamp), Precise (precise), Piercing (pierce).
+- Lore: "Moonhowl's fang. The pack follows the white one."
+- ID: 
+
+### Venomfang — set · Dagger · hand · physical
+- Set: venom
+- Base stat: Fire Rate +10% (fixed)
+- Traits: Quick (quick), Precise (precise), Vampiric (vamp), Toxic (venom), Piercing (pierce)
+- Roll ranges (per drop): Quick: 23–28%; Precise: 25–30%; Vampiric: 25–30%; Toxic: Presence (mechanic on); Piercing: +1 (fixed)
+- Effect: effect key `venomsting` · pattern homing · cooldown 600f / 10s
+- What it does: VENOM STING (homing projectile, physical element, auto-casts every 10s). Traits: Quick (quick), Precise (precise), Vampiric (vamp), Toxic (venom), Piercing (pierce).
+- Lore: "Queen Vespa's spare fang. She has more. She always has more."
+- ID: 
+
+### Thunderbolt — set · Javelin · hand · physical
+- Set: thunderbolt
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Swift (swift), Fleet (fleet), Haste (haste), Quick (quick), Piercing (pierce)
+- Roll ranges (per drop): Swift: 23–28%; Fleet: 23–28%; Haste: 30–35%; Quick: 23–28%; Piercing: +1 (fixed)
+- Effect: effect key `thunderbolt2` · pattern single · cooldown 600f / 10s
+- What it does: THUNDERBOLT (single projectile, lightning element, auto-casts every 10s). Traits: Swift (swift), Fleet (fleet), Haste (haste), Quick (quick), Piercing (pierce).
+- Lore: "Faster than the storm it summons."
+- ID: 
+
+### Aegis Shield — set · Shield · hand · physical
+- Set: aegis
+- Base stat: Armor +15% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky), Seeking (seek)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Fleet: 23–28%; Magic Find: 35–55 MF points; Seeking: 35–40%
+- Effect: effect key `aegisshot` · pattern single · cooldown 600f / 10s
+- What it does: AEGIS SHOT (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky), Seeking (seek).
+- Lore: "The shield that never broke. Its bearer did."
+- ID: 
+
+### Ashen Aegis — set · Shield · hand · physical
+- Set: sunfire
+- Base stat: Armor +10% (fixed)
+- Traits: Ember (fireA), Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Ember: 60–70 frames; Ironclad: 23–28%; Sturdy: +1 (fixed); Fleet: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `ashblast` · pattern single · cooldown 600f / 10s
+- What it does: ASH BLAST (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky).
+- Lore: "Ash that refused to fall. Like her."
+- ID: 
+
+### Crown Shield — set · Shield · hand · physical
+- Set: crown
+- Base stat: Armor +10% (fixed)
+- Traits: Sturdy (sturdy), Magic Find (lucky), Treasure (greedy), Ironclad (iron), Fleet (fleet)
+- Roll ranges (per drop): Sturdy: +1 (fixed); Magic Find: 35–55 MF points; Treasure: 30–50 MF points; Ironclad: 23–28%; Fleet: 23–28%
+- Effect: effect key `crownshot` · pattern single · cooldown 600f / 10s
+- What it does: CROWN SHOT (single projectile, physical element, auto-casts every 10s). Traits: Sturdy (sturdy), Magic Find (lucky), Treasure (greedy), Ironclad (iron), Fleet (fleet).
+- Lore: "The royal guard's shield. It guarded nothing but dessert."
+- ID: 
+
+### Deadeye Shield — set · Shield · hand · physical
+- Set: deadeye
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Seeking (seek), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Seeking: 35–40%; Fleet: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `deadeyebolt` · pattern single · cooldown 600f / 10s
+- What it does: DEADEYE BOLT (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Seeking (seek), Fleet (fleet), Magic Find (lucky).
+- Lore: "The third warden's crosshair. He never missed."
+- ID: 
+
+### Dragon Shield — set · Shield · hand · physical
+- Set: dragonlance
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Quick (quick), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Fleet: 23–28%; Quick: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `dragonshot` · pattern single · cooldown 600f / 10s
+- What it does: DRAGON SHOT (single projectile, fire element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Quick (quick), Magic Find (lucky).
+- Lore: "Its scales. It gave them willingly. That's the sad part."
+- ID: 
+
+### Glacial Aegis — set · Shield · hand · physical
+- Set: frostbound
+- Base stat: Armor +10% (fixed)
+- Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Glacial: 60–70 frames; Ironclad: 23–28%; Sturdy: +1 (fixed); Fleet: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `glacialshot` · pattern single · cooldown 600f / 10s
+- What it does: GLACIAL SHOT (single projectile, ice element, auto-casts every 10s). Traits: Glacial (frostB), Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Magic Find (lucky).
+- Lore: "The winter the wardens hid behind. It held."
+- ID: 
+
+### Pelt of Night — set · Shield · hand · physical
+- Set: moonfang
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Vampiric (vamp), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Brittle: 60–70 frames; Vampiric: 25–30%; Fleet: 23–28%
+- Effect: effect key `peltshot` · pattern single · cooldown 600f / 10s
+- What it does: PELT SHOT (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Brittle (frostA), Vampiric (vamp), Fleet (fleet).
+- Lore: "The pack-mother's pelt. She died facing the gate."
+- ID: 
+
+### Star Shield — set · Shield · hand · physical
+- Set: starweaver
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Seeking (seek), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Seeking: 35–40%; Fleet: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `starshot` · pattern single · cooldown 600f / 10s
+- What it does: STAR SHOT (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Seeking (seek), Fleet (fleet), Magic Find (lucky).
+- Lore: "Starlight, captured. It dimmed the day she fell."
+- ID: 
+
+### Storm Shield — set · Shield · hand · physical
+- Set: stormcaller
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Heavy (heavy), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Heavy: 30–35%; Fleet: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `stormshot2` · pattern fan x3 · cooldown 600f / 10s
+- What it does: STORM SHOT (fan of 3, lightning element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Heavy (heavy), Fleet (fleet), Magic Find (lucky).
+- Lore: "Struck by lightning. It said thank you."
+- ID: 
+
+### Swarm Carapace — set · Shield · hand · physical
+- Set: venom
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Toxic (venom), Vampiric (vamp), Sturdy (sturdy), Fleet (fleet)
+- Roll ranges (per drop): Ironclad: 23–28%; Toxic: Presence (mechanic on); Vampiric: 25–30%; Sturdy: +1 (fixed); Fleet: 23–28%
+- Effect: effect key `carapaceshot` · pattern single · cooldown 600f / 10s
+- What it does: CARAPACE SHOT (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Toxic (venom), Vampiric (vamp), Sturdy (sturdy), Fleet (fleet).
+- Lore: "Woven from a thousand wings. Each one carried a message."
+- ID: 
+
+### Tempest Aegis — set · Shield · hand · physical
+- Set: tempest
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Haste (haste), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Haste: 30–35%; Fleet: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `stormshot` · pattern single · cooldown 600f / 10s
+- What it does: STORM SHOT (single projectile, lightning element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Haste (haste), Fleet (fleet), Magic Find (lucky).
+- Lore: "The rest between movements. Silence, armored."
+- ID: 
+
+### Thunder Shield — set · Shield · hand · physical
+- Set: thunderbolt
+- Base stat: Armor +10% (fixed)
+- Traits: Ironclad (iron), Sturdy (sturdy), Swift (swift), Fleet (fleet), Magic Find (lucky)
+- Roll ranges (per drop): Ironclad: 23–28%; Sturdy: +1 (fixed); Swift: 23–28%; Fleet: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `thundershot` · pattern fan x3 · cooldown 600f / 10s
+- What it does: THUNDER SHOT (fan of 3, lightning element, auto-casts every 10s). Traits: Ironclad (iron), Sturdy (sturdy), Swift (swift), Fleet (fleet), Magic Find (lucky).
+- Lore: "It rings when struck. The wardens used it as an alarm."
+- ID: 
+
+### Void Aegis — set · Shield · hand · physical
+- Set: void
+- Base stat: Armor +10% (fixed)
+- Traits: Vampiric (vamp), Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Seeking (seek)
+- Roll ranges (per drop): Vampiric: 25–30%; Ironclad: 23–28%; Sturdy: +1 (fixed); Fleet: 23–28%; Seeking: 35–40%
+- Effect: effect key `voidshot` · pattern single · cooldown 600f / 10s
+- What it does: VOID SHOT (single projectile, void element, auto-casts every 10s). Traits: Vampiric (vamp), Ironclad (iron), Sturdy (sturdy), Fleet (fleet), Seeking (seek).
+- Lore: "It hungers, quietly. Like an audience."
+- ID: 
+
+### Dragon Lance — set · Spear · hand · physical
+- Set: dragonlance
+- Base stat: Pierce +1 (fixed)
+- Traits: Magic Find (lucky), Swift (swift), Piercing (pierce), Heavy (heavy), Treasure (greedy)
+- Roll ranges (per drop): Magic Find: 35–55 MF points; Swift: 23–28%; Piercing: +1 (fixed); Heavy: 30–35%; Treasure: 30–50 MF points
+- Effect: effect key `dragonlance` · pattern piercing · cooldown 600f / 10s
+- What it does: DRAGON LANCE (piercing projectile, fire element, auto-casts every 10s). Traits: Magic Find (lucky), Swift (swift), Piercing (pierce), Heavy (heavy), Treasure (greedy).
+- Lore: "The last dragon's tooth, made into a lance."
+- ID: 
+
+### Storm Staff — set · Staff · hand · physical
+- Set: stormcaller
+- Base stat: AoE Size +10% (fixed)
+- Traits: Heavy (heavy), Seeking (seek), Haste (haste), Quick (quick), Swift (swift)
+- Roll ranges (per drop): Heavy: 30–35%; Seeking: 35–40%; Haste: 30–35%; Quick: 23–28%; Swift: 23–28%
+- Effect: effect key `stormblast` · pattern single · cooldown 600f / 10s
+- What it does: STORM BLAST (single projectile, lightning element, auto-casts every 10s). Traits: Heavy (heavy), Seeking (seek), Haste (haste), Quick (quick), Swift (swift).
+- Lore: "The storm's own walking stick. It walks alone now."
+- ID: 
+
+### Aegis Blade — set · Sword · hand · physical
+- Set: aegis
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ironclad (iron), Fleet (fleet), Swift (swift), Sturdy (sturdy), Piercing (pierce)
+- Roll ranges (per drop): Ironclad: 23–28%; Fleet: 23–28%; Swift: 23–28%; Sturdy: +1 (fixed); Piercing: +1 (fixed)
+- Effect: effect key `aegisslash` · pattern single · cooldown 600f / 10s
+- What it does: AEGIS SLASH (single projectile, physical element, auto-casts every 10s). Traits: Ironclad (iron), Fleet (fleet), Swift (swift), Sturdy (sturdy), Piercing (pierce).
+- Lore: "Forged from shield-metal. Defense, given an edge."
+- ID: 
+
+### Cinder Blade — set · Sword · hand · physical
+- Set: sunfire
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Ember (fireA), Swift (swift), Quick (quick), Heavy (heavy), Ignite (fireB)
+- Roll ranges (per drop): Ember: 60–70 frames; Swift: 23–28%; Quick: 23–28%; Heavy: 30–35%; Ignite: 60–70 frames
+- Effect: effect key `cinderslash` · pattern single · cooldown 600f / 10s
+- What it does: CINDER SLASH (single projectile, fire element, auto-casts every 10s). Traits: Ember (fireA), Swift (swift), Quick (quick), Heavy (heavy), Ignite (fireB).
+- Lore: "Quenched in Lina Reverse's tears. She cried forward."
+- ID: 
+
+### Crown Blade — set · Sword · hand · physical
+- Set: crown
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Magic Find (lucky), Ironclad (iron), Treasure (greedy), Swift (swift), Piercing (pierce)
+- Roll ranges (per drop): Magic Find: 35–55 MF points; Ironclad: 23–28%; Treasure: 30–50 MF points; Swift: 23–28%; Piercing: +1 (fixed)
+- Effect: effect key `crownslash` · pattern single · cooldown 600f / 10s
+- What it does: CROWN SLASH (single projectile, physical element, auto-casts every 10s). Traits: Magic Find (lucky), Ironclad (iron), Treasure (greedy), Swift (swift), Piercing (pierce).
+- Lore: "A blade fit for a king. The queen used it to cut cake."
+- ID: 
+
+### Frostbound Blade — set · Sword · hand · physical
+- Set: frostbound
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Glacial (frostB), Swift (swift), Ironclad (iron), Quickening (cdr), Piercing (pierce)
+- Roll ranges (per drop): Glacial: 60–70 frames; Swift: 23–28%; Ironclad: 23–28%; Quickening: 20–25%; Piercing: +1 (fixed)
+- Effect: effect key `frostslash` · pattern single · cooldown 600f / 10s
+- What it does: FROST SLASH (single projectile, ice element, auto-casts every 10s). Traits: Glacial (frostB), Swift (swift), Ironclad (iron), Quickening (cdr), Piercing (pierce).
+- Lore: "Frostbite's apology. It never melts."
+- ID: 
+
+### Tempest Blade — set · Sword · hand · physical
+- Set: tempest
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Swift (swift), Fleet (fleet), Haste (haste), Quick (quick), Voltaic (shock)
+- Roll ranges (per drop): Swift: 23–28%; Fleet: 23–28%; Haste: 30–35%; Quick: 23–28%; Voltaic: Presence (mechanic on)
+- Effect: effect key `tempestslash` · pattern single · cooldown 600f / 10s
+- What it does: TEMPEST SLASH (single projectile, lightning element, auto-casts every 10s). Traits: Swift (swift), Fleet (fleet), Haste (haste), Quick (quick), Voltaic (shock).
+- Lore: "The Conductor's downbeat. Every storm starts here."
+- ID: 
+
+### Void Blade — set · Sword · hand · physical
+- Set: void
+- Base stat: Bullet Speed +10% (fixed)
+- Traits: Vampiric (vamp), Fleet (fleet), Null (voidt), Quick (quick), Piercing (pierce)
+- Roll ranges (per drop): Vampiric: 25–30%; Fleet: 23–28%; Null: Presence (mechanic on); Quick: 23–28%; Piercing: +1 (fixed)
+- Effect: effect key `voidslash` · pattern single · cooldown 600f / 10s
+- What it does: VOID SLASH (single projectile, void element, auto-casts every 10s). Traits: Vampiric (vamp), Fleet (fleet), Null (voidt), Quick (quick), Piercing (pierce).
+- Lore: "The Jester's punchline. You won't get it."
+- ID: 
+
+### Star Wand — set · Wand · hand · physical
+- Set: starweaver
+- Base stat: Homing +10% (fixed)
+- Traits: Seeking (seek), Swift (swift), Haste (haste), Quick (quick), Magic Find (lucky)
+- Roll ranges (per drop): Seeking: 35–40%; Swift: 23–28%; Haste: 30–35%; Quick: 23–28%; Magic Find: 35–55 MF points
+- Effect: effect key `starbolt` · pattern single · cooldown 600f / 10s
+- What it does: STAR BOLT (single projectile, physical element, auto-casts every 10s). Traits: Seeking (seek), Swift (swift), Haste (haste), Quick (quick), Magic Find (lucky).
+- Lore: "Starweaver's own wand. It hums with starlight."
+- ID: 

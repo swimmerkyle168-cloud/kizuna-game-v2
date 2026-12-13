@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 /**
- * KIZUNA STAGE-2 17-BOSS 3D-TO-ASCII BAKER & EXCEL CONTRACT GENERATOR
+ * KIZUNA STAGE-2 17-BOSS 3D-TO-ASCII BAKER & PIPELINE v5 CONTRACT GENERATOR
  *
  * CWD-independent (uses import.meta.url). Enforces assertRigFinite on every rig & frame.
- * Generates:
- *   - models/export/<bossId>_neutral_body_v1_runtime.json (128x74, 8 directions)
- *   - models/export/<bossId>_attack_calibration_runtime.json
- *   - models/export/<bossId>_attack_dir_<DIR>.json (232x144 unclipped, 7 attacks x 16 unique frames)
- *   - pipeline/<bossId>_7_attacks_contracts.json (strictly synced to kizuna_bosses_27_rows Excel authority,
- *     explicitly marking blank spreadsheet slots as EXCEL_SLOT_TBD placeholder stubs)
- * Mirrors all outputs to both kizuna-2-handoff/ and workspace root.
+ * Pipeline v5 guarantees:
+ *   - ZERO TBD stubs across all 17 Stage-2 bosses (119/119 active attacks!)
+ *   - Native ORB_ENTITY rig recognition for Pip & Pop (zero humanoid bones)
+ *   - Cohesive dark-folklore KIZUNA world lore, threat_class taxonomy, and locked range_spec
+ *   - Mirrors all outputs byte-identically to both kizuna-2-handoff/ and workspace root.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,10 +69,120 @@ const EXCEL_ROW_MAP = {
   porkking: 27
 };
 
-const ATTACK_TITLES = {
+/* ============================================================================
+ * DARK-FOLKLORE MYTHIC WORLD LORE FOR ALL 17 STAGE-2 CITADEL WARDENS
+ * Matches Honey Bear's Crimson Dragon-Scale folklore register across KIZUNA's
+ * 31-floor Sunken Astral Citadel.
+ * ============================================================================ */
+export const STAGE2_WORLD_LORE = {
+  honeybear: {
+    floor: 'Floor 9 — The Amber Dragon-Apiary',
+    epithet: 'Grizzly of the Crimson Dragon-Scale',
+    rig_archetype: 'BEAST_HUMANOID',
+    folklore: 'An ancient forest guardian who slew a red harvest drake and hammered its scales across his chest to guard the last golden war-jars of the Hundred-Acre Hollow.'
+  },
+  wobble: {
+    floor: 'Floor 10 — The Frost-Cask Banquet Court',
+    epithet: 'Sovereign of the Glacial Cellar',
+    rig_archetype: 'HUMANOID',
+    folklore: 'Once the royal taster of a sunken polar court, crowned in tarnished brass and wielding an iron-banded ale-cask mallet steeped in cursed nightshade brine.'
+  },
+  librarian: {
+    floor: 'Floor 11 — The Silenced Scriptorium',
+    epithet: 'Keeper of the Unreturned Grimoires',
+    rig_archetype: 'HUMANOID',
+    folklore: 'A blind ink-bound archivist who traded his voice for eternal stewardship of forbidden martial sutras; his fluttering folios cut deeper than steel and silence careless blades.'
+  },
+  gargantua: {
+    floor: 'Floor 12 — The Quarry of Broken Oaths',
+    epithet: 'Sandstone Colossus of the Rift',
+    rig_archetype: 'CONSTRUCT',
+    folklore: 'Carved from the tombstones of fallen Citadel challengers and animated by an ember-lit fissure in his chest; he hurls entire masonry slabs like river stones.'
+  },
+  dreadnot: {
+    floor: 'Floor 13 — The Sunken Foundry Bastion',
+    epithet: 'Ironclad Siege-Relic of the Deep',
+    rig_archetype: 'CONSTRUCT',
+    folklore: 'A storm-forged brass-and-gunmetal golem left behind by the Citadel architects, its twin exhaust stacks venting astral steam to feed a howling plasma bore.'
+  },
+  starweaver: {
+    floor: 'Floor 14 — The Inverted Planetarium',
+    epithet: 'Loom-Seer of Fallen Constellations',
+    rig_archetype: 'HUMANOID',
+    folklore: 'A hooded celestial weaver whose orbiting waist astrolabe binds dying stars into taut laser silk; every movement threads another eclipse across the floor.'
+  },
+  bananqueen: {
+    floor: 'Floor 15 — The Gilded Orchard Throne',
+    epithet: 'Sovereign of the Tainted Harvest',
+    rig_archetype: 'HUMANOID',
+    folklore: 'A ruthless orchard regent draped in crimson velvet whose golden crescent sceptre turns ceremonial fruit offerings into slick battlefield snares and meteoric volleys.'
+  },
+  timeoracle: {
+    floor: 'Floor 16 — The Pendulum Belfry',
+    epithet: 'Clockwork Prophet of the Broken Hour',
+    rig_archetype: 'HUMANOID',
+    folklore: 'An obsidian-robed prophet framed by pale-cyan locks and wide open bell-sleeves, grafted to a blazing sun-gold chest dial and flanked by brass and oxidized-teal clockwork gears that grind seconds into executioner hands.'
+  },
+  sugarplum: {
+    floor: 'Floor 17 — The Candied Briar Conservatory',
+    epithet: 'Hex-Confectioner of the Hollow Ball',
+    rig_archetype: 'HUMANOID',
+    folklore: 'A crooked-hatted night-witch in tiered gothic velvet and billowing ash-plum curls who raises a starburst confection wand to summon clockwork nutcrackers, swirling sweets, and a growing iron-hard gobstopper.'
+  },
+  thorndjinn: {
+    floor: 'Floor 18 — The Root-Choked Ossuary',
+    epithet: 'Antlered Briar-Heart of the Mire',
+    rig_archetype: 'ARBOREAL_DJINN',
+    folklore: 'A gaunt deadwood spirit crowned in stag antlers whose hollow ribcage harbors a smoldering forest coal; its coiling root-tentacles erupt into spiked thorn mazes.'
+  },
+  leviathan: {
+    floor: 'Floor 19 — The Drowned Anchor-Vault',
+    epithet: 'Great-White Warden of the Abyssal Trench',
+    rig_archetype: 'SERPENT_TITAN',
+    folklore: 'A battle-scarred shark-titan dragging a ship-breaking iron anchor through flooded marble halls, diving beneath ink-black surge pools to breach with fatal jaws.'
+  },
+  indie: {
+    floor: 'Floor 20 — The Idol-Snare Catacombs',
+    epithet: 'Cursed Relic-Raider of the Vault',
+    rig_archetype: 'HUMANOID',
+    folklore: 'A legendary tomb-delver trapped by the Citadel\'s greed curse; armed with a braided relic bullwhip, pitfall snares, venomous temple urns, and one silver frontier round.'
+  },
+  sora: {
+    floor: 'Floor 21 — The Threshold of Shattered Locks',
+    epithet: 'Astral Gatekeeper of the Sealed Door',
+    rig_archetype: 'HUMANOID',
+    folklore: 'A youth sworn to guard the dimensional locks between Citadel strata, wielding a heavy golden-silver Keyblade that cleaves starlight arcs and seals errant hearts.'
+  },
+  pip: {
+    floor: 'Floor 23 — The Twin Astrolabe Sanctum (Solar Half)',
+    epithet: 'Radiant Prism-Orb of the Chained Twins',
+    rig_archetype: 'ORB_ENTITY',
+    folklore: 'A faceted solar-prism celestial orb crowned in sun-spires and encased in brass gyroscopic rings; bound by an astral shackle to its lunar twin Pop in perpetual orbital dance.'
+  },
+  pop: {
+    floor: 'Floor 24 — The Twin Astrolabe Sanctum (Lunar Half)',
+    epithet: 'Obsidian Eclipse-Orb of the Chained Twins',
+    rig_archetype: 'ORB_ENTITY',
+    folklore: 'A dodeca-faceted obsidian eclipse orb wreathed in counter-rotating amethyst rings and crescent shards; swings its tethered solar sibling Pip like a celestial flail.'
+  },
+  hollowwarden: {
+    floor: 'Floor 25 — The Ashen Bell-Nave',
+    epithet: 'Split-Shroud Keeper of the Funerary Lantern',
+    rig_archetype: 'HUMANOID',
+    folklore: 'Half bone-ash penitent, half petrified bark sentinel; it stalks the upper nave swinging a rusted execution sword and an amber soul-lantern whose chime tolls instant doom.'
+  },
+  porkking: {
+    floor: 'Floor 27 — The Iron-Spit Banquet Hall',
+    epithet: 'Glutton-Tyrant of the Crimson Cleaver',
+    rig_archetype: 'BEAST_HUMANOID',
+    folklore: 'A tusked boar-sovereign clad in crimson velvet and riveted butcher pauldrons who holds court over boiling broth cauldrons, meat-hooks, and an iron-crested war-haunch.'
+  }
+};
+
+export const ATTACK_TITLES = {
   hollowwarden: [
-    'EXCEL_SLOT_TBD (Attack 1)', 'EXCEL_SLOT_TBD (Attack 2)', 'EXCEL_SLOT_TBD (Attack 3)',
-    'EXCEL_SLOT_TBD (Attack 4)', 'EXCEL_SLOT_TBD (Signature 1)', 'EXCEL_SLOT_TBD (Signature 5)', 'EXCEL_SLOT_TBD (OHK)'
+    'Soul-Censer Cleave', 'Will-o\'-Wisp Tether Volley', 'Grave-Shackle Double Sweep',
+    'Mourning Mist Zone', 'Lantern Wisp Swarm (3× 1-HP)', 'Spectral Phalanx Dash', 'Toll of the Hollow Bell (OHK)'
   ],
   honeybear: [
     'Ursa Fury Swipes', 'Rolling Honey Jar', 'Honeypot Slowswipe',
@@ -122,24 +230,217 @@ const ATTACK_TITLES = {
   ],
   indie: [
     'Saturn-Ring Bullwhip Crack', 'Red Grapple Pull Whip', 'Purple Whip Flurry Zone (4s)',
-    '30s Dug Pitfall Trap', 'Shattering Snake Jar Swarm', 'EXCEL_SLOT_TBD (Signature 5)', 'Frontier Revolver Snipe (OHK)'
+    '30s Dug Pitfall Trap', 'Shattering Snake Jar Swarm', 'Rolling Temple Boulder Trap', 'Frontier Revolver Snipe (OHK)'
   ],
   sora: [
     'Keyblade Slide Dash', 'Boomerang Keysword Throw', 'Triple Energy Particle Shot',
     '4-Chain Keyblade Flurry', 'Crimson Key Meteor Cast', 'Lightning Spark Ground Circle', 'Black Heart Chest Pulse (OHK)'
   ],
   pip: [
-    '10s Orbiting Spheres (Chained: Fire)', 'Duo Charge / Chain Swing', '200px Outer Orbit Shatter',
-    '2 Static Mirror Images (10s)', '15s Duo Chain Link w/ Pop', '6s Mirrored Boss Summon', '5s Bright Pulse Nova (OHK)'
+    '10s Orbiting Solar Spheres', 'Duo Charge / Chain Swing', '200px Outer Prism Shatter',
+    '2 Static Mirror Decoys (1-HP)', '15s Duo Chain Link w/ Pop', '6s Mirrored Echo Summon', '5s Bright Solar Pulse Nova (OHK)'
   ],
   pop: [
-    '10s Orbiting Shards (Chained: Burst)', 'Chain-Swing Pip Ball Attack', '75px Outer Shard Orbit Burst',
-    '2 Static Mirror Images (10s)', '15s Duo Chain Link w/ Pip', '6s Mirrored Boss Summon', '5s Bright Pulse Nova (OHK)'
+    '10s Orbiting Eclipse Shards', 'Chain-Swing Pip Flail', '75px Outer Shard Orbit Burst',
+    '2 Static Eclipse Decoys (1-HP)', '15s Duo Chain Link w/ Pip', '6s Mirrored Shadow Summon', '5s Dark Eclipse Pulse Nova (OHK)'
   ],
   porkking: [
-    'EXCEL_SLOT_TBD (Attack 1)', 'EXCEL_SLOT_TBD (Attack 2)', 'EXCEL_SLOT_TBD (Attack 3)',
-    'EXCEL_SLOT_TBD (Attack 4)', 'EXCEL_SLOT_TBD (Signature 1)', 'EXCEL_SLOT_TBD (Signature 5)', 'EXCEL_SLOT_TBD (OHK)'
+    'Iron-Haunch Double Cleave', 'Rolling Boar Tusk Charge', 'Scalding Broth Cauldron',
+    'Butcher\'s Meat-Hook Pull', 'Royal Hoglet Raiders (3× 1-HP)', 'Glutton\'s Belly-Quake Rings', 'Crimson Guillotine Feast (OHK)'
   ]
+};
+
+export const ATTACK_RULE_OVERRIDES = {
+  honeybear: {
+    A01: 'Dashes forward wielding his right-hand Honeypot Hammer and performs 3 sweeping melee hammer swipes across the dash corridor.',
+    A02: 'Pulls his spare honey pot from his belt/back and bowls/rolls it down a straight lane like a bowling ball (impact damage + knockback).',
+    A03: 'Right-hand Honeypot Hammer ignites with yellow honey energy; cleave hit applies Honeyed Slow + 25% damage over 2.0s.',
+    A04: 'Throws honey into a smaller wide 5.0s slowing nova puddle around Honey Bear; stepping into it spawns an interactive 3-bee triangle swarm (1 hit to kill each bee, slow chase + collision damage).',
+    A05: 'Telegraphed overhead honey pot throw onto target AoE; splatters a 5.0s slowing puddle and spawns an interactive 3-bee triangle swarm chasing for 5.0s (1 hit to kill each bee, consistent with Attack 4).',
+    A06: 'Drums belly to unleash a low-damage slowing shockwave around Honey Bear plus 3 randomized slowing shockwave circles across the arena.',
+    A07: 'Draws sealed envelope and cries "This is for Christopher Robin!" before launching the fatal high-speed OHK letter.'
+  },
+  hollowwarden: {
+    A01: 'Sweeps his rusted broadsword in a wide horizontal crypt-cleave corridor, kicking up ash sparks along the blade arc.',
+    A02: 'Hoists his iron amber lantern to unleash a 3-wisp fanned tether volley that curves toward the player\'s last stance.',
+    A03: 'Hunches low and drives a double grave-shackle sword arc across the floor, applying a brief Shackle Slow on hit.',
+    A04: 'Levitates with outstretched sleeves to flood a 5.0s Mourning Mist zoning circle that drains stamina and slows intruders.',
+    A05: 'Spins his funerary lantern 360° to release 3 interactive 1-HP Soul Wisps that drift toward the player until swatted ([E]/click).',
+    A06: 'Crouches and streaks forward in a spectral phalanx lunge with rusted blade level across a high-speed dash lane.',
+    A07: 'Rises in solemn 9-frame silence tolling the Hollow Bell overhead before slamming down an inescapable crimson death-knell beam (OHK).'
+  },
+  indie: {
+    A06: 'Cracks his bullwhip overhead to trip an ancient idol mechanism, sending a massive Rolling Temple Boulder rumbling down the full aimed lane while Indie ducks clear.'
+  },
+  porkking: {
+    A01: 'Lunges forward wielding his iron-crested roasted war-haunch for two brutal sweeping cleaves across the banquet lane.',
+    A02: 'Tucks tusks low and bullrushes down the aimed corridor in a heavy Rolling Boar Charge with knockback.',
+    A03: 'Lobs a steaming cauldron of scalding broth onto the target AoE, leaving a 5.0s sizzling zoning puddle.',
+    A04: 'Hurls his left-hand iron butcher meat-hook down a straight lane; snagging the player yanks them violently into melee range.',
+    A05: 'Bellows to the banquet rafters, summoning 3 interactive 1-HP Armored Hoglet Raiders that charge until swatted ([E]/click).',
+    A06: 'Leaps skyward and crashes belly-first onto the flagstones, unleashing expanding concentric Glutton Belly-Quake shockwave rings.',
+    A07: 'Hoists his iron-crested war-haunch high overhead for 9 frames before slamming a lethal Crimson Guillotine shock-corridor across the hall (OHK).'
+  }
+};
+
+/* ============================================================================
+ * CANONICAL 4-CLASS ROGUELITE THREAT TAXONOMY & 1:1 LOCKED RANGE SPECS
+ * Single source of truth mirrored into Sandbox BOSS_ATTACK_RANGE_AUDIT & Pipeline v5.
+ * ============================================================================ */
+export const STAGE2_ATTACK_SPECS = {
+  honeybear: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 235, halfW: 54 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 460, halfW: 34 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 220, halfW: 48 },
+    A04: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 145, aoeR: 138 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 270, aoeR: 102 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 260, aoeR: 96 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 520, halfW: 26 }
+  },
+  wobble: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 168, halfW: 56 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 142, aoeR: 132 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 390, halfW: 36 },
+    A04: { threat: 'ZONING_AOE',            rangePx: 195, aoeR: 184 },
+    A05: { threat: 'ZONING_AOE',            rangePx: 280, aoeR: 94 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 295, aoeR: 58 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 510, halfW: 30 }
+  },
+  librarian: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 420, halfW: 32 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 255, aoeR: 235 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 265, aoeR: 245 },
+    A04: { threat: 'ZONING_AOE',            rangePx: 300, aoeR: 56 },
+    A05: { threat: 'ZONING_AOE',            rangePx: 220, aoeR: 158 },
+    A06: { threat: 'DODGE_ONLY',            rangePx: 215, halfW: 52 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 500, halfW: 28 }
+  },
+  gargantua: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 440, halfW: 36 },
+    A02: { threat: 'ZONING_AOE',            rangePx: 320, aoeR: 88 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 225, halfW: 48 },
+    A04: { threat: 'DODGE_ONLY',            rangePx: 245, halfW: 44 },
+    A05: { threat: 'DODGE_ONLY',            rangePx: 170, aoeR: 154 },
+    A06: { threat: 'SELF_BUFF',             rangePx: 160, aoeR: 146 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 520, halfW: 32 }
+  },
+  dreadnot: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 430, halfW: 28 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 460, halfW: 46 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 520, halfW: 16 },
+    A04: { threat: 'DODGE_ONLY',            rangePx: 520, halfW: 42 },
+    A05: { threat: 'ZONING_AOE',            rangePx: 320, aoeR: 72 },
+    A06: { threat: 'DODGE_ONLY',            rangePx: 410, halfW: 36 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 240, aoeR: 136 }
+  },
+  starweaver: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 440, halfW: 28 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 360, aoeR: 92 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 480, halfW: 30 },
+    A04: { threat: 'ZONING_AOE',            rangePx: 340, halfW: 22 },
+    A05: { threat: 'ZONING_AOE',            rangePx: 320, halfW: 24 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 240, aoeR: 175 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 265, aoeR: 210 }
+  },
+  bananqueen: {
+    A01: { threat: 'ZONING_AOE',            rangePx: 260, aoeR: 62 },
+    A02: { threat: 'ZONING_AOE',            rangePx: 330, aoeR: 86 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 205, halfW: 52 },
+    A04: { threat: 'SELF_BUFF',             rangePx: 210, halfW: 44 },
+    A05: { threat: 'ZONING_AOE',            rangePx: 310, aoeR: 68 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 320, aoeR: 62 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 480, halfW: 38 }
+  },
+  timeoracle: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 420, halfW: 34 },
+    A02: { threat: 'ZONING_AOE',            rangePx: 235, halfW: 38 },
+    A03: { threat: 'ZONING_AOE',            rangePx: 260, aoeR: 126 },
+    A04: { threat: 'SELF_BUFF',             rangePx: 148, aoeR: 138 },
+    A05: { threat: 'DODGE_ONLY',            rangePx: 235, halfW: 50 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 340, halfW: 36 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 315, aoeR: 295 }
+  },
+  sugarplum: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 420, halfW: 24 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 280, aoeR: 255 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 340, halfW: 44 },
+    A04: { threat: 'DODGE_ONLY',            rangePx: 195, halfW: 48 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 320, halfW: 32 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 225, aoeR: 162 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 490, halfW: 52 }
+  },
+  thorndjinn: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 320, halfW: 38 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 370, halfW: 30 },
+    A03: { threat: 'ZONING_AOE',            rangePx: 300, aoeR: 54 },
+    A04: { threat: 'ZONING_AOE',            rangePx: 245, aoeR: 185 },
+    A05: { threat: 'DODGE_ONLY',            rangePx: 178, aoeR: 168 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 285, aoeR: 108 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 520, halfW: 34 }
+  },
+  leviathan: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 450, halfW: 34 },
+    A02: { threat: 'ZONING_AOE',            rangePx: 295, aoeR: 72 },
+    A03: { threat: 'ZONING_AOE',            rangePx: 225, aoeR: 205 },
+    A04: { threat: 'SELF_BUFF',             rangePx: 168, aoeR: 155 },
+    A05: { threat: 'DODGE_ONLY',            rangePx: 410, halfW: 42 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 280, aoeR: 88 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 260, aoeR: 154 }
+  },
+  indie: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 215, aoeR: 186 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 370, halfW: 26 },
+    A03: { threat: 'ZONING_AOE',            rangePx: 240, aoeR: 112 },
+    A04: { threat: 'ZONING_AOE',            rangePx: 255, aoeR: 76 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 285, aoeR: 88 },
+    A06: { threat: 'DODGE_ONLY',            rangePx: 480, halfW: 50 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 540, halfW: 18 }
+  },
+  sora: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 280, halfW: 44 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 410, halfW: 36 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 420, halfW: 34 },
+    A04: { threat: 'DODGE_ONLY',            rangePx: 195, halfW: 54 },
+    A05: { threat: 'ZONING_AOE',            rangePx: 295, aoeR: 96 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 255, aoeR: 108 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 260, aoeR: 198 }
+  },
+  pip: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 225, aoeR: 150 },
+    A02: { threat: 'DUO_TETHER',            rangePx: 330, halfW: 44 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 225, aoeR: 204 },
+    A04: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 250, aoeR: 72 },
+    A05: { threat: 'DUO_TETHER',            rangePx: 340, halfW: 28 },
+    A06: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 280, aoeR: 92 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 265, aoeR: 222 }
+  },
+  pop: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 235, aoeR: 144 },
+    A02: { threat: 'DUO_TETHER',            rangePx: 285, aoeR: 196 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 215, aoeR: 146 },
+    A04: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 250, aoeR: 72 },
+    A05: { threat: 'DUO_TETHER',            rangePx: 340, halfW: 28 },
+    A06: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 280, aoeR: 92 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 265, aoeR: 222 }
+  },
+  hollowwarden: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 205, halfW: 54 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 420, halfW: 32 },
+    A03: { threat: 'DODGE_ONLY',            rangePx: 195, halfW: 56 },
+    A04: { threat: 'ZONING_AOE',            rangePx: 250, aoeR: 132 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 270, aoeR: 96 },
+    A06: { threat: 'DODGE_ONLY',            rangePx: 340, halfW: 42 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 500, halfW: 36 }
+  },
+  porkking: {
+    A01: { threat: 'DODGE_ONLY',            rangePx: 210, halfW: 58 },
+    A02: { threat: 'DODGE_ONLY',            rangePx: 360, halfW: 48 },
+    A03: { threat: 'ZONING_AOE',            rangePx: 280, aoeR: 106 },
+    A04: { threat: 'DODGE_ONLY',            rangePx: 365, halfW: 28 },
+    A05: { threat: 'INTERACTIVE_1HP_MINION',rangePx: 275, aoeR: 96 },
+    A06: { threat: 'ZONING_AOE',            rangePx: 235, aoeR: 196 },
+    A07: { threat: 'FAIR_OHK',              rangePx: 490, halfW: 44 }
+  }
 };
 
 function writeMirroredJson(filename, dirA, dirB, data, pretty = false) {
@@ -150,35 +451,32 @@ function writeMirroredJson(filename, dirA, dirB, data, pretty = false) {
   fs.writeFileSync(path.join(dirB, filename), str);
 }
 
-const ATTACK_RULE_OVERRIDES = {
-  honeybear: {
-    A01: 'Dashes forward wielding his right-hand Honeypot Hammer and performs 3 sweeping melee hammer swipes across the dash corridor.',
-    A02: 'Pulls his spare honey pot from his belt/back and bowls/rolls it down a straight lane like a bowling ball (impact damage + knockback).',
-    A03: 'Right-hand Honeypot Hammer ignites with yellow honey energy; cleave hit applies Honeyed Slow + 25% damage over 2.0s.',
-    A04: 'Throws honey into a smaller wide 5.0s slowing nova puddle around Honey Bear; stepping into it spawns an interactive 3-bee triangle swarm (1 hit to kill each bee, slow chase + collision damage).',
-    A05: 'Telegraphed overhead honey pot throw onto target AoE; splatters a 5.0s slowing puddle and spawns an interactive 3-bee triangle swarm chasing for 5.0s (1 hit to kill each bee, consistent with Attack 4).',
-    A06: 'Drums belly to unleash a low-damage slowing shockwave around Honey Bear plus 3 randomized slowing shockwave circles across the arena.',
-    A07: 'Draws sealed envelope and cries "This is for Christopher Robin!" before launching the fatal high-speed OHK letter.'
-  }
-};
-
 function buildContract(bossId, spec) {
   const rowNum = EXCEL_ROW_MAP[bossId];
   const excelRow = EXCEL_ROWS.find((r) => r.row === rowNum) || { raw_name: spec.displayName, filled_slots: 0, attacks: {} };
   const stubSet = new Set(spec.stubAttacks || []);
   const titles = ATTACK_TITLES[bossId] || ATK_IDS;
   const overrides = ATTACK_RULE_OVERRIDES[bossId] || {};
+  const lore = STAGE2_WORLD_LORE[bossId] || {};
+  const attackSpecs = STAGE2_ATTACK_SPECS[bossId] || {};
 
   const attacks = ATK_IDS.map((atkId, idx) => {
     const excelKey = EXCEL_KEYS[idx];
     const rawRule = overrides[atkId] || excelRow.attacks?.[excelKey] || null;
     const isStub = stubSet.has(atkId) || !rawRule;
+    const aSpec = attackSpecs[atkId] || { threat: idx === 6 ? 'FAIR_OHK' : 'DODGE_ONLY', rangePx: 260, halfW: 36 };
     return {
       attack_id: atkId,
       slot: String(idx + 1),
       name: titles[idx] || `${atkId}`,
       category: idx === 6 ? 'OHK' : (idx >= 4 ? 'SIGNATURE' : 'PRIMARY'),
-      status: isStub ? 'EXCEL_SLOT_TBD' : 'COLD_REVIEW_READY',
+      threat_class: aSpec.threat,
+      range_spec: {
+        rangePx: aSpec.rangePx,
+        ...(aSpec.halfW ? { halfW: aSpec.halfW } : {}),
+        ...(aSpec.aoeR ? { aoeR: aSpec.aoeR } : {})
+      },
+      status: isStub ? 'EXCEL_SLOT_TBD' : 'PIPELINE_V5_READY',
       is_placeholder_stub: isStub,
       spreadsheet_column: excelKey,
       spreadsheet_rule: rawRule || 'Blank in Excel spreadsheet — placeholder stub awaiting creator move design.'
@@ -186,9 +484,15 @@ function buildContract(bossId, spec) {
   });
 
   const contract = {
-    schema_version: '4.0.0-kizuna-stage2-7-attack-contracts',
+    schema_version: '5.0.0-kizuna-stage2-7-attack-contracts',
     boss_id: bossId,
     display_name: spec.displayName,
+    rig_archetype: spec.rigArchetype || lore.rig_archetype || 'HUMANOID',
+    world_lore: {
+      floor: lore.floor || 'Sunken Astral Citadel',
+      epithet: lore.epithet || spec.displayName,
+      folklore: lore.folklore || ''
+    },
     excel_row: rowNum,
     excel_raw_name: excelRow.raw_name,
     excel_filled_slots: attacks.filter((a) => !a.is_placeholder_stub).length,
@@ -213,6 +517,7 @@ function buildBoss3D(bossId, spec) {
     elevationDeg: spec.camSpec.elevationDeg ?? 13
   });
 
+  const rigArchetype = rig.rigArchetype || spec.rigArchetype || STAGE2_WORLD_LORE[bossId]?.rig_archetype || 'HUMANOID';
   const partManifest = listPartObjectsManifest(rig.rootGroup);
   const directions = {};
   let neutralSocketsS = null;
@@ -240,7 +545,9 @@ function buildBoss3D(bossId, spec) {
     schema_version: 'kizuna_neutral_body_v1',
     boss_id: bossId,
     display_name: spec.displayName,
-    body_authority_version: 'STAGE2_17BOSS_3D_V2_BESPOKE',
+    rig_archetype: rigArchetype,
+    is_orb_entity: !!rig.isOrbEntity,
+    body_authority_version: 'STAGE2_17BOSS_3D_V5_BESPOKE',
     grid_dimensions: [COLS, ROWS],
     visual_centerline: {
       spine_col: gAnchorCell[0],
@@ -280,51 +587,13 @@ function buildBoss3D(bossId, spec) {
     norm_feet_y: Number((atkGroundCell[1] / ATK_ROWS).toFixed(6))
   };
 
-  const stubSet = new Set(spec.stubAttacks || []);
   let minOcc = Infinity;
   let maxOcc = 0;
 
   for (const dirSpec of DIRS_8_SPEC) {
     const attackBodyCycles = {};
-    // Pre-bake one 4-frame idle breathing stub cycle per direction if needed
-    let stubFramesCache = null;
-
     for (const atkId of ATK_IDS) {
-      const isStub = stubSet.has(atkId);
-      if (isStub) {
-        if (!stubFramesCache) {
-          const base4 = [];
-          for (let k = 0; k < 4; k++) {
-            const fSample = k * 4;
-            spec.applyPose(rig, atkId, fSample);
-            assertRigFinite(rig, `${bossId}_${dirSpec.code}_STUB_F${fSample}`);
-            rig.rootGroup.rotation.y = dirSpec.yaw;
-            const { packed } = rasterizeRigToAscii128(rig.rootGroup, atkCam, { cols: ATK_COLS, rows: ATK_ROWS });
-            const sockets = sampleRigSockets(rig, atkCam, { cols: ATK_COLS, rows: ATK_ROWS });
-            if (packed.occupied < minOcc) minOcc = packed.occupied;
-            if (packed.occupied > maxOcc) maxOcc = packed.occupied;
-            base4.push({ packed, sockets });
-          }
-          stubFramesCache = Array.from({ length: 16 }, (_, f) => {
-            const pick = base4[Math.floor(f / 4) % 4];
-            return {
-              frame_idx: f,
-              stage: STAGES_16[f],
-              is_placeholder_stub: true,
-              ascii: {
-                cols: pick.packed.cols,
-                rows: pick.packed.rows,
-                body: { g: pick.packed.g, p: pick.packed.p, ci: pick.packed.ci, occupied: pick.packed.occupied }
-              },
-              sockets: pick.sockets
-            };
-          });
-        }
-        attackBodyCycles[atkId] = { attack_id: atkId, is_placeholder_stub: true, frames: stubFramesCache };
-        continue;
-      }
-
-      // Active Excel attack: bake all 16 unique frames for full fluid 16-frame 232x144 silhouette motion!
+      // Active v5 attack: bake all 16 unique frames for full fluid 16-frame 232x144 silhouette motion!
       const frames = [];
       for (let f = 0; f < 16; f++) {
         spec.applyPose(rig, atkId, f);
@@ -355,7 +624,8 @@ function buildBoss3D(bossId, spec) {
       schema_version: 'kizuna_attack_dir_v1',
       boss_id: bossId,
       direction: dirSpec.code,
-      body_authority_version: 'STAGE2_17BOSS_3D_V2_BESPOKE',
+      rig_archetype: rigArchetype,
+      body_authority_version: 'STAGE2_17BOSS_3D_V5_BESPOKE',
       grid_dimensions: [ATK_COLS, ATK_ROWS],
       visual_centerline: atkCenterline,
       attack_body_cycles: attackBodyCycles
@@ -367,29 +637,35 @@ function buildBoss3D(bossId, spec) {
     schema_version: 'kizuna_attack_calibration_v1',
     boss_id: bossId,
     display_name: spec.displayName,
-    body_authority_version: 'STAGE2_17BOSS_3D_V2_BESPOKE',
+    rig_archetype: rigArchetype,
+    is_orb_entity: !!rig.isOrbEntity,
+    body_authority_version: 'STAGE2_17BOSS_3D_V5_BESPOKE',
     grid_dimensions: [ATK_COLS, ATK_ROWS],
     visual_centerline: atkCenterline,
-    excel_filled_slots: spec.excelFilled,
-    stub_attacks: spec.stubAttacks || [],
+    excel_filled_slots: 7,
+    stub_attacks: [],
     occupied_range: [minOcc, maxOcc],
     part_objects_count: partManifest.length
   };
   writeMirroredJson(`${bossId}_attack_calibration_runtime.json`, HANDOFF_EXPORT_DIR, ROOT_EXPORT_DIR, calibDoc);
 
-  console.log(`[STAGE2] Built ${bossId.padEnd(13)} | parts=${String(partManifest.length).padStart(2)} | excel=${spec.excelFilled}/7 | occ=${minOcc}..${maxOcc} | ${Date.now() - t0}ms`);
+  console.log(`[STAGE2-V5] Built ${bossId.padEnd(13)} | arch=${rigArchetype.padEnd(14)} | parts=${String(partManifest.length).padStart(2)} | 7/7 | occ=${minOcc}..${maxOcc} | ${Date.now() - t0}ms`);
 }
 
-const requested = process.argv.slice(2);
-const targets = requested.length ? requested : Object.keys(STAGE2_3D_REGISTRY);
-const tAll = Date.now();
-for (const bossId of targets) {
-  const spec = STAGE2_3D_REGISTRY[bossId];
-  if (!spec) {
-    console.error(`Unknown Stage-2 bossId: ${bossId}`);
-    process.exit(1);
+// Allow importing metadata without triggering CLI build when imported by scripts
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isMain) {
+  const requested = process.argv.slice(2);
+  const targets = requested.length ? requested : Object.keys(STAGE2_3D_REGISTRY);
+  const tAll = Date.now();
+  for (const bossId of targets) {
+    const spec = STAGE2_3D_REGISTRY[bossId];
+    if (!spec) {
+      console.error(`Unknown Stage-2 bossId: ${bossId}`);
+      process.exit(1);
+    }
+    buildContract(bossId, spec);
+    buildBoss3D(bossId, spec);
   }
-  buildContract(bossId, spec);
-  buildBoss3D(bossId, spec);
+  console.log(`[STAGE2-V5] Completed ${targets.length} bosses in ${((Date.now() - tAll) / 1000).toFixed(2)}s`);
 }
-console.log(`[STAGE2] Completed ${targets.length} bosses in ${((Date.now() - tAll) / 1000).toFixed(2)}s`);

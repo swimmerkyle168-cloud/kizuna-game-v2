@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "honeybear",
   "display_name": "Honey Bear",
+  "rig_archetype": "BEAST_HUMANOID",
+  "world_lore": {
+    "floor": "Floor 9 — The Amber Dragon-Apiary",
+    "epithet": "Grizzly of the Crimson Dragon-Scale",
+    "folklore": "An ancient forest guardian who slew a red harvest drake and hammered its scales across his chest to guard the last golden war-jars of the Hundred-Acre Hollow."
+  },
   "excel_row": 8,
   "excel_raw_name": "honey bear",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Ursa Fury Swipes",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 235,
+        "halfW": 54
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "Dashes forward wielding his right-hand Honeypot Hammer and performs 3 sweeping melee hammer swipes across the dash corridor."
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "Rolling Honey Jar",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 460,
+        "halfW": 34
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "Pulls his spare honey pot from his belt/back and bowls/rolls it down a straight lane like a bowling ball (impact damage + knockback)."
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "Honeypot Slowswipe",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 220,
+        "halfW": 48
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "Right-hand Honeypot Hammer ignites with yellow honey energy; cleave hit applies Honeyed Slow + 25% damage over 2.0s."
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "Honey Nova + Bee Swarm",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "INTERACTIVE_1HP_MINION",
+      "range_spec": {
+        "rangePx": 145,
+        "aoeR": 138
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "Throws honey into a smaller wide 5.0s slowing nova puddle around Honey Bear; stepping into it spawns an interactive 3-bee triangle swarm (1 hit to kill each bee, slow chase + collision damage)."
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "Overhead Honey Pot Swarm",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "INTERACTIVE_1HP_MINION",
+      "range_spec": {
+        "rangePx": 270,
+        "aoeR": 102
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "Telegraphed overhead honey pot throw onto target AoE; splatters a 5.0s slowing puddle and spawns an interactive 3-bee triangle swarm chasing for 5.0s (1 hit to kill each bee, consistent with Attack 4)."
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "Tummy Drum Shockwave",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 260,
+        "aoeR": 96
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "Drums belly to unleash a low-damage slowing shockwave around Honey Bear plus 3 randomized slowing shockwave circles across the arena."
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "Christopher Robin Letter (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 520,
+        "halfW": 26
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "Draws sealed envelope and cries \"This is for Christopher Robin!\" before launching the fatal high-speed OHK letter."

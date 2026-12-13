@@ -12,7 +12,7 @@
       "ABDOMEN_SAC"
     ],
     "causal_rules": {
-      "A01": "Rapid wingbeat hover & COMMAND_CLAW sweep emit amber pheromone rings -> 3 hornets fly in an unrolled-slinky helix.",
+      "A01": "Rapid wingbeat hover & COMMAND_CLAW sweep emit amber pheromone rings -> spawns 3 chasing 1-HP suicide-collision hornet minions (1 hit kills them; player contact detonates for sting damage).",
       "A02": "Abdomen & STINGER_TIP coil back with chitin tension -> straight-line barbed stinger lunge.",
       "A03": "Compresses chitin pressure into STINGER_TIP (F01-F05) -> detaches and fires fast linear barbed stinger bolt.",
       "A04": "Two-wing royal hover & CROWN_APEX pulse summon 3 flanking turret bees that lock aim and fire linearly.",
@@ -26,7 +26,7 @@
       "attack_id": "A01",
       "name": "Slinky Helix Hornets",
       "category": "ENERGY",
-      "spreadsheet_rule": "Summons 3 hornets flying in slow swirling unrolled-slinky formation."
+      "spreadsheet_rule": "Summons 3 chasing 1-HP suicide-collision hornet minions in swirling slinky approach (1-hit killable or detonate on contact)."
     },
     {
       "attack_id": "A02",

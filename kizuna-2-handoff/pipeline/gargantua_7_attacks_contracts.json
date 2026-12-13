@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "gargantua",
   "display_name": "Gargantua",
+  "rig_archetype": "CONSTRUCT",
+  "world_lore": {
+    "floor": "Floor 12 — The Quarry of Broken Oaths",
+    "epithet": "Sandstone Colossus of the Rift",
+    "folklore": "Carved from the tombstones of fallen Citadel challengers and animated by an ember-lit fissure in his chest; he hurls entire masonry slabs like river stones."
+  },
   "excel_row": 12,
   "excel_raw_name": "gargantua",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Bouncing Rolling Boulder",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 440,
+        "halfW": 36
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "he takes a boulder and rolls it and it goes a long way and if it hits a wall it bounces and if you get hit you get knockbacked and dmdg"
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "Shatter Boulder 4-Shard AoE",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 320,
+        "aoeR": 88
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "he takes a boulder a telegraph starts and he throws it at that area and the impact create more shards and it breaks apart and boucnes kinda like a scattershot thing but all ahve aoe telegraphs shatters 4 circleds around the impact dmg if you stand in the impact or if you get hit by rock or shards"
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "Falcon Punch Windup",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 225,
+        "halfW": 48
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "he winds up his fist like falcon punch and tries to punch you"
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "Falcon Kick Strike",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 245,
+        "halfW": 44
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "winds up liek falcon kick and tries to kick you"
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "Diving 360 Grab & Throw",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 170,
+        "aoeR": 154
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "HE DIVES AT YOU if he grabs you he turns ou around 360 twice and throws you you get dmgd on hit"
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "Colossal Titan Growth (6s)",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "SELF_BUFF",
+      "range_spec": {
+        "rangePx": 160,
+        "aoeR": 146
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "he gets larger for 6 seconds slower but swings around his hands like a big titan easy to dodge"
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "Skipping Stone Pitch (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 520,
+        "halfW": 32
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "takes a small baseball size rock winds his hands up l ike a pitcher and throws it at the player linear but not too far skips it on the ground to make it look cooler"

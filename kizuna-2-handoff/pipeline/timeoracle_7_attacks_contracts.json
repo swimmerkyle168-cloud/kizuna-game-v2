@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "timeoracle",
   "display_name": "Time Oracle",
+  "rig_archetype": "HUMANOID",
+  "world_lore": {
+    "floor": "Floor 16 — The Pendulum Belfry",
+    "epithet": "Clockwork Prophet of the Broken Hour",
+    "folklore": "An obsidian-robed prophet framed by pale-cyan locks and wide open bell-sleeves, grafted to a blazing sun-gold chest dial and flanked by brass and oxidized-teal clockwork gears that grind seconds into executioner hands."
+  },
   "excel_row": 16,
   "excel_raw_name": "time oracle",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Pipe-Linked Gear Knockback",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 420,
+        "halfW": 34
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "throws gears that have kind of like the pipes from old windows wall paper attached to the gears where it blocks the way and knockback players that run against it"
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "Giant Barrier Blocking Gears",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 235,
+        "halfW": 38
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "throws gears large ones that block palyer movent act as barriers and bounce ppl back"
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "Chrono Slow Field AoE",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 260,
+        "aoeR": 126
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "create an telegraphed aoe where player moves slower"
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "15s Orbiting Gear Shield",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "SELF_BUFF",
+      "range_spec": {
+        "rangePx": 148,
+        "aoeR": 138
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "has rotating gears around them that circle around him for 15 s can do other attacks while that hapens"
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "Gear Rush Melee Smash",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 235,
+        "halfW": 50
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "runs in with gears and tries to smack you with them"
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "Fire-Breath Mini-Dragon (5s)",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 340,
+        "halfW": 36
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "summons a lilttle dragon that does a firebreath flamethrower invulnerable but doesnt move after moving for 5 s and staying still so its easy to dodge will have to design a sprite for it later"
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "Twin Black Clock Hands Sweep (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 315,
+        "aoeR": 295
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "a clock appears on the floor and then the two hands in black one long one short starting at any time and both do one full circle 36 in a slow way if the player gets hit by the black long or short pointers they instantly die"

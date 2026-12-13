@@ -1,82 +1,123 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "porkking",
   "display_name": "Pork King",
+  "rig_archetype": "BEAST_HUMANOID",
+  "world_lore": {
+    "floor": "Floor 27 — The Iron-Spit Banquet Hall",
+    "epithet": "Glutton-Tyrant of the Crimson Cleaver",
+    "folklore": "A tusked boar-sovereign clad in crimson velvet and riveted butcher pauldrons who holds court over boiling broth cauldrons, meat-hooks, and an iron-crested war-haunch."
+  },
   "excel_row": 27,
   "excel_raw_name": "pork king",
-  "excel_filled_slots": 0,
+  "excel_filled_slots": 7,
   "excel_total_slots": 7,
-  "has_placeholder_stubs": true,
+  "has_placeholder_stubs": false,
   "attacks": [
     {
       "attack_id": "A01",
       "slot": "1",
-      "name": "EXCEL_SLOT_TBD (Attack 1)",
+      "name": "Iron-Haunch Double Cleave",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 210,
+        "halfW": 58
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Lunges forward wielding his iron-crested roasted war-haunch for two brutal sweeping cleaves across the banquet lane."
     },
     {
       "attack_id": "A02",
       "slot": "2",
-      "name": "EXCEL_SLOT_TBD (Attack 2)",
+      "name": "Rolling Boar Tusk Charge",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 360,
+        "halfW": 48
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Tucks tusks low and bullrushes down the aimed corridor in a heavy Rolling Boar Charge with knockback."
     },
     {
       "attack_id": "A03",
       "slot": "3",
-      "name": "EXCEL_SLOT_TBD (Attack 3)",
+      "name": "Scalding Broth Cauldron",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 280,
+        "aoeR": 106
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Lobs a steaming cauldron of scalding broth onto the target AoE, leaving a 5.0s sizzling zoning puddle."
     },
     {
       "attack_id": "A04",
       "slot": "4",
-      "name": "EXCEL_SLOT_TBD (Attack 4)",
+      "name": "Butcher's Meat-Hook Pull",
       "category": "PRIMARY",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 365,
+        "halfW": 28
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Hurls his left-hand iron butcher meat-hook down a straight lane; snagging the player yanks them violently into melee range."
     },
     {
       "attack_id": "A05",
       "slot": "5",
-      "name": "EXCEL_SLOT_TBD (Signature 1)",
+      "name": "Royal Hoglet Raiders (3× 1-HP)",
       "category": "SIGNATURE",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "INTERACTIVE_1HP_MINION",
+      "range_spec": {
+        "rangePx": 275,
+        "aoeR": 96
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Bellows to the banquet rafters, summoning 3 interactive 1-HP Armored Hoglet Raiders that charge until swatted ([E]/click)."
     },
     {
       "attack_id": "A06",
       "slot": "6",
-      "name": "EXCEL_SLOT_TBD (Signature 5)",
+      "name": "Glutton's Belly-Quake Rings",
       "category": "SIGNATURE",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 235,
+        "aoeR": 196
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Leaps skyward and crashes belly-first onto the flagstones, unleashing expanding concentric Glutton Belly-Quake shockwave rings."
     },
     {
       "attack_id": "A07",
       "slot": "7",
-      "name": "EXCEL_SLOT_TBD (OHK)",
+      "name": "Crimson Guillotine Feast (OHK)",
       "category": "OHK",
-      "status": "EXCEL_SLOT_TBD",
-      "is_placeholder_stub": true,
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 490,
+        "halfW": 44
+      },
+      "status": "PIPELINE_V5_READY",
+      "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
-      "spreadsheet_rule": "Blank in Excel spreadsheet — placeholder stub awaiting creator move design."
+      "spreadsheet_rule": "Hoists his iron-crested war-haunch high overhead for 9 frames before slamming a lethal Crimson Guillotine shock-corridor across the hall (OHK)."
     }
   ]
 }

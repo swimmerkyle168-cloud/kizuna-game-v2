@@ -1,7 +1,13 @@
 {
-  "schema_version": "4.0.0-kizuna-stage2-7-attack-contracts",
+  "schema_version": "5.0.0-kizuna-stage2-7-attack-contracts",
   "boss_id": "leviathan",
   "display_name": "Leviathan",
+  "rig_archetype": "SERPENT_TITAN",
+  "world_lore": {
+    "floor": "Floor 19 — The Drowned Anchor-Vault",
+    "epithet": "Great-White Warden of the Abyssal Trench",
+    "folklore": "A battle-scarred shark-titan dragging a ship-breaking iron anchor through flooded marble halls, diving beneath ink-black surge pools to breach with fatal jaws."
+  },
   "excel_row": 19,
   "excel_raw_name": "leviathan",
   "excel_filled_slots": 7,
@@ -13,7 +19,12 @@
       "slot": "1",
       "name": "Hydro Orb Water Stream",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 450,
+        "halfW": 34
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 1",
       "spreadsheet_rule": "summons an orb of water and a stream emerges to try and hit you if hit you get dmgd and knockbacked"
@@ -23,7 +34,12 @@
       "slot": "2",
       "name": "3-Pool Tentacle Whip Flail",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 295,
+        "aoeR": 72
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 2",
       "spreadsheet_rule": "he summons three circles of water and tentacles come out and attack around them like indie jones whip"
@@ -33,7 +49,12 @@
       "slot": "3",
       "name": "Abyssal Anchor Wave Ring",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 225,
+        "aoeR": 205
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 3",
       "spreadsheet_rule": "he swings his anchor and little aoe around him is damaged by ring of water  a wave which knockback and damages"
@@ -43,7 +64,12 @@
       "slot": "4",
       "name": "Enraging Abyssal Growth",
       "category": "PRIMARY",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "SELF_BUFF",
+      "range_spec": {
+        "rangePx": 168,
+        "aoeR": 155
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "attack 4",
       "spreadsheet_rule": "the more health he loses the bigger he gets the slower he is the more dmg he gets slower as in move slower"
@@ -53,7 +79,12 @@
       "slot": "5",
       "name": "10s Shark Fin Dive Cruises",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "DODGE_ONLY",
+      "range_spec": {
+        "rangePx": 410,
+        "halfW": 42
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack1",
       "spreadsheet_rule": "he diives into the terrain only fin showing and he goes around for 10s like a shark but straight line attacks so its somewhat easy to doge you get hit collision damage and he comes out of the ground for a different attack"
@@ -63,7 +94,12 @@
       "slot": "6",
       "name": "Chasing Shark Bite Pool (3s)",
       "category": "SIGNATURE",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "ZONING_AOE",
+      "range_spec": {
+        "rangePx": 280,
+        "aoeR": 88
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "signature attack 5",
       "spreadsheet_rule": "he summons a circle that chases you around after it stops 3 s a shark comes out to bite at the end you get hurt if you stand in the animation of it"
@@ -73,7 +109,12 @@
       "slot": "7",
       "name": "Jaws Dive & Breach Pool (OHK)",
       "category": "OHK",
-      "status": "COLD_REVIEW_READY",
+      "threat_class": "FAIR_OHK",
+      "range_spec": {
+        "rangePx": 260,
+        "aoeR": 154
+      },
+      "status": "PIPELINE_V5_READY",
       "is_placeholder_stub": false,
       "spreadsheet_column": "ohk",
       "spreadsheet_rule": "he sommons a pool of water dives into it the pool is the telegraph circle aoe auto follows player stops for 4 s so player has time to dodge and he jumps out like jaws"
