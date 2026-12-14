@@ -1,12 +1,19 @@
 /**
  * KIZUNA Hybrid Cloud Save Backup Module (Firebase Auth + Firestore)
  *
- * Strictly manual user-triggered Cloud Backup & Restore in Settings.
+ * Strictly manual user-triggered Cloud Backup Upload & Restore in Settings.
  * Zero network I/O during the 60 Hz gameplay simulation loop.
  */
-import { migrateAndSanitizeSave, MAX_STASH_CAPACITY } from './save_codex.mjs';
+import {
+  migrateAndSanitizeSave,
+  validateAndRepairRestoredSave,
+  MAX_STASH_CAPACITY,
+  MAX_SAVE_REVISION,
+} from './save_codex.mjs';
+import { MASTER_233_ITEMS_CATALOG } from './loot_economy.mjs';
 
 const FIREBASE_CDN_VERSION = '11.4.0';
+export const MAX_CLOUD_DOCUMENT_BYTES = 900_000;
 
 export const OperationType = Object.freeze({
   CREATE: 'create',
@@ -19,6 +26,7 @@ export const OperationType = Object.freeze({
 
 const ID_PATTERN = /^[a-zA-Z0-9_\-]+$/;
 const LABEL_PATTERN = /^[a-zA-Z0-9_\- ]+$/;
+const VALID_CATALOG_ID_SET = new Set(MASTER_233_ITEMS_CATALOG.map((it) => it.id));
 
 function clampInt(val, min, max, fallback = min) {
   const n = Math.floor(Number(val));
@@ -26,10 +34,10 @@ function clampInt(val, min, max, fallback = min) {
   return Math.max(min, Math.min(max, n));
 }
 
-function compactObjectKeys(obj, maxKeys) {
+function compactObjectKeys(obj, maxKeys, allowedKeys = null) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
   const out = {};
-  const keys = Object.keys(obj).slice(0, maxKeys);
+  const keys = (allowedKeys ? Object.keys(obj).filter((k) => allowedKeys.includes(k)) : Object.keys(obj)).slice(0, maxKeys);
   for (const k of keys) {
     if (obj[k] !== undefined) out[k] = obj[k];
   }
@@ -51,10 +59,16 @@ function compactStashItem(item) {
   return out;
 }
 
+function measureUtf8Bytes(obj) {
+  const json = JSON.stringify(obj);
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(json).length;
+  return json.length;
+}
+
 /**
  * Pure blueprint-synchronized payload builder (safe for Node unit testing).
- * Enforces exact keys, types, regex patterns, and volumetric limits matching
- * firebase-blueprint.json and firestore.rules.
+ * Enforces exact keys, types, regex patterns, monotonic saveRevision, and volumetric bounds
+ * matching firebase-blueprint.json and firestore.rules.
  */
 export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel Primary Backup') {
   const uid = String(ownerUid || '').trim();
@@ -93,51 +107,68 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
 
   const payload = {
     version: 2,
-    settings: compactObjectKeys(sanitized.settings, 24),
-    stats: compactObjectKeys(sanitized.stats, 24),
-    secrets: compactObjectKeys(sanitized.secrets, 24),
+    saveRevision: clampInt(sanitized.saveRevision, 1, MAX_SAVE_REVISION, 1),
+    updatedAtMs: clampInt(sanitized.updatedAtMs, 0, Number.MAX_SAFE_INTEGER, 0),
+    settings: compactObjectKeys(sanitized.settings, 12, [
+      'masterVol', 'bgmVol', 'sfxVol', 'colorblindMode', 'shakeScale',
+      'autoFire', 'skipTutorial', 'lootFilterMode', 'keybinds',
+    ]),
+    stats: compactObjectKeys(sanitized.stats, 8, [
+      'highestWave', 'highestNgPlus', 'totalKills', 'totalGrazes', 'totalRuns', 'victories',
+    ]),
+    secrets: compactObjectKeys(sanitized.secrets, 8, [
+      'signsCollected', 'feathers', 'stones', 'jaminaFound',
+      'gatekeeperCleared', 'stormCleared', 'spaceInvadersUnlocked',
+    ]),
     bestiary,
     discoveredItems,
     stashUnlocked: Boolean(sanitized.stashUnlocked),
     stash,
     activeRun: sanitized.activeRun && typeof sanitized.activeRun === 'object'
-      ? compactObjectKeys(sanitized.activeRun, 16)
+      ? compactObjectKeys(sanitized.activeRun, 8, ['wave', 'heroBase', 'gold', 'equipped', 'backpack', 'kills', 'grazes'])
       : null,
   };
 
-  return {
+  const docObj = {
     ownerId: uid,
     schemaVersion: 2,
+    saveRevision: payload.saveRevision,
+    backupTimestampMs: Date.now(),
     saveLabel,
     stashCount: stash.length,
     highestWave: clampInt(sanitized.stats?.highestWave, 1, 999, 1),
     victories: clampInt(sanitized.stats?.victories, 0, 100000, 0),
     payload,
   };
+
+  const byteSize = measureUtf8Bytes(docObj);
+  if (byteSize > MAX_CLOUD_DOCUMENT_BYTES) {
+    throw new Error('CLOUD_SAVE_PAYLOAD_TOO_LARGE');
+  }
+
+  return docObj;
 }
 
 let cachedContextPromise = null;
 
+/**
+ * Redacts PII (email, displayName, tokens, providerData) and save contents from error telemetry.
+ */
 function createStructuredFirestoreError(error, operationType, path, authInstance = null) {
   const user = authInstance?.currentUser || null;
   const errInfo = {
     error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: user?.uid ?? null,
-      email: user?.email ?? null,
-      emailVerified: user?.emailVerified ?? null,
-      isAnonymous: user?.isAnonymous ?? null,
-      tenantId: user?.tenantId ?? null,
-      providerInfo: Array.isArray(user?.providerData)
-        ? user.providerData.map((p) => ({ providerId: p.providerId ?? null, email: p.email ?? null }))
-        : [],
-    },
     operationType,
     path,
+    authState: {
+      signedIn: Boolean(user?.uid),
+      emailVerified: Boolean(user?.emailVerified),
+      isAnonymous: Boolean(user?.isAnonymous),
+    },
   };
   const serialized = JSON.stringify(errInfo);
-  console.error('Firestore Error: ', serialized);
-  return new Error(serialized);
+  console.error('Firestore Operation Rejected:', serialized);
+  return new Error(errInfo.error || serialized);
 }
 
 export function handleFirestoreError(error, operationType, path, authInstance = null) {
@@ -173,12 +204,11 @@ export async function initCloudSaveContext() {
     const auth = authMod.getAuth(app);
     const googleProvider = new authMod.GoogleAuthProvider();
 
-    // Required startup connectivity check per Firebase integration specification
     try {
       await fsMod.getDocFromServer(fsMod.doc(db, 'test', 'connection'));
     } catch (error) {
       if (error instanceof Error && error.message.includes('the client is offline')) {
-        console.error('Please check your Firebase configuration.');
+        console.error('Firebase client offline check failed.');
       }
     }
 
@@ -207,6 +237,7 @@ export async function signOutCloud() {
 }
 
 export async function uploadCloudBackup(saveData, saveLabel = 'Citadel Primary Backup') {
+  const t0 = performance.now();
   const ctx = await initCloudSaveContext();
   const user = ctx.auth.currentUser;
   if (!user || !user.uid) throw new Error('AUTH_REQUIRED');
@@ -234,8 +265,15 @@ export async function uploadCloudBackup(saveData, saveLabel = 'Citadel Primary B
       handleFirestoreError(error, OperationType.CREATE, docPath, ctx.auth);
     }
   } else {
+    const existingRev = clampInt(existingSnap.data()?.saveRevision, 1, MAX_SAVE_REVISION, 1);
+    const nextRev = Math.max(existingRev, docBody.saveRevision);
+    docBody.saveRevision = nextRev;
+    docBody.payload.saveRevision = nextRev;
+
     try {
       await ctx.fsMod.updateDoc(ref, {
+        saveRevision: docBody.saveRevision,
+        backupTimestampMs: docBody.backupTimestampMs,
         saveLabel: docBody.saveLabel,
         stashCount: docBody.stashCount,
         highestWave: docBody.highestWave,
@@ -250,13 +288,22 @@ export async function uploadCloudBackup(saveData, saveLabel = 'Citadel Primary B
 
   return {
     ok: true,
+    saveRevision: docBody.saveRevision,
+    backupTimestampMs: docBody.backupTimestampMs,
     stashCount: docBody.stashCount,
     highestWave: docBody.highestWave,
     victories: docBody.victories,
+    payloadBytes: measureUtf8Bytes(docBody),
+    perfMs: Number((performance.now() - t0).toFixed(2)),
   };
 }
 
+/**
+ * Downloads and validates the cloud candidate WITHOUT overwriting local storage.
+ * The caller runs revision diffing + recovery snapshot + confirmation modal before committing.
+ */
 export async function downloadCloudBackup() {
+  const t0 = performance.now();
   const ctx = await initCloudSaveContext();
   const user = ctx.auth.currentUser;
   if (!user || !user.uid) throw new Error('AUTH_REQUIRED');
@@ -273,18 +320,41 @@ export async function downloadCloudBackup() {
   }
 
   if (!snap.exists()) {
-    return { found: false, saveData: null, meta: null };
+    return { found: false, corrupted: false, saveData: null, meta: null, perfMs: Number((performance.now() - t0).toFixed(2)) };
   }
+
   const raw = snap.data();
-  const cleanSave = migrateAndSanitizeSave(raw?.payload);
+  const validation = validateAndRepairRestoredSave(raw?.payload, VALID_CATALOG_ID_SET, user.uid, raw);
+  if (!validation.ok || !validation.saveData) {
+    return {
+      found: true,
+      corrupted: true,
+      errors: validation.errors,
+      warnings: validation.warnings,
+      saveData: null,
+      meta: null,
+      perfMs: Number((performance.now() - t0).toFixed(2)),
+    };
+  }
+
+  const cleanSave = validation.saveData;
+  cleanSave.saveRevision = clampInt(raw?.saveRevision ?? cleanSave.saveRevision, 1, MAX_SAVE_REVISION, 1);
+
   return {
     found: true,
+    corrupted: false,
+    errors: [],
+    warnings: validation.warnings,
+    repairedCount: validation.repairedCount,
     saveData: cleanSave,
     meta: {
       saveLabel: raw?.saveLabel || 'Citadel Primary Backup',
+      saveRevision: cleanSave.saveRevision,
+      backupTimestampMs: clampInt(raw?.backupTimestampMs ?? cleanSave.updatedAtMs, 0, Number.MAX_SAFE_INTEGER, 0),
       stashCount: raw?.stashCount ?? cleanSave.stash.length,
       highestWave: raw?.highestWave ?? cleanSave.stats.highestWave,
       victories: raw?.victories ?? cleanSave.stats.victories,
     },
+    perfMs: Number((performance.now() - t0).toFixed(2)),
   };
 }

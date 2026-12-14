@@ -3133,46 +3133,38 @@
         drawModularCharacterFx2D(ctx, fxSpec, geom, 'REAR', appState.fxTimeSec, { glowOn: appState.glowOn });
       }
 
-      // Layer 6: Physical Volumetric ASCII Body (Razor-sharp 1:1 Combat Sandbox clarity — zero muddy glyph blur)
-      ctx.save();
-      const fontSize = Math.max(4, Math.round(cellH * 1.08));
-      ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      let ciPtr = 0;
-      const gStr = packed.g;
-      const palette = packed.p;
-      const ci = packed.ci;
-      for (let r = 0; r < packed.rows; r++) {
-        const py = oy + (r + 0.5) * cellH;
-        const rowOff = r * packed.cols;
-        for (let c = 0; c < packed.cols; c++) {
-          const ch = gStr[rowOff + c];
-          if (ch === ' ') continue;
-          const colHex = palette[ci[ciPtr++]] || '#e2e8f0';
-          ctx.fillStyle = appState.silhouetteOn ? '#e2e8f0' : colHex;
-          ctx.fillText(appState.silhouetteOn ? '█' : ch, ox + (c + 0.5) * cellW, py);
-        }
+      // Layer 6: Physical Volumetric ASCII Body (LRU-cached offscreen bitmap — avoids per-frame 3000-glyph fillText loops)
+      const asciiBodyBmp = getCachedForgeAsciiBodyBitmap(packed, cellW, cellH, appState.silhouetteOn);
+      if (asciiBodyBmp && asciiBodyBmp.canvas) {
+        ctx.drawImage(asciiBodyBmp.canvas, ox, oy, packed.cols * cellW, packed.rows * cellH);
       }
-      ctx.restore();
 
       // Layer 7: FRONT FX Pass (In Front of ASCII Sprite — Dragon Heads, Energy Tethers, Surface Overlays)
       if (appState.fxOn && !appState.silhouetteOn && !appState.activeD2Item) {
         drawModularCharacterFx2D(ctx, fxSpec, geom, 'FRONT', appState.fxTimeSec, { glowOn: appState.glowOn });
       }
 
-      // Layer 13: Combat Telegraph Stress-Test Projectile from WEAPON_TIP_R
+      // Layer 13: Combat Telegraph Stress-Test Projectile from WEAPON_TIP_R (layered halo, no blur pass)
       if (opts.telegraph && !opts.isMini && socketsPx.WEAPON_TIP_R) {
         const [sx, sy] = socketsPx.WEAPON_TIP_R;
         const prog = (appState.fxTimeSec * 0.9) % 1;
+        const tx = sx + prog * 150 * scaleMul;
+        const ty = sy + prog * 14 * scaleMul;
         ctx.save();
-        if (appState.glowOn) { ctx.shadowColor = glowHex; ctx.shadowBlur = 10; }
-        ctx.fillStyle = '#ffffff';
         ctx.font = `800 ${Math.round(15 * scaleMul)}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('==✦>>>', sx + prog * 150 * scaleMul, sy + prog * 14 * scaleMul);
+        if (appState.glowOn) {
+          ctx.globalAlpha = 0.36;
+          ctx.fillStyle = glowHex;
+          ctx.fillText('==✦>>>', tx - 1, ty);
+          ctx.fillText('==✦>>>', tx + 1, ty);
+          ctx.fillText('==✦>>>', tx, ty - 1);
+          ctx.fillText('==✦>>>', tx, ty + 1);
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('==✦>>>', tx, ty);
         ctx.restore();
       }
 
@@ -3307,11 +3299,81 @@
       ctx.restore();
     }
 
+    // Bounded 16-entry LRU cache for rasterized Forge ASCII body bitmaps (zeroes evicted canvases)
+    const FORGE_ASCII_BODY_LRU = new Map();
+    const MAX_FORGE_ASCII_BODY_LRU = 16;
+    let forgePackedSeq = 1;
+    const forgePackedIds = new WeakMap();
+
+    function getCachedForgeAsciiBodyBitmap(packed, cellW, cellH, silhouetteOn) {
+      if (!packed || !packed.g) return null;
+      let pid = forgePackedIds.get(packed);
+      if (!pid) {
+        pid = forgePackedSeq++;
+        forgePackedIds.set(packed, pid);
+      }
+      const key = `${pid}|${silhouetteOn ? 1 : 0}|${cellW.toFixed(2)}|${cellH.toFixed(2)}`;
+      if (FORGE_ASCII_BODY_LRU.has(key)) {
+        const hit = FORGE_ASCII_BODY_LRU.get(key);
+        FORGE_ASCII_BODY_LRU.delete(key);
+        FORGE_ASCII_BODY_LRU.set(key, hit);
+        return hit;
+      }
+      const dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      const cssW = Math.max(4, packed.cols * cellW);
+      const cssH = Math.max(4, packed.rows * cellH);
+      const off = document.createElement('canvas');
+      off.width = Math.max(4, Math.ceil(cssW * dpr));
+      off.height = Math.max(4, Math.ceil(cssH * dpr));
+      const octx = off.getContext('2d');
+      if (octx) {
+        octx.save();
+        octx.scale(dpr, dpr);
+        const fontSize = Math.max(4, Math.round(cellH * 1.08));
+        octx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        let ciPtr = 0;
+        const gStr = packed.g;
+        const palette = packed.p;
+        const ci = packed.ci;
+        let lastHex = '';
+        for (let r = 0; r < packed.rows; r++) {
+          const py = (r + 0.5) * cellH;
+          const rowOff = r * packed.cols;
+          for (let c = 0; c < packed.cols; c++) {
+            const ch = gStr[rowOff + c];
+            if (ch === ' ') continue;
+            const colHex = silhouetteOn ? '#e2e8f0' : (palette[ci[ciPtr++]] || '#e2e8f0');
+            if (silhouetteOn) ciPtr++;
+            if (colHex !== lastHex) {
+              octx.fillStyle = colHex;
+              lastHex = colHex;
+            }
+            octx.fillText(silhouetteOn ? '█' : ch, (c + 0.5) * cellW, py);
+          }
+        }
+        octx.restore();
+      }
+      if (FORGE_ASCII_BODY_LRU.size >= MAX_FORGE_ASCII_BODY_LRU) {
+        const oldestKey = FORGE_ASCII_BODY_LRU.keys().next().value;
+        if (oldestKey !== undefined) {
+          const old = FORGE_ASCII_BODY_LRU.get(oldestKey);
+          if (old?.canvas) { old.canvas.width = 0; old.canvas.height = 0; }
+          FORGE_ASCII_BODY_LRU.delete(oldestKey);
+        }
+      }
+      const entry = { canvas: off, w: off.width, h: off.height };
+      FORGE_ASCII_BODY_LRU.set(key, entry);
+      return entry;
+    }
+
     // -------------------------------------------------------------------------
     // Unified Smooth Playback & Live FX Loop
     // -------------------------------------------------------------------------
     let lastTickTs = 0;
     let lastPoseRasterAt = 0;
+    let lastAsciiDrawAt = 0;
     function mainAnimLoop(ts) {
       if (!lastTickTs) lastTickTs = ts;
       const dt = Math.min(0.06, (ts - lastTickTs) / 1000);
@@ -3333,6 +3395,7 @@
         if (rig) {
           if (appState.playing && ts - lastPoseRasterAt > (isSoftwareGl ? 180 : 65)) {
             lastPoseRasterAt = ts;
+            lastAsciiDrawAt = ts;
             updatePoseAndAscii(true);
           } else {
             if (rig.dynamicFxGroup && appState.fxOn) {
@@ -3342,7 +3405,10 @@
                 requestRender();
               }
             }
-            drawAsciiCanvas();
+            if (ts - lastAsciiDrawAt >= (isSoftwareGl ? 90 : 33)) {
+              lastAsciiDrawAt = ts;
+              drawAsciiCanvas();
+            }
           }
         }
       }

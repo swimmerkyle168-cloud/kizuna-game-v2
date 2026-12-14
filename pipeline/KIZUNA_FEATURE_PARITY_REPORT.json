@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0-kizuna-feature-parity-report",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "bosses_total_canonical": 25,
+  "forge_insects_total": 3,
+  "secret_bosses_total": 2,
+  "broken_director_keys_count": 0,
+  "vespa_priority_bosses": [
+    "frost",
+    "ronin",
+    "isoka",
+    "moonhowl",
+    "lina_reverse",
+    "wobble",
+    "honeybear",
+    "vespa",
+    "brinebeard",
+    "conductor"
+  ],
+  "missing_asset_policy": "MISSING_CANONICAL_ATTACK_ASSET (no generic circle artwork)"
+}

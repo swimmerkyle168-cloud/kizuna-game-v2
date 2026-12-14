@@ -228,6 +228,253 @@ export function rasterizeRleFrameToCanvas(rleFrame, sharedPalette = [], cellW = 
   };
 }
 
+const FLASH_CHANNEL_LUT = new Uint8Array(256);
+for (let c = 0; c < 256; c++) {
+  const b = Math.min(255, c * 3.2);
+  FLASH_CHANNEL_LUT[c] = Math.max(0, Math.min(255, Math.round((b - 127.5) * 1.6 + 127.5)));
+}
+
+export function bakeDerivedEffectStamp(sourceBmp, effectKind) {
+  if (!sourceBmp || !sourceBmp.canvas || typeof document === 'undefined') return sourceBmp;
+  const srcCanvas = sourceBmp.canvas;
+  const w = srcCanvas.width;
+  const h = srcCanvas.height;
+  if (!w || !h) return sourceBmp;
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = w;
+  outCanvas.height = h;
+  const octx = outCanvas.getContext('2d', { willReadFrequently: true });
+  if (!octx) return sourceBmp;
+
+  octx.drawImage(srcCanvas, 0, 0);
+  if (typeof octx.getImageData === 'function' && typeof octx.putImageData === 'function') {
+    try {
+      const img = octx.getImageData(0, 0, w, h);
+      const d = img.data;
+      if (effectKind === 'flash') {
+        // Exact W3C Filter Effects brightness(3.2) -> contrast(1.6) via 256-entry LUT
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] === 0) continue;
+          d[i] = FLASH_CHANNEL_LUT[d[i]];
+          d[i + 1] = FLASH_CHANNEL_LUT[d[i + 1]];
+          d[i + 2] = FLASH_CHANNEL_LUT[d[i + 2]];
+        }
+      } else if (effectKind === 'corpse') {
+        // Exact W3C Filter Effects grayscale(0.75) -> brightness(0.65)
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] === 0) continue;
+          const r = d[i];
+          const g = d[i + 1];
+          const b = d[i + 2];
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          d[i] = (r + (lum - r) * 0.75) * 0.65;
+          d[i + 1] = (g + (lum - g) * 0.75) * 0.65;
+          d[i + 2] = (b + (lum - b) * 0.75) * 0.65;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+    } catch {
+      // Fallback: unmodified source copy without invoking canvas filter passes
+    }
+  }
+
+  return {
+    ...sourceBmp,
+    canvas: outCanvas,
+    _effectKind: effectKind,
+  };
+}
+
+export function bakeRadialGradientStamp(width, height, x0, y0, r0, x1, y1, r1, stops = [], clipCircle = null) {
+  if (typeof document === 'undefined' || width <= 0 || height <= 0) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(2, Math.ceil(width));
+  canvas.height = Math.max(2, Math.ceil(height));
+  const octx = canvas.getContext('2d');
+  if (!octx) return null;
+
+  // Bake-time only (never called per frame inside render loops); cached in KpackStreamer LRU
+  const grad = octx.createRadialGradient(x0, y0, r0, x1, y1, r1);
+  for (let i = 0; i < stops.length; i++) {
+    grad.addColorStop(stops[i][0], stops[i][1]);
+  }
+  octx.fillStyle = grad;
+  if (clipCircle) {
+    octx.beginPath();
+    octx.arc(clipCircle.cx, clipCircle.cy, clipCircle.r, 0, Math.PI * 2);
+    octx.fill();
+  } else {
+    octx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  return {
+    canvas,
+    width: canvas.width,
+    height: canvas.height,
+    _packKey: 'ui_stamps',
+  };
+}
+
+function createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palette, cellW, cellH, priority = 1, opts = {}) {
+  return {
+    packKey,
+    cacheKey,
+    fullKey,
+    rleFrame,
+    palette,
+    cellW,
+    cellH,
+    priority,
+    dpr: opts.dpr || 1.5,
+    initialized: false,
+    decoded: null,
+    minCol: 0,
+    minRow: 0,
+    offsetX: 0,
+    offsetY: 0,
+    width: 0,
+    height: 0,
+    fullW: 0,
+    fullH: 0,
+    canvas: null,
+    ctx: null,
+    spanIndex: 0,
+    lastHex: '',
+  };
+}
+
+function stepIncrementalRasterJob(job, deadlineMs) {
+  if (!job.initialized) {
+    const decoded = decodeRleFrameToSpans(job.rleFrame, job.palette);
+    job.decoded = decoded;
+    job.fullW = decoded.cols * job.cellW;
+    job.fullH = decoded.rows * job.cellH;
+    job.initialized = true;
+
+    if (decoded.spans.length === 0 || typeof document === 'undefined') {
+      let minCol = decoded.cols;
+      let maxCol = 0;
+      let minRow = decoded.rows;
+      let maxRow = 0;
+      for (let i = 0; i < decoded.spans.length; i++) {
+        const sp = decoded.spans[i];
+        if (sp.y < minRow) minRow = sp.y;
+        if (sp.y > maxRow) maxRow = sp.y;
+        if (sp.x < minCol) minCol = sp.x;
+        const endCol = sp.x + sp.text.length - 1;
+        if (endCol > maxCol) maxCol = endCol;
+      }
+      if (decoded.spans.length > 0) {
+        minCol = Math.max(0, minCol - 1);
+        minRow = Math.max(0, minRow - 1);
+        maxCol = Math.min(decoded.cols - 1, maxCol + 1);
+        maxRow = Math.min(decoded.rows - 1, maxRow + 1);
+        job.offsetX = minCol * job.cellW;
+        job.offsetY = minRow * job.cellH;
+        job.width = Math.max(1, maxCol - minCol + 1) * job.cellW;
+        job.height = Math.max(1, maxRow - minRow + 1) * job.cellH;
+      }
+      return {
+        done: true,
+        result: {
+          canvas: null,
+          cols: decoded.cols,
+          rows: decoded.rows,
+          fullW: job.fullW,
+          fullH: job.fullH,
+          offsetX: job.offsetX,
+          offsetY: job.offsetY,
+          width: job.width,
+          height: job.height,
+          sockets: decoded.sockets,
+          _packKey: job.packKey,
+          _cacheKey: job.cacheKey,
+        },
+      };
+    }
+
+    let minCol = decoded.cols;
+    let maxCol = 0;
+    let minRow = decoded.rows;
+    let maxRow = 0;
+    for (let i = 0; i < decoded.spans.length; i++) {
+      const sp = decoded.spans[i];
+      if (sp.y < minRow) minRow = sp.y;
+      if (sp.y > maxRow) maxRow = sp.y;
+      if (sp.x < minCol) minCol = sp.x;
+      const endCol = sp.x + sp.text.length - 1;
+      if (endCol > maxCol) maxCol = endCol;
+    }
+    job.minCol = Math.max(0, minCol - 1);
+    job.minRow = Math.max(0, minRow - 1);
+    const maxC = Math.min(decoded.cols - 1, maxCol + 1);
+    const maxR = Math.min(decoded.rows - 1, maxRow + 1);
+    job.offsetX = job.minCol * job.cellW;
+    job.offsetY = job.minRow * job.cellH;
+    job.width = Math.max(1, maxC - job.minCol + 1) * job.cellW;
+    job.height = Math.max(1, maxR - job.minRow + 1) * job.cellH;
+
+    const pxW = Math.max(4, Math.ceil(job.width * job.dpr));
+    const pxH = Math.max(4, Math.ceil(job.height * job.dpr));
+    job.canvas = document.createElement('canvas');
+    job.canvas.width = pxW;
+    job.canvas.height = pxH;
+    job.ctx = job.canvas.getContext('2d');
+    if (job.ctx) {
+      job.ctx.save();
+      job.ctx.scale(job.dpr, job.dpr);
+      const fontPx = Math.max(3.6, job.cellH * 1.04);
+      job.ctx.font = `700 ${fontPx.toFixed(2)}px "JetBrains Mono", Consolas, monospace`;
+      job.ctx.textBaseline = 'top';
+      job.ctx.textAlign = 'left';
+    }
+  }
+
+  const spans = job.decoded.spans;
+  const ctx = job.ctx;
+  if (ctx) {
+    const CHUNK = 48;
+    while (job.spanIndex < spans.length) {
+      const end = Math.min(spans.length, job.spanIndex + CHUNK);
+      for (let i = job.spanIndex; i < end; i++) {
+        const sp = spans[i];
+        if (sp.hex !== job.lastHex) {
+          ctx.fillStyle = sp.hex;
+          job.lastHex = sp.hex;
+        }
+        const baseY = (sp.y - job.minRow) * job.cellH;
+        const txt = sp.text;
+        for (let k = 0; k < txt.length; k++) {
+          ctx.fillText(txt[k], (sp.x - job.minCol + k) * job.cellW, baseY);
+        }
+      }
+      job.spanIndex = end;
+      if (job.spanIndex < spans.length && performance.now() >= deadlineMs) {
+        return { done: false, result: null };
+      }
+    }
+    ctx.restore();
+  }
+
+  return {
+    done: true,
+    result: {
+      canvas: job.canvas,
+      cols: job.decoded.cols,
+      rows: job.decoded.rows,
+      fullW: job.fullW,
+      fullH: job.fullH,
+      offsetX: job.offsetX,
+      offsetY: job.offsetY,
+      width: job.width,
+      height: job.height,
+      sockets: job.decoded.sockets,
+      _packKey: job.packKey,
+      _cacheKey: job.cacheKey,
+    },
+  };
+}
+
 export class KpackStreamer {
   constructor(baseUrl = '/models/pack', maxBitmaps = 128, maxBossPacks = 3) {
     this.baseUrl = baseUrl.replace(/\/$/, '');
@@ -238,6 +485,29 @@ export class KpackStreamer {
     this.bitmapCache = new Map();
     this.inflight = new Map();
     this.pinnedKeys = new Set(['core_heroes', 'core_mobs', 'core_items', 'core_insects', 'core_secrets']);
+    // Bounded priority queue for time-sliced idle RLE rasterization
+    this.rasterQueue = new Map();
+    this.maxRasterQueue = 64;
+    this.defaultFrameBudgetMs = 4.0;
+    this._idleScheduled = false;
+  }
+
+  _insertBitmapLru(fullKey, entry) {
+    if (this.bitmapCache.has(fullKey)) {
+      this.bitmapCache.delete(fullKey);
+    } else if (this.bitmapCache.size >= this.maxBitmaps) {
+      const oldestKey = this.bitmapCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        const old = this.bitmapCache.get(oldestKey);
+        if (old?.canvas) {
+          old.canvas.width = 0;
+          old.canvas.height = 0;
+        }
+        this.bitmapCache.delete(oldestKey);
+      }
+    }
+    this.bitmapCache.set(fullKey, entry);
+    return entry;
   }
 
   _purgeBitmapsForPack(packKey) {
@@ -250,6 +520,16 @@ export class KpackStreamer {
           entry.canvas.height = 0;
         }
         this.bitmapCache.delete(fullKey);
+      }
+    }
+    for (const fullKey of Array.from(this.rasterQueue.keys())) {
+      if (fullKey.startsWith(prefix)) {
+        const job = this.rasterQueue.get(fullKey);
+        if (job?.canvas) {
+          job.canvas.width = 0;
+          job.canvas.height = 0;
+        }
+        this.rasterQueue.delete(fullKey);
       }
     }
   }
@@ -266,6 +546,180 @@ export class KpackStreamer {
       this.rawPacks.delete(oldest);
       this._purgeBitmapsForPack(oldest);
     }
+  }
+
+  _scheduleIdleDrain() {
+    if (this._idleScheduled || this.rasterQueue.size === 0) return;
+    if (typeof window === 'undefined') return;
+    this._idleScheduled = true;
+    const runSlice = (deadline) => {
+      this._idleScheduled = false;
+      const avail = deadline && typeof deadline.timeRemaining === 'function'
+        ? Math.min(this.defaultFrameBudgetMs, Math.max(1.5, deadline.timeRemaining() - 1.0))
+        : this.defaultFrameBudgetMs;
+      this.flushRasterQueue(avail);
+      if (this.rasterQueue.size > 0) this._scheduleIdleDrain();
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(runSlice, { timeout: 50 });
+    } else {
+      setTimeout(() => runSlice(null), 16);
+    }
+  }
+
+  enqueueFrameRaster(packKey, cacheKey, rleFrame, palette, cellW = 2.6, cellH = 4.05, priority = 1) {
+    if (!rleFrame) return;
+    const fullKey = `${packKey}:${cacheKey}`;
+    if (this.bitmapCache.has(fullKey)) return;
+    const existing = this.rasterQueue.get(fullKey);
+    if (existing) {
+      if (priority > existing.priority) existing.priority = priority;
+      return;
+    }
+    if (this.rasterQueue.size >= this.maxRasterQueue) {
+      // Drop lowest-priority oldest entry to keep pending queue bounded
+      let dropKey = null;
+      let lowestPri = Infinity;
+      for (const [k, j] of this.rasterQueue.entries()) {
+        if (j.priority < lowestPri) {
+          lowestPri = j.priority;
+          dropKey = k;
+        }
+      }
+      if (dropKey !== null && lowestPri <= priority) {
+        const dropped = this.rasterQueue.get(dropKey);
+        if (dropped?.canvas) { dropped.canvas.width = 0; dropped.canvas.height = 0; }
+        this.rasterQueue.delete(dropKey);
+      } else {
+        return;
+      }
+    }
+    this.rasterQueue.set(fullKey, createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palette, cellW, cellH, priority));
+    this._scheduleIdleDrain();
+  }
+
+  flushRasterQueue(budgetMs = 4.0) {
+    if (this.rasterQueue.size === 0) return 0;
+    const capMs = Math.max(0.5, Number(budgetMs) || this.defaultFrameBudgetMs);
+    const t0 = performance.now();
+    const deadlineMs = t0 + capMs;
+    let completedCount = 0;
+
+    while (this.rasterQueue.size > 0 && performance.now() < deadlineMs) {
+      // Pick highest-priority pending job (in-progress partial job preferred to finish cleanly)
+      let bestKey = null;
+      let bestJob = null;
+      for (const [k, job] of this.rasterQueue.entries()) {
+        if (!bestJob) {
+          bestKey = k;
+          bestJob = job;
+          continue;
+        }
+        if (job.priority > bestJob.priority) {
+          bestKey = k;
+          bestJob = job;
+        } else if (job.priority === bestJob.priority && job.initialized && !bestJob.initialized) {
+          bestKey = k;
+          bestJob = job;
+        }
+      }
+      if (!bestJob) break;
+
+      // Skip if the pack was evicted or already inserted
+      if (this.bitmapCache.has(bestKey)) {
+        this.rasterQueue.delete(bestKey);
+        continue;
+      }
+
+      const step = stepIncrementalRasterJob(bestJob, deadlineMs);
+      if (step.done) {
+        this.rasterQueue.delete(bestKey);
+        if (step.result) {
+          this._insertBitmapLru(bestKey, step.result);
+          completedCount++;
+        }
+      } else {
+        // Budget reached mid-frame; resume on next idle slice
+        break;
+      }
+    }
+    return completedCount;
+  }
+
+  _findNearestCachedFallback(packKey, cacheKey, fallbackCacheKeys = []) {
+    for (let i = 0; i < fallbackCacheKeys.length; i++) {
+      const fk = `${packKey}:${fallbackCacheKeys[i]}`;
+      const hit = this.bitmapCache.get(fk);
+      if (hit && hit.canvas && !hit._effectKind) return hit;
+    }
+    // Scan most-recent cached frames matching the same entity prefix (before second colon)
+    const firstColon = cacheKey.indexOf(':');
+    const entityPrefix = firstColon > 0 ? `${packKey}:${cacheKey.slice(0, firstColon + 1)}` : `${packKey}:`;
+    let latestMatch = null;
+    for (const [k, val] of this.bitmapCache.entries()) {
+      if (k.startsWith(entityPrefix) && val?.canvas && !val._effectKind) {
+        latestMatch = val;
+      }
+    }
+    return latestMatch;
+  }
+
+  requestFrameBitmap(packKey, cacheKey, rleFrame, palette, cellW = 2.6, cellH = 4.05, fallbackCacheKeys = [], priority = 2) {
+    const fullKey = `${packKey}:${cacheKey}`;
+    if (this.bitmapCache.has(fullKey)) {
+      const existing = this.bitmapCache.get(fullKey);
+      this.bitmapCache.delete(fullKey);
+      this.bitmapCache.set(fullKey, existing);
+      return existing;
+    }
+    if (!rleFrame) return null;
+
+    this.enqueueFrameRaster(packKey, cacheKey, rleFrame, palette, cellW, cellH, priority);
+    return this._findNearestCachedFallback(packKey, cacheKey, fallbackCacheKeys);
+  }
+
+  prewarmBossPack(packKey, data) {
+    if (!data || this.pinnedKeys.has(packKey)) return 0;
+    const bossId = data.bossId || packKey.replace(/^boss_/, '');
+    const pal = data.palette || [];
+    let queued = 0;
+    const MAX_PREWARM_PER_BOSS = 20;
+
+    // 1. Neutral poses (S, E, W, N)
+    for (const dir of ['S', 'E', 'W', 'N']) {
+      if (queued >= MAX_PREWARM_PER_BOSS) break;
+      const rle = data.neutral?.[dir];
+      if (rle) {
+        this.enqueueFrameRaster(packKey, `${bossId}:neutral:${dir}`, rle, pal, 2.6, 4.05, 0);
+        queued++;
+      }
+    }
+
+    // 2. Opening attack windup start frames (A01, A02 in S/E)
+    for (const atkId of ['A01', 'A02']) {
+      for (const dir of ['S', 'E']) {
+        if (queued >= MAX_PREWARM_PER_BOSS) break;
+        const frames = data.attacks?.[dir]?.[atkId];
+        if (Array.isArray(frames) && frames[0]) {
+          this.enqueueFrameRaster(packKey, `${bossId}:${atkId}:${dir}:0`, frames[0], pal, 2.6, 4.05, 0);
+          queued++;
+        }
+      }
+    }
+
+    // 3. First-appearance projectile frames (up to remaining prewarm budget)
+    if (data.projectiles && typeof data.projectiles === 'object') {
+      const pKeys = Object.keys(data.projectiles);
+      for (let i = 0; i < pKeys.length && queued < MAX_PREWARM_PER_BOSS; i++) {
+        const pk = pKeys[i];
+        const rle = data.projectiles[pk];
+        if (rle && rle.rows) {
+          this.enqueueFrameRaster(packKey, `bproj:${pk}`, rle, pal, 1.15, 1.7, 0);
+          queued++;
+        }
+      }
+    }
+    return queued;
   }
 
   async loadManifest() {
@@ -292,6 +746,9 @@ export class KpackStreamer {
       this._evictOldestNonPinnedPackIfNeeded(packKey);
       this.rawPacks.set(packKey, data);
       this.inflight.delete(packKey);
+      if (!this.pinnedKeys.has(packKey)) {
+        this.prewarmBossPack(packKey, data);
+      }
       return data;
     })().catch((err) => {
       this.inflight.delete(packKey);
@@ -312,21 +769,43 @@ export class KpackStreamer {
     }
     if (!rleFrame) return null;
 
-    if (this.bitmapCache.size >= this.maxBitmaps) {
-      const oldestKey = this.bitmapCache.keys().next().value;
-      if (oldestKey !== undefined) {
-        const old = this.bitmapCache.get(oldestKey);
-        if (old?.canvas) {
-          old.canvas.width = 0;
-          old.canvas.height = 0;
-        }
-        this.bitmapCache.delete(oldestKey);
-      }
-    }
-
     const raster = rasterizeRleFrameToCanvas(rleFrame, palette, cellW, cellH);
-    this.bitmapCache.set(fullKey, raster);
-    return raster;
+    raster._packKey = packKey;
+    raster._cacheKey = cacheKey;
+    return this._insertBitmapLru(fullKey, raster);
+  }
+
+  getDerivedStamp(sourceBmp, effectKind) {
+    if (!sourceBmp || !sourceBmp.canvas) return sourceBmp;
+    const packKey = sourceBmp._packKey || 'ui_stamps';
+    const baseKey = sourceBmp._cacheKey || 'anon';
+    const derivedCacheKey = `${baseKey}:${effectKind}`;
+    const fullKey = `${packKey}:${derivedCacheKey}`;
+    if (this.bitmapCache.has(fullKey)) {
+      const existing = this.bitmapCache.get(fullKey);
+      this.bitmapCache.delete(fullKey);
+      this.bitmapCache.set(fullKey, existing);
+      return existing;
+    }
+    const baked = bakeDerivedEffectStamp(sourceBmp, effectKind);
+    baked._packKey = packKey;
+    baked._cacheKey = derivedCacheKey;
+    return this._insertBitmapLru(fullKey, baked);
+  }
+
+  getRadialStamp(stampKey, width, height, x0, y0, r0, x1, y1, r1, stops = [], clipCircle = null) {
+    const fullKey = `ui_stamps:${stampKey}`;
+    if (this.bitmapCache.has(fullKey)) {
+      const existing = this.bitmapCache.get(fullKey);
+      this.bitmapCache.delete(fullKey);
+      this.bitmapCache.set(fullKey, existing);
+      return existing;
+    }
+    const baked = bakeRadialGradientStamp(width, height, x0, y0, r0, x1, y1, r1, stops, clipCircle);
+    if (!baked) return null;
+    baked._packKey = 'ui_stamps';
+    baked._cacheKey = stampKey;
+    return this._insertBitmapLru(fullKey, baked);
   }
 
   evictExcept(keepKeys = []) {
@@ -350,6 +829,7 @@ export class KpackStreamer {
       maxBossPacks: this.maxBossPacks,
       cachedBitmaps: this.bitmapCache.size,
       maxBitmaps: this.maxBitmaps,
+      pendingRasterJobs: this.rasterQueue.size,
     };
   }
 }

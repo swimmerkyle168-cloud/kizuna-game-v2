@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0-kizuna-legacy-removal-report",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "policy": "ZERO_DESTRUCTIVE_DELETIONS_OF_FROZEN_OR_CREATOR_ASSETS",
+  "blocked_or_retired_items": [
+    {
+      "target": "src/game/arena_renderer.mjs generic pink enemyProjRim circle fallback",
+      "status": "REMOVED_IN_P0_REPAIR",
+      "replacement": "Load canonical .kpack.json projectile/stage art & sandbox procedural attack visuals; flag missing slots with MISSING_CANONICAL_ATTACK_ASSET."
+    },
+    {
+      "target": "scripts/build_kpack_runtime.mjs lossy single-frame F1/dropped F2 packer",
+      "status": "REPAIRED_IN_P0_REPAIR",
+      "replacement": "Inherit ascii.cols/rows for F2_ORB and pack all F1/F2 lifecycle stages (formation, travel, travel_8dir, contact, impact, shards, residue)."
+    },
+    {
+      "target": "kizuna-2-handoff/*.html retired review pages & scripts/patch_*.mjs",
+      "status": "QUARANTINED_BY_SERVER_410_404_NO_DELETE"
+    }
+  ]
+}

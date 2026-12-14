@@ -114,10 +114,58 @@
     }
     body[data-state="defeat"] .overlay#screen-end { background: rgba(7, 7, 10, 0.56); }
     body[data-state="title"] #screen-title { display: flex; }
+    body[data-state="opening"] #screen-opening { display: flex; }
     body[data-state="shop"] #screen-shop { display: flex; }
     body[data-state="paused"] #screen-pause { display: flex; }
     body[data-state="stash"] #screen-stash-vault { display: flex; }
     body[data-state="victory"] #screen-end, body[data-state="defeat"] #screen-end { display: flex; }
+
+    .opening-stage {
+      width: min(760px, 92vw);
+      background: rgba(11, 11, 16, 0.94);
+      border: 1px solid var(--kz-border-gold, #7c6230);
+      border-radius: 8px;
+      padding: 26px 30px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+      text-align: center;
+    }
+    .opening-progress-track {
+      width: 100%; height: 4px; background: #14141c; border-radius: 2px;
+      margin: 14px 0 18px; overflow: hidden; border: 1px solid #352915;
+    }
+    .opening-progress-fill {
+      height: 100%; background: var(--gold); width: 0%;
+    }
+    .tutorial-chip {
+      align-self: center;
+      background: rgba(14, 24, 38, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-size: 11.5px;
+      color: #e0f2fe;
+      max-width: 720px;
+      text-align: center;
+      pointer-events: auto;
+    }
+    .cue-lock-chip {
+      align-self: center;
+      background: rgba(18, 22, 34, 0.94);
+      border: 1px solid #38bdf8;
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-size: 11.5px;
+      color: #bae6fd;
+      display: flex; align-items: center; gap: 10px;
+      pointer-events: auto;
+    }
+    .restore-diff-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; text-align: left;
+    }
+    .restore-diff-card {
+      background: #0d0d12; border: 1px solid var(--border); border-radius: 6px; padding: 12px;
+      font-size: 12px; line-height: 1.6;
+    }
 
     button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
       outline: 2px solid var(--gold);
@@ -291,6 +339,11 @@
     </div>
 
     <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <div id="hud-boss-cue-lock" class="cue-lock-chip kz-tabular" style="display:none">
+        <span id="hud-boss-cue-text">FROST TITAN DESCENDS</span>
+        <button type="button" class="hud-btn" id="btn-skip-boss-cue" style="padding:3px 8px;font-size:10.5px">Skip [Space]</button>
+      </div>
+      <div id="hud-tutorial-chip" class="tutorial-chip" style="display:none"></div>
       <div id="hud-dacer-lore" class="dacer-lore-strip"></div>
       <div class="hud-bottom">
         <div class="skill-chip ready" id="chip-dash">DASH [Shift]<span>READY</span></div>
@@ -303,8 +356,24 @@
     </div>
   </div>
 
+  <div id="screen-opening" class="overlay">
+    <div class="opening-stage">
+      <div id="opening-beat-label" class="kz-tabular" style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:var(--gold)">BEAT I · THE SEALED THRESHOLD</div>
+      <h2 id="opening-speaker" class="d2-serif" style="margin:6px 0 8px;font-size:24px;color:var(--text)">Dacer (The Archivist)</h2>
+      <p id="opening-line" style="font-family:Georgia,serif;font-style:italic;font-size:15px;color:#e7d9b4;line-height:1.55;margin:0"></p>
+      <div class="opening-progress-track"><div id="opening-progress-fill" class="opening-progress-fill"></div></div>
+      <div style="display:flex;justify-content:center;gap:10px">
+        <button type="button" class="btn-gold" id="btn-skip-opening">Skip Opening [Space / Esc]</button>
+      </div>
+    </div>
+  </div>
+
   <div id="screen-title" class="overlay">
     <div class="modal title-modal">
+      <svg width="42" height="28" viewBox="0 0 42 28" aria-hidden="true" style="margin-bottom:4px;opacity:0.9">
+        <path d="M21 2 L38 14 L21 26 L4 14 Z" fill="none" stroke="#d4a938" stroke-width="1.5"/>
+        <circle cx="21" cy="14" r="4" fill="#38bdf8" fill-opacity="0.85"/>
+      </svg>
       <h1 class="logo">KIZUNA</h1>
       <div class="subtitle">Citadel Ascension · 28-Boss Bullet-Hell Action RPG · 233 Diablo 2 Items</div>
 
@@ -336,6 +405,9 @@
             <option value="18">Wave 18 · Dreadnought</option>
             <option value="31">Wave 31 · Pip &amp; Pop Twin Finale</option>
           </select>
+        </label>
+        <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="title-skip-tutorial" /> Skip Wave 1 Tutorial
         </label>
       </div>
 
@@ -464,6 +536,10 @@
           <label><input type="checkbox" id="set-autofire" /> Hold Fire Automatically</label>
         </div>
         <div class="setting-row">
+          <span>Skip Wave 1 Action Tutorial &amp; Opening</span>
+          <label><input type="checkbox" id="set-skiptutorial" /> Experienced Player Mode</label>
+        </div>
+        <div class="setting-row">
           <span>Portable Save Export / Import (.json)</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn-secondary" id="btn-export-save">To Text</button>
@@ -486,6 +562,7 @@
               <button type="button" class="btn-secondary" id="btn-cloud-signout" style="display:none">Sign Out</button>
               <button type="button" class="btn-secondary" id="btn-cloud-upload" disabled>Upload Cloud Backup</button>
               <button type="button" class="btn-secondary" id="btn-cloud-download" disabled>Restore Cloud Backup</button>
+              <button type="button" class="btn-secondary" id="btn-cloud-rollback" disabled>Rollback Local Snapshot</button>
             </div>
           </div>
           <div id="cloud-save-status" class="kz-tabular" style="font-size:11px;color:#38bdf8;margin-top:6px;min-height:16px"></div>
@@ -538,6 +615,20 @@
     </div>
   </div>
 
+  <div id="screen-cloud-restore" class="overlay" style="z-index:40">
+    <div class="modal" style="width:min(660px,94vw)">
+      <h2 style="margin:0 0 6px;font-size:20px;color:var(--gold)">Confirm Cloud Save Restore</h2>
+      <div id="cloud-restore-warning" style="font-size:12.5px;color:var(--muted)">
+        Your local save and cloud backup differ. Restoring saves an automatic recovery snapshot locally before overwriting.
+      </div>
+      <div id="cloud-restore-diff" class="restore-diff-grid kz-tabular"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+        <button type="button" class="btn-secondary" id="btn-cancel-cloud-restore">Cancel</button>
+        <button type="button" class="btn-gold" id="btn-confirm-cloud-restore">Save Recovery Snapshot &amp; Restore</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import {
       ENGINE_CONSTANTS, LOCKED_SACRED_VICTORY_LINE, D2_IAS_BREAKPOINTS_PCT,
@@ -566,6 +657,7 @@
       loadSaveData, writeSaveData, recordBossDefeat, recordDiscoveredItem,
       exportSaveJson, importSaveJson, pollGamepadInput,
       isStashUnlocked, extractItemsToStash, withdrawStashItem, removeStashItem,
+      createRecoverySnapshot, loadRecoverySnapshot, restoreFromRecoverySnapshot, compareSaveRevisions,
     } from '/src/game/save_codex.mjs';
     import { sharedItemIconAtlas } from '/src/game/item_art_engine.mjs';
     import { sharedArtifactInspector } from '/src/game/artifact_inspector.mjs';
@@ -574,6 +666,11 @@
       uploadCloudBackup, downloadCloudBackup,
     } from '/src/game/cloud_save.mjs';
     import { getDacerLoreForWave, formatLoreTooltipHtml } from '/src/game/dacerd_story.mjs';
+    import {
+      createPresentationState, getActiveOpeningBeat, stepOpeningBeat, skipCitadelOpening,
+      startFrostEntranceCue, startFrostShatterCue, skipBossCue, stepBossCueFrame,
+      resetTutorialForRun, stepActionTutorial,
+    } from '/src/game/cinematics_tutorial.mjs';
     import { renderArenaFrame } from '/src/game/arena_renderer.mjs';
 
     const canvas = document.getElementById('game-canvas');
@@ -582,6 +679,14 @@
     const audio = new KizunaAudioEngine();
     let saveData = loadSaveData();
     sharedArtifactInspector.setEconomyGetter(() => economy);
+
+    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let presentation = createPresentationState({
+      skipOpening: true,
+      skipTutorial: Boolean(saveData.settings?.skipTutorial),
+      reducedMotion: Boolean(prefersReducedMotion),
+    });
+    let pendingCloudRestore = null;
 
     let gameState = 'title';
     let selectedHero = 'sev';
@@ -744,6 +849,29 @@
       }
     }
 
+    function syncOpeningOverlayUI(beat) {
+      if (!beat) return;
+      document.getElementById('opening-beat-label').textContent = beat.title;
+      document.getElementById('opening-beat-label').style.color = beat.accentHex;
+      document.getElementById('opening-speaker').textContent = beat.speaker;
+      document.getElementById('opening-line').textContent = `“${beat.line}”`;
+      document.getElementById('opening-progress-fill').style.width = `${Math.round(beat.progress * 100)}%`;
+      document.getElementById('opening-progress-fill').style.background = beat.accentHex;
+    }
+
+    function finishOpeningAndEnterArena() {
+      skipCitadelOpening(presentation);
+      queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
+      setScreenState('playing');
+    }
+
+    function triggerWaveEntranceCues(waveNum) {
+      if (waveNum === 2 && combat?.enemies) {
+        const frost = combat.enemies.find((e) => e.isBoss && (e.bossId === 'frost' || e.entityId === 'frost'));
+        if (frost) startFrostEntranceCue(presentation, frost);
+      }
+    }
+
     async function startNewRun(startWave = 1, resumeSaved = null) {
       if (typeof navigator === 'undefined' || navigator.userActivation?.isActive || navigator.userActivation?.hasBeenActive) {
         audio.unlock();
@@ -791,11 +919,26 @@
       waveStartTick = combat.tick;
       waveClearPendingFrames = 0;
 
+      const autoQuery = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autostart') === '1';
+      const showOpening = startWave === 1 && !resumeSaved && !saveData.settings.skipTutorial && !autoQuery;
+      presentation = createPresentationState({
+        skipOpening: !showOpening,
+        skipTutorial: Boolean(saveData.settings.skipTutorial),
+        reducedMotion: Boolean(prefersReducedMotion),
+      });
+      resetTutorialForRun(presentation, combat, startWave);
+      triggerWaveEntranceCues(startWave);
+
       if (!resumeSaved) saveData.stats.totalRuns = (saveData.stats.totalRuns || 0) + 1;
       persistCurrentRun();
       updateDacerLoreBanner();
-      queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
-      setScreenState('playing');
+      if (showOpening) {
+        syncOpeningOverlayUI(getActiveOpeningBeat(presentation));
+        setScreenState('opening');
+      } else {
+        queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
+        setScreenState('playing');
+      }
     }
 
     function spawnGroundLoot(x, y, isBoss = false, explicitItem = null) {
@@ -1371,14 +1514,35 @@
       document.getElementById('set-shake').value = saveData.settings.shakeScale;
       document.getElementById('set-colorblind').value = saveData.settings.colorblindMode;
       document.getElementById('set-autofire').checked = Boolean(saveData.settings.autoFire);
+      const skipChk = document.getElementById('set-skiptutorial');
+      if (skipChk) skipChk.checked = Boolean(saveData.settings.skipTutorial);
+      const titleSkipChk = document.getElementById('title-skip-tutorial');
+      if (titleSkipChk) titleSkipChk.checked = Boolean(saveData.settings.skipTutorial);
+      const rbBtn = document.getElementById('btn-cloud-rollback');
+      if (rbBtn) rbBtn.disabled = !loadRecoverySnapshot();
     }
 
     function isBound(action, code) { return (saveData.settings.keybinds[action] || []).includes(code); }
 
     window.addEventListener('keydown', (e) => {
       audio.unlock();
+      if (pendingCloudRestore && e.code === 'Escape') {
+        pendingCloudRestore = null;
+        document.getElementById('screen-cloud-restore').style.display = 'none';
+        return;
+      }
       if (sharedArtifactInspector.isOpen()) {
         if (e.code === 'Escape') { sharedArtifactInspector.closeInspectModal(); }
+        return;
+      }
+      if (gameState === 'opening' && (e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter')) {
+        e.preventDefault();
+        finishOpeningAndEnterArena();
+        return;
+      }
+      if (gameState === 'playing' && presentation?.bossCue?.controlsLocked && (e.code === 'Space' || e.code === 'Escape')) {
+        e.preventDefault();
+        skipBossCue(presentation, combat?.enemies || []);
         return;
       }
       if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
@@ -1555,12 +1719,16 @@
 
     document.querySelectorAll('.tab-btn').forEach((btn) => { btn.onclick = () => openPauseTab(btn.dataset.tab); });
 
+    document.getElementById('btn-skip-opening').onclick = () => finishOpeningAndEnterArena();
+    document.getElementById('btn-skip-boss-cue').onclick = () => skipBossCue(presentation, combat?.enemies || []);
+
     document.getElementById('shop-continue-btn').onclick = async () => {
       if (isWaveCleared(combat)) {
         const nextWave = director.wave + 1;
         await warmupCoreAndWavePacks(nextWave);
         spawnWaveEncounter(combat, director, nextWave);
         waveStartTick = combat.tick; waveClearPendingFrames = 0; persistCurrentRun();
+        triggerWaveEntranceCues(nextWave);
         updateDacerLoreBanner();
         queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
       }
@@ -1593,9 +1761,12 @@
     };
 
     const bindSetting = (id, key, isBool = false) => {
-      document.getElementById(id).addEventListener('input', (e) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', (e) => {
         saveData.settings[key] = isBool ? e.target.checked : (id === 'set-colorblind' ? e.target.value : Number(e.target.value));
         audio.setVolumes(saveData.settings); writeSaveData(saveData);
+        if (key === 'skipTutorial') syncSettingsControls();
       });
     };
     bindSetting('set-master-vol', 'masterVol');
@@ -1604,6 +1775,8 @@
     bindSetting('set-shake', 'shakeScale');
     bindSetting('set-colorblind', 'colorblindMode');
     bindSetting('set-autofire', 'autoFire', true);
+    bindSetting('set-skiptutorial', 'skipTutorial', true);
+    bindSetting('title-skip-tutorial', 'skipTutorial', true);
 
     document.getElementById('btn-export-save').onclick = () => { document.getElementById('save-json-box').value = exportSaveJson(saveData); };
     document.getElementById('btn-import-save').onclick = () => {
@@ -1663,24 +1836,88 @@
       try {
         st.textContent = 'Uploading manual backup to Cloud Vault...';
         const res = await uploadCloudBackup(saveData);
-        st.textContent = `Cloud Backup updated (Wave ${res.highestWave} · Stash ${res.stashCount}/${MAX_STASH_CAPACITY} · Victories ${res.victories}).`;
+        st.textContent = `Cloud Backup v${res.saveRevision} updated (Wave ${res.highestWave} · Stash ${res.stashCount}/${MAX_STASH_CAPACITY} · ${(res.payloadBytes / 1024).toFixed(1)}KB).`;
       } catch (err) {
         st.textContent = `Cloud upload failed: ${err?.message || 'Permission or network error'}`;
       }
     };
+
+    function applyConfirmedCloudRestore(res) {
+      createRecoverySnapshot(saveData, localStorage, 'pre_cloud_restore');
+      saveData = res.saveData;
+      writeSaveData(saveData, localStorage, { preserveRevision: true });
+      syncSettingsControls(); renderCodexAndManual(); syncTitleStashButton();
+      const repairTxt = res.repairedCount ? ` (${res.repairedCount} repaired bounds)` : '';
+      document.getElementById('cloud-save-status').textContent =
+        `Restored Cloud Backup v${res.meta.saveRevision} (Wave ${res.meta.highestWave} · Stash ${res.meta.stashCount}/${MAX_STASH_CAPACITY})${repairTxt}. Local recovery snapshot saved.`;
+    }
+
+    function openCloudRestoreModal(res, diff) {
+      pendingCloudRestore = res;
+      const modal = document.getElementById('screen-cloud-restore');
+      const box = document.getElementById('cloud-restore-diff');
+      const fmtTs = (ms) => (ms ? new Date(ms).toLocaleString() : 'Not timestamped');
+      box.innerHTML = `
+        <div class="restore-diff-card">
+          <div style="font-weight:800;color:#9aa6b8;margin-bottom:4px">CURRENT LOCAL SAVE</div>
+          <div>Revision: <b>#${diff.localSummary.saveRevision}</b></div>
+          <div>Highest Wave: <b>${diff.localSummary.highestWave}</b> · Victories: <b>${diff.localSummary.victories}</b></div>
+          <div>Stash Items: <b>${diff.localSummary.stashCount}/${MAX_STASH_CAPACITY}</b> · Codex: <b>${diff.localSummary.discoveredCount}</b></div>
+          <div style="color:var(--muted);font-size:11px;margin-top:4px">${escHtml(fmtTs(diff.localSummary.updatedAtMs))}</div>
+        </div>
+        <div class="restore-diff-card" style="border-color:var(--gold)">
+          <div style="font-weight:800;color:var(--gold);margin-bottom:4px">CLOUD BACKUP CANDIDATE</div>
+          <div>Revision: <b>#${diff.cloudSummary.saveRevision}</b> (${escHtml(diff.direction.replace('_', ' '))})</div>
+          <div>Highest Wave: <b>${diff.cloudSummary.highestWave}</b> · Victories: <b>${diff.cloudSummary.victories}</b></div>
+          <div>Stash Items: <b>${diff.cloudSummary.stashCount}/${MAX_STASH_CAPACITY}</b> · Codex: <b>${diff.cloudSummary.discoveredCount}</b></div>
+          <div style="color:var(--muted);font-size:11px;margin-top:4px">${escHtml(fmtTs(res.meta.backupTimestampMs))}</div>
+        </div>`;
+      modal.style.display = 'flex';
+    }
+
+    document.getElementById('btn-cancel-cloud-restore').onclick = () => {
+      pendingCloudRestore = null;
+      document.getElementById('screen-cloud-restore').style.display = 'none';
+      document.getElementById('cloud-save-status').textContent = 'Cloud restore cancelled. Local save untouched.';
+    };
+    document.getElementById('btn-confirm-cloud-restore').onclick = () => {
+      if (!pendingCloudRestore) return;
+      const candidate = pendingCloudRestore;
+      pendingCloudRestore = null;
+      document.getElementById('screen-cloud-restore').style.display = 'none';
+      applyConfirmedCloudRestore(candidate);
+    };
+    document.getElementById('btn-cloud-rollback').onclick = () => {
+      const rb = restoreFromRecoverySnapshot();
+      if (!rb.ok || !rb.saveData) {
+        document.getElementById('cloud-save-status').textContent = 'No local recovery snapshot available.';
+        return;
+      }
+      saveData = rb.saveData;
+      syncSettingsControls(); renderCodexAndManual(); syncTitleStashButton();
+      document.getElementById('cloud-save-status').textContent = `Rolled back to local recovery snapshot from ${new Date(rb.capturedAtMs).toLocaleTimeString()}.`;
+    };
+
     document.getElementById('btn-cloud-download').onclick = async () => {
       const st = document.getElementById('cloud-save-status');
       try {
-        st.textContent = 'Checking Cloud Vault backup...';
+        st.textContent = 'Checking & validating Cloud Vault backup...';
         const res = await downloadCloudBackup();
-        if (!res.found || !res.saveData) {
+        if (!res.found) {
           st.textContent = 'No Cloud Backup found for this Google account yet.';
           return;
         }
-        saveData = res.saveData;
-        writeSaveData(saveData);
-        syncSettingsControls(); renderCodexAndManual(); syncTitleStashButton();
-        st.textContent = `Restored Cloud Backup (Wave ${res.meta.highestWave} · Stash ${res.meta.stashCount}/${MAX_STASH_CAPACITY}).`;
+        if (res.corrupted || !res.saveData) {
+          st.textContent = `Cloud backup rejected (${(res.errors || ['INVALID_DATA']).join(', ')}). Local save preserved untouched.`;
+          return;
+        }
+        const diff = compareSaveRevisions(saveData, res.saveData);
+        if (diff.requiresConfirmation) {
+          openCloudRestoreModal(res, diff);
+          st.textContent = `Diff detected (Local r${diff.localSummary.saveRevision} vs Cloud r${diff.cloudSummary.saveRevision}) — confirmation required.`;
+        } else {
+          applyConfirmedCloudRestore(res);
+        }
       } catch (err) {
         st.textContent = `Cloud restore failed: ${err?.message || 'Permission or network error'}`;
       }
@@ -1702,7 +1939,15 @@
       const rawDt = Math.min(ENGINE_CONSTANTS.MAX_FRAME_DT_SEC, Math.max(0, frameDeltaMs / 1000));
       lastTimeMs = nowMs;
 
-      if (gameState === 'playing' && combat && director) {
+      if (gameState === 'opening' && combat && director) {
+        const beatStep = stepOpeningBeat(presentation, 1);
+        if (beatStep.justCompleted) {
+          finishOpeningAndEnterArena();
+        } else if (beatStep.beat) {
+          syncOpeningOverlayUI(beatStep.beat);
+          renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0, presentation });
+        }
+      } else if (gameState === 'playing' && combat && director) {
         const pad = pollGamepadInput(prevPadButtons);
         prevPadButtons = pad.nextButtons;
         if (pad.connected) {
@@ -1725,12 +1970,29 @@
         accumSec += rawDt;
         let steps = 0;
         while (accumSec >= ENGINE_CONSTANTS.SIM_DT_SEC && steps < 4) {
-          stepCombatFrame(combat, (st) => stepBossDirector(st, director), loadoutInfo?.activeSpells || []);
+          const cueStep = stepBossCueFrame(presentation, combat.enemies);
+          const cueLockChip = document.getElementById('hud-boss-cue-lock');
+          if (cueLockChip) {
+            if (cueStep.active && cueStep.controlsLocked) {
+              cueLockChip.style.display = 'flex';
+              document.getElementById('hud-boss-cue-text').textContent =
+                `FROST TITAN DESCENDS · CONTROL RETURNS IN ${cueStep.remainingSec.toFixed(1)}s`;
+            } else {
+              cueLockChip.style.display = 'none';
+            }
+          }
+
+          stepCombatFrame(
+            combat,
+            cueStep.controlsLocked ? null : ((st) => stepBossDirector(st, director)),
+            loadoutInfo?.activeSpells || []
+          );
           for (let i = 0; i < combat.events.length; i++) {
             const ev = combat.events[i];
             audio.playEvent(ev.type);
             if (ev.type === 'bossKill') {
               recordBossDefeat(saveData, ev.enemyId, Math.max(1, (combat.tick - waveStartTick) / 60));
+              if (ev.enemyId === 'frost') startFrostShatterCue(presentation, ev.x, ev.y);
               spawnGroundLoot(ev.x, ev.y, true);
               const sigDrop = rollBossSignatureDrop(ev.enemyId, director.wave, runRng);
               if (sigDrop) {
@@ -1751,6 +2013,16 @@
               queueAnnouncement('5 FEATHERS GATHERED', 'Jamina Secret Ending unlocked upon victory!', '#fde047');
             }
           }
+          const tutStep = stepActionTutorial(presentation, combat, director, economy?.backpack?.length || 0);
+          const tutChip = document.getElementById('hud-tutorial-chip');
+          if (tutChip) {
+            if (tutStep && !presentation.bossCue.controlsLocked) {
+              tutChip.style.display = 'block';
+              tutChip.innerHTML = `<b style="color:#38bdf8">${tutStep.shortLabel}:</b> ${escHtml(tutStep.prompt)}`;
+            } else {
+              tutChip.style.display = 'none';
+            }
+          }
           accumSec -= ENGINE_CONSTANTS.SIM_DT_SEC;
           steps++;
         }
@@ -1765,11 +2037,19 @@
           if (waveClearPendingFrames >= 54) handleWaveVictoryStep();
         }
 
-        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: saveData.settings.shakeScale });
+        const renderStartMs = performance.now();
+        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: saveData.settings.shakeScale, presentation });
         syncHud();
+        const renderElapsedMs = performance.now() - renderStartMs;
+        if (renderElapsedMs < 11.0 && typeof streamer.flushRasterQueue === 'function') {
+          streamer.flushRasterQueue(Math.min(4.0, 11.0 - renderElapsedMs));
+        }
       } else if (combat && director && needsStaticRender) {
         needsStaticRender = false;
-        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0 });
+        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0, presentation });
+        if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(4.0);
+      } else if (typeof streamer.flushRasterQueue === 'function' && streamer.rasterQueue?.size > 0) {
+        streamer.flushRasterQueue(4.0);
       }
       requestAnimationFrame(mainLoop);
     }

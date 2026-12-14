@@ -1,6 +1,6 @@
 {
   "schema": "KIZUNA_KPACK_RLE_V1",
-  "generatedAt": "2026-12-13T15:19:30.274Z",
+  "generatedAt": "2026-12-14T09:22:07.481Z",
   "packs": {
     "core_heroes": {
       "bytes": 6240314,
@@ -20,159 +20,155 @@
     },
     "boss_frost": {
       "bossId": "frost",
-      "bytes": 7239148,
+      "bytes": 7459914,
       "dirs": 8,
-      "projCount": 1
+      "projCount": 2
     },
     "boss_lina_reverse": {
       "bossId": "lina_reverse",
-      "bytes": 19652462,
+      "bytes": 19665349,
       "dirs": 8,
       "projCount": 5
     },
     "boss_moonhowl": {
       "bossId": "moonhowl",
-      "bytes": 21195709,
+      "bytes": 21205970,
       "dirs": 8,
       "projCount": 6
     },
     "boss_isoka": {
       "bossId": "isoka",
-      "bytes": 10008197,
+      "bytes": 10013025,
       "dirs": 8,
       "projCount": 7
     },
     "boss_ronin": {
       "bossId": "ronin",
-      "bytes": 12357328,
+      "bytes": 12359500,
       "dirs": 8,
       "projCount": 5
     },
     "boss_brinebeard": {
       "bossId": "brinebeard",
-      "bytes": 11890710,
+      "bytes": 11895122,
       "dirs": 8,
       "projCount": 5
     },
     "boss_conductor": {
       "bossId": "conductor",
-      "bytes": 14488476,
+      "bytes": 14494037,
       "dirs": 8,
       "projCount": 9
     },
     "boss_vespa": {
       "bossId": "vespa",
-      "bytes": 15117684,
+      "bytes": 15119348,
       "dirs": 8,
       "projCount": 4
     },
     "boss_bananqueen": {
       "bossId": "bananqueen",
-      "bytes": 13626455,
+      "bytes": 13631004,
       "dirs": 8,
       "projCount": 5
     },
     "boss_dreadnot": {
       "bossId": "dreadnot",
-      "bytes": 14469664,
+      "bytes": 14477723,
       "dirs": 8,
       "projCount": 5
     },
     "boss_gargantua": {
       "bossId": "gargantua",
-      "bytes": 15858279,
+      "bytes": 15870493,
       "dirs": 8,
       "projCount": 8
     },
     "boss_hollowwarden": {
       "bossId": "hollowwarden",
-      "bytes": 10831689,
+      "bytes": 10838591,
       "dirs": 8,
       "projCount": 6
     },
     "boss_honeybear": {
       "bossId": "honeybear",
-      "bytes": 16889210,
+      "bytes": 16919173,
       "dirs": 8,
       "projCount": 15
     },
     "boss_indie": {
       "bossId": "indie",
-      "bytes": 10416895,
+      "bytes": 10426582,
       "dirs": 8,
       "projCount": 9
     },
     "boss_leviathan": {
       "bossId": "leviathan",
-      "bytes": 13687615,
+      "bytes": 13697982,
       "dirs": 8,
       "projCount": 7
     },
     "boss_librarian": {
       "bossId": "librarian",
-      "bytes": 12422154,
+      "bytes": 12428012,
       "dirs": 8,
       "projCount": 6
     },
     "boss_pip": {
       "bossId": "pip",
-      "bytes": 13348934,
+      "bytes": 13358051,
       "dirs": 8,
       "projCount": 5
     },
     "boss_pop": {
       "bossId": "pop",
-      "bytes": 14589888,
+      "bytes": 14598815,
       "dirs": 8,
       "projCount": 5
     },
     "boss_porkking": {
       "bossId": "porkking",
-      "bytes": 12578858,
+      "bytes": 12588378,
       "dirs": 8,
       "projCount": 8
     },
     "boss_sora": {
       "bossId": "sora",
-      "bytes": 10193778,
+      "bytes": 10201791,
       "dirs": 8,
       "projCount": 7
     },
     "boss_starweaver": {
       "bossId": "starweaver",
-      "bytes": 13242837,
+      "bytes": 13247430,
       "dirs": 8,
       "projCount": 5
     },
     "boss_sugarplum": {
       "bossId": "sugarplum",
-      "bytes": 15961495,
+      "bytes": 15966774,
       "dirs": 8,
       "projCount": 7
     },
     "boss_thorndjinn": {
       "bossId": "thorndjinn",
-      "bytes": 15602486,
+      "bytes": 15609559,
       "dirs": 8,
       "projCount": 7
     },
     "boss_timeoracle": {
       "bossId": "timeoracle",
-      "bytes": 20498314,
+      "bytes": 20507589,
       "dirs": 8,
       "projCount": 7
     },
     "boss_wobble": {
       "bossId": "wobble",
-      "bytes": 14453542,
+      "bytes": 14461128,
       "dirs": 8,
       "projCount": 6
-    },
-    "core_secrets": {
-      "bytes": 1069698,
-      "count": 28
     }
   },
-  "totalPackedBytes": 365251191,
-  "totalPackedMB": 348.33
+  "totalPackedBytes": 364601026,
+  "totalPackedMB": 347.71
 }

@@ -10,8 +10,15 @@ import {
 import { createSeededRng } from '../src/game/contracts.mjs';
 import {
   createDefaultSaveData,
+  writeSaveData,
+  loadSaveData,
   exportSaveJson,
   importSaveJson,
+  createRecoverySnapshot,
+  loadRecoverySnapshot,
+  restoreFromRecoverySnapshot,
+  compareSaveRevisions,
+  validateAndRepairRestoredSave,
   MAX_STASH_CAPACITY,
 } from '../src/game/save_codex.mjs';
 import {
@@ -31,9 +38,18 @@ import {
   stepBossDirector,
 } from '../src/game/boss_director.mjs';
 import {
-  DIRTY_DOZEN_CASES,
+  ALL_16_SECURITY_CASES,
   verifyRulesSourceGuards,
 } from '../firestore.rules.test.ts';
+
+function makeMemoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(k, String(v)); },
+    removeItem: (k) => { map.delete(k); },
+  };
+}
 
 test('Shared Artifact Inspector builds non-destructive snapshots across rolled & catalog items', () => {
   const rng = createSeededRng(4242);
@@ -53,33 +69,49 @@ test('Shared Artifact Inspector builds non-destructive snapshots across rolled &
   assert.equal(equippedSnap.isEquipped, true);
   assert.equal(equippedSnap.comparison.current, null);
 
-  // Rolled Magic/Rare item formatting
   const magicItem = rollLootDropForWave(5, 25, false, rng);
   const magicSnap = buildArtifactInspectionSnapshot(magicItem, economy);
   assert.ok(magicSnap.stats.some((s) => s.label.includes('Attack Range')));
 
-  // Verify non-destructive guarantee: economy unchanged
   assert.equal(JSON.stringify(economy), beforeSnapshot);
 });
 
-test('Portable JSON save round-trip and Cloud Backup blueprint schema guards enforce bounds & zero PII', () => {
+test('Portable JSON save & Cloud Backup blueprint schema guards enforce monotonic revision, size limits & zero PII', () => {
   const save = createDefaultSaveData();
   save.stashUnlocked = true;
   save.stats.victories = 2;
   save.stats.highestWave = 31;
   save.discoveredItems = Array.from({ length: 300 }, (_, i) => `item_${i}_${'x'.repeat(100)}`);
-  save.stash = Array.from({ length: 75 }, (_, i) => ({ id: `stash_${i}`, name: `Relic ${i}`, rarity: 'Unique', type: 'Sword', extraGarbage: new Array(20).fill(1) }));
+  save.stash = Array.from({ length: 75 }, (_, i) => ({
+    id: `rand_stash_${i}`,
+    name: `Relic ${i}`,
+    rarity: 'Unique',
+    type: 'Sword',
+    stars: 2,
+    extraGarbage: new Array(20).fill(1),
+  }));
 
-  // Portable export/import round-trip
+  const storage = makeMemoryStorage();
+  writeSaveData(save, storage);
+  assert.equal(save.saveRevision, 2);
+
   const jsonText = exportSaveJson(save);
-  const reimported = importSaveJson(jsonText, null);
+  const reimported = importSaveJson(jsonText, storage);
   assert.equal(reimported.stash.length, MAX_STASH_CAPACITY);
   assert.equal(reimported.stashUnlocked, true);
+  assert.ok(reimported.saveRevision >= 3);
 
-  // Cloud save document builder synced with firebase-blueprint.json & firestore.rules
-  const cloudDoc = buildCloudSaveDocument(save, 'user_abc123');
+  const t0 = performance.now();
+  const cloudDoc = buildCloudSaveDocument(reimported, 'user_abc123');
+  const buildMs = performance.now() - t0;
+  const docBytes = Buffer.byteLength(JSON.stringify(cloudDoc), 'utf8');
+
+  assert.ok(buildMs < 20, `Cloud serialization should remain fast (<20ms), got ${buildMs.toFixed(2)}ms`);
+  assert.ok(docBytes < 200_000, `Cloud doc bytes should remain compact, got ${docBytes}`);
   assert.equal(cloudDoc.ownerId, 'user_abc123');
   assert.equal(cloudDoc.schemaVersion, 2);
+  assert.equal(cloudDoc.saveRevision, reimported.saveRevision);
+  assert.ok(typeof cloudDoc.backupTimestampMs === 'number' && cloudDoc.backupTimestampMs > 0);
   assert.equal(cloudDoc.stashCount, 60);
   assert.equal(cloudDoc.highestWave, 31);
   assert.equal(cloudDoc.victories, 2);
@@ -90,11 +122,64 @@ test('Portable JSON save round-trip and Cloud Backup blueprint schema guards enf
   assert.equal('phone' in cloudDoc, false);
   assert.equal(OperationType.UPDATE, 'update');
 
-  // Invalid UID rejection
-  assert.throws(() => buildCloudSaveDocument(save, 'bad/uid!'), /INVALID_OWNER_UID/);
+  assert.throws(() => buildCloudSaveDocument(reimported, 'bad/uid!'), /INVALID_OWNER_UID/);
+  assert.equal(verifyRulesSourceGuards(), ALL_16_SECURITY_CASES.length);
+  assert.equal(ALL_16_SECURITY_CASES.length, 16);
+});
 
-  // Verify Dirty Dozen & firestore.rules structural assertions
-  assert.equal(verifyRulesSourceGuards(), DIRTY_DOZEN_CASES.length);
+test('Restore Gate enforces automatic local recovery snapshot, revision conflict diffing & tampered payload rejection', () => {
+  const storage = makeMemoryStorage();
+  const validCatalogIds = new Set(MASTER_233_ITEMS_CATALOG.map((it) => it.id));
+
+  const localSave = createDefaultSaveData();
+  localSave.stats.highestWave = 14;
+  localSave.stats.victories = 1;
+  localSave.stashUnlocked = true;
+  localSave.stash = [{ id: 'frostlance', name: 'Frostlance', rarity: 'Unique', type: 'Spear', element: 'ice', stars: 1 }];
+  writeSaveData(localSave, storage);
+
+  const cloudCandidate = createDefaultSaveData();
+  cloudCandidate.saveRevision = 9;
+  cloudCandidate.stats.highestWave = 31;
+  cloudCandidate.stats.victories = 2;
+  cloudCandidate.stashUnlocked = true;
+  cloudCandidate.stash = [
+    { id: 'frostlance', name: 'Frostlance', rarity: 'Unique', type: 'Spear', element: 'ice', stars: 9 },
+    { id: 'forged_fake_id', name: 'Hack Blade', rarity: 'Mythic', type: 'Sword' },
+  ];
+  cloudCandidate.secrets.feathers = 99;
+
+  // Conflict diff check
+  const diff = compareSaveRevisions(localSave, cloudCandidate);
+  assert.equal(diff.diffFound, true);
+  assert.equal(diff.requiresConfirmation, true);
+  assert.equal(diff.direction, 'cloud_newer');
+
+  // Post-restore validation & repair (valid owner, clamps out-of-range stars/feathers, drops fake item ID)
+  const validRes = validateAndRepairRestoredSave(cloudCandidate, validCatalogIds, 'user_1', { ownerId: 'user_1', schemaVersion: 2 });
+  assert.equal(validRes.ok, true);
+  assert.equal(validRes.saveData.stash.length, 1);
+  assert.equal(validRes.saveData.stash[0].stars, 2);
+  assert.equal(validRes.saveData.secrets.feathers, 5);
+  assert.ok(validRes.repairedCount >= 2);
+
+  // Automatic local recovery snapshot before restore, plus one-click rollback
+  const snap = createRecoverySnapshot(localSave, storage, 'pre_cloud_restore');
+  assert.ok(snap && loadRecoverySnapshot(storage));
+  writeSaveData(validRes.saveData, storage);
+  assert.equal(loadSaveData(storage).stats.highestWave, 31);
+
+  const rolledBack = restoreFromRecoverySnapshot(storage);
+  assert.equal(rolledBack.ok, true);
+  assert.equal(loadSaveData(storage).stats.highestWave, 14);
+
+  // Corrupted / privilege-escalated / wrong-owner payloads must be rejected cleanly without mutating localSave
+  const beforeRaw = storage.getItem('KIZUNA_PLAYABLE_SAVE_V2');
+  const adminTamper = { ...createDefaultSaveData(), isAdmin: true };
+  assert.equal(validateAndRepairRestoredSave(adminTamper, validCatalogIds, 'user_1').ok, false);
+  assert.equal(validateAndRepairRestoredSave(cloudCandidate, validCatalogIds, 'user_1', { ownerId: 'user_2', schemaVersion: 2 }).ok, false);
+  assert.equal(validateAndRepairRestoredSave({ version: 99 }, validCatalogIds, 'user_1').ok, false);
+  assert.equal(storage.getItem('KIZUNA_PLAYABLE_SAVE_V2'), beforeRaw);
 });
 
 test('Headless 60 Hz Dual-Boss Finale (Wave 31) simulation holds well within 16.67ms frame budget', () => {

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0-kizuna-presentation-audit",
+  "audited_at": "2026-12-14T00:50:00Z",
+  "runtime_entry": "KIZUNA.html",
+  "presentation_director": "src/game/cinematics_tutorial.mjs",
+  "renderer": "src/game/arena_renderer.mjs",
+  "findings": {
+    "title_framing": {
+      "status": "UPGRADED",
+      "detail": "Title crest, Sev/SevF live previews, starting wave selector, optional skip-tutorial toggle, and locked/unlocked Cross-Run Stash status cleanly exposed."
+    },
+    "opening_cinematic": {
+      "status": "IMPLEMENTED",
+      "beats": 3,
+      "total_frames": 600,
+      "skippable": true,
+      "reduced_motion_safe": true
+    },
+    "action_tutorial": {
+      "status": "IMPLEMENTED",
+      "blocking": false,
+      "steps": ["move", "dash_graze", "attack_loot"],
+      "respects_skip_flag": true
+    },
+    "frost_wave_2_slice": {
+      "status": "IMPLEMENTED",
+      "kinetic_entrance_frames": 126,
+      "shatter_defeat_frames": 54,
+      "control_lock_indicator": true,
+      "hurtbox_unchanged": true
+    },
+    "defeat_and_corpse": {
+      "status": "VERIFIED",
+      "detail": "YOU DIED overlay sits over persistent Sev corpse (deadX/deadY) + 130px Sovereign Ascending Soul."
+    },
+    "canvas2d_performance": {
+      "status": "OPTIMIZED",
+      "floor_cache": "staticFloorCache offscreen canvas keyed by biome + mapTier",
+      "shadow_blur_removed": true,
+      "target_frame_budget_ms": 16.67
+    }
+  }
+}

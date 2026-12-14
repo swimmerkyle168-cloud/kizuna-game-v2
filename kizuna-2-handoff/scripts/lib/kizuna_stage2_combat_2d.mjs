@@ -9,7 +9,7 @@
  *   - ZERO TBD stubs across all 17 Stage-2 bosses (119/119 active attacks!)
  *   - Unified 1:1 Hitbox Registration (g.registerHitbox) locked to STAGE2_RANGE_SPECS
  *     with 85% inner hurtbox / 85-100% GRAZE / FAIR_OHK support on both Layer 2 & Layer 12
- *   - Canon Law 1: Muted ASCII restraint (shadowBlur <= 1.0 on tokens, pure ASCII glyphs + 3D-baked sprites)
+ *   - Canon Law 1: Muted ASCII restraint (crisp zero-blur tokens, pure ASCII glyphs + 3D-baked sprites)
  *   - Strict Z-Order: Layer 2 telegraphs under boss/player, Layer 4/9 ambient depth-sorted, Layer 12 active effects
  *   - Interactive 1-HP Minion Swat support across Honey Bear bees, Sugar Plum Nutcrackers,
  *     Indie Snakes, Pip/Pop Mirror Decoys, Hollow Warden Wisps, and Pork King Hoglets
@@ -390,22 +390,72 @@ function drawFloorLane(ctx, x0, y0, ang, len, halfW, color, progress = 0.5, isOh
 
 /**
  * Canon Law 1 — Muted ASCII restraint:
- * Pure ASCII glyphs with shadowBlur capped <= 1.0px so silhouettes stay razor-crisp.
+ * Pure ASCII glyphs rendered crisp without per-frame Gaussian blur passes.
  */
+const STAGE2_AURA_STAMP_LRU = new Map();
+const MAX_STAGE2_AURA_STAMPS = 32;
+
+function getStage2GroundAuraStamp(hexColor) {
+  const key = String(hexColor || '#38bdf8');
+  if (STAGE2_AURA_STAMP_LRU.has(key)) {
+    const hit = STAGE2_AURA_STAMP_LRU.get(key);
+    STAGE2_AURA_STAMP_LRU.delete(key);
+    STAGE2_AURA_STAMP_LRU.set(key, hit);
+    return hit;
+  }
+  if (typeof document === 'undefined') return null;
+  const size = 64;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  if (octx && typeof octx.getImageData === 'function' && typeof octx.putImageData === 'function') {
+    const h = key.replace('#', '');
+    const r = h.length >= 6 ? parseInt(h.slice(0, 2), 16) : 56;
+    const g = h.length >= 6 ? parseInt(h.slice(2, 4), 16) : 189;
+    const b = h.length >= 6 ? parseInt(h.slice(4, 6), 16) : 248;
+    try {
+      const img = octx.getImageData(0, 0, size, size);
+      const d = img.data;
+      if (d && d.length >= size * size * 4) {
+        const half = (size - 1) * 0.5;
+        for (let y = 0; y < size; y++) {
+          const dy = (y - half) / half;
+          for (let x = 0; x < size; x++) {
+            const dx = (x - half) / half;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 1.0) continue;
+            const t = Math.max(0, Math.min(1, (dist - 0.11) / 0.89));
+            const idx = (y * size + x) * 4;
+            d[idx] = r; d[idx + 1] = g; d[idx + 2] = b;
+            d[idx + 3] = Math.round((1 - t) * 52);
+          }
+        }
+        octx.putImageData(img, 0, 0);
+      }
+    } catch {}
+  }
+  if (STAGE2_AURA_STAMP_LRU.size >= MAX_STAGE2_AURA_STAMPS) {
+    const oldestKey = STAGE2_AURA_STAMP_LRU.keys().next().value;
+    if (oldestKey !== undefined) {
+      const old = STAGE2_AURA_STAMP_LRU.get(oldestKey);
+      if (old) { old.width = 0; old.height = 0; }
+      STAGE2_AURA_STAMP_LRU.delete(oldestKey);
+    }
+  }
+  STAGE2_AURA_STAMP_LRU.set(key, off);
+  return off;
+}
+
 function drawAsciiToken(ctx, x, y, glyph, color, coreColor, sizePx, rot = 0, glowOn = true) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
-  if (glowOn) {
-    ctx.shadowColor = color;
-    ctx.shadowBlur = Math.min(1.0, Math.max(0.5, sizePx * 0.05));
-  }
   ctx.font = `900 ${Math.round(sizePx)}px "JetBrains Mono", monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
   ctx.fillText(glyph, 0, 0);
-  ctx.shadowBlur = 0;
   ctx.fillStyle = coreColor || '#f8fafc';
   ctx.font = `700 ${Math.round(sizePx * 0.62)}px "JetBrains Mono", monospace`;
   ctx.fillText(glyph, 0, 0);
@@ -778,16 +828,11 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
   const spec = getStage2RangeSpec(bossId, atkId);
   const wProg = Math.min(1, Math.max(0.08, fi / 7));
 
-  // Subtle ambient ground aura beneath feet
-  ctx.save();
-  const grd = ctx.createRadialGradient(ox, oy, 8 * s, ox, oy, 72 * s);
-  grd.addColorStop(0, `${th.glow}34`);
-  grd.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = grd;
-  ctx.beginPath();
-  ctx.ellipse(ox, oy, 74 * s, 36 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  // Subtle ambient ground aura beneath feet (LRU-cached offscreen stamp)
+  const auraStamp = getStage2GroundAuraStamp(th.glow);
+  if (auraStamp) {
+    ctx.drawImage(auraStamp, ox - 74 * s, oy - 36 * s, 148 * s, 72 * s);
+  }
 
   const sbState = opts?.sandboxState || g.sandboxState || null;
   if (bossId === 'honeybear') {
@@ -1719,7 +1764,6 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
           ctx.closePath();
           ctx.fill();
 
-          if (glowOn) { ctx.shadowColor = isRed ? '#ef4444' : '#facc15'; ctx.shadowBlur = 1.0; }
           ctx.strokeStyle = isRed ? 'rgba(254, 202, 202, 0.94)' : 'rgba(254, 249, 195, 0.95)';
           ctx.lineWidth = 4.2 * s;
           ctx.lineCap = 'round';
@@ -1745,7 +1789,6 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       // Register live hammer-head ground ellipse for 1:1 Sandbox hit check!
       reg(g, { type: 'ellipse', x: impactX, y: impactY, rx: headRadX, ry: headRadY, active: true, tag, statusFx });
 
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = isRed ? 'rgba(248, 113, 113, 0.55)' : 'rgba(250, 204, 21, 0.55)';
       ctx.lineWidth = 1.4 * s;
       ctx.setLineDash([3 * s, 3 * s]);

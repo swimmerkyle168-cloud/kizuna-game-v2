@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0-kizuna-narrative-continuity",
+  "canon_sources": [
+    "KIZUNA_Complete_Edition.html",
+    "src/game/dacerd_story.mjs",
+    "src/game/contracts.mjs",
+    "src/game/boss_director.mjs"
+  ],
+  "invariants": {
+    "archivist_identity": "Dacer / |DACERD| Silent Librarian rune inscription",
+    "jamina_secret_condition": "Collect 5 Jamina Feathers across Waves 5, 10, 15, 20, 25 and conquer Wave 31",
+    "locked_sacred_victory_line": "You wanted to bring her home... at least you found her.",
+    "five_signs_gatekeeper": ["ECHO", "GATE", "PETAL", "QUILL", "RIBBON"],
+    "three_stones_storm": [10, 18, 25],
+    "persistent_corpse_on_defeat": true,
+    "ascending_soul_heights_px": { "minor": 70, "sovereign": 130 },
+    "first_playthrough_stash_rule": "Locked during Wave 1..31 of first playthrough; unlocks 3-item post-run extraction upon Clear #1"
+  }
+}

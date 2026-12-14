@@ -127,10 +127,18 @@ export function createCombatState(options = {}) {
       active: false, owner: 'enemy', kind: 'orb',
       x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, radius: 9, damage: 10,
       element: 'physical', colorHex: '#fb7185', coreHex: '#0f172a',
-      spriteKey: null, packKey: null, angle: 0, spin: 0,
+      spriteKey: null, packKey: null, bossId: null, attackId: null,
+      angle: 0, spin: 0, cellW: 0, cellH: 0,
       lifeFrames: 0, maxLifeFrames: 180, maxRangePx: 0, traveledPx: 0,
       pierceLeft: 0, bounceLeft: 0,
       homing: false, splitOnImpact: false, explodeRadius: 0,
+      statusEffect: null, statusFrames: 120, isOhk: false,
+      shatterOnEnd: false, shatterRadius: 0, shatterDamage: 0,
+      isFragment: false, fragmentIndex: 0,
+      boomerangAtFrame: 0, casterEntityId: 0, returnedOnce: false,
+      bungeeTurnsLeft: 0, bungeeLegRange: 260, bungeeLegTraveled: 0,
+      loopAmp: 0, loopFreq: 0.22, loopPhase: 0,
+      plantOnEnd: false, spawnZoneOnEnd: null,
       grazed: false, lastHitId: -1, isCrit: false, isDeadly: false, isSpecial: false, isDropSkill: false,
     });
   }
@@ -142,6 +150,7 @@ export function createCombatState(options = {}) {
       shape: { kind: 'circle', x: 0, y: 0, radius: 60, angle: 0, halfW: 40, halfH: 40, rx: 40, ry: 40, innerRadius: 0, outerRadius: 60, halfAngle: Math.PI, length: 120, x2: 0, y2: 0 },
       phase: 'windup_track', elapsedFrames: 0, lockFrame: 24, activeStartFrame: 40, activeEndFrame: 52, totalFrames: 64,
       damage: 18, element: 'physical', isOhk: false, label: '',
+      statusEffect: null, statusFrames: 120, bossId: null, attackId: null,
       didHitPlayer: false, didGrazePlayer: false, hitMobIds: [], trackPlayer: true,
     });
   }
@@ -199,6 +208,13 @@ export function createCombatState(options = {}) {
       pose: 'idle',
       poseFrames: 0,
       hitFlashFrames: 0,
+      chillFrames: 0,
+      slowFrames: 0,
+      slowMult: 1,
+      rootFrames: 0,
+      burnFrames: 0,
+      burnTickDmg: 0,
+      burnTickCd: 0,
       isDead: false,
       deadX: 0,
       deadY: 0,
@@ -222,6 +238,8 @@ export function createCombatState(options = {}) {
       },
     },
     enemies: [],
+    zones: [],
+    missingCanonicalAssets: [],
     groundDrops: [],
     dropPickups: [],
     secretObjects: [],
@@ -357,6 +375,58 @@ export function spawnFloatText(state, x, y, text, colorHex = '#f8fafc', scale = 
   return null;
 }
 
+export function spawnAttackZone(state, cfg) {
+  if (!state?.zones) state.zones = [];
+  if (state.zones.length >= 42) state.zones.shift();
+  const z = {
+    id: (state.tick || 0) * 100 + state.zones.length + 1,
+    kind: cfg.kind || 'hazard_circle',
+    bossId: cfg.bossId || null,
+    attackId: cfg.attackId || null,
+    packKey: cfg.packKey || null,
+    spriteKey: cfg.spriteKey || null,
+    x: cfg.x || 0,
+    y: cfg.y || 0,
+    x2: cfg.x2 || cfg.x || 0,
+    y2: cfg.y2 || cfg.y || 0,
+    radius: cfg.radius || 80,
+    damage: cfg.damage || 10,
+    tickInterval: cfg.tickInterval || 30,
+    lifeFrames: 0,
+    maxLifeFrames: cfg.maxLifeFrames || 180,
+    warmupFrames: cfg.warmupFrames || 0,
+    statusEffect: cfg.statusEffect || null,
+    statusFrames: cfg.statusFrames || 90,
+    colorHex: cfg.colorHex || '#38bdf8',
+    rotOffset: cfg.rotOffset || 0,
+    rotSpeed: cfg.rotSpeed || 0,
+    pushSign: cfg.pushSign || 0,
+    suitColor: cfg.suitColor || '#f43f5e',
+    visualOnly: Boolean(cfg.visualOnly),
+    hitOnce: Boolean(cfg.hitOnce),
+    didHit: false,
+  };
+  state.zones.push(z);
+  return z;
+}
+
+export function applyStatusToPlayer(state, status, durationFrames = 120) {
+  const p = state?.player;
+  if (!p || !status || p.hp <= 0) return;
+  if (status === 'CHILL') {
+    p.chillFrames = Math.max(p.chillFrames || 0, durationFrames);
+  } else if (status === 'SLOW' || status === 'HONEYED') {
+    p.slowFrames = Math.max(p.slowFrames || 0, durationFrames);
+    p.slowMult = status === 'HONEYED' ? 0.62 : 0.58;
+  } else if (status === 'ROOT') {
+    p.rootFrames = Math.max(p.rootFrames || 0, Math.min(90, durationFrames));
+    spawnFloatText(state, p.x, p.y - 28, 'ROOTED!', '#f472b6', 1.0, 32);
+  } else if (status === 'BURN') {
+    p.burnFrames = Math.max(p.burnFrames || 0, durationFrames);
+    p.burnTickDmg = Math.max(p.burnTickDmg || 0, 5);
+  }
+}
+
 export function spawnProjectile(state, cfg) {
   const pool = state.pools.projectiles;
   for (let i = 0; i < pool.length; i++) {
@@ -375,8 +445,12 @@ export function spawnProjectile(state, cfg) {
       pr.coreHex = cfg.coreHex || '#0f172a';
       pr.spriteKey = cfg.spriteKey || null;
       pr.packKey = cfg.packKey || null;
+      pr.bossId = cfg.bossId || null;
+      pr.attackId = cfg.attackId || null;
       pr.angle = cfg.angle ?? Math.atan2(pr.vy, pr.vx);
       pr.spin = cfg.spin || 0;
+      pr.cellW = cfg.cellW || 0;
+      pr.cellH = cfg.cellH || 0;
       pr.lifeFrames = 0;
       pr.maxLifeFrames = cfg.maxLifeFrames || 240;
       pr.maxRangePx = cfg.maxRangePx || 0;
@@ -386,6 +460,25 @@ export function spawnProjectile(state, cfg) {
       pr.homing = Boolean(cfg.homing);
       pr.splitOnImpact = Boolean(cfg.splitOnImpact);
       pr.explodeRadius = cfg.explodeRadius || 0;
+      pr.statusEffect = cfg.statusEffect || null;
+      pr.statusFrames = cfg.statusFrames || 120;
+      pr.isOhk = Boolean(cfg.isOhk);
+      pr.shatterOnEnd = Boolean(cfg.shatterOnEnd);
+      pr.shatterRadius = cfg.shatterRadius || 0;
+      pr.shatterDamage = cfg.shatterDamage || 0;
+      pr.isFragment = Boolean(cfg.isFragment);
+      pr.fragmentIndex = cfg.fragmentIndex || 0;
+      pr.boomerangAtFrame = cfg.boomerangAtFrame || 0;
+      pr.casterEntityId = cfg.casterEntityId || 0;
+      pr.returnedOnce = false;
+      pr.bungeeTurnsLeft = cfg.bungeeTurnsLeft || 0;
+      pr.bungeeLegRange = cfg.bungeeLegRange || 260;
+      pr.bungeeLegTraveled = 0;
+      pr.loopAmp = cfg.loopAmp || 0;
+      pr.loopFreq = cfg.loopFreq || 0.22;
+      pr.loopPhase = cfg.loopPhase || 0;
+      pr.plantOnEnd = Boolean(cfg.plantOnEnd);
+      pr.spawnZoneOnEnd = cfg.spawnZoneOnEnd || null;
       pr.grazed = false;
       pr.lastHitId = -1;
       pr.isCrit = Boolean(cfg.isCrit);
@@ -427,6 +520,10 @@ export function spawnTelegraphHitbox(state, cfg) {
       hb.element = cfg.element || 'physical';
       hb.isOhk = Boolean(cfg.isOhk);
       hb.label = cfg.label || '';
+      hb.statusEffect = cfg.statusEffect || null;
+      hb.statusFrames = cfg.statusFrames || 120;
+      hb.bossId = cfg.bossId || null;
+      hb.attackId = cfg.attackId || null;
       hb.didHitPlayer = false;
       hb.didGrazePlayer = false;
       hb.hitMobIds.length = 0;
@@ -912,6 +1009,18 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
 
   if (p.invulnFrames > 0) p.invulnFrames--;
   if (p.hitFlashFrames > 0) p.hitFlashFrames--;
+  if (p.chillFrames > 0) p.chillFrames--;
+  if (p.slowFrames > 0) { p.slowFrames--; if (p.slowFrames === 0) p.slowMult = 1; }
+  if (p.rootFrames > 0) p.rootFrames--;
+  if (p.burnFrames > 0) {
+    p.burnFrames--;
+    p.burnTickCd = (p.burnTickCd || 0) - 1;
+    if (p.burnTickCd <= 0 && p.hp > 0) {
+      p.burnTickCd = 36;
+      p.hp = Math.max(1, p.hp - (p.burnTickDmg || 4));
+      spawnFloatText(state, p.x, p.y - 22, `-${p.burnTickDmg || 4} BURN`, '#fb923c', 0.85, 24);
+    }
+  }
   if (p.dashCooldownFrames > 0) p.dashCooldownFrames--;
   p.framesSinceLastDash++;
   if (p.attackCooldownFrames > 0) p.attackCooldownFrames--;
@@ -951,6 +1060,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     p.dashCooldownFrames = Math.max(ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES, Math.round(180 * (1 - cdr)));
     p.framesSinceLastDash = 0;
     p.dashActiveFrames = 10;
+    p.rootFrames = 0;
     p.invulnFrames = Math.max(p.invulnFrames, 14);
     if (mLen > 0.1) { p.dashDirX = mx; p.dashDirY = my; }
     else { p.dashDirX = Math.cos(p.aimAngle); p.dashDirY = Math.sin(p.aimAngle); }
@@ -965,8 +1075,13 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       p.dashActiveFrames--;
       p.vx = p.dashDirX * 13.5;
       p.vy = p.dashDirY * 13.5;
+    } else if (p.rootFrames > 0) {
+      p.vx = 0;
+      p.vy = 0;
     } else {
-      const moveSpeed = 4.2 * (1 + (st.moveSpeedPct || 0) / 100);
+      const chillScale = p.chillFrames > 0 ? 0.85 : 1.0;
+      const slowScale = p.slowFrames > 0 ? (p.slowMult || 0.6) : 1.0;
+      const moveSpeed = 4.2 * (1 + (st.moveSpeedPct || 0) / 100) * Math.min(chillScale, slowScale);
       p.vx = mx * moveSpeed;
       p.vy = my * moveSpeed;
     }
@@ -1055,6 +1170,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
         if (res === 'hit' && !hb.didHitPlayer) {
           hb.didHitPlayer = true;
           applyDamageToPlayer(state, hb.damage, hb.shape.x, hb.shape.y);
+          if (hb.statusEffect) applyStatusToPlayer(state, hb.statusEffect, hb.statusFrames || 120);
         } else if (res === 'graze' && !hb.didGrazePlayer && !hb.didHitPlayer) {
           hb.didGrazePlayer = true;
           applyGrazeReward(state, p.x, p.y);
@@ -1076,6 +1192,117 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     if (hb.elapsedFrames >= hb.totalFrames) hb.active = false;
   }
 
+  // Step active Sandbox Attack Zones (Blizzard, 3-Gap Ice Barrier, Ice Spires, Caltrops, Bungee Wall, Fire Seal, Puddles)
+  const zones = state.zones || [];
+  for (let zi = zones.length - 1; zi >= 0; zi--) {
+    const z = zones[zi];
+    z.lifeFrames++;
+    if (z.rotSpeed) z.rotOffset += z.rotSpeed;
+    if (z.lifeFrames > z.maxLifeFrames) {
+      zones.splice(zi, 1);
+      continue;
+    }
+    if (z.visualOnly || p.hp <= 0 || z.lifeFrames < z.warmupFrames) continue;
+
+    if (z.kind === 'frost_barrier_cage') {
+      const dist = Math.hypot(p.x - z.x, p.y - z.y);
+      const thickness = 18;
+      if (Math.abs(dist - z.radius) <= thickness + p.hurtboxRadius * 0.7) {
+        const ang = Math.atan2(p.y - z.y, p.x - z.x);
+        // 3 open gaps spaced 120° apart
+        let inGap = false;
+        for (let g = 0; g < 3; g++) {
+          const gapA = z.rotOffset + (Math.PI * 2 * g) / 3;
+          let diff = ang - gapA;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) <= 0.34) { inGap = true; break; }
+        }
+        if (!inGap && z.lifeFrames % 18 === 0) {
+          const pushR = dist < z.radius ? z.radius - 26 : z.radius + 26;
+          p.x = z.x + Math.cos(ang) * pushR;
+          p.y = z.y + Math.sin(ang) * pushR;
+          clampToArena(state, p, 24);
+          applyDamageToPlayer(state, z.damage, z.x, z.y);
+          applyStatusToPlayer(state, 'SLOW', 75);
+        }
+      }
+      continue;
+    }
+
+    if (z.kind === 'isoka_bungee_wall') {
+      const hitWall = pointTestCombatShape(p.x, p.y, p.hurtboxRadius * 0.85, {
+        kind: 'capsule', x: z.x, y: z.y, x2: z.x2, y2: z.y2, radius: 14,
+      });
+      if (hitWall && z.lifeFrames % 45 === 0) {
+        applyDamageToPlayer(state, z.damage, (z.x + z.x2) * 0.5, (z.y + z.y2) * 0.5);
+        applyStatusToPlayer(state, 'ROOT', 60);
+      }
+      continue;
+    }
+
+    const inZone = Math.hypot(p.x - z.x, p.y - z.y) <= z.radius + p.hurtboxRadius * 0.7;
+    if (inZone) {
+      if (z.hitOnce && !z.didHit) {
+        z.didHit = true;
+        applyDamageToPlayer(state, z.damage, z.x, z.y);
+        if (z.statusEffect) applyStatusToPlayer(state, z.statusEffect, z.statusFrames || 90);
+      } else if (!z.hitOnce && z.lifeFrames % (z.tickInterval || 30) === 0) {
+        applyDamageToPlayer(state, z.damage, z.x, z.y);
+        if (z.statusEffect) applyStatusToPlayer(state, z.statusEffect, z.statusFrames || 90);
+      }
+    }
+  }
+
+  const triggerEnemyProjEnd = (pr, didHitPlayer) => {
+    if (pr.shatterOnEnd) {
+      const shardCount = 8;
+      const shRad = pr.shatterRadius || 180;
+      const baseDmg = pr.shatterDamage || pr.damage || 16;
+      for (let k = 0; k < shardCount; k++) {
+        const ang = (Math.PI * 2 * k) / shardCount;
+        spawnProjectile(state, {
+          owner: 'enemy', kind: 'boss_shard', packKey: pr.packKey, spriteKey: pr.spriteKey || 'F2_ORB',
+          bossId: pr.bossId || 'frost', attackId: pr.attackId || 'A02',
+          isFragment: true, fragmentIndex: k,
+          x: pr.x, y: pr.y, vx: Math.cos(ang) * 4.4, vy: Math.sin(ang) * 4.4,
+          radius: 10, damage: Math.round(baseDmg * 0.72), colorHex: '#38bdf8',
+          statusEffect: 'CHILL', statusFrames: 120,
+          maxLifeFrames: 52, maxRangePx: shRad, cellW: 1.55, cellH: 2.3,
+        });
+      }
+      spawnAttackZone(state, {
+        kind: 'frost_orb_shatter_impact', bossId: pr.bossId || 'frost', attackId: pr.attackId || 'A02',
+        packKey: pr.packKey, spriteKey: pr.spriteKey || 'F2_ORB',
+        x: pr.x, y: pr.y, radius: Math.round(shRad * 0.65), damage: baseDmg,
+        maxLifeFrames: 36, warmupFrames: 0, hitOnce: true, statusEffect: 'CHILL', statusFrames: 120,
+        colorHex: '#7dd3fc',
+      });
+      state.events.push({ type: 'frostOrbShatter', x: pr.x, y: pr.y, shards: 8 });
+    } else if (pr.spriteKey === 'F1_BOLT') {
+      spawnAttackZone(state, {
+        kind: didHitPlayer ? 'frost_bolt_contact' : 'frost_bolt_residue',
+        bossId: 'frost', attackId: 'A01', packKey: pr.packKey, spriteKey: 'F1_BOLT',
+        x: pr.x, y: pr.y, radius: 38, damage: 0, maxLifeFrames: 26, visualOnly: true,
+        colorHex: '#7dd3fc',
+      });
+    } else if (pr.plantOnEnd) {
+      const planted = (state.zones || []).filter((z) => z.kind === 'isoka_planted_card');
+      if (planted.length >= 5) {
+        const idxOld = state.zones.indexOf(planted[0]);
+        if (idxOld >= 0) state.zones.splice(idxOld, 1);
+      }
+      spawnAttackZone(state, {
+        kind: 'isoka_planted_card', bossId: 'isoka', attackId: 'A01',
+        packKey: pr.packKey, spriteKey: pr.spriteKey,
+        x: pr.x, y: pr.y, radius: 24, damage: Math.round(pr.damage * 0.65),
+        maxLifeFrames: 900, tickInterval: 45, colorHex: '#f472b6',
+      });
+    } else if (pr.spawnZoneOnEnd) {
+      spawnAttackZone(state, { ...pr.spawnZoneOnEnd, x: pr.x, y: pr.y });
+    }
+  };
+
   const projs = state.pools.projectiles;
   const minX = state.marginX;
   const maxX = state.arenaW - state.marginX;
@@ -1086,7 +1313,25 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     const pr = projs[i];
     if (!pr.active) continue;
     pr.lifeFrames++;
-    if (pr.lifeFrames > pr.maxLifeFrames) { pr.active = false; continue; }
+    if (pr.lifeFrames > pr.maxLifeFrames) {
+      if (pr.owner === 'enemy') triggerEnemyProjEnd(pr, false);
+      pr.active = false;
+      continue;
+    }
+
+    if (pr.owner === 'enemy' && pr.boomerangAtFrame > 0 && !pr.returnedOnce && pr.lifeFrames >= pr.boomerangAtFrame) {
+      pr.returnedOnce = true;
+      const caster = pr.casterEntityId ? state.enemies.find((e) => e.id === pr.casterEntityId && !e.dead) : null;
+      if (caster) {
+        const spd = Math.hypot(pr.vx, pr.vy) || 7.2;
+        const aBack = Math.atan2(caster.y - pr.y, caster.x - pr.x);
+        pr.vx = Math.cos(aBack) * spd;
+        pr.vy = Math.sin(aBack) * spd;
+      } else {
+        pr.vx = -pr.vx;
+        pr.vy = -pr.vy;
+      }
+    }
 
     if (pr.homing && pr.owner === 'player') {
       const target = getNearestEnemy(state, pr.x, pr.y);
@@ -1104,9 +1349,40 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     }
 
     pr.vx += pr.ax; pr.vy += pr.ay;
-    pr.x += pr.vx; pr.y += pr.vy;
-    pr.traveledPx += Math.hypot(pr.vx, pr.vy);
-    if (pr.maxRangePx > 0 && pr.traveledPx > pr.maxRangePx) { pr.active = false; continue; }
+    let stepVx = pr.vx;
+    let stepVy = pr.vy;
+    if (pr.loopAmp > 0) {
+      const baseSpd = Math.hypot(pr.vx, pr.vy) || 1;
+      const nx = -pr.vy / baseSpd;
+      const ny = pr.vx / baseSpd;
+      const osc = Math.cos(pr.lifeFrames * (pr.loopFreq || 0.22) + (pr.loopPhase || 0)) * pr.loopAmp;
+      stepVx += nx * osc;
+      stepVy += ny * osc;
+    }
+    pr.x += stepVx; pr.y += stepVy;
+    const stepDist = Math.hypot(stepVx, stepVy);
+    pr.traveledPx += stepDist;
+
+    if (pr.bungeeTurnsLeft > 0) {
+      pr.bungeeLegTraveled += stepDist;
+      if (pr.bungeeLegTraveled >= (pr.bungeeLegRange || 260)) {
+        pr.bungeeLegTraveled = 0;
+        pr.bungeeTurnsLeft--;
+        const spd = Math.hypot(pr.vx, pr.vy) || 8.0;
+        const toPlayer = Math.atan2(p.y - pr.y, p.x - pr.x);
+        const curAng = Math.atan2(pr.vy, pr.vx);
+        const sign = Math.sin(toPlayer - curAng) >= 0 ? 1 : -1;
+        const nextAng = curAng + sign * (Math.PI * 0.5);
+        pr.vx = Math.cos(nextAng) * spd;
+        pr.vy = Math.sin(nextAng) * spd;
+      }
+    }
+
+    if (pr.maxRangePx > 0 && pr.traveledPx > pr.maxRangePx) {
+      if (pr.owner === 'enemy') triggerEnemyProjEnd(pr, false);
+      pr.active = false;
+      continue;
+    }
     pr.angle = pr.spin ? pr.angle + pr.spin : Math.atan2(pr.vy, pr.vx);
 
     let hitWall = false;
@@ -1118,12 +1394,18 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       if (pr.bounceLeft > 0) { pr.vy = -pr.vy; pr.y = Math.max(minY, Math.min(maxY, pr.y)); pr.bounceLeft--; }
       else hitWall = true;
     }
-    if (hitWall) { pr.active = false; continue; }
+    if (hitWall) {
+      if (pr.owner === 'enemy') triggerEnemyProjEnd(pr, false);
+      pr.active = false;
+      continue;
+    }
 
     if (pr.owner === 'enemy' && p.hp > 0) {
       const res = evaluateHitAndGraze(p.x, p.y, p.hurtboxRadius, { kind: 'circle', x: pr.x, y: pr.y, radius: pr.radius });
       if (res === 'hit') {
         applyDamageToPlayer(state, pr.damage, pr.x, pr.y);
+        if (pr.statusEffect) applyStatusToPlayer(state, pr.statusEffect, pr.statusFrames || 120);
+        triggerEnemyProjEnd(pr, true);
         pr.active = false;
         continue;
       } else if (res === 'graze' && !pr.grazed) {

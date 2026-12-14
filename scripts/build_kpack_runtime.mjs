@@ -23,7 +23,7 @@ function readJsonSafe(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
-function extractRawPacked(node) {
+function extractRawPacked(node, fallbackDims = null) {
   if (!node || typeof node !== 'object') return null;
   if (node.cols && node.rows && node.g && node.p) {
     return { cols: node.cols, rows: node.rows, g: node.g, p: node.p, ci: node.ci || [], sockets: node.sockets };
@@ -31,10 +31,59 @@ function extractRawPacked(node) {
   if (node.ascii_108 && node.ascii_108.g) return { ...node.ascii_108, sockets: node.sockets };
   if (node.ascii_128 && node.ascii_128.g) return { ...node.ascii_128, sockets: node.sockets };
   if (node.ascii?.body?.g) return { cols: node.ascii.cols, rows: node.ascii.rows, ...node.ascii.body, sockets: node.sockets };
-  if (node.ascii?.glowFinal?.g) return { ...node.ascii.glowFinal, sockets: node.sockets };
-  if (node.ascii?.glowOff?.g) return { ...node.ascii.glowOff, sockets: node.sockets };
-  if (node.glowFinal?.g) return { ...node.glowFinal, sockets: node.sockets };
+  if (node.ascii?.glowFinal?.g) {
+    return {
+      cols: node.ascii.glowFinal.cols || node.ascii.cols || fallbackDims?.cols,
+      rows: node.ascii.glowFinal.rows || node.ascii.rows || fallbackDims?.rows,
+      ...node.ascii.glowFinal,
+      sockets: node.sockets,
+    };
+  }
+  if (node.ascii?.glowOff?.g) {
+    return {
+      cols: node.ascii.glowOff.cols || node.ascii.cols || fallbackDims?.cols,
+      rows: node.ascii.glowOff.rows || node.ascii.rows || fallbackDims?.rows,
+      ...node.ascii.glowOff,
+      sockets: node.sockets,
+    };
+  }
+  if (node.glowFinal?.g && (node.glowFinal.cols || fallbackDims?.cols)) {
+    return {
+      cols: node.glowFinal.cols || fallbackDims.cols,
+      rows: node.glowFinal.rows || fallbackDims.rows,
+      ...node.glowFinal,
+      sockets: node.sockets,
+    };
+  }
+  if (node.g && node.p && (node.cols || fallbackDims?.cols) && (node.rows || fallbackDims?.rows)) {
+    return {
+      cols: node.cols || fallbackDims.cols,
+      rows: node.rows || fallbackDims.rows,
+      g: node.g,
+      p: node.p,
+      ci: node.ci || [],
+      sockets: node.sockets,
+    };
+  }
   return null;
+}
+
+function encodeAsciiVariant(asciiNode, variantKey, lookup, palette) {
+  if (!asciiNode || !asciiNode[variantKey]?.g) return null;
+  const raw = {
+    cols: asciiNode[variantKey].cols || asciiNode.cols,
+    rows: asciiNode[variantKey].rows || asciiNode.rows,
+    ...asciiNode[variantKey],
+  };
+  if (!raw.cols || !raw.rows) return null;
+  return encodePackedFrameToRle(raw, lookup, palette);
+}
+
+function encodeFrameList(list, variantKey, lookup, palette) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((fr) => encodeAsciiVariant(fr?.ascii || fr, variantKey, lookup, palette))
+    .filter(Boolean);
 }
 
 function packCoreBundle(name, fixturesList) {
@@ -150,19 +199,69 @@ function buildCanonicalBossPack(bossId) {
   }
 
   const projectiles = {};
+  const projectileStages = {};
+  const attackAssetIndex = {};
   if (bossId === 'frost') {
-    for (const [famKey, fName] of [['F1_BOLT', 'frost_projectile_family1_runtime.json'], ['F2_ORB', 'frost_projectile_family2_orb_runtime.json']]) {
-      const pj = readJsonSafe(path.join(EXPORT_DIR, fName));
-      const tr = pj?.travel_frames?.[0];
-      const raw = tr ? extractRawPacked(tr.ascii?.glowFinal || tr) : null;
-      if (raw) projectiles[famKey] = encodePackedFrameToRle(raw, lookup, palette);
+    const f1 = readJsonSafe(path.join(EXPORT_DIR, 'frost_projectile_family1_runtime.json'));
+    if (f1) {
+      const travel = encodeFrameList(f1.travel_frames, 'glowFinal', lookup, palette);
+      const travelOff = encodeFrameList(f1.travel_frames, 'glowOff', lookup, palette);
+      const trailOnly = encodeFrameList(f1.travel_frames, 'trailOnly', lookup, palette);
+      const formation = encodeFrameList(f1.formation_frames, 'glowFinal', lookup, palette);
+      const contact = encodeFrameList(f1.contact_frames, 'glowFinal', lookup, palette);
+      const impact = encodeFrameList(f1.impact_frames, 'glowFinal', lookup, palette);
+      const residue = encodeFrameList(f1.residue_frames, 'glowFinal', lookup, palette);
+      const travel8dir = {};
+      if (f1.travel_8dir && typeof f1.travel_8dir === 'object') {
+        for (const [dKey, dObj] of Object.entries(f1.travel_8dir)) {
+          const frames8 = encodeFrameList(dObj?.frames || [], 'glowFinal', lookup, palette);
+          if (frames8.length > 0) travel8dir[dKey] = frames8;
+        }
+      }
+      if (travel[0]) projectiles.F1_BOLT = travel[0];
+      projectileStages.F1_BOLT = { formation, travel, travelOff, trailOnly, travel8dir, contact, impact, residue };
+      attackAssetIndex.A01 = ['F1_BOLT'];
+    }
+    const f2 = readJsonSafe(path.join(EXPORT_DIR, 'frost_projectile_family2_orb_runtime.json'));
+    if (f2) {
+      const travel = encodeFrameList(f2.travel_frames, 'glowFinal', lookup, palette);
+      const travelOff = encodeFrameList(f2.travel_frames, 'glowOff', lookup, palette);
+      const formation = encodeFrameList(f2.formation_frames, 'glowFinal', lookup, palette);
+      const contact = encodeFrameList(f2.contact_frames, 'glowFinal', lookup, palette);
+      const shatterPrep = encodeFrameList(f2.shatter_aoe_contract?.shatter_preparation_frames || [], 'glowFinal', lookup, palette);
+      const impact = encodeFrameList(f2.impact_frames, 'glowFinal', lookup, palette);
+      const shards = encodeFrameList(f2.shard_frames, 'glowFinal', lookup, palette);
+      const eightBlueFragments = encodeFrameList(f2.shatter_aoe_contract?.eight_blue_fragments || [], 'glowFinal', lookup, palette);
+      const residue = encodeFrameList(f2.residue_frames, 'glowFinal', lookup, palette);
+      if (travel[0]) projectiles.F2_ORB = travel[0];
+      projectileStages.F2_ORB = {
+        formation,
+        travel,
+        travelOff,
+        contact,
+        shatterPrep,
+        impact,
+        shards,
+        eightBlueFragments,
+        residue,
+      };
+      attackAssetIndex.A02 = ['F2_ORB'];
     }
   } else {
     const pj = readJsonSafe(path.join(EXPORT_DIR, `${bossId}_projectiles_runtime.json`));
     if (pj?.families) {
       for (const [famKey, fam] of Object.entries(pj.families)) {
-        const raw = extractRawPacked(fam);
-        if (raw) projectiles[famKey] = encodePackedFrameToRle(raw, lookup, palette);
+        const raw = extractRawPacked(fam, { cols: fam.ascii?.cols, rows: fam.ascii?.rows });
+        if (raw) {
+          projectiles[famKey] = encodePackedFrameToRle(raw, lookup, palette);
+          const atkId = fam.attack_id || famKey.slice(0, 3);
+          if (!attackAssetIndex[atkId]) attackAssetIndex[atkId] = [];
+          attackAssetIndex[atkId].push(famKey);
+          const glowOff = encodeAsciiVariant(fam.ascii, 'glowOff', lookup, palette);
+          if (glowOff) {
+            projectileStages[famKey] = { travel: [projectiles[famKey]], travelOff: [glowOff] };
+          }
+        }
       }
     }
   }
@@ -179,6 +278,8 @@ function buildCanonicalBossPack(bossId) {
     neutral,
     attacks,
     projectiles,
+    projectileStages,
+    attackAssetIndex,
   };
 }
 

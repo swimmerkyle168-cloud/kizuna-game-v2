@@ -1,174 +1,129 @@
 {
-  "schema_version": "1.0.0-kizuna-master-work-ledger",
-  "generated_at": "2026-12-13T17:15:19.768Z",
-  "runtime_environment_honesty": "AI Studio single-workspace runtime supports parallel tool calls within a turn, not independent background git worktree agents. Task assignments enforce strict SINGLE_WRITER_PER_FILE boundaries so either multi-agent Hydrogen or single-session sequential execution stays conflict-free.",
-  "allowed_statuses": [
-    "NOT_STARTED",
-    "READY",
-    "IN_PROGRESS",
-    "WRITTEN_UNRUN",
-    "EXECUTED_FAILED",
-    "EXECUTED_PARTIAL",
-    "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
-    "CREATOR_APPROVED",
-    "BLOCKED_AUTHORITY",
-    "BLOCKED_DEPENDENCY",
-    "SUPERSEDED",
-    "REGRESSED"
-  ],
+  "schema_version": "2.0.0-kizuna-master-work-ledger",
+  "generated_at": "2026-12-14T14:54:05.608Z",
   "critical_path_ids": [
-    "T-002",
-    "T-005",
-    "T-006",
-    "T-007"
+    "H-01",
+    "H-03",
+    "H-04",
+    "H-05",
+    "H-06"
   ],
-  "pert_total_expected_days": 3.842,
+  "pert_total_expected_days": 3.558,
   "tasks": [
     {
-      "id": "T-001",
-      "title": "Workspace Audit, Runtime Map, Item Visual Audit & Hydrogen Handoff",
-      "track": "TRACK_AUDIT_ORCHESTRATION",
-      "owner": "agent_orchestrator",
-      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "id": "H-01",
+      "title": "Audit All 25 Canonical Boss Sandbox Exports & Build BOSS_ATTACK_ASSET_RECOVERY.json",
+      "owner": "agent_asset_auditor",
+      "status": "EXECUTED_PASS",
       "dependsOn": [],
       "ownedFiles": [
-        "scripts/generate_master_audits_and_handoff.mjs",
-        "pipeline/kizuna_legacy_cleanup_inventory.json",
-        "pipeline/kizuna_legacy_cleanup_report.md",
-        "pipeline/kizuna_runtime_dependency_map.json",
-        "pipeline/kizuna_feature_parity_report.json",
-        "pipeline/kizuna_item_visual_audit.json",
-        "pipeline/kizuna_item_visual_audit.md",
-        "pipeline/KIZUNA_MASTER_WORK_LEDGER.json",
-        "pipeline/KIZUNA_MASTER_WORK_LEDGER.md",
-        "handoff/*"
+        "scripts/generate_boss_recovery_and_hydrogen_audit.mjs",
+        "pipeline/BOSS_ATTACK_ASSET_RECOVERY.json"
       ],
       "pertDays": {
         "optimistic": 0.25,
-        "mostLikely": 0.5,
-        "pessimistic": 1
+        "mostLikely": 0.4,
+        "pessimistic": 0.75
       },
-      "duration": 0.542,
+      "duration": 0.433,
       "es": 0,
-      "ef": 0.542,
-      "ls": 0.691,
-      "lf": 1.233,
-      "slack": 0.691,
-      "isCriticalPath": false
-    },
-    {
-      "id": "T-002",
-      "title": "Modular Item Art Engine, Material Grammar, Canonical Ranges & Offscreen Atlas",
-      "track": "TRACK_ITEM_ART_ENGINE",
-      "owner": "agent_item_art",
-      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
-      "dependsOn": [],
-      "ownedFiles": [
-        "src/game/item_art_engine.mjs"
-      ],
-      "pertDays": {
-        "optimistic": 0.5,
-        "mostLikely": 1,
-        "pessimistic": 1.5
-      },
-      "duration": 1,
-      "es": 0,
-      "ef": 1,
+      "ef": 0.433,
       "ls": 0,
-      "lf": 1,
+      "lf": 0.433,
       "slack": 0,
       "isCriticalPath": true
     },
     {
-      "id": "T-003",
-      "title": "Modular Item Forge Studio Upgrade, 5 Calibration Items & Blind Recognition Mode",
-      "track": "TRACK_FORGE_STUDIO",
-      "owner": "agent_forge_ui",
-      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "id": "H-02",
+      "title": "Read-Only Architecture, Duplicate, Legacy, Memory & Security Audit",
+      "owner": "agent_architect",
+      "status": "EXECUTED_PASS",
       "dependsOn": [
-        "T-002"
+        "H-01"
       ],
       "ownedFiles": [
-        "KIZUNA_CHARACTER_FORGE.html"
-      ],
-      "pertDays": {
-        "optimistic": 0.5,
-        "mostLikely": 1,
-        "pessimistic": 1.75
-      },
-      "duration": 1.042,
-      "es": 1,
-      "ef": 2.042,
-      "ls": 2.025,
-      "lf": 3.067,
-      "slack": 1.025,
-      "isCriticalPath": false
-    },
-    {
-      "id": "T-004",
-      "title": "60 FPS Bounded Pack Memory Optimization & Safe Cleanup Prep",
-      "track": "TRACK_PERFORMANCE_CLEANUP",
-      "owner": "agent_runtime_perf",
-      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
-      "dependsOn": [
-        "T-001"
-      ],
-      "ownedFiles": [
-        "src/game/kpack_streamer.mjs"
+        "pipeline/KIZUNA_ARCHITECTURE_MAP.json",
+        "pipeline/KIZUNA_DUPLICATE_CODE_REPORT.json",
+        "pipeline/KIZUNA_LEGACY_REMOVAL_REPORT.json",
+        "pipeline/KIZUNA_PERFORMANCE_REPORT.json",
+        "pipeline/KIZUNA_FEATURE_PARITY_REPORT.json"
       ],
       "pertDays": {
         "optimistic": 0.25,
-        "mostLikely": 0.5,
-        "pessimistic": 1
+        "mostLikely": 0.4,
+        "pessimistic": 0.6
       },
-      "duration": 0.542,
-      "es": 0.542,
-      "ef": 1.084,
-      "ls": 1.233,
-      "lf": 1.775,
-      "slack": 0.691,
+      "duration": 0.408,
+      "es": 0.433,
+      "ef": 0.841,
+      "ls": 2.617,
+      "lf": 3.025,
+      "slack": 2.184,
       "isCriticalPath": false
     },
     {
-      "id": "T-005",
-      "title": "Persistent Post-First-Playthrough Cross-Run Stash & 3-Item Extraction Contracts",
-      "track": "TRACK_STASH_PERSISTENCE",
-      "owner": "agent_save_economy",
-      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "id": "H-03",
+      "title": "Repair .kpack.json Packer for Lossless Frost F1/F2 Stages & All 25 Bosses",
+      "owner": "agent_pack_builder",
+      "status": "EXECUTED_PASS",
       "dependsOn": [
-        "T-002"
+        "H-01"
       ],
       "ownedFiles": [
-        "src/game/save_codex.mjs",
-        "src/game/loot_economy.mjs",
-        "src/game/combat_engine.mjs"
+        "scripts/build_kpack_runtime.mjs",
+        "models/pack/*.kpack.json"
+      ],
+      "pertDays": {
+        "optimistic": 0.3,
+        "mostLikely": 0.5,
+        "pessimistic": 0.9
+      },
+      "duration": 0.533,
+      "es": 0.433,
+      "ef": 0.966,
+      "ls": 0.433,
+      "lf": 0.966,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "H-04",
+      "title": "Create Canonical Boss Attack Catalog & Bind Exact 25-Boss Projectile Keys",
+      "owner": "agent_boss_catalog",
+      "status": "EXECUTED_PASS",
+      "dependsOn": [
+        "H-01",
+        "H-03"
+      ],
+      "ownedFiles": [
+        "src/game/boss_attack_catalog.mjs",
+        "pipeline/kizuna_runtime_dependency_map.json"
       ],
       "pertDays": {
         "optimistic": 0.4,
         "mostLikely": 0.75,
-        "pessimistic": 1.25
+        "pessimistic": 1.2
       },
-      "duration": 0.775,
-      "es": 1,
-      "ef": 1.775,
-      "ls": 1,
-      "lf": 1.775,
+      "duration": 0.767,
+      "es": 0.966,
+      "ef": 1.733,
+      "ls": 0.966,
+      "lf": 1.733,
       "slack": 0,
       "isCriticalPath": true
     },
     {
-      "id": "T-006",
-      "title": "Backpack Visual Overhaul, Pre-Run Vault, Post-Run 3-Item Extraction & Unified Tooltips",
-      "track": "TRACK_PLAYABLE_UI",
-      "owner": "agent_playable_ui",
-      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "id": "H-05",
+      "title": "Restore Frost A01-A02 Parity & Full A01-A07 Up Through Vespa + Remove Generic Fallback",
+      "owner": "agent_combat_renderer",
+      "status": "EXECUTED_PASS",
       "dependsOn": [
-        "T-002",
-        "T-004",
-        "T-005"
+        "H-03",
+        "H-04"
       ],
       "ownedFiles": [
-        "KIZUNA.html",
+        "src/game/combat_engine.mjs",
+        "src/game/boss_director.mjs",
         "src/game/arena_renderer.mjs"
       ],
       "pertDays": {
@@ -177,38 +132,37 @@
         "pessimistic": 2
       },
       "duration": 1.292,
-      "es": 1.775,
-      "ef": 3.067,
-      "ls": 1.775,
-      "lf": 3.067,
+      "es": 1.733,
+      "ef": 3.025,
+      "ls": 1.733,
+      "lf": 3.025,
       "slack": 0,
       "isCriticalPath": true
     },
     {
-      "id": "T-007",
-      "title": "Comprehensive FAIL_* Regression Suite, Pipeline v5 Audit & 60 FPS Browser Verification",
-      "track": "TRACK_QA_VERIFICATION",
+      "id": "H-06",
+      "title": "Verify Parity Tests, Pipeline v5 Audit, Compile/Lint & Live Runtime Smoke Check",
       "owner": "agent_qa",
-      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "status": "EXECUTED_PASS",
       "dependsOn": [
-        "T-003",
-        "T-004",
-        "T-005",
-        "T-006"
+        "H-02",
+        "H-05"
       ],
       "ownedFiles": [
-        "tests/kizuna_item_stash_forge.test.mjs"
+        "tests/kizuna_boss_attack_recovery.test.mjs",
+        "pipeline/current_resume_checkpoint.json",
+        "handoff/HYDROGEN_KIZUNA_*"
       ],
       "pertDays": {
-        "optimistic": 0.4,
-        "mostLikely": 0.75,
-        "pessimistic": 1.25
+        "optimistic": 0.3,
+        "mostLikely": 0.5,
+        "pessimistic": 0.9
       },
-      "duration": 0.775,
-      "es": 3.067,
-      "ef": 3.842,
-      "ls": 3.067,
-      "lf": 3.842,
+      "duration": 0.533,
+      "es": 3.025,
+      "ef": 3.558,
+      "ls": 3.025,
+      "lf": 3.558,
       "slack": 0,
       "isCriticalPath": true
     }

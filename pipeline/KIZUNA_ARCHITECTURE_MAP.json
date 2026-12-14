@@ -1,0 +1,640 @@
+{
+  "schema_version": "1.0.0-kizuna-architecture-map",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "entry_points": {
+    "playable_game": {
+      "route": "/play",
+      "file": "KIZUNA.html",
+      "engine_modules": "src/game/*.mjs"
+    },
+    "creator_sandbox": {
+      "route": "/kizuna",
+      "file": "KIZUNA_CREATOR_SANDBOX.html",
+      "locked_parity_with": "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html"
+    },
+    "character_and_item_forge": {
+      "route": "/forge",
+      "file": "KIZUNA_CHARACTER_FORGE.html",
+      "forge_modules": "src/forge/*.mjs"
+    },
+    "http_server": {
+      "file": "server.js",
+      "port": 3000,
+      "gzip_streaming": [
+        "/models/pack",
+        "/models/export",
+        "/pipeline"
+      ]
+    }
+  },
+  "database_and_security": {
+    "sql_dependencies": 0,
+    "sql_files_count": 0,
+    "firebase_firestore_rules": "firestore.rules (deny-by-default; auth.uid == userId && email_verified == true; strict schema/size checks; allow list: if false)",
+    "firebase_deploy_policy": "DO_NOT_DEPLOY_AUTOMATICALLY",
+    "client_cloud_backup": "src/game/cloud_save.mjs",
+    "local_save_codex": "src/game/save_codex.mjs"
+  },
+  "forge_module_classification": {
+    "src/forge/asset_registry.mjs": {
+      "classification": "PARTIAL_EXECUTED_WITH_UNUSED_EXPORTS",
+      "executed_exports": [
+        "ALL_BODY_PLANS",
+        "WEAPON_SUBCOMPONENT_CATALOG",
+        "CRYSTAL_SHELL_PRESETS",
+        "DEFAULT_FORGE_ASSET_REGISTRY",
+        "swapWeaponSubComponent",
+        "ensureAnatomicalUnderlay"
+      ],
+      "unused_in_forge_html": [
+        "computeDeterministicContentHash",
+        "AssetRegistry",
+        "buildDefaultAssetRegistry",
+        "assembleModularWeapon"
+      ]
+    },
+    "src/forge/rigging_skinning.mjs": {
+      "classification": "PARTIAL_EXECUTED_WITH_UNUSED_EXPORTS",
+      "executed_exports": [
+        "BODY_PLANS",
+        "attachSkeletonMirrors",
+        "createBodyPlanSkeleton",
+        "validateSkinWeights",
+        "solveTwoBoneIK",
+        "rasterizeSkinnedRigToAscii128"
+      ],
+      "unused_in_forge_html": [
+        "JOINT_LIMITS",
+        "clampJointToLimits",
+        "enforceRigJointLimits",
+        "syncRigBonesToSkeleton",
+        "computeAutoWeights",
+        "normalizeVertexWeights",
+        "setVertexBoneWeightRange",
+        "paintVertexBoneWeights",
+        "bindGeometryToSkeleton",
+        "blendIKFK",
+        "attachToBoneSocket",
+        "resolveSocketWorldMatrix",
+        "measureSocketGripDistance"
+      ]
+    },
+    "src/forge/animation_timeline.mjs": {
+      "classification": "PARTIAL_EXECUTED_WITH_UNUSED_EXPORTS",
+      "executed_exports": [
+        "ForgeTimelinePlayer",
+        "DEFAULT_7_ATTACK_BOSS_CLIPS"
+      ],
+      "unused_in_forge_html": [
+        "INTERPOLATION_MODES",
+        "ATTACK_STAGE_MARKERS",
+        "normalizeForgeAnimationClip",
+        "buildClipFromPoseKeyframes",
+        "compileForgeClipToThreeClip",
+        "SecondarySpringSolver",
+        "sampleSocketArcTrajectory",
+        "POSE_LIBRARY",
+        "applyLibraryPoseToRig"
+      ]
+    },
+    "src/forge/materials_vfx.mjs": {
+      "classification": "PARTIAL_EXECUTED_WITH_UNUSED_EXPORTS",
+      "executed_exports": [
+        "MATERIAL_SURFACE_PRESETS",
+        "createDefaultNineLayerSpec",
+        "applyMaterialLayerSpec",
+        "removeCrystalShellModifier",
+        "applyCrystalShellModifier"
+      ],
+      "unused_in_forge_html": [
+        "MATERIAL_VFX_LAYERS"
+      ]
+    },
+    "src/forge/history_intent_export.mjs": {
+      "classification": "PARTIAL_EXECUTED_WITH_UNUSED_EXPORTS",
+      "executed_exports": [
+        "ForgeCommandHistory",
+        "classifyAndRouteForgeIntent",
+        "comparePackedAsciiFrames"
+      ],
+      "unused_in_forge_html": [
+        "FORGE_INTENT_CLASSES",
+        "decodePackedAsciiGrid",
+        "verifyVisualDiffGate",
+        "verifyClipDistinctnessGate"
+      ]
+    }
+  },
+  "pack_streamer_memory_bounds": {
+    "pinned_core_packs": [
+      "core_heroes",
+      "core_mobs",
+      "core_items",
+      "core_insects",
+      "core_secrets"
+    ],
+    "max_boss_packs_in_memory": 3,
+    "bitmap_cache_lru_cap": 128,
+    "item_icon_atlas_cap": 360,
+    "software_gl_guard": "KIZUNA_CHARACTER_FORGE.html detects SwiftShader/llvmpipe, disables AA/damping, pixelRatio=1, 95ms throttle, disposes pmrem & rig resources on rebuildRig."
+  },
+  "p0_boss_attack_gap_before_repair": {
+    "frost": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "F1_BOLT",
+        "F2_ORB"
+      ],
+      "pack_stage_keys": [
+        "F1_BOLT",
+        "F2_ORB"
+      ]
+    },
+    "ronin": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A02_WINDSLASH_CRESCENT",
+        "A03_STAGGERED_SLASH_BLADE",
+        "A04_STEEL_SHURIKEN",
+        "A06_FLOOR_CALTROP_SPIKE",
+        "A07_YUMI_PIERCING_ARROW"
+      ],
+      "pack_stage_keys": [
+        "A02_WINDSLASH_CRESCENT",
+        "A03_STAGGERED_SLASH_BLADE",
+        "A04_STEEL_SHURIKEN",
+        "A06_FLOOR_CALTROP_SPIKE",
+        "A07_YUMI_PIERCING_ARROW"
+      ]
+    },
+    "isoka": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_RAZOR_SUIT_CARD",
+        "A02_FAN_CARD",
+        "A03_BLESSED_HAMMER_CARD",
+        "A04_CRIMSON_LUNGE_CARD",
+        "A05_BUNGEE_TURN_CARD",
+        "A06_RUBBER_SNARE_CARD",
+        "A07_BLACKFLAME_RED_ACE"
+      ],
+      "pack_stage_keys": [
+        "A01_RAZOR_SUIT_CARD",
+        "A02_FAN_CARD",
+        "A03_BLESSED_HAMMER_CARD",
+        "A04_CRIMSON_LUNGE_CARD",
+        "A05_BUNGEE_TURN_CARD",
+        "A06_RUBBER_SNARE_CARD",
+        "A07_BLACKFLAME_RED_ACE"
+      ]
+    },
+    "moonhowl": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_LUNAR_SCYTHE",
+        "A02_LUNAR_FANG_SPEAR",
+        "A03_POUNCE_CLAW_WAVE",
+        "A04_PINCER_FANG_CLAW",
+        "A05_ECLIPSE_CHAKRAM",
+        "A06_STARFALL_FANG"
+      ],
+      "pack_stage_keys": [
+        "A01_LUNAR_SCYTHE",
+        "A02_LUNAR_FANG_SPEAR",
+        "A03_POUNCE_CLAW_WAVE",
+        "A04_PINCER_FANG_CLAW",
+        "A05_ECLIPSE_CHAKRAM",
+        "A06_STARFALL_FANG"
+      ]
+    },
+    "lina_reverse": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_SOLAR_GREATWAVE",
+        "A02_SUNBURST_ORB",
+        "A04_MAGMA_METEOR",
+        "A05_LIGHT_STRIKE_SEAL",
+        "A06_RADIANT_SUNLANCE"
+      ],
+      "pack_stage_keys": [
+        "A01_SOLAR_GREATWAVE",
+        "A02_SUNBURST_ORB",
+        "A04_MAGMA_METEOR",
+        "A05_LIGHT_STRIKE_SEAL",
+        "A06_RADIANT_SUNLANCE"
+      ]
+    },
+    "wobble": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_BARREL_MALLET_SWING",
+        "A03_MALLET_0",
+        "A03_MALLET_1",
+        "A04_BRINE_SPLASH",
+        "A05_TOMATO",
+        "A07_TOMATO_OHK"
+      ],
+      "pack_stage_keys": [
+        "A01_BARREL_MALLET_SWING",
+        "A03_MALLET_0",
+        "A03_MALLET_1",
+        "A04_BRINE_SPLASH",
+        "A05_TOMATO",
+        "A07_TOMATO_OHK"
+      ]
+    },
+    "honeybear": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_HAMMER_STRIKE",
+        "A02_ROLLING_POT_0",
+        "A02_ROLLING_POT_1",
+        "A02_ROLLING_POT_2",
+        "A02_ROLLING_POT_3",
+        "A03_HONEY_UPPERCUT",
+        "A04_APIARY_BEE",
+        "A04_SPLAT_POT",
+        "A05_SPLASH_RING",
+        "A05_THROWN_POT_0",
+        "A05_THROWN_POT_1",
+        "A05_THROWN_POT_2",
+        "A05_THROWN_POT_3",
+        "A06_DRUM_WAVE",
+        "A07_CHRISTOPHER_ROBIN_LETTER"
+      ],
+      "pack_stage_keys": [
+        "A01_HAMMER_STRIKE",
+        "A02_ROLLING_POT_0",
+        "A02_ROLLING_POT_1",
+        "A02_ROLLING_POT_2",
+        "A02_ROLLING_POT_3",
+        "A03_HONEY_UPPERCUT",
+        "A04_APIARY_BEE",
+        "A04_SPLAT_POT",
+        "A05_SPLASH_RING",
+        "A05_THROWN_POT_0",
+        "A05_THROWN_POT_1",
+        "A05_THROWN_POT_2",
+        "A05_THROWN_POT_3",
+        "A06_DRUM_WAVE",
+        "A07_CHRISTOPHER_ROBIN_LETTER"
+      ]
+    },
+    "vespa": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_HORNET_DRONE",
+        "A03_BARBED_STINGER_BOLT",
+        "A05_WORKER_BEE",
+        "A07_CRIMSON_ROYAL_STINGER"
+      ],
+      "pack_stage_keys": [
+        "A01_HORNET_DRONE",
+        "A03_BARBED_STINGER_BOLT",
+        "A05_WORKER_BEE",
+        "A07_CRIMSON_ROYAL_STINGER"
+      ]
+    },
+    "porkking": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_WAR_HAUNCH",
+        "A02_BOAR_CHARGE",
+        "A03_BROTH_SPLASH",
+        "A03_CAULDRON",
+        "A04_MEAT_HOOK",
+        "A05_HOGLET",
+        "A06_BELLY_QUAKE",
+        "A07_CLEAVER"
+      ],
+      "pack_stage_keys": [
+        "A01_WAR_HAUNCH",
+        "A02_BOAR_CHARGE",
+        "A03_BROTH_SPLASH",
+        "A03_CAULDRON",
+        "A04_MEAT_HOOK",
+        "A05_HOGLET",
+        "A06_BELLY_QUAKE",
+        "A07_CLEAVER"
+      ]
+    },
+    "gargantua": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_BOULDER_0",
+        "A01_BOULDER_1",
+        "A02_SHARD",
+        "A03_BOULDER_FIST",
+        "A04_FALCON_KICK",
+        "A05_GRAB_CLAW",
+        "A06_TITAN_AURA",
+        "A07_SKIP_SLAB"
+      ],
+      "pack_stage_keys": [
+        "A01_BOULDER_0",
+        "A01_BOULDER_1",
+        "A02_SHARD",
+        "A03_BOULDER_FIST",
+        "A04_FALCON_KICK",
+        "A05_GRAB_CLAW",
+        "A06_TITAN_AURA",
+        "A07_SKIP_SLAB"
+      ]
+    },
+    "conductor": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_FULL_NOTE",
+        "A01_QUARTER_NOTE",
+        "A02_HALF_NOTE",
+        "A03_TRILL_CLUSTER",
+        "A03_CHAINED_DOUBLE_NOTE",
+        "A05_GUQIN_FULL_NOTE",
+        "A05_GUQIN_ZITHER_NOTE",
+        "A05_GUQIN_BLADE_STRING",
+        "A07_SPINNING_BATON"
+      ],
+      "pack_stage_keys": [
+        "A01_FULL_NOTE",
+        "A01_QUARTER_NOTE",
+        "A02_HALF_NOTE",
+        "A03_TRILL_CLUSTER",
+        "A03_CHAINED_DOUBLE_NOTE",
+        "A05_GUQIN_FULL_NOTE",
+        "A05_GUQIN_ZITHER_NOTE",
+        "A05_GUQIN_BLADE_STRING",
+        "A07_SPINNING_BATON"
+      ]
+    },
+    "dreadnot": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_MUZZLE_FLARE",
+        "A01_PLASMA",
+        "A02_GIANT",
+        "A05_ROCKET",
+        "A07_LANDMINE"
+      ],
+      "pack_stage_keys": [
+        "A01_MUZZLE_FLARE",
+        "A01_PLASMA",
+        "A02_GIANT",
+        "A05_ROCKET",
+        "A07_LANDMINE"
+      ]
+    },
+    "indie": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_BULLWHIP_LASH",
+        "A02_GRAPPLE_WHIP",
+        "A03_PURPLE_WHIP_FLURRY",
+        "A04_PITFALL_TRAP",
+        "A05_SNAKE_JAR",
+        "A05_TEMPLE_VIPER",
+        "A06_BOULDER_0",
+        "A06_BOULDER_1",
+        "A07_SLUG"
+      ],
+      "pack_stage_keys": [
+        "A01_BULLWHIP_LASH",
+        "A02_GRAPPLE_WHIP",
+        "A03_PURPLE_WHIP_FLURRY",
+        "A04_PITFALL_TRAP",
+        "A05_SNAKE_JAR",
+        "A05_TEMPLE_VIPER",
+        "A06_BOULDER_0",
+        "A06_BOULDER_1",
+        "A07_SLUG"
+      ]
+    },
+    "librarian": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_PAGE_WHITE",
+        "A03_PAGE_FROST",
+        "A04_TOME_0",
+        "A05_SILENCE_SEAL",
+        "A06_TOME_SWIPE",
+        "A07_OVERDUE"
+      ],
+      "pack_stage_keys": [
+        "A01_PAGE_WHITE",
+        "A03_PAGE_FROST",
+        "A04_TOME_0",
+        "A05_SILENCE_SEAL",
+        "A06_TOME_SWIPE",
+        "A07_OVERDUE"
+      ]
+    },
+    "brinebeard": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A02_CHAINED_ANCHOR",
+        "A03_WHIRLPOOL_GEYSER",
+        "A05_PIRATE_WAR_GALLEON",
+        "A06_TIDAL_WAVE",
+        "A07_ABYSSAL_WATER_ORB"
+      ],
+      "pack_stage_keys": [
+        "A02_CHAINED_ANCHOR",
+        "A03_WHIRLPOOL_GEYSER",
+        "A05_PIRATE_WAR_GALLEON",
+        "A06_TIDAL_WAVE",
+        "A07_ABYSSAL_WATER_ORB"
+      ]
+    },
+    "leviathan": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_HYDRO",
+        "A02_TENTACLE_WHIP",
+        "A03_ANCHOR",
+        "A04_ABYSS_CREST",
+        "A05_SHARK_FIN",
+        "A06_SHARK_JAWS",
+        "A07_BREACH_JAWS_OHK"
+      ],
+      "pack_stage_keys": [
+        "A01_HYDRO",
+        "A02_TENTACLE_WHIP",
+        "A03_ANCHOR",
+        "A04_ABYSS_CREST",
+        "A05_SHARK_FIN",
+        "A06_SHARK_JAWS",
+        "A07_BREACH_JAWS_OHK"
+      ]
+    },
+    "thorndjinn": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_BRIAR_ARM",
+        "A02_VINE_GRAPPLE",
+        "A03_THORN",
+        "A04_BRAMBLE_WALL",
+        "A05_VINE_WHIP",
+        "A06_SEED",
+        "A07_LANCE"
+      ],
+      "pack_stage_keys": [
+        "A01_BRIAR_ARM",
+        "A02_VINE_GRAPPLE",
+        "A03_THORN",
+        "A04_BRAMBLE_WALL",
+        "A05_VINE_WHIP",
+        "A06_SEED",
+        "A07_LANCE"
+      ]
+    },
+    "bananqueen": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_PEEL",
+        "A02_BUNCH",
+        "A03_BANANA_SCEPTRE",
+        "A07_CROWN_0",
+        "A07_CROWN_1"
+      ],
+      "pack_stage_keys": [
+        "A01_PEEL",
+        "A02_BUNCH",
+        "A03_BANANA_SCEPTRE",
+        "A07_CROWN_0",
+        "A07_CROWN_1"
+      ]
+    },
+    "sugarplum": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_NUT",
+        "A02_CANDY",
+        "A03_GIANT_CANDY_CANE",
+        "A04_STAR_WAND",
+        "A05_NUTCRACKER",
+        "A06_SUGAR_DUST",
+        "A07_GOBSTOPPER"
+      ],
+      "pack_stage_keys": [
+        "A01_NUT",
+        "A02_CANDY",
+        "A03_GIANT_CANDY_CANE",
+        "A04_STAR_WAND",
+        "A05_NUTCRACKER",
+        "A06_SUGAR_DUST",
+        "A07_GOBSTOPPER"
+      ]
+    },
+    "hollowwarden": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A00_SPECTRAL_ORB",
+        "A01_RUST_BROADSWORD",
+        "A02_WISP_ORB",
+        "A04_MOURNING_MIST",
+        "A05_SWARM_WISP",
+        "A07_HOLLOW_BELL"
+      ],
+      "pack_stage_keys": [
+        "A00_SPECTRAL_ORB",
+        "A01_RUST_BROADSWORD",
+        "A02_WISP_ORB",
+        "A04_MOURNING_MIST",
+        "A05_SWARM_WISP",
+        "A07_HOLLOW_BELL"
+      ]
+    },
+    "sora": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_KEYBLADE_SLASH",
+        "A02_KEYBLADE_0",
+        "A02_KEYBLADE_1",
+        "A03_BOLT",
+        "A05_METEOR",
+        "A06_THUNDER_BOLT",
+        "A07_BLACK_HEART"
+      ],
+      "pack_stage_keys": [
+        "A01_KEYBLADE_SLASH",
+        "A02_KEYBLADE_0",
+        "A02_KEYBLADE_1",
+        "A03_BOLT",
+        "A05_METEOR",
+        "A06_THUNDER_BOLT",
+        "A07_BLACK_HEART"
+      ]
+    },
+    "starweaver": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A00_ORB_STAR",
+        "A01_STAR",
+        "A02_FIREWORK",
+        "A06_GRAVITY_VORTEX",
+        "A07_SUPERNOVA"
+      ],
+      "pack_stage_keys": [
+        "A00_ORB_STAR",
+        "A01_STAR",
+        "A02_FIREWORK",
+        "A06_GRAVITY_VORTEX",
+        "A07_SUPERNOVA"
+      ]
+    },
+    "timeoracle": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_GEAR",
+        "A03_CHRONO_SUNDIAL",
+        "A04_SHIELD_GEAR",
+        "A05_GEAR_SMASH",
+        "A06_DRAGON_FLAME",
+        "A06_MINI_DRAGON",
+        "A07_CLOCK_HAND"
+      ],
+      "pack_stage_keys": [
+        "A01_GEAR",
+        "A03_CHRONO_SUNDIAL",
+        "A04_SHIELD_GEAR",
+        "A05_GEAR_SMASH",
+        "A06_DRAGON_FLAME",
+        "A06_MINI_DRAGON",
+        "A07_CLOCK_HAND"
+      ]
+    },
+    "pip": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_SOLAR_ORB",
+        "A02_CHAIN_LINK",
+        "A04_MIRROR_PIP",
+        "A05_POP_PARTNER",
+        "A07_SOLAR_NOVA"
+      ],
+      "pack_stage_keys": [
+        "A01_SOLAR_ORB",
+        "A02_CHAIN_LINK",
+        "A04_MIRROR_PIP",
+        "A05_POP_PARTNER",
+        "A07_SOLAR_NOVA"
+      ]
+    },
+    "pop": {
+      "broken_director_projKeys": [],
+      "pack_projectile_keys": [
+        "A01_ECLIPSE_ORB",
+        "A02_CHAIN_LINK",
+        "A04_MIRROR_POP",
+        "A05_PIP_PARTNER",
+        "A07_ECLIPSE_NOVA"
+      ],
+      "pack_stage_keys": [
+        "A01_ECLIPSE_ORB",
+        "A02_CHAIN_LINK",
+        "A04_MIRROR_POP",
+        "A05_PIP_PARTNER",
+        "A07_ECLIPSE_NOVA"
+      ]
+    }
+  }
+}

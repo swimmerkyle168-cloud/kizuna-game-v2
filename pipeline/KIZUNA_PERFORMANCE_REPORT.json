@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0-kizuna-performance-report",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "pack_dir_mb": 347.71,
+  "export_dir_mb": 1045.63,
+  "src_game_kb": 371.15,
+  "memory_bounds": {
+    "pinned_core_packs": [
+      "core_heroes",
+      "core_mobs",
+      "core_items",
+      "core_insects",
+      "core_secrets"
+    ],
+    "max_boss_packs_in_memory": 3,
+    "bitmap_cache_lru_cap": 128,
+    "item_icon_atlas_cap": 360,
+    "software_gl_guard": "KIZUNA_CHARACTER_FORGE.html detects SwiftShader/llvmpipe, disables AA/damping, pixelRatio=1, 95ms throttle, disposes pmrem & rig resources on rebuildRig."
+  },
+  "notes": [
+    "Runtime loads only core_* packs + current wave boss + next wave preload (maxBossPacks=3).",
+    "Bitmap LRU cache evicts oldest offscreen canvases and resets width/height=0 (cap 128).",
+    "Software GL preview environments throttle Forge 3D loop to ~95ms and dispose geometries/materials on rig rebuild."
+  ]
+}

@@ -30,6 +30,66 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
+    function isValidSettingsMap(s) {
+      return s is map
+        && s.size() <= 12
+        && s.keys().hasAll(['masterVol', 'bgmVol', 'sfxVol', 'colorblindMode', 'shakeScale', 'autoFire', 'lootFilterMode'])
+        && s.keys().hasOnly([
+          'masterVol', 'bgmVol', 'sfxVol', 'colorblindMode',
+          'shakeScale', 'autoFire', 'skipTutorial', 'lootFilterMode', 'keybinds'
+        ])
+        && s.masterVol is number && s.masterVol >= 0 && s.masterVol <= 1
+        && s.bgmVol is number && s.bgmVol >= 0 && s.bgmVol <= 1
+        && s.sfxVol is number && s.sfxVol >= 0 && s.sfxVol <= 1
+        && s.shakeScale is number && s.shakeScale >= 0 && s.shakeScale <= 1
+        && s.autoFire is bool
+        && (!('skipTutorial' in s) || s.skipTutorial is bool)
+        && s.colorblindMode in ['off', 'deuteranopia', 'tritanopia', 'high_contrast']
+        && s.lootFilterMode in ['all', 'rare_plus', 'unique_plus']
+        && (!('keybinds' in s) || (s.keybinds is map && s.keybinds.size() <= 16));
+    }
+
+    function isValidStatsMap(st) {
+      return st is map
+        && st.size() <= 8
+        && st.keys().hasAll(['highestWave', 'highestNgPlus', 'totalKills', 'totalGrazes', 'totalRuns', 'victories'])
+        && st.keys().hasOnly(['highestWave', 'highestNgPlus', 'totalKills', 'totalGrazes', 'totalRuns', 'victories'])
+        && st.highestWave is int && st.highestWave >= 1 && st.highestWave <= 999
+        && st.highestNgPlus is int && st.highestNgPlus >= 0 && st.highestNgPlus <= 99
+        && st.totalKills is int && st.totalKills >= 0 && st.totalKills <= 10000000
+        && st.totalGrazes is int && st.totalGrazes >= 0 && st.totalGrazes <= 10000000
+        && st.totalRuns is int && st.totalRuns >= 0 && st.totalRuns <= 1000000
+        && st.victories is int && st.victories >= 0 && st.victories <= 100000;
+    }
+
+    function isValidSecretsMap(sec) {
+      return sec is map
+        && sec.size() <= 8
+        && sec.keys().hasAll(['signsCollected', 'feathers', 'stones', 'jaminaFound', 'gatekeeperCleared', 'stormCleared', 'spaceInvadersUnlocked'])
+        && sec.keys().hasOnly(['signsCollected', 'feathers', 'stones', 'jaminaFound', 'gatekeeperCleared', 'stormCleared', 'spaceInvadersUnlocked'])
+        && sec.signsCollected is list && sec.signsCollected.size() <= 5
+        && sec.feathers is int && sec.feathers >= 0 && sec.feathers <= 5
+        && sec.stones is int && sec.stones >= 0 && sec.stones <= 3
+        && sec.jaminaFound is bool
+        && sec.gatekeeperCleared is bool
+        && sec.stormCleared is bool
+        && sec.spaceInvadersUnlocked is bool;
+    }
+
+    function isValidActiveRun(ar) {
+      return ar == null
+        || (
+          ar is map
+          && ar.size() <= 8
+          && ar.keys().hasAll(['wave', 'heroBase', 'gold', 'backpack'])
+          && ar.keys().hasOnly(['wave', 'heroBase', 'gold', 'equipped', 'backpack', 'kills', 'grazes'])
+          && ar.wave is int && ar.wave >= 1 && ar.wave <= 999
+          && ar.heroBase in ['sev', 'sevf']
+          && ar.gold is int && ar.gold >= 0 && ar.gold <= 99999999
+          && ar.backpack is list && ar.backpack.size() <= 24
+        );
+    }
+
     // Pillar 2: Validation Blueprint synchronized verbatim with firebase-blueprint.json
     function isValidSavePayloadMap(p) {
       return p is map
@@ -38,13 +98,16 @@ service cloud.firestore {
           'bestiary', 'discoveredItems', 'stashUnlocked', 'stash'
         ])
         && p.keys().hasOnly([
-          'version', 'settings', 'stats', 'secrets',
+          'version', 'saveRevision', 'updatedAtMs',
+          'settings', 'stats', 'secrets',
           'bestiary', 'discoveredItems', 'stashUnlocked', 'stash', 'activeRun'
         ])
         && p.version is int && p.version == 2
-        && p.settings is map && p.settings.size() <= 24
-        && p.stats is map && p.stats.size() <= 24
-        && p.secrets is map && p.secrets.size() <= 24
+        && (!('saveRevision' in p) || (p.saveRevision is int && p.saveRevision >= 1 && p.saveRevision <= 10000000))
+        && (!('updatedAtMs' in p) || (p.updatedAtMs is int && p.updatedAtMs >= 0))
+        && isValidSettingsMap(p.settings)
+        && isValidStatsMap(p.stats)
+        && isValidSecretsMap(p.secrets)
         && p.bestiary is map && p.bestiary.size() <= 64
         && p.discoveredItems is list
         && p.discoveredItems.size() <= 250
@@ -52,18 +115,21 @@ service cloud.firestore {
         && p.stashUnlocked is bool
         && p.stash is list
         && p.stash.size() <= 60
-        && (p.stash.size() == 0 || p.stash[0] is map)
-        && (!('activeRun' in p) || p.activeRun == null || (p.activeRun is map && p.activeRun.size() <= 16));
+        && (p.stash.size() == 0 || (
+          p.stash[0] is map
+          && (!('stars' in p.stash[0]) || (p.stash[0].stars is int && p.stash[0].stars >= 0 && p.stash[0].stars <= 2))
+        ))
+        && (!('activeRun' in p) || isValidActiveRun(p.activeRun));
     }
 
     function isValidUserCloudSave(data, userId) {
       return data.keys().hasAll([
-          'ownerId', 'schemaVersion', 'saveLabel',
+          'ownerId', 'schemaVersion', 'saveRevision', 'backupTimestampMs', 'saveLabel',
           'stashCount', 'highestWave', 'victories',
           'payload', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'ownerId', 'schemaVersion', 'saveLabel',
+          'ownerId', 'schemaVersion', 'saveRevision', 'backupTimestampMs', 'saveLabel',
           'stashCount', 'highestWave', 'victories',
           'payload', 'createdAt', 'updatedAt'
         ])
@@ -74,6 +140,8 @@ service cloud.firestore {
         && data.ownerId == userId
         && data.ownerId == request.auth.uid
         && data.schemaVersion is int && data.schemaVersion == 2
+        && data.saveRevision is int && data.saveRevision >= 1 && data.saveRevision <= 10000000
+        && data.backupTimestampMs is int && data.backupTimestampMs >= 0
         && data.saveLabel is string
         && data.saveLabel.size() >= 1
         && data.saveLabel.size() <= 64
@@ -82,6 +150,9 @@ service cloud.firestore {
         && data.highestWave is int && data.highestWave >= 1 && data.highestWave <= 999
         && data.victories is int && data.victories >= 0 && data.victories <= 100000
         && isValidSavePayloadMap(data.payload)
+        && data.stashCount == data.payload.stash.size()
+        && data.highestWave == data.payload.stats.highestWave
+        && data.victories == data.payload.stats.victories
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -116,14 +187,16 @@ service cloud.firestore {
         && isValidId(saveId)
         && saveId == 'primary'
         && isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid
         && isValidUserCloudSave(incoming(), userId)
         && (
-          // Action: Manual Cloud Save Overwrite
           incoming().ownerId == existing().ownerId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
+          && incoming().saveRevision >= existing().saveRevision
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'saveLabel', 'stashCount', 'highestWave', 'victories', 'payload', 'updatedAt'
+            'saveRevision', 'backupTimestampMs', 'saveLabel',
+            'stashCount', 'highestWave', 'victories', 'payload', 'updatedAt'
           ])
         );
 

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0-kizuna-file-ownership",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "single_writer_per_file": true,
+  "ownership_map": {
+    "scripts/generate_boss_recovery_and_hydrogen_audit.mjs": "agent_asset_auditor",
+    "pipeline/BOSS_ATTACK_ASSET_RECOVERY.json": "agent_asset_auditor",
+    "pipeline/KIZUNA_ARCHITECTURE_MAP.json": "agent_architect",
+    "pipeline/KIZUNA_DUPLICATE_CODE_REPORT.json": "agent_architect",
+    "pipeline/KIZUNA_LEGACY_REMOVAL_REPORT.json": "agent_architect",
+    "pipeline/KIZUNA_PERFORMANCE_REPORT.json": "agent_architect",
+    "pipeline/KIZUNA_FEATURE_PARITY_REPORT.json": "agent_architect",
+    "scripts/build_kpack_runtime.mjs": "agent_pack_builder",
+    "models/pack/*.kpack.json": "agent_pack_builder",
+    "src/game/boss_attack_catalog.mjs": "agent_boss_catalog",
+    "pipeline/kizuna_runtime_dependency_map.json": "agent_boss_catalog",
+    "src/game/combat_engine.mjs": "agent_combat_renderer",
+    "src/game/boss_director.mjs": "agent_combat_renderer",
+    "src/game/arena_renderer.mjs": "agent_combat_renderer",
+    "tests/kizuna_boss_attack_recovery.test.mjs": "agent_qa",
+    "pipeline/current_resume_checkpoint.json": "agent_qa",
+    "handoff/HYDROGEN_KIZUNA_*": "agent_qa"
+  },
+  "frozen_immutable_files": [
+    "KIZUNA_Complete_Edition.html",
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+    "models/export/*",
+    "pipeline/*_7_attacks_contracts.json",
+    "models/source/frost/frost_full_body_ascii_golden_v1.json",
+    "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+    "firestore.rules"
+  ]
+}

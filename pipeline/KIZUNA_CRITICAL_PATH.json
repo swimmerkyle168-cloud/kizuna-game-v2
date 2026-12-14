@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0-kizuna-critical-path",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "critical_path_ids": [
+    "H-01",
+    "H-03",
+    "H-04",
+    "H-05",
+    "H-06"
+  ],
+  "pert_total_expected_days": 3.558,
+  "nodes": [
+    {
+      "id": "H-01",
+      "title": "Audit All 25 Canonical Boss Sandbox Exports & Build BOSS_ATTACK_ASSET_RECOVERY.json",
+      "es": 0,
+      "ef": 0.433,
+      "ls": 0,
+      "lf": 0.433,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "H-02",
+      "title": "Read-Only Architecture, Duplicate, Legacy, Memory & Security Audit",
+      "es": 0.433,
+      "ef": 0.841,
+      "ls": 2.617,
+      "lf": 3.025,
+      "slack": 2.184,
+      "isCriticalPath": false
+    },
+    {
+      "id": "H-03",
+      "title": "Repair .kpack.json Packer for Lossless Frost F1/F2 Stages & All 25 Bosses",
+      "es": 0.433,
+      "ef": 0.966,
+      "ls": 0.433,
+      "lf": 0.966,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "H-04",
+      "title": "Create Canonical Boss Attack Catalog & Bind Exact 25-Boss Projectile Keys",
+      "es": 0.966,
+      "ef": 1.733,
+      "ls": 0.966,
+      "lf": 1.733,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "H-05",
+      "title": "Restore Frost A01-A02 Parity & Full A01-A07 Up Through Vespa + Remove Generic Fallback",
+      "es": 1.733,
+      "ef": 3.025,
+      "ls": 1.733,
+      "lf": 3.025,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "H-06",
+      "title": "Verify Parity Tests, Pipeline v5 Audit, Compile/Lint & Live Runtime Smoke Check",
+      "es": 3.025,
+      "ef": 3.558,
+      "ls": 3.025,
+      "lf": 3.558,
+      "slack": 0,
+      "isCriticalPath": true
+    }
+  ]
+}

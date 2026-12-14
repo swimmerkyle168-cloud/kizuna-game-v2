@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0-kizuna-scene-inventory",
+  "scenes": [
+    {
+      "id": "screen-title",
+      "owner": "KIZUNA.html",
+      "type": "shell_overlay",
+      "features": ["hero_selection_sev_sevf", "live_idle_sprite_previews", "wave_selector", "skip_tutorial_toggle", "cross_run_stash_gate"]
+    },
+    {
+      "id": "citadel-opening-3-beat",
+      "owner": "src/game/cinematics_tutorial.mjs",
+      "type": "skippable_cinematic",
+      "beats": [
+        { "id": "beat_1_threshold", "frames": [0, 180], "speaker": "Dacer (The Archivist)" },
+        { "id": "beat_2_ribbon", "frames": [180, 400], "speaker": "Sev" },
+        { "id": "beat_3_courtyard", "frames": [400, 600], "speaker": "Citadel Watch" }
+      ]
+    },
+    {
+      "id": "wave-1-courtyard-tutorial",
+      "owner": "src/game/cinematics_tutorial.mjs",
+      "type": "playable_onboarding",
+      "steps": ["move", "dash_graze", "attack_loot"]
+    },
+    {
+      "id": "wave-2-frost-calibration",
+      "owner": "src/game/cinematics_tutorial.mjs + src/game/arena_renderer.mjs",
+      "type": "boss_calibration_slice",
+      "entrance": "frost_entrance",
+      "combat": "Glacial Sovereign (Phase 2 <= 50% HP)",
+      "exit": "frost_shatter"
+    },
+    {
+      "id": "screen-shop",
+      "owner": "KIZUNA.html + src/game/artifact_inspector.mjs",
+      "type": "sanctuary_outpost",
+      "features": ["paperdoll_equip", "backpack_grid_24", "min_max_roll_diff", "merchant_gamble"]
+    },
+    {
+      "id": "screen-stash-vault",
+      "owner": "KIZUNA.html + src/game/save_codex.mjs",
+      "type": "pre_run_vault",
+      "unlock_condition": "victories >= 1 || stashUnlocked === true",
+      "extraction_limit_per_run": 3
+    },
+    {
+      "id": "screen-pause-cloud-settings",
+      "owner": "KIZUNA.html + src/game/cloud_save.mjs",
+      "type": "settings_and_cloud_gate",
+      "features": ["audio_accessibility", "json_export_import", "google_auth_backup", "conflict_restore_modal", "recovery_rollback"]
+    },
+    {
+      "id": "screen-end",
+      "owner": "KIZUNA.html",
+      "type": "victory_or_you_died",
+      "features": ["persistent_corpse_backdrop", "sacred_jamina_victory_line", "3_item_extraction_panel"]
+    }
+  ]
+}

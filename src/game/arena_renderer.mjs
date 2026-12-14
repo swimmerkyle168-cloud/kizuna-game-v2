@@ -14,8 +14,209 @@ import {
   getSemanticPalette,
 } from './contracts.mjs';
 import { getEffectiveDropSkillState } from './combat_engine.mjs';
+import { resolveCanonicalAttackFrame } from './boss_attack_catalog.mjs';
 import { RARITY_COLORS } from './loot_economy.mjs';
 import { sharedItemIconAtlas } from './item_art_engine.mjs';
+
+function recordMissingCanonicalAsset(state, bossId, attackId, packKey, spriteKey, reason) {
+  if (!state) return;
+  if (!Array.isArray(state.missingCanonicalAssets)) state.missingCanonicalAssets = [];
+  const sig = `${bossId || packKey || 'unknown'}:${attackId || 'unknown'}:${spriteKey || 'none'}`;
+  if (!state.missingCanonicalAssets.some((m) => m.sig === sig)) {
+    state.missingCanonicalAssets.push({
+      sig,
+      bossId: bossId || null,
+      attackId: attackId || null,
+      packKey: packKey || null,
+      spriteKey: spriteKey || null,
+      reason: reason || 'MISSING_CANONICAL_ATTACK_ASSET',
+    });
+  }
+}
+
+function drawSandboxAttackZones(ctx, state, streamer) {
+  const zones = state.zones || [];
+  for (let i = 0; i < zones.length; i++) {
+    const z = zones[i];
+    const alpha = Math.max(0.18, Math.min(1, (z.maxLifeFrames - z.lifeFrames) / 18));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Frost lifecycle stage stamps (contact / residue / shatter impact)
+    if (z.kind === 'frost_bolt_contact' || z.kind === 'frost_bolt_residue' || z.kind === 'frost_orb_shatter_impact') {
+      const fPack = streamer?.rawPacks?.get('boss_frost');
+      const stages = fPack?.projectileStages?.[z.spriteKey];
+      let arr = null;
+      if (z.kind === 'frost_bolt_contact') arr = stages?.contact;
+      else if (z.kind === 'frost_bolt_residue') arr = stages?.residue;
+      else arr = stages?.impact;
+
+      if (Array.isArray(arr) && arr.length > 0) {
+        const idx = Math.min(arr.length - 1, Math.floor((z.lifeFrames / Math.max(1, z.maxLifeFrames)) * arr.length));
+        const fb = idx > 0 ? [`z:${z.kind}:${z.spriteKey}:${idx - 1}`, `z:${z.kind}:${z.spriteKey}:0`] : [];
+        const bmp = fetchFrameNonBlocking(streamer, 'boss_frost', `z:${z.kind}:${z.spriteKey}:${idx}`, arr[idx], fPack.palette, 1.0, 1.45, fb);
+        if (bmp && bmp.canvas) {
+          ctx.drawImage(bmp.canvas, z.x - bmp.width * 0.5, z.y - bmp.height * 0.5, bmp.width, bmp.height);
+          ctx.restore();
+          continue;
+        }
+      }
+      ctx.strokeStyle = z.colorHex || '#7dd3fc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(z.x, z.y, z.radius * (0.4 + 0.6 * (z.lifeFrames / Math.max(1, z.maxLifeFrames))), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+
+    // 2. Frost A03 Solid Frost Ring, A04 3-Gap Ice Barrier, A05 Blizzard, A06 5 Ice Spires, A07 Central Crystal
+    if (z.kind === 'frost_ring_fx') {
+      const t = z.lifeFrames / Math.max(1, z.maxLifeFrames);
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 8 * (1 - t * 0.5);
+      ctx.beginPath();
+      ctx.arc(z.x, z.y, 60 + t * (z.radius - 60), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    if (z.kind === 'frost_barrier_cage') {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 7;
+      for (let g = 0; g < 3; g++) {
+        const aStart = z.rotOffset + (Math.PI * 2 * g) / 3 + 0.34;
+        const aEnd = z.rotOffset + (Math.PI * 2 * (g + 1)) / 3 - 0.34;
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.radius, aStart, aEnd);
+        ctx.stroke();
+      }
+      ctx.restore();
+      continue;
+    }
+    if (z.kind === 'frost_blizzard') {
+      const rBucket = Math.max(32, Math.round((z.radius || 120) / 16) * 16);
+      const stampSize = rBucket * 2;
+      const blizStamp = streamer?.getRadialStamp?.(
+        `blizzard:${rBucket}`,
+        stampSize,
+        stampSize,
+        rBucket,
+        rBucket,
+        Math.min(14, rBucket * 0.25),
+        rBucket,
+        rBucket,
+        rBucket,
+        [
+          [0, 'rgba(186, 230, 253, 0.28)'],
+          [1, 'rgba(56, 189, 248, 0.04)'],
+        ],
+        { cx: rBucket, cy: rBucket, r: rBucket }
+      );
+      if (blizStamp && blizStamp.canvas) {
+        ctx.drawImage(blizStamp.canvas, z.x - z.radius, z.y - z.radius, z.radius * 2, z.radius * 2);
+      } else {
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.16)';
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
+      for (let h = 0; h < 8; h++) {
+        const ha = z.lifeFrames * 0.08 + (Math.PI * 2 * h) / 8;
+        const hr = (z.radius * 0.72) * (((h * 37 + z.lifeFrames * 3) % 100) / 100);
+        ctx.fillRect(z.x + Math.cos(ha) * hr, z.y + Math.sin(ha) * hr - 8, 2, 10);
+      }
+      ctx.restore();
+      continue;
+    }
+    if (z.kind === 'frost_ice_spire') {
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(z.x, z.y - z.radius * 1.15);
+      ctx.lineTo(z.x + z.radius * 0.65, z.y + z.radius * 0.35);
+      ctx.lineTo(z.x - z.radius * 0.65, z.y + z.radius * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    if (z.kind === 'frost_crystal_ohk') {
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let s = 0; s < 6; s++) {
+        const a = (Math.PI * 2 * s) / 6;
+        const px = z.x + Math.cos(a) * z.radius * 0.68;
+        const py = z.y + Math.sin(a) * z.radius * 0.68;
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+
+    // 3. Isoka A06 Bungee Tether Wall
+    if (z.kind === 'isoka_bungee_wall') {
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(z.x, z.y);
+      ctx.lineTo(z.x2, z.y2);
+      ctx.stroke();
+      const bPack = z.packKey ? streamer?.rawPacks?.get(z.packKey) : null;
+      const rle = z.spriteKey ? bPack?.projectiles?.[z.spriteKey] : null;
+      if (rle) {
+        const bmp = fetchFrameNonBlocking(streamer, z.packKey, `zone:${z.spriteKey}`, rle, bPack.palette, 0.9, 1.35);
+        if (bmp && bmp.canvas) {
+          ctx.drawImage(bmp.canvas, z.x - bmp.width * 0.5, z.y - bmp.height * 0.5, bmp.width, bmp.height);
+          ctx.drawImage(bmp.canvas, z.x2 - bmp.width * 0.5, z.y2 - bmp.height * 0.5, bmp.width, bmp.height);
+        }
+      }
+      ctx.restore();
+      continue;
+    }
+
+    // 4. Generic canonical zone with optional sprite stamp (Caltrops, Planted Card, Light Strike Seal, Puddles)
+    ctx.fillStyle = `${z.colorHex || '#f59e0b'}2e`;
+    ctx.strokeStyle = z.colorHex || '#f59e0b';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (z.packKey && z.spriteKey) {
+      const zPack = streamer?.rawPacks?.get(z.packKey);
+      const rle = zPack?.projectiles?.[z.spriteKey];
+      if (rle) {
+        const bmp = fetchFrameNonBlocking(streamer, z.packKey, `zone:${z.spriteKey}`, rle, zPack.palette, 0.95, 1.4);
+        if (bmp && bmp.canvas) {
+          ctx.drawImage(bmp.canvas, z.x - bmp.width * 0.5, z.y - bmp.height * 0.5, bmp.width, bmp.height);
+        }
+      }
+    }
+    if (z.kind === 'lina_light_strike') {
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 28px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('火', z.x, z.y);
+    }
+    ctx.restore();
+  }
+}
 
 function drawTelegraphShape(ctx, hb, pal, tick) {
   const sh = hb.shape;
@@ -113,6 +314,14 @@ function drawTelegraphShape(ctx, hb, pal, tick) {
   ctx.restore();
 }
 
+function fetchFrameNonBlocking(streamer, packKey, cacheKey, rleFrame, palette, cellW, cellH, fallbackKeys = [], priority = 2) {
+  if (!streamer || !rleFrame) return null;
+  if (typeof streamer.requestFrameBitmap === 'function') {
+    return streamer.requestFrameBitmap(packKey, cacheKey, rleFrame, palette, cellW, cellH, fallbackKeys, priority);
+  }
+  return streamer.getFrameBitmap(packKey, cacheKey, rleFrame, palette, cellW, cellH);
+}
+
 function getHeroBitmap(streamer, player, forcePose = null) {
   const pack = streamer?.rawPacks?.get('core_heroes');
   if (!pack) return null;
@@ -124,7 +333,8 @@ function getHeroBitmap(streamer, player, forcePose = null) {
   const dir = player.facingDir || 'S';
   const rle = entity.poses?.[pose]?.[dir] || entity.dirs?.[dir] || entity.dirs?.S || entity.poses?.idle?.S;
   if (!rle) return null;
-  return streamer.getFrameBitmap('core_heroes', `${entity.id}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+  const fallbacks = [`${entity.id}:idle:${dir}`, `${entity.id}:idle:S`, `${baseKey}_base:idle:S`];
+  return fetchFrameNonBlocking(streamer, 'core_heroes', `${entity.id}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, fallbacks, 3);
 }
 
 function getMobBitmap(streamer, mob) {
@@ -136,7 +346,8 @@ function getMobBitmap(streamer, mob) {
   const dir = mob.facingDir || 'S';
   const rle = entity.poses?.[pose]?.[dir] || entity.dirs?.[dir] || entity.dirs?.S;
   if (!rle) return null;
-  return streamer.getFrameBitmap('core_mobs', `${entity.id}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+  const fallbacks = [`${entity.id}:idle:${dir}`, `${entity.id}:idle:S`];
+  return fetchFrameNonBlocking(streamer, 'core_mobs', `${entity.id}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, fallbacks, 2);
 }
 
 function getBossBitmap(streamer, boss) {
@@ -149,7 +360,7 @@ function getBossBitmap(streamer, boss) {
     const dir = boss.facingDir || 'S';
     const rle = entity.poses?.idle?.[dir] || entity.dirs?.[dir] || entity.dirs?.S || entity.rle;
     if (!rle) return null;
-    return streamer.getFrameBitmap('core_secrets', `${boss.entityId}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+    return fetchFrameNonBlocking(streamer, 'core_secrets', `${boss.entityId}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, [`${boss.entityId}:S`], 3);
   }
 
   if (boss.isInsect) {
@@ -159,22 +370,25 @@ function getBossBitmap(streamer, boss) {
     const dir = boss.facingDir || 'S';
     const rle = entity.poses?.[pose]?.[dir] || entity.dirs?.[dir] || entity.dirs?.S;
     if (!rle) return null;
-    return streamer.getFrameBitmap(boss.packKey, `${boss.entityId}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+    return fetchFrameNonBlocking(streamer, boss.packKey, `${boss.entityId}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, [`${boss.entityId}:idle:${dir}`, `${boss.entityId}:idle:S`], 3);
   }
 
   const dir = boss.facingDir || 'S';
   let rle = null;
   let key = `${boss.bossId}:neutral:${dir}`;
+  const fallbacks = [`${boss.bossId}:neutral:${dir}`, `${boss.bossId}:neutral:S`];
   if (boss.attackState === 'casting' && pack.attacks?.[dir]?.[boss.attackId]) {
     const frames = pack.attacks[dir][boss.attackId];
     const idx = Math.max(0, Math.min(frames.length - 1, boss.attackFrame || 0));
     rle = frames[idx] || pack.neutral?.[dir];
     key = `${boss.bossId}:${boss.attackId}:${dir}:${idx}`;
+    if (idx > 0) fallbacks.unshift(`${boss.bossId}:${boss.attackId}:${dir}:${idx - 1}`);
+    if (idx > 1) fallbacks.splice(1, 0, `${boss.bossId}:${boss.attackId}:${dir}:0`);
   } else {
     rle = pack.neutral?.[dir] || pack.neutral?.S;
   }
   if (!rle) return null;
-  return streamer.getFrameBitmap(boss.packKey, key, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+  return fetchFrameNonBlocking(streamer, boss.packKey, key, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, fallbacks, 3);
 }
 
 function getSecretBitmap(streamer, entityId) {
@@ -183,24 +397,21 @@ function getSecretBitmap(streamer, entityId) {
   const ent = pack.entities?.[entityId];
   const rle = ent?.rle || ent?.dirs?.S || ent?.poses?.idle?.S;
   if (!rle) return null;
-  return streamer.getFrameBitmap('core_secrets', `sec:${entityId}`, rle, pack.palette, 2.0, 3.0);
+  return fetchFrameNonBlocking(streamer, 'core_secrets', `sec:${entityId}`, rle, pack.palette, 2.0, 3.0, [], 1);
 }
 
-function blitCroppedSprite(ctx, bmp, cx, cy, targetScale = 1, flashWhite = false) {
+function blitCroppedSprite(ctx, bmp, cx, cy, targetScale = 1, flashWhite = false, streamer = null) {
   if (!bmp || !bmp.canvas) return false;
+  const drawBmp = (flashWhite && streamer && typeof streamer.getDerivedStamp === 'function')
+    ? streamer.getDerivedStamp(bmp, 'flash')
+    : bmp;
+  const targetCanvas = drawBmp?.canvas || bmp.canvas;
   const dx = cx - (bmp.fullW * targetScale) * 0.5 + bmp.offsetX * targetScale;
   const dy = cy - (bmp.fullH * targetScale) * 0.56 + bmp.offsetY * targetScale;
   const dw = bmp.width * targetScale;
   const dh = bmp.height * targetScale;
 
-  if (flashWhite) {
-    ctx.save();
-    ctx.filter = 'brightness(3.2) contrast(1.6)';
-    ctx.drawImage(bmp.canvas, dx, dy, dw, dh);
-    ctx.restore();
-  } else {
-    ctx.drawImage(bmp.canvas, dx, dy, dw, dh);
-  }
+  ctx.drawImage(targetCanvas, dx, dy, dw, dh);
   return true;
 }
 
@@ -236,6 +447,40 @@ function resolveArenaFloorColors(biome, director) {
   return biome;
 }
 
+const staticFloorCache = { key: '', canvas: null };
+
+function getStaticFloorLayer(w, h, fx, fy, fw, fh, biome, mapTier) {
+  if (typeof document === 'undefined') return null;
+  const key = `${w}:${h}:${fx}:${fy}:${biome.bgHex}:${biome.floorHex}:${biome.gridLineHex}:${biome.borderHex}:${mapTier || ''}`;
+  if (staticFloorCache.canvas && staticFloorCache.key === key) return staticFloorCache.canvas;
+
+  const off = staticFloorCache.canvas || document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d');
+  if (!octx) return null;
+
+  octx.fillStyle = biome.bgHex;
+  octx.fillRect(0, 0, w, h);
+  octx.fillStyle = biome.floorHex;
+  octx.fillRect(fx, fy, fw, fh);
+
+  octx.strokeStyle = biome.gridLineHex;
+  octx.lineWidth = 1;
+  octx.beginPath();
+  for (let gx = fx + 64; gx < fx + fw; gx += 64) { octx.moveTo(gx, fy); octx.lineTo(gx, fy + fh); }
+  for (let gy = fy + 64; gy < fy + fh; gy += 64) { octx.moveTo(fx, gy); octx.lineTo(fx + fw, gy); }
+  octx.stroke();
+
+  octx.strokeStyle = biome.borderHex;
+  octx.lineWidth = 2.5;
+  octx.strokeRect(fx, fy, fw, fh);
+
+  staticFloorCache.key = key;
+  staticFloorCache.canvas = off;
+  return off;
+}
+
 function drawGoldDiamond(ctx, x, y, radius = 9, strokeHex = D2_CHROME_PALETTE.antiqueGold) {
   ctx.save();
   ctx.translate(x, y);
@@ -266,53 +511,132 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   const pal = getSemanticPalette(options.colorblindMode || 'off');
   const shakeScale = options.shakeScale ?? 0.85;
   const p = state.player;
-
-  ctx.save();
-  // Layer 1: Dark Abyssal Background (Value Hierarchy: background strictly darker than playable floor)
-  ctx.fillStyle = biome.bgHex;
-  ctx.fillRect(0, 0, w, h);
-  ctx.translate(state.shakeOffsetX * shakeScale, state.shakeOffsetY * shakeScale);
-
-  // Layer 2: Playable Arena Floor
   const fx = state.marginX;
   const fy = state.marginY;
   const fw = w - state.marginX * 2;
   const fh = h - state.marginY - 28;
-  ctx.fillStyle = biome.floorHex;
-  ctx.fillRect(fx, fy, fw, fh);
 
-  ctx.strokeStyle = biome.gridLineHex;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let gx = fx + 64; gx < fx + fw; gx += 64) { ctx.moveTo(gx, fy); ctx.lineTo(gx, fy + fh); }
-  for (let gy = fy + 64; gy < fy + fh; gy += 64) { ctx.moveTo(fx, gy); ctx.lineTo(fx + fw, gy); }
-  ctx.stroke();
+  ctx.save();
+  // Layer 1 & 2: Static offscreen cached background + playable floor + grid
+  ctx.fillStyle = biome.bgHex;
+  ctx.fillRect(0, 0, w, h);
+  ctx.translate(state.shakeOffsetX * shakeScale, state.shakeOffsetY * shakeScale);
 
-  // Subtle D2 floor border + Stormpeak Maze pillar markers in NG+2
-  ctx.strokeStyle = biome.borderHex;
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(fx, fy, fw, fh);
+  const floorLayer = getStaticFloorLayer(w, h, fx, fy, fw, fh, biome, director?.mapTier);
+  if (floorLayer) {
+    ctx.drawImage(floorLayer, 0, 0);
+  } else {
+    ctx.fillStyle = biome.floorHex;
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.strokeStyle = biome.gridLineHex;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let gx = fx + 64; gx < fx + fw; gx += 64) { ctx.moveTo(gx, fy); ctx.lineTo(gx, fy + fh); }
+    for (let gy = fy + 64; gy < fy + fh; gy += 64) { ctx.moveTo(fx, gy); ctx.lineTo(fx + fw, gy); }
+    ctx.stroke();
+    ctx.strokeStyle = biome.borderHex;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(fx, fy, fw, fh);
+  }
 
-  // Layer 3: Hero-Only Radial Light Radius (No light aura circles around mobs!)
+  // Layer 3: Hero-Only Radial Light Radius & Arena Vignette (LRU-cached offscreen stamps)
   const lightX = p.isDead ? (p.deadX || p.x) : p.x;
   const lightY = p.isDead ? (p.deadY || p.y) : p.y;
-  const heroGlow = ctx.createRadialGradient(lightX, lightY, 18, lightX, lightY, 270);
-  heroGlow.addColorStop(0, 'rgba(201, 162, 39, 0.14)');
-  heroGlow.addColorStop(0.45, 'rgba(56, 189, 248, 0.06)');
-  heroGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = heroGlow;
-  ctx.fillRect(fx, fy, fw, fh);
+  const heroLightStamp = streamer?.getRadialStamp?.(
+    'hero_light:270',
+    540,
+    540,
+    270,
+    270,
+    18,
+    270,
+    270,
+    270,
+    [
+      [0, 'rgba(201, 162, 39, 0.14)'],
+      [0.45, 'rgba(56, 189, 248, 0.06)'],
+      [1, 'rgba(0, 0, 0, 0)'],
+    ]
+  );
+  const vigPad = 80;
+  const vigW = w + vigPad * 2;
+  const vigH = h + vigPad * 2;
+  const vigStamp = streamer?.getRadialStamp?.(
+    `vignette:${w}x${h}:${Math.round(fw)}x${Math.round(fh)}`,
+    vigW,
+    vigH,
+    vigW * 0.5,
+    vigH * 0.5,
+    Math.min(fw, fh) * 0.25,
+    vigW * 0.5,
+    vigH * 0.5,
+    w * 0.72,
+    [
+      [0, 'rgba(0,0,0,0)'],
+      [1, 'rgba(3, 3, 6, 0.52)'],
+    ]
+  );
+  if ((heroLightStamp && heroLightStamp.canvas) || (vigStamp && vigStamp.canvas)) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(fx, fy, fw, fh);
+    ctx.clip();
+    if (heroLightStamp && heroLightStamp.canvas) {
+      ctx.drawImage(heroLightStamp.canvas, lightX - 270, lightY - 270, 540, 540);
+    }
+    if (vigStamp && vigStamp.canvas) {
+      const shiftX = Math.max(-vigPad, Math.min(vigPad, (lightX - w * 0.5) * 0.22));
+      const shiftY = Math.max(-vigPad, Math.min(vigPad, (lightY - h * 0.5) * 0.22));
+      ctx.drawImage(vigStamp.canvas, -vigPad + shiftX, -vigPad + shiftY, vigW, vigH);
+    }
+    ctx.restore();
+  }
 
-  // Subtle dark-fantasy edge shadow vignette so center floor stays luminous around player
-  const vig = ctx.createRadialGradient(lightX, lightY, Math.min(fw, fh) * 0.25, w * 0.5, h * 0.5, w * 0.72);
-  vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(3, 3, 6, 0.52)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(fx, fy, fw, fh);
+  // Kinetic Boss Entrance / Defeat Floor Geometry (non-damaging spectacle)
+  const bossCue = options.presentation?.bossCue;
+  if (bossCue?.active) {
+    const t = Math.min(1, bossCue.frame / Math.max(1, bossCue.totalFrames));
+    ctx.save();
+    if (bossCue.kind === 'frost_entrance') {
+      const iceR = 32 + Math.sin(t * Math.PI) * 96;
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.globalAlpha = 0.65 * (1 - t * 0.45);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let s = 0; s < 6; s++) {
+        const a = (Math.PI * 2 * s) / 6 + t * 0.4;
+        const px = bossCue.x + Math.cos(a) * iceR;
+        const py = 210 + Math.sin(a) * iceR * 0.55;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.fill();
+      ctx.stroke();
+    } else if (bossCue.kind === 'frost_shatter') {
+      ctx.strokeStyle = '#bae6fd';
+      ctx.globalAlpha = Math.max(0, 1 - t);
+      ctx.lineWidth = 2.5;
+      for (let s = 0; s < 10; s++) {
+        const a = (Math.PI * 2 * s) / 10 + 0.18;
+        const r0 = 18 + t * 44;
+        const r1 = r0 + 24 + (1 - t) * 42;
+        ctx.beginPath();
+        ctx.moveTo(bossCue.x + Math.cos(a) * r0, bossCue.y + Math.sin(a) * r0 * 0.65);
+        ctx.lineTo(bossCue.x + Math.cos(a) * r1, bossCue.y + Math.sin(a) * r1 * 0.65);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
 
   // Layer 4: Telegraphs & Floor-Plane Elliptical Hitboxes
   const hbs = state.pools.hitboxes;
   for (let i = 0; i < hbs.length; i++) if (hbs[i].active) drawTelegraphShape(ctx, hbs[i], pal, state.tick);
+
+  // Layer 4.5: Sandbox Attack Zones (Frost Stages/Blizzard/Barrier/Spires, Caltrops, Cards, Bungee Wall, Fire Seal, Honey Puddles)
+  drawSandboxAttackZones(ctx, state, streamer);
 
   // Layer 5: Secret Floor Objects (5 Signs, 5 Feathers, 3 Stones) & Drop Skill Pickups
   for (let i = 0; i < (state.secretObjects || []).length; i++) {
@@ -393,7 +717,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       if (itemArt) {
         const spinKey = (Math.floor(state.tick / 18) % 2 === 1 && itemArt.spinB) ? 'spinB' : 'spinA';
         const rle = itemArt[spinKey] || itemArt.spinA || itemArt.hero;
-        const bmp = rle ? streamer.getFrameBitmap('core_items', `drop:${drop.item.type}:${spinKey}`, rle, itemsPack.palette, 1.4, 2.2) : null;
+        const bmp = rle ? fetchFrameNonBlocking(streamer, 'core_items', `drop:${drop.item.type}:${spinKey}`, rle, itemsPack.palette, 1.4, 2.2, [`drop:${drop.item.type}:spinA`], 1) : null;
         if (bmp) drewItem = blitCroppedSprite(ctx, bmp, drop.x, drop.y + bob, 1.0, false);
       }
     }
@@ -458,7 +782,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     const heroBmp = getHeroBitmap(streamer, p);
     ctx.save();
     if (p.invulnFrames > 0 && Math.floor(p.invulnFrames / 2) % 2 === 0) ctx.globalAlpha = 0.55;
-    if (!blitCroppedSprite(ctx, heroBmp, p.x, p.y, 0.42, p.hitFlashFrames > 0)) {
+    if (!blitCroppedSprite(ctx, heroBmp, p.x, p.y, 0.42, p.hitFlashFrames > 0, streamer)) {
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
       ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
@@ -466,23 +790,25 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     }
     ctx.restore();
 
-    // Drop Skill Orbiters (1-3 glowing mini orbs around Sev)
     const dropEff = getEffectiveDropSkillState(state);
     if (dropEff.orbitCount > 0) {
+      ctx.save();
       for (let oi = 0; oi < dropEff.orbitCount; oi++) {
         const oa = state.tick * 0.065 + (Math.PI * 2 * oi) / dropEff.orbitCount;
         const ox = p.x + Math.cos(oa) * 34;
         const oy = p.y - 6 + Math.sin(oa) * 18;
         const col = oi === 0 ? (dropEff.combo?.colorA || '#c9a227') : (dropEff.combo?.colorB || '#38bdf8');
-        ctx.save();
+        ctx.globalAlpha = 0.28;
         ctx.fillStyle = col;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+        ctx.arc(ox, oy, 8.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.restore();
     }
 
     // 85% Outer Rim Graze indicator + Always-On Gold Diamond Hurtbox Marker
@@ -505,10 +831,12 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.save();
     ctx.globalAlpha = 0.85;
     if (deadBmp && deadBmp.canvas) {
+      const corpseStamp = (streamer && typeof streamer.getDerivedStamp === 'function')
+        ? streamer.getDerivedStamp(deadBmp, 'corpse')
+        : deadBmp;
       ctx.translate(cx, cy);
       ctx.rotate(Math.PI * 0.44);
-      ctx.filter = 'grayscale(0.75) brightness(0.65)';
-      ctx.drawImage(deadBmp.canvas, -(deadBmp.width * 0.21), -(deadBmp.height * 0.21), deadBmp.width * 0.42, deadBmp.height * 0.42);
+      ctx.drawImage(corpseStamp.canvas, -(deadBmp.width * 0.21), -(deadBmp.height * 0.21), deadBmp.width * 0.42, deadBmp.height * 0.42);
     } else {
       ctx.fillStyle = '#475569';
       ctx.beginPath();
@@ -554,7 +882,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     if (en.dead || en.hp <= 0) continue;
     if (en.isBoss) {
       const bBmp = getBossBitmap(streamer, en);
-      if (!blitCroppedSprite(ctx, bBmp, en.x, en.y, 0.62 * (en.scale || 1), en.hitFlashFrames > 0)) {
+      if (!blitCroppedSprite(ctx, bBmp, en.x, en.y, 0.62 * (en.scale || 1), en.hitFlashFrames > 0, streamer)) {
         ctx.fillStyle = en.accentHex || '#f43f5e';
         ctx.beginPath();
         ctx.arc(en.x, en.y, en.hurtboxRadius, 0, Math.PI * 2);
@@ -564,9 +892,27 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
         ctx.textAlign = 'center';
         ctx.fillText(en.displayName.slice(0, 12), en.x, en.y + 4);
       }
+    } else if (en.isSwattableMinion && en.bossPackKey && en.spriteKey) {
+      const beePack = streamer?.rawPacks?.get(en.bossPackKey);
+      const beeRle = beePack?.projectiles?.[en.spriteKey];
+      let drewBee = false;
+      if (beePack && beeRle) {
+        const beeBmp = fetchFrameNonBlocking(streamer, en.bossPackKey, `bee:${en.spriteKey}`, beeRle, beePack.palette, 0.95, 1.45, [], 2);
+        drewBee = blitCroppedSprite(ctx, beeBmp, en.x, en.y, 1.0, en.hitFlashFrames > 0, streamer);
+      }
+      if (!drewBee) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(en.x, en.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fde047';
+      ctx.font = '800 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('1-HP', en.x, en.y - 18);
     } else {
       const mBmp = getMobBitmap(streamer, en);
-      if (!blitCroppedSprite(ctx, mBmp, en.x, en.y, 0.36 * (en.scale || 1), en.hitFlashFrames > 0)) {
+      if (!blitCroppedSprite(ctx, mBmp, en.x, en.y, 0.36 * (en.scale || 1), en.hitFlashFrames > 0, streamer)) {
         ctx.fillStyle = en.accentHex || '#fb7185';
         ctx.beginPath();
         ctx.arc(en.x, en.y, en.hurtboxRadius, 0, Math.PI * 2);
@@ -594,7 +940,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       let drew = false;
       if (pr.kind === 'dropskill' && secretsPack && pr.spriteKey && secretsPack.entities?.[pr.spriteKey]) {
         const rle = secretsPack.entities[pr.spriteKey].rle;
-        const bmp = rle ? streamer.getFrameBitmap('core_secrets', `dproj:${pr.spriteKey}`, rle, secretsPack.palette, 1.35, 2.0) : null;
+        const bmp = rle ? fetchFrameNonBlocking(streamer, 'core_secrets', `dproj:${pr.spriteKey}`, rle, secretsPack.palette, 1.35, 2.0, [], 2) : null;
         if (bmp && bmp.canvas) {
           ctx.translate(pr.x, pr.y);
           ctx.rotate(pr.angle);
@@ -604,7 +950,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       } else if (itemsPack && pr.spriteKey) {
         const rle = pr.kind === 'spell' ? itemsPack.specialSpells?.[pr.spriteKey]?.f0 : itemsPack.weaponProjectiles?.[pr.spriteKey];
         if (rle) {
-          const bmp = streamer.getFrameBitmap('core_items', `proj:${pr.spriteKey}`, rle, itemsPack.palette, 1.3, 2.0);
+          const bmp = fetchFrameNonBlocking(streamer, 'core_items', `proj:${pr.spriteKey}`, rle, itemsPack.palette, 1.3, 2.0, [], 2);
           if (bmp && bmp.canvas) {
             ctx.translate(pr.x, pr.y);
             ctx.rotate(pr.angle);
@@ -622,26 +968,75 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
         ctx.fill();
       }
     } else {
-      const bPack = pr.packKey ? streamer?.rawPacks?.get(pr.packKey) : null;
-      let drew = false;
-      if (bPack && pr.spriteKey && bPack.projectiles?.[pr.spriteKey]) {
-        const bmp = streamer.getFrameBitmap(pr.packKey, `bproj:${pr.spriteKey}`, bPack.projectiles[pr.spriteKey], bPack.palette, 1.35, 2.1);
-        if (bmp && bmp.canvas) {
-          ctx.translate(pr.x, pr.y);
-          ctx.rotate(pr.angle);
-          ctx.drawImage(bmp.canvas, -bmp.width * 0.5, -bmp.height * 0.5, bmp.width, bmp.height);
-          drew = true;
+      // Minor mob / Space Invaders shot (distinct energy dart, never boss fallback)
+      if (!pr.packKey && !pr.spriteKey && (pr.kind === 'mob_shot' || pr.kind === 'orb')) {
+        ctx.translate(pr.x, pr.y);
+        ctx.rotate(pr.angle || 0);
+        ctx.fillStyle = pr.grazed ? '#38bdf8' : (pr.colorHex || '#fb7185');
+        ctx.beginPath();
+        ctx.moveTo(pr.radius * 1.4, 0);
+        ctx.lineTo(0, pr.radius * 0.7);
+        ctx.lineTo(-pr.radius * 1.2, 0);
+        ctx.lineTo(0, -pr.radius * 0.7);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        const bPack = pr.packKey ? streamer?.rawPacks?.get(pr.packKey) : null;
+        const resolved = resolveCanonicalAttackFrame(bPack, pr, state.tick);
+        let drew = false;
+        let pendingRaster = false;
+        if (resolved.ok && resolved.rle && bPack) {
+          const cw = pr.cellW || 1.15;
+          const ch = pr.cellH || 1.7;
+          if (resolved.trailRle) {
+            const trailBmp = fetchFrameNonBlocking(streamer, pr.packKey, resolved.trailCacheKey, resolved.trailRle, bPack.palette, cw, ch, [], 2);
+            if (trailBmp && trailBmp.canvas) {
+              ctx.save();
+              ctx.globalAlpha = 0.72;
+              ctx.translate(pr.x - Math.cos(pr.angle || 0) * 14, pr.y - Math.sin(pr.angle || 0) * 14);
+              if (!resolved.alreadyOriented) ctx.rotate(pr.angle || 0);
+              ctx.drawImage(trailBmp.canvas, -trailBmp.width * 0.5, -trailBmp.height * 0.5, trailBmp.width, trailBmp.height);
+              ctx.restore();
+            }
+          }
+          const projFallbacks = pr.spriteKey ? [`bproj:${pr.spriteKey}`] : [];
+          const bmp = fetchFrameNonBlocking(streamer, pr.packKey, resolved.cacheKey, resolved.rle, bPack.palette, cw, ch, projFallbacks, 3);
+          if (bmp && bmp.canvas) {
+            ctx.translate(pr.x, pr.y);
+            if (!resolved.alreadyOriented) ctx.rotate(pr.angle || 0);
+            ctx.drawImage(bmp.canvas, -bmp.width * 0.5, -bmp.height * 0.5, bmp.width, bmp.height);
+            drew = true;
+          } else {
+            // Canonical RLE asset exists and is queued for idle rasterization (do not false-flag missing)
+            pendingRaster = true;
+          }
         }
-      }
-      if (!drew) {
-        ctx.fillStyle = pr.grazed ? '#38bdf8' : pal.enemyProjRim;
-        ctx.beginPath();
-        ctx.arc(pr.x, pr.y, pr.radius + 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#090d16';
-        ctx.beginPath();
-        ctx.arc(pr.x, pr.y, Math.max(3, pr.radius - 2.5), 0, Math.PI * 2);
-        ctx.fill();
+        if (!drew && pendingRaster) {
+          ctx.translate(pr.x, pr.y);
+          ctx.fillStyle = pr.colorHex || '#7dd3fc';
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(4, pr.radius * 0.75), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (!drew) {
+          // Strict creator rule: flag missing canonical slots explicitly without generic pink fallback art
+          recordMissingCanonicalAsset(state, pr.bossId, pr.attackId, pr.packKey, pr.spriteKey, resolved.reason);
+          ctx.translate(pr.x, pr.y);
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(0, -12);
+          ctx.lineTo(12, 0);
+          ctx.lineTo(0, 12);
+          ctx.lineTo(-12, 0);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#facc15';
+          ctx.font = '800 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('MISSING', 0, -16);
+        }
       }
     }
     ctx.restore();
@@ -707,13 +1102,29 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   ctx.restore();
   ctx.restore();
 
-  // Layer 14: Low-HP Pulse Border
+  // Layer 14: Low-HP Pulse Border (LRU-cached full-alpha stamp modulated via globalAlpha)
   if (p.hp > 0 && p.hp / p.maxHp < 0.28) {
     const pulse = 0.22 + Math.sin(state.tick * 0.2) * 0.08;
-    const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.28, w * 0.5, h * 0.5, w * 0.72);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, `rgba(225, 29, 72, ${pulse.toFixed(3)})`);
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, w, h);
+    const lowHpStamp = streamer?.getRadialStamp?.(
+      `low_hp:${w}x${h}`,
+      w,
+      h,
+      w * 0.5,
+      h * 0.5,
+      h * 0.28,
+      w * 0.5,
+      h * 0.5,
+      w * 0.72,
+      [
+        [0, 'rgba(0,0,0,0)'],
+        [1, 'rgba(225, 29, 72, 1)'],
+      ]
+    );
+    if (lowHpStamp && lowHpStamp.canvas) {
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.drawImage(lowHpStamp.canvas, 0, 0, w, h);
+      ctx.restore();
+    }
   }
 }

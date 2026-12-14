@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0-kizuna-presentation-agent-plan",
+  "workstreams": {
+    "narration_and_lore": {
+      "owner": "src/game/dacerd_story.mjs",
+      "entries": 27,
+      "bible": "docs/KIZUNA_NARRATIVE_BIBLE.md"
+    },
+    "cinematics_and_onboarding": {
+      "owner": "src/game/cinematics_tutorial.mjs",
+      "opening_beats": 3,
+      "tutorial_steps": 3,
+      "frost_cues": ["frost_entrance", "frost_shatter"],
+      "bible": "docs/KIZUNA_CINEMATIC_DIRECTION.md"
+    },
+    "canvas2d_presentation": {
+      "owner": "src/game/arena_renderer.mjs",
+      "optimizations": ["offscreen_static_floor_cache", "zero_shadowblur_orbiters", "kinetic_ice_shelf_geometry"],
+      "budget_ms": 16.67
+    },
+    "shell_and_cloud_restore_modal": {
+      "owner": "KIZUNA.html",
+      "restore_conflict_ux": "automatic_recovery_snapshot_plus_revision_diff_modal",
+      "reduced_motion_support": true
+    }
+  }
+}

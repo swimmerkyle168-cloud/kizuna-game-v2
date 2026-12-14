@@ -394,7 +394,6 @@ function drawSerpentineFlameDragon2D(ctx, dIdx, geom, pass, tSec, pal, glowOn) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.shadowBlur = 0;
 
   // 1. Dark-grounded subtle under-trace + Wing-Matched Multi-Row ASCII Body & Pinions
   for (let i = 0; i < n - 1; i++) {
@@ -545,11 +544,6 @@ function drawSerpentineFlameDragon2D(ctx, dIdx, geom, pass, tSec, pal, glowOn) {
     ctx.translate(head.x, head.y);
     ctx.rotate(hAng);
 
-    if (glowOn) {
-      ctx.shadowColor = pal.deep;
-      ctx.shadowBlur = 4 * s;
-    }
-
     ctx.fillStyle = `rgba(${Math.round(dr * 0.22)}, ${Math.round(dg * 0.24)}, ${Math.round(db * 0.28)}, ${(Math.min(0.78, hAlpha * 0.76)).toFixed(3)})`;
     ctx.strokeStyle = `rgba(${dr}, ${dg}, ${db}, ${(Math.min(0.86, hAlpha * 0.72)).toFixed(3)})`;
     ctx.lineWidth = 1.15 * hs;
@@ -564,7 +558,6 @@ function drawSerpentineFlameDragon2D(ctx, dIdx, geom, pass, tSec, pal, glowOn) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
     ctx.font = `700 ${Math.max(6, Math.round(7.4 * hs))}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'center';
@@ -651,10 +644,6 @@ function drawCompanions2D(ctx, companionId, geom, pass, tSec, pal, glowOn) {
   }
 
   ctx.save();
-  if (glowOn) {
-    ctx.shadowColor = pal.outer;
-    ctx.shadowBlur = 9 * s;
-  }
 
   if (companionId === 'frost_cryo_shards') {
     const count = 6;
@@ -881,10 +870,6 @@ function drawEnergyTether2D(ctx, tetherSpec, geom, pass, tSec, fallbackGlowHex, 
 
   ctx.save();
   ctx.globalAlpha = 0.42 + intensity * 0.54;
-  if (glowOn) {
-    ctx.shadowColor = pal.outer;
-    ctx.shadowBlur = (7 + intensity * 7) * s;
-  }
 
   for (let pIdx = 0; pIdx < routeDef.sockets.length; pIdx++) {
     const [kA, kB] = routeDef.sockets[pIdx];
@@ -1015,10 +1000,6 @@ function drawBodyOverlayFx2D(ctx, overlaySpec, geom, pass, tSec, fallbackGlowHex
 
   ctx.save();
   ctx.globalAlpha = (pass === 'REAR' ? 0.52 : 0.72) * (0.45 + intensity * 0.55);
-  if (glowOn) {
-    ctx.shadowColor = pal.outer;
-    ctx.shadowBlur = (6 + intensity * 6) * s;
-  }
 
   if (type === 'flame_ribbons') {
     // 1:1 Combat Sandbox rising thermal ASCII sparks + multi-stop fiery shimmer wrapping body
@@ -1146,6 +1127,70 @@ function drawBodyOverlayFx2D(ctx, overlaySpec, geom, pass, tSec, fallbackGlowHex
   ctx.restore();
 }
 
+const MODULAR_FLOOR_GLOW_LRU = new Map();
+const MAX_MODULAR_FLOOR_GLOW_STAMPS = 32;
+
+function getModularFloorGlowStamp(mr, mg, mb, or, og, ob, glowOn) {
+  const key = `${mr},${mg},${mb}|${or},${og},${ob}|${glowOn ? 1 : 0}`;
+  if (MODULAR_FLOOR_GLOW_LRU.has(key)) {
+    const hit = MODULAR_FLOOR_GLOW_LRU.get(key);
+    MODULAR_FLOOR_GLOW_LRU.delete(key);
+    MODULAR_FLOOR_GLOW_LRU.set(key, hit);
+    return hit;
+  }
+  if (typeof document === 'undefined') return null;
+  const size = 64;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  if (octx && typeof octx.getImageData === 'function' && typeof octx.putImageData === 'function') {
+    const a0 = glowOn ? 0.36 : 0.22;
+    const aMid = glowOn ? 0.18 : 0.10;
+    try {
+      const img = octx.getImageData(0, 0, size, size);
+      const d = img.data;
+      if (d && d.length >= size * size * 4) {
+        const half = (size - 1) * 0.5;
+        for (let y = 0; y < size; y++) {
+          const dy = (y - half) / half;
+          for (let x = 0; x < size; x++) {
+            const dx = (x - half) / half;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 1.0) continue;
+            const t = dist <= 0.08 ? 0 : Math.min(1, (dist - 0.08) / 0.92);
+            const idx = (y * size + x) * 4;
+            if (t <= 0.5) {
+              const f = t / 0.5;
+              d[idx] = mr + (or - mr) * f;
+              d[idx + 1] = mg + (og - mg) * f;
+              d[idx + 2] = mb + (ob - mb) * f;
+              d[idx + 3] = Math.round((a0 + (aMid - a0) * f) * 255);
+            } else {
+              const f = (t - 0.5) / 0.5;
+              d[idx] = or;
+              d[idx + 1] = og;
+              d[idx + 2] = ob;
+              d[idx + 3] = Math.round(aMid * (1 - f) * 255);
+            }
+          }
+        }
+        octx.putImageData(img, 0, 0);
+      }
+    } catch {}
+  }
+  if (MODULAR_FLOOR_GLOW_LRU.size >= MAX_MODULAR_FLOOR_GLOW_STAMPS) {
+    const oldestKey = MODULAR_FLOOR_GLOW_LRU.keys().next().value;
+    if (oldestKey !== undefined) {
+      const old = MODULAR_FLOOR_GLOW_LRU.get(oldestKey);
+      if (old) { old.width = 0; old.height = 0; }
+      MODULAR_FLOOR_GLOW_LRU.delete(oldestKey);
+    }
+  }
+  MODULAR_FLOOR_GLOW_LRU.set(key, off);
+  return off;
+}
+
 export function drawModularAmbientFloorGlow2D(ctx, fxSpec, geom, tSec = 0, opts = {}) {
   if (!fxSpec || !geom) return;
   const glowOn = opts.glowOn !== false;
@@ -1164,18 +1209,10 @@ export function drawModularAmbientFloorGlow2D(ctx, fxSpec, geom, tSec = 0, opts 
   const [or, og, ob] = hexToRgbLocal(pal.outer);
   const [mr, mg, mb] = hexToRgbLocal(pal.mid);
 
-  ctx.save();
-  ctx.translate(centerX, groundY + 2 * s);
-  ctx.scale(1, ry / Math.max(1, rx));
-  const grd = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
-  grd.addColorStop(0, `rgba(${mr}, ${mg}, ${mb}, ${glowOn ? 0.36 : 0.22})`);
-  grd.addColorStop(0.50, `rgba(${or}, ${og}, ${ob}, ${glowOn ? 0.18 : 0.10})`);
-  grd.addColorStop(1, `rgba(${or}, ${og}, ${ob}, 0)`);
-  ctx.fillStyle = grd;
-  ctx.beginPath();
-  ctx.arc(0, 0, rx, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  const glowStamp = getModularFloorGlowStamp(mr, mg, mb, or, og, ob, glowOn);
+  if (glowStamp) {
+    ctx.drawImage(glowStamp, centerX - rx, groundY + 2 * s - ry, rx * 2, ry * 2);
+  }
 
   // Subtle floor ASCII shimmer specks matching Sandbox's ambient floor light
   ctx.save();

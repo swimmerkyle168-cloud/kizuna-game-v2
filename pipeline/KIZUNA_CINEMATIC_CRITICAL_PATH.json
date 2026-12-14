@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0-kizuna-cinematic-critical-path",
+  "critical_path_order": [
+    {
+      "phase": "1_release_gate_security",
+      "status": "completed_staged",
+      "scope": ["firebase.json", "save_codex.mjs", "cloud_save.mjs", "firestore.rules", "firebase-blueprint.json", "security_spec.md", "firestore.rules.test.ts"]
+    },
+    {
+      "phase": "2_renderer_clean_sweep",
+      "status": "completed",
+      "scope": ["src/game/arena_renderer.mjs", "src/game/cinematics_tutorial.mjs", "pipeline/kizuna_runtime_dependency_map.json"]
+    },
+    {
+      "phase": "3_canon_bibles_and_audits",
+      "status": "completed",
+      "scope": ["docs/KIZUNA_*.md", "pipeline/KIZUNA_*.json", "handoff/HYDROGEN_KIZUNA_PRESENTATION_PLAN.md"]
+    },
+    {
+      "phase": "4_first_10_minutes_vertical_slice",
+      "status": "in_progress",
+      "scope": ["KIZUNA.html", "tests/kizuna_presentation_slice.test.mjs", "full_verification_gate"]
+    }
+  ]
+}

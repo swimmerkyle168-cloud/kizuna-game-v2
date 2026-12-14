@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0-kizuna-duplicate-code-report",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "findings": [
+    {
+      "id": "DUP-01",
+      "classification": "CONTRACT_DUPLICATE_CONFLICT",
+      "paths": [
+        "pipeline/lina_7_attacks_contracts.json",
+        "pipeline/lina_reverse_7_attacks_contracts.json"
+      ],
+      "authoritative": "pipeline/lina_7_attacks_contracts.json",
+      "reason": "lina_7_attacks_contracts.json matches KIZUNA_CREATOR_SANDBOX.html and lina_reverse_projectiles_runtime.json; lina_reverse_7_attacks_contracts.json is the older pre-rebuild draft.",
+      "action": "KEEP_FROZEN_PER_V5_LOCK_BIND_RUNTIME_TO_LINA_7_CONTRACTS"
+    },
+    {
+      "id": "DUP-02",
+      "classification": "SANDBOX_MONOLITH_VS_MODULAR_RUNTIME",
+      "paths": [
+        "KIZUNA_CREATOR_SANDBOX.html",
+        "kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs",
+        "src/game/boss_director.mjs"
+      ],
+      "reason": "Sandbox combat choreography and range tables were isolated inside KIZUNA_CREATOR_SANDBOX.html instead of a shared canonical boss attack catalog.",
+      "action": "CONSOLIDATE_CANONICAL_CATALOG_IN_src/game/boss_attack_catalog.mjs_WITHOUT_MODIFYING_SANDBOX"
+    },
+    {
+      "id": "DUP-03",
+      "classification": "FORGE_UNUSED_PIPELINE_HELPERS",
+      "paths": [
+        "src/forge/asset_registry.mjs",
+        "src/forge/rigging_skinning.mjs",
+        "src/forge/animation_timeline.mjs",
+        "src/forge/materials_vfx.mjs",
+        "src/forge/history_intent_export.mjs"
+      ],
+      "reason": "Several advanced helpers exported by rigging_skinning.mjs and animation_timeline.mjs are implemented as library helpers and unit-tested rather than wired to interactive DOM buttons in KIZUNA_CHARACTER_FORGE.html.",
+      "action": "DOCUMENT_HONESTLY_WITHOUT_CHURN"
+    }
+  ]
+}

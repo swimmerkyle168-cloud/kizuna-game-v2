@@ -13,7 +13,8 @@
     "pipeline:sync": "node scripts/run-handoff.mjs --sync-exports",
     "pipeline:audit": "node scripts/run-handoff.mjs kizuna_pipeline.mjs audit",
     "pipeline:test:moonhowl": "node scripts/run-handoff.mjs test_moonhowl_7_attacks_cold_review.mjs",
-    "pipeline:build:batch1": "node scripts/run-handoff.mjs build_all_3d_skeletal_bosses.mjs"
+    "pipeline:build:batch1": "node scripts/run-handoff.mjs build_all_3d_skeletal_bosses.mjs",
+    "test:firestore:emulator": "firebase emulators:exec --only firestore \"node firestore.rules.test.ts --run-emulator\""
   },
   "dependencies": {
     "@types/three": "^0.187.0",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "eslint": "^10.17.0"
   }
 }

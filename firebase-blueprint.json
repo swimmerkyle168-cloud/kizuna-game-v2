@@ -16,6 +16,14 @@
           "type": "integer",
           "description": "Canonical KIZUNA save schema version (2)."
         },
+        "saveRevision": {
+          "type": "integer",
+          "description": "Monotonically non-decreasing local-to-cloud save revision counter (1-10000000)."
+        },
+        "backupTimestampMs": {
+          "type": "integer",
+          "description": "Client epoch milliseconds recorded when manual backup was initiated."
+        },
         "saveLabel": {
           "type": "string",
           "description": "Human-readable manual backup slot label.",
@@ -33,11 +41,11 @@
         },
         "victories": {
           "type": "integer",
-          "description": "Total completed Citadel runs."
+          "description": "Total completed Citadel runs (0-100000)."
         },
         "payload": {
           "type": "object",
-          "description": "Bounded native Firestore Map mirroring KIZUNA_PLAYABLE_SAVE_V2 (settings, stats, secrets, bestiary, discoveredItems <= 250, stashUnlocked, stash <= 60, optional activeRun)."
+          "description": "Bounded native Firestore Map mirroring KIZUNA_PLAYABLE_SAVE_V2 (version, saveRevision, updatedAtMs, allowlisted settings/stats/secrets, bestiary <= 64, discoveredItems <= 250, stashUnlocked, stash <= 60, optional activeRun)."
         },
         "createdAt": {
           "type": "string",
@@ -53,6 +61,8 @@
       "required": [
         "ownerId",
         "schemaVersion",
+        "saveRevision",
+        "backupTimestampMs",
         "saveLabel",
         "stashCount",
         "highestWave",
@@ -68,7 +78,7 @@
       "schema": {
         "$ref": "#/entities/UserCloudSave"
       },
-      "description": "Owner-only manual cloud save backup document (fixed saveId: primary). Strictly verified Google Auth owner access, zero list queries, zero PII."
+      "description": "Owner-only manual cloud save backup document (fixed saveId: primary). Strictly verified Google Auth owner access, zero list queries, zero PII, staged anti-privilege-escalation schema rules."
     }
   }
 }

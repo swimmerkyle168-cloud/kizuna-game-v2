@@ -1,0 +1,58 @@
+{
+  "schema_version": "2.0.0-kizuna-resume-checkpoint",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "checkpoint": "P0_BOSS_ATTACK_RECOVERY_VERIFIED_PASS",
+  "completed_tasks": [
+    "H-01",
+    "H-02",
+    "H-03",
+    "H-04",
+    "H-05",
+    "H-06"
+  ],
+  "active_tasks": [],
+  "protected_baselines": {
+    "KIZUNA_Complete_Edition": {
+      "path": "KIZUNA_Complete_Edition.html",
+      "exists": true,
+      "bytes": 1383445,
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    "KIZUNA_CREATOR_SANDBOX": {
+      "path": "KIZUNA_CREATOR_SANDBOX.html",
+      "exists": true,
+      "bytes": 1164249,
+      "sha256": "100324deb9449fd8eabf9aad6faae30f79806cc3853585e28b0e5747f48315aa"
+    },
+    "frost_golden": {
+      "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+      "exists": true,
+      "bytes": 33647,
+      "sha256": "d6f7aa079da8d058edee9adcf33cbc40cc01474b23ed166c70d5865b6b42f4f3"
+    },
+    "frost_f1_runtime": {
+      "path": "models/export/frost_projectile_family1_runtime.json",
+      "exists": true,
+      "bytes": 714524,
+      "sha256": "54790dd1eeb2b85f3277b8b185b372d5a734256f062e9123896fbe528fcc51b5"
+    },
+    "frost_f2_runtime": {
+      "path": "models/export/frost_projectile_family2_orb_runtime.json",
+      "exists": true,
+      "bytes": 437583,
+      "sha256": "d5b4bb27f20e02d8dc52355065fcec62ce882d23f6081dbab3e6856f2019c127"
+    },
+    "items_db_233": {
+      "path": "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+      "exists": true,
+      "bytes": 246120,
+      "sha256": "39c6e38de68608c631f98cc9ac51385f8fbd354c14019610ad7bb8b8e0d2e94e"
+    },
+    "firestore_rules": {
+      "path": "firestore.rules",
+      "exists": true,
+      "bytes": 8858,
+      "sha256": "13332432e0c2c730f5ed21aaee55edc9731d9e67e0a40c919edee07e6ab5b7ce"
+    }
+  }
+}

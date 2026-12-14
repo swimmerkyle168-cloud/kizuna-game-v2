@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0-kizuna-agent-assignments",
+  "generated_at": "2026-12-14T14:54:05.608Z",
+  "single_writer_per_file_enforced": true,
+  "assignments": [
+    {
+      "agent_id": "agent_asset_auditor",
+      "task_id": "H-01",
+      "status": "EXECUTED_PASS",
+      "write_paths": [
+        "scripts/generate_boss_recovery_and_hydrogen_audit.mjs",
+        "pipeline/BOSS_ATTACK_ASSET_RECOVERY.json"
+      ]
+    },
+    {
+      "agent_id": "agent_architect",
+      "task_id": "H-02",
+      "status": "EXECUTED_PASS",
+      "write_paths": [
+        "pipeline/KIZUNA_ARCHITECTURE_MAP.json",
+        "pipeline/KIZUNA_DUPLICATE_CODE_REPORT.json",
+        "pipeline/KIZUNA_LEGACY_REMOVAL_REPORT.json",
+        "pipeline/KIZUNA_PERFORMANCE_REPORT.json",
+        "pipeline/KIZUNA_FEATURE_PARITY_REPORT.json"
+      ]
+    },
+    {
+      "agent_id": "agent_pack_builder",
+      "task_id": "H-03",
+      "status": "EXECUTED_PASS",
+      "write_paths": [
+        "scripts/build_kpack_runtime.mjs",
+        "models/pack/*.kpack.json"
+      ]
+    },
+    {
+      "agent_id": "agent_boss_catalog",
+      "task_id": "H-04",
+      "status": "EXECUTED_PASS",
+      "write_paths": [
+        "src/game/boss_attack_catalog.mjs",
+        "pipeline/kizuna_runtime_dependency_map.json"
+      ]
+    },
+    {
+      "agent_id": "agent_combat_renderer",
+      "task_id": "H-05",
+      "status": "EXECUTED_PASS",
+      "write_paths": [
+        "src/game/combat_engine.mjs",
+        "src/game/boss_director.mjs",
+        "src/game/arena_renderer.mjs"
+      ]
+    },
+    {
+      "agent_id": "agent_qa",
+      "task_id": "H-06",
+      "status": "EXECUTED_PASS",
+      "write_paths": [
+        "tests/kizuna_boss_attack_recovery.test.mjs",
+        "pipeline/current_resume_checkpoint.json",
+        "handoff/HYDROGEN_KIZUNA_*"
+      ]
+    }
+  ]
+}
