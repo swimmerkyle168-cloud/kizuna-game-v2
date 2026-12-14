@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0.0-kizuna-master-work-ledger",
+  "generated_at": "2026-12-13T17:15:19.768Z",
+  "runtime_environment_honesty": "AI Studio single-workspace runtime supports parallel tool calls within a turn, not independent background git worktree agents. Task assignments enforce strict SINGLE_WRITER_PER_FILE boundaries so either multi-agent Hydrogen or single-session sequential execution stays conflict-free.",
+  "allowed_statuses": [
+    "NOT_STARTED",
+    "READY",
+    "IN_PROGRESS",
+    "WRITTEN_UNRUN",
+    "EXECUTED_FAILED",
+    "EXECUTED_PARTIAL",
+    "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+    "CREATOR_APPROVED",
+    "BLOCKED_AUTHORITY",
+    "BLOCKED_DEPENDENCY",
+    "SUPERSEDED",
+    "REGRESSED"
+  ],
+  "critical_path_ids": [
+    "T-002",
+    "T-005",
+    "T-006",
+    "T-007"
+  ],
+  "pert_total_expected_days": 3.842,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Workspace Audit, Runtime Map, Item Visual Audit & Hydrogen Handoff",
+      "track": "TRACK_AUDIT_ORCHESTRATION",
+      "owner": "agent_orchestrator",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": [],
+      "ownedFiles": [
+        "scripts/generate_master_audits_and_handoff.mjs",
+        "pipeline/kizuna_legacy_cleanup_inventory.json",
+        "pipeline/kizuna_legacy_cleanup_report.md",
+        "pipeline/kizuna_runtime_dependency_map.json",
+        "pipeline/kizuna_feature_parity_report.json",
+        "pipeline/kizuna_item_visual_audit.json",
+        "pipeline/kizuna_item_visual_audit.md",
+        "pipeline/KIZUNA_MASTER_WORK_LEDGER.json",
+        "pipeline/KIZUNA_MASTER_WORK_LEDGER.md",
+        "handoff/*"
+      ],
+      "pertDays": {
+        "optimistic": 0.25,
+        "mostLikely": 0.5,
+        "pessimistic": 1
+      },
+      "duration": 0.542,
+      "es": 0,
+      "ef": 0.542,
+      "ls": 0.691,
+      "lf": 1.233,
+      "slack": 0.691,
+      "isCriticalPath": false
+    },
+    {
+      "id": "T-002",
+      "title": "Modular Item Art Engine, Material Grammar, Canonical Ranges & Offscreen Atlas",
+      "track": "TRACK_ITEM_ART_ENGINE",
+      "owner": "agent_item_art",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": [],
+      "ownedFiles": [
+        "src/game/item_art_engine.mjs"
+      ],
+      "pertDays": {
+        "optimistic": 0.5,
+        "mostLikely": 1,
+        "pessimistic": 1.5
+      },
+      "duration": 1,
+      "es": 0,
+      "ef": 1,
+      "ls": 0,
+      "lf": 1,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "T-003",
+      "title": "Modular Item Forge Studio Upgrade, 5 Calibration Items & Blind Recognition Mode",
+      "track": "TRACK_FORGE_STUDIO",
+      "owner": "agent_forge_ui",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": [
+        "T-002"
+      ],
+      "ownedFiles": [
+        "KIZUNA_CHARACTER_FORGE.html"
+      ],
+      "pertDays": {
+        "optimistic": 0.5,
+        "mostLikely": 1,
+        "pessimistic": 1.75
+      },
+      "duration": 1.042,
+      "es": 1,
+      "ef": 2.042,
+      "ls": 2.025,
+      "lf": 3.067,
+      "slack": 1.025,
+      "isCriticalPath": false
+    },
+    {
+      "id": "T-004",
+      "title": "60 FPS Bounded Pack Memory Optimization & Safe Cleanup Prep",
+      "track": "TRACK_PERFORMANCE_CLEANUP",
+      "owner": "agent_runtime_perf",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": [
+        "T-001"
+      ],
+      "ownedFiles": [
+        "src/game/kpack_streamer.mjs"
+      ],
+      "pertDays": {
+        "optimistic": 0.25,
+        "mostLikely": 0.5,
+        "pessimistic": 1
+      },
+      "duration": 0.542,
+      "es": 0.542,
+      "ef": 1.084,
+      "ls": 1.233,
+      "lf": 1.775,
+      "slack": 0.691,
+      "isCriticalPath": false
+    },
+    {
+      "id": "T-005",
+      "title": "Persistent Post-First-Playthrough Cross-Run Stash & 3-Item Extraction Contracts",
+      "track": "TRACK_STASH_PERSISTENCE",
+      "owner": "agent_save_economy",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": [
+        "T-002"
+      ],
+      "ownedFiles": [
+        "src/game/save_codex.mjs",
+        "src/game/loot_economy.mjs",
+        "src/game/combat_engine.mjs"
+      ],
+      "pertDays": {
+        "optimistic": 0.4,
+        "mostLikely": 0.75,
+        "pessimistic": 1.25
+      },
+      "duration": 0.775,
+      "es": 1,
+      "ef": 1.775,
+      "ls": 1,
+      "lf": 1.775,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "T-006",
+      "title": "Backpack Visual Overhaul, Pre-Run Vault, Post-Run 3-Item Extraction & Unified Tooltips",
+      "track": "TRACK_PLAYABLE_UI",
+      "owner": "agent_playable_ui",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": [
+        "T-002",
+        "T-004",
+        "T-005"
+      ],
+      "ownedFiles": [
+        "KIZUNA.html",
+        "src/game/arena_renderer.mjs"
+      ],
+      "pertDays": {
+        "optimistic": 0.75,
+        "mostLikely": 1.25,
+        "pessimistic": 2
+      },
+      "duration": 1.292,
+      "es": 1.775,
+      "ef": 3.067,
+      "ls": 1.775,
+      "lf": 3.067,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "T-007",
+      "title": "Comprehensive FAIL_* Regression Suite, Pipeline v5 Audit & 60 FPS Browser Verification",
+      "track": "TRACK_QA_VERIFICATION",
+      "owner": "agent_qa",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": [
+        "T-003",
+        "T-004",
+        "T-005",
+        "T-006"
+      ],
+      "ownedFiles": [
+        "tests/kizuna_item_stash_forge.test.mjs"
+      ],
+      "pertDays": {
+        "optimistic": 0.4,
+        "mostLikely": 0.75,
+        "pessimistic": 1.25
+      },
+      "duration": 0.775,
+      "es": 3.067,
+      "ef": 3.842,
+      "ls": 3.067,
+      "lf": 3.842,
+      "slack": 0,
+      "isCriticalPath": true
+    }
+  ]
+}

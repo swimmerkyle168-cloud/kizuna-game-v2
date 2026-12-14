@@ -1,0 +1,1254 @@
+KIZUNA COMPLETE EDITION
+FULL PLAYER-EXPERIENCE, STORY, CINEMATIC,
+TUTORIAL, AND WORLD-PRESENTATION OVERHAUL
+
+PRIORITY: CRITICAL
+SCOPE: THE ENTIRE PLAYER-FACING GAME
+
+CREATOR AUTHORIZATION:
+COMPREHENSIVE CREATIVE AND PRESENTATION REEVALUATION
+
+==================================================
+0. THE CREATOR'S VISION
+==================================================
+
+KIZUNA is a medieval fantasy and science-fiction adventure
+built as a tribute to the cartridge era.
+
+The game combines:
+
+- detailed colored ASCII artwork
+- real-time action combat
+- unusual equipment
+- item and skill experimentation
+- distinctive bosses
+- hidden discoveries
+- secret lore
+- mysterious technology
+- ancient civilizations
+- NG progression
+- star progression
+- replayability
+
+The creator has established a high visual-quality standard
+through the new boss sprites.
+
+That standard must now apply to the complete game.
+
+The player must experience KIZUNA's identity immediately.
+
+Not only when reaching a boss.
+
+FROM THE FIRST SECOND OF THE GAME,
+THE WORLD MUST FEEL COHERENT, MYSTERIOUS,
+DETAILED, AND WORTH EXPLORING.
+
+==================================================
+1. PRIMARY OBJECTIVE
+==================================================
+
+Reevaluate and upgrade everything the player experiences.
+
+Include:
+
+- initial loading
+- title screen
+- main menu
+- new-game selection
+- opening cinematic
+- introductory storytelling
+- character introduction
+- first playable moment
+- tutorials
+- first encounter
+- first item discovery
+- first boss introduction
+- boss entrances
+- boss exits
+- boss defeats
+- dialogue
+- NPC interactions
+- environmental storytelling
+- intermissions
+- chapter transitions
+- secret discoveries
+- lore revelations
+- NG transitions
+- star progression
+- endings
+- credits
+- death screens
+- recovery screens
+- optional cinematics
+- existing minigames and special screens
+
+Anything below the approved boss-art standard must be
+identified and upgraded.
+
+Do not blindly regenerate approved content.
+
+Audit first.
+
+==================================================
+2. USE THE ORIGINAL COMPLETE EDITION AS REFERENCE
+==================================================
+
+Inspect the preserved historical Complete Edition.
+
+Recover:
+
+- original title presentation
+- original UI personality
+- opening sequence
+- story screens
+- dialogue
+- transitions
+- death screens
+- special messages
+- gameplay introductions
+- secrets
+- ending sequences
+
+Historical references include:
+
+DACERD_STORY
+YOU DIED
+"at least you found her"
+
+Determine their actual meaning, implementation,
+reachability, and current authority.
+
+Do not discard meaningful original content merely
+because the old code is being removed.
+
+Preserve the original game's personality.
+
+Modernize its presentation.
+
+==================================================
+3. LITERARY STORYTELLING DIRECTION
+==================================================
+
+Use broad thematic inspiration from the traditions of:
+
+OCTAVIA E. BUTLER
+
+- survival
+- adaptation
+- transformation
+- consequences of power
+- difficult relationships
+- social structures
+- moral complexity
+- interdependence
+
+PHILIP K. DICK
+
+- identity
+- perception
+- uncertain reality
+- memory
+- consciousness
+- artificial versus natural existence
+- unreliable interpretations
+- technology changing human experience
+
+Do not imitate either author's distinctive prose.
+
+Do not copy plots, characters, settings, dialogue,
+or recognizable story structures.
+
+Create original KIZUNA storytelling.
+
+The story should reward thought and discovery
+without becoming confusing merely for the sake
+of mystery.
+
+==================================================
+4. DEFINE KIZUNA'S CENTRAL NARRATIVE QUESTIONS
+==================================================
+
+Recover the existing canonical story.
+
+Determine which central questions already exist.
+
+Possible thematic questions to evaluate:
+
+- What makes an identity authentic?
+- Can memory be trusted?
+- What does survival require?
+- What is the cost of power?
+- Can people change without losing themselves?
+- How do relationships affect survival?
+- What happens when ancient magic and advanced technology overlap?
+- What is the difference between control and freedom?
+- Can an apparently hostile entity have a legitimate perspective?
+
+These are thematic candidates.
+
+Do not automatically make them canon.
+
+Connect approved themes to actual characters,
+events, items, bosses, secrets, and endings.
+
+==================================================
+5. STORY MUST BE EXPERIENCED THROUGH GAMEPLAY
+==================================================
+
+Do not deliver the entire story through long exposition.
+
+Use:
+
+- environmental details
+- boss behavior
+- item descriptions
+- unusual enemy reactions
+- hidden areas
+- visual transformations
+- dialogue
+- player choices where implemented
+- cinematic moments
+- secrets
+- NG changes
+- repeated encounters with new context
+
+The player should discover meaning while playing.
+
+Use:
+
+OBSERVATION
+→ CURIOSITY
+→ EXPERIMENT
+→ DISCOVERY
+→ NEW INTERPRETATION
+
+The story should support KIZUNA's gameplay philosophy.
+
+==================================================
+6. OPENING EXPERIENCE
+==================================================
+
+The first moments must establish:
+
+- visual identity
+- atmosphere
+- player curiosity
+- immediate purpose
+- basic control confidence
+- a reason to continue
+
+Do not begin with a generic static menu
+followed by a wall of text.
+
+Create a coherent sequence:
+
+TITLE PRESENTATION
+→ PLAYER CHOOSES TO BEGIN
+→ OPENING STORY MOMENT
+→ TRANSITION INTO GAMEPLAY
+→ FIRST PLAYER ACTION
+→ FIRST DISCOVERY
+→ FIRST COMBAT LESSON
+→ FIRST NARRATIVE HOOK
+
+Preserve the actual canonical story order.
+
+Do not invent a new opening without checking
+existing lore and progression.
+
+==================================================
+7. TITLE SCREEN
+==================================================
+
+The title screen should immediately communicate:
+
+MEDIEVAL FANTASY
++
+MYSTERIOUS SCIENCE FICTION
++
+CARTRIDGE-ERA ADVENTURE
+
+Use the original Complete Edition UI as a design reference.
+
+Possible visual ingredients:
+
+- ancient architecture
+- engraved metal
+- mystical machinery
+- crystal energy
+- celestial mechanisms
+- mysterious symbols
+- atmospheric depth
+- restrained animation
+
+Do not make the title screen a generic website.
+
+Do not obscure menu readability.
+
+Do not require a long unskippable intro.
+
+==================================================
+8. OPENING CINEMATIC
+==================================================
+
+The opening cinematic must establish atmosphere
+and narrative curiosity.
+
+Use:
+
+- clear visual composition
+- meaningful camera movement
+- environmental storytelling
+- controlled pacing
+- distinctive sound cues
+- original dialogue where approved
+- purposeful transitions
+
+Every shot should communicate something.
+
+Do not create a cinematic consisting only of:
+
+- slow zooms
+- floating text
+- generic particles
+- static character portraits
+- arbitrary camera shake
+
+Use cinematic staging appropriate to the story.
+
+==================================================
+9. FIRST PLAYABLE MOMENT
+==================================================
+
+The transition from cinematic to gameplay must feel seamless.
+
+The player should quickly understand:
+
+- who or what they control
+- where they can move
+- what they can interact with
+- what immediate action is possible
+- why the current situation matters
+
+Do not overwhelm the player with every system.
+
+Teach through controlled discovery.
+
+==================================================
+10. TUTORIAL OVERHAUL
+==================================================
+
+Reevaluate every tutorial.
+
+The tutorial should teach through gameplay.
+
+Use:
+
+ACTION
+→ FEEDBACK
+→ UNDERSTANDING
+→ NEW CHALLENGE
+
+Teach only what the player needs at that moment.
+
+Possible teaching order:
+
+- movement
+- interaction
+- basic attack
+- danger recognition
+- avoidance
+- item acquisition
+- equipment
+- skills
+- status effects
+- experimentation
+- advanced mechanics
+
+Recover the actual intended tutorial sequence.
+
+Do not invent new mandatory tutorial stages
+without creator approval.
+
+==================================================
+11. TUTORIAL PRESENTATION
+==================================================
+
+Avoid:
+
+- giant text panels
+- repeated instructions
+- unnecessary pauses
+- generic arrows everywhere
+- tutorials that explain every secret
+- long unskippable demonstrations
+
+Prefer:
+
+- contextual prompts
+- visual examples
+- controlled encounters
+- interactive practice
+- concise feedback
+- optional advanced explanations
+
+Support experienced players who want to
+move quickly.
+
+==================================================
+12. FIRST COMBAT EXPERIENCE
+==================================================
+
+The first encounter must introduce KIZUNA's
+combat language.
+
+The player should learn:
+
+- enemy intent
+- attack windup
+- danger area
+- timing
+- movement response
+- contact feedback
+- consequences
+
+Do not introduce overwhelming visual effects
+before the player understands basic combat.
+
+The first encounter should demonstrate the same
+causal animation standards used for bosses.
+
+==================================================
+13. CHARACTER PRESENTATION
+==================================================
+
+Every important character should have:
+
+- recognizable silhouette
+- detailed physical construction
+- appropriate animation
+- distinct materials
+- readable expression through movement
+- equipment ownership
+- appropriate effects
+- consistent scale
+- visual continuity
+
+Do not use static generic figures for important
+story characters while bosses use detailed animation.
+
+The new boss sprites establish the craftsmanship benchmark.
+
+==================================================
+14. BOSS ENTRANCES
+==================================================
+
+Every major boss needs an entrance appropriate
+to its identity.
+
+Do not reuse one generic boss-introduction animation.
+
+A boss entrance should communicate:
+
+- physical presence
+- personality through movement
+- equipment
+- material identity
+- environmental relationship
+- combat threat
+- narrative significance
+
+Possible entrance structures:
+
+- emerging from an environment
+- approaching through the arena
+- activating an ancient mechanism
+- transforming from another state
+- revealing hidden equipment
+- descending from above
+- interrupting an existing event
+
+Use only approaches consistent with approved lore.
+
+==================================================
+15. BOSS ENTRANCE KINETIC CHAIN
+==================================================
+
+Every entrance should follow physical continuity.
+
+Examples:
+
+GROUND ENTRY
+
+environment reacts
+→ boss approaches
+→ feet contact ground
+→ body settles
+→ equipment moves
+→ combat stance
+
+FLOATING ENTRY
+
+energy source activates
+→ body rises or descends
+→ garments respond
+→ hover stabilizes
+→ combat stance
+
+TRANSFORMATION ENTRY
+
+original form
+→ visible transformation
+→ material change
+→ new silhouette
+→ recovery/commitment pose
+
+Do not teleport a static sprite into the arena
+unless teleportation is the actual mechanic.
+
+==================================================
+16. BOSS INTRODUCTION CAMERA
+==================================================
+
+Use cinematic camera behavior sparingly.
+
+Support:
+
+- establishing shot
+- boss reveal
+- equipment close-up
+- environmental reaction
+- final gameplay framing
+
+Do not use excessive camera shake.
+
+Do not create long introductions for ordinary encounters.
+
+Keep the player informed about when control returns.
+
+==================================================
+17. BOSS DEFEAT AND EXIT
+==================================================
+
+Every boss needs an appropriate defeat or exit.
+
+Do not make every boss:
+
+flash white
+→ disappear
+
+Consider the actual boss:
+
+- body plan
+- material
+- equipment
+- lore
+- defeat mechanic
+- environmental relationship
+- reward
+
+Possible defeat behaviors:
+
+- collapse
+- fracture
+- dissolution
+- retreat
+- transformation
+- mechanical shutdown
+- loss of magical support
+
+Do not invent resurrection or death outcomes
+that contradict canon.
+
+==================================================
+18. BOSS EQUIPMENT CONTINUITY
+==================================================
+
+If a boss drops a personal relic:
+
+BOSS USES ITEM
+→ BOSS DEFEAT
+→ ITEM RELEASE
+→ ITEM DROP
+→ PLAYER ACQUISITION
+
+The item should remain visually recognizable.
+
+Do not replace a boss's detailed weapon with
+a generic loot icon.
+
+Connect boss lore and item identity.
+
+==================================================
+19. CINEMATIC ART QUALITY
+==================================================
+
+Every cinematic must match the craftsmanship
+of the new boss sprites.
+
+Require:
+
+- detailed environments
+- source-faithful characters
+- material-specific glyphs
+- coherent lighting
+- appropriate depth
+- stable animation
+- physical continuity
+- readable composition
+- controlled effects
+
+Do not rely on:
+
+- generic black backgrounds
+- floating text
+- placeholder portraits
+- low-detail silhouettes
+- excessive glow
+- static sprites with camera movement only
+
+Not every shot requires maximum detail.
+
+Use detail where it improves storytelling.
+
+==================================================
+20. CINEMATIC LAYER SYSTEM
+==================================================
+
+Use the established KIZUNA layer architecture.
+
+Support:
+
+- background environment
+- distant architecture
+- floor
+- shadows
+- rear effects
+- characters
+- equipment
+- attached energy
+- active effects
+- foreground environment
+- atmospheric effects
+- dialogue/UI
+- transitions
+
+Use correct depth ordering.
+
+Do not create a separate incompatible
+cinematic rendering engine.
+
+Reuse the canonical Canvas2D and ASCII
+rendering infrastructure where possible.
+
+==================================================
+21. CINEMATIC TIMELINE
+==================================================
+
+Create or improve a data-driven cinematic timeline.
+
+Support:
+
+- shot ID
+- duration
+- camera position
+- camera movement
+- character animation
+- character placement
+- dialogue
+- sound cues
+- effects
+- interaction events
+- skip behavior
+- checkpoint behavior
+- transition
+- completion event
+
+Do not hard-code every cinematic inside
+one giant JavaScript function.
+
+==================================================
+22. SKIP AND REPLAY
+==================================================
+
+Support:
+
+- skipping cinematics
+- replaying unlocked cinematics where appropriate
+- subtitle display
+- reduced-motion options
+- pause/resume
+- input-safe transitions
+
+Skipping must preserve gameplay state.
+
+Do not skip required reward, progression,
+or save events.
+
+Do not duplicate events when replaying cinematics.
+
+==================================================
+23. DIALOGUE SYSTEM
+==================================================
+
+Audit the current dialogue architecture.
+
+Improve:
+
+- text readability
+- speaker presentation
+- timing
+- subtitles
+- interaction prompts
+- conversation history where useful
+- branching where implemented
+- accessibility
+
+Do not invent new dialogue branches.
+
+Preserve approved story content.
+
+==================================================
+24. ENVIRONMENTAL STORYTELLING
+==================================================
+
+The world should communicate history without
+always using dialogue.
+
+Use:
+
+- architecture
+- damage
+- abandoned objects
+- unusual machinery
+- item placement
+- environmental changes
+- hidden passages
+- recurring symbols
+- enemy placement
+- lighting
+- sound
+
+Every environment should feel intentionally constructed.
+
+Do not fill areas with meaningless decoration.
+
+==================================================
+25. NPC PRESENTATION
+==================================================
+
+Important NPCs should have:
+
+- distinctive sprites
+- appropriate movement
+- interaction animations
+- readable equipment
+- dialogue presentation
+- consistent visual detail
+
+Do not reuse one generic NPC silhouette
+for important characters.
+
+==================================================
+26. ITEMS AS STORY OBJECTS
+==================================================
+
+Unique, UP, Set, and Mythic items can carry lore.
+
+Use:
+
+- item names
+- physical appearance
+- Flavor Text
+- Special Spells
+- Trait Stats
+- boss ownership
+- discovery conditions
+
+Do not copy third-party item identities.
+
+Do not rewrite approved mechanics.
+
+==================================================
+27. SECRETS AND LORE DISCOVERY
+==================================================
+
+Preserve hidden discovery.
+
+Do not expose secret solutions through
+ordinary UI.
+
+Use:
+
+- environmental hints
+- unusual item interactions
+- hidden dialogue
+- optional cinematics
+- secret locations
+- NG-dependent discoveries
+- star-related conditions where canonical
+
+Recover actual rules before implementation.
+
+==================================================
+28. NG AND STAR PRESENTATION
+==================================================
+
+Reevaluate how NG progression and the star
+system are presented to the player.
+
+The presentation should communicate:
+
+- progression
+- mystery
+- replayability
+- consequences
+- new possibilities
+
+Do not invent new NG or star mechanics.
+
+Do not replace meaningful progression with
+generic difficulty increases.
+
+==================================================
+29. DEATH AND RECOVERY
+==================================================
+
+Reevaluate:
+
+YOU DIED
+
+and related recovery screens.
+
+Death should communicate:
+
+- what happened
+- what the player lost or retained
+- what options are available
+- how to continue
+
+Preserve the intended tone of KIZUNA.
+
+Do not make the death screen feel like
+an unrelated application.
+
+==================================================
+30. STORY CONTINUITY
+==================================================
+
+Create a canonical narrative continuity map.
+
+Track:
+
+- character identities
+- relationships
+- chronology
+- major events
+- boss encounters
+- item lore
+- secrets
+- NG changes
+- endings
+- unresolved mysteries
+
+Do not create contradictions between
+cinematics and gameplay.
+
+==================================================
+31. PLAYER EXPERIENCE PACING
+==================================================
+
+Audit the player's journey from:
+
+TITLE
+→ FIRST PLAY
+→ FIRST ENCOUNTER
+→ FIRST ITEM
+→ FIRST BOSS
+→ FIRST MAJOR DISCOVERY
+→ RUN COMPLETION
+→ NG TRANSITION
+
+Identify:
+
+- confusing transitions
+- pacing gaps
+- excessive exposition
+- repeated tutorials
+- abrupt boss appearances
+- missing narrative context
+- underwhelming rewards
+- visually inconsistent scenes
+
+Create a pacing map.
+
+==================================================
+32. AUDIO AND ATMOSPHERE
+==================================================
+
+Audit:
+
+- music
+- ambience
+- combat sounds
+- item pickup sounds
+- boss introduction cues
+- cinematic audio
+- dialogue cues
+- transition sounds
+
+Do not invent final audio assets without
+creator authorization.
+
+Use event hooks and timing contracts.
+
+Audio should reinforce visual causality.
+
+==================================================
+33. PERFORMANCE
+==================================================
+
+Target sustained 60 FPS on integrated graphics.
+
+Use:
+
+- precompiled ASCII frames
+- cached Canvas2D atlases
+- efficient scene transitions
+- bounded particle systems
+- encounter-scoped loading
+- deterministic cinematic events
+- minimal main-thread stalls
+
+Do not add expensive real-time 3D rendering
+to the shipping game.
+
+Do not use Firebase or SQL for cinematic
+frame-by-frame playback.
+
+==================================================
+34. ACCESSIBILITY
+==================================================
+
+Support:
+
+- subtitles
+- readable text
+- adjustable text speed
+- skip controls
+- reduced motion
+- keyboard/controller input
+- appropriate contrast
+- clear interaction prompts
+- safe transitions
+
+Do not sacrifice usability for atmosphere.
+
+==================================================
+35. CREATOR APPROVAL
+==================================================
+
+Do not rewrite the entire story without review.
+
+Use:
+
+STORY AUTHORITY AUDIT
+→ NARRATIVE STRUCTURE PROPOSAL
+→ CREATOR APPROVAL
+→ CINEMATIC STORYBOARDS
+→ CREATOR APPROVAL
+→ IMPLEMENTATION
+→ VISUAL REVIEW
+→ INTEGRATION
+
+Existing approved story content remains protected
+unless the creator explicitly revises it.
+
+==================================================
+36. AUDIT EVERY PLAYER-FACING EXPERIENCE
+==================================================
+
+Create a complete inventory.
+
+For every screen, cinematic, encounter,
+tutorial, and transition record:
+
+- ID
+- current implementation
+- current visual asset
+- current narrative purpose
+- current gameplay purpose
+- current quality
+- boss-quality parity
+- accessibility
+- performance
+- dependencies
+- creator authority
+- recommended action
+
+Classify:
+
+PRESERVE
+LOCAL_POLISH
+MAJOR_REWORK
+REBUILD
+MISSING
+BLOCKED_AUTHORITY
+
+Do not skip small screens.
+
+==================================================
+37. QUALITY BENCHMARK
+==================================================
+
+Use the new boss sprites as the craftsmanship benchmark.
+
+Evaluate:
+
+- information density
+- material readability
+- silhouette
+- animation quality
+- visual identity
+- causal motion
+- temporal stability
+- gameplay-scale readability
+- environmental integration
+- atmosphere
+
+Equivalent craftsmanship is required.
+
+Identical visual complexity is not.
+
+A quiet dialogue scene may need restraint.
+
+A major boss entrance may need spectacle.
+
+==================================================
+38. ASYNCHRONOUS AGENT WORKSTREAMS
+==================================================
+
+Create independent workstreams for:
+
+A. Story and lore audit
+
+B. Original Complete Edition presentation audit
+
+C. Title and opening experience
+
+D. Tutorial and onboarding
+
+E. Cinematic architecture
+
+F. Boss entrances and exits
+
+G. NPC and dialogue presentation
+
+H. Environment and atmospheric art
+
+I. Audio event architecture
+
+J. NG/star/secret presentation
+
+K. UI and accessibility
+
+L. Performance and validation
+
+M. Integration and regression
+
+Parallelize read-only audits.
+
+Lock shared story and cinematic contracts
+before parallel implementation.
+
+Use exclusive file ownership.
+
+Do not let agents invent conflicting lore.
+
+==================================================
+39. CRITICAL PATH
+==================================================
+
+Calculate the actual dependency graph.
+
+Likely structure:
+
+CANONICAL STORY AUDIT
+→ NARRATIVE CONTINUITY
+→ PLAYER JOURNEY MAP
+→ VISUAL DIRECTION
+→ CINEMATIC/TUTORIAL CONTRACTS
+→ CALIBRATION SCENES
+→ CREATOR APPROVAL
+→ PARALLEL CONTENT PRODUCTION
+→ INTEGRATION
+→ FULL PLAYER-JOURNEY TEST
+→ PERFORMANCE VALIDATION
+
+Do not assume this is the final critical path.
+
+Calculate it from the repository.
+
+==================================================
+40. CALIBRATION EXPERIENCE
+==================================================
+
+Before rebuilding the complete game, produce
+one polished vertical slice containing:
+
+1. title screen
+2. opening cinematic
+3. transition into gameplay
+4. first interactive tutorial
+5. first combat encounter
+6. first item discovery
+7. first boss entrance
+8. boss combat
+9. boss defeat/exit
+10. reward presentation
+11. story transition
+
+The slice must demonstrate the final
+presentation standard.
+
+Do not produce all cinematics before
+the calibration experience is approved.
+
+==================================================
+41. HYDROGEN HANDOFF
+==================================================
+
+Create a self-contained Hydrogen execution plan.
+
+Include:
+
+- narrative authority
+- visual quality standard
+- player journey
+- scene inventory
+- cinematic timeline schema
+- task graph
+- critical path
+- agent assignments
+- file ownership
+- acceptance tests
+- creator approval gates
+- performance requirements
+- current resume checkpoint
+
+Hydrogen must not require the original
+conversation to understand the plan.
+
+==================================================
+42. REQUIRED DELIVERABLES
+==================================================
+
+Create:
+
+docs/KIZUNA_NARRATIVE_BIBLE.md
+
+docs/KIZUNA_PLAYER_JOURNEY.md
+
+docs/KIZUNA_CINEMATIC_DIRECTION.md
+
+docs/KIZUNA_BOSS_ENTRANCE_EXIT_BIBLE.md
+
+docs/KIZUNA_TUTORIAL_DESIGN.md
+
+docs/KIZUNA_VISUAL_QUALITY_STANDARD.md
+
+pipeline/KIZUNA_PRESENTATION_AUDIT.json
+
+pipeline/KIZUNA_SCENE_INVENTORY.json
+
+pipeline/KIZUNA_NARRATIVE_CONTINUITY.json
+
+pipeline/KIZUNA_CINEMATIC_CRITICAL_PATH.json
+
+pipeline/KIZUNA_PRESENTATION_AGENT_PLAN.json
+
+handoff/HYDROGEN_KIZUNA_PRESENTATION_PLAN.md
+
+Reuse existing authoritative documents
+where appropriate.
+
+Do not create duplicate documentation.
+
+==================================================
+43. REQUIRED FIRST RESPONSE
+==================================================
+
+Return:
+
+1. current story summary from actual canon
+2. original Complete Edition presentation inventory
+3. current player journey
+4. narrative continuity issues
+5. title-screen assessment
+6. opening-cinematic assessment
+7. tutorial assessment
+8. first-combat assessment
+9. boss entrance/exit inventory
+10. cinematic inventory
+11. dialogue and NPC inventory
+12. environmental storytelling inventory
+13. NG/star/secret presentation
+14. death/ending-screen assessment
+15. visual quality gap matrix
+16. proposed narrative direction
+17. proposed cinematic direction
+18. calibration vertical slice
+19. asynchronous workstreams
+20. critical path
+21. Hydrogen handoff
+22. files proposed for modification
+23. files protected
+24. creator decisions required
+
+Do not begin rewriting the complete story
+before this checkpoint is reviewed.
+
+==================================================
+44. FINAL DIRECTIVE
+==================================================
+
+KIZUNA MUST IMMERSE THE PLAYER FROM THE FIRST MOMENT.
+
+THE TITLE SCREEN, OPENING, TUTORIAL, STORY,
+WORLD, BOSSES, ITEMS, SECRETS, CINEMATICS,
+AND ENDINGS MUST FEEL LIKE ONE COHERENT GAME.
+
+MATCH THE CRAFTSMANSHIP OF THE NEW BOSS SPRITES.
+
+PRESERVE THE ORIGINAL COMPLETE EDITION'S PERSONALITY.
+
+USE ORIGINAL STORYTELLING INSPIRED BY THEMES OF
+IDENTITY, ADAPTATION, POWER, MEMORY, AND REALITY.
+
+DO NOT COPY EXISTING LITERARY WORKS.
+
+DO NOT INVENT CANON WITHOUT AUTHORITY.
+
+MAKE EVERY CINEMATIC PURPOSEFUL.
+
+MAKE EVERY BOSS ENTRANCE DISTINCT.
+
+MAKE EVERY BOSS EXIT PHYSICALLY AND NARRATIVELY COHERENT.
+
+MAKE TUTORIALS TEACH THROUGH PLAY.
+
+MAKE SECRETS REWARD CURIOSITY.
+
+MAKE THE WORLD FEEL ALIVE.
+
+KEEP THE GAME LEAN AND RESPONSIVE.
+
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+
+AUDIT THE COMPLETE PLAYER EXPERIENCE.
+ESTABLISH THE NARRATIVE AND VISUAL STANDARD.
+BUILD ONE POLISHED CALIBRATION EXPERIENCE.
+OBTAIN CREATOR APPROVAL.
+THEN UPGRADE THE REMAINING GAME.
+
+AWAITING CREATOR PRESENTATION-OVERHAUL REVIEW.

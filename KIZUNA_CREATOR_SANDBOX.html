@@ -32,22 +32,22 @@
       width: 100vw;
       overflow: hidden;
       display: grid;
-      grid-template-columns: 270px 1fr 390px;
-      grid-template-rows: 44px 1fr auto;
+      grid-template-columns: 250px minmax(0, 1fr) 370px;
+      grid-template-rows: auto minmax(0, 1fr) auto;
       grid-template-areas:
-        "sidebar topbar inspector"
+        "sidebar topbar topbar"
         "sidebar canvas inspector"
         "sidebar bottom inspector";
     }
     body.inspector-collapsed {
-      grid-template-columns: 250px 1fr 0px;
+      grid-template-columns: 250px minmax(0, 1fr) 0px;
     }
     body.inspector-collapsed #rightInspector {
       display: none;
     }
     @media (max-width: 1360px) {
       body:not(.inspector-forced-open) {
-        grid-template-columns: 230px 1fr 330px;
+        grid-template-columns: 230px minmax(0, 1fr) 330px;
       }
     }
     button, select, input, textarea {
@@ -163,17 +163,28 @@
       grid-area: topbar;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 0 12px;
+      padding: 5px 10px;
+      min-height: 44px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      overflow-x: auto;
+      gap: 6px 10px;
+      min-width: 0;
     }
     .topbar-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
+    }
+    #topContextBar button,
+    #topContextBar select {
+      font-size: 10px;
+      padding: 3px 6px;
+      white-space: nowrap;
+      max-width: 210px;
     }
 
     /* CENTRE CANVAS */
@@ -277,11 +288,15 @@
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
     }
     #attackDeckContainer {
       border-bottom: 1px solid var(--border);
       padding: 6px 10px;
       background: var(--bg-panel-alt);
+      min-width: 0;
+      overflow: hidden;
     }
     #attackDeckContainer.collapsed #attackDeckRow {
       display: none;
@@ -290,24 +305,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 4px;
       font-size: 10px;
       color: var(--text-muted);
+      min-width: 0;
+    }
+    #deckContextTitle {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
     }
     #attackDeckRow {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      min-width: 0;
     }
     .atk-slot-btn {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 2px;
+      min-width: 0;
+      overflow: hidden;
       padding: 6px 8px;
       text-align: left;
       border: 1px solid var(--border);
       background: var(--bg-panel);
+    }
+    .atk-slot-btn .atk-slot-name,
+    .atk-slot-btn .badge {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .atk-slot-btn.active {
       border-color: var(--accent-cyan);
@@ -473,6 +505,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
         <div class="sidebar-title">KIZUNA CREATOR SANDBOX</div>
         <div style="display:flex;gap:4px;">
+          <a href="/play" style="padding:2px 7px;font-size:10px;white-space:nowrap;border:1px solid #059669;border-radius:2px;color:#6ee7b7;background:rgba(16,185,129,0.12);text-decoration:none;font-weight:700;">Play</a>
           <button id="btnOpenCharacterForge" type="button" style="padding:2px 7px;font-size:10px;white-space:nowrap;border-color:#38bdf8;color:#7dd3fc;" onclick="(function(){var ok=false;try{ok=Boolean(window.parent&&window.parent!==window&&window.parent.__KIZUNA_SHELL__);}catch(_){}if(ok){window.parent.postMessage({type:'KIZUNA_SWITCH_VIEW',view:'forge'},'*');}else{window.location.href='/KIZUNA_CHARACTER_FORGE.html?v=FORGE_V3_5';}})()">Forge</button>
           <button id="btnSidebarDriveSync" type="button" class="active" style="padding:2px 7px;font-size:10px;white-space:nowrap;" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
         </div>
@@ -484,10 +517,11 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
         <select id="selAssetClass" aria-label="Asset Class Filter">
           <option value="ALL">Class: ALL</option>
-          <option value="BOSS">Class: BOSS (25)</option>
+          <option value="BOSS">Class: BOSS (28)</option>
+          <option value="HERO">Class: HERO (14)</option>
+          <option value="MOB">Class: MOB (15)</option>
+          <option value="ITEM">Class: ITEM (233)</option>
           <option value="PROJECTILE">Class: PROJECTILE</option>
-          <option value="MOB">Class: MOB (DEFERRED)</option>
-          <option value="ITEM">Class: ITEM (PARTIAL)</option>
           <option value="CINEMATIC">Class: CINEMATIC</option>
         </select>
         <select id="selStatusFilter" aria-label="Approval Status Filter">
@@ -524,6 +558,7 @@
         <option value="SW">SW</option>
       </select>
       <button id="btnAutoFacePlayer" class="active" aria-label="Toggle Auto-Face Player">Auto-Face: ON</button>
+      <button id="btnAimLockToggle" class="active" aria-label="Toggle WoW/D2 Telegraph Aim-Lock" title="Locks telegraph & boss facing at commit frame so you can visually sidestep attacks 1:1">Aim-Lock: ON</button>
       <label for="selRenderMode" style="font-size:10px;color:var(--text-muted);">Render:</label>
       <select id="selRenderMode" aria-label="Render Mode Selector">
         <option value="FROST_BODY_AUTHORITY">Frost Body Authority: Bare Shoulders V2 (Old vs New)</option>
@@ -554,6 +589,7 @@
       <span id="badgeManifestParity" class="badge approved" title="Sandbox Manifest Hash === Runtime Export Hash === Production Ledger Hash">PARITY: VERIFIED</span>
       <button id="btnOpenDriveSync" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
       <button id="btnToggleInspector" aria-label="Collapse or Expand Right Inspector">Inspector</button>
+      <button id="btnOpenManualBreakpoints" aria-label="Item Manual and 60 FPS Breakpoints">📖 Manual</button>
       <button id="btnOpenShortcuts" aria-label="Keyboard Shortcuts Help">?</button>
     </div>
   </header>
@@ -561,6 +597,20 @@
   <!-- CENTRE: UNOBSTRUCTED REVIEW CANVAS -->
   <main id="canvasStage" aria-label="Authoritative Review Canvas">
     <canvas id="unifiedCanvas" width="1100" height="620"></canvas>
+    <div id="playerAvatarBar" style="position:absolute;top:8px;right:10px;z-index:12;display:inline-flex;align-items:center;gap:5px;background:rgba(10,16,30,0.90);padding:4px 8px;border-radius:5px;border:1px solid #0284c7;box-shadow:0 2px 10px rgba(0,0,0,0.45);">
+      <span style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:0.4px;">HERO:</span>
+      <button id="btnPlayerGender" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:3px;cursor:pointer;" title="Toggle Gender: Sev (M) / SevF (F)">Sev (M)</button>
+      <select id="selPlayerForm" style="padding:2px 4px;font-size:10px;font-weight:700;background:#0f172a;color:#fbbf24;border:1px solid #475569;border-radius:3px;cursor:pointer;" title="Choose Hero Form">
+        <option value="Base">Form: Base</option>
+        <option value="Sunfire">Form: Sunfire</option>
+        <option value="Ice">Form: Ice</option>
+        <option value="Swarm">Form: Swarm</option>
+        <option value="Tempest">Form: Tempest</option>
+        <option value="Void">Form: Void</option>
+        <option value="Werewolf">Form: Werewolf</option>
+      </select>
+      <button id="btnPlayerAttack" style="padding:2px 7px;font-size:10px;font-weight:700;background:#991b1b;color:#fff;border:1px solid #ef4444;border-radius:3px;cursor:pointer;" title="Attack &amp; Special Spell (Hotkey: F)">⚔ Attack [F]</button>
+    </div>
     <div id="modeUnavailableBanner">MODE UNAVAILABLE — REQUIRED ASSET MISSING</div>
   </main>
 
@@ -569,6 +619,8 @@
     <nav class="inspector-tabs" role="tablist">
       <button class="insp-tab active" data-tab="Overview" role="tab">Overview</button>
       <button class="insp-tab" data-tab="Attack & Effects" role="tab">Attack & Effects</button>
+      <button class="insp-tab" data-tab="Armory" role="tab" style="color:#f59e0b;font-weight:700;">⚔ D2 Armory</button>
+      <button class="insp-tab" data-tab="Mobs" role="tab" style="color:#10b981;font-weight:700;">👾 Mobs</button>
       <button class="insp-tab" data-tab="Layers" role="tab">Layers</button>
       <button class="insp-tab" data-tab="Entities" role="tab">Entities</button>
       <button class="insp-tab" data-tab="Materials" role="tab">Materials</button>
@@ -578,6 +630,7 @@
       <button class="insp-tab" data-tab="Sockets" role="tab">Sockets</button>
       <button class="insp-tab" data-tab="Validation" role="tab">Validation & Audit</button>
       <button class="insp-tab" data-tab="Approval" role="tab">Approval</button>
+      <button class="insp-tab" data-tab="Google Sheets" role="tab">Google Sheets Sync</button>
     </nav>
     <div id="inspectorBody"></div>
   </aside>
@@ -645,6 +698,17 @@
       <div class="kv-row"><span class="kv-key">F</span><span class="kv-val">Cycle Scale Mode (Gameplay / Fit Attack / Fit Body / Review)</span></div>
       <div class="kv-row"><span class="kv-key">R</span><span class="kv-val">Reset Current Attack / Animation &amp; @ PLAYER</span></div>
       <div class="kv-row"><span class="kv-key">?</span><span class="kv-val">Toggle Shortcut Help</span></div>
+    </div>
+  </div>
+
+  <!-- ITEM MANUAL & 60 FPS BREAKPOINTS REFERENCE MODAL (NOT IN LIVE HUD) -->
+  <div id="manualBreakpointsModal" role="dialog" aria-modal="true" aria-label="Item Manual and 60 FPS Breakpoints" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(3,7,18,0.82);align-items:center;justify-content:center;padding:18px;">
+    <div class="modal-card" style="max-width:740px;width:100%;max-height:84vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:8px;">
+        <strong style="color:var(--accent-cyan);">📖 KIZUNA ITEM MANUAL — CAPS, BASE TYPES &amp; 60 FPS BREAKPOINTS</strong>
+        <button id="btnCloseManualBreakpoints" type="button">Close [Esc]</button>
+      </div>
+      <div id="manualBreakpointsBody" style="font-size:11px;color:#cbd5e1;">Loading manual tables...</div>
     </div>
   </div>
 
@@ -739,6 +803,20 @@
       debugEnabled: false,
       showHitbox1to1: false,
       playerMarkerVisible: true,
+      playerGender: 'male',
+      playerForm: 'Base',
+      playerHp: 100,
+      playerMaxHp: 100,
+      playerFacing: 'S',
+      playerStance: 'idle',
+      playerAttackAnimTimer: 0,
+      playerProjectiles: [],
+      activeMobs: [],
+      mobDamageSparks: [],
+      equippedItem: null,
+      d2ArmoryFilter: { rarity: 'ALL', type: 'ALL', element: 'ALL', search: '' },
+      d2Catalog: [],
+      d2ItemsLoading: false,
       activeInspectorTab: 'Overview',
       a02ShatterCandidate: 'CANDIDATE_B_4_0D',
       a03RangeCandidate: 'OPTION_2_480PX',
@@ -761,6 +839,8 @@
       playerOffsetY: 0,
       playerDragging: false,
       autoFacePlayer: true,
+      aimLockEnabled: true,
+      lockedAttackTarget: null,
       playerMovedInArena: false,
       moonA05BuffStartMs: 0,
       moonA05CooldownUntilMs: 0,
@@ -1516,7 +1596,9 @@
         ? (hitRes.statusFx ? `${hitRes.tag} · ${hitRes.statusFx}` : hitRes.tag)
         : (now < COMBAT_HITBOX_FRAME.flashUntilMs ? COMBAT_HITBOX_FRAME.flashTag : hitRes.tag);
 
-      if (!showFlash && effStatus !== 'GRAZE') return;
+      const hasActiveDanger = Array.isArray(COMBAT_HITBOX_FRAME.shapes) && COMBAT_HITBOX_FRAME.shapes.some((s) => s.active);
+      const cleanDodge = hasActiveDanger && effStatus === 'SAFE' && STATE.playerMovedInArena && STATE.aimLockEnabled;
+      if (!showFlash && effStatus !== 'GRAZE' && !cleanDodge) return;
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1554,6 +1636,15 @@
         ctx.font = `700 ${Math.round(9.2 * scaleMul)}px "JetBrains Mono", monospace`;
         ctx.fillStyle = '#c98a4a';
         ctx.fillText('[ GRAZE · SAFE 85% ]', px, py - 22 * scaleMul);
+      } else if (cleanDodge) {
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.lineWidth = 1.3 * scaleMul;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 18 * scaleMul, 10 * scaleMul, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = `700 ${Math.round(9.0 * scaleMul)}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#5eead4';
+        ctx.fillText('[ DODGED · CLEAR ]', px, py - 21 * scaleMul);
       }
       ctx.restore();
     }
@@ -4998,6 +5089,868 @@
         .finally(() => { DATA.stage2CombatLoading = false; });
     }
 
+    
+    const MOB_DEFINITIONS = {
+      shambler:  { name: 'Shambler', type: 'shambler', maxHp: 60, speed: 1.1, size: 24, glyph: '&', color: '#10b981', category: 'Base Mob', desc: 'Slow shambling zombie clawer' },
+      sprinter:  { name: 'Sprinter', type: 'sprinter', maxHp: 40, speed: 2.8, size: 18, glyph: '>', color: '#f43f5e', category: 'Base Mob', desc: 'Fast dagger rusher' },
+      tank:      { name: 'Iron Tank', type: 'tank', maxHp: 180, speed: 0.8, size: 30, glyph: '[#]', color: '#94a3b8', category: 'Base Mob', desc: 'Heavy shield fortress' },
+      mech:      { name: 'Clockwork Mech', type: 'mech', maxHp: 100, speed: 1.3, size: 26, glyph: '%', color: '#f59e0b', category: 'Base Mob', desc: 'Bronze spark shooter' },
+      ghost:     { name: 'Ethereal Ghost', type: 'ghost', maxHp: 50, speed: 1.7, size: 22, glyph: '§', color: '#38bdf8', category: 'Base Mob', desc: 'Phasing hovering specter' },
+      pig:       { name: 'Wild Boar', type: 'pig', maxHp: 75, speed: 2.2, size: 26, glyph: '@', color: '#d97706', category: 'Base Mob', desc: 'Charging tusker' },
+      pig_elite: { name: 'Armored Warpig', type: 'pig_elite', maxHp: 160, speed: 1.9, size: 32, glyph: 'W@W', color: '#b45309', category: 'Base Mob', desc: 'Enraged gilded warpig' },
+      mr_saturn: { name: 'Mr Saturn', type: 'mr_saturn', maxHp: 45, speed: 1.5, size: 20, glyph: '(o_o)', color: '#ec4899', category: 'Base Mob', desc: 'Quirky bouncy friend' },
+      gold_mob:  { name: 'Gold Mob', type: 'gold_mob', maxHp: 130, speed: 2.4, size: 22, glyph: '$$$', color: '#facc15', category: 'Base Mob', desc: 'Treasure goblin (+MF loot)' },
+      scarab:    { name: 'Chitin Scarab', type: 'scarab', maxHp: 80, speed: 1.6, size: 22, glyph: '[X]', color: '#14b8a6', category: 'Burrower', desc: 'Desert armored burrower' },
+      bee:       { name: 'Hornet Minion', type: 'bee', maxHp: 35, speed: 3.2, size: 16, glyph: 'v', color: '#fbbf24', category: 'Boss Add', desc: 'Buzzing stinger add' },
+      wisp:      { name: 'Astral Wisp', type: 'wisp', maxHp: 40, speed: 2.0, size: 18, glyph: '*', color: '#c084fc', category: 'Boss Add', desc: 'Ethereal lunar spirit' },
+      snake:     { name: 'Venom Viper', type: 'snake', maxHp: 55, speed: 1.8, size: 20, glyph: 'S', color: '#22c55e', category: 'Boss Add', desc: 'Poison striker add' },
+      nutcracker:{ name: 'Nutcracker Soldier', type: 'nutcracker', maxHp: 90, speed: 1.2, size: 24, glyph: 'T', color: '#ef4444', category: 'Boss Add', desc: 'Clockwork marching guard' },
+      mirror:    { name: 'Prism Mirror', type: 'mirror', maxHp: 70, speed: 1.4, size: 24, glyph: '|', color: '#67e8f9', category: 'Boss Add', desc: 'Shimmering illusion clone' }
+    };
+
+    function ensureD2CatalogLoaded(onLoaded) {
+      if (STATE.d2Catalog && STATE.d2Catalog.length > 0) {
+        if (onLoaded) onLoaded();
+        return;
+      }
+      if (STATE.d2ItemsLoading) return;
+      if (typeof window === 'undefined' || !window.location || !/^https?:/.test(window.location.protocol || '')) return;
+      STATE.d2ItemsLoading = true;
+      import('/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs')
+        .then((mod) => {
+          DATA.d2ArmoryMod = mod;
+          STATE.d2Catalog = mod.MASTER_233_ITEMS_CATALOG || [];
+          if (!STATE.equippedItem && STATE.d2Catalog.length > 0) {
+            const starter = STATE.d2Catalog.find((i) => i.rarity === 'Mythic') || STATE.d2Catalog[0];
+            STATE.equippedItem = mod.rollItemStats(starter);
+          }
+          renderFixtureList();
+          if (onLoaded) onLoaded();
+          if (STATE.activeInspectorTab === 'Armory' || String(STATE.selectedBossId || '').startsWith('item_')) {
+            syncInspectorIfDirty(true);
+            renderUnifiedCanvas();
+          }
+        })
+        .catch((err) => {
+          console.warn('D2 items catalog load notice:', err);
+        })
+        .finally(() => {
+          STATE.d2ItemsLoading = false;
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // DENSE MICRO-GLYPH ASCII PALETTE REMAPPER & LOOKUP FOR 233 D2 ITEMS
+    // -------------------------------------------------------------------------
+    const D2_ELEM_PALETTES = {
+      fire:      { primary: '#f97316', shadow: '#7c2d12', hi: '#fef08a', glow: '#fb923c' },
+      ice:       { primary: '#38bdf8', shadow: '#0c4a6e', hi: '#e0f2fe', glow: '#7dd3fc' },
+      lightning: { primary: '#eab308', shadow: '#422006', hi: '#fef9c3', glow: '#fde047' },
+      poison:    { primary: '#22c55e', shadow: '#14532d', hi: '#dcfce7', glow: '#4ade80' },
+      void:      { primary: '#a855f7', shadow: '#3b0764', hi: '#f3e8ff', glow: '#c084fc' },
+      physical:  { primary: '#cbd5e1', shadow: '#334155', hi: '#ffffff', glow: '#f8fafc' }
+    };
+    const D2_RARITY_PALETTES = {
+      Mythic: { accent: '#ff6b2b', title: '#ff944d', hi: '#fde047' },
+      Set:    { accent: '#22c55e', title: '#4ade80', hi: '#bbf7d0' },
+      Unique: { accent: '#d97706', title: '#fbbf24', hi: '#fef08a' },
+      Rare:   { accent: '#facc15', title: '#fde047', hi: '#fef9c3' },
+      Magic:  { accent: '#3b82f6', title: '#60a5fa', hi: '#bfdbfe' }
+    };
+    const D2_RECOLOR_CACHE = new Map();
+
+    function getD2ItemColorProfile(item) {
+      const el = D2_ELEM_PALETTES[item?.element] || D2_ELEM_PALETTES.physical;
+      const rar = D2_RARITY_PALETTES[item?.rarity] || D2_RARITY_PALETTES.Unique;
+      const isElem = Boolean(item?.element && item.element !== 'physical');
+      const primary = isElem ? el.primary : (item?.rarity === 'Mythic' ? '#f97316' : (item?.rarity === 'Set' ? '#22c55e' : (item?.rarity === 'Magic' ? '#60a5fa' : '#eab308')));
+      const shadow = isElem ? el.shadow : (item?.rarity === 'Mythic' ? '#7c2d12' : (item?.rarity === 'Set' ? '#14532d' : (item?.rarity === 'Magic' ? '#1e3a8a' : '#713f12')));
+      const hi = isElem ? el.hi : rar.hi;
+      return { primary, shadow, hi, glow: rar.accent, elemGlow: el.glow, title: rar.title, rarityAccent: rar.accent };
+    }
+
+    function d2HexToRgb(hex) {
+      const c = String(hex || '#ffffff').replace('#', '');
+      const n = parseInt(c.length === 3 ? c.split('').map((x) => x + x).join('') : c, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function d2LerpHex(hexA, hexB, t) {
+      const a = d2HexToRgb(hexA);
+      const b = d2HexToRgb(hexB);
+      const k = Math.max(0, Math.min(1, t));
+      const toH = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+      return `#${toH(a[0] + (b[0] - a[0]) * k)}${toH(a[1] + (b[1] - a[1]) * k)}${toH(a[2] + (b[2] - a[2]) * k)}`;
+    }
+
+    function recolorPackedForItem(packed, item, cacheKeySuffix) {
+      if (!packed || !Array.isArray(packed.p)) return packed;
+      const prof = getD2ItemColorProfile(item);
+      const key = `${cacheKeySuffix}|${prof.primary}|${prof.shadow}|${prof.hi}`;
+      if (D2_RECOLOR_CACHE.has(key)) return D2_RECOLOR_CACHE.get(key);
+      const nextP = packed.p.map((hex) => {
+        if (!hex || hex[0] !== '#') return hex;
+        const [r, g, b] = d2HexToRgb(hex);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        const sat = mx > 0 ? (mx - mn) / mx : 0;
+        if (sat > 0.35 && lum > 0.45) return d2LerpHex(prof.primary, prof.hi, Math.min(1, (lum - 0.35) * 1.45));
+        if (lum < 0.36) return d2LerpHex(prof.shadow, prof.primary, lum / 0.36);
+        if (lum < 0.72) return d2LerpHex(prof.primary, prof.hi, ((lum - 0.36) / 0.36) * 0.7);
+        return d2LerpHex(prof.hi, '#ffffff', ((lum - 0.72) / 0.28) * 0.65);
+      });
+      const out = { ...packed, p: nextP };
+      if (D2_RECOLOR_CACHE.size > 400) D2_RECOLOR_CACHE.clear();
+      D2_RECOLOR_CACHE.set(key, out);
+      return out;
+    }
+
+    function getD2SpellSpriteKey(item) {
+      const key = String(item?.specialSpell?.key || '').toLowerCase();
+      const pat = String(item?.specialSpell?.pattern || '').toLowerCase();
+      const name = String(item?.name || '').toLowerCase();
+      if (item?.element === 'poison' || key.includes('venom') || key.includes('viper') || key.includes('swarm') || key.includes('toxin')) return 'spell_venom_cloud';
+      if (key.includes('meteor') || key.includes('cannon') || name.includes('furnace')) return 'spell_meteor';
+      if (key.includes('wolf') || pat.includes('wolves') || name.includes('moonfang')) return 'spell_wolf_spirit';
+      if (key.includes('shield') || key.includes('aegis') || key.includes('unstoppable') || pat.includes('prison') || pat.includes('counter')) return 'spell_aegis_nova';
+      if (key.includes('holy') || pat.includes('ring') || pat.includes('aoe') || pat.includes('burst')) return 'spell_nova_ring';
+      if (pat.includes('pierc')) return 'spell_piercing_lance';
+      if (pat.includes('boomerang')) return 'spell_boomerang_glaive';
+      if (pat.includes('spiral') || pat.includes('roamer')) return 'spell_spiral_vortex';
+      if (pat.includes('rain')) return 'spell_rain_barrage';
+      if (pat.includes('fan') || pat.includes('sine') || pat.includes('arc')) return 'spell_fan_volley';
+      if (pat.includes('zigzag') || pat.includes('bounce') || item?.element === 'lightning') return 'spell_chain_lightning';
+      if (item?.element === 'fire') return 'spell_meteor';
+      if (item?.element === 'ice') return 'spell_piercing_lance';
+      if (item?.element === 'void') return 'spell_spiral_vortex';
+      return 'spell_homing_orb';
+    }
+
+    function openManualBreakpointsModal() {
+      const modal = document.getElementById('manualBreakpointsModal');
+      const body = document.getElementById('manualBreakpointsBody');
+      if (!modal || !body) return;
+      ensureD2CatalogLoaded(() => {
+        const mod = DATA.d2ArmoryMod;
+        if (!mod) return;
+        const caps = Object.values(mod.HARD_CAPS || {}).map((c) =>
+          `<div class="kv-row"><span class="kv-key">${c.label}</span><span class="kv-val" style="color:#fde047;">${c.cap} <span style="color:var(--text-muted);font-weight:400;">— ${c.note}</span></span></div>`
+        ).join('');
+        const bases = Object.values(mod.BASE_TYPES_TABLE || {}).map((b) =>
+          `<div class="kv-row"><span class="kv-key">${b.type} (${b.speedLabel})</span><span class="kv-val">${b.itemClass === 'Weapon' ? `${b.dmgMin}–${b.dmgMax} Dmg · ` : ''}+${b.implicitFixed !== undefined ? b.implicitFixed : `${b.implicitMin}–${b.implicitMax}${b.implicitUnit}`} ${b.implicitName}</span></div>`
+        ).join('');
+        const bps = (mod.FRAME_BREAKPOINTS_60FPS || []).map((w) => `
+          <div style="background:#090d16;border:1px solid var(--border);border-radius:5px;padding:7px;">
+            <div style="font-size:10.5px;font-weight:700;color:#38bdf8;margin-bottom:4px;">${w.weaponType} · ${w.speedLabel} (Base ${w.baseFrames}f)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;font-size:9.5px;font-family:monospace;">
+              ${w.breakpoints.slice(0, 8).map((bp) => `<span style="background:#0f172a;border:1px solid #334155;border-radius:3px;padding:1px 5px;">+${bp.fireRatePct}%→<strong style="color:#fde047;">${bp.frames}f</strong> (${bp.attacksPerSec}/s)</span>`).join('')}
+            </div>
+          </div>`).join('');
+        body.innerHTML = `
+          <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px;">Affix counts: Magic 2 · Rare 3 · Unique 4 · Mythic 5 · Set 5. All 59 affixes active (no Bloodbath, no Homing). Unwanted loot resells for Gold.</div>
+          <div style="font-size:10px;font-weight:800;color:#fbbf24;margin-bottom:4px;">HARD CAPS</div>
+          ${caps}
+          <div style="font-size:10px;font-weight:800;color:#fbbf24;margin:10px 0 4px;">9 BASE TYPES &amp; ROLLING IMPLICITS</div>
+          ${bases}
+          <div style="font-size:10px;font-weight:800;color:#fbbf24;margin:10px 0 6px;">60 FPS FIRE-RATE BREAKPOINTS</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${bps}</div>`;
+      });
+      modal.style.display = 'flex';
+    }
+    document.getElementById('btnOpenManualBreakpoints')?.addEventListener('click', openManualBreakpointsModal);
+    document.getElementById('btnCloseManualBreakpoints')?.addEventListener('click', () => {
+      const m = document.getElementById('manualBreakpointsModal');
+      if (m) m.style.display = 'none';
+    });
+    document.getElementById('manualBreakpointsModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'manualBreakpointsModal') e.target.style.display = 'none';
+    });
+
+    function isD2ItemFixture(id) {
+      return Boolean(id && String(id).startsWith('item_'));
+    }
+
+    function getD2ItemFixture(id) {
+      if (!isD2ItemFixture(id)) return null;
+      const rawId = String(id).slice(5);
+      return (STATE.d2Catalog || []).find((it) => it.id === rawId) || null;
+    }
+
+    function angleToDir8(dx, dy) {
+      const deg = ((Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360;
+      if (deg >= 337.5 || deg < 22.5) return 'E';
+      if (deg < 67.5) return 'SE';
+      if (deg < 112.5) return 'S';
+      if (deg < 157.5) return 'SW';
+      if (deg < 202.5) return 'W';
+      if (deg < 247.5) return 'NW';
+      if (deg < 292.5) return 'N';
+      return 'NE';
+    }
+
+    function spawnMob(type, count = 1) {
+      const meta = MOB_DEFINITIONS[type] || MOB_DEFINITIONS.shambler;
+      const cx = (STATE.lastBasePlayerX || 760) + (STATE.playerOffsetX || 0);
+      const cy = (STATE.lastBasePlayerY || 360) + (STATE.playerOffsetY || 0);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 120 + Math.random() * 160;
+        const mob = {
+          id: 'mob_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: meta.type,
+          name: meta.name,
+          x: Math.round(cx + Math.cos(angle) * dist),
+          y: Math.round(cy + Math.sin(angle) * dist),
+          hp: meta.maxHp,
+          maxHp: meta.maxHp,
+          speed: meta.speed,
+          size: meta.size,
+          glyph: meta.glyph,
+          color: meta.color,
+          facing: 'S',
+          spawnedAt: performance.now(),
+          target: 'player',
+          hitFlashMs: 0
+        };
+        STATE.activeMobs.push(mob);
+      }
+      renderUnifiedCanvas();
+      if (STATE.activeInspectorTab === 'Mobs') syncInspectorIfDirty(true);
+    }
+
+    function triggerPlayerAttack() {
+      STATE.playerAttackAnimTimer = 14;
+      const px = (STATE.lastBasePlayerX || 760) + (STATE.playerOffsetX || 0);
+      const py = (STATE.lastBasePlayerY || 360) + (STATE.playerOffsetY || 0);
+
+      const dirAngles = {
+        'S': Math.PI / 2, 'SE': Math.PI / 4, 'E': 0, 'NE': -Math.PI / 4,
+        'N': -Math.PI / 2, 'NW': -3 * Math.PI / 4, 'W': Math.PI, 'SW': 3 * Math.PI / 4
+      };
+      let targetAngle = dirAngles[STATE.playerFacing || 'S'] ?? 0;
+
+      if (STATE.activeMobs && STATE.activeMobs.length > 0) {
+        let nearest = null, minDist = Infinity;
+        for (const m of STATE.activeMobs) {
+          if (m.hp <= 0) continue;
+          const d = Math.hypot(m.x - px, m.y - py);
+          if (d < minDist) { minDist = d; nearest = m; }
+        }
+        if (nearest && minDist < 420) {
+          targetAngle = Math.atan2(nearest.y - py, nearest.x - px);
+          STATE.playerFacing = angleToDir8(nearest.x - px, nearest.y - py);
+        }
+      }
+
+      const eq = STATE.equippedItem;
+      const prof = getD2ItemColorProfile(eq);
+      const rt = eq?.rolledTraits || {};
+      const isMythic = eq?.rarity === 'Mythic';
+      const isSet = eq?.rarity === 'Set';
+      const weaponBase = eq?.rolledBaseDmg?.value || (isMythic ? 16 : (isSet ? 14 : 11));
+      const flatBonus = (rt.flatdmg || 0) + (rt.flatele || 0);
+      const pctMult = 1 + ((rt.edmg || 0) + (rt.eledmg || 0) + (eq?.rolledImplicit?.key === 'edmg' || eq?.rolledImplicit?.key === 'eledmg' ? (eq.rolledImplicit.value || 0) : 0)) / 100;
+      const critChance = Math.min(0.75, 0.12 + ((rt.precise || 0) + (eq?.rolledImplicit?.key === 'precise' ? (eq.rolledImplicit.value || 0) : 0)) / 100);
+      const isCrit = Math.random() < critChance;
+      const isDeadly = rt.deadly ? (Math.random() < rt.deadly / 100) : false;
+      const critMult = isCrit ? (2.0 + (rt.critdmg || 0) / 100) : 1.0;
+      const deadlyMult = isDeadly ? 2.0 : 1.0;
+      const baseDmg = Math.max(8, Math.round((weaponBase + flatBonus) * 2.6 * pctMult * critMult * deadlyMult));
+      const itemType = eq?.type || 'Sword';
+      const speed = 11.5 * (1 + (rt.quick || 0) / 100);
+      const maxLife = Math.round(48 * (1 + (rt.projrange || 0) / 100));
+
+      // 1. Fire Dense Micro-Glyph ASCII Basic Weapon Projectile
+      STATE.playerProjectiles.push({
+        kind: 'weapon_proj',
+        itemType,
+        item: eq,
+        x: px, y: py - 24,
+        vx: Math.cos(targetAngle) * speed,
+        vy: Math.sin(targetAngle) * speed,
+        angle: targetAngle,
+        life: 0, maxLife,
+        dmg: baseDmg, isCrit: isCrit || isDeadly,
+        col: prof.primary,
+        piercing: Boolean(rt.pierce || eq?.rolledImplicit?.key === 'pierce' || isMythic || itemType === 'Spear' || itemType === 'Crossbow')
+      });
+
+      // 2. Fire Dense Micro-Glyph ASCII Special Spell matching ANY of the 233 items' exact pattern
+      if (eq?.specialSpell) {
+        const sp = eq.specialSpell;
+        const pat = String(sp.pattern || 'single').toLowerCase();
+        const spellKey = getD2SpellSpriteKey(eq);
+        const sigMult = 1 + ((rt.sigdmg || 0) + (eq?.rolledImplicit?.key === 'sigdmg' ? (eq.rolledImplicit.value || 0) : 0)) / 100;
+        const spDmg = Math.round(baseDmg * 1.45 * sigMult);
+        const pushSpell = (ang, spd, extra = {}) => {
+          STATE.playerProjectiles.push({
+            kind: 'special_spell',
+            spellKey,
+            item: eq,
+            spellName: sp.name,
+            x: px, y: py - 24,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            angle: ang,
+            life: 0, maxLife: 54,
+            dmg: spDmg, isCrit: isMythic || Math.random() < 0.35,
+            col: prof.glow,
+            piercing: pat.includes('pierc') || pat.includes('ring') || isMythic,
+            ...extra
+          });
+        };
+
+        if (pat.includes('ring') || pat.includes('burst') || pat.includes('aoe') || pat.includes('prison')) {
+          const cnt = 8;
+          for (let k = 0; k < cnt; k++) pushSpell((k / cnt) * Math.PI * 2, 7.8);
+        } else if (pat.includes('fan') || pat.includes('sine')) {
+          const m = pat.match(/x(\d+)/);
+          const cnt = Math.min(7, Math.max(3, m ? parseInt(m[1], 10) : 3));
+          for (let k = 0; k < cnt; k++) {
+            const off = (k - (cnt - 1) / 2) * 0.22;
+            pushSpell(targetAngle + off, 10.2);
+          }
+        } else if (pat.includes('rain')) {
+          for (let k = -1; k <= 1; k++) {
+            pushSpell(Math.PI * 0.45, 9.5, {
+              x: px + Math.cos(targetAngle) * 140 + k * 42,
+              y: py - 180 + Math.abs(k) * 16
+            });
+          }
+        } else if (pat.includes('spiral')) {
+          for (let k = 0; k < 4; k++) pushSpell(targetAngle + (k * Math.PI * 0.5), 8.2, { spin: 0.14 });
+        } else {
+          pushSpell(targetAngle, 10.5, { boomerang: pat.includes('boomerang') });
+        }
+      }
+
+      renderUnifiedCanvas();
+    }
+
+    function getActiveHeroAvatarFixture() {
+      const isFem = STATE.playerGender === 'female' || STATE.playerGender === 'F';
+      const genderKey = isFem ? 'sevf' : 'sev';
+      const formKey = String(STATE.playerForm || 'base').toLowerCase();
+      const targetId = `hero_${genderKey}_${formKey}`;
+      const list = DATA.builtinHeroFixtures || [];
+      return list.find((h) => h.id === targetId) || list[0] || null;
+    }
+
+    function drawDenseAsciiHeroAvatar(ctx, x, y, scaleMul, statusInfo) {
+      const hero = getActiveHeroAvatarFixture();
+      const dir = STATE.playerFacing || 'S';
+      const isAttacking = (STATE.playerAttackAnimTimer || 0) > 0;
+      if (isAttacking) STATE.playerAttackAnimTimer = Math.max(0, STATE.playerAttackAnimTimer - 1);
+
+      const eq = STATE.equippedItem;
+      const prof = eq ? getD2ItemColorProfile(eq) : null;
+      const glowHex = prof ? prof.rarityAccent : (hero?.accent_hex || '#38bdf8');
+      const isFemale = STATE.playerGender === 'female' || STATE.playerGender === 'F';
+      const heroName = isFemale ? 'SevF' : 'Sev';
+      const formLabel = String(STATE.playerForm || 'Base').toUpperCase();
+
+      ctx.save();
+      ctx.strokeStyle = glowHex;
+      ctx.globalAlpha = 0.48;
+      ctx.lineWidth = 1.6 * scaleMul;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 22 * scaleMul, 8.5 * scaleMul, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      if (hero) {
+        const poseKey = isAttacking ? 'active' : 'idle';
+        const poseSet = hero.pose_directions?.[poseKey] || hero.directions;
+        const packed = poseSet?.[dir] || poseSet?.S || hero.directions?.S;
+        if (packed) {
+          const targetH = Math.round(112 * scaleMul);
+          const rows = packed.rows || 74;
+          const cols = packed.cols || 128;
+          const cellH = Math.max(1.15, targetH / rows);
+          const cellW = cellH * 0.62;
+          const tile = bakeGlyphTile10Part(packed, cellW, cellH, {
+            bossId: hero.id,
+            attackId: poseKey,
+            stage: poseKey,
+            direction: dir,
+            frame: 0,
+            entityId: 'HERO_AVATAR_LAYER15'
+          });
+          if (tile && tile.canvas) {
+            const drawW = cols * cellW;
+            const drawH = rows * cellH;
+            const feetRow = hero.visual_centerline?.feet_row || 68;
+            const spineCol = hero.visual_centerline?.spine_col || 64;
+            const drawX = Math.round(x - (spineCol / cols) * drawW);
+            const drawY = Math.round(y - (feetRow / rows) * drawH);
+
+            if (STATE.effectsEnabled && hero.fx_profile && DATA.modularFxRenderer) {
+              const geom = buildCustomForgeFxGeom(hero, dir, drawX, drawY, drawW, drawH, x, y, drawH * 0.85, scaleMul * 0.42);
+              DATA.modularFxRenderer(ctx, hero.fx_profile, geom, 'REAR', performance.now() / 1000, { glowOn: STATE.glowMode === 'ON' });
+            }
+            ctx.drawImage(tile.canvas, drawX, drawY, drawW, drawH);
+            if (STATE.effectsEnabled && hero.fx_profile && DATA.modularFxRenderer) {
+              const geom = buildCustomForgeFxGeom(hero, dir, drawX, drawY, drawW, drawH, x, y, drawH * 0.85, scaleMul * 0.42);
+              DATA.modularFxRenderer(ctx, hero.fx_profile, geom, 'FRONT', performance.now() / 1000, { glowOn: STATE.glowMode === 'ON' });
+            }
+
+            const topY = drawY - 4 * scaleMul;
+            ctx.font = `800 ${Math.round(9.5 * scaleMul)}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = glowHex;
+            ctx.fillText(`${heroName} [${formLabel}]${eq ? ' · ' + eq.name : ''}`, x, topY);
+          }
+        }
+      } else {
+        ctx.font = `700 ${Math.round(13 * scaleMul)}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#34d399';
+        ctx.textAlign = 'center';
+        ctx.fillText(heroName, x, y - 24 * scaleMul);
+      }
+
+      ctx.font = `700 ${Math.round(9 * scaleMul)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = statusInfo?.color || '#10b981';
+      ctx.fillText(statusInfo?.label || `${heroName.toUpperCase()} (${dir})`, x, y + 13 * scaleMul);
+      ctx.restore();
+    }
+
+    function updateAndDrawActiveMobs(ctx, playerX, playerY, bossX, bossY, scaleMul) {
+      if (!STATE.activeMobs || STATE.activeMobs.length === 0) return;
+      const now = performance.now();
+      const mobPacks = DATA.builtinMobFixtures || [];
+
+      for (let i = STATE.activeMobs.length - 1; i >= 0; i--) {
+        const mob = STATE.activeMobs[i];
+        if (mob.hp <= 0) {
+          STATE.mobDamageSparks.push({
+            x: mob.x, y: mob.y - 24, text: '★ DEFEATED +50 XP ★', col: '#facc15', expiresAt: now + 950
+          });
+          STATE.activeMobs.splice(i, 1);
+          continue;
+        }
+
+        const tx = (mob.target === 'boss') ? bossX : playerX;
+        const ty = (mob.target === 'boss') ? bossY : playerY;
+        const dx = tx - mob.x;
+        const dy = ty - mob.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        mob.facing = angleToDir8(dx, dy);
+        if (dist > 42 * scaleMul) {
+          const step = (mob.speed || 1.5) * 0.9 * scaleMul;
+          mob.x += (dx / dist) * step;
+          mob.y += (dy / dist) * step;
+        }
+
+        const pack = mobPacks.find((p) => p.mob_key === mob.type || p.id === `mob_${mob.type}`) || mobPacks[0];
+        const isFlashing = now < (mob.hitFlashMs || 0);
+        const poseKey = (Math.floor(now / 260) % 2 === 0) ? 'idle' : 'active';
+        const targetH = Math.round((mob.size ? mob.size * 3.8 : 96) * scaleMul);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.50)';
+        ctx.beginPath();
+        ctx.ellipse(mob.x, mob.y, 24 * scaleMul, 9 * scaleMul, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        let topBarY = mob.y - targetH * 0.85;
+        if (pack) {
+          const poseSet = pack.pose_directions?.[poseKey] || pack.directions;
+          const packed = poseSet?.[mob.facing] || poseSet?.S || pack.directions?.S;
+          if (packed) {
+            const rows = packed.rows || 74;
+            const cols = packed.cols || 128;
+            const cellH = Math.max(1.1, targetH / rows);
+            const cellW = cellH * 0.62;
+            const tile = bakeGlyphTile10Part(packed, cellW, cellH, {
+              bossId: pack.id,
+              attackId: poseKey,
+              stage: poseKey,
+              direction: mob.facing,
+              frame: 0,
+              entityId: 'ACTIVE_MOB_DENSE_ASCII'
+            });
+            if (tile && tile.canvas) {
+              const drawW = cols * cellW;
+              const drawH = rows * cellH;
+              const feetRow = pack.visual_centerline?.feet_row || 66;
+              const spineCol = pack.visual_centerline?.spine_col || 64;
+              const drawX = Math.round(mob.x - (spineCol / cols) * drawW);
+              const drawY = Math.round(mob.y - (feetRow / rows) * drawH);
+              if (isFlashing) ctx.filter = 'brightness(2.2)';
+              ctx.drawImage(tile.canvas, drawX, drawY, drawW, drawH);
+              ctx.filter = 'none';
+              topBarY = drawY - 8 * scaleMul;
+            }
+          }
+        } else {
+          ctx.fillStyle = isFlashing ? '#ffffff' : (mob.color || '#10b981');
+          ctx.font = `800 ${Math.round(18 * scaleMul)}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText(mob.name, mob.x, mob.y - 24 * scaleMul);
+        }
+
+        const barW = Math.max(46 * scaleMul, 54 * scaleMul);
+        const barH = 4 * scaleMul;
+        const barX = mob.x - barW / 2;
+        const hpPct = Math.max(0, Math.min(1, mob.hp / mob.maxHp));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(barX - 1, topBarY - 1, barW + 2, barH + 2);
+        ctx.fillStyle = hpPct > 0.5 ? '#10b981' : (hpPct > 0.25 ? '#f59e0b' : '#ef4444');
+        ctx.fillRect(barX, topBarY, barW * hpPct, barH);
+        ctx.font = `700 ${Math.round(8.5 * scaleMul)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(`${mob.name} [${mob.hp}/${mob.maxHp}]`, mob.x, topBarY - 5 * scaleMul);
+        ctx.restore();
+      }
+    }
+
+    function drawDenseAsciiSpriteAt(ctx, packed, x, y, targetH, angleRad, cacheMeta, glowHex) {
+      if (!packed || !packed.g) return;
+      const rows = packed.rows || 20;
+      const cols = packed.cols || 34;
+      const cellH = Math.max(1.2, targetH / rows);
+      const cellW = cellH * 0.62;
+      const palHash = Array.isArray(packed.p) ? fnv1aHex(packed.p.join(',')) : '0';
+      const tile = bakeGlyphTile10Part(packed, cellW, cellH, { ...cacheMeta, visualAssetId: `${cacheMeta?.visualAssetId || ''}_${palHash}` });
+      if (!tile || !tile.canvas) return;
+      const drawW = cols * cellW;
+      const drawH = rows * cellH;
+      ctx.save();
+      ctx.translate(x, y);
+      if (angleRad) ctx.rotate(angleRad);
+      if (STATE.glowMode === 'ON' && glowHex) {
+        ctx.shadowColor = glowHex;
+        ctx.shadowBlur = 10;
+      }
+      ctx.drawImage(tile.canvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      ctx.restore();
+    }
+
+    function updateAndDrawPlayerCombatProjectiles(ctx, bossX, bossY, bossH, scaleMul) {
+      if (!STATE.playerProjectiles || STATE.playerProjectiles.length === 0) return;
+      const now = performance.now();
+      const asciiPack = DATA.d2ItemsAsciiPack;
+
+      for (let i = STATE.playerProjectiles.length - 1; i >= 0; i--) {
+        const p = STATE.playerProjectiles[i];
+        p.life = (p.life || 0) + 1;
+        if (p.spin) {
+          const curA = Math.atan2(p.vy, p.vx) + p.spin;
+          const spd = Math.hypot(p.vx, p.vy);
+          p.vx = Math.cos(curA) * spd;
+          p.vy = Math.sin(curA) * spd;
+          p.angle = curA;
+        }
+        if (p.boomerang && p.life === 24) {
+          p.vx = -p.vx;
+          p.vy = -p.vy;
+          p.angle = Math.atan2(p.vy, p.vx);
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+
+        const prof = getD2ItemColorProfile(p.item);
+        let basePacked = null;
+        let cacheTag = 'PROJ';
+        if (p.kind === 'special_spell' && asciiPack?.special_spells?.[p.spellKey]) {
+          const spObj = asciiPack.special_spells[p.spellKey];
+          basePacked = (Math.floor(p.life / 4) % 2 === 0) ? spObj.f0 : spObj.f1;
+          cacheTag = `SP_${p.spellKey}_${Math.floor(p.life / 4) % 2}`;
+        } else if (asciiPack?.weapon_projectiles?.[p.itemType || 'Sword']) {
+          basePacked = asciiPack.weapon_projectiles[p.itemType || 'Sword'];
+          cacheTag = `WP_${p.itemType || 'Sword'}`;
+        }
+
+        if (basePacked) {
+          const colored = recolorPackedForItem(basePacked, p.item, cacheTag);
+          const sz = (p.kind === 'special_spell' ? 54 : 38) * scaleMul;
+          drawDenseAsciiSpriteAt(ctx, colored, p.x, p.y, sz, p.angle || 0, {
+            bossId: p.item?.id || 'd2',
+            attackId: cacheTag,
+            stage: 'ACTIVE',
+            direction: 'E',
+            frame: 0,
+            entityId: cacheTag
+          }, prof.glow);
+        } else {
+          ctx.save();
+          ctx.fillStyle = p.col || '#38bdf8';
+          ctx.font = `800 ${Math.round(14 * scaleMul)}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('==✦>', p.x, p.y);
+          ctx.restore();
+        }
+
+        if (STATE.activeMobs) {
+          for (const mob of STATE.activeMobs) {
+            if (mob.hp <= 0) continue;
+            const d = Math.hypot(p.x - mob.x, p.y - (mob.y - 24 * scaleMul));
+            if (d <= 36 * scaleMul) {
+              const dmg = p.dmg || 40;
+              mob.hp -= dmg;
+              mob.hitFlashMs = now + 160;
+              const elemTag = (p.item?.element && p.item.element !== 'physical') ? ` ${p.item.element.toUpperCase()}!` : '';
+              STATE.mobDamageSparks.push({
+                x: mob.x + (Math.random() - 0.5) * 20,
+                y: mob.y - 42 * scaleMul,
+                text: (p.isCrit ? `-${dmg} CRIT!` : `-${dmg}`) + elemTag,
+                col: p.isCrit ? '#fde047' : prof.primary,
+                expiresAt: now + 800
+              });
+              if (!p.piercing) { p.dead = true; break; }
+            }
+          }
+        }
+
+        const bDist = Math.hypot(p.x - bossX, p.y - (bossY - (bossH || 100) * 0.45 * scaleMul));
+        if (bDist <= 68 * scaleMul) {
+          const dmg = p.dmg || 45;
+          STATE.mobDamageSparks.push({
+            x: bossX + (Math.random() - 0.5) * 40,
+            y: bossY - (bossH || 100) * 0.5 * scaleMul - 22,
+            text: `${p.spellName ? p.spellName + ' ' : ''}-${dmg}${p.isCrit ? ' CRIT!' : ''}`,
+            col: prof.hi || '#38bdf8',
+            expiresAt: now + 800
+          });
+          if (!p.piercing) p.dead = true;
+        }
+
+        if (p.dead || p.life > (p.maxLife || 54)) {
+          STATE.playerProjectiles.splice(i, 1);
+        }
+      }
+    }
+
+    function drawMobDamageSparks(ctx, scaleMul) {
+      if (!STATE.mobDamageSparks || STATE.mobDamageSparks.length === 0) return;
+      const now = performance.now();
+      ctx.save();
+      for (let i = STATE.mobDamageSparks.length - 1; i >= 0; i--) {
+        const s = STATE.mobDamageSparks[i];
+        if (now >= s.expiresAt) {
+          STATE.mobDamageSparks.splice(i, 1);
+          continue;
+        }
+        s.y -= 0.7;
+        ctx.font = '800 ' + Math.round(11 * scaleMul) + 'px "JetBrains Mono", monospace';
+        ctx.fillStyle = s.col || '#facc15';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.text, s.x, s.y);
+      }
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // AUTHORITATIVE DENSE MICRO-GLYPH ASCII DIABLO 2 ITEM SHOWCASE RENDERER
+    // (When ANY of the 233 D2 Items is selected from the Left Roster!)
+    // -------------------------------------------------------------------------
+    function renderD2ItemShowcaseOnCanvas(ctx, W, H, item, fi) {
+      const prof = getD2ItemColorProfile(item);
+      const asciiPack = DATA.d2ItemsAsciiPack;
+      const modeId = STATE.selectedAttackId || 'A01';
+      const tNorm = (fi % 16) / 15;
+      const nowSec = performance.now() / 1000;
+
+      ctx.fillStyle = '#050811';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = `${prof.shadow}55`;
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 40; gy < H; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      const pedX = modeId === 'A02' ? W * 0.5 : W * 0.28;
+      const pedY = H * 0.52;
+      const rad = ctx.createRadialGradient(pedX, pedY, 18, pedX, pedY, 210);
+      rad.addColorStop(0, `${prof.rarityAccent}33`);
+      rad.addColorStop(0.6, `${prof.primary}14`);
+      rad.addColorStop(1, 'rgba(5,8,17,0)');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.font = '800 18px "JetBrains Mono", monospace';
+      ctx.fillStyle = prof.title;
+      ctx.fillText(`★ ${item.name.toUpperCase()}`, 26, 36);
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(
+        `${item.rarity.toUpperCase()} ${item.type.toUpperCase()} · ELEMENT: ${(item.element || 'physical').toUpperCase()} · ${item.baseStat || ''} · FRAME F${String(fi).padStart(2, '0')}/15`,
+        26, 55
+      );
+      ctx.restore();
+
+      if (asciiPack?.items?.[item.type]) {
+        const angleKeys = ['hero', 'spinA', 'spinB'];
+        const angleKey = angleKeys[Math.floor((fi / 5.5)) % 3];
+        const baseSprite = asciiPack.items[item.type][angleKey] || asciiPack.items[item.type].hero;
+        const coloredItem = recolorPackedForItem(baseSprite, item, `ITEM_${item.type}_${angleKey}`);
+        const bobY = Math.sin(nowSec * 3.2 + fi * 0.4) * 7;
+
+        ctx.save();
+        ctx.strokeStyle = prof.rarityAccent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(pedX, pedY + 128, 108, 28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `${prof.hi}66`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(pedX, pedY + 128, 76, 18, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        drawDenseAsciiSpriteAt(ctx, coloredItem, pedX, pedY - 12 + bobY, modeId === 'A02' ? 320 : 265, 0, {
+          bossId: item.id,
+          attackId: angleKey,
+          stage: 'SHOWCASE',
+          direction: 'S',
+          frame: 0,
+          entityId: `D2_ITEM_${item.type}_${angleKey}`
+        }, prof.rarityAccent);
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = prof.hi;
+        ctx.fillText(`3D-BAKED DENSE ASCII ${item.type.toUpperCase()} (${baseSprite.occupied} GLYPHS)`, pedX, pedY + 172);
+        ctx.restore();
+      }
+
+      if (modeId === 'A02') return;
+
+      const rangeStartX = W * 0.48;
+      const rangeEndX = W * 0.88;
+      const rangeMidX = (rangeStartX + rangeEndX) * 0.5;
+      const laneProjY = H * 0.34;
+      const laneSpellY = H * 0.64;
+
+      const dummyX = rangeEndX;
+      const dummyY = H * 0.54;
+      const dummyMob = (DATA.builtinMobFixtures || []).find((m) => m.mob_key === 'tank') || (DATA.builtinMobFixtures || [])[0];
+      if (dummyMob?.directions?.W) {
+        const dTile = bakeGlyphTile10Part(dummyMob.directions.W, 1.45, 2.25, {
+          bossId: dummyMob.id, attackId: 'idle', stage: 'DUMMY', direction: 'W', frame: 0, entityId: 'ITEM_SHOWCASE_DUMMY'
+        });
+        if (dTile && dTile.canvas) {
+          ctx.save();
+          if (fi >= 10 && fi <= 13) ctx.filter = 'brightness(1.85)';
+          ctx.drawImage(dTile.canvas, dummyX - 92, dummyY - 110, 184, 166);
+          ctx.filter = 'none';
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText('TARGET DUMMY (DENSE ASCII)', dummyX, dummyY + 68);
+          ctx.restore();
+        }
+      }
+
+      if ((modeId === 'A01' || modeId === 'A03') && asciiPack?.weapon_projectiles?.[item.type]) {
+        const baseProj = asciiPack.weapon_projectiles[item.type];
+        const colProj = recolorPackedForItem(baseProj, item, `SHOW_WP_${item.type}`);
+        const px = rangeStartX + (rangeEndX - rangeStartX - 36) * tNorm;
+        ctx.save();
+        ctx.strokeStyle = `${prof.primary}33`;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(rangeStartX, laneProjY); ctx.lineTo(rangeEndX - 30, laneProjY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = prof.hi;
+        ctx.textAlign = 'left';
+        ctx.fillText(`BASIC ${item.type.toUpperCase()} PROJECTILE (${baseProj.occupied} GLYPHS)`, rangeStartX, laneProjY - 40);
+        ctx.restore();
+
+        drawDenseAsciiSpriteAt(ctx, colProj, px, laneProjY, 64, 0, {
+          bossId: item.id, attackId: 'WP', stage: 'SHOW', direction: 'E', frame: 0, entityId: `SHOW_WP_${item.type}`
+        }, prof.primary);
+      }
+
+      if ((modeId === 'A01' || modeId === 'A04') && asciiPack?.special_spells) {
+        const spellKey = getD2SpellSpriteKey(item);
+        const spObj = asciiPack.special_spells[spellKey] || asciiPack.special_spells.spell_homing_orb;
+        const spFrame = (fi % 2 === 0) ? spObj.f0 : spObj.f1;
+        const colSpell = recolorPackedForItem(spFrame, item, `SHOW_SP_${spellKey}_${fi % 2}`);
+        const pat = String(item.specialSpell?.pattern || 'single').toLowerCase();
+        const spTitle = item.specialSpell
+          ? `SPECIAL SPELL: ${item.specialSpell.name} [${item.specialSpell.pattern || 'cast'} · ${item.specialSpell.cooldown || ''}]`
+          : `ELEMENTAL SIGNATURE BURST (${(item.element || 'physical').toUpperCase()})`;
+
+        ctx.save();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.textAlign = 'left';
+        ctx.fillText(spTitle, rangeStartX, laneSpellY - 56);
+        ctx.restore();
+
+        if (pat.includes('ring') || pat.includes('burst') || pat.includes('aoe') || pat.includes('prison')) {
+          const radRing = 28 + tNorm * 88;
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2 + nowSec;
+            drawDenseAsciiSpriteAt(ctx, colSpell, rangeMidX + Math.cos(a) * radRing, laneSpellY + Math.sin(a) * radRing * 0.55, 58, a, {
+              bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
+            }, prof.glow);
+          }
+        } else if (pat.includes('fan') || pat.includes('sine')) {
+          for (const dy of [-38, 0, 38]) {
+            const sx = rangeStartX + (rangeEndX - rangeStartX - 36) * tNorm;
+            const sy = laneSpellY + dy * tNorm;
+            drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 66, dy * 0.006, {
+              bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
+            }, prof.glow);
+          }
+        } else if (pat.includes('rain')) {
+          for (const dxOff of [-44, 0, 44]) {
+            const sx = dummyX - 60 + dxOff;
+            const sy = (laneSpellY - 95) + tNorm * 125;
+            drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 66, 0.3, {
+              bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'S', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
+            }, prof.glow);
+          }
+        } else {
+          const sx = rangeStartX + (rangeEndX - rangeStartX - 36) * (pat.includes('boomerang') ? (tNorm < 0.5 ? tNorm * 2 : (1 - tNorm) * 2) : tNorm);
+          const sy = laneSpellY + (pat.includes('arc') ? -Math.sin(tNorm * Math.PI) * 58 : Math.sin(tNorm * Math.PI * 2) * 14);
+          drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 78, pat.includes('boomerang') ? fi * 0.6 : 0, {
+            bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
+          }, prof.glow);
+        }
+      }
+
+      if (modeId === 'A01' || modeId === 'A05') {
+        const traits = item.traits || [];
+        const traitsMeta = DATA.d2ArmoryMod?.DIABLO2_TRAITS_METADATA || {};
+        ctx.save();
+        const badgeY = H - 56;
+        let bx = rangeStartX;
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillText('ACTIVE TRAIT & ELEMENTAL PROCS:', rangeStartX, badgeY - 14);
+        for (const tk of traits.slice(0, 6)) {
+          const label = (traitsMeta[tk]?.name || tk).toUpperCase();
+          const bw = Math.max(66, label.length * 7.2 + 18);
+          ctx.fillStyle = `${prof.rarityAccent}22`;
+          ctx.strokeStyle = prof.rarityAccent;
+          ctx.lineWidth = 1;
+          ctx.fillRect(bx, badgeY - 4, bw, 22);
+          ctx.strokeRect(bx, badgeY - 4, bw, 22);
+          ctx.fillStyle = prof.hi;
+          ctx.textAlign = 'center';
+          ctx.fillText(label, bx + bw * 0.5, badgeY + 10);
+          bx += bw + 8;
+        }
+        if (fi >= 10) {
+          ctx.font = '900 14px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fde047';
+          ctx.textAlign = 'center';
+          const dmgNum = item.rarity === 'Mythic' ? 248 : (item.rarity === 'Set' ? 184 : 132);
+          ctx.fillText(`-${dmgNum} CRIT! [${(item.element || 'PHYS').toUpperCase()} PROC]`, dummyX, dummyY - 122 - (fi - 10) * 6);
+        }
+        ctx.restore();
+      }
+    }
+
     function getStage2AttackMetaList(bossId) {
       const contracts = DATA.stage2?.[bossId]?.contracts;
       if (contracts && Array.isArray(contracts.attacks) && contracts.attacks.length) {
@@ -5053,11 +6006,21 @@
         localList = [];
       }
       const builtinList = Array.isArray(DATA.builtinCreatureFixtures) ? DATA.builtinCreatureFixtures : [];
+      const heroList = Array.isArray(DATA.builtinHeroFixtures) ? DATA.builtinHeroFixtures : [];
+      const mobList = Array.isArray(DATA.builtinMobFixtures) ? DATA.builtinMobFixtures : [];
       const serverList = Array.isArray(DATA.serverForgeFixtures) ? DATA.serverForgeFixtures : [];
       const autoList = Array.isArray(DATA.autoBakedForgeFixtures) ? DATA.autoBakedForgeFixtures : [];
       const merged = new Map();
-      // 1. Pre-baked 3 new Flying Insect, Spider, and Ground Insect rig bosses
+      // 1. Pre-baked 3 bespoke Flying Insect, Spider, and Ground Insect rig bosses
       for (const item of builtinList) {
+        if (item && item.id && item.directions) merged.set(item.id, item);
+      }
+      // 1b. Pre-baked 14 Player Hero Avatars (Male Sev & Female SevF x 7 Forms)
+      for (const item of heroList) {
+        if (item && item.id && item.directions) merged.set(item.id, item);
+      }
+      // 1c. Pre-baked 15 Dungeon Mobs & Boss Minion Adds
+      for (const item of mobList) {
         if (item && item.id && item.directions) merged.set(item.id, item);
       }
       // 2. Auto-baked saved recipes fallback
@@ -5102,6 +6065,41 @@
           const cList = Array.isArray(creaturePayload?.fixtures) ? creaturePayload.fixtures : [];
           if (cList.length) {
             DATA.builtinCreatureFixtures = cList.map((f) => ({ ...f, _builtinCreatureBoss: true }));
+            changed = true;
+          }
+        } catch (_e) {}
+      }
+      // 1b. Load pre-baked 14 Dense Micro-Glyph ASCII Hero Avatars (Male Sev & Female SevF x 7 Forms)
+      if (!Array.isArray(DATA.builtinHeroFixtures) || !DATA.builtinHeroFixtures.length) {
+        try {
+          let heroPayload = await fetchJsonSafe('models/export/kizuna_avatars_runtime.json');
+          if (!heroPayload) heroPayload = await fetchJsonSafe('kizuna-2-handoff/models/export/kizuna_avatars_runtime.json');
+          const hList = Array.isArray(heroPayload?.fixtures) ? heroPayload.fixtures : [];
+          if (hList.length) {
+            DATA.builtinHeroFixtures = hList.map((f) => ({ ...f, entity_class: 'HERO', _builtinHeroAvatar: true }));
+            changed = true;
+          }
+        } catch (_e) {}
+      }
+      // 1c. Load pre-baked 15 Dense Micro-Glyph ASCII Dungeon Mobs & Boss Adds
+      if (!Array.isArray(DATA.builtinMobFixtures) || !DATA.builtinMobFixtures.length) {
+        try {
+          let mobPayload = await fetchJsonSafe('models/export/kizuna_mobs_runtime.json');
+          if (!mobPayload) mobPayload = await fetchJsonSafe('kizuna-2-handoff/models/export/kizuna_mobs_runtime.json');
+          const mList = Array.isArray(mobPayload?.fixtures) ? mobPayload.fixtures : [];
+          if (mList.length) {
+            DATA.builtinMobFixtures = mList.map((f) => ({ ...f, entity_class: 'MOB', _builtinDungeonMob: true }));
+            changed = true;
+          }
+        } catch (_e) {}
+      }
+      // 1d. Load pre-baked Dense Micro-Glyph ASCII D2 Items, Weapon Projectiles & Special Spells
+      if (!DATA.d2ItemsAsciiPack) {
+        try {
+          let itemPack = await fetchJsonSafe('models/export/kizuna_items_ascii_runtime.json');
+          if (!itemPack) itemPack = await fetchJsonSafe('kizuna-2-handoff/models/export/kizuna_items_ascii_runtime.json');
+          if (itemPack && itemPack.items) {
+            DATA.d2ItemsAsciiPack = itemPack;
             changed = true;
           }
         } catch (_e) {}
@@ -5233,6 +6231,16 @@
     }
 
     function getActiveAttackMetaList() {
+      const d2Item = getD2ItemFixture(STATE.selectedBossId);
+      if (d2Item) {
+        return [
+          { id: 'A01', slot: '1', name: 'Full Showcase', status: 'DENSE_ASCII', badgeClass: 'approved' },
+          { id: 'A02', slot: '2', name: '3D Item Turntable', status: 'DENSE_ASCII', badgeClass: 'approved' },
+          { id: 'A03', slot: '3', name: `${d2Item.type} Projectile`, status: 'DENSE_ASCII', badgeClass: 'approved' },
+          { id: 'A04', slot: '4', name: d2Item.specialSpell?.name || 'Elemental Burst', status: 'SPECIAL_SPELL', badgeClass: 'approved' },
+          { id: 'A05', slot: '5', name: 'Trait & Elem Procs', status: 'TRAITS', badgeClass: 'approved' }
+        ];
+      }
       if (isCustomForgeBoss(STATE.selectedBossId)) return CUSTOM_FORGE_ATTACK_META;
       if (isStage2Boss(STATE.selectedBossId)) return getStage2AttackMetaList(STATE.selectedBossId);
       if (isLinaBoss(STATE.selectedBossId)) return LINA_ATTACK_META;
@@ -5483,6 +6491,16 @@
       const fi = STATE.selectedFrame;
       const st = frameToStage(fi);
       STATE.selectedStage = st;
+
+      // Authoritative D2 Item Showcase Mode (when any of the 233 D2 Items is selected in the Left Roster)
+      const selectedD2Item = getD2ItemFixture(STATE.selectedBossId);
+      if (selectedD2Item) {
+        renderD2ItemShowcaseOnCanvas(ctx, W, H, selectedD2Item, fi);
+        recordFrameTime(performance.now() - t0);
+        syncInspectorIfDirty();
+        return;
+      }
+
       const isFrost = STATE.selectedBossId === 'frost';
       const isLina = isLinaBoss(STATE.selectedBossId);
       const isMoon = isMoonhowlBoss(STATE.selectedBossId);
@@ -6099,9 +7117,44 @@
         }
       }
 
+      // WoW / Diablo 2 Aim-Lock Commit Window:
+      // Track player smoothly during early windup (F00..commitFrame-1), then LOCK the telegraph + boss facing + weapon trajectory
+      // at commitFrame so players visually dodge out of the committed attack with 1:1 hitbox parity!
+      const liveTargetX = STATE.playerMovedInArena ? playerX : basePlayerX;
+      const liveTargetY = STATE.playerMovedInArena ? playerY : basePlayerY;
+      const aimCommitFrame = atkId === 'A07' ? 6 : 4;
+      const aimActiveStart = atkId === 'A07' ? 10 : 6;
+      const aimRecoveryStart = 13;
+      const lockSig = `${STATE.selectedBossId}|${atkId}`;
+      if (!STATE.aimLockEnabled || fi < aimCommitFrame || !STATE.lockedAttackTarget || STATE.lockedAttackTarget.sig !== lockSig) {
+        STATE.lockedAttackTarget = { sig: lockSig, x: liveTargetX, y: liveTargetY, locked: false };
+      }
+      if (STATE.aimLockEnabled && fi >= aimCommitFrame && !STATE.lockedAttackTarget.locked) {
+        STATE.lockedAttackTarget = { sig: lockSig, x: liveTargetX, y: liveTargetY, locked: true };
+      }
+      const targetX = (STATE.aimLockEnabled && STATE.lockedAttackTarget?.locked) ? STATE.lockedAttackTarget.x : liveTargetX;
+      const targetY = (STATE.aimLockEnabled && STATE.lockedAttackTarget?.locked) ? STATE.lockedAttackTarget.y : liveTargetY;
+
+      const stageBadgeEl = document.getElementById('ctxStageBadge');
+      if (stageBadgeEl) {
+        if (fi < aimCommitFrame) {
+          stageBadgeEl.textContent = `PHASE: WINDUP · TRACK (F${String(fi).padStart(2, '0')})`;
+          stageBadgeEl.className = 'badge pending';
+        } else if (fi < aimActiveStart) {
+          stageBadgeEl.textContent = `PHASE: AIM LOCKED · DODGE! (F${String(fi).padStart(2, '0')})`;
+          stageBadgeEl.className = 'badge blocked';
+        } else if (fi < aimRecoveryStart) {
+          stageBadgeEl.textContent = `PHASE: ACTIVE STRIKE 1:1 (F${String(fi).padStart(2, '0')})`;
+          stageBadgeEl.className = 'badge blocked';
+        } else {
+          stageBadgeEl.textContent = `PHASE: RECOVERY (F${String(fi).padStart(2, '0')})`;
+          stageBadgeEl.className = 'badge approved';
+        }
+      }
+
       if (STATE.autoFacePlayer && STATE.playerMovedInArena) {
         const baseBossGroundY = baseBossY + expectedGroundOffsetY;
-        const deg = ((Math.atan2(playerY - baseBossGroundY, playerX - baseBossX) * 180) / Math.PI + 360) % 360;
+        const deg = ((Math.atan2(targetY - baseBossGroundY, targetX - baseBossX) * 180) / Math.PI + 360) % 360;
         let snappedDir = 'E';
         if (deg >= 337.5 || deg < 22.5) snappedDir = 'E';
         else if (deg < 67.5) snappedDir = 'SE';
@@ -6117,8 +7170,6 @@
           if (selDir) selDir.value = snappedDir;
         }
       }
-      const targetX = STATE.playerMovedInArena ? playerX : basePlayerX;
-      const targetY = STATE.playerMovedInArena ? playerY : basePlayerY;
 
       let bossAnchorX = baseBossX;
       let bossAnchorY = baseBossY;
@@ -6271,8 +7322,9 @@
         bossAnchorX = Math.round(baseBossX + lux * dashSpan * dashFrac);
         bossAnchorY = Math.round(baseBossY + luy * dashSpan * dashFrac);
       } else if (isStage2 && stage2Id !== 'honeybear' && DATA.stage2CombatMod?.getStage2ArenaDisplacement) {
-        const dxToP = basePlayerX - baseBossX;
-        const dyToP = basePlayerY - baseBossY;
+        const baseBossGroundY = baseBossY + expectedGroundOffsetY;
+        const dxToP = targetX - baseBossX;
+        const dyToP = targetY - baseBossGroundY;
         const distToP = Math.max(1, Math.hypot(dxToP, dyToP));
         const disp = DATA.stage2CombatMod.getStage2ArenaDisplacement(stage2Id, atkId, fi, scaleMul, {
           ux: dxToP / distToP,
@@ -6281,6 +7333,40 @@
         });
         bossAnchorX = Math.round(baseBossX + (disp?.dx || 0));
         bossAnchorY = Math.round(baseBossY + (disp?.dy || 0) - (disp?.liftY || 0));
+      } else if (isCustomForge && STATE.renderMode !== 'BODY_ONLY') {
+        const baseBossGroundY = baseBossY + expectedGroundOffsetY;
+        const dxToP = targetX - baseBossX;
+        const dyToP = targetY - baseBossGroundY;
+        const distToP = Math.max(1, Math.hypot(dxToP, dyToP));
+        const lux = dxToP / distToP;
+        const luy = dyToP / distToP;
+        const cfId = customForge?.id || '';
+        if (cfId === 'forge_scarab_juggernaut' && (atkId === 'A01' || atkId === 'A02' || atkId === 'A05')) {
+          // Armored Scarab Juggernaut horn bullrush strictly along the locked telegraph corridor!
+          const rushDist = Math.min(distToP * 0.72, 165 * scaleMul);
+          const u = fi >= 6 && fi <= 11 ? Math.min(1, (fi - 5) / 5) : (fi >= 12 ? Math.max(0, 1 - (fi - 11) / 4) : (fi >= 1 && fi <= 5 ? -0.14 * (fi / 5) : 0));
+          bossAnchorX = Math.round(baseBossX + lux * rushDist * u);
+          bossAnchorY = Math.round(baseBossY + luy * rushDist * u);
+        } else if (cfId === 'forge_broodmother_widow' && (atkId === 'A01' || atkId === 'A04')) {
+          // Obsidian Broodmother high-arched arachnid pounce along locked vector!
+          const pounceDist = Math.min(distToP * 0.68, 150 * scaleMul);
+          if (fi >= 6 && fi <= 10) {
+            const u = (fi - 5) / 5;
+            bossAnchorX = Math.round(baseBossX + lux * pounceDist * u);
+            bossAnchorY = Math.round(baseBossY + luy * pounceDist * u - Math.sin(u * Math.PI) * 74 * scaleMul);
+          } else if (fi >= 11) {
+            const ret = Math.max(0, 1 - (fi - 10) / 5);
+            bossAnchorX = Math.round(baseBossX + lux * pounceDist * ret);
+            bossAnchorY = Math.round(baseBossY + luy * pounceDist * ret);
+          }
+        } else if (cfId === 'forge_crimson_hornet' && (atkId === 'A01' || atkId === 'A04')) {
+          const swoopDist = Math.min(distToP * 0.64, 145 * scaleMul);
+          if (fi >= 6 && fi <= 11) {
+            const u = Math.sin(((fi - 5) / 6) * Math.PI);
+            bossAnchorX = Math.round(baseBossX + lux * swoopDist * u);
+            bossAnchorY = Math.round(baseBossY + luy * swoopDist * u - 26 * scaleMul * u);
+          }
+        }
       }
       DATA._lastCanvasPlayerPos = { playerX, playerY, basePlayerX, basePlayerY, baseBossX, baseBossY, bossAnchorX, bossAnchorY };
 
@@ -6783,34 +7869,43 @@
       } else if (fxOn && s2SharedGeom) {
         DATA.stage2CombatMod.drawStage2FloorLayer(ctx, stage2Id, atkId, fi, s2SharedGeom, { glowOn: STATE.glowMode === 'ON', sandboxState: STATE });
       } else if (fxOn && isCustomForge) {
-        // Crisp PoE/WoW floor telegraph strictly under sprites for Character Forge creations
+        // Crisp WoW/D2 1:1 floor telegraph strictly under sprites & locked to active hitboxes for Character Forge bosses
         const accentHex = customForge.accent_hex || '#38bdf8';
-        const dx = targetX - groundOriginX;
-        const dy = targetY - groundOriginY;
+        const origX = baseBossX;
+        const origY = Math.round(baseBossY + expectedGroundOffsetY);
+        const dx = targetX - origX;
+        const dy = targetY - origY;
         const ang = Math.atan2(dy, dx);
-        const span = Math.max(180 * scaleMul, Math.min(460 * scaleMul, Math.hypot(dx, dy) + 60 * scaleMul));
+        const span = Math.max(210 * scaleMul, Math.min(440 * scaleMul, Math.hypot(dx, dy) + 55 * scaleMul));
+        const laneHalfW = (customForge.id === 'forge_scarab_juggernaut' ? 32 : 24) * scaleMul;
+        const isRadial = atkId === 'A03' || atkId === 'A06' || atkId === 'A07';
+        const rr = (atkId === 'A07' ? 210 : 148) * scaleMul;
+        const locked = fi >= (atkId === 'A07' ? 6 : 4);
         ctx.save();
-        if (fi <= 6) {
-          const fillPct = Math.min(1, (fi + 1) / 7);
-          ctx.strokeStyle = accentHex;
-          ctx.lineWidth = 2 * scaleMul;
-          ctx.setLineDash([8 * scaleMul, 6 * scaleMul]);
-          if (atkId === 'A03' || atkId === 'A06' || atkId === 'A07') {
-            const rr = (atkId === 'A07' ? 210 : 145) * scaleMul;
+        if (fi <= (atkId === 'A07' ? 9 : 6)) {
+          const fillPct = Math.min(1, (fi + 1) / (atkId === 'A07' ? 10 : 6));
+          ctx.strokeStyle = locked ? '#fef08a' : accentHex;
+          ctx.lineWidth = (locked ? 2.4 : 1.9) * scaleMul;
+          ctx.setLineDash(locked ? [] : [8 * scaleMul, 6 * scaleMul]);
+          if (isRadial) {
             ctx.beginPath();
-            ctx.ellipse(groundOriginX, groundOriginY, rr, rr * 0.52, 0, 0, Math.PI * 2);
+            ctx.ellipse(origX, origY, rr, rr * 0.54, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = `${accentHex}24`;
+            ctx.fillStyle = `${accentHex}2a`;
             ctx.beginPath();
-            ctx.ellipse(groundOriginX, groundOriginY, rr * fillPct, rr * 0.52 * fillPct, 0, 0, Math.PI * 2);
+            ctx.ellipse(origX, origY, rr * fillPct, rr * 0.54 * fillPct, 0, 0, Math.PI * 2);
             ctx.fill();
+            registerCombatHitbox({ type: 'ellipse', x: origX, y: origY, rx: rr, ry: rr * 0.54, active: false, isOhk: atkId === 'A07', tag: atkId });
           } else {
-            ctx.translate(groundOriginX, groundOriginY);
+            ctx.translate(origX, origY);
             ctx.rotate(ang);
-            ctx.fillStyle = `${accentHex}1c`;
-            ctx.fillRect(0, -18 * scaleMul, span * fillPct, 36 * scaleMul);
-            ctx.strokeRect(0, -18 * scaleMul, span, 36 * scaleMul);
+            ctx.fillStyle = `${accentHex}1e`;
+            ctx.fillRect(0, -laneHalfW, span, laneHalfW * 2);
+            ctx.fillStyle = `${accentHex}38`;
+            ctx.fillRect(0, -laneHalfW, span * fillPct, laneHalfW * 2);
+            ctx.strokeRect(0, -laneHalfW, span, laneHalfW * 2);
+            registerCombatHitbox({ type: 'obb', x0: origX, y0: origY, ang, len: span, halfW: laneHalfW, active: false, tag: atkId });
           }
         }
         ctx.restore();
@@ -7435,13 +8530,9 @@
           ctx.fillStyle = isMoon ? '#bae6fd' : '#fde047';
           ctx.fillText(`-${isMoon ? 'LUNAR' : 'BURN'} (${STATE.playerBurnTotalDmg})`, playerX, markerY - 22 * scaleMul - (Math.sin(bt) * 3));
         }
-        ctx.font = '700 14px "JetBrains Mono", monospace';
-        ctx.fillStyle = isBurning ? (isMoon ? '#38bdf8' : '#fb923c') : (isBrineAir ? '#38bdf8' : (isBrineHooked ? '#2dd4bf' : (isIsokaStuck ? '#ff7ccb' : (isChilled ? '#7dd3fc' : '#34d399'))));
-        ctx.textAlign = 'center';
-        ctx.fillText('@', playerX, markerY);
-        ctx.font = '600 9.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = isBurning ? '#ef4444' : (isBrineAir ? '#38bdf8' : (isBrineHooked ? '#2dd4bf' : (isIsokaStuck ? '#ff7ccb' : (isChilled ? '#38bdf8' : '#10b981'))));
-        ctx.fillText(isBrineAir ? `AIRBORNE ${getBrineA03AirRemainingSec().toFixed(1)}s` : (isBrineHooked ? 'HOOKED!' : (isIsokaStuck ? 'STUCK 1s' : (isChilled ? 'CHILLED' : (isBurning ? (isMoon ? 'SCORCHED' : 'BURNING') : 'PLAYER')))), playerX, drawPlayerY + 12);
+        const statusColor = isBurning ? '#ef4444' : (isBrineAir ? '#38bdf8' : (isBrineHooked ? '#2dd4bf' : (isIsokaStuck ? '#ff7ccb' : (isChilled ? '#38bdf8' : '#10b981'))));
+        const statusLabel = isBrineAir ? `AIRBORNE ${getBrineA03AirRemainingSec().toFixed(1)}s` : (isBrineHooked ? 'HOOKED!' : (isIsokaStuck ? 'STUCK 1s' : (isChilled ? 'CHILLED' : (isBurning ? (isMoon ? 'SCORCHED' : 'BURNING') : null))));
+        drawDenseAsciiHeroAvatar(ctx, playerX, drawPlayerY, scaleMul, { color: statusColor, label: statusLabel });
         ctx.restore();
       }
 
@@ -7498,36 +8589,86 @@
         });
       } else if (fxOn && s2SharedGeom) {
         DATA.stage2CombatMod.drawStage2ActiveEffects(ctx, stage2Id, atkId, fi, s2SharedGeom, STATE.glowMode === 'ON');
-      } else if (fxOn && isCustomForge && fi >= 6 && fi <= 13) {
-        // Socket-anchored test projectile for Character Forge creations
+      } else if (fxOn && isCustomForge && fi >= (atkId === 'A07' ? 10 : 6) && fi <= 13) {
+        // Socket-anchored 1:1 combat strike & hitbox registration matching the locked telegraph!
         const accentHex = customForge.accent_hex || '#38bdf8';
-        const dirSocks = customForge.direction_sockets?.[STATE.selectedDirection] || customForge.neutral_sockets || {};
-        const tipCell = dirSocks.WEAPON_TIP_R?.cell || dirSocks.HAND_CAST_L?.cell || [64, 34];
-        const sx = drawX + (tipCell[0] / (bodyPacked?.cols || 128)) * drawW;
-        const sy = drawY + (tipCell[1] / (bodyPacked?.rows || 74)) * drawH;
-        const prog = Math.min(1, (fi - 6) / 6);
-        const px = sx + (targetX - sx) * prog;
-        const py = sy + (targetY - sy) * prog;
-        const ang = Math.atan2(targetY - sy, targetX - sx);
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(ang);
-        if (STATE.glowMode === 'ON') {
-          ctx.shadowColor = accentHex;
-          ctx.shadowBlur = 10 * scaleMul;
+        const origX = baseBossX;
+        const origY = Math.round(baseBossY + expectedGroundOffsetY);
+        const dx = targetX - origX;
+        const dy = targetY - origY;
+        const ang = Math.atan2(dy, dx);
+        const span = Math.max(210 * scaleMul, Math.min(440 * scaleMul, Math.hypot(dx, dy) + 55 * scaleMul));
+        const laneHalfW = (customForge.id === 'forge_scarab_juggernaut' ? 32 : 24) * scaleMul;
+        const isRadial = atkId === 'A03' || atkId === 'A06' || atkId === 'A07';
+        const activeStart = atkId === 'A07' ? 10 : 6;
+        const prog = Math.min(1, (fi - activeStart) / Math.max(1, 12 - activeStart));
+        const cfId = customForge.id || '';
+
+        if (isRadial) {
+          const rr = (atkId === 'A07' ? 210 : 148) * scaleMul;
+          const waveR = rr * (0.45 + 0.55 * prog);
+          ctx.save();
+          ctx.strokeStyle = accentHex;
+          ctx.lineWidth = 3 * scaleMul;
+          ctx.beginPath();
+          ctx.ellipse(origX, origY, waveR, waveR * 0.54, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          // Creature-specific radial glyphs (Broodmother 8-strand venom web / Scarab elytra shockwave)
+          const rays = cfId === 'forge_broodmother_widow' ? 8 : 6;
+          ctx.font = `900 ${Math.round(13 * scaleMul)}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let i = 0; i < rays; i++) {
+            const ra = (i / rays) * Math.PI * 2 + prog * 0.6;
+            const gx = origX + Math.cos(ra) * waveR;
+            const gy = origY + Math.sin(ra) * waveR * 0.54;
+            ctx.fillText(cfId === 'forge_broodmother_widow' ? '╬' : (cfId === 'forge_scarab_juggernaut' ? '◈' : '✦'), gx, gy);
+          }
+          ctx.restore();
+          registerCombatHitbox({ type: 'ellipse', x: origX, y: origY, rx: rr, ry: rr * 0.54, active: true, isOhk: atkId === 'A07', tag: atkId });
+        } else {
+          const dirSocks = customForge.direction_sockets?.[STATE.selectedDirection] || customForge.neutral_sockets || {};
+          const tipCell = dirSocks.WEAPON_TIP_R?.cell || dirSocks.HAND_CAST_L?.cell || [64, 34];
+          const sx = drawX + (tipCell[0] / (bodyPacked?.cols || 128)) * drawW;
+          const sy = drawY + (tipCell[1] / (bodyPacked?.rows || 74)) * drawH;
+          const gx = origX + Math.cos(ang) * span * prog;
+          const gy = origY + Math.sin(ang) * span * prog;
+          const px = sx + (gx - sx) * Math.min(1, prog * 1.12);
+          const py = sy + (gy - 14 * scaleMul - sy) * Math.min(1, prog * 1.12);
+          ctx.save();
+          // Ground shadow locked strictly to the floor telegraph centerline
+          ctx.fillStyle = 'rgba(2, 6, 18, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(gx, gy, 16 * scaleMul, 8 * scaleMul, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.translate(px, py);
+          ctx.rotate(ang);
+          if (STATE.glowMode === 'ON') {
+            ctx.shadowColor = accentHex;
+            ctx.shadowBlur = 1.0;
+          }
+          const glyph = cfId === 'forge_scarab_juggernaut' ? '===[◈>>>' : (cfId === 'forge_broodmother_widow' ? '~~(╬)>>>' : (cfId === 'forge_crimson_hornet' ? '===-->>>' : '==✦>>>'));
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 ${Math.round(16 * scaleMul)}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(glyph, 0, 0);
+          ctx.strokeStyle = accentHex;
+          ctx.lineWidth = 2 * scaleMul;
+          ctx.beginPath();
+          ctx.arc(0, 0, 15 * scaleMul, -0.85, 0.85);
+          ctx.stroke();
+          ctx.restore();
+          registerCombatHitbox({ type: 'ellipse', x: gx, y: gy, rx: laneHalfW * 1.15, ry: laneHalfW * 0.72, active: true, tag: atkId });
+          registerCombatHitbox({ type: 'obb', x0: origX, y0: origY, ang, len: span * prog, halfW: laneHalfW * 0.85, active: true, tag: atkId });
         }
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `900 ${Math.round(16 * scaleMul)}px "JetBrains Mono", monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('==✦>>>', 0, 0);
-        ctx.strokeStyle = accentHex;
-        ctx.lineWidth = 2 * scaleMul;
-        ctx.beginPath();
-        ctx.arc(0, 0, 14 * scaleMul, -0.8, 0.8);
-        ctx.stroke();
-        ctx.restore();
       }
+
+      // DENSE MICRO-GLYPH ASCII ACTIVE MOBS & PLAYER WEAPON/SPECIAL-SPELL PROJECTILES
+      updateAndDrawActiveMobs(ctx, playerX, playerY, bossAnchorX, bossAnchorY, scaleMul);
+      updateAndDrawPlayerCombatProjectiles(ctx, bossAnchorX, bossAnchorY, bossVisibleH, scaleMul);
+      drawMobDamageSparks(ctx, scaleMul);
 
       // UNIFIED 1:1 HITBOX DAMAGE CHECK & OPTIONAL 1:1 OVERLAY (85% bullet-hell inner hurtbox)
       const combatHitRes = evaluateCombatHitboxesAgainstPlayer(playerX, playerY);
@@ -18060,25 +19201,53 @@
         };
       });
 
-      const forgeList = loadCustomForgeFixtures().map((f, idx) => ({
-        id: f.id,
-        canonicalId: f.id,
-        name: f.display_name || f.id,
-        assetClass: f.entity_class === 'MOB' ? 'MOB' : 'BOSS',
-        order: -100 + idx,
-        isForge: true,
-        isBuiltinCreature: Boolean(f._builtinCreatureBoss),
-        bodyPlan: formatForgeBodyPlan(f.archetype),
-        instrument: f.weapon_label || 'CUSTOM_FORGE',
-        status: f._builtinCreatureBoss ? 'NEW_RIG_BOSS' : 'FORGE_SAVED',
-        badgeClass: 'approved'
+      const forgeList = loadCustomForgeFixtures().map((f, idx) => {
+        const cls = f.entity_class === 'HERO' ? 'HERO' : (f.entity_class === 'MOB' ? 'MOB' : 'BOSS');
+        const stLabel = f._builtinHeroAvatar
+          ? 'HERO_ASCII'
+          : (f._builtinDungeonMob ? 'MOB_ASCII' : (f._builtinCreatureBoss ? 'NEW_RIG_BOSS' : 'FORGE_SAVED'));
+        return {
+          id: f.id,
+          canonicalId: f.id,
+          name: f.display_name || f.id,
+          assetClass: cls,
+          order: -100 + idx,
+          isForge: true,
+          isBuiltinCreature: Boolean(f._builtinCreatureBoss),
+          isBuiltinHero: Boolean(f._builtinHeroAvatar),
+          isBuiltinMob: Boolean(f._builtinDungeonMob),
+          bodyPlan: formatForgeBodyPlan(f.archetype),
+          instrument: f.weapon_label || 'CUSTOM_FORGE',
+          status: stLabel,
+          badgeClass: 'approved'
+        };
+      });
+
+      const d2ItemList = (STATE.d2Catalog || []).map((it, idx) => ({
+        id: 'item_' + it.id,
+        canonicalId: it.id,
+        name: it.name,
+        assetClass: 'ITEM',
+        order: 500 + idx,
+        isD2Item: true,
+        d2Rarity: it.rarity,
+        bodyPlan: `${it.type} · ${(it.element || 'physical').toUpperCase()}${it.specialSpell ? ' · ⚡ ' + it.specialSpell.name : ''}`,
+        instrument: it.specialSpell?.name || it.type,
+        status: String(it.rarity || 'UNIQUE').toUpperCase(),
+        badgeClass: it.rarity === 'Mythic' ? 'approved' : (it.rarity === 'Set' ? 'pending' : 'deferred')
       }));
 
-      return [...forgeList, ...regList].filter((item) => {
+      // Order: Bosses first (so Frost & 25-Boss Roster stay at top), then Heroes, Mobs, then 233 D2 Items
+      const bossForge = forgeList.filter((x) => x.assetClass === 'BOSS');
+      const heroForge = forgeList.filter((x) => x.assetClass === 'HERO');
+      const mobForge = forgeList.filter((x) => x.assetClass === 'MOB');
+      const ordered = [...bossForge, ...regList, ...heroForge, ...mobForge, ...d2ItemList];
+
+      return ordered.filter((item) => {
         if (STATE.selectedAssetClass !== 'ALL' && item.assetClass !== STATE.selectedAssetClass) return false;
         if (STATE.selectedStatusFilter !== 'ALL') {
-          if (STATE.selectedStatusFilter === 'CREATOR_APPROVED' && item.isForge) {
-            // Keep Forge & New Rig bosses visible under Approved filter
+          if (STATE.selectedStatusFilter === 'CREATOR_APPROVED' && (item.isForge || item.isD2Item)) {
+            // Keep Forge, Hero, Mob & D2 Item fixtures visible under Approved filter
           } else if (item.status !== STATE.selectedStatusFilter) {
             return false;
           }
@@ -18088,7 +19257,8 @@
           if (
             !item.name.toLowerCase().includes(q) &&
             !item.canonicalId.toLowerCase().includes(q) &&
-            !String(item.bodyPlan || '').toLowerCase().includes(q)
+            !String(item.bodyPlan || '').toLowerCase().includes(q) &&
+            !String(item.status || '').toLowerCase().includes(q)
           ) return false;
         }
         return true;
@@ -18100,9 +19270,13 @@
       if (!container) return;
       const items = getFilteredFixtures();
       container.innerHTML = items.map((item) => {
-        const prefixTag = item.isBuiltinCreature
-          ? 'RIG'
-          : (item.isForge ? 'FRG' : String(item.order + 1).padStart(2, '0'));
+        const prefixTag = item.isBuiltinHero
+          ? 'HERO'
+          : (item.isBuiltinMob
+            ? 'MOB'
+            : (item.isD2Item
+              ? (item.d2Rarity === 'Mythic' ? 'MYT' : (item.d2Rarity === 'Set' ? 'SET' : 'UNQ'))
+              : (item.isBuiltinCreature ? 'RIG' : (item.isForge ? 'FRG' : String(item.order + 1).padStart(2, '0')))));
         return `
         <button class="fixture-item ${item.id === STATE.selectedBossId ? 'active' : ''}" data-boss-id="${item.id}" role="option" aria-selected="${item.id === STATE.selectedBossId}">
           <div class="fixture-row-top">
@@ -18126,11 +19300,20 @@
       const row = document.getElementById('attackDeckRow');
       if (!deckContainer || !row) return;
 
-      if (STATE.selectedAssetClass !== 'ALL' && STATE.selectedAssetClass !== 'BOSS' && STATE.selectedAssetClass !== 'PROJECTILE') {
+      if (STATE.selectedAssetClass === 'CINEMATIC') {
         deckContainer.style.display = 'none';
         return;
       }
       deckContainer.style.display = 'block';
+
+      const deckTitleEl = document.getElementById('deckContextTitle');
+      if (deckTitleEl) {
+        const activeFix = getCustomForgeFixture(STATE.selectedBossId)
+          || getD2ItemFixture(STATE.selectedBossId)
+          || (typeof getFilteredFixtures === 'function' ? getFilteredFixtures().find((f) => f.id === STATE.selectedBossId) : null);
+        const label = activeFix ? `${(activeFix.name || STATE.selectedBossId).toUpperCase()} (${activeFix.archetype || activeFix.assetClass || activeFix.type || 'BOSS'})` : STATE.selectedBossId.toUpperCase();
+        deckTitleEl.textContent = `ATTACK DECK · ${label} · 1:1 TELEGRAPH & HITBOX PARITY`;
+      }
 
       const attackList = getActiveAttackMetaList();
       row.innerHTML = attackList.map((atk) => `
@@ -18171,7 +19354,9 @@
       const elName = document.getElementById('ctxAssetName');
       const elAtk = document.getElementById('ctxAttackBadge');
       const elSt = document.getElementById('ctxStageBadge');
-      if (elName) elName.textContent = STATE.selectedBossId.toUpperCase();
+      const selD2Top = getD2ItemFixture(STATE.selectedBossId);
+      const selCustomTop = isCustomForgeBoss(STATE.selectedBossId) ? getCustomForgeFixture(STATE.selectedBossId) : null;
+      if (elName) elName.textContent = selD2Top ? selD2Top.name.toUpperCase() : (selCustomTop ? String(selCustomTop.name || STATE.selectedBossId).toUpperCase() : STATE.selectedBossId.toUpperCase());
       if (elAtk) {
         elAtk.className = `badge ${atk.badgeClass}`;
         elAtk.textContent = `${atk.id} ${atk.name.toUpperCase()} · ${atk.status}`;
@@ -18227,6 +19412,75 @@
       const allowedLayers = getAllowedLayersForCurrentStage();
 
       if (tab === 'Overview') {
+        const selD2Item = getD2ItemFixture(STATE.selectedBossId);
+        if (selD2Item) {
+          const mod = DATA.d2ArmoryMod;
+          const traitsMeta = mod?.DIABLO2_TRAITS_METADATA || {};
+          const setsMeta = mod?.SETS_DEFINITION || {};
+          if (!STATE.activeItemPreviewRoll || STATE.activeItemPreviewRoll.id !== selD2Item.id) {
+            STATE.activeItemPreviewRoll = mod?.rollItemStats ? mod.rollItemStats(selD2Item) : { ...selD2Item, rolledTraits: {} };
+          }
+          const roll = STATE.activeItemPreviewRoll;
+          const prof = getD2ItemColorProfile(selD2Item);
+          const fmtAffixLine = (af) => {
+            const band = af.presence ? '[Active]' : (af.fixed ? `[fixed +${af.value}${af.unit}]` : `[${af.min}–${af.max}${af.unit}]`);
+            const valStr = af.presence ? 'ON' : `+${af.value}${af.unit}${af.tierName ? ` (${af.tierName})` : ''}`;
+            const col = af.isMax ? '#fde047' : (af.isMin ? '#94a3b8' : prof.hi);
+            return `<div class="kv-row" style="font-size:10px;padding:2px 0;">
+              <span class="kv-key" style="color:${af.isMax ? '#fde047' : 'var(--text-dim)'};">${af.name}</span>
+              <span class="kv-val" style="color:${col};">${valStr} <span style="color:var(--text-muted);font-size:9px;">${band}</span></span>
+            </div>`;
+          };
+          const prefixes = (roll.rolledAffixes || []).filter((a) => a.side === 'Prefix');
+          const suffixes = (roll.rolledAffixes || []).filter((a) => a.side === 'Suffix');
+          const setHtml = (selD2Item.set && setsMeta[selD2Item.set]) ? `
+            <div style="background:#064e3b22;border:1px solid #10b98155;border-radius:4px;padding:5px;margin-top:6px;font-size:9.5px;">
+              <div style="color:#34d399;font-weight:700;">SET: ${setsMeta[selD2Item.set].name}</div>
+              <div style="color:#a7f3d0;">(2) ${setsMeta[selD2Item.set].bonus2pc}</div>
+              <div style="color:#6ee7b7;">(3) ${setsMeta[selD2Item.set].bonus3pc}</div>
+            </div>` : '';
+          body.innerHTML = `
+            <div class="insp-section" style="border-left:3px solid ${prof.rarityAccent};">
+              <div class="insp-sec-title">
+                <span style="color:${prof.title};">${selD2Item.name}</span>
+                <span class="badge approved" style="color:${prof.title};border-color:${prof.rarityAccent};">${selD2Item.rarity.toUpperCase()} (${(roll.rolledAffixes || []).length})</span>
+              </div>
+              ${roll.isPerfect ? `<div style="color:#fde047;font-weight:900;font-size:11px;margin:4px 0;">★ PERFECT ROLL ★</div>` : ''}
+              <div class="kv-row"><span class="kv-key">Type / Slot</span><span class="kv-val">${selD2Item.type} · ${selD2Item.slot || 'hand'}</span></div>
+              <div class="kv-row"><span class="kv-key">Element / Vendor</span><span class="kv-val" style="color:${prof.hi};">${(selD2Item.element || 'physical').toUpperCase()} · <span style="color:#facc15;">💰 ${roll.goldValue || 0}g</span></span></div>
+              ${roll.rolledBaseDmg ? `<div class="kv-row"><span class="kv-key">Base Dmg (${roll.rolledBaseDmg.speedLabel})</span><span class="kv-val" style="color:${roll.rolledBaseDmg.isMax ? '#fde047' : '#38bdf8'};">${roll.rolledBaseDmg.value} <span style="color:var(--text-muted);font-size:9px;">[${roll.rolledBaseDmg.min}–${roll.rolledBaseDmg.max}]</span></span></div>` : ''}
+              ${roll.rolledImplicit ? `<div class="kv-row"><span class="kv-key">Implicit (${roll.rolledImplicit.name})</span><span class="kv-val" style="color:${roll.rolledImplicit.isMax ? '#fde047' : '#7dd3fc'};">+${roll.rolledImplicit.value}${roll.rolledImplicit.unit} <span style="color:var(--text-muted);font-size:9px;">${roll.rolledImplicit.fixed ? '[fixed]' : `[${roll.rolledImplicit.min}–${roll.rolledImplicit.max}${roll.rolledImplicit.unit}]`}</span></span></div>` : ''}
+              <div style="margin-top:6px;border-top:1px solid var(--border);padding-top:4px;">
+                ${prefixes.length ? `<div style="font-size:9px;color:#fb923c;font-weight:700;margin-bottom:2px;">PREFIXES (${prefixes.length}) [Min–Max]:</div>${prefixes.map(fmtAffixLine).join('')}` : ''}
+                ${suffixes.length ? `<div style="font-size:9px;color:#38bdf8;font-weight:700;margin:4px 0 2px;">SUFFIXES (${suffixes.length}) [Min–Max]:</div>${suffixes.map(fmtAffixLine).join('')}` : ''}
+              </div>
+              ${selD2Item.specialSpell ? `
+                <div style="background:#1e1b4b;border:1px solid #6366f1;border-radius:4px;padding:6px;margin-top:6px;font-size:9.5px;">
+                  <div style="color:#a5b4fc;font-weight:700;">⚡ SPECIAL SPELL: ${selD2Item.specialSpell.name}</div>
+                  <div style="color:#c7d2fe;margin-top:2px;">${selD2Item.specialSpell.desc || ''}</div>
+                  <div style="color:#818cf8;margin-top:2px;font-size:8.5px;">Pattern: ${selD2Item.specialSpell.pattern || 'cast'} · Cooldown: ${selD2Item.specialSpell.cooldown || ''}</div>
+                </div>` : ''}
+              ${setHtml}
+              ${selD2Item.lore ? `<div style="margin-top:6px;font-size:9.5px;font-style:italic;color:var(--text-muted);">"${selD2Item.lore}"</div>` : ''}
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                <button id="btnOverviewRerollD2" type="button" style="flex:1;">🎲 Roll New Drop</button>
+                <button id="btnOverviewEquipD2" type="button" class="active" style="flex:1;">⚔ Equip & Fight Boss</button>
+              </div>
+            </div>`;
+          document.getElementById('btnOverviewRerollD2')?.addEventListener('click', () => {
+            if (mod?.rollItemStats) STATE.activeItemPreviewRoll = mod.rollItemStats(selD2Item);
+            syncInspectorIfDirty(true);
+            renderUnifiedCanvas();
+          });
+          document.getElementById('btnOverviewEquipD2')?.addEventListener('click', () => {
+            STATE.equippedItem = STATE.activeItemPreviewRoll || selD2Item;
+            STATE.selectedAssetClass = 'BOSS';
+            const selCls = document.getElementById('selAssetClass');
+            if (selCls) selCls.value = 'BOSS';
+            selectFixture('frost');
+          });
+          return;
+        }
         if (isLinaBoss(STATE.selectedBossId)) {
           const lvm = DATA.linaNeutral?.verification_metrics || {};
           const lcl = DATA.linaNeutral?.visual_centerline || {};
@@ -18376,6 +19630,21 @@
               <div class="kv-row"><span class="kv-key">Threat Class</span><span class="kv-val">${atkRow?.threat_class || 'DODGE_ONLY'}</span></div>
               <div class="kv-row"><span class="kv-key">Combat Rule</span><span class="kv-val">${atkRow?.spreadsheet_rule || 'Loading...'}</span></div>
               ${formatRangeAuditRowHtml(s2Id, atk.id)}
+              <div class="kv-row"><span class="kv-key">Protected Live Game SHA</span><span class="kv-val">88a9c5ef86016f18... (UNTOUCHED)</span></div>
+            </div>
+          `;
+          return;
+        }
+        if (isCustomForgeBoss(STATE.selectedBossId)) {
+          const cf = getCustomForgeFixture(STATE.selectedBossId);
+          body.innerHTML = `
+            <div class="insp-section">
+              <div class="insp-sec-title"><span>${(cf?.name || STATE.selectedBossId).toUpperCase()} · FORGE RIG BOSS</span><span class="badge approved">FORGE 3D->ASCII</span></div>
+              <div class="kv-row"><span class="kv-key">Fixture ID</span><span class="kv-val">${STATE.selectedBossId}</span></div>
+              <div class="kv-row"><span class="kv-key">Rig Archetype</span><span class="kv-val" style="color:#4ade80;">${cf?.archetype || cf?.rig_archetype || 'MODULAR_FORGE'}</span></div>
+              <div class="kv-row"><span class="kv-key">Selected Attack</span><span class="kv-val">${atk.id} — ${atk.name}</span></div>
+              <div class="kv-row"><span class="kv-key">Combat Parity</span><span class="kv-val" style="color:#38bdf8;">1:1 Locked Telegraph + Active Hitbox + 85% Hurtbox</span></div>
+              <div class="kv-row"><span class="kv-key">Aim-Lock Rule</span><span class="kv-val">${STATE.aimLockEnabled ? 'LOCKED ON COMMIT (WoW/D2)' : 'LIVE TRACKING'}</span></div>
               <div class="kv-row"><span class="kv-key">Protected Live Game SHA</span><span class="kv-val">88a9c5ef86016f18... (UNTOUCHED)</span></div>
             </div>
           `;
@@ -18641,6 +19910,10 @@
             `).join('')}
           </div>
         `;
+      } else if (tab === 'Armory') {
+        renderArmoryTab(body);
+      } else if (tab === 'Mobs') {
+        renderMobsTab(body);
       } else if (tab === 'Approval') {
         body.innerHTML = `
           <div class="insp-section">
@@ -18700,6 +19973,363 @@
       };
       STATE.approvalState.history.push(record);
       return record;
+    }
+
+    function renderArmoryTab(body) {
+      if (!body) return;
+      if (!STATE.d2Catalog || STATE.d2Catalog.length === 0) {
+        body.innerHTML = `
+          <div class="insp-section">
+            <div class="insp-sec-title"><span>⚔ DIABLO 2 ARMORY (233 ITEMS)</span><span class="badge pending">LOADING...</span></div>
+            <div style="font-size:10px;color:var(--text-muted);padding:8px 0;">Loading 233-item Diablo 2 catalog & per-drop stat roller...</div>
+          </div>
+        `;
+        ensureD2CatalogLoaded(() => renderArmoryTab(body));
+        return;
+      }
+
+      const eq = STATE.equippedItem;
+      const mod = DATA.d2ArmoryMod;
+      const traitsMeta = mod?.AFFIX_POOL_59 || mod?.DIABLO2_TRAITS_METADATA || {};
+      const setsMeta = mod?.SETS_DEFINITION || {};
+
+      let equippedHtml = '';
+      if (eq) {
+        const prof = getD2ItemColorProfile(eq);
+        const rColor = prof.rarityAccent;
+        const rBadge = `<span class="badge" style="background:${rColor}22;color:${prof.title};border:1px solid ${rColor}55;">${eq.rarity.toUpperCase()} (${(eq.rolledAffixes || eq.traits || []).length})</span>`;
+        const perfBadge = eq.isPerfect ? `<span class="badge approved" style="background:#f59e0b;color:#000;font-weight:900;">★ PERFECT ROLL ★</span>` : '';
+
+        const fmtRow = (af) => {
+          const band = af.presence ? '[Active]' : (af.fixed ? `[fixed +${af.value}${af.unit}]` : `[${af.min}–${af.max}${af.unit}]`);
+          const valStr = af.presence ? 'ON' : `+${af.value}${af.unit}${af.tierName ? ` (${af.tierName})` : ''}`;
+          const col = af.isMax ? '#fde047' : (af.isMin ? '#94a3b8' : '#e2e8f0');
+          return `<div class="kv-row" style="font-size:10px;padding:2px 0;">
+            <span class="kv-key" style="color:${af.isMax ? '#fde047' : 'var(--text-dim)'};">${af.name}</span>
+            <span class="kv-val" style="color:${col};">${valStr} <span style="color:var(--text-muted);font-size:9px;">${band}</span></span>
+          </div>`;
+        };
+        const prefixes = (eq.rolledAffixes || []).filter((a) => a.side === 'Prefix');
+        const suffixes = (eq.rolledAffixes || []).filter((a) => a.side === 'Suffix');
+
+        let spellHtml = '';
+        if (eq.specialSpell) {
+          spellHtml = `
+            <div style="background:#1e1b4b;border:1px solid #6366f1;border-radius:4px;padding:6px;margin-top:6px;font-size:9.5px;">
+              <div style="color:#a5b4fc;font-weight:700;">⚡ SPECIAL SPELL: ${eq.specialSpell.name || eq.specialSpell.key}</div>
+              <div style="color:#c7d2fe;margin-top:2px;">${eq.specialSpell.desc || 'Fires signature elemental projectiles on attack'}</div>
+              <div style="color:#818cf8;margin-top:2px;font-size:8.5px;">Pattern: ${eq.specialSpell.pattern || 'wave'} · Cooldown: ${eq.specialSpell.cooldown || 'auto'} · Trigger: [F]</div>
+            </div>
+          `;
+        }
+
+        let setHtml = '';
+        if (eq.set && setsMeta[eq.set]) {
+          const s = setsMeta[eq.set];
+          setHtml = `
+            <div style="background:#064e3b22;border:1px solid #10b98155;border-radius:4px;padding:5px;margin-top:6px;font-size:9px;">
+              <div style="color:#34d399;font-weight:700;">SET: ${s.name} (${s.items.join(', ')})</div>
+              <div style="color:#a7f3d0;">(2) Set: ${s.bonus2pc}</div>
+              <div style="color:#6ee7b7;font-weight:600;">(3) Set: ${s.bonus3pc}</div>
+            </div>
+          `;
+        }
+
+        equippedHtml = `
+          <div class="insp-section" style="border-left:3px solid ${rColor};">
+            <div class="insp-sec-title">
+              <span style="color:${prof.title};">EQUIPPED: ${eq.name}</span>
+              ${rBadge}
+            </div>
+            ${perfBadge ? `<div style="margin:4px 0;">${perfBadge}</div>` : ''}
+            <div class="kv-row"><span class="kv-key">Type / Slot</span><span class="kv-val">${eq.type || 'Weapon'} · ${eq.slot || 'hand'}</span></div>
+            <div class="kv-row"><span class="kv-key">Element / Sell</span><span class="kv-val" style="text-transform:uppercase;">${eq.element || 'physical'} · <span style="color:#facc15;">💰 ${eq.goldValue || 0}g</span></span></div>
+            ${eq.rolledBaseDmg ? `<div class="kv-row"><span class="kv-key">Base Dmg (${eq.rolledBaseDmg.speedLabel})</span><span class="kv-val" style="color:${eq.rolledBaseDmg.isMax ? '#fde047' : '#38bdf8'};">${eq.rolledBaseDmg.value} <span style="color:var(--text-muted);font-size:9px;">[${eq.rolledBaseDmg.min}–${eq.rolledBaseDmg.max}]</span></span></div>` : ''}
+            ${eq.rolledImplicit ? `<div class="kv-row"><span class="kv-key">Implicit (${eq.rolledImplicit.name})</span><span class="kv-val" style="color:${eq.rolledImplicit.isMax ? '#fde047' : '#7dd3fc'};">+${eq.rolledImplicit.value}${eq.rolledImplicit.unit} <span style="color:var(--text-muted);font-size:9px;">${eq.rolledImplicit.fixed ? '[fixed]' : `[${eq.rolledImplicit.min}–${eq.rolledImplicit.max}${eq.rolledImplicit.unit}]`}</span></span></div>` : ''}
+            <div style="margin-top:6px;border-top:1px solid var(--border);padding-top:4px;">
+              ${prefixes.length ? `<div style="font-size:9px;color:#fb923c;font-weight:700;letter-spacing:0.4px;margin-bottom:2px;">PREFIXES (${prefixes.length}) [Min–Max]:</div>${prefixes.map(fmtRow).join('')}` : ''}
+              ${suffixes.length ? `<div style="font-size:9px;color:#38bdf8;font-weight:700;letter-spacing:0.4px;margin:4px 0 2px;">SUFFIXES (${suffixes.length}) [Min–Max]:</div>${suffixes.map(fmtRow).join('')}` : ''}
+            </div>
+            ${spellHtml}
+            ${setHtml}
+            <div style="display:flex;gap:5px;margin-top:8px;">
+              <button id="btnRerollEquipped" style="flex:1;background:#3b82f6;color:#fff;border:none;padding:5px;border-radius:3px;font-size:10px;cursor:pointer;font-weight:700;">🎲 Reroll Stats</button>
+              <button id="btnTestAttackNow" style="flex:1;background:#ef4444;color:#fff;border:none;padding:5px;border-radius:3px;font-size:10px;cursor:pointer;font-weight:700;">⚔ Attack [F]</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Loot Filter & Catalog Filtering
+      if (!STATE.d2ArmoryFilter) STATE.d2ArmoryFilter = { rarity: 'ALL', type: 'ALL', element: 'ALL', affix: 'ALL', search: '' };
+      const f = STATE.d2ArmoryFilter;
+      const filtered = STATE.d2Catalog.filter((it) => mod?.filterLootItem ? mod.filterLootItem(it, {
+        rarities: f.rarity === 'ALL' ? null : [f.rarity],
+        type: f.type,
+        element: f.element,
+        affix: f.affix || 'ALL',
+        search: f.search
+      }) : true);
+
+      const types = ['ALL', ...Array.from(new Set(STATE.d2Catalog.map((i) => i.type).filter(Boolean))).sort()];
+      const elements = ['ALL', 'physical', 'fire', 'ice', 'lightning', 'poison', 'void'];
+      const affixKeys = ['ALL', ...Object.keys(traitsMeta).sort()];
+
+      body.innerHTML = `
+        ${equippedHtml}
+        <div class="insp-section">
+          <div class="insp-sec-title">
+            <span>🎲 RANDOM D2 LOOT DROPS</span>
+            <button id="btnArmoryManual" type="button" style="font-size:9px;padding:1px 6px;">📖 Breakpoints</button>
+          </div>
+          <div style="display:flex;gap:5px;margin-top:4px;">
+            <button id="btnRollRandomMagic" type="button" style="flex:1;background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;padding:5px;border-radius:3px;font-size:10px;cursor:pointer;font-weight:700;">Roll Magic Drop (2)</button>
+            <button id="btnRollRandomRare" type="button" style="flex:1;background:#713f12;color:#fef08a;border:1px solid #eab308;padding:5px;border-radius:3px;font-size:10px;cursor:pointer;font-weight:700;">Roll Rare Drop (3)</button>
+          </div>
+        </div>
+        <div class="insp-section">
+          <div class="insp-sec-title">
+            <span>LOOT FILTER &amp; ARMORY (${filtered.length} / ${STATE.d2Catalog.length})</span>
+            <span class="badge">${Object.keys(traitsMeta).length} Affixes</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;">
+            <div>
+              <label style="font-size:9px;color:var(--text-muted);">Rarity:</label>
+              <select id="selArmoryRarity" style="width:100%;font-size:10px;">
+                <option value="ALL" ${f.rarity === 'ALL' ? 'selected' : ''}>All Named (233)</option>
+                <option value="Mythic" ${f.rarity === 'Mythic' ? 'selected' : ''}>Mythic (23 · 5 affixes)</option>
+                <option value="Set" ${f.rarity === 'Set' ? 'selected' : ''}>Set (39 · 5 affixes)</option>
+                <option value="Unique" ${f.rarity === 'Unique' ? 'selected' : ''}>Unique (171 · 4 affixes)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:9px;color:var(--text-muted);">Element:</label>
+              <select id="selArmoryElement" style="width:100%;font-size:10px;">
+                ${elements.map((el) => `<option value="${el}" ${f.element === el ? 'selected' : ''}>${el.toUpperCase()}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label style="font-size:9px;color:var(--text-muted);">Base Type:</label>
+              <select id="selArmoryType" style="width:100%;font-size:10px;">
+                ${types.map((t) => `<option value="${t}" ${f.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label style="font-size:9px;color:var(--text-muted);">Affix Filter:</label>
+              <select id="selArmoryAffix" style="width:100%;font-size:10px;">
+                ${affixKeys.map((ak) => `<option value="${ak}" ${(f.affix || 'ALL') === ak ? 'selected' : ''}>${ak === 'ALL' ? 'ALL (59)' : (traitsMeta[ak]?.name || ak)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <input type="text" id="iptArmorySearch" placeholder="Search 233 items, affixes, spells, sets..." value="${f.search || ''}" style="width:100%;font-size:10px;padding:4px;background:#0d1527;border:1px solid var(--border);border-radius:3px;color:#fff;">
+          </div>
+          <div id="armoryItemsList" style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px;">
+            ${filtered.slice(0, 60).map((it) => {
+              const p = getD2ItemColorProfile(it);
+              const rCol = p.rarityAccent;
+              const isEquipped = eq?.name === it.name;
+              return `
+                <div style="background:#090d16;border:1px solid ${isEquipped ? rCol : 'var(--border)'};border-radius:4px;padding:5px;font-size:9.5px;position:relative;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="color:${p.title};">${it.name}</strong>
+                    <span style="font-size:8.5px;color:${p.title};background:${rCol}18;padding:1px 4px;border-radius:2px;border:1px solid ${rCol}44;">${it.rarity} (${(it.traits || []).length})</span>
+                  </div>
+                  <div style="color:var(--text-muted);font-size:8.5px;margin-top:2px;">${it.type} · ${it.slot} · ${(it.element || 'physical').toUpperCase()}</div>
+                  <div style="color:#7dd3fc;font-size:8.5px;margin-top:1px;">${it.baseStat || ''}</div>
+                  ${it.specialSpell ? `<div style="color:#a5b4fc;font-size:8.5px;margin-top:2px;">⚡ ${it.specialSpell.name} (${it.specialSpell.pattern})</div>` : ''}
+                  <div style="margin-top:4px;display:flex;justify-content:flex-end;gap:4px;">
+                    <button class="btn-inspect-item" data-id="${it.id || it.name}" style="background:#0f172a;color:#38bdf8;border:1px solid #0284c7;border-radius:3px;padding:2px 7px;font-size:9px;cursor:pointer;font-weight:700;">👁 Inspect</button>
+                    <button class="btn-equip-item" data-id="${it.id || it.name}" style="background:${isEquipped ? '#10b981' : '#1e293b'};color:#fff;border:1px solid var(--border);border-radius:3px;padding:2px 8px;font-size:9px;cursor:pointer;font-weight:700;">
+                      ${isEquipped ? '✓ Equipped' : 'Equip & Roll'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            ${filtered.length > 60 ? `<div style="text-align:center;font-size:9px;color:var(--text-muted);padding:4px;">Showing first 60 of ${filtered.length} matches</div>` : ''}
+          </div>
+        </div>
+      `;
+
+      // Event listeners
+      document.getElementById('btnArmoryManual')?.addEventListener('click', openManualBreakpointsModal);
+      document.getElementById('btnRollRandomMagic')?.addEventListener('click', () => {
+        if (!mod?.rollRandomD2Item) return;
+        STATE.equippedItem = mod.rollRandomD2Item('Magic', {
+          type: f.type !== 'ALL' ? f.type : undefined,
+          element: f.element !== 'ALL' ? f.element : undefined
+        });
+        syncInspectorIfDirty(true);
+        renderUnifiedCanvas();
+      });
+      document.getElementById('btnRollRandomRare')?.addEventListener('click', () => {
+        if (!mod?.rollRandomD2Item) return;
+        STATE.equippedItem = mod.rollRandomD2Item('Rare', {
+          type: f.type !== 'ALL' ? f.type : undefined,
+          element: f.element !== 'ALL' ? f.element : undefined
+        });
+        syncInspectorIfDirty(true);
+        renderUnifiedCanvas();
+      });
+
+      const btnReroll = document.getElementById('btnRerollEquipped');
+      if (btnReroll && eq) {
+        btnReroll.onclick = () => {
+          const raw = STATE.d2Catalog.find((i) => i.name === eq.name) || eq;
+          STATE.equippedItem = eq.isRandomDrop
+            ? DATA.d2ArmoryMod.rollRandomD2Item(eq.rarity, { type: eq.type, element: eq.element })
+            : DATA.d2ArmoryMod.rollItemStats(raw);
+          syncInspectorIfDirty(true);
+          renderUnifiedCanvas();
+        };
+      }
+
+      const btnTest = document.getElementById('btnTestAttackNow');
+      if (btnTest) {
+        btnTest.onclick = () => triggerPlayerAttack();
+      }
+
+      const selRarity = document.getElementById('selArmoryRarity');
+      if (selRarity) selRarity.onchange = (e) => { STATE.d2ArmoryFilter.rarity = e.target.value; renderArmoryTab(body); };
+      const selElement = document.getElementById('selArmoryElement');
+      if (selElement) selElement.onchange = (e) => { STATE.d2ArmoryFilter.element = e.target.value; renderArmoryTab(body); };
+      const selType = document.getElementById('selArmoryType');
+      if (selType) selType.onchange = (e) => { STATE.d2ArmoryFilter.type = e.target.value; renderArmoryTab(body); };
+      const selAffix = document.getElementById('selArmoryAffix');
+      if (selAffix) selAffix.onchange = (e) => { STATE.d2ArmoryFilter.affix = e.target.value; renderArmoryTab(body); };
+      const iptSearch = document.getElementById('iptArmorySearch');
+      if (iptSearch) iptSearch.oninput = (e) => { STATE.d2ArmoryFilter.search = e.target.value; renderArmoryTab(body); };
+
+      body.querySelectorAll('.btn-inspect-item').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.id;
+          const found = STATE.d2Catalog.find((i) => i.id === id || i.name === id);
+          if (found) {
+            STATE.activeInspectorTab = 'Overview';
+            document.querySelectorAll('.insp-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'Overview'));
+            selectFixture('item_' + found.id);
+          }
+        };
+      });
+
+      body.querySelectorAll('.btn-equip-item').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.id;
+          const found = STATE.d2Catalog.find((i) => i.id === id || i.name === id);
+          if (found && DATA.d2ArmoryMod) {
+            STATE.equippedItem = DATA.d2ArmoryMod.rollItemStats(found);
+            syncInspectorIfDirty(true);
+            renderUnifiedCanvas();
+          }
+        };
+      });
+    }
+
+    function renderMobsTab(body) {
+      if (!body) return;
+      const mobsList = Object.values(MOB_DEFINITIONS);
+      const activeCount = STATE.activeMobs ? STATE.activeMobs.length : 0;
+      const aliveCount = STATE.activeMobs ? STATE.activeMobs.filter(m => m.hp > 0).length : 0;
+
+      body.innerHTML = `
+        <div class="insp-section">
+          <div class="insp-sec-title">
+            <span>👾 ACTIVE ENTITIES & SPAWNER</span>
+            <span class="badge ${aliveCount > 0 ? 'approved' : 'pending'}">${aliveCount} Alive (${activeCount} Total)</span>
+          </div>
+          <div style="display:flex;gap:4px;margin-bottom:8px;">
+            <button id="btnSpawnMixedPack" style="flex:1;background:#10b981;color:#000;border:none;padding:5px;border-radius:3px;font-size:9.5px;cursor:pointer;font-weight:700;">+ Spawn Pack (10 Mobs)</button>
+            <button id="btnClearAllMobs" style="flex:1;background:#ef4444;color:#fff;border:none;padding:5px;border-radius:3px;font-size:9.5px;cursor:pointer;font-weight:700;">✕ Clear All Mobs</button>
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-sec-title"><span>MOB ROSTER (9 BASE + SCARAB + 5 ADDS)</span></div>
+          <div style="display:flex;flex-direction:column;gap:5px;max-height:300px;overflow-y:auto;padding-right:2px;">
+            ${mobsList.map((m) => `
+              <div style="background:#090d16;border:1px solid var(--border);border-radius:4px;padding:4px 6px;display:flex;align-items:center;justify-content:space-between;font-size:9.5px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-family:monospace;font-weight:900;color:${m.color};font-size:12px;width:24px;text-align:center;">${m.glyph}</span>
+                  <div>
+                    <div style="font-weight:700;color:#e2e8f0;">${m.name} <span style="font-size:8.5px;color:var(--text-muted);">[${m.category}]</span></div>
+                    <div style="font-size:8.5px;color:var(--text-muted);">${m.maxHp} HP · Spd ${m.speed} · ${m.desc}</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:3px;">
+                  <button class="btn-inspect-mob" data-type="${m.type}" title="Inspect Dense-ASCII Mob on Canvas" style="background:#0f172a;color:#fbbf24;border:1px solid #475569;border-radius:3px;padding:2px 5px;font-size:9px;cursor:pointer;font-weight:700;">👁</button>
+                  <button class="btn-spawn-mob" data-type="${m.type}" data-count="1" style="background:#1e293b;color:#38bdf8;border:1px solid var(--border);border-radius:3px;padding:2px 6px;font-size:9px;cursor:pointer;font-weight:700;">+1</button>
+                  <button class="btn-spawn-mob" data-type="${m.type}" data-count="5" style="background:#1e293b;color:#10b981;border:1px solid var(--border);border-radius:3px;padding:2px 6px;font-size:9px;cursor:pointer;font-weight:700;">+5</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${activeCount > 0 ? `
+          <div class="insp-section">
+            <div class="insp-sec-title"><span>CURRENT ACTIVE ARENA ENTITIES (${aliveCount})</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto;">
+              ${STATE.activeMobs.slice(0, 15).map((m) => {
+                const hpPct = Math.max(0, Math.min(100, Math.round((m.hp / m.maxHp) * 100)));
+                const isAlive = m.hp > 0;
+                return `
+                  <div style="background:#090d16;border:1px solid ${isAlive ? 'var(--border)' : '#334155'};border-radius:3px;padding:3px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;align-items:center;gap:4px;">
+                      <span style="color:${m.color};font-weight:700;">${m.glyph}</span>
+                      <span style="color:${isAlive ? '#f1f5f9' : '#64748b'};">${m.name}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <div style="width:48px;height:5px;background:#1e293b;border-radius:2px;overflow:hidden;">
+                        <div style="width:${hpPct}%;height:100%;background:${hpPct > 50 ? '#10b981' : (hpPct > 20 ? '#f59e0b' : '#ef4444')};"></div>
+                      </div>
+                      <span style="font-size:8px;color:${isAlive ? '#94a3b8' : '#ef4444'};">${m.hp}/${m.maxHp}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      // Event listeners
+      const btnSpawnMixed = document.getElementById('btnSpawnMixedPack');
+      if (btnSpawnMixed) {
+        btnSpawnMixed.onclick = () => {
+          const keys = Object.keys(MOB_DEFINITIONS);
+          for (let i = 0; i < 10; i++) {
+            const randKey = keys[Math.floor(Math.random() * keys.length)];
+            spawnMob(randKey, 1);
+          }
+          syncInspectorIfDirty(true);
+        };
+      }
+
+      const btnClear = document.getElementById('btnClearAllMobs');
+      if (btnClear) {
+        btnClear.onclick = () => {
+          STATE.activeMobs = [];
+          STATE.mobDamageSparks = [];
+          renderUnifiedCanvas();
+          syncInspectorIfDirty(true);
+        };
+      }
+
+      body.querySelectorAll('.btn-inspect-mob').forEach((btn) => {
+        btn.onclick = () => {
+          const mobFixId = 'mob_' + btn.dataset.type;
+          if (getCustomForgeFixture(mobFixId)) selectFixture(mobFixId);
+        };
+      });
+
+      body.querySelectorAll('.btn-spawn-mob').forEach((btn) => {
+        btn.onclick = () => {
+          const type = btn.dataset.type;
+          const count = Number(btn.dataset.count) || 1;
+          spawnMob(type, count);
+        };
+      });
     }
 
     // -------------------------------------------------------------------------
@@ -18772,12 +20402,18 @@
       }
       STATE.bodyAuthorityLayer = 'FINAL_NORMAL_BODY';
       STATE.a07LayerView = 'COMBINED';
-      if ((isLinaBoss(bossId) || isMoonhowlBoss(bossId) || isBatch1Boss(bossId) || isStage2Boss(bossId)) && STATE.renderMode === 'FROST_BODY_AUTHORITY') {
+      STATE.activeItemPreviewRoll = null;
+      if (isD2ItemFixture(bossId)) {
+        if (!['A01', 'A02', 'A03', 'A04', 'A05'].includes(STATE.selectedAttackId)) {
+          STATE.selectedAttackId = 'A01';
+        }
+      }
+      if ((isLinaBoss(bossId) || isMoonhowlBoss(bossId) || isBatch1Boss(bossId) || isStage2Boss(bossId) || isCustomForgeBoss(bossId) || isD2ItemFixture(bossId)) && STATE.renderMode === 'FROST_BODY_AUTHORITY') {
         STATE.renderMode = 'COMPOSITE_16_LAYER';
         const sel = document.getElementById('selRenderMode');
         if (sel) sel.value = 'COMPOSITE_16_LAYER';
       }
-      if (!isCustomForgeBoss(bossId)) {
+      if (!isCustomForgeBoss(bossId) && !isD2ItemFixture(bossId)) {
         const reqDir = ((isBatch1Boss(bossId) || isStage2Boss(bossId)) && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
           ? 'E'
           : STATE.selectedDirection;
@@ -18947,7 +20583,7 @@
         STATE.selectedAssetClass = e.target.value;
         const banner = document.getElementById('modeUnavailableBanner');
         if (banner) {
-          banner.style.display = (STATE.selectedAssetClass === 'MOB' || STATE.selectedAssetClass === 'CINEMATIC') ? 'block' : 'none';
+          banner.style.display = (STATE.selectedAssetClass === 'CINEMATIC') ? 'block' : 'none';
         }
         renderFixtureList();
         renderAttackDeck();
@@ -18973,6 +20609,16 @@
           STATE.autoFacePlayer = !STATE.autoFacePlayer;
           e.target.classList.toggle('active', STATE.autoFacePlayer);
           e.target.textContent = `Auto-Face: ${STATE.autoFacePlayer ? 'ON' : 'OFF'}`;
+          renderUnifiedCanvas();
+        };
+      }
+      const btnAimLock = document.getElementById('btnAimLockToggle');
+      if (btnAimLock) {
+        btnAimLock.onclick = (e) => {
+          STATE.aimLockEnabled = !STATE.aimLockEnabled;
+          STATE.lockedAttackTarget = null;
+          e.target.classList.toggle('active', STATE.aimLockEnabled);
+          e.target.textContent = `Aim-Lock: ${STATE.aimLockEnabled ? 'ON' : 'OFF'}`;
           renderUnifiedCanvas();
         };
       }
@@ -19134,10 +20780,31 @@
         document.getElementById('shortcutHelpModal').classList.remove('open');
       };
 
+      const btnPG = document.getElementById('btnPlayerGender');
+      if (btnPG) {
+        btnPG.onclick = () => {
+          STATE.playerGender = STATE.playerGender === 'female' ? 'male' : 'female';
+          btnPG.textContent = STATE.playerGender === 'female' ? 'SevF (F)' : 'Sev (M)';
+          renderUnifiedCanvas();
+        };
+      }
+      const selPF = document.getElementById('selPlayerForm');
+      if (selPF) {
+        selPF.onchange = (e) => {
+          STATE.playerForm = e.target.value || 'Base';
+          renderUnifiedCanvas();
+        };
+      }
+      const btnPA = document.getElementById('btnPlayerAttack');
+      if (btnPA) {
+        btnPA.onclick = () => triggerPlayerAttack();
+      }
+
       const moveArenaPlayer = (dx, dy) => {
         if (isBrineA03Airborne()) return;
         STATE.playerMovedInArena = true;
         STATE.userManuallyMovedPlayer = true;
+        if (dx !== 0 || dy !== 0) STATE.playerFacing = angleToDir8(dx, dy);
         const chillPct = (STATE.selectedBossId === 'frost') ? getPlayerChillPct() : 0;
         const nowMoveMs = performance.now();
         const isHoneySlowed = STATE.selectedBossId === 'honeybear' && ((STATE.playerHoneyedUntilMs || 0) > nowMoveMs || (STATE.playerHoneySlowUntilMs || 0) > nowMoveMs);
@@ -19189,12 +20856,15 @@
           document.querySelector('.insp-tab[data-tab="Coverage"]')?.click();
         } else if ((e.key === 's' || e.key === 'S') && e.shiftKey) {
           document.querySelector('.insp-tab[data-tab="Sockets"]')?.click();
-        } else if (e.key === 'f' || e.key === 'F') {
+        } else if ((e.key === 'f' || e.key === 'F') && e.shiftKey) {
           const modes = ['GAMEPLAY_SCALE', 'FIT_ACTIVE_ATTACK', 'FIT_FULL_BODY', 'REVIEW_SCALE'];
           const next = modes[(modes.indexOf(STATE.scaleMode) + 1) % modes.length];
           STATE.scaleMode = next;
           document.getElementById('selScaleMode').value = next;
           renderUnifiedCanvas();
+        } else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          triggerPlayerAttack();
         } else if (e.key === 'r' || e.key === 'R') {
           document.getElementById('btnResetCast').click();
         } else if (e.key === '?') {
@@ -19628,6 +21298,7 @@
 
       loadCustomForgeFixtures();
       ensureModularFxRendererLoaded();
+      ensureD2CatalogLoaded();
       syncProjectForgeFixturesFromServer();
 
       const urlParams = new URLSearchParams(window.location.search);
@@ -19823,6 +21494,34 @@
         syncInspectorIfDirty(true);
         renderUnifiedCanvas();
       },
+      setPlayerGender: (g) => {
+        STATE.playerGender = g === 'female' ? 'female' : 'male';
+        const btn = document.getElementById('btnPlayerGender');
+        if (btn) btn.textContent = STATE.playerGender === 'female' ? 'SevF (F)' : 'Sev (M)';
+        renderUnifiedCanvas();
+      },
+      setPlayerForm: (form) => {
+        STATE.playerForm = form;
+        const sel = document.getElementById('selPlayerForm');
+        if (sel) sel.value = form;
+        renderUnifiedCanvas();
+      },
+      equipItem: (itemOrName) => {
+        const found = typeof itemOrName === 'string'
+          ? (STATE.d2Catalog || []).find((i) => i.id === itemOrName || i.name === itemOrName)
+          : itemOrName;
+        if (found && DATA.d2ArmoryMod) {
+          STATE.equippedItem = DATA.d2ArmoryMod.rollItemStats(found);
+          syncInspectorIfDirty(true);
+          renderUnifiedCanvas();
+          return STATE.equippedItem;
+        }
+        return null;
+      },
+      spawnMob,
+      triggerPlayerAttack,
+      getEquippedItem: () => STATE.equippedItem,
+      getActiveMobs: () => STATE.activeMobs,
       exportScopedApprovalRecord,
       invalidateRenderCache,
       reloadCustomForgeFixtures: (selectId) => {

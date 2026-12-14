@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0-kizuna-legacy-purge-receipt",
+  "purged_at": "2026-12-13T16:56:00.000Z",
+  "authorization": "Creator-approved destructive legacy cleanup of superseded yellow sandboxes and completed patch scripts",
+  "preserved_immutable_assets": [
+    "KIZUNA_Complete_Edition.html (sha256: 88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d)",
+    "KIZUNA_CREATOR_SANDBOX.html (sha256: 100324deb9449fd8eabf9aad6faae30f79806cc3853585e28b0e5747f48315aa)",
+    "models/source/frost/frost_full_body_ascii_golden_v1.json",
+    "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs"
+  ],
+  "removed_files": [
+    { "path": "app/applet/scripts/patch_sandbox_tabs.mjs", "sha256": "30a6cc12f4793f4d18ef5faf1b5c2eb9d5956477cc7b522aae61111daaa04727" },
+    { "path": "kizuna-2-handoff/ROSTER_REVIEW.html", "sha256": "2c6628b0e37a7bb9eb1efdf402c971492c33ce62d715dbcbd039cf3bd89c1083" },
+    { "path": "kizuna-2-handoff/FROST_ATTACK_SANDBOX.html", "sha256": "1c4ff635e1f8456803e7f59f8703cec94c85b958bc11c74e5df82ddbde25e84d" },
+    { "path": "kizuna-2-handoff/FROST_PROJECTILE_SANDBOX.html", "sha256": "1f813c714464874614059985726c6eb37631cdde051f098b7b32d08a9821776e" },
+    { "path": "kizuna-2-handoff/FROST_PLAYABLE_25D_SANDBOX.html", "sha256": "9e5b05c6319f8ca798db0ba8c0e861f7ba4c3ff18b14a295e3c8627e12067cd8" },
+    { "path": "kizuna-2-handoff/FROST_CAUSAL_ANIMATION_SANDBOX.html", "sha256": "87318f4df9f44efa0316480b07372385c78b884c1e244ae49cdccbf341b636f1" },
+    { "path": "kizuna-2-handoff/KIZUNA_CREATOR_REVIEW_HUB.html", "sha256": "77c8f3bc7082c448c79bd602424c3c7b906e7d7f06bcd4028ec05f4e9cb88f29" },
+    { "path": "kizuna-2-handoff/ENERGY_LIGHTING_CALIBRATION_REVIEW.html", "sha256": "3ff9eb48eabef18f1247ff53b6c85cbda3330e4949e5fe00374a2d19463bf87e" },
+    { "path": "kizuna-2-handoff/NINETEEN_BOSS_COMPLETENESS_REVIEW.html", "sha256": "36d716bb1b6f7f77cd48bcb8e3f36106744854b27ab6b96e6e3a6996afcf3459" },
+    { "path": "kizuna-2-handoff/insert_item_ui.cjs", "sha256": "77d8f445e0fdd5f6ecec2fb1a45f7fb62c6f7372080c5d0c1c39189fa33339ba" },
+    { "path": "scripts/patch_forge_gizmo.mjs", "sha256": "cc69f5b0ccc683a0789c8f18d66e6597b208573c5935584e2e9e1bf770987a11" },
+    { "path": "scripts/patch_sandbox_features.mjs", "sha256": "8949d93c2216c495ef3dda84a9990715d09cf781c5ce93e00a7e4fc687af82b1" }
+  ]
+}

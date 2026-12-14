@@ -1,0 +1,137 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    // Pillar 2: Validation Blueprint synchronized verbatim with firebase-blueprint.json
+    function isValidSavePayloadMap(p) {
+      return p is map
+        && p.keys().hasAll([
+          'version', 'settings', 'stats', 'secrets',
+          'bestiary', 'discoveredItems', 'stashUnlocked', 'stash'
+        ])
+        && p.keys().hasOnly([
+          'version', 'settings', 'stats', 'secrets',
+          'bestiary', 'discoveredItems', 'stashUnlocked', 'stash', 'activeRun'
+        ])
+        && p.version is int && p.version == 2
+        && p.settings is map && p.settings.size() <= 24
+        && p.stats is map && p.stats.size() <= 24
+        && p.secrets is map && p.secrets.size() <= 24
+        && p.bestiary is map && p.bestiary.size() <= 64
+        && p.discoveredItems is list
+        && p.discoveredItems.size() <= 250
+        && (p.discoveredItems.size() == 0 || (p.discoveredItems[0] is string && p.discoveredItems[0].size() <= 80))
+        && p.stashUnlocked is bool
+        && p.stash is list
+        && p.stash.size() <= 60
+        && (p.stash.size() == 0 || p.stash[0] is map)
+        && (!('activeRun' in p) || p.activeRun == null || (p.activeRun is map && p.activeRun.size() <= 16));
+    }
+
+    function isValidUserCloudSave(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'schemaVersion', 'saveLabel',
+          'stashCount', 'highestWave', 'victories',
+          'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'schemaVersion', 'saveLabel',
+          'stashCount', 'highestWave', 'victories',
+          'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.schemaVersion is int && data.schemaVersion == 2
+        && data.saveLabel is string
+        && data.saveLabel.size() >= 1
+        && data.saveLabel.size() <= 64
+        && data.saveLabel.matches('^[a-zA-Z0-9_\\- ]+$')
+        && data.stashCount is int && data.stashCount >= 0 && data.stashCount <= 60
+        && data.highestWave is int && data.highestWave >= 1 && data.highestWave <= 999
+        && data.victories is int && data.victories >= 0 && data.victories <= 100000
+        && isValidSavePayloadMap(data.payload)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Diagnostic startup connectivity check (zero PII, zero list, zero writes)
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    // Owner-only manual cloud save backup slot ('primary')
+    match /users/{userId}/saves/{saveId} {
+      allow get: if isValidId(userId)
+        && isValidId(saveId)
+        && saveId == 'primary'
+        && isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidId(saveId)
+        && saveId == 'primary'
+        && isVerifiedOwner(userId)
+        && isValidUserCloudSave(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidId(saveId)
+        && saveId == 'primary'
+        && isVerifiedOwner(userId)
+        && isValidUserCloudSave(incoming(), userId)
+        && (
+          // Action: Manual Cloud Save Overwrite
+          incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'saveLabel', 'stashCount', 'highestWave', 'victories', 'payload', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId)
+        && isValidId(saveId)
+        && saveId == 'primary'
+        && isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

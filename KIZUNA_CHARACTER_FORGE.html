@@ -6,7 +6,8 @@
   <title>KIZUNA Character Forge v3 — Modular 3D-to-ASCII Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/game/ui_theme.css" />
   <script type="importmap">
     {
       "imports": {
@@ -17,20 +18,20 @@
   </script>
   <style>
     :root {
-      --bg-base: #04070d;
-      --bg-chrome: #080e1a;
-      --bg-rail: #060b14;
-      --bg-panel: #0d1627;
-      --bg-panel-hover: #122038;
-      --bg-input: #09101e;
-      --border: #17253d;
-      --border-strong: #263d63;
-      --text: #e6eef9;
-      --text-muted: #8298b8;
-      --text-dim: #546987;
+      --bg-base: #0b0b0f;
+      --bg-chrome: #121218;
+      --bg-rail: #0f0f15;
+      --bg-panel: #171720;
+      --bg-panel-hover: #1e1e29;
+      --bg-input: #0e0e14;
+      --border: #2a2835;
+      --border-strong: #523e1e;
+      --text: #f1f5f9;
+      --text-muted: #9aa6b8;
+      --text-dim: #758296;
       --accent: #38bdf8;
       --accent-hover: #7dd3fc;
-      --gold: #fbbf24;
+      --gold: #d4a938;
       --ok: #34d399;
       --err: #fb7185;
       --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -209,19 +210,21 @@
       flex-direction: column;
     }
     .pane-header {
-      height: 36px;
-      padding: 0 10px;
+      min-height: 34px;
+      height: auto;
+      padding: 4px 8px;
       background: var(--bg-chrome);
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 4px 6px;
       flex-shrink: 0;
       z-index: 4;
     }
     .pane-meta {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 500;
       color: var(--text-muted);
       font-family: var(--font-mono);
@@ -229,26 +232,24 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
     }
     .pane-meta strong { color: var(--text); font-weight: 700; }
     .pane-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      flex-shrink: 1;
+      gap: 3px;
       min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-    .pane-actions::-webkit-scrollbar { display: none; }
     .cam-btn {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       color: var(--text-muted);
       font-family: var(--font-ui);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      padding: 3px 7px;
+      padding: 2px 6px;
       border-radius: 5px;
       cursor: pointer;
       white-space: nowrap;
@@ -375,6 +376,233 @@
       background: var(--bg-chrome);
       border-left: 1px solid var(--border);
       min-height: 0;
+    }
+    body.item-forge-mode .forge-editor { width: 470px; }
+    body.item-forge-mode .icon-rail,
+    body.item-forge-mode .editor-pane,
+    body.item-forge-mode #gizmoToolbar { display: none !important; }
+    body.item-forge-mode #itemForgeStudio { display: flex !important; }
+    .item-studio-head {
+      padding: 10px 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-studio-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .item-studio-tab {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .item-studio-tab.active {
+      background: #10203a;
+      border-color: var(--accent);
+      color: #f0f9ff;
+    }
+    .item-studio-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-edit-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .item-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .item-field label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .item-field input, .item-field select, .item-field textarea {
+      background: #0a1222;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      width: 100%;
+    }
+    .item-affix-row {
+      background: rgba(9, 15, 29, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .item-affix-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .item-affix-side {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .item-affix-side.pre { background: rgba(251, 146, 60, 0.16); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.35); }
+    .item-affix-side.suf { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .item-affix-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .item-affix-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+      padding: 0;
+    }
+    .item-chat-spec {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      background: #060b16;
+      border: 1px solid var(--border-strong);
+      color: #bae6fd;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      padding: 7px 8px;
+      border-radius: 6px;
+    }
+    .item-calib-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .item-calib-btn {
+      background: #0a1222;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 4px 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+      min-height: 44px;
+    }
+    .item-calib-btn:hover { border-color: var(--accent); color: var(--text); }
+    .item-calib-btn.active { border-color: #fbbf24; background: rgba(251, 191, 36, 0.14); color: #fef08a; }
+    .item-scale-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 8px;
+      padding: 8px;
+      background: #070b14;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+    }
+    .item-scale-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .item-scale-cell canvas {
+      background: #0b0e17;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 5px;
+    }
+    .item-variant-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .item-variant-card {
+      background: #09101d;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 10px;
+    }
+    .item-variant-card:hover { border-color: var(--accent); }
+    .item-variant-card.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+    .item-blind-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .item-blind-tile {
+      background: #0b0e17;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      min-height: 76px;
+    }
+    .item-blind-tile:hover { border-color: #94a3b8; }
+    .item-blind-tile.correct { border-color: #4ade80; box-shadow: 0 0 0 1px #4ade80; }
+    .item-blind-tile.wrong { border-color: #f43f5e; box-shadow: 0 0 0 1px #f43f5e; }
+    .item-browse-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+    }
+    .item-browse-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 5px;
+      background: #070b14;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
     }
 
     .icon-rail {
@@ -1053,8 +1281,95 @@
       gap: 8px;
     }
 
+    .left-browser {
+      width: 218px;
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+    .left-browser.collapsed { display: none; }
+    .left-browser-head {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      font-family: var(--kz-font-display);
+      letter-spacing: 0.05em;
+    }
+    .left-browser-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .left-browser-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .left-browser-item {
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .left-browser-item:hover { border-color: var(--border-strong); background: var(--bg-panel-hover); }
+    .timeline-dock {
+      padding: 7px 12px;
+      background: var(--bg-chrome);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .timeline-events {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .timeline-ev-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .timeline-ev-chip.active {
+      border-color: var(--gold);
+      color: #fde68a;
+      background: rgba(82, 62, 30, 0.48);
+    }
     @media (max-width: 1180px) {
       .dual-viewports { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+      .left-browser { display: none; }
       .forge-editor { width: 380px; }
       .playbook-grid { grid-template-columns: 1fr; }
     }
@@ -1069,10 +1384,12 @@
     <nav class="nav-tabs" role="tablist">
       <button class="nav-tab" id="tabSandbox" type="button">Combat Sandbox</button>
       <button class="nav-tab active" data-view="forge" type="button">Character Forge</button>
+      <button class="nav-tab" data-view="items" id="tabItemForge" type="button">⚔ Item Forge (233)</button>
       <button class="nav-tab" data-view="catalog" type="button">Part Catalog</button>
       <button class="nav-tab" data-view="gates" type="button">Pipeline Gates</button>
     </nav>
-    <div class="topbar-cta">
+    <div class="topbar-cta" style="gap:8px;">
+      <a class="nav-tab" href="/play" style="text-decoration:none;border-color:#059669;color:#6ee7b7;background:rgba(16,185,129,0.12);">▶ Play KIZUNA</a>
       <button class="btn-primary" id="btnBakeAndTest" type="button">Bake &amp; Test in Arena</button>
     </div>
   </header>
@@ -1080,14 +1397,36 @@
   <div class="workspace">
     <!-- VIEW 1: CHARACTER FORGE -->
     <section class="view-panel active" id="view-forge">
+      <!-- REGION 1: LEFT CANONICAL ASSET BROWSER -->
+      <aside class="left-browser" id="leftStudioBrowser" aria-label="Canonical Asset Browser">
+        <div class="left-browser-head">
+          <span>ASSET LIBRARY</span>
+          <span class="kz-tabular" id="lblBrowserCount" style="color:var(--text-muted);font-size:10px;">0</span>
+        </div>
+        <div class="left-browser-tabs" id="leftBrowserTabs">
+          <button class="cam-btn active" data-abcat="all" type="button">All</button>
+          <button class="cam-btn" data-abcat="weapon_subcomponent" type="button">Nodes</button>
+          <button class="cam-btn" data-abcat="armor_part" type="button">Armor</button>
+          <button class="cam-btn" data-abcat="crystal_preset" type="button">Crystal</button>
+        </div>
+        <div style="padding:6px 8px 0;">
+          <input id="inpAssetBrowserSearch" type="text" placeholder="Filter exact asset ID..." style="width:100%;background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:4px;font-size:11px;" />
+        </div>
+        <div class="left-browser-list" id="leftBrowserList"></div>
+      </aside>
       <div class="forge-stage">
         <div class="dual-viewports">
           <!-- LEFT: 3D SCULPT VIEWPORT (Full-Pane Framing Fixed) -->
-          <div class="viewport-pane">
+          <div class="viewport-pane" style="position:relative;">
             <div class="pane-header">
               <div class="pane-meta" id="meta3d"><strong>3D Rig</strong> · 0 meshes · 7 sockets</div>
               <div class="pane-actions">
+                <button class="cam-btn" id="btnToggleBrowser" type="button" title="Show/Hide Left Asset Library">Library</button>
+                <button class="cam-btn" id="btnToggleSkeletonHelper" type="button" title="Show/Hide THREE.SkeletonHelper bone hierarchy">Skeleton</button>
+                <button class="cam-btn" id="btnToggleCrystalShell" type="button" title="Toggle Non-Destructive Crystal Shell Growth modifier">Crystal</button>
                 <button class="cam-btn active" id="btnShadingMode" type="button" title="Toggle Studio PBR / Sculpt Toon shading">Studio PBR</button>
+                <button class="cam-btn active" id="btnToggleJointPins" type="button" title="Show/Hide draggable 3D skeleton joint pins">Joints</button>
+                <button class="cam-btn active" id="btnAutoFrame" type="button" title="Auto-frame camera to active slot (Head, Weapon, Full Body)">Auto-Frame</button>
                 <button class="cam-btn active" data-cam="front" type="button">Front</button>
                 <button class="cam-btn" data-cam="threeQuarter" type="button">3/4</button>
                 <button class="cam-btn" data-cam="side" type="button">Side</button>
@@ -1095,6 +1434,25 @@
               </div>
             </div>
             <div id="threeHost"></div>
+            <div id="gizmoToolbar" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;padding:5px 9px;background:rgba(10,16,30,0.94);border:1px solid var(--border);border-radius:7px;max-width:calc(100% - 20px);">
+              <span id="gizmoStatusLabel" style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono);white-space:nowrap;">Click part/joint:</span>
+              <button class="cam-btn" id="btnGizmoTranslate" type="button" title="Move selected part (Hotkey: G)">Move [G]</button>
+              <button class="cam-btn" id="btnGizmoScale" type="button" title="Resize selected part (Hotkey: S)">Resize [S]</button>
+              <button class="cam-btn" id="btnGizmoRotate" type="button" title="Drag skeleton joint rotation in 3D (Hotkey: R)">Joint [R]</button>
+              <button class="cam-btn" id="btnGizmoDeselect" type="button" title="Deselect gizmo (Hotkey: Esc)">Deselect</button>
+              <span id="gizmoQuickColorWrap" style="display:none;align-items:center;gap:5px;padding-left:6px;border-left:1px solid var(--border);">
+                <span id="gizmoQuickColorLabel" style="font-size:10px;color:#38bdf8;font-family:var(--font-mono);font-weight:700;">PART</span>
+                <label title="Primary Part Color Wheel" style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--text-muted);cursor:pointer;">
+                  <span>Color</span>
+                  <input id="gizmoQuickPrimary" type="color" value="#c81e24" style="width:20px;height:20px;padding:0;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer;" />
+                </label>
+                <label title="Accent / Glow Color Wheel" style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--text-muted);cursor:pointer;">
+                  <span>Glow</span>
+                  <input id="gizmoQuickAccent" type="color" value="#fbbf24" style="width:20px;height:20px;padding:0;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer;" />
+                </label>
+                <button class="cam-btn" id="btnGizmoResetColor" type="button" title="Reset this part's custom color">Reset</button>
+              </span>
+            </div>
           </div>
 
           <!-- RIGHT: PRO 2D CANVAS ASCII ARENA STAGE -->
@@ -1146,6 +1504,25 @@
             <button class="btn-secondary" id="btnHideDock" type="button" title="Toggle Bottom Dock (H)">Hide</button>
           </div>
         </div>
+
+        <!-- REGION 6/7: BOTTOM KEYFRAME TIMELINE + VALIDATION DIFF + INTENT COMMAND BAR -->
+        <div class="timeline-dock" id="forgeTimelineDock">
+          <div class="timeline-row">
+            <span class="dock-label" style="color:var(--gold);">CLIP TIMELINE</span>
+            <select id="selTimelineClip" class="cam-select" style="min-width:190px;"></select>
+            <button class="cam-btn" id="btnTimelinePlay" type="button">Scrub</button>
+            <input id="rngTimelineScrub" type="range" min="0" max="1.6" step="0.01" value="0" style="flex:1;min-width:120px;" />
+            <span class="kz-tabular" id="lblTimelineTime" style="min-width:52px;color:var(--accent);">0.00s</span>
+            <span class="kz-tabular" id="lblVisualDiffGate" title="Real rendered 128x74 ASCII cell diff vs baseline" style="padding:2px 7px;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);">Diff: baseline</span>
+          </div>
+          <div class="timeline-row" style="justify-content:space-between;">
+            <div class="timeline-events" id="timelineEventBar"></div>
+            <div style="display:flex;gap:5px;align-items:center;flex:0 1 360px;">
+              <input id="inpForgeIntent" type="text" placeholder="Intent command (e.g. swap blade to wavy flamberge, apply crystal shell)..." style="flex:1;background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:4px;font-size:11px;" />
+              <button class="cam-btn" id="btnRunIntent" type="button">Execute</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- RIGHT VISUAL ICON-RAIL STUDIO EDITOR -->
@@ -1157,6 +1534,7 @@
             <div class="char-bar-row">
               <input id="inpActiveName" class="char-bar-name" type="text" maxlength="72" placeholder="Character name..." />
               <select id="selActiveRole" class="char-bar-role" aria-label="Character Class">
+                <option value="HERO">Hero</option>
                 <option value="BOSS">Boss</option>
                 <option value="MINI_BOSS">Mini-Boss</option>
                 <option value="MOB">Mob</option>
@@ -1189,6 +1567,7 @@
               <div class="field">
                 <label for="selNewRole">Role</label>
                 <select id="selNewRole">
+                  <option value="HERO">Hero</option>
                   <option value="BOSS">Boss</option>
                   <option value="MINI_BOSS">Mini-Boss</option>
                   <option value="MOB" selected>Mob</option>
@@ -1220,6 +1599,8 @@
           </div>
           <div class="editor-body" id="editorBody"></div>
         </div>
+        <!-- DEDICATED ITEM FORGE STUDIO (Shown in Item Forge View Mode) -->
+        <div id="itemForgeStudio" style="display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;"></div>
       </aside>
     </section>
 
@@ -1263,6 +1644,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { TransformControls } from 'three/addons/controls/TransformControls.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
@@ -1305,7 +1687,77 @@
       COLS,
       ROWS,
       DIRS_8_SPEC
-    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V5_1';
+    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V5_2';
+    import {
+      HERO_AVATAR_RECIPES,
+      MOB_ROSTER_RECIPES,
+      buildItem3DGroup,
+      buildWeaponProjectile3DGroup,
+      buildSpecialSpell3DGroup,
+      getItemColorProfile,
+      getForgeWeaponMappingForItem,
+      getSpellSpriteKeyForItem
+    } from '/kizuna-2-handoff/scripts/lib/kizuna_avatars_mobs_items_3d.mjs?v=FORGE_V6_0';
+    import {
+      MASTER_233_ITEMS_CATALOG,
+      AFFIX_POOL_59,
+      DIABLO2_TRAITS_METADATA,
+      RARITY_AFFIX_COUNTS,
+      BASE_TYPES_TABLE,
+      FRAME_BREAKPOINTS_60FPS,
+      HARD_CAPS,
+      SETS_DEFINITION,
+      rollItemStats,
+      rollRandomD2Item,
+      filterLootItem
+    } from '/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs?v=FORGE_V6_0';
+    import {
+      MATERIAL_GRAMMAR,
+      COMPONENT_OPTIONS_BY_TYPE,
+      CALIBRATION_5_RECIPES,
+      CALIBRATION_ITEM_IDS,
+      resolveItemArtRecipe,
+      generateDeterministicItemVariants,
+      drawItemArtworkToCanvas,
+      sharedItemIconAtlas,
+      getCanonicalWeaponRangePx,
+      getCanonicalSpellInfo,
+      getBossOriginForItem
+    } from '/src/game/item_art_engine.mjs';
+    import { sharedArtifactInspector } from '/src/game/artifact_inspector.mjs';
+    import {
+      ALL_BODY_PLANS,
+      DEFAULT_FORGE_ASSET_REGISTRY,
+      WEAPON_SUBCOMPONENT_CATALOG,
+      CRYSTAL_SHELL_PRESETS,
+      swapWeaponSubComponent,
+      ensureAnatomicalUnderlay
+    } from '/src/forge/asset_registry.mjs';
+    import {
+      BODY_PLANS,
+      createBodyPlanSkeleton,
+      attachSkeletonMirrors,
+      rasterizeSkinnedRigToAscii128,
+      solveTwoBoneIK,
+      validateSkinWeights
+    } from '/src/forge/rigging_skinning.mjs';
+    import {
+      ForgeTimelinePlayer,
+      DEFAULT_7_ATTACK_BOSS_CLIPS
+    } from '/src/forge/animation_timeline.mjs';
+    import {
+      MATERIAL_SURFACE_PRESETS,
+      applyCrystalShellModifier,
+      removeCrystalShellModifier,
+      applyMaterialLayerSpec,
+      createDefaultNineLayerSpec
+    } from '/src/forge/materials_vfx.mjs';
+    import {
+      ForgeCommandHistory,
+      classifyAndRouteForgeIntent,
+      comparePackedAsciiFrames,
+      runDeterministicExportPipeline
+    } from '/src/forge/history_intent_export.mjs';
 
     const SAVED_RECIPES_KEY = 'kizuna_forge_saved_recipes_v1';
     const CUSTOM_FIXTURES_KEY = 'kizuna_custom_forge_fixtures_v1';
@@ -1339,22 +1791,45 @@
     const RAIL_TABS = [
       { id: 'presets', label: 'Roster', full: 'Roster & Boss Benchmarks', icon: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
       { id: 'body',    label: 'Body',   full: 'Body, Archetype & Stance', icon: '<circle cx="12" cy="5" r="2.5"/><path d="M7 10h10M12 10v6m-4 5l4-5 4 5"/>' },
+      { id: 'rigging', label: 'Rig/IK', full: '9 Body Plans, IK & Skeleton', icon: '<circle cx="12" cy="4" r="2"/><path d="M12 6v6M7 9l5 3 5-3M8 20l4-8 4 8"/>' },
       { sep: true },
       ...MODULAR_SLOT_ORDER.filter((s) => s !== 'companions').map((s) => ({ id: s, ...SLOT_META[s], isSlot: true })),
+      { id: 'subparts', label: 'WepSub', full: 'Weapon Sub-Nodes (Blade/Guard/Grip/Pommel)', icon: '<path d="M14 4l6 6-9 9-6-6zM8 14l4 4"/>' },
       { sep: true },
       { id: 'companions', ...SLOT_META.companions, isSlot: true },
       { id: 'tether',  label: 'Tether', full: 'Energy Tethering',         icon: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 16l4-5 2 2 4-5"/>' },
       { id: 'bodyFx',  label: 'BodyFX', full: 'Body Surface Effects',     icon: '<path d="M12 2c2 4 6 6 6 11a6 6 0 1 1-12 0c0-3 2-5 3-7 0 2 1.5 3 3 3-1-2-1-4 0-7z"/>' },
+      { id: 'crystal', label: '9L/Cry', full: '9-Layer VFX & Crystal Shell Modifier', icon: '<polygon points="12 2 19 8 16 20 8 20 5 8"/>' },
       { sep: true },
       { id: 'colors',  label: 'Colors', full: 'Theme & Custom Colors',    icon: '<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="9" r="1"/><circle cx="15" cy="14" r="1"/>' },
+      { id: 'hierarchy', label: 'Tree', full: 'Bone -> Socket -> Mesh Hierarchy', icon: '<path d="M5 5h6v4H5zM13 9h6v4h-6zM13 15h6v4h-6zM8 9v8h5"/>' },
       { id: 'ascii',   label: 'ASCII',  full: '2D ASCII Render Style',    icon: '<path d="M4 7h16M4 12h10M4 17h14"/><circle cx="18" cy="12" r="2"/>' },
-      { id: 'export',  label: 'Export', full: 'Blender .GLB & Packs',     icon: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>' }
+      { id: 'export',  label: 'Export', full: '11-Stage Pipeline, .GLB & Packs', icon: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>' }
     ];
 
     const appState = {
       recipe: normalizeModularRecipe(structuredClone(DEFAULT_FORGE_RECIPES[0])),
       activeTab: 'presets',
       slotSearch: '',
+      activeView: 'forge',
+      activeD2Item: null,
+      activeD2Roll: null,
+      activeD2PreviewMode: 'item', // 'item' | 'projectile' | 'spell'
+      itemStudioSubTab: 'edit', // 'browse' | 'edit'
+      itemStudioSearch: '',
+      itemEditsById: {},
+      d2ItemTypeFilter: 'ALL',
+      d2ItemRarityFilter: 'ALL',
+      d2ItemElementFilter: 'ALL',
+      d2ItemAffixFilter: 'ALL',
+      itemForgeAuraOn: true,
+      itemForgeBlindMode: false,
+      itemForgeBlindGuessId: null,
+      itemForgeVariantIdx: 0,
+      selectedForgeSlot: null,
+      selectedBoneName: null,
+      gizmoAnchor: null,
+      autoFrame: true,
       tuneExpanded: true,
       smithExpanded: true,
       shadingMode: 'pbr',
@@ -1394,8 +1869,23 @@
       latestSockets: null,
       latestBounds: null,
       stripCacheKey: '',
-      stripCacheDirs: null
+      stripCacheDirs: null,
+      showSkeletonHelper: false,
+      skeletonHelperObj: null,
+      bodyPlanOverride: 'biped',
+      crystalModifier: { enabled: false, targetBones: ['chest', 'upper_arm_R', 'upper_arm_L'], shellThickness: 0.026, spireLength: 0.19, density: 6, crystalHex: '#7dd3fc' },
+      nineLayerMaterial: createDefaultNineLayerSpec(),
+      weaponSubOverrides: {},
+      timelineClipId: DEFAULT_7_ATTACK_BOSS_CLIPS[0].id,
+      timelineTimeSec: 0,
+      timelinePlaying: false,
+      timelinePlayer: null,
+      assetBrowserCat: 'all',
+      assetBrowserSearch: '',
+      baselineAsciiPacked: null,
+      commandHistory: null
     };
+    appState.commandHistory = new ForgeCommandHistory(appState.recipe);
 
     // -------------------------------------------------------------------------
     // Undo / Redo & Dirty State Management
@@ -1570,19 +2060,314 @@
     controls.maxDistance = 9.5;
     controls.maxPolarAngle = Math.PI * 0.49;
 
+    const transformControls = new TransformControls(camera, renderer.domElement);
+    transformControls.size = 0.72;
+    scene.add(transformControls.getHelper ? transformControls.getHelper() : transformControls);
+
+    function findPrimarySlotGroup(slot) {
+      if (!appState.rig?.rootGroup || !slot) return null;
+      let found = null;
+      appState.rig.rootGroup.traverse((o) => {
+        if (found) return;
+        if (o.isGroup && o.userData?.forgeSlot === slot) {
+          found = o;
+        }
+      });
+      return found;
+    }
+
+    function syncQuickColorBar() {
+      const wrap = document.getElementById('gizmoQuickColorWrap');
+      const lbl = document.getElementById('gizmoQuickColorLabel');
+      const pInp = document.getElementById('gizmoQuickPrimary');
+      const aInp = document.getElementById('gizmoQuickAccent');
+      const stLbl = document.getElementById('gizmoStatusLabel');
+      if (!wrap) return;
+      const activeSlot = appState.selectedForgeSlot || (MODULAR_SLOT_ORDER.includes(appState.activeTab) ? appState.activeTab : null);
+      if (appState.selectedBoneName) {
+        wrap.style.display = 'none';
+        if (stLbl) stLbl.textContent = `Joint: ${appState.selectedJoint.toUpperCase()} (${appState.selectedBoneName})`;
+        return;
+      }
+      if (!activeSlot || appState.activeD2Item) {
+        wrap.style.display = 'none';
+        if (stLbl) stLbl.textContent = 'Click part/joint:';
+        return;
+      }
+      const tw = appState.recipe.partTweaks?.[activeSlot] || {};
+      const slotMeta = SLOT_META[activeSlot];
+      const defPri = activeSlot === 'companions'
+        ? (appState.rig?.materials?.glowHex || '#f97316')
+        : (appState.rig?.materials?.primaryHex || '#c81e24');
+      const defAcc = appState.rig?.materials?.accentHex || '#fbbf24';
+      wrap.style.display = 'inline-flex';
+      if (lbl) lbl.textContent = (slotMeta?.label || activeSlot).toUpperCase();
+      if (pInp) pInp.value = tw.tintHex || defPri;
+      if (aInp) aInp.value = tw.accentHex || defAcc;
+      if (stLbl) stLbl.textContent = `Selected: ${(slotMeta?.label || activeSlot).toUpperCase()}`;
+    }
+
+    function setGizmoMode(mode) {
+      transformControls.setMode(mode);
+      document.getElementById('btnGizmoTranslate')?.classList.toggle('active', mode === 'translate' && Boolean(appState.selectedForgeSlot));
+      document.getElementById('btnGizmoScale')?.classList.toggle('active', mode === 'scale' && Boolean(appState.selectedForgeSlot));
+      document.getElementById('btnGizmoRotate')?.classList.toggle('active', mode === 'rotate' && Boolean(appState.selectedBoneName));
+      requestRender();
+    }
+
+    function deselectForgeSlot(silent = false) {
+      transformControls.detach();
+      appState.selectedForgeSlot = null;
+      appState.selectedBoneName = null;
+      appState.gizmoAnchor = null;
+      document.getElementById('btnGizmoTranslate')?.classList.remove('active');
+      document.getElementById('btnGizmoScale')?.classList.remove('active');
+      document.getElementById('btnGizmoRotate')?.classList.remove('active');
+      syncQuickColorBar();
+      if (!silent) showToast('Deselected gizmo');
+      requestRender();
+    }
+
+    function resolveBoneForJoint(jointKey) {
+      if (!appState.rig?.bones) return null;
+      const spec = JOINT_PIN_SPECS.find((s) => s.id === jointKey);
+      if (spec) {
+        for (const k of spec.boneKeys) {
+          if (appState.rig.bones[k]) return { boneName: k, bone: appState.rig.bones[k], spec };
+        }
+      }
+      if (appState.rig.bones[jointKey]) return { boneName: jointKey, bone: appState.rig.bones[jointKey], spec: null };
+      return null;
+    }
+
+    function attachGizmoToJoint(jointKey) {
+      if (appState.activeD2Item) return false;
+      const resolved = resolveBoneForJoint(jointKey);
+      if (!resolved) {
+        showToast(`Joint "${jointKey}" not present on this rig archetype`);
+        return false;
+      }
+      const { boneName, bone, spec } = resolved;
+      appState.selectedForgeSlot = null;
+      appState.selectedJoint = jointKey;
+      appState.selectedBoneName = boneName;
+      const existingOv = appState.recipe.jointOverrides?.[boneName] || { rx: 0, ry: 0, rz: 0 };
+      appState.gizmoAnchor = {
+        kind: 'joint',
+        jointKey,
+        boneName,
+        baseRot: bone.rotation.clone(),
+        baseOv: {
+          rx: Number(existingOv.rx || 0),
+          ry: Number(existingOv.ry || 0),
+          rz: Number(existingOv.rz || 0)
+        }
+      };
+      transformControls.setMode('rotate');
+      transformControls.attach(bone);
+      document.getElementById('btnGizmoTranslate')?.classList.remove('active');
+      document.getElementById('btnGizmoScale')?.classList.remove('active');
+      document.getElementById('btnGizmoRotate')?.classList.add('active');
+      refreshJointPinColors();
+      syncQuickColorBar();
+      showToast(`Dragging joint: ${(spec?.label || boneName).toUpperCase()} · Rotate in 3D · [Esc] Detach`);
+      requestRender();
+      return true;
+    }
+
+    function attachGizmoToSlotGroup(slot, groupObj) {
+      if (!groupObj || !slot) return;
+      appState.selectedBoneName = null;
+      const curTw = appState.recipe.partTweaks?.[slot] || {};
+      appState.gizmoAnchor = {
+        kind: 'slot',
+        slot,
+        basePos: groupObj.position.clone(),
+        baseScale: groupObj.scale.clone(),
+        baseOffsetX: Number(curTw.offsetX || 0),
+        baseOffsetY: Number(curTw.offsetY || 0),
+        baseOffsetZ: Number(curTw.offsetZ || 0),
+        baseScaleX: Number(curTw.scaleX ?? curTw.scale ?? 1.0),
+        baseScaleY: Number(curTw.scaleY ?? curTw.scale ?? 1.0),
+        baseScaleZ: Number(curTw.scaleZ ?? curTw.scale ?? 1.0)
+      };
+      if (transformControls.getMode() === 'rotate') transformControls.setMode('translate');
+      transformControls.attach(groupObj);
+      const mode = transformControls.getMode() || 'translate';
+      document.getElementById('btnGizmoTranslate')?.classList.toggle('active', mode === 'translate');
+      document.getElementById('btnGizmoScale')?.classList.toggle('active', mode === 'scale');
+      document.getElementById('btnGizmoRotate')?.classList.remove('active');
+      syncQuickColorBar();
+      requestRender();
+    }
+
+    let jointAsciiThrottle = 0;
+    transformControls.addEventListener('dragging-changed', (event) => {
+      controls.enabled = !event.value;
+      if (event.value && transformControls.object) {
+        if (appState.selectedBoneName) {
+          const bone = transformControls.object;
+          const existingOv = appState.recipe.jointOverrides?.[appState.selectedBoneName] || { rx: 0, ry: 0, rz: 0 };
+          appState.gizmoAnchor = {
+            kind: 'joint',
+            jointKey: appState.selectedJoint,
+            boneName: appState.selectedBoneName,
+            baseRot: bone.rotation.clone(),
+            baseOv: { rx: Number(existingOv.rx || 0), ry: Number(existingOv.ry || 0), rz: Number(existingOv.rz || 0) }
+          };
+        } else if (appState.selectedForgeSlot) {
+          attachGizmoToSlotGroup(appState.selectedForgeSlot, transformControls.object);
+        }
+      }
+      if (!event.value) {
+        if (appState.selectedBoneName) {
+          pushUndoSnapshot();
+          updatePoseAndAscii(true);
+          renderEditorPane();
+        } else if (appState.selectedForgeSlot) {
+          pushUndoSnapshot();
+          rebuildRig();
+          renderEditorPane();
+        }
+      }
+    });
+    transformControls.addEventListener('change', () => {
+      requestRender();
+    });
+    transformControls.addEventListener('objectChange', () => {
+      if (appState.selectedBoneName && transformControls.object && appState.gizmoAnchor?.kind === 'joint') {
+        const bone = transformControls.object;
+        const anc = appState.gizmoAnchor;
+        const clampR = (v) => Math.max(-2.4, Math.min(2.4, Number(v.toFixed(3))));
+        const drx = bone.rotation.x - anc.baseRot.x;
+        const dry = bone.rotation.y - anc.baseRot.y;
+        const drz = bone.rotation.z - anc.baseRot.z;
+        if (!appState.recipe.jointOverrides) appState.recipe.jointOverrides = {};
+        appState.recipe.jointOverrides[anc.boneName] = {
+          rx: clampR(anc.baseOv.rx + drx),
+          ry: clampR(anc.baseOv.ry + dry),
+          rz: clampR(anc.baseOv.rz + drz)
+        };
+        markDirty(true);
+        const now = performance.now();
+        if (now - jointAsciiThrottle > 120) {
+          jointAsciiThrottle = now;
+          updatePoseAndAscii(true);
+        }
+        return;
+      }
+      if (appState.selectedForgeSlot && transformControls.object && appState.gizmoAnchor?.kind === 'slot') {
+        const slot = appState.selectedForgeSlot;
+        const obj = transformControls.object;
+        const anc = appState.gizmoAnchor;
+        if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+        const curTw = appState.recipe.partTweaks[slot] || {};
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v.toFixed(3))));
+        if (transformControls.getMode() === 'translate') {
+          const dx = obj.position.x - anc.basePos.x;
+          const dy = obj.position.y - anc.basePos.y;
+          const dz = obj.position.z - anc.basePos.z;
+          appState.recipe.partTweaks[slot] = {
+            ...curTw,
+            offsetX: clamp(anc.baseOffsetX + dx, -0.75, 0.75),
+            offsetY: clamp(anc.baseOffsetY + dy, -0.75, 0.75),
+            offsetZ: clamp(anc.baseOffsetZ + dz, -0.75, 0.75)
+          };
+        } else if (transformControls.getMode() === 'scale') {
+          const rx = anc.baseScale.x ? (obj.scale.x / anc.baseScale.x) : 1;
+          const ry = anc.baseScale.y ? (obj.scale.y / anc.baseScale.y) : 1;
+          const rz = anc.baseScale.z ? (obj.scale.z / anc.baseScale.z) : 1;
+          const sx = clamp(anc.baseScaleX * rx, 0.35, 2.25);
+          const sy = clamp(anc.baseScaleY * ry, 0.35, 2.25);
+          const sz = clamp(anc.baseScaleZ * rz, 0.35, 2.25);
+          appState.recipe.partTweaks[slot] = {
+            ...curTw,
+            scale: clamp((sx + sy + sz) / 3, 0.35, 2.25),
+            scaleX: sx, scaleY: sy, scaleZ: sz
+          };
+        }
+        markDirty(true);
+      }
+    });
+
+    function autoFrameCameraForTab(tabId) {
+      if (!appState.autoFrame || appState.activeD2Item || !appState.rig) return;
+      const isHeadFocus = tabId === 'head' || tabId === 'hair' || tabId === 'headgear' || tabId === 'collar';
+      const isWeaponFocus = tabId === 'weaponR' || tabId === 'weaponL' || tabId === 'arms' || tabId === 'shoulders';
+      const isCreature = appState.rig.isQuadruped || appState.rig.rigKind === 'arachnid_spider' || appState.rig.rigKind === 'ground_insect' || appState.rig.rigKind === 'flying_insect';
+      if (isCreature) {
+        controls.target.set(0, 0.72, 0);
+        camera.position.set(1.65, 1.48, 3.65);
+        controls.update();
+        requestRender();
+        return;
+      }
+      if (isHeadFocus) {
+        controls.target.set(0, 1.56, 0);
+        camera.position.set(0.32, 1.72, 2.38);
+      } else if (isWeaponFocus) {
+        controls.target.set(0, 1.18, 0);
+        camera.position.set(1.15, 1.45, 3.65);
+      } else {
+        controls.target.set(0, 1.12, 0);
+        camera.position.set(0.0, 1.58, 4.65);
+      }
+      controls.update();
+      requestRender();
+    }
+
+    function selectForgeSlot(slot, obj) {
+      if (appState.activeD2Item) return;
+      appState.selectedBoneName = null;
+      appState.selectedForgeSlot = slot;
+      appState.activeTab = slot;
+      renderIconRail();
+      renderEditorPane();
+
+      const targetGroup = obj || findPrimarySlotGroup(slot);
+      if (targetGroup && slot !== 'companions') {
+        attachGizmoToSlotGroup(slot, targetGroup);
+        showToast('Selected ' + slot.toUpperCase() + ' · Color Wheel active · [G] Move · [S] Resize · [Esc] Detach');
+      } else {
+        transformControls.detach();
+        document.getElementById('btnGizmoTranslate')?.classList.remove('active');
+        document.getElementById('btnGizmoScale')?.classList.remove('active');
+        document.getElementById('btnGizmoRotate')?.classList.remove('active');
+        syncQuickColorBar();
+        showToast('Selected ' + slot.toUpperCase() + ' · Use Color Wheel below or in Inspector!');
+      }
+    }
+
+    renderer.domElement.addEventListener('wheel', (ev) => {
+      if (appState.selectedForgeSlot && transformControls.object && (transformControls.getMode() === 'scale' || ev.shiftKey)) {
+        ev.preventDefault();
+        const slot = appState.selectedForgeSlot;
+        if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+        const curTw = appState.recipe.partTweaks[slot] || {};
+        const delta = ev.deltaY < 0 ? 0.06 : -0.06;
+        const newScale = Math.max(0.35, Math.min(2.25, Number(((curTw.scale || 1.0) + delta).toFixed(2))));
+        appState.recipe.partTweaks[slot] = { ...curTw, scale: newScale, scaleX: newScale, scaleY: newScale, scaleZ: newScale };
+        markDirty(true);
+        rebuildRig();
+        renderEditorPane();
+        showToast(slot.toUpperCase() + ' scale: ' + newScale.toFixed(2) + '×');
+      }
+    }, { passive: false });
+
     const rigMount = new THREE.Group();
     scene.add(rigMount);
 
     let camLerpTarget = null;
     function getCamPresetsForRig() {
+      const isItem = Boolean(appState.rig?.isD2ItemShowcase);
       const isQuad = Boolean(appState.rig?.isQuadruped);
-      const tgtY = isQuad ? 0.78 : 1.14;
-      const dist = isQuad ? 4.25 : 4.75;
+      const tgtY = isItem ? 1.05 : (isQuad ? 0.78 : 1.14);
+      const dist = isItem ? 2.85 : (isQuad ? 4.25 : 4.75);
       return {
-        front:        { pos: new THREE.Vector3(0.0, tgtY + 0.46, dist), tgt: new THREE.Vector3(0, tgtY, 0) },
-        threeQuarter: { pos: new THREE.Vector3(dist * 0.58, tgtY + 0.62, dist * 0.78), tgt: new THREE.Vector3(0, tgtY, 0) },
-        side:         { pos: new THREE.Vector3(dist * 0.96, tgtY + 0.36, 0.05), tgt: new THREE.Vector3(0, tgtY, 0) },
-        rear:         { pos: new THREE.Vector3(0.0, tgtY + 0.50, -dist), tgt: new THREE.Vector3(0, tgtY, 0) }
+        front:        { pos: new THREE.Vector3(0.0, tgtY + (isItem ? 0.28 : 0.46), dist), tgt: new THREE.Vector3(0, tgtY, 0) },
+        threeQuarter: { pos: new THREE.Vector3(dist * 0.58, tgtY + 0.48, dist * 0.78), tgt: new THREE.Vector3(0, tgtY, 0) },
+        side:         { pos: new THREE.Vector3(dist * 0.96, tgtY + 0.30, 0.05), tgt: new THREE.Vector3(0, tgtY, 0) },
+        rear:         { pos: new THREE.Vector3(0.0, tgtY + 0.36, -dist), tgt: new THREE.Vector3(0, tgtY, 0) }
       };
     }
 
@@ -1877,21 +2662,21 @@
     };
 
     const JOINT_PIN_SPECS = [
-      { id: 'head',   label: 'Head',     boneKeys: ['headPivot', 'head'],          sliders: ['headPitch', 'headYaw', 'headRoll'], offset: [0, 0.14, 0] },
-      { id: 'jaw',    label: 'Jaw',      boneKeys: ['jawPivot'],                   sliders: ['jawOpen'], offset: [0.06, -0.02, 0] },
-      { id: 'neck',   label: 'Neck',     boneKeys: ['neckPivot', 'neck'],          sliders: ['neckPitch'], offset: [0, 0.03, 0] },
-      { id: 'chest',  label: 'Chest',    boneKeys: ['chestPivot', 'chest'],        sliders: ['chestPitch', 'spineYaw', 'shoulderSpread'], offset: [0, 0.08, 0] },
-      { id: 'spine',  label: 'Spine',    boneKeys: ['pelvisPivot', 'spine'],       sliders: ['spinePitch', 'spineYaw', 'floatHeight'], offset: [0, 0.04, 0] },
-      { id: 'tail',   label: 'Tail',     boneKeys: ['tailBase', 'skirt_back'],     sliders: ['tailLift'], offset: [0, 0.02, 0] },
-      { id: 'armR',   label: 'R Shldr',  boneKeys: ['shoulderFR', 'upper_arm_R'],  sliders: ['armRFwd', 'shoulderSpread'], offset: [0, 0, 0] },
-      { id: 'elbowR', label: 'R Elbow',  boneKeys: ['elbowFR', 'forearm_R'],       sliders: ['elbowRBend'], offset: [0, 0, 0] },
-      { id: 'armL',   label: 'L Shldr',  boneKeys: ['shoulderFL', 'upper_arm_L'],  sliders: ['armLFwd', 'shoulderSpread'], offset: [0, 0, 0] },
-      { id: 'elbowL', label: 'L Elbow',  boneKeys: ['elbowFL', 'forearm_L'],       sliders: ['elbowLBend'], offset: [0, 0, 0] },
-      { id: 'thighR', label: 'R Hip',    boneKeys: ['hipHR', 'thigh_R'],           sliders: ['thighRFwd', 'hipSpread'], offset: [0, 0, 0] },
-      { id: 'kneeR',  label: 'R Knee',   boneKeys: ['hockHR', 'calf_R'],           sliders: ['kneeRBend'], offset: [0, 0, 0] },
-      { id: 'thighL', label: 'L Hip',    boneKeys: ['hipHL', 'thigh_L'],           sliders: ['thighLFwd', 'hipSpread'], offset: [0, 0, 0] },
-      { id: 'kneeL',  label: 'L Knee',   boneKeys: ['hockHL', 'calf_L'],           sliders: ['kneeLBend'], offset: [0, 0, 0] },
-      { id: 'float',  label: 'Float',    boneKeys: ['pelvisPivot', 'pelvis'],      sliders: ['floatHeight', 'hipSpread'], offset: [0, -0.06, 0], uiOnlyPin: false }
+      { id: 'head',   label: 'Head',     boneKeys: ['headPivot', 'head'],                                  sliders: ['headPitch', 'headYaw', 'headRoll'], offset: [0, 0.14, 0] },
+      { id: 'jaw',    label: 'Jaw',      boneKeys: ['jawPivot', 'mandible_R', 'fang_R'],                   sliders: ['jawOpen'], offset: [0.06, -0.02, 0] },
+      { id: 'neck',   label: 'Neck',     boneKeys: ['neckPivot', 'neck'],                                  sliders: ['neckPitch'], offset: [0, 0.03, 0] },
+      { id: 'chest',  label: 'Chest',    boneKeys: ['chestPivot', 'thoraxPivot', 'cephaloPivot', 'chest'], sliders: ['chestPitch', 'spineYaw', 'shoulderSpread'], offset: [0, 0.08, 0] },
+      { id: 'spine',  label: 'Spine',    boneKeys: ['pelvisPivot', 'spine', 'bodyRoot'],                   sliders: ['spinePitch', 'spineYaw', 'floatHeight'], offset: [0, 0.04, 0] },
+      { id: 'tail',   label: 'Tail',     boneKeys: ['tailBase', 'abdomenBase', 'skirt_back'],              sliders: ['tailLift'], offset: [0, 0.02, 0] },
+      { id: 'armR',   label: 'R Shldr',  boneKeys: ['shoulderFR', 'elytra_R', 'spCoxa1_R', 'upper_arm_R'], sliders: ['armRFwd', 'shoulderSpread'], offset: [0, 0, 0] },
+      { id: 'elbowR', label: 'R Elbow',  boneKeys: ['elbowFR', 'hindwing_R', 'gxCoxa1_R', 'forearm_R'],    sliders: ['elbowRBend'], offset: [0, 0, 0] },
+      { id: 'armL',   label: 'L Shldr',  boneKeys: ['shoulderFL', 'elytra_L', 'spCoxa1_L', 'upper_arm_L'], sliders: ['armLFwd', 'shoulderSpread'], offset: [0, 0, 0] },
+      { id: 'elbowL', label: 'L Elbow',  boneKeys: ['elbowFL', 'hindwing_L', 'gxCoxa1_L', 'forearm_L'],    sliders: ['elbowLBend'], offset: [0, 0, 0] },
+      { id: 'thighR', label: 'R Hip',    boneKeys: ['hipHR', 'spCoxa4_R', 'gxCoxa3_R', 'thigh_R'],         sliders: ['thighRFwd', 'hipSpread'], offset: [0, 0, 0] },
+      { id: 'kneeR',  label: 'R Knee',   boneKeys: ['hockHR', 'calf_R'],                                   sliders: ['kneeRBend'], offset: [0, 0, 0] },
+      { id: 'thighL', label: 'L Hip',    boneKeys: ['hipHL', 'spCoxa4_L', 'gxCoxa3_L', 'thigh_L'],         sliders: ['thighLFwd', 'hipSpread'], offset: [0, 0, 0] },
+      { id: 'kneeL',  label: 'L Knee',   boneKeys: ['hockHL', 'calf_L'],                                   sliders: ['kneeLBend'], offset: [0, 0, 0] },
+      { id: 'float',  label: 'Float',    boneKeys: ['pelvisPivot', 'pelvis', 'bodyRoot'],                  sliders: ['floatHeight', 'hipSpread'], offset: [0, -0.06, 0], uiOnlyPin: false }
     ];
 
     function buildSocketMarkers(rig) {
@@ -1906,8 +2691,9 @@
     }
 
     function setSocketMarkersVisible(visible) {
-      if (!appState.rig) return;
+      if (!appState.rig || !appState.rig.sockets) return;
       for (const obj of Object.values(appState.rig.sockets)) {
+        if (!Array.isArray(obj?.children)) continue;
         obj.children.forEach((ch) => {
           if (ch.name?.startsWith('marker_') && !ch.userData?.isJointPin) ch.visible = visible;
         });
@@ -1968,7 +2754,7 @@
       if (!pointerDownXY || e.button !== 0) return;
       const dist = Math.hypot(e.clientX - pointerDownXY.x, e.clientY - pointerDownXY.y);
       pointerDownXY = null;
-      if (dist >= 5 || !appState.showJointPins || !appState.jointPinMeshes?.length) return;
+      if (dist >= 5 || transformControls.dragging || appState.activeD2Item) return;
       const rect = renderer.domElement.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const ndc = new THREE.Vector2(
@@ -1976,12 +2762,14 @@
         -((e.clientY - rect.top) / rect.height) * 2 + 1
       );
       jointRaycaster.setFromCamera(ndc, camera);
-      const hits = jointRaycaster.intersectObjects(appState.jointPinMeshes, false);
-      if (hits.length) {
-        const jointKey = hits[0].object.userData?.jointKey;
+      const pinHits = (appState.showJointPins && appState.jointPinMeshes?.length)
+        ? jointRaycaster.intersectObjects(appState.jointPinMeshes, false)
+        : [];
+      if (pinHits.length) {
+        const jointKey = pinHits[0].object.userData?.jointKey;
         if (jointKey) {
           appState.selectedJoint = jointKey;
-          refreshJointPinColors();
+          attachGizmoToJoint(jointKey);
           if (appState.activeTab !== 'body') {
             appState.activeTab = 'body';
             renderIconRail();
@@ -1989,25 +2777,139 @@
           renderEditorPane();
           requestRender();
         }
+      } else if (appState.rig?.rootGroup) {
+        const slotHits = jointRaycaster.intersectObjects(appState.rig.rootGroup.children, true);
+        for (const hit of slotHits) {
+          if (hit.object.name?.startsWith('marker_')) continue;
+          let cur = hit.object;
+          let bestGroup = null;
+          let bestSlot = null;
+          while (cur && cur !== appState.rig.rootGroup) {
+            if (cur.userData?.forgeSlot) {
+              bestSlot = cur.userData.forgeSlot;
+              if (cur.isGroup) bestGroup = cur;
+            }
+            cur = cur.parent;
+          }
+          // Skip non-companion dynamic FX (like floor pedestal ring), but ALLOW clicking Companions (e.g., Lina's orbiting flame dragons)!
+          if (hit.object.userData?.isDynamicFx && bestSlot !== 'companions') continue;
+          if (bestSlot) {
+            selectForgeSlot(bestSlot, bestGroup || findPrimarySlotGroup(bestSlot));
+            return;
+          }
+        }
       }
     });
 
+    function buildD2ItemShowcaseRig(item, previewMode = 'item') {
+      const baseProf = getItemColorProfile(item);
+      const prof = {
+        ...baseProf,
+        primary: item.customPrimaryHex || baseProf.primary,
+        hi: item.customHiHex || baseProf.hi
+      };
+      const rootGroup = new THREE.Group();
+      rootGroup.name = `D2_SHOWCASE_${item.id}`;
+      let meshGroup;
+      if (previewMode === 'projectile') {
+        meshGroup = buildWeaponProjectile3DGroup(item.type, prof);
+        meshGroup.scale.setScalar(1.35);
+      } else if (previewMode === 'spell') {
+        const spellKey = getSpellSpriteKeyForItem(item);
+        meshGroup = buildSpecialSpell3DGroup(spellKey, prof);
+        meshGroup.scale.setScalar(1.35);
+      } else {
+        meshGroup = buildItem3DGroup(item.type, prof, item);
+        meshGroup.scale.setScalar(1.05);
+        meshGroup.rotation.z = (item.type === 'Shield' || item.type === 'Charm') ? 0.0 : -0.28;
+      }
+      meshGroup.position.set(0, 1.15, 0);
+      rootGroup.add(meshGroup);
+      // Glowing rarity pedestal ring beneath floating 3D item
+      const pedRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.46, 0.025, 8, 28),
+        new THREE.MeshBasicMaterial({ color: prof.rarityAccent })
+      );
+      pedRing.rotation.x = Math.PI * 0.5;
+      pedRing.position.set(0, 0.16, 0);
+      pedRing.userData.isDynamicFx = true;
+      rootGroup.add(pedRing);
+
+      return {
+        rootGroup,
+        bones: { root: rootGroup, pelvis: rootGroup, chest: meshGroup },
+        sockets: { GROUND_ANCHOR: pedRing, CHEST: meshGroup },
+        archetype: { label: `${item.rarity} ${item.type}`, camSpec: { target: [0, 1.05, 0], halfHeight: 1.18, elevationDeg: 14 } },
+        camSpec: { target: [0, 1.05, 0], halfHeight: 1.18, elevationDeg: 14 },
+        materials: { accentHex: prof.rarityAccent, glowHex: prof.primary },
+        isQuadruped: false,
+        isD2ItemShowcase: true
+      };
+    }
+
     function rebuildRig(autoFrameIfArchetypeChanged = false) {
+      transformControls.detach();
       const prevQuad = Boolean(appState.rig?.isQuadruped);
       if (appState.rig) {
         rigMount.remove(appState.rig.rootGroup);
-        disposeRigResources(appState.rig);
+        if (!appState.rig.isD2ItemShowcase) {
+          disposeRigResources(appState.rig);
+        }
+      }
+      if (appState.activeD2Item) {
+        const rig = buildD2ItemShowcaseRig(appState.activeD2Item, appState.activeD2PreviewMode);
+        applyViewportMaterials(rig);
+        rigMount.add(rig.rootGroup);
+        appState.rig = rig;
+        appState.jointPinMeshes = [];
+        appState.stripCacheKey = '';
+        floorRing.material.color.set(rig.materials.accentHex || '#eab308');
+        const p = getCamPresetsForRig().threeQuarter;
+        camera.position.copy(p.pos);
+        controls.target.copy(p.tgt);
+        controls.update();
+        camLerpTarget = null;
+        updatePoseAndAscii(true);
+        renderer.render(scene, camera);
+        return;
       }
       const attachments = appState.glbAttachment
         ? [{ ...appState.glbAttachment, boneName: appState.glbBone, scale: appState.glbScale, offsetY: appState.glbOffsetY }]
         : [];
       const rig = buildCharacterRigFromRecipe(appState.recipe, attachments);
+      ensureAnatomicalUnderlay(rig, appState.recipe, rig.materials);
+      if (Object.keys(appState.weaponSubOverrides || {}).length > 0) {
+        for (const [role, val] of Object.entries(appState.weaponSubOverrides)) {
+          try { swapWeaponSubComponent(rig, 'weaponR', role, val, rig.materials); } catch (_) {}
+        }
+      }
+      if (appState.crystalModifier?.enabled) {
+        applyCrystalShellModifier(rig, appState.crystalModifier);
+      }
+      attachSkeletonMirrors(rig);
       applyViewportMaterials(rig);
       buildSocketMarkers(rig);
       setSocketMarkersVisible(appState.showSockets);
       buildJointPins(rig);
       setJointPinsVisible(appState.showJointPins);
       rigMount.add(rig.rootGroup);
+      if (appState.skeletonHelperObj) {
+        scene.remove(appState.skeletonHelperObj);
+        appState.skeletonHelperObj.dispose?.();
+        appState.skeletonHelperObj = null;
+      }
+      if (appState.showSkeletonHelper && rig.threeBones?.root) {
+        const helper = new THREE.SkeletonHelper(rig.threeBones.root);
+        helper.material.linewidth = 2;
+        scene.add(helper);
+        appState.skeletonHelperObj = helper;
+      }
+      if (appState.timelinePlayer) {
+        appState.timelinePlayer.dispose();
+        appState.timelinePlayer = null;
+      }
+      appState.timelinePlayer = new ForgeTimelinePlayer(rig);
+      for (const c of DEFAULT_7_ATTACK_BOSS_CLIPS) appState.timelinePlayer.registerClip(c);
       appState.rig = rig;
       appState.stripCacheKey = '';
 
@@ -2024,6 +2926,10 @@
       }
 
       floorRing.material.color.set(rig.materials.accentHex || '#38bdf8');
+      if (appState.selectedForgeSlot) {
+        const rebuiltGrp = findPrimarySlotGroup(appState.selectedForgeSlot);
+        if (rebuiltGrp) attachGizmoToSlotGroup(appState.selectedForgeSlot, rebuiltGrp);
+      }
       updatePoseAndAscii(true);
     }
 
@@ -2044,12 +2950,15 @@
         appState.recipe.parts.hair === 'lina_living_flame' ||
         appState.recipe.parts.hair === 'canon_lina_hair'
       ) ? 0.55 : 0.0;
-      const { packed, bounds } = rasterizeRigToAscii128(rig.rootGroup, orthoCam, {
-        cols: COLS,
-        rows: ROWS,
-        flamePhase: appState.animPhase * 6.0,
-        fireBounce
-      });
+      const useSkinnedRaster = !rig.isD2ItemShowcase && (appState.timelineTimeSec > 0 || appState.crystalModifier?.enabled || Object.keys(appState.weaponSubOverrides || {}).length > 0);
+      const { packed, bounds } = useSkinnedRaster
+        ? rasterizeSkinnedRigToAscii128(rig.rootGroup, orthoCam, { rig, cols: COLS, rows: ROWS, flamePhase: appState.animPhase * 6.0, fireBounce })
+        : rasterizeRigToAscii128(rig.rootGroup, orthoCam, {
+            cols: COLS,
+            rows: ROWS,
+            flamePhase: appState.animPhase * 6.0,
+            fireBounce
+          });
       const sockets = sampleRigSockets(rig, orthoCam, { cols: COLS, rows: ROWS });
 
       if (rig.dynamicFxGroup) rig.dynamicFxGroup.visible = appState.fxOn && prevDynVis;
@@ -2057,6 +2966,13 @@
       setJointPinsVisible(appState.showJointPins);
 
       const styled = applyAsciiStyleToPacked(packed, appState.recipe.asciiStyle);
+      if (!appState.baselineAsciiPacked) appState.baselineAsciiPacked = packed;
+      const diffGateLbl = document.getElementById('lblVisualDiffGate');
+      if (diffGateLbl && appState.baselineAsciiPacked) {
+        const diff = comparePackedAsciiFrames(appState.baselineAsciiPacked, packed);
+        diffGateLbl.textContent = diff.changedCells === 0 ? 'Diff: baseline (0 cells)' : `Diff: ${diff.changedCells} cells (${diff.silhouetteDeltaPct}%)`;
+        diffGateLbl.style.color = diff.changedCells > 0 ? '#34d399' : 'var(--text-muted)';
+      }
       return { packed, styled, bounds, sockets };
     }
 
@@ -2064,10 +2980,16 @@
       const rig = appState.rig;
       if (!rig) return;
 
-      applyForgePose(rig, appState.poseId, appState.animPhase);
-      if (rig.dynamicFxGroup) {
-        rig.dynamicFxGroup.visible = appState.fxOn;
-        if (appState.fxOn) updateRigDynamicFx3D(rig, appState.fxTimeSec);
+      if (!rig.isD2ItemShowcase) {
+        if (appState.timelineTimeSec > 0 && appState.timelinePlayer) {
+          appState.timelinePlayer.seek(appState.timelineClipId, appState.timelineTimeSec);
+        } else {
+          applyForgePose(rig, appState.poseId, appState.animPhase);
+        }
+        if (rig.dynamicFxGroup) {
+          rig.dynamicFxGroup.visible = appState.fxOn;
+          if (appState.fxOn) updateRigDynamicFx3D(rig, appState.fxTimeSec);
+        }
       }
 
       if (forceReraster || !appState.latestPacked) {
@@ -2119,9 +3041,12 @@
     // Pro 2D Canvas ASCII Arena Renderer (Full-Pane + 2-Pass FX + 8-Dir Strip)
     // -------------------------------------------------------------------------
     function buildFxSpecForCurrentRecipe() {
+      const compTw = appState.recipe.partTweaks?.companions || {};
       return {
         companions: appState.recipe.parts?.companions || 'none',
         companionEnergyType: appState.recipe.energyTether?.energyType || 'match_glow',
+        companionTintHex: compTw.tintHex || null,
+        companionAccentHex: compTw.accentHex || null,
         energyTether: appState.recipe.energyTether || DEFAULT_ENERGY_TETHER,
         bodyOverlayFx: appState.recipe.bodyOverlayFx || DEFAULT_BODY_OVERLAY,
         glowHex: appState.rig?.materials?.glowHex || '#38bdf8'
@@ -2191,12 +3116,12 @@
         ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.restore();
-      } else if (appState.fxOn && !appState.silhouetteOn) {
+      } else if (appState.fxOn && !appState.silhouetteOn && !appState.activeD2Item) {
         drawModularAmbientFloorGlow2D(ctx, fxSpec, geom, appState.fxTimeSec, { glowOn: appState.glowOn });
       } else {
         ctx.save();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = appState.activeD2Item ? (appState.rig?.materials?.accentHex || '#38bdf8') : 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = appState.activeD2Item ? 1.5 : 1.1;
         ctx.beginPath();
         ctx.ellipse(gx, gy, Math.max(24, bodyW * 0.32), Math.max(8, bodyW * 0.10), 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -2204,7 +3129,7 @@
       }
 
       // Layer 5: REAR FX Pass (Behind ASCII Sprite — Lina's Rear Dragon Coils, Rear Body Overlay)
-      if (appState.fxOn && !appState.silhouetteOn) {
+      if (appState.fxOn && !appState.silhouetteOn && !appState.activeD2Item) {
         drawModularCharacterFx2D(ctx, fxSpec, geom, 'REAR', appState.fxTimeSec, { glowOn: appState.glowOn });
       }
 
@@ -2233,7 +3158,7 @@
       ctx.restore();
 
       // Layer 7: FRONT FX Pass (In Front of ASCII Sprite — Dragon Heads, Energy Tethers, Surface Overlays)
-      if (appState.fxOn && !appState.silhouetteOn) {
+      if (appState.fxOn && !appState.silhouetteOn && !appState.activeD2Item) {
         drawModularCharacterFx2D(ctx, fxSpec, geom, 'FRONT', appState.fxTimeSec, { glowOn: appState.glowOn });
       }
 
@@ -2824,8 +3749,14 @@
         btn.addEventListener('click', () => {
           appState.activeTab = btn.dataset.rail;
           appState.slotSearch = '';
+          if (MODULAR_SLOT_ORDER.includes(appState.activeTab)) {
+            appState.selectedForgeSlot = appState.activeTab;
+            appState.selectedBoneName = null;
+          }
           renderIconRail();
           renderEditorPane();
+          syncQuickColorBar();
+          autoFrameCameraForTab(appState.activeTab);
         });
       });
     }
@@ -2903,14 +3834,22 @@
           ...localOnly.map((r) => ({ ...r, _source: 'Browser', _hasPack: false }))
         ];
 
+
+        const allHeroes = HERO_AVATAR_RECIPES.map((h) => normalizeModularRecipe(h));
         const allBosses = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass === 'BOSS');
-        const allMobs = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass !== 'BOSS');
+        const allMobs = [
+          ...MOB_ROSTER_RECIPES.map((m) => normalizeModularRecipe(m)),
+          ...DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass !== 'BOSS' && !MOB_ROSTER_RECIPES.some((m) => m.id === r.id))
+        ];
         const q = (appState.rosterSearch || '').trim().toLowerCase();
         const fMode = appState.rosterFilter || 'all';
         const isCreatureArchId = (id) => id === 'flying_insect' || id === 'arachnid_spider' || id === 'ground_insect';
         const matchItem = (r) => {
           const isQuad = r.archetype === 'quadruped_beast';
           const isCreat = isCreatureArchId(r.archetype);
+          if (fMode === 'heroes' && r.entityClass !== 'HERO') return false;
+          if (fMode === 'mobs' && r.entityClass !== 'MOB') return false;
+          if (fMode === 'items') return false;
           if (fMode === 'biped' && (isQuad || isCreat)) return false;
           if (fMode === 'quadruped' && !isQuad) return false;
           if (fMode === 'creature' && !isCreat) return false;
@@ -2921,16 +3860,25 @@
             || (meta?.sourceLabel || '').toLowerCase().includes(q)
             || (ARCHETYPES[r.archetype]?.label || '').toLowerCase().includes(q);
         };
+        const heroes = allHeroes.filter(matchItem);
         const bosses = allBosses.filter(matchItem);
         const mobs = allMobs.filter(matchItem);
 
-        subEl.textContent = `${customAll.length} saved · ${allBosses.length} KIZUNA bosses · ${allMobs.length} mobs`;
+        const filteredD2Items = MASTER_233_ITEMS_CATALOG.filter((it) => filterLootItem(it, {
+          type: appState.d2ItemTypeFilter,
+          rarities: appState.d2ItemRarityFilter === 'ALL' ? null : [appState.d2ItemRarityFilter],
+          element: appState.d2ItemElementFilter,
+          affix: appState.d2ItemAffixFilter,
+          search: q
+        }));
+
+        subEl.textContent = `${allHeroes.length} heroes · ${allBosses.length} bosses · ${allMobs.length} mobs · ${MASTER_233_ITEMS_CATALOG.length} D2 items`;
         actionsEl.innerHTML = `<button class="cam-btn" id="btnRandHead" type="button">Randomize</button>`;
         document.getElementById('btnRandHead').addEventListener('click', randomizeCharacter);
 
         const renderCard = (r, isCustom) => {
           const pal = PALETTE_PRESETS[r.paletteId] || PALETTE_PRESETS.crimson_pyre;
-          const active = appState.recipe.id === r.id ? 'active' : '';
+          const active = (!appState.activeD2Item && appState.recipe.id === r.id) ? 'active' : '';
           const archLabel = r.archetype === 'quadruped_beast'
             ? 'Quadruped'
             : r.archetype === 'flying_insect'
@@ -2959,24 +3907,164 @@
           return `<div class="saved-row">${inner}<button class="btn-danger" data-del-id="${escHtml(r.id)}" data-del-name="${escHtml(r.name)}" type="button" title="Delete saved character">Del</button></div>`;
         };
 
+        const openForgeManualModal = () => {
+          let dlg = document.getElementById('forgeManualModal');
+          if (!dlg) {
+            dlg = document.createElement('div');
+            dlg.id = 'forgeManualModal';
+            dlg.setAttribute('role', 'dialog');
+            dlg.setAttribute('aria-modal', 'true');
+            dlg.setAttribute('aria-label', 'Kizuna Item Manual & 60 FPS Breakpoints');
+            dlg.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(3,7,18,0.82);display:flex;align-items:center;justify-content:center;padding:18px;';
+            document.body.appendChild(dlg);
+          }
+          const capsHtml = Object.values(HARD_CAPS).map((c) =>
+            `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.16);font-size:11px;"><strong>${escHtml(c.label)}</strong><span style="color:#fde047;">${escHtml(c.cap)} <span style="color:#94a3b8;font-weight:400;">— ${escHtml(c.note)}</span></span></div>`
+          ).join('');
+          const bpHtml = FRAME_BREAKPOINTS_60FPS.map((w) => `
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #1e293b;border-radius:6px;padding:8px;">
+              <div style="font-size:11px;font-weight:700;color:#38bdf8;margin-bottom:4px;">${escHtml(w.weaponType)} · ${escHtml(w.speedLabel)} (Base ${w.baseFrames}f)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;font-size:10px;font-family:var(--mono);">
+                ${w.breakpoints.slice(0, 8).map((bp) => `<span style="background:#0f172a;border:1px solid #334155;border-radius:3px;padding:2px 5px;color:#e2e8f0;">+${bp.fireRatePct}%→<strong style="color:#fde047;">${bp.frames}f</strong> (${bp.attacksPerSec}/s)</span>`).join('')}
+              </div>
+            </div>
+          `).join('');
+          dlg.innerHTML = `
+            <div style="background:#091020;border:1px solid #38bdf8;border-radius:10px;max-width:740px;width:100%;max-height:84vh;overflow-y:auto;padding:14px;color:#e2e8f0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px;">
+                <strong style="color:#38bdf8;font-size:13px;">📖 KIZUNA ITEM MANUAL — CAPS, BASE TYPES &amp; 60 FPS BREAKPOINTS</strong>
+                <button id="btnCloseForgeManual" class="btn-secondary" type="button">Close</button>
+              </div>
+              <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Reference table kept in the Manual/Options menu (never clutters live combat HUD). Affix counts: Magic 2 · Rare 3 · Unique 4 · Mythic 5 · Set 5.</div>
+              <div style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:4px;">HARD CAPS</div>
+              ${capsHtml}
+              <div style="font-size:11px;font-weight:700;color:#fbbf24;margin:10px 0 6px;">60 FPS FIRE-RATE FRAME BREAKPOINTS</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${bpHtml}</div>
+            </div>`;
+          dlg.style.display = 'flex';
+          document.getElementById('btnCloseForgeManual')?.addEventListener('click', () => { dlg.style.display = 'none'; });
+          dlg.onclick = (e) => { if (e.target === dlg) dlg.style.display = 'none'; };
+        };
+
+        const renderD2ShowcaseInspector = () => {
+          const it = appState.activeD2Item;
+          if (!it) return '';
+          const roll = appState.activeD2Roll || rollItemStats(it);
+          const prof = getItemColorProfile(it);
+          const fmtAffixRow = (af) => {
+            const band = af.presence ? '[Active]' : (af.fixed ? `[fixed +${af.value}${af.unit}]` : `[${af.min}–${af.max}${af.unit}]`);
+            const valStr = af.presence ? 'ON' : `+${af.value}${af.unit}${af.tierName ? ` (${af.tierName})` : ''}`;
+            const col = af.isMax ? '#fde047' : (af.isMin ? '#94a3b8' : prof.hi);
+            const star = af.isMax ? ' <span style="color:#fde047;">★MAX</span>' : '';
+            return `<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><span>${escHtml(af.name)}</span><span style="color:${col};font-family:var(--mono);">${escHtml(valStr)} <span style="color:var(--text-muted);font-size:10px;">${escHtml(band)}</span>${star}</span></div>`;
+          };
+          const prefixes = (roll.rolledAffixes || []).filter((a) => a.side === 'Prefix');
+          const suffixes = (roll.rolledAffixes || []).filter((a) => a.side === 'Suffix');
+          const baseDmgRow = roll.rolledBaseDmg
+            ? `<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0;"><span style="color:#94a3b8;">Base Damage (${escHtml(roll.rolledBaseDmg.speedLabel)})</span><span style="color:${roll.rolledBaseDmg.isMax ? '#fde047' : '#38bdf8'};font-family:var(--mono);">${roll.rolledBaseDmg.value} <span style="color:var(--text-muted);">[${roll.rolledBaseDmg.min}–${roll.rolledBaseDmg.max}]</span></span></div>`
+            : '';
+          const imp = roll.rolledImplicit;
+          const implicitRow = imp
+            ? `<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0;border-bottom:1px solid rgba(148,163,184,0.18);margin-bottom:4px;"><span style="color:#94a3b8;">Implicit · ${escHtml(imp.name)}</span><span style="color:${imp.isMax ? '#fde047' : '#7dd3fc'};font-family:var(--mono);">+${imp.value}${escHtml(imp.unit)} <span style="color:var(--text-muted);">${imp.fixed ? '[fixed]' : `[${imp.min}–${imp.max}${escHtml(imp.unit)}]`}</span></span></div>`
+            : '';
+          const setDef = it.set && SETS_DEFINITION[it.set] ? SETS_DEFINITION[it.set] : null;
+          return `
+            <div style="border:1px solid ${prof.rarityAccent};background:rgba(15,23,42,0.88);border-radius:8px;padding:10px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="color:${prof.titleHex};font-size:13px;">${escHtml(it.name)}</strong>
+                <span style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${prof.rarityAccent};color:${prof.titleHex};">${escHtml(it.rarity.toUpperCase())} (${(roll.rolledAffixes || []).length})</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin:3px 0 6px;">${escHtml(it.type)} · ${escHtml(it.slot || 'hand')} · ${escHtml((it.element || 'physical').toUpperCase())} · <span style="color:#facc15;">💰 ${roll.goldValue || 0}g</span> ${roll.isPerfect ? '· <strong style="color:#fde047;">★ PERFECT ★</strong>' : ''}</div>
+              <div style="display:flex;gap:4px;margin-bottom:8px;">
+                <button class="cam-btn ${appState.activeD2PreviewMode === 'item' ? 'active' : ''}" data-d2mode="item" type="button">3D Item</button>
+                <button class="cam-btn ${appState.activeD2PreviewMode === 'projectile' ? 'active' : ''}" data-d2mode="projectile" type="button">Weapon Proj</button>
+                ${it.specialSpell ? `<button class="cam-btn ${appState.activeD2PreviewMode === 'spell' ? 'active' : ''}" data-d2mode="spell" type="button">Special Spell</button>` : ''}
+              </div>
+              ${baseDmgRow}
+              ${implicitRow}
+              ${prefixes.length ? `<div style="font-size:9.5px;color:#fb923c;font-weight:700;letter-spacing:0.4px;margin-top:4px;">PREFIXES (${prefixes.length})</div>${prefixes.map(fmtAffixRow).join('')}` : ''}
+              ${suffixes.length ? `<div style="font-size:9.5px;color:#38bdf8;font-weight:700;letter-spacing:0.4px;margin-top:5px;">SUFFIXES (${suffixes.length})</div>${suffixes.map(fmtAffixRow).join('')}` : ''}
+              ${it.specialSpell ? `<div style="margin-top:6px;padding:6px;border-radius:5px;background:rgba(56,189,248,0.09);border:1px solid rgba(56,189,248,0.28);font-size:11px;"><strong style="color:#7dd3fc;">⚡ ${escHtml(it.specialSpell.name)}</strong> · ${escHtml(it.specialSpell.pattern || 'cast')} · ${escHtml(it.specialSpell.cooldown || '')}<div style="color:#cbd5e1;font-size:10px;margin-top:2px;">${escHtml(it.specialSpell.desc || '')}</div></div>` : ''}
+              ${setDef ? `<div style="margin-top:6px;padding:5px 6px;border-radius:5px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);font-size:10.5px;"><strong style="color:#4ade80;">SET: ${escHtml(setDef.name)}</strong><div>(2) ${escHtml(setDef.bonus2pc)}</div><div>(3) ${escHtml(setDef.bonus3pc)}</div></div>` : ''}
+              ${it.lore ? `<div style="margin-top:5px;font-size:10.5px;font-style:italic;color:#94a3b8;">"${escHtml(it.lore)}"</div>` : ''}
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                <button class="btn-primary" id="btnForgeEquipD2" type="button" style="flex:1;">Equip on Character</button>
+                <button class="btn-secondary" id="btnForgeRerollD2" type="button">Reroll [Min–Max]</button>
+                <button class="btn-secondary" id="btnForgeExitD2" type="button">Back to Rig</button>
+              </div>
+            </div>`;
+        };
+
+        const renderD2ItemCard = (it) => {
+          const prof = getItemColorProfile(it);
+          const active = appState.activeD2Item?.id === it.id ? 'active' : '';
+          return `
+            <button class="visual-card ${active}" data-d2-item-id="${escHtml(it.id)}" type="button" style="border-left:3px solid ${prof.rarityAccent};">
+              <div class="vc-title" style="color:${prof.titleHex};">${escHtml(it.name)}</div>
+              <div class="vc-meta"><span class="src">${escHtml(it.rarity)} (${(it.traits || []).length})</span> · ${escHtml(it.type)} · ${escHtml((it.element || 'physical').toUpperCase())}${it.specialSpell ? ` · ⚡ ${escHtml(it.specialSpell.name)}` : ''}</div>
+              <div class="vc-palette-strip">
+                <span style="background:${prof.rarityAccent}"></span>
+                <span style="background:${prof.primary}"></span>
+                <span style="background:${prof.hi}"></span>
+                <span style="background:${prof.shadow}"></span>
+              </div>
+            </button>`;
+        };
+
+        const itemTypesList = ['ALL', 'Sword', 'Dagger', 'Wand', 'Crossbow', 'Javelin', 'Staff', 'Spear', 'Shield', 'Charm'];
+        const elemList = ['ALL', 'physical', 'fire', 'ice', 'lightning', 'poison', 'void'];
+        const affixList = ['ALL', ...Object.keys(AFFIX_POOL_59).sort()];
+
         bodyEl.innerHTML = `
-          <input id="inpRosterSearch" type="text" placeholder="Search bosses, insect/spider rigs, or saved units..." value="${escHtml(appState.rosterSearch)}" />
+          ${renderD2ShowcaseInspector()}
+          <input id="inpRosterSearch" type="text" placeholder="Search heroes, bosses, mobs, or 233 D2 items..." value="${escHtml(appState.rosterSearch)}" />
           <div class="roster-filter-bar">
-            <button class="roster-filter-btn ${fMode === 'all' ? 'active' : ''}" data-rf="all" type="button">All (${allBosses.length + allMobs.length})</button>
+            <button class="roster-filter-btn ${fMode === 'all' ? 'active' : ''}" data-rf="all" type="button">All (${allHeroes.length + allBosses.length + allMobs.length})</button>
+            <button class="roster-filter-btn ${fMode === 'heroes' ? 'active' : ''}" data-rf="heroes" type="button">Heroes (${allHeroes.length})</button>
+            <button class="roster-filter-btn ${fMode === 'mobs' ? 'active' : ''}" data-rf="mobs" type="button">Mobs (${allMobs.length})</button>
+            <button class="roster-filter-btn ${fMode === 'items' ? 'active' : ''}" data-rf="items" type="button">D2 Items (${MASTER_233_ITEMS_CATALOG.length})</button>
             <button class="roster-filter-btn ${fMode === 'biped' ? 'active' : ''}" data-rf="biped" type="button">Biped</button>
-            <button class="roster-filter-btn ${fMode === 'quadruped' ? 'active' : ''}" data-rf="quadruped" type="button">Quad</button>
             <button class="roster-filter-btn ${fMode === 'creature' ? 'active' : ''}" data-rf="creature" type="button">Insect/Spider</button>
           </div>
-          ${customAll.length ? `
-            <div class="sub-heading"><span>My Saved Characters (${customAll.length})</span></div>
-            <div class="card-grid-1">${customAll.map((r) => renderCard(r, true)).join('')}</div>
-            <div class="divider"></div>` : ''}
-          <div class="sub-heading"><span>All ${allBosses.length} KIZUNA Roster Bosses${bosses.length !== allBosses.length ? ` (${bosses.length})` : ''}</span></div>
-          <div class="card-grid-1">${bosses.map((r) => renderCard(r, false)).join('') || '<div class="vc-desc">No matching bosses.</div>'}</div>
-          ${mobs.length ? `
-            <div class="divider"></div>
-            <div class="sub-heading"><span>Mob Starters (${mobs.length})</span></div>
-            <div class="card-grid-1">${mobs.map((r) => renderCard(r, false)).join('')}</div>` : ''}
+          ${fMode === 'items' ? `
+            <div style="display:flex;gap:4px;margin:6px 0;">
+              <button class="btn-secondary" id="btnForgeRollMagic" type="button" style="flex:1;font-size:10.5px;border-color:#3b82f6;color:#60a5fa;">🎲 Roll Magic (2)</button>
+              <button class="btn-secondary" id="btnForgeRollRare" type="button" style="flex:1;font-size:10.5px;border-color:#eab308;color:#fde047;">🎲 Roll Rare (3)</button>
+              <button class="btn-secondary" id="btnForgeOpenManual" type="button" style="font-size:10.5px;">📖 Manual</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 6px;">
+              <select id="selForgeD2Type" aria-label="D2 Item Type" style="font-size:11px;">
+                ${itemTypesList.map((t) => `<option value="${t}" ${appState.d2ItemTypeFilter === t ? 'selected' : ''}>Type: ${t}</option>`).join('')}
+              </select>
+              <select id="selForgeD2Rarity" aria-label="D2 Item Rarity" style="font-size:11px;">
+                ${['ALL', 'Mythic', 'Set', 'Unique'].map((r) => `<option value="${r}" ${appState.d2ItemRarityFilter === r ? 'selected' : ''}>Rarity: ${r}</option>`).join('')}
+              </select>
+              <select id="selForgeD2Elem" aria-label="D2 Item Element" style="font-size:11px;">
+                ${elemList.map((el) => `<option value="${el}" ${appState.d2ItemElementFilter === el ? 'selected' : ''}>Elem: ${el.toUpperCase()}</option>`).join('')}
+              </select>
+              <select id="selForgeD2Affix" aria-label="D2 Item Affix" style="font-size:11px;">
+                ${affixList.map((ak) => `<option value="${ak}" ${appState.d2ItemAffixFilter === ak ? 'selected' : ''}>Affix: ${ak === 'ALL' ? 'ALL (59)' : (AFFIX_POOL_59[ak]?.name || ak)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="sub-heading"><span>Diablo 2 Master Catalog (${filteredD2Items.length} / ${MASTER_233_ITEMS_CATALOG.length})</span></div>
+            <div class="card-grid-1">${filteredD2Items.map(renderD2ItemCard).join('') || '<div class="vc-desc">No matching D2 items.</div>'}</div>
+          ` : `
+            ${customAll.length ? `
+              <div class="sub-heading"><span>My Saved Characters (${customAll.length})</span></div>
+              <div class="card-grid-1">${customAll.map((r) => renderCard(r, true)).join('')}</div>
+              <div class="divider"></div>` : ''}
+            ${heroes.length ? `
+              <div class="sub-heading"><span>Player Hero Avatars (Male Sev &amp; Female SevF · ${heroes.length})</span></div>
+              <div class="card-grid-1">${heroes.map((r) => renderCard(r, false)).join('')}</div>
+              <div class="divider"></div>` : ''}
+            ${bosses.length ? `
+              <div class="sub-heading"><span>All ${allBosses.length} KIZUNA Roster Bosses${bosses.length !== allBosses.length ? ` (${bosses.length})` : ''}</span></div>
+              <div class="card-grid-1">${bosses.map((r) => renderCard(r, false)).join('')}</div>` : ''}
+            ${mobs.length ? `
+              <div class="divider"></div>
+              <div class="sub-heading"><span>Dungeon Mobs &amp; Boss Adds (${mobs.length})</span></div>
+              <div class="card-grid-1">${mobs.map((r) => renderCard(r, false)).join('')}</div>` : ''}
+          `}
         `;
 
         const rSearch = document.getElementById('inpRosterSearch');
@@ -2989,8 +4077,110 @@
         });
         bodyEl.querySelectorAll('[data-rf]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (btn.dataset.rf === 'items') {
+              appState.itemStudioSubTab = 'browse';
+              switchView('items');
+              return;
+            }
             appState.rosterFilter = btn.dataset.rf;
             renderEditorPane();
+          });
+        });
+        document.getElementById('selForgeD2Type')?.addEventListener('change', (e) => {
+          appState.d2ItemTypeFilter = e.target.value;
+          renderEditorPane();
+        });
+        document.getElementById('selForgeD2Rarity')?.addEventListener('change', (e) => {
+          appState.d2ItemRarityFilter = e.target.value;
+          renderEditorPane();
+        });
+        document.getElementById('selForgeD2Elem')?.addEventListener('change', (e) => {
+          appState.d2ItemElementFilter = e.target.value;
+          renderEditorPane();
+        });
+        document.getElementById('selForgeD2Affix')?.addEventListener('change', (e) => {
+          appState.d2ItemAffixFilter = e.target.value;
+          renderEditorPane();
+        });
+        document.getElementById('btnForgeRollMagic')?.addEventListener('click', () => {
+          const drop = rollRandomD2Item('Magic', {
+            type: appState.d2ItemTypeFilter !== 'ALL' ? appState.d2ItemTypeFilter : undefined,
+            element: appState.d2ItemElementFilter !== 'ALL' ? appState.d2ItemElementFilter : undefined
+          });
+          appState.activeD2Item = drop;
+          appState.activeD2Roll = drop;
+          appState.activeD2PreviewMode = 'item';
+          deselectForgeSlot(true);
+          rebuildRig(false);
+          renderEditorPane();
+          showToast(`Rolled Magic Drop: ${drop.name}`);
+        });
+        document.getElementById('btnForgeRollRare')?.addEventListener('click', () => {
+          const drop = rollRandomD2Item('Rare', {
+            type: appState.d2ItemTypeFilter !== 'ALL' ? appState.d2ItemTypeFilter : undefined,
+            element: appState.d2ItemElementFilter !== 'ALL' ? appState.d2ItemElementFilter : undefined
+          });
+          appState.activeD2Item = drop;
+          appState.activeD2Roll = drop;
+          appState.activeD2PreviewMode = 'item';
+          deselectForgeSlot(true);
+          rebuildRig(false);
+          renderEditorPane();
+          showToast(`Rolled Rare Drop: ${drop.name}`);
+        });
+        document.getElementById('btnForgeOpenManual')?.addEventListener('click', openForgeManualModal);
+
+        bodyEl.querySelectorAll('[data-d2mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.activeD2PreviewMode = btn.dataset.d2mode;
+            rebuildRig(false);
+            renderEditorPane();
+          });
+        });
+        document.getElementById('btnForgeRerollD2')?.addEventListener('click', () => {
+          if (!appState.activeD2Item) return;
+          appState.activeD2Roll = rollItemStats(appState.activeD2Item);
+          renderEditorPane();
+          showToast(`Rerolled "${appState.activeD2Item.name}"`);
+        });
+        document.getElementById('btnForgeExitD2')?.addEventListener('click', () => {
+          appState.activeD2Item = null;
+          rebuildRig(false);
+          renderEditorPane();
+        });
+        document.getElementById('btnForgeEquipD2')?.addEventListener('click', () => {
+          const it = appState.activeD2Item;
+          if (!it) return;
+          const mapping = getForgeWeaponMappingForItem(it);
+          pushUndoSnapshot();
+          appState.activeD2Item = null;
+          appState.recipe.parts[mapping.slot] = mapping.partId;
+          if (mapping.offhand) appState.recipe.parts[mapping.offhand.slot] = mapping.offhand.partId;
+          if (mapping.mainhand) appState.recipe.parts[mapping.mainhand.slot] = mapping.mainhand.partId;
+          if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+          appState.recipe.partTweaks[mapping.slot] = {
+            ...(appState.recipe.partTweaks[mapping.slot] || {}),
+            tintHex: mapping.tintHex,
+            accentHex: mapping.accentHex
+          };
+          markDirty(true);
+          rebuildRig(false);
+          renderIconRail();
+          renderEditorPane();
+          showToast(`Equipped "${it.name}" onto ${appState.recipe.name}`);
+        });
+
+        bodyEl.querySelectorAll('.visual-card[data-d2-item-id]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const it = MASTER_233_ITEMS_CATALOG.find((x) => x.id === card.dataset.d2ItemId);
+            if (!it) return;
+            appState.activeD2Item = it;
+            appState.activeD2Roll = rollItemStats(it);
+            appState.activeD2PreviewMode = 'item';
+            deselectForgeSlot(true);
+            rebuildRig(false);
+            renderEditorPane();
+            showToast(`Inspecting 3D + Dense-ASCII "${it.name}"`);
           });
         });
 
@@ -3000,11 +4190,15 @@
             const pool = [
               ...appState.projectCharacters.map((c) => normalizeModularRecipe(c.recipe || c)),
               ...getSavedRecipesLocal(),
+              ...allHeroes,
+              ...allMobs,
               ...DEFAULT_FORGE_RECIPES
             ];
             const found = pool.find((x) => x.id === id);
             if (!found) return;
             pushUndoSnapshot();
+            appState.activeD2Item = null;
+            deselectForgeSlot(true);
             appState.recipe = normalizeModularRecipe(structuredClone(found));
             markDirty(false);
             syncActiveCharBar();
@@ -3098,18 +4292,27 @@
           </div>
 
           <div class="sub-heading">
-            <span>Spore Skeleton &amp; Joint Pose</span>
-            <button class="cam-btn" id="btnResetJointPose" type="button">Reset Pose</button>
+            <span>3D Interactive Skeleton &amp; Joint Pose</span>
+            <div style="display:flex;gap:4px;">
+              <button class="cam-btn" id="btnAttachJointGizmo" type="button" title="Attach 3D rotate gizmo directly to this bone">Drag 3D [R]</button>
+              <button class="cam-btn" id="btnResetJointPose" type="button">Reset All</button>
+            </div>
           </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Click any golden 3D pin on the rig or a node below to drag-rotate that bone live in 3D &amp; 2D ASCII.</div>
           <div class="joint-graph" role="group" aria-label="Skeleton Joint Selector">
-            ${graphNodes.map((sp) => `
-              <button class="joint-node ${appState.selectedJoint === sp.id ? 'active' : ''} ${isJointEdited(sp) ? 'edited' : ''}" data-joint-node="${sp.id}" type="button" title="Select ${escHtml(sp.label)} joint">${escHtml(sp.label)}</button>
-            `).join('')}
+            ${graphNodes.map((sp) => {
+              const boneHit = sp.boneKeys.find((bk) => appState.recipe.jointOverrides?.[bk]);
+              const edited = isJointEdited(sp) || Boolean(boneHit);
+              return `<button class="joint-node ${appState.selectedJoint === sp.id ? 'active' : ''} ${edited ? 'edited' : ''}" data-joint-node="${sp.id}" type="button" title="Select &amp; drag ${escHtml(sp.label)} joint in 3D">${escHtml(sp.label)}</button>`;
+            }).join('')}
           </div>
           <div class="tune-box">
             <div class="tune-toggle" style="cursor:default;">
-              <span>Selected Joint · ${escHtml(activeSpec.label)}</span>
-              <button class="cam-btn" id="btnToggleAllJoints" type="button">${appState.showAllJoints ? 'Focused' : 'All 20'}</button>
+              <span>Selected Joint · ${escHtml(activeSpec.label)}${appState.selectedBoneName ? ` (${escHtml(appState.selectedBoneName)})` : ''}</span>
+              <div style="display:flex;gap:4px;">
+                <button class="cam-btn" id="btnResetSingleJoint" type="button" title="Reset this joint's 3D rotation">Reset Joint</button>
+                <button class="cam-btn" id="btnToggleAllJoints" type="button">${appState.showAllJoints ? 'Focused' : 'All 20'}</button>
+              </div>
             </div>
             <div class="tune-fields">
               ${(appState.showAllJoints ? allJointEntries : focusedSliders).map((js) => `
@@ -3192,10 +4395,26 @@
         bodyEl.querySelectorAll('[data-joint-node]').forEach((btn) => {
           btn.addEventListener('click', () => {
             appState.selectedJoint = btn.dataset.jointNode;
-            refreshJointPinColors();
+            attachGizmoToJoint(appState.selectedJoint);
             renderEditorPane();
-            requestRender();
           });
+        });
+        document.getElementById('btnAttachJointGizmo')?.addEventListener('click', () => {
+          attachGizmoToJoint(appState.selectedJoint || 'chest');
+        });
+        document.getElementById('btnResetSingleJoint')?.addEventListener('click', () => {
+          pushUndoSnapshot();
+          const resolved = resolveBoneForJoint(appState.selectedJoint);
+          if (resolved && appState.recipe.jointOverrides) {
+            delete appState.recipe.jointOverrides[resolved.boneName];
+          }
+          if (activeSpec?.sliders && appState.recipe.jointPose) {
+            for (const sk of activeSpec.sliders) appState.recipe.jointPose[sk] = DEFAULT_JOINT_POSE[sk] ?? 0;
+          }
+          rebuildRig();
+          if (resolved) attachGizmoToJoint(appState.selectedJoint);
+          renderEditorPane();
+          showToast(`Reset ${activeSpec.label} joint`);
         });
         document.getElementById('btnToggleAllJoints')?.addEventListener('click', () => {
           appState.showAllJoints = !appState.showAllJoints;
@@ -3204,9 +4423,11 @@
         document.getElementById('btnResetJointPose')?.addEventListener('click', () => {
           pushUndoSnapshot();
           appState.recipe.jointPose = { ...DEFAULT_JOINT_POSE };
+          appState.recipe.jointOverrides = {};
+          deselectForgeSlot(true);
           rebuildRig();
           renderEditorPane();
-          showToast('Reset joint pose sliders');
+          showToast('Reset all skeleton joint poses & 3D rotations');
         });
         bodyEl.querySelectorAll('[data-joint-key]').forEach((rng) => {
           rng.addEventListener('change', () => pushUndoSnapshot());
@@ -3472,6 +4693,37 @@
             <label class="color-item">Hair<input type="color" data-col="hair" value="${ov.hair || curPal.hair}" /></label>
             <label class="color-item">Glow / Fire<input type="color" data-col="glow" value="${ov.glow || curPal.glow}" /></label>
           </div>
+          <div class="divider"></div>
+          <div class="sub-heading">
+            <span>Per-Part &amp; Companion Color Matrix</span>
+            <button class="cam-btn" id="btnResetAllPartColors" type="button">Reset Parts</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Swap the color of ANY single part or companion (e.g. Lina's dragons, crown, weapon, wings) live in 3D &amp; 2D ASCII.</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${MODULAR_SLOT_ORDER.map((sKey) => {
+              const sMeta = SLOT_META[sKey];
+              const sTw = appState.recipe.partTweaks?.[sKey] || {};
+              const equipped = appState.recipe.parts?.[sKey];
+              const isNone = !equipped || equipped === 'none';
+              const defPri = sKey === 'companions' ? (ov.glow || curPal.glow) : (ov.primary || curPal.primary);
+              const defAcc = ov.accent || curPal.accent;
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;background:rgba(15,23,42,0.65);border:1px solid ${sTw.tintHex || sTw.accentHex ? 'rgba(56,189,248,0.45)' : 'var(--border)'};border-radius:6px;opacity:${isNone ? '0.52' : '1'};">
+                  <span style="font-size:11.5px;font-weight:600;color:#e2e8f0;min-width:86px;">${escHtml(sMeta?.full || sKey)}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <label style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--text-muted);cursor:pointer;">
+                      <span>Base</span>
+                      <input type="color" data-part-col-slot="${sKey}" data-part-col-ch="tintHex" value="${sTw.tintHex || defPri}" style="width:22px;height:20px;padding:0;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer;" />
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--text-muted);cursor:pointer;">
+                      <span>Trim</span>
+                      <input type="color" data-part-col-slot="${sKey}" data-part-col-ch="accentHex" value="${sTw.accentHex || defAcc}" style="width:22px;height:20px;padding:0;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer;" />
+                    </label>
+                    <button class="cam-btn" data-part-col-reset="${sKey}" type="button" style="padding:2px 6px;font-size:10px;" ${sTw.tintHex || sTw.accentHex ? '' : 'disabled'}>↺</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
         `;
 
         bodyEl.querySelectorAll('[data-pal]').forEach((btn) => {
@@ -3490,6 +4742,44 @@
             markDirty(true);
             rebuildRig();
           });
+        });
+        bodyEl.querySelectorAll('[data-part-col-slot]').forEach((inp) => {
+          inp.addEventListener('change', () => pushUndoSnapshot());
+          inp.addEventListener('input', () => {
+            const sKey = inp.dataset.partColSlot;
+            const ch = inp.dataset.partColCh;
+            if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+            appState.recipe.partTweaks[sKey] = { ...(appState.recipe.partTweaks[sKey] || {}), [ch]: inp.value };
+            markDirty(true);
+            rebuildRig();
+            syncQuickColorBar();
+          });
+        });
+        bodyEl.querySelectorAll('[data-part-col-reset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sKey = btn.dataset.partColReset;
+            pushUndoSnapshot();
+            if (appState.recipe.partTweaks?.[sKey]) {
+              delete appState.recipe.partTweaks[sKey].tintHex;
+              delete appState.recipe.partTweaks[sKey].accentHex;
+            }
+            rebuildRig();
+            renderEditorPane();
+            syncQuickColorBar();
+          });
+        });
+        document.getElementById('btnResetAllPartColors')?.addEventListener('click', () => {
+          pushUndoSnapshot();
+          for (const sKey of MODULAR_SLOT_ORDER) {
+            if (appState.recipe.partTweaks?.[sKey]) {
+              delete appState.recipe.partTweaks[sKey].tintHex;
+              delete appState.recipe.partTweaks[sKey].accentHex;
+            }
+          }
+          rebuildRig();
+          renderEditorPane();
+          syncQuickColorBar();
+          showToast('Reset all individual part colors');
         });
         return;
       }
@@ -3576,6 +4866,178 @@
         return;
       }
 
+      // NEW STUDIO TAB: 9 BODY PLANS, IK & WEIGHT VALIDATION
+      if (tab.id === 'rigging') {
+        subEl.textContent = '9 Body Plans, THREE.Skeleton, 2-Bone IK & Skin Weight Health';
+        const hasSkel = Boolean(appState.rig?.skeleton);
+        let skinnedCount = 0;
+        let validSkinned = 0;
+        appState.rig?.rootGroup?.traverse((o) => {
+          if (o.isSkinnedMesh) {
+            skinnedCount++;
+            if (validateSkinWeights(o).valid) validSkinned++;
+          }
+        });
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>Canonical Body Plan (9 Supported)</span></div>
+          <div class="field">
+            <label for="selBodyPlan">Body Plan Rig Template</label>
+            <select id="selBodyPlan">
+              ${ALL_BODY_PLANS.map((bp) => `<option value="${bp}" ${appState.bodyPlanOverride === bp ? 'selected' : ''}>${escHtml(BODY_PLANS[bp].label)} (${bp})</option>`).join('')}
+            </select>
+          </div>
+          <div class="sub-heading" style="margin-top:8px;"><span>2-Bone Right Arm IK Solver</span></div>
+          <div class="field-row">
+            <div class="field"><label>Reach X</label><input id="rngIkX" type="range" min="-0.65" max="0.35" step="0.02" value="-0.32" /></div>
+            <div class="field"><label>Reach Y</label><input id="rngIkY" type="range" min="0.80" max="1.85" step="0.02" value="1.36" /></div>
+          </div>
+          <button class="btn-secondary" id="btnApplyArmIK" type="button" style="width:100%;">Solve Arm IK to Target</button>
+          <div class="divider"></div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
+            <div>THREE.Skeleton Active: <strong style="color:#34d399;">${hasSkel ? 'YES' : 'NO'}</strong> (${appState.rig?.orderedThreeBones?.length || 0} bones)</div>
+            <div>SkinnedMeshes Valid: <strong>${validSkinned}/${skinnedCount}</strong></div>
+            <div>Bare Shoulder Underlay: <strong style="color:#38bdf8;">${appState.recipe.parts.shoulders === 'none' ? 'EXPOSED ANATOMY' : 'ARMOR OVERLAY'}</strong></div>
+          </div>
+        `;
+        document.getElementById('selBodyPlan')?.addEventListener('change', (e) => {
+          appState.bodyPlanOverride = e.target.value;
+          if (e.target.value === 'quadruped') appState.recipe.archetype = 'quadruped_beast';
+          else if (e.target.value === 'segmented') appState.recipe.archetype = 'ground_insect';
+          else if (e.target.value === 'winged') appState.recipe.archetype = 'hovering_insectoid';
+          else appState.recipe.archetype = 'humanoid_regal';
+          rebuildRig(true);
+          renderEditorPane();
+          showToast(`Body plan switched to ${e.target.value}`);
+        });
+        document.getElementById('btnApplyArmIK')?.addEventListener('click', () => {
+          if (!appState.rig?.bones?.upper_arm_R) return;
+          const x = Number(document.getElementById('rngIkX')?.value || -0.32);
+          const y = Number(document.getElementById('rngIkY')?.value || 1.36);
+          const res = solveTwoBoneIK(appState.rig.bones.upper_arm_R, appState.rig.bones.forearm_R, appState.rig.bones.hand_R, new THREE.Vector3(x, y, 0.34), new THREE.Vector3(-0.4, 1.0, -0.25), 1.0);
+          if (res.solved) {
+            updatePoseAndAscii(true);
+            requestRender();
+            showToast(`2-Bone IK Solved (err ${(res.reachError || 0).toFixed(3)})`);
+          }
+        });
+        return;
+      }
+
+      // NEW STUDIO TAB: ADDRESSABLE WEAPON SUB-NODES
+      if (tab.id === 'subparts') {
+        subEl.textContent = 'Swap ONLY blade, guard, grip, or pommel independently';
+        const curBlade = appState.weaponSubOverrides.blade || 'blade_broad_greatsword';
+        const curGuard = appState.weaponSubOverrides.guard || 'guard_winged_dragon';
+        const curGrip = appState.weaponSubOverrides.grip || 'grip_wrapped_leather';
+        const curPom = appState.weaponSubOverrides.pommel || 'pommel_crystal_hex';
+        bodyEl.innerHTML = `
+          <div class="field"><label for="selSubBlade">Blade Sub-Node</label><select id="selSubBlade">${WEAPON_SUBCOMPONENT_CATALOG.blade.map((b) => `<option value="${b.id}" ${curBlade === b.id ? 'selected' : ''}>${escHtml(b.label)}</option>`).join('')}</select></div>
+          <div class="field"><label for="selSubGuard">Guard Sub-Node</label><select id="selSubGuard">${WEAPON_SUBCOMPONENT_CATALOG.guard.map((g) => `<option value="${g.id}" ${curGuard === g.id ? 'selected' : ''}>${escHtml(g.label)}</option>`).join('')}</select></div>
+          <div class="field"><label for="selSubGrip">Grip Sub-Node</label><select id="selSubGrip">${WEAPON_SUBCOMPONENT_CATALOG.grip.map((g) => `<option value="${g.id}" ${curGrip === g.id ? 'selected' : ''}>${escHtml(g.label)}</option>`).join('')}</select></div>
+          <div class="field"><label for="selSubPommel">Pommel Sub-Node</label><select id="selSubPommel">${WEAPON_SUBCOMPONENT_CATALOG.pommel.map((p) => `<option value="${p.id}" ${curPom === p.id ? 'selected' : ''}>${escHtml(p.label)}</option>`).join('')}</select></div>
+          <button class="btn-secondary" id="btnResetSubWeapon" type="button" style="width:100%;">Reset Sub-Node Overrides</button>
+        `;
+        const bindSub = (elId, role) => {
+          document.getElementById(elId)?.addEventListener('change', (e) => {
+            appState.weaponSubOverrides[role] = e.target.value;
+            if (appState.rig) {
+              try {
+                swapWeaponSubComponent(appState.rig, 'weaponR', role, e.target.value, appState.rig.materials);
+                applyViewportMaterials(appState.rig);
+                updatePoseAndAscii(true);
+                requestRender();
+                showToast(`Swapped ONLY ${role}: ${e.target.value}`);
+              } catch (_) { rebuildRig(); }
+            }
+          });
+        };
+        bindSub('selSubBlade', 'blade');
+        bindSub('selSubGuard', 'guard');
+        bindSub('selSubGrip', 'grip');
+        bindSub('selSubPommel', 'pommel');
+        document.getElementById('btnResetSubWeapon')?.addEventListener('click', () => {
+          appState.weaponSubOverrides = {};
+          rebuildRig();
+          renderEditorPane();
+        });
+        return;
+      }
+
+      // NEW STUDIO TAB: 9-LAYER MATERIALS & PHYSICAL CRYSTAL SHELL GROWTH MODIFIER
+      if (tab.id === 'crystal') {
+        subEl.textContent = 'Strict 9-Layer Material Spec + Physical Crystal Shell Modifier';
+        const cm = appState.crystalModifier;
+        bodyEl.innerHTML = `
+          <div class="sub-heading"><span>Physical Crystal Shell Modifier</span></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input id="chkCrystalEnabled" type="checkbox" ${cm.enabled ? 'checked' : ''} />
+            <span>Enable Extruded Crystal Shell Growth</span>
+          </label>
+          <div class="field-row">
+            <div class="field"><label for="selCrystalPreset">Crystal Cluster</label>
+              <select id="selCrystalPreset">${CRYSTAL_SHELL_PRESETS.map((cp) => `<option value="${cp.crystalHex}" ${cm.crystalHex === cp.crystalHex ? 'selected' : ''}>${escHtml(cp.label)}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Spire Density (${cm.density})</label><input id="rngCryDensity" type="range" min="2" max="16" step="1" value="${cm.density}" /></div>
+          </div>
+          <div class="field"><label>Spire Length (${cm.spireLength.toFixed(2)}m)</label><input id="rngCrySpireLen" type="range" min="0.08" max="0.40" step="0.02" value="${cm.spireLength}" /></div>
+          <div class="divider"></div>
+          <div class="sub-heading"><span>9-Layer Material Preset</span></div>
+          <div class="field"><select id="selNineLayerMat">${Object.values(MATERIAL_SURFACE_PRESETS).map((m) => `<option value="${m.id}" ${appState.nineLayerMaterial.physical.presetId === m.id ? 'selected' : ''}>${escHtml(m.label)} (${m.bank})</option>`).join('')}</select></div>
+          <button class="btn-secondary" id="btnApplyNineLayer" type="button" style="width:100%;">Apply Material Preset to Selected Slot</button>
+        `;
+        document.getElementById('chkCrystalEnabled')?.addEventListener('change', (e) => {
+          cm.enabled = e.target.checked;
+          if (appState.rig) {
+            if (cm.enabled) applyCrystalShellModifier(appState.rig, cm);
+            else removeCrystalShellModifier(appState.rig);
+            applyViewportMaterials(appState.rig);
+            updatePoseAndAscii(true);
+            requestRender();
+          }
+          document.getElementById('btnToggleCrystalShell')?.classList.toggle('active', cm.enabled);
+        });
+        document.getElementById('selCrystalPreset')?.addEventListener('change', (e) => {
+          cm.crystalHex = e.target.value;
+          if (cm.enabled) rebuildRig();
+        });
+        document.getElementById('rngCryDensity')?.addEventListener('change', (e) => {
+          cm.density = Number(e.target.value);
+          if (cm.enabled) rebuildRig();
+        });
+        document.getElementById('rngCrySpireLen')?.addEventListener('change', (e) => {
+          cm.spireLength = Number(e.target.value);
+          if (cm.enabled) rebuildRig();
+        });
+        document.getElementById('btnApplyNineLayer')?.addEventListener('click', () => {
+          const presetId = document.getElementById('selNineLayerMat')?.value || 'steel';
+          appState.nineLayerMaterial.physical.presetId = presetId;
+          if (appState.rig?.rootGroup) {
+            const target = appState.gizmoAnchor || appState.rig.rootGroup;
+            applyMaterialLayerSpec(target, appState.nineLayerMaterial);
+            applyViewportMaterials(appState.rig);
+            updatePoseAndAscii(true);
+            requestRender();
+            showToast(`Applied 9-layer "${presetId}" material spec`);
+          }
+        });
+        return;
+      }
+
+      // NEW STUDIO TAB: HIERARCHY TREE (BONE -> SOCKET -> MESH)
+      if (tab.id === 'hierarchy') {
+        subEl.textContent = 'Live Scene Graph: Bones, Sockets & Mesh Nodes';
+        const rows = [];
+        appState.rig?.rootGroup?.traverse((o) => {
+          if (o.name?.startsWith('marker_') || o.name?.startsWith('SKEL_')) return;
+          if (o.isMesh || o.name?.startsWith('socket_') || o.userData?.componentRole || appState.rig?.bones?.[o.name]) {
+            const kind = appState.rig?.bones?.[o.name] ? 'BONE' : o.name?.startsWith('socket_') ? 'SOCKET' : o.userData?.componentRole ? `SUB:${o.userData.componentRole.toUpperCase()}` : 'MESH';
+            rows.push(`<div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:10.5px;"><span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;">${escHtml(o.name || 'node')}</span><span style="color:var(--accent);">${escHtml(kind)}</span></div>`);
+          }
+        });
+        bodyEl.innerHTML = `<div style="max-height:460px;overflow-y:auto;border:1px solid var(--border);border-radius:5px;background:var(--bg-input);">${rows.slice(0, 140).join('')}</div>`;
+        return;
+      }
+
       // 7. EXPORT & BLENDER .GLB TAB
       if (tab.id === 'export') {
         subEl.textContent = 'Project files, Blender .GLB & 8-dir packs';
@@ -3614,15 +5076,45 @@
           </div>
 
           <div class="divider"></div>
-          <div class="sub-heading"><span>Save &amp; Pipeline Export</span></div>
+          <div class="sub-heading"><span>Save &amp; 11-Stage Deterministic Pipeline</span></div>
           <div class="action-grid">
+            <button class="btn-primary" id="btnRun11StageExport" type="button" style="grid-column:span 2;">Run 11-Stage Pipeline (.GLB + v5 Pack)</button>
             <button class="btn-secondary" id="btnSaveDiskExport" type="button">Save to Project</button>
             <button class="btn-secondary" id="btnDownloadPack" type="button">Download Pack</button>
             <button class="btn-secondary" id="btnExportJson" type="button">Export JSON</button>
             <button class="btn-secondary" id="btnImportJson" type="button">Import JSON</button>
             <button class="btn-secondary" id="btnExportGlb" type="button" style="grid-column:span 2;">Export Blender .GLB Rig</button>
           </div>
+          <div id="exportStageLogBox" style="margin-top:8px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);"></div>
         `;
+
+        document.getElementById('btnRun11StageExport')?.addEventListener('click', async () => {
+          try {
+            appState.recipe.id = slugId(appState.recipe.name);
+            const res = await runDeterministicExportPipeline(appState.recipe, {
+              weaponSubOverrides: Object.keys(appState.weaponSubOverrides || {}).length ? { weaponR: appState.weaponSubOverrides } : undefined,
+              crystalShellModifier: appState.crystalModifier,
+              nineLayerMaterial: appState.nineLayerMaterial,
+              clips: DEFAULT_7_ATTACK_BOSS_CLIPS
+            });
+            downloadJsonFile(`${res.pack.id}_v5_pack.json`, res.pack);
+            if (res.glbBytes?.byteLength > 0) {
+              const glbBlob = new Blob([res.glbBytes], { type: 'model/gltf-binary' });
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(glbBlob);
+              a.download = `${res.pack.id}.glb`;
+              a.click();
+              URL.revokeObjectURL(a.href);
+            }
+            const logBox = document.getElementById('exportStageLogBox');
+            if (logBox) {
+              logBox.innerHTML = res.stageLog.map((s) => `<div>✓ Stage ${s.stage}: ${s.name}</div>`).join('');
+            }
+            showToast(`11-Stage Export Complete (${res.pack.content_hash})`);
+          } catch (err) {
+            showToast(`Export error: ${err?.message || err}`);
+          }
+        });
 
         document.getElementById('selGlbBone').addEventListener('change', (e) => {
           appState.glbBone = e.target.value;
@@ -3824,7 +5316,43 @@
           </div>`;
       };
 
+      const QUICK_PART_SWATCHES = [
+        { name: 'Crimson', hex: '#ef4444' }, { name: 'Solar', hex: '#f97316' }, { name: 'Gold', hex: '#eab308' },
+        { name: 'Emerald', hex: '#10b981' }, { name: 'Frost', hex: '#38bdf8' }, { name: 'Cobalt', hex: '#3b82f6' },
+        { name: 'Void', hex: '#a855f7' }, { name: 'Fuchsia', hex: '#ec4899' }, { name: 'Ivory', hex: '#f8fafc' },
+        { name: 'Obsidian', hex: '#1e293b' }
+      ];
+      const defSlotPri = isCompanionSlot
+        ? (appState.rig?.materials?.glowHex || '#f97316')
+        : (appState.rig?.materials?.primaryHex || '#c81e24');
+      const defSlotAcc = appState.rig?.materials?.accentHex || '#fbbf24';
+      const quickColorCardHtml = `
+        <div class="tune-box" style="margin-bottom:8px;border-color:${tw.tintHex || tw.accentHex ? 'rgba(56,189,248,0.55)' : 'var(--border)'};">
+          <div class="tune-toggle" style="cursor:default;">
+            <span>🎨 Individual Color Wheel (${escHtml(tab.label)})</span>
+            <button class="cam-btn" id="btnResetQuickColor" type="button">Reset</button>
+          </div>
+          <div class="tune-fields" style="gap:7px;">
+            <div class="tint-grid">
+              <label class="tint-chip">
+                <input id="colQuickPri" type="color" value="${tw.tintHex || defSlotPri}" />
+                <span>${tw.tintHex ? escHtml(tw.tintHex) : (isCompanionSlot ? 'Body / Flame' : 'Primary')}</span>
+              </label>
+              <label class="tint-chip">
+                <input id="colQuickAcc" type="color" value="${tw.accentHex || defSlotAcc}" />
+                <span>${tw.accentHex ? escHtml(tw.accentHex) : (isCompanionSlot ? 'Core / Glow' : 'Trim / Glow')}</span>
+              </label>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              ${QUICK_PART_SWATCHES.map((sw) => `
+                <button type="button" data-quick-swatch="${sw.hex}" title="${sw.name}" style="width:20px;height:20px;border-radius:50%;border:2px solid ${tw.tintHex?.toLowerCase() === sw.hex ? '#ffffff' : 'rgba(255,255,255,0.2)'};background:${sw.hex};cursor:pointer;padding:0;"></button>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+
       bodyEl.innerHTML = `
+        ${quickColorCardHtml}
         <input id="inpSlotSearch" type="text" placeholder="Search ${escHtml(tab.full.toLowerCase())}..." value="${escHtml(appState.slotSearch)}" />
         ${renderSwordSmithSection()}
         <div class="card-grid-2">
@@ -3838,7 +5366,7 @@
 
         ${isCompanionSlot ? `
           <div class="divider"></div>
-          <div class="sub-heading"><span>Companion Energy Color</span></div>
+          <div class="sub-heading"><span>Companion Energy Preset</span></div>
           ${renderEnergyPaletteGrid(appState.recipe.energyTether?.energyType || 'solar_flame', false)}
         ` : `
           <div class="tune-box">
@@ -4022,13 +5550,50 @@
         });
       }
 
+      const applyQuickSlotColor = (patch, reRender = false) => {
+        if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+        appState.recipe.partTweaks[slot] = { ...(appState.recipe.partTweaks[slot] || {}), ...patch };
+        markDirty(true);
+        rebuildRig();
+        renderIconRail();
+        syncQuickColorBar();
+        if (reRender) renderEditorPane();
+      };
+      document.getElementById('colQuickPri')?.addEventListener('change', () => pushUndoSnapshot());
+      document.getElementById('colQuickPri')?.addEventListener('input', (e) => applyQuickSlotColor({ tintHex: e.target.value }));
+      document.getElementById('colQuickAcc')?.addEventListener('change', () => pushUndoSnapshot());
+      document.getElementById('colQuickAcc')?.addEventListener('input', (e) => applyQuickSlotColor({ accentHex: e.target.value }));
+      bodyEl.querySelectorAll('[data-quick-swatch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pushUndoSnapshot();
+          applyQuickSlotColor({ tintHex: btn.dataset.quickSwatch }, true);
+        });
+      });
+      document.getElementById('btnResetQuickColor')?.addEventListener('click', () => {
+        pushUndoSnapshot();
+        if (appState.recipe.partTweaks?.[slot]) {
+          delete appState.recipe.partTweaks[slot].tintHex;
+          delete appState.recipe.partTweaks[slot].accentHex;
+        }
+        rebuildRig();
+        renderIconRail();
+        renderEditorPane();
+        syncQuickColorBar();
+        showToast(`Reset ${tab.label} color`);
+      });
+
       if (isCompanionSlot) {
         bodyEl.querySelectorAll('[data-energy-type]').forEach((btn) => {
           btn.addEventListener('click', () => {
             pushUndoSnapshot();
+            if (appState.recipe.partTweaks?.companions) {
+              delete appState.recipe.partTweaks.companions.tintHex;
+              delete appState.recipe.partTweaks.companions.accentHex;
+            }
             appState.recipe.energyTether = { ...appState.recipe.energyTether, energyType: btn.dataset.energyType };
             rebuildRig();
             renderEditorPane();
+            syncQuickColorBar();
           });
         });
       } else {
@@ -4259,12 +5824,902 @@
       }
     }
 
+    // -------------------------------------------------------------------------
+    // Dedicated Top-Level Item Forge Studio (Browse 233 + Live Settings & Stats Editor)
+    // -------------------------------------------------------------------------
+    const SPELL_PATTERNS_LIST = ['arc', 'piercing', 'nova', 'beam', 'ring', 'chain', 'drop', 'slam', 'cone', 'orbit', 'single', 'fan', 'split', 'burst', 'wave', 'aura'];
+
+    function openForgeItemManualModal() {
+      let dlg = document.getElementById('forgeManualModal');
+      if (!dlg) {
+        dlg = document.createElement('div');
+        dlg.id = 'forgeManualModal';
+        dlg.setAttribute('role', 'dialog');
+        dlg.setAttribute('aria-modal', 'true');
+        dlg.setAttribute('aria-label', 'Kizuna Item Manual & 60 FPS Breakpoints');
+        dlg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,0.82);display:flex;align-items:center;justify-content:center;padding:16px;';
+        document.body.appendChild(dlg);
+      }
+      const capsHtml = Object.values(HARD_CAPS).map((c) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(148,163,184,0.16);font-size:11px;"><strong>${escHtml(c.label)}</strong><span style="color:#fde047;">${escHtml(c.cap)} — ${escHtml(c.note)}</span></div>`).join('');
+      const bpHtml = Object.entries(FRAME_BREAKPOINTS_60FPS).map(([wt, cfg]) => {
+        const steps = cfg.breakpoints.map((b) => `<span style="display:inline-block;margin:2px 4px 2px 0;padding:1px 5px;border:1px solid rgba(56,189,248,0.28);border-radius:3px;font-size:10px;">+${b.ias}%→<strong>${b.frames}f</strong> (${b.aps}/s)</span>`).join('');
+        return `<div style="border:1px solid rgba(56,189,248,0.2);border-radius:6px;padding:7px;background:rgba(15,23,42,0.75);"><div style="font-size:11px;font-weight:700;color:#7dd3fc;margin-bottom:4px;">${escHtml(wt)} · ${escHtml(cfg.speedLabel)} (Base ${cfg.baseFrames}f)</div><div>${steps}</div></div>`;
+      }).join('');
+      dlg.innerHTML = `
+        <div style="max-width:740px;width:100%;max-height:85vh;overflow:auto;background:#0b1324;border:1px solid #38bdf8;border-radius:10px;padding:14px;color:#e2e8f0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:#7dd3fc;font-size:13px;">📖 KIZUNA ITEM MANUAL — HARD CAPS &amp; 60 FPS BREAKPOINTS</strong>
+            <button id="btnCloseForgeManual" class="btn-secondary" type="button">Close</button>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Reference table kept in the Manual/Options menu (never clutters live combat HUD). Affix counts: Magic 2 · Rare 3 · Unique 4 · Mythic 5 · Set 5.</div>
+          <div style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:4px;">HARD CAPS</div>
+          ${capsHtml}
+          <div style="font-size:11px;font-weight:700;color:#fbbf24;margin:10px 0 6px;">60 FPS FIRE-RATE FRAME BREAKPOINTS</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${bpHtml}</div>
+        </div>`;
+      dlg.style.display = 'flex';
+      document.getElementById('btnCloseForgeManual')?.addEventListener('click', () => { dlg.style.display = 'none'; });
+      dlg.onclick = (e) => { if (e.target === dlg) dlg.style.display = 'none'; };
+    }
+
+    function getWorkingD2Item(itemOrId) {
+      const id = typeof itemOrId === 'string' ? itemOrId : itemOrId?.id;
+      if (id && appState.itemEditsById[id]) return appState.itemEditsById[id];
+      if (typeof itemOrId === 'object' && itemOrId) return structuredClone(itemOrId);
+      const base = MASTER_233_ITEMS_CATALOG.find((x) => x.id === id) || MASTER_233_ITEMS_CATALOG[0];
+      return structuredClone(base);
+    }
+
+    function syncActiveItemRollKeepingCustom(item, rerollAll = false) {
+      const fresh = rollItemStats(item);
+      if (!rerollAll && appState.activeD2Roll && appState.activeD2Roll.id === item.id) {
+        const prevMap = new Map((appState.activeD2Roll.rolledAffixes || []).map((a) => [a.key, a.value]));
+        fresh.rolledAffixes = fresh.rolledAffixes.map((a) => {
+          if (a.presence || a.fixed) return a;
+          const prevVal = prevMap.get(a.key);
+          if (typeof prevVal === 'number' && prevVal >= a.min && prevVal <= a.max) {
+            return { ...a, value: prevVal, isMax: prevVal === a.max, isMin: prevVal === a.min };
+          }
+          return a;
+        });
+      }
+      return fresh;
+    }
+
+    function buildChatEditSummaryForItem(item, roll) {
+      const orig = MASTER_233_ITEMS_CATALOG.find((x) => x.id === item.id);
+      const lines = [];
+      const affStr = (roll?.rolledAffixes || []).map((a) => {
+        const val = a.presence ? 'ON' : (a.fixed ? `+${a.value}${a.unit}` : `+${a.value}${a.unit} [${a.min}-${a.max}${a.unit}]`);
+        return `${a.name} (${a.key}: ${val})`;
+      }).join(', ');
+      if (!orig) {
+        lines.push(`ITEM SPEC [${item.rarity} ${item.type}]: "${item.name}"`);
+        lines.push(`Slot: ${item.slot} | Element: ${item.element} | Gold: ${roll?.goldValue || 0}g`);
+        lines.push(`Affixes (${(item.traits || []).length}): ${affStr}`);
+        if (item.specialSpell) lines.push(`Spell: ${item.specialSpell.name} (${item.specialSpell.pattern}, ${item.specialSpell.cooldown || 'auto'}) — ${item.specialSpell.desc || ''}`);
+        return lines.join('\n');
+      }
+      const diffs = [];
+      if (item.name !== orig.name) diffs.push(`Name: "${orig.name}" -> "${item.name}"`);
+      if (item.rarity !== orig.rarity) diffs.push(`Rarity: ${orig.rarity} -> ${item.rarity}`);
+      if (item.type !== orig.type) diffs.push(`Base Type: ${orig.type} -> ${item.type}`);
+      if ((item.slot || 'hand') !== (orig.slot || 'hand')) diffs.push(`Slot: ${orig.slot || 'hand'} -> ${item.slot || 'hand'}`);
+      if ((item.element || 'physical') !== (orig.element || 'physical')) diffs.push(`Element: ${orig.element || 'physical'} -> ${item.element || 'physical'}`);
+      if ((item.set || '') !== (orig.set || '')) diffs.push(`Set: ${orig.set || 'None'} -> ${item.set || 'None'}`);
+      if (JSON.stringify(item.traits || []) !== JSON.stringify(orig.traits || [])) {
+        diffs.push(`Affixes: [${(orig.traits || []).join(', ')}] -> [${(item.traits || []).join(', ')}]`);
+      }
+      const origSp = orig.specialSpell ? `${orig.specialSpell.name}|${orig.specialSpell.pattern}|${orig.specialSpell.cooldown}|${orig.specialSpell.desc}` : '';
+      const curSp = item.specialSpell ? `${item.specialSpell.name}|${item.specialSpell.pattern}|${item.specialSpell.cooldown}|${item.specialSpell.desc}` : '';
+      if (origSp !== curSp) {
+        diffs.push(item.specialSpell
+          ? `Special Spell: ${item.specialSpell.name} (pattern: ${item.specialSpell.pattern}, cd: ${item.specialSpell.cooldown || '600f'}) — ${item.specialSpell.desc || ''}`
+          : 'Special Spell: REMOVED');
+      }
+      if ((item.lore || '') !== (orig.lore || '')) diffs.push(`Lore: "${item.lore || ''}"`);
+
+      if (diffs.length) {
+        lines.push(`Update item "${orig.name}" (id: ${orig.id}):`);
+        diffs.forEach((d) => lines.push(`- ${d}`));
+        lines.push(`Preview Stats: ${affStr}`);
+      } else {
+        lines.push(`Current Item: "${item.name}" (id: ${item.id}) — ${item.rarity} ${item.type} · ${item.slot || 'hand'} · ${(item.element || 'physical').toUpperCase()}`);
+        lines.push(`Stats (${(item.traits || []).length}): ${affStr}`);
+        if (item.specialSpell) lines.push(`Spell: ${item.specialSpell.name} (${item.specialSpell.pattern}, ${item.specialSpell.cooldown || ''}) — ${item.specialSpell.desc || ''}`);
+        lines.push(`(Edit any setting or stat above to generate a paste-ready change request for chat.)`);
+      }
+      return lines.join('\n');
+    }
+
+    function selectItemInItemForge(itemObj, { switchToEdit = false, reroll = true } = {}) {
+      const working = getWorkingD2Item(itemObj);
+      appState.activeD2Item = working;
+      appState.activeD2Roll = syncActiveItemRollKeepingCustom(working, reroll);
+      appState.activeD2PreviewMode = 'item';
+      appState.itemForgeVariantIdx = 0;
+      appState.itemForgeBlindGuessId = null;
+      if (switchToEdit) appState.itemStudioSubTab = 'edit';
+      deselectForgeSlot(true);
+      rebuildRig(false);
+      renderItemForgeStudio();
+    }
+
+    function commitLiveItemEdit(mutator, { rebuild3D = true, rerollStats = false } = {}) {
+      if (!appState.activeD2Item) return;
+      const working = structuredClone(appState.activeD2Item);
+      mutator(working);
+      appState.itemEditsById[working.id] = working;
+      appState.activeD2Item = working;
+      appState.activeD2Roll = syncActiveItemRollKeepingCustom(working, rerollStats);
+      sharedItemIconAtlas.invalidate(working.id);
+      if (rebuild3D) rebuildRig(false);
+      renderItemForgeStudio();
+    }
+
+    function getBlindTestPool(targetItem, allItems) {
+      const pool = [targetItem];
+      const sameType = allItems.filter((x) => x.id !== targetItem.id && x.type === targetItem.type);
+      const otherTypes = allItems.filter((x) => x.id !== targetItem.id && x.type !== targetItem.type);
+      const seed = String(targetItem.id || targetItem.name).split('').reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
+      for (let i = 0; i < 2 && i < sameType.length; i++) {
+        const pick = sameType[(seed + i * 17) % sameType.length];
+        if (pick && !pool.some((p) => p.id === pick.id)) pool.push(pick);
+      }
+      for (let i = 0; pool.length < 5 && i < otherTypes.length; i++) {
+        const pick = otherTypes[(seed + i * 29) % otherTypes.length];
+        if (pick && !pool.some((p) => p.id === pick.id)) pool.push(pick);
+      }
+      // Deterministic shuffle so target is not always first
+      return pool
+        .map((x, idx) => ({ x, key: ((seed + idx * 97) % 101) }))
+        .sort((a, b) => a.key - b.key)
+        .map((r) => r.x);
+    }
+
+    function renderItemForgeStudio() {
+      const host = document.getElementById('itemForgeStudio');
+      if (!host) return;
+      if (!appState.activeD2Item) {
+        const defaultItem = MASTER_233_ITEMS_CATALOG.find((x) => x.id === 'pyrebrand') || MASTER_233_ITEMS_CATALOG[0];
+        appState.activeD2Item = getWorkingD2Item(defaultItem);
+        appState.activeD2Roll = rollItemStats(appState.activeD2Item);
+      }
+      const it = appState.activeD2Item;
+      const roll = appState.activeD2Roll || rollItemStats(it);
+      const prof = getItemColorProfile(it);
+      const editedCount = Object.keys(appState.itemEditsById).length;
+      const isEdited = Boolean(appState.itemEditsById[it.id]);
+      const artRecipe = resolveItemArtRecipe(it, appState.itemForgeVariantIdx || 0);
+      const bossOwner = getBossOriginForItem(it.id);
+      const canonRangePx = getCanonicalWeaponRangePx(it);
+      const canonSpell = getCanonicalSpellInfo(it);
+
+      const allCatalogWorking = MASTER_233_ITEMS_CATALOG.map((base) => appState.itemEditsById[base.id] || base);
+      const filteredItems = allCatalogWorking.filter((item) => filterLootItem(item, {
+        rarity: appState.d2ItemRarityFilter,
+        type: appState.d2ItemTypeFilter,
+        element: appState.d2ItemElementFilter,
+        affix: appState.d2ItemAffixFilter,
+        search: appState.itemStudioSearch
+      }));
+
+      const itemTypesList = ['ALL', 'Sword', 'Dagger', 'Wand', 'Crossbow', 'Javelin', 'Staff', 'Spear', 'Shield', 'Charm'];
+      const elemList = ['ALL', 'physical', 'fire', 'ice', 'lightning', 'poison', 'void'];
+      const affixKeysSorted = Object.keys(AFFIX_POOL_59).sort((a, b) => (AFFIX_POOL_59[a].name || a).localeCompare(AFFIX_POOL_59[b].name || b));
+      const prefixKeys = affixKeysSorted.filter((k) => AFFIX_POOL_59[k].side === 'Prefix');
+      const suffixKeys = affixKeysSorted.filter((k) => AFFIX_POOL_59[k].side === 'Suffix');
+
+      const rKey = String(it.rarity || 'Unique').toLowerCase();
+      const buildAffixOptionsHtml = (selectedKey) => {
+        const fmtOpt = (k) => {
+          const m = AFFIX_POOL_59[k];
+          const lo = m[`${rKey}Min`] ?? m.uniqueMin ?? m.mythicMin ?? m.fixedVal;
+          const hi = m[`${rKey}Max`] ?? m.uniqueMax ?? m.mythicMax ?? m.fixedVal;
+          const rng = m.presence
+            ? 'Active'
+            : (m.fixed || lo === hi ? `+${lo ?? 1}${m.unit || ''}` : `${lo}–${hi}${m.unit || ''}`);
+          return `<option value="${escHtml(k)}" ${k === selectedKey ? 'selected' : ''}>${escHtml(m.name)} (${escHtml(rng)})</option>`;
+        };
+        return `<optgroup label="Prefixes (${prefixKeys.length})">${prefixKeys.map(fmtOpt).join('')}</optgroup><optgroup label="Suffixes (${suffixKeys.length})">${suffixKeys.map(fmtOpt).join('')}</optgroup>`;
+      };
+
+      const targetCount = RARITY_AFFIX_COUNTS[it.rarity] || (it.traits || []).length;
+      const curCount = (it.traits || []).length;
+      const countOk = curCount === targetCount;
+      const chatSpecText = buildChatEditSummaryForItem(it, roll);
+
+      const calibShowcaseHtml = CALIBRATION_ITEM_IDS.map((cid) => {
+        const cDef = CALIBRATION_5_RECIPES[cid];
+        const cItem = appState.itemEditsById[cid] || MASTER_233_ITEMS_CATALOG.find((x) => x.id === cid) || {
+          id: cid, name: cDef.calibrationRole, type: cDef.type, rarity: 'Magic', element: 'physical', traits: ['edmg', 'fleet']
+        };
+        const thumbUrl = sharedItemIconAtlas.getIconDataUrl(cItem, 28, { auraOn: appState.itemForgeAuraOn });
+        const shortName = cid === 'starter_citadel_blade' ? 'Starter' : cItem.name.split(' ')[0];
+        return `
+          <button class="item-calib-btn ${it.id === cid ? 'active' : ''}" data-itemforge-calib="${escHtml(cid)}" type="button" title="${escHtml(cDef.calibrationRole)}: ${escHtml(cDef.notes)}">
+            ${thumbUrl ? `<img src="${thumbUrl}" width="24" height="24" alt="" style="image-rendering:auto;" />` : ''}
+            <span>${escHtml(shortName)}</span>
+          </button>`;
+      }).join('');
+
+      let bodyHtml = '';
+      if (appState.itemStudioSubTab === 'browse') {
+        const cardsHtml = filteredItems.map((item) => {
+          const p = getItemColorProfile(item);
+          const active = it.id === item.id ? 'active' : '';
+          const modTag = appState.itemEditsById[item.id] ? ' <span style="color:#fde047;font-size:9px;font-weight:800;">● EDITED</span>' : '';
+          const thumb = sharedItemIconAtlas.getIconDataUrl(item, 40, { auraOn: appState.itemForgeAuraOn });
+          const owner = getBossOriginForItem(item.id);
+          const spInfo = getCanonicalSpellInfo(item);
+          return `
+            <button class="visual-card ${active}" data-itemforge-pick="${escHtml(item.id)}" type="button" style="text-align:left;border-color:${active ? p.rarityAccent : 'var(--border)'};">
+              <div class="item-browse-row">
+                ${thumb ? `<img class="item-browse-thumb" src="${thumb}" width="40" height="40" alt="" />` : ''}
+                <div style="min-width:0;flex:1;">
+                  <div class="vc-title" style="color:${p.titleHex};">${escHtml(item.name)}${modTag}</div>
+                  <div class="vc-meta"><span class="src">[${escHtml(item.rarity.toUpperCase())}] (${(item.traits || []).length})</span> · ${escHtml(item.type)} · ${escHtml((item.element || 'physical').toUpperCase())}${owner ? ` · Boss: ${escHtml(owner.bossId)}` : ''}</div>
+                  <div class="vc-meta">${spInfo.present ? `Spell: ${escHtml(spInfo.name)} (${escHtml(spInfo.rangeLabel)})` : `<span style="color:#fbbf24;">[${escHtml(spInfo.incompleteFlag || 'NO_SPELL')}]</span>`}</div>
+                </div>
+              </div>
+            </button>`;
+        }).join('');
+
+        bodyHtml = `
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input id="inpItemStudioSearch" type="text" placeholder="Search 233 items by name, affix, spell, set..." value="${escHtml(appState.itemStudioSearch)}" style="flex:1;background:#0a1222;border:1px solid var(--border-strong);color:var(--text);padding:6px 8px;border-radius:6px;font-size:11.5px;" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <select id="selItemStudioType" aria-label="Filter Item Type" style="background:#0a1222;border:1px solid var(--border-strong);color:var(--text);padding:5px;border-radius:5px;font-size:11px;">
+              ${itemTypesList.map((t) => `<option value="${t}" ${appState.d2ItemTypeFilter === t ? 'selected' : ''}>Type: ${t}</option>`).join('')}
+            </select>
+            <select id="selItemStudioRarity" aria-label="Filter Item Rarity" style="background:#0a1222;border:1px solid var(--border-strong);color:var(--text);padding:5px;border-radius:5px;font-size:11px;">
+              ${['ALL', 'Mythic', 'Set', 'Unique'].map((r) => `<option value="${r}" ${appState.d2ItemRarityFilter === r ? 'selected' : ''}>Rarity: ${r}</option>`).join('')}
+            </select>
+            <select id="selItemStudioElem" aria-label="Filter Item Element" style="background:#0a1222;border:1px solid var(--border-strong);color:var(--text);padding:5px;border-radius:5px;font-size:11px;">
+              ${elemList.map((el) => `<option value="${el}" ${appState.d2ItemElementFilter === el ? 'selected' : ''}>Element: ${el.toUpperCase()}</option>`).join('')}
+            </select>
+            <select id="selItemStudioAffix" aria-label="Filter Item Affix" style="background:#0a1222;border:1px solid var(--border-strong);color:var(--text);padding:5px;border-radius:5px;font-size:11px;">
+              <option value="ALL" ${appState.d2ItemAffixFilter === 'ALL' ? 'selected' : ''}>Affix: ALL (59)</option>
+              ${affixKeysSorted.map((ak) => `<option value="${ak}" ${appState.d2ItemAffixFilter === ak ? 'selected' : ''}>${escHtml(AFFIX_POOL_59[ak]?.name || ak)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="sub-heading"><span>Showing ${filteredItems.length} / ${MASTER_233_ITEMS_CATALOG.length} UP Items · Click any item to inspect &amp; edit</span></div>
+          <div class="card-grid-1">${cardsHtml || '<div class="vc-desc">No items match the active loot filter.</div>'}</div>
+        `;
+      } else {
+        const baseDmgSummary = roll.rolledBaseDmg
+          ? `Base Dmg: <strong style="color:#38bdf8;">${roll.rolledBaseDmg.value}</strong> <span style="color:var(--text-muted);">[${roll.rolledBaseDmg.min}–${roll.rolledBaseDmg.max}]</span> · ${escHtml(roll.rolledBaseDmg.speedLabel)}`
+          : `${escHtml(it.type)} Base (${escHtml(BASE_TYPES_TABLE[it.type]?.speedLabel || 'Utility')})`;
+        const impSummary = roll.rolledImplicit
+          ? `Implicit (${escHtml(roll.rolledImplicit.name)}): <strong style="color:#7dd3fc;">+${roll.rolledImplicit.value}${escHtml(roll.rolledImplicit.unit)}</strong> <span style="color:var(--text-muted);">${roll.rolledImplicit.fixed ? '[fixed]' : `[${roll.rolledImplicit.min}–${roll.rolledImplicit.max}${escHtml(roll.rolledImplicit.unit)}]`}</span>`
+          : '';
+
+        const affixRowsHtml = (roll.rolledAffixes || []).map((af, idx) => {
+          const isPre = af.side === 'Prefix';
+          const valueCtrl = af.presence
+            ? `<span style="color:#4ade80;font-weight:700;">ON [Active]</span>`
+            : af.fixed
+              ? `<span style="color:#7dd3fc;font-weight:700;">+${af.value}${escHtml(af.unit)} [fixed]</span>`
+              : `<input type="range" data-affix-val-idx="${idx}" min="${af.min}" max="${af.max}" step="1" value="${af.value}" aria-label="Roll value for ${escHtml(af.name)}" />
+                 <span style="min-width:96px;text-align:right;color:${af.isMax ? '#fde047' : '#e2e8f0'};">+${af.value}${escHtml(af.unit)} <span style="color:var(--text-muted);">[${af.min}–${af.max}]</span>${af.isMax ? ' ★' : ''}</span>`;
+          return `
+            <div class="item-affix-row">
+              <div class="item-affix-top">
+                <span class="item-affix-side ${isPre ? 'pre' : 'suf'}">${isPre ? 'PRE' : 'SUF'}</span>
+                <select data-affix-swap-idx="${idx}" aria-label="Affix slot ${idx + 1}" style="flex:1;background:#0a1222;border:1px solid var(--border-strong);color:var(--text);font-size:11px;padding:4px 6px;border-radius:4px;">
+                  ${buildAffixOptionsHtml(af.key)}
+                </select>
+                <button class="cam-btn" data-affix-del-idx="${idx}" type="button" title="Remove this stat" style="padding:3px 7px;color:#fca5a5;">×</button>
+              </div>
+              <div class="item-affix-slider-row">
+                ${valueCtrl}
+              </div>
+            </div>`;
+        }).join('');
+
+        const setNames = Object.keys(SETS_DEFINITION);
+        const setDef = it.set && SETS_DEFINITION[it.set] ? SETS_DEFINITION[it.set] : null;
+        const quickPickOptions = allCatalogWorking.map((x) => `<option value="${escHtml(x.id)}" ${x.id === it.id ? 'selected' : ''}>${escHtml(x.name)} (${escHtml(x.rarity)} · ${escHtml(x.type)})</option>`).join('');
+        const isRandomDrop = !MASTER_233_ITEMS_CATALOG.some((x) => x.id === it.id);
+        const compOpts = COMPONENT_OPTIONS_BY_TYPE[it.type] || COMPONENT_OPTIONS_BY_TYPE.Sword;
+        const matKeys = Object.keys(MATERIAL_GRAMMAR);
+        const variants = generateDeterministicItemVariants(it);
+        const blindCandidates = appState.itemForgeBlindMode ? getBlindTestPool(it, allCatalogWorking) : [];
+
+        bodyHtml = `
+          <div class="item-edit-box" style="border-color:rgba(251,191,36,0.4);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:10.5px;color:#fde047;">CALIBRATION 5 SHOWCASE</strong>
+              <div style="display:flex;gap:4px;">
+                <button class="cam-btn ${appState.itemForgeAuraOn ? 'active' : ''}" id="btnToggleItemAura" type="button" title="Turn off aura/energy layer to verify pure silhouette readability">Aura: ${appState.itemForgeAuraOn ? 'ON' : 'OFF'}</button>
+                <button class="cam-btn ${appState.itemForgeBlindMode ? 'active' : ''}" id="btnToggleBlindTest" type="button" title="Strip labels, rarity borders & stats for blind silhouette recognition test">Blind Test</button>
+              </div>
+            </div>
+            <div class="item-calib-strip">${calibShowcaseHtml}</div>
+          </div>
+
+          <div class="item-edit-box" style="border-color:${prof.rarityAccent};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:11px;color:${prof.titleHex};">2D ICON ARTWORK &amp; CANONICAL RANGE</strong>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:10px;color:var(--text-muted);">${bossOwner ? `Boss Relic: ${escHtml(bossOwner.bossId)}` : 'Citadel / World Drop'}</span>
+                <button class="cam-btn" id="btnInspectActiveD2Item" type="button" title="Open Shared Right-Click / [I] Inspection Modal">Inspect [I]</button>
+              </div>
+            </div>
+            <div class="item-scale-row">
+              <div class="item-scale-cell"><canvas id="cvsItemPreview96" width="96" height="96"></canvas><span>96px Forge</span></div>
+              <div class="item-scale-cell"><canvas id="cvsItemPreview64" width="64" height="64"></canvas><span>64px Tooltip</span></div>
+              <div class="item-scale-cell"><canvas id="cvsItemPreview48" width="48" height="48"></canvas><span>48px Bag</span></div>
+            </div>
+            <div style="font-size:10.5px;color:#cbd5e1;background:rgba(2,6,23,0.65);border:1px solid rgba(148,163,184,0.16);border-radius:5px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;">
+              <div>${baseDmgSummary}</div>
+              ${impSummary ? `<div>${impSummary}</div>` : ''}
+              <div>Weapon Physics Range: <strong style="color:#4ade80;">${canonRangePx > 0 ? `${canonRangePx}px` : 'Off-Hand / Passive (0px)'}</strong></div>
+              <div>Spell: ${canonSpell.present ? `<strong style="color:#38bdf8;">${escHtml(canonSpell.name)}</strong> · ${escHtml(canonSpell.activation)} · ${escHtml(canonSpell.pattern)} · ${escHtml(canonSpell.cooldown)} · Range <strong>${escHtml(canonSpell.rangeLabel)}</strong>` : `<strong style="color:#fbbf24;">${escHtml(canonSpell.incompleteFlag || 'NONE')}</strong> — ${escHtml(canonSpell.desc)}`}</div>
+            </div>
+          </div>
+
+          ${appState.itemForgeBlindMode ? `
+            <div class="item-edit-box" style="border-color:#38bdf8;">
+              <div style="font-size:11px;font-weight:800;color:#7dd3fc;">BLIND RECOGNITION TEST — NO NAMES, BORDERS, OR STATS</div>
+              <div style="font-size:10.5px;color:var(--text-muted);">Find: <strong style="color:#f0f9ff;">${escHtml(it.name)}</strong> (${escHtml(it.type)} · ${(it.element || 'physical').toUpperCase()})</div>
+              <div class="item-blind-grid">
+                ${blindCandidates.map((cand) => {
+                  const guessed = appState.itemForgeBlindGuessId;
+                  const cls = guessed === cand.id ? (cand.id === it.id ? 'correct' : 'wrong') : (guessed && cand.id === it.id ? 'correct' : '');
+                  return `<button class="item-blind-tile ${cls}" data-blind-pick="${escHtml(cand.id)}" type="button" aria-label="Blind candidate"><canvas data-blind-canvas="${escHtml(cand.id)}" width="60" height="60"></canvas></button>`;
+                }).join('')}
+              </div>
+              <div style="font-size:10.5px;color:${appState.itemForgeBlindGuessId === it.id ? '#4ade80' : '#cbd5e1'};">
+                ${appState.itemForgeBlindGuessId
+                  ? (appState.itemForgeBlindGuessId === it.id ? 'PASS: Identified cleanly from icon silhouette & materials alone.' : `MISS: Selected icon belongs to "${escHtml((allCatalogWorking.find((x) => x.id === appState.itemForgeBlindGuessId) || {}).name || appState.itemForgeBlindGuessId)}".`)
+                  : 'Click one of the 5 unlabeled silhouettes above to verify instant recognition.'}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="item-edit-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:11px;color:#f0f9ff;">MODULAR COMPONENT CONSTRUCTION &amp; 3-VARIANT COMPARE</strong>
+              <button class="cam-btn" id="btnResetArtRecipe" type="button">Reset Art</button>
+            </div>
+            <div class="item-variant-grid">
+              ${variants.map((v, vIdx) => `
+                <button class="item-variant-card ${appState.itemForgeVariantIdx === vIdx ? 'active' : ''}" data-variant-pick="${vIdx}" type="button">
+                  <canvas data-variant-canvas="${vIdx}" width="52" height="52"></canvas>
+                  <span>${escHtml(v.label)}</span>
+                  <span style="font-size:9px;color:var(--text-muted);">${escHtml(v.recipe.primaryShape)}</span>
+                </button>`).join('')}
+            </div>
+            <div class="item-edit-grid">
+              <div class="item-field">
+                <label for="selArtShape">Primary Shape</label>
+                <select id="selArtShape">${compOpts.primaryShapes.map((s) => `<option value="${escHtml(s)}" ${artRecipe.primaryShape === s ? 'selected' : ''}>${escHtml(s)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtGuard">Guard / Frame</label>
+                <select id="selArtGuard">${compOpts.guards.map((g) => `<option value="${escHtml(g)}" ${artRecipe.guard === g ? 'selected' : ''}>${escHtml(g)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtHandle">Handle / Grip</label>
+                <select id="selArtHandle">${compOpts.handles.map((h) => `<option value="${escHtml(h)}" ${artRecipe.handle === h ? 'selected' : ''}>${escHtml(h)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtPommel">Pommel / Emblem</label>
+                <select id="selArtPommel">${compOpts.pommels.map((pm) => `<option value="${escHtml(pm)}" ${artRecipe.pommel === pm ? 'selected' : ''}>${escHtml(pm)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtMotif">Surface Motif</label>
+                <select id="selArtMotif">${compOpts.motifs.map((mt) => `<option value="${escHtml(mt)}" ${artRecipe.motif === mt ? 'selected' : ''}>${escHtml(mt)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtMaterial">Primary Material</label>
+                <select id="selArtMaterial">${matKeys.map((mk) => `<option value="${escHtml(mk)}" ${artRecipe.material === mk ? 'selected' : ''}>${escHtml(MATERIAL_GRAMMAR[mk].label)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtAccentMat">Accent Material</label>
+                <select id="selArtAccentMat">${matKeys.map((mk) => `<option value="${escHtml(mk)}" ${artRecipe.accentMaterial === mk ? 'selected' : ''}>${escHtml(MATERIAL_GRAMMAR[mk].label)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtAura">Aura Layer</label>
+                <select id="selArtAura">${['none', 'ember', 'frost', 'lightning', 'poison', 'void', 'gold'].map((au) => `<option value="${au}" ${(artRecipe.auraStyle || 'none') === au ? 'selected' : ''}>${au.toUpperCase()}</option>`).join('')}</select>
+              </div>
+            </div>
+          </div>
+
+          <div class="item-edit-box" style="border-color:${prof.rarityAccent};">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select id="selItemQuickSwitch" aria-label="Quick Switch Item" style="flex:1;background:#0a1222;border:1px solid ${prof.rarityAccent};color:${prof.titleHex};font-weight:700;font-size:11.5px;padding:5px 7px;border-radius:5px;">
+                ${isRandomDrop ? `<option value="${escHtml(it.id)}" selected>🎲 ${escHtml(it.name)} (${escHtml(it.rarity)} Drop)</option>` : ''}
+                ${quickPickOptions}
+              </select>
+              ${isEdited ? `<button class="cam-btn" id="btnItemResetOrig" type="button" title="Revert edits to catalog default">↺ Reset</button>` : ''}
+            </div>
+
+            <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+              <button class="cam-btn ${appState.activeD2PreviewMode === 'item' ? 'active' : ''}" data-itemforge-mode="item" type="button">3D Item</button>
+              <button class="cam-btn ${appState.activeD2PreviewMode === 'projectile' ? 'active' : ''}" data-itemforge-mode="projectile" type="button">Weapon Proj</button>
+              ${it.specialSpell ? `<button class="cam-btn ${appState.activeD2PreviewMode === 'spell' ? 'active' : ''}" data-itemforge-mode="spell" type="button">Special Spell</button>` : ''}
+              <span style="margin-left:auto;font-family:var(--font-mono);font-size:11px;color:#facc15;font-weight:700;">${roll.goldValue || 0}g</span>
+              <button class="cam-btn" id="btnItemRerollRolls" type="button">Reroll</button>
+            </div>
+
+            <div class="item-edit-grid">
+              <div class="item-field" style="grid-column:1 / -1;">
+                <label for="inpItemName">Item Name</label>
+                <input id="inpItemName" type="text" value="${escHtml(it.name)}" />
+              </div>
+              <div class="item-field">
+                <label for="selItemType">Base Type (9)</label>
+                <select id="selItemType">
+                  ${Object.keys(BASE_TYPES_TABLE).map((bt) => `<option value="${bt}" ${it.type === bt ? 'selected' : ''}>${bt}</option>`).join('')}
+                </select>
+              </div>
+              <div class="item-field">
+                <label for="selItemRarity">Rarity</label>
+                <select id="selItemRarity">
+                  ${['Magic', 'Rare', 'Unique', 'Mythic', 'Set'].map((r) => `<option value="${r}" ${it.rarity === r ? 'selected' : ''}>${r} (${RARITY_AFFIX_COUNTS[r]} affixes)</option>`).join('')}
+                </select>
+              </div>
+              <div class="item-field">
+                <label for="selItemElem">Element</label>
+                <select id="selItemElem">
+                  ${['physical', 'fire', 'ice', 'lightning', 'poison', 'void'].map((el) => `<option value="${el}" ${(it.element || 'physical') === el ? 'selected' : ''}>${el.toUpperCase()}</option>`).join('')}
+                </select>
+              </div>
+              <div class="item-field">
+                <label for="selItemSlot">Equip Slot</label>
+                <select id="selItemSlot">
+                  <option value="hand" ${(it.slot || 'hand') === 'hand' ? 'selected' : ''}>hand (Weapon / Shield)</option>
+                  <option value="neck" ${(it.slot || 'hand') === 'neck' ? 'selected' : ''}>neck (Charm)</option>
+                </select>
+              </div>
+              <div class="item-field" style="grid-column:1 / -1;">
+                <label for="selItemSet">Item Set</label>
+                <select id="selItemSet">
+                  <option value="" ${!it.set ? 'selected' : ''}>None (Standalone Item)</option>
+                  ${setNames.map((sn) => `<option value="${escHtml(sn)}" ${it.set === sn ? 'selected' : ''}>${escHtml(SETS_DEFINITION[sn].name)} (${escHtml(sn)})</option>`).join('')}
+                </select>
+              </div>
+              <div class="item-field" style="grid-column:1 / -1;">
+                <label>Item Color Wheel (3D + 2D Icon + ASCII)</label>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <label class="tint-chip" style="flex:1;min-width:110px;">
+                    <input id="colItemPrimary" type="color" value="${it.customPrimaryHex || prof.primary}" />
+                    <span>${it.customPrimaryHex ? escHtml(it.customPrimaryHex) : 'Primary'}</span>
+                  </label>
+                  <label class="tint-chip" style="flex:1;min-width:110px;">
+                    <input id="colItemGlow" type="color" value="${it.customHiHex || prof.hi}" />
+                    <span>${it.customHiHex ? escHtml(it.customHiHex) : 'Highlight / Glow'}</span>
+                  </label>
+                  <button class="cam-btn" id="btnItemResetCol" type="button" title="Reset custom item colors">Reset</button>
+                </div>
+              </div>
+            </div>
+            ${setDef ? `<div style="padding:5px 7px;border-radius:5px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);font-size:10.5px;"><strong style="color:#4ade80;">SET: ${escHtml(setDef.name)}</strong><div>(2) ${escHtml(setDef.bonus2pc)}</div><div>(3) ${escHtml(setDef.bonus3pc)}</div></div>` : ''}
+          </div>
+
+          <div class="item-edit-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:11px;color:#f0f9ff;">SWITCH STATS / AFFIXES (59 POOL)</strong>
+              <span style="font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid ${countOk ? '#10b981' : '#f59e0b'};color:${countOk ? '#6ee7b7' : '#fcd34d'};">${curCount} / ${targetCount} · ${escHtml(it.rarity.toUpperCase())}</span>
+            </div>
+            ${affixRowsHtml}
+            <button class="btn-secondary" id="btnItemAddAffix" type="button" style="width:100%;font-size:11px;">+ Add Affix from 59-Stat Pool</button>
+          </div>
+
+          <div class="item-edit-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:11px;color:#7dd3fc;">SPECIAL SPELL (UP ITEMS)</strong>
+              ${it.specialSpell
+                ? `<button class="cam-btn" id="btnItemRemoveSpell" type="button" style="color:#fca5a5;">Remove</button>`
+                : `<button class="cam-btn" id="btnItemAddSpell" type="button" style="color:#7dd3fc;">+ Add Spell</button>`}
+            </div>
+            ${it.specialSpell ? `
+              <div class="item-edit-grid">
+                <div class="item-field" style="grid-column:1 / -1;">
+                  <label for="inpSpellName">Spell Name</label>
+                  <input id="inpSpellName" type="text" value="${escHtml(it.specialSpell.name || '')}" />
+                </div>
+                <div class="item-field">
+                  <label for="selSpellPattern">Pattern (No Homing)</label>
+                  <select id="selSpellPattern">
+                    ${[...new Set([it.specialSpell.pattern || 'arc', ...SPELL_PATTERNS_LIST])].map((pat) => `<option value="${escHtml(pat)}" ${it.specialSpell.pattern === pat ? 'selected' : ''}>${escHtml(pat)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="item-field">
+                  <label for="inpSpellCd">Cooldown</label>
+                  <input id="inpSpellCd" type="text" value="${escHtml(it.specialSpell.cooldown || '600f / 10s')}" />
+                </div>
+                <div class="item-field" style="grid-column:1 / -1;">
+                  <label for="inpSpellDesc">Description</label>
+                  <input id="inpSpellDesc" type="text" value="${escHtml(it.specialSpell.desc || '')}" />
+                </div>
+              </div>
+            ` : `<div style="font-size:10.5px;color:#fbbf24;">INCOMPLETE_UNIQUE_ITEM_DATA: No special spell assigned in catalog DB. Click "+ Add Spell" to author one.</div>`}
+            <div class="item-field" style="margin-top:2px;">
+              <label for="inpItemLore">Flavor / Lore</label>
+              <input id="inpItemLore" type="text" value="${escHtml(it.lore || '')}" placeholder="Short item lore..." />
+            </div>
+          </div>
+
+          <div class="item-edit-box" style="border-color:rgba(56,189,248,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:11px;color:#7dd3fc;">COPY EDIT SPEC FOR CHAT</strong>
+              <button class="btn-primary" id="btnCopyItemSpecForChat" type="button" style="padding:4px 10px;font-size:11px;">Copy for Chat</button>
+            </div>
+            <textarea id="txtItemChatSpec" class="item-chat-spec" readonly>${escHtml(chatSpecText)}</textarea>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-secondary" id="btnItemEquipOnHero" type="button" style="flex:1;font-size:11px;">Equip on Character Rig</button>
+              <button class="btn-secondary" id="btnItemBrowseAll" type="button" style="font-size:11px;">Browse All 233</button>
+            </div>
+          </div>
+        `;
+      }
+
+      host.innerHTML = `
+        <div class="item-studio-head">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <div style="font-size:13px;font-weight:800;color:#f0f9ff;">MODULAR ITEM FORGE STUDIO</div>
+              <div style="font-size:10.5px;color:var(--text-muted);">233 UP Items · 59 Affixes · 9 Classes${editedCount ? ` · <span style="color:#fde047;">${editedCount} edited</span>` : ''}</div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="cam-btn" id="btnStudioRollMagic" type="button" style="border-color:#3b82f6;color:#60a5fa;" title="Roll random D2 Magic item (2 affixes)">Magic</button>
+              <button class="cam-btn" id="btnStudioRollRare" type="button" style="border-color:#eab308;color:#fde047;" title="Roll random D2 Rare item (3 affixes)">Rare</button>
+              <button class="cam-btn" id="btnStudioManual" type="button" title="Hard Caps & 60 FPS Breakpoints">Manual</button>
+            </div>
+          </div>
+          <div class="item-studio-tabs">
+            <button class="item-studio-tab ${appState.itemStudioSubTab === 'browse' ? 'active' : ''}" id="tabItemSubBrowse" type="button">All UP Items (${MASTER_233_ITEMS_CATALOG.length})</button>
+            <button class="item-studio-tab ${appState.itemStudioSubTab === 'edit' ? 'active' : ''}" id="tabItemSubEdit" type="button">Modular Art &amp; Stats</button>
+          </div>
+        </div>
+        <div class="item-studio-body" id="itemStudioBody">${bodyHtml}</div>
+      `;
+
+      // Header bindings
+      document.getElementById('tabItemSubBrowse')?.addEventListener('click', () => {
+        appState.itemStudioSubTab = 'browse';
+        renderItemForgeStudio();
+      });
+      document.getElementById('tabItemSubEdit')?.addEventListener('click', () => {
+        appState.itemStudioSubTab = 'edit';
+        renderItemForgeStudio();
+      });
+      document.getElementById('btnStudioManual')?.addEventListener('click', openForgeItemManualModal);
+      document.getElementById('btnStudioRollMagic')?.addEventListener('click', () => {
+        const drop = rollRandomD2Item('Magic', {
+          type: appState.d2ItemTypeFilter !== 'ALL' ? appState.d2ItemTypeFilter : undefined,
+          element: appState.d2ItemElementFilter !== 'ALL' ? appState.d2ItemElementFilter : undefined
+        });
+        appState.activeD2Item = drop;
+        appState.activeD2Roll = drop;
+        appState.activeD2PreviewMode = 'item';
+        appState.itemStudioSubTab = 'edit';
+        rebuildRig(false);
+        renderItemForgeStudio();
+        showToast(`Rolled Magic Drop: ${drop.name}`);
+      });
+      document.getElementById('btnStudioRollRare')?.addEventListener('click', () => {
+        const drop = rollRandomD2Item('Rare', {
+          type: appState.d2ItemTypeFilter !== 'ALL' ? appState.d2ItemTypeFilter : undefined,
+          element: appState.d2ItemElementFilter !== 'ALL' ? appState.d2ItemElementFilter : undefined
+        });
+        appState.activeD2Item = drop;
+        appState.activeD2Roll = drop;
+        appState.activeD2PreviewMode = 'item';
+        appState.itemStudioSubTab = 'edit';
+        rebuildRig(false);
+        renderItemForgeStudio();
+        showToast(`Rolled Rare Drop: ${drop.name}`);
+      });
+
+      if (appState.itemStudioSubTab === 'browse') {
+        const sInp = document.getElementById('inpItemStudioSearch');
+        sInp?.addEventListener('input', (e) => {
+          appState.itemStudioSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderItemForgeStudio();
+          const next = document.getElementById('inpItemStudioSearch');
+          if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+        });
+        document.getElementById('selItemStudioType')?.addEventListener('change', (e) => { appState.d2ItemTypeFilter = e.target.value; renderItemForgeStudio(); });
+        document.getElementById('selItemStudioRarity')?.addEventListener('change', (e) => { appState.d2ItemRarityFilter = e.target.value; renderItemForgeStudio(); });
+        document.getElementById('selItemStudioElem')?.addEventListener('change', (e) => { appState.d2ItemElementFilter = e.target.value; renderItemForgeStudio(); });
+        document.getElementById('selItemStudioAffix')?.addEventListener('change', (e) => { appState.d2ItemAffixFilter = e.target.value; renderItemForgeStudio(); });
+        host.querySelectorAll('[data-itemforge-pick]').forEach((btn) => {
+          const pickedItem = filteredItems.find((x) => x.id === btn.dataset.itemforgePick);
+          if (pickedItem) sharedArtifactInspector.bindItemTile(btn, () => pickedItem);
+          btn.addEventListener('click', () => {
+            selectItemInItemForge(btn.dataset.itemforgePick, { switchToEdit: true, reroll: true });
+          });
+        });
+      } else {
+        document.getElementById('btnInspectActiveD2Item')?.addEventListener('click', () => {
+          if (it) sharedArtifactInspector.openInspectModal(it);
+        });
+        // Draw multi-scale 96 / 64 / 48 Canvas2D item previews
+        [[96, 'cvsItemPreview96'], [64, 'cvsItemPreview64'], [48, 'cvsItemPreview48']].forEach(([sz, cid]) => {
+          const c = document.getElementById(cid);
+          const pctx = c?.getContext('2d');
+          if (pctx) drawItemArtworkToCanvas(pctx, it, sz, { auraOn: appState.itemForgeAuraOn, variantIndex: appState.itemForgeVariantIdx || 0, showStars: true });
+        });
+        // Draw 3-variant comparison canvases
+        host.querySelectorAll('[data-variant-canvas]').forEach((vc) => {
+          const vIdx = Number(vc.dataset.variantCanvas);
+          const vctx = vc.getContext('2d');
+          if (vctx) drawItemArtworkToCanvas(vctx, it, 52, { auraOn: appState.itemForgeAuraOn, variantIndex: vIdx, showStars: false });
+        });
+        // Draw blind recognition mode canvases (strictly NO names, NO borders, NO stars)
+        if (appState.itemForgeBlindMode) {
+          host.querySelectorAll('[data-blind-canvas]').forEach((bc) => {
+            const cid = bc.dataset.blindCanvas;
+            const cItem = allCatalogWorking.find((x) => x.id === cid) || it;
+            const bctx = bc.getContext('2d');
+            if (bctx) drawItemArtworkToCanvas(bctx, cItem, 60, { auraOn: appState.itemForgeAuraOn, variantIndex: 0, showStars: false });
+          });
+          host.querySelectorAll('[data-blind-pick]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              appState.itemForgeBlindGuessId = btn.dataset.blindPick;
+              renderItemForgeStudio();
+            });
+          });
+        }
+
+        host.querySelectorAll('[data-itemforge-calib]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = btn.dataset.itemforgeCalib;
+            const match = MASTER_233_ITEMS_CATALOG.find((x) => x.id === cid);
+            if (match) selectItemInItemForge(match, { switchToEdit: true, reroll: true });
+            else {
+              const cDef = CALIBRATION_5_RECIPES[cid];
+              selectItemInItemForge({
+                id: cid, name: 'Initiate Citadel Blade', rarity: 'Magic', type: cDef.type, slot: 'hand',
+                element: 'physical', set: null, traits: ['edmg', 'fleet'], specialSpell: null,
+                lore: 'Standard-issue blade issued at the Outer Courtyard gate.'
+              }, { switchToEdit: true, reroll: true });
+            }
+          });
+        });
+
+        document.getElementById('btnToggleItemAura')?.addEventListener('click', () => {
+          appState.itemForgeAuraOn = !appState.itemForgeAuraOn;
+          renderItemForgeStudio();
+        });
+        document.getElementById('btnToggleBlindTest')?.addEventListener('click', () => {
+          appState.itemForgeBlindMode = !appState.itemForgeBlindMode;
+          appState.itemForgeBlindGuessId = null;
+          renderItemForgeStudio();
+        });
+        host.querySelectorAll('[data-variant-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const vIdx = Number(btn.dataset.variantPick);
+            appState.itemForgeVariantIdx = vIdx;
+            const variantsList = generateDeterministicItemVariants(it);
+            if (variantsList[vIdx]) {
+              commitLiveItemEdit((w) => {
+                w.artRecipe = { ...variantsList[vIdx].recipe, overrideCalibration: true };
+              }, { rebuild3D: false });
+            } else {
+              renderItemForgeStudio();
+            }
+          });
+        });
+        document.getElementById('btnResetArtRecipe')?.addEventListener('click', () => {
+          appState.itemForgeVariantIdx = 0;
+          commitLiveItemEdit((w) => { delete w.artRecipe; }, { rebuild3D: false });
+        });
+
+        const bindArtField = (domId, recipeKey) => {
+          document.getElementById(domId)?.addEventListener('change', (e) => {
+            commitLiveItemEdit((w) => {
+              const cur = resolveItemArtRecipe(w, appState.itemForgeVariantIdx || 0);
+              w.artRecipe = { ...cur, ...(w.artRecipe || {}), [recipeKey]: e.target.value, overrideCalibration: true };
+            }, { rebuild3D: false });
+          });
+        };
+        bindArtField('selArtShape', 'primaryShape');
+        bindArtField('selArtGuard', 'guard');
+        bindArtField('selArtHandle', 'handle');
+        bindArtField('selArtPommel', 'pommel');
+        bindArtField('selArtMotif', 'motif');
+        bindArtField('selArtMaterial', 'material');
+        bindArtField('selArtAccentMat', 'accentMaterial');
+        bindArtField('selArtAura', 'auraStyle');
+
+        document.getElementById('selItemQuickSwitch')?.addEventListener('change', (e) => {
+          selectItemInItemForge(e.target.value, { switchToEdit: true, reroll: true });
+        });
+        document.getElementById('btnItemResetOrig')?.addEventListener('click', () => {
+          delete appState.itemEditsById[it.id];
+          selectItemInItemForge(it.id, { switchToEdit: true, reroll: true });
+          showToast(`Reverted "${it.name}" to catalog defaults`);
+        });
+        host.querySelectorAll('[data-itemforge-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.activeD2PreviewMode = btn.dataset.itemforgeMode;
+            rebuildRig(false);
+            renderItemForgeStudio();
+          });
+        });
+        document.getElementById('btnItemRerollRolls')?.addEventListener('click', () => {
+          appState.activeD2Roll = rollItemStats(appState.activeD2Item);
+          renderItemForgeStudio();
+          showToast(`Rerolled [Min–Max] stats for "${appState.activeD2Item.name}"`);
+        });
+        document.getElementById('inpItemName')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { w.name = e.target.value.trim() || w.name; }, { rebuild3D: true });
+        });
+        document.getElementById('selItemType')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => {
+            w.type = e.target.value;
+            w.slot = e.target.value === 'Charm' ? 'neck' : 'hand';
+            delete w.artRecipe;
+          }, { rebuild3D: true, rerollStats: false });
+        });
+        document.getElementById('selItemRarity')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { w.rarity = e.target.value; }, { rebuild3D: true, rerollStats: false });
+        });
+        document.getElementById('selItemElem')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { w.element = e.target.value; }, { rebuild3D: true, rerollStats: false });
+        });
+        document.getElementById('selItemSlot')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { w.slot = e.target.value; }, { rebuild3D: false });
+        });
+        document.getElementById('selItemSet')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { w.set = e.target.value || null; }, { rebuild3D: false });
+        });
+
+        host.querySelectorAll('[data-affix-swap-idx]').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const idx = Number(sel.dataset.affixSwapIdx);
+            commitLiveItemEdit((w) => {
+              const traits = [...(w.traits || [])];
+              traits[idx] = sel.value;
+              w.traits = traits;
+            }, { rebuild3D: true, rerollStats: false });
+          });
+        });
+        host.querySelectorAll('[data-affix-val-idx]').forEach((rng) => {
+          rng.addEventListener('input', () => {
+            const idx = Number(rng.dataset.affixValIdx);
+            const val = Number(rng.value);
+            if (!appState.activeD2Roll?.rolledAffixes?.[idx]) return;
+            const af = appState.activeD2Roll.rolledAffixes[idx];
+            af.value = val;
+            af.isMax = val === af.max;
+            af.isMin = val === af.min;
+            const valLabel = rng.nextElementSibling;
+            if (valLabel) {
+              valLabel.style.color = af.isMax ? '#fde047' : '#e2e8f0';
+              valLabel.innerHTML = `+${af.value}${escHtml(af.unit)} <span style="color:var(--text-muted);">[${af.min}–${af.max}]</span>${af.isMax ? ' ★' : ''}`;
+            }
+            const specBox = document.getElementById('txtItemChatSpec');
+            if (specBox) specBox.value = buildChatEditSummaryForItem(appState.activeD2Item, appState.activeD2Roll);
+          });
+        });
+        host.querySelectorAll('[data-affix-del-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.affixDelIdx);
+            commitLiveItemEdit((w) => {
+              w.traits = (w.traits || []).filter((_, i) => i !== idx);
+            }, { rebuild3D: true });
+          });
+        });
+        document.getElementById('btnItemAddAffix')?.addEventListener('click', () => {
+          const used = new Set(it.traits || []);
+          const nextKey = affixKeysSorted.find((k) => !used.has(k)) || affixKeysSorted[0];
+          commitLiveItemEdit((w) => {
+            w.traits = [...(w.traits || []), nextKey];
+          }, { rebuild3D: true });
+        });
+
+        document.getElementById('btnItemAddSpell')?.addEventListener('click', () => {
+          commitLiveItemEdit((w) => {
+            w.specialSpell = {
+              name: `${w.name.toUpperCase()} BURST`,
+              pattern: 'arc',
+              cooldown: '600f / 10s',
+              desc: 'Signature spell (periodic auto-cast, 340px range)'
+            };
+          }, { rebuild3D: true });
+        });
+        document.getElementById('btnItemRemoveSpell')?.addEventListener('click', () => {
+          commitLiveItemEdit((w) => { w.specialSpell = null; }, { rebuild3D: true });
+        });
+        document.getElementById('inpSpellName')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { if (w.specialSpell) w.specialSpell.name = e.target.value; }, { rebuild3D: false });
+        });
+        document.getElementById('selSpellPattern')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { if (w.specialSpell) w.specialSpell.pattern = e.target.value; }, { rebuild3D: true });
+        });
+        document.getElementById('inpSpellCd')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { if (w.specialSpell) w.specialSpell.cooldown = e.target.value; }, { rebuild3D: false });
+        });
+        document.getElementById('inpSpellDesc')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { if (w.specialSpell) w.specialSpell.desc = e.target.value; }, { rebuild3D: false });
+        });
+        document.getElementById('inpItemLore')?.addEventListener('change', (e) => {
+          commitLiveItemEdit((w) => { w.lore = e.target.value; }, { rebuild3D: false });
+        });
+        document.getElementById('colItemPrimary')?.addEventListener('input', (e) => {
+          commitLiveItemEdit((w) => { w.customPrimaryHex = e.target.value; }, { rebuild3D: true, rerollStats: false });
+        });
+        document.getElementById('colItemGlow')?.addEventListener('input', (e) => {
+          commitLiveItemEdit((w) => { w.customHiHex = e.target.value; }, { rebuild3D: true, rerollStats: false });
+        });
+        document.getElementById('btnItemResetCol')?.addEventListener('click', () => {
+          commitLiveItemEdit((w) => { delete w.customPrimaryHex; delete w.customHiHex; }, { rebuild3D: true, rerollStats: false });
+        });
+        document.getElementById('btnCopyItemSpecForChat')?.addEventListener('click', async () => {
+          const txt = document.getElementById('txtItemChatSpec')?.value || chatSpecText;
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast('Copied item edit spec — paste right into chat!');
+          } catch {
+            const box = document.getElementById('txtItemChatSpec');
+            if (box) { box.focus(); box.select(); }
+            showToast('Spec selected — press Ctrl+C to copy for chat!');
+          }
+        });
+        document.getElementById('btnItemBrowseAll')?.addEventListener('click', () => {
+          appState.itemStudioSubTab = 'browse';
+          renderItemForgeStudio();
+        });
+        document.getElementById('btnItemEquipOnHero')?.addEventListener('click', () => {
+          const curItem = appState.activeD2Item;
+          if (!curItem) return;
+          const mapping = getForgeWeaponMappingForItem(curItem);
+          pushUndoSnapshot();
+          appState.recipe.parts[mapping.slot] = mapping.partId;
+          if (mapping.offhand) appState.recipe.parts[mapping.offhand.slot] = mapping.offhand.partId;
+          if (mapping.mainhand) appState.recipe.parts[mapping.mainhand.slot] = mapping.mainhand.partId;
+          if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+          appState.recipe.partTweaks[mapping.slot] = {
+            ...(appState.recipe.partTweaks[mapping.slot] || {}),
+            tintHex: mapping.tintHex,
+            accentHex: mapping.accentHex
+          };
+          markDirty(true);
+          switchView('forge');
+          showToast(`Equipped "${curItem.name}" onto ${appState.recipe.name}`);
+        });
+      }
+    }
+
     function switchView(viewId) {
+      appState.activeView = viewId;
       document.querySelectorAll('.nav-tab[data-view]').forEach((t) => t.classList.toggle('active', t.dataset.view === viewId));
-      document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${viewId}`));
+      const panelId = viewId === 'items' ? 'forge' : viewId;
+      document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${panelId}`));
+      document.body.classList.toggle('item-forge-mode', viewId === 'items');
+
+      if (viewId === 'items') {
+        if (!appState.activeD2Item) {
+          const defItem = MASTER_233_ITEMS_CATALOG.find((x) => x.id === 'venomfang') || MASTER_233_ITEMS_CATALOG[0];
+          appState.activeD2Item = getWorkingD2Item(defItem);
+          appState.activeD2Roll = rollItemStats(appState.activeD2Item);
+          appState.activeD2PreviewMode = 'item';
+        }
+        deselectForgeSlot(true);
+        renderItemForgeStudio();
+        setTimeout(() => { resizeThree(); resizeAsciiCanvas(); rebuildRig(false); }, 25);
+        return;
+      }
+
+      if (viewId === 'forge') {
+        if (appState.activeD2Item) {
+          appState.activeD2Item = null;
+          rebuildRig(false);
+          renderIconRail();
+          renderEditorPane();
+        }
+        setTimeout(() => { resizeThree(); resizeAsciiCanvas(); }, 20);
+      }
       if (viewId === 'catalog') renderCatalogView(document.getElementById('inpCatalogSearch').value);
       if (viewId === 'gates') loadPipelineGatesView();
-      if (viewId === 'forge') setTimeout(() => { resizeThree(); resizeAsciiCanvas(); }, 20);
     }
 
     // -------------------------------------------------------------------------
@@ -4434,6 +6889,67 @@
       document.getElementById('btnHideDock').addEventListener('click', toggleDock);
       document.getElementById('btnShowDock').addEventListener('click', toggleDock);
 
+      document.getElementById('btnToggleJointPins')?.addEventListener('click', (e) => {
+        appState.showJointPins = !appState.showJointPins;
+        setJointPinsVisible(appState.showJointPins);
+        e.currentTarget.classList.toggle('active', appState.showJointPins);
+        requestRender();
+      });
+      document.getElementById('btnAutoFrame')?.addEventListener('click', (e) => {
+        appState.autoFrame = !appState.autoFrame;
+        e.currentTarget.classList.toggle('active', appState.autoFrame);
+        showToast(`Contextual Auto-Frame: ${appState.autoFrame ? 'ON' : 'OFF'}`);
+      });
+
+      document.getElementById('btnGizmoTranslate')?.addEventListener('click', () => {
+        appState.selectedBoneName = null;
+        if (!appState.selectedForgeSlot) {
+          selectForgeSlot(MODULAR_SLOT_ORDER.includes(appState.activeTab) ? appState.activeTab : 'weaponR');
+        }
+        setGizmoMode('translate');
+      });
+      document.getElementById('btnGizmoScale')?.addEventListener('click', () => {
+        appState.selectedBoneName = null;
+        if (!appState.selectedForgeSlot) {
+          selectForgeSlot(MODULAR_SLOT_ORDER.includes(appState.activeTab) ? appState.activeTab : 'weaponR');
+        }
+        setGizmoMode('scale');
+      });
+      document.getElementById('btnGizmoRotate')?.addEventListener('click', () => {
+        attachGizmoToJoint(appState.selectedJoint || 'chest');
+      });
+      document.getElementById('btnGizmoDeselect')?.addEventListener('click', () => deselectForgeSlot(false));
+
+      const applyToolbarQuickColor = (ch, hex) => {
+        const sKey = appState.selectedForgeSlot || (MODULAR_SLOT_ORDER.includes(appState.activeTab) ? appState.activeTab : null);
+        if (!sKey) return;
+        if (!appState.recipe.partTweaks) appState.recipe.partTweaks = {};
+        appState.recipe.partTweaks[sKey] = { ...(appState.recipe.partTweaks[sKey] || {}), [ch]: hex };
+        markDirty(true);
+        rebuildRig();
+        renderIconRail();
+        if (appState.activeTab === sKey || appState.activeTab === 'colors') renderEditorPane();
+        syncQuickColorBar();
+      };
+      document.getElementById('gizmoQuickPrimary')?.addEventListener('change', () => pushUndoSnapshot());
+      document.getElementById('gizmoQuickPrimary')?.addEventListener('input', (e) => applyToolbarQuickColor('tintHex', e.target.value));
+      document.getElementById('gizmoQuickAccent')?.addEventListener('change', () => pushUndoSnapshot());
+      document.getElementById('gizmoQuickAccent')?.addEventListener('input', (e) => applyToolbarQuickColor('accentHex', e.target.value));
+      document.getElementById('btnGizmoResetColor')?.addEventListener('click', () => {
+        const sKey = appState.selectedForgeSlot || (MODULAR_SLOT_ORDER.includes(appState.activeTab) ? appState.activeTab : null);
+        if (!sKey) return;
+        pushUndoSnapshot();
+        if (appState.recipe.partTweaks?.[sKey]) {
+          delete appState.recipe.partTweaks[sKey].tintHex;
+          delete appState.recipe.partTweaks[sKey].accentHex;
+        }
+        rebuildRig();
+        renderIconRail();
+        renderEditorPane();
+        syncQuickColorBar();
+        showToast(`Reset ${sKey.toUpperCase()} color`);
+      });
+
       window.addEventListener('keydown', (e) => {
         const inField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
@@ -4451,8 +6967,25 @@
           saveActiveCharacter({ openSandbox: false });
           return;
         }
-        if (!inField && (e.key === 'h' || e.key === 'H')) {
-          toggleDock();
+        if (!inField && !e.ctrlKey && !e.metaKey) {
+          if (e.key === 'h' || e.key === 'H') toggleDock();
+          else if (e.key === 'g' || e.key === 'G') {
+            appState.selectedBoneName = null;
+            if (!appState.selectedForgeSlot) {
+              selectForgeSlot(MODULAR_SLOT_ORDER.includes(appState.activeTab) ? appState.activeTab : 'weaponR');
+            }
+            setGizmoMode('translate');
+          } else if (e.key === 's' || e.key === 'S') {
+            appState.selectedBoneName = null;
+            if (!appState.selectedForgeSlot) {
+              selectForgeSlot(MODULAR_SLOT_ORDER.includes(appState.activeTab) ? appState.activeTab : 'weaponR');
+            }
+            setGizmoMode('scale');
+          } else if (e.key === 'r' || e.key === 'R') {
+            attachGizmoToJoint(appState.selectedJoint || 'chest');
+          } else if (e.key === 'Escape' && (appState.selectedForgeSlot || appState.selectedBoneName)) {
+            deselectForgeSlot(false);
+          }
         }
       });
 
@@ -4501,6 +7034,148 @@
       document.getElementById('btnBakeAndTest').addEventListener('click', () => saveActiveCharacter({ openSandbox: true }));
       document.getElementById('inpCatalogSearch').addEventListener('input', (e) => renderCatalogView(e.target.value));
       document.getElementById('btnRunAudit').addEventListener('click', loadPipelineGatesView);
+
+      // Cohesive Studio Asset Browser, Timeline Scrubber, Crystal/Skeleton Overlays & Intent Router
+      const renderAssetBrowserList = () => {
+        const listEl = document.getElementById('leftBrowserList');
+        const cntEl = document.getElementById('lblBrowserCount');
+        if (!listEl) return;
+        const cat = appState.assetBrowserCat;
+        const items = DEFAULT_FORGE_ASSET_REGISTRY.query({
+          type: cat === 'all' ? null : cat,
+          text: appState.assetBrowserSearch
+        }).slice(0, 80);
+        if (cntEl) cntEl.textContent = `${items.length}`;
+        listEl.innerHTML = items.map((entry) => `
+          <button class="left-browser-item" type="button" data-ab-id="${escHtml(entry.id)}" title="${escHtml(entry.id)} · ${escHtml(entry.sourceFile)}">
+            <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(entry.label)}</div>
+            <div class="kz-tabular" style="font-size:9.5px;color:var(--text-muted);">${escHtml(entry.type)} · ${escHtml(entry.slot || entry.subRole || 'part')}</div>
+          </button>`).join('');
+        listEl.querySelectorAll('[data-ab-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const entry = DEFAULT_FORGE_ASSET_REGISTRY.resolveById(btn.dataset.abId);
+            if (!entry) return;
+            if (entry.type === 'weapon_subcomponent' && entry.subRole && appState.rig) {
+              appState.weaponSubOverrides[entry.subRole] = entry.id;
+              try {
+                swapWeaponSubComponent(appState.rig, 'weaponR', entry.subRole, entry.id, appState.rig.materials);
+                applyViewportMaterials(appState.rig);
+                updatePoseAndAscii(true);
+                requestRender();
+              } catch (_) { rebuildRig(); }
+            } else if (entry.type === 'crystal_preset' && entry.metadata) {
+              appState.crystalModifier.enabled = true;
+              appState.crystalModifier.crystalHex = entry.metadata.crystalHex;
+              rebuildRig();
+            } else if (entry.slot && MODULAR_SLOT_ORDER.includes(entry.slot)) {
+              pushUndoSnapshot();
+              appState.recipe.parts[entry.slot] = entry.metadata?.rawId || entry.id;
+              rebuildRig();
+              renderIconRail();
+              renderEditorPane();
+            }
+            showToast(`Loaded canonical asset: ${entry.id}`);
+          });
+        });
+      };
+      document.querySelectorAll('#leftBrowserTabs [data-abcat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.assetBrowserCat = btn.dataset.abcat;
+          document.querySelectorAll('#leftBrowserTabs [data-abcat]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderAssetBrowserList();
+        });
+      });
+      document.getElementById('inpAssetBrowserSearch')?.addEventListener('input', (e) => {
+        appState.assetBrowserSearch = e.target.value;
+        renderAssetBrowserList();
+      });
+      document.getElementById('btnToggleBrowser')?.addEventListener('click', (e) => {
+        const el = document.getElementById('leftStudioBrowser');
+        if (el) e.currentTarget.classList.toggle('active', !el.classList.toggle('collapsed'));
+        setTimeout(() => { resizeThree(); resizeAsciiCanvas(); }, 20);
+      });
+      document.getElementById('btnToggleSkeletonHelper')?.addEventListener('click', (e) => {
+        appState.showSkeletonHelper = !appState.showSkeletonHelper;
+        e.currentTarget.classList.toggle('active', appState.showSkeletonHelper);
+        rebuildRig();
+      });
+      document.getElementById('btnToggleCrystalShell')?.addEventListener('click', (e) => {
+        appState.crystalModifier.enabled = !appState.crystalModifier.enabled;
+        e.currentTarget.classList.toggle('active', appState.crystalModifier.enabled);
+        rebuildRig();
+      });
+
+      const clipSel = document.getElementById('selTimelineClip');
+      const scrubRng = document.getElementById('rngTimelineScrub');
+      const timeLbl = document.getElementById('lblTimelineTime');
+      const evBar = document.getElementById('timelineEventBar');
+      const syncTimelineUi = () => {
+        const clip = DEFAULT_7_ATTACK_BOSS_CLIPS.find((c) => c.id === appState.timelineClipId) || DEFAULT_7_ATTACK_BOSS_CLIPS[0];
+        if (clipSel && clipSel.options.length === 0) {
+          clipSel.innerHTML = DEFAULT_7_ATTACK_BOSS_CLIPS.map((c) => `<option value="${escHtml(c.id)}">${escHtml(c.label)}</option>`).join('');
+        }
+        if (clipSel) clipSel.value = clip.id;
+        if (scrubRng) {
+          scrubRng.max = String(clip.duration);
+          scrubRng.value = String(appState.timelineTimeSec);
+        }
+        if (timeLbl) timeLbl.textContent = `${appState.timelineTimeSec.toFixed(2)}s`;
+        if (evBar) {
+          evBar.innerHTML = (clip.events || []).map((ev) => `<button type="button" class="timeline-ev-chip ${Math.abs(ev.time - appState.timelineTimeSec) < 0.06 ? 'active' : ''}" data-ev-time="${ev.time}">${escHtml(ev.stage)} (${ev.time.toFixed(2)}s)</button>`).join('');
+          evBar.querySelectorAll('[data-ev-time]').forEach((b) => {
+            b.addEventListener('click', () => {
+              appState.timelineTimeSec = Number(b.dataset.evTime);
+              syncTimelineUi();
+              updatePoseAndAscii(true);
+              requestRender();
+            });
+          });
+        }
+      };
+      clipSel?.addEventListener('change', (e) => {
+        appState.timelineClipId = e.target.value;
+        appState.timelineTimeSec = 0.42;
+        syncTimelineUi();
+        updatePoseAndAscii(true);
+        requestRender();
+      });
+      scrubRng?.addEventListener('input', (e) => {
+        appState.timelineTimeSec = Number(e.target.value);
+        syncTimelineUi();
+        updatePoseAndAscii(true);
+        requestRender();
+      });
+      document.getElementById('btnTimelinePlay')?.addEventListener('click', () => {
+        appState.timelineTimeSec = appState.timelineTimeSec > 0 ? 0 : 0.45;
+        syncTimelineUi();
+        updatePoseAndAscii(true);
+        requestRender();
+      });
+      document.getElementById('btnRunIntent')?.addEventListener('click', () => {
+        const inp = document.getElementById('inpForgeIntent');
+        const txt = inp?.value || '';
+        const routed = classifyAndRouteForgeIntent(txt, {
+          selectedSlot: appState.selectedForgeSlot,
+          selectedBone: appState.selectedBoneName,
+          activeClipId: appState.timelineClipId
+        });
+        if (routed.operation === 'apply_crystal_shell') {
+          appState.crystalModifier.enabled = true;
+          rebuildRig();
+        } else if (routed.operation === 'remove_crystal_shell') {
+          appState.crystalModifier.enabled = false;
+          rebuildRig();
+        } else if (routed.operation === 'remove_armor_expose_anatomy') {
+          pushUndoSnapshot();
+          appState.recipe.parts.shoulders = 'none';
+          rebuildRig();
+          renderIconRail();
+          renderEditorPane();
+        }
+        showToast(`Intent [${routed.intentClass}]: ${routed.operation}`);
+      });
+      renderAssetBrowserList();
+      syncTimelineUi();
     }
 
     // Boot Character Forge v3
@@ -4512,6 +7187,9 @@
     resizeAsciiCanvas();
     rebuildRig(false);
     refreshProjectCharacters();
+    if (new URLSearchParams(window.location.search).get('view') === 'items') {
+      switchView('items');
+    }
     requestAnimationFrame(mainAnimLoop);
   </script>
 </body>

@@ -1,0 +1,2674 @@
+{
+  "schema": "KIZUNA_TRACK_B_NAMING_REVIEW_V1",
+  "creator_approval": "PENDING",
+  "note": "Proposal-only audit. kizuna_items_db_233.mjs remains untouched until Creator sign-off at Checkpoint 2.",
+  "counts": {
+    "total_reviewed_entries": 135,
+    "boss_relics": 90,
+    "mythics": 23,
+    "watch_list": 16,
+    "generic": 34,
+    "secrets": 7
+  },
+  "entries": [
+    {
+      "current_id": "abysspearl",
+      "current_name": "Abyss Pearl",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "void",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "leviathan"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Leviathan",
+      "options": {
+        "option_a_lore": "Leviathan's Abyss Pearl Relic",
+        "option_b_material": "Obsidian-Inlaid Charm",
+        "option_c_playful": "Null Wink Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "captainscompass",
+      "current_name": "Captain's Compass",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "brinebeard"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Captain Brinebeard",
+      "options": {
+        "option_a_lore": "Captain's Oath-Charm",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "colossusbelt",
+      "current_name": "Colossus Belt",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "forge_scarab_juggernaut"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Scarab Juggernaut",
+      "options": {
+        "option_a_lore": "Scarab's Colossus Belt",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "emberheartpendant",
+      "current_name": "Emberheart Pendant",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "lina_reverse"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Lina Reverse",
+      "options": {
+        "option_a_lore": "Lina's Emberheart Pendant",
+        "option_b_material": "Slag-Tempered Charm",
+        "option_c_playful": "Little Pyre Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "fedora",
+      "current_name": "Fedora",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "indie"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Indie",
+      "options": {
+        "option_a_lore": "Indie's Fedora",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "furnacecore",
+      "current_name": "Furnace Core",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "dreadnot"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Dreadnought",
+      "options": {
+        "option_a_lore": "Dreadnought's Furnace Core",
+        "option_b_material": "Slag-Tempered Charm",
+        "option_c_playful": "Little Pyre Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "glacierpendant",
+      "current_name": "Glacier Pendant",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "frost"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Frost Titan; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Frostbound Locket of Silence",
+        "option_b_material": "Permafrost Tear Vial",
+        "option_c_playful": "Winter Breath"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "goldenpeel",
+      "current_name": "Golden Peel",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "bananqueen"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Banan Queen",
+      "options": {
+        "option_a_lore": "Banan's Golden Peel",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "gumball",
+      "current_name": "Gumball",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "sugarplum"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sugarplum",
+      "options": {
+        "option_a_lore": "Sugarplum's Gumball",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "hollowkey",
+      "current_name": "Hollow Key",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "hollowwarden"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Hollow Warden",
+      "options": {
+        "option_a_lore": "Hollow's Oath-Charm Relic",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "honeycomb",
+      "current_name": "Honeycomb",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "honeybear"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Honeybear",
+      "options": {
+        "option_a_lore": "Honeybear's Honeycomb",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "hourglasspendant",
+      "current_name": "Hourglass Pendant",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "timeoracle"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Time Oracle",
+      "options": {
+        "option_a_lore": "Time's Hourglass Pendant",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "inkwell",
+      "current_name": "Inkwell of Endings",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "librarian"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of The Librarian",
+      "options": {
+        "option_a_lore": "The's Inkwell of Endings Relic",
+        "option_b_material": "Glacial-Riveted Charm",
+        "option_c_playful": "Frostbite Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "keyward",
+      "current_name": "Key Ward",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sora Gateguard",
+      "options": {
+        "option_a_lore": "Sora's Key Ward Relic",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "nightweave",
+      "current_name": "Nightweave",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "void",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "isoka"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Isoka",
+      "options": {
+        "option_a_lore": "Isoka's Nightweave",
+        "option_b_material": "Obsidian-Inlaid Charm",
+        "option_c_playful": "Null Wink Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "oraclegear",
+      "current_name": "Oracle Gear",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "timeoracle"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Time Oracle",
+      "options": {
+        "option_a_lore": "Time's Oracle Gear",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "porkcrown",
+      "current_name": "Pork Crown",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "porkking"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pork King",
+      "options": {
+        "option_a_lore": "Pork's Oath-Charm",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "prismcharm",
+      "current_name": "Prism Charm",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "sora"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sora",
+      "options": {
+        "option_a_lore": "Sora's Prism Charm",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "roninscode",
+      "current_name": "Ronin's Code",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "ronin"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Ronin",
+      "options": {
+        "option_a_lore": "Ronin's Oath-Charm",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stormeye",
+      "current_name": "Storm Eye",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "lightning",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "storm"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Storm Sovereign",
+      "options": {
+        "option_a_lore": "Storm's Oath-Charm",
+        "option_b_material": "Copper-Coiled Charm",
+        "option_c_playful": "Spark-Kiss Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thorncrown",
+      "current_name": "Thorn Crown",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "thorndjinn"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Thorn Djinn",
+      "options": {
+        "option_a_lore": "Thorn's Oath-Charm",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thunderheartpendant",
+      "current_name": "Thunderheart Pendant",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "lightning",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "conductor"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of The Conductor",
+      "options": {
+        "option_a_lore": "The's Thunderheart Pendant",
+        "option_b_material": "Copper-Coiled Charm",
+        "option_c_playful": "Spark-Kiss Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "toxinpendant",
+      "current_name": "Toxin Pendant",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "poison",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "forge_broodmother_widow"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Broodmother Widow",
+      "options": {
+        "option_a_lore": "Broodmother's Toxin Pendant",
+        "option_b_material": "Resin-Cured Charm",
+        "option_c_playful": "Sting-Jar Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "wobbleflask",
+      "current_name": "Wobble Flask",
+      "rarity": "Unique",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "wobble"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Wobble",
+      "options": {
+        "option_a_lore": "Wobble's Oath-Charm",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "boulderfist",
+      "current_name": "Boulderfist",
+      "rarity": "Unique",
+      "type": "Crossbow",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "gargantua"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Gargantua",
+      "options": {
+        "option_a_lore": "Gargantua's Boulderfist",
+        "option_b_material": "Cold-Riveted Crossbow",
+        "option_c_playful": "Old Reliable Crossbow"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "bookmark",
+      "current_name": "Bookmark of Silence",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "librarian"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of The Librarian",
+      "options": {
+        "option_a_lore": "The's Bookmark of Silence",
+        "option_b_material": "Glacial-Riveted Dagger",
+        "option_c_playful": "Frostbite Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "brasskey",
+      "current_name": "Brass Key",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sora Gateguard",
+      "options": {
+        "option_a_lore": "Sora's Brass Key Relic",
+        "option_b_material": "Cold-Riveted Dagger",
+        "option_c_playful": "Old Reliable Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "lockbreaker",
+      "current_name": "Lockbreaker",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sora Gateguard",
+      "options": {
+        "option_a_lore": "Sora's Lockbreaker",
+        "option_b_material": "Cold-Riveted Dagger",
+        "option_c_playful": "Old Reliable Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "mudflinger",
+      "current_name": "Mudflinger",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "porkking"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pork King",
+      "options": {
+        "option_a_lore": "Pork's Mudflinger",
+        "option_b_material": "Cold-Riveted Dagger",
+        "option_c_playful": "Old Reliable Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "starshard",
+      "current_name": "Star Shard",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "starweaver"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Starweaver",
+      "options": {
+        "option_a_lore": "Starweaver's Star Shard",
+        "option_b_material": "Cold-Riveted Dagger",
+        "option_c_playful": "Old Reliable Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stinger",
+      "current_name": "Stinger",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "forge_crimson_hornet"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Crimson Hornet",
+      "options": {
+        "option_a_lore": "Crimson's Stinger",
+        "option_b_material": "Cold-Riveted Dagger",
+        "option_c_playful": "Old Reliable Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "twinfangdagger",
+      "current_name": "Twin Fang Dagger",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [
+        "isoka"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Isoka; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Isoka's Twin Fang Dagger",
+        "option_b_material": "Cold-Riveted Dagger",
+        "option_c_playful": "Old Reliable Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "viperfang",
+      "current_name": "Viper Fang",
+      "rarity": "Unique",
+      "type": "Dagger",
+      "element": "poison",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "forge_broodmother_widow"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Broodmother Widow",
+      "options": {
+        "option_a_lore": "Broodmother's Viper Fang",
+        "option_b_material": "Resin-Cured Dagger",
+        "option_c_playful": "Sting-Jar Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "emberjavelin",
+      "current_name": "Ember Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "forge_crimson_hornet"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Crimson Hornet; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Crimson's Ember Javelin",
+        "option_b_material": "Slag-Tempered Javelin",
+        "option_c_playful": "Little Pyre Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "frostjavelin",
+      "current_name": "Frost Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "ice",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Frost Javelin",
+        "option_b_material": "Glacial-Riveted Javelin",
+        "option_c_playful": "Frostbite Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "gildedjavelin",
+      "current_name": "Gilded Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Gilded Javelin",
+        "option_b_material": "Cold-Riveted Javelin",
+        "option_c_playful": "Old Reliable Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "honeyjavelin",
+      "current_name": "Honey Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "vespa"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Vespa; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Vespa's Honey Javelin",
+        "option_b_material": "Cold-Riveted Javelin",
+        "option_c_playful": "Old Reliable Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "moonjavelin",
+      "current_name": "Moon Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Moon Javelin",
+        "option_b_material": "Cold-Riveted Javelin",
+        "option_c_playful": "Old Reliable Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "siegecannon",
+      "current_name": "Siege Cannon",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "dreadnot"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Dreadnought",
+      "options": {
+        "option_a_lore": "Dreadnought's Siege Cannon",
+        "option_b_material": "Slag-Tempered Javelin",
+        "option_c_playful": "Little Pyre Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "skyjavelin",
+      "current_name": "Sky Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "sora"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sora",
+      "options": {
+        "option_a_lore": "Sora's Sky Javelin",
+        "option_b_material": "Cold-Riveted Javelin",
+        "option_c_playful": "Old Reliable Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stormjavelin",
+      "current_name": "Storm Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Storm Javelin",
+        "option_b_material": "Copper-Coiled Javelin",
+        "option_c_playful": "Spark-Kiss Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thornjavelin",
+      "current_name": "Thorn Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Thorn Javelin",
+        "option_b_material": "Cold-Riveted Javelin",
+        "option_c_playful": "Old Reliable Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "voidjavelin",
+      "current_name": "Void Javelin",
+      "rarity": "Unique",
+      "type": "Javelin",
+      "element": "void",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Void Javelin",
+        "option_b_material": "Obsidian-Inlaid Javelin",
+        "option_c_playful": "Null Wink Javelin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "embershield",
+      "current_name": "Ember Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "lina_reverse"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Lina Reverse; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Hearth-Ash Heater",
+        "option_b_material": "Slag-Tempered Buckler",
+        "option_c_playful": "Soot-Coat Ward"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "frostshield",
+      "current_name": "Frost Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "frost"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Frost Titan; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Glacier-Slab Bulwark",
+        "option_b_material": "Rime-Locked Mirror Plate",
+        "option_c_playful": "Frostbound Door"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "galvanicshield",
+      "current_name": "Galvanic Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "lightning",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "conductor"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of The Conductor",
+      "options": {
+        "option_a_lore": "The's Galvanic Shield",
+        "option_b_material": "Copper-Coiled Shield",
+        "option_c_playful": "Spark-Kiss Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "gildedshield",
+      "current_name": "Gilded Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Gilded Shield",
+        "option_b_material": "Cold-Riveted Shield",
+        "option_c_playful": "Old Reliable Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "ironplating",
+      "current_name": "Iron Plating",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "forge_scarab_juggernaut"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Scarab Juggernaut",
+      "options": {
+        "option_a_lore": "Scarab's Iron Plating Relic",
+        "option_b_material": "Slag-Tempered Shield",
+        "option_c_playful": "Little Pyre Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "leviathanscale",
+      "current_name": "Leviathan Scale",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "leviathan"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Leviathan",
+      "options": {
+        "option_a_lore": "Leviathan's Oath-Shield",
+        "option_b_material": "Glacial-Riveted Shield",
+        "option_c_playful": "Frostbite Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "moonshield",
+      "current_name": "Moon Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "moonhowl"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Moonhowl; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Moonhowl's Moon Shield",
+        "option_b_material": "Cold-Riveted Shield",
+        "option_c_playful": "Old Reliable Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "nullshield",
+      "current_name": "Null Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "void",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "hollowwarden"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Hollow Warden",
+      "options": {
+        "option_a_lore": "Hollow's Null Shield",
+        "option_b_material": "Obsidian-Inlaid Shield",
+        "option_c_playful": "Null Wink Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "ledger",
+      "current_name": "Overdue Ledger",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "librarian"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of The Librarian",
+      "options": {
+        "option_a_lore": "The's Overdue Ledger",
+        "option_b_material": "Glacial-Riveted Shield",
+        "option_c_playful": "Frostbite Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "royalpeelshield",
+      "current_name": "Royal Peel Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "bananqueen"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Banan Queen",
+      "options": {
+        "option_a_lore": "Banan's Royal Peel Shield",
+        "option_b_material": "Cold-Riveted Shield",
+        "option_c_playful": "Old Reliable Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thornshield",
+      "current_name": "Thorn Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "thorndjinn"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Thorn Djinn; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Thorn's Oath-Shield",
+        "option_b_material": "Cold-Riveted Shield",
+        "option_c_playful": "Old Reliable Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "wobbleshield",
+      "current_name": "Wobble Shield",
+      "rarity": "Unique",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "wobble"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Wobble",
+      "options": {
+        "option_a_lore": "Wobble's Oath-Shield",
+        "option_b_material": "Cold-Riveted Shield",
+        "option_c_playful": "Old Reliable Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "frostlance",
+      "current_name": "Frost Lance",
+      "rarity": "Unique",
+      "type": "Spear",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "frost"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Frost Titan",
+      "options": {
+        "option_a_lore": "Titanspine Icicle Pike",
+        "option_b_material": "Cryo-Hardened Glaive",
+        "option_c_playful": "Cold Shoulder"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "moonlance",
+      "current_name": "Moon Lance",
+      "rarity": "Unique",
+      "type": "Spear",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "moonhowl"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Moonhowl",
+      "options": {
+        "option_a_lore": "Moonhowl's Moon Lance",
+        "option_b_material": "Cold-Riveted Spear",
+        "option_c_playful": "Old Reliable Spear"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "mountainshard",
+      "current_name": "Mountain Shard",
+      "rarity": "Unique",
+      "type": "Spear",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "gargantua"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Gargantua",
+      "options": {
+        "option_a_lore": "Gargantua's Mountain Shard Relic",
+        "option_b_material": "Cold-Riveted Spear",
+        "option_c_playful": "Old Reliable Spear"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "sunfire_spear",
+      "current_name": "Sunfire Spear",
+      "rarity": "Unique",
+      "type": "Spear",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "pip"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pip (Solar Twin)",
+      "options": {
+        "option_a_lore": "Pip's Sunfire Spear",
+        "option_b_material": "Slag-Tempered Spear",
+        "option_c_playful": "Little Pyre Spear"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thornlance",
+      "current_name": "Thorn Lance",
+      "rarity": "Unique",
+      "type": "Spear",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "thorndjinn"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Thorn Djinn",
+      "options": {
+        "option_a_lore": "Thorn's Oath-Spear",
+        "option_b_material": "Cold-Riveted Spear",
+        "option_c_playful": "Old Reliable Spear"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "tidelance",
+      "current_name": "Tide Lance",
+      "rarity": "Unique",
+      "type": "Spear",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "leviathan"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Leviathan",
+      "options": {
+        "option_a_lore": "Leviathan's Tide Lance",
+        "option_b_material": "Cold-Riveted Spear",
+        "option_c_playful": "Old Reliable Spear"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "doomstaff",
+      "current_name": "Doom Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "dreadnot"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Dreadnought",
+      "options": {
+        "option_a_lore": "Dreadnought's Doom Staff",
+        "option_b_material": "Cold-Riveted Staff",
+        "option_c_playful": "Old Reliable Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "emberstaff",
+      "current_name": "Ember Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "fire",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Ember Staff",
+        "option_b_material": "Slag-Tempered Staff",
+        "option_c_playful": "Little Pyre Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "gildedsceptre",
+      "current_name": "Gilded Sceptre",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "bananqueen"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Banan Queen",
+      "options": {
+        "option_a_lore": "Banan's Gilded Sceptre",
+        "option_b_material": "Cold-Riveted Staff",
+        "option_c_playful": "Old Reliable Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "gildedstaff",
+      "current_name": "Gilded Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Gilded Staff",
+        "option_b_material": "Cold-Riveted Staff",
+        "option_c_playful": "Old Reliable Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "glacierstaff",
+      "current_name": "Glacier Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "ice",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Glacier Staff",
+        "option_b_material": "Glacial-Riveted Staff",
+        "option_c_playful": "Frostbite Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "honeystaff",
+      "current_name": "Honey Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "vespa"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Vespa; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Vespa's Honey Staff",
+        "option_b_material": "Cold-Riveted Staff",
+        "option_c_playful": "Old Reliable Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "moonstaff",
+      "current_name": "Moon Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Moon Staff",
+        "option_b_material": "Cold-Riveted Staff",
+        "option_c_playful": "Old Reliable Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thornstaff",
+      "current_name": "Thorn Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Thorn Staff",
+        "option_b_material": "Cold-Riveted Staff",
+        "option_c_playful": "Old Reliable Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thunderstaff",
+      "current_name": "Thunder Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Thunder Staff",
+        "option_b_material": "Copper-Coiled Staff",
+        "option_c_playful": "Spark-Kiss Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "voidstaff",
+      "current_name": "Void Staff",
+      "rarity": "Unique",
+      "type": "Staff",
+      "element": "void",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Void Staff",
+        "option_b_material": "Obsidian-Inlaid Staff",
+        "option_c_playful": "Null Wink Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "assassinsblade",
+      "current_name": "Assassin's Blade",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [
+        "isoka"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Isoka; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Isoka's Assassin's Blade",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "bearclaw",
+      "current_name": "Bear Claw",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "honeybear"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Honeybear",
+      "options": {
+        "option_a_lore": "Honeybear's Bear Claw",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "brinecutlass",
+      "current_name": "Brine Cutlass",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "ice",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "brinebeard"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Captain Brinebeard",
+      "options": {
+        "option_a_lore": "Captain's Brine Cutlass",
+        "option_b_material": "Glacial-Riveted Sword",
+        "option_c_playful": "Frostbite Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "bullwhip",
+      "current_name": "Bullwhip",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "indie"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Indie",
+      "options": {
+        "option_a_lore": "Indie's Bullwhip",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "candycane",
+      "current_name": "Candy Cane",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "sugarplum"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sugarplum",
+      "options": {
+        "option_a_lore": "Sugarplum's Candy Cane",
+        "option_b_material": "Slag-Tempered Sword",
+        "option_c_playful": "Little Pyre Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "duelistrapier",
+      "current_name": "Duelist's Rapier",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [
+        "ronin"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Ronin; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Ronin's Duelist's Rapier",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "hollowblade",
+      "current_name": "Hollow Blade",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "hollowwarden"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Hollow Warden",
+      "options": {
+        "option_a_lore": "Hollow's Oath-Sword",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "pyrebrand",
+      "current_name": "Pyrebrand",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "lina_reverse"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Lina Reverse",
+      "options": {
+        "option_a_lore": "Lina's Pyrebrand",
+        "option_b_material": "Slag-Tempered Sword",
+        "option_c_playful": "Little Pyre Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "quicksilverblade",
+      "current_name": "Quicksilver Blade",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "indie"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Indie",
+      "options": {
+        "option_a_lore": "Indie's Quicksilver Blade",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "seppukublade",
+      "current_name": "Seppuku Blade",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "ronin"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Ronin",
+      "options": {
+        "option_a_lore": "Ronin's Seppuku Blade",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "squeakhammer",
+      "current_name": "Squeak Hammer",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "wobble"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Wobble",
+      "options": {
+        "option_a_lore": "Wobble's Squeak Hammer",
+        "option_b_material": "Cold-Riveted Sword",
+        "option_c_playful": "Old Reliable Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stormbrand",
+      "current_name": "Stormbrand",
+      "rarity": "Unique",
+      "type": "Sword",
+      "element": "lightning",
+      "categories": [
+        "BOSS_RELIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [
+        "storm"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Storm Sovereign; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Cloud-Anvil Broadsword",
+        "option_b_material": "Copper-Veined Gale Edge",
+        "option_c_playful": "Tempest Crest"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "baton",
+      "current_name": "Baton of Endings",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "conductor"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of The Conductor",
+      "options": {
+        "option_a_lore": "The's Baton of Endings",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "chronomancerswand",
+      "current_name": "Chronomancer's Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [
+        "timeoracle"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Time Oracle; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Time's Chronomancer's Wand",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "emberwand",
+      "current_name": "Ember Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "forge_crimson_hornet"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Crimson Hornet; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Hornet's Searing Baton",
+        "option_b_material": "Cinder-Core Twig",
+        "option_c_playful": "Little Arsonist"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "gildedwand",
+      "current_name": "Gilded Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Gilded Wand",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "glacierwand",
+      "current_name": "Glacier Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "ice",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Glacier Wand",
+        "option_b_material": "Glacial-Riveted Wand",
+        "option_c_playful": "Frostbite Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "honeydipper",
+      "current_name": "Honey Dipper",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "vespa"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Vespa",
+      "options": {
+        "option_a_lore": "Vespa's Honey Dipper",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "honeywand",
+      "current_name": "Honey Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "GENERIC"
+      ],
+      "owner_boss": [
+        "honeybear"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Honeybear; Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Honeybear's Honey Wand",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "nullwand",
+      "current_name": "Null Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "void",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "pop"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pop (Lunar Twin)",
+      "options": {
+        "option_a_lore": "Pop's Null Wand",
+        "option_b_material": "Obsidian-Inlaid Wand",
+        "option_c_playful": "Null Wink Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "prismcore",
+      "current_name": "Prism Core",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "starweaver"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Starweaver",
+      "options": {
+        "option_a_lore": "Starweaver's Prism Core",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "starwand",
+      "current_name": "Starlight Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "sora"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sora",
+      "options": {
+        "option_a_lore": "Sora's Starlight Wand",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "sugarwand",
+      "current_name": "Sugar Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "sugarplum"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Sugarplum",
+      "options": {
+        "option_a_lore": "Sugarplum's Sugar Wand Relic",
+        "option_b_material": "Slag-Tempered Wand",
+        "option_c_playful": "Little Pyre Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thunderwand",
+      "current_name": "Thunder Wand",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Thunder Wand",
+        "option_b_material": "Copper-Coiled Wand",
+        "option_c_playful": "Spark-Kiss Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "tidecaller",
+      "current_name": "Tidecaller",
+      "rarity": "Unique",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "brinebeard"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Captain Brinebeard",
+      "options": {
+        "option_a_lore": "Captain's Tidecaller",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "betrayerswhisper",
+      "current_name": "Betrayer's Whisper",
+      "rarity": "Mythic",
+      "type": "Charm",
+      "element": "void",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "pop"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pop (Lunar Twin); Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Pop's Backstage Confession",
+        "option_b_material": "Velvet-Strung Mute Cord",
+        "option_c_playful": "Two-Faced Encore"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "embertreachery",
+      "current_name": "Ember of Treachery",
+      "rarity": "Mythic",
+      "type": "Charm",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "pip"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pip (Solar Twin); Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Kindling of the Twin Pact",
+        "option_b_material": "Smoldering Oil-Blade",
+        "option_c_playful": "The Stagehand Torch"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "heartmountain",
+      "current_name": "Heart of the Mountain",
+      "rarity": "Mythic",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "gargantua"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Gargantua; Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Gargantua's Heart of the Mountain",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "doombringer",
+      "current_name": "Doombringer",
+      "rarity": "Mythic",
+      "type": "Crossbow",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Citadel's Last Verdict",
+        "option_b_material": "Blood-Tempered Executioner",
+        "option_c_playful": "The Quiet Reckoning"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "godslayerbow",
+      "current_name": "Godslayer Bow",
+      "rarity": "Mythic",
+      "type": "Crossbow",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Seraph-Felling Arbalest",
+        "option_b_material": "Tungsten-Limb Siege Bow",
+        "option_c_playful": "Heresy Bolter"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "heartseeker",
+      "current_name": "Heartseeker",
+      "rarity": "Mythic",
+      "type": "Dagger",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Isoka's Narrowing Glance",
+        "option_b_material": "Sinew-Spun Sightstring",
+        "option_c_playful": "The Ribbon Needle"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "voidgrasp",
+      "current_name": "Void Grasp",
+      "rarity": "Mythic",
+      "type": "Dagger",
+      "element": "void",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "pop"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pop (Lunar Twin); Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Pop's Void Grasp",
+        "option_b_material": "Obsidian-Inlaid Dagger",
+        "option_c_playful": "Null Wink Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "voiddagger",
+      "current_name": "Voidtouched Dagger",
+      "rarity": "Mythic",
+      "type": "Dagger",
+      "element": "void",
+      "categories": [
+        "MYTHIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Dacer's Voidtouched Dagger",
+        "option_b_material": "Obsidian-Inlaid Dagger",
+        "option_c_playful": "Null Wink Dagger"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thunderbolt",
+      "current_name": "Skybreaker",
+      "rarity": "Mythic",
+      "type": "Javelin",
+      "element": "lightning",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "storm"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Storm Sovereign; Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Three-Stone Sky Lance",
+        "option_b_material": "Forked Fulgurite Javelin",
+        "option_c_playful": "Cloud-Crack Spike"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "worldbreakerjavelin",
+      "current_name": "Worldbreaker Javelin",
+      "rarity": "Mythic",
+      "type": "Javelin",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Dreadnought's Faultline Bolt",
+        "option_b_material": "Crag-Boring Siege Dart",
+        "option_c_playful": "Quake-Thrower"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "aegisdawn",
+      "current_name": "Aegis of Dawn",
+      "rarity": "Mythic",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Sora's Unbroken Vow",
+        "option_b_material": "Sun-Riveted Mirror Ward",
+        "option_c_playful": "Morningstar Bulwark"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "portcullis",
+      "current_name": "Portcullis",
+      "rarity": "Mythic",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [
+        "forge_scarab_juggernaut"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Scarab Juggernaut; Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "The Lower Gate Slab",
+        "option_b_material": "Counterweight Iron Bulwark",
+        "option_c_playful": "Keep-Door Wall"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "voidward",
+      "current_name": "Void Ward",
+      "rarity": "Mythic",
+      "type": "Shield",
+      "element": "physical",
+      "categories": [
+        "MYTHIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Dacer's Void Ward",
+        "option_b_material": "Cold-Riveted Shield",
+        "option_c_playful": "Old Reliable Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "worldbreakerlance",
+      "current_name": "Worldbreaker Lance",
+      "rarity": "Mythic",
+      "type": "Spear",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Monolith Breacher",
+        "option_b_material": "Seismic Quarry Pike",
+        "option_c_playful": "Faultline Lance"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "dragonlance",
+      "current_name": "Worldpiercer",
+      "rarity": "Mythic",
+      "type": "Spear",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Spine of the Ashwyrm",
+        "option_b_material": "Piercing Vault Pike",
+        "option_c_playful": "Heaven-Splitter Polearm"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "worldstaff",
+      "current_name": "World Staff",
+      "rarity": "Mythic",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Leyline Pillar of Dacer",
+        "option_b_material": "Basalt Astral Crook",
+        "option_c_playful": "World-Anchor Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "worldbreakerstaff",
+      "current_name": "Worldbreaker Staff",
+      "rarity": "Mythic",
+      "type": "Staff",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Oracle'sFracture Rod",
+        "option_b_material": "Obsidian Tectonic Cane",
+        "option_c_playful": "Citadel Cleaver-Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "hamhammer",
+      "current_name": "Ham Hammer",
+      "rarity": "Mythic",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "porkking"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pork King; Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Pork King's Feast-Maul",
+        "option_b_material": "Brine-Cured Bonebreaker",
+        "option_c_playful": "The Crowned Tenderizer"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "pipsgrin",
+      "current_name": "Pip's Grin",
+      "rarity": "Mythic",
+      "type": "Sword",
+      "element": "fire",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "pip"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Pip (Solar Twin); Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Pip's Half-Painted Mask",
+        "option_b_material": "Laughing Ember Charm",
+        "option_c_playful": "Curtain-Call Grin"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "worldsplitter",
+      "current_name": "Worldsplitter",
+      "rarity": "Mythic",
+      "type": "Sword",
+      "element": "physical",
+      "categories": [
+        "MYTHIC",
+        "WATCH_LIST"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity; Watch-list overlap / repeated naming stem (\"Worldbreaker*\" or D2-adjacent phrasing)",
+      "options": {
+        "option_a_lore": "Astral Seam-Cleaver",
+        "option_b_material": "Cold-Forged Horizon Blade",
+        "option_c_playful": "Twin-GateEdge"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "betrayersflame",
+      "current_name": "Betrayer's Flame",
+      "rarity": "Mythic",
+      "type": "Wand",
+      "element": "fire",
+      "categories": [
+        "MYTHIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Stolen Hearthfire Edge",
+        "option_b_material": "Cinder-Veneer Sabre",
+        "option_c_playful": "Judas Spark"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "starfallwand",
+      "current_name": "Starfall Wand",
+      "rarity": "Mythic",
+      "type": "Wand",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC",
+        "MYTHIC"
+      ],
+      "owner_boss": [
+        "starweaver"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Starweaver; Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Starweaver's Starfall Wand",
+        "option_b_material": "Cold-Riveted Wand",
+        "option_c_playful": "Old Reliable Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stormwand",
+      "current_name": "Stormcaller Wand",
+      "rarity": "Mythic",
+      "type": "Wand",
+      "element": "lightning",
+      "categories": [
+        "MYTHIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Tier-top Mythic relic deserving unmistakable Citadel identity",
+      "options": {
+        "option_a_lore": "Dacer's Stormcaller Wand",
+        "option_b_material": "Copper-Coiled Wand",
+        "option_c_playful": "Spark-Kiss Wand"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "emberpendant",
+      "current_name": "Ember Pendant",
+      "rarity": "Set",
+      "type": "Charm",
+      "element": "fire",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Ember Pendant",
+        "option_b_material": "Slag-Tempered Charm",
+        "option_c_playful": "Little Pyre Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "mooncollar",
+      "current_name": "Moonstone Collar",
+      "rarity": "Set",
+      "type": "Charm",
+      "element": "physical",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "moonhowl"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Moonhowl",
+      "options": {
+        "option_a_lore": "Moonhowl's Moonstone Collar",
+        "option_b_material": "Cold-Riveted Charm",
+        "option_c_playful": "Old Reliable Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stormpendant",
+      "current_name": "Storm Pendant",
+      "rarity": "Set",
+      "type": "Charm",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Storm Pendant",
+        "option_b_material": "Copper-Coiled Charm",
+        "option_c_playful": "Spark-Kiss Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thunderpendant",
+      "current_name": "Thunder Pendant",
+      "rarity": "Set",
+      "type": "Charm",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Thunder Pendant",
+        "option_b_material": "Copper-Coiled Charm",
+        "option_c_playful": "Spark-Kiss Trinket"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stormshield",
+      "current_name": "Storm Shield",
+      "rarity": "Set",
+      "type": "Shield",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Storm Shield",
+        "option_b_material": "Copper-Coiled Shield",
+        "option_c_playful": "Spark-Kiss Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "carapace",
+      "current_name": "Swarm Carapace",
+      "rarity": "Set",
+      "type": "Shield",
+      "element": "poison",
+      "categories": [
+        "BOSS_RELIC"
+      ],
+      "owner_boss": [
+        "forge_broodmother_widow"
+      ],
+      "lore_reason": "Signature Relic (3%/6% drop) of Broodmother Widow",
+      "options": {
+        "option_a_lore": "Broodmother's Swarm Carapace",
+        "option_b_material": "Resin-Cured Shield",
+        "option_c_playful": "Sting-Jar Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "thundershield",
+      "current_name": "Thunder Shield",
+      "rarity": "Set",
+      "type": "Shield",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Thunder Shield",
+        "option_b_material": "Copper-Coiled Shield",
+        "option_c_playful": "Spark-Kiss Shield"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "stormstaff2",
+      "current_name": "Storm Staff",
+      "rarity": "Set",
+      "type": "Staff",
+      "element": "lightning",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Storm Staff",
+        "option_b_material": "Copper-Coiled Staff",
+        "option_c_playful": "Spark-Kiss Staff"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "voidblade",
+      "current_name": "Void Blade",
+      "rarity": "Set",
+      "type": "Sword",
+      "element": "void",
+      "categories": [
+        "GENERIC"
+      ],
+      "owner_boss": [],
+      "lore_reason": "Two-word elemental base phrasing can read as generic",
+      "options": {
+        "option_a_lore": "Dacer's Void Blade",
+        "option_b_material": "Obsidian-Inlaid Sword",
+        "option_c_playful": "Null Wink Sword"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "secret_sign_echo",
+      "current_name": "Sign of Echo",
+      "rarity": "Secret",
+      "type": "Sign",
+      "element": "void",
+      "categories": [
+        "SECRET"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Sora Gateguard unlock key (Carved near Isoka’s hall of mirrors.)",
+      "options": {
+        "option_a_lore": "Sign of Echo of Jamina's Passage",
+        "option_b_material": "Carved Obsidian Sign of Echo",
+        "option_c_playful": "Sora's ECHO Seal"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "secret_sign_gate",
+      "current_name": "Sign of Gate",
+      "rarity": "Secret",
+      "type": "Sign",
+      "element": "void",
+      "categories": [
+        "SECRET"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Sora Gateguard unlock key (Etched into the sunken hive threshold.)",
+      "options": {
+        "option_a_lore": "Sign of Gate of Jamina's Passage",
+        "option_b_material": "Carved Obsidian Sign of Gate",
+        "option_c_playful": "Sora's GATE Seal"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "secret_sign_petal",
+      "current_name": "Sign of Petal",
+      "rarity": "Secret",
+      "type": "Sign",
+      "element": "void",
+      "categories": [
+        "SECRET"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Sora Gateguard unlock key (Pressed beside Gargantua’s fallen cairn.)",
+      "options": {
+        "option_a_lore": "Sign of Petal of Jamina's Passage",
+        "option_b_material": "Carved Obsidian Sign of Petal",
+        "option_c_playful": "Sora's PETAL Seal"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "secret_sign_quill",
+      "current_name": "Sign of Quill",
+      "rarity": "Secret",
+      "type": "Sign",
+      "element": "void",
+      "categories": [
+        "SECRET"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Sora Gateguard unlock key (Bound between silenced Librarian ledgers.)",
+      "options": {
+        "option_a_lore": "Sign of Quill of Jamina's Passage",
+        "option_b_material": "Carved Obsidian Sign of Quill",
+        "option_c_playful": "Sora's QUILL Seal"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "secret_sign_ribbon",
+      "current_name": "Sign of Ribbon",
+      "rarity": "Secret",
+      "type": "Sign",
+      "element": "void",
+      "categories": [
+        "SECRET"
+      ],
+      "owner_boss": [
+        "gatekeeper"
+      ],
+      "lore_reason": "Sora Gateguard unlock key (Knotted along Sugarplum’s frost parapet.)",
+      "options": {
+        "option_a_lore": "Sign of Ribbon of Jamina's Passage",
+        "option_b_material": "Carved Obsidian Sign of Ribbon",
+        "option_c_playful": "Sora's RIBBON Seal"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "secret_jamina_feather",
+      "current_name": "Jamina's Feather",
+      "rarity": "Secret",
+      "type": "Feather",
+      "element": "lightning",
+      "categories": [
+        "SECRET"
+      ],
+      "owner_boss": [
+        "sora"
+      ],
+      "lore_reason": "Collect 5 to unlock Jamina secret ending (\"You wanted to bring her home... at least you found her.\")",
+      "options": {
+        "option_a_lore": "Jamina's Fallen Quill",
+        "option_b_material": "Amber-Stained Wing Feather",
+        "option_c_playful": "Ribbon-Tied Pinion"
+      },
+      "creator_approval": "PENDING"
+    },
+    {
+      "current_id": "secret_storm_stone",
+      "current_name": "Tempest Summoning Stone",
+      "rarity": "Secret",
+      "type": "Stone",
+      "element": "lightning",
+      "categories": [
+        "SECRET"
+      ],
+      "owner_boss": [
+        "storm"
+      ],
+      "lore_reason": "Collect 3 to awaken optional Storm Sovereign altar (EXCEL_SLOT_TBD guard active)",
+      "options": {
+        "option_a_lore": "Stormpeak Calling Stone",
+        "option_b_material": "Fulgurite Shard of Three",
+        "option_c_playful": "Thunder-Key"
+      },
+      "creator_approval": "PENDING"
+    }
+  ]
+}

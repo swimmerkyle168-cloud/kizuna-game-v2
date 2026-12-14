@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "UserCloudSave": {
+      "title": "UserCloudSave",
+      "description": "Manual cross-device cloud backup of a player's KIZUNA local progression, 233-item Codex, 28-boss Bestiary, secrets, settings, and Cross-Run Stash Vault. Stores zero PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID of the save owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Canonical KIZUNA save schema version (2)."
+        },
+        "saveLabel": {
+          "type": "string",
+          "description": "Human-readable manual backup slot label.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\- ]+$"
+        },
+        "stashCount": {
+          "type": "integer",
+          "description": "Number of extracted Cross-Run Stash items (0-60)."
+        },
+        "highestWave": {
+          "type": "integer",
+          "description": "Highest Citadel wave reached (1-999)."
+        },
+        "victories": {
+          "type": "integer",
+          "description": "Total completed Citadel runs."
+        },
+        "payload": {
+          "type": "object",
+          "description": "Bounded native Firestore Map mirroring KIZUNA_PLAYABLE_SAVE_V2 (settings, stats, secrets, bestiary, discoveredItems <= 250, stashUnlocked, stash <= 60, optional activeRun)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp (request.time)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last manual cloud backup server timestamp (request.time)."
+        }
+      },
+      "required": [
+        "ownerId",
+        "schemaVersion",
+        "saveLabel",
+        "stashCount",
+        "highestWave",
+        "victories",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saves/{saveId}": {
+      "schema": {
+        "$ref": "#/entities/UserCloudSave"
+      },
+      "description": "Owner-only manual cloud save backup document (fixed saveId: primary). Strictly verified Google Auth owner access, zero list queries, zero PII."
+    }
+  }
+}

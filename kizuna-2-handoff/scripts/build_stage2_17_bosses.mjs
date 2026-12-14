@@ -95,15 +95,15 @@ export const STAGE2_WORLD_LORE = {
   },
   gargantua: {
     floor: 'Floor 12 — The Quarry of Broken Oaths',
-    epithet: 'Sandstone Colossus of the Rift',
+    epithet: 'Swarm-Stone Colossus of the Rift',
     rig_archetype: 'CONSTRUCT',
-    folklore: 'Carved from the tombstones of fallen Citadel challengers and animated by an ember-lit fissure in his chest; he hurls entire masonry slabs like river stones.'
+    folklore: 'Hundreds of tiny sentient sandstone, basalt, and quartz formations magnetically coalesced around a molten tectonic heart into one towering living golem.'
   },
   dreadnot: {
     floor: 'Floor 13 — The Sunken Foundry Bastion',
-    epithet: 'Ironclad Siege-Relic of the Deep',
+    epithet: 'Tainted Relic-Titan of the First Dynasty',
     rig_archetype: 'CONSTRUCT',
-    folklore: 'A storm-forged brass-and-gunmetal golem left behind by the Citadel architects, its twin exhaust stacks venting astral steam to feed a howling plasma bore.'
+    folklore: 'An ornate ancient-civilization sentinel wrought in cobalt-obsidian, tarnished gold astrolabe rings, and verdigris inlays—modernized and corrupted by dark crimson void-taint fueling its relic rail-cannon.'
   },
   starweaver: {
     floor: 'Floor 14 — The Inverted Planetarium',

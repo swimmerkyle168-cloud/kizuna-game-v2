@@ -20,8 +20,8 @@ export const STAGE2_BOSS_THEMES = {
   honeybear:    { primary: '#f59e0b', glow: '#facc15', accent: '#dc2626', dark: '#78350f' },
   wobble:       { primary: '#38bdf8', glow: '#facc15', accent: '#a855f7', dark: '#1e3a5f' },
   librarian:    { primary: '#818cf8', glow: '#38bdf8', accent: '#fef3c7', dark: '#312e81' },
-  gargantua:    { primary: '#c8a484', glow: '#f97316', accent: '#dfc0a3', dark: '#5c4638' },
-  dreadnot:     { primary: '#38bdf8', glow: '#ef4444', accent: '#8c9bae', dark: '#151b22' },
+  gargantua:    { primary: '#d2aa86', glow: '#ff6b1a', accent: '#67e8f9', dark: '#3d3028' },
+  dreadnot:     { primary: '#d4af37', glow: '#f43f5e', accent: '#38bdf8', dark: '#111622' },
   starweaver:   { primary: '#fde047', glow: '#a855f7', accent: '#ffffff', dark: '#1e1b4b' },
   bananqueen:   { primary: '#eab308', glow: '#facc15', accent: '#fef08a', dark: '#5a1e2e' },
   timeoracle:   { primary: '#e2a93b', glow: '#fde047', accent: '#7ef3ff', dark: '#1f2533' },
@@ -251,12 +251,18 @@ export function getStage2ArenaDisplacement(bossId, atkId, fi, scaleMul = 1, aim 
     (bossId === 'timeoracle' && atkId === 'A05') ||
     (bossId === 'sugarplum' && atkId === 'A04') ||
     (bossId === 'sora' && atkId === 'A04') ||
-    (bossId === 'gargantua' && (atkId === 'A03' || atkId === 'A04'))
+    (bossId === 'gargantua' && (atkId === 'A03' || atkId === 'A04' || atkId === 'A05'))
   ) {
-    // Short committed melee lunge step
+    // Short committed melee lunge step directly along locked telegraph vector
     if (fi >= 6 && fi <= 11) {
       const u = Math.sin(((fi - 5) / 6) * Math.PI);
-      fwd = 54 * s * u;
+      fwd = (bossId === 'gargantua' && atkId === 'A05' ? 68 : 54) * s * u;
+    }
+  } else if (bossId === 'dreadnot' && (atkId === 'A03' || atkId === 'A04')) {
+    // Ancient relic beam cannon brace + recoil kickback strictly along beam axis
+    if (fi >= 7 && fi <= 11) {
+      const kick = Math.sin(((fi - 6) / 5) * Math.PI);
+      fwd = -20 * s * kick;
     }
   }
 
@@ -313,40 +319,70 @@ function reg(g, shape) {
 }
 
 function drawFloorRing(ctx, x, y, r, color, fillAlpha = 0.14, progress = 1, dashed = false) {
+  const p = Math.max(0, Math.min(1, progress));
+  const locked = p >= 0.82 && p < 1;
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(x, y, r, r * 0.56, 0, 0, Math.PI * 2);
   ctx.fillStyle = color;
   ctx.globalAlpha = fillAlpha;
   ctx.fill();
-  ctx.globalAlpha = 0.78;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.0;
-  if (dashed) ctx.setLineDash([7, 5]);
+  // Crisp outer 100% visual perimeter (WoW/D2 exact safe-edge boundary)
+  ctx.globalAlpha = locked ? 0.96 : 0.82;
+  ctx.strokeStyle = locked ? '#fef08a' : color;
+  ctx.lineWidth = locked ? 2.6 : 2.0;
+  if (dashed && !locked) ctx.setLineDash([7, 5]);
   ctx.stroke();
   ctx.setLineDash([]);
-  if (progress > 0 && progress < 1) {
+  // Advancing fill-wave ring reaching 100% right at active impact
+  if (p > 0 && p < 1) {
     ctx.beginPath();
-    ctx.ellipse(x, y, r * progress, r * 0.56 * progress, 0, 0, Math.PI * 2);
-    ctx.globalAlpha = 0.24;
+    ctx.ellipse(x, y, r * p, r * 0.56 * p, 0, 0, Math.PI * 2);
+    ctx.globalAlpha = locked ? 0.34 : 0.24;
+    ctx.fillStyle = color;
     ctx.fill();
+    ctx.globalAlpha = 0.72;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
   }
   ctx.restore();
 }
 
 function drawFloorLane(ctx, x0, y0, ang, len, halfW, color, progress = 0.5, isOhk = false) {
+  const p = Math.max(0, Math.min(1, progress));
+  const locked = p >= 0.82;
   ctx.save();
   ctx.translate(x0, y0);
   ctx.rotate(ang);
+  // Base 100% corridor footprint
   ctx.fillStyle = color;
-  ctx.globalAlpha = isOhk ? 0.16 : 0.12;
+  ctx.globalAlpha = isOhk ? 0.16 : 0.11;
   ctx.fillRect(0, -halfW, len, halfW * 2);
-  ctx.globalAlpha = isOhk ? 0.34 : 0.26;
-  ctx.fillRect(0, -halfW * progress, len, halfW * 2 * progress);
-  ctx.globalAlpha = 0.86;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = isOhk ? 2.4 : 1.8;
-  ctx.setLineDash(isOhk ? [10, 5] : [6, 5]);
+  // Advancing WoW/D2 length-fill wave showing imminent sweep direction
+  ctx.globalAlpha = isOhk ? 0.28 : 0.22;
+  ctx.fillRect(0, -halfW, len * p, halfW * 2);
+  // Inner rising intensity core
+  ctx.globalAlpha = isOhk ? 0.24 : 0.18;
+  ctx.fillRect(0, -halfW * p, len, halfW * 2 * p);
+  // Directional motion chevrons (>>>) proving exact projectile/weapon travel path
+  const step = Math.max(36, Math.min(72, len / 4));
+  ctx.strokeStyle = locked ? '#fef08a' : color;
+  ctx.globalAlpha = locked ? 0.76 : 0.48;
+  ctx.lineWidth = 1.6;
+  const chevH = Math.min(halfW * 0.62, 18);
+  for (let cx = step * 0.5; cx < len - 14; cx += step) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, -chevH);
+    ctx.lineTo(cx + 6, 0);
+    ctx.lineTo(cx - 8, chevH);
+    ctx.stroke();
+  }
+  // Crisp outer 100% boundary (locks solid bright when aim is committed)
+  ctx.globalAlpha = locked ? 0.96 : 0.84;
+  ctx.strokeStyle = locked ? (isOhk ? '#fca5a5' : '#fef08a') : color;
+  ctx.lineWidth = isOhk ? 2.6 : (locked ? 2.2 : 1.8);
+  ctx.setLineDash(locked ? [] : (isOhk ? [10, 5] : [6, 5]));
   ctx.strokeRect(0, -halfW, len, halfW * 2);
   ctx.setLineDash([]);
   ctx.restore();
@@ -1003,8 +1039,19 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     return;
   }
 
-  /* ---- GARGANTUA ---- */
+  /* ---- GARGANTUA (SENTIENT GATHERING-ROCK FORMATIONS) ---- */
   if (bossId === 'gargantua') {
+    // Tiny sentient rock pebbles magnetically pulling inward into Gargantua during windup!
+    if (fi >= 1 && fi <= 6) {
+      const pull = 1 - Math.min(1, fi / 6);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + fi * 0.42;
+        const rad = (34 + 62 * pull) * s;
+        const rx = ox + Math.cos(a) * rad;
+        const ry = oy + Math.sin(a) * rad * 0.52 - (12 + (1 - pull) * 26) * s;
+        drawAsciiToken(ctx, rx, ry, i % 2 === 0 ? '<#>' : 'o', i % 3 === 0 ? '#f97316' : '#d2aa86', '#fef3c7', (10 + (i % 2) * 2) * s, a, true);
+      }
+    }
     if (atkId === 'A01' || atkId === 'A03' || atkId === 'A04') {
       const len = spec.rangePx * s, hw = spec.halfW * s;
       drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#f97316', wProg);
@@ -1029,11 +1076,31 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     return;
   }
 
-  /* ---- DREADNOT ---- */
+  /* ---- DREADNOT (ANCIENT CIVILIZATION RELIC TECH TAINTED BY EVIL) ---- */
   if (bossId === 'dreadnot') {
+    // Rotating ancient golden astrolabe charge ring + crimson-violet corruption glyphs during windup
+    if (fi >= 1 && fi <= 7 && (atkId === 'A01' || atkId === 'A02' || atkId === 'A03' || atkId === 'A04')) {
+      const haloR = (44 - fi * 3.5) * s;
+      drawFloorRing(ctx, ox, oy, Math.max(18 * s, haloR), '#d4af37', 0.10, wProg, true);
+      const sxM = g.sockA_X ?? ox;
+      const syM = g.sockA_Y ?? (oy - 48 * s);
+      ctx.save();
+      ctx.translate(sxM, syM);
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 1.6 * s;
+      ctx.globalAlpha = 0.82;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(8 * s, (22 - fi * 2) * s), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#a855f7';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(5 * s, (15 - fi * 1.4) * s), fi * 0.7, fi * 0.7 + Math.PI * 1.3);
+      ctx.stroke();
+      ctx.restore();
+    }
     if (atkId === 'A01' || atkId === 'A02' || atkId === 'A03' || atkId === 'A04') {
       const len = spec.rangePx * s, hw = spec.halfW * s;
-      const col = (atkId === 'A03' || atkId === 'A04') ? '#ef4444' : '#38bdf8';
+      const col = (atkId === 'A03' || atkId === 'A04') ? '#f43f5e' : '#38bdf8';
       drawFloorLane(ctx, ox, oy, aim.ang, len, hw, col, wProg);
       reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
     } else if (atkId === 'A05') {
@@ -1042,13 +1109,13 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       [-1, 0, 1].forEach((k) => {
         const zx = tPos.x + k * 84 * s;
         const zy = tPos.y + (k === 0 ? -18 : 22) * s;
-        drawFloorRing(ctx, zx, zy, R, '#f59e0b', 0.20, wProg);
+        drawFloorRing(ctx, zx, zy, R, '#d4af37', 0.20, wProg);
         reg(g, { type: 'ellipse', x: zx, y: zy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
       });
     } else if (atkId === 'A06') {
       const len = spec.rangePx * s, hw = spec.halfW * s * 0.55;
       [-0.36, -0.12, 0.12, 0.36].forEach((da) => {
-        drawFloorLane(ctx, ox, oy, aim.ang + da, len, hw, '#ef4444', wProg);
+        drawFloorLane(ctx, ox, oy, aim.ang + da, len, hw, '#f43f5e', wProg);
         reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang + da, len, halfW: hw, active: false, tag: 'A06' });
       });
     }
@@ -1531,16 +1598,25 @@ function drawCrispMultiSheathBeam(ctx, sx, sy, ox, oy, ang, len, halfW, outerCol
   const ey = oy + uy * len;
   const beamEndY = ey - 18 * s;
 
-  // 1. Ground scorch lane directly underneath beam
+  // 1. Ground scorch lane directly underneath beam (1:1 OBB hitbox parity)
   ctx.save();
   ctx.translate(ox, oy);
   ctx.rotate(ang);
-  ctx.fillStyle = `${outerCol}22`;
+  ctx.fillStyle = `${outerCol}2c`;
   ctx.fillRect(0, -halfW, len, halfW * 2);
   ctx.strokeStyle = outerCol;
-  ctx.lineWidth = 1.6 * s;
+  ctx.lineWidth = 1.8 * s;
   ctx.strokeRect(0, -halfW, len, halfW * 2);
-  ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
+  // Luminous ground-plane scorch spine connecting directly to the 1:1 lethal lane
+  ctx.strokeStyle = midCol;
+  ctx.globalAlpha = 0.72;
+  ctx.lineWidth = Math.max(2.4 * s, halfW * 0.24);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(len, 0);
+  ctx.stroke();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.82)';
   ctx.lineWidth = 1.0 * s;
   ctx.strokeRect(1.5 * s, -(halfW - 2 * s), Math.max(4, len - 3 * s), Math.max(4, (halfW - 2 * s) * 2));
   ctx.restore();
@@ -2332,37 +2408,63 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
     return;
   }
 
-  /* ---- DREADNOT ---- */
+  /* ---- DREADNOT (ANCIENT GILDED RELIC + CORRUPTED CRIMSON-VIOLET BEAM) ---- */
   if (bossId === 'dreadnot') {
     if (atkId === 'A01') {
       fireLinear('A01_PLASMA', '((O))', '#38bdf8', spec.rangePx, 20, 0, 0, sx, sy, spec.halfW);
-      drawSpriteOrAscii(ctx, g, 'A01_MUZZLE_FLARE', sx, sy, aim.ang, 2.0 * s, 3.0 * s, '*', '#38bdf8', '#ffffff', 16 * s, glowOn, 1.0, 1.0, 0.22, true);
+      drawSpriteOrAscii(ctx, g, 'A01_MUZZLE_FLARE', sx, sy, aim.ang, 2.0 * s, 3.0 * s, '*', '#d4af37', '#e0f2fe', 16 * s, glowOn, 1.0, 1.0, 0.22, true);
     } else if (atkId === 'A02') {
-      const pt = fireLinear('A02_GIANT', '(((O)))', '#38bdf8', spec.rangePx, 30, 3, 0, sx, sy, spec.halfW);
-      drawFloorRing(ctx, pt.gx, pt.gy, 26 * s, '#38bdf8', 0.22, 1);
+      const pt = fireLinear('A02_GIANT', '(((O)))', '#f43f5e', spec.rangePx, 30, 3, 0, sx, sy, spec.halfW);
+      drawFloorRing(ctx, pt.gx, pt.gy, 26 * s, '#d4af37', 0.22, 1);
     } else if (atkId === 'A03' || atkId === 'A04') {
+      // Multi-sheath ancient relic beam: corrupted crimson-violet core + cyan arcane conduit + gilded focusing rings along the exact locked lane!
       drawCrispMultiSheathBeam(
         ctx, sx, sy, ox, oy, aim.ang, spec.rangePx * s, spec.halfW * s,
-        '#ef4444', atkId === 'A04' ? '#38bdf8' : '#f87171', '#fef2f2',
+        atkId === 'A04' ? '#a855f7' : '#f43f5e',
+        atkId === 'A04' ? '#38bdf8' : '#d4af37',
+        '#fff1f2',
         s, g, 'A01_MUZZLE_FLARE', atkId, glowOn
       );
+      // Astrolabe gold focusing rings aligned concentrically along the ACTUAL beam vector
+      const bLen = spec.rangePx * s;
+      const bHw = spec.halfW * s;
+      const beamEx = ox + Math.cos(aim.ang) * bLen;
+      const beamEy = oy + Math.sin(aim.ang) * bLen - 18 * s;
+      const beamDx = beamEx - sx;
+      const beamDy = beamEy - sy;
+      const beamAng = Math.atan2(beamDy, beamDx);
+      const beamDist = Math.hypot(beamDx, beamDy);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(beamAng);
+      const ringCount = atkId === 'A04' ? 4 : 3;
+      for (let i = 0; i < ringCount; i++) {
+        const rx = ((i + 0.25 + ((fi % 3) * 0.1)) / ringCount) * beamDist * 0.88;
+        ctx.strokeStyle = i % 2 === 0 ? '#d4af37' : '#2dd4bf';
+        ctx.lineWidth = 1.9 * s;
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        ctx.ellipse(rx, 0, 5.2 * s, Math.max(8 * s, bHw * 0.88), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       [-1, 0, 1].forEach((k) => {
         const tx = tPos.x + k * 84 * s;
         const ty = tPos.y + (k === 0 ? -18 : 22) * s;
         const yAir = ty - (1 - t) * 145 * s;
-        drawGroundShadow(ctx, tx, ty, 16 * s, 8 * s, '#f59e0b');
-        drawSpriteOrAscii(ctx, g, 'A05_ROCKET', tx, yAir, 0, 2.0 * s, 3.1 * s, 'v#v', '#f59e0b', '#fef08a', 20 * s, glowOn);
+        drawGroundShadow(ctx, tx, ty, 16 * s, 8 * s, '#d4af37');
+        drawSpriteOrAscii(ctx, g, 'A05_ROCKET', tx, yAir, 0, 2.0 * s, 3.1 * s, 'v#v', '#d4af37', '#f43f5e', 20 * s, glowOn);
         if (fi >= 9) reg(g, { type: 'ellipse', x: tx, y: ty, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05' });
       });
     } else if (atkId === 'A06') {
-      [-0.36, -0.12, 0.12, 0.36].forEach((da) => fireLinear('A05_ROCKET', '=>*', '#ef4444', spec.rangePx, 17, 0, da, sx, sy, spec.halfW * 0.6));
+      [-0.36, -0.12, 0.12, 0.36].forEach((da) => fireLinear('A05_ROCKET', '=>*', '#f43f5e', spec.rangePx, 17, 0, da, sx, sy, spec.halfW * 0.6));
     } else if (atkId === 'A07' && fi >= 9) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
-      drawFloorRing(ctx, tPos.x, tPos.y, R, '#ef4444', 0.25, 1, true);
-      drawSpriteOrAscii(ctx, g, 'A07_LANDMINE', tPos.x, tPos.y - 8 * s, 0, 2.3 * s, 3.5 * s, '[X]', '#ef4444', '#fef08a', 20 * s, glowOn);
+      drawFloorRing(ctx, tPos.x, tPos.y, R, '#f43f5e', 0.25, 1, true);
+      drawSpriteOrAscii(ctx, g, 'A07_LANDMINE', tPos.x, tPos.y - 8 * s, 0, 2.3 * s, 3.5 * s, '[X]', '#d4af37', '#f43f5e', 20 * s, glowOn);
       reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
     }
     return;

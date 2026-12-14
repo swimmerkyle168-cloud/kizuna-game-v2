@@ -1,0 +1,359 @@
+/**
+ * KIZUNA Playable Engine v2 — Canonical Contracts, Deterministic PRNG & Biomes
+ * Strictly adheres to KIZUNA_PERFORMANCE_FIRST_POLICY (60 FPS, zero runtime cloud deps).
+ */
+
+export const ENGINE_CONSTANTS = Object.freeze({
+  SIM_HZ: 60,
+  SIM_DT_SEC: 1 / 60,
+  SIM_STEP_MS: 1000 / 60,
+  MAX_FRAME_DT_SEC: 0.05,
+  HITBOX_FORGIVENESS_SCALE: 0.85, // Confirmed 85% bullet-hell inner hurtbox (15% generous margin)
+  GRAZE_OUTER_SCALE: 1.0,         // 85%-100% outer rim registers zero-damage GRAZE
+  GRAZE_CDR_FRAMES: 15,           // 0.25s shaved off Dash cooldown per Graze (respects 2.0s hard floor)
+  DASH_MIN_FLOOR_FRAMES: 120,     // 2.0s hard minimum dash cooldown floor
+  INPUT_BUFFER_FRAMES: 6,         // 100ms input buffer on Dash / Signature
+  HITSTOP_CRIT_FRAMES: 2,
+  HITSTOP_KILL_FRAMES: 4,
+  POOL_PROJECTILES_MAX: 512,
+  POOL_PARTICLES_MAX: 400,
+  POOL_FLOAT_TEXT_MAX: 64,
+  POOL_HITBOXES_MAX: 128,
+  ARENA_W: 1280,
+  ARENA_H: 760,
+  ARENA_MARGIN_X: 64,
+  ARENA_MARGIN_Y: 84,
+  CELL_W: 2.6,
+  CELL_H: 4.05,
+});
+
+export const DIR8_ORDER = Object.freeze(['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']);
+
+export const DIR8_VECTORS = Object.freeze({
+  S:  { ux: 0, uy: 1 },
+  SE: { ux: Math.SQRT1_2, uy: Math.SQRT1_2 },
+  E:  { ux: 1, uy: 0 },
+  NE: { ux: Math.SQRT1_2, uy: -Math.SQRT1_2 },
+  N:  { ux: 0, uy: -1 },
+  NW: { ux: -Math.SQRT1_2, uy: -Math.SQRT1_2 },
+  W:  { ux: -1, uy: 0 },
+  SW: { ux: -Math.SQRT1_2, uy: Math.SQRT1_2 },
+});
+
+export function angleToDir8(dx, dy) {
+  if (Math.hypot(dx, dy) < 1e-4) return 'S';
+  const ang = Math.atan2(dy, dx);
+  const idx = Math.round(((Math.PI / 2 - ang) / (Math.PI / 4) + 8) % 8);
+  return DIR8_ORDER[idx] || 'S';
+}
+
+export function createSeededRng(seed = 0x4b495a55) {
+  let state = (Number(seed) >>> 0) || 0x4b495a55;
+  return function next() {
+    state |= 0;
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const CITADEL_BIOMES = Object.freeze([
+  {
+    id: 'obsidian_courtyard',
+    name: 'Outer Obsidian Courtyard',
+    waves: [1, 7],
+    bgHex: '#060911',
+    floorHex: '#0a0f1c',
+    gridLineHex: '#131c31',
+    borderHex: '#1e293b',
+    accentHex: '#38bdf8',
+  },
+  {
+    id: 'amber_catacombs',
+    name: 'Amber Hive & Catacombs',
+    waves: [8, 13],
+    bgHex: '#0a0806',
+    floorHex: '#120e0a',
+    gridLineHex: '#231b12',
+    borderHex: '#3f2e18',
+    accentHex: '#f59e0b',
+  },
+  {
+    id: 'sunken_foundry',
+    name: 'Sunken Quarry & Relic Foundry',
+    waves: [14, 20],
+    bgHex: '#060a0c',
+    floorHex: '#0b1317',
+    gridLineHex: '#14232a',
+    borderHex: '#1e3a42',
+    accentHex: '#2dd4bf',
+  },
+  {
+    id: 'briar_abyss',
+    name: 'Briar Trench & Sunken Sea',
+    waves: [21, 27],
+    bgHex: '#060a08',
+    floorHex: '#0a120e',
+    gridLineHex: '#13241c',
+    borderHex: '#1c3b2d',
+    accentHex: '#34d399',
+  },
+  {
+    id: 'astral_sanctum',
+    name: 'Astral Gate & Twin Sanctum',
+    waves: [28, 999],
+    bgHex: '#07060d',
+    floorHex: '#0d0b1a',
+    gridLineHex: '#1a1633',
+    borderHex: '#2f2759',
+    accentHex: '#c084fc',
+  },
+]);
+
+export function getBiomeForWave(wave = 1) {
+  const w = Math.max(1, Number(wave) || 1);
+  return CITADEL_BIOMES.find((b) => w >= b.waves[0] && w <= b.waves[1]) || CITADEL_BIOMES[0];
+}
+
+export const COLORBLIND_MODES = Object.freeze({
+  off: {
+    id: 'off',
+    label: 'Standard',
+    telegraphTrack: '#f59e0b',
+    telegraphLock: '#f43f5e',
+    enemyProjRim: '#fb7185',
+    playerSafe: '#38bdf8',
+    graze: '#38bdf8',
+    setGreen: '#4ade80',
+  },
+  deuteranopia: {
+    id: 'deuteranopia',
+    label: 'Deuteranopia (Blue / Gold)',
+    telegraphTrack: '#facc15',
+    telegraphLock: '#fb923c',
+    enemyProjRim: '#fde047',
+    playerSafe: '#38bdf8',
+    graze: '#60a5fa',
+    setGreen: '#2dd4bf',
+  },
+  tritanopia: {
+    id: 'tritanopia',
+    label: 'Tritanopia (Crimson / Cyan)',
+    telegraphTrack: '#f97316',
+    telegraphLock: '#ef4444',
+    enemyProjRim: '#fb7185',
+    playerSafe: '#22d3ee',
+    graze: '#67e8f9',
+    setGreen: '#a3e635',
+  },
+  high_contrast: {
+    id: 'high_contrast',
+    label: 'High Contrast Instrument',
+    telegraphTrack: '#fde047',
+    telegraphLock: '#ff2a55',
+    enemyProjRim: '#ffffff',
+    playerSafe: '#00e5ff',
+    graze: '#00ffcc',
+    setGreen: '#00ff88',
+  },
+});
+
+export function getSemanticPalette(colorblindMode = 'off') {
+  return COLORBLIND_MODES[colorblindMode] || COLORBLIND_MODES.off;
+}
+
+export function createInputBufferState() {
+  return {
+    dashFrames: 0,
+    signatureFrames: 0,
+    potionFrames: 0,
+  };
+}
+
+export function triggerBufferedAction(buf, action, ttlFrames = ENGINE_CONSTANTS.INPUT_BUFFER_FRAMES) {
+  if (!buf) return;
+  if (action === 'dash') buf.dashFrames = ttlFrames;
+  else if (action === 'signature') buf.signatureFrames = ttlFrames;
+  else if (action === 'potion') buf.potionFrames = ttlFrames;
+}
+
+export function tickInputBuffer(buf) {
+  if (!buf) return;
+  if (buf.dashFrames > 0) buf.dashFrames--;
+  if (buf.signatureFrames > 0) buf.signatureFrames--;
+  if (buf.potionFrames > 0) buf.potionFrames--;
+}
+
+export function consumeBufferedAction(buf, action) {
+  if (!buf) return false;
+  if (action === 'dash' && buf.dashFrames > 0) { buf.dashFrames = 0; return true; }
+  if (action === 'signature' && buf.signatureFrames > 0) { buf.signatureFrames = 0; return true; }
+  if (action === 'potion' && buf.potionFrames > 0) { buf.potionFrames = 0; return true; }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// Locked Cartridge Gameplay Contracts (Kirby 8 Drop Skills, D2 Breakpoints,
+// Star Scaling, Banned Affixes, Secret Systems, NG+ Tiers, Excel TBD Guards)
+// ---------------------------------------------------------------------------
+
+export const D2_CHROME_PALETTE = Object.freeze({
+  antiqueGold: '#c9a227',
+  bronze: '#a67c2e',
+  abyssalDark: '#0b0b0d',
+  panelDark: '#121216',
+  borderBronze: '#4a3819',
+  parchment: '#e7d9b4',
+});
+
+export const KIRBY_8_DROP_SKILLS = Object.freeze([
+  { id: 'FIRE',   icon: '🔥', label: 'FIRE',   spriteKey: 'dropskill_fire',   color: '#fb923c', pal: 'fire',       shape: 'fireballOrb',    element: 'fire' },
+  { id: 'ICE',    icon: '❄',  label: 'ICE',    spriteKey: 'dropskill_ice',    color: '#38bdf8', pal: 'frost',      shape: 'cryoSnowflake',  element: 'ice' },
+  { id: 'HOMING', icon: '◎',  label: 'HOMING', spriteKey: 'dropskill_homing', color: '#c084fc', pal: 'void',       shape: 'starNode',       element: 'void' },
+  { id: 'PIERCE', icon: '⚡', label: 'PIERCE', spriteKey: 'dropskill_pierce', color: '#facc15', pal: 'lightning',  shape: 'solarSpear',     element: 'lightning' },
+  { id: 'TRI',    icon: '✦',  label: 'TRI',    spriteKey: 'dropskill_tri',    color: '#4ade80', pal: 'nature',     shape: 'cinderCrescent', element: 'poison' },
+  { id: 'SPLIT',  icon: '❖',  label: 'SPLIT',  spriteKey: 'dropskill_split',  color: '#f472b6', pal: 'sugarwitch', shape: 'prismDiamond',   element: 'physical' },
+  { id: 'RAPID',  icon: '»',  label: 'RAPID',  spriteKey: 'dropskill_rapid',  color: '#2dd4bf', pal: 'brine',      shape: 'emberDart',      element: 'physical' },
+  { id: 'BOMB',   icon: '💣', label: 'BOMB',   spriteKey: 'dropskill_bomb',   color: '#f87171', pal: 'pyre',       shape: 'mortarShell',    element: 'fire' },
+]);
+
+export const KIRBY_COMBO_NAMES = Object.freeze({
+  'FIRE+FIRE':     { name: 'INFERNO METEOR CATACLYSM',  desc: 'Auto-fires a Colossal Solar Fireball + 10-Fireball Ring!' },
+  'ICE+ICE':       { name: 'ABSOLUTE ZERO MONOLITH',    desc: 'Auto-fires Twin Shattering Blizzard Orbs!' },
+  'HOMING+HOMING': { name: 'SEEKER CONSTELLATION SWARM', desc: 'Auto-launches 7 Relentless Astral Seeker Stars!' },
+  'PIERCE+PIERCE': { name: 'RAILGUN SOVEREIGN SPEAR',   desc: 'Auto-fires 3 Hyper-Velocity Armor-Piercing Rail Lances!' },
+  'TRI+TRI':       { name: 'SUPERNOVA 9-BLADE FAN',     desc: 'Auto-unleashes a Wide 9-Arc Crescent Blade Wall!' },
+  'SPLIT+SPLIT':   { name: 'FRACTAL PRISM CASCADE',     desc: '3 Prisms Pause & Refract into 9 Diamond Beams!' },
+  'RAPID+RAPID':   { name: 'GATLING HYPER-BARRAGE',     desc: '10-Bolt High-Frequency Dagger Stream!' },
+  'BOMB+BOMB':     { name: 'CARPET-BOMB SIEGE SALVO',   desc: 'Lobs 3 Heavy Demolition Shells -> 18 Shrapnel!' },
+  'FIRE+ICE':      { name: 'THERMAL SHOCK STEAM NOVA',  desc: 'Alternating Molten Fireballs + Cryo Shards in 10-Ring!' },
+  'FIRE+HOMING':   { name: 'HELLFIRE SEEKER PHOENIX',   desc: '5 Homing Blazing Firebirds Pursuing the Boss!' },
+  'FIRE+PIERCE':   { name: 'MAGMA DRILL JAVELIN',       desc: '3 Blazing Solar Spears Leaving Flame Pillars!' },
+  'FIRE+TRI':      { name: 'TRIPLE SOLAR GREATSWORD',   desc: '3-Way Sweeping Pyre Crescent Waves!' },
+  'FIRE+SPLIT':    { name: 'SHATTERING MAGMA GEODE',    desc: 'Molten Core Bursts into 8 Fireballs Mid-Flight!' },
+  'FIRE+RAPID':    { name: 'FLAMETHROWER EMBER HOSE',   desc: '7-Bolt Sweeping Cinder Stream!' },
+  'FIRE+BOMB':     { name: 'VOLCANIC ERUPTION MORTAR',  desc: 'Giant Lava Bomb -> Erupts 8 Flame Pillars!' },
+  'ICE+HOMING':    { name: 'BLIZZARD WISP TRACKERS',    desc: '5 Homing Hoarfrost Snowflakes!' },
+  'ICE+PIERCE':    { name: 'GLACIAL ICICLE RAIL-LANCE', desc: '3 High-Speed Cryo Lances + Frost Spikes!' },
+  'ICE+TRI':       { name: 'TRIPLE FROZEN ORB FAN',    desc: '3 Spreading Cryo Monoliths!' },
+  'ICE+SPLIT':     { name: 'CRYO-PRISM SHARD BURST',    desc: 'Ice Mirrors Refracting 3-Way Glacial Beams!' },
+  'ICE+RAPID':     { name: 'HAILSTORM NEEDLE GATLING',  desc: '8-Icicle Rapid Blizzard Stream!' },
+  'ICE+BOMB':      { name: 'CRYO-NOVA SHATTER BOMB',    desc: 'Lobbed Permafrost Cask -> 8-Shard Ice Ring!' },
+  'HOMING+PIERCE': { name: 'YONDU WHISTLING ARROW',     desc: '4 High-Speed Seeking Astral Spears!' },
+  'HOMING+TRI':    { name: 'TRIPLE SEEKER CRESCENTS',   desc: '3 Curving Homing Moon-Blades!' },
+  'HOMING+SPLIT':  { name: 'MIRV SWARM CLUSTER',        desc: 'Splits Mid-Air into 6 Homing Star Nodes!' },
+  'HOMING+RAPID':  { name: 'SWARMING HORNET STREAM',    desc: '7 Rapid-Fire Tracking Arcane Bolts!' },
+  'HOMING+BOMB':   { name: 'STALKING MAGNETIC MINE',    desc: 'Homing Bomb Chases Boss -> 8-Way Detonation!' },
+  'PIERCE+TRI':    { name: 'TRIDENT OF POSEIDON',       desc: '3 Parallel Heavy Piercing Sovereign Lances!' },
+  'PIERCE+SPLIT':  { name: 'REFRACTING LASER LANCE',    desc: 'Piercing Diamond Spear Splits into 3 Beams!' },
+  'PIERCE+RAPID':  { name: 'NEEDLE-STORM BALLISTA',     desc: '7 High-Velocity Armor-Piercing Bolts!' },
+  'PIERCE+BOMB':   { name: 'BUNKER-BUSTER WARHEAD',     desc: 'High-Speed Shell Explodes into 8 Piercing Spears!' },
+  'TRI+SPLIT':     { name: 'KALEIDOSCOPE 3x3 FAN',      desc: '3 Prisms Each Refracting 3 Diamond Beams!' },
+  'TRI+RAPID':     { name: 'TRIPLE-BARREL VULCAN',      desc: '2 Waves of 3-Way Rapid Daggers (6 Bolts)!' },
+  'TRI+BOMB':      { name: 'TRI-MORTAR ARTILLERY FAN',  desc: 'Lobs 3 Spread Mortar Bombs Across Arena!' },
+  'SPLIT+RAPID':   { name: 'RICOCHET SHARD GATLING',    desc: '6 Wall-Bouncing Prismatic Darts!' },
+  'SPLIT+BOMB':    { name: 'CLUSTER-BOMB DAISY CHAIN',  desc: 'Main Bomb Splits into 8 Bouncing Sub-Bombs!' },
+  'RAPID+BOMB':    { name: 'GRENADE LAUNCHER SALVO',    desc: '4 Rapid-Fire Explosive Micro-Shells!' },
+});
+
+export function resolveDropComboSpec(slotA, slotB) {
+  if (!slotA && !slotB) return null;
+  const a = slotA || slotB;
+  const b = slotB || a;
+  const key1 = `${a}+${b}`;
+  const key2 = `${b}+${a}`;
+  const resolvedKey = b === a ? `${a}+${a}` : (KIRBY_COMBO_NAMES[key1] ? key1 : key2);
+  const entry = KIRBY_COMBO_NAMES[resolvedKey] || {
+    name: `${a} × ${b} FUSION`,
+    desc: 'Dual-Skill Auto-Synergy Burst!',
+  };
+  const skA = KIRBY_8_DROP_SKILLS.find((s) => s.id === a) || KIRBY_8_DROP_SKILLS[0];
+  const skB = KIRBY_8_DROP_SKILLS.find((s) => s.id === b) || skA;
+  return {
+    key: resolvedKey,
+    label: `${skA.icon} ${a} + ${skB.icon} ${b}`,
+    slotA: a,
+    slotB: b,
+    isCombo: Boolean(slotA && slotB),
+    name: entry.name,
+    desc: entry.desc,
+    palA: skA.pal,
+    palB: skB.pal,
+    colorA: skA.color,
+    colorB: skB.color,
+    shapeA: skA.shape,
+    shapeB: skB.shape,
+  };
+}
+
+export const DROP_SKILL_RADIUS_RULES = Object.freeze({
+  BASE_ORB_RADIUS: 300,
+  COMBO_RADIUS: 475,
+  AUTO_WEAPON_MIN_RADIUS: 250,
+  AUTO_WEAPON_MAX_RADIUS: 450,
+  ORBIT_COUNT_MAX: 3,
+  PICKUP_SPAWN_CHANCE: 0.40,
+});
+
+export const D2_IAS_BREAKPOINTS_PCT = Object.freeze([0, 15, 30, 45, 60]);
+
+export function calcD2BreakpointTierPct(fireRatePct = 0) {
+  const pct = Math.max(0, Number(fireRatePct) || 0);
+  let tier = 0;
+  for (let i = 0; i < D2_IAS_BREAKPOINTS_PCT.length; i++) {
+    if (pct >= D2_IAS_BREAKPOINTS_PCT[i]) tier = D2_IAS_BREAKPOINTS_PCT[i];
+  }
+  return tier;
+}
+
+export const ITEM_STAR_MAX = 2;
+
+export function calcStarMultiplier(stars = 0) {
+  const clamped = Math.max(0, Math.min(ITEM_STAR_MAX, Math.floor(Number(stars) || 0)));
+  return Math.min(1.5, 1 + 0.25 * clamped);
+}
+
+export function calcSignatureStarMultiplier(stars = 0) {
+  const clamped = Math.max(0, Math.min(ITEM_STAR_MAX, Math.floor(Number(stars) || 0)));
+  return Math.min(0.6, 0.5 * (1 + 0.25 * clamped));
+}
+
+export const BANNED_EQUIPMENT_AFFIX_KEYS = Object.freeze(['homing', 'multishot', 'splitshot', 'split']);
+
+export const SECRET_SIGNS = Object.freeze([
+  { id: 'ECHO',   name: 'Sign of Echo',   waveHint: 4,  spriteKey: 'DENSE_SIGN_ECHO',   note: 'Carved near Isoka’s hall of mirrors.' },
+  { id: 'GATE',   name: 'Sign of Gate',   waveHint: 11, spriteKey: 'DENSE_SIGN_GATE',   note: 'Etched into the sunken hive threshold.' },
+  { id: 'PETAL',  name: 'Sign of Petal',  waveHint: 16, spriteKey: 'DENSE_SIGN_PETAL',  note: 'Pressed beside Gargantua’s fallen cairn.' },
+  { id: 'QUILL',  name: 'Sign of Quill',  waveHint: 20, spriteKey: 'DENSE_SIGN_QUILL',  note: 'Bound between silenced Librarian ledgers.' },
+  { id: 'RIBBON', name: 'Sign of Ribbon', waveHint: 26, spriteKey: 'DENSE_SIGN_RIBBON', note: 'Knotted along Sugarplum’s frost parapet.' },
+]);
+
+export const SECRET_FEATHER_TARGET = 5;
+export const SUMMONING_STONE_TARGET = 3;
+export const LOCKED_SACRED_VICTORY_LINE = 'You wanted to bring her home... at least you found her.';
+
+export const NG_TIERS = Object.freeze([
+  { ngPlus: 0, name: 'Citadel Arena',      waveRange: [1, 31],  mapStyle: 'arena',      autoWeaponMult: 1 },
+  { ngPlus: 1, name: 'Open Field',         waveRange: [32, 62], mapStyle: 'open_field', autoWeaponMult: 1.3 },
+  { ngPlus: 2, name: 'Tristram & Stormpeak', waveRange: [63, 999], mapStyle: 'tristram_stormpeak', autoWeaponMult: 1.69 },
+]);
+
+export function calcNgAutoWeaponScale(ngPlus = 0) {
+  const ng = Math.max(0, Math.floor(Number(ngPlus) || 0));
+  return Math.pow(1.3, ng);
+}
+
+export const EXCEL_TBD_BOSS_SLOTS = Object.freeze({
+  crystalwarden: { bossId: 'crystalwarden', excelCompleted: 0, excelTotal: 7, status: 'EXCEL_SLOT_TBD' },
+  porkking:      { bossId: 'porkking',      excelCompleted: 0, excelTotal: 7, status: 'EXCEL_SLOT_TBD' },
+  hollowwarden:  { bossId: 'hollowwarden',  excelCompleted: 0, excelTotal: 7, status: 'EXCEL_SLOT_TBD' },
+  storm:         { bossId: 'storm',         excelCompleted: 0, excelTotal: 7, status: 'EXCEL_SLOT_TBD' },
+  indie_a06:     { bossId: 'indie', slot: 'A06', excelCompleted: 6, excelTotal: 7, status: 'EXCEL_SLOT_TBD' },
+});
+
+export const BOSS_RELIC_DROP_RATES = Object.freeze({
+  default: 0.03,
+  gatekeeper: 0.06,
+  hollowwarden: 0.06,
+});

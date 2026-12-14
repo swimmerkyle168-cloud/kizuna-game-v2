@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0-hydrogen-protected-assets",
+  "immutable_files": [
+    {
+      "path": "KIZUNA_Complete_Edition.html",
+      "exists": true,
+      "bytes": 1383445,
+      "kb": 1351.02,
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    {
+      "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+      "exists": true,
+      "bytes": 33647,
+      "kb": 32.86,
+      "sha256": "d6f7aa079da8d058edee9adcf33cbc40cc01474b23ed166c70d5865b6b42f4f3"
+    },
+    {
+      "path": "KIZUNA_CREATOR_SANDBOX.html",
+      "exists": true,
+      "bytes": 1164249,
+      "kb": 1136.96,
+      "sha256": "100324deb9449fd8eabf9aad6faae30f79806cc3853585e28b0e5747f48315aa"
+    },
+    {
+      "path": "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+      "exists": true,
+      "bytes": 1164249,
+      "kb": 1136.96,
+      "sha256": "100324deb9449fd8eabf9aad6faae30f79806cc3853585e28b0e5747f48315aa"
+    },
+    {
+      "path": "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+      "exists": true,
+      "bytes": 246120,
+      "kb": 240.35,
+      "sha256": "39c6e38de68608c631f98cc9ac51385f8fbd354c14019610ad7bb8b8e0d2e94e"
+    }
+  ],
+  "finalized_boss_packs_count": 25
+}

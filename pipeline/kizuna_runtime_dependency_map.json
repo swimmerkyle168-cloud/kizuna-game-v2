@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0-kizuna-runtime-dependency-map",
+  "generated_at": "2026-12-13T17:15:19.662Z",
+  "production_runtime_entry": "KIZUNA.html (/play)",
+  "production_modules": [
+    "src/game/contracts.mjs",
+    "src/game/combat_engine.mjs",
+    "src/game/boss_director.mjs",
+    "src/game/loot_economy.mjs",
+    "src/game/item_art_engine.mjs",
+    "src/game/save_codex.mjs",
+    "src/game/dacerd_story.mjs",
+    "src/game/audio_engine.mjs",
+    "src/game/kpack_streamer.mjs",
+    "src/game/arena_renderer.mjs",
+    "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs"
+  ],
+  "runtime_pack_budget": {
+    "pinned_core_packs": [
+      "core_heroes",
+      "core_mobs",
+      "core_items",
+      "core_insects",
+      "core_secrets"
+    ],
+    "active_boss_lru_window": "current_wave_boss + preload_next_wave_boss (evicts all older boss packs)",
+    "bitmap_cache_cap": 128,
+    "item_icon_atlas_cap": 360
+  },
+  "authoring_tools_isolated_from_play": [
+    "KIZUNA_CHARACTER_FORGE.html (/forge)",
+    "KIZUNA_CREATOR_SANDBOX.html (/kizuna)",
+    "scripts/generate_master_audits_and_handoff.mjs"
+  ],
+  "protected_immutable_baselines": [
+    "KIZUNA_Complete_Edition.html",
+    "models/source/frost/frost_full_body_ascii_golden_v1.json",
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+    "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs"
+  ]
+}

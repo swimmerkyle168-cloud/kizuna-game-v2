@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0-hydrogen-checkpoint",
+  "updated_at": "2026-12-13T17:15:19.779Z",
+  "current_phase": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+  "completed_tasks": [
+    "T-001",
+    "T-002",
+    "T-003",
+    "T-004",
+    "T-005",
+    "T-006",
+    "T-007"
+  ],
+  "active_tasks": [],
+  "pending_creator_checkpoints": [
+    "Approve removal of legacy candidates in pipeline/kizuna_legacy_cleanup_inventory.json",
+    "Assign canonical specialSpell entries to the 12 INCOMPLETE_UNIQUE_ITEM_DATA catalog items if desired"
+  ]
+}

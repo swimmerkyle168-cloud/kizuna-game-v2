@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIZUNA — Citadel Ascension</title>
+  <meta name="description" content="KIZUNA — Dense micro-glyph 2.5D bullet-hell action RPG with 28 bosses, 233 Diablo 2 items, and 60 FPS precision." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/game/ui_theme.css" />
+  <style>
+    :root {
+      --bg: var(--kz-canvas, #0b0b0f); --panel: var(--kz-surface-1, #121218); --panel-2: var(--kz-surface-2, #171720); --border: var(--kz-border-bronze, #523e1e);
+      --text: var(--kz-text, #f1f5f9); --muted: var(--kz-text-muted, #9aa6b8); --accent: var(--kz-gold, #d4a938); --gold: var(--kz-gold, #d4a938);
+      --bronze: #a67c2e; --danger: #dc2626; --emerald: #34d399; --unique: #fb923c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: var(--kz-font-sans, "Plus Jakarta Sans", system-ui, sans-serif);
+      overflow: hidden; user-select: none;
+    }
+    h1, h2, h3, h4, .d2-serif { font-family: var(--kz-font-display, "Cinzel", Georgia, serif); }
+    #stage-wrap {
+      position: relative; width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center; background: #070709;
+    }
+    #game-canvas {
+      display: block;
+      width: min(100vw, calc(100vh * 1280 / 760));
+      height: min(100vh, calc(100vw * 760 / 1280));
+      background: #0b0b0d; border: 2px solid var(--border); cursor: crosshair;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.88);
+    }
+    #hud {
+      position: fixed; inset: 0; pointer-events: none;
+      display: none; flex-direction: column; justify-content: space-between; padding: 12px 18px;
+    }
+    body[data-state="playing"] #hud { display: flex; }
+    .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .hud-card {
+      background: rgba(18, 18, 22, 0.92); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 12px; pointer-events: auto;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.65);
+    }
+    .hud-player { min-width: 256px; }
+    .bar-track {
+      width: 100%; height: 10px; background: #09090c; border-radius: 3px;
+      overflow: hidden; border: 1px solid #352915; margin-top: 4px;
+    }
+    .bar-fill { height: 100%; transition: width 0.08s linear; }
+    .hp-fill { background: linear-gradient(90deg, #991b1b, #dc2626); }
+    .shield-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); height: 5px; }
+
+    /* 10-Chunk Segmented Element-Colored Boss HP Bar */
+    .boss-bar-chunks {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
+      width: 100%; height: 13px; padding: 2px; background: #08080a;
+      border: 1px solid var(--border); border-radius: 3px; margin-top: 5px;
+    }
+    .boss-chunk {
+      background: #1a181e; border-radius: 1px; overflow: hidden; position: relative;
+    }
+    .boss-chunk-fill {
+      height: 100%; width: 100%; background: #dc2626; transition: width 0.06s linear;
+    }
+
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+    .hud-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; display: flex; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+    .hud-boss { flex: 1; max-width: 500px; margin: 0 auto; text-align: center; display: none; }
+    .hud-boss.visible { display: block; }
+    .hud-boss-name { font-size: 14px; font-weight: 800; letter-spacing: 0.06em; color: var(--text); font-family: var(--kz-font-display, Georgia, serif); }
+    .phase-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 3px; background: #7f1d1d; color: #fecaca; font-size: 10px; font-weight: 800; border: 1px solid #ef4444; }
+    .hud-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .hud-btn {
+      background: #16161c; color: var(--text); border: 1px solid var(--border); white-space: nowrap;
+      border-radius: 4px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; pointer-events: auto;
+    }
+    .hud-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .hud-btn.secret-glow { border-color: var(--gold); color: var(--gold); background: #261d0b; }
+
+    #announce-banner {
+      align-self: center; background: rgba(11, 11, 13, 0.94);
+      border: 1px solid var(--gold); border-radius: 6px; padding: 8px 20px;
+      text-align: center; opacity: 0; transform: translateY(-6px); transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: 620px; pointer-events: none; box-shadow: 0 8px 28px rgba(0,0,0,0.8);
+    }
+    #announce-banner.visible { opacity: 1; transform: translateY(0); }
+    #announce-title { font-family: Georgia, serif; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
+    #announce-sub { font-size: 11px; color: #e7d9b4; font-style: italic; margin-top: 2px; }
+
+    .dacer-lore-strip {
+      align-self: center; font-size: 11px; font-style: italic; font-family: Georgia, serif;
+      color: #c9bfa6; background: rgba(11, 11, 13, 0.72); border: 1px solid #2b2213;
+      padding: 4px 12px; border-radius: 4px; max-width: 680px; text-align: center;
+    }
+
+    .hud-bottom { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .skill-chip {
+      background: rgba(18, 18, 22, 0.92); border: 1px solid #382c18; border-radius: 6px;
+      padding: 6px 11px; min-width: 110px; text-align: center; font-size: 11px; font-weight: 700;
+      pointer-events: auto;
+    }
+    .skill-chip.ready { border-color: var(--gold); color: var(--text); }
+    .skill-chip.locked { border-color: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.28); }
+    .skill-chip.clickable { cursor: pointer; }
+    .skill-chip span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .overlay {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(7, 7, 10, 0.82); padding: 20px; z-index: 20;
+    }
+    body[data-state="defeat"] .overlay#screen-end { background: rgba(7, 7, 10, 0.56); }
+    body[data-state="title"] #screen-title { display: flex; }
+    body[data-state="shop"] #screen-shop { display: flex; }
+    body[data-state="paused"] #screen-pause { display: flex; }
+    body[data-state="stash"] #screen-stash-vault { display: flex; }
+    body[data-state="victory"] #screen-end, body[data-state="defeat"] #screen-end { display: flex; }
+
+    button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .modal {
+      width: min(1040px, 96vw); max-height: 92vh; overflow-y: auto;
+      background: var(--panel); border: 2px solid var(--border); border-radius: 8px;
+      padding: 24px 28px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    }
+    .title-modal { width: min(790px, 94vw); text-align: center; }
+    h1.logo {
+      margin: 0; font-size: 52px; font-weight: 900; letter-spacing: 0.16em;
+      color: var(--gold); text-shadow: 0 0 28px rgba(201, 162, 39, 0.35);
+    }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 6px 0 18px; font-weight: 500; }
+    .hero-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+    .hero-card {
+      background: var(--panel-2); border: 2px solid #332713; border-radius: 6px;
+      padding: 14px; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 14px;
+    }
+    .hero-card.selected { border-color: var(--gold); background: #211c12; }
+    .hero-preview-box {
+      width: 72px; height: 72px; border-radius: 6px; background: #0b0b0d;
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bronze), var(--gold)); color: #0b0b0d; white-space: nowrap;
+      border: 1px solid #f0d77b; border-radius: 5px; padding: 11px 24px; font-size: 14px; font-weight: 800; cursor: pointer; letter-spacing: 0.04em;
+      min-height: 40px;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: #17171d; color: var(--text); border: 1px solid var(--border); white-space: nowrap;
+      border-radius: 5px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer;
+      min-height: 38px;
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-gold {
+      background: #2b200a; color: #f6dc82; border: 1px solid var(--gold); white-space: nowrap;
+      border-radius: 5px; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+      min-height: 38px;
+    }
+    .btn-gold:hover { background: #3e2d0e; }
+    .btn-gold:disabled, .btn-secondary:disabled, .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+    .controls-strip {
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid #2b2213;
+      font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+    }
+    .kbd { background: #231e16; color: var(--gold); padding: 2px 6px; border-radius: 3px; border: 1px solid #4a3819; font-weight: 700; font-size: 11px; }
+
+    .shop-grid { display: grid; grid-template-columns: 1.05fr 1.25fr 0.95fr; gap: 16px; margin-top: 12px; }
+    @media (max-width: 920px) { .shop-grid { grid-template-columns: 1fr; } }
+    .panel-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+    .panel-box h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+    .item-row {
+      background: #0d0d11; border: 1px solid #2d2415; border-radius: 5px; padding: 7px 9px; margin-bottom: 8px;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .item-row:hover { border-color: #7c6230; }
+    .item-row.selected { border-color: var(--gold); background: #1c180f; }
+    .bp-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px;
+      align-content: start;
+    }
+    .item-tile {
+      background: #0d0d11; border: 1px solid #2d2415; border-radius: 6px; padding: 8px;
+      cursor: pointer; display: flex; flex-direction: column; gap: 6px; text-align: left;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+      position: relative;
+    }
+    .item-tile:hover { border-color: #8c6d32; transform: translateY(-1px); }
+    .item-tile.selected { border-color: var(--gold); background: #1e190f; box-shadow: 0 0 0 1px var(--gold); }
+    .item-tile-top { display: flex; align-items: center; gap: 8px; }
+    .item-icon-img {
+      width: 44px; height: 44px; border-radius: 5px; background: #070709;
+      border: 1px solid #352915; flex-shrink: 0; display: block;
+    }
+    .rarity-badge {
+      display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: 0.05em;
+      padding: 1px 5px; border-radius: 3px; border: 1px solid currentColor; text-transform: uppercase;
+    }
+    .item-title { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; gap: 6px; line-height: 1.25; }
+    .item-meta { font-size: 11px; color: #b6c0d0; line-height: 1.3; }
+    .affix-line { font-size: 11.5px; color: #e2e8f0; margin-top: 3px; display: flex; justify-content: space-between; gap: 8px; }
+    .affix-band { color: #a9b4c4; font-family: var(--kz-font-mono, monospace); font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .delta-pos { color: #4ade80; font-weight: 700; font-size: 11px; }
+    .delta-neg { color: #fb7185; font-weight: 700; font-size: 11px; }
+
+    .extract-panel {
+      margin-top: 14px; background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 14px; text-align: left;
+    }
+    .stash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .tab-btn { background: #141419; color: var(--muted); border: 1px solid #2d2415; border-radius: 4px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: #261e0f; color: var(--gold); border-color: var(--gold); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #241f18; font-size: 13px; flex-wrap: wrap; }
+    .cloud-card {
+      margin-top: 10px; padding: 12px 14px; background: var(--panel-2);
+      border: 1px solid var(--kz-border-gold, #7c6230); border-radius: 6px;
+    }
+    table.bp-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    table.bp-table th, table.bp-table td { border: 1px solid #2b2213; padding: 4px 8px; text-align: left; }
+    table.bp-table th { background: #18140d; color: var(--gold); }
+    .codex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; }
+    .codex-card { background: #0d0d11; border: 1px solid #2b2213; border-radius: 5px; padding: 7px 9px; font-size: 11px; }
+    .codex-card.unlocked { border-color: var(--gold); }
+    .select-input { background: #0f0f13; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 6px 10px; font-size: 12px; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) {
+      .bar-fill, .boss-chunk-fill, #announce-banner, .item-row, .item-tile { transition: none !important; }
+    }
+  </style>
+</head>
+<body data-state="title">
+  <div id="stage-wrap">
+    <canvas id="game-canvas" width="1280" height="760"></canvas>
+  </div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-card hud-player">
+        <div class="hud-row">
+          <span id="hud-hero-label" class="d2-serif">SEV · BASE FORM</span>
+          <span id="hud-hp-text">200 / 200</span>
+        </div>
+        <div class="bar-track"><div id="hud-hp-bar" class="bar-fill hp-fill" style="width:100%"></div></div>
+        <div id="hud-shield-track" class="bar-track" style="height:5px;display:none"><div id="hud-shield-bar" class="bar-fill shield-fill" style="width:0%"></div></div>
+        <div class="hud-sub">
+          <span style="color:var(--gold)">Gold: <b id="hud-gold">180</b>g</span>
+          <span style="color:#38bdf8">Graze: <b id="hud-graze">0</b></span>
+          <span>Kills: <b id="hud-kills">0</b></span>
+          <span id="hud-secrets-mini" style="color:#e7d9b4">Signs: <b>0/5</b> · Fth: <b>0/5</b> · Stn: <b>0/3</b></span>
+        </div>
+      </div>
+
+      <div id="hud-boss-box" class="hud-card hud-boss">
+        <div class="hud-boss-name">
+          <span id="hud-boss-name">FROST TITAN</span>
+          <span id="hud-boss-phase" class="phase-tag" style="display:none">PHASE 2</span>
+        </div>
+        <div id="hud-boss-chunks" class="boss-bar-chunks"></div>
+        <div class="hud-sub" style="justify-content:center">
+          <span id="hud-boss-sub">Glacial Sovereign</span>
+          <span id="hud-boss-hp">780 / 780</span>
+        </div>
+      </div>
+
+      <div class="hud-card hud-actions">
+        <div style="text-align:right;margin-right:4px">
+          <div style="font-size:12px;font-weight:800;color:var(--gold)" id="hud-wave-label">WAVE 1 / 31</div>
+          <div style="font-size:10px;color:var(--muted)" id="hud-biome-label">Outer Obsidian Courtyard</div>
+        </div>
+        <button class="hud-btn secret-glow" id="btn-hud-gatekeeper" style="display:none">Gatekeeper Portal</button>
+        <button class="hud-btn secret-glow" id="btn-hud-storm" style="display:none">Storm Altar</button>
+        <button class="hud-btn" id="btn-hud-shop">Loot [Tab]</button>
+        <button class="hud-btn" id="btn-hud-pause">Menu [Esc]</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <div id="announce-banner">
+        <div id="announce-title"></div>
+        <div id="announce-sub"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <div id="hud-dacer-lore" class="dacer-lore-strip"></div>
+      <div class="hud-bottom">
+        <div class="skill-chip ready" id="chip-dash">DASH [Shift]<span>READY</span></div>
+        <div class="skill-chip ready" id="chip-sig">SIGNATURE [Space]<span>READY</span></div>
+        <div class="skill-chip ready" id="chip-pot">POTION [Q]<span>3 / 3</span></div>
+        <div class="skill-chip ready" id="chip-fire">WEAPON <span id="chip-weapon-name">Sword · Auto</span></div>
+        <div class="skill-chip clickable" id="chip-drop-a" title="Click or press [1] to lock/unlock Slot A">DROP A [1]<span>EMPTY · 300px</span></div>
+        <div class="skill-chip clickable" id="chip-drop-b" title="Click or press [2] to lock/unlock Slot B">DROP B [2]<span>EMPTY · UNLOCKED</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-title" class="overlay">
+    <div class="modal title-modal">
+      <h1 class="logo">KIZUNA</h1>
+      <div class="subtitle">Citadel Ascension · 28-Boss Bullet-Hell Action RPG · 233 Diablo 2 Items</div>
+
+      <div class="hero-pick-row">
+        <div class="hero-card selected" data-hero="sev" id="pick-sev">
+          <div class="hero-preview-box"><canvas id="preview-sev" width="68" height="68"></canvas></div>
+          <div>
+            <div style="font-weight:800;font-size:15px" class="d2-serif">Sev — Citadel Vanguard</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">Balanced Blade &amp; Set Transformation Avatar (7 Forms)</div>
+          </div>
+        </div>
+        <div class="hero-card" data-hero="sevf" id="pick-sevf">
+          <div class="hero-preview-box"><canvas id="preview-sevf" width="68" height="68"></canvas></div>
+          <div>
+            <div style="font-weight:800;font-size:15px" class="d2-serif">SevF — Astral Duelist</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">Precision Duelist Avatar &amp; Set Forms (7 Forms)</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0">
+        <label style="font-size:12px;color:var(--muted);font-weight:700">Starting Wave:
+          <select id="start-wave-select" class="select-input">
+            <option value="1">Wave 1 · Courtyard Vanguard</option>
+            <option value="2">Wave 2 · Frost Titan</option>
+            <option value="6">Wave 6 · Lina Reverse</option>
+            <option value="9">Wave 9 · Insect Gauntlet (Crimson Hornet)</option>
+            <option value="16">Wave 16 · Gargantua (Monolith Golem)</option>
+            <option value="18">Wave 18 · Dreadnought</option>
+            <option value="31">Wave 31 · Pip &amp; Pop Twin Finale</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="start-btn" data-start="true">Enter Citadel</button>
+        <button class="btn-gold" id="resume-run-btn" style="display:none">Resume Saved Run</button>
+        <button class="btn-gold" id="title-stash-btn">Cross-Run Stash (Locked)</button>
+        <button class="btn-gold" id="title-invaders-btn" style="display:none">Space Invaders Tribute</button>
+        <button class="btn-secondary" id="title-manual-btn">Manual &amp; Breakpoints</button>
+        <button class="btn-secondary" id="title-codex-btn">Bestiary &amp; Codex</button>
+        <button class="btn-secondary" id="title-settings-btn">Settings</button>
+      </div>
+
+      <div style="margin-top:12px;display:flex;justify-content:center;gap:10px">
+        <a href="/forge" style="color:var(--muted);font-size:12px;text-decoration:none">Character Forge</a>
+        <span style="color:#3a301e">·</span>
+        <a href="/kizuna" style="color:var(--muted);font-size:12px;text-decoration:none">Creator Sandbox</a>
+      </div>
+
+      <div class="controls-strip">
+        <span><span class="kbd">WASD / Arrows</span> Move</span>
+        <span><span class="kbd">Mouse</span> Aim / Fire</span>
+        <span><span class="kbd">Shift</span> Dash (i-frames)</span>
+        <span><span class="kbd">Space</span> Signature</span>
+        <span><span class="kbd">1 / 2</span> Lock Drop A/B</span>
+        <span><span class="kbd">Q</span> Potion</span>
+        <span><span class="kbd">F / G</span> Equip / Sell Drop</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-shop" class="overlay">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <h2 style="margin:0;font-size:20px" id="shop-header-title">Sanctuary Outpost &amp; Loadout</h2>
+          <div style="font-size:12px;color:var(--muted)" id="shop-header-sub">Inspect [Min–Max] rolls, Item Stars (★), equip upgrades, gamble D2 loot, or sell for Gold.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-size:16px;font-weight:800;color:var(--gold)">Gold: <span id="shop-gold">180</span>g</span>
+          <button class="btn-gold" id="shop-gatekeeper-btn" style="display:none">Challenge Gatekeeper</button>
+          <button class="btn-gold" id="shop-storm-btn" style="display:none">Invoke Storm Altar</button>
+          <button class="btn-secondary" id="shop-menu-btn" style="padding:8px 12px;font-size:12px">Menu [Esc]</button>
+          <button class="btn-primary" id="shop-continue-btn">Continue Fighting →</button>
+        </div>
+      </div>
+
+      <div class="shop-grid">
+        <div class="panel-box">
+          <h3>Equipped Paperdoll</h3>
+          <div id="shop-equipped-list"></div>
+          <h3 style="margin-top:12px">Combat Stats</h3>
+          <div id="shop-stats-summary" style="font-size:12px;color:#e2dac6;line-height:1.55"></div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">Backpack (<span id="shop-bp-count">0</span>/24)</h3>
+            <select id="shop-filter-select" class="select-input" style="padding:3px 8px;font-size:11px">
+              <option value="all">Filter: All Loot</option>
+              <option value="rare_plus">Filter: Rare+ Only</option>
+              <option value="unique_plus">Filter: Unique / Set+</option>
+            </select>
+          </div>
+          <div id="shop-backpack-list" class="bp-grid" style="max-height:420px;overflow-y:auto"></div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Selected Item Inspector</h3>
+          <div id="shop-inspector" style="font-size:12px;color:var(--muted)">Select an equipped or backpack item to view its exact [Min–Max] roll bands and comparison diff.</div>
+          <h3 style="margin-top:14px">Sanctuary Merchant</h3>
+          <div style="display:grid;gap:8px">
+            <button class="btn-gold" id="shop-heal-btn">Heal Shrine &amp; Refill Potions (75g)</button>
+            <button class="btn-secondary" id="shop-gamble-weapon">Gamble Mystery Weapon (280g)</button>
+            <button class="btn-secondary" id="shop-gamble-shield">Gamble Mystery Shield (280g)</button>
+            <button class="btn-secondary" id="shop-gamble-charm">Gamble Mystery Charm (220g)</button>
+            <button class="btn-secondary" id="shop-sell-trash">Sell All Magic &amp; Rare in Bag</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-pause" class="overlay">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0;font-size:20px">Citadel Codex &amp; Options</h2>
+        <button class="btn-primary" id="pause-resume-btn">Resume</button>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="pause-main">Pause</button>
+        <button class="tab-btn" data-tab="pause-settings">Settings &amp; Save</button>
+        <button class="tab-btn" data-tab="pause-manual">Manual &amp; 60 FPS Breakpoints</button>
+        <button class="tab-btn" data-tab="pause-codex">28 Bosses &amp; 233 Codex</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-pause-main">
+        <p style="font-size:13px;color:var(--muted)">Simulation is paused cleanly. Inputs are reset on pause and window blur.</p>
+        <div id="pause-secrets-summary" style="font-size:12px;color:var(--gold);margin-bottom:10px"></div>
+        <div class="btn-row" style="justify-content:flex-start">
+          <button class="btn-primary" id="pause-resume-btn2">Resume Wave</button>
+          <button class="btn-secondary" id="pause-open-shop">Open Loadout / Shop</button>
+          <button class="btn-gold" id="pause-invaders-btn" style="display:none">Play Space Invaders Tribute</button>
+          <button class="btn-secondary" id="pause-restart-btn">Restart Run (Wave 1)</button>
+          <button class="btn-secondary" id="pause-title-btn">Save &amp; Return to Title</button>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-pause-settings">
+        <div class="setting-row"><span>Master Volume</span><input type="range" id="set-master-vol" min="0" max="1" step="0.05" /></div>
+        <div class="setting-row"><span>Music Volume</span><input type="range" id="set-bgm-vol" min="0" max="1" step="0.05" /></div>
+        <div class="setting-row"><span>SFX Volume</span><input type="range" id="set-sfx-vol" min="0" max="1" step="0.05" /></div>
+        <div class="setting-row"><span>Screen Shake Intensity</span><input type="range" id="set-shake" min="0" max="1" step="0.05" /></div>
+        <div class="setting-row">
+          <span>Colorblind Telegraph Palette</span>
+          <select id="set-colorblind" class="select-input">
+            <option value="off">Standard (Amber / Crimson)</option>
+            <option value="deuteranopia">Deuteranopia (Gold / Orange)</option>
+            <option value="tritanopia">Tritanopia (Orange / Cyan)</option>
+            <option value="high_contrast">High Contrast Instrument</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Auto-Fire Primary Weapon</span>
+          <label><input type="checkbox" id="set-autofire" /> Hold Fire Automatically</label>
+        </div>
+        <div class="setting-row">
+          <span>Portable Save Export / Import (.json)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-secondary" id="btn-export-save">To Text</button>
+            <button type="button" class="btn-secondary" id="btn-import-save">From Text</button>
+            <button type="button" class="btn-gold" id="btn-download-save-file">Download .json</button>
+            <label class="btn-secondary" style="display:inline-flex;align-items:center;cursor:pointer">
+              Upload .json<input type="file" id="input-upload-save-file" accept=".json,application/json" style="display:none" />
+            </label>
+          </div>
+        </div>
+        <textarea id="save-json-box" rows="3" placeholder="Paste Save JSON here to import, or click Export..." style="width:100%;margin-top:8px;background:#0b0b0d;color:#f1f5f9;border:1px solid var(--border);border-radius:6px;padding:8px;font-family:var(--kz-font-mono,monospace);font-size:11px"></textarea>
+        <div class="cloud-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <div class="d2-serif" style="font-size:13px;font-weight:700;color:var(--gold)">Cross-Device Cloud Backup (Google Sign-In)</div>
+              <div id="cloud-auth-status" style="font-size:11.5px;color:var(--muted);margin-top:2px">Signed out · Local browser storage remains your fast primary save.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-gold" id="btn-cloud-signin">Sign In with Google</button>
+              <button type="button" class="btn-secondary" id="btn-cloud-signout" style="display:none">Sign Out</button>
+              <button type="button" class="btn-secondary" id="btn-cloud-upload" disabled>Upload Cloud Backup</button>
+              <button type="button" class="btn-secondary" id="btn-cloud-download" disabled>Restore Cloud Backup</button>
+            </div>
+          </div>
+          <div id="cloud-save-status" class="kz-tabular" style="font-size:11px;color:#38bdf8;margin-top:6px;min-height:16px"></div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-pause-manual">
+        <div id="manual-content" style="font-size:12px;line-height:1.5"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-pause-codex">
+        <div id="codex-summary" style="font-size:13px;font-weight:700;margin-bottom:10px"></div>
+        <h4 style="margin:6px 0;color:var(--gold)">Boss Bestiary (28)</h4>
+        <div id="codex-bosses" class="codex-grid"></div>
+        <h4 style="margin:14px 0 6px;color:var(--gold)">Named Item Codex (233)</h4>
+        <div id="codex-items" class="codex-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-end" class="overlay">
+    <div class="modal title-modal">
+      <h2 id="end-title" style="margin:0;font-size:38px;font-weight:900;letter-spacing:0.1em">YOU DIED</h2>
+      <p id="end-sub" class="subtitle"></p>
+      <div id="end-secret-ending" style="display:none;margin-bottom:12px;padding:10px 14px;border:1px solid var(--gold);background:#1b1509;border-radius:6px;font-family:Georgia,serif;font-style:italic;color:#f6dc82"></div>
+      <div id="end-stats" style="background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:16px;text-align:left;font-size:13px;line-height:1.7"></div>
+      <div id="end-extraction-panel" class="extract-panel"></div>
+      <div class="btn-row">
+        <button class="btn-primary" id="end-retry-btn">Play Again</button>
+        <button class="btn-gold" id="end-invaders-btn" style="display:none">Space Invaders Tribute</button>
+        <button class="btn-gold" id="end-ngplus-btn" style="display:none">Enter Endless NG+ (Wave 32)</button>
+        <button class="btn-secondary" id="end-title-btn">Return to Title</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-stash-vault" class="overlay">
+    <div class="modal" style="width:min(920px,95vw);">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0;font-size:20px;color:var(--gold)">Cross-Run Extraction Stash Vault</h2>
+          <div id="stash-vault-sub" style="font-size:12px;color:var(--muted)">Available strictly before or after runs. Select items to stage for your next run.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn-primary" id="stash-start-run-btn" style="padding:8px 16px;font-size:12px">Enter Citadel with Staged</button>
+          <button class="btn-secondary" id="stash-close-btn">Back to Title</button>
+        </div>
+      </div>
+      <div id="stash-vault-body"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      ENGINE_CONSTANTS, LOCKED_SACRED_VICTORY_LINE, D2_IAS_BREAKPOINTS_PCT,
+      createSeededRng, triggerBufferedAction,
+    } from '/src/game/contracts.mjs';
+    import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
+    import {
+      createCombatState, resetCombatInputs, stepCombatFrame,
+      toggleDropSkillLock, getEffectiveDropSkillState, startSpaceInvadersMode,
+    } from '/src/game/combat_engine.mjs';
+    import {
+      BOSS_CATALOG_28, createDirectorState, spawnWaveEncounter, stepBossDirector,
+      isWaveCleared, getRequiredPacksForWave, getWaveDefinition,
+      spawnSecretGatekeeperEncounter, spawnSecretStormEncounter,
+    } from '/src/game/boss_director.mjs';
+    import {
+      MASTER_233_ITEMS_CATALOG, SETS_DEFINITION, HARD_CAPS, FRAME_BREAKPOINTS_60FPS, RARITY_COLORS, LOOT_FILTER_PRESETS,
+      createStarterEconomy, applyPreRunStashLoadout, applyLoadoutToPlayer, rollLootDropForWave, rollBossSignatureDrop,
+      equipItemFromEconomy, sellItemForGold, sellFilteredBackpackItems, gambleMysteryItem,
+      rerollItemAffixValues, compareCandidateWithEquipped, filterLootItem,
+      getCanonicalWeaponRangePx, getCanonicalSpellInfo, getBossOriginForItem,
+    } from '/src/game/loot_economy.mjs';
+    import { KizunaAudioEngine } from '/src/game/audio_engine.mjs';
+    import {
+      MAX_EXTRACTION_PER_RUN, MAX_STASH_CAPACITY,
+      loadSaveData, writeSaveData, recordBossDefeat, recordDiscoveredItem,
+      exportSaveJson, importSaveJson, pollGamepadInput,
+      isStashUnlocked, extractItemsToStash, withdrawStashItem, removeStashItem,
+    } from '/src/game/save_codex.mjs';
+    import { sharedItemIconAtlas } from '/src/game/item_art_engine.mjs';
+    import { sharedArtifactInspector } from '/src/game/artifact_inspector.mjs';
+    import {
+      subscribeCloudAuth, signInCloudWithGoogle, signOutCloud,
+      uploadCloudBackup, downloadCloudBackup,
+    } from '/src/game/cloud_save.mjs';
+    import { getDacerLoreForWave, formatLoreTooltipHtml } from '/src/game/dacerd_story.mjs';
+    import { renderArenaFrame } from '/src/game/arena_renderer.mjs';
+
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const streamer = new KpackStreamer('/models/pack', 128);
+    const audio = new KizunaAudioEngine();
+    let saveData = loadSaveData();
+    sharedArtifactInspector.setEconomyGetter(() => economy);
+
+    let gameState = 'title';
+    let selectedHero = 'sev';
+    let combat = null;
+    let director = null;
+    let economy = null;
+    let loadoutInfo = null;
+    let selectedInspectItem = null;
+    let waveStartTick = 0;
+    let waveClearPendingFrames = 0;
+    let prevPadButtons = {};
+    let runRng = createSeededRng(Date.now());
+    let needsStaticRender = true;
+    const stagedStashIndices = new Set();
+    const endExtractionSelection = new Set();
+    let endExtractionCandidates = [];
+    let endExtractionCommitted = false;
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 10-chunk Boss Bar DOM cells
+    const bossChunkFills = [];
+    const bossChunksContainer = document.getElementById('hud-boss-chunks');
+    for (let i = 0; i < 10; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'boss-chunk';
+      const fill = document.createElement('div');
+      fill.className = 'boss-chunk-fill';
+      cell.appendChild(fill);
+      bossChunksContainer.appendChild(cell);
+      bossChunkFills.push(fill);
+    }
+
+    const ELEMENT_COLORS = {
+      fire: '#fb923c', ice: '#38bdf8', lightning: '#facc15',
+      poison: '#4ade80', void: '#c084fc', physical: '#dc2626',
+    };
+
+    // Queued 200ms announcement FIFO queue
+    const announceQueue = [];
+    let announceActive = false;
+    function queueAnnouncement(title, sub = '', color = '#c9a227') {
+      announceQueue.push({ title, sub, color });
+      if (!announceActive) drainAnnouncementQueue();
+    }
+    function drainAnnouncementQueue() {
+      if (announceQueue.length === 0) { announceActive = false; return; }
+      announceActive = true;
+      const next = announceQueue.shift();
+      const el = document.getElementById('announce-banner');
+      document.getElementById('announce-title').textContent = next.title;
+      document.getElementById('announce-title').style.color = next.color;
+      document.getElementById('announce-sub').textContent = next.sub;
+      el.style.borderColor = next.color;
+      el.classList.add('visible');
+      setTimeout(() => {
+        el.classList.remove('visible');
+        setTimeout(drainAnnouncementQueue, 200);
+      }, 2200);
+    }
+
+    // Frame-time ring buffer (p50/p95/p99 ms)
+    const frameTimesMs = [];
+    function recordFrameTime(ms) {
+      if (ms > 0 && ms < 250) {
+        frameTimesMs.push(ms);
+        if (frameTimesMs.length > 180) frameTimesMs.shift();
+      }
+    }
+    function getFramePerfMetrics() {
+      if (frameTimesMs.length === 0) return { samples: 0, p50Ms: 0, p95Ms: 0, p99Ms: 0 };
+      const sorted = frameTimesMs.slice().sort((a, b) => a - b);
+      const pct = (q) => Number(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))].toFixed(2));
+      return { samples: sorted.length, p50Ms: pct(0.5), p95Ms: pct(0.95), p99Ms: pct(0.99) };
+    }
+
+    function setScreenState(nextState) {
+      hideItemTooltip();
+      gameState = nextState;
+      document.body.dataset.state = nextState;
+      needsStaticRender = true;
+      if (nextState !== 'playing' && combat) resetCombatInputs(combat);
+      if (nextState === 'title') syncTitleStashButton();
+      if (nextState === 'stash') renderStashVault();
+      if (nextState === 'shop') renderShopUI();
+      if (nextState === 'paused') renderCodexAndManual();
+    }
+
+    async function warmupCoreAndWavePacks(waveNum) {
+      await streamer.loadManifest();
+      const req = getRequiredPacksForWave(waveNum);
+      const activeBossPacks = (getWaveDefinition(waveNum).bosses || [])
+        .map((id) => BOSS_CATALOG_28[id]?.pack).filter(Boolean);
+
+      await Promise.all([
+        streamer.loadPack('core_heroes'),
+        streamer.loadPack('core_mobs'),
+        streamer.loadPack('core_items'),
+        streamer.loadPack('core_insects'),
+        streamer.loadPack('core_secrets').catch(() => null),
+        ...activeBossPacks.map((k) => streamer.loadPack(k).catch(() => null)),
+      ]);
+      streamer.evictExcept(req);
+
+      for (const k of req) {
+        if (!activeBossPacks.includes(k)) streamer.loadPack(k).catch(() => null);
+      }
+    }
+
+    function drawHeroPreview(canvasId, heroKey) {
+      const c = document.getElementById(canvasId);
+      const pctx = c?.getContext('2d');
+      const pack = streamer.rawPacks.get('core_heroes');
+      if (!pctx || !pack) return;
+      const ent = pack.entities[`${heroKey}_base`];
+      const rle = ent?.poses?.idle?.S || ent?.dirs?.S;
+      if (!rle) return;
+      const bmp = streamer.getFrameBitmap('core_heroes', `${heroKey}_base:idle:S`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+      if (!bmp?.canvas) return;
+      pctx.clearRect(0, 0, c.width, c.height);
+      const scale = Math.min(c.width / bmp.width, c.height / bmp.height) * 0.9;
+      const dw = bmp.width * scale; const dh = bmp.height * scale;
+      pctx.drawImage(bmp.canvas, (c.width - dw) * 0.5, (c.height - dh) * 0.5, dw, dh);
+    }
+
+    function persistCurrentRun() {
+      if (!combat || !director || !economy) return;
+      saveData.activeRun = {
+        wave: director.wave, heroBase: combat.player.heroBase, gold: economy.gold,
+        equipped: economy.equipped, backpack: economy.backpack,
+        kills: combat.player.kills, grazes: combat.player.grazeCount,
+      };
+      saveData.stats.highestWave = Math.max(saveData.stats.highestWave || 1, director.wave);
+      saveData.stats.highestNgPlus = Math.max(saveData.stats.highestNgPlus || 0, director.ngPlus || 0);
+      saveData.secrets = {
+        ...saveData.secrets,
+        signsCollected: combat.secrets.signsCollected.slice(),
+        feathers: combat.secrets.feathers,
+        stones: combat.secrets.stones,
+        jaminaFound: combat.secrets.jaminaFound,
+        gatekeeperCleared: combat.secrets.gatekeeperCleared,
+        stormCleared: combat.secrets.stormCleared,
+        spaceInvadersUnlocked: Boolean(saveData.secrets.spaceInvadersUnlocked || combat.spaceInvaders.unlocked),
+      };
+      writeSaveData(saveData);
+    }
+
+    function updateDacerLoreBanner() {
+      const lore = getDacerLoreForWave(director?.wave || 1);
+      const strip = document.getElementById('hud-dacer-lore');
+      if (strip && lore) {
+        strip.innerHTML = `<b style="color:#c9a227">${lore.speaker} · ${lore.title}:</b> ${lore.line}`;
+      }
+    }
+
+    async function startNewRun(startWave = 1, resumeSaved = null) {
+      if (typeof navigator === 'undefined' || navigator.userActivation?.isActive || navigator.userActivation?.hasBeenActive) {
+        audio.unlock();
+      }
+      audio.setVolumes(saveData.settings);
+      audio.startBgm();
+
+      runRng = createSeededRng(Date.now() ^ (startWave * 7919));
+      combat = createCombatState({ heroBase: resumeSaved?.heroBase || selectedHero, rng: runRng });
+      director = createDirectorState();
+      economy = resumeSaved
+        ? { gold: resumeSaved.gold ?? 180, equipped: resumeSaved.equipped, backpack: resumeSaved.backpack || [], maxBackpack: 24, lootFilterMode: saveData.settings.lootFilterMode || 'all' }
+        : createStarterEconomy(runRng);
+
+      if (!resumeSaved && stagedStashIndices.size > 0 && isStashUnlocked(saveData)) {
+        const sortedDesc = Array.from(stagedStashIndices).sort((a, b) => b - a);
+        const withdrawn = [];
+        for (const idx of sortedDesc) {
+          const res = withdrawStashItem(saveData, idx);
+          if (res.ok && res.item) withdrawn.push(res.item);
+        }
+        stagedStashIndices.clear();
+        applyPreRunStashLoadout(economy, withdrawn);
+        writeSaveData(saveData);
+      }
+
+      if (resumeSaved) {
+        combat.player.kills = resumeSaved.kills || 0;
+        combat.player.grazeCount = resumeSaved.grazes || 0;
+      }
+      if (saveData.secrets) {
+        combat.secrets.signsCollected = (saveData.secrets.signsCollected || []).slice();
+        combat.secrets.feathers = saveData.secrets.feathers || 0;
+        combat.secrets.stones = saveData.secrets.stones || 0;
+        combat.secrets.jaminaFound = Boolean(saveData.secrets.jaminaFound);
+        combat.secrets.gatekeeperArmed = combat.secrets.signsCollected.length >= 5;
+        combat.spaceInvaders.unlocked = Boolean(saveData.secrets.spaceInvadersUnlocked);
+      }
+
+      loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
+      combat.player.hp = combat.player.maxHp;
+
+      await warmupCoreAndWavePacks(startWave);
+      spawnWaveEncounter(combat, director, startWave);
+      waveStartTick = combat.tick;
+      waveClearPendingFrames = 0;
+
+      if (!resumeSaved) saveData.stats.totalRuns = (saveData.stats.totalRuns || 0) + 1;
+      persistCurrentRun();
+      updateDacerLoreBanner();
+      queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
+      setScreenState('playing');
+    }
+
+    function spawnGroundLoot(x, y, isBoss = false, explicitItem = null) {
+      const mf = combat.player.stats.magicFindPct || 0;
+      const item = explicitItem || rollLootDropForWave(director.wave, mf, isBoss, runRng);
+      recordDiscoveredItem(saveData, item.id);
+      combat.groundDrops.push({ x, y, item });
+      if (item.rarity === 'Mythic' || item.rarity === 'Set' || item.rarity === 'Unique') audio.playEvent('mythicDrop');
+    }
+
+    function handleInteractPickupOrSell(sellImmediately = false) {
+      if (!combat || combat.groundDrops.length === 0) return false;
+      const p = combat.player;
+      let bestIdx = -1; let bestD = 90;
+      for (let i = 0; i < combat.groundDrops.length; i++) {
+        const d = Math.hypot(p.x - combat.groundDrops[i].x, p.y - combat.groundDrops[i].y);
+        if (d < bestD) { bestD = d; bestIdx = i; }
+      }
+      if (bestIdx < 0) return false;
+      const [drop] = combat.groundDrops.splice(bestIdx, 1);
+      if (sellImmediately || economy.backpack.length >= economy.maxBackpack) {
+        economy.gold += (drop.item.goldValue || 65);
+        audio.playEvent('shopGold');
+      } else {
+        economy.backpack.push(drop.item);
+        selectedInspectItem = drop.item;
+        audio.playEvent('shopGold');
+      }
+      persistCurrentRun();
+      return true;
+    }
+
+    function handleWaveVictoryStep() {
+      while (combat.groundDrops.length > 0) {
+        const d = combat.groundDrops.shift();
+        if (economy.backpack.length < economy.maxBackpack) economy.backpack.push(d.item);
+        else economy.gold += (d.item.goldValue || 65);
+      }
+
+      const gfMult = 1 + (combat.player.stats.goldFindPct || 0) / 100;
+      const goldBonus = Math.round((65 + director.wave * 18) * gfMult);
+      economy.gold += goldBonus;
+      combat.player.potionCharges = Math.min(combat.player.maxPotionCharges, combat.player.potionCharges + 1);
+
+      if (director.wave === 31) {
+        saveData.stats.victories = (saveData.stats.victories || 0) + 1;
+        saveData.secrets.spaceInvadersUnlocked = true;
+        combat.spaceInvaders.unlocked = true;
+        persistCurrentRun();
+        audio.playEvent('victory');
+        showEndScreen(true);
+        return;
+      }
+
+      persistCurrentRun();
+      document.getElementById('shop-header-title').textContent = `Wave ${director.wave} Cleared! (+${goldBonus}g)`;
+      document.getElementById('shop-continue-btn').textContent = `Ascend to Wave ${director.wave + 1} →`;
+      setScreenState('shop');
+    }
+
+    function collectRunExtractionCandidates() {
+      const list = [];
+      if (!economy) return list;
+      const eq = economy.equipped || {};
+      if (eq.weapon) list.push({ source: 'Equipped Weapon', item: eq.weapon });
+      if (eq.shield) list.push({ source: 'Equipped Shield', item: eq.shield });
+      (eq.charms || []).forEach((ch, idx) => {
+        if (ch) list.push({ source: `Equipped Charm ${idx + 1}`, item: ch });
+      });
+      (economy.backpack || []).forEach((bpItem, idx) => {
+        if (bpItem) list.push({ source: `Backpack #${idx + 1}`, item: bpItem });
+      });
+      return list;
+    }
+
+    function renderEndExtractionPanel() {
+      const panel = document.getElementById('end-extraction-panel');
+      if (!panel) return;
+      if (!isStashUnlocked(saveData)) {
+        panel.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="color:var(--gold);font-size:13px;">Cross-Run Extraction Stash (Locked)</strong>
+            <span class="rarity-badge" style="color:var(--muted);">FIRST PLAYTHROUGH RULE</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">Complete Wave 31 once to unlock your persistent Cross-Run Stash and extract up to 3 items after every run.</div>
+        `;
+        return;
+      }
+
+      if (endExtractionCommitted) {
+        panel.innerHTML = `
+          <div style="font-size:13px;font-weight:800;color:#4ade80;">Extraction Complete — Items Secured in Cross-Run Stash (${saveData.stash.length} / ${MAX_STASH_CAPACITY})</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Visit the Cross-Run Stash from the Title Screen before your next run to equip extracted gear.</div>
+        `;
+        return;
+      }
+
+      const selCount = endExtractionSelection.size;
+      const gridHtml = endExtractionCandidates.map((cand, idx) => {
+        const it = cand.item;
+        const col = RARITY_COLORS[it.rarity] || '#60a5fa';
+        const isSel = endExtractionSelection.has(idx);
+        const iconUrl = sharedItemIconAtlas.getIconDataUrl(it, 44, { auraOn: it.rarity !== 'Magic' });
+        const stars = it.stars ? ` <span style="color:#c9a227">${'★'.repeat(it.stars)}</span>` : '';
+        return `
+          <button type="button" class="item-tile ${isSel ? 'selected' : ''}" data-extract-idx="${idx}" aria-pressed="${isSel ? 'true' : 'false'}">
+            <div class="item-tile-top">
+              ${iconUrl ? `<img class="item-icon-img" src="${iconUrl}" width="44" height="44" alt="" />` : ''}
+              <div style="min-width:0;flex:1;">
+                <div class="item-title" style="color:${col}"><span>${escHtml(it.name)}${stars}</span></div>
+                <div style="margin-top:2px"><span class="rarity-badge" style="color:${col}">[${escHtml((it.rarity || 'Magic').toUpperCase())}]</span></div>
+              </div>
+            </div>
+            <div class="item-meta">${escHtml(cand.source)} · ${escHtml(it.type)}</div>
+          </button>`;
+      }).join('');
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div>
+            <strong style="color:var(--gold);font-size:13px;">Post-Run Cross-Run Stash Extraction</strong>
+            <div style="font-size:11.5px;color:var(--muted);">Choose up to <b>${MAX_EXTRACTION_PER_RUN}</b> items from your Equipped gear &amp; Backpack to keep permanently.</div>
+          </div>
+          <span style="font-weight:800;font-size:12px;color:${selCount === MAX_EXTRACTION_PER_RUN ? '#fbbf24' : 'var(--gold)'};">Selected: ${selCount} / ${MAX_EXTRACTION_PER_RUN} · Stash: ${saveData.stash.length}/${MAX_STASH_CAPACITY}</span>
+        </div>
+        <div id="end-extract-msg" style="font-size:11px;color:#fbbf24;min-height:16px;margin-bottom:6px;"></div>
+        <div class="bp-grid" style="max-height:220px;overflow-y:auto;margin-bottom:10px;">${gridHtml || '<div style="color:var(--muted);font-size:12px;">No items available to extract.</div>'}</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn-gold" id="end-extract-confirm-btn" ${selCount === 0 ? 'disabled' : ''}>Extract Selected (${selCount}/${MAX_EXTRACTION_PER_RUN}) to Cross-Run Stash</button>
+        </div>
+      `;
+
+      panel.querySelectorAll('[data-extract-idx]').forEach((btn) => {
+        const idx = Number(btn.dataset.extractIdx);
+        const it = endExtractionCandidates[idx]?.item;
+        if (it) bindTooltipTriggers(btn, it, economy, combat?.player?.stats);
+        btn.addEventListener('click', () => {
+          if (endExtractionSelection.has(idx)) {
+            endExtractionSelection.delete(idx);
+            renderEndExtractionPanel();
+          } else if (endExtractionSelection.size >= MAX_EXTRACTION_PER_RUN) {
+            const msg = document.getElementById('end-extract-msg');
+            if (msg) msg.textContent = `Extraction cap reached: maximum ${MAX_EXTRACTION_PER_RUN} items per run. Deselect an item first.`;
+          } else {
+            endExtractionSelection.add(idx);
+            renderEndExtractionPanel();
+          }
+        });
+      });
+
+      document.getElementById('end-extract-confirm-btn')?.addEventListener('click', () => {
+        const chosen = Array.from(endExtractionSelection).map((i) => endExtractionCandidates[i]?.item).filter(Boolean);
+        const res = extractItemsToStash(saveData, chosen);
+        if (!res.ok) {
+          const msg = document.getElementById('end-extract-msg');
+          if (msg) msg.textContent = `Could not extract: ${res.reason}`;
+          return;
+        }
+        endExtractionCommitted = true;
+        writeSaveData(saveData);
+        audio.playEvent('mythicDrop');
+        renderEndExtractionPanel();
+      });
+    }
+
+    function showEndScreen(isVictory) {
+      const endTitle = document.getElementById('end-title');
+      endTitle.textContent = isVictory ? 'CITADEL CONQUERED!' : 'YOU DIED';
+      endTitle.style.color = isVictory ? '#c9a227' : '#dc2626';
+      document.getElementById('end-sub').textContent = isVictory
+        ? 'You overcame Pip & Pop in the Astral Twin Sanctum.'
+        : `Slain on Wave ${director.wave} (${director.mapLabel || director.biome?.name || 'Citadel'}).`;
+
+      const secBox = document.getElementById('end-secret-ending');
+      if (isVictory && combat?.secrets?.jaminaFound) {
+        secBox.style.display = 'block';
+        secBox.textContent = `“${LOCKED_SACRED_VICTORY_LINE}”`;
+      } else {
+        secBox.style.display = 'none';
+      }
+
+      document.getElementById('end-stats').innerHTML = `
+        <div><b>Wave Reached:</b> ${director.wave} / 31${director.ngPlus ? ` (NG+${director.ngPlus} · ${director.mapLabel})` : ''}</div>
+        <div><b>Enemies Slain:</b> ${combat.player.kills} · <b>Bullet Grazes:</b> ${combat.player.grazeCount}</div>
+        <div><b>Secrets:</b> Signs ${combat.secrets.signsCollected.length}/5 · Feathers ${combat.secrets.feathers}/5 · Stones ${combat.secrets.stones}/3</div>
+        <div><b>Gold Accumulated:</b> ${economy.gold}g · <b>Bestiary:</b> ${Object.keys(saveData.bestiary).length} / 28 · <b>Codex:</b> ${saveData.discoveredItems.length} / 233</div>
+      `;
+      endExtractionSelection.clear();
+      endExtractionCommitted = false;
+      endExtractionCandidates = collectRunExtractionCandidates();
+      renderEndExtractionPanel();
+
+      document.getElementById('end-ngplus-btn').style.display = isVictory ? 'inline-block' : 'none';
+      document.getElementById('end-invaders-btn').style.display = (isVictory || saveData.secrets.spaceInvadersUnlocked) ? 'inline-block' : 'none';
+      if (!isVictory) { saveData.activeRun = null; writeSaveData(saveData); }
+      setScreenState(isVictory ? 'victory' : 'defeat');
+    }
+
+    function syncHud() {
+      if (!combat || !director) return;
+      const p = combat.player;
+      document.getElementById('hud-hero-label').textContent = `${p.heroBase === 'sevf' ? 'SEVF' : 'SEV'} · ${(p.heroForm || 'base').toUpperCase()} FORM`;
+      document.getElementById('hud-hp-text').textContent = `${p.hp} / ${p.maxHp}`;
+      document.getElementById('hud-hp-bar').style.width = `${Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100))}%`;
+
+      const shTrack = document.getElementById('hud-shield-track');
+      if (p.shieldHp > 0) {
+        shTrack.style.display = 'block';
+        document.getElementById('hud-shield-bar').style.width = `${Math.min(100, (p.shieldHp / (p.maxHp * 0.4)) * 100)}%`;
+      } else shTrack.style.display = 'none';
+
+      document.getElementById('hud-gold').textContent = economy.gold;
+      document.getElementById('hud-graze').textContent = p.grazeCount;
+      document.getElementById('hud-kills').textContent = p.kills;
+      document.getElementById('hud-secrets-mini').innerHTML = `Signs: <b>${combat.secrets.signsCollected.length}/5</b> · Fth: <b>${combat.secrets.feathers}/5</b> · Stn: <b>${combat.secrets.stones}/3</b>`;
+
+      document.getElementById('hud-wave-label').textContent = combat.spaceInvaders.active
+        ? `SPACE INVADERS · R${combat.spaceInvaders.waveNum}`
+        : director.ngPlus > 0 ? `NG+${director.ngPlus} · W${director.wave}` : `WAVE ${director.wave} / 31`;
+      document.getElementById('hud-biome-label').textContent = combat.spaceInvaders.active
+        ? `Pip & Pop Tribute Score: ${combat.spaceInvaders.score}`
+        : `${director.mapLabel || 'Citadel'} · ${director.biome?.name || ''}`;
+
+      const gkReady = combat.secrets.gatekeeperArmed && !combat.secrets.gatekeeperSpawned;
+      const stReady = combat.secrets.stones >= 3 && !combat.secrets.stormTriggered;
+      document.getElementById('btn-hud-gatekeeper').style.display = gkReady ? 'inline-block' : 'none';
+      document.getElementById('btn-hud-storm').style.display = stReady ? 'inline-block' : 'none';
+
+      const liveBosses = combat.enemies.filter((e) => e.isBoss && !e.dead && e.hp > 0);
+      const bossBox = document.getElementById('hud-boss-box');
+      if (liveBosses.length > 0) {
+        bossBox.classList.add('visible');
+        const hpSum = liveBosses.reduce((s, b) => s + b.hp, 0);
+        const maxSum = liveBosses.reduce((s, b) => s + b.maxHp, 0);
+        const pctTotal = Math.max(0, Math.min(1, hpSum / Math.max(1, maxSum)));
+        const elemCol = ELEMENT_COLORS[liveBosses[0].element] || '#dc2626';
+
+        for (let ci = 0; ci < 10; ci++) {
+          const chunkFrac = Math.max(0, Math.min(1, (pctTotal * 10) - ci));
+          bossChunkFills[ci].style.width = `${(chunkFrac * 100).toFixed(1)}%`;
+          bossChunkFills[ci].style.background = elemCol;
+        }
+
+        document.getElementById('hud-boss-name').textContent = liveBosses.map((b) => b.displayName).join(' & ').toUpperCase();
+        document.getElementById('hud-boss-sub').textContent = `${liveBosses[0].title || 'Citadel Warden'} · ${(liveBosses[0].element || 'physical').toUpperCase()}`;
+        document.getElementById('hud-boss-hp').textContent = `${hpSum} / ${maxSum}`;
+        document.getElementById('hud-boss-phase').style.display = liveBosses.some((b) => b.phase2) ? 'inline-block' : 'none';
+      } else bossBox.classList.remove('visible');
+
+      const dashChip = document.getElementById('chip-dash');
+      const dashReady = p.dashCooldownFrames <= 0 && p.framesSinceLastDash >= ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES;
+      dashChip.classList.toggle('ready', dashReady);
+      dashChip.querySelector('span').textContent = dashReady ? 'READY' : `${(Math.max(p.dashCooldownFrames, ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES - p.framesSinceLastDash) / 60).toFixed(1)}s`;
+
+      const sigChip = document.getElementById('chip-sig');
+      sigChip.classList.toggle('ready', p.signatureCooldownFrames <= 0);
+      sigChip.querySelector('span').textContent = p.signatureCooldownFrames <= 0 ? 'READY' : `${(p.signatureCooldownFrames / 60).toFixed(1)}s`;
+
+      document.getElementById('chip-pot').querySelector('span').textContent = `${p.potionCharges} / ${p.maxPotionCharges}`;
+      document.getElementById('chip-weapon-name').textContent = `${p.stats.weaponType} · ${saveData.settings.autoFire ? 'Auto' : 'Click'}`;
+
+      const eff = getEffectiveDropSkillState(combat);
+      const chipA = document.getElementById('chip-drop-a');
+      const chipB = document.getElementById('chip-drop-b');
+      chipA.classList.toggle('ready', Boolean(p.dropSkillSlotA));
+      chipA.classList.toggle('locked', p.dropSkillLockA);
+      chipA.innerHTML = `DROP A [1] ${p.dropSkillLockA ? '🔒' : ''}<span>${p.dropSkillSlotA || 'ORB'} · ${eff.reachPx}px</span>`;
+
+      chipB.classList.toggle('ready', Boolean(p.dropSkillSlotB));
+      chipB.classList.toggle('locked', p.dropSkillLockB);
+      chipB.innerHTML = `DROP B [2] ${p.dropSkillLockB ? '🔒' : ''}<span>${p.dropSkillSlotB || 'EMPTY'} · ${eff.isCombo ? eff.combo.name.slice(0, 14) : (p.dropSkillLockB ? 'LOCKED' : 'UNLOCKED')}</span>`;
+    }
+
+    function hideItemTooltip() {
+      sharedArtifactInspector.hideQuickTooltip();
+    }
+
+    function bindTooltipTriggers(el, item) {
+      if (!el || !item) return;
+      sharedArtifactInspector.bindItemTile(el, () => item);
+    }
+
+    function syncTitleStashButton() {
+      const btn = document.getElementById('title-stash-btn');
+      if (!btn) return;
+      const unlocked = isStashUnlocked(saveData);
+      if (!unlocked) {
+        btn.textContent = 'Cross-Run Stash (Locked)';
+        btn.title = 'Complete Wave 31 once to unlock Cross-Run Stash and 3-item extraction';
+        btn.style.opacity = '0.72';
+      } else {
+        const count = saveData.stash?.length || 0;
+        const stagedTxt = stagedStashIndices.size > 0 ? ` · ${stagedStashIndices.size} Staged` : '';
+        btn.textContent = `Cross-Run Stash (${count}/${MAX_STASH_CAPACITY})${stagedTxt}`;
+        btn.title = 'Open pre-run Cross-Run Stash Vault';
+        btn.style.opacity = '1';
+      }
+    }
+
+    function renderStashVault() {
+      const body = document.getElementById('stash-vault-body');
+      const sub = document.getElementById('stash-vault-sub');
+      if (!body) return;
+
+      if (!isStashUnlocked(saveData)) {
+        if (sub) sub.textContent = 'Locked during first playthrough.';
+        body.innerHTML = `
+          <div style="padding:18px;background:#0d0d11;border:1px solid var(--border);border-radius:6px;text-align:center;">
+            <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:6px;">Cross-Run Stash Vault Locked</div>
+            <div style="font-size:12.5px;color:var(--muted);">Part of the Citadel Ascension challenge is conquering your first playthrough before unlocking persistent storage. Defeat Wave 31 once to unlock the Stash Vault and extract up to 3 items per run!</div>
+          </div>
+        `;
+        return;
+      }
+
+      const stashItems = saveData.stash || [];
+      if (sub) sub.textContent = `Stored Items: ${stashItems.length} / ${MAX_STASH_CAPACITY} · Staged for Next Run: ${stagedStashIndices.size} (Pre-Run Vault only — sealed once run begins)`;
+
+      if (stashItems.length === 0) {
+        body.innerHTML = `
+          <div style="padding:18px;background:#0d0d11;border:1px solid var(--border);border-radius:6px;text-align:center;color:var(--muted);font-size:13px;">
+            Your Cross-Run Stash Vault is currently empty. Finish a run (Victory or Defeat) to extract up to 3 items from Equipped or Backpack!
+          </div>`;
+        return;
+      }
+
+      const cardsHtml = stashItems.map((it, idx) => {
+        const col = RARITY_COLORS[it.rarity] || '#60a5fa';
+        const isStaged = stagedStashIndices.has(idx);
+        const iconUrl = sharedItemIconAtlas.getIconDataUrl(it, 44, { auraOn: it.rarity !== 'Magic' });
+        const stars = it.stars ? ` <span style="color:#c9a227">${'★'.repeat(it.stars)}</span>` : '';
+        return `
+          <div class="item-tile ${isStaged ? 'selected' : ''}" tabindex="0" data-stash-idx="${idx}" aria-label="${escHtml(it.name)}">
+            <div class="item-tile-top">
+              ${iconUrl ? `<img class="item-icon-img" src="${iconUrl}" width="44" height="44" alt="" />` : ''}
+              <div style="min-width:0;flex:1;">
+                <div class="item-title" style="color:${col}"><span>${escHtml(it.name)}${stars}</span></div>
+                <div style="margin-top:2px"><span class="rarity-badge" style="color:${col}">[${escHtml((it.rarity || 'Magic').toUpperCase())}]</span></div>
+              </div>
+            </div>
+            <div class="item-meta">${escHtml(it.type)} · ${escHtml((it.element || 'physical').toUpperCase())}</div>
+            <div style="display:flex;gap:5px;margin-top:4px;">
+              <button type="button" class="btn-secondary" data-stash-stage="${idx}" style="flex:1;padding:4px 6px;min-height:28px;font-size:11px;">${isStaged ? 'Staged ✓' : 'Bring to Run'}</button>
+              <button type="button" class="btn-secondary" data-stash-discard="${idx}" style="padding:4px 8px;min-height:28px;font-size:11px;color:#fca5a5;">×</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      body.innerHTML = `<div class="stash-grid">${cardsHtml}</div>`;
+      body.querySelectorAll('[data-stash-idx]').forEach((tile) => {
+        const idx = Number(tile.dataset.stashIdx);
+        const it = stashItems[idx];
+        if (it) bindTooltipTriggers(tile, it, null, null);
+      });
+      body.querySelectorAll('[data-stash-stage]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.stashStage);
+          if (stagedStashIndices.has(idx)) stagedStashIndices.delete(idx);
+          else stagedStashIndices.add(idx);
+          syncTitleStashButton();
+          renderStashVault();
+        });
+      });
+      body.querySelectorAll('[data-stash-discard]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.stashDiscard);
+          stagedStashIndices.delete(idx);
+          removeStashItem(saveData, idx);
+          writeSaveData(saveData);
+          syncTitleStashButton();
+          renderStashVault();
+        });
+      });
+    }
+
+    function renderItemCard(item, slotLabel = null, onClickFn = null, isTileGrid = false) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSel = selectedInspectItem && (selectedInspectItem === item || (selectedInspectItem.id === item.id && selectedInspectItem.rolledAt === item.rolledAt));
+      btn.className = `${isTileGrid ? 'item-tile' : 'item-row'}${isSel ? ' selected' : ''}`;
+      btn.style.width = '100%';
+      const col = RARITY_COLORS[item.rarity] || '#60a5fa';
+      const q = typeof item.rollQualityPct === 'number' ? `${item.rollQualityPct}% roll` : '';
+      const stars = item.stars ? ` <span style="color:#c9a227">${'★'.repeat(item.stars)}</span>` : '';
+      const iconUrl = sharedItemIconAtlas.getIconDataUrl(item, 44, { auraOn: item.rarity !== 'Magic' });
+      const rarityPill = `<span class="rarity-badge" style="color:${col}">[${escHtml((item.rarity || 'Magic').toUpperCase())}]</span>`;
+
+      if (isTileGrid) {
+        btn.innerHTML = `
+          <div class="item-tile-top">
+            ${iconUrl ? `<img class="item-icon-img" src="${iconUrl}" width="44" height="44" alt="" />` : ''}
+            <div style="min-width:0;flex:1;">
+              <div class="item-title" style="color:${col}"><span>${escHtml(item.name)}${stars}</span></div>
+              <div style="margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:4px;">${rarityPill}<span style="font-size:10.5px;color:var(--gold);font-weight:700;">${item.goldValue || 65}g</span></div>
+            </div>
+          </div>
+          <div class="item-meta">${escHtml(item.type)} · ${escHtml(item.element || 'physical')}${q ? ` · ${q}` : ''}</div>
+        `;
+      } else {
+        btn.innerHTML = `
+          ${iconUrl ? `<img class="item-icon-img" src="${iconUrl}" width="44" height="44" alt="" />` : ''}
+          <div style="min-width:0;flex:1;text-align:left;">
+            <div class="item-title" style="color:${col}">
+              <span>${slotLabel ? `[${escHtml(slotLabel)}] ` : ''}${escHtml(item.name)}${stars}</span>
+              <span style="font-size:11px;color:var(--gold)">${item.goldValue || 65}g</span>
+            </div>
+            <div class="item-meta">${rarityPill} ${escHtml(item.type)} · ${escHtml(item.element || 'physical')}${q ? ` · ${q}` : ''}</div>
+          </div>
+        `;
+      }
+      bindTooltipTriggers(btn, item, economy, combat?.player?.stats);
+      btn.onclick = () => { selectedInspectItem = item; if (onClickFn) onClickFn(item); renderShopUI(); };
+      return btn;
+    }
+
+    function renderShopInspector(item) {
+      const box = document.getElementById('shop-inspector');
+      if (!item) { box.innerHTML = '<div style="color:var(--muted)">Click or hover any item to inspect [Min–Max] rolls &amp; equip/sell.</div>'; return; }
+      const col = RARITY_COLORS[item.rarity] || '#60a5fa';
+      const isEquipped = item === economy.equipped.weapon || item === economy.equipped.shield || economy.equipped.charms.includes(item);
+      const cmp = isEquipped ? null : compareCandidateWithEquipped(economy, item);
+      const starsBadge = item.stars ? ` <span style="color:#c9a227">${'★'.repeat(item.stars)} (${(item.starMult || 1).toFixed(2)}x / Sig ${(item.sigStarMult || 0.5).toFixed(2)}x)</span>` : '';
+      const iconUrl = sharedItemIconAtlas.getIconDataUrl(item, 56, { auraOn: item.rarity !== 'Magic' });
+      const bossOwner = getBossOriginForItem(item.id);
+      const weaponRangePx = getCanonicalWeaponRangePx(item, combat?.player?.stats);
+      const spell = getCanonicalSpellInfo(item);
+
+      let html = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+          ${iconUrl ? `<img class="item-icon-img" style="width:56px;height:56px;" src="${iconUrl}" width="56" height="56" alt="" />` : ''}
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:14px;font-weight:800;color:${col}">${escHtml(item.name)}${starsBadge}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;"><span class="rarity-badge" style="color:${col}">[${escHtml((item.rarity || 'Magic').toUpperCase())}]</span> ${escHtml(item.type)} · ${escHtml(item.element)}${item.set ? ` · Set: ${escHtml(item.set)}` : ''}</div>
+            ${bossOwner ? `<div style="font-size:10.5px;color:#f6dc82;margin-top:2px;">Boss Origin: ${escHtml(bossOwner.bossId.replace(/_/g, ' ').toUpperCase())} Relic</div>` : ''}
+          </div>
+        </div>
+      `;
+      if (item.lore) html += `<div style="font-size:11px;margin-bottom:6px">${formatLoreTooltipHtml(item.name, item.lore)}</div>`;
+      if (item.rolledBaseDmg) html += `<div class="affix-line"><span>Base Damage: <b>${item.rolledBaseDmg.value}</b> (${escHtml(item.rolledBaseDmg.speedLabel)})</span><span class="affix-band">[${item.rolledBaseDmg.min}–${item.rolledBaseDmg.max}]</span></div>`;
+      html += `<div class="affix-line"><span>Canonical Weapon Range:</span><span style="color:#4ade80;font-weight:700;">${weaponRangePx > 0 ? `${weaponRangePx}px` : 'Off-Hand / Passive (0px)'}</span></div>`;
+      if (item.rolledImplicit) {
+        const im = item.rolledImplicit;
+        html += `<div class="affix-line"><span>Implicit: +${im.value}${escHtml(im.unit)} ${escHtml(im.name)}</span><span class="affix-band">${im.fixed ? 'Fixed' : `[${im.min}–${im.max}]`}</span></div>`;
+      }
+      for (const af of (item.rolledAffixes || [])) {
+        const band = af.presence ? 'Unique' : af.fixed ? 'Fixed' : `[${af.min}–${af.max}]`;
+        html += `<div class="affix-line"><span>+${af.value}${escHtml(af.unit)} ${escHtml(af.name)}${af.isMax ? ' ★' : ''}</span><span class="affix-band">${band}</span></div>`;
+      }
+      if (item.rarity === 'Unique' || item.rarity === 'Set' || item.rarity === 'Mythic' || spell.present) {
+        if (spell.present) {
+          html += `<div style="margin-top:6px;font-size:11px;color:#38bdf8">Spell: <b>${escHtml(spell.name)}</b> · ${escHtml(spell.activation)} · ${escHtml(spell.pattern)} · ${escHtml(spell.cooldown)} · Range <b>${escHtml(spell.rangeLabel)}</b></div>`;
+        } else {
+          html += `<div style="margin-top:6px;font-size:11px;color:#fbbf24"><b>[${escHtml(spell.incompleteFlag)}]</b> ${escHtml(spell.desc)}</div>`;
+        }
+      }
+      if (cmp?.deltas?.length) {
+        html += `<div style="margin-top:8px;padding-top:6px;border-top:1px solid #2b2213;font-size:11px"><b>If Equipped:</b> `;
+        html += cmp.deltas.map((d) => `<span class="${d.positive ? 'delta-pos' : 'delta-neg'}" style="margin-right:8px">${d.positive ? '+' : ''}${d.diff}${escHtml(d.unit)} ${escHtml(d.label)}</span>`).join('');
+        html += `</div>`;
+      }
+      html += `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">`;
+      if (!isEquipped) {
+        html += `<button class="btn-primary" id="ins-equip-btn" style="padding:7px 14px;font-size:12px">Equip</button>`;
+        html += `<button class="btn-gold" id="ins-sell-btn">Sell (+${item.goldValue || 65}g)</button>`;
+      }
+      html += `<button class="btn-secondary" id="ins-reroll-btn" style="padding:7px 12px;font-size:12px">Reroll Bands (350g)</button>`;
+      html += `<button class="btn-secondary" id="ins-full-modal-btn" style="padding:7px 12px;font-size:12px">Inspect [I]</button></div>`;
+      box.innerHTML = html;
+
+      document.getElementById('ins-equip-btn')?.addEventListener('click', () => {
+        equipItemFromEconomy(economy, item);
+        loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
+        persistCurrentRun(); renderShopUI();
+      });
+      document.getElementById('ins-sell-btn')?.addEventListener('click', () => {
+        sellItemForGold(economy, item); selectedInspectItem = null;
+        audio.playEvent('shopGold'); persistCurrentRun(); renderShopUI();
+      });
+      document.getElementById('ins-reroll-btn')?.addEventListener('click', () => {
+        if (rerollItemAffixValues(economy, item, runRng).ok) {
+          loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
+          audio.playEvent('shopGold'); persistCurrentRun(); renderShopUI();
+        }
+      });
+      document.getElementById('ins-full-modal-btn')?.addEventListener('click', () => {
+        sharedArtifactInspector.openInspectModal(item, economy);
+      });
+    }
+
+    function renderShopUI() {
+      if (!economy || !combat) return;
+      document.getElementById('shop-gold').textContent = economy.gold;
+      document.getElementById('shop-gatekeeper-btn').style.display = (combat.secrets.gatekeeperArmed && !combat.secrets.gatekeeperSpawned) ? 'inline-block' : 'none';
+      document.getElementById('shop-storm-btn').style.display = (combat.secrets.stones >= 3 && !combat.secrets.stormTriggered) ? 'inline-block' : 'none';
+
+      const eqList = document.getElementById('shop-equipped-list');
+      eqList.innerHTML = '';
+      if (economy.equipped.weapon) eqList.appendChild(renderItemCard(economy.equipped.weapon, 'WEAPON', null, false));
+      if (economy.equipped.shield) eqList.appendChild(renderItemCard(economy.equipped.shield, 'SHIELD', null, false));
+      economy.equipped.charms.forEach((c, idx) => {
+        if (c) eqList.appendChild(renderItemCard(c, `CHARM ${idx + 1}`, null, false));
+        else {
+          const empty = document.createElement('div');
+          empty.className = 'item-row'; empty.style.opacity = '0.5';
+          empty.innerHTML = `<div class="item-meta">[CHARM ${idx + 1}] Empty Slot</div>`;
+          eqList.appendChild(empty);
+        }
+      });
+
+      const st = combat.player.stats;
+      document.getElementById('shop-stats-summary').innerHTML = `
+        Form: <b>${(combat.player.heroForm || 'base').toUpperCase()}</b> · Max HP: <b>${combat.player.maxHp}</b><br/>
+        Weapon: <b>${st.baseDmgMin}–${st.baseDmgMax}</b> (${getCanonicalWeaponRangePx(st.weaponType, st)}px) · +${st.edmgPct}% EDmg<br/>
+        Crit: <b>${st.critChancePct}%</b> (cap 75%) · Deadly: <b>${st.deadlyChancePct}%</b> (cap 100%)<br/>
+        Armor: <b>${st.armorMitigationPct}%</b> (cap 75%) · CDR: <b>${st.cdrPct}%</b> (cap 50%)<br/>
+        Magic Find: <b>${st.magicFindPct}</b> · Gold Find: <b>+${st.goldFindPct}%</b> · Sig Star: <b>${(st.sigStarMult || 0.5).toFixed(2)}x</b>
+      `;
+
+      const bpList = document.getElementById('shop-backpack-list');
+      bpList.innerHTML = '';
+      const filterPreset = LOOT_FILTER_PRESETS[economy.lootFilterMode || 'all'] || LOOT_FILTER_PRESETS.all;
+      const visible = economy.backpack.filter((it) => filterLootItem(it, { rarities: filterPreset.rarities }));
+      document.getElementById('shop-bp-count').textContent = economy.backpack.length;
+      document.getElementById('shop-filter-select').value = economy.lootFilterMode || 'all';
+
+      if (visible.length === 0) bpList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:12px;grid-column:1 / -1">Backpack empty (or filtered). Defeat bosses/mobs or Gamble for loot!</div>';
+      else visible.forEach((it) => bpList.appendChild(renderItemCard(it, null, null, true)));
+      renderShopInspector(selectedInspectItem || economy.equipped.weapon);
+    }
+
+    function renderCodexAndManual() {
+      const secSum = document.getElementById('pause-secrets-summary');
+      if (secSum) {
+        const s = combat?.secrets || saveData.secrets;
+        secSum.textContent = `Secret Relics: Signs ${(s.signsCollected || []).length}/5 · Feathers ${s.feathers || 0}/5 · Storm Stones ${s.stones || 0}/3`;
+      }
+      document.getElementById('pause-invaders-btn').style.display = (saveData.secrets.spaceInvadersUnlocked || combat?.spaceInvaders?.unlocked) ? 'inline-block' : 'none';
+
+      let manualHtml = `<h4 style="margin:0 0 6px;color:var(--gold)">Hard Caps &amp; Item Stars</h4><ul>`;
+      Object.values(HARD_CAPS).forEach((hc) => { manualHtml += `<li><b>${hc.label}: ${hc.cap}</b> — ${hc.note}</li>`; });
+      manualHtml += `<li><b>Item Stars (0★–2★):</b> +25% per star capped at <b>1.5x</b> base/affix scale; Signature spells scale <b>0.5x → 0.6x</b> max.</li></ul>
+        <h4 style="margin:10px 0 6px;color:var(--gold)">85% Bullet-Hell Inner Hurtbox &amp; Kirby 36-Combo Drop Skills</h4>
+        <p>Your antique-gold diamond hurtbox is <b>85%</b> of your visual circle. Grazing bullets inside the outer <b>85%–100%</b> rim deals zero damage and shaves <b>0.25s (-15f)</b> off your Dash cooldown (2.0s floor). Auto-weapons cover <b>250–450px</b>; base astral orb covers <b>300px</b> and expands to <b>475px</b> with Drop Skills ([1] / [2] lock slots).</p>
+        <h4 style="margin:10px 0 6px;color:var(--gold)">D2 IAS Breakpoints (${D2_IAS_BREAKPOINTS_PCT.join('% / ')}%)</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">`;
+      FRAME_BREAKPOINTS_60FPS.forEach((bp) => {
+        manualHtml += `<div><b>${bp.weaponType} (${bp.speedLabel})</b><table class="bp-table"><tr><th>Fire Rate%</th><th>Frames</th><th>Atk/s</th></tr>`;
+        (bp.breakpoints || []).slice(0, 7).forEach((row) => { manualHtml += `<tr><td>+${row.fireRatePct}%</td><td>${row.frames}f</td><td>${row.attacksPerSec}/s</td></tr>`; });
+        manualHtml += `</table></div>`;
+      });
+      manualHtml += `</div>`;
+      document.getElementById('manual-content').innerHTML = manualHtml;
+
+      const slainCount = Object.keys(saveData.bestiary).length;
+      const discCount = saveData.discoveredItems.length;
+      document.getElementById('codex-summary').textContent = `Bosses Defeated: ${slainCount} / 28 · Named Items Discovered: ${discCount} / 233 · Highest Wave: ${saveData.stats.highestWave}`;
+      document.getElementById('codex-bosses').innerHTML = Object.values(BOSS_CATALOG_28).map((b) => {
+        const rec = saveData.bestiary[b.id];
+        return `<div class="codex-card ${rec ? 'unlocked' : ''}"><b>${b.name}</b><br/><span style="color:var(--muted)">${rec ? `Slain ${rec.kills}x (${rec.fastestSec}s)` : 'Undefeated'}</span></div>`;
+      }).join('');
+      document.getElementById('codex-items').innerHTML = MASTER_233_ITEMS_CATALOG.map((it) => {
+        const found = saveData.discoveredItems.includes(it.id);
+        return `<div class="codex-card ${found ? 'unlocked' : ''}" style="${found ? `border-color:${RARITY_COLORS[it.rarity] || '#c9a227'}` : 'opacity:0.65'}"><b>${it.name}</b><br/><span style="color:var(--muted)">${it.rarity} ${it.type}</span></div>`;
+      }).join('');
+    }
+
+    function syncSettingsControls() {
+      document.getElementById('set-master-vol').value = saveData.settings.masterVol;
+      document.getElementById('set-bgm-vol').value = saveData.settings.bgmVol;
+      document.getElementById('set-sfx-vol').value = saveData.settings.sfxVol;
+      document.getElementById('set-shake').value = saveData.settings.shakeScale;
+      document.getElementById('set-colorblind').value = saveData.settings.colorblindMode;
+      document.getElementById('set-autofire').checked = Boolean(saveData.settings.autoFire);
+    }
+
+    function isBound(action, code) { return (saveData.settings.keybinds[action] || []).includes(code); }
+
+    window.addEventListener('keydown', (e) => {
+      audio.unlock();
+      if (sharedArtifactInspector.isOpen()) {
+        if (e.code === 'Escape') { sharedArtifactInspector.closeInspectModal(); }
+        return;
+      }
+      if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (e.code === 'Escape' || e.code === 'KeyP') {
+        hideItemTooltip();
+        if (gameState === 'stash') { setScreenState('title'); return; }
+        if (gameState === 'playing') { setScreenState('paused'); return; }
+        if (gameState === 'paused' && combat) { setScreenState('playing'); return; }
+        if (gameState === 'shop' && combat) {
+          setScreenState(isWaveCleared(combat) ? 'paused' : 'playing');
+          return;
+        }
+      }
+      if (e.code === 'Tab' || (e.code === 'KeyI' && gameState === 'playing')) {
+        if (gameState === 'playing' || gameState === 'shop') {
+          e.preventDefault(); setScreenState(gameState === 'playing' ? 'shop' : 'playing'); return;
+        }
+      }
+      if (gameState !== 'playing' || !combat) return;
+      if (isBound('up', e.code)) combat.input.up = true;
+      if (isBound('down', e.code)) combat.input.down = true;
+      if (isBound('left', e.code)) combat.input.left = true;
+      if (isBound('right', e.code)) combat.input.right = true;
+      if (isBound('dash', e.code)) { e.preventDefault(); triggerBufferedAction(combat.inputBuffer, 'dash'); }
+      if (isBound('signature', e.code)) { e.preventDefault(); triggerBufferedAction(combat.inputBuffer, 'signature'); }
+      if (isBound('potion', e.code)) triggerBufferedAction(combat.inputBuffer, 'potion');
+      if (isBound('interact', e.code)) handleInteractPickupOrSell(false);
+      if (isBound('sell', e.code)) handleInteractPickupOrSell(true);
+      if (isBound('lockSkillA', e.code)) {
+        const locked = toggleDropSkillLock(combat, 'A');
+        queueAnnouncement('DROP SKILL SLOT A', locked ? 'Slot A Locked 🔒' : 'Slot A Unlocked', '#c9a227');
+      }
+      if (isBound('lockSkillB', e.code)) {
+        const locked = toggleDropSkillLock(combat, 'B');
+        queueAnnouncement('DROP SKILL SLOT B', locked ? 'Slot B Locked 🔒' : 'Slot B Unlocked', '#c9a227');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (!combat) return;
+      if (isBound('up', e.code)) combat.input.up = false;
+      if (isBound('down', e.code)) combat.input.down = false;
+      if (isBound('left', e.code)) combat.input.left = false;
+      if (isBound('right', e.code)) combat.input.right = false;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!combat) return;
+      const rect = canvas.getBoundingClientRect();
+      const ax = ((e.clientX - rect.left) / rect.width) * ENGINE_CONSTANTS.ARENA_W;
+      const ay = ((e.clientY - rect.top) / rect.height) * ENGINE_CONSTANTS.ARENA_H;
+      combat.input.aimX = ax;
+      combat.input.aimY = ay;
+      combat.input.useCursorAim = true;
+
+      if (gameState === 'playing' && combat.groundDrops.length > 0) {
+        const hoveredDrop = combat.groundDrops.find((d) => Math.hypot(ax - d.x, ay - d.y) <= 28);
+        if (hoveredDrop) sharedArtifactInspector.showQuickTooltip(hoveredDrop.item, { left: e.clientX, right: e.clientX + 12, top: e.clientY });
+        else hideItemTooltip();
+      }
+    });
+    canvas.addEventListener('mouseleave', () => { if (gameState === 'playing') hideItemTooltip(); });
+    canvas.addEventListener('mousedown', (e) => {
+      audio.unlock();
+      if (!combat || gameState !== 'playing') return;
+      if (e.button === 0) combat.input.fire = true;
+      if (e.button === 2) triggerBufferedAction(combat.inputBuffer, 'dash');
+    });
+    window.addEventListener('mouseup', (e) => { if (combat && e.button === 0 && !saveData.settings.autoFire) combat.input.fire = false; });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('blur', () => { if (combat) resetCombatInputs(combat); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && combat) resetCombatInputs(combat); });
+
+    document.getElementById('chip-drop-a').onclick = () => { if (combat) toggleDropSkillLock(combat, 'A'); };
+    document.getElementById('chip-drop-b').onclick = () => { if (combat) toggleDropSkillLock(combat, 'B'); };
+
+    document.getElementById('pick-sev').onclick = () => {
+      selectedHero = 'sev';
+      document.getElementById('pick-sev').classList.add('selected');
+      document.getElementById('pick-sevf').classList.remove('selected');
+    };
+    document.getElementById('pick-sevf').onclick = () => {
+      selectedHero = 'sevf';
+      document.getElementById('pick-sevf').classList.add('selected');
+      document.getElementById('pick-sev').classList.remove('selected');
+    };
+    document.getElementById('start-btn').onclick = () => startNewRun(Number(document.getElementById('start-wave-select').value) || 1, null);
+    document.getElementById('resume-run-btn').onclick = () => { if (saveData.activeRun) startNewRun(saveData.activeRun.wave, saveData.activeRun); };
+    document.getElementById('title-stash-btn').onclick = () => setScreenState('stash');
+    document.getElementById('stash-close-btn').onclick = () => setScreenState('title');
+    document.getElementById('stash-start-run-btn').onclick = () => startNewRun(Number(document.getElementById('start-wave-select').value) || 1, null);
+
+    const openSpaceInvaders = async () => {
+      if (!combat || !director) await startNewRun(31, null);
+      startSpaceInvadersMode(combat);
+      setScreenState('playing');
+      queueAnnouncement('PIP & POP TRIBUTE', 'Wave 31 Encore — Retro Invaders Protocol', '#c084fc');
+    };
+    document.getElementById('title-invaders-btn').onclick = openSpaceInvaders;
+    document.getElementById('pause-invaders-btn').onclick = openSpaceInvaders;
+    document.getElementById('end-invaders-btn').onclick = openSpaceInvaders;
+
+    const triggerGatekeeper = async () => {
+      if (!combat || !director) return;
+      await streamer.loadPack('core_secrets').catch(() => null);
+      spawnSecretGatekeeperEncounter(combat, director);
+      setScreenState('playing');
+      queueAnnouncement('SORA GATEGUARD', 'Keeper of the Five Signs awakens!', '#c9a227');
+    };
+    const triggerStorm = async () => {
+      if (!combat || !director) return;
+      await streamer.loadPack('boss_conductor').catch(() => null);
+      spawnSecretStormEncounter(combat, director);
+      setScreenState('playing');
+      queueAnnouncement('STORM SOVEREIGN', 'Optional Three-Stone Encounter (EXCEL_SLOT_TBD Guard Active)', '#38bdf8');
+    };
+    document.getElementById('btn-hud-gatekeeper').onclick = triggerGatekeeper;
+    document.getElementById('shop-gatekeeper-btn').onclick = triggerGatekeeper;
+    document.getElementById('btn-hud-storm').onclick = triggerStorm;
+    document.getElementById('shop-storm-btn').onclick = triggerStorm;
+
+    let cloudAuthSubscribed = false;
+    function syncCloudAuthBanner(user) {
+      const authStatus = document.getElementById('cloud-auth-status');
+      const btnIn = document.getElementById('btn-cloud-signin');
+      const btnOut = document.getElementById('btn-cloud-signout');
+      const btnUp = document.getElementById('btn-cloud-upload');
+      const btnDown = document.getElementById('btn-cloud-download');
+      if (!authStatus) return;
+      if (user) {
+        authStatus.textContent = `Signed in as ${user.displayName || user.email || user.uid} (${user.emailVerified ? 'Verified' : 'Unverified'})`;
+        btnIn.style.display = 'none';
+        btnOut.style.display = 'inline-flex';
+        btnUp.disabled = !user.emailVerified;
+        btnDown.disabled = !user.emailVerified;
+      } else {
+        authStatus.textContent = 'Signed out · Local browser storage remains your fast primary save.';
+        btnIn.style.display = 'inline-flex';
+        btnOut.style.display = 'none';
+        btnUp.disabled = true;
+        btnDown.disabled = true;
+      }
+    }
+    async function ensureCloudAuthReady() {
+      if (cloudAuthSubscribed) return;
+      cloudAuthSubscribed = true;
+      try {
+        await subscribeCloudAuth((user) => syncCloudAuthBanner(user));
+      } catch (err) {
+        cloudAuthSubscribed = false;
+        const msg = document.getElementById('cloud-save-status');
+        if (msg) msg.textContent = `Cloud service unavailable: ${err?.message || 'Offline'}`;
+      }
+    }
+
+    const openPauseTab = (tabName) => {
+      setScreenState('paused');
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+      if (tabName === 'pause-settings') ensureCloudAuthReady();
+    };
+    document.getElementById('title-manual-btn').onclick = () => openPauseTab('pause-manual');
+    document.getElementById('title-codex-btn').onclick = () => openPauseTab('pause-codex');
+    document.getElementById('title-settings-btn').onclick = () => openPauseTab('pause-settings');
+
+    document.getElementById('btn-hud-shop').onclick = () => setScreenState('shop');
+    document.getElementById('btn-hud-pause').onclick = () => openPauseTab('pause-main');
+    document.getElementById('shop-menu-btn').onclick = () => openPauseTab('pause-main');
+    document.getElementById('pause-resume-btn').onclick = () => setScreenState(combat ? 'playing' : 'title');
+    document.getElementById('pause-resume-btn2').onclick = () => setScreenState(combat ? 'playing' : 'title');
+    document.getElementById('pause-open-shop').onclick = () => { if (combat) setScreenState('shop'); };
+    document.getElementById('pause-restart-btn').onclick = () => startNewRun(1, null);
+    document.getElementById('pause-title-btn').onclick = () => { persistCurrentRun(); setScreenState('title'); };
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => { btn.onclick = () => openPauseTab(btn.dataset.tab); });
+
+    document.getElementById('shop-continue-btn').onclick = async () => {
+      if (isWaveCleared(combat)) {
+        const nextWave = director.wave + 1;
+        await warmupCoreAndWavePacks(nextWave);
+        spawnWaveEncounter(combat, director, nextWave);
+        waveStartTick = combat.tick; waveClearPendingFrames = 0; persistCurrentRun();
+        updateDacerLoreBanner();
+        queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
+      }
+      setScreenState('playing');
+    };
+    document.getElementById('shop-filter-select').onchange = (e) => {
+      economy.lootFilterMode = e.target.value; saveData.settings.lootFilterMode = e.target.value;
+      writeSaveData(saveData); renderShopUI();
+    };
+    document.getElementById('shop-heal-btn').onclick = () => {
+      if (economy.gold >= 75) {
+        economy.gold -= 75; combat.player.hp = combat.player.maxHp;
+        combat.player.potionCharges = combat.player.maxPotionCharges;
+        audio.playEvent('potion'); persistCurrentRun(); renderShopUI();
+      }
+    };
+    ['weapon', 'shield', 'charm'].forEach((kind) => {
+      document.getElementById(`shop-gamble-${kind}`).onclick = () => {
+        const label = kind === 'weapon' ? 'Weapon' : kind === 'shield' ? 'Shield' : 'Charm';
+        const res = gambleMysteryItem(economy, label, director.wave, combat.player.stats.magicFindPct, runRng);
+        if (res.ok) {
+          recordDiscoveredItem(saveData, res.item.id); selectedInspectItem = res.item;
+          audio.playEvent('mythicDrop'); persistCurrentRun(); renderShopUI();
+        }
+      };
+    });
+    document.getElementById('shop-sell-trash').onclick = () => {
+      const res = sellFilteredBackpackItems(economy, ['Unique', 'Set', 'Mythic']);
+      if (res.soldCount > 0) { audio.playEvent('shopGold'); selectedInspectItem = null; persistCurrentRun(); renderShopUI(); }
+    };
+
+    const bindSetting = (id, key, isBool = false) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        saveData.settings[key] = isBool ? e.target.checked : (id === 'set-colorblind' ? e.target.value : Number(e.target.value));
+        audio.setVolumes(saveData.settings); writeSaveData(saveData);
+      });
+    };
+    bindSetting('set-master-vol', 'masterVol');
+    bindSetting('set-bgm-vol', 'bgmVol');
+    bindSetting('set-sfx-vol', 'sfxVol');
+    bindSetting('set-shake', 'shakeScale');
+    bindSetting('set-colorblind', 'colorblindMode');
+    bindSetting('set-autofire', 'autoFire', true);
+
+    document.getElementById('btn-export-save').onclick = () => { document.getElementById('save-json-box').value = exportSaveJson(saveData); };
+    document.getElementById('btn-import-save').onclick = () => {
+      try {
+        saveData = importSaveJson(document.getElementById('save-json-box').value);
+        syncSettingsControls(); renderCodexAndManual(); syncTitleStashButton();
+        document.getElementById('cloud-save-status').textContent = 'Save JSON imported to local storage.';
+      } catch (_err) {
+        document.getElementById('save-json-box').value = 'Invalid Save JSON.';
+      }
+    };
+    document.getElementById('btn-download-save-file').onclick = () => {
+      const jsonStr = exportSaveJson(saveData);
+      document.getElementById('save-json-box').value = jsonStr;
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kizuna-save-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    document.getElementById('input-upload-save-file').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        saveData = importSaveJson(text);
+        document.getElementById('save-json-box').value = exportSaveJson(saveData);
+        syncSettingsControls(); renderCodexAndManual(); syncTitleStashButton();
+        document.getElementById('cloud-save-status').textContent = `Imported save file: ${file.name}`;
+      } catch (_err) {
+        document.getElementById('cloud-save-status').textContent = 'Selected file is not valid KIZUNA Save JSON.';
+      } finally {
+        e.target.value = '';
+      }
+    };
+    document.getElementById('btn-cloud-signin').onclick = async () => {
+      const st = document.getElementById('cloud-save-status');
+      try {
+        st.textContent = 'Opening Google Sign-In...';
+        const user = await signInCloudWithGoogle();
+        await ensureCloudAuthReady();
+        syncCloudAuthBanner(user);
+        st.textContent = 'Signed in cleanly. Ready for manual cloud backup.';
+      } catch (err) {
+        st.textContent = `Sign-In failed: ${err?.message || 'Cancelled'}`;
+      }
+    };
+    document.getElementById('btn-cloud-signout').onclick = async () => {
+      await signOutCloud().catch(() => null);
+      syncCloudAuthBanner(null);
+      document.getElementById('cloud-save-status').textContent = 'Signed out.';
+    };
+    document.getElementById('btn-cloud-upload').onclick = async () => {
+      const st = document.getElementById('cloud-save-status');
+      try {
+        st.textContent = 'Uploading manual backup to Cloud Vault...';
+        const res = await uploadCloudBackup(saveData);
+        st.textContent = `Cloud Backup updated (Wave ${res.highestWave} · Stash ${res.stashCount}/${MAX_STASH_CAPACITY} · Victories ${res.victories}).`;
+      } catch (err) {
+        st.textContent = `Cloud upload failed: ${err?.message || 'Permission or network error'}`;
+      }
+    };
+    document.getElementById('btn-cloud-download').onclick = async () => {
+      const st = document.getElementById('cloud-save-status');
+      try {
+        st.textContent = 'Checking Cloud Vault backup...';
+        const res = await downloadCloudBackup();
+        if (!res.found || !res.saveData) {
+          st.textContent = 'No Cloud Backup found for this Google account yet.';
+          return;
+        }
+        saveData = res.saveData;
+        writeSaveData(saveData);
+        syncSettingsControls(); renderCodexAndManual(); syncTitleStashButton();
+        st.textContent = `Restored Cloud Backup (Wave ${res.meta.highestWave} · Stash ${res.meta.stashCount}/${MAX_STASH_CAPACITY}).`;
+      } catch (err) {
+        st.textContent = `Cloud restore failed: ${err?.message || 'Permission or network error'}`;
+      }
+    };
+
+    document.getElementById('end-retry-btn').onclick = () => startNewRun(1, null);
+    document.getElementById('end-ngplus-btn').onclick = () => startNewRun(32, {
+      wave: 32, heroBase: combat.player.heroBase, gold: economy.gold,
+      equipped: economy.equipped, backpack: economy.backpack, kills: combat.player.kills, grazes: combat.player.grazeCount,
+    });
+    document.getElementById('end-title-btn').onclick = () => setScreenState('title');
+
+    let lastTimeMs = performance.now();
+    let accumSec = 0;
+
+    function mainLoop(nowMs) {
+      const frameDeltaMs = nowMs - lastTimeMs;
+      recordFrameTime(frameDeltaMs);
+      const rawDt = Math.min(ENGINE_CONSTANTS.MAX_FRAME_DT_SEC, Math.max(0, frameDeltaMs / 1000));
+      lastTimeMs = nowMs;
+
+      if (gameState === 'playing' && combat && director) {
+        const pad = pollGamepadInput(prevPadButtons);
+        prevPadButtons = pad.nextButtons;
+        if (pad.connected) {
+          if (Math.abs(pad.mx) > 0.1 || Math.abs(pad.my) > 0.1) {
+            combat.input.left = pad.mx < -0.25; combat.input.right = pad.mx > 0.25;
+            combat.input.up = pad.my < -0.25; combat.input.down = pad.my > 0.25;
+          }
+          if (pad.hasAimStick) {
+            combat.input.useCursorAim = true;
+            combat.input.aimX = combat.player.x + pad.aimX * 180;
+            combat.input.aimY = combat.player.y + pad.aimY * 180;
+          }
+          if (pad.dashEdge) triggerBufferedAction(combat.inputBuffer, 'dash');
+          if (pad.sigEdge) triggerBufferedAction(combat.inputBuffer, 'signature');
+          if (pad.potionEdge) triggerBufferedAction(combat.inputBuffer, 'potion');
+          if (pad.pauseEdge) setScreenState('paused');
+        }
+        if (saveData.settings.autoFire) combat.input.fire = true;
+
+        accumSec += rawDt;
+        let steps = 0;
+        while (accumSec >= ENGINE_CONSTANTS.SIM_DT_SEC && steps < 4) {
+          stepCombatFrame(combat, (st) => stepBossDirector(st, director), loadoutInfo?.activeSpells || []);
+          for (let i = 0; i < combat.events.length; i++) {
+            const ev = combat.events[i];
+            audio.playEvent(ev.type);
+            if (ev.type === 'bossKill') {
+              recordBossDefeat(saveData, ev.enemyId, Math.max(1, (combat.tick - waveStartTick) / 60));
+              spawnGroundLoot(ev.x, ev.y, true);
+              const sigDrop = rollBossSignatureDrop(ev.enemyId, director.wave, runRng);
+              if (sigDrop) {
+                spawnGroundLoot(ev.x - 36, ev.y + 12, true, sigDrop);
+                queueAnnouncement(`SIGNATURE RELIC DROPPED!`, sigDrop.name, '#c9a227');
+              } else {
+                spawnGroundLoot(ev.x + 36, ev.y + 12, false);
+              }
+              if (ev.enemyId === 'gatekeeper') combat.secrets.gatekeeperCleared = true;
+              if (ev.enemyId === 'storm') combat.secrets.stormCleared = true;
+            } else if (ev.type === 'mobKill' && runRng() < 0.28) {
+              spawnGroundLoot(ev.x, ev.y, false);
+            } else if (ev.type === 'dropSkillEquip' && ev.combo) {
+              queueAnnouncement(ev.combo.name, `${ev.combo.label} · 475px Reach`, '#38bdf8');
+            } else if (ev.type === 'gatekeeperPortalArmed') {
+              queueAnnouncement('ALL 5 SIGNS COLLECTED', 'Sora Gateguard Portal is now open!', '#c9a227');
+            } else if (ev.type === 'jaminaSecretUnlocked') {
+              queueAnnouncement('5 FEATHERS GATHERED', 'Jamina Secret Ending unlocked upon victory!', '#fde047');
+            }
+          }
+          accumSec -= ENGINE_CONSTANTS.SIM_DT_SEC;
+          steps++;
+        }
+
+        const liveBosses = combat.enemies.filter((e) => e.isBoss && !e.dead && e.hp > 0);
+        audio.setCurrentBossIds(liveBosses.map((b) => b.bossId));
+        audio.setCombatIntensity(liveBosses.some((b) => b.phase2), Math.floor((director.wave - 1) / 7));
+
+        if (combat.player.hp <= 0) { audio.playEvent('youDied'); showEndScreen(false); }
+        else if (!combat.spaceInvaders.active && isWaveCleared(combat)) {
+          waveClearPendingFrames++;
+          if (waveClearPendingFrames >= 54) handleWaveVictoryStep();
+        }
+
+        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: saveData.settings.shakeScale });
+        syncHud();
+      } else if (combat && director && needsStaticRender) {
+        needsStaticRender = false;
+        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0 });
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.__KIZUNA_DEBUG__ = {
+      getSnapshot: () => ({
+        gameState, wave: director?.wave || 0, ngPlus: director?.ngPlus || 0, mapTier: director?.mapTier || 'citadel_arena',
+        tick: combat?.tick || 0,
+        hp: combat?.player?.hp || 0, maxHp: combat?.player?.maxHp || 0,
+        isDead: Boolean(combat?.player?.isDead),
+        gold: economy?.gold || 0, grazeCount: combat?.player?.grazeCount || 0,
+        dropSkills: combat ? getEffectiveDropSkillState(combat) : null,
+        secrets: combat?.secrets || null,
+        spaceInvaders: combat?.spaceInvaders ? { active: combat.spaceInvaders.active, score: combat.spaceInvaders.score, aliveInvaders: combat.spaceInvaders.invaders.filter((i) => i.alive).length } : null,
+        audioMotif: audio.getActiveBgmMotif().id,
+        perf: getFramePerfMetrics(),
+        enemies: (combat?.enemies || []).map((e) => ({ id: e.entityId, hp: e.hp, maxHp: e.maxHp, phase2: e.phase2, isBoss: e.isBoss })),
+        cache: streamer.getCacheStats(),
+        stashUnlocked: isStashUnlocked(saveData),
+        stashCount: saveData.stash?.length || 0,
+      }),
+      forceWaveClear: () => { if (!combat) return; combat.enemies.forEach((e) => { e.hp = 0; e.dead = true; }); waveClearPendingFrames = 55; },
+      damagePlayerTest: (amt = 9999) => {
+        if (!combat) return;
+        combat.player.hp = Math.max(0, combat.player.hp - amt);
+        if (combat.player.hp <= 0) {
+          combat.player.isDead = true;
+          combat.player.deadX = combat.player.x;
+          combat.player.deadY = combat.player.y;
+        }
+      },
+      startSpaceInvadersTest: () => openSpaceInvaders(),
+    };
+
+    async function boot() {
+      syncSettingsControls();
+      syncTitleStashButton();
+      if (saveData.activeRun) {
+        const rb = document.getElementById('resume-run-btn');
+        rb.style.display = 'inline-block'; rb.textContent = `Resume Wave ${saveData.activeRun.wave}`;
+      }
+      if (saveData.secrets?.spaceInvadersUnlocked) {
+        document.getElementById('title-invaders-btn').style.display = 'inline-block';
+      }
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('hero') === 'sevf') selectedHero = 'sevf';
+      const waveQ = Number(params.get('wave')) || 1;
+      if (params.get('autostart') === '1') {
+        await startNewRun(waveQ, null);
+        drawHeroPreview('preview-sev', 'hero_sev'); drawHeroPreview('preview-sevf', 'hero_sevf');
+      } else {
+        await warmupCoreAndWavePacks(2);
+        drawHeroPreview('preview-sev', 'hero_sev'); drawHeroPreview('preview-sevf', 'hero_sevf');
+        combat = createCombatState({ heroBase: selectedHero, rng: runRng });
+        director = createDirectorState(); economy = createStarterEconomy(runRng);
+        loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
+        spawnWaveEncounter(combat, director, 2);
+        updateDacerLoreBanner();
+        needsStaticRender = true;
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    boot().catch((err) => console.error('KIZUNA boot failed:', err));
+  </script>
+</body>
+</html>

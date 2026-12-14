@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs",
-    "lint": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs",
+    "build": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs; do node --check \"$f\"; done",
+    "lint": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs; do node --check \"$f\"; done",
     "pipeline:run": "node scripts/run-handoff.mjs",
     "pipeline:sync": "node scripts/run-handoff.mjs --sync-exports",
     "pipeline:audit": "node scripts/run-handoff.mjs kizuna_pipeline.mjs audit",
@@ -19,5 +19,9 @@
     "@types/three": "^0.187.0",
     "express": "^4.21.2",
     "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
   }
 }

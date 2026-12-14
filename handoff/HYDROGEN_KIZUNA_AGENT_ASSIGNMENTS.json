@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0-hydrogen-agent-assignments",
+  "single_writer_per_file_enforced": true,
+  "note": "AI Studio single-workspace runtime supports parallel tool calls within a turn, not independent background git worktree agents. Task assignments enforce strict SINGLE_WRITER_PER_FILE boundaries so either multi-agent Hydrogen or single-session sequential execution stays conflict-free.",
+  "agents": [
+    {
+      "agentId": "agent_orchestrator",
+      "taskId": "T-001",
+      "exclusiveWritePaths": [
+        "scripts/generate_master_audits_and_handoff.mjs",
+        "pipeline/kizuna_legacy_cleanup_inventory.json",
+        "pipeline/kizuna_legacy_cleanup_report.md",
+        "pipeline/kizuna_runtime_dependency_map.json",
+        "pipeline/kizuna_feature_parity_report.json",
+        "pipeline/kizuna_item_visual_audit.json",
+        "pipeline/kizuna_item_visual_audit.md",
+        "pipeline/KIZUNA_MASTER_WORK_LEDGER.json",
+        "pipeline/KIZUNA_MASTER_WORK_LEDGER.md",
+        "handoff/*"
+      ],
+      "readOnlyInputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "src/game/contracts.mjs"
+      ]
+    },
+    {
+      "agentId": "agent_item_art",
+      "taskId": "T-002",
+      "exclusiveWritePaths": [
+        "src/game/item_art_engine.mjs"
+      ],
+      "readOnlyInputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "src/game/contracts.mjs"
+      ]
+    },
+    {
+      "agentId": "agent_forge_ui",
+      "taskId": "T-003",
+      "exclusiveWritePaths": [
+        "KIZUNA_CHARACTER_FORGE.html"
+      ],
+      "readOnlyInputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "src/game/contracts.mjs"
+      ]
+    },
+    {
+      "agentId": "agent_runtime_perf",
+      "taskId": "T-004",
+      "exclusiveWritePaths": [
+        "src/game/kpack_streamer.mjs"
+      ],
+      "readOnlyInputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "src/game/contracts.mjs"
+      ]
+    },
+    {
+      "agentId": "agent_save_economy",
+      "taskId": "T-005",
+      "exclusiveWritePaths": [
+        "src/game/save_codex.mjs",
+        "src/game/loot_economy.mjs",
+        "src/game/combat_engine.mjs"
+      ],
+      "readOnlyInputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "src/game/contracts.mjs"
+      ]
+    },
+    {
+      "agentId": "agent_playable_ui",
+      "taskId": "T-006",
+      "exclusiveWritePaths": [
+        "KIZUNA.html",
+        "src/game/arena_renderer.mjs"
+      ],
+      "readOnlyInputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "src/game/contracts.mjs"
+      ]
+    },
+    {
+      "agentId": "agent_qa",
+      "taskId": "T-007",
+      "exclusiveWritePaths": [
+        "tests/kizuna_item_stash_forge.test.mjs"
+      ],
+      "readOnlyInputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "src/game/contracts.mjs"
+      ]
+    }
+  ]
+}

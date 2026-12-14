@@ -1,0 +1,1301 @@
+KIZUNA COMPLETE ITEM FORGE, UNIQUE ITEM ART,
+BACKPACK, STASH, AND TOOLTIP OVERHAUL
+
+PRIORITY: HIGH
+PROJECT: KIZUNA COMPLETE EDITION
+
+CREATOR COLD-TEST RESULT:
+
+The current Item Forge and item previews are visually insufficient.
+
+Different items currently look too similar.
+
+Changing item names, stats, rarity, or metadata does not create
+a genuinely different item.
+
+This is the same problem previously encountered with boss sprites.
+
+The creator requires:
+
+1. A much more capable Item Forge.
+2. More weapon and equipment presets.
+3. Detailed control over weapon construction.
+4. Different blade shapes.
+5. Different handles, grips, guards, and materials.
+6. Different aura and energy effects.
+7. Distinct weapon types.
+8. Individually recognizable Unique and UP items.
+9. Actual item artwork displayed in the backpack and stash.
+10. Detailed item tooltips.
+11. Trait Stats, Special Spells, and Flavor Text for Unique and UP items.
+12. Preservation of existing item mechanics, rarity, progression,
+    secrets, and save compatibility.
+13. Efficient rendering suitable for sustained 60 FPS on
+    integrated graphics.
+
+Do not begin by generating hundreds of items.
+
+First inspect the current codebase and existing item systems.
+
+==================================================
+1. INSPECT THE EXISTING ITEM ARCHITECTURE
+==================================================
+
+Audit the actual implementation of:
+
+- Item Forge
+- item database
+- equipment database
+- item rarity
+- Unique items
+- UP items
+- item affixes
+- Trait Stats
+- Special Spells
+- Flavor Text
+- item drops
+- boss relics
+- inventory
+- backpack
+- stash
+- equipment slots
+- item comparison
+- item tooltips
+- item icons
+- item sprites
+- item rendering
+- item persistence
+- save/load
+- NG progression
+- star progression
+- secret items
+- item combinations
+
+Identify the exact existing functions, schemas, and data paths.
+
+Do not create a second item system.
+
+Do not create another inventory controller.
+
+Do not create duplicate item renderers.
+
+Repair and extend the existing canonical systems wherever possible.
+
+==================================================
+2. IDENTIFY THE CURRENT VISUAL DUPLICATION
+==================================================
+
+The creator cold-tested the items and found that many look
+essentially identical.
+
+Determine whether this is caused by:
+
+- one generic item sprite
+- one shared weapon silhouette
+- repeated atlas frames
+- different IDs resolving to the same visual
+- palette swaps without geometry changes
+- one procedural weapon generator
+- limited forge parameters
+- missing item-specific visual manifests
+- incorrect asset lookup
+- generic fallback icons
+- stale cached sprites
+- item artwork not connected to the inventory
+- rarity effects replacing physical item differences
+
+For every Unique and UP item, identify:
+
+- item ID
+- display name
+- item class
+- current visual asset
+- current visual hash
+- source generator
+- current silhouette
+- current material configuration
+- current aura
+- current approval status
+
+Find items sharing identical or nearly identical artwork.
+
+Do not call two items visually unique because their names differ.
+
+==================================================
+3. EXPAND THE ITEM FORGE
+==================================================
+
+The Item Forge must become a proper equipment-authoring tool.
+
+It must support detailed visual construction of:
+
+- swords
+- greatswords
+- daggers
+- axes
+- hammers
+- maces
+- spears
+- polearms
+- staffs
+- wands
+- bows
+- crossbows
+- shields
+- claws
+- anchors
+- cards
+- magical focuses
+- other existing KIZUNA equipment classes
+
+Do not invent unsupported gameplay equipment categories.
+
+A visual preset may be added for experimentation without
+automatically creating a new equippable item class.
+
+==================================================
+4. WEAPON PRESET LIBRARY
+==================================================
+
+Create a diverse preset library.
+
+Each weapon family should have multiple visibly different
+construction presets.
+
+Examples:
+
+SWORDS
+
+- straight knight blade
+- curved saber
+- broad cleaver
+- narrow thrusting blade
+- leaf-shaped blade
+- segmented crystal sword
+- flame-forged blade
+- hooked blade
+
+GREATSWORDS
+
+- wide slab blade
+- tapered greatsword
+- split-tip greatsword
+- heavy executioner blade
+- ceremonial greatsword
+- jagged volcanic blade
+
+DAGGERS
+
+- needle dagger
+- curved dagger
+- triangular ritual blade
+- hooked dagger
+- twin-edged dagger
+- crystalline stiletto
+
+AXES
+
+- single-bit axe
+- double-bit axe
+- crescent axe
+- hooked axe
+- heavy executioner axe
+- crystalline axe
+
+STAFFS AND WANDS
+
+- straight wooden staff
+- twisted root staff
+- crystal-tipped staff
+- metal ceremonial staff
+- segmented magical rod
+- floating-focus staff
+- compact wand
+- forked wand
+
+HAMMERS
+
+- square-headed hammer
+- rounded warhammer
+- spiked hammer
+- ceremonial mallet
+- oversized stone hammer
+- mechanical hammer
+
+Each preset must have a distinct physical silhouette.
+
+Do not create six presets that are merely recolors.
+
+==================================================
+5. MODULAR WEAPON CONSTRUCTION
+==================================================
+
+Allow the creator to modify individual components.
+
+For bladed weapons:
+
+BLADE
+
+- length
+- width
+- thickness
+- curvature
+- taper
+- point shape
+- edge shape
+- serration
+- fuller
+- split blade
+- asymmetry
+- damage marks
+- engraving
+- crystal growth
+
+GUARD
+
+- no guard
+- straight guard
+- curved guard
+- swept guard
+- winged guard
+- ornate guard
+- asymmetric guard
+
+HANDLE
+
+- length
+- thickness
+- grip material
+- wrapping pattern
+- segmented grip
+- exposed metal
+- wood
+- bone
+- leather
+- crystal
+
+POMMEL
+
+- round
+- pointed
+- weighted
+- gemstone
+- ring
+- sculpted
+- irregular
+
+For staffs and wands:
+
+- shaft length
+- shaft thickness
+- curvature
+- material
+- head construction
+- crystal placement
+- branching
+- floating focus
+- bindings
+- ornaments
+- energy sockets
+
+For axes, hammers, shields, and other equipment,
+provide equivalent component-specific controls.
+
+Do not force every equipment type into a sword schema.
+
+==================================================
+6. MATERIAL LIBRARY
+==================================================
+
+Provide material presets appropriate to KIZUNA.
+
+Examples:
+
+METALS
+
+- iron
+- steel
+- silver
+- gold
+- bronze
+- dark steel
+- weathered metal
+
+ORGANIC
+
+- wood
+- bone
+- horn
+- leather
+- roots
+- chitin
+
+MINERAL
+
+- stone
+- obsidian
+- crystal
+- ice
+- gemstone
+
+MAGICAL
+
+- spectral matter
+- fire-infused material
+- frost-infused material
+- void material
+- enchanted metal
+- other existing KIZUNA materials
+
+Every material must have its own visual grammar.
+
+A steel sword and a crystal sword should differ in:
+
+- internal texture
+- edges
+- reflections
+- color distribution
+- material structure
+- fracture behavior
+
+Do not represent materials only through color changes.
+
+==================================================
+7. AURA AND ENERGY CUSTOMIZATION
+==================================================
+
+The Item Forge must support different aura families.
+
+Examples:
+
+- frost vapor
+- cold crystalline particles
+- fire embers
+- flame ribbons
+- spectral mist
+- electric arcs
+- void distortion
+- holy radiance
+- poison vapor
+- water droplets
+- wind currents
+- orbiting particles
+- pulsing runes
+- restrained magical glow
+
+Each aura needs controls for:
+
+- intensity
+- radius
+- density
+- color
+- movement direction
+- pulse rhythm
+- particle lifetime
+- attachment point
+- depth layer
+- opacity
+- glow
+- dissipation
+- active/inactive state
+
+The aura must not replace the physical weapon.
+
+The weapon must remain recognizable with:
+
+AURA OFF
+ENERGY OFF
+GLOW OFF
+
+Do not make every Unique item a glowing version of the same weapon.
+
+==================================================
+8. SEPARATE WEAPON AND AURA LAYERS
+==================================================
+
+Use:
+
+PHYSICAL WEAPON
+→ MATERIAL DETAIL
+→ ENGRAVINGS / ORNAMENTS
+→ ATTACHED ENERGY
+→ AURA
+→ ACTIVE SPECIAL SPELL
+→ CONTACT / IMPACT
+
+The physical weapon is the primary visual identity.
+
+Aura is secondary.
+
+Special Spell effects are separate from passive aura.
+
+Do not bake every aura into the weapon's base artwork.
+
+Do not create duplicate visual entities with independent
+collision or damage ownership.
+
+==================================================
+9. INDIVIDUALIZE EVERY UNIQUE ITEM
+==================================================
+
+Every canonical Unique item requires an individual visual identity.
+
+The item must differ from other Unique items through meaningful
+combinations of:
+
+- silhouette
+- proportions
+- material
+- construction
+- ornaments
+- engravings
+- wear
+- color distribution
+- aura
+- animation
+- special visual feature
+
+Do not rely only on:
+
+- item name
+- rarity border
+- color swap
+- generic glow
+- different stats
+- a small symbol added to the same weapon
+
+A Unique item should be recognizable even when its name is hidden.
+
+==================================================
+10. INDIVIDUALIZE EVERY UP ITEM
+==================================================
+
+First recover the exact canonical meaning and rules of
+the KIZUNA UP item category.
+
+Do not assume UP is interchangeable with Unique.
+
+Preserve its existing gameplay classification.
+
+Every UP item requires:
+
+- individual physical appearance
+- correct item class
+- correct materials
+- distinct silhouette
+- unique identifying features
+- Trait Stats
+- Special Spell
+- Flavor Text
+
+Do not generate generic UP items from one template
+with only color changes.
+
+If UP items are transformations or upgraded forms of
+other items, preserve their actual progression relationship.
+
+==================================================
+11. BOSS RELICS
+==================================================
+
+Boss-owned items should visibly derive from their bosses.
+
+Examples:
+
+Frost's staff relic should retain recognizable features
+of Frost's actual crystal staff.
+
+Captain Brinebeard's anchor relic should derive from
+the depicted anchor.
+
+A card-based boss relic should derive from the actual
+cards used by that boss.
+
+Do not invent unrelated equipment for a boss.
+
+Boss relics should preserve:
+
+BOSS OWNERSHIP
+→ PHYSICAL COMPONENT
+→ BOSS MECHANIC
+→ DROP
+→ PLAYER EQUIPMENT
+→ SPECIAL EFFECT
+
+Names, artwork, mechanics, and lore must reinforce each other.
+
+==================================================
+12. ITEM VISUAL MANIFEST
+==================================================
+
+Create or extend the canonical item visual schema.
+
+Each item should resolve through a manifest equivalent to:
+
+{
+  "item_id": "",
+  "display_name": "",
+  "item_class": "",
+  "rarity": "",
+  "visual_status": "",
+  "source_asset": "",
+  "source_hash": "",
+  "visual_asset_id": "",
+  "visual_hash": "",
+  "silhouette_profile": "",
+  "construction_preset": "",
+  "components": {},
+  "materials": {},
+  "palette": {},
+  "ornaments": {},
+  "engravings": {},
+  "aura": {},
+  "special_spell_visual": {},
+  "animation_frames": {},
+  "inventory_icon": "",
+  "world_drop_visual": "",
+  "equipped_visual": "",
+  "bounds": {},
+  "anchors": {},
+  "sockets": {},
+  "approval_status": ""
+}
+
+Do not duplicate gameplay stats inside the visual manifest
+when a canonical item-stat record already exists.
+
+Use item IDs to connect the visual and mechanical records.
+
+==================================================
+13. ITEM FORGE USER INTERFACE
+==================================================
+
+Keep the Item Forge clean and responsive.
+
+Recommended layout:
+
+LEFT PANEL
+
+- weapon category
+- preset library
+- saved designs
+- Unique/UP item selection
+- search and filters
+
+CENTRAL CANVAS
+
+- large item preview
+- rotation or direction selection where supported
+- zoom
+- transparent/background comparison
+- glow-off view
+- gameplay-scale view
+
+RIGHT INSPECTOR
+
+- blade/head
+- guard
+- handle
+- pommel
+- materials
+- ornaments
+- aura
+- animation
+- sockets
+- validation
+
+BOTTOM
+
+- preset variants
+- save draft
+- compare
+- reset component
+- export review
+- approval status
+
+Do not duplicate controls.
+
+Do not create a second forge UI if the existing one can be extended.
+
+==================================================
+14. PRESET VARIATIONS
+==================================================
+
+Add:
+
+- randomize silhouette
+- randomize materials
+- randomize ornaments
+- randomize aura
+- randomize compatible components
+- generate three variants
+- compare variants
+- restore previous variant
+- save custom preset
+
+Randomization must respect equipment compatibility.
+
+Do not generate impossible combinations such as:
+
+- sword blade on a bow without an approved hybrid design
+- disconnected weapon head
+- handle too short for the grip
+- floating guard without attachment
+- aura socket outside the weapon
+
+Use deterministic seeds for reproducibility.
+
+Do not automatically overwrite approved item designs.
+
+==================================================
+15. BACKPACK AND STASH VISUAL OVERHAUL
+==================================================
+
+The backpack and stash must show the actual item artwork.
+
+Do not display every item as:
+
+- generic sword icon
+- generic helmet
+- generic ring
+- rarity-colored square
+- item-name initials
+- placeholder symbol
+
+Each slot must display the item's canonical inventory visual.
+
+Use the same item identity as:
+
+- world drop
+- equipped item
+- forge preview
+
+The artwork may use a separate inventory-scale composition,
+but it must remain recognizably the same item.
+
+==================================================
+16. INVENTORY ICON QUALITY
+==================================================
+
+Each item icon must preserve:
+
+- recognizable silhouette
+- primary material
+- distinctive ornament
+- major color
+- identity-critical feature
+- appropriate rarity indication
+
+Aura may be simplified or disabled in small inventory slots.
+
+Do not let glow obscure the physical item.
+
+Use:
+
+- pre-rendered inventory icons
+- cached Canvas2D atlases
+- consistent slot framing
+- transparent backgrounds
+- item-specific bounds
+
+Do not render complex forge geometry every frame
+inside every inventory slot.
+
+==================================================
+17. HOVER AND FOCUS TOOLTIPS
+==================================================
+
+When the player hovers over an item, display a detailed tooltip.
+
+Also support:
+
+- keyboard focus
+- controller selection
+- touch selection
+
+Do not make hover the only way to inspect an item.
+
+The tooltip must be readable and must not cover
+the entire inventory unnecessarily.
+
+==================================================
+18. STANDARD ITEM TOOLTIP
+==================================================
+
+For ordinary items, display applicable fields:
+
+ITEM NAME
+
+ITEM TYPE
+
+RARITY
+
+ITEM ARTWORK
+
+DAMAGE OR DEFENSE
+
+ATTACK SPEED
+
+RANGE
+
+REQUIREMENTS
+
+BASE STATS
+
+BONUS STATS
+
+EQUIPMENT SLOT
+
+SELL VALUE OR OTHER ECONOMY FIELDS
+where supported
+
+SHORT DESCRIPTION
+
+FLAVOR TEXT
+where present
+
+Do not display invented stats.
+
+If a field does not apply, omit it.
+
+==================================================
+19. UNIQUE AND UP ITEM TOOLTIP CONTRACT
+==================================================
+
+Unique and UP items require additional information.
+
+MANDATORY WHERE DEFINED BY THE CANONICAL ITEM RECORD:
+
+1. ITEM NAME
+
+2. UNIQUE / UP CLASSIFICATION
+
+3. INDIVIDUAL ITEM ARTWORK
+
+4. ITEM TYPE
+
+5. BASE STATS
+
+6. TRAIT STATS
+
+7. SPECIAL SPELL
+
+8. SPECIAL SPELL DESCRIPTION
+
+9. RANGE
+
+10. FLAVOR TEXT
+
+11. REQUIREMENTS
+
+12. OTHER APPROVED ITEM MODIFIERS
+
+13. LORE OR BOSS ORIGIN
+where appropriate
+
+The tooltip must not omit Trait Stats, Special Spell,
+or Flavor Text simply because the item has regular stats.
+
+If an existing Unique or UP item lacks one of these
+required fields, flag:
+
+INCOMPLETE_UNIQUE_ITEM_DATA
+
+Do not fabricate missing mechanics or lore.
+
+==================================================
+20. TOOLTIP INFORMATION HIERARCHY
+==================================================
+
+Use a clear order:
+
+ITEM NAME
+RARITY / CLASS
+ITEM ARTWORK
+BASE STATS
+TRAIT STATS
+SPECIAL SPELL
+RANGE
+REQUIREMENTS
+FLAVOR TEXT
+LORE / SOURCE
+
+Trait Stats should be visually distinguishable
+from ordinary modifiers.
+
+Special Spells should have their own section.
+
+Flavor Text should have a different typographic treatment
+from mechanical descriptions.
+
+Do not use color alone to communicate meaning.
+
+==================================================
+21. RANGE DISPLAY
+==================================================
+
+Display the item's actual mechanical range.
+
+Use the canonical gameplay units.
+
+If the game stores range in:
+
+- world units
+- tiles
+- cells
+- pixels
+- distance categories
+
+use the correct conversion.
+
+Do not display raw internal numbers without context.
+
+If a Special Spell has a different range from the weapon,
+show both separately.
+
+Example:
+
+Weapon Range:
+X
+
+Special Spell Range:
+Y
+
+Do not invent X or Y.
+
+==================================================
+22. TRAIT STATS
+==================================================
+
+Trait Stats must come from the canonical item system.
+
+Do not confuse:
+
+- ordinary base stats
+- affixes
+- passive traits
+- set bonuses
+- Special Spell effects
+
+For each Trait Stat display:
+
+- trait name
+- actual value
+- trigger or condition
+- stacking behavior where relevant
+- duration where relevant
+- gameplay effect
+
+Preserve existing Drop Skill and Trait Skill interactions.
+
+Do not rewrite item mechanics while redesigning tooltips.
+
+==================================================
+23. SPECIAL SPELL DISPLAY
+==================================================
+
+Every Unique or UP item with a Special Spell must display:
+
+- spell name
+- spell description
+- activation method
+- damage or effect where defined
+- range
+- cooldown where defined
+- duration where defined
+- resource cost where defined
+- status effects where defined
+
+Do not invent missing numerical values.
+
+Use the current item authority.
+
+The Special Spell should have a recognizable visual
+relationship to the item's appearance.
+
+==================================================
+24. FLAVOR TEXT
+==================================================
+
+Flavor Text should reinforce:
+
+- item history
+- boss ownership
+- mythology
+- humor
+- hidden meaning
+- world lore
+- discovery
+
+Do not confuse Flavor Text with mechanical description.
+
+Preserve approved existing Flavor Text.
+
+Do not replace original lore with generic fantasy writing.
+
+Do not copy third-party item descriptions.
+
+==================================================
+25. ITEM COMPARISON
+==================================================
+
+When comparing two items, show:
+
+CURRENTLY EQUIPPED
+
+versus
+
+SELECTED ITEM
+
+Compare:
+
+- base stats
+- damage/defense
+- range
+- attack speed
+- Trait Stats
+- Special Spells
+- requirements
+- relevant modifiers
+
+Do not reduce Unique and UP comparisons to
+a single green/red damage number.
+
+A mechanically unusual item may be valuable because
+of its special effect rather than raw damage.
+
+==================================================
+26. STASH AND BACKPACK CONSISTENCY
+==================================================
+
+The same item must show the same:
+
+- name
+- visual identity
+- rarity
+- stats
+- Trait Stats
+- Special Spell
+- Flavor Text
+
+in:
+
+- Item Forge
+- backpack
+- stash
+- equipment screen
+- item comparison
+- world drop inspection
+
+Do not maintain separate manually copied item definitions
+for each interface.
+
+Use one canonical item ID and shared item data.
+
+==================================================
+27. PERFORMANCE REQUIREMENTS
+==================================================
+
+Target sustained 60 FPS on integrated graphics.
+
+Do not render full animated weapon geometry for every
+inventory slot each frame.
+
+Use:
+
+- cached item icons
+- precompiled ASCII atlases
+- lazy tooltip loading
+- shared item manifests
+- bounded aura animation
+- selective UI updates
+- dirty-state rendering
+
+Do not rebuild the entire stash DOM every animation frame.
+
+Do not load every full-resolution item animation into
+memory when opening the backpack.
+
+Do not use Firebase or SQL for per-frame inventory rendering.
+
+==================================================
+28. UNIQUE ITEM VISUAL DIFFERENTIATION TEST
+==================================================
+
+Create a blind visual review.
+
+Hide:
+
+- item names
+- rarity labels
+- stats
+- tooltips
+
+Show only the item artwork.
+
+The creator must be able to distinguish important
+Unique and UP items by appearance.
+
+Measure:
+
+- silhouette similarity
+- material similarity
+- color similarity
+- component similarity
+- ornament similarity
+- aura similarity
+
+Do not pass because the visual hashes differ.
+
+Minor pixel noise or recoloring does not establish
+meaningful visual individuality.
+
+==================================================
+29. ITEM ART QUALITY STANDARD
+==================================================
+
+Use the same production philosophy as the approved
+KIZUNA boss sprites.
+
+Every important item should have:
+
+- detailed physical construction
+- readable material grammar
+- distinctive silhouette
+- correct scale
+- transparent background
+- appropriate energy layers
+- stable animation
+- gameplay readability
+
+Avoid:
+
+- primitive programmer-art icons
+- generic geometric placeholders
+- identical weapons with different colors
+- excessive glow
+- black interiors
+- low-detail outlines
+- random glyph noise
+
+Do not force every item into one fixed grid size.
+
+==================================================
+30. PRESERVE EXISTING ITEMS
+==================================================
+
+Before generating replacements, audit all current items.
+
+Classify each:
+
+PASS_EXISTING_ART
+LOCAL_VISUAL_REPAIR
+MAJOR_VISUAL_REPAIR
+REBUILD_VISUAL
+MISSING_VISUAL
+BLOCKED_AUTHORITY
+
+Do not rebuild a good item merely because it is old.
+
+Do not overwrite creator-approved item art.
+
+Preserve item IDs and save compatibility.
+
+==================================================
+31. BUILD AN ITEM VISUAL COVERAGE MATRIX
+==================================================
+
+Create:
+
+pipeline/kizuna_item_visual_audit.json
+pipeline/kizuna_item_visual_audit.md
+
+Required matrix:
+
+| Item ID | Name | Class | Rarity | Unique/UP |
+  Visual Asset | Silhouette | Materials | Aura |
+  Trait Stats | Special Spell | Flavor Text |
+  Backpack | Stash | Forge | Status |
+
+Every Unique and UP item must appear.
+
+No item may be silently skipped.
+
+==================================================
+32. AUTOMATED TESTS
+==================================================
+
+Add tests for:
+
+- item manifest loading
+- item ID uniqueness
+- visual asset uniqueness
+- component compatibility
+- material rendering
+- aura ownership
+- forge preset selection
+- forge component modification
+- deterministic preset generation
+- item save/load
+- backpack icon
+- stash icon
+- tooltip hover
+- tooltip keyboard focus
+- tooltip controller selection
+- tooltip touch selection
+- Trait Stats display
+- Special Spell display
+- Flavor Text display
+- range display
+- item comparison
+- visual cache invalidation
+- inventory performance
+- save compatibility
+
+Add failure states:
+
+FAIL_UNIQUE_ITEMS_SHARE_GENERIC_ART
+FAIL_UP_ITEMS_SHARE_GENERIC_ART
+FAIL_ITEM_VISUAL_IDENTITY_MISSING
+FAIL_FORGE_PRESET_NOT_DISTINCT
+FAIL_FORGE_COMPONENT_CONTROL_IGNORED
+FAIL_AURA_REPLACES_WEAPON_BODY
+FAIL_BACKPACK_GENERIC_ICON
+FAIL_STASH_GENERIC_ICON
+FAIL_TOOLTIP_TRAIT_STATS_MISSING
+FAIL_TOOLTIP_SPECIAL_SPELL_MISSING
+FAIL_TOOLTIP_FLAVOR_TEXT_MISSING
+FAIL_TOOLTIP_RANGE_MISSING
+FAIL_ITEM_DATA_INCONSISTENT
+FAIL_INVENTORY_RENDER_PERFORMANCE
+
+==================================================
+33. PRODUCTION ORDER
+==================================================
+
+Do not generate every item simultaneously.
+
+Use:
+
+PHASE 1 — CODEBASE AUDIT
+
+- inspect existing Item Forge
+- inspect item database
+- inspect backpack/stash
+- identify duplicate art
+- identify missing tooltip fields
+
+PHASE 2 — FORGE CAPABILITY UPGRADE
+
+- add component presets
+- add material controls
+- add aura controls
+- add compatible customization
+- improve preview
+
+PHASE 3 — CALIBRATION ITEMS
+
+Select representative items:
+
+- one ordinary weapon
+- one Unique weapon
+- one UP item
+- one boss-owned relic
+- one aura-heavy magical item
+
+Make these five visually distinct.
+
+PHASE 4 — INVENTORY INTEGRATION
+
+- backpack
+- stash
+- tooltips
+- comparison
+- save/load
+
+PHASE 5 — UNIQUE ITEM ROLLOUT
+
+- individualize Unique items
+- individualize UP items
+- preserve mechanics
+- creator review in batches
+
+PHASE 6 — COMPLETE ITEM COVERAGE
+
+- remaining equipment
+- accessories
+- secret items
+- other supported categories
+
+Do not proceed to broad item generation until
+the calibration items pass creator cold testing.
+
+==================================================
+34. FIRST REQUIRED RESPONSE
+==================================================
+
+Before changing production code, return:
+
+1. existing Item Forge architecture
+2. existing item database structure
+3. existing Unique and UP item definitions
+4. existing Trait Stats schema
+5. existing Special Spell schema
+6. existing Flavor Text schema
+7. current item visual duplication report
+8. current backpack rendering logic
+9. current stash rendering logic
+10. current tooltip implementation
+11. missing forge presets
+12. proposed component system
+13. proposed material library
+14. proposed aura library
+15. proposed UI improvements
+16. item visual differentiation strategy
+17. inventory performance risks
+18. save compatibility risks
+19. five calibration items
+20. exact files proposed for modification
+21. exact files to preserve
+22. validation plan
+23. rollback plan
+
+Do not implement until this audit is complete.
+
+==================================================
+35. FINAL OPERATING RULE
+==================================================
+
+KIZUNA ITEMS MUST BE AS INDIVIDUAL AS KIZUNA BOSSES.
+
+DIFFERENT NAMES AND STATS ARE NOT ENOUGH.
+
+EVERY IMPORTANT UNIQUE AND UP ITEM MUST HAVE ITS OWN
+RECOGNIZABLE PHYSICAL DESIGN.
+
+THE ITEM FORGE MUST SUPPORT MEANINGFUL CONTROL OVER
+WEAPON TYPE, BLADE, HANDLE, GUARD, MATERIALS,
+ORNAMENTS, AURAS, AND VISUAL DETAILS.
+
+THE BACKPACK AND STASH MUST DISPLAY ACTUAL ITEM ART.
+
+ITEM INSPECTION MUST SHOW:
+
+BASE STATS
+TRAIT STATS
+SPECIAL SPELL
+RANGE
+FLAVOR TEXT
+
+PRESERVE GAMEPLAY MECHANICS AND SAVE COMPATIBILITY.
+
+AVOID DUPLICATE SYSTEMS.
+
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+
+AUDIT FIRST.
+BUILD CALIBRATION ITEMS SECOND.
+COLD-TEST THIRD.
+ROLL OUT THE REMAINING ITEMS FOURTH.
+
+AWAITING CREATOR ITEM-FORGE AND INVENTORY REVIEW.

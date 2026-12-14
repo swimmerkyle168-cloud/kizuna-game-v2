@@ -1059,236 +1059,289 @@ export function applyHollowWardenPose3D(rig, atkId, fi) {
 }
 
 /* ============================================================================
- * 5. GARGANTUA — Colossal Warm Sandstone Boulder Golem + Subtle Ember Fissure
+ * 5. GARGANTUA — Colossal Sentient Swarm-Rock Golem (Coalescing Living Stones)
  * ============================================================================ */
 const GARG_MATS = {
-  sandstone: { baseHex: '#c8a484', shadowHex: '#4f3a2c', hiHex: '#f2dcc7', accentHex: '#7d5d46', bank: 'armor', detailPattern: 'filigree' },
-  sandLite:  { baseHex: '#dfc0a3', shadowHex: '#6c503d', hiHex: '#faeadc', bank: 'armor' },
-  cragDark:  { baseHex: '#5c4638', shadowHex: '#201712', hiHex: '#94745f', bank: 'armor' },
-  crevice:   { baseHex: '#1e1612', shadowHex: '#080605', hiHex: '#3f3027', bank: 'dark' },
+  sandstone: { baseHex: '#c89f78', shadowHex: '#4f3827', hiHex: '#f1dac2', accentHex: '#7d5b42', bank: 'armor', detailPattern: 'filigree' },
+  sandLite:  { baseHex: '#e3c7a8', shadowHex: '#72563f', hiHex: '#fbf0e2', bank: 'armor' },
+  ochreRock: { baseHex: '#b47849', shadowHex: '#4a2c17', hiHex: '#e2a978', bank: 'armor' },
+  basalt:    { baseHex: '#4c433e', shadowHex: '#181412', hiHex: '#84766d', bank: 'armor' },
+  mossQuartz:{ baseHex: '#687a63', shadowHex: '#253023', hiHex: '#a3b89d', bank: 'armor' },
+  crevice:   { baseHex: '#1b1411', shadowHex: '#070504', hiHex: '#3c2e26', bank: 'dark' },
   emberCrack:{ baseHex: '#f97316', shadowHex: '#9a3412', hiHex: '#fde047', bank: 'glow', emissive: true },
-  eyeGlint:  { baseHex: '#fbbf24', shadowHex: '#92400e', hiHex: '#fef3c7', bank: 'glow', emissive: true },
-  leather:   { baseHex: '#3c2c22', shadowHex: '#17100b', hiHex: '#69503f', bank: 'cloth', detailPattern: 'pleats' },
-  beltIron:  { baseHex: '#786557', shadowHex: '#2a221c', hiHex: '#c2aca0', bank: 'metal' }
+  magmaCore: { baseHex: '#fb923c', shadowHex: '#c2410c', hiHex: '#fef08a', bank: 'glow', emissive: true },
+  eyeGlint:  { baseHex: '#ff6b1a', shadowHex: '#991b1b', hiHex: '#fef08a', bank: 'glow', emissive: true },
+  leather:   { baseHex: '#3b2b21', shadowHex: '#150e0a', hiHex: '#6c5240', bank: 'cloth', detailPattern: 'pleats' },
+  beltIron:  { baseHex: '#8b735f', shadowHex: '#2e241d', hiHex: '#d4beb0', bank: 'metal' }
 };
+
+function addSentientRockCluster(parent, prefix, specs) {
+  for (let i = 0; i < specs.length; i++) {
+    const sp = specs[i];
+    const geo = sp.shape === 'oct'
+      ? new THREE.OctahedronGeometry(sp.r, 0)
+      : (sp.shape === 'ico' ? new THREE.IcosahedronGeometry(sp.r, 0) : new THREE.DodecahedronGeometry(sp.r, 0));
+    const rock = makePartMesh(geo, sp.mat, `${prefix}_${i}`);
+    rock.position.set(sp.pos[0], sp.pos[1], sp.pos[2]);
+    if (sp.scale) rock.scale.set(sp.scale[0], sp.scale[1], sp.scale[2]);
+    if (sp.rot) rock.rotation.set(sp.rot[0], sp.rot[1], sp.rot[2]);
+    parent.add(rock);
+  }
+}
 
 export function createGargantua3DRig() {
   const rig = createHumanoidSkeleton({
     pelvisY: 0.98, spineH: 0.20, chestH: 0.26, neckY: 0.14,
-    shoulderX: 0.46, shoulderY: 0.24, upperArmL: 0.44, forearmL: 0.44,
-    hipX: 0.21, thighL: 0.49, calfL: 0.47
+    shoulderX: 0.47, shoulderY: 0.24, upperArmL: 0.44, forearmL: 0.44,
+    hipX: 0.22, thighL: 0.49, calfL: 0.47
   });
   const { bones, addSocket } = rig;
 
-  // 1. Solid Pelvis Core + Studded Quarry Belt & Shredded Leather Loincloth
-  const pelvisRock = makePartMesh(new THREE.DodecahedronGeometry(0.28, 0), GARG_MATS.cragDark, 'GARG_PELVIS_ROCK');
-  pelvisRock.scale.set(1.16, 0.92, 0.90);
-  pelvisRock.position.set(0, 0.06, 0);
-  bones.pelvis.add(pelvisRock);
+  // 1. Coalesced Stone Pelvis + Quarry Rune-Belt & Tethered Stone Plates
+  const pelvisCore = makePartMesh(new THREE.DodecahedronGeometry(0.26, 0), GARG_MATS.crevice, 'GARG_PELVIS_CORE');
+  pelvisCore.scale.set(1.18, 0.90, 0.90);
+  pelvisCore.position.set(0, 0.06, 0);
+  bones.pelvis.add(pelvisCore);
+  addSentientRockCluster(bones.pelvis, 'GARG_PELV_CHUNK', [
+    { r: 0.14, mat: GARG_MATS.sandstone, pos: [-0.18, 0.08, 0.12], scale: [1.1, 0.85, 0.9], rot: [0.3, 0.5, 0.2] },
+    { r: 0.14, mat: GARG_MATS.ochreRock, pos: [0.18, 0.07, 0.12], scale: [1.1, 0.85, 0.9], rot: [-0.2, -0.4, 0.3] },
+    { r: 0.13, mat: GARG_MATS.basalt,    pos: [0.0, 0.05, -0.18], scale: [1.3, 0.9, 0.85], rot: [0.4, 0.2, 0.1] },
+    { r: 0.085, mat: GARG_MATS.sandLite, pos: [-0.25, 0.02, -0.04], shape: 'oct', rot: [0.5, 0.3, -0.4] },
+    { r: 0.085, mat: GARG_MATS.sandLite, pos: [0.25, 0.02, -0.04], shape: 'oct', rot: [-0.4, 0.2, 0.5] }
+  ]);
 
-  const beltBand = makePartMesh(new THREE.CylinderGeometry(0.295, 0.315, 0.11, 10), GARG_MATS.leather, 'GARG_STUD_BELT');
+  const beltBand = makePartMesh(new THREE.CylinderGeometry(0.29, 0.31, 0.10, 10), GARG_MATS.leather, 'GARG_STUD_BELT');
   beltBand.scale.set(1.12, 1.0, 0.86);
   beltBand.position.set(0, 0.10, 0.01);
   bones.pelvis.add(beltBand);
-
-  const buckle = makePartMesh(new THREE.BoxGeometry(0.14, 0.125, 0.07), GARG_MATS.beltIron, 'GARG_BELT_BUCKLE');
+  const buckle = makePartMesh(new THREE.OctahedronGeometry(0.085, 0), GARG_MATS.emberCrack, 'GARG_BELT_RUNE_CORE', { forceGlyph: '#' });
+  buckle.scale.set(1.1, 0.95, 0.55);
   buckle.position.set(0, 0.10, 0.265);
   bones.pelvis.add(buckle);
-  for (let s = -2; s <= 2; s++) {
-    if (s === 0) continue;
-    const stud = makePartMesh(new THREE.SphereGeometry(0.022, 6, 5), GARG_MATS.beltIron, `GARG_BELT_STUD_${s + 2}`);
-    stud.position.set(s * 0.095, 0.10, 0.255 - Math.abs(s) * 0.025);
-    bones.pelvis.add(stud);
-  }
 
   const loinFront = makePartMesh(
-    createCurvedPanelGeo((v) => 0.34 * (1 - v * 0.38), (v) => 0.22 - v * 0.02, () => 0, 0.46, 5, 3, 0.045),
+    createCurvedPanelGeo((v) => 0.32 * (1 - v * 0.42), (v) => 0.22 - v * 0.02, () => 0, 0.44, 5, 3, 0.042),
     GARG_MATS.leather, 'GARG_LOINCLOTH_FRONT'
   );
   loinFront.position.set(0, 0.06, 0.02);
   bones.pelvis.add(loinFront);
   const loinBack = makePartMesh(
-    createCurvedPanelGeo((v) => 0.36 * (1 - v * 0.34), (v) => -0.20 - v * 0.02, () => 0, 0.44, 5, 3, 0.045),
+    createCurvedPanelGeo((v) => 0.34 * (1 - v * 0.36), (v) => -0.20 - v * 0.02, () => 0, 0.42, 5, 3, 0.042),
     GARG_MATS.leather, 'GARG_LOINCLOTH_BACK'
   );
   loinBack.position.set(0, 0.06, -0.02);
   bones.pelvis.add(loinBack);
 
-  // 2. Continuous Craggy Abdomen on bones.spine bridging Pelvis <-> Chest with ZERO gap
-  const spineCore = makePartMesh(new THREE.DodecahedronGeometry(0.30, 0), GARG_MATS.crevice, 'GARG_SPINE_MORTAR');
-  spineCore.scale.set(1.08, 1.06, 0.88);
-  spineCore.position.set(0, 0.04, 0);
+  // 2. Magnetic Core Spine + Interlocking Small Sentient Abdomen Stones
+  const spineCore = makePartMesh(new THREE.DodecahedronGeometry(0.26, 0), GARG_MATS.crevice, 'GARG_SPINE_MORTAR');
+  spineCore.scale.set(1.06, 1.08, 0.86);
+  spineCore.position.set(0, 0.05, 0);
   bones.spine.add(spineCore);
+  const spineGlow = makePartMesh(new THREE.CylinderGeometry(0.11, 0.09, 0.26, 7), GARG_MATS.emberCrack, 'GARG_SPINE_MAGMA', { forceGlyph: '~' });
+  spineGlow.position.set(0, 0.06, 0.10);
+  bones.spine.add(spineGlow);
+  addSentientRockCluster(bones.spine, 'GARG_AB_STONE', [
+    { r: 0.135, mat: GARG_MATS.sandstone, pos: [-0.14, 0.08, 0.16], scale: [1.05, 0.85, 0.8], rot: [0.2, 0.3, 0.2] },
+    { r: 0.135, mat: GARG_MATS.sandLite,  pos: [0.14, 0.09, 0.16], scale: [1.05, 0.85, 0.8], rot: [-0.2, -0.3, 0.1] },
+    { r: 0.125, mat: GARG_MATS.ochreRock, pos: [0.0, -0.02, 0.18], scale: [1.2, 0.78, 0.72], rot: [0.3, 0.1, -0.2] },
+    { r: 0.145, mat: GARG_MATS.basalt,    pos: [-0.24, 0.06, 0.02], scale: [0.95, 1.18, 0.92], rot: [0.4, 0.5, 0.2] },
+    { r: 0.145, mat: GARG_MATS.basalt,    pos: [0.24, 0.06, 0.02], scale: [0.95, 1.18, 0.92], rot: [-0.4, -0.5, -0.2] },
+    { r: 0.135, mat: GARG_MATS.mossQuartz,pos: [-0.12, 0.07, -0.17], scale: [1.1, 0.95, 0.8], rot: [0.2, -0.3, 0.4] },
+    { r: 0.135, mat: GARG_MATS.sandstone, pos: [0.12, 0.07, -0.17], scale: [1.1, 0.95, 0.8], rot: [-0.3, 0.3, -0.2] }
+  ]);
 
-  const abBlock = makePartMesh(new THREE.DodecahedronGeometry(0.27, 0), GARG_MATS.sandstone, 'GARG_SPINE_ABDOMEN');
-  abBlock.scale.set(1.04, 1.02, 0.84);
-  abBlock.position.set(0, 0.06, 0.06);
-  bones.spine.add(abBlock);
-
-  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const ob = makePartMesh(new THREE.DodecahedronGeometry(0.17, 0), GARG_MATS.cragDark, `GARG_OBLIQUE_${side}`);
-    ob.scale.set(1.05, 1.24, 0.92);
-    ob.position.set(sgn * 0.22, 0.06, 0.04);
-    bones.spine.add(ob);
-  }
-
-  // 3. Massive Stacked Sandstone Chest + Parted Pecs + Subtle Recessed Ember Chest Fissure
-  const chestCore = makePartMesh(new THREE.DodecahedronGeometry(0.40, 0), GARG_MATS.crevice, 'GARG_CHEST_MORTAR');
-  chestCore.scale.set(1.24, 0.98, 0.94);
-  chestCore.position.set(0, 0.10, 0);
+  // 3. Colossal Assembled Chest — Glowing Tectonic Core Surrounded by 20+ Distinct Clustered Rock Formations & Orbiting Pebbles
+  const chestCore = makePartMesh(new THREE.DodecahedronGeometry(0.35, 0), GARG_MATS.crevice, 'GARG_CHEST_MORTAR');
+  chestCore.scale.set(1.22, 0.98, 0.90);
+  chestCore.position.set(0, 0.12, 0);
   bones.chest.add(chestCore);
 
-  const chestMain = makePartMesh(new THREE.DodecahedronGeometry(0.38, 0), GARG_MATS.sandstone, 'GARG_CHEST_BOULDER');
-  chestMain.scale.set(1.18, 0.92, 0.90);
-  chestMain.position.set(0, 0.14, 0.02);
-  bones.chest.add(chestMain);
-
-  // Twin chiseled pectoral slabs framing a recessed jagged quarry fissure with subtle glowing ember crack
-  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const pec = makePartMesh(new THREE.DodecahedronGeometry(0.23, 0), GARG_MATS.sandLite, `GARG_PEC_${side}`);
-    pec.scale.set(1.02, 0.88, 0.72);
-    pec.position.set(sgn * 0.21, 0.17, 0.22);
-    pec.rotation.y = sgn * 0.18;
-    bones.chest.add(pec);
-
-    const trap = makePartMesh(new THREE.DodecahedronGeometry(0.22, 0), GARG_MATS.cragDark, `GARG_TRAP_${side}`);
-    trap.scale.set(1.14, 0.74, 0.96);
-    trap.position.set(sgn * 0.27, 0.31, -0.02);
-    bones.chest.add(trap);
-  }
-
-  const fissureWell = makePartMesh(new THREE.BoxGeometry(0.085, 0.22, 0.09), GARG_MATS.crevice, 'GARG_CHEST_FISSURE_WELL');
-  fissureWell.position.set(0, 0.15, 0.27);
-  bones.chest.add(fissureWell);
+  // Inner molten tectonic nexus glowing through the gaps between gathering stones
+  const coreHeart = makePartMesh(new THREE.OctahedronGeometry(0.18, 0), GARG_MATS.magmaCore, 'GARG_TECTONIC_HEART', { forceGlyph: '#' });
+  coreHeart.scale.set(1.05, 1.25, 0.85);
+  coreHeart.position.set(0, 0.14, 0.19);
+  bones.chest.add(coreHeart);
   const fissureVein = makePartMesh(
-    createExtrudedGeo([[-0.018, -0.095], [0.022, -0.02], [-0.014, 0.04], [0.020, 0.10], [-0.024, 0.03], [0.008, -0.03]], 0.04, 0.003),
+    createExtrudedGeo([[-0.022, -0.13], [0.028, -0.04], [-0.018, 0.03], [0.026, 0.13], [-0.028, 0.05], [0.014, -0.05]], 0.045, 0.004),
     GARG_MATS.emberCrack, 'GARG_CHEST_FISSURE_EMBER', { forceGlyph: '~' }
   );
-  fissureVein.position.set(0, 0.15, 0.305);
+  fissureVein.position.set(0, 0.15, 0.285);
   bones.chest.add(fissureVein);
 
-  // Dorsal spine & stacked back quarry rocks
-  const backCrag = makePartMesh(new THREE.DodecahedronGeometry(0.28, 0), GARG_MATS.cragDark, 'GARG_BACK_CRAG');
-  backCrag.scale.set(1.12, 1.06, 0.82);
-  backCrag.position.set(0, 0.18, -0.22);
-  bones.chest.add(backCrag);
+  // Assembled pectoral, rib, clavicle, and dorsal stone mosaic (each chunk distinctly angled & shaded!)
+  addSentientRockCluster(bones.chest, 'GARG_CHEST_CLUSTER', [
+    { r: 0.175, mat: GARG_MATS.sandstone, pos: [-0.22, 0.19, 0.22], scale: [1.10, 0.84, 0.78], rot: [0.18, -0.26, 0.14] },
+    { r: 0.175, mat: GARG_MATS.sandLite,  pos: [0.22, 0.19, 0.22],  scale: [1.10, 0.84, 0.78], rot: [0.14, 0.26, -0.18] },
+    { r: 0.135, mat: GARG_MATS.ochreRock, pos: [-0.14, 0.04, 0.24], scale: [1.15, 0.72, 0.75], rot: [-0.22, -0.18, 0.32] },
+    { r: 0.135, mat: GARG_MATS.ochreRock, pos: [0.14, 0.04, 0.24],  scale: [1.15, 0.72, 0.75], rot: [-0.22, 0.18, -0.32] },
+    { r: 0.145, mat: GARG_MATS.basalt,    pos: [-0.30, 0.08, 0.12], scale: [0.95, 1.05, 0.88], rot: [0.35, -0.4, 0.2] },
+    { r: 0.145, mat: GARG_MATS.basalt,    pos: [0.30, 0.08, 0.12],  scale: [0.95, 1.05, 0.88], rot: [0.35, 0.4, -0.2] },
+    { r: 0.155, mat: GARG_MATS.sandLite,  pos: [-0.24, 0.32, 0.06], scale: [1.12, 0.74, 0.92], rot: [0.12, -0.22, 0.38] },
+    { r: 0.155, mat: GARG_MATS.sandstone, pos: [0.24, 0.32, 0.06],  scale: [1.12, 0.74, 0.92], rot: [0.12, 0.22, -0.38] },
+    { r: 0.13,  mat: GARG_MATS.mossQuartz,pos: [-0.34, 0.26, -0.10],shape: 'ico', scale: [1.05, 0.88, 0.95], rot: [0.4, -0.3, 0.5] },
+    { r: 0.13,  mat: GARG_MATS.mossQuartz,pos: [0.34, 0.26, -0.10], shape: 'ico', scale: [1.05, 0.88, 0.95], rot: [0.4, 0.3, -0.5] },
+    { r: 0.19,  mat: GARG_MATS.basalt,    pos: [0.0, 0.22, -0.22],  scale: [1.18, 1.02, 0.84], rot: [0.2, 0.1, 0.3] },
+    { r: 0.14,  mat: GARG_MATS.sandstone, pos: [-0.18, 0.14, -0.22],scale: [1.0, 1.08, 0.82], rot: [-0.3, 0.4, 0.2] },
+    { r: 0.14,  mat: GARG_MATS.ochreRock, pos: [0.18, 0.14, -0.22], scale: [1.0, 1.08, 0.82], rot: [0.3, -0.4, -0.2] },
+    // Floating/orbiting sentient rock splinters magnetically gathering around shoulders & back!
+    { r: 0.056, mat: GARG_MATS.sandLite,  pos: [-0.56, 0.44, 0.12], shape: 'oct', rot: [0.6, 0.4, 0.2] },
+    { r: 0.052, mat: GARG_MATS.ochreRock, pos: [0.58, 0.42, 0.10],  shape: 'oct', rot: [-0.5, 0.3, 0.6] },
+    { r: 0.048, mat: GARG_MATS.mossQuartz,pos: [-0.46, 0.48, -0.18],shape: 'ico', rot: [0.2, 0.8, 0.3] },
+    { r: 0.048, mat: GARG_MATS.sandstone, pos: [0.46, 0.49, -0.16], shape: 'ico', rot: [0.7, -0.2, 0.4] },
+    { r: 0.044, mat: GARG_MATS.emberCrack,pos: [0.0, 0.38, -0.24],  shape: 'oct', rot: [0.3, 0.3, 0.3] }
+  ]);
 
-  // Towering multi-rock boulder shoulder pauldrons (routed to 'shoulders' slot in Forge)
+  // Multi-rock clustered boulder shoulder pauldrons with floating magnetic pebbles
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const shMortar = makePartMesh(new THREE.DodecahedronGeometry(0.21, 0), GARG_MATS.crevice, `GARG_PAULDRON_JOINT_${side}`);
-    shMortar.position.set(sgn * 0.42, 0.23, 0);
-    bones.chest.add(shMortar);
-
-    const pauldronMain = makePartMesh(new THREE.DodecahedronGeometry(0.25, 0), GARG_MATS.sandstone, `GARG_PAULDRON_BOULDER_${side}`);
-    pauldronMain.scale.set(1.12, 0.96, 1.04);
-    pauldronMain.position.set(sgn * 0.48, 0.24, 0.01);
-    pauldronMain.rotation.z = -sgn * 0.18;
-    bones.chest.add(pauldronMain);
-
-    const pauldronCap = makePartMesh(new THREE.DodecahedronGeometry(0.16, 0), GARG_MATS.sandLite, `GARG_PAULDRON_CAP_${side}`);
-    pauldronCap.scale.set(1.08, 0.72, 0.96);
-    pauldronCap.position.set(sgn * 0.46, 0.36, 0.02);
-    bones.chest.add(pauldronCap);
+    const shCore = makePartMesh(new THREE.DodecahedronGeometry(0.18, 0), GARG_MATS.crevice, `GARG_PAULDRON_JOINT_${side}`);
+    shCore.position.set(sgn * 0.43, 0.23, 0);
+    bones.chest.add(shCore);
+    const shGlow = makePartMesh(new THREE.OctahedronGeometry(0.075, 0), GARG_MATS.emberCrack, `GARG_PAULDRON_RUNE_${side}`, { forceGlyph: '*' });
+    shGlow.position.set(sgn * 0.45, 0.25, 0.14);
+    bones.chest.add(shGlow);
+    addSentientRockCluster(bones.chest, `GARG_PAULDRON_ROCKS_${side}`, [
+      { r: 0.155, mat: GARG_MATS.sandstone, pos: [sgn * 0.49, 0.24, 0.04], scale: [1.15, 0.92, 1.02], rot: [0.2, sgn * 0.3, -sgn * 0.22] },
+      { r: 0.125, mat: GARG_MATS.sandLite,  pos: [sgn * 0.45, 0.36, 0.02], scale: [1.10, 0.72, 0.94], rot: [0.3, -sgn * 0.2, -sgn * 0.35] },
+      { r: 0.115, mat: GARG_MATS.ochreRock, pos: [sgn * 0.56, 0.18, -0.06],shape: 'ico', scale: [0.95, 0.88, 1.05], rot: [-0.3, sgn * 0.5, 0.2] },
+      { r: 0.095, mat: GARG_MATS.basalt,    pos: [sgn * 0.38, 0.39, -0.10],shape: 'oct', scale: [1.0, 0.9, 1.1], rot: [0.5, 0.2, sgn * 0.4] },
+      { r: 0.055, mat: GARG_MATS.sandLite,  pos: [sgn * 0.64, 0.33, 0.08], shape: 'oct', rot: [0.4, 0.7, 0.2] }
+    ]);
   }
 
-  // 4. Sunken Craggy Head nestled deeply between boulder traps
-  const headCrag = makePartMesh(new THREE.DodecahedronGeometry(0.185, 0), GARG_MATS.cragDark, 'GARG_SUNKEN_HEAD');
-  headCrag.scale.set(1.06, 0.90, 0.98);
-  headCrag.position.set(0, 0.04, 0.08);
-  bones.head.add(headCrag);
+  // 4. Fierce Monolithic Fractured Stone Head (ZERO Smiley Face — Angular Stone Mask & Sharp Slit Visor!)
+  const headCore = makePartMesh(new THREE.DodecahedronGeometry(0.155, 0), GARG_MATS.crevice, 'GARG_HEAD_CORE');
+  headCore.scale.set(1.04, 1.06, 0.96);
+  headCore.position.set(0, 0.07, 0.06);
+  bones.head.add(headCore);
 
-  const brow = makePartMesh(new THREE.BoxGeometry(0.23, 0.072, 0.15), GARG_MATS.sandLite, 'GARG_BROW_RIDGE');
-  brow.position.set(0, 0.10, 0.15);
-  bones.head.add(brow);
-  const crownCrag = makePartMesh(new THREE.DodecahedronGeometry(0.145, 0), GARG_MATS.sandstone, 'GARG_HEAD_CREST');
-  crownCrag.scale.set(1.05, 0.65, 0.95);
-  crownCrag.position.set(0, 0.16, 0.07);
-  bones.head.add(crownCrag);
+  // Glowing narrow inner visor core recessed deeply beneath heavy angular rock brow
+  const visorBar = makePartMesh(new THREE.BoxGeometry(0.145, 0.026, 0.06), GARG_MATS.crevice, 'GARG_VISOR_SLIT');
+  visorBar.position.set(0, 0.075, 0.155);
+  bones.head.add(visorBar);
 
-  const eyeHollow = makePartMesh(new THREE.BoxGeometry(0.165, 0.056, 0.08), GARG_MATS.crevice, 'GARG_EYE_CREVICE');
-  eyeHollow.position.set(0, 0.04, 0.16);
-  bones.head.add(eyeHollow);
-  const jawSlab = makePartMesh(new THREE.BoxGeometry(0.17, 0.068, 0.13), GARG_MATS.sandstone, 'GARG_JAW_SLAB');
-  jawSlab.position.set(0, -0.025, 0.135);
-  bones.head.add(jawSlab);
+  // Heavy V-angled jagged brow keystone + craggy crown shards (fierce scowling silhouette, NO mouth!)
+  const browKeystone = makePartMesh(new THREE.OctahedronGeometry(0.095, 0), GARG_MATS.sandLite, 'GARG_BROW_KEYSTONE');
+  browKeystone.scale.set(1.45, 0.62, 1.05);
+  browKeystone.position.set(0, 0.145, 0.135);
+  browKeystone.rotation.x = 0.22;
+  bones.head.add(browKeystone);
 
+  addSentientRockCluster(bones.head, 'GARG_HEAD_SHARD', [
+    // Swept angular brow wings slanting inward for fierce golem gaze
+    { r: 0.092, mat: GARG_MATS.sandstone, pos: [-0.095, 0.13, 0.125], scale: [1.22, 0.56, 0.92], rot: [0.15, -0.22, -0.34] },
+    { r: 0.092, mat: GARG_MATS.sandstone, pos: [0.095, 0.13, 0.125],  scale: [1.22, 0.56, 0.92], rot: [0.15, 0.22, 0.34] },
+    // Crown monolith spires & floating pebble halo
+    { r: 0.088, mat: GARG_MATS.ochreRock, pos: [0.0, 0.225, 0.04],    shape: 'oct', scale: [0.95, 1.25, 0.85], rot: [0.12, 0.4, 0.0] },
+    { r: 0.076, mat: GARG_MATS.basalt,    pos: [-0.105, 0.195, 0.02], shape: 'ico', scale: [0.9, 1.1, 0.95], rot: [0.2, -0.3, 0.35] },
+    { r: 0.076, mat: GARG_MATS.basalt,    pos: [0.105, 0.195, 0.02],  shape: 'ico', scale: [0.9, 1.1, 0.95], rot: [0.2, 0.3, -0.35] },
+    // Interlocking vertical cheek & angular chin crags (NO horizontal mouth line!)
+    { r: 0.095, mat: GARG_MATS.basalt,    pos: [-0.115, 0.045, 0.10], scale: [0.82, 1.18, 0.95], rot: [0.1, -0.3, 0.15] },
+    { r: 0.095, mat: GARG_MATS.basalt,    pos: [0.115, 0.045, 0.10],  scale: [0.82, 1.18, 0.95], rot: [0.1, 0.3, -0.15] },
+    { r: 0.085, mat: GARG_MATS.sandstone, pos: [0.0, -0.015, 0.125],  shape: 'oct', scale: [0.92, 1.12, 0.88], rot: [0.28, 0.0, 0.0] },
+    { r: 0.070, mat: GARG_MATS.ochreRock, pos: [-0.065, -0.005, 0.12],shape: 'oct', scale: [0.85, 0.95, 0.85], rot: [0.2, -0.3, -0.2] },
+    { r: 0.070, mat: GARG_MATS.ochreRock, pos: [0.065, -0.005, 0.12], shape: 'oct', scale: [0.85, 0.95, 0.85], rot: [0.2, 0.3, 0.2] },
+    // Back cranium cluster + tiny orbiting sentient crown pebbles
+    { r: 0.12,  mat: GARG_MATS.basalt,    pos: [0.0, 0.10, -0.09],    scale: [1.15, 1.05, 0.9], rot: [0.3, 0.2, 0.1] },
+    { r: 0.036, mat: GARG_MATS.sandLite,  pos: [-0.19, 0.24, 0.02],   shape: 'oct', rot: [0.5, 0.6, 0.1] },
+    { r: 0.034, mat: GARG_MATS.sandLite,  pos: [0.19, 0.23, 0.04],    shape: 'oct', rot: [-0.4, 0.3, 0.7] }
+  ]);
+
+  // Fierce slanted angular ember eye-slits (narrow angled blades, NEVER round smiley dots!)
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const eye = makePartMesh(new THREE.SphereGeometry(0.023, 6, 5), GARG_MATS.eyeGlint, `GARG_EYE_${side}`, { forceGlyph: '@' });
-    eye.scale.set(1.25, 0.78, 0.70);
-    eye.position.set(sgn * 0.052, 0.042, 0.198);
-    bones.head.add(eye);
+    const eyeSlit = makePartMesh(new THREE.BoxGeometry(0.056, 0.017, 0.04), GARG_MATS.eyeGlint, `GARG_EYE_SLIT_${side}`, { forceGlyph: '=' });
+    eyeSlit.position.set(sgn * 0.054, 0.076, 0.184);
+    eyeSlit.rotation.z = sgn * 0.26; // angled sharply inward like a fierce brow glare
+    bones.head.add(eyeSlit);
   }
 
-  // 5. Enormous Multi-Boulder Arms, Forearms & Heavy Fists
+  // 5. Coalesced Swarm-Boulder Arms, Fists & Pillar Legs (Interlocking Multi-Stone Formations + Floating Pebbles!)
   for (const [sgn, side, uArm, fArm, hand, thigh, calf, foot] of [
     [-1, 'R', bones.upper_arm_R, bones.forearm_R, bones.hand_R, bones.thigh_R, bones.calf_R, bones.foot_R],
     [1,  'L', bones.upper_arm_L, bones.forearm_L, bones.hand_L, bones.thigh_L, bones.calf_L, bones.foot_L]
   ]) {
-    const bicep = makePartMesh(new THREE.DodecahedronGeometry(0.185, 0), GARG_MATS.cragDark, `GARG_BICEP_${side}`);
-    bicep.scale.set(0.98, 1.38, 0.98);
-    bicep.position.set(0, -0.20, 0);
-    uArm.add(bicep);
-    const elbowJoint = makePartMesh(new THREE.DodecahedronGeometry(0.145, 0), GARG_MATS.crevice, `GARG_ELBOW_JOINT_${side}`);
-    elbowJoint.position.set(0, -0.40, 0);
-    uArm.add(elbowJoint);
+    // Upper arm rock stack + inner magma tether
+    const armCore = makePartMesh(new THREE.CylinderGeometry(0.07, 0.06, 0.36, 6), GARG_MATS.crevice, `GARG_ARM_CORE_${side}`);
+    armCore.position.set(0, -0.20, 0);
+    uArm.add(armCore);
+    addSentientRockCluster(uArm, `GARG_BICEP_CLUSTER_${side}`, [
+      { r: 0.135, mat: GARG_MATS.basalt,    pos: [0, -0.13, 0.02],    scale: [1.05, 1.15, 0.98], rot: [0.2, sgn * 0.3, 0.1] },
+      { r: 0.125, mat: GARG_MATS.sandstone, pos: [sgn * 0.05, -0.26, 0.03], scale: [1.0, 1.12, 0.95], rot: [-0.2, 0.4, sgn * 0.2] },
+      { r: 0.095, mat: GARG_MATS.ochreRock, pos: [-sgn * 0.05, -0.22, -0.05], shape: 'ico', rot: [0.4, 0.2, -0.3] },
+      { r: 0.048, mat: GARG_MATS.sandLite,  pos: [sgn * 0.17, -0.18, 0.06], shape: 'oct', rot: [0.6, 0.4, 0.2] }
+    ]);
+    const elbowCore = makePartMesh(new THREE.OctahedronGeometry(0.085, 0), GARG_MATS.emberCrack, `GARG_ELBOW_CORE_${side}`, { forceGlyph: '~' });
+    elbowCore.position.set(0, -0.40, 0);
+    uArm.add(elbowCore);
 
-    const forearm = makePartMesh(new THREE.DodecahedronGeometry(0.205, 0), GARG_MATS.sandstone, `GARG_FOREARM_${side}`);
-    forearm.scale.set(1.04, 1.40, 1.04);
-    forearm.position.set(0, -0.22, 0.02);
-    fArm.add(forearm);
-    const bracerPlate = makePartMesh(new THREE.DodecahedronGeometry(0.155, 0), GARG_MATS.sandLite, `GARG_FOREARM_CAP_${side}`);
-    bracerPlate.scale.set(0.95, 1.15, 0.72);
-    bracerPlate.position.set(sgn * 0.08, -0.24, 0.08);
-    fArm.add(bracerPlate);
+    // Massive clustered stone forearm + orbiting shards
+    const fCore = makePartMesh(new THREE.CylinderGeometry(0.09, 0.10, 0.38, 6), GARG_MATS.crevice, `GARG_FOREARM_CORE_${side}`);
+    fCore.position.set(0, -0.22, 0);
+    fArm.add(fCore);
+    addSentientRockCluster(fArm, `GARG_FOREARM_CLUSTER_${side}`, [
+      { r: 0.155, mat: GARG_MATS.sandstone, pos: [0, -0.14, 0.03],    scale: [1.08, 1.12, 1.05], rot: [0.3, sgn * 0.2, 0.2] },
+      { r: 0.165, mat: GARG_MATS.sandLite,  pos: [sgn * 0.04, -0.30, 0.05], scale: [1.10, 1.14, 1.04], rot: [-0.2, -sgn * 0.3, 0.1] },
+      { r: 0.115, mat: GARG_MATS.mossQuartz,pos: [sgn * 0.12, -0.22, -0.04], shape: 'ico', rot: [0.4, 0.5, -0.2] },
+      { r: 0.11,  mat: GARG_MATS.ochreRock, pos: [-sgn * 0.08, -0.26, 0.08], shape: 'oct', rot: [0.1, -0.4, 0.5] },
+      { r: 0.052, mat: GARG_MATS.sandLite,  pos: [sgn * 0.22, -0.28, 0.10], shape: 'oct', rot: [0.7, 0.2, 0.4] }
+    ]);
 
-    const fist = makePartMesh(new THREE.DodecahedronGeometry(0.225, 0), GARG_MATS.sandstone, `GARG_BOULDER_FIST_${side}`);
-    fist.scale.set(1.10, 1.04, 1.12);
+    // Colossal faceted boulder-cluster fist
+    const fist = makePartMesh(new THREE.DodecahedronGeometry(0.20, 0), GARG_MATS.sandstone, `GARG_BOULDER_FIST_${side}`);
+    fist.scale.set(1.12, 1.04, 1.14);
     fist.position.set(0, -0.02, 0.04);
     hand.add(fist);
     for (let k = -1; k <= 1; k++) {
-      const knuckle = makePartMesh(new THREE.DodecahedronGeometry(0.075, 0), GARG_MATS.sandLite, `GARG_KNUCKLE_${side}_${k + 1}`);
-      knuckle.position.set(k * 0.082, -0.04, 0.195);
+      const knuckle = makePartMesh(new THREE.OctahedronGeometry(0.072, 0), k === 0 ? GARG_MATS.sandLite : GARG_MATS.ochreRock, `GARG_KNUCKLE_${side}_${k + 1}`);
+      knuckle.position.set(k * 0.084, -0.04, 0.19);
+      knuckle.rotation.set(0.3, k * 0.25, 0.2);
       hand.add(knuckle);
     }
 
-    // Heavy Faceted Pillar Legs
-    const thCrag = makePartMesh(new THREE.DodecahedronGeometry(0.205, 0), GARG_MATS.sandstone, `GARG_THIGH_${side}`);
-    thCrag.scale.set(0.98, 1.40, 0.98);
-    thCrag.position.set(0, -0.24, 0.02);
-    thigh.add(thCrag);
+    // Clustered Sandstone & Basalt Pillar Legs + Floating Ankle Pebbles
+    addSentientRockCluster(thigh, `GARG_THIGH_CLUSTER_${side}`, [
+      { r: 0.165, mat: GARG_MATS.sandstone, pos: [0, -0.15, 0.02],    scale: [1.06, 1.18, 1.02], rot: [0.2, sgn * 0.2, 0.1] },
+      { r: 0.155, mat: GARG_MATS.ochreRock, pos: [sgn * 0.03, -0.32, 0.03], scale: [1.02, 1.15, 0.98], rot: [-0.2, -sgn * 0.3, 0.15] },
+      { r: 0.11,  mat: GARG_MATS.basalt,    pos: [sgn * 0.10, -0.22, -0.06], shape: 'ico', rot: [0.5, 0.2, -0.3] }
+    ]);
 
-    const kneeMortar = makePartMesh(new THREE.DodecahedronGeometry(0.155, 0), GARG_MATS.crevice, `GARG_KNEE_MORTAR_${side}`);
+    const kneeMortar = makePartMesh(new THREE.OctahedronGeometry(0.115, 0), GARG_MATS.crevice, `GARG_KNEE_MORTAR_${side}`);
     kneeMortar.position.set(0, 0.02, 0.04);
     calf.add(kneeMortar);
-    const kneeCap = makePartMesh(new THREE.DodecahedronGeometry(0.14, 0), GARG_MATS.sandLite, `GARG_KNEE_CRAG_${side}`);
-    kneeCap.scale.set(0.96, 1.05, 0.78);
-    kneeCap.position.set(0, 0.02, 0.14);
+    const kneeCap = makePartMesh(new THREE.OctahedronGeometry(0.115, 0), GARG_MATS.sandLite, `GARG_KNEE_CRAG_${side}`);
+    kneeCap.scale.set(1.02, 1.08, 0.78);
+    kneeCap.position.set(0, 0.02, 0.145);
     calf.add(kneeCap);
 
-    const caCrag = makePartMesh(new THREE.DodecahedronGeometry(0.185, 0), GARG_MATS.cragDark, `GARG_CALF_${side}`);
-    caCrag.scale.set(0.98, 1.42, 0.98);
-    caCrag.position.set(0, -0.24, 0);
-    calf.add(caCrag);
+    addSentientRockCluster(calf, `GARG_CALF_CLUSTER_${side}`, [
+      { r: 0.15, mat: GARG_MATS.basalt,    pos: [0, -0.16, 0.0],     scale: [1.04, 1.18, 1.0], rot: [0.15, 0.3, 0.2] },
+      { r: 0.14, mat: GARG_MATS.sandstone, pos: [0, -0.32, 0.02],    scale: [1.08, 1.12, 1.02], rot: [-0.2, -0.2, 0.1] },
+      { r: 0.09, mat: GARG_MATS.mossQuartz,pos: [sgn * 0.11, -0.24, 0.04], shape: 'ico', rot: [0.3, 0.4, -0.3] },
+      { r: 0.045,mat: GARG_MATS.sandLite,  pos: [sgn * 0.18, -0.30, 0.06], shape: 'oct', rot: [0.5, 0.2, 0.6] }
+    ]);
 
-    const stFoot = makePartMesh(new THREE.DodecahedronGeometry(0.17, 0), GARG_MATS.sandstone, `GARG_FOOT_${side}`);
-    stFoot.scale.set(1.06, 0.60, 1.46);
+    const stFoot = makePartMesh(new THREE.DodecahedronGeometry(0.165, 0), GARG_MATS.sandstone, `GARG_FOOT_${side}`);
+    stFoot.scale.set(1.08, 0.58, 1.46);
     stFoot.position.set(0, -0.02, 0.08);
     foot.add(stFoot);
+    const toeRock = makePartMesh(new THREE.OctahedronGeometry(0.082, 0), GARG_MATS.sandLite, `GARG_FOOT_TOE_${side}`);
+    toeRock.scale.set(1.25, 0.55, 1.05);
+    toeRock.position.set(0, -0.025, 0.22);
+    foot.add(toeRock);
   }
 
-  // Dynamic boulder-golem heavy stride rest stance (right knee raised marching stride!)
-  bones.upper_arm_R.rotation.set(-0.30, 0, -0.20);
+  // Dynamic boulder-golem heavy stride rest stance
+  bones.upper_arm_R.rotation.set(-0.30, 0, -0.22);
   bones.forearm_R.rotation.set(-0.46, 0, 0);
-  bones.upper_arm_L.rotation.set(-0.26, 0, 0.20);
+  bones.upper_arm_L.rotation.set(-0.26, 0, 0.22);
   bones.forearm_L.rotation.set(-0.42, 0, 0);
-  bones.thigh_R.rotation.set(-0.36, 0, -0.08);
-  bones.calf_R.rotation.set(0.54, 0, 0);
+  bones.thigh_R.rotation.set(-0.34, 0, -0.08);
+  bones.calf_R.rotation.set(0.50, 0, 0);
   bones.thigh_L.rotation.set(0.10, 0, 0.08);
   bones.calf_L.rotation.set(0.10, 0, 0);
 
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
   addSocket('CHEST_CORE', bones.chest, 0, 0.15, 0.32);
-  addSocket('CROWN_APEX', bones.head, 0, 0.22, 0.06);
+  addSocket('CROWN_APEX', bones.head, 0, 0.26, 0.04);
   addSocket('WEAPON_GRIP_R', bones.forearm_R, 0, -0.06, 0.04);
   addSocket('WEAPON_TIP_R', bones.hand_R, 0, -0.08, 0.20);
   addSocket('WEAPON_GRIP_L', bones.forearm_L, 0, -0.06, 0.04);

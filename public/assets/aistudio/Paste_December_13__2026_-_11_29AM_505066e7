@@ -1,0 +1,1140 @@
+KIZUNA MULTI-AGENT PRODUCTION ORCHESTRATION
+CRITICAL PATH, ASYNCHRONOUS EXECUTION, AND HYDROGEN HANDOFF
+
+PRIORITY: HIGHEST
+PROJECT: KIZUNA COMPLETE EDITION
+
+PERMANENT OPERATING DIRECTIVE
+
+Create a complete, dependency-aware production work plan for KIZUNA.
+
+The plan must be executable by multiple asynchronous AI agents
+without duplicated work, conflicting edits, unnecessary waiting,
+or repeated implementation.
+
+The plan must also be readable and executable by Hydrogen,
+even if Hydrogen has no access to this conversation.
+
+Hydrogen must be able to understand:
+
+- what KIZUNA is
+- what the creator wants
+- what is already implemented
+- what remains unfinished
+- what is approved
+- what is protected
+- which tasks can run simultaneously
+- which tasks depend on others
+- which files each agent owns
+- what each agent must deliver
+- how to verify completion
+- when to stop
+- how to recover from interruption
+
+Do not begin by implementing features.
+
+First inspect the actual codebase and produce the execution plan.
+
+==================================================
+1. PRIMARY OBJECTIVE
+==================================================
+
+Complete KIZUNA efficiently while preserving:
+
+- gameplay mechanics
+- creator-approved artwork
+- boss identities
+- item identities
+- lore
+- secrets
+- NG progression
+- star progression
+- save compatibility
+- performance
+- maintainability
+
+Target sustained 60 FPS on integrated graphics.
+
+Avoid:
+
+- duplicate implementations
+- unnecessary rewrites
+- repeated audits
+- overlapping file edits
+- conflicting manifests
+- stale outputs
+- false completion reports
+- agents waiting unnecessarily
+- agents modifying approved assets
+- agents inventing missing authority
+
+The objective is minimum total completion time subject to
+correctness, quality, and creator approval.
+
+==================================================
+2. INSPECT THE CURRENT WORKSPACE FIRST
+==================================================
+
+Before planning, inspect:
+
+- current production game
+- preserved legacy baseline
+- new sprite assets
+- Item Forge
+- backpack
+- stash
+- equipment systems
+- Unique items
+- UP items
+- Trait Stats
+- Special Spells
+- Flavor Text
+- item visual manifests
+- boss manifests
+- sprite rendering
+- animation systems
+- projectile systems
+- telegraph systems
+- save/load
+- NG progression
+- star progression
+- secrets
+- clean blue Creator Sandbox
+- current requirement ledger
+- repair tickets
+- production queues
+- resume checkpoints
+- approval records
+- build/test scripts
+
+Do not trust earlier reports without checking current artifacts.
+
+==================================================
+3. CREATE ONE MASTER WORK LEDGER
+==================================================
+
+Create:
+
+pipeline/KIZUNA_MASTER_WORK_LEDGER.json
+pipeline/KIZUNA_MASTER_WORK_LEDGER.md
+
+Every work item must contain:
+
+{
+  "task_id": "",
+  "title": "",
+  "category": "",
+  "requirement_ids": [],
+  "description": "",
+  "current_status": "",
+  "priority": "",
+  "dependencies": [],
+  "dependents": [],
+  "estimated_effort": "",
+  "assigned_agent": "",
+  "owned_files": [],
+  "read_only_dependencies": [],
+  "protected_files": [],
+  "inputs": [],
+  "outputs": [],
+  "acceptance_tests": [],
+  "visual_proof": [],
+  "creator_gate": "",
+  "rollback_plan": "",
+  "next_action": ""
+}
+
+Every task must have a stable unique ID.
+
+Do not create duplicate tasks for the same requirement.
+
+==================================================
+4. USE A DEPENDENCY GRAPH
+==================================================
+
+Represent all work as a directed acyclic graph.
+
+A task may begin only when its actual dependencies
+are satisfied.
+
+Do not invent dependencies merely because two tasks
+belong to the same project.
+
+Examples:
+
+ITEM DATABASE AUDIT
+→ CANONICAL ITEM SCHEMA
+→ ITEM VISUAL MANIFEST CONTRACT
+→ ITEM FORGE INTEGRATION
+→ BACKPACK/STASH INTEGRATION
+→ FINAL ITEM REVIEW
+
+SPRITE ARCHITECTURE AUDIT
+→ ASSET FORMAT DECISION
+→ SPRITE ADAPTER
+→ CALIBRATION SPRITE
+→ PERFORMANCE VALIDATION
+→ ROSTER ROLLOUT
+
+FROST BODY AUTHORITY
+→ APPROVED BODY FRAMES
+→ ATTACK BODY ANIMATIONS
+→ ATTACK EFFECT ATTACHMENT
+→ FINAL FROST REVIEW
+
+Do not force independent tasks into one sequential queue.
+
+==================================================
+5. CALCULATE THE CRITICAL PATH
+==================================================
+
+Use Critical Path Method.
+
+For every task calculate:
+
+- estimated duration
+- earliest start
+- earliest finish
+- latest start
+- latest finish
+- total float
+- free float
+- critical-path membership
+
+Identify the tasks that determine the earliest
+possible project completion.
+
+Do not use arbitrary task order.
+
+Do not automatically prioritize the easiest tasks.
+
+Prioritize work that:
+
+- lies on the critical path
+- blocks multiple downstream tasks
+- has high regression risk
+- establishes shared interfaces
+- removes major uncertainty
+- enables parallel execution
+
+If duration estimates are uncertain, provide ranges.
+
+Do not invent precise estimates without evidence.
+
+==================================================
+6. USE RISK-AWARE SCHEDULING
+==================================================
+
+For uncertain tasks, estimate:
+
+OPTIMISTIC
+MOST LIKELY
+PESSIMISTIC
+
+Use PERT estimates where useful.
+
+Identify:
+
+- high-uncertainty tasks
+- likely bottlenecks
+- creator approval delays
+- integration risks
+- performance risks
+- asset-authority risks
+- shared-file conflicts
+
+Maintain contingency for uncertain work.
+
+Do not promise zero rework.
+
+Design the plan to minimize avoidable rework.
+
+==================================================
+7. MAXIMUM SAFE PARALLELISM
+==================================================
+
+Create as many independent agent work packages
+as the available execution environment can safely support.
+
+Do not create agents merely to increase agent count.
+
+Parallelize tasks when:
+
+- dependencies are satisfied
+- file ownership does not conflict
+- interfaces are defined
+- required inputs are available
+- outputs can be independently verified
+- the task does not require an unresolved creator decision
+
+Agents should not wait for unrelated tasks.
+
+If Agent A is auditing Item Forge UI and Agent B is
+auditing item artwork, both may proceed independently.
+
+If Agent C is implementing inventory rendering,
+it must wait only for the interfaces it actually needs.
+
+==================================================
+8. AGENT CAPABILITY DISCOVERY
+==================================================
+
+Before assigning work, determine the actual capabilities
+available in Studio AI and Hydrogen.
+
+Identify whether the environment supports:
+
+- true asynchronous agents
+- parallel tool execution
+- isolated worktrees
+- independent filesystem access
+- shared task queues
+- background jobs
+- merge requests
+- test execution
+- visual rendering
+- persistent checkpoints
+
+Do not claim agents were spawned unless they actually were.
+
+If true asynchronous agents are unavailable,
+produce independent work packages for sequential execution
+or for another capable orchestrator.
+
+Do not simulate completed agent work.
+
+==================================================
+9. EXCLUSIVE FILE OWNERSHIP
+==================================================
+
+Every active implementation task must have exclusive
+write ownership of its files.
+
+Two agents must not edit the same production file
+simultaneously.
+
+Use:
+
+SINGLE_WRITER_PER_FILE
+
+For each task declare:
+
+OWNED_FILES
+
+READ_ONLY_FILES
+
+PROTECTED_FILES
+
+SHARED_INTERFACES
+
+If two tasks need the same file:
+
+- split the file into modules where appropriate
+- create separate branches/worktrees
+- assign one integration owner
+- merge changes after validation
+
+Do not allow uncontrolled concurrent edits.
+
+==================================================
+10. SHARED CONTRACTS BEFORE PARALLEL IMPLEMENTATION
+==================================================
+
+Before parallel agents implement connected systems,
+lock the necessary interfaces.
+
+Examples:
+
+- item schema
+- item visual manifest
+- inventory icon contract
+- tooltip data contract
+- Trait Stats schema
+- Special Spell schema
+- aura component schema
+- weapon construction schema
+- save-data compatibility contract
+
+Agents may develop independent modules once
+the relevant interfaces are stable.
+
+Do not let every agent invent its own schema.
+
+==================================================
+11. RECOMMENDED AGENT WORKSTREAMS
+==================================================
+
+Create independent workstreams where supported.
+
+AGENT A — CODEBASE AND DEPENDENCY AUDIT
+
+Responsibilities:
+
+- runtime architecture
+- legacy code
+- duplicate functions
+- active dependencies
+- protected systems
+
+AGENT B — ITEM DATABASE AND AUTHORITY
+
+Responsibilities:
+
+- canonical item IDs
+- Unique and UP definitions
+- Trait Stats
+- Special Spells
+- Flavor Text
+- rarity
+- item ownership
+
+AGENT C — ITEM VISUAL AUDIT
+
+Responsibilities:
+
+- existing item artwork
+- duplicate silhouettes
+- material identity
+- visual quality
+- missing assets
+
+AGENT D — ITEM FORGE ARCHITECTURE
+
+Responsibilities:
+
+- existing forge UI
+- component system
+- presets
+- customization controls
+- material and aura architecture
+
+AGENT E — INVENTORY AND STASH
+
+Responsibilities:
+
+- backpack
+- stash
+- inventory icons
+- tooltip behavior
+- item comparison
+- input accessibility
+
+AGENT F — SPRITE PIPELINE
+
+Responsibilities:
+
+- new sprite inventory
+- atlas architecture
+- ASCII conversion
+- runtime manifests
+- asset caching
+
+AGENT G — PERFORMANCE
+
+Responsibilities:
+
+- baseline profiling
+- memory
+- rendering
+- frame pacing
+- integrated-graphics constraints
+
+AGENT H — SAVE AND PROGRESSION
+
+Responsibilities:
+
+- save compatibility
+- item IDs
+- NG
+- star progression
+- secret persistence
+
+AGENT I — TESTING AND REGRESSION
+
+Responsibilities:
+
+- test coverage
+- golden fixtures
+- feature parity
+- visual proof
+- regression gates
+
+AGENT J — INTEGRATION
+
+Responsibilities:
+
+- merge verified work
+- resolve interface conflicts
+- run complete integration tests
+- maintain production build consistency
+
+These are logical roles, not a requirement to spawn
+exactly ten agents.
+
+Combine or split roles according to actual capabilities
+and available independent work.
+
+==================================================
+12. AVOID DUPLICATED AUDITS
+==================================================
+
+Do not assign multiple agents to independently audit
+the same system without a specific reason.
+
+Use one canonical audit output per subsystem.
+
+Other agents consume that output.
+
+Examples:
+
+ITEM DATABASE AUDIT:
+one owner
+
+SPRITE REGISTRY AUDIT:
+one owner
+
+SAVE SCHEMA AUDIT:
+one owner
+
+RENDERER DEPENDENCY MAP:
+one owner
+
+If a second opinion is needed, assign a targeted review
+of the first audit rather than repeating it from scratch.
+
+==================================================
+13. NO UNNECESSARY WAITING
+==================================================
+
+Agents should work from a ready-task queue.
+
+A task is READY when:
+
+- dependencies are satisfied
+- inputs exist
+- file ownership is available
+- authority is resolved
+- acceptance criteria are defined
+
+When an agent completes a task:
+
+1. validate its output
+2. update the ledger
+3. release file ownership
+4. unblock dependent tasks
+5. assign the next ready task
+
+Do not wait for all agents to finish a phase if
+some downstream tasks are already unblocked.
+
+==================================================
+14. USE EVENT-DRIVEN TASK UNBLOCKING
+==================================================
+
+Do not use unnecessary global synchronization barriers.
+
+Example:
+
+When the item schema is approved:
+
+- Item Forge data integration may begin.
+- Tooltip implementation may begin.
+- Inventory icon mapping may begin.
+- Item validation tests may begin.
+
+These tasks should not wait for unrelated
+boss animation work.
+
+Only the final integrated review requires
+the relevant completed dependencies.
+
+==================================================
+15. NO REWORK THROUGH INTERFACE DISCIPLINE
+==================================================
+
+Before implementing a task, verify:
+
+- input contract
+- output contract
+- authority
+- dependent systems
+- protected assets
+- acceptance criteria
+- test requirements
+
+If a dependency is unresolved, do not guess.
+
+Create a BLOCKED_AUTHORITY or BLOCKED_DEPENDENCY record.
+
+Do not build temporary implementations that will
+obviously need to be discarded later.
+
+Use adapters when they reduce migration risk.
+
+==================================================
+16. PRESERVE EXISTING WORK
+==================================================
+
+Before generating code or art:
+
+- inspect existing implementation
+- check whether the feature already exists
+- check whether it is approved
+- check whether a repair ticket is open
+- check whether another agent owns the task
+- check whether a generated artifact already exists
+
+Do not regenerate completed assets merely because
+another agent begins a related task.
+
+Do not overwrite creator-approved artwork.
+
+==================================================
+17. HYDROGEN HANDOFF CONTRACT
+==================================================
+
+Create a complete self-contained handoff for Hydrogen.
+
+Hydrogen must not require the original chat history
+to understand the project.
+
+Create:
+
+handoff/HYDROGEN_KIZUNA_MASTER_PLAN.md
+
+handoff/HYDROGEN_KIZUNA_TASK_GRAPH.json
+
+handoff/HYDROGEN_KIZUNA_AGENT_ASSIGNMENTS.json
+
+handoff/HYDROGEN_KIZUNA_INTERFACE_CONTRACTS.md
+
+handoff/HYDROGEN_KIZUNA_PROTECTED_ASSETS.json
+
+handoff/HYDROGEN_KIZUNA_CURRENT_CHECKPOINT.json
+
+handoff/HYDROGEN_KIZUNA_ACCEPTANCE_TESTS.md
+
+handoff/HYDROGEN_KIZUNA_DRIFT_PREVENTION.md
+
+Do not create duplicate handoff files if equivalent
+canonical files already exist.
+
+Update and reference existing authoritative records.
+
+==================================================
+18. HYDROGEN MUST FOLLOW THE PLAN WITHOUT DRIFT
+==================================================
+
+Hydrogen must:
+
+1. Read the master plan.
+2. Read the current checkpoint.
+3. Read the requirement ledger.
+4. Read protected-asset records.
+5. Read interface contracts.
+6. Identify READY tasks.
+7. Claim one task.
+8. Verify file ownership.
+9. Implement only the assigned scope.
+10. Execute targeted tests.
+11. Produce required evidence.
+12. Update task status.
+13. Release file ownership.
+14. Unblock dependent tasks.
+15. Continue with the next READY task.
+
+Hydrogen must not:
+
+- invent new project goals
+- redesign approved systems
+- modify unrelated files
+- skip dependencies
+- silently change interfaces
+- mark tasks complete from metadata
+- overwrite approved art
+- create duplicate systems
+- begin blocked tasks
+- claim unexecuted work passed
+
+==================================================
+19. DRIFT DETECTION
+==================================================
+
+Before every implementation task, compare:
+
+CURRENT TASK
+
+against:
+
+MASTER REQUIREMENT
+APPROVED AUTHORITY
+DEPENDENCY GRAPH
+ALLOWED FILES
+PROTECTED FILES
+ACCEPTANCE CRITERIA
+
+If the proposed change exceeds scope:
+
+STOP.
+
+Record:
+
+SCOPE_DRIFT_DETECTED
+
+If a new creator instruction changes requirements:
+
+- record the new decision
+- identify superseded requirements
+- update dependencies
+- recalculate affected critical paths
+- preserve unaffected completed work
+
+Do not silently rewrite the master plan.
+
+==================================================
+20. ATOMIC CHECKPOINTS
+==================================================
+
+Every task must end with a recoverable checkpoint.
+
+Record:
+
+- task ID
+- status
+- files changed
+- output hashes
+- tests executed
+- test results
+- visual proof
+- last successful command
+- next safe command
+- blockers
+- creator review state
+
+Update:
+
+pipeline/current_resume_checkpoint.json
+
+Do not rely on agent memory.
+
+A new AI session must be able to resume from disk.
+
+==================================================
+21. STATUS CONTRACT
+==================================================
+
+Use:
+
+NOT_STARTED
+READY
+IN_PROGRESS
+WRITTEN_UNRUN
+EXECUTED_FAILED
+EXECUTED_PARTIAL
+EXECUTED_PASS_PENDING_CREATOR_REVIEW
+CREATOR_APPROVED
+BLOCKED_AUTHORITY
+BLOCKED_DEPENDENCY
+SUPERSEDED
+REGRESSED
+
+Do not use generic DONE or COMPLETE labels.
+
+Do not equate automated PASS with creator approval.
+
+==================================================
+22. CRITICAL-PATH MONITORING
+==================================================
+
+After each completed task:
+
+- update actual duration
+- update remaining effort
+- recalculate critical path
+- identify newly unblocked tasks
+- identify bottlenecks
+- identify resource conflicts
+- identify creator-review gates
+
+Do not recalculate the entire project unnecessarily
+when no dependency or duration information changed.
+
+Show:
+
+CURRENT CRITICAL PATH
+NEXT READY TASKS
+BLOCKED TASKS
+AVAILABLE AGENTS
+ESTIMATED REMAINING WORK
+
+==================================================
+23. CREATOR APPROVAL GATES
+==================================================
+
+Do not make the creator approve routine code changes.
+
+Creator approval is required for:
+
+- visual identity
+- important item designs
+- boss designs
+- major gameplay changes
+- new lore
+- new progression rules
+- irreversible content decisions
+- final visual quality
+
+Technical agents own:
+
+- code correctness
+- schema validation
+- performance
+- integration
+- testing
+- dependency management
+- cache correctness
+- file consistency
+
+Do not use creator approval as an excuse
+to leave technical defects unresolved.
+
+==================================================
+24. PERFORMANCE GATE
+==================================================
+
+All integrated changes must preserve the 60 FPS target
+on integrated graphics.
+
+Measure:
+
+- startup
+- memory
+- average FPS
+- p95 frame time
+- p99 frame time
+- input latency
+- dropped frames
+- long-session stability
+
+Do not claim performance gains without measurement.
+
+Do not introduce Firebase or SQL into per-frame gameplay.
+
+==================================================
+25. ITEM FORGE CRITICAL PATH
+==================================================
+
+For the current Item Forge and item-individualization project,
+the likely dependency structure is:
+
+EXISTING CODEBASE AUDIT
+→ CANONICAL ITEM DATA CONTRACT
+→ ITEM VISUAL MANIFEST CONTRACT
+→ FORGE COMPONENT MODEL
+→ FIVE CALIBRATION ITEMS
+→ CREATOR VISUAL APPROVAL
+→ UNIQUE/UP ITEM ROLLOUT
+→ INVENTORY/STASH INTEGRATION
+→ FULL FEATURE-PARITY REVIEW
+
+However, identify opportunities for parallel execution.
+
+For example:
+
+- item data audit
+- visual duplication audit
+- UI inventory
+- performance baseline
+- save compatibility audit
+
+can run simultaneously.
+
+After contracts are locked:
+
+- forge UI components
+- item visual generators
+- tooltip components
+- inventory icon pipeline
+- validation tests
+
+may proceed in parallel if file ownership is separated.
+
+Do not treat this example as the final schedule.
+
+Calculate the actual task graph from the repository.
+
+==================================================
+26. PARALLEL ART PRODUCTION
+==================================================
+
+Once the item visual schema and five calibration items
+are creator-approved, independent item families may
+be produced in parallel.
+
+Examples:
+
+- swords
+- axes
+- staffs/wands
+- hammers
+- shields
+- accessories
+
+Each agent must own a separate asset family.
+
+Do not let multiple agents overwrite one shared atlas.
+
+Generate family-specific outputs first.
+
+The integration agent assembles the final atlas
+after validation.
+
+==================================================
+27. PARALLEL TESTING
+==================================================
+
+Testing agents may run independently against immutable
+candidate outputs.
+
+Examples:
+
+- schema validation
+- visual uniqueness
+- inventory tooltip validation
+- save compatibility
+- performance
+- regression
+- asset hash parity
+
+Do not allow testing agents to modify production code
+while another agent is implementing it.
+
+Testing agents should report defects through tickets.
+
+==================================================
+28. INTEGRATION GATES
+==================================================
+
+Before merging agent outputs:
+
+- interface contract passes
+- required artifacts exist
+- hashes match
+- targeted tests pass
+- protected files remain unchanged
+- no duplicate implementation exists
+- no file ownership conflict exists
+- no unresolved authority conflict exists
+
+After merge:
+
+- run integration tests
+- run gameplay smoke tests
+- run performance benchmarks
+- update the master ledger
+
+Do not merge based only on agent success claims.
+
+==================================================
+29. WORK PACKAGE FORMAT
+==================================================
+
+Every agent receives a self-contained package:
+
+TASK ID:
+
+OBJECTIVE:
+
+WHY THIS TASK EXISTS:
+
+CURRENT IMPLEMENTATION:
+
+INPUTS:
+
+DEPENDENCIES:
+
+OWNED FILES:
+
+READ-ONLY FILES:
+
+PROTECTED FILES:
+
+EXACT REQUIRED CHANGES:
+
+FORBIDDEN CHANGES:
+
+OUTPUTS:
+
+TEST COMMANDS:
+
+ACCEPTANCE CRITERIA:
+
+VISUAL PROOF:
+
+ROLLBACK PLAN:
+
+NEXT UNBLOCKED TASKS:
+
+STOP CONDITION:
+
+An agent must not need to infer these fields.
+
+==================================================
+30. AGENT REPORT FORMAT
+==================================================
+
+Every agent returns:
+
+TASK ID:
+STATUS:
+FILES READ:
+FILES CHANGED:
+COMMANDS EXECUTED:
+OUTPUT ARTIFACTS:
+OUTPUT HASHES:
+TEST RESULTS:
+VISUAL PROOF:
+BLOCKERS:
+REGRESSIONS:
+NEXT SAFE ACTION:
+
+Do not return:
+
+"Everything completed successfully."
+
+without evidence.
+
+==================================================
+31. HYDROGEN RECOVERY PROCEDURE
+==================================================
+
+If Hydrogen is interrupted:
+
+1. Read current_resume_checkpoint.json.
+2. Read the master ledger.
+3. Identify tasks marked IN_PROGRESS.
+4. Inspect their actual output files.
+5. Verify the last successful command.
+6. Determine whether outputs are fresh.
+7. Resume only incomplete steps.
+8. Do not rerun expensive successful stages unnecessarily.
+9. Update the checkpoint.
+10. Continue the ready-task queue.
+
+Do not restart the complete project.
+
+==================================================
+32. NO REDUNDANT WORK RULE
+==================================================
+
+Before assigning any task, verify:
+
+- task does not already exist
+- another agent does not own it
+- required output does not already exist
+- output is not already approved
+- no newer requirement superseded it
+- task is not blocked
+- task is not already executing
+
+If an equivalent output exists and passes current validation,
+reuse it.
+
+Do not regenerate it.
+
+==================================================
+33. WORK-STEALING POLICY
+==================================================
+
+When an agent becomes available:
+
+- select the highest-priority READY task
+- prefer critical-path work
+- respect file ownership
+- respect required capabilities
+- avoid interrupting active tasks
+- do not steal tasks already in progress
+
+If no safe READY task exists:
+
+- perform a useful independent validation task
+- review a completed output
+- improve test coverage within an assigned scope
+- prepare a future task package without modifying blocked artifacts
+
+Do not invent work merely to keep agents busy.
+
+==================================================
+34. OUTPUT THE EXECUTION PLAN BEFORE CODING
+==================================================
+
+Your first deliverable must include:
+
+1. current project-state audit
+2. complete work breakdown structure
+3. requirement-to-task mapping
+4. dependency graph
+5. critical path
+6. duration estimates and uncertainty
+7. parallel workstreams
+8. agent capability inventory
+9. file ownership matrix
+10. shared interface contracts
+11. protected asset list
+12. ready-task queue
+13. blocked-task queue
+14. creator approval gates
+15. integration gates
+16. performance gates
+17. risk register
+18. rollback strategy
+19. Hydrogen handoff package
+20. exact first execution wave
+
+Do not begin production implementation until this plan
+has been presented for creator review.
+
+==================================================
+35. FINAL OPERATING DIRECTIVE
+==================================================
+
+ONE MASTER PLAN.
+
+ONE REQUIREMENT LEDGER.
+
+ONE CANONICAL IMPLEMENTATION PER RESPONSIBILITY.
+
+MAXIMUM SAFE PARALLELISM.
+
+NO DUPLICATE WORK.
+
+NO CONFLICTING FILE EDITS.
+
+NO UNNECESSARY WAITING.
+
+NO UNAUTHORIZED REDESIGN.
+
+NO FALSE COMPLETION REPORTS.
+
+NO SILENT REQUIREMENT DRIFT.
+
+NO LOSS OF APPROVED ART OR GAMEPLAY.
+
+ALL TASKS HAVE EXPLICIT DEPENDENCIES,
+OWNERSHIP, OUTPUTS, TESTS, AND STOP CONDITIONS.
+
+HYDROGEN MUST BE ABLE TO RESUME AND EXECUTE
+THE PLAN WITHOUT THE ORIGINAL CHAT HISTORY.
+
+OPTIMIZE THE CRITICAL PATH.
+
+PRESERVE KIZUNA'S CARTRIDGE-ERA ENGINEERING PHILOSOPHY.
+
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+
+PLAN FIRST.
+EXECUTE IN PARALLEL WHERE SAFE.
+VERIFY INDEPENDENTLY.
+INTEGRATE ONCE.
+COLD-TEST.
+APPROVE.

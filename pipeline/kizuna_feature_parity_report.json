@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0-kizuna-feature-parity",
+  "generated_at": "2026-12-13T17:15:19.663Z",
+  "verified_gameplay_systems": {
+    "boss_roster_count": 28,
+    "waves_count": 31,
+    "kirby_drop_skills": 8,
+    "kirby_combos": 36,
+    "catalog_items": 233,
+    "affix_pool": 59,
+    "item_sets": 13,
+    "secret_signs": 5,
+    "dacerd_story_entries": 27,
+    "boss_bgm_motifs": 21,
+    "terrain_bgm_motifs": 7,
+    "banana_motif_id": "banana_evil_aminor",
+    "sacred_victory_line": "You wanted to bring her home... at least you found her.",
+    "excel_slot_tbd_explicit": {
+      "crystalwarden": {
+        "bossId": "crystalwarden",
+        "excelCompleted": 0,
+        "excelTotal": 7,
+        "status": "EXCEL_SLOT_TBD"
+      },
+      "porkking": {
+        "bossId": "porkking",
+        "excelCompleted": 0,
+        "excelTotal": 7,
+        "status": "EXCEL_SLOT_TBD"
+      },
+      "hollowwarden": {
+        "bossId": "hollowwarden",
+        "excelCompleted": 0,
+        "excelTotal": 7,
+        "status": "EXCEL_SLOT_TBD"
+      },
+      "storm": {
+        "bossId": "storm",
+        "excelCompleted": 0,
+        "excelTotal": 7,
+        "status": "EXCEL_SLOT_TBD"
+      },
+      "indie_a06": {
+        "bossId": "indie",
+        "slot": "A06",
+        "excelCompleted": 6,
+        "excelTotal": 7,
+        "status": "EXCEL_SLOT_TBD"
+      }
+    }
+  },
+  "legacy_cleanup_verdict": "ZERO_DESTRUCTIVE_REMOVALS_EXECUTED_UNTIL_CREATOR_CHECKPOINT"
+}

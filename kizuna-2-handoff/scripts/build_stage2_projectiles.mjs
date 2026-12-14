@@ -132,39 +132,73 @@ function buildArcaneTome() {
 
 function buildBoulder(scale = 1.0, flat = false) {
   const g = new THREE.Group();
-  const rock = makePartMesh(new THREE.DodecahedronGeometry(0.24 * scale, 0), MAT.stone, 'BOULDER_CORE');
-  if (flat) rock.scale.set(1.35, 0.42, 1.25);
-  g.add(rock);
+  const core = makePartMesh(new THREE.OctahedronGeometry(0.14 * scale, 0), MAT.ember, 'BOULDER_EMBER_CORE');
+  g.add(core);
+  const rocks = [
+    [0, 0, 0, 0.21, MAT.sandstone],
+    [0.14, 0.08, 0.08, 0.11, MAT.stone],
+    [-0.14, 0.05, -0.07, 0.10, MAT.sandstone],
+    [0.06, -0.12, -0.10, 0.095, MAT.rustBlade],
+    [-0.08, -0.09, 0.12, 0.09, MAT.stone],
+    [0.02, 0.15, -0.04, 0.085, MAT.sandstone]
+  ];
+  rocks.forEach(([x, y, z, r, m], idx) => {
+    const rk = makePartMesh(new THREE.DodecahedronGeometry(r * scale, 0), m, `BOULDER_ROCK_${idx}`);
+    rk.position.set(x * scale, y * scale, z * scale);
+    rk.rotation.set(idx * 0.7, idx * 1.1, idx * 0.5);
+    g.add(rk);
+  });
+  if (flat) g.scale.set(1.38, 0.44, 1.24);
   return g;
 }
 
 function buildPlasmaOrb(mat = MAT.cyanGlow, scale = 1.0) {
   const g = new THREE.Group();
-  g.add(makePartMesh(new THREE.IcosahedronGeometry(0.20 * scale, 1), mat, 'PLASMA_CORE'));
-  const ring = makePartMesh(new THREE.TorusGeometry(0.26 * scale, 0.024 * scale, 6, 16), MAT.ivory, 'PLASMA_RING');
-  ring.rotation.set(0.6, 0.4, 0);
-  g.add(ring);
+  g.add(makePartMesh(new THREE.OctahedronGeometry(0.18 * scale, 1), mat, 'PLASMA_CORE'));
+  const taint = makePartMesh(new THREE.IcosahedronGeometry(0.13 * scale, 0), MAT.crimson, 'PLASMA_TAINT_HEART');
+  g.add(taint);
+  const goldHalo = makePartMesh(new THREE.TorusGeometry(0.25 * scale, 0.024 * scale, 6, 18), MAT.gold, 'PLASMA_ASTROLABE_GOLD');
+  goldHalo.rotation.set(0.55, 0.35, 0);
+  g.add(goldHalo);
+  const tealHalo = makePartMesh(new THREE.TorusGeometry(0.29 * scale, 0.018 * scale, 6, 18), MAT.teal, 'PLASMA_ASTROLABE_TEAL');
+  tealHalo.rotation.set(-0.65, 0.85, 0.4);
+  g.add(tealHalo);
   return g;
 }
 
 function buildSiegeRocket() {
   const g = new THREE.Group();
-  g.add(makePartMesh(new THREE.CylinderGeometry(0.075, 0.085, 0.44, 8), MAT.iron, 'ROCKET_BODY'));
-  const nose = makePartMesh(new THREE.ConeGeometry(0.078, 0.18, 8), MAT.crimson, 'ROCKET_NOSE');
+  g.add(makePartMesh(new THREE.CylinderGeometry(0.072, 0.088, 0.42, 8), MAT.obsidian, 'ROCKET_BODY'));
+  const goldBand = makePartMesh(new THREE.TorusGeometry(0.086, 0.018, 6, 12), MAT.gold, 'ROCKET_GOLD_BAND');
+  goldBand.rotation.x = Math.PI * 0.5;
+  goldBand.position.set(0, 0.08, 0);
+  g.add(goldBand);
+  const nose = makePartMesh(new THREE.ConeGeometry(0.078, 0.20, 6), MAT.crimson, 'ROCKET_NOSE');
   nose.position.set(0, 0.30, 0);
   g.add(nose);
-  const flame = makePartMesh(new THREE.ConeGeometry(0.065, 0.16, 6), MAT.ember, 'ROCKET_FLAME');
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const fin = makePartMesh(new THREE.BoxGeometry(0.02, 0.14, 0.09), MAT.teal, `ROCKET_FIN_${i}`);
+    fin.position.set(Math.cos(a) * 0.095, -0.14, Math.sin(a) * 0.095);
+    fin.rotation.y = -a;
+    g.add(fin);
+  }
+  const flame = makePartMesh(new THREE.ConeGeometry(0.068, 0.18, 6), MAT.cyanGlow, 'ROCKET_FLAME');
   flame.rotation.x = Math.PI;
-  flame.position.set(0, -0.28, 0);
+  flame.position.set(0, -0.29, 0);
   g.add(flame);
   return g;
 }
 
 function buildLandmine() {
   const g = new THREE.Group();
-  g.add(makePartMesh(new THREE.CylinderGeometry(0.22, 0.26, 0.12, 10), MAT.iron, 'MINE_BODY'));
-  const beacon = makePartMesh(new THREE.SphereGeometry(0.075, 8, 6), MAT.crimson, 'MINE_BEACON');
-  beacon.position.set(0, 0.08, 0);
+  g.add(makePartMesh(new THREE.CylinderGeometry(0.22, 0.27, 0.11, 8), MAT.obsidian, 'MINE_BODY'));
+  const rim = makePartMesh(new THREE.TorusGeometry(0.24, 0.026, 6, 16), MAT.gold, 'MINE_GOLD_RIM');
+  rim.rotation.x = Math.PI * 0.5;
+  rim.position.set(0, 0.03, 0);
+  g.add(rim);
+  const beacon = makePartMesh(new THREE.OctahedronGeometry(0.09, 0), MAT.crimson, 'MINE_BEACON');
+  beacon.position.set(0, 0.10, 0);
   g.add(beacon);
   return g;
 }

@@ -1,0 +1,408 @@
+{
+  "schema": "KIZUNA_TRACK_C_SPRITE_AUDIT_V1",
+  "generatedAt": "2026-12-13T16:18:51.063Z",
+  "denseFramesTotal": 1728,
+  "encodingBreakdown": {
+    "type0_literal": 748,
+    "type1_tile8_atlas": 980,
+    "type1_exact_sf_only": 322,
+    "type1_with_omitted_tile8_dict": 658
+  },
+  "authorityBlocks": [
+    {
+      "target": "Crystal Warden / Frost Maiden Swap",
+      "status": "BLOCKED_AUTHORITY",
+      "reason": "Protected Frost golden baseline (frost_full_body_ascii_golden_v1.json) and boss_frost.kpack.json must not be modified without explicit Creator approval at Checkpoint 2.",
+      "blockedFiles": [
+        "DENSE_FROST.json",
+        "DENSE_ATKWINDUP_FROSTWARDEN_*.json",
+        "DENSE_FX_FROSTWARDEN_IMPACT.json"
+      ]
+    }
+  ],
+  "aliasNormalizations": [
+    {
+      "alias": "pyre",
+      "canonicalBossId": "lina_reverse",
+      "packKey": "boss_lina_reverse"
+    }
+  ],
+  "adaptedPack": {
+    "packKey": "core_secrets",
+    "entityCount": 28,
+    "bytes": 1069698
+  },
+  "adaptedRecords": [
+    {
+      "id": "gatekeeper",
+      "file": "DENSE_GATEKEEPER.json",
+      "role": "Secret Boss — Sora Gateguard",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "48x80",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 1701,
+      "paletteColorCount": 1701,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "gatekeeper_proj",
+      "file": "DENSE_BOSSPROJ_GATEKEEPER.json",
+      "role": "Secret Boss Signature Projectile",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 695,
+      "paletteColorCount": 695,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "jamina",
+      "file": "DENSE_JAMINA.json",
+      "role": "Secret NPC — Jamina",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "48x100",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 2517,
+      "paletteColorCount": 2523,
+      "omittedTileTokens": [
+        "Eg",
+        "Aq"
+      ],
+      "cellDelta": 6
+    },
+    {
+      "id": "feather",
+      "file": "DENSE_FEATHER.json",
+      "role": "Secret Collectible — Feather (x5)",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x24",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 309,
+      "paletteColorCount": 309,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "sign_echo",
+      "file": "DENSE_SIGN_ECHO.json",
+      "role": "Secret Sign 1/5",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 379,
+      "paletteColorCount": 379,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "sign_gate",
+      "file": "DENSE_SIGN_GATE.json",
+      "role": "Secret Sign 2/5",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 404,
+      "paletteColorCount": 404,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "sign_petal",
+      "file": "DENSE_SIGN_PETAL.json",
+      "role": "Secret Sign 3/5",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 393,
+      "paletteColorCount": 397,
+      "omittedTileTokens": [
+        "JI",
+        "DY"
+      ],
+      "cellDelta": 4
+    },
+    {
+      "id": "sign_quill",
+      "file": "DENSE_SIGN_QUILL.json",
+      "role": "Secret Sign 4/5",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 258,
+      "paletteColorCount": 258,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "sign_ribbon",
+      "file": "DENSE_SIGN_RIBBON.json",
+      "role": "Secret Sign 5/5",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 287,
+      "paletteColorCount": 287,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "dropskill_fire",
+      "file": "DENSE_DROPSKILL_FIRE.json",
+      "role": "Kirby Drop Skill — FIRE",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 389,
+      "paletteColorCount": 393,
+      "omittedTileTokens": [
+        "As",
+        "EJ",
+        "Aw"
+      ],
+      "cellDelta": 4
+    },
+    {
+      "id": "dropskill_ice",
+      "file": "DENSE_DROPSKILL_ICE.json",
+      "role": "Kirby Drop Skill — ICE",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 284,
+      "paletteColorCount": 284,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "dropskill_homing",
+      "file": "DENSE_DROPSKILL_HOMING.json",
+      "role": "Kirby Drop Skill — HOMING",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 369,
+      "paletteColorCount": 373,
+      "omittedTileTokens": [
+        "PR"
+      ],
+      "cellDelta": 4
+    },
+    {
+      "id": "dropskill_pierce",
+      "file": "DENSE_DROPSKILL_PIERCE.json",
+      "role": "Kirby Drop Skill — PIERCE",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 165,
+      "paletteColorCount": 165,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "dropskill_tri",
+      "file": "DENSE_DROPSKILL_TRI.json",
+      "role": "Kirby Drop Skill — TRI",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 377,
+      "paletteColorCount": 377,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "dropskill_split",
+      "file": "DENSE_DROPSKILL_SPLIT.json",
+      "role": "Kirby Drop Skill — SPLIT",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 284,
+      "paletteColorCount": 284,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "dropskill_rapid",
+      "file": "DENSE_DROPSKILL_RAPID.json",
+      "role": "Kirby Drop Skill — RAPID",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 246,
+      "paletteColorCount": 246,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "dropskill_bomb",
+      "file": "DENSE_DROPSKILL_BOMB.json",
+      "role": "Kirby Drop Skill — BOMB",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 285,
+      "paletteColorCount": 289,
+      "omittedTileTokens": [
+        "Ba",
+        "E2"
+      ],
+      "cellDelta": 4
+    },
+    {
+      "id": "pickup_gold",
+      "file": "DENSE_PICKUP_GOLD.json",
+      "role": "Pickup — Gold Coin",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 564,
+      "paletteColorCount": 564,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "pickup_gem",
+      "file": "DENSE_PICKUP_GEM.json",
+      "role": "Pickup — Gem",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 467,
+      "paletteColorCount": 471,
+      "omittedTileTokens": [
+        "BP",
+        "Bz"
+      ],
+      "cellDelta": 4
+    },
+    {
+      "id": "pickup_gift",
+      "file": "DENSE_PICKUP_GIFT.json",
+      "role": "Pickup — Mystery Gift",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 697,
+      "paletteColorCount": 697,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "pickup_heart",
+      "file": "DENSE_PICKUP_HEART.json",
+      "role": "Pickup — Vial",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 588,
+      "paletteColorCount": 592,
+      "omittedTileTokens": [
+        "F$",
+        "Mz"
+      ],
+      "cellDelta": 4
+    },
+    {
+      "id": "hero_sevf_ref",
+      "file": "DENSE_SEVF.json",
+      "role": "SevF Dense Frame Reference",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "48x100",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 2199,
+      "paletteColorCount": 2206,
+      "omittedTileTokens": [
+        "As",
+        "Cg",
+        "At",
+        "Aq"
+      ],
+      "cellDelta": 7
+    },
+    {
+      "id": "hero_sevice_ref",
+      "file": "DENSE_SEVICE.json",
+      "role": "Sev Frostbound Dense Ref",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "48x100",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 3614,
+      "paletteColorCount": 3614,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "hero_sevsun_ref",
+      "file": "DENSE_SEVSUN.json",
+      "role": "Sev Sunfire Dense Ref",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "48x100",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 3188,
+      "paletteColorCount": 3188,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "hero_sevswarm_ref",
+      "file": "DENSE_SEVSWARM.json",
+      "role": "Sev Venom Dense Ref",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "48x100",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 3484,
+      "paletteColorCount": 3484,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "hero_sevtempest_ref",
+      "file": "DENSE_SEVTEMPEST.json",
+      "role": "Sev Tempest Dense Ref",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "48x100",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 3733,
+      "paletteColorCount": 3733,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "hero_sevwolf_ref",
+      "file": "DENSE_SEVWOLF.json",
+      "role": "Sev Moonfang Dense Ref",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "48x100",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 2928,
+      "paletteColorCount": 2931,
+      "omittedTileTokens": [
+        "CU",
+        "Bg"
+      ],
+      "cellDelta": 3
+    },
+    {
+      "id": "hero_sevvoid_ref",
+      "file": "DENSE_SEVVOID.json",
+      "role": "Sev Void Dense Ref",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "48x100",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 2678,
+      "paletteColorCount": 2687,
+      "omittedTileTokens": [
+        "Dj",
+        "CP",
+        "At",
+        "BJ",
+        "BV"
+      ],
+      "cellDelta": 9
+    }
+  ]
+}

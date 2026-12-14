@@ -1195,7 +1195,18 @@ export function drawModularCharacterFx2D(ctx, fxSpec, geom, pass, tSec = 0, opts
   if (!fxSpec || !geom) return;
   const glowOn = opts.glowOn !== false;
   const fallbackGlow = fxSpec.glowHex || '#38bdf8';
-  const compPal = resolveEnergyPalette(fxSpec.companionEnergyType || 'match_glow', fallbackGlow);
+  const compTint = (typeof fxSpec.companionTintHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(fxSpec.companionTintHex))
+    ? fxSpec.companionTintHex
+    : null;
+  const compAccent = (typeof fxSpec.companionAccentHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(fxSpec.companionAccentHex))
+    ? fxSpec.companionAccentHex
+    : null;
+  const compPal = compTint
+    ? resolveEnergyPalette('match_glow', compTint)
+    : resolveEnergyPalette(fxSpec.companionEnergyType || 'match_glow', fallbackGlow);
+  if (compTint && compAccent) {
+    compPal.core = compAccent;
+  }
 
   drawBodyOverlayFx2D(ctx, fxSpec.bodyOverlayFx, geom, pass, tSec, fallbackGlow, glowOn);
   drawCompanions2D(ctx, fxSpec.companions, geom, pass, tSec, compPal, glowOn);

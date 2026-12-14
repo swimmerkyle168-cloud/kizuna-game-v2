@@ -78,6 +78,11 @@ app.get(['/forge', '/KIZUNA_CHARACTER_FORGE.html'], (_req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CHARACTER_FORGE.html'));
 });
 
+app.get(['/play', '/KIZUNA.html'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(ROOT_DIR, 'KIZUNA.html'));
+});
+
 let cachedAuditPayload = null;
 let cachedAuditAt = 0;
 
@@ -331,6 +336,7 @@ app.get('/api/firebase-config', async (_req, res) => {
       appId: cfg.appId,
       apiKey: cfg.apiKey,
       authDomain: cfg.authDomain,
+      firestoreDatabaseId: cfg.firestoreDatabaseId || '',
       storageBucket: cfg.storageBucket,
       messagingSenderId: cfg.messagingSenderId,
       measurementId: cfg.measurementId || '',
@@ -450,6 +456,10 @@ function createGzipJsonMiddleware(dirs, cacheControl) {
   };
 }
 
+app.use('/models/pack', createGzipJsonMiddleware(
+  [path.join(ROOT_DIR, 'models', 'pack')],
+  'public, max-age=3600'
+));
 app.use('/models/export', createGzipJsonMiddleware(
   [path.join(ROOT_DIR, 'models', 'export'), path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'export')],
   'public, max-age=3600'
@@ -459,12 +469,44 @@ app.use('/pipeline', createGzipJsonMiddleware(
   'no-store'
 ));
 
+app.use('/models/pack', express.static(path.join(ROOT_DIR, 'models', 'pack'), exportCacheStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'models', 'export'), exportCacheStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'export'), exportCacheStaticOpts));
 
+const RETIRED_YELLOW_PREVIEW_ROUTES = new Set([
+  '/ROSTER_REVIEW.html',
+  '/FROST_ATTACK_SANDBOX.html',
+  '/FROST_PROJECTILE_SANDBOX.html',
+  '/FROST_PLAYABLE_25D_SANDBOX.html',
+  '/FROST_CAUSAL_ANIMATION_SANDBOX.html',
+  '/KIZUNA_CREATOR_REVIEW_HUB.html',
+  '/ENERGY_LIGHTING_CALIBRATION_REVIEW.html',
+  '/NINETEEN_BOSS_COMPLETENESS_REVIEW.html',
+]);
+
+app.use((req, res, next) => {
+  const reqPath = String(req.path || '');
+  const baseName = `/${path.posix.basename(reqPath)}`;
+  if (RETIRED_YELLOW_PREVIEW_ROUTES.has(baseName)) {
+    return res.status(410).json({
+      error: 'Legacy preview page retired. Use /kizuna (blue Creator Sandbox) or /play (KIZUNA Game).',
+    });
+  }
+  if (reqPath.startsWith('/kizuna-2-handoff/') && reqPath.endsWith('.html') && reqPath !== '/kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html') {
+    return res.status(404).json({ error: 'Legacy handoff HTML route is disabled.' });
+  }
+  next();
+});
+
+app.use('/src', express.static(path.join(ROOT_DIR, 'src'), noStoreStaticOpts));
+app.use('/kizuna-2-handoff/scripts/lib', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'scripts', 'lib'), noStoreStaticOpts));
+app.use('/kizuna-2-handoff/models/source', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'source'), noStoreStaticOpts));
+app.use('/kizuna-2-handoff/models/export', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'export'), exportCacheStaticOpts));
+app.use('/kizuna-2-handoff/public', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'public'), noStoreStaticOpts));
+app.use('/kizuna-2-handoff/assets', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'assets'), noStoreStaticOpts));
+app.use('/kizuna-2-handoff/pipeline', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'pipeline'), noStoreStaticOpts));
 app.use(express.static(path.join(ROOT_DIR, 'public'), noStoreStaticOpts));
 app.use(express.static(ROOT_DIR, noStoreStaticOpts));
-app.use(express.static(path.join(ROOT_DIR, 'kizuna-2-handoff'), noStoreStaticOpts));
 
 app.listen(PORT, HOST, () => {
   console.log(`Kizuna server running on http://${HOST}:${PORT}`);

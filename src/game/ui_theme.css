@@ -1,0 +1,296 @@
+/**
+ * KIZUNA — FORGED CITADEL & ARCANE INSTRUMENTATION DESIGN TOKENS & SHARED SHELL
+ * 60-30-10 Obsidian / Forged Iron & Bronze / Gold & Arcane Semantic Telemetry
+ */
+:root {
+  --kz-canvas: #0b0b0f;
+  --kz-surface-1: #121218;
+  --kz-surface-2: #171720;
+  --kz-surface-3: #1e1e29;
+  --kz-border-subtle: rgba(148, 163, 184, 0.16);
+  --kz-border-bronze: #523e1e;
+  --kz-border-gold: rgba(212, 169, 56, 0.56);
+
+  --kz-gold: #d4a938;
+  --kz-gold-hi: #fde68a;
+  --kz-arcane-cyan: #38bdf8;
+  --kz-arcane-violet: #a855f7;
+  --kz-emerald: #34d399;
+  --kz-crimson: #f87171;
+  --kz-amber: #fbbf24;
+
+  --kz-text: #f1f5f9;
+  --kz-text-muted: #9aa6b8;
+  --kz-text-dim: #758296;
+
+  --kz-font-display: 'Cinzel', Georgia, serif;
+  --kz-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --kz-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.kz-tabular {
+  font-family: var(--kz-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.kz-display {
+  font-family: var(--kz-font-display);
+  letter-spacing: 0.04em;
+}
+
+.kz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: var(--kz-font-sans);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.1;
+  padding: 8px 13px;
+  border-radius: 5px;
+  border: 1px solid var(--kz-border-subtle);
+  background: var(--kz-surface-2);
+  color: var(--kz-text);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.kz-btn:hover:not(:disabled) {
+  border-color: var(--kz-border-gold);
+  background: var(--kz-surface-3);
+  color: var(--kz-gold-hi);
+}
+
+.kz-btn:focus-visible {
+  outline: 2px solid var(--kz-arcane-cyan);
+  outline-offset: 2px;
+}
+
+.kz-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.kz-btn-gold {
+  border-color: var(--kz-border-gold);
+  background: linear-gradient(180deg, rgba(82, 62, 30, 0.92), rgba(44, 32, 16, 0.96));
+  color: var(--kz-gold-hi);
+}
+
+.kz-btn-gold:hover:not(:disabled) {
+  border-color: var(--kz-gold);
+  background: linear-gradient(180deg, rgba(108, 82, 38, 0.96), rgba(58, 42, 20, 0.98));
+  color: #ffffff;
+}
+
+.kz-btn-cyan {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(14, 42, 68, 0.72);
+  color: #bae6fd;
+}
+
+/* Level 1 Viewport-Clamped Quick Tooltip */
+.kz-item-tooltip {
+  position: fixed;
+  z-index: 9400;
+  width: 312px;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+  background: rgba(11, 11, 16, 0.96);
+  border: 1px solid var(--kz-border-gold);
+  border-radius: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  padding: 10px 12px;
+  color: var(--kz-text);
+  font-family: var(--kz-font-sans);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.kz-tt-head {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--kz-border-subtle);
+}
+
+.kz-tt-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 5px;
+  background: var(--kz-canvas);
+  border: 1px solid var(--kz-border-bronze);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.kz-tt-title {
+  font-family: var(--kz-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.kz-tt-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--kz-text-muted);
+  font-family: var(--kz-font-mono);
+}
+
+.kz-tt-metrics {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+
+.kz-tt-section {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--kz-border-subtle);
+  font-size: 11.5px;
+}
+
+.kz-tt-hint {
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--kz-arcane-cyan);
+  font-family: var(--kz-font-mono);
+  text-align: right;
+}
+
+/* Level 2 Non-Destructive Right-Click / [I] / Gamepad Expanded Artifact Inspection Modal */
+.kz-inspect-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(6, 7, 11, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.kz-inspect-backdrop[hidden] {
+  display: none !important;
+}
+
+.kz-inspect-modal {
+  width: min(920px, 100%);
+  max-height: min(680px, calc(100vh - 36px));
+  background: var(--kz-surface-1);
+  border: 1px solid var(--kz-border-gold);
+  border-radius: 8px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--kz-text);
+  font-family: var(--kz-font-sans);
+}
+
+.kz-inspect-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--kz-surface-2);
+  border-bottom: 1px solid var(--kz-border-bronze);
+}
+
+.kz-inspect-body {
+  display: grid;
+  grid-template-columns: 200px 1.25fr 1fr;
+  gap: 14px;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+
+@media (max-width: 820px) {
+  .kz-inspect-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kz-inspect-card {
+  background: var(--kz-surface-2);
+  border: 1px solid var(--kz-border-subtle);
+  border-radius: 6px;
+  padding: 11px 12px;
+}
+
+.kz-inspect-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.kz-inspect-canvas-frame {
+  width: 144px;
+  height: 144px;
+  border-radius: 6px;
+  background: var(--kz-canvas);
+  border: 1px solid var(--kz-border-bronze);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kz-inspect-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--kz-text-muted);
+  font-family: var(--kz-font-mono);
+  margin-bottom: 6px;
+}
+
+.kz-inspect-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.kz-inspect-table td {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+}
+
+.kz-inspect-table td:last-child {
+  text-align: right;
+  font-family: var(--kz-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.kz-delta-pos { color: var(--kz-emerald); font-weight: 700; }
+.kz-delta-neg { color: var(--kz-crimson); font-weight: 700; }
+.kz-flag-warn { color: var(--kz-amber); font-family: var(--kz-font-mono); font-size: 11px; }
+
+.kz-inspect-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--kz-surface-2);
+  border-top: 1px solid var(--kz-border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-btn,
+  .kz-inspect-backdrop,
+  .kz-item-tooltip {
+    transition: none !important;
+    animation: none !important;
+  }
+}

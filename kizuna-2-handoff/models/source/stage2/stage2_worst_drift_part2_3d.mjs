@@ -25,72 +25,81 @@ import {
 } from './stage2_pose_helpers.mjs';
 
 /* ============================================================================
- * 6. DREADNOUGHT — Dark Studded Siege Mech + Solid Waist + Cyan Plasma Cone
+ * 6. DREADNOUGHT — Ancient Civilization Relic-Titan Modernized & Tainted by Evil
  * ============================================================================ */
 const DREAD_MATS = {
-  gunmetal:   { baseHex: '#28313b', shadowHex: '#0b0f14', hiHex: '#5a6878', accentHex: '#94a3b8', bank: 'armor', detailPattern: 'filigree' },
-  darkPlate:  { baseHex: '#151b22', shadowHex: '#05070a', hiHex: '#333e4b', bank: 'dark' },
-  rivetSteel: { baseHex: '#8c9bae', shadowHex: '#2d3743', hiHex: '#e2e8f0', bank: 'metal' },
-  cyanGlow:   { baseHex: '#38bdf8', shadowHex: '#0284c7', hiHex: '#e0f2fe', bank: 'glow', emissive: true },
-  cyanBeam:   { baseHex: '#67e8f9', shadowHex: '#0ea5e9', hiHex: '#f0f9ff', bank: 'glow', emissive: true },
-  crimsonGlow:{ baseHex: '#ef4444', shadowHex: '#991b1b', hiHex: '#fca5a5', bank: 'glow', emissive: true },
-  purpleCoil: { baseHex: '#a855f7', shadowHex: '#581c87', hiHex: '#d8b4fe', bank: 'glow', emissive: true },
-  hazardYellow:{ baseHex: '#eab308', shadowHex: '#78350f', hiHex: '#fef08a', bank: 'gold' }
+  obsidianAlloy:{ baseHex: '#253247', shadowHex: '#0a101b', hiHex: '#5c7291', accentHex: '#d97706', bank: 'armor', detailPattern: 'filigree' },
+  darkPlate:    { baseHex: '#121824', shadowHex: '#04060a', hiHex: '#2f3d54', bank: 'dark' },
+  ancientGold:  { baseHex: '#d98a1c', shadowHex: '#5c3108', hiHex: '#fde68a', bank: 'gold' },
+  verdigrisTeal:{ baseHex: '#0f766e', shadowHex: '#042f2e', hiHex: '#5eead4', bank: 'armor' },
+  ivoryRelic:   { baseHex: '#cbd5e1', shadowHex: '#475569', hiHex: '#f8fafc', bank: 'metal' },
+  cyanGlow:     { baseHex: '#38bdf8', shadowHex: '#0284c7', hiHex: '#e0f2fe', bank: 'glow', emissive: true },
+  crimsonTaint: { baseHex: '#e11d48', shadowHex: '#881337', hiHex: '#fda4af', bank: 'glow', emissive: true },
+  voidViolet:   { baseHex: '#9333ea', shadowHex: '#3b0764', hiHex: '#e9d5ff', bank: 'glow', emissive: true }
 };
 
 export function createDreadnought3DRig() {
   const rig = createHumanoidSkeleton({
     pelvisY: 1.00, spineH: 0.20, chestH: 0.26, neckY: 0.23,
-    shoulderX: 0.44, shoulderY: 0.24, upperArmL: 0.39, forearmL: 0.39,
+    shoulderX: 0.45, shoulderY: 0.24, upperArmL: 0.39, forearmL: 0.39,
     hipX: 0.21, thighL: 0.49, calfL: 0.47
   });
   const { bones, addSocket } = rig;
 
-  // 1. Armored Pelvis, Tassets & Riveted Siege Belt
-  const pelvisPlate = makePartMesh(new THREE.BoxGeometry(0.56, 0.26, 0.38), DREAD_MATS.darkPlate, 'DREAD_PELVIS_ARMOR');
+  // 1. Ancient Relic Pelvis, Gilded Tassets & Corrupted Seal Belt
+  const pelvisPlate = makePartMesh(new THREE.BoxGeometry(0.54, 0.25, 0.36), DREAD_MATS.darkPlate, 'DREAD_PELVIS_ARMOR');
   pelvisPlate.position.set(0, 0.04, 0);
   bones.pelvis.add(pelvisPlate);
 
-  const groinPlate = makePartMesh(new THREE.BoxGeometry(0.24, 0.30, 0.43), DREAD_MATS.gunmetal, 'DREAD_GROIN_GUARD');
+  const groinPlate = makePartMesh(new THREE.BoxGeometry(0.22, 0.30, 0.42), DREAD_MATS.obsidianAlloy, 'DREAD_GROIN_GUARD');
   groinPlate.position.set(0, -0.04, 0.03);
   bones.pelvis.add(groinPlate);
-  const groinRivet = makePartMesh(new THREE.BoxGeometry(0.06, 0.20, 0.05), DREAD_MATS.rivetSteel, 'DREAD_GROIN_TRIM');
-  groinRivet.position.set(0, -0.04, 0.23);
-  bones.pelvis.add(groinRivet);
+  const groinInlay = makePartMesh(new THREE.BoxGeometry(0.08, 0.22, 0.04), DREAD_MATS.verdigrisTeal, 'DREAD_GROIN_TEAL');
+  groinInlay.position.set(0, -0.04, 0.235);
+  bones.pelvis.add(groinInlay);
+  const groinGold = makePartMesh(new THREE.BoxGeometry(0.032, 0.24, 0.05), DREAD_MATS.ancientGold, 'DREAD_GROIN_FILIGREE');
+  groinGold.position.set(0, -0.04, 0.245);
+  bones.pelvis.add(groinGold);
 
-  const waistBelt = makePartMesh(new THREE.BoxGeometry(0.60, 0.11, 0.42), DREAD_MATS.darkPlate, 'DREAD_WAIST_BELT');
+  const waistBelt = makePartMesh(new THREE.BoxGeometry(0.60, 0.105, 0.41), DREAD_MATS.ancientGold, 'DREAD_WAIST_BELT');
   waistBelt.position.set(0, 0.15, 0.01);
   bones.pelvis.add(waistBelt);
-  const beltBuckle = makePartMesh(new THREE.BoxGeometry(0.16, 0.125, 0.07), DREAD_MATS.rivetSteel, 'DREAD_BELT_BUCKLE');
-  beltBuckle.position.set(0, 0.15, 0.215);
-  bones.pelvis.add(beltBuckle);
+  const beltSigil = makePartMesh(new THREE.OctahedronGeometry(0.072, 0), DREAD_MATS.crimsonTaint, 'DREAD_BELT_SIGIL', { forceGlyph: '@' });
+  beltSigil.scale.set(1.1, 1.0, 0.55);
+  beltSigil.position.set(0, 0.15, 0.225);
+  bones.pelvis.add(beltSigil);
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const tasset = makePartMesh(new THREE.BoxGeometry(0.20, 0.30, 0.36), DREAD_MATS.gunmetal, `DREAD_TASSET_${side}`);
+    const tasset = makePartMesh(new THREE.BoxGeometry(0.20, 0.31, 0.34), DREAD_MATS.obsidianAlloy, `DREAD_TASSET_${side}`);
     tasset.position.set(sgn * 0.28, -0.04, 0.01);
     tasset.rotation.z = sgn * 0.15;
     bones.pelvis.add(tasset);
-
-    for (let st = 0; st < 2; st++) {
-      const bStud = makePartMesh(new THREE.SphereGeometry(0.020, 6, 5), DREAD_MATS.rivetSteel, `DREAD_BELT_STUD_${side}_${st}`);
-      bStud.position.set(sgn * (0.14 + st * 0.09), 0.15, 0.218);
-      bones.pelvis.add(bStud);
-    }
+    const tassetTrim = makePartMesh(new THREE.BoxGeometry(0.18, 0.042, 0.36), DREAD_MATS.ancientGold, `DREAD_TASSET_TRIM_${side}`);
+    tassetTrim.position.set(sgn * 0.29, -0.17, 0.01);
+    tassetTrim.rotation.z = sgn * 0.15;
+    bones.pelvis.add(tassetTrim);
+    const tassetTeal = makePartMesh(new THREE.BoxGeometry(0.12, 0.16, 0.04), DREAD_MATS.verdigrisTeal, `DREAD_TASSET_INLAY_${side}`);
+    tassetTeal.position.set(sgn * 0.27, -0.03, 0.175);
+    tassetTeal.rotation.z = sgn * 0.15;
+    bones.pelvis.add(tassetTeal);
   }
 
-  // 2. Solid Segmented Abdominal Armor on bones.spine bridging Pelvis <-> Chest with ZERO gap!
-  const abCore = makePartMesh(new THREE.BoxGeometry(0.48, 0.44, 0.34), DREAD_MATS.darkPlate, 'DREAD_ABDOMEN_CORE');
+  // 2. Segmented Relic Spine & Corrupted Conduit Ribs
+  const abCore = makePartMesh(new THREE.BoxGeometry(0.46, 0.44, 0.33), DREAD_MATS.darkPlate, 'DREAD_ABDOMEN_CORE');
   abCore.position.set(0, 0.04, 0);
   bones.spine.add(abCore);
   for (let i = 0; i < 3; i++) {
-    const abPlate = makePartMesh(new THREE.BoxGeometry(0.50 - i * 0.02, 0.11, 0.38), DREAD_MATS.gunmetal, `DREAD_AB_PLATE_${i}`);
+    const abPlate = makePartMesh(new THREE.BoxGeometry(0.49 - i * 0.02, 0.10, 0.37), i === 1 ? DREAD_MATS.verdigrisTeal : DREAD_MATS.obsidianAlloy, `DREAD_AB_PLATE_${i}`);
     abPlate.position.set(0, -0.09 + i * 0.125, 0.025);
     bones.spine.add(abPlate);
-    const abRivet = makePartMesh(new THREE.BoxGeometry(0.18, 0.035, 0.04), DREAD_MATS.rivetSteel, `DREAD_AB_VENT_${i}`);
-    abRivet.position.set(0, -0.09 + i * 0.125, 0.21);
-    bones.spine.add(abRivet);
+    const abGold = makePartMesh(new THREE.BoxGeometry(0.24, 0.026, 0.04), DREAD_MATS.ancientGold, `DREAD_AB_TRIM_${i}`);
+    abGold.position.set(0, -0.09 + i * 0.125, 0.212);
+    bones.spine.add(abGold);
   }
+  const abVein = makePartMesh(new THREE.BoxGeometry(0.036, 0.32, 0.04), DREAD_MATS.voidViolet, 'DREAD_AB_TAINT_VEIN', { forceGlyph: '|' });
+  abVein.position.set(0, 0.04, 0.216);
+  bones.spine.add(abVein);
 
-  // 3. Heavy Layered Breastplate, Slatted Sternum Vent & Riveted Collar Gorget
+  // 3. Ornate Ancient Temple Breastplate, Astrolabe Reactor & Corrupted Taint Veins
   const hull = makePartMesh(
     createUpwardLatheGeo([[0, 0.26], [0.45, 0.38], [0.85, 0.41], [1, 0.28]], 0.46, 12, 1.24, 0.90),
     DREAD_MATS.darkPlate, 'DREAD_TORSO_HULL'
@@ -98,57 +107,68 @@ export function createDreadnought3DRig() {
   hull.position.set(0, -0.08, 0);
   bones.chest.add(hull);
 
-  const chestPlate = makePartMesh(new THREE.BoxGeometry(0.64, 0.34, 0.44), DREAD_MATS.gunmetal, 'DREAD_BREASTPLATE');
+  const chestPlate = makePartMesh(new THREE.BoxGeometry(0.64, 0.34, 0.43), DREAD_MATS.obsidianAlloy, 'DREAD_BREASTPLATE');
   chestPlate.position.set(0, 0.15, 0.03);
   bones.chest.add(chestPlate);
 
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const pec = makePartMesh(new THREE.BoxGeometry(0.24, 0.22, 0.14), DREAD_MATS.gunmetal, `DREAD_PEC_PLATE_${side}`);
-    pec.position.set(sgn * 0.19, 0.18, 0.22);
+    const pec = makePartMesh(new THREE.BoxGeometry(0.23, 0.22, 0.14), DREAD_MATS.verdigrisTeal, `DREAD_PEC_PLATE_${side}`);
+    pec.position.set(sgn * 0.20, 0.18, 0.215);
     pec.rotation.y = sgn * 0.16;
     bones.chest.add(pec);
-    const pecTrim = makePartMesh(new THREE.BoxGeometry(0.22, 0.035, 0.04), DREAD_MATS.rivetSteel, `DREAD_PEC_TRIM_${side}`);
-    pecTrim.position.set(sgn * 0.19, 0.08, 0.28);
-    pecTrim.rotation.y = sgn * 0.16;
-    bones.chest.add(pecTrim);
+    const pecGold = makePartMesh(new THREE.BoxGeometry(0.24, 0.038, 0.045), DREAD_MATS.ancientGold, `DREAD_PEC_GOLD_${side}`);
+    pecGold.position.set(sgn * 0.20, 0.27, 0.275);
+    pecGold.rotation.y = sgn * 0.16;
+    bones.chest.add(pecGold);
+    const pecVein = makePartMesh(new THREE.BoxGeometry(0.14, 0.022, 0.04), DREAD_MATS.crimsonTaint, `DREAD_PEC_TAINT_${side}`, { forceGlyph: '~' });
+    pecVein.position.set(sgn * 0.19, 0.13, 0.285);
+    pecVein.rotation.z = sgn * 0.35;
+    bones.chest.add(pecVein);
   }
 
-  // Slatted charcoal sternum grille (authentic to dreadnought_concept.png) + collar gorget
-  const grille = makePartMesh(new THREE.BoxGeometry(0.14, 0.23, 0.09), DREAD_MATS.darkPlate, 'DREAD_CHEST_GRILLE');
-  grille.position.set(0, 0.16, 0.25);
-  bones.chest.add(grille);
-  for (let b = 0; b < 4; b++) {
-    const slat = makePartMesh(new THREE.BoxGeometry(0.11, 0.022, 0.04), DREAD_MATS.rivetSteel, `DREAD_STERNUM_SLAT_${b}`);
-    slat.position.set(0, 0.08 + b * 0.052, 0.29);
-    bones.chest.add(slat);
-  }
+  // Sunken Ancient Astrolabe Reactor Core corrupted by crimson/violet malice
+  const reactorRing = makePartMesh(new THREE.TorusGeometry(0.115, 0.022, 7, 16), DREAD_MATS.ancientGold, 'DREAD_REACTOR_ASTROLABE');
+  reactorRing.position.set(0, 0.17, 0.265);
+  bones.chest.add(reactorRing);
+  const reactorCore = makePartMesh(new THREE.OctahedronGeometry(0.075, 0), DREAD_MATS.crimsonTaint, 'DREAD_REACTOR_CORE', { forceGlyph: '@' });
+  reactorCore.scale.set(1.0, 1.15, 0.65);
+  reactorCore.position.set(0, 0.17, 0.275);
+  bones.chest.add(reactorCore);
+  const reactorHalo = makePartMesh(new THREE.TorusGeometry(0.068, 0.012, 6, 12), DREAD_MATS.cyanGlow, 'DREAD_REACTOR_HALO', { forceGlyph: '=' });
+  reactorHalo.position.set(0, 0.17, 0.292);
+  bones.chest.add(reactorHalo);
 
-  const collarRim = makePartMesh(new THREE.TorusGeometry(0.22, 0.045, 7, 16), DREAD_MATS.gunmetal, 'DREAD_COLLAR_GORGET');
+  const collarRim = makePartMesh(new THREE.TorusGeometry(0.23, 0.044, 7, 16), DREAD_MATS.ancientGold, 'DREAD_COLLAR_GORGET');
   collarRim.rotation.x = Math.PI * 0.5;
   collarRim.scale.set(1.16, 0.94, 1.0);
-  collarRim.position.set(0, 0.30, 0.02);
+  collarRim.position.set(0, 0.31, 0.02);
   bones.chest.add(collarRim);
 
-  // 4. Twin Perforated Cylindrical Back Exhaust Smokestacks on bones.back_prop (Forge 'backProp' slot!)
+  // 4. Twin Ancient Obelisk-Pylon Dorsal Capacitors w/ Gilded Resonance Rings & Void Corruption
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const housing = makePartMesh(new THREE.BoxGeometry(0.18, 0.24, 0.16), DREAD_MATS.darkPlate, `DREAD_BACKPACK_BASE_${side}`);
+    const housing = makePartMesh(new THREE.BoxGeometry(0.18, 0.24, 0.16), DREAD_MATS.obsidianAlloy, `DREAD_BACKPACK_BASE_${side}`);
     housing.position.set(sgn * 0.18, 0.04, -0.06);
     bones.back_prop.add(housing);
 
-    const stack = makePartMesh(new THREE.CylinderGeometry(0.068, 0.084, 0.46, 10), DREAD_MATS.gunmetal, `DREAD_BACKPACK_EXHAUST_${side}`);
-    stack.position.set(sgn * 0.22, 0.25, -0.09);
-    stack.rotation.z = -sgn * 0.16;
-    stack.rotation.x = -0.18;
-    bones.back_prop.add(stack);
+    const pylon = makePartMesh(new THREE.CylinderGeometry(0.044, 0.076, 0.52, 6), DREAD_MATS.darkPlate, `DREAD_OBELISK_PYLON_${side}`);
+    pylon.position.set(sgn * 0.23, 0.28, -0.10);
+    pylon.rotation.z = -sgn * 0.22;
+    pylon.rotation.x = -0.18;
+    bones.back_prop.add(pylon);
 
-    const tip = makePartMesh(new THREE.CylinderGeometry(0.082, 0.072, 0.08, 10), DREAD_MATS.rivetSteel, `DREAD_BACKPACK_EXHAUST_TIP_${side}`);
-    tip.position.set(sgn * 0.26, 0.47, -0.13);
-    tip.rotation.z = -sgn * 0.16;
-    tip.rotation.x = -0.18;
-    bones.back_prop.add(tip);
+    const pylonGold = makePartMesh(new THREE.TorusGeometry(0.072, 0.015, 6, 10), DREAD_MATS.ancientGold, `DREAD_PYLON_RING_${side}`);
+    pylonGold.rotation.x = Math.PI * 0.5 - 0.18;
+    pylonGold.rotation.y = -sgn * 0.22;
+    pylonGold.position.set(sgn * 0.25, 0.38, -0.12);
+    bones.back_prop.add(pylonGold);
+
+    const pylonCrystal = makePartMesh(new THREE.OctahedronGeometry(0.062, 0), DREAD_MATS.voidViolet, `DREAD_PYLON_CRYSTAL_${side}`, { forceGlyph: '*' });
+    pylonCrystal.scale.set(0.85, 1.5, 0.85);
+    pylonCrystal.position.set(sgn * 0.29, 0.54, -0.15);
+    bones.back_prop.add(pylonCrystal);
   }
 
-  // 5. Two-Tier Stacked Studded & Spiked Shoulder Pauldrons (Forge 'shoulders' slot)
+  // 5. Stepped Ancient-Relic Pauldrons (Obsidian + Verdigris Inlay + Tarnished Gold Crown + Taint Slits)
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
     const pLower = makePartMesh(new THREE.SphereGeometry(0.255, 11, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), DREAD_MATS.darkPlate, `DREAD_PAULDRON_LOWER_${side}`);
     pLower.scale.set(1.16, 0.90, 1.06);
@@ -156,138 +176,211 @@ export function createDreadnought3DRig() {
     pLower.rotation.z = -sgn * 0.30;
     bones.chest.add(pLower);
 
-    const pUpper = makePartMesh(new THREE.SphereGeometry(0.235, 11, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), DREAD_MATS.gunmetal, `DREAD_PAULDRON_UPPER_${side}`);
+    const pUpper = makePartMesh(new THREE.SphereGeometry(0.232, 11, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), DREAD_MATS.obsidianAlloy, `DREAD_PAULDRON_UPPER_${side}`);
     pUpper.scale.set(1.14, 0.88, 1.04);
-    pUpper.position.set(sgn * 0.42, 0.32, 0);
+    pUpper.position.set(sgn * 0.43, 0.32, 0);
     pUpper.rotation.z = -sgn * 0.20;
     bones.chest.add(pUpper);
 
-    const trim = makePartMesh(new THREE.TorusGeometry(0.24, 0.024, 6, 14), DREAD_MATS.rivetSteel, `DREAD_PAULDRON_RIM_${side}`);
+    const pInlay = makePartMesh(new THREE.BoxGeometry(0.16, 0.10, 0.26), DREAD_MATS.verdigrisTeal, `DREAD_PAULDRON_TEAL_${side}`);
+    pInlay.position.set(sgn * 0.50, 0.30, 0);
+    pInlay.rotation.z = -sgn * 0.38;
+    bones.chest.add(pInlay);
+
+    const trim = makePartMesh(new THREE.TorusGeometry(0.245, 0.026, 6, 14), DREAD_MATS.ancientGold, `DREAD_PAULDRON_RIM_${side}`);
     trim.rotation.y = Math.PI * 0.5;
     trim.rotation.x = -sgn * 0.22;
     trim.position.set(sgn * 0.44, 0.28, 0);
     bones.chest.add(trim);
 
-    // Metallic dome rivets & dorsal crest spikes across each pauldron
-    for (let st = 0; st < 4; st++) {
-      const a = -0.55 + st * 0.38;
-      const stud = makePartMesh(new THREE.SphereGeometry(0.028, 6, 5), DREAD_MATS.rivetSteel, `DREAD_PAULDRON_STUD_${side}_${st}`);
-      stud.position.set(sgn * 0.50, 0.33 + Math.cos(a) * 0.06, Math.sin(a) * 0.20);
-      bones.chest.add(stud);
-    }
-    for (let sp = 0; sp < 3; sp++) {
-      const spike = makePartMesh(new THREE.ConeGeometry(0.028, 0.09, 5), DREAD_MATS.rivetSteel, `DREAD_PAULDRON_SPIKE_${side}_${sp}`);
-      spike.position.set(sgn * (0.34 + sp * 0.08), 0.47 - sp * 0.03, 0.0);
-      spike.rotation.z = -sgn * (0.15 + sp * 0.18);
-      bones.chest.add(spike);
+    const pVein = makePartMesh(new THREE.BoxGeometry(0.035, 0.04, 0.28), DREAD_MATS.crimsonTaint, `DREAD_PAULDRON_TAINT_${side}`, { forceGlyph: '=' });
+    pVein.position.set(sgn * 0.54, 0.26, 0);
+    bones.chest.add(pVein);
+
+    for (let sp = 0; sp < 2; sp++) {
+      const fin = makePartMesh(new THREE.ConeGeometry(0.030, 0.13, 4), DREAD_MATS.ancientGold, `DREAD_PAULDRON_FIN_${side}_${sp}`);
+      fin.position.set(sgn * (0.36 + sp * 0.11), 0.48 - sp * 0.04, 0.0);
+      fin.rotation.z = -sgn * (0.18 + sp * 0.24);
+      bones.chest.add(fin);
     }
   }
 
-  // 6. Dome Armored Helmet, Side Ear Cylinders & Glowing Cyan T-Visor (Forge 'headgear' + 'head')
+  // 6. Ancient Sentinel Relic Helm (Obsidian + Ivory Faceplate + Gilded Crown Crest + Dual Cyan/Crimson Visor)
   const headCore = makePartMesh(new THREE.SphereGeometry(0.175, 10, 8), DREAD_MATS.darkPlate, 'DREAD_HEAD_CORE');
   headCore.position.set(0, 0.11, 0.02);
   bones.head.add(headCore);
-  const chinGuard = makePartMesh(new THREE.BoxGeometry(0.23, 0.115, 0.21), DREAD_MATS.darkPlate, 'DREAD_CHIN_GUARD');
-  chinGuard.position.set(0, 0.025, 0.075);
+  const chinGuard = makePartMesh(new THREE.BoxGeometry(0.22, 0.11, 0.20), DREAD_MATS.ivoryRelic, 'DREAD_CHIN_GUARD');
+  chinGuard.position.set(0, 0.028, 0.075);
   bones.head.add(chinGuard);
 
-  const dome = makePartMesh(new THREE.SphereGeometry(0.195, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), DREAD_MATS.gunmetal, 'DREAD_HELM_DOME');
-  dome.scale.set(1.05, 1.06, 1.12);
-  dome.position.set(0, 0.125, 0.02);
+  const dome = makePartMesh(new THREE.SphereGeometry(0.195, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), DREAD_MATS.obsidianAlloy, 'DREAD_HELM_DOME');
+  dome.scale.set(1.05, 1.08, 1.12);
+  dome.position.set(0, 0.128, 0.02);
   bones.head.add(dome);
-  const helmCrest = makePartMesh(new THREE.BoxGeometry(0.055, 0.12, 0.30), DREAD_MATS.rivetSteel, 'DREAD_HELM_CREST');
-  helmCrest.position.set(0, 0.26, 0.01);
+  const helmCrest = makePartMesh(
+    createExtrudedGeo([[-0.03, 0.0], [0.03, 0.0], [0.022, 0.16], [0.0, 0.22], [-0.022, 0.16]], 0.30, 0.005),
+    DREAD_MATS.ancientGold, 'DREAD_HELM_CROWN_CREST'
+  );
+  helmCrest.position.set(0, 0.22, -0.13);
   bones.head.add(helmCrest);
 
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const ear = makePartMesh(new THREE.CylinderGeometry(0.078, 0.078, 0.06, 10), DREAD_MATS.rivetSteel, `DREAD_HELM_EAR_${side}`);
+    const ear = makePartMesh(new THREE.CylinderGeometry(0.076, 0.076, 0.055, 10), DREAD_MATS.ancientGold, `DREAD_HELM_EAR_${side}`);
     ear.rotation.z = Math.PI * 0.5;
     ear.position.set(sgn * 0.205, 0.12, 0.01);
     bones.head.add(ear);
+    const earGem = makePartMesh(new THREE.SphereGeometry(0.032, 6, 5), DREAD_MATS.voidViolet, `DREAD_EAR_GEM_${side}`, { forceGlyph: '@' });
+    earGem.position.set(sgn * 0.235, 0.12, 0.01);
+    bones.head.add(earGem);
   }
-  const visorHoriz = makePartMesh(new THREE.BoxGeometry(0.215, 0.048, 0.065), DREAD_MATS.cyanGlow, 'DREAD_T_VISOR_H', { forceGlyph: '@' });
+  const visorHoriz = makePartMesh(new THREE.BoxGeometry(0.215, 0.044, 0.065), DREAD_MATS.cyanGlow, 'DREAD_T_VISOR_H', { forceGlyph: '=' });
   visorHoriz.position.set(0, 0.145, 0.205);
   bones.head.add(visorHoriz);
-  const visorVert = makePartMesh(new THREE.BoxGeometry(0.052, 0.125, 0.065), DREAD_MATS.cyanGlow, 'DREAD_T_VISOR_V', { forceGlyph: '@' });
-  visorVert.position.set(0, 0.102, 0.208);
+  const visorVert = makePartMesh(new THREE.BoxGeometry(0.046, 0.12, 0.068), DREAD_MATS.crimsonTaint, 'DREAD_T_VISOR_V', { forceGlyph: '|' });
+  visorVert.position.set(0, 0.102, 0.210);
   bones.head.add(visorVert);
 
-  // 7. Massive Armored Limbs + Studded Right Gauntlet Fist + Studded Hydraulic Knee Pads
+  // 7. Armored Relic Limbs + Gilded Right War-Gauntlet + Verdigris Knee Greaves
   addSculptedHumanLimbs(bones, {
     upperArm: DREAD_MATS.darkPlate,
-    forearm: DREAD_MATS.gunmetal,
-    trim: DREAD_MATS.rivetSteel,
-    skin: DREAD_MATS.gunmetal,
+    forearm: DREAD_MATS.obsidianAlloy,
+    trim: DREAD_MATS.ancientGold,
+    skin: DREAD_MATS.obsidianAlloy,
     thigh: DREAD_MATS.darkPlate,
-    calf: DREAD_MATS.gunmetal,
+    calf: DREAD_MATS.obsidianAlloy,
     boots: DREAD_MATS.darkPlate
   }, 'DREAD', {
     upperArmL: 0.39, forearmL: 0.39, thighL: 0.49, calfL: 0.47,
-    armScale: 1.56, legScale: 1.48, includeKneePads: true, bootStyle: 'greave'
+    armScale: 1.54, legScale: 1.46, includeKneePads: true, bootStyle: 'greave'
   });
 
-  // Heavy Studded Right Gauntlet Shield & Clenched Armor Fist (-X)
-  const rGauntlet = makePartMesh(new THREE.CylinderGeometry(0.135, 0.125, 0.32, 10), DREAD_MATS.gunmetal, 'DREAD_GAUNTLET_R');
+  const rGauntlet = makePartMesh(new THREE.CylinderGeometry(0.13, 0.12, 0.32, 8), DREAD_MATS.obsidianAlloy, 'DREAD_GAUNTLET_R');
   rGauntlet.position.set(-0.02, -0.22, 0.02);
   bones.forearm_R.add(rGauntlet);
-  for (let st = 0; st < 3; st++) {
-    const gStud = makePartMesh(new THREE.SphereGeometry(0.026, 6, 5), DREAD_MATS.rivetSteel, `DREAD_GAUNTLET_STUD_R_${st}`);
-    gStud.position.set(-0.145, -0.12 - st * 0.09, 0.05);
-    bones.forearm_R.add(gStud);
-  }
-  const rBigFist = makePartMesh(new THREE.DodecahedronGeometry(0.145, 0), DREAD_MATS.gunmetal, 'DREAD_MECH_FIST_R');
+  const rGauntletGold = makePartMesh(new THREE.TorusGeometry(0.132, 0.018, 6, 12), DREAD_MATS.ancientGold, 'DREAD_GAUNTLET_RING_R');
+  rGauntletGold.rotation.x = Math.PI * 0.5;
+  rGauntletGold.position.set(-0.02, -0.32, 0.02);
+  bones.forearm_R.add(rGauntletGold);
+  const rGauntletVein = makePartMesh(new THREE.BoxGeometry(0.032, 0.24, 0.04), DREAD_MATS.crimsonTaint, 'DREAD_GAUNTLET_VEIN_R', { forceGlyph: '|' });
+  rGauntletVein.position.set(-0.145, -0.22, 0.04);
+  bones.forearm_R.add(rGauntletVein);
+
+  const rBigFist = makePartMesh(new THREE.DodecahedronGeometry(0.14, 0), DREAD_MATS.obsidianAlloy, 'DREAD_MECH_FIST_R');
   rBigFist.scale.set(1.06, 1.02, 1.12);
   rBigFist.position.set(0, -0.02, 0.03);
   bones.hand_R.add(rBigFist);
   for (let k = -1; k <= 1; k++) {
-    const kn = makePartMesh(new THREE.BoxGeometry(0.042, 0.045, 0.05), DREAD_MATS.rivetSteel, `DREAD_KNUCKLE_R_${k + 1}`);
+    const kn = makePartMesh(new THREE.BoxGeometry(0.038, 0.042, 0.05), DREAD_MATS.ancientGold, `DREAD_KNUCKLE_R_${k + 1}`);
     kn.position.set(k * 0.048, -0.04, 0.145);
     bones.hand_R.add(kn);
   }
 
-  // Studded knee pad rivets & wide steel ankle cuffs
   for (const [sgn, side, calf, foot] of [[-1, 'R', bones.calf_R, bones.foot_R], [1, 'L', bones.calf_L, bones.foot_L]]) {
-    const kStud = makePartMesh(new THREE.SphereGeometry(0.024, 6, 5), DREAD_MATS.rivetSteel, `DREAD_KNEE_STUD_${side}`);
-    kStud.position.set(0, 0.01, 0.145);
-    calf.add(kStud);
-    const bootRim = makePartMesh(new THREE.BoxGeometry(0.24, 0.075, 0.34), DREAD_MATS.gunmetal, `DREAD_BOOT_TRIM_${side}`);
+    const kGold = makePartMesh(new THREE.OctahedronGeometry(0.058, 0), DREAD_MATS.ancientGold, `DREAD_KNEE_CREST_${side}`);
+    kGold.scale.set(1.1, 1.25, 0.65);
+    kGold.position.set(0, 0.01, 0.155);
+    calf.add(kGold);
+    const shinTeal = makePartMesh(new THREE.BoxGeometry(0.11, 0.24, 0.045), DREAD_MATS.verdigrisTeal, `DREAD_SHIN_TEAL_${side}`);
+    shinTeal.position.set(0, -0.22, 0.125);
+    calf.add(shinTeal);
+    const bootRim = makePartMesh(new THREE.BoxGeometry(0.24, 0.072, 0.34), DREAD_MATS.ancientGold, `DREAD_BOOT_TRIM_${side}`);
     bootRim.position.set(0, -0.01, 0.06);
     foot.add(bootRim);
     void sgn;
   }
 
-  // 8. Giant Left-Arm Plasma Cannon + Glowing Cyan Projection Matrix Cone (parented on bones.weapon_L -> Forge 'weaponL'!)
+  // 8. Intricate Ancient-Civilization Relic Beam Cannon (Modernized & Tainted by Evil — Zero Bulky Cylinder!)
+  // Sleek tapered fluted obsidian rail-prongs, exposed corrupted crimson/violet crystal accelerator chamber,
+  // 4 golden astrolabe stabilizer rings, verdigris rune cooling fins, and multi-prong focal emitter!
   const cannonGroup = new THREE.Group();
   cannonGroup.name = 'DREAD_CANNON_MOUNT';
-  cannonGroup.position.set(0.02, 0.18, -0.02);
-  const shroud = makePartMesh(new THREE.CylinderGeometry(0.17, 0.195, 0.62, 12), DREAD_MATS.gunmetal, 'DREAD_PLASMA_SHROUD', { partLayer: 'WEAPON' });
-  shroud.position.set(0, -0.14, 0);
-  cannonGroup.add(shroud);
-  for (let i = 0; i < 3; i++) {
-    const ring = makePartMesh(new THREE.TorusGeometry(0.195, 0.026, 7, 14), DREAD_MATS.rivetSteel, `DREAD_CANNON_RING_${i}`, { partLayer: 'WEAPON' });
-    ring.rotation.x = Math.PI * 0.5;
-    ring.position.set(0, 0.04 - i * 0.17, 0);
-    cannonGroup.add(ring);
+  cannonGroup.position.set(0.02, 0.14, -0.02);
+
+  // Armored beveled relic breech cradle gripping the forearm
+  const breech = makePartMesh(new THREE.CylinderGeometry(0.125, 0.145, 0.24, 8), DREAD_MATS.obsidianAlloy, 'DREAD_RELIC_BREECH', { partLayer: 'WEAPON' });
+  breech.position.set(0, 0.02, 0);
+  cannonGroup.add(breech);
+  const breechGold = makePartMesh(new THREE.TorusGeometry(0.145, 0.020, 6, 12), DREAD_MATS.ancientGold, 'DREAD_BREECH_COLLAR', { partLayer: 'WEAPON' });
+  breechGold.rotation.x = Math.PI * 0.5;
+  breechGold.position.set(0, -0.08, 0);
+  cannonGroup.add(breechGold);
+
+  // Exposed Corrupted Crystal Accelerator Chamber (floating tainted prism inside 4 curved golden ribs!)
+  const crystalCore = makePartMesh(new THREE.OctahedronGeometry(0.082, 0), DREAD_MATS.crimsonTaint, 'DREAD_CANNON_CRYSTAL_CORE', { partLayer: 'WEAPON', forceGlyph: '@' });
+  crystalCore.scale.set(0.85, 1.85, 0.85);
+  crystalCore.position.set(0, -0.26, 0);
+  cannonGroup.add(crystalCore);
+  const crystalSheath = makePartMesh(new THREE.OctahedronGeometry(0.052, 0), DREAD_MATS.voidViolet, 'DREAD_CANNON_VOID_SHARD', { partLayer: 'WEAPON', forceGlyph: '*' });
+  crystalSheath.scale.set(0.7, 2.3, 0.7);
+  crystalSheath.position.set(0, -0.42, 0);
+  cannonGroup.add(crystalSheath);
+
+  // 4 Graceful Curved Ancient Bronze-Gold Chamber Ribs + Verdigris Cooling Vanes
+  for (let r = 0; r < 4; r++) {
+    const a = (r / 4) * Math.PI * 2 + Math.PI * 0.25;
+    const ribCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(Math.cos(a) * 0.12, -0.08, Math.sin(a) * 0.12),
+      new THREE.Vector3(Math.cos(a) * 0.155, -0.26, Math.sin(a) * 0.155),
+      new THREE.Vector3(Math.cos(a) * 0.095, -0.46, Math.sin(a) * 0.095)
+    ]);
+    cannonGroup.add(makePartMesh(new THREE.TubeGeometry(ribCurve, 8, 0.015, 5, false), DREAD_MATS.ancientGold, `DREAD_CANNON_RIB_${r}`, { partLayer: 'WEAPON' }));
+
+    const vane = makePartMesh(new THREE.BoxGeometry(0.022, 0.22, 0.075), DREAD_MATS.verdigrisTeal, `DREAD_CANNON_VANE_${r}`, { partLayer: 'WEAPON' });
+    vane.position.set(Math.cos(a) * 0.135, -0.22, Math.sin(a) * 0.135);
+    vane.rotation.y = -a;
+    cannonGroup.add(vane);
   }
-  const sideGlow = makePartMesh(new THREE.BoxGeometry(0.39, 0.12, 0.08), DREAD_MATS.cyanGlow, 'DREAD_CANNON_VENTS', { partLayer: 'WEAPON', forceGlyph: '=' });
-  sideGlow.position.set(0, -0.22, 0.06);
-  cannonGroup.add(sideGlow);
-  const muzzleCore = makePartMesh(new THREE.CylinderGeometry(0.135, 0.135, 0.10, 10), DREAD_MATS.cyanGlow, 'DREAD_CANNON_MUZZLE', { partLayer: 'WEAPON', forceGlyph: '@' });
-  muzzleCore.position.set(0, -0.46, 0);
-  cannonGroup.add(muzzleCore);
-  // Iconic Holographic Cyan Plasma Energy Cone Projecting from the Cannon Bore (from dreadnought_concept.png!)
-  const coneBeam = makePartMesh(new THREE.CylinderGeometry(0.11, 0.24, 0.44, 12), DREAD_MATS.cyanBeam, 'DREAD_PLASMA_CONE', { partLayer: 'WEAPON', forceGlyph: '%' });
-  coneBeam.position.set(0, -0.70, 0);
-  cannonGroup.add(coneBeam);
-  for (let r = 0; r < 2; r++) {
-    const cRing = makePartMesh(new THREE.TorusGeometry(0.16 + r * 0.045, 0.018, 6, 14), DREAD_MATS.cyanGlow, `DREAD_PLASMA_RING_${r}`, { partLayer: 'WEAPON', forceGlyph: '=' });
-    cRing.rotation.x = Math.PI * 0.5;
-    cRing.position.set(0, -0.60 - r * 0.16, 0);
-    cannonGroup.add(cRing);
+
+  // Twin Tapered Fluted Obsidian Rail-Barrels framing a glowing cyan/crimson plasma conduit
+  for (const [rsgn, rSide] of [[-1, 'A'], [1, 'B']]) {
+    const rail = makePartMesh(new THREE.BoxGeometry(0.044, 0.56, 0.085), DREAD_MATS.obsidianAlloy, `DREAD_RAIL_BARREL_${rSide}`, { partLayer: 'WEAPON' });
+    rail.position.set(rsgn * 0.082, -0.54, 0);
+    rail.rotation.z = -rsgn * 0.045; // tapers gracefully toward the tip!
+    cannonGroup.add(rail);
+
+    const railTrim = makePartMesh(new THREE.BoxGeometry(0.018, 0.52, 0.095), DREAD_MATS.ancientGold, `DREAD_RAIL_GOLD_${rSide}`, { partLayer: 'WEAPON' });
+    railTrim.position.set(rsgn * 0.102, -0.54, 0);
+    railTrim.rotation.z = -rsgn * 0.045;
+    cannonGroup.add(railTrim);
   }
+
+  // Internal slender cyan/crimson corrupted energy channel running down the rail gap
+  const energyRod = makePartMesh(new THREE.CylinderGeometry(0.022, 0.032, 0.56, 8), DREAD_MATS.cyanGlow, 'DREAD_CANNON_ENERGY_CHANNEL', { partLayer: 'WEAPON', forceGlyph: '|' });
+  energyRod.position.set(0, -0.56, 0);
+  cannonGroup.add(energyRod);
+
+  // Triple Concentric Ancient Astrolabe Focusing Halos (graduated radii, sleek relic elegance!)
+  const haloSpecs = [
+    { y: -0.44, rad: 0.145, tube: 0.016, mat: DREAD_MATS.ancientGold, tilt: 0.12 },
+    { y: -0.64, rad: 0.122, tube: 0.014, mat: DREAD_MATS.cyanGlow,    tilt: -0.14 },
+    { y: -0.80, rad: 0.098, tube: 0.013, mat: DREAD_MATS.crimsonTaint,tilt: 0.10 }
+  ];
+  haloSpecs.forEach((hs, idx) => {
+    const halo = makePartMesh(new THREE.TorusGeometry(hs.rad, hs.tube, 6, 16), hs.mat, `DREAD_ASTROLABE_HALO_${idx}`, { partLayer: 'WEAPON' });
+    halo.rotation.x = Math.PI * 0.5 + hs.tilt;
+    halo.position.set(0, hs.y, 0);
+    cannonGroup.add(halo);
+  });
+
+  // 4 Sharp Gilded Emitter Petals focusing a razor-clean corrupted focal star at the muzzle!
+  for (let p = 0; p < 4; p++) {
+    const a = (p / 4) * Math.PI * 2;
+    const petal = makePartMesh(new THREE.ConeGeometry(0.022, 0.16, 4), DREAD_MATS.ancientGold, `DREAD_MUZZLE_PETAL_${p}`, { partLayer: 'WEAPON' });
+    petal.rotation.x = Math.PI + Math.sin(a) * 0.22;
+    petal.rotation.z = -Math.cos(a) * 0.22;
+    petal.position.set(Math.cos(a) * 0.068, -0.84, Math.sin(a) * 0.068);
+    cannonGroup.add(petal);
+  }
+  const muzzleSpark = makePartMesh(new THREE.OctahedronGeometry(0.056, 0), DREAD_MATS.crimsonTaint, 'DREAD_CANNON_FOCAL_CORE', { partLayer: 'WEAPON', forceGlyph: '@' });
+  muzzleSpark.position.set(0, -0.86, 0);
+  cannonGroup.add(muzzleSpark);
+  const muzzlePin = makePartMesh(new THREE.OctahedronGeometry(0.032, 0), DREAD_MATS.cyanGlow, 'DREAD_CANNON_FOCAL_PIN', { partLayer: 'WEAPON', forceGlyph: '*' });
+  muzzlePin.position.set(0, -0.92, 0);
+  cannonGroup.add(muzzlePin);
+
   bones.weapon_L.add(cannonGroup);
 
-  // Heavy battle-ready wide stance with cannon aimed forward (+Z) and right gauntlet clenched
+  // Heavy battle-ready wide stance with relic beam cannon leveled forward (+Z)
   bones.upper_arm_L.rotation.set(-0.34, 0, 0.18);
   bones.forearm_L.rotation.set(-0.62, 0, 0);
   bones.upper_arm_R.rotation.set(-0.22, 0, -0.22);
@@ -298,14 +391,14 @@ export function createDreadnought3DRig() {
   bones.calf_L.rotation.set(0.14, 0, 0);
 
   addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
-  addSocket('CHEST_CORE', bones.chest, 0, 0.16, 0.30);
-  addSocket('CROWN_APEX', bones.head, 0, 0.33, 0.02);
+  addSocket('CHEST_CORE', bones.chest, 0, 0.17, 0.30);
+  addSocket('CROWN_APEX', bones.head, 0, 0.38, 0.02);
   addSocket('WEAPON_GRIP_R', bones.forearm_R, 0, -0.10, 0.04);
   addSocket('WEAPON_TIP_R', bones.hand_R, 0, -0.04, 0.14);
-  addSocket('WEAPON_GRIP_L', cannonGroup, 0, 0.04, 0);
-  addSocket('HAND_CAST_L', cannonGroup, 0, -0.88, 0.02);
-  addSocket('BACK_WING_L', bones.back_prop, 0.26, 0.44, -0.12);
-  addSocket('BACK_WING_R', bones.back_prop, -0.26, 0.44, -0.12);
+  addSocket('WEAPON_GRIP_L', cannonGroup, 0, -0.10, 0);
+  addSocket('HAND_CAST_L', cannonGroup, 0, -0.92, 0.02);
+  addSocket('BACK_WING_L', bones.back_prop, 0.28, 0.52, -0.14);
+  addSocket('BACK_WING_R', bones.back_prop, -0.28, 0.52, -0.14);
 
   captureRestPose(rig);
   return rig;
