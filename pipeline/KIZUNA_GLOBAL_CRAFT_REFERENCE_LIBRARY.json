@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "KIZUNA Global Craftsmanship, Metallurgy & Jewellery Reference Library",
+  "direct_copy_prohibited": true,
+  "policy": "All references serve exclusively as structural, metallurgical, and artisanal engineering vocabulary. No copyrighted designs, trademarks, or proprietary patterns may be copied. Every KIZUNA item must express original construction derived from its maker, biome, and mechanical function.",
+  "craftTraditions": [
+    {
+      "id": "tiffany_architectural",
+      "name": "Architectural High-Jewellery Setting",
+      "inspirationDomain": "Tiffany & Co. Workshop Methodology",
+      "coreLesson": "Gemstones determine the entire architectural skeleton of the object rather than sitting as decorative stickers on a generic template.",
+      "constructionMethods": ["elevated_six_prong_gallery", "cathedral_shoulder_taper", "open_light_aperture", "cad_proportioned_bezel"],
+      "materials": ["frost_crystal", "forged_steel", "tarnished_gold"],
+      "stoneSettings": ["prong", "bezel"],
+      "surfaceTreatments": ["mirror_polish", "faceted_refraction"],
+      "silhouetteRule": "Primary stone geometry shapes the negative space and structural support ribs of the head or crown."
+    },
+    {
+      "id": "westwood_nana_punk",
+      "name": "Asymmetric Punk Hardware & Pearl Ornament",
+      "inspirationDomain": "Vivienne Westwood × NANA",
+      "coreLesson": "Combine industrial iron hardware, heavy chains, baroque pearls, safety-pin rivets, and bold asymmetry into an unmistakable rebel identity.",
+      "constructionMethods": ["asymmetric_collar", "chain_suspension", "riveted_plate", "pearl_orb_mount"],
+      "materials": ["forged_steel", "ancient_bronze", "void_onyx"],
+      "stoneSettings": ["bezel", "prong"],
+      "surfaceTreatments": ["hammered_patina", "chain_drape"],
+      "silhouetteRule": "Break bilateral symmetry with hanging chains, off-axis clasps, and pierced portcullis or orb cages."
+    },
+    {
+      "id": "cartier_panthere_sculptural",
+      "name": "Sculptural Anatomical Zoomorphic Form",
+      "inspirationDomain": "Cartier Panthère",
+      "coreLesson": "Animal motifs are sculpted directly into the structural anatomy of blades, claws, guards, and clasps rather than engraved onto flat surfaces.",
+      "constructionMethods": ["anatomical_fang_guard", "articulated_spine_grip", "sculpted_claw_grip", "pavé_spot_inlay"],
+      "materials": ["carved_bone", "void_onyx", "tarnished_gold"],
+      "stoneSettings": ["prong", "flush"],
+      "surfaceTreatments": ["spotted_inlay", "satin_brushed"],
+      "silhouetteRule": "Predatory curves, fangs, or talons must visibly bend the outer contour of the weapon or charm."
+    },
+    {
+      "id": "etruscan_goldsmithing",
+      "name": "Granulation & Braided Filigree Goldsmithing",
+      "inspirationDomain": "Etruscan Goldsmithing",
+      "coreLesson": "Micro-granulation beads, twisted filigree wirework, repoussé embossing, and tiered stone clusters establish rich heirloom tactility.",
+      "constructionMethods": ["granulation_bead_border", "twisted_filigree_cage", "repousse_emboss", "hinged_bail"],
+      "materials": ["tarnished_gold", "astral_brass", "ancient_bronze"],
+      "stoneSettings": ["bezel", "channel"],
+      "surfaceTreatments": ["granulation", "filigree_braid"],
+      "silhouetteRule": "Beaded perimeter crowns and open wirework frames create luminous high-detail edges readable at 64x64."
+    },
+    {
+      "id": "mughal_kundan_meenakari",
+      "name": "Foil-Backed Kundan & Meenakari Enamel",
+      "inspirationDomain": "Mughal Indian Jewellery",
+      "coreLesson": "Deep kundan gold-foil bezels lock faceted stones flush while vibrant meenakari enamel carries distinct chromatic identity on reverse and collar planes.",
+      "constructionMethods": ["kundan_gold_foil_collar", "meenakari_enamel_petals", "scolloped_lotus_gallery", "layered_drop_finial"],
+      "materials": ["tarnished_gold", "void_onyx", "obsidian_volcanic"],
+      "stoneSettings": ["kundan", "bezel"],
+      "surfaceTreatments": ["meenakari_enamel", "gold_foil_inlay"],
+      "silhouetteRule": "Scalloped lotus/petal bezels and suspended finial drops distinguish ceremonial pieces from stark utilitarian iron."
+    },
+    {
+      "id": "japanese_sword_fittings",
+      "name": "Shakudō, Shibuichi & Lacquered Swordcraft",
+      "inspirationDomain": "Japanese Sword Fittings (Tōsōgu)",
+      "coreLesson": "Contrasting patinated copper-gold alloys (shakudō), silver-copper shibuichi, diamond tsuka-ito wrapping, pierced tsuba guards, and visible hamon temper lines build quiet martial prestige.",
+      "constructionMethods": ["pierced_tsuba_guard", "tsuka_ito_diamond_wrap", "hamon_temper_ridge", "menuki_flush_inlay", "habaki_blade_collar"],
+      "materials": ["forged_steel", "obsidian_volcanic", "lacquered_wood"],
+      "stoneSettings": ["flush", "channel"],
+      "surfaceTreatments": ["shakudo_patina", "hamon_wave", "urushi_lacquer"],
+      "silhouetteRule": "Curved single-edge geometry with distinct habaki collar, disc/lobed tsuba, and wrapped tsuka silhouette."
+    },
+    {
+      "id": "akan_senegalese_goldwork",
+      "name": "Lost-Wax Cast & Embossed Royal Goldwork",
+      "inspirationDomain": "Akan & Senegalese Goldwork",
+      "coreLesson": "Cast lost-wax medallions, bold geometric ridges, stepped proverbs in relief, and high-karat hammered warmth communicate royal authority and narrative heritage.",
+      "constructionMethods": ["lost_wax_cast_relief", "stepped_geometric_ribs", "embossed_sun_disc", "filigree_spiral_boss"],
+      "materials": ["tarnished_gold", "ancient_bronze", "lacquered_wood"],
+      "stoneSettings": ["bezel", "flush"],
+      "surfaceTreatments": ["cast_relief", "gold_filigree"],
+      "silhouetteRule": "Bold stepped flanges, sun-disc bosses, and sculptural cast brackets read unmistakably even in flat binary silhouette."
+    },
+    {
+      "id": "gia_mechanical_settings",
+      "name": "Mechanical Gem Mounting & Optical Proportions",
+      "inspirationDomain": "Gemological Institute of America (GIA) Standards",
+      "coreLesson": "Every stone requires a believable mechanical seat (prongs, bezels, channels, or tension walls) with realistic girdle thickness and structural attachment to the parent weapon or relic.",
+      "constructionMethods": ["four_prong_basket", "tension_collar_bezel", "recessed_channel_rail", "flush_gypsy_seat"],
+      "materials": ["frost_crystal", "forged_steel", "astral_brass"],
+      "stoneSettings": ["prong", "bezel", "channel", "flush"],
+      "surfaceTreatments": ["faceted_table_highlight", "machined_chamfer"],
+      "silhouetteRule": "Never float detached gems without a visible cradle, claw, channel rail, or collar linking them to the body."
+    }
+  ],
+  "stoneSettingsVocabulary": ["prong", "bezel", "kundan", "channel", "flush"],
+  "blindCalibration8": [
+    { "slot": "Sword", "itemId": "seppukublade", "tradition": "japanese_sword_fittings", "stoneSetting": "flush" },
+    { "slot": "Dagger", "itemId": "twinfangdagger", "tradition": "cartier_panthere_sculptural", "stoneSetting": "prong" },
+    { "slot": "Staff", "itemId": "glacierstaff", "tradition": "tiffany_architectural", "stoneSetting": "prong" },
+    { "slot": "Shield", "itemId": "portcullis", "tradition": "westwood_nana_punk", "stoneSetting": "bezel" },
+    { "slot": "Crossbow", "itemId": "gildedbow", "tradition": "akan_senegalese_goldwork", "stoneSetting": "bezel" },
+    { "slot": "Charm", "itemId": "hourglasspendant", "tradition": "etruscan_goldsmithing", "stoneSetting": "channel" },
+    { "slot": "Boss Relic", "itemId": "frostlance", "tradition": "gia_mechanical_settings", "stoneSetting": "bezel" },
+    { "slot": "Mythic", "itemId": "voidgrasp", "tradition": "mughal_kundan_meenakari", "stoneSetting": "kundan" }
+  ]
+}

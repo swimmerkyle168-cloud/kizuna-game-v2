@@ -2387,7 +2387,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "lok",
       "voidt"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "ABYSSAL PEARL",
+      "key": "abyssalpearl",
+      "pattern": "ring",
+      "cooldown": "600f / 10s",
+      "desc": "ABYSSAL PEARL (signature spell (periodic auto-cast)), ring pattern, every 10s; range 220px"
+    },
     "lore": "It glows with light that never was. The deep keeps its own counsel.",
     "prefixes": [
       "voidt"
@@ -2839,7 +2845,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "fleet",
       "greedy"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "HOLLOW UNLOCK",
+      "key": "hollowunlock",
+      "pattern": "single",
+      "cooldown": "540f / 9s",
+      "desc": "HOLLOW UNLOCK (signature spell (periodic auto-cast)), single pattern, every 9s; range 380px"
+    },
     "lore": "Not a key. A tooth. The Hollow sheds them.",
     "prefixes": [],
     "suffixes": [
@@ -2930,7 +2942,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "frostA",
       "greedy"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "INK BLOT",
+      "key": "inkblot",
+      "pattern": "arc",
+      "cooldown": "600f / 10s",
+      "desc": "INK BLOT (signature spell (periodic auto-cast)), arc pattern, every 10s; range 350px"
+    },
     "lore": "Every story ends in ink. Hers ended mid-sentence.",
     "prefixes": [
       "droplvl",
@@ -2957,7 +2975,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "fleet",
       "greedy"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "WARD SEAL",
+      "key": "wardseal",
+      "pattern": "ring",
+      "cooldown": "600f / 10s",
+      "desc": "WARD SEAL (signature spell (periodic auto-cast)), ring pattern, every 10s; range 220px"
+    },
     "lore": "The last warden's key. It never turned. He wouldn't let it.",
     "prefixes": [],
     "suffixes": [
@@ -3180,7 +3204,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "mend",
       "sturdy"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "BRIAR BLOOM",
+      "key": "briarbloom",
+      "pattern": "burst",
+      "cooldown": "600f / 10s",
+      "desc": "BRIAR BLOOM (signature spell (periodic auto-cast)), burst pattern, every 10s; range 320px"
+    },
     "lore": "Plant one. Get a forest. The forest remembers being planted.",
     "prefixes": [],
     "suffixes": [
@@ -3402,7 +3432,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "frostA",
       "precise"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "PRISM GAZE",
+      "key": "prismgaze",
+      "pattern": "fan",
+      "cooldown": "540f / 9s",
+      "desc": "PRISM GAZE (signature spell (periodic auto-cast)), fan x3 pattern, every 9s; range 340px"
+    },
     "lore": "See every facet. Including your own. Especially your own.",
     "prefixes": [
       "frostA",
@@ -4047,7 +4083,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "frostA",
       "fleet"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "ANCHOR HOOK",
+      "key": "anchorhook",
+      "pattern": "single",
+      "cooldown": "480f / 8s",
+      "desc": "ANCHOR HOOK (signature spell (periodic auto-cast)), single pattern, every 8s; range 360px"
+    },
     "lore": "From the deepest wreck. It held the ship. It holds grudges.",
     "prefixes": [
       "pen",
@@ -4138,7 +4180,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "pierce",
       "precise"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "TEMPORAL KEY",
+      "key": "temporalkey",
+      "pattern": "fan",
+      "cooldown": "540f / 9s",
+      "desc": "TEMPORAL KEY (signature spell (periodic auto-cast)), fan x3 pattern, every 9s; range 340px"
+    },
     "lore": "It opens yesterday. Getting back is the hard part.",
     "prefixes": [
       "stun",
@@ -5339,7 +5387,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "fireA",
       "barrier"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "FURNACE COUNTER",
+      "key": "furnacecounter",
+      "pattern": "ring",
+      "cooldown": "passive",
+      "desc": "FURNACE COUNTER (shield spell (when-struck proc, 25%)), ring pattern. When-Struck proc at 25% per equipped shield; range 220px"
+    },
     "lore": "Plating from the war machine. Still warm. Still angry.",
     "prefixes": [
       "fireA"
@@ -5823,7 +5877,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "pierce",
       "flatdmg"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "MONOLITH SPIRE",
+      "key": "monolithspire",
+      "pattern": "piercing",
+      "cooldown": "600f / 10s",
+      "desc": "MONOLITH SPIRE (signature spell (periodic auto-cast)), piercing pattern, every 10s; range 410px"
+    },
     "lore": "A chip off the mountain he moved. It still leans that way.",
     "prefixes": [
       "heavy",
@@ -7809,7 +7869,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "swift",
       "greedy"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "CARAMEL FLARE",
+      "key": "caramelflare",
+      "pattern": "burst",
+      "cooldown": "540f / 9s",
+      "desc": "CARAMEL FLARE (signature spell (periodic auto-cast)), burst pattern, every 9s; range 320px"
+    },
     "lore": "It grants wishes. The wishes have cavities.",
     "prefixes": [
       "fireB",
@@ -8525,7 +8591,13 @@ export const MASTER_233_ITEMS_CATALOG = [
       "quick",
       "precise"
     ],
-    "specialSpell": null,
+    "specialSpell": {
+      "name": "SOLAR GRIN",
+      "key": "solargrin",
+      "pattern": "spiral",
+      "cooldown": "540f / 9s",
+      "desc": "SOLAR GRIN (signature spell (periodic auto-cast)), spiral flame pattern, every 9s; range 360px"
+    },
     "lore": "He was smiling when he lied. He's smiling now. Count the teeth. Then count your friends.",
     "prefixes": [
       "fireB",

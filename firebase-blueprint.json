@@ -14,7 +14,7 @@
         },
         "schemaVersion": {
           "type": "integer",
-          "description": "Canonical KIZUNA save schema version (2)."
+          "description": "Canonical KIZUNA save schema version (3; reads accept v2/v3)."
         },
         "saveRevision": {
           "type": "integer",
@@ -45,7 +45,7 @@
         },
         "payload": {
           "type": "object",
-          "description": "Bounded native Firestore Map mirroring KIZUNA_PLAYABLE_SAVE_V2 (version, saveRevision, updatedAtMs, allowlisted settings/stats/secrets, bestiary <= 64, discoveredItems <= 250, stashUnlocked, stash <= 60, optional activeRun)."
+          "description": "Bounded native Firestore Map mirroring KIZUNA_PLAYABLE_SAVE v3 (version 2|3, saveRevision, updatedAtMs, allowlisted settings/stats/secrets, bestiary <= 64, discoveredItems <= 250, stashUnlocked, stash <= 60, optional activeRun)."
         },
         "createdAt": {
           "type": "string",

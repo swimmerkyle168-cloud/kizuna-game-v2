@@ -63,8 +63,11 @@ export function pointTestCombatShape(px, py, r, shape) {
   if (kind === 'capsule') {
     const ax = shape.x;
     const ay = shape.y;
-    const bx = shape.x2 ?? (ax + Math.cos(shape.angle || 0) * (shape.length || 120));
-    const by = shape.y2 ?? (ay + Math.sin(shape.angle || 0) * (shape.length || 120));
+    const rawLen = shape.length ?? 120;
+    const radRaw = shape.radius || 12;
+    const effLen = shape.exactReach ? Math.max(4, rawLen - radRaw) : rawLen;
+    const bx = shape.x2 ?? (ax + Math.cos(shape.angle || 0) * effLen);
+    const by = shape.y2 ?? (ay + Math.sin(shape.angle || 0) * effLen);
     const abx = bx - ax;
     const aby = by - ay;
     const abLenSq = abx * abx + aby * aby;
@@ -76,7 +79,7 @@ export function pointTestCombatShape(px, py, r, shape) {
     const cy = ay + aby * t;
     const dx = px - cx;
     const dy = py - cy;
-    const rad = (shape.radius || 12) + r;
+    const rad = radRaw + r;
     return dx * dx + dy * dy <= rad * rad;
   }
 
@@ -152,6 +155,10 @@ export function createCombatState(options = {}) {
       damage: 18, element: 'physical', isOhk: false, label: '',
       statusEffect: null, statusFrames: 120, bossId: null, attackId: null,
       didHitPlayer: false, didGrazePlayer: false, hitMobIds: [], trackPlayer: true,
+      followBossMotion: false, weaponReachPx: 0, chargeSpanPx: 0,
+      originLockX: 0, originLockY: 0, lockedAngle: 0,
+      telegraphX: undefined, telegraphY: undefined, telegraphX2: undefined, telegraphY2: undefined,
+      zoneOffsetX: 0, zoneOffsetY: 0, zoneIsBossAnchored: false,
     });
   }
 
@@ -198,6 +205,8 @@ export function createCombatState(options = {}) {
       dashDirX: 0,
       dashDirY: -1,
       dashCooldownFrames: 0,
+      dashCharges: 1,
+      dashRechargeFrames: 0,
       framesSinceLastDash: 999,
       attackCooldownFrames: 0,
       signatureCooldownFrames: 0,
@@ -207,6 +216,11 @@ export function createCombatState(options = {}) {
       potionCooldownFrames: 0,
       pose: 'idle',
       poseFrames: 0,
+      animTime: 0,
+      walkCyclePhase: 0,
+      attackAnimDuration: 10,
+      dashTrail: [],
+      equipment: options.equipment || { leftHand: null, rightHand: null, neck: null },
       hitFlashFrames: 0,
       chillFrames: 0,
       slowFrames: 0,
@@ -215,6 +229,9 @@ export function createCombatState(options = {}) {
       burnFrames: 0,
       burnTickDmg: 0,
       burnTickCd: 0,
+      poisonFrames: 0,
+      poisonTickDmg: 0,
+      poisonTickCd: 0,
       isDead: false,
       deadX: 0,
       deadY: 0,
@@ -254,6 +271,9 @@ export function createCombatState(options = {}) {
       gatekeeperCleared: false,
       stormTriggered: false,
       stormCleared: false,
+      porkKingArmed: false,
+      porkKingTriggered: false,
+      porkKingCleared: false,
     },
     spaceInvaders: {
       active: false,
@@ -390,7 +410,7 @@ export function spawnAttackZone(state, cfg) {
     x2: cfg.x2 || cfg.x || 0,
     y2: cfg.y2 || cfg.y || 0,
     radius: cfg.radius || 80,
-    damage: cfg.damage || 10,
+    damage: cfg.damage ?? 10,
     tickInterval: cfg.tickInterval || 30,
     lifeFrames: 0,
     maxLifeFrames: cfg.maxLifeFrames || 180,
@@ -410,7 +430,7 @@ export function spawnAttackZone(state, cfg) {
   return z;
 }
 
-export function applyStatusToPlayer(state, status, durationFrames = 120) {
+export function applyStatusToPlayer(state, status, durationFrames = 120, srcX = null, srcY = null) {
   const p = state?.player;
   if (!p || !status || p.hp <= 0) return;
   if (status === 'CHILL') {
@@ -424,6 +444,23 @@ export function applyStatusToPlayer(state, status, durationFrames = 120) {
   } else if (status === 'BURN') {
     p.burnFrames = Math.max(p.burnFrames || 0, durationFrames);
     p.burnTickDmg = Math.max(p.burnTickDmg || 0, 5);
+  } else if (status === 'POISON') {
+    p.poisonFrames = Math.max(p.poisonFrames || 0, durationFrames);
+    p.poisonTickDmg = Math.max(p.poisonTickDmg || 0, 4);
+    spawnFloatText(state, p.x, p.y - 28, 'POISONED!', '#4ade80', 0.95, 28);
+  } else if (status === 'PUSH' || status === 'PULL') {
+    const refEnemy = (srcX == null || srcY == null) ? getNearestEnemy(state, p.x, p.y) : null;
+    const ox = srcX != null ? srcX : (refEnemy?.x ?? state.arenaW * 0.5);
+    const oy = srcY != null ? srcY : (refEnemy?.y ?? state.arenaH * 0.5);
+    const dx = p.x - ox;
+    const dy = p.y - oy;
+    const dist = Math.hypot(dx, dy) || 1;
+    const dirSign = status === 'PUSH' ? 1 : -1;
+    const shiftPx = status === 'PUSH' ? 52 : Math.min(64, Math.max(16, dist * 0.35));
+    p.x += (dx / dist) * shiftPx * dirSign;
+    p.y += (dy / dist) * shiftPx * dirSign;
+    clampToArena(state, p, 24);
+    spawnFloatText(state, p.x, p.y - 28, status === 'PUSH' ? 'KNOCKBACK!' : 'PULLED!', '#38bdf8', 0.95, 26);
   }
 }
 
@@ -439,7 +476,7 @@ export function spawnProjectile(state, cfg) {
       pr.vx = cfg.vx || 0; pr.vy = cfg.vy || 0;
       pr.ax = cfg.ax || 0; pr.ay = cfg.ay || 0;
       pr.radius = cfg.radius || 9;
-      pr.damage = cfg.damage || 10;
+      pr.damage = cfg.damage ?? 10;
       pr.element = cfg.element || 'physical';
       pr.colorHex = cfg.colorHex || (pr.owner === 'enemy' ? '#fb7185' : '#38bdf8');
       pr.coreHex = cfg.coreHex || '#0f172a';
@@ -503,12 +540,23 @@ export function spawnTelegraphHitbox(state, cfg) {
       const src = cfg.shape || {};
       sh.kind = src.kind || 'circle';
       sh.x = src.x || 0; sh.y = src.y || 0;
-      sh.x2 = src.x2 || 0; sh.y2 = src.y2 || 0;
       sh.radius = src.radius || 64; sh.angle = src.angle || 0;
       sh.halfW = src.halfW || 44; sh.halfH = src.halfH || 44;
       sh.rx = src.rx || 48; sh.ry = src.ry || 36;
       sh.innerRadius = src.innerRadius || 0; sh.outerRadius = src.outerRadius || 96;
       sh.halfAngle = src.halfAngle ?? Math.PI; sh.length = src.length || 220;
+      sh.exactReach = Boolean(src.exactReach);
+      if (src.x2 !== undefined && src.y2 !== undefined) {
+        sh.x2 = src.x2;
+        sh.y2 = src.y2;
+      } else if (sh.kind === 'capsule') {
+        const effLen = sh.exactReach ? Math.max(4, sh.length - sh.radius) : sh.length;
+        sh.x2 = sh.x + Math.cos(sh.angle) * effLen;
+        sh.y2 = sh.y + Math.sin(sh.angle) * effLen;
+      } else {
+        sh.x2 = undefined;
+        sh.y2 = undefined;
+      }
 
       hb.phase = 'windup_track';
       hb.elapsedFrames = 0;
@@ -516,7 +564,8 @@ export function spawnTelegraphHitbox(state, cfg) {
       hb.activeStartFrame = cfg.activeStartFrame ?? 38;
       hb.activeEndFrame = cfg.activeEndFrame ?? 48;
       hb.totalFrames = cfg.totalFrames ?? 60;
-      hb.damage = cfg.damage || 20;
+      hb.damage = cfg.damage ?? 20;
+      hb.visualOnly = Boolean(cfg.visualOnly) || hb.damage <= 0;
       hb.element = cfg.element || 'physical';
       hb.isOhk = Boolean(cfg.isOhk);
       hb.label = cfg.label || '';
@@ -528,6 +577,19 @@ export function spawnTelegraphHitbox(state, cfg) {
       hb.didGrazePlayer = false;
       hb.hitMobIds.length = 0;
       hb.trackPlayer = cfg.trackPlayer !== false;
+      hb.followBossMotion = Boolean(cfg.followBossMotion);
+      hb.weaponReachPx = cfg.weaponReachPx || 0;
+      hb.chargeSpanPx = cfg.chargeSpanPx || 0;
+      hb.originLockX = sh.x;
+      hb.originLockY = sh.y;
+      hb.lockedAngle = sh.angle || 0;
+      hb.telegraphX = undefined;
+      hb.telegraphY = undefined;
+      hb.telegraphX2 = undefined;
+      hb.telegraphY2 = undefined;
+      hb.zoneOffsetX = cfg.zoneOffsetX || 0;
+      hb.zoneOffsetY = cfg.zoneOffsetY || 0;
+      hb.zoneIsBossAnchored = Boolean(cfg.zoneIsBossAnchored);
       return hb;
     }
   }
@@ -613,6 +675,14 @@ export function applyDamageToPlayer(state, rawDmg, srcX = 0, srcY = 0) {
     p.deadPose = 'dead';
     spawnAscendingSoul(state, p.x, p.y - 10, true, '#c9a227');
   }
+  if ((p.stats.thorns || 0) > 0 && p.hp > 0) {
+    const thornsDmg = Math.max(1, Math.round(p.stats.thorns));
+    const target = getNearestEnemy(state, srcX || p.x, srcY || p.y);
+    if (target && !target.dead && target.hp > 0 && Math.hypot(target.x - p.x, target.y - p.y) <= 320) {
+      applyDamageToEnemy(state, target, thornsDmg, false, false);
+      spawnFloatText(state, target.x, target.y - 38, `THORNS ${thornsDmg}`, '#fbbf24', 0.9, 28);
+    }
+  }
   state.events.push({ type: 'playerHit', damage: finalDmg, x: srcX, y: srcY });
   return finalDmg;
 }
@@ -664,6 +734,10 @@ export function applyDamageToEnemy(state, enemy, dmg, isCrit = false, isDeadly =
       state.events.push({ type: 'bossKill', enemyId: enemy.bossId || enemy.id, x: enemy.x, y: enemy.y });
     } else {
       state.events.push({ type: 'mobKill', enemyId: enemy.id, x: enemy.x, y: enemy.y });
+      if (enemy.entityId === 'mob_pig_elite' && !state.secrets.porkKingArmed && !state.secrets.porkKingCleared) {
+        state.secrets.porkKingArmed = true;
+        state.events.push({ type: 'porkKingPortalArmed' });
+      }
     }
     for (let i = 0; i < (enemy.isBoss ? 26 : 10); i++) {
       const a = state.rng() * Math.PI * 2;
@@ -694,8 +768,10 @@ function firePlayerPrimary(state) {
   const p = state.player;
   const st = p.stats;
   const speed = 9.2 * (1 + (st.projSpeedPct || 0) / 100);
-  const wType = st.weaponType || 'Sword';
-  const maxRangePx = calcAutoWeaponRangePx(st);
+  const useOffhand = Boolean(st.dualWield && st.offhandWeaponType && p._offhandTurn);
+  if (st.dualWield && st.offhandWeaponType) p._offhandTurn = !p._offhandTurn;
+  const wType = useOffhand ? st.offhandWeaponType : (st.weaponType || 'Sword');
+  const maxRangePx = getCanonicalWeaponRangePx(wType, st);
   const eleColorMap = { physical: '#e2e8f0', fire: '#fb923c', ice: '#38bdf8', lightning: '#facc15', poison: '#4ade80', void: '#c084fc' };
   const col = eleColorMap[st.element] || '#38bdf8';
 
@@ -713,7 +789,10 @@ function firePlayerPrimary(state) {
     isCrit: hit.isCrit, isDeadly: hit.isDeadly,
   });
   p.pose = 'active';
-  p.poseFrames = 10;
+  p.poseFrames = 12;
+  p.attackAnimDuration = 12;
+  p.lastAttackWeaponType = wType;
+  p.attackHand = useOffhand ? 'left' : 'right';
   state.events.push({ type: 'playerFire', weaponType: wType });
 }
 
@@ -983,6 +1062,11 @@ function checkPickupCollisions(state) {
         spawnFloatText(state, obj.x, obj.y - 24, `SUMMONING STONE (${state.secrets.stones}/3)`, '#38bdf8', 1.15, 55);
         state.events.push({ type: 'secretStone', total: state.secrets.stones });
         state.secretObjects.splice(i, 1);
+      } else if (obj.kind === 'butcher_seal') {
+        state.secrets.porkKingArmed = true;
+        spawnFloatText(state, obj.x, obj.y - 24, "BUTCHER'S SEAL FOUND!", '#facc15', 1.15, 55);
+        state.events.push({ type: 'porkKingPortalArmed' });
+        state.secretObjects.splice(i, 1);
       }
     }
   }
@@ -1021,7 +1105,31 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       spawnFloatText(state, p.x, p.y - 22, `-${p.burnTickDmg || 4} BURN`, '#fb923c', 0.85, 24);
     }
   }
+  if (p.poisonFrames > 0) {
+    p.poisonFrames--;
+    p.poisonTickCd = (p.poisonTickCd || 0) - 1;
+    if (p.poisonTickCd <= 0 && p.hp > 0) {
+      p.poisonTickCd = 30;
+      p.hp = Math.max(1, p.hp - (p.poisonTickDmg || 4));
+      spawnFloatText(state, p.x, p.y - 22, `-${p.poisonTickDmg || 4} POISON`, '#4ade80', 0.85, 24);
+    }
+  }
+  const maxDashCharges = Math.max(1, Math.min(3, Math.floor(st.dashChargeMax || 1)));
+  if (p.dashCharges === undefined) p.dashCharges = maxDashCharges;
   if (p.dashCooldownFrames > 0) p.dashCooldownFrames--;
+  if (maxDashCharges > 1 && p.dashCharges < maxDashCharges) {
+    if ((p.dashRechargeFrames || 0) > 0) p.dashRechargeFrames--;
+    if ((p.dashRechargeFrames || 0) <= 0) {
+      p.dashCharges = Math.min(maxDashCharges, p.dashCharges + 1);
+      if (p.dashCharges < maxDashCharges) {
+        const cdr = Math.min(0.5, Math.max(0, (st.cdrPct || 0) / 100));
+        p.dashRechargeFrames = Math.max(ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES, Math.round(180 * (1 - cdr)));
+      }
+      p.dashCooldownFrames = 0;
+    }
+  } else if (maxDashCharges === 1) {
+    p.dashCharges = p.dashCooldownFrames <= 0 ? 1 : 0;
+  }
   p.framesSinceLastDash++;
   if (p.attackCooldownFrames > 0) p.attackCooldownFrames--;
   if (p.signatureCooldownFrames > 0) p.signatureCooldownFrames--;
@@ -1031,6 +1139,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     p.comboDecayFrames--;
     if (p.comboDecayFrames === 0) p.comboCount = 0;
   }
+  p.animTime = (p.animTime || 0) + 1;
   if (p.poseFrames > 0) {
     p.poseFrames--;
     if (p.poseFrames === 0) p.pose = 'idle';
@@ -1050,14 +1159,23 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
   }
   p.facingDir = angleToDir8(Math.cos(p.aimAngle), Math.sin(p.aimAngle));
 
+  const hasDashCharge = maxDashCharges > 1 ? p.dashCharges > 0 : p.dashCooldownFrames <= 0;
+  const dashChainFloor = maxDashCharges > 1 ? 14 : ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES;
   if (
     p.hp > 0 &&
-    p.dashCooldownFrames <= 0 &&
-    p.framesSinceLastDash >= ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES &&
+    hasDashCharge &&
+    p.framesSinceLastDash >= dashChainFloor &&
     consumeBufferedAction(state.inputBuffer, 'dash')
   ) {
     const cdr = Math.min(0.5, Math.max(0, (st.cdrPct || 0) / 100));
-    p.dashCooldownFrames = Math.max(ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES, Math.round(180 * (1 - cdr)));
+    const dashCd = Math.max(ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES, Math.round(180 * (1 - cdr)));
+    if (maxDashCharges > 1) {
+      p.dashCharges = Math.max(0, p.dashCharges - 1);
+      if ((p.dashRechargeFrames || 0) <= 0) p.dashRechargeFrames = dashCd;
+      p.dashCooldownFrames = p.dashCharges <= 0 ? p.dashRechargeFrames : 0;
+    } else {
+      p.dashCooldownFrames = dashCd;
+    }
     p.framesSinceLastDash = 0;
     p.dashActiveFrames = 10;
     p.rootFrames = 0;
@@ -1075,6 +1193,9 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       p.dashActiveFrames--;
       p.vx = p.dashDirX * 13.5;
       p.vy = p.dashDirY * 13.5;
+      if (!Array.isArray(p.dashTrail)) p.dashTrail = [];
+      p.dashTrail.unshift({ x: p.x, y: p.y, facingDir: p.facingDir, alpha: 0.5 });
+      if (p.dashTrail.length > 4) p.dashTrail.length = 4;
     } else if (p.rootFrames > 0) {
       p.vx = 0;
       p.vy = 0;
@@ -1088,6 +1209,18 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     p.x += p.vx;
     p.y += p.vy;
     clampToArena(state, p, 24);
+    if (p.dashActiveFrames <= 0 && Array.isArray(p.dashTrail) && p.dashTrail.length > 0) {
+      for (let dtIdx = p.dashTrail.length - 1; dtIdx >= 0; dtIdx--) {
+        p.dashTrail[dtIdx].alpha -= 0.14;
+        if (p.dashTrail[dtIdx].alpha <= 0) p.dashTrail.splice(dtIdx, 1);
+      }
+    }
+    const moveMag = Math.hypot(p.vx, p.vy);
+    if (moveMag > 0.25 && p.dashActiveFrames <= 0) {
+      p.walkCyclePhase = ((p.walkCyclePhase || 0) + 0.26) % (Math.PI * 2);
+    } else if (moveMag <= 0.25) {
+      p.walkCyclePhase = 0;
+    }
   }
 
   if (p.potionCharges > 0 && p.potionCooldownFrames <= 0 && p.hp > 0 && p.hp < p.maxHp && consumeBufferedAction(state.inputBuffer, 'potion')) {
@@ -1150,27 +1283,71 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
         const src = state.enemies.find((e) => e.id === hb.sourceEntityId);
         if (src) {
           const ang = Math.atan2(p.y - src.y, p.x - src.x);
+          hb.lockedAngle = ang;
           if (hb.shape.kind === 'circle' || hb.shape.kind === 'ellipse') {
-            hb.shape.x = p.x; hb.shape.y = p.y; hb.shape.angle = ang;
+            if (hb.zoneOffsetX || hb.zoneOffsetY) {
+              hb.shape.x = Math.max(state.marginX + 50, Math.min(state.arenaW - state.marginX - 50, p.x + hb.zoneOffsetX));
+              hb.shape.y = Math.max(state.marginY + 50, Math.min(state.arenaH - 70, p.y + hb.zoneOffsetY));
+            } else {
+              hb.shape.x = p.x; hb.shape.y = p.y;
+            }
+            hb.shape.angle = ang;
           } else if (hb.shape.kind === 'capsule' || hb.shape.kind === 'obb' || hb.shape.kind === 'ring_arc') {
             hb.shape.x = src.x; hb.shape.y = src.y; hb.shape.angle = ang;
+            hb.originLockX = src.x; hb.originLockY = src.y;
             if (hb.shape.kind === 'capsule') {
-              hb.shape.x2 = src.x + Math.cos(ang) * (hb.shape.length || 240);
-              hb.shape.y2 = src.y + Math.sin(ang) * (hb.shape.length || 240);
+              const effLen = hb.shape.exactReach
+                ? Math.max(4, (hb.shape.length || 240) - (hb.shape.radius || 24))
+                : (hb.shape.length || 240);
+              hb.shape.x2 = src.x + Math.cos(ang) * effLen;
+              hb.shape.y2 = src.y + Math.sin(ang) * effLen;
             }
           }
         }
       }
     } else if (hb.elapsedFrames < hb.activeStartFrame) {
+      if (hb.phase === 'windup_track') {
+        hb.originLockX = hb.shape.x;
+        hb.originLockY = hb.shape.y;
+        hb.lockedAngle = hb.shape.angle;
+        hb.telegraphX = hb.shape.x;
+        hb.telegraphY = hb.shape.y;
+        hb.telegraphX2 = hb.shape.x2;
+        hb.telegraphY2 = hb.shape.y2;
+      }
       hb.phase = 'windup_lock';
     } else if (hb.elapsedFrames <= hb.activeEndFrame) {
       hb.phase = 'active';
-      if (hb.owner === 'enemy' && p.hp > 0) {
+      if (hb.followBossMotion && hb.owner === 'enemy' && hb.shape.kind === 'capsule') {
+        const src = state.enemies.find((e) => e.id === hb.sourceEntityId);
+        if (src) {
+          const ang = hb.lockedAngle ?? hb.shape.angle ?? 0;
+          const ux = Math.cos(ang);
+          const uy = Math.sin(ang);
+          const baseOx = hb.telegraphX ?? hb.originLockX ?? hb.shape.x;
+          const baseOy = hb.telegraphY ?? hb.originLockY ?? hb.shape.y;
+          const rawLaneLen = hb.shape.exactReach
+            ? Math.max(4, (hb.shape.length || 240) - (hb.shape.radius || 24))
+            : (hb.shape.length || 240);
+          // Project boss live displacement along locked attack axis, clamped cleanly inside locked telegraph corridor
+          const dispAlong = Math.max(0, Math.min(hb.chargeSpanPx || 120, (src.x - baseOx) * ux + (src.y - baseOy) * uy));
+          const weaponSpan = hb.weaponReachPx > 0
+            ? Math.max(4, hb.weaponReachPx - (hb.shape.radius || 24))
+            : Math.max(4, rawLaneLen * 0.68);
+          const startFwd = Math.min(dispAlong, Math.max(0, rawLaneLen - 16));
+          const endFwd = Math.min(rawLaneLen, startFwd + weaponSpan);
+          hb.shape.x = baseOx + ux * startFwd;
+          hb.shape.y = baseOy + uy * startFwd;
+          hb.shape.x2 = baseOx + ux * endFwd;
+          hb.shape.y2 = baseOy + uy * endFwd;
+        }
+      }
+      if (hb.owner === 'enemy' && p.hp > 0 && !hb.visualOnly && hb.damage > 0) {
         const res = evaluateHitAndGraze(p.x, p.y, p.hurtboxRadius, hb.shape);
         if (res === 'hit' && !hb.didHitPlayer) {
           hb.didHitPlayer = true;
           applyDamageToPlayer(state, hb.damage, hb.shape.x, hb.shape.y);
-          if (hb.statusEffect) applyStatusToPlayer(state, hb.statusEffect, hb.statusFrames || 120);
+          if (hb.statusEffect) applyStatusToPlayer(state, hb.statusEffect, hb.statusFrames || 120, hb.shape.x, hb.shape.y);
         } else if (res === 'graze' && !hb.didGrazePlayer && !hb.didHitPlayer) {
           hb.didGrazePlayer = true;
           applyGrazeReward(state, p.x, p.y);
@@ -1246,10 +1423,10 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       if (z.hitOnce && !z.didHit) {
         z.didHit = true;
         applyDamageToPlayer(state, z.damage, z.x, z.y);
-        if (z.statusEffect) applyStatusToPlayer(state, z.statusEffect, z.statusFrames || 90);
+        if (z.statusEffect) applyStatusToPlayer(state, z.statusEffect, z.statusFrames || 90, z.x, z.y);
       } else if (!z.hitOnce && z.lifeFrames % (z.tickInterval || 30) === 0) {
         applyDamageToPlayer(state, z.damage, z.x, z.y);
-        if (z.statusEffect) applyStatusToPlayer(state, z.statusEffect, z.statusFrames || 90);
+        if (z.statusEffect) applyStatusToPlayer(state, z.statusEffect, z.statusFrames || 90, z.x, z.y);
       }
     }
   }
@@ -1404,7 +1581,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       const res = evaluateHitAndGraze(p.x, p.y, p.hurtboxRadius, { kind: 'circle', x: pr.x, y: pr.y, radius: pr.radius });
       if (res === 'hit') {
         applyDamageToPlayer(state, pr.damage, pr.x, pr.y);
-        if (pr.statusEffect) applyStatusToPlayer(state, pr.statusEffect, pr.statusFrames || 120);
+        if (pr.statusEffect) applyStatusToPlayer(state, pr.statusEffect, pr.statusFrames || 120, pr.x, pr.y);
         triggerEnemyProjEnd(pr, true);
         pr.active = false;
         continue;

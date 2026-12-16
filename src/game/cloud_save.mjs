@@ -48,9 +48,10 @@ function compactStashItem(item) {
   if (!item || typeof item !== 'object') return null;
   const out = {};
   const allowed = [
-    'id', 'name', 'rarity', 'type', 'element', 'set', 'stars', 'starMult', 'sigStarMult',
-    'goldValue', 'rollQualityPct', 'rolledAt', 'extractedAt', 'lore',
-    'rolledBaseDmg', 'rolledImplicit', 'rolledAffixes', 'spell',
+    'id', 'instanceId', 'name', 'rarity', 'type', 'slot', 'element', 'set', 'stars', 'starMult', 'sigStarMult',
+    'goldValue', 'rollQualityPct', 'isPerfect', 'isRandomDrop', 'rolledAt', 'extractedAt', 'lore',
+    'rolledBaseDmg', 'rolledImplicit', 'rolledAffixes', 'rolledTraits', 'specialSpell',
+    'traits', 'prefixes', 'suffixes', 'artRecipe', 'customPrimaryHex', 'customHiHex', 'damagedLegacyStats',
   ];
   for (const k of allowed) {
     if (item[k] !== undefined) out[k] = item[k];
@@ -106,32 +107,38 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
   }
 
   const payload = {
-    version: 2,
+    version: 3,
     saveRevision: clampInt(sanitized.saveRevision, 1, MAX_SAVE_REVISION, 1),
     updatedAtMs: clampInt(sanitized.updatedAtMs, 0, Number.MAX_SAFE_INTEGER, 0),
     settings: compactObjectKeys(sanitized.settings, 12, [
       'masterVol', 'bgmVol', 'sfxVol', 'colorblindMode', 'shakeScale',
       'autoFire', 'skipTutorial', 'lootFilterMode', 'keybinds',
     ]),
-    stats: compactObjectKeys(sanitized.stats, 8, [
-      'highestWave', 'highestNgPlus', 'totalKills', 'totalGrazes', 'totalRuns', 'victories',
+    stats: compactObjectKeys(sanitized.stats, 10, [
+      'highestWave', 'highestNgPlus', 'highestClearedNgPlus', 'ngPlusClears',
+      'totalKills', 'totalGrazes', 'totalRuns', 'victories',
     ]),
-    secrets: compactObjectKeys(sanitized.secrets, 8, [
+    secrets: compactObjectKeys(sanitized.secrets, 10, [
       'signsCollected', 'feathers', 'stones', 'jaminaFound',
-      'gatekeeperCleared', 'stormCleared', 'spaceInvadersUnlocked',
+      'gatekeeperCleared', 'stormCleared', 'porkKingCleared', 'spaceInvadersUnlocked',
     ]),
     bestiary,
     discoveredItems,
     stashUnlocked: Boolean(sanitized.stashUnlocked),
     stash,
     activeRun: sanitized.activeRun && typeof sanitized.activeRun === 'object'
-      ? compactObjectKeys(sanitized.activeRun, 8, ['wave', 'heroBase', 'gold', 'equipped', 'backpack', 'kills', 'grazes'])
+      ? compactObjectKeys(sanitized.activeRun, 16, [
+          'wave', 'mainLevelIndex', 'mainLevelsCompleted', 'secretLevelsCompleted',
+          'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'gold',
+          'equipped', 'backpack', 'schedule', 'bossAppearanceCount',
+          'recoveryInventory', 'kills', 'grazes',
+        ])
       : null,
   };
 
   const docObj = {
     ownerId: uid,
-    schemaVersion: 2,
+    schemaVersion: 3,
     saveRevision: payload.saveRevision,
     backupTimestampMs: Date.now(),
     saveLabel,
@@ -272,6 +279,7 @@ export async function uploadCloudBackup(saveData, saveLabel = 'Citadel Primary B
 
     try {
       await ctx.fsMod.updateDoc(ref, {
+        schemaVersion: docBody.schemaVersion,
         saveRevision: docBody.saveRevision,
         backupTimestampMs: docBody.backupTimestampMs,
         saveLabel: docBody.saveLabel,

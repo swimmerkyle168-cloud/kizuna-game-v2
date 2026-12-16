@@ -15,6 +15,8 @@
  *     Indie Snakes, Pip/Pop Mirror Decoys, Hollow Warden Wisps, and Pork King Hoglets
  */
 
+import { buildAuthoritativeAttackEnvelope } from '../../../src/game/attack_spatial_contract.mjs';
+
 export const STAGE2_BOSS_THEMES = {
   hollowwarden: { primary: '#94a3b8', glow: '#f59e0b', accent: '#f1f5f9', dark: '#1e293b' },
   honeybear:    { primary: '#f59e0b', glow: '#facc15', accent: '#dc2626', dark: '#78350f' },
@@ -49,12 +51,12 @@ export const STAGE2_RANGE_SPECS = {
     A07: { threat: 'FAIR_OHK',               rangePx: 520, halfW: 26 }
   },
   wobble: {
-    A01: { threat: 'DODGE_ONLY',             rangePx: 168, halfW: 56 },
-    A02: { threat: 'DODGE_ONLY',             rangePx: 142, aoeR: 132 },
+    A01: { threat: 'DODGE_ONLY',             rangePx: 204, halfW: 54 },
+    A02: { threat: 'DODGE_ONLY',             rangePx: 146, aoeR: 146 },
     A03: { threat: 'DODGE_ONLY',             rangePx: 390, halfW: 36 },
     A04: { threat: 'ZONING_AOE',             rangePx: 195, aoeR: 184 },
     A05: { threat: 'ZONING_AOE',             rangePx: 280, aoeR: 94 },
-    A06: { threat: 'ZONING_AOE',             rangePx: 295, aoeR: 58 },
+    A06: { threat: 'ZONING_AOE',             rangePx: 295, aoeR: 62 },
     A07: { threat: 'FAIR_OHK',               rangePx: 510, halfW: 30 }
   },
   librarian: {
@@ -234,12 +236,25 @@ export function getStage2ArenaDisplacement(bossId, atkId, fi, scaleMul = 1, aim 
       const u = Math.max(0, 1 - (fi - 12) / 3);
       fwd = Math.min(spec.rangePx * 0.55, 165) * s * u;
     }
+  } else if (bossId === 'wobble' && atkId === 'A03') {
+    // Mallet throw out (F6-F8), then Wobble charges forward to retrieve mallet (F8-F12)
+    if (fi >= 8 && fi <= 12) {
+      const u = Math.min(1, (fi - 7) / 4);
+      fwd = spec.rangePx * 0.72 * s * u;
+    } else if (fi > 12) {
+      const ret = Math.max(0, 1 - (fi - 12) / 3);
+      fwd = spec.rangePx * 0.72 * s * ret;
+    }
+  } else if (bossId === 'wobble' && atkId === 'A04') {
+    // Airborne during windup (F3-F6), lands solidly on ground at F7 when hammer smash strikes!
+    if (fi >= 3 && fi <= 6.5) {
+      liftY = Math.sin(((fi - 2.5) / 4.5) * Math.PI) * 58 * s;
+    }
   } else if (
     (bossId === 'porkking' && atkId === 'A06') ||
-    (bossId === 'bananqueen' && atkId === 'A05') ||
-    (bossId === 'wobble' && atkId === 'A04')
+    (bossId === 'bananqueen' && atkId === 'A05')
   ) {
-    // Leap-and-slam belly quake / meteor jump / seismic smack
+    // Leap-and-slam belly quake / meteor jump
     if (fi >= 4 && fi <= 9) {
       liftY = Math.sin(((fi - 3) / 6) * Math.PI) * 58 * s;
     }
@@ -909,13 +924,19 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       }
     }
     if (atkId === 'A01') {
-      const len = spec.rangePx * s;
-      const hw = spec.halfW * s;
-      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#f59e0b', wProg);
-      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: 'A01' });
+      const env = buildAuthoritativeAttackEnvelope({
+        bossId: 'honeybear', attackId: 'A01', originX: ox, originY: oy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+      });
+      const lane = env.telegraphShapes[0];
+      const len = lane ? lane.len : spec.rangePx * s;
+      const hw = lane ? lane.halfW : spec.halfW * s;
+      const lx0 = lane ? lane.x0 : ox;
+      const ly0 = lane ? lane.y0 : oy;
+      drawFloorLane(ctx, lx0, ly0, aim.ang, len, hw, '#f59e0b', wProg);
+      reg(g, { type: 'obb', x0: lx0, y0: ly0, ang: aim.ang, len, halfW: hw, active: false, tag: 'A01' });
       for (let sw = 0; sw < 3; sw++) {
-        const dDist = (72 + sw * 66) * s;
-        drawFloorRing(ctx, ox + aim.ux * dDist, oy + aim.uy * dDist, 36 * s, '#fde047', 0.14, wProg, true);
+        const dDist = Math.min(len - 36 * s, (46 + sw * 52) * s);
+        drawFloorRing(ctx, lx0 + aim.ux * dDist, ly0 + aim.uy * dDist, 32 * s, '#fde047', 0.14, wProg, true);
       }
     } else if (atkId === 'A02') {
       const len = spec.rangePx * s;
@@ -932,11 +953,17 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const lux = ldx / llen;
       const luy = ldy / llen;
       const lang = Math.atan2(ldy, ldx);
-      const len = spec.rangePx * s;
-      const hw = spec.halfW * s;
-      drawFloorLane(ctx, lx, ly, lang, len, hw, '#fde047', wProg);
-      drawFloorRing(ctx, lx + lux * 150 * s, ly + luy * 150 * s, 52 * s, '#f59e0b', 0.16, wProg, true);
-      reg(g, { type: 'obb', x0: lx, y0: ly, ang: lang, len, halfW: hw, active: false, tag: 'A03' });
+      const env = buildAuthoritativeAttackEnvelope({
+        bossId: 'honeybear', attackId: 'A03', originX: lx, originY: ly, aimAngle: lang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+      });
+      const lane = env.telegraphShapes[0];
+      const laneX0 = lane ? lane.x0 : lx;
+      const laneY0 = lane ? lane.y0 : ly;
+      const len = lane ? lane.len : spec.rangePx * s;
+      const hw = lane ? lane.halfW : spec.halfW * s;
+      drawFloorLane(ctx, laneX0, laneY0, lang, len, hw, '#fde047', wProg);
+      drawFloorRing(ctx, lx + lux * Math.min(len - 46 * s, 150 * s), ly + luy * Math.min(len - 46 * s, 150 * s), 48 * s, '#f59e0b', 0.16, wProg, true);
+      reg(g, { type: 'obb', x0: laneX0, y0: laneY0, ang: lang, len, halfW: hw, active: false, tag: 'A03' });
       ctx.save();
       ctx.translate(lx, ly);
       ctx.rotate(lang);
@@ -1027,27 +1054,49 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
 
   /* ---- WOBBLE ---- */
   if (bossId === 'wobble') {
-    if (atkId === 'A01' || atkId === 'A03') {
+    const baseOx = typeof g.baseGroundOriginX === 'number' ? g.baseGroundOriginX : (typeof g.baseBossX === 'number' ? g.baseBossX : ox);
+    const baseOy = typeof g.baseGroundOriginY === 'number' ? g.baseGroundOriginY : oy;
+    if (atkId === 'A01') {
+      const env = buildAuthoritativeAttackEnvelope({
+        bossId: 'wobble', attackId: 'A01', originX: ox, originY: oy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+      });
+      const lane = env.telegraphShapes[0];
+      const lx0 = lane ? lane.x0 : ox;
+      const ly0 = lane ? lane.y0 : oy;
+      const len = lane ? lane.len : spec.rangePx * s;
+      const hw = lane ? lane.halfW : spec.halfW * s;
+      drawFloorLane(ctx, lx0, ly0, aim.ang, len, hw, '#38bdf8', wProg);
+      reg(g, { type: 'obb', x0: lx0, y0: ly0, ang: aim.ang, len, halfW: hw, active: false, tag: 'A01' });
+    } else if (atkId === 'A03') {
       const len = spec.rangePx * s, hw = spec.halfW * s;
-      drawFloorLane(ctx, ox, oy, aim.ang, len, hw, '#38bdf8', wProg);
-      reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len, halfW: hw, active: false, tag: atkId });
-    } else if (atkId === 'A02' || atkId === 'A04') {
+      drawFloorLane(ctx, baseOx, baseOy, aim.ang, len, hw, '#38bdf8', wProg);
+      reg(g, { type: 'obb', x0: baseOx, y0: baseOy, ang: aim.ang, len, halfW: hw, active: false, tag: 'A03' });
+    } else if (atkId === 'A02') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#38bdf8', 0.18, wProg);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+    } else if (atkId === 'A04') {
+      const env = buildAuthoritativeAttackEnvelope({
+        bossId: 'wobble', attackId: 'A04', originX: baseOx, originY: baseOy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+      });
+      const sh = env.telegraphShapes[0] || { x: baseOx + aim.ux * 118 * s, y: baseOy + aim.uy * 118 * s, rx: spec.aoeR * s };
+      const impP = Math.min(1, fi / 7);
+      drawFloorRing(ctx, sh.x, sh.y, sh.rx, '#38bdf8', 0.22, impP);
+      reg(g, { type: 'ellipse', x: sh.x, y: sh.y, rx: sh.rx, ry: sh.rx * 0.56, active: false, tag: 'A04' });
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#a855f7', 0.20, wProg, true);
       reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
     } else if (atkId === 'A06') {
-      const pairs = fi < 6 ? 2 : (fi < 10 ? 4 : 6);
       const R = spec.aoeR * s;
-      for (let i = 0; i < pairs; i++) {
+      for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.3;
         const cx = ox + Math.cos(a) * 145 * s;
         const cy = oy + Math.sin(a) * 86 * s;
-        drawFloorRing(ctx, cx, cy, R, '#60a5fa', 0.18, wProg);
+        const unlockFi = i < 2 ? 6 : (i < 4 ? 8 : 10);
+        const pairProg = Math.min(1, Math.max(0.15, fi / unlockFi));
+        drawFloorRing(ctx, cx, cy, R, '#60a5fa', 0.18, pairProg, fi < unlockFi);
         reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
       }
     }
@@ -1780,11 +1829,34 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         }
       }
 
+      const envAtkId = tag === 'A03' ? 'A03' : 'A01';
+      const env = buildAuthoritativeAttackEnvelope({
+        bossId: 'honeybear', attackId: envAtkId,
+        originX: typeof g.baseBossX === 'number' && envAtkId === 'A03' ? g.baseBossX : ox,
+        originY: typeof g.baseBossY === 'number' && envAtkId === 'A03' ? g.baseBossY : oy,
+        aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+      });
+      const lane = env.telegraphShapes[0];
       const gndY = g.groundOriginY ?? (headY + 42 * s);
-      const impactX = foreshortened ? (ox + aim.ux * 84 * s) : headX;
-      const impactY = foreshortened ? (oy + aim.uy * 84 * s) : (gndY + (headY - gripY) * 0.36);
-      const headRadX = 34 * s;
-      const headRadY = 19 * s;
+      let impactX = foreshortened ? (ox + aim.ux * 84 * s) : headX;
+      let impactY = foreshortened ? (oy + aim.uy * 84 * s) : (gndY + (headY - gripY) * 0.36);
+      const headRadX = 32 * s;
+      const headRadY = 18 * s;
+
+      // Clamp hammer-head ground ellipse center strictly inside calibrated telegraph corridor so zero hitbox leaks outside telegraph
+      if (lane) {
+        const ldx = impactX - lane.x0;
+        const ldy = impactY - lane.y0;
+        const uxL = Math.cos(lane.ang);
+        const uyL = Math.sin(lane.ang);
+        const nxL = -uyL;
+        const nyL = uxL;
+        const fwd = Math.max(headRadX, Math.min(lane.len - headRadX, ldx * uxL + ldy * uyL));
+        const maxLat = Math.max(4 * s, lane.halfW - headRadX * 0.85);
+        const lat = Math.max(-maxLat, Math.min(maxLat, ldx * nxL + ldy * nyL));
+        impactX = lane.x0 + uxL * fwd + nxL * lat;
+        impactY = lane.y0 + uyL * fwd + nyL * lat;
+      }
 
       // Register live hammer-head ground ellipse for 1:1 Sandbox hit check!
       reg(g, { type: 'ellipse', x: impactX, y: impactY, rx: headRadX, ry: headRadY, active: true, tag, statusFx });
@@ -2003,9 +2075,11 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.stroke();
       ctx.restore();
       drawSpriteOrAscii(ctx, g, 'A03_HONEY_UPPERCUT', tipX, tipY, upperAng, 2.2 * s, 3.4 * s, '^^^', '#fde047', '#ffffff', 16 * s, glowOn, 1.05, 1.0, 0.5, true);
-      if (fi === 7) {
-        const lungeLen = Math.max(64 * s, Math.hypot(tipX - ox, oy - oy));
-        reg(g, { type: 'obb', x0: ox, y0: oy, ang: aim.ang, len: Math.min(spec.rangePx * s, lungeLen), halfW: spec.halfW * 0.78 * s, active: true, tag: 'A03', statusFx: 'HONEYED' });
+      if (fi >= 7 && fi <= 10) {
+        const baseX = typeof g.baseBossX === 'number' ? g.baseBossX : ox;
+        const baseY = typeof g.baseBossY === 'number' ? g.baseBossY : oy;
+        const lungeLen = Math.max(64 * s, Math.hypot(tipX - baseX, tipY - baseY));
+        reg(g, { type: 'obb', x0: baseX, y0: baseY, ang: aim.ang, len: Math.min(spec.rangePx * s, lungeLen), halfW: spec.halfW * 0.78 * s, active: true, tag: 'A03', statusFx: 'HONEYED' });
       }
     } else if (atkId === 'A04' && fi >= 6 && fi <= 12) {
       const splashT = Math.min(1, (fi - 6) / 5);
@@ -2262,28 +2336,48 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
 
   /* ---- WOBBLE ---- */
   if (bossId === 'wobble') {
+    const baseOx = typeof g.baseGroundOriginX === 'number' ? g.baseGroundOriginX : (typeof g.baseBossX === 'number' ? g.baseBossX : ox);
+    const baseOy = typeof g.baseGroundOriginY === 'number' ? g.baseGroundOriginY : oy;
     if (atkId === 'A01') {
-      // Focus strike capsule on the barrel head impact zone (mid-haft -> barrel tip), never the hilt!
-      const gX = Number.isFinite(g.gripSockX) ? g.gripSockX : ox;
-      const gY = Number.isFinite(g.gripSockY) ? g.gripSockY : oy - 48 * s;
-      const tX = Number.isFinite(g.sockA_X) ? g.sockA_X : (ox + aim.ux * spec.rangePx * s * 0.78);
-      const tY = Number.isFinite(g.sockA_Y) ? g.sockA_Y : (oy + aim.uy * spec.rangePx * s * 0.78 - 32 * s);
-      const headStartX = gX + (tX - gX) * 0.45;
-      const headStartY = gY + (tY - gY) * 0.45;
+      // Authoritative Barrel-Mallet sweep capsule + live socket visuals bounded strictly inside telegraph lane
+      const env = buildAuthoritativeAttackEnvelope({
+        bossId: 'wobble', attackId: 'A01', originX: ox, originY: oy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+        liveSockets: { gripX: g.gripSockX, gripY: g.gripSockY, tipX: g.sockA_X, tipY: g.sockA_Y, prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y },
+      });
+      const lane = env.telegraphShapes[0];
+      const gX = Number.isFinite(g.gripSockX) ? g.gripSockX : env.weaponGrip.x;
+      const gY = Number.isFinite(g.gripSockY) ? g.gripSockY : env.weaponGrip.y;
+      const tX = Number.isFinite(g.sockA_X) ? g.sockA_X : env.weaponTip.x;
+      const tY = Number.isFinite(g.sockA_Y) ? g.sockA_Y : env.weaponTip.y;
+      const headStartX = gX + (tX - gX) * 0.44;
+      const headStartY = gY + (tY - gY) * 0.44;
       drawStage2LiveWeaponHitbox(ctx, g, {
-        aim, ox, oy, s, glowOn,
+        aim, ox: lane ? lane.x0 : ox, oy: lane ? lane.y0 : oy, s, glowOn,
         gripX: headStartX, gripY: headStartY,
         tipX: tX, tipY: tY,
         prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
         prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
-        active: fi >= 7 && fi <= 12,
-        halfW: spec.halfW * s,
-        fallbackLen: spec.rangePx * s * 0.88,
+        active: false, // collision registered strictly from authoritative swept envelope below
+        halfW: (lane ? lane.halfW : spec.halfW * s) * 0.92,
+        fallbackLen: lane ? lane.len : spec.rangePx * s,
         trailColor: '#38bdf8',
         famKey: 'A01_BARREL_MALLET_SWING',
         cw: 2.4 * s, ch: 3.6 * s, anchorXFrac: 0.20,
         fallbackGlyph: '===)', tag: 'A01'
       });
+      if (fi >= 7 && fi <= 11) {
+        for (const cs of env.collisionShapes) {
+          if (cs.kind === 'capsule') {
+            reg(g, { type: 'capsule', x0: cs.x0, y0: cs.y0, x1: cs.x1, y1: cs.y1, r: cs.r, active: true, tag: 'A01' });
+          } else if (cs.kind === 'obb') {
+            reg(g, { type: 'obb', x0: cs.x0, y0: cs.y0, ang: cs.ang, len: cs.len, halfW: cs.halfW, active: true, tag: 'A01' });
+          }
+        }
+        const imp = env.impactPoints[0];
+        if (imp) {
+          drawStage2GroundRingWithTether(ctx, g, tX, tY, imp.x, imp.y, 34 * s, 19 * s, '#38bdf8', 'A01');
+        }
+      }
     } else if (atkId === 'A02') {
       const a = fi * 1.25;
       const mx = ox + Math.cos(a) * spec.aoeR * 0.78 * s;
@@ -2292,25 +2386,45 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       drawStage2GroundRingWithTether(ctx, g, mx, my - 22 * s, mx, my, 34 * s, 19 * s, '#facc15', 'A02');
       reg(g, { type: 'ellipse', x: ox, y: oy, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
     } else if (atkId === 'A03') {
-      fireLinear(`A03_MALLET_${fi % 2}`, '[==]', '#d97706', spec.rangePx, 22, 10, 0, sx, sy, spec.halfW);
+      // Mallet throw out (F6-F8), hover/spin at max range (F8-F10) while Wobble charges forward to catch/retrieve (F9-F13)
+      const throwPhase = fi <= 9 ? Math.min(1, (fi - 6) / 2.5) : 1;
+      const distOut = spec.rangePx * 0.86 * s * throwPhase;
+      const mx = baseOx + aim.ux * distOut;
+      const my = baseOy + aim.uy * distOut;
+      drawGroundShadow(ctx, mx, my, 15 * s, 7 * s);
+      drawSpriteOrAscii(ctx, g, `A03_MALLET_${fi % 2}`, mx, my - 18 * s, fi * 0.85, 2.3 * s, 3.5 * s, '[==]', '#d97706', '#fef08a', 22 * s, glowOn);
+      reg(g, { type: 'circle', x: mx, y: my, r: Math.min(spec.halfW * s, 34 * s), active: true, tag: 'A03' });
+      const chargeProg = fi >= 8 ? Math.min(1, (fi - 7) / 4) : Math.min(0.45, throwPhase * 0.45);
+      reg(g, { type: 'obb', x0: baseOx, y0: baseOy, ang: aim.ang, len: Math.max(48 * s, distOut * chargeProg), halfW: spec.halfW * 0.92 * s, active: true, tag: 'A03' });
     } else if (atkId === 'A04') {
-      const R = spec.aoeR * s * Math.min(1, 0.35 + t * 0.70);
-      drawSpriteOrAscii(ctx, g, 'A04_BRINE_SPLASH', ox, oy - 14 * s, 0, 2.4 * s, 3.6 * s, '~~~', '#38bdf8', '#ffffff', 18 * s, glowOn, 0.9 + t * 0.4, 0.9 + t * 0.3, 0.5, false);
-      if (fi >= 6 && fi <= 11 && Number.isFinite(g.sockA_X)) {
-        drawStage2GroundRingWithTether(ctx, g, g.sockA_X, g.sockA_Y, g.sockA_X, oy + 12 * s, 44 * s, 24 * s, '#38bdf8', 'A04');
+      // Seismic slam triggers ONLY once Wobble lands from his jump at fi >= 7, centered squarely on forward hammer impact!
+      if (fi >= 7) {
+        const env = buildAuthoritativeAttackEnvelope({
+          bossId: 'wobble', attackId: 'A04', originX: baseOx, originY: baseOy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+        });
+        const imp = env.impactPoints[0] || { x: baseOx + aim.ux * 118 * s, y: baseOy + aim.uy * 118 * s };
+        const slamT = Math.min(1, (fi - 7) / 5);
+        const R = spec.aoeR * s * Math.min(1, 0.55 + slamT * 0.45);
+        drawSpriteOrAscii(ctx, g, 'A04_BRINE_SPLASH', imp.x, imp.y - 14 * s, 0, 2.4 * s, 3.6 * s, '~~~', '#38bdf8', '#ffffff', 18 * s, glowOn, 0.9 + slamT * 0.4, 0.9 + slamT * 0.3, 0.5, false);
+        if (fi <= 11 && Number.isFinite(g.sockA_X)) {
+          drawStage2GroundRingWithTether(ctx, g, g.sockA_X, g.sockA_Y, imp.x, imp.y, 44 * s, 24 * s, '#38bdf8', 'A04');
+        }
+        drawFloorRing(ctx, imp.x, imp.y, R, '#38bdf8', 0.28, 1);
+        reg(g, { type: 'ellipse', x: imp.x, y: imp.y, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
       }
-      drawFloorRing(ctx, ox, oy, R, '#38bdf8', 0.28, 1);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       fireLinear('A05_TOMATO', '(X)', '#a855f7', tPos.dist / s, 19, 4, 0, sx, sy, 28, false, 'SLOW');
       if (fi >= 10) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05', statusFx: 'SLOW' });
     } else if (atkId === 'A06') {
       const R = spec.aoeR * s;
-      if (fi >= 2 && fi <= 12 && Number.isFinite(g.sockA_X)) {
+      if (fi >= 6 && fi <= 12 && Number.isFinite(g.sockA_X)) {
         drawStage2GroundRingWithTether(ctx, g, g.sockA_X, g.sockA_Y, g.sockA_X, oy + 10 * s, 36 * s, 20 * s, '#60a5fa', 'A06');
       }
+      // 3 paired hammer slams spawn pairs sequentially: F6 -> 0..1, F8 -> 2..3, F10 -> 4..5
       for (let i = 0; i < 6; i++) {
+        const unlockFi = i < 2 ? 6 : (i < 4 ? 8 : 10);
+        if (fi < unlockFi) continue;
         const a = (i / 6) * Math.PI * 2 + 0.3;
         const cx = ox + Math.cos(a) * 145 * s;
         const cy = oy + Math.sin(a) * 86 * s;

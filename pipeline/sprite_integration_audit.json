@@ -1,6 +1,6 @@
 {
   "schema": "KIZUNA_TRACK_C_SPRITE_AUDIT_V1",
-  "generatedAt": "2026-12-13T16:18:51.063Z",
+  "generatedAt": "2026-12-16T13:59:31.920Z",
   "denseFramesTotal": 1728,
   "encodingBreakdown": {
     "type0_literal": 748,
@@ -29,8 +29,8 @@
   ],
   "adaptedPack": {
     "packKey": "core_secrets",
-    "entityCount": 28,
-    "bytes": 1069698
+    "entityCount": 32,
+    "bytes": 1146690
   },
   "adaptedRecords": [
     {
@@ -146,6 +146,56 @@
       "paletteColorCount": 287,
       "omittedTileTokens": [],
       "cellDelta": 0
+    },
+    {
+      "id": "stone_storm",
+      "file": "DENSE_TRIGGER_RUNE.json",
+      "role": "Secret Collectible — Tempest Summoning Stone (x3)",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 572,
+      "paletteColorCount": 572,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "porkking_seal",
+      "file": "DENSE_PORKKING_MUDBLOB.json",
+      "role": "Secret Trigger — Butcher Seal",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 497,
+      "paletteColorCount": 497,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "door",
+      "file": "DENSE_DOOR.json",
+      "role": "Arena Portal Door",
+      "status": "ADAPTED_EXACT",
+      "dimensions": "32x32",
+      "encodingType": 0,
+      "nonSpaceCellsDecoded": 569,
+      "paletteColorCount": 569,
+      "omittedTileTokens": [],
+      "cellDelta": 0
+    },
+    {
+      "id": "dropskill_orb",
+      "file": "DENSE_PICKUP_ORB.json",
+      "role": "Kirby Drop Skill — Base Astral Orb",
+      "status": "ADAPTED_WITH_OMITTED_TILE8_GAPS",
+      "dimensions": "32x32",
+      "encodingType": 1,
+      "nonSpaceCellsDecoded": 594,
+      "paletteColorCount": 601,
+      "omittedTileTokens": [
+        "La"
+      ],
+      "cellDelta": 7
     },
     {
       "id": "dropskill_fire",

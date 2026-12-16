@@ -1,0 +1,40 @@
+{
+  "schema": "kizuna.spatial_ownership_spec.v1",
+  "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+  "spaceKinds8": [
+    "WORLD_ARENA",
+    "BOSS_GROUND_ANCHOR",
+    "BOSS_SOCKET_LOCAL",
+    "WEAPON_SWEPT_CAPSULE",
+    "LOCKED_CORRIDOR",
+    "TARGETED_GROUND_ZONE",
+    "PROJECTILE_BALLISTIC",
+    "AERIAL_LIFT_PROJECTION"
+  ],
+  "ownershipClasses10": [
+    "STATIC_MELEE_ARC",
+    "MOVING_MELEE_SWEEP",
+    "DASH_BODY_COLLISION",
+    "LINEAR_PROJECTILE",
+    "SPREAD_VOLLEY",
+    "RADIAL_RING_BURST",
+    "TARGETED_GROUND_SLAM",
+    "PERSISTENT_HAZARD_ZONE",
+    "AERIAL_DROP_IMPACT",
+    "SUMMON_OR_ORBITAL"
+  ],
+  "targetLockLifecycle": {
+    "states": ["IDLE", "TRACKING", "LOCKED", "RELEASED"],
+    "rules": [
+      "During TRACKING, boss facing and pre-lock targeted zones smoothly track player.",
+      "At lock commit frame, targetLockState transitions to LOCKED, freezing lockedCastAngle and lockedTargetX/Y.",
+      "Upon active release, targetLockState transitions to RELEASED with zero post-lock homing."
+    ]
+  },
+  "depthAndScaleContract": {
+    "sortKey": "actor.feetY = actor.y + FOOT_OFFSET_Y",
+    "footOffsetsPx": { "hero": 30, "boss": 44, "mob": 24 },
+    "liftYContract": "Sprite draws at feetY - liftY while floor shadow stays pinned at feetY and shrinks proportionally with liftY.",
+    "neutralVsAttackScaleGuard": "computeBossFrameScaleFactor normalizes attack ink height against neutral reference while holding protected benchmark bosses at 1.0x."
+  }
+}

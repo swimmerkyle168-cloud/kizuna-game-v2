@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0-kizuna-projectile-telegraph-collision-trace",
+  "audit_mode": "READ_ONLY_TECHNICAL_INVESTIGATION",
+  "generated_at": "2026-12-16T05:10:00Z",
+  "projectile_system": {
+    "pool_capacity": 420,
+    "spawn_function": "src/game/combat_engine.mjs:spawnProjectile() (L454-510)",
+    "update_loop": "src/game/combat_engine.mjs:stepCombatFrame() (L1293-1499)",
+    "render_loop": "src/game/arena_renderer.mjs:renderArenaFrame() Layer 10 (L952-1064)",
+    "sprite_resolver": "src/game/boss_attack_catalog.mjs:resolveCanonicalAttackFrame() (L298-384)",
+    "movement_behaviors_implemented": [
+      "Linear velocity integration (x += vx, y += vy)",
+      "Boomerang return (boomerang: true, turns back toward boss at half maxLifeFrames)",
+      "Homing steering (homing > 0, player projectiles steer toward nearest enemy; boss projectiles only if explicitly set)",
+      "Acceleration / drag (accel multiplier)",
+      "Sine-wave lateral oscillation (loopAmp, loopFreq — NOTE: Conductor A01-A03/A05 fall into generic loop with loopAmp=0!)",
+      "Bungee snap-turns (bungeeTurnsLeft > 0 — redirects velocity toward live player every N frames, used by Isoka A05)",
+      "Distance cap (maxRangePx — despawns or triggers splitOnExpire when distTraveled >= maxRangePx)",
+      "Arena boundary bounce (bounce > 0) or despawn",
+      "Split on expire / hit (splitCount, Frost F2_ORB -> 8 fragments)"
+    ],
+    "canonical_sprite_coverage_audit": {
+      "total_canonical_specs_25_bosses": 175,
+      "sprite_keys_present_in_kpack": 170,
+      "sprite_keys_null_procedural_zone_only": 5,
+      "null_sprite_key_attacks": [
+        "frost:A03 (frost_ring)",
+        "frost:A04 (frost_barrier_cage)",
+        "frost:A05 (frost_blizzard)",
+        "frost:A06 (frost_ice_spikes)",
+        "lina_reverse:A03 (lina_magma_line)"
+      ],
+      "missing_asset_handling": "If pack/spriteKey missing -> recordMissingCanonicalAsset() + draws yellow dashed diamond labeled 'MISSING'. If RLE exists but not yet rasterized -> pendingRaster=true draws plain colored circle (no error logged)."
+    },
+    "player_weapon_projectile_reality": {
+      "function": "src/game/combat_engine.mjs:firePlayerPrimary() (L712-809)",
+      "important_finding": "ALL player weapons (Dagger, Sword, Spear, Shield, Javelin, Crossbow, Wand, Staff) fire projectiles into pools.projectiles capped at getCanonicalWeaponRangePx (255px-435px). There is no true melee swept-hitbox attack for the player; drawHeroAttackRibbon is purely cosmetic."
+    }
+  },
+  "telegraph_system": {
+    "pool_capacity": 48,
+    "spawn_function": "src/game/combat_engine.mjs:spawnTelegraphHitbox() (L512-558)",
+    "lifecycle_loop": "src/game/combat_engine.mjs:stepCombatFrame() (L1198-1242)",
+    "render_function": "src/game/arena_renderer.mjs:drawTelegraphShape() (L238-349)",
+    "phases": [
+      { "phase": "windup_track", "frames": "0 .. lockFrame-1", "visual": "Dashed amber outline, low fill; tracks live player if trackPlayer=true", "damage": "Inactive" },
+      { "phase": "windup_lock", "frames": "lockFrame .. activeStartFrame-1", "visual": "Solid crimson outline, medium fill; locked geometry", "damage": "Inactive" },
+      { "phase": "active", "frames": "activeStartFrame .. activeEndFrame", "visual": "Thick 3.5px outline, bright 0.38 alpha fill", "damage": "Calls evaluateHitAndGraze ONLY if hb.damage > 0 (visual-only telegraphs have damage=0)" },
+      { "phase": "linger", "frames": "activeEndFrame+1 .. totalFrames", "visual": "Fading residue", "damage": "Inactive" }
+    ],
+    "supported_shapes": ["circle", "ellipse", "capsule", "ring_arc", "obb"],
+    "critical_mismatches": [
+      {
+        "id": "TEL-01",
+        "severity": "CRITICAL",
+        "title": "Stale castTargetX/castTargetY Desync on Targeted Zones",
+        "mechanism": "beginBossAttack captures castTargetX/Y at tick 0; stepBossDirector never updates castTargetX/Y during windup_track; stepCombatFrame moves trackPlayer:true telegraphs to live player until lockFrame; executeCanonicalBossRelease spawns active zones at tick-0 castTargetX/Y.",
+        "affected_attacks": [
+          "frost_barrier_cage", "frost_blizzard", "lina_meteor_shower", "lina_light_strike",
+          "moonhowl_starfall", "isoka_bungee_wall", "wobble_tomato_drop", "honeybear_thrown_pot",
+          "honeybear_drum_rings", "ronin_caltrops", "cond_taiko_drums", "brine_whirlpools",
+          "brine_galleon_barrage", "dread_rocket_zones", "garg_falling_rocks", "sugar_dust_ring",
+          "time_chrono_slow", "star_gravity_vortex", "hollow_mourning_mist", "sora_meteor", "sora_thunder_circle"
+        ]
+      },
+      {
+        "id": "TEL-02",
+        "severity": "CRITICAL",
+        "title": "Melee Lunge Charge Detaches Boss Body From Stationary Capsule Hitbox",
+        "mechanism": "Capsule anchors at lock-frame boss (x,y); at castFireTick boss.chargeActive=true accelerates boss forward while hitbox never translates.",
+        "affected_attacks": [
+          "wobble_mallet_swipe", "honeybear_fury_swipes (3 lunges vs 1 static hitbox)",
+          "honeybear_honeypot_uppercut", "ronin_iaijutsu", "ronin_omnislash",
+          "isoka_crimson_lunge", "vespa_triple_dash", "brine_fist_rush", "sora_slide_dash"
+        ]
+      },
+      {
+        "id": "TEL-03",
+        "severity": "HIGH",
+        "title": "Projectile Range Exceeds Clamped Ring/Ellipse Telegraph Radius",
+        "examples": [
+          "wobble_barrel_spin (A02): ellipse rx=146px vs projectiles maxRangePx=186px (+40px overrun)",
+          "honeybear_nova_bees (A04): ellipse rx=138px vs honey projectiles maxRangePx=190px (+52px overrun)",
+          "isoka_blessed_hammer (A03): ring_arc clamped to 260px vs 9 radial cards maxRangePx=320px (+60px overrun)",
+          "cond_sonic_howl (A04): ring_arc clamped to 270px vs projectiles maxRangePx=345px (+75px overrun)"
+        ]
+      },
+      {
+        "id": "TEL-04",
+        "severity": "HIGH",
+        "title": "Shape Contradiction on Isoka A06 (Bungee Snare Wall)",
+        "mechanism": "Telegraph draws a tracking circle (r=150) at live player; release spawns a perpendicular capsule wall at stale tick-0 castTargetX/Y."
+      },
+      {
+        "id": "TEL-05",
+        "severity": "MEDIUM",
+        "title": "Inconsistent 2D Circle vs 2.5D Ellipse Projection",
+        "mechanism": "circle & ring_arc collide as true circles while drawing a decorative 0.64-flattened inner ellipse; ellipse shapes collide as 0.56-flattened ellipses; capsule draws roundRect(-r,-r) overhanging r px behind boss origin."
+      }
+    ]
+  },
+  "collision_and_damage_system": {
+    "point_shape_tester": "src/game/combat_engine.mjs:pointTestCombatShape() (L13-70)",
+    "hit_graze_evaluator": "src/game/combat_engine.mjs:evaluateHitAndGraze() (L72-120)",
+    "forgiveness_and_graze_rules": {
+      "player_hurtbox_radius_px": 9,
+      "inner_hit_scale": 0.85,
+      "outer_graze_scale": 1.0,
+      "graze_cdr_frames": 15,
+      "dash_cooldown_floor_frames": 120,
+      "invuln_after_hit_frames": 32,
+      "dash_iframe_duration_frames": 18
+    },
+    "damage_formulas": {
+      "enemy_to_player": "raw * (1 - armorMitigationPct/100) - flatDr (min 1); OHK sets damage = max(player.maxHp * 1.15, raw) and bypasses flatDr/armor? No: computePlayerHitDamage applies armor/flatDr unless isOhk forces lethal (L560-585)",
+      "player_to_enemy": "random(baseDmgMin..baseDmgMax) * (1 + edmgPct/100) + flatDmg + (flatEle * (1 + eleDmgPct/100)); crit (2x + critDmgPct), deadly strike (2x), execute bonus below 25% HP",
+      "unimplemented_damage_or_status_hooks": [
+        "player.stats.thorns is initialized but never read in applyDamageToPlayer()",
+        "player.stats.dashChargeMax is initialized but dash uses single dashCooldownFrames timer with no multi-charge stack",
+        "applyStatusToPlayer() ignores PUSH, PULL, and POISON",
+        "BURN DoT clamps hp to Math.max(1, hp - dmg) so it can never kill the player",
+        "loot_economy.mjs maps knockback, stun, slowhit affixes to +1 flatDmg instead of CC effects"
+      ]
+    }
+  }
+}

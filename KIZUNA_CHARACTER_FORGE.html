@@ -1713,10 +1713,15 @@
     } from '/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs?v=FORGE_V6_0';
     import {
       MATERIAL_GRAMMAR,
+      CRAFT_TRADITIONS,
+      STONE_SETTINGS,
       COMPONENT_OPTIONS_BY_TYPE,
       CALIBRATION_5_RECIPES,
       CALIBRATION_ITEM_IDS,
+      CALIBRATION_8_RECIPES,
+      CALIBRATION_8_ITEM_IDS,
       resolveItemArtRecipe,
+      resolveItemCraftIdentity,
       generateDeterministicItemVariants,
       drawItemArtworkToCanvas,
       sharedItemIconAtlas,
@@ -6095,15 +6100,15 @@
       const countOk = curCount === targetCount;
       const chatSpecText = buildChatEditSummaryForItem(it, roll);
 
-      const calibShowcaseHtml = CALIBRATION_ITEM_IDS.map((cid) => {
-        const cDef = CALIBRATION_5_RECIPES[cid];
+      const calibShowcaseHtml = CALIBRATION_8_ITEM_IDS.map((cid, idx) => {
+        const cDef = CALIBRATION_8_RECIPES[cid];
         const cItem = appState.itemEditsById[cid] || MASTER_233_ITEMS_CATALOG.find((x) => x.id === cid) || {
-          id: cid, name: cDef.calibrationRole, type: cDef.type, rarity: 'Magic', element: 'physical', traits: ['edmg', 'fleet']
+          id: cid, name: cDef.calibrationRole, type: cDef.type, rarity: 'Unique', element: 'physical', traits: ['edmg', 'fleet']
         };
         const thumbUrl = sharedItemIconAtlas.getIconDataUrl(cItem, 28, { auraOn: appState.itemForgeAuraOn });
-        const shortName = cid === 'starter_citadel_blade' ? 'Starter' : cItem.name.split(' ')[0];
+        const shortName = appState.itemForgeBlindMode ? `#${idx + 1}` : cItem.name.split(' ')[0];
         return `
-          <button class="item-calib-btn ${it.id === cid ? 'active' : ''}" data-itemforge-calib="${escHtml(cid)}" type="button" title="${escHtml(cDef.calibrationRole)}: ${escHtml(cDef.notes)}">
+          <button class="item-calib-btn ${it.id === cid ? 'active' : ''}" data-itemforge-calib="${escHtml(cid)}" type="button" title="${appState.itemForgeBlindMode ? `Blind Calibration #${idx + 1}` : `${escHtml(cDef.calibrationRole)} (${escHtml(cDef.craftTradition)})`}">
             ${thumbUrl ? `<img src="${thumbUrl}" width="24" height="24" alt="" style="image-rendering:auto;" />` : ''}
             <span>${escHtml(shortName)}</span>
           </button>`;
@@ -6193,13 +6198,21 @@
         const variants = generateDeterministicItemVariants(it);
         const blindCandidates = appState.itemForgeBlindMode ? getBlindTestPool(it, allCatalogWorking) : [];
 
+        const craftIdInfo = resolveItemCraftIdentity(it, artRecipe);
+        const craftTradKeys = Object.keys(CRAFT_TRADITIONS);
+        if (!appState.itemForgeUndoStack) appState.itemForgeUndoStack = [];
+        if (!appState.itemForgeRedoStack) appState.itemForgeRedoStack = [];
+        if (!appState.itemForgeApprovedIds) appState.itemForgeApprovedIds = {};
+        const isApprovedLocked = Boolean(appState.itemForgeApprovedIds[it.id]);
+
         bodyHtml = `
           <div class="item-edit-box" style="border-color:rgba(251,191,36,0.4);">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:10.5px;color:#fde047;">CALIBRATION 5 SHOWCASE</strong>
-              <div style="display:flex;gap:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+              <strong style="font-size:10.5px;color:#fde047;">BLIND CALIBRATION 8 SHOWCASE</strong>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
                 <button class="cam-btn ${appState.itemForgeAuraOn ? 'active' : ''}" id="btnToggleItemAura" type="button" title="Turn off aura/energy layer to verify pure silhouette readability">Aura: ${appState.itemForgeAuraOn ? 'ON' : 'OFF'}</button>
                 <button class="cam-btn ${appState.itemForgeBlindMode ? 'active' : ''}" id="btnToggleBlindTest" type="button" title="Strip labels, rarity borders & stats for blind silhouette recognition test">Blind Test</button>
+                <a class="cam-btn" href="/KIZUNA_COLD_REVIEW.html" target="_self" style="text-decoration:none;color:#fde68a;">Cold Review Sheet</a>
               </div>
             </div>
             <div class="item-calib-strip">${calibShowcaseHtml}</div>
@@ -6246,50 +6259,66 @@
           ` : ''}
 
           <div class="item-edit-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:11px;color:#f0f9ff;">MODULAR COMPONENT CONSTRUCTION &amp; 3-VARIANT COMPARE</strong>
-              <button class="cam-btn" id="btnResetArtRecipe" type="button">Reset Art</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+              <strong style="font-size:11px;color:#f0f9ff;">CRAFTSMANSHIP &amp; 3-VARIANT COMPARE</strong>
+              <div style="display:flex;gap:4px;">
+                <button class="cam-btn" id="btnArtUndo" type="button" ${appState.itemForgeUndoStack.length ? '' : 'disabled'}>Undo</button>
+                <button class="cam-btn" id="btnArtRedo" type="button" ${appState.itemForgeRedoStack.length ? '' : 'disabled'}>Redo</button>
+                <button class="cam-btn ${isApprovedLocked ? 'active' : ''}" id="btnArtApproveLock" type="button">${isApprovedLocked ? 'Locked' : 'Approve Lock'}</button>
+                <button class="cam-btn" id="btnResetArtRecipe" type="button" ${isApprovedLocked ? 'disabled' : ''}>Reset</button>
+              </div>
+            </div>
+            <div style="font-size:10px;color:#cbd5e1;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.16);border-radius:4px;padding:5px 7px;">
+              <strong>${escHtml(craftIdInfo.craftLabel)}</strong> · Setting: <strong>${escHtml(craftIdInfo.stoneSetting)}</strong> · Finish: ${escHtml(craftIdInfo.surfaceTreatment)}
             </div>
             <div class="item-variant-grid">
               ${variants.map((v, vIdx) => `
-                <button class="item-variant-card ${appState.itemForgeVariantIdx === vIdx ? 'active' : ''}" data-variant-pick="${vIdx}" type="button">
+                <button class="item-variant-card ${appState.itemForgeVariantIdx === vIdx ? 'active' : ''}" data-variant-pick="${vIdx}" type="button" ${isApprovedLocked ? 'disabled' : ''}>
                   <canvas data-variant-canvas="${vIdx}" width="52" height="52"></canvas>
                   <span>${escHtml(v.label)}</span>
                   <span style="font-size:9px;color:var(--text-muted);">${escHtml(v.recipe.primaryShape)}</span>
                 </button>`).join('')}
             </div>
             <div class="item-edit-grid">
+              <div class="item-field" style="grid-column:1 / -1;">
+                <label for="selArtCraftTradition">Craft Tradition (8 Global References)</label>
+                <select id="selArtCraftTradition" ${isApprovedLocked ? 'disabled' : ''}>${craftTradKeys.map((ck) => `<option value="${escHtml(ck)}" ${craftIdInfo.craftTradition === ck ? 'selected' : ''}>${escHtml(CRAFT_TRADITIONS[ck].label)}</option>`).join('')}</select>
+              </div>
+              <div class="item-field">
+                <label for="selArtStoneSetting">Stone Setting</label>
+                <select id="selArtStoneSetting" ${isApprovedLocked ? 'disabled' : ''}>${STONE_SETTINGS.map((ss) => `<option value="${escHtml(ss)}" ${craftIdInfo.stoneSetting === ss ? 'selected' : ''}>${escHtml(ss.toUpperCase())}</option>`).join('')}</select>
+              </div>
               <div class="item-field">
                 <label for="selArtShape">Primary Shape</label>
-                <select id="selArtShape">${compOpts.primaryShapes.map((s) => `<option value="${escHtml(s)}" ${artRecipe.primaryShape === s ? 'selected' : ''}>${escHtml(s)}</option>`).join('')}</select>
+                <select id="selArtShape" ${isApprovedLocked ? 'disabled' : ''}>${compOpts.primaryShapes.map((s) => `<option value="${escHtml(s)}" ${artRecipe.primaryShape === s ? 'selected' : ''}>${escHtml(s)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
                 <label for="selArtGuard">Guard / Frame</label>
-                <select id="selArtGuard">${compOpts.guards.map((g) => `<option value="${escHtml(g)}" ${artRecipe.guard === g ? 'selected' : ''}>${escHtml(g)}</option>`).join('')}</select>
+                <select id="selArtGuard" ${isApprovedLocked ? 'disabled' : ''}>${compOpts.guards.map((g) => `<option value="${escHtml(g)}" ${artRecipe.guard === g ? 'selected' : ''}>${escHtml(g)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
                 <label for="selArtHandle">Handle / Grip</label>
-                <select id="selArtHandle">${compOpts.handles.map((h) => `<option value="${escHtml(h)}" ${artRecipe.handle === h ? 'selected' : ''}>${escHtml(h)}</option>`).join('')}</select>
+                <select id="selArtHandle" ${isApprovedLocked ? 'disabled' : ''}>${compOpts.handles.map((h) => `<option value="${escHtml(h)}" ${artRecipe.handle === h ? 'selected' : ''}>${escHtml(h)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
                 <label for="selArtPommel">Pommel / Emblem</label>
-                <select id="selArtPommel">${compOpts.pommels.map((pm) => `<option value="${escHtml(pm)}" ${artRecipe.pommel === pm ? 'selected' : ''}>${escHtml(pm)}</option>`).join('')}</select>
+                <select id="selArtPommel" ${isApprovedLocked ? 'disabled' : ''}>${compOpts.pommels.map((pm) => `<option value="${escHtml(pm)}" ${artRecipe.pommel === pm ? 'selected' : ''}>${escHtml(pm)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
                 <label for="selArtMotif">Surface Motif</label>
-                <select id="selArtMotif">${compOpts.motifs.map((mt) => `<option value="${escHtml(mt)}" ${artRecipe.motif === mt ? 'selected' : ''}>${escHtml(mt)}</option>`).join('')}</select>
+                <select id="selArtMotif" ${isApprovedLocked ? 'disabled' : ''}>${compOpts.motifs.map((mt) => `<option value="${escHtml(mt)}" ${artRecipe.motif === mt ? 'selected' : ''}>${escHtml(mt)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
                 <label for="selArtMaterial">Primary Material</label>
-                <select id="selArtMaterial">${matKeys.map((mk) => `<option value="${escHtml(mk)}" ${artRecipe.material === mk ? 'selected' : ''}>${escHtml(MATERIAL_GRAMMAR[mk].label)}</option>`).join('')}</select>
+                <select id="selArtMaterial" ${isApprovedLocked ? 'disabled' : ''}>${matKeys.map((mk) => `<option value="${escHtml(mk)}" ${artRecipe.material === mk ? 'selected' : ''}>${escHtml(MATERIAL_GRAMMAR[mk].label)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
                 <label for="selArtAccentMat">Accent Material</label>
-                <select id="selArtAccentMat">${matKeys.map((mk) => `<option value="${escHtml(mk)}" ${artRecipe.accentMaterial === mk ? 'selected' : ''}>${escHtml(MATERIAL_GRAMMAR[mk].label)}</option>`).join('')}</select>
+                <select id="selArtAccentMat" ${isApprovedLocked ? 'disabled' : ''}>${matKeys.map((mk) => `<option value="${escHtml(mk)}" ${artRecipe.accentMaterial === mk ? 'selected' : ''}>${escHtml(MATERIAL_GRAMMAR[mk].label)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
                 <label for="selArtAura">Aura Layer</label>
-                <select id="selArtAura">${['none', 'ember', 'frost', 'lightning', 'poison', 'void', 'gold'].map((au) => `<option value="${au}" ${(artRecipe.auraStyle || 'none') === au ? 'selected' : ''}>${au.toUpperCase()}</option>`).join('')}</select>
+                <select id="selArtAura" ${isApprovedLocked ? 'disabled' : ''}>${['none', 'ember', 'frost', 'lightning', 'poison', 'void', 'gold'].map((au) => `<option value="${au}" ${(artRecipe.auraStyle || 'none') === au ? 'selected' : ''}>${au.toUpperCase()}</option>`).join('')}</select>
               </div>
             </div>
           </div>
@@ -6567,7 +6596,7 @@
             if (variantsList[vIdx]) {
               commitLiveItemEdit((w) => {
                 w.artRecipe = { ...variantsList[vIdx].recipe, overrideCalibration: true };
-              }, { rebuild3D: false });
+              }, { rebuild3D: true });
             } else {
               renderItemForgeStudio();
             }
@@ -6575,17 +6604,47 @@
         });
         document.getElementById('btnResetArtRecipe')?.addEventListener('click', () => {
           appState.itemForgeVariantIdx = 0;
-          commitLiveItemEdit((w) => { delete w.artRecipe; }, { rebuild3D: false });
+          commitLiveItemEdit((w) => { delete w.artRecipe; }, { rebuild3D: true });
+        });
+
+        document.getElementById('btnArtApproveLock')?.addEventListener('click', () => {
+          appState.itemForgeApprovedIds = appState.itemForgeApprovedIds || {};
+          appState.itemForgeApprovedIds[it.id] = !appState.itemForgeApprovedIds[it.id];
+          renderItemForgeStudio();
+        });
+        document.getElementById('btnArtUndo')?.addEventListener('click', () => {
+          if (!appState.itemForgeUndoStack?.length) return;
+          const prev = appState.itemForgeUndoStack.pop();
+          appState.itemForgeRedoStack.push({ id: it.id, artRecipe: it.artRecipe ? { ...it.artRecipe } : null });
+          commitLiveItemEdit((w) => {
+            if (prev.artRecipe) w.artRecipe = { ...prev.artRecipe };
+            else delete w.artRecipe;
+          }, { rebuild3D: true });
+        });
+        document.getElementById('btnArtRedo')?.addEventListener('click', () => {
+          if (!appState.itemForgeRedoStack?.length) return;
+          const next = appState.itemForgeRedoStack.pop();
+          appState.itemForgeUndoStack.push({ id: it.id, artRecipe: it.artRecipe ? { ...it.artRecipe } : null });
+          commitLiveItemEdit((w) => {
+            if (next.artRecipe) w.artRecipe = { ...next.artRecipe };
+            else delete w.artRecipe;
+          }, { rebuild3D: true });
         });
 
         const bindArtField = (domId, recipeKey) => {
           document.getElementById(domId)?.addEventListener('change', (e) => {
+            if (appState.itemForgeApprovedIds?.[it.id]) return;
+            appState.itemForgeUndoStack = appState.itemForgeUndoStack || [];
+            appState.itemForgeUndoStack.push({ id: it.id, artRecipe: it.artRecipe ? { ...it.artRecipe } : null });
+            appState.itemForgeRedoStack = [];
             commitLiveItemEdit((w) => {
               const cur = resolveItemArtRecipe(w, appState.itemForgeVariantIdx || 0);
               w.artRecipe = { ...cur, ...(w.artRecipe || {}), [recipeKey]: e.target.value, overrideCalibration: true };
-            }, { rebuild3D: false });
+            }, { rebuild3D: true });
           });
         };
+        bindArtField('selArtCraftTradition', 'craftTradition');
+        bindArtField('selArtStoneSetting', 'stoneSetting');
         bindArtField('selArtShape', 'primaryShape');
         bindArtField('selArtGuard', 'guard');
         bindArtField('selArtHandle', 'handle');

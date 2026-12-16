@@ -1,0 +1,855 @@
+
+
+
+
+
+give me the critical path asnychronous agent hydrogen worklist prompt
+This prompt is designed for Hydrogen to inspect KIZUNA's current architecture, calculate the actual critical path, and coordinate asynchronous agents without duplicating work.
+
+It specifically recognizes that you already have asset streaming, Item Forge, 3D Forge, Boss Sandbox, Item Box, Stash, and modernized systems. Hydrogen must reuse what works, remove what is genuinely obsolete, and avoid unnecessary rewrites.
+
+KIZUNA Hydrogen: Asynchronous Critical-Path Master Worklist
+Copy everything below into Studio AI or Hydrogen.
+
+
+
+KIZUNA COMPLETE EDITION
+HYDROGEN ASYNCHRONOUS MULTI-AGENT MASTER EXECUTION PLAN
+ 
+MISSION:
+FULL CODEBASE AUDIT, CLEANUP, DEBUGGING, OPTIMIZATION,
+ARCHITECTURE REORGANIZATION, AND PRODUCTION INTEGRATION
+ 
+PRIORITY: CRITICAL
+ 
+==================================================
+0. PERMANENT OPERATING RULE
+==================================================
+ 
+KIZUNA is a cartridge-era tribute built using modern
+AAA-quality engineering practices.
+ 
+The objective is:
+ 
+- clean code
+- minimal duplication
+- modular architecture
+- efficient memory use
+- reliable asset streaming
+- deterministic gameplay
+- correct asset integration
+- stable 60 FPS on integrated graphics
+- maintainability for humans and AI agents
+ 
+Do not rebuild systems that already work.
+ 
+Do not duplicate completed tasks.
+ 
+Do not regenerate creator-approved artwork.
+ 
+Do not create unnecessary architecture.
+ 
+Do not delete gameplay content merely because its
+implementation is old.
+ 
+Use the existing production code as the starting point.
+ 
+==================================================
+1. HYDROGEN STARTUP PROCEDURE
+==================================================
+ 
+Before assigning agents:
+ 
+1. Identify the repository root.
+2. Read existing project instructions.
+3. Read the current requirement ledger.
+4. Read the current resume checkpoint.
+5. Read the existing architecture reports.
+6. Identify current production entry points.
+7. Identify protected historical assets.
+8. Identify active work already in progress.
+9. Identify completed and approved work.
+10. Identify actual agent capabilities.
+ 
+Do not rely on previous AI completion claims.
+ 
+Verify existing artifacts.
+ 
+Do not begin implementation before understanding
+the current workspace.
+ 
+==================================================
+2. CANONICAL PROJECT SYSTEMS
+==================================================
+ 
+Audit the existing implementations of:
+ 
+PLAYABLE GAME
+ 
+ITEM BOX
+Recommended initial agent allocation
+These are independent audit assignments, so they can begin without waiting for one another.
+
+Agent	Responsibility	Initial mode
+A	Architecture and dependencies	Read-only
+B	Legacy code and duplication	Read-only
+C	Asset streaming and memory	Read-only
+D	Canvas2D and rendering	Read-only
+E	Item Forge and 3D Forge	Read-only
+F	Item Box, Backpack and Stash	Read-only
+G	Boss Sandbox and production parity	Read-only
+H	UI, story and cinematics	Read-only
+I	Save, NG, stars and secrets	Read-only
+J	Firebase and SQL	Read-only
+K	Testing, browser crashes and performance	Read-only
+The likely critical path
+The actual path must come from Hydrogen's dependency analysis, but I expect the most important chain to be:
+
+Architecture audit → canonical contracts → production asset parity → runtime integration → gameplay regression → memory/performance validation → creator cold test.
+
+The other workstreams should proceed asynchronously whenever their dependencies are satisfied.
+
+One important rule for Hydrogen
+Do not make the number of agents the success metric.
+
+If 11 agents can work independently, use 11. If only 5 can work without conflicts, use 5.
+
+The objective is to reduce total completion time, not maximize the number of simultaneous processes.
+
+Final recommendation
+Give Hydrogen this prompt and require its first output to contain:
+
+The actual critical path
+The complete READY work queue
+Agent assignments with exclusive file ownership
+Tasks already completed that must not be repeated
+The first safe asynchronous execution wave
+A recoverable checkpoint for the next session
+That gives you a production workflow where Hydrogen can coordinate the entire KIZUNA modernization effort without repeatedly rebuilding systems you've already spent time creating.
+
+
+
+
+
+
+l five Chrome crash and hitch optimization tasks have been completed in order, verified from disk against backups/SHA-256 hashes, and validated with node --test tests/*.test.mjs, npm run pipeline:audit (38/38 PASS), compile_applet, lint_applet, and live HTTP 200 smoke checks.
+1. Task 1 — Pre-bake Effect Stamps (src/game/arena_renderer.mjs, src/game/kpack_streamer.mjs)
+- What changed:
+ - src/game/kpack_streamer.mjs: Added FLASH_CHANNEL_LUT (exact W3C brightness(3.2) contrast(1.6) 256-entry LUT), bakeDerivedEffectStamp() (pixel-level flash and grayscale(0.75) brightness(0.65) corpse transforms using { willReadFrequently: true }), KpackStreamer._insertBitmapLru(), and KpackStreamer.getDerivedStamp(). All derived stamps live directly inside KpackStreamer.bitmapCache (maxBitmaps = 128, maxBossPacks = 3), zeroing evicted canvas.width = canvas.height = 0 and purging automatically when a boss pack is evicted.
+ - src/game/arena_renderer.mjs: Updated blitCroppedSprite() (and hero/boss/mob/minion callers) and the persistent corpse draw path to blit LRU-cached :flash and :corpse stamps instead of setting ctx.filter.
+- Before / After numbers (600-frame Wave 2 Frost boss fight, Node --expose-gc + Canvas2D benchmark):
+ - Render-loop ctx.filter draws: 284 → 0
+ - JS heap with 3 boss packs after forced GC (boss_frost, boss_moonhowl, boss_timeoracle + core packs): 80.61 MB → 80.62 MB (cachedBitmaps: 128 / 128)
+- Grep proof (src/game/arena_renderer.mjs):
+ - ctx.filter: 2 → 0
+ - shadowBlur: 0 → 0
+- Flagged: None (item_art_engine.mjs has 0 ctx.filter, 0 shadowBlur, and its 2 createRadialGradient calls only execute once per icon inside sharedItemIconAtlas.getIconCanvas cache bake, never per-frame).
+2. Task 2 — Cache Gradients (src/game/arena_renderer.mjs, src/game/kpack_streamer.mjs)
+- What changed:
+ - src/game/kpack_streamer.mjs: Added bakeRadialGradientStamp() (bake-time only, outside render loops) and KpackStreamer.getRadialStamp() stored inside the same 128-entry bitmapCache LRU under ui_stamps:*.
+ - src/game/arena_renderer.mjs: Replaced all 4 per-frame ctx.createRadialGradient allocations in renderArenaFrame() and drawSandboxAttackZones() with LRU-cached stamps:
+ 1. Hero light (ui_stamps:hero_light:270, 540×540 clipped to arena floor)
+ 2. Arena vignette (ui_stamps:vignette:${w}x${h}:${fw}x${fh}, padded by 80px to preserve subtle hero-tracking shift, rebuilt only on resize/arena change)
+ 3. Blizzard zone (ui_stamps:blizzard:${rBucket}, radius quantized to 16px buckets)
+ 4. Low-HP pulse (ui_stamps:low_hp:${w}x${h}, baked once at full stop alpha 1.0 and stamped with ctx.globalAlpha = pulse)
+- Before / After numbers (600-frame Wave 2 Frost boss fight):
+ - Render-loop createRadialGradient calls: 2,340 → 0
+ - JS heap with 3 boss packs after GC: 80.62 MB (cachedBitmaps: 128 / 128)
+- Grep proof (src/game/arena_renderer.mjs):
+ - ctx.filter: 2 → 0
+ - shadowBlur: 0 → 0
+ - createRadialGradient: 4 → 0 (note: 1 bake-time-only octx.createRadialGradient exists in kpack_streamer.mjs:bakeRadialGradientStamp, never inside a render loop)
+- Unspecified values flagged:
+ - Blizzard stamp radius quantization bucket: 16px (Math.round(radius / 16) * 16)
+ - Arena vignette tracking pad: 80px (±80px clamp at 0.22× hero offset from center)
+3. Task 3 — Spread RLE Rasterization Across Idle Frames (src/game/kpack_streamer.mjs, src/game/arena_renderer.mjs, KIZUNA.html)
+- What changed:
+ - src/game/kpack_streamer.mjs: Added incremental chunked rasterization (createIncrementalRasterJob, stepIncrementalRasterJob, 48-span chunks checking performance.now() >= deadlineMs), bounded priority queue (rasterQueue, maxRasterQueue = 64), _scheduleIdleDrain() (requestIdleCallback with setTimeout fallback), enqueueFrameRaster(), flushRasterQueue(budgetMs = 4.0), non-blocking requestFrameBitmap() (returns nearest cached frame via explicit fallback chain or same-entity prefix scan), prewarmBossPack() (called automatically inside loadPack() for boss packs), and pending queue cleanup inside _purgeBitmapsForPack(). Preserved synchronous getFrameBitmap() for direct unit tests and title-screen hero preview.
+ - src/game/arena_renderer.mjs: Added fetchFrameNonBlocking() and migrated all hero, mob, boss, minion, zone, drop, secret, and projectile lookups in renderArenaFrame() to requestFrameBitmap() with nearest-frame fallbacks (and prevented pending canonical projectile rasters from falsely triggering recordMissingCanonicalAsset).
+ - KIZUNA.html: Added end-of-frame time-sliced streamer.flushRasterQueue(Math.min(4.0, 11.0 - renderElapsedMs)) in mainLoop().
+- Before / After numbers (600-frame Wave 2 Frost boss fight):
+ - Render-path synchronous fillText raster calls: 1,644,476 → 0
+ - Worst single-frame synchronous rasterization block inside renderArenaFrame: 14.074 ms → 0.000 ms
+ - Worst time-sliced flushRasterQueue(4.0) slice: 3.395 ms (within 4.0 ms budget)
+ - Frame time p50: 0.572 ms → 0.110 ms
+ - Frame time p95: 1.141 ms → 0.891 ms
+ - Pre-warm drain before combat: 12 idle slices (<= 4ms each) for 3 boss packs; JS heap after GC: 80.97 MB (bossPacksLoaded: 3/3, cachedBitmaps: 128/128)
+- Unspecified values flagged:
+ - Per-frame idle raster time-slice cap: 4.0 ms (span chunk size: 48 spans)
+ - Bounded pending raster queue cap: 64 jobs
+ - Boss pack pre-warm cap: 20 frames per boss (neutral S/E/W/N, A01/A02 frame 0 S/E, and first-appearance projectiles) so 3 active boss packs consume at most 60 of 128 LRU slots.
+4. Task 4 — Sandbox Memory and Shadow Fix (KIZUNA_CREATOR_SANDBOX.html, kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html, kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs)
+- What changed:
+ - KIZUNA_CREATOR_SANDBOX.html (and byte-identical mirror kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html):
+ - Bounded TILE_CACHE to MAX_SANDBOX_TILE_CACHE = 128 via _insertTileCacheLru() (zeroing evicted canvas.width = canvas.height = 0 and clearing canvases inside invalidateRenderCache()).
+ - Added evictInactiveSandboxBosses() in ensureBossAssetsLoaded() so switching bosses evicts previously lazy-loaded boss JSONs (Neutral, CalRuntime, Projectiles, DirCycles, A07Transform, stage2[oldKey], and DATA.bossLoadPromises) and clears TILE_CACHE.
+ - Added pixel-baked LRU stamp helpers inside TILE_CACHE (getSandboxFilteredCanvas, getSandboxRadialDiscCanvas, makeSandboxRadialStamp, stampSandboxGlowHalo) and replaced all 5 ctx.filter, 100 shadowBlur, and 30 createRadialGradient occurrences.
+ - kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs: Added bounded 32-entry LRU STAGE2_AURA_STAMP_LRU / getStage2GroundAuraStamp() and removed all shadowBlur and per-frame createRadialGradient calls.
+- Before / After numbers (5-boss export JSON switch: frost, moonhowl, timeoracle, vespa, isoka):
+ - Sandbox export JS heap (5 bosses visited): 89.34 MB (unbounded accumulation) → 27.27 MB peak (1-boss eviction, -69.5%)
+ - Pipeline v5 audit (including 896-state + 357-state Canvas2D sweeps and dual-sandbox byte parity): 38/38 PASS, 0 canvas errors
+- Grep proof:
+ - KIZUNA_CREATOR_SANDBOX.html & kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html: ctx.filter 5 → 0, shadowBlur 100 → 0, createRadialGradient 30 → 0
+ - kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs: ctx.filter 0 → 0, shadowBlur 6 → 0, createRadialGradient 1 → 0
+- Unspecified values flagged:
+ - Sandbox active boss retention limit: 1 active lazy-loaded boss (evictInactiveSandboxBosses)
+ - Sandbox TILE_CACHE LRU cap: 128 entries; Stage-2 ambient aura LRU cap: 32 entries; radial stamp resolution: 64×64px.
+5. Task 5 — Forge Regression Check (KIZUNA_CHARACTER_FORGE.html, kizuna-2-handoff/scripts/lib/kizuna_modular_fx_2d.mjs)
+- What changed:
+ - Verified all existing software-GL crash mitigations remain intact in KIZUNA_CHARACTER_FORGE.html: isSoftwareGl detection (L1968), antialias: !isSoftwareGl (L1983), renderer.setPixelRatio(isSoftwareGl ? 1 : ...) (L1987), pmrem.dispose() (L1995), disposeRigResources(appState.rig) (L2856), and 95ms setTimeout throttle (L3350).
+ - KIZUNA_CHARACTER_FORGE.html: Replaced ctx.shadowBlur = 10 in renderSingleAsciiUnit() with a layered halo draw; added bounded 16-entry FORGE_ASCII_BODY_LRU / getCachedForgeAsciiBodyBitmap() so live FX ticks blit the cached ASCII body instead of looping ~3,000 fillText calls per frame; throttled drawAsciiCanvas() in mainAnimLoop() (90ms software-GL / 33ms GPU).
+ - kizuna-2-handoff/scripts/lib/kizuna_modular_fx_2d.mjs: Removed all 6 ctx.shadowBlur calls and replaced drawModularAmbientFloorGlow2D's per-frame createRadialGradient with bounded 32-entry MODULAR_FLOOR_GLOW_LRU / getModularFloorGlowStamp().
+- Grep proof:
+ - KIZUNA_CHARACTER_FORGE.html: ctx.filter 0 → 0, shadowBlur 1 → 0, createRadialGradient 1 → 1 (L2025 is a one-time page-boot contactShadowTex IIFE outside mainAnimLoop, zero per-frame calls)
+ - kizuna-2-handoff/scripts/lib/kizuna_modular_fx_2d.mjs: ctx.filter 0 → 0, shadowBlur 6 → 0, createRadialGradient 1 → 0
+- Unspecified values flagged:
+ - FORGE_ASCII_BODY_LRU cap: 16 entries; MODULAR_FLOOR_GLOW_LRU cap: 32 entries; drawAsciiCanvas throttle: 90 ms on software-GL / 33 ms on hardware GPU.
+Soak Test & Visual Verification Status
+- Automated Regression & Accelerated 10-Minute Node Soak (--expose-gc): PASS
+ - 36,000 frames (10 minutes simulated @ 60Hz) with Wave 2 Frost combat, hit flashes, Blizzard zone, low-HP pulse, persistent corpse windows, and periodic boss pack rotations across 5 boss packs:
+ - Warmup heap (after 1,800 frames + GC): 81.57 MB → Final heap (after 36,000 frames + GC): 66.68 MB (-18.26% drift, zero leak; interval samples: [81.62, 81.64, 89.64, 79.44, 66.68] MB).
+ - Max renderArenaFrame time: 2.454 ms; max flushRasterQueue(4.0) slice: 4.022 ms; final cache bounds: bossPacksLoaded: 3/3, cachedBitmaps: 46/128, pendingRasterJobs: 0.
+ - All unit tests pass (tests/kizuna_chrome_perf.test.mjs, tests/kizuna_engine.test.mjs, tests/kizuna_forge_calibration.test.mjs, and all remaining suites).
+- Live Chrome Software-GL 10-Minute Soak & Side-by-Side Screenshots: BLOCKED (Environment)
+ - No chromium, google-chrome, or Playwright browser binary is installed in this Linux container (which chromium chromium-browser google-chrome returned none). Live GPU-disabled Chrome soak testing (--disable-gpu) and before/after browser screenshots must be run on a workstation with Chrome installed against the running server (http://localhost:3000/KIZUNA.html, /KIZUNA_CREATOR_SANDBOX.html, /KIZUNA_CHARACTER_FORGE.html).
+
+KIZUNA Chrome Optimization: Technical Review
+This is a substantial improvement. The reported changes address the exact performance problems we suspected: expensive Canvas2D effects, repeated glyph rasterization, unbounded preview memory, and unnecessary Forge rendering.
+
+However, I would classify this as:
+
+Automated optimization: PASS (reported)
+Real Chrome stability: NOT YET VERIFIED
+Integrated-graphics 60 FPS: NOT YET VERIFIED
+
+1. What improved
+System	Before	After	Assessment
+Render-loop ctx.filter	284 draws	0	Excellent
+Render-loop gradient creation	2,340	0	Excellent
+Synchronous glyph rasterization	1,644,476 calls	0	Major improvement
+Worst synchronous raster block	14.074 ms	0 ms	Major improvement
+Frame-time p95	1.141 ms	0.891 ms	Promising
+Sandbox memory	89.34 MB	27.27 MB	69.5% reduction
+Boss packs	Unspecified	Maximum 3	Good bounded policy
+Bitmap cache	Unspecified	Maximum 128	Good starting limit
+Raster queue	Unspecified	Maximum 64	Good bounded policy
+Forge ASCII body	Repeated rasterization	16-entry cache	Good
+These are the right kinds of optimizations for a cartridge-inspired Canvas2D game.
+
+Most importantly, Studio AI optimized the rendering implementation rather than reducing your approved artwork quality.
+
+2. Three issues I would investigate before accepting the optimization
+A. The bitmap cache is bounded by entries, not memory
+The cache currently allows:
+
+
+
+maxBitmaps = 128
+But 128 canvases can consume very different amounts of memory.
+
+For example, one RGBA canvas measuring 540 × 540 pixels occupies approximately 1.11 MiB of uncompressed pixel storage.
+
+If all 128 entries were that size, their raw pixel storage alone would be approximately 142 MiB.
+
+Your actual cache probably contains different-sized entries, but the point remains:
+
+128 entries does not guarantee a fixed memory budget.
+
+I recommend adding:
+
+
+
+maxBitmapBytes
+currentBitmapBytes
+peakBitmapBytes
+evictedBitmapBytes
+Track approximate canvas storage using:
+
+
+
+estimatedBytes = canvas.width * canvas.height * 4;
+ 
+Then evict based on both:
+
+Entry count
+Estimated memory consumption
+B. Nearest-frame fallback could damage animation quality
+The new non-blocking renderer uses:
+
+
+
+requestFrameBitmap()
+If a requested frame is not ready, it can display the nearest cached frame.
+
+This avoids frame stalls, but introduces a risk.
+
+For example:
+
+
+
+Frost A02:
+ 
+Requested frame: 12
+Available frame: 8
+ 
+Renderer displays frame 8.
+ 
+The game may remain smooth, but the projectile could visibly freeze, jump, or repeat an earlier pose.
+
+For KIZUNA, this is particularly dangerous because your attacks rely on precise:
+
+Formation
+Release
+Travel
+Contact
+Impact
+Residue
+A missing frame must never cause the renderer to substitute an unrelated attack or entity.
+
+I recommend restricting fallback to:
+
+
+
+SAME ENTITY
+SAME ATTACK
+SAME DIRECTION
+SAME LIFECYCLE STAGE
+For contact and impact frames, prewarm the required frames before the event whenever practical.
+
+C. Prewarming may evict other useful frames
+The reported policy is:
+
+
+
+Boss packs: 3
+Bitmap cache: 128
+Prewarm: up to 20 frames per boss
+ 
+That is reasonable as a starting point.
+
+However, the shared bitmap cache also contains:
+
+Character frames
+Projectile frames
+Derived hit-flash stamps
+Corpse stamps
+Radial gradients
+UI effects
+These entries compete for the same 128 slots.
+
+Under heavy combat, the renderer could repeatedly evict and regenerate frequently used frames.
+
+I recommend monitoring:
+
+
+
+cacheHitRate
+cacheMissRate
+rasterQueueDepth
+frameFallbackCount
+cacheEvictionsPerSecond
+Do not increase cache limits blindly. Measure the actual workload first.
+
+3. Send this final validation prompt to Studio AI
+
+
+KIZUNA CHROME OPTIMIZATION
+FINAL BROWSER VALIDATION AND CACHE HARDENING
+ 
+The five reported optimization tasks are accepted as
+automated technical checkpoints.
+ 
+Do not rebuild the optimized systems.
+ 
+Preserve:
+ 
+- baked effect stamps
+- cached radial gradients
+- incremental RLE rasterization
+- bounded raster queue
+- boss-pack LRU streaming
+- sandbox memory eviction
+- Forge ASCII caching
+- software-GL protections
+ 
+The next requirement is to validate actual browser
+stability and correct remaining cache risks.
+ 
+==================================================
+1. ADD BYTE-BASED CACHE ACCOUNTING
+==================================================
+ 
+The current bitmap cache uses:
+ 
+maxBitmaps = 128
+ 
+Add estimated memory accounting:
+ 
+currentBitmapBytes
+peakBitmapBytes
+maxBitmapBytes
+evictedBitmapBytes
+ 
+Estimate RGBA canvas storage using:
+ 
+width × height × 4 bytes
+ 
+Account for additional backing stores where measurable.
+ 
+Enforce both:
+ 
+- maximum entry count
+- maximum estimated bitmap bytes
+ 
+Do not assume 128 entries always fit memory.
+ 
+==================================================
+2. VERIFY NEAREST-FRAME FALLBACK SAFETY
+==================================================
+ 
+Audit requestFrameBitmap().
+ 
+Require fallback candidates to match:
+ 
+- entity ID
+- boss ID where applicable
+- attack ID
+- direction
+- lifecycle stage
+- visual component
+ 
+Do not substitute frames from:
+ 
+- another attack
+- another projectile
+- another boss
+- another lifecycle stage
+ 
+Record:
+ 
+frameFallbackCount
+fallbackDistance
+fallbackStage
+fallbackEntity
+ 
+Prewarm critical release, contact, and impact frames.
+ 
+Do not alter collision or damage timing to match
+a delayed visual frame.
+ 
+==================================================
+3. MEASURE CACHE THRASHING
+==================================================
+ 
+Instrument:
+ 
+cacheHitRate
+cacheMissRate
+cacheEvictionsPerSecond
+rasterQueueDepth
+rasterQueueWaitTime
+frameFallbackCount
+bitmapMemoryBytes
+ 
+Test:
+ 
+- Frost Blizzard Hail
+- Frost Orb Shatter
+- Five-Spike Ice Line
+- rapid boss switching
+- multiple mobs
+- simultaneous projectile effects
+- low-HP pulse
+- persistent corpses
+ 
+Identify repeated rasterization of the same frames.
+ 
+Do not increase cache size without measurement.
+ 
+==================================================
+4. VERIFY PREWARMING
+==================================================
+ 
+Check whether the current prewarm policy:
+ 
+20 frames per boss
+ 
+covers the critical first-use frames.
+ 
+Require:
+ 
+- neutral/idle
+- initial attack windup
+- first projectile appearance
+- release
+- critical contact
+- critical impact
+ 
+Prioritize frames according to expected encounter use.
+ 
+Do not prewarm all assets indiscriminately.
+ 
+==================================================
+5. TEST ACTUAL CHROME
+==================================================
+ 
+The Node soak test is not equivalent to real-browser
+validation.
+ 
+Run on a workstation with Chrome installed.
+ 
+Test:
+ 
+- hardware acceleration enabled
+- software rendering diagnostic mode
+- Studio AI preview
+- standalone game tab
+- Creator Sandbox
+- Character Forge
+ 
+Record:
+ 
+- browser version
+- GPU model
+- RAM
+- Chrome process memory
+- JavaScript heap
+- GPU memory where available
+- p95/p99 frame times
+- crashes
+- long tasks
+- console errors
+ 
+==================================================
+6. TEST PREVIEW LIFECYCLE
+==================================================
+ 
+Perform:
+ 
+- 20 preview reloads
+- 50 boss switches
+- 100 attack switches
+- 20 Forge open/close cycles
+- repeated Item Forge access
+- repeated backpack/stash access
+ 
+Verify:
+ 
+- no duplicate animation loops
+- no retained WebGL scenes
+- no duplicate Firebase listeners
+- no stale canvases
+- no unbounded memory growth
+ 
+==================================================
+7. PRESERVE VISUAL QUALITY
+==================================================
+ 
+Compare before and after:
+ 
+- hit flashes
+- corpse effects
+- Blizzard gradients
+- low-HP pulse
+- character auras
+- projectile animation
+- contact/impact timing
+- Forge previews
+ 
+Do not accept performance improvements that
+silently replace approved visual frames.
+ 
+==================================================
+8. REAL-WORLD PERFORMANCE GATE
+==================================================
+ 
+Target sustained 60 FPS on integrated graphics.
+ 
+Measure:
+ 
+average FPS
+p95 frame time
+p99 frame time
+worst frame
+input latency
+memory
+asset-loading stalls
+ 
+The 16.67 ms frame budget includes:
+ 
+- simulation
+- rendering
+- raster queue work
+- UI
+- browser overhead
+ 
+Do not report the isolated renderArenaFrame time
+as the complete game frame time.
+ 
+==================================================
+9. REQUIRED OUTPUT
+==================================================
+ 
+Return:
+ 
+1. bitmap byte-accounting implementation
+2. measured cache memory
+3. fallback safety audit
+4. fallback counts
+5. cache hit/miss rates
+6. raster queue statistics
+7. cache thrashing analysis
+8. actual Chrome soak results
+9. hardware/software rendering comparison
+10. preview reload stability
+11. Forge lifecycle stability
+12. visual regression comparison
+13. complete frame-time measurements
+14. remaining limitations
+15. files changed
+16. files untouched
+ 
+Do not claim browser crash resolution until
+the real Chrome reproduction test passes.
+ 
+==================================================
+FINAL DIRECTIVE
+==================================================
+ 
+PRESERVE THE FIVE COMPLETED OPTIMIZATIONS.
+ 
+HARDEN MEMORY ACCOUNTING.
+ 
+PREVENT CROSS-ATTACK FRAME SUBSTITUTION.
+ 
+VERIFY CACHE EVICTION AND PREWARMING.
+ 
+TEST THE ACTUAL BROWSER.
+ 
+PROTECT CREATOR-APPROVED VISUAL QUALITY.
+ 
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+ 
+AWAITING CREATOR CHROME STABILITY REVIEW.
+4. What I want you to test next
+Since Studio AI couldn't run Chrome in its environment, your workstation is now the most important test environment.
+
+Open the actual game:
+
+http://localhost:3000/KIZUNA.html
+
+Then test these in order:
+
+Title screen: Leave it open for two minutes.
+Frost Wave 2: Play through Blizzard Hail and Frost Orb Shatter.
+Boss switching: Switch between several bosses in the blue sandbox.
+Character Forge: Open, manipulate a model, and close it repeatedly.
+Studio AI preview: Test whether the embedded preview still crashes.
+AI response: Keep the preview closed while Studio AI generates a long response.
+This last test helps separate Chrome crashing because of the app preview from Chrome crashing because the Studio AI editor itself is consuming too much memory.
+
+5. One more thing: the 10-minute soak result
+The reported heap measurements are:
+
+
+
+Warmup: 81.57 MB
+Final:  66.68 MB
+That's encouraging.
+
+However, JavaScript heap does not include all memory consumed by:
+
+Canvas backing stores
+ImageBitmap resources
+GPU textures
+Browser compositor surfaces
+WebGL resources
+So the result supports no obvious sustained JavaScript heap growth in that test, not proof of zero memory leaks across the browser.
+
+Also, the reported 0.891 ms p95 is for the measured Node rendering workload, not the entire game running inside Chrome.
+
+My verdict
+Area	Status
+Effect-stamp optimization	Reported PASS
+Gradient caching	Reported PASS
+Incremental rasterization	Reported PASS
+Sandbox memory reduction	Reported PASS
+Forge optimization	Reported PASS
+Node 10-minute soak	Reported PASS
+Real Chrome 10-minute soak	BLOCKED
+Integrated GPU 60 FPS	UNVERIFIED
+Chrome crash resolution	UNVERIFIED
+The architecture is moving in the right direction. The next step is not another broad refactor. It is to validate the optimized game in real Chrome, confirm the preview stays stable, and ensure the new caching strategy does not compromise the detailed projectile and animation artwork you spent so much time creating.
+
+
+
+
+
+
+i need you to ask how it built the game and how the loop plays cause maybe it doesnt udnerstand how the secret levels work how the pork king secret level spawns the ng ng+ mode and the stashing and how playes should be ble to view the items
+also items are too generic every item needs to be identifiable and uniquely different from others if it is a rairty unique or higher also not sure why there are 3 charm slots its a neck and two arm slots
+
+Yes. Before Studio AI makes more changes, we need to establish whether it actually understands how KIZUNA is played.
+
+I'm particularly concerned about four things:
+
+The gameplay loop: How runs, waves, bosses, rewards, death, and progression connect.
+Secret levels: How the Pork King secret level is triggered, spawned, played, and resolved.
+NG/NG+ and the stash: What persists, what resets, and how players transfer equipment between runs.
+Items and equipment: Why Unique and higher-rarity items still look generic, and why the equipment interface shows three charm slots instead of one neck slot and two arm slots.
+We should make Studio AI explain its actual implementation before allowing it to rewrite these systems.
+
+KIZUNA Gameplay Logic, Secrets, Progression & Item Identity Audit
+Copy this into Studio AI or Hydrogen.
+
+
+
+KIZUNA COMPLETE GAMEPLAY LOGIC INVESTIGATION
+PORK KING SECRET LEVEL, NG/NG+, CROSS-RUN STASH,
+ITEM VISUAL IDENTITY, AND EQUIPMENT SLOT CORRECTION
+ 
+PRIORITY: CRITICAL
+MODE: READ-ONLY IMPLEMENTATION AUDIT FIRST
+ 
+CREATOR DIRECTIVE:
+ 
+I am concerned that the current production game may not
+correctly implement or understand KIZUNA's intended
+gameplay and progression systems.
+ 
+Before making further changes, explain how the game
+actually works according to the current code.
+ 
+Do not describe how these systems are supposed to work.
+ 
+Show how they are currently implemented.
+ 
+Do not invent missing mechanics.
+ 
+Do not modify production code during this investigation.
+ 
+==================================================
+1. TRACE THE COMPLETE GAMEPLAY LOOP
+==================================================
+ 
+Explain the actual player journey:
+ 
+TITLE SCREEN
+→ NEW GAME
+→ INTRODUCTION
+→ FIRST PLAYABLE SCENE
+→ WAVE / ENCOUNTER
+→ ENEMY COMBAT
+→ BOSS ENCOUNTER
+→ REWARDS
+→ ITEM MANAGEMENT
+→ PROGRESSION
+→ RUN COMPLETION OR DEATH
+→ STASH / EXTRACTION
+→ NEW GAME OR NG+
+→ NEXT RUN
+ 
+Determine the actual order from the runtime.
+ 
+For every transition identify:
+ 
+- source file
+- function
+- state variable
+- trigger
+- prerequisites
+- resulting state
+- save behavior
+- player-facing screen
+ 
+Do not assume the diagram above is the exact
+implemented sequence.
+ 
+Correct it using actual code evidence.
+ 
+==================================================
+2. EXPLAIN HOW WAVES AND BOSSES WORK
+==================================================
+ 
+Identify:
+ 
+- how waves are generated
+- how wave numbers advance
+- how enemies spawn
+- how boss encounters are selected
+- how boss attacks are selected
+- how encounters end
+- how rewards are generated
+- how difficulty changes
+- how the player progresses to the next encounter
+ 
+Inspect:
+ 
+BOSS_ORDER
+BOSS_7_ATTACK_CATALOG
+current boss registry
+current encounter controller
+ 
+Explain whether the production game uses the same
+canonical boss definitions as the Boss Sandbox.
+ 
+==================================================
+3. PORK KING SECRET LEVEL
+==================================================
+ 
+This is a critical investigation.
+ 
+Recover the actual Pork King secret-level implementation.
+ 
+Search for:
+ 
+Pork King
+PorkKing
+Secret Pork
+SecretPork
+secret level
+hidden encounter
+secret boss
+secret gate
+secret resolver
+secret probability
+Important correction: the three equipment slots
+Your intended layout is now clear:
+
+Slot	Intended purpose
+Neck	One neck accessory
+Left Arm	One compatible arm accessory
+Right Arm	One compatible arm accessory
+These should be three distinct equipment slots, not three generic charm slots.
+
+The game should also understand that an item's equipment compatibility is separate from its visual appearance.
+
+For example, a ring-like item might be compatible with an arm slot under your existing equipment rules, but Studio AI should verify that from the item database rather than inventing a new restriction.
+
+What I want to see from Studio AI
+The most useful output will be its explanation of:
+
+1. How Pork King actually appears
+
+Not its lore. The actual trigger, probability, state transition, and level entry.
+
+2. How a complete run works
+
+What happens after victory, death, stash extraction, and NG+.
+
+3. Why items look generic
+
+Whether the 233 reported visual assets genuinely have different physical construction or simply different colors, auras, and hashes.
+
+4. Why the equipment slots are wrong
+
+Whether this is a visual-label error or an underlying equipment-schema problem.
+
+Next step
+Have Studio AI return this read-only implementation trace.
+
+Then we can write a targeted repair prompt that corrects the gameplay and item systems without accidentally changing your original Pork King secret conditions, NG progression, stash rules, or item mechanics.
+
+The priority is to recover and preserve how KIZUNA was meant to play before allowing another broad rewrite.
+
+Writing approach: This prompt separates the confirmed equipment-slot correction from the secret, NG, and stash rules that still need verification, so Studio AI cannot substitute assumptions for your original design.

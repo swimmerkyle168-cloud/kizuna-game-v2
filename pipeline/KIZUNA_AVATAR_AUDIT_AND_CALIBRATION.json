@@ -1,0 +1,116 @@
+{
+  "schema": "kizuna.avatar_audit_calibration.v1",
+  "wave": "wave1_calibration",
+  "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+  "lockedWerewolfBodyPlan": "Hunched digitigrade beast with long forelimbs and heavy mane",
+  "canonicalRigContract": {
+    "states": ["idle", "walk", "dash", "attack_melee", "attack_cast", "hit_react", "dead", "transform"],
+    "directions": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+    "sockets": ["GROUND_ANCHOR", "NECK", "LEFT_HAND", "RIGHT_HAND", "BACK_WING_L", "BACK_WING_R"],
+    "renderScales": {
+      "humanoidBaseline": 0.42,
+      "werewolfBeast": 0.48,
+      "bossComparisonBenchmark": {
+        "kingWobble": 0.68,
+        "honeybear": 0.72,
+        "captainBrinebeard": 0.64
+      }
+    }
+  },
+  "silhouetteDivergence": {
+    "hero_sev_base_vs_hero_sevf_base_S_IoU": 0.684,
+    "hero_sev_base_vs_hero_sev_werewolf_S_IoU": 0.453,
+    "hero_sevf_base_vs_hero_sevf_werewolf_S_IoU": 0.473,
+    "thresholdMaxIoU": 0.80
+  },
+  "formsAudit14": [
+    {
+      "id": "hero_sev_base",
+      "action": "RECONSTRUCTED_WAVE1",
+      "archetype": "humanoid_vanguard_male",
+      "notes": "Rebuilt unarmed male vanguard with broad pauldrons, V-taper cuirass, crimson half-cape, 8 directions, 3 base poses, calibrated sockets."
+    },
+    {
+      "id": "hero_sevf_base",
+      "action": "RECONSTRUCTED_WAVE1",
+      "archetype": "humanoid_bladedancer_female",
+      "notes": "Rebuilt distinct unarmed female silhouette with slender shoulders, cinched waist, flared pleated battle skirt, flowing twin hair/ribbon plumes (IoU 0.684 vs Sev)."
+    },
+    {
+      "id": "hero_sev_sunfire",
+      "action": "PRESERVE_WINGS_CALIBRATED_SOCKETS",
+      "archetype": "humanoid_athletic",
+      "wingsPreserved": true,
+      "notes": "Approved Fire Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "id": "hero_sevf_sunfire",
+      "action": "PRESERVE_WINGS_CALIBRATED_SOCKETS",
+      "archetype": "humanoid_regal",
+      "wingsPreserved": true,
+      "notes": "Approved Fire Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "id": "hero_sev_ice",
+      "action": "PRESERVE_WINGS_CALIBRATED_SOCKETS",
+      "archetype": "humanoid_athletic",
+      "wingsPreserved": true,
+      "notes": "Approved Ice Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "id": "hero_sevf_ice",
+      "action": "PRESERVE_WINGS_CALIBRATED_SOCKETS",
+      "archetype": "humanoid_regal",
+      "wingsPreserved": true,
+      "notes": "Approved Ice Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "id": "hero_sev_werewolf",
+      "action": "RECONSTRUCTED_WAVE1",
+      "archetype": "hunched_digitigrade_beast",
+      "notes": "Rebuilt to locked hunched digitigrade beast plan: hunched lupine spine, heavy mane, long clawed forelimbs, bent digitigrade hind legs, lupine muzzle, swept tail."
+    },
+    {
+      "id": "hero_sevf_werewolf",
+      "action": "RECONSTRUCTED_WAVE1",
+      "archetype": "hunched_digitigrade_beast",
+      "notes": "Rebuilt to locked hunched digitigrade huntress beast plan with silver-ash mane, crimson wraps, bent digitigrade hind legs, and elongated claws."
+    },
+    {
+      "id": "hero_sev_swarm",
+      "action": "DEFERRED_WAVE2_PENDING_REVIEW",
+      "archetype": "humanoid_athletic",
+      "notes": "Queued for Wave 2 rollout after Creator approves Wave 1 Sev/SevF/Werewolf/Valkyrie calibration."
+    },
+    {
+      "id": "hero_sevf_swarm",
+      "action": "DEFERRED_WAVE2_PENDING_REVIEW",
+      "archetype": "humanoid_regal",
+      "notes": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "id": "hero_sev_tempest",
+      "action": "DEFERRED_WAVE2_PENDING_REVIEW",
+      "archetype": "humanoid_athletic",
+      "notes": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "id": "hero_sevf_tempest",
+      "action": "DEFERRED_WAVE2_PENDING_REVIEW",
+      "archetype": "humanoid_regal",
+      "notes": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "id": "hero_sev_void",
+      "action": "DEFERRED_WAVE2_PENDING_REVIEW",
+      "archetype": "humanoid_athletic",
+      "notes": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "id": "hero_sevf_void",
+      "action": "DEFERRED_WAVE2_PENDING_REVIEW",
+      "archetype": "humanoid_regal",
+      "notes": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    }
+  ]
+}

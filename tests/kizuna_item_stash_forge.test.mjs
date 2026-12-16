@@ -18,7 +18,10 @@ import {
 import {
   CALIBRATION_ITEM_IDS,
   CALIBRATION_5_RECIPES,
+  CALIBRATION_8_ITEM_IDS,
+  CALIBRATION_8_RECIPES,
   resolveItemArtRecipe,
+  resolveItemCraftIdentity,
   auditCatalogVisualCoverage,
   generateDeterministicItemVariants,
 } from '../src/game/item_art_engine.mjs';
@@ -52,7 +55,7 @@ test('1. FAIL_MISSING_TRAIT_STATS & FAIL_MISSING_FLAVOR_TEXT: All 233 UP items +
   assert.equal(rare.rolledAffixes.length, 3);
 });
 
-test('2. FAIL_MISSING_SPECIAL_SPELL_DATA: 221 spell items complete & exact 12 missing-spell items flagged INCOMPLETE_UNIQUE_ITEM_DATA', () => {
+test('2. FAIL_MISSING_SPECIAL_SPELL_DATA: All 233 catalog items carry complete Special Spell definitions', () => {
   let completeCount = 0;
   let flaggedIds = [];
   for (const tpl of MASTER_233_ITEMS_CATALOG) {
@@ -70,8 +73,8 @@ test('2. FAIL_MISSING_SPECIAL_SPELL_DATA: 221 spell items complete & exact 12 mi
       flaggedIds.push(tpl.id);
     }
   }
-  assert.equal(completeCount, 221);
-  assert.equal(flaggedIds.length, 12);
+  assert.equal(completeCount, 233);
+  assert.equal(flaggedIds.length, 0);
 });
 
 test('3. FAIL_MISSING_RANGE_VALUE: Canonical weapon ranges (250-450px) & 1:1 combat_engine projectile maxRangePx sync', () => {
@@ -100,27 +103,36 @@ test('3. FAIL_MISSING_RANGE_VALUE: Canonical weapon ranges (250-450px) & 1:1 com
   assert.equal(getCanonicalWeaponRangePx('Charm'), 0);
 });
 
-test('4. FAIL_ICON_MISMATCH_WITH_ITEM_ART: 233/233 unique visual signatures, 0 collisions & 5 Calibration items', () => {
+test('4. FAIL_ICON_MISMATCH_WITH_ITEM_ART: 233/233 unique visual signatures, 0 Aura-OFF collisions, IoU < 0.80 & 8 Blind Calibration items', () => {
   const audit = auditCatalogVisualCoverage();
   assert.equal(audit.totalCatalogItems, 233);
   assert.equal(audit.distinctVisualSignatures, 233);
   assert.equal(audit.collisionCount, 0);
-  assert.equal(audit.incompleteSpellCount, 12);
+  assert.equal(audit.distinctAuraOffRenders, 233);
+  assert.equal(audit.auraOffCollisionCount, 0);
+  assert.equal(audit.incompleteSpellCount, 0);
+  assert.ok(audit.silhouetteIoU.maxSameClassIoU < 0.80, `Max same-class IoU ${audit.silhouetteIoU.maxSameClassIoU} must be < 0.80`);
+  assert.equal(audit.silhouetteIoU.iouPairsOverThresholdCount, 0);
 
   assert.equal(CALIBRATION_ITEM_IDS.length, 5);
+  assert.equal(CALIBRATION_8_ITEM_IDS.length, 8);
   const calSigs = new Set();
-  for (const id of CALIBRATION_ITEM_IDS) {
-    assert.ok(CALIBRATION_5_RECIPES[id], `Missing calibration recipe for ${id}`);
-    const tpl = MASTER_233_ITEMS_CATALOG.find((x) => x.id === id) || {
-      id, name: 'Initiate Citadel Blade', type: 'Sword', rarity: 'Magic', element: 'physical',
-    };
+  const calTraditions = new Set();
+  for (const id of CALIBRATION_8_ITEM_IDS) {
+    assert.ok(CALIBRATION_8_RECIPES[id], `Missing calibration-8 recipe for ${id}`);
+    const tpl = MASTER_233_ITEMS_CATALOG.find((x) => x.id === id);
+    assert.ok(tpl, `Calibration-8 item ${id} must exist in MASTER_233_ITEMS_CATALOG`);
     const r0 = resolveItemArtRecipe(tpl, 0);
+    const craft = resolveItemCraftIdentity(tpl, r0);
     assert.ok(r0.primaryShape && r0.material);
+    assert.ok(craft.craftTradition && craft.stoneSetting);
     calSigs.add(`${r0.type}|${r0.primaryShape}|${r0.guard}|${r0.material}`);
+    calTraditions.add(craft.craftTradition);
     const variants = generateDeterministicItemVariants(tpl);
     assert.equal(variants.length, 3);
   }
-  assert.equal(calSigs.size, 5, 'All 5 calibration items must have distinct silhouettes/materials');
+  assert.equal(calSigs.size, 8, 'All 8 blind calibration items must have distinct silhouettes/materials');
+  assert.equal(calTraditions.size, 8, 'All 8 blind calibration items must cover all 8 craft traditions');
 
   // Verify boss relic ownership mapping for UP relics
   assert.equal(getBossOriginForItem('frostlance')?.bossId, 'frost');
@@ -165,7 +177,7 @@ test('5. FAIL_STASH_LOCKED_RULE_VIOLATION & FAIL_EXTRACTION_OVER_3_LIMIT: First 
 
   const econ = createStarterEconomy(createSeededRng(9));
   applyPreRunStashLoadout(econ, [wRes.item]);
-  const equippedIds = [econ.equipped.weapon?.id, econ.equipped.shield?.id, ...econ.equipped.charms.map((c) => c?.id)];
+  const equippedIds = [econ.equipped.neck?.id, econ.equipped.leftArm?.id, econ.equipped.rightArm?.id];
   assert.ok(equippedIds.includes(wRes.item.id), 'Withdrawn stash item must equip cleanly into starting run loadout');
 });
 

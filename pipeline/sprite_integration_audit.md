@@ -1,7 +1,7 @@
 # KIZUNA Track C — Dense Sprite Integration & Authority Audit
 
 - **Total Inspected `DENSE_*.json` Files:** 1728 (`t=0` literal: 748, `t=1` 8x8 tile-atlas: 980 [322 exact, 658 with omitted TILE8 tokens])
-- **Adapted Runtime Pack:** `models/pack/core_secrets.kpack.json` (28 entities, 1045 KB)
+- **Adapted Runtime Pack:** `models/pack/core_secrets.kpack.json` (32 entities, 1120 KB)
 - **Alias Normalization:** `pyre` → `lina_reverse` (`boss_lina_reverse`)
 - **Authority Gate (`BLOCKED_AUTHORITY`):** Frost Maiden / Crystal Warden swap skipped; `boss_frost.kpack.json` and `frost_full_body_ascii_golden_v1.json` untouched.
 
@@ -16,6 +16,10 @@
 | `sign_petal` | `DENSE_SIGN_PETAL.json` | ADAPTED_WITH_OMITTED_TILE8_GAPS | 32x32 | 393 / 397 | JI, DY |
 | `sign_quill` | `DENSE_SIGN_QUILL.json` | ADAPTED_EXACT | 32x32 | 258 / 258 | None |
 | `sign_ribbon` | `DENSE_SIGN_RIBBON.json` | ADAPTED_EXACT | 32x32 | 287 / 287 | None |
+| `stone_storm` | `DENSE_TRIGGER_RUNE.json` | ADAPTED_EXACT | 32x32 | 572 / 572 | None |
+| `porkking_seal` | `DENSE_PORKKING_MUDBLOB.json` | ADAPTED_EXACT | 32x32 | 497 / 497 | None |
+| `door` | `DENSE_DOOR.json` | ADAPTED_EXACT | 32x32 | 569 / 569 | None |
+| `dropskill_orb` | `DENSE_PICKUP_ORB.json` | ADAPTED_WITH_OMITTED_TILE8_GAPS | 32x32 | 594 / 601 | La |
 | `dropskill_fire` | `DENSE_DROPSKILL_FIRE.json` | ADAPTED_WITH_OMITTED_TILE8_GAPS | 32x32 | 389 / 393 | As, EJ, Aw |
 | `dropskill_ice` | `DENSE_DROPSKILL_ICE.json` | ADAPTED_EXACT | 32x32 | 284 / 284 | None |
 | `dropskill_homing` | `DENSE_DROPSKILL_HOMING.json` | ADAPTED_WITH_OMITTED_TILE8_GAPS | 32x32 | 369 / 373 | PR |

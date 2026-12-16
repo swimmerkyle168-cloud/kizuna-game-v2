@@ -1,0 +1,1346 @@
+KIZUNA COMPLETE EDITION
+MASTER COMBAT RECOVERY AND PRODUCTION PARITY PROGRAM
+
+VERSION: 1.0
+PRIORITY: P0
+EXECUTION: ASYNCHRONOUS, DEPENDENCY-AWARE, ATOMIC
+ORCHESTRATOR: HYDROGEN
+
+MISSION:
+RESTORE CREATOR-APPROVED BOSS ATTACKS,
+RECONCILE ANIMATION AND TELEGRAPH GEOMETRY,
+REPAIR PHYSICAL WEAPON MOTION,
+CORRECT PROJECTILE OWNERSHIP,
+RESTORE 2.5D DEPTH,
+ELIMINATE GENERIC PRODUCTION FALLBACKS,
+AND VERIFY THE ACTUAL PLAYABLE GAME.
+
+==================================================
+0. THIS IS THE AUTHORITATIVE CONSOLIDATED WORK ORDER
+==================================================
+
+Previous prompts identified numerous overlapping defects.
+
+Do not treat them as independent instructions requiring
+multiple implementations.
+
+Consolidate all relevant requirements into this one
+master combat-repair program.
+
+The current work must address:
+
+1. Creator-built Boss Sandbox artwork not reaching production.
+2. Generic projectile substitution.
+3. Physical melee attacks treated like generic projectiles.
+4. Weapon movement contradicting telegraphs.
+5. Static hitboxes during moving melee attacks.
+6. Stale castTargetX/Y coordinates.
+7. Incorrect weapon reach.
+8. Inconsistent 2.5D floor projection.
+9. Incorrect depth sorting.
+10. Missing boss liftY rendering.
+11. Neutral-to-attack sprite scale popping.
+12. Generic attack fallbacks.
+13. Missing canonical attack handlers.
+14. Self-referential spatial validation.
+15. Attack timeline and contact desynchronization.
+16. Missing secret asset packs.
+17. Incorrect attack eligibility.
+18. Player/boss scale inconsistencies.
+19. Asset cache fallback problems.
+20. Production/sandbox divergence.
+
+Do not regenerate creator-approved artwork.
+
+Do not rewrite the complete game engine.
+
+Do not create a second combat system.
+
+Do not duplicate existing work.
+
+==================================================
+1. ESTABLISHED TECHNICAL EVIDENCE
+==================================================
+
+The current architecture audit identifies:
+
+PRODUCTION ENTRY:
+KIZUNA.html
+
+CORE COMBAT:
+src/game/combat_engine.mjs
+
+BOSS DIRECTOR:
+src/game/boss_director.mjs
+
+ATTACK CATALOG:
+src/game/boss_attack_catalog.mjs
+
+SPATIAL CONTRACT:
+src/game/attack_spatial_contract.mjs
+
+RENDERER:
+src/game/arena_renderer.mjs
+
+ASSET STREAMER:
+src/game/kpack_streamer.mjs
+
+CREATOR SANDBOX:
+KIZUNA_CREATOR_SANDBOX.html
+
+PACKED ASSETS:
+models/pack/*.kpack.json
+
+The playable game uses prebaked ASCII frames.
+
+The Creator Sandbox contains additional bespoke
+attack geometry and animation logic.
+
+The two environments are not fully synchronized.
+
+Do not repeat the complete architecture audit.
+
+Verify the current source before each edit.
+
+==================================================
+2. CREATOR AUTHORITY
+==================================================
+
+Use the following hierarchy:
+
+CURRENT CREATOR DECISIONS
+
+APPROVED EXCEL ATTACK MECHANICS
+
+CREATOR-BUILT BOSS SANDBOX VISUAL ASSETS
+
+CURRENT APPROVED RUNTIME CONTRACTS
+
+HISTORICAL IMPLEMENTATION
+
+GENERIC FALLBACKS
+
+Generic fallbacks have no authority to replace
+creator-built assets.
+
+If Excel mechanics and approved sandbox visuals
+conflict, report the exact conflict.
+
+Do not invent a third attack.
+
+==================================================
+3. PROTECT THE ORIGINAL WORK
+==================================================
+
+Before modification:
+
+- snapshot current production code
+- snapshot Boss Sandbox assets
+- record current asset hashes
+- record attack manifest hashes
+- record approved artwork status
+- record rollback references
+- record current test results
+
+Preserve:
+
+- boss sprites
+- weapons
+- projectiles
+- telegraphs
+- contact effects
+- impacts
+- residues
+- animation frames
+- approved material identities
+
+Do not overwrite canonical source artwork.
+
+==================================================
+4. USE BRINEBEARD AS THE PRIMARY SPATIAL BENCHMARK
+==================================================
+
+Captain Brinebeard's Creator Sandbox implementation
+contains proven spatial relationships.
+
+Inspect:
+
+resolveAlignedProjectilePoint()
+
+drawProjectileGroundShadow()
+
+drawBatch1ParallelFloorTrail()
+
+drawBrinebeardA01HitboxOverlay()
+
+drawBrinebeardA01FistSparks()
+
+drawBrinebeardWhirlpoolGeyser()
+
+drawBrinebeardA06GatheringSwell()
+
+drawBrinebeardTsunamiWave()
+
+drawBrinebeardAbyssalOrb()
+
+drawBrinebeardA05Telegraph()
+
+drawBrinebeardPirateGalleonAndBarrage()
+
+Extract the underlying principles.
+
+Do not copy Brinebeard's visual design.
+
+Do not copy Brinebeard-specific numerical constants.
+
+==================================================
+5. THE FIVE BRINEBEARD PRINCIPLES
+==================================================
+
+PRINCIPLE 1:
+ELEVATED VISUAL POSITION AND FLOOR POSITION ARE DISTINCT.
+
+PRINCIPLE 2:
+BODY MOVEMENT AND WEAPON REACH SHARE A PHYSICAL RELATIONSHIP.
+
+PRINCIPLE 3:
+ACTIVE COLLISION FOLLOWS THE ACTUAL ATTACK PROGRESSION.
+
+PRINCIPLE 4:
+WINDUP, ACTIVE CONTACT, AND RECOVERY HAVE EXPLICIT HANDOFFS.
+
+PRINCIPLE 5:
+EACH ATTACK HAS ITS OWN PHYSICAL AND VISUAL IDENTITY.
+
+Generalize these principles.
+
+Do not turn every boss into a Brinebeard clone.
+
+==================================================
+6. EXTRACT REUSABLE LOGIC
+==================================================
+
+Classify Brinebeard's implementation into:
+
+REUSABLE ENGINE LOGIC
+
+BOSS-SPECIFIC MECHANICS
+
+BOSS-SPECIFIC ARTWORK
+
+CREATOR-ONLY DEBUG RENDERING
+
+PRODUCTION-RUNTIME REQUIREMENTS
+
+Extract reusable logic into existing canonical modules
+where appropriate.
+
+Prefer extending:
+
+attack_spatial_contract.mjs
+
+Do not create another competing spatial engine.
+
+==================================================
+7. DEFINE ONE WORLD-SPACE CONTRACT
+==================================================
+
+Establish explicit conventions for:
+
+WORLD X/Y:
+ground-plane position
+
+WORLD HEIGHT:
+elevation above ground
+
+GROUND ANCHOR:
+floor projection of the character
+
+BONE LOCAL:
+position relative to a skeleton bone
+
+WEAPON LOCAL:
+position relative to the weapon grip
+
+SCREEN X/Y:
+projected rendering coordinates
+
+ASCII CELL:
+final glyph-grid coordinates
+
+COLLISION:
+authoritative gameplay geometry
+
+All relevant systems must use compatible transforms.
+
+Do not use sprite-centre coordinates as ground anchors.
+
+Do not infer weapon reach from canvas dimensions.
+
+==================================================
+8. DEFINE ONE ATTACK SPATIAL STATE
+==================================================
+
+Implement or repair a shared API equivalent to:
+
+evaluateAttackSpatialState(
+    boss,
+    attack,
+    animationFrame,
+    simulationTick,
+    targetState
+)
+
+Return:
+
+{
+  attackId,
+  phase,
+  progress,
+  bossWorldTransform,
+  weaponGripWorld,
+  weaponHeadWorld,
+  elevatedVisualPosition,
+  groundProjectedPosition,
+  lockedTargetWorld,
+  telegraphGeometry,
+  activeCollisionGeometry,
+  impactOrigin,
+  active
+}
+
+Use the project's actual coordinate conventions.
+
+Do not introduce expensive live 3D skeletal calculations
+into the shipping game.
+
+==================================================
+9. USE PREBAKED MOTION METADATA
+==================================================
+
+The production game renders prebaked ASCII frames.
+
+Export compact per-frame spatial metadata from
+the offline Forge and Creator Sandbox.
+
+For each relevant frame store:
+
+- boss root offset
+- ground anchor
+- weapon grip
+- weapon head
+- striking surface
+- visual elevation
+- ground projection
+- attack progress
+- contact event
+- impact event
+- active collision geometry
+
+Do not reconstruct full 3D meshes during gameplay.
+
+Do not generate geometry from arbitrary sprite bounds.
+
+==================================================
+10. REPAIR TARGET LOCKING
+==================================================
+
+Current defect:
+
+beginBossAttack() records castTargetX/Y at tick zero.
+
+During windup tracking, castAngle and facingDir
+continue updating.
+
+The telegraph tracks the player.
+
+The attack still uses the old target coordinates.
+
+Replace this behavior with:
+
+TRACKING
+→ LOCKED
+→ RELEASED
+
+During TRACKING:
+
+- update authoritative target
+- update telegraph
+- update orientation
+
+At LOCKED:
+
+- freeze target coordinates
+- freeze warning geometry
+
+At RELEASED:
+
+- execute against the locked target
+
+Do not maintain separate target snapshots.
+
+==================================================
+11. TARGET-LOCK TEST
+==================================================
+
+Use a deterministic moving-player scenario.
+
+Move the player during windup.
+
+At target lock, record:
+
+lockedTargetX
+lockedTargetY
+
+At release, require:
+
+attackTargetX === lockedTargetX
+attackTargetY === lockedTargetY
+
+Also require:
+
+- telegraph uses the locked target
+- impact uses the locked target
+- no tick-zero target reuse
+- no unexpected retargeting after lock
+
+Test actual runtime attack entities.
+
+==================================================
+12. REPAIR PHYSICAL MELEE COLLISION
+==================================================
+
+Current defect:
+
+Boss movement can continue while hitboxes remain
+at the original location.
+
+For physical melee attacks:
+
+- sample current boss transform
+- sample weapon/contact transform
+- calculate the swept striking region
+- update collision during active frames
+- synchronize damage with physical contact
+
+Do not use one static capsule for moving attacks.
+
+Do not make the complete weapon shaft damaging
+unless the approved mechanic requires it.
+
+==================================================
+13. CLASSIFY ATTACK OWNERSHIP
+==================================================
+
+Use explicit attack classes:
+
+ATTACHED_PHYSICAL_MELEE
+
+THROWN_PHYSICAL_WEAPON
+
+MAGICAL_PROJECTILE
+
+ATTACHED_MAGICAL_EFFECT
+
+GROUND_AOE
+
+OVERHEAD_ATTACK
+
+REMOTE_TARGET_AOE
+
+PERSISTENT_FIELD
+
+SUMMONED_ENTITY
+
+TRANSFORMATION
+
+A hammer swing is not automatically a projectile.
+
+A magical shockwave released by a hammer impact
+is a separate attack component.
+
+Do not duplicate physical weapons as SFX.
+
+==================================================
+14. PHYSICAL WEAPON KINETIC CHAINS
+==================================================
+
+For hammer attacks:
+
+BOSS ROOT
+→ SHOULDER
+→ ARM
+→ HAND
+→ HAMMER GRIP
+→ SHAFT
+→ HAMMER HEAD
+→ CONTACT
+→ SECONDARY EFFECT
+
+For sword attacks:
+
+BODY TURN
+→ SHOULDER
+→ ARM
+→ GRIP
+→ BLADE SWEEP
+→ CONTACT
+→ FOLLOW-THROUGH
+
+For thrown weapons:
+
+BODY LOAD
+→ GRIP RELEASE
+→ DETACHED WEAPON
+→ TRAVEL
+→ CONTACT
+→ RETURN OR RESIDUE
+
+Use the correct chain for each attack.
+
+==================================================
+15. REPAIR TELEGRAPH GEOMETRY
+==================================================
+
+Telegraphs must communicate the future danger region.
+
+Use the same authoritative spatial contract
+that determines active collision.
+
+For melee:
+
+warn the relevant swept weapon region.
+
+For projectiles:
+
+warn the appropriate travel corridor or impact area.
+
+For ground attacks:
+
+warn the actual ground footprint.
+
+For overhead attacks:
+
+warn the landing region.
+
+For radial attacks:
+
+warn the actual radial danger.
+
+Do not use generic circles for incompatible attack types.
+
+==================================================
+16. REPAIR PROJECTILE OVERRUN
+==================================================
+
+Current examples include:
+
+King Wobble:
+barrels exceed telegraph by approximately 40px.
+
+Honeybear:
+bee/glob effects exceed warning boundaries.
+
+Isoka:
+cards exceed ring bounds.
+
+Conductor:
+waves exceed telegraphed range.
+
+Audit all canonical projectile trajectories.
+
+Do not reduce approved projectile ranges merely
+to fit incorrect telegraphs.
+
+Reconcile visual travel, collision, and warning
+with approved attack mechanics.
+
+==================================================
+17. SYNCHRONIZE ATTACK TIMELINES
+==================================================
+
+Current production animation maps cast duration
+into 16 prebaked frames.
+
+Audit whether this preserves:
+
+- intent
+- windup
+- target lock
+- release
+- active contact
+- impact
+- recovery
+
+Do not assume uniform normalized playback
+matches actual attack timing.
+
+Use attack-specific event markers.
+
+Synchronize:
+
+BODY MOTION
+
+WEAPON MOTION
+
+TELEGRAPH
+
+ACTIVE COLLISION
+
+CONTACT
+
+IMPACT
+
+RECOVERY
+
+==================================================
+18. REPLACE SELF-REFERENTIAL TESTS
+==================================================
+
+Current spatial validation compares synthetic
+telegraph geometry against synthetic collision geometry.
+
+This can pass while actual gameplay is wrong.
+
+Replace or supplement with independent tests.
+
+Compare:
+
+ACTUAL RUNTIME HITBOX
+
+against:
+
+FINAL RENDERED TELEGRAPH
+
+Compare:
+
+ACTUAL WEAPON TRAJECTORY
+
+against:
+
+ACTIVE CONTACT REGION
+
+Compare:
+
+ACTUAL PROJECTILE PATH
+
+against:
+
+APPROVED WARNING GEOMETRY
+
+Do not generate expected and actual values
+from the same function.
+
+==================================================
+19. KING WOBBLE CALIBRATION
+==================================================
+
+King Wobble is the first repair case.
+
+Choose one approved hammer attack.
+
+Show:
+
+- body-only animation
+- hammer grip
+- hammer-head path
+- ground projection
+- telegraph
+- active collision
+- impact
+- recovery
+
+Repair the mismatch.
+
+Do not change unrelated King Wobble attacks.
+
+Stop for creator cold review.
+
+==================================================
+20. HONEYBEAR CALIBRATION
+==================================================
+
+Honeybear is the second repair case.
+
+Choose one multi-lunge or physical-contact attack.
+
+Verify:
+
+- each lunge has the correct moving contact region
+- collision follows the boss
+- telegraph communicates the actual danger
+- impact occurs at visible contact
+- no static capsule remains behind
+
+Do not reuse hammer geometry.
+
+Stop for creator cold review.
+
+==================================================
+21. ISOKA AND CONDUCTOR
+==================================================
+
+After the first two calibration cases pass:
+
+Audit:
+
+ISOKA
+CONDUCTOR
+
+Focus on:
+
+- physical/projectile classification
+- weapon reach
+- 2.5D depth
+- target lock
+- telegraph projection
+- projectile overrun
+- collision timing
+
+Preserve successful existing behavior.
+
+==================================================
+22. PROTECT POSITIVE BENCHMARKS
+==================================================
+
+Protect current creator-accepted spatial behavior from:
+
+RONIN
+
+CAPTAIN BRINEBEARD
+
+FROST WARDEN
+
+LINA REVERSE
+
+VESPA
+
+MOONHOWL
+
+These are positive references.
+
+They are not blanket approval of every mechanic.
+
+Run regression tests after shared-system changes.
+
+Do not regenerate their artwork.
+
+==================================================
+23. RESTORE CANONICAL ATTACK COVERAGE
+==================================================
+
+Current architecture audit identifies:
+
+175 canonical attack specifications.
+
+27 lack explicit production release handling.
+
+Several bosses use generic attack decks.
+
+Some bosses remain restricted by:
+
+EXCEL_TBD_BOSS_SLOTS
+
+Recover the creator-built Boss Sandbox assets.
+
+Reconcile them with Excel mechanics.
+
+Implement missing production attack handlers.
+
+Do not regenerate projectiles.
+
+Do not replace approved art with generic shapes.
+
+==================================================
+24. RESTORE SANDBOX/PRODUCTION PARITY
+==================================================
+
+The Creator Sandbox and playable game must
+consume the same canonical attack data.
+
+Use:
+
+BOSS SANDBOX ASSET
+→ CANONICAL MANIFEST
+→ PRODUCTION ASSET REGISTRY
+→ RUNTIME ATTACK ENTITY
+→ CANVAS2D RENDERER
+
+Do not maintain two independent attack implementations.
+
+The sandbox may retain creator-only debug overlays.
+
+Production must use the same approved artwork
+and compatible spatial behavior.
+
+==================================================
+25. RESTORE MISSING SECRET ASSETS
+==================================================
+
+The architecture audit identifies missing:
+
+models/pack/core_secrets.kpack.json
+
+Repair the pack builder.
+
+Recover assets from canonical sources.
+
+Do not invent replacement art.
+
+Verify:
+
+- secret props
+- Kirby Drop Skill visuals
+- Gatekeeper assets
+- other dependent content
+
+Missing assets must produce explicit diagnostics.
+
+Do not use generic circles as final artwork.
+
+==================================================
+26. REPAIR 2.5D DEPTH
+==================================================
+
+Current renderer lacks consistent Y-sorting.
+
+Boss liftY is not applied.
+
+Repair:
+
+- ground-anchor depth
+- player/boss ordering
+- elevated weapon positioning
+- projectile ground projection
+- boss liftY
+- foreground/background relationships
+
+Do not use sprite-centre Y as world depth.
+
+Do not introduce live 3D rendering into production.
+
+==================================================
+27. REPAIR SPRITE SCALE POPPING
+==================================================
+
+Current examples:
+
+Honeybear:
+approximately +26.4px neutral-to-attack height change.
+
+Hollowwarden:
+approximately +46.9px change.
+
+Audit:
+
+- neutral frame bounds
+- attack frame bounds
+- ground anchors
+- gameplay scale
+- frame offsets
+- animation transitions
+
+Eliminate unintended popping.
+
+Do not automatically enlarge the player.
+
+Do not flatten intentional boss movement.
+
+==================================================
+28. PLAYER SCALE AND COLLISION
+==================================================
+
+Use actual Sev and SevF sprites.
+
+Do not use the sandbox @ PLAYER placeholder.
+
+Measure:
+
+- player world height
+- rendered height
+- collision body
+- ground anchor
+- boss dimensions
+- weapon reach
+- camera projection
+
+Preserve intentional boss size differences.
+
+Correct inconsistent coordinate transforms.
+
+==================================================
+29. ASSET CACHE SAFETY
+==================================================
+
+Preserve existing optimizations:
+
+- bounded LRU
+- incremental rasterization
+- baked effect stamps
+- cached gradients
+- Forge ASCII caching
+
+Ensure fallback frames match:
+
+- entity
+- boss
+- attack
+- direction
+- lifecycle stage
+
+Prewarm critical release/contact/impact frames.
+
+Do not substitute unrelated artwork.
+
+==================================================
+30. PRESERVE GAMEPLAY PROGRESSION
+==================================================
+
+KIZUNA uses:
+
+24 REGULAR BOSSES
+
+LEVELS 1–15:
+First rotation.
+
+LEVELS 16–30:
+Second rotation.
+
+LEVEL 31:
+Pip and Pop Twin Finale.
+
+MAXIMUM REGULAR BOSS APPEARANCES:
+2 per 31-level cycle.
+
+A01–A05:
+available in initial Levels 1–15.
+
+A06:
+available starting Level 16.
+
+A07 OHK:
+NG+ exclusive.
+
+THREE OPTIONAL SECRET LEVELS:
+
+Pork King
+Lore collection
+Summoning Stones
+
+MAXIMUM TOTAL LEVELS:
+34.
+
+Shop opportunity after each completed level.
+
+Do not change these rules during combat repair.
+
+==================================================
+31. SECRET AND NG SAFETY
+==================================================
+
+Do not allow secret levels to consume regular
+boss rotation slots.
+
+Do not count secret levels toward A06 unlock.
+
+Do not unlock A07 before NG+.
+
+Do not allow third regular-boss appearances.
+
+Preserve save/load progression.
+
+==================================================
+32. FIREBASE SAVE SCHEMA REPAIR
+==================================================
+
+Local saves use schema v3.
+
+Cloud backup was reported as schema v2.
+
+Repair cloud serialization and restoration.
+
+Preserve:
+
+- NG+ progression
+- secret completion
+- active schedule
+- boss appearance counts
+- inventory
+- stash
+- item rolls
+- Trait Stats
+- Special Spells
+
+Use versioned migration.
+
+Preserve recovery snapshots.
+
+Do not overwrite production cloud saves
+without safe validation.
+
+==================================================
+33. STATUS EFFECT GAPS
+==================================================
+
+Audit declared but ignored effects:
+
+PUSH
+PULL
+POISON
+
+Also investigate:
+
+THORNS
+DASHCHARGE
+KNOCKBACK
+STUN
+SLOWHIT
+
+Restore intended mechanics from canonical authority.
+
+Do not invent numerical values.
+
+Do not silently convert special mechanics into flat damage.
+
+==================================================
+34. PERFORMANCE REQUIREMENTS
+==================================================
+
+Target sustained 60 FPS on integrated graphics.
+
+Use compact prebaked motion metadata.
+
+Avoid live 3D skeletal calculations during gameplay.
+
+Preserve bounded asset streaming.
+
+Measure:
+
+- simulation time
+- rendering time
+- p95 frame time
+- p99 frame time
+- memory
+- cache misses
+- raster queue stalls
+
+Do not claim integrated-GPU performance
+without representative hardware testing.
+
+==================================================
+35. ASYNCHRONOUS AGENT ORGANIZATION
+==================================================
+
+Use maximum safe parallelism.
+
+Do not maximize agent count for its own sake.
+
+Assign independent workstreams:
+
+AGENT A:
+Brinebeard algorithm extraction.
+
+AGENT B:
+Existing spatial-contract analysis.
+
+AGENT C:
+Per-frame socket and trajectory metadata.
+
+AGENT D:
+Target-lock state machine.
+
+AGENT E:
+Moving melee collision.
+
+AGENT F:
+Independent spatial tests.
+
+AGENT G:
+Canonical attack coverage and asset mapping.
+
+AGENT H:
+Secret asset-pack recovery.
+
+AGENT I:
+Firebase schema compatibility.
+
+AGENT J:
+Depth and scale analysis.
+
+AGENT K:
+Performance and cache safety.
+
+AGENT L:
+Integration and regression.
+
+Use exclusive file ownership.
+
+Do not let multiple agents edit:
+
+boss_director.mjs
+combat_engine.mjs
+attack_spatial_contract.mjs
+
+simultaneously.
+
+==================================================
+36. CRITICAL PATH
+==================================================
+
+Calculate the actual task graph.
+
+Primary combat chain:
+
+BRINEBEARD LOGIC EXTRACTION
+→ SHARED SPATIAL CONTRACT
+→ TARGET-LOCK REPAIR
+→ MOVING MELEE COLLISION
+→ INDEPENDENT PARITY TESTS
+→ KING WOBBLE CALIBRATION
+→ HONEYBEAR CALIBRATION
+→ ISOKA/CONDUCTOR REPAIR
+→ ATTACK-CLASS ROLLOUT
+→ FULL ROSTER REGRESSION
+→ CREATOR COLD REVIEW
+
+Independent parallel chains:
+
+SECRET ASSET RECOVERY
+
+FIREBASE SAVE REPAIR
+
+DEPTH/SCALE ANALYSIS
+
+CACHE/PERFORMANCE VALIDATION
+
+Do not wait for unrelated tasks.
+
+==================================================
+37. AGENT REDUNDANCY PREVENTION
+==================================================
+
+Before assigning work:
+
+- check existing task ledger
+- check current owner
+- check existing output
+- check approval status
+- check dependencies
+- check file ownership
+
+Reuse verified work.
+
+Do not repeat completed audits.
+
+Do not regenerate approved assets.
+
+Do not create duplicate spatial services.
+
+==================================================
+38. HYDROGEN EXECUTION CONTRACT
+==================================================
+
+Hydrogen must:
+
+1. Read current authority.
+2. Read current resume checkpoint.
+3. Identify READY tasks.
+4. Claim one task.
+5. Verify file ownership.
+6. Execute only the assigned scope.
+7. Run targeted tests.
+8. Verify actual runtime behavior.
+9. Record output hashes.
+10. Update task status.
+11. Release ownership.
+12. Unblock dependent tasks.
+
+Do not rely on conversation memory.
+
+==================================================
+39. ATOMIC CHECKPOINTS
+==================================================
+
+After every successful task record:
+
+TASK ID
+ROOT CAUSE
+FILES CHANGED
+OUTPUT HASHES
+TEST COMMANDS
+TEST RESULTS
+RUNTIME PROOF
+VISUAL PROOF
+PERFORMANCE IMPACT
+ROLLBACK REFERENCE
+NEXT SAFE TASK
+
+Update:
+
+pipeline/current_resume_checkpoint.json
+
+Do not restart completed work after interruption.
+
+==================================================
+40. FALSE-COMPLETION PROTECTION
+==================================================
+
+Do not mark a task complete because:
+
+- a script exists
+- a manifest exists
+- a build succeeds
+- metadata matches
+- synthetic geometry tests pass
+- source hashes differ
+
+Require:
+
+- actual runtime behavior
+- actual final rendering
+- independent expected results
+- relevant regression tests
+- creator review where required
+
+Use:
+
+EXECUTED_PASS_PENDING_CREATOR_REVIEW
+
+until the creator approves.
+
+==================================================
+41. FIRST EXECUTION WAVE
+==================================================
+
+Start independent read-only tasks:
+
+1. Brinebeard reusable logic extraction.
+2. Spatial-contract dependency audit.
+3. Target-lock call-path audit.
+4. Moving-hitbox audit.
+5. Canonical attack coverage inventory.
+6. Secret asset-pack source inventory.
+7. Firebase v3 migration audit.
+8. Depth and scale audit.
+9. Cache fallback safety audit.
+
+These may run asynchronously.
+
+Do not modify shared production files
+during this initial wave.
+
+==================================================
+42. FIRST IMPLEMENTATION CHECKPOINT
+==================================================
+
+After shared interfaces are defined:
+
+Repair target locking.
+
+Test the actual runtime.
+
+Then repair moving melee collision.
+
+Test King Wobble.
+
+Stop for creator cold review.
+
+Do not begin roster-wide combat changes
+until the first calibration passes.
+
+==================================================
+43. REQUIRED REPORTING
+==================================================
+
+For every completed checkpoint return:
+
+- task ID
+- exact root cause
+- files changed
+- code-level correction
+- actual runtime evidence
+- final-render comparison
+- independent test result
+- regression result
+- performance impact
+- remaining blockers
+- next READY task
+
+Do not produce blanket completion statements.
+
+==================================================
+44. REQUIRED FINAL DELIVERABLES
+==================================================
+
+Create or update:
+
+pipeline/KIZUNA_MASTER_COMBAT_REPAIR_PLAN.json
+
+pipeline/KIZUNA_COMBAT_CRITICAL_PATH.json
+
+pipeline/KIZUNA_COMBAT_AGENT_ASSIGNMENTS.json
+
+pipeline/KIZUNA_SPATIAL_CONTRACT.md
+
+pipeline/KIZUNA_ATTACK_PARITY_MATRIX.json
+
+pipeline/KIZUNA_CANONICAL_ASSET_MAPPING.json
+
+pipeline/KIZUNA_COMBAT_DEFECT_REGISTER.json
+
+pipeline/KIZUNA_COMBAT_REGRESSION_REPORT.json
+
+pipeline/KIZUNA_PERFORMANCE_REPORT.json
+
+handoff/HYDROGEN_KIZUNA_COMBAT_RECOVERY.md
+
+Reuse existing authoritative documents.
+
+Do not create competing sources of truth.
+
+==================================================
+45. FINAL DIRECTIVE
+==================================================
+
+RECOVER THE PROVEN BRINEBEARD SPATIAL LOGIC.
+
+GENERALIZE THE MATHEMATICAL RELATIONSHIPS.
+
+DO NOT COPY BRINEBEARD-SPECIFIC ATTACKS.
+
+CONNECT BODY MOVEMENT, WEAPON TRAJECTORY,
+TELEGRAPH, COLLISION, AND IMPACT.
+
+PRESERVE 2.5D DEPTH.
+
+REPAIR TARGET LOCKING.
+
+REPAIR MOVING MELEE COLLISION.
+
+RESTORE CREATOR-BUILT ATTACK ARTWORK.
+
+ELIMINATE GENERIC PRODUCTION SUBSTITUTION.
+
+USE INDEPENDENT RUNTIME TESTS.
+
+PROTECT POSITIVE BENCHMARK BOSSES.
+
+PRESERVE THE 31+3 LEVEL STRUCTURE.
+
+PRESERVE THE 24-BOSS ROTATION.
+
+PRESERVE A06 AFTER LEVEL 15.
+
+PRESERVE A07 FOR NG+.
+
+USE MAXIMUM SAFE ASYNCHRONOUS EXECUTION.
+
+PREVENT AGENT REDUNDANCY.
+
+MAINTAIN THE REAL CRITICAL PATH.
+
+VERIFY THE ACTUAL PLAYABLE GAME.
+
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+
+STOP FOR CREATOR APPROVAL AT CALIBRATION GATES.

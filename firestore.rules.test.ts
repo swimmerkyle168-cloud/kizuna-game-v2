@@ -56,7 +56,7 @@ export function verifyRulesSourceGuards(rulesText = fs.readFileSync('firestore.r
 
 function makeValidPayload(overrides = {}) {
   return {
-    version: 2,
+    version: 3,
     saveRevision: 2,
     updatedAtMs: 1734134400000,
     settings: {
@@ -72,6 +72,8 @@ function makeValidPayload(overrides = {}) {
     stats: {
       highestWave: 12,
       highestNgPlus: 0,
+      highestClearedNgPlus: 0,
+      ngPlusClears: 0,
       totalKills: 140,
       totalGrazes: 48,
       totalRuns: 4,
@@ -84,6 +86,7 @@ function makeValidPayload(overrides = {}) {
       jaminaFound: false,
       gatekeeperCleared: false,
       stormCleared: false,
+      porkKingCleared: false,
       spaceInvadersUnlocked: false,
     },
     bestiary: { frost: { kills: 2, fastestSec: 19 } },
@@ -99,7 +102,7 @@ function makeValidDoc(ownerId, serverTimestampVal, overrides = {}) {
   const payload = overrides.payload || makeValidPayload();
   return {
     ownerId,
-    schemaVersion: 2,
+    schemaVersion: 3,
     saveRevision: 2,
     backupTimestampMs: 1734134400000,
     saveLabel: 'Citadel Primary Backup',

@@ -317,13 +317,15 @@
           <span id="hud-boss-sub">Glacial Sovereign</span>
           <span id="hud-boss-hp">780 / 780</span>
         </div>
+        <div id="hud-boss-deck" class="kz-tabular" style="font-size:10px;color:#93c5fd;text-align:center;margin-top:3px;letter-spacing:0.04em">ROT 1 · DECK: A01–A05 · APP 1/2</div>
       </div>
 
       <div class="hud-card hud-actions">
         <div style="text-align:right;margin-right:4px">
-          <div style="font-size:12px;font-weight:800;color:var(--gold)" id="hud-wave-label">WAVE 1 / 31</div>
+          <div style="font-size:12px;font-weight:800;color:var(--gold)" id="hud-wave-label">LEVEL 1 / 31</div>
           <div style="font-size:10px;color:var(--muted)" id="hud-biome-label">Outer Obsidian Courtyard</div>
         </div>
+        <button class="hud-btn secret-glow" id="btn-hud-porkking" style="display:none">Pork King Lair</button>
         <button class="hud-btn secret-glow" id="btn-hud-gatekeeper" style="display:none">Gatekeeper Portal</button>
         <button class="hud-btn secret-glow" id="btn-hud-storm" style="display:none">Storm Altar</button>
         <button class="hud-btn" id="btn-hud-shop">Loot [Tab]</button>
@@ -413,6 +415,7 @@
 
       <div class="btn-row">
         <button class="btn-primary" id="start-btn" data-start="true">Enter Citadel</button>
+        <button class="btn-gold" id="start-ngplus-btn" style="display:none">Enter NG+</button>
         <button class="btn-gold" id="resume-run-btn" style="display:none">Resume Saved Run</button>
         <button class="btn-gold" id="title-stash-btn">Cross-Run Stash (Locked)</button>
         <button class="btn-gold" id="title-invaders-btn" style="display:none">Space Invaders Tribute</button>
@@ -448,6 +451,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span style="font-size:16px;font-weight:800;color:var(--gold)">Gold: <span id="shop-gold">180</span>g</span>
+          <button class="btn-gold" id="shop-porkking-btn" style="display:none">Enter Pork King Lair</button>
           <button class="btn-gold" id="shop-gatekeeper-btn" style="display:none">Challenge Gatekeeper</button>
           <button class="btn-gold" id="shop-storm-btn" style="display:none">Invoke Storm Altar</button>
           <button class="btn-secondary" id="shop-menu-btn" style="padding:8px 12px;font-size:12px">Menu [Esc]</button>
@@ -503,6 +507,7 @@
         <button class="tab-btn" data-tab="pause-settings">Settings &amp; Save</button>
         <button class="tab-btn" data-tab="pause-manual">Manual &amp; 60 FPS Breakpoints</button>
         <button class="tab-btn" data-tab="pause-codex">28 Bosses &amp; 233 Codex</button>
+        <button class="tab-btn" data-tab="pause-review">3-Tier Review</button>
       </div>
 
       <div class="tab-pane active" id="tab-pause-main">
@@ -580,6 +585,27 @@
         <h4 style="margin:14px 0 6px;color:var(--gold)">Named Item Codex (233)</h4>
         <div id="codex-items" class="codex-grid"></div>
       </div>
+
+      <div class="tab-pane" id="tab-pause-review">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <div>
+            <div class="d2-serif" style="font-size:15px;font-weight:700;color:var(--gold)">3-Tier Boss Escalation Playable Review</div>
+            <div style="font-size:12px;color:var(--muted)">Compare Rotation 1 (L1–15), Rotation 2 (L16–30), and NG+ (A01–A07) at identical gameplay arena scale.</div>
+          </div>
+          <label style="font-size:12px;color:var(--muted);font-weight:700">Boss:
+            <select id="review-boss-select" class="select-input"></select>
+          </label>
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;margin-bottom:12px">
+          <button type="button" class="btn-gold review-tier-btn" data-review-tier="ROT1">Rotation 1 (L5 · A01–A05)</button>
+          <button type="button" class="btn-secondary review-tier-btn" data-review-tier="ROT2">Rotation 2 (L20 · A01–A06)</button>
+          <button type="button" class="btn-secondary review-tier-btn" data-review-tier="NGPLUS">NG+1 (L5 · A01–A07)</button>
+          <button type="button" class="btn-secondary" id="btn-review-roll-100">Verify 100 Live AI Rolls</button>
+          <button type="button" class="btn-primary" id="btn-review-engage">Engage Live in Arena</button>
+        </div>
+        <div id="review-tier-summary" class="kz-tabular" style="background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:12px;line-height:1.65;color:#e2dac6"></div>
+        <div id="review-roll-results" class="kz-tabular" style="margin-top:10px;background:#0b0b0d;border:1px solid var(--border);border-radius:6px;padding:10px;font-size:11.5px;color:#93c5fd;min-height:36px">Select a tier and click "Verify 100 Live AI Rolls" to prove active deck gating.</div>
+      </div>
     </div>
   </div>
 
@@ -593,7 +619,7 @@
       <div class="btn-row">
         <button class="btn-primary" id="end-retry-btn">Play Again</button>
         <button class="btn-gold" id="end-invaders-btn" style="display:none">Space Invaders Tribute</button>
-        <button class="btn-gold" id="end-ngplus-btn" style="display:none">Enter Endless NG+ (Wave 32)</button>
+        <button class="btn-gold" id="end-ngplus-btn" style="display:none">Enter NG+ (Level 1)</button>
         <button class="btn-secondary" id="end-title-btn">Return to Title</button>
       </div>
     </div>
@@ -640,9 +666,12 @@
       toggleDropSkillLock, getEffectiveDropSkillState, startSpaceInvadersMode,
     } from '/src/game/combat_engine.mjs';
     import {
-      BOSS_CATALOG_28, createDirectorState, spawnWaveEncounter, stepBossDirector,
-      isWaveCleared, getRequiredPacksForWave, getWaveDefinition,
-      spawnSecretGatekeeperEncounter, spawnSecretStormEncounter,
+      BOSS_CATALOG_28, CITADEL_31_WAVES, REGULAR_24_BOSS_IDS, BOSS_PROGRESSION_INVARIANTS,
+      createDirectorState, createRunSchedule,
+      getMainLevelEncounterDef, getRequiredPacksForMainLevel, spawnMainLevelEncounter,
+      spawnWaveEncounter, stepBossDirector, isWaveCleared, getRequiredPacksForWave, getWaveDefinition,
+      spawnSecretPorkKingEncounter, spawnSecretGatekeeperEncounter, spawnSecretStormEncounter,
+      recordLevelCompletion, getAvailableBossAttacks, pickBossAttack,
     } from '/src/game/boss_director.mjs';
     import {
       MASTER_233_ITEMS_CATALOG, SETS_DEFINITION, HARD_CAPS, FRAME_BREAKPOINTS_60FPS, RARITY_COLORS, LOOT_FILTER_PRESETS,
@@ -650,6 +679,7 @@
       equipItemFromEconomy, sellItemForGold, sellFilteredBackpackItems, gambleMysteryItem,
       rerollItemAffixValues, compareCandidateWithEquipped, filterLootItem,
       getCanonicalWeaponRangePx, getCanonicalSpellInfo, getBossOriginForItem,
+      isHandItem,
     } from '/src/game/loot_economy.mjs';
     import { KizunaAudioEngine } from '/src/game/audio_engine.mjs';
     import {
@@ -776,17 +806,51 @@
       document.body.dataset.state = nextState;
       needsStaticRender = true;
       if (nextState !== 'playing' && combat) resetCombatInputs(combat);
-      if (nextState === 'title') syncTitleStashButton();
+      if (nextState === 'title') { syncTitleStashButton(); syncTitleNgPlusButton(); }
       if (nextState === 'stash') renderStashVault();
       if (nextState === 'shop') renderShopUI();
       if (nextState === 'paused') renderCodexAndManual();
     }
 
-    async function warmupCoreAndWavePacks(waveNum) {
+    async function warmupCoreAndWavePacks(waveNum, dir = null) {
       await streamer.loadManifest();
-      const req = getRequiredPacksForWave(waveNum);
-      const activeBossPacks = (getWaveDefinition(waveNum).bosses || [])
-        .map((id) => BOSS_CATALOG_28[id]?.pack).filter(Boolean);
+      const useMain = Boolean(dir?.schedule?.levels);
+      const mainLvl = useMain
+        ? Math.max(1, Math.min(31, Number(waveNum) || dir?.mainLevelIndex || 1))
+        : (((Math.max(1, Number(waveNum) || 1) - 1) % 31) + 1);
+      const ngLvl = Math.max(0, Number(dir?.ngPlusLevel ?? dir?.ngPlus ?? (waveNum > 31 ? Math.floor((waveNum - 1) / 31) : 0)));
+      const req = useMain ? getRequiredPacksForMainLevel(dir, waveNum) : getRequiredPacksForWave(waveNum);
+      const activeIds = useMain
+        ? (getMainLevelEncounterDef(dir, waveNum).bosses || [])
+        : (getWaveDefinition(waveNum).bosses || []);
+
+      const packAllowedMap = new Map();
+      const registerBossPackAllowed = (bossId, targetMainLvl) => {
+        const packKey = BOSS_CATALOG_28[bossId]?.pack;
+        if (!packKey) return;
+        const avail = getAvailableBossAttacks(bossId, targetMainLvl, ngLvl, {
+          isSecretEncounter: Boolean(dir?.isSecretEncounter),
+          activeSecretId: dir?.activeSecretId || null,
+        });
+        const prev = packAllowedMap.get(packKey);
+        if (!prev) packAllowedMap.set(packKey, new Set(avail.unlockedIds));
+        else avail.unlockedIds.forEach((id) => prev.add(id));
+      };
+
+      activeIds.forEach((id) => registerBossPackAllowed(id, mainLvl));
+      if (useMain && mainLvl < 31) {
+        (getMainLevelEncounterDef(dir, mainLvl + 1).bosses || []).forEach((id) => registerBossPackAllowed(id, mainLvl + 1));
+      } else if (!useMain) {
+        const nextMainLvl = ((mainLvl) % 31) + 1;
+        (getWaveDefinition(waveNum + 1).bosses || []).forEach((id) => registerBossPackAllowed(id, nextMainLvl));
+      }
+
+      const activeBossPacks = activeIds.map((id) => BOSS_CATALOG_28[id]?.pack).filter(Boolean);
+      const loadPackDeckAware = (packKey) => {
+        const allowedSet = packAllowedMap.get(packKey);
+        const opts = allowedSet ? { allowedAttackIds: Array.from(allowedSet) } : {};
+        return streamer.loadPack(packKey, opts).catch(() => null);
+      };
 
       await Promise.all([
         streamer.loadPack('core_heroes'),
@@ -794,12 +858,12 @@
         streamer.loadPack('core_items'),
         streamer.loadPack('core_insects'),
         streamer.loadPack('core_secrets').catch(() => null),
-        ...activeBossPacks.map((k) => streamer.loadPack(k).catch(() => null)),
+        ...activeBossPacks.map((k) => loadPackDeckAware(k)),
       ]);
       streamer.evictExcept(req);
 
       for (const k of req) {
-        if (!activeBossPacks.includes(k)) streamer.loadPack(k).catch(() => null);
+        if (!activeBossPacks.includes(k)) loadPackDeckAware(k);
       }
     }
 
@@ -822,12 +886,24 @@
     function persistCurrentRun() {
       if (!combat || !director || !economy) return;
       saveData.activeRun = {
-        wave: director.wave, heroBase: combat.player.heroBase, gold: economy.gold,
-        equipped: economy.equipped, backpack: economy.backpack,
-        kills: combat.player.kills, grazes: combat.player.grazeCount,
+        wave: director.mainLevelIndex || director.wave,
+        mainLevelIndex: director.mainLevelIndex || 1,
+        mainLevelsCompleted: director.mainLevelsCompleted || 0,
+        secretLevelsCompleted: director.secretLevelsCompleted || 0,
+        totalLevelsCompleted: director.totalLevelsCompleted || 0,
+        ngPlus: director.ngPlusLevel || director.ngPlus || 0,
+        runSeed: director.runSeed || 20260401,
+        heroBase: combat.player.heroBase,
+        gold: economy.gold,
+        equipped: economy.equipped,
+        backpack: economy.backpack,
+        schedule: director.schedule,
+        bossAppearanceCount: director.bossAppearanceCount || null,
+        kills: combat.player.kills,
+        grazes: combat.player.grazeCount,
       };
-      saveData.stats.highestWave = Math.max(saveData.stats.highestWave || 1, director.wave);
-      saveData.stats.highestNgPlus = Math.max(saveData.stats.highestNgPlus || 0, director.ngPlus || 0);
+      saveData.stats.highestWave = Math.max(saveData.stats.highestWave || 1, director.mainLevelIndex || director.wave);
+      saveData.stats.highestNgPlus = Math.max(saveData.stats.highestNgPlus || 0, director.ngPlusLevel || director.ngPlus || 0);
       saveData.secrets = {
         ...saveData.secrets,
         signsCollected: combat.secrets.signsCollected.slice(),
@@ -836,6 +912,7 @@
         jaminaFound: combat.secrets.jaminaFound,
         gatekeeperCleared: combat.secrets.gatekeeperCleared,
         stormCleared: combat.secrets.stormCleared,
+        porkKingCleared: combat.secrets.porkKingCleared,
         spaceInvadersUnlocked: Boolean(saveData.secrets.spaceInvadersUnlocked || combat.spaceInvaders.unlocked),
       };
       writeSaveData(saveData);
@@ -861,27 +938,64 @@
 
     function finishOpeningAndEnterArena() {
       skipCitadelOpening(presentation);
-      queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
+      queueAnnouncement(
+        director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · LEVEL ${director.mainLevelIndex} / 31` : `MAIN LEVEL ${director.mainLevelIndex} / 31`,
+        director.mapLabel || director.biome?.name || 'Citadel',
+        '#c9a227'
+      );
       setScreenState('playing');
     }
 
     function triggerWaveEntranceCues(waveNum) {
-      if (waveNum === 2 && combat?.enemies) {
+      if (combat?.enemies) {
         const frost = combat.enemies.find((e) => e.isBoss && (e.bossId === 'frost' || e.entityId === 'frost'));
-        if (frost) startFrostEntranceCue(presentation, frost);
+        if (frost && (waveNum === 2 || waveNum === 1)) startFrostEntranceCue(presentation, frost);
       }
     }
 
-    async function startNewRun(startWave = 1, resumeSaved = null) {
+    async function startNewRun(startWave = 1, resumeSaved = null, opts = {}) {
       if (typeof navigator === 'undefined' || navigator.userActivation?.isActive || navigator.userActivation?.hasBeenActive) {
         audio.unlock();
       }
       audio.setVolumes(saveData.settings);
       audio.startBgm();
 
-      runRng = createSeededRng(Date.now() ^ (startWave * 7919));
+      const explicitNg = opts.ngPlusLevel ?? resumeSaved?.ngPlus ?? (startWave > 31 ? Math.floor((startWave - 1) / 31) : 0);
+      const mainLvl = Math.max(1, Math.min(31, resumeSaved?.mainLevelIndex || (((Math.max(1, Number(startWave) || 1) - 1) % 31) + 1)));
+      const seed = resumeSaved?.runSeed || ((Date.now() ^ (mainLvl * 7919) ^ ((explicitNg + 1) * 131071)) >>> 0);
+      runRng = createSeededRng(seed);
       combat = createCombatState({ heroBase: resumeSaved?.heroBase || selectedHero, rng: runRng });
-      director = createDirectorState();
+
+      const schedule = (resumeSaved?.schedule?.levels?.length === 31)
+        ? resumeSaved.schedule
+        : createRunSchedule(seed, explicitNg);
+
+      // If started from explicit boss preset dropdown (?wave=N or dropdown > 1), honor preset boss in opening slot while keeping 31-level schedule
+      if (!resumeSaved && !opts.ngPlusStart && mainLvl > 1 && mainLvl < 31) {
+        const presetBoss = CITADEL_31_WAVES[mainLvl - 1]?.bosses?.[0];
+        if (presetBoss && BOSS_CATALOG_28[presetBoss]) {
+          schedule.levels[mainLvl - 1] = {
+            ...schedule.levels[mainLvl - 1],
+            bossId: presetBoss,
+            bosses: [presetBoss],
+            encounterInstanceId: `ng${explicitNg}_preset_L${mainLvl}_${presetBoss}`,
+          };
+        }
+      }
+
+      director = createDirectorState({
+        ngPlusLevel: explicitNg,
+        seed,
+        schedule,
+        bossAppearanceCount: resumeSaved?.bossAppearanceCount || null,
+      });
+      director.pendingNextMainLevel = null;
+      if (resumeSaved) {
+        director.mainLevelsCompleted = resumeSaved.mainLevelsCompleted || Math.max(0, mainLvl - 1);
+        director.secretLevelsCompleted = resumeSaved.secretLevelsCompleted || 0;
+        director.totalLevelsCompleted = resumeSaved.totalLevelsCompleted || (director.mainLevelsCompleted + director.secretLevelsCompleted);
+      }
+
       economy = resumeSaved
         ? { gold: resumeSaved.gold ?? 180, equipped: resumeSaved.equipped, backpack: resumeSaved.backpack || [], maxBackpack: 24, lootFilterMode: saveData.settings.lootFilterMode || 'all' }
         : createStarterEconomy(runRng);
@@ -908,26 +1022,27 @@
         combat.secrets.stones = saveData.secrets.stones || 0;
         combat.secrets.jaminaFound = Boolean(saveData.secrets.jaminaFound);
         combat.secrets.gatekeeperArmed = combat.secrets.signsCollected.length >= 5;
+        combat.secrets.porkKingCleared = Boolean(saveData.secrets.porkKingCleared);
         combat.spaceInvaders.unlocked = Boolean(saveData.secrets.spaceInvadersUnlocked);
       }
 
       loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
       combat.player.hp = combat.player.maxHp;
 
-      await warmupCoreAndWavePacks(startWave);
-      spawnWaveEncounter(combat, director, startWave);
+      await warmupCoreAndWavePacks(mainLvl, director);
+      spawnMainLevelEncounter(combat, director, mainLvl);
       waveStartTick = combat.tick;
       waveClearPendingFrames = 0;
 
       const autoQuery = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autostart') === '1';
-      const showOpening = startWave === 1 && !resumeSaved && !saveData.settings.skipTutorial && !autoQuery;
+      const showOpening = mainLvl === 1 && explicitNg === 0 && !resumeSaved && !saveData.settings.skipTutorial && !autoQuery;
       presentation = createPresentationState({
         skipOpening: !showOpening,
         skipTutorial: Boolean(saveData.settings.skipTutorial),
         reducedMotion: Boolean(prefersReducedMotion),
       });
-      resetTutorialForRun(presentation, combat, startWave);
-      triggerWaveEntranceCues(startWave);
+      resetTutorialForRun(presentation, combat, mainLvl);
+      triggerWaveEntranceCues(mainLvl);
 
       if (!resumeSaved) saveData.stats.totalRuns = (saveData.stats.totalRuns || 0) + 1;
       persistCurrentRun();
@@ -936,14 +1051,18 @@
         syncOpeningOverlayUI(getActiveOpeningBeat(presentation));
         setScreenState('opening');
       } else {
-        queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
+        queueAnnouncement(
+          director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · LEVEL ${director.mainLevelIndex} / 31` : `MAIN LEVEL ${director.mainLevelIndex} / 31`,
+          director.mapLabel || director.biome?.name || 'Citadel',
+          '#c9a227'
+        );
         setScreenState('playing');
       }
     }
 
     function spawnGroundLoot(x, y, isBoss = false, explicitItem = null) {
       const mf = combat.player.stats.magicFindPct || 0;
-      const item = explicitItem || rollLootDropForWave(director.wave, mf, isBoss, runRng);
+      const item = explicitItem || rollLootDropForWave(director.mainLevelIndex || director.wave, mf, isBoss, runRng);
       recordDiscoveredItem(saveData, item.id);
       combat.groundDrops.push({ x, y, item });
       if (item.rarity === 'Mythic' || item.rarity === 'Set' || item.rarity === 'Unique') audio.playEvent('mythicDrop');
@@ -978,13 +1097,37 @@
         else economy.gold += (d.item.goldValue || 65);
       }
 
+      const wasSecret = Boolean(director.isSecretEncounter);
+      const clearedSecretId = director.activeSecretId;
+      recordLevelCompletion(director);
+
       const gfMult = 1 + (combat.player.stats.goldFindPct || 0) / 100;
-      const goldBonus = Math.round((65 + director.wave * 18) * gfMult);
+      const goldBonus = Math.round((65 + (director.mainLevelIndex || director.wave) * 18) * gfMult);
       economy.gold += goldBonus;
       combat.player.potionCharges = Math.min(combat.player.maxPotionCharges, combat.player.potionCharges + 1);
 
-      if (director.wave === 31) {
+      if (wasSecret) {
+        if (clearedSecretId === 'porkking') combat.secrets.porkKingCleared = true;
+        if (clearedSecretId === 'gatekeeper') combat.secrets.gatekeeperCleared = true;
+        if (clearedSecretId === 'storm') combat.secrets.stormCleared = true;
+        if (director.pendingNextMainLevel == null) director.pendingNextMainLevel = director.mainLevelIndex || 1;
+        const secretNames = { porkking: 'Pork King Lair', gatekeeper: 'Gatekeeper Sanctum', storm: 'Storm Sovereign Altar' };
+        persistCurrentRun();
+        document.getElementById('shop-header-title').textContent = `Secret Cleared: ${secretNames[clearedSecretId] || 'Secret Level'}! (+${goldBonus}g)`;
+        document.getElementById('shop-continue-btn').textContent = `Continue to Main Level ${director.pendingNextMainLevel} →`;
+        setScreenState('shop');
+        return;
+      }
+
+      if (director.mainLevelIndex === 31) {
         saveData.stats.victories = (saveData.stats.victories || 0) + 1;
+        if ((director.ngPlusLevel || 0) > 0) {
+          saveData.stats.ngPlusClears = (saveData.stats.ngPlusClears || 0) + 1;
+          saveData.stats.highestClearedNgPlus = Math.max(saveData.stats.highestClearedNgPlus || 0, director.ngPlusLevel || 0);
+        } else {
+          saveData.stats.highestClearedNgPlus = Math.max(saveData.stats.highestClearedNgPlus || 0, 0);
+        }
+        saveData.stashUnlocked = true;
         saveData.secrets.spaceInvadersUnlocked = true;
         combat.spaceInvaders.unlocked = true;
         persistCurrentRun();
@@ -993,9 +1136,10 @@
         return;
       }
 
+      director.pendingNextMainLevel = (director.mainLevelIndex || 1) + 1;
       persistCurrentRun();
-      document.getElementById('shop-header-title').textContent = `Wave ${director.wave} Cleared! (+${goldBonus}g)`;
-      document.getElementById('shop-continue-btn').textContent = `Ascend to Wave ${director.wave + 1} →`;
+      document.getElementById('shop-header-title').textContent = `Main Level ${director.mainLevelIndex} / 31 Cleared! (+${goldBonus}g)`;
+      document.getElementById('shop-continue-btn').textContent = `Ascend to Main Level ${director.pendingNextMainLevel} →`;
       setScreenState('shop');
     }
 
@@ -1003,11 +1147,9 @@
       const list = [];
       if (!economy) return list;
       const eq = economy.equipped || {};
-      if (eq.weapon) list.push({ source: 'Equipped Weapon', item: eq.weapon });
-      if (eq.shield) list.push({ source: 'Equipped Shield', item: eq.shield });
-      (eq.charms || []).forEach((ch, idx) => {
-        if (ch) list.push({ source: `Equipped Charm ${idx + 1}`, item: ch });
-      });
+      if (eq.leftArm) list.push({ source: 'Left Arm', item: eq.leftArm });
+      if (eq.rightArm) list.push({ source: 'Right Arm', item: eq.rightArm });
+      if (eq.neck) list.push({ source: 'Neck', item: eq.neck });
       (economy.backpack || []).forEach((bpItem, idx) => {
         if (bpItem) list.push({ source: `Backpack #${idx + 1}`, item: bpItem });
       });
@@ -1109,8 +1251,8 @@
       endTitle.textContent = isVictory ? 'CITADEL CONQUERED!' : 'YOU DIED';
       endTitle.style.color = isVictory ? '#c9a227' : '#dc2626';
       document.getElementById('end-sub').textContent = isVictory
-        ? 'You overcame Pip & Pop in the Astral Twin Sanctum.'
-        : `Slain on Wave ${director.wave} (${director.mapLabel || director.biome?.name || 'Citadel'}).`;
+        ? `You overcame Pip & Pop in the Astral Twin Sanctum${director.ngPlusLevel ? ` (NG+${director.ngPlusLevel} Cleared)` : ''}.`
+        : `Slain on Main Level ${director.mainLevelIndex || director.wave} (${director.mapLabel || director.biome?.name || 'Citadel'}).`;
 
       const secBox = document.getElementById('end-secret-ending');
       if (isVictory && combat?.secrets?.jaminaFound) {
@@ -1121,9 +1263,9 @@
       }
 
       document.getElementById('end-stats').innerHTML = `
-        <div><b>Wave Reached:</b> ${director.wave} / 31${director.ngPlus ? ` (NG+${director.ngPlus} · ${director.mapLabel})` : ''}</div>
+        <div><b>Main Level Reached:</b> ${director.mainLevelIndex || director.wave} / 31 · <b>Total Cleared (incl. Secrets):</b> ${director.totalLevelsCompleted || 0} / 34${director.ngPlusLevel ? ` (NG+${director.ngPlusLevel} · ${director.mapLabel})` : ''}</div>
         <div><b>Enemies Slain:</b> ${combat.player.kills} · <b>Bullet Grazes:</b> ${combat.player.grazeCount}</div>
-        <div><b>Secrets:</b> Signs ${combat.secrets.signsCollected.length}/5 · Feathers ${combat.secrets.feathers}/5 · Stones ${combat.secrets.stones}/3</div>
+        <div><b>Secrets:</b> Signs ${combat.secrets.signsCollected.length}/5 · Feathers ${combat.secrets.feathers}/5 · Stones ${combat.secrets.stones}/3 · Pork King ${combat.secrets.porkKingCleared ? 'Cleared' : 'Locked'}</div>
         <div><b>Gold Accumulated:</b> ${economy.gold}g · <b>Bestiary:</b> ${Object.keys(saveData.bestiary).length} / 28 · <b>Codex:</b> ${saveData.discoveredItems.length} / 233</div>
       `;
       endExtractionSelection.clear();
@@ -1131,7 +1273,9 @@
       endExtractionCandidates = collectRunExtractionCandidates();
       renderEndExtractionPanel();
 
-      document.getElementById('end-ngplus-btn').style.display = isVictory ? 'inline-block' : 'none';
+      const ngBtn = document.getElementById('end-ngplus-btn');
+      ngBtn.style.display = isVictory ? 'inline-block' : 'none';
+      ngBtn.textContent = `Enter NG+${(director.ngPlusLevel || 0) + 1} (Level 1)`;
       document.getElementById('end-invaders-btn').style.display = (isVictory || saveData.secrets.spaceInvadersUnlocked) ? 'inline-block' : 'none';
       if (!isVictory) { saveData.activeRun = null; writeSaveData(saveData); }
       setScreenState(isVictory ? 'victory' : 'defeat');
@@ -1153,17 +1297,22 @@
       document.getElementById('hud-gold').textContent = economy.gold;
       document.getElementById('hud-graze').textContent = p.grazeCount;
       document.getElementById('hud-kills').textContent = p.kills;
-      document.getElementById('hud-secrets-mini').innerHTML = `Signs: <b>${combat.secrets.signsCollected.length}/5</b> · Fth: <b>${combat.secrets.feathers}/5</b> · Stn: <b>${combat.secrets.stones}/3</b>`;
+      document.getElementById('hud-secrets-mini').innerHTML = `Signs: <b>${combat.secrets.signsCollected.length}/5</b> · Fth: <b>${combat.secrets.feathers}/5</b> · Stn: <b>${combat.secrets.stones}/3</b> · Sec: <b>${director.secretLevelsCompleted || 0}/3</b>`;
 
+      const secretTitles = { porkking: 'SECRET: PORK KING LAIR', gatekeeper: 'SECRET: GATEKEEPER SANCTUM', storm: 'SECRET: STORM SOVEREIGN' };
       document.getElementById('hud-wave-label').textContent = combat.spaceInvaders.active
         ? `SPACE INVADERS · R${combat.spaceInvaders.waveNum}`
-        : director.ngPlus > 0 ? `NG+${director.ngPlus} · W${director.wave}` : `WAVE ${director.wave} / 31`;
+        : director.isSecretEncounter
+          ? (secretTitles[director.activeSecretId] || 'SECRET ENCOUNTER')
+          : (director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · L${director.mainLevelIndex} / 31` : `LEVEL ${director.mainLevelIndex} / 31`);
       document.getElementById('hud-biome-label').textContent = combat.spaceInvaders.active
         ? `Pip & Pop Tribute Score: ${combat.spaceInvaders.score}`
-        : `${director.mapLabel || 'Citadel'} · ${director.biome?.name || ''}`;
+        : `${director.mapLabel || 'Citadel'} · ${director.biome?.name || ''}${director.bossRotationIndex === 2 && !director.isSecretEncounter ? ' · Rotation II' : ''}`;
 
+      const pkReady = combat.secrets.porkKingArmed && !combat.secrets.porkKingTriggered && !combat.secrets.porkKingCleared;
       const gkReady = combat.secrets.gatekeeperArmed && !combat.secrets.gatekeeperSpawned;
       const stReady = combat.secrets.stones >= 3 && !combat.secrets.stormTriggered;
+      document.getElementById('btn-hud-porkking').style.display = pkReady ? 'inline-block' : 'none';
       document.getElementById('btn-hud-gatekeeper').style.display = gkReady ? 'inline-block' : 'none';
       document.getElementById('btn-hud-storm').style.display = stReady ? 'inline-block' : 'none';
 
@@ -1186,6 +1335,20 @@
         document.getElementById('hud-boss-sub').textContent = `${liveBosses[0].title || 'Citadel Warden'} · ${(liveBosses[0].element || 'physical').toUpperCase()}`;
         document.getElementById('hud-boss-hp').textContent = `${hpSum} / ${maxSum}`;
         document.getElementById('hud-boss-phase').style.display = liveBosses.some((b) => b.phase2) ? 'inline-block' : 'none';
+        const deckEl = document.getElementById('hud-boss-deck');
+        if (deckEl) {
+          const leadBoss = liveBosses[0];
+          const avail = getAvailableBossAttacks(leadBoss.bossId, director.mainLevelIndex || 1, director.ngPlusLevel || 0, {
+            isSecretEncounter: Boolean(director.isSecretEncounter),
+            activeSecretId: director.activeSecretId || null,
+          });
+          const tierTag = avail.ngPlusLevel > 0 ? `NG+${avail.ngPlusLevel}` : (director.isSecretEncounter ? `SECRET · ROT ${avail.rotationTier}` : `ROT ${avail.rotationTier}`);
+          const unlockedRange = avail.unlockedIds.length > 0 ? avail.unlockedIds.join(',') : 'NONE';
+          const appCount = director.bossAppearanceCount && Object.prototype.hasOwnProperty.call(director.bossAppearanceCount, leadBoss.bossId)
+            ? ` · APP ${Math.max(1, director.bossAppearanceCount[leadBoss.bossId] || 1)}/2`
+            : '';
+          deckEl.textContent = `${tierTag} · DECK: ${unlockedRange}${appCount}`;
+        }
       } else bossBox.classList.remove('visible');
 
       const dashChip = document.getElementById('chip-dash');
@@ -1198,7 +1361,7 @@
       sigChip.querySelector('span').textContent = p.signatureCooldownFrames <= 0 ? 'READY' : `${(p.signatureCooldownFrames / 60).toFixed(1)}s`;
 
       document.getElementById('chip-pot').querySelector('span').textContent = `${p.potionCharges} / ${p.maxPotionCharges}`;
-      document.getElementById('chip-weapon-name').textContent = `${p.stats.weaponType} · ${saveData.settings.autoFire ? 'Auto' : 'Click'}`;
+      document.getElementById('chip-weapon-name').textContent = `${p.stats.dualWield ? `${p.stats.weaponType}+${p.stats.offhandWeaponType}` : p.stats.weaponType} · ${saveData.settings.autoFire ? 'Auto' : 'Click'}`;
 
       const eff = getEffectiveDropSkillState(combat);
       const chipA = document.getElementById('chip-drop-a');
@@ -1221,13 +1384,27 @@
       sharedArtifactInspector.bindItemTile(el, () => item);
     }
 
+    function syncTitleNgPlusButton() {
+      const btn = document.getElementById('start-ngplus-btn');
+      if (!btn) return;
+      const unlocked = (saveData.stats?.victories || 0) >= 1;
+      if (!unlocked) {
+        btn.style.display = 'none';
+        return;
+      }
+      const nextNg = (saveData.stats?.highestClearedNgPlus || 0) + 1;
+      btn.style.display = 'inline-block';
+      btn.textContent = `Enter NG+${nextNg}`;
+      btn.title = `Launch Level 1 at NG+${nextNg} (${saveData.stats?.ngPlusClears || 0} NG+ clears)`;
+    }
+
     function syncTitleStashButton() {
       const btn = document.getElementById('title-stash-btn');
       if (!btn) return;
       const unlocked = isStashUnlocked(saveData);
       if (!unlocked) {
         btn.textContent = 'Cross-Run Stash (Locked)';
-        btn.title = 'Complete Wave 31 once to unlock Cross-Run Stash and 3-item extraction';
+        btn.title = 'Complete Main Level 31 once to unlock Cross-Run Stash and 3-item extraction';
         btn.style.opacity = '0.72';
       } else {
         const count = saveData.stash?.length || 0;
@@ -1270,6 +1447,9 @@
         const isStaged = stagedStashIndices.has(idx);
         const iconUrl = sharedItemIconAtlas.getIconDataUrl(it, 44, { auraOn: it.rarity !== 'Magic' });
         const stars = it.stars ? ` <span style="color:#c9a227">${'★'.repeat(it.stars)}</span>` : '';
+        const dmgBadge = it.damagedLegacyStats
+          ? `<div style="font-size:10px;color:#fbbf24;font-weight:700;margin-top:2px;">⚠ Legacy stats missing (Needs Recovery)</div>`
+          : '';
         return `
           <div class="item-tile ${isStaged ? 'selected' : ''}" tabindex="0" data-stash-idx="${idx}" aria-label="${escHtml(it.name)}">
             <div class="item-tile-top">
@@ -1280,6 +1460,7 @@
               </div>
             </div>
             <div class="item-meta">${escHtml(it.type)} · ${escHtml((it.element || 'physical').toUpperCase())}</div>
+            ${dmgBadge}
             <div style="display:flex;gap:5px;margin-top:4px;">
               <button type="button" class="btn-secondary" data-stash-stage="${idx}" style="flex:1;padding:4px 6px;min-height:28px;font-size:11px;">${isStaged ? 'Staged ✓' : 'Bring to Run'}</button>
               <button type="button" class="btn-secondary" data-stash-discard="${idx}" style="padding:4px 8px;min-height:28px;font-size:11px;color:#fca5a5;">×</button>
@@ -1360,7 +1541,8 @@
       const box = document.getElementById('shop-inspector');
       if (!item) { box.innerHTML = '<div style="color:var(--muted)">Click or hover any item to inspect [Min–Max] rolls &amp; equip/sell.</div>'; return; }
       const col = RARITY_COLORS[item.rarity] || '#60a5fa';
-      const isEquipped = item === economy.equipped.weapon || item === economy.equipped.shield || economy.equipped.charms.includes(item);
+      const eq = economy.equipped || {};
+      const isEquipped = item === eq.neck || item === eq.leftArm || item === eq.rightArm;
       const cmp = isEquipped ? null : compareCandidateWithEquipped(economy, item);
       const starsBadge = item.stars ? ` <span style="color:#c9a227">${'★'.repeat(item.stars)} (${(item.starMult || 1).toFixed(2)}x / Sig ${(item.sigStarMult || 0.5).toFixed(2)}x)</span>` : '';
       const iconUrl = sharedItemIconAtlas.getIconDataUrl(item, 56, { auraOn: item.rarity !== 'Magic' });
@@ -1403,18 +1585,26 @@
       }
       html += `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">`;
       if (!isEquipped) {
-        html += `<button class="btn-primary" id="ins-equip-btn" style="padding:7px 14px;font-size:12px">Equip</button>`;
+        if (isHandItem(item)) {
+          html += `<button class="btn-primary" id="ins-equip-left-btn" style="padding:7px 12px;font-size:12px">Equip Left Arm</button>`;
+          html += `<button class="btn-primary" id="ins-equip-right-btn" style="padding:7px 12px;font-size:12px">Equip Right Arm</button>`;
+        } else {
+          html += `<button class="btn-primary" id="ins-equip-neck-btn" style="padding:7px 14px;font-size:12px">Equip Neck</button>`;
+        }
         html += `<button class="btn-gold" id="ins-sell-btn">Sell (+${item.goldValue || 65}g)</button>`;
       }
       html += `<button class="btn-secondary" id="ins-reroll-btn" style="padding:7px 12px;font-size:12px">Reroll Bands (350g)</button>`;
       html += `<button class="btn-secondary" id="ins-full-modal-btn" style="padding:7px 12px;font-size:12px">Inspect [I]</button></div>`;
       box.innerHTML = html;
 
-      document.getElementById('ins-equip-btn')?.addEventListener('click', () => {
-        equipItemFromEconomy(economy, item);
+      const doEquipSlot = (slotName) => {
+        equipItemFromEconomy(economy, item, slotName);
         loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
         persistCurrentRun(); renderShopUI();
-      });
+      };
+      document.getElementById('ins-equip-left-btn')?.addEventListener('click', () => doEquipSlot('leftArm'));
+      document.getElementById('ins-equip-right-btn')?.addEventListener('click', () => doEquipSlot('rightArm'));
+      document.getElementById('ins-equip-neck-btn')?.addEventListener('click', () => doEquipSlot('neck'));
       document.getElementById('ins-sell-btn')?.addEventListener('click', () => {
         sellItemForGold(economy, item); selectedInspectItem = null;
         audio.playEvent('shopGold'); persistCurrentRun(); renderShopUI();
@@ -1433,27 +1623,30 @@
     function renderShopUI() {
       if (!economy || !combat) return;
       document.getElementById('shop-gold').textContent = economy.gold;
+      document.getElementById('shop-porkking-btn').style.display = (combat.secrets.porkKingArmed && !combat.secrets.porkKingTriggered && !combat.secrets.porkKingCleared) ? 'inline-block' : 'none';
       document.getElementById('shop-gatekeeper-btn').style.display = (combat.secrets.gatekeeperArmed && !combat.secrets.gatekeeperSpawned) ? 'inline-block' : 'none';
       document.getElementById('shop-storm-btn').style.display = (combat.secrets.stones >= 3 && !combat.secrets.stormTriggered) ? 'inline-block' : 'none';
 
+      const eq = economy.equipped || {};
       const eqList = document.getElementById('shop-equipped-list');
       eqList.innerHTML = '';
-      if (economy.equipped.weapon) eqList.appendChild(renderItemCard(economy.equipped.weapon, 'WEAPON', null, false));
-      if (economy.equipped.shield) eqList.appendChild(renderItemCard(economy.equipped.shield, 'SHIELD', null, false));
-      economy.equipped.charms.forEach((c, idx) => {
-        if (c) eqList.appendChild(renderItemCard(c, `CHARM ${idx + 1}`, null, false));
+      const appendSlot = (slotItem, slotLabel, emptyTxt) => {
+        if (slotItem) eqList.appendChild(renderItemCard(slotItem, slotLabel, null, false));
         else {
           const empty = document.createElement('div');
           empty.className = 'item-row'; empty.style.opacity = '0.5';
-          empty.innerHTML = `<div class="item-meta">[CHARM ${idx + 1}] Empty Slot</div>`;
+          empty.innerHTML = `<div class="item-meta">[${slotLabel}] ${emptyTxt}</div>`;
           eqList.appendChild(empty);
         }
-      });
+      };
+      appendSlot(eq.neck, 'NECK', 'Empty Neck Slot (Charm)');
+      appendSlot(eq.leftArm, 'LEFT ARM', 'Empty Left Arm (Weapon/Shield)');
+      appendSlot(eq.rightArm, 'RIGHT ARM', 'Empty Right Arm (Weapon/Shield)');
 
       const st = combat.player.stats;
       document.getElementById('shop-stats-summary').innerHTML = `
         Form: <b>${(combat.player.heroForm || 'base').toUpperCase()}</b> · Max HP: <b>${combat.player.maxHp}</b><br/>
-        Weapon: <b>${st.baseDmgMin}–${st.baseDmgMax}</b> (${getCanonicalWeaponRangePx(st.weaponType, st)}px) · +${st.edmgPct}% EDmg<br/>
+        Arms: <b>${st.baseDmgMin}–${st.baseDmgMax}</b> (${st.dualWield ? `${st.weaponType} + ${st.offhandWeaponType}` : `${st.weaponType} · ${getCanonicalWeaponRangePx(st.weaponType, st)}px`}) · +${st.edmgPct}% EDmg<br/>
         Crit: <b>${st.critChancePct}%</b> (cap 75%) · Deadly: <b>${st.deadlyChancePct}%</b> (cap 100%)<br/>
         Armor: <b>${st.armorMitigationPct}%</b> (cap 75%) · CDR: <b>${st.cdrPct}%</b> (cap 50%)<br/>
         Magic Find: <b>${st.magicFindPct}</b> · Gold Find: <b>+${st.goldFindPct}%</b> · Sig Star: <b>${(st.sigStarMult || 0.5).toFixed(2)}x</b>
@@ -1468,7 +1661,7 @@
 
       if (visible.length === 0) bpList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:12px;grid-column:1 / -1">Backpack empty (or filtered). Defeat bosses/mobs or Gamble for loot!</div>';
       else visible.forEach((it) => bpList.appendChild(renderItemCard(it, null, null, true)));
-      renderShopInspector(selectedInspectItem || economy.equipped.weapon);
+      renderShopInspector(selectedInspectItem || eq.leftArm || eq.rightArm || eq.neck);
     }
 
     function renderCodexAndManual() {
@@ -1629,8 +1822,12 @@
       document.getElementById('pick-sevf').classList.add('selected');
       document.getElementById('pick-sev').classList.remove('selected');
     };
-    document.getElementById('start-btn').onclick = () => startNewRun(Number(document.getElementById('start-wave-select').value) || 1, null);
-    document.getElementById('resume-run-btn').onclick = () => { if (saveData.activeRun) startNewRun(saveData.activeRun.wave, saveData.activeRun); };
+    document.getElementById('start-btn').onclick = () => startNewRun(Number(document.getElementById('start-wave-select').value) || 1, null, { ngPlusLevel: 0 });
+    document.getElementById('start-ngplus-btn').onclick = () => {
+      const nextNg = (saveData.stats?.highestClearedNgPlus || 0) + 1;
+      startNewRun(1, null, { ngPlusLevel: nextNg, ngPlusStart: true });
+    };
+    document.getElementById('resume-run-btn').onclick = () => { if (saveData.activeRun) startNewRun(saveData.activeRun.mainLevelIndex || saveData.activeRun.wave, saveData.activeRun); };
     document.getElementById('title-stash-btn').onclick = () => setScreenState('stash');
     document.getElementById('stash-close-btn').onclick = () => setScreenState('title');
     document.getElementById('stash-start-run-btn').onclick = () => startNewRun(Number(document.getElementById('start-wave-select').value) || 1, null);
@@ -1645,20 +1842,32 @@
     document.getElementById('pause-invaders-btn').onclick = openSpaceInvaders;
     document.getElementById('end-invaders-btn').onclick = openSpaceInvaders;
 
+    const triggerPorkKing = async () => {
+      if (!combat || !director) return;
+      if (director.pendingNextMainLevel == null) director.pendingNextMainLevel = director.mainLevelIndex || 1;
+      await streamer.loadPack('boss_porkking').catch(() => null);
+      spawnSecretPorkKingEncounter(combat, director);
+      setScreenState('playing');
+      queueAnnouncement('SECRET 1: PORK KING', 'Gilded Boar Sovereign Lair!', '#facc15');
+    };
     const triggerGatekeeper = async () => {
       if (!combat || !director) return;
+      if (director.pendingNextMainLevel == null) director.pendingNextMainLevel = director.mainLevelIndex || 1;
       await streamer.loadPack('core_secrets').catch(() => null);
       spawnSecretGatekeeperEncounter(combat, director);
       setScreenState('playing');
-      queueAnnouncement('SORA GATEGUARD', 'Keeper of the Five Signs awakens!', '#c9a227');
+      queueAnnouncement('SECRET 2: SORA GATEGUARD', 'Keeper of the Five Signs awakens!', '#c9a227');
     };
     const triggerStorm = async () => {
       if (!combat || !director) return;
+      if (director.pendingNextMainLevel == null) director.pendingNextMainLevel = director.mainLevelIndex || 1;
       await streamer.loadPack('boss_conductor').catch(() => null);
       spawnSecretStormEncounter(combat, director);
       setScreenState('playing');
-      queueAnnouncement('STORM SOVEREIGN', 'Optional Three-Stone Encounter (EXCEL_SLOT_TBD Guard Active)', '#38bdf8');
+      queueAnnouncement('SECRET 3: STORM SOVEREIGN', 'Optional Three-Stone Encounter (EXCEL_SLOT_TBD Guard Active)', '#38bdf8');
     };
+    document.getElementById('btn-hud-porkking').onclick = triggerPorkKing;
+    document.getElementById('shop-porkking-btn').onclick = triggerPorkKing;
     document.getElementById('btn-hud-gatekeeper').onclick = triggerGatekeeper;
     document.getElementById('shop-gatekeeper-btn').onclick = triggerGatekeeper;
     document.getElementById('btn-hud-storm').onclick = triggerStorm;
@@ -1698,15 +1907,149 @@
       }
     }
 
+    const REVIEW_TIERS = Object.freeze({
+      ROT1: { key: 'ROT1', label: 'Rotation 1 (L5 · A01–A05)', mainLevel: 5, ngPlusLevel: 0 },
+      ROT2: { key: 'ROT2', label: 'Rotation 2 (L20 · A01–A06)', mainLevel: 20, ngPlusLevel: 0 },
+      NGPLUS: { key: 'NGPLUS', label: 'NG+1 (L5 · A01–A07)', mainLevel: 5, ngPlusLevel: 1 },
+    });
+    let activeReviewTierKey = 'ROT1';
+    let activeReviewBossId = 'frost';
+
+    function populateReviewBossSelect() {
+      const sel = document.getElementById('review-boss-select');
+      if (!sel || sel.options.length > 0) return;
+      const pool = [...REGULAR_24_BOSS_IDS, 'pip', 'pop'];
+      pool.forEach((id) => {
+        const meta = BOSS_CATALOG_28[id];
+        if (!meta) return;
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = `${meta.name} (${id})`;
+        sel.appendChild(opt);
+      });
+      sel.value = activeReviewBossId;
+    }
+
+    function renderReviewPanelSummary() {
+      const box = document.getElementById('review-tier-summary');
+      if (!box) return;
+      const tier = REVIEW_TIERS[activeReviewTierKey] || REVIEW_TIERS.ROT1;
+      const avail = getAvailableBossAttacks(activeReviewBossId, tier.mainLevel, tier.ngPlusLevel, {});
+      const bossMeta = BOSS_CATALOG_28[activeReviewBossId] || { name: activeReviewBossId };
+      const appCount = director?.bossAppearanceCount?.[activeReviewBossId] ?? 0;
+
+      document.querySelectorAll('.review-tier-btn').forEach((b) => {
+        const isAct = b.dataset.reviewTier === tier.key;
+        b.classList.toggle('btn-gold', isAct);
+        b.classList.toggle('btn-secondary', !isAct);
+      });
+
+      box.replaceChildren();
+      const lines = [
+        `Boss: ${bossMeta.name} (${activeReviewBossId}) | Tier: ${tier.label}`,
+        `Arena Scale: ${ENGINE_CONSTANTS.ARENA_W}×${ENGINE_CONSTANTS.ARENA_H} (Identical 1.0x Live Gameplay Scale)`,
+        `Unlocked Attacks (${avail.unlockedIds.length}): ${avail.unlockedIds.join(', ') || 'NONE'}`,
+        `Locked Attacks (${avail.lockedIds.length}): ${avail.lockedIds.map((id) => `${id} (${avail.reasons[id]})`).join(', ') || 'NONE'}`,
+        `Regular Run Cap Tracker: bossAppearanceCount[${activeReviewBossId}] = ${appCount} / ${BOSS_PROGRESSION_INVARIANTS.maxAppearancesPerBoss}`,
+      ];
+      lines.forEach((txt) => {
+        const div = document.createElement('div');
+        div.textContent = txt;
+        box.appendChild(div);
+      });
+    }
+
+    async function applyPlayableReviewTier(tierKey = activeReviewTierKey, bossId = activeReviewBossId) {
+      activeReviewTierKey = REVIEW_TIERS[tierKey] ? tierKey : 'ROT1';
+      activeReviewBossId = BOSS_CATALOG_28[bossId] ? bossId : 'frost';
+      const tier = REVIEW_TIERS[activeReviewTierKey];
+      const avail = getAvailableBossAttacks(activeReviewBossId, tier.mainLevel, tier.ngPlusLevel, {});
+
+      if (!combat) combat = createCombatState({ heroBase: selectedHero, rng: runRng });
+      if (!economy) economy = createStarterEconomy(runRng);
+      if (!director) director = createDirectorState({ ngPlusLevel: tier.ngPlusLevel, seed: runRng ? 20260401 : 20260401 });
+
+      const reviewSched = createRunSchedule(director.runSeed || 20260401, tier.ngPlusLevel);
+      if (tier.mainLevel < 31 && activeReviewBossId !== 'pip' && activeReviewBossId !== 'pop') {
+        reviewSched.levels[tier.mainLevel - 1] = {
+          ...reviewSched.levels[tier.mainLevel - 1],
+          bossId: activeReviewBossId,
+          bosses: [activeReviewBossId],
+          encounterInstanceId: `review_${tier.key}_${activeReviewBossId}`,
+        };
+      }
+      director.ngPlusLevel = tier.ngPlusLevel;
+      director.ngPlus = tier.ngPlusLevel;
+      director.schedule = reviewSched;
+      director.mainLevelIndex = (activeReviewBossId === 'pip' || activeReviewBossId === 'pop') ? 31 : tier.mainLevel;
+
+      const packKey = BOSS_CATALOG_28[activeReviewBossId]?.pack;
+      if (packKey) {
+        await streamer.loadManifest().catch(() => null);
+        await streamer.loadPack(packKey, { allowedAttackIds: avail.unlockedIds }).catch(() => null);
+      }
+      spawnMainLevelEncounter(combat, director, director.mainLevelIndex);
+      loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
+      combat.player.hp = combat.player.maxHp;
+      needsStaticRender = true;
+      renderReviewPanelSummary();
+      return avail;
+    }
+
+    function runReview100AiRolls() {
+      const outEl = document.getElementById('review-roll-results');
+      if (!outEl) return;
+      const tier = REVIEW_TIERS[activeReviewTierKey] || REVIEW_TIERS.ROT1;
+      const liveBoss = combat?.enemies?.find((e) => e.isBoss && e.bossId === activeReviewBossId)
+        || { bossId: activeReviewBossId, phase2: false, deckCooldowns: {} };
+      const simDirector = {
+        mainLevelIndex: tier.mainLevel,
+        ngPlusLevel: tier.ngPlusLevel,
+        ngPlus: tier.ngPlusLevel,
+        globalOhkCooldownFrames: 0,
+        isSecretEncounter: false,
+        activeSecretId: null,
+      };
+      const rollRng = createSeededRng(20261216);
+      const simState = { rng: rollRng };
+      const counts = { A01: 0, A02: 0, A03: 0, A04: 0, A05: 0, A06: 0, A07: 0 };
+      const savedCd = liveBoss.deckCooldowns;
+      liveBoss.deckCooldowns = {};
+      for (let i = 0; i < 100; i++) {
+        const picked = pickBossAttack(simState, liveBoss, simDirector, true);
+        if (picked?.id) counts[picked.id] = (counts[picked.id] || 0) + 1;
+      }
+      liveBoss.deckCooldowns = savedCd;
+      outEl.textContent = `100 Live AI pickBossAttack Rolls (${tier.label} · ${activeReviewBossId}): `
+        + Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' · ');
+    }
+
     const openPauseTab = (tabName) => {
       setScreenState('paused');
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
       document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
       if (tabName === 'pause-settings') ensureCloudAuthReady();
+      if (tabName === 'pause-review') {
+        populateReviewBossSelect();
+        renderReviewPanelSummary();
+      }
     };
     document.getElementById('title-manual-btn').onclick = () => openPauseTab('pause-manual');
     document.getElementById('title-codex-btn').onclick = () => openPauseTab('pause-codex');
     document.getElementById('title-settings-btn').onclick = () => openPauseTab('pause-settings');
+
+    document.getElementById('review-boss-select').onchange = (e) => {
+      activeReviewBossId = e.target.value || 'frost';
+      applyPlayableReviewTier(activeReviewTierKey, activeReviewBossId);
+    };
+    document.querySelectorAll('.review-tier-btn').forEach((btn) => {
+      btn.onclick = () => applyPlayableReviewTier(btn.dataset.reviewTier, activeReviewBossId);
+    });
+    document.getElementById('btn-review-roll-100').onclick = () => runReview100AiRolls();
+    document.getElementById('btn-review-engage').onclick = async () => {
+      await applyPlayableReviewTier(activeReviewTierKey, activeReviewBossId);
+      setScreenState('playing');
+    };
 
     document.getElementById('btn-hud-shop').onclick = () => setScreenState('shop');
     document.getElementById('btn-hud-pause').onclick = () => openPauseTab('pause-main');
@@ -1723,14 +2066,19 @@
     document.getElementById('btn-skip-boss-cue').onclick = () => skipBossCue(presentation, combat?.enemies || []);
 
     document.getElementById('shop-continue-btn').onclick = async () => {
-      if (isWaveCleared(combat)) {
-        const nextWave = director.wave + 1;
-        await warmupCoreAndWavePacks(nextWave);
-        spawnWaveEncounter(combat, director, nextWave);
+      if (director.pendingNextMainLevel != null || isWaveCleared(combat)) {
+        const nextLevel = Math.max(1, Math.min(31, director.pendingNextMainLevel ?? (director.mainLevelIndex + 1)));
+        director.pendingNextMainLevel = null;
+        await warmupCoreAndWavePacks(nextLevel, director);
+        spawnMainLevelEncounter(combat, director, nextLevel);
         waveStartTick = combat.tick; waveClearPendingFrames = 0; persistCurrentRun();
-        triggerWaveEntranceCues(nextWave);
+        triggerWaveEntranceCues(nextLevel);
         updateDacerLoreBanner();
-        queueAnnouncement(`WAVE ${director.wave}`, director.mapLabel || director.biome?.name || 'Citadel', '#c9a227');
+        queueAnnouncement(
+          director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · LEVEL ${director.mainLevelIndex} / 31` : `MAIN LEVEL ${director.mainLevelIndex} / 31`,
+          director.mapLabel || director.biome?.name || 'Citadel',
+          '#c9a227'
+        );
       }
       setScreenState('playing');
     };
@@ -1923,11 +2271,24 @@
       }
     };
 
-    document.getElementById('end-retry-btn').onclick = () => startNewRun(1, null);
-    document.getElementById('end-ngplus-btn').onclick = () => startNewRun(32, {
-      wave: 32, heroBase: combat.player.heroBase, gold: economy.gold,
-      equipped: economy.equipped, backpack: economy.backpack, kills: combat.player.kills, grazes: combat.player.grazeCount,
-    });
+    document.getElementById('end-retry-btn').onclick = () => startNewRun(1, null, { ngPlusLevel: 0 });
+    document.getElementById('end-ngplus-btn').onclick = () => {
+      const nextNg = (director?.ngPlusLevel || director?.ngPlus || 0) + 1;
+      startNewRun(1, {
+        wave: 1,
+        mainLevelIndex: 1,
+        mainLevelsCompleted: 0,
+        secretLevelsCompleted: 0,
+        totalLevelsCompleted: 0,
+        ngPlus: nextNg,
+        heroBase: combat.player.heroBase,
+        gold: economy.gold,
+        equipped: economy.equipped,
+        backpack: economy.backpack,
+        kills: combat.player.kills,
+        grazes: combat.player.grazeCount,
+      }, { ngPlusLevel: nextNg, ngPlusStart: true });
+    };
     document.getElementById('end-title-btn').onclick = () => setScreenState('title');
 
     let lastTimeMs = performance.now();
@@ -2001,12 +2362,15 @@
               } else {
                 spawnGroundLoot(ev.x + 36, ev.y + 12, false);
               }
+              if (ev.enemyId === 'porkking') combat.secrets.porkKingCleared = true;
               if (ev.enemyId === 'gatekeeper') combat.secrets.gatekeeperCleared = true;
               if (ev.enemyId === 'storm') combat.secrets.stormCleared = true;
             } else if (ev.type === 'mobKill' && runRng() < 0.28) {
               spawnGroundLoot(ev.x, ev.y, false);
             } else if (ev.type === 'dropSkillEquip' && ev.combo) {
               queueAnnouncement(ev.combo.name, `${ev.combo.label} · 475px Reach`, '#38bdf8');
+            } else if (ev.type === 'porkKingPortalArmed') {
+              queueAnnouncement("BUTCHER'S SEAL ACQUIRED", 'Pork King Secret Lair portal is now open!', '#facc15');
             } else if (ev.type === 'gatekeeperPortalArmed') {
               queueAnnouncement('ALL 5 SIGNS COLLECTED', 'Sora Gateguard Portal is now open!', '#c9a227');
             } else if (ev.type === 'jaminaSecretUnlocked') {
@@ -2055,22 +2419,42 @@
     }
 
     window.__KIZUNA_DEBUG__ = {
-      getSnapshot: () => ({
-        gameState, wave: director?.wave || 0, ngPlus: director?.ngPlus || 0, mapTier: director?.mapTier || 'citadel_arena',
-        tick: combat?.tick || 0,
-        hp: combat?.player?.hp || 0, maxHp: combat?.player?.maxHp || 0,
-        isDead: Boolean(combat?.player?.isDead),
-        gold: economy?.gold || 0, grazeCount: combat?.player?.grazeCount || 0,
-        dropSkills: combat ? getEffectiveDropSkillState(combat) : null,
-        secrets: combat?.secrets || null,
-        spaceInvaders: combat?.spaceInvaders ? { active: combat.spaceInvaders.active, score: combat.spaceInvaders.score, aliveInvaders: combat.spaceInvaders.invaders.filter((i) => i.alive).length } : null,
-        audioMotif: audio.getActiveBgmMotif().id,
-        perf: getFramePerfMetrics(),
-        enemies: (combat?.enemies || []).map((e) => ({ id: e.entityId, hp: e.hp, maxHp: e.maxHp, phase2: e.phase2, isBoss: e.isBoss })),
-        cache: streamer.getCacheStats(),
-        stashUnlocked: isStashUnlocked(saveData),
-        stashCount: saveData.stash?.length || 0,
-      }),
+      getSnapshot: () => {
+        const liveBoss = combat?.enemies?.find((e) => e.isBoss && !e.dead && e.hp > 0);
+        return {
+          gameState,
+          wave: director?.wave || 0,
+          mainLevelIndex: director?.mainLevelIndex || 0,
+          mainLevelsCompleted: director?.mainLevelsCompleted || 0,
+          secretLevelsCompleted: director?.secretLevelsCompleted || 0,
+          totalLevelsCompleted: director?.totalLevelsCompleted || 0,
+          isSecretEncounter: Boolean(director?.isSecretEncounter),
+          activeSecretId: director?.activeSecretId || null,
+          ngPlus: director?.ngPlusLevel ?? director?.ngPlus ?? 0,
+          mapTier: director?.mapTier || 'citadel_arena',
+          bossAppearanceCount: director?.bossAppearanceCount ? { ...director.bossAppearanceCount } : null,
+          availableBossAttacks: liveBoss
+            ? getAvailableBossAttacks(liveBoss.bossId, director?.mainLevelIndex || 1, director?.ngPlusLevel || 0, {
+              isSecretEncounter: Boolean(director?.isSecretEncounter),
+              activeSecretId: director?.activeSecretId || null,
+            })
+            : null,
+          tick: combat?.tick || 0,
+          hp: combat?.player?.hp || 0, maxHp: combat?.player?.maxHp || 0,
+          isDead: Boolean(combat?.player?.isDead),
+          gold: economy?.gold || 0, grazeCount: combat?.player?.grazeCount || 0,
+          dropSkills: combat ? getEffectiveDropSkillState(combat) : null,
+          secrets: combat?.secrets || null,
+          spaceInvaders: combat?.spaceInvaders ? { active: combat.spaceInvaders.active, score: combat.spaceInvaders.score, aliveInvaders: combat.spaceInvaders.invaders.filter((i) => i.alive).length } : null,
+          audioMotif: audio.getActiveBgmMotif().id,
+          perf: getFramePerfMetrics(),
+          enemies: (combat?.enemies || []).map((e) => ({ id: e.entityId, hp: e.hp, maxHp: e.maxHp, phase2: e.phase2, isBoss: e.isBoss })),
+          cache: streamer.getCacheStats(),
+          stashUnlocked: isStashUnlocked(saveData),
+          stashCount: saveData.stash?.length || 0,
+        };
+      },
+      spawnEscalationReviewTier: (bossId, tierKey) => applyPlayableReviewTier(tierKey, bossId),
       forceWaveClear: () => { if (!combat) return; combat.enemies.forEach((e) => { e.hp = 0; e.dead = true; }); waveClearPendingFrames = 55; },
       damagePlayerTest: (amt = 9999) => {
         if (!combat) return;
@@ -2087,9 +2471,10 @@
     async function boot() {
       syncSettingsControls();
       syncTitleStashButton();
+      syncTitleNgPlusButton();
       if (saveData.activeRun) {
         const rb = document.getElementById('resume-run-btn');
-        rb.style.display = 'inline-block'; rb.textContent = `Resume Wave ${saveData.activeRun.wave}`;
+        rb.style.display = 'inline-block'; rb.textContent = `Resume Level ${saveData.activeRun.mainLevelIndex || saveData.activeRun.wave}`;
       }
       if (saveData.secrets?.spaceInvadersUnlocked) {
         document.getElementById('title-invaders-btn').style.display = 'inline-block';

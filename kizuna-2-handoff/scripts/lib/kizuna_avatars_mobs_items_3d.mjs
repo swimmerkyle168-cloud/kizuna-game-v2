@@ -17,6 +17,10 @@ import {
   createUpwardLatheGeo,
   createExtrudedGeo
 } from './kizuna_3d_skeletal_engine.mjs';
+import {
+  MATERIAL_GRAMMAR,
+  resolveItemArtRecipe
+} from '../../../src/game/item_art_engine.mjs';
 
 // ============================================================================
 // 1. 14 PLAYER HERO AVATAR 3D RECIPES (Male Sev & Female SevF x 7 Forms)
@@ -1167,13 +1171,32 @@ const ITEM_MAT = {
   gem:     { baseHex: '#e879f9', shadowHex: '#581c87', hiHex: '#ffffff', bank: 'glow', emissive: true }
 };
 
-function makeMatFromProfile(profile) {
-  if (!profile) return ITEM_MAT;
+function makeMatFromProfile(profile, recipe = null, item = null) {
+  if (!recipe) {
+    if (!profile) return ITEM_MAT;
+    return {
+      ...ITEM_MAT,
+      blade:  { baseHex: profile.primary, shadowHex: profile.shadow, hiHex: profile.hi, bank: 'metal' },
+      energy: { baseHex: profile.primary, shadowHex: profile.shadow, hiHex: profile.hi, bank: 'glow', emissive: true },
+      gem:    { baseHex: profile.glow, shadowHex: profile.shadow, hiHex: '#ffffff', bank: 'glow', emissive: true }
+    };
+  }
+  const mat = MATERIAL_GRAMMAR[recipe.material] || MATERIAL_GRAMMAR.forged_steel;
+  const acc = MATERIAL_GRAMMAR[recipe.accentMaterial] || MATERIAL_GRAMMAR.tarnished_gold;
+  const customPri = item?.customPrimaryHex || null;
+  const customHi = item?.customHiHex || null;
+  const primaryHex = customPri || mat.mid;
+  const shadowHex = mat.shadow;
+  const hiHex = customHi || mat.hi;
+  const glowHex = profile?.glow || acc.rim || recipe.customAccent || mat.rim;
   return {
-    ...ITEM_MAT,
-    blade:  { baseHex: profile.primary, shadowHex: profile.shadow, hiHex: profile.hi, bank: 'metal' },
-    energy: { baseHex: profile.primary, shadowHex: profile.shadow, hiHex: profile.hi, bank: 'glow', emissive: true },
-    gem:    { baseHex: profile.glow, shadowHex: profile.shadow, hiHex: '#ffffff', bank: 'glow', emissive: true }
+    blade:   { baseHex: primaryHex, shadowHex, hiHex, bank: 'metal' },
+    energy:  { baseHex: glowHex, shadowHex: acc.shadow, hiHex: customHi || acc.hi, bank: 'glow', emissive: true },
+    gold:    { baseHex: acc.mid, shadowHex: acc.shadow, hiHex: acc.hi, bank: 'gold' },
+    steel:   { baseHex: mat.trim, shadowHex: mat.shadow, hiHex: mat.hi, bank: 'metal' },
+    wood:    { baseHex: recipe.material === 'lacquered_wood' ? mat.mid : ITEM_MAT.wood.baseHex, shadowHex: mat.shadow, hiHex: mat.hi, bank: 'armor' },
+    leather: { baseHex: ITEM_MAT.leather.baseHex, shadowHex: ITEM_MAT.leather.shadowHex, hiHex: ITEM_MAT.leather.hiHex, bank: 'cloth' },
+    gem:     { baseHex: profile?.primary || glowHex, shadowHex: acc.shadow, hiHex: '#ffffff', bank: 'glow', emissive: true }
   };
 }
 
@@ -1182,27 +1205,90 @@ function makeMatFromProfile(profile) {
  * Used both in the Forge 3D Viewport AND in the offline rasterizeRigToAscii128 baker!
  */
 export function buildItem3DGroup(itemType, profile = null, item = null) {
-  const M = makeMatFromProfile(profile);
+  const recipe = item ? resolveItemArtRecipe(item, 0) : null;
+  const M = makeMatFromProfile(profile, recipe, item);
   const g = new THREE.Group();
   g.name = `D2_ITEM_${itemType}`;
+  const shape = recipe?.primaryShape || '';
+  const guardType = recipe?.guard || '';
+  const pommelType = recipe?.pommel || '';
+  const motifType = recipe?.motif || 'none';
+  const spec = recipe?.silhouetteSpec || {
+    mirrorX: 1, lengthScale: 1, widthScale: 1, headScale: 1, cutoutStyle: 'none', appendageStyle: 'none'
+  };
+  const ls = recipe ? Math.max(0.84, Math.min(1.16, spec.lengthScale || 1)) : 1;
+  const ws = recipe ? Math.max(0.82, Math.min(1.22, spec.widthScale || 1)) : 1;
+  const hs = recipe ? Math.max(0.82, Math.min(1.22, spec.headScale || 1)) : 1;
+  const mx = recipe ? (spec.mirrorX < 0 ? -1 : 1) : 1;
 
   switch (itemType) {
     case 'Sword': {
-      // Sculpted runed greatsword: fuller blade, beveled tip, winged crossguard, leather grip, gem pommel
-      const bladePts = [[0, 0.92], [0.11, 0.68], [0.13, -0.34], [-0.13, -0.34], [-0.11, 0.68]];
+      let bladePts = [[0, 0.92 * ls], [0.11 * ws, 0.68 * ls], [0.13 * ws, -0.34], [-0.13 * ws, -0.34], [-0.11 * ws, 0.68 * ls]];
+      if (shape === 'curved_katana' || shape === 'hooked_cutlass' || shape === 'khopesh_sickle') {
+        const hook = shape === 'hooked_cutlass' || shape === 'khopesh_sickle' ? 0.24 : 0.14;
+        bladePts = [
+          [mx * (0.12 + hook) * ws, 0.92 * ls],
+          [mx * (0.20 + hook * 0.5) * ws, 0.55 * ls],
+          [mx * 0.12 * ws, 0.08],
+          [mx * 0.06 * ws, -0.34],
+          [mx * -0.09 * ws, -0.34],
+          [mx * -0.04 * ws, 0.15],
+          [mx * (0.04 + hook * 0.25) * ws, 0.65 * ls]
+        ];
+      } else if (shape === 'flamberge_wave' || shape === 'sawtooth_ripper') {
+        bladePts = [
+          [0, 0.95 * ls], [0.12 * ws, 0.72 * ls], [0.07 * ws, 0.50 * ls], [0.15 * ws, 0.26 * ls],
+          [0.08 * ws, 0.02], [0.14 * ws, -0.22], [0.11 * ws, -0.34],
+          [-0.11 * ws, -0.34], [-0.14 * ws, -0.14], [-0.07 * ws, 0.12], [-0.15 * ws, 0.38 * ls], [-0.08 * ws, 0.66 * ls]
+        ];
+      } else if (shape === 'broad_cleaver' || shape === 'executioner_notched') {
+        bladePts = [
+          [mx * 0.14 * ws, 0.86 * ls], [mx * 0.24 * ws, 0.64 * ls], [mx * 0.22 * ws, -0.32],
+          [mx * -0.12 * ws, -0.32], [mx * -0.12 * ws, 0.68 * ls]
+        ];
+      } else if (shape === 'rapier_needle') {
+        bladePts = [[0, 1.02 * ls], [0.05 * ws, 0.60 * ls], [0.06 * ws, -0.34], [-0.06 * ws, -0.34], [-0.05 * ws, 0.60 * ls]];
+      } else if (shape === 'forked_twinblade') {
+        for (const sx of [-1, 1]) {
+          const prong = makePartMesh(new THREE.ConeGeometry(0.055 * ws, 0.78 * ls, 4), M.blade, `SWORD_FORK_${sx}`);
+          prong.position.set(sx * 0.09 * ws, 0.42 * ls, 0);
+          prong.rotation.z = sx * -0.06;
+          g.add(prong);
+        }
+        bladePts = [[0, 0.28], [0.13 * ws, 0.12], [0.11 * ws, -0.34], [-0.11 * ws, -0.34], [-0.13 * ws, 0.12]];
+      } else if (shape === 'war_mallet') {
+        const mHead = makePartMesh(new THREE.BoxGeometry(0.56 * hs, 0.30 * hs, 0.26 * hs), M.blade, 'SWORD_MALLET_HEAD');
+        mHead.position.set(0, 0.60 * ls, 0);
+        g.add(mHead);
+        bladePts = [[0.06, 0.50 * ls], [0.06, -0.34], [-0.06, -0.34], [-0.06, 0.50 * ls]];
+      }
+
       const blade = makePartMesh(createExtrudedGeo(bladePts, 0.045, 0.015), M.blade, 'SWORD_BLADE');
       g.add(blade);
-      const fuller = makePartMesh(new THREE.BoxGeometry(0.04, 0.96, 0.075), M.energy, 'SWORD_FULLER');
-      fuller.position.set(0, 0.22, 0);
+      const fuller = makePartMesh(new THREE.BoxGeometry(0.04, 0.90 * ls, 0.075), M.energy, 'SWORD_FULLER');
+      fuller.position.set(0, 0.22 * ls, 0);
       g.add(fuller);
-      // Winged crossguard
-      const guardCore = makePartMesh(new THREE.BoxGeometry(0.54, 0.09, 0.11), M.gold, 'SWORD_GUARD');
+
+      // Guard variants
+      if (guardType === 'basket') {
+        const basket = makePartMesh(new THREE.TorusGeometry(0.22 * hs, 0.032, 6, 12, Math.PI), M.gold, 'SWORD_BASKET');
+        basket.position.set(mx * 0.06, -0.46, 0);
+        basket.rotation.z = mx * -Math.PI * 0.5;
+        g.add(basket);
+      } else if (guardType === 'gear_collar') {
+        const gear = makePartMesh(new THREE.TorusGeometry(0.20 * hs, 0.042, 6, 8), M.gold, 'SWORD_GEAR_GUARD');
+        gear.position.set(0, -0.36, 0);
+        g.add(gear);
+      }
+      const guardWidth = guardType === 't_bar' ? 0.44 : 0.54 * hs;
+      const guardCore = makePartMesh(new THREE.BoxGeometry(guardWidth, 0.09, 0.11), M.gold, 'SWORD_GUARD');
       guardCore.position.set(0, -0.36, 0);
       g.add(guardCore);
+      const wingTilt = guardType === 'horned_bronze' ? -0.55 : (guardType === 'crescent' ? -1.35 : -0.95);
       for (const sx of [-1, 1]) {
-        const wing = makePartMesh(new THREE.ConeGeometry(0.075, 0.28, 4), M.gold, `SWORD_WING_${sx}`);
-        wing.position.set(sx * 0.32, -0.28, 0);
-        wing.rotation.z = sx * -0.95;
+        const wing = makePartMesh(new THREE.ConeGeometry(0.075 * hs, 0.28 * hs, 4), M.gold, `SWORD_WING_${sx}`);
+        wing.position.set(sx * 0.32 * hs, guardType === 'horned_bronze' ? -0.22 : -0.28, 0);
+        wing.rotation.z = sx * wingTilt;
         g.add(wing);
       }
       const gem = makePartMesh(new THREE.OctahedronGeometry(0.085, 0), M.gem, 'SWORD_GUARD_GEM');
@@ -1211,37 +1297,82 @@ export function buildItem3DGroup(itemType, profile = null, item = null) {
       const grip = makePartMesh(new THREE.CylinderGeometry(0.042, 0.048, 0.34, 8), M.leather, 'SWORD_GRIP');
       grip.position.set(0, -0.58, 0);
       g.add(grip);
-      const pommel = makePartMesh(new THREE.OctahedronGeometry(0.095, 1), M.gold, 'SWORD_POMMEL');
+      const pommel = makePartMesh(
+        pommelType === 'gear_ring'
+          ? new THREE.TorusGeometry(0.095, 0.028, 6, 10)
+          : pommelType === 'fang'
+            ? new THREE.ConeGeometry(0.08, 0.22, 4)
+            : new THREE.OctahedronGeometry(0.095, 1),
+        M.gold,
+        'SWORD_POMMEL'
+      );
       pommel.position.set(0, -0.78, 0);
+      if (pommelType === 'fang') pommel.rotation.z = Math.PI;
       g.add(pommel);
       break;
     }
 
     case 'Dagger': {
-      // Wicked curved kris/assassin dirk with glowing serrated spine & knuckle-bow guard
-      const daggerPts = [[0.08, 0.78], [0.16, 0.42], [0.14, 0.08], [0.10, -0.18], [-0.11, -0.18], [-0.07, 0.14], [-0.01, 0.48]];
+      let daggerPts = [[0.08 * mx * ws, 0.78 * ls], [0.16 * mx * ws, 0.42 * ls], [0.14 * mx * ws, 0.08], [0.10 * ws, -0.18], [-0.11 * ws, -0.18], [-0.07 * mx * ws, 0.14], [-0.01 * mx * ws, 0.48 * ls]];
+      if (shape === 'stiletto') {
+        daggerPts = [[0, 0.86 * ls], [0.07 * ws, 0.30], [0.08 * ws, -0.18], [-0.08 * ws, -0.18], [-0.07 * ws, 0.30]];
+      } else if (shape === 'sai_trident') {
+        for (const sx of [-1, 1]) {
+          const tine = makePartMesh(new THREE.ConeGeometry(0.038, 0.38 * hs, 4), M.gold, `DAGGER_TINE_${sx}`);
+          tine.position.set(sx * 0.16 * hs, 0.05, 0);
+          tine.rotation.z = sx * -0.25;
+          g.add(tine);
+        }
+      } else if (shape === 'punch_katar') {
+        const kBarL = makePartMesh(new THREE.BoxGeometry(0.05, 0.44, 0.06), M.gold, 'DAGGER_KATAR_L');
+        kBarL.position.set(-0.18 * ws, -0.40, 0);
+        g.add(kBarL);
+        const kBarR = makePartMesh(new THREE.BoxGeometry(0.05, 0.44, 0.06), M.gold, 'DAGGER_KATAR_R');
+        kBarR.position.set(0.18 * ws, -0.40, 0);
+        g.add(kBarR);
+      } else if (shape === 'anchor_fluke' || shape === 'chain_hook') {
+        for (const sx of [-1, 1]) {
+          const fluke = makePartMesh(new THREE.ConeGeometry(0.055, 0.26 * hs, 4), M.blade, `DAGGER_FLUKE_${sx}`);
+          fluke.position.set(sx * 0.16 * hs, 0.48 * ls, 0);
+          fluke.rotation.z = sx * 2.25;
+          g.add(fluke);
+        }
+      } else if (shape === 'key_bit_dirk') {
+        const bit = makePartMesh(new THREE.BoxGeometry(0.22 * hs, 0.18, 0.05), M.gold, 'DAGGER_KEY_BIT');
+        bit.position.set(mx * 0.14 * hs, 0.56 * ls, 0);
+        g.add(bit);
+      }
       const blade = makePartMesh(createExtrudedGeo(daggerPts, 0.04, 0.012), M.blade, 'DAGGER_BLADE');
       g.add(blade);
-      const vein = makePartMesh(new THREE.BoxGeometry(0.045, 0.70, 0.065), M.energy, 'DAGGER_VEIN');
-      vein.position.set(0.04, 0.25, 0);
-      vein.rotation.z = -0.1;
+      const vein = makePartMesh(new THREE.BoxGeometry(0.045, 0.70 * ls, 0.065), M.energy, 'DAGGER_VEIN');
+      vein.position.set(0.04 * mx, 0.25 * ls, 0);
+      vein.rotation.z = -0.1 * mx;
       g.add(vein);
-      const guard = makePartMesh(new THREE.TorusGeometry(0.18, 0.036, 6, 12, Math.PI), M.gold, 'DAGGER_GUARD');
+      const guard = makePartMesh(
+        guardType === 'needle_bar'
+          ? new THREE.BoxGeometry(0.42 * hs, 0.06, 0.08)
+          : new THREE.TorusGeometry(0.18 * hs, 0.036, 6, 12, Math.PI),
+        M.gold,
+        'DAGGER_GUARD'
+      );
       guard.position.set(0, -0.18, 0);
-      guard.rotation.z = Math.PI;
+      if (guardType !== 'needle_bar') guard.rotation.z = Math.PI;
       g.add(guard);
       const grip = makePartMesh(new THREE.CylinderGeometry(0.045, 0.052, 0.36, 8), M.leather, 'DAGGER_GRIP');
       grip.position.set(0, -0.42, 0);
       g.add(grip);
-      const pommel = makePartMesh(new THREE.OctahedronGeometry(0.09, 0), M.gem, 'DAGGER_POMMEL');
+      const pommel = makePartMesh(
+        pommelType === 'ring_loop' ? new THREE.TorusGeometry(0.09, 0.025, 6, 12) : new THREE.OctahedronGeometry(0.09, 0),
+        M.gem,
+        'DAGGER_POMMEL'
+      );
       pommel.position.set(0, -0.64, 0);
       g.add(pommel);
       break;
     }
 
     case 'Wand': {
-      // Arcane runed wand with floating crystal orb caged in golden spiral prongs
-      const shaft = makePartMesh(createUpwardLatheGeo([[0, 0.055], [0.4, 0.042], [1, 0.030]], 1.05, 8), M.wood, 'WAND_SHAFT');
+      const shaft = makePartMesh(createUpwardLatheGeo([[0, 0.055], [0.4, 0.042], [1, 0.030]], 1.05 * ls, 8), M.wood, 'WAND_SHAFT');
       shaft.position.set(0, -0.68, 0);
       g.add(shaft);
       for (let i = 0; i < 3; i++) {
@@ -1250,18 +1381,47 @@ export function buildItem3DGroup(itemType, profile = null, item = null) {
         ring.position.set(0, -0.45 + i * 0.34, 0);
         g.add(ring);
       }
-      const orb = makePartMesh(new THREE.OctahedronGeometry(0.18, 1), M.energy, 'WAND_ORB');
-      orb.position.set(0, 0.56, 0);
+      if (shape === 'sugar_swirl_cane') {
+        const hook = makePartMesh(new THREE.TorusGeometry(0.18 * hs, 0.05, 8, 14, Math.PI * 1.25), M.energy, 'WAND_CANE_HOOK');
+        hook.position.set(mx * 0.14, 0.48 * ls, 0);
+        hook.rotation.z = mx < 0 ? Math.PI : 0;
+        g.add(hook);
+      } else if (shape === 'winged_scepter') {
+        for (const sx of [-1, 1]) {
+          const wing = makePartMesh(new THREE.ConeGeometry(0.09 * hs, 0.42 * hs, 4), M.gold, `WAND_WING_${sx}`);
+          wing.position.set(sx * 0.24 * hs, 0.52 * ls, 0);
+          wing.rotation.z = sx * -1.05;
+          g.add(wing);
+        }
+      } else if (shape === 'chronomancer_astrolabe') {
+        const ast = makePartMesh(new THREE.TorusGeometry(0.30 * hs, 0.025, 6, 16), M.gold, 'WAND_ASTROLABE');
+        ast.position.set(0, 0.56 * ls, 0);
+        ast.rotation.y = 0.7;
+        g.add(ast);
+      } else if (shape === 'horned_totem') {
+        for (const sx of [-1, 1]) {
+          const horn = makePartMesh(new THREE.ConeGeometry(0.06, 0.38 * hs, 5), M.gold, `WAND_HORN_${sx}`);
+          horn.position.set(sx * 0.16 * hs, 0.66 * ls, 0);
+          horn.rotation.z = sx * -0.42;
+          g.add(horn);
+        }
+      }
+      const orb = makePartMesh(
+        shape === 'skull_effigy' ? new THREE.SphereGeometry(0.18 * hs, 8, 7) : new THREE.OctahedronGeometry(0.18 * hs, 1),
+        M.energy,
+        'WAND_ORB'
+      );
+      orb.position.set(0, 0.56 * ls, 0);
       g.add(orb);
-      const halo = makePartMesh(new THREE.TorusGeometry(0.27, 0.025, 6, 16), M.gold, 'WAND_HALO');
-      halo.position.set(0, 0.56, 0);
+      const halo = makePartMesh(new THREE.TorusGeometry(0.27 * hs, 0.025, 6, 16), M.gold, 'WAND_HALO');
+      halo.position.set(0, 0.56 * ls, 0);
       halo.rotation.x = 0.45;
       halo.rotation.y = 0.35;
       g.add(halo);
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2;
-        const prong = makePartMesh(new THREE.ConeGeometry(0.032, 0.32, 4), M.gold, `WAND_PRONG_${i}`);
-        prong.position.set(Math.cos(a) * 0.14, 0.44, Math.sin(a) * 0.14);
+        const prong = makePartMesh(new THREE.ConeGeometry(0.032, 0.32 * hs, 4), M.gold, `WAND_PRONG_${i}`);
+        prong.position.set(Math.cos(a) * 0.14, 0.44 * ls, Math.sin(a) * 0.14);
         prong.rotation.z = -Math.cos(a) * 0.45;
         prong.rotation.x = Math.sin(a) * 0.45;
         g.add(prong);
@@ -1270,51 +1430,68 @@ export function buildItem3DGroup(itemType, profile = null, item = null) {
     }
 
     case 'Crossbow': {
-      // Heavy siege arbalest with recurve steel prod, stock, bowstring & loaded glowing quarrel
-      const stock = makePartMesh(new THREE.BoxGeometry(0.13, 1.05, 0.14), M.wood, 'XBOW_STOCK');
+      const stock = makePartMesh(new THREE.BoxGeometry(0.13 * ws, 1.05 * ls, 0.14), M.wood, 'XBOW_STOCK');
       stock.position.set(0, -0.05, 0);
       g.add(stock);
-      for (const sx of [-1, 1]) {
-        const limb = makePartMesh(new THREE.BoxGeometry(0.56, 0.085, 0.075), M.blade, `XBOW_LIMB_${sx}`);
-        limb.position.set(sx * 0.30, 0.28, 0.02);
-        limb.rotation.z = sx * -0.28;
-        g.add(limb);
-        const cap = makePartMesh(new THREE.OctahedronGeometry(0.065, 0), M.gold, `XBOW_CAP_${sx}`);
-        cap.position.set(sx * 0.56, 0.20, 0.02);
-        g.add(cap);
-        const str = makePartMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.58, 5), M.steel, `XBOW_STRING_${sx}`);
-        str.position.set(sx * 0.28, 0.06, 0.06);
-        str.rotation.z = sx * 1.12;
-        g.add(str);
+      const limbSpan = shape === 'hand_pistol_bow' ? 0.38 : (shape === 'crescent_batwing' || shape === 'dragon_wing' ? 0.66 * ws : 0.56 * ws);
+      const prodCount = shape === 'double_prod_arbalest' ? 2 : 1;
+      for (let p = 0; p < prodCount; p++) {
+        const py = 0.28 * ls - p * 0.22;
+        for (const sx of [-1, 1]) {
+          const limb = makePartMesh(new THREE.BoxGeometry(limbSpan, 0.085, 0.075), M.blade, `XBOW_LIMB_${p}_${sx}`);
+          limb.position.set(sx * limbSpan * 0.54, py, 0.02);
+          limb.rotation.z = sx * (shape === 'crescent_batwing' ? -0.45 : -0.28);
+          g.add(limb);
+          if (p === 0) {
+            const cap = makePartMesh(new THREE.OctahedronGeometry(0.065, 0), M.gold, `XBOW_CAP_${sx}`);
+            cap.position.set(sx * limbSpan * 0.98, py - 0.08, 0.02);
+            g.add(cap);
+            const str = makePartMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.58, 5), M.steel, `XBOW_STRING_${sx}`);
+            str.position.set(sx * limbSpan * 0.48, 0.06, 0.06);
+            str.rotation.z = sx * 1.12;
+            g.add(str);
+          }
+        }
       }
-      // Loaded glowing bolt
-      const boltShaft = makePartMesh(new THREE.CylinderGeometry(0.024, 0.024, 0.72, 6), M.energy, 'XBOW_BOLT');
-      boltShaft.position.set(0, 0.32, 0.09);
+      const boltShaft = makePartMesh(new THREE.CylinderGeometry(0.024, 0.024, 0.72 * ls, 6), M.energy, 'XBOW_BOLT');
+      boltShaft.position.set(0, 0.32 * ls, 0.09);
       g.add(boltShaft);
-      const boltHead = makePartMesh(new THREE.ConeGeometry(0.075, 0.22, 4), M.gem, 'XBOW_BOLT_HEAD');
-      boltHead.position.set(0, 0.72, 0.09);
+      const boltHead = makePartMesh(new THREE.ConeGeometry(0.075 * hs, 0.22, 4), M.gem, 'XBOW_BOLT_HEAD');
+      boltHead.position.set(0, 0.72 * ls, 0.09);
       g.add(boltHead);
-      const stirrup = makePartMesh(new THREE.TorusGeometry(0.13, 0.022, 6, 12), M.gold, 'XBOW_STIRRUP');
-      stirrup.position.set(0, 0.50, 0);
+      const stirrup = makePartMesh(new THREE.TorusGeometry(shape === 'ring_stirrup_siege' ? 0.20 : 0.13, 0.022, 6, 12), M.gold, 'XBOW_STIRRUP');
+      stirrup.position.set(0, 0.50 * ls, 0);
       g.add(stirrup);
       break;
     }
 
     case 'Javelin': {
-      // Aerodynamic winged war-javelin with barbed energy head & counterweight fins
-      const shaft = makePartMesh(new THREE.CylinderGeometry(0.032, 0.038, 1.32, 8), M.wood, 'JAV_SHAFT');
+      const shaft = makePartMesh(new THREE.CylinderGeometry(0.032, 0.038, 1.32 * ls, 8), M.wood, 'JAV_SHAFT');
       shaft.position.set(0, -0.10, 0);
       g.add(shaft);
-      const head = makePartMesh(new THREE.ConeGeometry(0.11, 0.48, 4), M.blade, 'JAV_HEAD');
-      head.position.set(0, 0.68, 0);
+      if (shape === 'lunar_crescent') {
+        const moon = makePartMesh(new THREE.TorusGeometry(0.24 * hs, 0.045, 6, 14, Math.PI * 1.25), M.blade, 'JAV_LUNAR');
+        moon.position.set(0, 0.66 * ls, 0);
+        moon.rotation.z = -0.35;
+        g.add(moon);
+      } else if (shape === 'lightning_fork' || shape === 'double_prong') {
+        for (const sx of [-1, 1]) {
+          const prong = makePartMesh(new THREE.ConeGeometry(0.06 * hs, 0.46 * ls, 4), M.energy, `JAV_PRONG_${sx}`);
+          prong.position.set(sx * 0.14 * hs, 0.66 * ls, 0);
+          prong.rotation.z = sx * -0.12;
+          g.add(prong);
+        }
+      }
+      const head = makePartMesh(new THREE.ConeGeometry(0.11 * hs, 0.48 * ls, 4), M.blade, 'JAV_HEAD');
+      head.position.set(0, 0.68 * ls, 0);
       g.add(head);
       for (const sx of [-1, 1]) {
-        const barb = makePartMesh(new THREE.ConeGeometry(0.055, 0.26, 4), M.energy, `JAV_BARB_${sx}`);
-        barb.position.set(sx * 0.11, 0.42, 0);
+        const barb = makePartMesh(new THREE.ConeGeometry(0.055 * hs, 0.26 * hs, 4), M.energy, `JAV_BARB_${sx}`);
+        barb.position.set(sx * 0.11 * hs, 0.42 * ls, 0);
         barb.rotation.z = sx * 2.55;
         g.add(barb);
-        const fin = makePartMesh(new THREE.BoxGeometry(0.16, 0.24, 0.02), M.gold, `JAV_FIN_${sx}`);
-        fin.position.set(sx * 0.09, -0.60, 0);
+        const fin = makePartMesh(new THREE.BoxGeometry(0.16 * hs, 0.24, 0.02), M.gold, `JAV_FIN_${sx}`);
+        fin.position.set(sx * 0.09, -0.60 * ls, 0);
         fin.rotation.z = sx * -0.3;
         g.add(fin);
       }
@@ -1325,17 +1502,42 @@ export function buildItem3DGroup(itemType, profile = null, item = null) {
     }
 
     case 'Staff': {
-      // Grand archmage battle-staff with crescent moon finial, floating crystal core & runes
-      const pole = makePartMesh(new THREE.CylinderGeometry(0.040, 0.048, 1.36, 8), M.wood, 'STAFF_POLE');
+      const pole = makePartMesh(new THREE.CylinderGeometry(0.040, 0.048, 1.36 * ls, 8), M.wood, 'STAFF_POLE');
       pole.position.set(0, -0.14, 0);
       g.add(pole);
-      const crescent = makePartMesh(new THREE.TorusGeometry(0.26, 0.042, 6, 16, Math.PI * 1.45), M.gold, 'STAFF_CRESCENT');
-      crescent.position.set(0, 0.56, 0);
+      if (shape === 'scythe_halberd_staff') {
+        const scythePts = [[0, 0.72 * ls], [0.44 * hs, 0.52 * ls], [0.56 * hs, 0.28 * ls], [0.22 * hs, 0.44 * ls], [-0.08, 0.56 * ls]];
+        const scythe = makePartMesh(createExtrudedGeo(scythePts, 0.04, 0.012), M.blade, 'STAFF_SCYTHE');
+        scythe.scale.x = mx;
+        g.add(scythe);
+      } else if (shape === 'stag_antler_staff' || shape === 'druid_crook') {
+        for (const sx of [-1, 1]) {
+          const antler = makePartMesh(new THREE.ConeGeometry(0.05, 0.42 * hs, 4), M.gold, `STAFF_ANTLER_${sx}`);
+          antler.position.set(sx * 0.20 * hs, 0.64 * ls, 0);
+          antler.rotation.z = sx * -0.58;
+          g.add(antler);
+        }
+      } else if (shape === 'winged_seraph_staff') {
+        for (const sx of [-1, 1]) {
+          const wing = makePartMesh(new THREE.ConeGeometry(0.11 * hs, 0.46 * hs, 4), M.gold, `STAFF_WING_${sx}`);
+          wing.position.set(sx * 0.28 * hs, 0.52 * ls, 0);
+          wing.rotation.z = sx * -1.1;
+          g.add(wing);
+        }
+      }
+      const crescent = makePartMesh(
+        shape === 'astral_armillary' || shape === 'clockwork_pendulum'
+          ? new THREE.TorusGeometry(0.28 * hs, 0.036, 6, 18)
+          : new THREE.TorusGeometry(0.26 * hs, 0.042, 6, 16, Math.PI * 1.45),
+        M.gold,
+        'STAFF_CRESCENT'
+      );
+      crescent.position.set(0, 0.56 * ls, 0);
       crescent.rotation.z = -0.7;
       g.add(crescent);
-      const crystal = makePartMesh(new THREE.OctahedronGeometry(0.17, 0), M.energy, 'STAFF_CRYSTAL');
+      const crystal = makePartMesh(new THREE.OctahedronGeometry(0.17 * hs, 0), M.energy, 'STAFF_CRYSTAL');
       crystal.scale.set(0.85, 1.35, 0.85);
-      crystal.position.set(0, 0.58, 0);
+      crystal.position.set(0, 0.58 * ls, 0);
       g.add(crystal);
       const collar = makePartMesh(new THREE.TorusGeometry(0.11, 0.028, 6, 12), M.gold, 'STAFF_COLLAR');
       collar.rotation.x = Math.PI * 0.5;
@@ -1343,25 +1545,41 @@ export function buildItem3DGroup(itemType, profile = null, item = null) {
       g.add(collar);
       const buttCap = makePartMesh(new THREE.ConeGeometry(0.065, 0.22, 6), M.gold, 'STAFF_BUTT');
       buttCap.rotation.z = Math.PI;
-      buttCap.position.set(0, -0.84, 0);
+      buttCap.position.set(0, -0.84 * ls, 0);
       g.add(buttCap);
       break;
     }
 
     case 'Spear': {
-      // Sovereign halberd/partisan spear with wide leaf blade, cross-lugs & armored haft
-      const haft = makePartMesh(new THREE.CylinderGeometry(0.038, 0.044, 1.24, 8), M.steel, 'SPEAR_HAFT');
+      const haft = makePartMesh(new THREE.CylinderGeometry(0.038, 0.044, 1.24 * ls, 8), M.steel, 'SPEAR_HAFT');
       haft.position.set(0, -0.22, 0);
       g.add(haft);
-      const leafPts = [[0, 0.92], [0.15, 0.62], [0.17, 0.42], [0.08, 0.22], [-0.08, 0.22], [-0.17, 0.42], [-0.15, 0.62]];
+      let leafPts = [[0, 0.92 * ls], [0.15 * hs, 0.62 * ls], [0.17 * hs, 0.42 * ls], [0.08 * hs, 0.22], [-0.08 * hs, 0.22], [-0.17 * hs, 0.42 * ls], [-0.15 * hs, 0.62 * ls]];
+      if (shape === 'axe_halberd') {
+        leafPts = [[0, 0.94 * ls], [0.34 * hs * mx, 0.64 * ls], [0.28 * hs * mx, 0.34 * ls], [0.07, 0.24], [-0.08, 0.24], [-0.10, 0.64 * ls]];
+      } else if (shape === 'crescent_moon_glaive') {
+        const cres = makePartMesh(new THREE.TorusGeometry(0.24 * hs, 0.048, 6, 14, Math.PI * 1.15), M.blade, 'SPEAR_MOON_GLAIVE');
+        cres.position.set(mx * 0.14, 0.58 * ls, 0);
+        cres.rotation.z = mx * -0.95;
+        g.add(cres);
+      } else if (shape === 'trident_fork') {
+        for (const sx of [-1, 1]) {
+          const fork = makePartMesh(new THREE.ConeGeometry(0.055 * hs, 0.48 * ls, 4), M.blade, `SPEAR_TRIDENT_${sx}`);
+          fork.position.set(sx * 0.18 * hs, 0.58 * ls, 0);
+          fork.rotation.z = sx * -0.15;
+          g.add(fork);
+        }
+      } else if (shape === 'monolith_slab') {
+        leafPts = [[0, 0.90 * ls], [0.24 * ws, 0.68 * ls], [0.22 * ws, 0.20], [-0.22 * ws, 0.20], [-0.24 * ws, 0.68 * ls]];
+      }
       const blade = makePartMesh(createExtrudedGeo(leafPts, 0.045, 0.015), M.blade, 'SPEAR_BLADE');
       g.add(blade);
-      const ridge = makePartMesh(new THREE.BoxGeometry(0.04, 0.58, 0.08), M.energy, 'SPEAR_RIDGE');
-      ridge.position.set(0, 0.52, 0);
+      const ridge = makePartMesh(new THREE.BoxGeometry(0.04, 0.58 * ls, 0.08), M.energy, 'SPEAR_RIDGE');
+      ridge.position.set(0, 0.52 * ls, 0);
       g.add(ridge);
       for (const sx of [-1, 1]) {
-        const lug = makePartMesh(new THREE.ConeGeometry(0.065, 0.28, 4), M.gold, `SPEAR_LUG_${sx}`);
-        lug.position.set(sx * 0.18, 0.26, 0);
+        const lug = makePartMesh(new THREE.ConeGeometry(0.065 * hs, 0.28 * hs, 4), M.gold, `SPEAR_LUG_${sx}`);
+        lug.position.set(sx * 0.18 * hs, 0.26, 0);
         lug.rotation.z = sx * -1.15;
         g.add(lug);
       }
@@ -1372,22 +1590,61 @@ export function buildItem3DGroup(itemType, profile = null, item = null) {
     }
 
     case 'Shield': {
-      // Heater / kite tower shield with sculpted rim, central boss gem & radiant emblem
-      const shieldPts = [[0, -0.72], [0.34, -0.44], [0.50, -0.05], [0.50, 0.56], [0, 0.68], [-0.50, 0.56], [-0.50, -0.05], [-0.34, -0.44]];
-      const body = makePartMesh(createExtrudedGeo(shieldPts, 0.08, 0.025), M.blade, 'SHIELD_BODY');
-      body.position.set(0, 0, -0.04);
-      g.add(body);
-      const rim = makePartMesh(new THREE.TorusGeometry(0.46, 0.048, 6, 16), M.gold, 'SHIELD_RIM');
-      rim.scale.set(1.05, 1.25, 0.6);
+      let shieldPts = [[0, -0.72 * ls], [0.34 * ws, -0.44 * ls], [0.50 * ws, -0.05], [0.50 * ws, 0.56 * ls], [0, 0.68 * ls], [-0.50 * ws, 0.56 * ls], [-0.50 * ws, -0.05], [-0.34 * ws, -0.44 * ls]];
+      if (shape === 'round_targe' || shape === 'spiked_buckler' || shape === 'peel_oval') {
+        const disk = makePartMesh(new THREE.CylinderGeometry(0.52 * ws, 0.52 * ws, 0.09, 18), M.blade, 'SHIELD_ROUND_BODY');
+        disk.rotation.x = Math.PI * 0.5;
+        disk.scale.set(1, 1, shape === 'peel_oval' ? 1.24 : 1.0);
+        g.add(disk);
+        if (shape === 'spiked_buckler') {
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const spk = makePartMesh(new THREE.ConeGeometry(0.055, 0.20, 4), M.gold, `SHIELD_SPIKE_${i}`);
+            spk.position.set(Math.cos(a) * 0.56 * ws, Math.sin(a) * 0.56 * ws, 0);
+            spk.rotation.z = a - Math.PI * 0.5;
+            g.add(spk);
+          }
+        }
+      } else {
+        if (shape === 'pavise_tower' || shape === 'portcullis_gate' || shape === 'coffin_bastion') {
+          shieldPts = [
+            [0, -0.78 * ls], [0.42 * ws, -0.70 * ls], [0.48 * ws, 0.58 * ls],
+            [0.28 * ws, 0.72 * ls], [-0.28 * ws, 0.72 * ls], [-0.48 * ws, 0.58 * ls], [-0.42 * ws, -0.70 * ls]
+          ];
+        } else if (shape === 'hex_carapace') {
+          shieldPts = [
+            [0, -0.74 * ls], [0.50 * ws, -0.34 * ls], [0.50 * ws, 0.36 * ls],
+            [0, 0.72 * ls], [-0.50 * ws, 0.36 * ls], [-0.50 * ws, -0.34 * ls]
+          ];
+        } else if (shape === 'butterfly_aegis') {
+          shieldPts = [
+            [0, -0.58 * ls], [0.54 * ws, -0.44 * ls], [0.36 * ws, 0.02], [0.60 * ws, 0.56 * ls],
+            [0, 0.42 * ls], [-0.60 * ws, 0.56 * ls], [-0.36 * ws, 0.02], [-0.54 * ws, -0.44 * ls]
+          ];
+        }
+        const body = makePartMesh(createExtrudedGeo(shieldPts, 0.08, 0.025), M.blade, 'SHIELD_BODY');
+        body.position.set(0, 0, -0.04);
+        g.add(body);
+      }
+      if (shape === 'horned_bulwark') {
+        for (const sx of [-1, 1]) {
+          const horn = makePartMesh(new THREE.ConeGeometry(0.08, 0.36, 5), M.gold, `SHIELD_HORN_${sx}`);
+          horn.position.set(sx * 0.48 * ws, 0.60 * ls, 0.02);
+          horn.rotation.z = sx * -0.42;
+          g.add(horn);
+        }
+      }
+      const rim = makePartMesh(new THREE.TorusGeometry(0.46 * ws, 0.048, 6, 16), M.gold, 'SHIELD_RIM');
+      rim.scale.set(1.05, 1.18 * ls, 0.6);
       rim.position.set(0, 0.02, 0.04);
       g.add(rim);
-      const crossV = makePartMesh(new THREE.BoxGeometry(0.12, 1.04, 0.06), M.gold, 'SHIELD_CROSS_V');
+      const crossV = makePartMesh(new THREE.BoxGeometry(0.12, 1.04 * ls, 0.06), M.gold, 'SHIELD_CROSS_V');
       crossV.position.set(0, 0.02, 0.06);
       g.add(crossV);
-      const crossH = makePartMesh(new THREE.BoxGeometry(0.76, 0.12, 0.06), M.gold, 'SHIELD_CROSS_H');
+      const crossH = makePartMesh(new THREE.BoxGeometry(0.76 * ws, 0.12, 0.06), M.gold, 'SHIELD_CROSS_H');
       crossH.position.set(0, 0.16, 0.06);
       g.add(crossH);
-      const boss = makePartMesh(new THREE.OctahedronGeometry(0.19, 1), M.energy, 'SHIELD_BOSS');
+      const boss = makePartMesh(new THREE.OctahedronGeometry(0.19 * hs, 1), M.energy, 'SHIELD_BOSS');
       boss.position.set(0, 0.16, 0.12);
       g.add(boss);
       break;
@@ -1395,30 +1652,108 @@ export function buildItem3DGroup(itemType, profile = null, item = null) {
 
     case 'Charm':
     default: {
-      // Diablo 2 Grand Relic / Amulet: ornate medallion + orbiting rune ring + levitating prism core
-      const outer = makePartMesh(new THREE.TorusGeometry(0.42, 0.055, 8, 20), M.gold, 'CHARM_OUTER');
-      g.add(outer);
-      const inner = makePartMesh(new THREE.TorusGeometry(0.28, 0.032, 6, 16), M.blade, 'CHARM_INNER');
-      inner.rotation.y = 0.4;
-      g.add(inner);
-      const core = makePartMesh(new THREE.OctahedronGeometry(0.24, 0), M.energy, 'CHARM_CORE');
-      core.scale.set(0.95, 1.32, 0.95);
-      g.add(core);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const spike = makePartMesh(new THREE.ConeGeometry(0.055, 0.22, 4), M.gold, `CHARM_SPIKE_${i}`);
-        spike.position.set(Math.cos(a) * 0.50, Math.sin(a) * 0.50, 0);
-        spike.rotation.z = a - Math.PI * 0.5;
-        g.add(spike);
+      if (shape === 'hourglass') {
+        const topCone = makePartMesh(new THREE.ConeGeometry(0.32 * ws, 0.42 * ls, 8), M.gold, 'CHARM_HG_TOP');
+        topCone.position.set(0, 0.24 * ls, 0);
+        topCone.rotation.z = Math.PI;
+        g.add(topCone);
+        const botCone = makePartMesh(new THREE.ConeGeometry(0.32 * ws, 0.42 * ls, 8), M.gold, 'CHARM_HG_BOT');
+        botCone.position.set(0, -0.24 * ls, 0);
+        g.add(botCone);
+        const core = makePartMesh(new THREE.OctahedronGeometry(0.18 * hs, 0), M.energy, 'CHARM_CORE');
+        g.add(core);
+      } else if (shape === 'ward_key') {
+        const bow = makePartMesh(new THREE.TorusGeometry(0.24 * hs, 0.055, 8, 16), M.gold, 'CHARM_KEY_BOW');
+        bow.position.set(0, 0.34 * ls, 0);
+        g.add(bow);
+        const stem = makePartMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.78 * ls, 8), M.blade, 'CHARM_KEY_STEM');
+        stem.position.set(0, -0.18 * ls, 0);
+        g.add(stem);
+        const bit = makePartMesh(new THREE.BoxGeometry(0.24 * ws, 0.18, 0.06), M.energy, 'CHARM_KEY_BIT');
+        bit.position.set(mx * 0.14, -0.44 * ls, 0);
+        g.add(bit);
+      } else if (shape === 'scroll_tome' || shape === 'dual_scales') {
+        const book = makePartMesh(new THREE.BoxGeometry(0.68 * ws, 0.84 * ls, 0.16), M.blade, 'CHARM_TOME_BODY');
+        g.add(book);
+        const clasp = makePartMesh(new THREE.OctahedronGeometry(0.16 * hs, 0), M.energy, 'CHARM_TOME_CLASP');
+        clasp.position.set(0, 0, 0.10);
+        g.add(clasp);
+      } else if (shape === 'crown_charm') {
+        const band = makePartMesh(new THREE.CylinderGeometry(0.38 * ws, 0.34 * ws, 0.22, 12), M.gold, 'CHARM_CROWN_BAND');
+        band.position.set(0, -0.18, 0);
+        g.add(band);
+        for (let i = 0; i < 5; i++) {
+          const sp = makePartMesh(new THREE.ConeGeometry(0.075, 0.38 * ls, 4), M.energy, `CHARM_CROWN_SP_${i}`);
+          sp.position.set((i - 2) * 0.16 * ws, 0.12 * ls, 0);
+          g.add(sp);
+        }
+      } else if (shape === 'winged_scarab' || shape === 'butterfly_brooch') {
+        const body = makePartMesh(new THREE.OctahedronGeometry(0.24 * hs, 1), M.energy, 'CHARM_WINGED_CORE');
+        body.scale.set(0.85, 1.35, 0.85);
+        g.add(body);
+        for (const sx of [-1, 1]) {
+          const wing = makePartMesh(new THREE.ConeGeometry(0.22 * hs, 0.56 * ws, 4), M.gold, `CHARM_WING_${sx}`);
+          wing.position.set(sx * 0.34 * ws, 0.08, 0);
+          wing.rotation.z = sx * -1.2;
+          g.add(wing);
+        }
+      } else if (shape === 'bell_chime' || shape === 'chalice_goblet') {
+        const cup = makePartMesh(new THREE.ConeGeometry(0.36 * ws, 0.58 * ls, 10), M.gold, 'CHARM_BELL_CUP');
+        if (shape === 'chalice_goblet') cup.rotation.z = Math.PI;
+        cup.position.set(0, 0.08, 0);
+        g.add(cup);
+        const clapper = makePartMesh(new THREE.OctahedronGeometry(0.14 * hs, 0), M.energy, 'CHARM_CLAPPER');
+        clapper.position.set(0, shape === 'chalice_goblet' ? -0.34 : -0.26, 0);
+        g.add(clapper);
+      } else {
+        const outer = makePartMesh(new THREE.TorusGeometry(0.42 * ws, 0.055, 8, 20), M.gold, 'CHARM_OUTER');
+        g.add(outer);
+        const inner = makePartMesh(new THREE.TorusGeometry(0.28 * ws, 0.032, 6, 16), M.blade, 'CHARM_INNER');
+        inner.rotation.y = 0.4;
+        g.add(inner);
+        const core = makePartMesh(new THREE.OctahedronGeometry(0.24 * hs, 0), M.energy, 'CHARM_CORE');
+        core.scale.set(0.95, 1.32 * ls, 0.95);
+        g.add(core);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const spike = makePartMesh(new THREE.ConeGeometry(0.055, 0.22, 4), M.gold, `CHARM_SPIKE_${i}`);
+          spike.position.set(Math.cos(a) * 0.50 * ws, Math.sin(a) * 0.50 * ls, 0);
+          spike.rotation.z = a - Math.PI * 0.5;
+          g.add(spike);
+        }
       }
       const bail = makePartMesh(new THREE.TorusGeometry(0.12, 0.028, 6, 12), M.gold, 'CHARM_BAIL');
-      bail.position.set(0, 0.56, 0);
+      bail.position.set(0, 0.56 * ls, 0);
       g.add(bail);
       break;
     }
   }
 
-  // ── THEMATIC SILHOUETTE ACCENTS BY ITEM NAME, ELEMENT, AFFIXES & SPECIAL SPELL ──
+  // ── RECIPE APPENDAGE / MOTIF / AURA SYNC + THEMATIC SILHOUETTE ACCENTS ──
+  if (recipe && item) {
+    if (spec.appendageStyle === 'side_wings' || motifType === 'twin_wings') {
+      for (const sx of [-1, 1]) {
+        const aw = makePartMesh(new THREE.ConeGeometry(0.06, 0.30, 4), M.gold, `RECIPE_WING_${sx}`);
+        aw.position.set(sx * 0.34, 0.14, -0.02);
+        aw.rotation.z = sx * -1.1;
+        g.add(aw);
+      }
+    } else if (spec.appendageStyle === 'dangling_chain' || motifType === 'chain_tassel' || motifType === 'hanging_chain') {
+      for (let i = 0; i < 3; i++) {
+        const link = makePartMesh(new THREE.TorusGeometry(0.05, 0.015, 5, 10), M.gold, `RECIPE_CHAIN_${i}`);
+        link.position.set(mx * 0.12, -0.44 - i * 0.08, 0.02);
+        link.rotation.y = (i % 2) * 0.7;
+        g.add(link);
+      }
+    }
+    if (recipe.auraStyle && recipe.auraStyle !== 'none' && recipe.auraIntensity > 0.1) {
+      const auraRing = makePartMesh(new THREE.TorusGeometry(0.58, 0.020, 6, 20), M.gem, 'RECIPE_AURA_RING');
+      auraRing.rotation.x = 0.85;
+      auraRing.rotation.y = 0.3;
+      g.add(auraRing);
+    }
+  }
+
   if (item) {
     const nLow = String(item.name || '').toLowerCase();
     const elem = String(item.element || 'physical').toLowerCase();

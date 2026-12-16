@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0-kizuna-item-system-trace",
+  "audit_mode": "READ_ONLY_TECHNICAL_INVESTIGATION",
+  "generated_at": "2026-12-16T05:12:00Z",
+  "database_source": {
+    "file": "/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+    "protected_immutable": true,
+    "catalog_item_count": 233,
+    "base_types_count": 9,
+    "base_types": ["Sword", "Dagger", "Spear", "Crossbow", "Javelin", "Wand", "Staff", "Shield", "Charm"],
+    "affix_pool_count": 59,
+    "sets_count": 13,
+    "rarities": ["Magic", "Rare", "Unique", "Set", "Mythic"]
+  },
+  "equipment_slot_schema": {
+    "current_schema": "v3 (1 Neck + 2 Arms)",
+    "economy_slots": {
+      "neck": "1 Charm (item.type === 'Charm' || item.slot === 'neck')",
+      "leftArm": "Left Hand Weapon or Shield",
+      "rightArm": "Right Hand Weapon or Shield"
+    },
+    "player_mirror_slots": {
+      "file": "/src/game/loot_economy.mjs:applyLoadoutToPlayer() (L343-347)",
+      "mapping": "economy.equipped.{leftArm, rightArm, neck} -> player.equipment.{leftHand, rightHand, neck}"
+    },
+    "dual_wield_rules": {
+      "two_weapons": "Adds 30%-35% of offhand weapon base damage; averages baseFrames * 0.45 (min 14)",
+      "two_shields": "Falls back to shield-bash base {dmgMin:5, dmgMax:8, baseFrames:26}; aggregates all traits from both shields",
+      "three_piece_sets": "Requires Neck Charm + Left Arm + Right Arm all belonging to the same set"
+    },
+    "legacy_v2_migration": "save_codex.mjs:migrateEquippedSchema() converts weapon->leftArm, shield->rightArm, charms[0]->neck, overflow charms->backpack/recoveryInventory"
+  },
+  "item_generation_and_scaling": {
+    "wave_drop_function": "src/game/loot_economy.mjs:rollLootDropForWave() (L353-383)",
+    "boss_signature_drop": "src/game/loot_economy.mjs:rollBossSignatureDrop() (L116-129) — 30 bosses mapped in BOSS_SIGNATURE_LOOT_TABLES (3 items each)",
+    "star_upgrades": {
+      "max_stars": 2,
+      "stat_multiplier": "1.0 + stars * 0.25 (1.0x / 1.25x / 1.50x)",
+      "signature_multiplier": "0.50 + stars * 0.05 (0.50x / 0.55x / 0.60x)"
+    },
+    "banned_affixes_enforced": "Zero homing/multishot/splitshot from equipment or set bonuses; stats.multiShot hard-locked to 1 (only Kirby Drop Skills fire multi-shot)"
+  },
+  "affix_combat_wiring_audit": {
+    "verified_active_in_combat": [
+      "edmgPct", "flatDmg", "flatEle", "eleDmgPct", "fireRatePct (D2 IAS breakpoints [0,15,30,45,60])",
+      "projSpeedPct", "critChancePct (cap 75%)", "critDmgPct", "deadlyChancePct (cap 100%)",
+      "cdrPct (cap 50%)", "armorMitigationPct (cap 75%)", "flatDr", "moveSpeedPct",
+      "maxHpBonus", "pierce", "bounce", "lifeOnKill", "leechPct", "magicFindPct", "goldFindPct",
+      "sigDmgPct", "executePct", "starMult", "sigStarMult"
+    ],
+    "inert_or_downgraded_affixes": [
+      { "affix": "thorns / aura", "status": "INERT", "detail": "Aggregated into stats.thorns in loot_economy.mjs L266, initialized in combat_engine.mjs, NEVER read in applyDamageToPlayer()" },
+      { "affix": "dashcharge", "status": "INERT", "detail": "Aggregated into stats.dashChargeMax (up to 3) in loot_economy.mjs L263, NEVER read in combat_engine.mjs dash logic (single dashCooldownFrames only)" },
+      { "affix": "knockback / stun / slowhit", "status": "DOWNGRADED", "detail": "loot_economy.mjs L268 converts all three CC affixes into +1 flatDmg with no knockback/stun/slow applied to enemies" }
+    ]
+  },
+  "stash_and_extraction_audit": {
+    "unlock_condition": "saveData.stashUnlocked || saveData.stats.victories >= 1",
+    "max_extraction_per_run": 3,
+    "max_stash_capacity": 60,
+    "stat_loss_bug_status": "FIXED_VERIFIED — save_codex.mjs:sanitizeStashItem() preserves rolledBaseDmg, rolledImplicit, rolledAffixes, rolledTraits, specialSpell, stars, starMult, sigStarMult, traits, prefixes, suffixes, artRecipe, plus recovery-snapshot lookup for legacy stripped items",
+    "cloud_save_interaction": "cloud_save.mjs:compactStashItem() preserves all item stat keys on cloud backup; however buildCloudSaveDocument() still drops v3 account fields (ngPlusClears, porkKingCleared, activeRun.schedule)"
+  },
+  "visual_identity_and_rendering_reality": {
+    "renderer_file": "/src/game/item_art_engine.mjs",
+    "atlas": "sharedItemIconAtlas (LRU 360 offscreen HTMLCanvasElements)",
+    "where_used": ["Shop & Backpack UI", "Stash Vault", "Ground loot drops (36px)", "Hero Left/Right Arm & Neck sockets (22px/16px)", "Item Forge 2D preview"],
+    "core_items_kpack_role": "Fallback only (9 generic base-type ASCII sprites); unused whenever sharedItemIconAtlas.getIconCanvas() succeeds",
+    "empirical_audit_results": {
+      "total_catalog_items": 233,
+      "distinct_visual_signatures": 233,
+      "signature_collisions": 0,
+      "incomplete_spell_count": 0,
+      "silhouette_iou_pairs_checked": 3258,
+      "max_same_class_iou_aura_off": 0.7949,
+      "max_pair": { "type": "Shield", "a": "nullshield", "b": "tempestaegis", "iou": 0.7949 },
+      "pairs_over_080_threshold": 0
+    },
+    "honest_visual_limitation": "Only 5 items (CALIBRATION_5_RECIPES: starter_citadel_blade, pyrebrand, sunfire_spear, frostlance, voidgrasp) have bespoke hand-authored recipes. The remaining 228 items are procedurally drawn Canvas2D vector shapes chosen by name-substring heuristics + FNV-1a hash modulo over component tables, achieving <0.80 binary IoU partly through per-slot tiltRad, mirrorX, lengthScale, widthScale, offsetX/Y, cutouts, and appendages rather than 233 hand-crafted illustrations. At 22px on the hero rig and 36px on the arena floor, fine filigree/motif differences become hard to distinguish."
+  }
+}

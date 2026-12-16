@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import zlib from 'node:zlib';
+import { CoopPveSessionManager } from './src/game/coop_session_manager.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,6 +82,11 @@ app.get(['/forge', '/KIZUNA_CHARACTER_FORGE.html'], (_req, res) => {
 app.get(['/play', '/KIZUNA.html'], (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA.html'));
+});
+
+app.get(['/review', '/KIZUNA_COLD_REVIEW.html'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(ROOT_DIR, 'KIZUNA_COLD_REVIEW.html'));
 });
 
 let cachedAuditPayload = null;
@@ -323,6 +329,113 @@ app.delete('/api/forge/characters/:id', async (req, res) => {
     res.json({ status: 'deleted', id: slug });
   } catch (_err) {
     res.status(500).json({ error: 'Failed to delete custom character.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// KIZUNA Authoritative Cooperative PvE Session API
+// Strictly PvE; server enforces progression attack unlocks & 2-appearance cap.
+// ---------------------------------------------------------------------------
+const coopSessionManager = new CoopPveSessionManager();
+const coopJsonParser = express.json({ limit: '64kb' });
+
+function extractBearerToken(req) {
+  const auth = String(req.headers?.authorization || '');
+  if (!auth.startsWith('Bearer ')) return '';
+  return auth.slice(7).trim();
+}
+
+function sendCoopError(res, err) {
+  const status = Number(err?.statusCode) || 400;
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(status).json({
+    error: err?.message || 'Co-op PvE request rejected.',
+    code: err?.code || 'COOP_ERROR',
+  });
+}
+
+app.post('/api/coop/sessions', coopJsonParser, (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const created = coopSessionManager.createSession(req.body || {});
+    return res.status(201).json(created);
+  } catch (err) {
+    return sendCoopError(res, err);
+  }
+});
+
+app.post('/api/coop/sessions/:id/join', coopJsonParser, (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const joined = coopSessionManager.joinSession(req.params.id, req.body || {});
+    return res.json(joined);
+  } catch (err) {
+    return sendCoopError(res, err);
+  }
+});
+
+app.get('/api/coop/sessions/:id', (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const state = coopSessionManager.getSessionState(req.params.id, extractBearerToken(req));
+    return res.json(state);
+  } catch (err) {
+    return sendCoopError(res, err);
+  }
+});
+
+app.post('/api/coop/sessions/:id/encounter', coopJsonParser, (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const updated = coopSessionManager.commitNextEncounter(req.params.id, extractBearerToken(req), req.body || {});
+    return res.json(updated);
+  } catch (err) {
+    return sendCoopError(res, err);
+  }
+});
+
+app.post('/api/coop/sessions/:id/attack', coopJsonParser, (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const event = coopSessionManager.selectAuthoritativeBossAttack(req.params.id, extractBearerToken(req), req.body || {});
+    return res.json(event);
+  } catch (err) {
+    return sendCoopError(res, err);
+  }
+});
+
+app.post('/api/coop/sessions/:id/ngplus', coopJsonParser, (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const updated = coopSessionManager.startNewNgPlusCycle(req.params.id, extractBearerToken(req), req.body || {});
+    return res.json(updated);
+  } catch (err) {
+    return sendCoopError(res, err);
+  }
+});
+
+app.get('/api/coop/sessions/:id/events', (req, res) => {
+  try {
+    const token = extractBearerToken(req);
+    const initial = coopSessionManager.getSessionState(req.params.id, token);
+    res.setHeader('Content-Type', 'text/event-stream; charset=UTF-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    res.write(`event: snapshot\ndata: ${JSON.stringify(initial)}\n\n`);
+
+    const unsubscribe = coopSessionManager.subscribe(req.params.id, token, (ev) => {
+      res.write(`event: ${ev.type}\ndata: ${JSON.stringify(ev.payload)}\n\n`);
+    });
+    const ping = setInterval(() => {
+      res.write(': ping\n\n');
+    }, 20000);
+    req.on('close', () => {
+      clearInterval(ping);
+      unsubscribe();
+    });
+  } catch (err) {
+    return sendCoopError(res, err);
   }
 });
 

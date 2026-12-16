@@ -65,7 +65,8 @@ test('Shared Artifact Inspector builds non-destructive snapshots across rolled &
   assert.ok(snapCandidate.stats.length >= 1, 'Expected formatted stat entries');
   assert.ok(snapCandidate.spell, 'Expected spell telemetry object');
 
-  const equippedSnap = buildArtifactInspectionSnapshot(economy.equipped.weapon, economy);
+  assert.equal('neck' in economy.equipped && 'leftArm' in economy.equipped && 'rightArm' in economy.equipped, true);
+  const equippedSnap = buildArtifactInspectionSnapshot(economy.equipped.leftArm, economy);
   assert.equal(equippedSnap.isEquipped, true);
   assert.equal(equippedSnap.comparison.current, null);
 
@@ -109,7 +110,7 @@ test('Portable JSON save & Cloud Backup blueprint schema guards enforce monotoni
   assert.ok(buildMs < 20, `Cloud serialization should remain fast (<20ms), got ${buildMs.toFixed(2)}ms`);
   assert.ok(docBytes < 200_000, `Cloud doc bytes should remain compact, got ${docBytes}`);
   assert.equal(cloudDoc.ownerId, 'user_abc123');
-  assert.equal(cloudDoc.schemaVersion, 2);
+  assert.equal(cloudDoc.schemaVersion, 3);
   assert.equal(cloudDoc.saveRevision, reimported.saveRevision);
   assert.ok(typeof cloudDoc.backupTimestampMs === 'number' && cloudDoc.backupTimestampMs > 0);
   assert.equal(cloudDoc.stashCount, 60);
@@ -155,8 +156,10 @@ test('Restore Gate enforces automatic local recovery snapshot, revision conflict
   assert.equal(diff.requiresConfirmation, true);
   assert.equal(diff.direction, 'cloud_newer');
 
-  // Post-restore validation & repair (valid owner, clamps out-of-range stars/feathers, drops fake item ID)
-  const validRes = validateAndRepairRestoredSave(cloudCandidate, validCatalogIds, 'user_1', { ownerId: 'user_1', schemaVersion: 2 });
+  // Post-restore validation & repair (valid owner, supports both v2 and v3 schemas, clamps out-of-range stars/feathers, drops fake item ID)
+  const validResV2 = validateAndRepairRestoredSave(cloudCandidate, validCatalogIds, 'user_1', { ownerId: 'user_1', schemaVersion: 2 });
+  assert.equal(validResV2.ok, true);
+  const validRes = validateAndRepairRestoredSave(cloudCandidate, validCatalogIds, 'user_1', { ownerId: 'user_1', schemaVersion: 3 });
   assert.equal(validRes.ok, true);
   assert.equal(validRes.saveData.stash.length, 1);
   assert.equal(validRes.saveData.stash[0].stars, 2);
@@ -177,7 +180,7 @@ test('Restore Gate enforces automatic local recovery snapshot, revision conflict
   const beforeRaw = storage.getItem('KIZUNA_PLAYABLE_SAVE_V2');
   const adminTamper = { ...createDefaultSaveData(), isAdmin: true };
   assert.equal(validateAndRepairRestoredSave(adminTamper, validCatalogIds, 'user_1').ok, false);
-  assert.equal(validateAndRepairRestoredSave(cloudCandidate, validCatalogIds, 'user_1', { ownerId: 'user_2', schemaVersion: 2 }).ok, false);
+  assert.equal(validateAndRepairRestoredSave(cloudCandidate, validCatalogIds, 'user_1', { ownerId: 'user_2', schemaVersion: 3 }).ok, false);
   assert.equal(validateAndRepairRestoredSave({ version: 99 }, validCatalogIds, 'user_1').ok, false);
   assert.equal(storage.getItem('KIZUNA_PLAYABLE_SAVE_V2'), beforeRaw);
 });

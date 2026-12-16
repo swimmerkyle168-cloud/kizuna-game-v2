@@ -1,0 +1,1243 @@
+KIZUNA COMPLETE EDITION
+MASTER ITEM ART, GLOBAL CRAFTSMANSHIP,
+METALLURGY, AND SEV AVATAR REDESIGN PROGRAM
+
+PRIORITY: HIGH
+EXECUTION: ASYNCHRONOUS CRITICAL-PATH PRODUCTION
+
+CREATOR AUTHORIZATION:
+COMPLETE VISUAL REDESIGN OF UNDERPERFORMING ITEM ART
+AND PLAYER AVATAR FORMS.
+
+DO NOT CHANGE GAMEPLAY MECHANICS WITHOUT AUTHORITY.
+
+==================================================
+0. CREATOR COLD-TEST FINDINGS
+==================================================
+
+The current KIZUNA Item Art Engine is visually insufficient.
+
+Although the system reports 233 distinct item signatures,
+many items still look like generic equipment with:
+
+- minor silhouette changes
+- recoloring
+- different auras
+- small line changes
+- random ornaments
+- procedural noise
+
+This is not acceptable for Unique-or-higher items.
+
+Every important item needs its own artistic identity.
+
+The creator also rejects the current quality of several
+Sev and SevF player avatars.
+
+Priority avatar problems:
+
+- normal Sev
+- normal SevF
+- Valkyrie form
+- werewolf form
+- other generic transformation forms
+
+Positive visual elements:
+
+- fire wings
+- ice wings
+
+Preserve the successful wing designs.
+
+Improve the remaining avatar designs to match the
+craftsmanship of KIZUNA's approved boss sprites.
+
+==================================================
+1. PRIMARY ARTISTIC OBJECTIVE
+==================================================
+
+Create a diverse collection of individually recognizable
+equipment inspired by the world's history of:
+
+- jewellery
+- goldsmithing
+- silversmithing
+- blacksmithing
+- bladesmithing
+- armour making
+- metal casting
+- gemstone setting
+- engraving
+- enamelling
+- sculpture
+- ceremonial craftsmanship
+- decorative arts
+- industrial design
+
+Combine this research with:
+
+MEDIEVAL FANTASY
+
+SCIENCE FICTION
+
+MAGICAL TECHNOLOGY
+
+CARTRIDGE-ERA VISUAL DISCIPLINE
+
+DENSE PAINTERLY ASCII ART
+
+The result must belong to KIZUNA.
+
+Do not copy historical objects or modern designer pieces.
+
+==================================================
+2. RESEARCH PROFESSIONAL JEWELLERY HOUSES
+==================================================
+
+Study the design philosophies and construction techniques
+of important jewellery houses and designers.
+
+Include:
+
+TIFFANY & CO.
+
+- gemstone-led design
+- sculptural settings
+- craftsmanship
+- natural forms
+- material precision
+
+CARTIER
+
+- sculptural animal motifs
+- articulated construction
+- architectural geometry
+- precious-metal craftsmanship
+
+VIVIENNE WESTWOOD
+
+- punk jewellery
+- industrial chains
+- asymmetry
+- pearls
+- historical ornament
+- rebellious design combinations
+
+VIVIENNE WESTWOOD X NANA
+
+- contrast between delicate and industrial materials
+- layered chains
+- dramatic pendants
+- unconventional hardware
+- strong personal identity
+
+Also research relevant work from:
+
+- Van Cleef & Arpels
+- Boucheron
+- Bulgari
+- Mikimoto
+- Fabergé
+- René Lalique
+- Georg Jensen
+- other historically significant makers
+
+Use official archives and museum collections.
+
+Do not reproduce signature commercial designs.
+
+==================================================
+3. GLOBAL HISTORICAL CRAFT RESEARCH
+==================================================
+
+Research documented craftsmanship across:
+
+ANCIENT EGYPT
+
+- goldwork
+- faience
+- inlay
+- symbolic composition
+
+ANCIENT GREECE AND ETRURIA
+
+- granulation
+- filigree
+- repoussé
+- engraved gemstones
+
+ROMAN AND BYZANTINE TRADITIONS
+
+- metalwork
+- gemstone settings
+- enamel
+- medallions
+
+WEST AFRICA
+
+- Akan goldwork
+- Asante regalia
+- Senegalese filigree
+- lost-wax casting
+- narrative metal ornament
+
+NORTH AFRICA AND THE ISLAMIC WORLD
+
+- geometric metalwork
+- filigree
+- engraving
+- inlay
+- architectural ornament
+
+SOUTH ASIA
+
+- kundan
+- meenakari
+- jade carving
+- gemstone setting
+- ceremonial metalwork
+
+EAST ASIA
+
+- Japanese sword fittings
+- shakudo
+- shibuichi
+- mokume-gane
+- lacquer
+- metal inlay
+- Korean metalwork
+- Chinese cloisonné
+
+SOUTHEAST ASIA
+
+- goldsmithing
+- silverwork
+- repoussé
+- regional ceremonial ornaments
+
+EUROPE
+
+- medieval metalwork
+- Gothic jewellery
+- Renaissance goldsmithing
+- Art Nouveau
+- Art Deco
+- historical armour and weapon craftsmanship
+
+THE AMERICAS
+
+- Indigenous goldworking
+- Andean metalwork
+- Mesoamerican metalwork
+- documented regional jewellery traditions
+
+OCEANIA
+
+- documented ornament construction
+- shell, bone, stone, fibre, and metal combinations
+- regional material traditions
+
+This list is a starting research scope.
+
+Do not assume one tradition represents an entire continent.
+
+Use precise historical and regional attribution.
+
+==================================================
+4. CULTURAL AND RELIGIOUS RESPECT
+==================================================
+
+Research cultural and religious objects responsibly.
+
+Distinguish:
+
+- general craft techniques
+- historical decorative traditions
+- sacred objects
+- ceremonial objects
+- restricted cultural designs
+- living community traditions
+
+Do not randomly combine sacred symbols.
+
+Do not turn culturally restricted objects into generic loot.
+
+Do not use religious imagery merely as decoration.
+
+Prefer inspiration from:
+
+- material construction
+- craftsmanship
+- geometry
+- fabrication methods
+- non-restricted decorative techniques
+
+Where a reference has cultural restrictions or unclear
+provenance, exclude direct reproduction.
+
+Document the source and design transformation.
+
+==================================================
+5. CREATE A CRAFTSMANSHIP REFERENCE LIBRARY
+==================================================
+
+Create:
+
+pipeline/KIZUNA_GLOBAL_CRAFT_REFERENCE_LIBRARY.json
+
+Each reference must contain:
+
+{
+  "reference_id": "",
+  "region": "",
+  "historical_period": "",
+  "culture_or_workshop": "",
+  "craft_technique": "",
+  "materials": [],
+  "construction_method": "",
+  "visual_characteristics": [],
+  "source_url": "",
+  "source_type": "",
+  "cultural_considerations": "",
+  "kizuna_design_application": "",
+  "direct_copy_prohibited": true
+}
+
+Use verifiable sources.
+
+Do not invent historical facts.
+
+==================================================
+6. UNDERSTAND METALLURGY
+==================================================
+
+Research the physical behavior of:
+
+- iron
+- carbon steel
+- bronze
+- brass
+- copper
+- silver
+- gold
+- platinum
+- titanium
+- nickel alloys
+- layered metals
+- hardened steel
+- cast metals
+- forged metals
+
+Understand:
+
+- hardness
+- ductility
+- brittleness
+- corrosion
+- oxidation
+- patina
+- forging
+- casting
+- annealing
+- quenching
+- tempering
+- welding
+- engraving
+- polishing
+- surface finishing
+
+Do not treat every metal as the same texture
+with a different color.
+
+==================================================
+7. MATERIAL VISUAL GRAMMAR
+==================================================
+
+Each material needs a distinctive visual treatment.
+
+STEEL:
+controlled reflections, forged grain, hard edges.
+
+BRONZE:
+warm highlights, cast texture, patina.
+
+GOLD:
+warm specular response, polished or textured surfaces.
+
+SILVER:
+cool reflections, tarnish where appropriate.
+
+OBSIDIAN:
+dark glass-like fracture and sharp highlights.
+
+CRYSTAL:
+internal facets, translucency, fracture geometry.
+
+BONE:
+organic grain, porous texture, irregular structure.
+
+WOOD:
+directional grain, knots, carved construction.
+
+LEATHER:
+wrapping, stitching, wear, compression.
+
+FANTASY MATERIALS:
+derive their appearance from a coherent fictional
+material specification.
+
+Do not use random texture noise.
+
+==================================================
+8. SCIENCE-FICTION MATERIAL DESIGN
+==================================================
+
+Research plausible industrial construction principles.
+
+Examples:
+
+- layered composites
+- ceramic armour
+- precision-machined components
+- segmented mechanisms
+- articulated joints
+- electromagnetic structures
+- engineered crystal assemblies
+- heat-resistant materials
+- modular power systems
+
+Use these ideas to create original fantasy/sci-fi
+equipment.
+
+Do not add glowing circuitry to every item.
+
+Technology must have a believable visual function.
+
+==================================================
+9. ITEM DESIGN MUST BEGIN WITH IDENTITY
+==================================================
+
+Before constructing an item, define:
+
+ITEM NAME
+
+ITEM ID
+
+ITEM TYPE
+
+RARITY
+
+LORE
+
+OWNER OR ORIGIN
+
+MATERIALS
+
+CRAFT TRADITION
+
+CONSTRUCTION METHOD
+
+DISTINCTIVE FEATURES
+
+TRAIT STATS
+
+SPECIAL SPELL
+
+FLAVOR TEXT
+
+VISUAL THEME
+
+Do not generate geometry from item-name substrings
+alone.
+
+Do not use FNV hashes as the primary artistic designer.
+
+==================================================
+10. ONE ART DIRECTION PER IMPORTANT ITEM
+==================================================
+
+Every Unique-or-higher item must have an individual
+art-direction record.
+
+Include:
+
+- primary design theme
+- secondary influences
+- dominant material
+- secondary material
+- structural construction
+- major ornament
+- gemstone or energy placement
+- distinctive silhouette
+- internal detail
+- visual relationship to its mechanic
+- lore relationship
+
+Avoid assigning every item the same generic
+fantasy-metal construction.
+
+==================================================
+11. INDIVIDUALIZE ALL 233 ITEMS
+==================================================
+
+The current catalog contains:
+
+171 Unique
+
+39 Set
+
+23 Mythic
+
+TOTAL:
+233
+
+Verify the current canonical inventory before editing.
+
+Every item must receive a meaningful visual identity.
+
+Do not claim completion because:
+
+- names differ
+- recipe hashes differ
+- colors differ
+- auras differ
+- one line changes
+- a small symbol moves
+- procedural seeds differ
+
+The physical construction must be meaningfully different.
+
+==================================================
+12. WEAPON CONSTRUCTION
+==================================================
+
+Support distinct construction for:
+
+SWORDS
+
+DAGGERS
+
+SPEARS
+
+JAVELINS
+
+CROSSBOWS
+
+WANDS
+
+STAVES
+
+SHIELDS
+
+and other canonical equipment types.
+
+For each item, vary appropriate:
+
+- blade/head construction
+- proportions
+- material layering
+- guard
+- grip
+- pommel
+- shaft
+- joints
+- fasteners
+- inlays
+- ornaments
+- structural details
+
+Do not force every item into one generic silhouette.
+
+==================================================
+13. JEWELLERY AND ACCESSORIES
+==================================================
+
+Give necklaces, charms, and accessories
+the same artistic attention as weapons.
+
+Support:
+
+- articulated chains
+- pendants
+- gemstone settings
+- bezels
+- filigree
+- granulation
+- enamel
+- carved metal
+- sculptural forms
+- layered materials
+- unusual fasteners
+- asymmetric construction
+
+The physical object must be readable without aura.
+
+==================================================
+14. SET ITEM DESIGN
+==================================================
+
+Set items should share a recognizable design language.
+
+Use:
+
+- related materials
+- repeated craftsmanship
+- coherent ornament
+- compatible construction
+- common historical or fictional origin
+
+However, each piece must remain individually recognizable.
+
+Do not make every Set item identical.
+
+==================================================
+15. MYTHIC ITEM DESIGN
+==================================================
+
+Mythic items should feel extraordinary.
+
+Use unusual but coherent:
+
+- material combinations
+- construction
+- scale
+- ornament
+- structural mechanisms
+- magical properties
+
+Do not define Mythic quality solely through
+larger glow effects.
+
+The physical item must justify its identity.
+
+==================================================
+16. BOSS RELICS
+==================================================
+
+Boss-owned equipment must derive from the
+actual boss's depicted equipment.
+
+Preserve:
+
+BOSS WEAPON
+→ BOSS MECHANIC
+→ DROP
+→ PLAYER EQUIPMENT
+
+Do not invent unrelated boss relic designs.
+
+Use existing approved boss sprites as reference.
+
+==================================================
+17. IMPROVE THE ITEM FORGE
+==================================================
+
+Audit:
+
+src/game/item_art_engine.mjs
+
+and the existing Forge systems.
+
+Preserve working infrastructure.
+
+Expand actual construction capabilities.
+
+Every control must change real geometry,
+material, or component structure.
+
+Do not add decorative UI controls that
+only modify metadata.
+
+==================================================
+18. NON-DESTRUCTIVE ITEM AUTHORING
+==================================================
+
+Support:
+
+- component replacement
+- material replacement
+- ornament editing
+- gemstone placement
+- geometry adjustment
+- aura adjustment
+- undo/redo
+- variant comparison
+- source preservation
+- approval locking
+
+Do not overwrite approved source artwork.
+
+==================================================
+19. FINAL-RENDER UNIQUENESS
+==================================================
+
+Validate actual rendered items.
+
+Use:
+
+- silhouette comparison
+- contour comparison
+- structural similarity
+- material distribution
+- component identity
+- perceptual comparison
+
+Evaluate with aura disabled.
+
+Do not use recipe hashes as proof.
+
+Do not introduce random noise to defeat metrics.
+
+==================================================
+20. BLIND CREATOR REVIEW
+==================================================
+
+Generate comparison sheets.
+
+Hide:
+
+- item names
+- rarity labels
+- stats
+- aura
+- glow
+
+The creator must be able to distinguish the items
+through physical construction.
+
+Start with representative calibration items.
+
+Do not generate all 233 before calibration approval.
+
+==================================================
+21. SEV AND SEVF REDESIGN
+==================================================
+
+The creator rejects the current visual quality of
+several player avatar forms.
+
+Priority:
+
+NORMAL SEV
+
+NORMAL SEVF
+
+VALKYRIE FORM
+
+WEREWOLF FORM
+
+OTHER GENERIC FORMS
+
+Preserve the successful fire and ice wing designs.
+
+Do not treat the existing generic avatar sprites
+as final visual authority.
+
+==================================================
+22. PLAYER AVATAR QUALITY STANDARD
+==================================================
+
+Use the approved boss sprites as the craftsmanship benchmark.
+
+Require:
+
+- complete anatomy
+- distinctive silhouette
+- detailed clothing
+- believable equipment
+- material-specific shading
+- readable face/head structure
+- proper hands and feet
+- correct body proportions
+- coherent movement
+- stable directional frames
+- correct scale
+- consistent ground anchors
+
+Do not use generic humanoid placeholders.
+
+==================================================
+23. NORMAL SEV
+==================================================
+
+Reevaluate:
+
+- head
+- face
+- hair
+- torso
+- shoulders
+- arms
+- hands
+- legs
+- feet
+- clothing
+- armour
+- equipment
+- silhouette
+
+Preserve established character identity.
+
+Do not invent an unrelated character.
+
+Produce multiple coherent design candidates
+for creator review.
+
+==================================================
+24. NORMAL SEVF
+==================================================
+
+Reevaluate the complete canonical SevF avatar.
+
+Preserve its established identity.
+
+Improve:
+
+- anatomy
+- costume
+- silhouette
+- material detail
+- equipment integration
+- directional readability
+- movement
+
+Do not simply recolor Sev.
+
+Do not assume SevF must share identical body geometry.
+
+==================================================
+25. VALKYRIE FORM
+==================================================
+
+The Valkyrie form requires a substantial visual redesign.
+
+Research historical and mythological references
+responsibly.
+
+Create an original KIZUNA interpretation.
+
+Focus on:
+
+- strong character silhouette
+- coherent armour
+- appropriate weapon ownership
+- believable wing attachment where applicable
+- layered materials
+- clear movement
+- detailed costume
+- readable anatomy
+
+Do not use generic winged-armour artwork.
+
+==================================================
+26. WEREWOLF FORM
+==================================================
+
+The current werewolf form is visually rejected.
+
+Rebuild its physical identity.
+
+Require:
+
+- coherent wolf-derived anatomy
+- believable muzzle
+- ears
+- neck
+- shoulders
+- torso
+- arms
+- legs
+- paws
+- claws
+- fur
+- tail
+- appropriate stance
+- transformation continuity
+
+Do not simply attach a wolf head
+to a generic humanoid body.
+
+Determine the approved body plan before rigging.
+
+Use real anatomical references.
+
+==================================================
+27. PRESERVE FIRE AND ICE WINGS
+==================================================
+
+The creator likes the existing:
+
+FIRE WINGS
+
+ICE WINGS
+
+Preserve their approved visual grammar.
+
+Do not regenerate them unnecessarily.
+
+Improve attachment and animation only
+where required.
+
+Do not reduce their detail.
+
+==================================================
+28. AUDIT ALL AVATAR FORMS
+==================================================
+
+Inspect all 14 current hero forms.
+
+Classify:
+
+PRESERVE
+
+LOCAL_REPAIR
+
+MAJOR_REDESIGN
+
+REBUILD
+
+BLOCKED_AUTHORITY
+
+Do not assume every form needs replacement.
+
+Use actual creator feedback.
+
+==================================================
+29. AVATAR RIGGING AND ANIMATION
+==================================================
+
+The current player system reportedly has only
+three baked poses.
+
+Audit:
+
+- idle
+- walk
+- dash
+- melee attack
+- spell attack
+- hit reaction
+- defeat
+- transformation
+
+Do not rely on bobbing, tilting, and scaling
+as substitutes for complete animation.
+
+Use the existing 3D Forge pipeline where appropriate.
+
+Export prebaked ASCII frames.
+
+Do not introduce live 3D rendering into gameplay.
+
+==================================================
+30. AVATAR EQUIPMENT OWNERSHIP
+==================================================
+
+Preserve the current equipment system.
+
+The intended layout includes:
+
+ONE NECK SLOT
+
+LEFT ARM
+
+RIGHT ARM
+
+Weapons, shields, and accessories must attach
+to appropriate canonical sockets.
+
+Do not draw floating generic equipment icons
+as substitutes for physical equipment.
+
+==================================================
+31. PLAYER SCALE
+==================================================
+
+Audit actual Sev and SevF scale.
+
+Compare:
+
+- source model dimensions
+- world dimensions
+- rendered dimensions
+- collision dimensions
+- boss dimensions
+- ground anchors
+
+Do not enlarge the player automatically.
+
+Correct inconsistent transforms.
+
+==================================================
+32. PRESERVE GAMEPLAY
+==================================================
+
+Do not change:
+
+- player movement
+- attack mechanics
+- health
+- damage
+- skills
+- item stats
+- Trait Stats
+- Special Spells
+- NG progression
+- secret conditions
+- stash behavior
+- save compatibility
+
+Visual redesign is not permission
+to rebalance gameplay.
+
+==================================================
+33. PERFORMANCE
+==================================================
+
+Target sustained 60 FPS on integrated graphics.
+
+Use:
+
+- prebaked ASCII assets
+- cached Canvas2D atlases
+- bounded LRU streaming
+- encounter-scoped loading
+- deterministic manifests
+- efficient animation lookup
+
+Do not regenerate item geometry during
+frame-by-frame gameplay.
+
+Do not load all 233 full-resolution item assets
+into active memory unnecessarily.
+
+==================================================
+34. ASYNCHRONOUS AGENTS
+==================================================
+
+Create independent workstreams:
+
+AGENT A:
+Global jewellery research.
+
+AGENT B:
+Historical metallurgy and metalworking.
+
+AGENT C:
+Modern jewellery-house design research.
+
+AGENT D:
+Item database and lore audit.
+
+AGENT E:
+Item Forge geometry architecture.
+
+AGENT F:
+Item visual duplication analysis.
+
+AGENT G:
+Sev and SevF design audit.
+
+AGENT H:
+Werewolf and Valkyrie design research.
+
+AGENT I:
+Avatar rigging and animation.
+
+AGENT J:
+Item and avatar visual validation.
+
+AGENT K:
+Performance and asset integration.
+
+AGENT L:
+Integration and creator review.
+
+Use exclusive file ownership.
+
+Do not duplicate research.
+
+Do not let agents overwrite the same assets.
+
+==================================================
+35. CRITICAL PATH
+==================================================
+
+Calculate the actual dependency graph.
+
+ITEM TRACK:
+
+REFERENCE RESEARCH
+→ ITEM IDENTITY BIBLE
+→ MATERIAL/CONSTRUCTION GRAMMAR
+→ CALIBRATION ITEMS
+→ CREATOR APPROVAL
+→ ITEM FAMILY ROLLOUT
+→ FULL INVENTORY VALIDATION
+
+AVATAR TRACK:
+
+CANONICAL AVATAR AUDIT
+→ CHARACTER DESIGN AUTHORITY
+→ NORMAL SEV/SEVF CALIBRATION
+→ WEREWOLF/VALKYRIE CALIBRATION
+→ CREATOR APPROVAL
+→ DIRECTIONAL ANIMATION
+→ RUNTIME INTEGRATION
+
+These tracks may proceed asynchronously.
+
+Do not force them into one sequential queue.
+
+==================================================
+36. CALIBRATION FIRST
+==================================================
+
+Before broad production:
+
+Create a representative item calibration set.
+
+Include:
+
+- sword
+- dagger
+- staff
+- shield
+- crossbow
+- jewellery/accessory
+- boss relic
+- Mythic item
+
+Each must demonstrate a different construction
+and material philosophy.
+
+For avatars:
+
+- normal Sev
+- normal SevF
+- Valkyrie
+- werewolf
+
+Preserve fire and ice wings.
+
+Stop for creator review.
+
+==================================================
+37. QUALITY ACCEPTANCE
+==================================================
+
+An item passes only when:
+
+- physically recognizable
+- individually designed
+- material-specific
+- structurally coherent
+- readable without aura
+- consistent with lore
+- correctly integrated into inventory
+
+An avatar passes only when:
+
+- anatomy is coherent
+- identity is recognizable
+- costume is detailed
+- movement is believable
+- equipment attaches correctly
+- scale is stable
+- gameplay readability is preserved
+
+Do not pass from metadata alone.
+
+==================================================
+38. HYDROGEN HANDOFF
+==================================================
+
+Create a self-contained handoff containing:
+
+- research references
+- design grammar
+- item inventory
+- avatar inventory
+- critical path
+- agent assignments
+- file ownership
+- protected assets
+- acceptance tests
+- current resume checkpoint
+
+Hydrogen must not require the original conversation.
+
+==================================================
+39. REQUIRED OUTPUT
+==================================================
+
+Return:
+
+1. Global craft research.
+2. Jewellery-house research.
+3. Historical metallurgy findings.
+4. Material visual grammar.
+5. Item identity bible.
+6. Current generic-template defects.
+7. Item-by-item redesign plan.
+8. Forge architecture improvements.
+9. Calibration item designs.
+10. Blind item comparison.
+11. Sev visual audit.
+12. SevF visual audit.
+13. Valkyrie redesign.
+14. Werewolf redesign.
+15. Fire/ice wing preservation.
+16. Avatar rigging plan.
+17. Scale and attachment analysis.
+18. Critical path.
+19. Asynchronous agent assignments.
+20. Files proposed for modification.
+21. Protected files.
+22. Creator approval gates.
+23. Performance validation.
+24. Hydrogen resume checkpoint.
+
+Do not claim all 233 items are complete
+until their actual final rendered artwork
+has been reviewed.
+
+==================================================
+FINAL DIRECTIVE
+==================================================
+
+REPLACE GENERIC ITEM ART WITH GENUINE CRAFTSMANSHIP.
+
+USE GLOBAL HISTORICAL RESEARCH RESPONSIBLY.
+
+LEARN FROM MASTER JEWELLERS AND METALWORKERS.
+
+UNDERSTAND METALLURGY.
+
+UNDERSTAND CONSTRUCTION.
+
+UNDERSTAND MATERIALS.
+
+COMBINE HISTORICAL CRAFT WITH ORIGINAL
+MEDIEVAL FANTASY AND SCIENCE-FICTION DESIGN.
+
+EVERY UNIQUE-OR-HIGHER ITEM MUST HAVE
+ITS OWN RECOGNIZABLE IDENTITY.
+
+DO NOT RELY ON COLOR SWAPS OR TINY LINE CHANGES.
+
+REDESIGN UNDERPERFORMING SEV AND SEVF AVATARS.
+
+PRIORITIZE NORMAL FORMS, VALKYRIE, AND WEREWOLF.
+
+PRESERVE THE SUCCESSFUL FIRE AND ICE WINGS.
+
+USE THE APPROVED BOSS SPRITES AS THE ART QUALITY BENCHMARK.
+
+PRESERVE GAMEPLAY AND SAVE COMPATIBILITY.
+
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+
+USE ASYNCHRONOUS AGENTS WITHOUT DUPLICATE WORK.
+
+STOP FOR CREATOR APPROVAL AT CALIBRATION GATES.

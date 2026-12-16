@@ -1,0 +1,17 @@
+{
+  "schema": "kizuna.status_affix_matrix.v1",
+  "wave": "wave1_calibration",
+  "statuses": [
+    { "id": "BURN", "wiredInCombatEngine": true, "behavior": "Periodic fire DoT tick." },
+    { "id": "CHILL", "wiredInCombatEngine": true, "behavior": "Movement speed slow." },
+    { "id": "STUN", "wiredInCombatEngine": true, "behavior": "Input lockout for stunFrames." },
+    { "id": "BLEED", "wiredInCombatEngine": true, "behavior": "Periodic physical DoT tick." },
+    { "id": "POISON", "wiredInCombatEngine": true, "behavior": "Periodic venom DoT tick added in Wave 1." },
+    { "id": "PUSH", "wiredInCombatEngine": true, "behavior": "Radial knockback impulse away from source added in Wave 1." },
+    { "id": "PULL", "wiredInCombatEngine": true, "behavior": "Radial vortex pull impulse toward source added in Wave 1." }
+  ],
+  "wave1Affixes": [
+    { "key": "thorns", "wiredInCombatEngine": true, "behavior": "Reflects damage back to attacking boss/enemy when player is hit in applyDamageToPlayer." },
+    { "key": "dashChargeMax", "wiredInCombatEngine": true, "behavior": "Supports up to 3 stacked dash charges with independent cooldown recharge." }
+  ]
+}

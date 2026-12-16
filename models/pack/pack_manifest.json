@@ -167,8 +167,12 @@
       "bytes": 14461128,
       "dirs": 8,
       "projCount": 6
+    },
+    "core_secrets": {
+      "bytes": 1146690,
+      "count": 32
     }
   },
-  "totalPackedBytes": 364601026,
-  "totalPackedMB": 347.71
+  "totalPackedBytes": 365747716,
+  "totalPackedMB": 348.8
 }

@@ -1,0 +1,131 @@
+{
+  "ronin": {
+    "fileSha256": "572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907",
+    "neutralHash": "a60e6ec2350796556b3b06adfbe48396cf0900d79fce8560fe16776392167e1a",
+    "attacksHash": "0bb062f6e4f06be8bcadf74f631946525e371506f4a54ec825ded77233b28223",
+    "projectilesHash": "fbff0af4c1d7ee51401aaeed4a858406f07b7d7e44051ac39cc6c8600ca2fb91",
+    "projKeys": [
+      "A02_WINDSLASH_CRESCENT",
+      "A03_STAGGERED_SLASH_BLADE",
+      "A04_STEEL_SHURIKEN",
+      "A06_FLOOR_CALTROP_SPIKE",
+      "A07_YUMI_PIERCING_ARROW"
+    ],
+    "attackKeys": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07"
+    ]
+  },
+  "brinebeard": {
+    "fileSha256": "b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af",
+    "neutralHash": "9fafcd347d8ac77461d2d1d1c43df22e16383a10055dc074cc4d6d29b1fa826a",
+    "attacksHash": "39ccfc038c8c987f3f36b703040b9ca449cc5a3d1cf026d6f9dcf2ccf8576d53",
+    "projectilesHash": "40a4db5cf72f145fb50d69c9ece90353f56ac1e879945ffaa1ea24b6f19c622d",
+    "projKeys": [
+      "A02_CHAINED_ANCHOR",
+      "A03_WHIRLPOOL_GEYSER",
+      "A05_PIRATE_WAR_GALLEON",
+      "A06_TIDAL_WAVE",
+      "A07_ABYSSAL_WATER_ORB"
+    ],
+    "attackKeys": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07"
+    ]
+  },
+  "frost": {
+    "fileSha256": "ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551",
+    "neutralHash": "0156ebcaf519b507c85da9d560a626af690559bf349bfb95233035fcac49d4e9",
+    "attacksHash": "c9fcf581d07d5d6a659bc5c1b1335b7fd6ff1a924a62d0d625076dbcf2c29f3c",
+    "projectilesHash": "0adf6612b3fc43c1f079a9dd753168467725a89ad375054d84be3aa7b940b32f",
+    "projKeys": [
+      "F1_BOLT",
+      "F2_ORB"
+    ],
+    "attackKeys": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07"
+    ]
+  },
+  "lina_reverse": {
+    "fileSha256": "65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec",
+    "neutralHash": "a8612a11ac9228d123d9de57205e0f0eb6d45962051e6d59c6abd0faf43189c9",
+    "attacksHash": "1486aaeb6bbd377a91cd4a373be7a775c1374134d43f5b0cd59f6ec370e65448",
+    "projectilesHash": "d617445ee692d107b400d7a82cb6f90e44314875f999da1750a4b443b7f29b29",
+    "projKeys": [
+      "A01_SOLAR_GREATWAVE",
+      "A02_SUNBURST_ORB",
+      "A04_MAGMA_METEOR",
+      "A05_LIGHT_STRIKE_SEAL",
+      "A06_RADIANT_SUNLANCE"
+    ],
+    "attackKeys": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07"
+    ]
+  },
+  "vespa": {
+    "fileSha256": "e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb",
+    "neutralHash": "62010582a395162e98065edf7b5b4b1444c370971adadf5476bd31480ff13dbc",
+    "attacksHash": "1c4f51777563041da261cf901f837b14def290c2e96a09203d6dc875e10bb231",
+    "projectilesHash": "d85ebf643e5d0384bb42706cbce4c88f8577a73ad88564caf3f521b9d3c7caf5",
+    "projKeys": [
+      "A01_HORNET_DRONE",
+      "A03_BARBED_STINGER_BOLT",
+      "A05_WORKER_BEE",
+      "A07_CRIMSON_ROYAL_STINGER"
+    ],
+    "attackKeys": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07"
+    ]
+  },
+  "moonhowl": {
+    "fileSha256": "b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189",
+    "neutralHash": "5f2959a0be97983e0a868eeb6ff146ce9c39515d825604dbb6f7b20e23e10b48",
+    "attacksHash": "8afc11869d7c351cf450674d5d71c92944027c479f005711ea4a58ceebd35534",
+    "projectilesHash": "c7a82a6dd134cdcdeae42c77abfe2ee68f7fcd6f1b17a1e831bb74562dffbefd",
+    "projKeys": [
+      "A01_LUNAR_SCYTHE",
+      "A02_LUNAR_FANG_SPEAR",
+      "A03_POUNCE_CLAW_WAVE",
+      "A04_PINCER_FANG_CLAW",
+      "A05_ECLIPSE_CHAKRAM",
+      "A06_STARFALL_FANG"
+    ],
+    "attackKeys": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07"
+    ]
+  }
+}

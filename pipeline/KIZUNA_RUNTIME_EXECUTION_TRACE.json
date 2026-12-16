@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0-kizuna-runtime-execution-trace",
+  "audit_mode": "READ_ONLY_TECHNICAL_INVESTIGATION",
+  "generated_at": "2026-12-16T05:10:00Z",
+  "production_files_modified": false,
+  "entry_points": {
+    "server_entry": {
+      "file": "/server.js",
+      "port": 3000,
+      "routes": {
+        "/": "Serves KIZUNA_CHARACTER_FORGE.html (or KIZUNA_CREATOR_SANDBOX.html if ?view=sandbox or ?fixture=)",
+        "/index.html": "Redirects to KIZUNA_CHARACTER_FORGE.html or KIZUNA_CREATOR_SANDBOX.html",
+        "/play": "Serves /KIZUNA.html (PRODUCTION PLAYABLE GAME)",
+        "/KIZUNA.html": "Serves /KIZUNA.html (PRODUCTION PLAYABLE GAME)",
+        "/kizuna": "Serves /KIZUNA_CREATOR_SANDBOX.html",
+        "/forge": "Serves /KIZUNA_CHARACTER_FORGE.html",
+        "/api/firebase-config": "GET — serves firebase-applet-config.json",
+        "/api/forge/characters": "GET/POST/DELETE — CRUD for models/forge_characters/*.json",
+        "/api/coop/sessions": "POST/GET/SSE — CoopPveSessionManager (UNWIRED from KIZUNA.html)",
+        "/api/pipeline/audit-status": "GET — reads pipeline audit status JSON",
+        "/api/pipeline/queue": "GET/POST — reads/writes pipeline/effect_polish_queue.json",
+        "/api/workspace/files": "GET — workspace directory listing",
+        "/api/workspace/write-file": "POST — restricted file write endpoint"
+      }
+    },
+    "playable_game_entry": {
+      "file": "/KIZUNA.html",
+      "boot_function": "boot() (L2471-2504)",
+      "boot_sequence": [
+        "1. Module evaluation: instantiate KpackStreamer('/models/pack', 128, 3), KizunaAudioEngine(), loadSaveData() from localStorage['KIZUNA_PLAYABLE_SAVE_V2']",
+        "2. Create default economy (createStarterEconomy), director (createDirectorState), combat (createCombatState)",
+        "3. boot(): applySavedSettingsToUi(), updateTitleVaultAndNgButtons(), bind all DOM/keyboard/mouse listeners",
+        "4. warmupCoreAndWavePacks(2): async load core_heroes, core_mobs, core_items, core_insects, core_secrets (404!), plus Wave 2 boss pack",
+        "5. Spawn static preview Wave 2 behind title screen",
+        "6. requestAnimationFrame(mainLoop)"
+      ]
+    }
+  },
+  "main_loop_trace": {
+    "file": "/KIZUNA.html",
+    "function": "mainLoop(nowMs) (L2297-2442)",
+    "timing_contract": {
+      "sim_dt_sec": 0.016666666666666666,
+      "sim_hz": 60,
+      "max_frame_dt_sec": 0.05,
+      "max_substeps_per_raf": 4,
+      "raster_idle_headroom_ms": 11.0,
+      "raster_max_budget_ms": 4.0
+    },
+    "simulation_order_per_60hz_tick": [
+      { "step": 1, "owner": "KIZUNA.html:mainLoop", "action": "pollGamepadInput() -> merge into combat.input" },
+      { "step": 2, "owner": "KIZUNA.html:mainLoop", "action": "If presentation.opening.active -> stepOpeningBeat() + DOM update (early return from combat)" },
+      { "step": 3, "owner": "KIZUNA.html:mainLoop", "action": "If presentation.bossCue.active && controlsLocked -> stepBossCueFrame() + DOM update (freezes combat during Frost entrance)" },
+      { "step": 4, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Reset state.events, tick++, decay trauma/shake; early return if hitstopFrames > 0" },
+      { "step": 5, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "tickInputBuffer(state.inputBuffer)" },
+      { "step": 6, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Tick player status timers (invuln, hitFlash, chill, slow, root, burn DoT every 36f clamped at hp>=1), cooldowns, animTime, poseFrames" },
+      { "step": 7, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Compute movement vector, aimAngle, facingDir; consume buffered dash -> update player (x, y, dashTrail, walkCyclePhase)" },
+      { "step": 8, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Consume buffered potion -> buffered signature -> tick/auto-fire equipped item activeSpells -> firePlayerPrimary (D2 IAS breakpoint) -> auto-fire executeDropSkillRelease" },
+      { "step": 9, "owner": "src/game/boss_director.mjs:stepBossDirector", "action": "OR stepSpaceInvadersFrame(): boss phase2 check (<=50% HP), deckCooldowns decay, casting progression (castAngle track until castLockTick, executeBossCastRelease at castFireTick, chargeActive velocity) OR idle chase + pickBossAttack + beginBossAttack; mob pursuit/ranged shot/melee contact" },
+      { "step": 10, "owner": "src/game/combat_engine.mjs:checkPickupCollisions", "action": "Collect 8 Kirby drop skill pickups & secret floor props (sign, feather, stone, butcher_seal)" },
+      { "step": 11, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Step pools.hitboxes[48]: windup_track (moves trackPlayer shapes to live player) -> windup_lock -> active (evaluateHitAndGraze if damage > 0) -> linger" },
+      { "step": 12, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Step state.zones[]: frost_barrier_cage, frost_blizzard, isoka_bungee_wall, slow/burn/damage puddles" },
+      { "step": 13, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Step pools.projectiles[420]: lifetime, boomerang turn, player homing, accel, loopAmp sine wave, bungeeTurnsLeft, maxRangePx, wall bounce/despawn, enemy->player hit/graze, player->enemy hit/explode/split/pierce/bounce" },
+      { "step": 14, "owner": "src/game/combat_engine.mjs:stepCombatFrame", "action": "Step ascendingSouls[], pools.particles[220], pools.floatTexts[64]" },
+      { "step": 15, "owner": "KIZUNA.html:mainLoop", "action": "stepActionTutorial() + DOM tutorial chip update + drain combat.events into audio.sfxPlay() and Frost shatter cue" }
+    ],
+    "post_simulation_per_raf_frame": [
+      { "step": 1, "action": "Update audio BGM boss IDs & combat intensity" },
+      { "step": 2, "action": "Check player.hp <= 0 -> showEndScreen(false)" },
+      { "step": 3, "action": "Check isWaveCleared(combat) -> increment waveClearPendingFrames++ (DEFECT: rAF-rate dependent, not 60Hz) -> at >= 54 call handleWaveVictoryStep()" },
+      { "step": 4, "action": "renderArenaFrame(ctx, combat, director, streamer, options) across 14 Canvas2D layers" },
+      { "step": 5, "action": "syncHud() DOM refresh" },
+      { "step": 6, "action": "If renderElapsedMs < 11.0 -> streamer.flushRasterQueue(min(4.0, 11.0 - renderElapsedMs))" }
+    ]
+  },
+  "render_layers_exact_order": [
+    { "layer": "1-2", "file": "/src/game/arena_renderer.mjs", "lines": "554-574", "content": "Static offscreen cached background + playable floor + 64px grid + border" },
+    { "layer": "3", "file": "/src/game/arena_renderer.mjs", "lines": "576-627", "content": "Hero-only radial light stamp (270px) + dynamic vignette stamp + Frost entrance/shatter floor cue" },
+    { "layer": "4", "file": "/src/game/arena_renderer.mjs", "lines": "668-670", "content": "Active telegraph shapes (pools.hitboxes)" },
+    { "layer": "4.5", "file": "/src/game/arena_renderer.mjs", "lines": "672-673", "content": "Attack hazard zones (state.zones)" },
+    { "layer": "5", "file": "/src/game/arena_renderer.mjs", "lines": "675-724", "content": "Secret floor objects (Signs, Feathers, Stones, Butcher's Seal) + 8 Drop Skill pickups (fallback circles because core_secrets.kpack.json missing)" },
+    { "layer": "6", "file": "/src/game/arena_renderer.mjs", "lines": "726-784", "content": "Ground loot drops (rarity beam + sharedItemIconAtlas 36px icon + proximity/Unique+ nameplates)" },
+    { "layer": "7", "file": "/src/game/arena_renderer.mjs", "lines": "786-813", "content": "Character elliptical shadows + boss/elite-only pulsing ground aura rings" },
+    { "layer": "8", "file": "/src/game/arena_renderer.mjs", "lines": "815-856", "content": "Hero avatar rig (or persistent corpse) + drop skill orbiters + 85% graze rim + gold diamond hurtbox [ALWAYS DRAWN BEFORE LAYER 9 — NO Y-SORT]" },
+    { "layer": "9", "file": "/src/game/arena_renderer.mjs", "lines": "858-950", "content": "Space Invaders row + Enemies & Bosses in array insertion order [NO Y-SORT, NO boss liftY]" },
+    { "layer": "10", "file": "/src/game/arena_renderer.mjs", "lines": "952-1064", "content": "Player & Enemy projectiles (canonical RLE sprites, pending-raster plain circles, or yellow MISSING diamond)" },
+    { "layer": "11", "file": "/src/game/arena_renderer.mjs", "lines": "1066-1088", "content": "Ascending souls (70px minor / 130px Sovereign arcs)" },
+    { "layer": "12", "file": "/src/game/arena_renderer.mjs", "lines": "1090-1104", "content": "Particles (pools.particles)" },
+    { "layer": "13", "file": "/src/game/arena_renderer.mjs", "lines": "1106-1124", "content": "Floating combat text (pools.floatTexts)" },
+    { "layer": "14", "file": "/src/game/arena_renderer.mjs", "lines": "1126-1150", "content": "Low-HP (<28%) pulsing crimson radial vignette border" }
+  ],
+  "subsystems": [
+    { "name": "HTTP Server & API", "file": "/server.js", "status": "WORKING_WITH_LIMITATIONS" },
+    { "name": "Playable Game Shell & Main Loop", "file": "/KIZUNA.html", "status": "WORKING_WITH_LIMITATIONS" },
+    { "name": "Combat & Physics Simulation", "file": "/src/game/combat_engine.mjs", "status": "WORKING_WITH_LIMITATIONS" },
+    { "name": "Boss Director & Scheduling", "file": "/src/game/boss_director.mjs", "status": "DEFECTIVE" },
+    { "name": "Canonical Boss Attack Catalog", "file": "/src/game/boss_attack_catalog.mjs", "status": "WORKING_WITH_LIMITATIONS" },
+    { "name": "Authoritative Attack Spatial Contract", "file": "/src/game/attack_spatial_contract.mjs", "status": "DEFECTIVE" },
+    { "name": "14-Layer Arena Renderer", "file": "/src/game/arena_renderer.mjs", "status": "PARTIAL" },
+    { "name": "Hero Avatar Rig (Sev & SevF)", "file": "/src/game/hero_avatar_rig.mjs", "status": "PARTIAL" },
+    { "name": "Kpack RLE Streamer & Rasterizer", "file": "/src/game/kpack_streamer.mjs", "status": "WORKING_WITH_LIMITATIONS" },
+    { "name": "D2 Loot Economy & Loadout", "file": "/src/game/loot_economy.mjs", "status": "WORKING_WITH_LIMITATIONS" },
+    { "name": "Modular Item Art Engine", "file": "/src/game/item_art_engine.mjs", "status": "WORKING_WITH_LIMITATIONS" },
+    { "name": "Local Save, Codex & Stash", "file": "/src/game/save_codex.mjs", "status": "WORKING_VERIFIED" },
+    { "name": "Firebase Auth & Cloud Save", "file": "/src/game/cloud_save.mjs", "status": "PARTIAL" },
+    { "name": "SQL Database", "file": null, "status": "MISSING" },
+    { "name": "Co-op PvE Session Manager", "file": "/src/game/coop_session_manager.mjs", "status": "PARTIAL" },
+    { "name": "Web Audio Engine", "file": "/src/game/audio_engine.mjs", "status": "WORKING_VERIFIED" },
+    { "name": "Cinematics & Action Tutorial", "file": "/src/game/cinematics_tutorial.mjs", "status": "WORKING_VERIFIED" }
+  ],
+  "scale_and_proportion_measurements": {
+    "canvas_resolution": { "width": 1280, "height": 760 },
+    "cell_size_px": { "CELL_W": 2.6, "CELL_H": 4.05 },
+    "hero_scale": 0.42,
+    "mob_scale": 0.36,
+    "boss_base_scale": 0.62,
+    "measured_heights_px": {
+      "hero_sev_base_idle": { "wPx": 53.5, "hPx": 110.6, "grid": "128x74", "ground_anchor": null, "sockets": 0, "baked_poses": ["idle", "windup", "active"] },
+      "hero_sevf_base_idle": { "wPx": 76.4, "hPx": 102.1, "grid": "128x74", "ground_anchor": null, "sockets": 0, "baked_poses": ["idle", "windup", "active"] },
+      "mobs_min_max_hPx": { "min": 62.7, "max": 96.2, "note": "mob_pig_elite is 96.2px, nearly as tall as SevF (102.1px)" },
+      "insect_bosses_at_062": {
+        "forge_crimson_hornet": { "wPx": 141.9, "hPx": 80.4, "note": "SMALLER than Sev (110.6px)" },
+        "forge_scarab_juggernaut": { "wPx": 122.5, "hPx": 82.9, "note": "SMALLER than Sev (110.6px)" },
+        "forge_broodmother_widow": { "wPx": 138.6, "hPx": 108.0, "note": "SMALLER than Sev (110.6px)" }
+      },
+      "frost_at_062": { "neutral_hPx": 118.0, "atk_f8_hPx": 128.1, "grid": "108x60", "ground_anchor": null, "note": "Only ~7% taller than Sev" },
+      "ronin_at_062": { "neutral_hPx": 178.3, "atk_f0_hPx": 180.8, "atk_f8_hPx": 168.2, "neutral_grid": "128x74", "atk_grid": "232x144", "ga": [116, 107] },
+      "brinebeard_at_065": { "neutral_hPx": 171.4, "atk_f0_hPx": 176.6, "atk_f8_hPx": 171.4, "neutral_grid": "128x74", "atk_grid": "232x144", "ga": [116, 107] },
+      "wobble_at_065": { "neutral_hPx": 176.6, "atk_f0_hPx": 184.6, "atk_f8_hPx": 181.9, "neutral_grid": "128x74", "atk_grid": "232x144", "ga": [116, 99] },
+      "honeybear_at_065": { "neutral_hPx": 145.0, "atk_f0_hPx": 171.4, "atk_f8_hPx": 152.9, "neutral_grid": "128x74", "atk_grid": "232x144", "ga": [116, 95], "note": "+26.4px sudden height jump on neutral->attack transition" },
+      "hollowwarden_at_068": { "neutral_hPx": 185.1, "atk_f0_hPx": 218.2, "atk_f8_hPx": 232.0, "neutral_grid": "128x74", "atk_grid": "232x144", "ga": [116, 102], "note": "+46.9px jump on attack" }
+    }
+  }
+}

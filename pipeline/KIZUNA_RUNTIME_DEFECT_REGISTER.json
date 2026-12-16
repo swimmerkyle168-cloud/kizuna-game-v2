@@ -1,0 +1,72 @@
+{
+  "schema": "kizuna.runtime_defect_register.v1",
+  "wave": "wave1_calibration",
+  "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+  "protectedBenchmarks": [
+    "boss_ronin.kpack.json",
+    "boss_brinebeard.kpack.json",
+    "boss_frost.kpack.json",
+    "boss_lina_reverse.kpack.json",
+    "boss_vespa.kpack.json",
+    "boss_moonhowl.kpack.json"
+  ],
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "P0",
+      "system": "combat_engine + boss_director",
+      "title": "Moving melee boss lunges detached hitbox from boss body during active phase",
+      "rootCause": "Boss melee hitboxes froze static shape coordinates at windup commit while boss.x/boss.y lunged forward.",
+      "resolution": "Added followBossMotion, chargeSpanPx, weaponReachPx, and lockedAngle to hitbox pool; stepCombatFrame now syncs live swept melee capsule to moving boss body strictly inside the locked telegraph corridor.",
+      "verifiedOn": ["king_wobble:wobble_mallet_swipe", "honeybear:honeybear_fury_swipes", "honeybear:honeybear_ground_slam"]
+    },
+    {
+      "id": "DEF-002",
+      "severity": "P0",
+      "system": "boss_director + attack_spatial_contract",
+      "title": "Missing explicit Target-Lock lifecycle (TRACKING -> LOCKED -> RELEASED)",
+      "rootCause": "Attack aim and targeted zones lacked an explicit lock commit phase, causing ambiguity between pre-lock tracking and post-lock dodging.",
+      "resolution": "Implemented targetLockState (IDLE | TRACKING | LOCKED | RELEASED), lockedCastAngle, lockedTargetX/Y, and originAnchorX/Y in boss_director.mjs; pre-lock zones track smoothly and freeze rigidly upon lock commit with zero post-lock homing."
+    },
+    {
+      "id": "DEF-003",
+      "severity": "P0",
+      "system": "boss_director",
+      "title": "Projectile overrun beyond intended telegraph travel range",
+      "rootCause": "Speed * lifetime on rolling barrels, thrown mallets, dropped tomatoes, honey pots, and post-Vespa fans could exceed telegraph bounds.",
+      "resolution": "Clamped projectile maxRangePx and lifetime against canonical telegraph reach on wobble_barrel_spin, wobble_mallet_throw, wobble_tomato_drop, honeybear_thrown_pot, and post-Vespa fan/ring attacks."
+    },
+    {
+      "id": "DEF-004",
+      "severity": "P0",
+      "system": "arena_renderer + attack_spatial_contract",
+      "title": "2.5D depth sorting, aerial liftY elevation, and neutral-vs-attack sprite scale mismatch",
+      "rootCause": "Hero and bosses rendered in fixed z-order without feetY sorting, liftY was unused during jumps, and attack frames with different ink heights could pop in scale.",
+      "resolution": "Added feetY-sorted Hero/Boss/Mob actor rendering in arena_renderer.mjs, drawY liftY elevation with ground-anchored shrinking shadow, and computeBossFrameScaleFactor normalization (preserving 1.0x on protected benchmark bosses)."
+    },
+    {
+      "id": "DEF-005",
+      "severity": "P1",
+      "system": "combat_engine",
+      "title": "Unwired status effects (PUSH, PULL, POISON) and affixes (thorns, dashChargeMax)",
+      "rootCause": "Catalog items referenced push/pull/poison, thorns reflection, and multi-charge dashes not handled in combat_engine.mjs.",
+      "resolution": "Wired POISON DoT, PUSH/PULL impulse displacement, thorns damage reflection in applyDamageToPlayer, and multi-charge dashChargeMax (up to 3) in combat_engine.mjs."
+    },
+    {
+      "id": "DEF-006",
+      "severity": "P0",
+      "system": "item_art_engine",
+      "title": "Unique/Set/Mythic items relied on generic procedural hash templates instead of craftsmanship grammar",
+      "rootCause": "Only 5 hand-tuned calibration recipes existed; remaining items lacked cultural metallurgy, mechanical stone settings, and aura-off silhouette identity.",
+      "resolution": "Added Global Craft Reference Library (8 traditions, direct_copy_prohibited: true), 3 new metallurgy finishes, 5 mechanical stone settings, cultural surface overlays, and 8 Blind Calibration Items passing Aura-OFF IoU < 0.80."
+    },
+    {
+      "id": "DEF-007",
+      "severity": "P0",
+      "system": "core_heroes.kpack.json + hero_avatar_rig.mjs",
+      "title": "Sev/SevF had baked-in weapons colliding with sockets; Werewolf was upright humanoid instead of hunched digitigrade beast",
+      "rootCause": "Legacy hero frames baked static weapons into neutral poses and reused humanoid posture for werewolf forms.",
+      "resolution": "Reconstructed Normal Sev, Normal SevF (distinct female silhouette, IoU 0.684 vs Sev), and Hunched Digitigrade Werewolf (Sev & SevF) with clean unarmed hands, 8 canonical rig states (including transform), calibrated sockets, and preserved Fire/Ice Valkyrie wings."
+    }
+  ]
+}

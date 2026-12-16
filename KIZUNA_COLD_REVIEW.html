@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIZUNA — Wave 1 Calibration Cold Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0b0e14;
+      --bg-surface: #131822;
+      --bg-elevated: #1a2130;
+      --border-hairline: rgba(212, 162, 76, 0.22);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --gold: #d4a24c;
+      --gold-bright: #f2cf84;
+      --text-primary: #f1ede4;
+      --text-secondary: #a7b0c0;
+      --text-muted: #707b8f;
+      --danger: #e05a47;
+      --safe: #49b37d;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 3-Zone Architectural Top Bar */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 28px;
+      height: 60px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      letter-spacing: 0.12em;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      height: 100%;
+      align-items: stretch;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 18px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold);
+    }
+
+    .top-links {
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+      align-items: center;
+    }
+    .top-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 3px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .top-link:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+    .section-header h2 {
+      margin: 0 0 6px 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+    }
+    .section-header p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      max-width: 680px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 3px;
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn.active {
+      background: rgba(212, 162, 76, 0.16);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    select.ctrl-select {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 3px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Tab 1: Blind 8-Item Grid */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 1024px) {
+      .item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .item-card:hover, .item-card.selected {
+      border-color: var(--gold);
+    }
+    .item-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 45%, #192131 0%, #0d1119 72%);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+      padding: 14px;
+    }
+    .item-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .item-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+    .item-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .detail-strip {
+      margin-top: 22px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 140px 1fr 260px;
+      gap: 24px;
+      align-items: center;
+    }
+    .metric-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      border-left: 1px solid var(--border-subtle);
+      padding-left: 20px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .metric-label { color: var(--text-muted); }
+    .metric-val { color: var(--text-primary); font-weight: 600; }
+
+    /* Tab 2: Hero Avatar Grid */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 1080px) {
+      .avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .avatar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .avatar-card canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      background: linear-gradient(180deg, #121722 0%, #0d1018 76%, #181c26 100%);
+    }
+    .avatar-caption {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .avatar-caption h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+    .avatar-caption span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .avatar-notes {
+      padding: 0 16px 14px 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .scale-compare-box {
+      margin-top: 22px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 18px 20px;
+    }
+    .scale-compare-box h3 {
+      margin: 0 0 10px 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--gold-bright);
+    }
+
+    /* Tab 3: Combat Calibration */
+    .combat-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .combat-layout { grid-template-columns: 1fr; }
+    }
+    .combat-stage-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    #combatCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0a0d14;
+    }
+    .combat-readout {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .combat-readout h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--gold-bright);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+    .kv-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { color: var(--text-primary); font-weight: 600; text-align: right; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>KIZUNA</h1>
+      <span>Wave 1 Calibration Cold Review</span>
+    </div>
+    <nav class="nav-tabs" aria-label="Calibration Review Tracks">
+      <button class="nav-tab active" data-tab="items" type="button">Blind 8-Item Sheet</button>
+      <button class="nav-tab" data-tab="avatars" type="button">Hero Avatar Calibration</button>
+      <button class="nav-tab" data-tab="combat" type="button">Combat Spatial Calibration</button>
+    </nav>
+    <div class="top-links">
+      <a class="top-link" href="/forge">Item Forge</a>
+      <a class="top-link" href="/kizuna">Creator Sandbox</a>
+      <a class="top-link" href="/play">Live Arena</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: BLIND 8-ITEM COMPARISON SHEET -->
+    <section id="tab-items" class="panel active">
+      <div class="section-header">
+        <div>
+          <h2>Blind 8-Item Craftsmanship Comparison</h2>
+          <p>Defaults to Aura OFF and Labels HIDDEN so each silhouette, metallurgy finish, and stone setting must be recognizable on form alone before revealing catalog metadata.</p>
+        </div>
+        <div class="toolbar">
+          <button id="btnBlindAura" class="btn" type="button">Aura: OFF</button>
+          <button id="btnBlindLabels" class="btn" type="button">Labels: HIDDEN</button>
+          <button id="btnBlindSilhouette" class="btn" type="button">Silhouette Mask: OFF</button>
+        </div>
+      </div>
+
+      <div id="blindItemGrid" class="item-grid"></div>
+      <div id="blindItemDetail" class="detail-strip"></div>
+    </section>
+
+    <!-- TAB 2: PRIORITY HERO AVATAR CALIBRATION -->
+    <section id="tab-avatars" class="panel">
+      <div class="section-header">
+        <div>
+          <h2>Priority Hero Avatar Rig Calibration</h2>
+          <p>Normal Sev, Normal SevF (reconstructed distinct female anatomy), preserved Fire and Ice Valkyrie wings, and the locked Hunched Digitigrade Werewolf rendered through the live runtime rig.</p>
+        </div>
+        <div class="toolbar">
+          <select id="selAvatarDir" class="ctrl-select" aria-label="Avatar Facing Direction">
+            <option value="S">Facing: S (Front)</option>
+            <option value="SE">Facing: SE</option>
+            <option value="E" selected>Facing: E (Profile)</option>
+            <option value="NE">Facing: NE</option>
+            <option value="N">Facing: N (Back)</option>
+            <option value="NW">Facing: NW</option>
+            <option value="W">Facing: W</option>
+            <option value="SW">Facing: SW</option>
+          </select>
+          <select id="selAvatarState" class="ctrl-select" aria-label="Avatar Animation State">
+            <option value="idle" selected>State: Idle</option>
+            <option value="walk">State: Walk</option>
+            <option value="dash">State: Dash</option>
+            <option value="attack_melee">State: Melee Attack</option>
+            <option value="attack_cast">State: Spell Cast</option>
+            <option value="hit_react">State: Hit React</option>
+            <option value="transform">State: Transform</option>
+            <option value="dead">State: Defeat</option>
+          </select>
+          <button id="btnAvatarSockets" class="btn active" type="button">Socket Pins: ON</button>
+          <button id="btnAvatarEquip" class="btn active" type="button">Equipped Gear: ON</button>
+        </div>
+      </div>
+
+      <div id="avatarGrid" class="avatar-grid"></div>
+
+      <div class="scale-compare-box">
+        <h3>Boss Scale &amp; Ground-Anchor Hierarchy</h3>
+        <canvas id="scaleCompareCanvas" width="1280" height="210" style="width:100%;height:auto;display:block;border-radius:3px;background:#0c1018;"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMBAT SPATIAL CALIBRATION -->
+    <section id="tab-combat" class="panel">
+      <div class="section-header">
+        <div>
+          <h2>Combat Spatial Ownership &amp; Target-Lock Calibration</h2>
+          <p>Live runtime simulation verifying Target-Lock freezing on release, moving-boss swept melee capsules inside locked telegraph corridors, 2.5D depth Y-sorting, and scale guard parity.</p>
+        </div>
+        <div class="toolbar">
+          <select id="selCombatCase" class="ctrl-select" aria-label="Combat Calibration Encounter">
+            <option value="king_wobble">King Wobble — A01 Mallet Swipe</option>
+            <option value="honeybear">Honeybear — A01 Fury Swipes</option>
+            <option value="brinebeard">Captain Brinebeard — Benchmark (Protected)</option>
+          </select>
+          <button id="btnCombatMovePlayer" class="btn active" type="button">Player Motion: ORBITING</button>
+          <button id="btnCombatTrigger" class="btn" type="button">Trigger Attack Now</button>
+          <button id="btnCombatPause" class="btn" type="button">Pause Sim</button>
+        </div>
+      </div>
+
+      <div class="combat-layout">
+        <div class="combat-stage-wrap">
+          <canvas id="combatCanvas" width="920" height="520"></canvas>
+        </div>
+        <aside class="combat-readout">
+          <h3>Runtime Spatial Readout</h3>
+          <div id="combatMetrics" class="kv-block"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { MASTER_233_ITEMS_CATALOG } from '/src/game/loot_economy.mjs';
+    import {
+      CALIBRATION_8_ITEM_IDS,
+      CALIBRATION_8_RECIPES,
+      CRAFT_TRADITIONS,
+      resolveItemArtRecipe,
+      resolveItemCraftIdentity,
+      drawItemArtworkToCanvas,
+      auditCatalogVisualCoverage,
+    } from '/src/game/item_art_engine.mjs';
+    import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
+    import { ENGINE_CONSTANTS } from '/src/game/contracts.mjs';
+    import { renderHeroAvatarRig, getHeroRenderScale } from '/src/game/hero_avatar_rig.mjs';
+    import { createCombatState, stepCombatFrame } from '/src/game/combat_engine.mjs';
+    import { createDirectorState, createBossEntity, stepBossDirector, triggerCalibrationBossAttack } from '/src/game/boss_director.mjs';
+    import { renderArenaFrame } from '/src/game/arena_renderer.mjs';
+    import { evaluateAttackSpatialState } from '/src/game/attack_spatial_contract.mjs';
+
+    // Tab Routing
+    const tabs = document.querySelectorAll('.nav-tab');
+    const panels = {
+      items: document.getElementById('tab-items'),
+      avatars: document.getElementById('tab-avatars'),
+      combat: document.getElementById('tab-combat'),
+    };
+    let activeTab = 'items';
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        tabs.forEach((b) => b.classList.toggle('active', b === btn));
+        Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === activeTab));
+        if (activeTab === 'avatars') ensureHeroesLoaded();
+        if (activeTab === 'combat') ensureCombatReady();
+      });
+    });
+
+    // =========================================================================
+    // TAB 1: BLIND 8-ITEM SHEET
+    // =========================================================================
+    const itemState = {
+      auraOn: false,
+      revealLabels: false,
+      silhouetteOnly: false,
+      selectedId: CALIBRATION_8_ITEM_IDS[0],
+    };
+    const catalogAudit = auditCatalogVisualCoverage();
+    const cal8Items = CALIBRATION_8_ITEM_IDS.map((id) => {
+      const tpl = MASTER_233_ITEMS_CATALOG.find((x) => x.id === id);
+      const recipe = resolveItemArtRecipe(tpl, 0);
+      const craft = resolveItemCraftIdentity(tpl, recipe);
+      return { id, tpl, recipe, craft, calDef: CALIBRATION_8_RECIPES[id] };
+    });
+
+    function drawItemWithOptionalMask(canvas, item, size, auraOn, silhouetteOnly) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+      drawItemArtworkToCanvas(ctx, item, size, { auraOn, variantIndex: 0, showStars: false });
+      if (silhouetteOnly) {
+        const img = ctx.getImageData(0, 0, size, size);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] > 28) {
+            d[i] = 232; d[i + 1] = 224; d[i + 2] = 206; d[i + 3] = 255;
+          } else {
+            d[i + 3] = 0;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+    }
+
+    function renderBlindItemSheet() {
+      const grid = document.getElementById('blindItemGrid');
+      grid.innerHTML = '';
+      cal8Items.forEach((entry, idx) => {
+        const card = document.createElement('div');
+        card.className = `item-card ${itemState.selectedId === entry.id ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="item-stage">
+            <canvas width="112" height="112" data-role="lg"></canvas>
+            <canvas width="48" height="48" data-role="sm" style="border:1px solid rgba(255,255,255,0.08);background:#090c12;"></canvas>
+          </div>
+          <div class="item-meta">
+            <div class="item-index">SPECIMEN 0${idx + 1} · ${itemState.revealLabels ? entry.tpl.rarity.toUpperCase() : 'BLIND'}</div>
+            <div class="item-title">${itemState.revealLabels ? entry.tpl.name : `Unlabeled Specimen #${idx + 1}`}</div>
+            <div class="item-sub">${itemState.revealLabels ? `${entry.tpl.type} · ${entry.craft.craftLabel}` : 'Inspect silhouette, material contrast, and stone mounting with Aura OFF.'}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          itemState.selectedId = entry.id;
+          renderBlindItemSheet();
+        });
+        grid.appendChild(card);
+        drawItemWithOptionalMask(card.querySelector('[data-role="lg"]'), entry.tpl, 112, itemState.auraOn, itemState.silhouetteOnly);
+        drawItemWithOptionalMask(card.querySelector('[data-role="sm"]'), entry.tpl, 48, itemState.auraOn, itemState.silhouetteOnly);
+      });
+
+      const active = cal8Items.find((e) => e.id === itemState.selectedId) || cal8Items[0];
+      const detail = document.getElementById('blindItemDetail');
+      detail.innerHTML = `
+        <canvas id="detailItemCanvas" width="128" height="128" style="background:#0c1018;border:1px solid rgba(212,162,76,0.28);border-radius:3px;"></canvas>
+        <div>
+          <div class="item-index">${itemState.revealLabels ? `${active.calDef.calibrationRole} · ${active.tpl.type}` : 'BLIND SPECIMEN INSPECTOR (CLICK "LABELS: REVEALED" TO VERIFY IDENTITY)'}</div>
+          <h3 style="margin:6px 0 8px 0;font-family:var(--font-display);font-size:20px;color:var(--gold-bright);">${itemState.revealLabels ? active.tpl.name : 'Identity Masked'}</h3>
+          <p style="margin:0 0 8px 0;color:var(--text-secondary);font-size:13px;line-height:1.55;">
+            ${itemState.revealLabels ? active.craft.makerSummary : 'Evaluate whether the weapon class, material language, and structural centerpiece are unmistakable before lifting the blind mask.'}
+          </p>
+          ${itemState.revealLabels ? `<div style="font-size:12.5px;color:var(--text-primary);">Construction: <strong>${active.recipe.primaryShape}</strong> · Guard: <strong>${active.recipe.guard}</strong> · Setting: <strong>${active.craft.stoneSetting}</strong> · Surface: <strong>${active.craft.surfaceTreatment}</strong></div>` : ''}
+        </div>
+        <div class="metric-list">
+          <div class="metric-row"><span class="metric-label">Catalog Aura-OFF</span><span class="metric-val">${catalogAudit.distinctAuraOffRenders} / ${catalogAudit.totalCatalogItems}</span></div>
+          <div class="metric-row"><span class="metric-label">Aura-OFF Collisions</span><span class="metric-val">${catalogAudit.auraOffCollisionCount}</span></div>
+          <div class="metric-row"><span class="metric-label">Max Same-Class IoU</span><span class="metric-val">${catalogAudit.silhouetteIoU.maxSameClassIoU.toFixed(3)} (&lt; 0.80)</span></div>
+          <div class="metric-row"><span class="metric-label">IoU Pairs &ge; 0.80</span><span class="metric-val">${catalogAudit.silhouetteIoU.iouPairsOverThresholdCount}</span></div>
+          <div class="metric-row"><span class="metric-label">Global Traditions</span><span class="metric-val">${Object.keys(CRAFT_TRADITIONS).length} Active</span></div>
+        </div>
+      `;
+      drawItemWithOptionalMask(document.getElementById('detailItemCanvas'), active.tpl, 128, itemState.auraOn, itemState.silhouetteOnly);
+    }
+
+    document.getElementById('btnBlindAura').addEventListener('click', (e) => {
+      itemState.auraOn = !itemState.auraOn;
+      e.target.classList.toggle('active', itemState.auraOn);
+      e.target.textContent = `Aura: ${itemState.auraOn ? 'ON' : 'OFF'}`;
+      renderBlindItemSheet();
+    });
+    document.getElementById('btnBlindLabels').addEventListener('click', (e) => {
+      itemState.revealLabels = !itemState.revealLabels;
+      e.target.classList.toggle('active', itemState.revealLabels);
+      e.target.textContent = `Labels: ${itemState.revealLabels ? 'REVEALED' : 'HIDDEN'}`;
+      renderBlindItemSheet();
+    });
+    document.getElementById('btnBlindSilhouette').addEventListener('click', (e) => {
+      itemState.silhouetteOnly = !itemState.silhouetteOnly;
+      e.target.classList.toggle('active', itemState.silhouetteOnly);
+      e.target.textContent = `Silhouette Mask: ${itemState.silhouetteOnly ? 'ON' : 'OFF'}`;
+      renderBlindItemSheet();
+    });
+    renderBlindItemSheet();
+
+    // =========================================================================
+    // TAB 2: HERO AVATAR CALIBRATION
+    // =========================================================================
+    const sharedStreamer = new KpackStreamer('/models/pack', 128, 4);
+    let heroesLoaded = false;
+    const avatarState = {
+      dir: 'E',
+      animState: 'idle',
+      showSockets: true,
+      showEquip: true,
+      tick: 0,
+    };
+
+    const PRIORITY_AVATARS = [
+      { key: 'hero_sev_base', heroBase: 'sev', heroForm: 'base', title: 'Normal Sev (Vanguard)', badge: 'RECONSTRUCTED', note: 'Broad pauldrons, V-taper armored cuirass, unarmed clean hands for socket gear.' },
+      { key: 'hero_sevf_base', heroBase: 'sevf', heroForm: 'base', title: 'Normal SevF (Blade-Dancer)', badge: 'RECONSTRUCTED', note: 'Distinct female anatomy: cinched waist, flared pleated battle skirt, flowing twin hair plumes (IoU 0.684 vs Sev).' },
+      { key: 'hero_sev_werewolf', heroBase: 'sev', heroForm: 'werewolf', title: 'Werewolf Sev (Beast)', badge: 'DIGITIGRADE', note: 'Locked hunched digitigrade beast plan: forward-hunched lupine spine, heavy mane, long clawed forelimbs, bent hind ankles.' },
+      { key: 'hero_sevf_werewolf', heroBase: 'sevf', heroForm: 'werewolf', title: 'Werewolf SevF (Huntress)', badge: 'DIGITIGRADE', note: 'Silver-ash alpha huntress variant on the locked hunched digitigrade beast skeleton.' },
+      { key: 'hero_sev_sunfire', heroBase: 'sev', heroForm: 'sunfire', title: 'Valkyrie Sunfire (Sev)', badge: 'WINGS PRESERVED', note: 'Approved Fire Valkyrie wings preserved byte-intact with calibrated hand & neck sockets.' },
+      { key: 'hero_sevf_ice', heroBase: 'sevf', heroForm: 'ice', title: 'Valkyrie Ice (SevF)', badge: 'WINGS PRESERVED', note: 'Approved Ice Valkyrie wings preserved byte-intact with calibrated hand & neck sockets.' },
+    ];
+
+    const sampleSword = MASTER_233_ITEMS_CATALOG.find((x) => x.id === 'seppukublade');
+    const sampleShield = MASTER_233_ITEMS_CATALOG.find((x) => x.id === 'portcullis');
+    const sampleCharm = MASTER_233_ITEMS_CATALOG.find((x) => x.id === 'hourglasspendant');
+
+    const avatarCanvases = [];
+    function buildAvatarCards() {
+      const grid = document.getElementById('avatarGrid');
+      grid.innerHTML = '';
+      avatarCanvases.length = 0;
+      for (const spec of PRIORITY_AVATARS) {
+        const card = document.createElement('div');
+        card.className = 'avatar-card';
+        card.innerHTML = `
+          <canvas width="360" height="240"></canvas>
+          <div class="avatar-caption">
+            <h3>${spec.title}</h3>
+            <span>${spec.badge}</span>
+          </div>
+          <div class="avatar-notes">${spec.note}</div>
+        `;
+        grid.appendChild(card);
+        avatarCanvases.push({ spec, canvas: card.querySelector('canvas') });
+      }
+    }
+    buildAvatarCards();
+
+    async function ensureHeroesLoaded() {
+      if (heroesLoaded) return;
+      await sharedStreamer.loadPack('core_heroes');
+      heroesLoaded = true;
+      drawScaleComparisonRuler();
+    }
+
+    function drawAvatarFrame() {
+      if (activeTab !== 'avatars' || !heroesLoaded) return;
+      avatarState.tick++;
+      const pack = sharedStreamer.rawPacks.get('core_heroes');
+      if (!pack) return;
+      const poseMap = {
+        idle: 'idle',
+        walk: 'idle',
+        dash: 'windup',
+        attack_melee: 'active',
+        attack_cast: 'active',
+        hit_react: 'windup',
+        transform: 'windup',
+        dead: 'idle',
+      };
+      const pose = poseMap[avatarState.animState] || 'idle';
+
+      for (const item of avatarCanvases) {
+        const { spec, canvas } = item;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Ground reference shadow plane
+        ctx.save();
+        ctx.strokeStyle = 'rgba(212, 162, 76, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(24, 188);
+        ctx.lineTo(canvas.width - 24, 188);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+        ctx.beginPath();
+        ctx.ellipse(180, 188, spec.heroForm === 'werewolf' ? 36 : 26, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const ent = pack.entities[spec.key];
+        const rle = ent?.poses?.[pose]?.[avatarState.dir] || ent?.dirs?.[avatarState.dir] || ent?.poses?.idle?.S;
+        const bmp = rle
+          ? sharedStreamer.getFrameBitmap('core_heroes', `${spec.key}:${pose}:${avatarState.dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H)
+          : null;
+
+        const mockPlayer = {
+          x: 180,
+          y: 158,
+          hp: avatarState.animState === 'dead' ? 0 : 100,
+          heroBase: spec.heroBase,
+          heroForm: spec.heroForm,
+          facingDir: avatarState.dir,
+          forceAnimState: avatarState.animState,
+          animTime: avatarState.tick,
+          walkCyclePhase: avatarState.tick * 0.22,
+          poseFrames: 6 + (avatarState.tick % 12),
+          attackAnimDuration: 18,
+          aimAngle: 0,
+          equipment: avatarState.showEquip ? {
+            rightHand: sampleSword,
+            leftHand: sampleShield,
+            neck: sampleCharm,
+          } : {},
+        };
+
+        renderHeroAvatarRig(ctx, { tick: avatarState.tick }, mockPlayer, sharedStreamer, bmp, {
+          packEntity: ent,
+          scaleOverride: getHeroRenderScale(mockPlayer) * 1.45,
+          drawSocketDebug: avatarState.showSockets,
+        });
+      }
+    }
+
+    function drawScaleComparisonRuler() {
+      const cvs = document.getElementById('scaleCompareCanvas');
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      const pack = sharedStreamer.rawPacks.get('core_heroes');
+      if (!pack) return;
+      const groundY = 176;
+      // Height guidelines
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+      ctx.fillStyle = '#707b8f';
+      ctx.font = '11px JetBrains Mono, monospace';
+      for (const h of [0, 60, 110, 150]) {
+        ctx.beginPath();
+        ctx.moveTo(48, groundY - h);
+        ctx.lineTo(cvs.width - 32, groundY - h);
+        ctx.stroke();
+        ctx.fillText(`${h}px`, 8, groundY - h + 4);
+      }
+
+      const entries = [
+        { label: 'Sev (0.42x)', key: 'hero_sev_base', scale: 0.42, x: 160 },
+        { label: 'SevF (0.42x)', key: 'hero_sevf_base', scale: 0.42, x: 350 },
+        { label: 'Werewolf (0.48x)', key: 'hero_sev_werewolf', scale: 0.48, x: 560 },
+        { label: 'Valkyrie (0.42x)', key: 'hero_sev_sunfire', scale: 0.42, x: 780 },
+      ];
+      for (const e of entries) {
+        const ent = pack.entities[e.key];
+        const rle = ent?.poses?.idle?.S;
+        const bmp = rle ? sharedStreamer.getFrameBitmap('core_heroes', `${e.key}:idle:S`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H) : null;
+        renderHeroAvatarRig(ctx, { tick: 0 }, {
+          x: e.x, y: groundY - 30, hp: 100, heroBase: e.key.includes('sevf') ? 'sevf' : 'sev',
+          heroForm: e.key.split('_').pop(), facingDir: 'S', equipment: {},
+        }, sharedStreamer, bmp, { packEntity: ent, scaleOverride: e.scale });
+        ctx.fillStyle = '#f1ede4';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.label, e.x, 198);
+      }
+
+      // Boss reference silhouettes (height benchmark bars for King Wobble & Honeybear)
+      const bossRefs = [
+        { label: 'King Wobble (0.68x)', h: 138, w: 82, x: 990, col: 'rgba(212,162,76,0.28)' },
+        { label: 'Honeybear (0.72x)', h: 148, w: 92, x: 1155, col: 'rgba(224,90,71,0.28)' },
+      ];
+      for (const b of bossRefs) {
+        ctx.fillStyle = b.col;
+        ctx.strokeStyle = 'rgba(242,207,132,0.65)';
+        ctx.fillRect(b.x - b.w / 2, groundY - b.h, b.w, b.h);
+        ctx.strokeRect(b.x - b.w / 2, groundY - b.h, b.w, b.h);
+        ctx.fillStyle = '#f2cf84';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.label, b.x, 198);
+      }
+      ctx.textAlign = 'left';
+    }
+
+    document.getElementById('selAvatarDir').addEventListener('change', (e) => { avatarState.dir = e.target.value; });
+    document.getElementById('selAvatarState').addEventListener('change', (e) => { avatarState.animState = e.target.value; });
+    document.getElementById('btnAvatarSockets').addEventListener('click', (e) => {
+      avatarState.showSockets = !avatarState.showSockets;
+      e.target.classList.toggle('active', avatarState.showSockets);
+      e.target.textContent = `Socket Pins: ${avatarState.showSockets ? 'ON' : 'OFF'}`;
+    });
+    document.getElementById('btnAvatarEquip').addEventListener('click', (e) => {
+      avatarState.showEquip = !avatarState.showEquip;
+      e.target.classList.toggle('active', avatarState.showEquip);
+      e.target.textContent = `Equipped Gear: ${avatarState.showEquip ? 'ON' : 'OFF'}`;
+    });
+
+    // =========================================================================
+    // TAB 3: COMBAT SPATIAL CALIBRATION (LIVE ENGINE)
+    // =========================================================================
+    const combatState = {
+      ready: false,
+      paused: false,
+      orbitPlayer: true,
+      caseKey: 'king_wobble',
+      sim: null,
+      director: null,
+      boss: null,
+      tick: 0,
+    };
+
+    const CASE_SPECS = {
+      king_wobble: { bossId: 'wobble', packKey: 'boss_wobble', atkId: 'A01', label: 'King Wobble — A01 Mallet Swipe' },
+      honeybear: { bossId: 'honeybear', packKey: 'boss_honeybear', atkId: 'A01', label: 'Honeybear — A01 Fury Swipes' },
+      brinebeard: { bossId: 'brinebeard', packKey: 'boss_brinebeard', atkId: 'A01', label: 'Captain Brinebeard — Protected Benchmark' },
+    };
+
+    async function setupCombatCase(caseKey) {
+      combatState.caseKey = caseKey;
+      const spec = CASE_SPECS[caseKey] || CASE_SPECS.king_wobble;
+      await sharedStreamer.loadPack('core_heroes');
+      await sharedStreamer.loadPack(spec.packKey);
+      const sim = createCombatState({ arenaW: 920, arenaH: 520 });
+      const director = createDirectorState({ seed: 2026 });
+      sim.player.x = 270;
+      sim.player.y = 290;
+      sim.player.hp = 9999;
+      sim.player.maxHp = 9999;
+      const boss = createBossEntity(sim, spec.bossId, 610, 265, 1);
+      sim.enemies.push(boss);
+      combatState.sim = sim;
+      combatState.director = director;
+      combatState.boss = boss;
+      combatState.tick = 0;
+      triggerCalibrationBossAttack(sim, boss, director, spec.atkId);
+      combatState.ready = true;
+    }
+
+    async function ensureCombatReady() {
+      if (!combatState.ready) await setupCombatCase(combatState.caseKey);
+    }
+
+    function tickCombatCalibration() {
+      if (activeTab !== 'combat' || !combatState.ready || !combatState.sim || !combatState.boss) return;
+      const sim = combatState.sim;
+      const director = combatState.director;
+      const boss = combatState.boss;
+      const spec = CASE_SPECS[combatState.caseKey];
+
+      if (!combatState.paused) {
+        combatState.tick++;
+        if (combatState.orbitPlayer) {
+          const ang = combatState.tick * 0.032;
+          sim.player.x = Math.max(90, Math.min(830, 460 + Math.cos(ang) * 210));
+          sim.player.y = Math.max(95, Math.min(440, 275 + Math.sin(ang * 1.3) * 125));
+        }
+        if (boss.attackState === 'idle' && combatState.tick % 35 === 0) {
+          boss.x = Math.max(200, Math.min(720, boss.x));
+          boss.y = Math.max(140, Math.min(390, boss.y));
+          triggerCalibrationBossAttack(sim, boss, director, spec.atkId);
+        }
+        stepBossDirector(sim, director);
+        stepCombatFrame(sim);
+        sim.player.hp = sim.player.maxHp;
+      }
+
+      const cvs = document.getElementById('combatCanvas');
+      const ctx = cvs.getContext('2d');
+      renderArenaFrame(ctx, sim, sharedStreamer);
+
+      // Update Spatial Readout
+      const activeHb = sim.pools.hitboxes.find((h) => h.active);
+      const spatial = evaluateAttackSpatialState(boss, boss.attackId || 'A01', boss.attackFrame || 0, sim.tick, sim.player);
+      const metricsEl = document.getElementById('combatMetrics');
+      metricsEl.innerHTML = `
+        <div class="kv-row"><span class="kv-k">Encounter</span><span class="kv-v">${boss.displayName}</span></div>
+        <div class="kv-row"><span class="kv-k">Boss State</span><span class="kv-v">${(boss.attackState || 'idle').toUpperCase()}</span></div>
+        <div class="kv-row"><span class="kv-k">Target Lock</span><span class="kv-v">${boss.targetLockState || 'IDLE'}</span></div>
+        <div class="kv-row"><span class="kv-k">Ownership Class</span><span class="kv-v">${spatial?.ownershipClass10 || '—'}</span></div>
+        <div class="kv-row"><span class="kv-k">Spaces Bound</span><span class="kv-v">${spatial?.spaces ? Object.keys(spatial.spaces).length : 0} / 8</span></div>
+        <div class="kv-row"><span class="kv-k">Follow Boss Motion</span><span class="kv-v">${activeHb?.followBossMotion ? 'LIVE SWEPT' : 'STATIC'}</span></div>
+        <div class="kv-row"><span class="kv-k">Boss Lift Y</span><span class="kv-v">${(boss.liftY || 0).toFixed(1)} px</span></div>
+        <div class="kv-row"><span class="kv-k">Boss Feet Y</span><span class="kv-v">${(boss.y + 44).toFixed(0)} px</span></div>
+        <div class="kv-row"><span class="kv-k">Player Feet Y</span><span class="kv-v">${(sim.player.y + 30).toFixed(0)} px</span></div>
+        <div class="kv-row"><span class="kv-k">Active Hitboxes</span><span class="kv-v">${sim.pools.hitboxes.filter((h) => h.active).length}</span></div>
+        <div class="kv-row"><span class="kv-k">Active Projectiles</span><span class="kv-v">${sim.pools.projectiles.filter((p) => p.active).length}</span></div>
+      `;
+    }
+
+    document.getElementById('selCombatCase').addEventListener('change', (e) => { setupCombatCase(e.target.value); });
+    document.getElementById('btnCombatMovePlayer').addEventListener('click', (e) => {
+      combatState.orbitPlayer = !combatState.orbitPlayer;
+      e.target.classList.toggle('active', combatState.orbitPlayer);
+      e.target.textContent = `Player Motion: ${combatState.orbitPlayer ? 'ORBITING' : 'STATIONARY'}`;
+    });
+    document.getElementById('btnCombatTrigger').addEventListener('click', () => {
+      if (combatState.sim && combatState.boss && combatState.director) {
+        const spec = CASE_SPECS[combatState.caseKey];
+        triggerCalibrationBossAttack(combatState.sim, combatState.boss, combatState.director, spec.atkId);
+      }
+    });
+    document.getElementById('btnCombatPause').addEventListener('click', (e) => {
+      combatState.paused = !combatState.paused;
+      e.target.classList.toggle('active', combatState.paused);
+      e.target.textContent = combatState.paused ? 'Resume Sim' : 'Pause Sim';
+    });
+
+    function loop() {
+      drawAvatarFrame();
+      tickCombatCalibration();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

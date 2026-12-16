@@ -111,6 +111,9 @@ export function buildArtifactInspectionSnapshot(item, economy = null) {
   const bossOrigin = getBossOriginForItem(item.id);
   const isEquipped = Boolean(
     economy && economy.equipped && (
+      item === economy.equipped.neck ||
+      item === economy.equipped.leftArm ||
+      item === economy.equipped.rightArm ||
       item === economy.equipped.weapon ||
       item === economy.equipped.shield ||
       (economy.equipped.charms || []).includes(item)

@@ -17,6 +17,18 @@ import { getEffectiveDropSkillState } from './combat_engine.mjs';
 import { resolveCanonicalAttackFrame } from './boss_attack_catalog.mjs';
 import { RARITY_COLORS } from './loot_economy.mjs';
 import { sharedItemIconAtlas } from './item_art_engine.mjs';
+import { computeBossFrameScaleFactor } from './attack_spatial_contract.mjs';
+import {
+  HERO_FOOT_OFFSET_Y,
+  BOSS_FOOT_OFFSET_Y,
+  MOB_FOOT_OFFSET_Y,
+  getPackNeutralToeOffset,
+  blitGroundAnchoredSprite,
+  computeGroundAnchoredRect,
+  renderHeroAvatarRig,
+} from './hero_avatar_rig.mjs';
+
+export { blitGroundAnchoredSprite, computeGroundAnchoredRect };
 
 function recordMissingCanonicalAsset(state, bossId, attackId, packKey, spriteKey, reason) {
   if (!state) return;
@@ -199,7 +211,13 @@ function drawSandboxAttackZones(ctx, state, streamer) {
 
     if (z.packKey && z.spriteKey) {
       const zPack = streamer?.rawPacks?.get(z.packKey);
-      const rle = zPack?.projectiles?.[z.spriteKey];
+      const stg = zPack?.projectileStages?.[z.spriteKey];
+      const rle = zPack?.projectiles?.[z.spriteKey]
+        || stg?.impact?.[0]
+        || stg?.residue?.[0]
+        || stg?.travel?.[0]
+        || stg?.formation?.[0]
+        || stg?.travel8dir?.S?.[0];
       if (rle) {
         const bmp = fetchFrameNonBlocking(streamer, z.packKey, `zone:${z.spriteKey}`, rle, zPack.palette, 0.95, 1.4);
         if (bmp && bmp.canvas) {
@@ -263,13 +281,48 @@ function drawTelegraphShape(ctx, hb, pal, tick) {
       ctx.stroke();
     }
     ctx.restore();
+  } else if (sh.kind === 'ellipse') {
+    ctx.ellipse(sh.x, sh.y, sh.rx || sh.radius || 80, sh.ry || sh.radius || 52, sh.angle || 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (!isActive) {
+      ctx.save();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      const sScale = Math.max(0.15, 1 - progress * 0.85);
+      ctx.ellipse(sh.x, sh.y, (sh.rx || 80) * sScale, (sh.ry || 52) * sScale, sh.angle || 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   } else if (sh.kind === 'capsule') {
-    const ang = sh.angle || 0;
-    const len = sh.length || 240;
     const r = sh.radius || 32;
+    if (isActive && hb.followBossMotion && hb.telegraphX !== undefined && hb.telegraphY !== undefined) {
+      const tX2 = hb.telegraphX2 ?? hb.telegraphX;
+      const tY2 = hb.telegraphY2 ?? hb.telegraphY;
+      const tLen = Math.hypot(tX2 - hb.telegraphX, tY2 - hb.telegraphY);
+      const tAng = Math.atan2(tY2 - hb.telegraphY, tX2 - hb.telegraphX);
+      ctx.save();
+      ctx.translate(hb.telegraphX, hb.telegraphY);
+      ctx.rotate(tAng);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.11)';
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.48)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.roundRect(-r, -r, tLen + r * 2, r * 2, r);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    const rawLen = sh.length ?? 120;
+    const effLen = sh.exactReach ? Math.max(4, rawLen - r) : rawLen;
+    const hasEndpoints = sh.x2 != null && sh.y2 != null && !(sh.x2 === 0 && sh.y2 === 0 && sh.length);
+    const segLen = hasEndpoints ? Math.hypot(sh.x2 - sh.x, sh.y2 - sh.y) : effLen;
+    const drawAng = hasEndpoints ? Math.atan2(sh.y2 - sh.y, sh.x2 - sh.x) : (sh.angle || 0);
     ctx.translate(sh.x, sh.y);
-    ctx.rotate(ang);
-    ctx.roundRect(-r * 0.25, -r, len + r * 0.5, r * 2, r);
+    ctx.rotate(drawAng);
+    ctx.roundRect(-r, -r, segLen + r * 2, r * 2, r);
     ctx.fill();
     ctx.stroke();
     if (!isActive) {
@@ -278,7 +331,7 @@ function drawTelegraphShape(ctx, hb, pal, tick) {
       ctx.font = '700 13px monospace';
       ctx.textBaseline = 'middle';
       ctx.globalAlpha = 0.72;
-      for (let d = 36; d < len - 20; d += 54) ctx.fillText('>>>', d + ((tick * 1.4) % 36), 0);
+      for (let d = 24; d < segLen - 8; d += 54) ctx.fillText('>>>', d + ((tick * 1.4) % 36), 0);
     }
   } else if (sh.kind === 'ring_arc') {
     const innerR = sh.innerRadius || 0;
@@ -650,7 +703,15 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.ellipse(obj.x, obj.y + 8, 20, 10, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
-    const secKey = obj.kind === 'feather' ? 'feather' : obj.kind === 'sign' ? `sign_${obj.signId.toLowerCase()}` : null;
+    const secKey = obj.kind === 'feather'
+      ? 'feather'
+      : obj.kind === 'sign'
+        ? `sign_${obj.signId.toLowerCase()}`
+        : obj.kind === 'stone'
+          ? 'stone_storm'
+          : obj.kind === 'butcher_seal'
+            ? 'porkking_seal'
+            : null;
     const bmp = secKey ? getSecretBitmap(streamer, secKey) : null;
     if (!blitCroppedSprite(ctx, bmp, obj.x, obj.y - 4, 0.85, false)) {
       ctx.fillStyle = obj.kind === 'stone' ? '#38bdf8' : '#c9a227';
@@ -749,17 +810,19 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     }
   }
 
-  // Layer 7: Shadows (all characters) + Boss/Elite-Only Ground Auras (NO rings around regular mobs!)
+  // Layer 7: Floor Shadows (always anchored on ground footY) + Boss/Elite-Only Ground Auras
   ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
   ctx.beginPath();
-  ctx.ellipse(lightX, lightY + 18, 22, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(lightX, lightY + (p.isDead ? 6 : HERO_FOOT_OFFSET_Y), 22, 9, 0, 0, Math.PI * 2);
   ctx.fill();
   for (let i = 0; i < state.enemies.length; i++) {
     const en = state.enemies[i];
     if (en.dead || en.hp <= 0) continue;
+    const footY = en.y + (en.isBoss ? BOSS_FOOT_OFFSET_Y : MOB_FOOT_OFFSET_Y);
+    const liftShrink = en.isBoss ? Math.max(0.55, 1 - (en.liftY || 0) / 140) : 1.0;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
     ctx.beginPath();
-    ctx.ellipse(en.x, en.y + (en.isBoss ? 34 : 18), en.hurtboxRadius * 1.15, en.isBoss ? 14 : 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(en.x, footY, en.hurtboxRadius * 1.15 * liftShrink, (en.isBoss ? 14 : 8) * liftShrink, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Boss & Elite-only ground aura rings (regular mobs stay crisp without floor aura rings)
@@ -771,82 +834,13 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       ctx.lineWidth = en.isBoss ? 2.2 : 1.5;
       ctx.beginPath();
       const pulseR = Math.sin(state.tick * 0.1 + i) * (en.isBoss ? 3.5 : 1.5);
-      ctx.ellipse(en.x, en.y + (en.isBoss ? 30 : 16), en.hurtboxRadius * 1.32 + pulseR, en.isBoss ? 15 : 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(en.x, footY, en.hurtboxRadius * 1.32 + pulseR, en.isBoss ? 15 : 9, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
   }
 
-  // Layer 8: Hero OR Persistent Sev Corpse + Drop Skill Orbiters + Always-On Gold Diamond Hurtbox
-  if (p.hp > 0 && !p.isDead) {
-    const heroBmp = getHeroBitmap(streamer, p);
-    ctx.save();
-    if (p.invulnFrames > 0 && Math.floor(p.invulnFrames / 2) % 2 === 0) ctx.globalAlpha = 0.55;
-    if (!blitCroppedSprite(ctx, heroBmp, p.x, p.y, 0.42, p.hitFlashFrames > 0, streamer)) {
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    const dropEff = getEffectiveDropSkillState(state);
-    if (dropEff.orbitCount > 0) {
-      ctx.save();
-      for (let oi = 0; oi < dropEff.orbitCount; oi++) {
-        const oa = state.tick * 0.065 + (Math.PI * 2 * oi) / dropEff.orbitCount;
-        const ox = p.x + Math.cos(oa) * 34;
-        const oy = p.y - 6 + Math.sin(oa) * 18;
-        const col = oi === 0 ? (dropEff.combo?.colorA || '#c9a227') : (dropEff.combo?.colorB || '#38bdf8');
-        ctx.globalAlpha = 0.28;
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(ox, oy, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // 85% Outer Rim Graze indicator + Always-On Gold Diamond Hurtbox Marker
-    ctx.save();
-    ctx.strokeStyle = pal.graze;
-    ctx.globalAlpha = 0.42;
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.hurtboxRadius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    drawGoldDiamond(ctx, p.x, p.y, 7.5, D2_CHROME_PALETTE.antiqueGold);
-  } else {
-    // Persistent Sev Corpse visible beneath the YOU DIED overlay
-    const cx = p.deadX || p.x;
-    const cy = p.deadY || p.y;
-    const deadBmp = getHeroBitmap(streamer, p, 'dead');
-    ctx.save();
-    ctx.globalAlpha = 0.85;
-    if (deadBmp && deadBmp.canvas) {
-      const corpseStamp = (streamer && typeof streamer.getDerivedStamp === 'function')
-        ? streamer.getDerivedStamp(deadBmp, 'corpse')
-        : deadBmp;
-      ctx.translate(cx, cy);
-      ctx.rotate(Math.PI * 0.44);
-      ctx.drawImage(corpseStamp.canvas, -(deadBmp.width * 0.21), -(deadBmp.height * 0.21), deadBmp.width * 0.42, deadBmp.height * 0.42);
-    } else {
-      ctx.fillStyle = '#475569';
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 22, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  // Layer 9: Enemies & Bosses (or Space Invaders Wave Row)
+  // Layer 8 & 9: 2.5D Depth-Sorted Actors (Hero, Bosses with liftY + attack scale guard, Mobs)
   if (state.spaceInvaders?.active) {
     const si = state.spaceInvaders;
     ctx.save();
@@ -877,25 +871,67 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.restore();
   }
 
+  const drawActors = [
+    {
+      kind: 'hero',
+      feetY: (p.isDead ? (p.deadY || p.y) : p.y) + HERO_FOOT_OFFSET_Y,
+    },
+  ];
   for (let i = 0; i < state.enemies.length; i++) {
     const en = state.enemies[i];
     if (en.dead || en.hp <= 0) continue;
+    drawActors.push({
+      kind: 'enemy',
+      en,
+      feetY: en.y + (en.isBoss ? BOSS_FOOT_OFFSET_Y : MOB_FOOT_OFFSET_Y),
+    });
+  }
+  drawActors.sort((a, b) => a.feetY - b.feetY);
+
+  for (let ai = 0; ai < drawActors.length; ai++) {
+    const actor = drawActors[ai];
+    if (actor.kind === 'hero') {
+      if (p.hp > 0 && !p.isDead) {
+        const heroBmp = getHeroBitmap(streamer, p);
+        renderHeroAvatarRig(ctx, state, p, streamer, heroBmp);
+      } else {
+        const deadBmp = getHeroBitmap(streamer, p, 'dead');
+        renderHeroAvatarRig(ctx, state, p, streamer, deadBmp, { deadBmp });
+      }
+      continue;
+    }
+
+    const en = actor.en;
     if (en.isBoss) {
       const bBmp = getBossBitmap(streamer, en);
-      if (!blitCroppedSprite(ctx, bBmp, en.x, en.y, 0.62 * (en.scale || 1), en.hitFlashFrames > 0, streamer)) {
+      const bPack = streamer?.rawPacks?.get(en.packKey);
+      const toeOffsetRows = getPackNeutralToeOffset(bPack, en.facingDir || 'S');
+      const frameScaleGuard = computeBossFrameScaleFactor(
+        bPack,
+        en.bossId,
+        en.attackState === 'casting',
+        en.facingDir || 'S',
+        en.attackId || 'A01'
+      );
+      const drawY = en.y + BOSS_FOOT_OFFSET_Y - (en.liftY || 0);
+      if (!blitGroundAnchoredSprite(ctx, bBmp, en.x, drawY, 0.62 * (en.scale || 1) * frameScaleGuard, en.hitFlashFrames > 0, streamer, toeOffsetRows)) {
         ctx.fillStyle = en.accentHex || '#f43f5e';
         ctx.beginPath();
-        ctx.arc(en.x, en.y, en.hurtboxRadius, 0, Math.PI * 2);
+        ctx.arc(en.x, en.y - (en.liftY || 0), en.hurtboxRadius, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#0b0b0d';
         ctx.font = '700 12px Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillText(en.displayName.slice(0, 12), en.x, en.y + 4);
+        ctx.fillText(en.displayName.slice(0, 12), en.x, en.y - (en.liftY || 0) + 4);
       }
     } else if (en.isSwattableMinion && en.bossPackKey && en.spriteKey) {
       const beePack = streamer?.rawPacks?.get(en.bossPackKey);
       const beeRle = beePack?.projectiles?.[en.spriteKey];
       let drewBee = false;
+      ctx.save();
+      if ((en.spawnGraceFrames || 0) > 0) {
+        ctx.globalAlpha = 0.45 + 0.35 * Math.sin((en.spawnGraceFrames || 0) * 0.4);
+      }
       if (beePack && beeRle) {
         const beeBmp = fetchFrameNonBlocking(streamer, en.bossPackKey, `bee:${en.spriteKey}`, beeRle, beePack.palette, 0.95, 1.45, [], 2);
         drewBee = blitCroppedSprite(ctx, beeBmp, en.x, en.y, 1.0, en.hitFlashFrames > 0, streamer);
@@ -910,9 +946,14 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       ctx.font = '800 9px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('1-HP', en.x, en.y - 18);
+      ctx.restore();
     } else {
       const mBmp = getMobBitmap(streamer, en);
-      if (!blitCroppedSprite(ctx, mBmp, en.x, en.y, 0.36 * (en.scale || 1), en.hitFlashFrames > 0, streamer)) {
+      ctx.save();
+      if ((en.spawnGraceFrames || 0) > 0) {
+        ctx.globalAlpha = 0.45 + 0.35 * Math.sin((en.spawnGraceFrames || 0) * 0.4);
+      }
+      if (!blitGroundAnchoredSprite(ctx, mBmp, en.x, en.y + MOB_FOOT_OFFSET_Y, 0.36 * (en.scale || 1), en.hitFlashFrames > 0, streamer, 0)) {
         ctx.fillStyle = en.accentHex || '#fb7185';
         ctx.beginPath();
         ctx.arc(en.x, en.y, en.hurtboxRadius, 0, Math.PI * 2);
@@ -925,7 +966,44 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
         ctx.fillStyle = en.isGoldGoblin ? '#facc15' : '#f43f5e';
         ctx.fillRect(en.x - bw * 0.5, en.y - en.hurtboxRadius - 12, bw * (en.hp / en.maxHp), 4);
       }
+      ctx.restore();
     }
+  }
+
+  // Always-On Tactical Player Hurtbox, Graze Rim & Drop Skill Orbiters drawn cleanly above sprites
+  if (p.hp > 0 && !p.isDead) {
+    const dropEff = getEffectiveDropSkillState(state);
+    if (dropEff.orbitCount > 0) {
+      ctx.save();
+      for (let oi = 0; oi < dropEff.orbitCount; oi++) {
+        const oa = state.tick * 0.065 + (Math.PI * 2 * oi) / dropEff.orbitCount;
+        const ox = p.x + Math.cos(oa) * 34;
+        const oy = p.y - 6 + Math.sin(oa) * 18;
+        const col = oi === 0 ? (dropEff.combo?.colorA || '#c9a227') : (dropEff.combo?.colorB || '#38bdf8');
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.strokeStyle = pal.graze;
+    ctx.globalAlpha = 0.42;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.hurtboxRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    drawGoldDiamond(ctx, p.x, p.y, 7.5, D2_CHROME_PALETTE.antiqueGold);
   }
 
   // Layer 10: Projectiles

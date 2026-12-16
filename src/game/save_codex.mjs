@@ -42,9 +42,11 @@ function clampNum(val, min, max, fallback = min) {
   return Math.max(min, Math.min(max, n));
 }
 
+export const SAVE_SCHEMA_VERSION = 3;
+
 export function createDefaultSaveData() {
   return {
-    version: 2,
+    version: SAVE_SCHEMA_VERSION,
     saveRevision: 1,
     updatedAtMs: 0,
     settings: {
@@ -61,6 +63,8 @@ export function createDefaultSaveData() {
     stats: {
       highestWave: 1,
       highestNgPlus: 0,
+      highestClearedNgPlus: 0,
+      ngPlusClears: 0,
       totalKills: 0,
       totalGrazes: 0,
       totalRuns: 0,
@@ -73,6 +77,7 @@ export function createDefaultSaveData() {
       jaminaFound: false,
       gatekeeperCleared: false,
       stormCleared: false,
+      porkKingCleared: false,
       spaceInvadersUnlocked: false,
     },
     bestiary: {},
@@ -113,6 +118,8 @@ function sanitizeStats(rawStats) {
   return {
     highestWave: clampInt(st.highestWave, 1, 999, 1),
     highestNgPlus: clampInt(st.highestNgPlus, 0, 99, 0),
+    highestClearedNgPlus: clampInt(st.highestClearedNgPlus, 0, 99, 0),
+    ngPlusClears: clampInt(st.ngPlusClears, 0, 100_000, 0),
     totalKills: clampInt(st.totalKills, 0, 10_000_000, 0),
     totalGrazes: clampInt(st.totalGrazes, 0, 10_000_000, 0),
     totalRuns: clampInt(st.totalRuns, 0, 1_000_000, 0),
@@ -132,11 +139,76 @@ function sanitizeSecrets(rawSecrets) {
     jaminaFound: Boolean(sec.jaminaFound),
     gatekeeperCleared: Boolean(sec.gatekeeperCleared),
     stormCleared: Boolean(sec.stormCleared),
+    porkKingCleared: Boolean(sec.porkKingCleared),
     spaceInvadersUnlocked: Boolean(sec.spaceInvadersUnlocked),
   };
 }
 
-function sanitizeStashItem(item, validCatalogIds = null) {
+function clonePlainJson(val) {
+  if (val === null || val === undefined) return val;
+  if (typeof val !== 'object') return val;
+  try {
+    return JSON.parse(JSON.stringify(val));
+  } catch (_err) {
+    return null;
+  }
+}
+
+function sanitizeRolledTraitsMap(rawTraits) {
+  if (!rawTraits || typeof rawTraits !== 'object' || Array.isArray(rawTraits)) return null;
+  const out = {};
+  const keys = Object.keys(rawTraits).slice(0, 24);
+  for (const k of keys) {
+    const val = Number(rawTraits[k]);
+    if (Number.isFinite(val)) out[String(k).slice(0, 32)] = val;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function sanitizeSpecialSpell(rawSpell) {
+  if (!rawSpell || typeof rawSpell !== 'object' || Array.isArray(rawSpell)) return null;
+  const out = {};
+  if (typeof rawSpell.key === 'string') out.key = rawSpell.key.slice(0, 64);
+  if (typeof rawSpell.name === 'string') out.name = rawSpell.name.slice(0, 80);
+  if (typeof rawSpell.desc === 'string') out.desc = rawSpell.desc.slice(0, 280);
+  if (typeof rawSpell.activation === 'string') out.activation = rawSpell.activation.slice(0, 48);
+  if (typeof rawSpell.pattern === 'string') out.pattern = rawSpell.pattern.slice(0, 48);
+  if (rawSpell.cooldown !== undefined) out.cooldown = String(rawSpell.cooldown).slice(0, 24);
+  if (typeof rawSpell.rangePx === 'number') out.rangePx = clampInt(rawSpell.rangePx, 0, 2000, 0);
+  if (typeof rawSpell.rangeLabel === 'string') out.rangeLabel = rawSpell.rangeLabel.slice(0, 48);
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function buildRecoveryStashLookup(storage = null) {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(SAVE_RECOVERY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const list = parsed?.saveData?.stash;
+    if (!Array.isArray(list) || list.length === 0) return null;
+    return list;
+  } catch (_err) {
+    return null;
+  }
+}
+
+function findRecoveryMatch(item, recoveryStashList) {
+  if (!Array.isArray(recoveryStashList) || !item) return null;
+  if (typeof item.instanceId === 'string' && item.instanceId) {
+    const byInst = recoveryStashList.find((r) => r && r.instanceId === item.instanceId && (r.rolledTraits || r.rolledAffixes));
+    if (byInst) return byInst;
+  }
+  if (item.id && typeof item.rolledAt === 'number' && item.rolledAt > 0) {
+    const byRoll = recoveryStashList.find((r) => r && r.id === item.id && r.rolledAt === item.rolledAt && (r.rolledTraits || r.rolledAffixes));
+    if (byRoll) return byRoll;
+  }
+  return recoveryStashList.find(
+    (r) => r && r.id === item.id && r.name === item.name && (r.rolledTraits || r.rolledAffixes)
+  ) || null;
+}
+
+export function sanitizeStashItem(item, validCatalogIds = null, recoveryStashList = null) {
   if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
   const idStr = typeof item.id === 'string' ? item.id.slice(0, 80) : '';
   const nameStr = typeof item.name === 'string' ? item.name.slice(0, 96) : '';
@@ -147,34 +219,116 @@ function sanitizeStashItem(item, validCatalogIds = null) {
     return null;
   }
 
-  const stars = clampInt(item.stars, 0, 2, 0);
+  let src = item;
+  const hasStats = Boolean(
+    (item.rolledTraits && typeof item.rolledTraits === 'object' && Object.keys(item.rolledTraits).length > 0) ||
+    (Array.isArray(item.rolledAffixes) && item.rolledAffixes.length > 0)
+  );
+  if (!hasStats && recoveryStashList) {
+    const rec = findRecoveryMatch(item, recoveryStashList);
+    if (rec) src = { ...rec, ...item, rolledTraits: rec.rolledTraits, rolledAffixes: rec.rolledAffixes, rolledBaseDmg: rec.rolledBaseDmg || item.rolledBaseDmg, rolledImplicit: rec.rolledImplicit || item.rolledImplicit, specialSpell: rec.specialSpell || item.specialSpell || item.spell };
+  }
+
+  const typeStr = typeof src.type === 'string' ? src.type.slice(0, 32) : 'Sword';
+  const inferredSlot = typeStr === 'Charm' ? 'neck' : 'hand';
+  const slotStr = (src.slot === 'neck' || src.slot === 'hand') ? src.slot : inferredSlot;
+
+  const stars = clampInt(src.stars, 0, 2, 0);
   const starMult = Number(Math.min(1.5, Math.max(1, 1 + stars * 0.25)).toFixed(2));
   const sigStarMult = Number(Math.min(0.6, Math.max(0.5, 0.5 + stars * 0.05)).toFixed(2));
   const out = {
     id: idStr || `rand_${nameStr.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 32)}`,
+    instanceId: typeof src.instanceId === 'string' && src.instanceId ? src.instanceId.slice(0, 64) : `${idStr || 'item'}_${clampInt(src.rolledAt, 0, Number.MAX_SAFE_INTEGER, 0)}`,
     name: nameStr || idStr,
-    rarity: VALID_RARITIES.includes(item.rarity) ? item.rarity : 'Magic',
-    type: typeof item.type === 'string' ? item.type.slice(0, 32) : 'Sword',
-    element: VALID_ELEMENTS.includes(item.element) ? item.element : 'physical',
+    rarity: VALID_RARITIES.includes(src.rarity) ? src.rarity : 'Magic',
+    type: typeStr,
+    slot: slotStr,
+    element: VALID_ELEMENTS.includes(src.element) ? src.element : 'physical',
     stars,
     starMult,
     sigStarMult,
-    goldValue: clampInt(item.goldValue, 1, 999999, 65),
+    goldValue: clampInt(src.goldValue, 1, 999999, 65),
   };
 
-  if (typeof item.set === 'string' && item.set.length > 0) out.set = item.set.slice(0, 32);
-  if (typeof item.rollQualityPct === 'number') out.rollQualityPct = clampInt(item.rollQualityPct, 0, 100, 50);
-  if (typeof item.rolledAt === 'number') out.rolledAt = clampInt(item.rolledAt, 0, Number.MAX_SAFE_INTEGER, 0);
-  if (typeof item.extractedAt === 'number') out.extractedAt = clampInt(item.extractedAt, 0, Number.MAX_SAFE_INTEGER, 0);
-  if (typeof item.lore === 'string') out.lore = item.lore.slice(0, 280);
-  if (item.rolledBaseDmg && typeof item.rolledBaseDmg === 'object') out.rolledBaseDmg = item.rolledBaseDmg;
-  if (item.rolledImplicit && typeof item.rolledImplicit === 'object') out.rolledImplicit = item.rolledImplicit;
-  if (Array.isArray(item.rolledAffixes)) out.rolledAffixes = item.rolledAffixes.slice(0, 8);
-  if (item.spell && typeof item.spell === 'object') out.spell = item.spell;
+  if (typeof src.set === 'string' && src.set.length > 0) out.set = src.set.slice(0, 32);
+  if (typeof src.rollQualityPct === 'number') out.rollQualityPct = clampInt(src.rollQualityPct, 0, 100, 50);
+  if (typeof src.isPerfect === 'boolean') out.isPerfect = src.isPerfect;
+  if (typeof src.isRandomDrop === 'boolean') out.isRandomDrop = src.isRandomDrop;
+  if (typeof src.rolledAt === 'number') out.rolledAt = clampInt(src.rolledAt, 0, Number.MAX_SAFE_INTEGER, 0);
+  if (typeof src.extractedAt === 'number') out.extractedAt = clampInt(src.extractedAt, 0, Number.MAX_SAFE_INTEGER, 0);
+  if (typeof src.lore === 'string') out.lore = src.lore.slice(0, 280);
+  if (src.rolledBaseDmg && typeof src.rolledBaseDmg === 'object') out.rolledBaseDmg = clonePlainJson(src.rolledBaseDmg);
+  if (src.rolledImplicit && typeof src.rolledImplicit === 'object') out.rolledImplicit = clonePlainJson(src.rolledImplicit);
+  if (Array.isArray(src.rolledAffixes)) out.rolledAffixes = clonePlainJson(src.rolledAffixes.slice(0, 8));
+
+  const cleanTraits = sanitizeRolledTraitsMap(src.rolledTraits);
+  if (cleanTraits) out.rolledTraits = cleanTraits;
+
+  const cleanSpell = sanitizeSpecialSpell(src.specialSpell || src.spell);
+  if (cleanSpell) out.specialSpell = cleanSpell;
+
+  if (Array.isArray(src.traits)) out.traits = clonePlainJson(src.traits.slice(0, 10));
+  if (Array.isArray(src.prefixes)) out.prefixes = clonePlainJson(src.prefixes.slice(0, 6));
+  if (Array.isArray(src.suffixes)) out.suffixes = clonePlainJson(src.suffixes.slice(0, 6));
+  if (src.artRecipe && typeof src.artRecipe === 'object') out.artRecipe = clonePlainJson(src.artRecipe);
+  if (typeof src.customPrimaryHex === 'string') out.customPrimaryHex = src.customPrimaryHex.slice(0, 24);
+  if (typeof src.customHiHex === 'string') out.customHiHex = src.customHiHex.slice(0, 24);
+
+  const hasValidStats = Boolean(out.rolledTraits || (Array.isArray(out.rolledAffixes) && out.rolledAffixes.length > 0));
+  if (!hasValidStats || src.damagedLegacyStats) {
+    out.damagedLegacyStats = true;
+  }
   return out;
 }
 
-export function migrateAndSanitizeSave(raw, validCatalogIds = null) {
+export function migrateEquippedSchema(rawEquipped, rawBackpack = [], maxBackpack = 24, validCatalogIds = null) {
+  const nextBackpack = Array.isArray(rawBackpack)
+    ? rawBackpack.map((it) => sanitizeStashItem(it, validCatalogIds)).filter(Boolean).slice(0, maxBackpack)
+    : [];
+  const recoveryInventory = [];
+
+  if (!rawEquipped || typeof rawEquipped !== 'object' || Array.isArray(rawEquipped)) {
+    return {
+      equipped: { neck: null, leftArm: null, rightArm: null },
+      backpack: nextBackpack,
+      recoveryInventory,
+      migratedFromV2: false,
+    };
+  }
+
+  const isV3 = 'neck' in rawEquipped || 'leftArm' in rawEquipped || 'rightArm' in rawEquipped;
+  if (isV3) {
+    const neck = rawEquipped.neck ? sanitizeStashItem(rawEquipped.neck, validCatalogIds) : null;
+    const leftArm = rawEquipped.leftArm ? sanitizeStashItem(rawEquipped.leftArm, validCatalogIds) : null;
+    const rightArm = rawEquipped.rightArm ? sanitizeStashItem(rawEquipped.rightArm, validCatalogIds) : null;
+    return {
+      equipped: { neck, leftArm, rightArm },
+      backpack: nextBackpack,
+      recoveryInventory,
+      migratedFromV2: false,
+    };
+  }
+
+  const leftArm = rawEquipped.weapon ? sanitizeStashItem(rawEquipped.weapon, validCatalogIds) : null;
+  const rightArm = rawEquipped.shield ? sanitizeStashItem(rawEquipped.shield, validCatalogIds) : null;
+  const oldCharms = Array.isArray(rawEquipped.charms)
+    ? rawEquipped.charms.map((c) => (c ? sanitizeStashItem(c, validCatalogIds) : null)).filter(Boolean)
+    : [];
+  const neck = oldCharms[0] || null;
+  for (let i = 1; i < oldCharms.length; i++) {
+    if (nextBackpack.length < maxBackpack) nextBackpack.push(oldCharms[i]);
+    else recoveryInventory.push(oldCharms[i]);
+  }
+
+  return {
+    equipped: { neck, leftArm, rightArm },
+    backpack: nextBackpack,
+    recoveryInventory,
+    migratedFromV2: true,
+  };
+}
+
+export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStashList = null) {
   const base = createDefaultSaveData();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
 
@@ -211,19 +365,42 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null) {
   base.stashUnlocked = Boolean(raw.stashUnlocked || base.stats.victories >= 1);
   if (Array.isArray(raw.stash)) {
     base.stash = raw.stash
-      .map((it) => sanitizeStashItem(it, validCatalogIds))
+      .map((it) => sanitizeStashItem(it, validCatalogIds, recoveryStashList))
       .filter(Boolean)
       .slice(0, MAX_STASH_CAPACITY);
   }
 
   if (raw.activeRun && typeof raw.activeRun === 'object' && typeof raw.activeRun.wave === 'number') {
     const ar = raw.activeRun;
+    const eqMig = migrateEquippedSchema(ar.equipped, ar.backpack, 24, validCatalogIds);
+    const prevRec = Array.isArray(ar.recoveryInventory)
+      ? ar.recoveryInventory.map((it) => sanitizeStashItem(it, validCatalogIds)).filter(Boolean)
+      : [];
+    const mergedRecovery = [...prevRec, ...eqMig.recoveryInventory].slice(0, 24);
+    let cleanCounts = null;
+    if (ar.bossAppearanceCount && typeof ar.bossAppearanceCount === 'object' && !Array.isArray(ar.bossAppearanceCount)) {
+      cleanCounts = {};
+      for (const [k, v] of Object.entries(ar.bossAppearanceCount)) {
+        const key = String(k).slice(0, 48);
+        if (['porkking', 'gatekeeper', 'storm', 'pip', 'pop', 'hollowwarden'].includes(key)) continue;
+        cleanCounts[key] = clampInt(v, 0, 2, 0);
+      }
+    }
     base.activeRun = {
       wave: clampInt(ar.wave, 1, 999, 1),
+      mainLevelIndex: clampInt(ar.mainLevelIndex ?? ar.wave, 1, 31, clampInt(ar.wave, 1, 31, 1)),
+      mainLevelsCompleted: clampInt(ar.mainLevelsCompleted, 0, 31, 0),
+      secretLevelsCompleted: clampInt(ar.secretLevelsCompleted, 0, 3, 0),
+      totalLevelsCompleted: clampInt(ar.totalLevelsCompleted, 0, 34, 0),
+      ngPlus: clampInt(ar.ngPlus, 0, 99, 0),
+      runSeed: clampInt(ar.runSeed ?? ar.schedule?.seed, 1, 4_294_967_295, 20260401),
       heroBase: ar.heroBase === 'sevf' ? 'sevf' : 'sev',
       gold: clampInt(ar.gold, 0, 99_999_999, 180),
-      equipped: ar.equipped && typeof ar.equipped === 'object' ? ar.equipped : null,
-      backpack: Array.isArray(ar.backpack) ? ar.backpack.slice(0, 24) : [],
+      equipped: eqMig.equipped,
+      backpack: eqMig.backpack,
+      ...(ar.schedule && Array.isArray(ar.schedule.levels) ? { schedule: clonePlainJson(ar.schedule) } : {}),
+      ...(cleanCounts ? { bossAppearanceCount: cleanCounts } : {}),
+      ...(mergedRecovery.length > 0 ? { recoveryInventory: mergedRecovery } : {}),
       kills: clampInt(ar.kills, 0, 1_000_000, 0),
       grazes: clampInt(ar.grazes, 0, 1_000_000, 0),
     };
@@ -237,7 +414,8 @@ export function loadSaveData(storage = typeof localStorage !== 'undefined' ? loc
   try {
     const raw = storage.getItem(SAVE_STORAGE_KEY);
     if (!raw) return createDefaultSaveData();
-    return migrateAndSanitizeSave(JSON.parse(raw));
+    const recoveryList = buildRecoveryStashLookup(storage);
+    return migrateAndSanitizeSave(JSON.parse(raw), null, recoveryList);
   } catch (_err) {
     return createDefaultSaveData();
   }
@@ -248,7 +426,8 @@ export function writeSaveData(
   storage = typeof localStorage !== 'undefined' ? localStorage : null,
   options = {}
 ) {
-  const clean = migrateAndSanitizeSave(data);
+  const recoveryList = buildRecoveryStashLookup(storage);
+  const clean = migrateAndSanitizeSave(data, null, recoveryList);
   if (!options.preserveRevision) {
     clean.saveRevision = clampInt((Number(clean.saveRevision) || 1) + 1, 1, MAX_SAVE_REVISION, 1);
   }
@@ -383,12 +562,12 @@ export function validateAndRepairRestoredSave(rawCandidate, validCatalogIds = nu
     if (expectedOwnerUid && meta.ownerId && meta.ownerId !== expectedOwnerUid) {
       errors.push('OWNER_UID_MISMATCH');
     }
-    if (meta.schemaVersion !== undefined && meta.schemaVersion !== 2) {
+    if (meta.schemaVersion !== undefined && meta.schemaVersion !== 2 && meta.schemaVersion !== SAVE_SCHEMA_VERSION) {
       errors.push('UNSUPPORTED_SCHEMA_VERSION');
     }
   }
 
-  if (rawCandidate.version !== 2) {
+  if (rawCandidate.version !== 2 && rawCandidate.version !== SAVE_SCHEMA_VERSION) {
     errors.push('INVALID_PAYLOAD_VERSION');
   }
 

@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0-kizuna-level-progression-trace",
+  "audit_mode": "READ_ONLY_TECHNICAL_INVESTIGATION",
+  "generated_at": "2026-12-16T05:10:00Z",
+  "authority_comparison": {
+    "intended_design": {
+      "main_levels": 31,
+      "rotation_1": "Levels 1-15 (15 encounters from 24 regular bosses, A01-A05)",
+      "rotation_2": "Levels 16-30 (15 encounters from 24 regular bosses, A01-A06)",
+      "finale": "Level 31 (Pip & Pop Twin Finale)",
+      "max_appearances_per_regular_boss": "Max 1 per rotation, max 2 per complete run",
+      "optional_secret_levels": 3,
+      "max_total_levels_per_run": 34,
+      "ng_plus_unlock": "NG+ and beyond unlocks A07 OHK signature ability across all bosses",
+      "shop_frequency": "After every completed level including secret levels"
+    },
+    "actual_runtime_implementation": {
+      "schedule_generator": "src/game/boss_director.mjs:createRunSchedule(seed, ngPlusLevel) (L349-415)",
+      "regular_pool_count": 24,
+      "regular_pool_ids": [
+        "frost", "ronin", "isoka", "moonhowl", "lina_reverse", "wobble",
+        "forge_crimson_hornet", "forge_broodmother_widow", "forge_scarab_juggernaut",
+        "honeybear", "vespa", "gargantua", "conductor", "dreadnot", "indie",
+        "librarian", "brinebeard", "leviathan", "thorndjinn", "bananqueen",
+        "sugarplum", "sora", "starweaver", "timeoracle"
+      ],
+      "excluded_from_regular_pool": ["pip", "pop", "porkking", "hollowwarden"],
+      "orphaned_boss_bug": "hollowwarden is in BOSS_CATALOG_28, excluded from REGULAR_24_BOSS_IDS, AND NOT in SECRET_BOSS_IDS — it can NEVER spawn in a scheduled 31-level run!",
+      "rotation_1_behavior": "Levels 1-15 pick 15 distinct bosses from REGULAR_24_BOSS_IDS (max 1 per rotation). Verified enforced.",
+      "rotation_2_behavior": "Levels 16-30 pick 15 distinct bosses from REGULAR_24_BOSS_IDS with bossAppearanceCount[id] < 2 (max 1 per rotation, max 2 across run). Verified enforced.",
+      "level_31_behavior": "Always spawns Pip & Pop together (bosses: ['pip', 'pop']). Verified enforced.",
+      "secret_level_isolation": "Secret levels do NOT increment mainLevelIndex, do NOT consume bossAppearanceCount, and return to pendingNextMainLevel after Shop. Verified enforced.",
+      "shop_between_every_level": "KIZUNA.html:handleWaveVictoryStep() transitions to setScreenState('shop') after every main level 1-30 and after every secret level (restores +1 potion charge, grants gold, vacuums ground drops, persists run). Verified enforced.",
+      "attack_escalation_gating": {
+        "function": "src/game/boss_director.mjs:getAvailableBossAttacks(bossId, mainLevel, ngPlusLevel) (L751-803)",
+        "ng_L1_15": "A01-A05 unlocked; A06 & A07 locked",
+        "ng_L16_31": "A01-A06 unlocked; A07 locked",
+        "ng_plus_1_plus": "A01-A07 unlocked",
+        "secret_level_escalation": "Follows current mainLevel threshold (A06 unlocked if mainLevel >= 16; A07 locked in NG)",
+        "CRITICAL_CONFLICT_EXCEL_TBD_LOCK": "contracts.mjs:isExcelSlotTbd() STILL locks A02-A07 on porkking, hollowwarden, storm, crystalwarden AND locks A06 on indie — overriding progression even in Rotation 2 and NG+!",
+        "CRITICAL_CONFLICT_GENERIC_DECK": "3 regular bosses (forge_crimson_hornet, forge_broodmother_widow, forge_scarab_juggernaut) and 2 secret bosses (gatekeeper, storm) have NO CANONICAL_BOSS_ATTACK_SPECS and fall back to GENERIC_ATTACK_DECK!"
+      }
+    }
+  },
+  "ng_plus_and_persistence_trace": {
+    "entry_paths": [
+      "Title Screen 'Launch NG+X' button (KIZUNA.html:start-ngplus-btn, unlocked when saveData.stats.victories >= 1)",
+      "Victory Screen 'Enter NG+X' button (KIZUNA.html:end-ngplus-btn, carries over gold, equipped, backpack, kills, grazes; resets mainLevelIndex=1, mainLevelsCompleted=0, secretLevelsCompleted=0, generates fresh createRunSchedule)"
+    ],
+    "victory_detection": "KIZUNA.html:handleWaveVictoryStep() checks director.mainLevelIndex === 31 && !wasSecret -> increments victories, updates highestClearedNgPlus & ngPlusClears when ngPlusLevel >= 1, sets stashUnlocked = true.",
+    "known_progression_defects": [
+      {
+        "id": "PROG-01",
+        "severity": "HIGH",
+        "description": "EXCEL_TBD_BOSS_SLOTS locks porkking, hollowwarden, storm, crystalwarden to A01 only and locks indie A06 despite full A01-A07 specs existing."
+      },
+      {
+        "id": "PROG-02",
+        "severity": "HIGH",
+        "description": "hollowwarden is excluded from REGULAR_24_BOSS_IDS and absent from SECRET_BOSS_IDS, making it completely unreachable in normal runs."
+      },
+      {
+        "id": "PROG-03",
+        "severity": "MEDIUM",
+        "description": "saveData.secrets (signsCollected, feathers, stones, porkKingCleared, gatekeeperCleared, stormCleared) are global account flags rather than per-run flags; once cleared in NG, Pork King / Gatekeeper / Storm flags remain already cleared in NG+."
+      },
+      {
+        "id": "PROG-04",
+        "severity": "MEDIUM",
+        "description": "Legacy CITADEL_31_WAVES & NG_TIERS (waveRange [32,62] / [63,999]) still exist in contracts.mjs and boss_director.mjs, and saveData.stats.highestWave is capped at mainLevelIndex (31) rather than tracking NG+ cumulative waves."
+      },
+      {
+        "id": "PROG-05",
+        "severity": "HIGH",
+        "description": "Firebase Cloud Save (cloud_save.mjs + firestore.rules) still uses schema v2 and strips highestClearedNgPlus, ngPlusClears, porkKingCleared, mainLevelIndex, schedule, and bossAppearanceCount on upload."
+      }
+    ]
+  }
+}

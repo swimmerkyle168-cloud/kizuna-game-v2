@@ -1,14 +1,22 @@
 {
   "schema_version": "2.0.0-kizuna-master-work-ledger",
-  "generated_at": "2026-12-14T14:54:05.608Z",
+  "generated_at": "2026-12-16T08:46:00.000Z",
   "critical_path_ids": [
     "H-01",
     "H-03",
     "H-04",
     "H-05",
-    "H-06"
+    "H-06",
+    "WS-P0.1",
+    "WS-P0.2",
+    "WS-P0.3",
+    "WS-P1.1",
+    "WS-P1.2",
+    "WS-P1.3",
+    "WS-P2.1",
+    "WS-P2.2"
   ],
-  "pert_total_expected_days": 3.558,
+  "pert_total_expected_days": 5.558,
   "tasks": [
     {
       "id": "H-01",
@@ -20,11 +28,7 @@
         "scripts/generate_boss_recovery_and_hydrogen_audit.mjs",
         "pipeline/BOSS_ATTACK_ASSET_RECOVERY.json"
       ],
-      "pertDays": {
-        "optimistic": 0.25,
-        "mostLikely": 0.4,
-        "pessimistic": 0.75
-      },
+      "pertDays": { "optimistic": 0.25, "mostLikely": 0.4, "pessimistic": 0.75 },
       "duration": 0.433,
       "es": 0,
       "ef": 0.433,
@@ -38,9 +42,7 @@
       "title": "Read-Only Architecture, Duplicate, Legacy, Memory & Security Audit",
       "owner": "agent_architect",
       "status": "EXECUTED_PASS",
-      "dependsOn": [
-        "H-01"
-      ],
+      "dependsOn": ["H-01"],
       "ownedFiles": [
         "pipeline/KIZUNA_ARCHITECTURE_MAP.json",
         "pipeline/KIZUNA_DUPLICATE_CODE_REPORT.json",
@@ -48,11 +50,7 @@
         "pipeline/KIZUNA_PERFORMANCE_REPORT.json",
         "pipeline/KIZUNA_FEATURE_PARITY_REPORT.json"
       ],
-      "pertDays": {
-        "optimistic": 0.25,
-        "mostLikely": 0.4,
-        "pessimistic": 0.6
-      },
+      "pertDays": { "optimistic": 0.25, "mostLikely": 0.4, "pessimistic": 0.6 },
       "duration": 0.408,
       "es": 0.433,
       "ef": 0.841,
@@ -66,18 +64,9 @@
       "title": "Repair .kpack.json Packer for Lossless Frost F1/F2 Stages & All 25 Bosses",
       "owner": "agent_pack_builder",
       "status": "EXECUTED_PASS",
-      "dependsOn": [
-        "H-01"
-      ],
-      "ownedFiles": [
-        "scripts/build_kpack_runtime.mjs",
-        "models/pack/*.kpack.json"
-      ],
-      "pertDays": {
-        "optimistic": 0.3,
-        "mostLikely": 0.5,
-        "pessimistic": 0.9
-      },
+      "dependsOn": ["H-01"],
+      "ownedFiles": ["scripts/build_kpack_runtime.mjs", "models/pack/*.kpack.json"],
+      "pertDays": { "optimistic": 0.3, "mostLikely": 0.5, "pessimistic": 0.9 },
       "duration": 0.533,
       "es": 0.433,
       "ef": 0.966,
@@ -91,19 +80,9 @@
       "title": "Create Canonical Boss Attack Catalog & Bind Exact 25-Boss Projectile Keys",
       "owner": "agent_boss_catalog",
       "status": "EXECUTED_PASS",
-      "dependsOn": [
-        "H-01",
-        "H-03"
-      ],
-      "ownedFiles": [
-        "src/game/boss_attack_catalog.mjs",
-        "pipeline/kizuna_runtime_dependency_map.json"
-      ],
-      "pertDays": {
-        "optimistic": 0.4,
-        "mostLikely": 0.75,
-        "pessimistic": 1.2
-      },
+      "dependsOn": ["H-01", "H-03"],
+      "ownedFiles": ["src/game/boss_attack_catalog.mjs", "pipeline/kizuna_runtime_dependency_map.json"],
+      "pertDays": { "optimistic": 0.4, "mostLikely": 0.75, "pessimistic": 1.2 },
       "duration": 0.767,
       "es": 0.966,
       "ef": 1.733,
@@ -117,20 +96,9 @@
       "title": "Restore Frost A01-A02 Parity & Full A01-A07 Up Through Vespa + Remove Generic Fallback",
       "owner": "agent_combat_renderer",
       "status": "EXECUTED_PASS",
-      "dependsOn": [
-        "H-03",
-        "H-04"
-      ],
-      "ownedFiles": [
-        "src/game/combat_engine.mjs",
-        "src/game/boss_director.mjs",
-        "src/game/arena_renderer.mjs"
-      ],
-      "pertDays": {
-        "optimistic": 0.75,
-        "mostLikely": 1.25,
-        "pessimistic": 2
-      },
+      "dependsOn": ["H-03", "H-04"],
+      "ownedFiles": ["src/game/combat_engine.mjs", "src/game/boss_director.mjs", "src/game/arena_renderer.mjs"],
+      "pertDays": { "optimistic": 0.75, "mostLikely": 1.25, "pessimistic": 2 },
       "duration": 1.292,
       "es": 1.733,
       "ef": 3.025,
@@ -144,25 +112,202 @@
       "title": "Verify Parity Tests, Pipeline v5 Audit, Compile/Lint & Live Runtime Smoke Check",
       "owner": "agent_qa",
       "status": "EXECUTED_PASS",
-      "dependsOn": [
-        "H-02",
-        "H-05"
-      ],
-      "ownedFiles": [
-        "tests/kizuna_boss_attack_recovery.test.mjs",
-        "pipeline/current_resume_checkpoint.json",
-        "handoff/HYDROGEN_KIZUNA_*"
-      ],
-      "pertDays": {
-        "optimistic": 0.3,
-        "mostLikely": 0.5,
-        "pessimistic": 0.9
-      },
+      "dependsOn": ["H-02", "H-05"],
+      "ownedFiles": ["tests/kizuna_boss_attack_recovery.test.mjs", "pipeline/current_resume_checkpoint.json"],
+      "pertDays": { "optimistic": 0.3, "mostLikely": 0.5, "pessimistic": 0.9 },
       "duration": 0.533,
       "es": 3.025,
       "ef": 3.558,
       "ls": 3.025,
       "lf": 3.558,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P0.1",
+      "title": "Authoritative Attack Spatial Contract, Sandbox ATTACK_GEOMETRY_PARITY Layer Mode & 9 Readability Tests",
+      "owner": "agent_combat_readability",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["H-06"],
+      "ownedFiles": [
+        "src/game/attack_spatial_contract.mjs",
+        "KIZUNA_CREATOR_SANDBOX.html",
+        "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+        "kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs",
+        "pipeline/approved_boss_baselines.json"
+      ],
+      "pertDays": { "optimistic": 0.4, "mostLikely": 0.6, "pessimistic": 0.9 },
+      "duration": 0.617,
+      "es": 3.558,
+      "ef": 4.175,
+      "ls": 3.558,
+      "lf": 4.175,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P0.2",
+      "title": "Fix Cross-Run Stash Stat Stripping, Add KIZUNA_RECOVERY_SNAPSHOT_V2 Recovery & damagedLegacyStats Flagging",
+      "owner": "agent_save_persistence",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["H-06"],
+      "ownedFiles": ["src/game/save_codex.mjs", "src/game/cloud_save.mjs", "KIZUNA.html"],
+      "pertDays": { "optimistic": 0.2, "mostLikely": 0.3, "pessimistic": 0.5 },
+      "duration": 0.317,
+      "es": 3.558,
+      "ef": 3.875,
+      "ls": 3.858,
+      "lf": 4.175,
+      "slack": 0.3,
+      "isCriticalPath": false
+    },
+    {
+      "id": "WS-P0.3",
+      "title": "Restore Canonical Boss Attacks 14-31 & Multi-Stage Projectile Rendering",
+      "owner": "agent_boss_catalog",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P0.1"],
+      "ownedFiles": ["src/game/boss_attack_catalog.mjs", "src/game/boss_director.mjs", "src/game/arena_renderer.mjs"],
+      "pertDays": { "optimistic": 0.3, "mostLikely": 0.5, "pessimistic": 0.8 },
+      "duration": 0.517,
+      "es": 4.175,
+      "ef": 4.692,
+      "ls": 4.175,
+      "lf": 4.692,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P1.1",
+      "title": "Enforce 31 Main Levels (24-Boss 15+15+Finale Rotation) & 3 Independent Secret Levels (34 Max)",
+      "owner": "agent_progression",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P0.3"],
+      "ownedFiles": ["src/game/boss_director.mjs", "src/game/combat_engine.mjs", "KIZUNA.html"],
+      "pertDays": { "optimistic": 0.2, "mostLikely": 0.3, "pessimistic": 0.5 },
+      "duration": 0.317,
+      "es": 4.692,
+      "ef": 5.009,
+      "ls": 4.692,
+      "lf": 5.009,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P1.2",
+      "title": "Title-Screen NG+ Entry, Post-Secret Shop Return & NG+ Completion Counters",
+      "owner": "agent_progression",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P1.1"],
+      "ownedFiles": ["src/game/save_codex.mjs", "KIZUNA.html"],
+      "pertDays": { "optimistic": 0.1, "mostLikely": 0.2, "pessimistic": 0.35 },
+      "duration": 0.208,
+      "es": 5.009,
+      "ef": 5.217,
+      "ls": 5.009,
+      "lf": 5.217,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P1.3",
+      "title": "Equipment Schema v2->v3 Migration (1 Neck + 2 Arms Paperdoll & Dual-Wield Support)",
+      "owner": "agent_equipment",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P0.2"],
+      "ownedFiles": ["src/game/loot_economy.mjs", "src/game/save_codex.mjs", "src/game/artifact_inspector.mjs", "src/game/combat_engine.mjs", "KIZUNA.html"],
+      "pertDays": { "optimistic": 0.2, "mostLikely": 0.3, "pessimistic": 0.5 },
+      "duration": 0.317,
+      "es": 3.875,
+      "ef": 4.192,
+      "ls": 4.9,
+      "lf": 5.217,
+      "slack": 1.025,
+      "isCriticalPath": false
+    },
+    {
+      "id": "WS-P2.1",
+      "title": "Individualize 233/233 Unique+ Item Art & Verify Aura-OFF Zero-Collision Raster Audit",
+      "owner": "agent_item_art",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P1.3"],
+      "ownedFiles": ["src/game/item_art_engine.mjs", "tests/kizuna_item_stash_forge.test.mjs"],
+      "pertDays": { "optimistic": 0.15, "mostLikely": 0.25, "pessimistic": 0.4 },
+      "duration": 0.258,
+      "es": 4.192,
+      "ef": 4.45,
+      "ls": 4.959,
+      "lf": 5.217,
+      "slack": 0.767,
+      "isCriticalPath": false
+    },
+    {
+      "id": "WS-P2.2",
+      "title": "Chrome Cache Hardening (48 MB Byte-Budget LRU, Strict Fallback, Peak Prewarm) & Full Suite Verification",
+      "owner": "agent_qa",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P1.2", "WS-P2.1"],
+      "ownedFiles": [
+        "src/game/kpack_streamer.mjs",
+        "tests/kizuna_combat_readability_and_progression.test.mjs",
+        "tests/kizuna_engine.test.mjs",
+        "tests/kizuna_ui_cloud_inspection.test.mjs",
+        "tests/kizuna_item_stash_forge.test.mjs"
+      ],
+      "pertDays": { "optimistic": 0.2, "mostLikely": 0.35, "pessimistic": 0.55 },
+      "duration": 0.341,
+      "es": 5.217,
+      "ef": 5.558,
+      "ls": 5.217,
+      "lf": 5.558,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P3.1",
+      "title": "Boss Attack Escalation Gate (Rot 1 A01-A05, Rot 2 A01-A06, NG+ A01-A07) & Two-Appearance Cap With Save Persistence",
+      "owner": "agent_progression",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P2.2"],
+      "ownedFiles": ["src/game/boss_director.mjs", "src/game/save_codex.mjs", "src/game/kpack_streamer.mjs"],
+      "pertDays": { "optimistic": 0.15, "mostLikely": 0.25, "pessimistic": 0.4 },
+      "duration": 0.258,
+      "es": 5.558,
+      "ef": 5.816,
+      "ls": 5.558,
+      "lf": 5.816,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P3.2",
+      "title": "Authoritative Cooperative PvE Session Manager, REST/SSE API & Client Sync Module",
+      "owner": "agent_multiplayer_pve",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P3.1"],
+      "ownedFiles": ["src/game/coop_session_manager.mjs", "server.js"],
+      "pertDays": { "optimistic": 0.15, "mostLikely": 0.25, "pessimistic": 0.4 },
+      "duration": 0.258,
+      "es": 5.816,
+      "ef": 6.074,
+      "ls": 5.816,
+      "lf": 6.074,
+      "slack": 0,
+      "isCriticalPath": true
+    },
+    {
+      "id": "WS-P3.3",
+      "title": "3-Tier Boss Escalation Review Views (Sandbox & Playable Panel) + Automated Progression & Co-op Tests",
+      "owner": "agent_qa",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "dependsOn": ["WS-P3.1", "WS-P3.2"],
+      "ownedFiles": ["KIZUNA.html", "KIZUNA_CREATOR_SANDBOX.html", "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html", "tests/kizuna_boss_escalation_and_coop.test.mjs"],
+      "pertDays": { "optimistic": 0.15, "mostLikely": 0.25, "pessimistic": 0.4 },
+      "duration": 0.258,
+      "es": 6.074,
+      "ef": 6.332,
+      "ls": 6.074,
+      "lf": 6.332,
       "slack": 0,
       "isCriticalPath": true
     }

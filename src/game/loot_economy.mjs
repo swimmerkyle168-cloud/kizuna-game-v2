@@ -145,7 +145,7 @@ export function createStarterEconomy(rng = Math.random) {
 
   return {
     gold: 180,
-    equipped: { weapon: starterBlade, shield: starterBuckler, charms: [null, null, null] },
+    equipped: { neck: null, leftArm: starterBlade, rightArm: starterBuckler },
     backpack: [],
     maxBackpack: 24,
     lootFilterMode: 'all',
@@ -161,33 +161,77 @@ export function applyPreRunStashLoadout(economy, withdrawnItems = []) {
   }
 }
 
-function getAllEquippedList(equipped) {
+export function isHandItem(item) {
+  return Boolean(item && item.type !== 'Charm' && item.slot !== 'neck');
+}
+
+export function isWeaponItem(item) {
+  return Boolean(item && item.type !== 'Shield' && item.type !== 'Charm' && item.slot !== 'neck');
+}
+
+export function getAllEquippedList(equipped) {
+  if (!equipped || typeof equipped !== 'object') return [];
   const list = [];
-  if (equipped.weapon) list.push(equipped.weapon);
-  if (equipped.shield) list.push(equipped.shield);
+  if (equipped.neck) list.push(equipped.neck);
+  if (equipped.leftArm) list.push(equipped.leftArm);
+  if (equipped.rightArm) list.push(equipped.rightArm);
+  // Legacy v2 fallback if called directly on unmigrated objects
+  if (equipped.weapon && equipped.weapon !== equipped.leftArm) list.push(equipped.weapon);
+  if (equipped.shield && equipped.shield !== equipped.rightArm) list.push(equipped.shield);
   if (Array.isArray(equipped.charms)) {
-    for (let i = 0; i < equipped.charms.length; i++) if (equipped.charms[i]) list.push(equipped.charms[i]);
+    for (let i = 0; i < equipped.charms.length; i++) {
+      if (equipped.charms[i] && equipped.charms[i] !== equipped.neck) list.push(equipped.charms[i]);
+    }
   }
   return list;
 }
 
 export function computeLoadoutStats(equipped) {
-  const weapon = equipped?.weapon;
-  const wBase = BASE_TYPES_TABLE[weapon?.type] || BASE_TYPES_TABLE.Sword;
-  const wStarMult = calcStarMultiplier(weapon?.stars || 0);
+  const eq = equipped || {};
+  const armItems = [eq.leftArm, eq.rightArm, eq.weapon, eq.shield].filter(Boolean);
+  const weapons = armItems.filter((it) => isWeaponItem(it));
+  const primaryWeapon = weapons[0] || null;
+  const offhandWeapon = weapons[1] || null;
+  const shields = armItems.filter((it) => it.type === 'Shield');
+
+  const wBase = primaryWeapon
+    ? (BASE_TYPES_TABLE[primaryWeapon.type] || BASE_TYPES_TABLE.Sword)
+    : (shields.length > 0 ? { type: 'Shield', dmgMin: 5, dmgMax: 8, baseFrames: 26 } : BASE_TYPES_TABLE.Sword);
+  const wStarMult = calcStarMultiplier(primaryWeapon?.stars || 0);
+
+  let baseDmgMin = primaryWeapon?.rolledBaseDmg?.value
+    ? Math.round(Math.max(wBase.dmgMin, primaryWeapon.rolledBaseDmg.value - 2) * wStarMult)
+    : wBase.dmgMin;
+  let baseDmgMax = primaryWeapon?.rolledBaseDmg?.value
+    ? Math.round(Math.max(wBase.dmgMax, primaryWeapon.rolledBaseDmg.value + 3) * wStarMult)
+    : wBase.dmgMax;
+  let baseFrames = wBase.baseFrames || 24;
+
+  if (offhandWeapon) {
+    const offBase = BASE_TYPES_TABLE[offhandWeapon.type] || BASE_TYPES_TABLE.Sword;
+    const offStarMult = calcStarMultiplier(offhandWeapon.stars || 0);
+    const offVal = offhandWeapon.rolledBaseDmg?.value
+      ? Math.round(offhandWeapon.rolledBaseDmg.value * offStarMult)
+      : Math.round(((offBase.dmgMin + offBase.dmgMax) * 0.5) * offStarMult);
+    baseDmgMin += Math.round(offVal * 0.30);
+    baseDmgMax += Math.round(offVal * 0.35);
+    baseFrames = Math.max(14, Math.round(((wBase.baseFrames || 24) + (offBase.baseFrames || 24)) * 0.45));
+  }
 
   const stats = {
-    baseDmgMin: weapon?.rolledBaseDmg?.value ? Math.round(Math.max(wBase.dmgMin, weapon.rolledBaseDmg.value - 2) * wStarMult) : wBase.dmgMin,
-    baseDmgMax: weapon?.rolledBaseDmg?.value ? Math.round(Math.max(wBase.dmgMax, weapon.rolledBaseDmg.value + 3) * wStarMult) : wBase.dmgMax,
-    baseFrames: wBase.baseFrames || 24,
+    baseDmgMin,
+    baseDmgMax,
+    baseFrames,
     weaponType: wBase.type,
-    element: weapon?.element || 'physical',
+    offhandWeaponType: offhandWeapon ? offhandWeapon.type : null,
+    dualWield: Boolean(offhandWeapon),
+    element: primaryWeapon?.element || 'physical',
     edmgPct: 0, flatDmg: 0, flatEle: 0, eleDmgPct: 0, fireRatePct: 0, projSpeedPct: 0,
     critChancePct: 8, critDmgPct: 100, deadlyChancePct: 0, cdrPct: 0, armorMitigationPct: 0,
     flatDr: 0, moveSpeedPct: 0, maxHpBonus: 0, pierce: 0, bounce: 0, multiShot: 1,
     lifeOnKill: 0, leechPct: 0, thorns: 0, magicFindPct: 0, goldFindPct: 0, sigDmgPct: 0, executePct: 0, dashChargeMax: 1,
     starMult: wStarMult,
-    sigStarMult: calcSignatureStarMultiplier(weapon?.stars || 0),
+    sigStarMult: calcSignatureStarMultiplier(primaryWeapon?.stars || 0),
   };
 
   const applyStatKey = (key, val, itemMult = 1) => {
@@ -296,6 +340,11 @@ export function applyLoadoutToPlayer(player, economy) {
 
   player.stats = resolved.stats;
   player.heroForm = resolved.heroForm;
+  player.equipment = {
+    leftHand: economy.equipped?.leftArm || economy.equipped?.weapon || null,
+    rightHand: economy.equipped?.rightArm || economy.equipped?.shield || null,
+    neck: economy.equipped?.neck || null,
+  };
   player.maxHp = newMax;
   player.hp = Math.max(1, Math.min(newMax, Math.round(newMax * ratio)));
   return resolved;
@@ -333,23 +382,50 @@ export function rollLootDropForWave(wave = 1, magicFindPct = 0, isBoss = false, 
   return applyStarUpgrade(item, stars);
 }
 
-export function equipItemFromEconomy(economy, item, charmIndex = -1) {
-  if (!economy || !item) return { ok: false, displaced: null };
-  const eq = economy.equipped;
-  let displaced = null;
+export function resolveTargetEquipSlot(equipped, item, preferredSlot = 'auto') {
+  if (!item) return null;
+  if (item.type === 'Charm' || item.slot === 'neck') return 'neck';
+  if (preferredSlot === 'leftArm' || preferredSlot === 'rightArm') return preferredSlot;
+  if (preferredSlot === 0) return 'leftArm';
+  if (preferredSlot === 1) return 'rightArm';
 
-  if (item.type === 'Shield') { displaced = eq.shield; eq.shield = item; }
-  else if (item.type === 'Charm') {
-    const emptyIdx = charmIndex >= 0 ? charmIndex : eq.charms.findIndex((c) => !c);
-    const idx = emptyIdx >= 0 ? emptyIdx : 0;
-    displaced = eq.charms[idx];
-    eq.charms[idx] = item;
-  } else { displaced = eq.weapon; eq.weapon = item; }
+  const eq = equipped || {};
+  if (item.type === 'Shield') {
+    if (eq.rightArm?.type === 'Shield') return 'rightArm';
+    if (eq.leftArm?.type === 'Shield') return 'leftArm';
+    if (!eq.rightArm) return 'rightArm';
+    if (!eq.leftArm) return 'leftArm';
+    return 'rightArm';
+  }
+  if (!eq.leftArm) return 'leftArm';
+  if (!eq.rightArm) return 'rightArm';
+  if (isWeaponItem(eq.leftArm)) return 'leftArm';
+  if (isWeaponItem(eq.rightArm)) return 'rightArm';
+  return 'leftArm';
+}
+
+export function equipItemFromEconomy(economy, item, targetSlot = 'auto') {
+  if (!economy || !item) return { ok: false, displaced: null, slot: null };
+  const eq = economy.equipped;
+  if (!('neck' in eq) && ('weapon' in eq || 'shield' in eq || 'charms' in eq)) {
+    eq.leftArm = eq.weapon || null;
+    eq.rightArm = eq.shield || null;
+    eq.neck = Array.isArray(eq.charms) ? (eq.charms[0] || null) : null;
+    delete eq.weapon;
+    delete eq.shield;
+    delete eq.charms;
+  }
+
+  const slot = resolveTargetEquipSlot(eq, item, targetSlot);
+  if (!slot) return { ok: false, displaced: null, slot: null };
+
+  const displaced = eq[slot] || null;
+  eq[slot] = item;
 
   const bpIdx = economy.backpack.findIndex((b) => b === item || (b.id === item.id && b.rolledAt === item.rolledAt));
   if (bpIdx >= 0) economy.backpack.splice(bpIdx, 1);
   if (displaced && economy.backpack.length < economy.maxBackpack) economy.backpack.push(displaced);
-  return { ok: true, displaced };
+  return { ok: true, displaced, slot };
 }
 
 export function sellItemForGold(economy, item) {
@@ -411,18 +487,19 @@ export function rerollItemAffixValues(economy, item, rng = Math.random) {
   return { ok: true, item, cost };
 }
 
-export function compareCandidateWithEquipped(economy, candidate) {
-  if (!economy || !candidate) return { current: null, deltas: [] };
-  let current = economy.equipped.weapon;
-  if (candidate.type === 'Shield') current = economy.equipped.shield;
-  else if (candidate.type === 'Charm') current = economy.equipped.charms[0] || null;
-
+export function compareCandidateWithEquipped(economy, candidate, preferredSlot = 'auto') {
+  if (!economy || !candidate) return { current: null, targetSlot: null, deltas: [] };
   const baseEq = { ...economy.equipped };
+  const targetSlot = resolveTargetEquipSlot(baseEq, candidate, preferredSlot);
+  const current = targetSlot ? (baseEq[targetSlot] || null) : null;
+
   const curStats = computeLoadoutStats(baseEq).stats;
-  const simEq = { weapon: baseEq.weapon, shield: baseEq.shield, charms: [...baseEq.charms] };
-  if (candidate.type === 'Shield') simEq.shield = candidate;
-  else if (candidate.type === 'Charm') simEq.charms[0] = candidate;
-  else simEq.weapon = candidate;
+  const simEq = {
+    neck: baseEq.neck || null,
+    leftArm: baseEq.leftArm || null,
+    rightArm: baseEq.rightArm || null,
+  };
+  if (targetSlot) simEq[targetSlot] = candidate;
 
   const nextStats = computeLoadoutStats(simEq).stats;
   const metrics = [
@@ -443,5 +520,5 @@ export function compareCandidateWithEquipped(economy, candidate) {
     const diff = Math.round((b - a) * 10) / 10;
     if (Math.abs(diff) > 0.01) deltas.push({ label, diff, unit, positive: diff > 0 });
   }
-  return { current, deltas };
+  return { current, targetSlot, deltas };
 }

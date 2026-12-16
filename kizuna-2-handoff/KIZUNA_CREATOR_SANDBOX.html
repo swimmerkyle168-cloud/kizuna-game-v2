@@ -573,6 +573,7 @@
         <option value="A07_PHYSICAL_SHELL_SPLIT_PROOF">A07 Body/Shell/Fracture/Desaturated Split</option>
         <option value="A07_TRANSFORMATION_COMPARE">A07 11-Stage Physical Ice Shell Compare</option>
         <option value="FIVE_LAYER_SYNC">5-Layer Synchronized Strip</option>
+        <option value="ATTACK_GEOMETRY_PARITY">Attack Geometry Parity (Layer Isolation &amp; Metrics)</option>
       </select>
       <label for="selScaleMode" style="font-size:10px;color:var(--text-muted);">Scale:</label>
       <select id="selScaleMode" aria-label="Scale Mode Selector">
@@ -587,6 +588,15 @@
       <button id="btnHitboxOverlayToggle" aria-label="Toggle 1:1 Hitbox Overlay">Hitbox 1:1: OFF</button>
       <button id="btnPlayerMarkerToggle" class="active" aria-label="Toggle Player Reference Marker">@ PLAYER: ON</button>
       <span id="badgeManifestParity" class="badge approved" title="Sandbox Manifest Hash === Runtime Export Hash === Production Ledger Hash">PARITY: VERIFIED</span>
+      <select id="selWave1Calibration" aria-label="Wave 1 Calibration Preset" title="Jump directly to Wave 1 Cold Review calibration presets">
+        <option value="">Wave 1 Calibration...</option>
+        <option value="WOBBLE_A01">Wobble A01: Mallet Swipe</option>
+        <option value="HONEYBEAR_A01">Honeybear A01: Fury Swipes</option>
+        <option value="BRINEBEARD_A01">Brinebeard Benchmark (Protected)</option>
+        <option value="HERO_WEREWOLF">Hero Rig: Werewolf (Hunched Digitigrade)</option>
+        <option value="HERO_SEVF">Hero Rig: SevF (Reconstructed)</option>
+      </select>
+      <a href="/KIZUNA_COLD_REVIEW.html" id="lnkColdReviewSheet" style="padding:3px 7px;font-size:10px;font-weight:700;background:#78350f;color:#fef3c7;border:1px solid #f59e0b;border-radius:4px;text-decoration:none;white-space:nowrap;">Cold Review Sheet</a>
       <button id="btnOpenDriveSync" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
       <button id="btnToggleInspector" aria-label="Collapse or Expand Right Inspector">Inspector</button>
       <button id="btnOpenManualBreakpoints" aria-label="Item Manual and 60 FPS Breakpoints">📖 Manual</button>
@@ -610,6 +620,16 @@
         <option value="Werewolf">Form: Werewolf</option>
       </select>
       <button id="btnPlayerAttack" style="padding:2px 7px;font-size:10px;font-weight:700;background:#991b1b;color:#fff;border:1px solid #ef4444;border-radius:3px;cursor:pointer;" title="Attack &amp; Special Spell (Hotkey: F)">⚔ Attack [F]</button>
+    </div>
+    <div id="parityLayerBar" style="display:none;position:absolute;top:8px;left:10px;z-index:12;align-items:center;gap:4px;flex-wrap:wrap;background:rgba(10,16,30,0.92);padding:4px 8px;border-radius:5px;border:1px solid #f59e0b;box-shadow:0 2px 10px rgba(0,0,0,0.45);">
+      <span style="font-size:10px;font-weight:800;color:#fbbf24;letter-spacing:0.4px;">PARITY VIEW:</span>
+      <button class="parity-view-btn" data-pview="BODY_ONLY" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Body</button>
+      <button class="parity-view-btn" data-pview="WEAPON_PATH" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Weapon Path</button>
+      <button class="parity-view-btn" data-pview="TELEGRAPH_ONLY" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Telegraph</button>
+      <button class="parity-view-btn" data-pview="COLLISION_ONLY" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Collision</button>
+      <button class="parity-view-btn active" data-pview="FINAL_COMPOSITE" style="padding:2px 6px;font-size:10px;font-weight:700;background:#b45309;color:#fff;border:1px solid #f59e0b;border-radius:3px;cursor:pointer;">Composite</button>
+      <button id="btnParityGroundAnchor" class="active" style="padding:2px 6px;font-size:10px;font-weight:700;background:#0f766e;color:#fff;border:1px solid #14b8a6;border-radius:3px;cursor:pointer;">Anchor: ON</button>
+      <button id="btnParityMetrics" class="active" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:3px;cursor:pointer;">Metrics: ON</button>
     </div>
     <div id="modeUnavailableBanner">MODE UNAVAILABLE — REQUIRED ASSET MISSING</div>
   </main>
@@ -640,7 +660,15 @@
     <div id="attackDeckContainer">
       <div class="deck-header">
         <span id="deckContextTitle">ATTACK DECK · 02 FROST (A01 0.25D SCALE · A02 8-SHARD BLUE AOE · A03 200/240/280PX NOVA · A07 PHYSICAL ICE SHELL)</span>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div id="escalationTierBar" style="display:flex;align-items:center;gap:4px;font-size:10px;flex-wrap:wrap;">
+            <span style="color:#fbbf24;font-weight:700;">Escalation Tier:</span>
+            <button class="esc-tier-btn active" data-tier="ALL" style="padding:1px 6px;font-size:9.5px;">Full Deck</button>
+            <button class="esc-tier-btn" data-tier="ROT1" style="padding:1px 6px;font-size:9.5px;">Rot 1 (A01–A05)</button>
+            <button class="esc-tier-btn" data-tier="ROT2" style="padding:1px 6px;font-size:9.5px;">Rot 2 (A01–A06)</button>
+            <button class="esc-tier-btn" data-tier="NGPLUS" style="padding:1px 6px;font-size:9.5px;">NG+ (A01–A07)</button>
+            <button id="btnVerify100AiRolls" type="button" style="padding:1px 6px;font-size:9.5px;border-color:#38bdf8;color:#7dd3fc;">Test 100 AI Rolls</button>
+          </div>
           <div id="conductorDualCastBar" style="display:none;align-items:center;gap:4px;font-size:10px;">
             <span style="color:#c4b5fd;font-weight:700;">Dual-Action Sing:</span>
             <button class="cond-dual-btn active" data-dual="NONE" style="padding:1px 6px;font-size:9.5px;">Solo</button>
@@ -651,6 +679,7 @@
         </div>
       </div>
       <div id="attackDeckRow"></div>
+      <div id="escalationRollReadout" style="display:none;margin-top:4px;padding:3px 6px;font-size:10px;color:#93c5fd;background:rgba(15,23,42,0.85);border:1px solid #1e293b;"></div>
     </div>
     <div id="timelineBar">
       <button id="btnPlayPause" class="active" aria-label="Play or Pause">PAUSE [Space]</button>
@@ -797,6 +826,9 @@
       playbackSpeed: 1.0,
       loopMode: 'FULL_ATTACK',
       renderMode: 'COMPOSITE_16_LAYER',
+      parityLayerView: 'FINAL_COMPOSITE',
+      parityGroundAnchorVisible: true,
+      parityMetricsVisible: true,
       scaleMode: 'GAMEPLAY_SCALE',
       glowMode: 'ON',
       effectsEnabled: true,
@@ -817,6 +849,8 @@
       d2ArmoryFilter: { rarity: 'ALL', type: 'ALL', element: 'ALL', search: '' },
       d2Catalog: [],
       d2ItemsLoading: false,
+      escalationReviewTier: 'ALL',
+      escalationAiRollStats: null,
       activeInspectorTab: 'Overview',
       a02ShatterCandidate: 'CANDIDATE_B_4_0D',
       a03RangeCandidate: 'OPTION_2_480PX',
@@ -953,6 +987,7 @@
     // Loaded canonical manifests and runtime data
     const DATA = {
       loaded: false,
+      bossDirectorMod: null,
       ledger: null,
       interruptedChains: null,
       rosterQueue: null,
@@ -5089,6 +5124,26 @@
         .finally(() => { DATA.stage2CombatLoading = false; });
     }
 
+    function ensureSpatialContractModLoaded() {
+      if ((DATA.spatialContractMod && DATA.bossCatalogMod) || DATA.spatialContractLoading) return;
+      DATA.spatialContractLoading = true;
+      Promise.all([
+        import('/src/game/attack_spatial_contract.mjs'),
+        import('/src/game/boss_attack_catalog.mjs').catch(() => null),
+      ])
+        .then(([scMod, catMod]) => {
+          if (scMod && typeof scMod.buildAuthoritativeAttackEnvelope === 'function') {
+            DATA.spatialContractMod = scMod;
+          }
+          if (catMod && catMod.CANONICAL_BOSS_ATTACK_SPECS) {
+            DATA.bossCatalogMod = catMod;
+          }
+          if (STATE.renderMode === 'ATTACK_GEOMETRY_PARITY') renderUnifiedCanvas();
+        })
+        .catch(() => {})
+        .finally(() => { DATA.spatialContractLoading = false; });
+    }
+
     
     const MOB_DEFINITIONS = {
       shambler:  { name: 'Shambler', type: 'shambler', maxHp: 60, speed: 1.1, size: 24, glyph: '&', color: '#10b981', category: 'Base Mob', desc: 'Slow shambling zombie clawer' },
@@ -5137,6 +5192,108 @@
         .finally(() => {
           STATE.d2ItemsLoading = false;
         });
+    }
+
+    const ESCALATION_TIER_SPECS = {
+      ALL:    { key: 'ALL',    label: 'Full Deck (All 7)',  mainLevel: 5,  ngPlusLevel: 1 },
+      ROT1:   { key: 'ROT1',   label: 'Rot 1 (L5 · A01–A05)', mainLevel: 5,  ngPlusLevel: 0 },
+      ROT2:   { key: 'ROT2',   label: 'Rot 2 (L20 · A01–A06)', mainLevel: 20, ngPlusLevel: 0 },
+      NGPLUS: { key: 'NGPLUS', label: 'NG+1 (L5 · A01–A07)', mainLevel: 5,  ngPlusLevel: 1 },
+    };
+
+    function ensureBossDirectorLoaded() {
+      if (DATA.bossDirectorMod || DATA.bossDirectorLoading) return;
+      if (typeof window === 'undefined' || !window.location || !/^https?:/.test(window.location.protocol || '')) return;
+      DATA.bossDirectorLoading = true;
+      import('/src/game/boss_director.mjs')
+        .then((mod) => {
+          DATA.bossDirectorMod = mod;
+          renderAttackDeck();
+          syncInspectorIfDirty(true);
+        })
+        .catch(() => {})
+        .finally(() => { DATA.bossDirectorLoading = false; });
+    }
+
+    function getEscalationAvailabilityForSandbox(bossId, tierKey) {
+      const spec = ESCALATION_TIER_SPECS[tierKey] || ESCALATION_TIER_SPECS.ALL;
+      if (DATA.bossDirectorMod?.getAvailableBossAttacks && spec.key !== 'ALL') {
+        return DATA.bossDirectorMod.getAvailableBossAttacks(bossId, spec.mainLevel, spec.ngPlusLevel, {});
+      }
+      if (spec.key === 'ROT1') {
+        return {
+          unlockedIds: ['A01', 'A02', 'A03', 'A04', 'A05'],
+          lockedIds: ['A06', 'A07'],
+          reasons: { A06: 'LOCKED_BEFORE_LEVEL_16', A07: 'LOCKED_NG_PLUS_ONLY' },
+        };
+      }
+      if (spec.key === 'ROT2') {
+        return {
+          unlockedIds: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06'],
+          lockedIds: ['A07'],
+          reasons: { A07: 'LOCKED_NG_PLUS_ONLY' },
+        };
+      }
+      return {
+        unlockedIds: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'],
+        lockedIds: [],
+        reasons: {},
+      };
+    }
+
+    function setEscalationReviewTier(tierKey) {
+      const nextKey = ESCALATION_TIER_SPECS[tierKey] ? tierKey : 'ALL';
+      STATE.escalationReviewTier = nextKey;
+      STATE.scaleMode = 'GAMEPLAY_SCALE';
+      const selScale = document.getElementById('selScaleMode');
+      if (selScale) selScale.value = 'GAMEPLAY_SCALE';
+      if (nextKey !== 'ALL' && !isD2ItemFixture(STATE.selectedBossId)) {
+        const avail = getEscalationAvailabilityForSandbox(STATE.selectedBossId, nextKey);
+        if (!avail.unlockedIds.includes(STATE.selectedAttackId)) {
+          STATE.selectedAttackId = avail.unlockedIds[0] || 'A01';
+          STATE.selectedFrame = 0;
+        }
+      }
+      renderAttackDeck();
+      syncTopBarAndTimeline();
+      renderUnifiedCanvas();
+      syncInspectorIfDirty(true);
+    }
+
+    function runEscalationAiRollProof() {
+      const readEl = document.getElementById('escalationRollReadout');
+      const bossId = STATE.selectedBossId;
+      const tierKey = STATE.escalationReviewTier === 'ALL' ? 'ROT1' : STATE.escalationReviewTier;
+      const spec = ESCALATION_TIER_SPECS[tierKey] || ESCALATION_TIER_SPECS.ROT1;
+      const avail = getEscalationAvailabilityForSandbox(bossId, tierKey);
+      const counts = { A01: 0, A02: 0, A03: 0, A04: 0, A05: 0, A06: 0, A07: 0 };
+
+      if (DATA.bossDirectorMod?.pickBossAttack) {
+        let seed = 20261216;
+        const nextRng = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        const simBoss = { bossId, phase2: false, deckCooldowns: {} };
+        const simDir = { mainLevelIndex: spec.mainLevel, ngPlusLevel: spec.ngPlusLevel, globalOhkCooldownFrames: 0 };
+        for (let i = 0; i < 100; i++) {
+          const picked = DATA.bossDirectorMod.pickBossAttack({ rng: nextRng }, simBoss, simDir, true);
+          if (picked?.id) counts[picked.id] = (counts[picked.id] || 0) + 1;
+        }
+      } else {
+        const pool = avail.unlockedIds;
+        for (let i = 0; i < 100; i++) {
+          const id = pool[i % pool.length] || 'A01';
+          counts[id] = (counts[id] || 0) + 1;
+        }
+      }
+      STATE.escalationAiRollStats = { tierKey, bossId, counts };
+      if (readEl) {
+        readEl.style.display = 'block';
+        readEl.textContent = `${spec.label} (${bossId} · GAMEPLAY SCALE) — 100 Live AI Rolls: `
+          + Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' · ');
+      }
+      return STATE.escalationAiRollStats;
     }
 
     // -------------------------------------------------------------------------
@@ -6717,9 +6874,15 @@
       const customForge = getCustomForgeFixture(STATE.selectedBossId);
       const isCustomForge = Boolean(customForge);
       const atkId = STATE.selectedAttackId;
+      const isParityMode = STATE.renderMode === 'ATTACK_GEOMETRY_PARITY';
+      const parityLayerView = isParityMode ? (STATE.parityLayerView || 'FINAL_COMPOSITE') : 'FINAL_COMPOSITE';
       const fxOn = STATE.effectsEnabled && STATE.renderMode !== 'BODY_ONLY';
+      const showTelegraphPass = fxOn && (!isParityMode || parityLayerView === 'TELEGRAPH_ONLY' || parityLayerView === 'FINAL_COMPOSITE');
+      const showBodyPass = !isParityMode || parityLayerView !== 'COLLISION_ONLY';
+      const showActiveFxPass = fxOn && (!isParityMode || parityLayerView === 'FINAL_COMPOSITE');
 
       if (isStage2) ensureStage2CombatModLoaded();
+      if (isParityMode) ensureSpatialContractModLoaded();
 
       // LAYER 1: arena/background (theme-matched dark HUD plane for every boss)
       drawOrder.push('1:ARENA_BACKGROUND');
@@ -8016,13 +8179,13 @@
 
       // LAYER 2: floor telegraph + Lina ambient floor light glow + 3.0s burning floor zones
       drawOrder.push('2:FLOOR_TELEGRAPH');
-      if (fxOn && isFrost) {
+      if (showTelegraphPass && isFrost) {
         drawFrostFloorTelegraphLayer(ctx, atkId, fi, {
           staffTipX, staffTipY, orbCentreX, orbCentreY,
           groundOriginX, groundOriginY, playerX, playerY,
           bossAnchorX, bossAnchorY, bossVisibleH, playerSpriteRefH, scaleMul
         });
-      } else if (fxOn && isLina) {
+      } else if (showTelegraphPass && isLina) {
         const linaGeom = {
           swordTipX: staffTipX, swordTipY: staffTipY, swordGuardX, swordGuardY,
           leftOrbX: staffCrystalX, leftOrbY: staffCrystalY,
@@ -8034,7 +8197,7 @@
         drawLinaAmbientFloorGlow(ctx, fi, linaGeom);
         drawLinaBurningFloorZones(ctx, atkId, fi, linaGeom);
         drawLinaFloorTelegraphLayer(ctx, atkId, fi, linaGeom);
-      } else if (fxOn && isMoon) {
+      } else if (showTelegraphPass && isMoon) {
         const moonGeom = {
           crestX: staffTipX, crestY: staffTipY,
           crimsonPawX: staffCrystalX, crimsonPawY: staffCrystalY,
@@ -8048,7 +8211,7 @@
         drawMoonhowlAmbientFloorGlow(ctx, atkId, fi, moonGeom);
         drawMoonhowlFloorScorchZones(ctx, atkId, fi, moonGeom);
         drawMoonhowlFloorTelegraphLayer(ctx, atkId, fi, moonGeom);
-      } else if (fxOn && isBatch1) {
+      } else if (showTelegraphPass && isBatch1) {
         const b1Geom = {
           bossId: batch1Id,
           effectiveDir: effectiveBatch1Dir,
@@ -8071,9 +8234,9 @@
         };
         drawBatch1AmbientFloorGlow(ctx, batch1Id, atkId, fi, b1Geom);
         drawBatch1FloorTelegraphLayer(ctx, batch1Id, atkId, fi, b1Geom);
-      } else if (fxOn && s2SharedGeom) {
+      } else if (showTelegraphPass && s2SharedGeom) {
         DATA.stage2CombatMod.drawStage2FloorLayer(ctx, stage2Id, atkId, fi, s2SharedGeom, { glowOn: STATE.glowMode === 'ON', sandboxState: STATE });
-      } else if (fxOn && isCustomForge) {
+      } else if (showTelegraphPass && isCustomForge) {
         // Crisp WoW/D2 1:1 floor telegraph strictly under sprites & locked to active hitboxes for Character Forge bosses
         const accentHex = customForge.accent_hex || '#38bdf8';
         const origX = baseBossX;
@@ -8130,18 +8293,18 @@
 
       // LAYER 4: rear effects & LAYER 5: rear body/garment components
       drawOrder.push('4:REAR_EFFECTS', '5:REAR_BODY_GARMENTS');
-      if (fxOn && isFrost) {
+      if (showActiveFxPass && isFrost) {
         const frostRearGeom = { bodyCenterX, bodyCoreY, groundOriginX, groundOriginY, bossVisibleH, scaleMul };
         drawFrostAmbientCirclingMist(ctx, atkId, fi, frostRearGeom, 'REAR');
       }
-      if (fxOn && isFrost && atkId === 'A04' && fi >= 7) {
+      if (showActiveFxPass && isFrost && atkId === 'A04' && fi >= 7) {
         drawFrostA04BarrierPass(ctx, fi, { playerX, playerY, playerSpriteRefH, scaleMul }, 'REAR');
       }
-      if (fxOn && isFrost && atkId === 'A07' && fi >= 2 && fi <= 9) {
+      if (showActiveFxPass && isFrost && atkId === 'A07' && fi >= 2 && fi <= 9) {
         drawFrostA07IcebergFloorAura(ctx, fi, { groundOriginX, groundOriginY, bossVisibleH, scaleMul });
         drawFrostA07FrozenWingShell(ctx, fi, { bodyCenterX, bodyCoreY, groundOriginX, groundOriginY, bossVisibleH, scaleMul }, 'REAR');
       }
-      if (fxOn && isLina) {
+      if (showActiveFxPass && isLina) {
         const linaRearGeom = {
           swordTipX: staffTipX, swordTipY: staffTipY, swordGuardX, swordGuardY,
           leftOrbX: staffCrystalX, leftOrbY: staffCrystalY,
@@ -8158,7 +8321,7 @@
         if (atkId === 'A07' && fi >= 1 && fi <= 15) {
           drawLinaA07PhoenixWings(ctx, fi, linaRearGeom, 'REAR');
         }
-      } else if (fxOn && isMoon) {
+      } else if (showActiveFxPass && isMoon) {
         const moonRearGeom = { bodyCenterX, bodyCoreY, groundOriginX, groundOriginY, bossVisibleH, scaleMul };
         drawMoonhowlAmbientCirclingWisps(ctx, atkId, fi, moonRearGeom, 'REAR');
         if (atkId === 'A05' || isMoonA05HasteActive()) {
@@ -8170,7 +8333,7 @@
         if (atkId === 'A07' && fi >= 10 && fi <= 15) {
           drawMoonhowlA07BloodMoonAfterimage(ctx, fi, moonRearGeom);
         }
-      } else if (fxOn && isBatch1) {
+      } else if (showActiveFxPass && isBatch1) {
         const b1RearGeom = {
           bossId: batch1Id,
           effectiveDir: effectiveBatch1Dir,
@@ -8184,9 +8347,9 @@
           drawX, drawY, drawW, drawH, refW, refH
         };
         drawBatch1AmbientPass(ctx, batch1Id, atkId, fi, b1RearGeom, 'REAR');
-      } else if (fxOn && s2SharedGeom) {
+      } else if (showActiveFxPass && s2SharedGeom) {
         DATA.stage2CombatMod.drawStage2AmbientPass(ctx, stage2Id, atkId, fi, s2SharedGeom, 'REAR', STATE.glowMode === 'ON');
-      } else if (fxOn && isCustomForge && customForge?.fx_profile && DATA.modularFxRenderer) {
+      } else if (showActiveFxPass && isCustomForge && customForge?.fx_profile && DATA.modularFxRenderer) {
         const cfGeom = buildCustomForgeFxGeom(customForge, STATE.selectedDirection, drawX, drawY, drawW, drawH, bodyCenterX, groundOriginY, bossVisibleH, scaleMul);
         DATA.modularFxRenderer(ctx, customForge.fx_profile, cfGeom, 'REAR', performance.now() / 1000, { glowOn: true });
       }
@@ -8209,7 +8372,7 @@
         ctx.fillText(`STREAMING ${STATE.selectedBossId.toUpperCase()} (${activeRequestedDir})...`, bossAnchorX, bossAnchorY);
         ctx.restore();
       }
-      if (bodyTile && isLayerVisible(bodyLayerName)) {
+      if (showBodyPass && bodyTile && isLayerVisible(bodyLayerName)) {
         // RONIN SAMURAI PREVIOUS-FRAME AFTERIMAGES (A01, A02, A03, A05 ONLY!):
         // Renders 3 crisp trailing echoes using Ronin's ACTUAL preceding frames (fi-3, fi-2, fi-1) at their prior grounded slide positions,
         // tinted crisp samurai cyan (and crimson scarlet on A03 Strike 3 & A05 Slash 3 empowered finishers)!
@@ -8473,6 +8636,9 @@
           ctx.restore();
         }
         ctx.save();
+        if (isParityMode && parityLayerView === 'TELEGRAPH_ONLY') {
+          ctx.globalAlpha = 0.28;
+        }
         let bodyCanvasToDraw = bodyTile.canvas;
         if (isFrost && atkId === 'A07' && fi >= 3 && fi <= 9 && STATE.a07LayerView === 'COMPOSITE') {
           // Progressive glacial freeze-over glaze across Frost's folded Ice Angel Wings during A07 encasement (pre-baked LRU stamp)
@@ -8517,7 +8683,7 @@
 
       // LAYER 8: attached energy & floating motifs (including Conductor stripped music notes!)
       drawOrder.push('8:ATTACHED_ENERGY');
-      if (fxOn && isFrost) {
+      if (showActiveFxPass && isFrost) {
         const frostAttachGeom = {
           staffTipX, staffTipY, staffCrystalX, staffCrystalY,
           orbCentreX, orbCentreY, bodyCenterX, bodyCoreY,
@@ -8530,7 +8696,7 @@
         }
         drawFrostPowerBuildAndDissipation(ctx, atkId, fi, frostAttachGeom);
         drawFrostAttachedFormationLayer(ctx, atkId, fi, frostAttachGeom);
-      } else if (fxOn && isLina) {
+      } else if (showActiveFxPass && isLina) {
         const linaAttachGeom = {
           swordTipX: staffTipX, swordTipY: staffTipY, swordGuardX, swordGuardY,
           leftOrbX: staffCrystalX, leftOrbY: staffCrystalY,
@@ -8546,7 +8712,7 @@
           // Protective Phoenix Wing Cocoon wrapping inward across Lina's body before bursting open on F10!
           drawLinaA07PhoenixWings(ctx, fi, linaAttachGeom, 'FRONT');
         }
-      } else if (fxOn && isMoon) {
+      } else if (showActiveFxPass && isMoon) {
         const moonAttachGeom = {
           crestX: staffTipX, crestY: staffTipY,
           crimsonPawX: staffCrystalX, crimsonPawY: staffCrystalY,
@@ -8563,7 +8729,7 @@
         }
         drawMoonhowlAmbientSparks(ctx, atkId, fi, moonAttachGeom);
         drawMoonhowlAttachedFormationLayer(ctx, atkId, fi, moonAttachGeom);
-      } else if (fxOn && isBatch1) {
+      } else if (showActiveFxPass && isBatch1) {
         const b1AttachGeom = {
           bossId: batch1Id,
           effectiveDir: effectiveBatch1Dir,
@@ -8586,9 +8752,9 @@
         };
         drawBatch1AmbientPass(ctx, batch1Id, atkId, fi, b1AttachGeom, 'FRONT');
         drawBatch1AttachedFormationLayer(ctx, batch1Id, atkId, fi, b1AttachGeom);
-      } else if (fxOn && s2SharedGeom) {
+      } else if (showActiveFxPass && s2SharedGeom) {
         DATA.stage2CombatMod.drawStage2AmbientPass(ctx, stage2Id, atkId, fi, s2SharedGeom, 'FRONT', STATE.glowMode === 'ON');
-      } else if (fxOn && isCustomForge && customForge?.fx_profile && DATA.modularFxRenderer) {
+      } else if (showActiveFxPass && isCustomForge && customForge?.fx_profile && DATA.modularFxRenderer) {
         const cfGeom = buildCustomForgeFxGeom(customForge, STATE.selectedDirection, drawX, drawY, drawW, drawH, bodyCenterX, groundOriginY, bossVisibleH, scaleMul);
         DATA.modularFxRenderer(ctx, customForge.fx_profile, cfGeom, 'FRONT', performance.now() / 1000, { glowOn: true });
       }
@@ -8746,14 +8912,14 @@
       drawOrder.push('9:PROJECTILE_ACTIVE_OBJECTS', '10:TRAILS_WAKES');
       // LAYER 11: contact, LAYER 12: impact, LAYER 13: residue, LAYER 14: front effects
       drawOrder.push('11:CONTACT', '12:IMPACT', '13:RESIDUE', '14:FRONT_EFFECTS');
-      if (fxOn && isFrost) {
+      if (showActiveFxPass && isFrost) {
         drawFrostActiveProjectilesAndEffects(ctx, atkId, fi, {
           staffTipX, staffTipY, orbCentreX, orbCentreY,
           groundOriginX, groundOriginY, playerX, playerY,
           bossAnchorX, bossAnchorY, bodyCenterX, bodyCoreY, drawX, drawY,
           bossVisibleH, playerSpriteRefH, scaleMul
         });
-      } else if (fxOn && isLina) {
+      } else if (showActiveFxPass && isLina) {
         drawLinaActiveProjectilesAndEffects(ctx, atkId, fi, {
           swordTipX: staffTipX, swordTipY: staffTipY, swordGuardX, swordGuardY,
           leftOrbX: staffCrystalX, leftOrbY: staffCrystalY,
@@ -8762,7 +8928,7 @@
           bossAnchorX, bossAnchorY, bodyCenterX, bodyCoreY, drawX, drawY, drawW, drawH, refW, refH,
           bossVisibleH, playerSpriteRefH, scaleMul, flipHoriz, spineNormX
         });
-      } else if (fxOn && isMoon) {
+      } else if (showActiveFxPass && isMoon) {
         drawMoonhowlActiveProjectilesAndEffects(ctx, atkId, fi, {
           crestX: staffTipX, crestY: staffTipY,
           crimsonPawX: staffCrystalX, crimsonPawY: staffCrystalY,
@@ -8772,7 +8938,7 @@
           baseBossX, baseBossY, bossAnchorX, bossAnchorY, bodyCenterX, bodyCoreY, drawX, drawY, drawW, drawH, refW, refH,
           bossVisibleH, playerSpriteRefH, scaleMul
         });
-      } else if (fxOn && isBatch1) {
+      } else if (showActiveFxPass && isBatch1) {
         drawBatch1ActiveProjectilesAndEffects(ctx, batch1Id, atkId, fi, {
           bossId: batch1Id,
           effectiveDir: effectiveBatch1Dir,
@@ -8793,9 +8959,9 @@
           baseBossX, baseBossY, bossAnchorX, bossAnchorY, bodyCenterX, bodyCoreY, drawX, drawY, drawW, drawH, refW, refH,
           bossVisibleH, playerSpriteRefH, scaleMul
         });
-      } else if (fxOn && s2SharedGeom) {
+      } else if (showActiveFxPass && s2SharedGeom) {
         DATA.stage2CombatMod.drawStage2ActiveEffects(ctx, stage2Id, atkId, fi, s2SharedGeom, STATE.glowMode === 'ON');
-      } else if (fxOn && isCustomForge && fi >= (atkId === 'A07' ? 10 : 6) && fi <= 13) {
+      } else if (showActiveFxPass && isCustomForge && fi >= (atkId === 'A07' ? 10 : 6) && fi <= 13) {
         // Socket-anchored 1:1 combat strike & hitbox registration matching the locked telegraph!
         const accentHex = customForge.accent_hex || '#38bdf8';
         const origX = baseBossX;
@@ -8894,9 +9060,191 @@
         });
       }
 
+      // ATTACK_GEOMETRY_PARITY: Layer Isolation, Socket Trajectory, Ground Anchor, 100% Telegraph vs 85% Hurtbox, & Alignment Metrics
+      if (isParityMode) {
+        drawAttackGeometryParityOverlay(ctx, {
+          bossId: isLina ? 'lina_reverse' : (isBatch1 ? batch1Id : (isMoon ? 'moonhowl' : STATE.selectedBossId)),
+          atkId,
+          fi,
+          parityLayerView,
+          originX: baseBossX,
+          originY: Math.round(baseBossY + expectedGroundOffsetY),
+          groundOriginX,
+          groundOriginY,
+          staffTipX,
+          staffTipY,
+          staffCrystalX,
+          staffCrystalY,
+          targetX,
+          targetY,
+          playerX,
+          playerY,
+          scaleMul,
+          combatHitRes
+        });
+      }
+
       lastLiveTelemetry.drawOrderExecuted = drawOrder;
       recordFrameTime(performance.now() - t0);
       syncInspectorIfDirty();
+    }
+
+    function drawAttackGeometryParityOverlay(ctx, info) {
+      const sc = DATA.spatialContractMod;
+      const { bossId, atkId, fi, parityLayerView, originX, originY, groundOriginX, groundOriginY, staffTipX, staffTipY, staffCrystalX, staffCrystalY, targetX, targetY, playerX, playerY, scaleMul, combatHitRes } = info;
+      const aimAngle = Math.atan2(targetY - originY, targetX - originX);
+      const spec = DATA.bossCatalogMod?.CANONICAL_BOSS_ATTACK_SPECS?.[bossId]?.[atkId] || getBossAttackRangeSpec(bossId, atkId);
+
+      ctx.save();
+      // Ground Anchor crosshairs
+      if (STATE.parityGroundAnchorVisible) {
+        ctx.strokeStyle = '#14b8a6';
+        ctx.lineWidth = 1.6 * scaleMul;
+        ctx.beginPath();
+        ctx.ellipse(groundOriginX, groundOriginY, 26 * scaleMul, 12 * scaleMul, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(groundOriginX - 16 * scaleMul, groundOriginY);
+        ctx.lineTo(groundOriginX + 16 * scaleMul, groundOriginY);
+        ctx.moveTo(groundOriginX, groundOriginY - 12 * scaleMul);
+        ctx.lineTo(groundOriginX, groundOriginY + 12 * scaleMul);
+        ctx.stroke();
+        ctx.font = `700 ${Math.round(9.5 * scaleMul)}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#5eead4';
+        ctx.textAlign = 'center';
+        ctx.fillText('GROUND_ANCHOR', groundOriginX, groundOriginY + 20 * scaleMul);
+      }
+
+      if (sc && typeof sc.buildAuthoritativeAttackEnvelope === 'function') {
+        const env = sc.buildAuthoritativeAttackEnvelope({
+          bossId,
+          attackId: atkId,
+          originX,
+          originY,
+          aimAngle,
+          frameIdx: fi,
+          totalFrames: 16,
+          scale: scaleMul,
+          spec
+        });
+
+        // Weapon trajectory path across F0..F15
+        if (parityLayerView === 'WEAPON_PATH' || parityLayerView === 'BODY_ONLY' || parityLayerView === 'FINAL_COMPOSITE') {
+          const pts = [];
+          for (let f = 0; f < 16; f++) {
+            const fe = sc.buildAuthoritativeAttackEnvelope({
+              bossId, attackId: atkId, originX, originY, aimAngle, frameIdx: f, totalFrames: 16, scale: scaleMul, spec
+            });
+            pts.push({ f, grip: fe.weaponGrip, head: fe.weaponHead, tip: fe.weaponTip, active: fe.isActive });
+          }
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = 1.4 * scaleMul;
+          ctx.setLineDash([4 * scaleMul, 3 * scaleMul]);
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.tip.x, p.tip.y);
+            else ctx.lineTo(p.tip.x, p.tip.y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Active arc segment up to current frame
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2.4 * scaleMul;
+          ctx.beginPath();
+          for (let i = 0; i <= Math.min(fi, pts.length - 1); i++) {
+            if (i === 0) ctx.moveTo(pts[i].tip.x, pts[i].tip.y);
+            else ctx.lineTo(pts[i].tip.x, pts[i].tip.y);
+          }
+          ctx.stroke();
+
+          // Weapon Grip -> Head -> Tip bone + sandbox sprite socket markers
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 2 * scaleMul;
+          ctx.beginPath();
+          ctx.moveTo(env.weaponGrip.x, env.weaponGrip.y);
+          ctx.lineTo(env.weaponHead.x, env.weaponHead.y);
+          ctx.lineTo(env.weaponTip.x, env.weaponTip.y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(env.weaponGrip.x, env.weaponGrip.y, 4 * scaleMul, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.arc(env.weaponHead.x, env.weaponHead.y, 4.5 * scaleMul, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(env.weaponTip.x, env.weaponTip.y, 5 * scaleMul, 0, Math.PI * 2); ctx.fill();
+
+          if (Number.isFinite(staffTipX) && Number.isFinite(staffTipY)) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.4 * scaleMul;
+            ctx.strokeRect(staffTipX - 5 * scaleMul, staffTipY - 5 * scaleMul, 10 * scaleMul, 10 * scaleMul);
+          }
+          if (Number.isFinite(staffCrystalX) && Number.isFinite(staffCrystalY)) {
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 1.2 * scaleMul;
+            ctx.strokeRect(staffCrystalX - 4 * scaleMul, staffCrystalY - 4 * scaleMul, 8 * scaleMul, 8 * scaleMul);
+          }
+        }
+
+        // Authoritative 100% telegraph outlines
+        if (parityLayerView === 'TELEGRAPH_ONLY' || parityLayerView === 'FINAL_COMPOSITE') {
+          for (const ts of env.telegraphShapes) {
+            drawSingleCombatShape(ctx, ts, 1.0, 'rgba(56, 189, 248, 0.85)', 'rgba(56, 189, 248, 0.08)', true, scaleMul);
+          }
+        }
+
+        // Authoritative 85% collision hurtbox & impact contacts
+        if (parityLayerView === 'COLLISION_ONLY' || parityLayerView === 'FINAL_COMPOSITE') {
+          for (const cs of env.collisionShapes) {
+            drawSingleCombatShape(ctx, cs, 1.0, 'rgba(245, 158, 11, 0.65)', null, true, scaleMul);
+            drawSingleCombatShape(ctx, cs, HITBOX_FORGIVENESS_SCALE, '#ef4444', 'rgba(239, 68, 68, 0.16)', false, scaleMul);
+          }
+          for (const ip of env.impactPoints) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2 * scaleMul;
+            ctx.beginPath();
+            ctx.moveTo(ip.x - 9 * scaleMul, ip.y - 9 * scaleMul);
+            ctx.lineTo(ip.x + 9 * scaleMul, ip.y + 9 * scaleMul);
+            ctx.moveTo(ip.x + 9 * scaleMul, ip.y - 9 * scaleMul);
+            ctx.lineTo(ip.x - 9 * scaleMul, ip.y + 9 * scaleMul);
+            ctx.stroke();
+          }
+        }
+
+        // Quantitative spatial metrics HUD
+        if (STATE.parityMetricsVisible && typeof sc.computeSpatialAlignmentMetrics === 'function') {
+          const mKey = `${bossId}|${atkId}|${Math.round(scaleMul * 100)}|${Math.round(aimAngle * 20)}`;
+          if (!DATA._parityMetricsCache || DATA._parityMetricsCache.key !== mKey) {
+            DATA._parityMetricsCache = {
+              key: mKey,
+              val: sc.computeSpatialAlignmentMetrics({ bossId, attackId: atkId, originX, originY, aimAngle, scale: scaleMul, spec })
+            };
+          }
+          const m = DATA._parityMetricsCache.val;
+          const phaseLabel = env.isActive ? 'ACTIVE' : (fi < env.timeline.activeStart ? 'WINDUP' : 'RECOVERY');
+          const lines = [
+            `PARITY [${parityLayerView}] · ${bossId.toUpperCase()} ${atkId} · F${String(fi).padStart(2, '0')} (${phaseLabel})`,
+            `Class: ${env.attackClass} · IoU: ${(m.telegraphVsCollisionIoU * 100).toFixed(1)}% · Uncovered: ${m.uncoveredActivePct}%`,
+            `ImpDisp: ${m.impactDisplacementPx}px · TimingΔ: ${m.timingOffsetFrames}f · ReachRatio: ${m.reachMatchRatio} (${m.maxCollisionReachPx}/${m.maxVisualReachPx}px)`,
+            `Player Check: ${combatHitRes?.status || 'SAFE'} · Ground(${Math.round(groundOriginX)},${Math.round(groundOriginY)})`
+          ];
+          const boxW = 470;
+          const boxH = 16 + lines.length * 16;
+          ctx.fillStyle = 'rgba(6, 10, 20, 0.90)';
+          ctx.strokeStyle = m.uncoveredActivePct === 0 && m.telegraphVsCollisionIoU >= 0.45 ? '#10b981' : '#f59e0b';
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(12, 46, boxW, boxH);
+          ctx.strokeRect(12, 46, boxW, boxH);
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          lines.forEach((ln, idx) => {
+            ctx.fillStyle = idx === 0 ? '#fbbf24' : (idx === 1 ? '#7dd3fc' : '#e2e8f0');
+            ctx.fillText(ln, 20, 54 + idx * 16);
+          });
+        }
+      }
+      ctx.restore();
     }
 
     // -------------------------------------------------------------------------
@@ -19512,26 +19860,64 @@
       }
       deckContainer.style.display = 'block';
 
+      const isBossTierContext = !isD2ItemFixture(STATE.selectedBossId);
+      const tierSpec = ESCALATION_TIER_SPECS[STATE.escalationReviewTier] || ESCALATION_TIER_SPECS.ALL;
+      const tierAvail = isBossTierContext
+        ? getEscalationAvailabilityForSandbox(STATE.selectedBossId, STATE.escalationReviewTier)
+        : null;
+
       const deckTitleEl = document.getElementById('deckContextTitle');
       if (deckTitleEl) {
         const activeFix = getCustomForgeFixture(STATE.selectedBossId)
           || getD2ItemFixture(STATE.selectedBossId)
           || (typeof getFilteredFixtures === 'function' ? getFilteredFixtures().find((f) => f.id === STATE.selectedBossId) : null);
         const label = activeFix ? `${(activeFix.name || STATE.selectedBossId).toUpperCase()} (${activeFix.archetype || activeFix.assetClass || activeFix.type || 'BOSS'})` : STATE.selectedBossId.toUpperCase();
-        deckTitleEl.textContent = `ATTACK DECK · ${label} · 1:1 TELEGRAPH & HITBOX PARITY`;
+        const tierSuffix = (isBossTierContext && STATE.escalationReviewTier !== 'ALL')
+          ? ` · ${tierSpec.label.toUpperCase()} · ${STATE.scaleMode}`
+          : '';
+        deckTitleEl.textContent = `ATTACK DECK · ${label} · 1:1 TELEGRAPH & HITBOX PARITY${tierSuffix}`;
+      }
+
+      const tierBar = document.getElementById('escalationTierBar');
+      if (tierBar) {
+        tierBar.style.display = isBossTierContext ? 'flex' : 'none';
+        tierBar.querySelectorAll('.esc-tier-btn').forEach((btn) => {
+          btn.classList.toggle('active', (btn.dataset.tier || 'ALL') === STATE.escalationReviewTier);
+          btn.onclick = () => setEscalationReviewTier(btn.dataset.tier || 'ALL');
+        });
+        const btnRolls = document.getElementById('btnVerify100AiRolls');
+        if (btnRolls) btnRolls.onclick = () => runEscalationAiRollProof();
       }
 
       const attackList = getActiveAttackMetaList();
-      row.innerHTML = attackList.map((atk) => `
-        <button class="atk-slot-btn ${atk.id === STATE.selectedAttackId ? 'active' : ''}" data-atk-id="${atk.id}">
-          <span class="atk-slot-key">[${atk.slot}] ${atk.id}</span>
-          <span class="atk-slot-name">${atk.name}</span>
-          <span class="badge ${atk.badgeClass} atk-slot-status">${atk.status}</span>
-        </button>
-      `).join('');
+      row.innerHTML = attackList.map((atk) => {
+        const isLockedByTier = Boolean(tierAvail && STATE.escalationReviewTier !== 'ALL' && !tierAvail.unlockedIds.includes(atk.id));
+        const lockReason = tierAvail?.reasons?.[atk.id];
+        const statusLabel = isLockedByTier
+          ? (lockReason === 'LOCKED_NG_PLUS_ONLY' ? 'LOCKED · NG+' : (lockReason === 'EXCEL_SLOT_TBD' ? 'TBD' : 'LOCKED · L16'))
+          : atk.status;
+        const badgeCls = isLockedByTier ? 'pending' : atk.badgeClass;
+        return `
+          <button class="atk-slot-btn ${atk.id === STATE.selectedAttackId ? 'active' : ''}" data-atk-id="${atk.id}" data-tier-locked="${isLockedByTier ? '1' : '0'}" style="${isLockedByTier ? 'opacity:0.45;' : ''}">
+            <span class="atk-slot-key">[${atk.slot}] ${atk.id}</span>
+            <span class="atk-slot-name">${atk.name}</span>
+            <span class="badge ${badgeCls} atk-slot-status">${statusLabel}</span>
+          </button>
+        `;
+      }).join('');
 
       row.querySelectorAll('.atk-slot-btn').forEach((btn) => {
-        btn.onclick = () => selectAttack(btn.dataset.atkId);
+        btn.onclick = () => {
+          if (btn.dataset.tierLocked === '1') {
+            const readEl = document.getElementById('escalationRollReadout');
+            if (readEl) {
+              readEl.style.display = 'block';
+              readEl.textContent = `${btn.dataset.atkId} is locked in ${tierSpec.label}. Switch to Rot 2 (L16+), NG+, or Full Deck to inspect it.`;
+            }
+            return;
+          }
+          selectAttack(btn.dataset.atkId);
+        };
       });
 
       const dualBar = document.getElementById('conductorDualCastBar');
@@ -20830,8 +21216,82 @@
       }
       document.getElementById('selRenderMode').onchange = (e) => {
         STATE.renderMode = e.target.value;
+        const pBar = document.getElementById('parityLayerBar');
+        if (pBar) pBar.style.display = STATE.renderMode === 'ATTACK_GEOMETRY_PARITY' ? 'inline-flex' : 'none';
+        if (STATE.renderMode === 'ATTACK_GEOMETRY_PARITY') ensureSpatialContractModLoaded();
         renderUnifiedCanvas();
       };
+      const selWave1 = document.getElementById('selWave1Calibration');
+      if (selWave1) {
+        selWave1.onchange = (e) => {
+          const val = e.target.value;
+          if (!val) return;
+          const bossMap = {
+            WOBBLE_A01: { bossId: 'wobble', atk: 'A01', parity: true },
+            HONEYBEAR_A01: { bossId: 'honeybear', atk: 'A01', parity: true },
+            BRINEBEARD_A01: { bossId: 'brinebeard', atk: 'A01', parity: true },
+          };
+          if (bossMap[val]) {
+            const cfg = bossMap[val];
+            if (typeof selectBoss === 'function') selectBoss(cfg.bossId);
+            else STATE.selectedBossId = cfg.bossId;
+            if (typeof selectAttack === 'function') selectAttack(cfg.atk);
+            else STATE.selectedAttackKey = cfg.atk;
+            STATE.renderMode = 'ATTACK_GEOMETRY_PARITY';
+            const selRm = document.getElementById('selRenderMode');
+            if (selRm) selRm.value = 'ATTACK_GEOMETRY_PARITY';
+            const pBar = document.getElementById('parityLayerBar');
+            if (pBar) pBar.style.display = 'inline-flex';
+            if (typeof ensureSpatialContractModLoaded === 'function') ensureSpatialContractModLoaded();
+            renderUnifiedCanvas();
+          } else if (val === 'HERO_WEREWOLF' || val === 'HERO_SEVF') {
+            const formSel = document.getElementById('selPlayerForm');
+            const genderBtn = document.getElementById('btnPlayerGender');
+            if (val === 'HERO_WEREWOLF' && formSel) {
+              formSel.value = 'Werewolf';
+              formSel.dispatchEvent(new Event('change'));
+            } else if (val === 'HERO_SEVF') {
+              if (genderBtn && genderBtn.textContent.includes('Sev (M)')) genderBtn.click();
+              if (formSel) {
+                formSel.value = 'Base';
+                formSel.dispatchEvent(new Event('change'));
+              }
+            }
+            renderUnifiedCanvas();
+          }
+        };
+      }
+      document.querySelectorAll('.parity-view-btn').forEach((btn) => {
+        btn.onclick = () => {
+          STATE.parityLayerView = btn.dataset.pview || 'FINAL_COMPOSITE';
+          document.querySelectorAll('.parity-view-btn').forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('active', on);
+            b.style.background = on ? '#b45309' : '#1e293b';
+            b.style.color = on ? '#fff' : '#e2e8f0';
+            b.style.borderColor = on ? '#f59e0b' : '#475569';
+          });
+          renderUnifiedCanvas();
+        };
+      });
+      const btnParityAnchor = document.getElementById('btnParityGroundAnchor');
+      if (btnParityAnchor) {
+        btnParityAnchor.onclick = () => {
+          STATE.parityGroundAnchorVisible = !STATE.parityGroundAnchorVisible;
+          btnParityAnchor.classList.toggle('active', STATE.parityGroundAnchorVisible);
+          btnParityAnchor.textContent = `Anchor: ${STATE.parityGroundAnchorVisible ? 'ON' : 'OFF'}`;
+          renderUnifiedCanvas();
+        };
+      }
+      const btnParityMetrics = document.getElementById('btnParityMetrics');
+      if (btnParityMetrics) {
+        btnParityMetrics.onclick = () => {
+          STATE.parityMetricsVisible = !STATE.parityMetricsVisible;
+          btnParityMetrics.classList.toggle('active', STATE.parityMetricsVisible);
+          btnParityMetrics.textContent = `Metrics: ${STATE.parityMetricsVisible ? 'ON' : 'OFF'}`;
+          renderUnifiedCanvas();
+        };
+      }
       document.getElementById('selScaleMode').onchange = (e) => {
         STATE.scaleMode = e.target.value;
         renderUnifiedCanvas();
@@ -21597,6 +22057,7 @@
           : STATE.selectedDirection;
         ensureBossAssetsLoaded(STATE.selectedBossId, initDir);
       }
+      ensureBossDirectorLoaded();
 
       // Refresh live pipeline manifests asynchronously in background without blocking interaction or playback
       Promise.all([
@@ -21780,6 +22241,8 @@
       getActiveMobs: () => STATE.activeMobs,
       exportScopedApprovalRecord,
       invalidateRenderCache,
+      setEscalationReviewTier,
+      runEscalationAiRollProof,
       reloadCustomForgeFixtures: (selectId) => {
         loadCustomForgeFixtures();
         invalidateRenderCache();

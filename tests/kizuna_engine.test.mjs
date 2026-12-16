@@ -19,9 +19,10 @@ import {
   getEffectiveDropSkillState, executeDropSkillRelease, startSpaceInvadersMode, stepSpaceInvadersFrame,
 } from '../src/game/combat_engine.mjs';
 import {
-  BOSS_CATALOG_28, SECRET_BOSS_CATALOG, CITADEL_31_WAVES, createDirectorState,
-  spawnWaveEncounter, stepBossDirector, isWaveCleared, getWaveDefinition,
-  isExcelSlotTbd, spawnSecretGatekeeperEncounter, spawnSecretStormEncounter,
+  BOSS_CATALOG_28, SECRET_BOSS_CATALOG, REGULAR_24_BOSS_IDS, CITADEL_31_WAVES, createDirectorState,
+  createRunSchedule, getMainLevelEncounterDef, spawnWaveEncounter, stepBossDirector, isWaveCleared,
+  getWaveDefinition, isExcelSlotTbd, spawnSecretGatekeeperEncounter, spawnSecretStormEncounter,
+  LEGACY_WAVE15_PORKKING_DISABLED,
 } from '../src/game/boss_director.mjs';
 import {
   MASTER_233_ITEMS_CATALOG, AFFIX_POOL_59, BOSS_SIGNATURE_LOOT_TABLES,
@@ -92,12 +93,21 @@ test('2. 85% bullet-hell inner hurtbox & GRAZE Dash CDR respecting 2.0s floor', 
   assert.equal(st.input.up, false);
 });
 
-test('3. 28 Bosses, 31 Waves, Phase 2 Enrage, Global OHK Lockout & Pip/Pop Wave 31', () => {
+test('3. 28 Bosses, 24-Boss 15+15+Finale Rotation, Pork King Off Wave 15, Phase 2 Enrage & Pip/Pop Wave 31', () => {
   assert.equal(Object.keys(BOSS_CATALOG_28).length, 28);
+  assert.equal(Object.keys(SECRET_BOSS_CATALOG).length, 2);
+  assert.equal(REGULAR_24_BOSS_IDS.length, 24);
   assert.equal(CITADEL_31_WAVES.length, 31);
-  const scheduled = new Set();
-  CITADEL_31_WAVES.forEach((w) => (w.bosses || []).forEach((b) => scheduled.add(b)));
-  assert.equal(scheduled.size, 28);
+  assert.equal(LEGACY_WAVE15_PORKKING_DISABLED, true);
+  assert.ok(!getWaveDefinition(15).bosses?.includes('porkking'), 'Pork King must not spawn on Wave 15');
+
+  const sched = createRunSchedule(20260401, 0);
+  assert.equal(sched.levels.length, 31);
+  assert.equal(sched.levels.filter((l) => l.rotationTier === 1).length, 15);
+  assert.equal(sched.levels.filter((l) => l.rotationTier === 2).length, 16);
+  assert.deepEqual(sched.levels[30].bosses, ['pip', 'pop']);
+  assert.ok(!sched.levels.some((l) => (l.bosses || []).includes('porkking')));
+  void getMainLevelEncounterDef;
 
   const ng = getWaveDefinition(32);
   assert.equal(ng.ngPlus, 1);
@@ -155,7 +165,7 @@ test('5. Local-first Save migration, corrupt JSON resilience & Bestiary/Codex', 
   const fakeStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)) };
   fakeStorage.setItem('KIZUNA_PLAYABLE_SAVE_V2', '{bad-json!!');
   const recovered = loadSaveData(fakeStorage);
-  assert.equal(recovered.version, 2);
+  assert.equal(recovered.version, 3);
 
   recordBossDefeat(recovered, 'gargantua', 42);
   recordDiscoveredItem(recovered, 'voidblade');
