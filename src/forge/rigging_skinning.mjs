@@ -15,7 +15,7 @@ import {
   packAscii128,
   createHumanoidSkeleton,
   captureRestPose
-} from '../../kizuna-2-handoff/scripts/lib/kizuna_3d_skeletal_engine.mjs';
+} from '../shared/kizuna_3d_skeletal_engine.mjs';
 
 export const BODY_PLANS = Object.freeze({
   biped: {

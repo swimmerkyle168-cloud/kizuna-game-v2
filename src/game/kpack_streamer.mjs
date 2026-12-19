@@ -4,6 +4,59 @@
 
 export const KPACK_SCHEMA = 'KIZUNA_KPACK_RLE_V1';
 
+/**
+ * Authoritative Sandbox-parity projectile cell sizing.
+ * Ensures creator-built ASCII projectiles (e.g. 20x10 cards/blades up to 80x40 galleons)
+ * render with crisp, proportional monospace glyphs matching KIZUNA_CREATOR_SANDBOX.html
+ * without crushing multi-line silhouettes into unreadable sub-pixel blobs.
+ */
+export function resolveCanonicalProjectileCellMetrics(rle, pr = null) {
+  const MIN_CELL_W = 1.95;
+  const MIN_CELL_H = 3.0;
+  const cols = Number(rle?.c) || 32;
+  const rows = Number(rle?.r) || 18;
+  const maxDim = Math.max(cols, rows * 1.65);
+  let cellW;
+  let cellH;
+  if (maxDim <= 28) {
+    // Sandbox-parity >= 6px font height for compact weapons/shurikens/slashes/tomatoes
+    cellW = 3.8;
+    cellH = 6.0;
+  } else if (maxDim <= 42) {
+    cellW = 3.1;
+    cellH = 4.85;
+  } else if (maxDim <= 54) {
+    cellW = 2.45;
+    cellH = 3.85;
+  } else {
+    cellW = MIN_CELL_W;
+    cellH = MIN_CELL_H;
+  }
+
+  const explicitW = Number(pr?.cellW);
+  const explicitH = Number(pr?.cellH);
+  if (Number.isFinite(explicitW) && explicitW >= MIN_CELL_W && Number.isFinite(explicitH) && explicitH >= MIN_CELL_H) {
+    return {
+      cellW: Math.max(cellW, explicitW),
+      cellH: Math.max(cellH, explicitH),
+    };
+  }
+
+  const targetDiameter = Number(pr?.radius) > 0 ? Math.max(28, Number(pr.radius) * 2.6) : 0;
+  if (targetDiameter > 0 && cols > 0 && rows > 0) {
+    const curSpan = Math.max(cols * cellW, rows * cellH);
+    if (curSpan > 0 && curSpan < targetDiameter * 0.78) {
+      const boost = Math.min(1.85, (targetDiameter * 0.92) / curSpan);
+      cellW = Math.round(cellW * boost * 100) / 100;
+      cellH = Math.round(cellH * boost * 100) / 100;
+    }
+  }
+  return {
+    cellW: Math.max(MIN_CELL_W, cellW),
+    cellH: Math.max(MIN_CELL_H, cellH),
+  };
+}
+
 export function encodePackedFrameToRle(raw, paletteLookup = null, sharedPalette = null) {
   if (!raw || !raw.cols || !raw.rows) return null;
   const cols = Number(raw.cols);
@@ -201,10 +254,15 @@ export function rasterizeRleFrameToCanvas(rleFrame, sharedPalette = [], cellW = 
 
   ctx.save();
   ctx.scale(dpr, dpr);
-  const fontPx = Math.max(3.6, cellH * 1.04);
+  const fontPx = Math.max(opts.minFontPx || 2.2, cellH * 1.04);
   ctx.font = `700 ${fontPx.toFixed(2)}px "JetBrains Mono", Consolas, monospace`;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
+  if (opts.contrastOutline) {
+    ctx.strokeStyle = 'rgba(4, 6, 12, 0.92)';
+    ctx.lineWidth = Math.max(0.9, fontPx * 0.24);
+    ctx.lineJoin = 'round';
+  }
 
   let lastHex = '';
   for (let i = 0; i < decoded.spans.length; i++) {
@@ -216,7 +274,10 @@ export function rasterizeRleFrameToCanvas(rleFrame, sharedPalette = [], cellW = 
     const baseY = (sp.y - minRow) * cellH;
     const txt = sp.text;
     for (let k = 0; k < txt.length; k++) {
-      ctx.fillText(txt[k], (sp.x - minCol + k) * cellW, baseY);
+      const ch = txt[k];
+      const cx = (sp.x - minCol + k) * cellW;
+      if (opts.contrastOutline && typeof ctx.strokeText === 'function') ctx.strokeText(ch, cx, baseY);
+      ctx.fillText(ch, cx, baseY);
     }
   }
   ctx.restore();
@@ -437,7 +498,7 @@ function stepIncrementalRasterJob(job, deadlineMs) {
     if (job.ctx) {
       job.ctx.save();
       job.ctx.scale(job.dpr, job.dpr);
-      const fontPx = Math.max(3.6, job.cellH * 1.04);
+      const fontPx = Math.max(2.2, job.cellH * 1.04);
       job.ctx.font = `700 ${fontPx.toFixed(2)}px "JetBrains Mono", Consolas, monospace`;
       job.ctx.textBaseline = 'top';
       job.ctx.textAlign = 'left';
@@ -749,6 +810,68 @@ export class KpackStreamer {
     return fb;
   }
 
+  requestProjectileBitmap(packKey, cacheKey, rleFrame, palette, cellW = 1.65, cellH = 2.55, fallbackCacheKeys = [], priority = 3) {
+    const fullKey = `${packKey}:${cacheKey}`;
+    if (this.bitmapCache.has(fullKey)) {
+      const existing = this.bitmapCache.get(fullKey);
+      this.bitmapCache.delete(fullKey);
+      this.bitmapCache.set(fullKey, existing);
+      this.telemetry.cacheHits++;
+      return existing;
+    }
+    this.telemetry.cacheMisses++;
+    if (!rleFrame) return null;
+
+    // Canonical ASCII projectiles are compact (typically <= 48x72 cells); rasterize immediately
+    // once into the bounded LRU so frame-1 projectiles ALWAYS show true creator ASCII art
+    // instead of generic circle placeholders.
+    const cols = Number(rleFrame.c) || 0;
+    const rows = Number(rleFrame.r) || 0;
+    const rowEntries = Array.isArray(rleFrame.rows) ? rleFrame.rows.length : 0;
+    if (cols > 0 && rows > 0 && rowEntries > 0 && rows <= 64 && cols <= 96) {
+      const raster = rasterizeRleFrameToCanvas(rleFrame, palette, cellW, cellH, {
+        dpr: 3.0,
+        contrastOutline: true,
+        minFontPx: 3.2,
+      });
+      raster._packKey = packKey;
+      raster._cacheKey = cacheKey;
+      return this._insertBitmapLru(fullKey, raster);
+    }
+
+    this.enqueueFrameRaster(packKey, cacheKey, rleFrame, palette, cellW, cellH, priority);
+    const fb = this._findNearestCachedFallback(packKey, cacheKey, fallbackCacheKeys);
+    if (fb) this.telemetry.fallbackHits++;
+    return fb;
+  }
+
+  prewarmCoreItemsPack(data) {
+    if (!data) return 0;
+    const pal = data.palette || [];
+    let queued = 0;
+    const MAX_PREWARM_ITEMS = 22;
+    if (data.weaponProjectiles && typeof data.weaponProjectiles === 'object') {
+      for (const [k, rle] of Object.entries(data.weaponProjectiles)) {
+        if (queued >= MAX_PREWARM_ITEMS) break;
+        if (!rle || !rle.rows) continue;
+        const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle);
+        this.enqueueFrameRaster('core_items', `proj:${k}`, rle, pal, cellW, cellH, 1);
+        queued++;
+      }
+    }
+    if (data.specialSpells && typeof data.specialSpells === 'object') {
+      for (const [k, sp] of Object.entries(data.specialSpells)) {
+        if (queued >= MAX_PREWARM_ITEMS) break;
+        const rle = sp?.f0;
+        if (!rle || !rle.rows) continue;
+        const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle);
+        this.enqueueFrameRaster('core_items', `proj:${k}`, rle, pal, cellW, cellH, 1);
+        queued++;
+      }
+    }
+    return queued;
+  }
+
   prewarmBossPack(packKey, data, opts = {}) {
     if (!data || this.pinnedKeys.has(packKey)) return 0;
     const bossId = data.bossId || packKey.replace(/^boss_/, '');
@@ -757,7 +880,7 @@ export class KpackStreamer {
       ? new Set(opts.allowedAttackIds)
       : null;
     let queued = 0;
-    const MAX_PREWARM_PER_BOSS = 20;
+    const MAX_PREWARM_PER_BOSS = 28;
 
     // 1. Neutral poses (S, E, W, N)
     for (const dir of ['S', 'E', 'W', 'N']) {
@@ -769,9 +892,7 @@ export class KpackStreamer {
       }
     }
 
-    // 2. Deck-aware attack windup & peak release frames:
-    // Skip locked attacks (e.g. A06 before L16, A07 before NG+) so bitmap LRU isn't wasted;
-    // when A06 or A07 is unlocked, prewarm its opening/peak frames proactively.
+    // 2. Deck-aware attack windup & peak release frames
     const attackSlotsToWarm = allowedSet
       ? ['A01', 'A02', 'A06', 'A07'].filter((id) => allowedSet.has(id))
       : ['A01', 'A02'];
@@ -790,7 +911,7 @@ export class KpackStreamer {
       }
     }
 
-    // 3. First-appearance projectile frames (skip projectiles belonging to locked A06/A07 slots)
+    // 3. Canonical projectile frames at Sandbox-parity cell metrics
     if (data.projectiles && typeof data.projectiles === 'object') {
       const pKeys = Object.keys(data.projectiles);
       for (let i = 0; i < pKeys.length && queued < MAX_PREWARM_PER_BOSS; i++) {
@@ -801,7 +922,29 @@ export class KpackStreamer {
         }
         const rle = data.projectiles[pk];
         if (rle && rle.rows) {
-          this.enqueueFrameRaster(packKey, `bproj:${pk}`, rle, pal, 1.15, 1.7, 0);
+          const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle);
+          this.enqueueFrameRaster(packKey, `bproj:${pk}`, rle, pal, cellW, cellH, 1);
+          queued++;
+        }
+      }
+    }
+
+    // 4. Projectile lifecycle stages (e.g. Frost F1_BOLT / F2_ORB formation, travel8dir, impact)
+    if (data.projectileStages && typeof data.projectileStages === 'object') {
+      for (const [pk, stages] of Object.entries(data.projectileStages)) {
+        if (queued >= MAX_PREWARM_PER_BOSS) break;
+        const samples = [
+          { key: `bproj:${pk}:form:0`, rle: stages?.formation?.[0] },
+          { key: `bproj:${pk}:8dir:E:0`, rle: stages?.travel8dir?.E?.[0] },
+          { key: `bproj:${pk}:8dir:S:0`, rle: stages?.travel8dir?.S?.[0] },
+          { key: `bproj:${pk}:travel:0`, rle: stages?.travel?.[0] },
+          { key: `bproj:${pk}:frag:0`, rle: stages?.eightBlueFragments?.[0] },
+        ];
+        for (const s of samples) {
+          if (queued >= MAX_PREWARM_PER_BOSS) break;
+          if (!s.rle || !s.rle.rows) continue;
+          const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(s.rle);
+          this.enqueueFrameRaster(packKey, s.key, s.rle, pal, cellW, cellH, 1);
           queued++;
         }
       }
@@ -836,7 +979,9 @@ export class KpackStreamer {
       this._evictOldestNonPinnedPackIfNeeded(packKey);
       this.rawPacks.set(packKey, data);
       this.inflight.delete(packKey);
-      if (!this.pinnedKeys.has(packKey)) {
+      if (packKey === 'core_items') {
+        this.prewarmCoreItemsPack(data);
+      } else if (!this.pinnedKeys.has(packKey)) {
         this.prewarmBossPack(packKey, data, opts);
       }
       return data;

@@ -1,0 +1,68 @@
+{
+  "schema_version": "2.0.0-kizuna-completion-critical-path",
+  "generated_at": "2026-12-18T07:15:00.000Z",
+  "audit_mode": "READ_ONLY_SENIOR_STUDIO_REVIEW",
+  "pert_formula": "(optimistic + 4 * mostLikely + pessimistic) / 6",
+  "unit": "engineering_days",
+  "external_playtest_critical_path": {
+    "milestone": "M4_EXTERNAL_PLAYTEST_READY",
+    "description": "Minimum single-player blockers to safely expose KIZUNA to external playtesters (Co-op, Wave 2 hero cosmetics, full 233-item visual parity, full spring secondary motion, and 29 cinematic intros excluded from blocking gate).",
+    "total_expected_calendar_days": 17.0,
+    "total_agent_effort_days": 25.916,
+    "critical_path_ids": [
+      "CMP-01", "CMP-04", "CMP-05", "CMP-23", "CMP-12", "CMP-13", "CMP-14", "CMP-15", "CMP-25"
+    ],
+    "dag": [
+      { "id": "CMP-01", "title": "Protected SHA-256 Lock Gate & Doc Sync", "owner": "Agent N", "dependencies": [], "expected": 0.5, "ES": 0, "EF": 0.5, "LS": 0, "LF": 0.5, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-02", "title": "Server Security & Cloud Save v3 + Emulator", "owner": "Agent A", "dependencies": [], "expected": 1.583, "ES": 0, "EF": 1.583, "LS": 11.751, "LF": 13.334, "totalFloat": 11.751, "isCriticalPath": false },
+      { "id": "CMP-03", "title": "Decouple kizuna-2-handoff Imports & Root Routing", "owner": "Agent A", "dependencies": ["CMP-02"], "expected": 1.583, "ES": 1.583, "EF": 3.166, "LS": 13.334, "LF": 14.917, "totalFloat": 11.751, "isCriticalPath": false },
+      { "id": "CMP-04", "title": "Cold Review Creator Decision Bundle", "owner": "Agent G", "dependencies": ["CMP-01"], "expected": 0.542, "ES": 0.5, "EF": 1.042, "LS": 0.5, "LF": 1.042, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-05", "title": "Creator Authority Milestone (CG-01..CG-04)", "owner": "Agent N", "dependencies": ["CMP-01", "CMP-04"], "expected": 1.083, "ES": 1.042, "EF": 2.125, "LS": 1.042, "LF": 2.125, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-23", "title": "Canonical World-Unit Spec & 2.5D Elevation Gate", "owner": "Agent C", "dependencies": ["CMP-05"], "expected": 1.292, "ES": 2.125, "EF": 3.417, "LS": 2.125, "LF": 3.417, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-22", "title": "Universal Scale & Collision Calibration Mode in Sandbox", "owner": "Agent G", "dependencies": ["CMP-05"], "expected": 1.583, "ES": 2.125, "EF": 3.708, "LS": 6.001, "LF": 7.584, "totalFloat": 3.876, "isCriticalPath": false },
+      { "id": "CMP-08", "title": "Bake Missing core_secrets, Gatekeeper, Storm & Insect Packs", "owner": "Agent D", "dependencies": ["CMP-05"], "expected": 4.167, "ES": 2.125, "EF": 6.292, "LS": 3.417, "LF": 7.584, "totalFloat": 1.292, "isCriticalPath": false },
+      { "id": "CMP-12", "title": "Unified Swept Player Melee & Boss Contact Migration", "owner": "Agent B", "dependencies": ["CMP-05", "CMP-23"], "expected": 4.167, "ES": 3.417, "EF": 7.584, "LS": 3.417, "LF": 7.584, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-13", "title": "Full-Roster Director Parity, indie.A02 & Pip/Pop Coord", "owner": "Agent B", "dependencies": ["CMP-08", "CMP-12", "CMP-22"], "expected": 3.167, "ES": 7.584, "EF": 10.751, "LS": 7.584, "LF": 10.751, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-14", "title": "Progression Repair (EXCEL_TBD, Hollow Warden, NG+ Secrets)", "owner": "Agent H", "dependencies": ["CMP-13"], "expected": 2.083, "ES": 10.751, "EF": 12.834, "LS": 10.751, "LF": 12.834, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-15", "title": "KIZUNA.html 30-Boss Copy, Keybinds, Opening & FTUE Legend", "owner": "Agent I", "dependencies": ["CMP-14"], "expected": 2.083, "ES": 12.834, "EF": 14.917, "LS": 12.834, "LF": 14.917, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-25", "title": "External Playtest Gate (Chrome E2E Smoke + 60 FPS Check)", "owner": "Agent L", "dependencies": ["CMP-03", "CMP-15"], "expected": 2.083, "ES": 14.917, "EF": 17.0, "LS": 14.917, "LF": 17.0, "totalFloat": 0, "isCriticalPath": true }
+    ]
+  },
+  "full_production_completion_critical_path": {
+    "milestone": "M7_PRODUCTION_RELEASE",
+    "description": "Complete AAA studio release including Wave 2 Sev/SevF avatars, bespoke 233-item Aura-OFF overrides, physics-driven boss secondary motion, 3D Forge/Tools productivity suite, 30 audio motifs + cinematics, 60 FPS integrated-GPU pass, WebSocket Co-op PvE (CMP-17=8.5d), standalone dist/, and CG-05 Gold Sign-Off.",
+    "total_expected_calendar_days": 31.666,
+    "total_agent_effort_days": 60.914,
+    "single_player_gold_subtrack_calendar_days": 24.833,
+    "critical_path_ids": [
+      "CMP-01", "CMP-04", "CMP-05", "CMP-23", "CMP-12", "CMP-13", "CMP-14", "CMP-15", "CMP-25", "CMP-17", "CMP-19", "CMP-20", "CMP-21"
+    ],
+    "dag": [
+      { "id": "CMP-01", "expected": 0.5, "ES": 0, "EF": 0.5, "LS": 0, "LF": 0.5, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-02", "expected": 1.583, "ES": 0, "EF": 1.583, "LS": 11.751, "LF": 13.334, "totalFloat": 11.751, "isCriticalPath": false },
+      { "id": "CMP-03", "expected": 1.583, "ES": 1.583, "EF": 3.166, "LS": 13.334, "LF": 14.917, "totalFloat": 11.751, "isCriticalPath": false },
+      { "id": "CMP-04", "expected": 0.542, "ES": 0.5, "EF": 1.042, "LS": 0.5, "LF": 1.042, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-05", "expected": 1.083, "ES": 1.042, "EF": 2.125, "LS": 1.042, "LF": 2.125, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-06", "expected": 2.083, "ES": 0, "EF": 2.083, "LS": 17.084, "LF": 19.167, "totalFloat": 17.084, "isCriticalPath": false },
+      { "id": "CMP-07", "expected": 2.583, "ES": 2.083, "EF": 4.666, "LS": 19.167, "LF": 21.75, "totalFloat": 17.084, "isCriticalPath": false },
+      { "id": "CMP-23", "expected": 1.292, "ES": 2.125, "EF": 3.417, "LS": 2.125, "LF": 3.417, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-22", "expected": 1.583, "ES": 2.125, "EF": 3.708, "LS": 6.001, "LF": 7.584, "totalFloat": 3.876, "isCriticalPath": false },
+      { "id": "CMP-08", "expected": 4.167, "ES": 2.125, "EF": 6.292, "LS": 3.417, "LF": 7.584, "totalFloat": 1.292, "isCriticalPath": false },
+      { "id": "CMP-12", "expected": 4.167, "ES": 3.417, "EF": 7.584, "LS": 3.417, "LF": 7.584, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-10", "expected": 2.583, "ES": 3.417, "EF": 6.0, "LS": 19.167, "LF": 21.75, "totalFloat": 15.75, "isCriticalPath": false },
+      { "id": "CMP-24", "expected": 3.083, "ES": 3.166, "EF": 6.249, "LS": 18.75, "LF": 21.833, "totalFloat": 15.584, "isCriticalPath": false },
+      { "id": "CMP-11", "expected": 3.667, "ES": 6.249, "EF": 9.916, "LS": 21.833, "LF": 25.5, "totalFloat": 15.584, "isCriticalPath": false },
+      { "id": "CMP-09", "expected": 2.583, "ES": 6.292, "EF": 8.875, "LS": 20.75, "LF": 23.333, "totalFloat": 14.458, "isCriticalPath": false },
+      { "id": "CMP-13", "expected": 3.167, "ES": 7.584, "EF": 10.751, "LS": 7.584, "LF": 10.751, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-14", "expected": 2.083, "ES": 10.751, "EF": 12.834, "LS": 10.751, "LF": 12.834, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-15", "expected": 2.083, "ES": 12.834, "EF": 14.917, "LS": 12.834, "LF": 14.917, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-25", "expected": 2.083, "ES": 14.917, "EF": 17.0, "LS": 14.917, "LF": 17.0, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-16", "expected": 1.583, "ES": 14.917, "EF": 16.5, "LS": 21.75, "LF": 23.333, "totalFloat": 6.833, "isCriticalPath": false },
+      { "id": "CMP-18", "expected": 2.167, "ES": 16.5, "EF": 18.667, "LS": 23.333, "LF": 25.5, "totalFloat": 6.833, "isCriticalPath": false },
+      { "id": "CMP-17", "expected": 8.5, "ES": 17.0, "EF": 25.5, "LS": 17.0, "LF": 25.5, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-19", "expected": 3.083, "ES": 25.5, "EF": 28.583, "LS": 25.5, "LF": 28.583, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-20", "expected": 2.0, "ES": 28.583, "EF": 30.583, "LS": 28.583, "LF": 30.583, "totalFloat": 0, "isCriticalPath": true },
+      { "id": "CMP-21", "expected": 1.083, "ES": 30.583, "EF": 31.666, "LS": 30.583, "LF": 31.666, "totalFloat": 0, "isCriticalPath": true }
+    ]
+  }
+}

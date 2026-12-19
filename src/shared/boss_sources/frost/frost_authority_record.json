@@ -1,0 +1,128 @@
+{
+  "schema_version": "2.1.0-kizuna-authority-record",
+  "updated_at": "2026-12-06T20:28:00Z",
+  "runtime_id": "frost",
+  "current_display_name": "Frost",
+  "historical_display_name": "Frost Warden",
+  "historical_sprite_identifier": "DENSE_CRYSTALWARDEN",
+  "authority_decision": "CREATOR_APPROVED_FULL_COLOR_ICE_MAIDEN",
+  "CREATOR_AUTHORITY_UPDATE": "FROST_BARE_SHOULDERS_OPEN_NECKLINE",
+  "primary_authority": "public/assets/aistudio/image_b470d595.png",
+  "primary_authority_sha256": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+  "primary_authority_dimensions": [485, 346],
+  "secondary_reference": "public/assets/aistudio/image_6b05e968.png",
+  "secondary_reference_sha256": "6b05e968d57e73740d4d9c3e99b953578e91ffe5d7cd2c0eadf32de3ce215333",
+  "secondary_reference_dimensions": [495, 569],
+  "conflict_resolution_rule": "Where primary_authority (image_b470d595.png) and secondary_reference (image_6b05e968.png) disagree, image_b470d595.png and CREATOR_AUTHORITY_UPDATE: FROST_BARE_SHOULDERS_OPEN_NECKLINE control.",
+  "body_plan": "FLOATING_ICE_MAIDEN",
+  "shoulder_pads": false,
+  "pauldrons": false,
+  "shoulder_armour": false,
+  "fur_shoulder_covering": false,
+  "shoulders_exposed": true,
+  "neck_visible": true,
+  "collarbones_visible": true,
+  "upper_chest_visible": true,
+  "neckline": "OPEN_LOW_STRUCTURED",
+  "chest_armour": "NONE",
+  "torso_structure": "DRESS_BODICE_WITH_OPEN_NECK_AND_UPPER_CHEST",
+  "high_slit_dress": true,
+  "visible_legs": true,
+  "exposed_floating_feet": true,
+  "tall_crystal_staff": true,
+  "snowflake_ice_cape": true,
+  "ice_pedestal_or_projection": "ORIGINAL_MOUND_WITHOUT_CENTER_WHITE_SPIKE",
+  "husky_companion": "DEFERRED_CREATOR_DECISION",
+  "primary_release_instrument": "CRYSTAL_STAFF",
+  "release_socket": "STAFF_TIP",
+  "restore_dense_frost": false,
+  "superseded_decisions": [
+    {
+      "status": "SUPERSEDED_BY_CREATOR_AUTHORITY_UPDATE",
+      "superseded_by": "FROST_BARE_SHOULDERS_OPEN_NECKLINE",
+      "superseded_elements": [
+        "FROST_PAULDRON_LEFT",
+        "FROST_PAULDRON_RIGHT",
+        "FROST_SHOULDER_ARMOUR_LEFT",
+        "FROST_SHOULDER_ARMOUR_RIGHT",
+        "FROST_HIGH_CHEST_PLATE",
+        "FROST_NECK_GUARD"
+      ],
+      "superseded_materials": [
+        "armour_primary_on_shoulders",
+        "crystal_pauldron",
+        "fur_pauldron",
+        "shoulder_metal",
+        "shoulder_plate_trim"
+      ],
+      "superseded_rule": "Previous shoulder pads, pauldrons, shoulder armour, fur-covered shoulder structures, crystalline shoulder plates, and high chest plate concealing the neck or upper chest are superseded."
+    },
+    {
+      "status": "SUPERSEDED_BY_CREATOR_AUTHORITY_CORRECTION",
+      "superseded_rule": "Hidden-leg floor-sweeping gown without high slit, no visible legs, no exposed floating feet, no tall blue/gold crystal staff, detached floating shard as primary Frost Bolt release instrument.",
+      "historical_sources_preserved_for_audit": [
+        {
+          "path": "public/assets/aistudio/fddf7da1-0a7b-4a26-ad75-674e315519e0_9968d00c.webp",
+          "sha256": "9968d00c288fef17f786c3726ef6d0ad0c8cfcc452aec3bd35646318500aee87",
+          "role": "Historical monochrome Frost Warden concept sheet"
+        },
+        {
+          "path": "assets/audit_19/frost_concept.png",
+          "sha256": "abe76ca153444d3998331c2ef1738c66b6d10d485eb02e425dc3c417837611ba",
+          "role": "Historical cropped panel of Frost Warden"
+        },
+        {
+          "path": "models/source/frost/frost_3d_model.mjs",
+          "role": "TEST_PROXY_SUPERSEDED"
+        }
+      ]
+    }
+  ],
+  "frost_bolt_casting_chain": [
+    "GROUND_OR_FLOAT_SUPPORT",
+    "LOWER_BODY_AND_GOWN_COUNTER_MOTION",
+    "TORSO_WEIGHT_SHIFT",
+    "SHOULDER_ROTATION",
+    "PRIMARY_HAND_GUIDES_STAFF",
+    "SECONDARY_HAND_STABILIZES_OR_CHANNELS",
+    "INTERNAL_FROST_SOURCE_ACTIVATES",
+    "ENERGY_TRAVELS_THROUGH_TORSO_AND_CASTING_ARM",
+    "ENERGY_ENTERS_STAFF_GRIP",
+    "ENERGY_TRAVELS_UP_STAFF_SHAFT",
+    "STAFF_CRYSTAL_ACCUMULATES_ENERGY",
+    "PROJECTILE_FORMS_AT_STAFF_TIP_RELEASE_SOCKET",
+    "FROST_BOLT_SEPARATES",
+    "STAFF_ARMS_CAPE_AND_TORSO_RECOIL",
+    "RESIDUAL_ENERGY_FADES",
+    "FROST_RETURNS_TO_FLOATING_STANCE"
+  ],
+  "locomotion_plan": "CONTROLLED_FLOATING_LOCOMOTION (lower-body drift, alternating leg/foot movement, dress-panel follow-through, cape lag, staff stabilization, upper-body counter-motion, ice-pedestal response, ground shadow locked on floor plane, altitude tracked separately from ground anchor)",
+  "body_authority_version": "BARE_SHOULDERS_OPEN_NECKLINE_V2",
+  "canonical_neutral_v2": {
+    "glb_path": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+    "glb_sha256": "ae794cd4675a1498009da3e1978fa5b6fbefbca5ba9e642302701049d6821669",
+    "runtime_manifest": "models/export/frost_revised_neutral_body_v2_runtime.json",
+    "runtime_manifest_sha256": "765c16a1a9f3b7835b2ece9d0cf6fefc72035bff08726ad1a119cd985a64393b",
+    "revised_body_108_hash": "69c48930c8aea306dea68390a384b5d1962ae9db03a65a72d7b6857dfed42ab6",
+    "old_superseded_108_hash": "a12690b790ec5b3b6f9a2b7844bef94c2b298094ec102556b4d83d3b66cccaab",
+    "upper_body_cell_change_pct_108": 77.86,
+    "old_shoulder_width_cells_108": 23,
+    "revised_shoulder_width_cells_108": 15,
+    "pauldron_cells_visible": 0,
+    "high_chest_plate_cells": 0,
+    "neck_guard_cells": 0,
+    "crown_cells": 21,
+    "ice_pedestal_cells": 279,
+    "ice_cape_cells": 73,
+    "floating_feet_cells": 9
+  },
+  "status_tracking": {
+    "FROST_BASE_CHARACTER_DESIGN": "CREATOR_APPROVED_BARE_SHOULDERS_OPEN_NECKLINE_V2",
+    "FROST_BARE_SHOULDERS_OPEN_NECKLINE": "CREATOR_APPROVED",
+    "FROST_PREVIOUS_SHOULDER_PAD_DESIGN": "SUPERSEDED_HISTORICAL_ONLY",
+    "FROST_BODY_AND_MOTION": "CREATOR_APPROVED",
+    "FROST_ATTACK_REBAKE_GATE": "EXECUTED_PASS_PENDING_CREATOR_COLD_REVIEW",
+    "FROST_ATTACK_MECHANICS": "UNCHANGED",
+    "FROST_APPROVED_PROJECTILE_EFFECT_DESIGNS": "PRESERVED"
+  }
+}

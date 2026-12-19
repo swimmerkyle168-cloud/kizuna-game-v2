@@ -3,6 +3,8 @@
  */
 
 export const SAVE_STORAGE_KEY = 'KIZUNA_PLAYABLE_SAVE_V2';
+export const SAVE_SLOTS_KEY = 'KIZUNA_SAVE_SLOTS_V3';
+export const SAVE_SLOT_IDS = Object.freeze(['slot_1', 'slot_2', 'slot_3']);
 export const SAVE_RECOVERY_KEY = 'KIZUNA_RECOVERY_SNAPSHOT_V2';
 export const MAX_EXTRACTION_PER_RUN = 3;
 export const MAX_STASH_CAPACITY = 60;
@@ -14,13 +16,67 @@ export const VALID_LOOT_FILTER_MODES = Object.freeze(['all', 'rare_plus', 'uniqu
 export const VALID_RARITIES = Object.freeze(['Magic', 'Rare', 'Unique', 'Set', 'Mythic']);
 export const VALID_ELEMENTS = Object.freeze(['physical', 'fire', 'ice', 'lightning', 'poison', 'void']);
 
+export const PLAYER_CUSTOMIZATION_OPTIONS = Object.freeze({
+  heroBase: Object.freeze([
+    { id: 'sev', label: 'Sev (Citadel Vanguard)' },
+    { id: 'sevf', label: 'SevF (Sanctum Blade)' },
+  ]),
+  hair: Object.freeze([
+    { id: 'classic_swept', label: 'Classic Swept' },
+    { id: 'crest_tuft', label: 'Crest Tuft' },
+    { id: 'long_mantle', label: 'Long Mantle' },
+    { id: 'high_ponytail', label: 'High Ponytail' },
+  ]),
+  headgear: Object.freeze([
+    { id: 'none', label: 'Bare Brow' },
+    { id: 'gold_circlet', label: 'Antique Circlet' },
+    { id: 'citadel_hood', label: 'Obsidian Hood' },
+    { id: 'ribbon_band', label: 'Jamina Ribbon' },
+  ]),
+  torso: Object.freeze([
+    { id: 'citadel_tunic', label: 'Citadel Tunic' },
+    { id: 'obsidian_plate', label: 'Obsidian Plate' },
+    { id: 'gilded_tabard', label: 'Gilded Tabard' },
+    { id: 'rime_coat', label: 'Rime Coat' },
+  ]),
+  backProp: Object.freeze([
+    { id: 'none', label: 'No Cloak' },
+    { id: 'obsidian_cloak', label: 'Obsidian Cloak' },
+    { id: 'gilded_scarf', label: 'Gilded Scarf' },
+    { id: 'dawn_wings', label: 'Dawn Pinions' },
+  ]),
+  palettes: Object.freeze([
+    { id: 'obsidian_gold', label: 'Obsidian & Gold', primary: '#1e2433', trim: '#d4a938', accent: '#f5d073' },
+    { id: 'rime_silver', label: 'Rime & Silver', primary: '#17283b', trim: '#7dd3fc', accent: '#e0f2fe' },
+    { id: 'crimson_oath', label: 'Crimson Oath', primary: '#2f141c', trim: '#f43f5e', accent: '#fda4af' },
+    { id: 'astral_violet', label: 'Astral Violet', primary: '#241738', trim: '#c084fc', accent: '#f3e8ff' },
+    { id: 'emerald_watch', label: 'Emerald Watch', primary: '#122922', trim: '#34d399', accent: '#a7f3d0' },
+  ]),
+  bladeFinish: Object.freeze([
+    { id: 'citadel_steel', label: 'Citadel Steel' },
+    { id: 'antique_gold', label: 'Antique Gold' },
+    { id: 'glacial_ice', label: 'Glacial Ice' },
+    { id: 'ember_forged', label: 'Ember Forged' },
+    { id: 'void_edged', label: 'Void Edged' },
+  ]),
+});
+
+export const DEFAULT_PLAYER_APPEARANCE = Object.freeze({
+  hair: 'classic_swept',
+  headgear: 'none',
+  torso: 'citadel_tunic',
+  backProp: 'obsidian_cloak',
+  paletteId: 'obsidian_gold',
+  bladeFinish: 'citadel_steel',
+});
+
 export const DEFAULT_KEYBINDS = Object.freeze({
   up: ['KeyW', 'ArrowUp'],
   down: ['KeyS', 'ArrowDown'],
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
-  dash: ['ShiftLeft', 'ShiftRight'],
-  signature: ['Space'],
+  dash: ['Space'],
+  signature: [],
   potion: ['KeyQ', 'KeyE'],
   interact: ['KeyF'],
   sell: ['KeyG'],
@@ -29,6 +85,31 @@ export const DEFAULT_KEYBINDS = Object.freeze({
   inventory: ['Tab', 'KeyI'],
   pause: ['Escape', 'KeyP'],
 });
+
+export function sanitizeCharacterProfile(rawProfile, fallbackHeroBase = 'sev') {
+  const src = rawProfile && typeof rawProfile === 'object' ? rawProfile : {};
+  const heroBase = src.heroBase === 'sevf' ? 'sevf' : (fallbackHeroBase === 'sevf' ? 'sevf' : 'sev');
+  const defaultName = heroBase === 'sevf' ? 'SevF' : 'Sev';
+  const rawName = typeof src.name === 'string' ? src.name.trim().replace(/\s+/g, ' ').slice(0, 20) : '';
+  const appIn = src.appearance && typeof src.appearance === 'object' ? src.appearance : {};
+  const pick = (optKey, appKey, fb) => {
+    const valid = PLAYER_CUSTOMIZATION_OPTIONS[optKey]?.map((o) => o.id) || [];
+    return valid.includes(appIn[appKey]) ? appIn[appKey] : fb;
+  };
+  return {
+    heroBase,
+    name: rawName || defaultName,
+    created: Boolean(src.created),
+    appearance: {
+      hair: pick('hair', 'hair', DEFAULT_PLAYER_APPEARANCE.hair),
+      headgear: pick('headgear', 'headgear', DEFAULT_PLAYER_APPEARANCE.headgear),
+      torso: pick('torso', 'torso', DEFAULT_PLAYER_APPEARANCE.torso),
+      backProp: pick('backProp', 'backProp', DEFAULT_PLAYER_APPEARANCE.backProp),
+      paletteId: pick('palettes', 'paletteId', DEFAULT_PLAYER_APPEARANCE.paletteId),
+      bladeFinish: pick('bladeFinish', 'bladeFinish', DEFAULT_PLAYER_APPEARANCE.bladeFinish),
+    },
+  };
+}
 
 function clampInt(val, min, max, fallback = min) {
   const n = Math.floor(Number(val));
@@ -49,6 +130,7 @@ export function createDefaultSaveData() {
     version: SAVE_SCHEMA_VERSION,
     saveRevision: 1,
     updatedAtMs: 0,
+    character: sanitizeCharacterProfile({ heroBase: 'sev', name: 'Sev', created: false }, 'sev'),
     settings: {
       masterVol: 0.75,
       bgmVol: 0.35,
@@ -57,6 +139,8 @@ export function createDefaultSaveData() {
       shakeScale: 0.85,
       autoFire: true,
       skipTutorial: false,
+      reducedMotion: false,
+      audioCaptions: false,
       lootFilterMode: 'all',
       keybinds: JSON.parse(JSON.stringify(DEFAULT_KEYBINDS)),
     },
@@ -78,14 +162,50 @@ export function createDefaultSaveData() {
       gatekeeperCleared: false,
       stormCleared: false,
       porkKingCleared: false,
+      hollowWardenCleared: false,
       spaceInvadersUnlocked: false,
+    },
+    runSecrets: {
+      signsCollected: [],
+      stones: 0,
+      hollowStonesSpawned: false,
+      hollowStonesActivated: 0,
+      hollowWardenTriggered: false,
+      hollowWardenDefeated: false,
+      porkKingEntered: false,
+      gatekeeperEntered: false,
+      stormEntered: false,
     },
     bestiary: {},
     discoveredItems: [],
+    discoveryVersion: 2,
+    achievements: [],
     stashUnlocked: false,
     stash: [],
     activeRun: null,
   };
+}
+
+export const DISCOVERY_VERSION = 2;
+
+export function createDefaultRunSecrets() {
+  return {
+    signsCollected: [],
+    stones: 0,
+    hollowStonesSpawned: false,
+    hollowStonesActivated: 0,
+    hollowWardenTriggered: false,
+    hollowWardenDefeated: false,
+    porkKingEntered: false,
+    gatekeeperEntered: false,
+    stormEntered: false,
+  };
+}
+
+export function resetRunSecretsForNewRun(saveData) {
+  if (!saveData || typeof saveData !== 'object') return createDefaultRunSecrets();
+  saveData.runSecrets = createDefaultRunSecrets();
+  return saveData.runSecrets;
 }
 
 function sanitizeSettings(rawSettings, fallbackSettings) {
@@ -93,9 +213,19 @@ function sanitizeSettings(rawSettings, fallbackSettings) {
   const kbOut = {};
   const srcKb = s.keybinds && typeof s.keybinds === 'object' ? s.keybinds : {};
   for (const action of Object.keys(DEFAULT_KEYBINDS)) {
+    if (action === 'signature') {
+      // Creator gameplay requirement: Signature spells cast automatically; manual bind is retired.
+      kbOut.signature = [];
+      continue;
+    }
     const rawList = srcKb[action];
     if (Array.isArray(rawList) && rawList.length > 0 && rawList.every((k) => typeof k === 'string' && k.length <= 24)) {
-      kbOut[action] = rawList.slice(0, 4);
+      if (action === 'dash') {
+        const isLegacyShiftOnly = rawList.every((k) => k === 'ShiftLeft' || k === 'ShiftRight');
+        kbOut.dash = isLegacyShiftOnly ? ['Space'] : rawList.slice(0, 4);
+      } else {
+        kbOut[action] = rawList.slice(0, 4);
+      }
     } else {
       kbOut[action] = fallbackSettings.keybinds[action].slice();
     }
@@ -108,6 +238,8 @@ function sanitizeSettings(rawSettings, fallbackSettings) {
     shakeScale: Number(clampNum(s.shakeScale, 0, 1, fallbackSettings.shakeScale).toFixed(2)),
     autoFire: s.autoFire !== undefined ? Boolean(s.autoFire) : fallbackSettings.autoFire,
     skipTutorial: Boolean(s.skipTutorial),
+    reducedMotion: s.reducedMotion !== undefined ? Boolean(s.reducedMotion) : Boolean(fallbackSettings.reducedMotion),
+    audioCaptions: s.audioCaptions !== undefined ? Boolean(s.audioCaptions) : Boolean(fallbackSettings.audioCaptions),
     lootFilterMode: VALID_LOOT_FILTER_MODES.includes(s.lootFilterMode) ? s.lootFilterMode : 'all',
     keybinds: kbOut,
   };
@@ -140,6 +272,7 @@ function sanitizeSecrets(rawSecrets) {
     gatekeeperCleared: Boolean(sec.gatekeeperCleared),
     stormCleared: Boolean(sec.stormCleared),
     porkKingCleared: Boolean(sec.porkKingCleared),
+    hollowWardenCleared: Boolean(sec.hollowWardenCleared),
     spaceInvadersUnlocked: Boolean(sec.spaceInvadersUnlocked),
   };
 }
@@ -334,18 +467,29 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
 
   base.saveRevision = clampInt(raw.saveRevision, 1, MAX_SAVE_REVISION, 1);
   base.updatedAtMs = clampInt(raw.updatedAtMs, 0, Number.MAX_SAFE_INTEGER, 0);
+  const inferredHero = raw.character?.heroBase || raw.activeRun?.heroBase || 'sev';
+  base.character = sanitizeCharacterProfile(raw.character, inferredHero);
   base.settings = sanitizeSettings(raw.settings, base.settings);
   base.stats = sanitizeStats(raw.stats);
   base.secrets = sanitizeSecrets(raw.secrets);
 
+  base.discoveryVersion = DISCOVERY_VERSION;
+  const legacyDiscovery = (Number(raw.discoveryVersion) || 0) < DISCOVERY_VERSION;
   if (raw.bestiary && typeof raw.bestiary === 'object' && !Array.isArray(raw.bestiary)) {
     const bKeys = Object.keys(raw.bestiary).slice(0, 64);
     for (const bk of bKeys) {
       const rec = raw.bestiary[bk];
       if (rec && typeof rec === 'object') {
+        const kills = clampInt(rec.kills, 0, 100_000, 0);
+        const seenFlag = Boolean(rec.seen || kills > 0 || (legacyDiscovery && kills > 0));
+        if (!seenFlag && kills <= 0) continue;
+        const seenCount = Math.max(kills, clampInt(rec.seenCount, 0, 100_000, seenFlag ? 1 : 0));
         base.bestiary[String(bk).slice(0, 64)] = {
-          kills: clampInt(rec.kills, 0, 100_000, 0),
+          seen: true,
+          seenCount: Math.max(1, seenCount),
+          kills,
           fastestSec: clampInt(rec.fastestSec, 1, 999_999, 9999),
+          firstSeenAtMs: clampInt(rec.firstSeenAtMs, 0, Number.MAX_SAFE_INTEGER, 0),
         };
       }
     }
@@ -360,6 +504,12 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
           .filter((id) => !validCatalogIds || validCatalogIds.has(id))
       )
     ).slice(0, 250);
+  }
+
+  if (Array.isArray(raw.achievements)) {
+    base.achievements = Array.from(
+      new Set(raw.achievements.filter((x) => typeof x === 'string' && x.length > 0 && x.length <= 48))
+    ).slice(0, 64);
   }
 
   base.stashUnlocked = Boolean(raw.stashUnlocked || base.stats.victories >= 1);
@@ -386,6 +536,11 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
         cleanCounts[key] = clampInt(v, 0, 2, 0);
       }
     }
+    const runHeroBase = ar.heroBase === 'sevf' ? 'sevf' : 'sev';
+    const runChar = sanitizeCharacterProfile(
+      { heroBase: runHeroBase, name: ar.characterName || base.character.name, appearance: ar.appearance || base.character.appearance, created: true },
+      runHeroBase
+    );
     base.activeRun = {
       wave: clampInt(ar.wave, 1, 999, 1),
       mainLevelIndex: clampInt(ar.mainLevelIndex ?? ar.wave, 1, 31, clampInt(ar.wave, 1, 31, 1)),
@@ -394,7 +549,9 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
       totalLevelsCompleted: clampInt(ar.totalLevelsCompleted, 0, 34, 0),
       ngPlus: clampInt(ar.ngPlus, 0, 99, 0),
       runSeed: clampInt(ar.runSeed ?? ar.schedule?.seed, 1, 4_294_967_295, 20260401),
-      heroBase: ar.heroBase === 'sevf' ? 'sevf' : 'sev',
+      heroBase: runHeroBase,
+      characterName: runChar.name,
+      appearance: runChar.appearance,
       gold: clampInt(ar.gold, 0, 99_999_999, 180),
       equipped: eqMig.equipped,
       backpack: eqMig.backpack,
@@ -402,16 +559,290 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
       ...(cleanCounts ? { bossAppearanceCount: cleanCounts } : {}),
       ...(mergedRecovery.length > 0 ? { recoveryInventory: mergedRecovery } : {}),
       kills: clampInt(ar.kills, 0, 1_000_000, 0),
-      grazes: clampInt(ar.grazes, 0, 1_000_000, 0),
+      ...(Array.isArray(ar.gemVendorOffers)
+        ? {
+            gemVendorOffers: ar.gemVendorOffers.slice(0, 10).map((offer) => {
+              if (!offer || typeof offer !== 'object') return offer;
+              if (offer.archetypeId === 'amethyst_graze') {
+                return {
+                  ...offer,
+                  archetypeId: 'amethyst_cdr',
+                  id: String(offer.id || '').replace(/^amethyst_graze/, 'amethyst_cdr') || 'amethyst_cdr',
+                  stat: '+10% Dash Cooldown Reduction',
+                };
+              }
+              return clonePlainJson(offer);
+            }),
+          }
+        : {}),
+      ...(ar.vendorBuffs && typeof ar.vendorBuffs === 'object' ? { vendorBuffs: clonePlainJson(ar.vendorBuffs) } : {}),
     };
   }
 
   return base;
 }
 
+function fnv1aHash(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+function createEmptySlotsStore() {
+  return {
+    schemaVersion: 3,
+    activeSlotId: 'slot_1',
+    lastMirrorHash: '',
+    slots: { slot_1: null, slot_2: null, slot_3: null },
+  };
+}
+
+function ensureSlotsStore(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  const empty = createEmptySlotsStore();
+  if (!storage) return empty;
+  let store = null;
+  try {
+    const rawStore = storage.getItem(SAVE_SLOTS_KEY);
+    if (rawStore) {
+      const parsed = JSON.parse(rawStore);
+      if (parsed && typeof parsed === 'object' && parsed.slots && typeof parsed.slots === 'object') {
+        store = {
+          schemaVersion: 3,
+          activeSlotId: SAVE_SLOT_IDS.includes(parsed.activeSlotId) ? parsed.activeSlotId : 'slot_1',
+          lastMirrorHash: typeof parsed.lastMirrorHash === 'string' ? parsed.lastMirrorHash : '',
+          slots: {
+            slot_1: parsed.slots.slot_1 || null,
+            slot_2: parsed.slots.slot_2 || null,
+            slot_3: parsed.slots.slot_3 || null,
+          },
+        };
+      }
+    }
+  } catch (_err) {
+    store = null;
+  }
+
+  const rawLegacy = (() => {
+    try { return storage.getItem(SAVE_STORAGE_KEY); } catch (_e) { return null; }
+  })();
+
+  if (!store) {
+    store = createEmptySlotsStore();
+    if (rawLegacy) {
+      try {
+        const recoveryList = buildRecoveryStashLookup(storage);
+        const migrated = migrateAndSanitizeSave(JSON.parse(rawLegacy), null, recoveryList);
+        const hasProgress = Boolean(
+          migrated.activeRun ||
+          migrated.character?.created ||
+          (migrated.stats?.totalRuns || 0) > 0 ||
+          (migrated.stats?.victories || 0) > 0 ||
+          (migrated.stats?.highestWave || 1) > 1 ||
+          (migrated.stash?.length || 0) > 0 ||
+          (migrated.discoveredItems?.length || 0) > 0 ||
+          Object.keys(migrated.bestiary || {}).length > 0
+        );
+        if (hasProgress) {
+          migrated.character = sanitizeCharacterProfile({ ...migrated.character, created: true }, migrated.character?.heroBase || 'sev');
+        }
+        store.slots.slot_1 = migrated;
+        store.activeSlotId = 'slot_1';
+        const migratedJson = JSON.stringify(migrated);
+        store.lastMirrorHash = fnv1aHash(migratedJson);
+        try {
+          storage.setItem(SAVE_STORAGE_KEY, migratedJson);
+          storage.setItem(SAVE_SLOTS_KEY, JSON.stringify(store));
+        } catch (_e) {}
+      } catch (_err) {
+        // Ignore corrupted legacy blob
+      }
+    }
+    return store;
+  }
+
+  // Re-sync if an external caller directly mutated legacy SAVE_STORAGE_KEY
+  if (rawLegacy) {
+    const legacyHash = fnv1aHash(rawLegacy);
+    if (legacyHash !== store.lastMirrorHash) {
+      try {
+        const recoveryList = buildRecoveryStashLookup(storage);
+        const synced = migrateAndSanitizeSave(JSON.parse(rawLegacy), null, recoveryList);
+        store.slots[store.activeSlotId] = synced;
+        const syncedJson = JSON.stringify(synced);
+        store.lastMirrorHash = fnv1aHash(syncedJson);
+        try {
+          storage.setItem(SAVE_STORAGE_KEY, syncedJson);
+          storage.setItem(SAVE_SLOTS_KEY, JSON.stringify(store));
+        } catch (_e) {}
+      } catch (_err) {
+        // Ignore malformed legacy override
+      }
+    }
+  }
+  return store;
+}
+
+function persistSlotsStore(store, storage) {
+  if (!storage || !store) return false;
+  try {
+    const activeData = store.slots[store.activeSlotId];
+    if (activeData) {
+      const mirrorJson = JSON.stringify(activeData);
+      store.lastMirrorHash = fnv1aHash(mirrorJson);
+      storage.setItem(SAVE_STORAGE_KEY, mirrorJson);
+    } else {
+      store.lastMirrorHash = '';
+      try { storage.removeItem?.(SAVE_STORAGE_KEY); } catch (_e) {}
+    }
+    storage.setItem(SAVE_SLOTS_KEY, JSON.stringify(store));
+    return true;
+  } catch (_err) {
+    return false;
+  }
+}
+
+export function getActiveSaveSlotId(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  const store = ensureSlotsStore(storage);
+  return store.activeSlotId;
+}
+
+export function buildSaveSlotSummary(slotId, rawData) {
+  const occupied = Boolean(rawData && typeof rawData === 'object');
+  if (!occupied) {
+    return {
+      slotId,
+      occupied: false,
+      characterName: 'Empty Slot',
+      heroBase: 'sev',
+      appearance: { ...DEFAULT_PLAYER_APPEARANCE },
+      highestWave: 1,
+      highestNgPlus: 0,
+      victories: 0,
+      totalRuns: 0,
+      discoveredCount: 0,
+      bestiaryCount: 0,
+      hasActiveRun: false,
+      activeWave: 0,
+      updatedAtMs: 0,
+    };
+  }
+  const clean = migrateAndSanitizeSave(rawData);
+  return {
+    slotId,
+    occupied: true,
+    characterName: clean.character?.name || (clean.character?.heroBase === 'sevf' ? 'SevF' : 'Sev'),
+    heroBase: clean.character?.heroBase || 'sev',
+    appearance: { ...(clean.character?.appearance || DEFAULT_PLAYER_APPEARANCE) },
+    highestWave: clean.stats.highestWave,
+    highestNgPlus: clean.stats.highestNgPlus,
+    victories: clean.stats.victories,
+    totalRuns: clean.stats.totalRuns,
+    discoveredCount: clean.discoveredItems.length,
+    bestiaryCount: getDefeatedBossCount(clean),
+    hasActiveRun: Boolean(clean.activeRun),
+    activeWave: clean.activeRun?.mainLevelIndex || clean.activeRun?.wave || 0,
+    updatedAtMs: clean.updatedAtMs || 0,
+  };
+}
+
+export function listSaveSlots(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  const store = ensureSlotsStore(storage);
+  return SAVE_SLOT_IDS.map((slotId) => ({
+    ...buildSaveSlotSummary(slotId, store.slots[slotId]),
+    isActive: store.activeSlotId === slotId,
+  }));
+}
+
+export function loadSaveSlot(slotId, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  if (!SAVE_SLOT_IDS.includes(slotId)) return null;
+  const store = ensureSlotsStore(storage);
+  const raw = store.slots[slotId];
+  if (!raw) return null;
+  const recoveryList = buildRecoveryStashLookup(storage);
+  return migrateAndSanitizeSave(raw, null, recoveryList);
+}
+
+export function saveSlotData(
+  slotId,
+  data,
+  storage = typeof localStorage !== 'undefined' ? localStorage : null,
+  options = {}
+) {
+  if (!SAVE_SLOT_IDS.includes(slotId)) return false;
+  const store = ensureSlotsStore(storage);
+  const recoveryList = buildRecoveryStashLookup(storage);
+  const clean = migrateAndSanitizeSave(data, null, recoveryList);
+  if (!options.preserveRevision) {
+    clean.saveRevision = clampInt((Number(clean.saveRevision) || 1) + 1, 1, MAX_SAVE_REVISION, 1);
+  }
+  if (!options.preserveTimestamp) {
+    clean.updatedAtMs = Date.now();
+  }
+  if (data && typeof data === 'object') {
+    data.saveRevision = clean.saveRevision;
+    data.updatedAtMs = clean.updatedAtMs;
+  }
+  store.slots[slotId] = clean;
+  if (options.activate !== false) {
+    store.activeSlotId = slotId;
+  }
+  return persistSlotsStore(store, storage);
+}
+
+export function selectActiveSaveSlot(slotId, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  if (!SAVE_SLOT_IDS.includes(slotId)) return { ok: false, reason: 'INVALID_SLOT_ID', saveData: null };
+  const store = ensureSlotsStore(storage);
+  store.activeSlotId = slotId;
+  const slotData = store.slots[slotId] ? migrateAndSanitizeSave(store.slots[slotId]) : null;
+  if (slotData) store.slots[slotId] = slotData;
+  persistSlotsStore(store, storage);
+  return { ok: true, slotId, occupied: Boolean(slotData), saveData: slotData || createDefaultSaveData() };
+}
+
+export function createNewSaveSlot(
+  slotId,
+  characterProfile = {},
+  storage = typeof localStorage !== 'undefined' ? localStorage : null,
+  options = {}
+) {
+  if (!SAVE_SLOT_IDS.includes(slotId)) return { ok: false, reason: 'INVALID_SLOT_ID', saveData: null };
+  const store = ensureSlotsStore(storage);
+  if (store.slots[slotId] && !options.allowOverwrite) {
+    return { ok: false, reason: 'SLOT_OCCUPIED', saveData: null };
+  }
+  const fresh = createDefaultSaveData();
+  fresh.character = sanitizeCharacterProfile({ ...characterProfile, created: true }, characterProfile?.heroBase || 'sev');
+  fresh.updatedAtMs = Date.now();
+  store.slots[slotId] = fresh;
+  store.activeSlotId = slotId;
+  persistSlotsStore(store, storage);
+  return { ok: true, slotId, saveData: fresh };
+}
+
+export function deleteSaveSlot(slotId, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  if (!SAVE_SLOT_IDS.includes(slotId)) return { ok: false, reason: 'INVALID_SLOT_ID' };
+  const store = ensureSlotsStore(storage);
+  store.slots[slotId] = null;
+  if (store.activeSlotId === slotId) {
+    const nextOccupied = SAVE_SLOT_IDS.find((id) => Boolean(store.slots[id]));
+    store.activeSlotId = nextOccupied || 'slot_1';
+  }
+  persistSlotsStore(store, storage);
+  return { ok: true, slotId, activeSlotId: store.activeSlotId };
+}
+
 export function loadSaveData(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
   if (!storage) return createDefaultSaveData();
   try {
+    const store = ensureSlotsStore(storage);
+    const active = store.slots[store.activeSlotId];
+    if (active) {
+      const recoveryList = buildRecoveryStashLookup(storage);
+      return migrateAndSanitizeSave(active, null, recoveryList);
+    }
     const raw = storage.getItem(SAVE_STORAGE_KEY);
     if (!raw) return createDefaultSaveData();
     const recoveryList = buildRecoveryStashLookup(storage);
@@ -426,25 +857,18 @@ export function writeSaveData(
   storage = typeof localStorage !== 'undefined' ? localStorage : null,
   options = {}
 ) {
-  const recoveryList = buildRecoveryStashLookup(storage);
-  const clean = migrateAndSanitizeSave(data, null, recoveryList);
-  if (!options.preserveRevision) {
-    clean.saveRevision = clampInt((Number(clean.saveRevision) || 1) + 1, 1, MAX_SAVE_REVISION, 1);
-  }
-  if (!options.preserveTimestamp) {
-    clean.updatedAtMs = Date.now();
-  }
-  if (data && typeof data === 'object') {
-    data.saveRevision = clean.saveRevision;
-    data.updatedAtMs = clean.updatedAtMs;
-  }
-  if (!storage) return false;
-  try {
-    storage.setItem(SAVE_STORAGE_KEY, JSON.stringify(clean));
-    return true;
-  } catch (_err) {
+  if (!storage) {
+    const clean = migrateAndSanitizeSave(data);
+    if (!options.preserveRevision) clean.saveRevision = clampInt((Number(clean.saveRevision) || 1) + 1, 1, MAX_SAVE_REVISION, 1);
+    if (!options.preserveTimestamp) clean.updatedAtMs = Date.now();
+    if (data && typeof data === 'object') {
+      data.saveRevision = clean.saveRevision;
+      data.updatedAtMs = clean.updatedAtMs;
+    }
     return false;
   }
+  const slotId = SAVE_SLOT_IDS.includes(options.slotId) ? options.slotId : getActiveSaveSlotId(storage);
+  return saveSlotData(slotId, data, storage, options);
 }
 
 export function createRecoverySnapshot(
@@ -613,17 +1037,225 @@ export function validateAndRepairRestoredSave(rawCandidate, validCatalogIds = nu
   };
 }
 
-export function recordBossDefeat(saveData, bossId, clearSec = 30) {
-  if (!saveData || !bossId) return;
-  const cur = saveData.bestiary[bossId] || { kills: 0, fastestSec: 9999 };
-  cur.kills++;
-  cur.fastestSec = Math.min(cur.fastestSec, Math.max(1, Math.round(clearSec)));
+export function getBestiaryEntryState(saveData, bossId) {
+  const rec = saveData?.bestiary?.[bossId];
+  if (!rec) return 'masked';
+  if ((rec.kills || 0) > 0) return 'defeated';
+  if (rec.seen) return 'seen';
+  return 'masked';
+}
+
+export function getDefeatedBossCount(saveData) {
+  const best = saveData?.bestiary;
+  if (!best || typeof best !== 'object') return 0;
+  let count = 0;
+  for (const rec of Object.values(best)) {
+    if (rec && (rec.kills || 0) > 0) count++;
+  }
+  return count;
+}
+
+export function getSeenBossCount(saveData) {
+  const best = saveData?.bestiary;
+  if (!best || typeof best !== 'object') return 0;
+  let count = 0;
+  for (const rec of Object.values(best)) {
+    if (rec && (rec.seen || (rec.kills || 0) > 0)) count++;
+  }
+  return count;
+}
+
+export function recordBossSeen(saveData, bossId, nowMs = Date.now()) {
+  if (!saveData || !bossId) return { unlocked: false, alreadyUnlocked: false, state: 'masked', entry: null };
+  if (!saveData.bestiary || typeof saveData.bestiary !== 'object') saveData.bestiary = {};
+  const existing = saveData.bestiary[bossId];
+  if (existing && (existing.seen || (existing.kills || 0) > 0)) {
+    existing.seen = true;
+    existing.seenCount = Math.max(1, (existing.seenCount || 1) + 1);
+    return {
+      unlocked: false,
+      alreadyUnlocked: true,
+      state: (existing.kills || 0) > 0 ? 'defeated' : 'seen',
+      entry: existing,
+    };
+  }
+  const entry = {
+    seen: true,
+    seenCount: 1,
+    kills: 0,
+    fastestSec: 9999,
+    firstSeenAtMs: Math.max(0, Math.floor(Number(nowMs) || 0)),
+  };
+  saveData.bestiary[bossId] = entry;
+  return { unlocked: true, alreadyUnlocked: false, state: 'seen', entry };
+}
+
+export function recordBossDefeat(saveData, bossId, clearSec = 30, nowMs = Date.now()) {
+  if (!saveData || !bossId) return { unlocked: false, firstDefeat: false, alreadyDefeated: false, state: 'masked', entry: null };
+  if (!saveData.bestiary || typeof saveData.bestiary !== 'object') saveData.bestiary = {};
+  const prev = saveData.bestiary[bossId];
+  const wasSeen = Boolean(prev && (prev.seen || (prev.kills || 0) > 0));
+  const wasDefeated = Boolean(prev && (prev.kills || 0) > 0);
+  const cur = prev || {
+    seen: true,
+    seenCount: 0,
+    kills: 0,
+    fastestSec: 9999,
+    firstSeenAtMs: Math.max(0, Math.floor(Number(nowMs) || 0)),
+  };
+  cur.seen = true;
+  cur.kills = (cur.kills || 0) + 1;
+  cur.seenCount = Math.max(cur.kills, cur.seenCount || 0);
+  cur.fastestSec = Math.min(cur.fastestSec || 9999, Math.max(1, Math.round(clearSec)));
+  if (!cur.firstSeenAtMs) cur.firstSeenAtMs = Math.max(0, Math.floor(Number(nowMs) || 0));
   saveData.bestiary[bossId] = cur;
+  return {
+    unlocked: !wasSeen,
+    firstDefeat: !wasDefeated,
+    alreadyDefeated: wasDefeated,
+    state: 'defeated',
+    entry: cur,
+  };
 }
 
 export function recordDiscoveredItem(saveData, itemId) {
-  if (!saveData || !itemId || String(itemId).startsWith('rand_') || String(itemId).startsWith('starter_')) return;
-  if (!saveData.discoveredItems.includes(itemId)) saveData.discoveredItems.push(itemId);
+  if (!saveData || !itemId || String(itemId).startsWith('rand_') || String(itemId).startsWith('starter_')) {
+    return { unlocked: false, alreadyUnlocked: false, ignored: true, itemId: itemId || null };
+  }
+  if (!Array.isArray(saveData.discoveredItems)) saveData.discoveredItems = [];
+  if (!saveData.discoveredItems.includes(itemId)) {
+    saveData.discoveredItems.push(itemId);
+    return { unlocked: true, alreadyUnlocked: false, ignored: false, itemId };
+  }
+  return { unlocked: false, alreadyUnlocked: true, ignored: false, itemId };
+}
+
+export function getBestiaryDisplayEntry(saveData, bossMeta) {
+  if (!bossMeta || !bossMeta.id) {
+    return { id: '', state: 'masked', icon: '?', name: '???', subtitle: '???', detail: '???', tooltip: '???', searchable: false, searchText: '' };
+  }
+  const state = getBestiaryEntryState(saveData, bossMeta.id);
+  if (state === 'masked') {
+    return {
+      id: bossMeta.id,
+      state: 'masked',
+      icon: '?',
+      name: '???',
+      subtitle: '???',
+      detail: 'Not yet encountered',
+      tooltip: '???',
+      searchable: false,
+      searchText: '',
+    };
+  }
+  const rec = saveData.bestiary[bossMeta.id];
+  if (state === 'seen') {
+    const seenLabel = `Faced ${rec.seenCount || 1}x · Undefeated`;
+    return {
+      id: bossMeta.id,
+      state: 'seen',
+      icon: '?',
+      name: bossMeta.name,
+      subtitle: 'Encountered',
+      detail: seenLabel,
+      tooltip: `${bossMeta.name} — Encountered`,
+      searchable: true,
+      searchText: String(bossMeta.name || '').toLowerCase(),
+    };
+  }
+  const defeatedDetail = `Slain ${rec.kills}x (${rec.fastestSec}s)`;
+  return {
+    id: bossMeta.id,
+    state: 'defeated',
+    icon: '✦',
+    name: bossMeta.name,
+    subtitle: bossMeta.title || 'Defeated',
+    detail: defeatedDetail,
+    tooltip: `${bossMeta.name}${bossMeta.title ? ` (${bossMeta.title})` : ''} — ${defeatedDetail}`,
+    searchable: true,
+    searchText: `${bossMeta.name || ''} ${bossMeta.title || ''} ${bossMeta.element || ''}`.toLowerCase(),
+  };
+}
+
+export function getGrailDisplayEntry(saveData, itemMeta) {
+  if (!itemMeta || !itemMeta.id) {
+    return { id: '', state: 'masked', icon: '?', name: '???', rarity: 'Unknown', type: '???', detail: '???', tooltip: '???', color: null, searchable: false, searchText: '' };
+  }
+  const found = Boolean(Array.isArray(saveData?.discoveredItems) && saveData.discoveredItems.includes(itemMeta.id));
+  if (!found) {
+    return {
+      id: itemMeta.id,
+      state: 'masked',
+      icon: '?',
+      name: '???',
+      rarity: 'Unknown',
+      type: '???',
+      detail: '???',
+      tooltip: '???',
+      color: null,
+      searchable: false,
+      searchText: '',
+    };
+  }
+  return {
+    id: itemMeta.id,
+    state: 'discovered',
+    icon: '◆',
+    name: itemMeta.name,
+    rarity: itemMeta.rarity,
+    type: itemMeta.type,
+    detail: `${itemMeta.rarity} ${itemMeta.type}`,
+    tooltip: `${itemMeta.name} — ${itemMeta.rarity} ${itemMeta.type}`,
+    color: itemMeta.rarity,
+    searchable: true,
+    searchText: `${itemMeta.name || ''} ${itemMeta.rarity || ''} ${itemMeta.type || ''}`.toLowerCase(),
+  };
+}
+
+export function filterMaskedCodexEntries(displayEntries, query = '') {
+  if (!Array.isArray(displayEntries)) return [];
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return displayEntries;
+  return displayEntries.filter((entry) => entry && entry.searchable && entry.searchText.includes(q));
+}
+
+export const ACHIEVEMENTS_CATALOG = Object.freeze([
+  { id: 'first_blood', title: 'First Warden Down', desc: 'Defeat your first Citadel boss.' },
+  { id: 'depth_15', title: 'Past the Threshold', desc: 'Reach Main Level 16 (Rotation II).' },
+  { id: 'citadel_cleared', title: 'Twin Eclipse Broken', desc: 'Clear Level 31 (Pip & Pop).' },
+  { id: 'ng_plus_1', title: 'Second Descent', desc: 'Clear New Game Plus 1.' },
+  { id: 'five_signs', title: 'Keeper of Five Signs', desc: 'Collect all 5 hidden Signs.' },
+  { id: 'jamina_found', title: 'At Least You Found Her', desc: 'Gather all 5 Feathers and unlock Sister Jamina.' },
+  { id: 'hollow_oath', title: 'Bell of Ash', desc: 'Defeat the optional Hollow Warden via 3 Summoning Stones.' },
+  { id: 'pork_vault', title: 'Gilded Pantry', desc: 'Clear the secret Pork King encounter.' },
+  { id: 'codex_50', title: 'Relic Archivist', desc: 'Discover 50 named items in the Codex.' },
+  { id: 'codex_all', title: 'Grand Metallurgist', desc: 'Discover all 233 named items.' },
+]);
+
+export function evaluateAchievements(saveData) {
+  if (!saveData || typeof saveData !== 'object') return [];
+  if (!Array.isArray(saveData.achievements)) saveData.achievements = [];
+  const unlocked = new Set(saveData.achievements);
+  const newlyUnlocked = [];
+  const award = (id, cond) => {
+    if (cond && !unlocked.has(id)) {
+      unlocked.add(id);
+      saveData.achievements.push(id);
+      newlyUnlocked.push(id);
+    }
+  };
+  const bossKills = getDefeatedBossCount(saveData);
+  award('first_blood', bossKills >= 1);
+  award('depth_15', (saveData.stats?.highestWave || 1) >= 16);
+  award('citadel_cleared', (saveData.stats?.victories || 0) >= 1);
+  award('ng_plus_1', (saveData.stats?.highestClearedNgPlus || 0) >= 1);
+  award('five_signs', (saveData.secrets?.signsCollected?.length || 0) >= 5);
+  award('jamina_found', Boolean(saveData.secrets?.jaminaFound));
+  award('hollow_oath', Boolean(saveData.secrets?.hollowWardenCleared));
+  award('pork_vault', Boolean(saveData.secrets?.porkKingCleared));
+  award('codex_50', (saveData.discoveredItems?.length || 0) >= 50);
+  award('codex_all', (saveData.discoveredItems?.length || 0) >= 233);
+  return newlyUnlocked;
 }
 
 export function exportSaveJson(saveData) {
@@ -704,12 +1336,11 @@ export function pollGamepadInput(prevButtons = {}) {
 
   const isDown = (idx) => Boolean(pad.buttons[idx]?.pressed);
   const dashDown = isDown(0) || isDown(4);
-  const sigDown = isDown(2) || isDown(5);
   const potDown = isDown(3);
   const pauseDown = isDown(9);
   const fireDown = isDown(7) || Math.hypot(rx, ry) > 0.35;
 
-  const nextButtons = { dashDown, sigDown, potDown, pauseDown };
+  const nextButtons = { dashDown, sigDown: false, potDown, pauseDown };
   return {
     connected: true,
     mx: lx,
@@ -719,7 +1350,7 @@ export function pollGamepadInput(prevButtons = {}) {
     hasAimStick: Math.hypot(rx, ry) > 0.25,
     fire: fireDown,
     dashEdge: dashDown && !prevButtons.dashDown,
-    sigEdge: sigDown && !prevButtons.sigDown,
+    sigEdge: false,
     potionEdge: potDown && !prevButtons.potDown,
     pauseEdge: pauseDown && !prevButtons.pauseDown,
     nextButtons,

@@ -22,6 +22,8 @@ function makeMockCtx() {
     closePath: noop,
     moveTo: noop,
     lineTo: noop,
+    quadraticCurveTo: noop,
+    bezierCurveTo: noop,
     arc: noop,
     ellipse: noop,
     rect: noop,

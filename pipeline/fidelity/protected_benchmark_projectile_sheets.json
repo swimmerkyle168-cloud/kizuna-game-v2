@@ -1,0 +1,589 @@
+{
+  "schema": "KIZUNA_PROTECTED_BENCHMARK_SHEETS_V1",
+  "note": "Read-only sidecar ledger. The 6 protected benchmark boss .kpack.json files are NOT modified (SHA-256 byte-locked).",
+  "generatedAt": "2026-12-19T12:17:13.235Z",
+  "bosses": {
+    "ronin": {
+      "packFile": "boss_ronin.kpack.json",
+      "protectedBenchmark": true,
+      "sheetCount": 5,
+      "projectileDesignSheets": {
+        "A02_WINDSLASH_CRESCENT": {
+          "ownerId": "ronin",
+          "projectileKey": "A02_WINDSLASH_CRESCENT",
+          "measuredDims": {
+            "cols": 25,
+            "rows": 5,
+            "filledCells": 90
+          },
+          "sixBeats": {
+            "origin": "Ronin blade arc / sleeve throw",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "tempered folded steel with crimson edge sheen",
+            "travel": "edge-first arc or piercing arrow flight",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.453Z"
+        },
+        "A03_STAGGERED_SLASH_BLADE": {
+          "ownerId": "ronin",
+          "projectileKey": "A03_STAGGERED_SLASH_BLADE",
+          "measuredDims": {
+            "cols": 17,
+            "rows": 3,
+            "filledCells": 35
+          },
+          "sixBeats": {
+            "origin": "Ronin blade arc / sleeve throw",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "tempered folded steel with crimson edge sheen",
+            "travel": "edge-first arc or piercing arrow flight",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.453Z"
+        },
+        "A04_STEEL_SHURIKEN": {
+          "ownerId": "ronin",
+          "projectileKey": "A04_STEEL_SHURIKEN",
+          "measuredDims": {
+            "cols": 12,
+            "rows": 3,
+            "filledCells": 14
+          },
+          "sixBeats": {
+            "origin": "Ronin blade arc / sleeve throw",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "tempered folded steel with crimson edge sheen",
+            "travel": "high-RPM spin preserving 4-point blade silhouette",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.453Z"
+        },
+        "A06_FLOOR_CALTROP_SPIKE": {
+          "ownerId": "ronin",
+          "projectileKey": "A06_FLOOR_CALTROP_SPIKE",
+          "measuredDims": {
+            "cols": 15,
+            "rows": 3,
+            "filledCells": 33
+          },
+          "sixBeats": {
+            "origin": "Ronin blade arc / sleeve throw",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "tempered folded steel with crimson edge sheen",
+            "travel": "edge-first arc or piercing arrow flight",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.453Z"
+        },
+        "A07_YUMI_PIERCING_ARROW": {
+          "ownerId": "ronin",
+          "projectileKey": "A07_YUMI_PIERCING_ARROW",
+          "measuredDims": {
+            "cols": 41,
+            "rows": 2,
+            "filledCells": 82
+          },
+          "sixBeats": {
+            "origin": "Ronin blade arc / sleeve throw",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "tempered folded steel with crimson edge sheen",
+            "travel": "edge-first arc or piercing arrow flight",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.453Z"
+        }
+      }
+    },
+    "brinebeard": {
+      "packFile": "boss_brinebeard.kpack.json",
+      "protectedBenchmark": true,
+      "sheetCount": 5,
+      "projectileDesignSheets": {
+        "A02_CHAINED_ANCHOR": {
+          "ownerId": "brinebeard",
+          "projectileKey": "A02_CHAINED_ANCHOR",
+          "measuredDims": {
+            "cols": 24,
+            "rows": 6,
+            "filledCells": 75
+          },
+          "sixBeats": {
+            "origin": "Brinebeard anchor chain / sea-gate summon",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "barnacle-encrusted wrought iron / brine crest foam",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.659Z"
+        },
+        "A03_WHIRLPOOL_GEYSER": {
+          "ownerId": "brinebeard",
+          "projectileKey": "A03_WHIRLPOOL_GEYSER",
+          "measuredDims": {
+            "cols": 24,
+            "rows": 5,
+            "filledCells": 97
+          },
+          "sixBeats": {
+            "origin": "Brinebeard anchor chain / sea-gate summon",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "barnacle-encrusted wrought iron / brine crest foam",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.659Z"
+        },
+        "A05_PIRATE_WAR_GALLEON": {
+          "ownerId": "brinebeard",
+          "projectileKey": "A05_PIRATE_WAR_GALLEON",
+          "measuredDims": {
+            "cols": 31,
+            "rows": 6,
+            "filledCells": 95
+          },
+          "sixBeats": {
+            "origin": "Brinebeard anchor chain / sea-gate summon",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "barnacle-encrusted wrought iron / brine crest foam",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.659Z"
+        },
+        "A06_TIDAL_WAVE": {
+          "ownerId": "brinebeard",
+          "projectileKey": "A06_TIDAL_WAVE",
+          "measuredDims": {
+            "cols": 28,
+            "rows": 5,
+            "filledCells": 132
+          },
+          "sixBeats": {
+            "origin": "Brinebeard anchor chain / sea-gate summon",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "barnacle-encrusted wrought iron / brine crest foam",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.659Z"
+        },
+        "A07_ABYSSAL_WATER_ORB": {
+          "ownerId": "brinebeard",
+          "projectileKey": "A07_ABYSSAL_WATER_ORB",
+          "measuredDims": {
+            "cols": 19,
+            "rows": 9,
+            "filledCells": 123
+          },
+          "sixBeats": {
+            "origin": "Brinebeard anchor chain / sea-gate summon",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "barnacle-encrusted wrought iron / brine crest foam",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.659Z"
+        }
+      }
+    },
+    "frost": {
+      "packFile": "boss_frost.kpack.json",
+      "protectedBenchmark": true,
+      "sheetCount": 2,
+      "projectileDesignSheets": {
+        "F1_BOLT": {
+          "ownerId": "frost",
+          "projectileKey": "F1_BOLT",
+          "measuredDims": {
+            "cols": 64,
+            "rows": 28,
+            "filledCells": 141
+          },
+          "sixBeats": {
+            "origin": "Frost Titan glacial hand/crown release",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "faceted rime ice over dark glacial core",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.747Z"
+        },
+        "F2_ORB": {
+          "ownerId": "frost",
+          "projectileKey": "F2_ORB",
+          "measuredDims": {
+            "cols": 54,
+            "rows": 38,
+            "filledCells": 795
+          },
+          "sixBeats": {
+            "origin": "Frost Titan glacial hand/crown release",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "faceted rime ice over dark glacial core",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.747Z"
+        }
+      }
+    },
+    "lina_reverse": {
+      "packFile": "boss_lina_reverse.kpack.json",
+      "protectedBenchmark": true,
+      "sheetCount": 5,
+      "projectileDesignSheets": {
+        "A01_SOLAR_GREATWAVE": {
+          "ownerId": "lina_reverse",
+          "projectileKey": "A01_SOLAR_GREATWAVE",
+          "measuredDims": {
+            "cols": 48,
+            "rows": 24,
+            "filledCells": 357
+          },
+          "sixBeats": {
+            "origin": "Brinebeard anchor chain / sea-gate summon",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "barnacle-encrusted wrought iron / brine crest foam",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.993Z"
+        },
+        "A02_SUNBURST_ORB": {
+          "ownerId": "lina_reverse",
+          "projectileKey": "A02_SUNBURST_ORB",
+          "measuredDims": {
+            "cols": 36,
+            "rows": 24,
+            "filledCells": 360
+          },
+          "sixBeats": {
+            "origin": "Lina Reverse twin-dragon palm seal",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "incandescent pyre ember encased in obsidian slag",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.993Z"
+        },
+        "A04_MAGMA_METEOR": {
+          "ownerId": "lina_reverse",
+          "projectileKey": "A04_MAGMA_METEOR",
+          "measuredDims": {
+            "cols": 24,
+            "rows": 12,
+            "filledCells": 134
+          },
+          "sixBeats": {
+            "origin": "Lina Reverse twin-dragon palm seal",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "incandescent pyre ember encased in obsidian slag",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.993Z"
+        },
+        "A05_LIGHT_STRIKE_SEAL": {
+          "ownerId": "lina_reverse",
+          "projectileKey": "A05_LIGHT_STRIKE_SEAL",
+          "measuredDims": {
+            "cols": 36,
+            "rows": 24,
+            "filledCells": 320
+          },
+          "sixBeats": {
+            "origin": "Lina Reverse twin-dragon palm seal",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "incandescent pyre ember encased in obsidian slag",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.993Z"
+        },
+        "A06_RADIANT_SUNLANCE": {
+          "ownerId": "lina_reverse",
+          "projectileKey": "A06_RADIANT_SUNLANCE",
+          "measuredDims": {
+            "cols": 48,
+            "rows": 10,
+            "filledCells": 158
+          },
+          "sixBeats": {
+            "origin": "Lina Reverse twin-dragon palm seal",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "incandescent pyre ember encased in obsidian slag",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:13.993Z"
+        }
+      }
+    },
+    "vespa": {
+      "packFile": "boss_vespa.kpack.json",
+      "protectedBenchmark": true,
+      "sheetCount": 4,
+      "projectileDesignSheets": {
+        "A01_HORNET_DRONE": {
+          "ownerId": "vespa",
+          "projectileKey": "A01_HORNET_DRONE",
+          "measuredDims": {
+            "cols": 19,
+            "rows": 3,
+            "filledCells": 36
+          },
+          "sixBeats": {
+            "origin": "Vespa royal abdomen / swarm launch",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "chitin-tipped venom barb with amber wing glint",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.189Z"
+        },
+        "A03_BARBED_STINGER_BOLT": {
+          "ownerId": "vespa",
+          "projectileKey": "A03_BARBED_STINGER_BOLT",
+          "measuredDims": {
+            "cols": 27,
+            "rows": 2,
+            "filledCells": 46
+          },
+          "sixBeats": {
+            "origin": "Vespa royal abdomen / swarm launch",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "chitin-tipped venom barb with amber wing glint",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.189Z"
+        },
+        "A05_WORKER_BEE": {
+          "ownerId": "vespa",
+          "projectileKey": "A05_WORKER_BEE",
+          "measuredDims": {
+            "cols": 12,
+            "rows": 3,
+            "filledCells": 22
+          },
+          "sixBeats": {
+            "origin": "Vespa royal abdomen / swarm launch",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "chitin-tipped venom barb with amber wing glint",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.189Z"
+        },
+        "A07_CRIMSON_ROYAL_STINGER": {
+          "ownerId": "vespa",
+          "projectileKey": "A07_CRIMSON_ROYAL_STINGER",
+          "measuredDims": {
+            "cols": 35,
+            "rows": 4,
+            "filledCells": 77
+          },
+          "sixBeats": {
+            "origin": "Vespa royal abdomen / swarm launch",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "chitin-tipped venom barb with amber wing glint",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.189Z"
+        }
+      }
+    },
+    "moonhowl": {
+      "packFile": "boss_moonhowl.kpack.json",
+      "protectedBenchmark": true,
+      "sheetCount": 6,
+      "projectileDesignSheets": {
+        "A01_LUNAR_SCYTHE": {
+          "ownerId": "moonhowl",
+          "projectileKey": "A01_LUNAR_SCYTHE",
+          "measuredDims": {
+            "cols": 28,
+            "rows": 16,
+            "filledCells": 208
+          },
+          "sixBeats": {
+            "origin": "Moonhowl claw sweep / crescent cast",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "silvered wolf-bone & eclipse moonlight edge",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.491Z"
+        },
+        "A02_LUNAR_FANG_SPEAR": {
+          "ownerId": "moonhowl",
+          "projectileKey": "A02_LUNAR_FANG_SPEAR",
+          "measuredDims": {
+            "cols": 32,
+            "rows": 8,
+            "filledCells": 88
+          },
+          "sixBeats": {
+            "origin": "Moonhowl claw sweep / crescent cast",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "silvered wolf-bone & eclipse moonlight edge",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.491Z"
+        },
+        "A03_POUNCE_CLAW_WAVE": {
+          "ownerId": "moonhowl",
+          "projectileKey": "A03_POUNCE_CLAW_WAVE",
+          "measuredDims": {
+            "cols": 26,
+            "rows": 14,
+            "filledCells": 117
+          },
+          "sixBeats": {
+            "origin": "Brinebeard anchor chain / sea-gate summon",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "barnacle-encrusted wrought iron / brine crest foam",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.492Z"
+        },
+        "A04_PINCER_FANG_CLAW": {
+          "ownerId": "moonhowl",
+          "projectileKey": "A04_PINCER_FANG_CLAW",
+          "measuredDims": {
+            "cols": 28,
+            "rows": 16,
+            "filledCells": 186
+          },
+          "sixBeats": {
+            "origin": "Moonhowl claw sweep / crescent cast",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "silvered wolf-bone & eclipse moonlight edge",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.492Z"
+        },
+        "A05_ECLIPSE_CHAKRAM": {
+          "ownerId": "moonhowl",
+          "projectileKey": "A05_ECLIPSE_CHAKRAM",
+          "measuredDims": {
+            "cols": 18,
+            "rows": 10,
+            "filledCells": 54
+          },
+          "sixBeats": {
+            "origin": "Moonhowl claw sweep / crescent cast",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "silvered wolf-bone & eclipse moonlight edge",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.492Z"
+        },
+        "A06_STARFALL_FANG": {
+          "ownerId": "moonhowl",
+          "projectileKey": "A06_STARFALL_FANG",
+          "measuredDims": {
+            "cols": 16,
+            "rows": 24,
+            "filledCells": 133
+          },
+          "sixBeats": {
+            "origin": "Moonhowl claw sweep / crescent cast",
+            "formation": "single aimed launch from weapon/body release",
+            "material": "silvered wolf-bone & eclipse moonlight edge",
+            "travel": "linear edge-first trajectory with crisp silhouette core",
+            "contact": "impact burst matched to projectile edge/core",
+            "result": "dissipates cleanly with element residue; zero generic orb fallback"
+          },
+          "silhouetteReadableOnBlackEffectsOff": true,
+          "coldTestVerdict": "PASS_LOCKED_SIDECAR",
+          "authoredAt": "2026-12-19T12:17:14.492Z"
+        }
+      }
+    }
+  }
+}

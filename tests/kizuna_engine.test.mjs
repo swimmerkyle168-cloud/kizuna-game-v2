@@ -35,7 +35,13 @@ import {
   recordBossDefeat, recordDiscoveredItem, exportSaveJson, importSaveJson,
 } from '../src/game/save_codex.mjs';
 import { DACERD_STORY, typographicQuotes, getDacerLoreForWave } from '../src/game/dacerd_story.mjs';
-import { KizunaAudioEngine, BANANA_MOTIF_ID, BOSS_MOTIFS_21, TERRAIN_MOTIFS_7 } from '../src/game/audio_engine.mjs';
+import {
+  KizunaAudioEngine, BANANA_MOTIF_ID, BOSS_MOTIFS_21, BOSS_MOTIFS_30, TERRAIN_MOTIFS_7,
+} from '../src/game/audio_engine.mjs';
+import {
+  createPresentationState, MILESTONE_BOSS_CUES, startMilestoneBossCue,
+  startRotationTransitionCue, stepBossCueFrame,
+} from '../src/game/cinematics_tutorial.mjs';
 
 test('1. RLE encode/decode round-trip and tight-crop + LRU cap', () => {
   const palette = [];
@@ -64,9 +70,10 @@ test('1. RLE encode/decode round-trip and tight-crop + LRU cap', () => {
   assert.equal(streamer.getCacheStats().cachedBitmaps, 16);
 });
 
-test('2. 85% bullet-hell inner hurtbox & GRAZE Dash CDR respecting 2.0s floor', () => {
+test('2. 85% bullet-hell inner hurtbox grace (no dodge graze bonus or CDR)', () => {
   const r = 20;
-  assert.equal(evaluateHitAndGraze(0, 0, r, { kind: 'circle', x: 23, y: 0, radius: 5 }), 'graze');
+  // Inner hurtbox = 20 * 0.85 = 17px. Projectile radius 5 -> hit when dist <= 22, harmless miss when dist > 22.
+  assert.equal(evaluateHitAndGraze(0, 0, r, { kind: 'circle', x: 23, y: 0, radius: 5 }), 'miss');
   assert.equal(evaluateHitAndGraze(0, 0, r, { kind: 'circle', x: 20, y: 0, radius: 5 }), 'hit');
   assert.equal(evaluateHitAndGraze(0, 0, r, { kind: 'circle', x: 26, y: 0, radius: 5 }), 'miss');
   assert.equal(pointTestCombatShape(50, 0, 5, { kind: 'capsule', x: 0, y: 0, length: 100, radius: 10, angle: 0 }), true);
@@ -78,12 +85,14 @@ test('2. 85% bullet-hell inner hurtbox & GRAZE Dash CDR respecting 2.0s floor', 
   st.player.dashCooldownFrames = 180;
   st.player.framesSinceLastDash = 10;
   for (let i = 0; i < 8; i++) {
+    // 14.5px offset lies inside outer 15% grace rim (15 * 0.85 = 12.75 < 14.0 <= 15.0)
     spawnProjectile(st, { owner: 'enemy', x: 400 + 14.5, y: 400, vx: 0, vy: 0, radius: 0.5, damage: 20 });
   }
   stepCombatFrame(st);
-  assert.equal(st.player.hp, st.player.maxHp);
-  assert.equal(st.player.grazeCount, 8);
-  assert.ok(st.player.dashCooldownFrames >= 109);
+  assert.equal(st.player.hp, st.player.maxHp, 'Outer 15% grace must deal zero damage');
+  assert.equal(st.player.grazeCount, undefined, 'Dodge graze counter must be removed');
+  assert.equal(st.player.dashCooldownFrames, 179, 'Dash cooldown must tick normally (-1f) with zero graze CDR');
+  assert.equal(st.events.some((e) => e.type === 'graze'), false, 'No graze events emitted');
 
   st.input.up = true; st.input.right = true;
   const x0 = st.player.x; const y0 = st.player.y;
@@ -323,17 +332,48 @@ test('9. Space Invaders Tribute, Persistent Corpse, 70/130px Souls, Dacer Quotes
   applyDamageToEnemy(st, minor, 50);
   assert.ok(st.ascendingSouls.some((s) => s.heightPx === 70));
 
-  // Dacer 27 entries + curly quotes + Sora gatekeeper truth
-  assert.equal(DACERD_STORY.length, 27);
+  // Dacer 31 entries + curly quotes + Sora gatekeeper truth
+  assert.equal(DACERD_STORY.length, 31);
   assert.ok(typographicQuotes('"Home"').includes('“Home”'));
   assert.ok(getDacerLoreForWave(28).line.includes('Jamina'));
 
-  // 21 Boss Motifs + 7 Terrain Motifs + Exclusive A-minor Banana Motif for Pip/Pop only
+  // 30 Boss Motifs (preserving BOSS_MOTIFS_21) + 7 Terrain Motifs + Exclusive A-minor Banana Motif + Cancellable Scheduler
   assert.equal(Object.keys(BOSS_MOTIFS_21).length, 21);
+  assert.equal(Object.keys(BOSS_MOTIFS_30).length, 30);
   assert.equal(TERRAIN_MOTIFS_7.length, 7);
   const audio = new KizunaAudioEngine();
   audio.setCurrentBossIds(['frost']);
   assert.notEqual(audio.getActiveBgmMotif().id, BANANA_MOTIF_ID);
+  audio.setCurrentBossIds(['starweaver']);
+  assert.equal(audio.getActiveBgmMotif().id, BOSS_MOTIFS_30.starweaver.id);
   audio.setCurrentBossIds(['pip', 'pop']);
   assert.equal(audio.getActiveBgmMotif().id, BANANA_MOTIF_ID);
+
+  // Mock WebAudio context verifies victory/foley scheduling + immediate muteAll cancellation
+  const mockParam = () => ({ setValueAtTime() {}, setTargetAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} });
+  audio.ctx = {
+    state: 'running',
+    currentTime: 10,
+    createGain: () => ({ gain: mockParam(), connect() {}, disconnect() {} }),
+    createOscillator: () => ({ type: 'sine', frequency: mockParam(), connect() {}, disconnect() {}, start() {}, stop() {}, onended: null }),
+  };
+  audio.masterGain = audio.ctx.createGain();
+  audio.bgmGain = audio.ctx.createGain();
+  audio.sfxGain = audio.ctx.createGain();
+  audio.playEvent('victory');
+  assert.equal(audio.scheduledVoices.size, 4);
+  audio.playEvent('meleeSwing');
+  assert.equal(audio.scheduledVoices.size, 5);
+  assert.equal(audio.muteAll(true), true);
+  assert.equal(audio.scheduledVoices.size, 0);
+
+  // Milestone & rotation transition cues
+  const pres = createPresentationState({ skipOpening: true });
+  assert.ok(MILESTONE_BOSS_CUES.gatekeeper && MILESTONE_BOSS_CUES.storm);
+  startMilestoneBossCue(pres, 'gatekeeper', 'entrance');
+  assert.equal(pres.bossCue.active, true);
+  for (let i = 0; i < 120; i++) stepBossCueFrame(pres, []);
+  assert.equal(pres.bossCue.active, false);
+  startRotationTransitionCue(pres, 2, 0);
+  assert.equal(pres.bossCue.kind, 'rotation_transition');
 });

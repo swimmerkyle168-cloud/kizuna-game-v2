@@ -1,0 +1,25 @@
+{
+  "validatedAt": "2026-12-19T13:52:38.497Z",
+  "engineSystemsShipped": 16,
+  "lockedBenchmarksChecked": 6,
+  "bossPacksChecked": 27,
+  "projSheetsValidated": 161,
+  "heroFormsWith8Poses": "14/14",
+  "mobsWithDedicatedProjectiles": "15/15",
+  "itemsValidated": 233,
+  "legacyBannedRefsNeutralizedAtRuntime": 4,
+  "gzipSidecars": "32/32",
+  "manifestPackCount": 32,
+  "sisterJaminaPresent": true,
+  "errors": [],
+  "warningsCount": 6,
+  "ok": true,
+  "warnings": [
+    "Boss gatekeeper: EXCEL_SLOT_TBD (awaiting Creator attack spec)",
+    "Boss storm: EXCEL_SLOT_TBD (awaiting Creator attack spec)",
+    "starpendant: protected DB legacy trait neutralized at runtime",
+    "deadeyeshield: protected DB legacy trait neutralized at runtime",
+    "stormshield: protected DB legacy trait neutralized at runtime",
+    "thundershield: protected DB legacy trait neutralized at runtime"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-19T10:08:42.148Z",
+  "bossId": "sora",
+  "displayName": "Sora Gateguard",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07"
+  ],
+  "framesReworked": 896,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "6e3ec88bb7e1bf0a545937afffea6ac4ce01779da1c8188eac5b7b9d485c8437",
+  "projectilesLocked": true,
+  "projectilesSha256": "516356438c18380ebdb1e99dc5298fe316b76bfd81adf3a009421a7171b6d174",
+  "worstBeforeLead": -56,
+  "worstAfterLead": 44,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

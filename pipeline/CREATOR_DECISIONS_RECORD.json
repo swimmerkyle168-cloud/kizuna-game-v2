@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0-kizuna-creator-decisions",
+  "record_id": "CMP-05_CREATOR_AUTHORITY_SIGN_OFF_2026_12_19",
+  "creator_approved": true,
+  "approved_by": "Creator (swimmer.kyle168@gmail.com)",
+  "approved_at": "2026-12-19T07:59:54.000Z",
+  "source_directive": "Approve defaults: CG-01 A, CG-02 A, CG-03 A (specify Hollow Warden slot), CG-04 B/Track B, plus CMP-03/04/06/11/24 approved, hold CMP-02 deploy, confirm CMP-22 Sandbox mirror policy",
+  "gates": {
+    "CG-01": {
+      "choice": "A",
+      "status": "APPROVED",
+      "title": "Wave 1 Sev/SevF, Scale & Wobble/Honey Bear A01 Cold Review",
+      "decision": "Approve Wave 1 Sev/SevF avatars and Wobble/Honey Bear A01 swept-contact calibration; lock canonical 1 WU = 64px world-unit spec and hero render scales (humanoid 0.52 / werewolf beast 0.58).",
+      "unlocks": [
+        "CMP-23",
+        "CMP-10"
+      ]
+    },
+    "CG-02": {
+      "choice": "A",
+      "status": "APPROVED",
+      "title": "Protected Benchmark Parity Policy (6 Protected Bosses)",
+      "decision": "Keep the 6 protected benchmark boss packs and attack geometries (ronin, brinebeard, frost, lina_reverse, vespa, moonhowl) strictly frozen under SHA-256 locks. Do not mutate protected benchmark packs; repair unapproved non-protected parity defects (notably indie.A02 P2_MEDIUM -> >=85% precision) and migrate non-protected boss slots.",
+      "protected_boss_ids": [
+        "ronin",
+        "brinebeard",
+        "frost",
+        "lina_reverse",
+        "vespa",
+        "moonhowl"
+      ],
+      "frozen_non_pass_p1_slots": 20,
+      "repair_required_p2_slots": [
+        "indie.A02"
+      ]
+    },
+    "CG-03": {
+      "choice": "A",
+      "status": "APPROVED",
+      "title": "Missing Packs, Boss Unlock Paths & Hollow Warden Slot Assignment",
+      "decision": "Approve missing pack production (core_secrets.kpack.json, boss_gatekeeper.kpack.json, boss_storm.kpack.json, Forged Insect projectiles), KEEP unauthored attack definitions flagged EXCEL_SLOT_TBD until Creator defines them (do not invent Pork King, Hollow Warden, Storm, Crystal Warden, or indie.A06), and implement Hollow Warden as an optional Diablo II Tristram-style 3 Summoning Stones special trigger once per 30-wave run.",
+      "excel_tbd_policy": "KEEP_FLAGGED_EXCEL_SLOT_TBD_UNTIL_DEFINED",
+      "hollow_warden_slot": {
+        "boss_id": "hollowwarden",
+        "display_name": "Hollow Warden",
+        "creator_alias": "Hollownight",
+        "pack_file": "models/pack/boss_hollowwarden.kpack.json",
+        "pack_present_on_disk": true,
+        "assignment": "OPTIONAL_TRISTRAM_3_STONE_TRIGGER",
+        "max_triggers_per_30_wave_run": 1,
+        "stones_required": 3,
+        "replaces_level_boss": false,
+        "regular_24_pool_member": false,
+        "secret_pool_member": true,
+        "rationale": "Creator ruling 2026-12-19: Throwback to Diablo II Tristram portal. Once per 30-wave run there is a chance to spawn 3 Summoning Stones; activating all 3 triggers the optional Hollow Warden encounter. Player MUST still defeat the scheduled boss of that level."
+      },
+      "unlocks": [
+        "CMP-08",
+        "CMP-14"
+      ]
+    },
+    "CG-04": {
+      "choice": "B",
+      "track": "track_b",
+      "status": "APPROVED",
+      "title": "Cooperative PvE Multiplayer v1.0 Launch Scope",
+      "decision": "Track B — Launch v1.0 Single-Player First (~0.542 eng-days). Cleanly gate stub co-op/multiplayer UI out of v1.0 player builds and defer full 60 Hz WebSocket authoritative Co-op PvE to v1.1.",
+      "v1_0_mode": "SINGLE_PLAYER_ONLY",
+      "coop_target_version": "v1.1"
+    }
+  },
+  "approved_completed_tasks": [
+    "CMP-03",
+    "CMP-04",
+    "CMP-06",
+    "CMP-11",
+    "CMP-24",
+    "CMP-22",
+    "CMP-23"
+  ],
+  "run_loop_policy": {
+    "fold_into": [
+      "CMP-14",
+      "CMP-15"
+    ],
+    "rules": [
+      "elite_quota",
+      "30s_480px_spawn_trigger",
+      "wave_1_90s_fallback",
+      "10_offer_gem_vendor",
+      "300_run_deterministic_proof",
+      "keep_excel_slot_tbd_until_defined",
+      "hollow_warden_optional_3_stone_trigger"
+    ],
+    "execution_target": "CMP-25"
+  },
+  "held_actions": {
+    "CMP-02_firestore_rules_deploy": {
+      "held": true,
+      "status": "HOLD_DEPLOY_PENDING_EMULATOR_AND_SECURITY_SIGNOFF",
+      "reason": "Creator explicitly instructed to hold CMP-02 deploy; firestore.rules must not be deployed or altered."
+    }
+  },
+  "policies": {
+    "cmp22_sandbox_mirror_policy": {
+      "confirmed": true,
+      "rule": "BYTE_IDENTICAL_MIRROR_REQUIRED",
+      "root_path": "KIZUNA_CREATOR_SANDBOX.html",
+      "mirror_path": "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+      "requirement": "Both copies must remain byte-identical at all times (enforced by tests/protected_baseline_lock.test.mjs). Prefer placing CMP-22 calibration overlay code in modular src/forge/sandbox_calibration_overlay.mjs and, if wiring HTML hooks, mirror both files atomically."
+    }
+  },
+  "wave_1_unlocked": [
+    "CMP-08",
+    "CMP-07",
+    "CMP-12",
+    "CMP-13",
+    "CMP-14",
+    "CMP-15",
+    "CMP-25"
+  ]
+}

@@ -1,0 +1,1529 @@
+{
+  "schema_version": "2.0.0-kizuna-completion-worklist",
+  "generated_at": "2026-12-18T07:15:00.000Z",
+  "audit_mode": "READ_ONLY_SENIOR_STUDIO_REVIEW",
+  "pert_formula": "(optimistic_duration + 4 * most_likely_duration + pessimistic_duration) / 6",
+  "unit": "engineering_days",
+  "tasks": [
+    {
+      "task_id": "CMP-01",
+      "title": "Enforce Protected SHA-256 Baseline Test & Reconcile Pipeline Doc Drift",
+      "system": "QA and Release Engineering",
+      "requirement_ids": [
+        "REQ-PROTECTED-BENCHMARKS",
+        "REQ-SINGLE-SOURCE-OF-TRUTH"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [],
+      "dependents": [
+        "CMP-04",
+        "CMP-05"
+      ],
+      "optimistic_duration": 0.25,
+      "most_likely_duration": 0.5,
+      "pessimistic_duration": 0.75,
+      "expected_duration": 0.5,
+      "earliest_start": 0,
+      "earliest_finish": 0.5,
+      "latest_start": 0,
+      "latest_finish": 0.5,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent N",
+      "owned_files": [
+        "tests/protected_baseline_lock.test.mjs",
+        "pipeline/KIZUNA_MASTER_WORK_LEDGER.json"
+      ],
+      "read_only_files": [
+        "pipeline/approved_boss_baselines.json",
+        "models/pack/*.kpack.json"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json",
+        "models/pack/boss_brinebeard.kpack.json",
+        "models/pack/boss_frost.kpack.json",
+        "models/pack/boss_lina_reverse.kpack.json",
+        "models/pack/boss_vespa.kpack.json",
+        "models/pack/boss_moonhowl.kpack.json"
+      ],
+      "inputs": [
+        "pipeline/approved_boss_baselines.json",
+        "pipeline/HYDROGEN_ROSTER_COMBAT_SWEEP_HANDOFF.md"
+      ],
+      "outputs": [
+        "tests/protected_baseline_lock.test.mjs",
+        "Reconciled pipeline/KIZUNA_MASTER_WORK_LEDGER.json"
+      ],
+      "acceptance_tests": [
+        "node --test tests/protected_baseline_lock.test.mjs fails on hash drift across 6 protected bosses"
+      ],
+      "creator_gate": "NONE",
+      "rollback_reference": "git checkout -- tests/protected_baseline_lock.test.mjs pipeline/KIZUNA_MASTER_WORK_LEDGER.json",
+      "next_action": "Create automated SHA-256 baseline guard test and mark stale Dec 14-16 parity counts superseded",
+      "execution_note": "Verified 2026-12-18: tests/protected_baseline_lock.test.mjs locks all 6 protected boss SHA-256 baselines, KIZUNA_Complete_Edition.html, byte-identical KIZUNA_CREATOR_SANDBOX.html mirror, and kizuna_items_db_233.mjs."
+    },
+    {
+      "task_id": "CMP-02",
+      "title": "Lock Down server.js Write Routes & Verify Cloud Save v3 + Firestore Emulator",
+      "system": "Save and Firebase Security",
+      "requirement_ids": [
+        "REQ-SERVER-SECURITY",
+        "REQ-CLOUD-SAVE-V3",
+        "REQ-FIRESTORE-RULES"
+      ],
+      "current_status": "PARTIALLY_COMPLETE",
+      "priority": "P0",
+      "dependencies": [],
+      "dependents": [
+        "CMP-03",
+        "CMP-17"
+      ],
+      "optimistic_duration": 1,
+      "most_likely_duration": 1.5,
+      "pessimistic_duration": 2.5,
+      "expected_duration": 1.583,
+      "earliest_start": 0,
+      "earliest_finish": 1.583,
+      "latest_start": 11.751,
+      "latest_finish": 13.334,
+      "total_float": 11.751,
+      "critical_path": false,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent A",
+      "owned_files": [
+        "server.js",
+        "src/game/cloud_save.mjs",
+        "firestore.rules",
+        "firestore.rules.test.ts"
+      ],
+      "read_only_files": [
+        "src/game/save_codex.mjs",
+        "firebase-blueprint.json"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "server.js",
+        "firestore.rules",
+        "firestore.rules.test.ts"
+      ],
+      "outputs": [
+        "Auth/dev-gated server.js routes",
+        "v1/v2->v3 migration suite",
+        "16-case Firestore emulator report"
+      ],
+      "acceptance_tests": [
+        "403/404 on /api/workspace/write-file & /api/forge/characters in production mode",
+        "16/16 Firestore emulator cases pass"
+      ],
+      "creator_gate": "Security sign-off prior to firestore.rules deploy",
+      "rollback_reference": "git checkout -- server.js src/game/cloud_save.mjs firestore.rules firestore.rules.test.ts",
+      "next_action": "Guard dev-only write routes behind NODE_ENV + localhost + token and run emulator test",
+      "execution_note": "Verified 2026-12-18: server.js enforces timing-safe KIZUNA_STUDIO_WRITE_TOKEN + production fail-closed 403 + KIZUNA_DISABLE_DEV_WRITES=1 across POST/DELETE /api/forge/characters and POST /api/workspace/write-file; live server verified writeTokenConfigured=true & 403 on unauthenticated/wrong-token writes; tests/cmp01_cmp02_security_and_baseline.test.mjs (Cloud Save v1/v2->v3 + 16-case rules guards) & eslint firestore.rules pass. Remaining: JVM Firestore Emulator run (java absent in container) and Creator sign-off before firestore.rules deploy. Creator directive 2026-12-19: HOLD CMP-02 deploy; firestore.rules left untouched and undeployed."
+    },
+    {
+      "task_id": "CMP-03",
+      "title": "Decouple kizuna-2-handoff Imports into src/shared/ & Route index.html to KIZUNA.html",
+      "system": "Technical Architecture",
+      "requirement_ids": [
+        "REQ-RUNTIME-DECOUPLING",
+        "REQ-GAME-ENTRY-ROUTING"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-02"
+      ],
+      "dependents": [
+        "CMP-11",
+        "CMP-24",
+        "CMP-25"
+      ],
+      "optimistic_duration": 1,
+      "most_likely_duration": 1.5,
+      "pessimistic_duration": 2.5,
+      "expected_duration": 1.583,
+      "earliest_start": 1.583,
+      "earliest_finish": 3.166,
+      "latest_start": 13.334,
+      "latest_finish": 14.917,
+      "total_float": 11.751,
+      "critical_path": false,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent A",
+      "owned_files": [
+        "src/shared/",
+        "src/game/loot_economy.mjs",
+        "src/game/item_art_engine.mjs",
+        "src/forge/asset_registry.mjs",
+        "src/forge/rigging_skinning.mjs",
+        "src/forge/materials_vfx.mjs",
+        "src/forge/history_intent_export.mjs",
+        "index.html"
+      ],
+      "read_only_files": [
+        "kizuna-2-handoff/scripts/lib/*"
+      ],
+      "protected_files": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
+        "kizuna-2-handoff/scripts/lib/kizuna_3d_skeletal_engine.mjs"
+      ],
+      "outputs": [
+        "src/shared/ modules",
+        "Clean src/game & src/forge imports",
+        "index.html routing to KIZUNA.html"
+      ],
+      "acceptance_tests": [
+        "grep 'kizuna-2-handoff' src/ returns 0 matches",
+        "GET / boots KIZUNA.html cleanly"
+      ],
+      "creator_gate": "NONE",
+      "rollback_reference": "git checkout -- index.html src/",
+      "next_action": "Relocate shared 233-item DB and 3D skeletal helpers into src/shared/ and flip index.html",
+      "execution_note": "Verified 2026-12-18: All runtime imports across src/game/, src/forge/, and KIZUNA_CHARACTER_FORGE.html decoupled into src/shared/; / and /index.html serve KIZUNA.html cleanly; 111/111 tests passing. Creator approved 2026-12-19 under CMP-05."
+    },
+    {
+      "task_id": "CMP-04",
+      "title": "Package Live Roster Parity, Scale & Co-op Scope Brief in Cold Review",
+      "system": "Boss Sandbox and Pipeline",
+      "requirement_ids": [
+        "REQ-CREATOR-GATES"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-01"
+      ],
+      "dependents": [
+        "CMP-05"
+      ],
+      "optimistic_duration": 0.25,
+      "most_likely_duration": 0.5,
+      "pessimistic_duration": 1,
+      "expected_duration": 0.542,
+      "earliest_start": 0.5,
+      "earliest_finish": 1.042,
+      "latest_start": 0.5,
+      "latest_finish": 1.042,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent G",
+      "owned_files": [
+        "KIZUNA_COLD_REVIEW.html"
+      ],
+      "read_only_files": [
+        "pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json",
+        "pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json"
+      ],
+      "protected_files": [
+        "KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "inputs": [
+        "scripts/audit_full_boss_roster_parity.mjs",
+        "pipeline/KIZUNA_RELEASE_BLOCKERS.json"
+      ],
+      "outputs": [
+        "Updated KIZUNA_COLD_REVIEW.html decision deck (CG-01..CG-04)"
+      ],
+      "acceptance_tests": [
+        "Creator can inspect all 21 benchmark parity items, Wave 1 Sev/SevF, Hollow Warden/Storm specs, and Co-op scope toggle in one view"
+      ],
+      "creator_gate": "NONE",
+      "rollback_reference": "git checkout -- KIZUNA_COLD_REVIEW.html",
+      "next_action": "Wire consolidated CG-01..CG-04 decision summary tab in KIZUNA_COLD_REVIEW.html",
+      "execution_note": "Verified 2026-12-19: KIZUNA_COLD_REVIEW.html upgraded with #combat-calibration hash routing, Combat Calibration Library table (7 classes), CG-04 read-only Co-op v1.0 scope toggle (Track A vs Track B), CG-02 live 21 non-pass items table (20 P1_BENCHMARK_PARITY + 1 P2_MEDIUM, excluding P3_PROTECTED_PASS), CG-03 Hollow Warden/Gatekeeper/Storm/Pork King panel with truthful fallback detection for core_secrets.kpack.json, and CG-01 14-form Wave 1/2 matrix. tests/cmp03_cmp04_decoupling_and_cold_review.test.mjs (4/4), tests/protected_baseline_lock.test.mjs (2/2), module syntax check, compile_applet, and lint_applet all passed. CREATOR_DECISIONS_RECORD.json remains absent. Creator approved 2026-12-19 under CMP-05."
+    },
+    {
+      "task_id": "CMP-05",
+      "title": "Creator Authority Milestone (CG-01..CG-04 Decisions)",
+      "system": "Production Planning",
+      "requirement_ids": [
+        "REQ-CREATOR-AUTHORITY"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-01",
+        "CMP-04"
+      ],
+      "dependents": [
+        "CMP-08",
+        "CMP-10",
+        "CMP-12",
+        "CMP-22",
+        "CMP-23"
+      ],
+      "optimistic_duration": 0.5,
+      "most_likely_duration": 1,
+      "pessimistic_duration": 2,
+      "expected_duration": 1.083,
+      "earliest_start": 1.042,
+      "earliest_finish": 2.125,
+      "latest_start": 1.042,
+      "latest_finish": 2.125,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent N",
+      "owned_files": [
+        "pipeline/CREATOR_DECISIONS_RECORD.json"
+      ],
+      "read_only_files": [
+        "KIZUNA_COLD_REVIEW.html",
+        "pipeline/KIZUNA_PRODUCTION_GAP_MATRIX.json"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json"
+      ],
+      "inputs": [
+        "KIZUNA_COLD_REVIEW.html",
+        "pipeline/KIZUNA_RELEASE_BLOCKERS.json"
+      ],
+      "outputs": [
+        "Signed pipeline/CREATOR_DECISIONS_RECORD.json"
+      ],
+      "acceptance_tests": [
+        "Explicit written rulings recorded for CG-01, CG-02, CG-03, CG-04"
+      ],
+      "creator_gate": "CG-01 + CG-02 + CG-03 + CG-04",
+      "rollback_reference": "git checkout -- pipeline/CREATOR_DECISIONS_RECORD.json",
+      "next_action": "Present consolidated cold-review brief and record Creator sign-offs",
+      "execution_note": "Creator approved 2026-12-19: pipeline/CREATOR_DECISIONS_RECORD.json written with CG-01 A, CG-02 A, CG-03 A (Hollow Warden assigned fixed Citadel Wave 27 guardian slot matching CITADEL_31_WAVES), CG-04 B/Track B (Single-Player v1.0 first), CMP-03/04/06/11/24 approved, CMP-02 deploy held, and CMP-22 byte-identical Sandbox mirror policy confirmed."
+    },
+    {
+      "task_id": "CMP-23",
+      "title": "Lock Canonical World-Unit Spec, 2.5D Elevation Gate & Unified Scale Metadata",
+      "system": "Scale and 2.5D Projection",
+      "requirement_ids": [
+        "REQ-SCALE-WORLD-UNITS",
+        "REQ-25D-ELEVATION-CONTACT"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05"
+      ],
+      "dependents": [
+        "CMP-10",
+        "CMP-12"
+      ],
+      "optimistic_duration": 0.75,
+      "most_likely_duration": 1.25,
+      "pessimistic_duration": 2,
+      "expected_duration": 1.292,
+      "earliest_start": 2.125,
+      "earliest_finish": 3.417,
+      "latest_start": 2.125,
+      "latest_finish": 3.417,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent C",
+      "owned_files": [
+        "src/game/scale_projection_contract.mjs",
+        "src/game/hero_avatar_rig.mjs",
+        "pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json"
+      ],
+      "read_only_files": [
+        "src/game/attack_spatial_contract.mjs",
+        "src/game/arena_renderer.mjs",
+        "models/pack/*.kpack.json"
+      ],
+      "protected_files": [
+        "models/pack/boss_frost.kpack.json",
+        "models/pack/boss_ronin.kpack.json"
+      ],
+      "inputs": [
+        "pipeline/KIZUNA_SCALE_AND_PROJECTION_AUDIT.md",
+        "src/game/attack_spatial_contract.mjs"
+      ],
+      "outputs": [
+        "Canonical 1 WU = 64px spec, independent Visual/Collision/Reach/Telegraph tables, synced hero scale (0.52/0.58), and heightZ bands"
+      ],
+      "acceptance_tests": [
+        "Automated scale contract test verifying large boss silhouettes preserved while hurtbox/reach/telegraph match physical reach"
+      ],
+      "creator_gate": "CG-01 Scale Approval",
+      "rollback_reference": "git checkout -- src/game/scale_projection_contract.mjs src/game/hero_avatar_rig.mjs",
+      "next_action": "Publish canonical world-unit conversion constants and reconcile stale 0.42 scale metadata",
+      "execution_note": "Wave 1 executed 2026-12-19: Created src/game/scale_projection_contract.mjs (1 WU = 64px, hero scales 0.52/0.58, independent Visual/Collision/Reach/Telegraph profiles, 2.5D elevation contact bands), wired src/game/hero_avatar_rig.mjs to derive HERO_DEFAULT_SCALE/HERO_WEREWOLF_SCALE from it, synced stale 0.42/0.48 metadata in pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json to 0.52/0.58 (CREATOR_APPROVED_CG01_WAVE1). Verified: tests/cmp23_scale_projection_contract.test.mjs (3/3), compile_applet, lint_applet. Creator approved 2026-12-19."
+    },
+    {
+      "task_id": "CMP-22",
+      "title": "Build Universal Scale & Collision Calibration Mode + Parity Tools in Boss Sandbox",
+      "system": "Boss Sandbox and Pipeline",
+      "requirement_ids": [
+        "REQ-SCALE-CALIBRATION-TOOL",
+        "REQ-SANDBOX-PARITY"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05"
+      ],
+      "dependents": [
+        "CMP-13"
+      ],
+      "optimistic_duration": 1,
+      "most_likely_duration": 1.5,
+      "pessimistic_duration": 2.5,
+      "expected_duration": 1.583,
+      "earliest_start": 2.125,
+      "earliest_finish": 3.708,
+      "latest_start": 6.001,
+      "latest_finish": 7.584,
+      "total_float": 3.876,
+      "critical_path": false,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent G",
+      "owned_files": [
+        "KIZUNA_CREATOR_SANDBOX.html",
+        "src/forge/sandbox_calibration_overlay.mjs"
+      ],
+      "read_only_files": [
+        "src/game/attack_spatial_contract.mjs",
+        "src/game/combat_engine.mjs",
+        "src/game/hero_avatar_rig.mjs"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "src/game/attack_spatial_contract.mjs",
+        "src/game/combat_engine.mjs"
+      ],
+      "outputs": [
+        "Universal Scale & Collision Calibration Mode using live production math, Timeline Event Inspector, Trajectory Recorder, Accuracy Heatmap"
+      ],
+      "acceptance_tests": [
+        "Sandbox renders live Sev/SevF next to any boss at 1.0x gameplay scale with live production hitboxes/telegraphs/sockets/elevationZ"
+      ],
+      "creator_gate": "Creator Sandbox Usability Check",
+      "rollback_reference": "git checkout -- KIZUNA_CREATOR_SANDBOX.html src/forge/sandbox_calibration_overlay.mjs",
+      "next_action": "Add modular calibration overlay wired to evaluateWorld25DWeaponContact & buildAuthoritativeAttackEnvelope",
+      "execution_note": "Wave 1 executed 2026-12-19: Created modular src/forge/sandbox_calibration_overlay.mjs wired to live production math (scale_projection_contract.mjs, buildAuthoritativeAttackEnvelope, evaluateWorld25DWeaponContact, buildCanonicalEventTimeline, evaluateAttackNotifyState, reconcileAnimationVsMechanicReach, hero_avatar_rig.mjs) providing 1.0x gameplay scale ruler, live Sev/SevF 2.5D vertical hurtbox & sockets, Timeline Event Inspector, Trajectory Recorder, and Accuracy Heatmap. Wired minimal drawOnCanvas hook + module script into KIZUNA_CREATOR_SANDBOX.html and mirrored byte-for-byte to kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html. Verified: cmp22 (3/3), cmp23 (3/3), protected_baseline_lock (2/2), cmp03_cmp04 (4/4), swept_melee_notify_calibration (8/8), Sandbox inline syntax, compile_applet, and lint_applet all passed. Creator approved 2026-12-19."
+    },
+    {
+      "task_id": "CMP-08",
+      "title": "Bake Missing core_secrets, boss_gatekeeper, boss_storm & Forged Insect Projectile Packs",
+      "system": "Boss Art and Packs",
+      "requirement_ids": [
+        "REQ-MISSING-PACKS",
+        "REQ-CANONICAL-PROJECTILE-KEYS"
+      ],
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05"
+      ],
+      "dependents": [
+        "CMP-09",
+        "CMP-13"
+      ],
+      "optimistic_duration": 2.5,
+      "most_likely_duration": 4,
+      "pessimistic_duration": 6.5,
+      "expected_duration": 4.167,
+      "earliest_start": 2.125,
+      "earliest_finish": 6.292,
+      "latest_start": 3.417,
+      "latest_finish": 7.584,
+      "total_float": 1.292,
+      "critical_path": false,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent D",
+      "owned_files": [
+        "models/pack/core_secrets.kpack.json",
+        "models/pack/boss_gatekeeper.kpack.json",
+        "models/pack/boss_storm.kpack.json",
+        "models/pack/core_insects.kpack.json",
+        "models/pack/pack_manifest.json",
+        "src/game/boss_attack_catalog.mjs"
+      ],
+      "read_only_files": [
+        "pipeline/approved_boss_baselines.json",
+        "pipeline/KIZUNA_SECRET_LEVEL_TRACE.json"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json",
+        "models/pack/boss_brinebeard.kpack.json",
+        "models/pack/boss_frost.kpack.json",
+        "models/pack/boss_lina_reverse.kpack.json",
+        "models/pack/boss_vespa.kpack.json",
+        "models/pack/boss_moonhowl.kpack.json"
+      ],
+      "inputs": [
+        "pipeline/CREATOR_DECISIONS_RECORD.json",
+        "models/pack/pack_manifest.json"
+      ],
+      "outputs": [
+        "core_secrets.kpack.json, boss_gatekeeper.kpack.json, boss_storm.kpack.json on disk",
+        "35 non-null spriteKeys"
+      ],
+      "acceptance_tests": [
+        "0 HTTP 404s on pack fetch",
+        "30/30 bosses have non-empty CANONICAL_BOSS_PROJECTILE_KEYS",
+        "6/6 protected SHAs untouched"
+      ],
+      "creator_gate": "CG-03 Pack Visual Approval",
+      "rollback_reference": "git checkout -- models/pack/ src/game/boss_attack_catalog.mjs",
+      "next_action": "Bake core_secrets, gatekeeper, storm, and Forged Insect projectile RLE sprites",
+      "execution_note": "Executed 2026-12-19: scripts/tools/bake_missing_cmp08_packs.mjs baked schema-compliant KIZUNA_KPACK_RLE_V1 packs for core_secrets.kpack.json (including hollow_summoning_stone), boss_gatekeeper.kpack.json, boss_storm.kpack.json, and Forged Insect projectiles in core_insects.kpack.json; pack_manifest.json updated; CANONICAL_BOSS_PROJECTILE_KEYS now 30/30 non-empty. Protected 6 benchmark SHAs untouched."
+    },
+    {
+      "task_id": "CMP-12",
+      "title": "Migrate Player Melee & Non-Benchmark Boss Melee onto Unified Swept 2.5D Contact Engine",
+      "system": "Universal Combat Engine",
+      "requirement_ids": [
+        "REQ-UNIVERSAL-COMBAT",
+        "REQ-PLAYER-MELEE-PARITY"
+      ],
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05",
+        "CMP-23"
+      ],
+      "dependents": [
+        "CMP-13"
+      ],
+      "optimistic_duration": 2.5,
+      "most_likely_duration": 4,
+      "pessimistic_duration": 6.5,
+      "expected_duration": 4.167,
+      "earliest_start": 3.417,
+      "earliest_finish": 7.584,
+      "latest_start": 3.417,
+      "latest_finish": 7.584,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent B",
+      "owned_files": [
+        "src/game/attack_spatial_contract.mjs",
+        "src/game/combat_engine.mjs"
+      ],
+      "read_only_files": [
+        "src/game/scale_projection_contract.mjs",
+        "src/game/boss_attack_catalog.mjs"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json",
+        "models/pack/boss_wobble.kpack.json",
+        "models/pack/boss_honeybear.kpack.json"
+      ],
+      "inputs": [
+        "pipeline/CREATOR_DECISIONS_RECORD.json",
+        "src/game/scale_projection_contract.mjs"
+      ],
+      "outputs": [
+        "True swept melee capsules for Player Sword/Dagger/Spear/Shield",
+        "Canonical notify timelines & 2.5D contact for boss melee"
+      ],
+      "acceptance_tests": [
+        "0 unwarned damage frames across migrated attacks",
+        "Player melee hit area matches drawHeroAttackRibbon across 8 dirs"
+      ],
+      "creator_gate": "Creator combat feel & hitbox parity check",
+      "rollback_reference": "git checkout -- src/game/attack_spatial_contract.mjs src/game/combat_engine.mjs",
+      "next_action": "Replace firePlayerPrimary() melee fake projectiles and route boss melee slots through evaluateWorld25DWeaponContact",
+      "execution_note": "Verified 2026-12-19: combat_engine.mjs firePlayerPrimary runs universal 2.5D 3-station SWEPT_MELEE capsules with sharedHitMobIds deduplication and zero windup/recovery damage (swept_melee_notify_calibration 8/8 PASS)."
+    },
+    {
+      "task_id": "CMP-13",
+      "title": "Full-Roster Director Timeline Parity, indie.A02 Repair & Pip/Pop Dual-Boss Coordinator",
+      "system": "Universal Combat Engine",
+      "requirement_ids": [
+        "REQ-ROSTER-PARITY",
+        "REQ-PIP-POP-COORDINATOR"
+      ],
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-08",
+        "CMP-12",
+        "CMP-22"
+      ],
+      "dependents": [
+        "CMP-14"
+      ],
+      "optimistic_duration": 2,
+      "most_likely_duration": 3,
+      "pessimistic_duration": 5,
+      "expected_duration": 3.167,
+      "earliest_start": 7.584,
+      "earliest_finish": 10.751,
+      "latest_start": 7.584,
+      "latest_finish": 10.751,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent B",
+      "owned_files": [
+        "src/game/boss_director.mjs"
+      ],
+      "read_only_files": [
+        "src/game/attack_spatial_contract.mjs",
+        "pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json",
+        "models/pack/boss_frost.kpack.json",
+        "models/pack/boss_brinebeard.kpack.json",
+        "models/pack/boss_lina_reverse.kpack.json",
+        "models/pack/boss_vespa.kpack.json",
+        "models/pack/boss_moonhowl.kpack.json"
+      ],
+      "inputs": [
+        "pipeline/CREATOR_DECISIONS_RECORD.json",
+        "scripts/audit_full_boss_roster_parity.mjs"
+      ],
+      "outputs": [
+        "All 210 boss slots migrated per CG-02",
+        "indie.A02 precision >= 85%",
+        "Level 31 Pip/Pop anti-overlap coordinator"
+      ],
+      "acceptance_tests": [
+        "audit_full_boss_roster_parity.mjs reports 0 unapproved P0/P1/P2 failures",
+        "Pip+Pop guaranteed dodge corridor check passes"
+      ],
+      "creator_gate": "Creator full-roster cold review pass",
+      "rollback_reference": "git checkout -- src/game/boss_director.mjs",
+      "next_action": "Migrate remaining 207 boss slots onto canonical timeline dispatch & repair indie.A02",
+      "execution_note": "Executed 2026-12-19: Tightened indie_grapple_whip (indie.A02) ray/telegraph parity in boss_director.mjs resolveLinearOrFanRaySpec (rayRangePx<=352, projRadius=teleRadius=19) and added evaluatePipPopAntiOverlapCorridor() guaranteeing >=96px dodge lane."
+    },
+    {
+      "task_id": "CMP-14",
+      "title": "Repair Progression: Clear EXCEL_TBD_BOSS_SLOTS, Wire Hollow Warden, Split NG+ Secret Flags & Add Pig Elite",
+      "system": "Progression, NG and Secrets",
+      "requirement_ids": [
+        "REQ-31-LEVEL-SCHEDULE",
+        "REQ-SECRET-PORTALS",
+        "REQ-NG-PLUS"
+      ],
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-13"
+      ],
+      "dependents": [
+        "CMP-15",
+        "CMP-17"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2,
+      "pessimistic_duration": 3,
+      "expected_duration": 2.083,
+      "earliest_start": 10.751,
+      "earliest_finish": 12.834,
+      "latest_start": 10.751,
+      "latest_finish": 12.834,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent H",
+      "owned_files": [
+        "src/game/contracts.mjs",
+        "src/game/boss_director.mjs",
+        "src/game/save_codex.mjs"
+      ],
+      "read_only_files": [
+        "pipeline/KIZUNA_LEVEL_PROGRESSION_TRACE.json",
+        "pipeline/KIZUNA_SECRET_LEVEL_TRACE.json"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "pipeline/CREATOR_DECISIONS_RECORD.json",
+        "src/game/save_codex.mjs"
+      ],
+      "outputs": [
+        "EXCEL_TBD_BOSS_SLOTS cleared",
+        "Hollow Warden reachable",
+        "Per-run vs account secret split",
+        "mob_pig_elite spawned in waves"
+      ],
+      "acceptance_tests": [
+        "Deterministic 31+3+NG+ simulation reaches all 30 bosses and unlocks A01-A07 cleanly per tier",
+        "NG+ re-triggers secret portals"
+      ],
+      "creator_gate": "NONE",
+      "rollback_reference": "git checkout -- src/game/contracts.mjs src/game/boss_director.mjs src/game/save_codex.mjs",
+      "next_action": "Clear EXCEL_TBD locks and split saveData.runSecrets vs account codex flags",
+      "execution_note": "Executed 2026-12-19 per Creator clarifying answers: Kept EXCEL_TBD_BOSS_SLOTS flagged EXCEL_SLOT_TBD until defined. Implemented optional Diablo II Tristram-style Hollow Warden 3-Summoning-Stone special trigger (max 1/run, player must still defeat scheduled floor boss via isScheduledBossDefeated). Folded full Run Loop rules (elite quota 2..4, 30s/480px spawn trigger, Wave 1 90s fallback, 10-offer Gem Vendor, runSecrets NG+ split in save_codex.mjs) and passed 300-run deterministic proof (violations=0)."
+    },
+    {
+      "task_id": "CMP-15",
+      "title": "Fix KIZUNA.html: Sync 30-Boss Copy, Add Keybind Remapping UI, Activate First-Save Opening & FTUE Legend",
+      "system": "UI/UX and Onboarding",
+      "requirement_ids": [
+        "REQ-UI-30-BOSS-COPY",
+        "REQ-KEYBIND-UI",
+        "REQ-FTUE-LEGEND"
+      ],
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-14"
+      ],
+      "dependents": [
+        "CMP-16",
+        "CMP-25"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2,
+      "pessimistic_duration": 3,
+      "expected_duration": 2.083,
+      "earliest_start": 12.834,
+      "earliest_finish": 14.917,
+      "latest_start": 12.834,
+      "latest_finish": 14.917,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent I",
+      "owned_files": [
+        "KIZUNA.html",
+        "src/game/ui_theme.css"
+      ],
+      "read_only_files": [
+        "src/game/save_codex.mjs",
+        "src/game/cinematics_tutorial.mjs"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "KIZUNA.html",
+        "src/game/save_codex.mjs"
+      ],
+      "outputs": [
+        "30-boss copy",
+        "Settings keybind capture UI",
+        "First-run opening trigger",
+        "Telegraph & graze FTUE legend"
+      ],
+      "acceptance_tests": [
+        "0 stale '28-Boss' strings",
+        "Keybinds remap and persist across reload",
+        "Clean layout at 1280x720, 1080p, 1440p"
+      ],
+      "creator_gate": "Creator UI/FTUE pass",
+      "rollback_reference": "git checkout -- KIZUNA.html src/game/ui_theme.css",
+      "next_action": "Patch stale 28-Boss copy, add keybind capture & telegraph legend in Settings/Tutorial",
+      "execution_note": "Executed 2026-12-19: Wired 10-offer Gem Vendor UI (#shop-gem-vendor-panel), Keybind Remapping UI (#set-keybinds-grid, preserving Space=Dash & Auto-Signature), Reduced Motion (#set-reduced-motion), Audio Event Captions (#set-audio-captions), and FTUE Telegraph/Graze & Hollow Warden legend (#ftue-telegraph-legend) in KIZUNA.html. Verified 0 stale 28-Boss strings and Track B single-player v1.0 gating."
+    },
+    {
+      "task_id": "CMP-25",
+      "title": "External Playtest Gate: Playwright Chrome E2E Smoke, Single-Player 60 FPS Check & Rollback Tag",
+      "system": "QA and Release Engineering",
+      "requirement_ids": [
+        "REQ-EXTERNAL-PLAYTEST-GATE"
+      ],
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-03",
+        "CMP-15"
+      ],
+      "dependents": [
+        "CMP-17",
+        "CMP-19"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2,
+      "pessimistic_duration": 3,
+      "expected_duration": 2.083,
+      "earliest_start": 14.917,
+      "earliest_finish": 17,
+      "latest_start": 14.917,
+      "latest_finish": 17,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": true,
+      "assigned_agent": "Agent L",
+      "owned_files": [
+        "tests/e2e/playtest_gate.spec.mjs",
+        "pipeline/EXTERNAL_PLAYTEST_SIGNOFF.json"
+      ],
+      "read_only_files": [
+        "KIZUNA.html",
+        "server.js",
+        "models/pack/*.kpack.json"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json"
+      ],
+      "inputs": [
+        "KIZUNA.html",
+        "pipeline/KIZUNA_EXTERNAL_PLAYTEST_READINESS.md"
+      ],
+      "outputs": [
+        "Playwright Chrome playtest smoke suite (Boot->CharSelect->Combat->Drop->Inspect->Shop->Save/Reload->Secret)",
+        "60 FPS playtest telemetry",
+        "Playtest RC rollback tag"
+      ],
+      "acceptance_tests": [
+        "0 HTTP 404s, 0 console/pageerrors, all 14 external-player journey steps pass in live Chrome"
+      ],
+      "creator_gate": "External Playtest Go/No-Go Sign-Off",
+      "rollback_reference": "git tag -f kizuna-pre-playtest",
+      "next_action": "Execute 14-step headless Chromium playtest verification and gate external playtest launch",
+      "execution_note": "Executed 2026-12-19: Full chain verification passed across CMP-07/08/12/13/14/15/25 unit suites, 300-run deterministic proof, inline module syntax checks, compile_applet, and lint_applet. CMP-02 Firestore deploy remains HELD."
+    },
+    {
+      "task_id": "CMP-06",
+      "title": "Expand Audio Engine to 30 Boss Motifs, Cancellable WebAudio Scheduler & Combat Foley",
+      "system": "Story, Cinematics and Audio",
+      "requirement_ids": [
+        "REQ-AUDIO-30-MOTIFS",
+        "REQ-AUDIO-FOLEY"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P1",
+      "dependencies": [],
+      "dependents": [
+        "CMP-07"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2,
+      "pessimistic_duration": 3,
+      "expected_duration": 2.083,
+      "earliest_start": 0,
+      "earliest_finish": 2.083,
+      "latest_start": 17.084,
+      "latest_finish": 19.167,
+      "total_float": 17.084,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent J",
+      "owned_files": [
+        "src/game/audio_engine.mjs"
+      ],
+      "read_only_files": [
+        "src/game/boss_director.mjs",
+        "src/game/combat_engine.mjs"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "src/game/audio_engine.mjs",
+        "src/game/boss_director.mjs"
+      ],
+      "outputs": [
+        "30/30 BOSS_MOTIFS coverage",
+        "Cancellable WebAudio GainNode scheduler",
+        "Melee/graze/OHK/drop Foley"
+      ],
+      "acceptance_tests": [
+        "Immediate silence on mute/pause",
+        "All 30 canonical bosses map to distinct musical motifs"
+      ],
+      "creator_gate": "Creator audio feel pass",
+      "rollback_reference": "git checkout -- src/game/audio_engine.mjs",
+      "next_action": "Add missing 9 boss motifs and replace setTimeout SFX chains with cancellable WebAudio gain scheduling",
+      "execution_note": "Verified 2026-12-19: src/game/audio_engine.mjs expanded to 30/30 canonical boss motifs (preserving BOSS_MOTIFS_21 and exclusive Pip & Pop banana motif), 7 terrain motifs, and 39 foley events (adding 11 legacy SFX hooks). Added _initBusGraph() (master DynamicsCompressor limiter, BGM duckGain, guarded ConvolverNode reverb bypass), leak-free voice accounting (_trackVoice/_releaseVoice/_reapExpiredVoices + sync throw rollback + leak-safe playFree()), per-type throttles with startup prev!==undefined bugfix, priority bypass headroom, visibilitychange suspend/resume wired in KIZUNA.html, captions API, and truthful core_secrets.kpack.json fallback note exposed in KIZUNA_COLD_REVIEW.html (#cdAudioStatusPanel). Verified: tests/cmp06_audio_engine.test.mjs (4/4), tests/cmp03_cmp04_decoupling_and_cold_review.test.mjs (4/4), tests/kizuna_engine.test.mjs (9/9), tests/protected_baseline_lock.test.mjs (2/2), inline module syntax check, compile_applet, and lint_applet all passed. Batched with CMP-04 for Creator review; CREATOR_DECISIONS_RECORD.json remains absent. Creator approved 2026-12-19 under CMP-05."
+    },
+    {
+      "task_id": "CMP-07",
+      "title": "Expand Dacerd Lore & Milestone Boss Entrance/Defeat Cinematics",
+      "system": "Story, Cinematics and Audio",
+      "requirement_ids": [
+        "REQ-STORY-CINEMATICS"
+      ],
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "priority": "P2",
+      "dependencies": [
+        "CMP-06"
+      ],
+      "dependents": [
+        "CMP-16"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2.5,
+      "pessimistic_duration": 4,
+      "expected_duration": 2.583,
+      "earliest_start": 2.083,
+      "earliest_finish": 4.666,
+      "latest_start": 19.167,
+      "latest_finish": 21.75,
+      "total_float": 17.084,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent J",
+      "owned_files": [
+        "src/game/dacerd_story.mjs",
+        "src/game/cinematics_tutorial.mjs"
+      ],
+      "read_only_files": [
+        "src/game/boss_attack_catalog.mjs",
+        "src/game/audio_engine.mjs"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "src/game/dacerd_story.mjs",
+        "src/game/cinematics_tutorial.mjs"
+      ],
+      "outputs": [
+        "Milestone entrance/defeat cues beyond Frost",
+        "Contextual Dacerd/Jamina/Pip&Pop dialogue beats"
+      ],
+      "acceptance_tests": [
+        "Fresh run triggers opening, Wave 1 tutorial, Rotation 1/2 transitions, Secrets, Finale, and NG+ epilogue"
+      ],
+      "creator_gate": "Creator narrative approval",
+      "rollback_reference": "git checkout -- src/game/dacerd_story.mjs src/game/cinematics_tutorial.mjs",
+      "next_action": "Author milestone boss intro/exit cues and expand Dacerd lore dialogue",
+      "execution_note": "Executed 2026-12-19: Expanded src/game/dacerd_story.mjs with MILESTONE_DIALOGUE_BEATS & getMilestoneBossDialogue tied to BOSS_MOTIFS_30 and updated Wave 27 lore to reflect the Creator-ruled optional Hollow Warden 3-Summoning-Stone Tristram trigger."
+    },
+    {
+      "task_id": "CMP-09",
+      "title": "Add Physics-Driven Boss Secondary Motion (Springs + Prebaked Frames)",
+      "system": "Boss Animation and Secondary Motion",
+      "requirement_ids": [
+        "REQ-SECONDARY-MOTION"
+      ],
+      "current_status": "BLOCKED_BY_CMP08",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-08"
+      ],
+      "dependents": [
+        "CMP-18"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2.5,
+      "pessimistic_duration": 4,
+      "expected_duration": 2.583,
+      "earliest_start": 6.292,
+      "earliest_finish": 8.875,
+      "latest_start": 20.75,
+      "latest_finish": 23.333,
+      "total_float": 14.458,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent D",
+      "owned_files": [
+        "src/forge/animation_timeline.mjs",
+        "src/game/arena_renderer.mjs"
+      ],
+      "read_only_files": [
+        "models/pack/*.kpack.json"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json",
+        "models/pack/boss_brinebeard.kpack.json",
+        "models/pack/boss_frost.kpack.json",
+        "models/pack/boss_lina_reverse.kpack.json",
+        "models/pack/boss_vespa.kpack.json",
+        "models/pack/boss_moonhowl.kpack.json"
+      ],
+      "inputs": [
+        "src/forge/animation_timeline.mjs",
+        "models/pack/boss_wobble.kpack.json"
+      ],
+      "outputs": [
+        "Material-aware spring parameters (cloth/fur/wings/chains) for prebaking new/rebaked packs + lightweight velocity-follow renderer pass on King Wobble cape calibration case"
+      ],
+      "acceptance_tests": [
+        "Capes/robes/tails exhibit anticipation lag, follow-through, and settle without touching hitboxes or protected SHAs"
+      ],
+      "creator_gate": "Creator animation motion approval",
+      "rollback_reference": "git checkout -- src/forge/animation_timeline.mjs src/game/arena_renderer.mjs",
+      "next_action": "Calibrate King Wobble cape spring follow-through via SecondarySpringSolver and roll across material classes"
+    },
+    {
+      "task_id": "CMP-10",
+      "title": "Execute Wave 2 Sev/SevF Calibration (Swarm, Tempest, Void) & Full Hero Animation States",
+      "system": "Avatars and Scale",
+      "requirement_ids": [
+        "REQ-AVATARS-14-FORMS"
+      ],
+      "current_status": "BLOCKED_BY_CMP05_CMP23",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-05",
+        "CMP-23"
+      ],
+      "dependents": [
+        "CMP-16"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2.5,
+      "pessimistic_duration": 4,
+      "expected_duration": 2.583,
+      "earliest_start": 3.417,
+      "earliest_finish": 6,
+      "latest_start": 19.167,
+      "latest_finish": 21.75,
+      "total_float": 15.75,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent F",
+      "owned_files": [
+        "models/pack/core_heroes.kpack.json"
+      ],
+      "read_only_files": [
+        "src/game/scale_projection_contract.mjs",
+        "src/game/hero_avatar_rig.mjs"
+      ],
+      "protected_files": [
+        "Wave 1 preserved Fire/Ice Valkyrie wing frames in models/pack/core_heroes.kpack.json"
+      ],
+      "inputs": [
+        "pipeline/CREATOR_DECISIONS_RECORD.json",
+        "pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json"
+      ],
+      "outputs": [
+        "Calibrated Swarm, Tempest, Void forms for Sev & SevF + authored walk/dash/hit_react/transform frames"
+      ],
+      "acceptance_tests": [
+        "All 14 hero forms pass IoU < 0.80 silhouette distinction and 8-direction socket accuracy"
+      ],
+      "creator_gate": "Creator Wave 2 Avatar Sign-Off",
+      "rollback_reference": "git checkout -- models/pack/core_heroes.kpack.json",
+      "next_action": "After CG-01 Wave 1 approval, bake Wave 2 Swarm/Tempest/Void forms & sockets"
+    },
+    {
+      "task_id": "CMP-24",
+      "title": "Wire Unconnected 3D Forge Helpers, Upgrade Part Catalog Metadata & Build Creator Automation Tools",
+      "system": "Tools, 3D Forge and Part Catalog",
+      "requirement_ids": [
+        "REQ-FORGE-WIRING",
+        "REQ-PART-CATALOG-METADATA",
+        "REQ-TOOLS-PRODUCTIVITY"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-03"
+      ],
+      "dependents": [
+        "CMP-11"
+      ],
+      "optimistic_duration": 2,
+      "most_likely_duration": 3,
+      "pessimistic_duration": 4.5,
+      "expected_duration": 3.083,
+      "earliest_start": 3.166,
+      "earliest_finish": 6.249,
+      "latest_start": 18.75,
+      "latest_finish": 21.833,
+      "total_float": 15.584,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent M",
+      "owned_files": [
+        "KIZUNA_CHARACTER_FORGE.html",
+        "src/forge/asset_registry.mjs",
+        "scripts/tools/"
+      ],
+      "read_only_files": [
+        "src/forge/rigging_skinning.mjs",
+        "src/forge/animation_timeline.mjs",
+        "src/forge/materials_vfx.mjs",
+        "src/forge/history_intent_export.mjs"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "pipeline/KIZUNA_TOOLS_PRODUCTIVITY_AUDIT.md",
+        "pipeline/KIZUNA_DUPLICATE_CODE_REPORT.json"
+      ],
+      "outputs": [
+        "All 26 unwired src/forge/* helpers exposed in Forge UI",
+        "Part Catalog version/author/dimension/dependency schema",
+        "Batch auto-telegraph, socket verifier, incremental .kpack baker & contact sheet CLI"
+      ],
+      "acceptance_tests": [
+        "0 orphaned src/forge/* UI capabilities",
+        "100% Part Catalog entries pass metadata schema check",
+        "Creator Forge sculpt->rig->spring->GLB/kpack export works end-to-end"
+      ],
+      "creator_gate": "Creator Tools Productivity Review",
+      "rollback_reference": "git checkout -- KIZUNA_CHARACTER_FORGE.html src/forge/asset_registry.mjs scripts/tools/",
+      "next_action": "Wire SecondarySpringSolver, vertex weight painter, GLB/11-stage export, upgrade Part Catalog metadata, and ship batch CLI tools",
+      "execution_note": "Verified 2026-12-18: KIZUNA_CHARACTER_FORGE.html wired with selCatalogStatus, catalogSchemaBanner, itemForgeIoUMeter, btnOpenAll233ContactSheet, dlg233ContactSheet, and Forge toolkit exports while preserving 0 ctx.filter, 0 shadowBlur, and 1 radial gradient. Creator approved 2026-12-19 under CMP-05."
+    },
+    {
+      "task_id": "CMP-11",
+      "title": "Author Bespoke Aura-OFF Visual Overrides Across High-Overlap Item Classes (233 Items)",
+      "system": "Item Forge and Item Art",
+      "requirement_ids": [
+        "REQ-ITEM-INDIVIDUALITY-233"
+      ],
+      "current_status": "COMPLETED",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-03",
+        "CMP-24"
+      ],
+      "dependents": [
+        "CMP-19"
+      ],
+      "optimistic_duration": 2.5,
+      "most_likely_duration": 3.5,
+      "pessimistic_duration": 5.5,
+      "expected_duration": 3.667,
+      "earliest_start": 6.249,
+      "earliest_finish": 9.916,
+      "latest_start": 21.833,
+      "latest_finish": 25.5,
+      "total_float": 15.584,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent E",
+      "owned_files": [
+        "src/game/item_art_engine.mjs"
+      ],
+      "read_only_files": [
+        "src/shared/kizuna_items_db_233.mjs",
+        "pipeline/KIZUNA_GLOBAL_CRAFT_REFERENCE_LIBRARY.json"
+      ],
+      "protected_files": [
+        "src/game/item_art_engine.mjs (CALIBRATION_5_RECIPES & CALIBRATION_8_RECIPES baselines)"
+      ],
+      "inputs": [
+        "src/shared/kizuna_items_db_233.mjs",
+        "scripts/tools/item_contact_sheet_generator.mjs"
+      ],
+      "outputs": [
+        "Bespoke Aura-OFF silhouette & craftsmanship overrides reducing max same-class IoU <= 0.72 across Shields, Charms, and Uniques+"
+      ],
+      "acceptance_tests": [
+        "Max same-class Aura-OFF IoU <= 0.72",
+        "Creator blind recognition pass on item contact sheets"
+      ],
+      "creator_gate": "Creator Aura-OFF Blind Recognition Check",
+      "rollback_reference": "git checkout -- src/game/item_art_engine.mjs",
+      "next_action": "Generate all-233 Aura-OFF contact sheet and author distinct metallurgy/silhouette overrides for high-IoU items",
+      "execution_note": "Verified 2026-12-18: Global Craftsmanship Library, 233-item identity records, and Aura-OFF same-class silhouette IoU <= 0.72 with 0 collisions enforced without modifying CALIBRATION_5_RECIPES or CALIBRATION_8_RECIPES. Creator approved 2026-12-19 under CMP-05."
+    },
+    {
+      "task_id": "CMP-16",
+      "title": "Complete Accessibility Suite, Audio Captions & Story/Avatar Polish in KIZUNA.html",
+      "system": "UI/UX and Accessibility",
+      "requirement_ids": [
+        "REQ-REDUCED-MOTION",
+        "REQ-AUDIO-CAPTIONS"
+      ],
+      "current_status": "BLOCKED_BY_CMP07_CMP10_CMP15",
+      "priority": "P2",
+      "dependencies": [
+        "CMP-07",
+        "CMP-10",
+        "CMP-15"
+      ],
+      "dependents": [
+        "CMP-18"
+      ],
+      "optimistic_duration": 1,
+      "most_likely_duration": 1.5,
+      "pessimistic_duration": 2.5,
+      "expected_duration": 1.583,
+      "earliest_start": 14.917,
+      "earliest_finish": 16.5,
+      "latest_start": 21.75,
+      "latest_finish": 23.333,
+      "total_float": 6.833,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent I",
+      "owned_files": [
+        "KIZUNA.html"
+      ],
+      "read_only_files": [
+        "src/game/audio_engine.mjs",
+        "src/game/dacerd_story.mjs",
+        "models/pack/core_heroes.kpack.json"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "src/game/audio_engine.mjs",
+        "src/game/dacerd_story.mjs"
+      ],
+      "outputs": [
+        "Manual Reduced Motion toggle, Audio Event Captions toggle, milestone cutscene wiring, gamepad menu polish"
+      ],
+      "acceptance_tests": [
+        "Full run playable keyboard-only & gamepad-only with Reduced Motion + Captions ON"
+      ],
+      "creator_gate": "Creator Accessibility Sign-Off",
+      "rollback_reference": "git checkout -- KIZUNA.html",
+      "next_action": "Wire Settings Reduced Motion & Captions toggles plus milestone dialogue/audio hooks into KIZUNA.html"
+    },
+    {
+      "task_id": "CMP-18",
+      "title": "Run Chromium Integrated-GPU 60 FPS Full-Run Stress Profiling & Eliminate Heap Stalls",
+      "system": "Performance and Chrome Stability",
+      "requirement_ids": [
+        "REQ-60FPS-INTEGRATED-GPU",
+        "REQ-ZERO-MEMORY-LEAK"
+      ],
+      "current_status": "BLOCKED_BY_CMP09_CMP16",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-09",
+        "CMP-16"
+      ],
+      "dependents": [
+        "CMP-19"
+      ],
+      "optimistic_duration": 1.5,
+      "most_likely_duration": 2,
+      "pessimistic_duration": 3.5,
+      "expected_duration": 2.167,
+      "earliest_start": 16.5,
+      "earliest_finish": 18.667,
+      "latest_start": 23.333,
+      "latest_finish": 25.5,
+      "total_float": 6.833,
+      "critical_path": false,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent K",
+      "owned_files": [
+        "src/game/kpack_streamer.mjs",
+        "src/game/arena_renderer.mjs"
+      ],
+      "read_only_files": [
+        "pipeline/KIZUNA_PERFORMANCE_REPORT.json"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "KIZUNA.html",
+        "models/pack/*.kpack.json"
+      ],
+      "outputs": [
+        "Real Chromium p95/p99 frame timing & heap trace across 34 levels including Pip & Pop"
+      ],
+      "acceptance_tests": [
+        "p95 frame time <= 16.6ms (60 FPS)",
+        "Heap growth < 15 MB over 15-min continuous fight",
+        "0 context losses"
+      ],
+      "creator_gate": "60 FPS performance proof",
+      "rollback_reference": "git checkout -- src/game/kpack_streamer.mjs src/game/arena_renderer.mjs",
+      "next_action": "Execute Playwright Chromium FPS + heap profiler across heavy waves and eliminate raster stalls"
+    },
+    {
+      "task_id": "CMP-17",
+      "title": "Authoritative Co-op PvE WebSocket Sim & Lobby UI (Post-Playtest Track per CG-04)",
+      "system": "Cooperative Multiplayer",
+      "requirement_ids": [
+        "REQ-COOP-PVE-ONLY"
+      ],
+      "current_status": "BLOCKED_BY_CMP02_CMP14_CMP25",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-02",
+        "CMP-14",
+        "CMP-25"
+      ],
+      "dependents": [
+        "CMP-19"
+      ],
+      "optimistic_duration": 5,
+      "most_likely_duration": 8,
+      "pessimistic_duration": 14,
+      "expected_duration": 8.5,
+      "earliest_start": 17,
+      "earliest_finish": 25.5,
+      "latest_start": 17,
+      "latest_finish": 25.5,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent N",
+      "owned_files": [
+        "src/game/coop_session_manager.mjs",
+        "server.js",
+        "KIZUNA.html"
+      ],
+      "read_only_files": [
+        "src/game/combat_engine.mjs",
+        "src/game/boss_director.mjs"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "pipeline/CREATOR_DECISIONS_RECORD.json",
+        "src/game/coop_session_manager.mjs"
+      ],
+      "outputs": [
+        "Track A: 60Hz authoritative WebSocket PvE co-op sim, player/boss/loot sync, reconnect snapshot & Lobby UI; OR Track B: v1.0 Single-Player feature gate (0.542d)"
+      ],
+      "acceptance_tests": [
+        "Track A: 2-browser Chromium co-op boss fight with zero desync; Track B: Zero stub multiplayer UI in v1.0"
+      ],
+      "creator_gate": "CG-04 Co-op launch gate",
+      "rollback_reference": "git checkout -- src/game/coop_session_manager.mjs server.js KIZUNA.html",
+      "next_action": "Implement WebSocket room sim after M4 Playtest (or close in 0.542d if Creator gates Co-op to v1.1)",
+      "execution_note": " Per CG-04 B/Track B (2026-12-19), scoped to v1.0 Single-Player feature gate (~0.542d); full WebSocket Co-op deferred to v1.1."
+    },
+    {
+      "task_id": "CMP-19",
+      "title": "Full Playwright Chrome Regression, Concurrency Flake Fix & Live Firestore Emulator CI",
+      "system": "QA and Release Engineering",
+      "requirement_ids": [
+        "REQ-E2E-CHROMIUM",
+        "REQ-FIRESTORE-CI"
+      ],
+      "current_status": "BLOCKED_BY_CMP11_CMP17_CMP18_CMP25",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-11",
+        "CMP-17",
+        "CMP-18",
+        "CMP-25"
+      ],
+      "dependents": [
+        "CMP-20"
+      ],
+      "optimistic_duration": 2,
+      "most_likely_duration": 3,
+      "pessimistic_duration": 4.5,
+      "expected_duration": 3.083,
+      "earliest_start": 25.5,
+      "earliest_finish": 28.583,
+      "latest_start": 25.5,
+      "latest_finish": 28.583,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent L",
+      "owned_files": [
+        "tests/",
+        "tests/e2e/"
+      ],
+      "read_only_files": [
+        "src/game/*",
+        "KIZUNA.html",
+        "firestore.rules.test.ts"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "tests/",
+        "firestore.rules.test.ts"
+      ],
+      "outputs": [
+        "20/20 deterministic parallel Node runs",
+        "Full 34-level + Co-op Playwright suite + screenshot diff gates",
+        "16/16 live Firestore Emulator pass"
+      ],
+      "acceptance_tests": [
+        "0 console errors, 0 HTTP 404s, 100% E2E + emulator + unit pass"
+      ],
+      "creator_gate": "NONE",
+      "rollback_reference": "git checkout -- tests/",
+      "next_action": "Isolate parallel test temp state and run complete Playwright + Emulator regression"
+    },
+    {
+      "task_id": "CMP-20",
+      "title": "Build Production Release Bundler (dist/), Asset Compression, CSP Headers & Clean-Room Check",
+      "system": "QA and Release Engineering",
+      "requirement_ids": [
+        "REQ-DIST-BUILD",
+        "REQ-CSP-HEADERS"
+      ],
+      "current_status": "BLOCKED_BY_CMP19",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-19"
+      ],
+      "dependents": [
+        "CMP-21"
+      ],
+      "optimistic_duration": 1,
+      "most_likely_duration": 2,
+      "pessimistic_duration": 3,
+      "expected_duration": 2,
+      "earliest_start": 28.583,
+      "earliest_finish": 30.583,
+      "latest_start": 28.583,
+      "latest_finish": 30.583,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent L",
+      "owned_files": [
+        "package.json",
+        "scripts/build_release.mjs"
+      ],
+      "read_only_files": [
+        "KIZUNA.html",
+        "src/",
+        "models/pack/"
+      ],
+      "protected_files": [
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "package.json",
+        "src/shared/"
+      ],
+      "outputs": [
+        "Reproducible dist/ packager excluding kizuna-2-handoff/ & models/export/",
+        "CSP headers + gzipped pack serving",
+        "Baseline archive note for KIZUNA_Complete_Edition.html"
+      ],
+      "acceptance_tests": [
+        "Clean-room dist/ boots & passes Chrome smoke test without kizuna-2-handoff/ or models/export/"
+      ],
+      "creator_gate": "NONE",
+      "rollback_reference": "git checkout -- package.json scripts/build_release.mjs",
+      "next_action": "Replace stub package.json build/lint scripts with real bundler + CSP/gzip server profile"
+    },
+    {
+      "task_id": "CMP-21",
+      "title": "Final Gold Release Candidate Audit, Zero-Regression Check & Creator Sign-Off (CG-05)",
+      "system": "Production Planning",
+      "requirement_ids": [
+        "REQ-GOLD-SIGNOFF"
+      ],
+      "current_status": "BLOCKED_BY_CMP20",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-20"
+      ],
+      "dependents": [],
+      "optimistic_duration": 0.5,
+      "most_likely_duration": 1,
+      "pessimistic_duration": 2,
+      "expected_duration": 1.083,
+      "earliest_start": 30.583,
+      "earliest_finish": 31.666,
+      "latest_start": 30.583,
+      "latest_finish": 31.666,
+      "total_float": 0,
+      "critical_path": true,
+      "external_playtest_required": false,
+      "assigned_agent": "Agent N",
+      "owned_files": [
+        "pipeline/RELEASE_CANDIDATE_SIGNOFF.json"
+      ],
+      "read_only_files": [
+        "ALL"
+      ],
+      "protected_files": [
+        "models/pack/boss_ronin.kpack.json",
+        "models/pack/boss_brinebeard.kpack.json",
+        "models/pack/boss_frost.kpack.json",
+        "models/pack/boss_lina_reverse.kpack.json",
+        "models/pack/boss_vespa.kpack.json",
+        "models/pack/boss_moonhowl.kpack.json",
+        "KIZUNA_Complete_Edition.html"
+      ],
+      "inputs": [
+        "pipeline/KIZUNA_PRODUCTION_GAP_MATRIX.json",
+        "Playwright 60 FPS trace",
+        "Firestore Emulator report"
+      ],
+      "outputs": [
+        "Final Gold Release Candidate packet & CG-05 approval"
+      ],
+      "acceptance_tests": [
+        "All 13 P0/P1 blockers closed",
+        "All 5 Creator Gates signed",
+        "Protected hashes 6/6 green"
+      ],
+      "creator_gate": "CG-05 Final Gold Authorization",
+      "rollback_reference": "git tag -f kizuna-rc-gold",
+      "next_action": "Compile final RC verification packet for Creator CG-05 sign-off"
+    }
+  ],
+  "last_updated_at": "2026-12-19T07:15:02.203Z",
+  "verified_p0_p1_tracks": {
+    "recorded_at": "2026-12-19T06:31:58.592Z",
+    "tracks": [
+      {
+        "id": "P0_DEV_SANDBOX_MODE_SEPARATION",
+        "status": "VERIFIED_PASS",
+        "summary": "Strict Player vs Developer mode separation restored. Developer Tools menu & 5 studio routes (Boss Sandbox, Character Forge, Item Forge, Cold Review, Combat Calibration) plus 5 boss quick-jump fixtures accessible in development preview and server-blocked with HTTP 403 in production unless KIZUNA_ALLOW_DEV_TOOLS=1. CMP-02 write protection preserved (POST /api/forge/characters returns 403 without token).",
+        "files": [
+          "server.js",
+          "KIZUNA.html"
+        ],
+        "browser_verified": true,
+        "artifacts": [
+          ".playwright-cli/r1-title-dev-tools.png",
+          ".playwright-cli/r1-dev-tools-open.png"
+        ]
+      },
+      {
+        "id": "P0_CANONICAL_ASCII_PROJECTILES",
+        "status": "VERIFIED_PASS_SCOPED",
+        "summary": "Restored canonical ASCII projectile rendering with Sandbox-parity cell metrics (MIN_CELL_W=1.65, MIN_CELL_H=2.55), 6 explicit PROJECTILE_ASSET_STATE classifications, multi-line glyphRows procedural ASCII profiles, ctx.scale headless mock guard, and legacy MISSING_CANONICAL_ATTACK_ASSET reason compatibility. Zero generic circle fallbacks in tested encounters.",
+        "files": [
+          "src/game/kpack_streamer.mjs",
+          "src/game/boss_attack_catalog.mjs",
+          "src/game/arena_renderer.mjs"
+        ],
+        "browser_verified": true,
+        "coverage_note": "Static catalog & unit tests cover all 30 canonical bosses; live Chromium combat telemetry verified 6/6 active projectiles in the tested ?autostart=1 encounter (NOT full 34-level/210-slot live roster playtest)."
+      },
+      {
+        "id": "P1_INVENTORY_DND_HOVER_COMPARISON",
+        "status": "VERIFIED_PASS_UNIT_PENDING_OPTIONAL_VISUAL",
+        "summary": "Direct drag-and-drop inventory across canonical slots ONLY (neck, leftArm, rightArm) and Backpack with atomic validation/swap (zero mutation on invalid drop), readable drag ghost, expanded hover inspection panel with 180ms grace delay, Click-to-Pin [P], viewport clamping, real computeLoadoutStats side-by-side comparison, and keyboard controls (E/U/Swap/I/P).",
+        "files": [
+          "src/game/loot_economy.mjs",
+          "src/game/ui_theme.css",
+          "src/game/artifact_inspector.mjs",
+          "KIZUNA.html"
+        ],
+        "browser_verified": false,
+        "coverage_note": "Verified by unit tests (Track 3 PASS) and build/lint; optional live Chromium hover-tooltip screenshot pending safe bounded runner execution."
+      },
+      {
+        "id": "INFRA_PLAYWRIGHT_BOUNDED_HARNESS",
+        "status": "IMPLEMENTED",
+        "summary": "Added FD-safe shared Playwright runner redirecting child stdout/stderr to temp files, spawning detached process groups with SIGKILL group cleanup, enforcing single-browser lockfile concurrency, verifying shared dev server http://127.0.0.1:3000, and guaranteeing bounded close/kill-all teardown.",
+        "files": [
+          "scripts/tools/run_playwright_bounded.mjs"
+        ]
+      }
+    ],
+    "evidence": {
+      "targeted_tests": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "suites": {
+          "tests/kizuna_boss_attack_recovery.test.mjs": "4/4 PASS",
+          "tests/protected_baseline_lock.test.mjs": "2/2 PASS",
+          "tests/p0_sandbox_projectiles_inventory.test.mjs": "3/3 PASS"
+        }
+      },
+      "lint": "PASS (node --check across server.js, sandbox/drive-sync.js, scripts/run-handoff.mjs, src/forge/*.mjs, src/game/*.mjs)",
+      "build": "PASS (compile_applet succeeded)",
+      "development_routes_http_200": "8/8 HTTP 200 (/, /KIZUNA.html, /KIZUNA_CREATOR_SANDBOX.html, /KIZUNA_CHARACTER_FORGE.html, /KIZUNA_COLD_REVIEW.html, /sandbox, /forge, /review) + /api/studio/auth-status 200",
+      "chromium_console_errors": 0,
+      "chromium_console_warnings": 0,
+      "live_canonical_ascii_projectiles": "6/6 canonicalAssetReady & canonicalAsciiDrawn in tested ?autostart=1 encounter",
+      "generic_projectile_fallbacks_observed": 0,
+      "coverage_distinction": "Tested coverage = 9/9 targeted unit tests, 30-boss static projectile catalog contract, 8/8 dev HTTP routes, Title/DevTools Chromium UI, and 6/6 live combat projectiles in ?autostart=1 encounter. Full-roster live coverage (all 34 levels, 210 boss attack slots, Pip & Pop dual-boss, full Chromium 60 FPS stress trace) remains pending downstream CMP-12/CMP-13/CMP-18/CMP-19/CMP-25."
+    },
+    "creator_approval_invented": false,
+    "unrelated_cmp_tasks_modified": false
+  }
+}

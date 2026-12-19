@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-19T10:17:48.324Z",
+  "bossId": "librarian",
+  "displayName": "The Librarian",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07"
+  ],
+  "skippedAttacks": [],
+  "framesReworked": 896,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "4adb7bee51a87d9692547bd587f9e2f1c59e900c5e085ebc1397fadbdbdb89df",
+  "projectilesLocked": true,
+  "projectilesSha256": "8bb9f8a3e26917a25347b94dd5eab7e5d9d5c513b3a701935e7df4b6d3515cc0",
+  "worstBeforeLead": -27,
+  "worstAfterLead": 44,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "projectileSheetsCount": 6,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

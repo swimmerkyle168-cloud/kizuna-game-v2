@@ -111,7 +111,7 @@ test('2. test_melee_weapon_swept_collision', () => {
       bossId, attackId: atkId, originX: 400, originY: 320, aimAngle: 0, frameIdx: 8, totalFrames: 16, spec,
     });
     assert.equal(envActive.isActive, true);
-    assert.ok(envActive.collisionShapes.some((s) => s.kind === 'capsule' || s.kind === 'obb'));
+    assert.ok(envActive.collisionShapes.some((s) => s.kind === 'sector' || s.kind === 'capsule' || s.kind === 'obb'));
     // Weapon head and tip during peak swing must be inside the swept collision envelope
     const tipInside = envActive.collisionShapes.some((s) =>
       isPointInsideSpatialShape(envActive.weaponTip.x, envActive.weaponTip.y, s)

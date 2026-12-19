@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-19T10:17:51.063Z",
+  "bossId": "indie",
+  "displayName": "Indie",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A07"
+  ],
+  "skippedAttacks": [
+    "A06"
+  ],
+  "framesReworked": 640,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "efb40540917c15e6decca18f8f9d4d885cef3420d0615ca07d9390948c26f58a",
+  "projectilesLocked": true,
+  "projectilesSha256": "5d7ea08a19bdf675f9dd382fe2da685d50cba2927dcf708a5b9ce7d9c7a004cd",
+  "worstBeforeLead": -4,
+  "worstAfterLead": 24,
+  "commitChecksPassed": 12,
+  "commitChecksTotal": 12,
+  "projectileSheetsCount": 9,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

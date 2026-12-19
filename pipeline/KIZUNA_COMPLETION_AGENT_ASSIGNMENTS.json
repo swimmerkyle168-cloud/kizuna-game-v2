@@ -1,0 +1,120 @@
+{
+  "schema_version": "2.0.0-kizuna-completion-agent-assignments",
+  "generated_at": "2026-12-18T07:15:00.000Z",
+  "audit_mode": "READ_ONLY_SENIOR_STUDIO_REVIEW",
+  "role_alignment": "SECTION_32_A_THROUGH_N",
+  "agents": [
+    {
+      "agent": "Agent A",
+      "workstream": "Technical architecture (plus server/cloud security)",
+      "assigned_tasks": ["CMP-02", "CMP-03"],
+      "owned_files": ["server.js (CMP-02 window)", "src/game/cloud_save.mjs", "firestore.rules", "firestore.rules.test.ts", "src/shared/", "src/game/loot_economy.mjs", "src/game/item_art_engine.mjs (handoff import decoupling only)", "src/forge/asset_registry.mjs (handoff import decoupling)", "src/forge/rigging_skinning.mjs", "src/forge/materials_vfx.mjs", "src/forge/history_intent_export.mjs", "index.html"],
+      "read_only_files": ["kizuna-2-handoff/scripts/lib/", "src/game/save_codex.mjs", "firebase-blueprint.json"],
+      "protected_files": ["kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs", "KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent B",
+      "workstream": "Universal combat engine",
+      "assigned_tasks": ["CMP-12", "CMP-13"],
+      "owned_files": ["src/game/attack_spatial_contract.mjs", "src/game/combat_engine.mjs", "src/game/boss_director.mjs (CMP-13 window)"],
+      "read_only_files": ["src/game/scale_projection_contract.mjs", "pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json", "pipeline/approved_boss_baselines.json"],
+      "protected_files": ["models/pack/boss_ronin.kpack.json", "models/pack/boss_brinebeard.kpack.json", "models/pack/boss_frost.kpack.json", "models/pack/boss_lina_reverse.kpack.json", "models/pack/boss_vespa.kpack.json", "models/pack/boss_moonhowl.kpack.json"]
+    },
+    {
+      "agent": "Agent C",
+      "workstream": "Player/boss scale and 2.5D projection",
+      "assigned_tasks": ["CMP-23"],
+      "owned_files": ["src/game/scale_projection_contract.mjs", "src/game/hero_avatar_rig.mjs", "pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json"],
+      "read_only_files": ["src/game/attack_spatial_contract.mjs", "src/game/arena_renderer.mjs", "models/pack/*.kpack.json"],
+      "protected_files": ["models/pack/boss_ronin.kpack.json", "models/pack/boss_frost.kpack.json"]
+    },
+    {
+      "agent": "Agent D",
+      "workstream": "Boss animation and secondary motion",
+      "assigned_tasks": ["CMP-08", "CMP-09"],
+      "owned_files": ["models/pack/core_secrets.kpack.json", "models/pack/boss_gatekeeper.kpack.json", "models/pack/boss_storm.kpack.json", "models/pack/core_insects.kpack.json", "models/pack/pack_manifest.json", "src/game/boss_attack_catalog.mjs", "src/forge/animation_timeline.mjs", "src/game/arena_renderer.mjs (CMP-09 window)"],
+      "read_only_files": ["pipeline/approved_boss_baselines.json", "pipeline/KIZUNA_SECRET_LEVEL_TRACE.json"],
+      "protected_files": ["models/pack/boss_ronin.kpack.json", "models/pack/boss_brinebeard.kpack.json", "models/pack/boss_frost.kpack.json", "models/pack/boss_lina_reverse.kpack.json", "models/pack/boss_vespa.kpack.json", "models/pack/boss_moonhowl.kpack.json"]
+    },
+    {
+      "agent": "Agent E",
+      "workstream": "Item Forge and item individuality",
+      "assigned_tasks": ["CMP-11"],
+      "owned_files": ["src/game/item_art_engine.mjs (after CMP-03)"],
+      "read_only_files": ["src/shared/kizuna_items_db_233.mjs", "pipeline/KIZUNA_GLOBAL_CRAFT_REFERENCE_LIBRARY.json", "scripts/tools/item_contact_sheet_generator.mjs"],
+      "protected_files": ["CALIBRATION_5_RECIPES and CALIBRATION_8_RECIPES baselines"]
+    },
+    {
+      "agent": "Agent F",
+      "workstream": "3D Forge, Sev/SevF Wave 2 avatars and part catalog",
+      "assigned_tasks": ["CMP-10"],
+      "owned_files": ["models/pack/core_heroes.kpack.json"],
+      "read_only_files": ["src/game/scale_projection_contract.mjs", "pipeline/CREATOR_DECISIONS_RECORD.json"],
+      "protected_files": ["Preserved Fire & Ice Valkyrie wing frames in models/pack/core_heroes.kpack.json"]
+    },
+    {
+      "agent": "Agent G",
+      "workstream": "Boss Sandbox and asset pipeline",
+      "assigned_tasks": ["CMP-04", "CMP-22"],
+      "owned_files": ["KIZUNA_COLD_REVIEW.html", "KIZUNA_CREATOR_SANDBOX.html", "src/forge/sandbox_calibration_overlay.mjs"],
+      "read_only_files": ["src/game/attack_spatial_contract.mjs", "src/game/combat_engine.mjs", "src/game/hero_avatar_rig.mjs"],
+      "protected_files": ["KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent H",
+      "workstream": "Progression, NG, secrets, and stash",
+      "assigned_tasks": ["CMP-14"],
+      "owned_files": ["src/game/contracts.mjs", "src/game/boss_director.mjs (CMP-14 window after CMP-13)", "src/game/save_codex.mjs"],
+      "read_only_files": ["pipeline/KIZUNA_LEVEL_PROGRESSION_TRACE.json", "pipeline/KIZUNA_SECRET_LEVEL_TRACE.json"],
+      "protected_files": ["KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent I",
+      "workstream": "UI/UX, onboarding and accessibility",
+      "assigned_tasks": ["CMP-15", "CMP-16"],
+      "owned_files": ["KIZUNA.html (CMP-15 & CMP-16 windows)", "src/game/ui_theme.css"],
+      "read_only_files": ["src/game/save_codex.mjs", "src/game/cinematics_tutorial.mjs", "src/game/audio_engine.mjs"],
+      "protected_files": ["KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent J",
+      "workstream": "Story, cinematics, and audio",
+      "assigned_tasks": ["CMP-06", "CMP-07"],
+      "owned_files": ["src/game/audio_engine.mjs", "src/game/dacerd_story.mjs", "src/game/cinematics_tutorial.mjs"],
+      "read_only_files": ["src/game/boss_director.mjs", "src/game/boss_attack_catalog.mjs"],
+      "protected_files": ["KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent K",
+      "workstream": "Performance and Chrome stability",
+      "assigned_tasks": ["CMP-18"],
+      "owned_files": ["src/game/kpack_streamer.mjs", "src/game/arena_renderer.mjs (CMP-18 window after CMP-09)"],
+      "read_only_files": ["pipeline/KIZUNA_PERFORMANCE_REPORT.json", "KIZUNA.html"],
+      "protected_files": ["KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent L",
+      "workstream": "QA and release engineering",
+      "assigned_tasks": ["CMP-25", "CMP-19", "CMP-20"],
+      "owned_files": ["tests/", "tests/e2e/", "pipeline/EXTERNAL_PLAYTEST_SIGNOFF.json", "package.json", "scripts/build_release.mjs"],
+      "read_only_files": ["src/", "KIZUNA.html", "firestore.rules.test.ts"],
+      "protected_files": ["KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent M",
+      "workstream": "Tools productivity and 3D Forge UI wiring",
+      "assigned_tasks": ["CMP-24"],
+      "owned_files": ["KIZUNA_CHARACTER_FORGE.html", "src/forge/asset_registry.mjs (after CMP-03)", "scripts/tools/"],
+      "read_only_files": ["src/forge/rigging_skinning.mjs", "src/forge/animation_timeline.mjs", "src/forge/materials_vfx.mjs", "src/forge/history_intent_export.mjs"],
+      "protected_files": ["KIZUNA_Complete_Edition.html"]
+    },
+    {
+      "agent": "Agent N",
+      "workstream": "Production planning, integration & post-playtest co-op gate",
+      "assigned_tasks": ["CMP-01", "CMP-05", "CMP-17", "CMP-21"],
+      "owned_files": ["pipeline/KIZUNA_MASTER_WORK_LEDGER.json", "pipeline/CREATOR_DECISIONS_RECORD.json", "pipeline/RELEASE_CANDIDATE_SIGNOFF.json", "src/game/coop_session_manager.mjs", "server.js (CMP-17 window after CMP-02)", "KIZUNA.html (CMP-17 lobby window after CMP-16)"],
+      "read_only_files": ["ALL"],
+      "protected_files": ["models/pack/boss_ronin.kpack.json", "models/pack/boss_brinebeard.kpack.json", "models/pack/boss_frost.kpack.json", "models/pack/boss_lina_reverse.kpack.json", "models/pack/boss_vespa.kpack.json", "models/pack/boss_moonhowl.kpack.json", "KIZUNA_Complete_Edition.html"]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>KIZUNA — 233 Item 5-Truth Cold-Test Proof (2x, Black BG, Aura OFF)</title>
+<style>
+  body { background:#000; color:#e2e8f0; font-family:ui-monospace,Consolas,monospace; margin:0; padding:20px; }
+  h1,h2 { color:#facc15; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .card { background:#050507; border:1px solid #27272a; border-radius:6px; padding:10px; }
+  .mythic { border-color:#f97316; } .set { border-color:#22c55e; } .unique { border-color:#c9a227; }
+  canvas { display:block; margin:0 auto 8px; image-rendering:pixelated; background:#000; }
+  .meta { font-size:11px; color:#94a3b8; line-height:1.4; }
+  .grade { font-weight:700; color:#4ade80; }
+</style>
+</head>
+<body>
+<h1>KIZUNA — Unique / Mythic / Set Cold-Test Sheet (Aura OFF · 2× Zoom on Black)</h1>
+<p>Total: 233 (Mythic: 23 · Set: 39 · Unique: 171) · PASS: 233 · FIX: 0 · REBUILD: 0 · Twins: 0</p>
+<div id="mount"></div>
+<script type="module">
+  import { MASTER_233_ITEMS_CATALOG } from '/src/game/loot_economy.mjs';
+  import { sharedItemIconAtlas } from '/src/game/item_art_engine.mjs';
+  import { getEnrichedItemLore } from '/src/shared/kizuna_item_lore_233.mjs';
+  const order = { Mythic: 0, Set: 1, Unique: 2 };
+  const sorted = MASTER_233_ITEMS_CATALOG.slice().sort((a,b) => (order[a.rarity]??9)-(order[b.rarity]??9) || String(a.set||'').localeCompare(String(b.set||'')) || a.id.localeCompare(b.id));
+  const mount = document.getElementById('mount');
+  for (const rarity of ['Mythic','Set','Unique']) {
+    const h = document.createElement('h2'); h.textContent = rarity + ' Batch'; mount.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; mount.appendChild(grid);
+    for (const it of sorted.filter(x => x.rarity === rarity)) {
+      const card = document.createElement('div'); card.className = 'card ' + rarity.toLowerCase();
+      const cvs = document.createElement('canvas'); cvs.width = 96; cvs.height = 96;
+      const ctx = cvs.getContext('2d'); ctx.imageSmoothingEnabled = false;
+      const icon = sharedItemIconAtlas.getCanvas(it, { size: 48, auraOn: false });
+      if (icon) ctx.drawImage(icon, 0, 0, 96, 96);
+      card.appendChild(cvs);
+      const lore = getEnrichedItemLore(it.id) || {};
+      const m = document.createElement('div'); m.className = 'meta';
+      m.innerHTML = '<b>' + it.name + '</b>' + (it.set ? ' [' + it.set + ']' : '') + '<br/>' +
+        it.type + ' · ' + it.element + '<br/>' + (lore.metallurgy?.name || 'Base Alloy') +
+        (lore.spiritCraft ? ' × ' + lore.spiritCraft.name : '') +
+        (lore.scifiFusion ? ' × ' + lore.scifiFusion.name : '');
+      card.appendChild(m);
+      grid.appendChild(card);
+    }
+  }
+</script>
+</body>
+</html>

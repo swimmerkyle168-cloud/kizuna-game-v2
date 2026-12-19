@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0.0-kizuna-frost-projectile-family1-checkpoint",
+  "generated_at": "2026-12-07T00:40:40.244Z",
+  "authority_ownership_guard": {
+    "assigned_owner": "Frost (id: frost, Canonical Boss #2)",
+    "crystal_warden_reassignment_prevented": true,
+    "note": "Detailed full-color Ice Maiden sprite remains strictly owned by Frost per models/source/frost/frost_authority_record.json; used as projectile detail benchmark without returning ownership to Crystal Warden."
+  },
+  "attack_authority": {
+    "attack_id": "frost_attack_1_crystalline_frost_bolt",
+    "attack_name": "Straight Crystalline Frost Bolt Lance",
+    "classification": "SINGLE_LINEAR_PROJECTILE (Family 1 of 4)",
+    "source_authority_records": [
+      "models/source/frost/frost_authority_record.json",
+      "KIZUNA_Complete_Edition.html (read-only live reference: id=\"frost\", \"Crown-Shard Ice Lances ... that apply SLOW\")",
+      "Creator Projectile Calibration Directive: \"2-second hand/staff formation -> straight frost bolt -> slowing contact -> crystalline frost burst -> short-lived rime residue\""
+    ],
+    "verbatim_mechanical_description": "2-second hand/staff formation -> straight frost bolt -> slowing contact -> crystalline frost burst -> short-lived rime residue (Live record: \"Ice Queen raises her crystalline crown-halo to channel huge cryo energy before unleashing telegraphed blizzards and glacial lances that apply SLOW.\")",
+    "source_body_pose": "Frost 3D Rig Staff-Casting Chain (INTENT -> FORMATION -> LOAD_PEAK -> AIM_LOCK -> RELEASE -> RECOIL -> RECOVERY)",
+    "source_socket": "STAFF_TIP (tall blue/gold crystal staff apex)",
+    "projectile_families_queue": [
+      {
+        "family": 1,
+        "type": "Single linear projectile (Frost Bolt Lance)",
+        "status": "COMPLETE_AWAITING_REVIEW"
+      },
+      {
+        "family": 2,
+        "type": "Carrier that splits (Large frost orb bursting into shards)",
+        "status": "NEXT_AFTER_FAMILY_1_APPROVAL"
+      },
+      {
+        "family": 3,
+        "type": "Ground-emergent sequence (Sequential floor-spike attack)",
+        "status": "QUEUED"
+      },
+      {
+        "family": 4,
+        "type": "Summoned object with radial release (Central crystal -> 8 slow AoE shards)",
+        "status": "QUEUED"
+      }
+    ]
+  },
+  "model_and_conversion_proof": {
+    "source_3d_module": "models/source/frost/frost_bolt_projectile_3d.mjs",
+    "glb_path": "models/interchange/frost/frost_bolt_projectile.glb",
+    "glb_sha256": "597783dfacf03a414659fb0e1c928b9861a1af5d862f3eaae0899498c26b259b",
+    "glb_roundtrip_bbox_delta_m": 0,
+    "parts_count": 12,
+    "materials_count": 6,
+    "semantics_count": 8,
+    "glow_off_readable": true,
+    "travel_active_body_cells": 547,
+    "temporal_stability": {
+      "min_threshold_pct": 90,
+      "target_threshold_pct": 95,
+      "critical_threshold_pct": 97,
+      "min_unchanged_retention_pct": 99.53,
+      "avg_unchanged_retention_pct": 99.81,
+      "min_critical_core_retention_pct": 99.22,
+      "avg_moving_cells_per_frame": 84,
+      "pass": true
+    },
+    "id_buffer_purity": {
+      "unknown_color_pixels": 0,
+      "pass": true
+    },
+    "directions_8_proof": {
+      "directions": [
+        "E",
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE"
+      ],
+      "frames_per_dir": 4,
+      "total_frames": 32,
+      "clipped_frames": 0,
+      "min_margin_px": 33,
+      "pass": true
+    },
+    "release_socket_alignment": {
+      "release_frame": 7,
+      "release_socket": "STAFF_TIP",
+      "socket_3d_error_world_units": 0,
+      "projected_pre_snap_error_px": 0,
+      "snapped_socket_pixel": [
+        289,
+        80
+      ],
+      "snapped_projectile_origin": [
+        289,
+        80
+      ],
+      "same_snapped_integer_pixel": true,
+      "pass": true
+    }
+  },
+  "legacy_projectile_audit": {
+    "legacy_proj_frost": {
+      "dimensions": "32x32",
+      "bytes": 401,
+      "disposition": "REBUILD",
+      "reason": "Generic 32x32 flat/glow dot; fails multi-material construction, glow-off readability, and Frost character detail parity."
+    },
+    "legacy_proj_crystalwarden": {
+      "dimensions": "32x32",
+      "bytes": 301,
+      "disposition": "REBUILD",
+      "reason": "Generic 32x32 placeholder."
+    }
+  },
+  "kizuna_asset_class_audit": [
+    {
+      "asset_class": "Bosses (Frost — Canonical #2)",
+      "current_asset": "FROST_FULL_BODY_ASCII_GOLDEN_V1 + frost_ice_maiden_neutral.glb",
+      "material_coverage": "16/16 distinct materials",
+      "color_coverage": "Full concept hierarchy preserved (royal navy, ice cyan, crimson bow, gold staff, blonde hair, bare skin)",
+      "detail_level": "High-density pure micro-glyph (76x52 neutral / 108x60 attack)",
+      "consistency_status": "VERIFIED_BENCHMARK (Ownership locked to Frost; NOT returned to Crystal Warden)",
+      "recommended_disposition": "PRESERVE_AS_GOLDEN_FIXTURE"
+    },
+    {
+      "asset_class": "Bosses (Lina Reverse — Canonical Calibration #2)",
+      "current_asset": "LINA_REVERSE_COMPOSITE_GOLDEN_V1 + 27 semantic masks",
+      "material_coverage": "Semantic layer masks prepared (body/dress/sword vs rear/attached/front fire)",
+      "color_coverage": "Source dissection locked; 3D rebuild queued after Frost approval",
+      "detail_level": "128x74 composite golden dissected (100% neutral recomposition parity)",
+      "consistency_status": "DISSECTION_READY_AWAITING_FROST_APPROVAL",
+      "recommended_disposition": "MAJOR_REPAIR"
+    },
+    {
+      "asset_class": "Bosses (Remaining 17+ Roster Bosses)",
+      "current_asset": "Mixed dense ASCII & legacy black-pit/outline sprites",
+      "material_coverage": "Inconsistent (dark interior collapse on lower-tier roster bosses)",
+      "color_coverage": "Partial; missing garment/armour/fur internal value steps on weaker sprites",
+      "detail_level": "Mixed; below Frost golden floor",
+      "consistency_status": "SEQUENTIAL_CALIBRATION_REQUIRED",
+      "recommended_disposition": "REBUILD"
+    },
+    {
+      "asset_class": "Projectiles & Effects (Frost Family 1: Linear Frost Bolt)",
+      "current_asset": "Legacy proj_frost (32x32, 401B) -> Rebuilt as FROST_BOLT_CRYSTALLINE_LANCE",
+      "material_coverage": "6/6 sculpted crystalline materials (sapphire core, glacier ice, bevel, gold collar, permafrost, cryo vein)",
+      "color_coverage": "100% matched to Frost Ice Maiden palette hierarchy (readable Glow OFF!)",
+      "detail_level": "High-density pure micro-glyph (64x28 lance + formation/contact/impact/residue)",
+      "consistency_status": "PASS_FIRST_PROJECTILE_CHECKPOINT",
+      "recommended_disposition": "PASS_CURRENT_STANDARD"
+    },
+    {
+      "asset_class": "Projectiles & Effects (Frost Families 2–4 & Roster Projectiles)",
+      "current_asset": "Legacy 32x32 PNG orbs/wedges/diamonds (proj_pyre, proj_crystalwarden, etc.)",
+      "material_coverage": "Single-color flat/glow blobs — zero internal construction",
+      "color_coverage": "Neon glow only; unreadable with glow off",
+      "detail_level": "Generic 32x32 placeholder",
+      "consistency_status": "REJECTED_GENERIC_PLACEHOLDER (Queued sequentially after Family 1 approval)",
+      "recommended_disposition": "REBUILD"
+    },
+    {
+      "asset_class": "Player & NPCs (Sev + Sanctuary NPCs)",
+      "current_asset": "Legacy small ASCII/canvas placeholders in live HTML",
+      "material_coverage": "Minimal material separation",
+      "color_coverage": "Basic 2–3 hue silhouette",
+      "detail_level": "Below Frost micro-glyph standard",
+      "consistency_status": "QUEUED_FOR_VERTICAL_SLICE",
+      "recommended_disposition": "REBUILD"
+    },
+    {
+      "asset_class": "Mobs & Elites",
+      "current_asset": "Legacy procedural shape/short-grid mobs",
+      "material_coverage": "Missing family material grammar",
+      "color_coverage": "Flat tinting",
+      "detail_level": "Low density; lacks authored attack prep/release",
+      "consistency_status": "QUEUED_FOR_VERTICAL_SLICE (1 mob family + 1 elite first)",
+      "recommended_disposition": "REBUILD"
+    },
+    {
+      "asset_class": "Drop Skills / Items & Trait Skills",
+      "current_asset": "Text-box / flat icon placeholders",
+      "material_coverage": "None (UI text boxes instead of crafted micro-glyph icons)",
+      "color_coverage": "Flat rarity tint",
+      "detail_level": "Generic textbox placeholder",
+      "consistency_status": "QUEUED_FOR_VERTICAL_SLICE (1 Drop Skill + 3 Item/Trait types)",
+      "recommended_disposition": "REBUILD"
+    },
+    {
+      "asset_class": "Terrain & Props",
+      "current_asset": "Plain debug grid / flat floor rects",
+      "material_coverage": "No sculpted permafrost/flagstone/pillar grammar",
+      "color_coverage": "Single dark floor shade",
+      "detail_level": "Debug floor only (Frost 2.5D arena pillars proved pure-ASCII Y-sorted props)",
+      "consistency_status": "LOCAL_PROOF_STARTED_QUEUED_FOR_SLICE",
+      "recommended_disposition": "REBUILD"
+    },
+    {
+      "asset_class": "Menus, Tutorials, Intermissions, Portraits, Cinematics, Secrets & NG",
+      "current_asset": "Generic modern web modal / flat HUD text",
+      "material_coverage": "Not unified with Frost micro-glyph dark-fantasy aesthetic",
+      "color_coverage": "Inconsistent UI chrome",
+      "detail_level": "Requires cohesive KIZUNA visual language",
+      "consistency_status": "DEFERRED_TO_VERTICAL_SLICE_ORDER",
+      "recommended_disposition": "DEFERRED_CREATOR_AUTHORING"
+    }
+  ],
+  "vertical_slice_scope_plan": [
+    "Boot and title",
+    "One tutorial",
+    "Sev",
+    "One terrain family",
+    "One mob family",
+    "One elite",
+    "One manual Drop Skill",
+    "Three item/Trait Skill types",
+    "Frost encounter",
+    "Boss introduction",
+    "One short cinematic",
+    "Reward/intermission",
+    "One secret clue",
+    "One NG mutation",
+    "Ending"
+  ],
+  "proof_sheets": {
+    "sheet_1_construction_glow_off": "FROST_PROJECTILE_SHEET_1_CONSTRUCTION_AND_GLOW_OFF.png",
+    "sheet_2_lifecycle_chain": "FROST_PROJECTILE_SHEET_2_LIFECYCLE_CHAIN.png",
+    "sheet_3_audit_comparison": "FROST_PROJECTILE_SHEET_3_AUDIT_COMPARISON.png",
+    "sheet_4_8dir_travel": "FROST_PROJECTILE_SHEET_4_8DIR_TRAVEL.png",
+    "sheet_5_boss_release_proof": "FROST_PROJECTILE_SHEET_5_BOSS_RELEASE_PROOF.png"
+  },
+  "sandbox_url": "/FROST_PROJECTILE_SANDBOX.html",
+  "live_game_untouched": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "verified_untouched": true
+  }
+}

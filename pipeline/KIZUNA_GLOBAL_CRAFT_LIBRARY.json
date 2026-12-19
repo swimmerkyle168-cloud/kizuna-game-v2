@@ -1,0 +1,2957 @@
+{
+  "schemaVersion": "2.0.0-kizuna-global-craft-library",
+  "title": "KIZUNA Global Craftsmanship, Metallurgy, Material Science & Fantasy Design Library",
+  "direct_copy_prohibited": true,
+  "historical_vs_fictional_strict_separation": true,
+  "policy": "Historical metallurgy and documented workshop craft are strictly separated from fictional cultivation, xuanhuan, light-novel, anime, donghua, and sci-fi extrapolations. No copyrighted illustrations, proprietary weapons, branded jewellery pieces, or sacred/restricted cultural designs may be reproduced.",
+  "generatedAt": "2026-12-18T10:25:00.000Z",
+  "summary": {
+    "historicalAndRegionalCraftTraditions": 28,
+    "genreAndEntertainmentDesignTraditions": 8,
+    "materialScienceProfiles": 22,
+    "documentedMasterCraftsmen": 11,
+    "modernJewelleryHouses": 11,
+    "itemFamilies": 8,
+    "canonicalCatalogCount": 233,
+    "catalogByRarity": {
+      "Unique": 171,
+      "Mythic": 23,
+      "Set": 39
+    },
+    "catalogByFamily": {
+      "spectral_metalwork": 37,
+      "royal_jewellery": 45,
+      "crystalline_weapons": 16,
+      "ancient_ceremonial_equipment": 24,
+      "mechanical_scifi_artifacts": 15,
+      "forged_steel_relics": 50,
+      "organic_bone_equipment": 16,
+      "industrial_arcane_devices": 30
+    }
+  },
+  "craftTraditions": [
+    {
+      "craftId": "tiffany_architectural",
+      "name": "Architectural High-Jewellery Setting",
+      "region": "North America / Modern Workshop",
+      "culture": "Modern American High-Jewellery Workshop Tradition",
+      "period": "19th–21st Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "platinum",
+        "silver",
+        "gold",
+        "crystal",
+        "glass"
+      ],
+      "techniques": [
+        "elevated_six_prong_gallery",
+        "cathedral_shoulder_taper",
+        "open_light_aperture",
+        "precision_bezel_casting"
+      ],
+      "constructionPrinciples": [
+        "gemstone_drives_structural_skeleton",
+        "open_gallery_light_admission",
+        "balanced_gallery_weight"
+      ],
+      "surfaceTreatment": [
+        "mirror_polish",
+        "faceted_refraction"
+      ],
+      "visualGrammar": [
+        "cathedral_arches",
+        "slender_tapered_claws",
+        "high_contrast_faceted_centerpiece"
+      ],
+      "compatibleItemTypes": [
+        "Staff",
+        "Wand",
+        "Charm",
+        "Spear"
+      ],
+      "historicalSources": [
+        "Louis Comfort Tiffany & Tiffany & Co. workshop archives (publicly documented setting architecture)"
+      ],
+      "culturalRestrictions": [
+        "Do not reproduce proprietary trademarked ring silhouettes or branded motifs"
+      ],
+      "fictionalAdaptation": "Architectural crystalline galleries cradling arcane cores in KIZUNA staves and charms.",
+      "engineTraditionId": "tiffany_architectural",
+      "engineMaterialId": "frost_crystal",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "westwood_nana_punk",
+      "name": "Asymmetric Punk Hardware & Pearl Ornament",
+      "region": "Western Europe / East Asia Subculture",
+      "culture": "British Avant-Garde Punk Couture & Manga Hardware Synthesis",
+      "period": "Late 20th–21st Century CE",
+      "historicalOrFictional": "HYBRID_HISTORICAL_FICTIONAL",
+      "materials": [
+        "steel",
+        "iron",
+        "brass",
+        "silver",
+        "stone"
+      ],
+      "techniques": [
+        "asymmetric_collar_joining",
+        "chain_suspension",
+        "cold_riveting",
+        "baroque_pearl_mount"
+      ],
+      "constructionPrinciples": [
+        "deliberate_asymmetry",
+        "exposed_industrial_fasteners",
+        "hard_metal_vs_luminous_pearl_contrast"
+      ],
+      "surfaceTreatment": [
+        "hammered_patina",
+        "chain_drape",
+        "oxidized_recesses"
+      ],
+      "visualGrammar": [
+        "draped_curb_chains",
+        "riveted_portcullis_frames",
+        "off_axis_clasps",
+        "baroque_pearl_bosses"
+      ],
+      "compatibleItemTypes": [
+        "Shield",
+        "Charm",
+        "Dagger",
+        "Sword"
+      ],
+      "historicalSources": [
+        "Vivienne Westwood British punk metalwork history",
+        "NANA contemporary visual hardware vocabulary"
+      ],
+      "culturalRestrictions": [
+        "Do not copy trademarked orb logos or specific branded jewellery pieces"
+      ],
+      "fictionalAdaptation": "Riveted iron shields, chained charms, and defiant asymmetric relic mounts.",
+      "engineTraditionId": "westwood_nana_punk",
+      "engineMaterialId": "forged_steel",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "cartier_panthere_sculptural",
+      "name": "Sculptural Anatomical Zoomorphic Form",
+      "region": "Western Europe",
+      "culture": "French High-Jewellery Sculptural Atelier Tradition",
+      "period": "20th–21st Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "platinum",
+        "silver",
+        "gold",
+        "obsidian",
+        "crystal"
+      ],
+      "techniques": [
+        "lost_wax_anatomical_sculpting",
+        "articulated_hinge_links",
+        "pave_spot_inlay",
+        "claw_prong_setting"
+      ],
+      "constructionPrinciples": [
+        "anatomy_forms_outer_silhouette",
+        "articulated_predatory_curve",
+        "contrasting_dark_spot_inlay"
+      ],
+      "surfaceTreatment": [
+        "spotted_inlay",
+        "satin_brushed"
+      ],
+      "visualGrammar": [
+        "sculpted_fang_guards",
+        "articulated_spine_grips",
+        "predatory_talon_contours"
+      ],
+      "compatibleItemTypes": [
+        "Dagger",
+        "Charm",
+        "Sword",
+        "Javelin"
+      ],
+      "historicalSources": [
+        "Cartier atelier sculptural animal jewellery techniques (public art-historical records)"
+      ],
+      "culturalRestrictions": [
+        "Do not replicate copyrighted panther pieces or house-specific trademarks"
+      ],
+      "fictionalAdaptation": "Predatory talon daggers, beast-spine grips, and articulated fang-guard relics.",
+      "engineTraditionId": "cartier_panthere_sculptural",
+      "engineMaterialId": "shibuichi_silver",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "etruscan_goldsmithing",
+      "name": "Etruscan Granulation & Braided Filigree",
+      "region": "Mediterranean / Etruria",
+      "culture": "Etruscan Civilization",
+      "period": "8th–3rd Century BCE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "bronze",
+        "brass",
+        "glass"
+      ],
+      "techniques": [
+        "colloidal_hard_soldering_granulation",
+        "twisted_wire_filigree",
+        "repousse_embossing",
+        "sheet_gold_hinging"
+      ],
+      "constructionPrinciples": [
+        "micro_bead_perimeter_definition",
+        "hollow_lightweight_sheet_structure",
+        "layered_wire_framing"
+      ],
+      "surfaceTreatment": [
+        "granulation",
+        "filigree_braid",
+        "warm_high_karat_burnish"
+      ],
+      "visualGrammar": [
+        "beaded_gold_crowns",
+        "open_filigree_cages",
+        "tiered_pendant_clusters"
+      ],
+      "compatibleItemTypes": [
+        "Charm",
+        "Wand",
+        "Staff",
+        "Shield"
+      ],
+      "historicalSources": [
+        "Villa Giulia & Metropolitan Museum Etruscan goldwork metallurgy studies"
+      ],
+      "culturalRestrictions": [
+        "Public ancient craft technique; avoid reproducing specific funerary sanctuary artifacts verbatim"
+      ],
+      "fictionalAdaptation": "Heirloom hourglass pendants, filigree relic cages, and granulated ceremonial seals.",
+      "engineTraditionId": "etruscan_goldsmithing",
+      "engineMaterialId": "tarnished_gold",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "mughal_kundan_meenakari",
+      "name": "South Asian Kundan Foil-Setting & Meenakari Enamel",
+      "region": "South Asia",
+      "culture": "Mughal & Rajasthani Karkhana Goldsmith Workshops",
+      "period": "16th–19th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "silver",
+        "crystal",
+        "glass",
+        "layered_metals"
+      ],
+      "techniques": [
+        "kundan_hyper_pure_gold_foil_fusion",
+        "champleve_meenakari_enamelling",
+        "lac_core_reinforcement",
+        "scalloped_petal_gallery"
+      ],
+      "constructionPrinciples": [
+        "cold_fused_24k_bezel_lock",
+        "polychrome_reverse_enamel_craft",
+        "layered_floral_tiering"
+      ],
+      "surfaceTreatment": [
+        "meenakari_enamel",
+        "gold_foil_inlay",
+        "chased_floral_scroll"
+      ],
+      "visualGrammar": [
+        "scalloped_lotus_bezels",
+        "crimson_emerald_enamel_collars",
+        "suspended_finial_drops"
+      ],
+      "compatibleItemTypes": [
+        "Dagger",
+        "Charm",
+        "Sword",
+        "Staff",
+        "Wand"
+      ],
+      "historicalSources": [
+        "Victoria & Albert Museum Mughal karkhana records",
+        "Jaipur meenakari craft documentation"
+      ],
+      "culturalRestrictions": [
+        "Distinguish secular court jewellery craft from sacred temple iconography; avoid deity emblems"
+      ],
+      "fictionalAdaptation": "Ceremonial kundan-collared kris daggers, enamelled charms, and royal mythic relics.",
+      "engineTraditionId": "mughal_kundan_meenakari",
+      "engineMaterialId": "kundan_gold",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "japanese_sword_fittings",
+      "name": "Japanese Tōsōgu, Shakudō & Differential Tempering",
+      "region": "East Asia / Japan",
+      "culture": "Muromachi–Edo Japanese Bladesmith & Kinkō Workshops (Masamune, Gotō Yūjō lineages)",
+      "period": "14th–19th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "steel",
+        "layered_metals",
+        "copper",
+        "gold",
+        "silver",
+        "wood",
+        "textiles"
+      ],
+      "techniques": [
+        "tamahagane_folding",
+        "differential_clay_tempering_hamon",
+        "shakudo_niiro_patination",
+        "shibuichi_alloying",
+        "tsuka_ito_diamond_wrapping"
+      ],
+      "constructionPrinciples": [
+        "hard_edge_resilient_spine",
+        "modular_mekugi_pegged_tang",
+        "disc_tsuba_hand_protection",
+        "habaki_scabbard_collar"
+      ],
+      "surfaceTreatment": [
+        "shakudo_patina",
+        "hamon_wave",
+        "urushi_lacquer",
+        "nanako_punching"
+      ],
+      "visualGrammar": [
+        "single_edge_sashi_curve",
+        "pierced_lobed_tsuba",
+        "diamond_cord_grip",
+        "gold_menuki_accent"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Dagger",
+        "Spear"
+      ],
+      "historicalSources": [
+        "Tokyo National Museum tōsōgu archives",
+        "Documented works of Masamune and Gotō Yūjō"
+      ],
+      "culturalRestrictions": [
+        "Respect historical mon family crests; invent original KIZUNA motifs instead"
+      ],
+      "fictionalAdaptation": "Disciplined curved blades, shakudō-gold collars, and Ronin-adjacent martial armaments.",
+      "engineTraditionId": "japanese_sword_fittings",
+      "engineMaterialId": "shakudo_patina",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "akan_senegalese_goldwork",
+      "name": "West African Lost-Wax Royal Goldwork & Bronze Casting",
+      "region": "West Africa",
+      "culture": "Akan (Asante), Senegalese Filigree & Benin Igun Eronmwon Guilds",
+      "period": "14th–20th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "bronze",
+        "brass",
+        "wood"
+      ],
+      "techniques": [
+        "lost_wax_cire_perdue_casting",
+        "high_relief_chasing",
+        "twisted_gold_filigree",
+        "sheet_gold_over_carved_wood"
+      ],
+      "constructionPrinciples": [
+        "stepped_geometric_ribs",
+        "cast_structural_bosses",
+        "radiating_sun_medallion_balance"
+      ],
+      "surfaceTreatment": [
+        "cast_relief",
+        "gold_filigree",
+        "warm_burnished_patina"
+      ],
+      "visualGrammar": [
+        "stepped_flanges",
+        "embossed_disc_bosses",
+        "bold_sculptural_brackets"
+      ],
+      "compatibleItemTypes": [
+        "Crossbow",
+        "Shield",
+        "Charm",
+        "Staff",
+        "Spear"
+      ],
+      "historicalSources": [
+        "British Museum & Smithsonian West African lost-wax metallurgy archives",
+        "Igun Eronmwon bronze guild history"
+      ],
+      "culturalRestrictions": [
+        "Do not appropriate sacred royal stools or restricted initiation emblems; derive strictly from geometric casting grammar"
+      ],
+      "fictionalAdaptation": "Stepped cast-gold arbalests, relief-embossed shields, and geometric brass medallions.",
+      "engineTraditionId": "akan_senegalese_goldwork",
+      "engineMaterialId": "tarnished_gold",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "gia_mechanical_settings",
+      "name": "Mechanical Stone Mounting & Precision Optical Geometry",
+      "region": "Global / Modern Gemology",
+      "culture": "Modern Bench Jeweller & GIA Mechanical Engineering Standards",
+      "period": "20th–21st Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "steel",
+        "platinum",
+        "titanium",
+        "brass",
+        "crystal"
+      ],
+      "techniques": [
+        "four_prong_basket_seat",
+        "tension_collar_bezel",
+        "recessed_channel_rail",
+        "flush_gypsy_burnishing"
+      ],
+      "constructionPrinciples": [
+        "zero_floating_gems",
+        "girdle_seat_contact",
+        "load_bearing_metal_cradle"
+      ],
+      "surfaceTreatment": [
+        "faceted_table_highlight",
+        "machined_chamfer"
+      ],
+      "visualGrammar": [
+        "clean_clamped_tension_collars",
+        "channeled_stone_rails",
+        "machined_bevels"
+      ],
+      "compatibleItemTypes": [
+        "Spear",
+        "Staff",
+        "Wand",
+        "Crossbow",
+        "Charm",
+        "Shield"
+      ],
+      "historicalSources": [
+        "Gemological Institute of America (GIA) mounting & stone-setting curricula"
+      ],
+      "culturalRestrictions": [
+        "Technical engineering discipline; no cultural restrictions"
+      ],
+      "fictionalAdaptation": "Believable mechanical seats anchoring every elemental crystal or arcane core in KIZUNA.",
+      "engineTraditionId": "gia_mechanical_settings",
+      "engineMaterialId": "frost_crystal",
+      "approvalStatus": "CALIBRATION_WAVE1_PENDING_CREATOR_SIGN_OFF"
+    },
+    {
+      "craftId": "ancient_egypt_cloisonne",
+      "name": "Ancient Egyptian Sheet Gold, Electrum & Stone Cloisonné",
+      "region": "North Africa / Nile Valley",
+      "culture": "Middle & New Kingdom Egyptian Royal Workshops",
+      "period": "2000–1070 BCE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "bronze",
+        "copper",
+        "stone",
+        "glass"
+      ],
+      "techniques": [
+        "wire_cell_cloisonne_inlay",
+        "chasing_sheet_electrum",
+        "faience_glazing",
+        "bronze_khopesh_casting"
+      ],
+      "constructionPrinciples": [
+        "rigid_cell_partition_inlay",
+        "curved_sickle_blade_balance",
+        "broad_pectoral_symmetry"
+      ],
+      "surfaceTreatment": [
+        "lapis_carnelian_cell_inlay",
+        "burnished_electrum"
+      ],
+      "visualGrammar": [
+        "khopesh_forward_hook",
+        "stepped_pectoral_bars",
+        "vivid_blue_red_gold_cells"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Charm",
+        "Staff",
+        "Shield"
+      ],
+      "historicalSources": [
+        "Cairo Museum & Met Museum Egyptian metallurgy & khopesh studies"
+      ],
+      "culturalRestrictions": [
+        "Avoid sacred funerary cartouches or deity-specific ritual amulets as random loot"
+      ],
+      "fictionalAdaptation": "Sickle-hooked khopesh blades and cell-inlaid solar collars.",
+      "engineTraditionId": "etruscan_goldsmithing",
+      "engineMaterialId": "tarnished_gold",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "mesopotamian_repousse",
+      "name": "Mesopotamian Granulated Bronze, Gold Leaf & Lapis Wirework",
+      "region": "Near East / Mesopotamia",
+      "culture": "Sumerian, Akkadian & Neo-Assyrian Metalworkers",
+      "period": "2600–609 BCE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "bronze",
+        "gold",
+        "copper",
+        "stone"
+      ],
+      "techniques": [
+        "lost_wax_socketed_axe_casting",
+        "bitumen_core_repousse",
+        "ribbon_gold_looping",
+        "lapis_bezel_setting"
+      ],
+      "constructionPrinciples": [
+        "socketed_haft_reinforcement",
+        "ribbed_blade_spine",
+        "stepped_ziggurat_beveling"
+      ],
+      "surfaceTreatment": [
+        "chased_rib_fluting",
+        "deep_bronze_patina"
+      ],
+      "visualGrammar": [
+        "ribbed_socket_collars",
+        "stepped_crenellated_guards",
+        "double_loop_pommels"
+      ],
+      "compatibleItemTypes": [
+        "Spear",
+        "Sword",
+        "Shield",
+        "Charm"
+      ],
+      "historicalSources": [
+        "British Museum Royal Tombs of Ur & Assyrian bronze armour records"
+      ],
+      "culturalRestrictions": [
+        "Public ancient archaeological craft grammar"
+      ],
+      "fictionalAdaptation": "Heavy socket-cast spears and crenellated bronze tower shields.",
+      "engineTraditionId": "akan_senegalese_goldwork",
+      "engineMaterialId": "ancient_bronze",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "ancient_persian_polychrome",
+      "name": "Achaemenid & Sasanian Polychrome Goldwork & Akinakes Craft",
+      "region": "Ancient Persia / Iranian Plateau",
+      "culture": "Achaemenid & Sasanian Imperial Workshops",
+      "period": "550 BCE–651 CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "silver",
+        "iron",
+        "steel",
+        "stone"
+      ],
+      "techniques": [
+        "inlaid_polychrome_cloisonne",
+        "mercury_amalgam_gilding",
+        "chased_high_relief_silver",
+        "antenna_pommel_forging"
+      ],
+      "constructionPrinciples": [
+        "lobed_butterfly_guard",
+        "flared_ribbed_grip",
+        "balanced_short_thrust_geometry"
+      ],
+      "surfaceTreatment": [
+        "parcel_gilt_silver",
+        "turquoise_garnet_cell_inlay"
+      ],
+      "visualGrammar": [
+        "winged_disc_guard_curves",
+        "fluted_hilt_columns",
+        "polychrome_rim_borders"
+      ],
+      "compatibleItemTypes": [
+        "Dagger",
+        "Sword",
+        "Charm",
+        "Shield"
+      ],
+      "historicalSources": [
+        "Oxus Treasure & Sasanian metalwork catalogs (British Museum / Hermitage)"
+      ],
+      "culturalRestrictions": [
+        "Distinguish secular imperial metalwork from living Zoroastrian ritual emblems"
+      ],
+      "fictionalAdaptation": "Lobed-guard ceremonial daggers and parcel-gilt celestial talismans.",
+      "engineTraditionId": "mughal_kundan_meenakari",
+      "engineMaterialId": "kundan_gold",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "classical_greek_hoplite",
+      "name": "Classical Greek Bronze Casting, Aspis Rim & Hammered Repoussé",
+      "region": "Mediterranean / Greece",
+      "culture": "Archaic & Classical Greek Armourers and Goldsmiths",
+      "period": "7th–3rd Century BCE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "bronze",
+        "iron",
+        "wood",
+        "leather",
+        "gold"
+      ],
+      "techniques": [
+        "cold_hammered_bronze_raising",
+        "wood_core_bronze_facing",
+        "leaf_blade_fullering",
+        "fine_loop_in_loop_chain"
+      ],
+      "constructionPrinciples": [
+        "convex_bowl_deflection_geometry",
+        "leaf_shaped_xiphos_mass_forward",
+        "counterweight_sauroter_butt_spike"
+      ],
+      "surfaceTreatment": [
+        "polished_bronze_sheen",
+        "engraved_meander_border"
+      ],
+      "visualGrammar": [
+        "deep_dished_shield_rim",
+        "leaf_waisted_blade",
+        "balanced_butt_spike"
+      ],
+      "compatibleItemTypes": [
+        "Shield",
+        "Spear",
+        "Sword",
+        "Javelin"
+      ],
+      "historicalSources": [
+        "Olympia archaeological bronze dedications & Athenian goldsmithing studies"
+      ],
+      "culturalRestrictions": [
+        "Public classical craft vocabulary"
+      ],
+      "fictionalAdaptation": "Dished bronze bucklers, leaf-profile spears, and counterweighted javelins.",
+      "engineTraditionId": "etruscan_goldsmithing",
+      "engineMaterialId": "ancient_bronze",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "roman_military_metallurgy",
+      "name": "Roman Standardized Steel Forging, Niello & Opus Interrasile",
+      "region": "Mediterranean / Europe",
+      "culture": "Roman Imperial Fabricae & Pierced-Gold Workshops",
+      "period": "1st Century BCE–5th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "iron",
+        "steel",
+        "brass",
+        "gold",
+        "wood"
+      ],
+      "techniques": [
+        "pattern_welded_spatha_forging",
+        "brass_orichalcum_fittings",
+        "opus_interrasile_pierced_gold",
+        "silver_niello_inlay"
+      ],
+      "constructionPrinciples": [
+        "ribbed_finger_grip",
+        "hemispherical_pommel_counterweight",
+        "iron_rimmed_laminated_shield"
+      ],
+      "surfaceTreatment": [
+        "tinned_brass_trim",
+        "black_niello_grooves",
+        "pierced_lacework"
+      ],
+      "visualGrammar": [
+        "fluted_grip_rings",
+        "central_hemispherical_shield_boss",
+        "pierced_gold_medallion_border"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Shield",
+        "Javelin",
+        "Charm"
+      ],
+      "historicalSources": [
+        "Mainz & Vindolanda Roman fabricae metallurgy analyses"
+      ],
+      "culturalRestrictions": [
+        "Public historical craft discipline"
+      ],
+      "fictionalAdaptation": "Ribbed-grip iron gladius variants, bossed tower shields, and pierced-border charms.",
+      "engineTraditionId": "gia_mechanical_settings",
+      "engineMaterialId": "forged_steel",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "byzantine_enamel_filigree",
+      "name": "Byzantine Sunken Cloisonné Enamel & Granulated Cabochon",
+      "region": "Eastern Mediterranean / Byzantium",
+      "culture": "Constantinopolitan Imperial Goldsmith Workshops",
+      "period": "6th–14th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "silver",
+        "glass",
+        "crystal",
+        "bronze"
+      ],
+      "techniques": [
+        "sunken_gold_cloisonne_enamel",
+        "cabochon_collar_setting",
+        "pierced_gold_bezel_arcades"
+      ],
+      "constructionPrinciples": [
+        "architectural_arcade_frame",
+        "high_saturation_glass_enamel_panels",
+        "symmetrical_cross_axis_medallion"
+      ],
+      "surfaceTreatment": [
+        "vitreous_enamel_gloss",
+        "punched_gold_border"
+      ],
+      "visualGrammar": [
+        "arched_gold_gallery",
+        "cabochon_corner_studs",
+        "luminous_cobalt_crimson_enamel"
+      ],
+      "compatibleItemTypes": [
+        "Charm",
+        "Staff",
+        "Shield",
+        "Wand"
+      ],
+      "historicalSources": [
+        "Dumbarton Oaks & Met Museum Byzantine enamel craft catalogs"
+      ],
+      "culturalRestrictions": [
+        "Avoid sacred liturgical reliquary iconography; use strictly architectural arcade and enamel grammar"
+      ],
+      "fictionalAdaptation": "Arcaded reliquary staves, enamel-bordered shields, and cabochon charms.",
+      "engineTraditionId": "mughal_kundan_meenakari",
+      "engineMaterialId": "tarnished_gold",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "medieval_europe_armoury",
+      "name": "Medieval European Fullered Forging & Gothic Fluted Plate",
+      "region": "Western & Central Europe",
+      "culture": "Solingen, Passau, Milanese & Augsburg Armouring Guilds",
+      "period": "12th–15th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "steel",
+        "iron",
+        "leather",
+        "wood",
+        "brass"
+      ],
+      "techniques": [
+        "fullered_distal_taper_forging",
+        "slack_and_full_quench_heat_treatment",
+        "gothic_fluting_stiffening",
+        "peened_tang_assembly"
+      ],
+      "constructionPrinciples": [
+        "distal_taper_weight_control",
+        "fluted_ridge_rigidity",
+        "cruciform_quillon_deflection",
+        "peened_pommel_balance"
+      ],
+      "surfaceTreatment": [
+        "directional_grind_lines",
+        "blued_steel_temper",
+        "etched_fuller"
+      ],
+      "visualGrammar": [
+        "crisp_central_fuller",
+        "fluted_cusped_guard",
+        "octagonal_wheel_pommel"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Dagger",
+        "Spear",
+        "Shield",
+        "Crossbow"
+      ],
+      "historicalSources": [
+        "Wallace Collection & Royal Armouries metallurgy & crossbow span-mechanics studies"
+      ],
+      "culturalRestrictions": [
+        "Public historical guild craft"
+      ],
+      "fictionalAdaptation": "Crisp fullered steel longswords, notched jousting targes, and cranequin crossbows.",
+      "engineTraditionId": "gia_mechanical_settings",
+      "engineMaterialId": "forged_steel",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "renaissance_cellini_mannerist",
+      "name": "Renaissance Mannerist Goldsmithing & Swept-Hilt Sculpture",
+      "region": "Southern & Western Europe",
+      "culture": "Italian Renaissance Workshops (Benvenuto Cellini, Milanese Damasceners)",
+      "period": "16th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "steel",
+        "silver",
+        "glass",
+        "layered_metals"
+      ],
+      "techniques": [
+        "high_relief_chasing_and_repousse",
+        "ronde_bosse_enamelling",
+        "swept_hilt_forge_welding",
+        "gold_damascening_koftgari"
+      ],
+      "constructionPrinciples": [
+        "swept_protective_bar_cage",
+        "sculptural_scroll_counterbalance",
+        "fine_blade_ricasso_ergonomics"
+      ],
+      "surfaceTreatment": [
+        "gold_inlaid_blued_steel",
+        "sculpted_high_relief"
+      ],
+      "visualGrammar": [
+        "swept_basket_rapier_bars",
+        "scrollwork_quillon_volutes",
+        "enamelled_sculptural_pommel"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Dagger",
+        "Charm",
+        "Crossbow"
+      ],
+      "historicalSources": [
+        "Benvenuto Cellini, Treatises on Goldsmithing and Sculpture (1568)",
+        "Bargello & V&A Renaissance arms collections"
+      ],
+      "culturalRestrictions": [
+        "Documented named master Benvenuto Cellini separated from anonymous Milanese damascening workshops"
+      ],
+      "fictionalAdaptation": "Swept-hilt needle rapiers, chased gold-inlaid parrying daggers, and Mannerist talismans.",
+      "engineTraditionId": "etruscan_goldsmithing",
+      "engineMaterialId": "astral_brass",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "northern_europe_pattern_weld",
+      "name": "Northern European Pattern-Welding & Modernist Silvercraft",
+      "region": "Northern Europe / Scandinavia",
+      "culture": "Viking Age Ulfberht-Era Smiths & Danish Silver Modernism (Georg Jensen)",
+      "period": "8th–11th Century CE & 20th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "layered_metals",
+        "steel",
+        "silver",
+        "iron",
+        "wood",
+        "bone"
+      ],
+      "techniques": [
+        "twisted_rod_pattern_welding",
+        "silver_wire_hilt_inlay",
+        "oxidized_planished_silver_hammering",
+        "lobed_pommel_riveting"
+      ],
+      "constructionPrinciples": [
+        "chevron_core_laminated_edge",
+        "lobed_three_to_five_part_pommel",
+        "organic_sculptural_silver_hollowware"
+      ],
+      "surfaceTreatment": [
+        "herringbone_weld_grain",
+        "oxidized_silver_recess_contrast",
+        "hammer_planish_facets"
+      ],
+      "visualGrammar": [
+        "chevron_blade_grain",
+        "lobed_crown_pommel",
+        "planished_silver_botanical_curves"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Spear",
+        "Shield",
+        "Charm",
+        "Staff"
+      ],
+      "historicalSources": [
+        "National Museum of Denmark pattern-welded blade archives",
+        "Georg Jensen silversmithing craft studies"
+      ],
+      "culturalRestrictions": [
+        "Do not copy branded Georg Jensen pieces or misuse living religious runes out of context"
+      ],
+      "fictionalAdaptation": "Pattern-welded blades, bossed round shields, and oxidized planished-silver staves.",
+      "engineTraditionId": "gia_mechanical_settings",
+      "engineMaterialId": "shibuichi_silver",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "islamic_wootz_damascening",
+      "name": "Islamic World Crucible Wootz Steel & Koftgari Gold Inlay",
+      "region": "Middle East / North Africa / Central Asia",
+      "culture": "Mamluk, Ottoman, Safavid & Maghreb Armourers",
+      "period": "10th–18th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "layered_metals",
+        "steel",
+        "gold",
+        "silver",
+        "bone"
+      ],
+      "techniques": [
+        "crucible_wootz_carbide_banding",
+        "crosshatched_koftgari_gold_inlay",
+        "brass_pierced_lantern_filigree",
+        "deep_curved_shamshir_forging"
+      ],
+      "constructionPrinciples": [
+        "carbide_micro_serration_edge",
+        "pistol_grip_pommel_retention",
+        "cross_quillon_languet_lock"
+      ],
+      "surfaceTreatment": [
+        "watered_wootz_banding",
+        "flush_gold_arabesque_inlay"
+      ],
+      "visualGrammar": [
+        "watered_steel_ripples",
+        "angled_pistol_pommel",
+        "geometric_star_lattice_cutouts"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Dagger",
+        "Shield",
+        "Charm"
+      ],
+      "historicalSources": [
+        "Topkapı & Met Museum Islamic arms metallurgy studies"
+      ],
+      "culturalRestrictions": [
+        "Never place sacred calligraphic scripture on fantasy combat loot; use purely geometric arabesque & watered-steel banding"
+      ],
+      "fictionalAdaptation": "Watered-steel curved sabers, geometric pierced targes, and gold-inlaid ceremonial blades.",
+      "engineTraditionId": "mughal_kundan_meenakari",
+      "engineMaterialId": "shakudo_patina",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "east_north_africa_silvercraft",
+      "name": "East & North African Geometric Silver, Enamel & Hidework",
+      "region": "East & North Africa",
+      "culture": "Swahili Coastal, Ethiopian Processional Metalwork & Amazigh Silvercraft",
+      "period": "12th–20th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "silver",
+        "brass",
+        "copper",
+        "leather",
+        "stone"
+      ],
+      "techniques": [
+        "pierced_openwork_lattice",
+        "silver_granulation_bosses",
+        "cloisonne_coral_amber_bezel",
+        "molded_layered_hide_shield_forming"
+      ],
+      "constructionPrinciples": [
+        "geometric_fractal_openwork",
+        "conical_deflection_boss",
+        "braided_wire_rim_binding"
+      ],
+      "surfaceTreatment": [
+        "matte_coin_silver",
+        "stamped_triangular_borders"
+      ],
+      "visualGrammar": [
+        "conical_shield_profile",
+        "triangular_silver_pendant_drops",
+        "openwork_geometric_finials"
+      ],
+      "compatibleItemTypes": [
+        "Shield",
+        "Spear",
+        "Charm",
+        "Staff"
+      ],
+      "historicalSources": [
+        "National Museum of African Art Amazigh silver & East African iron/silver craft documentation"
+      ],
+      "culturalRestrictions": [
+        "Avoid reproducing sacred Ethiopian tabot/liturgical crosses verbatim; derive strictly from secular geometric metalwork"
+      ],
+      "fictionalAdaptation": "Conical iron-bossed bucklers, stamped-silver charms, and openwork ceremonial staves.",
+      "engineTraditionId": "akan_senegalese_goldwork",
+      "engineMaterialId": "shibuichi_silver",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "central_asian_steppe_laminate",
+      "name": "Central Asian Composite Bowcraft, Sogdian Silver & Lamellar Iron",
+      "region": "Central Asia",
+      "culture": "Sogdian, Turkic & Steppe Craft Workshops",
+      "period": "5th–15th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "wood",
+        "bone",
+        "steel",
+        "silver",
+        "leather"
+      ],
+      "techniques": [
+        "horn_wood_sinew_composite_lamination",
+        "laced_lamellar_plate_assembly",
+        "parcel_gilt_sogdian_chasing",
+        "birchbark_lacquer_wrapping"
+      ],
+      "constructionPrinciples": [
+        "reflex_recurve_energy_storage",
+        "overlapping_laced_plate_flexibility",
+        "reinforced_bone_siyah_tips"
+      ],
+      "surfaceTreatment": [
+        "laced_raw_iron_scales",
+        "gilded_border_ribbing"
+      ],
+      "visualGrammar": [
+        "sharply_recurved_composite_limbs",
+        "bone_reinforced_tips",
+        "laced_lamellar_plates"
+      ],
+      "compatibleItemTypes": [
+        "Crossbow",
+        "Javelin",
+        "Sword",
+        "Shield"
+      ],
+      "historicalSources": [
+        "Hermitage Sogdian metalwork archives",
+        "Steppe composite bow & lamellar armour reconstructions"
+      ],
+      "culturalRestrictions": [
+        "Public historical craft engineering"
+      ],
+      "fictionalAdaptation": "Composite horn-wood crossbows, bone-tipped javelins, and lamellar-faced shields.",
+      "engineTraditionId": "cartier_panthere_sculptural",
+      "engineMaterialId": "carved_bone",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "chinese_historical_metallurgy",
+      "name": "Chinese Historical Bronze, Longquan Jian/Dao & Cloisonné Craft",
+      "region": "East Asia / China",
+      "culture": "Shang–Zhou Piece-Mold Bronze, Han–Ming Longquan Bladesmiths & Jingtailan Cloisonné",
+      "period": "1600 BCE–19th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "bronze",
+        "steel",
+        "layered_metals",
+        "stone",
+        "copper",
+        "wood"
+      ],
+      "techniques": [
+        "piece_mold_bronze_casting",
+        "sanmei_folded_steel_core",
+        "chromium_salt_surface_preservation",
+        "jingtailan_wire_cloisonne",
+        "carved_nephrite_fittings"
+      ],
+      "constructionPrinciples": [
+        "diamond_cross_section_jian_rigidity",
+        "ring_pommel_huan_shou_dao_balance",
+        "jade_chape_and_scabbard_slide",
+        "three_part_cloud_guard"
+      ],
+      "surfaceTreatment": [
+        "verdigris_bronze_relief",
+        "folded_steel_grain",
+        "cobalt_cloisonne_enamel"
+      ],
+      "visualGrammar": [
+        "eight_faceted_jian_blade",
+        "cloud_scroll_guard",
+        "ring_pommel_tassel",
+        "jade_inlaid_collar"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Spear",
+        "Dagger",
+        "Crossbow",
+        "Charm"
+      ],
+      "historicalSources": [
+        "Palace Museum Beijing arms collection",
+        "Joseph Needham Science and Civilisation in China (Metallurgy & Crossbow Trigger Mechanisms)"
+      ],
+      "culturalRestrictions": [
+        "Strictly historical Chinese metallurgy; separated from fictional xianxia cultivation alchemy"
+      ],
+      "fictionalAdaptation": "Precision diamond-section jian swords, bronze-trigger crossbows, and cloisonné relic charms.",
+      "engineTraditionId": "japanese_sword_fittings",
+      "engineMaterialId": "ancient_bronze",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "korean_silla_joseon_craft",
+      "name": "Korean Silla Spangled Goldwork & Joseon Silver-Inlaid Iron (Ipsak)",
+      "region": "East Asia / Korea",
+      "culture": "Silla Goldsmiths, Goryeo Bronze & Joseon Ipsak Workshops",
+      "period": "4th–19th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "iron",
+        "silver",
+        "bronze",
+        "stone"
+      ],
+      "techniques": [
+        "spangled_gold_leaf_wire_suspension",
+        "ipsak_silver_wire_inlay_on_blackened_iron",
+        "goryeo_silver_inlaid_bronze"
+      ],
+      "constructionPrinciples": [
+        "suspended_kinetic_spangle_leaves",
+        "high_contrast_silver_thread_on_matte_iron",
+        "slender_ring_pommel_hwando"
+      ],
+      "surfaceTreatment": [
+        "blackened_iron_silver_thread",
+        "hammered_gold_spangles"
+      ],
+      "visualGrammar": [
+        "delicate_hanging_leaf_spangles",
+        "fine_silver_geometric_inlay_on_dark_iron",
+        "curved_jade_comma_pendant_forms"
+      ],
+      "compatibleItemTypes": [
+        "Charm",
+        "Sword",
+        "Dagger",
+        "Wand"
+      ],
+      "historicalSources": [
+        "National Museum of Korea Gyeongju goldcraft & Joseon ipsak metal inlay collections"
+      ],
+      "culturalRestrictions": [
+        "Avoid copying specific national treasure royal crowns verbatim; extract spangle-suspension & ipsak inlay grammar"
+      ],
+      "fictionalAdaptation": "Blackened-iron silver-inlaid blades and kinetic spangle-framed charms.",
+      "engineTraditionId": "etruscan_goldsmithing",
+      "engineMaterialId": "shakudo_patina",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "southeast_asian_pamor_forging",
+      "name": "Southeast Asian Pattern-Welded Pamor & Sculpted Hilt Craft",
+      "region": "Southeast Asia",
+      "culture": "Javanese/Malay Empu Pamor Forging & Khmer Cast Bronze Workshops",
+      "period": "9th–19th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "layered_metals",
+        "nickel_alloys",
+        "iron",
+        "wood",
+        "bronze"
+      ],
+      "techniques": [
+        "meteoric_nickel_iron_pamor_laminating",
+        "acid_arsenic_pattern_etching",
+        "asymmetric_ganja_base_fitting",
+        "carved_hardwood_pistol_hilt"
+      ],
+      "constructionPrinciples": [
+        "asymmetric_widened_base_balance",
+        "undulating_luk_wave_geometry",
+        "high_contrast_nickel_layering"
+      ],
+      "surfaceTreatment": [
+        "silver_black_pamor_striations",
+        "carved_wood_grain"
+      ],
+      "visualGrammar": [
+        "wavy_asymmetric_blade_profile",
+        "widened_ganja_collar",
+        "contrasting_banded_steel"
+      ],
+      "compatibleItemTypes": [
+        "Dagger",
+        "Sword",
+        "Spear"
+      ],
+      "historicalSources": [
+        "UNESCO Intangible Cultural Heritage Keris metallurgy documentation",
+        "Tropenmuseum pamor studies"
+      ],
+      "culturalRestrictions": [
+        "Respect living heirloom pusaka traditions; do not copy sacred named heirloom kris pieces"
+      ],
+      "fictionalAdaptation": "Undulating nickel-iron banded kris daggers and sculpted-base ceremonial blades.",
+      "engineTraditionId": "mughal_kundan_meenakari",
+      "engineMaterialId": "forged_steel",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "mesoamerican_obsidian_gold",
+      "name": "Mesoamerican Prismatic Obsidian & Mixtec Lost-Wax Goldwork",
+      "region": "Mesoamerica",
+      "culture": "Mixtec Goldsmiths & Central Mexican Obsidian Knappers",
+      "period": "900–1521 CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "obsidian",
+        "gold",
+        "wood",
+        "stone",
+        "textiles"
+      ],
+      "techniques": [
+        "pressure_flaked_prismatic_obsidian_blading",
+        "inset_hardwood_channel_mounting",
+        "mixtec_false_filigree_lost_wax",
+        "turquoise_mosaic_inlay"
+      ],
+      "constructionPrinciples": [
+        "modular_replaceable_obsidian_edge_teeth",
+        "stepped_fret_greca_framing",
+        "dangling_gold_bell_finials"
+      ],
+      "surfaceTreatment": [
+        "conchoidal_volcanic_glass_fracture",
+        "cast_wire_relief"
+      ],
+      "visualGrammar": [
+        "notched_obsidian_blade_segments",
+        "stepped_fret_borders",
+        "volcanic_glass_sheen"
+      ],
+      "compatibleItemTypes": [
+        "Sword",
+        "Dagger",
+        "Spear",
+        "Charm",
+        "Shield"
+      ],
+      "historicalSources": [
+        "Museo Nacional de Antropología Mixtec Tomb 7 goldwork & obsidian lithics studies"
+      ],
+      "culturalRestrictions": [
+        "Do not use sacred calendar deities as random loot; derive from prismatic obsidian-in-wood & stepped-fret casting geometry"
+      ],
+      "fictionalAdaptation": "Segmented obsidian-edged cleavers, volcanic glass daggers, and stepped-fret gold charms.",
+      "engineTraditionId": "akan_senegalese_goldwork",
+      "engineMaterialId": "obsidian_volcanic",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "andean_tumbaga_sheet",
+      "name": "Andean Tumbaga Depletion-Gilding & Articulated Sheet Metalwork",
+      "region": "South America / Andes",
+      "culture": "Moche, Chimú & Inca Master Metalworkers",
+      "period": "100–1532 CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "gold",
+        "copper",
+        "silver",
+        "bronze",
+        "stone"
+      ],
+      "techniques": [
+        "tumbaga_copper_gold_depletion_gilding",
+        "tab_and_slot_mechanical_sheet_joining",
+        "arsenical_bronze_casting",
+        "dangling_disc_articulation"
+      ],
+      "constructionPrinciples": [
+        "solderless_tab_slot_interlocking",
+        "crescent_tumi_curved_head",
+        "kinetic_suspended_shimmer_discs"
+      ],
+      "surfaceTreatment": [
+        "depletion_gilded_surface",
+        "hammered_crescent_bevel"
+      ],
+      "visualGrammar": [
+        "wide_crescent_blade_head",
+        "tab_joined_faceted_plates",
+        "suspended_gold_spangles"
+      ],
+      "compatibleItemTypes": [
+        "Dagger",
+        "Staff",
+        "Shield",
+        "Charm"
+      ],
+      "historicalSources": [
+        "Heather Lechtman MIT Andean metallurgy papers",
+        "Larco Museum Moche/Chimú metalwork"
+      ],
+      "culturalRestrictions": [
+        "Avoid reproducing sacred ceremonial funerary masks verbatim; apply tab-slot joining & crescent-head proportions"
+      ],
+      "fictionalAdaptation": "Crescent-headed ritual daggers, tab-joined bronze shields, and kinetic gilded staves.",
+      "engineTraditionId": "akan_senegalese_goldwork",
+      "engineMaterialId": "tarnished_gold",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "indigenous_americas_copper_bone",
+      "name": "Indigenous North American Cold-Hammered Copper & Carved Antler/Bone Craft",
+      "region": "North America",
+      "culture": "Great Lakes Old Copper Complex & Pacific Coastal Carving Traditions",
+      "period": "4000 BCE–19th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "copper",
+        "bone",
+        "wood",
+        "leather",
+        "stone"
+      ],
+      "techniques": [
+        "cold_hammered_annealed_native_copper",
+        "antler_bone_carving",
+        "sinew_rawhide_lashing"
+      ],
+      "constructionPrinciples": [
+        "ridge_beveled_socketed_copper_point",
+        "sinew_bound_composite_haft",
+        "ergonomic_carved_antler_grip"
+      ],
+      "surfaceTreatment": [
+        "hand_hammered_copper_warmth",
+        "carved_organic_fluting"
+      ],
+      "visualGrammar": [
+        "beveled_leaf_copper_head",
+        "cross_lashed_sinew_collar",
+        "curved_bone_pommel"
+      ],
+      "compatibleItemTypes": [
+        "Javelin",
+        "Spear",
+        "Dagger",
+        "Charm"
+      ],
+      "historicalSources": [
+        "Smithsonian archaeological metallurgy of native copper & utilitarian tool studies"
+      ],
+      "culturalRestrictions": [
+        "STRICT SAFEGUARD: Never copy clan crests, totemic lineage designs, sacred pipes, or ceremonial regalia; use only utilitarian cold-hammered copper & sinew-lashing construction"
+      ],
+      "fictionalAdaptation": "Hammered-copper javelins, bone-gripped hunting spears, and sinew-bound ranger gear.",
+      "engineTraditionId": "cartier_panthere_sculptural",
+      "engineMaterialId": "carved_bone",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "oceania_carved_composite",
+      "name": "Oceanic Carved Hardwood, Ground Stone & Lashed Bone Composite Craft",
+      "region": "Oceania / Polynesia & Melanesia",
+      "culture": "Polynesian & Micronesian Woodworking and Composite Toolmakers",
+      "period": "1000–19th Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "wood",
+        "bone",
+        "stone",
+        "textiles"
+      ],
+      "techniques": [
+        "sennit_braided_fiber_lashing",
+        "ground_nephrite_polishing",
+        "serrated_edge_inset_binding",
+        "sculpted_hardwood_paddle_balance"
+      ],
+      "constructionPrinciples": [
+        "precision_cord_binding_without_nails",
+        "serrated_organic_edge_insets",
+        "broad_spatulate_impact_mass"
+      ],
+      "surfaceTreatment": [
+        "oiled_dark_hardwood_grain",
+        "woven_cord_collar"
+      ],
+      "visualGrammar": [
+        "barbed_inset_edges",
+        "woven_sennit_bindings",
+        "polished_stone_cleaver_profile"
+      ],
+      "compatibleItemTypes": [
+        "Spear",
+        "Javelin",
+        "Staff",
+        "Dagger"
+      ],
+      "historicalSources": [
+        "Bishop Museum & Auckland Museum Oceanic composite tool engineering records"
+      ],
+      "culturalRestrictions": [
+        "STRICT SAFEGUARD: Never copy sacred Māori taonga, moko patterns, or restricted ancestral carvings; draw solely from utilitarian hardwood/sennit-lashing mechanics"
+      ],
+      "fictionalAdaptation": "Barbed harpoon spears, woven-cord hardwood staves, and serrated bone-inset javelins.",
+      "engineTraditionId": "cartier_panthere_sculptural",
+      "engineMaterialId": "lacquered_wood",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "modern_industrial_scifi_engineering",
+      "name": "Modern Industrial Precision Machining & Sci-Fi Composite Assemblies",
+      "region": "Global / Modern & Speculative Engineering",
+      "culture": "Aerospace, CNC Metallurgy, Technical Ceramics & Additive Manufacturing",
+      "period": "20th–21st Century CE + Extrapolated Sci-Fi",
+      "historicalOrFictional": "HYBRID_HISTORICAL_FICTIONAL",
+      "materials": [
+        "titanium",
+        "ceramics",
+        "nickel_alloys",
+        "scifi_composites",
+        "crystal"
+      ],
+      "techniques": [
+        "five_axis_cnc_chamfering",
+        "additive_lattice_truss_printing",
+        "ceramic_matrix_tile_bonding",
+        "magnetic_rail_coupling"
+      ],
+      "constructionPrinciples": [
+        "weight_relieved_truss_cutouts",
+        "hex_fastener_modular_plates",
+        "thermal_baffle_venting",
+        "segmented_magnetic_containment"
+      ],
+      "surfaceTreatment": [
+        "anodized_titanium_chamfer",
+        "matte_ceramic_tiles",
+        "machined_rib_cooling_fins"
+      ],
+      "visualGrammar": [
+        "chamfered_hex_plates",
+        "exposed_truss_skeleton",
+        "segmented_rail_channels",
+        "thermal_vent_slits"
+      ],
+      "compatibleItemTypes": [
+        "Crossbow",
+        "Shield",
+        "Staff",
+        "Sword",
+        "Wand",
+        "Charm"
+      ],
+      "historicalSources": [
+        "Real aerospace CNC/ceramic-matrix/metamaterial engineering literature (strictly separated from fictional magnetic energy rails)"
+      ],
+      "culturalRestrictions": [
+        "Clearly separate real aerospace composites from fictional energy-containment mechanisms"
+      ],
+      "fictionalAdaptation": "Precision rail crossbows, ceramic-plated tower shields, and truss-framed arcane-tech staves.",
+      "engineTraditionId": "gia_mechanical_settings",
+      "engineMaterialId": "titanium_composite",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    }
+  ],
+  "masterArtisansAndHouses": {
+    "historicalMasterCraftsmen": [
+      {
+        "name": "Benvenuto Cellini",
+        "attributionType": "DOCUMENTED_NAMED_MASTER",
+        "region": "Italy",
+        "period": "1500–1571",
+        "specialty": "Mannerist goldsmithing, ronde-bosse enamel, sculptural chasing",
+        "kizunaLesson": "Treat pommels, guards, and clasps as miniature structural sculptures rather than stamped shapes."
+      },
+      {
+        "name": "Gorō Nyūdō Masamune",
+        "attributionType": "DOCUMENTED_NAMED_MASTER",
+        "region": "Japan",
+        "period": "c. 1264–1343",
+        "specialty": "Sōshū-den laminated bladesmithing & nie-crystal hamon",
+        "kizunaLesson": "Visual steel heat-treatment transitions (hamon) communicate blade hardness and craftsmanship without neon aura."
+      },
+      {
+        "name": "Gotō Yūjō",
+        "attributionType": "DOCUMENTED_NAMED_MASTER",
+        "region": "Japan",
+        "period": "1440–1512",
+        "specialty": "Shakudō-gold tōsōgu fittings, nanako punched grounds, takabori relief",
+        "kizunaLesson": "Pair dark patinated alloys with crisp warm gold relief on hilt collars and guards."
+      },
+      {
+        "name": "René Lalique",
+        "attributionType": "DOCUMENTED_NAMED_MASTER",
+        "region": "France",
+        "period": "1860–1945",
+        "specialty": "Art Nouveau plique-à-jour enamel, sculpted horn/glass, organic filigree",
+        "kizunaLesson": "Translucent open-backed enamel cells and organic botanical contours let light sculpt silhouettes."
+      },
+      {
+        "name": "Peter Carl Fabergé",
+        "attributionType": "DOCUMENTED_NAMED_WORKSHOP_MASTER",
+        "region": "Russia",
+        "period": "1846–1920",
+        "specialty": "Guilloché engine-turned enamel, concealed articulated mechanisms, multi-gold alloys",
+        "kizunaLesson": "Engine-turned micro-patterns and hinged/concealed compartments elevate mythic relics."
+      },
+      {
+        "name": "Louis Comfort Tiffany",
+        "attributionType": "DOCUMENTED_NAMED_MASTER",
+        "region": "United States",
+        "period": "1848–1933",
+        "specialty": "Favrile iridescent glass, plique-à-jour & organic high-contrast colour theory",
+        "kizunaLesson": "Use metallic iridescence and jewel-tone translucency for glass/crystal staff heads."
+      },
+      {
+        "name": "Jean Schlumberger",
+        "attributionType": "DOCUMENTED_NAMED_MASTER",
+        "region": "France / USA",
+        "period": "1907–1987",
+        "specialty": "Sculptural paillonné enamel, spiked marine/botanical gold cages",
+        "kizunaLesson": "Wrap gems in bold rhythmic gold ribs and spiked radiating prongs that transform outer silhouettes."
+      },
+      {
+        "name": "Georg Jensen",
+        "attributionType": "DOCUMENTED_NAMED_MASTER",
+        "region": "Denmark",
+        "period": "1866–1935",
+        "specialty": "Oxidized planished silver, sculptural cabochon framing, organic restraint",
+        "kizunaLesson": "Darkened recesses next to hand-hammered satin silver make low-saturation weapons read crisply."
+      },
+      {
+        "name": "Igun Eronmwon Bronze Guild",
+        "attributionType": "DOCUMENTED_WORKSHOP_TRADITION",
+        "region": "Benin / West Africa",
+        "period": "14th–20th Century",
+        "specialty": "High-precision lost-wax brass & bronze casting",
+        "kizunaLesson": "Cast structural ribs and high-relief borders unify body and ornament into one monolithic alloy form."
+      },
+      {
+        "name": "Longquan Bladesmith Tradition",
+        "attributionType": "DOCUMENTED_WORKSHOP_TRADITION",
+        "region": "Zhejiang, China",
+        "period": "Spring & Autumn – Ming/Qing",
+        "specialty": "Multi-faceted folded-steel jian & balanced martial fittings",
+        "kizunaLesson": "Crisp eight-facet geometric blade planes catch specular highlights along the spine."
+      },
+      {
+        "name": "Jaipur & Mughal Karkhana Masters",
+        "attributionType": "DOCUMENTED_WORKSHOP_TRADITION",
+        "region": "India",
+        "period": "16th–19th Century",
+        "specialty": "Kundan 24k cold-fusion bezels & reverse meenakari enamel",
+        "kizunaLesson": "Seat stones in continuous scalloped gold collars accented by saturated enamel petals."
+      }
+    ],
+    "modernJewelleryHouses": [
+      {
+        "house": "Tiffany & Co.",
+        "principles": [
+          "architectural_open_gallery",
+          "stone_driven_skeleton",
+          "clean_tapered_proportions"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Cartier",
+        "principles": [
+          "sculptural_zoomorphic_anatomy",
+          "exposed_industrial_screw_motifs",
+          "articulated_hinged_links"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Vivienne Westwood",
+        "principles": [
+          "punk_safety_hardware",
+          "baroque_pearl_plus_raw_iron",
+          "bold_asymmetric_drape"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Vivienne Westwood × NANA",
+        "principles": [
+          "rebel_chain_suspension",
+          "armour_ring_articulation",
+          "high_contrast_silver_enamel_drama"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Van Cleef & Arpels",
+        "principles": [
+          "mystery_set_invisible_rails",
+          "articulated_zip_mechanisms",
+          "balanced_quatrefoil_framing"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Boucheron",
+        "principles": [
+          "sculpted_textured_gold_banding",
+          "question_mark_open_torque_tension",
+          "rock_crystal_over_metal"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Bulgari",
+        "principles": [
+          "bold_architectural_cabochons",
+          "tubogas_coiled_metal_flex",
+          "high_saturation_chromatic_blocking"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Mikimoto",
+        "principles": [
+          "graduated_luminous_pearl_clusters",
+          "delicate_ribbon_wire_cradles",
+          "iridescent_nacre_vs_platinum"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Fabergé",
+        "principles": [
+          "guilloche_enamel_micro_texture",
+          "surprise_mechanical_hinges",
+          "multi_tone_gold_garlands"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Lalique",
+        "principles": [
+          "translucent_frosted_crystal_relief",
+          "organic_wing_and_thorn_filigree",
+          "plique_a_jour_light_cells"
+        ],
+        "copyProhibited": true
+      },
+      {
+        "house": "Georg Jensen",
+        "principles": [
+          "oxidized_hammered_silver_shadow",
+          "sculptural_negative_space",
+          "restraint_over_clutter"
+        ],
+        "copyProhibited": true
+      }
+    ]
+  },
+  "genreDesignTraditions": [
+    {
+      "referenceId": "wuxia_jin_yong_jianghu",
+      "genre": "Wuxia",
+      "medium": "Literature / Film / Martial Visual Design",
+      "historicalOrFictional": "HYBRID_HISTORICAL_FICTIONAL",
+      "workOrTradition": "Jianghu Martial Sects & Classical Wuxia Weapon Craft (Jin Yong tradition)",
+      "creatorOrStudio": "Jin Yong (Louis Cha) literary tradition & Hong Kong wuxia cinema",
+      "designPrinciples": [
+        "Weapon weight, edge geometry, and scabbard craft immediately communicate a martial school or wandering lineage",
+        "Restraint and practical balance signify mastery more strongly than oversized spikes",
+        "Layered travelling robes, weighted sashes, and bracers emphasize crisp stance transitions and agility"
+      ],
+      "weaponConstruction": [
+        "Eight-faceted straight jian with cloud-scroll bronze guard and weighted tassel pommel",
+        "Heavy broadsword/dao with spine ring balance and riveted cord grip",
+        "Iron-wood staff and segmented whip-chain built for real leverage and grip transitions"
+      ],
+      "materialConcepts": [
+        "Folded carbon steel with subdued patina (historical)",
+        "Heavy dark iron concept (fictional amplification)",
+        "Carved hardwood, silk cord wrap, tarnished bronze"
+      ],
+      "animationPrinciples": [
+        "Clear martial stance settling before burst footwork (qinggong lightness balanced with grounded contact)",
+        "Two-handed and single-handed wrist rotation arcs guiding sword tip trajectory",
+        "Trailing silk sash and sleeve follow-through lagging 2–4 frames behind torso turns"
+      ],
+      "visualGrammar": [
+        "long_tapered_jian_silhouette",
+        "flowing_pommel_tassel",
+        "cloud_guard_collar",
+        "restrained_dark_steel_warm_bronze"
+      ],
+      "kizunaApplication": "Wuxia-inspired swords, daggers, and spears use practical physical guards, balanced pommels, and visible martial lineage fittings.",
+      "sourceReferences": [
+        "Jin Yong martial literature tradition (general thematic & craft study only)",
+        "Historical Ming/Qing jian & dao museum metallurgy"
+      ],
+      "copyrightConsiderations": "Do not copy recognizable named fictional blades. Extract general jianghu craft and martial silhouette principles only.",
+      "culturalConsiderations": "Distinguish documented historical Chinese bladesmithing from literary wuxia legend.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "referenceId": "wuxia_gu_long_hidden_mechanisms",
+      "genre": "Wuxia",
+      "medium": "Literature / Mystery Martial Noir",
+      "historicalOrFictional": "HYBRID_HISTORICAL_FICTIONAL",
+      "workOrTradition": "Concealed Weapons (Anqi), Precision Throwing Blades & Minimalist Duelists (Gu Long tradition)",
+      "creatorOrStudio": "Gu Long literary tradition",
+      "designPrinciples": [
+        "Compact, lethal silhouette precision over bulky ornamentation",
+        "Concealed mechanical triggers, hollow grips, and spring-loaded catches integrated cleanly into practical forms",
+        "Sharp value contrast (obsidian-black lacquer, cold silver edge, single crimson accent)"
+      ],
+      "weaponConstruction": [
+        "Balanced leaf-shaped throwing daggers and recessed finger-ring grips",
+        "Sleeved mechanical dart launchers and concealed spring-pin crossbows",
+        "Multi-piece interlocking bracer and collar clasps"
+      ],
+      "materialConcepts": [
+        "spring_tempered_steel",
+        "blackened_iron",
+        "lacquered_ebony",
+        "braided_silk_cord"
+      ],
+      "animationPrinciples": [
+        "Micro-anticipation stillness followed by explosive single-frame release",
+        "Minimal wasted recovery motion"
+      ],
+      "visualGrammar": [
+        "razor_tapered_leaf_dagger",
+        "recessed_ring_pommel",
+        "concealed_seam_lines",
+        "stark_high_contrast_edge"
+      ],
+      "kizunaApplication": "Wuxia-inspired daggers, javelins, and hand crossbows emphasize concealed mechanical seams, finger-ring pommels, and disciplined high-contrast metallurgy.",
+      "sourceReferences": [
+        "Gu Long wuxia mystery tradition (general archetype study only)",
+        "Historical Chinese concealed dart craftsmanship"
+      ],
+      "copyrightConsiderations": "No copying of named fictional throwing knives or proprietary characters.",
+      "culturalConsiderations": "Keep historical mechanical craft distinct from fictional instantaneous martial feats.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "referenceId": "wuxia_liang_yusheng_orthodox_blades",
+      "genre": "Wuxia",
+      "medium": "Literature / Historical Martial Fiction",
+      "historicalOrFictional": "HYBRID_HISTORICAL_FICTIONAL",
+      "workOrTradition": "Frontier & Orthodox Sect Armaments and Ceremonial Heritage (Liang Yusheng tradition)",
+      "creatorOrStudio": "Liang Yusheng literary tradition",
+      "designPrinciples": [
+        "Pair poetic regional craft identity (frontier iron, mountain frost-jade, court bronze) with disciplined martial geometry",
+        "Ceremonial engravings and sect medallions sit within structural guards and collars"
+      ],
+      "weaponConstruction": [
+        "Paired twin-blade harmony (complementary guard silhouettes)",
+        "Frontier heavy-spine sabers and mountain-sect scholar-swords"
+      ],
+      "materialConcepts": [
+        "forged_frontier_steel",
+        "carved_jade_fittings",
+        "engraved_bronze_collar",
+        "wrapped_rawhide"
+      ],
+      "animationPrinciples": [
+        "Circular parrying footwork and counter-arc sword trajectories",
+        "Grounded hip-driven cleave weight"
+      ],
+      "visualGrammar": [
+        "jade_collar_accent",
+        "scholarly_geometric_guard",
+        "paired_asymmetric_edge_profile"
+      ],
+      "kizunaApplication": "Guides KIZUNA Set item cohesion: paired sect pieces share workshop fittings and alloy finishes while keeping distinct individual silhouettes.",
+      "sourceReferences": [
+        "Liang Yusheng wuxia literary corpus — general genre aesthetics & historical frontier weapon references"
+      ],
+      "copyrightConsiderations": "No named fictional swords or sect emblems reproduced.",
+      "culturalConsiderations": "Separate historical Ming/Qing frontier weapons from romanticized literary attributes.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "referenceId": "xianxia_cultivation_spirit_swords",
+      "genre": "Xianxia",
+      "medium": "Chinese Immortal-Cultivation Literature / Donghua",
+      "historicalOrFictional": "FICTIONAL_DESIGN",
+      "workOrTradition": "Spiritual Swords (Feijian), Channelled Alloy Cores & Immortal Cultivation Artifacts",
+      "creatorOrStudio": "Chinese Xianxia Literary & Donghua Design Tradition",
+      "designPrinciples": [
+        "Even hovering or spirit-channelled weapons must possess believable physical metalwork, jade/bronze mounts, and structural balance with Aura OFF",
+        "Energy flows along recessed fuller channels, carved formation collars, and suspended ring-seals rather than opaque glow",
+        "Layered floating silk ribbons and jade-linked waist pendants frame movement without obscuring collision geometry"
+      ],
+      "weaponConstruction": [
+        "Split-fuller spiritual jian with recessed spirit-stone cradle inside the crossguard",
+        "Floating concentric brass/jade formation rings mechanically aligned to an anchor axis",
+        "Refining-furnace tripod silhouettes adapted into mythic staff heads and charm vessels"
+      ],
+      "materialConcepts": [
+        "FICTIONAL: Spirit-veined steel",
+        "FICTIONAL: Cold celestial jade & furnace-refined spirit bronze",
+        "FICTIONAL: Inscribed talisman seal plates mounted in real metal frames"
+      ],
+      "animationPrinciples": [
+        "Controlled hovering poise with subtle harmonic bob before linear thrust release",
+        "Circular seal rotation during windup telegraph transitioning into directional lock"
+      ],
+      "visualGrammar": [
+        "recessed_energy_fuller",
+        "concentric_formation_ring",
+        "jade_cradle_guard",
+        "tripod_censer_finial"
+      ],
+      "kizunaApplication": "Powers KIZUNA cultivator-inspired swords, wands, and mythic charms with disciplined recessed channels and jade-bronze seats—strictly tagged FICTIONAL_DESIGN.",
+      "sourceReferences": [
+        "Contemporary Xianxia literary & donghua visual-development conventions (non-derivative synthesis)"
+      ],
+      "copyrightConsiderations": "Zero copying of specific donghua/novel weapons or proprietary studio assets.",
+      "culturalConsiderations": "Strictly distinguished from real Daoist sacred ritual implements; never present fictional cultivation alchemy as historical metallurgy.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "referenceId": "xuanhuan_hybrid_arcane_relics",
+      "genre": "Xuanhuan",
+      "medium": "Chinese High-Fantasy / Science-Fantasy Literature & Donghua",
+      "historicalOrFictional": "FICTIONAL_DESIGN",
+      "workOrTradition": "Ancient Technological Relics, Beast-Core Forging & Mechanical-Magical Hybrids",
+      "creatorOrStudio": "Chinese Xuanhuan Speculative Fantasy Tradition",
+      "designPrinciples": [
+        "Combine ancient bronze/stone relic weight with articulated clockwork or floating energy containment",
+        "Treat beast-derived bones, scales, and cores as load-bearing structural housings rather than glued decals",
+        "Transformative weapons show visible hinge seams, sliding rails, and locking collars explaining how they shift state"
+      ],
+      "weaponConstruction": [
+        "Segmented alloy staff shaft with suspended crystalline containment core locked by opposing caliper claws",
+        "Beast-carapace shield reinforced with forged brass ribs and embedded resonance core",
+        "Articulated multi-segment blade or rail crossbow with interlocking recoil plates"
+      ],
+      "materialConcepts": [
+        "FICTIONAL: Cosmic star-iron",
+        "FICTIONAL: Abyssal beast-bone laminated with bronze straps",
+        "FICTIONAL: Suspended arcane containment caliper frames"
+      ],
+      "animationPrinciples": [
+        "Segmented mechanical expansion during attack windup telegraph",
+        "Core compression before release followed by recoil snap-back"
+      ],
+      "visualGrammar": [
+        "caliper_claw_containment",
+        "segmented_alloy_ribs",
+        "articulated_hinge_seams",
+        "inset_beast_core_housing"
+      ],
+      "kizunaApplication": "Expands KIZUNA fantasy/sci-fi vocabulary (Boss Relics, Xuanhuan-inspired staves, mechanical crossbows, cosmic mythic charms) without importing external cultivation hierarchies.",
+      "sourceReferences": [
+        "Xuanhuan speculative fantasy design conventions (non-derivative original KIZUNA synthesis)"
+      ],
+      "copyrightConsiderations": "Do not import external novel worldbuilding hierarchies, named realms, or copyrighted artifacts.",
+      "culturalConsiderations": "Explicitly tagged FICTIONAL_DESIGN; zero claims of real-world metallurgical fact.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "referenceId": "jln_fantasy_magitech_equipment",
+      "genre": "Japanese Light Novel",
+      "medium": "Illustrated Fantasy / Isekai / Magitech / Dark Fantasy Light Novels",
+      "historicalOrFictional": "FICTIONAL_DESIGN",
+      "workOrTradition": "Character-Specific Signature Equipment, Magitech Mechanisms & Layered Adventurer Gear",
+      "creatorOrStudio": "Japanese Light Novel Visual Development Tradition (Isekai, Sword-and-Sorcery, Magitech, Dark & Science Fantasy)",
+      "designPrinciples": [
+        "Every signature weapon features ONE unforgettable central mechanical or ornamental centerpiece readable at thumbnail scale",
+        "Clear progression ladder: practical leather/iron starter gear -> guild-crafted steel/brass -> character-bound mythic mechanism",
+        "Asymmetric layered adventure armour (pauldrons, belts, cloak clasps, strapped scabbards) creates iconic hero silhouettes"
+      ],
+      "weaponConstruction": [
+        "Central clockwork/mana-cylinder revolver chamber or prism lock inside sword guards and staff heads",
+        "Folding bayonet/rail crossbows with visible sight prisms and bolt drums",
+        "Multi-layered crest shields combining steel rim, enamelled heraldic plate, and recessed core latch"
+      ],
+      "materialConcepts": [
+        "FICTIONAL: Astral Silver bright alloy",
+        "FICTIONAL: Mana-conductive brass coils & catalyst phials",
+        "REAL BASE: Layered boiled leather & tempered steel"
+      ],
+      "animationPrinciples": [
+        "Distinct weapon-ready idle stance per weapon class",
+        "Visible charge-lock click or cylinder spin at target-lock commit frame"
+      ],
+      "visualGrammar": [
+        "central_relic_mechanism",
+        "asymmetric_guard_wing",
+        "layered_strap_and_buckle_details",
+        "prism_sight_housing"
+      ],
+      "kizunaApplication": "Shapes KIZUNA Mythic relics, Crossbows, Wands, and Sev/SevF equipment silhouette progression so items visibly reflect rarity, Trait Stats, and Special Spells.",
+      "sourceReferences": [
+        "General Japanese light-novel visual development and official artbook craft principles (non-derivative)"
+      ],
+      "copyrightConsiderations": "Do not copy copyrighted light-novel illustrations, characters, or trademarked weapons.",
+      "culturalConsiderations": "Tagged FICTIONAL_DESIGN.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "referenceId": "anime_donghua_visual_development",
+      "genre": "Anime & Donghua Visual Development",
+      "medium": "2D/3D Action Animation Production Craft",
+      "historicalOrFictional": "FICTIONAL_DESIGN",
+      "workOrTradition": "Japanese Sakuga Anime & Chinese Action Donghua Silhouette, Material & Motion Principles",
+      "creatorOrStudio": "Professional Japanese Anime & Chinese Donghua Action Animation Craft",
+      "designPrinciples": [
+        "60 / 30 / 10 material value hierarchy: 60% primary structural base, 30% secondary trim/cloth, 10% high-contrast focal accent",
+        "Three-distance silhouette readability: large shape -> medium part breakup -> fine material surface cues",
+        "Costume layering separates torso anchor, shoulder/hip silhouette modifiers, and trailing cloth/ribbon secondary motion"
+      ],
+      "weaponConstruction": [
+        "Clear grip-to-guard-to-striking-surface mass distribution",
+        "Sharp value separation between blade edge, fuller shadow, and hilt wrap"
+      ],
+      "materialConcepts": [
+        "Specular ramp contrast: matte cloth/leather vs crisp banded metallic highlight vs faceted translucent crystal"
+      ],
+      "animationPrinciples": [
+        "Coiled body-load anticipation (hips & shoulders counter-rotate before strike)",
+        "Physical weapon path leads contact; smear arcs and impact flashes reinforce—never contradict—the authoritative hitbox",
+        "Hitstop freeze-frame (2–4 frames) on heavy contact plus delayed cape/hair/tassel settle on recovery"
+      ],
+      "visualGrammar": [
+        "clean_three_tier_silhouette",
+        "banded_metallic_specular",
+        "layered_cape_and_sash_motion",
+        "grounded_footwork_weight"
+      ],
+      "kizunaApplication": "Guides KIZUNA Hero Avatar upgrades (Sev, SevF, Valkyrie preserving fire/ice wings, Werewolf) and boss attack anticipation/contact/recovery continuity within the universal combat-spatial contract.",
+      "sourceReferences": [
+        "Standard Japanese anime sakuga & Chinese action donghua production principles"
+      ],
+      "copyrightConsiderations": "Transferable visual-development and animation principles only; zero copied anime or donghua character designs.",
+      "culturalConsiderations": "Combines Japanese anime timing discipline with Chinese donghua martial fluidity respectfully.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "referenceId": "video_game_equipment_architecture",
+      "genre": "Video Game Equipment Design",
+      "medium": "Action RPG / Dark Fantasy / Sci-Fi Game Art Direction",
+      "historicalOrFictional": "FICTIONAL_DESIGN",
+      "workOrTradition": "Action-RPG Silhouette Storytelling, Boss Relic Continuity & Faction Craftsmanship",
+      "creatorOrStudio": "Industry Action-RPG & Sci-Fi Equipment Craft Principles (Diablo II/IV, WoW, Soulsborne, Monster Hunter, Final Fantasy, Elder Scrolls, Destiny, Warframe)",
+      "designPrinciples": [
+        "Equipment silhouette and material immediately communicate item class, rarity tier, biome/boss origin, and combat role before hovering text",
+        "Boss relics inherit physical geometry, material language, and signature weapon parts directly from the defeated boss",
+        "Modular faction engineering grammar differentiates industrial, arcane, organic, and sci-fi relic lineages"
+      ],
+      "weaponConstruction": [
+        "Unmistakable inventory-slot silhouette read at 48x48 and 64x64 with zero glowing border required",
+        "Direct visual handoff: Boss Equipment -> Boss Attack -> Defeat -> Relic Drop -> Player Equipment"
+      ],
+      "materialConcepts": [
+        "Wear, battle-scarring, hammered temper, organic chitin/bone plates, and modular machined housings tied directly to origin lore"
+      ],
+      "animationPrinciples": [
+        "Clear weapon-reach correspondence between held sprite, attack ribbon, and authoritative swept collision capsule"
+      ],
+      "visualGrammar": [
+        "boss_part_lineage",
+        "rarity_through_craft_complexity",
+        "faction_material_cohesion",
+        "thumbnail_readability"
+      ],
+      "kizunaApplication": "Establishes KIZUNA Boss Relic continuity, Set workshop identity, and 8 cohesive Item Families across all 233 Unique/Set/Mythic items.",
+      "sourceReferences": [
+        "Publicly discussed game art-direction principles across ARPG, Soulsborne, hunting-action, and sci-fi looter genres"
+      ],
+      "copyrightConsiderations": "Zero copyrighted game assets or signature weapons copied; all KIZUNA items remain original designs.",
+      "culturalConsiderations": "Tagged FICTIONAL_DESIGN.",
+      "approvalStatus": "RESEARCH_VERIFIED"
+    }
+  ],
+  "materialScienceLibrary": [
+    {
+      "materialId": "iron",
+      "name": "Wrought & Forged Iron",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Low-carbon utilitarian ferrous metal.",
+      "visualAppearance": "Charcoal-slate grey with muted satin highlights.",
+      "surfaceTexture": "hammered_scale",
+      "structuralBehavior": "Tough and malleable; thicker cross-sections.",
+      "manufacturingMethods": [
+        "bloomery_smelting",
+        "hot_forging",
+        "cold_riveting"
+      ],
+      "joiningMethods": [
+        "rivets",
+        "collars",
+        "forge_welds"
+      ],
+      "corrosionAndAgeing": "Black forge-scale or warm iron-oxide patina.",
+      "reflectivity": 0.34,
+      "characteristicDefects": [
+        "hammer_marks",
+        "scale_pitting"
+      ],
+      "suitableDecorativeTechniques": [
+        "punching",
+        "rivet_rows",
+        "ipsak_inlay"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "forged_steel",
+        "geometryCue": "thick_riveted_frames_and_hammered_bevels"
+      }
+    },
+    {
+      "materialId": "steel",
+      "name": "Hardened & Tempered Steel",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Heat-treated iron-carbon alloy for keen edges and fullers.",
+      "visualAppearance": "Cool bright metallic gradient with crisp specular edge bevels.",
+      "surfaceTexture": "directional_grain",
+      "structuralBehavior": "High tensile strength; supports slim distal tapers and fullers.",
+      "manufacturingMethods": [
+        "forging",
+        "quenching",
+        "tempering",
+        "grinding"
+      ],
+      "joiningMethods": [
+        "peened_pommel",
+        "threaded_tang",
+        "brazed_collar"
+      ],
+      "corrosionAndAgeing": "Subtle grey oxide or blued heat temper.",
+      "reflectivity": 0.72,
+      "characteristicDefects": [
+        "grind_scratches",
+        "temper_line"
+      ],
+      "suitableDecorativeTechniques": [
+        "fullering",
+        "bluing",
+        "acid_etching",
+        "koftgari"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "forged_steel",
+        "geometryCue": "crisp_fuller_lines_and_sharp_edge_bevels"
+      }
+    },
+    {
+      "materialId": "bronze",
+      "name": "Cast Tin-Copper Bronze",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Cast copper-tin alloy for sculpted sockets and medallions.",
+      "visualAppearance": "Warm amber-brown core with olive/verdigris recesses.",
+      "surfaceTexture": "cast_patina",
+      "structuralBehavior": "Excels in cast 3D forms and mid-rib reinforcement.",
+      "manufacturingMethods": [
+        "lost_wax_casting",
+        "piece_mold_casting",
+        "chasing"
+      ],
+      "joiningMethods": [
+        "integral_socket_casting",
+        "bronze_rivets"
+      ],
+      "corrosionAndAgeing": "Olive cuprite or blue-green verdigris patina.",
+      "reflectivity": 0.56,
+      "characteristicDefects": [
+        "cast_seam_chasing",
+        "verdigris_crevices"
+      ],
+      "suitableDecorativeTechniques": [
+        "high_relief_casting",
+        "chasing",
+        "gilding"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "ancient_bronze",
+        "geometryCue": "cast_ribs_sockets_and_verdigris_recesses"
+      }
+    },
+    {
+      "materialId": "brass",
+      "name": "Clockwork & Architectural Brass",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Copper-zinc alloy for gears, triggers, and astrolabe frames.",
+      "visualAppearance": "Bright yellow-ochre sheen with crisp machined bevels.",
+      "surfaceTexture": "machined_filigree",
+      "structuralBehavior": "Low-friction and highly machinable for articulated parts.",
+      "manufacturingMethods": [
+        "casting",
+        "lathe_turning",
+        "engraving"
+      ],
+      "joiningMethods": [
+        "brass_screws",
+        "brazing",
+        "threaded_collars"
+      ],
+      "corrosionAndAgeing": "Honey-ochre tarnish with bright handled edges.",
+      "reflectivity": 0.68,
+      "characteristicDefects": [
+        "turned_tool_rings",
+        "edge_tarnish"
+      ],
+      "suitableDecorativeTechniques": [
+        "pierced_gearwork",
+        "guilloche_turning"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "astral_brass",
+        "geometryCue": "geared_collars_and_precision_chamfered_frames"
+      }
+    },
+    {
+      "materialId": "copper",
+      "name": "Hammered Native & Patinated Copper",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Warm rose-orange ductile metal for repoussé and coils.",
+      "visualAppearance": "Salmon-copper highlight shifting to burnt sienna and verdigris.",
+      "surfaceTexture": "planished_warm",
+      "structuralBehavior": "Malleable when annealed; work-hardens cleanly.",
+      "manufacturingMethods": [
+        "cold_hammering",
+        "annealing",
+        "repousse"
+      ],
+      "joiningMethods": [
+        "soldering",
+        "riveting",
+        "wrapped_coils"
+      ],
+      "corrosionAndAgeing": "Warm chocolate brown and turquoise verdigris.",
+      "reflectivity": 0.64,
+      "characteristicDefects": [
+        "hammer_planish_dimples"
+      ],
+      "suitableDecorativeTechniques": [
+        "repousse",
+        "cloisonne_wire",
+        "enamelling"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "patinated_copper",
+        "geometryCue": "planished_plates_coiled_wires_and_oxide_seams"
+      }
+    },
+    {
+      "materialId": "silver",
+      "name": "Sterling & Oxidized Shibuichi Silver",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Luminous cool-white metal for wire inlay and sculptural filigree.",
+      "visualAppearance": "Bright white specular flash against charcoal oxidized grooves.",
+      "surfaceTexture": "satin_brushed",
+      "structuralBehavior": "Ductile for intricate settings and flush wire inlay.",
+      "manufacturingMethods": [
+        "casting",
+        "raising",
+        "chasing",
+        "soldering"
+      ],
+      "joiningMethods": [
+        "hard_silver_soldering",
+        "hinge_pins"
+      ],
+      "corrosionAndAgeing": "Dark sulfide recess contrast.",
+      "reflectivity": 0.88,
+      "characteristicDefects": [
+        "dark_recess_sulfide"
+      ],
+      "suitableDecorativeTechniques": [
+        "niello",
+        "oxidized_chasing",
+        "ipsak_inlay"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "shibuichi_silver",
+        "geometryCue": "high_contrast_oxidized_grooves_and_fine_wire_inlay"
+      }
+    },
+    {
+      "materialId": "gold",
+      "name": "High-Karat Cast & Foil Gold",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Non-tarnishing noble metal for granulation, filigree, and kundan bezels.",
+      "visualAppearance": "Warm buttery yellow highlight and deep chestnut shadow.",
+      "surfaceTexture": "granulation_filigree",
+      "structuralBehavior": "Dense and soft; used as bezels, cages, bosses, or gilding.",
+      "manufacturingMethods": [
+        "lost_wax_casting",
+        "granulation",
+        "filigree_twisting",
+        "gilding"
+      ],
+      "joiningMethods": [
+        "colloidal_soldering",
+        "kundan_cold_fusion",
+        "bezel_burnishing"
+      ],
+      "corrosionAndAgeing": "Impervious to rust; soft satin burnish.",
+      "reflectivity": 0.84,
+      "characteristicDefects": [
+        "micro_granule_texture"
+      ],
+      "suitableDecorativeTechniques": [
+        "granulation",
+        "filigree",
+        "kundan_setting",
+        "meenakari_enamel"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "tarnished_gold",
+        "geometryCue": "beaded_borders_filigree_cages_and_scalloped_bezels"
+      }
+    },
+    {
+      "materialId": "platinum",
+      "name": "Architectural Platinum",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Dense white noble metal enabling whisper-thin architectural prongs.",
+      "visualAppearance": "Cool-neutral silver-white with dense satiny gallery edges.",
+      "surfaceTexture": "mirror_architectural",
+      "structuralBehavior": "Holds gemstones securely with minimal prong thickness.",
+      "manufacturingMethods": [
+        "high_temp_casting",
+        "precision_hand_fabrication"
+      ],
+      "joiningMethods": [
+        "platinum_welding",
+        "precision_prong_cradles"
+      ],
+      "corrosionAndAgeing": "Zero oxidation; prized satin patina.",
+      "reflectivity": 0.82,
+      "characteristicDefects": [
+        "satin_micro_patina"
+      ],
+      "suitableDecorativeTechniques": [
+        "six_prong_cathedral_galleries",
+        "pave_settings"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "shibuichi_silver",
+        "geometryCue": "slender_open_cathedral_prongs_and_light_apertures"
+      }
+    },
+    {
+      "materialId": "titanium",
+      "name": "Machined Aerospace Titanium",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "High strength-to-weight modern metal for trusses and rails.",
+      "visualAppearance": "Cool gunmetal-pewter with crisp CNC chamfers and anodized accents.",
+      "surfaceTexture": "cnc_chamfer",
+      "structuralBehavior": "Enables open weight-relief truss cutouts and slim spars.",
+      "manufacturingMethods": [
+        "cnc_milling",
+        "additive_laser_sintering",
+        "voltage_anodizing"
+      ],
+      "joiningMethods": [
+        "hex_bolts",
+        "laser_welds",
+        "dovetail_rails"
+      ],
+      "corrosionAndAgeing": "Self-passivating oxide layer.",
+      "reflectivity": 0.58,
+      "characteristicDefects": [
+        "machined_step_lines"
+      ],
+      "suitableDecorativeTechniques": [
+        "weight_relief_cutouts",
+        "anodized_stripes"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "titanium_composite",
+        "geometryCue": "truss_cutouts_hex_fasteners_and_anodized_chamfers"
+      }
+    },
+    {
+      "materialId": "nickel_alloys",
+      "name": "Nickel-Iron & Superalloy Banding",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Bright corrosion-resistant nickel alloys for pamor lamination and heat baffles.",
+      "visualAppearance": "Bright silvery veins contrasting dark etched steel.",
+      "surfaceTexture": "pamor_banded",
+      "structuralBehavior": "High thermal stability and vivid lamination contrast.",
+      "manufacturingMethods": [
+        "pattern_weld_lamination",
+        "acid_etching"
+      ],
+      "joiningMethods": [
+        "forge_welding",
+        "precision_flanges"
+      ],
+      "corrosionAndAgeing": "Remains bright white after acid etching.",
+      "reflectivity": 0.74,
+      "characteristicDefects": [
+        "organic_layer_undulation"
+      ],
+      "suitableDecorativeTechniques": [
+        "pamor_wave_etching",
+        "machined_heat_baffles"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "forged_steel",
+        "geometryCue": "high_contrast_banded_blade_striations"
+      }
+    },
+    {
+      "materialId": "layered_metals",
+      "name": "Pattern-Welded, Wootz & Shakudō Layered Metals",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Composite metallic systems combining contrasting alloys.",
+      "visualAppearance": "Watered ripples, chevron welds, or purple-black shakudō with gold.",
+      "surfaceTexture": "hamon_and_watered_grain",
+      "structuralBehavior": "Balances hard cutting edge with shock-absorbing core.",
+      "manufacturingMethods": [
+        "folding_and_welding",
+        "crucible_carbide_banding",
+        "clay_tempering"
+      ],
+      "joiningMethods": [
+        "habaki_collars",
+        "mekugi_pegs",
+        "koftgari_inlay"
+      ],
+      "corrosionAndAgeing": "Patina deepens layer contrast.",
+      "reflectivity": 0.62,
+      "characteristicDefects": [
+        "forge_weld_ripples",
+        "hamon_cloud_line"
+      ],
+      "suitableDecorativeTechniques": [
+        "hamon_polishing",
+        "shakudo_patina"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "shakudo_patina",
+        "geometryCue": "visible_hamon_wave_and_contrasting_collar_fittings"
+      }
+    },
+    {
+      "materialId": "ceramics",
+      "name": "Technical & Glazed Armor Ceramics",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "High-hardness sintered ceramic plates and kiln-fired porcelain housings.",
+      "visualAppearance": "Smooth ivory or matte carbon-ceramic tiles with crisp bevel seams.",
+      "surfaceTexture": "segmented_ceramic_tile",
+      "structuralBehavior": "Extremely hard; engineered in modular overlapping tiles.",
+      "manufacturingMethods": [
+        "kiln_sintering",
+        "glaze_vitrification",
+        "composite_backing"
+      ],
+      "joiningMethods": [
+        "recessed_metal_frames",
+        "backing_channels"
+      ],
+      "corrosionAndAgeing": "Zero rust; hairline crazing.",
+      "reflectivity": 0.66,
+      "characteristicDefects": [
+        "glaze_crazing",
+        "tile_seam_lines"
+      ],
+      "suitableDecorativeTechniques": [
+        "gold_kintsugi_seam_repair",
+        "beveled_tile_arrays"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "titanium_composite",
+        "geometryCue": "segmented_modular_armor_tiles_with_frame_seams"
+      }
+    },
+    {
+      "materialId": "glass",
+      "name": "Vitreous Enamel & Catalyst Glass",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Kiln-fused enamel cells, optical lenses, and containment vials.",
+      "visualAppearance": "High-saturation translucent colour with sharp white specular crescent.",
+      "surfaceTexture": "vitreous_gloss",
+      "structuralBehavior": "Brittle; always requires protective metal bezel or wire cell cage.",
+      "manufacturingMethods": [
+        "glassblowing",
+        "cloisonne_enamelling",
+        "optical_grinding"
+      ],
+      "joiningMethods": [
+        "metal_bezels",
+        "gasketed_brass_caps",
+        "wire_cells"
+      ],
+      "corrosionAndAgeing": "Subtle iridescent bloom.",
+      "reflectivity": 0.9,
+      "characteristicDefects": [
+        "tiny_fired_bubbles"
+      ],
+      "suitableDecorativeTechniques": [
+        "cloisonne",
+        "plique_a_jour",
+        "guilloche_enamel"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "kundan_gold",
+        "geometryCue": "caged_lens_or_enamel_cell_windows"
+      }
+    },
+    {
+      "materialId": "obsidian",
+      "name": "Knapped Volcanic Obsidian",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Volcanic glass knapped into razor conchoidal flakes in hardwood or bronze channels.",
+      "visualAppearance": "Pitch-black core with glassy flake ridges.",
+      "surfaceTexture": "conchoidal_veins",
+      "structuralBehavior": "Ultra-sharp edge, brittle; mounted as replaceable segmented teeth.",
+      "manufacturingMethods": [
+        "pressure_flaking",
+        "channel_insetting"
+      ],
+      "joiningMethods": [
+        "resin_channel_bedding",
+        "wrapped_metal_clamps"
+      ],
+      "corrosionAndAgeing": "Maintains glass lustre; chips along conchoidal arcs.",
+      "reflectivity": 0.78,
+      "characteristicDefects": [
+        "stepped_conchoidal_ripples"
+      ],
+      "suitableDecorativeTechniques": [
+        "stepped_blade_segmentation"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "obsidian_volcanic",
+        "geometryCue": "stepped_conchoidal_notches_and_dark_glass_ridges"
+      }
+    },
+    {
+      "materialId": "crystal",
+      "name": "Faceted Mineral & Glacial Crystal",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Crystalline mineral formations defined by planar cleavage and optical facets.",
+      "visualAppearance": "Crisp hexagonal facet planes with bright internal table bounce.",
+      "surfaceTexture": "sharp_facets",
+      "structuralBehavior": "Rigid anisotropic cleavage; requires prong baskets or tension collars.",
+      "manufacturingMethods": [
+        "lapidary_faceting",
+        "crystal_cleaving"
+      ],
+      "joiningMethods": [
+        "prong_baskets",
+        "tension_collars",
+        "channel_rails"
+      ],
+      "corrosionAndAgeing": "Internal silk inclusions or frost planes.",
+      "reflectivity": 0.92,
+      "characteristicDefects": [
+        "internal_cleavage_planes"
+      ],
+      "suitableDecorativeTechniques": [
+        "step_cut_faceting",
+        "cathedral_prong_mounts"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "frost_crystal",
+        "geometryCue": "stepped_hexagonal_facets_clamped_in_metal_prongs"
+      }
+    },
+    {
+      "materialId": "stone",
+      "name": "Carved Jade, Lapis & Monolithic Basalt",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Dense carved ornamental and structural stones (nephrite jade, lapis, basalt).",
+      "visualAppearance": "Waxy-satin translucent jade depth or matte flecked basalt.",
+      "surfaceTexture": "carved_mineral",
+      "structuralBehavior": "High compressive strength; shaped by abrasive grinding.",
+      "manufacturingMethods": [
+        "abrasive_grinding",
+        "relief_carving",
+        "polishing"
+      ],
+      "joiningMethods": [
+        "metal_bezel_frames",
+        "carved_dovetail_slides"
+      ],
+      "corrosionAndAgeing": "Soft waxy handling sheen.",
+      "reflectivity": 0.42,
+      "characteristicDefects": [
+        "mineral_veining"
+      ],
+      "suitableDecorativeTechniques": [
+        "bi_disc_piercing",
+        "cloud_relief_carving"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "celestial_jade",
+        "geometryCue": "waxy_carved_collars_and_pierced_jade_rings"
+      }
+    },
+    {
+      "materialId": "wood",
+      "name": "Seasoned & Lacquered Hardwood",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Straight-grained ash, walnut, ebony, and urushi-lacquered timber.",
+      "visualAppearance": "Directional fibrous grain streaks with warm amber or lacquer sheen.",
+      "surfaceTexture": "directional_wood_grain",
+      "structuralBehavior": "Absorbs shock along grain; reinforced with metal ferrules.",
+      "manufacturingMethods": [
+        "split_grain_shaping",
+        "carving",
+        "urushi_lacquering"
+      ],
+      "joiningMethods": [
+        "metal_ferrules",
+        "mortise_and_tenon",
+        "cord_bindings"
+      ],
+      "corrosionAndAgeing": "Burnishes at grip points.",
+      "reflectivity": 0.3,
+      "characteristicDefects": [
+        "grain_knots",
+        "grip_burnish_wear"
+      ],
+      "suitableDecorativeTechniques": [
+        "carved_fluting",
+        "urushi_lacquer",
+        "brass_ferrules"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "lacquered_wood",
+        "geometryCue": "grain_lines_carved_stocks_and_banded_ferrules"
+      }
+    },
+    {
+      "materialId": "bone",
+      "name": "Carved Bone, Horn & Organic Chitin",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Anatomical ivory, antler, horn, and armoured carapace.",
+      "visualAppearance": "Warm cream-parchment or emerald-chitin sheen with fluted ribs.",
+      "surfaceTexture": "anatomical_ribs",
+      "structuralBehavior": "Compressive elasticity and natural sculptural curves.",
+      "manufacturingMethods": [
+        "splitting",
+        "carving",
+        "sinew_lamination"
+      ],
+      "joiningMethods": [
+        "sinew_lashing",
+        "pinned_scales",
+        "bronze_straps"
+      ],
+      "corrosionAndAgeing": "Yellows warmly into aged parchment-ochre.",
+      "reflectivity": 0.44,
+      "characteristicDefects": [
+        "fine_age_cracks",
+        "natural_curvature"
+      ],
+      "suitableDecorativeTechniques": [
+        "scrimshaw_engraving",
+        "ribbed_fluting"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "carved_bone",
+        "geometryCue": "curved_ribbed_contours_and_lashed_joints"
+      }
+    },
+    {
+      "materialId": "leather",
+      "name": "Boiled Hide & Stitched Grip Leather",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Tanned and cuir-bouilli hardened hide for grips and layered armour.",
+      "visualAppearance": "Matte warm umber with diagonal wrap seams and stitched borders.",
+      "surfaceTexture": "wrapped_grain",
+      "structuralBehavior": "Flexible shock-damping grip over rigid cores.",
+      "manufacturingMethods": [
+        "vegetable_tanning",
+        "cuir_bouilli_molding",
+        "spiral_wrapping"
+      ],
+      "joiningMethods": [
+        "stitching",
+        "brass_buckles",
+        "lacing"
+      ],
+      "corrosionAndAgeing": "Dark burnished palm patina.",
+      "reflectivity": 0.18,
+      "characteristicDefects": [
+        "crease_lines"
+      ],
+      "suitableDecorativeTechniques": [
+        "tooling",
+        "diamond_cord_overwrap"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "lacquered_wood",
+        "geometryCue": "diagonal_grip_wraps_and_stitched_straps"
+      }
+    },
+    {
+      "materialId": "textiles",
+      "name": "Woven Silk Cord, Tassels & Weighted Sash Cloth",
+      "realOrFictional": "REAL_PHYSICAL",
+      "identity": "Braided tsuka-ito wrap, wuxia pommel tassels, and layered hero sashes.",
+      "visualAppearance": "Matte woven crosshatch texture with flowing trailing silhouettes.",
+      "surfaceTexture": "woven_cord",
+      "structuralBehavior": "Grip friction and secondary animation readability.",
+      "manufacturingMethods": [
+        "braiding",
+        "brocade_weaving",
+        "tassel_knotting"
+      ],
+      "joiningMethods": [
+        "diamond_handle_wrapping",
+        "ring_loop_knotting"
+      ],
+      "corrosionAndAgeing": "Softened dye and hem wear.",
+      "reflectivity": 0.12,
+      "characteristicDefects": [
+        "woven_diamond_relief"
+      ],
+      "suitableDecorativeTechniques": [
+        "diamond_tsuka_ito",
+        "knotted_pommel_tassels"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "tarnished_gold",
+        "geometryCue": "diamond_wrap_grips_and_flowing_pommel_tassels"
+      }
+    },
+    {
+      "materialId": "fantasy_alloys",
+      "name": "KIZUNA Spirit-Veined & Void-Onyx Fantasy Alloys",
+      "realOrFictional": "FICTIONAL_DESIGN",
+      "identity": "Original KIZUNA fictional metallurgy anchored in believable physical construction.",
+      "visualAppearance": "Deep obsidian-indigo or dark violet metallic body with recessed conduit seams.",
+      "surfaceTexture": "veined_conduit",
+      "structuralBehavior": "FICTIONAL: Channels arcane energy along recessed fullers and caliper mounts.",
+      "manufacturingMethods": [
+        "fictional_furnace_infusion",
+        "physical_bezel_assembly"
+      ],
+      "joiningMethods": [
+        "formation_collar_clamps",
+        "caliper_claws"
+      ],
+      "corrosionAndAgeing": "Crystalline frost or ember oxidation along conduit seams.",
+      "reflectivity": 0.76,
+      "characteristicDefects": [
+        "conduit_seam_glow_with_aura_on_only"
+      ],
+      "suitableDecorativeTechniques": [
+        "recessed_spirit_channels",
+        "floating_aligned_rings"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "void_onyx",
+        "geometryCue": "recessed_conduit_fullers_and_caliper_containment"
+      }
+    },
+    {
+      "materialId": "scifi_composites",
+      "name": "Engineered Metamaterial & Mag-Rail Sci-Fi Composites",
+      "realOrFictional": "FICTIONAL_EXTRAPOLATION_FROM_REAL_SCIENCE",
+      "identity": "Layered carbon-ceramic armour, additive lattice spars, and speculative magnetic rails.",
+      "visualAppearance": "Matte slate-graphite woven tiles framed by anodized titanium rails.",
+      "surfaceTexture": "layered_composite_grid",
+      "structuralBehavior": "Real composite-matrix engineering extrapolated into modular energy-rail mechanisms.",
+      "manufacturingMethods": [
+        "additive_lattice_fabrication",
+        "autoclave_composite_layup",
+        "five_axis_cnc_rail_milling"
+      ],
+      "joiningMethods": [
+        "hex_fastener_arrays",
+        "magnetic_locking_collars"
+      ],
+      "corrosionAndAgeing": "Thermal discoloration near vents and scuffed matte bevels.",
+      "reflectivity": 0.52,
+      "characteristicDefects": [
+        "modular_panel_seams",
+        "vent_slit_arrays"
+      ],
+      "suitableDecorativeTechniques": [
+        "chamfered_panel_lines",
+        "truss_skeleton_cutouts"
+      ],
+      "kizunaRenderingGrammar": {
+        "engineMaterialKey": "titanium_composite",
+        "geometryCue": "modular_panel_seams_truss_cutouts_and_emitter_rails"
+      }
+    }
+  ],
+  "componentConstructionGrammar": {
+    "Sword": [
+      "BLADE_PROFILE",
+      "TANG_AND_COLLAR",
+      "GUARD_ARCHITECTURE",
+      "GRIP_WRAP",
+      "POMMEL_COUNTERWEIGHT",
+      "ORNAMENT_MOTIF",
+      "OPTIONAL_MAGICAL_CONDUIT"
+    ],
+    "Dagger": [
+      "BLADE_GEOMETRY",
+      "RICASSO_AND_CHOIL",
+      "GUARD_OR_KNUCKLE_FRAME",
+      "GRIP_ANATOMY",
+      "POMMEL_RING_OR_FANG",
+      "CONCEALED_DETAIL",
+      "OPTIONAL_VENOM_OR_ARCANE_SEAM"
+    ],
+    "Spear": [
+      "SPEARHEAD_PROFILE",
+      "SOCKET_COLLAR",
+      "GUARD_FLANGE_OR_LUGS",
+      "SHAFT_GRAIN_AND_BINDINGS",
+      "BUTT_FERRULE_COUNTERWEIGHT",
+      "BANNER_OR_TASSEL",
+      "OPTIONAL_CORE_CRADLE"
+    ],
+    "Javelin": [
+      "AERODYNAMIC_HEAD",
+      "BARB_OR_FLANGE_PROFILE",
+      "COLLAR_LASHING",
+      "BALANCED_THROWING_SHAFT",
+      "FLIGHT_FLETCH_OR_TAIL_RING",
+      "OPTIONAL_ELEMENTAL_TIP"
+    ],
+    "Staff": [
+      "SHAFT_SEGMENTATION",
+      "MECHANICAL_JOINTS",
+      "HEAD_GALLERY_ASSEMBLY",
+      "GEMSTONE_OR_CONTAINMENT_CORE",
+      "WRAP_BINDINGS",
+      "ORNAMENTAL_CREST",
+      "OPTIONAL_FORMATION_RING"
+    ],
+    "Wand": [
+      "TAPERED_CORE_BODY",
+      "GRIP_COLLAR",
+      "TIP_PRONG_OR_BEZEL_CRADLE",
+      "CATALYST_STONE_OR_PRISM",
+      "COUNTER_FINIAL",
+      "OPTIONAL_SUSPENDED_RING"
+    ],
+    "Shield": [
+      "STRUCTURAL_RIM_FRAME",
+      "INNER_CORE_MATERIAL",
+      "REINFORCEMENT_RIBS_OR_RIVETS",
+      "CENTRAL_BOSS_OR_SETTING",
+      "FACE_PROFILE_AND_CUTOUTS",
+      "EMBLEM_RELIEF",
+      "OPTIONAL_WARD_CHANNEL"
+    ],
+    "Crossbow": [
+      "PROD_LIMB_PROFILE",
+      "STOCK_AND_RAIL_CHANNEL",
+      "TRIGGER_OR_CRANK_MECHANISM",
+      "STIRRUP_AND_SIGHT_HOUSING",
+      "BOLT_AND_CABLE_ASSEMBLY",
+      "OPTIONAL_MAGITECH_CHAMBER"
+    ],
+    "Charm": [
+      "PRIMARY_BODY_SILHOUETTE",
+      "ARTICULATED_JOINTS_OR_BAIL",
+      "GEMSTONE_SETTINGS",
+      "GEMSTONES_OR_ENAMEL_CELLS",
+      "FASTENER_CHAIN_OR_CLASP",
+      "DECORATIVE_FILIGREE_STRUCTURE",
+      "OPTIONAL_SEAL_INSCRIPTION"
+    ]
+  },
+  "itemFamilies": {
+    "forged_steel_relics": {
+      "id": "forged_steel_relics",
+      "label": "Forged Steel Relics",
+      "primaryMaterials": [
+        "steel",
+        "iron",
+        "layered_metals"
+      ],
+      "traditions": [
+        "medieval_europe_armoury",
+        "japanese_sword_fittings",
+        "wuxia_jin_yong_jianghu",
+        "roman_military_metallurgy"
+      ],
+      "visualCue": "Crisp fullered spines, heat-treat transitions, and functional guards."
+    },
+    "crystalline_weapons": {
+      "id": "crystalline_weapons",
+      "label": "Crystalline Weapons",
+      "primaryMaterials": [
+        "crystal",
+        "platinum",
+        "glass"
+      ],
+      "traditions": [
+        "tiffany_architectural",
+        "gia_mechanical_settings",
+        "xianxia_cultivation_spirit_swords"
+      ],
+      "visualCue": "Faceted mineral geometry anchored inside architectural prong or tension galleries."
+    },
+    "ancient_ceremonial_equipment": {
+      "id": "ancient_ceremonial_equipment",
+      "label": "Ancient Ceremonial Equipment",
+      "primaryMaterials": [
+        "bronze",
+        "gold",
+        "stone"
+      ],
+      "traditions": [
+        "chinese_historical_metallurgy",
+        "akan_senegalese_goldwork",
+        "mesopotamian_repousse",
+        "ancient_egypt_cloisonne"
+      ],
+      "visualCue": "Cast geometric relief, patinated bronze collars, and carved jade/stone inlays."
+    },
+    "industrial_arcane_devices": {
+      "id": "industrial_arcane_devices",
+      "label": "Industrial Arcane Devices",
+      "primaryMaterials": [
+        "brass",
+        "iron",
+        "glass"
+      ],
+      "traditions": [
+        "westwood_nana_punk",
+        "jln_fantasy_magitech_equipment",
+        "renaissance_cellini_mannerist"
+      ],
+      "visualCue": "Riveted frames, geared clockwork collars, hanging chains, and caged lens cores."
+    },
+    "organic_bone_equipment": {
+      "id": "organic_bone_equipment",
+      "label": "Organic & Bone Equipment",
+      "primaryMaterials": [
+        "bone",
+        "wood",
+        "leather"
+      ],
+      "traditions": [
+        "cartier_panthere_sculptural",
+        "oceania_carved_composite",
+        "central_asian_steppe_laminate",
+        "indigenous_americas_copper_bone"
+      ],
+      "visualCue": "Sculpted fangs, ribbed bone contours, hardwood grain, and sinew bindings."
+    },
+    "royal_jewellery": {
+      "id": "royal_jewellery",
+      "label": "Royal Jewellery & Heirloom Talismans",
+      "primaryMaterials": [
+        "gold",
+        "silver",
+        "glass"
+      ],
+      "traditions": [
+        "etruscan_goldsmithing",
+        "mughal_kundan_meenakari",
+        "byzantine_enamel_filigree",
+        "korean_silla_joseon_craft"
+      ],
+      "visualCue": "Granulation borders, filigree cages, kundan bezels, and vibrant enamel cells."
+    },
+    "spectral_metalwork": {
+      "id": "spectral_metalwork",
+      "label": "Spectral & Cultivation Metalwork",
+      "primaryMaterials": [
+        "fantasy_alloys",
+        "obsidian",
+        "layered_metals"
+      ],
+      "traditions": [
+        "xianxia_cultivation_spirit_swords",
+        "wuxia_gu_long_hidden_mechanisms",
+        "islamic_wootz_damascening",
+        "mesoamerican_obsidian_gold"
+      ],
+      "visualCue": "Dark patinated/obsidian blades with recessed spirit channels and floating ring seals."
+    },
+    "mechanical_scifi_artifacts": {
+      "id": "mechanical_scifi_artifacts",
+      "label": "Mechanical Sci-Fi & Xuanhuan Artifacts",
+      "primaryMaterials": [
+        "scifi_composites",
+        "titanium",
+        "ceramics"
+      ],
+      "traditions": [
+        "modern_industrial_scifi_engineering",
+        "xuanhuan_hybrid_arcane_relics",
+        "video_game_equipment_architecture"
+      ],
+      "visualCue": "Segmented ceramic-titanium plates, caliper containment claws, and modular emitter rails."
+    }
+  },
+  "avatarAndCombatMotionPrinciples": {
+    "avatarApplications": {
+      "normal_sev": {
+        "costumeConstruction": "Layered vanguard surcoat over riveted pauldrons, weighted belt scabbard, and high-contrast gauntlets (60/30/10 value hierarchy).",
+        "silhouetteFocus": "Broad grounded shoulder trapezoid with clear weapon-hand offset.",
+        "weaponOwnership": "Socket-bound two-phase stance (ready guard vs committed strike extension)."
+      },
+      "normal_sevf": {
+        "costumeConstruction": "Tailored agile bladedancer jacket, split trailing sash panels, asymmetric shoulder guard, and streamlined greaves.",
+        "silhouetteFocus": "Distinct narrower waist-to-cape flared silhouette (< 0.80 IoU vs Sev).",
+        "weaponOwnership": "Crisp wuxia/fencing wrist-alignment through WEAPON_SOCKET_R."
+      },
+      "valkyrie_fire_and_ice": {
+        "costumeConstruction": "PRESERVE APPROVED FIRE & ICE VALKYRIE WINGS EXACTLY (immutable frames in core_heroes.kpack.json); harmonize chest-plate rim around existing wing sockets.",
+        "transformationContinuity": "Wing unfurl retains continuous ground shadow anchor."
+      },
+      "werewolf_forms": {
+        "costumeConstruction": "Hunched digitigrade beast silhouette with torn mantle remnants and fur secondary motion.",
+        "silhouetteFocus": "Low predator profile (< 0.65 IoU vs humanoid Sev)."
+      }
+    },
+    "combatAnimationPrinciples": {
+      "stanceAndFootwork": "Lead foot plants visibly before weapon release (wuxia grounded root + sakuga clarity).",
+      "bodyLoadingAnticipation": "Torso and weapon coil during TRACKING -> freeze at LOCKED commit frame.",
+      "weaponTrajectoryAndContact": "Authoritative swept 2.5D contact capsule follows the physical striking surface; decorative glow never expands hidden collision.",
+      "followThroughAndRecovery": "Heavy strikes trigger 2–4 frame hitstop on contact and settle capes/sashes via SecondarySpringSolver.",
+      "spatialContractPreservation": "Strictly enforces SPACE_KINDS_8, OWNERSHIP_CLASSES_10, and evaluateWorld25DWeaponContact."
+    }
+  }
+}

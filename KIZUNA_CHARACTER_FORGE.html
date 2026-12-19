@@ -1612,9 +1612,20 @@
             <h1>Modular Part &amp; FX Catalog</h1>
             <p id="catalogSummary">Browse all benchmark-extracted 3D pieces &amp; companions across 14 slots. Click any piece to equip it live.</p>
           </div>
-          <div style="width:280px;">
-            <input id="inpCatalogSearch" type="text" placeholder="Filter by part, boss source, or slot..." />
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="selCatalogStatus" style="background:#0a1222;border:1px solid var(--border-strong);color:var(--text);padding:6px 8px;border-radius:6px;font-size:11.5px;">
+              <option value="ALL">Status: All Parts</option>
+              <option value="EQUIPPED">Equipped on Rig</option>
+              <option value="BENCHMARK">Benchmark Source</option>
+            </select>
+            <div style="width:260px;">
+              <input id="inpCatalogSearch" type="text" placeholder="Filter by part, boss source, or slot..." />
+            </div>
           </div>
+        </div>
+        <div id="catalogSchemaBanner" style="margin-bottom:10px;padding:7px 10px;border-radius:6px;background:rgba(15,23,42,0.85);border:1px solid rgba(212,169,56,0.32);font-size:11px;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span><strong style="color:#fde047;">KIZUNA 14-Slot Modular Schema</strong> · Decoupled <code>/src/shared/</code> contracts active · Benchmark protection enforced.</span>
+          <span style="color:#4ade80;">Aura-OFF Silhouette &amp; Rig Parity Ready</span>
         </div>
         <div class="catalog-wrap" id="catalogWrap"></div>
       </div>
@@ -1687,7 +1698,7 @@
       COLS,
       ROWS,
       DIRS_8_SPEC
-    } from '/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs?v=FORGE_V5_2';
+    } from '/src/shared/kizuna_modular_part_kit.mjs?v=FORGE_V5_2';
     import {
       HERO_AVATAR_RECIPES,
       MOB_ROSTER_RECIPES,
@@ -1697,7 +1708,7 @@
       getItemColorProfile,
       getForgeWeaponMappingForItem,
       getSpellSpriteKeyForItem
-    } from '/kizuna-2-handoff/scripts/lib/kizuna_avatars_mobs_items_3d.mjs?v=FORGE_V6_0';
+    } from '/src/shared/kizuna_avatars_mobs_items_3d.mjs?v=FORGE_V6_0';
     import {
       MASTER_233_ITEMS_CATALOG,
       AFFIX_POOL_59,
@@ -1710,7 +1721,7 @@
       rollItemStats,
       rollRandomD2Item,
       filterLootItem
-    } from '/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs?v=FORGE_V6_0';
+    } from '/src/shared/kizuna_items_db_233.mjs?v=FORGE_V6_0';
     import {
       MATERIAL_GRAMMAR,
       CRAFT_TRADITIONS,
@@ -1727,7 +1738,11 @@
       sharedItemIconAtlas,
       getCanonicalWeaponRangePx,
       getCanonicalSpellInfo,
-      getBossOriginForItem
+      getBossOriginForItem,
+      auditItemSilhouetteIoU,
+      GLOBAL_CRAFT_TRADITIONS,
+      GENRE_DESIGN_TRADITIONS,
+      ITEM_FAMILIES
     } from '/src/game/item_art_engine.mjs';
     import { sharedArtifactInspector } from '/src/game/artifact_inspector.mjs';
     import {
@@ -1736,19 +1751,24 @@
       WEAPON_SUBCOMPONENT_CATALOG,
       CRYSTAL_SHELL_PRESETS,
       swapWeaponSubComponent,
-      ensureAnatomicalUnderlay
+      ensureAnatomicalUnderlay,
+      assembleModularWeapon
     } from '/src/forge/asset_registry.mjs';
     import {
       BODY_PLANS,
+      JOINT_LIMITS,
       createBodyPlanSkeleton,
       attachSkeletonMirrors,
       rasterizeSkinnedRigToAscii128,
       solveTwoBoneIK,
-      validateSkinWeights
+      validateSkinWeights,
+      paintVertexBoneWeights
     } from '/src/forge/rigging_skinning.mjs';
     import {
       ForgeTimelinePlayer,
-      DEFAULT_7_ATTACK_BOSS_CLIPS
+      DEFAULT_7_ATTACK_BOSS_CLIPS,
+      SecondarySpringSolver,
+      POSE_LIBRARY
     } from '/src/forge/animation_timeline.mjs';
     import {
       MATERIAL_SURFACE_PRESETS,
@@ -1761,8 +1781,21 @@
       ForgeCommandHistory,
       classifyAndRouteForgeIntent,
       comparePackedAsciiFrames,
-      runDeterministicExportPipeline
+      runDeterministicExportPipeline,
+      verifyVisualDiffGate,
+      verifyClipDistinctnessGate
     } from '/src/forge/history_intent_export.mjs';
+
+    window.__KIZUNA_FORGE_TOOLKIT = Object.freeze({
+      SecondarySpringSolver,
+      POSE_LIBRARY,
+      JOINT_LIMITS,
+      paintVertexBoneWeights,
+      verifyVisualDiffGate,
+      verifyClipDistinctnessGate,
+      assembleModularWeapon,
+      auditItemSilhouetteIoU,
+    });
 
     const SAVED_RECIPES_KEY = 'kizuna_forge_saved_recipes_v1';
     const CUSTOM_FIXTURES_KEY = 'kizuna_custom_forge_fixtures_v1';
@@ -3390,7 +3423,9 @@
         (appState.recipe.bodyOverlayFx?.type && appState.recipe.bodyOverlayFx.type !== 'none')
       );
 
-      if (appState.playing || appState.combatPreview || hasLiveFx) {
+      const activeViewEl = document.querySelector('.nav-tab[data-view].active');
+      const is3DViewportActive = !activeViewEl || activeViewEl.dataset.view === 'forge' || activeViewEl.dataset.view === 'items';
+      if (is3DViewportActive && (appState.playing || appState.combatPreview || hasLiveFx)) {
         appState.fxTimeSec += dt;
         if (appState.playing) {
           appState.animPhase = (appState.animPhase + dt * 0.36) % 1;
@@ -5769,11 +5804,16 @@
       const sumEl = document.getElementById('catalogSummary');
       if (sumEl) sumEl.textContent = `Browse all ${totalCount} benchmark-extracted 3D pieces & orbiting companions across ${MODULAR_SLOT_ORDER.length} slots. Click any piece to equip it live.`;
 
+      const statusFilter = document.getElementById('selCatalogStatus')?.value || 'ALL';
       wrap.innerHTML = MODULAR_SLOT_ORDER.map((slot) => {
         const meta = SLOT_META[slot];
-        const items = MODULAR_PART_CATALOG[slot].filter((item) =>
-          !q || item.label.toLowerCase().includes(q) || item.source.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q) || meta.full.toLowerCase().includes(q)
-        );
+        const items = MODULAR_PART_CATALOG[slot].filter((item) => {
+          const matchesText = !q || item.label.toLowerCase().includes(q) || item.source.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q) || meta.full.toLowerCase().includes(q);
+          if (!matchesText) return false;
+          if (statusFilter === 'EQUIPPED') return appState.recipe.parts[slot] === item.id;
+          if (statusFilter === 'BENCHMARK') return /ronin|frost|lina|vespa|moonhowl|brinebeard/i.test(item.source || '');
+          return true;
+        });
         if (!items.length) return '';
         return `
           <div>
@@ -6212,11 +6252,24 @@
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
                 <button class="cam-btn ${appState.itemForgeAuraOn ? 'active' : ''}" id="btnToggleItemAura" type="button" title="Turn off aura/energy layer to verify pure silhouette readability">Aura: ${appState.itemForgeAuraOn ? 'ON' : 'OFF'}</button>
                 <button class="cam-btn ${appState.itemForgeBlindMode ? 'active' : ''}" id="btnToggleBlindTest" type="button" title="Strip labels, rarity borders & stats for blind silhouette recognition test">Blind Test</button>
+                <button class="cam-btn" id="btnOpenAll233ContactSheet" type="button" title="Inspect all 233 canonical silhouettes & IoU scores">233 Contact Sheet</button>
                 <a class="cam-btn" href="/KIZUNA_COLD_REVIEW.html" target="_self" style="text-decoration:none;color:#fde68a;">Cold Review Sheet</a>
               </div>
             </div>
+            <div id="itemForgeIoUMeter" style="margin-top:6px;font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span>Aura-OFF Silhouette Gate: <strong style="color:#4ade80;">&le; 0.72 Same-Class IoU</strong></span>
+              <span id="itemForgeIoUValue">Ready (233 UP Items)</span>
+            </div>
             <div class="item-calib-strip">${calibShowcaseHtml}</div>
           </div>
+
+          <dialog id="dlg233ContactSheet" style="background:#0b1120;color:#e2e8f0;border:1px solid rgba(212,169,56,0.45);border-radius:10px;padding:14px;max-width:92vw;width:960px;max-height:84vh;overflow:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="color:#fde047;font-size:13px;">ALL 233 CANONICAL ITEMS · AURA-OFF SILHOUETTE CONTACT SHEET</strong>
+              <button class="cam-btn" id="btnClose233ContactSheet" type="button">Close</button>
+            </div>
+            <div id="dlg233ContactGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;"></div>
+          </dialog>
 
           <div class="item-edit-box" style="border-color:${prof.rarityAccent};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -6268,8 +6321,10 @@
                 <button class="cam-btn" id="btnResetArtRecipe" type="button" ${isApprovedLocked ? 'disabled' : ''}>Reset</button>
               </div>
             </div>
-            <div style="font-size:10px;color:#cbd5e1;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.16);border-radius:4px;padding:5px 7px;">
-              <strong>${escHtml(craftIdInfo.craftLabel)}</strong> · Setting: <strong>${escHtml(craftIdInfo.stoneSetting)}</strong> · Finish: ${escHtml(craftIdInfo.surfaceTreatment)}
+            <div style="font-size:10px;color:#cbd5e1;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.16);border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;">
+              <div><strong>${escHtml(craftIdInfo.craftLabel)}</strong> · Setting: <strong>${escHtml(craftIdInfo.stoneSetting)}</strong> · Finish: ${escHtml(craftIdInfo.surfaceTreatment)}</div>
+              <div style="color:#93c5fd;">Library: <strong>${escHtml(craftIdInfo.craftLibraryName || craftIdInfo.craftLibraryId || 'Standard')}</strong> <span style="color:#fde68a;">[${escHtml(craftIdInfo.historicalOrFictional || 'HISTORICAL_CRAFT')}]</span> · Family: <strong>${escHtml(ITEM_FAMILIES[craftIdInfo.itemFamily]?.label || craftIdInfo.itemFamily || 'Forged')}</strong></div>
+              <div style="color:#94a3b8;font-size:9.5px;">Grammar: ${escHtml((craftIdInfo.constructionComponents || []).join(' → '))}</div>
             </div>
             <div class="item-variant-grid">
               ${variants.map((v, vIdx) => `
@@ -6281,7 +6336,18 @@
             </div>
             <div class="item-edit-grid">
               <div class="item-field" style="grid-column:1 / -1;">
-                <label for="selArtCraftTradition">Craft Tradition (8 Global References)</label>
+                <label for="selArtCraftLibrary">Global Craft &amp; Genre Library (28 Historical + 8 Wuxia/Xianxia/Xuanhuan/JLN/Anime)</label>
+                <select id="selArtCraftLibrary" ${isApprovedLocked ? 'disabled' : ''}>
+                  <optgroup label="Historical Metallurgy &amp; World Craft (HISTORICAL_CRAFT)">
+                    ${GLOBAL_CRAFT_TRADITIONS.map((c) => `<option value="${escHtml(c.craftId)}" ${craftIdInfo.craftLibraryId === c.craftId ? 'selected' : ''}>[HIST] ${escHtml(c.name)} (${escHtml(c.region)})</option>`).join('')}
+                  </optgroup>
+                  <optgroup label="Wuxia / Xianxia / Xuanhuan / Light Novel / Anime / Games (FICTIONAL / HYBRID)">
+                    ${GENRE_DESIGN_TRADITIONS.map((g) => `<option value="${escHtml(g.referenceId)}" ${craftIdInfo.craftLibraryId === g.referenceId ? 'selected' : ''}>[${escHtml(g.genre)}] ${escHtml(g.workOrTradition)}</option>`).join('')}
+                  </optgroup>
+                </select>
+              </div>
+              <div class="item-field" style="grid-column:1 / -1;">
+                <label for="selArtCraftTradition">Wave 1 Craft Tradition (8 Benchmarks)</label>
                 <select id="selArtCraftTradition" ${isApprovedLocked ? 'disabled' : ''}>${craftTradKeys.map((ck) => `<option value="${escHtml(ck)}" ${craftIdInfo.craftTradition === ck ? 'selected' : ''}>${escHtml(CRAFT_TRADITIONS[ck].label)}</option>`).join('')}</select>
               </div>
               <div class="item-field">
@@ -6588,6 +6654,29 @@
           appState.itemForgeBlindGuessId = null;
           renderItemForgeStudio();
         });
+        document.getElementById('btnOpenAll233ContactSheet')?.addEventListener('click', () => {
+          const dlg = document.getElementById('dlg233ContactSheet');
+          const grid = document.getElementById('dlg233ContactGrid');
+          if (!dlg || !grid) return;
+          const audit = auditItemSilhouetteIoU(0.72);
+          const meterVal = document.getElementById('itemForgeIoUValue');
+          if (meterVal) meterVal.textContent = `Max IoU: ${audit.maxSameClassIoU} (${audit.iouPairsOverThresholdCount} over 0.72)`;
+          if (!grid.childElementCount) {
+            grid.innerHTML = MASTER_233_ITEMS_CATALOG.map((ci) => {
+              const url = sharedItemIconAtlas.getIconDataUrl(ci, 44, { auraOn: false });
+              return `<div style="background:#020617;border:1px solid rgba(148,163,184,0.2);border-radius:6px;padding:4px;text-align:center;" title="${escHtml(ci.name)} (${escHtml(ci.type)})"><img src="${url}" width="44" height="44" alt="" style="display:block;margin:0 auto;" /><div style="font-size:8.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(ci.name)}</div></div>`;
+            }).join('');
+          }
+          if (typeof dlg.showModal === 'function') dlg.showModal();
+          else dlg.setAttribute('open', 'open');
+        });
+        document.getElementById('btnClose233ContactSheet')?.addEventListener('click', () => {
+          const dlg = document.getElementById('dlg233ContactSheet');
+          if (dlg) typeof dlg.close === 'function' ? dlg.close() : dlg.removeAttribute('open');
+        });
+        document.getElementById('selCatalogStatus')?.addEventListener('change', () => {
+          renderCatalogView(document.getElementById('inpCatalogSearch')?.value || '');
+        });
         host.querySelectorAll('[data-variant-pick]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const vIdx = Number(btn.dataset.variantPick);
@@ -6644,6 +6733,23 @@
           });
         };
         bindArtField('selArtCraftTradition', 'craftTradition');
+        document.getElementById('selArtCraftLibrary')?.addEventListener('change', (e) => {
+          if (appState.itemForgeApprovedIds?.[it.id]) return;
+          const nextLibId = e.target.value;
+          const hist = GLOBAL_CRAFT_TRADITIONS.find((c) => c.craftId === nextLibId);
+          appState.itemForgeUndoStack = appState.itemForgeUndoStack || [];
+          appState.itemForgeUndoStack.push({ id: it.id, artRecipe: it.artRecipe ? { ...it.artRecipe } : null });
+          appState.itemForgeRedoStack = [];
+          commitLiveItemEdit((w) => {
+            const cur = resolveItemArtRecipe(w, appState.itemForgeVariantIdx || 0);
+            const patch = { craftLibraryId: nextLibId, overrideCalibration: true };
+            if (hist?.engineTraditionId) patch.craftTradition = hist.engineTraditionId;
+            if (hist?.engineMaterialId) patch.material = hist.engineMaterialId;
+            if (nextLibId.startsWith('xianxia_')) patch.material = 'celestial_jade';
+            if (nextLibId.startsWith('xuanhuan_')) patch.material = 'titanium_composite';
+            w.artRecipe = { ...cur, ...(w.artRecipe || {}), ...patch };
+          }, { rebuild3D: true });
+        });
         bindArtField('selArtStoneSetting', 'stoneSetting');
         bindArtField('selArtShape', 'primaryShape');
         bindArtField('selArtGuard', 'guard');

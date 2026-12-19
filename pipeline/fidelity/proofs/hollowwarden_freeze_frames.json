@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-19T10:17:49.074Z",
+  "bossId": "hollowwarden",
+  "displayName": "Hollow Warden",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A03",
+    "A04",
+    "A07"
+  ],
+  "skippedAttacks": [],
+  "framesReworked": 512,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "9e17baa92fc908d2955f858425c75b792c2f4d66b2e5fd238992c7f979f92089",
+  "projectilesLocked": true,
+  "projectilesSha256": "6095188245511b1a5ae760a3acbdea21552c117dab7f18067848f4ada3039ede",
+  "worstBeforeLead": -21,
+  "worstAfterLead": 21,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "projectileSheetsCount": 6,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

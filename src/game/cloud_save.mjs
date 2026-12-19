@@ -66,6 +66,27 @@ function measureUtf8Bytes(obj) {
   return json.length;
 }
 
+export function migrateCloudPayloadToV3(rawSaveData, validCatalogIds = VALID_CATALOG_ID_SET) {
+  if (!rawSaveData || typeof rawSaveData !== 'object' || Array.isArray(rawSaveData)) {
+    return migrateAndSanitizeSave(null, validCatalogIds);
+  }
+  const cloned = { ...rawSaveData };
+  // Upgrade legacy v1 shapes cleanly before v3 sanitization
+  if ((cloned.version === 1 || !cloned.version) && cloned.saveData && typeof cloned.saveData === 'object') {
+    Object.assign(cloned, cloned.saveData);
+  }
+  if (cloned.equipped && !cloned.activeRun) {
+    cloned.activeRun = {
+      wave: cloned.highestWave || cloned.stats?.highestWave || 1,
+      heroBase: cloned.heroBase || 'sev',
+      gold: cloned.gold || 0,
+      equipped: cloned.equipped,
+      backpack: Array.isArray(cloned.backpack) ? cloned.backpack : [],
+    };
+  }
+  return migrateAndSanitizeSave(cloned, validCatalogIds);
+}
+
 /**
  * Pure blueprint-synchronized payload builder (safe for Node unit testing).
  * Enforces exact keys, types, regex patterns, monotonic saveRevision, and volumetric bounds
@@ -77,7 +98,7 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
     throw new Error('INVALID_OWNER_UID');
   }
 
-  const sanitized = migrateAndSanitizeSave(rawSaveData);
+  const sanitized = migrateCloudPayloadToV3(rawSaveData, null);
   const discoveredItems = (sanitized.discoveredItems || [])
     .filter((x) => typeof x === 'string' && x.length > 0)
     .map((x) => x.slice(0, 80))
@@ -116,7 +137,7 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
     ]),
     stats: compactObjectKeys(sanitized.stats, 10, [
       'highestWave', 'highestNgPlus', 'highestClearedNgPlus', 'ngPlusClears',
-      'totalKills', 'totalGrazes', 'totalRuns', 'victories',
+      'totalKills', 'totalRuns', 'victories',
     ]),
     secrets: compactObjectKeys(sanitized.secrets, 10, [
       'signsCollected', 'feathers', 'stones', 'jaminaFound',
@@ -131,7 +152,7 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
           'wave', 'mainLevelIndex', 'mainLevelsCompleted', 'secretLevelsCompleted',
           'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'gold',
           'equipped', 'backpack', 'schedule', 'bossAppearanceCount',
-          'recoveryInventory', 'kills', 'grazes',
+          'recoveryInventory', 'kills',
         ])
       : null,
   };

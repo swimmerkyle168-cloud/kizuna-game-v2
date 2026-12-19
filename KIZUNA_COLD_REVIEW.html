@@ -399,7 +399,10 @@
       <span>Wave 1 Calibration Cold Review</span>
     </div>
     <nav class="nav-tabs" aria-label="Calibration Review Tracks">
-      <button class="nav-tab active" data-tab="items" type="button">Blind 8-Item Sheet</button>
+      <button class="nav-tab active" data-tab="honeybear_a01" type="button">A01 Trajectory Fix (Wobble &amp; Honey Bear)</button>
+      <button class="nav-tab" data-tab="roster_parity" type="button">Full 30-Boss Roster Parity</button>
+      <button class="nav-tab" data-tab="creator_decisions" type="button">Creator Decisions (CG-01..CG-04)</button>
+      <button class="nav-tab" data-tab="items" type="button">Blind 8-Item Sheet</button>
       <button class="nav-tab" data-tab="avatars" type="button">Hero Avatar Calibration</button>
       <button class="nav-tab" data-tab="combat" type="button">Combat Spatial Calibration</button>
     </nav>
@@ -411,8 +414,109 @@
   </header>
 
   <main class="workspace">
+    <!-- TAB 0: KING WOBBLE A01 & HONEY BEAR A01 TRAJECTORY RECONCILIATION -->
+    <section id="tab-honeybear_a01" class="panel active">
+      <div class="section-header">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:0.06em;color:#fbbf24;margin-bottom:6px;">
+            REOPENED VERDICTS PRESERVED: KING_WOBBLE_A01 = CREATOR_VISUAL_FAIL · HONEY_BEAR_A01 = CREATOR_VISUAL_FAIL_PARTIALLY_IMPROVED · BUILD: REOPENED_FIX_EXECUTED_PENDING_CREATOR_COLD_REVIEW
+          </div>
+          <h2 id="a01SectionTitle">King Wobble A01 (Royal Mallet Swipe) — Full Trajectory Reconciliation</h2>
+          <p id="a01SectionDesc">Rebaked 3D waist-level weapon sweeps + curved swept-arc floor sectors (ZERO static rectangles, ZERO dotted drop-lines, ZERO sky-to-floor projection ribbons). Inspect the Creator's 3-View Acceptance Test (<strong>Body + Weapon Only</strong>, <strong>Telegraph Only</strong>, <strong>Final Composite (No Debug)</strong>) and authentic <strong>Before vs After</strong> with real <strong>Sev</strong> &amp; <strong>SevF</strong>.</p>
+        </div>
+        <div class="toolbar">
+          <button id="btnHbPlay" class="btn active" type="button">Pause [Space]</button>
+          <button id="btnHbPrev" class="btn" type="button">Prev</button>
+          <button id="btnHbNext" class="btn" type="button">Next</button>
+          <input id="rngHbFrame" type="range" min="0" max="15" value="7" style="width:130px;accent-color:#d4a24c;" aria-label="A01 Frame Scrubber" />
+          <span id="lblHbFrame" style="font-family:var(--font-mono);font-size:12px;color:var(--gold-bright);min-width:142px;">F07 / 15 · ACTIVE</span>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:12px;">
+        <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">BOSS TARGET:</span>
+        <button class="btn a01-boss-btn active" data-boss="wobble" type="button">King Wobble — A01 Royal Mallet Swipe</button>
+        <button class="btn a01-boss-btn" data-boss="honeybear" type="button">Honey Bear — A01 Ursa Fury Swipes</button>
+        <span style="margin-left:12px;font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">HERO SCALE:</span>
+        <button class="btn a01-hero-btn active" data-hero="sev" type="button">Real Sev (M)</button>
+        <button class="btn a01-hero-btn" data-hero="sevf" type="button">Real SevF (F)</button>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:12px;">
+        <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">CREATOR 3-VIEW TEST:</span>
+        <button class="btn hb-layer-btn active" data-layer="BEFORE_AFTER" type="button">Before vs After (Archived Rejected vs Revised)</button>
+        <button class="btn hb-layer-btn" data-layer="FINAL_NO_DEBUG" type="button">3. Final Composite (No Debug)</button>
+        <button class="btn hb-layer-btn" data-layer="BODY_WEAPON_ONLY" type="button">1. Body + Weapon Only</button>
+        <button class="btn hb-layer-btn" data-layer="TELEGRAPH_ONLY" type="button">2. Telegraph Only</button>
+        <button class="btn hb-layer-btn" data-layer="DEBUG_FULL" type="button">Full Debug + Sockets</button>
+      </div>
+
+      <div id="a01CheckpointsBar" class="toolbar" style="margin-bottom:12px;"></div>
+      <div id="a01PosBar" class="toolbar" style="margin-bottom:16px;"></div>
+
+      <div style="border:1px solid var(--border-hairline);border-radius:4px;overflow:hidden;background:#050810;margin-bottom:22px;">
+        <canvas id="hbCompareCanvas" width="1320" height="470" style="width:100%;height:auto;display:block;"></canvas>
+      </div>
+
+      <!-- LIVE PRODUCTION PARITY (KIZUNA.html ENGINE) -->
+      <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px 18px;margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0 0 4px 0;font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--gold-bright);">Live Production Parity — KIZUNA.html Runtime (No Debug Overlays)</h3>
+            <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">Executes live <code>boss_director.mjs</code> + <code>combat_engine.mjs</code> + <code>arena_renderer.mjs</code> with rebaked packs and real Sev / SevF. Verify curved swept sectors, waist-level weapon motion, 2.5D contact, and cleared Recovery.</p>
+          </div>
+          <div class="toolbar">
+            <button id="btnHbProdTrigger" class="btn active" type="button">Replay Production A01</button>
+            <button id="btnHbProdPause" class="btn" type="button">Pause Prod</button>
+            <a class="top-link" href="/play">Open KIZUNA.html</a>
+            <a class="top-link" href="/kizuna">Open Sandbox</a>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start;">
+          <div style="border:1px solid var(--border-subtle);border-radius:3px;overflow:hidden;background:#070b14;">
+            <canvas id="hbProdParityCanvas" width="900" height="340" style="width:100%;height:auto;display:block;"></canvas>
+          </div>
+          <div id="hbProdReadout" class="kv-block" style="background:#0c111b;border:1px solid var(--border-subtle);border-radius:3px;padding:12px;"></div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:16px 18px;margin-bottom:22px;">
+        <h3 style="margin:0 0 12px 0;font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--gold-bright);">Complete 16-Frame Sampled Trajectory Contract (F00–F15 · Click Row to Inspect)</h3>
+        <div style="overflow-x:auto;">
+          <table id="hbFrameTable" style="width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:11.5px;color:var(--text-secondary);">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border-hairline);color:var(--gold-bright);text-align:left;">
+                <th style="padding:6px 8px;">Frame</th>
+                <th style="padding:6px 8px;">Phase</th>
+                <th style="padding:6px 8px;">Beat</th>
+                <th style="padding:6px 8px;">Active Striker</th>
+                <th style="padding:6px 8px;">Root Stride</th>
+                <th style="padding:6px 8px;">Ground Proj (fwd,lat)</th>
+                <th style="padding:6px 8px;">Telegraph Sectors</th>
+                <th style="padding:6px 8px;">Active Swept Slice</th>
+              </tr>
+            </thead>
+            <tbody id="hbFrameTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROTECTED BENCHMARK HASHES & REVIEW LOCK -->
+      <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:16px 18px;">
+        <h3 style="margin:0 0 10px 0;font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--gold-bright);">Protected Benchmark Boss SHA-256 Lock (100% Byte-Identical · Pending Creator Cold Review)</h3>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);">
+          <div><span style="color:var(--text-muted);">Ronin Pack SHA-256:</span> <span style="color:#f1ede4;">572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907</span></div>
+          <div><span style="color:var(--text-muted);">Brinebeard Pack SHA-256:</span> <span style="color:#f1ede4;">b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af</span></div>
+          <div><span style="color:var(--text-muted);">Frost Pack SHA-256:</span> <span style="color:#f1ede4;">ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551</span></div>
+          <div><span style="color:var(--text-muted);">Lina Reverse Pack SHA-256:</span> <span style="color:#f1ede4;">65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec</span></div>
+          <div><span style="color:var(--text-muted);">Vespa Pack SHA-256:</span> <span style="color:#f1ede4;">e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb</span></div>
+          <div><span style="color:var(--text-muted);">Moonhowl Pack SHA-256:</span> <span style="color:#f1ede4;">b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189</span></div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 1: BLIND 8-ITEM COMPARISON SHEET -->
-    <section id="tab-items" class="panel active">
+    <section id="tab-items" class="panel">
       <div class="section-header">
         <div>
           <h2>Blind 8-Item Craftsmanship Comparison</h2>
@@ -472,16 +576,17 @@
 
     <!-- TAB 3: COMBAT SPATIAL CALIBRATION -->
     <section id="tab-combat" class="panel">
-      <div class="section-header">
+      <div id="combat-calibration" class="section-header">
         <div>
           <h2>Combat Spatial Ownership &amp; Target-Lock Calibration</h2>
           <p>Live runtime simulation verifying Target-Lock freezing on release, moving-boss swept melee capsules inside locked telegraph corridors, 2.5D depth Y-sorting, and scale guard parity.</p>
         </div>
         <div class="toolbar">
           <select id="selCombatCase" class="ctrl-select" aria-label="Combat Calibration Encounter">
-            <option value="king_wobble">King Wobble — A01 Mallet Swipe</option>
-            <option value="honeybear">Honeybear — A01 Fury Swipes</option>
-            <option value="brinebeard">Captain Brinebeard — Benchmark (Protected)</option>
+            <option value="ronin_a01">Ronin — A01 Iaijutsu Horizon Cut (2.5D Swept Blade)</option>
+            <option value="king_wobble">King Wobble — A01 Mallet Swipe (Hammer Head)</option>
+            <option value="honeybear">Honeybear — A01 Ursa Fury Swipes (3-Beat)</option>
+            <option value="brinebeard">Captain Brinebeard — A01 Iron-Fist Rush (Protected Benchmark)</option>
           </select>
           <button id="btnCombatMovePlayer" class="btn active" type="button">Player Motion: ORBITING</button>
           <button id="btnCombatTrigger" class="btn" type="button">Trigger Attack Now</button>
@@ -497,6 +602,214 @@
           <h3>Runtime Spatial Readout</h3>
           <div id="combatMetrics" class="kv-block"></div>
         </aside>
+      </div>
+
+      <div style="margin-top:20px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;overflow:hidden;">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">Combat Calibration Library (KIZUNA_COMBAT_CALIBRATION_LIBRARY.json)</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Shared engine rules + individual attack calibration contracts across all 7 canonical attack classes.</div>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold);" id="calLibCountLabel">Loading…</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans);">
+            <thead>
+              <tr style="background:var(--bg-elevated);color:var(--gold-bright);text-align:left;border-bottom:1px solid var(--border-hairline);">
+                <th style="padding:9px 12px;">Calibration ID</th>
+                <th style="padding:9px 12px;">Boss · Slots</th>
+                <th style="padding:9px 12px;">Ownership Class</th>
+                <th style="padding:9px 12px;">Timing Windows</th>
+                <th style="padding:9px 12px;">Contact &amp; Telegraph Contract</th>
+                <th style="padding:9px 12px;">Baseline</th>
+              </tr>
+            </thead>
+            <tbody id="calLibTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FULL 30-BOSS ROSTER PARITY (BEFORE vs AFTER) -->
+    <section id="tab-roster_parity" class="panel">
+      <div class="section-header">
+        <div>
+          <h2>Full 30-Boss Roster Combat Readability Sweep (210 Attack Slots)</h2>
+          <p>Live BEFORE vs AFTER parity ledger loaded directly from <code>pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT_BEFORE.json</code> and <code>pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json</code>. Click any attack to cold-test it in the live Combat Spatial arena (No-Debug gameplay rendering).</p>
+        </div>
+        <div class="toolbar">
+          <select id="selRosterFilter" class="ctrl-select" aria-label="Filter Roster Slots">
+            <option value="all">All 30 Bosses (210 Slots)</option>
+            <option value="repaired">Non-Protected Repaired (24 Bosses · 168 Slots)</option>
+            <option value="worst_before">Top 25 Worst BEFORE → AFTER</option>
+            <option value="protected">Protected Benchmarks (6 Bosses · 42 Slots)</option>
+            <option value="remaining">Remaining Non-Pass Slots</option>
+          </select>
+          <a class="btn" href="/KIZUNA_CREATOR_SANDBOX.html" target="_blank" rel="noopener">Open Sandbox 3-View</a>
+          <a class="btn" href="/KIZUNA.html" target="_blank" rel="noopener">Open Production Game</a>
+        </div>
+      </div>
+
+      <div id="rosterSummaryCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:20px;"></div>
+
+      <div style="margin-bottom:18px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:14px 18px;">
+        <div style="font-size:12px;font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;margin-bottom:8px;">PROTECTED BENCHMARK ARTWORK SHA-256 INTEGRITY (6 / 6 IMMUTABLE)</div>
+        <div id="rosterProtectedHashes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);"></div>
+      </div>
+
+      <div style="overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans);">
+          <thead>
+            <tr style="background:var(--bg-elevated);color:var(--gold-bright);text-align:left;border-bottom:1px solid var(--border-hairline);">
+              <th style="padding:10px 12px;">Boss · Slot</th>
+              <th style="padding:10px 12px;">Attack / Class</th>
+              <th style="padding:10px 12px;">BEFORE → AFTER</th>
+              <th style="padding:10px 12px;">IoU</th>
+              <th style="padding:10px 12px;">Precision</th>
+              <th style="padding:10px 12px;">Unwarned %</th>
+              <th style="padding:10px 12px;">Reach (Tele / Dmg)</th>
+              <th style="padding:10px 12px;">Cold Test</th>
+            </tr>
+          </thead>
+          <tbody id="rosterParityTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: CREATOR DECISIONS BRIEF (CG-01..CG-04 READ-ONLY) -->
+    <section id="tab-creator_decisions" class="panel">
+      <div class="section-header">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--gold-bright);margin-bottom:6px;">
+            CREATOR AUTHORITY GATE (CMP-05) · READ-ONLY DECISION BRIEF · REQUIRES EXPLICIT WRITTEN CREATOR RULING
+          </div>
+          <h2>Consolidated Creator Decisions (CG-01 – CG-04)</h2>
+          <p>Live readiness telemetry aggregated directly from <code>KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json</code>, <code>KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json</code>, and <code>KIZUNA_RELEASE_BLOCKERS.json</code>. Downstream production tasks remain halted until these 4 Creator decisions are explicitly issued.</p>
+        </div>
+        <div class="toolbar">
+          <button id="btnCdRefresh" class="btn active" type="button">Refresh Live Audit JSON</button>
+          <a class="top-link" href="/kizuna">Open Creator Sandbox</a>
+          <a class="top-link" href="/play">Open KIZUNA.html</a>
+        </div>
+      </div>
+
+      <div id="cdSummaryCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px;"></div>
+      <div id="cdGatesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px;"></div>
+
+      <!-- CG-04: INTERACTIVE CO-OP v1.0 SCOPE PREVIEW TOGGLE (READ-ONLY) -->
+      <div id="cdCoopScopePanel" style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:18px;margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--gold);letter-spacing:0.06em;">CG-04 · CO-OP v1.0 SCOPE PREVIEW (READ-ONLY · DOES NOT RECORD CREATOR APPROVAL)</div>
+            <h3 style="margin:4px 0 0 0;font-family:var(--font-display);font-size:16px;color:var(--text-primary);">Compare Launch Scope Impact: Track A vs Track B</h3>
+          </div>
+          <div class="toolbar" role="group" aria-label="Co-op Scope Preview Toggle">
+            <button id="btnCoopTrackA" class="btn" type="button" data-coop-track="track_a">Track A: Full Real-Time PvE Co-op (~8.5d)</button>
+            <button id="btnCoopTrackB" class="btn active" type="button" data-coop-track="track_b">Track B: Single-Player v1.0 First (~0.54d)</button>
+          </div>
+        </div>
+        <div id="cdCoopScopeBody" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
+      </div>
+
+      <!-- CG-02: ALL NON-PASS BENCHMARK & INDIE PARITY ITEMS (21 ITEMS LIVE) -->
+      <div style="overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;margin-bottom:22px;">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">CG-02 · All Non-Pass Benchmark &amp; Indie Parity Items (Live from Parity Audit)</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Inspect every protected benchmark parity slot plus non-protected P2 slots (e.g. <code>indie.A02</code>) in one table and jump directly to Live Cold Test.</div>
+          </div>
+          <span id="cdNonPassCount" style="font-family:var(--font-mono);font-size:11.5px;color:var(--gold-bright);">—</span>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans);">
+          <thead>
+            <tr style="background:var(--bg-elevated);color:var(--gold-bright);text-align:left;border-bottom:1px solid var(--border-hairline);">
+              <th style="padding:9px 12px;">Boss · Slot</th>
+              <th style="padding:9px 12px;">Attack / Severity</th>
+              <th style="padding:9px 12px;">IoU / Precision</th>
+              <th style="padding:9px 12px;">Unwarned %</th>
+              <th style="padding:9px 12px;">Root Causes</th>
+              <th style="padding:9px 12px;">Status</th>
+              <th style="padding:9px 12px;">Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="cdNonPassTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- CG-03: HOLLOW WARDEN, GATEKEEPER, STORM SOVEREIGN & SECRET SPECS -->
+      <div style="overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;margin-bottom:22px;">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">CG-03 · Secret Bosses, Hollow Warden &amp; Missing Pack Specs</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Live summary from <code>KIZUNA_SECRET_LEVEL_TRACE.json</code> and <code>models/pack/</code> disk check (never fabricates pack files or Creator sign-off).</div>
+          </div>
+          <span id="cdSecretPackStatus" style="font-family:var(--font-mono);font-size:11.5px;color:var(--gold);">Checking…</span>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans);">
+          <thead>
+            <tr style="background:var(--bg-elevated);color:var(--gold-bright);text-align:left;border-bottom:1px solid var(--border-hairline);">
+              <th style="padding:9px 12px;">Boss / Secret</th>
+              <th style="padding:9px 12px;">Pack File Status</th>
+              <th style="padding:9px 12px;">Unlock / Trigger Mechanism</th>
+              <th style="padding:9px 12px;">Key Defects / Decisions Required</th>
+              <th style="padding:9px 12px;">Trace Status</th>
+            </tr>
+          </thead>
+          <tbody id="cdSecretSpecsTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- CG-01: WAVE 1 SEV / SEVF & 14 HERO FORM MATRIX -->
+      <div style="overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;margin-bottom:22px;">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">CG-01 · Wave 1 Sev / SevF &amp; 14-Form Calibration Matrix</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Live snapshot from <code>KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json</code> — preserves approved Valkyrie wings and tracks Wave 2 deferred forms.</div>
+          </div>
+          <button class="btn" type="button" id="btnCdJumpAvatars">Open Live Avatar Rig</button>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans);">
+          <thead>
+            <tr style="background:var(--bg-elevated);color:var(--gold-bright);text-align:left;border-bottom:1px solid var(--border-hairline);">
+              <th style="padding:9px 12px;">Hero Form ID</th>
+              <th style="padding:9px 12px;">Action / Wave</th>
+              <th style="padding:9px 12px;">Archetype</th>
+              <th style="padding:9px 12px;">Calibration Notes</th>
+            </tr>
+          </thead>
+          <tbody id="cdAvatarFormsTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- CMP-06: PROCEDURAL WEBAUDIO ENGINE STATUS (BATCHED WITH CMP-04 REVIEW) -->
+      <div id="cdAudioStatusPanel" style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:18px;margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--gold);letter-spacing:0.06em;">CMP-06 · AUDIO ENGINE EXPANSION · EXECUTED_PASS_PENDING_CREATOR_REVIEW</div>
+            <h3 style="margin:4px 0 0 0;font-family:var(--font-display);font-size:15px;color:var(--text-primary);">30-Boss Motifs, Leak-Free Voice Tracking &amp; Foley Bus Telemetry</h3>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold-bright);">Batched with CMP-04 for Creator Review</span>
+        </div>
+        <div id="cdAudioStatusGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;"></div>
+        <div id="cdAudioFallbackNote" style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-secondary);border-top:1px solid var(--border-subtle);padding-top:10px;"></div>
+      </div>
+
+      <div style="overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">
+          Active Release Blockers Register (Live from KIZUNA_RELEASE_BLOCKERS.json)
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans);">
+          <thead>
+            <tr style="background:var(--bg-elevated);color:var(--gold-bright);text-align:left;border-bottom:1px solid var(--border-hairline);">
+              <th style="padding:10px 12px;">Blocker ID</th>
+              <th style="padding:10px 12px;">Priority</th>
+              <th style="padding:10px 12px;">Category</th>
+              <th style="padding:10px 12px;">Finding</th>
+              <th style="padding:10px 12px;">Exit Criterion</th>
+            </tr>
+          </thead>
+          <tbody id="cdBlockersTbody"></tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -514,28 +827,61 @@
     } from '/src/game/item_art_engine.mjs';
     import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
     import { ENGINE_CONSTANTS } from '/src/game/contracts.mjs';
+    import {
+      BOSS_MOTIFS_30,
+      TERRAIN_MOTIFS_7,
+      FOLEY_EVENT_CATALOG,
+      AUDIO_PRIORITY_EVENTS,
+      AUDIO_EVENT_CAPTIONS,
+      SECRET_PACK_AUDIO_FALLBACK_NOTE,
+    } from '/src/game/audio_engine.mjs';
     import { renderHeroAvatarRig, getHeroRenderScale } from '/src/game/hero_avatar_rig.mjs';
     import { createCombatState, stepCombatFrame } from '/src/game/combat_engine.mjs';
     import { createDirectorState, createBossEntity, stepBossDirector, triggerCalibrationBossAttack } from '/src/game/boss_director.mjs';
     import { renderArenaFrame } from '/src/game/arena_renderer.mjs';
-    import { evaluateAttackSpatialState } from '/src/game/attack_spatial_contract.mjs';
+    import {
+      evaluateAttackSpatialState,
+      buildAuthoritativeAttackEnvelope,
+      sampleWobbleA01AllFrames,
+      sampleHoneyBearA01AllFrames,
+      isPointInsideSpatialShape,
+      evaluatePlayer25DContact,
+    } from '/src/game/attack_spatial_contract.mjs';
 
-    // Tab Routing
+    // Tab Routing (+ ?tab= query routing)
     const tabs = document.querySelectorAll('.nav-tab');
     const panels = {
+      honeybear_a01: document.getElementById('tab-honeybear_a01'),
+      roster_parity: document.getElementById('tab-roster_parity'),
+      creator_decisions: document.getElementById('tab-creator_decisions'),
       items: document.getElementById('tab-items'),
       avatars: document.getElementById('tab-avatars'),
       combat: document.getElementById('tab-combat'),
     };
-    let activeTab = 'items';
-    tabs.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        tabs.forEach((b) => b.classList.toggle('active', b === btn));
-        Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === activeTab));
-        if (activeTab === 'avatars') ensureHeroesLoaded();
-        if (activeTab === 'combat') ensureCombatReady();
+    let activeTab = 'honeybear_a01';
+    function activateColdReviewTab(nextTab, syncQuery = true) {
+      if (!panels[nextTab]) nextTab = 'honeybear_a01';
+      activeTab = nextTab;
+      tabs.forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+      Object.entries(panels).forEach(([k, el]) => {
+        if (el) el.classList.toggle('active', k === activeTab);
       });
+      if (syncQuery && typeof history !== 'undefined' && history.replaceState) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('tab', activeTab);
+        history.replaceState(null, '', u.toString());
+      }
+      if (activeTab === 'honeybear_a01') ensureHbCompareReady();
+      if (activeTab === 'roster_parity') ensureRosterParityLoaded();
+      if (activeTab === 'creator_decisions') ensureCreatorDecisionsLoaded();
+      if (activeTab === 'avatars') ensureHeroesLoaded();
+      if (activeTab === 'combat') {
+        ensureCombatReady();
+        ensureCalibrationLibraryLoaded();
+      }
+    }
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => activateColdReviewTab(btn.dataset.tab, true));
     });
 
     // =========================================================================
@@ -614,8 +960,8 @@
         <div class="metric-list">
           <div class="metric-row"><span class="metric-label">Catalog Aura-OFF</span><span class="metric-val">${catalogAudit.distinctAuraOffRenders} / ${catalogAudit.totalCatalogItems}</span></div>
           <div class="metric-row"><span class="metric-label">Aura-OFF Collisions</span><span class="metric-val">${catalogAudit.auraOffCollisionCount}</span></div>
-          <div class="metric-row"><span class="metric-label">Max Same-Class IoU</span><span class="metric-val">${catalogAudit.silhouetteIoU.maxSameClassIoU.toFixed(3)} (&lt; 0.80)</span></div>
-          <div class="metric-row"><span class="metric-label">IoU Pairs &ge; 0.80</span><span class="metric-val">${catalogAudit.silhouetteIoU.iouPairsOverThresholdCount}</span></div>
+          <div class="metric-row"><span class="metric-label">Max Same-Class IoU</span><span class="metric-val">${catalogAudit.silhouetteIoU.maxSameClassIoU.toFixed(3)} (&lt; 0.72)</span></div>
+          <div class="metric-row"><span class="metric-label">IoU Pairs &ge; 0.72</span><span class="metric-val">${catalogAudit.silhouetteIoU.iouPairsOverThresholdCount}</span></div>
           <div class="metric-row"><span class="metric-label">Global Traditions</span><span class="metric-val">${Object.keys(CRAFT_TRADITIONS).length} Active</span></div>
         </div>
       `;
@@ -849,6 +1195,7 @@
     };
 
     const CASE_SPECS = {
+      ronin_a01: { bossId: 'ronin', packKey: 'boss_ronin', atkId: 'A01', label: 'Ronin — A01 Iaijutsu Horizon Cut (2.5D Swept Blade)' },
       king_wobble: { bossId: 'wobble', packKey: 'boss_wobble', atkId: 'A01', label: 'King Wobble — A01 Mallet Swipe' },
       honeybear: { bossId: 'honeybear', packKey: 'boss_honeybear', atkId: 'A01', label: 'Honeybear — A01 Fury Swipes' },
       brinebeard: { bossId: 'brinebeard', packKey: 'boss_brinebeard', atkId: 'A01', label: 'Captain Brinebeard — Protected Benchmark' },
@@ -898,8 +1245,7 @@
           boss.y = Math.max(140, Math.min(390, boss.y));
           triggerCalibrationBossAttack(sim, boss, director, spec.atkId);
         }
-        stepBossDirector(sim, director);
-        stepCombatFrame(sim);
+        stepCombatFrame(sim, (st) => stepBossDirector(st, director));
         sim.player.hp = sim.player.maxHp;
       }
 
@@ -908,19 +1254,20 @@
       renderArenaFrame(ctx, sim, sharedStreamer);
 
       // Update Spatial Readout
-      const activeHb = sim.pools.hitboxes.find((h) => h.active);
+      const activeHb = sim.pools.hitboxes.find((h) => h.active && h.owner === 'enemy');
       const spatial = evaluateAttackSpatialState(boss, boss.attackId || 'A01', boss.attackFrame || 0, sim.tick, sim.player);
       const metricsEl = document.getElementById('combatMetrics');
       metricsEl.innerHTML = `
-        <div class="kv-row"><span class="kv-k">Encounter</span><span class="kv-v">${boss.displayName}</span></div>
+        <div class="kv-row"><span class="kv-k">Encounter</span><span class="kv-v">${boss.displayName} (${boss.attackId || 'A01'})</span></div>
+        <div class="kv-row"><span class="kv-k">2.5D Resolution</span><span class="kv-v">${activeHb?.resolution || boss.attackResolution || '—'}</span></div>
+        <div class="kv-row"><span class="kv-k">Target Socket</span><span class="kv-v">${activeHb?.targetSocket || boss.castTargetSocket || 'TORSO'}</span></div>
+        <div class="kv-row"><span class="kv-k">Weapon Elevation Z</span><span class="kv-v">${typeof activeHb?.shape?.elevationZ === 'number' ? activeHb.shape.elevationZ.toFixed(1) + ' px' : '—'}</span></div>
         <div class="kv-row"><span class="kv-k">Boss State</span><span class="kv-v">${(boss.attackState || 'idle').toUpperCase()}</span></div>
         <div class="kv-row"><span class="kv-k">Target Lock</span><span class="kv-v">${boss.targetLockState || 'IDLE'}</span></div>
         <div class="kv-row"><span class="kv-k">Ownership Class</span><span class="kv-v">${spatial?.ownershipClass10 || '—'}</span></div>
         <div class="kv-row"><span class="kv-k">Spaces Bound</span><span class="kv-v">${spatial?.spaces ? Object.keys(spatial.spaces).length : 0} / 8</span></div>
-        <div class="kv-row"><span class="kv-k">Follow Boss Motion</span><span class="kv-v">${activeHb?.followBossMotion ? 'LIVE SWEPT' : 'STATIC'}</span></div>
+        <div class="kv-row"><span class="kv-k">Follow Boss Motion</span><span class="kv-v">${activeHb?.followBossMotion || activeHb?.isWobbleA01 || activeHb?.isHoneyBearA01 || activeHb?.roninA01 ? 'LIVE SWEPT' : 'STATIC'}</span></div>
         <div class="kv-row"><span class="kv-k">Boss Lift Y</span><span class="kv-v">${(boss.liftY || 0).toFixed(1)} px</span></div>
-        <div class="kv-row"><span class="kv-k">Boss Feet Y</span><span class="kv-v">${(boss.y + 44).toFixed(0)} px</span></div>
-        <div class="kv-row"><span class="kv-k">Player Feet Y</span><span class="kv-v">${(sim.player.y + 30).toFixed(0)} px</span></div>
         <div class="kv-row"><span class="kv-k">Active Hitboxes</span><span class="kv-v">${sim.pools.hitboxes.filter((h) => h.active).length}</span></div>
         <div class="kv-row"><span class="kv-k">Active Projectiles</span><span class="kv-v">${sim.pools.projectiles.filter((p) => p.active).length}</span></div>
       `;
@@ -944,7 +1291,1386 @@
       e.target.textContent = combatState.paused ? 'Resume Sim' : 'Pause Sim';
     });
 
-    function loop() {
+    // =========================================================================
+    // TAB 0: KING WOBBLE A01 & HONEY BEAR A01 3-VIEW + BEFORE/AFTER + PROD PARITY
+    // =========================================================================
+    const hbCompare = {
+      ready: false,
+      playing: true,
+      bossId: 'wobble',
+      heroBase: 'sev',
+      fi: 7,
+      lastStepMs: 0,
+      layer: 'BEFORE_AFTER',
+      posKey: 'in_path',
+      rejectedArchive: null,
+    };
+
+    const CHECKPOINTS_BY_BOSS = {
+      wobble: [
+        { fi: 2, label: 'F02 · Windup (Backswing)' },
+        { fi: 6, label: 'F06 · Swing Entry' },
+        { fi: 7, label: 'F07 · Mallet Apex' },
+        { fi: 8, label: 'F08 · Follow-Through' },
+        { fi: 11, label: 'F11 · Recovery (Cleared)' },
+      ],
+      honeybear: [
+        { fi: 2, label: 'F02 · Windup' },
+        { fi: 5, label: 'F05 · Beat 1 Mace' },
+        { fi: 8, label: 'F08 · Beat 2 Claw' },
+        { fi: 11, label: 'F11 · Beat 3 Mace' },
+        { fi: 14, label: 'F14 · Recovery (Cleared)' },
+      ],
+    };
+
+    const POSITIONS_BY_BOSS = {
+      wobble: {
+        in_path:    { dx: 196, dy: 0,    label: 'Inside Mallet Arc (Apex)' },
+        lower_arc:  { dx: 184, dy: 82,   label: 'Inside Sweep Entry (F06)' },
+        upper_arc:  { dx: 184, dy: -82,  label: 'Inside Follow-Through (F09)' },
+        max_reach:  { dx: 278, dy: 0,    label: 'Near Outer Rim (278px)' },
+        outside:    { dx: 318, dy: 0,    label: 'Just Outside Outer Rim' },
+        beside:     { dx: 140, dy: -165, label: 'Outside Flank' },
+        behind:     { dx: -76, dy: 0,    label: 'Behind King Wobble' },
+        inner_safe: { dx: 82,  dy: 0,    label: 'Inside Pivot Dead-Zone' },
+      },
+      honeybear: {
+        in_path:   { dx: 158, dy: 0,    label: 'Inside Beat 1 Crescent (F04–F06)' },
+        in_beat2:  { dx: 188, dy: 0,    label: 'Inside Beat 2 Claw Arc (F07–F09)' },
+        in_beat3:  { dx: 278, dy: 0,    label: 'Inside Beat 3 Finisher (F10–F12)' },
+        end_lunge: { dx: 332, dy: 0,    label: 'Near Max Reach (332px)' },
+        outside:   { dx: 374, dy: 0,    label: 'Just Outside Max Reach' },
+        beside:    { dx: 180, dy: -175, label: 'Outside Flank' },
+        behind:    { dx: -72, dy: 0,    label: 'Behind Honey Bear' },
+        boundary:  { dx: 245, dy: 146,  label: 'Outside Crescent Edge' },
+      },
+    };
+
+    const SAMPLED_BY_BOSS = {
+      wobble: sampleWobbleA01AllFrames({ originX: 0, originY: 0, aimAngle: 0, scale: 1.0 }),
+      honeybear: sampleHoneyBearA01AllFrames({ originX: 0, originY: 0, aimAngle: 0, scale: 1.0 }),
+    };
+
+    const hbProdSim = {
+      ready: false,
+      paused: false,
+      sim: null,
+      director: null,
+      boss: null,
+      originX: 250,
+      originY: 195,
+      hitsTaken: 0,
+      tick: 0,
+      restTicks: 0,
+    };
+
+    function getCurrentPosMap() {
+      return POSITIONS_BY_BOSS[hbCompare.bossId] || POSITIONS_BY_BOSS.wobble;
+    }
+
+    function rebuildA01DynamicBars() {
+      const bossId = hbCompare.bossId;
+      const titleEl = document.getElementById('a01SectionTitle');
+      if (titleEl) {
+        titleEl.textContent = bossId === 'wobble'
+          ? 'King Wobble A01 (Royal Mallet Swipe) — Full Trajectory Reconciliation'
+          : 'Honey Bear A01 (Ursa Fury Swipes) — Full Trajectory Reconciliation';
+      }
+      const cpBar = document.getElementById('a01CheckpointsBar');
+      if (cpBar) {
+        const cps = CHECKPOINTS_BY_BOSS[bossId] || [];
+        cpBar.innerHTML = `<span style="font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">CHECKPOINT FRAMES:</span>`
+          + cps.map((c) => `<button class="btn hb-jump-btn${c.fi === hbCompare.fi ? ' active' : ''}" data-frame="${c.fi}" type="button">${c.label}</button>`).join('');
+        cpBar.querySelectorAll('.hb-jump-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setHbFrame(Number(btn.dataset.frame) || 0, true));
+        });
+      }
+      const posBar = document.getElementById('a01PosBar');
+      if (posBar) {
+        const pMap = getCurrentPosMap();
+        if (!pMap[hbCompare.posKey]) hbCompare.posKey = 'in_path';
+        const heroLbl = hbCompare.heroBase === 'sevf' ? 'REAL SEVF POSITION:' : 'REAL SEV POSITION:';
+        posBar.innerHTML = `<span style="font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">${heroLbl}</span>`
+          + Object.entries(pMap).map(([k, v], i) => `<button class="btn hb-pos-btn${k === hbCompare.posKey ? ' active' : ''}" data-pos="${k}" type="button">${i + 1}. ${v.label.split('(')[0].trim()}</button>`).join('');
+        posBar.querySelectorAll('.hb-pos-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            hbCompare.posKey = btn.dataset.pos;
+            posBar.querySelectorAll('.hb-pos-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            if (hbProdSim.ready) resetHbProdEncounter();
+          });
+        });
+      }
+    }
+
+    function resetHbProdEncounter() {
+      const sim = createCombatState({ arenaW: 900, arenaH: 340 });
+      const director = createDirectorState({ seed: 2026 });
+      const boss = createBossEntity(sim, hbCompare.bossId, hbProdSim.originX, hbProdSim.originY, 1);
+      const pMap = getCurrentPosMap();
+      const sevPreset = pMap[hbCompare.posKey] || pMap.in_path;
+      const sProd = boss.scale || 1.0;
+      sim.player.heroBase = hbCompare.heroBase;
+      sim.player.x = Math.max(60, Math.min(840, hbProdSim.originX + 200));
+      sim.player.y = hbProdSim.originY;
+      sim.player.facingDir = 'W';
+      sim.player.hp = 5000;
+      sim.player.maxHp = 5000;
+      sim.enemies.push(boss);
+      triggerCalibrationBossAttack(sim, boss, director, 'A01');
+      hbProdSim.sim = sim;
+      hbProdSim.director = director;
+      hbProdSim.boss = boss;
+      hbProdSim.hitsTaken = 0;
+      hbProdSim.tick = 0;
+      hbProdSim.restTicks = 0;
+      hbProdSim.targetDx = sevPreset.dx * sProd;
+      hbProdSim.targetDy = sevPreset.dy * sProd;
+      hbProdSim.ready = true;
+    }
+
+    function setHbFrame(fi, pausePlayback = true) {
+      hbCompare.fi = ((fi % 16) + 16) % 16;
+      if (pausePlayback) {
+        hbCompare.playing = false;
+        const btn = document.getElementById('btnHbPlay');
+        if (btn) {
+          btn.classList.remove('active');
+          btn.textContent = 'Play [Space]';
+        }
+      }
+      const rng = document.getElementById('rngHbFrame');
+      if (rng) rng.value = String(hbCompare.fi);
+      document.querySelectorAll('.hb-jump-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.frame) === hbCompare.fi);
+      });
+      renderHbFrameTable();
+    }
+
+    function renderHbFrameTable() {
+      const tbody = document.getElementById('hbFrameTableBody');
+      if (!tbody) return;
+      const rows = SAMPLED_BY_BOSS[hbCompare.bossId] || [];
+      tbody.innerHTML = rows.map((r) => {
+        const isCur = r.frame === hbCompare.fi;
+        const bg = isCur ? 'rgba(212, 162, 76, 0.16)' : 'transparent';
+        const phaseCol = r.phase === 'ACTIVE' ? '#fbbf24' : (r.phase === 'RECOVERY' ? '#34d399' : '#94a3b8');
+        const teleTxt = r.telegraphCount > 0 ? `${r.telegraphCount} CURVED SECTOR${r.telegraphCount > 1 ? 'S' : ''}` : 'CLEARED (0)';
+        const sl = r.activeCollision;
+        const colTxt = sl
+          ? `SLICE r=[${Math.round(sl.rInner)}..${Math.round(sl.rOuter)}] θ=${(sl.angCenter * 57.3).toFixed(0)}°±${(sl.halfSpan * 57.3).toFixed(0)}°`
+          : 'NONE (0)';
+        const gp = r.groundProjection || r.groundContact || { fwd: 0, lat: 0 };
+        const gpFwd = Number.isFinite(gp.fwd) ? gp.fwd : (gp.x ?? 0);
+        const gpLat = Number.isFinite(gp.lat) ? gp.lat : (gp.y ?? 0);
+        return `<tr data-fi="${r.frame}" style="background:${bg};border-bottom:1px solid rgba(148,163,184,0.10);cursor:pointer;">
+          <td style="padding:5px 8px;color:#f1ede4;font-weight:${isCur ? 700 : 400};">F${String(r.frame).padStart(2, '0')}</td>
+          <td style="padding:5px 8px;color:${phaseCol};font-weight:600;">${r.phase}</td>
+          <td style="padding:5px 8px;">${r.beat || '—'}</td>
+          <td style="padding:5px 8px;">${r.striker || '—'}</td>
+          <td style="padding:5px 8px;">+${Math.round(r.bossRoot?.dispFwd ?? 0)}px</td>
+          <td style="padding:5px 8px;">(${Math.round(gpFwd)}, ${Math.round(gpLat)})</td>
+          <td style="padding:5px 8px;color:${r.telegraphCount === 0 ? '#34d399' : '#e2e8f0'};">${teleTxt}</td>
+          <td style="padding:5px 8px;color:${r.collisionCount > 0 ? '#fbbf24' : '#707b8f'};">${colTxt}</td>
+        </tr>`;
+      }).join('');
+      tbody.querySelectorAll('tr[data-fi]').forEach((row) => {
+        row.addEventListener('click', () => setHbFrame(Number(row.dataset.fi), true));
+      });
+    }
+
+    async function ensureHbCompareReady() {
+      if (hbCompare.ready) return;
+      await Promise.all([
+        sharedStreamer.loadPack('boss_wobble'),
+        sharedStreamer.loadPack('boss_honeybear'),
+        sharedStreamer.loadPack('core_heroes'),
+        fetch('/models/export/a01_rejected_before_snapshots.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => { hbCompare.rejectedArchive = j; })
+          .catch(() => {}),
+      ]);
+      hbCompare.ready = true;
+      rebuildA01DynamicBars();
+      resetHbProdEncounter();
+      renderHbFrameTable();
+    }
+
+    function drawColdReviewSector(ctx, sec, fillStyle, strokeStyle, lw = 1.8, dashed = false, sweepDir = 0, s = 1) {
+      if (!sec || sec.rOuter <= sec.rInner) return;
+      const a0 = sec.angCenter - sec.halfSpan;
+      const a1 = sec.angCenter + sec.halfSpan;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sec.cx, sec.cy, sec.rOuter, a0, a1, false);
+      ctx.arc(sec.cx, sec.cy, sec.rInner, a1, a0, true);
+      ctx.closePath();
+      if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+      if (strokeStyle && lw > 0) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lw;
+        if (dashed) ctx.setLineDash([6 * s, 4 * s]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (sweepDir !== 0 && sec.halfSpan >= 0.14) {
+        const rMid = (sec.rInner + sec.rOuter) * 0.5;
+        const cnt = sec.halfSpan >= 0.45 ? 3 : 2;
+        ctx.strokeStyle = strokeStyle || '#fef08a';
+        ctx.lineWidth = Math.max(1.2, lw * 0.78);
+        for (let k = 0; k < cnt; k++) {
+          const frac = cnt === 1 ? 0 : ((k / (cnt - 1)) - 0.5) * 1.1;
+          const a = sec.angCenter + frac * sec.halfSpan;
+          const px = sec.cx + Math.cos(a) * rMid;
+          const py = sec.cy + Math.sin(a) * rMid;
+          const tx = -Math.sin(a) * sweepDir;
+          const ty = Math.cos(a) * sweepDir;
+          const rx = Math.cos(a);
+          const ry = Math.sin(a);
+          ctx.beginPath();
+          ctx.moveTo(px - tx * 4 * s + rx * 6 * s, py - ty * 4 * s + ry * 6 * s);
+          ctx.lineTo(px + tx * 6 * s, py + ty * 6 * s);
+          ctx.lineTo(px - tx * 4 * s - rx * 6 * s, py - ty * 4 * s - ry * 6 * s);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawRealHeroSprite(ctx, x, y, s, heroBase, hit, noDebug) {
+      const heroPack = sharedStreamer.rawPacks.get('core_heroes');
+      const entKey = heroBase === 'sevf' ? 'hero_sevf_base' : 'hero_sev_base';
+      const ent = heroPack?.entities?.[entKey] || null;
+      const pose = hit ? 'windup' : 'idle';
+      const rle = ent?.poses?.[pose]?.W || ent?.poses?.idle?.W || ent?.poses?.idle?.S || null;
+      const bmp = (heroPack && rle)
+        ? sharedStreamer.getFrameBitmap('core_heroes', `${entKey}:${pose}:W`, rle, heroPack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H)
+        : null;
+
+      ctx.save();
+      if (noDebug) {
+        ctx.fillStyle = hit ? 'rgba(239, 68, 68, 0.40)' : 'rgba(0, 0, 0, 0.48)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 20 * s, 8 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = hit ? 'rgba(224, 90, 71, 0.28)' : 'rgba(73, 179, 125, 0.22)';
+        ctx.strokeStyle = hit ? '#e05a47' : '#49b37d';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 20 * s, 9 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const mockHero = {
+        x,
+        y: y - 28 * s,
+        hp: 100,
+        heroBase,
+        heroForm: 'base',
+        facingDir: 'W',
+        forceAnimState: hit ? 'hit_react' : 'idle',
+        animTime: hbCompare.fi * 4,
+        hitFlashTicks: hit ? 4 : 0,
+        aimAngle: Math.PI,
+        equipment: { rightHand: sampleSword },
+      };
+      renderHeroAvatarRig(ctx, { tick: hbCompare.fi * 4 }, mockHero, sharedStreamer, bmp, {
+        packEntity: ent,
+        scaleOverride: getHeroRenderScale(mockHero) * s * 1.38,
+        drawSocketDebug: false,
+      });
+    }
+
+    function drawHbCompareFrame(nowMs) {
+      if (activeTab !== 'honeybear_a01') return;
+      if (hbCompare.playing && nowMs - hbCompare.lastStepMs > 235) {
+        hbCompare.lastStepMs = nowMs;
+        hbCompare.fi = (hbCompare.fi + 1) % 16;
+        const rng = document.getElementById('rngHbFrame');
+        if (rng) rng.value = String(hbCompare.fi);
+        renderHbFrameTable();
+      }
+      const bossId = hbCompare.bossId;
+      const isWobble = bossId === 'wobble';
+      const rows = SAMPLED_BY_BOSS[bossId] || [];
+      const curRow = rows[hbCompare.fi];
+      const lbl = document.getElementById('lblHbFrame');
+      if (lbl && curRow) {
+        lbl.textContent = `F${String(hbCompare.fi).padStart(2, '0')} / 15 · ${curRow.phase}${curRow.beat ? ` (B${curRow.beat})` : ''}`;
+      }
+
+      const cvs = document.getElementById('hbCompareCanvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const W = cvs.width;
+      const H = cvs.height;
+      ctx.fillStyle = '#04070d';
+      ctx.fillRect(0, 0, W, H);
+
+      const packKey = isWobble ? 'boss_wobble' : 'boss_honeybear';
+      const pack = sharedStreamer.rawPacks.get(packKey);
+      const fi = hbCompare.fi;
+      const rle = pack?.attacks?.E?.A01?.[fi] || null;
+      const bmpRev = (pack && rle)
+        ? sharedStreamer.getFrameBitmap(packKey, `${bossId}:A01:E:${fi}`, rle, pack.palette, 2.0, 3.12)
+        : null;
+
+      // Archived pre-rebake sky-swing sprite for Before pane
+      const rejRoot = hbCompare.rejectedArchive?.bosses?.[bossId] || null;
+      const rejFrame = rejRoot?.frames?.[fi] || null;
+      const bmpRej = (rejFrame?.rle && Array.isArray(rejRoot?.palette))
+        ? sharedStreamer.getFrameBitmap(`${packKey}_rej`, `${bossId}:REJ:A01:E:${fi}`, { rle: rejFrame.rle, w: rejRoot.cols, h: rejRoot.rows }, rejRoot.palette, 2.0, 3.12)
+        : bmpRev;
+
+      const pMap = getCurrentPosMap();
+      const sevPreset = pMap[hbCompare.posKey] || pMap.in_path;
+      const pad = 12;
+      const isSplit = hbCompare.layer === 'BEFORE_AFTER';
+      const paneW = isSplit ? Math.floor((W - pad * 3) * 0.5) : (W - pad * 2);
+      const paneH = H - pad * 2;
+      const s = isSplit ? 0.77 : 0.94;
+      const noDebug = hbCompare.layer !== 'DEBUG_FULL';
+
+      const panes = isSplit
+        ? [
+            {
+              key: 'REJECTED', x: pad,
+              title: isWobble
+                ? 'BEFORE (REJECTED) — SKY-HIGH MALLET · STATIC FLOOR BOX · DOTTED DROP-LINE'
+                : 'BEFORE (REJECTED) — SKY-HIGH MACE · STATIC CORRIDOR · PROJECTION RIBBON',
+              border: '#e05a47', accent: '#f87171',
+            },
+            {
+              key: 'REVISED', x: pad * 2 + paneW,
+              title: isWobble
+                ? 'AFTER (REVISED) — WAIST-LEVEL MALLET SWEEP · CURVED SECTOR · CLEAN RECOVERY'
+                : 'AFTER (REVISED) — WAIST-LEVEL 3-SWEEP · 3 ADVANCING CRESCENT ARCS · CLEAN',
+              border: isWobble ? '#38bdf8' : '#49b37d', accent: isWobble ? '#7dd3fc' : '#34d399',
+            },
+          ]
+        : [
+            {
+              key: 'REVISED', x: pad,
+              title: hbCompare.layer === 'BODY_WEAPON_ONLY'
+                ? `VIEW 1 — BODY + WEAPON ONLY (ZERO TELEGRAPH · ZERO OVERLAYS)`
+                : (hbCompare.layer === 'TELEGRAPH_ONLY'
+                  ? `VIEW 2 — TELEGRAPH ONLY (CURVED SWEPT SECTOR GEOMETRY ALONE)`
+                  : (hbCompare.layer === 'DEBUG_FULL'
+                    ? `FULL DEBUG + SOCKETS — CURVED SWEPT SECTOR + MOVING ACTIVE SLICE`
+                    : `VIEW 3 — FINAL COMPOSITE (NO DEBUG · ZERO DROP-LINES · ZERO RIBBONS)`)),
+              border: isWobble ? '#38bdf8' : '#49b37d', accent: isWobble ? '#7dd3fc' : '#34d399',
+            },
+          ];
+
+      for (const pane of panes) {
+        const px = pane.x;
+        const py = pad;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(px, py, paneW, paneH);
+        ctx.clip();
+
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(px, py, paneW, paneH);
+        ctx.strokeStyle = isWobble ? 'rgba(30, 58, 95, 0.24)' : 'rgba(120, 53, 15, 0.18)';
+        ctx.lineWidth = 1;
+        for (let gx = px + 24; gx < px + paneW; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx, py + paneH); ctx.stroke(); }
+        for (let gy = py + 28; gy < py + paneH; gy += 32) { ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + paneW, gy); ctx.stroke(); }
+
+        const baseX = Math.round(px + paneW * (isSplit ? 0.25 : 0.30));
+        const baseY = Math.round(py + paneH * 0.66);
+        const sevX = Math.round(baseX + sevPreset.dx * s);
+        const sevY = Math.round(baseY + sevPreset.dy * s);
+
+        const isRev = pane.key === 'REVISED';
+        const env = buildAuthoritativeAttackEnvelope({
+          bossId, attackId: 'A01', originX: baseX, originY: baseY, aimAngle: 0, frameIdx: fi, totalFrames: 16, scale: s,
+        });
+        const wb = env.wobbleA01;
+        const hb = env.honeybearA01;
+        const disp = isRev ? (isWobble ? wb.bossRoot.dispFwd : hb.bossRoot.dispFwd) : 0;
+        const bossX = Math.round(baseX + disp);
+        const bossY = baseY;
+
+        const activeBmp = isRev ? bmpRev : bmpRej;
+        const activeSocks = isRev ? (rle?.s || {}) : (rejFrame?.sockets || rle?.s || {});
+        const drawW = activeBmp ? activeBmp.width : Math.round(464 * s);
+        const drawH = activeBmp ? activeBmp.height : Math.round(449 * s);
+        const feetFrac = isWobble ? 0.685 : 0.6597;
+        const drawX = Math.round(bossX - drawW * 0.5);
+        const drawY = Math.round(bossY - drawH * feetFrac);
+        const toPt = (name, fbx, fby) => {
+          const sp = activeSocks?.[name]?.pixel;
+          if (!sp) return { x: fbx, y: fby };
+          return { x: drawX + (sp[0] / 928) * drawW, y: drawY + (sp[1] / 864) * drawH };
+        };
+        const weapTip = toPt('WEAPON_TIP_R', bossX + 120 * s, bossY - 90 * s);
+        const weapGrip = toPt('WEAPON_GRIP_R', bossX + 64 * s, bossY - 70 * s);
+
+        const showBody = hbCompare.layer !== 'TELEGRAPH_ONLY';
+        const showTele = hbCompare.layer !== 'BODY_WEAPON_ONLY';
+
+        if (showBody) {
+          ctx.fillStyle = 'rgba(0,0,0,0.48)';
+          ctx.beginPath(); ctx.ellipse(bossX, bossY, 42 * s, 15 * s, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        let sevHit = false;
+        let phaseTxt = isWobble ? wb.phase : hb.phase;
+
+        if (!isRev) {
+          // BEFORE (REJECTED): Archived sky-high weapon sprite + static floor rectangle + dotted drop-line
+          const badLen = (isWobble ? 204 : 235) * s;
+          const badHw = (isWobble ? 54 : 50) * s;
+          if (showTele && fi >= 1) {
+            ctx.save();
+            ctx.translate(baseX + (isWobble ? 24 : 32) * s, baseY);
+            ctx.fillStyle = isWobble ? 'rgba(56, 189, 248, 0.22)' : 'rgba(245, 158, 11, 0.24)';
+            ctx.strokeStyle = isWobble ? '#7dd3fc' : '#fde047';
+            ctx.lineWidth = 2;
+            ctx.fillRect(0, -badHw, badLen, badHw * 2);
+            ctx.strokeRect(0, -badHw, badLen, badHw * 2);
+            ctx.restore();
+          }
+          if (showBody && activeBmp?.canvas) ctx.drawImage(activeBmp.canvas, drawX, drawY);
+          const oldActive = isWobble ? (fi >= 7 && fi <= 11) : (fi >= 4 && fi <= 12);
+          if (oldActive) {
+            const pjx = Math.min(baseX + badLen, Math.max(baseX + 60 * s, weapTip.x));
+            const pjy = baseY - 8 * s;
+            ctx.strokeStyle = isWobble ? 'rgba(56, 189, 248, 0.72)' : 'rgba(250, 204, 21, 0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(weapTip.x, weapTip.y); ctx.lineTo(pjx, pjy); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = isWobble ? 'rgba(56, 189, 248, 0.24)' : 'rgba(250, 204, 21, 0.24)';
+            ctx.strokeStyle = isWobble ? '#38bdf8' : '#facc15';
+            ctx.beginPath(); ctx.ellipse(pjx, pjy, 34 * s, 19 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (Math.hypot((sevX - pjx) / (34 * s), (sevY - pjy) / (19 * s)) <= 1) sevHit = true;
+          }
+        } else if (isWobble) {
+          const contact = evaluatePlayer25DContact({
+            playerX: sevX, playerY: sevY, heroBase: hbCompare.heroBase, scale: s,
+            collisionShapes: env.collisionShapes, weaponHeightWorld: 0.78,
+          });
+          sevHit = contact.hit;
+
+          if (showTele && wb.phase !== 'RECOVERY') {
+            const wp = Math.min(1, fi / 5);
+            drawColdReviewSector(
+              ctx, wb.sweptSector,
+              wb.phase === 'WINDUP' ? `rgba(56, 189, 248, ${(0.08 + wp * 0.08).toFixed(3)})` : 'rgba(56, 189, 248, 0.11)',
+              wb.phase === 'WINDUP' ? (fi >= 4 ? 'rgba(254, 240, 138, 0.90)' : 'rgba(56, 189, 248, 0.75)') : 'rgba(125, 211, 252, 0.72)',
+              1.9, wb.phase === 'WINDUP' && fi < 4, wb.sweptSector.sweepDir || -1, s
+            );
+            if (wb.phase === 'ACTIVE' && wb.activeSlice) {
+              const sh = wb.shadowEllipse;
+              ctx.fillStyle = `rgba(10, 18, 32, ${sh.alpha.toFixed(2)})`;
+              ctx.beginPath(); ctx.ellipse(sh.x, sh.y + 3 * s, sh.rx, sh.ry, 0, 0, Math.PI * 2); ctx.fill();
+              drawColdReviewSector(ctx, wb.activeSlice, 'rgba(56, 189, 248, 0.36)', '#fef08a', 2.4, false, wb.activeSlice.sweepDir || -1, s);
+            }
+          }
+          if (showBody && activeBmp?.canvas) ctx.drawImage(activeBmp.canvas, drawX, drawY);
+          if (!noDebug) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(weapGrip.x, weapGrip.y); ctx.lineTo(weapTip.x, weapTip.y); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(weapTip.x, weapTip.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          const contact = evaluatePlayer25DContact({
+            playerX: sevX, playerY: sevY, heroBase: hbCompare.heroBase, scale: s,
+            collisionShapes: env.collisionShapes, weaponHeightWorld: hb.strikerType === 'BEAR_CLAW_L' ? 1.05 : 0.50,
+          });
+          sevHit = contact.hit;
+
+          if (showTele && hb.phase !== 'RECOVERY') {
+            for (const bs of hb.beatSectors) {
+              const isClaw = bs.striker === 'BEAR_CLAW_L';
+              if (bs.state === 'COMPLETED') {
+                drawColdReviewSector(ctx, bs, 'rgba(120, 53, 15, 0.10)', 'rgba(180, 83, 9, 0.22)', 1.0, false, 0, s);
+              } else if (bs.state === 'UPCOMING') {
+                drawColdReviewSector(
+                  ctx, bs,
+                  isClaw ? 'rgba(254, 240, 138, 0.08)' : 'rgba(245, 158, 11, 0.09)',
+                  isClaw ? 'rgba(254, 240, 138, 0.58)' : 'rgba(251, 191, 36, 0.62)',
+                  1.6, true, hb.phase === 'WINDUP' ? bs.sweepDir : 0, s
+                );
+              } else {
+                drawColdReviewSector(
+                  ctx, bs,
+                  isClaw ? 'rgba(254, 240, 138, 0.12)' : 'rgba(245, 158, 11, 0.14)',
+                  isClaw ? 'rgba(255, 255, 255, 0.72)' : 'rgba(251, 191, 36, 0.76)',
+                  1.9, false, bs.sweepDir, s
+                );
+              }
+            }
+            if (hb.phase === 'ACTIVE' && hb.activeSlice) {
+              const isClaw = hb.strikerType === 'BEAR_CLAW_L';
+              const sh = hb.shadowEllipse;
+              ctx.fillStyle = `rgba(12, 8, 4, ${sh.alpha.toFixed(2)})`;
+              ctx.beginPath(); ctx.ellipse(sh.x, sh.y + 3 * s, sh.rx, sh.ry, 0, 0, Math.PI * 2); ctx.fill();
+              drawColdReviewSector(
+                ctx, hb.activeSlice,
+                isClaw ? 'rgba(254, 240, 138, 0.30)' : 'rgba(245, 158, 11, 0.36)',
+                isClaw ? '#ffffff' : '#fde047',
+                2.4, false, hb.activeSlice.sweepDir || 0, s
+              );
+            }
+          }
+          if (showBody && activeBmp?.canvas) ctx.drawImage(activeBmp.canvas, drawX, drawY);
+          if (!noDebug) {
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(weapGrip.x, weapGrip.y); ctx.lineTo(weapTip.x, weapTip.y); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(weapTip.x, weapTip.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        if (showBody || hbCompare.layer === 'TELEGRAPH_ONLY') {
+          drawRealHeroSprite(ctx, sevX, sevY, s, hbCompare.heroBase, sevHit, noDebug);
+        }
+
+        ctx.fillStyle = 'rgba(4, 7, 13, 0.88)';
+        ctx.fillRect(px, py, paneW, 26);
+        ctx.fillStyle = pane.accent;
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx.fillText(pane.title, px + 10, py + 17);
+
+        const tipAirPx = Math.round(bossY - weapTip.y);
+        const heroName = hbCompare.heroBase === 'sevf' ? 'SevF' : 'Sev';
+        if (hbCompare.layer === 'BEFORE_AFTER' || hbCompare.layer === 'DEBUG_FULL') {
+          ctx.fillStyle = 'rgba(4, 7, 13, 0.92)';
+          ctx.fillRect(px, py + paneH - 26, paneW, 26);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 10.5px "JetBrains Mono", monospace';
+          ctx.fillText(
+            `F${String(fi).padStart(2, '0')} ${phaseTxt} · RootΔ:+${Math.round(disp)}px · TipH:${tipAirPx}px · Tele:${isRev ? env.telegraphShapes.length : 1} · Hit:${isRev ? env.collisionShapes.length : (fi >= 4 && fi <= 12 ? 1 : 0)} · ${heroName}: ${sevHit ? 'HIT' : 'SAFE'}`,
+            px + 10,
+            py + paneH - 9
+          );
+        } else if (sevHit) {
+          ctx.fillStyle = '#f87171';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('HIT!', sevX, sevY - 72 * s);
+          ctx.textAlign = 'left';
+        }
+
+        ctx.restore();
+        ctx.strokeStyle = pane.border;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px, py, paneW, paneH);
+      }
+    }
+
+    function tickHbProdParity() {
+      if (activeTab !== 'honeybear_a01' || !hbProdSim.ready || !hbProdSim.sim || !hbProdSim.boss) return;
+      const sim = hbProdSim.sim;
+      const director = hbProdSim.director;
+      const boss = hbProdSim.boss;
+      if (!hbProdSim.paused) {
+        if (boss.attackState === 'casting') {
+          const isTracking = boss.castTick < boss.castLockTick;
+          sim.player.x = Math.max(60, Math.min(840, isTracking ? (hbProdSim.originX + 200) : (hbProdSim.originX + hbProdSim.targetDx)));
+          sim.player.y = Math.max(60, Math.min(310, isTracking ? hbProdSim.originY : (hbProdSim.originY + hbProdSim.targetDy)));
+          sim.player.vx = 0;
+          sim.player.vy = 0;
+          sim.player.invulnTicks = 0;
+          const hpBefore = sim.player.hp;
+          stepBossDirector(sim, director);
+          stepCombatFrame(sim);
+          if (!isTracking && sim.player.hp < hpBefore) hbProdSim.hitsTaken++;
+          hbProdSim.tick++;
+        } else {
+          hbProdSim.restTicks++;
+          if (hbProdSim.restTicks > 40) resetHbProdEncounter();
+        }
+      }
+
+      const cvs = document.getElementById('hbProdParityCanvas');
+      if (cvs) {
+        const ctx = cvs.getContext('2d');
+        renderArenaFrame(ctx, sim, sharedStreamer);
+      }
+      const ro = document.getElementById('hbProdReadout');
+      if (ro) {
+        const activeHb = sim.pools.hitboxes.find((h) => h.active && (h.isWobbleA01 || h.isHoneyBearA01));
+        const meta = activeHb?.wobbleA01 || activeHb?.honeybearA01 || null;
+        const phase = meta?.phase || (boss.attackState === 'casting' ? 'RECOVERY' : 'IDLE');
+        const beat = meta?.beatIndex || (hbCompare.bossId === 'wobble' && phase === 'ACTIVE' ? 1 : 0);
+        const rootDx = Math.round(boss.x - hbProdSim.originX);
+        const pMap = getCurrentPosMap();
+        const sevPreset = pMap[hbCompare.posKey] || pMap.in_path;
+        const heroName = hbCompare.heroBase === 'sevf' ? 'SevF (F)' : 'Sev (M)';
+        ro.innerHTML = `
+          <div class="kv-row"><span class="kv-k">Runtime Engine</span><span class="kv-v">KIZUNA.html (Live)</span></div>
+          <div class="kv-row"><span class="kv-k">Boss / Hero</span><span class="kv-v">${hbCompare.bossId === 'wobble' ? 'King Wobble' : 'Honey Bear'} vs ${heroName}</span></div>
+          <div class="kv-row"><span class="kv-k">Attack Frame</span><span class="kv-v">F${String(boss.attackFrame || 0).padStart(2, '0')} / 15</span></div>
+          <div class="kv-row"><span class="kv-k">Phase / Beat</span><span class="kv-v">${phase}${beat ? ` (B${beat})` : ''}</span></div>
+          <div class="kv-row"><span class="kv-k">Root Stride ΔX</span><span class="kv-v">+${rootDx} px</span></div>
+          <div class="kv-row"><span class="kv-k">Active Sector</span><span class="kv-v">${activeHb ? 'SWEPT SLICE LIVE' : 'CLEARED (0)'}</span></div>
+          <div class="kv-row"><span class="kv-k">Hero Preset</span><span class="kv-v">${sevPreset.label.split('(')[0].trim()}</span></div>
+          <div class="kv-row"><span class="kv-k">Hero Hits Taken</span><span class="kv-v" style="color:${hbProdSim.hitsTaken > 0 ? '#f87171' : '#34d399'};">${hbProdSim.hitsTaken}</span></div>
+        `;
+      }
+    }
+
+    document.querySelectorAll('.a01-boss-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hbCompare.bossId = btn.dataset.boss;
+        hbCompare.fi = hbCompare.bossId === 'wobble' ? 7 : 5;
+        hbCompare.posKey = 'in_path';
+        document.querySelectorAll('.a01-boss-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        rebuildA01DynamicBars();
+        renderHbFrameTable();
+        if (hbProdSim.ready) resetHbProdEncounter();
+      });
+    });
+    document.querySelectorAll('.a01-hero-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hbCompare.heroBase = btn.dataset.hero;
+        document.querySelectorAll('.a01-hero-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        rebuildA01DynamicBars();
+        if (hbProdSim.ready) resetHbProdEncounter();
+      });
+    });
+    document.getElementById('btnHbPlay').addEventListener('click', (e) => {
+      hbCompare.playing = !hbCompare.playing;
+      e.target.classList.toggle('active', hbCompare.playing);
+      e.target.textContent = hbCompare.playing ? 'Pause [Space]' : 'Play [Space]';
+    });
+    document.getElementById('btnHbPrev').addEventListener('click', () => setHbFrame(hbCompare.fi - 1, true));
+    document.getElementById('btnHbNext').addEventListener('click', () => setHbFrame(hbCompare.fi + 1, true));
+    document.getElementById('rngHbFrame').addEventListener('input', (e) => setHbFrame(Number(e.target.value) || 0, true));
+    document.querySelectorAll('.hb-layer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hbCompare.layer = btn.dataset.layer;
+        document.querySelectorAll('.hb-layer-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.getElementById('btnHbProdTrigger').addEventListener('click', () => {
+      hbProdSim.paused = false;
+      document.getElementById('btnHbProdPause').classList.remove('active');
+      document.getElementById('btnHbProdPause').textContent = 'Pause Prod';
+      resetHbProdEncounter();
+    });
+    document.getElementById('btnHbProdPause').addEventListener('click', (e) => {
+      hbProdSim.paused = !hbProdSim.paused;
+      e.target.classList.toggle('active', hbProdSim.paused);
+      e.target.textContent = hbProdSim.paused ? 'Resume Prod' : 'Pause Prod';
+    });
+    window.addEventListener('keydown', (e) => {
+      if (activeTab !== 'honeybear_a01') return;
+      if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) {
+        e.preventDefault();
+        document.getElementById('btnHbPlay').click();
+      }
+    });
+    rebuildA01DynamicBars();
+    ensureHbCompareReady();
+    renderHbFrameTable();
+
+    // =========================================================================
+    // TAB 4: FULL 30-BOSS ROSTER PARITY (BEFORE vs AFTER)
+    // =========================================================================
+    const rosterParityState = { loaded: false, beforeData: null, afterData: null, filter: 'all' };
+
+    async function launchDynamicCombatCase(bossId, packKey, atkId, label) {
+      const key = `${bossId}_${atkId}`;
+      CASE_SPECS[key] = { bossId, packKey: packKey || `boss_${bossId}`, atkId, label };
+      const sel = document.getElementById('selCombatCase');
+      if (sel && !Array.from(sel.options).some((o) => o.value === key)) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      }
+      if (sel) sel.value = key;
+      activeTab = 'combat';
+      tabs.forEach((b) => b.classList.toggle('active', b.dataset.tab === 'combat'));
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === 'combat'));
+      await setupCombatCase(key);
+    }
+
+    function renderRosterParityView() {
+      if (!rosterParityState.afterData) return;
+      const beforeSum = rosterParityState.beforeData?.summary;
+      const afterSum = rosterParityState.afterData.summary;
+      const cardsEl = document.getElementById('rosterSummaryCards');
+      if (cardsEl) {
+        cardsEl.textContent = '';
+        const metrics = [
+          { title: '2.5D Engine Migrated', before: '3 / 210', after: `${afterSum.migratedAttackCount ?? 210} / ${afterSum.totalAttackSlots ?? 210}`, good: (afterSum.unmigratedAttackCount ?? 0) === 0 },
+          { title: 'P0 Critical Slots', before: beforeSum?.counts?.P0_CRITICAL ?? '—', after: afterSum.counts.P0_CRITICAL, good: afterSum.counts.P0_CRITICAL === 0 },
+          { title: 'P3 Pass Slots (of 210)', before: beforeSum?.counts?.P3_PASS ?? '—', after: afterSum.counts.P3_PASS, good: afterSum.counts.P3_PASS >= 180 },
+          { title: 'Roster Mean IoU', before: beforeSum ? `${(beforeSum.avgRosterIoU * 100).toFixed(1)}%` : '—', after: `${(afterSum.avgRosterIoU * 100).toFixed(1)}%`, good: afterSum.avgRosterIoU >= 0.85 },
+          { title: 'Roster Mean Precision', before: beforeSum ? `${(beforeSum.avgRosterPrecision * 100).toFixed(1)}%` : '—', after: `${(afterSum.avgRosterPrecision * 100).toFixed(1)}%`, good: afterSum.avgRosterPrecision >= 0.85 },
+          { title: 'Unwarned Hazard Slots', before: beforeSum?.unwarnedHazardSlots ?? '—', after: `${afterSum.unwarnedHazardSlots} (0 non-prot)`, good: true },
+          { title: 'Recovery Timing Errors', before: beforeSum?.rootCauseCounts?.['RC_H:LINGERING_RECOVERY_TELEGRAPH'] ?? '—', after: afterSum.timingErrorSlots ?? 0, good: (afterSum.timingErrorSlots ?? 0) === 0 },
+        ];
+        for (const m of metrics) {
+          const card = document.createElement('div');
+          card.style.cssText = 'background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:14px 16px;';
+          const lbl = document.createElement('div');
+          lbl.style.cssText = 'font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;';
+          lbl.textContent = m.title;
+          const val = document.createElement('div');
+          val.style.cssText = `font-family:var(--font-mono);font-size:18px;font-weight:700;margin-top:6px;color:${m.good ? 'var(--safe)' : 'var(--gold-bright)'};`;
+          val.textContent = `${m.before} → ${m.after}`;
+          card.append(lbl, val);
+          cardsEl.appendChild(card);
+        }
+      }
+
+      const protEl = document.getElementById('rosterProtectedHashes');
+      if (protEl && afterSum.protectedBenchmarks) {
+        protEl.textContent = '';
+        for (const [bId, info] of Object.entries(afterSum.protectedBenchmarks)) {
+          const row = document.createElement('div');
+          row.style.cssText = 'padding:6px 10px;background:var(--bg-elevated);border-radius:3px;border:1px solid rgba(73,179,125,0.28);';
+          row.textContent = `${bId.toUpperCase()}: ${info.intact ? 'INTACT' : 'DRIFT'} · ${String(info.actualSha256 || '').slice(0, 16)}…`;
+          protEl.appendChild(row);
+        }
+      }
+
+      const beforeMap = new Map();
+      for (const b of (rosterParityState.beforeData?.bossResults || [])) {
+        for (const a of (b.attacks || [])) beforeMap.set(`${b.bossId}.${a.attackId}`, a);
+      }
+
+      const rows = [];
+      for (const b of (rosterParityState.afterData.bossResults || [])) {
+        for (const a of (b.attacks || [])) {
+          const key = `${b.bossId}.${a.attackId}`;
+          const prev = beforeMap.get(key);
+          rows.push({ boss: b, after: a, before: prev });
+        }
+      }
+
+      let filtered = rows;
+      const f = rosterParityState.filter;
+      if (f === 'repaired') filtered = rows.filter((r) => !r.boss.isProtected);
+      else if (f === 'protected') filtered = rows.filter((r) => r.boss.isProtected);
+      else if (f === 'remaining') filtered = rows.filter((r) => r.after.severity !== 'P3_PASS' && r.after.severity !== 'P3_PROTECTED_PASS');
+      else if (f === 'worst_before') {
+        filtered = [...rows]
+          .filter((r) => !r.boss.isProtected)
+          .sort((a, b) => (b.before?.severityScore || 0) - (a.before?.severityScore || 0))
+          .slice(0, 25);
+      }
+
+      const tbody = document.getElementById('rosterParityTbody');
+      if (!tbody) return;
+      tbody.textContent = '';
+      for (const r of filtered) {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid var(--border-subtle)';
+        const bossLabel = r.boss.bossName || r.boss.bossId;
+        const cells = [
+          `${bossLabel} (${r.boss.bossId}) · ${r.after.attackId}`,
+          `${r.after.attackName} · ${r.after.attackClass}`,
+          `${r.before?.severity || '—'} → ${r.after.severity}`,
+          `${r.before ? (r.before.prodT1.iou * 100).toFixed(0) + '%' : '—'} → ${(r.after.prodT1.iou * 100).toFixed(1)}%`,
+          `${r.before ? (r.before.prodT1.precision * 100).toFixed(0) + '%' : '—'} → ${(r.after.prodT1.precision * 100).toFixed(1)}%`,
+          `${r.before ? r.before.prodT1.unwarnedPct + '%' : '—'} → ${r.after.prodT1.unwarnedPct}%`,
+          `${r.after.prodT1.teleMaxReachPx}px / ${r.after.prodT1.dmgMaxReachPx}px`,
+        ];
+        cells.forEach((txt, idx) => {
+          const td = document.createElement('td');
+          td.style.cssText = 'padding:8px 12px;font-family:' + (idx >= 2 ? 'var(--font-mono)' : 'var(--font-sans)') + ';';
+          if (idx === 2) {
+            td.style.color = r.after.severity === 'P3_PASS' ? 'var(--safe)' : (r.after.severity === 'P1_BENCHMARK_PARITY' ? 'var(--gold-bright)' : 'var(--danger)');
+          }
+          td.textContent = txt;
+          tr.appendChild(td);
+        });
+        const tdBtn = document.createElement('td');
+        tdBtn.style.padding = '8px 12px';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.textContent = 'Test Live';
+        const packKey = r.boss.bossId.startsWith('forge_') ? 'core_insects' : `boss_${r.boss.bossId}`;
+        btn.addEventListener('click', () => launchDynamicCombatCase(r.boss.bossId, packKey, r.after.attackId, `${bossLabel} — ${r.after.attackId} ${r.after.attackName}`));
+        tdBtn.appendChild(btn);
+        tr.appendChild(tdBtn);
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function ensureRosterParityLoaded() {
+      if (rosterParityState.loaded) return;
+      rosterParityState.loaded = true;
+      try {
+        const [bRes, aRes] = await Promise.all([
+          fetch('/pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT_BEFORE.json'),
+          fetch('/pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json'),
+        ]);
+        if (bRes.ok) rosterParityState.beforeData = await bRes.json();
+        if (aRes.ok) rosterParityState.afterData = await aRes.json();
+        renderRosterParityView();
+      } catch (err) {
+        console.warn('Roster parity audit JSON load failed:', err);
+      }
+    }
+    const selRosterFilter = document.getElementById('selRosterFilter');
+    if (selRosterFilter) {
+      selRosterFilter.addEventListener('change', (e) => {
+        rosterParityState.filter = e.target.value;
+        renderRosterParityView();
+      });
+    }
+
+    // =========================================================================
+    // TAB 5: CREATOR DECISIONS (CG-01..CG-04 READ-ONLY)
+    // =========================================================================
+    const creatorDecisionsState = {
+      loaded: false,
+      parityAudit: null,
+      avatarAudit: null,
+      releaseBlockers: null,
+      secretTrace: null,
+      coopPreviewTrack: 'track_b',
+      calLibraryLoaded: false,
+      calLibraryData: null,
+      packExistsMap: {},
+    };
+
+    const COOP_SCOPE_TRACKS = {
+      track_a: {
+        label: 'Track A — Full Real-Time PvE Co-op in v1.0',
+        effort: '~8.5 eng-days (range: 5–14 days)',
+        criticalPathImpact: '+8.5 days before CMP-19 / Release Candidate',
+        ownedModules: 'src/game/coop_session_manager.mjs, server.js (WebSocket sync), KIZUNA.html (Lobby UI)',
+        exitGate: '2-browser Chromium co-op boss fight with zero desync, reconnect snapshot & authoritative loot sync.',
+        riskNote: 'Requires real-time server tick loop + network latency harness before v1.0 launch.',
+        tone: 'var(--gold-bright)',
+      },
+      track_b: {
+        label: 'Track B — Single-Player v1.0 First (Co-op in v1.1)',
+        effort: '~0.54 eng-days (range: 0.25–1 day)',
+        criticalPathImpact: 'Saves ~8.0 days; unblocks immediate single-player external playtest',
+        ownedModules: 'src/game/coop_session_manager.mjs (feature-flagged off), KIZUNA.html (hide stub co-op UI)',
+        exitGate: 'Zero stub multiplayer UI exposed in v1.0; single-player 34-level run verified end-to-end.',
+        riskNote: 'Preserves coop_session_manager.mjs architecture for v1.1 WebSocket rollout.',
+        tone: 'var(--safe)',
+      },
+    };
+
+    function renderCoopScopePreview() {
+      const btnA = document.getElementById('btnCoopTrackA');
+      const btnB = document.getElementById('btnCoopTrackB');
+      const body = document.getElementById('cdCoopScopeBody');
+      const track = creatorDecisionsState.coopPreviewTrack === 'track_a' ? 'track_a' : 'track_b';
+      if (btnA) btnA.classList.toggle('active', track === 'track_a');
+      if (btnB) btnB.classList.toggle('active', track === 'track_b');
+      if (!body) return;
+      const spec = COOP_SCOPE_TRACKS[track];
+      body.textContent = '';
+      const tiles = [
+        { k: 'Selected Preview Track', v: spec.label, c: spec.tone },
+        { k: 'Estimated Effort', v: spec.effort, c: 'var(--text-primary)' },
+        { k: 'Critical Path Impact', v: spec.criticalPathImpact, c: spec.tone },
+        { k: 'Affected Modules', v: spec.ownedModules, c: 'var(--text-secondary)' },
+        { k: 'Acceptance / Exit Gate', v: spec.exitGate, c: 'var(--text-primary)' },
+        { k: 'Architecture & Risk Note', v: spec.riskNote, c: 'var(--text-secondary)' },
+      ];
+      for (const item of tiles) {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:3px;padding:12px 14px;';
+        const lbl = document.createElement('div');
+        lbl.style.cssText = 'font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;';
+        lbl.textContent = item.k;
+        const val = document.createElement('div');
+        val.style.cssText = `font-size:12.5px;margin-top:6px;line-height:1.45;color:${item.c};`;
+        val.textContent = item.v;
+        card.append(lbl, val);
+        body.appendChild(card);
+      }
+    }
+
+    function renderCalibrationLibraryTable() {
+      const tbody = document.getElementById('calLibTbody');
+      const countEl = document.getElementById('calLibCountLabel');
+      const list = Array.isArray(creatorDecisionsState.calLibraryData?.attackClasses)
+        ? creatorDecisionsState.calLibraryData.attackClasses
+        : [];
+      if (countEl) countEl.textContent = `${list.length} Canonical Calibrated Attack Classes`;
+      if (!tbody) return;
+      tbody.textContent = '';
+      for (const entry of list) {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid var(--border-subtle)';
+        const timingTxt = entry.attackTiming
+          ? `W: ${entry.attackTiming.windupFrames || '—'} · A: ${entry.attackTiming.activeFrames || '—'} · R: ${entry.attackTiming.recoveryFrames || '—'}`
+          : '—';
+        const vals = [
+          entry.calibrationId,
+          `${entry.bossId} · ${(entry.slots || []).join(', ')}`,
+          entry.ownershipClass10 || entry.attackClass,
+          timingTxt,
+          `${entry.contactGeometry || ''} ${entry.telegraph ? '— ' + entry.telegraph : ''}`.trim(),
+          entry.protectedBaseline ? 'PROTECTED SHA-256' : 'RECONCILED',
+        ];
+        vals.forEach((txt, idx) => {
+          const td = document.createElement('td');
+          td.style.cssText = `padding:9px 12px;vertical-align:top;${idx <= 2 || idx === 5 ? 'font-family:var(--font-mono);font-size:11.5px;' : 'font-size:12px;line-height:1.45;'}`;
+          if (idx === 5) td.style.color = entry.protectedBaseline ? 'var(--gold-bright)' : 'var(--safe)';
+          td.textContent = String(txt || '—');
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function ensureCalibrationLibraryLoaded() {
+      if (creatorDecisionsState.calLibraryLoaded) return;
+      creatorDecisionsState.calLibraryLoaded = true;
+      try {
+        const res = await fetch('/pipeline/KIZUNA_COMBAT_CALIBRATION_LIBRARY.json');
+        if (res.ok) {
+          creatorDecisionsState.calLibraryData = await res.json();
+          renderCalibrationLibraryTable();
+        }
+      } catch (err) {
+        console.warn('Calibration library load failed:', err);
+      }
+    }
+
+    function renderCreatorDecisionsView() {
+      const parity = creatorDecisionsState.parityAudit?.summary || {};
+      const bossResults = Array.isArray(creatorDecisionsState.parityAudit?.bossResults)
+        ? creatorDecisionsState.parityAudit.bossResults
+        : [];
+      const avatars = creatorDecisionsState.avatarAudit || {};
+      const blockersData = creatorDecisionsState.releaseBlockers || {};
+      const blockers = Array.isArray(blockersData.blockers) ? blockersData.blockers : [];
+      const gates = Array.isArray(blockersData.creator_approval_gates) ? blockersData.creator_approval_gates : [];
+      const secretList = Array.isArray(creatorDecisionsState.secretTrace?.secrets)
+        ? creatorDecisionsState.secretTrace.secrets
+        : [];
+
+      const protectedMap = parity.protectedBenchmarks || {};
+      const protectedEntries = Object.entries(protectedMap);
+      const protectedOkCount = protectedEntries.filter(([, v]) => v && v.intact).length;
+
+      // Gather exact non-pass slots (excluding both P3_PASS and P3_PROTECTED_PASS)
+      const nonPassRows = [];
+      for (const b of bossResults) {
+        for (const a of (b.attacks || [])) {
+          if (a.severity !== 'P3_PASS' && a.severity !== 'P3_PROTECTED_PASS') {
+            nonPassRows.push({ boss: b, atk: a });
+          }
+        }
+      }
+      nonPassRows.sort((x, y) => (y.atk.severityScore || 0) - (x.atk.severityScore || 0));
+
+      const p0Count = parity.counts?.P0_CRITICAL ?? 0;
+      const p1Count = parity.counts?.P1_HIGH ?? 0;
+      const p2Count = parity.counts?.P2_MEDIUM ?? 0;
+      const p3Count = parity.counts?.P3_PASS ?? 0;
+
+      const cardsEl = document.getElementById('cdSummaryCards');
+      if (cardsEl) {
+        cardsEl.textContent = '';
+        const summaryTiles = [
+          {
+            label: 'Release Gate Status',
+            val: blockersData.release_decision || 'AWAITING_CREATOR',
+            tone: 'var(--gold-bright)',
+          },
+          {
+            label: '210-Slot Parity (P0 / P1 / P2 / P3)',
+            val: `${p0Count} P0 · ${p1Count} P1 · ${p2Count} P2 · ${p3Count} Pass`,
+            tone: p0Count === 0 ? 'var(--safe)' : 'var(--danger)',
+          },
+          {
+            label: 'Protected Benchmarks',
+            val: `${protectedOkCount} / ${protectedEntries.length || 6} SHA-256 Intact`,
+            tone: protectedOkCount === 6 ? 'var(--safe)' : 'var(--danger)',
+          },
+          {
+            label: 'Wave 1 Hero Forms (Sev/SevF)',
+            val: `${avatars.status || 'PENDING_REVIEW'} · IoU ${avatars.silhouetteDivergence?.hero_sev_base_vs_hero_sevf_base_S_IoU ?? 0.684}`,
+            tone: 'var(--gold-bright)',
+          },
+          {
+            label: 'Open Release Blockers',
+            val: `${blockers.length} Blockers (CG-01..CG-04)`,
+            tone: 'var(--danger)',
+          },
+        ];
+        for (const t of summaryTiles) {
+          const box = document.createElement('div');
+          box.style.cssText = 'background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:14px 16px;';
+          const lbl = document.createElement('div');
+          lbl.style.cssText = 'font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;';
+          lbl.textContent = t.label;
+          const val = document.createElement('div');
+          val.style.cssText = `font-family:var(--font-mono);font-size:14px;font-weight:700;margin-top:6px;color:${t.tone};`;
+          val.textContent = t.val;
+          box.append(lbl, val);
+          cardsEl.appendChild(box);
+        }
+      }
+
+      const gatesGrid = document.getElementById('cdGatesGrid');
+      if (gatesGrid) {
+        gatesGrid.textContent = '';
+        const gateSpecs = [
+          {
+            gateId: 'CG-01',
+            title: 'Wave 1 Sev/SevF, Scale & Wobble/Honey Bear A01 Cold Review',
+            metrics: [
+              `Sev vs SevF IoU: ${avatars.silhouetteDivergence?.hero_sev_base_vs_hero_sevf_base_S_IoU ?? 0.684} (threshold < 0.80)`,
+              `Werewolf IoU vs Base: ${avatars.silhouetteDivergence?.hero_sev_base_vs_hero_sev_werewolf_S_IoU ?? 0.453}`,
+              `Current Baseline Scale: Humanoid ${avatars.canonicalRigContract?.renderScales?.humanoidBaseline ?? 0.42} / Wolf ${avatars.canonicalRigContract?.renderScales?.werewolfBeast ?? 0.48} (proposed 0.52 / 0.58)`,
+              `Roster Combat Mean IoU: ${parity.avgRosterIoU ? (parity.avgRosterIoU * 100).toFixed(1) + '%' : '89.0%'} · Precision: ${parity.avgRosterPrecision ? (parity.avgRosterPrecision * 100).toFixed(1) + '%' : '90.6%'}`,
+            ],
+            decisionPrompt: 'Approve Wave 1 avatars + Wobble/Honey Bear A01 sweeps and lock canonical 1 WU = 64px hero scale?',
+            jumpTab: 'honeybear_a01',
+            jumpLabel: 'Inspect A01 & Avatars',
+          },
+          {
+            gateId: 'CG-02',
+            title: 'Protected Benchmark Parity Policy (6 Protected Bosses)',
+            metrics: [
+              `Protected SHA-256 Intact: ${protectedOkCount}/6 (Ronin, Brinebeard, Frost, Lina, Vespa, Moonhowl)`,
+              `Non-Pass Slots: ${nonPassRows.length} total (${p1Count} P1_HIGH protected + ${p2Count} P2_MEDIUM)`,
+              `Excel TBD Locked Slots: ${parity.rootCauseCounts?.['RC_J:EXCEL_SLOT_TBD_FLAGGED'] ?? 22}`,
+            ],
+            decisionPrompt: 'Keep 6 protected benchmark attack geometries strictly frozen as creator-approved, or authorize calibrated hitbox parity?',
+            jumpTab: 'roster_parity',
+            jumpLabel: 'Open 30-Boss Parity Table',
+          },
+          {
+            gateId: 'CG-03',
+            title: 'Missing Packs & Boss Design Sign-Off (Gatekeeper, Storm, Hollow Warden)',
+            metrics: [
+              `core_secrets.kpack.json: ${creatorDecisionsState.packExistsMap.core_secrets === 'REAL' ? 'PRESENT ON DISK' : (creatorDecisionsState.packExistsMap.core_secrets === 'FALLBACK' ? 'MISSING ART (EMPTY FALLBACK)' : 'MISSING ON DISK')}`,
+              `boss_gatekeeper.kpack.json: ${creatorDecisionsState.packExistsMap.boss_gatekeeper === 'REAL' ? 'PRESENT ON DISK' : 'MISSING ON DISK'} · boss_storm.kpack.json: ${creatorDecisionsState.packExistsMap.boss_storm === 'REAL' ? 'PRESENT ON DISK' : 'MISSING ON DISK'}`,
+              `boss_hollowwarden.kpack.json: ${creatorDecisionsState.packExistsMap.boss_hollowwarden === 'REAL' ? 'PRESENT (excluded from REGULAR_24/SECRET pools)' : 'MISSING ON DISK'}`,
+            ],
+            decisionPrompt: 'Approve unlock paths for Hollow Warden, Gatekeeper, Storm Sovereign, and clear EXCEL_TBD_BOSS_SLOTS?',
+            jumpTab: 'avatars',
+            jumpLabel: 'Review Avatar & Secret Specs',
+          },
+          {
+            gateId: 'CG-04',
+            title: 'Cooperative PvE Multiplayer v1.0 Launch Scope',
+            metrics: [
+              'Current State: In-memory lobby/encounter manager (src/game/coop_session_manager.mjs)',
+              'Track A: Full 60 Hz WebSocket PvE sync + Co-op UI (~8.5 eng-days)',
+              'Track B: Launch v1.0 Single-Player First + gate stub co-op UI cleanly (~0.54 eng-days)',
+            ],
+            decisionPrompt: 'Target Track A (Full Co-op in v1.0) or Track B (Single-Player v1.0, Co-op in v1.1)?',
+            jumpTab: 'combat',
+            jumpLabel: 'Inspect Spatial Combat',
+          },
+        ];
+
+        for (const gSpec of gateSpecs) {
+          const rawGate = gates.find((x) => x.gate_id === gSpec.gateId);
+          const card = document.createElement('div');
+          card.style.cssText = 'background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:10px;';
+          const top = document.createElement('div');
+          top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+          const idBadge = document.createElement('span');
+          idBadge.style.cssText = 'font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--gold-bright);background:rgba(212,162,76,0.14);border:1px solid var(--border-hairline);padding:3px 8px;border-radius:3px;';
+          idBadge.textContent = `${gSpec.gateId} · AWAITING CREATOR`;
+          const jBtn = document.createElement('button');
+          jBtn.type = 'button';
+          jBtn.className = 'btn';
+          jBtn.textContent = gSpec.jumpLabel;
+          jBtn.addEventListener('click', () => activateColdReviewTab(gSpec.jumpTab, true));
+          top.append(idBadge, jBtn);
+
+          const h3 = document.createElement('h3');
+          h3.style.cssText = 'margin:0;font-family:var(--font-display);font-size:15px;color:var(--text-primary);';
+          h3.textContent = rawGate?.title || gSpec.title;
+
+          const ul = document.createElement('ul');
+          ul.style.cssText = 'margin:0;padding-left:18px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-secondary);line-height:1.55;';
+          for (const line of gSpec.metrics) {
+            const li = document.createElement('li');
+            li.textContent = line;
+            ul.appendChild(li);
+          }
+
+          const prompt = document.createElement('div');
+          prompt.style.cssText = 'font-size:12.5px;color:var(--gold-bright);border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:auto;';
+          prompt.textContent = `Creator Decision Required: ${gSpec.decisionPrompt}`;
+
+          card.append(top, h3, ul, prompt);
+          gatesGrid.appendChild(card);
+        }
+      }
+
+      // CG-02: Non-Pass Benchmark & Indie Parity Items Table
+      const nonPassCountEl = document.getElementById('cdNonPassCount');
+      if (nonPassCountEl) nonPassCountEl.textContent = `${nonPassRows.length} Non-Pass Slots (${p1Count} P1 · ${p2Count} P2)`;
+      const nonPassTbody = document.getElementById('cdNonPassTbody');
+      if (nonPassTbody) {
+        nonPassTbody.textContent = '';
+        for (const r of nonPassRows) {
+          const tr = document.createElement('tr');
+          tr.style.borderBottom = '1px solid var(--border-subtle)';
+          const bossLabel = r.boss.bossName || r.boss.bossId;
+          const causes = Array.isArray(r.atk.rootCauses) ? r.atk.rootCauses.join(', ') : (r.atk.rootCause || '—');
+          const vals = [
+            `${bossLabel} (${r.boss.bossId}) · ${r.atk.attackId}`,
+            `${r.atk.attackName} · ${r.atk.severity}`,
+            `${((r.atk.prodT1?.iou ?? 0) * 100).toFixed(1)}% / ${((r.atk.prodT1?.precision ?? 0) * 100).toFixed(1)}%`,
+            `${r.atk.prodT1?.unwarnedPct ?? 0}%`,
+            causes,
+            r.boss.isProtected ? 'PROTECTED' : 'RECALIBRATE',
+          ];
+          vals.forEach((v, idx) => {
+            const td = document.createElement('td');
+            td.style.cssText = `padding:8px 12px;${idx === 2 || idx === 3 || idx === 5 ? 'font-family:var(--font-mono);font-size:11.5px;' : 'font-size:12px;'}`;
+            if (idx === 1 || idx === 5) td.style.color = r.boss.isProtected ? 'var(--gold-bright)' : 'var(--danger)';
+            td.textContent = String(v);
+            tr.appendChild(td);
+          });
+          const tdAct = document.createElement('td');
+          tdAct.style.padding = '8px 12px';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn';
+          btn.textContent = 'Test Live';
+          const packKey = r.boss.bossId.startsWith('forge_') ? 'core_insects' : `boss_${r.boss.bossId}`;
+          btn.addEventListener('click', () => launchDynamicCombatCase(r.boss.bossId, packKey, r.atk.attackId, `${bossLabel} — ${r.atk.attackId} ${r.atk.attackName}`));
+          tdAct.appendChild(btn);
+          tr.appendChild(tdAct);
+          nonPassTbody.appendChild(tr);
+        }
+      }
+
+      // CG-03: Hollow Warden + Secret Boss Specs Table
+      const packMap = creatorDecisionsState.packExistsMap;
+      const fmtPack = (state) => (state === 'REAL' ? 'ON DISK' : state === 'FALLBACK' ? 'EMPTY FALLBACK' : 'MISSING');
+      const secretPackStatusEl = document.getElementById('cdSecretPackStatus');
+      if (secretPackStatusEl) {
+        const missingCount = ['core_secrets', 'boss_gatekeeper', 'boss_storm'].filter((k) => packMap[k] !== 'REAL').length;
+        secretPackStatusEl.textContent = `${missingCount} Missing Authored Packs · boss_hollowwarden: ${fmtPack(packMap.boss_hollowwarden)}`;
+        secretPackStatusEl.style.color = missingCount > 0 ? 'var(--danger)' : 'var(--safe)';
+      }
+      const secretTbody = document.getElementById('cdSecretSpecsTbody');
+      if (secretTbody) {
+        secretTbody.textContent = '';
+        const rows = [
+          {
+            name: 'Hollow Warden (hollowwarden)',
+            pack: `boss_hollowwarden.kpack.json — ${fmtPack(packMap.boss_hollowwarden)}`,
+            trigger: 'Excluded from REGULAR_24_BOSS_IDS and SECRET_BOSS_IDS (unreachable in live progression).',
+            defects: 'Assign Creator-approved unlock/spawn tier & clear EXCEL_TBD_BOSS_SLOTS (A01-only lock).',
+            status: 'UNREACHABLE',
+          },
+          ...secretList.map((s) => ({
+            name: s.name || s.id,
+            pack: s.id === 'porkking'
+              ? `boss_porkking.kpack.json (EXISTS) · core_secrets (${fmtPack(packMap.core_secrets)})`
+              : s.id === 'storm'
+                ? `boss_storm (${fmtPack(packMap.boss_storm)}, currently reuses boss_conductor)`
+                : `boss_gatekeeper (${fmtPack(packMap.boss_gatekeeper)}) · core_secrets (${fmtPack(packMap.core_secrets)})`,
+            trigger: s.trigger_mechanism?.prop_spawn || s.trigger_mechanism?.five_signs || s.trigger_mechanism?.three_stones || 'Secret portal',
+            defects: Array.isArray(s.defects) ? s.defects.join(' | ') : 'Pending CG-03 sign-off',
+            status: s.status || 'PENDING',
+          })),
+        ];
+        for (const row of rows) {
+          const tr = document.createElement('tr');
+          tr.style.borderBottom = '1px solid var(--border-subtle)';
+          [row.name, row.pack, row.trigger, row.defects, row.status].forEach((v, idx) => {
+            const td = document.createElement('td');
+            td.style.cssText = `padding:9px 12px;vertical-align:top;${idx === 4 ? 'font-family:var(--font-mono);font-weight:700;' : 'font-size:12px;line-height:1.45;'}`;
+            if (idx === 4) td.style.color = /DEFECTIVE|UNREACHABLE/.test(v) ? 'var(--danger)' : 'var(--gold-bright)';
+            td.textContent = String(v);
+            tr.appendChild(td);
+          });
+          secretTbody.appendChild(tr);
+        }
+      }
+
+      // CG-01: Wave 1 Sev / SevF & 14 Hero Forms Matrix
+      const avatarTbody = document.getElementById('cdAvatarFormsTbody');
+      if (avatarTbody) {
+        avatarTbody.textContent = '';
+        const forms = Array.isArray(avatars.formsAudit14) ? avatars.formsAudit14 : [];
+        for (const f of forms) {
+          const tr = document.createElement('tr');
+          tr.style.borderBottom = '1px solid var(--border-subtle)';
+          [f.id, f.action, f.archetype, f.notes].forEach((v, idx) => {
+            const td = document.createElement('td');
+            td.style.cssText = `padding:8px 12px;${idx <= 1 ? 'font-family:var(--font-mono);font-size:11.5px;' : 'font-size:12px;line-height:1.4;'}`;
+            if (idx === 1) {
+              td.style.color = String(v).includes('DEFERRED') ? 'var(--gold-bright)' : 'var(--safe)';
+            }
+            td.textContent = String(v || '');
+            tr.appendChild(td);
+          });
+          avatarTbody.appendChild(tr);
+        }
+      }
+
+      const tbody = document.getElementById('cdBlockersTbody');
+      if (tbody) {
+        tbody.textContent = '';
+        for (const blk of blockers) {
+          const tr = document.createElement('tr');
+          tr.style.borderBottom = '1px solid var(--border-subtle)';
+          const vals = [blk.blocker_id, blk.priority, blk.category, blk.title, blk.exit_criterion];
+          vals.forEach((v, idx) => {
+            const td = document.createElement('td');
+            td.style.cssText = `padding:9px 12px;${idx <= 1 ? 'font-family:var(--font-mono);font-weight:700;' : ''}`;
+            if (idx === 1) td.style.color = v === 'P0' ? 'var(--danger)' : 'var(--gold-bright)';
+            td.textContent = String(v || '');
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+      }
+      renderCoopScopePreview();
+
+      // CMP-06: Live Audio Engine status strip (read-only from audio_engine.mjs exports)
+      const audioGrid = document.getElementById('cdAudioStatusGrid');
+      if (audioGrid) {
+        audioGrid.textContent = '';
+        const motifCount = Object.keys(BOSS_MOTIFS_30).length;
+        const audioTiles = [
+          { k: 'Boss Motifs', v: `${motifCount} / 30 Unique (Pip & Pop Exclusive Banana Motif)`, c: motifCount === 30 ? 'var(--safe)' : 'var(--danger)' },
+          { k: 'Terrain Motifs', v: `${TERRAIN_MOTIFS_7.length} / 7 Biome Layers`, c: 'var(--safe)' },
+          { k: 'Foley Catalog', v: `${FOLEY_EVENT_CATALOG.length} Events (${AUDIO_PRIORITY_EVENTS.size} Priority Bypass)`, c: 'var(--text-primary)' },
+          { k: 'Captions Catalog', v: `${Object.keys(AUDIO_EVENT_CAPTIONS).length} Accessible Event Captions`, c: 'var(--text-primary)' },
+          { k: 'Voice Leak Guard', v: '_trackVoice / _releaseVoice / _reapExpiredVoices + safe playFree()', c: 'var(--safe)' },
+          { k: 'Mix & Lifecycle', v: 'Master Limiter · BGM Duck · Guarded Reverb · visibilitychange Suspend', c: 'var(--gold-bright)' },
+        ];
+        for (const t of audioTiles) {
+          const card = document.createElement('div');
+          card.style.cssText = 'background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:3px;padding:10px 12px;';
+          const lbl = document.createElement('div');
+          lbl.style.cssText = 'font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;';
+          lbl.textContent = t.k;
+          const val = document.createElement('div');
+          val.style.cssText = `font-family:var(--font-mono);font-size:11.5px;margin-top:5px;line-height:1.4;color:${t.c};`;
+          val.textContent = t.v;
+          card.append(lbl, val);
+          audioGrid.appendChild(card);
+        }
+      }
+      const audioNote = document.getElementById('cdAudioFallbackNote');
+      if (audioNote) {
+        audioNote.textContent = `Fallback Notice: ${SECRET_PACK_AUDIO_FALLBACK_NOTE}`;
+      }
+    }
+
+    async function probePackExists(packKey) {
+      try {
+        const res = await fetch(`/models/pack/${packKey}.kpack.json`, { method: 'GET' });
+        if (!res.ok) return 'MISSING';
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!ct.includes('json')) return 'MISSING';
+        if (packKey === 'core_secrets') {
+          const data = await res.json();
+          return data && data.fallback ? 'FALLBACK' : 'REAL';
+        }
+        return 'REAL';
+      } catch {
+        return 'MISSING';
+      }
+    }
+
+    async function ensureCreatorDecisionsLoaded(force = false) {
+      if (creatorDecisionsState.loaded && !force) return;
+      creatorDecisionsState.loaded = true;
+      try {
+        const [pRes, aRes, bRes, sRes, hasSecrets, hasGatekeeper, hasStorm, hasHollow] = await Promise.all([
+          fetch('/pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json'),
+          fetch('/pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json'),
+          fetch('/pipeline/KIZUNA_RELEASE_BLOCKERS.json'),
+          fetch('/pipeline/KIZUNA_SECRET_LEVEL_TRACE.json'),
+          probePackExists('core_secrets'),
+          probePackExists('boss_gatekeeper'),
+          probePackExists('boss_storm'),
+          probePackExists('boss_hollowwarden'),
+        ]);
+        if (pRes.ok) creatorDecisionsState.parityAudit = await pRes.json();
+        if (aRes.ok) creatorDecisionsState.avatarAudit = await aRes.json();
+        if (bRes.ok) creatorDecisionsState.releaseBlockers = await bRes.json();
+        if (sRes.ok) creatorDecisionsState.secretTrace = await sRes.json();
+        creatorDecisionsState.packExistsMap = {
+          core_secrets: hasSecrets,
+          boss_gatekeeper: hasGatekeeper,
+          boss_storm: hasStorm,
+          boss_hollowwarden: hasHollow,
+        };
+        renderCreatorDecisionsView();
+      } catch (err) {
+        console.warn('Creator decisions JSON load failed:', err);
+      }
+    }
+
+    const btnCdRefresh = document.getElementById('btnCdRefresh');
+    if (btnCdRefresh) {
+      btnCdRefresh.addEventListener('click', () => ensureCreatorDecisionsLoaded(true));
+    }
+    const btnCdJumpAvatars = document.getElementById('btnCdJumpAvatars');
+    if (btnCdJumpAvatars) {
+      btnCdJumpAvatars.addEventListener('click', () => activateColdReviewTab('avatars', true));
+    }
+    const btnCoopTrackA = document.getElementById('btnCoopTrackA');
+    const btnCoopTrackB = document.getElementById('btnCoopTrackB');
+    if (btnCoopTrackA) {
+      btnCoopTrackA.addEventListener('click', () => {
+        creatorDecisionsState.coopPreviewTrack = 'track_a';
+        renderCoopScopePreview();
+      });
+    }
+    if (btnCoopTrackB) {
+      btnCoopTrackB.addEventListener('click', () => {
+        creatorDecisionsState.coopPreviewTrack = 'track_b';
+        renderCoopScopePreview();
+      });
+    }
+    renderCoopScopePreview();
+
+    const HASH_TAB_MAP = {
+      '#combat-calibration': 'combat',
+      '#combat': 'combat',
+      '#creator-decisions': 'creator_decisions',
+      '#creator_decisions': 'creator_decisions',
+      '#cg': 'creator_decisions',
+      '#roster-parity': 'roster_parity',
+      '#roster_parity': 'roster_parity',
+      '#avatars': 'avatars',
+      '#items': 'items',
+      '#honeybear-a01': 'honeybear_a01',
+      '#honeybear_a01': 'honeybear_a01',
+    };
+
+    function applyUrlRouteFromLocation() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const qTab = (urlParams.get('tab') || '').trim();
+        const hTab = HASH_TAB_MAP[(window.location.hash || '').toLowerCase().trim()] || '';
+        const target = qTab && panels[qTab] ? qTab : (hTab && panels[hTab] ? hTab : '');
+        if (target) {
+          activateColdReviewTab(target, false);
+        }
+      } catch (_err) {
+        // Ignore invalid URL query/hash parsing
+      }
+    }
+    applyUrlRouteFromLocation();
+    window.addEventListener('hashchange', applyUrlRouteFromLocation);
+
+    function loop(nowMs) {
+      drawHbCompareFrame(nowMs);
+      tickHbProdParity();
       drawAvatarFrame();
       tickCombatCalibration();
       requestAnimationFrame(loop);

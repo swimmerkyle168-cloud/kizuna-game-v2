@@ -14,13 +14,13 @@ import {
   listPartObjectsManifest,
   sampleRigSockets,
   resetRigPose
-} from '../../kizuna-2-handoff/scripts/lib/kizuna_3d_skeletal_engine.mjs';
+} from '../shared/kizuna_3d_skeletal_engine.mjs';
 import {
   normalizeModularRecipe,
   buildCharacterRigFromRecipe,
   disposeRigResources
-} from '../../kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs';
-import { applyAsciiStyleToPacked } from '../../kizuna-2-handoff/scripts/lib/kizuna_modular_fx_2d.mjs';
+} from '../shared/kizuna_modular_part_kit.mjs';
+import { applyAsciiStyleToPacked } from '../shared/kizuna_modular_fx_2d.mjs';
 import {
   DEFAULT_FORGE_ASSET_REGISTRY,
   computeDeterministicContentHash,

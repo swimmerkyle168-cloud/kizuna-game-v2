@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>KIZUNA — Modular 3D-to-ASCII Character Forge &amp; Combat Sandbox</title>
-    <meta name="description" content="KIZUNA 2.5D ASCII ARPG Creator Sandbox, Pipeline v4 Quality Gates, and Modular Character Forge." />
-    <meta property="og:title" content="KIZUNA — Modular 3D-to-ASCII Character Forge &amp; Combat Sandbox" />
-    <meta property="og:description" content="Author modular 3D characters, drop in Blender GLB parts, bake 8-direction ASCII sprite packs, and test live in the KIZUNA Combat Sandbox." />
+    <title>KIZUNA — Citadel Ascension &amp; Modular Forge</title>
+    <meta name="description" content="KIZUNA 2.5D dense micro-glyph bullet-hell action RPG and in-house 3D Character, Item, Animation, and ASCII Render Forge." />
+    <meta property="og:title" content="KIZUNA — Citadel Ascension &amp; Modular Forge" />
+    <meta property="og:description" content="Play KIZUNA Citadel Ascension or switch to ?view=forge, ?view=sandbox, or ?view=review." />
     <style>
       body, html {
         margin: 0;
@@ -33,11 +33,15 @@
         const t = Date.now();
         if (initialView === 'sandbox' || initialFixture) {
           const qs = initialFixture
-            ? `?fixture=${encodeURIComponent(initialFixture)}&v=FORGE_V3_5&_t=${t}`
-            : `?v=FORGE_V3_5&_t=${t}`;
+            ? `?fixture=${encodeURIComponent(initialFixture)}&_t=${t}`
+            : `?_t=${t}`;
           window.location.replace(`/KIZUNA_CREATOR_SANDBOX.html${qs}`);
+        } else if (initialView === 'forge') {
+          window.location.replace(`/KIZUNA_CHARACTER_FORGE.html?_t=${t}`);
+        } else if (initialView === 'review') {
+          window.location.replace(`/KIZUNA_COLD_REVIEW.html?_t=${t}`);
         } else {
-          window.location.replace(`/KIZUNA_CHARACTER_FORGE.html?v=FORGE_V3_5&_t=${t}`);
+          window.location.replace(`/KIZUNA.html${window.location.search || ''}`);
         }
       })();
     </script>

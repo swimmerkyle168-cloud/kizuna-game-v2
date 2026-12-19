@@ -1,0 +1,1008 @@
+{
+  "generatedAt": "2026-12-19T09:35:58.750Z",
+  "bossId": "bananqueen",
+  "displayName": "Banana Queen",
+  "coldTestSpec": {
+    "zoom": "2x",
+    "background": "#000000",
+    "effects": "OFF"
+  },
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "7af1f1dea3d54ae89be9ecadd639e7bba6d18aa8d9ccfdfc5f6a64a502547f5e",
+  "projectilesLocked": true,
+  "projectilesSha256": "c17404b4a874f27dc5f0895e5222eb0b3b394e49de1932284cdd9d9d2d66d711",
+  "framesReworked": 896,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "beforeCommitMetrics": {
+    "A01": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -28,
+        "length": 33.84,
+        "dx": -28,
+        "dy": 19,
+        "grip": [
+          157,
+          46
+        ],
+        "tip": [
+          129,
+          65
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -28,
+        "length": 29.12,
+        "dx": 28,
+        "dy": 8,
+        "grip": [
+          76,
+          51
+        ],
+        "tip": [
+          104,
+          59
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A02": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -12,
+        "length": 13.42,
+        "dx": -12,
+        "dy": -6,
+        "grip": [
+          125,
+          61
+        ],
+        "tip": [
+          113,
+          55
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -12,
+        "length": 14.42,
+        "dx": 12,
+        "dy": 8,
+        "grip": [
+          107,
+          51
+        ],
+        "tip": [
+          119,
+          59
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A03": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 0,
+        "length": 15,
+        "dx": 0,
+        "dy": 15,
+        "grip": [
+          107,
+          46
+        ],
+        "tip": [
+          107,
+          61
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 1,
+        "length": 25.02,
+        "dx": -1,
+        "dy": 25,
+        "grip": [
+          126,
+          38
+        ],
+        "tip": [
+          125,
+          63
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A04": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -40,
+        "length": 43.86,
+        "dx": -40,
+        "dy": 18,
+        "grip": [
+          170,
+          47
+        ],
+        "tip": [
+          130,
+          65
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -39,
+        "length": 41.11,
+        "dx": 39,
+        "dy": 13,
+        "grip": [
+          63,
+          49
+        ],
+        "tip": [
+          102,
+          62
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A05": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -44,
+        "length": 44.01,
+        "dx": -44,
+        "dy": 1,
+        "grip": [
+          151,
+          59
+        ],
+        "tip": [
+          107,
+          60
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -43,
+        "length": 43.74,
+        "dx": 43,
+        "dy": 8,
+        "grip": [
+          82,
+          51
+        ],
+        "tip": [
+          125,
+          59
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A06": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -41,
+        "length": 44.78,
+        "dx": -41,
+        "dy": -18,
+        "grip": [
+          145,
+          68
+        ],
+        "tip": [
+          104,
+          50
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -41,
+        "length": 45.19,
+        "dx": 41,
+        "dy": -19,
+        "grip": [
+          87,
+          63
+        ],
+        "tip": [
+          128,
+          44
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A07": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 18,
+        "length": 34.99,
+        "dx": 18,
+        "dy": 30,
+        "grip": [
+          90,
+          39
+        ],
+        "tip": [
+          108,
+          69
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 18,
+        "length": 34.13,
+        "dx": -18,
+        "dy": 29,
+        "grip": [
+          142,
+          35
+        ],
+        "tip": [
+          124,
+          64
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    }
+  },
+  "attacks": {
+    "A01": {
+      "E": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            132,
+            50
+          ],
+          "tip": [
+            116,
+            25
+          ],
+          "forwardLead": -16,
+          "length": 29.68,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            156,
+            48
+          ],
+          "tip": [
+            202,
+            45
+          ],
+          "forwardLead": 46,
+          "length": 46.1,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            137,
+            50
+          ],
+          "tip": [
+            164,
+            72
+          ],
+          "forwardLead": 27,
+          "length": 34.83,
+          "pass": true
+        }
+      ],
+      "W": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            100,
+            50
+          ],
+          "tip": [
+            116,
+            25
+          ],
+          "forwardLead": -16,
+          "length": 29.68,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            77,
+            51
+          ],
+          "tip": [
+            31,
+            48
+          ],
+          "forwardLead": 46,
+          "length": 46.1,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            95,
+            50
+          ],
+          "tip": [
+            68,
+            72
+          ],
+          "forwardLead": 27,
+          "length": 34.83,
+          "pass": true
+        }
+      ]
+    },
+    "A02": {
+      "E": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            132,
+            50
+          ],
+          "tip": [
+            124,
+            24
+          ],
+          "forwardLead": -8,
+          "length": 27.2,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            155,
+            55
+          ],
+          "tip": [
+            199,
+            54
+          ],
+          "forwardLead": 44,
+          "length": 44.01,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            137,
+            50
+          ],
+          "tip": [
+            168,
+            67
+          ],
+          "forwardLead": 31,
+          "length": 35.36,
+          "pass": true
+        }
+      ],
+      "W": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            100,
+            50
+          ],
+          "tip": [
+            108,
+            24
+          ],
+          "forwardLead": -8,
+          "length": 27.2,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            77,
+            52
+          ],
+          "tip": [
+            33,
+            51
+          ],
+          "forwardLead": 44,
+          "length": 44.01,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            95,
+            50
+          ],
+          "tip": [
+            64,
+            67
+          ],
+          "forwardLead": 31,
+          "length": 35.36,
+          "pass": true
+        }
+      ]
+    },
+    "A03": {
+      "E": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            132,
+            50
+          ],
+          "tip": [
+            110,
+            26
+          ],
+          "forwardLead": -22,
+          "length": 32.56,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            141,
+            46
+          ],
+          "tip": [
+            188,
+            44
+          ],
+          "forwardLead": 47,
+          "length": 47.04,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            137,
+            49
+          ],
+          "tip": [
+            162,
+            73
+          ],
+          "forwardLead": 25,
+          "length": 34.66,
+          "pass": true
+        }
+      ],
+      "W": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            100,
+            50
+          ],
+          "tip": [
+            122,
+            26
+          ],
+          "forwardLead": -22,
+          "length": 32.56,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            92,
+            45
+          ],
+          "tip": [
+            45,
+            43
+          ],
+          "forwardLead": 47,
+          "length": 47.04,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            96,
+            49
+          ],
+          "tip": [
+            71,
+            73
+          ],
+          "forwardLead": 25,
+          "length": 34.66,
+          "pass": true
+        }
+      ]
+    },
+    "A04": {
+      "E": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            132,
+            50
+          ],
+          "tip": [
+            114,
+            25
+          ],
+          "forwardLead": -18,
+          "length": 30.81,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            160,
+            48
+          ],
+          "tip": [
+            206,
+            50
+          ],
+          "forwardLead": 46,
+          "length": 46.04,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            137,
+            50
+          ],
+          "tip": [
+            159,
+            75
+          ],
+          "forwardLead": 22,
+          "length": 33.3,
+          "pass": true
+        }
+      ],
+      "W": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            100,
+            50
+          ],
+          "tip": [
+            118,
+            25
+          ],
+          "forwardLead": -18,
+          "length": 30.81,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            72,
+            51
+          ],
+          "tip": [
+            26,
+            53
+          ],
+          "forwardLead": 46,
+          "length": 46.04,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            95,
+            50
+          ],
+          "tip": [
+            73,
+            75
+          ],
+          "forwardLead": 22,
+          "length": 33.3,
+          "pass": true
+        }
+      ]
+    },
+    "A05": {
+      "E": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            132,
+            50
+          ],
+          "tip": [
+            119,
+            24
+          ],
+          "forwardLead": -13,
+          "length": 29.07,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            160,
+            53
+          ],
+          "tip": [
+            204,
+            47
+          ],
+          "forwardLead": 44,
+          "length": 44.41,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            137,
+            50
+          ],
+          "tip": [
+            166,
+            70
+          ],
+          "forwardLead": 29,
+          "length": 35.23,
+          "pass": true
+        }
+      ],
+      "W": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            100,
+            50
+          ],
+          "tip": [
+            113,
+            24
+          ],
+          "forwardLead": -13,
+          "length": 29.07,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            72,
+            52
+          ],
+          "tip": [
+            28,
+            46
+          ],
+          "forwardLead": 44,
+          "length": 44.41,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            95,
+            50
+          ],
+          "tip": [
+            66,
+            70
+          ],
+          "forwardLead": 29,
+          "length": 35.23,
+          "pass": true
+        }
+      ]
+    },
+    "A06": {
+      "E": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            132,
+            50
+          ],
+          "tip": [
+            120,
+            22
+          ],
+          "forwardLead": -12,
+          "length": 30.46,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            156,
+            55
+          ],
+          "tip": [
+            204,
+            55
+          ],
+          "forwardLead": 48,
+          "length": 48,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            137,
+            50
+          ],
+          "tip": [
+            170,
+            69
+          ],
+          "forwardLead": 33,
+          "length": 38.08,
+          "pass": true
+        }
+      ],
+      "W": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            100,
+            50
+          ],
+          "tip": [
+            112,
+            22
+          ],
+          "forwardLead": -12,
+          "length": 30.46,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            76,
+            56
+          ],
+          "tip": [
+            28,
+            56
+          ],
+          "forwardLead": 48,
+          "length": 48,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            95,
+            50
+          ],
+          "tip": [
+            62,
+            69
+          ],
+          "forwardLead": 33,
+          "length": 38.08,
+          "pass": true
+        }
+      ]
+    },
+    "A07": {
+      "E": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            132,
+            50
+          ],
+          "tip": [
+            107,
+            29
+          ],
+          "forwardLead": -25,
+          "length": 32.65,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            130,
+            44
+          ],
+          "tip": [
+            175,
+            50
+          ],
+          "forwardLead": 45,
+          "length": 45.4,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            143,
+            50
+          ],
+          "tip": [
+            170,
+            72
+          ],
+          "forwardLead": 27,
+          "length": 34.83,
+          "pass": true
+        }
+      ],
+      "W": [
+        {
+          "frame": 0,
+          "phase": "WINDUP_START",
+          "grip": [
+            100,
+            50
+          ],
+          "tip": [
+            125,
+            29
+          ],
+          "forwardLead": -25,
+          "length": 32.65,
+          "pass": false
+        },
+        {
+          "frame": 8,
+          "phase": "COMMIT",
+          "grip": [
+            102,
+            43
+          ],
+          "tip": [
+            57,
+            49
+          ],
+          "forwardLead": 45,
+          "length": 45.4,
+          "pass": true
+        },
+        {
+          "frame": 14,
+          "phase": "RECOVERY",
+          "grip": [
+            89,
+            51
+          ],
+          "tip": [
+            62,
+            73
+          ],
+          "forwardLead": 27,
+          "length": 34.83,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "A01_PEEL": {
+      "ownerId": "bananqueen",
+      "spriteKey": "A01_PEEL",
+      "displayName": "Gilded Banana Peel Trap",
+      "originSocket": "WEAPON_TIP_R",
+      "formation": "Curved three-petal golden peel flicked off the outer edge of the sabre tip on frame 8.",
+      "material": "Glossy bright-yellow organic rind with crisp dark-brown bruised ribs and specular highlight.",
+      "travel": "Tumbling crescent spin at moderate speed with clear 3-petal silhouette readable at 2x zoom with effects OFF.",
+      "contact": "Splats flat onto the arena floor along the exact boundRadius contact edge.",
+      "result": "Leaves an avoid hazard zone / slip snare with distinct golden-crimson rim telegraph.",
+      "coldTestVerdict": "PASS"
+    },
+    "A02_BUNCH": {
+      "ownerId": "bananqueen",
+      "spriteKey": "A02_BUNCH",
+      "displayName": "Royal Banana Bunch Salvo",
+      "originSocket": "WEAPON_TIP_R",
+      "formation": "Tightly clustered fan of 4–5 joined yellow bananas launched forward from the sabre thrust apex.",
+      "material": "Layered bright-gold curved fruit bodies bound at a dark-wood crown stem.",
+      "travel": "Steady high-contrast curved cluster flying stem-trailing / tips-leading along aim vector.",
+      "contact": "Splits cleanly on hero boundRadius or arena boundary.",
+      "result": "Deals crisp impact burst and scatters short-lived peel shards without obscuring floor telegraphs.",
+      "coldTestVerdict": "PASS"
+    },
+    "A03_BANANA_SCEPTRE": {
+      "ownerId": "bananqueen",
+      "spriteKey": "A03_BANANA_SCEPTRE",
+      "displayName": "Sovereign Banana Sceptre Boomerang",
+      "originSocket": "WEAPON_TIP_R",
+      "formation": "Full-length ornate curved banana blade with jeweled pommel released from the royal cleave apex.",
+      "material": "Polished gold-edged sabre curve with royal crimson/violet pommel gem and dark outline contrast.",
+      "travel": "Sweeps outward blade-edge-first on a boomerang arc, visually rotating around its center of mass.",
+      "contact": "Swept circle collision with per-pass hit marker so each target takes one clean cleave hit.",
+      "result": "Returns cleanly toward Banana Queen right-hand socket on recall.",
+      "coldTestVerdict": "PASS"
+    },
+    "A07_CROWN_0": {
+      "ownerId": "bananqueen",
+      "spriteKey": "A07_CROWN_0",
+      "displayName": "Solar Banana Crown (Phase A)",
+      "originSocket": "CROWN_APEX",
+      "formation": "Regal five-spire golden crown forged from arched banana tines rising above her head on A07 commit.",
+      "material": "Hammered royal gold ASCII filigree with deep ruby jewel accents and crisp dark outer rim.",
+      "travel": "Glides steadily outward upright so all five crown spires remain instantly legible against black.",
+      "contact": "Triggers an expanding avoid ring matched strictly to the simulation damage radius.",
+      "result": "Pulses into A07_CROWN_1 shimmer state before dissipating cleanly.",
+      "coldTestVerdict": "PASS"
+    },
+    "A07_CROWN_1": {
+      "ownerId": "bananqueen",
+      "spriteKey": "A07_CROWN_1",
+      "displayName": "Solar Banana Crown (Phase B)",
+      "originSocket": "CROWN_APEX",
+      "formation": "Second alternating frame of the royal banana crown with energized crown tips.",
+      "material": "High-contrast gilded yellow spires with bright ivory glint highlights and dark backing stroke.",
+      "travel": "Alternates with A07_CROWN_0 at fixed cadence for clear royal silhouette motion.",
+      "contact": "Exact swept circle contact against hero boundRadius.",
+      "result": "Completes the Crown Decree volley with zero generic orb fallback.",
+      "coldTestVerdict": "PASS"
+    }
+  },
+  "verdict": "PASS"
+}

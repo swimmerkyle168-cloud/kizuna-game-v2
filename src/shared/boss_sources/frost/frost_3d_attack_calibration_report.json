@@ -1,0 +1,97 @@
+{
+  "schema_version": "2.1.0-frost-golden-playable-25d",
+  "generated_at": "2026-12-07T10:57:05.142Z",
+  "character": "Frost (Full-Color Floating Ice Maiden)",
+  "disposition": "PASS",
+  "source_fps": 24,
+  "runtime_sim_hz": 60,
+  "golden_fixture": {
+    "fixture_id": "FROST_FULL_BODY_ASCII_GOLDEN_V1",
+    "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+    "sha256": "d6f7aa079da8d058edee9adcf33cbc40cc01474b23ed166c70d5865b6b42f4f3",
+    "neutral_parity_pct": 100
+  },
+  "authority": {
+    "record_path": "models/source/frost/frost_authority_record.json",
+    "decision": "CREATOR_APPROVED_FULL_COLOR_ICE_MAIDEN",
+    "primary_reference": "public/assets/aistudio/image_b470d595.png",
+    "primary_sha256": "b470d5958b802102e8e76c593b581bbedd60fab688030c882bb1369018f9759d",
+    "secondary_reference": "public/assets/aistudio/image_6b05e968.png",
+    "secondary_sha256": "6b05e968d57e73740d4d9c3e99b953578e91ffe5d7cd2c0eadf32de3ce215333",
+    "husky_companion": "DEFERRED_CREATOR_DECISION",
+    "primary_release_instrument": "CRYSTAL_STAFF",
+    "release_socket": "STAFF_TIP"
+  },
+  "neutral_3d_proof": {
+    "source_module": "models/source/frost/frost_ice_maiden_neutral.mjs",
+    "glb_path": "models/interchange/frost/frost_ice_maiden_neutral.glb",
+    "glb_sha256": "ae794cd4675a1498009da3e1978fa5b6fbefbca5ba9e642302701049d6821669",
+    "glb_roundtrip_bbox_delta_m": 0,
+    "bones": 41,
+    "sockets": 18,
+    "directions_8_all_unclipped": true,
+    "directions_8_min_margin_px": 22
+  },
+  "no_clipping_report": {
+    "total_frames_audited": 162,
+    "clipped_frames": 0,
+    "neutral_8dir_min_margin_px": 22,
+    "locomotion_32f_min_margin_px": 22,
+    "pass": true
+  },
+  "release_proof": {
+    "release_frame_index": 7,
+    "release_tick_60hz": 21,
+    "release_socket": "STAFF_TIP",
+    "no_projectile_before_frame_7": true,
+    "projectile_spawn_delta_from_staff_tip_px": 0,
+    "staff_tip_body_travel_load_to_release_px": 53,
+    "closeup_image": "FROST_RELEASE_FRAME_CLOSEUP.png"
+  },
+  "temporal_stability": {
+    "threshold_pct": 85,
+    "min_unchanged_retention_pct": 97.83,
+    "avg_unchanged_retention_pct": 99.71,
+    "avg_moving_cells_per_frame": 919,
+    "min_base_character_preserved_pct": 93.7,
+    "pass": true
+  },
+  "quality_gates": {
+    "PASS_GOLDEN_FREEZE": true,
+    "PASS_CONCEPT_ELEMENT_COVERAGE": true,
+    "PASS_NEUTRAL_3D_FIDELITY": true,
+    "PASS_FULL_BODY": true,
+    "PASS_MATERIAL_COVERAGE": true,
+    "PASS_RIG": true,
+    "PASS_IDLE_AND_8DIR_LOCOMOTION": true,
+    "PASS_CASTING_PREP_NO_PREMATURE_PROJ": true,
+    "PASS_BODY_MOTION": true,
+    "PASS_WEAPON_OR_INSTRUMENT_OWNERSHIP": true,
+    "PASS_ENERGY_SOURCE": true,
+    "PASS_ENERGY_TRANSFER": true,
+    "PASS_RELEASE_SOCKET": true,
+    "PASS_FOLLOW_THROUGH": true,
+    "PASS_RECOIL": true,
+    "PASS_RECOVERY": true,
+    "PASS_DIRECTIONAL_CAPTURE": true,
+    "PASS_ASCII_FIDELITY": true,
+    "PASS_TEMPORAL_STABILITY": true,
+    "PASS_GAMEPLAY_SCALE": true,
+    "PASS_SANDBOX_INTEGRATION": true
+  },
+  "all_gates_passed": true,
+  "proof_sheets": {
+    "sheet_1_neutral_multipass": "FROST_CALIBRATION_SHEET_1_NEUTRAL_MULTIPASS.png",
+    "sheet_2_motion_attack_3d": "FROST_CALIBRATION_SHEET_2_MOTION_AND_ATTACK_3D.png",
+    "sheet_3_ascii_animation": "FROST_CALIBRATION_SHEET_3_ASCII_ANIMATION.png",
+    "sheet_4_playable_motions": "FROST_PLAYABLE_PROOF_SHEET_1_MOTIONS.png",
+    "release_closeup": "FROST_RELEASE_FRAME_CLOSEUP.png"
+  },
+  "canvas2d_runtime_export": "models/export/frost_3d_attack_calibration_runtime.json",
+  "sandbox_fixture_url": "/FROST_PLAYABLE_25D_SANDBOX.html",
+  "live_game_untouched": {
+    "file": "KIZUNA_Complete_Edition.html",
+    "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+    "verified_untouched": true
+  }
+}

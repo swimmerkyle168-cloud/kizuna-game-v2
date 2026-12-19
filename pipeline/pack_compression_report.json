@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-12-19T12:19:34.516Z",
+  "packCount": 32,
+  "totalRawMB": 351.9,
+  "totalGzMB": 88.92,
+  "overallRatioPct": 25.3,
+  "savingsMB": 262.98,
+  "losslessParityVerified": true,
+  "details": [
+    {
+      "file": "boss_bananqueen.kpack.json",
+      "rawBytes": 13522157,
+      "gzBytes": 3119694,
+      "ratioPct": 23.1
+    },
+    {
+      "file": "boss_brinebeard.kpack.json",
+      "rawBytes": 11895122,
+      "gzBytes": 2638041,
+      "ratioPct": 22.2
+    },
+    {
+      "file": "boss_conductor.kpack.json",
+      "rawBytes": 14499781,
+      "gzBytes": 3405912,
+      "ratioPct": 23.5
+    },
+    {
+      "file": "boss_dreadnot.kpack.json",
+      "rawBytes": 14455039,
+      "gzBytes": 3865447,
+      "ratioPct": 26.7
+    },
+    {
+      "file": "boss_frost.kpack.json",
+      "rawBytes": 7459914,
+      "gzBytes": 1493104,
+      "ratioPct": 20
+    },
+    {
+      "file": "boss_gargantua.kpack.json",
+      "rawBytes": 15668343,
+      "gzBytes": 4100240,
+      "ratioPct": 26.2
+    },
+    {
+      "file": "boss_gatekeeper.kpack.json",
+      "rawBytes": 3021,
+      "gzBytes": 686,
+      "ratioPct": 22.7
+    },
+    {
+      "file": "boss_hollowwarden.kpack.json",
+      "rawBytes": 10824806,
+      "gzBytes": 2274985,
+      "ratioPct": 21
+    },
+    {
+      "file": "boss_honeybear.kpack.json",
+      "rawBytes": 16263201,
+      "gzBytes": 4340301,
+      "ratioPct": 26.7
+    },
+    {
+      "file": "boss_indie.kpack.json",
+      "rawBytes": 10392266,
+      "gzBytes": 2333051,
+      "ratioPct": 22.4
+    },
+    {
+      "file": "boss_isoka.kpack.json",
+      "rawBytes": 10017405,
+      "gzBytes": 2155881,
+      "ratioPct": 21.5
+    },
+    {
+      "file": "boss_leviathan.kpack.json",
+      "rawBytes": 13400982,
+      "gzBytes": 3337177,
+      "ratioPct": 24.9
+    },
+    {
+      "file": "boss_librarian.kpack.json",
+      "rawBytes": 12534107,
+      "gzBytes": 2944822,
+      "ratioPct": 23.5
+    },
+    {
+      "file": "boss_lina_reverse.kpack.json",
+      "rawBytes": 19665349,
+      "gzBytes": 5800886,
+      "ratioPct": 29.5
+    },
+    {
+      "file": "boss_moonhowl.kpack.json",
+      "rawBytes": 21205970,
+      "gzBytes": 6547346,
+      "ratioPct": 30.9
+    },
+    {
+      "file": "boss_pip.kpack.json",
+      "rawBytes": 13361157,
+      "gzBytes": 3642960,
+      "ratioPct": 27.3
+    },
+    {
+      "file": "boss_pop.kpack.json",
+      "rawBytes": 14601921,
+      "gzBytes": 4226717,
+      "ratioPct": 28.9
+    },
+    {
+      "file": "boss_porkking.kpack.json",
+      "rawBytes": 12355642,
+      "gzBytes": 3110203,
+      "ratioPct": 25.2
+    },
+    {
+      "file": "boss_ronin.kpack.json",
+      "rawBytes": 12359500,
+      "gzBytes": 2575838,
+      "ratioPct": 20.8
+    },
+    {
+      "file": "boss_sora.kpack.json",
+      "rawBytes": 9836289,
+      "gzBytes": 2189727,
+      "ratioPct": 22.3
+    },
+    {
+      "file": "boss_starweaver.kpack.json",
+      "rawBytes": 13250490,
+      "gzBytes": 3266362,
+      "ratioPct": 24.7
+    },
+    {
+      "file": "boss_storm.kpack.json",
+      "rawBytes": 3239,
+      "gzBytes": 723,
+      "ratioPct": 22.3
+    },
+    {
+      "file": "boss_sugarplum.kpack.json",
+      "rawBytes": 15971218,
+      "gzBytes": 3922893,
+      "ratioPct": 24.6
+    },
+    {
+      "file": "boss_thorndjinn.kpack.json",
+      "rawBytes": 15241530,
+      "gzBytes": 3583079,
+      "ratioPct": 23.5
+    },
+    {
+      "file": "boss_timeoracle.kpack.json",
+      "rawBytes": 20452837,
+      "gzBytes": 5559131,
+      "ratioPct": 27.2
+    },
+    {
+      "file": "boss_vespa.kpack.json",
+      "rawBytes": 15119348,
+      "gzBytes": 3942481,
+      "ratioPct": 26.1
+    },
+    {
+      "file": "boss_wobble.kpack.json",
+      "rawBytes": 14261478,
+      "gzBytes": 3470350,
+      "ratioPct": 24.3
+    },
+    {
+      "file": "core_heroes.kpack.json",
+      "rawBytes": 13036421,
+      "gzBytes": 3189470,
+      "ratioPct": 24.5
+    },
+    {
+      "file": "core_insects.kpack.json",
+      "rawBytes": 1124187,
+      "gzBytes": 352830,
+      "ratioPct": 31.4
+    },
+    {
+      "file": "core_items.kpack.json",
+      "rawBytes": 82395,
+      "gzBytes": 23645,
+      "ratioPct": 28.7
+    },
+    {
+      "file": "core_mobs.kpack.json",
+      "rawBytes": 6128716,
+      "gzBytes": 1827102,
+      "ratioPct": 29.8
+    },
+    {
+      "file": "core_secrets.kpack.json",
+      "rawBytes": 3357,
+      "gzBytes": 1177,
+      "ratioPct": 35.1
+    }
+  ]
+}

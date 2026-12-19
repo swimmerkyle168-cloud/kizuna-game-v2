@@ -1,0 +1,42 @@
+{
+  "schema": "KIZUNA_DESKTOP_PACKAGING_BLUEPRINT_V1",
+  "appId": "com.kizuna.game",
+  "productName": "KIZUNA",
+  "version": "1.0.0",
+  "pricing": {
+    "earlyAccessUsd": 3.0,
+    "fullReleaseUsd": 5.0,
+    "launchDiscountPct": 20
+  },
+  "runtime": {
+    "entryServer": "server.js",
+    "port": 3000,
+    "bindHostLan": "0.0.0.0",
+    "wsPath": "/ws/lan",
+    "offlineFirst": true,
+    "preloadGzipSidecars": true
+  },
+  "filesToInclude": [
+    "KIZUNA.html",
+    "server.js",
+    "package.json",
+    "src/game/**",
+    "src/shared/**",
+    "models/pack/*.kpack.json",
+    "models/pack/*.kpack.json.gz",
+    "models/pack/pack_manifest.json",
+    "assets/**"
+  ],
+  "filesToExclude": [
+    "pipeline/fidelity/backups/**",
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "KIZUNA_CHARACTER_FORGE.html",
+    "KIZUNA_COLD_REVIEW.html",
+    "tests/**"
+  ],
+  "steamworks": {
+    "cloudSavesPath": "KIZUNA_SAVE_SLOTS_V3",
+    "achievementsCount": 10,
+    "multiplayer": "LAN_HOST_AUTHORITATIVE_WS_1_TO_4_PVE"
+  }
+}

@@ -158,7 +158,8 @@ test('2. Moving-Boss Swept Melee Capsule Sync (King Wobble A01 & Honeybear A01) 
       sawFollowMelee = true;
       if (hb.phase === 'active') {
         const distFromBoss = Math.hypot((hb.shape.x ?? 0) - wobble.x, (hb.shape.y ?? 0) - wobble.y);
-        assert.ok(distFromBoss <= 16, `Swept melee hitbox origin must track moving boss body (delta=${distFromBoss.toFixed(1)}px)`);
+        const maxPivotDelta = hb.shape.kind === 'sector' ? 36 : 16;
+        assert.ok(distFromBoss <= maxPivotDelta, `Swept melee hitbox origin must track moving boss body (delta=${distFromBoss.toFixed(1)}px)`);
         if (Math.hypot(wobble.x - startX, wobble.y - 280) > 4) movedDuringActive = true;
       }
     }

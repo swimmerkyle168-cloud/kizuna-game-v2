@@ -1,0 +1,169 @@
+{
+  "schemaVersion": "2.0.0",
+  "title": "KIZUNA Global Historical Metallurgy × Xianxia/Wuxia Spirit Craft × Sci-Fi Materials Codex",
+  "direct_copy_prohibited": true,
+  "policy": "Original KIZUNA synthesis grounded in documented historical metallurgy across civilizations and eras, Xianxia/Wuxia cultivation craft traditions, and real aerospace/sci-fi materials science. No religious misuse, no copied commercial jewelry, no invented historical facts.",
+  "historicalMetallurgyByEra": [
+    {
+      "id": "wootz_crucible_steel",
+      "era": "Ancient to Medieval (c. 6th c. BCE – 18th c. CE)",
+      "civilizations": ["Southern India (Tamilakam)", "Central Asia", "Persia & Levant"],
+      "materials": ["iron ore", "charcoal", "plant-glass flux"],
+      "technique": "Sealed clay-crucible hypereutectoid carburization (1.5–2.0% C) with slow cooling producing segregated micro-carbide water-bands (jawhar/watered steel).",
+      "visualGrammar": "Flowing rippled silver-on-obsidian banding along razor bevels; zero flat gray steel.",
+      "kizunaApplication": "High-crit sabres, curved blades, and sovereign relics whose surface ripples betray tempered grain.",
+      "confidence": "sourced"
+    },
+    {
+      "id": "ulfberht_pattern_welding",
+      "era": "Early Medieval (8th – 11th c. CE)",
+      "civilizations": ["Norse / Frankish Northern Europe", "Baltic Trade Routes"],
+      "materials": ["twisted low/high-carbon iron rods", "imported pure crucible billet"],
+      "technique": "Forge-welded twisted rod fuller cores paired with pure hypereutectoid cutting edges; maker inscriptions inlaid into the fuller.",
+      "visualGrammar": "Herringbone twisted fuller channels framed by stark bright forged bevels and inlaid rune-stamps.",
+      "kizunaApplication": "Vanguard greatswords, heavy axes, and ancestral northern blades.",
+      "confidence": "sourced"
+    },
+    {
+      "id": "japanese_tamahagane_mokume_shakudo",
+      "era": "Medieval to Edo Japan (12th – 19th c. CE)",
+      "civilizations": ["Feudal Japan (Tōsōgu fittings & tatara smiths)"],
+      "materials": ["iron sand (satetsu)", "copper-gold shakudō (1–5% Au)", "silver-copper shibuichi", "layered brass/copper/silver"],
+      "technique": "Tatara bloomery folding + differential clay quench (hamon), diffusion-bonded mokume-gane wood-grain strata, and rokushō copper-acetate pickling yielding deep midnight-blue shakudō patina.",
+      "visualGrammar": "Distinct wavy hamon temper ridge, midnight indigo-black shakudō guards, and wood-grain layered collars.",
+      "kizunaApplication": "Katanas, pierced tsuba shields, lacquered hilts, and precision-wrapped charms.",
+      "confidence": "sourced"
+    },
+    {
+      "id": "tumbaga_depletion_gilding",
+      "era": "Pre-Columbian Americas (c. 500 BCE – 1500 CE)",
+      "civilizations": ["Andean & Mesoamerican (Muisca, Quimbaya, Moche, Inca)"],
+      "materials": ["gold-copper-silver alloy (tumbaga)", "acidic plant oxalic bath"],
+      "technique": "Heating oxidizes surface copper scale; acidic botanical wash dissolves copper, leaving a durable pure-gold skin over a springy, tough copper-gold structural core.",
+      "visualGrammar": "Warm radiant burnished-gold edges showing hints of rosy hammered copper inside deep recesses.",
+      "kizunaApplication": "Ceremonial crossbows, sun-disc talismans, solar sceptres, and flexible royal armaments.",
+      "confidence": "sourced"
+    },
+    {
+      "id": "etruscan_eutectic_granulation",
+      "era": "Classical Antiquity (8th – 1st c. BCE)",
+      "civilizations": ["Etruria", "Ancient Greece", "Sumer", "Ancient Egypt"],
+      "materials": ["high-karat gold/silver", "colloidal copper-salt glue flux"],
+      "technique": "Eutectic solid-state bonding fuses microscopic metal spheres to sheet gold with zero visible solder blobs.",
+      "visualGrammar": "Shimmering stippled gold beadwork borders framing geometric filigreed open cages.",
+      "kizunaApplication": "Heirloom necklaces, hourglass pendants, crown finials, and socketed relic bezels.",
+      "confidence": "sourced"
+    },
+    {
+      "id": "mughal_kundan_meenakari",
+      "era": "Early Modern South Asia (16th – 19th c. CE)",
+      "civilizations": ["Mughal & Rajput Workshops (Rajasthan, Northern India)"],
+      "materials": ["hyper-pure 24k gold foil (kundan)", "vitreous mineral enamel (meenakari)", "uncut table-cut gemstones"],
+      "technique": "Cold-pressed gold foil locks gemstones flush inside scalloped bezels while reverse surfaces glow with kiln-fired crimson, emerald, and sapphire enamel.",
+      "visualGrammar": "Scalloped lotus collars, deep foil-rimmed gems, and jeweled reverse-face enameling.",
+      "kizunaApplication": "Mythic jewellery, royal staves, and dual-sided enchanted shields.",
+      "confidence": "sourced"
+    },
+    {
+      "id": "akan_asante_lost_wax_gold",
+      "era": "Medieval to Early Modern West Africa (14th – 19th c. CE)",
+      "civilizations": ["Akan / Asante Royal Guilds", "Senegalese Filigree Masters"],
+      "materials": ["refined alluvial gold", "beeswax & charcoal-clay investment moulds"],
+      "technique": "Cire-perdue (lost-wax) precision casting of bold geometric proverbs, stepped flanges, and embossed sun-disc bosses.",
+      "visualGrammar": "Bold architectural gold ribs and unmistakable stepped relief medallions readable even at tiny scale.",
+      "kizunaApplication": "Sovereign shields, command sceptres, royal weights, and relic insignia.",
+      "confidence": "sourced"
+    },
+    {
+      "id": "byzantine_ming_cloisonne",
+      "era": "Late Antiquity to Ming Era (6th – 17th c. CE)",
+      "civilizations": ["Byzantine Empire", "Near East", "Ming China (Jingtai azure)"],
+      "materials": ["bent gold/copper partition wires (cloisons)", "colored mineral glass paste"],
+      "technique": "Soldered metal cells hold crushed colored glass fired multiple times in a kiln and ground flush into stained-glass metalwork.",
+      "visualGrammar": "Luminous jewel-bright cells separated by crisp hairline gold ridges.",
+      "kizunaApplication": "Arcane grimoires, ward shields, spirit lanterns, and elemental charms.",
+      "confidence": "sourced"
+    }
+  ],
+  "xianxiaWuxiaSpiritCraft": [
+    {
+      "id": "spirit_stone_resonance",
+      "category": "Spirit Essence & Core Batteries",
+      "concept": "Condensed ambient Qi crystallized into Low/Mid/High/Supreme Spirit Stones powering arrays, blades, and armor cores.",
+      "kizunaIntegration": "Sockets hold distinct elemental Spirit Cores (Frost, Ember, Storm, Void, Solar) that visually shift internal gem facets and tie directly to Special Spell cooldowns.",
+      "enhancementTier": "Socketed Spirit Core (1–5 Star Awakening)"
+    },
+    {
+      "id": "daoist_fu_talismans",
+      "category": "Talismans & Scrolls (Fu / 符)",
+      "concept": "Vermilion cinnabar & spirit-ink scripts brushed onto bamboo paper, silk scrolls, or hammered bronze seal strips to summon lightning, wards, haste, or banishing seals.",
+      "kizunaIntegration": "Weapons and shields display fluttering cinnabar seal-strips or inlaid rune bands matching their active affix school (e.g., Ward, Thunder, Haste, Banish).",
+      "enhancementTier": "Bound Fu Seal (Active/Reactive Enhancement)"
+    },
+    {
+      "id": "jade_slips_and_formation_arrays",
+      "category": "Inscriptions & Arrays (玉简 / 阵法)",
+      "concept": "Carved spiritual jade slips storing combat lineages and geometric array matrices engraved into blades to steer flying swords or amplify resonance.",
+      "kizunaIntegration": "Set items share interlocking geometric formation glyphs that visually complete when 2/3 pieces are equipped together.",
+      "enhancementTier": "Engraved Lineage Array (Set Synergy)"
+    },
+    {
+      "id": "alchemy_pill_quenching",
+      "category": "Alchemy Tempering (炼丹淬火)",
+      "concept": "Cauldron-refined mineral elixirs and beast-essence flames used to quench blades beyond mortal metallurgy, purging brittle slag and awakening weapon spirit.",
+      "kizunaIntegration": "Explains star upgrades (★1–★5) and Obsidian Reroll Seals as purifying internal impurities inside an item's grain without altering its forged silhouette.",
+      "enhancementTier": "Cauldron Quench / Star Purification"
+    },
+    {
+      "id": "flying_sword_spirit_tempering",
+      "category": "Artifact Refining (炼器 / 法宝)",
+      "concept": "Celestial star-iron folded with monster soul cores so weapons shrink, hover, resonate with the wielder's intent, and remember past battles.",
+      "kizunaIntegration": "Grounds KIZUNA's 250–450px auto-weapon wave projection and Signature Spells in cohesive world-building lore.",
+      "enhancementTier": "Awakened Weapon Spirit (Mythic Tier)"
+    }
+  ],
+  "scifiAerospaceMaterials": [
+    {
+      "id": "bulk_metallic_glass",
+      "material": "Bulk Metallic Glass (BMG / Amorphous Alloy)",
+      "property": "Zero crystalline grain boundaries; extreme elastic yield, shock resistance, and mirror sheen.",
+      "visualGrammar": "Liquid-mirror seamless curves with razor tension chamfers and zero weld seams.",
+      "kizunaApplication": "Precision rapiers, flex-bow limbs, void relics, and shock-absorbing vanguard frames."
+    },
+    {
+      "id": "ceramic_matrix_composite",
+      "material": "Ceramic Matrix Composite (CMC / SiC-SiC)",
+      "property": "Survives 1,400–2,000°C thermal shock without melting; matte woven high-temp ribs.",
+      "visualGrammar": "Matte slate/ivory heat-tile ribs protecting fiery energy vents.",
+      "kizunaApplication": "Ember staffs, plasma gauntlets, thermal-vented crossbows, and boss-slaying spears."
+    },
+    {
+      "id": "shape_memory_alloy",
+      "material": "Shape Memory Alloy (SMA / Nitinol Lattice)",
+      "property": "Returns to forged geometry under thermal or electrical pulse; self-healing hinges.",
+      "visualGrammar": "Articulated flex-ribs and spring-tensioned caliper claws holding volatile gems.",
+      "kizunaApplication": "Self-realigning clockwork artifacts, Time Oracle gear, and transforming Valkyrie frames."
+    },
+    {
+      "id": "auxetic_em_metamaterial",
+      "material": "Auxetic & Electromagnetic Metamaterial Skin",
+      "property": "Negative Poisson's ratio (thickens under tension to stop impacts) & bends electromagnetic waves.",
+      "visualGrammar": "Micro-latticed geometric perforations and subtle edge refraction ridges.",
+      "kizunaApplication": "Warding shields, phase-shifted Void charms, and deflection armor plates."
+    },
+    {
+      "id": "hts_superconductor_core",
+      "material": "High-Temperature Superconductor (HTS) Core",
+      "property": "Zero-resistance current loops & Meissner magnetic levitation suspension.",
+      "visualGrammar": "Visibly floating core rings stabilized inside caliper-cradled cold collars (never unmounted stickers).",
+      "kizunaApplication": "Mythic staves, storm conduits, and sovereign Citadel artifacts."
+    }
+  ],
+  "enhancementScrollTaxonomy": [
+    { "id": "scroll_cinnabar_edge", "school": "Daoist Fu", "effect": "Edge Sharpness / Crit Resonance", "material": "Vermilion cinnabar on bamboo-fiber slip" },
+    { "id": "scroll_quench_purify", "school": "Alchemy Refining", "effect": "Affix Purity / Star Awakening", "material": "Furnace-ash seal over jade-dust parchment" },
+    { "id": "scroll_array_link", "school": "Formation Matrix", "effect": "Set Resonance / Cooldown Flow", "material": "Cloisonné wire stencil stamped onto silk" },
+    { "id": "scroll_cryo_lock", "school": "HTS Cryo-Seal", "effect": "Superconductor Containment / Frost Stability", "material": "Etched silicon-carbide foil strip" },
+    { "id": "scroll_tumbaga_ward", "school": "Depletion Gilding", "effect": "Corrosion Ward / Armor Mitigation", "material": "Gold-leaf acid-washed copper ward tab" }
+  ]
+}

@@ -15,8 +15,25 @@
 import {
   BASE_TYPES_TABLE,
   MASTER_233_ITEMS_CATALOG,
-} from '../../kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs';
+} from '../shared/kizuna_items_db_233.mjs';
+import {
+  GLOBAL_CRAFT_TRADITIONS,
+  GENRE_DESIGN_TRADITIONS,
+  MATERIAL_SCIENCE_PROFILES,
+  COMPONENT_CONSTRUCTION_GRAMMAR,
+  ITEM_FAMILIES,
+  resolveItemIdentityRecord,
+} from '../shared/kizuna_craft_library.mjs';
 import { DROP_SKILL_RADIUS_RULES } from './contracts.mjs';
+
+export {
+  GLOBAL_CRAFT_TRADITIONS,
+  GENRE_DESIGN_TRADITIONS,
+  MATERIAL_SCIENCE_PROFILES,
+  COMPONENT_CONSTRUCTION_GRAMMAR,
+  ITEM_FAMILIES,
+  resolveItemIdentityRecord,
+};
 
 export const MATERIAL_GRAMMAR = Object.freeze({
   forged_steel: {
@@ -148,6 +165,36 @@ export const MATERIAL_GRAMMAR = Object.freeze({
     rim: '#fde047',
     trim: '#dc2626',
     texture: 'enamel',
+  },
+  patinated_copper: {
+    id: 'patinated_copper',
+    label: 'Hammered Copper & Verdigris',
+    hi: '#fed7aa',
+    mid: '#c2410c',
+    shadow: '#431407',
+    rim: '#fb923c',
+    trim: '#2dd4bf',
+    texture: 'planished',
+  },
+  celestial_jade: {
+    id: 'celestial_jade',
+    label: 'Carved Nephrite Jade',
+    hi: '#a7f3d0',
+    mid: '#059669',
+    shadow: '#064e3b',
+    rim: '#6ee7b7',
+    trim: '#eab308',
+    texture: 'jade',
+  },
+  titanium_composite: {
+    id: 'titanium_composite',
+    label: 'Machined Titanium Composite',
+    hi: '#e2e8f0',
+    mid: '#475569',
+    shadow: '#0f172a',
+    rim: '#38bdf8',
+    trim: '#818cf8',
+    texture: 'cnc_tiles',
   },
 });
 
@@ -702,6 +749,7 @@ export function resolveItemCraftIdentity(item, recipe = null) {
     else traditionId = traditionKeys[h % traditionKeys.length];
   }
   const trad = CRAFT_TRADITIONS[traditionId] || CRAFT_TRADITIONS.gia_mechanical_settings;
+  const idRec = resolveItemIdentityRecord(it);
   return {
     craftTradition: trad.id,
     craftLabel: trad.label,
@@ -709,6 +757,14 @@ export function resolveItemCraftIdentity(item, recipe = null) {
     surfaceTreatment: rec.surfaceTreatment || cal8?.surfaceTreatment || trad.surfaceTreatment,
     gemColor: rec.gemColor || cal8?.gemColor || ELEM_AURA_COLORS[String(it.element || 'physical').toLowerCase()]?.glow || '#e2e8f0',
     makerSummary: trad.summary,
+    craftLibraryId: rec.craftLibraryId || idRec.craftInspiration,
+    craftLibraryName: idRec.craftName,
+    historicalOrFictional: idRec.historicalOrFictional,
+    itemFamily: idRec.itemFamily,
+    primaryMaterialProfile: idRec.primaryMaterial,
+    secondaryMaterialProfile: idRec.secondaryMaterial,
+    constructionComponents: idRec.distinctiveComponents,
+    magicalOrSciFiMechanism: idRec.magicalOrSciFiMechanism,
   };
 }
 
@@ -929,24 +985,26 @@ function choosePrimaryShape(item, opts, h) {
     if (n.includes('fire') || n.includes('sun') || n.includes('phoenix')) return 'phoenix_spire';
   }
   if (t === 'Shield') {
+    if (n.includes('thorn') || n.includes('spike')) return 'spiked_buckler';
     if (n.includes('portcullis') || n.includes('gate') || n.includes('ledger')) return 'portcullis_gate';
-    if (n.includes('moon') || n.includes('crescent')) return 'crescent_moon_shield';
-    if (n.includes('void') || n.includes('null') || n.includes('coffin')) return 'coffin_bastion';
+    if (n.includes('frost') || n.includes('glacial') || n.includes('ice')) return 'hex_carapace';
+    if (n.includes('moon') || n.includes('crescent') || n.includes('thunder')) return 'crescent_moon_shield';
+    if (n.includes('void') || n.includes('null') || n.includes('coffin') || n.includes('anti')) return 'coffin_bastion';
     if (n.includes('dawn') || n.includes('wing') || n.includes('butterfly')) return 'butterfly_aegis';
-    if (n.includes('horn') || n.includes('bull') || n.includes('iron')) return 'horned_bulwark';
-    if (n.includes('notch') || n.includes('duel') || n.includes('buckler')) return 'notched_jousting_targe';
+    if (n.includes('horn') || n.includes('bull') || n.includes('iron') || n.includes('dragon')) return 'horned_bulwark';
+    if (n.includes('notch') || n.includes('duel') || n.includes('buckler') || n.includes('dead')) return 'notched_jousting_targe';
     if (n.includes('carapace') || n.includes('scarab') || n.includes('honey')) return 'hex_carapace';
     if (n.includes('tower') || n.includes('aegis') || n.includes('wall')) return 'pavise_tower';
     if (n.includes('targe') || n.includes('orb') || n.includes('galvanic')) return 'round_targe';
     if (n.includes('peel') || n.includes('royal')) return 'peel_oval';
-    if (n.includes('thorn') || n.includes('spike')) return 'spiked_buckler';
+    if (n.includes('crown') || n.includes('kite')) return 'kite';
   }
   if (t === 'Charm') {
     if (n.includes('skull') || n.includes('death') || n.includes('grin')) return 'skull_totem';
     if (n.includes('wing') || n.includes('scarab') || n.includes('bee')) return 'winged_scarab';
     if (n.includes('lantern') || n.includes('ember') || n.includes('furnace')) return 'lantern_cage';
     if (n.includes('bell') || n.includes('chime') || n.includes('doom')) return 'bell_chime';
-    if (n.includes('scale') || n.includes('balance') || n.includes('ledger')) return 'dual_scales';
+    if (n.includes('scale') || n.includes('balance') || n.includes('ledger') || n.includes('double')) return 'dual_scales';
     if (n.includes('eye') || n.includes('lens') || n.includes('storm') || n.includes('oculus')) return 'eye_oculus';
     if (n.includes('claw') || n.includes('fang') || n.includes('tooth') || n.includes('tusk')) return 'claw_talisman';
     if (n.includes('flask') || n.includes('vial') || n.includes('inkwell') || n.includes('toxin')) return 'flask_alembic';
@@ -971,25 +1029,25 @@ function buildSilhouetteSpec(it, type, primaryShape, guard, handle, pommel, moti
     ? CATALOG_CLASS_SLOT_MAP.get(it.id) + variantIndex * 7
     : (h % 53) + variantIndex * 7;
 
-  const weaponTilts = [-0.40 * Math.PI, -0.31 * Math.PI, -0.24 * Math.PI, -0.15 * Math.PI, -0.05 * Math.PI, 0.06 * Math.PI, 0.17 * Math.PI, 0.28 * Math.PI];
-  const shieldTilts = [-0.26, -0.17, -0.08, 0.0, 0.09, 0.18, 0.26];
-  const charmTilts  = [-0.34, -0.22, -0.11, 0.0, 0.11, 0.22, 0.34];
+  const weaponTilts = [-0.42 * Math.PI, -0.31 * Math.PI, -0.22 * Math.PI, -0.13 * Math.PI, -0.04 * Math.PI, 0.07 * Math.PI, 0.19 * Math.PI, 0.31 * Math.PI];
+  const shieldTilts = [-0.56, -0.36, -0.18, 0.0, 0.18, 0.36, 0.56];
+  const charmTilts  = [-0.50, -0.32, -0.15, 0.0, 0.15, 0.32, 0.50];
 
   const compHash = hashString(`${type}|${primaryShape}|${guard}|${handle}|${pommel}|${motif}|${slotIdx}`);
   const isCalib = Boolean(CALIBRATION_5_RECIPES[it?.id] || CALIBRATION_8_RECIPES[it?.id]) && variantIndex === 0 && !it?.artRecipe?.overrideCalibration;
 
   const tiltPool = type === 'Shield' ? shieldTilts : type === 'Charm' ? charmTilts : weaponTilts;
   const tiltRad = isCalib
-    ? (type === 'Sword' ? -Math.PI * 0.24 : type === 'Dagger' ? -Math.PI * 0.17 : type === 'Spear' ? -Math.PI * 0.25 : type === 'Staff' ? -Math.PI * 0.19 : type === 'Crossbow' ? -Math.PI * 0.14 : type === 'Shield' ? 0 : 0.04)
+    ? (it?.id === 'sunfire_spear' ? Math.PI * 0.22 : type === 'Sword' ? -Math.PI * 0.24 : type === 'Dagger' ? -Math.PI * 0.17 : type === 'Spear' ? -Math.PI * 0.25 : type === 'Staff' ? -Math.PI * 0.19 : type === 'Crossbow' ? -Math.PI * 0.14 : type === 'Shield' ? 0 : 0.04)
     : tiltPool[(slotIdx + (compHash % 3)) % tiltPool.length];
 
   const mirrorX = isCalib ? (it?.id === 'twinfangdagger' ? -1 : 1) : (slotIdx % 2 === 0 ? 1 : -1);
-  const lengthScales = [0.80, 0.89, 0.96, 1.03, 0.85, 0.93, 1.01];
-  const widthScales  = [0.70, 0.88, 1.06, 1.28, 0.78, 1.18, 1.38];
-  const headScales   = [0.76, 0.94, 1.14, 1.32, 0.85, 1.04, 1.24];
+  const lengthScales = [0.74, 0.86, 0.96, 1.08, 0.80, 0.92, 1.04];
+  const widthScales  = [0.64, 0.82, 1.02, 1.24, 0.72, 1.14, 1.34];
+  const headScales   = [0.72, 0.92, 1.12, 1.30, 0.82, 1.02, 1.22];
 
-  const offPatternX = [0, -0.065, 0.065, -0.045, 0.045, -0.075, 0.075, 0.025, -0.025];
-  const offPatternY = [0, -0.055, 0.055, 0.045, -0.045, 0.065, -0.065, -0.03, 0.03];
+  const offPatternX = [0, -0.095, 0.095, -0.065, 0.065, -0.11, 0.11, 0.035, -0.035];
+  const offPatternY = [0, -0.085, 0.085, 0.060, -0.060, 0.10, -0.10, -0.04, 0.04];
 
   const cutouts = ['none', 'center_slot', 'twin_holes', 'crescent_void', 'notched_rim'];
   const appendages = ['none', 'side_wings', 'dangling_chain', 'horned_flare', 'banner_pennant', 'spur_hooks'];
@@ -2023,12 +2081,12 @@ function drawWandOrStaff(ctx, S, recipe, pal, isStaff) {
 function drawShield(ctx, S, recipe, pal) {
   const sp = recipe.silhouetteSpec || {};
   ctx.save();
-  ctx.translate(S * (0.5 + (sp.offsetX || 0) * 0.8), S * (0.5 + (sp.offsetY || 0) * 0.8));
+  ctx.translate(S * (0.5 + (sp.offsetX || 0)), S * (0.5 + (sp.offsetY || 0)));
   ctx.rotate(sp.tiltRad || 0);
   if (sp.mirrorX === -1) ctx.scale(-1, 1);
 
-  const w = S * 0.31 * (sp.widthScale ? (0.78 + sp.widthScale * 0.24) : 1.0);
-  const h = S * 0.36 * (sp.lengthScale ? (0.82 + sp.lengthScale * 0.22) : 1.0);
+  const w = S * 0.30 * (sp.widthScale ? (0.68 + sp.widthScale * 0.34) : 1.0);
+  const h = S * 0.35 * (sp.lengthScale ? (0.72 + sp.lengthScale * 0.32) : 1.0);
   const shape = recipe.primaryShape || 'heater';
 
   const sg = ctx.createLinearGradient(-w, -h, w, h);
@@ -2547,6 +2605,77 @@ function drawCraftsmanshipOverlay(ctx, S, recipe, pal) {
       ctx.arc(S * sx, S * sy, Math.max(1.2, S * 0.02), 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (surf === 'meenakari_enamel') {
+    ctx.fillStyle = '#dc2626';
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI * 2 * i) / 6;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * S * 0.11, Math.sin(a) * S * 0.11, Math.max(1.1, S * 0.018), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (surf === 'faceted_refraction') {
+    ctx.strokeStyle = 'rgba(224,242,254,0.8)';
+    ctx.lineWidth = Math.max(1, S * 0.014);
+    ctx.beginPath();
+    ctx.moveTo(-S * 0.06, -S * 0.22);
+    ctx.lineTo(S * 0.06, -S * 0.10);
+    ctx.lineTo(-S * 0.04, S * 0.04);
+    ctx.stroke();
+  } else if (surf === 'machined_chamfer') {
+    ctx.strokeStyle = pal.hi;
+    ctx.lineWidth = Math.max(1.1, S * 0.018);
+    ctx.beginPath();
+    ctx.moveTo(-S * 0.10, -S * 0.08);
+    ctx.lineTo(S * 0.10, -S * 0.08);
+    ctx.moveTo(-S * 0.08, S * 0.08);
+    ctx.lineTo(S * 0.08, S * 0.08);
+    ctx.stroke();
+  }
+
+  // 1b. Material-driven physical construction details
+  if (pal.texture === 'cnc_tiles') {
+    ctx.strokeStyle = pal.rim;
+    ctx.lineWidth = Math.max(1, S * 0.015);
+    ctx.strokeRect(-S * 0.09, -S * 0.14, S * 0.18, S * 0.11);
+    ctx.fillStyle = pal.hi;
+    for (const [hx, hy] of [[-0.07, -0.12], [0.07, -0.12], [-0.07, -0.05], [0.07, -0.05]]) {
+      ctx.fillRect(S * hx - 0.8, S * hy - 0.8, 1.6, 1.6);
+    }
+  } else if (pal.texture === 'planished') {
+    ctx.strokeStyle = pal.trim;
+    ctx.lineWidth = Math.max(1, S * 0.015);
+    ctx.beginPath();
+    ctx.moveTo(-S * 0.07, -S * 0.10);
+    ctx.lineTo(S * 0.07, -S * 0.10);
+    ctx.moveTo(-S * 0.05, S * 0.05);
+    ctx.lineTo(S * 0.05, S * 0.05);
+    ctx.stroke();
+  } else if (pal.texture === 'jade') {
+    ctx.strokeStyle = pal.trim;
+    ctx.lineWidth = Math.max(1, S * 0.016);
+    ctx.beginPath();
+    ctx.arc(0, 0, S * 0.095, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 1c. Wuxia / Xianxia / Xuanhuan / Light-Novel structural grammar cues (Aura-OFF readable)
+  const libId = String(recipe.craftLibraryId || '');
+  if (libId.startsWith('xianxia_')) {
+    ctx.strokeStyle = pal.hi;
+    ctx.lineWidth = Math.max(1, S * 0.014);
+    ctx.beginPath();
+    ctx.moveTo(0, -S * 0.28);
+    ctx.lineTo(0, S * 0.08);
+    ctx.stroke();
+  } else if (libId.startsWith('xuanhuan_')) {
+    ctx.strokeStyle = pal.accHi;
+    ctx.lineWidth = Math.max(1.1, S * 0.018);
+    ctx.beginPath();
+    ctx.moveTo(-S * 0.12, -S * 0.06);
+    ctx.lineTo(-S * 0.07, -S * 0.06);
+    ctx.moveTo(S * 0.07, -S * 0.06);
+    ctx.lineTo(S * 0.12, -S * 0.06);
+    ctx.stroke();
   }
 
   // 2. Mechanical stone mounting focal point (anchored to weapon guard/collar/boss)
@@ -2919,7 +3048,7 @@ function computeMaskIoU(a, b) {
  * Audit 64x64 binary silhouette mask uniqueness (Aura OFF, Color OFF, Border OFF, Name OFF)
  * across all 233 canonical items within each of the 9 item classes.
  */
-export function auditItemSilhouetteIoU(threshold = 0.80) {
+export function auditItemSilhouetteIoU(threshold = 0.72) {
   const byType = new Map();
   for (const it of MASTER_233_ITEMS_CATALOG) {
     const t = it.type || 'Sword';
@@ -3011,7 +3140,7 @@ export function auditCatalogVisualCoverage() {
   const collisions = Array.from(duplicateGroups.entries()).filter(([, ids]) => ids.length > 1);
   const auraOffCollisions = Array.from(auraOffDupes.entries()).filter(([, ids]) => ids.length > 1);
   const incompleteSpells = recipes.filter((r) => r.spellInfo.incompleteFlag).map((r) => r.item.id);
-  const iouAudit = auditItemSilhouetteIoU(0.80);
+  const iouAudit = auditItemSilhouetteIoU(0.72);
 
   return {
     totalCatalogItems: MASTER_233_ITEMS_CATALOG.length,

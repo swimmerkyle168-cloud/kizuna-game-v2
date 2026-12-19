@@ -178,25 +178,30 @@ export function applyKingWobblePose3D(rig, atkId, fi) {
   const f = Math.max(0, Math.min(15, Math.round(fi || 0)));
   let p = {};
   if (atkId === 'A01') {
-    // A01 Royal Mallet Swipe: Coil back right -> broad horizontal barrel-head smash across front!
-    const w = [0, 0.32, 0.68, 0.94, 1.0, 0.86, 0.12, -0.88, -1.0, -0.84, -0.56, -0.30, -0.12, -0.04, 0, 0][f];
-    const wind = Math.max(0, w), strike = Math.max(0, -w);
+    // A01 Royal Mallet Swipe (Trajectory-Reconciled):
+    // F00-F05: heavy run-in & back-right coil; F06-F10: low horizontal barrel-mallet cleave across player waist/torso height (y=0.63..1.05); F11-F15: clean recovery
+    const swp    = [0.0, -0.32, -0.68, -0.94, -1.0, -0.80, -0.22, 0.36, 0.82, 1.0, 0.78, 0.50, 0.26, 0.10, 0.02, 0.0][f];
+    const wind   = Math.max(0, -swp);
+    const strike = Math.max(0, swp);
+    const actEnv = [0, 0, 0, 0, 0, 0.22, 0.82, 1.0, 1.0, 0.90, 0.62, 0.34, 0.14, 0.04, 0, 0][f];
     p = {
-      liftY: strike * 0.04,
-      lungeZ: -wind * 0.10 + strike * 0.34,
-      pelvisYaw: -wind * 0.38 + strike * 0.52,
-      spineYaw: -wind * 0.48 + strike * 0.64,
-      spinePitch: -wind * 0.10 + strike * 0.26,
-      armRFwd: -wind * 0.18 + strike * 0.54,
-      armROut: wind * 0.56 - strike * 0.32,
-      elbowRBend: wind * 0.32 + 0.10,
-      weaponRPitch: -wind * 0.18 + strike * 0.38,
-      weaponRYaw: -wind * 0.36 + strike * 0.54,
-      weaponRRoll: -wind * 0.20 + strike * 0.42,
-      armLFwd: 0.22 - strike * 0.18,
-      armLOut: 0.28,
-      thighRFwd: strike * 0.34,
-      kneeRBend: strike * 0.30
+      liftY: -actEnv * 0.14,
+      lungeZ: -wind * 0.10 + actEnv * 0.24,
+      pelvisYaw: -wind * 0.44 + strike * 0.56,
+      spineYaw: -wind * 0.54 + strike * 0.70,
+      spinePitch: -wind * 0.08 + actEnv * 0.40,
+      armRFwd: -wind * 0.30 + actEnv * 0.14,
+      armROut: wind * 0.52 + actEnv * 0.28 - strike * 0.20,
+      armRTwist: -wind * 0.22 + strike * 0.38,
+      elbowRBend: wind * 0.34 + 0.06,
+      weaponRPitch: wind * 0.14 + actEnv * 0.82,
+      weaponRYaw: -wind * 0.36 + strike * 0.56,
+      weaponRRoll: -wind * 0.22 + strike * 0.36,
+      armLFwd: 0.22 - strike * 0.28,
+      armLOut: 0.30 + strike * 0.14,
+      thighRFwd: actEnv * 0.38,
+      kneeRBend: actEnv * 0.34,
+      thighLFwd: -actEnv * 0.22
     };
   } else if (atkId === 'A02') {
     // A02 Whirlwind Barrel Spin: Extend barrel head wide outward (+X/+Z) while spinning torso 360+ deg!
@@ -914,34 +919,44 @@ export function applyHoneyBearPose3D(rig, atkId, fi) {
 
   let p = {};
   if (atkId === 'A01') {
-    // A01 Ursa Fury Swipes: Dash forward + 3 FAST HORIZONTAL WAIST-HEIGHT OUTWARD HAMMER-HEAD SWEEPS!
-    // Keeps the Honeypot Hammer head purely horizontal at waist/chest level (zero floor plunge, zero edge clip!).
-    const dash = [0, -0.06, -0.10, 0.14, 0.36, 0.48, 0.52, 0.54, 0.54, 0.52, 0.48, 0.40, 0.24, 0.12, 0.04, 0][f];
-    const swp  = [0, -0.38, -0.78, -0.92, -0.12, 0.72, 0.88, 0.08, -0.82, -0.86, 0.06, 0.82, 0.94, 0.46, 0.16, 0][f];
-    const active = (f >= 3 && f <= 12) ? 1 : 0;
-    const stride = Math.sin(f * 1.45) * (active ? 0.44 : 0);
-    if (rig.hammerGlow) rig.hammerGlow.visible = (f >= 3 && f <= 12);
-    const frontPeak = active ? Math.max(0, 1 - Math.abs(swp) * 0.70) : 0;
+    // A01 Ursa Fury Swipes (Trajectory-Reconciled 3-Beat Physical Cleave):
+    // F00-F03: heavy coil; F04-F06: Beat 1 low right beehive mace cleave (y=0.40..1.07);
+    // F07-F09: Beat 2 left bear claw cross-swipe (mace tucked back, claw at y=1.05);
+    // F10-F12: Beat 3 low right beehive mace finisher cleave (y=0.33..1.05); F13-F15: clean recovery to rest!
+    const isWind = f <= 3;
+    const isB1 = f >= 4 && f <= 6;
+    const isB2 = f >= 7 && f <= 9;
+    const isB3 = f >= 10 && f <= 12;
+    const isRec = f >= 13;
+    const env = [0, 0.35, 0.72, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.62, 0.28, 0.0][f];
+    const dash = [0, -0.06, -0.10, -0.04, 0.14, 0.26, 0.28, 0.26, 0.30, 0.28, 0.26, 0.34, 0.30, 0.18, 0.06, 0.0][f];
+    const swp  = [0.0, -0.34, -0.74, -0.92, -0.24, 0.58, 0.88, 0.14, -0.66, -0.86, -0.26, 0.64, 0.94, 0.42, 0.14, 0.0][f];
+    const maceAct = isB1 ? [0.76, 1.0, 0.92][f - 4] : isB3 ? [0.80, 1.0, 0.96][f - 10] : isWind ? [0, 0.12, 0.26, 0.36][f] : isRec ? [0.34, 0.14, 0][f - 13] : 0;
+    const clawAct = isB2 ? [0.72, 1.0, 0.94][f - 7] : 0;
+    const stride = Math.sin(f * 1.45) * ((f >= 4 && f <= 12) ? 0.40 : 0);
+    if (rig.hammerGlow) rig.hammerGlow.visible = (isB1 || isB3);
     p = {
-      liftY: Math.abs(stride) * 0.06,
+      liftY: -maceAct * 0.16 - clawAct * 0.18 + Math.abs(stride) * 0.03,
       lungeZ: dash,
-      pelvisYaw: swp * 0.42,
-      spineYaw: swp * 0.62,
-      spinePitch: active ? 0.14 : -0.06,
-      headYaw: -swp * 0.22,
-      armRFwd: 0.34 + frontPeak * 0.44 + Math.abs(swp) * 0.14,
-      armROut: 0.40 - swp * 0.56,
-      elbowRBend: active ? 0.14 : 0.20,
-      // Rest weapon_R.rot.x is already ~1.52 (horizontal forward), so small pitch deltas keep the hammer head cleanly horizontal!
-      weaponRPitch: -0.14 + frontPeak * 0.16,
-      weaponRYaw: 0.42 + swp * 0.36,
-      weaponRRoll: -0.26 + swp * 0.52,
-      armLFwd: 0.32 - swp * 0.26,
-      armLOut: 0.34,
+      pelvisYaw: swp * 0.44,
+      spineYaw: swp * 0.66,
+      spinePitch: isWind ? -0.04 * env : (0.34 * Math.max(maceAct, clawAct) + (isRec ? 0.08 * env : 0)),
+      headYaw: -swp * 0.32,
+      armRFwd: isB2 ? -0.46 : (isWind ? -0.22 * env : (0.12 * env + maceAct * 0.14)),
+      armROut: isB2 ? 0.42 : (0.36 * env - swp * 0.42),
+      armRTwist: isB2 ? -0.18 : swp * 0.32,
+      elbowRBend: isB2 ? 0.72 : (isWind ? 0.26 * env : 0.10 * env),
+      weaponRPitch: isB2 ? 0.05 : (isWind ? 0.16 * env : (0.48 * env + maceAct * 0.30)),
+      weaponRYaw: isB2 ? -0.32 : (0.22 * env + swp * 0.46),
+      weaponRRoll: -0.14 * env + swp * 0.40,
+      armLFwd: isB2 ? (0.42 + clawAct * 0.48) : (0.14 * env - Math.max(0, swp) * 0.30),
+      armLOut: isB2 ? (0.52 - (f - 7) * 0.46) : 0.20 * env,
+      armLTwist: isB2 ? (-0.28 + (f - 7) * 0.32) : 0,
+      elbowLBend: isB2 ? 0.08 : 0.28 * env,
       thighRFwd: stride,
       thighLFwd: -stride,
-      kneeRBend: Math.max(0, stride) * 0.40,
-      kneeLBend: Math.max(0, -stride) * 0.40
+      kneeRBend: Math.max(0, stride) * 0.38 + maceAct * 0.22,
+      kneeLBend: Math.max(0, -stride) * 0.38 + clawAct * 0.26
     };
   } else if (atkId === 'A02') {
     // A02 Rolling Honey Jar: Reach behind back/belt for spare pot (F01-F05) -> Underhand Bowling Roll (F06-F13)!

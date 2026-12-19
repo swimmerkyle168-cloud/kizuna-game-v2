@@ -1,5 +1,5 @@
 /**
- * KIZUNA Dacer Story & Lore Codex (27 physical-narrative entries)
+ * KIZUNA Dacer Story & Lore Codex (31 physical-narrative entries)
  * Strictly concise physical descriptions + typographic curly quotes + Dacer's gatekeeper truth.
  */
 
@@ -12,7 +12,7 @@ export function typographicQuotes(str) {
 }
 
 export const DACERD_STORY = Object.freeze([
-  { wave: 1,  speaker: 'Dacer',  title: 'Outer AshThreshold',    line: typographicQuotes('“The courtyard flagstones are still scarred from Sev’s first retreat—five Signs keep the deeper lock shut.”') },
+  { wave: 1,  speaker: 'Dacer',  title: 'Outer Ash Threshold',   line: typographicQuotes('“The courtyard flagstones are still scarred from Sev’s first retreat—five Signs keep the deeper lock shut.”') },
   { wave: 2,  speaker: 'Frost',  title: 'Rime Sanctuary',        line: typographicQuotes('“Ice preserves what grief refuses to bury; step softly over her crystal shelf.”') },
   { wave: 3,  speaker: 'Ronin',  title: 'Broken Scabbard',       line: typographicQuotes('“Steel remembers every oath broken before the gate slammed shut.”') },
   { wave: 4,  speaker: 'Isoka',  title: 'First Sign — Echo',     line: typographicQuotes('“Jamina crossed this gallery wearing a tattered ribbon; look beneath the mirror shard for the Sign of Echo.”') },
@@ -32,14 +32,80 @@ export const DACERD_STORY = Object.freeze([
   { wave: 18, speaker: 'Dreadnought', title: 'Second Stone',     line: typographicQuotes('“Ancient plating bound in dark sinew hides the second Summoning Stone in its ballast.”') },
   { wave: 19, speaker: 'Indie',  title: 'Drafting Table',        line: typographicQuotes('“Blueprints stained with tea and lightning—one whip-crack clears the desk.”') },
   { wave: 20, speaker: 'Librarian', title: 'Fourth Sign — Quill',line: typographicQuotes('“Pressed inside the banned ledger lies the Sign of Quill, inked with Jamina’s initials.”') },
+  { wave: 21, speaker: 'Dacer',  title: 'Archive Steps',         line: typographicQuotes('“Rotation Two tightens every ward behind us; watch for twin lanes where single bolts once flew.”') },
   { wave: 22, speaker: 'Brinebeard', title: 'Sunken Quay',        line: typographicQuotes('“Barnacles choke the anchor chain, yet his sea-shanty still shakes the timbers.”') },
   { wave: 23, speaker: 'Leviathan', title: 'Trench Coil',        line: typographicQuotes('“Cold current warns two beats before the jaw surfaces.”') },
   { wave: 24, speaker: 'Thorn Djinn', title: 'Briar Lamp',       line: typographicQuotes('“Every bramble remembers the hand that pruned it.”') },
   { wave: 25, speaker: 'Dacer',  title: 'Third Storm Stone',     line: typographicQuotes('“Canopy gold conceals the final Summoning Stone—three stones now answer the Storm.”') },
   { wave: 26, speaker: 'Sugarplum', title: 'Fifth Sign — Ribbon',line: typographicQuotes('“Frosted lace knots around the Sign of Ribbon. Five Signs now unlock Sora Gateguard.”') },
+  { wave: 27, speaker: 'Hollow Warden', title: 'Tristram Summoning Stones', line: typographicQuotes('“Three iron stones hum off the beaten path—wake all three once per climb to summon the optional Hollow Warden while the true floor boss still waits.”') },
   { wave: 28, speaker: 'Sora',   title: 'Threshold Truth',       line: typographicQuotes('“I barred this Citadel not out of malice, Sev—Jamina stepped beyond the mirror on her own terms.”') },
+  { wave: 29, speaker: 'Starweaver', title: 'Astral Loom',       line: typographicQuotes('“Threads of scorched gold pull orbit lines tighter across the sanctum floor.”') },
+  { wave: 30, speaker: 'Time Oracle', title: 'Sandless Glass',   line: typographicQuotes('“Gear-teeth grind past midnight—only the twin threshold remains above the astrolabe.”') },
   { wave: 31, speaker: 'Pip & Pop', title: 'Twin Betrayal',      line: typographicQuotes('“Did you really think the curtain falls here? Catch us past the starfield!”') },
 ]);
+
+export const MILESTONE_DIALOGUE_BEATS = Object.freeze({
+  frost: {
+    bossId: 'frost',
+    motifId: 'frost_crystal',
+    entrance: typographicQuotes('“Step softly across the rime shelf, Sev. Only unbroken poise leaves this sanctuary.”'),
+    defeat: typographicQuotes('“The glacial crown cracks—and the mirror shard beneath it still remembers Jamina.”'),
+  },
+  ronin: {
+    bossId: 'ronin',
+    motifId: 'ronin_koto',
+    entrance: typographicQuotes('“One oath kept in steel outweighs a thousand whispered at the gate.”'),
+    defeat: typographicQuotes('“Sheathed at last. Carry my edge deeper than my resolve held.”'),
+  },
+  porkking: {
+    bossId: 'porkking',
+    motifId: 'boar_brass',
+    entrance: typographicQuotes('“Feast hall gates are barred! Pay in iron or become the roast!”'),
+    defeat: typographicQuotes('“The gilded cauldron cools; the pantry vault stands unsealed.”'),
+  },
+  hollowwarden: {
+    bossId: 'hollowwarden',
+    motifId: 'hollow_bell_vesper',
+    entrance: typographicQuotes('“All three Summoning Stones ring together. Face the optional oath-keeper—the floor’s true master still awaits.”'),
+    defeat: typographicQuotes('“The Bell of Ash falls silent. Return now to finish the scheduled boss of this chamber.”'),
+  },
+  gatekeeper: {
+    bossId: 'gatekeeper',
+    motifId: 'sanctum_seal_organ',
+    entrance: typographicQuotes('“Five Signs gathered. Draw blade, Sev—prove you are ready for what Sora hid behind the mirror.”'),
+    defeat: typographicQuotes('“The Sanctum Seal parts. Jamina’s trail lies clear ahead.”'),
+  },
+  storm: {
+    bossId: 'storm',
+    motifId: 'skyfall_tempest',
+    entrance: typographicQuotes('“Three thunderstones crack the sky above the peaks. Stand inside the eye or be swept away.”'),
+    defeat: typographicQuotes('“The tempest kneels; the horizon steadies beneath your boots.”'),
+  },
+  pip_pop: {
+    bossId: 'pip_pop',
+    motifId: 'banana_evil_aminor',
+    entrance: typographicQuotes('“Curtain up, twin act begins! Dodge the peel and catch our starfield tempo!”'),
+    defeat: typographicQuotes('“Encore denied! The Citadel’s upper seal gives way to Ascension.”'),
+  },
+  ng_plus_crown: {
+    bossId: 'ng_plus_crown',
+    motifId: 'chronos_chime',
+    entrance: typographicQuotes('“The sandless glass flips again—every secret stone, sign, and feather wakes anew in NG+.”'),
+    defeat: typographicQuotes('“Ascended Crown claimed. The archives bow to a second reckoning.”'),
+  },
+});
+
+export function getMilestoneBossDialogue(bossId, phase = 'entrance') {
+  const entry = MILESTONE_DIALOGUE_BEATS[bossId] || null;
+  if (!entry) return null;
+  return {
+    bossId: entry.bossId,
+    motifId: entry.motifId,
+    phase: phase === 'defeat' ? 'defeat' : 'entrance',
+    line: phase === 'defeat' ? entry.defeat : entry.entrance,
+  };
+}
 
 export function getDacerLoreForWave(wave = 1) {
   const exact = DACERD_STORY.find((d) => d.wave === wave);

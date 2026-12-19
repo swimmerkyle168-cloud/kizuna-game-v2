@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-19T10:17:52.388Z",
+  "bossId": "thorndjinn",
+  "displayName": "Thorn Djinn",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A06",
+    "A07"
+  ],
+  "skippedAttacks": [],
+  "framesReworked": 768,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "e8dc4e5b0270dba35d22680b350f0670b165e37873ab85dc05080d8077391596",
+  "projectilesLocked": true,
+  "projectilesSha256": "92ca53b89278bc9904b03fb7a9edd1f87f411d4c20f88d29b0a067a54486ce30",
+  "worstBeforeLead": -2,
+  "worstAfterLead": 24,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "projectileSheetsCount": 7,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

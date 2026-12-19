@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-19T10:17:47.098Z",
+  "bossId": "porkking",
+  "displayName": "Pork King",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06"
+  ],
+  "skippedAttacks": [],
+  "framesReworked": 768,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "82978edf26652dcea1dfdb926d653cd0bdce12207ad3d59b7df4406c9150c4e8",
+  "projectilesLocked": true,
+  "projectilesSha256": "50df7a4c837cdc2497ba63d973c3f86aae33f1c50b4736e78fb987d9a9ddff61",
+  "worstBeforeLead": -32,
+  "worstAfterLead": 34,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "projectileSheetsCount": 8,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

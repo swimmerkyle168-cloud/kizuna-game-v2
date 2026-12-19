@@ -1,0 +1,243 @@
+{
+  "schema_version": "2.0.0-kizuna-production-gap-matrix",
+  "generated_at": "2026-12-18T07:15:00.000Z",
+  "audit_mode": "READ_ONLY_SENIOR_STUDIO_REVIEW",
+  "readiness_scores": {
+    "technical_readiness": {
+      "score_pct": 58,
+      "rationale": "Deterministic 60Hz loop, save_codex v3, bounded LRU kpack_streamer, and 90 sequential unit checks work solidly, but 207/210 boss slots bypass swept contact, EXCEL_TBD_BOSS_SLOTS locks 4 bosses, Hollow Warden is unreachable, server.js write routes are unauthenticated, index.html launches Forge, co-op is a REST/SSE stub, and 0 Playwright Chrome / live Firestore Emulator runs exist."
+    },
+    "creator_quality_readiness": {
+      "score_pct": 46,
+      "rationale": "Approved benchmarks (Frost, Ronin, Brinebeard, Lina, Vespa, Moonhowl), Fire/Ice Valkyrie wings, and Wobble/Honeybear A01 show strong craft, but 21 protected benchmark parity mismatches remain, 6/14 hero forms are Wave 2 deferred, 222/233 items rely on procedural hash/keyword recipes, prebaked bosses lack spring secondary motion, 29/30 bosses lack entrance/defeat cues, and core_secrets/Gatekeeper/Storm packs are missing."
+    }
+  },
+  "milestone_assessments": {
+    "M1_TECHNICAL_ALPHA": { "status": "ACHIEVED_WITH_GAPS", "notes": "Core 60Hz combat, loot, stash, shop, and Wave 1/2/31 loop execute in KIZUNA.html, but server security, root routing, and unmigrated 207/210 slots require repair." },
+    "M2_CONTENT_COMPLETE": { "status": "NOT_ACHIEVED", "blockers": ["core_secrets.kpack.json missing (404)", "boss_gatekeeper & boss_storm missing", "35 null spriteKeys on Forged Insects/Gatekeeper/Storm", "Hollow Warden orphaned", "Wave 2 6/14 hero forms deferred", "22 EXCEL_TBD_BOSS_SLOTS"] },
+    "M3_FEATURE_COMPLETE": { "status": "NOT_ACHIEVED", "blockers": ["207/210 boss slots & player melee off unified swept contact", "No settings keybind UI", "No Reduced Motion / audio captions", "29/30 boss entrance cues missing", "9/30 boss audio motifs missing", "Co-op REST/SSE stub only"] },
+    "M4_EXTERNAL_PLAYTEST_READY": { "status": "BLOCKED", "blockers": ["BLK-01..BLK-06", "BLK-08", "BLK-09", "BLK-10", "BLK-12", "BLK-13"], "estimated_critical_path_days": 17.0 },
+    "M5_BETA_READY": { "status": "NOT_ACHIEVED", "blockers": ["Wave 2 6 hero forms", "233-item Aura-OFF visual distinction overrides", "Physics-driven boss secondary motion", "30 boss audio motifs & milestone cinematics", "60 FPS Chromium integrated-GPU pass"] },
+    "M6_RELEASE_CANDIDATE": { "status": "NOT_ACHIEVED", "blockers": ["Full Playwright Chrome regression", "16-case Firestore Emulator CI", "Standalone dist/ build decoupled from kizuna-2-handoff/", "Co-op PvE WebSocket sync or v1.0 scope gate"] },
+    "M7_PRODUCTION_RELEASE": { "status": "NOT_ACHIEVED", "blockers": ["CG-05 Final Creator Gold Sign-Off"] }
+  },
+  "systems": [
+    {
+      "system_id": "SYS-01",
+      "system": "Universal Combat & Collision Engine",
+      "files": ["src/game/combat_engine.mjs", "src/game/attack_spatial_contract.mjs", "src/game/boss_director.mjs"],
+      "status": "FUNCTIONAL_WITH_DEFECTS",
+      "finding_types": ["CONFIRMED_DEFECT", "DESIGN_GAP"],
+      "whats_working": "Deterministic 60Hz loop, 85% inner hurtbox + graze CDR with 2.0s floor, 6-frame input buffer, D2 IAS breakpoints, evaluateWorld25DWeaponContact, buildCanonicalEventTimeline, evaluateAttackNotifyState, and Wobble/Honeybear/Ronin A01 swept envelopes.",
+      "confirmed_gaps": [
+        "207/210 boss attack slots + mobs + elites bypass buildCanonicalEventTimeline/evaluateWorld25DWeaponContact (boss_director.mjs:2745-2909).",
+        "firePlayerPrimary() spawns short-range invisible projectiles for Sword/Dagger/Spear/Shield (combat_engine.mjs:832-862).",
+        "21 P1_BENCHMARK_PARITY mismatches across 6 protected bosses + indie.A02 P2_MEDIUM (66% precision).",
+        "Level 31 Pip & Pop lack simultaneous dual-boss attack lane coordinator."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "CG-01 / CG-02",
+      "worklist_refs": ["CMP-12", "CMP-13"]
+    },
+    {
+      "system_id": "SYS-02",
+      "system": "Player/Boss Scale & 2.5D Projection",
+      "files": ["src/game/attack_spatial_contract.mjs", "src/game/hero_avatar_rig.mjs", "src/game/arena_renderer.mjs", "src/game/contracts.mjs"],
+      "status": "FUNCTIONAL_WITH_DEFECTS",
+      "finding_types": ["CONFIRMED_DEFECT", "DESIGN_GAP", "QUALITY_GAP"],
+      "whats_working": "8-space taxonomy (SPACE_KINDS_8), bullet-hell core hurtbox decoupled from larger visible boss sprites, GROUND_ANCHOR feetY sorting in arena_renderer.mjs:1040-1055, and computeBossFrameScaleFactor anti-pop guard (0.9028x on Thorndjinn, 0.9437x on Hollow Warden, 0.9571x on Wobble).",
+      "confirmed_gaps": [
+        "Three un-bridged unit systems: 3D Forge meters (worldY 0.63..1.84), ASCII grid cells (128x74 / 232x144 / 108x60 / 236x152 / 224x110), and arena px (1280x760).",
+        "Stale hero scale in KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json (0.42/0.48) vs live hero_avatar_rig.mjs (0.52/0.58).",
+        "Frost lacks neutralSockets & frame GA/Grip/Tip sockets (0/112 E frames); 9 other bosses lack WEAPON_GRIP_R or WEAPON_TIP_R aliases.",
+        "Only Ronin/Wobble A01 enforce 2.5D elevationZ overlap against playerHeightZ=92px."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "CG-01",
+      "worklist_refs": ["CMP-23"]
+    },
+    {
+      "system_id": "SYS-03",
+      "system": "Boss Packs, Art & Secondary Motion",
+      "files": ["models/pack/", "src/game/arena_renderer.mjs", "src/forge/animation_timeline.mjs"],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "finding_types": ["MISSING_CONTENT", "CONFIRMED_DEFECT", "QUALITY_GAP"],
+      "whats_working": "25 individual boss_*.kpack.json + 4 core_*.kpack.json packs exist; 6/6 protected benchmark SHA-256 hashes match approved_boss_baselines.json; SecondarySpringSolver exists in animation_timeline.mjs.",
+      "confirmed_gaps": [
+        "core_secrets.kpack.json missing on disk (404 despite 1,146,690 B entry in pack_manifest.json).",
+        "boss_gatekeeper.kpack.json & boss_storm.kpack.json missing; 35 attack slots across 3 Forged Insects + Gatekeeper + Storm have empty projectile keys [].",
+        "Zero live spring physics or prebaked cloth/cape/hair follow-through on active bosses (King Wobble cape calibration case still static)."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "CG-03 / CG-01",
+      "worklist_refs": ["CMP-08", "CMP-09"]
+    },
+    {
+      "system_id": "SYS-04",
+      "system": "Sev & SevF Avatars & Transformations",
+      "files": ["models/pack/core_heroes.kpack.json", "src/game/hero_avatar_rig.mjs", "pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json"],
+      "status": "BLOCKED_CREATOR_AUTHORITY",
+      "finding_types": ["CONFIRMED_DEFECT", "CREATOR_DECISION_REQUIRED", "QUALITY_GAP"],
+      "whats_working": "8 Wave 1 forms (Sev/SevF Base, Werewolf hunched digitigrade, Fire & Ice Valkyrie with preserved wings) rebuilt with 8-direction sockets & Z-ordered leftArm/rightArm/neck layers.",
+      "confirmed_gaps": [
+        "6 Wave 2 forms (swarm, tempest, void x Sev/SevF) are DEFERRED_WAVE2_PENDING_REVIEW.",
+        "Only 3 base animation poses (idle, windup, active) in core_heroes.kpack.json vs 8 states in HERO_ANIMATION_STATES (walk/dash/hit_react/dead/transform rely on transforms/fallbacks)."
+      ],
+      "external_playtest_blocker": false,
+      "creator_gate": "CG-01 + Wave 2 sign-off",
+      "worklist_refs": ["CMP-10"]
+    },
+    {
+      "system_id": "SYS-05",
+      "system": "233-Item Economy, Loot & Item Art",
+      "files": ["src/game/loot_economy.mjs", "src/game/item_art_engine.mjs", "src/game/artifact_inspector.mjs"],
+      "status": "FUNCTIONAL_NEEDS_POLISH",
+      "finding_types": ["CONFIRMED_DEFECT", "QUALITY_GAP"],
+      "whats_working": "233 canonical items with 0 missing specialSpell entries, cross-run Stash, reroll/gold economy, 8 Craft Traditions, and 11 distinct hand-tuned recipes (CALIBRATION_5 + CALIBRATION_8).",
+      "confirmed_gaps": [
+        "222/233 items still share procedural keyword/hash templates (Shield max same-class IoU = 0.7967, perilously close to 0.80 cap).",
+        "Imports MASTER_233_ITEMS_CATALOG directly from kizuna-2-handoff/."
+      ],
+      "external_playtest_blocker": false,
+      "creator_gate": "Aura-OFF blind recognition",
+      "worklist_refs": ["CMP-11", "CMP-03"]
+    },
+    {
+      "system_id": "SYS-06",
+      "system": "3D Forge & Part Catalog",
+      "files": ["KIZUNA_CHARACTER_FORGE.html", "src/forge/asset_registry.mjs", "src/forge/rigging_skinning.mjs", "src/forge/materials_vfx.mjs", "src/forge/history_intent_export.mjs"],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "finding_types": ["CONFIRMED_DEFECT", "TOOLING_GAP", "DESIGN_GAP"],
+      "whats_working": "530 registered entries (283 character parts, 141 armor, 80 weapons, 23 weapon subcomponents, 3 crystal presets), 9 body plans, undo/redo history, GLB export, and 11-stage export orchestrator.",
+      "confirmed_gaps": [
+        "503/530 Part Catalog entries reference kizuna-2-handoff/; 530/530 lack explicit version & author/owner fields.",
+        "26/53 Forge exports across asset_registry (4/10), rigging_skinning (13/19), animation_timeline (9/11), materials_vfx (1/6), history_intent_export (4/7) are unwired to Forge UI.",
+        "index.html routes players into KIZUNA_CHARACTER_FORGE.html by default."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "Tooling review",
+      "worklist_refs": ["CMP-03", "CMP-24"]
+    },
+    {
+      "system_id": "SYS-07",
+      "system": "Boss Sandbox & Pipeline Gates",
+      "files": ["KIZUNA_CREATOR_SANDBOX.html", "KIZUNA_COLD_REVIEW.html", "scripts/audit_full_boss_roster_parity.mjs"],
+      "status": "FUNCTIONAL_NEEDS_POLISH",
+      "finding_types": ["TOOLING_GAP", "CONFIRMED_DEFECT"],
+      "whats_working": "16-layer composite view, Attack Geometry Parity layer isolation, Wave 1 presets, escalation tier filtering, and Cold Review Sheet.",
+      "confirmed_gaps": [
+        "22,748-line monolith duplicates range specs from src/game/boss_attack_catalog.mjs.",
+        "Missing Universal Scale & Collision Calibration Mode bound to live production combat math, Attack Timeline Event Inspector, Weapon Trajectory Recorder, Telegraph Accuracy Heatmap, and 1-click Parity Check."
+      ],
+      "external_playtest_blocker": false,
+      "creator_gate": "Sandbox calibration check",
+      "worklist_refs": ["CMP-04", "CMP-22"]
+    },
+    {
+      "system_id": "SYS-08",
+      "system": "31+3 Progression, Secrets, Shop & NG+",
+      "files": ["src/game/boss_director.mjs", "src/game/contracts.mjs", "src/game/save_codex.mjs"],
+      "status": "FUNCTIONAL_WITH_DEFECTS",
+      "finding_types": ["CONFIRMED_DEFECT", "MISSING_CONTENT"],
+      "whats_working": "WS-P1.1/P1.2 deterministic 15+15+Twin Finale scheduler enforcing max 2 appearances per regular boss, Rot1 A01-A05, Rot2 A01-A06, NG+ A01-A07, shop transitions, star scaling.",
+      "confirmed_gaps": [
+        "EXCEL_TBD_BOSS_SLOTS strips A02-A07 on Pork King, Hollow Warden, Storm, Crystal Warden + Indie A06 (22 flagged slots).",
+        "hollowwarden excluded from both REGULAR_24_BOSS_IDS and SECRET_BOSS_IDS (never spawns).",
+        "Global saveData.secrets blocks NG+ secret portal respawns; mob_pig_elite absent from main wave schedule."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "CG-03",
+      "worklist_refs": ["CMP-14"]
+    },
+    {
+      "system_id": "SYS-09",
+      "system": "UI/UX, Onboarding & Accessibility",
+      "files": ["KIZUNA.html", "src/game/ui_theme.css"],
+      "status": "FUNCTIONAL_WITH_DEFECTS",
+      "finding_types": ["CONFIRMED_DEFECT", "QUALITY_GAP"],
+      "whats_working": "D2 dark obsidian & antique gold identity, paperdoll equipment, stash, codex, shop, gamepad/keyboard support, 3 colorblind palettes.",
+      "confirmed_gaps": [
+        "Title/Codex copy states '28-Boss' instead of 30 (KIZUNA.html:380,509).",
+        "No interactive UI to remap saveData.settings.keybinds.",
+        "skipOpening: true skips opening even on fresh saves (KIZUNA.html:715); lacks telegraph color/graze visual legend.",
+        "No manual Reduced Motion toggle, audio event captions, or touch controls."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "Creator UI/FTUE pass",
+      "worklist_refs": ["CMP-15", "CMP-16"]
+    },
+    {
+      "system_id": "SYS-10",
+      "system": "Story, Cinematics & Audio",
+      "files": ["src/game/dacerd_story.mjs", "src/game/cinematics_tutorial.mjs", "src/game/audio_engine.mjs"],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "finding_types": ["QUALITY_GAP", "MISSING_CONTENT", "CONFIRMED_DEFECT"],
+      "whats_working": "Frost Wave 2 entrance/shatter presentation cue; procedural WebAudio synthesizer with 21 boss motifs and Chrome autoplay resume.",
+      "confirmed_gaps": [
+        "dacerd_story.mjs is only 57 lines; 29/30 bosses spawn without entrance/defeat beats.",
+        "9/30 bosses lack dedicated BOSS_MOTIFS; setTimeout multi-note SFX chains cannot cancel cleanly on mute/pause."
+      ],
+      "external_playtest_blocker": false,
+      "creator_gate": "Narrative & audio pass",
+      "worklist_refs": ["CMP-06", "CMP-07"]
+    },
+    {
+      "system_id": "SYS-11",
+      "system": "Save, Cloud Sync, Server Security & Firebase",
+      "files": ["src/game/save_codex.mjs", "src/game/cloud_save.mjs", "firestore.rules", "firestore.rules.test.ts", "server.js"],
+      "status": "FUNCTIONAL_WITH_DEFECTS",
+      "finding_types": ["CONFIRMED_DEFECT", "UNVERIFIED"],
+      "whats_working": "Local save_codex v3, recovery snapshot v2, damagedLegacyStats recovery, and cloud_save.mjs v3 schema migration.",
+      "confirmed_gaps": [
+        "server.js exposes unauthenticated POST /api/workspace/write-file (L235-333) & POST/DELETE /api/forge/characters (L489-512).",
+        "firestore.rules validates only array index [0] on stash/discoveredItems; 16-case emulator suite is unexecuted in CI (firebase/firestore absent)."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "Security sign-off",
+      "worklist_refs": ["CMP-02"]
+    },
+    {
+      "system_id": "SYS-12",
+      "system": "Performance, Chrome Stability & Asset Streaming",
+      "files": ["src/game/kpack_streamer.mjs", "src/game/arena_renderer.mjs"],
+      "status": "UNVERIFIED",
+      "finding_types": ["UNVERIFIED", "QUALITY_GAP"],
+      "whats_working": "48 MB LRU byte budget, 128 bitmap cap, static floor cache, radial stamp cache, Flash LUT, Forge SwiftShader/llvmpipe throttle.",
+      "confirmed_gaps": [
+        "Zero real headless Chromium integrated-GPU telemetry or multi-minute heap leak profiling recorded."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "60 FPS proof",
+      "worklist_refs": ["CMP-18", "CMP-25"]
+    },
+    {
+      "system_id": "SYS-13",
+      "system": "Cooperative PvE Multiplayer",
+      "files": ["src/game/coop_session_manager.mjs", "server.js"],
+      "status": "METADATA_ONLY",
+      "finding_types": ["MISSING_CONTENT", "DESIGN_GAP"],
+      "whats_working": "In-memory Map (64 lobbies) REST+SSE lobby/seed/attack-pick prototype passes isolated JS unit tests.",
+      "confirmed_gaps": [
+        "No WebSocket transport, 60Hz authoritative sim, peer hero rendering, HP/projectile sync, shared loot, reconnect, or KIZUNA.html lobby UI."
+      ],
+      "external_playtest_blocker": false,
+      "creator_gate": "CG-04 Co-op scope gate",
+      "worklist_refs": ["CMP-17"]
+    },
+    {
+      "system_id": "SYS-14",
+      "system": "QA, Release Engineering & Build Packaging",
+      "files": ["tests/*.test.mjs", "package.json", "index.html", "server.js"],
+      "status": "FUNCTIONAL_WITH_DEFECTS",
+      "finding_types": ["CONFIRMED_DEFECT", "TOOLING_GAP"],
+      "whats_working": "90 sequential Node subtests across 14 files + audit_full_boss_roster_parity.mjs + protected baseline SHA checks.",
+      "confirmed_gaps": [
+        "0 Playwright Chrome E2E specs; 36 brittle readFileSync source assertions; 1 transient parallel-test concurrency flake (89/90).",
+        "package.json build/lint only run node --check; 2.7 GB workspace has kizuna-2-handoff (1.3 GB) + models/export (1.1 GB) + legacy KIZUNA_Complete_Edition.html (1.4 MB)."
+      ],
+      "external_playtest_blocker": true,
+      "creator_gate": "CG-05 Gold gate",
+      "worklist_refs": ["CMP-01", "CMP-03", "CMP-19", "CMP-20", "CMP-25"]
+    }
+  ]
+}

@@ -91,36 +91,115 @@
   color: #bae6fd;
 }
 
-/* Level 1 Viewport-Clamped Quick Tooltip */
+/* Level 1 Viewport-Clamped Expanded Hover Inspection & Side-by-Side Comparison */
 .kz-item-tooltip {
   position: fixed;
   z-index: 9400;
-  width: 312px;
+  width: 356px;
   max-width: calc(100vw - 24px);
-  pointer-events: none;
-  background: rgba(11, 11, 16, 0.96);
+  max-height: min(76vh, 560px);
+  pointer-events: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(11, 11, 16, 0.98);
   border: 1px solid var(--kz-border-gold);
-  border-radius: 6px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
-  padding: 10px 12px;
+  border-radius: 7px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.84);
+  padding: 11px 13px;
   color: var(--kz-text);
   font-family: var(--kz-font-sans);
   font-size: 12px;
   line-height: 1.4;
 }
 
+.kz-item-tooltip.kz-tt-compare {
+  width: min(710px, calc(100vw - 24px));
+}
+
+.kz-item-tooltip.kz-tt-pinned {
+  border-color: var(--kz-arcane-cyan);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.kz-tt-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--kz-border-subtle);
+  font-family: var(--kz-font-mono);
+  font-size: 10.5px;
+  color: var(--kz-text-muted);
+}
+
+.kz-tt-pin-btn {
+  border: 1px solid var(--kz-border-subtle);
+  background: var(--kz-surface-2);
+  color: var(--kz-text);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-family: var(--kz-font-mono);
+  cursor: pointer;
+}
+
+.kz-tt-pin-btn:hover {
+  border-color: var(--kz-border-gold);
+  color: var(--kz-gold-hi);
+}
+
+.kz-tt-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .kz-tt-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kz-tt-col {
+  background: rgba(18, 18, 26, 0.9);
+  border: 1px solid var(--kz-border-subtle);
+  border-radius: 6px;
+  padding: 9px 10px;
+}
+
+.kz-tt-col.kz-tt-col-inspected {
+  border-color: rgba(212, 169, 56, 0.44);
+}
+
+.kz-tt-col-tag {
+  font-family: var(--kz-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kz-text-muted);
+  margin-bottom: 6px;
+}
+
+.kz-tt-col.kz-tt-col-inspected .kz-tt-col-tag {
+  color: var(--kz-gold-hi);
+}
+
 .kz-tt-head {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 10px;
+  grid-template-columns: 56px 1fr;
+  gap: 9px;
   align-items: center;
-  padding-bottom: 8px;
+  padding-bottom: 7px;
   border-bottom: 1px solid var(--kz-border-subtle);
 }
 
 .kz-tt-art {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 5px;
   background: var(--kz-canvas);
   border: 1px solid var(--kz-border-bronze);
@@ -132,14 +211,14 @@
 
 .kz-tt-title {
   font-family: var(--kz-font-display);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.22;
 }
 
 .kz-tt-sub {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--kz-text-muted);
   font-family: var(--kz-font-mono);
 }
@@ -148,15 +227,32 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 3px 10px;
-  margin-top: 8px;
-  font-size: 11.5px;
+  margin-top: 7px;
+  font-size: 11px;
 }
 
 .kz-tt-section {
   margin-top: 7px;
   padding-top: 7px;
   border-top: 1px solid var(--kz-border-subtle);
-  font-size: 11.5px;
+  font-size: 11px;
+}
+
+.kz-tt-deltas {
+  margin-top: 9px;
+  padding: 8px 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 5px;
+}
+
+.kz-tt-delta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-top: 4px;
+  font-family: var(--kz-font-mono);
+  font-size: 11px;
 }
 
 .kz-tt-hint {
@@ -164,7 +260,10 @@
   font-size: 10.5px;
   color: var(--kz-arcane-cyan);
   font-family: var(--kz-font-mono);
-  text-align: right;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* Level 2 Non-Destructive Right-Click / [I] / Gamepad Expanded Artifact Inspection Modal */
@@ -294,3 +393,32 @@
     animation: none !important;
   }
 }
+
+/* One-Lens Unified Forged Citadel Frame Utilities */
+.kz-panel-bevel {
+  background: linear-gradient(180deg, rgba(23, 23, 32, 0.96), rgba(11, 11, 15, 0.98));
+  border: 1px solid var(--kz-border-bronze);
+  box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.12), 0 10px 28px rgba(0, 0, 0, 0.62);
+  border-radius: 6px;
+}
+
+.kz-one-lens-hud {
+  font-family: var(--kz-font-sans);
+  color: var(--kz-text);
+  letter-spacing: 0.01em;
+}
+
+.kz-material-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--kz-border-subtle);
+  background: rgba(18, 18, 24, 0.9);
+  font-family: var(--kz-font-mono);
+  font-size: 10px;
+  color: var(--kz-text-muted);
+  white-space: nowrap;
+}
+

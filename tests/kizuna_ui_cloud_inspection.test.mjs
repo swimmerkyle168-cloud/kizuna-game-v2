@@ -66,9 +66,14 @@ test('Shared Artifact Inspector builds non-destructive snapshots across rolled &
   assert.ok(snapCandidate.spell, 'Expected spell telemetry object');
 
   assert.equal('neck' in economy.equipped && 'leftArm' in economy.equipped && 'rightArm' in economy.equipped, true);
+  assert.deepEqual(economy.equipped, { neck: null, leftArm: null, rightArm: null });
+  economy.equipped.leftArm = uniqueDrop;
+  const afterEquipSnapshot = JSON.stringify(economy);
   const equippedSnap = buildArtifactInspectionSnapshot(economy.equipped.leftArm, economy);
   assert.equal(equippedSnap.isEquipped, true);
   assert.equal(equippedSnap.comparison.current, null);
+  assert.equal(JSON.stringify(economy), afterEquipSnapshot);
+  economy.equipped.leftArm = null;
 
   const magicItem = rollLootDropForWave(5, 25, false, rng);
   const magicSnap = buildArtifactInspectionSnapshot(magicItem, economy);

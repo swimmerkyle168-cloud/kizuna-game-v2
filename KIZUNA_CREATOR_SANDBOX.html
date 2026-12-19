@@ -574,6 +574,7 @@
         <option value="A07_TRANSFORMATION_COMPARE">A07 11-Stage Physical Ice Shell Compare</option>
         <option value="FIVE_LAYER_SYNC">5-Layer Synchronized Strip</option>
         <option value="ATTACK_GEOMETRY_PARITY">Attack Geometry Parity (Layer Isolation &amp; Metrics)</option>
+        <option value="HONEYBEAR_A01_BEFORE_AFTER">Wobble &amp; Honey Bear A01: Rejected vs Revised (Side-by-Side)</option>
       </select>
       <label for="selScaleMode" style="font-size:10px;color:var(--text-muted);">Scale:</label>
       <select id="selScaleMode" aria-label="Scale Mode Selector">
@@ -591,7 +592,9 @@
       <select id="selWave1Calibration" aria-label="Wave 1 Calibration Preset" title="Jump directly to Wave 1 Cold Review calibration presets">
         <option value="">Wave 1 Calibration...</option>
         <option value="WOBBLE_A01">Wobble A01: Mallet Swipe</option>
+        <option value="WOBBLE_A01_COMPARE">Wobble A01: Rejected vs Revised</option>
         <option value="HONEYBEAR_A01">Honeybear A01: Fury Swipes</option>
+        <option value="HONEYBEAR_A01_COMPARE">Honeybear A01: Rejected vs Revised</option>
         <option value="BRINEBEARD_A01">Brinebeard Benchmark (Protected)</option>
         <option value="HERO_WEREWOLF">Hero Rig: Werewolf (Hunched Digitigrade)</option>
         <option value="HERO_SEVF">Hero Rig: SevF (Reconstructed)</option>
@@ -624,7 +627,8 @@
     <div id="parityLayerBar" style="display:none;position:absolute;top:8px;left:10px;z-index:12;align-items:center;gap:4px;flex-wrap:wrap;background:rgba(10,16,30,0.92);padding:4px 8px;border-radius:5px;border:1px solid #f59e0b;box-shadow:0 2px 10px rgba(0,0,0,0.45);">
       <span style="font-size:10px;font-weight:800;color:#fbbf24;letter-spacing:0.4px;">PARITY VIEW:</span>
       <button class="parity-view-btn" data-pview="BODY_ONLY" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Body</button>
-      <button class="parity-view-btn" data-pview="WEAPON_PATH" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Weapon Path</button>
+      <button class="parity-view-btn" data-pview="WEAPON_PATH" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Striking Component</button>
+      <button class="parity-view-btn" data-pview="GROUND_PROJECTION" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Ground Proj</button>
       <button class="parity-view-btn" data-pview="TELEGRAPH_ONLY" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Telegraph</button>
       <button class="parity-view-btn" data-pview="COLLISION_ONLY" style="padding:2px 6px;font-size:10px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:3px;cursor:pointer;">Collision</button>
       <button class="parity-view-btn active" data-pview="FINAL_COMPOSITE" style="padding:2px 6px;font-size:10px;font-weight:700;background:#b45309;color:#fff;border:1px solid #f59e0b;border-radius:3px;cursor:pointer;">Composite</button>
@@ -1226,7 +1230,7 @@
         A07: { tier: 'OHK_CORRIDOR',  rangePx: 520, halfW: 28,  aoeR: 0,   note: 'OHK Red Royal Stinger Charge (520px exact rush & corridor)' }
       },
       honeybear: {
-        A01: { tier: 'MELEE_RUSH',    rangePx: 235, halfW: 54,  aoeR: 0,   note: 'Ursa Fury Swipes (235px dash corridor · 3 hammer swipes)' },
+        A01: { tier: 'MELEE_RUSH',    rangePx: 350, halfW: 46,  aoeR: 0,   note: 'Ursa Fury Swipes (350px total 3-beat swept reach · tightened mallet sectors)' },
         A02: { tier: 'LONG_LANE',     rangePx: 460, halfW: 34,  aoeR: 0,   note: 'Rolling Honey Jar (460px straight bowling lane)' },
         A03: { tier: 'MELEE_RUSH',    rangePx: 220, halfW: 48,  aoeR: 0,   note: 'Honeypot Slowswipe (220px dip-dash uppercut · HONEYED)' },
         A04: { tier: 'RADIAL_AOE',    rangePx: 145, halfW: 0,   aoeR: 138, note: 'Honey Nova + 3-Bee Swarm (138px puddle · 1-HP swat)' },
@@ -1235,12 +1239,12 @@
         A07: { tier: 'OHK_CORRIDOR',  rangePx: 520, halfW: 26,  aoeR: 0,   note: 'Christopher Robin Letter OHK (520px linear corridor)' }
       },
       wobble: {
-        A01: { tier: 'MELEE_RUSH',    rangePx: 168, halfW: 56,  aoeR: 0,   note: 'Royal Mallet Swipe (168px cleave)' },
-        A02: { tier: 'RADIAL_AOE',    rangePx: 142, halfW: 0,   aoeR: 132, note: 'Whirlwind Barrel Spin (132px radial whirl)' },
+        A01: { tier: 'MELEE_RUSH',    rangePx: 290, halfW: 54,  aoeR: 0,   note: 'Royal Mallet Swipe (290px total swept reach · tightened hammer sector)' },
+        A02: { tier: 'RADIAL_AOE',    rangePx: 146, halfW: 0,   aoeR: 146, note: 'Whirlwind Barrel Spin (146px radial whirl)' },
         A03: { tier: 'LONG_LANE',     rangePx: 390, halfW: 36,  aoeR: 0,   note: 'Mallet Throw & Retrieval (390px lane)' },
         A04: { tier: 'RADIAL_AOE',    rangePx: 195, halfW: 0,   aoeR: 184, note: 'Seismic Floor Smack (184px shockwave)' },
         A05: { tier: 'TARGETED_ZONE', rangePx: 280, halfW: 0,   aoeR: 94,  note: 'Cursed Purple Tomato Drop (94px slow splash)' },
-        A06: { tier: 'TARGETED_ZONE', rangePx: 295, halfW: 0,   aoeR: 58,  note: 'Triple Slam 6-Circle Slow (6× 58px rings)' },
+        A06: { tier: 'TARGETED_ZONE', rangePx: 295, halfW: 0,   aoeR: 62,  note: 'Triple Slam 6-Circle Slow (6× 62px rings)' },
         A07: { tier: 'OHK_CORRIDOR',  rangePx: 510, halfW: 30,  aoeR: 0,   note: 'Tomato Baseball Grand Slam OHK (510px lane)' }
       },
       librarian: {
@@ -1381,8 +1385,12 @@
     };
 
     function getBossAttackRangeSpec(bossId, atkId) {
-      const key = (bossId === 'lina') ? 'lina_reverse' : (BOSS_ATTACK_RANGE_AUDIT[bossId] ? bossId : 'frost');
-      return BOSS_ATTACK_RANGE_AUDIT[key]?.[atkId] || { tier: 'LONG_LANE', rangePx: 520, halfW: 24, aoeR: 0, note: 'Standard bullet-hell lane' };
+      const key = (bossId === 'lina') ? 'lina_reverse' : bossId;
+      const canonMod = (typeof DATA !== 'undefined' && DATA && DATA.bossCatalogMod) ? DATA.bossCatalogMod : null;
+      const canon = canonMod?.getCanonicalBossAttackSpec?.(key, atkId) || canonMod?.CANONICAL_BOSS_ATTACK_SPECS?.[key]?.[atkId];
+      if (canon) return canon;
+      const fallbackKey = BOSS_ATTACK_RANGE_AUDIT[key] ? key : 'frost';
+      return BOSS_ATTACK_RANGE_AUDIT[fallbackKey]?.[atkId] || { tier: 'LONG_LANE', rangePx: 520, halfW: 24, aoeR: 0, note: 'Standard bullet-hell lane' };
     }
 
     function getBulletHellLaneLen(bossId, atkId, scaleMul = 1, rawLen = 300, capToTarget = false) {
@@ -1529,8 +1537,62 @@
       COMBAT_HITBOX_FRAME.shapes.push(norm);
     }
 
-    function pointTestCombatShape(px, py, s, scaleFactor = 1.0) {
+    function getSandboxPlayer25DEntity(px, py, scaleMul = 1.0) {
+      const heroBase = String(STATE.selectedHero || STATE.heroBase || STATE.playerAvatar || 'sev').toLowerCase().includes('sevf') ? 'sevf' : 'sev';
+      const heroForm = String(STATE.selectedHeroForm || STATE.heroForm || 'base').toLowerCase();
+      const sMul = Number(scaleMul) || Number(STATE.lastScaleMul) || 1.0;
+      const sc = DATA.spatialContractMod;
+      if (sc && typeof sc.resolveEntity25DSpatialBody === 'function') {
+        return sc.resolveEntity25DSpatialBody({
+          heroBase,
+          heroForm,
+          x: px,
+          y: py,
+          baseZ: 0,
+          scale: sMul,
+        });
+      }
+      const height = (heroBase === 'sevf' ? 88 : 92) * sMul;
+      const baseR = (heroBase === 'sevf' ? 14.5 : 15) * sMul;
+      return {
+        entityKind: heroBase,
+        scale: sMul,
+        groundAnchor: { x: px, y: py, z: 0 },
+        hurtVolume: {
+          x: px, y: py, baseZ: 0, zMin: 0, zMax: height, height,
+          radius: baseR,
+          innerRadius: baseR * HITBOX_FORGIVENESS_SCALE,
+          grazeRadius: baseR * 1.48,
+          combatReach: 22 * sMul,
+        },
+      };
+    }
+
+    function pointTestCombatShape(px, py, s, scaleFactor = 1.0, targetBody = null) {
       const sf = Math.max(0.1, scaleFactor);
+      // Universal 2.5D Vertical Z-Band Gate: tests [weaponBottomZ, weaponTopZ] ∩ [target.zMin, target.zMax]
+      if (typeof s.elevationZ === 'number') {
+        const thickZ = typeof s.strikeThicknessZ === 'number' ? s.strikeThicknessZ : 34;
+        const wMin = s.elevationZ - thickZ * 0.5;
+        const wMax = s.elevationZ + thickZ * 0.5;
+        const tZMin = targetBody?.hurtVolume?.zMin ?? 0;
+        const tZMax = targetBody?.hurtVolume?.zMax ?? 92;
+        if (wMin > tZMax || wMax < tZMin) return false;
+      }
+      if (s.type === 'swept_multi_capsule' && Array.isArray(s.segments)) {
+        const bodyR = targetBody?.hurtVolume ? (sf < 1.0 ? targetBody.hurtVolume.innerRadius : targetBody.hurtVolume.grazeRadius) : 0;
+        for (let i = 0; i < s.segments.length; i++) {
+          const seg = s.segments[i];
+          const ax = seg.x, ay = seg.y, bx = seg.x2 ?? seg.x, by = seg.y2 ?? seg.y;
+          const abx = bx - ax, aby = by - ay;
+          const abLen2 = abx * abx + aby * aby;
+          const t = abLen2 > 1e-4 ? Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / abLen2)) : 0;
+          const cx = ax + abx * t, cy = ay + aby * t;
+          const r = Math.max(2, (seg.radius || 12) + bodyR);
+          if (Math.hypot(px - cx, py - cy) <= r) return true;
+        }
+        return false;
+      }
       if (s.type === 'circle') {
         const r = Math.max(2, (s.r || 12) * sf);
         return Math.hypot(px - s.x, py - s.y) <= r;
@@ -1551,8 +1613,9 @@
         const lx = dx * c - dy * sn;
         const ly = dx * sn + dy * c;
         const len = Math.max(2, s.len || 10);
-        const hw = Math.max(2, (s.halfW || 12) * sf);
-        const padX = len * (1 - sf) * 0.15;
+        const padR = s.isPhysicalHitbox && targetBody?.hurtVolume ? (sf < 1.0 ? targetBody.hurtVolume.innerRadius : targetBody.hurtVolume.grazeRadius) : 0;
+        const hw = Math.max(2, (s.halfW || 12) * (s.isPhysicalHitbox ? 1.0 : sf) + padR);
+        const padX = s.isPhysicalHitbox ? -padR : len * (1 - sf) * 0.15;
         return lx >= padX && lx <= (len - padX) && Math.abs(ly) <= hw;
       }
       if (s.type === 'capsule') {
@@ -1561,8 +1624,25 @@
         const abLen2 = abx * abx + aby * aby;
         const t = abLen2 > 1e-4 ? Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / abLen2)) : 0;
         const cx = ax + abx * t, cy = ay + aby * t;
-        const r = Math.max(2, (s.r || 12) * sf);
+        const padR = s.isPhysicalHitbox && targetBody?.hurtVolume ? (sf < 1.0 ? targetBody.hurtVolume.innerRadius : targetBody.hurtVolume.grazeRadius) : 0;
+        const r = Math.max(2, (s.r || 12) * (s.isPhysicalHitbox ? 1.0 : sf) + padR);
         return Math.hypot(px - cx, py - cy) <= r;
+      }
+      if (s.type === 'sector') {
+        const cx = s.cx ?? s.x ?? 0;
+        const cy = s.cy ?? s.y ?? 0;
+        const dx = px - cx;
+        const dy = py - cy;
+        const dist = Math.hypot(dx, dy);
+        const rIn = Math.max(0, s.rInner || 0);
+        const rOut = Math.max(rIn + 2, s.rOuter || 80);
+        const midR = (rIn + rOut) * 0.5;
+        const halfBand = Math.max(2, (rOut - rIn) * 0.5 * sf);
+        if (dist < midR - halfBand || dist > midR + halfBand) return false;
+        const ang = Math.atan2(dy, dx);
+        const diff = Math.atan2(Math.sin(ang - (s.angCenter || 0)), Math.cos(ang - (s.angCenter || 0)));
+        const hs = Math.max(0.03, (s.halfSpan || 0.35) * sf);
+        return Math.abs(diff) <= hs;
       }
       if (s.type === 'ring_arc') {
         const rx = Math.max(4, s.rx || 40);
@@ -1591,26 +1671,63 @@
       return false;
     }
 
-    function evaluateCombatHitboxesAgainstPlayer(px, py) {
+    function evaluateCombatHitboxesAgainstPlayer(px, py, scaleMul = 1.0) {
+      STATE.lastScaleMul = scaleMul;
+      if (!DATA.spatialContractMod && !DATA.spatialContractLoading) {
+        ensureSpatialContractModLoaded();
+      }
+      const targetBody = getSandboxPlayer25DEntity(px, py, scaleMul);
+      const sc = DATA.spatialContractMod;
       let hitCount = 0;
       let grazeCount = 0;
       let isOhk = false;
       let tag = '';
       let statusFx = '';
+      let lastRejectionReason = null;
       for (const s of COMBAT_HITBOX_FRAME.shapes) {
-        if (s.active === false) continue;
-        if (pointTestCombatShape(px, py, s, HITBOX_FORGIVENESS_SCALE)) {
+        if (s.active === false || s.isWarningProjection === true) continue;
+        // Prefer shared universal 2.5D contract evaluator for physical/2.5D shapes so Sandbox == Production 1:1
+        if (sc && typeof sc.evaluateUniversal25DContact === 'function' && (s.isPhysicalHitbox || s.resolution || typeof s.elevationZ === 'number' || s.sweptHitboxes)) {
+          const uRes = sc.evaluateUniversal25DContact({
+            resolution: s.resolution || sc.ATTACK_RESOLUTION.SWEPT_MELEE,
+            activePhase: true,
+            damagePointReached: true,
+            shape: s,
+            sweptHitboxes: s.sweptHitboxes || (s.type === 'swept_multi_capsule' ? { segments: s.segments, elevationZ: s.elevationZ, strikeThicknessZ: s.strikeThicknessZ } : null),
+            target: targetBody,
+            weaponElevationZ: s.elevationZ,
+            weaponStrikeThicknessZ: s.strikeThicknessZ,
+          });
+          if (uRes.hit) {
+            hitCount++;
+            if (s.isOhk) isOhk = true;
+            if (!tag || s.isOhk) tag = s.tag || COMBAT_HITBOX_FRAME.atkId;
+            if (s.statusFx && (!statusFx || s.isOhk)) statusFx = s.statusFx;
+          } else if (uRes.grazed) {
+            grazeCount++;
+            if (!tag) tag = s.tag || COMBAT_HITBOX_FRAME.atkId;
+          } else if (uRes.rejectionReason) {
+            lastRejectionReason = uRes.rejectionReason;
+          }
+          continue;
+        }
+        if (pointTestCombatShape(px, py, s, HITBOX_FORGIVENESS_SCALE, targetBody)) {
           hitCount++;
           if (s.isOhk) isOhk = true;
           if (!tag || s.isOhk) tag = s.tag || COMBAT_HITBOX_FRAME.atkId;
           if (s.statusFx && (!statusFx || s.isOhk)) statusFx = s.statusFx;
-        } else if (pointTestCombatShape(px, py, s, 1.0)) {
+        } else if (pointTestCombatShape(px, py, s, 1.0, targetBody)) {
           grazeCount++;
           if (!tag) tag = s.tag || COMBAT_HITBOX_FRAME.atkId;
         }
       }
       const status = hitCount > 0 ? (isOhk ? 'OHK' : 'HIT') : (grazeCount > 0 ? 'GRAZE' : 'SAFE');
-      const res = { status, hitCount, grazeCount, isOhk, tag, statusFx, shapeCount: COMBAT_HITBOX_FRAME.shapes.length };
+      const res = {
+        status, hitCount, grazeCount, isOhk, tag, statusFx,
+        rejectionReason: status === 'SAFE' ? lastRejectionReason : null,
+        targetZBand: targetBody?.hurtVolume ? { zMin: targetBody.hurtVolume.zMin, zMax: targetBody.hurtVolume.zMax } : null,
+        shapeCount: COMBAT_HITBOX_FRAME.shapes.length,
+      };
       COMBAT_HITBOX_FRAME.lastResult = res;
       if (status === 'OHK' || status === 'HIT') {
         COMBAT_HITBOX_FRAME.flashUntilMs = performance.now() + 220;
@@ -1717,6 +1834,21 @@
         ctx.beginPath();
         ctx.arc(0, 0, r, Math.PI * 0.5, Math.PI * 1.5);
         ctx.arc(len, 0, r, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.closePath();
+        if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
+        ctx.stroke();
+      } else if (s.type === 'sector') {
+        const cx = s.cx ?? s.x ?? 0;
+        const cy = s.cy ?? s.y ?? 0;
+        const rIn = Math.max(0, s.rInner || 0);
+        const rOut = Math.max(rIn + 2, s.rOuter || 80);
+        const midR = (rIn + rOut) * 0.5;
+        const halfBand = Math.max(2, (rOut - rIn) * 0.5 * sf);
+        const aC = s.angCenter || 0;
+        const hs = Math.max(0.03, (s.halfSpan || 0.35) * sf);
+        ctx.beginPath();
+        ctx.arc(cx, cy, midR + halfBand, aC - hs, aC + hs, false);
+        ctx.arc(cx, cy, Math.max(1, midR - halfBand), aC + hs, aC - hs, true);
         ctx.closePath();
         if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
         ctx.stroke();
@@ -4453,10 +4585,11 @@
       };
     }
 
-    // Weapon-Driven Sword Hitbox & Blade-Edge Motion Trail:
-    // - ONLY active during actual downswing frames (windup & recovery = OFF!)
-    // - Collision box stretches strictly from live KATANA_HILT (guard) to live KATANA_TIP (tip) at the blade's exact angle & length
-    // - Subtle blade-edge motion trail connects previous frame's blade directly to the current blade so the eye follows the steel cutting through space
+    // Weapon-Driven Sword Hitbox & Lowered Waist-Plane Blade-Edge Motion Trail:
+    // - ONLY active during actual active cut frames (windup & recovery = OFF!)
+    // - For A01 (Iaijutsu Horizon Cut), lowers the rendered steel katana cut + swept motion trail + horizontal
+    //   blade hitbox together onto the unified waist/torso strike plane (`strikeY = gndY - 38 * scaleMul`) so the
+    //   gleaming blade visibly slices DIRECTLY through the hitbox & telegraph corridor with ZERO sky-to-ankle gap!
     function drawRoninLiveSpriteSwordHitbox(ctx, g, atkId, fi, anim, isActive, trailColor = '#38bdf8') {
       if (!isActive) return;
       const hiltX = g.katanaHiltX ?? g.bodyCenterX;
@@ -4467,75 +4600,155 @@
       const bDy = tipY - hiltY;
       const bladeLen = Math.hypot(bDx, bDy);
       if (bladeLen < 8) return;
-      const bladeAng = Math.atan2(bDy, bDx);
-      const bladeHalfW = 12 * g.scaleMul;
+      const gndY = g.groundOriginY ?? (hiltY + 40 * g.scaleMul);
+      const isLoweredIaijutsu = atkId === 'A01';
+
+      // Unified 2.5D Torso Strike Plane (visual rendered at waist/torso height `strikeY = gndY - 38 * g.scaleMul`,
+      // while physical swept blade collision is registered in true WORLD GROUND-PLANE XY + explicit `elevationZ`
+      // so it tests cleanly against Sev/SevF's 2.5D body hurt volume `[0..92px]` — NEVER screen-Y vs feet!)
+      const bladeElevationZ = (isLoweredIaijutsu ? 46 : Math.max(24, Math.min(82, (gndY - hiltY) * 0.45))) * g.scaleMul;
+      const strikeThicknessZ = 34 * g.scaleMul;
+      const strikeY = gndY - 38 * g.scaleMul;
+      const ghx = hiltX;
+      const ghy = isLoweredIaijutsu ? strikeY : (gndY - bladeElevationZ);
+      const gtx = tipX;
+      const gty = isLoweredIaijutsu ? (strikeY + (tipY - hiltY) * 0.10) : (gndY - bladeElevationZ + (tipY - hiltY) * 0.14);
+      const gDx = gtx - ghx;
+      const gDy = gty - ghy;
+      const gLen = Math.max(24 * g.scaleMul, Math.hypot(gDx, gDy));
+      const gAng = Math.atan2(gDy, gDx);
+      const bladeHalfW = (isLoweredIaijutsu ? 14 : 12) * g.scaleMul;
+
+      // Ground-plane world XY projection of the physical blade (pure world XY, decoupled from screen-Y elevation!)
+      const worldHiltX = hiltX;
+      const worldHiltY = gndY;
+      const worldTipX = tipX;
+      const worldTipY = gndY + (isLoweredIaijutsu ? (tipY - hiltY) * 0.10 : (tipY - hiltY) * 0.14);
+      const worldBladeAng = Math.atan2(worldTipY - worldHiltY, worldTipX - worldHiltX);
+      const worldBladeLen = Math.max(24 * g.scaleMul, Math.hypot(worldTipX - worldHiltX, worldTipY - worldHiltY));
 
       ctx.save();
-      // 1. Subtle tapered blade-edge motion trail from previous frame's real 3D katana to current 3D katana
+      // 1. Tapered swept blade-edge motion trail directly on the active torso cutting plane (Hilt -> Mid -> Tip)
       if (fi > 0) {
         const prevHilt = getBatch1FrameSocketScreen('ronin', atkId, fi - 1, 'KATANA_HILT', g);
         const prevTip = getBatch1FrameSocketScreen('ronin', atkId, fi - 1, 'KATANA_TIP', g);
         if (prevHilt && prevTip) {
-          const tipDelta = Math.hypot(tipX - prevTip.x, tipY - prevTip.y);
-          if (tipDelta > 10 * g.scaleMul && tipDelta < 260 * g.scaleMul) {
-            const grad = ctx.createLinearGradient(prevTip.x, prevTip.y, tipX, tipY);
-            grad.addColorStop(0.0, 'rgba(224, 242, 254, 0.04)');
-            grad.addColorStop(0.55, trailColor === '#ef4444' ? 'rgba(239, 68, 68, 0.24)' : 'rgba(56, 189, 248, 0.22)');
-            grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.42)');
+          const pHx = prevHilt.x;
+          const pHy = strikeY;
+          const pTx = prevTip.x;
+          const pTy = strikeY + (prevTip.y - prevHilt.y) * 0.10;
+          const tipDelta = Math.hypot(gtx - pTx, gty - pTy);
+          if (tipDelta > 8 * g.scaleMul && tipDelta < 280 * g.scaleMul) {
+            const grad = ctx.createLinearGradient(pTx, pTy, gtx, gty);
+            grad.addColorStop(0.0, 'rgba(224, 242, 254, 0.06)');
+            grad.addColorStop(0.55, trailColor === '#ef4444' ? 'rgba(239, 68, 68, 0.28)' : 'rgba(56, 189, 248, 0.28)');
+            grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.56)');
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.moveTo(prevHilt.x, prevHilt.y);
-            ctx.lineTo(prevTip.x, prevTip.y);
-            ctx.lineTo(tipX, tipY);
-            ctx.lineTo(hiltX, hiltY);
+            ctx.moveTo(pHx, pHy);
+            ctx.lineTo(pTx, pTy);
+            ctx.lineTo(gtx, gty);
+            ctx.lineTo(ghx, ghy);
             ctx.closePath();
             ctx.fill();
 
-            // Crisp razor-tip sweep line along the outer tip trajectory
-            ctx.strokeStyle = trailColor === '#ef4444' ? 'rgba(254, 202, 202, 0.78)' : 'rgba(224, 242, 254, 0.78)';
-            ctx.lineWidth = 2.2 * g.scaleMul;
+            ctx.strokeStyle = trailColor === '#ef4444' ? 'rgba(254, 202, 202, 0.85)' : 'rgba(224, 242, 254, 0.88)';
+            ctx.lineWidth = 2.4 * g.scaleMul;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(prevTip.x, prevTip.y);
-            ctx.lineTo(tipX, tipY);
+            ctx.moveTo(pTx, pTy);
+            ctx.lineTo(gtx, gty);
             ctx.stroke();
           }
         }
       }
 
-      // 2. Ground-Plane Projected Blade Collision Corridor (Diablo X/Z contract — hitbox stays grounded on arena floor!)
-      const gndY = g.groundOriginY ?? (hiltY + 40 * g.scaleMul);
-      const ghx = hiltX;
-      const ghy = gndY - Math.max(0, g.groundOriginY - hiltY) * 0.18;
-      const gtx = tipX;
-      const gty = gndY + (tipY - hiltY) * 0.42;
-      const gDx = gtx - ghx;
-      const gDy = gty - ghy;
-      const gLen = Math.max(24 * g.scaleMul, Math.hypot(gDx, gDy));
-      const gAng = Math.atan2(gDy, gDx);
-
-      // Vertical shadow tether from blade tip down to floor slice boundary
-      ctx.strokeStyle = 'rgba(248, 113, 113, 0.35)';
+      // 1b. Ground-plane shadow footprint under the active blade (shows exact floor projection vs elevated torso cut)
+      ctx.save();
+      ctx.translate(worldHiltX, worldHiltY);
+      ctx.rotate(worldBladeAng);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.42)';
       ctx.lineWidth = 1.2 * g.scaleMul;
-      ctx.setLineDash([3 * g.scaleMul, 3 * g.scaleMul]);
-      ctx.beginPath();
-      ctx.moveTo(tipX, tipY);
-      ctx.lineTo(gtx, gty);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.setLineDash([4 * g.scaleMul, 3 * g.scaleMul]);
+      ctx.fillRect(0, -bladeHalfW * 0.85, worldBladeLen, bladeHalfW * 1.7);
+      ctx.strokeRect(0, -bladeHalfW * 0.85, worldBladeLen, bladeHalfW * 1.7);
+      ctx.restore();
 
+      // 2. Active Swept Blade Hitbox tightly wrapping the torso-level blade
+      ctx.save();
       ctx.translate(ghx, ghy);
       ctx.rotate(gAng);
       ctx.fillStyle = 'rgba(239, 68, 68, 0.24)';
       ctx.fillRect(0, -bladeHalfW, gLen, bladeHalfW * 2);
       ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 2.4 * g.scaleMul;
+      ctx.lineWidth = 2.2 * g.scaleMul;
       ctx.strokeRect(0, -bladeHalfW, gLen, bladeHalfW * 2);
       ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
-      ctx.lineWidth = 1.2 * g.scaleMul;
+      ctx.lineWidth = 1.1 * g.scaleMul;
       ctx.strokeRect(1.5 * g.scaleMul, -(bladeHalfW - 2 * g.scaleMul), Math.max(4, gLen - 3 * g.scaleMul), Math.max(4, (bladeHalfW - 2 * g.scaleMul) * 2));
+
+      // 3. Lowered Gleaming Steel Katana Blade rendered DIRECTLY inside the active hitbox so blade == threat!
+      if (isLoweredIaijutsu) {
+        const bladeGrad = ctx.createLinearGradient(0, 0, gLen, 0);
+        bladeGrad.addColorStop(0.0, '#94a3b8');
+        bladeGrad.addColorStop(0.25, '#e2e8f0');
+        bladeGrad.addColorStop(0.82, '#ffffff');
+        bladeGrad.addColorStop(1.0, '#38bdf8');
+        ctx.fillStyle = bladeGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -3.2 * g.scaleMul);
+        ctx.lineTo(gLen - 12 * g.scaleMul, -2.4 * g.scaleMul);
+        ctx.lineTo(gLen, 0);
+        ctx.lineTo(gLen - 14 * g.scaleMul, 2.2 * g.scaleMul);
+        ctx.lineTo(0, 3.0 * g.scaleMul);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tsuba (handguard) marker at exact hilt arrival
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-3 * g.scaleMul, -8 * g.scaleMul, 4.5 * g.scaleMul, 16 * g.scaleMul);
+        // Razor edge glint along tip
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6 * g.scaleMul;
+        ctx.beginPath();
+        ctx.moveTo(6 * g.scaleMul, -1.6 * g.scaleMul);
+        ctx.lineTo(gLen, 0);
+        ctx.stroke();
+      }
       ctx.restore();
-      registerCombatHitbox({ kind: 'obb', x: ghx, y: ghy, ang: gAng, len: gLen, halfW: bladeHalfW, active: true, tag: atkId });
+      ctx.restore();
+
+      // Register TRUE 2.5D physical swept blade volume (ground-plane XY + torso elevationZ) via shared contract!
+      const prevHiltW = fi > 0 ? getBatch1FrameSocketScreen('ronin', atkId, fi - 1, 'KATANA_HILT', g) : null;
+      const prevTipW = fi > 0 ? getBatch1FrameSocketScreen('ronin', atkId, fi - 1, 'KATANA_TIP', g) : null;
+      const bladeSegs = [
+        { station: 'LIVE_BLADE', x: worldHiltX, y: worldHiltY, x2: worldTipX, y2: worldTipY, radius: bladeHalfW },
+      ];
+      if (prevHiltW && prevTipW) {
+        const pMidX = (prevHiltW.x + prevTipW.x) * 0.5;
+        const cMidX = (worldHiltX + worldTipX) * 0.5;
+        bladeSegs.push(
+          { station: 'TIP_SWEEP', x: prevTipW.x, y: worldTipY, x2: worldTipX, y2: worldTipY, radius: bladeHalfW },
+          { station: 'MID_BLADE_SWEEP', x: pMidX, y: worldHiltY, x2: cMidX, y2: worldHiltY, radius: bladeHalfW },
+        );
+      }
+      registerCombatHitbox({
+        kind: 'swept_multi_capsule',
+        type: 'swept_multi_capsule',
+        x: worldHiltX,
+        y: worldHiltY,
+        segments: bladeSegs,
+        sweptHitboxes: { segments: bladeSegs, elevationZ: bladeElevationZ, strikeThicknessZ },
+        elevationZ: bladeElevationZ,
+        strikeThicknessZ,
+        resolution: 'SWEPT_MELEE',
+        targetSocket: 'TORSO',
+        contactSource: 'KATANA_BLADE',
+        isPhysicalHitbox: true,
+        active: true,
+        tag: atkId,
+      });
     }
 
     // Renders a full-boss-sprite-height Razor Wind-Shear Cut that is 4× THICKER visually across its crescent wave body,
@@ -5611,7 +5824,7 @@
       ctx.globalAlpha = 0.48;
       ctx.lineWidth = 1.6 * scaleMul;
       ctx.beginPath();
-      ctx.ellipse(x, y, 22 * scaleMul, 8.5 * scaleMul, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y, 25 * scaleMul, 10 * scaleMul, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.globalAlpha = 1;
 
@@ -5620,10 +5833,10 @@
         const poseSet = hero.pose_directions?.[poseKey] || hero.directions;
         const packed = poseSet?.[dir] || poseSet?.S || hero.directions?.S;
         if (packed) {
-          const targetH = Math.round(112 * scaleMul);
+          const targetH = Math.round(140 * scaleMul); // +25% player visual silhouette scale (forgiving inner hurtbox preserved!)
           const rows = packed.rows || 74;
           const cols = packed.cols || 128;
-          const cellH = Math.max(1.15, targetH / rows);
+          const cellH = Math.max(1.25, targetH / rows);
           const cellW = cellH * 0.62;
           const tile = bakeGlyphTile10Part(packed, cellW, cellH, {
             bossId: hero.id,
@@ -5642,14 +5855,25 @@
             const drawY = Math.round(y - (feetRow / rows) * drawH);
 
             if (STATE.effectsEnabled && hero.fx_profile && DATA.modularFxRenderer) {
-              const geom = buildCustomForgeFxGeom(hero, dir, drawX, drawY, drawW, drawH, x, y, drawH * 0.85, scaleMul * 0.42);
+              const geom = buildCustomForgeFxGeom(hero, dir, drawX, drawY, drawW, drawH, x, y, drawH * 0.85, scaleMul * 0.50);
               DATA.modularFxRenderer(ctx, hero.fx_profile, geom, 'REAR', performance.now() / 1000, { glowOn: STATE.glowMode === 'ON' });
             }
             ctx.drawImage(tile.canvas, drawX, drawY, drawW, drawH);
             if (STATE.effectsEnabled && hero.fx_profile && DATA.modularFxRenderer) {
-              const geom = buildCustomForgeFxGeom(hero, dir, drawX, drawY, drawW, drawH, x, y, drawH * 0.85, scaleMul * 0.42);
+              const geom = buildCustomForgeFxGeom(hero, dir, drawX, drawY, drawW, drawH, x, y, drawH * 0.85, scaleMul * 0.50);
               DATA.modularFxRenderer(ctx, hero.fx_profile, geom, 'FRONT', performance.now() / 1000, { glowOn: STATE.glowMode === 'ON' });
             }
+
+            // Bullet-Hell Central Hurtbox Core Indicator (small forgiving core inside enlarged hero silhouette)
+            ctx.save();
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.90)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.92)';
+            ctx.lineWidth = 1.4 * scaleMul;
+            ctx.beginPath();
+            ctx.arc(x, y - 34 * scaleMul, 4.2 * scaleMul, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
 
             const topY = drawY - 4 * scaleMul;
             ctx.font = `800 ${Math.round(9.5 * scaleMul)}px "JetBrains Mono", monospace`;
@@ -5662,13 +5886,13 @@
         ctx.font = `700 ${Math.round(13 * scaleMul)}px "JetBrains Mono", monospace`;
         ctx.fillStyle = '#34d399';
         ctx.textAlign = 'center';
-        ctx.fillText(heroName, x, y - 24 * scaleMul);
+        ctx.fillText(heroName, x, y - 28 * scaleMul);
       }
 
       ctx.font = `700 ${Math.round(9 * scaleMul)}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.fillStyle = statusInfo?.color || '#10b981';
-      ctx.fillText(statusInfo?.label || `${heroName.toUpperCase()} (${dir})`, x, y + 13 * scaleMul);
+      ctx.fillText(statusInfo?.label || `${heroName.toUpperCase()} (${dir})`, x, y + 14 * scaleMul);
       ctx.restore();
     }
 
@@ -6849,6 +7073,11 @@
         recordFrameTime(performance.now() - t0);
         return;
       }
+      if (STATE.renderMode === 'HONEYBEAR_A01_BEFORE_AFTER') {
+        renderHoneyBearA01BeforeAfterMode(ctx, W, H);
+        recordFrameTime(performance.now() - t0);
+        return;
+      }
 
       const drawOrder = [];
       const fi = STATE.selectedFrame;
@@ -6881,7 +7110,10 @@
       const showBodyPass = !isParityMode || parityLayerView !== 'COLLISION_ONLY';
       const showActiveFxPass = fxOn && (!isParityMode || parityLayerView === 'FINAL_COMPOSITE');
 
-      if (isStage2) ensureStage2CombatModLoaded();
+      if (isStage2) {
+        ensureStage2CombatModLoaded();
+        ensureSpatialContractModLoaded();
+      }
       if (isParityMode) ensureSpatialContractModLoaded();
 
       // LAYER 1: arena/background (theme-matched dark HUD plane for every boss)
@@ -7491,8 +7723,9 @@
       // at commitFrame so players visually dodge out of the committed attack with 1:1 hitbox parity!
       const liveTargetX = STATE.playerMovedInArena ? playerX : basePlayerX;
       const liveTargetY = STATE.playerMovedInArena ? playerY : basePlayerY;
-      const aimCommitFrame = atkId === 'A07' ? 6 : 4;
-      const aimActiveStart = atkId === 'A07' ? 10 : 6;
+      const isHoneyBearA01 = isStage2 && stage2Id === 'honeybear' && atkId === 'A01';
+      const aimCommitFrame = atkId === 'A07' ? 6 : (isHoneyBearA01 ? 3 : 4);
+      const aimActiveStart = atkId === 'A07' ? 10 : (isHoneyBearA01 ? 4 : 6);
       const aimRecoveryStart = 13;
       const lockSig = `${STATE.selectedBossId}|${atkId}`;
       if (!STATE.aimLockEnabled || fi < aimCommitFrame || !STATE.lockedAttackTarget || STATE.lockedAttackTarget.sig !== lockSig) {
@@ -7674,6 +7907,20 @@
           bossAnchorX = vMove.x;
           bossAnchorY = vMove.y;
         }
+      } else if (isStage2 && stage2Id === 'honeybear' && atkId === 'A01' && STATE.renderMode !== 'BODY_ONLY') {
+        // Honey Bear A01 Ursa Fury Swipes: 3 distinct forward lunge steps synced to Beat 1 (F04-F06), Beat 2 (F07-F09), Beat 3 (F10-F12), planted settle on Recovery (F13-F15)
+        const baseBossGroundY = baseBossY + expectedGroundOffsetY;
+        const dxToP = targetX - baseBossX;
+        const dyToP = targetY - baseBossGroundY;
+        const distToP = Math.max(1, Math.hypot(dxToP, dyToP));
+        const lux = dxToP / distToP;
+        const luy = dyToP / distToP;
+        const LUNGE_FALLBACK_16 = [0, 0, 0, 0, 14, 30, 38, 52, 68, 76, 90, 106, 114, 114, 106, 100];
+        const dispFwd = DATA.spatialContractMod?.getHoneyBearA01LungeDisplacement
+          ? DATA.spatialContractMod.getHoneyBearA01LungeDisplacement(fi, scaleMul)
+          : (LUNGE_FALLBACK_16[Math.max(0, Math.min(15, fi))] || 0) * scaleMul;
+        bossAnchorX = Math.round(baseBossX + lux * dispFwd);
+        bossAnchorY = Math.round(baseBossY + luy * dispFwd);
       } else if (isStage2 && stage2Id === 'honeybear' && atkId === 'A03') {
         // Honey Bear A03 Honeypot Slowswipe: Dip hammer into pot (F00-F04) -> physical forward dash surge (F05-F07) -> heavy rising uppercut (F08-F12) -> recovery (F13-F15)!
         const dxToP = basePlayerX - baseBossX;
@@ -8169,6 +8416,8 @@
           prev2SockA_X: prev2Tip?.x, prev2SockA_Y: prev2Tip?.y,
           prevSockB_X: prevCastL?.x, prevSockB_Y: prevCastL?.y,
           bodyCenterX, bodyCoreY, groundOriginX, groundOriginY, baseBossX, baseBossY,
+          baseGroundOriginX: baseBossX, baseGroundOriginY: Math.round(baseBossY + expectedGroundOffsetY),
+          playerGroundX: targetX, playerGroundY: targetY,
           playerX: targetX, playerY: targetY, walkPlayerX: playerX, walkPlayerY: playerY,
           bossVisibleH, playerSpriteRefH, scaleMul, canvasW: W, canvasH: H,
           drawProjSprite: drawStage2ProjSprite,
@@ -9042,8 +9291,8 @@
       updateAndDrawPlayerCombatProjectiles(ctx, bossAnchorX, bossAnchorY, bossVisibleH, scaleMul);
       drawMobDamageSparks(ctx, scaleMul);
 
-      // UNIFIED 1:1 HITBOX DAMAGE CHECK & OPTIONAL 1:1 OVERLAY (85% bullet-hell inner hurtbox)
-      const combatHitRes = evaluateCombatHitboxesAgainstPlayer(playerX, playerY);
+      // UNIFIED 1:1 HITBOX DAMAGE CHECK & OPTIONAL 1:1 OVERLAY (85% bullet-hell inner hurtbox + universal 2.5D body volume)
+      const combatHitRes = evaluateCombatHitboxesAgainstPlayer(playerX, playerY, scaleMul);
       lastLiveTelemetry.combatHitCheck = combatHitRes;
       drawPlayerCombatHitFeedback(ctx, playerX, playerY, scaleMul, combatHitRes);
       if (STATE.showHitbox1to1) {
@@ -9084,6 +9333,24 @@
         });
       }
 
+      if (window.__KIZUNA_CALIBRATION_OVERLAY__ && typeof window.__KIZUNA_CALIBRATION_OVERLAY__.drawOnCanvas === 'function') {
+        window.__KIZUNA_CALIBRATION_OVERLAY__.drawOnCanvas(ctx, {
+          bossId: isLina ? 'lina_reverse' : (isBatch1 ? batch1Id : (isMoon ? 'moonhowl' : STATE.selectedBossId)),
+          atkId,
+          fi,
+          originX: baseBossX,
+          originY: Math.round(baseBossY + expectedGroundOffsetY),
+          groundOriginX,
+          groundOriginY,
+          playerX,
+          playerY,
+          playerGender: STATE.playerGender,
+          playerForm: STATE.playerForm,
+          scaleMul,
+          combatHitRes
+        });
+      }
+
       lastLiveTelemetry.drawOrderExecuted = drawOrder;
       recordFrameTime(performance.now() - t0);
       syncInspectorIfDirty();
@@ -9093,7 +9360,7 @@
       const sc = DATA.spatialContractMod;
       const { bossId, atkId, fi, parityLayerView, originX, originY, groundOriginX, groundOriginY, staffTipX, staffTipY, staffCrystalX, staffCrystalY, targetX, targetY, playerX, playerY, scaleMul, combatHitRes } = info;
       const aimAngle = Math.atan2(targetY - originY, targetX - originX);
-      const spec = DATA.bossCatalogMod?.CANONICAL_BOSS_ATTACK_SPECS?.[bossId]?.[atkId] || getBossAttackRangeSpec(bossId, atkId);
+      const spec = DATA.bossCatalogMod?.getCanonicalBossAttackSpec?.(bossId, atkId) || DATA.bossCatalogMod?.CANONICAL_BOSS_ATTACK_SPECS?.[bossId]?.[atkId] || getBossAttackRangeSpec(bossId, atkId);
 
       ctx.save();
       // Ground Anchor crosshairs
@@ -9184,6 +9451,31 @@
             ctx.lineWidth = 1.2 * scaleMul;
             ctx.strokeRect(staffCrystalX - 4 * scaleMul, staffCrystalY - 4 * scaleMul, 8 * scaleMul, 8 * scaleMul);
           }
+        }
+
+        // Ground projection & downward sweep arc bridge (Honey Bear A01 & physical melee)
+        if ((parityLayerView === 'GROUND_PROJECTION' || parityLayerView === 'FINAL_COMPOSITE') && env.honeybearA01) {
+          const hb = env.honeybearA01;
+          const gp = hb.groundProjection;
+          const sh = hb.shadowEllipse;
+          const sw = hb.sweepArc;
+          ctx.fillStyle = `rgba(12, 8, 4, ${Math.min(0.65, sh.alpha + 0.1).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(sh.x, sh.y + 2 * scaleMul, sh.rx, sh.ry, aimAngle, 0, Math.PI * 2);
+          ctx.fill();
+          if (env.isActive) {
+            ctx.strokeStyle = hb.strikerType === 'BEAR_CLAW_L' ? 'rgba(255, 255, 255, 0.88)' : 'rgba(250, 204, 21, 0.88)';
+            ctx.lineWidth = 3.2 * scaleMul;
+            ctx.beginPath();
+            ctx.moveTo(sw.startX, sw.startY);
+            ctx.quadraticCurveTo(sw.ctrlX, sw.ctrlY, gp.x, gp.y);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.6 * scaleMul;
+          ctx.beginPath();
+          ctx.ellipse(gp.x, gp.y, 18 * scaleMul, 10 * scaleMul, aimAngle, 0, Math.PI * 2);
+          ctx.stroke();
         }
 
         // Authoritative 100% telegraph outlines
@@ -11243,6 +11535,347 @@
             playerX: px + colW * 0.5, playerY: py + ph * 0.55, scaleMul: 0.55
           });
         }
+      });
+    }
+
+    let _a01RejectedSnapFetching = false;
+    function ensureA01RejectedSnapshotsLoaded() {
+      if (DATA.a01RejectedSnapshots || _a01RejectedSnapFetching) return;
+      _a01RejectedSnapFetching = true;
+      fetch('/models/export/a01_rejected_before_snapshots.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (j) {
+            DATA.a01RejectedSnapshots = j;
+            if (typeof renderUnifiedCanvas === 'function') renderUnifiedCanvas();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function drawCompareSector(ctx, sec, fillStyle, strokeStyle, lw, dashed, scaleMul) {
+      if (!sec || sec.rOuter <= sec.rInner) return;
+      const a0 = sec.angCenter - sec.halfSpan;
+      const a1 = sec.angCenter + sec.halfSpan;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sec.cx, sec.cy, sec.rOuter, a0, a1, false);
+      ctx.arc(sec.cx, sec.cy, sec.rInner, a1, a0, true);
+      ctx.closePath();
+      if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+      if (strokeStyle && lw > 0) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lw;
+        if (dashed) ctx.setLineDash([6 * scaleMul, 4 * scaleMul]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    function renderHoneyBearA01BeforeAfterMode(ctx, W, H) {
+      ensureStage2CombatModLoaded();
+      ensureSpatialContractModLoaded();
+      ensureA01RejectedSnapshotsLoaded();
+      const targetBoss = STATE.selectedBossId === 'wobble' ? 'wobble' : 'honeybear';
+      const isWobble = targetBoss === 'wobble';
+      if (typeof ensureBossAssetsLoaded === 'function') {
+        ensureBossAssetsLoaded(targetBoss, 'E');
+      }
+      ctx.fillStyle = '#04070d';
+      ctx.fillRect(0, 0, W, H);
+
+      const fi = STATE.selectedFrame;
+      const layerView = STATE.parityLayerView || 'FINAL_COMPOSITE';
+      const pad = 12;
+      const topBarOffset = 44;
+      const paneW = Math.floor((W - pad * 3) * 0.5);
+      const paneH = H - topBarOffset - pad;
+      const scaleMul = Math.min(0.84, Math.max(0.60, paneW / 560));
+
+      const sc = DATA.spatialContractMod;
+      const entry = DATA.stage2?.[targetBoss] || null;
+      const dirPkg = entry?.dirCycles?.E || entry?.cal || null;
+      const cycle = dirPkg?.attack_body_cycles?.A01 || entry?.cal?.attack_body_cycles?.A01 || null;
+      const frame = Array.isArray(cycle) ? cycle[fi] : (cycle?.frames?.[fi] || null);
+      const bodyPacked = frame?.ascii?.body || frame?.body || null;
+      const vcl = dirPkg?.visual_centerline || entry?.cal?.visual_centerline || entry?.neutral?.visual_centerline || {};
+      const spineNormX = vcl?.norm_x ?? 0.5;
+      const feetNormY = vcl?.norm_feet_y ?? (isWobble ? 0.685 : 0.6597);
+      const revisedTile = bodyPacked ? bakeGlyphTile10Part(bodyPacked, 2.6 * scaleMul, 4.05 * scaleMul, {
+        bossId: targetBoss, attackId: 'A01', frame: fi, dir: 'E'
+      }) : null;
+
+      // Authentic archived pre-rebake sky-swing frame for the REJECTED pane!
+      const rejRoot = DATA.a01RejectedSnapshots?.bosses?.[targetBoss] || null;
+      const rejFrame = rejRoot?.frames?.[fi] || null;
+      let rejectedTile = revisedTile;
+      if (rejFrame?.rle && Array.isArray(rejRoot?.palette)) {
+        const rejPacked = {
+          cols: rejRoot.cols,
+          rows: rejRoot.rows,
+          p: rejRoot.palette,
+          rle: rejFrame.rle,
+        };
+        rejectedTile = bakeGlyphTile10Part(rejPacked, 2.6 * scaleMul, 4.05 * scaleMul, {
+          bossId: `${targetBoss}_rejected_archive`, attackId: 'A01', frame: fi, dir: 'E'
+        }) || revisedTile;
+      }
+
+      const drawW = revisedTile ? revisedTile.w : Math.round(603 * scaleMul);
+      const drawH = revisedTile ? revisedTile.h : Math.round(583 * scaleMul);
+      const refW = (bodyPacked?.cols || 232) * 4;
+      const refH = (bodyPacked?.rows || 144) * 6;
+      const fSocks = frame?.sockets || entry?.neutral?.neutral_sockets || {};
+      const rSocks = rejFrame?.sockets || fSocks;
+
+      const panes = isWobble
+        ? [
+            { key: 'REJECTED', x: pad, title: 'WOBBLE A01 REJECTED — SKY-HIGH MALLET · STATIC BOX · DOTTED DROP-LINE', border: '#ef4444', accent: '#f87171' },
+            { key: 'REVISED',  x: pad * 2 + paneW, title: 'WOBBLE A01 REVISED — WAIST-LEVEL SWEEP · CURVED SECTOR · CLEAN RECOVERY', border: '#38bdf8', accent: '#7dd3fc' }
+          ]
+        : [
+            { key: 'REJECTED', x: pad, title: 'HONEY BEAR A01 REJECTED — SKY-HIGH MACE · STATIC RECT · PROJECTION RIBBON', border: '#ef4444', accent: '#f87171' },
+            { key: 'REVISED',  x: pad * 2 + paneW, title: 'HONEY BEAR A01 REVISED — WAIST-LEVEL 3-SWEEP · 3 CRESCENT ARCS · CLEAN', border: '#10b981', accent: '#34d399' }
+          ];
+
+      panes.forEach((pane) => {
+        const px = pane.x;
+        const py = topBarOffset;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(px, py, paneW, paneH);
+        ctx.clip();
+
+        ctx.fillStyle = '#060a14';
+        ctx.fillRect(px, py, paneW, paneH);
+        ctx.strokeStyle = isWobble ? 'rgba(30, 58, 95, 0.34)' : 'rgba(120, 53, 15, 0.28)';
+        ctx.lineWidth = 1;
+        for (let gx = px + 24; gx < px + paneW; gx += 36) {
+          ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx, py + paneH); ctx.stroke();
+        }
+        for (let gy = py + 28; gy < py + paneH; gy += 32) {
+          ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + paneW, gy); ctx.stroke();
+        }
+
+        const baseGroundX = Math.round(px + paneW * 0.25);
+        const baseGroundY = Math.round(py + paneH * 0.66);
+        const sevRelX = Math.round(230 * scaleMul + (STATE.playerOffsetX || 0) * 0.65);
+        const sevRelY = Math.round((STATE.playerOffsetY || 0) * 0.65);
+        const sevX = Math.max(px + 28, Math.min(px + paneW - 28, baseGroundX + sevRelX));
+        const sevY = Math.max(py + 64, Math.min(py + paneH - 44, baseGroundY + sevRelY));
+
+        const isRevised = pane.key === 'REVISED';
+        const env = sc?.buildAuthoritativeAttackEnvelope
+          ? sc.buildAuthoritativeAttackEnvelope({
+              bossId: targetBoss,
+              attackId: 'A01',
+              originX: baseGroundX,
+              originY: baseGroundY,
+              aimAngle: 0,
+              frameIdx: fi,
+              totalFrames: 16,
+              scale: scaleMul,
+            })
+          : null;
+        const wb = env?.wobbleA01 || null;
+        const hb = env?.honeybearA01 || null;
+        const dispFwd = isRevised
+          ? (isWobble ? (wb?.bossRoot?.dispFwd || 0) : (hb?.bossRoot?.dispFwd || 0))
+          : 0;
+        const bossGroundX = Math.round(baseGroundX + dispFwd);
+        const bossGroundY = baseGroundY;
+        const drawX = Math.round(bossGroundX - drawW * spineNormX);
+        const drawY = Math.round(bossGroundY - drawH * feetNormY);
+
+        const activeSocks = isRevised ? fSocks : rSocks;
+        const toArenaPt = (sockName, fbX, fbY) => {
+          const sp = activeSocks?.[sockName]?.pixel;
+          if (!sp) return { x: fbX, y: fbY };
+          return { x: drawX + (sp[0] / refW) * drawW, y: drawY + (sp[1] / refH) * drawH };
+        };
+        const weapTip = toArenaPt('WEAPON_TIP_R', bossGroundX + 120 * scaleMul, bossGroundY - 90 * scaleMul);
+
+        const showBody = layerView !== 'COLLISION_ONLY' && layerView !== 'TELEGRAPH_ONLY';
+        const showTelegraph = layerView === 'TELEGRAPH_ONLY' || layerView === 'FINAL_COMPOSITE';
+        const showCollision = layerView === 'COLLISION_ONLY' || layerView === 'FINAL_COMPOSITE';
+        const activeTile = isRevised ? revisedTile : rejectedTile;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(bossGroundX, bossGroundY, 44 * scaleMul, 16 * scaleMul, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        let sevHit = false;
+        let phaseTag = isWobble
+          ? (fi <= 5 ? 'WINDUP' : (fi <= 9 ? 'ACTIVE' : 'RECOVERY'))
+          : (fi <= 3 ? 'WINDUP' : (fi <= 12 ? 'ACTIVE' : 'RECOVERY'));
+        let teleCount = 0;
+        let activeCount = 0;
+
+        if (!isRevised) {
+          // REJECTED (BEFORE): Archived sky-swing pose + static floor rectangle + dotted drop-line!
+          const badLen = (isWobble ? 204 : 235) * scaleMul;
+          const badHw = (isWobble ? 54 : 50) * scaleMul;
+          teleCount = 1;
+          if (showTelegraph && fi >= 1) {
+            ctx.save();
+            ctx.translate(baseGroundX + (isWobble ? 24 : 32) * scaleMul, baseGroundY);
+            ctx.fillStyle = isWobble ? 'rgba(56, 189, 248, 0.22)' : 'rgba(245, 158, 11, 0.24)';
+            ctx.strokeStyle = isWobble ? '#7dd3fc' : '#fde047';
+            ctx.lineWidth = 2.0 * scaleMul;
+            ctx.fillRect(0, -badHw, badLen, badHw * 2);
+            ctx.strokeRect(0, -badHw, badLen, badHw * 2);
+            ctx.restore();
+          }
+          if (showBody && activeTile) ctx.drawImage(activeTile.canvas, drawX, drawY);
+          const isOldActive = isWobble ? (fi >= 7 && fi <= 11) : (fi >= 4 && fi <= 12);
+          if (isOldActive) {
+            activeCount = 1;
+            const projX = Math.min(baseGroundX + badLen, Math.max(baseGroundX + 60 * scaleMul, weapTip.x));
+            const projY = baseGroundY - 6 * scaleMul;
+            if (showCollision) {
+              ctx.strokeStyle = isWobble ? 'rgba(56, 189, 248, 0.72)' : 'rgba(250, 204, 21, 0.72)';
+              ctx.lineWidth = 1.6 * scaleMul;
+              ctx.setLineDash([4 * scaleMul, 3 * scaleMul]);
+              ctx.beginPath();
+              ctx.moveTo(weapTip.x, weapTip.y);
+              ctx.lineTo(projX, projY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = isWobble ? 'rgba(56, 189, 248, 0.24)' : 'rgba(250, 204, 21, 0.24)';
+              ctx.strokeStyle = isWobble ? '#38bdf8' : '#facc15';
+              ctx.beginPath();
+              ctx.ellipse(projX, projY, 34 * scaleMul, 19 * scaleMul, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+            if (Math.hypot((sevX - projX) / (34 * scaleMul), (sevY - projY) / (19 * scaleMul)) <= 1.0) sevHit = true;
+          }
+        } else if (isWobble && env && wb) {
+          // REVISED WOBBLE A01: Waist-level rebaked mallet sweep + curved sector + moving active slice (ZERO box, ZERO drop-line!)
+          phaseTag = wb.phase;
+          teleCount = env.telegraphShapes.length;
+          activeCount = env.collisionShapes.length;
+          if (showTelegraph && wb.phase !== 'RECOVERY') {
+            drawCompareSector(
+              ctx,
+              wb.sweptSector,
+              wb.phase === 'WINDUP' ? 'rgba(56, 189, 248, 0.14)' : 'rgba(56, 189, 248, 0.10)',
+              wb.phase === 'WINDUP' ? '#7dd3fc' : 'rgba(125, 211, 252, 0.72)',
+              1.8 * scaleMul,
+              wb.phase === 'WINDUP' && fi < 4,
+              scaleMul
+            );
+          }
+          if (wb.phase === 'ACTIVE' && wb.activeSlice) {
+            const sh = wb.shadowEllipse;
+            ctx.fillStyle = `rgba(10, 18, 32, ${sh.alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.ellipse(sh.x, sh.y + 3 * scaleMul, sh.rx, sh.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if (showCollision) {
+              drawCompareSector(ctx, wb.activeSlice, 'rgba(56, 189, 248, 0.36)', '#fef08a', 2.4 * scaleMul, false, scaleMul);
+            }
+            if (sc?.isPointInsideSpatialShape?.(sevX, sevY, wb.activeSlice)) sevHit = true;
+          }
+          if (showBody && activeTile) ctx.drawImage(activeTile.canvas, drawX, drawY);
+        } else if (!isWobble && env && hb) {
+          // REVISED HONEY BEAR A01: Waist-level rebaked 3-sweep + 3 advancing crescent sectors + moving slice (ZERO rect, ZERO sky-ribbon!)
+          phaseTag = hb.phase;
+          teleCount = env.telegraphShapes.length;
+          activeCount = env.collisionShapes.length;
+          if (showTelegraph && hb.phase !== 'RECOVERY') {
+            for (const bs of hb.beatSectors) {
+              const isClaw = bs.striker === 'BEAR_CLAW_L';
+              if (bs.state === 'COMPLETED') {
+                drawCompareSector(ctx, bs, 'rgba(120, 53, 15, 0.10)', 'rgba(180, 83, 9, 0.22)', 1.0 * scaleMul, false, scaleMul);
+              } else if (bs.state === 'UPCOMING') {
+                drawCompareSector(
+                  ctx,
+                  bs,
+                  isClaw ? 'rgba(254, 240, 138, 0.08)' : 'rgba(245, 158, 11, 0.09)',
+                  isClaw ? 'rgba(254, 240, 138, 0.56)' : 'rgba(251, 191, 36, 0.58)',
+                  1.5 * scaleMul,
+                  true,
+                  scaleMul
+                );
+              } else {
+                drawCompareSector(
+                  ctx,
+                  bs,
+                  isClaw ? 'rgba(254, 240, 138, 0.12)' : 'rgba(245, 158, 11, 0.14)',
+                  isClaw ? 'rgba(255, 255, 255, 0.72)' : 'rgba(251, 191, 36, 0.78)',
+                  1.8 * scaleMul,
+                  false,
+                  scaleMul
+                );
+              }
+            }
+          }
+          if (hb.phase === 'ACTIVE' && hb.activeSlice) {
+            const sh = hb.shadowEllipse;
+            const isClaw = hb.strikerType === 'BEAR_CLAW_L';
+            ctx.fillStyle = `rgba(12, 8, 4, ${sh.alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.ellipse(sh.x, sh.y + 3 * scaleMul, sh.rx, sh.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if (showCollision) {
+              drawCompareSector(
+                ctx,
+                hb.activeSlice,
+                isClaw ? 'rgba(254, 240, 138, 0.30)' : 'rgba(245, 158, 11, 0.36)',
+                isClaw ? '#ffffff' : '#fde047',
+                2.4 * scaleMul,
+                false,
+                scaleMul
+              );
+            }
+            if (sc?.isPointInsideSpatialShape?.(sevX, sevY, hb.activeSlice)) sevHit = true;
+          }
+          if (showBody && activeTile) ctx.drawImage(activeTile.canvas, drawX, drawY);
+        }
+
+        // Draw active hero (Sev or SevF) at identical world position in BOTH panes
+        if (typeof drawDenseAsciiHeroAvatar === 'function') {
+          ctx.save();
+          ctx.fillStyle = sevHit ? 'rgba(239, 68, 68, 0.28)' : 'rgba(16, 185, 129, 0.22)';
+          ctx.strokeStyle = sevHit ? '#ef4444' : '#34d399';
+          ctx.lineWidth = 1.8 * scaleMul;
+          ctx.beginPath();
+          ctx.ellipse(sevX, sevY, 18 * scaleMul, 8.5 * scaleMul, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          drawDenseAsciiHeroAvatar(ctx, sevX, sevY, scaleMul, {
+            color: sevHit ? '#ef4444' : '#10b981',
+            label: sevHit ? 'HIT!' : 'SAFE'
+          });
+          ctx.restore();
+        }
+
+        ctx.fillStyle = 'rgba(4, 7, 13, 0.88)';
+        ctx.fillRect(px, py, paneW, 24);
+        ctx.fillStyle = pane.accent;
+        ctx.font = '800 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(pane.title, px + 10, py + 16);
+
+        ctx.fillStyle = 'rgba(4, 7, 13, 0.90)';
+        ctx.fillRect(px, py + paneH - 26, paneW, 26);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        const tipAirPx = Math.round(bossGroundY - weapTip.y);
+        const heroLabel = STATE.playerGender === 'F' ? 'SevF' : 'Sev';
+        ctx.fillText(
+          `F${String(fi).padStart(2, '0')} ${phaseTag} · Root Δ:+${Math.round(dispFwd)}px · TipH:${tipAirPx}px · Tele:${teleCount} · Hit:${activeCount} · ${heroLabel}:${sevHit ? 'HIT' : 'SAFE'}`,
+          px + 10,
+          py + paneH - 9
+        );
+
+        ctx.restore();
+        ctx.strokeStyle = pane.border;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(px, py, paneW, paneH);
       });
     }
 
@@ -17175,7 +17808,9 @@
           }
         } else if (bossId === 'ronin') {
           if (atkId === 'A01' && fi <= 5) {
-            // Iaijutsu Horizon Cut Telegraph: Hilt reaches @ PLAYER, danger corridor extends to exact full katana tip reach!
+            // Iaijutsu Horizon Cut 2.5D Future-Danger Telegraph:
+            // - Grounded Floor Warning Projection on the ground plane (origX, origY): warning ONLY (`isWarningProjection: true, isPhysicalHitbox: false`)
+            // - Elevated Torso-Height Cutting Guide at `strikePlaneY = origY - 46 * scaleMul`: shows where the physical blade will slice Sev's torso on F06..F09!
             const a01Spec = getBossAttackRangeSpec('ronin', 'A01');
             const liveTargetX = g.walkPlayerX ?? g.playerX;
             const liveTargetY = g.walkPlayerY ?? g.playerY;
@@ -17185,16 +17820,32 @@
             const slideSpan = Math.max(24 * g.scaleMul, Math.min(460 * g.scaleMul, distToPlayer - hiltOffset));
             const hiltReach = slideSpan + hiltOffset;
             const boxLen = hiltReach + bladeLen;
-            const hw = a01Spec.halfW * g.scaleMul;
+            const hw = 20 * g.scaleMul; // Blade radius (14px) + 6px fairnessMargin
             const slashR = a01Spec.aoeR * g.scaleMul;
+            const strikePlaneY = origY - 46 * g.scaleMul;
+
+            // 1. Authoritative Ground-Plane Floor Warning Projection (strictly z = 0, warning ONLY!)
             ctx.save();
             ctx.translate(origX, origY);
             ctx.rotate(ang);
-            ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
             ctx.fillRect(0, -hw, boxLen, hw * 2);
-            ctx.strokeStyle = '#ef4444';
-            ctx.lineWidth = 2.0 * g.scaleMul;
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+            ctx.lineWidth = 1.8 * g.scaleMul;
+            ctx.setLineDash([6 * g.scaleMul, 4 * g.scaleMul]);
             ctx.strokeRect(0, -hw, boxLen, hw * 2);
+            ctx.setLineDash([]);
+            ctx.restore();
+
+            // 2. Elevated Torso-Plane Cutting Line Guide (visual preview of F06..F09 blade elevation)
+            ctx.save();
+            ctx.translate(origX, strikePlaneY);
+            ctx.rotate(ang);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+            ctx.fillRect(0, -hw * 0.72, boxLen, hw * 1.44);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+            ctx.lineWidth = 1.5 * g.scaleMul;
+            ctx.strokeRect(0, -hw * 0.72, boxLen, hw * 1.44);
 
             // Cyan dashed HILT DEPTH marker at hiltReach (@ PLAYER) showing where Ronin's sword hilt arrives!
             ctx.strokeStyle = '#38bdf8';
@@ -17208,16 +17859,21 @@
 
             // Golden terminal horizontal blade-tip sweep arc at full tip reach
             ctx.beginPath();
-            ctx.arc(boxLen, 0, slashR, -1.35, 1.35);
+            ctx.arc(boxLen, 0, slashR * 0.72, -1.15, 1.15);
             ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 2.4 * g.scaleMul;
+            ctx.lineWidth = 2.2 * g.scaleMul;
             ctx.stroke();
             for (let d = 36 * g.scaleMul; d < boxLen - 14 * g.scaleMul; d += 48 * g.scaleMul) {
               ctx.fillStyle = d <= hiltReach ? '#fef08a' : '#fda4af';
               ctx.fillText('>>', d, 0);
             }
             ctx.restore();
-            registerCombatHitbox({ kind: 'obb', x: origX, y: origY, ang, len: boxLen, halfW: hw, active: false, tag: 'A01' });
+            registerCombatHitbox({
+              kind: 'obb', x: origX, y: origY, ang, len: boxLen, halfW: hw,
+              elevationZ: 46 * g.scaleMul, strikeThicknessZ: 34 * g.scaleMul,
+              isWarningProjection: true, isPhysicalHitbox: false,
+              active: false, tag: 'A01',
+            });
           } else if ((atkId === 'A02' && fi <= 5) || (atkId === 'A03' && fi <= 3)) {
             const spec = getBossAttackRangeSpec('ronin', atkId);
             const laneLen = spec.rangePx * g.scaleMul;
@@ -18380,12 +19036,8 @@
         }
 
         if (atkId === 'A01' && fi >= 6 && fi <= 9) {
-          // Iaijutsu Horizon Cut: Weapon-driven chest-high horizontal sweep ONLY on F06..F09 (Windup F01..F05 & Recovery F10..F15 have NO damage/hitbox!)
-          const a01Spec = getBossAttackRangeSpec('ronin', 'A01');
-          const dashLen = Math.hypot(g.groundOriginX - origX, g.groundOriginY - origY);
-          if (dashLen > 8) {
-            registerCombatHitbox({ kind: 'obb', x: origX, y: origY, ang: Math.atan2(g.groundOriginY - origY, g.groundOriginX - origX), len: dashLen, halfW: a01Spec.halfW * g.scaleMul, active: true, tag: 'A01' });
-          }
+          // Iaijutsu Horizon Cut: Physical swept katana blade contact ONLY on F06..F09 (Windup F01..F05 & Recovery F10..F15 have ZERO damage/hitbox!)
+          // Floor dash trail is purely visual momentum; physical damage is owned 1:1 by the 2.5D swept katana volume!
           drawBatch1ParallelFloorTrail(ctx, origX, origY, g.groundOriginX, g.groundOriginY, '#ef4444', '#ffffff', '===///===>>', g.scaleMul * 1.05);
           drawRoninLiveSpriteSwordHitbox(ctx, g, 'A01', fi, anim, true, '#38bdf8');
         } else if (atkId === 'A02' && fi >= 5 && fi <= 11) {
@@ -21217,8 +21869,14 @@
       document.getElementById('selRenderMode').onchange = (e) => {
         STATE.renderMode = e.target.value;
         const pBar = document.getElementById('parityLayerBar');
-        if (pBar) pBar.style.display = STATE.renderMode === 'ATTACK_GEOMETRY_PARITY' ? 'inline-flex' : 'none';
-        if (STATE.renderMode === 'ATTACK_GEOMETRY_PARITY') ensureSpatialContractModLoaded();
+        const showBar = STATE.renderMode === 'ATTACK_GEOMETRY_PARITY' || STATE.renderMode === 'HONEYBEAR_A01_BEFORE_AFTER';
+        if (pBar) pBar.style.display = showBar ? 'inline-flex' : 'none';
+        if (showBar) ensureSpatialContractModLoaded();
+        if (STATE.renderMode === 'HONEYBEAR_A01_BEFORE_AFTER') {
+          ensureStage2CombatModLoaded();
+          if (STATE.selectedBossId !== 'honeybear' && STATE.selectedBossId !== 'wobble' && typeof selectBoss === 'function') selectBoss('honeybear');
+          if (STATE.selectedAttackId !== 'A01' && typeof selectAttack === 'function') selectAttack('A01');
+        }
         renderUnifiedCanvas();
       };
       const selWave1 = document.getElementById('selWave1Calibration');
@@ -21227,9 +21885,11 @@
           const val = e.target.value;
           if (!val) return;
           const bossMap = {
-            WOBBLE_A01: { bossId: 'wobble', atk: 'A01', parity: true },
-            HONEYBEAR_A01: { bossId: 'honeybear', atk: 'A01', parity: true },
-            BRINEBEARD_A01: { bossId: 'brinebeard', atk: 'A01', parity: true },
+            WOBBLE_A01: { bossId: 'wobble', atk: 'A01', mode: 'ATTACK_GEOMETRY_PARITY' },
+            WOBBLE_A01_COMPARE: { bossId: 'wobble', atk: 'A01', mode: 'HONEYBEAR_A01_BEFORE_AFTER' },
+            HONEYBEAR_A01: { bossId: 'honeybear', atk: 'A01', mode: 'ATTACK_GEOMETRY_PARITY' },
+            HONEYBEAR_A01_COMPARE: { bossId: 'honeybear', atk: 'A01', mode: 'HONEYBEAR_A01_BEFORE_AFTER' },
+            BRINEBEARD_A01: { bossId: 'brinebeard', atk: 'A01', mode: 'ATTACK_GEOMETRY_PARITY' },
           };
           if (bossMap[val]) {
             const cfg = bossMap[val];
@@ -21237,12 +21897,13 @@
             else STATE.selectedBossId = cfg.bossId;
             if (typeof selectAttack === 'function') selectAttack(cfg.atk);
             else STATE.selectedAttackKey = cfg.atk;
-            STATE.renderMode = 'ATTACK_GEOMETRY_PARITY';
+            STATE.renderMode = cfg.mode;
             const selRm = document.getElementById('selRenderMode');
-            if (selRm) selRm.value = 'ATTACK_GEOMETRY_PARITY';
+            if (selRm) selRm.value = cfg.mode;
             const pBar = document.getElementById('parityLayerBar');
             if (pBar) pBar.style.display = 'inline-flex';
             if (typeof ensureSpatialContractModLoaded === 'function') ensureSpatialContractModLoaded();
+            if (typeof ensureStage2CombatModLoaded === 'function') ensureStage2CombatModLoaded();
             renderUnifiedCanvas();
           } else if (val === 'HERO_WEREWOLF' || val === 'HERO_SEVF') {
             const formSel = document.getElementById('selPlayerForm');
@@ -22256,5 +22917,6 @@
   })();
   </script>
   <script type="module" src="/sandbox/drive-sync.js"></script>
+  <script type="module" src="/src/forge/sandbox_calibration_overlay.mjs"></script>
 </body>
 </html>

@@ -1,0 +1,343 @@
+{
+  "auditedAt": "2026-12-19T12:56:54.010Z",
+  "summary": {
+    "totalBosses": 30,
+    "benchmarkFive": 5,
+    "lockedProtected": 6,
+    "meetsBenchmarkBar": 22,
+    "excelSlotTbd": 2,
+    "gapsNeedingRework": 0
+  },
+  "rows": [
+    {
+      "bossId": "bananqueen",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "brinebeard",
+      "isBenchmarkFive": true,
+      "isLocked": true,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "BENCHMARK_REFERENCE_LOCKED"
+    },
+    {
+      "bossId": "conductor",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 9,
+      "valid6BeatSheets": 9,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "dreadnot",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "frost",
+      "isBenchmarkFive": true,
+      "isLocked": true,
+      "projectileCount": 2,
+      "valid6BeatSheets": 2,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "BENCHMARK_REFERENCE_LOCKED"
+    },
+    {
+      "bossId": "gargantua",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 8,
+      "valid6BeatSheets": 8,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "gatekeeper",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 4,
+      "valid6BeatSheets": 0,
+      "weapon7PtOk": false,
+      "auditVerdict": "missing",
+      "excelSlotStatus": "EXCEL_SLOT_TBD",
+      "parityStatus": "EXCEL_SLOT_TBD"
+    },
+    {
+      "bossId": "hollowwarden",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 6,
+      "valid6BeatSheets": 6,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "EXCEL_SLOT_TBD",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "honeybear",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 15,
+      "valid6BeatSheets": 15,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "indie",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 9,
+      "valid6BeatSheets": 9,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "PARTIAL_EXCEL_SLOT_TBD(A06)",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "isoka",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 7,
+      "valid6BeatSheets": 7,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "leviathan",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 7,
+      "valid6BeatSheets": 7,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "librarian",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 6,
+      "valid6BeatSheets": 6,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "lina_reverse",
+      "isBenchmarkFive": true,
+      "isLocked": true,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "BENCHMARK_REFERENCE_LOCKED"
+    },
+    {
+      "bossId": "moonhowl",
+      "isBenchmarkFive": true,
+      "isLocked": true,
+      "projectileCount": 6,
+      "valid6BeatSheets": 6,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "BENCHMARK_REFERENCE_LOCKED"
+    },
+    {
+      "bossId": "pip",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "pop",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "porkking",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 8,
+      "valid6BeatSheets": 8,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "EXCEL_SLOT_TBD",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "ronin",
+      "isBenchmarkFive": true,
+      "isLocked": true,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "BENCHMARK_REFERENCE_LOCKED"
+    },
+    {
+      "bossId": "sora",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 7,
+      "valid6BeatSheets": 7,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "starweaver",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 5,
+      "valid6BeatSheets": 5,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "storm",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 4,
+      "valid6BeatSheets": 0,
+      "weapon7PtOk": false,
+      "auditVerdict": "missing",
+      "excelSlotStatus": "EXCEL_SLOT_TBD",
+      "parityStatus": "EXCEL_SLOT_TBD"
+    },
+    {
+      "bossId": "sugarplum",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 7,
+      "valid6BeatSheets": 7,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "thorndjinn",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 7,
+      "valid6BeatSheets": 7,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "timeoracle",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 7,
+      "valid6BeatSheets": 7,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "vespa",
+      "isBenchmarkFive": false,
+      "isLocked": true,
+      "projectileCount": 4,
+      "valid6BeatSheets": 4,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "PROTECTED_LOCKED_PASS"
+    },
+    {
+      "bossId": "wobble",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 6,
+      "valid6BeatSheets": 6,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "AUTHORED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "forge_crimson_hornet",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 0,
+      "valid6BeatSheets": 0,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "DEFINED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "forge_broodmother_widow",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 0,
+      "valid6BeatSheets": 0,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "DEFINED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "isBenchmarkFive": false,
+      "isLocked": false,
+      "projectileCount": 0,
+      "valid6BeatSheets": 0,
+      "weapon7PtOk": true,
+      "auditVerdict": "pass",
+      "excelSlotStatus": "DEFINED",
+      "parityStatus": "MEETS_BENCHMARK_BAR"
+    }
+  ]
+}

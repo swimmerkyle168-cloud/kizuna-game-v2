@@ -1,0 +1,763 @@
+/**
+ * KIZUNA Universal Scale & Collision Calibration Mode + Parity Tools (CMP-22)
+ *
+ * Modular Boss Sandbox overlay powered exclusively by live production math:
+ * - src/game/scale_projection_contract.mjs (1 WU = 64px, 0.52/0.58 hero scales, heightZ bands)
+ * - src/game/attack_spatial_contract.mjs (buildAuthoritativeAttackEnvelope, evaluateWorld25DWeaponContact,
+ *   buildCanonicalEventTimeline, evaluateAttackNotifyState, reconcileAnimationVsMechanicReach)
+ * - src/game/hero_avatar_rig.mjs (getHeroRenderScale, HERO_FOOT_OFFSET_Y)
+ *
+ * Provides:
+ * 1. Live 1.0x gameplay scale ruler + Sev/SevF 2.5D vertical hurtbox & socket overlay next to any boss
+ * 2. Timeline Event Inspector (F00..F15 stage/notify/hit-window audit)
+ * 3. Trajectory Recorder (full 16-frame weapon grip/head/tip + swept capsule capture & JSON export)
+ * 4. Accuracy Heatmap (grid contact evaluation comparing live 2.5D hits vs floor telegraph footprint)
+ */
+
+import {
+  WORLD_UNIT_PX,
+  HERO_RENDER_SCALES,
+  ELEVATION_Z_BANDS,
+  wuToPx,
+  pxToWu,
+  getEntityDimensionsPx,
+  evaluateElevationContact,
+} from '../game/scale_projection_contract.mjs';
+import {
+  getCalibratedAttackProfile,
+  buildCanonicalEventTimeline,
+  evaluateAttackNotifyState,
+  buildAuthoritativeAttackEnvelope,
+  evaluateWorld25DWeaponContact,
+  reconcileAnimationVsMechanicReach,
+  isPointInsideSpatialShape,
+} from '../game/attack_spatial_contract.mjs';
+import {
+  HERO_FOOT_OFFSET_Y,
+  getHeroRenderScale,
+} from '../game/hero_avatar_rig.mjs';
+
+export const CALIBRATION_OVERLAY_VERSION = '1.0.0-cmp22';
+
+function extractCapsulesFromEnvelope(env) {
+  const capsules = [];
+  if (!env) return capsules;
+  if (Array.isArray(env.collisionShapes)) {
+    for (let i = 0; i < env.collisionShapes.length; i++) {
+      const sh = env.collisionShapes[i];
+      if (!sh) continue;
+      if (sh.kind === 'capsule' || (Number.isFinite(sh.x1) && Number.isFinite(sh.x2))) {
+        capsules.push({
+          x: sh.x1 ?? sh.x ?? 0,
+          y: sh.y1 ?? sh.y ?? 0,
+          x2: sh.x2 ?? sh.x ?? 0,
+          y2: sh.y2 ?? sh.y ?? 0,
+          radius: sh.radius ?? sh.r ?? 14,
+          station: sh.station || `SHAPE_${i}`,
+        });
+      } else if (sh.kind === 'circle' || Number.isFinite(sh.r)) {
+        capsules.push({
+          x: sh.x ?? sh.cx ?? 0,
+          y: sh.y ?? sh.cy ?? 0,
+          x2: sh.x ?? sh.cx ?? 0,
+          y2: sh.y ?? sh.cy ?? 0,
+          radius: sh.r ?? sh.radius ?? 16,
+          station: sh.station || `CIRCLE_${i}`,
+        });
+      } else if (Number.isFinite(sh.x) && Number.isFinite(sh.y) && Number.isFinite(sh.w) && Number.isFinite(sh.h)) {
+        const cx = sh.x + sh.w * 0.5;
+        const cy = sh.y + sh.h * 0.5;
+        capsules.push({
+          x: sh.x,
+          y: cy,
+          x2: sh.x + sh.w,
+          y2: cy,
+          radius: Math.max(8, sh.h * 0.5),
+          station: sh.station || `RECT_${i}`,
+        });
+      }
+    }
+  }
+  if (capsules.length === 0 && env.weaponGrip && env.weaponTip) {
+    capsules.push({
+      x: env.weaponGrip.x,
+      y: env.weaponGrip.y,
+      x2: env.weaponTip.x,
+      y2: env.weaponTip.y,
+      radius: Math.max(12, (env.halfW || 28) * 0.35),
+      station: 'WEAPON_SEGMENT',
+    });
+  }
+  return capsules;
+}
+
+function pointInAnyShape(px, py, shapes = []) {
+  if (!Array.isArray(shapes)) return false;
+  for (let i = 0; i < shapes.length; i++) {
+    const sh = shapes[i];
+    if (!sh) continue;
+    try {
+      if (isPointInsideSpatialShape(px, py, sh)) return true;
+    } catch (_err) {
+      // Fall back to circle/capsule distance if custom shape
+      const dx = px - (sh.x ?? sh.cx ?? 0);
+      const dy = py - (sh.y ?? sh.cy ?? 0);
+      const r = sh.r ?? sh.radius ?? 0;
+      if (r > 0 && dx * dx + dy * dy <= r * r) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Timeline Event Inspector: audits all frames (0..totalFrames-1) using live
+ * buildCanonicalEventTimeline + evaluateAttackNotifyState.
+ */
+export function buildTimelineEventInspector(bossId, attackId = 'A01', totalFrames = 16) {
+  const profile = getCalibratedAttackProfile(bossId, attackId);
+  const timeline = buildCanonicalEventTimeline(profile, totalFrames);
+  const frames = [];
+  let activeFrameCount = 0;
+  let windupSeenBeforeActive = false;
+  let unwarnedDamageFrames = 0;
+
+  for (let fi = 0; fi < totalFrames; fi++) {
+    const notify = evaluateAttackNotifyState(timeline, fi, fi > 0 ? fi - 1 : null);
+    const stage = notify?.phase || 'WINDUP';
+    const isActive = Boolean(notify?.canDealDamage || notify?.windows?.ACTIVE_SWEPT_CONTACT?.active || stage === 'ACTIVE');
+    if (stage === 'WINDUP' || notify?.windows?.WINDUP_WARNING?.active) {
+      windupSeenBeforeActive = true;
+    }
+    if (isActive) {
+      activeFrameCount++;
+      if (!windupSeenBeforeActive && fi === 0) {
+        unwarnedDamageFrames++;
+      }
+    }
+    frames.push({
+      frameIdx: fi,
+      stage,
+      isActive,
+      hitWindowOpen: Boolean(notify?.canDealDamage),
+      showTelegraph: Boolean(notify?.showTelegraph),
+      targetLocked: Boolean(notify?.targetLocked),
+      released: Boolean(notify?.released),
+      eventsFired: Array.isArray(notify?.triggeredEvents) ? notify.triggeredEvents.slice() : [],
+      activeStart: timeline?.ACTIVE_START ?? 6,
+      activeEnd: timeline?.ACTIVE_END ?? 12,
+    });
+  }
+
+  return {
+    bossId,
+    attackId,
+    totalFrames,
+    hasCalibratedProfile: Boolean(profile),
+    timeline,
+    frames,
+    activeFrameCount,
+    unwarnedDamageFrames,
+  };
+}
+
+/**
+ * Trajectory Recorder: steps production buildAuthoritativeAttackEnvelope across
+ * all frames and captures grip/head/tip coordinates, elevationZ, swept capsules,
+ * and reach reconciliation against approved mechanic reach.
+ */
+export function recordAttackTrajectory({
+  bossId = 'ronin',
+  attackId = 'A01',
+  originX = 480,
+  originY = 340,
+  aimAngle = 0,
+  totalFrames = 16,
+  scale = 1.0,
+  spec = null,
+  kpackData = null,
+} = {}) {
+  const profile = getCalibratedAttackProfile(bossId, attackId);
+  const samples = [];
+  let maxTipReachPx = 0;
+  let sweptCapsuleCount = 0;
+
+  for (let fi = 0; fi < totalFrames; fi++) {
+    const env = buildAuthoritativeAttackEnvelope({
+      bossId,
+      attackId,
+      originX,
+      originY,
+      aimAngle,
+      frameIdx: fi,
+      totalFrames,
+      scale,
+      spec,
+      kpackData,
+    });
+    const capsules = extractCapsulesFromEnvelope(env);
+    sweptCapsuleCount += capsules.length;
+
+    let tipReachPx = 0;
+    if (env?.weaponTip) {
+      tipReachPx = Math.hypot(env.weaponTip.x - originX, env.weaponTip.y - originY);
+      if (tipReachPx > maxTipReachPx) maxTipReachPx = tipReachPx;
+    }
+
+    samples.push({
+      frameIdx: fi,
+      stage: env?.stage || (env?.isActive ? 'ACTIVE' : 'WINDUP'),
+      isActive: Boolean(env?.isActive),
+      dispDx: Number((env?.dispDx || 0).toFixed(2)),
+      dispDy: Number((env?.dispDy || 0).toFixed(2)),
+      liftY: Number((env?.liftY || 0).toFixed(2)),
+      weaponElevationZ: Number((env?.weaponElevationZ ?? 42).toFixed(2)),
+      weaponGrip: env?.weaponGrip ? { x: Number(env.weaponGrip.x.toFixed(1)), y: Number(env.weaponGrip.y.toFixed(1)) } : null,
+      weaponHead: env?.weaponHead ? { x: Number(env.weaponHead.x.toFixed(1)), y: Number(env.weaponHead.y.toFixed(1)) } : null,
+      weaponTip: env?.weaponTip ? { x: Number(env.weaponTip.x.toFixed(1)), y: Number(env.weaponTip.y.toFixed(1)) } : null,
+      tipReachPx: Number(tipReachPx.toFixed(2)),
+      capsuleCount: capsules.length,
+      telegraphCount: Array.isArray(env?.telegraphShapes) ? env.telegraphShapes.length : 0,
+      impactPoints: Array.isArray(env?.impactPoints) ? env.impactPoints.slice() : [],
+    });
+  }
+
+  const approvedMechanicReachPx = (profile?.reachPx ?? spec?.rangePx ?? 220) * (scale || 1.0);
+  const reachAudit = reconcileAnimationVsMechanicReach({
+    bossId,
+    attackId,
+    visibleMaxReachPx: maxTipReachPx,
+    approvedMechanicReachPx,
+  });
+
+  return {
+    version: CALIBRATION_OVERLAY_VERSION,
+    bossId,
+    attackId,
+    origin: { x: originX, y: originY },
+    aimAngle,
+    scale,
+    worldUnitPx: WORLD_UNIT_PX,
+    totalFrames,
+    maxTipReachPx: Number(maxTipReachPx.toFixed(2)),
+    maxTipReachWu: Number(pxToWu(maxTipReachPx).toFixed(3)),
+    sweptCapsuleCount,
+    reachAudit,
+    samples,
+  };
+}
+
+/**
+ * Accuracy Heatmap: evaluates a 2D arena grid against live production
+ * evaluateWorld25DWeaponContact and compares HIT cells with projected floor telegraphs.
+ */
+export function computeCalibrationAccuracyHeatmap({
+  bossId = 'ronin',
+  attackId = 'A01',
+  originX = 480,
+  originY = 340,
+  aimAngle = 0,
+  frameIdx = 7,
+  totalFrames = 16,
+  scale = 1.0,
+  playerForm = 'base',
+  playerBaseZ = 0,
+  gridHalfExtentPx = 220,
+  stepPx = 28,
+  spec = null,
+} = {}) {
+  const env = buildAuthoritativeAttackEnvelope({
+    bossId,
+    attackId,
+    originX,
+    originY,
+    aimAngle,
+    frameIdx,
+    totalFrames,
+    scale,
+    spec,
+  });
+  const capsules = extractCapsulesFromEnvelope(env);
+  const heroDims = getEntityDimensionsPx(playerForm === 'werewolf' ? 'hero_werewolf' : 'hero_humanoid');
+  const weaponElevationZ = Number.isFinite(env?.weaponElevationZ) ? env.weaponElevationZ : 42;
+  const weaponStrikeThicknessZ = Number.isFinite(env?.weaponStrikeThicknessZ) ? env.weaponStrikeThicknessZ : 34;
+
+  const cells = [];
+  const counts = {
+    hit: 0,
+    graze: 0,
+    overheadClearance: 0,
+    telegraphedHit: 0,
+    untelegraphedHit: 0,
+    falseAlarmTelegraph: 0,
+    total: 0,
+  };
+
+  const safeStep = Math.max(12, Math.round(stepPx));
+  for (let dy = -gridHalfExtentPx; dy <= gridHalfExtentPx; dy += safeStep) {
+    for (let dx = -gridHalfExtentPx; dx <= gridHalfExtentPx; dx += safeStep) {
+      const px = originX + dx;
+      const py = originY + dy;
+      const contact = evaluateWorld25DWeaponContact({
+        weaponCapsules: capsules,
+        weaponElevationZ,
+        weaponStrikeThicknessZ,
+        playerX: px,
+        playerY: py,
+        playerBaseZ,
+        playerHurtboxRadius: heroDims.hurtboxRadiusPx,
+        playerGrazeRadius: heroDims.collisionRadiusPx * 1.48,
+        playerHeightZ: heroDims.hurtboxHeightPx,
+      });
+      const inTelegraph = pointInAnyShape(px, py, env?.telegraphShapes);
+      const status = contact.hit
+        ? 'HIT'
+        : (contact.grazed ? 'GRAZE' : (contact.rejectionReason || 'OUT_OF_REACH'));
+
+      counts.total++;
+      if (contact.hit) {
+        counts.hit++;
+        if (inTelegraph) counts.telegraphedHit++;
+        else counts.untelegraphedHit++;
+      } else if (contact.grazed) {
+        counts.graze++;
+      } else if (status === 'OVERHEAD_CLEARANCE') {
+        counts.overheadClearance++;
+      }
+      if (inTelegraph && !contact.hit && !contact.grazed) {
+        counts.falseAlarmTelegraph++;
+      }
+
+      if (contact.hit || contact.grazed || inTelegraph) {
+        cells.push({
+          x: Math.round(px),
+          y: Math.round(py),
+          status,
+          inTelegraph,
+          horizontalDistPx: contact.horizontalDistPx,
+          elevationGapZ: contact.elevationGapZ,
+        });
+      }
+    }
+  }
+
+  const union = counts.telegraphedHit + counts.untelegraphedHit + counts.falseAlarmTelegraph;
+  const precisionPct = counts.hit > 0 ? Number(((counts.telegraphedHit / counts.hit) * 100).toFixed(1)) : 100;
+  const recallDenom = counts.telegraphedHit + counts.falseAlarmTelegraph;
+  const recallPct = recallDenom > 0 ? Number(((counts.telegraphedHit / recallDenom) * 100).toFixed(1)) : 100;
+  const iouPct = union > 0 ? Number(((counts.telegraphedHit / union) * 100).toFixed(1)) : 100;
+
+  return {
+    bossId,
+    attackId,
+    frameIdx,
+    stepPx: safeStep,
+    weaponElevationZ,
+    counts,
+    precisionPct,
+    recallPct,
+    iouPct,
+    unwarnedHitCells: counts.untelegraphedHit,
+    cells,
+  };
+}
+
+/**
+ * Unified single-frame snapshot combining Scale Contract + Live Production Envelope
+ * + 2.5D Weapon Contact + Elevation Gate + Timeline Inspector.
+ */
+export function evaluateCalibrationSnapshot({
+  bossId = 'ronin',
+  attackId = 'A01',
+  originX = 480,
+  originY = 340,
+  playerX = 620,
+  playerY = 340,
+  playerGender = 'male',
+  playerForm = 'base',
+  playerBaseZ = 0,
+  aimAngle = 0,
+  frameIdx = 7,
+  totalFrames = 16,
+  scale = 1.0,
+  spec = null,
+} = {}) {
+  const heroProfileId = playerForm === 'werewolf' ? 'hero_werewolf' : 'hero_humanoid';
+  const heroDims = getEntityDimensionsPx(heroProfileId);
+  const heroRenderScale = getHeroRenderScale({ heroForm: playerForm });
+  const env = buildAuthoritativeAttackEnvelope({
+    bossId,
+    attackId,
+    originX,
+    originY,
+    aimAngle,
+    frameIdx,
+    totalFrames,
+    scale,
+    spec,
+  });
+  const capsules = extractCapsulesFromEnvelope(env);
+  const weaponElevationZ = Number.isFinite(env?.weaponElevationZ) ? env.weaponElevationZ : 42;
+  const weaponStrikeThicknessZ = Number.isFinite(env?.weaponStrikeThicknessZ) ? env.weaponStrikeThicknessZ : 34;
+
+  const contact = evaluateWorld25DWeaponContact({
+    weaponCapsules: capsules,
+    weaponElevationZ,
+    weaponStrikeThicknessZ,
+    playerX,
+    playerY,
+    playerBaseZ,
+    playerHurtboxRadius: heroDims.hurtboxRadiusPx,
+    playerGrazeRadius: heroDims.collisionRadiusPx * 1.48,
+    playerHeightZ: heroDims.hurtboxHeightPx,
+  });
+
+  const elevationGate = evaluateElevationContact({
+    attackMinZ: contact.weaponBottomZ,
+    attackMaxZ: contact.weaponTopZ,
+    targetBaseZ: playerBaseZ,
+    targetHeightZ: heroDims.hurtboxHeightPx,
+  });
+
+  const timelineInspector = buildTimelineEventInspector(bossId, attackId, totalFrames);
+  const currentFrameAudit = timelineInspector.frames[Math.max(0, Math.min(totalFrames - 1, Math.round(frameIdx)))] || null;
+
+  return {
+    version: CALIBRATION_OVERLAY_VERSION,
+    worldUnitPx: WORLD_UNIT_PX,
+    bossId,
+    attackId,
+    frameIdx,
+    hero: {
+      label: playerGender === 'female' ? 'SevF' : 'Sev',
+      gender: playerGender,
+      form: playerForm,
+      renderScale: heroRenderScale,
+      profileId: heroProfileId,
+      footOffsetY: HERO_FOOT_OFFSET_Y,
+      x: playerX,
+      y: playerY,
+      baseZ: playerBaseZ,
+      dimensionsPx: heroDims,
+      sockets: {
+        GROUND_ANCHOR: { x: playerX, y: playerY, z: playerBaseZ },
+        NECK: { x: playerX, y: playerY - 34 * heroRenderScale, z: playerBaseZ + heroDims.hurtboxHeightPx * 0.72 },
+        LEFT_HAND: { x: playerX - 16 * heroRenderScale, y: playerY - 24 * heroRenderScale, z: playerBaseZ + heroDims.targetCenterZPx },
+        RIGHT_HAND: { x: playerX + 16 * heroRenderScale, y: playerY - 24 * heroRenderScale, z: playerBaseZ + heroDims.targetCenterZPx },
+      },
+    },
+    envelope: env,
+    capsules,
+    contact,
+    elevationGate,
+    currentFrameAudit,
+    distanceBossToHeroWu: Number(pxToWu(Math.hypot(playerX - originX, playerY - originY)).toFixed(3)),
+  };
+}
+
+/**
+ * Pure Canvas2D overlay renderer for the Sandbox unifiedCanvas.
+ */
+export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {}) {
+  if (!ctx || !overlayState?.enabled) return null;
+  const bossId = frameInfo?.bossId || 'ronin';
+  const attackId = frameInfo?.atkId || 'A01';
+  const fi = Number.isFinite(frameInfo?.fi) ? frameInfo.fi : 0;
+  const originX = Number.isFinite(frameInfo?.groundOriginX) ? frameInfo.groundOriginX : (frameInfo?.originX ?? 480);
+  const originY = Number.isFinite(frameInfo?.groundOriginY) ? frameInfo.groundOriginY : (frameInfo?.originY ?? 340);
+  const playerX = Number.isFinite(frameInfo?.playerX) ? frameInfo.playerX : originX + wuToPx(2.2);
+  const playerY = Number.isFinite(frameInfo?.playerY) ? frameInfo.playerY : originY;
+  const scale = Number.isFinite(frameInfo?.scaleMul) ? frameInfo.scaleMul : 1.0;
+  const aimAngle = Math.atan2(playerY - originY, playerX - originX);
+
+  const snapshot = evaluateCalibrationSnapshot({
+    bossId,
+    attackId,
+    originX,
+    originY,
+    playerX,
+    playerY,
+    playerGender: overlayState.playerGender || frameInfo?.playerGender || 'male',
+    playerForm: overlayState.playerForm || frameInfo?.playerForm || 'base',
+    playerBaseZ: Number(overlayState.playerBaseZ) || 0,
+    aimAngle,
+    frameIdx: fi,
+    scale,
+  });
+
+  ctx.save();
+
+  // 1. Canonical 1.0x Gameplay Scale Ruler (1 WU = 64px)
+  if (overlayState.showScaleRuler !== false) {
+    const rulerX = originX;
+    const rulerY = originY + 56;
+    const wuPx = WORLD_UNIT_PX * scale;
+    ctx.strokeStyle = 'rgba(212, 169, 56, 0.78)';
+    ctx.fillStyle = 'rgba(245, 208, 115, 0.92)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(rulerX, rulerY);
+    ctx.lineTo(rulerX + wuPx * 3, rulerY);
+    for (let u = 0; u <= 3; u++) {
+      const tx = rulerX + wuPx * u;
+      ctx.moveTo(tx, rulerY - 6);
+      ctx.lineTo(tx, rulerY + 6);
+    }
+    ctx.stroke();
+    ctx.font = '11px monospace';
+    ctx.fillText(`1 WU = ${WORLD_UNIT_PX}px (${scale.toFixed(2)}x) · dist ${snapshot.distanceBossToHeroWu} WU`, rulerX, rulerY + 18);
+  }
+
+  // 2. Accuracy Heatmap cells (optional layer)
+  if (overlayState.showHeatmap) {
+    const heatmap = computeCalibrationAccuracyHeatmap({
+      bossId,
+      attackId,
+      originX,
+      originY,
+      aimAngle,
+      frameIdx: fi,
+      scale,
+      playerForm: snapshot.hero.form,
+      playerBaseZ: snapshot.hero.baseZ,
+      gridHalfExtentPx: 196,
+      stepPx: 28,
+    });
+    for (let i = 0; i < heatmap.cells.length; i++) {
+      const c = heatmap.cells[i];
+      if (c.status === 'HIT') {
+        ctx.fillStyle = c.inTelegraph ? 'rgba(239, 68, 68, 0.34)' : 'rgba(249, 115, 22, 0.55)';
+      } else if (c.status === 'GRAZE') {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+      } else {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      }
+      ctx.fillRect(c.x - 10, c.y - 10, 20, 20);
+    }
+  }
+
+  // 3. Trajectory Recorder path (optional layer)
+  if (overlayState.showTrajectory) {
+    const traj = recordAttackTrajectory({ bossId, attackId, originX, originY, aimAngle, scale });
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < traj.samples.length; i++) {
+      const tip = traj.samples[i].weaponTip;
+      if (!tip) continue;
+      if (!started) { ctx.moveTo(tip.x, tip.y); started = true; }
+      else ctx.lineTo(tip.x, tip.y);
+    }
+    ctx.stroke();
+  }
+
+  // 4. Live Production Swept Weapon Capsules
+  ctx.strokeStyle = snapshot.contact.hit ? '#ef4444' : '#38bdf8';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < snapshot.capsules.length; i++) {
+    const cap = snapshot.capsules[i];
+    ctx.beginPath();
+    ctx.moveTo(cap.x, cap.y);
+    ctx.lineTo(cap.x2, cap.y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cap.x2, cap.y2, Math.max(4, cap.radius * 0.5), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 5. Live Sev / SevF 2.5D Vertical Hurtbox Cylinder + 85% Core + Sockets
+  const hd = snapshot.hero.dimensionsPx;
+  const hX = snapshot.hero.x;
+  const hY = snapshot.hero.y;
+  const hTopY = hY - hd.hurtboxHeightPx * scale - snapshot.hero.baseZ * scale;
+
+  // Graze outer ring
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(hX, hY, hd.collisionRadiusPx * 1.48 * scale, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 85% bullet-hell inner hurtbox core
+  ctx.strokeStyle = snapshot.contact.hit ? '#ef4444' : '#34d399';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(hX, hY, hd.hurtboxRadiusPx * scale, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 2.5D heightZ column
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+  ctx.strokeRect(
+    hX - hd.hurtboxRadiusPx * scale,
+    hTopY,
+    hd.hurtboxRadiusPx * 2 * scale,
+    hd.hurtboxHeightPx * scale
+  );
+
+  // Socket dots (GROUND_ANCHOR, NECK, LEFT_HAND, RIGHT_HAND)
+  ctx.fillStyle = '#f5d073';
+  for (const sock of Object.values(snapshot.hero.sockets)) {
+    ctx.beginPath();
+    ctx.arc(sock.x, sock.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 6. Compact Top-Left Calibration Verdict Badge
+  const verdict = snapshot.contact.hit
+    ? `HIT (${snapshot.contact.hitStation || 'CONTACT'})`
+    : (snapshot.contact.grazed ? 'GRAZE' : (snapshot.contact.rejectionReason || 'CLEAR'));
+  ctx.fillStyle = 'rgba(9, 12, 20, 0.88)';
+  ctx.strokeStyle = 'rgba(212, 169, 56, 0.72)';
+  ctx.lineWidth = 1;
+  ctx.fillRect(14, 14, 390, 62);
+  ctx.strokeRect(14, 14, 390, 62);
+  ctx.fillStyle = '#f5d073';
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(`CMP-22 CALIBRATION · ${bossId}.${attackId} F${String(fi).padStart(2, '0')} [${snapshot.currentFrameAudit?.stage || 'IDLE'}]`, 22, 31);
+  ctx.fillStyle = snapshot.contact.hit ? '#f87171' : '#a7f3d0';
+  ctx.font = '11px monospace';
+  ctx.fillText(`${snapshot.hero.label} (${snapshot.hero.renderScale}x) Z:[${snapshot.contact.targetZMin}..${Math.round(snapshot.contact.targetZMax)}] vs WpnZ:[${Math.round(snapshot.contact.weaponBottomZ)}..${Math.round(snapshot.contact.weaponTopZ)}]`, 22, 48);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillText(`Verdict: ${verdict} · horizDist ${snapshot.contact.horizontalDistPx}px · gapZ ${snapshot.contact.elevationGapZ}px`, 22, 65);
+
+  ctx.restore();
+  return snapshot;
+}
+
+/**
+ * Interactive controller wired into KIZUNA_CREATOR_SANDBOX.html.
+ */
+export function createSandboxCalibrationController({ sandbox = null, documentRef = null } = {}) {
+  const state = {
+    enabled: false,
+    showScaleRuler: true,
+    showHeatmap: false,
+    showTrajectory: true,
+    playerBaseZ: 0,
+    lastSnapshot: null,
+    lastTrajectory: null,
+    lastHeatmap: null,
+  };
+
+  function requestRedraw() {
+    try {
+      if (sandbox?.setScaleMode && sandbox?.getState) {
+        const s = sandbox.getState();
+        sandbox.setScaleMode(s.scaleMode || '1.0x');
+      }
+    } catch (_err) {
+      // Ignore if sandbox not booted yet
+    }
+  }
+
+  const api = {
+    version: CALIBRATION_OVERLAY_VERSION,
+    worldUnitPx: WORLD_UNIT_PX,
+    heroRenderScales: HERO_RENDER_SCALES,
+    elevationBands: ELEVATION_Z_BANDS,
+    getState: () => ({ ...state }),
+    setEnabled(next) {
+      state.enabled = Boolean(next);
+      requestRedraw();
+      return state.enabled;
+    },
+    setOptions(patch = {}) {
+      if (typeof patch.showScaleRuler === 'boolean') state.showScaleRuler = patch.showScaleRuler;
+      if (typeof patch.showHeatmap === 'boolean') state.showHeatmap = patch.showHeatmap;
+      if (typeof patch.showTrajectory === 'boolean') state.showTrajectory = patch.showTrajectory;
+      if (Number.isFinite(patch.playerBaseZ)) state.playerBaseZ = Math.max(0, Number(patch.playerBaseZ));
+      requestRedraw();
+      return this.getState();
+    },
+    drawOnCanvas(ctx, frameInfo) {
+      if (!state.enabled) return null;
+      state.lastSnapshot = drawSandboxCalibrationOverlay(ctx, frameInfo, state);
+      return state.lastSnapshot;
+    },
+    inspectTimeline(bossId, attackId = 'A01') {
+      const st = sandbox?.getState?.() || {};
+      return buildTimelineEventInspector(bossId || st.selectedBossId || 'ronin', attackId || st.selectedAttackId || 'A01');
+    },
+    recordTrajectory(opts = {}) {
+      const st = sandbox?.getState?.() || {};
+      state.lastTrajectory = recordAttackTrajectory({
+        bossId: opts.bossId || st.selectedBossId || 'ronin',
+        attackId: opts.attackId || st.selectedAttackId || 'A01',
+        ...opts,
+      });
+      return state.lastTrajectory;
+    },
+    computeHeatmap(opts = {}) {
+      const st = sandbox?.getState?.() || {};
+      state.lastHeatmap = computeCalibrationAccuracyHeatmap({
+        bossId: opts.bossId || st.selectedBossId || 'ronin',
+        attackId: opts.attackId || st.selectedAttackId || 'A01',
+        frameIdx: opts.frameIdx ?? st.selectedFrame ?? 7,
+        playerForm: opts.playerForm || st.playerForm || 'base',
+        playerBaseZ: opts.playerBaseZ ?? state.playerBaseZ,
+        ...opts,
+      });
+      return state.lastHeatmap;
+    },
+  };
+
+  if (documentRef && documentRef.body && !documentRef.getElementById('cmp22CalibrationToggleBtn')) {
+    const bar = documentRef.createElement('div');
+    bar.id = 'cmp22CalibrationDock';
+    bar.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:6px;align-items:center;background:#0b101b;border:1px solid rgba(212,169,56,0.65);padding:6px 8px;border-radius:4px;font-family:monospace;font-size:11px;color:#f5d073;';
+
+    const toggleBtn = documentRef.createElement('button');
+    toggleBtn.id = 'cmp22CalibrationToggleBtn';
+    toggleBtn.type = 'button';
+    toggleBtn.textContent = 'CMP-22 Calibration: OFF';
+    toggleBtn.style.cssText = 'background:#161e2e;color:#f5d073;border:1px solid rgba(212,169,56,0.55);padding:4px 8px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;';
+    toggleBtn.addEventListener('click', () => {
+      const on = api.setEnabled(!state.enabled);
+      toggleBtn.textContent = on ? 'CMP-22 Calibration: ON' : 'CMP-22 Calibration: OFF';
+      toggleBtn.style.background = on ? '#3a2b0d' : '#161e2e';
+    });
+
+    const heatBtn = documentRef.createElement('button');
+    heatBtn.id = 'cmp22HeatmapBtn';
+    heatBtn.type = 'button';
+    heatBtn.textContent = 'Heatmap';
+    heatBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;';
+    heatBtn.addEventListener('click', () => {
+      api.setOptions({ showHeatmap: !state.showHeatmap });
+      if (!state.enabled) toggleBtn.click();
+      heatBtn.style.color = state.showHeatmap ? '#f5d073' : '#cbd5e1';
+    });
+
+    const trajBtn = documentRef.createElement('button');
+    trajBtn.id = 'cmp22TrajectoryBtn';
+    trajBtn.type = 'button';
+    trajBtn.textContent = 'Record Trace';
+    trajBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;';
+    trajBtn.addEventListener('click', () => {
+      const trace = api.recordTrajectory();
+      trajBtn.textContent = `Trace: ${trace.maxTipReachWu} WU`;
+    });
+
+    bar.append(toggleBtn, heatBtn, trajBtn);
+    documentRef.body.appendChild(bar);
+  }
+
+  return api;
+}
+
+// Auto-mount inside KIZUNA_CREATOR_SANDBOX.html browser runtime
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const mount = () => {
+    if (!window.__KIZUNA_CALIBRATION_OVERLAY__) {
+      window.__KIZUNA_CALIBRATION_OVERLAY__ = createSandboxCalibrationController({
+        sandbox: window.KIZUNA_UNIFIED_SANDBOX || null,
+        documentRef: document,
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount, { once: true });
+  } else {
+    mount();
+  }
+}

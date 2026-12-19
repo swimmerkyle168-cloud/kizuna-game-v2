@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-19T10:08:43.350Z",
+  "bossId": "leviathan",
+  "displayName": "Leviathan",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A04",
+    "A05",
+    "A06"
+  ],
+  "framesReworked": 640,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "3fc1175ba356412d5fc7f88cc53e2ecab8fb2e86f50c749e87e46b0eb7bf884b",
+  "projectilesLocked": true,
+  "projectilesSha256": "295da0fa2c6c540e76bd2cdd7eb83b2263a57269e267f11bf85d3b8008d2b0c8",
+  "worstBeforeLead": -47,
+  "worstAfterLead": 30,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

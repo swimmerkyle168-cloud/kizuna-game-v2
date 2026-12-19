@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-19T10:17:55.689Z",
+  "bossId": "dreadnot",
+  "displayName": "Dreadnought",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07"
+  ],
+  "skippedAttacks": [],
+  "framesReworked": 896,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "a7da24a6dc8f2873ae0253cc5e247589e9be0077ba2cf20b94f70da0722d4d84",
+  "projectilesLocked": true,
+  "projectilesSha256": "6987babb024de7f1af26ead2372160d6a63774a98e53977020ad9f0f575502c4",
+  "worstBeforeLead": 0,
+  "worstAfterLead": 46,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "projectileSheetsCount": 5,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

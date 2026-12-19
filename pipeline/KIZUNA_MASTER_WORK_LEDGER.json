@@ -1,6 +1,18 @@
 {
   "schema_version": "2.0.0-kizuna-master-work-ledger",
   "generated_at": "2026-12-16T08:46:00.000Z",
+  "reconciled_at": "2026-12-18T09:05:00.000Z",
+  "canonical_truth_status": "SUPERSEDED_COUNTS_RECONCILED",
+  "authoritative_sources": {
+    "roster_combat_parity": "pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json",
+    "hydrogen_sweep_handoff": "pipeline/HYDROGEN_ROSTER_COMBAT_SWEEP_HANDOFF.md",
+    "completion_worklist": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+    "protected_baselines": "pipeline/approved_boss_baselines.json"
+  },
+  "supersession_notes": [
+    "Historical Dec 14-16 task labels referencing 19-boss or 25-boss parity counts (H-01, H-03, H-04, H-05) are retained as historical audit trail and explicitly superseded by the canonical 30-boss / 210-slot audit in pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json and pipeline/HYDROGEN_ROSTER_COMBAT_SWEEP_HANDOFF.md.",
+    "Completion tracking from Dec 18 onward is governed by pipeline/KIZUNA_COMPLETION_WORKLIST.json (CMP-01..CMP-25)."
+  ],
   "critical_path_ids": [
     "H-01",
     "H-03",

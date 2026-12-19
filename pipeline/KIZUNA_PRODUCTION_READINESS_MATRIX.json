@@ -1,0 +1,396 @@
+{
+  "schema_version": "1.0.0-kizuna-production-readiness-matrix",
+  "generated_at": "2026-12-18T07:05:00.000Z",
+  "audit_mode": "READ_ONLY_PREMORTEM_CHECKPOINT",
+  "launch_verdict": "NO_GO_FAILS_LAUNCH_TOMORROW",
+  "classification_counts": {
+    "PRODUCTION_READY": 1,
+    "REQUIRES_CREATOR_APPROVAL": 3,
+    "PARTIAL_NEEDS_INTEGRATION": 8,
+    "PROTOTYPE_OR_SANDBOX_ONLY": 2,
+    "MISSING_OR_BROKEN": 3
+  },
+  "systems": [
+    {
+      "system": "Core Simulation Loop & Fixed-Timestep Engine (combat_engine.mjs core)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "PARTIAL_NEEDS_INTEGRATION",
+      "confirmed_defects": [
+        "firePlayerPrimary() spawns short-range projectiles for melee classes instead of swept physical melee capsules (combat_engine.mjs:832-862).",
+        "207/210 boss attacks still bypass evaluateWorld25DWeaponContact()."
+      ],
+      "missing_capabilities": [
+        "Unified swept-weapon hit resolution shared between player melee swings and boss melee attacks."
+      ],
+      "quality_gaps": [
+        "Cosmetic hero slash ribbon (hero_avatar_rig.mjs) decoupled from actual projectile damage box."
+      ],
+      "release_blockers": ["RISK-001", "RISK-008"],
+      "recommended_action": "Retain fixed 60Hz loop, graze/i-frame/status/item math; upgrade player melee + remaining boss melee onto unified 2.5D swept contact.",
+      "dependencies": ["CREATOR_APPROVAL_WAVE1_COLD_REVIEW"],
+      "estimated_effort": "3.5-6.0 days (combined combat unification)",
+      "owner": "Agent B",
+      "acceptance_test": "Unified melee/ranged/boss parity suite + browser verification across 30 bosses.",
+      "creator_approval": "PENDING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "system": "Boss Attack Spatial Contract & Readability Pipeline (attack_spatial_contract.mjs + boss_director.mjs)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "REQUIRES_CREATOR_APPROVAL",
+      "confirmed_defects": [
+        "21 P1_BENCHMARK_PARITY slots on the 6 protected benchmark bosses + indie.A02 P2_MEDIUM (audit_full_boss_roster_parity.mjs).",
+        "Only Ronin A01, King Wobble A01, and Honey Bear A01 run canonical notify timelines (boss_director.mjs:2785-2909)."
+      ],
+      "missing_capabilities": [
+        "Dual-boss (Level 31 Pip & Pop) attack coordination gate preventing overlapping unavoidable patterns.",
+        "Physical frame pixel-to-telegraph automated validator across all 210 slots."
+      ],
+      "quality_gaps": [
+        "167/168 non-protected slots pass coarse 2D bounding overlap while still using legacy castTick timing."
+      ],
+      "release_blockers": ["RISK-001", "RISK-009"],
+      "recommended_action": "Fix indie.A02, migrate all remaining slots onto canonical notify timelines, and seek explicit Creator ruling on the 21 benchmark parity slots.",
+      "dependencies": ["CREATOR_BENCHMARK_RULING"],
+      "estimated_effort": "2.0-3.5 days",
+      "owner": "Agent B",
+      "acceptance_test": "0 P0/P1 unapproved discrepancies in audit_full_boss_roster_parity.mjs + visual verification in KIZUNA_COLD_REVIEW.html.",
+      "creator_approval": "AWAITING_CREATOR_COLD_REVIEW"
+    },
+    {
+      "system": "Boss Artwork, Packs & Secondary Motion (models/pack/*.kpack.json + arena_renderer.mjs)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "MISSING_OR_BROKEN",
+      "confirmed_defects": [
+        "models/pack/core_secrets.kpack.json missing on disk (404 on boot/Gatekeeper).",
+        "boss_gatekeeper.kpack.json and boss_storm.kpack.json do not exist; storm reuses boss_conductor.",
+        "3 Forged Insect bosses + Gatekeeper + Storm (35 slots) have empty projectile keys [].",
+        "Prebaked bosses lack physics-reactive secondary motion in gameplay."
+      ],
+      "missing_capabilities": [
+        "Secondary spring motion baked or velocity-coupled for capes, wings, hair, tails.",
+        "Dedicated packs for Gatekeeper, Storm Sovereign, and Forged Insect projectiles."
+      ],
+      "quality_gaps": [
+        "Noticeable rigid cape/robe silhouettes on prebaked boss sprites during rapid lunges."
+      ],
+      "release_blockers": ["RISK-003", "RISK-011", "RISK-012"],
+      "recommended_action": "Preserve all 6 protected benchmark SHA-256 hashes 100%; bake core_secrets, gatekeeper, storm, and forged insect projectile packs; wire secondary motion.",
+      "dependencies": ["CREATOR_ART_SPEC_SECRETS_AND_STORM"],
+      "estimated_effort": "4.0-6.5 days",
+      "owner": "Agent C",
+      "acceptance_test": "All 30 bosses & secret collectibles load from .kpack.json with 0 404s and 6/6 protected hashes intact.",
+      "creator_approval": "REQUIRED_FOR_NEW_AND_REBAKED_PACKS"
+    },
+    {
+      "system": "31-Level Progression, NG+ & Secret Levels (boss_director.mjs + contracts.mjs + KIZUNA.html)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "MISSING_OR_BROKEN",
+      "confirmed_defects": [
+        "EXCEL_TBD_BOSS_SLOTS locks porkking, hollowwarden, storm, crystalwarden to A01-only and locks indie A06 (contracts.mjs:347-353).",
+        "hollowwarden is orphaned (excluded from REGULAR_24_BOSS_IDS and absent from SECRET_BOSS_IDS).",
+        "saveData.secrets flags persist globally across NG+, blocking secret re-spawns; mob_pig_elite absent from main encounters."
+      ],
+      "missing_capabilities": [
+        "Per-run reset of secret portal progression vs account-lifetime codex unlocks."
+      ],
+      "quality_gaps": [
+        "Legacy CITADEL_31_WAVES / NG_TIERS tables still linger alongside createRunSchedule."
+      ],
+      "release_blockers": ["RISK-002", "RISK-004", "RISK-015"],
+      "recommended_action": "Clear verified EXCEL_TBD locks, wire Hollow Warden canonical unlock/spawn, separate per-run secret flags from account achievements, and test full NG->NG+1 cycle.",
+      "dependencies": ["RISK-003"],
+      "estimated_effort": "2.0-3.0 days",
+      "owner": "Agent F",
+      "acceptance_test": "Automated 31+3+NG+ simulation confirming all 30 bosses reachable and A01-A07 unlocked by tier.",
+      "creator_approval": "REQUIRED_FOR_HOLLOW_WARDEN_AND_TBD_UNLOCKS"
+    },
+    {
+      "system": "Sev & SevF Avatars & Transformations (core_heroes.kpack.json + hero_avatar_rig.mjs)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "REQUIRES_CREATOR_APPROVAL",
+      "confirmed_defects": [
+        "6 Wave 2 forms (swarm, tempest, void x Sev/SevF) are DEFERRED_WAVE2_PENDING_REVIEW.",
+        "Avatar audit baseline scale (0.42) mismatches hero_avatar_rig.mjs live scale (0.52 / 0.58)."
+      ],
+      "missing_capabilities": [
+        "Wave 2 silhouette differentiation & socket calibration for Swarm, Tempest, and Void forms."
+      ],
+      "quality_gaps": [
+        "8 Wave 1 forms awaiting Creator visual approval before Wave 2 proceeds."
+      ],
+      "release_blockers": ["RISK-013"],
+      "recommended_action": "Preserve Wave 1 Valkyrie wings & werewolf/base calibration pending Creator gate, then complete Wave 2 6 forms.",
+      "dependencies": ["CREATOR_APPROVAL_WAVE1_AVATARS"],
+      "estimated_effort": "2.5 days",
+      "owner": "Agent E",
+      "acceptance_test": "All 14 avatar forms pass IoU < 0.80 silhouette distinction, 8-dir sockets, and unarmed weapon overlay.",
+      "creator_approval": "PENDING_WAVE1_THEN_WAVE2"
+    },
+    {
+      "system": "233-Item Loot Economy, Affixes & Item Art Engine (loot_economy.mjs + item_art_engine.mjs + artifact_inspector.mjs)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "REQUIRES_CREATOR_APPROVAL",
+      "confirmed_defects": [
+        "Only 11 distinct hand-tuned item recipes exist (CALIBRATION_5 + CALIBRATION_8); 222 items use procedural keyword/hash combinations (Shield max IoU 0.7967).",
+        "Imports MASTER_233_ITEMS_CATALOG from kizuna-2-handoff/."
+      ],
+      "missing_capabilities": [
+        "Hand-authored override recipes for high-prestige boss/mythic/shield/charm items to guarantee unmistakable Aura-OFF individuality."
+      ],
+      "quality_gaps": [
+        "Self-referential binary mask IoU test inside item_art_engine.mjs overestimates visual uniqueness."
+      ],
+      "release_blockers": ["RISK-014", "RISK-021"],
+      "recommended_action": "Preserve functional loot_economy/reroll/stash/paperdoll mechanics; relocate DB out of kizuna-2-handoff/ into src/shared/; expand bespoke visual overrides where IoU > 0.72.",
+      "dependencies": ["RISK-021"],
+      "estimated_effort": "3.0-4.5 days",
+      "owner": "Agent D",
+      "acceptance_test": "Aura-OFF IoU <= 0.72 + Creator blind-recognition test on sample Mythic/Boss/Shield items.",
+      "creator_approval": "PENDING_CREATOR_VISUAL_BLIND_TEST"
+    },
+    {
+      "system": "In-House 3D-to-ASCII Character Forge (KIZUNA_CHARACTER_FORGE.html + src/forge/*.mjs)",
+      "consolidation_decision": "CONSOLIDATE",
+      "current_status": "PROTOTYPE_OR_SANDBOX_ONLY",
+      "confirmed_defects": [
+        "index.html defaults to launching Character Forge instead of KIZUNA.html.",
+        "Imports 3D engine/part-kit directly from kizuna-2-handoff/.",
+        "Some src/forge/*.mjs helpers (spring solver, crystal shell, export gates) are only partially wired to Forge DOM."
+      ],
+      "missing_capabilities": [
+        "Decoupled studio tooling separated cleanly from player game entry URL."
+      ],
+      "quality_gaps": [
+        "7,322-line HTML file mixing UI markup, Three.js scene orchestration, and studio state."
+      ],
+      "release_blockers": ["RISK-007", "RISK-021", "RISK-024"],
+      "recommended_action": "Keep Forge as internal/Creator studio behind ?view=forge, consolidate shared 3D modules into src/shared/, and finish wiring export/spring controls.",
+      "dependencies": ["RISK-021"],
+      "estimated_effort": "2.0 days",
+      "owner": "Agent D",
+      "acceptance_test": "Full Forge sculpt -> spring animate -> 11-stage export -> verify .kpack.json round-trip in Playwright.",
+      "creator_approval": "CREATOR_TOOLING_SIGN_OFF"
+    },
+    {
+      "system": "UI/UX, HUD, Codex & Settings (KIZUNA.html + ui_theme.css)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "PARTIAL_NEEDS_INTEGRATION",
+      "confirmed_defects": [
+        "Title & Codex copy still reads '28-Boss' instead of 30 bosses (KIZUNA.html:380,509).",
+        "No Settings UI to remap saveData.settings.keybinds.",
+        "No Co-op lobby/HUD UI despite coop_session_manager.mjs existing."
+      ],
+      "missing_capabilities": [
+        "Interactive keybind capture controls.",
+        "Visual telegraph color & graze legend during onboarding."
+      ],
+      "quality_gaps": [
+        "Unverified responsive ergonomics across 1280x720 and ultrawide viewports."
+      ],
+      "release_blockers": ["RISK-019", "RISK-028"],
+      "recommended_action": "Fix 30-boss copy, add keybind remapping UI, polish FTUE cues, and verify responsive layouts in Playwright.",
+      "dependencies": [],
+      "estimated_effort": "2.0 days",
+      "owner": "Agent G",
+      "acceptance_test": "Playwright layout & interaction audit across Title, HUD, Shop, Codex, and Settings at 3 viewport sizes.",
+      "creator_approval": "CREATOR_UI_SIGN_OFF"
+    },
+    {
+      "system": "Story, Dacerd Lore & Boss Cinematics (dacerd_story.mjs + cinematics_tutorial.mjs)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "PARTIAL_NEEDS_INTEGRATION",
+      "confirmed_defects": [
+        "KIZUNA.html:715 defaults skipOpening: true even on first playthrough.",
+        "Only 1 of 30 bosses (Wave 2 Frost) has an entrance/defeat cue; 29 others spawn flat.",
+        "dacerd_story.mjs is only 57 lines of static 1-line strings."
+      ],
+      "missing_capabilities": [
+        "Milestone boss intro/outro cues (Rotation 1/2 shifts, Pip & Pop Finale, Secret Bosses, Jamina ending)."
+      ],
+      "quality_gaps": [
+        "Thin narrative connective tissue between Dacerd Citadel lore and in-arena boss encounters."
+      ],
+      "release_blockers": ["RISK-017"],
+      "recommended_action": "Enable opening beat on true first-run saves, add lightweight boss entrance/victory beats, and enrich Dacerd/Jamina/Pip&Pop story beats.",
+      "dependencies": ["RISK-003"],
+      "estimated_effort": "2.5 days",
+      "owner": "Agent H",
+      "acceptance_test": "Fresh-save walkthrough confirming opening, Wave 1 tutorial, milestone boss cues, and ending epilogues trigger cleanly.",
+      "creator_approval": "CREATOR_NARRATIVE_APPROVAL"
+    },
+    {
+      "system": "Procedural WebAudio & Combat Foley (audio_engine.mjs)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "PARTIAL_NEEDS_INTEGRATION",
+      "confirmed_defects": [
+        "9 bosses missing dedicated BOSS_MOTIFS entries.",
+        "Queued setTimeout multi-note SFX chains cannot cancel cleanly on mute/pause."
+      ],
+      "missing_capabilities": [
+        "Foley punch/impact/graze/parry layering and WebAudio lookahead scheduler."
+      ],
+      "quality_gaps": [
+        "240ms setInterval oscillator loop lacks dynamic impact weight compared to boss visuals."
+      ],
+      "release_blockers": ["RISK-018"],
+      "recommended_action": "Expand motifs to all 30 bosses, replace setTimeout SFX chains with cancellable WebAudio gain/scheduler nodes, and deepen impact envelopes.",
+      "dependencies": [],
+      "estimated_effort": "2.0 days",
+      "owner": "Agent I",
+      "acceptance_test": "All 30 bosses have distinct motifs; mute/pause yields immediate 0 dB silence; Chrome autoplay unlock verified.",
+      "creator_gate": "CREATOR_AUDIO_PASS"
+    },
+    {
+      "system": "Accessibility & Multi-Input Controls",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "PARTIAL_NEEDS_INTEGRATION",
+      "confirmed_defects": [
+        "No user-facing Reduced Motion toggle in Settings (OS-only on boot).",
+        "No audio event captions/subtitles.",
+        "No touch controls despite gamepad + keyboard/mouse support."
+      ],
+      "missing_capabilities": [
+        "Subtitles/captions channel, manual Reduced Motion toggle, keybind UI, optional touch controls."
+      ],
+      "quality_gaps": [
+        "Critical audio-only or subtle cues lack redundant caption/visual indicators."
+      ],
+      "release_blockers": ["RISK-020"],
+      "recommended_action": "Add Reduced Motion toggle, Audio Captions toggle, and keybind remapper; decide Desktop-Only vs touch overlay for v1.0.",
+      "dependencies": ["RISK-019"],
+      "estimated_effort": "2.0 days",
+      "owner": "Agent I",
+      "acceptance_test": "Accessibility audit verifying keyboard-only navigation, colorblind modes, reduced motion, captions, and gamepad parity.",
+      "creator_approval": "CREATOR_UX_SIGN_OFF"
+    },
+    {
+      "system": "Streaming KPack Cache & Chrome 60 FPS Runtime (kpack_streamer.mjs + arena_renderer.mjs)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "PARTIAL_NEEDS_INTEGRATION",
+      "confirmed_defects": [
+        "No verified real Chromium GPU/memory telemetry (all perf tests are simulated Node checks)."
+      ],
+      "missing_capabilities": [
+        "Playwright Chromium 60 FPS & heap benchmark across heavy waves and Level 31 Pip & Pop."
+      ],
+      "quality_gaps": [
+        "Unverified integrated-GPU frame pacing when prewarming 15-21 MB boss packs mid-shop."
+      ],
+      "release_blockers": ["RISK-022"],
+      "recommended_action": "Keep 48 MB byte-budget LRU + 128 bitmap cap; profile live Chrome frames and eliminate any GC/raster spikes > 14ms.",
+      "dependencies": ["RISK-003", "RISK-010"],
+      "estimated_effort": "2.0 days",
+      "owner": "Agent J",
+      "acceptance_test": "Chromium integrated-GPU profile: p95 frame time <= 16.6ms, 0 OOM/context-lost errors across 34-level run.",
+      "creator_approval": "PLAYABLE_60FPS_PROOF"
+    },
+    {
+      "system": "Local Save & Recovery (save_codex.mjs)",
+      "consolidation_decision": "PRESERVE_UNCHANGED",
+      "current_status": "PRODUCTION_READY",
+      "confirmed_defects": [],
+      "missing_capabilities": [],
+      "quality_gaps": [
+        "Minor coupling: global secrets persistence triggers NG+ secret lock bug in KIZUNA.html."
+      ],
+      "release_blockers": [],
+      "recommended_action": "Preserve v3 schema, KIZUNA_RECOVERY_SNAPSHOT_V2, damagedLegacyStats recovery, and keybind normalization intact; only extend clean run-vs-account secret field split if needed.",
+      "dependencies": [],
+      "estimated_effort": "0.5 days (minor extension for run-secrets)",
+      "owner": "Agent K",
+      "acceptance_test": "Existing save_codex + recovery tests pass + NG+ secret reset check.",
+      "creator_approval": "ALREADY_VERIFIED_IN_WS_P0_2"
+    },
+    {
+      "system": "Firebase Cloud Save, Firestore Rules & Server Security (cloud_save.mjs + firestore.rules + server.js)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "MISSING_OR_BROKEN",
+      "confirmed_defects": [
+        "server.js exposes unauthenticated POST /api/workspace/write-file and POST/DELETE /api/forge/characters routes.",
+        "firestore.rules only checks index [0] of stash and discoveredItems arrays.",
+        "Firestore Emulator 16-case suite has never executed in CI (firebase/firestore missing from node_modules)."
+      ],
+      "missing_capabilities": [
+        "Production server mode disabling studio write routes.",
+        "Live Emulator verification + v1/v2->v3 cloud restore migration tests."
+      ],
+      "quality_gaps": [
+        "No CSP/security headers or request rate limits in server.js."
+      ],
+      "release_blockers": ["RISK-005", "RISK-016", "RISK-029"],
+      "recommended_action": "Lock down server.js write routes to explicit dev-only auth/localhost, tighten cloud_save validation, and pass live Firestore Emulator 16-case tests before deploying rules.",
+      "dependencies": [],
+      "estimated_effort": "2.0 days",
+      "owner": "Agent K",
+      "acceptance_test": "403/404 on studio write endpoints in prod mode + 16/16 passing Firestore Emulator suite.",
+      "creator_approval": "SECURITY_REVIEW_BEFORE_RULE_DEPLOY"
+    },
+    {
+      "system": "Cooperative PvE Multiplayer (coop_session_manager.mjs + server.js:516-605)",
+      "consolidation_decision": "REPLACE",
+      "current_status": "PROTOTYPE_OR_SANDBOX_ONLY",
+      "confirmed_defects": [
+        "In-memory Map (max 64) REST+SSE seed/attack-pick broadcaster only — no WebSocket transport, no 60Hz authoritative sim, no player position/HP/projectile sync, no shared loot ownership, no reconnect recovery, no UI in KIZUNA.html."
+      ],
+      "missing_capabilities": [
+        "True real-time 2-to-4 player netcode (WebSockets, authoritative tick sync, lag compensation, KIZUNA.html Co-op lobby/HUD)."
+      ],
+      "quality_gaps": [
+        "Co-op tests only validate local JS lobby manager + REST mock, giving false readiness impression."
+      ],
+      "release_blockers": ["RISK-006"],
+      "recommended_action": "Either descope Co-op out of v1.0 launch into post-launch milestone OR replace REST/SSE prototype with authoritative WebSocket room sim + KIZUNA.html Lobby UI.",
+      "dependencies": ["RISK-001", "RISK-005"],
+      "estimated_effort": "8.0 days (if shipped in v1.0) / 0.5 days (if cleanly gated behind post-launch flag)",
+      "owner": "Agent L",
+      "acceptance_test": "2-browser Playwright co-op fight clearing Wave 1 & Boss with identical state/loot & reconnect.",
+      "creator_approval": "CREATOR_V1_SCOPE_DECISION_REQUIRED"
+    },
+    {
+      "system": "Automated Testing & Verification (tests/*.test.mjs + scripts/)",
+      "consolidation_decision": "UPGRADE_IN_PLACE",
+      "current_status": "PARTIAL_NEEDS_INTEGRATION",
+      "confirmed_defects": [
+        "Zero headless Chromium/Playwright runtime tests.",
+        "36 static readFileSync checks & self-referential canvas IoU audit mask live visual/gameplay defects.",
+        "Intermittent 89/90 concurrency failure observed during parallel node --test run."
+      ],
+      "missing_capabilities": [
+        "Browser E2E tests, visual screenshot diff gates, 60 FPS regression trace, Firestore emulator CI."
+      ],
+      "quality_gaps": [
+        "False green signal: tests can pass while the live game crashes or renders wrong hitboxes."
+      ],
+      "release_blockers": ["RISK-010", "RISK-026"],
+      "recommended_action": "Keep pure logic unit tests; replace brittle source-grep checks with real behavior + Playwright Chrome E2E + protected SHA lock test.",
+      "dependencies": ["RISK-007"],
+      "estimated_effort": "3.0 days",
+      "owner": "Agent M",
+      "acceptance_test": "20/20 clean parallel runs + green Playwright Chrome E2E + green Firestore Emulator suite.",
+      "creator_approval": "QA_SIGN_OFF"
+    },
+    {
+      "system": "Build, Packaging & Release Engineering (package.json + index.html + server.js)",
+      "consolidation_decision": "REPLACE",
+      "current_status": "MISSING_OR_BROKEN",
+      "confirmed_defects": [
+        "index.html redirects players to KIZUNA_CHARACTER_FORGE.html instead of KIZUNA.html.",
+        "package.json build & lint are identical node --check syntax checks.",
+        "Runtime imports depend on 1.3 GB kizuna-2-handoff/; legacy 1.4 MB KIZUNA_Complete_Edition.html still sits at root."
+      ],
+      "missing_capabilities": [
+        "Reproducible production bundle (dist/), asset SHA manifest, compression, CSP headers, and clean root routing."
+      ],
+      "quality_gaps": [
+        "2.7 GB unoptimized workspace footprint prevents clean static/Node release deployment."
+      ],
+      "release_blockers": ["RISK-007", "RISK-021", "RISK-023", "RISK-031"],
+      "recommended_action": "Relocate shared imports out of kizuna-2-handoff/, route index.html to KIZUNA.html, replace build script with real Vite/esbuild packager + integrity manifest.",
+      "dependencies": ["RISK-021"],
+      "estimated_effort": "2.5 days",
+      "owner": "Agent M",
+      "acceptance_test": "Clean dist/ artifact boots standalone without kizuna-2-handoff/ or models/export/ and passes Chrome smoke test.",
+      "creator_approval": "RELEASE_CANDIDATE_GATE"
+    }
+  ]
+}

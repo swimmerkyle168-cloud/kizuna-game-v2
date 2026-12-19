@@ -6,7 +6,7 @@
  * Implements non-destructive outward-extruded faceted Crystal Shell Growth geometry.
  */
 import * as THREE from 'three';
-import { hexToRgb } from '../../kizuna-2-handoff/scripts/lib/kizuna_3d_skeletal_engine.mjs';
+import { hexToRgb } from '../shared/kizuna_3d_skeletal_engine.mjs';
 
 export const MATERIAL_VFX_LAYERS = Object.freeze([
   'physical',

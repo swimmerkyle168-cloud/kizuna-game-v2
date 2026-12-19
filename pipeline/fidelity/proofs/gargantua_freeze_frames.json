@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-19T10:17:50.142Z",
+  "bossId": "gargantua",
+  "displayName": "Gargantua",
+  "sampleAttack": "A03",
+  "reworkedAttacks": [
+    "A03",
+    "A04",
+    "A06",
+    "A07"
+  ],
+  "skippedAttacks": [],
+  "framesReworked": 512,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "bea9c9c56a1cd14c81ebdcdb0c944fe3bf3771ba7395f97abb438126de89041c",
+  "projectilesLocked": true,
+  "projectilesSha256": "05e7a18205e746c90b8e01bdaa9e91472451a60443fa52f81c1d2ae6f860f1f9",
+  "worstBeforeLead": -4,
+  "worstAfterLead": 20,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "projectileSheetsCount": 8,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

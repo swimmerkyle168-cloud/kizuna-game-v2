@@ -1,15 +1,16 @@
 {
   "schema": "kizuna.avatar_audit_calibration.v1",
   "wave": "wave1_calibration",
-  "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+  "status": "CREATOR_APPROVED_CG01_WAVE1",
   "lockedWerewolfBodyPlan": "Hunched digitigrade beast with long forelimbs and heavy mane",
   "canonicalRigContract": {
+    "worldUnitPx": 64,
     "states": ["idle", "walk", "dash", "attack_melee", "attack_cast", "hit_react", "dead", "transform"],
     "directions": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
     "sockets": ["GROUND_ANCHOR", "NECK", "LEFT_HAND", "RIGHT_HAND", "BACK_WING_L", "BACK_WING_R"],
     "renderScales": {
-      "humanoidBaseline": 0.42,
-      "werewolfBeast": 0.48,
+      "humanoidBaseline": 0.52,
+      "werewolfBeast": 0.58,
       "bossComparisonBenchmark": {
         "kingWobble": 0.68,
         "honeybear": 0.72,

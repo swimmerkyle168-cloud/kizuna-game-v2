@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0.0-kizuna-release-blockers",
+  "generated_at": "2026-12-18T07:05:00.000Z",
+  "audit_mode": "READ_ONLY_PREMORTEM_CHECKPOINT",
+  "release_decision": "BLOCKED_DO_NOT_SHIP",
+  "blockers": [
+    {
+      "blocker_id": "BLK-01",
+      "priority": "P0",
+      "category": "Combat Readability & Fairness",
+      "title": "207/210 boss attack slots and player melee still use legacy/projectile collision instead of unified swept 2.5D contact",
+      "risk_ref": "RISK-001",
+      "owner": "Agent B",
+      "exit_criterion": "100% of active boss and player melee attacks execute via canonical timeline + physical contact/telegraph parity with 0 unwarned damage."
+    },
+    {
+      "blocker_id": "BLK-02",
+      "priority": "P0",
+      "category": "Progression & Content Lock",
+      "title": "EXCEL_TBD_BOSS_SLOTS silently restricts Pork King, Hollow Warden, Storm, and Crystal Warden to A01-only and locks Indie A06",
+      "risk_ref": "RISK-002",
+      "owner": "Agent F",
+      "exit_criterion": "RC_J:EXCEL_SLOT_TBD_FLAGGED === 0; Rot 1 (A01-A05), Rot 2 (A01-A06), NG+ (A01-A07) unlock properly for every canonical boss."
+    },
+    {
+      "blocker_id": "BLK-03",
+      "priority": "P0",
+      "category": "Missing Critical Pack Assets",
+      "title": "models/pack/core_secrets.kpack.json missing from disk (404); boss_gatekeeper and boss_storm packs missing",
+      "risk_ref": "RISK-003",
+      "owner": "Agent C",
+      "exit_criterion": "core_secrets.kpack.json, boss_gatekeeper.kpack.json, and boss_storm.kpack.json exist on disk, pass schema validation, and load with 0 HTTP 404s."
+    },
+    {
+      "blocker_id": "BLK-04",
+      "priority": "P0",
+      "category": "Unreachable Canonical Boss",
+      "title": "hollowwarden is excluded from REGULAR_24_BOSS_IDS and missing from SECRET_BOSS_IDS (never spawns)",
+      "risk_ref": "RISK-004",
+      "owner": "Agent F",
+      "exit_criterion": "Hollow Warden has a Creator-approved unlock/spawn path verified in full run simulation."
+    },
+    {
+      "blocker_id": "BLK-05",
+      "priority": "P0",
+      "category": "Server Security Vulnerability",
+      "title": "server.js exposes unauthenticated POST /api/workspace/write-file and POST/DELETE /api/forge/characters routes",
+      "risk_ref": "RISK-005",
+      "owner": "Agent K",
+      "exit_criterion": "Studio file/forge write endpoints are gated off in production mode (403/404) and protected by CSRF/localhost checks in dev mode."
+    },
+    {
+      "blocker_id": "BLK-06",
+      "priority": "P0",
+      "category": "Deployment & Entry Routing",
+      "title": "index.html launches KIZUNA_CHARACTER_FORGE.html by default and runtime code imports from 1.3 GB kizuna-2-handoff/",
+      "risk_ref": "RISK-007",
+      "owner": "Agent M",
+      "exit_criterion": "index.html routes players to KIZUNA.html; src/ has zero imports from kizuna-2-handoff/; clean dist/ build runs standalone."
+    },
+    {
+      "blocker_id": "BLK-07",
+      "priority": "P0",
+      "category": "Co-op Multiplayer Scope / Readiness",
+      "title": "coop_session_manager.mjs is an in-memory lobby/seed prototype with zero real-time simulation sync and zero game UI",
+      "risk_ref": "RISK-006",
+      "owner": "Agent L",
+      "exit_criterion": "Either real-time authoritative WebSocket co-op passes 2-client Playwright verification OR Creator formally scopes v1.0 as Single-Player and gates co-op UI off."
+    },
+    {
+      "blocker_id": "BLK-08",
+      "priority": "P0",
+      "category": "Zero Browser / Visual Verification",
+      "title": "No Playwright Chrome E2E, FPS telemetry, or live Firestore Emulator verification exists in the automated pipeline",
+      "risk_ref": "RISK-010",
+      "owner": "Agent M",
+      "exit_criterion": "Green Playwright Chromium E2E + 60 FPS stress gate + 16-case Firestore Emulator pass."
+    },
+    {
+      "blocker_id": "BLK-09",
+      "priority": "P1",
+      "category": "Benchmark & Indie Combat Parity",
+      "title": "21 P1_BENCHMARK_PARITY slots across 6 protected bosses + indie.A02 P2_MEDIUM remain unresolved in parity audit",
+      "risk_ref": "RISK-009",
+      "owner": "Agent B",
+      "exit_criterion": "indie.A02 fixed to >=85% precision; Creator explicitly signs off on whether protected benchmark hitboxes/telegraphs remain locked or recalibrate."
+    },
+    {
+      "blocker_id": "BLK-10",
+      "priority": "P1",
+      "category": "Forged Boss Projectile Assets",
+      "title": "35 attack slots across 3 Forged Insect bosses, Gatekeeper, and Storm use empty projectile keys and procedural fallbacks",
+      "risk_ref": "RISK-011",
+      "owner": "Agent C",
+      "exit_criterion": "All 30 canonical bosses possess authored projectile sprites bound in CANONICAL_BOSS_PROJECTILE_KEYS."
+    },
+    {
+      "blocker_id": "BLK-11",
+      "priority": "P1",
+      "category": "Sev/SevF Wave 2 Avatars",
+      "title": "6 of 14 hero forms (swarm, tempest, void x Sev/SevF) are DEFERRED_WAVE2_PENDING_REVIEW",
+      "risk_ref": "RISK-013",
+      "owner": "Agent E",
+      "exit_criterion": "All 14 hero transformation forms calibrated, socket-verified, IoU < 0.80, and Creator-approved."
+    },
+    {
+      "blocker_id": "BLK-12",
+      "priority": "P1",
+      "category": "NG+ Secret Persistence Bug",
+      "title": "Global saveData.secrets flags block Pork King, Gatekeeper, and Storm re-entry in NG+ runs",
+      "risk_ref": "RISK-015",
+      "owner": "Agent F",
+      "exit_criterion": "Per-run secret portal progress cleanly resets across new runs / NG+ while account codex unlocks persist."
+    },
+    {
+      "blocker_id": "BLK-13",
+      "priority": "P1",
+      "category": "UI Accuracy, FTUE & Accessibility",
+      "title": "Stale '28-Boss' copy, skipped opening beat, missing keybind UI, missing 9 boss audio motifs, and no Reduced Motion toggle",
+      "risk_ref": "RISK-017",
+      "owner": "Agent G",
+      "exit_criterion": "30-boss UI copy synced, keybinds remappable, first-run opening active, 30 audio motifs, and Reduced Motion/Caption toggles functional."
+    }
+  ],
+  "creator_approval_gates": [
+    {
+      "gate_id": "CG-01",
+      "title": "Wave 1 Sev/SevF & Wobble/Honeybear/Roster Combat Cold Review",
+      "blocks": ["RISK-001", "RISK-009", "RISK-013"],
+      "artifacts_to_review": ["KIZUNA_COLD_REVIEW.html", "KIZUNA_CREATOR_SANDBOX.html", "KIZUNA.html"]
+    },
+    {
+      "gate_id": "CG-02",
+      "title": "Protected Benchmark Parity Policy Decision (Ronin, Frost, Moonhowl, Lina, Vespa, Brinebeard)",
+      "blocks": ["RISK-009"],
+      "artifacts_to_review": ["pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json", "pipeline/approved_boss_baselines.json"]
+    },
+    {
+      "gate_id": "CG-03",
+      "title": "Missing Packs & Boss Design Sign-Off (Gatekeeper, Storm Sovereign, Hollow Warden, Core Secrets, Forged Insect Projectiles)",
+      "blocks": ["RISK-002", "RISK-003", "RISK-004", "RISK-011"],
+      "artifacts_to_review": ["pipeline/KIZUNA_SECRET_LEVEL_TRACE.json", "pipeline/KIZUNA_LEVEL_PROGRESSION_TRACE.json"]
+    },
+    {
+      "gate_id": "CG-04",
+      "title": "Co-op v1.0 Scope Decision (Ship Full Real-Time PvE vs Launch Single-Player First)",
+      "blocks": ["RISK-006"],
+      "artifacts_to_review": ["src/game/coop_session_manager.mjs", "server.js"]
+    },
+    {
+      "gate_id": "CG-05",
+      "title": "Final Gold Release Candidate Visual, Audio, 233-Item & Chrome 60 FPS Sign-Off",
+      "blocks": ["ALL_REMAINING_GATES"],
+      "artifacts_to_review": ["KIZUNA.html", "Playwright 60 FPS trace", "Firestore Emulator report"]
+    }
+  ]
+}

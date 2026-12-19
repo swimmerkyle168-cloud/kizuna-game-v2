@@ -42,7 +42,7 @@ test('1. 3-Beat Citadel Opening advances deterministically, skips safely & suppo
   assert.equal(rmPres.opening.completed, true);
 });
 
-test('2. Wave 1 Play-Through-Action Tutorial progresses organically from Move -> Dash/Graze -> Strike & Loot', () => {
+test('2. Wave 1 Play-Through-Action Tutorial progresses organically from Move -> Dash -> Strike & Loot', () => {
   const combat = createCombatState({ rng: createSeededRng(101) });
   const director = createDirectorState();
   spawnWaveEncounter(combat, director, 1);
@@ -55,9 +55,9 @@ test('2. Wave 1 Play-Through-Action Tutorial progresses organically from Move ->
   assert.equal(step.id, 'move');
   combat.player.x += 120;
   step = stepActionTutorial(pres, combat, director, 0);
-  assert.equal(step.id, 'dash_graze');
+  assert.equal(step.id, 'dash');
 
-  // Step 2: Dash or Graze
+  // Step 2: Dash
   triggerBufferedAction(combat.inputBuffer, 'dash');
   stepCombatFrame(combat, (st) => stepBossDirector(st, director));
   step = stepActionTutorial(pres, combat, director, 0);

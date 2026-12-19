@@ -1,0 +1,1583 @@
+{
+  "schemaVersion": "KIZUNA_HYDROGEN_ROSTER_SWEEP_V1",
+  "generatedAt": "2026-12-18T06:23:07.994Z",
+  "directive": "KIZUNA COMPLETE EDITION — P0 FULL BOSS ROSTER COMBAT READABILITY SWEEP",
+  "status": "REPAIRS_COMPLETE_AWAITING_CREATOR_COLD_REVIEW",
+  "canonicalRoster": {
+    "totalBosses": 30,
+    "totalAttackSlots": 210,
+    "regularBosses": 24,
+    "twinFinaleBosses": [
+      "pip",
+      "pop"
+    ],
+    "secretBosses": [
+      "porkking",
+      "hollowwarden",
+      "gatekeeper",
+      "storm"
+    ],
+    "protectedBenchmarks": [
+      "ronin",
+      "brinebeard",
+      "frost",
+      "lina_reverse",
+      "vespa",
+      "moonhowl"
+    ],
+    "aliasesResolved": {
+      "lina": "lina_reverse",
+      "jester": "isoka",
+      "king_wobble": "wobble",
+      "honey_bear": "honeybear",
+      "dreadnought": "dreadnot",
+      "banana_queen": "bananqueen",
+      "thorn_djinn": "thorndjinn",
+      "time_oracle": "timeoracle",
+      "hollow_warden": "hollowwarden",
+      "hollowknight": "hollowwarden",
+      "pork_king": "porkking",
+      "crystalwarden": "frost",
+      "captain_brinebeard": "brinebeard",
+      "the_librarian": "librarian",
+      "the_conductor": "conductor",
+      "condutor": "conductor",
+      "crimson_hornet": "forge_crimson_hornet",
+      "broodmother_widow": "forge_broodmother_widow",
+      "scarab_juggernaut": "forge_scarab_juggernaut",
+      "sora_gateguard": "gatekeeper",
+      "storm_sovereign": "storm"
+    }
+  },
+  "metricsBeforeVsAfter": {
+    "before": {
+      "counts": {
+        "P0_CRITICAL": 96,
+        "P1_HIGH": 49,
+        "P2_MEDIUM": 43,
+        "P3_PASS": 22
+      },
+      "avgRosterIoU": 0.662,
+      "avgRosterPrecision": 0.733,
+      "unwarnedHazardSlots": 93,
+      "rootCauseCounts": {
+        "RC_H:LINGERING_RECOVERY_TELEGRAPH": 208,
+        "RC_B:UNWARNED_DAMAGE": 93,
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION": 83,
+        "RC_G:REACH_MISMATCH": 48,
+        "RC_H:RECOVERY_DAMAGE_LEAK": 20,
+        "RC_C:OVERSIZED_SOLID_FAN_WEDGE": 8,
+        "RC_I:SANDBOX_STAGE2_VS_AUDIT_DIVERGENCE": 2,
+        "RC_A:GENERIC_FALLBACK_NO_CANONICAL_SPEC": 35,
+        "RC_J:MISSING_KPACK_ASSET": 28,
+        "RC_A:DROPPED_A03_RELEASE_HANDLER": 5,
+        "RC_I:STAGE2_VS_CATALOG_DIVERGENCE(270/undefined_vs": 1,
+        "RC_F:SATURN_RING_INNER_EYE_FILLED": 1,
+        "RC_J:EXCEL_SLOT_TBD_FLAGGED": 22
+      }
+    },
+    "after": {
+      "counts": {
+        "P0_CRITICAL": 0,
+        "P1_HIGH": 20,
+        "P2_MEDIUM": 1,
+        "P3_PASS": 189
+      },
+      "avgRosterIoU": 0.893,
+      "avgRosterPrecision": 0.908,
+      "unwarnedHazardSlots": 20,
+      "nonProtectedUnwarnedHazardSlots": 0,
+      "nonProtectedPassSlots": 167,
+      "nonProtectedTotalSlots": 168,
+      "rootCauseCounts": {
+        "RC_B:UNWARNED_DAMAGE": 20,
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION": 15,
+        "RC_G:REACH_MISMATCH": 11,
+        "RC_J:EXCEL_SLOT_TBD_FLAGGED": 22
+      }
+    }
+  },
+  "sharedRootCauseGroups": [
+    {
+      "id": "RC_A",
+      "name": "Generic Fallback / Missing Canonical Spec & Dropped A03 Release",
+      "beforeCount": 40,
+      "afterCount": 0,
+      "fix": "Added full 7-attack canonical specs in src/game/boss_attack_catalog.mjs for forge_crimson_hornet, forge_broodmother_widow, forge_scarab_juggernaut, gatekeeper, and storm; hardened generic A03 release fallback."
+    },
+    {
+      "id": "RC_B",
+      "name": "Unwarned Damage (Tier-2 Extra Rays, Spawn Overshoot, Homing Boomerangs, Thrown Puddle Shift)",
+      "beforeCount": 93,
+      "afterCount": 20,
+      "nonProtectedAfterCount": 0,
+      "fix": "Unified ray/fan calculation via resolveLinearOrFanRaySpec(), clamped maxRangePx = rayRangePx - startOffset - projRadius, added straightReturn for THROW_RETRIEVE boomerangs, anchored spawnZoneOnEnd to locked target."
+    },
+    {
+      "id": "RC_C",
+      "name": "Oversized Solid Fan Wedge Instead of Individual Projectile Lanes",
+      "beforeCount": 8,
+      "afterCount": 0,
+      "fix": "Emitted per-ray capsule telegraphs with rayAngleOffset tracking for all non-protected SPREAD_FAN and RADIAL_SPOKE_EKS attacks."
+    },
+    {
+      "id": "RC_F",
+      "name": "Saturn Ring Inner Safe Eye Filled (Indie A01)",
+      "beforeCount": 1,
+      "afterCount": 0,
+      "fix": "Switched indie_whip_ring to true hollow ring_arc annulus (innerRadius = 52% of outerRadius) with whip shards bounded inside the ring."
+    },
+    {
+      "id": "RC_G",
+      "name": "Oversized Telegraphs & Wobble/Honeybear A01 Sector Tightening",
+      "beforeCount": 131,
+      "afterCount": 26,
+      "nonProtectedAfterCount": 1,
+      "fix": "Tightened Wobble A01 (~36% smaller swept sector) and Honey Bear A01 (~36% smaller 3-beat sectors) in attack_spatial_contract.mjs; added muzzle startOffsetPx and +1px crisp fairness rim on linear capsules; matched summon circles to 16px minion hurtboxes."
+    },
+    {
+      "id": "RC_H",
+      "name": "Lingering Recovery Telegraphs & Recovery Damage Leaks",
+      "beforeCount": 228,
+      "afterCount": 0,
+      "fix": "Added computeRecoverySafeTiming() in boss_director.mjs so every telegraph & active hitbox terminates strictly before Recovery entry."
+    },
+    {
+      "id": "RC_I",
+      "name": "Sandbox / Stage 2 / Production Catalog Spec Divergence",
+      "beforeCount": 3,
+      "afterCount": 0,
+      "fix": "Synced honeybear.A05 (rangePx 270) in boss_attack_catalog.mjs and wobble/honeybear BOSS_ATTACK_RANGE_AUDIT in KIZUNA_CREATOR_SANDBOX.html + byte-identical mirror in kizuna-2-handoff/."
+    }
+  ],
+  "spatialContractRules": {
+    "wobbleA01": {
+      "rInner": 104,
+      "rOuter": 236,
+      "halfSpanRad": 0.5,
+      "activeFrames": "F06-F09",
+      "recoveryClearFrame": "F10"
+    },
+    "honeybearA01": {
+      "beat1": {
+        "rInner": 106,
+        "rOuter": 228,
+        "halfSpanRad": 0.46
+      },
+      "beat2": {
+        "rInner": 72,
+        "rOuter": 148,
+        "halfSpanRad": 0.44
+      },
+      "beat3": {
+        "rInner": 112,
+        "rOuter": 236,
+        "halfSpanRad": 0.46
+      },
+      "activeFrames": "F04-F12",
+      "recoveryClearFrame": "F13"
+    },
+    "projectileFairnessMarginPx": 1,
+    "projectileMuzzleOffsetPx": 16,
+    "summonSpawnCircleRadiusPx": 16,
+    "summonEmergenceHoldFrames": 4,
+    "recoveryBoundaryRule": "activeEnd <= Math.floor(castDuration * 0.78) && totalFrames === activeEnd + 1"
+  },
+  "protectedBenchmarkLocks": {
+    "ronin": {
+      "packPath": "models/pack/boss_ronin.kpack.json",
+      "expectedSha256": "572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907",
+      "actualSha256": "572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907",
+      "intact": true
+    },
+    "brinebeard": {
+      "packPath": "models/pack/boss_brinebeard.kpack.json",
+      "expectedSha256": "b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af",
+      "actualSha256": "b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af",
+      "intact": true
+    },
+    "frost": {
+      "packPath": "models/pack/boss_frost.kpack.json",
+      "expectedSha256": "ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551",
+      "actualSha256": "ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551",
+      "intact": true
+    },
+    "lina_reverse": {
+      "packPath": "models/pack/boss_lina_reverse.kpack.json",
+      "expectedSha256": "65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec",
+      "actualSha256": "65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec",
+      "intact": true
+    },
+    "vespa": {
+      "packPath": "models/pack/boss_vespa.kpack.json",
+      "expectedSha256": "e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb",
+      "actualSha256": "e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb",
+      "intact": true
+    },
+    "moonhowl": {
+      "packPath": "models/pack/boss_moonhowl.kpack.json",
+      "expectedSha256": "b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189",
+      "actualSha256": "b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189",
+      "intact": true
+    }
+  },
+  "sandboxByteIdentity": {
+    "primary": "KIZUNA_CREATOR_SANDBOX.html",
+    "mirror": "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+    "sha256Primary": "13eab235a09e93b3014f76dcc7d46a07c0ae8bb7394de63d8e0528de38248bda",
+    "sha256Mirror": "13eab235a09e93b3014f76dcc7d46a07c0ae8bb7394de63d8e0528de38248bda",
+    "identical": true
+  },
+  "agentAssignments": [
+    {
+      "agent": "Agent A",
+      "role": "Canonical Roster Audit & Baseline Ledger",
+      "exclusiveFiles": [
+        "scripts/audit_full_boss_roster_parity.mjs",
+        "pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT_BEFORE.json",
+        "pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json",
+        "pipeline/KIZUNA_BOSS_ATTACK_PARITY_AUDIT.md"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent B",
+      "role": "Spatial Contract & Wobble/Honeybear A01 Tightening",
+      "exclusiveFiles": [
+        "src/game/attack_spatial_contract.mjs"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent C",
+      "role": "Combat Engine Telegraph Tracking, Muzzle Offset & Straight-Return Boomerangs",
+      "exclusiveFiles": [
+        "src/game/combat_engine.mjs"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent D",
+      "role": "Canonical Attack Catalog (30 Bosses / 210 Slots, Zero Generic Fallback)",
+      "exclusiveFiles": [
+        "src/game/boss_attack_catalog.mjs"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent E",
+      "role": "Boss Director Unified Ray/Fan/Spoke/Ring/Summon/Recovery-Safe Timing",
+      "exclusiveFiles": [
+        "src/game/boss_director.mjs"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent F",
+      "role": "Sandbox & Stage 2 Mirror Sync + Byte-Identity Lock",
+      "exclusiveFiles": [
+        "KIZUNA_CREATOR_SANDBOX.html",
+        "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent G",
+      "role": "Cold Review Tooling (30-Boss BEFORE/AFTER Tab & Live Arena Cold-Tester)",
+      "exclusiveFiles": [
+        "KIZUNA_COLD_REVIEW.html"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent H",
+      "role": "Hydrogen Handoff Packaging & Resume Checkpoint",
+      "exclusiveFiles": [
+        "pipeline/HYDROGEN_ROSTER_COMBAT_SWEEP_HANDOFF.json",
+        "pipeline/HYDROGEN_ROSTER_COMBAT_SWEEP_HANDOFF.md"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent I",
+      "role": "Automated Full-Roster Fairness, Sev/SevF Hurtbox, Hash & 60 FPS Tests",
+      "exclusiveFiles": [
+        "tests/full_boss_roster_combat_parity.test.mjs"
+      ],
+      "status": "COMPLETE"
+    },
+    {
+      "agent": "Agent J",
+      "role": "Creator Cold-Review Verification & Final Sign-Off Gate",
+      "exclusiveFiles": [
+        "(read-only review across KIZUNA_COLD_REVIEW.html, KIZUNA_CREATOR_SANDBOX.html, KIZUNA.html)"
+      ],
+      "status": "AWAITING_CREATOR"
+    }
+  ],
+  "bossSummaries": [
+    {
+      "bossId": "frost",
+      "bossName": "Frost Titan",
+      "group": "REGULAR_24",
+      "isProtected": true,
+      "before": {
+        "avgIoU": 0.811,
+        "avgPrecision": 0.881,
+        "p0": 0,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.796,
+        "avgPrecision": 0.864,
+        "p0": 0,
+        "pass": 0,
+        "maxUnwarnedPct": 43.35
+      }
+    },
+    {
+      "bossId": "ronin",
+      "bossName": "Ronin",
+      "group": "REGULAR_24",
+      "isProtected": true,
+      "before": {
+        "avgIoU": 0.497,
+        "avgPrecision": 0.571,
+        "p0": 0,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.497,
+        "avgPrecision": 0.571,
+        "p0": 0,
+        "pass": 0,
+        "maxUnwarnedPct": 96.08
+      }
+    },
+    {
+      "bossId": "isoka",
+      "bossName": "Isoka",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.488,
+        "avgPrecision": 0.536,
+        "p0": 6,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.9,
+        "avgPrecision": 0.905,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 3.92
+      }
+    },
+    {
+      "bossId": "moonhowl",
+      "bossName": "Moonhowl",
+      "group": "REGULAR_24",
+      "isProtected": true,
+      "before": {
+        "avgIoU": 0.818,
+        "avgPrecision": 0.864,
+        "p0": 0,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.818,
+        "avgPrecision": 0.864,
+        "p0": 0,
+        "pass": 0,
+        "maxUnwarnedPct": 18.75
+      }
+    },
+    {
+      "bossId": "lina_reverse",
+      "bossName": "Lina Reverse",
+      "group": "REGULAR_24",
+      "isProtected": true,
+      "before": {
+        "avgIoU": 0.64,
+        "avgPrecision": 0.753,
+        "p0": 0,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.64,
+        "avgPrecision": 0.753,
+        "p0": 0,
+        "pass": 0,
+        "maxUnwarnedPct": 70.22
+      }
+    },
+    {
+      "bossId": "wobble",
+      "bossName": "Wobble",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.858,
+        "avgPrecision": 0.895,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.984,
+        "avgPrecision": 0.99,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 3.49
+      }
+    },
+    {
+      "bossId": "forge_crimson_hornet",
+      "bossName": "Crimson Hornet",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.581,
+        "avgPrecision": 0.776,
+        "p0": 7,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.932,
+        "avgPrecision": 0.933,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.44
+      }
+    },
+    {
+      "bossId": "forge_broodmother_widow",
+      "bossName": "Broodmother Widow",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.549,
+        "avgPrecision": 0.696,
+        "p0": 7,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.936,
+        "avgPrecision": 0.937,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.42
+      }
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "bossName": "Scarab Juggernaut",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.527,
+        "avgPrecision": 0.669,
+        "p0": 7,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.937,
+        "avgPrecision": 0.938,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.42
+      }
+    },
+    {
+      "bossId": "honeybear",
+      "bossName": "Honeybear",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.852,
+        "avgPrecision": 0.889,
+        "p0": 3,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.948,
+        "avgPrecision": 0.95,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 1.05
+      }
+    },
+    {
+      "bossId": "vespa",
+      "bossName": "Vespa",
+      "group": "REGULAR_24",
+      "isProtected": true,
+      "before": {
+        "avgIoU": 0.57,
+        "avgPrecision": 0.65,
+        "p0": 0,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.57,
+        "avgPrecision": 0.65,
+        "p0": 0,
+        "pass": 0,
+        "maxUnwarnedPct": 100
+      }
+    },
+    {
+      "bossId": "gargantua",
+      "bossName": "Gargantua",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.764,
+        "avgPrecision": 0.832,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.974,
+        "avgPrecision": 0.976,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.94
+      }
+    },
+    {
+      "bossId": "conductor",
+      "bossName": "The Conductor",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.573,
+        "avgPrecision": 0.59,
+        "p0": 5,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.914,
+        "avgPrecision": 0.915,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.28
+      }
+    },
+    {
+      "bossId": "dreadnot",
+      "bossName": "Dreadnought",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.658,
+        "avgPrecision": 0.775,
+        "p0": 4,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.97,
+        "avgPrecision": 0.97,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0
+      }
+    },
+    {
+      "bossId": "indie",
+      "bossName": "Indie",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.621,
+        "avgPrecision": 0.636,
+        "p0": 3,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.935,
+        "avgPrecision": 0.935,
+        "p0": 0,
+        "pass": 6,
+        "maxUnwarnedPct": 0
+      }
+    },
+    {
+      "bossId": "librarian",
+      "bossName": "The Librarian",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.7,
+        "avgPrecision": 0.732,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.981,
+        "avgPrecision": 0.982,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.37
+      }
+    },
+    {
+      "bossId": "brinebeard",
+      "bossName": "Captain Brinebeard",
+      "group": "REGULAR_24",
+      "isProtected": true,
+      "before": {
+        "avgIoU": 0.713,
+        "avgPrecision": 0.759,
+        "p0": 0,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.786,
+        "avgPrecision": 0.84,
+        "p0": 0,
+        "pass": 0,
+        "maxUnwarnedPct": 44.29
+      }
+    },
+    {
+      "bossId": "leviathan",
+      "bossName": "Leviathan",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.705,
+        "avgPrecision": 0.736,
+        "p0": 4,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.954,
+        "avgPrecision": 0.956,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.84
+      }
+    },
+    {
+      "bossId": "thorndjinn",
+      "bossName": "Thorn Djinn",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.799,
+        "avgPrecision": 0.827,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.978,
+        "avgPrecision": 0.983,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 3.28
+      }
+    },
+    {
+      "bossId": "bananqueen",
+      "bossName": "Banan Queen",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.721,
+        "avgPrecision": 0.93,
+        "p0": 4,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.966,
+        "avgPrecision": 0.969,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 2.13
+      }
+    },
+    {
+      "bossId": "sugarplum",
+      "bossName": "Sugarplum",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.678,
+        "avgPrecision": 0.686,
+        "p0": 3,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.947,
+        "avgPrecision": 0.947,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.31
+      }
+    },
+    {
+      "bossId": "sora",
+      "bossName": "Sora",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.756,
+        "avgPrecision": 0.811,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.952,
+        "avgPrecision": 0.957,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 3.33
+      }
+    },
+    {
+      "bossId": "starweaver",
+      "bossName": "Starweaver",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.757,
+        "avgPrecision": 0.827,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.969,
+        "avgPrecision": 0.97,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.46
+      }
+    },
+    {
+      "bossId": "timeoracle",
+      "bossName": "Time Oracle",
+      "group": "REGULAR_24",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.799,
+        "avgPrecision": 0.852,
+        "p0": 3,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.944,
+        "avgPrecision": 0.946,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 1.05
+      }
+    },
+    {
+      "bossId": "pip",
+      "bossName": "Pip (Solar Twin)",
+      "group": "TWIN_FINALE",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.465,
+        "avgPrecision": 0.48,
+        "p0": 4,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.902,
+        "avgPrecision": 0.902,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.41
+      }
+    },
+    {
+      "bossId": "pop",
+      "bossName": "Pop (Lunar Twin)",
+      "group": "TWIN_FINALE",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.399,
+        "avgPrecision": 0.419,
+        "p0": 6,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.905,
+        "avgPrecision": 0.907,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.53
+      }
+    },
+    {
+      "bossId": "porkking",
+      "bossName": "Pork King",
+      "group": "SECRET_OR_EXCLUDED",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.729,
+        "avgPrecision": 0.755,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.936,
+        "avgPrecision": 0.936,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.53
+      }
+    },
+    {
+      "bossId": "hollowwarden",
+      "bossName": "Hollow Warden",
+      "group": "SECRET_OR_EXCLUDED",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.75,
+        "avgPrecision": 0.759,
+        "p0": 2,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.925,
+        "avgPrecision": 0.925,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0
+      }
+    },
+    {
+      "bossId": "gatekeeper",
+      "bossName": "Sora Gateguard",
+      "group": "SECRET_OR_EXCLUDED",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.54,
+        "avgPrecision": 0.709,
+        "p0": 7,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.943,
+        "avgPrecision": 0.944,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.4
+      }
+    },
+    {
+      "bossId": "storm",
+      "bossName": "Storm Sovereign",
+      "group": "SECRET_OR_EXCLUDED",
+      "isProtected": false,
+      "before": {
+        "avgIoU": 0.549,
+        "avgPrecision": 0.709,
+        "p0": 7,
+        "pass": 0
+      },
+      "after": {
+        "avgIoU": 0.938,
+        "avgPrecision": 0.938,
+        "p0": 0,
+        "pass": 7,
+        "maxUnwarnedPct": 0.38
+      }
+    }
+  ],
+  "top25RepairedAttacks": [
+    {
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A07",
+      "attackName": "Widow-Bite Beam OHK",
+      "effectKind": "widow_bite_ohk",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.289,
+      "afterIoU": 1,
+      "beforePrecision": 0.528,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 61.1,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 176
+    },
+    {
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A07",
+      "attackName": "Crimson Lance Beam OHK",
+      "effectKind": "hornet_lance_ohk",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.481,
+      "afterIoU": 1,
+      "beforePrecision": 1,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 51.86,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 158
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A07",
+      "attackName": "Solar Scarab Beam OHK",
+      "effectKind": "scarab_solar_ohk",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.412,
+      "afterIoU": 1,
+      "beforePrecision": 0.887,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 56.49,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 158
+    },
+    {
+      "bossId": "gatekeeper",
+      "attackId": "A07",
+      "attackName": "Astral Judgement Beam OHK",
+      "effectKind": "gate_judgement_ohk",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.486,
+      "afterIoU": 1,
+      "beforePrecision": 1,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 51.37,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 158
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A01",
+      "attackName": "Carapace Shard Fan",
+      "effectKind": "scarab_shard_fan",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.238,
+      "afterIoU": 0.92,
+      "beforePrecision": 0.34,
+      "afterPrecision": 0.92,
+      "beforeUnwarnedPct": 55.73,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 155
+    },
+    {
+      "bossId": "gatekeeper",
+      "attackId": "A01",
+      "attackName": "Astral Gate Spread",
+      "effectKind": "gate_astral_spread",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.256,
+      "afterIoU": 0.917,
+      "beforePrecision": 0.427,
+      "afterPrecision": 0.917,
+      "beforeUnwarnedPct": 61.06,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 152
+    },
+    {
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A01",
+      "attackName": "Venom Fang Spray",
+      "effectKind": "widow_venom_spray",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.314,
+      "afterIoU": 0.916,
+      "beforePrecision": 0.568,
+      "afterPrecision": 0.916,
+      "beforeUnwarnedPct": 58.78,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 146
+    },
+    {
+      "bossId": "storm",
+      "attackId": "A07",
+      "attackName": "Sovereign Skyfall Beam OHK",
+      "effectKind": "storm_skyfall_ohk",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.464,
+      "afterIoU": 1,
+      "beforePrecision": 0.832,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 48.73,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 145
+    },
+    {
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A01",
+      "attackName": "Crimson Needle Fan",
+      "effectKind": "hornet_needle_fan",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.337,
+      "afterIoU": 0.891,
+      "beforePrecision": 0.641,
+      "afterPrecision": 0.891,
+      "beforeUnwarnedPct": 58.51,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 144
+    },
+    {
+      "bossId": "gatekeeper",
+      "attackId": "A02",
+      "attackName": "Sanctum Lance Bolt",
+      "effectKind": "gate_lance_bolt",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.423,
+      "afterIoU": 0.964,
+      "beforePrecision": 0.58,
+      "afterPrecision": 0.964,
+      "beforeUnwarnedPct": 38.97,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 136
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A02",
+      "attackName": "Rolling Obsidian Shell",
+      "effectKind": "scarab_shell_shot",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.448,
+      "afterIoU": 0.948,
+      "beforePrecision": 0.628,
+      "afterPrecision": 0.948,
+      "beforeUnwarnedPct": 39.1,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 134
+    },
+    {
+      "bossId": "storm",
+      "attackId": "A01",
+      "attackName": "Tempest Arc Volley",
+      "effectKind": "storm_arc_volley",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.351,
+      "afterIoU": 0.894,
+      "beforePrecision": 0.652,
+      "afterPrecision": 0.894,
+      "beforeUnwarnedPct": 56.83,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 131
+    },
+    {
+      "bossId": "isoka",
+      "attackId": "A02",
+      "attackName": "5-Card Fan Spread",
+      "effectKind": "isoka_fan_cards",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.277,
+      "afterIoU": 0.873,
+      "beforePrecision": 0.412,
+      "afterPrecision": 0.873,
+      "beforeUnwarnedPct": 54.19,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 129
+    },
+    {
+      "bossId": "storm",
+      "attackId": "A02",
+      "attackName": "Thunderbolt Spear",
+      "effectKind": "storm_thunder_spear",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.429,
+      "afterIoU": 0.948,
+      "beforePrecision": 0.592,
+      "afterPrecision": 0.948,
+      "beforeUnwarnedPct": 39.08,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 124
+    },
+    {
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A05",
+      "attackName": "Venom Stinger Nova",
+      "effectKind": "hornet_venom_nova",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.599,
+      "afterIoU": 0.996,
+      "beforePrecision": 0.941,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 37.72,
+      "afterUnwarnedPct": 0.44,
+      "scoreDelta": 119
+    },
+    {
+      "bossId": "gatekeeper",
+      "attackId": "A05",
+      "attackName": "Sanctum Seal Ring",
+      "effectKind": "gate_seal_ring",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.59,
+      "afterIoU": 0.996,
+      "beforePrecision": 0.926,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 38.12,
+      "afterUnwarnedPct": 0.4,
+      "scoreDelta": 119
+    },
+    {
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A05",
+      "attackName": "Acid Silk Ring",
+      "effectKind": "widow_acid_ring",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.621,
+      "afterIoU": 0.996,
+      "beforePrecision": 0.961,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 36.28,
+      "afterUnwarnedPct": 0.42,
+      "scoreDelta": 118
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A05",
+      "attackName": "Tectonic Shell Quake",
+      "effectKind": "scarab_shell_quake",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.556,
+      "afterIoU": 0.996,
+      "beforePrecision": 0.794,
+      "afterPrecision": 1,
+      "beforeUnwarnedPct": 34.99,
+      "afterUnwarnedPct": 0.42,
+      "scoreDelta": 116
+    },
+    {
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A02",
+      "attackName": "Silk Snare Bolt",
+      "effectKind": "widow_silk_bolt",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.594,
+      "afterIoU": 0.943,
+      "beforePrecision": 0.788,
+      "afterPrecision": 0.943,
+      "beforeUnwarnedPct": 29.31,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 111
+    },
+    {
+      "bossId": "indie",
+      "attackId": "A05",
+      "attackName": "Shattering Snake Jar Swarm",
+      "effectKind": "indie_snake_jar",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.196,
+      "afterIoU": 0.919,
+      "beforePrecision": 0.227,
+      "afterPrecision": 0.919,
+      "beforeUnwarnedPct": 40.54,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 111
+    },
+    {
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A02",
+      "attackName": "Piercing Hornet Dart",
+      "effectKind": "hornet_dart",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 0.623,
+      "afterIoU": 0.926,
+      "beforePrecision": 0.82,
+      "afterPrecision": 0.926,
+      "beforeUnwarnedPct": 27.87,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 110
+    },
+    {
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A03",
+      "attackName": "Wing-Blade Cleave",
+      "effectKind": "hornet_wing_cleave",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 1,
+      "afterIoU": 0.88,
+      "beforePrecision": 1,
+      "afterPrecision": 0.88,
+      "beforeUnwarnedPct": 0,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 110
+    },
+    {
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A03",
+      "attackName": "Fang Scythe Rend",
+      "effectKind": "widow_fang_rend",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 1,
+      "afterIoU": 0.88,
+      "beforePrecision": 1,
+      "afterPrecision": 0.88,
+      "beforeUnwarnedPct": 0,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 110
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A03",
+      "attackName": "Horn Gore Cleave",
+      "effectKind": "scarab_horn_cleave",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 1,
+      "afterIoU": 0.875,
+      "beforePrecision": 1,
+      "afterPrecision": 0.875,
+      "beforeUnwarnedPct": 0,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 110
+    },
+    {
+      "bossId": "gatekeeper",
+      "attackId": "A03",
+      "attackName": "Threshold Halberd Sweep",
+      "effectKind": "gate_halberd_sweep",
+      "beforeSeverity": "P0_CRITICAL",
+      "afterSeverity": "P3_PASS",
+      "beforeIoU": 1,
+      "afterIoU": 0.885,
+      "beforePrecision": 1,
+      "afterPrecision": 0.885,
+      "beforeUnwarnedPct": 0,
+      "afterUnwarnedPct": 0,
+      "scoreDelta": 110
+    }
+  ],
+  "remainingNonPassAttacks": [
+    {
+      "bossId": "vespa",
+      "attackId": "A05",
+      "attackName": "1-HP Killable Suicide Bee Swarm",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0,
+      "precision": 0,
+      "unwarnedPct": 100,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_100%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_0%",
+        "RC_G:REACH_MISMATCH_436_VS_81px"
+      ]
+    },
+    {
+      "bossId": "ronin",
+      "attackId": "A04",
+      "attackName": "6-Chakram / Shuriken Cone",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.129,
+      "precision": 0.208,
+      "unwarnedPct": 74.73,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_74.73%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_21%",
+        "RC_G:REACH_MISMATCH_342_VS_490px"
+      ]
+    },
+    {
+      "bossId": "vespa",
+      "attackId": "A04",
+      "attackName": "3 Hovering Side-Turret Bees",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.18,
+      "precision": 0.252,
+      "unwarnedPct": 61.49,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_61.49%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_25%",
+        "RC_G:REACH_MISMATCH_342_VS_657px"
+      ]
+    },
+    {
+      "bossId": "lina_reverse",
+      "attackId": "A06",
+      "attackName": "Twin Dragon-Breath 5-Way Sunlance",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.226,
+      "precision": 0.482,
+      "unwarnedPct": 70.22,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_70.22%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_48%",
+        "RC_G:REACH_MISMATCH_342_VS_918px"
+      ]
+    },
+    {
+      "bossId": "lina_reverse",
+      "attackId": "A02",
+      "attackName": "Sovereign Radial Sunburst",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.263,
+      "precision": 0.327,
+      "unwarnedPct": 42.59,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_42.59%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_33%",
+        "RC_G:REACH_MISMATCH_262_VS_470px"
+      ]
+    },
+    {
+      "bossId": "frost",
+      "attackId": "A02",
+      "attackName": "Frost Orb Shatter",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.28,
+      "precision": 0.356,
+      "unwarnedPct": 43.35,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_43.35%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_36%",
+        "RC_G:REACH_MISMATCH_474_VS_632px"
+      ]
+    },
+    {
+      "bossId": "ronin",
+      "attackId": "A03",
+      "attackName": "3 Staggered Windslashes",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.035,
+      "precision": 0.048,
+      "unwarnedPct": 88.52,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_88.52%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_5%"
+      ]
+    },
+    {
+      "bossId": "ronin",
+      "attackId": "A06",
+      "attackName": "Caltrop Spike Traps (10s)",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.036,
+      "precision": 0.276,
+      "unwarnedPct": 96.08,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_96.08%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_28%"
+      ]
+    },
+    {
+      "bossId": "vespa",
+      "attackId": "A01",
+      "attackName": "3-Bee Slinky Loop Formation",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.265,
+      "precision": 0.296,
+      "unwarnedPct": 28.72,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_28.72%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_30%",
+        "RC_G:REACH_MISMATCH_342_VS_446px"
+      ]
+    },
+    {
+      "bossId": "brinebeard",
+      "attackId": "A06",
+      "attackName": "Crashing Tsunami Tidal Wave",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.455,
+      "precision": 0.712,
+      "unwarnedPct": 44.29,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_44.29%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_71%",
+        "RC_G:REACH_MISMATCH_342_VS_534px"
+      ]
+    },
+    {
+      "bossId": "lina_reverse",
+      "attackId": "A07",
+      "attackName": "Supernova Phoenix Rebirth OHK",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.594,
+      "precision": 1,
+      "unwarnedPct": 40.56,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_40.56%",
+        "RC_G:REACH_MISMATCH_262_VS_443px"
+      ]
+    },
+    {
+      "bossId": "vespa",
+      "attackId": "A06",
+      "attackName": "Triple Stinger Dash Lunge",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.605,
+      "precision": 1,
+      "unwarnedPct": 39.53,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_39.53%",
+        "RC_G:REACH_MISMATCH_290_VS_472px"
+      ]
+    },
+    {
+      "bossId": "frost",
+      "attackId": "A07",
+      "attackName": "Central Crystal Iceberg OHK",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.625,
+      "precision": 1,
+      "unwarnedPct": 37.53,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_37.53%",
+        "RC_G:REACH_MISMATCH_460_VS_650px"
+      ]
+    },
+    {
+      "bossId": "moonhowl",
+      "attackId": "A01",
+      "attackName": "Cyclone Wind Chakrams",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.307,
+      "precision": 0.323,
+      "unwarnedPct": 14.12,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_14.12%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_32%"
+      ]
+    },
+    {
+      "bossId": "brinebeard",
+      "attackId": "A04",
+      "attackName": "3-Turn Whirlwind Anchor",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.389,
+      "precision": 0.399,
+      "unwarnedPct": 6.25,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_6.25%",
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_40%"
+      ]
+    },
+    {
+      "bossId": "moonhowl",
+      "attackId": "A02",
+      "attackName": "Sonic Howl Sound Beam",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.813,
+      "precision": 1,
+      "unwarnedPct": 18.75,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_18.75%"
+      ]
+    },
+    {
+      "bossId": "ronin",
+      "attackId": "A05",
+      "attackName": "Omnislash 3x Dash",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.819,
+      "precision": 1,
+      "unwarnedPct": 18.06,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_18.06%"
+      ]
+    },
+    {
+      "bossId": "indie",
+      "attackId": "A02",
+      "attackName": "Red Grapple Pull Whip",
+      "severity": "P2_MEDIUM",
+      "protectedBenchmark": false,
+      "iou": 0.656,
+      "precision": 0.656,
+      "unwarnedPct": 0,
+      "rootCauses": [
+        "RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_66%"
+      ]
+    },
+    {
+      "bossId": "brinebeard",
+      "attackId": "A05",
+      "attackName": "Pirate Ship Crosshair Barrage",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.896,
+      "precision": 1,
+      "unwarnedPct": 10.43,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_10.43%"
+      ]
+    },
+    {
+      "bossId": "moonhowl",
+      "attackId": "A04",
+      "attackName": "Multi-Stage Double Claw",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.914,
+      "precision": 1,
+      "unwarnedPct": 8.61,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_8.61%"
+      ]
+    },
+    {
+      "bossId": "lina_reverse",
+      "attackId": "A04",
+      "attackName": "Sovereign Magma Meteor Shower",
+      "severity": "P1_BENCHMARK_PARITY",
+      "protectedBenchmark": true,
+      "iou": 0.936,
+      "precision": 1,
+      "unwarnedPct": 6.42,
+      "rootCauses": [
+        "RC_B:UNWARNED_DAMAGE_6.42%"
+      ]
+    }
+  ],
+  "verificationCommands": [
+    "node scripts/audit_full_boss_roster_parity.mjs --phase=after",
+    "node --test tests/*.test.mjs",
+    "sha256sum KIZUNA_CREATOR_SANDBOX.html kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+    "npm run build && npm run lint"
+  ],
+  "resumeCheckpoint": {
+    "completedSteps": [
+      "BEFORE_30_BOSS_AUDIT",
+      "ROOT_CAUSE_GROUPING",
+      "ENGINE_AND_ROSTER_REPAIRS",
+      "SANDBOX_PRODUCTION_SYNC",
+      "COLD_REVIEW_TAB",
+      "HYDROGEN_HANDOFF",
+      "AUTOMATED_FAIRNESS_REGRESSION_60FPS_TESTS"
+    ],
+    "nextStep": "CREATOR_ROSTER_WIDE_COLD_REVIEW_AND_SIGN_OFF"
+  }
+}

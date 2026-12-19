@@ -1,0 +1,210 @@
+{
+  "schema": "kizuna.senior_dev_team.worklist.v1",
+  "generatedAt": "2026-12-19T02:00:00.000Z",
+  "invokedSkill": "senior-dev-team",
+  "status": "AWAITING_CREATOR_APPROVAL_BEFORE_PHASE_4",
+  "pricingPlan": {
+    "earlyAccessUsd": 3,
+    "fullReleaseUsd": 5
+  },
+  "finishWorklist": [
+    {
+      "id": "SDT-01",
+      "title": "Fix p0_sandbox_projectiles_inventory.test.mjs child server handle leak & unref/force-close harness",
+      "department": "QA Lead",
+      "severity": "ship-blocker",
+      "dependencies": [],
+      "parallelGroup": "WAVE_A_FOUNDATION",
+      "criticalPath": true,
+      "float": "0 (Critical Path)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Running `node --test tests/p0_sandbox_projectiles_inventory.test.mjs` completes and exits cleanly in <10s across 3 consecutive runs with zero lingering node processes."
+    },
+    {
+      "id": "SDT-02",
+      "title": "Creator Sign-Off Gate on Banana Queen (Row 1) + pending CMP-07/08/12/13/14/15/25 review batch",
+      "department": "Team Lead / Producer",
+      "severity": "major",
+      "dependencies": [],
+      "parallelGroup": "CREATOR_GATE",
+      "criticalPath": true,
+      "float": "0 (Critical Path — Human Gate)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Creator approves or requests revisions on `bananqueen_cold_test.html` and signs off pending CMP batch in `CREATOR_DECISIONS_RECORD.json`."
+    },
+    {
+      "id": "SDT-03",
+      "title": "Eliminate boss-specific collision forks in combat_engine.mjs (Universal Swept-Melee & Edge-to-Edge Contract)",
+      "department": "Combat Systems Lead",
+      "severity": "ship-blocker",
+      "dependencies": ["SDT-01"],
+      "parallelGroup": "WAVE_B_ENGINE",
+      "criticalPath": true,
+      "float": "0 (Critical Path)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Zero `isHoneyBearA01`/`isWobbleA01`/`roninA01` branches in `combat_engine.mjs`; Ronin A01, Wobble A01, Honey Bear A01, and player physical melee all pass one shared swept-contact service."
+    },
+    {
+      "id": "SDT-04",
+      "title": "Wire standardized WoW floor telegraphs (AVOID/SOAK/SAFE) & boss cast-start windup audio cues (Triple Redundancy)",
+      "department": "VFX & Telegraph Lead + Audio Lead",
+      "severity": "major",
+      "dependencies": ["SDT-03"],
+      "parallelGroup": "WAVE_B_ENGINE",
+      "criticalPath": true,
+      "float": "0 (Critical Path)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "`boss_director.mjs` emits `bossWindup`/`ohkWarning` events on cast start, `audio_engine.mjs` plays distinct cast telegraphs, stale `core_secrets` fallback text is removed, and `arena_renderer.mjs` draws `TELEGRAPH_SEMANTICS` exact edges."
+    },
+    {
+      "id": "SDT-05",
+      "title": "Eliminate remaining 2 per-frame createLinearGradient calls in arena_renderer.mjs + Chrome 60 FPS/heap benchmark",
+      "department": "Engine & Performance Lead",
+      "severity": "major",
+      "dependencies": ["SDT-01"],
+      "parallelGroup": "WAVE_B_PARALLEL",
+      "criticalPath": false,
+      "float": "Medium Float",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Zero `createLinearGradient`/`createRadialGradient`/`shadowBlur`/`ctx.filter` calls inside `renderArenaFrame`; drop pillars & ascending souls use bounded cached stamps; before/after Chrome frame-time (<16.6ms p95) and JS heap numbers recorded."
+    },
+    {
+      "id": "SDT-06",
+      "title": "Rework remaining 12 non-protected/eligible bosses with measured Weapon Grip/Edge Errors (worst-first, batch-gated)",
+      "department": "Animation Lead",
+      "severity": "ship-blocker",
+      "dependencies": ["SDT-02", "SDT-03"],
+      "parallelGroup": "WAVE_C_FIDELITY",
+      "criticalPath": true,
+      "float": "0 (Critical Path)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Sora, Leviathan, Wobble, Honey Bear, Librarian, Gargantua, Indie, Thorn Djinn, Time Oracle, Dreadnot (and TBD bosses once Excel-authored) each have 7-pt metadata, SHA-locked neutral bodies, E & W commit lead >= +20 cells, and 2x black-BG effects-OFF cold-test PASS signed by Creator per batch."
+    },
+    {
+      "id": "SDT-07",
+      "title": "Author 6-beat Projectile Design Sheets & silhouette cold-test proofs for all non-protected bosses + 15 mob types",
+      "department": "Art Director",
+      "severity": "ship-blocker",
+      "dependencies": ["SDT-02"],
+      "parallelGroup": "WAVE_C_FIDELITY",
+      "criticalPath": true,
+      "float": "0 (Critical Path)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Every boss and ranged mob has a 6-beat Design Sheet, zero generic orb fallbacks, `core_mobs.kpack.json` includes authored mob projectile sprites, and audit table shows 0 generic / 0 missing for active Early Access roster."
+    },
+    {
+      "id": "SDT-08",
+      "title": "Avatar Redesign Calibration Gate: Normal Sev, Normal SevF, Werewolf rebuild, Valkyrie form creation (preserve Fire & Ice wings) + full pose set",
+      "department": "Art Director + Animation Lead",
+      "severity": "ship-blocker",
+      "dependencies": ["SDT-02"],
+      "parallelGroup": "WAVE_C_PARALLEL_ART",
+      "criticalPath": false,
+      "float": "Low Float",
+      "releaseTier": "Early Access ($3) [Calibration + Base/Werewolf] / Full ($5) [Full 8-pose bake across all forms]",
+      "doneCriteria": "Calibration candidates for Normal Sev, Normal SevF, Valkyrie, and Werewolf pass Creator review at 2x zoom; Fire & Ice wings preserved; baked walk/dash/hit/defeat poses replace procedural bobbing."
+    },
+    {
+      "id": "SDT-09",
+      "title": "Item Craftsmanship Calibration Set (8 archetypes) + Blind Aura-Off Creator Review -> 233 Item Rollout",
+      "department": "Items & Economy Lead + Art Director",
+      "severity": "major",
+      "dependencies": ["SDT-02"],
+      "parallelGroup": "WAVE_D_ITEMS",
+      "criticalPath": false,
+      "float": "Medium Float",
+      "releaseTier": "Early Access ($3) [8-item calibration + Mythics/Sets] / Full ($5) [All 233 individualized]",
+      "doneCriteria": "8 calibration items pass blind aura-off comparison sheet; all 233 Unique/Set/Mythic items pass perceptual silhouette distinctness with aura disabled."
+    },
+    {
+      "id": "SDT-10",
+      "title": "Creator Authoring of EXCEL_SLOT_TBD Boss Attacks (Pork King, Hollow Warden, Storm, Crystal Warden, Indie A06) + Gatekeeper/Storm full attack packs",
+      "department": "Game Design Lead + Level & Encounter Lead",
+      "severity": "major",
+      "dependencies": ["SDT-06", "SDT-07"],
+      "parallelGroup": "WAVE_E_CONTENT",
+      "criticalPath": false,
+      "float": "Full Release Critical Path",
+      "releaseTier": "Full Release ($5)",
+      "doneCriteria": "All 29 TBD attack slots supplied in Excel by Creator, implemented via universal engine contracts, and cold-tested; `crystalwarden` roster/pack discrepancy resolved."
+    },
+    {
+      "id": "SDT-11",
+      "title": "Pack Compression & Streaming Optimization (347.6 MB raw JSON -> gzip/binary packed streaming) + Forge WebGL disposal cleanup",
+      "department": "Engine & Performance Lead + Tools Lead",
+      "severity": "major",
+      "dependencies": ["SDT-05"],
+      "parallelGroup": "WAVE_D_PERF_TOOLS",
+      "criticalPath": false,
+      "float": "Medium Float",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Disk/transfer footprint cut by >=65% (<=120 MB), boss pack load parse stall <35ms, duplicate `kizuna-2-handoff` canonical drift eliminated via automated sync check, and Forge WebGL geometries/textures cleanly disposed."
+    },
+    {
+      "id": "SDT-12",
+      "title": "300-Run Economic Balance Proof + Full 34-Level Regression & Fresh-Player Tissue Test (3-5 external testers)",
+      "department": "QA Lead + UI/UX Lead + Items Lead",
+      "severity": "major",
+      "dependencies": ["SDT-04", "SDT-05", "SDT-06", "SDT-07"],
+      "parallelGroup": "WAVE_F_PLAYTEST",
+      "criticalPath": true,
+      "float": "0 (Critical Path)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "300-run simulation proves sane Gold/Unique/Set/Mythic curves; full 31-wave + secret playthrough completes with 0 console errors; 3+ fresh players clear Wave 1–3 unassisted within 5 minutes."
+    },
+    {
+      "id": "SDT-13",
+      "title": "Steam Desktop Packaging (Electron/Tauri offline build), Crash Recovery, Store Page Slice & CMP-02 Firestore Rules Deploy",
+      "department": "Release Lead",
+      "severity": "ship-blocker",
+      "dependencies": ["SDT-11", "SDT-12"],
+      "parallelGroup": "WAVE_G_RELEASE",
+      "criticalPath": true,
+      "float": "0 (Critical Path)",
+      "releaseTier": "Early Access ($3)",
+      "doneCriteria": "Standalone Windows/Mac/Linux desktop build boots offline in <3s, saves survive force-quit, `firestore.rules` deployed & emulator-verified if cloud saves enabled, and Steam Early Access build passes clean-machine install test."
+    }
+  ],
+  "missingList": {
+    "missingAndNeeded": [
+      "Desktop/Steam executable wrapper (Electron/Tauri) with offline local-first asset bundle and Steam Cloud / local save backup.",
+      "Compressed asset pack format (currently 347.6 MB raw JSON across 32 packs).",
+      "Boss windup/cast telegraph audio cues wired from `boss_director.mjs` to `audio_engine.mjs`.",
+      "Authored mob projectile sprites in `models/pack/core_mobs.kpack.json` (currently 0).",
+      "Dedicated Valkyrie hero form + baked walk/dash/hit/defeat poses across hero forms (currently only 3 poses: idle/windup/active).",
+      "Creator-supplied Excel definitions for 29 `EXCEL_SLOT_TBD` boss attack slots (Pork King, Hollow Warden, Storm, Crystal Warden, Indie A06).",
+      "Accessibility contrast / colorblind telegraph presets and gamepad/Steam Deck control baseline.",
+      "Fresh-player tissue test protocol (first-5-minutes clarity check) and 300-run economic telemetry proof.",
+      "Live Firestore Emulator verification & authorized `CMP-02` rules deployment (if cloud saves ship in EA)."
+    ],
+    "missingAndCorrectlyAbsentForScope": [
+      "Online Cooperative PvE Multiplayer (explicitly Track B / post-v1.0; offline single-player ships first).",
+      "PvP Arena or competitive leaderboards (explicitly forbidden: Co-op PvE only, no PvP).",
+      "In-game monetization, microtransactions, cosmetics store, or season passes ($3 EA / $5 full flat price).",
+      "Live 3D rendering in gameplay (prebaked dense ASCII frames are the core artistic identity and 60 FPS guarantee).",
+      "Full procedural dungeon room generator (Diablo 1 descent + 31-wave Citadel + NG+2 arena maps fit the arcade bullet-hell loop)."
+    ]
+  },
+  "scopeCall": {
+    "earlyAccessUsd3": [
+      "Full 31-wave single-player Citadel Ascension (24 regular bosses + Wave 31 Pip & Pop) + NG+ loop + Cross-Run Stash + Gem Vendor.",
+      "Universal swept-melee & dual-radius combat core + standardized WoW floor telegraphs + boss cast audio cues.",
+      "Banana Queen + all 12 grip/edge error bosses reworked & cold-tested (zero hilt-first strikes).",
+      "6-beat Projectile Design Sheets + bespoke sprites for active EA bosses & ranged mobs (zero generic orbs).",
+      "Redesigned Normal Sev, Normal SevF, Werewolf & Valkyrie calibration forms (preserving Fire & Ice wings).",
+      "8-archetype craft calibration + individualized Mythic & Set items (aura-off legible).",
+      "Compressed desktop Steam build (<=120 MB), 60 FPS Chrome/Electron performance pass, clean QA harness, and verified local save/resume."
+    ],
+    "fullReleaseUsd5": [
+      "All 29 `EXCEL_SLOT_TBD` secret boss attacks (Pork King, Hollow Warden, Storm Sovereign, Gatekeeper full kits, Indie A06, Crystal Warden resolution).",
+      "All 233 Unique/Set/Mythic items individually crafted and blind-verified aura-off.",
+      "Full 8-pose baked directional animations across all 14+ hero forms + secondary-motion polish (Wobble cape, robes, tails).",
+      "Expanded Bestiary/Codex lore completion, full secret endings, Steam Achievements, Steam Cloud + deployed CMP-02 Firestore rules, and Steam Deck verified controls."
+    ],
+    "waitsPostLaunch": [
+      "Cooperative PvE Multiplayer (server-authoritative using the deterministic state hash & input log already built in `combat_core.mjs`).",
+      "Community Forge/Workshop mod sharing & additional post-launch boss/item packs."
+    ]
+  },
+  "criticalPathParagraph": "The single critical path to a shippable $3 Early Access build runs through seven sequential gates: (1) repair the hanging child-server harness in `tests/p0_sandbox_projectiles_inventory.test.mjs` (SDT-01) in parallel with obtaining Creator sign-off on Banana Queen and the 7 pending CMP tasks (SDT-02); (2) strip the remaining boss-specific collision forks out of `combat_engine.mjs` into one universal swept-melee contract (SDT-03); (3) wire standardized WoW floor telegraphs and boss cast-start audio cues for triple redundancy (SDT-04); (4) roll the approved Banana Queen edge-first rework and 6-beat projectile cold-test standard across the 12 grip-error bosses and active roster/mobs (SDT-06 & SDT-07); (5) complete the 300-run economy proof, full 31-wave live playthrough, and fresh-player tissue test (SDT-12); and (6) package the compressed offline Steam desktop build with verified save recovery and CMP-02 security rules (SDT-13). Performance stamp caching (SDT-05), pack compression (SDT-11), avatar redesigns (SDT-08), and item craftsmanship calibration (SDT-09) run safely in parallel with float off the primary combat-to-release spine, while the 29 `EXCEL_SLOT_TBD` secret boss attacks (SDT-10) gate the $5 Full Release."
+}

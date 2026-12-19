@@ -1,0 +1,360 @@
+{
+  "createdAt": "2026-12-19T09:35:57.074Z",
+  "bossId": "bananqueen",
+  "backupPath": "pipeline/fidelity/backups/boss_bananqueen.kpack.json.bak",
+  "sourcePath": "models/pack/boss_bananqueen.kpack.json",
+  "bytes": 13631004,
+  "fileSha256": "f867e9868cf1a518edae8d5731ead768d942cef5544dc3b649ccbfe3e218a41f",
+  "neutralSha256": "7af1f1dea3d54ae89be9ecadd639e7bba6d18aa8d9ccfdfc5f6a64a502547f5e",
+  "projectilesSha256": "c17404b4a874f27dc5f0895e5222eb0b3b394e49de1932284cdd9d9d2d66d711",
+  "beforeCommitMetrics": {
+    "A01": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -28,
+        "length": 33.84,
+        "dx": -28,
+        "dy": 19,
+        "grip": [
+          157,
+          46
+        ],
+        "tip": [
+          129,
+          65
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -28,
+        "length": 29.12,
+        "dx": 28,
+        "dy": 8,
+        "grip": [
+          76,
+          51
+        ],
+        "tip": [
+          104,
+          59
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A02": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -12,
+        "length": 13.42,
+        "dx": -12,
+        "dy": -6,
+        "grip": [
+          125,
+          61
+        ],
+        "tip": [
+          113,
+          55
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -12,
+        "length": 14.42,
+        "dx": 12,
+        "dy": 8,
+        "grip": [
+          107,
+          51
+        ],
+        "tip": [
+          119,
+          59
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A03": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 0,
+        "length": 15,
+        "dx": 0,
+        "dy": 15,
+        "grip": [
+          107,
+          46
+        ],
+        "tip": [
+          107,
+          61
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 1,
+        "length": 25.02,
+        "dx": -1,
+        "dy": 25,
+        "grip": [
+          126,
+          38
+        ],
+        "tip": [
+          125,
+          63
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A04": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -40,
+        "length": 43.86,
+        "dx": -40,
+        "dy": 18,
+        "grip": [
+          170,
+          47
+        ],
+        "tip": [
+          130,
+          65
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -39,
+        "length": 41.11,
+        "dx": 39,
+        "dy": 13,
+        "grip": [
+          63,
+          49
+        ],
+        "tip": [
+          102,
+          62
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A05": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -44,
+        "length": 44.01,
+        "dx": -44,
+        "dy": 1,
+        "grip": [
+          151,
+          59
+        ],
+        "tip": [
+          107,
+          60
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -43,
+        "length": 43.74,
+        "dx": 43,
+        "dy": 8,
+        "grip": [
+          82,
+          51
+        ],
+        "tip": [
+          125,
+          59
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A06": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -41,
+        "length": 44.78,
+        "dx": -41,
+        "dy": -18,
+        "grip": [
+          145,
+          68
+        ],
+        "tip": [
+          104,
+          50
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": -41,
+        "length": 45.19,
+        "dx": 41,
+        "dy": -19,
+        "grip": [
+          87,
+          63
+        ],
+        "tip": [
+          128,
+          44
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    },
+    "A07": {
+      "E": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 18,
+        "length": 34.99,
+        "dx": 18,
+        "dy": 30,
+        "grip": [
+          90,
+          39
+        ],
+        "tip": [
+          108,
+          69
+        ],
+        "reason": "hilt_leads_or_trailing"
+      },
+      "W": {
+        "valid": true,
+        "pass": false,
+        "forwardLead": 18,
+        "length": 34.13,
+        "dx": -18,
+        "dy": 29,
+        "grip": [
+          142,
+          35
+        ],
+        "tip": [
+          124,
+          64
+        ],
+        "reason": "hilt_leads_or_trailing"
+      }
+    }
+  },
+  "boss_sora": {
+    "backupPath": "pipeline/fidelity/backups/boss_sora.kpack.json.bak",
+    "sourcePath": "models/pack/boss_sora.kpack.json",
+    "fileSha256": "83fd01b66288209835b960e30d7938ce74740070b8afc49d72c2a1f5130f73cf",
+    "neutralSha256": "6e3ec88bb7e1bf0a545937afffea6ac4ce01779da1c8188eac5b7b9d485c8437",
+    "projectilesSha256": "516356438c18380ebdb1e99dc5298fe316b76bfd81adf3a009421a7171b6d174",
+    "bytes": 10201791
+  },
+  "boss_leviathan": {
+    "backupPath": "pipeline/fidelity/backups/boss_leviathan.kpack.json.bak",
+    "sourcePath": "models/pack/boss_leviathan.kpack.json",
+    "fileSha256": "d2a99980b4282ba2dddef91868fb961e8084b4e410c3c2b0476385d5eae4a10d",
+    "neutralSha256": "3fc1175ba356412d5fc7f88cc53e2ecab8fb2e86f50c749e87e46b0eb7bf884b",
+    "projectilesSha256": "295da0fa2c6c540e76bd2cdd7eb83b2263a57269e267f11bf85d3b8008d2b0c8",
+    "bytes": 13697982
+  },
+  "boss_wobble": {
+    "backupPath": "pipeline/fidelity/backups/boss_wobble.kpack.json.bak",
+    "sourcePath": "models/pack/boss_wobble.kpack.json",
+    "fileSha256": "974760bd271edbe35dffe7e9b9c81bb7ab7779ec90ef721cb40dda33707862f6",
+    "neutralSha256": "7eb92cb5efc27b104d00bc61b5248e4b5c879713446d06d8d9bbf86635a49874",
+    "projectilesSha256": "38060afa513454b964d147527bf041ce3cb9d4b3df9863030947c9ef2190b8e7",
+    "bytes": 14452765
+  },
+  "boss_honeybear": {
+    "backupPath": "pipeline/fidelity/backups/boss_honeybear.kpack.json.bak",
+    "sourcePath": "models/pack/boss_honeybear.kpack.json",
+    "fileSha256": "b54dde2246adfc29ee1db72e36fb65716516ef6e48eeb3d7d6c972628099a66e",
+    "neutralSha256": "188f11b04002480c5cfaa682c476d867e4a3ba40856a3f06d96c68d5e5d1643d",
+    "projectilesSha256": "2aea94256f48453abc04ef08471197b1e19bcfd239fdc3b75739c069f3b202fe",
+    "bytes": 16837397
+  },
+  "boss_porkking": {
+    "backupPath": "pipeline/fidelity/backups/boss_porkking.kpack.json.bak",
+    "sourcePath": "models/pack/boss_porkking.kpack.json",
+    "fileSha256": "055d37f26dc9c98382b13f42a0d72a495cf54b4ebb2432335e0f190ca22e395c",
+    "neutralSha256": "82978edf26652dcea1dfdb926d653cd0bdce12207ad3d59b7df4406c9150c4e8",
+    "projectilesSha256": "50df7a4c837cdc2497ba63d973c3f86aae33f1c50b4736e78fb987d9a9ddff61",
+    "bytes": 12588378
+  },
+  "boss_librarian": {
+    "backupPath": "pipeline/fidelity/backups/boss_librarian.kpack.json.bak",
+    "sourcePath": "models/pack/boss_librarian.kpack.json",
+    "fileSha256": "aa9dee907789bc0ba8e48f1e429b2efa30870518ed8abd0c164416cf71f8a714",
+    "neutralSha256": "4adb7bee51a87d9692547bd587f9e2f1c59e900c5e085ebc1397fadbdbdb89df",
+    "projectilesSha256": "8bb9f8a3e26917a25347b94dd5eab7e5d9d5c513b3a701935e7df4b6d3515cc0",
+    "bytes": 12428012
+  },
+  "boss_hollowwarden": {
+    "backupPath": "pipeline/fidelity/backups/boss_hollowwarden.kpack.json.bak",
+    "sourcePath": "models/pack/boss_hollowwarden.kpack.json",
+    "fileSha256": "a8980f46bc9c5dcc08bce838f76dbf0725c77a4aa6b038f57e808387c882ab4c",
+    "neutralSha256": "9e17baa92fc908d2955f858425c75b792c2f4d66b2e5fd238992c7f979f92089",
+    "projectilesSha256": "6095188245511b1a5ae760a3acbdea21552c117dab7f18067848f4ada3039ede",
+    "bytes": 10838591
+  },
+  "boss_gargantua": {
+    "backupPath": "pipeline/fidelity/backups/boss_gargantua.kpack.json.bak",
+    "sourcePath": "models/pack/boss_gargantua.kpack.json",
+    "fileSha256": "de2a887d70ebe81876bc15c057ea8d90dbfeed56ff78b23ee2c7957dfff2449a",
+    "neutralSha256": "bea9c9c56a1cd14c81ebdcdb0c944fe3bf3771ba7395f97abb438126de89041c",
+    "projectilesSha256": "05e7a18205e746c90b8e01bdaa9e91472451a60443fa52f81c1d2ae6f860f1f9",
+    "bytes": 15870493
+  },
+  "boss_indie": {
+    "backupPath": "pipeline/fidelity/backups/boss_indie.kpack.json.bak",
+    "sourcePath": "models/pack/boss_indie.kpack.json",
+    "fileSha256": "beb045aacbff16530dc8c816d462a956bda7f21da6348b5b40626057e7a2dba0",
+    "neutralSha256": "efb40540917c15e6decca18f8f9d4d885cef3420d0615ca07d9390948c26f58a",
+    "projectilesSha256": "5d7ea08a19bdf675f9dd382fe2da685d50cba2927dcf708a5b9ce7d9c7a004cd",
+    "bytes": 10426582
+  },
+  "boss_thorndjinn": {
+    "backupPath": "pipeline/fidelity/backups/boss_thorndjinn.kpack.json.bak",
+    "sourcePath": "models/pack/boss_thorndjinn.kpack.json",
+    "fileSha256": "7f89e7db38c5eaabe91e6c3f1fdfa7e0d2be3e42950c8aa85cd187e7bbd11166",
+    "neutralSha256": "e8dc4e5b0270dba35d22680b350f0670b165e37873ab85dc05080d8077391596",
+    "projectilesSha256": "92ca53b89278bc9904b03fb7a9edd1f87f411d4c20f88d29b0a067a54486ce30",
+    "bytes": 15609559
+  },
+  "boss_timeoracle": {
+    "backupPath": "pipeline/fidelity/backups/boss_timeoracle.kpack.json.bak",
+    "sourcePath": "models/pack/boss_timeoracle.kpack.json",
+    "fileSha256": "749f9a753953e0c20fd3dd59977a19ed89e3d2824701cac96c232d0a52588918",
+    "neutralSha256": "c79c4e94e30def9a40cbfd613b2e50a8fdcd96dc9f4506d3310f691396f56f9c",
+    "projectilesSha256": "8b1c54110d92b673abdecfc4c51ab1403769874580fed2f062d07f4ed8eaf0a6",
+    "bytes": 20507589
+  },
+  "boss_dreadnot": {
+    "backupPath": "pipeline/fidelity/backups/boss_dreadnot.kpack.json.bak",
+    "sourcePath": "models/pack/boss_dreadnot.kpack.json",
+    "fileSha256": "a4fe093fb46f35c18e0768b14668199ba27799e81cee9994ad36cd46ace97725",
+    "neutralSha256": "a7da24a6dc8f2873ae0253cc5e247589e9be0077ba2cf20b94f70da0722d4d84",
+    "projectilesSha256": "6987babb024de7f1af26ead2372160d6a63774a98e53977020ad9f0f575502c4",
+    "bytes": 14477723
+  }
+}

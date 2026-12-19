@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-19T10:17:54.283Z",
+  "bossId": "timeoracle",
+  "displayName": "Time Oracle",
+  "sampleAttack": "A01",
+  "reworkedAttacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07"
+  ],
+  "skippedAttacks": [],
+  "framesReworked": 896,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "c79c4e94e30def9a40cbfd613b2e50a8fdcd96dc9f4506d3310f691396f56f9c",
+  "projectilesLocked": true,
+  "projectilesSha256": "8b1c54110d92b673abdecfc4c51ab1403769874580fed2f062d07f4ed8eaf0a6",
+  "worstBeforeLead": -2,
+  "worstAfterLead": 44,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "projectileSheetsCount": 7,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

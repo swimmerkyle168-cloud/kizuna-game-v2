@@ -11,6 +11,66 @@
 
 import { angleToDir8 } from './contracts.mjs';
 import { ATTACK_CLASSES } from './attack_spatial_contract.mjs';
+import { resolveCanonicalProjectileCellMetrics } from './kpack_streamer.mjs';
+
+export { resolveCanonicalProjectileCellMetrics };
+
+export const PROJECTILE_ASSET_STATE = Object.freeze({
+  CANONICAL_ASSET_READY: 'CANONICAL_ASSET_READY',
+  CANONICAL_ASSET_LOADING: 'CANONICAL_ASSET_LOADING',
+  CANONICAL_ASSET_MISSING: 'CANONICAL_ASSET_MISSING',
+  CANONICAL_ASSET_INVALID: 'CANONICAL_ASSET_INVALID',
+  CANONICAL_ATTACK_UNMAPPED: 'CANONICAL_ATTACK_UNMAPPED',
+  PROCEDURAL_EFFECT_APPROVED: 'PROCEDURAL_EFFECT_APPROVED',
+});
+
+export const PROCEDURAL_ASCII_PROJECTILE_PROFILES = Object.freeze({
+  forge_crimson_hornet: {
+    glyph: '>>===>',
+    altGlyph: '==>>*>',
+    glyphRows: ['  /\\  ', '>>===>', '  \\/  '],
+    primaryHex: '#ef4444',
+    accentHex: '#fde047',
+    shadowHex: 'rgba(127,29,29,0.45)',
+    style: 'stinger',
+  },
+  forge_broodmother_widow: {
+    glyph: '(xXXx)',
+    altGlyph: '*~@@~*',
+    glyphRows: [' .~~. ', '(xXXx)', ' *~~* '],
+    primaryHex: '#a855f7',
+    accentHex: '#84cc16',
+    shadowHex: 'rgba(59,7,100,0.45)',
+    style: 'venom_orb',
+  },
+  forge_scarab_juggernaut: {
+    glyph: '[##=##]',
+    altGlyph: '<#===#>',
+    glyphRows: [' /###\\ ', '[##=##]', ' \\###/ '],
+    primaryHex: '#f59e0b',
+    accentHex: '#fef08a',
+    shadowHex: 'rgba(120,53,15,0.45)',
+    style: 'carapace_shard',
+  },
+  gatekeeper: {
+    glyph: '==<+>=>>',
+    altGlyph: '--(*)-->',
+    glyphRows: ['   /\\   ', '==<+>=>>', '   \\/   '],
+    primaryHex: '#facc15',
+    accentHex: '#38bdf8',
+    shadowHex: 'rgba(113,63,18,0.45)',
+    style: 'key_bolt',
+  },
+  storm: {
+    glyph: '~/\\/\\~>>',
+    altGlyph: '==/\\/\\*>',
+    glyphRows: ['  //\\\\  ', '~/\\/\\~>>', '  \\\\//  '],
+    primaryHex: '#38bdf8',
+    accentHex: '#f8fafc',
+    shadowHex: 'rgba(12,74,110,0.45)',
+    style: 'lightning_spear',
+  },
+});
 
 export const CANONICAL_BOSS_PROJECTILE_KEYS = Object.freeze({
   frost: ['F1_BOLT', 'F2_ORB'],
@@ -45,9 +105,11 @@ export const CANONICAL_BOSS_PROJECTILE_KEYS = Object.freeze({
   timeoracle: ['A01_GEAR', 'A03_CHRONO_SUNDIAL', 'A04_SHIELD_GEAR', 'A05_GEAR_SMASH', 'A06_DRAGON_FLAME', 'A06_MINI_DRAGON', 'A07_CLOCK_HAND'],
   pip: ['A01_SOLAR_ORB', 'A02_CHAIN_LINK', 'A04_MIRROR_PIP', 'A05_POP_PARTNER', 'A07_SOLAR_NOVA'],
   pop: ['A01_ECLIPSE_ORB', 'A02_CHAIN_LINK', 'A04_MIRROR_POP', 'A05_PIP_PARTNER', 'A07_ECLIPSE_NOVA'],
-  forge_crimson_hornet: [],
-  forge_broodmother_widow: [],
-  forge_scarab_juggernaut: [],
+  forge_crimson_hornet: ['HORNET_STINGER_BOLT', 'HORNET_VENOM_DART'],
+  forge_broodmother_widow: ['WIDOW_SILK_ORB', 'WIDOW_ACID_GLOB'],
+  forge_scarab_juggernaut: ['SCARAB_BOULDER_ROLL', 'SCARAB_SHOCK_RING'],
+  gatekeeper: ['GATE_HALBERD_ARC', 'GATE_SEAL_ORB', 'GATE_MIRROR_SHARD', 'GATE_SANCTUM_BOLT'],
+  storm: ['STORM_LIGHTNING_BOLT', 'STORM_EYE_NOVA', 'STORM_WISP_SQUALL', 'STORM_SKYFALL_BEAM'],
 });
 
 /**
@@ -57,8 +119,8 @@ export const CANONICAL_BOSS_PROJECTILE_KEYS = Object.freeze({
  */
 export const CANONICAL_BOSS_ATTACK_SPECS = Object.freeze({
   frost: {
-    A01: { id: 'A01', name: 'Frost Bolt', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'frost_lance', spriteKey: 'F1_BOLT', rangePx: 560, halfW: 16, aoeR: 0, speed: 9.0, dur: 64, lock: 20, fire: 32, cd: 92, weight: 30, dmgMult: 1.0, status: 'CHILL', ohk: false, cellW: 0.72, cellH: 1.05, tier2: { extraProj: 2, speedMult: 1.15 } },
-    A02: { id: 'A02', name: 'Frost Orb Shatter', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'frost_orb_shatter', spriteKey: 'F2_ORB', rangePx: 420, halfW: 22, aoeR: 180, speed: 5.4, dur: 74, lock: 24, fire: 38, cd: 135, weight: 26, dmgMult: 1.2, status: 'CHILL', ohk: false, cellW: 0.85, cellH: 1.25, tier2: { speedMult: 1.15 } },
+    A01: { id: 'A01', name: 'Frost Bolt', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'frost_lance', spriteKey: 'F1_BOLT', rangePx: 560, halfW: 16, aoeR: 0, speed: 9.0, dur: 64, lock: 20, fire: 32, cd: 92, weight: 30, dmgMult: 1.0, status: 'CHILL', ohk: false, cellW: 1.85, cellH: 2.85, tier2: { extraProj: 2, speedMult: 1.15 } },
+    A02: { id: 'A02', name: 'Frost Orb Shatter', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'frost_orb_shatter', spriteKey: 'F2_ORB', rangePx: 420, halfW: 22, aoeR: 180, speed: 5.4, dur: 74, lock: 24, fire: 38, cd: 135, weight: 26, dmgMult: 1.2, status: 'CHILL', ohk: false, cellW: 1.95, cellH: 3.0, tier2: { speedMult: 1.15 } },
     A03: { id: 'A03', name: 'Solid Frost Ring', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'frost_ring', spriteKey: null, sandboxProcedural: true, rangePx: 480, halfW: 0, aoeR: 260, dur: 66, lock: 24, fire: 40, cd: 165, weight: 20, dmgMult: 1.15, status: 'CHILL', ohk: false },
     A04: { id: 'A04', name: '3-Gap Ice Barrier', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.TARGETED_ZONE, effectKind: 'frost_barrier_cage', spriteKey: null, sandboxProcedural: true, rangePx: 520, halfW: 0, aoeR: 180, dur: 68, lock: 26, fire: 42, cd: 205, weight: 18, dmgMult: 0.9, status: 'SLOW', ohk: false },
     A05: { id: 'A05', name: 'Blizzard Hail (10s)', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.TARGETED_ZONE, effectKind: 'frost_blizzard', spriteKey: null, sandboxProcedural: true, rangePx: 620, halfW: 0, aoeR: 170, dur: 72, lock: 28, fire: 44, cd: 240, weight: 16, dmgMult: 1.1, status: 'CHILL', ohk: false },
@@ -102,7 +164,7 @@ export const CANONICAL_BOSS_ATTACK_SPECS = Object.freeze({
     A07: { id: 'A07', name: 'Supernova Phoenix Rebirth OHK', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'lina_phoenix_ohk', spriteKey: 'A02_SUNBURST_ORB', rangePx: 440, halfW: 0, aoeR: 320, speed: 5.5, dur: 114, lock: 46, fire: 78, cd: 420, weight: 12, dmgMult: 2.5, status: 'BURN', ohk: true },
   },
   wobble: {
-    A01: { id: 'A01', name: 'Royal Mallet Swipe', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'wobble_mallet_swipe', spriteKey: 'A01_BARREL_MALLET_SWING', rangePx: 204, halfW: 54, aoeR: 0, dur: 52, lock: 18, fire: 28, cd: 88, weight: 30, dmgMult: 1.1, status: null, ohk: false, tier2: { speedMult: 1.18 } },
+    A01: { id: 'A01', name: 'Royal Mallet Swipe', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'wobble_mallet_swipe', spriteKey: 'A01_BARREL_MALLET_SWING', rangePx: 290, halfW: 54, aoeR: 0, dur: 64, lock: 20, fire: 24, cd: 88, weight: 30, dmgMult: 1.1, status: null, ohk: false, tier2: { speedMult: 1.18 } },
     A02: { id: 'A02', name: 'Whirlwind Barrel Spin', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'wobble_barrel_spin', spriteKey: 'A01_BARREL_MALLET_SWING', rangePx: 146, halfW: 0, aoeR: 146, dur: 72, lock: 16, fire: 26, cd: 140, weight: 24, dmgMult: 1.0, status: null, ohk: false },
     A03: { id: 'A03', name: 'Mallet Throw & Retrieval', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.THROW_RETRIEVE, effectKind: 'wobble_mallet_throw', spriteKey: 'A03_MALLET_0', rangePx: 390, halfW: 36, aoeR: 0, speed: 7.4, dur: 66, lock: 20, fire: 32, cd: 150, weight: 22, dmgMult: 1.15, status: null, ohk: false },
     A04: { id: 'A04', name: 'Seismic Floor Smack', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.LEAP_SLAM, effectKind: 'wobble_seismic_slam', spriteKey: 'A04_BRINE_SPLASH', rangePx: 195, halfW: 0, aoeR: 184, dur: 64, lock: 20, fire: 30, cd: 175, weight: 18, dmgMult: 1.25, status: 'PUSH', ohk: false },
@@ -111,11 +173,11 @@ export const CANONICAL_BOSS_ATTACK_SPECS = Object.freeze({
     A07: { id: 'A07', name: 'Tomato Baseball Grand Slam OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'wobble_tomato_ohk', spriteKey: 'A07_TOMATO_OHK', rangePx: 510, halfW: 30, aoeR: 0, speed: 12.2, dur: 110, lock: 46, fire: 74, cd: 420, weight: 12, dmgMult: 2.5, status: null, ohk: true },
   },
   honeybear: {
-    A01: { id: 'A01', name: 'Ursa Fury Swipes', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'honeybear_fury_swipes', spriteKey: 'A01_HAMMER_STRIKE', rangePx: 235, halfW: 54, aoeR: 0, dur: 64, lock: 18, fire: 28, cd: 95, weight: 28, dmgMult: 1.05, status: null, ohk: false, tier2: { speedMult: 1.15 } },
+    A01: { id: 'A01', name: 'Ursa Fury Swipes', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'honeybear_fury_swipes', spriteKey: 'A01_HAMMER_STRIKE', rangePx: 350, halfW: 46, aoeR: 0, dur: 64, lock: 12, fire: 16, cd: 95, weight: 28, dmgMult: 1.05, status: null, ohk: false, tier2: { speedMult: 1.15 } },
     A02: { id: 'A02', name: 'Rolling Honey Jar', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'honeybear_rolling_jar', spriteKey: 'A02_ROLLING_POT_0', rangePx: 460, halfW: 34, aoeR: 0, speed: 6.8, dur: 58, lock: 18, fire: 30, cd: 125, weight: 24, dmgMult: 1.1, status: 'HONEYED', ohk: false, tier2: { extraProj: 2 } },
     A03: { id: 'A03', name: 'Honeypot Slowswipe', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'honeybear_honeypot_uppercut', spriteKey: 'A03_HONEY_UPPERCUT', rangePx: 220, halfW: 48, aoeR: 0, dur: 58, lock: 18, fire: 30, cd: 145, weight: 20, dmgMult: 1.2, status: 'HONEYED', ohk: false },
     A04: { id: 'A04', name: 'Honey Nova + 3-Bee Swarm', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'honeybear_nova_bees', spriteKey: 'A04_SPLAT_POT', minionSpriteKey: 'A04_APIARY_BEE', rangePx: 145, halfW: 0, aoeR: 138, dur: 64, lock: 20, fire: 34, cd: 195, weight: 18, dmgMult: 1.0, status: 'HONEYED', ohk: false },
-    A05: { id: 'A05', name: 'Overhead Honey Pot Swarm', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.TARGETED_ZONE, effectKind: 'honeybear_thrown_pot', spriteKey: 'A05_THROWN_POT_0', minionSpriteKey: 'A04_APIARY_BEE', rangePx: 320, halfW: 0, aoeR: 102, speed: 6.5, dur: 66, lock: 22, fire: 36, cd: 205, weight: 16, dmgMult: 1.05, status: 'HONEYED', ohk: false },
+    A05: { id: 'A05', name: 'Overhead Honey Pot Swarm', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.TARGETED_ZONE, effectKind: 'honeybear_thrown_pot', spriteKey: 'A05_THROWN_POT_0', minionSpriteKey: 'A04_APIARY_BEE', rangePx: 270, halfW: 0, aoeR: 102, speed: 6.5, dur: 66, lock: 22, fire: 36, cd: 205, weight: 16, dmgMult: 1.05, status: 'HONEYED', ohk: false },
     A06: { id: 'A06', name: 'Tummy Drum Shockwave', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.TARGETED_ZONE, effectKind: 'honeybear_drum_rings', spriteKey: 'A06_DRUM_WAVE', rangePx: 260, halfW: 0, aoeR: 96, dur: 70, lock: 22, fire: 36, cd: 215, weight: 16, dmgMult: 0.95, status: 'SLOW', ohk: false },
     A07: { id: 'A07', name: 'Christopher Robin Letter OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'honeybear_letter_ohk', spriteKey: 'A07_CHRISTOPHER_ROBIN_LETTER', rangePx: 520, halfW: 26, aoeR: 0, speed: 11.4, dur: 112, lock: 46, fire: 76, cd: 420, weight: 12, dmgMult: 2.5, status: null, ohk: true },
   },
@@ -281,29 +343,177 @@ export const CANONICAL_BOSS_ATTACK_SPECS = Object.freeze({
     A06: { id: 'A06', name: 'Mirrored Shadow Summon', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'pop_shadow_summon', spriteKey: 'A04_MIRROR_POP', minionSpriteKey: 'A04_MIRROR_POP', rangePx: 280, halfW: 0, aoeR: 92, dur: 64, lock: 20, fire: 34, cd: 215, weight: 16, dmgMult: 0.95, status: null, ohk: false },
     A07: { id: 'A07', name: 'Dark Eclipse Pulse Nova OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'pop_eclipse_nova_ohk', spriteKey: 'A07_ECLIPSE_NOVA', rangePx: 265, halfW: 0, aoeR: 222, speed: 6.4, dur: 116, lock: 48, fire: 78, cd: 420, weight: 12, dmgMult: 2.5, status: 'SLOW', ohk: true },
   },
+  forge_crimson_hornet: {
+    A01: { id: 'A01', name: 'Crimson Needle Fan', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'hornet_needle_fan', spriteKey: null, sandboxProcedural: true, rangePx: 420, halfW: 20, aoeR: 0, speed: 8.2, dur: 58, lock: 18, fire: 30, cd: 95, weight: 28, dmgMult: 1.0, status: 'POISON', ohk: false, tier2: { extraProj: 2 } },
+    A02: { id: 'A02', name: 'Piercing Hornet Dart', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'hornet_dart', spriteKey: null, sandboxProcedural: true, rangePx: 480, halfW: 22, aoeR: 0, speed: 9.4, dur: 56, lock: 18, fire: 28, cd: 120, weight: 24, dmgMult: 1.15, status: 'POISON', ohk: false },
+    A03: { id: 'A03', name: 'Wing-Blade Cleave', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'hornet_wing_cleave', spriteKey: null, sandboxProcedural: true, rangePx: 215, halfW: 48, aoeR: 0, dur: 56, lock: 18, fire: 28, cd: 130, weight: 22, dmgMult: 1.2, status: null, ohk: false },
+    A04: { id: 'A04', name: 'Skewer Dive Lunge', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'hornet_dive_lunge', spriteKey: null, sandboxProcedural: true, rangePx: 290, halfW: 36, aoeR: 0, dur: 60, lock: 20, fire: 32, cd: 150, weight: 20, dmgMult: 1.25, status: null, ohk: false },
+    A05: { id: 'A05', name: 'Venom Stinger Nova', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'hornet_venom_nova', spriteKey: null, sandboxProcedural: true, rangePx: 225, halfW: 0, aoeR: 215, speed: 5.8, dur: 64, lock: 20, fire: 34, cd: 175, weight: 18, dmgMult: 1.1, status: 'POISON', ohk: false },
+    A06: { id: 'A06', name: 'Drone Brood Call', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'hornet_brood_call', spriteKey: null, sandboxProcedural: true, rangePx: 260, halfW: 0, aoeR: 92, dur: 64, lock: 20, fire: 34, cd: 210, weight: 16, dmgMult: 0.95, status: null, ohk: false },
+    A07: { id: 'A07', name: 'Crimson Lance Beam OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'hornet_lance_ohk', spriteKey: null, sandboxProcedural: true, rangePx: 540, halfW: 28, aoeR: 0, speed: 12.6, dur: 112, lock: 46, fire: 76, cd: 420, weight: 12, dmgMult: 2.5, status: 'POISON', ohk: true },
+  },
+  forge_broodmother_widow: {
+    A01: { id: 'A01', name: 'Venom Fang Spray', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'widow_venom_spray', spriteKey: null, sandboxProcedural: true, rangePx: 410, halfW: 22, aoeR: 0, speed: 7.8, dur: 58, lock: 18, fire: 30, cd: 95, weight: 28, dmgMult: 1.0, status: 'POISON', ohk: false, tier2: { extraProj: 2 } },
+    A02: { id: 'A02', name: 'Silk Snare Bolt', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'widow_silk_bolt', spriteKey: null, sandboxProcedural: true, rangePx: 470, halfW: 24, aoeR: 0, speed: 8.8, dur: 58, lock: 18, fire: 30, cd: 125, weight: 24, dmgMult: 1.1, status: 'ROOT', ohk: false },
+    A03: { id: 'A03', name: 'Fang Scythe Rend', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'widow_fang_rend', spriteKey: null, sandboxProcedural: true, rangePx: 210, halfW: 50, aoeR: 0, dur: 56, lock: 18, fire: 28, cd: 135, weight: 22, dmgMult: 1.2, status: 'POISON', ohk: false },
+    A04: { id: 'A04', name: 'Arachnid Pounce Rush', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'widow_pounce', spriteKey: null, sandboxProcedural: true, rangePx: 280, halfW: 38, aoeR: 0, dur: 60, lock: 20, fire: 32, cd: 150, weight: 20, dmgMult: 1.25, status: 'SLOW', ohk: false },
+    A05: { id: 'A05', name: 'Acid Silk Ring', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'widow_acid_ring', spriteKey: null, sandboxProcedural: true, rangePx: 230, halfW: 0, aoeR: 220, speed: 5.6, dur: 64, lock: 20, fire: 34, cd: 175, weight: 18, dmgMult: 1.1, status: 'POISON', ohk: false },
+    A06: { id: 'A06', name: 'Spiderling Hatch', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'widow_spiderlings', spriteKey: null, sandboxProcedural: true, rangePx: 260, halfW: 0, aoeR: 92, dur: 64, lock: 20, fire: 34, cd: 215, weight: 16, dmgMult: 0.95, status: 'SLOW', ohk: false },
+    A07: { id: 'A07', name: 'Widow-Bite Beam OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'widow_bite_ohk', spriteKey: null, sandboxProcedural: true, rangePx: 540, halfW: 30, aoeR: 0, speed: 12.2, dur: 112, lock: 46, fire: 76, cd: 420, weight: 12, dmgMult: 2.5, status: 'POISON', ohk: true },
+  },
+  forge_scarab_juggernaut: {
+    A01: { id: 'A01', name: 'Carapace Shard Fan', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'scarab_shard_fan', spriteKey: null, sandboxProcedural: true, rangePx: 400, halfW: 24, aoeR: 0, speed: 7.6, dur: 58, lock: 18, fire: 30, cd: 98, weight: 28, dmgMult: 1.05, status: null, ohk: false, tier2: { extraProj: 2 } },
+    A02: { id: 'A02', name: 'Rolling Obsidian Shell', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'scarab_shell_shot', spriteKey: null, sandboxProcedural: true, rangePx: 460, halfW: 30, aoeR: 0, speed: 8.4, dur: 58, lock: 18, fire: 30, cd: 125, weight: 24, dmgMult: 1.15, status: 'PUSH', ohk: false },
+    A03: { id: 'A03', name: 'Horn Gore Cleave', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'scarab_horn_cleave', spriteKey: null, sandboxProcedural: true, rangePx: 220, halfW: 52, aoeR: 0, dur: 58, lock: 18, fire: 30, cd: 135, weight: 22, dmgMult: 1.25, status: 'PUSH', ohk: false },
+    A04: { id: 'A04', name: 'Juggernaut Ram Charge', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'scarab_ram_charge', spriteKey: null, sandboxProcedural: true, rangePx: 300, halfW: 44, aoeR: 0, dur: 62, lock: 20, fire: 32, cd: 155, weight: 20, dmgMult: 1.3, status: 'PUSH', ohk: false },
+    A05: { id: 'A05', name: 'Tectonic Shell Quake', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'scarab_shell_quake', spriteKey: null, sandboxProcedural: true, rangePx: 230, halfW: 0, aoeR: 220, speed: 5.5, dur: 66, lock: 22, fire: 36, cd: 180, weight: 18, dmgMult: 1.15, status: 'SLOW', ohk: false },
+    A06: { id: 'A06', name: 'Scarab Swarmling Summon', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'scarab_swarmlings', spriteKey: null, sandboxProcedural: true, rangePx: 260, halfW: 0, aoeR: 92, dur: 64, lock: 20, fire: 34, cd: 215, weight: 16, dmgMult: 0.95, status: null, ohk: false },
+    A07: { id: 'A07', name: 'Solar Scarab Beam OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'scarab_solar_ohk', spriteKey: null, sandboxProcedural: true, rangePx: 540, halfW: 32, aoeR: 0, speed: 12.0, dur: 112, lock: 46, fire: 76, cd: 420, weight: 12, dmgMult: 2.5, status: 'BURN', ohk: true },
+  },
+  gatekeeper: {
+    A01: { id: 'A01', name: 'Astral Gate Spread', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'gate_astral_spread', spriteKey: null, sandboxProcedural: true, rangePx: 440, halfW: 22, aoeR: 0, speed: 8.4, dur: 58, lock: 18, fire: 30, cd: 96, weight: 28, dmgMult: 1.05, status: null, ohk: false, tier2: { extraProj: 2 } },
+    A02: { id: 'A02', name: 'Sanctum Lance Bolt', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'gate_lance_bolt', spriteKey: null, sandboxProcedural: true, rangePx: 500, halfW: 24, aoeR: 0, speed: 9.6, dur: 58, lock: 18, fire: 30, cd: 125, weight: 24, dmgMult: 1.15, status: null, ohk: false },
+    A03: { id: 'A03', name: 'Threshold Halberd Sweep', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'gate_halberd_sweep', spriteKey: null, sandboxProcedural: true, rangePx: 225, halfW: 50, aoeR: 0, dur: 58, lock: 18, fire: 30, cd: 135, weight: 22, dmgMult: 1.25, status: 'PUSH', ohk: false },
+    A04: { id: 'A04', name: 'Portal Step Lunge', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'gate_portal_lunge', spriteKey: null, sandboxProcedural: true, rangePx: 300, halfW: 40, aoeR: 0, dur: 60, lock: 20, fire: 32, cd: 150, weight: 20, dmgMult: 1.25, status: null, ohk: false },
+    A05: { id: 'A05', name: 'Sanctum Seal Ring', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'gate_seal_ring', spriteKey: null, sandboxProcedural: true, rangePx: 235, halfW: 0, aoeR: 225, speed: 5.8, dur: 66, lock: 22, fire: 36, cd: 180, weight: 18, dmgMult: 1.15, status: 'SLOW', ohk: false },
+    A06: { id: 'A06', name: 'Sentinel Rift Call', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'gate_sentinel_call', spriteKey: null, sandboxProcedural: true, rangePx: 260, halfW: 0, aoeR: 92, dur: 64, lock: 20, fire: 34, cd: 215, weight: 16, dmgMult: 0.95, status: null, ohk: false },
+    A07: { id: 'A07', name: 'Astral Judgement Beam OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'gate_judgement_ohk', spriteKey: null, sandboxProcedural: true, rangePx: 560, halfW: 32, aoeR: 0, speed: 12.8, dur: 114, lock: 46, fire: 76, cd: 420, weight: 12, dmgMult: 2.5, status: null, ohk: true },
+  },
+  storm: {
+    A01: { id: 'A01', name: 'Tempest Arc Volley', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'storm_arc_volley', spriteKey: null, sandboxProcedural: true, rangePx: 450, halfW: 22, aoeR: 0, speed: 8.8, dur: 58, lock: 18, fire: 30, cd: 94, weight: 28, dmgMult: 1.05, status: 'SLOW', ohk: false, tier2: { extraProj: 2 } },
+    A02: { id: 'A02', name: 'Thunderbolt Spear', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'storm_thunder_spear', spriteKey: null, sandboxProcedural: true, rangePx: 520, halfW: 24, aoeR: 0, speed: 10.2, dur: 58, lock: 18, fire: 30, cd: 120, weight: 24, dmgMult: 1.2, status: null, ohk: false },
+    A03: { id: 'A03', name: 'Cyclone Blade Cleave', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_SWEEP, effectKind: 'storm_cyclone_cleave', spriteKey: null, sandboxProcedural: true, rangePx: 225, halfW: 50, aoeR: 0, dur: 56, lock: 18, fire: 28, cd: 135, weight: 22, dmgMult: 1.25, status: 'PUSH', ohk: false },
+    A04: { id: 'A04', name: 'Lightning Flash Dash', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'storm_flash_dash', spriteKey: null, sandboxProcedural: true, rangePx: 310, halfW: 40, aoeR: 0, dur: 60, lock: 20, fire: 32, cd: 150, weight: 20, dmgMult: 1.25, status: null, ohk: false },
+    A05: { id: 'A05', name: 'Eye of the Storm Nova', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.RADIAL_AOE, effectKind: 'storm_eye_nova', spriteKey: null, sandboxProcedural: true, rangePx: 240, halfW: 0, aoeR: 230, speed: 6.0, dur: 66, lock: 22, fire: 36, cd: 180, weight: 18, dmgMult: 1.2, status: 'SLOW', ohk: false },
+    A06: { id: 'A06', name: 'Storm Wisp Squall', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'storm_wisp_squall', spriteKey: null, sandboxProcedural: true, rangePx: 260, halfW: 0, aoeR: 92, dur: 64, lock: 20, fire: 34, cd: 215, weight: 16, dmgMult: 1.0, status: 'SLOW', ohk: false },
+    A07: { id: 'A07', name: 'Sovereign Skyfall Beam OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'storm_skyfall_ohk', spriteKey: null, sandboxProcedural: true, rangePx: 560, halfW: 32, aoeR: 0, speed: 13.2, dur: 114, lock: 46, fire: 76, cd: 420, weight: 12, dmgMult: 2.5, status: 'SLOW', ohk: true },
+  },
 });
 
+const _canonicalAttackOverrides = new Map();
+
+function makeOverrideKey(bossId, attackId) {
+  return `${bossId}::${attackId}`;
+}
+
+export function setCanonicalBossAttackOverride(bossId, attackId, patch) {
+  if (!bossId || !attackId || !patch || typeof patch !== 'object') return null;
+  const base = CANONICAL_BOSS_ATTACK_SPECS[bossId]?.[attackId];
+  if (!base) return null;
+  const key = makeOverrideKey(bossId, attackId);
+  const prev = _canonicalAttackOverrides.get(key) || {};
+  const next = { ...prev, ...patch };
+  _canonicalAttackOverrides.set(key, next);
+  return { ...base, ...next };
+}
+
+export function clearCanonicalBossAttackOverrides(bossId = null, attackId = null) {
+  if (!bossId) {
+    _canonicalAttackOverrides.clear();
+    return;
+  }
+  if (attackId) {
+    _canonicalAttackOverrides.delete(makeOverrideKey(bossId, attackId));
+    return;
+  }
+  const prefix = `${bossId}::`;
+  for (const k of Array.from(_canonicalAttackOverrides.keys())) {
+    if (k.startsWith(prefix)) _canonicalAttackOverrides.delete(k);
+  }
+}
+
+export function getCanonicalBossAttackOverrides() {
+  const out = {};
+  for (const [k, v] of _canonicalAttackOverrides.entries()) {
+    out[k] = { ...v };
+  }
+  return out;
+}
+
 export function getCanonicalBossAttackSpec(bossId, attackId) {
-  return CANONICAL_BOSS_ATTACK_SPECS[bossId]?.[attackId] || null;
+  const base = CANONICAL_BOSS_ATTACK_SPECS[bossId]?.[attackId] || null;
+  if (!base) return null;
+  if (_canonicalAttackOverrides.size === 0) return base;
+  const ov = _canonicalAttackOverrides.get(makeOverrideKey(bossId, attackId));
+  return ov ? { ...base, ...ov } : base;
 }
 
 export function getCanonicalBossProjKeys(bossId) {
   return CANONICAL_BOSS_PROJECTILE_KEYS[bossId] || [];
 }
 
+function isValidRleFrame(rle) {
+  return Boolean(rle && Number(rle.c) > 0 && Number(rle.r) > 0 && Array.isArray(rle.rows) && rle.rows.length > 0);
+}
+
 /**
- * Resolves a boss projectile or lifecycle stage frame directly from the loaded .kpack.json.
- * Never falls back to fuzzy substitutes or generic artwork.
+ * Resolves a boss projectile or lifecycle stage frame directly from the loaded .kpack.json,
+ * returning one of the 6 explicit PROJECTILE_ASSET_STATE classifications and Sandbox-parity cell metrics.
+ * Never silently substitutes generic circles or mismatched sprites.
  */
-export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0) {
-  if (!pr || pr.kind === 'sandbox_effect') {
-    return { ok: true, mode: 'sandbox_effect', rle: null, reason: null };
+export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0, opts = {}) {
+  if (!pr || typeof pr !== 'object') {
+    return {
+      ok: false,
+      mode: 'invalid',
+      assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID,
+      rle: null,
+      reason: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID,
+    };
   }
-  const spriteKey = pr.spriteKey;
-  if (!pack || !spriteKey) {
+
+  const spec = (pr.bossId && pr.attackId) ? getCanonicalBossAttackSpec(pr.bossId, pr.attackId) : null;
+  const isApprovedProcedural = Boolean(
+    pr.kind === 'sandbox_effect' ||
+    pr.sandboxProcedural ||
+    spec?.sandboxProcedural ||
+    (pr.bossId && PROCEDURAL_ASCII_PROJECTILE_PROFILES[pr.bossId] && !pr.spriteKey)
+  );
+  if (isApprovedProcedural && !pr.spriteKey) {
+    const proceduralProfile = (pr.bossId && PROCEDURAL_ASCII_PROJECTILE_PROFILES[pr.bossId]) || {
+      glyph: '=<*>=',
+      altGlyph: '~<+>~',
+      glyphRows: [' .*. ', '=<*>=', ' \'.\' '],
+      primaryHex: pr.colorHex || '#7dd3fc',
+      accentHex: '#f8fafc',
+      shadowHex: 'rgba(15,23,42,0.45)',
+      style: 'arcane_bolt',
+    };
+    return {
+      ok: true,
+      mode: 'procedural_ascii',
+      assetState: PROJECTILE_ASSET_STATE.PROCEDURAL_EFFECT_APPROVED,
+      rle: null,
+      proceduralProfile,
+      reason: null,
+    };
+  }
+
+  const spriteKey = pr.spriteKey || spec?.spriteKey || null;
+  if (!spriteKey) {
+    return {
+      ok: false,
+      mode: 'unmapped',
+      assetState: PROJECTILE_ASSET_STATE.CANONICAL_ATTACK_UNMAPPED,
+      rle: null,
+      reason: PROJECTILE_ASSET_STATE.CANONICAL_ATTACK_UNMAPPED,
+    };
+  }
+
+  if (!pack) {
+    if (opts?.packLoading) {
+      return {
+        ok: false,
+        mode: 'loading',
+        assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_LOADING,
+        rle: null,
+        reason: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_LOADING,
+      };
+    }
     return {
       ok: false,
       mode: 'missing',
+      assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_MISSING,
       rle: null,
       reason: 'MISSING_CANONICAL_ATTACK_ASSET',
     };
@@ -313,24 +523,35 @@ export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0) {
   if (stages) {
     if (pr.isFragment && Array.isArray(stages.eightBlueFragments) && stages.eightBlueFragments.length > 0) {
       const idx = Math.abs(Number(pr.fragmentIndex) || 0) % stages.eightBlueFragments.length;
+      const rle = stages.eightBlueFragments[idx];
+      if (!isValidRleFrame(rle)) {
+        return { ok: false, mode: 'invalid', assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID, rle: null, reason: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID };
+      }
       return {
         ok: true,
         mode: 'stage',
-        rle: stages.eightBlueFragments[idx],
+        assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_READY,
+        rle,
         cacheKey: `bproj:${spriteKey}:frag:${idx}`,
         trailRle: null,
+        ...resolveCanonicalProjectileCellMetrics(rle, pr),
       };
     }
 
     if (pr.lifeFrames < 4 && Array.isArray(stages.formation) && stages.formation.length > 0) {
-      const fIdx = Math.min(stages.formation.length - 1, pr.lifeFrames);
-      return {
-        ok: true,
-        mode: 'stage',
-        rle: stages.formation[fIdx],
-        cacheKey: `bproj:${spriteKey}:form:${fIdx}`,
-        trailRle: null,
-      };
+      const fIdx = Math.min(stages.formation.length - 1, Math.max(0, pr.lifeFrames || 0));
+      const rle = stages.formation[fIdx];
+      if (isValidRleFrame(rle)) {
+        return {
+          ok: true,
+          mode: 'stage',
+          assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_READY,
+          rle,
+          cacheKey: `bproj:${spriteKey}:form:${fIdx}`,
+          trailRle: null,
+          ...resolveCanonicalProjectileCellMetrics(rle, pr),
+        };
+      }
     }
 
     if (stages.travel8dir) {
@@ -338,46 +559,69 @@ export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0) {
       const dFrames = stages.travel8dir[dir8];
       if (Array.isArray(dFrames) && dFrames.length > 0) {
         const fIdx = Math.floor((pr.lifeFrames || stateTick) / 4) % dFrames.length;
+        const rle = dFrames[fIdx];
+        if (!isValidRleFrame(rle)) {
+          return { ok: false, mode: 'invalid', assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID, rle: null, reason: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID };
+        }
         return {
           ok: true,
           mode: 'stage',
-          rle: dFrames[fIdx],
+          assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_READY,
+          rle,
           cacheKey: `bproj:${spriteKey}:8dir:${dir8}:${fIdx}`,
           alreadyOriented: true,
           trailRle: Array.isArray(stages.trailOnly) && stages.trailOnly.length > 0
             ? stages.trailOnly[fIdx % stages.trailOnly.length]
             : null,
           trailCacheKey: `bproj:${spriteKey}:trail:${fIdx % Math.max(1, stages.trailOnly?.length || 1)}`,
+          ...resolveCanonicalProjectileCellMetrics(rle, pr),
         };
       }
     }
 
     if (Array.isArray(stages.travel) && stages.travel.length > 0) {
       const fIdx = Math.floor((pr.lifeFrames || stateTick) / 4) % stages.travel.length;
-      return {
-        ok: true,
-        mode: 'stage',
-        rle: stages.travel[fIdx],
-        cacheKey: `bproj:${spriteKey}:travel:${fIdx}`,
-        trailRle: null,
-      };
+      const rle = stages.travel[fIdx];
+      if (isValidRleFrame(rle)) {
+        return {
+          ok: true,
+          mode: 'stage',
+          assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_READY,
+          rle,
+          cacheKey: `bproj:${spriteKey}:travel:${fIdx}`,
+          trailRle: null,
+          ...resolveCanonicalProjectileCellMetrics(rle, pr),
+        };
+      }
     }
   }
 
-  const baseRle = pack.projectiles?.[spriteKey];
-  if (baseRle) {
+  if (pack.projectiles && Object.prototype.hasOwnProperty.call(pack.projectiles, spriteKey)) {
+    const baseRle = pack.projectiles[spriteKey];
+    if (!isValidRleFrame(baseRle)) {
+      return {
+        ok: false,
+        mode: 'invalid',
+        assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID,
+        rle: null,
+        reason: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID,
+      };
+    }
     return {
       ok: true,
       mode: 'sprite',
+      assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_READY,
       rle: baseRle,
       cacheKey: `bproj:${spriteKey}`,
       trailRle: null,
+      ...resolveCanonicalProjectileCellMetrics(baseRle, pr),
     };
   }
 
   return {
     ok: false,
     mode: 'missing',
+    assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_MISSING,
     rle: null,
     reason: 'MISSING_CANONICAL_ATTACK_ASSET',
   };

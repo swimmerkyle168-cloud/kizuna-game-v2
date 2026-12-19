@@ -1,0 +1,1277 @@
+KIZUNA COMPLETE EDITION
+AAA STUDIO PRODUCTION PREMORTEM
+FULL GAME COMPLETION AND ENGINE READINESS AUDIT
+
+PRIORITY: CRITICAL
+MODE: READ-ONLY PREMORTEM AND PRODUCTION PLANNING
+
+ORCHESTRATOR: HYDROGEN
+
+==================================================
+0. PRIMARY MISSION
+==================================================
+
+Conduct a comprehensive production premortem of KIZUNA.
+
+Assume the game is released tomorrow.
+
+Assume the release fails.
+
+Determine every credible reason the game could fail because of:
+
+- incomplete gameplay
+- broken combat
+- inconsistent visuals
+- poor animation
+- unreliable progression
+- missing content
+- weak architecture
+- memory leaks
+- browser crashes
+- save corruption
+- poor UI
+- unclear tutorials
+- incomplete story
+- unreliable asset integration
+- inadequate testing
+- missing production tooling
+- security problems
+- multiplayer architecture problems
+- technical debt
+- excessive code complexity
+- development workflow failures
+
+Do not produce generic AAA studio advice.
+
+Inspect the actual repository.
+
+Identify exact code, assets, functions, dependencies,
+missing capabilities, and unfinished systems.
+
+The objective is to determine exactly what remains
+before KIZUNA can be considered production-ready.
+
+==================================================
+1. ESTABLISH THE CURRENT PROJECT STATE
+==================================================
+
+Read:
+
+- current production code
+- existing architecture audits
+- defect register
+- master work ledger
+- critical-path reports
+- Hydrogen handoff
+- creator approval records
+- asset manifests
+- save schemas
+- test results
+- performance reports
+- previous cold-test findings
+
+Do not repeat completed audits unnecessarily.
+
+Verify whether earlier reported defects remain.
+
+Classify every system:
+
+PRODUCTION_READY
+
+FUNCTIONAL_NEEDS_POLISH
+
+FUNCTIONAL_WITH_DEFECTS
+
+PARTIALLY_IMPLEMENTED
+
+METADATA_ONLY
+
+MISSING
+
+BLOCKED_CREATOR_AUTHORITY
+
+UNVERIFIED
+
+Do not equate automated tests passing
+with creator approval.
+
+==================================================
+2. USE PROFESSIONAL STUDIO QUALITY GATES
+==================================================
+
+Evaluate KIZUNA against the production disciplines
+used in professional game development.
+
+Include:
+
+ENGINEERING
+
+GAME DESIGN
+
+COMBAT DESIGN
+
+ANIMATION
+
+TECHNICAL ART
+
+CHARACTER ART
+
+ENVIRONMENT ART
+
+UI/UX
+
+NARRATIVE DESIGN
+
+AUDIO
+
+QUALITY ASSURANCE
+
+PERFORMANCE
+
+SECURITY
+
+BUILD ENGINEERING
+
+RELEASE MANAGEMENT
+
+LIVE OPERATIONS WHERE APPLICABLE
+
+Do not imitate unnecessary AAA bureaucracy.
+
+Apply professional discipline to a lean game.
+
+==================================================
+3. COMBAT ENGINE PREMORTEM
+==================================================
+
+Assume players report:
+
+"The boss animation shows one attack,
+but the telegraph and damage happen elsewhere."
+
+Audit:
+
+- hitboxes
+- hurtboxes
+- weapon collision
+- projectile collision
+- swept melee
+- target locking
+- attack timing
+- damage
+- status effects
+- invulnerability
+- grazing
+- knockback
+- push/pull
+- projectile ownership
+- 2.5D depth
+- ground projection
+
+Determine whether all applicable entities
+use the same canonical engine services.
+
+Identify duplicated boss-specific collision code.
+
+==================================================
+4. UNIVERSAL COLLISION ARCHITECTURE
+==================================================
+
+Determine whether KIZUNA has one reusable
+collision system supporting:
+
+PLAYER
+
+MOBS
+
+ELITES
+
+BOSSES
+
+SUMMONS
+
+PROJECTILES
+
+ENVIRONMENTAL HAZARDS
+
+PHYSICAL WEAPONS
+
+PERSISTENT EFFECTS
+
+Identify:
+
+- missing collision primitives
+- incorrect coordinate transforms
+- static hitboxes during movement
+- inconsistent hurtbox dimensions
+- incorrect active windows
+- duplicated collision calculations
+
+Do not recommend a full physics-engine rewrite
+unless evidence demonstrates it is necessary.
+
+==================================================
+5. ATTACK ANIMATION AND TELEGRAPH PREMORTEM
+==================================================
+
+Assume players cannot trust the boss's movement.
+
+Audit:
+
+- animation-event timing
+- weapon trajectories
+- physical reach
+- target locking
+- telegraph geometry
+- collision geometry
+- impact positions
+- recovery
+- secondary AoEs
+
+Use the actual rendered animation.
+
+Do not compare synthetic geometry against itself.
+
+Evaluate all canonical boss attacks.
+
+==================================================
+6. BOSS ROSTER QUALITY
+==================================================
+
+The current roster audit previously reported:
+
+30 canonical boss fixtures
+210 attack slots
+
+132 P0
+45 P1
+6 P2
+27 passing
+
+Verify whether those findings remain current.
+
+Do not treat historical audit counts as
+the current state without checking newer repairs.
+
+Identify:
+
+- attacks still failing
+- attacks repaired
+- attacks awaiting creator approval
+- missing attack handlers
+- generic fallbacks
+- missing visual assets
+- incomplete OHK attacks
+- inconsistent boss scale
+- incomplete entrances/exits
+
+==================================================
+7. SECONDARY ANIMATION
+==================================================
+
+Assume players describe bosses as:
+
+"Detailed but lifeless."
+
+Audit:
+
+- capes
+- robes
+- cloth
+- hair
+- fur
+- wings
+- feathers
+- tails
+- chains
+- loose equipment
+- armour articulation
+- jewellery
+- weapon attachments
+
+Use King Wobble's cape as a calibration case.
+
+Determine whether secondary motion responds
+to body acceleration, rotation, and recovery.
+
+Do not add generic sine-wave motion everywhere.
+
+==================================================
+8. CHARACTER AVATAR PREMORTEM
+==================================================
+
+Assume players dislike the playable characters.
+
+Audit all Sev and SevF forms.
+
+Prioritize:
+
+- normal Sev
+- normal SevF
+- Valkyrie
+- werewolf
+
+Preserve successful fire and ice wings.
+
+Evaluate:
+
+- anatomy
+- proportions
+- costume
+- equipment
+- animation
+- scale
+- ground anchors
+- directional consistency
+- visual identity
+
+Compare against approved boss craftsmanship.
+
+==================================================
+9. ITEM FORGE PREMORTEM
+==================================================
+
+Assume players say:
+
+"Every legendary item looks the same."
+
+Audit:
+
+- 233 item catalog
+- Unique items
+- Set items
+- Mythic items
+- visual recipes
+- geometry generators
+- materials
+- ornaments
+- auras
+- item-specific artwork
+- inventory icons
+- equipped visuals
+
+Determine whether the Forge creates
+meaningfully distinct physical designs.
+
+Do not use unique hashes as proof.
+
+==================================================
+10. ITEM ART PRODUCTION
+==================================================
+
+Evaluate:
+
+- silhouette individuality
+- construction
+- metallurgy
+- material readability
+- historical craft inspiration
+- fantasy/sci-fi identity
+- gemstone settings
+- visual relationship to lore
+- boss relic continuity
+
+Determine whether item designs require:
+
+LOCAL_REPAIR
+
+MAJOR_REDESIGN
+
+FULL_REBUILD
+
+PRESERVE
+
+Use actual rendered artwork.
+
+==================================================
+11. FORGE ENGINE ARCHITECTURE
+==================================================
+
+Audit the In-House 3D Forge.
+
+Determine whether it actually supports:
+
+- component assembly
+- scene graph
+- rigging
+- skin weights
+- animation
+- materials
+- effects
+- non-destructive editing
+- export
+- ASCII conversion
+- final-render validation
+
+Distinguish real executable functionality
+from metadata-only controls.
+
+Identify missing professional authoring capabilities.
+
+==================================================
+12. ASSET PIPELINE PREMORTEM
+==================================================
+
+Assume creator-approved artwork disappears
+when the production game is built.
+
+Trace:
+
+FORGE
+→ CREATOR SANDBOX
+→ APPROVAL
+→ CANONICAL MANIFEST
+→ ASSET PACKER
+→ PRODUCTION REGISTRY
+→ RUNTIME RENDERER
+
+Identify:
+
+- stale manifests
+- generic fallbacks
+- missing packs
+- duplicate registries
+- incorrect hashes
+- incomplete attack mappings
+- asset version conflicts
+
+The Boss Sandbox and production game must
+consume the same canonical artwork.
+
+==================================================
+13. GAMEPLAY PROGRESSION
+==================================================
+
+Verify:
+
+24 regular bosses.
+
+Levels 1–15:
+First rotation.
+
+Levels 16–30:
+Second rotation.
+
+Maximum two appearances per regular boss
+per 31-level cycle.
+
+Level 31:
+Pip and Pop Twin Finale.
+
+A01–A05:
+First rotation.
+
+A06:
+Available after Level 15.
+
+A07 OHK:
+NG+ exclusive.
+
+Three optional secret levels.
+
+Maximum 34 levels.
+
+Shop opportunity after each completed level.
+
+Do not change these creator-approved rules.
+
+==================================================
+14. SECRET LEVELS
+==================================================
+
+Audit:
+
+PORK KING
+
+LORE COLLECTION SECRET
+
+SUMMONING STONES SECRET
+
+Verify:
+
+- eligibility
+- discovery
+- entry
+- playable level
+- boss mechanics
+- rewards
+- completion
+- persistence
+- NG+ behavior
+
+Identify missing assets and generic attacks.
+
+Do not invent secret probabilities.
+
+==================================================
+15. NG AND STAR SYSTEM
+==================================================
+
+Audit:
+
+- NG completion
+- NG+ entry
+- boss rotation reset
+- attack unlocks
+- scaling
+- item persistence
+- stash interaction
+- secret reset
+- star progression
+- save compatibility
+
+Identify stale historical progression logic.
+
+Do not confuse optional secret levels
+with mandatory main levels.
+
+==================================================
+16. ITEM ECONOMY
+==================================================
+
+Audit:
+
+- drops
+- rarity
+- item rolls
+- affixes
+- Trait Stats
+- Special Spells
+- equipment slots
+- item comparison
+- selling
+- gambling
+- rerolling
+- stash extraction
+- item persistence
+
+Identify mechanics defined in data
+but ignored by combat.
+
+==================================================
+17. UI/UX PREMORTEM
+==================================================
+
+Assume players say:
+
+"The game looks like several unrelated applications."
+
+Audit:
+
+- title screen
+- main menu
+- HUD
+- inventory
+- stash
+- equipment
+- Item Forge
+- item inspection
+- settings
+- shop
+- progression
+- death screens
+- cinematics
+
+Preserve the original Complete Edition UI identity.
+
+Use medieval fantasy and mystical sci-fi styling.
+
+Do not turn the game into a generic dashboard.
+
+==================================================
+18. FIRST-TIME PLAYER EXPERIENCE
+==================================================
+
+Assume players quit during the first ten minutes.
+
+Audit:
+
+- title
+- opening cinematic
+- tutorial
+- first movement
+- first combat
+- first item
+- first boss
+- first shop
+- first discovery
+
+Identify:
+
+- confusion
+- poor pacing
+- excessive exposition
+- unclear controls
+- weak feedback
+- missing atmosphere
+- visually inconsistent scenes
+
+==================================================
+19. STORY AND CINEMATICS
+==================================================
+
+Audit:
+
+- narrative continuity
+- opening
+- dialogue
+- NPCs
+- environmental storytelling
+- boss entrances
+- boss exits
+- death screens
+- endings
+- secret revelations
+- NG transitions
+
+Preserve approved lore.
+
+Use original storytelling informed by themes of
+identity, memory, adaptation, power, and reality.
+
+Do not copy existing literary works.
+
+==================================================
+20. AUDIO PREMORTEM
+==================================================
+
+Assume combat feels weightless or unfinished.
+
+Audit:
+
+- music
+- ambience
+- attack sounds
+- weapon impacts
+- boss introductions
+- item pickup
+- UI feedback
+- dialogue cues
+- transitions
+- audio mixing
+- accessibility settings
+
+Determine whether sounds match
+actual gameplay events.
+
+Do not invent final audio assets.
+
+==================================================
+21. PERFORMANCE AND CHROME STABILITY
+==================================================
+
+Audit:
+
+- Canvas2D rendering
+- ASCII rasterization
+- asset streaming
+- bitmap LRU
+- WebGL Forge resources
+- memory ownership
+- hot reload
+- event listeners
+- browser preview lifecycle
+
+Preserve completed optimizations.
+
+Target sustained 60 FPS on integrated graphics.
+
+Require real-browser validation.
+
+Do not claim Chrome stability from Node tests alone.
+
+==================================================
+22. SAVE AND CLOUD SECURITY
+==================================================
+
+Audit:
+
+- local save schema
+- Firebase backup schema
+- cloud restore
+- recovery snapshots
+- Firestore rules
+- authentication
+- cross-account isolation
+- malformed payloads
+- migration
+- offline behavior
+
+Do not allow cloud backup to silently
+discard progression fields.
+
+==================================================
+23. COOPERATIVE MULTIPLAYER READINESS
+==================================================
+
+KIZUNA multiplayer is intended to be:
+
+COOPERATIVE PVE ONLY.
+
+NO PVP.
+
+Audit:
+
+- server-authoritative simulation
+- player synchronization
+- boss synchronization
+- telegraphs
+- collision
+- shared progression
+- loot ownership
+- reconnect
+- latency
+- network security
+
+Do not implement multiplayer during this premortem.
+
+Preserve offline single-player.
+
+==================================================
+24. CODE ARCHITECTURE PREMORTEM
+==================================================
+
+Assume future developers cannot safely modify KIZUNA.
+
+Audit:
+
+- module ownership
+- dependency direction
+- global state
+- circular imports
+- duplicate implementations
+- dead code
+- obsolete Complete Edition code
+- oversized modules
+- unclear naming
+- inconsistent interfaces
+- missing tests
+- unnecessary abstractions
+
+Recommend the smallest correct refactors.
+
+Do not reorganize files merely to imitate
+a generic AAA directory structure.
+
+==================================================
+25. COMMENTS AND DOCUMENTATION
+==================================================
+
+Keep only useful comments.
+
+Preserve:
+
+- design intent
+- invariants
+- coordinate systems
+- creator authority
+- performance decisions
+- regression knowledge
+- save compatibility
+
+Remove:
+
+- stale comments
+- obvious syntax narration
+- commented-out dead code
+- misleading documentation
+- redundant explanations
+
+Do not remove valuable engineering knowledge.
+
+==================================================
+26. TESTING PREMORTEM
+==================================================
+
+Assume all automated tests pass
+but the game is still broken.
+
+Identify:
+
+- metadata-only tests
+- self-referential tests
+- missing runtime tests
+- missing visual tests
+- missing save migration tests
+- missing browser tests
+- missing performance tests
+- missing security tests
+
+Require independent expected results.
+
+Do not allow tests to validate themselves.
+
+==================================================
+27. BUILD AND RELEASE ENGINEERING
+==================================================
+
+Audit:
+
+- reproducible builds
+- dependency locking
+- asset hashes
+- build artifacts
+- versioning
+- rollback
+- release packaging
+- error reporting
+- crash diagnostics
+- production configuration
+- deployment security
+
+Identify missing release gates.
+
+==================================================
+28. ACCESSIBILITY
+==================================================
+
+Audit:
+
+- keyboard
+- mouse
+- controller
+- touch
+- readable text
+- subtitles
+- colorblind settings
+- reduced motion
+- input remapping
+- focus states
+- tooltips
+- screen scaling
+
+Do not sacrifice readability for visual style.
+
+==================================================
+29. SECURITY AND PRIVACY
+==================================================
+
+Audit:
+
+- authentication
+- Firestore rules
+- cloud backup
+- exposed secrets
+- server routes
+- input validation
+- dependency vulnerabilities
+- logging
+- player-data handling
+
+Do not expose private player information.
+
+Do not deploy security changes automatically.
+
+==================================================
+30. PRODUCTION PIPELINE
+==================================================
+
+Audit the complete content-production workflow:
+
+DESIGN
+→ AUTHOR
+→ VALIDATE
+→ APPROVE
+→ PACKAGE
+→ INTEGRATE
+→ TEST
+→ RELEASE
+
+Identify:
+
+- duplicate work
+- missing approvals
+- stale artifacts
+- broken handoffs
+- manual steps
+- unreliable exports
+- undocumented dependencies
+
+==================================================
+31. AAA PRODUCTION RISK REGISTER
+==================================================
+
+For every risk record:
+
+{
+  "risk_id": "",
+  "system": "",
+  "failure_scenario": "",
+  "root_cause": "",
+  "evidence": [],
+  "likelihood": "",
+  "impact": "",
+  "detectability": "",
+  "severity": "",
+  "affected_features": [],
+  "recommended_mitigation": "",
+  "dependencies": [],
+  "estimated_effort": {},
+  "owner": "",
+  "verification": [],
+  "creator_gate": ""
+}
+
+Do not invent evidence.
+
+Distinguish confirmed defects from hypothetical risks.
+
+==================================================
+32. PRIORITIZE BY PLAYER IMPACT
+==================================================
+
+Rank:
+
+P0:
+data loss, unfair damage, crashes,
+unplayable progression, security failures.
+
+P1:
+major visual contradictions,
+missing canonical content,
+broken important mechanics.
+
+P2:
+significant polish, UI, animation,
+audio, accessibility defects.
+
+P3:
+minor cosmetic issues and maintainability improvements.
+
+Do not prioritize easy cosmetic tasks
+over critical gameplay defects.
+
+==================================================
+33. CALCULATE THE CRITICAL PATH
+==================================================
+
+Create a directed acyclic task graph.
+
+For every task calculate:
+
+- dependencies
+- optimistic duration
+- most likely duration
+- pessimistic duration
+- expected duration
+- earliest start
+- earliest finish
+- latest start
+- latest finish
+- total float
+- critical-path status
+
+Use evidence-based estimates.
+
+Do not fabricate precision.
+
+==================================================
+34. MAXIMUM SAFE ASYNCHRONOUS EXECUTION
+==================================================
+
+Use as many independent agents as can safely contribute.
+
+Do not maximize agent count for its own sake.
+
+Assign separate workstreams:
+
+AGENT A:
+Core engine and architecture.
+
+AGENT B:
+Combat and collision.
+
+AGENT C:
+Boss animation and secondary motion.
+
+AGENT D:
+Item Forge and item art.
+
+AGENT E:
+Sev/SevF avatars.
+
+AGENT F:
+Progression, NG, and secrets.
+
+AGENT G:
+UI/UX and onboarding.
+
+AGENT H:
+Narrative and cinematics.
+
+AGENT I:
+Audio and accessibility.
+
+AGENT J:
+Performance and browser stability.
+
+AGENT K:
+Firebase, saves, and security.
+
+AGENT L:
+Co-op multiplayer readiness.
+
+AGENT M:
+Testing and release engineering.
+
+AGENT N:
+Integration and critical-path management.
+
+These are logical roles.
+
+Use actual available agent capabilities.
+
+==================================================
+35. PREVENT AGENT REDUNDANCY
+==================================================
+
+Before assigning work:
+
+- check existing task ledger
+- check current owner
+- check completed outputs
+- check approval status
+- check dependencies
+- check file ownership
+
+Reuse verified work.
+
+Do not repeat completed audits.
+
+Do not regenerate approved artwork.
+
+Do not create duplicate engine services.
+
+==================================================
+36. SINGLE-WRITER FILE OWNERSHIP
+==================================================
+
+Every implementation task must have
+exclusive write ownership.
+
+Do not allow simultaneous edits to:
+
+combat_engine.mjs
+boss_director.mjs
+attack_spatial_contract.mjs
+arena_renderer.mjs
+save_codex.mjs
+
+Use isolated worktrees where supported.
+
+One integration owner controls the canonical branch.
+
+==================================================
+37. PREMORTEM SCENARIOS
+==================================================
+
+Simulate at least these failure scenarios:
+
+SCENARIO 1:
+Players are hit outside telegraphs.
+
+SCENARIO 2:
+Boss artwork looks detailed but animations
+are physically unconvincing.
+
+SCENARIO 3:
+Unique items look generic.
+
+SCENARIO 4:
+Sev/SevF avatars look inferior to bosses.
+
+SCENARIO 5:
+Secret levels cannot be reached.
+
+SCENARIO 6:
+NG+ progression breaks.
+
+SCENARIO 7:
+Cloud restore loses player data.
+
+SCENARIO 8:
+Chrome crashes during gameplay.
+
+SCENARIO 9:
+Creator-approved art is replaced during builds.
+
+SCENARIO 10:
+Co-op players see different boss attacks.
+
+SCENARIO 11:
+A new AI agent repeats completed work.
+
+SCENARIO 12:
+All tests pass but the game remains visually broken.
+
+For each scenario identify:
+
+- how failure occurs
+- earliest warning sign
+- existing safeguards
+- missing safeguards
+- prevention
+- detection
+- recovery
+
+==================================================
+38. REQUIRED COMPLETION MATRIX
+==================================================
+
+Create a system-by-system matrix:
+
+SYSTEM
+
+CURRENT STATUS
+
+CONFIRMED DEFECTS
+
+MISSING CAPABILITIES
+
+QUALITY GAPS
+
+RELEASE BLOCKERS
+
+RECOMMENDED ACTION
+
+DEPENDENCIES
+
+ESTIMATED EFFORT
+
+OWNER
+
+ACCEPTANCE TEST
+
+CREATOR APPROVAL
+
+Do not mark systems production-ready
+without actual evidence.
+
+==================================================
+39. FIRST EXECUTION WAVE
+==================================================
+
+This premortem is read-only.
+
+Launch independent audit agents where supported.
+
+Do not modify production code.
+
+Do not regenerate assets.
+
+Do not rewrite gameplay.
+
+Collect findings into one canonical risk register.
+
+==================================================
+40. HYDROGEN HANDOFF
+==================================================
+
+Create:
+
+pipeline/KIZUNA_AAA_PREMORTEM.md
+
+pipeline/KIZUNA_AAA_RISK_REGISTER.json
+
+pipeline/KIZUNA_PRODUCTION_READINESS_MATRIX.json
+
+pipeline/KIZUNA_COMPLETION_WORK_BREAKDOWN.json
+
+pipeline/KIZUNA_COMPLETION_CRITICAL_PATH.json
+
+pipeline/KIZUNA_COMPLETION_AGENT_ASSIGNMENTS.json
+
+pipeline/KIZUNA_RELEASE_BLOCKERS.json
+
+handoff/HYDROGEN_KIZUNA_COMPLETION_MASTER_PLAN.md
+
+Reuse existing authoritative documents.
+
+Do not create duplicate sources of truth.
+
+==================================================
+41. REQUIRED FINAL RESPONSE
+==================================================
+
+Return:
+
+1. Overall production-readiness assessment.
+2. Top 20 release risks.
+3. Confirmed defects versus hypothetical risks.
+4. Combat engine gaps.
+5. Universal engine architecture gaps.
+6. Boss sprite and animation gaps.
+7. Secondary-motion gaps.
+8. Item Forge gaps.
+9. Item individuality gaps.
+10. Sev/SevF avatar gaps.
+11. Progression and secret-level gaps.
+12. UI/UX gaps.
+13. Story and cinematic gaps.
+14. Audio gaps.
+15. Performance and Chrome stability gaps.
+16. Save and Firebase security gaps.
+17. Cooperative multiplayer readiness.
+18. Testing gaps.
+19. Code architecture and technical debt.
+20. Build and release engineering gaps.
+21. Accessibility gaps.
+22. Production pipeline weaknesses.
+23. Recommended system consolidations.
+24. Systems that should remain unchanged.
+25. Systems requiring replacement.
+26. Critical path.
+27. Parallel agent assignments.
+28. Exclusive file ownership.
+29. Estimated remaining effort.
+30. First safe implementation wave.
+31. Creator approval gates.
+32. Hydrogen resume checkpoint.
+
+Do not return another generic PASS report.
+
+==================================================
+42. FINAL DIRECTIVE
+==================================================
+
+ASSUME KIZUNA FAILS AT RELEASE.
+
+FIND OUT WHY BEFORE IT HAPPENS.
+
+AUDIT THE ENTIRE GAME AS A PROFESSIONAL
+AAA STUDIO WOULD.
+
+IDENTIFY MISSING ENGINE CAPABILITIES.
+
+IDENTIFY INCOMPLETE CONTENT.
+
+IDENTIFY VISUAL QUALITY FAILURES.
+
+IDENTIFY UNRELIABLE SYSTEM INTEGRATION.
+
+IDENTIFY PLAYER-EXPERIENCE PROBLEMS.
+
+IDENTIFY PERFORMANCE AND SECURITY RISKS.
+
+PRESERVE EXISTING WORKING SYSTEMS.
+
+DO NOT REGENERATE APPROVED ARTWORK.
+
+DO NOT CREATE UNNECESSARY ARCHITECTURE.
+
+CALCULATE THE REAL CRITICAL PATH.
+
+MAXIMIZE SAFE ASYNCHRONOUS EXECUTION.
+
+PREVENT AGENT REDUNDANCY.
+
+MAKE HYDROGEN ABLE TO EXECUTE THE PLAN
+WITHOUT REQUIREMENT DRIFT.
+
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+
+DELIVER AN EVIDENCE-BASED PLAN FOR
+FINISHING KIZUNA TO PROFESSIONAL QUALITY.
+
+DO NOT MODIFY PRODUCTION CODE DURING
+THIS PREMORTEM CHECKPOINT.

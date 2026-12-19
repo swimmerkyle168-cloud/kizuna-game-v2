@@ -15,7 +15,10 @@
  *     Indie Snakes, Pip/Pop Mirror Decoys, Hollow Warden Wisps, and Pork King Hoglets
  */
 
-import { buildAuthoritativeAttackEnvelope } from '../../../src/game/attack_spatial_contract.mjs';
+import {
+  buildAuthoritativeAttackEnvelope,
+  getWobbleA01RunDisplacement,
+} from '../../../src/game/attack_spatial_contract.mjs';
 
 export const STAGE2_BOSS_THEMES = {
   hollowwarden: { primary: '#94a3b8', glow: '#f59e0b', accent: '#f1f5f9', dark: '#1e293b' },
@@ -42,7 +45,7 @@ export const STAGE2_BOSS_THEMES = {
  * ============================================================================ */
 export const STAGE2_RANGE_SPECS = {
   honeybear: {
-    A01: { threat: 'DODGE_ONLY',             rangePx: 235, halfW: 54 },
+    A01: { threat: 'DODGE_ONLY',             rangePx: 350, halfW: 46 },
     A02: { threat: 'DODGE_ONLY',             rangePx: 460, halfW: 34 },
     A03: { threat: 'DODGE_ONLY',             rangePx: 220, halfW: 48 },
     A04: { threat: 'INTERACTIVE_1HP_MINION', rangePx: 145, aoeR: 138 },
@@ -51,7 +54,7 @@ export const STAGE2_RANGE_SPECS = {
     A07: { threat: 'FAIR_OHK',               rangePx: 520, halfW: 26 }
   },
   wobble: {
-    A01: { threat: 'DODGE_ONLY',             rangePx: 204, halfW: 54 },
+    A01: { threat: 'DODGE_ONLY',             rangePx: 290, halfW: 54 },
     A02: { threat: 'DODGE_ONLY',             rangePx: 146, aoeR: 146 },
     A03: { threat: 'DODGE_ONLY',             rangePx: 390, halfW: 36 },
     A04: { threat: 'ZONING_AOE',             rangePx: 195, aoeR: 184 },
@@ -236,6 +239,10 @@ export function getStage2ArenaDisplacement(bossId, atkId, fi, scaleMul = 1, aim 
       const u = Math.max(0, 1 - (fi - 12) / 3);
       fwd = Math.min(spec.rangePx * 0.55, 165) * s * u;
     }
+  } else if (bossId === 'wobble' && atkId === 'A01') {
+    // Reconciled Royal Mallet Swipe forward stride synced 1:1 to attack_spatial_contract
+    const d = getWobbleA01RunDisplacement(fi, aim.ang ?? Math.atan2(uy, ux), s);
+    return { dx: d.dx, dy: d.dy, liftY: 0 };
   } else if (bossId === 'wobble' && atkId === 'A03') {
     // Mallet throw out (F6-F8), then Wobble charges forward to retrieve mallet (F8-F12)
     if (fi >= 8 && fi <= 12) {
@@ -321,6 +328,19 @@ function getAim(g) {
   return { dx, dy, len, ux, uy, nx: -uy, ny: ux, ang: Math.atan2(dy, dx) };
 }
 
+function getHoneyBearA01GroundAim(g) {
+  const ox = Number.isFinite(g.baseGroundOriginX) ? g.baseGroundOriginX : g.groundOriginX;
+  const oy = Number.isFinite(g.baseGroundOriginY) ? g.baseGroundOriginY : g.groundOriginY;
+  const px = Number.isFinite(g.playerGroundX) ? g.playerGroundX : g.playerX;
+  const py = Number.isFinite(g.playerGroundY) ? g.playerGroundY : g.playerY;
+  const dx = px - ox;
+  const dy = py - oy;
+  const len = Math.max(40, Math.hypot(dx, dy));
+  const ux = dx / len;
+  const uy = dy / len;
+  return { ox, oy, dx, dy, len, ux, uy, nx: -uy, ny: ux, ang: Math.atan2(dy, dx) };
+}
+
 function getClampedTarget(ox, oy, aim, maxRangePx, s) {
   const maxD = maxRangePx * s;
   const d = Math.min(aim.len, maxD);
@@ -400,6 +420,55 @@ function drawFloorLane(ctx, x0, y0, ang, len, halfW, color, progress = 0.5, isOh
   ctx.setLineDash(locked ? [] : (isOhk ? [10, 5] : [6, 5]));
   ctx.strokeRect(0, -halfW, len, halfW * 2);
   ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawFloorSweptSector(ctx, sec, fillStyle, strokeStyle, lineWidth = 1.8, dashed = false, sweepDir = 0, s = 1) {
+  if (!sec || sec.rOuter <= sec.rInner) return;
+  const a0 = sec.angCenter - sec.halfSpan;
+  const a1 = sec.angCenter + sec.halfSpan;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(sec.cx, sec.cy, sec.rOuter, a0, a1, false);
+  ctx.arc(sec.cx, sec.cy, sec.rInner, a1, a0, true);
+  ctx.closePath();
+  if (fillStyle) {
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+  }
+  if (strokeStyle && lineWidth > 0) {
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lineWidth;
+    if (dashed) ctx.setLineDash([6 * s, 5 * s]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Curved directional sweep chevron along the sector midline showing true arc travel
+  if (sweepDir !== 0 && sec.halfSpan >= 0.14) {
+    const rMid = (sec.rInner + sec.rOuter) * 0.5;
+    const stepCount = sec.halfSpan >= 0.45 ? 3 : 2;
+    ctx.strokeStyle = strokeStyle || 'rgba(254, 240, 138, 0.75)';
+    ctx.lineWidth = Math.max(1.2 * s, lineWidth * 0.78);
+    ctx.lineCap = 'round';
+    for (let k = 0; k < stepCount; k++) {
+      const frac = stepCount === 1 ? 0 : ((k / (stepCount - 1)) - 0.5) * 1.15;
+      const a = sec.angCenter + frac * sec.halfSpan;
+      const px = sec.cx + Math.cos(a) * rMid;
+      const py = sec.cy + Math.sin(a) * rMid;
+      const tx = -Math.sin(a) * sweepDir;
+      const ty = Math.cos(a) * sweepDir;
+      const rx = Math.cos(a);
+      const ry = Math.sin(a);
+      const tipX = px + tx * 6 * s;
+      const tipY = py + ty * 6 * s;
+      const wing = 6.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(px - tx * 4 * s + rx * wing, py - ty * 4 * s + ry * wing);
+      ctx.lineTo(tipX, tipY);
+      ctx.lineTo(px - tx * 4 * s - rx * wing, py - ty * 4 * s - ry * wing);
+      ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 
@@ -854,7 +923,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     updateHoneyBearState(atkId, fi, g, sbState);
   }
 
-  if (fi === 0) return;
+  if (fi === 0 && !((bossId === 'honeybear' || bossId === 'wobble') && atkId === 'A01')) return;
 
   // FAIR OHK A07 TELEGRAPHS (F01-F09 long warning, locked 1:1 to STAGE2_RANGE_SPECS)
   if (atkId === 'A07') {
@@ -924,19 +993,112 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       }
     }
     if (atkId === 'A01') {
+      const gAim = getHoneyBearA01GroundAim(g);
       const env = buildAuthoritativeAttackEnvelope({
-        bossId: 'honeybear', attackId: 'A01', originX: ox, originY: oy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+        bossId: 'honeybear',
+        attackId: 'A01',
+        originX: gAim.ox,
+        originY: gAim.oy,
+        aimAngle: gAim.ang,
+        frameIdx: fi,
+        totalFrames: 16,
+        scale: s,
+        spec,
       });
-      const lane = env.telegraphShapes[0];
-      const len = lane ? lane.len : spec.rangePx * s;
-      const hw = lane ? lane.halfW : spec.halfW * s;
-      const lx0 = lane ? lane.x0 : ox;
-      const ly0 = lane ? lane.y0 : oy;
-      drawFloorLane(ctx, lx0, ly0, aim.ang, len, hw, '#f59e0b', wProg);
-      reg(g, { type: 'obb', x0: lx0, y0: ly0, ang: aim.ang, len, halfW: hw, active: false, tag: 'A01' });
-      for (let sw = 0; sw < 3; sw++) {
-        const dDist = Math.min(len - 36 * s, (46 + sw * 52) * s);
-        drawFloorRing(ctx, lx0 + aim.ux * dDist, ly0 + aim.uy * dDist, 32 * s, '#fde047', 0.14, wProg, true);
+      const hb = env.honeybearA01;
+      const isWindup = hb.phase === 'WINDUP';
+      const isActive = hb.phase === 'ACTIVE';
+      const isRecovery = hb.phase === 'RECOVERY';
+
+      // RECOVERY (F13-F15): ZERO danger telegraph, ZERO active collision — only faint dissipating scuffs
+      if (isRecovery) {
+        const fade = fi === 13 ? 0.14 : (fi === 14 ? 0.08 : 0.03);
+        ctx.save();
+        for (const bs of hb.beatSectors) {
+          drawFloorSweptSector(ctx, bs, `rgba(120, 53, 15, ${fade.toFixed(3)})`, null, 0, false, 0, s);
+        }
+        ctx.restore();
+        return;
+      }
+
+      // WINDUP (F00-F03) & ACTIVE (F04-F12):
+      // Three distinct advancing curved crescent beat sectors (ZERO static rectangular box!)
+      for (const bs of hb.beatSectors) {
+        const isClaw = bs.striker === 'BEAR_CLAW_L';
+        if (bs.state === 'COMPLETED') {
+          // Past beat: faint dim floor scuff only (clearly safe!)
+          drawFloorSweptSector(ctx, bs, 'rgba(120, 53, 15, 0.10)', 'rgba(180, 83, 9, 0.22)', 1.0 * s, false, 0, s);
+        } else if (bs.state === 'UPCOMING') {
+          const fillA = isWindup ? (0.07 + (fi / 3) * 0.05) : 0.05;
+          const strokeA = isWindup ? (0.45 + (fi / 3) * 0.35) : 0.32;
+          const fillStr = isClaw
+            ? `rgba(254, 240, 138, ${fillA.toFixed(3)})`
+            : `rgba(245, 158, 11, ${fillA.toFixed(3)})`;
+          const strokeStr = isClaw
+            ? `rgba(254, 240, 138, ${strokeA.toFixed(3)})`
+            : `rgba(251, 191, 36, ${strokeA.toFixed(3)})`;
+          drawFloorSweptSector(ctx, bs, fillStr, strokeStr, (isWindup ? 1.7 : 1.2) * s, true, isWindup ? bs.sweepDir : 0, s);
+        } else if (bs.state === 'ACTIVE') {
+          // Active beat outer curved arc guide
+          const fillStr = isClaw ? 'rgba(254, 240, 138, 0.11)' : 'rgba(245, 158, 11, 0.13)';
+          const strokeStr = isClaw ? 'rgba(255, 255, 255, 0.68)' : 'rgba(251, 191, 36, 0.72)';
+          drawFloorSweptSector(ctx, bs, fillStr, strokeStr, 1.8 * s, false, bs.sweepDir, s);
+        }
+        // Register exact telegraph sector (inactive warning envelope)
+        reg(g, {
+          type: 'sector',
+          cx: bs.cx,
+          cy: bs.cy,
+          rInner: bs.rInner,
+          rOuter: bs.rOuter,
+          angCenter: bs.angCenter,
+          halfSpan: bs.halfSpan,
+          active: false,
+          beat: bs.beat,
+          striker: bs.striker,
+          tag: 'A01',
+        });
+      }
+
+      if (isActive && hb.activeSlice) {
+        const sl = hb.activeSlice;
+        const isClaw = hb.strikerType === 'BEAR_CLAW_L';
+
+        // Grounded weapon/claw shadow directly under the sweeping weapon head
+        const sh = hb.shadowEllipse;
+        ctx.save();
+        ctx.fillStyle = `rgba(12, 8, 4, ${sh.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y + 3 * s, sh.rx, sh.ry, gAim.ang, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Moving per-frame active swept slice right along the weapon's real curved sweep!
+        drawFloorSweptSector(
+          ctx,
+          sl,
+          isClaw ? 'rgba(254, 240, 138, 0.30)' : 'rgba(245, 158, 11, 0.34)',
+          isClaw ? '#ffffff' : '#fde047',
+          2.4 * s,
+          false,
+          sl.sweepDir || 0,
+          s
+        );
+
+        // Register exact per-frame active swept slice for 1:1 Sandbox Sev/SevF hit detection
+        reg(g, {
+          type: 'sector',
+          cx: sl.cx,
+          cy: sl.cy,
+          rInner: sl.rInner,
+          rOuter: sl.rOuter,
+          angCenter: sl.angCenter,
+          halfSpan: sl.halfSpan,
+          active: true,
+          beat: hb.beatIndex,
+          striker: hb.strikerType,
+          tag: 'A01',
+        });
       }
     } else if (atkId === 'A02') {
       const len = spec.rangePx * s;
@@ -1057,16 +1219,102 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     const baseOx = typeof g.baseGroundOriginX === 'number' ? g.baseGroundOriginX : (typeof g.baseBossX === 'number' ? g.baseBossX : ox);
     const baseOy = typeof g.baseGroundOriginY === 'number' ? g.baseGroundOriginY : oy;
     if (atkId === 'A01') {
+      const gAim = getHoneyBearA01GroundAim(g);
       const env = buildAuthoritativeAttackEnvelope({
-        bossId: 'wobble', attackId: 'A01', originX: ox, originY: oy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+        bossId: 'wobble',
+        attackId: 'A01',
+        originX: gAim.ox,
+        originY: gAim.oy,
+        aimAngle: gAim.ang,
+        frameIdx: fi,
+        totalFrames: 16,
+        scale: s,
+        spec,
       });
-      const lane = env.telegraphShapes[0];
-      const lx0 = lane ? lane.x0 : ox;
-      const ly0 = lane ? lane.y0 : oy;
-      const len = lane ? lane.len : spec.rangePx * s;
-      const hw = lane ? lane.halfW : spec.halfW * s;
-      drawFloorLane(ctx, lx0, ly0, aim.ang, len, hw, '#38bdf8', wProg);
-      reg(g, { type: 'obb', x0: lx0, y0: ly0, ang: aim.ang, len, halfW: hw, active: false, tag: 'A01' });
+      const wb = env.wobbleA01;
+      const sec = wb.sweptSector;
+      const isWindup = wb.phase === 'WINDUP';
+      const isActive = wb.phase === 'ACTIVE';
+      const isRecovery = wb.phase === 'RECOVERY';
+
+      // RECOVERY (F10-F15): ZERO danger telegraph, ZERO active collision — only soft dissipating scuff
+      if (isRecovery) {
+        const fade = fi === 10 ? 0.12 : (fi === 11 ? 0.07 : 0.02);
+        if (fade > 0.025) {
+          drawFloorSweptSector(ctx, sec, `rgba(30, 58, 95, ${fade.toFixed(3)})`, null, 0, false, 0, s);
+        }
+        return;
+      }
+
+      // WINDUP (F00-F05) & ACTIVE (F06-F09):
+      // True curved swept mallet sector directly under the waist-height horizontal mallet arc (ZERO static box!)
+      const wp = Math.min(1, fi / 5);
+      const fillStr = isWindup
+        ? `rgba(56, 189, 248, ${(0.08 + wp * 0.08).toFixed(3)})`
+        : 'rgba(56, 189, 248, 0.11)';
+      const strokeStr = isWindup
+        ? (fi >= 4 ? 'rgba(254, 240, 138, 0.90)' : `rgba(56, 189, 248, ${(0.52 + wp * 0.36).toFixed(3)})`)
+        : 'rgba(125, 211, 252, 0.72)';
+      drawFloorSweptSector(
+        ctx,
+        sec,
+        fillStr,
+        strokeStr,
+        (isWindup ? 1.9 : 1.6) * s,
+        isWindup && fi < 4,
+        sec.sweepDir || -1,
+        s
+      );
+
+      // Register exact swept telegraph sector (inactive warning)
+      reg(g, {
+        type: 'sector',
+        cx: sec.cx,
+        cy: sec.cy,
+        rInner: sec.rInner,
+        rOuter: sec.rOuter,
+        angCenter: sec.angCenter,
+        halfSpan: sec.halfSpan,
+        active: false,
+        tag: 'A01',
+      });
+
+      if (isActive && wb.activeSlice) {
+        const sl = wb.activeSlice;
+        // Grounded mallet-head shadow directly under the sweeping mallet head
+        const sh = wb.shadowEllipse;
+        ctx.save();
+        ctx.fillStyle = `rgba(12, 18, 32, ${sh.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y + 3 * s, sh.rx, sh.ry, gAim.ang, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Active per-frame moving swept slice matching King Wobble's mallet swing arc 1:1
+        drawFloorSweptSector(
+          ctx,
+          sl,
+          'rgba(56, 189, 248, 0.34)',
+          '#fef08a',
+          2.4 * s,
+          false,
+          sl.sweepDir || -1,
+          s
+        );
+
+        // Register exact moving active swept slice for 1:1 Sandbox Sev/SevF hit detection
+        reg(g, {
+          type: 'sector',
+          cx: sl.cx,
+          cy: sl.cy,
+          rInner: sl.rInner,
+          rOuter: sl.rOuter,
+          angCenter: sl.angCenter,
+          halfSpan: sl.halfSpan,
+          active: true,
+          tag: 'A01',
+        });
+      }
     } else if (atkId === 'A03') {
       const len = spec.rangePx * s, hw = spec.halfW * s;
       drawFloorLane(ctx, baseOx, baseOy, aim.ang, len, hw, '#38bdf8', wProg);
@@ -2011,32 +2259,93 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.restore();
     }
 
-    drawHoneyBearLiveHammerHitbox(atkId === 'A01' && fi >= 4 && fi <= 12, '#facc15', 'A01');
+    // A01 Active natural waist-height weapon motion trail + floor dust ONLY (F04-F12; ZERO sky-to-floor ribbon, ZERO Recovery draw!)
+    if (atkId === 'A01') {
+      if (fi >= 4 && fi <= 12) {
+        const gAim = getHoneyBearA01GroundAim(g);
+        const isClawBeat = fi >= 7 && fi <= 9;
+        const tipX = isClawBeat
+          ? (typeof g.sockB_X === 'number' ? g.sockB_X : undefined)
+          : (typeof g.sockA_X === 'number' ? g.sockA_X : undefined);
+        const tipY = isClawBeat
+          ? (typeof g.sockB_Y === 'number' ? g.sockB_Y : undefined)
+          : (typeof g.sockA_Y === 'number' ? g.sockA_Y : undefined);
+        const prevTipX = isClawBeat ? g.prevSockB_X : g.prevSockA_X;
+        const prevTipY = isClawBeat ? g.prevSockB_Y : g.prevSockA_Y;
+        const prev2TipX = isClawBeat ? undefined : g.prev2SockA_X;
+        const prev2TipY = isClawBeat ? undefined : g.prev2SockA_Y;
+
+        const env = buildAuthoritativeAttackEnvelope({
+          bossId: 'honeybear',
+          attackId: 'A01',
+          originX: gAim.ox,
+          originY: gAim.oy,
+          aimAngle: gAim.ang,
+          frameIdx: fi,
+          totalFrames: 16,
+          scale: s,
+          spec,
+        });
+        const hb = env.honeybearA01;
+        const gp = hb.groundProjection;
+
+        ctx.save();
+        // Subtle natural motion arc directly behind the waist-level moving mace/claw head (NO vertical curtain/ribbon!)
+        if (typeof tipX === 'number' && typeof tipY === 'number' && typeof prevTipX === 'number' && typeof prevTipY === 'number') {
+          const delta = Math.hypot(tipX - prevTipX, tipY - prevTipY);
+          if (delta > 5 * s && delta < 260 * s) {
+            const grad = ctx.createLinearGradient(prevTipX, prevTipY, tipX, tipY);
+            if (isClawBeat) {
+              grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.04)');
+              grad.addColorStop(0.65, 'rgba(254, 240, 138, 0.45)');
+              grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.85)');
+            } else {
+              grad.addColorStop(0.0, 'rgba(245, 158, 11, 0.04)');
+              grad.addColorStop(0.60, 'rgba(250, 204, 21, 0.48)');
+              grad.addColorStop(1.0, 'rgba(254, 249, 195, 0.88)');
+            }
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = (isClawBeat ? 4.2 : 6.0) * s;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            if (typeof prev2TipX === 'number' && typeof prev2TipY === 'number'
+              && Math.hypot(prevTipX - prev2TipX, prevTipY - prev2TipY) < 240 * s) {
+              ctx.moveTo(prev2TipX, prev2TipY);
+              ctx.quadraticCurveTo(prevTipX, prevTipY, tipX, tipY);
+            } else {
+              ctx.moveTo(prevTipX, prevTipY);
+              ctx.lineTo(tipX, tipY);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // Crisp subtle honey-dust sparks right on the floor sweep apex on peak beat frames
+        const isPeakBeat = fi === 5 || fi === 8 || fi === 11;
+        if (isPeakBeat) {
+          const dropCount = isClawBeat ? 4 : 5;
+          for (let d = 0; d < dropCount; d++) {
+            const frac = (d / (dropCount - 1)) - 0.5;
+            const burstAng = gAim.ang + frac * 1.4;
+            const burstDist = (14 + ((d * 11 + fi * 5) % 18)) * s;
+            const bx = gp.x + Math.cos(burstAng) * burstDist;
+            const by = gp.y + Math.sin(burstAng) * burstDist * 0.55 - (5 + (d % 3) * 4) * s;
+            ctx.fillStyle = d % 2 === 0 ? '#fde047' : '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(bx, by, (isClawBeat ? 2.0 : 2.6) * s, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      return;
+    }
+
     drawHoneyBearLiveHammerHitbox(atkId === 'A03' && fi >= 8 && fi <= 13, '#ef4444', 'A03', 'HONEYED');
 
     if (fi < 6) return;
 
-    if (atkId === 'A01') {
-      const swIdx = fi < 8 ? 0 : (fi < 11 ? 1 : 2);
-      const tipX = typeof g.sockA_X === 'number' ? g.sockA_X : (ox + aim.ux * 92 * s);
-      const tipY = typeof g.sockA_Y === 'number' ? g.sockA_Y : (oy + aim.uy * 92 * s - 22 * s);
-      const sweepDir = (typeof g.prevSockA_X === 'number' && typeof g.prevSockA_Y === 'number')
-        ? Math.atan2(tipY - g.prevSockA_Y, tipX - g.prevSockA_X)
-        : aim.ang;
-      const pivotX = g.gripSockX ?? g.bodyCenterX ?? ox;
-      const pivotY = g.gripSockY ?? g.bodyCoreY ?? (oy - 26 * s);
-      const outerR = Math.max(46 * s, Math.hypot(tipX - pivotX, tipY - pivotY));
-      const tipAng = Math.atan2(tipY - pivotY, tipX - pivotX);
-      const sweepSide = swIdx % 2 === 0 ? 1 : -1;
-      ctx.save();
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 5.5 * s;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(pivotX, pivotY, outerR, tipAng - 0.55 * sweepSide, tipAng + 0.25 * sweepSide, sweepSide < 0);
-      ctx.stroke();
-      ctx.restore();
-      drawSpriteOrAscii(ctx, g, 'A01_HAMMER_STRIKE', tipX, tipY, sweepDir, 2.1 * s, 3.25 * s, ')))*', '#fef08a', '#ffffff', 18 * s, glowOn, 1.0, 1.0, 0.35, true);
+    if (false) {
     } else if (atkId === 'A02' && fi >= 7) {
       const rollT = Math.min(1, (fi - 7) / 8);
       const dist = spec.rangePx * s * rollT;
@@ -2339,45 +2648,59 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
     const baseOx = typeof g.baseGroundOriginX === 'number' ? g.baseGroundOriginX : (typeof g.baseBossX === 'number' ? g.baseBossX : ox);
     const baseOy = typeof g.baseGroundOriginY === 'number' ? g.baseGroundOriginY : oy;
     if (atkId === 'A01') {
-      // Authoritative Barrel-Mallet sweep capsule + live socket visuals bounded strictly inside telegraph lane
-      const env = buildAuthoritativeAttackEnvelope({
-        bossId: 'wobble', attackId: 'A01', originX: ox, originY: oy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
-        liveSockets: { gripX: g.gripSockX, gripY: g.gripSockY, tipX: g.sockA_X, tipY: g.sockA_Y, prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y },
-      });
-      const lane = env.telegraphShapes[0];
-      const gX = Number.isFinite(g.gripSockX) ? g.gripSockX : env.weaponGrip.x;
-      const gY = Number.isFinite(g.gripSockY) ? g.gripSockY : env.weaponGrip.y;
-      const tX = Number.isFinite(g.sockA_X) ? g.sockA_X : env.weaponTip.x;
-      const tY = Number.isFinite(g.sockA_Y) ? g.sockA_Y : env.weaponTip.y;
-      const headStartX = gX + (tX - gX) * 0.44;
-      const headStartY = gY + (tY - gY) * 0.44;
-      drawStage2LiveWeaponHitbox(ctx, g, {
-        aim, ox: lane ? lane.x0 : ox, oy: lane ? lane.y0 : oy, s, glowOn,
-        gripX: headStartX, gripY: headStartY,
-        tipX: tX, tipY: tY,
-        prevGripX: g.prevGripSockX, prevGripY: g.prevGripSockY,
-        prevTipX: g.prevSockA_X, prevTipY: g.prevSockA_Y,
-        active: false, // collision registered strictly from authoritative swept envelope below
-        halfW: (lane ? lane.halfW : spec.halfW * s) * 0.92,
-        fallbackLen: lane ? lane.len : spec.rangePx * s,
-        trailColor: '#38bdf8',
-        famKey: 'A01_BARREL_MALLET_SWING',
-        cw: 2.4 * s, ch: 3.6 * s, anchorXFrac: 0.20,
-        fallbackGlyph: '===)', tag: 'A01'
-      });
-      if (fi >= 7 && fi <= 11) {
-        for (const cs of env.collisionShapes) {
-          if (cs.kind === 'capsule') {
-            reg(g, { type: 'capsule', x0: cs.x0, y0: cs.y0, x1: cs.x1, y1: cs.y1, r: cs.r, active: true, tag: 'A01' });
-          } else if (cs.kind === 'obb') {
-            reg(g, { type: 'obb', x0: cs.x0, y0: cs.y0, ang: cs.ang, len: cs.len, halfW: cs.halfW, active: true, tag: 'A01' });
+      // Reconciled Royal Mallet Swipe: subtle waist-level mallet motion arc ONLY on Active F06-F09!
+      // ZERO dotted drop-lines, ZERO artificial projection tethers, ZERO Recovery draw!
+      if (fi >= 6 && fi <= 9) {
+        const gAim = getHoneyBearA01GroundAim(g);
+        const tX = g.sockA_X;
+        const tY = g.sockA_Y;
+        const pX = g.prevSockA_X;
+        const pY = g.prevSockA_Y;
+        const p2X = g.prev2SockA_X;
+        const p2Y = g.prev2SockA_Y;
+        ctx.save();
+        if (typeof tX === 'number' && typeof tY === 'number' && typeof pX === 'number' && typeof pY === 'number') {
+          const delta = Math.hypot(tX - pX, tY - pY);
+          if (delta > 5 * s && delta < 280 * s) {
+            const grad = ctx.createLinearGradient(pX, pY, tX, tY);
+            grad.addColorStop(0.0, 'rgba(56, 189, 248, 0.05)');
+            grad.addColorStop(0.55, 'rgba(125, 211, 252, 0.52)');
+            grad.addColorStop(1.0, 'rgba(254, 240, 138, 0.90)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 6.2 * s;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            if (typeof p2X === 'number' && typeof p2Y === 'number' && Math.hypot(pX - p2X, pY - p2Y) < 260 * s) {
+              ctx.moveTo(p2X, p2Y);
+              ctx.quadraticCurveTo(pX, pY, tX, tY);
+            } else {
+              ctx.moveTo(pX, pY);
+              ctx.lineTo(tX, tY);
+            }
+            ctx.stroke();
           }
         }
-        const imp = env.impactPoints[0];
-        if (imp) {
-          drawStage2GroundRingWithTether(ctx, g, tX, tY, imp.x, imp.y, 34 * s, 19 * s, '#38bdf8', 'A01');
+        // Subtle floor spray sparks at mallet sweep apex (F07-F08)
+        if (fi === 7 || fi === 8) {
+          const env = buildAuthoritativeAttackEnvelope({
+            bossId: 'wobble', attackId: 'A01', originX: gAim.ox, originY: gAim.oy, aimAngle: gAim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
+          });
+          const gp = env.wobbleA01?.groundContact || env.wobbleA01?.groundProjection;
+          if (gp && Number.isFinite(gp.x) && Number.isFinite(gp.y)) {
+            for (let d = 0; d < 5; d++) {
+              const frac = (d / 4) - 0.5;
+              const ang = gAim.ang + frac * 1.3;
+              const dist = (14 + ((d * 9 + fi * 5) % 16)) * s;
+              ctx.fillStyle = d % 2 === 0 ? '#7dd3fc' : '#fef08a';
+              ctx.beginPath();
+              ctx.arc(gp.x + Math.cos(ang) * dist, gp.y + Math.sin(ang) * dist * 0.55 - (4 + (d % 3) * 3) * s, 2.4 * s, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
         }
+        ctx.restore();
       }
+      return;
     } else if (atkId === 'A02') {
       const a = fi * 1.25;
       const mx = ox + Math.cos(a) * spec.aoeR * 0.78 * s;

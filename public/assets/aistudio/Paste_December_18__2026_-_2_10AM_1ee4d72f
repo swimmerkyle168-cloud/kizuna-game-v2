@@ -1,0 +1,1384 @@
+KIZUNA COMPLETE EDITION
+AAA STUDIO MASTER PRODUCTION ORCHESTRATION
+
+ASYNCHRONOUS MULTI-AGENT EXECUTION
+CRITICAL PATH METHOD
+FULL GAME DEVELOPMENT GAP ANALYSIS
+UNIVERSAL ENGINE ARCHITECTURE
+TOOLS AND PIPELINE MATURITY
+EXTERNAL PLAYTEST READINESS
+HYDROGEN AUTONOMOUS HANDOFF
+
+PRIORITY: CRITICAL
+ORCHESTRATOR: HYDROGEN
+
+==================================================
+0. PRIMARY MISSION
+==================================================
+
+Evaluate and complete KIZUNA as an experienced,
+well-funded AAA development team would.
+
+Focus exclusively on game development.
+
+Do not include marketing or advertising.
+
+Identify:
+
+- what is missing
+- what is underdeveloped
+- what is defective
+- what is duplicated
+- what is overengineered
+- what should be preserved
+- what should be improved
+- what should be removed
+- what tools would accelerate development
+- what blocks external playtesting
+- what blocks final release
+
+Then create a complete dependency-aware,
+asynchronous execution plan.
+
+Use maximum SAFE parallelism.
+
+Minimize:
+
+- duplicated work
+- agent conflicts
+- unnecessary waiting
+- repeated audits
+- unnecessary rewrites
+- avoidable regressions
+- creator interruptions
+- critical-path duration
+
+Do not optimize for agent count.
+
+Optimize for verified completion time.
+
+==================================================
+1. ESTABLISH PROJECT AUTHORITY
+==================================================
+
+Read the actual repository.
+
+Read existing:
+
+- project instructions
+- creator decisions
+- architecture reports
+- defect registers
+- requirement ledger
+- critical-path plans
+- asset manifests
+- approval records
+- cold-test reports
+- performance results
+- Hydrogen handoffs
+- current resume checkpoint
+
+Do not trust completion claims without evidence.
+
+Do not repeat an audit when its existing output
+is current and verified.
+
+Create one authoritative project-state record.
+
+==================================================
+2. CONFIRMED KIZUNA DESIGN REQUIREMENTS
+==================================================
+
+Preserve:
+
+24 regular bosses.
+
+31 mandatory main levels.
+
+LEVELS 1–15:
+First 15-boss rotation.
+
+LEVELS 16–30:
+Second 15-boss rotation from the same pool.
+
+Maximum two appearances per regular boss
+per 31-level cycle.
+
+LEVEL 31:
+Pip and Pop Twin Finale.
+
+A01–A05:
+Available during initial Levels 1–15.
+
+A06:
+Available starting Level 16.
+
+A07 OHK:
+NG+ exclusive.
+
+Three optional secret levels:
+
+- Pork King
+- Lore collection
+- Summoning Stones
+
+Maximum 34 levels per complete initial run.
+
+Shop opportunity after each completed level.
+
+Preserve:
+
+- NG progression
+- star progression
+- secrets
+- item identity
+- Cross-Run Stash
+- creator-approved artwork
+- original Complete Edition UI personality
+
+Multiplayer direction:
+
+COOPERATIVE PVE ONLY.
+
+NO PVP.
+
+Offline single-player remains supported.
+
+==================================================
+3. DEFINE PRODUCTION MILESTONES
+==================================================
+
+Evaluate separately:
+
+M1:
+TECHNICAL ALPHA
+
+M2:
+CONTENT COMPLETE
+
+M3:
+FEATURE COMPLETE
+
+M4:
+EXTERNAL PLAYTEST READY
+
+M5:
+BETA READY
+
+M6:
+RELEASE CANDIDATE
+
+M7:
+PRODUCTION RELEASE
+
+For each milestone identify:
+
+- required capabilities
+- current status
+- confirmed blockers
+- quality gates
+- test requirements
+- creator approval requirements
+
+Do not make optional multiplayer a blocker
+for initial single-player external playtesting
+unless explicitly required.
+
+==================================================
+4. SENIOR STUDIO DISCIPLINE REVIEW
+==================================================
+
+Assign logical review responsibilities equivalent to:
+
+TECHNICAL DIRECTOR
+
+GAMEPLAY DIRECTOR
+
+COMBAT DIRECTOR
+
+ANIMATION DIRECTOR
+
+TECHNICAL ART DIRECTOR
+
+CHARACTER ART DIRECTOR
+
+ENVIRONMENT ART DIRECTOR
+
+TOOLS DIRECTOR
+
+UI/UX DIRECTOR
+
+NARRATIVE DIRECTOR
+
+AUDIO DIRECTOR
+
+QA DIRECTOR
+
+PERFORMANCE ENGINEER
+
+BUILD/RELEASE ENGINEER
+
+PRODUCTION DIRECTOR
+
+Each discipline must identify:
+
+WHAT WORKS
+
+WHAT IS MISSING
+
+WHAT IS UNDERDEVELOPED
+
+WHAT IS DEFECTIVE
+
+WHAT IS OVERENGINEERED
+
+WHAT MUST BE DONE BEFORE PLAYTESTING
+
+Use actual code and asset evidence.
+
+==================================================
+5. UNIVERSAL ENGINE ARCHITECTURE
+==================================================
+
+Audit whether KIZUNA has reusable services for:
+
+- entity lifecycle
+- transforms
+- collision
+- hitboxes
+- hurtboxes
+- swept melee
+- projectiles
+- target locking
+- attack events
+- damage
+- status effects
+- animation
+- rendering
+- asset loading
+- persistence
+
+A universal mechanic should have one canonical owner.
+
+Do not create separate collision mathematics
+for individual bosses.
+
+Do not rebuild the engine from scratch.
+
+==================================================
+6. COMBAT ENGINE PRIORITY
+==================================================
+
+Audit:
+
+- physical weapon motion
+- attack trajectories
+- active contact
+- telegraphs
+- collision
+- damage
+- impact
+- recovery
+
+The intended authoring sequence is:
+
+APPROVED MECHANIC
+→ PHYSICAL MOTION
+→ ACTIVE CONTACT
+→ DAMAGE TIMING
+→ TELEGRAPH
+→ VISUAL EFFECTS
+→ FINAL RENDER
+
+Do not manually fit arbitrary telegraphs
+to unrelated animations.
+
+==================================================
+7. PLAYER/BOSS SCALE
+==================================================
+
+Bosses are intentionally larger than Sev and SevF.
+
+Preserve that artistic direction.
+
+Audit:
+
+- world-space dimensions
+- rendered dimensions
+- collision dimensions
+- ground anchors
+- weapon lengths
+- physical reach
+- 2.5D projection
+- camera scaling
+- depth sorting
+
+Do not use one scale multiplier for:
+
+VISUAL SIZE
+COLLISION SIZE
+WEAPON REACH
+TELEGRAPH SIZE
+
+These must be physically consistent,
+but independently defined.
+
+Do not automatically shrink bosses.
+
+Do not automatically enlarge the player.
+
+==================================================
+8. UNIVERSAL SCALE CALIBRATION TOOL
+==================================================
+
+Evaluate whether the Creator Sandbox needs
+a shared scale and collision calibration mode.
+
+Required capabilities:
+
+- real Sev/SevF reference
+- selected boss
+- world grid
+- ground anchors
+- physical height
+- weapon sockets
+- weapon reach
+- hurtboxes
+- active hitboxes
+- telegraphs
+- 2.5D projection
+- animation frame
+- contact timing
+
+Use actual production calculations.
+
+Do not create a separate simulated collision model.
+
+==================================================
+9. COMPLETE BOSS ROSTER AUDIT
+==================================================
+
+Audit all canonical bosses and attack slots.
+
+Verify the latest roster parity report.
+
+Historical baseline:
+
+30 canonical fixtures
+210 attack slots
+
+132 P0
+45 P1
+6 P2
+27 passing
+
+These are historical findings.
+
+Do not assume they remain current.
+
+Identify:
+
+- remaining unfair attacks
+- oversized telegraphs
+- undersized telegraphs
+- incorrect weapon reach
+- moving hitbox defects
+- projectile overrun
+- generic attack fallbacks
+- missing canonical artwork
+- incorrect timing
+- depth errors
+
+Rank by player impact.
+
+==================================================
+10. BOSS ANIMATION AND SECONDARY MOTION
+==================================================
+
+Audit:
+
+- body motion
+- weapons
+- capes
+- robes
+- fur
+- hair
+- wings
+- tails
+- chains
+- armour
+- loose equipment
+
+Use King Wobble's cape as a calibration case.
+
+Secondary motion should respond to:
+
+- acceleration
+- rotation
+- contact
+- recovery
+- settling
+
+Do not apply generic sine-wave movement everywhere.
+
+Prefer offline authoring and prebaked ASCII frames.
+
+==================================================
+11. SEV AND SEVF AVATARS
+==================================================
+
+Audit all current player forms.
+
+Prioritize:
+
+NORMAL SEV
+
+NORMAL SEVF
+
+VALKYRIE
+
+WEREWOLF
+
+Preserve approved fire and ice wings.
+
+Evaluate:
+
+- anatomy
+- costume
+- silhouette
+- animation
+- equipment attachment
+- scale
+- ground anchors
+- directional consistency
+
+Use approved boss craftsmanship as the quality benchmark.
+
+==================================================
+12. ITEM FORGE AND ITEM ART
+==================================================
+
+Audit the current 233-item catalog.
+
+Verify current counts and rarity classifications.
+
+Evaluate:
+
+- physical individuality
+- silhouettes
+- materials
+- metallurgy
+- construction
+- ornamentation
+- gemstones
+- lore consistency
+- aura-off readability
+- inventory presentation
+
+Do not accept different hashes or
+minor line changes as unique artwork.
+
+Every Unique-or-higher item must be
+meaningfully identifiable.
+
+==================================================
+13. GLOBAL CRAFTSMANSHIP RESEARCH
+==================================================
+
+Reuse existing research on:
+
+- Tiffany & Co.
+- Cartier
+- Vivienne Westwood
+- NANA jewellery
+- historical goldsmithing
+- silversmithing
+- bladesmithing
+- Etruscan granulation
+- Mughal kundan and enamelling
+- Japanese sword fittings
+- African goldworking
+- other documented global craft traditions
+
+Use historical techniques responsibly.
+
+Do not copy commercial designs.
+
+Do not misuse sacred or restricted imagery.
+
+Create original KIZUNA material and construction grammar.
+
+==================================================
+14. 3D FORGE MATURITY
+==================================================
+
+Audit actual executable support for:
+
+- component assembly
+- scene graph
+- rigging
+- skin weights
+- animation
+- materials
+- effects
+- undo/redo
+- non-destructive editing
+- GLB export
+- ASCII conversion
+- final-render validation
+
+Distinguish:
+
+IMPLEMENTED
+
+PARTIAL
+
+METADATA_ONLY
+
+MISSING
+
+Do not create another Forge.
+
+==================================================
+15. PART CATALOG
+==================================================
+
+Audit:
+
+- stable component IDs
+- type
+- material
+- dimensions
+- compatibility
+- attachment sockets
+- ownership
+- source asset
+- version
+- approval
+- dependencies
+
+Determine what metadata is missing.
+
+Do not create duplicate catalogs.
+
+==================================================
+16. BOSS SANDBOX
+==================================================
+
+Audit whether the Boss Sandbox can:
+
+- author attack motion
+- inspect weapon trajectories
+- inspect collision
+- generate telegraphs
+- inspect timing
+- inspect secondary motion
+- compare gameplay scale
+- validate final ASCII
+- approve canonical assets
+- export directly to production
+
+Identify unnecessary manual steps.
+
+==================================================
+17. PIPELINE AND APPROVAL GATES
+==================================================
+
+Audit:
+
+SOURCE
+→ AUTHORING
+→ VALIDATION
+→ APPROVAL
+→ PACKAGING
+→ PRODUCTION
+→ REGRESSION
+
+Identify:
+
+- missing gates
+- duplicated gates
+- false-positive tests
+- stale manifests
+- broken exports
+- approval drift
+- generic fallback substitutions
+
+Do not increase test count without improving
+actual defect detection.
+
+==================================================
+18. TOOLS PRODUCTIVITY
+==================================================
+
+Identify operations a senior technical artist
+should not need to perform manually.
+
+Examples:
+
+- manually aligning telegraphs
+- manually editing attack manifests
+- manually repairing attachment sockets
+- repeatedly exporting unchanged assets
+- comparing hundreds of sprites individually
+- manually tracing asset dependencies
+
+Recommend useful automation.
+
+Prioritize tools by time saved and defect prevention.
+
+==================================================
+19. GAMEPLAY PROGRESSION
+==================================================
+
+Verify:
+
+- boss rotations
+- appearance counters
+- A06/A07 eligibility
+- Pip and Pop
+- secret levels
+- shop transitions
+- NG+
+- star progression
+- stash
+- rewards
+- save/load
+
+Use deterministic full-run simulations.
+
+Do not invent missing gameplay rules.
+
+==================================================
+20. UI AND PLAYER EXPERIENCE
+==================================================
+
+Preserve the original Complete Edition personality.
+
+Evaluate:
+
+- title
+- intro
+- tutorial
+- HUD
+- shop
+- inventory
+- stash
+- item inspection
+- equipment
+- skills
+- progression
+- death
+- endings
+
+Maintain medieval fantasy and mystical sci-fi identity.
+
+Do not replace the interface with a generic dashboard.
+
+==================================================
+21. STORY AND CINEMATICS
+==================================================
+
+Audit:
+
+- opening
+- first ten minutes
+- NPCs
+- dialogue
+- boss entrances
+- boss exits
+- environmental storytelling
+- secret revelations
+- NG transitions
+- endings
+
+Preserve approved lore.
+
+Identify unfinished presentation.
+
+==================================================
+22. AUDIO
+==================================================
+
+Audit:
+
+- music
+- ambience
+- attack sounds
+- weapon impacts
+- boss cues
+- item pickup
+- UI sounds
+- cinematic timing
+- audio mixing
+
+Identify missing or poorly synchronized audio.
+
+==================================================
+23. PERFORMANCE AND CHROME
+==================================================
+
+Preserve existing optimizations:
+
+- bounded LRU
+- bitmap byte budgets
+- incremental rasterization
+- cached gradients
+- prebaked effect stamps
+- Forge caching
+
+Audit:
+
+- browser crashes
+- preview lifecycle
+- memory leaks
+- WebGL cleanup
+- duplicate loops
+- asset loading
+- frame pacing
+
+Target sustained 60 FPS on integrated graphics.
+
+Require real Chrome testing.
+
+==================================================
+24. SAVE AND FIREBASE
+==================================================
+
+Audit:
+
+- local save schema
+- Firebase schema
+- backup/restore
+- recovery snapshots
+- progression persistence
+- item instance integrity
+- Firestore security
+- offline behavior
+
+Do not allow cloud backup to silently
+discard progression data.
+
+==================================================
+25. COOPERATIVE MULTIPLAYER
+==================================================
+
+Future direction:
+
+COOPERATIVE PVE ONLY.
+
+NO PVP.
+
+Evaluate readiness.
+
+Do not implement multiplayer during this review.
+
+Do not make it a blocker for initial
+single-player external testing.
+
+==================================================
+26. CODE CLEANUP
+==================================================
+
+Identify:
+
+- dead code
+- obsolete Complete Edition code
+- duplicate systems
+- stale compatibility wrappers
+- unused assets
+- unnecessary dependencies
+- oversized modules
+- circular dependencies
+- hidden global state
+
+Remove verified obsolete code during
+authorized implementation phases.
+
+Preserve one historical Complete Edition baseline.
+
+==================================================
+27. USEFUL COMMENTS ONLY
+==================================================
+
+Preserve comments explaining:
+
+- invariants
+- coordinate systems
+- creator authority
+- non-obvious algorithms
+- performance decisions
+- historical regressions
+- save compatibility
+
+Remove:
+
+- stale comments
+- obvious syntax narration
+- misleading comments
+- commented-out dead code
+- redundant explanations
+
+Do not delete useful engineering knowledge.
+
+==================================================
+28. QA AND EXTERNAL PLAYTEST READINESS
+==================================================
+
+Determine whether an external player can:
+
+- launch the game
+- select a character
+- understand controls
+- complete the tutorial
+- fight fairly
+- understand telegraphs
+- acquire items
+- inspect equipment
+- use the shop
+- save/resume
+- discover secrets
+- complete the campaign
+- enter NG+
+- recover from errors
+
+Identify actual blockers.
+
+==================================================
+29. CREATE THE MASTER WORK BREAKDOWN
+==================================================
+
+Create or update:
+
+pipeline/KIZUNA_COMPLETION_WORKLIST.json
+
+Each task must contain:
+
+{
+  "task_id": "",
+  "title": "",
+  "system": "",
+  "requirement_ids": [],
+  "current_status": "",
+  "priority": "",
+  "dependencies": [],
+  "dependents": [],
+  "optimistic_duration": null,
+  "most_likely_duration": null,
+  "pessimistic_duration": null,
+  "expected_duration": null,
+  "earliest_start": null,
+  "earliest_finish": null,
+  "latest_start": null,
+  "latest_finish": null,
+  "total_float": null,
+  "critical_path": false,
+  "assigned_agent": "",
+  "owned_files": [],
+  "read_only_files": [],
+  "protected_files": [],
+  "inputs": [],
+  "outputs": [],
+  "acceptance_tests": [],
+  "creator_gate": "",
+  "rollback_reference": "",
+  "next_action": ""
+}
+
+Use stable task IDs.
+
+Do not duplicate existing tasks.
+
+==================================================
+30. CALCULATE THE CRITICAL PATH
+==================================================
+
+Use Critical Path Method.
+
+For uncertain tasks, use PERT estimates:
+
+EXPECTED DURATION =
+(OPTIMISTIC + 4*MOST_LIKELY + PESSIMISTIC) / 6
+
+Calculate:
+
+EARLIEST START
+EARLIEST FINISH
+LATEST START
+LATEST FINISH
+TOTAL FLOAT
+
+Identify the tasks determining the earliest
+possible external playtest.
+
+Do not invent precise estimates without evidence.
+
+Account for actual agent capacity and shared-file
+constraints when calculating the executable schedule.
+
+==================================================
+31. MAXIMUM SAFE ASYNCHRONOUS EXECUTION
+==================================================
+
+Discover actual agent capabilities.
+
+Use as many independent workers as can safely contribute.
+
+Do not create agents merely to increase agent count.
+
+Agents may begin when:
+
+- dependencies are satisfied
+- inputs exist
+- authority is resolved
+- interfaces are stable
+- file ownership is available
+- acceptance criteria are defined
+
+Do not wait for unrelated tasks.
+
+==================================================
+32. INITIAL ASYNCHRONOUS REVIEW WAVE
+==================================================
+
+Assign independent read-only agents.
+
+AGENT A:
+Technical architecture.
+
+AGENT B:
+Universal combat engine.
+
+AGENT C:
+Player/boss scale and 2.5D projection.
+
+AGENT D:
+Boss animation and secondary motion.
+
+AGENT E:
+Item Forge and item individuality.
+
+AGENT F:
+3D Forge and part catalog.
+
+AGENT G:
+Boss Sandbox and asset pipeline.
+
+AGENT H:
+Progression, NG, secrets, and stash.
+
+AGENT I:
+UI/UX and onboarding.
+
+AGENT J:
+Story, cinematics, and audio.
+
+AGENT K:
+Performance and Chrome stability.
+
+AGENT L:
+QA and release engineering.
+
+AGENT M:
+Tools productivity.
+
+AGENT N:
+Production planning and integration.
+
+These are logical roles.
+
+Use actual supported agent capacity.
+
+Do not duplicate audits.
+
+==================================================
+33. SHARED CONTRACT GATE
+==================================================
+
+Before parallel implementation, lock relevant:
+
+- entity contracts
+- coordinate conventions
+- collision interfaces
+- attack event schema
+- item schema
+- asset manifests
+- animation metadata
+- save schema
+- approval records
+
+Do not let agents invent incompatible interfaces.
+
+Preserve working contracts.
+
+==================================================
+34. EXCLUSIVE FILE OWNERSHIP
+==================================================
+
+Use:
+
+SINGLE_WRITER_PER_FILE
+
+Every implementation task declares:
+
+OWNED_FILES
+READ_ONLY_FILES
+PROTECTED_FILES
+SHARED_INTERFACES
+
+Do not allow simultaneous writes to shared
+production modules.
+
+Use isolated worktrees where supported.
+
+One integration owner controls the canonical branch.
+
+==================================================
+35. PREVENT AGENT REDUNDANCY
+==================================================
+
+Before assigning a task, check:
+
+- task already exists
+- task already has an owner
+- output already exists
+- output is current
+- output is approved
+- task is superseded
+- task is blocked
+
+Reuse verified work.
+
+Do not regenerate approved assets.
+
+Do not repeat successful audits.
+
+==================================================
+36. READY-TASK SCHEDULER
+==================================================
+
+A task is READY when:
+
+- dependencies pass
+- required inputs exist
+- creator authority is resolved
+- file ownership is available
+- acceptance criteria are defined
+
+When an agent completes a task:
+
+1. Validate output.
+2. Update ledger.
+3. Release file ownership.
+4. Unblock dependents.
+5. Assign next highest-value READY task.
+
+Prefer critical-path tasks.
+
+Do not wait for unrelated agents.
+
+==================================================
+37. IMPLEMENTATION WAVES
+==================================================
+
+WAVE 1:
+Evidence and architecture reconciliation.
+
+WAVE 2:
+Shared engine contracts and critical defect repairs.
+
+WAVE 3:
+Combat, scale, and rendering calibration.
+
+WAVE 4:
+Boss and avatar quality improvements.
+
+WAVE 5:
+Item Forge and item-art improvements.
+
+WAVE 6:
+Tools and pipeline automation.
+
+WAVE 7:
+UI, story, audio, and presentation polish.
+
+WAVE 8:
+Full gameplay integration and regression.
+
+WAVE 9:
+Real-browser performance validation.
+
+WAVE 10:
+External playtest candidate.
+
+These are scheduling groups, not mandatory
+global synchronization barriers.
+
+Start downstream tasks as soon as their actual
+dependencies are satisfied.
+
+==================================================
+38. FIRST CRITICAL IMPLEMENTATION CHAIN
+==================================================
+
+Expected high-priority chain:
+
+UNIVERSAL SPATIAL CONTRACT
+→ ANIMATION EVENT TIMING
+→ SWEPT MELEE COLLISION
+→ TELEGRAPH GENERATION
+→ RONIN/WOBBLE/HONEYBEAR CALIBRATION
+→ PLAYER/MOB/BOSS REGRESSION
+→ FULL ROSTER REPAIR
+→ FAIRNESS VALIDATION
+→ EXTERNAL PLAYTEST GATE
+
+Calculate the actual critical path from the repository.
+
+Do not assume this example is final.
+
+==================================================
+39. INDEPENDENT PARALLEL CHAINS
+==================================================
+
+Run independently where safe:
+
+SAVE/CLOUD INTEGRITY
+
+MISSING ASSET RECOVERY
+
+ITEM VISUAL RESEARCH
+
+AVATAR DESIGN AUDIT
+
+SECONDARY-MOTION AUDIT
+
+UI/UX AUDIT
+
+STORY/CINEMATIC AUDIT
+
+AUDIO AUDIT
+
+TOOLS PRODUCTIVITY AUDIT
+
+PERFORMANCE PROFILING
+
+Do not force these to wait for unrelated
+combat repairs.
+
+==================================================
+40. CREATOR APPROVAL GATES
+==================================================
+
+Require creator review for:
+
+- major visual redesign
+- avatar identity
+- item-art direction
+- boss animation changes
+- attack mechanic conflicts
+- story changes
+- irreversible content decisions
+
+Routine verified code cleanup does not
+require repeated creator approval.
+
+Do not automatically mark technical PASS
+as creator approval.
+
+==================================================
+41. FALSE-COMPLETION PROTECTION
+==================================================
+
+Do not mark completion because:
+
+- a report exists
+- a manifest exists
+- metadata differs
+- a test passes against itself
+- code compiles
+- a build succeeds
+
+Require:
+
+- actual runtime execution
+- independent tests
+- final rendered evidence
+- feature parity
+- performance checks
+- creator review where appropriate
+
+==================================================
+42. ATOMIC CHECKPOINTS
+==================================================
+
+After each task record:
+
+- task ID
+- status
+- files changed
+- output hashes
+- tests executed
+- test results
+- visual evidence
+- performance impact
+- rollback reference
+- next safe command
+- blockers
+
+Update:
+
+pipeline/current_resume_checkpoint.json
+
+Hydrogen must resume from disk.
+
+Do not repeat completed work.
+
+==================================================
+43. EXTERNAL PLAYTEST GATE
+==================================================
+
+Before external testing require:
+
+- game launches reliably
+- controls work
+- no critical progression blockers
+- no known unwarned damaging attacks
+- save/load integrity
+- item inspection works
+- shop transitions work
+- secret progression is reachable
+- no critical browser crashes
+- no missing canonical runtime assets
+- representative gameplay is visually readable
+- build is reproducible
+- rollback is available
+
+Do not require optional co-op multiplayer
+for the first single-player playtest.
+
+==================================================
+44. REQUIRED MASTER OUTPUT
+==================================================
+
+Create or update:
+
+pipeline/KIZUNA_SENIOR_STUDIO_REVIEW.md
+
+pipeline/KIZUNA_PRODUCTION_GAP_MATRIX.json
+
+pipeline/KIZUNA_ENGINE_MATURITY_REPORT.md
+
+pipeline/KIZUNA_TOOLS_PRODUCTIVITY_AUDIT.md
+
+pipeline/KIZUNA_SCALE_AND_PROJECTION_AUDIT.md
+
+pipeline/KIZUNA_COMPLETION_WORKLIST.json
+
+pipeline/KIZUNA_COMPLETION_CRITICAL_PATH.json
+
+pipeline/KIZUNA_COMPLETION_AGENT_ASSIGNMENTS.json
+
+pipeline/KIZUNA_FILE_OWNERSHIP.json
+
+pipeline/KIZUNA_EXTERNAL_PLAYTEST_READINESS.md
+
+handoff/HYDROGEN_KIZUNA_STUDIO_COMPLETION_PLAN.md
+
+Reuse existing authoritative documents.
+
+Do not create competing sources of truth.
+
+==================================================
+45. REQUIRED FIRST RESPONSE
+==================================================
+
+Return:
+
+1. Current project maturity.
+2. Current achievable milestone.
+3. Top 20 missing capabilities.
+4. Top 20 underdeveloped areas.
+5. Top 10 overengineered areas.
+6. Confirmed release blockers.
+7. Combat engine gaps.
+8. Scale and projection gaps.
+9. Boss animation gaps.
+10. Secondary-motion gaps.
+11. Item Forge gaps.
+12. 3D Forge gaps.
+13. Part catalog gaps.
+14. Sandbox gaps.
+15. Pipeline gate gaps.
+16. Tools that would save creator time.
+17. Code architecture issues.
+18. Systems to preserve.
+19. Systems to consolidate.
+20. Systems to remove.
+21. Complete work breakdown.
+22. Calculated critical path.
+23. Parallel agent assignments.
+24. File ownership matrix.
+25. READY task queue.
+26. BLOCKED task queue.
+27. First safe implementation wave.
+28. Creator approval gates.
+29. Estimated remaining effort.
+30. External playtest readiness.
+31. Hydrogen resume checkpoint.
+
+Do not return generic advice.
+
+Use actual source-code evidence.
+
+==================================================
+46. FINAL OPERATING DIRECTIVE
+==================================================
+
+ONE MASTER PLAN.
+
+ONE REQUIREMENT LEDGER.
+
+ONE CANONICAL OWNER PER SYSTEM.
+
+MAXIMUM SAFE ASYNCHRONOUS EXECUTION.
+
+NO DUPLICATE TASKS.
+
+NO CONFLICTING FILE EDITS.
+
+NO UNNECESSARY WAITING.
+
+NO REBUILDING COMPLETED WORK.
+
+NO REGENERATION OF APPROVED ART.
+
+NO UNAUTHORIZED GAMEPLAY REDESIGN.
+
+NO FALSE COMPLETION REPORTS.
+
+NO SILENT REQUIREMENT DRIFT.
+
+PRESERVE INTENTIONALLY LARGE BOSSES.
+
+FIX SCALE AND COLLISION CONSISTENCY.
+
+BUILD UNIVERSAL ENGINE CAPABILITIES.
+
+IMPROVE THE FORGES AND CREATOR TOOLS.
+
+AUTOMATE REPETITIVE MANUAL WORK.
+
+PRESERVE THE ORIGINAL KIZUNA IDENTITY.
+
+TARGET SUSTAINED 60 FPS ON INTEGRATED GRAPHICS.
+
+IDENTIFY THE REAL CRITICAL PATH.
+
+EXECUTE VERIFIED WORK IN PARALLEL WHERE SAFE.
+
+INTEGRATE ONCE.
+
+TEST THE ACTUAL GAME.
+
+PREPARE KIZUNA FOR EXTERNAL PLAYTESTING.

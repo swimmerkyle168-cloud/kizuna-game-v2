@@ -3,7 +3,7 @@
  *
  * Single authoritative owner for:
  * 1. Brief skippable 3-beat Citadel Opening (~10s total, reduced-motion safe)
- * 2. Play-through-action contextual Wave 1 tutorial (Move -> Dash/Graze -> Strike & Loot)
+ * 2. Play-through-action contextual Wave 1 tutorial (Move -> Dash -> Strike & Loot)
  * 3. Wave 2 Frost kinetic ice-shelf entrance & crystalline shatter defeat sequence
  */
 
@@ -43,6 +43,58 @@ export const OPENING_3_BEATS = Object.freeze([
 export const OPENING_TOTAL_FRAMES = 600;
 export const FROST_ENTRANCE_FRAMES = 126;
 
+export const MILESTONE_BOSS_CUES = Object.freeze({
+  frost: {
+    bossId: 'frost',
+    accentHex: '#38bdf8',
+    entranceLabel: 'FROST TITAN · GLACIAL SOVEREIGN',
+    defeatLabel: 'GLACIAL CROWN SHATTERED',
+    durationFrames: 126,
+  },
+  porkking: {
+    bossId: 'porkking',
+    accentHex: '#f59e0b',
+    entranceLabel: 'PORK KING · GILDED BANQUET WARDEN',
+    defeatLabel: 'BANQUET VAULT UNSEALED',
+    durationFrames: 96,
+  },
+  hollowwarden: {
+    bossId: 'hollowwarden',
+    accentHex: '#94a3b8',
+    entranceLabel: 'HOLLOW WARDEN · BELL OF ASH',
+    defeatLabel: 'OATH VESSEL SILENCED',
+    durationFrames: 108,
+  },
+  gatekeeper: {
+    bossId: 'gatekeeper',
+    accentHex: '#a855f7',
+    entranceLabel: 'SORA GATEGUARD · THRESHOLD SEAL',
+    defeatLabel: 'SANCTUM MIRROR UNLOCKED',
+    durationFrames: 114,
+  },
+  storm: {
+    bossId: 'storm',
+    accentHex: '#38bdf8',
+    entranceLabel: 'STORM SOVEREIGN · TEMPEST CROWN',
+    defeatLabel: 'THUNDERSTONE PACIFIED',
+    durationFrames: 114,
+  },
+  pip_pop: {
+    bossId: 'pip_pop',
+    accentHex: '#fde047',
+    entranceLabel: 'PIP & POP · TWIN STARFIELD BETRAYAL',
+    defeatLabel: 'CITADEL ASCENSION COMPLETE',
+    durationFrames: 120,
+  },
+  ng_plus_crown: {
+    bossId: 'ng_plus_crown',
+    accentHex: '#f97316',
+    entranceLabel: 'NEW GAME+ · CITADEL RESETS IN IRON',
+    defeatLabel: 'ASCENDED CROWN CLAIMED',
+    durationFrames: 90,
+  },
+});
+
 export const TUTORIAL_STEPS = Object.freeze([
   {
     id: 'move',
@@ -50,9 +102,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     prompt: 'Move with WASD or Arrow Keys to reposition across the flagstones.',
   },
   {
-    id: 'dash_graze',
-    shortLabel: 'STEP 2/3 · DASH & GRAZE',
-    prompt: 'Press Shift or Right-Click to Dash (i-frames) — Graze rims to shave 0.25s off Dash.',
+    id: 'dash',
+    shortLabel: 'STEP 2/3 · DASH',
+    prompt: 'Press Space or Right-Click to Dash with brief invulnerability frames (outer 15% of your sprite is forgiving grace).',
   },
   {
     id: 'attack_loot',
@@ -79,12 +131,11 @@ export function createPresentationState(options = {}) {
       completed: skipTutorial,
       stepIndex: 0,
       moveAccumPx: 0,
-      sawDashOrGraze: false,
+      sawDash: false,
       sawAttackOrLoot: false,
       lastPlayerX: null,
       lastPlayerY: null,
       initialKills: 0,
-      initialGraze: 0,
     },
     bossCue: {
       active: false,
@@ -173,6 +224,55 @@ export function startFrostShatterCue(pres, x, y) {
   };
 }
 
+export function startMilestoneBossCue(pres, bossId, phase = 'entrance', pos = { x: 640, y: 210 }) {
+  if (!pres?.bossCue) return null;
+  const spec = MILESTONE_BOSS_CUES[bossId] || {
+    bossId: String(bossId || 'milestone'),
+    accentHex: '#d4a24c',
+    entranceLabel: `${String(bossId || 'BOSS').toUpperCase()} · ASCENSION DUEL`,
+    defeatLabel: `${String(bossId || 'BOSS').toUpperCase()} · SEAL BROKEN`,
+    durationFrames: 90,
+  };
+  const isDefeat = phase === 'defeat';
+  const total = pres.opening?.reducedMotion
+    ? Math.min(36, spec.durationFrames)
+    : (isDefeat ? 60 : spec.durationFrames);
+  pres.bossCue = {
+    active: true,
+    kind: isDefeat ? 'milestone_defeat' : 'milestone_entrance',
+    bossId: spec.bossId,
+    frame: 0,
+    totalFrames: total,
+    controlsLocked: false,
+    x: Number(pos?.x) || 640,
+    y: Number(pos?.y) || 210,
+    accentHex: spec.accentHex,
+    label: isDefeat ? spec.defeatLabel : spec.entranceLabel,
+  };
+  return pres.bossCue;
+}
+
+export function startRotationTransitionCue(pres, rotationTier = 2, ngPlus = 0) {
+  if (!pres?.bossCue) return null;
+  const total = pres.opening?.reducedMotion ? 30 : 84;
+  const label = ngPlus > 0
+    ? `NG+${ngPlus} · ROTATION ${rotationTier} ESCALATION`
+    : `ROTATION ${rotationTier} · DEEPER CITADEL SEAL`;
+  pres.bossCue = {
+    active: true,
+    kind: 'rotation_transition',
+    bossId: `rotation_${rotationTier}`,
+    frame: 0,
+    totalFrames: total,
+    controlsLocked: false,
+    x: 640,
+    y: 210,
+    accentHex: rotationTier >= 2 ? '#f97316' : '#d4a24c',
+    label,
+  };
+  return pres.bossCue;
+}
+
 export function skipBossCue(pres, enemies = []) {
   if (!pres?.bossCue?.active) return false;
   if (pres.bossCue.kind === 'frost_entrance') {
@@ -225,12 +325,11 @@ export function resetTutorialForRun(pres, combat, waveNum = 1) {
   pres.tutorial.completed = false;
   pres.tutorial.stepIndex = 0;
   pres.tutorial.moveAccumPx = 0;
-  pres.tutorial.sawDashOrGraze = false;
+  pres.tutorial.sawDash = false;
   pres.tutorial.sawAttackOrLoot = false;
   pres.tutorial.lastPlayerX = combat?.player?.x ?? null;
   pres.tutorial.lastPlayerY = combat?.player?.y ?? null;
   pres.tutorial.initialKills = combat?.player?.kills || 0;
-  pres.tutorial.initialGraze = combat?.player?.grazeCount || 0;
 }
 
 export function stepActionTutorial(pres, combat, director, backpackCount = 0) {
@@ -248,8 +347,8 @@ export function stepActionTutorial(pres, combat, director, backpackCount = 0) {
   tut.lastPlayerX = p.x;
   tut.lastPlayerY = p.y;
 
-  if (p.dashActiveFrames > 0 || p.grazeCount > tut.initialGraze) {
-    tut.sawDashOrGraze = true;
+  if (p.dashActiveFrames > 0) {
+    tut.sawDash = true;
   }
   if (p.kills > tut.initialKills || (combat.groundDrops && combat.groundDrops.length === 0 && backpackCount > 0)) {
     tut.sawAttackOrLoot = true;
@@ -257,7 +356,7 @@ export function stepActionTutorial(pres, combat, director, backpackCount = 0) {
 
   if (tut.stepIndex === 0 && tut.moveAccumPx >= 90) {
     tut.stepIndex = 1;
-  } else if (tut.stepIndex === 1 && tut.sawDashOrGraze) {
+  } else if (tut.stepIndex === 1 && tut.sawDash) {
     tut.stepIndex = 2;
   } else if (tut.stepIndex === 2 && (tut.sawAttackOrLoot || (director?.wave || 1) >= 2 && p.kills > tut.initialKills)) {
     tut.completed = true;

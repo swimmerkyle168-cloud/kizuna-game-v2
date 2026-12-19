@@ -1,91 +1,31 @@
 {
-  "schema_version": "2.0.0-kizuna-resume-checkpoint",
-  "generated_at": "2026-12-16T14:22:00.000Z",
-  "checkpoint": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
-  "wave1_calibration_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
-  "verification_summary": {
-    "node_tests_passed": 66,
-    "node_tests_failed": 0,
-    "pipeline_audit_passed": 38,
-    "pipeline_audit_failed": 0,
-    "aura_off_distinct_items": 233,
-    "aura_off_collisions": 0,
-    "blind_calibration_items": 8,
-    "global_craft_traditions": 8,
-    "priority_heroes_reconstructed": ["hero_sev_base", "hero_sevf_base", "hero_sev_werewolf", "hero_sevf_werewolf"],
-    "valkyrie_wings_preserved": ["hero_sev_sunfire", "hero_sevf_sunfire", "hero_sev_ice", "hero_sevf_ice"],
-    "pending_creator_review": [
-      "Inspect Blind 8-Item Sheet (Aura OFF + Labels HIDDEN), Hero Avatar Calibration (Sev, SevF, Preserved Valkyrie Wings, Hunched Digitigrade Werewolf), and Live Combat Spatial Calibration (King Wobble A01, Honeybear A01, Brinebeard Benchmark) at /KIZUNA_COLD_REVIEW.html",
-      "Inspect Craft Tradition & Stone Setting controls, 8-Item Blind Showcase, Undo/Redo, and Approval Lock in Item Forge (/forge)",
-      "Inspect Wave 1 Calibration Presets and ATTACK_GEOMETRY_PARITY in Creator Sandbox (/kizuna)"
-    ]
-  },
-  "completed_tasks": [
-    "H-01",
-    "H-02",
-    "H-03",
-    "H-04",
-    "H-05",
-    "H-06",
-    "WS-P0.1",
-    "WS-P0.2",
-    "WS-P0.3",
-    "WS-P1.1",
-    "WS-P1.2",
-    "WS-P1.3",
-    "WS-P2.1",
-    "WS-P2.2",
-    "WS-P3.1",
-    "WS-P3.2",
-    "WS-P3.3",
-    "W1-TRACK-A-COMBAT-SPATIAL",
-    "W1-TRACK-B-GLOBAL-CRAFT-8",
-    "W1-TRACK-C-HERO-AVATARS",
-    "W1-COLD-REVIEW-SURFACES"
-  ],
-  "active_tasks": [],
-  "protected_baselines": {
-    "KIZUNA_Complete_Edition": {
-      "path": "KIZUNA_Complete_Edition.html",
-      "exists": true,
-      "bytes": 1383445,
-      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+  "phase": "DISCOVERY_MASKING_NAKED_START_AND_CANONICAL_BOSS_ATTACKS_COMPLETE_2026_12_19",
+  "engineVersion": "Anvil2D v1.0.0",
+  "verification": {
+    "discoveryMaskingAndColdFixesTest": "4/4 PASS",
+    "targetedSuite": "56/56 PASS (prior 53/56 fixed via 3 test-fixture updates; discovery suite 4/4, inspector 4/4, inventory 3/3 re-verified PASS)",
+    "gargantuaA01CanonicalProof": {
+      "before": { "rangePx": 440, "speed": 7.4, "liveMaxFlightPx": 394 },
+      "after": { "rangePx": 615, "speed": 10.5, "liveMaxFlightPx": 569 }
     },
-    "KIZUNA_CREATOR_SANDBOX": {
-      "path": "KIZUNA_CREATOR_SANDBOX.html",
-      "exists": true,
-      "bytes": 1195500,
-      "sha256": "b7eb86fdbd5fbf16e4f2ebf1e86382be101b6200dc7c193d876d16d720f72aa7"
+    "assetValidation": {
+      "ok": true,
+      "gzipSidecars": "32/32",
+      "errors": []
     },
-    "frost_golden": {
-      "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
-      "exists": true,
-      "bytes": 33647,
-      "sha256": "d6f7aa079da8d058edee9adcf33cbc40cc01474b23ed166c70d5865b6b42f4f3"
+    "compileApplet": "PASS",
+    "lintApplet": "PASS",
+    "httpSmoke": "GAME:200 LAN:200 SECRETS:200 SANDBOX:200 HUD_GRAZE:0 CODEX_SEARCH:3",
+    "browserSmokePlaywrightCli": {
+      "errors": 0,
+      "warnings": 0,
+      "equipped": { "neck": null, "leftArm": null, "rightArm": null },
+      "backpackCount": 0,
+      "hasCodexSearch": true,
+      "hudGrazeAbsent": true,
+      "perfP50Ms": 16.7,
+      "perfP95Ms": 16.8
     },
-    "frost_f1_runtime": {
-      "path": "models/export/frost_projectile_family1_runtime.json",
-      "exists": true,
-      "bytes": 714524,
-      "sha256": "54790dd1eeb2b85f3277b8b185b372d5a734256f062e9123896fbe528fcc51b5"
-    },
-    "frost_f2_runtime": {
-      "path": "models/export/frost_projectile_family2_orb_runtime.json",
-      "exists": true,
-      "bytes": 437583,
-      "sha256": "d5b4bb27f20e02d8dc52355065fcec62ce882d23f6081dbab3e6856f2019c127"
-    },
-    "items_db_233": {
-      "path": "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs",
-      "exists": true,
-      "bytes": 246120,
-      "sha256": "39c6e38de68608c631f98cc9ac51385f8fbd354c14019610ad7bb8b8e0d2e94e"
-    },
-    "firestore_rules": {
-      "path": "firestore.rules",
-      "exists": true,
-      "bytes": 8858,
-      "sha256": "13332432e0c2c730f5ed21aaee55edc9731d9e67e0a40c919edee07e6ab5b7ce"
-    }
+    "cmp02FirestoreRulesDeploy": "HELD"
   }
 }

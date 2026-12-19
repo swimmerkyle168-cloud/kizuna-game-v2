@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0.0-kizuna-completion-wbs",
+  "generated_at": "2026-12-18T07:05:00.000Z",
+  "audit_mode": "READ_ONLY_PREMORTEM_CHECKPOINT",
+  "reused_completed_baseline": {
+    "ledger_path": "pipeline/KIZUNA_MASTER_WORK_LEDGER.json",
+    "completed_or_pending_review_tasks": [
+      "H-01", "H-02", "H-03", "H-04", "H-05", "H-06",
+      "WS-P0.1", "WS-P0.2", "WS-P0.3", "WS-P1.1", "WS-P1.2", "WS-P1.3", "WS-P2.1", "WS-P2.2", "WS-P3.1", "WS-P3.2", "WS-P3.3"
+    ],
+    "rule": "Do NOT repeat H-01..WS-P3.3. Build only on top of their verified outputs once Creator approves pending gates."
+  },
+  "waves": [
+    {
+      "wave_id": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "goal": "Establish zero-collision architectural separation, lock down server/cloud security, resolve stale docs, and gather Creator decisions before deep combat/asset migrations."
+    },
+    {
+      "wave_id": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "goal": "Bake missing packs, complete Sev/SevF Wave 2 & Item Art overrides, unify swept combat & full-roster notify timelines, and repair progression/secrets/NG+."
+    },
+    {
+      "wave_id": "WAVE_3_EXPERIENCE_STABILITY_AND_MULTIPLAYER",
+      "goal": "Wire UI/UX/accessibility/audio/story upgrades into KIZUNA.html, deliver Co-op track (or clean v1.0 gate), and benchmark sustained 60 FPS on Chromium."
+    },
+    {
+      "wave_id": "WAVE_4_VERIFICATION_BUILD_AND_GOLD_GATE",
+      "goal": "Run Playwright E2E, Firestore emulator, standalone dist/ build without kizuna-2-handoff, and pass final Creator Gold Sign-Off."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "CMP-01",
+      "wave": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "title": "Enforce Protected SHA-256 Baseline Test & Reconcile Pipeline Doc Drift",
+      "owner": "Agent N",
+      "priority": "P0",
+      "dependsOn": [],
+      "ownedFiles": ["tests/protected_baseline_lock.test.mjs", "pipeline/KIZUNA_MASTER_WORK_LEDGER.json"],
+      "deliverables": ["Automated SHA-256 guard for all 6 protected bosses", "Superseded tags on Dec 14-16 traces"],
+      "acceptanceCriteria": ["Test fails immediately if any protected .kpack.json changes SHA-256"],
+      "creatorGate": null,
+      "pertDays": { "optimistic": 0.25, "mostLikely": 0.5, "pessimistic": 0.75 }
+    },
+    {
+      "id": "CMP-02",
+      "wave": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "title": "Lock Down server.js Studio Write Routes & Verify Cloud Save v3 + Firestore Rules Emulator",
+      "owner": "Agent K",
+      "priority": "P0",
+      "dependsOn": [],
+      "ownedFiles": ["server.js", "src/game/cloud_save.mjs", "firestore.rules", "firestore.rules.test.ts"],
+      "deliverables": ["Dev-only/auth guard on /api/workspace/write-file & /api/forge/characters", "v1/v2->v3 cloud migration tests", "Executed 16-case Firestore emulator run"],
+      "acceptanceCriteria": ["403/404 on studio write endpoints in production mode", "16/16 Firestore emulator cases pass"],
+      "creatorGate": "Security sign-off prior to rules deployment",
+      "pertDays": { "optimistic": 1.0, "mostLikely": 1.5, "pessimistic": 2.5 }
+    },
+    {
+      "id": "CMP-03",
+      "wave": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "title": "Decouple src/ Runtime & Forge Imports from kizuna-2-handoff/ into src/shared/ + Route index.html to KIZUNA.html",
+      "owner": "Agent A",
+      "priority": "P0",
+      "dependsOn": [],
+      "ownedFiles": ["src/shared/", "src/game/loot_economy.mjs", "src/forge/asset_registry.mjs", "src/forge/rigging_skinning.mjs", "src/forge/materials_vfx.mjs", "index.html"],
+      "deliverables": ["Shared canonical DB & 3D engine modules inside src/shared/", "Root index.html defaults to KIZUNA.html"],
+      "acceptanceCriteria": ["Zero kizuna-2-handoff imports in loot_economy.mjs or src/forge/*", "Root URL boots KIZUNA.html"],
+      "creatorGate": null,
+      "pertDays": { "optimistic": 1.0, "mostLikely": 1.5, "pessimistic": 2.5 }
+    },
+    {
+      "id": "CMP-04",
+      "wave": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "title": "Package Live Roster Parity, Avatar Wave 1 & Co-op Scope Decision Brief for Creator",
+      "owner": "Agent G",
+      "priority": "P1",
+      "dependsOn": ["CMP-01"],
+      "ownedFiles": ["KIZUNA_COLD_REVIEW.html"],
+      "deliverables": ["Unified Creator decision checklist covering 21 benchmark slots, Hollow Warden, Gatekeeper/Storm, Wave 1 Sev/SevF, Co-op v1.0 scope"],
+      "acceptanceCriteria": ["All 4 Creator gates cleanly inspectable in Cold Review"],
+      "creatorGate": null,
+      "pertDays": { "optimistic": 0.25, "mostLikely": 0.5, "pessimistic": 1.0 }
+    },
+    {
+      "id": "CMP-05",
+      "wave": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "title": "Creator Authority Milestone: Sign Off Wave 1 Cold Review, Benchmark Policy, Missing Boss Specs & Co-op Scope",
+      "owner": "Agent N",
+      "priority": "P0",
+      "dependsOn": ["CMP-01", "CMP-04"],
+      "ownedFiles": ["pipeline/CREATOR_DECISIONS_RECORD.json"],
+      "deliverables": ["Signed Creator rulings on CG-01, CG-02, CG-03, CG-04"],
+      "acceptanceCriteria": ["Unambiguous written Creator rulings locking Wave 2 targets"],
+      "creatorGate": "CG-01 + CG-02 + CG-03 + CG-04",
+      "pertDays": { "optimistic": 0.5, "mostLikely": 1.0, "pessimistic": 2.0 }
+    },
+    {
+      "id": "CMP-06",
+      "wave": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "title": "Expand Audio Engine to 30 Boss Motifs, Cancellable WebAudio Scheduler & Combat Foley",
+      "owner": "Agent I",
+      "priority": "P1",
+      "dependsOn": [],
+      "ownedFiles": ["src/game/audio_engine.mjs"],
+      "deliverables": ["30/30 BOSS_MOTIFS coverage", "Cancellable SFX gain scheduling", "Hit/graze/parry/OHK Foley punch"],
+      "acceptanceCriteria": ["Immediate silence on mute/pause", "All 30 canonical bosses have distinct musical motifs"],
+      "creatorGate": "Creator audio feel pass",
+      "pertDays": { "optimistic": 1.5, "mostLikely": 2.0, "pessimistic": 3.0 }
+    },
+    {
+      "id": "CMP-07",
+      "wave": "WAVE_1_FOUNDATION_SECURITY_AND_GATES",
+      "title": "Expand Dacerd Lore & Milestone Boss Entrance/Defeat Cinematics",
+      "owner": "Agent H",
+      "priority": "P1",
+      "dependsOn": [],
+      "ownedFiles": ["src/game/dacerd_story.mjs", "src/game/cinematics_tutorial.mjs"],
+      "deliverables": ["Rich contextual Dacerd dialogue", "Milestone entrance/defeat cues for Rotation bosses, Pip & Pop, Secrets, and Jamina"],
+      "acceptanceCriteria": ["Story cues cover Opening, Wave 1, Milestone waves, Secrets, Finale, and NG+"],
+      "creatorGate": "Creator narrative approval",
+      "pertDays": { "optimistic": 1.5, "mostLikely": 2.5, "pessimistic": 4.0 }
+    },
+    {
+      "id": "CMP-08",
+      "wave": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "title": "Bake Missing core_secrets, boss_gatekeeper, boss_storm & Forged Insect Projectile Packs",
+      "owner": "Agent C",
+      "priority": "P0",
+      "dependsOn": ["CMP-05"],
+      "ownedFiles": ["models/pack/core_secrets.kpack.json", "models/pack/boss_gatekeeper.kpack.json", "models/pack/boss_storm.kpack.json", "models/pack/core_insects.kpack.json", "models/pack/pack_manifest.json", "src/game/boss_attack_catalog.mjs"],
+      "deliverables": ["Complete core_secrets.kpack.json on disk", "Dedicated Gatekeeper & Storm packs", "35 non-null spriteKeys for Forged Insects, Gatekeeper & Storm"],
+      "acceptanceCriteria": ["0 404s on pack fetch", "All 30 bosses have non-empty CANONICAL_BOSS_PROJECTILE_KEYS"],
+      "creatorGate": "Creator visual review of new packs",
+      "pertDays": { "optimistic": 2.5, "mostLikely": 4.0, "pessimistic": 6.5 }
+    },
+    {
+      "id": "CMP-09",
+      "wave": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "title": "Add Boss Secondary Motion (Spring Follow-Through & Velocity Cloth/Wing Settling)",
+      "owner": "Agent C",
+      "priority": "P1",
+      "dependsOn": ["CMP-08"],
+      "ownedFiles": ["src/game/arena_renderer.mjs", "src/forge/animation_timeline.mjs"],
+      "deliverables": ["Baked spring follow-through on newly forged packs + lightweight secondary settle pass in renderer without altering hitboxes or protected SHAs"],
+      "acceptanceCriteria": ["Zero rigid teleporting silhouettes on boss lunges/halts; 6/6 protected pack SHAs intact"],
+      "creatorGate": "Creator animation motion approval",
+      "pertDays": { "optimistic": 1.5, "mostLikely": 2.5, "pessimistic": 4.0 }
+    },
+    {
+      "id": "CMP-10",
+      "wave": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "title": "Execute Wave 2 Sev/SevF Calibration (Swarm, Tempest, Void) & Unify Avatar Scale Baselines",
+      "owner": "Agent E",
+      "priority": "P1",
+      "dependsOn": ["CMP-05"],
+      "ownedFiles": ["models/pack/core_heroes.kpack.json", "src/game/hero_avatar_rig.mjs", "pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json"],
+      "deliverables": ["Calibrated Swarm, Tempest, Void forms for Sev & SevF", "Synchronized hero render scale metadata"],
+      "acceptanceCriteria": ["All 14 hero forms pass IoU < 0.80 distinction and 8-direction socket accuracy"],
+      "creatorGate": "Creator Wave 2 avatar sign-off",
+      "pertDays": { "optimistic": 1.5, "mostLikely": 2.5, "pessimistic": 4.0 }
+    },
+    {
+      "id": "CMP-11",
+      "wave": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "title": "Wire Forge Pipeline Controls & Author Bespoke Item Art Overrides Across High-Overlap Classes (233 Items)",
+      "owner": "Agent D",
+      "priority": "P1",
+      "dependsOn": ["CMP-03"],
+      "ownedFiles": ["src/game/item_art_engine.mjs", "KIZUNA_CHARACTER_FORGE.html", "src/forge/history_intent_export.mjs"],
+      "deliverables": ["Bespoke Aura-OFF recipes reducing max class IoU <= 0.72 (especially 29 Shields & 50 Charms)", "Complete Forge spring/export DOM wiring & zero handoff imports"],
+      "acceptanceCriteria": ["Max same-class Aura-OFF IoU <= 0.72", "Clean Forge GLB/kpack export in browser"],
+      "creatorGate": "Creator Aura-OFF blind recognition check",
+      "pertDays": { "optimistic": 2.5, "mostLikely": 3.5, "pessimistic": 5.5 }
+    },
+    {
+      "id": "CMP-12",
+      "wave": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "title": "Migrate Player Melee & Non-Benchmark Boss Melee onto Unified Swept 2.5D Timeline & Contact Engine",
+      "owner": "Agent B",
+      "priority": "P0",
+      "dependsOn": ["CMP-05"],
+      "ownedFiles": ["src/game/attack_spatial_contract.mjs", "src/game/combat_engine.mjs"],
+      "deliverables": ["True swept melee capsule collision for Player Sword/Dagger/Spear matched to visual ribbon", "Canonical notify timelines & swept capsules for remaining boss melee slots"],
+      "acceptanceCriteria": ["Player melee matches visual arc", "0 unwarned damage frames across migrated attacks"],
+      "creatorGate": "Creator combat feel & hitbox parity check",
+      "pertDays": { "optimistic": 2.5, "mostLikely": 4.0, "pessimistic": 6.5 }
+    },
+    {
+      "id": "CMP-13",
+      "wave": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "title": "Complete Full-Roster Boss Director Timeline Parity, Fix indie.A02, Add Pip/Pop Dual-Boss Coordinator",
+      "owner": "Agent B",
+      "priority": "P0",
+      "dependsOn": ["CMP-08", "CMP-12"],
+      "ownedFiles": ["src/game/boss_director.mjs"],
+      "deliverables": ["All 210 boss slots aligned to canonical timeline/telegraph contract per CG-02 ruling", "indie.A02 precision >= 85%", "Level 31 Pip/Pop dual-boss dodge-lane guarantee"],
+      "acceptanceCriteria": ["audit_full_boss_roster_parity.mjs 0 unapproved P0/P1/P2 findings", "Level 31 guaranteed safe corridor"],
+      "creatorGate": "Creator full-roster cold review pass",
+      "pertDays": { "optimistic": 2.0, "mostLikely": 3.0, "pessimistic": 5.0 }
+    },
+    {
+      "id": "CMP-14",
+      "wave": "WAVE_2_CORE_ASSETS_COMBAT_AND_PROGRESSION",
+      "title": "Repair Progression: Clear EXCEL_TBD_BOSS_SLOTS, Wire Hollow Warden, Split Per-Run Secret Flags & Add Pig Elite",
+      "owner": "Agent F",
+      "priority": "P0",
+      "dependsOn": ["CMP-13"],
+      "ownedFiles": ["src/game/contracts.mjs", "src/game/boss_director.mjs", "src/game/save_codex.mjs"],
+      "deliverables": ["EXCEL_TBD_BOSS_SLOTS cleared cleanly", "Hollow Warden canonical encounter & schedule integration", "Per-run secret reset preserving account unlocks", "mob_pig_elite main wave trigger"],
+      "acceptanceCriteria": ["All 30 bosses reachable and unlock A01-A05 / A01-A06 / A01-A07 by tier", "NG+ secret portals cleanly re-trigger"],
+      "creatorGate": null,
+      "pertDays": { "optimistic": 1.5, "mostLikely": 2.0, "pessimistic": 3.0 }
+    },
+    {
+      "id": "CMP-15",
+      "wave": "WAVE_3_EXPERIENCE_STABILITY_AND_MULTIPLAYER",
+      "title": "Update KIZUNA.html: Sync 30-Boss Copy, Add Keybind Remapping UI, Enable New-Save Opening & Wire Narratives/Audio",
+      "owner": "Agent G",
+      "priority": "P1",
+      "dependsOn": ["CMP-06", "CMP-07", "CMP-10", "CMP-14"],
+      "ownedFiles": ["KIZUNA.html", "src/game/ui_theme.css"],
+      "deliverables": ["30-boss Title/Codex copy", "Interactive Settings keybind remapper", "New-save opening trigger", "Telegraph & graze FTUE legend"],
+      "acceptanceCriteria": ["Zero stale '28-Boss' strings", "Keybinds remap & persist", "Clean layout across 1280x720, 1080p, 1440p"],
+      "creatorGate": "Creator UI/FTUE review",
+      "pertDays": { "optimistic": 1.5, "mostLikely": 2.5, "pessimistic": 3.5 }
+    },
+    {
+      "id": "CMP-16",
+      "wave": "WAVE_3_EXPERIENCE_STABILITY_AND_MULTIPLAYER",
+      "title": "Implement Accessibility Suite: Manual Reduced Motion Toggle, Audio Event Captions & Touch/Gamepad Audit",
+      "owner": "Agent I",
+      "priority": "P1",
+      "dependsOn": ["CMP-15"],
+      "ownedFiles": ["KIZUNA.html", "src/game/audio_engine.mjs"],
+      "deliverables": ["Settings Reduced Motion toggle", "HUD audio captions for boss telegraphs/drops", "Gamepad/keyboard full menu navigation"],
+      "acceptanceCriteria": ["Full run playable keyboard-only, gamepad-only, with Reduced Motion & Captions enabled"],
+      "creatorGate": "Creator accessibility sign-off",
+      "pertDays": { "optimistic": 1.0, "mostLikely": 1.5, "pessimistic": 2.5 }
+    },
+    {
+      "id": "CMP-17",
+      "wave": "WAVE_3_EXPERIENCE_STABILITY_AND_MULTIPLAYER",
+      "title": "Authoritative Co-op PvE WebSocket Sync & KIZUNA.html Lobby UI (or Scope Gate per CG-04)",
+      "owner": "Agent L",
+      "priority": "P0",
+      "dependsOn": ["CMP-02", "CMP-05", "CMP-14"],
+      "ownedFiles": ["src/game/coop_session_manager.mjs", "server.js"],
+      "deliverables": ["Full Track A: WebSocket 60Hz authoritative room state, player/projectile/HP/loot sync, reconnect snapshot & lobby UI; OR Track B: Formal Single-Player v1.0 scope flag"],
+      "acceptanceCriteria": ["Track A: 2-browser live co-op boss fight with zero desync; Track B: Zero unfinished multiplayer UI exposed in v1.0"],
+      "creatorGate": "CG-04 Co-op launch gate",
+      "pertDays": { "optimistic": 5.0, "mostLikely": 8.0, "pessimistic": 14.0 }
+    },
+    {
+      "id": "CMP-18",
+      "wave": "WAVE_3_EXPERIENCE_STABILITY_AND_MULTIPLAYER",
+      "title": "Run Chromium Integrated-GPU 60 FPS Stress Profiling & Eliminate Heap/Raster Stalls",
+      "owner": "Agent J",
+      "priority": "P1",
+      "dependsOn": ["CMP-09", "CMP-15"],
+      "ownedFiles": ["src/game/kpack_streamer.mjs", "src/game/arena_renderer.mjs"],
+      "deliverables": ["Live Chromium p95/p99 frame telemetry report across Wave 1, Rotation 2, Level 31 Pip & Pop, and Secret arenas"],
+      "acceptanceCriteria": ["p95 frame time <= 16.6ms (60 FPS target)", "Heap growth < 15 MB over 15-min playtest", "0 WebGL/Canvas context losses"],
+      "creatorGate": "60 FPS performance proof",
+      "pertDays": { "optimistic": 1.5, "mostLikely": 2.0, "pessimistic": 3.5 }
+    },
+    {
+      "id": "CMP-19",
+      "wave": "WAVE_4_VERIFICATION_BUILD_AND_GOLD_GATE",
+      "title": "Build Real Playwright Chrome E2E Suite, Fix Concurrency Flake & Run Live 16-Case Firestore Emulator CI",
+      "owner": "Agent M",
+      "priority": "P0",
+      "dependsOn": ["CMP-11", "CMP-16", "CMP-17", "CMP-18"],
+      "ownedFiles": ["tests/", "tests/e2e/"],
+      "deliverables": ["Playwright Chrome E2E covering Title->Arena->Shop->NG+->Secrets->CloudSave", "20/20 deterministic parallel Node test runs", "16/16 passing Firestore Emulator run"],
+      "acceptanceCriteria": ["0 browser console errors, 0 HTTP 404s, all suites green"],
+      "creatorGate": null,
+      "pertDays": { "optimistic": 2.0, "mostLikely": 3.0, "pessimistic": 4.5 }
+    },
+    {
+      "id": "CMP-20",
+      "wave": "WAVE_4_VERIFICATION_BUILD_AND_GOLD_GATE",
+      "title": "Implement Production Release Bundler (dist/), Asset Compression, CSP Headers & Standalone Smoke Check",
+      "owner": "Agent M",
+      "priority": "P0",
+      "dependsOn": ["CMP-03", "CMP-19"],
+      "ownedFiles": ["package.json", "scripts/build_release.mjs"],
+      "deliverables": ["Reproducible dist/ packager excluding kizuna-2-handoff/ & models/export/", "CSP security headers & gzipped pack serving", "Quarantined legacy KIZUNA_Complete_Edition.html"],
+      "acceptanceCriteria": ["Standalone dist/ boots and passes Chrome smoke test without archival folders"],
+      "creatorGate": null,
+      "pertDays": { "optimistic": 1.0, "mostLikely": 2.0, "pessimistic": 3.0 }
+    },
+    {
+      "id": "CMP-21",
+      "wave": "WAVE_4_VERIFICATION_BUILD_AND_GOLD_GATE",
+      "title": "Final Gold Release Candidate Audit, Zero-Regression Check & Creator Sign-Off (CG-05)",
+      "owner": "Agent N",
+      "priority": "P0",
+      "dependsOn": ["CMP-20"],
+      "ownedFiles": ["pipeline/RELEASE_CANDIDATE_SIGNOFF.json"],
+      "deliverables": ["Final RC verification packet (all metrics, protected hashes, browser FPS traces, security report)"],
+      "acceptanceCriteria": ["All 13 P0/P1 blockers closed", "All 5 Creator Approval Gates signed"],
+      "creatorGate": "CG-05 Final Gold Launch Authorization",
+      "pertDays": { "optimistic": 0.5, "mostLikely": 1.0, "pessimistic": 2.0 }
+    }
+  ]
+}

@@ -8,9 +8,7 @@ export const ENGINE_CONSTANTS = Object.freeze({
   SIM_DT_SEC: 1 / 60,
   SIM_STEP_MS: 1000 / 60,
   MAX_FRAME_DT_SEC: 0.05,
-  HITBOX_FORGIVENESS_SCALE: 0.85, // Confirmed 85% bullet-hell inner hurtbox (15% generous margin)
-  GRAZE_OUTER_SCALE: 1.0,         // 85%-100% outer rim registers zero-damage GRAZE
-  GRAZE_CDR_FRAMES: 15,           // 0.25s shaved off Dash cooldown per Graze (respects 2.0s hard floor)
+  HITBOX_FORGIVENESS_SCALE: 0.85, // Locked inner hurtbox grace (outer 15% passes harmlessly like coyote time; no graze bonus)
   DASH_MIN_FLOOR_FRAMES: 120,     // 2.0s hard minimum dash cooldown floor
   INPUT_BUFFER_FRAMES: 6,         // 100ms input buffer on Dash / Signature
   HITSTOP_CRIT_FRAMES: 2,
@@ -26,6 +24,19 @@ export const ENGINE_CONSTANTS = Object.freeze({
   CELL_W: 2.6,
   CELL_H: 4.05,
 });
+
+export function getArenaScaleForWave(wave = 1) {
+  return Number(wave) > 15 ? 1.2 : 1.0;
+}
+
+export function getArenaDimensionsForWave(wave = 1) {
+  const scale = getArenaScaleForWave(wave);
+  return {
+    scale,
+    width: Math.round(ENGINE_CONSTANTS.ARENA_W * scale),
+    height: Math.round(ENGINE_CONSTANTS.ARENA_H * scale),
+  };
+}
 
 export const DIR8_ORDER = Object.freeze(['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']);
 
@@ -124,7 +135,6 @@ export const COLORBLIND_MODES = Object.freeze({
     telegraphLock: '#f43f5e',
     enemyProjRim: '#fb7185',
     playerSafe: '#38bdf8',
-    graze: '#38bdf8',
     setGreen: '#4ade80',
   },
   deuteranopia: {
@@ -134,7 +144,6 @@ export const COLORBLIND_MODES = Object.freeze({
     telegraphLock: '#fb923c',
     enemyProjRim: '#fde047',
     playerSafe: '#38bdf8',
-    graze: '#60a5fa',
     setGreen: '#2dd4bf',
   },
   tritanopia: {
@@ -144,7 +153,6 @@ export const COLORBLIND_MODES = Object.freeze({
     telegraphLock: '#ef4444',
     enemyProjRim: '#fb7185',
     playerSafe: '#22d3ee',
-    graze: '#67e8f9',
     setGreen: '#a3e635',
   },
   high_contrast: {
@@ -154,7 +162,6 @@ export const COLORBLIND_MODES = Object.freeze({
     telegraphLock: '#ff2a55',
     enemyProjRim: '#ffffff',
     playerSafe: '#00e5ff',
-    graze: '#00ffcc',
     setGreen: '#00ff88',
   },
 });

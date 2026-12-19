@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-19T10:08:44.149Z",
+  "bossId": "wobble",
+  "displayName": "King Wobble",
+  "sampleAttack": "A06",
+  "reworkedAttacks": [
+    "A06",
+    "A07"
+  ],
+  "framesReworked": 256,
+  "neutralBodyCellsLocked": true,
+  "neutralSha256": "7eb92cb5efc27b104d00bc61b5248e4b5c879713446d06d8d9bbf86635a49874",
+  "projectilesLocked": true,
+  "projectilesSha256": "38060afa513454b964d147527bf041ce3cb9d4b3df9863030947c9ef2190b8e7",
+  "worstBeforeLead": -37,
+  "worstAfterLead": 24,
+  "commitChecksPassed": 14,
+  "commitChecksTotal": 14,
+  "verdict": "PASS_PENDING_CREATOR_REVIEW"
+}

@@ -1,0 +1,316 @@
+{
+  "generatedAt": "2026-12-19T12:18:15.620Z",
+  "heroCount": 14,
+  "posesPerHero": 8,
+  "lockedWingIntegrity": "VERIFIED_BYTE_INTACT",
+  "metrics": {
+    "hero_sev_base": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.39,
+        "dash": 0.049,
+        "hit_react": 0.128,
+        "dead": 0.039,
+        "transform": 0.426
+      },
+      "maxActionIoU": 0.426,
+      "lockedWingsPreserved": false
+    },
+    "hero_sev_sunfire": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.357,
+        "dash": 0.062,
+        "hit_react": 0.118,
+        "dead": 0.035,
+        "transform": 0.417
+      },
+      "maxActionIoU": 0.417,
+      "lockedWingsPreserved": true
+    },
+    "hero_sev_ice": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.299,
+        "dash": 0.061,
+        "hit_react": 0.095,
+        "dead": 0.026,
+        "transform": 0.36
+      },
+      "maxActionIoU": 0.36,
+      "lockedWingsPreserved": true
+    },
+    "hero_sev_swarm": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.319,
+        "dash": 0.057,
+        "hit_react": 0.117,
+        "dead": 0.025,
+        "transform": 0.358
+      },
+      "maxActionIoU": 0.358,
+      "lockedWingsPreserved": false
+    },
+    "hero_sev_tempest": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.383,
+        "dash": 0.063,
+        "hit_react": 0.148,
+        "dead": 0.032,
+        "transform": 0.359
+      },
+      "maxActionIoU": 0.383,
+      "lockedWingsPreserved": false
+    },
+    "hero_sev_void": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.303,
+        "dash": 0.044,
+        "hit_react": 0.094,
+        "dead": 0.013,
+        "transform": 0.296
+      },
+      "maxActionIoU": 0.303,
+      "lockedWingsPreserved": false
+    },
+    "hero_sev_werewolf": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.474,
+        "dash": 0.189,
+        "hit_react": 0.282,
+        "dead": 0.028,
+        "transform": 0.398
+      },
+      "maxActionIoU": 0.474,
+      "lockedWingsPreserved": false
+    },
+    "hero_sevf_base": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.307,
+        "dash": 0.059,
+        "hit_react": 0.111,
+        "dead": 0.014,
+        "transform": 0.341
+      },
+      "maxActionIoU": 0.341,
+      "lockedWingsPreserved": false
+    },
+    "hero_sevf_sunfire": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.358,
+        "dash": 0.118,
+        "hit_react": 0.172,
+        "dead": 0.011,
+        "transform": 0.314
+      },
+      "maxActionIoU": 0.358,
+      "lockedWingsPreserved": true
+    },
+    "hero_sevf_ice": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.344,
+        "dash": 0.072,
+        "hit_react": 0.113,
+        "dead": 0.014,
+        "transform": 0.296
+      },
+      "maxActionIoU": 0.344,
+      "lockedWingsPreserved": true
+    },
+    "hero_sevf_swarm": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.302,
+        "dash": 0.047,
+        "hit_react": 0.075,
+        "dead": 0.003,
+        "transform": 0.265
+      },
+      "maxActionIoU": 0.302,
+      "lockedWingsPreserved": false
+    },
+    "hero_sevf_tempest": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.296,
+        "dash": 0.035,
+        "hit_react": 0.064,
+        "dead": 0.003,
+        "transform": 0.284
+      },
+      "maxActionIoU": 0.296,
+      "lockedWingsPreserved": false
+    },
+    "hero_sevf_void": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.462,
+        "dash": 0.138,
+        "hit_react": 0.17,
+        "dead": 0.021,
+        "transform": 0.377
+      },
+      "maxActionIoU": 0.462,
+      "lockedWingsPreserved": false
+    },
+    "hero_sevf_werewolf": {
+      "poseCount": 8,
+      "poses": [
+        "idle",
+        "windup",
+        "active",
+        "walk",
+        "dash",
+        "hit_react",
+        "dead",
+        "transform"
+      ],
+      "iouVsIdleE": {
+        "walk": 0.468,
+        "dash": 0.186,
+        "hit_react": 0.278,
+        "dead": 0.028,
+        "transform": 0.395
+      },
+      "maxActionIoU": 0.468,
+      "lockedWingsPreserved": false
+    }
+  }
+}

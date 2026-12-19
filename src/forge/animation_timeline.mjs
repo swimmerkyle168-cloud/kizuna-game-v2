@@ -3,7 +3,7 @@
  * ROOT MOTION, SECONDARY SPRINGS & 7-ATTACK BOSS MOVESET AUTHORING
  */
 import * as THREE from 'three';
-import { resetRigPose } from '../../kizuna-2-handoff/scripts/lib/kizuna_3d_skeletal_engine.mjs';
+import { resetRigPose } from '../shared/kizuna_3d_skeletal_engine.mjs';
 import { enforceRigJointLimits, syncRigBonesToSkeleton } from './rigging_skinning.mjs';
 
 export const INTERPOLATION_MODES = Object.freeze({

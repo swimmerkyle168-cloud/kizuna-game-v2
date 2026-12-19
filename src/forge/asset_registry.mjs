@@ -10,13 +10,13 @@ import {
   makePartMesh,
   createExtrudedGeo,
   hexToRgb
-} from '../../kizuna-2-handoff/scripts/lib/kizuna_3d_skeletal_engine.mjs';
+} from '../shared/kizuna_3d_skeletal_engine.mjs';
 import {
   MODULAR_PART_CATALOG,
   DEFAULT_WEAPON_FORGE,
   SWORD_SMITH_OPTIONS
-} from '../../kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs';
-import { CANONICAL_BOSS_META } from '../../kizuna-2-handoff/scripts/lib/kizuna_canonical_boss_adapter.mjs';
+} from '../shared/kizuna_modular_part_kit.mjs';
+import { CANONICAL_BOSS_META } from '../shared/kizuna_canonical_boss_adapter.mjs';
 
 export const ALL_BODY_PLANS = Object.freeze([
   'biped',
@@ -258,9 +258,24 @@ export class AssetRegistry {
       throw new Error('AssetRegistry.register requires an immutable non-empty string id');
     }
     const id = entry.id.trim();
+    const rawBounds = [...(entry.boundsDim || [0.3, 0.3, 0.3])];
+    const normStatus = ['approved', 'calibrated', 'draft'].includes(String(entry.approvalStatus || '').toLowerCase())
+      ? String(entry.approvalStatus).toLowerCase()
+      : 'calibrated';
+    const owner = String(entry.owner || entry.author || 'kizuna_forge').trim();
+    const author = String(entry.author || entry.owner || 'KIZUNA Studio').trim();
+    const dimensions = Object.freeze({
+      widthWu: Number((entry.dimensions?.widthWu ?? rawBounds[0] ?? 0.3).toFixed(4)),
+      heightWu: Number((entry.dimensions?.heightWu ?? rawBounds[1] ?? 0.3).toFixed(4)),
+      depthWu: Number((entry.dimensions?.depthWu ?? rawBounds[2] ?? 0.3).toFixed(4)),
+      unit: entry.dimensions?.unit || 'wu'
+    });
     const normalized = Object.freeze({
       id,
       label: entry.label || id,
+      version: String(entry.version || '1.0.0').trim(),
+      owner,
+      author,
       type: entry.type || 'character_part',
       slot: entry.slot || null,
       subRole: entry.subRole || null,
@@ -275,18 +290,20 @@ export class AssetRegistry {
         rot: entry.localTransform?.rot || [0, 0, 0],
         scale: entry.localTransform?.scale || [1, 1, 1]
       }),
-      boundsDim: Object.freeze([...(entry.boundsDim || [0.3, 0.3, 0.3])]),
+      boundsDim: Object.freeze(rawBounds),
+      dimensions,
       defaultParentBone: entry.defaultParentBone || 'root',
-      approvalStatus: entry.approvalStatus || 'calibrated',
+      approvalStatus: normStatus,
       dependencies: Object.freeze([...(entry.dependencies || [])]),
       metadata: entry.metadata || null,
       contentHash: entry.contentHash || computeDeterministicContentHash({
         id,
+        version: entry.version || '1.0.0',
         type: entry.type,
         slot: entry.slot,
         subRole: entry.subRole,
         sourceFile: entry.sourceFile,
-        boundsDim: entry.boundsDim,
+        boundsDim: rawBounds,
         defaultParentBone: entry.defaultParentBone
       })
     });
@@ -317,11 +334,67 @@ export class AssetRegistry {
     return this._byId.has(id);
   }
 
+  setApprovalStatus(id, status) {
+    const existing = this.assertExactAssetId(id, 'setApprovalStatus');
+    const nextStatus = String(status || '').toLowerCase();
+    if (!['approved', 'calibrated', 'draft'].includes(nextStatus)) {
+      throw new Error(`setApprovalStatus: invalid approvalStatus "${String(status)}"`);
+    }
+    if (existing.approvalStatus === nextStatus) return existing;
+    return this.register({
+      ...existing,
+      approvalStatus: nextStatus
+    });
+  }
+
+  getDraftAssets() {
+    return this._ordered.filter((item) => item.approvalStatus === 'draft');
+  }
+
+  validateAssetCatalogSchema() {
+    const issues = [];
+    const byApprovalStatus = { approved: 0, calibrated: 0, draft: 0 };
+    let handoffPathCount = 0;
+    const legacyHandoffDir = ['kizuna', '2', 'handoff'].join('-');
+    for (const item of this._ordered) {
+      if (item.approvalStatus in byApprovalStatus) {
+        byApprovalStatus[item.approvalStatus]++;
+      } else {
+        issues.push({ id: item.id, field: 'approvalStatus', reason: `Invalid status "${item.approvalStatus}"` });
+      }
+      if (!item.version) issues.push({ id: item.id, field: 'version', reason: 'Missing version' });
+      if (!item.owner) issues.push({ id: item.id, field: 'owner', reason: 'Missing owner' });
+      if (!item.author) issues.push({ id: item.id, field: 'author', reason: 'Missing author' });
+      if (!item.dimensions || !(item.dimensions.widthWu > 0) || !(item.dimensions.heightWu > 0) || !(item.dimensions.depthWu > 0)) {
+        issues.push({ id: item.id, field: 'dimensions', reason: 'Missing or non-positive world-unit dimensions' });
+      }
+      if (!item.sourceFile || item.sourceFile.includes(legacyHandoffDir)) {
+        if (item.sourceFile?.includes(legacyHandoffDir)) handoffPathCount++;
+        issues.push({ id: item.id, field: 'sourceFile', reason: `Invalid sourceFile "${item.sourceFile || ''}"` });
+      }
+      if (!Array.isArray(item.dependencies)) {
+        issues.push({ id: item.id, field: 'dependencies', reason: 'dependencies must be an array' });
+      }
+    }
+    return {
+      valid: issues.length === 0,
+      total: this._ordered.length,
+      byApprovalStatus,
+      draftCount: byApprovalStatus.draft,
+      handoffPathCount,
+      issueCount: issues.length,
+      issues: issues.slice(0, 50)
+    };
+  }
+
   registerGlbAsset(att) {
     if (!att || !att.id) throw new Error('registerGlbAsset requires { id, targetSocket|targetBone }');
     return this.register({
       id: att.id,
       label: att.label || att.name || att.id,
+      version: att.version || '1.0.0-glb',
+      owner: att.owner || 'creator_import',
+      author: att.author || 'Creator Import',
       type: 'glb_attachment',
       slot: 'glbAttachment',
       source: 'GLB',
@@ -338,7 +411,7 @@ export class AssetRegistry {
       boundsDim: att.boundsDim || [0.5, 0.5, 0.5],
       defaultParentBone: att.targetBone || 'weapon_R',
       approvalStatus: att.approvalStatus || 'draft',
-      dependencies: att.dependencies || []
+      dependencies: att.dependencies || [att.targetBone || 'weapon_R']
     });
   }
 
@@ -351,7 +424,7 @@ export class AssetRegistry {
       if (filters.bodyPlan && !item.compatibleBodyPlans.includes(filters.bodyPlan)) return false;
       if (filters.approvalStatus && item.approvalStatus !== filters.approvalStatus) return false;
       if (qText) {
-        const hay = `${item.id} ${item.label} ${item.source} ${item.semanticIds.join(' ')}`.toLowerCase();
+        const hay = `${item.id} ${item.label} ${item.source} ${item.owner} ${item.semanticIds.join(' ')}`.toLowerCase();
         if (!hay.includes(qText)) return false;
       }
       return true;
@@ -364,12 +437,17 @@ export class AssetRegistry {
 
   getSummary() {
     const byType = {};
+    const byApprovalStatus = { approved: 0, calibrated: 0, draft: 0 };
     for (const item of this._ordered) {
       byType[item.type] = (byType[item.type] || 0) + 1;
+      if (item.approvalStatus in byApprovalStatus) {
+        byApprovalStatus[item.approvalStatus]++;
+      }
     }
     return {
       total: this._ordered.length,
-      byType
+      byType,
+      byApprovalStatus
     };
   }
 }
@@ -386,12 +464,15 @@ export function buildDefaultAssetRegistry() {
       const id = slot === 'companions' ? `companion_${item.id}` : item.id;
       const isCanon = id.startsWith('canon_');
       const sourceFile = isCanon
-        ? 'kizuna-2-handoff/scripts/lib/kizuna_canonical_boss_adapter.mjs'
-        : 'kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs';
+        ? 'src/shared/kizuna_canonical_boss_adapter.mjs'
+        : 'src/shared/kizuna_modular_part_kit.mjs';
       const parentBone = SLOT_PARENT_BONE_MAP[slot] || 'root';
       reg.register({
         id,
         label: item.label || id,
+        version: isCanon ? '1.1.0' : '1.0.0',
+        owner: isCanon ? 'boss_pipeline' : 'kizuna_forge',
+        author: isCanon ? 'KIZUNA Canonical Adapter' : 'KIZUNA Forge Studio',
         type: isWeapon ? 'weapon_assembly' : isArmor ? 'armor_part' : 'character_part',
         slot,
         source: item.source || 'CORE',
@@ -404,8 +485,8 @@ export function buildDefaultAssetRegistry() {
         defaultParentBone: parentBone,
         approvalStatus: isCanon ? 'approved' : 'calibrated',
         dependencies: item.source && CANONICAL_BOSS_META[item.source.toLowerCase()]
-          ? [`boss_${item.source.toLowerCase()}`]
-          : [],
+          ? [`boss_${item.source.toLowerCase()}`, parentBone]
+          : [parentBone],
         metadata: { tag: item.tag || '', rawId: item.id }
       });
     }
@@ -417,6 +498,9 @@ export function buildDefaultAssetRegistry() {
       reg.register({
         id: sub.id,
         label: sub.label,
+        version: '1.0.0',
+        owner: 'weapon_forge',
+        author: 'KIZUNA Weapon Smith',
         type: 'weapon_subcomponent',
         slot: `weapon_${role}`,
         subRole: role,
@@ -429,6 +513,7 @@ export function buildDefaultAssetRegistry() {
         boundsDim: sub.boundsDim,
         defaultParentBone: 'weapon_R',
         approvalStatus: 'calibrated',
+        dependencies: ['weapon_R', 'WEAPON_GRIP_R'],
         metadata: sub
       });
     }
@@ -439,6 +524,9 @@ export function buildDefaultAssetRegistry() {
     reg.register({
       id: cry.id,
       label: cry.label,
+      version: '1.0.0',
+      owner: 'vfx_materials',
+      author: 'KIZUNA Materials Team',
       type: 'crystal_preset',
       slot: 'modifier_crystal',
       source: 'FORGE_MODIFIER',
@@ -450,6 +538,7 @@ export function buildDefaultAssetRegistry() {
       boundsDim: cry.boundsDim,
       defaultParentBone: 'chest',
       approvalStatus: 'calibrated',
+      dependencies: ['chest', 'clavicle_R', 'clavicle_L'],
       metadata: cry
     });
   }
@@ -458,6 +547,9 @@ export function buildDefaultAssetRegistry() {
   reg.register({
     id: 'anatomy_bare_shoulder_underlay',
     label: 'Anatomical Bare Shoulder & Collarbone Underlay',
+    version: '1.1.0',
+    owner: 'rigging_core',
+    author: 'KIZUNA Rigging Team',
     type: 'character_part',
     slot: 'anatomy_underlay',
     source: 'CORE_ANATOMY',
@@ -468,7 +560,30 @@ export function buildDefaultAssetRegistry() {
     semanticIds: ['bare_anatomy', 'deltoid', 'collarbone', 'trapezius'],
     boundsDim: [0.46, 0.22, 0.20],
     defaultParentBone: 'chest',
-    approvalStatus: 'approved'
+    approvalStatus: 'approved',
+    dependencies: ['chest', 'clavicle_R', 'clavicle_L']
+  });
+
+  // 5. Register initial draft prototype asset so draft tracking & Catalog filters are exercised
+  reg.register({
+    id: 'draft_proto_valkyrie_mantle',
+    label: 'Draft Valkyrie Wing-Shoulder Mantle',
+    version: '0.9.0-draft',
+    owner: 'kizuna_forge',
+    author: 'KIZUNA Tech Art',
+    type: 'armor_part',
+    slot: 'shoulders',
+    source: 'FORGE_DRAFT',
+    sourceFile: 'src/forge/asset_registry.mjs',
+    compatibleBodyPlans: [...HUMANOID_BODY_PLANS],
+    attachmentPoints: ['clavicle_R', 'clavicle_L'],
+    materialIds: ['armor', 'gold', 'glow'],
+    semanticIds: ['pauldrons', 'shoulder_armor', 'draft_prototype'],
+    boundsDim: [0.42, 0.26, 0.24],
+    defaultParentBone: 'clavicle_R',
+    approvalStatus: 'draft',
+    dependencies: ['clavicle_R', 'clavicle_L', 'chest'],
+    metadata: { tag: 'In-review shoulder mantle prototype', rawId: 'none' }
   });
 
   return reg;

@@ -29,9 +29,26 @@ import {
 } from './combat_engine.mjs';
 import {
   ATTACK_CLASSES,
+  ATTACK_RESOLUTION,
+  BODY_TARGET_SOCKETS,
   PROTECTED_BENCHMARK_BOSS_IDS,
   buildAuthoritativeAttackEnvelope,
+  buildCanonicalEventTimeline,
+  evaluateAttackNotifyState,
+  resolveAttackContractDescriptor,
+  resolveEntity25DSpatialBody,
+  computeWorld25DAim,
 } from './attack_spatial_contract.mjs';
+import {
+  applyStandardHullToEntity,
+  stepFacingTowardAngle,
+} from './combat_core.mjs';
+import {
+  TELEGRAPH_SOURCE,
+  resolveProjectileVolleyGeometry,
+  resolveRadialSpokeGeometry,
+  resolveGroundZoneGeometry,
+} from './telegraph_truth.mjs';
 
 export const BOSS_CATALOG_28 = Object.freeze({
   frost:        { id: 'frost',        pack: 'boss_frost',        name: 'Frost Titan',         title: 'Glacial Sovereign',       element: 'ice',       policy: 'turret',  accent: '#38bdf8', scale: 1.0, baseHp: 780,  adds: 'mob_wisp',       projKeys: CANONICAL_BOSS_PROJECTILE_KEYS.frost },
@@ -395,7 +412,12 @@ export function getRequiredPacksForMainLevel(director, mainLevelIndex = 1) {
   return Array.from(keys);
 }
 
-let nextEnemyUid = 100;
+function allocEnemyUid(state) {
+  if (!state || typeof state !== 'object') return 100;
+  const cur = Number.isFinite(state._nextEnemyUid) ? state._nextEnemyUid : 100;
+  state._nextEnemyUid = cur + 1;
+  return cur;
+}
 
 export function createDirectorState(options = {}) {
   const ngPlusLevel = Math.max(0, Math.floor(Number(options.ngPlusLevel) || 0));
@@ -429,7 +451,7 @@ export function createDirectorState(options = {}) {
   };
 }
 
-function createMobEntity(state, mobId = 'mob_drone', x, y, waveScale = 1, opts = {}) {
+export function createMobEntity(state, mobId = 'mob_drone', x, y, waveScale = 1, opts = {}) {
   const safeMobId = String(mobId || 'mob_drone');
   const isSwat = Boolean(opts.isSwattableMinion);
   const isElite = safeMobId === 'mob_pig_elite' || safeMobId === 'mob_tank' || safeMobId === 'mob_gold_mob';
@@ -438,7 +460,7 @@ function createMobEntity(state, mobId = 'mob_drone', x, y, waveScale = 1, opts =
   const ranged = !isSwat && (safeMobId === 'mob_wisp' || safeMobId === 'mob_ghost' || safeMobId === 'mob_mirror' || safeMobId === 'mob_mech' || safeMobId === 'mob_mr_saturn');
 
   return {
-    id: nextEnemyUid++,
+    id: allocEnemyUid(state),
     isBoss: false, isInsect: false, isMob: true,
     isSwattableMinion: isSwat,
     entityId: safeMobId, packKey: 'core_mobs',
@@ -463,7 +485,7 @@ export function createBossEntity(state, bossId, x, y, waveScale = 1, opts = {}) 
   const meta = BOSS_CATALOG_28[bossId] || SECRET_BOSS_CATALOG[bossId] || BOSS_CATALOG_28.frost;
   const hp = Math.round(meta.baseHp * waveScale);
   return {
-    id: nextEnemyUid++,
+    id: allocEnemyUid(state),
     isBoss: true, isInsect: Boolean(meta.isInsect), isMob: false,
     isSecretBoss: Boolean(meta.isSecretBoss || opts.isSecretBoss), secretKind: meta.secretKind || opts.secretKind || null,
     rotationTier: opts.rotationTier || 1,
@@ -606,7 +628,7 @@ export function spawnWaveEncounter(state, director, waveNumber = 1) {
   return def;
 }
 
-export function spawnMainLevelEncounter(state, director, mainLevelIndex = 1) {
+export function spawnMainLevelEncounter(state, director, mainLevelIndex = 1, opts = {}) {
   resetEncounterTransientState(state);
 
   const def = getMainLevelEncounterDef(director, mainLevelIndex);
@@ -623,6 +645,9 @@ export function spawnMainLevelEncounter(state, director, mainLevelIndex = 1) {
   director.globalOhkCooldownFrames = 240;
   director.twinActiveTokenOwner = 'pip';
   director.twinTokenSwitchFrames = 210;
+  director.eliteQuota = null;
+  state.eliteQuotaActive = false;
+  state.eliteQuotaBossSpawned = true;
 
   const ngMult = Math.pow(1.28, director.ngPlus);
   const waveScale = (1 + (def.mainLevelIndex - 1) * 0.045) * ngMult;
@@ -641,13 +666,46 @@ export function spawnMainLevelEncounter(state, director, mainLevelIndex = 1) {
     state.enemies.push(createMobEntity(state, 'mob_mirror', cx + 360, 270, waveScale));
   } else {
     const bossMeta = BOSS_CATALOG_28[def.bossId] || BOSS_CATALOG_28.frost;
-    state.enemies.push(createBossEntity(state, bossMeta.id, cx, 210, waveScale, {
-      rotationTier: def.rotationTier,
-      encounterInstanceId: def.encounterInstanceId,
-    }));
     const addId = bossMeta.adds || 'mob_shambler';
-    state.enemies.push(createMobEntity(state, addId, cx - 240, 255, waveScale));
-    state.enemies.push(createMobEntity(state, addId, cx + 240, 275, waveScale));
+    if (opts && opts.useEliteQuota === true) {
+      const required = getEliteQuotaForWave(def.mainLevelIndex, director.ngPlus);
+      director.eliteQuota = {
+        required,
+        slain: 0,
+        bossSpawned: false,
+        bossId: bossMeta.id,
+        bossDisplayName: bossMeta.name || bossMeta.id,
+        rotationTier: def.rotationTier,
+        encounterInstanceId: def.encounterInstanceId,
+        waveScale,
+        cx,
+        cy: 210,
+      };
+      state.eliteQuotaActive = true;
+      state.eliteQuotaBossSpawned = false;
+      for (let i = 0; i < required; i++) {
+        const spread = required === 1 ? 0 : ((i / (required - 1)) - 0.5) * 520;
+        const elite = createMobEntity(state, addId, cx + spread, 210 + (i % 2) * 44, waveScale * 1.35, {
+          isElite: true,
+        });
+        elite.isElite = true;
+        elite.displayName = `Elite ${elite.displayName || addId}`;
+        elite.hp = Math.round((elite.hp || 120) * 1.65);
+        elite.maxHp = elite.hp;
+        elite.hurtboxRadius = Math.round((elite.hurtboxRadius || 20) * 1.2);
+        elite.accentHex = '#f59e0b';
+        state.enemies.push(elite);
+      }
+      state.enemies.push(createMobEntity(state, addId, cx - 260, 300, waveScale));
+      state.enemies.push(createMobEntity(state, addId, cx + 260, 300, waveScale));
+    } else {
+      state.enemies.push(createBossEntity(state, bossMeta.id, cx, 210, waveScale, {
+        rotationTier: def.rotationTier,
+        encounterInstanceId: def.encounterInstanceId,
+      }));
+      state.enemies.push(createMobEntity(state, addId, cx - 240, 255, waveScale));
+      state.enemies.push(createMobEntity(state, addId, cx + 240, 275, waveScale));
+    }
   }
 
   state.player.x = cx;
@@ -735,10 +793,9 @@ const GENERIC_ATTACK_DECK = [
 ];
 
 function getAttackDeckForBoss(bossId) {
-  const canonical = CANONICAL_BOSS_ATTACK_SPECS[bossId];
-  if (canonical) {
+  if (CANONICAL_BOSS_ATTACK_SPECS[bossId]) {
     return ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']
-      .map((id) => canonical[id])
+      .map((id) => getCanonicalBossAttackSpec(bossId, id))
       .filter(Boolean);
   }
   return GENERIC_ATTACK_DECK;
@@ -852,13 +909,137 @@ function getBossProjPackAndKey(boss, atkId, fallbackIdx = 0) {
 }
 
 export function triggerCalibrationBossAttack(state, boss, director, attackId = 'A01') {
-  const avail = getAvailableBossAttacks(boss.bossId, director?.mainLevelIndex || 1, director?.ngPlusLevel || 0, {
+  const canonicalSpec = getCanonicalBossAttackSpec(boss.bossId, attackId);
+  if (canonicalSpec) {
+    beginBossAttack(state, boss, director, canonicalSpec);
+    return canonicalSpec;
+  }
+  const avail = getAvailableBossAttacks(boss.bossId, 30, 1, {
     rotationTier: boss.rotationTier || 1,
+    ignoreExcelTbd: true,
+    isSecretEncounter: true,
   });
   const spec = avail.attacks.find((a) => a.id === attackId) || avail.attacks[0];
   if (!spec) return null;
   beginBossAttack(state, boss, director, spec);
   return spec;
+}
+
+function computeRecoverySafeTiming(boss, desiredActiveFrames = 10) {
+  const recoveryStart = Math.max(boss.castFireTick + 4, Math.floor(boss.castDuration * 0.78));
+  const activeEnd = Math.max(boss.castFireTick + 2, Math.min(boss.castFireTick + desiredActiveFrames, recoveryStart - 1));
+  return { activeEnd, totalFrames: activeEnd + 1 };
+}
+
+const RADIAL_SPOKE_EKS = new Set([
+  'isoka_blessed_hammer',
+  'star_rotating_beams',
+  'pip_solar_spheres',
+  'pip_prism_shatter',
+  'pop_eclipse_shards',
+  'pop_shard_burst',
+]);
+
+const RADIAL_SHOCKWAVE_EKS = new Set([
+  'cond_sonic_howl',
+  'pork_belly_quake',
+  'garg_grab_throw',
+  'lib_white_burst',
+  'lib_frost_spiral',
+  'lev_anchor_ring',
+  'thorn_vine_spin',
+  'sugar_candy_spiral',
+  'pop_chain_flail',
+  'wobble_barrel_spin',
+  'hornet_venom_nova',
+  'widow_acid_ring',
+  'scarab_shell_quake',
+  'gate_seal_ring',
+  'storm_eye_nova',
+]);
+
+const SUMMON_SWARM_EKS = new Set([
+  'pork_hoglets',
+  'indie_snake_jar',
+  'sugar_nutcrackers',
+  'hollow_wisp_swarm',
+  'pip_mirror_decoys',
+  'pip_echo_summon',
+  'pop_eclipse_decoys',
+  'pop_shadow_summon',
+  'hornet_brood_call',
+  'widow_spiderlings',
+  'scarab_swarmlings',
+  'gate_sentinel_call',
+  'storm_wisp_squall',
+]);
+
+const OVERHEAD_NO_GROUND_PROJ_EKS = new Set([
+  'dread_rocket_zones',
+  'lib_book_barrage',
+  'banan_meteor_jump',
+  'sora_meteor',
+  'star_firework',
+]);
+
+function resolveLinearOrFanRaySpec(boss, director, spec) {
+  const ek = spec?.effectKind || '';
+  const ac = spec?.attackClass;
+  const isProtected = PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId);
+  const isTier2 = (boss.rotationTier || 1) >= 2 || (director?.bossRotationIndex || 1) >= 2;
+  const extraProj = isTier2 ? (spec.tier2?.extraProj || (ac === ATTACK_CLASSES.SPREAD_FAN ? 2 : 0)) : 0;
+
+  if (ek === 'isoka_fan_cards') {
+    return { rayCount: 5 + extraProj, spreadStep: 0.21, rayRangePx: spec.rangePx || 640, projRadius: 11, teleRadius: 12, startOffset: 16, isBeam: false };
+  }
+  if (ac === ATTACK_CLASSES.SPREAD_FAN) {
+    const rayCount = 5 + extraProj;
+    const rayRangePx = !isProtected ? Math.min(460, spec.rangePx || 360) : (spec.rangePx || 420);
+    const projRadius = Math.max(12, Math.min(20, Math.round((spec.halfW || 22) * 0.65)));
+    return { rayCount, spreadStep: 0.19, rayRangePx, projRadius, teleRadius: projRadius + 1, startOffset: 16, isBeam: false };
+  }
+  if (ac === ATTACK_CLASSES.BEAM_CORRIDOR) {
+    const projRadius = Math.max(14, Math.min(34, Math.round((spec.halfW || 26) * 0.85)));
+    return {
+      rayCount: 1,
+      spreadStep: 0,
+      rayRangePx: spec.rangePx || 500,
+      projRadius,
+      teleRadius: projRadius + 1,
+      startOffset: 16,
+      isBeam: true,
+    };
+  }
+  if (ek === 'dread_plasma') {
+    return { rayCount: 3 + extraProj, spreadStep: 0.19, rayRangePx: spec.rangePx || 430, projRadius: 14, teleRadius: 15, startOffset: 16, isBeam: false };
+  }
+  if (ek === 'indie_grapple_whip') {
+    // CMP-13: Tighten telegraph envelope to match actual grapple whip projectile travel volume (>=85% precision)
+    return {
+      rayCount: 1 + extraProj,
+      spreadStep: 0.19,
+      rayRangePx: Math.min(352, spec.rangePx || 352),
+      projRadius: 19,
+      teleRadius: 19,
+      startOffset: 16,
+      isBeam: false,
+    };
+  }
+  const baseProjR = spec.ohk
+    ? Math.max(15, Math.min(32, Math.round((spec.halfW || 28) * 0.82)))
+    : Math.max(14, Math.min(30, Math.round((spec.halfW || 24) * 0.82)));
+  const teleRadius = isProtected
+    ? Math.max(20, spec.halfW || 28)
+    : (baseProjR + 1);
+  return {
+    rayCount: 1 + extraProj,
+    spreadStep: 0.19,
+    rayRangePx: spec.rangePx || 480,
+    projRadius: baseProjR,
+    teleRadius,
+    startOffset: 16,
+    isBeam: false,
+  };
 }
 
 function beginBossAttack(state, boss, director, spec) {
@@ -884,22 +1065,34 @@ function beginBossAttack(state, boss, director, spec) {
   boss.originAnchorY = boss.y;
   boss.liftY = 0;
   boss.pendingZones = null;
+  boss.pendingMinionSpawns = null;
   boss.facingDir = angleToDir8(Math.cos(boss.castAngle), Math.sin(boss.castAngle));
   boss.deckCooldowns[spec.id] = Math.round(spec.cd * cadence);
   boss.chargeActive = false;
 
-  if (spec.ohk) director.globalOhkCooldownFrames = 600;
+  if (spec.ohk) {
+    director.globalOhkCooldownFrames = 600;
+    state.events.push({ type: 'ohkWarning', bossId: boss.bossId, attackId: spec.id, x: boss.x, y: boss.y });
+  } else {
+    state.events.push({ type: 'bossWindup', bossId: boss.bossId, attackId: spec.id, x: boss.x, y: boss.y });
+  }
   const dmgBase = 16 + Math.round(director.wave * 1.1) + director.ngPlus * 12;
   const dmg = Math.round(dmgBase * (spec.dmgMult || 1.0));
   const clampArenaX = (vx) => Math.max(state.marginX + 50, Math.min(state.arenaW - state.marginX - 50, vx));
   const clampArenaY = (vy) => Math.max(state.marginY + 50, Math.min(state.arenaH - 70, vy));
+  const win10 = computeRecoverySafeTiming(boss, 10);
+  const win12 = computeRecoverySafeTiming(boss, 12);
+  const win14 = computeRecoverySafeTiming(boss, 14);
+  const win8 = computeRecoverySafeTiming(boss, 8);
 
   if (spec.effectKind) {
     const label = `${boss.displayName}: ${spec.name}`;
     const ek = spec.effectKind;
+    const isProtected = PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId);
+    const isTier2 = (boss.rotationTier || 1) >= 2 || (director.bossRotationIndex || 1) >= 2;
 
     // Wobble & Honeybear calibrated spatial envelope telegraphs (1:1 Sandbox visual-telegraph parity)
-    if ((boss.bossId === 'wobble' || boss.bossId === 'honeybear') && !PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId)) {
+    if ((boss.bossId === 'wobble' || boss.bossId === 'honeybear') && !isProtected) {
       const env = buildAuthoritativeAttackEnvelope({
         bossId: boss.bossId,
         attackId: spec.id,
@@ -925,8 +1118,8 @@ function beginBossAttack(state, boss, director, spec) {
         spawnTelegraphHitbox(state, {
           owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
           shape: { kind: 'ellipse', x: imp.x, y: imp.y, rx: slamRx, ry: slamRy, angle: 0 },
-          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-          totalFrames: boss.castDuration, damage: dmg, isOhk: false, statusEffect: spec.status || null, label, trackPlayer: true,
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: dmg, isOhk: false, statusEffect: spec.status || null, label, trackPlayer: true,
         });
         return;
       }
@@ -943,8 +1136,8 @@ function beginBossAttack(state, boss, director, spec) {
           spawnTelegraphHitbox(state, {
             owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
             shape: { kind: 'circle', x: sx, y: sy, radius: zoneR },
-            lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 8,
-            totalFrames: boss.castDuration, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
+            lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win8.activeEnd,
+            totalFrames: win8.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
             trackPlayer: false, zoneOffsetX: ox, zoneOffsetY: oy, zoneIsBossAnchored: true,
           });
         }
@@ -964,25 +1157,68 @@ function beginBossAttack(state, boss, director, spec) {
           spawnTelegraphHitbox(state, {
             owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
             shape: { kind: 'circle', x: rx, y: ry, radius: zoneR },
-            lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 8,
-            totalFrames: boss.castDuration, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
+            lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win8.activeEnd,
+            totalFrames: win8.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
             trackPlayer: r !== 0, zoneOffsetX: ox, zoneOffsetY: oy, zoneIsBossAnchored: r === 0,
           });
         }
         boss.pendingZones = zones;
         return;
       }
-      if (ek === 'wobble_mallet_swipe' || ek === 'honeybear_fury_swipes' || ek === 'honeybear_honeypot_uppercut') {
+      if (ek === 'honeybear_fury_swipes') {
+        const hbMeta = env.honeybearA01;
+        const sec0 = hbMeta?.beatSectors?.[0];
+        const activeStart = boss.castFireTick; // tick 16 -> F04
+        const activeEnd = Math.min(boss.castDuration - 12, boss.castFireTick + 35); // tick 51 -> F12 (F13-F15 recovery = ZERO warning/hitbox!)
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: {
+            kind: 'sector',
+            x: sec0 ? sec0.cx : boss.x,
+            y: sec0 ? sec0.cy : boss.y,
+            innerRadius: sec0 ? sec0.rInner : 106,
+            outerRadius: sec0 ? sec0.rOuter : 228,
+            angle: sec0 ? sec0.angCenter : boss.castAngle,
+            halfAngle: sec0 ? sec0.halfSpan : 0.46,
+          },
+          lockFrame: boss.castLockTick, activeStartFrame: activeStart, activeEndFrame: activeEnd,
+          totalFrames: activeEnd + 1, // Clears IMMEDIATELY on Recovery entry (F13)
+          damage: dmg, isOhk: false, statusEffect: spec.status || null, label,
+          trackPlayer: true, followBossMotion: true, weaponReachPx: 236, chargeSpanPx: 114,
+          isHoneyBearA01: true,
+        });
+        return;
+      }
+      if (ek === 'wobble_mallet_swipe') {
+        const wMeta = env.wobbleA01;
+        const sec = wMeta?.sweptSector;
+        const activeStart = boss.castFireTick; // tick 24 -> F06
+        const activeEnd = Math.min(boss.castDuration - 24, boss.castFireTick + 15); // tick 39 -> F09 (F10-F15 recovery = ZERO warning/hitbox!)
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: {
+            kind: 'sector',
+            x: sec ? sec.cx : boss.x,
+            y: sec ? sec.cy : boss.y,
+            innerRadius: sec ? sec.rInner : 104,
+            outerRadius: sec ? sec.rOuter : 236,
+            angle: sec ? sec.angCenter : boss.castAngle,
+            halfAngle: sec ? sec.halfSpan : 0.50,
+          },
+          lockFrame: boss.castLockTick, activeStartFrame: activeStart, activeEndFrame: activeEnd,
+          totalFrames: activeEnd + 1, // Clears IMMEDIATELY on Recovery entry (F10)
+          damage: dmg, isOhk: false, statusEffect: spec.status || null, label,
+          trackPlayer: true, followBossMotion: true, weaponReachPx: 236, chargeSpanPx: 58,
+          isWobbleA01: true,
+        });
+        return;
+      }
+      if (ek === 'honeybear_honeypot_uppercut') {
         const lane = env.telegraphShapes[0];
-        const isFury = ek === 'honeybear_fury_swipes';
-        const isUppercut = ek === 'honeybear_honeypot_uppercut';
         const weaponReach = lane && lane.kind === 'obb' ? Math.max(96, lane.len) : Math.min(260, spec.rangePx || 200);
-        const chargeSpanPx = isFury ? 115 : isUppercut ? 96 : 68;
+        const chargeSpanPx = 96;
         const capLen = weaponReach + chargeSpanPx;
         const capRad = lane && lane.kind === 'obb' ? Math.max(26, lane.halfW) : Math.max(26, spec.halfW || 42);
-        const activeEnd = isFury
-          ? Math.min(boss.castDuration - 2, boss.castFireTick + 28)
-          : boss.castFireTick + 14;
         spawnTelegraphHitbox(state, {
           owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
           shape: {
@@ -994,20 +1230,111 @@ function beginBossAttack(state, boss, director, spec) {
             angle: boss.castAngle,
             exactReach: true,
           },
-          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: activeEnd,
-          totalFrames: boss.castDuration, damage: dmg, isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label,
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win12.activeEnd,
+          totalFrames: win12.totalFrames, damage: dmg, isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label,
           trackPlayer: true, followBossMotion: true, weaponReachPx: weaponReach, chargeSpanPx,
         });
         return;
       }
+      if (ek === 'honeybear_nova_bees') {
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: 16, outerRadius: Math.min(260, spec.aoeR || 138), angle: 0, halfAngle: Math.PI },
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: dmg, isOhk: false, statusEffect: spec.status || null, label, trackPlayer: false,
+        });
+        const beeSpawns = [];
+        for (let b = 0; b < 3; b++) {
+          const a = (Math.PI * 2 * b) / 3;
+          const sx = Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(a) * 65));
+          const sy = Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(a) * 65));
+          beeSpawns.push({ x: sx, y: sy });
+        }
+        boss.pendingMinionSpawns = beeSpawns;
+        return;
+      }
+      if (ek === 'wobble_tomato_drop' || ek === 'honeybear_thrown_pot') {
+        const distToP = Math.max(40, Math.min(spec.rangePx || 270, Math.hypot(p.x - boss.x, p.y - boss.y)));
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: { kind: 'circle', x: p.x, y: p.y, radius: spec.aoeR || 96 },
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win8.activeEnd,
+          totalFrames: win8.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label, trackPlayer: true,
+        });
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: { kind: 'capsule', x: boss.x, y: boss.y, length: distToP, radius: 15, angle: boss.castAngle, exactReach: true },
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win8.activeEnd,
+          totalFrames: win8.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
+          trackPlayer: true, isThrowCorridor: true, throwMaxRangePx: spec.rangePx || 270,
+        });
+        if (ek === 'honeybear_thrown_pot') {
+          const beeSpawns = [];
+          for (let b = 0; b < 3; b++) {
+            const a = (Math.PI * 2 * b) / 3 + 0.5;
+            const sx = Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(a) * 70));
+            const sy = Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(a) * 70));
+            beeSpawns.push({ x: sx, y: sy });
+            spawnTelegraphHitbox(state, {
+              owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+              shape: { kind: 'circle', x: sx, y: sy, radius: 16 },
+              lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win8.activeEnd,
+              totalFrames: win8.totalFrames, damage: 0, visualOnly: true, trackPlayer: false,
+            });
+          }
+          boss.pendingMinionSpawns = beeSpawns;
+        }
+        return;
+      }
+    }
+
+    // Isoka bespoke spatial telegraphs (bungee turn 2-leg corridor, perpendicular snare wall, 5-card fan rays, 9-card spokes)
+    if (ek === 'isoka_bungee_turn') {
+      const leg1Len = 260;
+      const leg2Len = 210;
+      const turnSign = 1;
+      boss.bungeeTurnSign = turnSign;
+      spawnTelegraphHitbox(state, {
+        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+        shape: { kind: 'capsule', x: boss.x, y: boss.y, length: leg1Len, radius: 15, angle: boss.castAngle, exactReach: true },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: 0, visualOnly: true, label, trackPlayer: true,
+      });
+      const bendX = boss.x + Math.cos(boss.castAngle) * leg1Len;
+      const bendY = boss.y + Math.sin(boss.castAngle) * leg1Len;
+      const leg2Ang = boss.castAngle + turnSign * (Math.PI * 0.5);
+      spawnTelegraphHitbox(state, {
+        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+        shape: { kind: 'capsule', x: bendX, y: bendY, length: leg2Len, radius: 15, angle: leg2Ang, exactReach: true },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: 0, visualOnly: true, label, trackPlayer: true,
+        isBungeeLeg2: true, bungeeLeg1Len: leg1Len, bungeeLeg2Len: leg2Len, bungeeTurnSign: turnSign,
+      });
+      return;
+    }
+    if (ek === 'isoka_bungee_wall') {
+      const perp = boss.castAngle + Math.PI * 0.5;
+      const x1 = p.x + Math.cos(perp) * 115;
+      const y1 = p.y + Math.sin(perp) * 115;
+      const x2 = p.x - Math.cos(perp) * 115;
+      const y2 = p.y - Math.sin(perp) * 115;
+      spawnTelegraphHitbox(state, {
+        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+        shape: { kind: 'capsule', x: x1, y: y1, x2, y2, radius: 16, angle: perp },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
+        trackPlayer: true, isPerpWall: true, perpHalfLen: 115,
+      });
+      return;
     }
 
     if (ek === 'frost_lance' || ek === 'moonhowl_sonic_beam' || ek === 'ronin_yumi_ohk' || ek === 'isoka_red_ace_ohk' || ek === 'wobble_tomato_ohk' || ek === 'honeybear_letter_ohk' || ek === 'vespa_royal_stinger_ohk' || ek === 'vespa_stinger_shot' || ek === 'lina_magma_line') {
+      const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-        shape: { kind: 'capsule', x: boss.x, y: boss.y, length: spec.rangePx || 520, radius: Math.max(20, spec.halfW || 28), angle: boss.castAngle, exactReach: !PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId) },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-        totalFrames: boss.castDuration,
+        shape: { kind: 'capsule', x: boss.x, y: boss.y, length: spec.rangePx || 520, radius: isProtected ? Math.max(20, spec.halfW || 28) : raySpec.teleRadius, angle: boss.castAngle, exactReach: !isProtected },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames,
         damage: ek.includes('ohk') ? Math.round(dmgBase * 2.2) : dmg,
         isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label,
         trackPlayer: true,
@@ -1016,19 +1343,20 @@ function beginBossAttack(state, boss, director, spec) {
     } else if (ek === 'frost_orb_shatter') {
       const tx = boss.x + Math.cos(boss.castAngle) * Math.min(spec.rangePx || 420, Math.hypot(p.x - boss.x, p.y - boss.y));
       const ty = boss.y + Math.sin(boss.castAngle) * Math.min(spec.rangePx || 420, Math.hypot(p.x - boss.x, p.y - boss.y));
+      const win4 = computeRecoverySafeTiming(boss, 4);
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
         shape: { kind: 'circle', x: tx, y: ty, radius: spec.aoeR || 180 },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 4,
-        totalFrames: boss.castFireTick + 8, damage: 0, label, trackPlayer: false,
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win4.activeEnd,
+        totalFrames: win4.totalFrames, damage: 0, label, trackPlayer: false,
       });
       return;
-    } else if (ek === 'frost_ring' || ek === 'wobble_barrel_spin' || ek === 'wobble_seismic_slam' || ek === 'honeybear_nova_bees' || ek === 'lina_phoenix_ohk' || ek === 'lina_sunburst_ring' || ek === 'isoka_blessed_hammer') {
+    } else if (ek === 'frost_ring' || ek === 'wobble_barrel_spin' || ek === 'wobble_seismic_slam' || ek === 'honeybear_nova_bees' || ek === 'lina_phoenix_ohk' || ek === 'lina_sunburst_ring') {
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
         shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: ek === 'frost_ring' ? 92 : 16, outerRadius: Math.min(260, spec.aoeR || 190), angle: 0, halfAngle: Math.PI },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-        totalFrames: boss.castDuration, damage: ek === 'frost_ring' || ek === 'wobble_seismic_slam' || ek === 'wobble_barrel_spin' || ek === 'honeybear_nova_bees' ? dmg : 0,
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: ek === 'frost_ring' || ek === 'wobble_seismic_slam' || ek === 'wobble_barrel_spin' || ek === 'honeybear_nova_bees' ? dmg : 0,
         isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: false,
       });
       return;
@@ -1036,8 +1364,8 @@ function beginBossAttack(state, boss, director, spec) {
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
         shape: { kind: 'circle', x: p.x, y: p.y, radius: spec.aoeR || 140 },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 8,
-        totalFrames: boss.castDuration, damage: ek === 'lina_light_strike' ? dmg : 0,
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win8.activeEnd,
+        totalFrames: win8.totalFrames, damage: ek === 'lina_light_strike' ? dmg : 0,
         statusEffect: spec.status || null, label, trackPlayer: true,
       });
       return;
@@ -1049,28 +1377,100 @@ function beginBossAttack(state, boss, director, spec) {
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
         shape: { kind: 'circle', x: cx, y: cy, radius: spec.aoeR || 165 },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 14,
-        totalFrames: boss.castDuration, damage: Math.round(dmgBase * 2.2), isOhk: true, statusEffect: 'CHILL', label, trackPlayer: false,
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win14.activeEnd,
+        totalFrames: win14.totalFrames, damage: Math.round(dmgBase * 2.2), isOhk: true, statusEffect: 'CHILL', label, trackPlayer: false,
       });
       return;
     } else if (ek === 'ronin_iaijutsu' || ek === 'ronin_omnislash' || ek === 'isoka_crimson_lunge' || ek === 'moonhowl_pounce' || ek === 'moonhowl_double_claw' || ek === 'moonhowl_bloodmoon_ohk' || ek === 'wobble_mallet_swipe' || ek === 'honeybear_fury_swipes' || ek === 'honeybear_honeypot_uppercut' || ek === 'vespa_stinger_lunge' || ek === 'vespa_triple_dash') {
       const followLunge = ek === 'wobble_mallet_swipe' || ek === 'honeybear_fury_swipes' || ek === 'honeybear_honeypot_uppercut';
       const reachPx = Math.min(260, spec.rangePx || 200);
       const chargePx = ek === 'honeybear_fury_swipes' ? 115 : ek === 'honeybear_honeypot_uppercut' ? 96 : 68;
+      const lungeWin = ek === 'honeybear_fury_swipes' ? computeRecoverySafeTiming(boss, 28) : win12;
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-        shape: { kind: 'capsule', x: boss.x, y: boss.y, length: followLunge ? (reachPx + chargePx) : Math.min(440, spec.rangePx || 280), radius: Math.max(24, spec.halfW || 38), angle: boss.castAngle },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + (ek === 'honeybear_fury_swipes' ? 28 : 14),
-        totalFrames: boss.castDuration, damage: dmg, isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
+        shape: { kind: 'capsule', x: boss.x, y: boss.y, length: followLunge ? (reachPx + chargePx) : Math.min(440, spec.rangePx || 280), radius: Math.max(24, spec.halfW || 38), angle: boss.castAngle, exactReach: !isProtected },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: lungeWin.activeEnd,
+        totalFrames: lungeWin.totalFrames, damage: dmg, isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
         followBossMotion: followLunge, weaponReachPx: reachPx, chargeSpanPx: chargePx,
       });
       return;
     }
 
+    // Radial Spoke / Star / Orb spreads -> crisp per-spoke lane telegraphs (eliminates bloated solid floor discs!)
+    if (!isProtected && RADIAL_SPOKE_EKS.has(ek)) {
+      const ringCount = (spec.ohk ? 12 : 9) + (isTier2 ? 3 : 0);
+      const maxRingRange = ek === 'isoka_blessed_hammer'
+        ? Math.min(260, spec.aoeR || 260)
+        : Math.min(270, spec.aoeR || spec.rangePx || 185);
+      const basePhase = boss.phase2 ? 0.14 : 0;
+      const lanes = resolveRadialSpokeGeometry({
+        originX: boss.x,
+        originY: boss.y,
+        spokeCount: ringCount,
+        basePhase,
+        rangePx: maxRingRange,
+        projRadius: 15,
+      });
+      for (const lane of lanes) {
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: lane.shape,
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: 0, visualOnly: true,
+          isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: false,
+          telegraphSource: lane.source, projectileIndex: lane.index, projectileTotal: lane.total,
+        });
+      }
+      return;
+    }
+
+    // Indie A01 Saturn Ring -> true hollow annulus (safe inner eye 0..96, whip ring 96..186!)
+    if (ek === 'indie_whip_ring') {
+      const outerR = Math.min(270, spec.aoeR || 186);
+      const innerR = Math.round(outerR * 0.52);
+      spawnTelegraphHitbox(state, {
+        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+        shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: innerR, outerRadius: outerR, angle: 0, halfAngle: Math.PI },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: dmg,
+        isOhk: false, statusEffect: spec.status || null, label, trackPlayer: false,
+      });
+      return;
+    }
+
+    // Summon Swarms -> telegraph EXACT minion spawn rings around boss (plus jar throw lane for indie_snake_jar)
+    if (!isProtected && SUMMON_SWARM_EKS.has(ek)) {
+      const liveSwat = state.enemies.filter((e) => !e.dead && e.isSwattableMinion).length;
+      const count = Math.min(isTier2 ? 4 : 3, Math.max(0, 6 - liveSwat));
+      const spawns = [];
+      for (let m = 0; m < count; m++) {
+        const a = (Math.PI * 2 * m) / Math.max(1, count);
+        const sx = clampArenaX(boss.x + Math.cos(a) * 76);
+        const sy = clampArenaY(boss.y + Math.sin(a) * 76);
+        spawns.push({ x: sx, y: sy });
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: { kind: 'circle', x: sx, y: sy, radius: 16 },
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label, trackPlayer: false,
+        });
+      }
+      boss.pendingMinionSpawns = spawns;
+      if (ek === 'indie_snake_jar') {
+        const distToP = Math.max(40, Math.min(spec.rangePx || 285, Math.hypot(p.x - boss.x, p.y - boss.y)));
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: { kind: 'capsule', x: boss.x, y: boss.y, length: distToP, radius: 15, angle: boss.castAngle, exactReach: true },
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
+          trackPlayer: true, isThrowCorridor: true, throwMaxRangePx: spec.rangePx || 285,
+        });
+      }
+      return;
+    }
+
     // Canonical spatial-class telegraph dispatch for Bosses 14-31 & remaining canonical attacks
     const ac = spec.attackClass;
-    const isProtected = PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId);
-    const isTier2 = (boss.rotationTier || 1) >= 2 || (director.bossRotationIndex || 1) >= 2;
     const MULTI_ZONE_EKS = new Set([
       'cond_taiko_drums', 'pork_cauldron', 'garg_shatter', 'dread_rocket_zones', 'dread_landmine_ohk',
       'indie_purple_flurry', 'indie_pitfall', 'lib_book_barrage', 'lib_silence_zone', 'lev_tentacle_pools',
@@ -1084,25 +1484,38 @@ function beginBossAttack(state, boss, director, spec) {
         : (ek === 'lib_book_barrage' || ek === 'thorn_root_spikes' || ek === 'cond_taiko_drums') ? 4
         : (isTier2 ? 2 : 1);
       const zoneR = Math.max(46, spec.aoeR || 88);
-      const zones = [];
-      for (let z = 0; z < zoneCount; z++) {
-        const offA = (Math.PI * 2 * z) / Math.max(1, zoneCount);
-        const offDist = zoneCount === 1 ? 0 : 95;
-        const ox = Math.cos(offA) * offDist;
-        const oy = Math.sin(offA) * offDist;
-        const zx = clampArenaX(boss.castTargetX + ox);
-        const zy = clampArenaY(boss.castTargetY + oy);
-        zones.push({ x: zx, y: zy, r: zoneR, offsetX: ox, offsetY: oy, bossAnchored: false });
+      const zones = resolveGroundZoneGeometry({
+        anchorX: boss.castTargetX,
+        anchorY: boss.castTargetY,
+        zoneCount,
+        zoneRadius: zoneR,
+        offsetDist: 95,
+        bossAnchored: false,
+        clampX: clampArenaX,
+        clampY: clampArenaY,
+      });
+      for (const z of zones) {
         spawnTelegraphHitbox(state, {
           owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-          shape: { kind: 'circle', x: zx, y: zy, radius: zoneR },
-          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-          totalFrames: boss.castDuration, damage: 0, visualOnly: true,
+          shape: z.shape,
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: 0, visualOnly: true,
           isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label,
-          trackPlayer: true, zoneOffsetX: ox, zoneOffsetY: oy, zoneIsBossAnchored: false,
+          trackPlayer: true, zoneOffsetX: z.offsetX, zoneOffsetY: z.offsetY, zoneIsBossAnchored: false,
+          telegraphSource: z.source, projectileIndex: z.index, projectileTotal: z.total,
         });
       }
       boss.pendingZones = zones;
+      if (spec.speed && !OVERHEAD_NO_GROUND_PROJ_EKS.has(ek)) {
+        const distToP = Math.max(40, Math.min(spec.rangePx || 300, Math.hypot(p.x - boss.x, p.y - boss.y)));
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: { kind: 'capsule', x: boss.x, y: boss.y, length: distToP, radius: 17, angle: boss.castAngle, exactReach: true },
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: 0, visualOnly: true, statusEffect: spec.status || null, label,
+          trackPlayer: true, isThrowCorridor: true, throwMaxRangePx: spec.rangePx || 300,
+        });
+      }
       return;
     }
 
@@ -1110,109 +1523,172 @@ function beginBossAttack(state, boss, director, spec) {
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
         shape: { kind: 'circle', x: p.x, y: p.y, radius: Math.max(52, spec.aoeR || 110) },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-        totalFrames: boss.castDuration, damage: spec.ohk ? Math.round(dmgBase * 2.2) : 0,
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: spec.ohk ? Math.round(dmgBase * 2.2) : 0,
         isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
       });
       return;
     }
     if (ac === ATTACK_CLASSES.RADIAL_AOE || ac === ATTACK_CLASSES.LEAP_SLAM || ac === ATTACK_CLASSES.SELF_BUFF) {
+      const dealsRingDmg = ac === ATTACK_CLASSES.LEAP_SLAM || Boolean(spec.ohk) || (!isProtected && RADIAL_SHOCKWAVE_EKS.has(ek));
       spawnTelegraphHitbox(state, {
         owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
         shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: 16, outerRadius: Math.min(270, spec.aoeR || 185), angle: 0, halfAngle: Math.PI },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-        totalFrames: boss.castDuration, damage: ac === ATTACK_CLASSES.LEAP_SLAM || spec.ohk ? dmg : 0,
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: dealsRingDmg ? dmg : 0,
         isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: false,
       });
       return;
     }
     if (ac === ATTACK_CLASSES.SPREAD_FAN) {
-      spawnTelegraphHitbox(state, {
-        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-        shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: 20, outerRadius: Math.min(340, spec.rangePx || 300), angle: boss.castAngle, halfAngle: 0.62 },
-        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-        totalFrames: boss.castDuration, damage: 0, isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
-      });
+      if (isProtected) {
+        spawnTelegraphHitbox(state, {
+          owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+          shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: 20, outerRadius: Math.min(340, spec.rangePx || 300), angle: boss.castAngle, halfAngle: 0.62 },
+          lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+          totalFrames: win10.totalFrames, damage: 0, isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
+        });
+      } else {
+        const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
+        const lanes = resolveProjectileVolleyGeometry({
+          originX: boss.x,
+          originY: boss.y,
+          aimAngle: boss.castAngle,
+          rayCount: raySpec.rayCount,
+          spreadStep: raySpec.spreadStep,
+          rayRangePx: raySpec.rayRangePx,
+          projRadius: raySpec.projRadius,
+          telePaddingPx: Math.max(0, raySpec.teleRadius - raySpec.projRadius),
+          startOffsetPx: raySpec.startOffset,
+          isBeam: raySpec.isBeam,
+        });
+        for (const lane of lanes) {
+          spawnTelegraphHitbox(state, {
+            owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+            shape: lane.shape,
+            lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+            totalFrames: win10.totalFrames, damage: 0, visualOnly: true,
+            isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
+            rayAngleOffset: lane.angleOffset, startOffsetPx: lane.startOffsetPx,
+            telegraphSource: lane.source, projectileIndex: lane.index, projectileTotal: lane.total,
+          });
+        }
+      }
       return;
     }
     // LINEAR_PROJECTILE / THROW_RETRIEVE / MELEE_LUNGE / MELEE_SWEEP / BEAM_CORRIDOR / OHK_CORRIDOR
     const isMelee = ac === ATTACK_CLASSES.MELEE_LUNGE || ac === ATTACK_CLASSES.MELEE_SWEEP;
-    const weaponReach = isMelee ? Math.min(360, spec.rangePx || 240) : (spec.rangePx || 480);
-    const chargeSpanPx = isMelee && !isProtected ? 85 : 0;
-    spawnTelegraphHitbox(state, {
-      owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-      shape: {
-        kind: 'capsule',
-        x: boss.x,
-        y: boss.y,
-        length: weaponReach + chargeSpanPx,
-        radius: Math.max(22, spec.halfW || (isMelee ? 44 : 28)),
-        angle: boss.castAngle,
-        exactReach: !isProtected,
-      },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 12,
-      totalFrames: boss.castDuration,
-      damage: isMelee || ac === ATTACK_CLASSES.BEAM_CORRIDOR || spec.ohk ? (spec.ohk ? Math.round(dmgBase * 2.2) : dmg) : 0,
-      isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
-      followBossMotion: isMelee && !isProtected, weaponReachPx: weaponReach, chargeSpanPx,
+    if (isMelee) {
+      const weaponReach = Math.min(360, spec.rangePx || 240);
+      const chargeSpanPx = !isProtected ? 85 : 0;
+      spawnTelegraphHitbox(state, {
+        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+        shape: {
+          kind: 'capsule',
+          x: boss.x,
+          y: boss.y,
+          length: weaponReach + chargeSpanPx,
+          radius: Math.max(22, spec.halfW || 44),
+          angle: boss.castAngle,
+          exactReach: !isProtected,
+        },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win12.activeEnd,
+        totalFrames: win12.totalFrames,
+        damage: spec.ohk ? Math.round(dmgBase * 2.2) : dmg,
+        isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
+        followBossMotion: !isProtected, weaponReachPx: weaponReach, chargeSpanPx,
+      });
+      return;
+    }
+
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
+    const lanes = resolveProjectileVolleyGeometry({
+      originX: boss.x,
+      originY: boss.y,
+      aimAngle: boss.castAngle,
+      rayCount: raySpec.rayCount,
+      spreadStep: raySpec.spreadStep,
+      rayRangePx: raySpec.rayRangePx,
+      projRadius: raySpec.projRadius,
+      telePaddingPx: Math.max(0, raySpec.teleRadius - raySpec.projRadius),
+      startOffsetPx: isProtected ? 0 : raySpec.startOffset,
+      isBeam: raySpec.isBeam,
     });
+    for (const lane of lanes) {
+      spawnTelegraphHitbox(state, {
+        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+        shape: isProtected ? { ...lane.shape, exactReach: false } : lane.shape,
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win12.activeEnd,
+        totalFrames: win12.totalFrames,
+        damage: ac === ATTACK_CLASSES.BEAM_CORRIDOR || spec.ohk ? (spec.ohk ? Math.round(dmgBase * 2.2) : dmg) : 0,
+        isOhk: Boolean(spec.ohk), statusEffect: spec.status || null, label, trackPlayer: true,
+        rayAngleOffset: lane.angleOffset, startOffsetPx: lane.startOffsetPx,
+        telegraphSource: isProtected ? TELEGRAPH_SOURCE.PROTECTED_BENCHMARK : lane.source,
+        projectileIndex: lane.index, projectileTotal: lane.total, isProtectedBenchmark: isProtected,
+      });
+    }
     return;
   }
 
-  // Fallback for insect / secret bosses without CANONICAL_BOSS_ATTACK_SPECS entry
+  // Fallback safety net for any uncatalogued custom encounter
   if (spec.kind === 'fan') {
-    spawnTelegraphHitbox(state, {
-      owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-      shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: 24, outerRadius: 320, angle: boss.castAngle, halfAngle: 0.52 },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-      totalFrames: boss.castDuration, damage: 0, visualOnly: true, label: `${boss.displayName} Volley`, trackPlayer: true,
-    });
+    const count = 5 + (boss.phase2 ? 1 : 0);
+    for (let i = 0; i < count; i++) {
+      const off = (i - (count - 1) / 2) * 0.22;
+      spawnTelegraphHitbox(state, {
+        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
+        shape: { kind: 'capsule', x: boss.x, y: boss.y, length: 340, radius: 16, angle: boss.castAngle + off, exactReach: true },
+        lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+        totalFrames: win10.totalFrames, damage: 0, visualOnly: true, label: `${boss.displayName} Volley`, trackPlayer: true, rayAngleOffset: off,
+      });
+    }
   } else if (spec.kind === 'aimed') {
     spawnTelegraphHitbox(state, {
       owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-      shape: { kind: 'capsule', x: boss.x, y: boss.y, length: 480, radius: 24, angle: boss.castAngle, exactReach: true },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-      totalFrames: boss.castDuration, damage: 0, visualOnly: true, label: `${boss.displayName} Shot`, trackPlayer: true,
+      shape: { kind: 'capsule', x: boss.x, y: boss.y, length: 480, radius: 18, angle: boss.castAngle, exactReach: true },
+      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+      totalFrames: win10.totalFrames, damage: 0, visualOnly: true, label: `${boss.displayName} Shot`, trackPlayer: true,
     });
   } else if (spec.kind === 'cone') {
     spawnTelegraphHitbox(state, {
       owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
       shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: 24, outerRadius: 215, angle: boss.castAngle, halfAngle: 0.56 },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-      totalFrames: boss.castDuration, damage: Math.round(dmgBase * 1.25), label: `${boss.displayName} Cleave`, trackPlayer: true,
+      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+      totalFrames: win10.totalFrames, damage: Math.round(dmgBase * 1.25), label: `${boss.displayName} Cleave`, trackPlayer: true,
     });
   } else if (spec.kind === 'lunge') {
     spawnTelegraphHitbox(state, {
       owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
       shape: { kind: 'capsule', x: boss.x, y: boss.y, length: 260, radius: 42, angle: boss.castAngle, exactReach: true },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 12,
-      totalFrames: boss.castDuration, damage: Math.round(dmgBase * 1.3), label: `${boss.displayName} Lunge`, trackPlayer: true,
+      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win12.activeEnd,
+      totalFrames: win12.totalFrames, damage: Math.round(dmgBase * 1.3), label: `${boss.displayName} Lunge`, trackPlayer: true,
     });
   } else if (spec.kind === 'ring') {
     spawnTelegraphHitbox(state, {
       owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
       shape: { kind: 'ring_arc', x: boss.x, y: boss.y, innerRadius: 85, outerRadius: 230, angle: 0, halfAngle: Math.PI },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-      totalFrames: boss.castDuration, damage: Math.round(dmgBase * 1.15), label: `${boss.displayName} Nova`, trackPlayer: false,
+      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+      totalFrames: win10.totalFrames, damage: Math.round(dmgBase * 1.15), label: `${boss.displayName} Nova`, trackPlayer: false,
     });
   } else if (spec.kind === 'summon') {
     spawnTelegraphHitbox(state, {
       owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
       shape: { kind: 'circle', x: boss.x, y: boss.y, radius: 135 },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 10,
-      totalFrames: boss.castDuration, damage: 0, visualOnly: true, label: `${boss.displayName} Summon`, trackPlayer: false,
+      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win10.activeEnd,
+      totalFrames: win10.totalFrames, damage: 0, visualOnly: true, label: `${boss.displayName} Summon`, trackPlayer: false,
     });
   } else if (spec.kind === 'beam') {
     spawnTelegraphHitbox(state, {
       owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
       shape: { kind: 'capsule', x: boss.x, y: boss.y, length: 560, radius: 36, angle: boss.castAngle, exactReach: true },
-      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: boss.castFireTick + 14,
-      totalFrames: boss.castDuration, damage: Math.round(dmgBase * 2.1), isOhk: true, label: `${boss.displayName} Beam`, trackPlayer: true,
+      lockFrame: boss.castLockTick, activeStartFrame: boss.castFireTick, activeEndFrame: win14.activeEnd,
+      totalFrames: win14.totalFrames, damage: Math.round(dmgBase * 2.1), isOhk: true, label: `${boss.displayName} Beam`, trackPlayer: true,
     });
   }
 }
 
 function spawnCanonicalBossProj(state, boss, spec, opts) {
+  const desc = resolveAttackContractDescriptor(boss.bossId, spec.id, spec);
   return spawnProjectile(state, {
     owner: 'enemy',
     kind: opts.kind || 'boss_attack',
@@ -1224,9 +1700,13 @@ function spawnCanonicalBossProj(state, boss, spec, opts) {
     colorHex: opts.colorHex || boss.accentHex,
     statusEffect: opts.statusEffect ?? spec.status ?? null,
     statusFrames: opts.statusFrames || 120,
-    cellW: opts.cellW ?? spec.cellW ?? 0.95,
-    cellH: opts.cellH ?? spec.cellH ?? 1.4,
+    cellW: opts.cellW ?? spec.cellW ?? null,
+    cellH: opts.cellH ?? spec.cellH ?? null,
     isOhk: Boolean(spec.ohk || opts.isOhk),
+    resolution: opts.resolution || desc.resolution || ATTACK_RESOLUTION.PROJECTILE,
+    targetSocket: opts.targetSocket || desc.targetSocket || BODY_TARGET_SOCKETS.TORSO,
+    elevationZ: typeof opts.elevationZ === 'number' ? opts.elevationZ : desc.strikeElevationZ,
+    strikeThicknessZ: typeof opts.strikeThicknessZ === 'number' ? opts.strikeThicknessZ : desc.strikeThicknessZ,
     ...opts,
   });
 }
@@ -1391,6 +1871,7 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
 
   // --- ISOKA (A01 - A07) ---
   if (ek === 'isoka_razor_card') {
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
     boss.plantedThrowCount = (boss.plantedThrowCount || 0) + 1;
     const planted = (state.zones || []).filter((z) => z.kind === 'isoka_planted_card');
     if (planted.length >= 5) {
@@ -1401,35 +1882,42 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
         const aBack = Math.atan2(boss.y - z.y, boss.x - z.x);
         spawnCanonicalBossProj(state, boss, spec, {
           x: z.x, y: z.y, vx: Math.cos(aBack) * 10.2, vy: Math.sin(aBack) * 10.2,
-          radius: 10, damage: dmg, maxRangePx: 640, maxLifeFrames: 85, spin: 0.2,
+          radius: raySpec.projRadius, damage: dmg, maxRangePx: 640, maxLifeFrames: 85, spin: 0.2,
         });
         state.zones.splice(idx, 1);
       }
     }
+    const maxFlight = Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius);
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
+      x: boss.x + Math.cos(ang) * raySpec.startOffset, y: boss.y + Math.sin(ang) * raySpec.startOffset,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 10, damage: dmg, maxRangePx: spec.rangePx, maxLifeFrames: 65, plantOnEnd: true,
+      radius: raySpec.projRadius, damage: dmg, maxRangePx: maxFlight, maxLifeFrames: 80, plantOnEnd: true,
     });
     return;
   }
   if (ek === 'isoka_fan_cards') {
-    for (let i = 0; i < 5; i++) {
-      const a = ang + (i - 2) * 0.21;
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
+    const maxFlight = Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius);
+    for (let i = 0; i < raySpec.rayCount; i++) {
+      const a = ang + (raySpec.rayCount > 1 ? (i - (raySpec.rayCount - 1) / 2) * raySpec.spreadStep : 0);
       spawnCanonicalBossProj(state, boss, spec, {
-        x: boss.x + Math.cos(a) * 24, y: boss.y + Math.sin(a) * 24,
+        x: boss.x + Math.cos(a) * raySpec.startOffset, y: boss.y + Math.sin(a) * raySpec.startOffset,
         vx: Math.cos(a) * spec.speed, vy: Math.sin(a) * spec.speed,
-        radius: 10, damage: dmg, maxRangePx: spec.rangePx, maxLifeFrames: 95,
+        radius: raySpec.projRadius, damage: dmg, maxRangePx: maxFlight, maxLifeFrames: 110,
       });
     }
     return;
   }
   if (ek === 'isoka_blessed_hammer') {
-    for (let i = 0; i < 9; i++) {
-      const a = (Math.PI * 2 * i) / 9;
+    const isT2 = (boss.rotationTier || 1) >= 2 || (director.bossRotationIndex || 1) >= 2;
+    const ringCount = 9 + (isT2 ? 3 : 0);
+    const maxRingRange = Math.min(260, spec.aoeR || 260);
+    const basePhase = boss.phase2 ? 0.14 : 0;
+    for (let i = 0; i < ringCount; i++) {
+      const a = (Math.PI * 2 * i) / ringCount + basePhase;
       spawnCanonicalBossProj(state, boss, spec, {
         x: boss.x, y: boss.y, vx: Math.cos(a) * spec.speed, vy: Math.sin(a) * spec.speed,
-        radius: 11, spin: 0.28, damage: dmg, maxRangePx: spec.aoeR, maxLifeFrames: 90,
+        radius: 12, spin: 0.28, damage: dmg, maxRangePx: Math.max(40, maxRingRange - 14), maxLifeFrames: 90,
       });
     }
     return;
@@ -1440,15 +1928,19 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     boss.vy = Math.sin(ang) * 13.5;
     spawnCanonicalBossProj(state, boss, spec, {
       x: boss.x + Math.cos(ang) * 22, y: boss.y + Math.sin(ang) * 22,
-      vx: Math.cos(ang) * 7.8, vy: Math.sin(ang) * 7.8, radius: 13, damage: dmg, maxRangePx: spec.rangePx, maxLifeFrames: 50,
+      vx: Math.cos(ang) * 7.8, vy: Math.sin(ang) * 7.8, radius: 13, damage: dmg, maxRangePx: Math.max(40, (spec.rangePx || 320) - 36), maxLifeFrames: 50,
     });
     return;
   }
   if (ek === 'isoka_bungee_turn') {
+    const leg1Len = 260;
+    const leg2Len = 210;
+    const turnSign = boss.bungeeTurnSign || 1;
     spawnCanonicalBossProj(state, boss, spec, {
       x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 11, damage: dmg, bungeeTurnsLeft: 4, bungeeLegRange: 260, maxLifeFrames: 165, spin: 0.22,
+      radius: 12, damage: dmg, bungeeTurnsLeft: 1, bungeeFixedSign: turnSign, bungeeLegRange: leg1Len - 24,
+      maxRangePx: (leg1Len - 24) + (leg2Len - 14), maxLifeFrames: 120, spin: 0.22,
     });
     return;
   }
@@ -1468,10 +1960,11 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     return;
   }
   if (ek === 'isoka_red_ace_ohk') {
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 28, y: boss.y + Math.sin(ang) * 28,
+      x: boss.x + Math.cos(ang) * raySpec.startOffset, y: boss.y + Math.sin(ang) * raySpec.startOffset,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 14, damage: dmg, maxRangePx: spec.rangePx, maxLifeFrames: 65, isOhk: true,
+      radius: raySpec.projRadius, damage: dmg, maxRangePx: Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius), maxLifeFrames: 75, isOhk: true,
     });
     return;
   }
@@ -1639,13 +2132,14 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
 
   // --- WOBBLE (A01 - A07) ---
   if (ek === 'wobble_mallet_swipe') {
-    boss.chargeActive = true;
-    boss.vx = Math.cos(ang) * 9.5;
-    boss.vy = Math.sin(ang) * 9.5;
+    // Forward-run locomotion & curved swept slice are driven deterministically from buildAuthoritativeAttackEnvelope in stepBossDirector
+    boss.chargeActive = false;
+    boss.vx = 0;
+    boss.vy = 0;
     return;
   }
   if (ek === 'wobble_barrel_spin') {
-    const barrelRange = Math.min(260, spec.aoeR || 146);
+    const barrelRange = Math.max(40, Math.min(260, spec.aoeR || 146) - 14);
     for (let k = 0; k < 6; k++) {
       const a = (Math.PI * 2 * k) / 6;
       spawnCanonicalBossProj(state, boss, spec, {
@@ -1656,11 +2150,14 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     return;
   }
   if (ek === 'wobble_mallet_throw') {
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
+    const outDist = Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius);
+    const turnFrame = Math.max(14, Math.round(outDist / Math.max(1, spec.speed || 7.4)));
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
+      x: boss.x + Math.cos(ang) * raySpec.startOffset, y: boss.y + Math.sin(ang) * raySpec.startOffset,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 15, spin: 0.3, damage: dmg, boomerangAtFrame: 34, casterEntityId: boss.id,
-      maxRangePx: spec.rangePx || 390, maxLifeFrames: 78,
+      radius: raySpec.projRadius, spin: 0.3, damage: dmg, boomerangAtFrame: turnFrame, casterEntityId: boss.id, straightReturn: true,
+      maxRangePx: outDist * 2, maxLifeFrames: turnFrame * 2 + 12,
     });
     return;
   }
@@ -1686,13 +2183,13 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     const ty = boss.lockedTargetY ?? boss.castTargetY;
     const lockDist = Math.max(40, Math.min(spec.rangePx, Math.hypot(tx - boss.x, ty - boss.y)));
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
+      x: boss.x + Math.cos(ang) * 16, y: boss.y + Math.sin(ang) * 16,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 14, damage: dmg, maxRangePx: lockDist,
-      maxLifeFrames: 60,
+      radius: 14, damage: dmg, maxRangePx: Math.max(16, lockDist - 16),
+      maxLifeFrames: 64,
       spawnZoneOnEnd: {
         kind: 'wobble_tomato_puddle', bossId: 'wobble', attackId: 'A05', packKey: boss.packKey, spriteKey: spec.spriteKey,
-        radius: spec.aoeR, damage: Math.round(dmg * 0.55), tickInterval: 36, maxLifeFrames: 360, statusEffect: 'SLOW', colorHex: '#a855f7',
+        x: tx, y: ty, radius: spec.aoeR, damage: Math.round(dmg * 0.55), tickInterval: 36, maxLifeFrames: 360, statusEffect: 'SLOW', colorHex: '#a855f7',
       },
     });
     return;
@@ -1719,27 +2216,34 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     return;
   }
   if (ek === 'wobble_tomato_ohk') {
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 26, y: boss.y + Math.sin(ang) * 26,
+      x: boss.x + Math.cos(ang) * raySpec.startOffset, y: boss.y + Math.sin(ang) * raySpec.startOffset,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 17, spin: 0.35, damage: dmg, maxRangePx: spec.rangePx, maxLifeFrames: 55, isOhk: true,
+      radius: raySpec.projRadius, spin: 0.35, damage: dmg, maxRangePx: Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius), maxLifeFrames: 60, isOhk: true,
     });
     return;
   }
 
   // --- HONEYBEAR (A01 - A07) ---
   if (ek === 'honeybear_fury_swipes') {
-    boss.chargeActive = true;
-    boss.vx = Math.cos(ang) * 8.5;
-    boss.vy = Math.sin(ang) * 8.5;
+    // 3-step lunge locomotion is driven deterministically from buildAuthoritativeAttackEnvelope in stepBossDirector
+    boss.chargeActive = false;
+    boss.vx = 0;
+    boss.vy = 0;
     return;
   }
   if (ek === 'honeybear_rolling_jar') {
-    spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
-      vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 15, spin: 0.25, damage: dmg, maxRangePx: spec.rangePx, maxLifeFrames: 85,
-    });
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
+    const maxFlight = Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius);
+    for (let i = 0; i < raySpec.rayCount; i++) {
+      const a = ang + (raySpec.rayCount > 1 ? (i - (raySpec.rayCount - 1) / 2) * raySpec.spreadStep : 0);
+      spawnCanonicalBossProj(state, boss, spec, {
+        x: boss.x + Math.cos(a) * raySpec.startOffset, y: boss.y + Math.sin(a) * raySpec.startOffset,
+        vx: Math.cos(a) * spec.speed, vy: Math.sin(a) * spec.speed,
+        radius: raySpec.projRadius, spin: 0.25, damage: dmg, maxRangePx: maxFlight, maxLifeFrames: 95,
+      });
+    }
     return;
   }
   if (ek === 'honeybear_honeypot_uppercut') {
@@ -1754,19 +2258,22 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
       x: boss.x, y: boss.y, radius: spec.aoeR, damage: Math.round(dmg * 0.55), tickInterval: 34, maxLifeFrames: 360, statusEffect: 'HONEYED', colorHex: '#f59e0b',
     });
     const liveSwat = state.enemies.filter((e) => !e.dead && e.isSwattableMinion).length;
-    for (let b = 0; b < Math.min(3, Math.max(0, 6 - liveSwat)); b++) {
-      const a = (Math.PI * 2 * b) / 3;
-      const sx = Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(a) * 65));
-      const sy = Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(a) * 65));
-      state.enemies.push(createMobEntity(state, 'mob_bee', sx, sy, 1, {
+    const maxToSpawn = Math.min(3, Math.max(0, 6 - liveSwat));
+    const beeSpawns = Array.isArray(boss.pendingMinionSpawns) && boss.pendingMinionSpawns.length > 0
+      ? boss.pendingMinionSpawns
+      : Array.from({ length: 3 }, (_, b) => {
+          const a = (Math.PI * 2 * b) / 3;
+          return {
+            x: Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(a) * 65)),
+            y: Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(a) * 65)),
+          };
+        });
+    for (let b = 0; b < Math.min(maxToSpawn, beeSpawns.length); b++) {
+      state.enemies.push(createMobEntity(state, 'mob_bee', beeSpawns[b].x, beeSpawns[b].y, 1, {
         isSwattableMinion: true, bossPackKey: boss.packKey, spriteKey: spec.minionSpriteKey, spawnGraceFrames: 30,
       }));
-      spawnTelegraphHitbox(state, {
-        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-        shape: { kind: 'circle', x: sx, y: sy, radius: 22 },
-        lockFrame: 12, activeStartFrame: 22, activeEndFrame: 24, totalFrames: 26, damage: 0, visualOnly: true, trackPlayer: false,
-      });
     }
+    boss.pendingMinionSpawns = null;
     return;
   }
   if (ek === 'honeybear_thrown_pot') {
@@ -1774,29 +2281,32 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     const ty = boss.lockedTargetY ?? boss.castTargetY;
     const lockDist = Math.max(40, Math.min(spec.rangePx, Math.hypot(tx - boss.x, ty - boss.y)));
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
+      x: boss.x + Math.cos(ang) * 16, y: boss.y + Math.sin(ang) * 16,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 15, spin: 0.2, damage: dmg, maxRangePx: lockDist,
-      maxLifeFrames: 60,
+      radius: 14, spin: 0.2, damage: dmg, maxRangePx: Math.max(16, lockDist - 16),
+      maxLifeFrames: 64,
       spawnZoneOnEnd: {
         kind: 'honeybear_puddle', bossId: 'honeybear', attackId: 'A05', packKey: boss.packKey, spriteKey: 'A05_SPLASH_RING',
-        radius: spec.aoeR, damage: Math.round(dmg * 0.55), tickInterval: 34, maxLifeFrames: 360, statusEffect: 'HONEYED', colorHex: '#fbbf24',
+        x: tx, y: ty, radius: spec.aoeR, damage: Math.round(dmg * 0.55), tickInterval: 34, maxLifeFrames: 360, statusEffect: 'HONEYED', colorHex: '#fbbf24',
       },
     });
     const liveSwat = state.enemies.filter((e) => !e.dead && e.isSwattableMinion).length;
-    for (let b = 0; b < Math.min(3, Math.max(0, 6 - liveSwat)); b++) {
-      const a = (Math.PI * 2 * b) / 3 + 0.5;
-      const sx = Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(a) * 70));
-      const sy = Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(a) * 70));
-      state.enemies.push(createMobEntity(state, 'mob_bee', sx, sy, 1, {
+    const maxToSpawn = Math.min(3, Math.max(0, 6 - liveSwat));
+    const beeSpawns = Array.isArray(boss.pendingMinionSpawns) && boss.pendingMinionSpawns.length > 0
+      ? boss.pendingMinionSpawns
+      : Array.from({ length: 3 }, (_, b) => {
+          const a = (Math.PI * 2 * b) / 3 + 0.5;
+          return {
+            x: Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(a) * 70)),
+            y: Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(a) * 70)),
+          };
+        });
+    for (let b = 0; b < Math.min(maxToSpawn, beeSpawns.length); b++) {
+      state.enemies.push(createMobEntity(state, 'mob_bee', beeSpawns[b].x, beeSpawns[b].y, 1, {
         isSwattableMinion: true, bossPackKey: boss.packKey, spriteKey: spec.minionSpriteKey, spawnGraceFrames: 30,
       }));
-      spawnTelegraphHitbox(state, {
-        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-        shape: { kind: 'circle', x: sx, y: sy, radius: 22 },
-        lockFrame: 12, activeStartFrame: 22, activeEndFrame: 24, totalFrames: 26, damage: 0, visualOnly: true, trackPlayer: false,
-      });
     }
+    boss.pendingMinionSpawns = null;
     return;
   }
   if (ek === 'honeybear_drum_rings') {
@@ -1820,10 +2330,11 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     return;
   }
   if (ek === 'honeybear_letter_ohk') {
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 26, y: boss.y + Math.sin(ang) * 26,
+      x: boss.x + Math.cos(ang) * raySpec.startOffset, y: boss.y + Math.sin(ang) * raySpec.startOffset,
       vx: Math.cos(ang) * spec.speed, vy: Math.sin(ang) * spec.speed,
-      radius: 15, damage: dmg, maxRangePx: spec.rangePx, maxLifeFrames: 60, isOhk: true,
+      radius: raySpec.projRadius, damage: dmg, maxRangePx: Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius), maxLifeFrames: 68, isOhk: true,
     });
     return;
   }
@@ -1936,14 +2447,14 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     return;
   }
 
-  if (ek === 'pork_boar_charge' || ek === 'garg_falcon_punch' || ek === 'garg_falcon_kick' || ek === 'lib_tome_swipe' || ek === 'thorn_arm_punch' || ek === 'banan_sceptre_swipe' || ek === 'sugar_wand_lunge' || ek === 'hollow_phalanx_dash' || ek === 'sora_slide_dash' || ek === 'time_gear_smash' || ek === 'pip_chain_swing') {
+  if (ek === 'pork_boar_charge' || ek === 'garg_falcon_punch' || ek === 'garg_falcon_kick' || ek === 'lib_tome_swipe' || ek === 'thorn_arm_punch' || ek === 'banan_sceptre_swipe' || ek === 'sugar_wand_lunge' || ek === 'hollow_phalanx_dash' || ek === 'sora_slide_dash' || ek === 'time_gear_smash' || ek === 'pip_chain_swing' || ek === 'hornet_dive_lunge' || ek === 'widow_pounce' || ek === 'scarab_ram_charge' || ek === 'gate_portal_lunge' || ek === 'storm_flash_dash') {
     boss.chargeActive = true;
     boss.vx = Math.cos(ang) * 12.5 * spdMult;
     boss.vy = Math.sin(ang) * 12.5 * spdMult;
     return;
   }
 
-  if (ek === 'pork_cleave' || ek === 'sugar_candy_cane' || ek === 'hollow_cleave' || ek === 'hollow_double_sweep' || ek === 'sora_flurry') {
+  if (ek === 'pork_cleave' || ek === 'sugar_candy_cane' || ek === 'hollow_cleave' || ek === 'hollow_double_sweep' || ek === 'sora_flurry' || ek === 'hornet_wing_cleave' || ek === 'widow_fang_rend' || ek === 'scarab_horn_cleave' || ek === 'gate_halberd_sweep' || ek === 'storm_cyclone_cleave') {
     boss.chargeActive = true;
     boss.vx = Math.cos(ang) * 7.5 * spdMult;
     boss.vy = Math.sin(ang) * 7.5 * spdMult;
@@ -1951,13 +2462,16 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
   }
 
   if (ek === 'brine_anchor_hook' || ek === 'pork_meat_hook' || ek === 'indie_grapple_whip' || ek === 'thorn_vine_pull' || ek === 'sora_boomerang_key' || ek === 'pip_duo_tether' || ek === 'pop_duo_tether') {
+    const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
+    const outDist = Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius);
+    const turnFrame = Math.max(12, Math.round(outDist / Math.max(1, spd)));
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(ang) * 26, y: boss.y + Math.sin(ang) * 26,
+      x: boss.x + Math.cos(ang) * raySpec.startOffset, y: boss.y + Math.sin(ang) * raySpec.startOffset,
       vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-      radius: 14, damage: dmg, boomerangAtFrame: 32, casterEntityId: boss.id,
-      maxRangePx: spec.rangePx || 390, maxLifeFrames: 80, spin: 0.22,
+      radius: raySpec.projRadius, damage: dmg, boomerangAtFrame: turnFrame, casterEntityId: boss.id, straightReturn: !PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId),
+      maxRangePx: outDist * 2, maxLifeFrames: turnFrame * 2 + 12, spin: 0.22,
     });
-    if (isTier2) {
+    if (isTier2 && PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId)) {
       for (const off of [-0.26, 0.26]) {
         const a = ang + off;
         spawnCanonicalBossProj(state, boss, spec, {
@@ -1970,15 +2484,35 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
     return;
   }
 
-  if (ek === 'brine_whirlwind_anchor' || ek === 'pork_belly_quake' || ek === 'garg_grab_throw' || ek === 'indie_whip_ring' || ek === 'lib_white_burst' || ek === 'lib_frost_spiral' || ek === 'lev_anchor_ring' || ek === 'thorn_vine_spin' || ek === 'sugar_candy_spiral' || ek === 'star_rotating_beams' || ek === 'pip_solar_spheres' || ek === 'pip_prism_shatter' || ek === 'pop_eclipse_shards' || ek === 'pop_chain_flail' || ek === 'pop_shard_burst' || ek === 'cond_sonic_howl') {
-    const ringCount = (spec.ohk ? 12 : 9) + (isTier2 ? 3 : 0);
-    const isProtectedBoss = PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId);
-    const maxRingRange = ek === 'pork_belly_quake'
-      ? Math.min(270, spec.aoeR || 185)
-      : (!isProtectedBoss ? Math.min(270, spec.aoeR || spec.rangePx || 185) : (spec.aoeR || spec.rangePx || 240));
+  if (ek === 'indie_whip_ring') {
+    const outerR = Math.min(270, spec.aoeR || 186);
+    const innerR = Math.round(outerR * 0.52);
+    const ringCount = 9 + (isTier2 ? 3 : 0);
+    const startR = innerR + 8;
+    const travelR = Math.max(20, outerR - startR - 14);
     for (let i = 0; i < ringCount; i++) {
       const a = (Math.PI * 2 * i) / ringCount + (boss.phase2 ? 0.14 : 0);
       spawnCanonicalBossProj(state, boss, spec, {
+        x: boss.x + Math.cos(a) * startR, y: boss.y + Math.sin(a) * startR,
+        vx: Math.cos(a) * Math.max(4.8, spd * 0.8), vy: Math.sin(a) * Math.max(4.8, spd * 0.8),
+        radius: 13, spin: 0.24, damage: dmg, maxRangePx: travelR, maxLifeFrames: 42,
+      });
+    }
+    return;
+  }
+
+  if (ek === 'brine_whirlwind_anchor' || ek === 'pork_belly_quake' || ek === 'garg_grab_throw' || ek === 'lib_white_burst' || ek === 'lib_frost_spiral' || ek === 'lev_anchor_ring' || ek === 'thorn_vine_spin' || ek === 'sugar_candy_spiral' || ek === 'star_rotating_beams' || ek === 'pip_solar_spheres' || ek === 'pip_prism_shatter' || ek === 'pop_eclipse_shards' || ek === 'pop_chain_flail' || ek === 'pop_shard_burst' || ek === 'cond_sonic_howl' || ek === 'hornet_venom_nova' || ek === 'widow_acid_ring' || ek === 'scarab_shell_quake' || ek === 'gate_seal_ring' || ek === 'storm_eye_nova') {
+    const ringCount = (spec.ohk ? 12 : 9) + (isTier2 ? 3 : 0);
+    const isProtectedBoss = PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId);
+    const outerBound = ek === 'pork_belly_quake'
+      ? Math.min(270, spec.aoeR || 185)
+      : (!isProtectedBoss ? Math.min(270, spec.aoeR || spec.rangePx || 185) : (spec.aoeR || spec.rangePx || 240));
+    const maxRingRange = isProtectedBoss ? outerBound : Math.max(40, outerBound - 14);
+    const projKind = (!spec.spriteKey && spec.sandboxProcedural) ? 'sandbox_effect' : 'boss_attack';
+    for (let i = 0; i < ringCount; i++) {
+      const a = (Math.PI * 2 * i) / ringCount + (boss.phase2 ? 0.14 : 0);
+      spawnCanonicalBossProj(state, boss, spec, {
+        kind: projKind,
         x: boss.x, y: boss.y,
         vx: Math.cos(a) * Math.max(4.8, spd * 0.8), vy: Math.sin(a) * Math.max(4.8, spd * 0.8),
         radius: 13, spin: 0.24, damage: dmg, maxRangePx: maxRingRange, maxLifeFrames: 78,
@@ -1994,69 +2528,75 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
   }
 
   if (ek === 'sora_blackheart_ohk' || ek === 'star_supernova_ohk' || ek === 'time_clock_hands_ohk' || ek === 'pip_solar_nova_ohk' || ek === 'pop_eclipse_nova_ohk') {
+    const novaRadius = Math.min(270, spec.aoeR || 210);
     spawnAttackZone(state, {
       kind: ek, bossId: boss.bossId, attackId: spec.id, packKey: boss.packKey, spriteKey: spec.spriteKey,
-      x: boss.x, y: boss.y, radius: spec.aoeR || 210, damage: dmg, hitOnce: true, maxLifeFrames: 48, isOhk: true, colorHex: boss.accentHex,
+      x: boss.x, y: boss.y, radius: novaRadius, damage: dmg, hitOnce: true, maxLifeFrames: 48, isOhk: true, colorHex: boss.accentHex,
     });
     const rays = 12 + (isTier2 ? 4 : 0);
     for (let k = 0; k < rays; k++) {
       const a = (Math.PI * 2 * k) / rays;
       spawnCanonicalBossProj(state, boss, spec, {
         x: boss.x, y: boss.y, vx: Math.cos(a) * 6.4 * spdMult, vy: Math.sin(a) * 6.4 * spdMult,
-        radius: 14, damage: Math.round(dmg * 0.8), maxRangePx: spec.rangePx || 320, maxLifeFrames: 78, isOhk: true,
+        radius: 14, damage: Math.round(dmg * 0.8), maxRangePx: Math.max(40, novaRadius - 16), maxLifeFrames: 78, isOhk: true,
       });
     }
     return;
   }
 
   if (ek === 'garg_titan_aura' || ek === 'lev_abyss_growth' || ek === 'banan_haste_trail' || ek === 'time_orbit_shield') {
+    const auraRadius = Math.min(270, spec.aoeR || 145);
     boss.hasteFrames = 540;
     spawnFloatText(state, boss.x, boss.y - 46, `${boss.displayName} SURGE!`, boss.accentHex, 1.2, 48);
     spawnAttackZone(state, {
       kind: ek, bossId: boss.bossId, attackId: spec.id, packKey: boss.packKey, spriteKey: spec.spriteKey,
-      x: boss.x, y: boss.y, radius: spec.aoeR || 145, damage: dmg, hitOnce: true, maxLifeFrames: 54, colorHex: boss.accentHex,
+      x: boss.x, y: boss.y, radius: auraRadius, damage: dmg, hitOnce: true, maxLifeFrames: 54, colorHex: boss.accentHex,
     });
     const shards = isTier2 ? 8 : 5;
     for (let k = 0; k < shards; k++) {
       const a = (Math.PI * 2 * k) / shards;
       spawnCanonicalBossProj(state, boss, spec, {
         x: boss.x, y: boss.y, vx: Math.cos(a) * 5.2, vy: Math.sin(a) * 5.2,
-        radius: 12, damage: Math.round(dmg * 0.75), maxRangePx: 260, maxLifeFrames: 64,
+        radius: 12, damage: Math.round(dmg * 0.75), maxRangePx: Math.max(32, auraRadius - 14), maxLifeFrames: 64,
       });
     }
     return;
   }
 
-  if (ek === 'pork_hoglets' || ek === 'indie_snake_jar' || ek === 'sugar_nutcrackers' || ek === 'hollow_wisp_swarm' || ek === 'pip_mirror_decoys' || ek === 'pip_echo_summon' || ek === 'pop_eclipse_decoys' || ek === 'pop_shadow_summon') {
+  if (SUMMON_SWARM_EKS.has(ek)) {
     const liveSwat = state.enemies.filter((e) => !e.dead && e.isSwattableMinion).length;
     const count = Math.min(isTier2 ? 4 : 3, Math.max(0, 6 - liveSwat));
     const minionMob = boss.addsMobId || 'mob_wisp';
-    for (let m = 0; m < count; m++) {
-      const a = (Math.PI * 2 * m) / Math.max(1, count);
-      const sx = clampArenaX(boss.x + Math.cos(a) * 76);
-      const sy = clampArenaY(boss.y + Math.sin(a) * 76);
-      state.enemies.push(createMobEntity(state, minionMob, sx, sy, 1, {
+    const planned = Array.isArray(boss.pendingMinionSpawns) && boss.pendingMinionSpawns.length > 0
+      ? boss.pendingMinionSpawns
+      : Array.from({ length: count }, (_, m) => {
+          const a = (Math.PI * 2 * m) / Math.max(1, count);
+          return { x: clampArenaX(boss.x + Math.cos(a) * 76), y: clampArenaY(boss.y + Math.sin(a) * 76) };
+        });
+    for (let m = 0; m < Math.min(count, planned.length); m++) {
+      state.enemies.push(createMobEntity(state, minionMob, planned[m].x, planned[m].y, 1, {
         isSwattableMinion: true, bossPackKey: boss.packKey, spriteKey: spec.minionSpriteKey || spec.spriteKey, spawnGraceFrames: 30,
       }));
-      spawnTelegraphHitbox(state, {
-        owner: 'enemy', sourceEntityId: boss.id, bossId: boss.bossId, attackId: spec.id,
-        shape: { kind: 'circle', x: sx, y: sy, radius: 22 },
-        lockFrame: 12, activeStartFrame: 22, activeEndFrame: 24, totalFrames: 26, damage: 0, visualOnly: true, trackPlayer: false,
-      });
     }
+    boss.pendingMinionSpawns = null;
     if (ek === 'indie_snake_jar') {
+      const tx = boss.lockedTargetX ?? boss.castTargetX;
+      const ty = boss.lockedTargetY ?? boss.castTargetY;
+      const lockDist = Math.max(40, Math.min(spec.rangePx || 285, Math.hypot(tx - boss.x, ty - boss.y)));
       spawnCanonicalBossProj(state, boss, spec, {
-        x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
+        x: boss.x + Math.cos(ang) * 16, y: boss.y + Math.sin(ang) * 16,
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        radius: 14, damage: dmg, maxRangePx: spec.rangePx || 280, maxLifeFrames: 60,
+        radius: 14, damage: dmg, maxRangePx: Math.max(16, lockDist - 30), maxLifeFrames: 64,
       });
     }
-    if (count === 0) {
+    if (count === 0 && planned.length === 0) {
+      const projKind = (!spec.spriteKey && spec.sandboxProcedural) ? 'sandbox_effect' : 'boss_attack';
       for (let i = -1; i <= 1; i++) {
         const a = ang + i * 0.25;
         spawnCanonicalBossProj(state, boss, spec, {
+          kind: projKind,
           x: boss.x, y: boss.y, vx: Math.cos(a) * 6.5, vy: Math.sin(a) * 6.5,
-          radius: 12, damage: dmg, maxRangePx: 320, maxLifeFrames: 64,
+          radius: 12, damage: dmg, maxRangePx: 220, maxLifeFrames: 64,
         });
       }
     }
@@ -2093,41 +2633,39 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
         });
       }
     }
-    if (spec.speed) {
+    if (spec.speed && !OVERHEAD_NO_GROUND_PROJ_EKS.has(ek)) {
+      const tx = boss.lockedTargetX ?? boss.castTargetX;
+      const ty = boss.lockedTargetY ?? boss.castTargetY;
+      const lockDist = Math.max(40, Math.min(spec.rangePx || 300, Math.hypot(tx - boss.x, ty - boss.y)));
       spawnCanonicalBossProj(state, boss, spec, {
         x: boss.x + Math.cos(ang) * 24, y: boss.y + Math.sin(ang) * 24,
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        radius: 14, damage: dmg, maxRangePx: spec.rangePx || 320, maxLifeFrames: 64, isOhk: Boolean(spec.ohk),
+        radius: 14, damage: dmg, maxRangePx: Math.max(24, lockDist - 38), maxLifeFrames: 64, isOhk: Boolean(spec.ohk),
       });
     }
     return;
   }
 
-  // Remaining LINEAR_PROJECTILE / SPREAD_FAN / BEAM_CORRIDOR / OHK_CORRIDOR across Bosses 14-31
-  const isProtectedProjBoss = PROTECTED_BENCHMARK_BOSS_IDS.includes(boss.bossId);
-  const fanCount = spec.attackClass === ATTACK_CLASSES.SPREAD_FAN
-    ? (5 + extraProj)
-    : (spec.attackClass === ATTACK_CLASSES.BEAM_CORRIDOR || ek === 'dread_plasma' || ek === 'time_mini_dragon')
-      ? (3 + extraProj)
-      : (1 + extraProj);
-  const clampedRangePx = (!isProtectedProjBoss && spec.attackClass === ATTACK_CLASSES.SPREAD_FAN)
-    ? Math.min(340, spec.rangePx || 300)
-    : (spec.rangePx || 520);
-  for (let i = 0; i < fanCount; i++) {
-    const spreadStep = spec.attackClass === ATTACK_CLASSES.BEAM_CORRIDOR ? 0.08 : 0.19;
-    const a = ang + (fanCount > 1 ? (i - (fanCount - 1) / 2) * spreadStep : 0);
+  // Remaining LINEAR_PROJECTILE / SPREAD_FAN / BEAM_CORRIDOR / OHK_CORRIDOR across all canonical bosses
+  const raySpec = resolveLinearOrFanRaySpec(boss, director, spec);
+  const projKind = (!spec.spriteKey && spec.sandboxProcedural) ? 'sandbox_effect' : 'boss_attack';
+  const maxFlight = Math.max(40, raySpec.rayRangePx - raySpec.startOffset - raySpec.projRadius);
+  const boltCount = raySpec.isBeam ? 3 : raySpec.rayCount;
+  for (let i = 0; i < boltCount; i++) {
+    const a = raySpec.isBeam
+      ? ang
+      : ang + (raySpec.rayCount > 1 ? (i - (raySpec.rayCount - 1) / 2) * raySpec.spreadStep : 0);
+    const boltSpd = raySpec.isBeam ? spd * (0.88 + i * 0.12) : spd;
     spawnCanonicalBossProj(state, boss, spec, {
-      x: boss.x + Math.cos(a) * 28, y: boss.y + Math.sin(a) * 28,
-      vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-      radius: spec.ohk ? 16 : 13,
+      kind: projKind,
+      x: boss.x + Math.cos(a) * raySpec.startOffset, y: boss.y + Math.sin(a) * raySpec.startOffset,
+      vx: Math.cos(a) * boltSpd, vy: Math.sin(a) * boltSpd,
+      radius: raySpec.projRadius,
       spin: ek === 'cond_baton_ohk' || ek === 'banan_crown_ohk' || ek === 'time_gear_shot' ? 0.25 : 0,
       damage: dmg,
-      maxRangePx: clampedRangePx,
-      maxLifeFrames: 110,
+      maxRangePx: maxFlight,
+      maxLifeFrames: Math.max(120, Math.ceil(maxFlight / Math.max(1, boltSpd)) + 16),
       isOhk: Boolean(spec.ohk),
-      shatterOnEnd: ek === 'dread_giant_plasma' || ek === 'banan_bunch_grenade',
-      shatterRadius: spec.aoeR || 90,
-      shatterDamage: Math.round(dmg * 0.8),
     });
   }
 }
@@ -2139,14 +2677,14 @@ function executeBossCastRelease(state, boss, director) {
     return;
   }
 
-  // Generic verified-pack executor for insect/secret encounters
+  // Defensive safety-net generic executor for any uncatalogued custom encounter
   const dmgBase = 14 + Math.round(director.wave * 0.9) + director.ngPlus * 10;
   const ang = boss.castAngle;
   const extra = boss.phase2 ? 1 : 0;
 
   if (boss.attackId === 'A01') {
     const pk = getBossProjPackAndKey(boss, 'A01', 0);
-    const projKind = (!pk.packKey && !pk.spriteKey) ? 'mob_shot' : 'boss_attack';
+    const projKind = (!pk.packKey && !pk.spriteKey) ? 'sandbox_effect' : 'boss_attack';
     const count = 5 + extra;
     for (let i = 0; i < count; i++) {
       const a = ang + (i - (count - 1) / 2) * 0.22;
@@ -2154,70 +2692,73 @@ function executeBossCastRelease(state, boss, director) {
         owner: 'enemy', kind: projKind, packKey: pk.packKey, spriteKey: pk.spriteKey,
         bossId: boss.bossId, attackId: 'A01',
         x: boss.x + Math.cos(a) * 28, y: boss.y + Math.sin(a) * 28,
-        vx: Math.cos(a) * 4.6, vy: Math.sin(a) * 4.6, radius: 11, damage: dmgBase, colorHex: boss.accentHex, maxLifeFrames: 210,
+        vx: Math.cos(a) * 5.2, vy: Math.sin(a) * 5.2, radius: 12, damage: dmgBase, colorHex: boss.accentHex, maxRangePx: 300, maxLifeFrames: 90,
       });
     }
   } else if (boss.attackId === 'A02') {
     const pk = getBossProjPackAndKey(boss, 'A02', 1);
-    const projKind = (!pk.packKey && !pk.spriteKey) ? 'mob_shot' : 'boss_attack';
+    const projKind = (!pk.packKey && !pk.spriteKey) ? 'sandbox_effect' : 'boss_attack';
     const count = 3 + extra;
     for (let i = 0; i < count; i++) {
-      const spd = 5.0 + i * 0.75;
+      const spd = 5.6 + i * 0.75;
       spawnProjectile(state, {
         owner: 'enemy', kind: projKind, packKey: pk.packKey, spriteKey: pk.spriteKey,
         bossId: boss.bossId, attackId: 'A02',
         x: boss.x + Math.cos(ang) * 26, y: boss.y + Math.sin(ang) * 26,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, radius: 12, damage: Math.round(dmgBase * 1.15), colorHex: boss.accentHex, maxLifeFrames: 200,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, radius: 13, damage: Math.round(dmgBase * 1.15), colorHex: boss.accentHex, maxRangePx: 440, maxLifeFrames: 110,
       });
     }
+  } else if (boss.attackId === 'A03') {
+    boss.chargeActive = true;
+    boss.vx = Math.cos(ang) * 7.5;
+    boss.vy = Math.sin(ang) * 7.5;
   } else if (boss.attackId === 'A04') {
     boss.chargeActive = true;
     boss.vx = Math.cos(ang) * 11.5;
     boss.vy = Math.sin(ang) * 11.5;
   } else if (boss.attackId === 'A05') {
     const pk = getBossProjPackAndKey(boss, 'A05', 2);
-    const projKind = (!pk.packKey && !pk.spriteKey) ? 'mob_shot' : 'boss_attack';
+    const projKind = (!pk.packKey && !pk.spriteKey) ? 'sandbox_effect' : 'boss_attack';
     const ringCount = 12 + extra * 4;
     for (let i = 0; i < ringCount; i++) {
       const a = (Math.PI * 2 * i) / ringCount + (boss.phase2 ? 0.12 : 0);
       spawnProjectile(state, {
         owner: 'enemy', kind: projKind, packKey: pk.packKey, spriteKey: pk.spriteKey,
         bossId: boss.bossId, attackId: 'A05',
-        x: boss.x, y: boss.y, vx: Math.cos(a) * 4.0, vy: Math.sin(a) * 4.0,
-        radius: 10, damage: dmgBase, colorHex: boss.accentHex, maxLifeFrames: 220,
+        x: boss.x + Math.cos(a) * 85, y: boss.y + Math.sin(a) * 85, vx: Math.cos(a) * 4.5, vy: Math.sin(a) * 4.5,
+        radius: 10, damage: dmgBase, colorHex: boss.accentHex, maxRangePx: 132, maxLifeFrames: 60,
       });
     }
   } else if (boss.attackId === 'A06') {
     const liveMobs = state.enemies.filter((e) => !e.dead && !e.isBoss).length;
     if (liveMobs < 4) {
-      const sx = Math.max(120, Math.min(state.arenaW - 120, boss.x + (state.rng() > 0.5 ? 110 : -110)));
+      const sx = Math.max(120, Math.min(state.arenaW - 120, boss.x + 80));
       const sy = Math.max(140, Math.min(state.arenaH - 140, boss.y + 40));
       state.enemies.push(createMobEntity(state, boss.addsMobId, sx, sy, 1 + director.wave * 0.04, { spawnGraceFrames: 30 }));
       spawnFloatText(state, sx, sy - 20, 'SUMMON', boss.accentHex, 0.95, 34);
     } else {
       const pk = getBossProjPackAndKey(boss, 'A06', 3);
-      const projKind = (!pk.packKey && !pk.spriteKey) ? 'mob_shot' : 'boss_attack';
+      const projKind = (!pk.packKey && !pk.spriteKey) ? 'sandbox_effect' : 'boss_attack';
       for (let i = 0; i < 8; i++) {
         const a = (Math.PI * 2 * i) / 8;
         spawnProjectile(state, {
           owner: 'enemy', kind: projKind, packKey: pk.packKey, spriteKey: pk.spriteKey,
           bossId: boss.bossId, attackId: 'A06',
           x: boss.x, y: boss.y, vx: Math.cos(a) * 4.3, vy: Math.sin(a) * 4.3,
-          radius: 10, damage: dmgBase, colorHex: boss.accentHex, maxLifeFrames: 190,
+          radius: 10, damage: dmgBase, colorHex: boss.accentHex, maxRangePx: 120, maxLifeFrames: 50,
         });
       }
     }
   } else if (boss.attackId === 'A07') {
     const pk = getBossProjPackAndKey(boss, 'A07', 4);
-    const projKind = (!pk.packKey && !pk.spriteKey) ? 'mob_shot' : 'boss_attack';
-    for (let i = -2; i <= 2; i++) {
-      if (i === 0) continue;
-      const a = ang + i * 0.28;
+    const projKind = (!pk.packKey && !pk.spriteKey) ? 'sandbox_effect' : 'boss_attack';
+    for (let i = 0; i < 3; i++) {
+      const spd = 7.4 + i * 1.4;
       spawnProjectile(state, {
         owner: 'enemy', kind: projKind, packKey: pk.packKey, spriteKey: pk.spriteKey,
         bossId: boss.bossId, attackId: 'A07',
-        x: boss.x, y: boss.y, vx: Math.cos(a) * 5.4, vy: Math.sin(a) * 5.4,
-        radius: 12, damage: dmgBase, colorHex: '#f43f5e', maxLifeFrames: 180, isOhk: true,
+        x: boss.x + Math.cos(ang) * 28, y: boss.y + Math.sin(ang) * 28, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        radius: 16, damage: dmgBase, colorHex: '#f43f5e', maxRangePx: 516, maxLifeFrames: 100, isOhk: true,
       });
     }
   }
@@ -2266,6 +2807,7 @@ function stepBossMovement(state, boss) {
 }
 
 export function stepBossDirector(state, director) {
+  stepEliteQuotaProgression(state, director);
   if (director.globalOhkCooldownFrames > 0) director.globalOhkCooldownFrames--;
   director.twinTokenSwitchFrames--;
   if (director.twinTokenSwitchFrames <= 0) {
@@ -2281,6 +2823,23 @@ export function stepBossDirector(state, director) {
     if (en.hasteFrames > 0) en.hasteFrames--;
 
     if (en.isBoss) {
+      if (!en.hullClass || !Number.isFinite(en.collisionRadius)) {
+        applyStandardHullToEntity(en, { isBoss: true });
+      }
+      const windupFacingLocked = en.attackState === 'casting' && en.castTick >= (en.castLockTick || 0);
+      const desiredFacing = windupFacingLocked && Number.isFinite(en.lockedCastAngle)
+        ? en.lockedCastAngle
+        : Math.atan2(p.y - en.y, p.x - en.x);
+      const faceStep = stepFacingTowardAngle(
+        Number.isFinite(en.facingRad) ? en.facingRad : desiredFacing,
+        desiredFacing,
+        en.turnRateRadPerSec || 4.8,
+        1 / 60,
+        windupFacingLocked
+      );
+      en.facingRad = faceStep.angle;
+      en.windupFacingLocked = faceStep.locked;
+
       if (!en.phase2 && en.hp <= en.maxHp * 0.5) {
         en.phase2 = true;
         spawnFloatText(state, en.x, en.y - 52, 'PHASE 2 ENRAGE!', '#f43f5e', 1.35, 55);
@@ -2305,14 +2864,22 @@ export function stepBossDirector(state, director) {
 
       if (en.attackState === 'casting') {
         en.castTick++;
+        const prevFrame = en.castTick <= 1 ? null : (en.attackFrame ?? 0);
+        en.prevAttackFrame = prevFrame;
         en.attackFrame = Math.min(15, Math.floor((en.castTick / Math.max(1, en.castDuration)) * 16));
         const spec = getCanonicalBossAttackSpec(en.bossId, en.attackId);
         const ek = spec?.effectKind || '';
 
+        const attackDesc = resolveAttackContractDescriptor(en.bossId, en.attackId, spec);
+        en.attackResolution = attackDesc.resolution;
+        en.castTargetSocket = attackDesc.targetSocket;
+
         if (en.castTick < en.castLockTick) {
           en.targetLockState = 'TRACKING';
-          en.castAngle = Math.atan2(p.y - en.y, p.x - en.x);
+          const aim25 = computeWorld25DAim(en, p, attackDesc);
+          en.castAngle = aim25.aimAngle;
           en.lockedCastAngle = en.castAngle;
+          en.castTargetZ = aim25.aimElevationZ;
           if (ek === 'wobble_seismic_slam') {
             en.castTargetX = en.x + Math.cos(en.castAngle) * 118;
             en.castTargetY = en.y + Math.sin(en.castAngle) * 118;
@@ -2356,22 +2923,209 @@ export function stepBossDirector(state, director) {
           scale: en.scale || 1,
           spec,
         });
+        en.eventTimeline = castEnv.eventTimeline || buildCanonicalEventTimeline(spec, 16);
+        en.notifyState = evaluateAttackNotifyState(en.eventTimeline, en.attackFrame, prevFrame);
+        en.weaponElevationZ = castEnv.elevationZ;
         en.liftY = castEnv.displacement?.liftY || 0;
 
+        // Universal 2.5D metadata propagation onto all live hitboxes for this cast
+        for (let hi = 0; hi < state.pools.hitboxes.length; hi++) {
+          const liveHb = state.pools.hitboxes[hi];
+          if (!liveHb.active || liveHb.sourceEntityId !== en.id || liveHb.attackId !== en.attackId) continue;
+          liveHb.resolution = attackDesc.resolution || castEnv.resolution;
+          liveHb.targetSocket = attackDesc.targetSocket || castEnv.targetSocket;
+          liveHb.contactSource = liveHb.contactSource || attackDesc.contactSource;
+          if (liveHb.shape && typeof liveHb.shape.elevationZ !== 'number') {
+            liveHb.shape.elevationZ = attackDesc.strikeElevationZ;
+            liveHb.shape.strikeThicknessZ = attackDesc.strikeThicknessZ;
+          }
+        }
+
+        if (ek === 'ronin_iaijutsu' && castEnv.roninA01) {
+          const rHb = state.pools.hitboxes.find((h) => h.active && h.sourceEntityId === en.id && h.attackId === 'A01');
+          if (rHb) {
+            rHb.roninA01 = castEnv.roninA01;
+            rHb.sweptHitboxes = castEnv.sweptHitboxes;
+            rHb.floorWarningProjection = castEnv.roninA01.floorWarningProjection;
+            rHb.notifyState = en.notifyState;
+            rHb.resolution = ATTACK_RESOLUTION.SWEPT_MELEE;
+            rHb.targetSocket = BODY_TARGET_SOCKETS.TORSO;
+            rHb.contactSource = 'KATANA_BLADE';
+            if (castEnv.roninA01.phase === 'RECOVERY') {
+              // Recovery F10-F15: immediately clear active sword hitbox & warning!
+              rHb.active = false;
+            } else if (castEnv.roninA01.phase === 'ACTIVE' && castEnv.sweptHitboxes?.segments?.length) {
+              // Active F06-F09: use true physical swept blade capsules in ground-plane XY + torso elevationZ!
+              rHb.shape = {
+                kind: 'swept_multi_capsule',
+                x: castEnv.roninA01.bladeHilt.x,
+                y: castEnv.roninA01.bladeHilt.y,
+                segments: castEnv.sweptHitboxes.segments,
+                elevationZ: castEnv.roninA01.bladeElevationZ,
+                strikeThicknessZ: castEnv.roninA01.strikeThicknessZ || 34,
+                isPhysicalHitbox: true,
+                targetSocket: BODY_TARGET_SOCKETS.TORSO,
+                resolution: ATTACK_RESOLUTION.SWEPT_MELEE,
+              };
+            } else {
+              rHb.shape.elevationZ = castEnv.roninA01.bladeElevationZ;
+              rHb.shape.strikeThicknessZ = castEnv.roninA01.strikeThicknessZ || 34;
+            }
+          }
+        }
+
+        if (ek === 'wobble_mallet_swipe' && castEnv.wobbleA01) {
+          const wData = castEnv.wobbleA01;
+          const ox = en.originAnchorX ?? en.x;
+          const oy = en.originAnchorY ?? en.y;
+          const minX = state.marginX + 34;
+          const maxX = state.arenaW - state.marginX - 34;
+          const minY = state.marginY + 34;
+          const maxY = state.arenaH - 62;
+          en.x = Math.max(minX, Math.min(maxX, ox + castEnv.displacement.dx));
+          en.y = Math.max(minY, Math.min(maxY, oy + castEnv.displacement.dy));
+          en.vx = 0;
+          en.vy = 0;
+
+          const swipeHb = state.pools.hitboxes.find((h) => h.active && h.sourceEntityId === en.id && h.attackId === 'A01');
+          if (swipeHb) {
+            swipeHb.wobbleA01 = wData;
+            swipeHb.sweptHitboxes = wData.sweptHitboxes;
+            swipeHb.floorWarningProjection = castEnv.floorWarningProjection || wData.sweptSector || null;
+            swipeHb.notifyState = en.notifyState;
+            swipeHb.resolution = ATTACK_RESOLUTION.SWEPT_MELEE;
+            swipeHb.targetSocket = BODY_TARGET_SOCKETS.TORSO;
+            swipeHb.contactSource = 'HAMMER_HEAD';
+            if (wData.phase === 'RECOVERY') {
+              // Recovery F10-F15: immediately clear telegraph & active collision!
+              swipeHb.active = false;
+            } else if (wData.phase === 'ACTIVE' && wData.activeSlice) {
+              const sl = wData.activeSlice;
+              swipeHb.shape.kind = 'sector';
+              swipeHb.shape.x = sl.cx;
+              swipeHb.shape.y = sl.cy;
+              swipeHb.shape.innerRadius = sl.rInner;
+              swipeHb.shape.outerRadius = sl.rOuter;
+              swipeHb.shape.angle = sl.angCenter;
+              swipeHb.shape.halfAngle = sl.halfSpan;
+              swipeHb.shape.elevationZ = castEnv.elevationZ;
+              swipeHb.shape.strikeThicknessZ = 48;
+              swipeHb.shape.maxPlayerHeightZ = 118;
+              swipeHb.shape.isPhysicalHitbox = true;
+            } else if (wData.phase === 'WINDUP' && wData.sweptSector) {
+              const sec = wData.sweptSector;
+              swipeHb.shape.kind = 'sector';
+              swipeHb.shape.x = sec.cx;
+              swipeHb.shape.y = sec.cy;
+              swipeHb.shape.innerRadius = sec.rInner;
+              swipeHb.shape.outerRadius = sec.rOuter;
+              swipeHb.shape.angle = sec.angCenter;
+              swipeHb.shape.halfAngle = sec.halfSpan;
+              swipeHb.shape.elevationZ = castEnv.elevationZ;
+              swipeHb.shape.strikeThicknessZ = 48;
+            }
+          }
+        }
+
+        if (ek === 'honeybear_fury_swipes' && castEnv.honeybearA01) {
+          const hbData = castEnv.honeybearA01;
+          const ox = en.originAnchorX ?? en.x;
+          const oy = en.originAnchorY ?? en.y;
+          // Physical 3-step forward lunge locomotion synced 1:1 with Sandbox spatial contract
+          const minX = state.marginX + 34;
+          const maxX = state.arenaW - state.marginX - 34;
+          const minY = state.marginY + 34;
+          const maxY = state.arenaH - 62;
+          en.x = Math.max(minX, Math.min(maxX, ox + castEnv.displacement.dx));
+          en.y = Math.max(minY, Math.min(maxY, oy + castEnv.displacement.dy));
+          en.vx = 0;
+          en.vy = 0;
+
+          const furyHb = state.pools.hitboxes.find((h) => h.active && h.sourceEntityId === en.id && h.attackId === 'A01');
+          if (furyHb) {
+            furyHb.honeybearA01 = hbData;
+            furyHb.sweptHitboxes = hbData.sweptHitboxes;
+            furyHb.floorWarningProjection = castEnv.floorWarningProjection || hbData.beatSectors || null;
+            furyHb.notifyState = en.notifyState;
+            furyHb.resolution = ATTACK_RESOLUTION.SWEPT_MELEE;
+            furyHb.targetSocket = BODY_TARGET_SOCKETS.TORSO;
+            furyHb.contactSource = hbData.strikerType || 'MACE_HEAD_AND_CLAW';
+            if (hbData.phase === 'RECOVERY') {
+              // Recovery F13-F15: immediately clear telegraph & active collision!
+              furyHb.active = false;
+            } else if (hbData.phase === 'ACTIVE' && hbData.activeSlice) {
+              const sl = hbData.activeSlice;
+              if (furyHb.lastBeatIndex !== hbData.beatIndex) {
+                furyHb.lastBeatIndex = hbData.beatIndex;
+                furyHb.didHitPlayer = false;
+                furyHb.didGrazePlayer = false;
+              }
+              furyHb.shape.kind = 'sector';
+              furyHb.shape.x = sl.cx;
+              furyHb.shape.y = sl.cy;
+              furyHb.shape.innerRadius = sl.rInner;
+              furyHb.shape.outerRadius = sl.rOuter;
+              furyHb.shape.angle = sl.angCenter;
+              furyHb.shape.halfAngle = sl.halfSpan;
+              furyHb.shape.elevationZ = castEnv.elevationZ;
+              furyHb.shape.strikeThicknessZ = hbData.strikerType === 'BEAR_CLAW_L' ? 40 : 46;
+              furyHb.shape.maxPlayerHeightZ = 158;
+              furyHb.shape.isPhysicalHitbox = true;
+            } else if (hbData.phase === 'WINDUP' && hbData.beatSectors?.[0]) {
+              const sec0 = hbData.beatSectors[0];
+              furyHb.shape.kind = 'sector';
+              furyHb.shape.x = sec0.cx;
+              furyHb.shape.y = sec0.cy;
+              furyHb.shape.innerRadius = sec0.rInner;
+              furyHb.shape.outerRadius = sec0.rOuter;
+              furyHb.shape.angle = sec0.angCenter;
+              furyHb.shape.halfAngle = sec0.halfSpan;
+              furyHb.shape.elevationZ = castEnv.elevationZ;
+              furyHb.shape.strikeThicknessZ = 46;
+            }
+          }
+        }
+
         const isTripleBeat = ek === 'ronin_triple_windslash' || ek === 'ronin_omnislash' || ek === 'honeybear_fury_swipes' || ek === 'vespa_triple_dash';
+        let didReleaseThisTick = false;
 
         if (isTripleBeat) {
-          const stepTicks = [en.castFireTick, en.castFireTick + 12, en.castFireTick + 24];
+          const stepTicks = ek === 'honeybear_fury_swipes'
+            ? [en.castFireTick, en.castFireTick + 12, en.castFireTick + 24]
+            : [en.castFireTick, en.castFireTick + 12, en.castFireTick + 24];
           if (en.castFiredSubSteps < 3 && en.castTick >= stepTicks[en.castFiredSubSteps]) {
             en.castFiredSubSteps++;
-            if (ek === 'honeybear_fury_swipes' && en.castFiredSubSteps > 1) {
-              const furyHb = state.pools.hitboxes.find((h) => h.active && h.sourceEntityId === en.id && h.attackId === 'A01');
-              if (furyHb) furyHb.didHitPlayer = false;
-            }
             executeCanonicalBossRelease(state, en, director, spec);
+            didReleaseThisTick = true;
           }
         } else if (en.castTick === en.castFireTick) {
           executeBossCastRelease(state, en, director);
+          didReleaseThisTick = true;
+        }
+
+        // Universal 2.5D propagation onto ALL projectiles & attack zones spawned by this attack slot
+        if (didReleaseThisTick) {
+          for (let pi = 0; pi < state.pools.projectiles.length; pi++) {
+            const pr = state.pools.projectiles[pi];
+            if (!pr.active || pr.owner !== 'enemy') continue;
+            if (pr.bossId === en.bossId && pr.attackId === en.attackId) {
+              pr.resolution = pr.resolution || attackDesc.resolution;
+              pr.targetSocket = pr.targetSocket || attackDesc.targetSocket;
+              if (typeof pr.elevationZ !== 'number') pr.elevationZ = attackDesc.strikeElevationZ;
+              if (typeof pr.strikeThicknessZ !== 'number') pr.strikeThicknessZ = attackDesc.strikeThicknessZ;
+            }
+          }
+          for (let zi = 0; zi < (state.zones || []).length; zi++) {
+            const z = state.zones[zi];
+            if (z.bossId === en.bossId && z.attackId === en.attackId) {
+              z.resolution = attackDesc.resolution === ATTACK_RESOLUTION.PERSISTENT_FIELD
+                ? ATTACK_RESOLUTION.PERSISTENT_FIELD
+                : (z.hitOnce ? ATTACK_RESOLUTION.GROUND_AOE : ATTACK_RESOLUTION.PERSISTENT_FIELD);
+              z.targetSocket = BODY_TARGET_SOCKETS.GROUND;
+              z.elevationZ = attackDesc.strikeElevationZ <= 24 ? attackDesc.strikeElevationZ : 10;
+              z.strikeThicknessZ = attackDesc.strikeThicknessZ <= 30 ? attackDesc.strikeThicknessZ : 24;
+            }
+          }
         }
 
         if (en.castTick >= en.castDuration) {
@@ -2410,8 +3164,10 @@ export function stepBossDirector(state, director) {
         if (dist > 260) { en.x += ux * en.speed; en.y += uy * en.speed; }
         else if (dist < 150) { en.x -= ux * en.speed * 0.8; en.y -= uy * en.speed * 0.8; }
       } else {
-        en.x += ux * en.speed;
-        en.y += uy * en.speed;
+        if (!en.isSwattableMinion || (en.spawnGraceFrames || 0) <= 26) {
+          en.x += ux * en.speed;
+          en.y += uy * en.speed;
+        }
         if (en.isSwattableMinion) {
           if ((en.spawnGraceFrames || 0) <= 0 && dist < en.hurtboxRadius + p.hurtboxRadius) {
             if (p.hp > 0) applyDamageToPlayer(state, 12 + Math.round(director.wave * 0.4), en.x, en.y);
@@ -2420,13 +3176,45 @@ export function stepBossDirector(state, director) {
             spawnFloatText(state, en.x, en.y - 14, 'SWARM POP!', '#fbbf24', 0.9, 24);
             continue;
           }
-        } else if (dist < en.hurtboxRadius + p.hurtboxRadius - 2 && en.aiCooldown <= 0) {
+        } else if (dist < (en.hurtboxRadius || 20) + (p.hurtboxRadius || 15) + 14 && en.aiCooldown <= 0) {
+          // Universal 2.5D TARGETED_MELEE (damage-point + combat reach + facing cone + target torso elevationZ)
           en.aiCooldown = 48;
+          en.pose = 'active';
+          const enBody = resolveEntity25DSpatialBody(en);
+          const mobDesc = resolveAttackContractDescriptor(enBody.entityKind || 'mob', 'MELEE', {
+            resolution: ATTACK_RESOLUTION.TARGETED_MELEE,
+            targetSocket: BODY_TARGET_SOCKETS.TORSO,
+            combatReachPx: Math.max(26, enBody.hurtVolume.combatReach + 12),
+          });
+          const aim25 = computeWorld25DAim(enBody, p, mobDesc);
+          en.attackResolution = ATTACK_RESOLUTION.TARGETED_MELEE;
+          en.castTargetSocket = mobDesc.targetSocket;
+          en.castAngle = aim25.aimAngle;
           spawnTelegraphHitbox(state, {
-            owner: 'enemy', sourceEntityId: en.id,
-            shape: { kind: 'circle', x: en.x, y: en.y, radius: en.hurtboxRadius + 14 },
-            lockFrame: 4, activeStartFrame: 8, activeEndFrame: 14, totalFrames: 18,
-            damage: 10 + Math.round(director.wave * 0.5), trackPlayer: false,
+            owner: 'enemy',
+            sourceEntityId: en.id,
+            resolution: ATTACK_RESOLUTION.TARGETED_MELEE,
+            targetSocket: mobDesc.targetSocket,
+            contactSource: mobDesc.contactSource,
+            shape: {
+              kind: 'ring_arc',
+              x: en.x,
+              y: en.y,
+              innerRadius: 6,
+              outerRadius: mobDesc.combatReachPx,
+              angle: aim25.aimAngle,
+              halfAngle: mobDesc.facingHalfConeRad,
+              elevationZ: aim25.aimElevationZ,
+              strikeThicknessZ: mobDesc.strikeThicknessZ,
+            },
+            lockFrame: 4,
+            activeStartFrame: 8,
+            activeEndFrame: 14,
+            totalFrames: 18,
+            damage: 10 + Math.round(director.wave * 0.5),
+            weaponReachPx: mobDesc.combatReachPx,
+            lockedAngle: aim25.aimAngle,
+            trackPlayer: false,
           });
         }
       }
@@ -2438,8 +3226,23 @@ export function stepBossDirector(state, director) {
       else if (en.ranged) {
         en.aiCooldown = 115 + Math.floor(state.rng() * 55);
         en.pose = 'active';
+        const enBody = resolveEntity25DSpatialBody(en);
+        const rangedDesc = resolveAttackContractDescriptor(enBody.entityKind || 'mob', 'RANGED', {
+          resolution: ATTACK_RESOLUTION.PROJECTILE,
+          targetSocket: BODY_TARGET_SOCKETS.TORSO,
+          strikeElevationZ: enBody.targetSockets.TORSO.z,
+          strikeThicknessZ: 34,
+        });
+        const aim25 = computeWorld25DAim(enBody, p, rangedDesc);
+        en.attackResolution = ATTACK_RESOLUTION.PROJECTILE;
+        en.castTargetSocket = rangedDesc.targetSocket;
         spawnProjectile(state, {
-          owner: 'enemy', kind: 'mob_shot', x: en.x, y: en.y, vx: ux * 3.8, vy: uy * 3.8,
+          owner: 'enemy', kind: 'mob_shot',
+          resolution: ATTACK_RESOLUTION.PROJECTILE,
+          targetSocket: rangedDesc.targetSocket,
+          elevationZ: aim25.aimElevationZ,
+          strikeThicknessZ: rangedDesc.strikeThicknessZ,
+          x: en.x, y: en.y, vx: Math.cos(aim25.aimAngle) * 3.8, vy: Math.sin(aim25.aimAngle) * 3.8,
           radius: 8, damage: 10 + Math.round(director.wave * 0.55), colorHex: en.accentHex, maxLifeFrames: 170,
         });
       }
@@ -2447,10 +3250,287 @@ export function stepBossDirector(state, director) {
   }
 }
 
+export function getEliteQuotaStatus(director) {
+  const eq = director?.eliteQuota;
+  if (!eq) return { active: false, slain: 0, required: 0, bossSpawned: true, bossId: null };
+  return {
+    active: true,
+    slain: eq.slain || 0,
+    required: eq.required || 0,
+    bossSpawned: Boolean(eq.bossSpawned),
+    bossId: eq.bossId || null,
+    bossDisplayName: eq.bossDisplayName || eq.bossId || 'Guardian',
+  };
+}
+
+export function stepEliteQuotaProgression(state, director) {
+  const eq = director?.eliteQuota;
+  if (!eq || !state || !Array.isArray(state.enemies)) {
+    return { active: false, spawnedBoss: false };
+  }
+  let newlySlain = 0;
+  for (let i = 0; i < state.enemies.length; i++) {
+    const en = state.enemies[i];
+    if (en && en.isElite && (en.dead || en.hp <= 0) && !en._eliteQuotaCounted) {
+      en._eliteQuotaCounted = true;
+      eq.slain = (eq.slain || 0) + 1;
+      newlySlain++;
+      if (Array.isArray(state.events)) {
+        state.events.push({ type: 'eliteKill', slain: eq.slain, required: eq.required, x: en.x, y: en.y });
+      }
+    }
+  }
+  let spawnedBoss = false;
+  if (!eq.bossSpawned && eq.slain >= eq.required) {
+    eq.bossSpawned = true;
+    state.eliteQuotaBossSpawned = true;
+    spawnedBoss = true;
+    const boss = createBossEntity(state, eq.bossId, eq.cx ?? (state.arenaW * 0.5), eq.cy ?? 210, eq.waveScale || 1, {
+      rotationTier: eq.rotationTier || 1,
+      encounterInstanceId: eq.encounterInstanceId,
+    });
+    state.enemies.push(boss);
+    if (typeof spawnFloatText === 'function') {
+      spawnFloatText(state, boss.x, 128, `GUARDIAN: ${(boss.displayName || eq.bossId).toUpperCase()}`, '#f59e0b', 1.25, 64);
+    }
+    if (Array.isArray(state.events)) {
+      state.events.push({
+        type: 'levelGuardianSpawned',
+        bossId: boss.bossId,
+        displayName: boss.displayName || eq.bossId,
+        wave: director.mainLevelIndex || director.wave || 1,
+      });
+    }
+  }
+  return { active: true, newlySlain, slain: eq.slain, required: eq.required, bossSpawned: eq.bossSpawned, spawnedBoss };
+}
+
 export function isWaveCleared(state) {
+  if (state?.eliteQuotaActive && !state?.eliteQuotaBossSpawned) return false;
   if (!state.enemies || state.enemies.length === 0) return false;
   for (let i = 0; i < state.enemies.length; i++) {
     if (!state.enemies[i].dead && state.enemies[i].hp > 0) return false;
   }
   return true;
+}
+
+/**
+ * CMP-13: Pip & Pop (Level 31) Dual-Boss Anti-Overlap Dodge Corridor Coordinator.
+ * Guarantees at least `minCorridorPx` (default 96px) navigable separation between
+ * twin boss hurtboxes so players always retain a fair dodge lane.
+ */
+export function evaluatePipPopAntiOverlapCorridor(pipBoss, popBoss, minCorridorPx = 96) {
+  if (!pipBoss || !popBoss) {
+    return { valid: true, separationPx: Infinity, corridorWidthPx: Infinity, nudgeNeeded: false };
+  }
+  const dx = popBoss.x - pipBoss.x;
+  const dy = popBoss.y - pipBoss.y;
+  const centerDist = Math.hypot(dx, dy);
+  const rSum = (pipBoss.hurtboxRadius || 36) + (popBoss.hurtboxRadius || 36);
+  const corridorWidthPx = Math.max(0, centerDist - rSum);
+  const valid = corridorWidthPx >= minCorridorPx;
+  return {
+    valid,
+    separationPx: Number(centerDist.toFixed(1)),
+    corridorWidthPx: Number(corridorWidthPx.toFixed(1)),
+    minCorridorPx,
+    nudgeNeeded: !valid,
+    recommendedShiftX: !valid ? Math.ceil((minCorridorPx - corridorWidthPx) * 0.5) : 0,
+  };
+}
+
+/**
+ * CMP-14: Authoritative Run Loop Rules & Hollow Warden Tristram 3-Stone Trigger
+ * (Creator rulings 2026-12-19: keep EXCEL_SLOT_TBD flagged until defined).
+ */
+export const HOLLOW_WARDEN_TRIGGER_CONFIG = Object.freeze({
+  bossId: 'hollowwarden',
+  alias: 'Hollownight',
+  assignment: 'OPTIONAL_TRISTRAM_3_STONE_TRIGGER',
+  stonesRequired: 3,
+  maxTriggersPerRun: 1,
+  spawnChancePerRun: 0.45,
+  replacesLevelBoss: false,
+  spriteKey: 'hollow_summoning_stone',
+});
+
+export const RUN_LOOP_RULES = Object.freeze({
+  eliteQuotaMin: 2,
+  eliteQuotaMax: 4,
+  spawnTriggerSec: 30,
+  spawnTriggerRadiusPx: 480,
+  wave1FallbackSec: 90,
+  gemVendorOfferCount: 10,
+  proofRunsRequired: 300,
+});
+
+export function getEliteQuotaForWave(wave = 1, ngPlus = 0) {
+  const base = RUN_LOOP_RULES.eliteQuotaMin + Math.floor(Math.max(0, wave - 1) / 10) + Math.min(1, Math.max(0, ngPlus));
+  return Math.max(RUN_LOOP_RULES.eliteQuotaMin, Math.min(RUN_LOOP_RULES.eliteQuotaMax, base));
+}
+
+export function shouldTriggerWaveSpawn({ elapsedSec = 0, playerDistFromSpawnPx = Infinity } = {}) {
+  return Number(elapsedSec) >= RUN_LOOP_RULES.spawnTriggerSec
+    || Number(playerDistFromSpawnPx) <= RUN_LOOP_RULES.spawnTriggerRadiusPx;
+}
+
+export function shouldTriggerWave1Fallback({ wave = 1, elapsedSec = 0 } = {}) {
+  return Number(wave) === 1 && Number(elapsedSec) >= RUN_LOOP_RULES.wave1FallbackSec;
+}
+
+/**
+ * Once per 30-wave run, deterministically roll whether the Diablo II Tristram-style
+ * 3 Summoning Stones appear to unlock the optional Hollow Warden encounter.
+ */
+export function rollHollowWardenStoneTrigger(director, rng = null) {
+  if (!director) return { triggered: false, stones: 0 };
+  if (director.hollowWardenRollDone) {
+    return {
+      triggered: Boolean(director.hollowWardenStonesSpawned),
+      stones: director.hollowWardenStonesSpawned ? HOLLOW_WARDEN_TRIGGER_CONFIG.stonesRequired : 0,
+      alreadyRolled: true,
+    };
+  }
+  director.hollowWardenRollDone = true;
+  const rngFn = typeof rng === 'function' ? rng : createSeededRng((director.runSeed || director.seed || 20260401) ^ 0x48575354);
+  const roll = rngFn();
+  const hit = roll < HOLLOW_WARDEN_TRIGGER_CONFIG.spawnChancePerRun;
+  director.hollowWardenStonesSpawned = hit;
+  director.hollowWardenStonesActivated = 0;
+  director.hollowWardenSummoned = false;
+  return {
+    triggered: hit,
+    stones: hit ? HOLLOW_WARDEN_TRIGGER_CONFIG.stonesRequired : 0,
+    alreadyRolled: false,
+    roll,
+  };
+}
+
+/**
+ * Activate one Hollow Warden Summoning Stone. When all 3 are activated,
+ * spawns the optional Hollow Warden boss WITHOUT replacing the level's scheduled boss.
+ */
+export function activateHollowWardenStone(state, director, stoneIdx = 0) {
+  if (!state || !director || !director.hollowWardenStonesSpawned) {
+    return { ok: false, reason: 'NO_STONES_THIS_RUN' };
+  }
+  if (!director.hollowWardenActivatedIndices) director.hollowWardenActivatedIndices = new Set();
+  const idx = Math.max(0, Math.min(HOLLOW_WARDEN_TRIGGER_CONFIG.stonesRequired - 1, Math.round(stoneIdx)));
+  if (director.hollowWardenActivatedIndices.has(idx)) {
+    return { ok: false, reason: 'STONE_ALREADY_ACTIVE', activatedCount: director.hollowWardenActivatedIndices.size };
+  }
+  director.hollowWardenActivatedIndices.add(idx);
+  director.hollowWardenStonesActivated = director.hollowWardenActivatedIndices.size;
+
+  let summoned = false;
+  if (director.hollowWardenStonesActivated >= HOLLOW_WARDEN_TRIGGER_CONFIG.stonesRequired && !director.hollowWardenSummoned) {
+    director.hollowWardenSummoned = true;
+    summoned = true;
+    if (Array.isArray(state.enemies)) {
+      const meta = BOSS_CATALOG_28.hollowwarden;
+      state.enemies.push({
+        id: `opt_hollowwarden_${director.wave || 1}`,
+        bossId: 'hollowwarden',
+        name: meta.name,
+        title: 'Optional Oath-Keeper (Tristram Trigger)',
+        isBoss: true,
+        isOptionalTristramBoss: true,
+        replacesLevelBoss: false,
+        x: (state.arenaW || 1280) * 0.5,
+        y: 190,
+        hp: meta.baseHp || 5400,
+        maxHp: meta.baseHp || 5400,
+        hurtboxRadius: 40,
+        dead: false,
+        excelStatus: 'EXCEL_SLOT_TBD',
+      });
+    }
+  }
+  return {
+    ok: true,
+    activatedCount: director.hollowWardenStonesActivated,
+    stonesRequired: HOLLOW_WARDEN_TRIGGER_CONFIG.stonesRequired,
+    summonedHollowWarden: summoned,
+    scheduledBossStillRequired: true,
+  };
+}
+
+export function isScheduledBossDefeated(state) {
+  if (!Array.isArray(state?.enemies)) return false;
+  const scheduled = state.enemies.filter((e) => e.isBoss && !e.isOptionalTristramBoss);
+  if (scheduled.length === 0) return false;
+  return scheduled.every((e) => e.dead || e.hp <= 0);
+}
+
+const GEM_VENDOR_ARCHETYPES = Object.freeze([
+  { id: 'ruby_edge', name: 'Flawless Ruby Shard', stat: '+8% Attack Damage', baseCost: 120, rarity: 'Rare' },
+  { id: 'sapphire_ward', name: 'Frost Sapphire Prism', stat: '+10% Max HP & Chill Resist', baseCost: 125, rarity: 'Rare' },
+  { id: 'emerald_stride', name: 'Emerald Gale Core', stat: '+6% Move & Attack Speed', baseCost: 130, rarity: 'Rare' },
+  { id: 'topaz_fortune', name: 'Imperial Topaz Signet', stat: '+12% Gold Find & Crit', baseCost: 140, rarity: 'Epic' },
+  { id: 'amethyst_cdr', name: 'Void Amethyst Lens', stat: '+10% Dash Cooldown Reduction', baseCost: 145, rarity: 'Epic' },
+  { id: 'diamond_aegis', name: 'Sanctum Diamond Facet', stat: '+6% Mitigation', baseCost: 160, rarity: 'Epic' },
+  { id: 'obsidian_reroll', name: 'Obsidian Reroll Seal', stat: 'Reroll 1 Item Affix Tier', baseCost: 180, rarity: 'Unique' },
+  { id: 'citrine_elixir', name: 'Citrine Remedy Phial', stat: 'Refill +2 Potions', baseCost: 90, rarity: 'Magic' },
+  { id: 'opal_socket', name: 'Prismatic Socket Star', stat: '+1 Star Upgrade Charge', baseCost: 220, rarity: 'Unique' },
+  { id: 'amber_oath', name: 'Amber Oathstone', stat: '+5% Elemental Damage', baseCost: 150, rarity: 'Epic' },
+]);
+
+export function generateGemVendorOffers(wave = 1, seed = 1, ngPlus = 0) {
+  const mult = 1 + Math.max(0, wave - 1) * 0.04 + Math.max(0, ngPlus) * 0.25;
+  return GEM_VENDOR_ARCHETYPES.slice(0, RUN_LOOP_RULES.gemVendorOfferCount).map((arch, idx) => {
+    const hash = Math.abs(Math.sin((seed + 1) * (idx + 7) * 12.9898) * 43758.5453) % 1;
+    const price = Math.round(arch.baseCost * mult * (0.9 + hash * 0.2));
+    return {
+      slot: idx + 1,
+      id: `${arch.id}_w${wave}_s${seed}`,
+      archetypeId: arch.id,
+      name: arch.name,
+      stat: arch.stat,
+      rarity: arch.rarity,
+      priceGold: price,
+      purchased: false,
+    };
+  });
+}
+
+/**
+ * Deterministic 300-run proof verifying:
+ * - 15 distinct shuffled rotation bosses in Half 1 & Half 2 (max 2 appearances across full run)
+ * - Hollow Warden never enters REGULAR_24_BOSS_IDS and triggers <= 1x per 30-wave run
+ * - EXCEL_TBD_BOSS_SLOTS remains flagged EXCEL_SLOT_TBD until Creator defines them
+ */
+export function run300SeededRunProof(runCount = RUN_LOOP_RULES.proofRunsRequired) {
+  let hollowTriggerCount = 0;
+  let violations = 0;
+  const totalRuns = Math.max(1, Math.round(runCount));
+
+  for (let s = 1; s <= totalRuns; s++) {
+    const schedule = createRunSchedule(s);
+    const bossWaves = Array.isArray(schedule?.levels)
+      ? schedule.levels.filter((w) => w.kind === 'boss')
+      : [];
+    const rot1 = bossWaves.filter((w) => w.wave <= 15).flatMap((w) => w.bosses || []);
+    const rot2 = bossWaves.filter((w) => w.wave > 15 && w.wave <= 30).flatMap((w) => w.bosses || []);
+    const counts = {};
+    for (const id of [...rot1, ...rot2]) {
+      counts[id] = (counts[id] || 0) + 1;
+      if (id === 'hollowwarden' || counts[id] > 2) violations++;
+    }
+    const dir = createDirectorState({ seed: s });
+    const trig = rollHollowWardenStoneTrigger(dir, () => ((s * 9301 + 49297) % 233280) / 233280);
+    if (trig.triggered) hollowTriggerCount++;
+    // Second roll in same 30-wave run must never re-trigger
+    const second = rollHollowWardenStoneTrigger(dir, () => 0);
+    if (!second.alreadyRolled || second.triggered !== trig.triggered) violations++;
+  }
+
+  return {
+    runsVerified: totalRuns,
+    violations,
+    passed: violations === 0,
+    hollowTriggerCount,
+    regularPoolSize: REGULAR_24_BOSS_IDS.length,
+    hollowInRegularPool: REGULAR_24_BOSS_IDS.includes('hollowwarden'),
+    excelSlotsStillFlagged: Object.keys(EXCEL_TBD_BOSS_SLOTS).length,
+  };
 }

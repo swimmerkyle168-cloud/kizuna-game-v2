@@ -20,8 +20,11 @@ import {
 import {
   RARITY_COLORS,
   SETS_DEFINITION,
+  EQUIP_SLOT_LABELS,
+  getItemCompatibleSlots,
   compareCandidateWithEquipped
 } from './loot_economy.mjs';
+import { getEnrichedItemLore } from '../shared/kizuna_item_lore_233.mjs';
 
 function esc(str) {
   return String(str ?? '')
@@ -104,38 +107,107 @@ function formatStatEntries(item) {
 /**
  * Pure inspectable summary builder (node-testable without DOM).
  */
-export function buildArtifactInspectionSnapshot(item, economy = null) {
+export function buildArtifactInspectionSnapshot(item, economy = null, preferredSlot = 'auto') {
   if (!item) return null;
   const spell = getCanonicalSpellInfo(item);
   const rangePx = getCanonicalWeaponRangePx(item, item.stats || null);
   const bossOrigin = getBossOriginForItem(item.id);
+  const eq = economy?.equipped || null;
+  const equippedSlot = eq
+    ? (item === eq.neck ? 'neck' : item === eq.leftArm ? 'leftArm' : item === eq.rightArm ? 'rightArm' : null)
+    : null;
   const isEquipped = Boolean(
-    economy && economy.equipped && (
-      item === economy.equipped.neck ||
-      item === economy.equipped.leftArm ||
-      item === economy.equipped.rightArm ||
-      item === economy.equipped.weapon ||
-      item === economy.equipped.shield ||
-      (economy.equipped.charms || []).includes(item)
-    )
+    equippedSlot ||
+    (eq && (item === eq.weapon || item === eq.shield || (eq.charms || []).includes(item)))
   );
-  const cmp = (!isEquipped && economy) ? compareCandidateWithEquipped(economy, item) : { current: null, deltas: [] };
+  const compatibleSlots = getItemCompatibleSlots(item);
+  const setDef = item.set ? SETS_DEFINITION[item.set] : null;
+  const setInfo = item.set
+    ? {
+        key: item.set,
+        name: setDef?.name || item.set,
+        bonus2: setDef?.bonus2 || setDef?.pieces2 || null,
+        bonus3: setDef?.bonus3 || setDef?.pieces3 || null,
+      }
+    : null;
+  const cmp = (!isEquipped && economy)
+    ? compareCandidateWithEquipped(economy, item, preferredSlot)
+    : { current: null, targetSlot: equippedSlot, slotLabel: equippedSlot ? EQUIP_SLOT_LABELS[equippedSlot] : null, compatible: true, compatibleSlots, deltas: [], setChanges: [], spellChange: null, traitChanges: { gained: [], lost: [] } };
   const stats = formatStatEntries(item);
   return {
     id: item.id,
+    instanceId: item.instanceId || null,
     name: item.name || item.id || 'Unnamed Artifact',
     rarity: item.rarity || 'Common',
     rarityColor: getRarityHex(item.rarity),
     type: item.type || 'Sword',
+    element: item.element || 'physical',
     stars: Number(item.stars) || 0,
+    goldValue: item.goldValue || null,
     isEquipped,
+    equippedSlot,
+    compatibleSlots,
+    setInfo,
     bossOrigin,
     rangePx,
     spell,
     stats,
-    lore: item.lore || '',
+    lore: item.lore || getEnrichedItemLore(item.id)?.lore || '',
+    flavorText: item.flavorText || getEnrichedItemLore(item.id)?.flavorText || '',
+    craftProvenance: getEnrichedItemLore(item.id),
     comparison: cmp
   };
+}
+
+function renderComparisonColumnHtml(snap, columnTag, isInspected) {
+  const iconUrl = sharedItemIconAtlas.getIconDataUrl(
+    { id: snap.id, name: snap.name, rarity: snap.rarity, type: snap.type, element: snap.element, stars: snap.stars },
+    56,
+    { auraOn: snap.rarity !== 'Magic' }
+  );
+  const starsStr = snap.stars > 0 ? ` · ${'★'.repeat(snap.stars)}` : '';
+  const originLine = snap.bossOrigin ? `${snap.bossOrigin.bossName || snap.bossOrigin.bossId} Relic` : snap.type;
+  const compatTxt = (snap.compatibleSlots || []).map((s) => EQUIP_SLOT_LABELS[s] || s).join(' / ');
+
+  const allStatsHtml = snap.stats.map((row) =>
+    `<div style="color:var(--kz-text-muted);">${esc(row.label)}</div><div class="kz-tabular" style="color:var(--kz-text);text-align:right;">${esc(row.value)}</div>`
+  ).join('');
+
+  const spellHtml = snap.spell.present
+    ? `<div style="color:var(--kz-arcane-cyan);font-weight:700;">${esc(snap.spell.name)} (${esc(snap.spell.rangeLabel)})</div><div style="color:var(--kz-text-muted);">${esc(snap.spell.activation)} · ${esc(snap.spell.cooldown)}</div>${snap.spell.desc ? `<div style="margin-top:2px;color:var(--kz-text);">${esc(snap.spell.desc)}</div>` : ''}`
+    : snap.spell.incompleteFlag
+      ? `<div class="kz-flag-warn">${esc(snap.spell.incompleteFlag)}</div>`
+      : `<div style="color:var(--kz-text-dim);">No signature spell binding</div>`;
+
+  const setHtml = snap.setInfo
+    ? `<div class="kz-tt-section"><div style="color:var(--kz-emerald);font-weight:700;">Set: ${esc(snap.setInfo.name)}</div>${snap.setInfo.bonus2 ? `<div style="color:var(--kz-text-muted);font-size:10.5px;">2pc: ${esc(typeof snap.setInfo.bonus2 === 'string' ? snap.setInfo.bonus2 : JSON.stringify(snap.setInfo.bonus2))}</div>` : ''}${snap.setInfo.bonus3 ? `<div style="color:var(--kz-text-muted);font-size:10.5px;">3pc: ${esc(typeof snap.setInfo.bonus3 === 'string' ? snap.setInfo.bonus3 : JSON.stringify(snap.setInfo.bonus3))}</div>` : ''}</div>`
+    : '';
+
+  const cp = snap.craftProvenance;
+  const craftStrip = cp
+    ? `<div class="kz-tt-section" style="font-size:10px;color:var(--kz-text-muted);line-height:1.35;">${cp.metallurgy ? `<div><strong style="color:var(--kz-text);">Metallurgy:</strong> ${esc(cp.metallurgy.id.replace(/_/g, ' '))}</div>` : ''}${cp.spiritCraft ? `<div><strong style="color:var(--kz-text);">Spirit Craft:</strong> ${esc(cp.spiritCraft.category)}</div>` : ''}${cp.scifiFusion ? `<div><strong style="color:var(--kz-text);">Alloy Fusion:</strong> ${esc(cp.scifiFusion.material.split('(')[0].trim())}</div>` : ''}${cp.scroll ? `<div><strong style="color:var(--kz-text);">Seal Scroll:</strong> ${esc(cp.scroll.school)}</div>` : ''}</div>`
+    : '';
+  const loreHtml = snap.lore
+    ? `${craftStrip}<div class="kz-tt-section" style="color:var(--kz-gold-hi);font-style:italic;font-size:10.5px;">${esc(snap.lore)}${snap.flavorText ? `<div style="margin-top:4px;color:var(--kz-text-muted);">${esc(snap.flavorText)}</div>` : ''}</div>`
+    : '';
+
+  return `
+    <div class="kz-tt-col ${isInspected ? 'kz-tt-col-inspected' : ''}">
+      <div class="kz-tt-col-tag">${esc(columnTag)}</div>
+      <div class="kz-tt-head">
+        <div class="kz-tt-art">${iconUrl ? `<img src="${iconUrl}" width="56" height="56" alt="" />` : ''}</div>
+        <div style="min-width:0;">
+          <div class="kz-tt-title" style="color:${esc(snap.rarityColor)};">${esc(snap.name)}</div>
+          <div class="kz-tt-sub">${esc(snap.rarity)} · ${esc(originLine)}${esc(starsStr)}</div>
+          <div style="font-size:10px;color:var(--kz-text-dim);margin-top:2px;">Slot: ${esc(compatTxt)}</div>
+        </div>
+      </div>
+      <div class="kz-tt-metrics">${allStatsHtml}</div>
+      <div class="kz-tt-section">${spellHtml}</div>
+      ${setHtml}
+      ${loreHtml}
+    </div>
+  `;
 }
 
 export class SharedArtifactInspector {
@@ -144,6 +216,12 @@ export class SharedArtifactInspector {
     this._tooltipEl = null;
     this._modalEl = null;
     this._activeItem = null;
+    this._hoverItem = null;
+    this._hoverAnchor = null;
+    this._hoverSlot = 'auto';
+    this._pinned = false;
+    this._hideTimer = null;
+    this._pointerInsideTooltip = false;
     this._auraOn = true;
     this._mounted = false;
   }
@@ -161,6 +239,14 @@ export class SharedArtifactInspector {
     tt.id = 'kzSharedQuickTooltip';
     tt.hidden = true;
     tt.setAttribute('role', 'tooltip');
+    tt.addEventListener('mouseenter', () => {
+      this._pointerInsideTooltip = true;
+      this._clearHideTimer();
+    });
+    tt.addEventListener('mouseleave', () => {
+      this._pointerInsideTooltip = false;
+      if (!this._pinned) this.scheduleHideQuickTooltip(160);
+    });
     document.body.appendChild(tt);
     this._tooltipEl = tt;
 
@@ -221,64 +307,154 @@ export class SharedArtifactInspector {
       this._renderModalCanvas();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this._modalEl && !this._modalEl.hidden) {
-        e.stopPropagation();
-        this.closeInspectModal();
+      if (e.key === 'Escape') {
+        if (this._modalEl && !this._modalEl.hidden) {
+          e.stopPropagation();
+          this.closeInspectModal();
+        } else if (this._pinned) {
+          this.hideQuickTooltip(true);
+        }
+      } else if ((e.key === 'p' || e.key === 'P') && this._tooltipEl && !this._tooltipEl.hidden && this._hoverItem) {
+        this._pinned = !this._pinned;
+        this.showQuickTooltip(this._hoverItem, this._hoverAnchor, { preferredSlot: this._hoverSlot });
       }
     }, true);
+  }
+
+  _clearHideTimer() {
+    if (this._hideTimer) {
+      clearTimeout(this._hideTimer);
+      this._hideTimer = null;
+    }
   }
 
   isOpen() {
     return Boolean(this._modalEl && !this._modalEl.hidden);
   }
 
-  showQuickTooltip(item, anchorRectOrXY) {
+  showQuickTooltip(item, anchorRectOrXY, opts = {}) {
     this.mount();
     if (!item || !this._tooltipEl) return;
-    const snap = buildArtifactInspectionSnapshot(item, this._getEconomy());
-    const iconUrl = sharedItemIconAtlas.getIconDataUrl(item, 64, { auraOn: true });
-    const starsStr = snap.stars > 0 ? ` · ${'★'.repeat(snap.stars)}` : '';
-    const originLine = snap.bossOrigin ? `${snap.bossOrigin.bossName || snap.bossOrigin.bossId} Relic` : snap.type;
+    this._clearHideTimer();
+    this._hoverItem = item;
+    this._hoverAnchor = anchorRectOrXY || this._hoverAnchor;
+    this._hoverSlot = opts.preferredSlot || 'auto';
 
-    const topStats = snap.stats.slice(0, 4).map((row) =>
-      `<div>${esc(row.label)}</div><div class="kz-tabular" style="color:var(--kz-text);">${esc(row.value)}</div>`
-    ).join('');
+    const economy = opts.economy || this._getEconomy();
+    const snap = buildArtifactInspectionSnapshot(item, economy, this._hoverSlot);
+    const cmp = snap.comparison;
+    const eqCur = (!snap.isEquipped && cmp?.current) ? cmp.current : null;
+    const eqSnap = eqCur ? buildArtifactInspectionSnapshot(eqCur, economy) : null;
+    const hasSideBySide = Boolean(eqSnap);
 
-    const spellHtml = snap.spell.present
-      ? `<div style="color:var(--kz-arcane-cyan);font-weight:600;">${esc(snap.spell.name)} (${esc(snap.spell.rangeLabel)})</div><div style="color:var(--kz-text-muted);">${esc(snap.spell.activation)} · ${esc(snap.spell.cooldown)}</div>`
-      : snap.spell.incompleteFlag
-        ? `<div class="kz-flag-warn">${esc(snap.spell.incompleteFlag)}</div>`
-        : `<div style="color:var(--kz-text-dim);">No active spell binding</div>`;
+    this._tooltipEl.classList.toggle('kz-tt-compare', hasSideBySide);
+    this._tooltipEl.classList.toggle('kz-tt-pinned', this._pinned);
+
+    const slotTag = cmp?.slotLabel ? `Comparing against ${cmp.slotLabel}` : (snap.isEquipped ? 'Equipped Artifact' : 'Artifact Inspection');
+    const pinLabel = this._pinned ? 'Unpin [P]' : 'Pin [P]';
+
+    let bodyHtml = '';
+    if (hasSideBySide) {
+      bodyHtml = `
+        <div class="kz-tt-compare-grid">
+          ${renderComparisonColumnHtml(eqSnap, `CURRENTLY EQUIPPED · ${cmp.slotLabel || ''}`, false)}
+          ${renderComparisonColumnHtml(snap, 'INSPECTED ITEM', true)}
+        </div>
+      `;
+    } else {
+      bodyHtml = renderComparisonColumnHtml(snap, snap.isEquipped ? 'CURRENTLY EQUIPPED' : 'INSPECTED ITEM (EMPTY TARGET SLOT)', true);
+    }
+
+    let deltaSummaryHtml = '';
+    if (!snap.isEquipped && economy) {
+      const deltaChips = (cmp?.deltas || []).map((d) =>
+        `<span class="${d.positive ? 'kz-delta-pos' : 'kz-delta-neg'}">${d.positive ? '+' : ''}${d.diff}${esc(d.unit)} ${esc(d.label)}</span>`
+      ).join('');
+      const setChips = (cmp?.setChanges || []).map((s) => {
+        const gain = s.toCount > s.fromCount;
+        const extra = s.activated.length ? ` (+${s.activated.join('/')})` : s.deactivated.length ? ` (-${s.deactivated.join('/')})` : '';
+        return `<span class="${gain ? 'kz-delta-pos' : 'kz-delta-neg'}">${esc(s.setName)} ${s.fromCount}→${s.toCount}${esc(extra)}</span>`;
+      }).join('');
+      const spellLine = cmp?.spellChange
+        ? `<div style="margin-top:4px;font-size:10.5px;color:var(--kz-arcane-cyan);">Spell: ${esc(cmp.spellChange.from || 'None')} → <b>${esc(cmp.spellChange.to || 'None')}</b></div>`
+        : '';
+      if (deltaChips || setChips || spellLine) {
+        deltaSummaryHtml = `
+          <div class="kz-tt-deltas">
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;color:var(--kz-text-muted);text-transform:uppercase;">Loadout Delta If Equipped (${esc(cmp?.slotLabel || 'Slot')})</div>
+            <div class="kz-tt-delta-list">${deltaChips || '<span style="color:var(--kz-text-muted);">No net stat delta</span>'}${setChips}</div>
+            ${spellLine}
+          </div>
+        `;
+      }
+    }
 
     this._tooltipEl.innerHTML = `
-      <div class="kz-tt-head">
-        <div class="kz-tt-art">${iconUrl ? `<img src="${iconUrl}" width="64" height="64" alt="" />` : ''}</div>
-        <div>
-          <div class="kz-tt-title" style="color:${esc(snap.rarityColor)};">${esc(snap.name)}</div>
-          <div class="kz-tt-sub">${esc(snap.rarity)} · ${esc(originLine)}${esc(starsStr)}</div>
+      <div class="kz-tt-topbar">
+        <span>${esc(slotTag)}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="kz-tt-pin-btn" id="kzTtPinToggle">${esc(pinLabel)}</button>
+          ${this._pinned ? '<button type="button" class="kz-tt-pin-btn" id="kzTtCloseBtn">×</button>' : ''}
         </div>
       </div>
-      <div class="kz-tt-metrics">${topStats}</div>
-      <div class="kz-tt-section">${spellHtml}</div>
-      <div class="kz-tt-hint">Right-click or [I] to inspect</div>
+      ${bodyHtml}
+      ${deltaSummaryHtml}
+      <div class="kz-tt-hint">
+        <span>Drag onto slot to equip/swap</span>
+        <span>[P] Pin · Right-click or [I] Full Modal</span>
+      </div>
     `;
-    this._tooltipEl.hidden = false;
+    this._tooltipEl.querySelector('#kzTtPinToggle')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._pinned = !this._pinned;
+      this.showQuickTooltip(item, this._hoverAnchor, opts);
+    });
+    this._tooltipEl.querySelector('#kzTtCloseBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.hideQuickTooltip(true);
+    });
 
+    this._tooltipEl.hidden = false;
+    this._positionTooltip(this._hoverAnchor);
+  }
+
+  _positionTooltip(anchorRectOrXY) {
+    if (!this._tooltipEl || typeof window === 'undefined') return;
     const rect = this._tooltipEl.getBoundingClientRect();
     let left = (anchorRectOrXY?.right ?? anchorRectOrXY?.x ?? 200) + 12;
-    let top = (anchorRectOrXY?.top ?? anchorRectOrXY?.y ?? 120);
-    if (left + rect.width > window.innerWidth - 10) {
-      left = Math.max(10, (anchorRectOrXY?.left ?? left) - rect.width - 12);
+    let top = (anchorRectOrXY?.top ?? anchorRectOrXY?.y ?? 100);
+    if (left + rect.width > window.innerWidth - 12) {
+      left = (anchorRectOrXY?.left ?? left) - rect.width - 12;
     }
-    if (top + rect.height > window.innerHeight - 10) {
-      top = Math.max(10, window.innerHeight - rect.height - 10);
+    if (left < 12) {
+      left = Math.max(12, Math.round((window.innerWidth - rect.width) * 0.5));
+    }
+    if (top + rect.height > window.innerHeight - 12) {
+      top = Math.max(12, window.innerHeight - rect.height - 12);
     }
     this._tooltipEl.style.left = `${Math.round(left)}px`;
     this._tooltipEl.style.top = `${Math.round(top)}px`;
   }
 
-  hideQuickTooltip() {
-    if (this._tooltipEl) this._tooltipEl.hidden = true;
+  scheduleHideQuickTooltip(delayMs = 180) {
+    if (this._pinned) return;
+    this._clearHideTimer();
+    this._hideTimer = setTimeout(() => {
+      if (!this._pointerInsideTooltip && !this._pinned) {
+        this.hideQuickTooltip(false);
+      }
+    }, delayMs);
+  }
+
+  hideQuickTooltip(forceUnpin = false) {
+    this._clearHideTimer();
+    if (forceUnpin) this._pinned = false;
+    if (this._pinned) return;
+    if (this._tooltipEl) {
+      this._tooltipEl.hidden = true;
+      this._tooltipEl.classList.remove('kz-tt-pinned');
+    }
+    this._hoverItem = null;
   }
 
   _renderModalCanvas() {
@@ -296,7 +472,7 @@ export class SharedArtifactInspector {
   openInspectModal(item, economyOverride = null) {
     this.mount();
     if (!item || !this._modalEl) return;
-    this.hideQuickTooltip();
+    this.hideQuickTooltip(true);
     this._activeItem = item;
     const economy = economyOverride || this._getEconomy();
     const snap = buildArtifactInspectionSnapshot(item, economy);
@@ -315,7 +491,14 @@ export class SharedArtifactInspector {
     originEl.textContent = snap.bossOrigin
       ? `Boss Trophy: ${snap.bossOrigin.bossName || snap.bossOrigin.bossId}`
       : 'Forged Sanctuary Relic';
-    loreEl.textContent = snap.lore ? `“${snap.lore}”` : '';
+    const loreParts = [];
+    if (snap.craftProvenance?.provenanceOrigin) loreParts.push(`Origin: ${snap.craftProvenance.provenanceOrigin}`);
+    if (snap.craftProvenance?.metallurgy) loreParts.push(`Metallurgy: ${snap.craftProvenance.metallurgy.id.replace(/_/g, ' ')}`);
+    if (snap.craftProvenance?.spiritCraft) loreParts.push(`Spirit Craft: ${snap.craftProvenance.spiritCraft.category}`);
+    if (snap.craftProvenance?.scroll) loreParts.push(`Seal: ${snap.craftProvenance.scroll.school}`);
+    loreEl.textContent = snap.lore
+      ? `${loreParts.length ? `[${loreParts.join(' · ')}] ` : ''}${snap.lore}${snap.flavorText ? ` — ${snap.flavorText}` : ''}`
+      : '';
 
     tableEl.innerHTML = snap.stats.map((row) =>
       `<tr><td>${esc(row.label)}</td><td>${esc(row.value)}</td></tr>`
@@ -335,20 +518,25 @@ export class SharedArtifactInspector {
 
     const eqCur = snap.comparison?.current;
     const deltas = snap.comparison?.deltas || [];
+    const setChanges = snap.comparison?.setChanges || [];
     if (snap.isEquipped) {
-      cmpEl.innerHTML = `<div style="color:var(--kz-gold-hi);font-weight:600;">Currently equipped in active loadout.</div>`;
+      cmpEl.innerHTML = `<div style="color:var(--kz-gold-hi);font-weight:600;">Currently equipped in ${esc(snap.comparison?.slotLabel || 'active loadout')}.</div>`;
     } else if (!eqCur) {
-      cmpEl.innerHTML = `<div style="color:var(--kz-text-muted);">No item currently equipped in this slot.</div>`;
+      cmpEl.innerHTML = `<div style="color:var(--kz-text-muted);">Target slot (${esc(snap.comparison?.slotLabel || 'Slot')}) is currently empty.</div>`;
     } else {
       const deltaRows = deltas.length > 0
         ? deltas.map((d) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.10);"><span>${esc(d.label)}</span><span class="kz-tabular ${d.positive ? 'kz-delta-pos' : 'kz-delta-neg'}">${d.positive ? '+' : ''}${d.diff}${esc(d.unit)}</span></div>`).join('')
         : `<div style="color:var(--kz-text-muted);padding-top:6px;">Identical effective combat delta to equipped item.</div>`;
+      const setRows = setChanges.map((s) =>
+        `<div style="margin-top:6px;font-size:11px;color:${s.toCount > s.fromCount ? 'var(--kz-emerald)' : 'var(--kz-crimson)'};">Set ${esc(s.setName)}: ${s.fromCount} → ${s.toCount} pc</div>`
+      ).join('');
       cmpEl.innerHTML = `
         <div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--kz-border-subtle);">
-          <div style="font-size:11px;color:var(--kz-text-muted);">Currently Equipped</div>
+          <div style="font-size:11px;color:var(--kz-text-muted);">Currently Equipped (${esc(snap.comparison?.slotLabel || 'Slot')})</div>
           <div style="font-weight:600;color:${esc(getRarityHex(eqCur.rarity))};">${esc(eqCur.name)}</div>
         </div>
         ${deltaRows}
+        ${setRows}
       `;
     }
 
@@ -362,22 +550,24 @@ export class SharedArtifactInspector {
   }
 
   /**
-   * Attaches Level 1 hover/focus tooltip & Level 2 Right-Click / [I] inspection
+   * Attaches Level 1 expanded hover/focus comparison panel & Level 2 Right-Click / [I] inspection
    * cleanly scoped ONLY to a rendered item tile element.
    */
-  bindItemTile(tileEl, getItemFn) {
+  bindItemTile(tileEl, getItemFn, opts = {}) {
     if (!tileEl || tileEl.dataset.kzInspectBound === '1') return;
     tileEl.dataset.kzInspectBound = '1';
     tileEl.addEventListener('mouseenter', () => {
+      if (this._pinned) return;
       const item = getItemFn();
-      if (item) this.showQuickTooltip(item, tileEl.getBoundingClientRect());
+      if (item) this.showQuickTooltip(item, tileEl.getBoundingClientRect(), opts);
     });
-    tileEl.addEventListener('mouseleave', () => this.hideQuickTooltip());
+    tileEl.addEventListener('mouseleave', () => this.scheduleHideQuickTooltip(180));
     tileEl.addEventListener('focus', () => {
+      if (this._pinned) return;
       const item = getItemFn();
-      if (item) this.showQuickTooltip(item, tileEl.getBoundingClientRect());
+      if (item) this.showQuickTooltip(item, tileEl.getBoundingClientRect(), opts);
     });
-    tileEl.addEventListener('blur', () => this.hideQuickTooltip());
+    tileEl.addEventListener('blur', () => this.scheduleHideQuickTooltip(140));
     tileEl.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -390,6 +580,14 @@ export class SharedArtifactInspector {
         e.stopPropagation();
         const item = getItemFn();
         if (item) this.openInspectModal(item);
+      } else if (e.key === 'p' || e.key === 'P') {
+        const item = getItemFn();
+        if (item) {
+          e.preventDefault();
+          e.stopPropagation();
+          this._pinned = !this._pinned;
+          this.showQuickTooltip(item, tileEl.getBoundingClientRect(), opts);
+        }
       }
     });
   }

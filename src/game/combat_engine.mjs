@@ -1,7 +1,7 @@
 /**
  * KIZUNA Deterministic 60 Hz Combat Engine
  * Supports:
- * - 85% bullet-hell inner hurtbox & 85%–100% Graze CDR (respecting 2.0s hard floor)
+ * - 85% bullet-hell inner hurtbox grace (outer 15% passes harmlessly; no dodge graze bonus)
  * - Dual-slot Kirby 64 Drop Skills (8 skills -> 36 combos, LMB/RMB lock, 300/475px rules)
  * - Discrete D2 IAS Breakpoints (0/15/30/45/60%) & 250–450px auto-weapon range
  * - Secret Collectibles (5 Signs, 5 Feathers, 3 Stones, Gatekeeper Portal, Jamina)
@@ -18,15 +18,61 @@ import {
   resolveDropComboSpec,
   calcNgAutoWeaponScale,
   angleToDir8,
+  createSeededRng,
   createInputBufferState,
   triggerBufferedAction,
   tickInputBuffer,
   consumeBufferedAction,
 } from './contracts.mjs';
 import { getCanonicalWeaponRangePx } from './item_art_engine.mjs';
+import {
+  ATTACK_RESOLUTION,
+  BODY_TARGET_SOCKETS,
+  resolveEntity25DSpatialBody,
+  evaluateUniversal25DContact,
+  computeWorld25DAim,
+  resolveAttackContractDescriptor,
+} from './attack_spatial_contract.mjs';
+import {
+  STANDARD_HULL_CLASSES,
+  applyStandardHullToEntity,
+  resolveUnitSeparation,
+  disjointHomingProjectilesOnDash,
+  createSimInputLog,
+  recordSimInputFrame,
+  computeSimStateHash,
+  claimSweepHitMarker,
+} from './combat_core.mjs';
 
-export function pointTestCombatShape(px, py, r, shape) {
+export const PLAYER_MELEE_WEAPON_TYPES = Object.freeze([
+  'Sword', 'Axe', 'Mace', 'Hammer', 'Spear', 'Dagger', 'Claw', 'Katana',
+  'Greatsword', 'Polearm', 'Scythe', 'Halberd', 'Flail', 'Blade', 'Club', 'Fist', 'Rapier',
+  'Twinblade', 'Cleaver', 'Warhammer', 'Saber', 'Glaive', 'Whip', 'Machete', 'Katar',
+]);
+
+export function isPlayerMeleeWeapon(weaponType = 'Sword', heroForm = 'base') {
+  if (heroForm === 'werewolf') return true;
+  const raw = String(weaponType || 'Sword').toLowerCase();
+  if (raw.includes('bow') || raw.includes('staff') || raw.includes('wand') || raw.includes('orb') || raw.includes('tome') || raw.includes('scepter') || raw.includes('chakram') || raw.includes('throw') || raw.includes('gun') || raw.includes('cannon') || raw.includes('pistol') || raw.includes('sling')) {
+    return false;
+  }
+  return PLAYER_MELEE_WEAPON_TYPES.some((k) => raw.includes(k.toLowerCase()));
+}
+
+export function pointTestCombatShape(px, py, r, shape, targetZMin = 0, targetZMax = null) {
   if (!shape) return false;
+  // Universal 2.5D Depth Contact Gate: tests [weaponBottomZ, weaponTopZ] ∩ [targetZMin, targetZMax]
+  if (typeof shape.elevationZ === 'number') {
+    const strikeThick = typeof shape.strikeThicknessZ === 'number' ? shape.strikeThicknessZ : 34;
+    const weaponBottomZ = shape.elevationZ - strikeThick * 0.5;
+    const weaponTopZ = shape.elevationZ + strikeThick * 0.5;
+    const effMinZ = Math.max(0, Number(targetZMin) || 0);
+    const effMaxZ = typeof targetZMax === 'number'
+      ? targetZMax
+      : (typeof shape.maxPlayerHeightZ === 'number' ? shape.maxPlayerHeightZ : null);
+    if (effMaxZ !== null && weaponBottomZ > effMaxZ) return false;
+    if (weaponTopZ < effMinZ) return false;
+  }
   const kind = shape.kind || 'circle';
 
   if (kind === 'circle') {
@@ -83,17 +129,45 @@ export function pointTestCombatShape(px, py, r, shape) {
     return dx * dx + dy * dy <= rad * rad;
   }
 
-  if (kind === 'ring_arc') {
-    const dx = px - shape.x;
-    const dy = py - shape.y;
+  if (kind === 'swept_multi_capsule') {
+    const segs = shape.segments;
+    if (!Array.isArray(segs) || segs.length === 0) return false;
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      const ax = s.x;
+      const ay = s.y;
+      const bx = s.x2 ?? ax;
+      const by = s.y2 ?? ay;
+      const abx = bx - ax;
+      const aby = by - ay;
+      const abLenSq = abx * abx + aby * aby;
+      let t = 0;
+      if (abLenSq > 1e-6) {
+        t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / abLenSq));
+      }
+      const cx = ax + abx * t;
+      const cy = ay + aby * t;
+      const dx = px - cx;
+      const dy = py - cy;
+      const rad = (s.radius || 12) + r;
+      if (dx * dx + dy * dy <= rad * rad) return true;
+    }
+    return false;
+  }
+
+  if (kind === 'ring_arc' || kind === 'sector') {
+    const cx = shape.cx ?? shape.x ?? 0;
+    const cy = shape.cy ?? shape.y ?? 0;
+    const dx = px - cx;
+    const dy = py - cy;
     const dist = Math.hypot(dx, dy);
-    const innerR = Math.max(0, (shape.innerRadius || 0) - r);
-    const outerR = (shape.outerRadius || 100) + r;
+    const innerR = Math.max(0, (shape.rInner ?? shape.innerRadius ?? 0) - r);
+    const outerR = (shape.rOuter ?? shape.outerRadius ?? 100) + r;
     if (dist < innerR || dist > outerR) return false;
-    const arcHalf = shape.halfAngle ?? Math.PI;
+    const arcHalf = shape.halfSpan ?? shape.halfAngle ?? Math.PI;
     if (arcHalf >= Math.PI - 1e-4) return true;
     const ang = Math.atan2(dy, dx);
-    let diff = ang - (shape.angle || 0);
+    let diff = ang - (shape.angCenter ?? shape.angle ?? 0);
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
     return Math.abs(diff) <= arcHalf + Math.asin(Math.min(1, r / Math.max(1, dist)));
@@ -102,12 +176,16 @@ export function pointTestCombatShape(px, py, r, shape) {
   return false;
 }
 
-export function evaluateHitAndGraze(px, py, playerBaseRadius, shape) {
+export function evaluateHitAndGraze(px, py, playerBaseRadius, shape, targetEntity = null) {
+  let zMin = 0;
+  let zMax = typeof shape?.maxPlayerHeightZ === 'number' ? shape.maxPlayerHeightZ : null;
+  if (targetEntity) {
+    const body = targetEntity.hurtVolume ? targetEntity : resolveEntity25DSpatialBody(targetEntity);
+    zMin = body.hurtVolume.zMin;
+    zMax = body.hurtVolume.zMax;
+  }
   const innerR = playerBaseRadius * ENGINE_CONSTANTS.HITBOX_FORGIVENESS_SCALE;
-  if (pointTestCombatShape(px, py, innerR, shape)) return 'hit';
-  const outerR = playerBaseRadius * ENGINE_CONSTANTS.GRAZE_OUTER_SCALE;
-  if (pointTestCombatShape(px, py, outerR, shape)) return 'graze';
-  return 'miss';
+  return pointTestCombatShape(px, py, innerR, shape, zMin, zMax) ? 'hit' : 'miss';
 }
 
 export function calcAttackPeriodFrames(baseFrames = 24, fireRateBonusPct = 0) {
@@ -138,11 +216,13 @@ export function createCombatState(options = {}) {
       statusEffect: null, statusFrames: 120, isOhk: false,
       shatterOnEnd: false, shatterRadius: 0, shatterDamage: 0,
       isFragment: false, fragmentIndex: 0,
-      boomerangAtFrame: 0, casterEntityId: 0, returnedOnce: false,
+      boomerangAtFrame: 0, casterEntityId: 0, returnedOnce: false, straightReturn: false,
       bungeeTurnsLeft: 0, bungeeLegRange: 260, bungeeLegTraveled: 0,
       loopAmp: 0, loopFreq: 0.22, loopPhase: 0,
       plantOnEnd: false, spawnZoneOnEnd: null,
-      grazed: false, lastHitId: -1, isCrit: false, isDeadly: false, isSpecial: false, isDropSkill: false,
+      resolution: ATTACK_RESOLUTION.PROJECTILE, targetSocket: BODY_TARGET_SOCKETS.TORSO,
+      elevationZ: 46, strikeThicknessZ: 36, sharedHitMobIds: null,
+      lastHitId: -1, isCrit: false, isDeadly: false, isSpecial: false, isDropSkill: false,
     });
   }
 
@@ -150,15 +230,17 @@ export function createCombatState(options = {}) {
   for (let i = 0; i < ENGINE_CONSTANTS.POOL_HITBOXES_MAX; i++) {
     hitboxes.push({
       active: false, id: i + 1, owner: 'enemy', sourceEntityId: 0,
-      shape: { kind: 'circle', x: 0, y: 0, radius: 60, angle: 0, halfW: 40, halfH: 40, rx: 40, ry: 40, innerRadius: 0, outerRadius: 60, halfAngle: Math.PI, length: 120, x2: 0, y2: 0 },
+      shape: { kind: 'circle', x: 0, y: 0, radius: 60, angle: 0, halfW: 40, halfH: 40, rx: 40, ry: 40, innerRadius: 0, outerRadius: 60, halfAngle: Math.PI, length: 120, x2: 0, y2: 0, segments: null, elevationZ: undefined, strikeThicknessZ: undefined, isPhysicalHitbox: false },
       phase: 'windup_track', elapsedFrames: 0, lockFrame: 24, activeStartFrame: 40, activeEndFrame: 52, totalFrames: 64,
       damage: 18, element: 'physical', isOhk: false, label: '',
       statusEffect: null, statusFrames: 120, bossId: null, attackId: null,
-      didHitPlayer: false, didGrazePlayer: false, hitMobIds: [], trackPlayer: true,
-      followBossMotion: false, weaponReachPx: 0, chargeSpanPx: 0,
+      resolution: ATTACK_RESOLUTION.SWEPT_MELEE, targetSocket: BODY_TARGET_SOCKETS.TORSO, contactSource: null,
+      didHitPlayer: false, hitMobIds: [], sharedHitMobIds: null, trackPlayer: true,
+      followBossMotion: false, usesCustomSweptStations: false, hitMarkers: null, weaponReachPx: 0, chargeSpanPx: 0, isHoneyBearA01: false, honeybearA01: null, isWobbleA01: false, wobbleA01: null, roninA01: null, sweptHitboxes: null, floorWarningProjection: null, notifyState: null, lastBeatIndex: 0,
       originLockX: 0, originLockY: 0, lockedAngle: 0,
       telegraphX: undefined, telegraphY: undefined, telegraphX2: undefined, telegraphY2: undefined,
       zoneOffsetX: 0, zoneOffsetY: 0, zoneIsBossAnchored: false,
+      rayAngleOffset: 0, isThrowCorridor: false, throwMaxRangePx: 0, isPerpWall: false, perpHalfLen: 115, startOffsetPx: 0,
     });
   }
 
@@ -183,11 +265,13 @@ export function createCombatState(options = {}) {
     trauma: 0,
     shakeOffsetX: 0,
     shakeOffsetY: 0,
-    rng: options.rng || Math.random,
+    rng: options.rng || createSeededRng(options.seed || 0x4b495a55),
     events: [],
     player: {
       id: 1,
       heroBase: options.heroBase || 'sev',
+      characterName: options.characterName || (options.heroBase === 'sevf' ? 'SevF' : 'Sev'),
+      appearance: options.appearance ? { ...options.appearance } : null,
       heroForm: 'base',
       x: arenaW * 0.5,
       y: arenaH * 0.72,
@@ -195,6 +279,10 @@ export function createCombatState(options = {}) {
       vy: 0,
       facingDir: 'N',
       aimAngle: -Math.PI / 2,
+      facingRad: -Math.PI / 2,
+      hullClass: STANDARD_HULL_CLASSES.HERO.id,
+      collisionRadius: STANDARD_HULL_CLASSES.HERO.collisionRadius,
+      boundRadius: STANDARD_HULL_CLASSES.HERO.boundRadius,
       hurtboxRadius: 15,
       hp: 200,
       maxHp: 200,
@@ -210,6 +298,7 @@ export function createCombatState(options = {}) {
       framesSinceLastDash: 999,
       attackCooldownFrames: 0,
       signatureCooldownFrames: 0,
+      autoSignaturesCast: 0,
       dropSkillCooldownFrames: 0,
       potionCharges: 3,
       maxPotionCharges: 3,
@@ -236,7 +325,6 @@ export function createCombatState(options = {}) {
       deadX: 0,
       deadY: 0,
       deadPose: 'dead',
-      grazeCount: 0,
       kills: 0,
       comboCount: 0,
       comboDecayFrames: 0,
@@ -246,7 +334,7 @@ export function createCombatState(options = {}) {
       dropSkillLockA: false,
       dropSkillLockB: false,
       stats: {
-        baseDmgMin: 9, baseDmgMax: 15, baseFrames: 24, weaponType: 'Sword', element: 'physical',
+        baseDmgMin: 9, baseDmgMax: 15, baseFrames: 24, weaponType: 'Fist', element: 'physical',
         edmgPct: 0, flatDmg: 0, flatEle: 0, eleDmgPct: 0, fireRatePct: 0, projSpeedPct: 0,
         critChancePct: 8, critDmgPct: 100, deadlyChancePct: 0, cdrPct: 0, armorMitigationPct: 0,
         flatDr: 0, moveSpeedPct: 0, maxHpBonus: 0, pierce: 0, bounce: 0, multiShot: 1,
@@ -261,6 +349,10 @@ export function createCombatState(options = {}) {
     dropPickups: [],
     secretObjects: [],
     ascendingSouls: [],
+    debugShowHulls: Boolean(options.debugShowHulls),
+    recordSimInput: Boolean(options.recordSimInput),
+    simInputLog: createSimInputLog(600),
+    lastStateHash: '00000000',
     secrets: {
       signsCollected: [],
       feathers: 0,
@@ -425,6 +517,10 @@ export function spawnAttackZone(state, cfg) {
     visualOnly: Boolean(cfg.visualOnly),
     hitOnce: Boolean(cfg.hitOnce),
     didHit: false,
+    resolution: cfg.resolution || (cfg.hitOnce ? ATTACK_RESOLUTION.GROUND_AOE : ATTACK_RESOLUTION.PERSISTENT_FIELD),
+    targetSocket: cfg.targetSocket || BODY_TARGET_SOCKETS.GROUND,
+    elevationZ: typeof cfg.elevationZ === 'number' ? cfg.elevationZ : 10,
+    strikeThicknessZ: typeof cfg.strikeThicknessZ === 'number' ? cfg.strikeThicknessZ : 24,
   };
   state.zones.push(z);
   return z;
@@ -508,15 +604,21 @@ export function spawnProjectile(state, cfg) {
       pr.boomerangAtFrame = cfg.boomerangAtFrame || 0;
       pr.casterEntityId = cfg.casterEntityId || 0;
       pr.returnedOnce = false;
+      pr.straightReturn = Boolean(cfg.straightReturn);
       pr.bungeeTurnsLeft = cfg.bungeeTurnsLeft || 0;
       pr.bungeeLegRange = cfg.bungeeLegRange || 260;
       pr.bungeeLegTraveled = 0;
+      pr.bungeeFixedSign = cfg.bungeeFixedSign || 0;
       pr.loopAmp = cfg.loopAmp || 0;
       pr.loopFreq = cfg.loopFreq || 0.22;
       pr.loopPhase = cfg.loopPhase || 0;
       pr.plantOnEnd = Boolean(cfg.plantOnEnd);
       pr.spawnZoneOnEnd = cfg.spawnZoneOnEnd || null;
-      pr.grazed = false;
+      pr.resolution = cfg.resolution || ATTACK_RESOLUTION.PROJECTILE;
+      pr.targetSocket = cfg.targetSocket || BODY_TARGET_SOCKETS.TORSO;
+      pr.elevationZ = typeof cfg.elevationZ === 'number' ? cfg.elevationZ : 46;
+      pr.strikeThicknessZ = typeof cfg.strikeThicknessZ === 'number' ? cfg.strikeThicknessZ : 36;
+      pr.sharedHitMobIds = Array.isArray(cfg.sharedHitMobIds) ? cfg.sharedHitMobIds : null;
       pr.lastHitId = -1;
       pr.isCrit = Boolean(cfg.isCrit);
       pr.isDeadly = Boolean(cfg.isDeadly);
@@ -546,6 +648,23 @@ export function spawnTelegraphHitbox(state, cfg) {
       sh.innerRadius = src.innerRadius || 0; sh.outerRadius = src.outerRadius || 96;
       sh.halfAngle = src.halfAngle ?? Math.PI; sh.length = src.length || 220;
       sh.exactReach = Boolean(src.exactReach);
+      sh.segments = Array.isArray(src.segments) ? src.segments : null;
+      sh.isPhysicalHitbox = Boolean(src.isPhysicalHitbox ?? cfg.isPhysicalHitbox);
+      const inferredDesc = (cfg.bossId && cfg.attackId)
+        ? resolveAttackContractDescriptor(cfg.bossId, cfg.attackId, cfg.spec || null)
+        : null;
+      const defaultElevZ = typeof src.elevationZ === 'number'
+        ? src.elevationZ
+        : (typeof cfg.elevationZ === 'number'
+            ? cfg.elevationZ
+            : (inferredDesc?.strikeElevationZ ?? (sh.kind === 'circle' || sh.kind === 'ring_arc' ? 12 : 46)));
+      const defaultThickZ = typeof src.strikeThicknessZ === 'number'
+        ? src.strikeThicknessZ
+        : (typeof cfg.strikeThicknessZ === 'number'
+            ? cfg.strikeThicknessZ
+            : (inferredDesc?.strikeThicknessZ ?? (sh.kind === 'circle' || sh.kind === 'ring_arc' ? 26 : 36)));
+      sh.elevationZ = defaultElevZ;
+      sh.strikeThicknessZ = defaultThickZ;
       if (src.x2 !== undefined && src.y2 !== undefined) {
         sh.x2 = src.x2;
         sh.y2 = src.y2;
@@ -573,16 +692,31 @@ export function spawnTelegraphHitbox(state, cfg) {
       hb.statusFrames = cfg.statusFrames || 120;
       hb.bossId = cfg.bossId || null;
       hb.attackId = cfg.attackId || null;
+      hb.resolution = cfg.resolution || inferredDesc?.resolution || (sh.kind === 'circle' || sh.kind === 'ring_arc' ? ATTACK_RESOLUTION.GROUND_AOE : ATTACK_RESOLUTION.SWEPT_MELEE);
+      hb.targetSocket = cfg.targetSocket || inferredDesc?.targetSocket || (hb.resolution === ATTACK_RESOLUTION.GROUND_AOE || hb.resolution === ATTACK_RESOLUTION.PERSISTENT_FIELD ? BODY_TARGET_SOCKETS.GROUND : BODY_TARGET_SOCKETS.TORSO);
+      hb.contactSource = cfg.contactSource || inferredDesc?.contactSource || null;
       hb.didHitPlayer = false;
       hb.didGrazePlayer = false;
       hb.hitMobIds.length = 0;
+      hb.sharedHitMobIds = Array.isArray(cfg.sharedHitMobIds) ? cfg.sharedHitMobIds : null;
       hb.trackPlayer = cfg.trackPlayer !== false;
       hb.followBossMotion = Boolean(cfg.followBossMotion);
+      hb.isHoneyBearA01 = Boolean(cfg.isHoneyBearA01);
+      hb.honeybearA01 = null;
+      hb.isWobbleA01 = Boolean(cfg.isWobbleA01);
+      hb.wobbleA01 = null;
+      hb.roninA01 = null;
+      hb.usesCustomSweptStations = Boolean(cfg.usesCustomSweptStations || cfg.isHoneyBearA01 || cfg.isWobbleA01);
+      hb.hitMarkers = new Set();
+      hb.sweptHitboxes = null;
+      hb.floorWarningProjection = cfg.floorWarningProjection || null;
+      hb.notifyState = null;
+      hb.lastBeatIndex = 0;
       hb.weaponReachPx = cfg.weaponReachPx || 0;
       hb.chargeSpanPx = cfg.chargeSpanPx || 0;
       hb.originLockX = sh.x;
       hb.originLockY = sh.y;
-      hb.lockedAngle = sh.angle || 0;
+      hb.lockedAngle = cfg.lockedAngle ?? sh.angle ?? 0;
       hb.telegraphX = undefined;
       hb.telegraphY = undefined;
       hb.telegraphX2 = undefined;
@@ -590,6 +724,34 @@ export function spawnTelegraphHitbox(state, cfg) {
       hb.zoneOffsetX = cfg.zoneOffsetX || 0;
       hb.zoneOffsetY = cfg.zoneOffsetY || 0;
       hb.zoneIsBossAnchored = Boolean(cfg.zoneIsBossAnchored);
+      hb.rayAngleOffset = cfg.rayAngleOffset || 0;
+      hb.telegraphSource = cfg.telegraphSource || null;
+      hb.projectileIndex = typeof cfg.projectileIndex === 'number' ? cfg.projectileIndex : null;
+      hb.projectileTotal = typeof cfg.projectileTotal === 'number' ? cfg.projectileTotal : null;
+      hb.isProtectedBenchmark = Boolean(cfg.isProtectedBenchmark);
+      hb.isThrowCorridor = Boolean(cfg.isThrowCorridor);
+      hb.throwMaxRangePx = cfg.throwMaxRangePx || 0;
+      hb.isPerpWall = Boolean(cfg.isPerpWall);
+      hb.perpHalfLen = cfg.perpHalfLen || 115;
+      hb.isBungeeLeg2 = Boolean(cfg.isBungeeLeg2);
+      hb.bungeeLeg1Len = cfg.bungeeLeg1Len || 260;
+      hb.bungeeLeg2Len = cfg.bungeeLeg2Len || 210;
+      hb.bungeeTurnSign = cfg.bungeeTurnSign || 1;
+      hb.startOffsetPx = cfg.startOffsetPx || 0;
+      if (hb.shape.kind === 'capsule' && hb.startOffsetPx > 0) {
+        const ang0 = hb.shape.angle || 0;
+        const sx0 = hb.shape.x + Math.cos(ang0) * hb.startOffsetPx;
+        const sy0 = hb.shape.y + Math.sin(ang0) * hb.startOffsetPx;
+        const effLen0 = hb.shape.exactReach
+          ? Math.max(4, (hb.shape.length || 240) - hb.startOffsetPx - (hb.shape.radius || 24))
+          : (hb.shape.length || 240);
+        hb.shape.x = sx0;
+        hb.shape.y = sy0;
+        hb.shape.x2 = sx0 + Math.cos(ang0) * effLen0;
+        hb.shape.y2 = sy0 + Math.sin(ang0) * effLen0;
+        hb.originLockX = sx0;
+        hb.originLockY = sy0;
+      }
       return hb;
     }
   }
@@ -607,11 +769,12 @@ function clampToArena(state, entity, pad = 28) {
   else if (entity.y > maxY) entity.y = maxY;
 }
 
-function computePlayerHitDamage(player, dmgMult = 1, isSig = false, rng = Math.random, ngPlus = 0) {
+function computePlayerHitDamage(player, dmgMult = 1, isSig = false, rng = null, ngPlus = 0) {
+  const rollRng = typeof rng === 'function' ? rng : createSeededRng(0x4b495a55);
   const st = player.stats;
   const minD = Math.max(1, st.baseDmgMin || 8);
   const maxD = Math.max(minD, st.baseDmgMax || 14);
-  const roll = minD + rng() * (maxD - minD);
+  const roll = minD + rollRng() * (maxD - minD);
   const edmg = 1 + (st.edmgPct || 0) / 100;
   const eleMult = st.element && st.element !== 'physical' ? (1 + (st.eleDmgPct || 0) / 100) : 1;
   const sigBonus = isSig ? (1 + (st.sigDmgPct || 0) / 100) * (1 + (st.sigStarMult || 0)) : 1;
@@ -620,27 +783,12 @@ function computePlayerHitDamage(player, dmgMult = 1, isSig = false, rng = Math.r
   let dmg = ((roll + (st.flatDmg || 0)) * edmg + (st.flatEle || 0)) * eleMult * sigBonus * ngScale * dmgMult;
   const critChance = Math.min(0.75, Math.max(0, (st.critChancePct || 0) / 100));
   const deadlyChance = Math.min(1.0, Math.max(0, (st.deadlyChancePct || 0) / 100));
-  const isCrit = rng() < critChance;
-  const isDeadly = rng() < deadlyChance;
+  const isCrit = rollRng() < critChance;
+  const isDeadly = rollRng() < deadlyChance;
 
   if (isCrit) dmg *= 2.0 + Math.max(0, (st.critDmgPct || 0) - 100) / 100;
   if (isDeadly) dmg *= 2.0;
   return { damage: Math.max(1, Math.round(dmg)), isCrit, isDeadly };
-}
-
-function applyGrazeReward(state, fxX, fxY) {
-  const p = state.player;
-  p.grazeCount++;
-  if (p.dashCooldownFrames > 0) {
-    const floorRemaining = Math.max(0, ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES - p.framesSinceLastDash);
-    p.dashCooldownFrames = Math.max(floorRemaining, p.dashCooldownFrames - ENGINE_CONSTANTS.GRAZE_CDR_FRAMES);
-  }
-  spawnFloatText(state, fxX, fxY - 14, 'GRAZE', '#38bdf8', 0.92, 26);
-  for (let i = 0; i < 4; i++) {
-    const a = (Math.PI * 2 * i) / 4 + state.rng() * 0.5;
-    spawnParticle(state, fxX, fxY, Math.cos(a) * 2.8, Math.sin(a) * 2.8, '#38bdf8', 2.5, 16, '·');
-  }
-  state.events.push({ type: 'graze', x: fxX, y: fxY });
 }
 
 export function applyDamageToPlayer(state, rawDmg, srcX = 0, srcY = 0) {
@@ -775,25 +923,136 @@ function firePlayerPrimary(state) {
   const eleColorMap = { physical: '#e2e8f0', fire: '#fb923c', ice: '#38bdf8', lightning: '#facc15', poison: '#4ade80', void: '#c084fc' };
   const col = eleColorMap[st.element] || '#38bdf8';
 
-  // Strict Policy: Primary weapon emits 1 projectile per shot (zero multishot/homing/splitshot in gear).
   const ang = p.aimAngle;
+  const pBody = resolveEntity25DSpatialBody(p);
+  const nearestTarget = getNearestEnemy(state, p.x, p.y);
+  const isMelee = isPlayerMeleeWeapon(wType, p.heroForm);
+  const attackDesc = resolveAttackContractDescriptor(
+    isMelee ? 'player' : 'player_ranged',
+    wType,
+    {
+      resolution: isMelee ? ATTACK_RESOLUTION.SWEPT_MELEE : ATTACK_RESOLUTION.PROJECTILE,
+      targetSocket: BODY_TARGET_SOCKETS.TORSO,
+      strikeElevationZ: pBody.targetSockets.TORSO.z,
+      strikeThicknessZ: p.heroForm === 'werewolf' ? 42 : 36,
+      rangePx: maxRangePx,
+    }
+  );
+  const aim25 = computeWorld25DAim(
+    pBody,
+    nearestTarget || { kind: 'mob', x: p.x + Math.cos(ang) * 120, y: p.y + Math.sin(ang) * 120 },
+    attackDesc
+  );
+  const strikeZ = pBody.targetSockets.TORSO.z;
+  const strikeThickZ = attackDesc.strikeThicknessZ;
   const hit = computePlayerHitDamage(p, 1.0, false, state.rng, state.ngPlus);
-  spawnProjectile(state, {
-    owner: 'player', kind: 'weapon', spriteKey: wType, packKey: 'core_items',
-    x: p.x + Math.cos(ang) * 18, y: p.y + Math.sin(ang) * 18,
-    vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-    radius: wType === 'Staff' || wType === 'Crossbow' ? 12 : 10,
-    damage: hit.damage, element: st.element || 'physical', colorHex: col,
-    angle: ang, maxLifeFrames: 110, maxRangePx,
-    pierceLeft: st.pierce || 0, bounceLeft: st.bounce || 0,
-    isCrit: hit.isCrit, isDeadly: hit.isDeadly,
-  });
+
+  if (isMelee) {
+    // Universal 2.5D SWEPT_MELEE physical arc (3 swept weapon stations across hilt -> mid -> tip)
+    // Shares `sharedHitMobIds` with the canonical trailing slash-wave projectile so close targets
+    // take clean physical swept contact with ZERO double-damage while preserving 250-450px weapon wave range.
+    const sharedHitMobIds = [];
+    const meleeReach = Math.min(126, Math.max(82, Math.round(maxRangePx * 0.42)));
+    const arcHalf = p.heroForm === 'werewolf' ? 0.56 : 0.46;
+    const sweepR = p.heroForm === 'werewolf' ? 22 : 18;
+    const aStart = ang - arcHalf;
+    const aMid = ang;
+    const aEnd = ang + arcHalf;
+    const segs = [
+      {
+        station: 'SWEPT_BLADE_START',
+        x: p.x + Math.cos(aStart) * 20,
+        y: p.y + Math.sin(aStart) * 20,
+        x2: p.x + Math.cos(aStart) * meleeReach,
+        y2: p.y + Math.sin(aStart) * meleeReach,
+        radius: sweepR,
+      },
+      {
+        station: 'SWEPT_BLADE_APEX',
+        x: p.x + Math.cos(aMid) * 18,
+        y: p.y + Math.sin(aMid) * 18,
+        x2: p.x + Math.cos(aMid) * (meleeReach + 10),
+        y2: p.y + Math.sin(aMid) * (meleeReach + 10),
+        radius: sweepR + 2,
+      },
+      {
+        station: 'SWEPT_BLADE_END',
+        x: p.x + Math.cos(aEnd) * 20,
+        y: p.y + Math.sin(aEnd) * 20,
+        x2: p.x + Math.cos(aEnd) * meleeReach,
+        y2: p.y + Math.sin(aEnd) * meleeReach,
+        radius: sweepR,
+      },
+    ];
+    spawnTelegraphHitbox(state, {
+      owner: 'player',
+      sourceEntityId: p.id,
+      resolution: ATTACK_RESOLUTION.SWEPT_MELEE,
+      targetSocket: BODY_TARGET_SOCKETS.TORSO,
+      contactSource: p.heroForm === 'werewolf' ? 'WEREWOLF_CLAW_SWEEP' : `PLAYER_${String(wType).toUpperCase()}_BLADE`,
+      shape: {
+        kind: 'swept_multi_capsule',
+        x: p.x,
+        y: p.y,
+        angle: ang,
+        segments: segs,
+        elevationZ: strikeZ,
+        strikeThicknessZ: strikeThickZ,
+        isPhysicalHitbox: true,
+      },
+      lockFrame: 1,
+      activeStartFrame: 1,
+      activeEndFrame: 6,
+      totalFrames: 9,
+      damage: hit.damage,
+      element: st.element || 'physical',
+      label: `${wType} Sweep`,
+      trackPlayer: false,
+      weaponReachPx: meleeReach,
+      lockedAngle: ang,
+      sharedHitMobIds,
+    });
+    spawnProjectile(state, {
+      owner: 'player', kind: 'weapon', spriteKey: wType, packKey: 'core_items',
+      resolution: ATTACK_RESOLUTION.PROJECTILE, targetSocket: BODY_TARGET_SOCKETS.TORSO,
+      elevationZ: strikeZ, strikeThicknessZ: strikeThickZ, sharedHitMobIds,
+      x: p.x + Math.cos(ang) * 18, y: p.y + Math.sin(ang) * 18,
+      vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      radius: wType === 'Staff' || wType === 'Crossbow' ? 12 : 10,
+      damage: hit.damage, element: st.element || 'physical', colorHex: col,
+      angle: ang, maxLifeFrames: 110, maxRangePx,
+      pierceLeft: st.pierce || 0, bounceLeft: st.bounce || 0,
+      isCrit: hit.isCrit, isDeadly: hit.isDeadly,
+    });
+  } else {
+    // Ranged weapons emit explicit 2.5D PROJECTILE at torso elevation
+    spawnProjectile(state, {
+      owner: 'player', kind: 'weapon', spriteKey: wType, packKey: 'core_items',
+      resolution: ATTACK_RESOLUTION.PROJECTILE, targetSocket: BODY_TARGET_SOCKETS.TORSO,
+      elevationZ: strikeZ, strikeThicknessZ: strikeThickZ,
+      x: p.x + Math.cos(ang) * 18, y: p.y + Math.sin(ang) * 18,
+      vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      radius: wType === 'Staff' || wType === 'Crossbow' ? 12 : 10,
+      damage: hit.damage, element: st.element || 'physical', colorHex: col,
+      angle: ang, maxLifeFrames: 110, maxRangePx,
+      pierceLeft: st.pierce || 0, bounceLeft: st.bounce || 0,
+      isCrit: hit.isCrit, isDeadly: hit.isDeadly,
+    });
+  }
+
   p.pose = 'active';
   p.poseFrames = 12;
   p.attackAnimDuration = 12;
   p.lastAttackWeaponType = wType;
+  p.lastAttackResolution = isMelee ? ATTACK_RESOLUTION.SWEPT_MELEE : ATTACK_RESOLUTION.PROJECTILE;
+  p.lastAimElevationZ = aim25.aimElevationZ;
   p.attackHand = useOffhand ? 'left' : 'right';
-  state.events.push({ type: 'playerFire', weaponType: wType });
+  state.events.push({
+    type: 'playerFire',
+    weaponType: wType,
+    resolution: isMelee ? ATTACK_RESOLUTION.SWEPT_MELEE : ATTACK_RESOLUTION.PROJECTILE,
+    elevationZ: strikeZ,
+  });
 }
 
 export function executeDropSkillRelease(state) {
@@ -850,10 +1109,13 @@ export function executeDropSkillRelease(state) {
   state.events.push({ type: 'dropSkillFire', comboKey: combo.key });
 }
 
-export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPeriodic = false) {
+export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPeriodic = false, opts = {}) {
   const p = state.player;
   const st = p.stats;
-  const baseAng = p.aimAngle;
+  const autoTarget = opts.autoTarget || null;
+  const baseAng = typeof opts.aimAngle === 'number'
+    ? opts.aimAngle
+    : (autoTarget ? Math.atan2(autoTarget.y - p.y, autoTarget.x - p.x) : p.aimAngle);
   const eleColorMap = { physical: '#f8fafc', fire: '#f97316', ice: '#38bdf8', lightning: '#facc15', poison: '#4ade80', void: '#c084fc' };
   const col = eleColorMap[st.element] || '#facc15';
   const hit = computePlayerHitDamage(p, isPeriodic ? 1.5 : 2.1, true, state.rng, state.ngPlus);
@@ -879,7 +1141,7 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
       angle: baseAng, maxLifeFrames: 90, pierceLeft: 6, isCrit: hit.isCrit, isDeadly: hit.isDeadly, isSpecial: true,
     });
   } else if (spellKey === 'spell_meteor' || spellKey === 'spell_rain_barrage' || spellKey === 'spell_venom_cloud') {
-    const target = getNearestEnemy(state, state.input.aimX, state.input.aimY);
+    const target = autoTarget || getNearestEnemy(state, state.input.aimX, state.input.aimY);
     const tx = target ? target.x : p.x + Math.cos(baseAng) * 220;
     const ty = target ? target.y : p.y + Math.sin(baseAng) * 220;
     spawnTelegraphHitbox(state, {
@@ -910,7 +1172,8 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
 
   p.pose = 'windup';
   p.poseFrames = 14;
-  state.events.push({ type: 'signature', spellKey });
+  p.autoSignaturesCast = (p.autoSignaturesCast || 0) + 1;
+  state.events.push({ type: 'signature', spellKey, automatic: true });
 }
 
 export function startSpaceInvadersMode(state) {
@@ -1182,7 +1445,8 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     p.invulnFrames = Math.max(p.invulnFrames, 14);
     if (mLen > 0.1) { p.dashDirX = mx; p.dashDirY = my; }
     else { p.dashDirX = Math.cos(p.aimAngle); p.dashDirY = Math.sin(p.aimAngle); }
-    state.events.push({ type: 'dash', x: p.x, y: p.y });
+    const disjointedCount = disjointHomingProjectilesOnDash(state.pools.projectiles, 'enemy');
+    state.events.push({ type: 'dash', x: p.x, y: p.y, disjointedCount });
     for (let i = 0; i < 8; i++) {
       spawnParticle(state, p.x, p.y, -p.dashDirX * 1.8 + (state.rng() - 0.5) * 2, -p.dashDirY * 1.8 + (state.rng() - 0.5) * 2, '#38bdf8', 3, 18, '»');
     }
@@ -1232,11 +1496,27 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     state.events.push({ type: 'potion', x: p.x, y: p.y });
   }
 
-  if (p.signatureCooldownFrames <= 0 && p.hp > 0 && consumeBufferedAction(state.inputBuffer, 'signature')) {
-    const cdr = Math.min(0.5, Math.max(0, (st.cdrPct || 0) / 100));
-    p.signatureCooldownFrames = Math.max(120, Math.round(300 * (1 - cdr)));
-    const mainSpell = activeSpells[0]?.key ? `spell_${activeSpells[0].key}` : 'spell_fan_volley';
-    triggerSignatureSpell(state, mainSpell, false);
+  // Creator Gameplay Requirement: Signature spells cast automatically when ready & enemies are in range.
+  // Discard any legacy manual 'signature' input buffer entries.
+  consumeBufferedAction(state.inputBuffer, 'signature');
+  if (p.signatureCooldownFrames <= 0 && p.hp > 0 && !state.spaceInvaders?.active) {
+    const nearestThreat = getNearestEnemy(state, p.x, p.y);
+    if (nearestThreat) {
+      const mainSpell = activeSpells[0]?.key
+        ? (activeSpells[0].key.startsWith('spell_') ? activeSpells[0].key : `spell_${activeSpells[0].key}`)
+        : 'spell_fan_volley';
+      const isRadial = mainSpell === 'spell_nova_ring' || mainSpell === 'spell_aegis_nova';
+      const maxRange = isRadial ? 340 : 580;
+      const distToThreat = Math.hypot(nearestThreat.x - p.x, nearestThreat.y - p.y);
+      if (distToThreat <= maxRange) {
+        const cdr = Math.min(0.5, Math.max(0, (st.cdrPct || 0) / 100));
+        p.signatureCooldownFrames = Math.max(120, Math.round(300 * (1 - cdr)));
+        triggerSignatureSpell(state, mainSpell, false, {
+          autoTarget: nearestThreat,
+          aimAngle: Math.atan2(nearestThreat.y - p.y, nearestThreat.x - p.x),
+        });
+      }
+    }
   }
 
   for (let i = 0; i < activeSpells.length; i++) {
@@ -1245,10 +1525,16 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     const key = sp.key;
     if (p.specialCooldowns[key] === undefined) p.specialCooldowns[key] = 90;
     if (p.specialCooldowns[key] > 0) p.specialCooldowns[key]--;
-    else if (p.hp > 0 && state.enemies.some((e) => !e.dead && e.hp > 0)) {
-      const cdr = Math.min(0.5, Math.max(0, (st.cdrPct || 0) / 100));
-      p.specialCooldowns[key] = Math.max(150, Math.round((sp.cooldownFrames || 480) * (1 - cdr)));
-      triggerSignatureSpell(state, key.startsWith('spell_') ? key : `spell_${key}`, true);
+    else if (p.hp > 0 && !state.spaceInvaders?.active) {
+      const nearestThreat = getNearestEnemy(state, p.x, p.y);
+      if (nearestThreat && Math.hypot(nearestThreat.x - p.x, nearestThreat.y - p.y) <= 580) {
+        const cdr = Math.min(0.5, Math.max(0, (st.cdrPct || 0) / 100));
+        p.specialCooldowns[key] = Math.max(150, Math.round((sp.cooldownFrames || 480) * (1 - cdr)));
+        triggerSignatureSpell(state, key.startsWith('spell_') ? key : `spell_${key}`, true, {
+          autoTarget: nearestThreat,
+          aimAngle: Math.atan2(nearestThreat.y - p.y, nearestThreat.x - p.x),
+        });
+      }
     }
   }
 
@@ -1283,7 +1569,8 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
         const src = state.enemies.find((e) => e.id === hb.sourceEntityId);
         if (src) {
           const ang = Math.atan2(p.y - src.y, p.x - src.x);
-          hb.lockedAngle = ang;
+          const effAng = ang + (hb.rayAngleOffset || 0);
+          hb.lockedAngle = effAng;
           if (hb.shape.kind === 'circle' || hb.shape.kind === 'ellipse') {
             if (hb.zoneOffsetX || hb.zoneOffsetY) {
               hb.shape.x = Math.max(state.marginX + 50, Math.min(state.arenaW - state.marginX - 50, p.x + hb.zoneOffsetX));
@@ -1291,16 +1578,48 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
             } else {
               hb.shape.x = p.x; hb.shape.y = p.y;
             }
-            hb.shape.angle = ang;
+            hb.shape.angle = effAng;
+          } else if (hb.isBungeeLeg2 && hb.shape.kind === 'capsule') {
+            const bendX = src.x + Math.cos(ang) * (hb.bungeeLeg1Len || 260);
+            const bendY = src.y + Math.sin(ang) * (hb.bungeeLeg1Len || 260);
+            const leg2Ang = ang + (hb.bungeeTurnSign || 1) * (Math.PI * 0.5);
+            const leg2Len = hb.bungeeLeg2Len || 210;
+            const effLen = hb.shape.exactReach ? Math.max(4, leg2Len - (hb.shape.radius || 16)) : leg2Len;
+            hb.shape.x = bendX;
+            hb.shape.y = bendY;
+            hb.shape.x2 = bendX + Math.cos(leg2Ang) * effLen;
+            hb.shape.y2 = bendY + Math.sin(leg2Ang) * effLen;
+            hb.shape.angle = leg2Ang;
+            hb.lockedAngle = leg2Ang;
+            hb.originLockX = bendX;
+            hb.originLockY = bendY;
+          } else if (hb.isPerpWall && hb.shape.kind === 'capsule') {
+            const perp = ang + Math.PI * 0.5;
+            const hl = hb.perpHalfLen || 115;
+            hb.shape.x = p.x + Math.cos(perp) * hl;
+            hb.shape.y = p.y + Math.sin(perp) * hl;
+            hb.shape.x2 = p.x - Math.cos(perp) * hl;
+            hb.shape.y2 = p.y - Math.sin(perp) * hl;
+            hb.shape.angle = perp;
+            hb.originLockX = hb.shape.x;
+            hb.originLockY = hb.shape.y;
           } else if (hb.shape.kind === 'capsule' || hb.shape.kind === 'obb' || hb.shape.kind === 'ring_arc') {
-            hb.shape.x = src.x; hb.shape.y = src.y; hb.shape.angle = ang;
-            hb.originLockX = src.x; hb.originLockY = src.y;
+            const off = hb.shape.kind === 'capsule' ? (hb.startOffsetPx || 0) : 0;
+            const sx = src.x + Math.cos(effAng) * off;
+            const sy = src.y + Math.sin(effAng) * off;
+            hb.shape.x = sx; hb.shape.y = sy; hb.shape.angle = effAng;
+            hb.originLockX = sx; hb.originLockY = sy;
             if (hb.shape.kind === 'capsule') {
+              if (hb.isThrowCorridor) {
+                const distToP = Math.hypot(p.x - src.x, p.y - src.y);
+                const maxR = hb.throwMaxRangePx || hb.shape.length || 280;
+                hb.shape.length = Math.max(40, Math.min(maxR, distToP));
+              }
               const effLen = hb.shape.exactReach
-                ? Math.max(4, (hb.shape.length || 240) - (hb.shape.radius || 24))
+                ? Math.max(4, (hb.shape.length || 240) - off - (hb.shape.radius || 24))
                 : (hb.shape.length || 240);
-              hb.shape.x2 = src.x + Math.cos(ang) * effLen;
-              hb.shape.y2 = src.y + Math.sin(ang) * effLen;
+              hb.shape.x2 = sx + Math.cos(effAng) * effLen;
+              hb.shape.y2 = sy + Math.sin(effAng) * effLen;
             }
           }
         }
@@ -1318,7 +1637,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       hb.phase = 'windup_lock';
     } else if (hb.elapsedFrames <= hb.activeEndFrame) {
       hb.phase = 'active';
-      if (hb.followBossMotion && hb.owner === 'enemy' && hb.shape.kind === 'capsule') {
+      if (hb.followBossMotion && !hb.usesCustomSweptStations && hb.owner === 'enemy' && hb.shape.kind === 'capsule') {
         const src = state.enemies.find((e) => e.id === hb.sourceEntityId);
         if (src) {
           const ang = hb.lockedAngle ?? hb.shape.angle ?? 0;
@@ -1343,21 +1662,39 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
         }
       }
       if (hb.owner === 'enemy' && p.hp > 0 && !hb.visualOnly && hb.damage > 0) {
-        const res = evaluateHitAndGraze(p.x, p.y, p.hurtboxRadius, hb.shape);
+        let res = 'miss';
+        if (hb.resolution === ATTACK_RESOLUTION.TARGETED_MELEE) {
+          const src = state.enemies.find((e) => e.id === hb.sourceEntityId);
+          const contact = evaluateUniversal25DContact({
+            resolution: ATTACK_RESOLUTION.TARGETED_MELEE,
+            activePhase: true,
+            damagePointReached: true,
+            attacker: src || { kind: 'mob', x: hb.shape.x, y: hb.shape.y },
+            target: p,
+            aimAngle: hb.lockedAngle ?? hb.shape.angle ?? 0,
+            combatReachPx: hb.weaponReachPx || hb.shape.length || 58,
+            weaponElevationZ: hb.shape.elevationZ,
+            weaponStrikeThicknessZ: hb.shape.strikeThicknessZ,
+          });
+          res = contact.hit ? 'hit' : 'miss';
+        } else {
+          res = evaluateHitAndGraze(p.x, p.y, p.hurtboxRadius, hb.shape, p);
+        }
         if (res === 'hit' && !hb.didHitPlayer) {
           hb.didHitPlayer = true;
           applyDamageToPlayer(state, hb.damage, hb.shape.x, hb.shape.y);
           if (hb.statusEffect) applyStatusToPlayer(state, hb.statusEffect, hb.statusFrames || 120, hb.shape.x, hb.shape.y);
-        } else if (res === 'graze' && !hb.didGrazePlayer && !hb.didHitPlayer) {
-          hb.didGrazePlayer = true;
-          applyGrazeReward(state, p.x, p.y);
         }
       } else if (hb.owner === 'player') {
         for (let eIdx = 0; eIdx < state.enemies.length; eIdx++) {
           const en = state.enemies[eIdx];
           if (en.dead || en.hp <= 0 || hb.hitMobIds.includes(en.id)) continue;
-          if (pointTestCombatShape(en.x, en.y, en.hurtboxRadius || 28, hb.shape)) {
+          if (hb.sharedHitMobIds && hb.sharedHitMobIds.includes(en.id)) continue;
+          const enBody = resolveEntity25DSpatialBody(en);
+          if (pointTestCombatShape(en.x, en.y, en.hurtboxRadius || 28, hb.shape, enBody.hurtVolume.zMin, enBody.hurtVolume.zMax)) {
+            if (!claimSweepHitMarker(hb, en.id)) continue;
             hb.hitMobIds.push(en.id);
+            if (hb.sharedHitMobIds) hb.sharedHitMobIds.push(en.id);
             applyDamageToEnemy(state, en, hb.damage, false, false);
           }
         }
@@ -1371,6 +1708,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
 
   // Step active Sandbox Attack Zones (Blizzard, 3-Gap Ice Barrier, Ice Spires, Caltrops, Bungee Wall, Fire Seal, Puddles)
   const zones = state.zones || [];
+  const pBodyZones = p.hp > 0 ? resolveEntity25DSpatialBody(p) : null;
   for (let zi = zones.length - 1; zi >= 0; zi--) {
     const z = zones[zi];
     z.lifeFrames++;
@@ -1380,6 +1718,14 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       continue;
     }
     if (z.visualOnly || p.hp <= 0 || z.lifeFrames < z.warmupFrames) continue;
+
+    // Universal 2.5D vertical Z-band clearance check for ground/persistent fields
+    if (pBodyZones && typeof z.elevationZ === 'number') {
+      const zThick = typeof z.strikeThicknessZ === 'number' ? z.strikeThicknessZ : 24;
+      const zBottom = z.elevationZ - zThick * 0.5;
+      const zTop = z.elevationZ + zThick * 0.5;
+      if (zBottom > pBodyZones.hurtVolume.zMax || zTop < pBodyZones.hurtVolume.zMin) continue;
+    }
 
     if (z.kind === 'frost_barrier_cage') {
       const dist = Math.hypot(p.x - z.x, p.y - z.y);
@@ -1408,9 +1754,17 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     }
 
     if (z.kind === 'isoka_bungee_wall') {
-      const hitWall = pointTestCombatShape(p.x, p.y, p.hurtboxRadius * 0.85, {
-        kind: 'capsule', x: z.x, y: z.y, x2: z.x2, y2: z.y2, radius: 14,
-      });
+      const hitWall = pointTestCombatShape(
+        p.x,
+        p.y,
+        p.hurtboxRadius * 0.85,
+        {
+          kind: 'capsule', x: z.x, y: z.y, x2: z.x2, y2: z.y2, radius: 14,
+          elevationZ: z.elevationZ, strikeThicknessZ: z.strikeThicknessZ,
+        },
+        pBodyZones ? pBodyZones.hurtVolume.zMin : 0,
+        pBodyZones ? pBodyZones.hurtVolume.zMax : null
+      );
       if (hitWall && z.lifeFrames % 45 === 0) {
         applyDamageToPlayer(state, z.damage, (z.x + z.x2) * 0.5, (z.y + z.y2) * 0.5);
         applyStatusToPlayer(state, 'ROOT', 60);
@@ -1476,7 +1830,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
         maxLifeFrames: 900, tickInterval: 45, colorHex: '#f472b6',
       });
     } else if (pr.spawnZoneOnEnd) {
-      spawnAttackZone(state, { ...pr.spawnZoneOnEnd, x: pr.x, y: pr.y });
+      spawnAttackZone(state, { ...pr.spawnZoneOnEnd, x: pr.spawnZoneOnEnd.x ?? pr.x, y: pr.spawnZoneOnEnd.y ?? pr.y });
     }
   };
 
@@ -1485,6 +1839,23 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
   const maxX = state.arenaW - state.marginX;
   const minY = state.marginY;
   const maxY = state.arenaH - 28;
+  // Hoist 2.5D hurt-volume bounds outside the 512-slot projectile loop to avoid per-projectile allocations
+  const pHurtR = (p.hurtboxRadius || 15) * ENGINE_CONSTANTS.HITBOX_FORGIVENESS_SCALE;
+  const pZMin = pBodyZones ? pBodyZones.hurtVolume.zMin : 0;
+  const pZMax = pBodyZones ? pBodyZones.hurtVolume.zMax : null;
+  const enemies = state.enemies;
+  const enZMinArr = state._enZMinScratch || (state._enZMinScratch = []);
+  const enZMaxArr = state._enZMaxScratch || (state._enZMaxScratch = []);
+  const enLen = enemies.length;
+  enZMinArr.length = enLen;
+  enZMaxArr.length = enLen;
+  for (let ei = 0; ei < enLen; ei++) {
+    const en = enemies[ei];
+    if (en.dead || en.hp <= 0) continue;
+    const eb = resolveEntity25DSpatialBody(en);
+    enZMinArr[ei] = eb.hurtVolume.zMin;
+    enZMaxArr[ei] = eb.hurtVolume.zMax;
+  }
 
   for (let i = 0; i < projs.length; i++) {
     const pr = projs[i];
@@ -1498,7 +1869,7 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
 
     if (pr.owner === 'enemy' && pr.boomerangAtFrame > 0 && !pr.returnedOnce && pr.lifeFrames >= pr.boomerangAtFrame) {
       pr.returnedOnce = true;
-      const caster = pr.casterEntityId ? state.enemies.find((e) => e.id === pr.casterEntityId && !e.dead) : null;
+      const caster = (!pr.straightReturn && pr.casterEntityId) ? state.enemies.find((e) => e.id === pr.casterEntityId && !e.dead) : null;
       if (caster) {
         const spd = Math.hypot(pr.vx, pr.vy) || 7.2;
         const aBack = Math.atan2(caster.y - pr.y, caster.x - pr.x);
@@ -1546,9 +1917,10 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
         pr.bungeeLegTraveled = 0;
         pr.bungeeTurnsLeft--;
         const spd = Math.hypot(pr.vx, pr.vy) || 8.0;
-        const toPlayer = Math.atan2(p.y - pr.y, p.x - pr.x);
         const curAng = Math.atan2(pr.vy, pr.vx);
-        const sign = Math.sin(toPlayer - curAng) >= 0 ? 1 : -1;
+        const sign = pr.bungeeFixedSign
+          ? pr.bungeeFixedSign
+          : (Math.sin(Math.atan2(p.y - pr.y, p.x - pr.x) - curAng) >= 0 ? 1 : -1);
         const nextAng = curAng + sign * (Math.PI * 0.5);
         pr.vx = Math.cos(nextAng) * spd;
         pr.vy = Math.sin(nextAng) * spd;
@@ -1577,27 +1949,35 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       continue;
     }
 
+    const prZHalf = (typeof pr.strikeThicknessZ === 'number' ? pr.strikeThicknessZ : 28) * 0.5;
+    const prHasZ = typeof pr.elevationZ === 'number';
+    const prZMin = prHasZ ? pr.elevationZ - prZHalf : 0;
+    const prZMax = prHasZ ? pr.elevationZ + prZHalf : 0;
+
     if (pr.owner === 'enemy' && p.hp > 0) {
-      const res = evaluateHitAndGraze(p.x, p.y, p.hurtboxRadius, { kind: 'circle', x: pr.x, y: pr.y, radius: pr.radius });
-      if (res === 'hit') {
+      const zOk = !prHasZ || pZMax === null || !(prZMin > pZMax || prZMax < pZMin);
+      const dx = p.x - pr.x;
+      const dy = p.y - pr.y;
+      const rSum = pHurtR + pr.radius;
+      if (zOk && dx * dx + dy * dy <= rSum * rSum) {
         applyDamageToPlayer(state, pr.damage, pr.x, pr.y);
         if (pr.statusEffect) applyStatusToPlayer(state, pr.statusEffect, pr.statusFrames || 120, pr.x, pr.y);
         triggerEnemyProjEnd(pr, true);
         pr.active = false;
         continue;
-      } else if (res === 'graze' && !pr.grazed) {
-        pr.grazed = true;
-        applyGrazeReward(state, pr.x, pr.y);
       }
     } else if (pr.owner === 'player') {
-      for (let eIdx = 0; eIdx < state.enemies.length; eIdx++) {
-        const en = state.enemies[eIdx];
+      for (let eIdx = 0; eIdx < enLen; eIdx++) {
+        const en = enemies[eIdx];
         if (en.dead || en.hp <= 0 || en.id === pr.lastHitId) continue;
-        const rad = (en.hurtboxRadius || 28) + pr.radius;
-        const dx = pr.x - en.x;
-        const dy = pr.y - en.y;
-        if (dx * dx + dy * dy <= rad * rad) {
+        if (pr.sharedHitMobIds && pr.sharedHitMobIds.includes(en.id)) continue;
+        if (prHasZ && (prZMin > enZMaxArr[eIdx] || prZMax < enZMinArr[eIdx])) continue;
+        const dx = en.x - pr.x;
+        const dy = en.y - pr.y;
+        const rSum = (en.hurtboxRadius || 28) + pr.radius;
+        if (dx * dx + dy * dy <= rSum * rSum) {
           pr.lastHitId = en.id;
+          if (pr.sharedHitMobIds) pr.sharedHitMobIds.push(en.id);
           applyDamageToEnemy(state, en, pr.damage, pr.isCrit, pr.isDeadly);
 
           if (pr.explodeRadius > 0) {
@@ -1664,6 +2044,39 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     if (ft.life >= ft.maxLife) { ft.active = false; continue; }
     ft.y += ft.vy; ft.vy *= 0.96;
   }
+
+  // Standardized dual-radius hull sync + unit separation (prevents trash mobs from stacking into one glyph)
+  p.facingRad = p.aimAngle;
+  if (state.enemies.length > 0) {
+    for (let i = 0; i < state.enemies.length; i++) {
+      const en = state.enemies[i];
+      if (!en || en.dead || en.hp <= 0) continue;
+      if (!en.hullClass || !Number.isFinite(en.collisionRadius)) {
+        applyStandardHullToEntity(en, { isBoss: Boolean(en.isBoss), isElite: Boolean(en.isElite) });
+      }
+    }
+    if (state.enemies.length > 1) {
+      resolveUnitSeparation(state.enemies, {
+        minX: state.marginX,
+        maxX: state.arenaW - state.marginX,
+        minY: state.marginY,
+        maxY: state.arenaH - state.marginY,
+      }, 1);
+    }
+  }
+
+  if (state.recordSimInput || state.debugShowHulls) {
+    recordSimInputFrame(state.simInputLog, state.tick, {
+      mx,
+      my,
+      aimX: state.input.aimX,
+      aimY: state.input.aimY,
+      attack: Boolean(state.input.attack),
+      dash: p.dashActiveFrames === 10,
+      potion: p.potionCooldownFrames === 90,
+    });
+    state.lastStateHash = computeSimStateHash(state);
+  }
 }
 
-export { triggerBufferedAction, D2_IAS_BREAKPOINTS_PCT };
+export { triggerBufferedAction, D2_IAS_BREAKPOINTS_PCT, computeSimStateHash };

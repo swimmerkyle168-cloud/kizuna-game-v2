@@ -11,12 +11,13 @@
 
 import { HERO_ANIMATION_STATES, HERO_SOCKET_LAYER_Z } from './hydrogen_contracts.mjs';
 import { sharedItemIconAtlas } from './item_art_engine.mjs';
+import { HERO_RENDER_SCALES } from './scale_projection_contract.mjs';
 
-export const HERO_FOOT_OFFSET_Y = 30;
+export const HERO_FOOT_OFFSET_Y = 36;
 export const BOSS_FOOT_OFFSET_Y = 44;
 export const MOB_FOOT_OFFSET_Y = 24;
-export const HERO_DEFAULT_SCALE = 0.42;
-export const HERO_WEREWOLF_SCALE = 0.48;
+export const HERO_DEFAULT_SCALE = HERO_RENDER_SCALES.humanoidBaseline;
+export const HERO_WEREWOLF_SCALE = HERO_RENDER_SCALES.werewolfBeast;
 
 export function getHeroRenderScale(player) {
   if (!player) return HERO_DEFAULT_SCALE;
@@ -44,6 +45,170 @@ const ELEMENT_RIBBON_COLORS = Object.freeze({
   poison: { core: '#dcfce7', edge: '#22c55e' },
   void: { core: '#f3e8ff', edge: '#a855f7' },
 });
+
+export const APPEARANCE_PALETTES = Object.freeze({
+  obsidian_gold: { primary: '#1e2433', trim: '#d4a938', accent: '#f5d073', hair: '#2e241f' },
+  rime_silver:   { primary: '#17283b', trim: '#7dd3fc', accent: '#e0f2fe', hair: '#cbd5e1' },
+  crimson_oath:  { primary: '#2f141c', trim: '#f43f5e', accent: '#fda4af', hair: '#3b151e' },
+  astral_violet: { primary: '#241738', trim: '#c084fc', accent: '#f3e8ff', hair: '#4c1d95' },
+  emerald_watch: { primary: '#122922', trim: '#34d399', accent: '#a7f3d0', hair: '#1f2937' },
+});
+
+export const BLADE_FINISH_COLORS = Object.freeze({
+  citadel_steel: { core: '#f8fafc', edge: '#94a3b8' },
+  antique_gold:  { core: '#fef3c7', edge: '#d4a938' },
+  glacial_ice:   { core: '#e0f2fe', edge: '#38bdf8' },
+  ember_forged:  { core: '#fed7aa', edge: '#f97316' },
+  void_edged:    { core: '#f3e8ff', edge: '#a855f7' },
+});
+
+export function resolvePlayerAppearanceColors(appearance = null) {
+  const app = appearance && typeof appearance === 'object' ? appearance : {};
+  const pal = APPEARANCE_PALETTES[app.paletteId] || APPEARANCE_PALETTES.obsidian_gold;
+  const blade = BLADE_FINISH_COLORS[app.bladeFinish] || BLADE_FINISH_COLORS.citadel_steel;
+  return { ...pal, bladeCore: blade.core, bladeEdge: blade.edge };
+}
+
+function safeQuadCurve(ctx, cpx, cpy, x, y) {
+  if (typeof ctx.quadraticCurveTo === 'function') ctx.quadraticCurveTo(cpx, cpy, x, y);
+  else ctx.lineTo(x, y);
+}
+
+function drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, animTime = 0, scale = 1) {
+  if (!appearance || appearance.backProp === 'none') return;
+  const cols = resolvePlayerAppearanceColors(appearance);
+  const sway = Math.sin(animTime * 0.12) * 2.5 * scale;
+  const facingNorth = dir === 'N' || dir === 'NE' || dir === 'NW';
+  ctx.save();
+  ctx.translate(feetX, feetY);
+  if (appearance.backProp === 'obsidian_cloak') {
+    ctx.fillStyle = cols.primary;
+    ctx.strokeStyle = cols.trim;
+    ctx.lineWidth = Math.max(1.1, 1.5 * scale);
+    ctx.beginPath();
+    ctx.moveTo(-11 * scale, -42 * scale);
+    ctx.lineTo(11 * scale, -42 * scale);
+    ctx.lineTo((18 + sway) * scale, -7 * scale);
+    safeQuadCurve(ctx, sway * 0.5 * scale, -3 * scale, (-18 + sway) * scale, -7 * scale);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (appearance.backProp === 'gilded_scarf') {
+    ctx.fillStyle = cols.trim;
+    ctx.strokeStyle = cols.accent;
+    ctx.lineWidth = Math.max(1, 1.2 * scale);
+    ctx.beginPath();
+    ctx.moveTo(-6 * scale, -40 * scale);
+    ctx.lineTo(6 * scale, -40 * scale);
+    ctx.lineTo((14 + sway * 1.4) * scale, -14 * scale);
+    ctx.lineTo((4 + sway * 1.1) * scale, -18 * scale);
+    ctx.lineTo((-5 + sway * 0.9) * scale, -12 * scale);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (appearance.backProp === 'dawn_wings') {
+    const spread = (facingNorth ? 1.08 : 0.96) * scale;
+    ctx.fillStyle = cols.accent;
+    ctx.strokeStyle = cols.trim;
+    ctx.lineWidth = Math.max(1, 1.4 * scale);
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * 6 * scale, -38 * scale);
+      ctx.lineTo(sx * (24 + Math.abs(sway)) * spread, -52 * scale);
+      ctx.lineTo(sx * (20 + Math.abs(sway) * 0.6) * spread, -26 * scale);
+      ctx.lineTo(sx * 7 * scale, -30 * scale);
+      ctx.closePath();
+      ctx.globalAlpha = 0.86;
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawFrontAppearanceLayer(ctx, appearance, dir, feetX, feetY, scale = 1) {
+  if (!appearance) return;
+  const cols = resolvePlayerAppearanceColors(appearance);
+  const headY = feetY - 52 * scale;
+  const torsoY = feetY - 34 * scale;
+  ctx.save();
+
+  // Torso accent sash / armor trim
+  if (appearance.torso === 'gilded_tabard' || appearance.torso === 'obsidian_plate' || appearance.torso === 'rime_coat') {
+    ctx.fillStyle = appearance.torso === 'gilded_tabard' ? cols.trim : cols.primary;
+    ctx.strokeStyle = cols.accent;
+    ctx.lineWidth = Math.max(1, 1.3 * scale);
+    ctx.beginPath();
+    ctx.roundRect?.(feetX - 8 * scale, torsoY - 5 * scale, 16 * scale, 15 * scale, 3 * scale);
+    if (!ctx.roundRect) ctx.rect(feetX - 8 * scale, torsoY - 5 * scale, 16 * scale, 15 * scale);
+    ctx.globalAlpha = 0.72;
+    ctx.fill();
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Hair style silhouette accent
+  if (appearance.hair && appearance.hair !== 'classic_swept') {
+    ctx.fillStyle = cols.hair;
+    ctx.strokeStyle = cols.trim;
+    ctx.lineWidth = Math.max(0.8, 1.0 * scale);
+    ctx.beginPath();
+    if (appearance.hair === 'crest_tuft') {
+      ctx.moveTo(feetX - 5 * scale, headY - 4 * scale);
+      ctx.lineTo(feetX, headY - 14 * scale);
+      ctx.lineTo(feetX + 6 * scale, headY - 4 * scale);
+      ctx.closePath();
+    } else if (appearance.hair === 'high_ponytail') {
+      const side = (dir === 'W' || dir === 'NW' || dir === 'SW') ? 9 : -9;
+      ctx.moveTo(feetX, headY - 6 * scale);
+      safeQuadCurve(ctx, feetX + side * 1.4 * scale, headY - 11 * scale, feetX + side * 1.5 * scale, headY + 6 * scale);
+      ctx.lineTo(feetX + side * 0.6 * scale, headY + 3 * scale);
+      ctx.closePath();
+    } else if (appearance.hair === 'long_mantle') {
+      ctx.moveTo(feetX - 10 * scale, headY - 3 * scale);
+      ctx.lineTo(feetX - 12 * scale, headY + 13 * scale);
+      ctx.lineTo(feetX + 12 * scale, headY + 13 * scale);
+      ctx.lineTo(feetX + 10 * scale, headY - 3 * scale);
+      ctx.closePath();
+    }
+    ctx.fill();
+  }
+
+  // Headgear accent
+  if (appearance.headgear === 'gold_circlet') {
+    ctx.strokeStyle = cols.trim;
+    ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+    ctx.beginPath();
+    ctx.arc(feetX, headY - 2 * scale, 9.5 * scale, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+    ctx.fillStyle = cols.accent;
+    ctx.beginPath();
+    ctx.arc(feetX, headY - 11 * scale, 2.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (appearance.headgear === 'citadel_hood') {
+    ctx.fillStyle = cols.primary;
+    ctx.strokeStyle = cols.trim;
+    ctx.lineWidth = Math.max(1.1, 1.5 * scale);
+    ctx.beginPath();
+    ctx.moveTo(feetX - 11 * scale, headY + 3 * scale);
+    safeQuadCurve(ctx, feetX, headY - 17 * scale, feetX + 11 * scale, headY + 3 * scale);
+    ctx.closePath();
+    ctx.globalAlpha = 0.85;
+    ctx.fill();
+    ctx.stroke();
+  } else if (appearance.headgear === 'ribbon_band') {
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = Math.max(1.6, 2.4 * scale);
+    ctx.beginPath();
+    ctx.moveTo(feetX - 9 * scale, headY - 5 * scale);
+    ctx.lineTo(feetX + 9 * scale, headY - 5 * scale);
+    ctx.moveTo(feetX + 8 * scale, headY - 5 * scale);
+    ctx.lineTo(feetX + 15 * scale, headY + 4 * scale);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
 
 export function getPackNeutralToeOffset(pack, dir = 'S') {
   if (!pack) return 0;
@@ -237,7 +402,10 @@ function drawHeroAttackRibbon(ctx, p, animState, feetX, feetY) {
   const dur = Math.max(1, p.attackAnimDuration || 12);
   const t = 1 - Math.max(0, p.poseFrames || 0) / dur;
   const ele = p.stats?.element || 'physical';
-  const pal = ELEMENT_RIBBON_COLORS[ele] || ELEMENT_RIBBON_COLORS.physical;
+  const bladeFinish = p.appearance?.bladeFinish && BLADE_FINISH_COLORS[p.appearance.bladeFinish]
+    ? BLADE_FINISH_COLORS[p.appearance.bladeFinish]
+    : null;
+  const pal = (ele === 'physical' && bladeFinish) ? bladeFinish : (ELEMENT_RIBBON_COLORS[ele] || ELEMENT_RIBBON_COLORS.physical);
   const aim = p.aimAngle || 0;
   const cx = feetX;
   const cy = feetY - HERO_FOOT_OFFSET_Y;
@@ -439,7 +607,11 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     ctx.globalAlpha = 0.55;
   }
 
-  // 4. Back-Z equipment sockets (rendered behind hero body)
+  // 4. Back-Z appearance & equipment sockets (rendered behind hero body)
+  const facingBack = dir === 'N' || dir === 'NE' || dir === 'NW';
+  if (p.appearance && !facingBack) {
+    drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, heroScale / HERO_DEFAULT_SCALE);
+  }
   if (eq.neck && zOrder.neck === 'back') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true);
   if (eq.leftHand && zOrder.leftArm === 'back') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 22, false);
   if (eq.rightHand && zOrder.rightArm === 'back') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 22, false);
@@ -457,13 +629,20 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     { offsetX, offsetY, scaleX, scaleY, rotation }
   );
   if (!drewBody) {
-    ctx.fillStyle = '#38bdf8';
+    const appCol = resolvePlayerAppearanceColors(p.appearance);
+    ctx.fillStyle = appCol.trim || '#38bdf8';
     ctx.beginPath();
     ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 6. Front-Z equipment sockets (rendered in front of hero body)
+  // 6. Front-Z appearance & equipment sockets (rendered in front of hero body)
+  if (p.appearance) {
+    drawFrontAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, heroScale / HERO_DEFAULT_SCALE);
+    if (facingBack) {
+      drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, heroScale / HERO_DEFAULT_SCALE);
+    }
+  }
   if (eq.neck && zOrder.neck === 'front') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true);
   if (eq.leftHand && zOrder.leftArm === 'front') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 22, false);
   if (eq.rightHand && zOrder.rightArm === 'front') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 22, false);
@@ -502,5 +681,101 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     ctx.restore();
   }
 
+  return true;
+}
+
+/**
+ * Player-safe rotatable 8-direction character portrait renderer used on Save Cards,
+ * Character Creation preview, and the Shop / Loadout Paperdoll.
+ */
+export function renderHeroPortraitWithAppearance(
+  ctx,
+  width,
+  height,
+  heroBmp,
+  heroBase = 'sev',
+  appearance = null,
+  dir = 'S',
+  tick = 0
+) {
+  if (!ctx) return false;
+  const W = Number(width) || 180;
+  const H = Number(height) || 210;
+  const cols = resolvePlayerAppearanceColors(appearance);
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+
+  // Dark obsidian & antique gold pedestal halo
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.56, 8, W * 0.5, H * 0.56, Math.max(W, H) * 0.55);
+  bg.addColorStop(0, `${cols.trim}30`);
+  bg.addColorStop(0.6, '#12121a');
+  bg.addColorStop(1, '#09090e');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const feetX = W * 0.5;
+  const feetY = H * 0.80;
+  const portraitScale = Math.min(W, H) / 170;
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.beginPath();
+  ctx.ellipse(feetX, feetY + 2, 26 * portraitScale, 9 * portraitScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = `${cols.trim}66`;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  const facingBack = dir === 'N' || dir === 'NE' || dir === 'NW';
+  if (!facingBack) {
+    drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, tick, portraitScale);
+  }
+
+  let drew = false;
+  if (heroBmp && heroBmp.canvas) {
+    drew = blitGroundAnchoredSprite(
+      ctx,
+      heroBmp,
+      feetX,
+      feetY,
+      HERO_DEFAULT_SCALE * 1.45 * portraitScale,
+      false,
+      null,
+      0,
+      { offsetY: Math.sin(tick * 0.08) * 1.6 }
+    );
+  }
+  if (!drew) {
+    // Clean stylized obsidian-and-gold fallback silhouette when pack is still streaming
+    ctx.fillStyle = cols.primary;
+    ctx.strokeStyle = cols.trim;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(feetX, feetY - 26 * portraitScale, 14 * portraitScale, 20 * portraitScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = heroBase === 'sevf' ? '#fde68a' : '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(feetX, feetY - 50 * portraitScale, 10 * portraitScale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawFrontAppearanceLayer(ctx, appearance, dir, feetX, feetY, portraitScale);
+  if (facingBack) {
+    drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, tick, portraitScale);
+  }
+
+  // Blade finish preview glint on right hand side
+  ctx.strokeStyle = cols.bladeEdge;
+  ctx.lineWidth = Math.max(2, 3 * portraitScale);
+  ctx.beginPath();
+  ctx.moveTo(feetX + 18 * portraitScale, feetY - 18 * portraitScale);
+  ctx.lineTo(feetX + 30 * portraitScale, feetY - 46 * portraitScale);
+  ctx.stroke();
+  ctx.strokeStyle = cols.bladeCore;
+  ctx.lineWidth = Math.max(1, 1.2 * portraitScale);
+  ctx.stroke();
+
+  ctx.restore();
   return true;
 }

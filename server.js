@@ -1,17 +1,25 @@
 import express from 'express';
-import { execFile } from 'node:child_process';
+import http from 'node:http';
+import { execFile, execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import zlib from 'node:zlib';
 import { CoopPveSessionManager } from './src/game/coop_session_manager.mjs';
+import {
+  LanMultiplayerHub,
+  LAN_PROTOCOL_VERSION,
+  LAN_APP_VERSION,
+  getLanAddresses,
+} from './src/game/lan_multiplayer_server.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname);
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 const PROTECTED_PATHS = new Set([
@@ -20,8 +28,89 @@ const PROTECTED_PATHS = new Set([
   'package.json',
   'package-lock.json',
   'firebase-applet-config.json',
+  'firestore.rules',
+  'pipeline/approved_boss_baselines.json',
+  'pipeline/creator_decisions_record.json',
   '.gitignore',
 ]);
+
+function timingSafeTokenEquals(supplied, expected) {
+  if (!supplied || !expected) return false;
+  const a = Buffer.from(supplied, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function isLoopbackAddress(addr) {
+  const ip = String(addr || '').trim();
+  return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+}
+
+function extractStudioWriteToken(req) {
+  const direct = req.headers?.['x-kizuna-studio-token'];
+  if (typeof direct === 'string' && direct.trim()) {
+    return direct.trim();
+  }
+  const auth = String(req.headers?.authorization || '');
+  if (auth.startsWith('Bearer ')) {
+    return auth.slice(7).trim();
+  }
+  return '';
+}
+
+function requireDevStudioWriteAccess(req, res, next) {
+  const isProd = String(process.env.NODE_ENV || '').toLowerCase() === 'production';
+  const writesDisabled = String(process.env.KIZUNA_DISABLE_DEV_WRITES || '') === '1';
+  const expectedToken = String(process.env.KIZUNA_STUDIO_WRITE_TOKEN || '').trim();
+  const suppliedToken = extractStudioWriteToken(req);
+
+  if (writesDisabled) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(403).json({ error: 'Studio write endpoints are disabled.' });
+  }
+
+  if (isProd) {
+    const allowProd = String(process.env.KIZUNA_ALLOW_PROD_STUDIO_WRITES || '') === '1';
+    if (!allowProd || !expectedToken || !timingSafeTokenEquals(suppliedToken, expectedToken)) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(403).json({ error: 'Studio write endpoints are disabled in production.' });
+    }
+    return next();
+  }
+
+  if (expectedToken) {
+    if (!timingSafeTokenEquals(suppliedToken, expectedToken)) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(403).json({ error: 'Missing or invalid studio write token.' });
+    }
+    return next();
+  }
+
+  if (!isLoopbackAddress(req.socket?.remoteAddress) && !isLoopbackAddress(req.ip)) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(403).json({ error: 'Studio write token required for non-local write access.' });
+  }
+
+  return next();
+}
+
+function isDevelopmentToolsEnabled() {
+  const isProd = String(process.env.NODE_ENV || '').toLowerCase() === 'production';
+  if (!isProd) return true;
+  return String(process.env.KIZUNA_ALLOW_DEV_TOOLS || '') === '1';
+}
+
+function requireDevToolsAccess(_req, res, next) {
+  if (!isDevelopmentToolsEnabled()) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(403).json({
+      error: 'Developer tools are disabled in production.',
+      code: 'DEV_TOOLS_DISABLED_IN_PRODUCTION',
+    });
+  }
+  return next();
+}
 
 function safeResolveWorkspacePath(relativePath) {
   if (typeof relativePath !== 'string') return null;
@@ -63,18 +152,31 @@ app.get(['/', '/index.html'], (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const view = String(req.query?.view || '').toLowerCase();
   const fixture = String(req.query?.fixture || '').trim();
+  const wantsDevView = view === 'sandbox' || view === 'forge' || view === 'review' || Boolean(fixture);
+  if (wantsDevView && !isDevelopmentToolsEnabled()) {
+    return res.status(403).json({
+      error: 'Developer tools are disabled in production.',
+      code: 'DEV_TOOLS_DISABLED_IN_PRODUCTION',
+    });
+  }
   if (view === 'sandbox' || fixture) {
     return res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CREATOR_SANDBOX.html'));
   }
-  return res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CHARACTER_FORGE.html'));
+  if (view === 'forge') {
+    return res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CHARACTER_FORGE.html'));
+  }
+  if (view === 'review') {
+    return res.sendFile(path.join(ROOT_DIR, 'KIZUNA_COLD_REVIEW.html'));
+  }
+  return res.sendFile(path.join(ROOT_DIR, 'KIZUNA.html'));
 });
 
-app.get(['/kizuna', '/KIZUNA_CREATOR_SANDBOX.html'], (_req, res) => {
+app.get(['/kizuna', '/sandbox', '/KIZUNA_CREATOR_SANDBOX.html'], requireDevToolsAccess, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CREATOR_SANDBOX.html'));
 });
 
-app.get(['/forge', '/KIZUNA_CHARACTER_FORGE.html'], (_req, res) => {
+app.get(['/forge', '/KIZUNA_CHARACTER_FORGE.html'], requireDevToolsAccess, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CHARACTER_FORGE.html'));
 });
@@ -84,9 +186,39 @@ app.get(['/play', '/KIZUNA.html'], (_req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA.html'));
 });
 
-app.get(['/review', '/KIZUNA_COLD_REVIEW.html'], (_req, res) => {
+app.get(['/review', '/KIZUNA_COLD_REVIEW.html'], requireDevToolsAccess, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA_COLD_REVIEW.html'));
+});
+
+function ensureCoreSecretsPackOnDisk() {
+  const onDisk = path.join(ROOT_DIR, 'models', 'pack', 'core_secrets.kpack.json');
+  if (fs.existsSync(onDisk)) return onDisk;
+  try {
+    const baker = path.join(ROOT_DIR, 'scripts', 'tools', 'bake_missing_cmp08_packs.mjs');
+    if (fs.existsSync(baker)) {
+      execFileSync(process.execPath, [baker], { cwd: ROOT_DIR, stdio: 'pipe', timeout: 10000 });
+    }
+  } catch (err) {
+    console.warn('[KIZUNA] core_secrets auto-restore warning:', err?.message || err);
+  }
+  return fs.existsSync(onDisk) ? onDisk : null;
+}
+
+ensureCoreSecretsPackOnDisk();
+
+app.get('/models/pack/core_secrets.kpack.json', (_req, res) => {
+  const onDisk = ensureCoreSecretsPackOnDisk();
+  if (onDisk) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.sendFile(onDisk);
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(503).json({
+    error: 'core_secrets_unavailable',
+    packId: 'core_secrets',
+    fallback: true,
+  });
 });
 
 let cachedAuditPayload = null;
@@ -232,7 +364,27 @@ app.get('/api/forge/characters/:id', async (req, res) => {
   }
 });
 
-app.post('/api/forge/characters', forgeJsonParser, async (req, res) => {
+app.get('/api/studio/auth-status', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const devToolsEnabled = isDevelopmentToolsEnabled();
+  res.json({
+    writeTokenConfigured: Boolean(String(process.env.KIZUNA_STUDIO_WRITE_TOKEN || '').trim()),
+    devWritesDisabled: String(process.env.KIZUNA_DISABLE_DEV_WRITES || '') === '1',
+    productionMode: String(process.env.NODE_ENV || '').toLowerCase() === 'production',
+    devToolsEnabled,
+    routes: devToolsEnabled
+      ? {
+          bossSandbox: '/KIZUNA_CREATOR_SANDBOX.html',
+          characterForge: '/KIZUNA_CHARACTER_FORGE.html',
+          itemForge: '/KIZUNA_CHARACTER_FORGE.html?tab=items',
+          coldReview: '/KIZUNA_COLD_REVIEW.html',
+          combatCalibration: '/KIZUNA_COLD_REVIEW.html#combat-calibration',
+        }
+      : null,
+  });
+});
+
+app.post('/api/forge/characters', requireDevStudioWriteAccess, forgeJsonParser, async (req, res) => {
   const body = req.body && typeof req.body === 'object' ? req.body : null;
   if (!body) {
     return res.status(400).json({ error: 'Expected a JSON request body.' });
@@ -304,7 +456,7 @@ app.post('/api/forge/characters', forgeJsonParser, async (req, res) => {
   }
 });
 
-app.delete('/api/forge/characters/:id', async (req, res) => {
+app.delete('/api/forge/characters/:id', requireDevStudioWriteAccess, async (req, res) => {
   const slug = String(req.params.id || '').trim().toLowerCase();
   const recipePath = resolveCustomModelPath(slug, '.recipe.json');
   const packPath = resolveCustomModelPath(slug, '.pack.json');
@@ -337,7 +489,20 @@ app.delete('/api/forge/characters/:id', async (req, res) => {
 // Strictly PvE; server enforces progression attack unlocks & 2-appearance cap.
 // ---------------------------------------------------------------------------
 const coopSessionManager = new CoopPveSessionManager();
+const lanHub = new LanMultiplayerHub(coopSessionManager, { rootDir: ROOT_DIR });
 const coopJsonParser = express.json({ limit: '64kb' });
+
+app.get('/api/lan/info', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({
+    protocolVersion: LAN_PROTOCOL_VERSION,
+    appVersion: LAN_APP_VERSION,
+    packManifestHash: lanHub.packManifestHash,
+    wsPath: '/ws/lan',
+    lanUrls: getLanAddresses(PORT),
+    activeRooms: lanHub.getRoomCount(),
+  });
+});
 
 function extractBearerToken(req) {
   const auth = String(req.headers?.authorization || '');
@@ -464,7 +629,7 @@ async function walkWorkspaceFiles(dir, acc = []) {
   const entries = await fs.promises.readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
     const name = entry.name;
-    if (name === 'node_modules' || name === '.git') continue;
+    if (name === 'node_modules' || name === '.git' || name.startsWith('.env')) continue;
     const full = path.join(dir, name);
     if (entry.isDirectory()) {
       await walkWorkspaceFiles(full, acc);
@@ -488,6 +653,7 @@ app.get('/api/workspace/files', async (_req, res) => {
 
 app.post(
   '/api/workspace/write-file',
+  requireDevStudioWriteAccess,
   express.raw({ type: 'application/octet-stream', limit: '50mb' }),
   async (req, res) => {
     const relPath = typeof req.query?.path === 'string' ? req.query.path : '';
@@ -558,6 +724,16 @@ function createGzipJsonMiddleware(dirs, cacheControl) {
       }
       res.setHeader('Content-Type', 'application/json; charset=UTF-8');
       res.setHeader('Content-Encoding', 'gzip');
+      const gzSidecar = `${foundPath}.gz`;
+      if (fs.existsSync(gzSidecar)) {
+        const gzStat = fs.statSync(gzSidecar);
+        if (gzStat.isFile() && gzStat.mtimeMs >= stat.mtimeMs) {
+          res.setHeader('Content-Length', String(gzStat.size));
+          const gzStream = fs.createReadStream(gzSidecar);
+          gzStream.on('error', () => { if (!res.headersSent) res.status(500).end(); else res.end(); });
+          return gzStream.pipe(res);
+        }
+      }
       const rs = fs.createReadStream(foundPath);
       const gz = zlib.createGzip({ level: 5 });
       rs.on('error', () => { if (!res.headersSent) res.status(500).end(); else res.end(); });
@@ -621,6 +797,13 @@ app.use('/kizuna-2-handoff/pipeline', express.static(path.join(ROOT_DIR, 'kizuna
 app.use(express.static(path.join(ROOT_DIR, 'public'), noStoreStaticOpts));
 app.use(express.static(ROOT_DIR, noStoreStaticOpts));
 
-app.listen(PORT, HOST, () => {
-  console.log(`Kizuna server running on http://${HOST}:${PORT}`);
-});
+const server = http.createServer(app);
+lanHub.attach(server, '/ws/lan');
+
+if (process.env.KIZUNA_NO_LISTEN !== '1') {
+  server.listen(PORT, HOST, () => {
+    console.log(`Kizuna server running on http://${HOST}:${PORT} (LAN WS: /ws/lan)`);
+  });
+}
+
+export { app, server, lanHub };
