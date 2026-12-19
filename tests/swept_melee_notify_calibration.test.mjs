@@ -287,7 +287,7 @@ test('8. Protected 6-Boss Artwork SHA-256 Lock & Sandbox Mirror Byte-Identity', 
     const actual = sha256File(`models/pack/boss_${bossId}.kpack.json`);
     assert.equal(actual, expectedHash, `Protected asset boss_${bossId}.kpack.json SHA-256 mismatch!`);
   }
+  const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
   const rootSandboxHash = sha256File('KIZUNA_CREATOR_SANDBOX.html');
-  const handoffSandboxHash = sha256File('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html');
-  assert.equal(rootSandboxHash, handoffSandboxHash, 'KIZUNA_CREATOR_SANDBOX.html mirror must remain byte-identical');
+  assert.equal(rootSandboxHash, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
 });

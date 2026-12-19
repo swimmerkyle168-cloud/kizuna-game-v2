@@ -1,0 +1,42 @@
+{
+  "schema": "KIZUNA_ROUND2_COLD_TEST_SHEETS_V1",
+  "backgroundHex": "#000000",
+  "effectsEnabled": false,
+  "sheets": {
+    "playerProjectiles": {
+      "file": "pipeline/cold_test_round2/player_projectiles_2x.png",
+      "width": 1360,
+      "height": 884,
+      "count": 15
+    },
+    "mobToSkillMap": {
+      "file": "pipeline/cold_test_round2/mob_to_skill_map_2x.png",
+      "width": 1240,
+      "height": 804,
+      "mobPairs": 8
+    },
+    "dropSkillsAndCombos": {
+      "file": "pipeline/cold_test_round2/drop_skills_and_combos_2x.png",
+      "width": 1360,
+      "height": 969,
+      "shown": 20,
+      "totalCombosInCatalog": 36
+    },
+    "equippedLoadouts": {
+      "file": "pipeline/cold_test_round2/equipped_loadouts_3x.png",
+      "width": 1260,
+      "height": 424,
+      "loadouts": 3
+    },
+    "itemAnimations": {
+      "file": "pipeline/cold_test_round2/item_animations_2x.png",
+      "width": 1120,
+      "height": 784,
+      "itemAudit": {
+        "total": 233,
+        "covered": 233,
+        "missing": []
+      }
+    }
+  }
+}

@@ -332,7 +332,7 @@ test('6. Priority Hero Avatars (Sev, SevF Female Silhouette, Preserved Valkyrie 
   assert.ok(ctx.ops.some((o) => o.op === 'fillText' && o.text === 'GND'));
 });
 
-test('7. Cold Review UI Route & Byte-Identical Creator Sandbox Mirror', () => {
+test('7. Cold Review UI Route & Byte-Identical Creator Sandbox Mirror', async () => {
   const coldReviewHtml = fs.readFileSync('KIZUNA_COLD_REVIEW.html', 'utf8');
   assert.ok(coldReviewHtml.includes('Blind 8-Item Sheet'));
   assert.ok(coldReviewHtml.includes('Hero Avatar Calibration'));
@@ -341,7 +341,8 @@ test('7. Cold Review UI Route & Byte-Identical Creator Sandbox Mirror', () => {
   const serverSrc = fs.readFileSync('server.js', 'utf8');
   assert.ok(serverSrc.includes("'/KIZUNA_COLD_REVIEW.html'"));
 
-  const rootSandbox = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html', 'utf8');
-  const handoffSandbox = fs.readFileSync('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html', 'utf8');
-  assert.equal(rootSandbox, handoffSandbox, 'Creator Sandbox must remain byte-identical across root and handoff');
+  const { createHash } = await import('node:crypto');
+  const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
+  const rootSandboxBuf = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html');
+  assert.equal(createHash('sha256').update(rootSandboxBuf).digest('hex'), locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'Creator Sandbox must match CMP-22 SHA-256 lock');
 });

@@ -9,12 +9,8 @@ import {
   createAttackFrameContract,
   createPackBudgetTracker,
   createReplayPlayer,
+  createReplayRecorder,
 } from '../src/engine/index.mjs';
-import {
-  createStarfieldArcadeState,
-  stepStarfieldArcadeFrame,
-  computeStarfieldArcadeHash,
-} from '../src/games/secret_galaga/galaga_game.mjs';
 
 const FORBIDDEN_BLEED_PATTERNS = [
   /\bkizuna\b/i,
@@ -39,6 +35,7 @@ const FORBIDDEN_BLEED_PATTERNS = [
 
 function listMjsFiles(dir) {
   const out = [];
+  if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...listMjsFiles(full));
@@ -47,15 +44,12 @@ function listMjsFiles(dir) {
   return out;
 }
 
-test('Zero-Bleed Boundary: Anvil2D & Secret Starfield Arcade contain zero primary-game tokens or nondeterminism', () => {
+test('Zero-Bleed Boundary: Anvil2D contains zero primary-game tokens or nondeterminism', () => {
   assert.equal(ANVIL_ENGINE_VERSION, '1.0.0');
   assert.equal(ANVIL2D_16_SYSTEMS_MAP.length, 16);
 
-  const files = [
-    ...listMjsFiles('src/engine'),
-    ...listMjsFiles('src/games/secret_galaga'),
-  ];
-  assert.ok(files.length >= 4, 'Expected engine + second-game modules on disk');
+  const files = listMjsFiles('src/engine');
+  assert.ok(files.length >= 3, 'Expected engine modules on disk');
 
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8');
@@ -134,28 +128,14 @@ test('Single-source AttackFrameContract stays frozen & PackBudgetTracker enforce
   assert.equal(tracker.snapshot().evictions, 1);
 });
 
-test('Second-Game Proof: Secret Starfield Arcade runs deterministically on Anvil2D with replay verification', () => {
-  const run = (seed) => {
-    const st = createStarfieldArcadeState(seed);
-    for (let t = 0; t < 300; t++) {
-      const inp = {
-        left: t % 80 < 40,
-        right: t % 80 >= 40,
-        fire: t % 15 === 0,
-      };
-      stepStarfieldArcadeFrame(st, inp);
-      if (t % 60 === 0) st.replay.recordHash(st.tick, computeStarfieldArcadeHash(st));
-    }
-    return { hash: computeStarfieldArcadeHash(st), score: st.score, replay: st.replay.exportReplay(), tick: st.tick };
-  };
-
-  const a = run(1981);
-  const b = run(1981);
-  assert.equal(a.tick, 300);
-  assert.equal(a.hash, b.hash, 'Identical seeds must produce bit-identical Game #2 hashes');
-  assert.ok(a.score > 0, 'Player cannon must score hits against formation raiders');
-
-  const player = createReplayPlayer(a.replay, 'ANVIL2D_REPLAY_V1');
-  assert.equal(player.verifyCheckpoint(61, a.replay.checkpoints[1].hash).ok, true);
-  assert.equal(player.verifyCheckpoint(61, '00000000').ok, false);
+test('Anvil2D ReplayRecorder & ReplayPlayer checkpoint verification', () => {
+  const rec = createReplayRecorder(1981, { mode: 'sandbox' });
+  rec.recordInput(0, { right: true });
+  rec.recordHash(0, 'aaa11111');
+  rec.recordInput(60, { fire: true });
+  rec.recordHash(60, 'bbb22222');
+  const rep = rec.exportReplay();
+  const player = createReplayPlayer(rep, 'ANVIL2D_REPLAY_V1');
+  assert.equal(player.verifyCheckpoint(60, 'bbb22222').ok, true);
+  assert.equal(player.verifyCheckpoint(60, '00000000').ok, false);
 });

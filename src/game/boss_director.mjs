@@ -49,6 +49,10 @@ import {
   resolveRadialSpokeGeometry,
   resolveGroundZoneGeometry,
 } from './telegraph_truth.mjs';
+import {
+  getDropSkillForMob,
+  MOB_VS_PLAYER_SKILL_BALANCE,
+} from './player_projectiles_and_skills.mjs';
 
 export const BOSS_CATALOG_28 = Object.freeze({
   frost:        { id: 'frost',        pack: 'boss_frost',        name: 'Frost Titan',         title: 'Glacial Sovereign',       element: 'ice',       policy: 'turret',  accent: '#38bdf8', scale: 1.0, baseHp: 780,  adds: 'mob_wisp',       projKeys: CANONICAL_BOSS_PROJECTILE_KEYS.frost },
@@ -142,7 +146,7 @@ export const BOSS_PROGRESSION_INVARIANTS = Object.freeze({
 export const LEGACY_WAVE15_PORKKING_DISABLED = true;
 
 export const CITADEL_31_WAVES = Object.freeze([
-  { wave: 1,  kind: 'swarm',  title: 'Courtyard Vanguard',      mobs: ['mob_shambler', 'mob_shambler', 'mob_sprinter', 'mob_sprinter', 'mob_tank', 'mob_pig_elite'] },
+  { wave: 1,  kind: 'swarm',  title: 'Courtyard Vanguard',      mobs: ['mob_shambler', 'mob_sprinter', 'mob_sprinter', 'mob_wisp', 'mob_tank', 'mob_pig_elite'] },
   { wave: 2,  kind: 'boss',   bosses: ['frost'],                adds: ['mob_wisp', 'mob_wisp'] },
   { wave: 3,  kind: 'boss',   bosses: ['ronin'],                adds: ['mob_sprinter', 'mob_shambler'] },
   { wave: 4,  kind: 'boss',   bosses: ['isoka'],                adds: ['mob_ghost', 'mob_sprinter'] },
@@ -459,11 +463,13 @@ export function createMobEntity(state, mobId = 'mob_drone', x, y, waveScale = 1,
   const speed = isSwat ? 3.1 : safeMobId === 'mob_sprinter' || safeMobId === 'mob_bee' ? 2.75 : safeMobId === 'mob_tank' ? 1.2 : 1.85;
   const ranged = !isSwat && (safeMobId === 'mob_wisp' || safeMobId === 'mob_ghost' || safeMobId === 'mob_mirror' || safeMobId === 'mob_mech' || safeMobId === 'mob_mr_saturn');
 
+  const carriedSkillId = isSwat ? null : getDropSkillForMob(safeMobId);
   return {
     id: allocEnemyUid(state),
     isBoss: false, isInsect: false, isMob: true,
     isSwattableMinion: isSwat,
     entityId: safeMobId, packKey: 'core_mobs',
+    carriedSkillId,
     bossPackKey: opts.bossPackKey || null,
     spriteKey: opts.spriteKey || null,
     displayName: isSwat ? 'SWARM BEE' : safeMobId.replace('mob_', '').replace(/_/g, ' ').toUpperCase(),
@@ -476,6 +482,8 @@ export function createMobEntity(state, mobId = 'mob_drone', x, y, waveScale = 1,
     speed, ranged, aiCooldown: Math.floor(40 + state.rng() * 70),
     spawnGraceFrames: opts.spawnGraceFrames ?? 0,
     hitFlashFrames: 0, dead: false, isGoldGoblin: safeMobId === 'mob_gold_mob',
+    auraElement: null, elementalAura: null, auraFrames: 0,
+    chillFrames: 0, armorShredFrames: 0, armorShredMult: 1,
     accentHex: isSwat ? '#fbbf24' : safeMobId === 'mob_gold_mob' ? '#facc15' : '#fb7185',
     phase2: false,
   };
@@ -3224,7 +3232,11 @@ export function stepBossDirector(state, director) {
 
       if (en.aiCooldown > 0) en.aiCooldown--;
       else if (en.ranged) {
-        en.aiCooldown = 115 + Math.floor(state.rng() * 55);
+        const isSkillMob = Boolean(en.carriedSkillId);
+        const cadence = isSkillMob
+          ? Math.round((105 + Math.floor(state.rng() * 45)) * MOB_VS_PLAYER_SKILL_BALANCE.cadenceMult * 0.72)
+          : 115 + Math.floor(state.rng() * 55);
+        en.aiCooldown = cadence;
         en.pose = 'active';
         const enBody = resolveEntity25DSpatialBody(en);
         const rangedDesc = resolveAttackContractDescriptor(enBody.entityKind || 'mob', 'RANGED', {
@@ -3236,14 +3248,23 @@ export function stepBossDirector(state, director) {
         const aim25 = computeWorld25DAim(enBody, p, rangedDesc);
         en.attackResolution = ATTACK_RESOLUTION.PROJECTILE;
         en.castTargetSocket = rangedDesc.targetSocket;
+        const shotSpeed = isSkillMob ? 3.8 * MOB_VS_PLAYER_SKILL_BALANCE.speedMult : 3.8;
+        const shotDmg = Math.max(5, Math.round((10 + Math.round(director.wave * 0.55)) * (isSkillMob ? MOB_VS_PLAYER_SKILL_BALANCE.dmgMult + 0.35 : 1)));
         spawnProjectile(state, {
-          owner: 'enemy', kind: 'mob_shot',
+          owner: 'enemy',
+          kind: 'mob_shot',
+          dropComboKey: en.carriedSkillId || '',
           resolution: ATTACK_RESOLUTION.PROJECTILE,
           targetSocket: rangedDesc.targetSocket,
           elevationZ: aim25.aimElevationZ,
           strikeThicknessZ: rangedDesc.strikeThicknessZ,
-          x: en.x, y: en.y, vx: Math.cos(aim25.aimAngle) * 3.8, vy: Math.sin(aim25.aimAngle) * 3.8,
-          radius: 8, damage: 10 + Math.round(director.wave * 0.55), colorHex: en.accentHex, maxLifeFrames: 170,
+          x: en.x, y: en.y,
+          vx: Math.cos(aim25.aimAngle) * shotSpeed,
+          vy: Math.sin(aim25.aimAngle) * shotSpeed,
+          radius: isSkillMob ? 10 : 8,
+          damage: shotDmg,
+          colorHex: en.accentHex,
+          maxLifeFrames: 185,
         });
       }
     }
@@ -3469,11 +3490,20 @@ const GEM_VENDOR_ARCHETYPES = Object.freeze([
   { id: 'topaz_fortune', name: 'Imperial Topaz Signet', stat: '+12% Gold Find & Crit', baseCost: 140, rarity: 'Epic' },
   { id: 'amethyst_cdr', name: 'Void Amethyst Lens', stat: '+10% Dash Cooldown Reduction', baseCost: 145, rarity: 'Epic' },
   { id: 'diamond_aegis', name: 'Sanctum Diamond Facet', stat: '+6% Mitigation', baseCost: 160, rarity: 'Epic' },
-  { id: 'obsidian_reroll', name: 'Obsidian Reroll Seal', stat: 'Reroll 1 Item Affix Tier', baseCost: 180, rarity: 'Unique' },
+  { id: 'obsidian_bastion', name: 'Obsidian Bastion', stat: '+8% Armor & +10% Crit Dmg', baseCost: 180, rarity: 'Unique' },
   { id: 'citrine_elixir', name: 'Citrine Remedy Phial', stat: 'Refill +2 Potions', baseCost: 90, rarity: 'Magic' },
   { id: 'opal_socket', name: 'Prismatic Socket Star', stat: '+1 Star Upgrade Charge', baseCost: 220, rarity: 'Unique' },
   { id: 'amber_oath', name: 'Amber Oathstone', stat: '+5% Elemental Damage', baseCost: 150, rarity: 'Epic' },
 ]);
+
+export const GEM_VENDOR_RESTOCK_BASE_GOLD = 75;
+export const GEM_VENDOR_RESTOCK_STEP_GOLD = 50;
+
+export function getGemVendorRestockCost(restockCount = 0, wave = 1) {
+  const n = Math.max(0, Math.floor(Number(restockCount) || 0));
+  const wBump = Math.max(0, Math.floor((Number(wave) || 1) - 1) * 5);
+  return GEM_VENDOR_RESTOCK_BASE_GOLD + n * GEM_VENDOR_RESTOCK_STEP_GOLD + wBump;
+}
 
 export function generateGemVendorOffers(wave = 1, seed = 1, ngPlus = 0) {
   const mult = 1 + Math.max(0, wave - 1) * 0.04 + Math.max(0, ngPlus) * 0.25;
@@ -3482,7 +3512,8 @@ export function generateGemVendorOffers(wave = 1, seed = 1, ngPlus = 0) {
     const price = Math.round(arch.baseCost * mult * (0.9 + hash * 0.2));
     return {
       slot: idx + 1,
-      id: `${arch.id}_w${wave}_s${seed}`,
+      id: arch.id,
+      uid: `${arch.id}_w${wave}_s${seed}`,
       archetypeId: arch.id,
       name: arch.name,
       stat: arch.stat,
@@ -3491,6 +3522,25 @@ export function generateGemVendorOffers(wave = 1, seed = 1, ngPlus = 0) {
       purchased: false,
     };
   });
+}
+
+export function purchaseGemVendorRestock(economy, wave = 1, ngPlus = 0) {
+  if (!economy) return { ok: false, reason: 'INVALID_ECONOMY', cost: 0 };
+  const cost = getGemVendorRestockCost(economy.gemVendorRestocks || 0, wave);
+  if ((economy.gold || 0) < cost) {
+    return { ok: false, reason: `Need ${cost} Gold to restock`, cost };
+  }
+  economy.gold -= cost;
+  economy.gemVendorRestocks = (economy.gemVendorRestocks || 0) + 1;
+  economy.gemVendorSeed = (economy.gemVendorSeed || 1) + 1;
+  economy.gemVendorOffers = generateGemVendorOffers(wave, economy.gemVendorSeed, ngPlus);
+  return {
+    ok: true,
+    cost,
+    restockCount: economy.gemVendorRestocks,
+    nextCost: getGemVendorRestockCost(economy.gemVendorRestocks, wave),
+    offers: economy.gemVendorOffers,
+  };
 }
 
 /**

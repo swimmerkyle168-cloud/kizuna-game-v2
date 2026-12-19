@@ -21,16 +21,20 @@ test('CMP-01: All 6 protected benchmark boss .kpack.json files match approved_bo
   }
 });
 
-test('CMP-01: Protected KIZUNA_Complete_Edition.html, KIZUNA_CREATOR_SANDBOX.html mirror & kizuna_items_db_233.mjs remain intact', () => {
+test('CMP-01: Protected KIZUNA_Complete_Edition.html, KIZUNA_CREATOR_SANDBOX.html & kizuna_items_db_233.mjs match CMP-22 SHA-256 hash locks', () => {
   assert.equal(fs.existsSync('KIZUNA_Complete_Edition.html'), true);
-  const rootSandbox = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html', 'utf8');
-  const handoffSandbox = fs.readFileSync('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html', 'utf8');
-  assert.equal(rootSandbox, handoffSandbox, 'Creator Sandbox must remain byte-identical across root and handoff');
-  assert.equal(
-    sha256('kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs'),
-    sha256('src/shared/kizuna_items_db_233.mjs'),
-    'src/shared/kizuna_items_db_233.mjs must remain byte-identical to canonical 233-item catalog'
-  );
+  assert.equal(fs.existsSync('KIZUNA_CREATOR_SANDBOX.html'), true);
+  assert.equal(fs.existsSync('pipeline/approved_protected_locks.json'), true, 'CMP-22 SHA-256 lock file must exist');
+  assert.equal(fs.existsSync('pipeline/ARCHIVE_MANIFEST.json'), true, 'Archive manifest must record removed duplicates before pruning');
+  const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
+  for (const relPath of ['KIZUNA_CREATOR_SANDBOX.html', 'KIZUNA_Complete_Edition.html', 'src/shared/kizuna_items_db_233.mjs']) {
+    assert.ok(locks.files?.[relPath]?.sha256, `Missing SHA-256 lock for ${relPath}`);
+    assert.equal(
+      sha256(relPath),
+      locks.files[relPath].sha256,
+      `Protected CMP-22 SHA-256 drift detected on ${relPath}!`
+    );
+  }
   assert.equal(
     fs.existsSync('pipeline/CREATOR_DECISIONS_RECORD.json'),
     true,
@@ -48,5 +52,5 @@ test('CMP-01: Protected KIZUNA_Complete_Edition.html, KIZUNA_CREATOR_SANDBOX.htm
   assert.equal(decisions.gates?.['CG-04']?.track, 'track_b');
   assert.equal(decisions.held_actions?.CMP_02_firestore_rules_deploy?.held ?? decisions.held_actions?.['CMP-02_firestore_rules_deploy']?.held, true);
   assert.equal(decisions.policies?.cmp22_sandbox_mirror_policy?.confirmed, true);
-  assert.equal(decisions.policies?.cmp22_sandbox_mirror_policy?.rule, 'BYTE_IDENTICAL_MIRROR_REQUIRED');
+  assert.equal(decisions.policies?.cmp22_sandbox_mirror_policy?.rule, 'SHA256_HASH_LOCK_REQUIRED');
 });

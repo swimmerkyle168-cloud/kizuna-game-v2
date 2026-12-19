@@ -40,8 +40,13 @@ import {
 import {
   createStarterEconomy,
   getLootDropRatesForWave,
-  rerollItemAffixValues,
+  rollLootDropForWave,
+  applyGemVendorPurchase,
 } from '../src/game/loot_economy.mjs';
+import {
+  generateGemVendorOffers,
+  purchaseGemVendorRestock,
+} from '../src/game/boss_director.mjs';
 import {
   createCombatState,
   stepCombatFrame,
@@ -183,11 +188,12 @@ test('3. Combat Core: dual-radius hulls, separation, edge-to-edge melee, swept h
   assert.match(computeSimStateHash(sA), /^[0-9a-f]{8}$/);
 });
 
-test('4. Strict boss-only item drops, sane Wave 3 boss Unique odds & Gem Vendor reroll/buffs verified', () => {
-  // Verify KIZUNA.html strictly has NO mobKill -> spawnGroundLoot call
+test('4. Strict boss-only item drops, sane Wave 3 boss Unique odds & Gem Vendor Bastion/Restock verified', () => {
+  // Verify KIZUNA.html strictly has NO mobKill -> spawnGroundLoot call and NO removed reroll button
   const html = fs.readFileSync('KIZUNA.html', 'utf8');
   assert.doesNotMatch(html, /ev\.type\s*===\s*['"]mobKill['"][\s\S]{0,120}spawnGroundLoot/, 'Mobs & elites must NEVER drop equipment items');
-  assert.match(html, /rerollItemAffixValues\(economy,\s*target,\s*runRng,\s*\{\s*cost:\s*0\s*\}\)/, 'Gem Vendor obsidian_reroll must pass (economy, target, runRng, { cost: 0 })');
+  assert.equal(html.includes('rerollItemAffixValues'), false, 'Reroll bands system must be removed');
+  assert.equal(html.includes('ins-reroll-btn'), false, 'Inspect reroll button must be removed');
 
   // Verify Wave 3 boss Unique drop odds are sane (no Wave 3 bag flooding)
   const w3Boss = getLootDropRatesForWave(3, 0, true);
@@ -195,13 +201,20 @@ test('4. Strict boss-only item drops, sane Wave 3 boss Unique odds & Gem Vendor 
   assert.ok(w3Boss.setChance < 0.04, `Wave 3 boss Set chance must be <4% (got ${(w3Boss.setChance * 100).toFixed(2)}%)`);
   assert.ok(w3Boss.mythicChance < 0.015, `Wave 3 boss Mythic chance must be <1.5% (got ${(w3Boss.mythicChance * 100).toFixed(2)}%)`);
 
-  // Verify free Gem Vendor affix reroll doesn't double-charge Gold
+  // Verify Gem Vendor Obsidian Bastion + escalating paid Gold restock
   const econ = createStarterEconomy();
-  econ.gold = 100; // Less than 350 normal forge cost
-  const item = econ.equipped.leftArm || econ.backpack[0];
-  assert.ok(item, 'Starter economy must have a test item');
-  const res = rerollItemAffixValues(econ, item, () => 0.42, { cost: 0 });
-  assert.equal(res.ok, true);
-  assert.equal(res.cost, 0);
-  assert.equal(econ.gold, 100, 'Free Gem Vendor reroll must not deduct additional Gold');
+  assert.deepEqual(econ.equipped, { neck: null, leftArm: null, rightArm: null });
+  econ.gold = 500;
+  econ.gems = 5;
+  const offers = generateGemVendorOffers(3, 123, 0);
+  const bastion = offers.find((o) => o.id === 'obsidian_bastion');
+  assert.ok(bastion, 'Obsidian Bastion must exist in Gem Vendor catalog');
+  const buyRes = applyGemVendorPurchase(econ, bastion);
+  assert.equal(buyRes.ok, true);
+  assert.ok(econ.vendorBuffs.armorMitigationPct >= 8);
+  const goldAfterBuy = econ.gold;
+  const restockRes = purchaseGemVendorRestock(econ, 1, 0);
+  assert.equal(restockRes.ok, true);
+  assert.equal(restockRes.cost, 75);
+  assert.equal(econ.gold, goldAfterBuy - 75);
 });

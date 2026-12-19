@@ -22,6 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { computeSimStateHash } from './combat_core.mjs';
 import { ENGINE_CONSTANTS, getArenaDimensionsForWave } from './contracts.mjs';
+import { computeDeltaSnapshot } from '../engine/lean_primitives.mjs';
 
 import { LAN_PROTOCOL_VERSION, LAN_APP_VERSION } from './lan_multiplayer_client.mjs';
 export { LAN_PROTOCOL_VERSION, LAN_APP_VERSION };
@@ -31,6 +32,8 @@ export const LAN_SNAPSHOT_EVERY_TICKS = Math.max(1, Math.round(LAN_SIM_HZ / LAN_
 export const LAN_RECONNECT_GRACE_MS = 30_000;
 export const LAN_MAX_PENDING_SNAPSHOTS = 3;
 export const LAN_MAX_PLAYERS = 4;
+export const LAN_INTEREST_RADIUS_PX = 900;
+export const LAN_FULL_KEYFRAME_EVERY_SNAPS = 60;
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -243,10 +246,27 @@ export class LanMultiplayerHub {
       lastInputSeq: 0,
       input: { mx: 0, my: 0, aimX: 0, aimY: 0, dash: false, attack: false },
       pendingSnapshots: 0,
+      lastSnapSent: null,
+      snapsSentCount: 0,
+      rawSnapBytes: 0,
+      wireSnapBytes: 0,
     };
   }
 
-  _buildSnapshot(room) {
+  _countProjectilesInInterest(room, targetPlayer) {
+    if (!targetPlayer || room.projectiles.length === 0) return room.projectiles.length;
+    const rSq = LAN_INTEREST_RADIUS_PX * LAN_INTEREST_RADIUS_PX;
+    let count = 0;
+    for (let i = 0; i < room.projectiles.length; i++) {
+      const pr = room.projectiles[i];
+      const dx = (pr.x || 0) - targetPlayer.x;
+      const dy = (pr.y || 0) - targetPlayer.y;
+      if (dx * dx + dy * dy <= rSq) count++;
+    }
+    return count;
+  }
+
+  _buildSnapshot(room, targetPlayer = null) {
     const players = [];
     for (const p of room.players.values()) {
       players.push({
@@ -295,6 +315,7 @@ export class LanMultiplayerHub {
         state: room.boss.state,
       },
       projCount: room.projectiles.length,
+      projVisibleCount: this._countProjectilesInInterest(room, targetPlayer),
       stateHash: computeSimStateHash(simStateForHash),
     };
   }
@@ -382,8 +403,11 @@ export class LanMultiplayerHub {
             existing.ws = ws;
             existing.connected = true;
             existing.disconnectedAtMs = 0;
+            existing.lastSnapSent = null;
             boundRoom = room;
             boundPlayer = existing;
+            const recSnap = this._buildSnapshot(room, existing);
+            existing.lastSnapSent = recSnap;
             this._sendJson(ws, {
               t: 'init',
               reconnected: true,
@@ -394,7 +418,7 @@ export class LanMultiplayerHub {
               isHost: existing.isHost,
               protocolVersion: LAN_PROTOCOL_VERSION,
               packManifestHash: this.packManifestHash,
-              snapshot: this._buildSnapshot(room),
+              snapshot: recSnap,
               recentEvents: room.recentEvents.slice(-16),
             });
             this._broadcastEvent(room, 'player:reconnected', { playerId: existing.playerId, name: existing.name });
@@ -595,17 +619,34 @@ export class LanMultiplayerHub {
         p.pose = p.dashActiveFrames > 0 ? 'dash' : p.input.attack ? 'active' : (mag > 0.05 ? 'walk' : 'idle');
       }
 
-      // Broadcast 30 Hz delta snapshots with per-client slow-machine coalescing
+      // Broadcast 30 Hz delta snapshots with per-client interest culling & slow-machine coalescing
       if (room.tick % LAN_SNAPSHOT_EVERY_TICKS === 0) {
-        const snap = this._buildSnapshot(room);
+        const baseSnap = this._buildSnapshot(room);
         for (const p of room.players.values()) {
           if (!p.connected || !p.ws || p.ws.readyState !== 1) continue;
           if (p.pendingSnapshots >= LAN_MAX_PENDING_SNAPSHOTS) {
             // Coalesce stale intermediate snapshot so slow clients never stall host tick
             continue;
           }
+          const playerSnap = room.projectiles.length > 0
+            ? { ...baseSnap, projVisibleCount: this._countProjectilesInInterest(room, p) }
+            : baseSnap;
+          const sendFull = !p.lastSnapSent || (p.snapsSentCount % LAN_FULL_KEYFRAME_EVERY_SNAPS === 0);
+          let wirePayload;
+          if (sendFull) {
+            wirePayload = playerSnap;
+          } else {
+            const delta = computeDeltaSnapshot(p.lastSnapSent, playerSnap);
+            wirePayload = { t: 'delta', ...delta };
+          }
+          const fullJson = JSON.stringify(playerSnap);
+          const wireJson = JSON.stringify(wirePayload);
+          p.rawSnapBytes += fullJson.length;
+          p.wireSnapBytes += wireJson.length;
+          p.snapsSentCount += 1;
+          p.lastSnapSent = playerSnap;
           p.pendingSnapshots++;
-          this._sendJson(p.ws, snap);
+          try { p.ws.send(wireJson); } catch {}
         }
       }
     }

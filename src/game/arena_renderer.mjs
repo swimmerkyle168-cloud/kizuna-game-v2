@@ -44,6 +44,11 @@ import {
   computeUnifiedShadowEllipse,
   computeHeroMotionCue,
 } from './one_lens_direction.mjs';
+import {
+  BASE_DROP_SKILLS_8,
+  ELEMENT_ASCII_PALETTES,
+  drawDenseAsciiPlayerProjectile,
+} from './player_projectiles_and_skills.mjs';
 
 const _EFFECT_STAMP_CACHE = new Map();
 const _MAX_EFFECT_STAMPS = 32;
@@ -70,7 +75,7 @@ function getVerticalBeamStamp(colorHex, width, height, alphaSuffix = '66') {
   return c;
 }
 
-export { blitGroundAnchoredSprite, computeGroundAnchoredRect, TELEGRAPH_SEMANTICS };
+export { blitGroundAnchoredSprite, computeGroundAnchoredRect, TELEGRAPH_SEMANTICS, drawTelegraphShape };
 
 function recordMissingCanonicalAsset(state, bossId, attackId, packKey, spriteKey, reason, assetState = null) {
   if (!state) return;
@@ -282,6 +287,8 @@ function drawSandboxAttackZones(ctx, state, streamer) {
 }
 
 function drawTelegraphShape(ctx, hb, pal, tick) {
+  // Law 2: Player shots & swings NEVER draw warning telegraphs
+  if (!hb || hb.owner === 'player') return;
   const truth = deriveTelegraphFromHitbox(hb);
   if (!truth) return;
   const sh = truth.shape;
@@ -466,9 +473,9 @@ function drawTelegraphShape(ctx, hb, pal, tick) {
     }
   } else if (sh.kind === 'capsule') {
     const r = sh.radius || 32;
-    if (isActive && hb.followBossMotion && hb.telegraphX !== undefined && hb.telegraphY !== undefined) {
-      const tX2 = hb.telegraphX2 ?? hb.telegraphX;
-      const tY2 = hb.telegraphY2 ?? hb.telegraphY;
+    if (isActive && hb.followBossMotion && Number.isFinite(hb.telegraphX) && Number.isFinite(hb.telegraphY)) {
+      const tX2 = Number.isFinite(hb.telegraphX2) ? hb.telegraphX2 : hb.telegraphX;
+      const tY2 = Number.isFinite(hb.telegraphY2) ? hb.telegraphY2 : hb.telegraphY;
       const tLen = Math.hypot(tX2 - hb.telegraphX, tY2 - hb.telegraphY);
       const tAng = Math.atan2(tY2 - hb.telegraphY, tX2 - hb.telegraphX);
       ctx.save();
@@ -509,7 +516,7 @@ function drawTelegraphShape(ctx, hb, pal, tick) {
         ctx.lineTo(cx - 5, 5.5);
         ctx.stroke();
       }
-      if (truth.projectileTotal && truth.projectileTotal > 1 && truth.projectileIndex !== null && segLen >= 48) {
+      if (truth.projectileTotal && truth.projectileTotal > 1 && truth.projectileIndex !== null && truth.projectileIndex >= 0 && segLen >= 48) {
         const pipGap = 7;
         const totalW = (truth.projectileTotal - 1) * pipGap;
         const startX = Math.min(segLen - 18, 36) - totalW * 0.5;
@@ -618,10 +625,10 @@ function fetchFrameNonBlocking(streamer, packKey, cacheKey, rleFrame, palette, c
   return streamer.getFrameBitmap(packKey, cacheKey, rleFrame, palette, cellW, cellH);
 }
 
-function fetchProjectileBitmap(streamer, packKey, cacheKey, rleFrame, palette, cellW, cellH, fallbackKeys = [], priority = 3) {
+function fetchProjectileBitmap(streamer, packKey, cacheKey, rleFrame, palette, cellW, cellH, fallbackKeys = [], priority = 3, opts = {}) {
   if (!streamer || !rleFrame) return null;
   if (typeof streamer.requestProjectileBitmap === 'function') {
-    return streamer.requestProjectileBitmap(packKey, cacheKey, rleFrame, palette, cellW, cellH, fallbackKeys, priority);
+    return streamer.requestProjectileBitmap(packKey, cacheKey, rleFrame, palette, cellW, cellH, fallbackKeys, priority, opts);
   }
   return fetchFrameNonBlocking(streamer, packKey, cacheKey, rleFrame, palette, cellW, cellH, fallbackKeys, priority);
 }
@@ -846,6 +853,7 @@ function drawGoldDiamond(ctx, x, y, radius = 9, strokeHex = D2_CHROME_PALETTE.an
 }
 
 export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
+  streamer?.beginFrame?.();
   const w = state.arenaW;
   const h = state.arenaH;
   const baseBiome = director?.biome || getBiomeForWave(director?.wave || 1);
@@ -881,19 +889,19 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.strokeRect(fx, fy, fw, fh);
   }
 
-  // Layer 3: Hero-Only Radial Light Radius & Arena Vignette (LRU-cached offscreen stamps)
+  // Layer 3: Hero-Only Radial Light Radius & Arena Vignette (1/4-res LRU-cached offscreen stamps)
   const lightX = p.isDead ? (p.deadX || p.x) : p.x;
   const lightY = p.isDead ? (p.deadY || p.y) : p.y;
   const heroLightStamp = streamer?.getRadialStamp?.(
-    'hero_light:270',
-    540,
-    540,
-    270,
-    270,
-    18,
-    270,
-    270,
-    270,
+    'hero_light:270:q',
+    135,
+    135,
+    67.5,
+    67.5,
+    4.5,
+    67.5,
+    67.5,
+    67.5,
     [
       [0, 'rgba(201, 162, 39, 0.14)'],
       [0.45, 'rgba(56, 189, 248, 0.06)'],
@@ -903,16 +911,18 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   const vigPad = 80;
   const vigW = w + vigPad * 2;
   const vigH = h + vigPad * 2;
+  const qVigW = Math.max(64, Math.round(vigW * 0.25));
+  const qVigH = Math.max(48, Math.round(vigH * 0.25));
   const vigStamp = streamer?.getRadialStamp?.(
-    `vignette:${w}x${h}:${Math.round(fw)}x${Math.round(fh)}`,
-    vigW,
-    vigH,
-    vigW * 0.5,
-    vigH * 0.5,
-    Math.min(fw, fh) * 0.25,
-    vigW * 0.5,
-    vigH * 0.5,
-    w * 0.72,
+    `vignette:${w}x${h}:${Math.round(fw)}x${Math.round(fh)}:q`,
+    qVigW,
+    qVigH,
+    qVigW * 0.5,
+    qVigH * 0.5,
+    Math.min(fw, fh) * 0.25 * 0.25,
+    qVigW * 0.5,
+    qVigH * 0.5,
+    w * 0.72 * 0.25,
     [
       [0, 'rgba(0,0,0,0)'],
       [1, 'rgba(3, 3, 6, 0.52)'],
@@ -1028,24 +1038,26 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   for (let i = 0; i < (state.dropPickups || []).length; i++) {
     const pk = state.dropPickups[i];
     const sk = KIRBY_8_DROP_SKILLS.find((s) => s.id === pk.skillId) || KIRBY_8_DROP_SKILLS[0];
+    const baseSpec = BASE_DROP_SKILLS_8[pk.skillId] || BASE_DROP_SKILLS_8.FIRE;
     const bob = Math.sin(state.tick * 0.12 + i) * 3;
     ctx.save();
     ctx.strokeStyle = sk.color;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(pk.x, pk.y + 10, 14, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(pk.x, pk.y + 12, 16, 7, 0, 0, Math.PI * 2);
     ctx.stroke();
-    const bmp = getSecretBitmap(streamer, `dropskill_${sk.id.toLowerCase()}`);
-    if (!blitCroppedSprite(ctx, bmp, pk.x, pk.y + bob, 0.9, false)) {
-      ctx.fillStyle = sk.color;
-      ctx.beginPath();
-      ctx.arc(pk.x, pk.y + bob, 9, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.font = '700 10px monospace';
+    drawDenseAsciiPlayerProjectile(ctx, {
+      x: pk.x,
+      y: pk.y + bob,
+      angle: 0,
+      radius: 13,
+      dropComboKey: pk.skillId,
+      lifeFrames: state.tick,
+    }, state.tick);
+    ctx.font = '800 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = sk.color;
-    ctx.fillText(`${sk.icon} ${sk.id}`, pk.x, pk.y - 18 + bob);
+    ctx.fillText(`[${pk.skillId}] ${baseSpec?.name || sk.id}`, pk.x, pk.y - 21 + bob);
     ctx.restore();
   }
 
@@ -1175,24 +1187,35 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.restore();
   }
 
-  const drawActors = [
-    {
-      kind: 'hero',
-      feetY: (p.isDead ? (p.deadY || p.y) : p.y) + HERO_FOOT_OFFSET_Y,
-    },
-  ];
+  const drawActors = state._drawActorsScratch || (state._drawActorsScratch = []);
+  let actorCount = 0;
+  if (!drawActors[actorCount]) drawActors[actorCount] = { kind: 'hero', en: null, feetY: 0 };
+  drawActors[actorCount].kind = 'hero';
+  drawActors[actorCount].en = null;
+  drawActors[actorCount].feetY = (p.isDead ? (p.deadY || p.y) : p.y) + HERO_FOOT_OFFSET_Y;
+  actorCount++;
+
   for (let i = 0; i < state.enemies.length; i++) {
     const en = state.enemies[i];
     if (en.dead || en.hp <= 0) continue;
-    drawActors.push({
-      kind: 'enemy',
-      en,
-      feetY: en.y + (en.isBoss ? BOSS_FOOT_OFFSET_Y : MOB_FOOT_OFFSET_Y),
-    });
+    if (!drawActors[actorCount]) drawActors[actorCount] = { kind: 'enemy', en: null, feetY: 0 };
+    drawActors[actorCount].kind = 'enemy';
+    drawActors[actorCount].en = en;
+    drawActors[actorCount].feetY = en.y + (en.isBoss ? BOSS_FOOT_OFFSET_Y : MOB_FOOT_OFFSET_Y);
+    actorCount++;
   }
-  drawActors.sort((a, b) => a.feetY - b.feetY);
+  for (let i = 1; i < actorCount; i++) {
+    const keyActor = drawActors[i];
+    const keyFeet = keyActor.feetY;
+    let j = i - 1;
+    while (j >= 0 && drawActors[j].feetY > keyFeet) {
+      drawActors[j + 1] = drawActors[j];
+      j--;
+    }
+    drawActors[j + 1] = keyActor;
+  }
 
-  for (let ai = 0; ai < drawActors.length; ai++) {
+  for (let ai = 0; ai < actorCount; ai++) {
     const actor = drawActors[ai];
     if (actor.kind === 'hero') {
       if (p.hp > 0 && !p.isDead) {
@@ -1283,6 +1306,25 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       }
       ctx.restore();
     }
+
+    // Active elemental aura & armor shred indicator badge
+    if ((en.auraFrames > 0 && en.auraElement) || (en.armorShredFrames || 0) > 0) {
+      const auraEl = en.auraFrames > 0 ? en.auraElement : 'ice';
+      const palA = ELEMENT_ASCII_PALETTES[auraEl] || ELEMENT_ASCII_PALETTES.physical;
+      const badgeTxt = en.auraFrames > 0 && en.armorShredFrames > 0
+        ? `[${auraEl.toUpperCase()}·SHRED]`
+        : en.auraFrames > 0
+          ? `[${auraEl.toUpperCase()}]`
+          : '[SHRED]';
+      ctx.save();
+      ctx.font = '800 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(4, 6, 12, 0.88)';
+      ctx.fillRect(en.x - 24, en.y - en.hurtboxRadius - 26, 48, 11);
+      ctx.fillStyle = palA.mid || '#fef08a';
+      ctx.fillText(badgeTxt, en.x, en.y - en.hurtboxRadius - 17);
+      ctx.restore();
+    }
   }
 
   // Always-On Tactical Player Hurtbox, Graze Rim & Drop Skill Orbiters drawn cleanly above sprites
@@ -1351,53 +1393,20 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.restore();
     ctx.save();
     if (pr.owner === 'player') {
-      ctx.globalAlpha = 0.92;
-      let drew = false;
-      if (pr.kind === 'dropskill' && secretsPack && pr.spriteKey && secretsPack.entities?.[pr.spriteKey]) {
-        const secEnt = secretsPack.entities[pr.spriteKey];
-        const rle = secEnt.rle || (secEnt.rows ? secEnt : null);
-        const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle, pr);
-        const bmp = rle ? fetchProjectileBitmap(streamer, 'core_secrets', `dproj:${pr.spriteKey}`, rle, secretsPack.palette, cellW, cellH, [], 3) : null;
-        if (bmp && bmp.canvas) {
-          ctx.translate(pr.x, pr.y);
-          ctx.rotate(pr.angle || 0);
-          if (Math.cos(pr.angle || 0) < -0.15 && typeof ctx.scale === 'function') ctx.scale(1, -1);
-          ctx.drawImage(bmp.canvas, -bmp.width * 0.5, -bmp.height * 0.5, bmp.width, bmp.height);
-          drew = true;
-          projStats.canonicalAssetReady++;
-          projStats.canonicalAsciiDrawn++;
-        }
-      } else if (itemsPack && pr.spriteKey) {
-        const rle = pr.kind === 'spell' ? itemsPack.specialSpells?.[pr.spriteKey]?.f0 : itemsPack.weaponProjectiles?.[pr.spriteKey];
-        if (rle) {
-          const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle, pr);
-          const bmp = fetchProjectileBitmap(streamer, 'core_items', `proj:${pr.spriteKey}`, rle, itemsPack.palette, cellW, cellH, [], 3);
-          if (bmp && bmp.canvas) {
-            ctx.translate(pr.x, pr.y);
-            ctx.rotate(pr.angle || 0);
-            if (Math.cos(pr.angle || 0) < -0.15 && typeof ctx.scale === 'function') ctx.scale(1, -1);
-            ctx.drawImage(bmp.canvas, -bmp.width * 0.5, -bmp.height * 0.5, bmp.width, bmp.height);
-            drew = true;
-            projStats.canonicalAssetReady++;
-            projStats.canonicalAsciiDrawn++;
-          }
-        }
-      }
-      if (!drew) {
-        // Stylized ASCII blade/spell bolt (never a plain circle)
-        drawProceduralAsciiProjectile(ctx, pr, {
-          glyph: pr.kind === 'spell' ? '<<*>>' : '===>',
-          altGlyph: pr.kind === 'spell' ? '~~*~~' : '--->',
-          primaryHex: pr.colorHex || '#38bdf8',
-          accentHex: '#fef08a',
-          shadowHex: 'rgba(2,6,23,0.36)',
-        }, state.tick);
+      ctx.globalAlpha = 0.96;
+      const drew = drawDenseAsciiPlayerProjectile(ctx, pr, state.tick);
+      if (drew) {
         projStats.proceduralApproved++;
         projStats.proceduralAsciiDrawn++;
       }
     } else {
-      // Minor mob / Space Invaders shot (stylized ASCII shard, never boss fallback)
-      if (!pr.packKey && !pr.spriteKey && (pr.kind === 'mob_shot' || pr.kind === 'orb')) {
+      // Skill-bearing mob projectiles reuse dense-ASCII skill forms at slower cadence
+      if (pr.dropComboKey) {
+        ctx.globalAlpha = 0.92;
+        drawDenseAsciiPlayerProjectile(ctx, pr, state.tick);
+        projStats.proceduralApproved++;
+        projStats.proceduralAsciiDrawn++;
+      } else if (!pr.packKey && !pr.spriteKey && (pr.kind === 'mob_shot' || pr.kind === 'orb')) {
         drawProceduralAsciiProjectile(ctx, pr, {
           glyph: '<*>',
           altGlyph: '<+>',
@@ -1433,7 +1442,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
           ctx.fill();
 
           if (resolved.trailRle) {
-            const trailBmp = fetchProjectileBitmap(streamer, pr.packKey, resolved.trailCacheKey, resolved.trailRle, bPack.palette, cw, ch, [], 2);
+            const trailBmp = fetchProjectileBitmap(streamer, pr.packKey, resolved.trailCacheKey, resolved.trailRle, bPack.palette, cw, ch, [], 2, { allowSync: false });
             if (trailBmp && trailBmp.canvas) {
               ctx.save();
               ctx.globalAlpha = 0.72;
@@ -1578,16 +1587,18 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   // Layer 14: Low-HP Pulse Border (LRU-cached full-alpha stamp modulated via globalAlpha)
   if (p.hp > 0 && p.hp / p.maxHp < 0.28) {
     const pulse = 0.22 + Math.sin(state.tick * 0.2) * 0.08;
+    const qLw = Math.max(64, Math.round(w * 0.25));
+    const qLh = Math.max(48, Math.round(h * 0.25));
     const lowHpStamp = streamer?.getRadialStamp?.(
-      `low_hp:${w}x${h}`,
-      w,
-      h,
-      w * 0.5,
-      h * 0.5,
-      h * 0.28,
-      w * 0.5,
-      h * 0.5,
-      w * 0.72,
+      `low_hp:${w}x${h}:q`,
+      qLw,
+      qLh,
+      qLw * 0.5,
+      qLh * 0.5,
+      qLh * 0.28,
+      qLw * 0.5,
+      qLh * 0.5,
+      qLw * 0.72,
       [
         [0, 'rgba(0,0,0,0)'],
         [1, 'rgba(225, 29, 72, 1)'],

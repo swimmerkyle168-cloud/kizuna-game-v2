@@ -104,10 +104,11 @@
   "policies": {
     "cmp22_sandbox_mirror_policy": {
       "confirmed": true,
-      "rule": "BYTE_IDENTICAL_MIRROR_REQUIRED",
+      "rule": "SHA256_HASH_LOCK_REQUIRED",
       "root_path": "KIZUNA_CREATOR_SANDBOX.html",
-      "mirror_path": "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
-      "requirement": "Both copies must remain byte-identical at all times (enforced by tests/protected_baseline_lock.test.mjs). Prefer placing CMP-22 calibration overlay code in modular src/forge/sandbox_calibration_overlay.mjs and, if wiring HTML hooks, mirror both files atomically."
+      "lock_manifest": "pipeline/approved_protected_locks.json",
+      "archive_manifest": "pipeline/ARCHIVE_MANIFEST.json",
+      "requirement": "Creator-approved 2026-12-19: duplicate kizuna-2-handoff/ mirrors pruned after GitHub backup and SHA-256 manifest capture; protected files verified via SHA-256 locks in tests/protected_baseline_lock.test.mjs."
     }
   },
   "wave_1_unlocked": [

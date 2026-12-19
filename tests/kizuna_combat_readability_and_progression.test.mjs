@@ -389,7 +389,7 @@ test('12. 31 Main Levels (15+15+Finale), Rotation-2 Tier2, 3 Independent Secrets
 // PART D — CHROME CACHE 48 MB BYTE-BUDGET LRU, STRICT FALLBACK & SANDBOX PARITY
 // ============================================================================
 
-test('13. KpackStreamer enforces 48 MB byte-budget LRU eviction, strict entity/attack fallback & Sandbox parity mode', () => {
+test('13. KpackStreamer enforces 48 MB byte-budget LRU eviction, strict entity/attack fallback & Sandbox parity mode', async () => {
   const prevDoc = globalThis.document;
   const created = [];
   globalThis.document = {
@@ -443,10 +443,12 @@ test('13. KpackStreamer enforces 48 MB byte-budget LRU eviction, strict entity/a
     globalThis.document = prevDoc;
   }
 
-  // Verify Sandbox ATTACK_GEOMETRY_PARITY mode & byte-identity between root & handoff
-  const rootSandbox = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'), 'utf8');
-  const handoffSandbox = fs.readFileSync(path.join(ROOT, 'kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html'), 'utf8');
-  assert.equal(rootSandbox, handoffSandbox);
+  // Verify Sandbox ATTACK_GEOMETRY_PARITY mode & CMP-22 SHA-256 lock
+  const { createHash } = await import('node:crypto');
+  const locks = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/approved_protected_locks.json'), 'utf8'));
+  const rootSandboxBuf = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'));
+  assert.equal(createHash('sha256').update(rootSandboxBuf).digest('hex'), locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256);
+  const rootSandbox = rootSandboxBuf.toString('utf8');
   assert.ok(rootSandbox.includes('value="ATTACK_GEOMETRY_PARITY"'));
   assert.ok(rootSandbox.includes('drawAttackGeometryParityOverlay'));
 });

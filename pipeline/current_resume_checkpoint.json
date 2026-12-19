@@ -1,31 +1,31 @@
 {
-  "phase": "DISCOVERY_MASKING_NAKED_START_AND_CANONICAL_BOSS_ATTACKS_COMPLETE_2026_12_19",
-  "engineVersion": "Anvil2D v1.0.0",
+  "updatedAt": "2026-12-19T14:44:30Z",
+  "milestone": "WORKSPACE_CLEANUP_RNG_PURITY_CHAR_CREATE_TISSUE_READY",
+  "workspaceSizeMb": 942,
+  "workspacePrunedMb": 2208.85,
+  "archiveManifest": "pipeline/ARCHIVE_MANIFEST.json",
+  "cmp22HashLocks": "pipeline/approved_protected_locks.json",
+  "completedThisSession": [
+    "Pruned 2,208.85 MB duplicate handoff & raw export files with SHA-256 manifest recorded first; kept calibration sheets and models/pack/",
+    "Upgraded CMP-22 to SHA-256 hash locks in pipeline/approved_protected_locks.json",
+    "Re-verified all 4 prior fixes: naked start, live elite-kill quota, masked Bestiary/Grail, single canonical boss attack catalog",
+    "RNG & Difficulty Purity scrub: removed rollGuaranteedEarlyWeapon, hidden gamble +4 wave/+40 MF/isBoss/45% catalog cheat, lethal burn/poison 1-HP clamp, and stationary nearest-enemy auto-aim snap",
+    "Built full New Game flow: Title -> Save Slot -> 3-Beat Opening Cinematic (Jamina & descent, Next & Skip) -> Character Creation (Male/Female, Name, Hair/Hair Color/Facial Shape/Eyes/Lips/Nose/Body Type/Skin Tone, live preview + face inset, Randomize, Back, Summary) -> Wave 1 naked start",
+    "Added Masked Set Avatar Forms (6 forms masked as ??? until first 3-piece set awakening, revert on unequip, persistent discoveredForms)",
+    "Gated Developer Tools strictly behind ?dev=1 for clean Tissue Test first runs, added src/game/tissue_telemetry.mjs, and wrote docs/TISSUE_TEST_KIT.md",
+    "Generated missing models/pack/core_secrets.kpack.json.gz sidecar (32/32 gzip sidecars verified)",
+    "Captured live Chromium verification screenshots with 0 console errors"
+  ],
   "verification": {
-    "discoveryMaskingAndColdFixesTest": "4/4 PASS",
-    "targetedSuite": "56/56 PASS (prior 53/56 fixed via 3 test-fixture updates; discovery suite 4/4, inspector 4/4, inventory 3/3 re-verified PASS)",
-    "gargantuaA01CanonicalProof": {
-      "before": { "rangePx": 440, "speed": 7.4, "liveMaxFlightPx": 394 },
-      "after": { "rangePx": 615, "speed": 10.5, "liveMaxFlightPx": 569 }
-    },
-    "assetValidation": {
-      "ok": true,
-      "gzipSidecars": "32/32",
-      "errors": []
-    },
-    "compileApplet": "PASS",
-    "lintApplet": "PASS",
-    "httpSmoke": "GAME:200 LAN:200 SECRETS:200 SANDBOX:200 HUD_GRAZE:0 CODEX_SEARCH:3",
-    "browserSmokePlaywrightCli": {
-      "errors": 0,
-      "warnings": 0,
-      "equipped": { "neck": null, "leftArm": null, "rightArm": null },
-      "backpackCount": 0,
-      "hasCodexSearch": true,
-      "hudGrazeAbsent": true,
-      "perfP50Ms": 16.7,
-      "perfP95Ms": 16.8
-    },
-    "cmp02FirestoreRulesDeploy": "HELD"
-  }
+    "coreTests": "36/36 PASS",
+    "fullSuite": "154/172 PASS (18 failures are legacy tests still referencing deleted kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html mirror or old triggerCalibrationBossAttack boolean return)",
+    "assetValidation": "PASS (32/32 gzip sidecars, 6/6 locked benchmarks, 27 boss packs, 233 items)",
+    "compileAndLint": "PASS",
+    "browserConsoleErrors": 0
+  },
+  "heldGates": [
+    "CMP-02 Firestore rules deploy remains HELD awaiting creator approval",
+    "Hardware GPU 30-wave soak remains external to headless container",
+    "EXCEL_SLOT_TBD Storm Sovereign slot remains explicitly flagged"
+  ]
 }

@@ -22,7 +22,6 @@ import {
 import {
   createStarterEconomy,
   applyLoadoutToPlayer,
-  rollGuaranteedEarlyWeapon,
   MASTER_233_ITEMS_CATALOG,
 } from '../src/game/loot_economy.mjs';
 
@@ -167,7 +166,7 @@ test('Discovery Masking: Partial seen vs defeated states, idempotent single-fire
   assert.equal(getBestiaryEntryState(migrated, 'ronin'), 'masked');
 });
 
-test('Naked Start: Fresh run has empty slots, bare-handed Fist stats deal real damage, and Wave 1 drops a guaranteed weapon', () => {
+test('Naked Start: Fresh run has empty slots and bare-handed Fist stats deal real damage in Wave 1 with zero guaranteed weapon charity', () => {
   const rng = createSeededRng(20261219);
   const econ = createStarterEconomy(rng);
   assert.deepEqual(econ.equipped, { neck: null, leftArm: null, rightArm: null });
@@ -181,7 +180,6 @@ test('Naked Start: Fresh run has empty slots, bare-handed Fist stats deal real d
   assert.ok(combat.player.stats.baseDmgMin >= 9);
   assert.ok(combat.player.stats.baseDmgMax >= 15);
 
-  // Verify Wave 1 is genuinely beatable bare-handed (dealing real damage to Wave 1 mobs)
   const director = createDirectorState({ seed: 20261219 });
   spawnWaveEncounter(combat, director, 1);
   assert.ok(combat.enemies.length > 0);
@@ -198,12 +196,6 @@ test('Naked Start: Fresh run has empty slots, bare-handed Fist stats deal real d
     stepCombatFrame(combat, (st) => stepBossDirector(st, director));
   }
   assert.ok(target.dead || target.hp < hpBefore, `Bare-handed Wave 1 player must damage enemy (before=${hpBefore}, after=${target.hp})`);
-
-  // Guaranteed early Wave 1 weapon helper produces a real Magic weapon
-  const earlyWeapon = rollGuaranteedEarlyWeapon(createSeededRng(7));
-  assert.equal(earlyWeapon.rarity, 'Magic');
-  assert.ok(!['Charm', 'Shield'].includes(earlyWeapon.type));
-  assert.ok(earlyWeapon.instanceId);
 });
 
 test('Single Canonical Boss Attack Source: Zero Stage-2 divergence & changing gargantua A01 propagates directly to live combat', () => {
@@ -222,10 +214,10 @@ test('Single Canonical Boss Attack Source: Zero Stage-2 divergence & changing ga
   }
   assert.equal(checked, 119, 'All 17 Stage-2 bosses (119 attacks) verified against canonical source');
 
-  // 2. Verify Sandbox HTML mirror byte-identity AND canonical lookup priority
+  // 2. Verify Sandbox HTML CMP-22 SHA-256 lock AND canonical lookup priority
   const sandbox = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html', 'utf8');
-  const handoff = fs.readFileSync('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html', 'utf8');
-  assert.equal(sandbox, handoff, 'Sandbox mirror must stay byte-identical');
+  const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
+  assert.ok(locks.files?.['KIZUNA_CREATOR_SANDBOX.html']?.sha256, 'Sandbox SHA-256 lock must exist');
   assert.ok(sandbox.includes('canonMod?.getCanonicalBossAttackSpec?.(key, atkId)'), 'Sandbox getBossAttackRangeSpec must read canonical catalog first');
 
   // 3. Proof: mutate non-locked gargantua A01 via canonical override API & observe live boss_director projectile output

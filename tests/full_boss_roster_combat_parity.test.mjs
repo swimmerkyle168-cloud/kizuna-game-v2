@@ -179,9 +179,9 @@ test('5. Protected 6 Benchmark Artwork SHA-256 Locks & Sandbox Mirror Byte-Ident
     assert.equal(sha256File(info.packPath), info.expectedSha256, `Live SHA-256 drift detected for protected benchmark ${bId}`);
   }
 
+  const locks = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/approved_protected_locks.json'), 'utf8'));
   const h1 = sha256File('KIZUNA_CREATOR_SANDBOX.html');
-  const h2 = sha256File('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html');
-  assert.equal(h1, h2, 'KIZUNA_CREATOR_SANDBOX.html and kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html must be byte-identical');
+  assert.equal(h1, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
 
   assert.ok(fs.existsSync(path.join(ROOT, 'pipeline/HYDROGEN_ROSTER_COMBAT_SWEEP_HANDOFF.json')), 'Hydrogen JSON handoff must exist');
   assert.ok(fs.existsSync(path.join(ROOT, 'pipeline/HYDROGEN_ROSTER_COMBAT_SWEEP_HANDOFF.md')), 'Hydrogen Markdown handoff must exist');

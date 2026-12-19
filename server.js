@@ -693,12 +693,14 @@ const noStoreStaticOpts = {
   },
 };
 
-// Fast native gzip streaming for large ASCII JSON exports & pipeline manifests (~15x smaller over Cloud Run)
+// Fast native Brotli/Gzip streaming for large ASCII JSON exports & pipeline manifests
 function createGzipJsonMiddleware(dirs, cacheControl) {
   return (req, res, next) => {
     if (req.method !== 'GET') return next();
     const ae = String(req.headers['accept-encoding'] || '');
-    if (!ae.includes('gzip')) return next();
+    const acceptsBr = ae.includes('br');
+    const acceptsGz = ae.includes('gzip');
+    if (!acceptsBr && !acceptsGz) return next();
     const rel = String(req.path || '').replace(/^\/+/, '');
     if (!rel.endsWith('.json') || rel.includes('..') || rel.includes('\0')) return next();
 
@@ -715,9 +717,27 @@ function createGzipJsonMiddleware(dirs, cacheControl) {
     try {
       const stat = fs.statSync(foundPath);
       if (!stat.isFile()) return next();
-      const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}-gz"`;
       res.setHeader('Vary', 'Accept-Encoding');
       res.setHeader('Cache-Control', cacheControl);
+      const brSidecar = `${foundPath}.br`;
+      if (acceptsBr && fs.existsSync(brSidecar)) {
+        const brStat = fs.statSync(brSidecar);
+        if (brStat.isFile() && brStat.mtimeMs >= stat.mtimeMs) {
+          const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}-br"`;
+          res.setHeader('ETag', etag);
+          if (req.headers['if-none-match'] === etag && cacheControl !== 'no-store') {
+            return res.status(304).end();
+          }
+          res.setHeader('Content-Type', 'application/json; charset=UTF-8');
+          res.setHeader('Content-Encoding', 'br');
+          res.setHeader('Content-Length', String(brStat.size));
+          const brStream = fs.createReadStream(brSidecar);
+          brStream.on('error', () => { if (!res.headersSent) res.status(500).end(); else res.end(); });
+          return brStream.pipe(res);
+        }
+      }
+      if (!acceptsGz) return next();
+      const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}-gz"`;
       res.setHeader('ETag', etag);
       if (req.headers['if-none-match'] === etag && cacheControl !== 'no-store') {
         return res.status(304).end();
@@ -759,6 +779,7 @@ app.use('/pipeline', createGzipJsonMiddleware(
 ));
 
 app.use('/models/pack', express.static(path.join(ROOT_DIR, 'models', 'pack'), exportCacheStaticOpts));
+app.use('/models/baked', express.static(path.join(ROOT_DIR, 'models', 'baked'), exportCacheStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'models', 'export'), exportCacheStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'export'), exportCacheStaticOpts));
 

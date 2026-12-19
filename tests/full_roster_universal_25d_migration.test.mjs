@@ -30,22 +30,23 @@ function sha256File(relPath) {
   return crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, relPath))).digest('hex');
 }
 
-function runShowcaseSim({ bossId, attackId, heroBase = 'sev', targetOffsetX = 180, targetOffsetY = 0, targetBaseZ = 0, maxFrames = 90 }) {
+function runShowcaseSim({ bossId, attackId, heroBase = 'sev', targetOffsetX = 180, targetOffsetY = 0, targetBaseZ = 0, moveAfterLock = false, maxFrames = 90 }) {
   const sim = createCombatState({ arenaW: 1440, arenaH: 900, heroBase });
   const director = createDirectorState({ seed: 2026, wave: 1 });
-  sim.player.x = 420 + targetOffsetX;
-  sim.player.y = 450 + targetOffsetY;
+  sim.player.x = 420 + (moveAfterLock ? 180 : targetOffsetX);
+  sim.player.y = 450 + (moveAfterLock ? 0 : targetOffsetY);
   sim.player.baseZ = targetBaseZ;
   sim.player.hurtboxRadius = heroBase === 'sevf' ? 14.5 : 15;
   sim.player.hp = 5000;
   sim.player.maxHp = 5000;
   sim.player.attackCooldownFrames = 99999;
+  sim.player.signatureCooldownFrames = 99999;
   if (sim.input) sim.input.autoFire = false;
 
   const boss = createBossEntity(sim, bossId, 420, 450, 1);
   sim.enemies.push(boss);
   const triggered = triggerCalibrationBossAttack(sim, boss, director, attackId);
-  assert.equal(triggered, true, `${bossId}.${attackId} failed to trigger`);
+  assert.ok(triggered, `${bossId}.${attackId} failed to trigger`);
 
   const startX = boss.x;
   const startY = boss.y;
@@ -60,10 +61,17 @@ function runShowcaseSim({ bossId, attackId, heroBase = 'sev', targetOffsetX = 18
   let sawActiveShapeKind = null;
   let sawRecoveryActiveHb = false;
 
+  let movedAfterLock = false;
   for (let f = 0; f < maxFrames; f++) {
     const prevHp = sim.player.hp;
     sim.player.invulnFrames = 0;
     sim.player.attackCooldownFrames = 99999;
+    sim.player.signatureCooldownFrames = 99999;
+    if (moveAfterLock && !movedAfterLock && boss.targetLockState === 'LOCKED') {
+      movedAfterLock = true;
+      sim.player.x = 420 + targetOffsetX;
+      sim.player.y = 450 + targetOffsetY;
+    }
     stepCombatFrame(sim, (st) => stepBossDirector(st, director));
 
     const disp = Math.hypot(boss.x - startX, boss.y - startY);
@@ -84,7 +92,8 @@ function runShowcaseSim({ bossId, attackId, heroBase = 'sev', targetOffsetX = 18
     if (sim.player.hp < prevHp) {
       hitCount++;
       if (boss.notifyState?.phase === 'WINDUP') hitOnWindup = true;
-      if (boss.notifyState?.phase === 'RECOVERY') hitOnRecovery = true;
+      // Only flag recovery melee damage when an active melee hitbox still exists during recovery
+      if (boss.notifyState?.phase === 'RECOVERY' && activeEnemyHbs.length > 0) hitOnRecovery = true;
     }
     if (boss.attackState === 'idle' && f > 20) {
       boss.aiCooldown = 999;
@@ -108,7 +117,7 @@ function runShowcaseSim({ bossId, attackId, heroBase = 'sev', targetOffsetX = 18
 
 test('1. Actual Production Runtime Call Path Verification (KIZUNA.html + KIZUNA_COLD_REVIEW.html)', () => {
   const prodHtml = fs.readFileSync(path.join(ROOT, 'KIZUNA.html'), 'utf8');
-  assert.ok(prodHtml.includes("stepCombatFrame(combat, (st) => stepBossDirector(st, director))"), 'KIZUNA.html must run stepBossDirector inside stepCombatFrame');
+  assert.ok(/stepCombatFrame\(\s*combat\b/.test(prodHtml) && prodHtml.includes('stepBossDirector(st, director)'), 'KIZUNA.html must run stepBossDirector inside stepCombatFrame');
   assert.ok(prodHtml.includes("renderArenaFrame("), 'KIZUNA.html must render via arena_renderer.mjs');
 
   const reviewHtml = fs.readFileSync(path.join(ROOT, 'KIZUNA_COLD_REVIEW.html'), 'utf8');
@@ -128,7 +137,7 @@ test('2. Showcase Benchmark 1 — Ronin A01 (2.5D Swept Katana Blade, Torso Aim,
     assert.ok(hitTorso.observedSockets.includes(BODY_TARGET_SOCKETS.TORSO));
     assert.ok(hitTorso.observedContactSources.includes('KATANA_BLADE'));
 
-    const lateralSafe = runShowcaseSim({ bossId: 'ronin', attackId: 'A01', heroBase, targetOffsetX: 195, targetOffsetY: 95, targetBaseZ: 0 });
+    const lateralSafe = runShowcaseSim({ bossId: 'ronin', attackId: 'A01', heroBase, targetOffsetX: 195, targetOffsetY: 95, targetBaseZ: 0, moveAfterLock: true });
     assert.equal(lateralSafe.hitCount, 0, `Ronin A01 must miss ${heroBase} outside lateral blade width`);
 
     const flyingSafe = runShowcaseSim({ bossId: 'ronin', attackId: 'A01', heroBase, targetOffsetX: 195, targetOffsetY: 0, targetBaseZ: 140 });
@@ -176,7 +185,7 @@ test('5. Showcase Benchmark 4 — Captain Brinebeard A01 Regression Check (Body 
     assert.ok(hitRush.observedSockets.includes(BODY_TARGET_SOCKETS.TORSO));
     assert.ok(hitRush.observedContactSources.includes('IRON_GAUNTLET_FIST'));
 
-    const sideSafe = runShowcaseSim({ bossId: 'brinebeard', attackId: 'A01', heroBase, targetOffsetX: 175, targetOffsetY: 115 });
+    const sideSafe = runShowcaseSim({ bossId: 'brinebeard', attackId: 'A01', heroBase, targetOffsetX: 175, targetOffsetY: 115, moveAfterLock: true });
     assert.equal(sideSafe.hitCount, 0, `Brinebeard A01 must miss ${heroBase} outside fist corridor`);
   }
 });
@@ -193,10 +202,14 @@ test('6. Player Melee (SWEPT_MELEE + Zero Double-Hit Dedup) & Ranged (PROJECTILE
     sim.player.x = 400;
     sim.player.y = 360;
     sim.player.aimAngle = 0;
+    sim.input.useCursorAim = false;
+    sim.player.equipped = { ...(sim.player.equipped || {}), rightArm: { id: 'test_sword', name: 'Test Sword', slot: 'rightArm', weaponType: 'Sword', baseDmgMin: 12, baseDmgMax: 18 } };
     sim.player.stats.weaponType = 'Sword';
     sim.player.stats.critChancePct = 0;
     sim.player.stats.deadlyStrikePct = 0;
     sim.player.attackCooldownFrames = 0;
+    sim.player.signatureCooldownFrames = 99999;
+    sim.input.fire = true;
     sim.input.autoFire = true;
 
     const closeMob = createMobEntity(sim, 'mob_shambler', 470, 360, 1);
@@ -208,7 +221,10 @@ test('6. Player Melee (SWEPT_MELEE + Zero Double-Hit Dedup) & Ranged (PROJECTILE
     flyingMob.baseZ = 165;
     sim.enemies.push(closeMob, flyingMob);
 
+    const initialCloseHp = closeMob.hp;
+    let damageTicks = 0;
     stepCombatFrame(sim);
+    if (closeMob.hp < initialCloseHp) damageTicks++;
     const playerHb = sim.pools.hitboxes.find((h) => h.active && h.owner === 'player');
     assert.ok(playerHb, `${heroBase} Sword must spawn active SWEPT_MELEE hitbox`);
     assert.equal(playerHb.resolution, ATTACK_RESOLUTION.SWEPT_MELEE);
@@ -217,8 +233,8 @@ test('6. Player Melee (SWEPT_MELEE + Zero Double-Hit Dedup) & Ranged (PROJECTILE
     assert.ok(typeof playerHb.shape.elevationZ === 'number', 'Player melee hitbox must carry numeric elevationZ');
 
     // Step 12 frames with no second swing: closeMob must be hit ONCE (zero double-hit from trailing wave!) and flyingMob must be untouched!
+    sim.input.fire = false;
     sim.input.autoFire = false;
-    let damageTicks = 0;
     for (let f = 0; f < 12; f++) {
       const prev = closeMob.hp;
       stepCombatFrame(sim);
@@ -232,6 +248,10 @@ test('6. Player Melee (SWEPT_MELEE + Zero Double-Hit Dedup) & Ranged (PROJECTILE
   const rSim = createCombatState({ arenaW: 1280, arenaH: 720, heroBase: 'sevf' });
   rSim.player.stats.weaponType = 'Bow';
   rSim.player.attackCooldownFrames = 0;
+  rSim.player.signatureCooldownFrames = 99999;
+  rSim.player.aimAngle = 0;
+  rSim.input.useCursorAim = false;
+  rSim.input.fire = true;
   rSim.input.autoFire = true;
   rSim.enemies.push(createMobEntity(rSim, 'mob_shambler', rSim.player.x + 120, rSim.player.y, 1));
   stepCombatFrame(rSim);

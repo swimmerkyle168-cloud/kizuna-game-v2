@@ -2,6 +2,8 @@
  * KIZUNA Local-First Save, Bestiary, 233-Item Codex, Secrets, Settings & Gamepad Adapter
  */
 
+import { encodeRleString, decodeRleString } from '../engine/lean_primitives.mjs';
+
 export const SAVE_STORAGE_KEY = 'KIZUNA_PLAYABLE_SAVE_V2';
 export const SAVE_SLOTS_KEY = 'KIZUNA_SAVE_SLOTS_V3';
 export const SAVE_SLOT_IDS = Object.freeze(['slot_1', 'slot_2', 'slot_3']);
@@ -18,14 +20,68 @@ export const VALID_ELEMENTS = Object.freeze(['physical', 'fire', 'ice', 'lightni
 
 export const PLAYER_CUSTOMIZATION_OPTIONS = Object.freeze({
   heroBase: Object.freeze([
-    { id: 'sev', label: 'Sev (Citadel Vanguard)' },
-    { id: 'sevf', label: 'SevF (Sanctum Blade)' },
+    { id: 'sev', label: 'Male · Sev (Citadel Vanguard)', gender: 'male' },
+    { id: 'sevf', label: 'Female · SevF (Sanctum Blade)', gender: 'female' },
   ]),
   hair: Object.freeze([
     { id: 'classic_swept', label: 'Classic Swept' },
     { id: 'crest_tuft', label: 'Crest Tuft' },
     { id: 'long_mantle', label: 'Long Mantle' },
     { id: 'high_ponytail', label: 'High Ponytail' },
+    { id: 'short_crop', label: 'Short Crop' },
+    { id: 'wolf_mane', label: 'Ash Wolf Mane' },
+    { id: 'ronin_topknot', label: 'Ronin Topknot' },
+    { id: 'sanctum_bob', label: 'Sanctum Bob' },
+    { id: 'twin_braids', label: 'Citadel Twin Braids' },
+    { id: 'hime_cut', label: 'Sovereign Hime Cut' },
+  ]),
+  hairColor: Object.freeze([
+    { id: 'obsidian', label: 'Obsidian Black', hex: '#1f232b' },
+    { id: 'ash_silver', label: 'Ash Silver', hex: '#cbd5e1' },
+    { id: 'amber_gold', label: 'Amber Gold', hex: '#d99b38' },
+    { id: 'crimson_ember', label: 'Crimson Ember', hex: '#991b1b' },
+    { id: 'midnight_indigo', label: 'Midnight Indigo', hex: '#312e81' },
+    { id: 'chestnut', label: 'Chestnut', hex: '#5c3a21' },
+  ]),
+  faceShape: Object.freeze([
+    { id: 'chiseled', label: 'Chiseled' },
+    { id: 'oval', label: 'Oval' },
+    { id: 'angular', label: 'Angular' },
+    { id: 'broad', label: 'Broad' },
+    { id: 'soft', label: 'Soft' },
+  ]),
+  eyes: Object.freeze([
+    { id: 'sharp', label: 'Sharp Gaze' },
+    { id: 'keen', label: 'Keen Almond' },
+    { id: 'wide', label: 'Wide Bright' },
+    { id: 'hooded', label: 'Hooded Stoic' },
+    { id: 'scarred', label: 'Scarred Left' },
+  ]),
+  lips: Object.freeze([
+    { id: 'stern', label: 'Stern' },
+    { id: 'neutral', label: 'Balanced' },
+    { id: 'full', label: 'Full' },
+    { id: 'smirk', label: 'Wry Smirk' },
+  ]),
+  nose: Object.freeze([
+    { id: 'straight', label: 'Straight' },
+    { id: 'aquiline', label: 'Aquiline' },
+    { id: 'refined', label: 'Refined' },
+    { id: 'broad', label: 'Broad' },
+  ]),
+  bodyType: Object.freeze([
+    { id: 'lean', label: 'Lean' },
+    { id: 'athletic', label: 'Athletic' },
+    { id: 'broad', label: 'Broad' },
+    { id: 'lithe', label: 'Lithe' },
+  ]),
+  skinTone: Object.freeze([
+    { id: 'porcelain', label: 'Porcelain', hex: '#f4dfd0' },
+    { id: 'warm_ivory', label: 'Warm Ivory', hex: '#e8c4a6' },
+    { id: 'olive_tan', label: 'Olive Tan', hex: '#cfa07a' },
+    { id: 'bronze', label: 'Bronze', hex: '#a6724c' },
+    { id: 'deep_umber', label: 'Deep Umber', hex: '#6d442d' },
+    { id: 'ashen_citadel', label: 'Ashen Pale', hex: '#c7cbd6' },
   ]),
   headgear: Object.freeze([
     { id: 'none', label: 'Bare Brow' },
@@ -61,14 +117,184 @@ export const PLAYER_CUSTOMIZATION_OPTIONS = Object.freeze({
   ]),
 });
 
+export const PLAYER_CUSTOMIZATION_BY_SEX = Object.freeze({
+  sev: Object.freeze({
+    hairStyle: Object.freeze([
+      { id: 'classic_swept', label: 'Vanguard Swept' },
+      { id: 'crest_tuft', label: 'Citadel Crest' },
+      { id: 'short_crop', label: 'Soldier Crop' },
+      { id: 'wolf_mane', label: 'Ash Wolf Mane' },
+      { id: 'ronin_topknot', label: 'Ronin Topknot' },
+    ]),
+    facialHairOrAccessory: Object.freeze([
+      { id: 'clean_shaven', label: 'Clean Shaven' },
+      { id: 'stubble_shadow', label: 'Battle Stubble' },
+      { id: 'vanguard_goatee', label: 'Iron Goatee' },
+      { id: 'warden_beard', label: 'Short Warden Beard' },
+      { id: 'jaw_scar', label: 'Cheek Scar' },
+    ]),
+    faceShape: Object.freeze([
+      { id: 'chiseled', label: 'Chiseled' },
+      { id: 'angular', label: 'Angular' },
+      { id: 'broad', label: 'Broad' },
+      { id: 'oval', label: 'Balanced' },
+    ]),
+    eyes: Object.freeze([
+      { id: 'sharp', label: 'Sharp Gaze' },
+      { id: 'hooded', label: 'Hooded Stoic' },
+      { id: 'scarred', label: 'Scarred Left' },
+      { id: 'keen', label: 'Steel Focus' },
+    ]),
+    lips: Object.freeze([
+      { id: 'stern', label: 'Stern' },
+      { id: 'neutral', label: 'Balanced' },
+      { id: 'smirk', label: 'Wry Smirk' },
+    ]),
+    nose: Object.freeze([
+      { id: 'straight', label: 'Straight' },
+      { id: 'aquiline', label: 'Aquiline' },
+      { id: 'broad', label: 'Broad' },
+    ]),
+    bodyType: Object.freeze([
+      { id: 'lean', label: 'Lean Striker' },
+      { id: 'athletic', label: 'Athletic Vanguard' },
+      { id: 'broad', label: 'Broad Bulwark' },
+    ]),
+  }),
+  sevf: Object.freeze({
+    hairStyle: Object.freeze([
+      { id: 'long_mantle', label: 'Flowing Mantle' },
+      { id: 'high_ponytail', label: 'Valkyrie Ponytail' },
+      { id: 'sanctum_bob', label: 'Sanctum Bob' },
+      { id: 'twin_braids', label: 'Citadel Twin Braids' },
+      { id: 'hime_cut', label: 'Sovereign Hime Cut' },
+    ]),
+    facialHairOrAccessory: Object.freeze([
+      { id: 'none', label: 'Bare Visage' },
+      { id: 'gold_earcuffs', label: 'Gilded Ear Cuffs' },
+      { id: 'jamina_ribbon', label: 'Crimson Hair Ribbon' },
+      { id: 'brow_bindi', label: 'Sanctum Jewel' },
+      { id: 'tear_tattoo', label: 'Ashen Mark' },
+    ]),
+    faceShape: Object.freeze([
+      { id: 'oval', label: 'Oval' },
+      { id: 'soft', label: 'Soft Heart' },
+      { id: 'angular', label: 'Refined Angular' },
+      { id: 'chiseled', label: 'Sharp Noble' },
+    ]),
+    eyes: Object.freeze([
+      { id: 'keen', label: 'Keen Almond' },
+      { id: 'wide', label: 'Wide Luminous' },
+      { id: 'sharp', label: 'Fierce Cat-Eye' },
+      { id: 'scarred', label: 'Duelist Scar' },
+    ]),
+    lips: Object.freeze([
+      { id: 'full', label: 'Full' },
+      { id: 'neutral', label: 'Balanced' },
+      { id: 'smirk', label: 'Confident Smirk' },
+    ]),
+    nose: Object.freeze([
+      { id: 'refined', label: 'Refined' },
+      { id: 'straight', label: 'Straight' },
+      { id: 'aquiline', label: 'Noble Aquiline' },
+    ]),
+    bodyType: Object.freeze([
+      { id: 'lithe', label: 'Lithe Acrobat' },
+      { id: 'athletic', label: 'Athletic Blade' },
+      { id: 'lean', label: 'Slender Mystic' },
+    ]),
+  }),
+});
+
+export function getCustomizationOptionsForSex(heroBase = 'sev') {
+  const sex = heroBase === 'sevf' ? 'sevf' : 'sev';
+  const sexSpec = PLAYER_CUSTOMIZATION_BY_SEX[sex];
+  return {
+    heroBase: PLAYER_CUSTOMIZATION_OPTIONS.heroBase,
+    hairStyle: sexSpec.hairStyle,
+    hair: sexSpec.hairStyle,
+    facialHairOrAccessory: sexSpec.facialHairOrAccessory,
+    hairColor: PLAYER_CUSTOMIZATION_OPTIONS.hairColor,
+    faceShape: sexSpec.faceShape,
+    eyes: sexSpec.eyes,
+    lips: sexSpec.lips,
+    nose: sexSpec.nose,
+    bodyType: sexSpec.bodyType,
+    skinTone: PLAYER_CUSTOMIZATION_OPTIONS.skinTone,
+    palettes: PLAYER_CUSTOMIZATION_OPTIONS.palettes,
+    bladeFinish: PLAYER_CUSTOMIZATION_OPTIONS.bladeFinish,
+  };
+}
+
 export const DEFAULT_PLAYER_APPEARANCE = Object.freeze({
   hair: 'classic_swept',
+  hairStyle: 'classic_swept',
+  hairColor: 'obsidian',
+  facialHairOrAccessory: 'clean_shaven',
+  faceShape: 'chiseled',
+  eyes: 'sharp',
+  lips: 'stern',
+  nose: 'straight',
+  bodyType: 'athletic',
+  skinTone: 'warm_ivory',
   headgear: 'none',
   torso: 'citadel_tunic',
-  backProp: 'obsidian_cloak',
+  backProp: 'none',
   paletteId: 'obsidian_gold',
   bladeFinish: 'citadel_steel',
 });
+
+export const DEFAULT_FEMALE_APPEARANCE = Object.freeze({
+  hair: 'high_ponytail',
+  hairStyle: 'high_ponytail',
+  hairColor: 'ash_silver',
+  facialHairOrAccessory: 'gold_earcuffs',
+  faceShape: 'oval',
+  eyes: 'keen',
+  lips: 'full',
+  nose: 'refined',
+  bodyType: 'lithe',
+  skinTone: 'porcelain',
+  headgear: 'none',
+  torso: 'citadel_tunic',
+  backProp: 'none',
+  paletteId: 'rime_silver',
+  bladeFinish: 'antique_gold',
+});
+
+export const CHARACTER_PRESETS_BY_SEX = Object.freeze({
+  sev: Object.freeze([
+    { id: 'sev_vanguard', name: 'Citadel Vanguard', desc: 'Obsidian & gold plated frontliner.', appearance: { ...DEFAULT_PLAYER_APPEARANCE, hairStyle: 'classic_swept', hair: 'classic_swept', facialHairOrAccessory: 'stubble_shadow', paletteId: 'obsidian_gold', skinTone: 'warm_ivory' } },
+    { id: 'sev_ronin', name: 'Crimson Ronin', desc: 'Battle-hardened topknot & jaw scar.', appearance: { ...DEFAULT_PLAYER_APPEARANCE, hairStyle: 'ronin_topknot', hair: 'ronin_topknot', hairColor: 'obsidian', facialHairOrAccessory: 'jaw_scar', eyes: 'scarred', faceShape: 'angular', paletteId: 'crimson_oath', skinTone: 'olive_tan' } },
+    { id: 'sev_frost_warden', name: 'Rime Bastion', desc: 'Silver-haired sentinel of the northern keep.', appearance: { ...DEFAULT_PLAYER_APPEARANCE, hairStyle: 'crest_tuft', hair: 'crest_tuft', hairColor: 'ash_silver', facialHairOrAccessory: 'warden_beard', bodyType: 'broad', paletteId: 'rime_silver', skinTone: 'ashen_citadel' } },
+    { id: 'sev_ash_hunter', name: 'Ash Stalker', desc: 'Lean wolf-maned hunter of twilight trails.', appearance: { ...DEFAULT_PLAYER_APPEARANCE, hairStyle: 'wolf_mane', hair: 'wolf_mane', hairColor: 'chestnut', facialHairOrAccessory: 'vanguard_goatee', bodyType: 'lean', lips: 'smirk', paletteId: 'emerald_watch', skinTone: 'bronze' } },
+    { id: 'sev_astral_knight', name: 'Voidwatch Squire', desc: 'Indigo-tressed duelists of the Astral spire.', appearance: { ...DEFAULT_PLAYER_APPEARANCE, hairStyle: 'short_crop', hair: 'short_crop', hairColor: 'midnight_indigo', facialHairOrAccessory: 'clean_shaven', eyes: 'hooded', paletteId: 'astral_violet', skinTone: 'porcelain' } },
+    { id: 'sev_gilded_paladin', name: 'Sunfire Marshal', desc: 'Amber-crowned champion of brass armor.', appearance: { ...DEFAULT_PLAYER_APPEARANCE, hairStyle: 'crest_tuft', hair: 'crest_tuft', hairColor: 'amber_gold', facialHairOrAccessory: 'warden_beard', bodyType: 'broad', faceShape: 'broad', paletteId: 'obsidian_gold', skinTone: 'deep_umber' } },
+  ]),
+  sevf: Object.freeze([
+    { id: 'sevf_sanctum', name: 'Sanctum Valkyrie', desc: 'Silver high ponytail & gilded ear cuffs.', appearance: { ...DEFAULT_FEMALE_APPEARANCE } },
+    { id: 'sevf_jamina', name: 'Crimson Ribboner', desc: 'Flowing mantle bound with the Jamina ribbon.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'long_mantle', hair: 'long_mantle', hairColor: 'crimson_ember', facialHairOrAccessory: 'jamina_ribbon', eyes: 'wide', lips: 'full', paletteId: 'crimson_oath', skinTone: 'warm_ivory' } },
+    { id: 'sevf_lunar_duelist', name: 'Eclipse Hime', desc: 'Sovereign hime cut with astral violet trim.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'hime_cut', hair: 'hime_cut', hairColor: 'midnight_indigo', facialHairOrAccessory: 'brow_bindi', eyes: 'sharp', faceShape: 'angular', paletteId: 'astral_violet', skinTone: 'ashen_citadel' } },
+    { id: 'sevf_twin_blade', name: 'Briar Dancer', desc: 'Twin braids & nimble emerald watch garb.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'twin_braids', hair: 'twin_braids', hairColor: 'amber_gold', facialHairOrAccessory: 'gold_earcuffs', bodyType: 'athletic', lips: 'smirk', paletteId: 'emerald_watch', skinTone: 'olive_tan' } },
+    { id: 'sevf_iron_bob', name: 'Steel Bob Sentinel', desc: 'Sharp Sanctum bob with duelist eye scar.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'sanctum_bob', hair: 'sanctum_bob', hairColor: 'obsidian', facialHairOrAccessory: 'tear_tattoo', eyes: 'scarred', faceShape: 'chiseled', paletteId: 'obsidian_gold', skinTone: 'bronze' } },
+    { id: 'sevf_ember_mystic', name: 'Pyre Enchantress', desc: 'Chestnut mantle & warm obsidian brass hues.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'long_mantle', hair: 'long_mantle', hairColor: 'chestnut', facialHairOrAccessory: 'brow_bindi', bodyType: 'lean', skinTone: 'deep_umber', paletteId: 'obsidian_gold' } },
+  ]),
+});
+
+export function getCharacterPresetsForSex(heroBase = 'sev') {
+  return heroBase === 'sevf' ? CHARACTER_PRESETS_BY_SEX.sevf : CHARACTER_PRESETS_BY_SEX.sev;
+}
+
+export function applyCharacterPreset(profile, presetId, heroBase = null) {
+  const targetSex = heroBase === 'sevf' || profile?.heroBase === 'sevf' ? 'sevf' : 'sev';
+  const presets = getCharacterPresetsForSex(targetSex);
+  const found = presets.find((p) => p.id === presetId) || presets[0];
+  return sanitizeCharacterProfile({
+    ...(profile || {}),
+    heroBase: targetSex,
+    appearance: { ...found.appearance },
+  }, targetSex);
+}
 
 export const DEFAULT_KEYBINDS = Object.freeze({
   up: ['KeyW', 'ArrowUp'],
@@ -92,23 +318,73 @@ export function sanitizeCharacterProfile(rawProfile, fallbackHeroBase = 'sev') {
   const defaultName = heroBase === 'sevf' ? 'SevF' : 'Sev';
   const rawName = typeof src.name === 'string' ? src.name.trim().replace(/\s+/g, ' ').slice(0, 20) : '';
   const appIn = src.appearance && typeof src.appearance === 'object' ? src.appearance : {};
-  const pick = (optKey, appKey, fb) => {
+  const sexOpts = getCustomizationOptionsForSex(heroBase);
+  const defApp = heroBase === 'sevf' ? DEFAULT_FEMALE_APPEARANCE : DEFAULT_PLAYER_APPEARANCE;
+
+  const pickSex = (optKey, appVal, fb) => {
+    const valid = sexOpts[optKey]?.map((o) => o.id) || [];
+    return valid.includes(appVal) ? appVal : fb;
+  };
+  const pickShared = (optKey, appKey, fb) => {
     const valid = PLAYER_CUSTOMIZATION_OPTIONS[optKey]?.map((o) => o.id) || [];
     return valid.includes(appIn[appKey]) ? appIn[appKey] : fb;
   };
+
+  const resolvedHair = pickSex('hairStyle', appIn.hairStyle || appIn.hair, defApp.hairStyle);
   return {
     heroBase,
     name: rawName || defaultName,
     created: Boolean(src.created),
     appearance: {
-      hair: pick('hair', 'hair', DEFAULT_PLAYER_APPEARANCE.hair),
-      headgear: pick('headgear', 'headgear', DEFAULT_PLAYER_APPEARANCE.headgear),
-      torso: pick('torso', 'torso', DEFAULT_PLAYER_APPEARANCE.torso),
-      backProp: pick('backProp', 'backProp', DEFAULT_PLAYER_APPEARANCE.backProp),
-      paletteId: pick('palettes', 'paletteId', DEFAULT_PLAYER_APPEARANCE.paletteId),
-      bladeFinish: pick('bladeFinish', 'bladeFinish', DEFAULT_PLAYER_APPEARANCE.bladeFinish),
+      hair: resolvedHair,
+      hairStyle: resolvedHair,
+      hairColor: pickShared('hairColor', 'hairColor', defApp.hairColor),
+      facialHairOrAccessory: pickSex('facialHairOrAccessory', appIn.facialHairOrAccessory, defApp.facialHairOrAccessory),
+      faceShape: pickSex('faceShape', appIn.faceShape, defApp.faceShape),
+      eyes: pickSex('eyes', appIn.eyes, defApp.eyes),
+      lips: pickSex('lips', appIn.lips, defApp.lips),
+      nose: pickSex('nose', appIn.nose, defApp.nose),
+      bodyType: pickSex('bodyType', appIn.bodyType, defApp.bodyType),
+      skinTone: pickShared('skinTone', 'skinTone', defApp.skinTone),
+      headgear: pickShared('headgear', 'headgear', defApp.headgear),
+      torso: pickShared('torso', 'torso', defApp.torso),
+      backProp: pickShared('backProp', 'backProp', defApp.backProp),
+      paletteId: pickShared('palettes', 'paletteId', defApp.paletteId),
+      bladeFinish: pickShared('bladeFinish', 'bladeFinish', defApp.bladeFinish),
     },
   };
+}
+
+export function randomizeCharacterProfile(currentProfile = null, rng = Math.random) {
+  const pickRand = (list) => list[Math.floor(rng() * list.length) % list.length].id;
+  const heroBase = currentProfile?.heroBase === 'sevf' ? 'sevf' : (currentProfile?.heroBase === 'sev' ? 'sev' : pickRand(PLAYER_CUSTOMIZATION_OPTIONS.heroBase));
+  const opts = getCustomizationOptionsForSex(heroBase);
+  const keepName = typeof currentProfile?.name === 'string' && currentProfile.name.trim().length > 0
+    ? currentProfile.name
+    : (heroBase === 'sevf' ? 'SevF' : 'Sev');
+  const chosenHair = pickRand(opts.hairStyle);
+  return sanitizeCharacterProfile({
+    heroBase,
+    name: keepName,
+    created: Boolean(currentProfile?.created),
+    appearance: {
+      hair: chosenHair,
+      hairStyle: chosenHair,
+      hairColor: pickRand(opts.hairColor),
+      facialHairOrAccessory: pickRand(opts.facialHairOrAccessory),
+      faceShape: pickRand(opts.faceShape),
+      eyes: pickRand(opts.eyes),
+      lips: pickRand(opts.lips),
+      nose: pickRand(opts.nose),
+      bodyType: pickRand(opts.bodyType),
+      skinTone: pickRand(opts.skinTone),
+      headgear: 'none',
+      torso: 'citadel_tunic',
+      backProp: 'none',
+      paletteId: pickRand(opts.palettes),
+      bladeFinish: pickRand(opts.bladeFinish),
+    },
+  }, heroBase);
 }
 
 function clampInt(val, min, max, fallback = min) {
@@ -177,7 +453,11 @@ export function createDefaultSaveData() {
       stormEntered: false,
     },
     bestiary: {},
+    discoveredMobs: [],
     discoveredItems: [],
+    discoveredForms: [],
+    discoveredDropCombos: [],
+    discoveredReactions: [],
     discoveryVersion: 2,
     achievements: [],
     stashUnlocked: false,
@@ -506,6 +786,28 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
     ).slice(0, 250);
   }
 
+  const validFormIds = new Set(AVATAR_SET_FORMS_CATALOG.map((f) => f.id));
+  if (Array.isArray(raw.discoveredForms)) {
+    base.discoveredForms = Array.from(
+      new Set(raw.discoveredForms.filter((x) => typeof x === 'string' && validFormIds.has(x)))
+    ).slice(0, 16);
+  }
+  if (Array.isArray(raw.discoveredMobs)) {
+    base.discoveredMobs = Array.from(
+      new Set(raw.discoveredMobs.filter((x) => typeof x === 'string' && x.length > 0).map((x) => x.slice(0, 48)))
+    ).slice(0, 64);
+  }
+  if (Array.isArray(raw.discoveredDropCombos)) {
+    base.discoveredDropCombos = Array.from(
+      new Set(raw.discoveredDropCombos.filter((x) => typeof x === 'string' && x.length > 0).map((x) => x.slice(0, 32)))
+    ).slice(0, 48);
+  }
+  if (Array.isArray(raw.discoveredReactions)) {
+    base.discoveredReactions = Array.from(
+      new Set(raw.discoveredReactions.filter((x) => typeof x === 'string' && x.length > 0).map((x) => x.slice(0, 48)))
+    ).slice(0, 24);
+  }
+
   if (Array.isArray(raw.achievements)) {
     base.achievements = Array.from(
       new Set(raw.achievements.filter((x) => typeof x === 'string' && x.length > 0 && x.length <= 48))
@@ -549,6 +851,7 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
       totalLevelsCompleted: clampInt(ar.totalLevelsCompleted, 0, 34, 0),
       ngPlus: clampInt(ar.ngPlus, 0, 99, 0),
       runSeed: clampInt(ar.runSeed ?? ar.schedule?.seed, 1, 4_294_967_295, 20260401),
+      ...(typeof ar.generatorVersion === 'string' && ar.generatorVersion ? { generatorVersion: ar.generatorVersion.slice(0, 32) } : {}),
       heroBase: runHeroBase,
       characterName: runChar.name,
       appearance: runChar.appearance,
@@ -1212,11 +1515,195 @@ export function getGrailDisplayEntry(saveData, itemMeta) {
   };
 }
 
+export const AVATAR_SET_FORMS_CATALOG = Object.freeze([
+  { id: 'sunfire', setKey: 'SUNFIRE', name: 'Sunfire Seraph', detail: '3-Piece Sunfire Dominion Set Form · Solar Wings & Burn Aura' },
+  { id: 'ice', setKey: 'FROSTBOUND', name: 'Glacial Sovereign', detail: '3-Piece Frostbound Sovereign Set Form · Rime Aegis & Frost Novas' },
+  { id: 'swarm', setKey: 'VENOM', name: 'Venom Swarm Host', detail: '3-Piece Venom Hive Set Form · Plagued Carapace & Toxic Orbitals' },
+  { id: 'tempest', setKey: 'TEMPEST', name: 'Tempest Conduit', detail: '3-Piece Tempest Arc Set Form · Chain Storm & Lightning Dash' },
+  { id: 'void', setKey: 'VOID', name: 'Void Reaver', detail: '3-Piece Void Eclipse Set Form · Singularity Shroud & Rift Blades' },
+  { id: 'werewolf', setKey: 'MOONFANG', name: 'Moonfang Lycan', detail: '3-Piece Moonfang Alpha Set Form · Apex Werewolf Beast Rig' },
+]);
+
+export function recordDiscoveredForm(saveData, formId) {
+  const valid = AVATAR_SET_FORMS_CATALOG.some((f) => f.id === formId);
+  if (!saveData || !valid) {
+    return { unlocked: false, alreadyUnlocked: false, ignored: true, formId: formId || null };
+  }
+  if (!Array.isArray(saveData.discoveredForms)) saveData.discoveredForms = [];
+  if (!saveData.discoveredForms.includes(formId)) {
+    saveData.discoveredForms.push(formId);
+    return { unlocked: true, alreadyUnlocked: false, ignored: false, formId };
+  }
+  return { unlocked: false, alreadyUnlocked: true, ignored: false, formId };
+}
+
+export function getAvatarFormDisplayEntry(saveData, formMeta) {
+  if (!formMeta || !formMeta.id) {
+    return { id: '', state: 'masked', icon: '?', name: '???', detail: '???', tooltip: '???', searchable: false, searchText: '' };
+  }
+  const unlocked = Boolean(Array.isArray(saveData?.discoveredForms) && saveData.discoveredForms.includes(formMeta.id));
+  if (!unlocked) {
+    return {
+      id: formMeta.id,
+      state: 'masked',
+      icon: '?',
+      name: '???',
+      detail: '???',
+      tooltip: '???',
+      searchable: false,
+      searchText: '',
+    };
+  }
+  return {
+    id: formMeta.id,
+    state: 'discovered',
+    icon: '✦',
+    name: formMeta.name,
+    detail: formMeta.detail,
+    tooltip: `${formMeta.name} — ${formMeta.detail}`,
+    searchable: true,
+    searchText: `${formMeta.name} ${formMeta.setKey} ${formMeta.detail}`.toLowerCase(),
+  };
+}
+
 export function filterMaskedCodexEntries(displayEntries, query = '') {
   if (!Array.isArray(displayEntries)) return [];
   const q = String(query || '').trim().toLowerCase();
   if (!q) return displayEntries;
   return displayEntries.filter((entry) => entry && entry.searchable && entry.searchText.includes(q));
+}
+
+export function recordMobEncountered(saveData, mobId) {
+  if (!saveData || typeof mobId !== 'string' || !mobId) {
+    return { unlocked: false, alreadyUnlocked: false, mobId: mobId || null };
+  }
+  if (!Array.isArray(saveData.discoveredMobs)) saveData.discoveredMobs = [];
+  if (!saveData.discoveredMobs.includes(mobId)) {
+    saveData.discoveredMobs.push(mobId);
+    return { unlocked: true, alreadyUnlocked: false, mobId };
+  }
+  return { unlocked: false, alreadyUnlocked: true, mobId };
+}
+
+export function getMobBestiaryDisplayEntry(saveData, mobId, mobName, baseSkillSpec = null) {
+  const seen = Boolean(Array.isArray(saveData?.discoveredMobs) && saveData.discoveredMobs.includes(mobId));
+  if (!seen) {
+    return {
+      id: mobId,
+      masked: true,
+      state: 'masked',
+      icon: '?',
+      name: '???',
+      subtitle: '???',
+      dropSkillName: '???',
+      detail: 'Encounter mob in Citadel to unmask its Drop Skill',
+      tooltip: '???',
+      searchable: false,
+      searchText: '',
+    };
+  }
+  const dropSkillName = baseSkillSpec ? baseSkillSpec.name : 'No Drop Skill';
+  const detail = baseSkillSpec
+    ? `Drop Skill: ${baseSkillSpec.name} (${baseSkillSpec.id})`
+    : 'Standard Citadel Foe';
+  return {
+    id: mobId,
+    masked: false,
+    state: 'discovered',
+    icon: '◆',
+    name: mobName || mobId,
+    subtitle: baseSkillSpec ? `${baseSkillSpec.id} Carrier` : 'Citadel Mob',
+    dropSkillName,
+    detail,
+    tooltip: `${mobName || mobId} — ${detail}`,
+    searchable: true,
+    searchText: `${mobName || mobId} ${dropSkillName} ${baseSkillSpec?.id || ''}`.toLowerCase(),
+  };
+}
+
+export function recordDiscoveredDropCombo(saveData, comboKey) {
+  if (!saveData || typeof comboKey !== 'string' || !comboKey) {
+    return { unlocked: false, alreadyUnlocked: false, comboKey: comboKey || null };
+  }
+  if (!Array.isArray(saveData.discoveredDropCombos)) saveData.discoveredDropCombos = [];
+  if (!saveData.discoveredDropCombos.includes(comboKey)) {
+    saveData.discoveredDropCombos.push(comboKey);
+    return { unlocked: true, alreadyUnlocked: false, comboKey };
+  }
+  return { unlocked: false, alreadyUnlocked: true, comboKey };
+}
+
+export function getDropComboGrailEntry(saveData, comboSpec) {
+  const key = comboSpec?.key || '';
+  const found = Boolean(key && Array.isArray(saveData?.discoveredDropCombos) && saveData.discoveredDropCombos.includes(key));
+  if (!found || !comboSpec) {
+    return {
+      id: key,
+      masked: true,
+      state: 'masked',
+      icon: '?',
+      name: '???',
+      detail: 'Fuse skills from slain carriers to discover',
+      tooltip: '???',
+      searchable: false,
+      searchText: '',
+    };
+  }
+  const detail = `${comboSpec.idA}+${comboSpec.idB} · ${comboSpec.concept}`;
+  return {
+    id: key,
+    masked: false,
+    state: 'discovered',
+    icon: '✦',
+    name: comboSpec.name,
+    color: comboSpec.color,
+    detail,
+    tooltip: `${comboSpec.name} — ${detail}`,
+    searchable: true,
+    searchText: `${comboSpec.name} ${comboSpec.idA} ${comboSpec.idB} ${comboSpec.concept}`.toLowerCase(),
+  };
+}
+
+export function recordDiscoveredReaction(saveData, reactionId) {
+  if (!saveData || typeof reactionId !== 'string' || !reactionId) {
+    return { unlocked: false, alreadyUnlocked: false, reactionId: reactionId || null };
+  }
+  if (!Array.isArray(saveData.discoveredReactions)) saveData.discoveredReactions = [];
+  if (!saveData.discoveredReactions.includes(reactionId)) {
+    saveData.discoveredReactions.push(reactionId);
+    return { unlocked: true, alreadyUnlocked: false, reactionId };
+  }
+  return { unlocked: false, alreadyUnlocked: true, reactionId };
+}
+
+export function getReactionGrailEntry(saveData, reactionSpec) {
+  const id = reactionSpec?.id || '';
+  const found = Boolean(id && Array.isArray(saveData?.discoveredReactions) && saveData.discoveredReactions.includes(id));
+  if (!found || !reactionSpec) {
+    return {
+      id,
+      masked: true,
+      state: 'masked',
+      icon: '?',
+      name: '???',
+      detail: 'Trigger elemental interaction in combat to record',
+      tooltip: '???',
+      searchable: false,
+      searchText: '',
+    };
+  }
+  return {
+    id,
+    masked: false,
+    state: 'discovered',
+    icon: '⚡',
+    name: reactionSpec.name,
+    color: reactionSpec.colorHex,
+    detail: reactionSpec.desc,
+    tooltip: `${reactionSpec.name} — ${reactionSpec.desc}`,
+    searchable: true,
+    searchText: `${reactionSpec.name} ${reactionSpec.desc}`.toLowerCase(),
+  };
 }
 
 export const ACHIEVEMENTS_CATALOG = Object.freeze([
@@ -1263,9 +1750,21 @@ export function exportSaveJson(saveData) {
 }
 
 export function importSaveJson(jsonStr, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
-  const clean = migrateAndSanitizeSave(JSON.parse(jsonStr));
+  const raw = typeof jsonStr === 'string' && jsonStr.startsWith('RLE1:')
+    ? decodeRleString(jsonStr)
+    : jsonStr;
+  const clean = migrateAndSanitizeSave(JSON.parse(raw));
   writeSaveData(clean, storage, { preserveRevision: false });
   return clean;
+}
+
+export function exportSaveRle(saveData) {
+  const compactJson = JSON.stringify(migrateAndSanitizeSave(saveData));
+  return encodeRleString(compactJson);
+}
+
+export function importSaveRle(encodedStr, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  return importSaveJson(encodedStr, storage);
 }
 
 export function isStashUnlocked(saveData) {

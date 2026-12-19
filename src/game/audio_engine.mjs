@@ -56,7 +56,8 @@ export const TERRAIN_MOTIFS_7 = Object.freeze([
 
 export const FOLEY_EVENT_CATALOG = Object.freeze([
   'playerFire', 'crit', 'deadly', 'dash', 'signature',
-  'dropSkillEquip', 'potion', 'playerHit', 'phase2', 'bossKill',
+  'dropSkillEquip', 'dropSkillFire', 'dropSkillCombo', 'elementalReaction', 'gemVendorRestock',
+  'potion', 'playerHit', 'phase2', 'bossKill',
   'secretSign', 'secretFeather', 'secretStone', 'gatekeeperPortalArmed',
   'jaminaSecretUnlocked', 'mythicDrop', 'shopGold', 'victory', 'defeat', 'youDied',
   'meleeSwing', 'meleeHit', 'parryBlock', 'ohkWarning', 'bossRoar', 'bossWindup', 'dropSpawn', 'uiConfirm',
@@ -66,6 +67,10 @@ export const FOLEY_EVENT_CATALOG = Object.freeze([
 
 export const AUDIO_EVENT_THROTTLES_MS = Object.freeze({
   playerFire: 50,
+  dropSkillFire: 75,
+  dropSkillCombo: 110,
+  elementalReaction: 95,
+  gemVendorRestock: 120,
   clink: 60,
   uiHover: 70,
   uiMove: 55,
@@ -106,6 +111,8 @@ export const AUDIO_PRIORITY_EVENTS = Object.freeze(new Set([
   'porkKingOink',
   'dash',
   'dodge',
+  'dropSkillCombo',
+  'elementalReaction',
   'secretSign',
   'secretFeather',
   'secretStone',
@@ -118,6 +125,10 @@ export const AUDIO_EVENT_CAPTIONS = Object.freeze({
   dash: 'Dash',
   dodge: 'Dodge roll',
   signature: 'Signature spell triggered',
+  dropSkillFire: 'Drop skill fired',
+  dropSkillCombo: 'Drop skill fused',
+  elementalReaction: 'Elemental reaction triggered',
+  gemVendorRestock: 'Gem vendor restocked',
   parryBlock: 'Attack parried',
   shieldReact: 'Shield block',
   ohkWarning: 'Lethal attack incoming',
@@ -647,13 +658,19 @@ export class KizunaAudioEngine {
         this._scheduleTone(0.03, 1480, 'sine', 0.14, 0.22, null, 1960, pOpts);
         break;
       case 'ohkWarning':
-        this.duckBgm(0.35, 0.55);
-        this._scheduleTone(0, 520, 'sawtooth', 0.16, 0.24, null, 680, pOpts);
-        this._scheduleTone(0.18, 680, 'sawtooth', 0.2, 0.28, null, 880, pOpts);
+        this.duckBgm(0.32, 0.62);
+        this._scheduleTone(0, 520, 'sawtooth', 0.16, 0.28, null, 680, pOpts);
+        this._scheduleTone(0.18, 680, 'sawtooth', 0.2, 0.3, null, 880, pOpts);
+        break;
+      case 'bossTelegraph':
+        this.duckBgm(0.55, 0.42);
+        this._scheduleTone(0, 440, 'triangle', 0.14, 0.24, null, 620, pOpts);
+        this._scheduleTone(0.05, 620, 'sine', 0.11, 0.18, null, 740, pOpts);
         break;
       case 'bossWindup':
-        this._scheduleTone(0, 290, 'triangle', 0.14, 0.16, null, 415, pOpts);
-        this._scheduleTone(0.06, 415, 'sine', 0.12, 0.11, null, 520, pOpts);
+        this.duckBgm(0.62, 0.36);
+        this._scheduleTone(0, 290, 'triangle', 0.14, 0.22, null, 415, pOpts);
+        this._scheduleTone(0.06, 415, 'sine', 0.12, 0.16, null, 520, pOpts);
         break;
       case 'bossRoar':
         this.duckBgm(0.28, 0.75);
@@ -719,6 +736,26 @@ export class KizunaAudioEngine {
         break;
       case 'dropSkillEquip':
         this._scheduleTone(0, 523.25, 'triangle', 0.12, 0.24, null, 783.99, pOpts);
+        break;
+      case 'dropSkillFire':
+        this._scheduleTone(0, 415.3, 'sawtooth', 0.08, 0.18, null, 698.46, pOpts);
+        this._scheduleTone(0.025, 622.25, 'triangle', 0.09, 0.14, null, 932.33, pOpts);
+        break;
+      case 'dropSkillCombo':
+        this.duckBgm(0.5, 0.45);
+        this._scheduleTone(0, 523.25, 'triangle', 0.14, 0.22, null, 783.99, pOpts);
+        this._scheduleTone(0.05, 659.25, 'sine', 0.16, 0.22, null, 1046.5, pOpts);
+        this._scheduleTone(0.10, 783.99, 'triangle', 0.18, 0.20, null, 1318.51, pOpts);
+        break;
+      case 'elementalReaction':
+        this.duckBgm(0.45, 0.45);
+        this._scheduleTone(0, 392.0, 'sawtooth', 0.11, 0.24, null, 783.99, pOpts);
+        this._scheduleTone(0.04, 587.33, 'square', 0.14, 0.18, null, 1174.66, pOpts);
+        this._scheduleTone(0.09, 1046.5, 'sine', 0.18, 0.16, null, 1567.98, pOpts);
+        break;
+      case 'gemVendorRestock':
+        this._scheduleTone(0, 659.25, 'triangle', 0.08, 0.18, null, 880.0, pOpts);
+        this._scheduleTone(0.055, 880.0, 'sine', 0.12, 0.20, null, 1174.66, pOpts);
         break;
       case 'potion':
         this._scheduleTone(0, 440, 'sine', 0.14, 0.2, null, 880, pOpts);

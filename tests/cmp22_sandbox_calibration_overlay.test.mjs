@@ -146,12 +146,11 @@ test('CMP-22: Overlay renders cleanly on Canvas2D, toggles via controller & pres
   const direct = drawSandboxCalibrationOverlay(ctx, { bossId: 'brinebeard', atkId: 'A01', fi: 7 }, { enabled: true });
   assert.ok(direct !== null);
 
-  // Confirm byte-identical mirror policy between root and handoff Sandbox HTML
+  // Confirm CMP-22 SHA-256 lock on canonical Sandbox HTML (single-source Cartridge Era policy)
+  const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
   const rootBuf = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html');
-  const mirrorBuf = fs.readFileSync('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html');
   const rootSha = crypto.createHash('sha256').update(rootBuf).digest('hex');
-  const mirrorSha = crypto.createHash('sha256').update(mirrorBuf).digest('hex');
-  assert.equal(rootSha, mirrorSha, 'KIZUNA_CREATOR_SANDBOX.html mirror must stay byte-identical');
+  assert.equal(rootSha, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
   assert.ok(rootBuf.toString('utf8').includes('/src/forge/sandbox_calibration_overlay.mjs'));
   assert.ok(rootBuf.toString('utf8').includes('window.__KIZUNA_CALIBRATION_OVERLAY__'));
 });

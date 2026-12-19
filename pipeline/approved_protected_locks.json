@@ -1,0 +1,18 @@
+{
+  "updatedAt": "2026-12-19T14:30:21.706Z",
+  "policy": "CMP-22_SHA256_HASH_LOCK",
+  "files": {
+    "KIZUNA_CREATOR_SANDBOX.html": {
+      "bytes": 1228396,
+      "sha256": "faa231788bb96baeb4e5781a67ec5ed7fd42402d7e0723563d9012521cf50ef5"
+    },
+    "KIZUNA_Complete_Edition.html": {
+      "bytes": 1383445,
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    "src/shared/kizuna_items_db_233.mjs": {
+      "bytes": 248842,
+      "sha256": "f86810ec6df07fe15670db8f867fb88f472db1e7640600662d76c6aeaa77ad66"
+    }
+  }
+}

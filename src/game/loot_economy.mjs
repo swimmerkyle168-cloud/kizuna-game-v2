@@ -157,13 +157,6 @@ export function rollBossSignatureDrop(bossId, wave = 1, rng = Math.random) {
   return applyStarUpgrade(item, stars);
 }
 
-export function rollGuaranteedEarlyWeapon(rng = Math.random) {
-  const earlyTypes = ['Sword', 'Axe', 'Dagger', 'Spear', 'Mace', 'Bow'];
-  const type = earlyTypes[Math.floor(rng() * earlyTypes.length) % earlyTypes.length];
-  const item = rollRandomD2Item('Magic', { type }, rng);
-  ensureItemInstanceId(item);
-  return item;
-}
 
 export function createStarterEconomy(_rng = Math.random) {
   return {
@@ -174,6 +167,7 @@ export function createStarterEconomy(_rng = Math.random) {
     lootFilterMode: 'all',
     vendorBuffs: createDefaultVendorBuffs(),
     gemVendorSeed: 1,
+    gemVendorRestocks: 0,
     gemVendorOffers: [],
   };
 }
@@ -187,6 +181,7 @@ export function createDefaultVendorBuffs() {
     fireRatePct: 0,
     goldFindPct: 0,
     critChancePct: 0,
+    critDmgPct: 0,
     cdrPct: 0,
     armorMitigationPct: 0,
     eleDmgPct: 0,
@@ -382,6 +377,7 @@ export function applyVendorBuffsToStats(stats, vendorBuffs) {
   stats.fireRatePct = (stats.fireRatePct || 0) + (Number(vendorBuffs.fireRatePct) || 0);
   stats.goldFindPct = (stats.goldFindPct || 0) + (Number(vendorBuffs.goldFindPct) || 0);
   stats.critChancePct = Math.min(75, (stats.critChancePct || 0) + (Number(vendorBuffs.critChancePct) || 0));
+  stats.critDmgPct = (stats.critDmgPct || 100) + (Number(vendorBuffs.critDmgPct) || 0);
   stats.cdrPct = Math.min(50, (stats.cdrPct || 0) + (Number(vendorBuffs.cdrPct) || 0));
   stats.armorMitigationPct = Math.min(75, (stats.armorMitigationPct || 0) + (Number(vendorBuffs.armorMitigationPct) || 0));
   stats.chillResistPct = Math.min(75, (stats.chillResistPct || 0) + (Number(vendorBuffs.chillResistPct) || 0));
@@ -666,37 +662,120 @@ export function gambleMysteryItem(economy, kind = 'Weapon', wave = 1, magicFindP
   if (economy.gold < cost) return { ok: false, reason: 'Insufficient Gold' };
   economy.gold -= cost;
 
-  let item = rollLootDropForWave(wave + 4, magicFindPct + 40, true, rng);
-  if (kind === 'Shield' && item.type !== 'Shield') {
-    const shields = MASTER_233_ITEMS_CATALOG.filter((it) => it.type === 'Shield');
-    item = rng() < 0.45 && shields.length ? rollItemStats(shields[Math.floor(rng() * shields.length)], rng) : rollRandomD2Item(rng() < 0.65 ? 'Rare' : 'Magic', { type: 'Shield' }, rng);
-  } else if (kind === 'Charm' && item.type !== 'Charm') {
-    const charms = MASTER_233_ITEMS_CATALOG.filter((it) => it.type === 'Charm');
-    item = rng() < 0.45 && charms.length ? rollItemStats(charms[Math.floor(rng() * charms.length)], rng) : rollRandomD2Item(rng() < 0.65 ? 'Rare' : 'Magic', { type: 'Charm' }, rng);
-  } else if (kind === 'Weapon' && (item.type === 'Shield' || item.type === 'Charm')) {
-    const weapons = ['Dagger', 'Sword', 'Spear', 'Crossbow', 'Javelin', 'Wand', 'Staff'];
-    item = rollRandomD2Item('Rare', { type: weapons[Math.floor(rng() * weapons.length)] }, rng);
+  const { mythicChance, setChance, uniqueChance, rareChance } = getLootDropRatesForWave(wave, magicFindPct, false);
+  const r = rng();
+  let targetRarity = 'Magic';
+  if (r < mythicChance) targetRarity = 'Mythic';
+  else if (r < mythicChance + setChance) targetRarity = 'Set';
+  else if (r < mythicChance + setChance + uniqueChance) targetRarity = 'Unique';
+  else if (r < mythicChance + setChance + uniqueChance + rareChance) targetRarity = 'Rare';
+
+  const weaponTypes = ['Dagger', 'Sword', 'Axe', 'Mace', 'Spear', 'Bow', 'Crossbow', 'Javelin', 'Wand', 'Staff'];
+  const pickRandomType = () => (kind === 'Shield' ? 'Shield' : kind === 'Charm' ? 'Charm' : weaponTypes[Math.floor(rng() * weaponTypes.length) % weaponTypes.length]);
+  const matchesKind = (it) => (kind === 'Shield' ? it.type === 'Shield' : kind === 'Charm' ? it.type === 'Charm' : isWeaponItem(it));
+
+  let item;
+  if (targetRarity === 'Magic' || targetRarity === 'Rare') {
+    item = rollRandomD2Item(targetRarity, { type: pickRandomType() }, rng);
+  } else {
+    const pool = MASTER_233_ITEMS_CATALOG.filter((it) => it.rarity === targetRarity && matchesKind(it));
+    if (pool.length > 0) {
+      item = rollItemStats(pool[Math.floor(rng() * pool.length) % pool.length], rng);
+    } else {
+      item = rollRandomD2Item('Rare', { type: pickRandomType() }, rng);
+    }
   }
 
-  applyStarUpgrade(item, rng() < 0.25 ? 1 : 0);
+  applyStarUpgrade(item, rng() < 0.05 ? 1 : 0);
   if (economy.backpack.length < economy.maxBackpack) economy.backpack.push(item);
   return { ok: true, item, cost };
 }
 
-export function rerollItemAffixValues(economy, item, rng = Math.random, options = {}) {
-  const cost = Number.isFinite(options?.cost) ? Math.max(0, Number(options.cost)) : 350;
-  if (!item || (cost > 0 && (!economy || economy.gold < cost))) {
-    return { ok: false, reason: `Need ${cost} Gold` };
+export function applyGemVendorPurchase(economy, offer, context = {}) {
+  if (!economy || !offer) return { ok: false, reason: 'INVALID_ARGS' };
+  const cost = Number(offer.priceGold) || 0;
+  if (offer.purchased) return { ok: false, reason: 'ALREADY_OWNED' };
+  if (economy.gold < cost) return { ok: false, reason: `Need ${cost} Gold` };
+  economy.gold -= cost;
+  offer.purchased = true;
+  if (!economy.vendorBuffs) economy.vendorBuffs = createDefaultVendorBuffs();
+  const b = economy.vendorBuffs;
+  b.purchases = (b.purchases || 0) + 1;
+
+  const aid = offer.archetypeId || offer.id;
+  let message = `${offer.name} applied.`;
+  switch (aid) {
+    case 'ruby_edge':
+      b.edmgPct += 8;
+      message = 'Applied +8% Attack Damage for this run.';
+      break;
+    case 'sapphire_ward':
+      b.maxHpPct += 10;
+      b.chillResistPct += 20;
+      message = 'Applied +10% Max HP & +20% Chill Resist.';
+      break;
+    case 'emerald_stride':
+      b.moveSpeedPct += 6;
+      b.fireRatePct += 6;
+      message = 'Applied +6% Move & Attack Speed.';
+      break;
+    case 'topaz_fortune':
+      b.goldFindPct += 12;
+      b.critChancePct += 12;
+      message = 'Applied +12% Gold Find & +12% Crit Chance.';
+      break;
+    case 'amethyst_cdr':
+      b.cdrPct += 10;
+      message = 'Applied +10% Dash Cooldown Reduction.';
+      break;
+    case 'diamond_aegis':
+      b.armorMitigationPct += 6;
+      message = 'Applied +6% Armor Mitigation.';
+      break;
+    case 'obsidian_bastion':
+      b.armorMitigationPct += 8;
+      b.critDmgPct = (b.critDmgPct || 0) + 10;
+      message = 'Applied +8% Armor Mitigation & +10% Crit Damage.';
+      break;
+    case 'citrine_elixir': {
+      const p = context.player;
+      if (p) {
+        const maxC = p.maxPotionCharges || 3;
+        const before = p.potionCharges || 0;
+        p.potionCharges = Math.min(maxC, before + 2);
+        if (before >= maxC) {
+          p.maxPotionCharges = Math.min(6, maxC + 1);
+          p.potionCharges = p.maxPotionCharges;
+          message = `Potions full — expanded capacity to ${p.maxPotionCharges}!`;
+        } else {
+          message = `Refilled potions (${before} → ${p.potionCharges}/${maxC}).`;
+        }
+      } else {
+        b.maxHpPct += 5;
+        message = 'Applied +5% Vitality Potion Reserve.';
+      }
+      break;
+    }
+    case 'opal_socket': {
+      const target = context.upgradeTarget || economy.equipped?.leftArm || economy.equipped?.rightArm || economy.equipped?.neck || economy.backpack?.[0] || null;
+      if (target) {
+        const nextStars = Math.min(5, (target.stars || 0) + 1);
+        applyStarUpgrade(target, nextStars);
+        message = `Upgraded ${target.name} to ★${nextStars}!`;
+      } else {
+        b.edmgPct += 6;
+        message = 'No item found — granted +6% Attack Damage instead.';
+      }
+      break;
+    }
+    case 'amber_oath':
+      b.eleDmgPct += 5;
+      message = 'Applied +5% Elemental Damage.';
+      break;
+    default:
+      break;
   }
-  if (economy && cost > 0) economy.gold -= cost;
-  const fresh = rollItemStats({
-    id: item.id, name: item.name, rarity: item.rarity, type: item.type, slot: item.slot,
-    element: item.element, set: item.set, baseStat: item.baseStat, traits: item.traits,
-    prefixes: item.prefixes, suffixes: item.suffixes, specialSpell: item.specialSpell, lore: item.lore,
-  }, rng);
-  Object.assign(item, fresh);
-  applyStarUpgrade(item, item.stars || 0);
-  return { ok: true, item, cost };
+  return { ok: true, cost, message, offer };
 }
 
 export function compareCandidateWithEquipped(economy, candidate, preferredSlot = 'auto') {

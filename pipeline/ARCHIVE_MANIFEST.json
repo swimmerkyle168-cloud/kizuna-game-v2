@@ -1,0 +1,1040 @@
+{
+  "createdAt": "2026-12-19T14:24:40.362Z",
+  "note": "Backed up to GitHub by user prior to duplicate pruning. Calibration PNGs in kizuna-2-handoff/ and runtime models/pack/ retained.",
+  "protectedHashes": {
+    "KIZUNA_CREATOR_SANDBOX.html": {
+      "bytes": 1228396,
+      "sha256": "faa231788bb96baeb4e5781a67ec5ed7fd42402d7e0723563d9012521cf50ef5"
+    },
+    "KIZUNA_Complete_Edition.html": {
+      "bytes": 1383445,
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html": {
+      "bytes": 1228396,
+      "sha256": "faa231788bb96baeb4e5781a67ec5ed7fd42402d7e0723563d9012521cf50ef5"
+    },
+    "kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs": {
+      "bytes": 248842,
+      "sha256": "f86810ec6df07fe15670db8f867fb88f472db1e7640600662d76c6aeaa77ad66"
+    },
+    "src/shared/kizuna_items_db_233.mjs": {
+      "bytes": 248842,
+      "sha256": "f86810ec6df07fe15670db8f867fb88f472db1e7640600662d76c6aeaa77ad66"
+    }
+  },
+  "removedTrees": [
+    {
+      "dir": "kizuna-2-handoff/models",
+      "files": 596,
+      "bytes": 1105295236,
+      "mb": 1054.09,
+      "sampleCount": 317,
+      "samples": [
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_calibration_runtime.json",
+          "bytes": 498,
+          "sha256": "572d67f170cdeb85ea3961b36fb3e4411e655153ddffd04c3f80a97c3659617a"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_E.json",
+          "bytes": 4786408,
+          "sha256": "df75d198ab5e9614edea57712911d3745f887451fa1583abb34b48e03980f478"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_N.json",
+          "bytes": 5060865,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_NE.json",
+          "bytes": 4929078,
+          "sha256": "d80ec6a4241e22b90a13f7f9c5284a27593ec0e2f67d8e072c76536f2f5d566f"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_NW.json",
+          "bytes": 4939610,
+          "sha256": "621bdf2a9aa8b6969c4f394c096080bb84fc7ca3e8101ae65eceeb38c8b0694e"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_S.json",
+          "bytes": 5083763,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_SE.json",
+          "bytes": 4952092,
+          "sha256": "b6c2599fcc8ab2e9a7eac444ffb4b334808e5110caefaaa781e29ef975dd4058"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_SW.json",
+          "bytes": 4945336,
+          "sha256": "d7ce28e3eb6ed12a3e4879aabbce7d460a80178fba0b250953ed2670a518be72"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_attack_dir_W.json",
+          "bytes": 4765690,
+          "sha256": "dd0ebb95d29d18b1afbf4564eca2d2df115048bc6e68887ebec8bf41d31d37b3"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_neutral_body_v1_runtime.json",
+          "bytes": 155857,
+          "sha256": "e5fc77d6a74b11727a7f6f0a2e37eadb44bd8d8207417b23705d88d624ba4f01"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/bananqueen_projectiles_runtime.json",
+          "bytes": 6806,
+          "sha256": "3a5a20a6617f7116463f6aabe0ec838f123c5f476e2b459398ab3f05becf90d2"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_calibration_runtime.json",
+          "bytes": 4921497,
+          "sha256": "62d4e0bdb65c67bc3fa3ad1a1540d75c9a8f2397a248819b942c3a3e71e30bb3"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_E.json",
+          "bytes": 4781590,
+          "sha256": "a5644e4c88b493cadfe3f71c6cc04ccaef7b6f14b92e557b77bae93599553845"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_N.json",
+          "bytes": 4881648,
+          "sha256": "29b700c1d0cf4b54d224c194731ca5581e78ca518866e59c507bbd553db95aed"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_NE.json",
+          "bytes": 4826814,
+          "sha256": "25369a41743a1a9f63b5e7821e64329303374c47b7851412640268a607778f4f"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_NW.json",
+          "bytes": 4882713,
+          "sha256": "c345a1cee883fde5e538379422e79c720c0beeee4cd8c4c51c95f177b8564a7f"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_S.json",
+          "bytes": 4918377,
+          "sha256": "b206b7093e37fddd45b491578e05e328a03499f645254cd798d3ca4242d19367"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_SE.json",
+          "bytes": 4905277,
+          "sha256": "48c71eb3b7ce6ae1cd41747ad6dd281d6ca57df4cc9f2bd3a51e384281a2ca55"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_SW.json",
+          "bytes": 4832134,
+          "sha256": "221e353922f0073ffdad27a257834802a53d282170ce9c605d8c59ae3b1af856"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_attack_dir_W.json",
+          "bytes": 4816271,
+          "sha256": "1c14aa5572153d1984047bb57e80d499de22a69d8c05319b111586ef0ca90e96"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_dirs_runtime.json",
+          "bytes": 17682176,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_neutral_body_v1_runtime.json",
+          "bytes": 178495,
+          "sha256": "49d719e7831dc5ff67604fa4f4ff8e84055e205e4931ec15172c5bddf4e78765"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/brinebeard_projectiles_runtime.json",
+          "bytes": 5077,
+          "sha256": "644972d6ed4f6221b2059a60f870ad44d2dae3d34532ef811d0dd063d218139e"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_calibration_runtime.json",
+          "bytes": 5072871,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_E.json",
+          "bytes": 4890101,
+          "sha256": "3713ca0ba653c10e8624ad04d797271d2fad883818ad6bbce219fe4a9f6de74c"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_N.json",
+          "bytes": 5119537,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_NE.json",
+          "bytes": 5141614,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_NW.json",
+          "bytes": 5059372,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_S.json",
+          "bytes": 5062980,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_SE.json",
+          "bytes": 5001660,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_SW.json",
+          "bytes": 5016365,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_attack_dir_W.json",
+          "bytes": 4842514,
+          "sha256": "f55c9c565dea10ed78f354819888afe8e18b5942b990def5f274663956f40f5f"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_dirs_runtime.json",
+          "bytes": 15208220,
+          "sha256": "LARGE_GT_5MB"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_neutral_body_v1_runtime.json",
+          "bytes": 173232,
+          "sha256": "8ac4bd7ef078683dd93cec3678b4a1ce330908f37fa5dffbe80db6f33e0cffe9"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/conductor_projectiles_runtime.json",
+          "bytes": 6278,
+          "sha256": "997a32720cb2a1869fccb4d25947ae76699419d5e2e5bda175062860e19b65f8"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/dreadnot_attack_calibration_runtime.json",
+          "bytes": 497,
+          "sha256": "99735373feba364e2057a1b5e87ae278e89bfb1de7d37f5569f1d6d170a62a32"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/dreadnot_attack_dir_E.json",
+          "bytes": 4939185,
+          "sha256": "c1179fb2215004b52ee6ceb7ae7b41fc8d508ad37a0a888a4fbcf9e07b39565f"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/dreadnot_attack_dir_N.json",
+          "bytes": 4958744,
+          "sha256": "4677b1fb411e150506ba47070a8f2bfb56756f284434a8ff5dbd63f80667a286"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/dreadnot_attack_dir_NE.json",
+          "bytes": 4935370,
+          "sha256": "9d129c365f3e1bc15c4e2d75de7b111f0e6f83295c7bd505ae59ec75a2d68bae"
+        },
+        {
+          "path": "kizuna-2-handoff/models/export/dreadnot_attack_dir_NW.json",
+          "bytes": 5012431,
+          "sha256": "LARGE_GT_5MB"
+        }
+      ]
+    },
+    {
+      "dir": "kizuna-2-handoff/assets",
+      "files": 299,
+      "bytes": 73855570,
+      "mb": 70.43,
+      "sampleCount": 62,
+      "samples": [
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/bananaking_concept.png",
+          "bytes": 461777,
+          "sha256": "f7d1fa83f0b54fec4ca17eb68e1110a21eb591257cdadd54bc77600f636219eb"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/bananaking_current.png",
+          "bytes": 71062,
+          "sha256": "4a9654ec830099b9ca9e3f28953c5b842230053357fbca4472ae3963b08b0a13"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/bananaking_gameplay.png",
+          "bytes": 135093,
+          "sha256": "4cdc204aa445f9271b6b89ced4370d7906cdec9479b13ffb4d97e9065ecdad5f"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/bananaking_overlay.png",
+          "bytes": 2495,
+          "sha256": "3f57ee7d90d9def341466fb1301d60cbbbb7a29cb59560883f6c6275ee135b49"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/bananaking_repaired.png",
+          "bytes": 86301,
+          "sha256": "4b9046c30c4396c9d4623eaeb5a7bceefd0b003959aeed20f177648341f64214"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/brinebeard_concept.png",
+          "bytes": 358634,
+          "sha256": "503d8e2e42eef2c25560e47e948551698e513057bd3533eb0fb3e0250b7fde13"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/brinebeard_current.png",
+          "bytes": 68415,
+          "sha256": "1b428cb480b9a786b3b2f382a46d48a4a70fe53ddc63c0e340bfc842ee6193a7"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/brinebeard_gameplay.png",
+          "bytes": 123230,
+          "sha256": "24f502928a0af217303e1d4b5b3c9fc184553005d749ba8f57f44bc549b175da"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/brinebeard_overlay.png",
+          "bytes": 2556,
+          "sha256": "e5e54a1790ef9564e8aa9397c5d85305ba60229ee898e0e8aa3665affd91f7df"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/brinebeard_repaired.png",
+          "bytes": 77625,
+          "sha256": "5356d58dccc41c99f93b68b29eb446700df3339119f7c942f7f8df8c89d91378"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/conductor_concept.png",
+          "bytes": 321008,
+          "sha256": "ff219e01dac423b5dc1795d78991164974a7d2a753c2d094419cfd3c83ce1fde"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/conductor_current.png",
+          "bytes": 59748,
+          "sha256": "1931b45b042f8723fe3f3b23ebe5f7f3fbfa996ae973f47f97cb3d316f0c8ab7"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/conductor_gameplay.png",
+          "bytes": 124450,
+          "sha256": "4df5f444df79f38892f157db56de1923a1132372cd4a5fc5914918cef8f7c01f"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/conductor_overlay.png",
+          "bytes": 2652,
+          "sha256": "9d2f5c6f452b6d0637ceac012f9c64fcf8c3530984f749744054d69ca07d0865"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/conductor_repaired.png",
+          "bytes": 73626,
+          "sha256": "0fc4639999f4f5e9a1f182984cd394facefb968ca5f16801f45f2ce4ec02a6bb"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/dreadnought_concept.png",
+          "bytes": 504184,
+          "sha256": "ee2e8e19ffae3fea042af94413a12541bdd5a2ec38ec7f1f462830badd8f46b3"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/dreadnought_current.png",
+          "bytes": 85431,
+          "sha256": "2464d369eaa9fb1cf89abe77c5205279e246afff22fca85fda0bf6f9079fe1a9"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/dreadnought_gameplay.png",
+          "bytes": 159710,
+          "sha256": "668d246bfc8871f72fe31745772af7ca73f1df4a69266c8ff9a07b7aafe9e1bc"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/dreadnought_overlay.png",
+          "bytes": 2751,
+          "sha256": "756c4afae93d7435358a3b63d6e6fa2f250923ec50186c825dbe9db6e12daf79"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/dreadnought_repaired.png",
+          "bytes": 100552,
+          "sha256": "ca6451df6375d11d97fde1cb0d6e932aefe2e5e2220d526224cf532b6244493c"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/frost_concept.png",
+          "bytes": 415859,
+          "sha256": "abe76ca153444d3998331c2ef1738c66b6d10d485eb02e425dc3c417837611ba"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/frost_current.png",
+          "bytes": 124504,
+          "sha256": "f9b5c17172ae6785fe9575ac0a33de95019aa36e510ac95af90944da841ba8b5"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/frost_gameplay.png",
+          "bytes": 136275,
+          "sha256": "c3e705fdf60dcd891f3c97c02eb780761fe782049ada0ed9eb5aed271735a5a1"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/frost_overlay.png",
+          "bytes": 2275,
+          "sha256": "83177e94e02833eb746708acf3d0737dfd5f747ce23853176a070befd7196e06"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/frost_repaired.png",
+          "bytes": 87059,
+          "sha256": "50f3180feb62cbdfac6ca3e6c97eb2a67826f8fec970501ab9654d35e598134f"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/honeybear_concept.png",
+          "bytes": 555613,
+          "sha256": "2bc795df0f55a2299685abead65e64debf7de30361c2dd8ff75c222fee00e265"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/honeybear_current.png",
+          "bytes": 76009,
+          "sha256": "459bb6636d2111b89a743c0b9b32d971da5d24816e26a8d432b9d6f640f22bf5"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/honeybear_gameplay.png",
+          "bytes": 151836,
+          "sha256": "9e9fd16e807617b18824d0877eb8e18a12924d7ceafd6fa50945c891b0180356"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/honeybear_overlay.png",
+          "bytes": 2505,
+          "sha256": "2b21d83ece3b147d7532db4f26048e3114c3e79c14bee63e04183b45ac134484"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/audit_19/honeybear_repaired.png",
+          "bytes": 102142,
+          "sha256": "201a2ebc3eef014886390049b58009fa867cbf637b05e8ea2900f6d03cae18a5"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/bananaking.json",
+          "bytes": 105010,
+          "sha256": "de8d285b9cebbae30c35b55b3d58d82f6fe3a168241efeea5393b167ed8daa93"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/brinebeard.json",
+          "bytes": 104930,
+          "sha256": "470b6023705b3ac88b102c13d296a0c26b848ba1faaa75f29e4f44cc7469324e"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/conductor.json",
+          "bytes": 104847,
+          "sha256": "75b6a45722c75785a7e6ca54be2edbf02e382b2926e5dbddb9738982a36cbb23"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/dreadnought.json",
+          "bytes": 105322,
+          "sha256": "20c1a8faf84d5c25ad8a4e91c02b913c2fb1b8d0fb13e08350678efbe9eebe35"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/frost.json",
+          "bytes": 104979,
+          "sha256": "7691a2540ba5aad587e98204867ed69645899a41a6d3b13713bad3981b4f971f"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/honeybear.json",
+          "bytes": 105152,
+          "sha256": "19e71ea28b09fbc07be0b9b9023b1516dadbb49c9734a694a5b70d8829c4bfd1"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/indie.json",
+          "bytes": 104717,
+          "sha256": "3fba14e43698290de787275849a382c8ce96c5f08fd4c01786034a8e6630aba1"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/jester.json",
+          "bytes": 104949,
+          "sha256": "046b640ec62eeed39ce0b906c5b848ef3bd93d03f10bdb09d7958e59a3d8b6b0"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/leviathan.json",
+          "bytes": 104925,
+          "sha256": "4ae3f7e4c319977bd54fa0ed9e91108120a9fe767e445b99893da8c823c92872"
+        },
+        {
+          "path": "kizuna-2-handoff/assets/bosses/repaired_19/librarian.json",
+          "bytes": 105053,
+          "sha256": "de25a7e420da063af156a7e490e3cc62be5403fecae7978a498166024c00c836"
+        }
+      ]
+    },
+    {
+      "dir": "kizuna-2-handoff/kizuna-sprites",
+      "files": 1919,
+      "bytes": 41863328,
+      "mb": 39.92,
+      "sampleCount": 1729,
+      "samples": [
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/README.md",
+          "bytes": 1700,
+          "sha256": "365700144c96c9f1a778274378d04ad058f4d00d611aaa9aa0c547678add5968"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_AIM_FRAME.json",
+          "bytes": 4883,
+          "sha256": "ca093e31bb8dabbd89167e1948d770bda3b52294542b2f11036dbb5e39179cee"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_AIM_LOCKON.json",
+          "bytes": 2749,
+          "sha256": "79438e5da15ed97ab16980c6d2b5ae319fe06157d7d3fe790bd4f67bd81d201c"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ASH.json",
+          "bytes": 42425,
+          "sha256": "8581dc463053421a78e33f8c4e9de63d87fd1cfd7612fda6c3c4c730cc535bbb"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BANANAKING_CORONATION.json",
+          "bytes": 8777,
+          "sha256": "6babde83bfb05ae0e43cf9a512118663becc821ac626ba781438264c76e78a29"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BANANAKING_DECREE.json",
+          "bytes": 10412,
+          "sha256": "352d2961ae93a19ee1221a8ee9e77df00cfdc39b224dd3eec2805b020731bcc7"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BANANAKING_OHK.json",
+          "bytes": 11822,
+          "sha256": "7ef9aa24258da752cccba4fd08d5ab5eaf2c288a26b5d9f00c5c06ff29ccacd9"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BANANAKING_PEEL.json",
+          "bytes": 10322,
+          "sha256": "2ec49abd32ec05078feb3c9742d25e8e64c17404f8fdcd77ae2c9fae7c2e9c3c"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BANANAKING_PEELSTORM.json",
+          "bytes": 12257,
+          "sha256": "ef2cc732589d33c4ac35991dd709b2017493e20811d2e5399ac7e698502cdd82"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BANANAKING_SIG2_BANANAKING.json",
+          "bytes": 10187,
+          "sha256": "10ade94b25c3a10bb7445a917cfa994d2c320115d5888c80b1a79e7ca1751365"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BANANAKING_SIG_BANANAKING.json",
+          "bytes": 8777,
+          "sha256": "6babde83bfb05ae0e43cf9a512118663becc821ac626ba781438264c76e78a29"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BRINEBEARD_ANCHOR.json",
+          "bytes": 11477,
+          "sha256": "bc179e96b28ea8959ebe37be0638f0f4ae5db0e69326e48c25f0e57cc00e3b74"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BRINEBEARD_BROADSIDE.json",
+          "bytes": 11807,
+          "sha256": "09e2fbff3ceb16a1b08f1123d016ca8785e75ae87650e7314116fff04537672f"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BRINEBEARD_FROZENTIDE.json",
+          "bytes": 8777,
+          "sha256": "fa8938d03c301d856aac10e362db978a88fa992a8e86a69ea9f7f71c5b6c228f"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BRINEBEARD_OHK.json",
+          "bytes": 10052,
+          "sha256": "1d3711724477f085fd151682204c94ac983b10263ba29bd36186af555e091b33"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BRINEBEARD_SIG2_BRINEBEARD.json",
+          "bytes": 11477,
+          "sha256": "bc179e96b28ea8959ebe37be0638f0f4ae5db0e69326e48c25f0e57cc00e3b74"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BRINEBEARD_SIG_BRINEBEARD.json",
+          "bytes": 12257,
+          "sha256": "42fb6fe191d5bdac9e7142f0971c1a3d467b4f004503b746bfaff47689482bae"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_BRINEBEARD_TIDALWAVE.json",
+          "bytes": 8777,
+          "sha256": "fa8938d03c301d856aac10e362db978a88fa992a8e86a69ea9f7f71c5b6c228f"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CONDUCTOR_BATON.json",
+          "bytes": 10187,
+          "sha256": "e1d96193f08bf9805747f101d4a68606f0660c13b8e27970132bdcf08b7e7287"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CONDUCTOR_CRESCENDO.json",
+          "bytes": 10412,
+          "sha256": "45e7cff942a48f0f68c5aa69d0fe00b0de931a1c17b20445bb6b8ff47bdb4b38"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CONDUCTOR_DOWNBEAT.json",
+          "bytes": 8777,
+          "sha256": "355e12ce89bf7a341e9a843fb6780061b16e39448fb8cde115bff944efc5807c"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CONDUCTOR_OHK.json",
+          "bytes": 10322,
+          "sha256": "02d4567a4d5c14048e78ea525a993fc937aa79defafb4175a172baa55953f51b"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CONDUCTOR_ORCHESTRA.json",
+          "bytes": 12257,
+          "sha256": "f8225386a1ade421e0c141338d68e3d8afccb21bd2d6372c2ccfbfe04f1fa57a"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CONDUCTOR_SIG2_CONDUCTOR.json",
+          "bytes": 11462,
+          "sha256": "0d93c65a9f8f53ba97e63cbebe584f95e47b8457c4c017d01e2ca13bd945daa9"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CONDUCTOR_SIG_CONDUCTOR.json",
+          "bytes": 11012,
+          "sha256": "5b54f3c643ea0204f8547e3f059c469c892f11ddf4ffd6f31a5646f7b33abb81"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CRYSTALWARDEN_CRYSTALSPIKE.json",
+          "bytes": 10412,
+          "sha256": "1b6225d070a356d962bbc0a77c4a6260cd59679fab1a6fff32c02d07d10e70d4"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CRYSTALWARDEN_ICESPLIT.json",
+          "bytes": 12257,
+          "sha256": "eeea8bb98da132e6ce6c3d722678e035689dee9ef2a4aca207c83de6010ddb4f"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CRYSTALWARDEN_OHK.json",
+          "bytes": 10322,
+          "sha256": "9e78e8909fab57ec33ed9feaf0d55238269dbf568cfe86b81bd3fd4d8dd4599a"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CRYSTALWARDEN_PRISMBEAM.json",
+          "bytes": 10172,
+          "sha256": "9d4c86ab273caa15d32da74384ccceb8336eac0498990f935ea506d815dda5e8"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CRYSTALWARDEN_SHARDS.json",
+          "bytes": 8777,
+          "sha256": "54bbf47a8a5e2a4e3d06b1293cf424951e951f61f472f54b3069825b2f01ebea"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CRYSTALWARDEN_SIG2_CRYSTALWARDEN.json",
+          "bytes": 10187,
+          "sha256": "8a71923887ad210539d4740f33a74bfece791fe46077e86bc0cf1e8cbb4387aa"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_CRYSTALWARDEN_SIG_CRYSTALWARDEN.json",
+          "bytes": 10322,
+          "sha256": "9e78e8909fab57ec33ed9feaf0d55238269dbf568cfe86b81bd3fd4d8dd4599a"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_DREADNOUGHT_ARTILLERY.json",
+          "bytes": 11807,
+          "sha256": "de78f83b8fcbb132cd6bef14726ae07172bccd35bc395f17d5d062506e480429"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_DREADNOUGHT_HOMING.json",
+          "bytes": 10412,
+          "sha256": "0df53eb156d5f4fcfa39895e300a10fca354edadeef5ba16fd923ec67a8eac32"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_DREADNOUGHT_IRONWALL.json",
+          "bytes": 10787,
+          "sha256": "673221acbd96b5430a7fff2705124f44928288afb2f9ddf2a711d34ef0f50cc9"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_DREADNOUGHT_MARCHING.json",
+          "bytes": 9257,
+          "sha256": "8bf705a75ab0e63e4ccf637401a8a7b322004fa907d19b15792da288cadd8b95"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_DREADNOUGHT_OHK.json",
+          "bytes": 11387,
+          "sha256": "81c6507fdb4f8c7c6ed93a6a324840a3a0d7619c3b40cddf3cc307680723a496"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_DREADNOUGHT_SIG2_DREADNOUGHT.json",
+          "bytes": 8777,
+          "sha256": "a167b9739b57e8983a3bdf9ccc0d2574dc4b39df0ba07a021d3ac96b4050a971"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_DREADNOUGHT_SIG_DREADNOUGHT.json",
+          "bytes": 10322,
+          "sha256": "b0c33c0552624f787120cabdf60b70ab60ccab9ac9887a4b2acaf8f8e5a19f43"
+        },
+        {
+          "path": "kizuna-2-handoff/kizuna-sprites/dense-frames/DENSE_ATKPROJ_FROST_FROSTBITE.json",
+          "bytes": 11807,
+          "sha256": "fddb357fc1334e2449293846c9d84e52815276c89b695db6098d889567f9cc77"
+        }
+      ]
+    },
+    {
+      "dir": "kizuna-2-handoff/app",
+      "files": 7,
+      "bytes": 18863,
+      "mb": 0.02,
+      "sampleCount": 7,
+      "samples": [
+        {
+          "path": "kizuna-2-handoff/app/applet/models/export/frost_a03_render_path_diagnostic_runtime.json",
+          "bytes": 1481,
+          "sha256": "7138d30ce232924d237a58c4e7f389d71200e16865124ac3213f801751b42c52"
+        },
+        {
+          "path": "kizuna-2-handoff/app/applet/pipeline/frost_attack_build_logic_trace.json",
+          "bytes": 388,
+          "sha256": "0b56275fa1275dfeacc7c9a1230bc9ff3f3079c14c4eab63eee30cae692cb427"
+        },
+        {
+          "path": "kizuna-2-handoff/app/applet/pipeline/frost_attack_build_logic_trace.md",
+          "bytes": 365,
+          "sha256": "abbff2840445722e92bcadcf89cee754682bcf171b6fb68f22d05a12bb1f7080"
+        },
+        {
+          "path": "kizuna-2-handoff/app/applet/pipeline/frost_current_windup_pairwise_trace.json",
+          "bytes": 186,
+          "sha256": "ce8c9e6f020a7d11d6f9a1941675d6b18de264c6179b2fd3b1941033a9dc7ac9"
+        },
+        {
+          "path": "kizuna-2-handoff/app/applet/pipeline/frost_false_pass_root_causes.json",
+          "bytes": 442,
+          "sha256": "1d05027a389b21de59237dcfbf0bb4c8129e3e936a8f1124dd54504de4a1306e"
+        },
+        {
+          "path": "kizuna-2-handoff/app/applet/scripts/build_master_ascii_registry.mjs",
+          "bytes": 7396,
+          "sha256": "5143bc2ed3f72472b76b16fa1e3fd4246ae06a2efea9980aa9608a902aff5ccb"
+        },
+        {
+          "path": "kizuna-2-handoff/app/applet/scripts/test_frost_attack_windup_differentiation.mjs",
+          "bytes": 8605,
+          "sha256": "cfd561af5fe99b649cb8ebe5b66191e90014104d7fe8c6e448542493b803d7ac"
+        }
+      ]
+    },
+    {
+      "dir": "models/export (raw expanded exports; kept 3 calibration test fixtures)",
+      "files": 291,
+      "bytes": 1095124664,
+      "mb": 1044.39,
+      "keptCalibrationFixtures": [
+        "a01_rejected_before_snapshots.json",
+        "frost_projectile_family1_runtime.json",
+        "frost_projectile_family2_orb_runtime.json"
+      ],
+      "entries": [
+        {
+          "path": "models/export/bananqueen_attack_calibration_runtime.json",
+          "bytes": 498,
+          "sha256": "572d67f170cdeb85ea3961b36fb3e4411e655153ddffd04c3f80a97c3659617a"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_E.json",
+          "bytes": 4786408,
+          "sha256": "df75d198ab5e9614edea57712911d3745f887451fa1583abb34b48e03980f478"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_N.json",
+          "bytes": 5060865,
+          "sha256": "fc09b6efac2c7e7995486f713572c25f57c9067f501e0b53ad1ce4770d6441a6"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_NE.json",
+          "bytes": 4929078,
+          "sha256": "d80ec6a4241e22b90a13f7f9c5284a27593ec0e2f67d8e072c76536f2f5d566f"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_NW.json",
+          "bytes": 4939610,
+          "sha256": "621bdf2a9aa8b6969c4f394c096080bb84fc7ca3e8101ae65eceeb38c8b0694e"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_S.json",
+          "bytes": 5083763,
+          "sha256": "b5406b17af271a9fa49933c63ddc068c9a08da654ae5b9f0b394558c8f0d3934"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_SE.json",
+          "bytes": 4952092,
+          "sha256": "b6c2599fcc8ab2e9a7eac444ffb4b334808e5110caefaaa781e29ef975dd4058"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_SW.json",
+          "bytes": 4945336,
+          "sha256": "d7ce28e3eb6ed12a3e4879aabbce7d460a80178fba0b250953ed2670a518be72"
+        },
+        {
+          "path": "models/export/bananqueen_attack_dir_W.json",
+          "bytes": 4765690,
+          "sha256": "dd0ebb95d29d18b1afbf4564eca2d2df115048bc6e68887ebec8bf41d31d37b3"
+        },
+        {
+          "path": "models/export/bananqueen_neutral_body_v1_runtime.json",
+          "bytes": 155857,
+          "sha256": "e5fc77d6a74b11727a7f6f0a2e37eadb44bd8d8207417b23705d88d624ba4f01"
+        },
+        {
+          "path": "models/export/bananqueen_projectiles_runtime.json",
+          "bytes": 6806,
+          "sha256": "3a5a20a6617f7116463f6aabe0ec838f123c5f476e2b459398ab3f05becf90d2"
+        },
+        {
+          "path": "models/export/brinebeard_attack_calibration_runtime.json",
+          "bytes": 4921497,
+          "sha256": "62d4e0bdb65c67bc3fa3ad1a1540d75c9a8f2397a248819b942c3a3e71e30bb3"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_E.json",
+          "bytes": 4781590,
+          "sha256": "a5644e4c88b493cadfe3f71c6cc04ccaef7b6f14b92e557b77bae93599553845"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_N.json",
+          "bytes": 4881648,
+          "sha256": "29b700c1d0cf4b54d224c194731ca5581e78ca518866e59c507bbd553db95aed"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_NE.json",
+          "bytes": 4826814,
+          "sha256": "25369a41743a1a9f63b5e7821e64329303374c47b7851412640268a607778f4f"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_NW.json",
+          "bytes": 4882713,
+          "sha256": "c345a1cee883fde5e538379422e79c720c0beeee4cd8c4c51c95f177b8564a7f"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_S.json",
+          "bytes": 4918377,
+          "sha256": "b206b7093e37fddd45b491578e05e328a03499f645254cd798d3ca4242d19367"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_SE.json",
+          "bytes": 4905277,
+          "sha256": "48c71eb3b7ce6ae1cd41747ad6dd281d6ca57df4cc9f2bd3a51e384281a2ca55"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_SW.json",
+          "bytes": 4832134,
+          "sha256": "221e353922f0073ffdad27a257834802a53d282170ce9c605d8c59ae3b1af856"
+        },
+        {
+          "path": "models/export/brinebeard_attack_dir_W.json",
+          "bytes": 4816271,
+          "sha256": "1c14aa5572153d1984047bb57e80d499de22a69d8c05319b111586ef0ca90e96"
+        },
+        {
+          "path": "models/export/brinebeard_dirs_runtime.json",
+          "bytes": 17682176,
+          "sha256": "GT_10MB"
+        },
+        {
+          "path": "models/export/brinebeard_neutral_body_v1_runtime.json",
+          "bytes": 178495,
+          "sha256": "49d719e7831dc5ff67604fa4f4ff8e84055e205e4931ec15172c5bddf4e78765"
+        },
+        {
+          "path": "models/export/brinebeard_projectiles_runtime.json",
+          "bytes": 5077,
+          "sha256": "644972d6ed4f6221b2059a60f870ad44d2dae3d34532ef811d0dd063d218139e"
+        },
+        {
+          "path": "models/export/conductor_attack_calibration_runtime.json",
+          "bytes": 5072871,
+          "sha256": "7d00b6e0894a06395f0d41420f9095faa1804d33d2c90b0447f6574201dd34f0"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_E.json",
+          "bytes": 4890101,
+          "sha256": "3713ca0ba653c10e8624ad04d797271d2fad883818ad6bbce219fe4a9f6de74c"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_N.json",
+          "bytes": 5119537,
+          "sha256": "14436bec803380a10716c5782135627f16045bc84604b82fdd27a081a4c96cf5"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_NE.json",
+          "bytes": 5141614,
+          "sha256": "f17f672560c8784c41198efc9be227343a9d40c69201235ec2fccafb43f83805"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_NW.json",
+          "bytes": 5059372,
+          "sha256": "37f191078d5f1f1088f2405010a8f117dc0b1bce69f9039963f0a100923af0c2"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_S.json",
+          "bytes": 5062980,
+          "sha256": "97571284b951646968808d970c90ef6e8d6dc22c2bbbd39de4fb233f1c226cc0"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_SE.json",
+          "bytes": 5001660,
+          "sha256": "b01e8ae0df25da810d18ed648e6d56983652a76d49e36a0e3fb87a7699a53233"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_SW.json",
+          "bytes": 5016365,
+          "sha256": "0e8126ef795dc0e3275b5ab342dc2865b75230001602241512fe26050a4a681a"
+        },
+        {
+          "path": "models/export/conductor_attack_dir_W.json",
+          "bytes": 4842514,
+          "sha256": "f55c9c565dea10ed78f354819888afe8e18b5942b990def5f274663956f40f5f"
+        },
+        {
+          "path": "models/export/conductor_dirs_runtime.json",
+          "bytes": 15208220,
+          "sha256": "GT_10MB"
+        },
+        {
+          "path": "models/export/conductor_neutral_body_v1_runtime.json",
+          "bytes": 173232,
+          "sha256": "8ac4bd7ef078683dd93cec3678b4a1ce330908f37fa5dffbe80db6f33e0cffe9"
+        },
+        {
+          "path": "models/export/conductor_projectiles_runtime.json",
+          "bytes": 6278,
+          "sha256": "997a32720cb2a1869fccb4d25947ae76699419d5e2e5bda175062860e19b65f8"
+        },
+        {
+          "path": "models/export/dreadnot_attack_calibration_runtime.json",
+          "bytes": 497,
+          "sha256": "99735373feba364e2057a1b5e87ae278e89bfb1de7d37f5569f1d6d170a62a32"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_E.json",
+          "bytes": 4939185,
+          "sha256": "c1179fb2215004b52ee6ceb7ae7b41fc8d508ad37a0a888a4fbcf9e07b39565f"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_N.json",
+          "bytes": 4958744,
+          "sha256": "4677b1fb411e150506ba47070a8f2bfb56756f284434a8ff5dbd63f80667a286"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_NE.json",
+          "bytes": 4935370,
+          "sha256": "9d129c365f3e1bc15c4e2d75de7b111f0e6f83295c7bd505ae59ec75a2d68bae"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_NW.json",
+          "bytes": 5012431,
+          "sha256": "7eed717c04ca1990211fbdd768e72899fad122f483e741309537987b134b3636"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_S.json",
+          "bytes": 5158831,
+          "sha256": "d286088d84d25ab030cb61a03d13158d5ea67df6e2614ae2ba086e6347f3f2ba"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_SE.json",
+          "bytes": 5170845,
+          "sha256": "fb78b0376af55750dd31a198093e56379bb24d47610f86eb328988a4d7ba983f"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_SW.json",
+          "bytes": 5093267,
+          "sha256": "009519b78dfd345b516e929d112465f1cbf481f603d691fbc66340db4cbd3988"
+        },
+        {
+          "path": "models/export/dreadnot_attack_dir_W.json",
+          "bytes": 4906448,
+          "sha256": "932e20384f635ce14c6f623dfc3df7a0a83597f12276c85ebbc7af57266419b2"
+        },
+        {
+          "path": "models/export/dreadnot_neutral_body_v1_runtime.json",
+          "bytes": 174070,
+          "sha256": "48a3b800aec005fbcc5b121230bd13a3284eeb3677d239035fa2de49f327d00a"
+        },
+        {
+          "path": "models/export/dreadnot_projectiles_runtime.json",
+          "bytes": 10773,
+          "sha256": "afcd41a52d1ddaa56c9522607e26da5653489984f623b779b385258fa30c1376"
+        },
+        {
+          "path": "models/export/forge_insect_bosses_runtime.json",
+          "bytes": 1738366,
+          "sha256": "369733933ecd71a0ab2cbcead79100a33dc5df50a2aec68093668a0acbf3c16f"
+        },
+        {
+          "path": "models/export/frost_3d_attack_calibration_runtime.json",
+          "bytes": 2621996,
+          "sha256": "4267318028d6d637966b89dda9f2de8eec906c12425991aa5a28ed538a7b62e8"
+        },
+        {
+          "path": "models/export/frost_a01_frost_bolt_runtime.json",
+          "bytes": 37653,
+          "sha256": "f8b6184f6a8a0b10ae3d913ac27efcbb43079bf63c5f25aae584e8e489fd975c"
+        },
+        {
+          "path": "models/export/frost_a02_orb_shatter_runtime.json",
+          "bytes": 85579,
+          "sha256": "c39449cfec76970921751d06944e5b4889dfd04b377246cbd465d8ff40b53511"
+        },
+        {
+          "path": "models/export/frost_a03_large_nova_runtime.json",
+          "bytes": 207367,
+          "sha256": "ac1db5e1492c731ff9354c017093d2b1cad8c05705dc39913b61ad7ceeca1d9c"
+        },
+        {
+          "path": "models/export/frost_a04_beefy_barrier_runtime.json",
+          "bytes": 2699,
+          "sha256": "bb292c9a55fa2caaaf3257365b776dfb2772e80a8e8f8a1e0914d25aa5ebc745"
+        },
+        {
+          "path": "models/export/frost_a07_crystal_maiden_transformation_runtime.json",
+          "bytes": 1058936,
+          "sha256": "cb9ef2e4ad6a5d213f5440c54e4cf919eadc80f031800822e2f212d4b69aabcc"
+        },
+        {
+          "path": "models/export/frost_attack_dir_E.json",
+          "bytes": 1245409,
+          "sha256": "1d68d98c63dd42b061342c6c1c13d09dcfc74fbcf1a9c1695429be9293680763"
+        },
+        {
+          "path": "models/export/frost_attack_dir_N.json",
+          "bytes": 1492616,
+          "sha256": "24024c5cb927e9ee4eca14a62492aafadc1ebf6b0ea0407207667ce5614c98e5"
+        },
+        {
+          "path": "models/export/frost_attack_dir_NE.json",
+          "bytes": 1401414,
+          "sha256": "6282facac686f8dbb6d0e72c14c582f0485b28317bb922c35ee3692fde599bca"
+        },
+        {
+          "path": "models/export/frost_attack_dir_NW.json",
+          "bytes": 1401163,
+          "sha256": "4dd968dc757e9a4a59fc57483bbeb0d2e679182e3f39b226ba571b0b3b3785e7"
+        },
+        {
+          "path": "models/export/frost_attack_dir_S.json",
+          "bytes": 1597702,
+          "sha256": "4908eb429ade82c2bde5620a8f7236314ab982abb0b36a9e8d8e2d48d30d5803"
+        },
+        {
+          "path": "models/export/frost_attack_dir_SE.json",
+          "bytes": 1462016,
+          "sha256": "29777ccacc7241bcf16e9ea7725dd6fa3c7da49b793d710b509e37a1e673c497"
+        },
+        {
+          "path": "models/export/frost_attack_dir_SW.json",
+          "bytes": 1466491,
+          "sha256": "41011682c8590b84b4ddd66ccd2cc628c69527940b3b0d2099d8c0144ec4f241"
+        }
+      ]
+    },
+    {
+      "dir": "kizuna-2-handoff/KIZUNA_Complete_Edition.html",
+      "files": 1,
+      "bytes": 1383445,
+      "mb": 1.32,
+      "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+    },
+    {
+      "dir": "kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html",
+      "files": 1,
+      "bytes": 1228396,
+      "mb": 1.17,
+      "sha256": "faa231788bb96baeb4e5781a67ec5ed7fd42402d7e0723563d9012521cf50ef5"
+    },
+    {
+      "dir": "kizuna-2-handoff/bun.lock",
+      "files": 1,
+      "bytes": 100304,
+      "mb": 0.1,
+      "sha256": "2fc92b762c59a5f311dc0fccf17a1cd3755e3bf93fe5a4581b35fa6bf82ae426"
+    },
+    {
+      "dir": "kizuna-2-handoff/firebase-applet-config.json",
+      "files": 1,
+      "bytes": 472,
+      "mb": 0,
+      "sha256": "59d861c9f1e4c3eebd8ac202beb0ddba60ed992938000c7b0046fd886ab3786d"
+    }
+  ]
+}

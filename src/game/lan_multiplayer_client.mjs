@@ -10,6 +10,8 @@
  * - Optional FNV-1a state-hash mismatch counter for soak tests.
  */
 
+import { applyDeltaSnapshot } from '../engine/lean_primitives.mjs';
+
 export const LAN_PROTOCOL_VERSION = 'KIZUNA_LAN_WS_V1';
 export const LAN_APP_VERSION = '1.0.0';
 
@@ -101,6 +103,15 @@ export class LanCoopClient {
     }
     if (msg.t === 'snap') {
       this._applySnapshot(msg);
+      this._send({ t: 'ack', tick: msg.tick });
+      return;
+    }
+    if (msg.t === 'delta') {
+      const rebuilt = applyDeltaSnapshot(this.lastSnapshot, msg);
+      if (rebuilt) {
+        rebuilt.t = 'snap';
+        this._applySnapshot(rebuilt);
+      }
       this._send({ t: 'ack', tick: msg.tick });
     }
   }

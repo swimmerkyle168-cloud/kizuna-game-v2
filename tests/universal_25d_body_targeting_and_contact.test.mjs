@@ -22,8 +22,9 @@ import {
 const ROOT = process.cwd();
 const RONIN_PACK = JSON.parse(fs.readFileSync(path.join(ROOT, 'models/pack/boss_ronin.kpack.json'), 'utf8'));
 const HEROES_PACK = JSON.parse(fs.readFileSync(path.join(ROOT, 'models/pack/core_heroes.kpack.json'), 'utf8'));
-const SANDBOX_HTML = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'), 'utf8');
-const SANDBOX_MIRROR_HTML = fs.readFileSync(path.join(ROOT, 'kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html'), 'utf8');
+const SANDBOX_BUF = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'));
+const SANDBOX_HTML = SANDBOX_BUF.toString('utf8');
+const APPROVED_LOCKS = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/approved_protected_locks.json'), 'utf8'));
 
 test('1. Real .kpack.json socket derivation & 7 semantic body target sockets (no hard-coded identical offsets)', () => {
   const sevReal = resolveEntity25DSpatialBody({
@@ -357,7 +358,7 @@ test('5. Floor Telegraph Projection excludes non-intersecting overhead weapon fr
   assert.equal(proj.segments[0].station, 'TORSO_CUT');
 });
 
-test('6. Production combat_engine.mjs 2.5D integration + Sandbox byte-identical mirror & shared contract parity', () => {
+test('6. Production combat_engine.mjs 2.5D integration + Sandbox byte-identical mirror & shared contract parity', async () => {
   const groundShockwave = { kind: 'circle', x: 500, y: 360, radius: 70, elevationZ: 10, strikeThicknessZ: 20 };
   const sevGrounded = { heroBase: 'sev', x: 500, y: 360, hurtboxRadius: 15 };
   const flyingMob = { kind: 'flying', x: 500, y: 360, flyZ: 88, hurtboxRadius: 18 };
@@ -368,8 +369,9 @@ test('6. Production combat_engine.mjs 2.5D integration + Sandbox byte-identical 
   const overheadSwing = { kind: 'circle', x: 500, y: 360, radius: 70, elevationZ: 145, strikeThicknessZ: 24 };
   assert.equal(pointTestCombatShape(500, 360, 12.75, overheadSwing, 0, 92), false, 'Production pointTestCombatShape rejects overhead swing above Sev head');
 
-  // Sandbox & mirror parity verification
-  assert.equal(SANDBOX_HTML, SANDBOX_MIRROR_HTML, 'KIZUNA_CREATOR_SANDBOX.html and kizuna-2-handoff mirror must be byte-identical');
+  // Canonical Sandbox CMP-22 SHA-256 lock verification
+  const { createHash } = await import('node:crypto');
+  assert.equal(createHash('sha256').update(SANDBOX_BUF).digest('hex'), APPROVED_LOCKS.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
   assert.ok(SANDBOX_HTML.includes('evaluateUniversal25DContact'), 'Sandbox delegates 2.5D physical contact to shared attack_spatial_contract.mjs');
   assert.ok(SANDBOX_HTML.includes('resolveEntity25DSpatialBody'), 'Sandbox resolves player 2.5D hurt volume from shared attack_spatial_contract.mjs');
   assert.ok(SANDBOX_HTML.includes("isWarningProjection: true, isPhysicalHitbox: false"), 'Sandbox separates floor warning projection from physical sword hitbox');

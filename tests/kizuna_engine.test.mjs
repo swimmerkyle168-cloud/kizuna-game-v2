@@ -27,7 +27,7 @@ import {
 import {
   MASTER_233_ITEMS_CATALOG, AFFIX_POOL_59, BOSS_SIGNATURE_LOOT_TABLES,
   createStarterEconomy, computeLoadoutStats, rollLootDropForWave,
-  equipItemFromEconomy, sellItemForGold, gambleMysteryItem, rerollItemAffixValues,
+  equipItemFromEconomy, sellItemForGold, gambleMysteryItem,
   rollItemStats, rollRandomD2Item, applyStarUpgrade, rollBossSignatureDrop,
 } from '../src/game/loot_economy.mjs';
 import {
@@ -164,7 +164,6 @@ test('4. 233 Items, 59 Affixes, Hard Caps, 60 FPS Breakpoints, Set Forms & Gold 
   econ.gold = 1000;
   const gambled = gambleMysteryItem(econ, 'Weapon', 12, 20, createSeededRng(123));
   assert.equal(gambled.ok, true);
-  assert.equal(rerollItemAffixValues(econ, gambled.item, createSeededRng(456)).ok, true);
   assert.ok(sellItemForGold(econ, gambled.item) > 0);
   void rollLootDropForWave;
 });

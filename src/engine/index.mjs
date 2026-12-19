@@ -36,3 +36,15 @@ export {
   createPackBudgetTracker,
   ANVIL2D_16_SYSTEMS_MAP,
 } from './anvil2d_contracts.mjs';
+
+export {
+  createCellGridRenderer,
+  createSoaProjectilePool,
+  createSoaParticlePool,
+  cookFlatIdTable,
+  createMonomorphicShapeVerifier,
+  encodeRleString,
+  decodeRleString,
+  computeDeltaSnapshot,
+  applyDeltaSnapshot,
+} from './lean_primitives.mjs';

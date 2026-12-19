@@ -282,6 +282,9 @@ export function createReplayRecorder(seed = 1, meta = {}, schema = 'ANVIL2D_REPL
     recordFrame(tick, input) {
       frames.push({ tick: Number(tick) || 0, input: input ? { ...input } : {} });
     },
+    recordInput(tick, input) {
+      return this.recordFrame(tick, input);
+    },
     recordHash(tick, hash) {
       checkpoints.push({ tick: Number(tick) || 0, hash: String(hash) });
     },

@@ -17,13 +17,10 @@ function countMatches(filePath, regex) {
   return (txt.match(regex) || []).length;
 }
 
-test('1. Zero ctx.filter, shadowBlur, and per-frame createRadialGradient across render loops', () => {
+test('1. Zero ctx.filter, shadowBlur, and per-frame createRadialGradient across render loops', async () => {
   const zeroAllFiles = [
     'src/game/arena_renderer.mjs',
     'KIZUNA_CREATOR_SANDBOX.html',
-    'kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html',
-    'kizuna-2-handoff/scripts/lib/kizuna_modular_fx_2d.mjs',
-    'kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs',
   ];
   for (const rel of zeroAllFiles) {
     assert.equal(countMatches(rel, /ctx\.filter/g), 0, `${rel} must have 0 ctx.filter`);
@@ -36,10 +33,12 @@ test('1. Zero ctx.filter, shadowBlur, and per-frame createRadialGradient across 
   assert.equal(countMatches('KIZUNA_CHARACTER_FORGE.html', /shadowBlur/g), 0);
   assert.equal(countMatches('KIZUNA_CHARACTER_FORGE.html', /createRadialGradient/g), 1);
 
-  // Parity lock between root and handoff sandbox
+  // CMP-22 SHA-256 lock on canonical Creator Sandbox
+  const { createHash } = await import('node:crypto');
+  const locks = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/approved_protected_locks.json'), 'utf8'));
   const rootBuf = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'));
-  const handoffBuf = fs.readFileSync(path.join(ROOT, 'kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html'));
-  assert.ok(rootBuf.equals(handoffBuf), 'Root and handoff KIZUNA_CREATOR_SANDBOX.html must remain byte-identical');
+  const rootSha = createHash('sha256').update(rootBuf).digest('hex');
+  assert.equal(rootSha, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'Canonical KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
 });
 
 test('2. Pre-baked flash, corpse, and radial stamps obey KpackStreamer LRU cap & zero evicted canvases', () => {

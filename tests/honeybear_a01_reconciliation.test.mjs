@@ -374,12 +374,11 @@ test('4. Stage 2 Sandbox + Production Renderer + Cold Review Sheet + Byte-Identi
   }
   assert.equal(renderedActiveSector, true, 'Production arena_renderer must draw Honey Bear A01 curved swept sector & moving shadow');
 
-  // Byte-identical Creator Sandbox mirror + required comparison surfaces
+  // Canonical Creator Sandbox CMP-22 SHA-256 lock + required comparison surfaces
+  const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
   const rootSandbox = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html');
-  const handoffSandbox = fs.readFileSync('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html');
   const rootHash = crypto.createHash('sha256').update(rootSandbox).digest('hex');
-  const handoffHash = crypto.createHash('sha256').update(handoffSandbox).digest('hex');
-  assert.equal(rootHash, handoffHash, 'KIZUNA_CREATOR_SANDBOX.html and kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html must be byte-identical');
+  assert.equal(rootHash, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
 
   const sandboxText = rootSandbox.toString('utf8');
   assert.ok(sandboxText.includes('HONEYBEAR_A01_BEFORE_AFTER'), 'Creator Sandbox must include HONEYBEAR_A01_BEFORE_AFTER render mode');

@@ -267,10 +267,11 @@ test('5. Live Production Engine (boss_director + combat_engine) 2.5D fairness fo
 });
 
 test('6. Sandbox mirror byte-identity & Cold Review preserved failure-history governance', () => {
+  const locks = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/approved_protected_locks.json'), 'utf8'));
   assert.equal(
     sha256File('KIZUNA_CREATOR_SANDBOX.html'),
-    sha256File('kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html'),
-    'KIZUNA_CREATOR_SANDBOX.html and kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html MUST remain byte-identical'
+    locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256,
+    'KIZUNA_CREATOR_SANDBOX.html MUST match CMP-22 SHA-256 lock'
   );
   const coldReviewHtml = fs.readFileSync(path.join(ROOT, 'KIZUNA_COLD_REVIEW.html'), 'utf8');
   assert.ok(coldReviewHtml.includes('CREATOR_VISUAL_FAIL'), 'Cold review must preserve prior KING_WOBBLE_A01 CREATOR_VISUAL_FAIL history');

@@ -259,9 +259,8 @@ export function rasterizeRleFrameToCanvas(rleFrame, sharedPalette = [], cellW = 
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   if (opts.contrastOutline) {
-    ctx.strokeStyle = 'rgba(4, 6, 12, 0.92)';
-    ctx.lineWidth = Math.max(0.9, fontPx * 0.24);
-    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(4, 6, 12, 0.9)';
+    ctx.shadowBlur = 0;
   }
 
   let lastHex = '';
@@ -276,7 +275,6 @@ export function rasterizeRleFrameToCanvas(rleFrame, sharedPalette = [], cellW = 
     for (let k = 0; k < txt.length; k++) {
       const ch = txt[k];
       const cx = (sp.x - minCol + k) * cellW;
-      if (opts.contrastOutline && typeof ctx.strokeText === 'function') ctx.strokeText(ch, cx, baseY);
       ctx.fillText(ch, cx, baseY);
     }
   }
@@ -508,7 +506,7 @@ function stepIncrementalRasterJob(job, deadlineMs) {
   const spans = job.decoded.spans;
   const ctx = job.ctx;
   if (ctx) {
-    const CHUNK = 48;
+    const CHUNK = 16;
     while (job.spanIndex < spans.length) {
       const end = Math.min(spans.length, job.spanIndex + CHUNK);
       for (let i = job.spanIndex; i < end; i++) {
@@ -569,8 +567,17 @@ export class KpackStreamer {
     // Bounded priority queue for time-sliced idle RLE rasterization
     this.rasterQueue = new Map();
     this.maxRasterQueue = 64;
-    this.defaultFrameBudgetMs = 4.0;
+    this.defaultFrameBudgetMs = 2.5;
+    this.maxSyncRasterMsPerFrame = 2.5;
+    this.maxSyncRastersPerFrame = 3;
+    this._frameSyncRasterCount = 0;
+    this._frameSyncRasterMs = 0;
     this._idleScheduled = false;
+  }
+
+  beginFrame() {
+    this._frameSyncRasterCount = 0;
+    this._frameSyncRasterMs = 0;
   }
 
   _estimateBitmapBytes(entry) {
@@ -810,7 +817,7 @@ export class KpackStreamer {
     return fb;
   }
 
-  requestProjectileBitmap(packKey, cacheKey, rleFrame, palette, cellW = 1.65, cellH = 2.55, fallbackCacheKeys = [], priority = 3) {
+  requestProjectileBitmap(packKey, cacheKey, rleFrame, palette, cellW = 1.65, cellH = 2.55, fallbackCacheKeys = [], priority = 3, opts = {}) {
     const fullKey = `${packKey}:${cacheKey}`;
     if (this.bitmapCache.has(fullKey)) {
       const existing = this.bitmapCache.get(fullKey);
@@ -822,18 +829,28 @@ export class KpackStreamer {
     this.telemetry.cacheMisses++;
     if (!rleFrame) return null;
 
-    // Canonical ASCII projectiles are compact (typically <= 48x72 cells); rasterize immediately
-    // once into the bounded LRU so frame-1 projectiles ALWAYS show true creator ASCII art
-    // instead of generic circle placeholders.
+    // Compact projectiles (<= 48x72 cells) may rasterize synchronously up to strict per-frame cap;
+    // overflow cold misses defer to the incremental idle queue so wave transitions never hitch.
     const cols = Number(rleFrame.c) || 0;
     const rows = Number(rleFrame.r) || 0;
     const rowEntries = Array.isArray(rleFrame.rows) ? rleFrame.rows.length : 0;
-    if (cols > 0 && rows > 0 && rowEntries > 0 && rows <= 64 && cols <= 96) {
+    const allowSync = opts?.allowSync !== false;
+    const canSyncNow = (
+      allowSync &&
+      cols > 0 && rows > 0 && rowEntries > 0 && rows <= 64 && cols <= 96 &&
+      this._frameSyncRasterCount < this.maxSyncRastersPerFrame &&
+      this._frameSyncRasterMs < this.maxSyncRasterMsPerFrame
+    );
+    if (canSyncNow) {
+      const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
       const raster = rasterizeRleFrameToCanvas(rleFrame, palette, cellW, cellH, {
-        dpr: 3.0,
-        contrastOutline: true,
-        minFontPx: 3.2,
+        dpr: 2.0,
+        contrastOutline: false,
+        minFontPx: 3.0,
       });
+      const dt = typeof performance !== 'undefined' ? (performance.now() - t0) : 0;
+      this._frameSyncRasterCount++;
+      this._frameSyncRasterMs += dt;
       raster._packKey = packKey;
       raster._cacheKey = cacheKey;
       return this._insertBitmapLru(fullKey, raster);

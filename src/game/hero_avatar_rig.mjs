@@ -12,6 +12,16 @@
 import { HERO_ANIMATION_STATES, HERO_SOCKET_LAYER_Z } from './hydrogen_contracts.mjs';
 import { sharedItemIconAtlas } from './item_art_engine.mjs';
 import { HERO_RENDER_SCALES } from './scale_projection_contract.mjs';
+import {
+  getItemAnimationSpec,
+  evaluateItemAnimationPose,
+  getAnimatedItemAsciiStamp,
+} from './item_animation_catalog.mjs';
+
+export const SEX_SILHOUETTE_PROFILES = Object.freeze({
+  sev: Object.freeze({ shoulderFactor: 1.08, waistFactor: 0.94, browFactor: 1.05 }),
+  sevf: Object.freeze({ shoulderFactor: 0.92, waistFactor: 0.84, browFactor: 0.88 }),
+});
 
 export const HERO_FOOT_OFFSET_Y = 36;
 export const BOSS_FOOT_OFFSET_Y = 44;
@@ -62,11 +72,39 @@ export const BLADE_FINISH_COLORS = Object.freeze({
   void_edged:    { core: '#f3e8ff', edge: '#a855f7' },
 });
 
+export const HAIR_COLOR_SWATCHES = Object.freeze({
+  obsidian: '#1f232b',
+  ash_silver: '#cbd5e1',
+  amber_gold: '#d99b38',
+  crimson_ember: '#991b1b',
+  midnight_indigo: '#312e81',
+  chestnut: '#5c3a21',
+});
+
+export const SKIN_TONE_SWATCHES = Object.freeze({
+  porcelain: '#f4dfd0',
+  warm_ivory: '#e8c4a6',
+  olive_tan: '#cfa07a',
+  bronze: '#a6724c',
+  deep_umber: '#6d442d',
+  ashen_citadel: '#c7cbd6',
+});
+
+export const BODY_TYPE_SCALES = Object.freeze({
+  lean: { sx: 0.90, sy: 1.02 },
+  athletic: { sx: 1.00, sy: 1.00 },
+  broad: { sx: 1.14, sy: 1.03 },
+  lithe: { sx: 0.94, sy: 0.98 },
+});
+
 export function resolvePlayerAppearanceColors(appearance = null) {
   const app = appearance && typeof appearance === 'object' ? appearance : {};
   const pal = APPEARANCE_PALETTES[app.paletteId] || APPEARANCE_PALETTES.obsidian_gold;
   const blade = BLADE_FINISH_COLORS[app.bladeFinish] || BLADE_FINISH_COLORS.citadel_steel;
-  return { ...pal, bladeCore: blade.core, bladeEdge: blade.edge };
+  const hair = HAIR_COLOR_SWATCHES[app.hairColor] || pal.hair;
+  const skin = SKIN_TONE_SWATCHES[app.skinTone] || SKIN_TONE_SWATCHES.warm_ivory;
+  const bodyScale = BODY_TYPE_SCALES[app.bodyType] || BODY_TYPE_SCALES.athletic;
+  return { ...pal, hair, skin, bodyScale, bladeCore: blade.core, bladeEdge: blade.edge };
 }
 
 function safeQuadCurve(ctx, cpx, cpy, x, y) {
@@ -147,28 +185,42 @@ function drawFrontAppearanceLayer(ctx, appearance, dir, feetX, feetY, scale = 1)
     ctx.globalAlpha = 1;
   }
 
-  // Hair style silhouette accent
-  if (appearance.hair && appearance.hair !== 'classic_swept') {
+  // Hair style silhouette accent (male + female catalogs)
+  const hairId = appearance.hairStyle || appearance.hair || 'classic_swept';
+  if (hairId && hairId !== 'classic_swept' && hairId !== 'short_crop') {
     ctx.fillStyle = cols.hair;
     ctx.strokeStyle = cols.trim;
     ctx.lineWidth = Math.max(0.8, 1.0 * scale);
     ctx.beginPath();
-    if (appearance.hair === 'crest_tuft') {
+    if (hairId === 'crest_tuft' || hairId === 'valkyrie_plume') {
       ctx.moveTo(feetX - 5 * scale, headY - 4 * scale);
-      ctx.lineTo(feetX, headY - 14 * scale);
+      ctx.lineTo(feetX, headY - (hairId === 'valkyrie_plume' ? 16 : 13) * scale);
       ctx.lineTo(feetX + 6 * scale, headY - 4 * scale);
       ctx.closePath();
-    } else if (appearance.hair === 'high_ponytail') {
+    } else if (hairId === 'high_ponytail') {
       const side = (dir === 'W' || dir === 'NW' || dir === 'SW') ? 9 : -9;
       ctx.moveTo(feetX, headY - 6 * scale);
       safeQuadCurve(ctx, feetX + side * 1.4 * scale, headY - 11 * scale, feetX + side * 1.5 * scale, headY + 6 * scale);
       ctx.lineTo(feetX + side * 0.6 * scale, headY + 3 * scale);
       ctx.closePath();
-    } else if (appearance.hair === 'long_mantle') {
+    } else if (hairId === 'long_mantle' || hairId === 'ribbon_locks') {
       ctx.moveTo(feetX - 10 * scale, headY - 3 * scale);
       ctx.lineTo(feetX - 12 * scale, headY + 13 * scale);
       ctx.lineTo(feetX + 12 * scale, headY + 13 * scale);
       ctx.lineTo(feetX + 10 * scale, headY - 3 * scale);
+      ctx.closePath();
+    } else if (hairId === 'twin_braids' || hairId === 'war_braid') {
+      ctx.moveTo(feetX - 8 * scale, headY - 2 * scale);
+      ctx.lineTo(feetX - 11 * scale, headY + 12 * scale);
+      ctx.lineTo(feetX - 6 * scale, headY + 12 * scale);
+      ctx.moveTo(feetX + 8 * scale, headY - 2 * scale);
+      ctx.lineTo(feetX + 11 * scale, headY + 12 * scale);
+      ctx.lineTo(feetX + 6 * scale, headY + 12 * scale);
+    } else if (hairId === 'crescent_bob') {
+      ctx.moveTo(feetX - 10 * scale, headY - 4 * scale);
+      ctx.lineTo(feetX - 10 * scale, headY + 6 * scale);
+      ctx.lineTo(feetX + 10 * scale, headY + 6 * scale);
+      ctx.lineTo(feetX + 10 * scale, headY - 4 * scale);
       ctx.closePath();
     }
     ctx.fill();
@@ -356,25 +408,42 @@ export function getHeroEquipmentSockets(player, heroBmp = null, packEntity = nul
   };
 }
 
-function drawEquipSocketItem(ctx, item, sx, sy, angleRad = 0, scalePx = 22, isNeck = false) {
+function resolveSocketAnimPhase(p, animState) {
+  if (animState === HERO_ANIMATION_STATES.ATTACK_MELEE || animState === HERO_ANIMATION_STATES.ATTACK_CAST) {
+    if (p?.pose === 'windup') return 'windup';
+    if (p?.pose === 'active') return 'commit';
+    return 'recovery';
+  }
+  if (animState === HERO_ANIMATION_STATES.WALK || animState === HERO_ANIMATION_STATES.DASH) return 'walk';
+  return 'idle';
+}
+
+function drawEquipSocketItem(ctx, item, sx, sy, angleRad = 0, scalePx = 22, isNeck = false, animCtx = null) {
   if (!item) return;
-  const iconCanvas = sharedItemIconAtlas?.getIconCanvas?.(item, 32, { auraOn: item.rarity !== 'Magic' });
+  const tTick = animCtx?.tick || 0;
+  const phase = animCtx?.phase || 'idle';
+  const progress = animCtx?.progress ?? 0.5;
+  const heroForm = animCtx?.heroForm || 'base';
+  const spec = getItemAnimationSpec(item);
+  const pose = evaluateItemAnimationPose(spec, phase, tTick, progress, heroForm);
+  const asciiStamp = getAnimatedItemAsciiStamp(item, Math.floor(tTick / 10) % 2);
+  const iconCanvas = asciiStamp?.canvas || sharedItemIconAtlas?.getIconCanvas?.(item, 32, { auraOn: item.rarity !== 'Magic' });
+
   ctx.save();
-  ctx.translate(sx, sy);
+  ctx.translate(sx + pose.dx * (isNeck ? 0.25 : 0.7), sy + pose.dy * (isNeck ? 0.35 : 0.8));
   if (isNeck) {
-    // Subtle glowing medallion / collar charm badge
-    const glowCol = item.element === 'fire' ? '#fb923c'
-      : item.element === 'ice' ? '#38bdf8'
-      : item.element === 'void' ? '#c084fc'
-      : item.element === 'poison' ? '#4ade80'
-      : '#facc15';
+    const glowCol = spec?.midHex || '#facc15';
     ctx.fillStyle = glowCol;
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.26 * (pose.fxAlpha || 0.7);
     ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.arc(0, 0, 8 * pose.scale, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 0.92;
-    if (iconCanvas) {
+    ctx.globalAlpha = 0.94;
+    if (asciiStamp?.canvas) {
+      const w = Math.min(18, Math.max(12, asciiStamp.width * 0.42)) * pose.scale;
+      const h = Math.min(18, Math.max(12, asciiStamp.height * 0.42)) * pose.scale;
+      ctx.drawImage(asciiStamp.canvas, -w * 0.5, -h * 0.5, w, h);
+    } else if (iconCanvas) {
       ctx.drawImage(iconCanvas, -8, -8, 16, 16);
     } else {
       ctx.beginPath();
@@ -385,12 +454,26 @@ function drawEquipSocketItem(ctx, item, sx, sy, angleRad = 0, scalePx = 22, isNe
     return;
   }
 
-  ctx.rotate(angleRad);
-  if (iconCanvas) {
-    ctx.drawImage(iconCanvas, -scalePx * 0.5, -scalePx * 0.65, scalePx, scalePx);
+  ctx.rotate(angleRad + pose.rot * 0.42);
+  const drawScale = pose.scale || 1;
+  if (asciiStamp?.canvas) {
+    const aspect = asciiStamp.width / Math.max(1, asciiStamp.height);
+    const drawH = scalePx * 1.18 * drawScale;
+    const drawW = Math.max(14, drawH * aspect);
+    ctx.drawImage(asciiStamp.canvas, -drawW * 0.5, -drawH * 0.72, drawW, drawH);
+  } else if (iconCanvas) {
+    ctx.drawImage(iconCanvas, -scalePx * 0.5 * drawScale, -scalePx * 0.65 * drawScale, scalePx * drawScale, scalePx * drawScale);
   } else {
     ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(-3, -10, 6, 16);
+  }
+
+  // Subtle craft-tradition micro-glyph spark at blade/staff tip
+  if (pose.fxGlyph && typeof ctx.fillText === 'function' && (item.rarity !== 'Magic' || heroForm !== 'base')) {
+    ctx.globalAlpha = Math.min(0.85, pose.fxAlpha || 0.6);
+    ctx.fillStyle = spec?.coreHex || '#fef08a';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(pose.fxGlyph, 4, -scalePx * 0.72);
   }
   ctx.restore();
 }
@@ -607,14 +690,25 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     ctx.globalAlpha = 0.55;
   }
 
-  // 4. Back-Z appearance & equipment sockets (rendered behind hero body)
+  const itemPhase = resolveSocketAnimPhase(p, animState);
+  const itemDur = Math.max(1, p.attackAnimDuration || 12);
+  const itemProg = 1 - Math.max(0, p.poseFrames || 0) / itemDur;
+  const itemAnimCtx = { tick: tTime, phase: itemPhase, progress: itemProg, heroForm: form };
+
+  // 4. Back-Z appearance & equipment sockets (base appearance overlays only in base form; 3-piece set forms transform cleanly)
   const facingBack = dir === 'N' || dir === 'NE' || dir === 'NW';
-  if (p.appearance && !facingBack) {
+  const isBaseForm = !form || form === 'base';
+  const baseBodyScale = isBaseForm ? resolvePlayerAppearanceColors(p.appearance).bodyScale : { sx: 1, sy: 1 };
+  const sexProf = SEX_SILHOUETTE_PROFILES[p.heroBase === 'sevf' ? 'sevf' : 'sev'] || SEX_SILHOUETTE_PROFILES.sev;
+  const bodyScale = isBaseForm
+    ? { sx: baseBodyScale.sx * (p.heroBase === 'sevf' ? 0.96 : 1.02), sy: baseBodyScale.sy }
+    : { sx: 1, sy: 1 };
+  if (isBaseForm && p.appearance && !facingBack) {
     drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, heroScale / HERO_DEFAULT_SCALE);
   }
-  if (eq.neck && zOrder.neck === 'back') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true);
-  if (eq.leftHand && zOrder.leftArm === 'back') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 22, false);
-  if (eq.rightHand && zOrder.rightArm === 'back') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 22, false);
+  if (eq.neck && zOrder.neck === 'back') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true, itemAnimCtx);
+  if (eq.leftHand && zOrder.leftArm === 'back') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 24, false, itemAnimCtx);
+  if (eq.rightHand && zOrder.rightArm === 'back') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 24, false, itemAnimCtx);
 
   // 5. Hero 2.5D Ground-Anchored Body Sprite
   const drewBody = blitGroundAnchoredSprite(
@@ -626,26 +720,26 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     p.hitFlashFrames > 0,
     streamer,
     0,
-    { offsetX, offsetY, scaleX, scaleY, rotation }
+    { offsetX, offsetY, scaleX: scaleX * bodyScale.sx, scaleY: scaleY * bodyScale.sy, rotation }
   );
   if (!drewBody) {
     const appCol = resolvePlayerAppearanceColors(p.appearance);
     ctx.fillStyle = appCol.trim || '#38bdf8';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 16 * sexProf.shoulderFactor, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // 6. Front-Z appearance & equipment sockets (rendered in front of hero body)
-  if (p.appearance) {
+  if (isBaseForm && p.appearance) {
     drawFrontAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, heroScale / HERO_DEFAULT_SCALE);
     if (facingBack) {
       drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, heroScale / HERO_DEFAULT_SCALE);
     }
   }
-  if (eq.neck && zOrder.neck === 'front') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true);
-  if (eq.leftHand && zOrder.leftArm === 'front') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 22, false);
-  if (eq.rightHand && zOrder.rightArm === 'front') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 22, false);
+  if (eq.neck && zOrder.neck === 'front') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true, itemAnimCtx);
+  if (eq.leftHand && zOrder.leftArm === 'front') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 24, false, itemAnimCtx);
+  if (eq.rightHand && zOrder.rightArm === 'front') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 24, false, itemAnimCtx);
 
   ctx.restore();
 
@@ -688,6 +782,245 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
  * Player-safe rotatable 8-direction character portrait renderer used on Save Cards,
  * Character Creation preview, and the Shop / Loadout Paperdoll.
  */
+function drawFaceCloseupInset(ctx, x, y, size, heroBase, appearance, cols) {
+  const app = appearance && typeof appearance === 'object' ? appearance : {};
+  const sexProf = SEX_SILHOUETTE_PROFILES[heroBase === 'sevf' ? 'sevf' : 'sev'] || SEX_SILHOUETTE_PROFILES.sev;
+  const cx = x + size * 0.5;
+  const cy = y + size * 0.55;
+  const r = size * 0.30;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(9, 9, 14, 0.90)';
+  ctx.strokeStyle = `${cols.trim}aa`;
+  ctx.lineWidth = 1.2;
+  ctx.fillRect(x, y, size, size);
+  ctx.strokeRect(x, y, size, size);
+
+  // Face shape contour tuned by sex silhouette profile
+  const baseJawWidth = heroBase === 'sevf' ? 0.90 : 1.02;
+  const jawRx = (app.faceShape === 'broad' ? r * 1.06
+    : app.faceShape === 'angular' ? r * 0.90
+    : app.faceShape === 'heart' ? r * 0.92
+    : app.faceShape === 'soft' ? r * 0.96
+    : r * 0.94) * baseJawWidth;
+  const jawRy = app.faceShape === 'oval' ? r * 1.16 : app.faceShape === 'chiseled' ? r * 1.12 : r * 1.06;
+  ctx.fillStyle = cols.skin;
+  ctx.strokeStyle = '#1b1410';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  if (app.faceShape === 'chiseled' || app.faceShape === 'angular' || app.faceShape === 'heart') {
+    ctx.moveTo(cx - jawRx, cy - jawRy * 0.45);
+    ctx.lineTo(cx - jawRx * (heroBase === 'sevf' ? 0.80 : 0.92), cy + jawRy * 0.32);
+    ctx.lineTo(cx, cy + jawRy);
+    ctx.lineTo(cx + jawRx * (heroBase === 'sevf' ? 0.80 : 0.92), cy + jawRy * 0.32);
+    ctx.lineTo(cx + jawRx, cy - jawRy * 0.45);
+    safeQuadCurve(ctx, cx, cy - jawRy * 1.25, cx - jawRx, cy - jawRy * 0.45);
+  } else {
+    ctx.ellipse(cx, cy, jawRx, jawRy, 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  ctx.stroke();
+
+  // Sex-distinct Hair Silhouette in chosen hair color
+  const hairId = app.hairStyle || app.hair || 'classic_swept';
+  ctx.fillStyle = cols.hair;
+  ctx.beginPath();
+  if (hairId === 'crest_tuft' || hairId === 'valkyrie_plume') {
+    ctx.moveTo(cx - jawRx * 1.05, cy - jawRy * 0.35);
+    ctx.lineTo(cx - jawRx * 0.4, cy - jawRy * 1.48);
+    ctx.lineTo(cx + jawRx * 0.2, cy - jawRy * 1.12);
+    ctx.lineTo(cx + jawRx * 0.65, cy - jawRy * 1.45);
+    ctx.lineTo(cx + jawRx * 1.05, cy - jawRy * 0.35);
+  } else if (hairId === 'long_mantle' || hairId === 'ribbon_locks') {
+    ctx.moveTo(cx - jawRx * 1.12, cy + jawRy * 0.95);
+    ctx.lineTo(cx - jawRx * 1.12, cy - jawRy * 0.65);
+    safeQuadCurve(ctx, cx, cy - jawRy * 1.45, cx + jawRx * 1.12, cy - jawRy * 0.65);
+    ctx.lineTo(cx + jawRx * 1.12, cy + jawRy * 0.95);
+    ctx.lineTo(cx + jawRx * 0.82, cy + jawRy * 0.95);
+    ctx.lineTo(cx + jawRx * 0.82, cy - jawRy * 0.38);
+    ctx.lineTo(cx - jawRx * 0.82, cy - jawRy * 0.38);
+    ctx.lineTo(cx - jawRx * 0.82, cy + jawRy * 0.95);
+  } else if (hairId === 'high_ponytail') {
+    ctx.ellipse(cx, cy - jawRy * 0.72, jawRx * 1.05, jawRy * 0.48, 0, Math.PI, Math.PI * 2);
+    ctx.moveTo(cx + jawRx * 0.55, cy - jawRy * 1.0);
+    ctx.lineTo(cx + jawRx * 1.38, cy - jawRy * 0.25);
+    ctx.lineTo(cx + jawRx * 0.95, cy + jawRy * 0.52);
+  } else if (hairId === 'twin_braids' || hairId === 'war_braid') {
+    ctx.ellipse(cx, cy - jawRy * 0.68, jawRx * 1.06, jawRy * 0.46, 0, Math.PI, Math.PI * 2);
+    ctx.rect(cx - jawRx * 1.08, cy - jawRy * 0.32, jawRx * 0.28, jawRy * 1.28);
+    ctx.rect(cx + jawRx * 0.80, cy - jawRy * 0.32, jawRx * 0.28, jawRy * 1.28);
+  } else if (hairId === 'crescent_bob') {
+    ctx.ellipse(cx, cy - jawRy * 0.55, jawRx * 1.12, jawRy * 0.68, 0, Math.PI, Math.PI * 2);
+    ctx.rect(cx - jawRx * 1.08, cy - jawRy * 0.45, jawRx * 0.26, jawRy * 0.92);
+    ctx.rect(cx + jawRx * 0.82, cy - jawRy * 0.45, jawRx * 0.26, jawRy * 0.92);
+  } else if (hairId === 'short_crop') {
+    ctx.ellipse(cx, cy - jawRy * 0.65, jawRx * 0.98, jawRy * 0.38, 0, Math.PI, Math.PI * 2);
+  } else {
+    ctx.moveTo(cx - jawRx * 1.06, cy - jawRy * 0.25);
+    safeQuadCurve(ctx, cx - jawRx * 0.2, cy - jawRy * 1.45, cx + jawRx * 1.10, cy - jawRy * 0.45);
+    ctx.lineTo(cx + jawRx * 0.85, cy - jawRy * 0.15);
+    ctx.lineTo(cx - jawRx * 0.75, cy - jawRy * 0.42);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Eyes + Eyebrow weight by sex profile
+  const eyeY = cy - jawRy * 0.08;
+  const eyeDx = jawRx * 0.38;
+  const eyeH = (app.eyes === 'wide' || app.eyes === 'luminous') ? 2.8 : app.eyes === 'hooded' ? 1.4 : 2.1;
+  ctx.strokeStyle = cols.hair;
+  ctx.lineWidth = 1.1 * sexProf.browFactor;
+  for (const sx of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(cx + sx * (eyeDx - 3), eyeY - 4.2);
+    ctx.lineTo(cx + sx * (eyeDx + 3), eyeY - (heroBase === 'sevf' ? 4.8 : 3.8));
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#0f172a';
+  for (const sx of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(cx + sx * eyeDx, eyeY, (app.eyes === 'sharp' || app.eyes === 'cat_eyed') ? 3.2 : 2.6, eyeH, (app.eyes === 'sharp' || app.eyes === 'cat_eyed') ? sx * -0.18 : 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e0f2fe';
+    ctx.beginPath();
+    ctx.arc(cx + sx * eyeDx + 0.6, eyeY - 0.5, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+  }
+  if (app.eyes === 'scarred' || app.facialHairOrAccessory === 'jaw_scar') {
+    ctx.strokeStyle = '#991b1b';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - eyeDx - 2.2, eyeY - 4.5);
+    ctx.lineTo(cx - eyeDx + 2.4, eyeY + 5.2);
+    ctx.stroke();
+  }
+
+  // Nose
+  const noseY = cy + jawRy * 0.18;
+  ctx.strokeStyle = 'rgba(30, 18, 12, 0.65)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  if (app.nose === 'aquiline') {
+    ctx.moveTo(cx, eyeY + 1);
+    ctx.lineTo(cx + 2.2, noseY);
+    ctx.lineTo(cx - 1.2, noseY + 1.4);
+  } else if (app.nose === 'broad') {
+    ctx.moveTo(cx - 2.6, noseY + 1);
+    ctx.lineTo(cx, noseY - 2);
+    ctx.lineTo(cx + 2.6, noseY + 1);
+  } else if (app.nose === 'refined' || app.nose === 'delicate' || app.nose === 'button') {
+    ctx.moveTo(cx - 1.2, noseY + 0.5);
+    ctx.lineTo(cx + 1.2, noseY + 0.5);
+  } else {
+    ctx.moveTo(cx, eyeY + 2);
+    ctx.lineTo(cx, noseY + 1);
+    ctx.lineTo(cx + 1.5, noseY + 1.2);
+  }
+  ctx.stroke();
+
+  // Lips
+  const lipY = cy + jawRy * 0.48;
+  ctx.strokeStyle = heroBase === 'sevf' ? '#9f3b4a' : '#5c2b29';
+  ctx.lineWidth = (app.lips === 'full' || app.lips === 'velvet') ? 2.2 : 1.4;
+  ctx.beginPath();
+  if (app.lips === 'smirk') {
+    ctx.moveTo(cx - 4.2, lipY + 0.5);
+    safeQuadCurve(ctx, cx + 1, lipY + 1.2, cx + 5.0, lipY - 1.4);
+  } else if (app.lips === 'stern') {
+    ctx.moveTo(cx - 4.2, lipY);
+    ctx.lineTo(cx + 4.2, lipY);
+  } else {
+    ctx.moveTo(cx - 4.2, lipY);
+    safeQuadCurve(ctx, cx, lipY + ((app.lips === 'full' || app.lips === 'velvet') ? 2.2 : 1.2), cx + 4.2, lipY);
+  }
+  ctx.stroke();
+
+  // Sex-distinct facial hair (male) vs accessories (female)
+  const acc = app.facialHairOrAccessory || 'none';
+  if (heroBase !== 'sevf') {
+    if (acc === 'battle_stubble') {
+      ctx.fillStyle = `${cols.hair}66`;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + jawRy * 0.65, jawRx * 0.68, jawRy * 0.34, 0, 0, Math.PI);
+      ctx.fill();
+    } else if (acc === 'trimmed_beard') {
+      ctx.fillStyle = cols.hair;
+      ctx.beginPath();
+      ctx.moveTo(cx - jawRx * 0.78, cy + jawRy * 0.25);
+      ctx.lineTo(cx, cy + jawRy * 1.12);
+      ctx.lineTo(cx + jawRx * 0.78, cy + jawRy * 0.25);
+      ctx.closePath();
+      ctx.fill();
+    } else if (acc === 'war_goatee') {
+      ctx.fillStyle = cols.hair;
+      ctx.beginPath();
+      ctx.moveTo(cx - jawRx * 0.34, lipY + 1);
+      ctx.lineTo(cx, cy + jawRy * 1.10);
+      ctx.lineTo(cx + jawRx * 0.34, lipY + 1);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else {
+    if (acc === 'gold_earcuffs') {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx - jawRx * 1.02, eyeY + 4, 2.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + jawRx * 1.02, eyeY + 4, 2.2, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (acc === 'crimson_ribbon') {
+      ctx.fillStyle = '#e11d48';
+      ctx.fillRect(cx + jawRx * 0.6, cy - jawRy * 0.92, 6, 3.5);
+    } else if (acc === 'star_bindi') {
+      ctx.fillStyle = cols.accent || '#facc15';
+      ctx.beginPath();
+      ctx.arc(cx, eyeY - 5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (acc === 'ashen_mark') {
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + eyeDx - 2, eyeY + 4);
+      ctx.lineTo(cx + eyeDx + 2, eyeY + 6.5);
+      ctx.stroke();
+    }
+  }
+
+  if (typeof ctx.fillText === 'function') {
+    ctx.fillStyle = cols.trim;
+    ctx.font = 'bold 8px monospace';
+    ctx.fillText(heroBase === 'sevf' ? 'FACE · F' : 'FACE · M', x + 4, y + 10);
+  }
+  ctx.restore();
+}
+
+export function computePortraitFitTransform(bmp, width = 272, height = 284, bodyScale = { sx: 1, sy: 1 }, heroBase = 'sev') {
+  const W = Math.max(120, Number(width) || 272);
+  const H = Math.max(140, Number(height) || 284);
+  const feetY = Math.min(H - 16, Math.round(H * 0.86));
+  const topMargin = 20;
+  const availableH = Math.max(40, feetY - topMargin);
+  const availableW = Math.max(48, W - 56);
+  const rawH = Math.max(40, Number(bmp?.height) || 140);
+  const rawW = Math.max(40, Number(bmp?.width) || 120);
+  const effectiveSy = Math.max(0.75, Number(bodyScale?.sy) || 1.0);
+  const effectiveSx = Math.max(0.75, Number(bodyScale?.sx) || 1.0);
+  const headroomRatio = 1.22;
+  const scaleByH = availableH / (rawH * effectiveSy * headroomRatio);
+  const scaleByW = availableW / (rawW * effectiveSx * 1.15);
+  const drawScale = Math.min(scaleByH, scaleByW);
+  const drawW = rawW * drawScale;
+  const drawH = rawH * drawScale;
+  const scaledTotalH = drawH * effectiveSy * headroomRatio;
+  const topY = Math.max(18, Math.round(feetY - scaledTotalH));
+  const feetX = W >= 200 ? Math.round(W * 0.42) : Math.round(W * 0.5);
+  return { drawScale, feetX, feetY, topY, drawW, drawH, heroBase };
+}
+
 export function renderHeroPortraitWithAppearance(
   ctx,
   width,
@@ -699,9 +1032,12 @@ export function renderHeroPortraitWithAppearance(
   tick = 0
 ) {
   if (!ctx) return false;
-  const W = Number(width) || 180;
-  const H = Number(height) || 210;
+  const W = Number(width) || 272;
+  const H = Number(height) || 284;
   const cols = resolvePlayerAppearanceColors(appearance);
+  const bodyScale = cols.bodyScale || BODY_TYPE_SCALES.athletic;
+  const fit = computePortraitFitTransform(heroBmp, W, H, bodyScale, heroBase);
+
   ctx.save();
   ctx.clearRect(0, 0, W, H);
 
@@ -713,14 +1049,14 @@ export function renderHeroPortraitWithAppearance(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  const feetX = W * 0.5;
-  const feetY = H * 0.80;
-  const portraitScale = Math.min(W, H) / 170;
+  const feetX = fit.feetX;
+  const feetY = fit.feetY;
+  const portraitScale = Math.min(W, H) / 215;
 
   // Ground shadow
   ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
   ctx.beginPath();
-  ctx.ellipse(feetX, feetY + 2, 26 * portraitScale, 9 * portraitScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(feetX, feetY + 2, 24 * portraitScale * bodyScale.sx, 8 * portraitScale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = `${cols.trim}66`;
   ctx.lineWidth = 1.2;
@@ -738,23 +1074,22 @@ export function renderHeroPortraitWithAppearance(
       heroBmp,
       feetX,
       feetY,
-      HERO_DEFAULT_SCALE * 1.45 * portraitScale,
+      fit.drawScale,
       false,
       null,
       0,
-      { offsetY: Math.sin(tick * 0.08) * 1.6 }
+      { offsetY: Math.sin(tick * 0.08) * 1.4, scaleX: bodyScale.sx, scaleY: bodyScale.sy }
     );
   }
   if (!drew) {
-    // Clean stylized obsidian-and-gold fallback silhouette when pack is still streaming
     ctx.fillStyle = cols.primary;
     ctx.strokeStyle = cols.trim;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(feetX, feetY - 26 * portraitScale, 14 * portraitScale, 20 * portraitScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(feetX, feetY - 26 * portraitScale, 14 * portraitScale * bodyScale.sx, 20 * portraitScale * bodyScale.sy, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = heroBase === 'sevf' ? '#fde68a' : '#e2e8f0';
+    ctx.fillStyle = cols.skin;
     ctx.beginPath();
     ctx.arc(feetX, feetY - 50 * portraitScale, 10 * portraitScale, 0, Math.PI * 2);
     ctx.fill();
@@ -765,16 +1100,9 @@ export function renderHeroPortraitWithAppearance(
     drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, tick, portraitScale);
   }
 
-  // Blade finish preview glint on right hand side
-  ctx.strokeStyle = cols.bladeEdge;
-  ctx.lineWidth = Math.max(2, 3 * portraitScale);
-  ctx.beginPath();
-  ctx.moveTo(feetX + 18 * portraitScale, feetY - 18 * portraitScale);
-  ctx.lineTo(feetX + 30 * portraitScale, feetY - 46 * portraitScale);
-  ctx.stroke();
-  ctx.strokeStyle = cols.bladeCore;
-  ctx.lineWidth = Math.max(1, 1.2 * portraitScale);
-  ctx.stroke();
+  if (W >= 180) {
+    drawFaceCloseupInset(ctx, W - 74, 8, 66, heroBase, appearance, cols);
+  }
 
   ctx.restore();
   return true;
