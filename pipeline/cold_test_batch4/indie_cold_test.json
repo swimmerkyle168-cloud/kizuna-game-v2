@@ -1,0 +1,165 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch4",
+  "bossId": "indie",
+  "displayName": "Indie",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_indie.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch4/indie_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [
+    "indie.A06"
+  ],
+  "all7SlotsParity": [
+    {
+      "bossId": "indie",
+      "slotId": "A01",
+      "attackClass": "RADIAL_AOE",
+      "name": "Saturn-Ring Bullwhip Crack",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 16,
+        "fire": 28,
+        "dur": 54
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 38,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "indie",
+      "slotId": "A02",
+      "attackClass": "THROW_RETRIEVE",
+      "name": "Red Grapple Pull Whip",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "indie",
+      "slotId": "A03",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Purple Whip Flurry Zone",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 44,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "indie",
+      "slotId": "A04",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Dug Pitfall Trap",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 44,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "indie",
+      "slotId": "A05",
+      "attackClass": "ORBIT_SWARM",
+      "name": "Shattering Snake Jar Swarm",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 184,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "indie",
+      "slotId": "A06",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Rolling Temple Boulder Trap",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 48,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "indie",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Frontier Revolver Snipe OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 46,
+        "fire": 76,
+        "dur": 112
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 89,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

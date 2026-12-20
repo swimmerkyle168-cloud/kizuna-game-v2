@@ -15,6 +15,7 @@
  */
 
 import { MASTER_233_ITEMS_CATALOG } from './kizuna_items_db_233.mjs';
+import { mapDisplayNarrativeText } from '../game/canonical_names.mjs';
 
 export const CRAFT_LIBRARY_META = Object.freeze({
   schemaVersion: '2.0.0-kizuna-global-craft-library',
@@ -588,6 +589,26 @@ export const GLOBAL_CRAFT_TRADITIONS = Object.freeze([
     engineMaterialId: 'titanium_composite',
     approvalStatus: 'RESEARCH_VERIFIED',
   },
+  {
+    craftId: 'swiss_saxon_haute_horlogerie',
+    name: 'Swiss & Saxon Haute Horlogerie, Tourbillon Escapements & Guilloché',
+    region: 'Central Europe / Geneva, Vallée de Joux & Glashütte',
+    culture: 'Swiss & Saxon Master Watchmaking Guilds (Geneva & Glashütte Lineages)',
+    period: '18th–21st Century CE',
+    historicalOrFictional: 'HISTORICAL_CRAFT',
+    materials: ['brass', 'gold', 'steel', 'platinum', 'crystal', 'glass'],
+    techniques: ['tourbillon_carriage_machining', 'cotes_de_geneve_striping', 'flame_blued_steel_hands', 'synthetic_ruby_jewel_bearings', 'engine_turned_guilloche'],
+    constructionPrinciples: ['exposed_balance_cock_filigree', 'meshed_gear_train_load_paths', 'synthetic_ruby_pivot_bearings', 'multi_tiered_subdial_depth'],
+    surfaceTreatment: ['cotes_de_geneve_waves', 'guilloche_rosette', 'flame_blued_bevel'],
+    visualGrammar: ['openworked_tourbillon_cage', 'blued_breguet_hands', 'ruby_bearing_jewels', 'chapter_ring_indices'],
+    compatibleItemTypes: ['Charm', 'Wand', 'Staff', 'Crossbow', 'Shield'],
+    historicalSources: ['Musée International d’Horlogerie La Chaux-de-Fonds & Glashütte German Watch Museum archives'],
+    culturalRestrictions: ['Do not copy proprietary trademarked dial logos or watch models; extract mechanical escapement, guilloché, and jewel-bearing grammar only'],
+    fictionalAdaptation: 'Time Oracle chronometers, Conductor brass escapements, astrolabe charms, and gear-driven arcane relics.',
+    engineTraditionId: 'swiss_saxon_haute_horlogerie',
+    engineMaterialId: 'astral_brass',
+    approvalStatus: 'RESEARCH_VERIFIED',
+  },
 ]);
 
 export const MASTER_ARTISANS_AND_HOUSES = Object.freeze({
@@ -603,6 +624,7 @@ export const MASTER_ARTISANS_AND_HOUSES = Object.freeze({
     { name: 'Igun Eronmwon Bronze Guild', attributionType: 'DOCUMENTED_WORKSHOP_TRADITION', region: 'Benin / West Africa', period: '14th–20th Century', specialty: 'High-precision lost-wax brass & bronze casting', kizunaLesson: 'Cast structural ribs and high-relief borders unify body and ornament into one monolithic alloy form.' },
     { name: 'Longquan Bladesmith Tradition', attributionType: 'DOCUMENTED_WORKSHOP_TRADITION', region: 'Zhejiang, China', period: 'Spring & Autumn – Ming/Qing', specialty: 'Multi-faceted folded-steel jian & balanced martial fittings', kizunaLesson: 'Crisp eight-facet geometric blade planes catch specular highlights along the spine.' },
     { name: 'Jaipur & Mughal Karkhana Masters', attributionType: 'DOCUMENTED_WORKSHOP_TRADITION', region: 'India', period: '16th–19th Century', specialty: 'Kundan 24k cold-fusion bezels & reverse meenakari enamel', kizunaLesson: 'Seat stones in continuous scalloped gold collars accented by saturated enamel petals.' },
+    { name: 'Geneva & Glashütte Master Horologists', attributionType: 'DOCUMENTED_WORKSHOP_TRADITION', region: 'Switzerland / Saxony', period: '18th–20th Century', specialty: 'Tourbillon escapements, flame-blued steel hands, ruby jewel bearings, and guilloché dials', kizunaLesson: 'Expose functioning brass gear trains, ruby pivot jewels, and balanced chapter rings on clockwork relics.' },
   ],
   modernJewelleryHouses: [
     { house: 'Tiffany & Co.', principles: ['architectural_open_gallery', 'stone_driven_skeleton', 'clean_tapered_proportions'], copyProhibited: true },
@@ -769,7 +791,7 @@ export const GENRE_DESIGN_TRADITIONS = Object.freeze([
     materialConcepts: ['FICTIONAL: Astral Silver bright alloy', 'FICTIONAL: Mana-conductive brass coils & catalyst phials', 'REAL BASE: Layered boiled leather & tempered steel'],
     animationPrinciples: ['Distinct weapon-ready idle stance per weapon class', 'Visible charge-lock click or cylinder spin at target-lock commit frame'],
     visualGrammar: ['central_relic_mechanism', 'asymmetric_guard_wing', 'layered_strap_and_buckle_details', 'prism_sight_housing'],
-    kizunaApplication: 'Shapes KIZUNA Mythic relics, Crossbows, Wands, and Sev/SevF equipment silhouette progression so items visibly reflect rarity, Trait Stats, and Special Spells.',
+    kizunaApplication: 'Shapes KIZUNA Mythic relics, Crossbows, Wands, and Happi/SevF equipment silhouette progression so items visibly reflect rarity, Trait Stats, and Special Spells.',
     sourceReferences: ['General Japanese light-novel visual development and official artbook craft principles (non-derivative)'],
     copyrightConsiderations: 'Do not copy copyrighted light-novel illustrations, characters, or trademarked weapons.',
     culturalConsiderations: 'Tagged FICTIONAL_DESIGN.',
@@ -795,7 +817,7 @@ export const GENRE_DESIGN_TRADITIONS = Object.freeze([
       'Hitstop freeze-frame (2–4 frames) on heavy contact plus delayed cape/hair/tassel settle on recovery',
     ],
     visualGrammar: ['clean_three_tier_silhouette', 'banded_metallic_specular', 'layered_cape_and_sash_motion', 'grounded_footwork_weight'],
-    kizunaApplication: 'Guides KIZUNA Hero Avatar upgrades (Sev, SevF, Valkyrie preserving fire/ice wings, Werewolf) and boss attack anticipation/contact/recovery continuity within the universal combat-spatial contract.',
+    kizunaApplication: 'Guides KIZUNA Hero Avatar upgrades (Happi, SevF, Valkyrie preserving fire/ice wings, Werewolf) and boss attack anticipation/contact/recovery continuity within the universal combat-spatial contract.',
     sourceReferences: ['Standard Japanese anime sakuga & Chinese action donghua production principles'],
     copyrightConsiderations: 'Transferable visual-development and animation principles only; zero copied anime or donghua character designs.',
     culturalConsiderations: 'Combines Japanese anime timing discipline with Chinese donghua martial fluidity respectfully.',
@@ -866,7 +888,7 @@ export const ITEM_FAMILIES = Object.freeze({
   forged_steel_relics: { id: 'forged_steel_relics', label: 'Forged Steel Relics', primaryMaterials: ['steel', 'iron', 'layered_metals'], traditions: ['medieval_europe_armoury', 'japanese_sword_fittings', 'wuxia_jin_yong_jianghu', 'roman_military_metallurgy'], visualCue: 'Crisp fullered spines, heat-treat transitions, and functional guards.' },
   crystalline_weapons: { id: 'crystalline_weapons', label: 'Crystalline Weapons', primaryMaterials: ['crystal', 'platinum', 'glass'], traditions: ['tiffany_architectural', 'gia_mechanical_settings', 'xianxia_cultivation_spirit_swords'], visualCue: 'Faceted mineral geometry anchored inside architectural prong or tension galleries.' },
   ancient_ceremonial_equipment: { id: 'ancient_ceremonial_equipment', label: 'Ancient Ceremonial Equipment', primaryMaterials: ['bronze', 'gold', 'stone'], traditions: ['chinese_historical_metallurgy', 'akan_senegalese_goldwork', 'mesopotamian_repousse', 'ancient_egypt_cloisonne'], visualCue: 'Cast geometric relief, patinated bronze collars, and carved jade/stone inlays.' },
-  industrial_arcane_devices: { id: 'industrial_arcane_devices', label: 'Industrial Arcane Devices', primaryMaterials: ['brass', 'iron', 'glass'], traditions: ['westwood_nana_punk', 'jln_fantasy_magitech_equipment', 'renaissance_cellini_mannerist'], visualCue: 'Riveted frames, geared clockwork collars, hanging chains, and caged lens cores.' },
+  industrial_arcane_devices: { id: 'industrial_arcane_devices', label: 'Industrial Arcane Devices', primaryMaterials: ['brass', 'iron', 'glass'], traditions: ['swiss_saxon_haute_horlogerie', 'westwood_nana_punk', 'jln_fantasy_magitech_equipment', 'renaissance_cellini_mannerist'], visualCue: 'Riveted frames, tourbillon escapements, geared clockwork collars, hanging chains, and caged lens cores.' },
   organic_bone_equipment: { id: 'organic_bone_equipment', label: 'Organic & Bone Equipment', primaryMaterials: ['bone', 'wood', 'leather'], traditions: ['cartier_panthere_sculptural', 'oceania_carved_composite', 'central_asian_steppe_laminate', 'indigenous_americas_copper_bone'], visualCue: 'Sculpted fangs, ribbed bone contours, hardwood grain, and sinew bindings.' },
   royal_jewellery: { id: 'royal_jewellery', label: 'Royal Jewellery & Heirloom Talismans', primaryMaterials: ['gold', 'silver', 'glass'], traditions: ['etruscan_goldsmithing', 'mughal_kundan_meenakari', 'byzantine_enamel_filigree', 'korean_silla_joseon_craft'], visualCue: 'Granulation borders, filigree cages, kundan bezels, and vibrant enamel cells.' },
   spectral_metalwork: { id: 'spectral_metalwork', label: 'Spectral & Cultivation Metalwork', primaryMaterials: ['fantasy_alloys', 'obsidian', 'layered_metals'], traditions: ['xianxia_cultivation_spirit_swords', 'wuxia_gu_long_hidden_mechanisms', 'islamic_wootz_damascening', 'mesoamerican_obsidian_gold'], visualCue: 'Dark patinated/obsidian blades with recessed spirit channels and floating ring seals.' },
@@ -876,9 +898,9 @@ export const ITEM_FAMILIES = Object.freeze({
 export const AVATAR_AND_COMBAT_MOTION_PRINCIPLES = Object.freeze({
   avatarApplications: {
     normal_sev: { costumeConstruction: 'Layered vanguard surcoat over riveted pauldrons, weighted belt scabbard, and high-contrast gauntlets (60/30/10 value hierarchy).', silhouetteFocus: 'Broad grounded shoulder trapezoid with clear weapon-hand offset.', weaponOwnership: 'Socket-bound two-phase stance (ready guard vs committed strike extension).' },
-    normal_sevf: { costumeConstruction: 'Tailored agile bladedancer jacket, split trailing sash panels, asymmetric shoulder guard, and streamlined greaves.', silhouetteFocus: 'Distinct narrower waist-to-cape flared silhouette (< 0.80 IoU vs Sev).', weaponOwnership: 'Crisp wuxia/fencing wrist-alignment through WEAPON_SOCKET_R.' },
+    normal_sevf: { costumeConstruction: 'Tailored agile bladedancer jacket, split trailing sash panels, asymmetric shoulder guard, and streamlined greaves.', silhouetteFocus: 'Distinct narrower waist-to-cape flared silhouette (< 0.80 IoU vs Happi).', weaponOwnership: 'Crisp wuxia/fencing wrist-alignment through WEAPON_SOCKET_R.' },
     valkyrie_fire_and_ice: { costumeConstruction: 'PRESERVE APPROVED FIRE & ICE VALKYRIE WINGS EXACTLY (immutable frames in core_heroes.kpack.json); harmonize chest-plate rim around existing wing sockets.', transformationContinuity: 'Wing unfurl retains continuous ground shadow anchor.' },
-    werewolf_forms: { costumeConstruction: 'Hunched digitigrade beast silhouette with torn mantle remnants and fur secondary motion.', silhouetteFocus: 'Low predator profile (< 0.65 IoU vs humanoid Sev).' },
+    werewolf_forms: { costumeConstruction: 'Hunched digitigrade beast silhouette with torn mantle remnants and fur secondary motion.', silhouetteFocus: 'Low predator profile (< 0.65 IoU vs humanoid Happi).' },
   },
   combatAnimationPrinciples: {
     stanceAndFootwork: 'Lead foot plants visibly before weapon release (wuxia grounded root + sakuga clarity).',
@@ -914,7 +936,8 @@ const BOSS_RELIC_KEYWORDS = [
   ['moon', 'moonhowl', 'spectral_metalwork', 'northern_europe_pattern_weld', 'silver', 'layered_metals'],
   ['lina', 'lina_reverse', 'spectral_metalwork', 'xianxia_cultivation_spirit_swords', 'fantasy_alloys', 'gold'],
   ['honey', 'honeybear', 'ancient_ceremonial_equipment', 'akan_senegalese_goldwork', 'bronze', 'wood'],
-  ['clock', 'timeoracle', 'industrial_arcane_devices', 'jln_fantasy_magitech_equipment', 'brass', 'crystal'],
+  ['clock', 'timeoracle', 'industrial_arcane_devices', 'swiss_saxon_haute_horlogerie', 'brass', 'crystal'],
+  ['oracle', 'timeoracle', 'industrial_arcane_devices', 'swiss_saxon_haute_horlogerie', 'gold', 'glass'],
   ['star', 'starweaver', 'mechanical_scifi_artifacts', 'xuanhuan_hybrid_arcane_relics', 'scifi_composites', 'crystal'],
   ['pork', 'porkking', 'forged_steel_relics', 'medieval_europe_armoury', 'iron', 'bone'],
   ['thorn', 'thorndjinn', 'organic_bone_equipment', 'oceania_carved_composite', 'wood', 'bronze'],
@@ -978,7 +1001,9 @@ export function resolveItemIdentityRecord(item) {
         family = 'crystalline_weapons'; craftId = 'tiffany_architectural'; primaryMaterial = 'crystal'; secondaryMaterial = 'platinum'; mechanism = 'Architectural open-gallery prong basket';
       } else if (/void|abyss|shadow|eclipse|night|dusk|phantom|reaper|soul|cursed/.test(hay)) {
         family = 'spectral_metalwork'; craftId = 'xuanhuan_hybrid_arcane_relics'; primaryMaterial = 'fantasy_alloys'; secondaryMaterial = 'obsidian'; mechanism = 'Caliper-suspended containment core & recessed spirit seam';
-      } else if (/rail|chrono|clock|gear|steam|aegis|turret|cannon|mech|cyber|pulse|reactor|plasma|quantum/.test(hay)) {
+      } else if (/chrono|clock|gear|watch|astrolabe|pendulum|compass|horolog/.test(hay)) {
+        family = 'industrial_arcane_devices'; craftId = 'swiss_saxon_haute_horlogerie'; primaryMaterial = 'brass'; secondaryMaterial = 'crystal'; mechanism = 'Openworked tourbillon escapement, flame-blued hands & ruby jewel pivot';
+      } else if (/rail|steam|aegis|turret|cannon|mech|cyber|pulse|reactor|plasma|quantum/.test(hay)) {
         family = 'mechanical_scifi_artifacts'; craftId = 'modern_industrial_scifi_engineering'; primaryMaterial = 'scifi_composites'; secondaryMaterial = 'titanium'; mechanism = 'CNC-chamfered modular rail & thermal baffle array';
       } else if (/chain|punk|portcullis|warden|prison|iron|anchor|breaker|smasher/.test(hay)) {
         family = 'industrial_arcane_devices'; craftId = 'westwood_nana_punk'; primaryMaterial = 'iron'; secondaryMaterial = 'silver'; mechanism = 'Riveted asymmetric iron frame & draped curb chains';
@@ -1031,7 +1056,7 @@ export function resolveItemIdentityRecord(item) {
     setName,
     bossOrigin,
     itemFamily: family,
-    lore: item?.flavor || item?.desc || `${name} forged in the KIZUNA realm.`,
+    lore: mapDisplayNarrativeText(item?.flavor || item?.desc || `${name} forged in the KIZUNA realm.`),
     craftInspiration: craftId,
     craftName: craftRef?.name || craftRef?.workOrTradition || craftId,
     historicalOrFictional: craftRef?.historicalOrFictional || 'HISTORICAL_CRAFT',
@@ -1043,7 +1068,7 @@ export function resolveItemIdentityRecord(item) {
     magicalOrSciFiMechanism: rarity === 'Mythic' ? `Mythic ${mechanism}` : mechanism,
     traitStats: item?.stats || item?.affixes || {},
     specialSpell: item?.specialSpell || item?.spell || item?.skill || null,
-    flavorText: item?.flavor || '',
+    flavorText: mapDisplayNarrativeText(item?.flavor || ''),
     visualAsset: `item_art_engine:${id}`,
     approvalStatus: isCalib ? 'CALIBRATION_LOCKED_PENDING_CREATOR_APPROVAL' : 'AURA_OFF_VERIFIED_PENDING_CREATOR_REVIEW',
   };

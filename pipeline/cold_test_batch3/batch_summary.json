@@ -1,0 +1,72 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_SUMMARY_V1",
+  "batch": "cold_test_batch3",
+  "ok": true,
+  "bossCount": 6,
+  "slotsPassed": 42,
+  "slotsFailed": 0,
+  "excelSlotTbdFlags": [],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW",
+  "bosses": [
+    {
+      "bossId": "forge_crimson_hornet",
+      "displayName": "Crimson Hornet",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch3/forge_crimson_hornet_cold_sheet.png"
+    },
+    {
+      "bossId": "forge_scarab_juggernaut",
+      "displayName": "Scarab Juggernaut",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch3/forge_scarab_juggernaut_cold_sheet.png"
+    },
+    {
+      "bossId": "honeybear",
+      "displayName": "Honeybear",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch3/honeybear_cold_sheet.png"
+    },
+    {
+      "bossId": "vespa",
+      "displayName": "Vespa",
+      "protectedBenchmark": true,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch3/vespa_cold_sheet.png"
+    },
+    {
+      "bossId": "gargantua",
+      "displayName": "Gargantua",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch3/gargantua_cold_sheet.png"
+    },
+    {
+      "bossId": "dreadnot",
+      "displayName": "Dreadnought",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch3/dreadnot_cold_sheet.png"
+    }
+  ]
+}

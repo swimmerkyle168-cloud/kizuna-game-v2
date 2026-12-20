@@ -1,0 +1,171 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch5",
+  "bossId": "hollowwarden",
+  "displayName": "Hollow Warden",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_hollowwarden.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch5/hollowwarden_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [
+    "hollowwarden.A01",
+    "hollowwarden.A02",
+    "hollowwarden.A03",
+    "hollowwarden.A04",
+    "hollowwarden.A05",
+    "hollowwarden.A06",
+    "hollowwarden.A07"
+  ],
+  "all7SlotsParity": [
+    {
+      "bossId": "hollowwarden",
+      "slotId": "A01",
+      "attackClass": "MELEE_SWEEP",
+      "name": "Soul-Censer Cleave",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "hollowwarden",
+      "slotId": "A02",
+      "attackClass": "SPREAD_FAN",
+      "name": "Will-o'-Wisp Tether Volley",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 60
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 210,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "hollowwarden",
+      "slotId": "A03",
+      "attackClass": "MELEE_SWEEP",
+      "name": "Grave-Shackle Double Sweep",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "hollowwarden",
+      "slotId": "A04",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Mourning Mist Zone",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 46,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "hollowwarden",
+      "slotId": "A05",
+      "attackClass": "ORBIT_SWARM",
+      "name": "Lantern Wisp Swarm (1-HP)",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 132,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "hollowwarden",
+      "slotId": "A06",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Spectral Phalanx Dash",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 62
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "hollowwarden",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Toll of the Hollow Bell OHK",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 48,
+        "fire": 78,
+        "dur": 114
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 90,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

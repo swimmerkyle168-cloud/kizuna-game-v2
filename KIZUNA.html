@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KIZUNA — Citadel Ascension</title>
   <meta name="description" content="KIZUNA — Dense micro-glyph 2.5D bullet-hell action RPG with 233 collectible Diablo 2 relics and 60 FPS precision." />
+  <meta name="theme-color" content="#0b0b0f" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="manifest" href="/public/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -41,82 +51,109 @@
     body[data-state="playing"] #hud { display: flex; }
     .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
     .hud-card {
-      background: rgba(18, 18, 22, 0.92); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 12px; pointer-events: auto;
-      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.65);
+      background:
+        var(--kz-corner-tl) left top no-repeat,
+        var(--kz-corner-tr) right top no-repeat,
+        var(--kz-corner-bl) left bottom no-repeat,
+        var(--kz-corner-br) right bottom no-repeat,
+        linear-gradient(180deg, rgba(20, 21, 30, 0.94), rgba(10, 11, 16, 0.96));
+      border: 1px solid var(--kz-border-bronze-hi, #8a6730);
+      border-radius: 2px; padding: 9px 14px; pointer-events: auto;
+      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.14), inset 0 0 14px rgba(0, 0, 0, 0.72), 0 8px 24px rgba(0, 0, 0, 0.65);
     }
-    .hud-player { min-width: 256px; }
+    .hud-player { min-width: 264px; }
     .bar-track {
-      width: 100%; height: 10px; background: #09090c; border-radius: 3px;
-      overflow: hidden; border: 1px solid #352915; margin-top: 4px;
+      width: 100%; height: 11px; background: #07080c; border-radius: 1px;
+      overflow: hidden; border: 1px solid var(--kz-border-bronze-hi, #6b5024); margin-top: 5px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
     }
     .bar-fill { height: 100%; transition: width 0.08s linear; }
-    .hp-fill { background: linear-gradient(90deg, #991b1b, #dc2626); }
-    .shield-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); height: 5px; }
+    .hp-fill { background: linear-gradient(180deg, #dc2626 0%, #991b1b 60%, #5c0f0f 100%); box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.35); }
+    .shield-fill { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #075985 100%); height: 5px; }
 
     /* 10-Chunk Segmented Element-Colored Boss HP Bar */
     .boss-bar-chunks {
       display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
-      width: 100%; height: 13px; padding: 2px; background: #08080a;
-      border: 1px solid var(--border); border-radius: 3px; margin-top: 5px;
+      width: 100%; height: 14px; padding: 2px; background: #06070a;
+      border: 1px solid var(--kz-border-bronze-hi, #8a6730); border-radius: 1px; margin-top: 5px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
     }
     .boss-chunk {
-      background: #1a181e; border-radius: 1px; overflow: hidden; position: relative;
+      background: #17151c; border-radius: 0; overflow: hidden; position: relative;
+      border-right: 1px solid rgba(212, 169, 56, 0.14);
     }
     .boss-chunk-fill {
       height: 100%; width: 100%; background: #dc2626; transition: width 0.06s linear;
     }
 
-    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
     .hud-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; display: flex; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-    .hud-boss { flex: 1; max-width: 500px; margin: 0 auto; text-align: center; display: none; }
+    .hud-boss { flex: 1; max-width: 516px; margin: 0 auto; text-align: center; display: none; }
     .hud-boss.visible { display: block; }
-    .hud-boss-name { font-size: 14px; font-weight: 800; letter-spacing: 0.06em; color: var(--text); font-family: var(--kz-font-display, Georgia, serif); }
-    .phase-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 3px; background: #7f1d1d; color: #fecaca; font-size: 10px; font-weight: 800; border: 1px solid #ef4444; }
+    .hud-boss-name { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kz-gold-hi, #f6e08e); font-family: var(--kz-font-display, Georgia, serif); }
+    .phase-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 1px; background: #6b1414; color: #fecaca; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; border: 1px solid #ef4444; }
     .hud-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .hud-btn {
-      background: #16161c; color: var(--text); border: 1px solid var(--border); white-space: nowrap;
-      border-radius: 4px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; pointer-events: auto;
+      background: linear-gradient(180deg, #1d1f2a 0%, #101118 100%); color: var(--text); border: 1px solid var(--kz-border-bronze, #5c4420); white-space: nowrap;
+      border-radius: 2px; padding: 6px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; pointer-events: auto;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
-    .hud-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .hud-btn.secret-glow { border-color: var(--gold); color: var(--gold); background: #261d0b; }
+    .hud-btn:hover { border-color: var(--gold); color: var(--kz-gold-hi, #f6e08e); }
+    .hud-btn.secret-glow { border-color: var(--gold); color: var(--kz-gold-hi, #f6e08e); background: linear-gradient(180deg, #3b2a10, #1f1608); }
 
     #announce-banner {
-      align-self: center; background: rgba(11, 11, 13, 0.94);
-      border: 1px solid var(--gold); border-radius: 6px; padding: 8px 20px;
+      align-self: center;
+      background:
+        var(--kz-corner-tl) left top no-repeat,
+        var(--kz-corner-tr) right top no-repeat,
+        var(--kz-corner-bl) left bottom no-repeat,
+        var(--kz-corner-br) right bottom no-repeat,
+        linear-gradient(180deg, rgba(16, 15, 22, 0.97), rgba(9, 9, 13, 0.97));
+      border: 1px solid var(--gold); border-radius: 2px; padding: 10px 26px;
       text-align: center; opacity: 0; transform: translateY(-6px); transition: opacity 0.18s ease, transform 0.18s ease;
-      max-width: 620px; pointer-events: none; box-shadow: 0 8px 28px rgba(0,0,0,0.8);
+      max-width: 640px; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(8, 8, 12, 0.9), 0 12px 34px rgba(0,0,0,0.86);
     }
     #announce-banner.visible { opacity: 1; transform: translateY(0); }
-    #announce-title { font-family: Georgia, serif; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
-    #announce-sub { font-size: 11px; color: #e7d9b4; font-style: italic; margin-top: 2px; }
+    #announce-title { font-family: var(--kz-font-display, Georgia, serif); font-size: 13.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kz-gold-hi, #f6e08e); }
+    #announce-sub { font-size: 11.5px; color: var(--kz-parchment, #e7d9b4); font-family: Georgia, serif; font-style: italic; margin-top: 2px; }
 
     .dacer-lore-strip {
-      align-self: center; font-size: 11px; font-style: italic; font-family: Georgia, serif;
-      color: #c9bfa6; background: rgba(11, 11, 13, 0.72); border: 1px solid #2b2213;
-      padding: 4px 12px; border-radius: 4px; max-width: 680px; text-align: center;
+      align-self: center; font-size: 11.5px; font-style: italic; font-family: Georgia, serif;
+      color: var(--kz-parchment, #e7d9b4); background: linear-gradient(90deg, transparent, rgba(12, 11, 16, 0.88) 12%, rgba(12, 11, 16, 0.88) 88%, transparent);
+      border-top: 1px solid rgba(212, 169, 56, 0.25); border-bottom: 1px solid rgba(212, 169, 56, 0.25);
+      padding: 4px 20px; max-width: 720px; text-align: center;
     }
 
-    .hud-bottom { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .hud-bottom { display: flex; align-items: flex-end; justify-content: center; gap: 9px; flex-wrap: wrap; }
     .skill-chip {
-      background: rgba(18, 18, 22, 0.92); border: 1px solid #382c18; border-radius: 6px;
-      padding: 6px 11px; min-width: 110px; text-align: center; font-size: 11px; font-weight: 700;
+      background: linear-gradient(180deg, rgba(20, 21, 30, 0.94), rgba(10, 11, 16, 0.96));
+      border: 1px solid #443419; border-radius: 2px;
+      padding: 6px 12px; min-width: 114px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
       pointer-events: auto;
+      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+      font-family: var(--kz-font-mono, monospace);
     }
-    .skill-chip.ready { border-color: var(--gold); color: var(--text); }
-    .skill-chip.locked { border-color: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.28); }
+    .skill-chip.ready { border-color: var(--kz-border-bronze-hi, #8a6730); color: var(--text); }
+    .skill-chip.locked { border-color: #ef4444; box-shadow: inset 0 0 0 1px rgba(239,68,68,0.28); }
     .skill-chip.clickable { cursor: pointer; }
-    .skill-chip span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .skill-chip span { display: block; font-size: 9.5px; color: var(--muted); margin-top: 2px; letter-spacing: 0.04em; }
+    .skill-chip.with-relic { display: flex; align-items: center; gap: 7px; text-align: left; padding: 5px 10px; min-width: 142px; }
+    .skill-relic-thumb { width: 32px; height: 32px; border-radius: 2px; background: #07090f; border: 1px solid #4a371b; flex-shrink: 0; display: block; }
+    #chip-fusion-preview { border-color: var(--gold); background: linear-gradient(180deg, rgba(32, 24, 12, 0.96), rgba(11, 10, 15, 0.98)); min-width: 176px; }
+    #chip-fusion-preview .fusion-kicker { font-size: 9px; color: var(--gold); letter-spacing: 0.09em; text-transform: uppercase; }
 
     .overlay {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(7, 7, 10, 0.82); padding: 20px; z-index: 20;
+      background: radial-gradient(ellipse at center, rgba(16, 15, 24, 0.76) 0%, rgba(4, 5, 9, 0.94) 100%);
+      padding: 20px; z-index: 20;
     }
-    body[data-state="defeat"] .overlay#screen-end { background: rgba(7, 7, 10, 0.56); }
+    body[data-state="defeat"] .overlay#screen-end { background: rgba(6, 5, 10, 0.62); }
     body[data-state="title"] #screen-title { display: flex; }
     body[data-state="saves"] #screen-saves { display: flex; }
     body[data-state="char-create"] #screen-char-create { display: flex; }
     body[data-state="opening"] #screen-opening { display: flex; }
+    .overlay.active { display: flex; z-index: 50; }
+    body[data-state="descent"] #screen-descent-door { display: flex; }
     body[data-state="shop"] #screen-shop { display: flex; }
     body[data-state="paused"] #screen-pause { display: flex; }
     body[data-state="stash"] #screen-stash-vault { display: flex; }
@@ -278,44 +315,57 @@
     }
 
     .title-menu-stack {
-      display: flex; flex-direction: column; align-items: stretch; gap: 10px;
-      width: min(360px, 100%); margin: 18px auto 10px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 9px;
+      width: min(372px, 100%); margin: 18px auto 12px;
     }
     .title-menu-stack .btn-primary {
-      font-size: 16px; padding: 13px 24px; letter-spacing: 0.1em;
+      font-size: 15.5px; padding: 13px 24px; letter-spacing: 0.16em;
       font-family: var(--kz-font-display, "Cinzel", Georgia, serif);
-      box-shadow: 0 8px 26px rgba(212, 169, 56, 0.22);
+      text-transform: uppercase;
     }
     .title-menu-stack .btn-gold, .title-menu-stack .btn-secondary {
-      font-size: 13px; letter-spacing: 0.06em; padding: 10px 18px;
+      font-size: 12.5px; letter-spacing: 0.1em; padding: 10px 18px;
       font-family: var(--kz-font-display, "Cinzel", Georgia, serif);
+      text-transform: uppercase;
     }
     .title-slot-meta {
-      font-size: 12px; color: var(--muted); margin-top: 8px;
+      font-size: 11.5px; color: var(--kz-parchment, #e7d9b4); margin-top: 8px;
+      font-family: Georgia, serif; font-style: italic; opacity: 0.85;
     }
 
     .save-slots-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; text-align: left;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; text-align: left;
     }
     @media (max-width: 860px) { .save-slots-grid { grid-template-columns: 1fr; } }
     .save-slot-card {
-      background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 6px;
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background:
+        var(--kz-corner-tl) left top no-repeat,
+        var(--kz-corner-tr) right top no-repeat,
+        var(--kz-corner-bl) left bottom no-repeat,
+        var(--kz-corner-br) right bottom no-repeat,
+        var(--kz-stone-grain),
+        linear-gradient(180deg, rgba(22, 23, 33, 0.96) 0%, rgba(11, 12, 18, 0.98) 100%);
+      border: 1px solid var(--kz-border-bronze-hi, #8a6730); border-radius: 2px;
+      padding: 16px; display: flex; flex-direction: column; gap: 11px;
+      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.12), inset 0 0 0 3px rgba(8, 9, 13, 0.82), 0 12px 28px rgba(0, 0, 0, 0.72);
     }
     .save-slot-card.active-slot {
-      border-color: var(--gold); box-shadow: 0 0 0 1px rgba(212, 169, 56, 0.35);
+      border-color: var(--gold);
+      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.24), inset 0 0 0 3px rgba(20, 16, 8, 0.88), 0 0 0 1px rgba(212, 169, 56, 0.4), 0 14px 34px rgba(0, 0, 0, 0.82);
     }
     .save-slot-head {
       display: flex; align-items: center; gap: 12px;
+      padding-bottom: 10px; border-bottom: 1px solid rgba(212, 169, 56, 0.2);
     }
     .save-slot-portrait {
-      width: 72px; height: 82px; border-radius: 5px; background: #09090e;
-      border: 1px solid #3c2f17; flex-shrink: 0; display: block;
+      width: 72px; height: 82px; border-radius: 2px; background: #07080d;
+      border: 1px solid var(--kz-border-bronze-hi, #8a6730); flex-shrink: 0; display: block;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.88);
     }
     .save-slot-stats {
-      font-size: 11.5px; color: #cbd5e1; line-height: 1.55; background: #0d0d13;
-      border: 1px solid #282216; border-radius: 5px; padding: 8px 10px;
-      font-variant-numeric: tabular-nums;
+      font-size: 11.5px; color: #cbd5e1; line-height: 1.58; background: rgba(7, 8, 13, 0.85);
+      border: 1px solid #352916; border-radius: 2px; padding: 9px 11px;
+      font-variant-numeric: tabular-nums; font-family: var(--kz-font-mono, monospace);
     }
     .save-slot-actions {
       display: flex; flex-direction: column; gap: 7px; margin-top: auto;
@@ -391,26 +441,34 @@
     }
 
     .opening-stage {
-      width: min(760px, 92vw);
-      background: rgba(11, 11, 16, 0.94);
-      border: 1px solid var(--kz-border-gold, #7c6230);
-      border-radius: 8px;
-      padding: 26px 30px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+      width: min(780px, 92vw);
+      background:
+        var(--kz-corner-tl) left top no-repeat,
+        var(--kz-corner-tr) right top no-repeat,
+        var(--kz-corner-bl) left bottom no-repeat,
+        var(--kz-corner-br) right bottom no-repeat,
+        var(--kz-stone-grain),
+        linear-gradient(180deg, rgba(20, 21, 31, 0.98), rgba(9, 10, 15, 0.99));
+      border: 1px solid var(--kz-border-gold, #d4a938);
+      border-radius: 2px;
+      padding: 30px 36px;
+      box-shadow: inset 0 0 0 3px rgba(8, 9, 13, 0.9), inset 0 0 0 4px rgba(138, 103, 48, 0.4), 0 28px 72px rgba(0, 0, 0, 0.94);
       text-align: center;
+      position: relative;
+      z-index: 2;
     }
     .opening-progress-track {
-      width: 100%; height: 4px; background: #14141c; border-radius: 2px;
-      margin: 14px 0 18px; overflow: hidden; border: 1px solid #352915;
+      width: 100%; height: 5px; background: #090a0f; border-radius: 1px;
+      margin: 14px 0 18px; overflow: hidden; border: 1px solid var(--kz-border-bronze-hi, #6b5024);
     }
     .opening-progress-fill {
-      height: 100%; background: var(--gold); width: 0%;
+      height: 100%; background: linear-gradient(90deg, #8a6730, #f6e08e); width: 0%;
     }
     .tutorial-chip {
       align-self: center;
-      background: rgba(14, 24, 38, 0.92);
+      background: rgba(12, 20, 34, 0.94);
       border: 1px solid rgba(56, 189, 248, 0.55);
-      border-radius: 6px;
+      border-radius: 2px;
       padding: 5px 14px;
       font-size: 11.5px;
       color: #e0f2fe;
@@ -420,9 +478,9 @@
     }
     .cue-lock-chip {
       align-self: center;
-      background: rgba(18, 22, 34, 0.94);
+      background: rgba(14, 18, 28, 0.96);
       border: 1px solid #38bdf8;
-      border-radius: 6px;
+      border-radius: 2px;
       padding: 5px 14px;
       font-size: 11.5px;
       color: #bae6fd;
@@ -433,7 +491,7 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; text-align: left;
     }
     .restore-diff-card {
-      background: #0d0d12; border: 1px solid var(--border); border-radius: 6px; padding: 12px;
+      background: #0b0c12; border: 1px solid var(--border); border-radius: 2px; padding: 12px;
       font-size: 12px; line-height: 1.6;
     }
 
@@ -443,51 +501,88 @@
     }
 
     .modal {
+      position: relative; z-index: 2;
       width: min(1040px, 96vw); max-height: 92vh; overflow-y: auto;
-      background: var(--panel); border: 2px solid var(--border); border-radius: 8px;
-      padding: 24px 28px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+      background:
+        var(--kz-corner-tl) left top no-repeat,
+        var(--kz-corner-tr) right top no-repeat,
+        var(--kz-corner-bl) left bottom no-repeat,
+        var(--kz-corner-br) right bottom no-repeat,
+        var(--kz-stone-grain),
+        linear-gradient(180deg, rgba(22, 23, 33, 0.98) 0%, rgba(11, 12, 18, 0.99) 55%, rgba(8, 9, 14, 0.99) 100%);
+      border: 1px solid var(--kz-border-bronze-hi, #8a6730);
+      border-radius: 2px;
+      padding: 26px 32px;
+      box-shadow:
+        inset 0 1px 0 rgba(246, 224, 142, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.78),
+        inset 0 0 0 3px rgba(8, 9, 13, 0.88),
+        inset 0 0 0 4px rgba(138, 103, 48, 0.36),
+        0 28px 72px rgba(0, 0, 0, 0.92);
     }
-    .title-modal { width: min(790px, 94vw); text-align: center; }
+    .title-modal { width: min(362px, 92vw); text-align: center; padding: 20px 22px 16px; }
     h1.logo {
-      margin: 0; font-size: 52px; font-weight: 900; letter-spacing: 0.16em;
-      color: var(--gold); text-shadow: 0 0 28px rgba(201, 162, 39, 0.35);
+      margin: 0; font-size: clamp(32px, 3.6vw, 44px); font-weight: 800; letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      color: #e9c460;
+      text-shadow: 0 3px 0 #3f2b0d, 0 6px 14px rgba(0, 0, 0, 0.92);
     }
-    .subtitle { color: var(--muted); font-size: 14px; margin: 6px 0 18px; font-weight: 500; }
+    .subtitle {
+      color: var(--kz-parchment, #e7d9b4); font-size: 12px; margin: 4px 0 10px; font-weight: 500;
+      font-family: Georgia, serif; font-style: italic; letter-spacing: 0.03em; opacity: 0.92;
+    }
     .hero-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
     .hero-card {
-      background: var(--panel-2); border: 2px solid #332713; border-radius: 6px;
+      background: var(--panel-2); border: 1px solid var(--kz-border-bronze, #5c4420); border-radius: 2px;
       padding: 14px; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 14px;
     }
     .hero-card.selected { border-color: var(--gold); background: #211c12; }
     .hero-preview-box {
-      width: 72px; height: 72px; border-radius: 6px; background: #0b0b0d;
-      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
+      width: 72px; height: 72px; border-radius: 2px; background: #07080d;
+      border: 1px solid var(--kz-border-bronze-hi, #8a6730); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--bronze), var(--gold)); color: #0b0b0d; white-space: nowrap;
-      border: 1px solid #f0d77b; border-radius: 5px; padding: 11px 24px; font-size: 14px; font-weight: 800; cursor: pointer; letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #b8882e 0%, #8a621c 48%, #5e4110 100%);
+      color: #fff8df; white-space: nowrap;
+      border: 1px solid #f0d77b; border-radius: 2px;
+      padding: 11px 24px; font-size: 13.5px; font-weight: 800; cursor: pointer; letter-spacing: 0.08em;
       min-height: 40px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 245, 200, 0.48), inset 0 -2px 0 rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.6);
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
     }
-    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #cfa03c 0%, #a07322 48%, #6c4b14 100%);
+      color: #ffffff;
+    }
     .btn-secondary {
-      background: #17171d; color: var(--text); border: 1px solid var(--border); white-space: nowrap;
-      border-radius: 5px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(180deg, #1f202c 0%, #12131b 100%);
+      color: #d7dfec; border: 1px solid var(--kz-border-bronze, #5c4420); white-space: nowrap;
+      border-radius: 2px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer;
       min-height: 38px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
     }
-    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--kz-gold-hi, #f6e08e); background: linear-gradient(180deg, #272836 0%, #181924 100%); }
     .btn-gold {
-      background: #2b200a; color: #f6dc82; border: 1px solid var(--gold); white-space: nowrap;
-      border-radius: 5px; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(180deg, #3c2b12 0%, #201609 100%);
+      color: var(--kz-gold-hi, #f6e08e); border: 1px solid var(--kz-border-bronze-hi, #a67c2e); white-space: nowrap;
+      border-radius: 2px; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
       min-height: 38px;
+      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
     }
-    .btn-gold:hover { background: #3e2d0e; }
-    .btn-gold:disabled, .btn-secondary:disabled, .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold:hover { background: linear-gradient(180deg, #523b18 0%, #2d1f0d 100%); border-color: #f0d77b; color: #ffffff; }
+    .btn-gold:disabled, .btn-secondary:disabled, .btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
     .controls-strip {
-      margin-top: 16px; padding-top: 12px; border-top: 1px solid #2b2213;
-      font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(212, 169, 56, 0.24);
+      font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 11px;
+      font-family: var(--kz-font-mono, monospace);
     }
-    .kbd { background: #231e16; color: var(--gold); padding: 2px 6px; border-radius: 3px; border: 1px solid #4a3819; font-weight: 700; font-size: 11px; }
+    .kbd {
+      background: #17151c; color: var(--kz-gold-hi, #f6e08e); padding: 2px 6px; border-radius: 2px;
+      border: 1px solid var(--kz-border-bronze-hi, #705324); font-weight: 700; font-size: 10px;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.85);
+    }
 
     .shop-grid { display: grid; grid-template-columns: 1.02fr 1.28fr 0.98fr; gap: 10px; margin-top: 8px; }
     @media (max-width: 920px) { .shop-grid { grid-template-columns: 1fr; } }
@@ -501,34 +596,42 @@
     #screen-shop .merchant-actions-grid .btn-gold,
     #screen-shop .merchant-actions-grid .btn-secondary { padding: 5px 8px; font-size: 11px; min-height: 30px; }
     #screen-shop #shop-sell-trash { grid-column: 1 / -1; }
-    .panel-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
-    .panel-box h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+    .panel-box {
+      background: linear-gradient(180deg, rgba(19, 20, 29, 0.96), rgba(10, 11, 16, 0.98));
+      border: 1px solid var(--kz-border-bronze, #5c4420); border-radius: 2px; padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.08), inset 0 0 14px rgba(0, 0, 0, 0.55);
+    }
+    .panel-box h3 {
+      margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold);
+      font-family: var(--kz-font-display, "Cinzel", Georgia, serif);
+      border-bottom: 1px solid rgba(212, 169, 56, 0.18); padding-bottom: 4px;
+    }
     .item-row {
-      background: #0d0d11; border: 1px solid #2d2415; border-radius: 5px; padding: 7px 9px; margin-bottom: 8px;
+      background: #0a0b10; border: 1px solid #332714; border-radius: 2px; padding: 7px 9px; margin-bottom: 8px;
       cursor: pointer; display: flex; align-items: center; gap: 10px; transition: border-color 0.14s ease, background-color 0.14s ease;
     }
-    .item-row:hover { border-color: #7c6230; }
-    .item-row.selected { border-color: var(--gold); background: #1c180f; }
+    .item-row:hover { border-color: #8a6730; }
+    .item-row.selected { border-color: var(--gold); background: #1d180e; }
     .bp-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px;
       align-content: start;
     }
     .item-tile {
-      background: #0d0d11; border: 1px solid #2d2415; border-radius: 6px; padding: 8px;
+      background: linear-gradient(180deg, #11121a, #090a0f); border: 1px solid #332714; border-radius: 2px; padding: 8px;
       cursor: pointer; display: flex; flex-direction: column; gap: 6px; text-align: left;
-      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
       position: relative;
     }
-    .item-tile:hover { border-color: #8c6d32; transform: translateY(-1px); }
-    .item-tile.selected { border-color: var(--gold); background: #1e190f; box-shadow: 0 0 0 1px var(--gold); }
+    .item-tile:hover { border-color: #9e7936; }
+    .item-tile.selected { border-color: var(--gold); background: #1e190f; box-shadow: inset 0 0 0 1px rgba(212, 169, 56, 0.45); }
     .item-tile-top { display: flex; align-items: center; gap: 8px; }
     .item-icon-img {
-      width: 44px; height: 44px; border-radius: 5px; background: #070709;
-      border: 1px solid #352915; flex-shrink: 0; display: block;
+      width: 44px; height: 44px; border-radius: 2px; background: #06070a;
+      border: 1px solid #4a371b; flex-shrink: 0; display: block;
     }
     .rarity-badge {
-      display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: 0.05em;
-      padding: 1px 5px; border-radius: 3px; border: 1px solid currentColor; text-transform: uppercase;
+      display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 1px 5px; border-radius: 1px; border: 1px solid currentColor; text-transform: uppercase;
     }
     .item-title { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; gap: 6px; line-height: 1.25; }
     .item-meta { font-size: 11px; color: #b6c0d0; line-height: 1.3; }
@@ -539,27 +642,37 @@
 
     .extract-panel {
       margin-top: 14px; background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 6px; padding: 14px; text-align: left;
+      border-radius: 2px; padding: 14px; text-align: left;
     }
     .stash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; }
 
-    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
-    .tab-btn { background: #141419; color: var(--muted); border: 1px solid #2d2415; border-radius: 4px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: #261e0f; color: var(--gold); border-color: var(--gold); }
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--kz-border-bronze-hi, #705324); padding-bottom: 0; margin-bottom: 16px; }
+    .tab-btn {
+      background: linear-gradient(180deg, #171822, #101118); color: var(--muted);
+      border: 1px solid #3c2f19; border-bottom: none; border-radius: 0;
+      padding: 8px 15px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+      font-family: var(--kz-font-display, "Cinzel", Georgia, serif); cursor: pointer; white-space: nowrap;
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%, 0 6px);
+    }
+    .tab-btn:hover { color: var(--kz-gold-hi, #f6e08e); }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #32240e, #1a1308); color: var(--kz-gold-hi, #f6e08e);
+      border-color: var(--gold); box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.28);
+    }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #241f18; font-size: 13px; flex-wrap: wrap; }
     .cloud-card {
       margin-top: 10px; padding: 12px 14px; background: var(--panel-2);
-      border: 1px solid var(--kz-border-gold, #7c6230); border-radius: 6px;
+      border: 1px solid var(--kz-border-gold, #7c6230); border-radius: 2px;
     }
     table.bp-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; font-variant-numeric: tabular-nums; }
-    table.bp-table th, table.bp-table td { border: 1px solid #2b2213; padding: 4px 8px; text-align: left; }
-    table.bp-table th { background: #18140d; color: var(--gold); }
+    table.bp-table th, table.bp-table td { border: 1px solid #332714; padding: 4px 8px; text-align: left; }
+    table.bp-table th { background: #1a140c; color: var(--gold); }
     .codex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; }
-    .codex-card { background: #0d0d11; border: 1px solid #2b2213; border-radius: 5px; padding: 7px 9px; font-size: 11px; }
+    .codex-card { background: #0a0b10; border: 1px solid #2f2414; border-radius: 2px; padding: 7px 9px; font-size: 11px; }
     .codex-card.unlocked { border-color: var(--gold); }
-    .select-input { background: #0f0f13; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 6px 10px; font-size: 12px; font-weight: 600; }
+    .select-input { background: #0c0d13; color: var(--text); border: 1px solid var(--border); border-radius: 2px; padding: 6px 10px; font-size: 12px; font-weight: 600; }
     @media (prefers-reduced-motion: reduce) {
       .bar-fill, .boss-chunk-fill, #announce-banner, .item-row, .item-tile { transition: none !important; }
     }
@@ -574,7 +687,7 @@
     <div class="hud-top">
       <div class="hud-card hud-player">
         <div class="hud-row">
-          <span id="hud-hero-label" class="d2-serif">SEV · BASE FORM</span>
+          <span id="hud-hero-label" class="d2-serif">HAPPI · BASE FORM</span>
           <span id="hud-hp-text">200 / 200</span>
         </div>
         <div class="bar-track"><div id="hud-hp-bar" class="bar-fill hp-fill" style="width:100%"></div></div>
@@ -596,7 +709,7 @@
           <span id="hud-boss-sub">Glacial Sovereign</span>
           <span id="hud-boss-hp">780 / 780</span>
         </div>
-        <div id="hud-boss-deck" class="kz-tabular" style="font-size:10px;color:#93c5fd;text-align:center;margin-top:3px;letter-spacing:0.04em">ROT 1 · DECK: A01–A05 · APP 1/2</div>
+        <div id="hud-boss-deck" class="kz-tabular" style="font-size:10px;color:#93c5fd;text-align:center;margin-top:3px;letter-spacing:0.04em">ROT 1 · DECK: A01–A06 · APP 1/2</div>
       </div>
 
       <div class="hud-card hud-actions">
@@ -631,24 +744,32 @@
         <div class="skill-chip ready" id="chip-sig">SIGNATURE [Auto]<span>AUTO · READY</span></div>
         <div class="skill-chip ready" id="chip-pot">POTION [Q]<span>3 / 3</span></div>
         <div class="skill-chip ready" id="chip-fire">WEAPON <span id="chip-weapon-name">Sword · Auto</span></div>
-        <div class="skill-chip clickable" id="chip-drop-a" title="Click or press [1] to lock/unlock Slot A">DROP A [1]<span>EMPTY · 300px</span></div>
-        <div class="skill-chip clickable" id="chip-drop-b" title="Click or press [2] to lock/unlock Slot B">DROP B [2]<span>EMPTY · UNLOCKED</span></div>
+        <div class="skill-chip clickable with-relic" id="chip-drop-a" title="Click or press [1] to lock/unlock Slot A">
+          <canvas id="hud-relic-canvas-a" class="skill-relic-thumb" width="32" height="32"></canvas>
+          <div id="hud-drop-a-text">DROP A [1]<span>ORB · 300px</span></div>
+        </div>
+        <div class="skill-chip clickable with-relic" id="chip-drop-b" title="Click or press [2] to lock/unlock Slot B">
+          <canvas id="hud-relic-canvas-b" class="skill-relic-thumb" width="32" height="32"></canvas>
+          <div id="hud-drop-b-text">DROP B [2]<span>EMPTY · UNLOCKED</span></div>
+        </div>
+        <div class="skill-chip with-relic" id="chip-fusion-preview" style="display:none" title="Active Kirby 64 Skill Fusion & Citadel Exploration Utility">
+          <canvas id="hud-relic-canvas-fusion" class="skill-relic-thumb" width="34" height="34"></canvas>
+          <div>
+            <div class="fusion-kicker" id="hud-fusion-kicker">ACTIVE RELIC</div>
+            <div id="hud-fusion-name" style="font-size:10.5px;color:#f6e08e">NONE</div>
+            <span id="hud-fusion-util">—</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="screen-opening" class="overlay">
+  <div id="screen-opening" class="overlay opening-screen-cinematic">
+    <canvas id="opening-scene-canvas" class="kz-scene-canvas" aria-hidden="true"></canvas>
     <div class="opening-stage">
-      <pre id="opening-ascii-art" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:10.5px;line-height:1.15;color:#c9a227;opacity:0.85;text-align:center;user-select:none">        .-===+===+===-.
-     .-'  .:: /|\ ::.  '-.
-    /   .::  / | \  ::.   \
-   |   :::  /  |  \  :::   |
-    \   '::   _|_   ::'   /
-     '-.  '::/___\::'  .-'
-        '-===+===+===-'</pre>
-      <div id="opening-beat-label" class="kz-tabular" style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:var(--gold)">BEAT I · THE SEALED THRESHOLD</div>
-      <h2 id="opening-speaker" class="d2-serif" style="margin:6px 0 8px;font-size:24px;color:var(--text)">Dacer (The Archivist)</h2>
-      <p id="opening-line" style="font-family:Georgia,serif;font-style:italic;font-size:15px;color:#e7d9b4;line-height:1.55;margin:0"></p>
+      <div id="opening-beat-label" class="kz-tabular" style="font-size:11px;font-weight:700;letter-spacing:0.14em;color:var(--gold)">BEAT I · SAHRA MISSING</div>
+      <h2 id="opening-speaker" class="d2-serif" style="margin:4px 0 6px;font-size:21px;color:var(--text)">Dacer (The Archivist)</h2>
+      <p id="opening-line" style="font-family:Georgia,serif;font-style:italic;font-size:14.5px;color:#e7d9b4;line-height:1.5;margin:0"></p>
       <div class="opening-progress-track"><div id="opening-progress-fill" class="opening-progress-fill"></div></div>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
         <button type="button" class="btn-primary" id="btn-next-opening">Next Beat →</button>
@@ -657,17 +778,35 @@
     </div>
   </div>
 
-  <div id="screen-title" class="overlay">
+  <div id="screen-descent-door" class="overlay" style="background:rgba(4,4,7,0.92);z-index:35;pointer-events:auto;">
+    <div style="text-align:center;max-width:420px;padding:24px 28px;border:1px solid var(--border);background:#0c0c12;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+      <div class="kz-tabular" style="font-size:11px;letter-spacing:0.18em;color:var(--gold);font-weight:800;">CITADEL DESCENT</div>
+      <div id="descent-door-title" class="d2-serif" style="margin-top:6px;font-size:22px;color:var(--text);font-weight:800;">Descending...</div>
+      <div id="descent-door-sub" class="kz-tabular" style="margin-top:6px;font-size:12px;color:var(--muted);">Sealing chamber thresholds</div>
+    </div>
+  </div>
+
+  <div id="screen-title" class="overlay title-screen-monumental">
+    <canvas id="title-scene-canvas" class="kz-scene-canvas" aria-hidden="true"></canvas>
+    <button type="button" id="btn-title-toggle-ui" class="title-view-toggle" aria-pressed="false" title="Toggle menu visibility to view the Citadel artwork">Hide UI</button>
     <button type="button" id="btn-title-dev-tools" class="dev-tools-launcher" aria-label="Developer Tools">⚙ DEVELOPER TOOLS</button>
     <div class="modal title-modal">
-      <svg width="46" height="30" viewBox="0 0 42 28" aria-hidden="true" style="margin-bottom:6px;opacity:0.92">
-        <path d="M21 2 L38 14 L21 26 L4 14 Z" fill="none" stroke="#d4a938" stroke-width="1.5"/>
-        <circle cx="21" cy="14" r="4" fill="#38bdf8" fill-opacity="0.88"/>
+      <svg width="68" height="44" viewBox="0 0 86 54" aria-hidden="true" style="margin:0 auto 2px;display:block">
+        <line x1="2" y1="27" x2="22" y2="27" stroke="#8a6730" stroke-width="1"/>
+        <line x1="64" y1="27" x2="84" y2="27" stroke="#8a6730" stroke-width="1"/>
+        <circle cx="43" cy="27" r="21" fill="none" stroke="#5c4420" stroke-width="1" stroke-dasharray="3 3"/>
+        <path d="M43 4 L64 27 L43 50 L22 27 Z" fill="#0a0b10" stroke="#d4a938" stroke-width="1.5"/>
+        <path d="M43 11 L57 27 L43 43 L29 27 Z" fill="none" stroke="#8a6730" stroke-width="1"/>
+        <circle cx="43" cy="27" r="5" fill="#38bdf8" fill-opacity="0.9"/>
+        <circle cx="43" cy="27" r="2" fill="#f0f9ff"/>
+        <polygon points="43,1 45,6 41,6" fill="#f6e08e"/>
+        <polygon points="43,53 45,48 41,48" fill="#f6e08e"/>
       </svg>
+      <div class="kz-divider" style="margin:2px auto 6px;max-width:290px">I · ARCHIVE OF DACER · XXXI</div>
       <h1 class="logo">KIZUNA</h1>
-      <div class="subtitle">Citadel Ascension · Bullet-Hell Action RPG · 233 Relics</div>
+      <div class="subtitle">“Five Signs keep the deeper lock shut — find Sahra beyond the mirror.”</div>
 
-      <div class="title-menu-stack">
+      <div class="title-menu-stack" style="margin:12px auto 8px;gap:7px">
         <button type="button" class="btn-primary" id="btn-title-start-game" data-start="true">START GAME</button>
         <button type="button" class="btn-gold" id="resume-run-btn" style="display:none">CONTINUE</button>
         <button type="button" class="btn-gold" id="start-ngplus-btn" style="display:none">ENTER NG+</button>
@@ -681,29 +820,40 @@
       </div>
 
       <div id="title-slot-status" class="title-slot-meta">Select START GAME to choose or create a Save File.</div>
-      <div id="title-exit-note" class="title-slot-meta" style="color:#f6dc82;min-height:16px"></div>
+      <div id="title-exit-note" class="title-slot-meta" style="color:#f6dc82;min-height:14px"></div>
 
-      <div class="controls-strip">
-        <span><span class="kbd">WASD / Arrows</span> Move</span>
-        <span><span class="kbd">Mouse</span> Aim / Fire</span>
-        <span><span class="kbd">Space / RMB</span> Dash (i-frames)</span>
-        <span><span class="kbd">Auto</span> Signature Spell</span>
-        <span><span class="kbd">1 / 2</span> Lock Drop A/B</span>
+      <div class="controls-strip" style="margin-top:8px;padding-top:8px;font-size:10.5px;gap:6px 10px">
+        <span><span class="kbd">WASD</span> Move</span>
+        <span><span class="kbd">Mouse</span> Aim</span>
+        <span><span class="kbd">Space / RMB</span> Dash</span>
+        <span><span class="kbd">Auto</span> Signature</span>
+        <span><span class="kbd">1 / 2</span> Lock</span>
         <span><span class="kbd">Q</span> Potion</span>
-        <span><span class="kbd">F / G</span> Equip / Sell Drop</span>
+        <span><span class="kbd">F / G</span> Gear</span>
       </div>
     </div>
   </div>
 
   <div id="screen-saves" class="overlay">
-    <div class="modal" style="width:min(980px,95vw)">
+    <pre class="kz-gate-backdrop" aria-hidden="true">════════════════════════════════════════════════════════════════════════════════════════
+║      ╔═══╗                        .::  /\  ::.                        ╔═══╗          ║
+║      ║ ✦ ║                  .-===-'  / || \  '-===-.                  ║ ✦ ║          ║
+║      ╚═╦═╝              .-'   .::   /  ||  \   ::.   '-.              ╚═╦═╝          ║
+║   ───══╬══───        /    .::     /____/\____\     ::.    \        ───══╬══───       ║
+║   ░▒▓  ║  ▓▒░       |    :::     |  /  ||  \  |     :::    |       ░▒▓  ║  ▓▒░       ║
+║   ─────╬─────        \    '::          ||          ::'    /        ─────╬─────       ║
+║   ECHO · GATE · PETAL · QUILL · RIBBON       |       THREE CHRONICLE SEALS           ║
+════════════════════════════════════════════════════════════════════════════════════════</pre>
+    <div class="modal" style="width:min(1000px,95vw)">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
         <div>
-          <h2 class="d2-serif" style="margin:0;font-size:22px;color:var(--gold)">Select Save File</h2>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">Choose an existing chronicle to continue or create a new adventurer in an empty slot.</div>
+          <div class="kz-tabular" style="font-size:10px;letter-spacing:0.2em;color:var(--kz-parchment,#e7d9b4);opacity:0.75">DACER’S THRESHOLD LEDGER</div>
+          <h2 class="d2-serif" style="margin:2px 0 0;font-size:24px;color:var(--kz-gold-hi,#f6e08e);letter-spacing:0.08em">Select Save File</h2>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;font-family:Georgia,serif;font-style:italic">Choose a carved chronicle seal to continue, or forge a new adventurer in an empty vessel.</div>
         </div>
         <button type="button" class="btn-secondary" id="saves-back-btn">Back to Title</button>
       </div>
+      <div class="kz-divider">◇</div>
       <div id="save-slots-grid" class="save-slots-grid"></div>
     </div>
   </div>
@@ -730,7 +880,7 @@
             <button type="button" class="btn-secondary" id="cc-rot-right" style="padding:5px 10px;min-height:32px">Turn ▶</button>
           </div>
           <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
-            <button type="button" class="cc-choice-btn selected" data-cc-hero="sev" style="justify-content:center;padding:8px">Male (Sev)</button>
+            <button type="button" class="cc-choice-btn selected" data-cc-hero="sev" style="justify-content:center;padding:8px">Male (Happi)</button>
             <button type="button" class="cc-choice-btn" data-cc-hero="sevf" style="justify-content:center;padding:8px">Female (SevF)</button>
           </div>
           <div id="cc-hero-desc" style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.45">Male · Citadel Vanguard · Naked Start (Earn Gear in Run)</div>
@@ -738,9 +888,15 @@
         </div>
 
         <div class="cc-options-grid">
-          <div>
-            <label class="cc-field-label" for="cc-name-input">Adventurer Name</label>
-            <input type="text" id="cc-name-input" class="cc-name-input" maxlength="20" placeholder="Sev" autocomplete="off" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label class="cc-field-label" for="cc-name-input">Adventurer Name</label>
+              <input type="text" id="cc-name-input" class="cc-name-input" maxlength="20" placeholder="Happi" autocomplete="off" />
+            </div>
+            <div>
+              <label class="cc-field-label" for="cc-sister-name-input">Sister's Name <span style="color:var(--muted);font-weight:400">(Optional)</span></label>
+              <input type="text" id="cc-sister-name-input" class="cc-name-input" maxlength="24" placeholder="Sahra" autocomplete="off" aria-label="Sister's Name (defaults to Sahra)" />
+            </div>
           </div>
           <div>
             <span class="cc-field-label">Quick Presets (Sex-Tailored)</span>
@@ -861,8 +1017,10 @@
           <button class="btn-gold" id="pause-invaders-btn" style="display:none">Play Space Invaders Tribute</button>
           <button class="btn-secondary" id="pause-restart-btn">Restart Run (Wave 1)</button>
           <button class="btn-secondary dev-only-tab" id="pause-dev-tools-btn">Developer Tools</button>
+          <button class="btn-secondary" id="pause-bug-report-btn">Copy Bug Report</button>
           <button class="btn-secondary" id="pause-title-btn">Save &amp; Return to Title</button>
         </div>
+        <div id="pause-bug-report-status" style="font-size:11.5px;color:var(--gold);margin-top:8px;min-height:16px"></div>
       </div>
 
       <div class="tab-pane" id="tab-pause-settings">
@@ -970,7 +1128,7 @@
           </label>
         </div>
         <div class="btn-row" style="justify-content:flex-start;margin-bottom:12px">
-          <button type="button" class="btn-gold review-tier-btn" data-review-tier="ROT1">Rotation 1 (L5 · A01–A05)</button>
+          <button type="button" class="btn-gold review-tier-btn" data-review-tier="ROT1">Rotation 1 (L5 · A01–A06)</button>
           <button type="button" class="btn-secondary review-tier-btn" data-review-tier="ROT2">Rotation 2 (L20 · A01–A06)</button>
           <button type="button" class="btn-secondary review-tier-btn" data-review-tier="NGPLUS">NG+1 (L5 · A01–A07)</button>
           <button type="button" class="btn-secondary" id="btn-review-roll-100">Verify 100 Live AI Rolls</button>
@@ -987,7 +1145,7 @@
       <h2 id="end-title" style="margin:0;font-size:38px;font-weight:900;letter-spacing:0.1em">YOU DIED</h2>
       <p id="end-sub" class="subtitle"></p>
       <div id="end-secret-ending" class="kz-panel-bevel" style="display:none;margin-bottom:12px;padding:12px 14px;border:1px solid var(--gold);background:#1b1509;border-radius:6px;font-family:Georgia,serif;font-style:italic;color:#f6dc82">
-        <canvas id="end-jamina-canvas" width="80" height="80" aria-label="Sister Jamina" style="display:block;margin:0 auto 8px;image-rendering:pixelated"></canvas>
+        <canvas id="end-jamina-canvas" width="80" height="80" aria-label="Sister Sahra" style="display:block;margin:0 auto 8px;image-rendering:pixelated"></canvas>
         <div id="end-secret-line"></div>
       </div>
       <div id="end-stats" class="kz-panel-bevel" style="background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:16px;text-align:left;font-size:13px;line-height:1.7"></div>
@@ -1105,7 +1263,7 @@
   <script type="module">
     import {
       ENGINE_CONSTANTS, LOCKED_SACRED_VICTORY_LINE, D2_IAS_BREAKPOINTS_PCT,
-      createSeededRng, triggerBufferedAction, getArenaDimensionsForWave,
+      createSeededRng, triggerBufferedAction, getArenaDimensionsForWave, getBiomeForWave,
     } from '/src/game/contracts.mjs';
     import {
       createEngineClock, createSeededRngStreams, createFrameProfiler,
@@ -1121,6 +1279,7 @@
     import {
       createCombatState, resetCombatInputs, stepCombatFrame,
       toggleDropSkillLock, getEffectiveDropSkillState, startSpaceInvadersMode,
+      spawnDropSkillPickup, equipDropSkill, executeDropSkillRelease,
     } from '/src/game/combat_engine.mjs';
     import {
       BOSS_CATALOG_28, CITADEL_31_WAVES, REGULAR_24_BOSS_IDS, BOSS_PROGRESSION_INVARIANTS,
@@ -1170,18 +1329,27 @@
       subscribeCloudAuth, signInCloudWithGoogle, signOutCloud,
       uploadCloudBackup, downloadCloudBackup,
     } from '/src/game/cloud_save.mjs';
-    import { getDacerLoreForWave, formatLoreTooltipHtml } from '/src/game/dacerd_story.mjs';
+    import { getDacerLoreForWave, formatLoreTooltipHtml, getMilestoneBossDialogue } from '/src/game/dacerd_story.mjs';
     import {
-      OPENING_3_BEATS, createPresentationState, getActiveOpeningBeat, stepOpeningBeat, skipCitadelOpening,
+      OPENING_4_BEATS, createPresentationState, getActiveOpeningBeat, stepOpeningBeat, skipCitadelOpening,
       startFrostEntranceCue, startFrostShatterCue, skipBossCue, stepBossCueFrame,
       resetTutorialForRun, stepActionTutorial,
     } from '/src/game/cinematics_tutorial.mjs';
-    import { renderArenaFrame } from '/src/game/arena_renderer.mjs';
+    import {
+      getHeroDisplayName, getHeroRoleLabel,
+      DEFAULT_SISTER_NAME, normalizeSisterName, resolveDialogueVariables,
+    } from '/src/game/canonical_names.mjs';
+    import { renderCitadelSceneCanvas } from '/src/game/title_citadel_scene.mjs';
+    import { renderArenaFrame, prewarmRendererStamps } from '/src/game/arena_renderer.mjs';
     import { createTissueTelemetry } from '/src/game/tissue_telemetry.mjs';
+    import { createEngineProfilerInsights, drawProfilerHudOverlay } from '/src/game/engine_profiler_insights.mjs';
+    import { BOSS_ENHANCEMENT_SCHEMA_VERSION } from '/src/game/boss_enhancement_layer.mjs';
+    import { buildArenaLayoutForWave } from '/src/game/terrain_arena_system.mjs';
+    import { renderDropRelicPortrait } from '/src/game/drop_artifact_engine.mjs';
 
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
-    const streamer = new KpackStreamer('/models/pack', 128);
+    const streamer = new KpackStreamer('/models/pack', 128, 3, 96 * 1024 * 1024);
     const audio = new KizunaAudioEngine();
     const tissue = createTissueTelemetry();
     tissue.record('session_start', { href: typeof window !== 'undefined' ? window.location.pathname : '/KIZUNA.html' });
@@ -1255,7 +1423,7 @@
     let rngStreams = createSeededRngStreams(20260401);
     let runRng = rngStreams.drops.next;
     const engineClock = createEngineClock(ENGINE_CONSTANTS.SIM_DT_SEC, 4);
-    const frameProfiler = createFrameProfiler(120);
+    const frameProfiler = createEngineProfilerInsights({ windowSize: 120, traceCapacity: 64, enabled: false });
     let replayRecorder = createReplayRecorder(20260401, { generatorVersion: GENERATOR_VERSION });
     const shapeVerifier = createMonomorphicShapeVerifier();
     let hotReloadSnapshot = null;
@@ -1318,19 +1486,102 @@
       }, 2200);
     }
 
-    // Frame-time ring buffer (p50/p95/p99 ms)
+    // Frame-time ring buffer (never discards spike frames) + per-wave worst-frame tracker
     const frameTimesMs = [];
+    const worstFrameByWave = Object.create(null);
+    const worstTransitionFrameByWave = Object.create(null);
+    let _activeProfileWave = 1;
+    let _activeProfileWaveFrames = 0;
+    let _worstFrameOverallMs = 0;
+    let _dynamicEffectCullLevel = 0;
+    let _cullOverBudgetStreak = 0;
+    let _cullRecoveryStreak = 0;
+    let _descentBeatActive = false;
+
+    function beginWaveTransitionProfiling(waveNum) {
+      const w = Math.max(1, Number(waveNum) || 1);
+      _activeProfileWave = w;
+      _activeProfileWaveFrames = 0;
+      if (worstFrameByWave[w] == null) worstFrameByWave[w] = 0;
+      if (worstTransitionFrameByWave[w] == null) worstTransitionFrameByWave[w] = 0;
+    }
+
+    let _lastStageTimings = { sim: 0, render: 0, fx: 0, ui: 0 };
+    const _frameSpikesOver45 = [];
+
     function recordFrameTime(ms) {
-      if (ms > 0 && ms < 250) {
-        frameTimesMs.push(ms);
-        if (frameTimesMs.length > 180) frameTimesMs.shift();
+      if (!(ms > 0) || !Number.isFinite(ms)) return;
+      frameTimesMs.push(ms);
+      if (frameTimesMs.length > 240) frameTimesMs.shift();
+      if (ms > _worstFrameOverallMs) _worstFrameOverallMs = Number(ms.toFixed(2));
+      if (gameState === 'playing') {
+        const w = _activeProfileWave || 1;
+        const rounded = Number(ms.toFixed(2));
+        if (rounded > (worstFrameByWave[w] || 0)) worstFrameByWave[w] = rounded;
+        if (_activeProfileWaveFrames < 180 && rounded > (worstTransitionFrameByWave[w] || 0)) {
+          worstTransitionFrameByWave[w] = rounded;
+        }
+        if (rounded >= 45 && _frameSpikesOver45.length < 32) {
+          _frameSpikesOver45.push({
+            wave: w,
+            frameInWave: _activeProfileWaveFrames,
+            ms: rounded,
+            prevStages: { ..._lastStageTimings },
+            pendingJobs: streamer?.rasterQueue?.size || 0,
+            hydrating: streamer?._hydrateQueue?.length || 0,
+            evictions: streamer?.telemetry?.evictions || 0,
+          });
+        }
+        _activeProfileWaveFrames++;
+        if (ms > 22) {
+          _cullOverBudgetStreak++;
+          _cullRecoveryStreak = 0;
+          _dynamicEffectCullLevel = 2;
+        } else if (ms > 14.5) {
+          _cullOverBudgetStreak++;
+          _cullRecoveryStreak = 0;
+          if (_dynamicEffectCullLevel < 1) _dynamicEffectCullLevel = 1;
+        } else {
+          _cullOverBudgetStreak = 0;
+          _cullRecoveryStreak++;
+          if (_cullRecoveryStreak >= 45 && _dynamicEffectCullLevel > 0) {
+            _dynamicEffectCullLevel--;
+            _cullRecoveryStreak = 0;
+          }
+        }
       }
     }
+
     function getFramePerfMetrics() {
-      if (frameTimesMs.length === 0) return { samples: 0, p50Ms: 0, p95Ms: 0, p99Ms: 0 };
+      if (frameTimesMs.length === 0) {
+        return { samples: 0, p50Ms: 0, p95Ms: 0, p99Ms: 0, worstMs: 0, effectCullLevel: _dynamicEffectCullLevel, spikesOver45: _frameSpikesOver45.slice(), worstFrameByWave: {}, worstTransitionFrameByWave: {} };
+      }
       const sorted = frameTimesMs.slice().sort((a, b) => a - b);
       const pct = (q) => Number(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))].toFixed(2));
-      return { samples: sorted.length, p50Ms: pct(0.5), p95Ms: pct(0.95), p99Ms: pct(0.99) };
+      return {
+        samples: sorted.length,
+        p50Ms: pct(0.5),
+        p95Ms: pct(0.95),
+        p99Ms: pct(0.99),
+        worstMs: _worstFrameOverallMs,
+        effectCullLevel: _dynamicEffectCullLevel,
+        spikesOver45: _frameSpikesOver45.slice(),
+        worstFrameByWave: { ...worstFrameByWave },
+        worstTransitionFrameByWave: { ...worstTransitionFrameByWave },
+      };
+    }
+
+    let _shopPrewarmPromise = null;
+    let _shopPrewarmWaveKey = null;
+
+    function prewarmIncomingWaveInShop(nextWave, dir = null) {
+      const targetWave = Math.max(1, Math.min(31, Number(nextWave) || 1));
+      const ngLvl = Math.max(0, Number(dir?.ngPlusLevel ?? dir?.ngPlus ?? 0));
+      const key = `${targetWave}:${ngLvl}:${combat?.player?.heroBase || selectedHero}:${combat?.player?.heroForm || 'base'}`;
+      if (_shopPrewarmPromise && _shopPrewarmWaveKey === key) return _shopPrewarmPromise;
+      _shopPrewarmWaveKey = key;
+      _shopPrewarmPromise = warmupCoreAndWavePacks(targetWave, dir, { shopSafeRoom: true }).catch(() => null);
+      return _shopPrewarmPromise;
     }
 
     function setScreenState(nextState) {
@@ -1338,67 +1589,121 @@
       gameState = nextState;
       document.body.dataset.state = nextState;
       needsStaticRender = true;
+      streamer?.setBackgroundPersistenceAllowed?.(nextState !== 'playing' && nextState !== 'descent');
       if (nextState !== 'playing' && combat) resetCombatInputs(combat);
-      if (nextState === 'title') syncTitleUI();
-      if (nextState === 'saves') renderSaveSlotsScreen();
-      if (nextState === 'char-create') renderCharCreateScreen();
+      if (nextState === 'title') {
+        syncTitleUI();
+        prewarmIncomingWaveInShop(1, director);
+      }
+      if (nextState === 'saves') {
+        renderSaveSlotsScreen();
+        prewarmIncomingWaveInShop(1, director);
+      }
+      if (nextState === 'char-create') {
+        renderCharCreateScreen();
+        prewarmIncomingWaveInShop(1, director);
+      }
+      if (nextState === 'opening') {
+        prewarmIncomingWaveInShop(1, director);
+      }
       if (nextState === 'stash') renderStashVault();
-      if (nextState === 'shop') renderShopUI();
+      if (nextState === 'shop') {
+        renderShopUI();
+        if (director && director.pendingNextMainLevel != null) {
+          prewarmIncomingWaveInShop(director.pendingNextMainLevel, director);
+        }
+      }
       if (nextState === 'paused') renderCodexAndManual();
     }
 
-    async function warmupCoreAndWavePacks(waveNum, dir = null) {
+    async function warmupCoreAndWavePacks(waveNum, dir = null, opts = {}) {
       await streamer.loadManifest();
       const useMain = Boolean(dir?.schedule?.levels);
       const mainLvl = useMain
         ? Math.max(1, Math.min(31, Number(waveNum) || dir?.mainLevelIndex || 1))
         : (((Math.max(1, Number(waveNum) || 1) - 1) % 31) + 1);
       const ngLvl = Math.max(0, Number(dir?.ngPlusLevel ?? dir?.ngPlus ?? (waveNum > 31 ? Math.floor((waveNum - 1) / 31) : 0)));
-      const req = useMain ? getRequiredPacksForMainLevel(dir, waveNum) : getRequiredPacksForWave(waveNum);
-      const activeIds = useMain
-        ? (getMainLevelEncounterDef(dir, waveNum).bosses || [])
-        : (getWaveDefinition(waveNum).bosses || []);
+      const encDef = useMain ? getMainLevelEncounterDef(dir, mainLvl) : getWaveDefinition(waveNum);
+      const activeIds = encDef?.bosses || [];
+      const req = new Set(['core_heroes', 'core_mobs', 'core_items', 'core_insects', 'core_secrets']);
 
       const packAllowedMap = new Map();
-      const registerBossPackAllowed = (bossId, targetMainLvl) => {
-        const packKey = BOSS_CATALOG_28[bossId]?.pack;
-        if (!packKey) return;
-        const avail = getAvailableBossAttacks(bossId, targetMainLvl, ngLvl, {
+      const waveMobIds = new Set();
+      activeIds.forEach((bossId) => {
+        const meta = BOSS_CATALOG_28[bossId];
+        if (!meta?.pack) return;
+        req.add(meta.pack);
+        if (meta.adds) waveMobIds.add(meta.adds);
+        const avail = getAvailableBossAttacks(bossId, mainLvl, ngLvl, {
           isSecretEncounter: Boolean(dir?.isSecretEncounter),
           activeSecretId: dir?.activeSecretId || null,
         });
-        const prev = packAllowedMap.get(packKey);
-        if (!prev) packAllowedMap.set(packKey, new Set(avail.unlockedIds));
+        const prev = packAllowedMap.get(meta.pack);
+        if (!prev) packAllowedMap.set(meta.pack, new Set(avail.unlockedIds));
         else avail.unlockedIds.forEach((id) => prev.add(id));
-      };
-
-      activeIds.forEach((id) => registerBossPackAllowed(id, mainLvl));
-      if (useMain && mainLvl < 31) {
-        (getMainLevelEncounterDef(dir, mainLvl + 1).bosses || []).forEach((id) => registerBossPackAllowed(id, mainLvl + 1));
-      } else if (!useMain) {
-        const nextMainLvl = ((mainLvl) % 31) + 1;
-        (getWaveDefinition(waveNum + 1).bosses || []).forEach((id) => registerBossPackAllowed(id, nextMainLvl));
-      }
+      });
+      if (encDef?.adds) encDef.adds.forEach((m) => waveMobIds.add(m));
+      if (encDef?.mobs) encDef.mobs.forEach((m) => waveMobIds.add(m));
+      if (waveMobIds.size === 0) waveMobIds.add('mob_shambler');
 
       const activeBossPacks = activeIds.map((id) => BOSS_CATALOG_28[id]?.pack).filter(Boolean);
-      const loadPackDeckAware = (packKey) => {
+      const loadPackSelective = (packKey) => {
         const allowedSet = packAllowedMap.get(packKey);
-        const opts = allowedSet ? { allowedAttackIds: Array.from(allowedSet) } : {};
-        return streamer.loadPack(packKey, opts).catch(() => null);
+        const packOpts = allowedSet ? { allowedAttackIds: Array.from(allowedSet) } : { skipAutoPrewarm: true };
+        return streamer.loadPack(packKey, packOpts).catch(() => null);
       };
 
-      await Promise.all([
-        streamer.loadPack('core_heroes'),
-        streamer.loadPack('core_mobs'),
-        streamer.loadPack('core_items'),
-        streamer.loadPack('core_insects'),
-        streamer.loadPack('core_secrets').catch(() => null),
-        ...activeBossPacks.map((k) => loadPackDeckAware(k)),
+      const [heroPack, mobPack, itemPack] = await Promise.all([
+        streamer.loadPack('core_heroes', { skipAutoPrewarm: true }),
+        streamer.loadPack('core_mobs', { skipAutoPrewarm: true }),
+        streamer.loadPack('core_items', { skipAutoPrewarm: true }),
+        streamer.loadPack('core_insects', { skipAutoPrewarm: true }),
+        streamer.loadPack('core_secrets', { skipAutoPrewarm: true }).catch(() => null),
+        ...activeBossPacks.map((k) => loadPackSelective(k)),
       ]);
-      streamer.evictExcept(req);
+      if (!opts?.shopSafeRoom) {
+        streamer.evictExcept(Array.from(req));
+      }
 
-      for (const k of req) {
-        if (!activeBossPacks.includes(k)) loadPackDeckAware(k);
+      // Bake ONLY what this wave actually uses
+      const heroBase = combat?.player?.heroBase || selectedHero || 'sev';
+      const heroForm = combat?.player?.heroForm || 'base';
+      streamer.prewarmHeroPackForLoadout(heroPack, heroBase, heroForm, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+      streamer.prewarmMobsForWave(mobPack, Array.from(waveMobIds), ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H);
+
+      const usedWeaponKeys = [];
+      const wType = combat?.player?.stats?.weaponType;
+      if (wType) usedWeaponKeys.push(String(wType).toLowerCase());
+      const usedSpellKeys = (loadoutInfo?.activeSpells || []).map((s) => s.effectKey).filter(Boolean);
+      streamer.prewarmCoreItemsPack(itemPack, { weaponKeys: usedWeaponKeys, spellKeys: usedSpellKeys });
+
+      // WC3 Dummy First-Cast Preload + Static Floor & Stamp Cache Warmup (off combat frame)
+      const waveDims = getArenaDimensionsForWave(mainLvl);
+      const waveBiome = getBiomeForWave(mainLvl);
+      prewarmRendererStamps(
+        ctx,
+        streamer,
+        { width: waveDims.width, height: waveDims.height, marginX: 56, marginY: 64 },
+        waveBiome,
+        dir?.mapTier || ''
+      );
+      if (activeIds.includes('frost')) {
+        streamer.getRadialStamp(
+          'blizzard:176', 352, 352, 176, 176, 14, 176, 176, 176,
+          [[0, 'rgba(186, 230, 253, 0.28)'], [1, 'rgba(56, 189, 248, 0.04)']],
+          { cx: 176, cy: 176, r: 176 }
+        );
+      }
+      if (!window.__KIZUNA_DUMMY_JIT_WARMED__) {
+        window.__KIZUNA_DUMMY_JIT_WARMED__ = true;
+        try {
+          const dummyCombat = createCombatState({ heroBase: 'sev', rng: createSeededRng(1) });
+          const dummyDir = createDirectorState();
+          spawnWaveEncounter(dummyCombat, dummyDir, 1);
+          dummyCombat.input.fire = true;
+          stepCombatFrame(dummyCombat, (st) => stepBossDirector(st, dummyDir), []);
+          renderArenaFrame(ctx, dummyCombat, dummyDir, streamer, { colorblindMode: 'off', shakeScale: 0, effectCullLevel: 0 });
+        } catch {}
       }
     }
 
@@ -1446,18 +1751,60 @@
 
     let openingMode = 'arena';
     let preCreateOpeningBeatIdx = 0;
+    let sceneVistaTick = 0;
+    let activeOpeningBeatVariant = 'beat_1_sahra_missing';
+
+    function renderScreenCitadelBackdrop(canvasId, variant) {
+      const cvs = document.getElementById(canvasId);
+      if (!cvs) return;
+      const w = Math.max(320, Math.round(cvs.clientWidth || window.innerWidth || 1280));
+      const h = Math.max(240, Math.round(cvs.clientHeight || window.innerHeight || 720));
+      if (cvs.width !== w || cvs.height !== h) {
+        cvs.width = w;
+        cvs.height = h;
+      }
+      const sctx = cvs.getContext('2d');
+      if (sctx) {
+        renderCitadelSceneCanvas(sctx, w, h, {
+          variant,
+          tick: sceneVistaTick,
+          reducedMotion: Boolean(prefersReducedMotion),
+        });
+      }
+    }
 
     function renderPreCreateOpeningBeat(idx) {
-      const clamped = Math.max(0, Math.min(OPENING_3_BEATS.length - 1, idx));
+      const clamped = Math.max(0, Math.min(OPENING_4_BEATS.length - 1, idx));
       preCreateOpeningBeatIdx = clamped;
-      const beat = OPENING_3_BEATS[clamped];
-      const progress = (clamped + 1) / OPENING_3_BEATS.length;
+      const beat = OPENING_4_BEATS[clamped];
+      const progress = (clamped + 1) / OPENING_4_BEATS.length;
       syncOpeningOverlayUI({ ...beat, progress });
       const nextBtn = document.getElementById('btn-next-opening');
       if (nextBtn) {
-        nextBtn.textContent = clamped < OPENING_3_BEATS.length - 1 ? 'Next Beat →' : 'Forge Your Adventurer →';
+        nextBtn.textContent = clamped < OPENING_4_BEATS.length - 1 ? 'Next Beat →' : 'Forge Your Adventurer →';
       }
       tissue.record('opening_beat', { beatId: beat.id, index: clamped });
+    }
+
+    function getActiveSisterName() {
+      if (_activeLanClient?.connected && _activeLanClient.sisterName) {
+        return normalizeSisterName(_activeLanClient.sisterName);
+      }
+      if (gameState === 'char-create' || openingMode === 'char-create') {
+        return normalizeSisterName(ccDraft?.sisterName || saveData?.sisterName || DEFAULT_SISTER_NAME);
+      }
+      return normalizeSisterName(saveData?.sisterName || saveData?.character?.sisterName || DEFAULT_SISTER_NAME);
+    }
+
+    function getActiveHeroName() {
+      return combat?.player?.characterName || saveData?.character?.name || getHeroDisplayName(combat?.player?.heroBase || selectedHero);
+    }
+
+    function formatNarrativeText(text) {
+      return resolveDialogueVariables(text, {
+        sisterName: getActiveSisterName(),
+        heroName: getActiveHeroName(),
+      });
     }
 
     function openCharacterCreationForSlot(slotId, allowOverwrite = false, skipOpeningFirst = false) {
@@ -1465,7 +1812,8 @@
       pendingCreateOverwrite = Boolean(allowOverwrite);
       ccDirIndex = 0;
       ccDraft = sanitizeCharacterProfile({
-        name: 'Sev',
+        name: 'Happi',
+        sisterName: DEFAULT_SISTER_NAME,
         heroBase: 'sev',
         appearance: { ...DEFAULT_PLAYER_APPEARANCE },
       }, 'sev');
@@ -1491,15 +1839,16 @@
         card.dataset.saveSlot = slot.slotId;
 
         if (slot.occupied) {
-          const heroLabel = slot.heroBase === 'sevf' ? 'SevF · Astral Duelist' : 'Sev · Citadel Vanguard';
+          const heroLabel = getHeroRoleLabel(slot.heroBase);
           const updatedTxt = slot.updatedAtMs ? new Date(slot.updatedAtMs).toLocaleDateString() : 'Active Chronicle';
+          const slotSister = normalizeSisterName(slot.sisterName || DEFAULT_SISTER_NAME);
           card.innerHTML = `
             <div class="save-slot-head">
               <canvas class="save-slot-portrait" data-slot-canvas="${slot.slotId}" width="72" height="82"></canvas>
               <div style="min-width:0;flex:1">
                 <div style="font-size:10.5px;font-weight:800;letter-spacing:0.08em;color:var(--gold)">SAVE FILE ${slotNum}${slot.isActive ? ' · ACTIVE' : ''}</div>
                 <div class="d2-serif" style="font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(slot.characterName)}</div>
-                <div style="font-size:11.5px;color:var(--muted)">${escHtml(heroLabel)}</div>
+                <div style="font-size:11.5px;color:var(--muted)">${escHtml(heroLabel)} · Seeking ${escHtml(slotSister)}</div>
               </div>
             </div>
             <div class="save-slot-stats">
@@ -1635,12 +1984,14 @@
       if (!box) return;
       const heroBase = ccDraft.heroBase === 'sevf' ? 'sevf' : 'sev';
       const app = ccDraft.appearance || (heroBase === 'sevf' ? DEFAULT_FEMALE_APPEARANCE : DEFAULT_PLAYER_APPEARANCE);
-      const nameTxt = (ccDraft.name || '').trim() || (heroBase === 'sevf' ? 'SevF' : 'Sev');
-      const genderTxt = heroBase === 'sevf' ? 'Female (SevF)' : 'Male (Sev)';
+      const nameTxt = (ccDraft.name || '').trim() || getHeroDisplayName(heroBase);
+      const sisterTxt = normalizeSisterName(ccDraft.sisterName);
+      const genderTxt = heroBase === 'sevf' ? 'Female (SevF)' : 'Male (Happi)';
       const detailLabel = heroBase === 'sevf' ? 'Adorn' : 'Facial Hair';
       box.innerHTML = `
         <div style="color:var(--gold);font-weight:800;margin-bottom:3px">CHARACTER SUMMARY</div>
         <div><b>Name:</b> ${escHtml(nameTxt)} · <b>Form:</b> ${escHtml(genderTxt)}</div>
+        <div><b>Sister:</b> ${escHtml(sisterTxt)} <span style="color:#94a3b8">(Saved in chronicle)</span></div>
         <div><b>Hair:</b> ${escHtml(labelForOption('hairStyle', app.hairStyle || app.hair, heroBase))} (${escHtml(labelForOption('hairColor', app.hairColor, heroBase))})</div>
         <div><b>${detailLabel}:</b> ${escHtml(labelForOption('facialHairOrAccessory', app.facialHairOrAccessory, heroBase))}</div>
         <div><b>Face:</b> ${escHtml(labelForOption('faceShape', app.faceShape, heroBase))} · <b>Eyes:</b> ${escHtml(labelForOption('eyes', app.eyes, heroBase))}</div>
@@ -1659,6 +2010,9 @@
       }
       const nameInput = document.getElementById('cc-name-input');
       if (nameInput && nameInput.value !== ccDraft.name) nameInput.value = ccDraft.name;
+      const sisterInput = document.getElementById('cc-sister-name-input');
+      const sisterVal = typeof ccDraft.sisterName === 'string' ? ccDraft.sisterName : DEFAULT_SISTER_NAME;
+      if (sisterInput && sisterInput.value !== sisterVal) sisterInput.value = sisterVal;
 
       document.querySelectorAll('[data-cc-hero]').forEach((btn) => {
         btn.classList.toggle('selected', btn.dataset.ccHero === heroBase);
@@ -1736,13 +2090,16 @@
 
     function persistCurrentRun() {
       if (!combat || !director || !economy) return;
+      const activeSisterName = normalizeSisterName(saveData.sisterName || saveData.character?.sisterName || DEFAULT_SISTER_NAME);
       const profile = sanitizeCharacterProfile({
         name: combat.player.characterName || saveData.character?.name,
+        sisterName: activeSisterName,
         heroBase: combat.player.heroBase || saveData.character?.heroBase || selectedHero,
         appearance: combat.player.appearance || saveData.character?.appearance,
         created: true,
       }, combat.player.heroBase || selectedHero);
       saveData.character = profile;
+      saveData.sisterName = activeSisterName;
       saveData.activeRun = {
         wave: director.mainLevelIndex || director.wave,
         mainLevelIndex: director.mainLevelIndex || 1,
@@ -1753,6 +2110,7 @@
         runSeed: director.runSeed || 20260401,
         generatorVersion: GENERATOR_VERSION,
         heroBase: profile.heroBase,
+        sisterName: activeSisterName,
         character: profile,
         gold: economy.gold,
         equipped: economy.equipped,
@@ -1784,8 +2142,10 @@
       const lore = getDacerLoreForWave(director?.wave || 1);
       const strip = document.getElementById('hud-dacer-lore');
       if (strip && lore) {
-        const advName = combat?.player?.characterName || saveData.character?.name || 'Sev';
-        strip.innerHTML = `<b style="color:#c9a227">${escHtml(lore.speaker)} · ${escHtml(lore.title)} (to ${escHtml(advName)}):</b> ${escHtml(lore.line)}`;
+        const advName = getActiveHeroName();
+        const titleTxt = formatNarrativeText(lore.title);
+        const lineTxt = formatNarrativeText(lore.line);
+        strip.innerHTML = `<b style="color:#c9a227">${escHtml(lore.speaker)} · ${escHtml(titleTxt)} (to ${escHtml(advName)}):</b> ${escHtml(lineTxt)}`;
       }
     }
 
@@ -1810,12 +2170,14 @@
 
     function syncOpeningOverlayUI(beat) {
       if (!beat) return;
-      document.getElementById('opening-beat-label').textContent = beat.title;
+      activeOpeningBeatVariant = beat.id || 'beat_1_sahra_missing';
+      document.getElementById('opening-beat-label').textContent = formatNarrativeText(beat.title);
       document.getElementById('opening-beat-label').style.color = beat.accentHex;
-      document.getElementById('opening-speaker').textContent = beat.speaker;
-      document.getElementById('opening-line').textContent = `“${beat.line}”`;
+      document.getElementById('opening-speaker').textContent = formatNarrativeText(beat.speaker);
+      document.getElementById('opening-line').textContent = `“${formatNarrativeText(beat.line)}”`;
       document.getElementById('opening-progress-fill').style.width = `${Math.round(beat.progress * 100)}%`;
       document.getElementById('opening-progress-fill').style.background = beat.accentHex;
+      renderScreenCitadelBackdrop('opening-scene-canvas', activeOpeningBeatVariant);
     }
 
     function finishOpeningAndEnterArena(skipped = false) {
@@ -1954,7 +2316,14 @@
       loadoutInfo = applyLoadoutAndTrackForm();
       combat.player.hp = combat.player.maxHp;
 
-      await warmupCoreAndWavePacks(mainLvl, director);
+      beginWaveTransitionProfiling(mainLvl);
+      const waveWarmupPromise = warmupCoreAndWavePacks(mainLvl, director);
+      const showOpening = mainLvl === 1 && explicitNg === 0 && !resumeSaved && !opts.skipOpening && !saveData.settings.skipTutorial && !autoQuery;
+      if (!showOpening && typeof requestAnimationFrame === 'function') {
+        await runDescentDoorBeat(mainLvl, waveWarmupPromise);
+      } else {
+        await waveWarmupPromise;
+      }
       const dims = getArenaDimensionsForWave(mainLvl);
       combat.arenaW = dims.width;
       combat.arenaH = dims.height;
@@ -1962,7 +2331,6 @@
       waveStartTick = combat.tick;
       waveClearPendingFrames = 0;
 
-      const showOpening = mainLvl === 1 && explicitNg === 0 && !resumeSaved && !opts.skipOpening && !saveData.settings.skipTutorial && !autoQuery;
       presentation = createPresentationState({
         skipOpening: !showOpening,
         skipTutorial: Boolean(saveData.settings.skipTutorial),
@@ -2198,9 +2566,11 @@
 
       const secBox = document.getElementById('end-secret-ending');
       const secLineEl = document.getElementById('end-secret-line');
+      const jaminaCanvas = document.getElementById('end-jamina-canvas');
       if (isVictory && combat?.secrets?.jaminaFound) {
         secBox.style.display = 'block';
-        if (secLineEl) secLineEl.textContent = `“${LOCKED_SACRED_VICTORY_LINE}”`;
+        if (secLineEl) secLineEl.textContent = `“${formatNarrativeText(LOCKED_SACRED_VICTORY_LINE)}”`;
+        if (jaminaCanvas) jaminaCanvas.setAttribute('aria-label', `Sister ${getActiveSisterName()}`);
         renderSisterJaminaEndingSprite();
       } else {
         secBox.style.display = 'none';
@@ -2251,7 +2621,7 @@
     function syncHud() {
       if (!combat || !director) return;
       const p = combat.player;
-      const heroTitle = (p.characterName || (p.heroBase === 'sevf' ? 'SEVF' : 'SEV')).toUpperCase();
+      const heroTitle = (p.characterName || getHeroDisplayName(p.heroBase)).toUpperCase();
       setTextCached('hud-hero-label', `${heroTitle} · ${(p.heroForm || 'base').toUpperCase()} FORM`);
       setTextCached('hud-hp-text', `${p.hp} / ${p.maxHp}`);
       setStyleCached('w:hp', document.getElementById('hud-hp-bar'), 'width', `${Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100))}%`);
@@ -2377,12 +2747,19 @@
       const eff = getEffectiveDropSkillState(combat);
       const chipA = document.getElementById('chip-drop-a');
       const chipB = document.getElementById('chip-drop-b');
+      const txtA = document.getElementById('hud-drop-a-text') || chipA;
+      const txtB = document.getElementById('hud-drop-b-text') || chipB;
       const dropAHtml = `DROP A [1] ${p.dropSkillLockA ? '🔒' : ''}<span>${p.dropSkillSlotA || 'ORB'} · ${eff.reachPx}px</span>`;
       if (hudDomCache['h:dropA'] !== dropAHtml) {
         hudDomCache['h:dropA'] = dropAHtml;
         chipA.classList.toggle('ready', Boolean(p.dropSkillSlotA));
         chipA.classList.toggle('locked', p.dropSkillLockA);
-        chipA.innerHTML = dropAHtml;
+        txtA.innerHTML = dropAHtml;
+      }
+      const keySlotA = p.dropSkillSlotA || '';
+      if (hudDomCache['c:relicA'] !== keySlotA) {
+        hudDomCache['c:relicA'] = keySlotA;
+        renderDropRelicPortrait(document.getElementById('hud-relic-canvas-a'), p.dropSkillSlotA, null, combat.tick);
       }
 
       const comboLabel = (eff.fullSpec?.name || eff.combo?.name || '').slice(0, 18);
@@ -2391,7 +2768,37 @@
         hudDomCache['h:dropB'] = dropBHtml;
         chipB.classList.toggle('ready', Boolean(p.dropSkillSlotB));
         chipB.classList.toggle('locked', p.dropSkillLockB);
-        chipB.innerHTML = dropBHtml;
+        txtB.innerHTML = dropBHtml;
+      }
+      const keySlotB = p.dropSkillSlotB || '';
+      if (hudDomCache['c:relicB'] !== keySlotB) {
+        hudDomCache['c:relicB'] = keySlotB;
+        renderDropRelicPortrait(document.getElementById('hud-relic-canvas-b'), p.dropSkillSlotB, null, combat.tick);
+      }
+
+      const fusionBox = document.getElementById('chip-fusion-preview');
+      if (fusionBox) {
+        const showFusion = Boolean(eff.hasAny && eff.fullSpec);
+        setStyleCached('d:fusionBox', fusionBox, 'display', showFusion ? 'flex' : 'none');
+        if (showFusion) {
+          const fKey = `${eff.fullSpec.comboKey || eff.fullSpec.key}:${eff.isCombo ? '1' : '0'}`;
+          if (hudDomCache['h:fusionKey'] !== fKey) {
+            hudDomCache['h:fusionKey'] = fKey;
+            renderDropRelicPortrait(
+              document.getElementById('hud-relic-canvas-fusion'),
+              eff.fullSpec.idA,
+              eff.isCombo ? eff.fullSpec.idB : null,
+              combat.tick
+            );
+            setTextCached('hud-fusion-kicker', eff.isCombo ? `FUSION · ${eff.fullSpec.idA}+${eff.fullSpec.idB}` : `ACTIVE · ${eff.fullSpec.idA}`);
+            setTextCached('hud-fusion-name', eff.fullSpec.name || 'Relic Skill');
+            const interacts = Array.isArray(eff.fullSpec.citadelUtility?.interactsWith)
+              ? eff.fullSpec.citadelUtility.interactsWith.map((s) => s.replace(/_/g, ' ')).slice(0, 2).join(' · ')
+              : (eff.fullSpec.citadelUtility?.label || eff.fullSpec.concept || '');
+            setTextCached('hud-fusion-util', interacts);
+            fusionBox.title = `${eff.fullSpec.name}: ${eff.fullSpec.concept}\nTrade-off: ${eff.fullSpec.tacticalTradeoff || eff.fullSpec.playstyle?.defensiveCost || ''}\nCitadel Utility: ${eff.fullSpec.citadelUtility?.label || interacts}`;
+          }
+        }
       }
     }
 
@@ -2828,8 +3235,8 @@
       dollWrap.innerHTML = `
         <canvas id="shop-paperdoll-canvas" width="96" height="108"></canvas>
         <div style="min-width:0;flex:1">
-          <div class="d2-serif" style="font-size:14px;font-weight:800;color:var(--gold)">${escHtml(combat.player.characterName || saveData.character?.name || 'Sev')}</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">${combat.player.heroBase === 'sevf' ? 'SevF · Sanctum Blade' : 'Sev · Citadel Vanguard'}</div>
+          <div class="d2-serif" style="font-size:14px;font-weight:800;color:var(--gold)">${escHtml(combat.player.characterName || saveData.character?.name || 'Happi')}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${escHtml(getHeroRoleLabel(combat.player.heroBase))}</div>
           <div style="font-size:10.5px;color:#cbd5e1;margin-top:4px">${escHtml(palObj.label)} · ${escHtml((combat.player.heroForm || 'base').toUpperCase())} Form</div>
         </div>
       `;
@@ -3006,9 +3413,16 @@
         );
         combosBox.innerHTML = comboDisplays.map((entry) => {
           const isFound = !entry.masked;
-          const style = isFound ? `border-color:${entry.color || '#38bdf8'}` : 'opacity:0.55;border-style:dashed';
-          return `<div class="codex-card ${isFound ? 'unlocked' : ''}" data-combo-state="${entry.state}" title="${escHtml(entry.tooltip)}" style="${style}"><b>${escHtml(entry.icon)} ${escHtml(entry.name)}</b><br/><span style="color:var(--muted)">${escHtml(entry.detail)}</span></div>`;
+          const style = isFound ? `border-color:${entry.color || '#38bdf8'};display:flex;align-items:center;gap:8px` : 'opacity:0.55;border-style:dashed';
+          const parts = String(entry.id || '').split('+');
+          const canvasTag = isFound && parts.length === 2
+            ? `<canvas class="codex-relic-canvas" data-skill-a="${escHtml(parts[0])}" data-skill-b="${escHtml(parts[1])}" width="34" height="34" style="width:34px;height:34px;border-radius:2px;background:#07090f;border:1px solid #4a371b;flex-shrink:0"></canvas>`
+            : '';
+          return `<div class="codex-card ${isFound ? 'unlocked' : ''}" data-combo-state="${entry.state}" title="${escHtml(entry.tooltip)}" style="${style}">${canvasTag}<div><b>${escHtml(entry.icon)} ${escHtml(entry.name)}</b><br/><span style="color:var(--muted)">${escHtml(entry.detail)}</span></div></div>`;
         }).join('');
+        combosBox.querySelectorAll('.codex-relic-canvas').forEach((cv) => {
+          renderDropRelicPortrait(cv, cv.dataset.skillA, cv.dataset.skillB, 0);
+        });
       }
       const reactionsBox = document.getElementById('codex-reactions');
       if (reactionsBox) {
@@ -3207,6 +3621,20 @@
         closeDevToolsModal();
         return;
       }
+      if (document.getElementById('screen-lan')?.classList.contains('active') && e.code === 'Escape') {
+        document.getElementById('screen-lan').classList.remove('active');
+        return;
+      }
+      if (e.code === 'F3' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        const on = frameProfiler.toggle();
+        queueAnnouncement(
+          on ? 'PROFILER & ANIMATION INSIGHTS ON' : 'PROFILER & ANIMATION INSIGHTS OFF',
+          'Press F3 anytime to toggle 60 Hz frame budget & animation telemetry',
+          '#38bdf8'
+        );
+        return;
+      }
       if (isDevMode && e.code === 'KeyH' && combat && !e.ctrlKey && !e.metaKey && !e.altKey) {
         combat.debugShowHulls = !combat.debugShowHulls;
         queueAnnouncement(combat.debugShowHulls ? 'DEV HULLS OVERLAY ON' : 'DEV HULLS OVERLAY OFF', 'Collision/Bound Radii + 23° Cone + State Hash', '#facc15');
@@ -3262,9 +3690,8 @@
         if (gameState === 'saves') { setScreenState('title'); return; }
         if (gameState === 'char-create') { setScreenState('saves'); return; }
         if (gameState === 'stash') { setScreenState('title'); return; }
-        if (gameState === 'playing') { setScreenState('paused'); return; }
-        if (gameState === 'paused' && combat) { setScreenState('playing'); return; }
-        if (gameState === 'paused' && !combat) { setScreenState('title'); return; }
+        if (gameState === 'playing') { pausedReturnState = 'playing'; setScreenState('paused'); return; }
+        if (gameState === 'paused') { setScreenState(pausedReturnState === 'title' ? 'title' : (combat ? 'playing' : 'title')); return; }
         if (gameState === 'shop' && combat) {
           setScreenState(isWaveCleared(combat) ? 'paused' : 'playing');
           return;
@@ -3392,12 +3819,12 @@
       btn.onclick = () => {
         const nextHero = btn.dataset.ccHero === 'sevf' ? 'sevf' : 'sev';
         const curName = (document.getElementById('cc-name-input')?.value || '').trim();
-        const swapDefaultName = !curName || curName === 'Sev' || curName === 'SevF';
+        const swapDefaultName = !curName || curName === 'Sev' || curName === 'Happi' || curName === 'SevF';
         const defaultPreset = nextHero === 'sevf' ? 'sevf_sanctum' : 'sev_vanguard';
         ccDraft = applyCharacterPreset({
           ...ccDraft,
           heroBase: nextHero,
-          name: swapDefaultName ? (nextHero === 'sevf' ? 'SevF' : 'Sev') : curName,
+          name: swapDefaultName ? getHeroDisplayName(nextHero) : curName,
         }, defaultPreset, nextHero);
         renderCharCreateScreen();
       };
@@ -3406,24 +3833,22 @@
       ccDraft = { ...ccDraft, name: e.target.value };
       updateCharCreateSummary();
     });
-    document.getElementById('cc-confirm-btn').onclick = () => {
-      const rawName = (document.getElementById('cc-name-input')?.value || '').trim();
-      const finalProfile = sanitizeCharacterProfile({
-        ...ccDraft,
-        name: rawName || (ccDraft.heroBase === 'sevf' ? 'SevF' : 'Sev'),
-        created: true,
-      }, ccDraft.heroBase);
+    document.getElementById('cc-sister-name-input').addEventListener('input', (e) => {
+      ccDraft = { ...ccDraft, sisterName: e.target.value };
+      updateCharCreateSummary();
+    });
+    function commitCharacterCreationAndDescend(finalProfile, allowOverwriteFlag) {
       const res = createNewSaveSlot(pendingCreateSlotId, finalProfile, localStorage, {
-        allowOverwrite: pendingCreateOverwrite,
+        allowOverwrite: allowOverwriteFlag,
       });
       if (!res.ok) {
         if (res.reason === 'SLOT_OCCUPIED') {
           openSlotConfirmModal(
             'Overwrite Existing Save File?',
-            'This save slot already holds an adventurer. Confirm to overwrite it with your new character.',
+            `Save slot already holds an adventurer. Confirm to replace it with ${finalProfile.name} seeking ${finalProfile.sisterName}.`,
             () => {
               pendingCreateOverwrite = true;
-              document.getElementById('cc-confirm-btn').click();
+              commitCharacterCreationAndDescend(finalProfile, true);
             }
           );
         }
@@ -3431,12 +3856,36 @@
       }
       activeSaveSlotId = res.slotId;
       saveData = res.saveData;
+      saveData.sisterName = finalProfile.sisterName;
       selectedHero = finalProfile.heroBase;
       stagedStashIndices.clear();
-      tissue.record('char_created', { heroBase: finalProfile.heroBase, name: finalProfile.name, appearance: finalProfile.appearance });
+      tissue.record('char_created', {
+        heroBase: finalProfile.heroBase,
+        name: finalProfile.name,
+        sisterName: finalProfile.sisterName,
+        appearance: finalProfile.appearance,
+      });
       syncSettingsControls();
       syncTitleUI();
       startNewRun(1, null, { ngPlusLevel: 0, skipOpening: true });
+    }
+    document.getElementById('cc-confirm-btn').onclick = () => {
+      const rawName = (document.getElementById('cc-name-input')?.value || '').trim();
+      const rawSisterName = (document.getElementById('cc-sister-name-input')?.value || '').trim();
+      const finalProfile = sanitizeCharacterProfile({
+        ...ccDraft,
+        name: rawName || getHeroDisplayName(ccDraft.heroBase),
+        sisterName: normalizeSisterName(rawSisterName || ccDraft.sisterName || DEFAULT_SISTER_NAME),
+        created: true,
+      }, ccDraft.heroBase);
+      const slotNum = Math.max(1, SAVE_SLOT_IDS.indexOf(pendingCreateSlotId) + 1);
+      const existingSlot = loadSaveSlot(pendingCreateSlotId);
+      const overwriteNote = existingSlot ? ` This will replace the existing Save File ${slotNum} chronicle.` : '';
+      openSlotConfirmModal(
+        `Confirm Chronicle · Save File ${slotNum}`,
+        `Adventurer: ${finalProfile.name} · Sister's Name: ${finalProfile.sisterName}. Both names are locked for this save file and NG+ descent.${overwriteNote}`,
+        () => commitCharacterCreationAndDescend(finalProfile, pendingCreateOverwrite || Boolean(existingSlot))
+      );
     };
 
     document.getElementById('btn-slot-confirm-cancel').onclick = () => closeSlotConfirmModal();
@@ -3522,7 +3971,7 @@
     }
 
     const REVIEW_TIERS = Object.freeze({
-      ROT1: { key: 'ROT1', label: 'Rotation 1 (L5 · A01–A05)', mainLevel: 5, ngPlusLevel: 0 },
+      ROT1: { key: 'ROT1', label: 'Rotation 1 (L5 · A01–A06)', mainLevel: 5, ngPlusLevel: 0 },
       ROT2: { key: 'ROT2', label: 'Rotation 2 (L20 · A01–A06)', mainLevel: 20, ngPlusLevel: 0 },
       NGPLUS: { key: 'NGPLUS', label: 'NG+1 (L5 · A01–A07)', mainLevel: 5, ngPlusLevel: 1 },
     });
@@ -3638,7 +4087,11 @@
         + Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' · ');
     }
 
+    let pausedReturnState = 'title';
     const openPauseTab = (tabName) => {
+      if (gameState !== 'paused') {
+        pausedReturnState = gameState === 'title' ? 'title' : (combat ? 'playing' : 'title');
+      }
       setScreenState('paused');
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
       document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
@@ -3668,17 +4121,35 @@
     document.getElementById('btn-hud-shop').onclick = () => setScreenState('shop');
     document.getElementById('btn-hud-pause').onclick = () => openPauseTab('pause-main');
     document.getElementById('shop-menu-btn').onclick = () => openPauseTab('pause-main');
-    document.getElementById('pause-resume-btn').onclick = () => setScreenState(combat ? 'playing' : 'title');
-    document.getElementById('pause-resume-btn2').onclick = () => setScreenState(combat ? 'playing' : 'title');
+    document.getElementById('pause-resume-btn').onclick = () => setScreenState(pausedReturnState === 'title' ? 'title' : (combat ? 'playing' : 'title'));
+    document.getElementById('pause-resume-btn2').onclick = () => setScreenState(pausedReturnState === 'title' ? 'title' : (combat ? 'playing' : 'title'));
     document.getElementById('pause-open-shop').onclick = () => { if (combat) setScreenState('shop'); };
     document.getElementById('pause-restart-btn').onclick = () => startNewRun(1, null);
+    document.getElementById('pause-bug-report-btn').onclick = async () => {
+      const statusEl = document.getElementById('pause-bug-report-status');
+      const res = await exportBugReport({ downloadFallback: true });
+      if (statusEl) {
+        statusEl.textContent = res.method === 'clipboard'
+          ? `Bug report copied (${res.packet.replayHash} · wave ${res.packet.wave}).`
+          : `Bug report downloaded as ${res.filename} (${res.packet.replayHash}).`;
+      }
+    };
     document.getElementById('pause-title-btn').onclick = () => { persistCurrentRun(); setScreenState('title'); };
 
     document.querySelectorAll('.tab-btn').forEach((btn) => { btn.onclick = () => openPauseTab(btn.dataset.tab); });
 
+    document.getElementById('btn-title-toggle-ui')?.addEventListener('click', () => {
+      const scr = document.getElementById('screen-title');
+      const btn = document.getElementById('btn-title-toggle-ui');
+      if (!scr || !btn) return;
+      const hidden = scr.classList.toggle('title-ui-hidden');
+      btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+      btn.textContent = hidden ? 'Show UI' : 'Hide UI';
+    });
+
     document.getElementById('btn-next-opening').onclick = () => {
       if (openingMode === 'char-create') {
-        if (preCreateOpeningBeatIdx + 1 < OPENING_3_BEATS.length) {
+        if (preCreateOpeningBeatIdx + 1 < OPENING_4_BEATS.length) {
           renderPreCreateOpeningBeat(preCreateOpeningBeatIdx + 1);
         } else {
           finishOpeningAndEnterArena(false);
@@ -3690,11 +4161,44 @@
     document.getElementById('btn-skip-opening').onclick = () => finishOpeningAndEnterArena(true);
     document.getElementById('btn-skip-boss-cue').onclick = () => skipBossCue(presentation, combat?.enemies || []);
 
+    async function runDescentDoorBeat(nextLevel, prewarmPromise = null) {
+      if (_descentBeatActive) return;
+      _descentBeatActive = true;
+      const titleEl = document.getElementById('descent-door-title');
+      const subEl = document.getElementById('descent-door-sub');
+      const biome = getBiomeForWave(nextLevel);
+      if (titleEl) titleEl.textContent = `Descending to Level ${nextLevel} / 31`;
+      if (subEl) subEl.textContent = biome?.name || 'Deepening Citadel Corridor';
+      setScreenState('descent');
+      if (prewarmPromise) await prewarmPromise;
+      const startMs = performance.now();
+      const minDoorMs = 240;
+      const maxDoorMs = 900;
+      await new Promise((resolve) => {
+        const step = () => {
+          streamer.flushRasterQueue(1.8);
+          const elapsed = performance.now() - startMs;
+          const drained = streamer.rasterQueue.size === 0;
+          if ((elapsed >= minDoorMs && drained) || elapsed >= maxDoorMs) {
+            resolve();
+            return;
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+      _descentBeatActive = false;
+    }
+
     document.getElementById('shop-continue-btn').onclick = async () => {
       if (director.pendingNextMainLevel != null || isWaveCleared(combat)) {
         const nextLevel = Math.max(1, Math.min(31, director.pendingNextMainLevel ?? (director.mainLevelIndex + 1)));
         director.pendingNextMainLevel = null;
-        await warmupCoreAndWavePacks(nextLevel, director);
+        beginWaveTransitionProfiling(nextLevel);
+        const pw = (_shopPrewarmPromise && String(_shopPrewarmWaveKey || '').startsWith(`${nextLevel}:`))
+          ? _shopPrewarmPromise
+          : warmupCoreAndWavePacks(nextLevel, director);
+        await runDescentDoorBeat(nextLevel, pw);
         const dims = getArenaDimensionsForWave(nextLevel);
         combat.arenaW = dims.width;
         combat.arenaH = dims.height;
@@ -3702,11 +4206,19 @@
         waveStartTick = combat.tick; waveClearPendingFrames = 0; persistCurrentRun();
         triggerWaveEntranceCues(nextLevel);
         updateDacerLoreBanner();
-        queueAnnouncement(
-          director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · LEVEL ${director.mainLevelIndex} / 31` : `MAIN LEVEL ${director.mainLevelIndex} / 31`,
-          director.mapLabel || director.biome?.name || 'Citadel',
-          '#c9a227'
-        );
+        if (nextLevel === 16) {
+          queueAnnouncement(
+            'ROTATION 2 BEGINS · A06 UNLOCKED',
+            'All Citadel bosses awaken their sixth technique from Level 16–30',
+            '#f43f5e'
+          );
+        } else {
+          queueAnnouncement(
+            director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · LEVEL ${director.mainLevelIndex} / 31` : `MAIN LEVEL ${director.mainLevelIndex} / 31`,
+            director.mapLabel || director.biome?.name || 'Citadel',
+            '#c9a227'
+          );
+        }
       }
       setScreenState('playing');
     };
@@ -3943,14 +4455,24 @@
       const rawDt = Math.min(ENGINE_CONSTANTS.MAX_FRAME_DT_SEC, Math.max(0, frameDeltaMs / 1000));
       lastTimeMs = nowMs;
 
-      if (gameState === 'opening' && combat && director) {
-        const beatStep = stepOpeningBeat(presentation, 1);
-        if (beatStep.justCompleted) {
-          finishOpeningAndEnterArena();
-        } else if (beatStep.beat) {
-          syncOpeningOverlayUI(beatStep.beat);
-          renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0, presentation });
+      sceneVistaTick++;
+      if (gameState === 'title') {
+        renderScreenCitadelBackdrop('title-scene-canvas', 'title');
+        if (typeof streamer.flushRasterQueue === 'function' && streamer.rasterQueue?.size > 0) {
+          streamer.flushRasterQueue(1.8);
         }
+      } else if (gameState === 'opening') {
+        if (openingMode === 'char-create') {
+          renderScreenCitadelBackdrop('opening-scene-canvas', activeOpeningBeatVariant);
+        } else if (combat && director) {
+          const beatStep = stepOpeningBeat(presentation, 1);
+          if (beatStep.justCompleted) {
+            finishOpeningAndEnterArena();
+          } else if (beatStep.beat) {
+            syncOpeningOverlayUI(beatStep.beat);
+          }
+        }
+        if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(1.8);
       } else if (gameState === 'playing' && combat && director) {
         const pad = pollGamepadInput(prevPadButtons);
         prevPadButtons = pad.nextButtons;
@@ -4009,6 +4531,10 @@
               if (ev.enemyId === 'porkking') combat.secrets.porkKingCleared = true;
               if (ev.enemyId === 'gatekeeper') combat.secrets.gatekeeperCleared = true;
               if (ev.enemyId === 'storm') combat.secrets.stormCleared = true;
+              const defBeat = getMilestoneBossDialogue(ev.enemyId, 'defeat');
+              if (defBeat) {
+                queueAnnouncement(`${String(ev.enemyId).toUpperCase()} · DEFEATED`, formatNarrativeText(defBeat.line), '#fde047');
+              }
             } else if (ev.type === 'dropSkillEquip' && ev.combo) {
               const comboKey = ev.combo.comboKey || ev.combo.key;
               if (ev.combo.isCombo && comboKey) {
@@ -4028,7 +4554,7 @@
             } else if (ev.type === 'gatekeeperPortalArmed') {
               queueAnnouncement('ALL 5 SIGNS COLLECTED', 'Sora Gateguard Portal is now open!', '#c9a227');
             } else if (ev.type === 'jaminaSecretUnlocked') {
-              queueAnnouncement('5 FEATHERS GATHERED', 'Jamina Secret Ending unlocked upon victory!', '#fde047');
+              queueAnnouncement('5 FEATHERS GATHERED', formatNarrativeText('Sahra Secret Ending unlocked upon victory!'), '#fde047');
             } else if (ev.type === 'eliteKill') {
               queueAnnouncement('ELITE SLAIN', `${ev.slain} / ${ev.required} toward Level Guardian`, '#f59e0b');
             } else if (ev.type === 'levelGuardianSpawned') {
@@ -4037,7 +4563,12 @@
                 writeSaveData(saveData);
                 queueAnnouncement('BESTIARY ENTRY DISCOVERED', `${String(ev.displayName || ev.bossId).toUpperCase()}`, '#94a3b8');
               }
-              queueAnnouncement('LEVEL GUARDIAN AWAKENED', `${String(ev.displayName || ev.bossId).toUpperCase()}`, '#ef4444');
+              const entBeat = getMilestoneBossDialogue(ev.bossId, 'entrance');
+              queueAnnouncement(
+                'LEVEL GUARDIAN AWAKENED',
+                entBeat ? formatNarrativeText(entBeat.line) : `${String(ev.displayName || ev.bossId).toUpperCase()}`,
+                '#ef4444'
+              );
             }
           }
           const tutStep = stepActionTutorial(presentation, combat, director, economy?.backpack?.length || 0);
@@ -4092,7 +4623,12 @@
         }
 
         const renderStartMs = performance.now();
-        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: saveData.settings.shakeScale, presentation });
+        renderArenaFrame(ctx, combat, director, streamer, {
+          colorblindMode: saveData.settings.colorblindMode,
+          shakeScale: saveData.settings.shakeScale,
+          presentation,
+          effectCullLevel: _dynamicEffectCullLevel,
+        });
         const uiStartMs = performance.now();
         syncHud();
         const uiElapsedMs = performance.now() - uiStartMs;
@@ -4100,25 +4636,86 @@
         let fxElapsedMs = 0;
         if (renderElapsedMs + uiElapsedMs < 11.0 && typeof streamer.flushRasterQueue === 'function') {
           const fxStartMs = performance.now();
-          streamer.flushRasterQueue(Math.min(2.5, 11.0 - (renderElapsedMs + uiElapsedMs)));
+          streamer.flushRasterQueue(Math.min(2.0, 11.0 - (renderElapsedMs + uiElapsedMs)));
           fxElapsedMs = performance.now() - fxStartMs;
         }
-        frameProfiler.record({
-          sim: simElapsedMs,
-          render: renderElapsedMs,
-          fx: fxElapsedMs,
-          ui: uiElapsedMs,
-          network: _activeLanClient?.connected ? 0.05 : 0,
-        });
+        _lastStageTimings.sim = Number(simElapsedMs.toFixed(2));
+        _lastStageTimings.render = Number(renderElapsedMs.toFixed(2));
+        _lastStageTimings.fx = Number(fxElapsedMs.toFixed(2));
+        _lastStageTimings.ui = Number(uiElapsedMs.toFixed(2));
+        let activeProjCount = 0;
+        const projPool = combat.pools?.projectiles;
+        if (projPool) {
+          for (let i = 0; i < projPool.length; i++) {
+            if (projPool[i]?.active) activeProjCount++;
+          }
+        }
+        const cacheStats = typeof streamer.getCacheStats === 'function' ? streamer.getCacheStats() : null;
+        frameProfiler.recordFrame(
+          {
+            sim: simElapsedMs,
+            render: renderElapsedMs,
+            fx: fxElapsedMs,
+            ui: uiElapsedMs,
+            network: _activeLanClient?.connected ? 0.05 : 0,
+          },
+          {
+            tick: combat.tick,
+            activeEnemies: combat.enemies?.length || 0,
+            activeProjectiles: activeProjCount,
+            rejectedProjectiles: combat.rejectedProjectiles || 0,
+            cachedBitmaps: cacheStats?.cachedBitmaps ?? 0,
+            maxBitmaps: cacheStats?.maxBitmaps ?? 128,
+            currentBitmapBytes: cacheStats?.currentBitmapBytes ?? 0,
+            maxBitmapBytes: cacheStats?.maxBitmapBytes ?? (48 * 1024 * 1024),
+            pendingRasterJobs: cacheStats?.pendingRasterJobs ?? 0,
+            bossPacksLoaded: cacheStats?.bossPacksLoaded ?? 0,
+            maxBossPacks: cacheStats?.maxBossPacks ?? 3,
+          }
+        );
+        if (frameProfiler.enabled) {
+          if (combat.tick % 4 === 0) {
+            frameProfiler.recordAnimInsight({
+              tick: combat.tick,
+              entityId: combat.player.heroBase === 'sevf' ? 'SevF' : 'Sev',
+              entityKind: 'hero',
+              animState: combat.player.animState || 'IDLE',
+              frame: combat.player.animStateFrame || 0,
+              duration: combat.player.animStateDuration || 12,
+              phase: combat.player.attackPhase || 'idle',
+              visualHitstopFrames: combat.player.visualHitstopFrames || 0,
+              weaponClass: combat.player.weaponType || 'Sword',
+              contactVerdict: combat.player.visualHitstopFrames > 0 ? 'HIT' : 'CLEAR',
+            });
+            if (liveBossesScratch.length > 0) {
+              const b = liveBossesScratch[0];
+              frameProfiler.recordAnimInsight({
+                tick: combat.tick,
+                entityId: b.bossId || 'boss',
+                entityKind: 'boss',
+                animState: b.animState || 'IDLE',
+                frame: b.animStateFrame || 0,
+                duration: b.animStateDuration || 16,
+                phase: b.activeAttack?.id || 'idle',
+                visualHitstopFrames: b.visualHitstopFrames || 0,
+                springDispX: b.secondarySpring?.dispX || 0,
+                springDispY: b.secondarySpring?.dispY || 0,
+                contactVerdict: b.activeAttack ? 'ACTIVE' : 'CLEAR',
+              });
+            }
+          }
+          drawProfilerHudOverlay(ctx, frameProfiler, { canvasWidth: canvas.width });
+        }
       } else if (gameState === 'char-create') {
         ccAnimTick++;
         if (ccAnimTick % 2 === 0) drawCharCreatePreview();
+        if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(1.8);
       } else if (combat && director && needsStaticRender) {
         needsStaticRender = false;
-        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0, presentation });
-        if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(2.5);
+        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0, presentation, effectCullLevel: 0 });
+        if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(1.8);
       } else if (typeof streamer.flushRasterQueue === 'function' && streamer.rasterQueue?.size > 0) {
-        streamer.flushRasterQueue(2.5);
+        streamer.flushRasterQueue(1.8);
       }
       requestAnimationFrame(mainLoop);
     }
@@ -4165,6 +4762,7 @@
           stashCount: saveData.stash?.length || 0,
           activeSaveSlotId,
           characterProfile: saveData.character || null,
+          sisterName: getActiveSisterName(),
           autoSignaturesCast: combat?.player?.autoSignaturesCast || 0,
           devToolsEnabled,
           projectileRenderStats: combat?.projectileRenderStats || null,
@@ -4208,14 +4806,102 @@
         setScreenState('shop');
         return true;
       },
+      spawnDropSkillPickupTest: (skillId, x, y, life = 50) => {
+        if (!combat) return null;
+        const pk = spawnDropSkillPickup(combat, x ?? combat.player.x + 80, y ?? combat.player.y - 30, skillId);
+        if (pk && Number.isFinite(life)) pk.life = life;
+        return pk;
+      },
+      equipDropSkillTest: (skillId, slot = 'auto') => {
+        if (!combat) return null;
+        const normSlot = slot === 1 ? 'A' : (slot === 2 ? 'B' : slot);
+        const res = equipDropSkill(combat, skillId, normSlot);
+        if (res?.combo?.isCombo && (res.combo.comboKey || res.combo.key)) {
+          recordDiscoveredDropCombo(saveData, res.combo.comboKey || res.combo.key);
+        }
+        syncHud();
+        return res;
+      },
+      fireDropSkillTest: () => {
+        if (!combat) return false;
+        combat.player.dropSkillCooldownFrames = 0;
+        return executeDropSkillRelease(combat);
+      },
+      openCharCreateTest: (slotId = 'slot_3', allowOverwrite = true) => {
+        openCharacterCreationForSlot(slotId, allowOverwrite, true);
+        return true;
+      },
     };
+
+    function buildBugReportPacket() {
+      const wave = director?.mainLevelIndex || 1;
+      const arenaLayout = (() => {
+        try { return buildArenaLayoutForWave(wave); } catch { return null; }
+      })();
+      const activeEnemy = (combat?.enemies || []).find((e) => e && e.hp > 0) || null;
+      const recentInsights = frameProfiler.getRecentInsights(5);
+      const replayHash = combat ? computeSimStateHash(combat) : '00000000';
+      return {
+        schema: 'kizuna.bug_report.v1',
+        buildVersion: GENERATOR_VERSION,
+        enhancementSchemaVersion: BOSS_ENHANCEMENT_SCHEMA_VERSION,
+        timestamp: new Date().toISOString(),
+        url: typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/KIZUNA.html',
+        seedId: urlParams.get('seedId') || null,
+        runSeed: director?.runSeed || null,
+        replayHash,
+        wave,
+        tick: combat?.tick || 0,
+        biomeId: arenaLayout?.biomeId || arenaLayout?.biome || 'citadel',
+        heroBase: combat?.player?.heroBase || selectedHero || 'sev',
+        heroForm: combat?.player?.heroForm || 'base',
+        playerHp: combat?.player?.hp ?? null,
+        activeBossId: activeEnemy?.bossId || null,
+        activeAttackId: activeEnemy?.attackId || activeEnemy?.activeAttackId || null,
+        profilerStats: frameProfiler.summary(),
+        lastAnimationInsight: Array.isArray(recentInsights) && recentInsights.length ? recentInsights[recentInsights.length - 1] : null,
+      };
+    }
+
+    async function exportBugReport({ downloadFallback = false } = {}) {
+      const packet = buildBugReportPacket();
+      const json = JSON.stringify(packet, null, 2);
+      const filename = `kizuna-bug-report-w${packet.wave}-${packet.replayHash}.json`;
+      let method = 'packet';
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(json);
+          method = 'clipboard';
+        } catch (_err) {
+          method = 'packet';
+        }
+      }
+      if (method !== 'clipboard' && downloadFallback && typeof Blob !== 'undefined' && typeof document !== 'undefined') {
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        method = 'download';
+      }
+      return { ok: true, method, filename, packet, json };
+    }
 
     window.__KIZUNA_LEAN_API__ = {
       generatorVersion: GENERATOR_VERSION,
+      enhancementSchemaVersion: BOSS_ENHANCEMENT_SCHEMA_VERSION,
       getFrameBudgetSummary: () => frameProfiler.summary(),
+      toggleProfilerHud: (next) => (typeof next === 'boolean' ? frameProfiler.setEnabled(next) : frameProfiler.toggle()),
+      getAnimationInsights: (limit = 12) => frameProfiler.getRecentInsights(limit),
       getRngSnapshot: () => rngStreams.snapshot(),
       getReplayHash: () => combat ? computeSimStateHash(combat) : '00000000',
       exportReplay: () => replayRecorder.exportReplay(),
+      buildBugReportPacket,
+      exportBugReport,
       getShapeReport: () => shapeVerifier.report(),
       getCuratedSeeds: () => CURATED_SEEDS,
       startCuratedSeed: (seedId, wave = 1) => {
@@ -4287,6 +4973,7 @@
         updateDacerLoreBanner();
         needsStaticRender = true;
       }
+      lastTimeMs = performance.now();
       requestAnimationFrame(mainLoop);
     }
 
@@ -4356,7 +5043,8 @@
           packManifestHash: info.packManifestHash || 'any',
           onEvent: (ev) => {
             if (ev.type === 'lan:init') {
-              statusEl.textContent = `Room ${ev.roomCode} · Role: ${ev.isHost ? 'HOST' : 'ALLY'} · Players: ${(ev.snapshot?.players || []).length}/4`;
+              const lanSister = normalizeSisterName(ev.snapshot?.sisterName || getActiveSisterName());
+              statusEl.textContent = `Room ${ev.roomCode} · Role: ${ev.isHost ? 'HOST' : 'ALLY'} · Players: ${(ev.snapshot?.players || []).length}/4 · Seeking: ${lanSister}`;
               readyBtn.style.display = 'inline-flex';
               startBtn.style.display = ev.isHost ? 'inline-flex' : 'none';
             } else if (ev.type === 'player:joined' || ev.type === 'player:disconnected' || ev.type === 'player:left') {
@@ -4366,6 +5054,16 @@
             } else if (ev.type === 'match:started') {
               modal.classList.remove('active');
               queueAnnouncement('LAN CO-OP ACTIVE', `Seed ${ev.data?.seed} · ${ev.data?.playerCount} Players`, '#38bdf8');
+            } else if (ev.type === 'player:downed') {
+              queueAnnouncement('ALLY DOWNED', `${ev.data?.name || 'Hunter'} needs a revive!`, '#f43f5e');
+            } else if (ev.type === 'player:revived') {
+              queueAnnouncement('ALLY REVIVED', `${ev.data?.targetName || 'Hunter'} rescued by ${ev.data?.byName || 'Ally'}`, '#4ade80');
+            } else if (ev.type === 'loot:claimed') {
+              queueAnnouncement('LOOT CLAIMED', `${ev.data?.playerName || 'Hunter'} secured ${ev.data?.source || 'drop'}`, '#facc15');
+            } else if (ev.type === 'boss:defeated') {
+              queueAnnouncement('CO-OP BOSS SLAIN', `${String(ev.data?.bossId || 'Boss').toUpperCase()} · Wave ${ev.data?.wave || 1} cleared`, '#c9a227');
+            } else if (ev.type === 'wave:advance') {
+              queueAnnouncement('CO-OP WAVE ADVANCE', `Entering Level ${ev.data?.wave || 1} · Shared Boss Scale`, '#38bdf8');
             }
           },
           onError: (err) => { statusEl.textContent = `ERROR (${err.code}): ${err.message}`; },
@@ -4376,7 +5074,11 @@
       hostBtn.onclick = async () => {
         try {
           const client = await ensureClient();
-          await client.hostRoom({ name: saveData?.character?.name || 'Host', heroBase: selectedHero });
+          await client.hostRoom({
+            name: saveData?.character?.name || 'Host',
+            heroBase: selectedHero,
+            sisterName: getActiveSisterName(),
+          });
         } catch (err) { statusEl.textContent = `Host failed: ${err?.message || err}`; }
       };
       joinBtn.onclick = async () => {

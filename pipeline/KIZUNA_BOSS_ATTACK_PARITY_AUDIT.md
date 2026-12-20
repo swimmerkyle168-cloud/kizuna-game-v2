@@ -1,19 +1,18 @@
 # KIZUNA Full Boss Roster Combat Readability & Parity Audit (SNAPSHOT)
 
-- Generated: 2026-12-19T15:34:57.953Z
+- Generated: 2026-12-20T12:45:36.429Z
 - Canonical Bosses: 30 (24 Regular + 2 Twin Finale + 4 Secret/Excluded) — 0 Alias Double-Counting
 - Total Attack Slots Audited: 210
 - Universal 2.5D Engine Migration: **210/210 migrated** (0 unmigrated)
 - Resolution Breakdown: SWEPT_MELEE=37, PROJECTILE=94, GROUND_AOE=62, PERSISTENT_FIELD=17, TARGETED_MELEE=0 (+ all ordinary mobs/elites/summons)
-- Severity Distribution: P0=0, P1=19, P2=2, P3/PASS=189
-- Roster Mean Telegraph/Collision IoU: 88.8% | Mean Precision: 90.2%
-- Slots with Unwarned Damage (>5%): 19 | Oversized Warnings: 17 | Undersized Warnings: 16 | Timing Errors: 0 | Missing Visual Assets: 0
+- Severity Distribution: P0=0, P1=0, P2=0, P3/PASS=210
+- Roster Mean Telegraph/Collision IoU: 92.2% | Mean Precision: 92.4%
+- Slots with Unwarned Damage (>5%): 0 | Oversized Warnings: 10 | Undersized Warnings: 0 | Timing Errors: 0 | Missing Visual Assets: 0
 
 ## Shared Root-Cause Breakdown
 - **RC_J:EXCEL_SLOT_TBD_FLAGGED**: 22 slots
-- **RC_B:UNWARNED_DAMAGE**: 19 slots
-- **RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION**: 17 slots
-- **RC_G:REACH_MISMATCH**: 10 slots
+- **RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION**: 10 slots
+- **RC_G:REACH_MISMATCH**: 1 slots
 
 ## Protected Benchmark SHA-256 Verification
 - **ronin**: INTACT (`572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907`)
@@ -26,24 +25,24 @@
 ## Boss-by-Boss Summary
 | Boss | Group | Protected | P0 | P1 | P2 | Mean IoU | Mean Prec | Max Unwarned% |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| frost (Frost Titan) | REGULAR_24 | YES | 0 | 1 | 0 | 84.9% | 86.4% | 43.35% |
-| ronin (Ronin) | REGULAR_24 | YES | 0 | 4 | 0 | 41.3% | 48.6% | 96.08% |
-| isoka (Isoka) | REGULAR_24 | NO | 0 | 0 | 1 | 89.3% | 89.8% | 3.92% |
-| moonhowl (Moonhowl) | REGULAR_24 | YES | 0 | 3 | 0 | 81.6% | 86.4% | 18.75% |
-| lina_reverse (Lina Reverse) | REGULAR_24 | YES | 0 | 4 | 0 | 64.0% | 75.3% | 70.22% |
+| frost (Frost Titan) | REGULAR_24 | YES | 0 | 0 | 0 | 78.4% | 78.4% | 0.99% |
+| ronin (Ronin) | REGULAR_24 | YES | 0 | 0 | 0 | 76.6% | 76.8% | 2.94% |
+| isoka (Isoka) | REGULAR_24 | NO | 0 | 0 | 0 | 92.0% | 92.5% | 3.92% |
+| moonhowl (Moonhowl) | REGULAR_24 | YES | 0 | 0 | 0 | 93.1% | 93.2% | 1.19% |
+| lina_reverse (Lina Reverse) | REGULAR_24 | YES | 0 | 0 | 0 | 75.2% | 75.7% | 4.59% |
 | wobble (Wobble) | REGULAR_24 | NO | 0 | 0 | 0 | 98.4% | 99.0% | 3.49% |
 | forge_crimson_hornet (Crimson Hornet) | REGULAR_24 | NO | 0 | 0 | 0 | 93.2% | 93.3% | 0.44% |
 | forge_broodmother_widow (Broodmother Widow) | REGULAR_24 | NO | 0 | 0 | 0 | 93.6% | 93.7% | 0.42% |
 | forge_scarab_juggernaut (Scarab Juggernaut) | REGULAR_24 | NO | 0 | 0 | 0 | 93.7% | 93.8% | 0.42% |
 | honeybear (Honeybear) | REGULAR_24 | NO | 0 | 0 | 0 | 94.8% | 95.0% | 1.05% |
-| vespa (Vespa) | REGULAR_24 | YES | 0 | 4 | 0 | 56.9% | 65.0% | 100% |
+| vespa (Vespa) | REGULAR_24 | YES | 0 | 0 | 0 | 82.0% | 82.0% | 0% |
 | gargantua (Gargantua) | REGULAR_24 | NO | 0 | 0 | 0 | 97.4% | 97.6% | 0.94% |
 | conductor (The Conductor) | REGULAR_24 | NO | 0 | 0 | 0 | 91.4% | 91.5% | 0.28% |
-| dreadnot (Dreadnought) | REGULAR_24 | NO | 0 | 0 | 1 | 90.1% | 90.1% | 0% |
+| dreadnot (Dreadnought) | REGULAR_24 | NO | 0 | 0 | 0 | 96.7% | 96.7% | 0% |
 | indie (Indie) | REGULAR_24 | NO | 0 | 0 | 0 | 97.1% | 97.7% | 5% |
 | librarian (The Librarian) | REGULAR_24 | NO | 0 | 0 | 0 | 98.1% | 98.2% | 0.37% |
-| brinebeard (Captain Brinebeard) | REGULAR_24 | YES | 0 | 3 | 0 | 78.6% | 84.0% | 44.29% |
-| leviathan (Leviathan) | REGULAR_24 | NO | 0 | 0 | 0 | 95.3% | 95.5% | 0.84% |
+| brinebeard (Captain Brinebeard) | REGULAR_24 | YES | 0 | 0 | 0 | 93.1% | 93.4% | 3.08% |
+| leviathan (Leviathan) | REGULAR_24 | NO | 0 | 0 | 0 | 95.4% | 95.6% | 0.84% |
 | thorndjinn (Thorn Djinn) | REGULAR_24 | NO | 0 | 0 | 0 | 97.8% | 98.3% | 3.28% |
 | bananqueen (Banan Queen) | REGULAR_24 | NO | 0 | 0 | 0 | 96.6% | 96.9% | 2.13% |
 | sugarplum (Sugarplum) | REGULAR_24 | NO | 0 | 0 | 0 | 94.7% | 94.7% | 0.31% |
@@ -60,24 +59,3 @@
 ## Top 40 Severity-Ranked Failures
 | Rank | Boss | Attack | Severity | Score | IoU | Prec | Unwarned% | Root Causes |
 |---:|---|---|---|---:|---:|---:|---:|---|
-| 1 | vespa | A05 (1-HP Killable Suicide Bee Swarm) | P1_BENCHMARK_PARITY | 99 | 0.0% | 0.0% | 100% | RC_B:UNWARNED_DAMAGE_100%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_0%; RC_G:REACH_MISMATCH_436_VS_81px |
-| 2 | ronin | A04 (6-Chakram / Shuriken Cone) | P1_BENCHMARK_PARITY | 95 | 12.9% | 20.8% | 74.73% | RC_B:UNWARNED_DAMAGE_74.73%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_21%; RC_G:REACH_MISMATCH_342_VS_490px |
-| 3 | vespa | A04 (3 Hovering Side-Turret Bees) | P1_BENCHMARK_PARITY | 93 | 18.0% | 25.2% | 61.49% | RC_B:UNWARNED_DAMAGE_61.49%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_25%; RC_G:REACH_MISMATCH_342_VS_657px |
-| 4 | lina_reverse | A06 (Twin Dragon-Breath 5-Way Sunlance) | P1_BENCHMARK_PARITY | 85 | 22.6% | 48.2% | 70.22% | RC_B:UNWARNED_DAMAGE_70.22%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_48%; RC_G:REACH_MISMATCH_342_VS_918px |
-| 5 | lina_reverse | A02 (Sovereign Radial Sunburst) | P1_BENCHMARK_PARITY | 84 | 26.3% | 32.7% | 42.59% | RC_B:UNWARNED_DAMAGE_42.59%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_33%; RC_G:REACH_MISMATCH_262_VS_470px |
-| 6 | frost | A02 (Frost Orb Shatter) | P1_BENCHMARK_PARITY | 83 | 28.0% | 35.6% | 43.35% | RC_B:UNWARNED_DAMAGE_43.35%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_36%; RC_G:REACH_MISMATCH_474_VS_632px |
-| 7 | ronin | A03 (3 Staggered Windslashes) | P1_BENCHMARK_PARITY | 79 | 3.5% | 4.8% | 88.52% | RC_B:UNWARNED_DAMAGE_88.52%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_5% |
-| 8 | ronin | A06 (Caltrop Spike Traps (10s)) | P1_BENCHMARK_PARITY | 73 | 3.6% | 27.6% | 96.08% | RC_B:UNWARNED_DAMAGE_96.08%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_28% |
-| 9 | vespa | A01 (3-Bee Slinky Loop Formation) | P1_BENCHMARK_PARITY | 73 | 26.5% | 29.6% | 28.72% | RC_B:UNWARNED_DAMAGE_28.72%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_30%; RC_G:REACH_MISMATCH_342_VS_446px |
-| 10 | brinebeard | A06 (Crashing Tsunami Tidal Wave) | P1_BENCHMARK_PARITY | 71 | 45.5% | 71.2% | 44.29% | RC_B:UNWARNED_DAMAGE_44.29%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_71%; RC_G:REACH_MISMATCH_342_VS_534px |
-| 11 | lina_reverse | A07 (Supernova Phoenix Rebirth OHK) | P1_BENCHMARK_PARITY | 57 | 59.4% | 100.0% | 40.56% | RC_B:UNWARNED_DAMAGE_40.56%; RC_G:REACH_MISMATCH_262_VS_443px |
-| 12 | vespa | A06 (Triple Stinger Dash Lunge) | P1_BENCHMARK_PARITY | 56 | 60.5% | 100.0% | 39.53% | RC_B:UNWARNED_DAMAGE_39.53%; RC_G:REACH_MISMATCH_290_VS_472px |
-| 13 | moonhowl | A01 (Cyclone Wind Chakrams) | P1_BENCHMARK_PARITY | 39 | 30.7% | 32.3% | 14.12% | RC_B:UNWARNED_DAMAGE_14.12%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_32% |
-| 14 | brinebeard | A04 (3-Turn Whirlwind Anchor) | P1_BENCHMARK_PARITY | 29 | 38.9% | 39.9% | 6.25% | RC_B:UNWARNED_DAMAGE_6.25%; RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_40% |
-| 15 | dreadnot | A02 (4s Charged Giant Plasma) | P2_MEDIUM | 19 | 50.3% | 50.3% | 0% | RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_50% |
-| 16 | moonhowl | A02 (Sonic Howl Sound Beam) | P1_BENCHMARK_PARITY | 17 | 81.3% | 100.0% | 18.75% | RC_B:UNWARNED_DAMAGE_18.75% |
-| 17 | ronin | A05 (Omnislash 3x Dash) | P1_BENCHMARK_PARITY | 16 | 81.9% | 100.0% | 18.06% | RC_B:UNWARNED_DAMAGE_18.06% |
-| 18 | isoka | A03 (Blessed Hammer 9-Card Orbit) | P2_MEDIUM | 11 | 71.0% | 71.0% | 0% | RC_G:OVERSIZED_TELEGRAPH_LOW_PRECISION_71% |
-| 19 | brinebeard | A05 (Pirate Ship Crosshair Barrage) | P1_BENCHMARK_PARITY | 9 | 89.6% | 100.0% | 10.43% | RC_B:UNWARNED_DAMAGE_10.43% |
-| 20 | moonhowl | A04 (Multi-Stage Double Claw) | P1_BENCHMARK_PARITY | 8 | 91.4% | 100.0% | 8.61% | RC_B:UNWARNED_DAMAGE_8.61% |
-| 21 | lina_reverse | A04 (Sovereign Magma Meteor Shower) | P1_BENCHMARK_PARITY | 6 | 93.6% | 100.0% | 6.42% | RC_B:UNWARNED_DAMAGE_6.42% |

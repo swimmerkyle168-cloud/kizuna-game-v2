@@ -1,0 +1,19 @@
+# KIZUNA — Engine & Design Transfer Matrix
+
+**Date:** 2026-12-20  
+Consolidates verified engineering and design lessons adapted directly into KIZUNA's existing runtime (zero duplicate engines).
+
+| Source | Principle | KIZUNA Gap Addressed | Live Implementation | Evidence | Status | Priority |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Secret of Mana** | Crisp weapon reach, anticipation frames, recovery feel | Attack arcs felt detached from visual swing ribbon | Shared weapon phase transforms in `attack_spatial_contract.mjs` + swept 2.5D capsules + FSM curves | `tests/engine_consolidation_parity.test.mjs`, cold browser check | IMPLEMENTED_VERIFIED | P0 |
+| **Midway of Madness** | High-tempo readable arena flow, escalating variety | Pacing stalls & repetitive early wave cadence | Elite quota 2..4, 30s/480px trigger, Wave 1 90s fallback, 10-offer Gem Vendor | 300-run proof (`violations=0`), 100/100 QC report | IMPLEMENTED_VERIFIED | P0 |
+| **Diablo II** | Optional high-stakes secret trigger (Tristram style) | Secret encounter conflicted with mandatory floor clear | Optional Wave 27 Hollow Warden 3-Summoning-Stone trigger (max 1/run) + `runSecrets` NG+ split | `save_codex.mjs`, `boss_director.mjs`, `dacerd_story.mjs` | IMPLEMENTED_VERIFIED | P1 |
+| **Warcraft III** | Clear silhouette distinction & telegraph legibility | High-overlap items & muddy attack warnings | Aura-OFF max same-class IoU `<= 0.72` across 233 items; `avgRosterPrecision: 0.9` | `CMP-11` tests, parity audit JSON | IMPLEMENTED_VERIFIED | P0 |
+| **StarCraft / BW** | Fixed deterministic simulation tick + replay hashes | Non-deterministic physics & desync risks | Fixed `60 Hz` tick, seeded RNG streams, replay hash exposure (`221d37a4`) | `docs/LAN_VERIFICATION_REPORT.md` (0/360 mismatch) | IMPLEMENTED_VERIFIED | P0 |
+| **StarCraft II** | Interest management & delta network compression | Bandwidth blowup in 4-player co-op | `LAN_INTEREST_RADIUS_PX = 900`, keyframes every 60 snaps, delta snapshots | **`-72.17%`** delta bandwidth in 621-tick soak | IMPLEMENTED_VERIFIED | P1 |
+| **World of Warcraft** | Explicit boss timeline phases & encounter choreography | Overlapping dual-boss attacks & unwarned hits | 210/210 slots on timeline dispatch; Pip/Pop anti-overlap coordinator | `KIZUNA_BOSS_ATTACK_PARITY_AUDIT.json` (`P0:0`) | IMPLEMENTED_VERIFIED | P0 |
+| **Dota 2** | Host-authoritative combat & server/client parity | Divergent client/server hit calculations | LAN host reuses canonical boss specs, 2.5D contact, FSM, visual-only hitstop | `architecture_boundaries_and_schemas.test.mjs` | IMPLEMENTED_VERIFIED | P0 |
+| **Unreal Engine** | Animation Insights timeline & notify trace | Blind debugging of hitstop, sockets, and spring lag | 64-entry trace ring + Sandbox `#cmp22InsightsBtn` 16-frame strip | Live Chromium Sandbox check (`wobble` A01 trace) | IMPLEMENTED_VERIFIED | P1 |
+| **Unity** | Lightweight Frame Profiler & bottleneck stage view | Invisible frame spikes during cold RLE rasterization | `engine_profiler_insights.mjs` 120-frame Float64 ring (p50/p95/p99) + `F3` HUD | Live Chromium `?autostart=1` (`avg 5.525 ms`, `p95 13.3 ms`) | IMPLEMENTED_VERIFIED | P1 |
+| **Godot** | Immutable Animation Data vs. Playback Tree separation | State mutation leaking across shared clip definitions | `ANIMATION_CLIP_DATA_REGISTRY` + `createAnimationPlaybackTree` + `travelAnimationState` | `tests/engine_profiler_and_insights.test.mjs` (4/4 PASS) | IMPLEMENTED_VERIFIED | P1 |
+| **Google / Epic / Fowler** | Explicit boundaries, central schemas, small safe refactors | Large coupled modules lacking contract checks | `src/shared/boundary_schemas.mjs` (14 schemas) + layer import guard test + canonical `docs/` | `tests/architecture_boundaries_and_schemas.test.mjs` (2/2 PASS) | IMPLEMENTED_VERIFIED | P1 |

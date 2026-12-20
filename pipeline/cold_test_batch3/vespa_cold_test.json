@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch3",
+  "bossId": "vespa",
+  "displayName": "Vespa",
+  "protectedBenchmark": true,
+  "packFile": "models/pack/boss_vespa.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch3/vespa_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "vespa",
+      "slotId": "A01",
+      "attackClass": "SPREAD_FAN",
+      "name": "3-Bee Slinky Loop Formation",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 40,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "vespa",
+      "slotId": "A02",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Royal Stinger Straight Lunge",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "vespa",
+      "slotId": "A03",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Detached Barbed Stinger Shot",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 16,
+        "fire": 28,
+        "dur": 52
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 41,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "vespa",
+      "slotId": "A04",
+      "attackClass": "SPREAD_FAN",
+      "name": "3 Hovering Side-Turret Bees",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 46,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "vespa",
+      "slotId": "A05",
+      "attackClass": "ORBIT_SWARM",
+      "name": "1-HP Killable Suicide Bee Swarm",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 62
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "vespa",
+      "slotId": "A06",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Triple Stinger Dash Lunge",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 16,
+        "fire": 26,
+        "dur": 82
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 41,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "vespa",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Red Royal Stinger Charge OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 48,
+        "fire": 78,
+        "dur": 116
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 91,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

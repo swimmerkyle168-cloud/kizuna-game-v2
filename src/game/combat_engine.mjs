@@ -9,6 +9,7 @@
  * - Space Invaders Tribute Wave Mode
  */
 
+import { getHeroDisplayName } from './canonical_names.mjs';
 import {
   ENGINE_CONSTANTS,
   KIRBY_8_DROP_SKILLS,
@@ -25,6 +26,10 @@ import {
   consumeBufferedAction,
 } from './contracts.mjs';
 import { getCanonicalWeaponRangePx } from './item_art_engine.mjs';
+import {
+  resolveItemSpellExecutionSpec,
+  guardSpellTrigger,
+} from '../shared/item_spell_contracts.mjs';
 import {
   ATTACK_RESOLUTION,
   BODY_TARGET_SOCKETS,
@@ -43,6 +48,33 @@ import {
   computeSimStateHash,
   claimSweepHitMarker,
 } from './combat_core.mjs';
+import { spawnRadialWavefront } from './radial_wavefront_grammar.mjs';
+import {
+  UNIVERSAL_ANIM_STATES,
+  computeWeaponTipReleaseOrigin,
+  resolveImpactWeightSpec,
+  evaluateWeaponPhaseMotion,
+  getWeaponClassPhaseCurve,
+  validateFiniteProjectile,
+  triggerVisualHitstop,
+  stepVisualHitstop,
+  stepEntityAnimController,
+} from './universal_animation_controller.mjs';
+
+const _stepMotionScratch = {
+  phase: 'coil',
+  swingAngleOffset: 0,
+  handAdvance: 0,
+  bodyLunge: 0,
+  squashX: 1,
+  squashY: 1,
+  smearAlpha: 0,
+  smearProgress: 0,
+  isReleaseWindow: false,
+  isCancelOpen: false,
+  style: 'crescent_arc',
+  curve: null,
+};
 import {
   getDropSkillForMob,
   resolveFullDropSkillSpec,
@@ -250,6 +282,9 @@ export function createCombatState(options = {}) {
       isProtectedBenchmark: false, isThrowCorridor: false, throwMaxRangePx: 0,
       isPerpWall: false, perpHalfLen: 115, isBungeeLeg2: false, bungeeLeg1Len: 260, bungeeLeg2Len: 210, bungeeTurnSign: 1,
       startOffsetPx: 0,
+      isFrostA04Wall: false, circleCenterTrack: false,
+      isFrostA06Spire: false, spireStep: 0, spireRangePx: 0,
+      telegraphIndex: -1, telegraphTotal: 0,
     });
   }
 
@@ -271,6 +306,7 @@ export function createCombatState(options = {}) {
     tick: 0,
     ngPlus: options.ngPlus || 0,
     hitstopFrames: 0,
+    rejectedProjectileCount: 0,
     trauma: 0,
     shakeOffsetX: 0,
     shakeOffsetY: 0,
@@ -281,7 +317,7 @@ export function createCombatState(options = {}) {
     player: {
       id: 1,
       heroBase: options.heroBase || 'sev',
-      characterName: options.characterName || (options.heroBase === 'sevf' ? 'SevF' : 'Sev'),
+      characterName: options.characterName || getHeroDisplayName(options.heroBase),
       appearance: options.appearance ? { ...options.appearance } : null,
       heroForm: 'base',
       x: arenaW * 0.5,
@@ -362,6 +398,8 @@ export function createCombatState(options = {}) {
     missingCanonicalAssets: [],
     groundDrops: [],
     dropPickups: [],
+    absorbingDropRelics: [],
+    citadelProps: [],
     secretObjects: [],
     ascendingSouls: [],
     debugShowHulls: Boolean(options.debugShowHulls),
@@ -461,6 +499,69 @@ export function spawnDropSkillPickup(state, x, y, skillId = null) {
   return pk;
 }
 
+export function seedCitadelExplorationProps(state, wave = 1) {
+  if (!state) return [];
+  const w = state.arenaW || 1280;
+  const h = state.arenaH || 720;
+  const mx = (state.marginX || 56) + 74;
+  const my = (state.marginY || 64) + 58;
+  const rx = w - (state.marginX || 56) - 74;
+  const by = h - 92;
+  const wMod = Math.max(1, Number(wave) || 1);
+  const props = [
+    {
+      id: `prop_cache_${wMod}`,
+      kind: 'cracked_cache',
+      label: 'Cracked Ashlar Cache',
+      x: mx,
+      y: my,
+      radius: 22,
+      triggered: false,
+      triggerElements: ['fire'],
+      triggerSkills: ['FIRE', 'BOMB'],
+      cooldown: 0,
+    },
+    {
+      id: `prop_vent_${wMod}`,
+      kind: 'ember_vent',
+      label: 'Sealed Ember Vent',
+      x: rx,
+      y: my,
+      radius: 22,
+      triggered: false,
+      triggerElements: ['ice'],
+      triggerSkills: ['ICE'],
+      cooldown: 0,
+    },
+    {
+      id: `prop_pylon_${wMod}`,
+      kind: 'rune_pylon',
+      label: 'Citadel Rune Pylon',
+      x: mx,
+      y: by,
+      radius: 22,
+      triggered: false,
+      triggerElements: ['lightning', 'physical'],
+      triggerSkills: ['PIERCE', 'RAPID'],
+      cooldown: 0,
+    },
+    {
+      id: `prop_mirror_${wMod}`,
+      kind: 'shard_mirror',
+      label: 'Astral Prism Mirror',
+      x: rx,
+      y: by,
+      radius: 22,
+      triggered: false,
+      triggerElements: ['void', 'poison'],
+      triggerSkills: ['SPLIT', 'HOMING', 'TRI'],
+      cooldown: 0,
+    },
+  ];
+  state.citadelProps = props;
+  return props;
+}
+
 export function spawnAscendingSoul(state, x, y, large = false, colorHex = '#38bdf8') {
   if (!state?.ascendingSouls) return;
   if (state.ascendingSouls.length > 24) state.ascendingSouls.shift();
@@ -538,6 +639,8 @@ export function spawnAttackZone(state, cfg) {
     targetSocket: cfg.targetSocket || BODY_TARGET_SOCKETS.GROUND,
     elevationZ: typeof cfg.elevationZ === 'number' ? cfg.elevationZ : 10,
     strikeThicknessZ: typeof cfg.strikeThicknessZ === 'number' ? cfg.strikeThicknessZ : 24,
+    blocksMovement: Boolean(cfg.blocksMovement),
+    spireIndex: cfg.spireIndex || 0,
   };
   state.zones.push(z);
   return z;
@@ -578,6 +681,11 @@ export function applyStatusToPlayer(state, status, durationFrames = 120, srcX = 
 }
 
 export function spawnProjectile(state, cfg) {
+  const vCheck = validateFiniteProjectile(cfg, { requireVelocity: true });
+  if (!vCheck.ok) {
+    state.rejectedProjectileCount = (state.rejectedProjectileCount || 0) + 1;
+    return null;
+  }
   const pool = state.pools.projectiles;
   for (let i = 0; i < pool.length; i++) {
     const pr = pool[i];
@@ -760,6 +868,13 @@ export function spawnTelegraphHitbox(state, cfg) {
       hb.bungeeLeg2Len = cfg.bungeeLeg2Len || 210;
       hb.bungeeTurnSign = cfg.bungeeTurnSign || 1;
       hb.startOffsetPx = cfg.startOffsetPx || 0;
+      hb.isFrostA04Wall = Boolean(cfg.isFrostA04Wall);
+      hb.circleCenterTrack = Boolean(cfg.circleCenterTrack);
+      hb.isFrostA06Spire = Boolean(cfg.isFrostA06Spire);
+      hb.spireStep = cfg.spireStep || 0;
+      hb.spireRangePx = cfg.spireRangePx || 0;
+      hb.telegraphIndex = typeof cfg.telegraphIndex === 'number' ? cfg.telegraphIndex : -1;
+      hb.telegraphTotal = typeof cfg.telegraphTotal === 'number' ? cfg.telegraphTotal : 0;
       if (hb.shape.kind === 'capsule' && hb.startOffsetPx > 0) {
         const ang0 = hb.shape.angle || 0;
         const sx0 = hb.shape.x + Math.cos(ang0) * hb.startOffsetPx;
@@ -832,6 +947,7 @@ export function applyDamageToPlayer(state, rawDmg, srcX = 0, srcY = 0) {
   p.hitFlashFrames = 10;
   state.trauma = Math.min(1, state.trauma + 0.55);
   state.hitstopFrames = Math.max(state.hitstopFrames, 3);
+  triggerVisualHitstop(p, 3);
   spawnFloatText(state, p.x, p.y - 24, `-${finalDmg}`, '#fb7185', 1.18, 42);
   for (let i = 0; i < 10; i++) {
     const a = state.rng() * Math.PI * 2;
@@ -879,6 +995,7 @@ export function applyDamageToEnemy(state, enemy, dmg, isCrit = false, isDeadly =
 
   if (isCrit || isDeadly) {
     state.hitstopFrames = Math.max(state.hitstopFrames, ENGINE_CONSTANTS.HITSTOP_CRIT_FRAMES);
+    triggerVisualHitstop(enemy, ENGINE_CONSTANTS.HITSTOP_CRIT_FRAMES);
     state.trauma = Math.min(1, state.trauma + (isDeadly ? 0.22 : 0.12));
     state.events.push({ type: isDeadly ? 'deadly' : 'crit', x: enemy.x, y: enemy.y });
   } else {
@@ -906,6 +1023,7 @@ export function applyDamageToEnemy(state, enemy, dmg, isCrit = false, isDeadly =
     }
     if (enemy.isBoss) {
       state.hitstopFrames = Math.max(state.hitstopFrames, ENGINE_CONSTANTS.HITSTOP_KILL_FRAMES);
+      triggerVisualHitstop(enemy, ENGINE_CONSTANTS.HITSTOP_KILL_FRAMES);
       state.trauma = Math.min(1, state.trauma + 0.65);
       state.events.push({ type: 'bossKill', enemyId: enemy.bossId || enemy.id, x: enemy.x, y: enemy.y });
     } else {
@@ -1063,12 +1181,13 @@ function firePlayerPrimary(state) {
       isCrit: hit.isCrit, isDeadly: hit.isDeadly,
     });
   } else {
-    // Ranged weapons emit explicit 2.5D PROJECTILE at torso elevation
+    // Ranged weapons emit explicit 2.5D PROJECTILE from exact weapon-tip / muzzle origin
+    const muzzle = computeWeaponTipReleaseOrigin(p, wType, ang);
     spawnProjectile(state, {
       owner: 'player', kind: 'weapon', weaponType: wType, spriteKey: wType, packKey: 'core_items',
       resolution: ATTACK_RESOLUTION.PROJECTILE, targetSocket: BODY_TARGET_SOCKETS.TORSO,
       elevationZ: strikeZ, strikeThicknessZ: strikeThickZ,
-      x: p.x + Math.cos(ang) * 18, y: p.y + Math.sin(ang) * 18,
+      x: muzzle.x, y: muzzle.y,
       vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
       radius: wType === 'Staff' || wType === 'Crossbow' ? 12 : 11,
       damage: hit.damage, element: st.element || 'physical', colorHex: col,
@@ -1078,9 +1197,10 @@ function firePlayerPrimary(state) {
     });
   }
 
+  const wCurve = getWeaponClassPhaseCurve(wType);
   p.pose = 'active';
-  p.poseFrames = 12;
-  p.attackAnimDuration = 12;
+  p.poseFrames = wCurve.heavy ? 14 : 12;
+  p.attackAnimDuration = p.poseFrames;
   p.lastAttackWeaponType = wType;
   p.lastAttackResolution = isMelee ? ATTACK_RESOLUTION.SWEPT_MELEE : ATTACK_RESOLUTION.PROJECTILE;
   p.lastAimElevationZ = aim25.aimElevationZ;
@@ -1164,62 +1284,216 @@ export function executeDropSkillRelease(state) {
 }
 
 export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPeriodic = false, opts = {}) {
+  if (!state?.player) return false;
+  const gate = guardSpellTrigger(state, spellKey, opts.depth || 0);
+  if (!gate.allowed) return false;
+
   const p = state.player;
   const st = p.stats;
+  const spec = resolveItemSpellExecutionSpec(spellKey);
   const autoTarget = opts.autoTarget || null;
   const baseAng = typeof opts.aimAngle === 'number'
     ? opts.aimAngle
     : (autoTarget ? Math.atan2(autoTarget.y - p.y, autoTarget.x - p.x) : p.aimAngle);
   const eleColorMap = { physical: '#f8fafc', fire: '#f97316', ice: '#38bdf8', lightning: '#facc15', poison: '#4ade80', void: '#c084fc' };
-  const col = eleColorMap[st.element] || '#facc15';
-  const hit = computePlayerHitDamage(p, isPeriodic ? 1.5 : 2.1, true, state.rng, state.ngPlus);
+  const elem = spec.isCoreSignature ? (st.element || 'physical') : (spec.element || st.element || 'physical');
+  const col = spec.colorHex || eleColorMap[elem] || '#facc15';
+  const baseHit = computePlayerHitDamage(p, isPeriodic ? (spec.dmgMult || 1.5) : Math.max(1.8, (spec.dmgMult || 1.5) * 1.35), true, state.rng, state.ngPlus);
+  const arch = spec.archetype || 'fan';
+  const wType = spec.type === 'Spear' || spec.type === 'Javelin' ? spec.type : (spec.type === 'Staff' || spec.type === 'Wand' ? spec.type : 'Staff');
 
-  if (spellKey === 'spell_nova_ring' || spellKey === 'spell_aegis_nova') {
-    const bolts = 12;
-    for (let i = 0; i < bolts; i++) {
-      const ang = (Math.PI * 2 * i) / bolts;
+  if (spec.shieldGainPct > 0) {
+    p.shieldHp = Math.min(Math.round(p.maxHp * 0.45), p.shieldHp + Math.round(p.maxHp * spec.shieldGainPct));
+  }
+  if (spec.healOnCast > 0 && p.hp > 0 && p.hp < p.maxHp) {
+    p.hp = Math.min(p.maxHp, p.hp + spec.healOnCast);
+  }
+
+  if (arch === 'ring') {
+    const bolts = spec.count || 12;
+    const waves = spec.waves || 1;
+    const spd = spec.speed || 7.6;
+    for (let w = 0; w < waves; w++) {
+      const angOff = w * (Math.PI / bolts);
+      for (let i = 0; i < bolts; i++) {
+        const ang = (Math.PI * 2 * i) / bolts + angOff;
+        spawnProjectile(state, {
+          owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+          x: p.x, y: p.y, vx: Math.cos(ang) * (spd + w * 1.1), vy: Math.sin(ang) * (spd + w * 1.1),
+          radius: spec.radius || 14, damage: baseHit.damage, element: elem, colorHex: col,
+          angle: ang, maxLifeFrames: spec.maxLifeFrames || 85, pierceLeft: spec.pierceLeft ?? 1,
+          statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 90,
+          isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
+        });
+      }
+    }
+    spawnRadialWavefront(state, {
+      owner: 'player', element: elem, x: p.x, y: p.y,
+      maxRadius: Math.round(spd * 28), durationFrames: 36, label: spellKey,
+    });
+  } else if (arch === 'piercing') {
+    const count = spec.count || 1;
+    const spd = spec.speed || 14.5;
+    for (let i = 0; i < count; i++) {
+      const ang = baseAng + (i - (count - 1) * 0.5) * (spec.spreadRad || 0.12);
       spawnProjectile(state, {
-        owner: 'player', kind: 'spell', weaponType: 'Staff', packKey: 'core_items', spriteKey: spellKey,
-        x: p.x, y: p.y, vx: Math.cos(ang) * 7.6, vy: Math.sin(ang) * 7.6,
-        radius: 14, damage: hit.damage, element: st.element, colorHex: col,
-        angle: ang, maxLifeFrames: 85, pierceLeft: 1, isCrit: hit.isCrit, isDeadly: hit.isDeadly, isSpecial: true,
+        owner: 'player', kind: 'spell', weaponType: 'Spear', packKey: 'core_items', spriteKey: spellKey,
+        x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        radius: spec.radius || 16, damage: Math.round(baseHit.damage * 1.35), element: elem, colorHex: col,
+        angle: ang, maxLifeFrames: spec.maxLifeFrames || 90, pierceLeft: spec.pierceLeft || 6,
+        statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 100,
+        isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
       });
     }
-    if (spellKey === 'spell_aegis_nova') p.shieldHp = Math.min(Math.round(p.maxHp * 0.4), p.shieldHp + Math.round(p.maxHp * 0.15));
-  } else if (spellKey === 'spell_piercing_lance') {
-    spawnProjectile(state, {
-      owner: 'player', kind: 'spell', weaponType: 'Spear', packKey: 'core_items', spriteKey: spellKey,
-      x: p.x + Math.cos(baseAng) * 20, y: p.y + Math.sin(baseAng) * 20,
-      vx: Math.cos(baseAng) * 14.5, vy: Math.sin(baseAng) * 14.5,
-      radius: 16, damage: Math.round(hit.damage * 1.45), element: st.element, colorHex: col,
-      angle: baseAng, maxLifeFrames: 90, pierceLeft: 6, isCrit: hit.isCrit, isDeadly: hit.isDeadly, isSpecial: true,
-    });
-  } else if (spellKey === 'spell_meteor' || spellKey === 'spell_rain_barrage' || spellKey === 'spell_venom_cloud') {
+  } else if (arch === 'rain' || arch === 'prison') {
     const target = autoTarget || getNearestEnemy(state, state.input.aimX, state.input.aimY);
     const tx = target ? target.x : p.x + Math.cos(baseAng) * 220;
     const ty = target ? target.y : p.y + Math.sin(baseAng) * 220;
-    spawnTelegraphHitbox(state, {
-      owner: 'player', isCommitted: true, sourceEntityId: p.id,
-      shape: { kind: 'circle', x: tx, y: ty, radius: 92 },
-      lockFrame: 1, activeStartFrame: 4, activeEndFrame: 22, totalFrames: 26,
-      damage: Math.round(hit.damage * 1.8), element: st.element, label: spellKey, trackPlayer: false,
-    });
+    const drops = Math.min(4, Math.max(1, arch === 'prison' ? 1 : (spec.count >= 5 ? 3 : 1)));
+    for (let d = 0; d < drops; d++) {
+      const jx = d === 0 ? 0 : Math.cos(d * 2.1) * 58;
+      const jy = d === 0 ? 0 : Math.sin(d * 2.1) * 58;
+      spawnTelegraphHitbox(state, {
+        owner: 'player', isCommitted: true, sourceEntityId: p.id,
+        shape: { kind: 'circle', x: tx + jx, y: ty + jy, radius: spec.telegraphRadius || 92 },
+        lockFrame: 1, activeStartFrame: 4, activeEndFrame: 22, totalFrames: 26,
+        damage: Math.round(baseHit.damage * (drops > 1 ? 1.15 : 1.75)), element: elem, label: spellKey, trackPlayer: false,
+      });
+    }
+    if (arch === 'prison') {
+      const nodes = spec.count || 8;
+      for (let i = 0; i < nodes; i++) {
+        const a = (Math.PI * 2 * i) / nodes;
+        spawnProjectile(state, {
+          owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+          x: tx + Math.cos(a) * 68, y: ty + Math.sin(a) * 68,
+          vx: -Math.cos(a) * 2.6, vy: -Math.sin(a) * 2.6,
+          radius: 12, damage: Math.round(baseHit.damage * 0.6), element: elem, colorHex: col,
+          angle: a + Math.PI, maxLifeFrames: 38, pierceLeft: 2, isSpecial: true,
+        });
+      }
+    }
     for (let i = 0; i < 12; i++) {
       const a = (Math.PI * 2 * i) / 12;
       spawnParticle(state, tx, ty, Math.cos(a) * 3.5, Math.sin(a) * 3.5, col, 4, 24, '*');
     }
-  } else {
-    const bolts = 5;
-    for (let i = 0; i < bolts; i++) {
-      const ang = baseAng + (i - 2) * 0.16;
+  } else if (arch === 'boomerang') {
+    const count = spec.count || 1;
+    for (let i = 0; i < count; i++) {
+      const ang = baseAng + (i - (count - 1) * 0.5) * (spec.spreadRad || 0.34);
       spawnProjectile(state, {
-        owner: 'player', kind: 'spell', packKey: 'core_items', spriteKey: spellKey,
+        owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+        x: p.x + Math.cos(ang) * 20, y: p.y + Math.sin(ang) * 20,
+        vx: Math.cos(ang) * (spec.speed || 9.8), vy: Math.sin(ang) * (spec.speed || 9.8),
+        radius: spec.radius || 15, damage: baseHit.damage, element: elem, colorHex: col,
+        angle: ang, spin: 0.28, maxLifeFrames: spec.maxLifeFrames || 78, pierceLeft: spec.pierceLeft || 4,
+        boomerangAtFrame: spec.boomerangAtFrame || 28,
+        statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 90,
+        isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
+      });
+    }
+  } else if (arch === 'spiral') {
+    const arms = spec.count || 6;
+    const baseSpin = (state.tick || 0) * 0.14;
+    for (let i = 0; i < arms; i++) {
+      const ang = baseSpin + (Math.PI * 2 * i) / arms;
+      spawnProjectile(state, {
+        owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+        x: p.x + Math.cos(ang) * 16, y: p.y + Math.sin(ang) * 16,
+        vx: Math.cos(ang) * (spec.speed || 7.4), vy: Math.sin(ang) * (spec.speed || 7.4),
+        radius: spec.radius || 12, damage: baseHit.damage, element: elem, colorHex: col,
+        angle: ang, loopAmp: spec.loopAmp || 2.6, loopFreq: spec.loopFreq || 0.18, loopPhase: i * 0.7,
+        maxLifeFrames: spec.maxLifeFrames || 92, pierceLeft: spec.pierceLeft || 2,
+        statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 90,
+        isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
+      });
+    }
+  } else if (arch === 'wolves' || arch === 'summon' || arch === 'roamer') {
+    const count = spec.count || 2;
+    for (let i = 0; i < count; i++) {
+      const ang = baseAng + (i - (count - 1) * 0.5) * 0.45;
+      spawnProjectile(state, {
+        owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+        x: p.x + Math.cos(ang) * 22, y: p.y + Math.sin(ang) * 22,
+        vx: Math.cos(ang) * (spec.speed || 8.0), vy: Math.sin(ang) * (spec.speed || 8.0),
+        radius: spec.radius || 15, damage: baseHit.damage, element: elem, colorHex: col,
+        angle: ang, homing: true, pierceLeft: spec.pierceLeft || 3, bounceLeft: spec.bounceLeft || 2,
+        maxLifeFrames: spec.maxLifeFrames || 135,
+        statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 100,
+        isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
+      });
+    }
+  } else if (arch === 'burst') {
+    const bolts = spec.count || 8;
+    const waves = spec.waves || 1;
+    for (let w = 0; w < waves; w++) {
+      for (let i = 0; i < bolts; i++) {
+        const ang = baseAng + ((Math.PI * 2 * i) / bolts) + w * 0.25;
+        spawnProjectile(state, {
+          owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+          x: p.x + Math.cos(ang) * 14, y: p.y + Math.sin(ang) * 14,
+          vx: Math.cos(ang) * ((spec.speed || 8.2) + w * 1.4), vy: Math.sin(ang) * ((spec.speed || 8.2) + w * 1.4),
+          radius: spec.radius || 12, damage: baseHit.damage, element: elem, colorHex: col,
+          angle: ang, maxLifeFrames: spec.maxLifeFrames || 68, pierceLeft: 1,
+          explodeRadius: spec.explodeRadius || 48, shatterOnEnd: Boolean(spec.shatterOnEnd),
+          statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 90,
+          isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
+        });
+      }
+    }
+  } else if (arch === 'passive' || arch === 'aoeAttacker') {
+    const auraR = spec.auraRadius || 195;
+    spawnRadialWavefront(state, {
+      owner: 'player', element: elem, x: p.x, y: p.y,
+      maxRadius: auraR, durationFrames: 28, label: spellKey,
+    });
+    spawnTelegraphHitbox(state, {
+      owner: 'player', isCommitted: true, sourceEntityId: p.id,
+      shape: { kind: 'circle', x: p.x, y: p.y, radius: auraR },
+      lockFrame: 1, activeStartFrame: 2, activeEndFrame: 14, totalFrames: 18,
+      damage: Math.round(baseHit.damage * 1.25), element: elem, label: spellKey, trackPlayer: true,
+    });
+    const bolts = Math.max(4, spec.count || 4);
+    for (let i = 0; i < bolts; i++) {
+      const ang = (Math.PI * 2 * i) / bolts;
+      spawnProjectile(state, {
+        owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+        x: p.x, y: p.y, vx: Math.cos(ang) * 6.8, vy: Math.sin(ang) * 6.8,
+        radius: 11, damage: Math.round(baseHit.damage * 0.65), element: elem, colorHex: col,
+        angle: ang, maxLifeFrames: 38, pierceLeft: 1, isSpecial: true,
+      });
+    }
+  } else if (arch === 'single') {
+    spawnProjectile(state, {
+      owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+      x: p.x + Math.cos(baseAng) * 20, y: p.y + Math.sin(baseAng) * 20,
+      vx: Math.cos(baseAng) * (spec.speed || 11.4), vy: Math.sin(baseAng) * (spec.speed || 11.4),
+      radius: spec.radius || 15, damage: baseHit.damage, element: elem, colorHex: col,
+      angle: baseAng, maxLifeFrames: spec.maxLifeFrames || 96, pierceLeft: spec.pierceLeft ?? 2,
+      explodeRadius: spec.explodeRadius || 0, shatterOnEnd: Boolean(spec.shatterOnEnd),
+      splitOnImpact: Boolean(spec.splitOnImpact),
+      statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 95,
+      isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
+    });
+  } else {
+    // 'fan', 'sinefan', 'zigzag', 'bounce'
+    const bolts = spec.count || 5;
+    const step = bolts > 1 ? ((spec.spreadRad || 0.64) / (bolts - 1)) : 0;
+    const spd = spec.speed || 9.5;
+    for (let i = 0; i < bolts; i++) {
+      const ang = baseAng + (i - (bolts - 1) * 0.5) * step;
+      spawnProjectile(state, {
+        owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
         x: p.x + Math.cos(ang) * 18, y: p.y + Math.sin(ang) * 18,
-        vx: Math.cos(ang) * 9.5, vy: Math.sin(ang) * 9.5,
-        radius: 13, damage: hit.damage, element: st.element, colorHex: col,
-        angle: ang, maxLifeFrames: 105, pierceLeft: 2,
-        bounceLeft: spellKey === 'spell_boomerang_glaive' || spellKey === 'spell_chain_lightning' ? 2 : 0,
-        isCrit: hit.isCrit, isDeadly: hit.isDeadly, isSpecial: true,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        radius: spec.radius || 13, damage: baseHit.damage, element: elem, colorHex: col,
+        angle: ang, maxLifeFrames: spec.maxLifeFrames || 105,
+        pierceLeft: spec.pierceLeft ?? 2,
+        bounceLeft: spec.bounceLeft || ((spellKey === 'spell_boomerang_glaive' || spellKey === 'spell_chain_lightning') ? 2 : 0),
+        loopAmp: spec.loopAmp || 0, loopFreq: spec.loopFreq || 0.24, loopPhase: i * 0.8,
+        statusEffect: spec.statusEffect || '', statusFrames: spec.statusFrames || 95,
+        isCrit: baseHit.isCrit, isDeadly: baseHit.isDeadly, isSpecial: true,
       });
     }
   }
@@ -1227,7 +1501,8 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
   p.pose = 'windup';
   p.poseFrames = 14;
   p.autoSignaturesCast = (p.autoSignaturesCast || 0) + 1;
-  state.events.push({ type: 'signature', spellKey, automatic: true });
+  state.events.push({ type: 'signature', spellKey, archetype: arch, element: elem, automatic: true, depth: gate.depth });
+  return true;
 }
 
 export function startSpaceInvadersMode(state) {
@@ -1347,7 +1622,36 @@ function checkPickupCollisions(state) {
     if (pk.life > pk.maxLife) { state.dropPickups.splice(i, 1); continue; }
     if (Math.hypot(p.x - pk.x, p.y - pk.y) < 30) {
       equipDropSkill(state, pk.skillId, 'auto');
+      if (state.absorbingDropRelics) {
+        if (state.absorbingDropRelics.length >= 12) state.absorbingDropRelics.shift();
+        state.absorbingDropRelics.push({
+          x: pk.x,
+          y: pk.y,
+          skillId: pk.skillId,
+          life: pk.life,
+          maxLife: pk.maxLife,
+          pickedUp: true,
+          pickupAnim: 1,
+          pickupDuration: 18,
+        });
+      }
       state.dropPickups.splice(i, 1);
+    }
+  }
+
+  if (Array.isArray(state.absorbingDropRelics)) {
+    for (let i = state.absorbingDropRelics.length - 1; i >= 0; i--) {
+      const ab = state.absorbingDropRelics[i];
+      ab.pickupAnim = (ab.pickupAnim || 0) + 1;
+      if (ab.pickupAnim > (ab.pickupDuration || 18)) {
+        state.absorbingDropRelics.splice(i, 1);
+      }
+    }
+  }
+
+  if (Array.isArray(state.citadelProps)) {
+    for (let i = 0; i < state.citadelProps.length; i++) {
+      if ((state.citadelProps[i].cooldown || 0) > 0) state.citadelProps[i].cooldown--;
     }
   }
 
@@ -1399,13 +1703,14 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
   state.shakeOffsetX = shakeMag > 0.1 ? (fxRand() * 2 - 1) * shakeMag : 0;
   state.shakeOffsetY = shakeMag > 0.1 ? (fxRand() * 2 - 1) * shakeMag : 0;
 
+  // Visual-only hitstop: NEVER pauses the 60 Hz simulation clock, projectiles, timers, or boss directors.
   if (state.hitstopFrames > 0) {
     state.hitstopFrames--;
-    return;
   }
 
   const p = state.player;
   const st = p.stats;
+  stepVisualHitstop(p);
 
   tickInputBuffer(state.inputBuffer);
 
@@ -1465,8 +1770,27 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
   p.animTime = (p.animTime || 0) + 1;
   if (p.poseFrames > 0) {
     p.poseFrames--;
-    if (p.poseFrames === 0) p.pose = 'idle';
+    const atkDur = Math.max(1, p.attackAnimDuration || 12);
+    const atkProg = 1 - p.poseFrames / atkDur;
+    const mInfo = evaluateWeaponPhaseMotion(p.lastAttackWeaponType || st.weaponType || 'Sword', atkProg, _stepMotionScratch);
+    p.attackCancelOpen = Boolean(mInfo.isCancelOpen);
+    if (p.poseFrames === 0) {
+      p.pose = 'idle';
+      p.attackCancelOpen = false;
+    }
   }
+  const pTargetAnim = p.hp <= 0 || p.isDead
+    ? UNIVERSAL_ANIM_STATES.DEFEAT
+    : p.dashActiveFrames > 0
+      ? UNIVERSAL_ANIM_STATES.DASH
+      : (p.poseFrames > 0 && (p.pose === 'active' || p.pose === 'attack'))
+        ? ((getWeaponClassPhaseCurve(p.lastAttackWeaponType || st.weaponType || 'Sword').isMelee) ? UNIVERSAL_ANIM_STATES.ATTACK : UNIVERSAL_ANIM_STATES.CAST)
+        : (p.hitFlashFrames > 2)
+          ? UNIVERSAL_ANIM_STATES.HIT_REACT
+          : (p.heroForm && p.heroForm !== 'base' && p.transformAnimFrames > 0)
+            ? UNIVERSAL_ANIM_STATES.TRANSFORM
+            : (Math.hypot(p.vx || 0, p.vy || 0) > 0.25 ? UNIVERSAL_ANIM_STATES.WALK : UNIVERSAL_ANIM_STATES.IDLE);
+  stepEntityAnimController(p, pTargetAnim, p.attackAnimDuration || 12);
 
   let mx = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
   let my = (state.input.down ? 1 : 0) - (state.input.up ? 1 : 0);
@@ -1630,7 +1954,18 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
           const ang = Math.atan2(p.y - src.y, p.x - src.x);
           const effAng = ang + (hb.rayAngleOffset || 0);
           hb.lockedAngle = effAng;
-          if (hb.shape.kind === 'circle' || hb.shape.kind === 'ellipse') {
+          if (hb.isFrostA06Spire && hb.shape.kind === 'circle') {
+            const u = (hb.spireStep || 1) / Math.max(1, hb.telegraphTotal || 5);
+            const maxR = hb.spireRangePx || 460;
+            const d = 52 + (maxR - 52) * u;
+            const sx = Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, src.x + Math.cos(effAng) * d));
+            const sy = Math.max(state.marginY + 36, Math.min(state.arenaH - 64, src.y + Math.sin(effAng) * d));
+            hb.shape.x = sx;
+            hb.shape.y = sy;
+            hb.shape.angle = effAng;
+            if (!Array.isArray(src.pendingSpireCoords)) src.pendingSpireCoords = [];
+            src.pendingSpireCoords[(hb.spireStep || 1) - 1] = { x: sx, y: sy };
+          } else if (hb.shape.kind === 'circle' || hb.shape.kind === 'ellipse') {
             if (hb.zoneOffsetX || hb.zoneOffsetY) {
               hb.shape.x = Math.max(state.marginX + 50, Math.min(state.arenaW - state.marginX - 50, p.x + hb.zoneOffsetX));
               hb.shape.y = Math.max(state.marginY + 50, Math.min(state.arenaH - 70, p.y + hb.zoneOffsetY));
@@ -1638,6 +1973,11 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
               hb.shape.x = p.x; hb.shape.y = p.y;
             }
             hb.shape.angle = effAng;
+          } else if (hb.isFrostA04Wall || hb.circleCenterTrack) {
+            hb.shape.x = p.x;
+            hb.shape.y = p.y;
+            hb.originLockX = p.x;
+            hb.originLockY = p.y;
           } else if (hb.isBungeeLeg2 && hb.shape.kind === 'capsule') {
             const bendX = src.x + Math.cos(ang) * (hb.bungeeLeg1Len || 260);
             const bendY = src.y + Math.sin(ang) * (hb.bungeeLeg1Len || 260);
@@ -1755,6 +2095,40 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
             hb.hitMobIds.push(en.id);
             if (hb.sharedHitMobIds) hb.sharedHitMobIds.push(en.id);
             const dealt = applyDamageToEnemy(state, en, hb.damage, false, false);
+            if (dealt > 0) {
+              // Secret of Mana Impact Weight Trio: hit-only micro-hitstop (0 on whiff),
+              // directional contact-point sparks, and flinch/knockback on non-boss targets.
+              const wTypeHit = p.lastAttackWeaponType || st.weaponType || 'Sword';
+              const impact = resolveImpactWeightSpec({
+                weaponType: wTypeHit,
+                didHit: true,
+                isMelee: true,
+                isKill: Boolean(en.dead),
+                isBoss: Boolean(en.isBoss),
+              });
+              if (impact.hitstopFrames > 0) {
+                state.hitstopFrames = Math.max(state.hitstopFrames, impact.hitstopFrames);
+                triggerVisualHitstop(p, impact.hitstopFrames);
+                triggerVisualHitstop(en, impact.hitstopFrames);
+              }
+              if (impact.traumaAdd > 0) {
+                state.trauma = Math.min(1, state.trauma + impact.traumaAdd);
+              }
+              const contactX = (p.x + en.x) * 0.5;
+              const contactY = (p.y + en.y) * 0.5;
+              const hitAng = Math.atan2(en.y - p.y, en.x - p.x);
+              for (let spI = 0; spI < impact.sparkCount; spI++) {
+                const spread = (state.rng() - 0.5) * 1.35;
+                const spd = 2.0 + state.rng() * 3.8;
+                spawnParticle(state, contactX, contactY, Math.cos(hitAng + spread) * spd, Math.sin(hitAng + spread) * spd, spI % 2 === 0 ? '#fef08a' : '#f8fafc', 2.8, 13, '*');
+              }
+              if (!en.isBoss && !en.dead && impact.knockbackPx > 0) {
+                en.x += Math.cos(hitAng) * impact.knockbackPx;
+                en.y += Math.sin(hitAng) * impact.knockbackPx;
+                en.flinchFrames = Math.max(en.flinchFrames || 0, impact.flinchFrames);
+                clampToArena(state, en, 24);
+              }
+            }
             if (hb.element && hb.element !== 'physical' && dealt > 0 && !en.dead) {
               const r = applyElementalAuraAndReaction(state, en, hb.element, dealt, st.eleDmgPct || 0, p.heroForm || 'base');
               if (r.triggered && r.bonusDamage > 0) {
@@ -1807,13 +2181,17 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
           while (diff < -Math.PI) diff += Math.PI * 2;
           if (Math.abs(diff) <= 0.34) { inGap = true; break; }
         }
-        if (!inGap && z.lifeFrames % 18 === 0) {
-          const pushR = dist < z.radius ? z.radius - 26 : z.radius + 26;
+        if (!inGap) {
+          const pushR = dist < z.radius
+            ? (z.radius - thickness - p.hurtboxRadius * 0.75)
+            : (z.radius + thickness + p.hurtboxRadius * 0.75);
           p.x = z.x + Math.cos(ang) * pushR;
           p.y = z.y + Math.sin(ang) * pushR;
           clampToArena(state, p, 24);
-          applyDamageToPlayer(state, z.damage, z.x, z.y);
-          applyStatusToPlayer(state, 'SLOW', 75);
+          if (z.lifeFrames % 18 === 0) {
+            applyDamageToPlayer(state, z.damage, z.x, z.y);
+            applyStatusToPlayer(state, 'SLOW', 75);
+          }
         }
       }
       continue;
@@ -1838,8 +2216,17 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       continue;
     }
 
-    const inZone = Math.hypot(p.x - z.x, p.y - z.y) <= z.radius + p.hurtboxRadius * 0.7;
+    const dZone = Math.hypot(p.x - z.x, p.y - z.y);
+    const inZone = dZone <= z.radius + p.hurtboxRadius * 0.7;
     if (inZone) {
+      if (z.blocksMovement) {
+        const minSep = z.radius + p.hurtboxRadius * 0.75;
+        const ux = dZone > 0.001 ? (p.x - z.x) / dZone : 1;
+        const uy = dZone > 0.001 ? (p.y - z.y) / dZone : 0;
+        p.x = z.x + ux * minSep;
+        p.y = z.y + uy * minSep;
+        clampToArena(state, p, 24);
+      }
       if (z.hitOnce && !z.didHit) {
         z.didHit = true;
         applyDamageToPlayer(state, z.damage, z.x, z.y);
@@ -1933,6 +2320,11 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
   for (let i = 0; i < projs.length; i++) {
     const pr = projs[i];
     if (!pr.active) continue;
+    if (!Number.isFinite(pr.x) || !Number.isFinite(pr.y) || !Number.isFinite(pr.vx) || !Number.isFinite(pr.vy)) {
+      pr.active = false;
+      state.rejectedProjectileCount = (state.rejectedProjectileCount || 0) + 1;
+      continue;
+    }
     pr.lifeFrames++;
     if (pr.lifeFrames > pr.maxLifeFrames) {
       if (pr.owner === 'enemy') triggerEnemyProjEnd(pr, false);
@@ -1940,17 +2332,24 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
       continue;
     }
 
-    if (pr.owner === 'enemy' && pr.boomerangAtFrame > 0 && !pr.returnedOnce && pr.lifeFrames >= pr.boomerangAtFrame) {
+    if (pr.boomerangAtFrame > 0 && !pr.returnedOnce && pr.lifeFrames >= pr.boomerangAtFrame) {
       pr.returnedOnce = true;
-      const caster = (!pr.straightReturn && pr.casterEntityId) ? state.enemies.find((e) => e.id === pr.casterEntityId && !e.dead) : null;
-      if (caster) {
-        const spd = Math.hypot(pr.vx, pr.vy) || 7.2;
-        const aBack = Math.atan2(caster.y - pr.y, caster.x - pr.x);
+      if (pr.owner === 'player' && state.player) {
+        const spd = Math.hypot(pr.vx, pr.vy) || 8.5;
+        const aBack = Math.atan2(state.player.y - pr.y, state.player.x - pr.x);
         pr.vx = Math.cos(aBack) * spd;
         pr.vy = Math.sin(aBack) * spd;
       } else {
-        pr.vx = -pr.vx;
-        pr.vy = -pr.vy;
+        const caster = (!pr.straightReturn && pr.casterEntityId) ? state.enemies.find((e) => e.id === pr.casterEntityId && !e.dead) : null;
+        if (caster) {
+          const spd = Math.hypot(pr.vx, pr.vy) || 7.2;
+          const aBack = Math.atan2(caster.y - pr.y, caster.x - pr.x);
+          pr.vx = Math.cos(aBack) * spd;
+          pr.vy = Math.sin(aBack) * spd;
+        } else {
+          pr.vx = -pr.vx;
+          pr.vy = -pr.vy;
+        }
       }
     }
 
@@ -2111,6 +2510,61 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
           break;
         }
       }
+
+      // Drop Skill & Elemental Citadel Environmental Interactions
+      if (pr.active && Array.isArray(state.citadelProps) && state.citadelProps.length > 0) {
+        const comboUpper = String(pr.dropComboKey || '').toUpperCase();
+        const elLower = String(pr.element || '').toLowerCase();
+        for (let cpIdx = 0; cpIdx < state.citadelProps.length; cpIdx++) {
+          const prop = state.citadelProps[cpIdx];
+          if (!prop || prop.triggered || (prop.cooldown || 0) > 0) continue;
+          const distP = Math.hypot(prop.x - pr.x, prop.y - pr.y);
+          if (distP > prop.radius + (pr.radius || 12)) continue;
+          const matchEl = prop.triggerElements?.includes(elLower);
+          const matchSkill = prop.triggerSkills?.some((sk) => comboUpper.includes(sk));
+          if (!matchEl && !matchSkill) continue;
+
+          if (prop.kind === 'cracked_cache') {
+            prop.triggered = true;
+            p.potionCharges = Math.min(p.maxPotionCharges || 3, (p.potionCharges || 0) + 1);
+            spawnFloatText(state, prop.x, prop.y - 24, 'CACHE BREACHED +POTION', '#fb923c', 1.05, 52);
+            state.events.push({ type: 'citadelPropTriggered', kind: prop.kind, skill: comboUpper || elLower });
+          } else if (prop.kind === 'ember_vent') {
+            prop.triggered = true;
+            p.shieldHp = Math.min(Math.round(p.maxHp * 0.4), (p.shieldHp || 0) + 18);
+            spawnFloatText(state, prop.x, prop.y - 24, 'VENT QUENCHED +18 WARD', '#38bdf8', 1.05, 52);
+            state.events.push({ type: 'citadelPropTriggered', kind: prop.kind, skill: comboUpper || elLower });
+          } else if (prop.kind === 'rune_pylon') {
+            prop.cooldown = 180;
+            const shockDmg = Math.max(14, Math.round(pr.damage * 0.85));
+            for (let eIdx = 0; eIdx < enLen; eIdx++) {
+              const other = enemies[eIdx];
+              if (!other || other.dead || other.hp <= 0) continue;
+              if (Math.hypot(other.x - prop.x, other.y - prop.y) <= 240) {
+                applyDamageToEnemy(state, other, shockDmg, false, false);
+              }
+            }
+            spawnFloatText(state, prop.x, prop.y - 24, 'PYLON RESONANCE!', '#facc15', 1.05, 48);
+            state.events.push({ type: 'citadelPropTriggered', kind: prop.kind, skill: comboUpper || elLower });
+          } else if (prop.kind === 'shard_mirror') {
+            prop.cooldown = 150;
+            const nearest = getNearestEnemy(state, prop.x, prop.y);
+            const mAng = nearest ? Math.atan2(nearest.y - prop.y, nearest.x - prop.x) : pr.angle + Math.PI;
+            spawnProjectile(state, {
+              owner: 'player', kind: 'dropskill', dropComboKey: pr.dropComboKey || 'SPLIT',
+              x: prop.x, y: prop.y, vx: Math.cos(mAng) * 10.5, vy: Math.sin(mAng) * 10.5,
+              radius: 10, damage: Math.max(12, Math.round(pr.damage * 0.8)),
+              element: pr.element || 'void', colorHex: '#e879f9', maxLifeFrames: 70, homing: true, isDropSkill: true,
+            });
+            spawnFloatText(state, prop.x, prop.y - 24, 'PRISM REFRACTED!', '#f0abfc', 1.05, 48);
+            state.events.push({ type: 'citadelPropTriggered', kind: prop.kind, skill: comboUpper || elLower });
+          }
+          for (let k = 0; k < 8; k++) {
+            const pa = (Math.PI * 2 * k) / 8;
+            spawnParticle(state, prop.x, prop.y, Math.cos(pa) * 3.0, Math.sin(pa) * 3.0, '#fef08a', 3.5, 18, '*');
+          }
+        }
+      }
     }
   }
 
@@ -2146,14 +2600,24 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     for (let i = 0; i < state.enemies.length; i++) {
       const en = state.enemies[i];
       if (!en || en.dead || en.hp <= 0) continue;
+      stepVisualHitstop(en);
       if ((en.auraFrames || 0) > 0) {
         en.auraFrames--;
         if (en.auraFrames === 0) { en.auraElement = null; en.elementalAura = null; }
       }
       if ((en.chillFrames || 0) > 0) en.chillFrames--;
+      if ((en.flinchFrames || 0) > 0) en.flinchFrames--;
       if ((en.armorShredFrames || 0) > 0) {
         en.armorShredFrames--;
         if (en.armorShredFrames === 0) en.armorShredMult = 1;
+      }
+      if (!en.isBoss) {
+        const mobAnim = (en.flinchFrames || 0) > 0
+          ? UNIVERSAL_ANIM_STATES.HIT_REACT
+          : (en.pose === 'active')
+            ? UNIVERSAL_ANIM_STATES.ATTACK
+            : UNIVERSAL_ANIM_STATES.WALK;
+        stepEntityAnimController(en, mobAnim, 16);
       }
       if (!en.hullClass || !Number.isFinite(en.collisionRadius)) {
         applyStandardHullToEntity(en, { isBoss: Boolean(en.isBoss), isElite: Boolean(en.isElite) });

@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch4",
+  "bossId": "bananqueen",
+  "displayName": "Banan Queen",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_bananqueen.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch4/bananqueen_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "bananqueen",
+      "slotId": "A01",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Slippery Banana Peel (30s)",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 28,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 76,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "bananqueen",
+      "slotId": "A02",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Banana Bunch Cluster Grenade",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 88,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "bananqueen",
+      "slotId": "A03",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Banana Sceptre Lunge Swipe",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "bananqueen",
+      "slotId": "A04",
+      "attackClass": "SELF_BUFF",
+      "name": "Banana Feast Haste & Trail",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 16,
+        "fire": 28,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 38,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "bananqueen",
+      "slotId": "A05",
+      "attackClass": "LEAP_SLAM",
+      "name": "Banana Meteor Shower Jump",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 46,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "bananqueen",
+      "slotId": "A06",
+      "attackClass": "SPREAD_FAN",
+      "name": "4-5 AoE Rapid Banana Toss",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 220,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "bananqueen",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Spinning Royal Crown OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 46,
+        "fire": 76,
+        "dur": 112
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 89,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

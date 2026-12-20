@@ -334,7 +334,7 @@ test('9. Space Invaders Tribute, Persistent Corpse, 70/130px Souls, Dacer Quotes
   // Dacer 31 entries + curly quotes + Sora gatekeeper truth
   assert.equal(DACERD_STORY.length, 31);
   assert.ok(typographicQuotes('"Home"').includes('“Home”'));
-  assert.ok(getDacerLoreForWave(28).line.includes('Jamina'));
+  assert.ok(getDacerLoreForWave(28).line.includes('Sahra'));
 
   // 30 Boss Motifs (preserving BOSS_MOTIFS_21) + 7 Terrain Motifs + Exclusive A-minor Banana Motif + Cancellable Scheduler
   assert.equal(Object.keys(BOSS_MOTIFS_21).length, 21);

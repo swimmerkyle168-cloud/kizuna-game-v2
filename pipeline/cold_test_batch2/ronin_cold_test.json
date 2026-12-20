@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch2",
+  "bossId": "ronin",
+  "displayName": "Ronin",
+  "protectedBenchmark": true,
+  "packFile": "models/pack/boss_ronin.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch2/ronin_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "ronin",
+      "slotId": "A01",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Iaijutsu Horizon Cut",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 47,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "ronin",
+      "slotId": "A02",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Windslash Crescent",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 32,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 44,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "ronin",
+      "slotId": "A03",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "3 Staggered Windslashes",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 82
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "ronin",
+      "slotId": "A04",
+      "attackClass": "SPREAD_FAN",
+      "name": "6-Chakram / Shuriken Cone",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 40,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "ronin",
+      "slotId": "A05",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Omnislash 3x Dash",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 28,
+        "dur": 88
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 43,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "ronin",
+      "slotId": "A06",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Caltrop Spike Traps (10s)",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 24,
+        "fire": 38,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 48,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "ronin",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Yumi Longbow OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 52,
+        "fire": 84,
+        "dur": 118
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 94,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

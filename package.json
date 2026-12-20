@@ -8,6 +8,8 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs; do node --check \"$f\"; done",
+    "build:release": "node scripts/build_release.mjs",
+    "test:all": "node --test tests/*.test.mjs",
     "lint": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs; do node --check \"$f\"; done",
     "pipeline:run": "node scripts/run-handoff.mjs",
     "pipeline:sync": "node scripts/run-handoff.mjs --sync-exports",

@@ -36,8 +36,47 @@ import {
   HERO_FOOT_OFFSET_Y,
   getHeroRenderScale,
 } from '../game/hero_avatar_rig.mjs';
+import {
+  UNIVERSAL_ANIM_STATES,
+  BOSS_SECONDARY_MOTION_BINDINGS,
+  evaluateWeaponPhaseMotion,
+  getWeaponClassPhaseCurve,
+  computeWeaponTransformSnapshot,
+} from '../game/universal_animation_controller.mjs';
+import {
+  BOSS_ENHANCEMENT_SCHEMA_VERSION,
+  resolveBossEnhancement,
+} from '../game/boss_enhancement_layer.mjs';
 
 export const CALIBRATION_OVERLAY_VERSION = '1.0.0-cmp22';
+export const CALIBRATION_CONSOLIDATED_CONTRACT = true;
+
+export function inspectWeaponClassCurve(weaponType = 'Sword', sampleCount = 16) {
+  const curve = getWeaponClassPhaseCurve(weaponType);
+  const samples = [];
+  const n = Math.max(2, Math.round(sampleCount));
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const snap = computeWeaponTransformSnapshot(weaponType, t, 0, 0, 0);
+    samples.push({
+      t: Number(t.toFixed(3)),
+      phase: snap.phase,
+      isReleaseWindow: snap.isReleaseWindow,
+      isCancelOpen: snap.isCancelOpen,
+      reachPx: Number(snap.reachPx.toFixed(2)),
+      smearAlpha: Number(snap.smearAlpha.toFixed(3)),
+    });
+  }
+  return {
+    weaponClass: curve.weaponClass,
+    style: curve.style,
+    isMelee: curve.isMelee,
+    hitstopFramesVisualOnly: curve.hitstopFrames,
+    cancelAt: curve.cancelAt,
+    releaseT: curve.releaseT,
+    samples,
+  };
+}
 
 function extractCapsulesFromEnvelope(env) {
   const capsules = [];
@@ -153,6 +192,8 @@ export function buildTimelineEventInspector(bossId, attackId = 'A01', totalFrame
     attackId,
     totalFrames,
     hasCalibratedProfile: Boolean(profile),
+    universalAnimStates: UNIVERSAL_ANIM_STATES,
+    hitstopMode: 'visual_only_sprite_micro_freeze',
     timeline,
     frames,
     activeFrameCount,
@@ -450,7 +491,94 @@ export function evaluateCalibrationSnapshot({
     contact,
     elevationGate,
     currentFrameAudit,
+    sharedWeaponMotion: evaluateWeaponPhaseMotion('Sword', frameIdx / Math.max(1, totalFrames - 1)),
+    hitstopMode: 'visual_only_sprite_micro_freeze',
     distanceBossToHeroWu: Number(pxToWu(Math.hypot(playerX - originX, playerY - originY)).toFixed(3)),
+  };
+}
+
+/**
+ * Unreal-style Animation Insights synchronized frame trace for Creator Sandbox inspection.
+ * Combines animation state/frame, notify events, grip/tip coordinates, swept capsules,
+ * hurtbox contact verdict, visual-only hitstop, secondary-motion spring, eval µs, and cache state.
+ */
+export function buildAnimationInsightsFrameTrace({
+  bossId = 'ronin',
+  attackId = 'A01',
+  originX = 480,
+  originY = 340,
+  playerX = 620,
+  playerY = 340,
+  playerGender = 'male',
+  playerForm = 'base',
+  playerBaseZ = 0,
+  aimAngle = 0,
+  frameIdx = 7,
+  totalFrames = 16,
+  scale = 1.0,
+  springState = null,
+  cacheStatus = 'CACHE_HIT',
+  spec = null,
+} = {}) {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const snapshot = evaluateCalibrationSnapshot({
+    bossId,
+    attackId,
+    originX,
+    originY,
+    playerX,
+    playerY,
+    playerGender,
+    playerForm,
+    playerBaseZ,
+    aimAngle,
+    frameIdx,
+    totalFrames,
+    scale,
+    spec,
+  });
+  const timelineInspector = buildTimelineEventInspector(bossId, attackId, totalFrames);
+  const evalUs = Number((((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) * 1000).toFixed(1));
+  const binding = BOSS_SECONDARY_MOTION_BINDINGS[bossId] || null;
+  const verdict = snapshot.contact.hit
+    ? `HIT:${snapshot.contact.hitStation || 'CONTACT'}`
+    : (snapshot.contact.grazed ? 'GRAZE' : (snapshot.contact.rejectionReason || 'CLEAR'));
+  const stage = snapshot.currentFrameAudit?.stage || 'IDLE';
+  const animState = stage === 'ACTIVE'
+    ? UNIVERSAL_ANIM_STATES.ATTACK
+    : (stage === 'RECOVERY' ? UNIVERSAL_ANIM_STATES.RECOVERY : UNIVERSAL_ANIM_STATES.WINDUP);
+
+  const enhancement = resolveBossEnhancement(bossId, attackId);
+
+  return {
+    bossId,
+    attackId,
+    enhancementSchemaVersion: BOSS_ENHANCEMENT_SCHEMA_VERSION,
+    enhancement: enhancement || null,
+    frameIdx,
+    totalFrames,
+    animState,
+    stage,
+    notifiesFired: snapshot.currentFrameAudit?.eventsFired || [],
+    hitWindowOpen: Boolean(snapshot.currentFrameAudit?.hitWindowOpen),
+    showTelegraph: Boolean(snapshot.currentFrameAudit?.showTelegraph),
+    weaponGrip: snapshot.envelope?.weaponGrip || null,
+    weaponTip: snapshot.envelope?.weaponTip || null,
+    capsuleCount: snapshot.capsules.length,
+    telegraphCount: Array.isArray(snapshot.envelope?.telegraphShapes) ? snapshot.envelope.telegraphShapes.length : 0,
+    contactVerdict: verdict,
+    visualHitstopFrames: snapshot.contact.hit ? (snapshot.sharedWeaponMotion?.curve?.hitstopFrames ?? 2) : 0,
+    hitstopMode: 'visual_only_sprite_micro_freeze',
+    secondaryMotion: {
+      bound: Boolean(binding),
+      material: binding?.material || 'none',
+      dispX: Number((springState?.dispX || 0).toFixed(2)),
+      dispY: Number((springState?.dispY || 0).toFixed(2)),
+    },
+    evalUs,
+    cacheStatus: String(cacheStatus || 'CACHE_HIT'),
+    timelineFrames: timelineInspector.frames,
+    snapshot,
   };
 }
 
@@ -620,6 +748,80 @@ export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {})
   ctx.fillStyle = '#e2e8f0';
   ctx.fillText(`Verdict: ${verdict} · horizDist ${snapshot.contact.horizontalDistPx}px · gapZ ${snapshot.contact.elevationGapZ}px`, 22, 65);
 
+  // 7. Synchronized 16-Frame Unreal-Style Animation Insights Strip (optional toggle)
+  if (overlayState.showInsights) {
+    const trace = buildAnimationInsightsFrameTrace({
+      bossId,
+      attackId,
+      originX,
+      originY,
+      playerX,
+      playerY,
+      playerGender: snapshot.hero.gender,
+      playerForm: snapshot.hero.form,
+      playerBaseZ: snapshot.hero.baseZ,
+      aimAngle,
+      frameIdx: fi,
+      scale,
+      springState: frameInfo?.springState || null,
+      cacheStatus: frameInfo?.cacheStatus || 'PACK_CACHED',
+    });
+    const stripX = 14;
+    const stripY = 82;
+    const stripW = 390;
+    const stripH = 82;
+    ctx.fillStyle = 'rgba(9, 12, 20, 0.90)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.60)';
+    ctx.lineWidth = 1;
+    ctx.fillRect(stripX, stripY, stripW, stripH);
+    ctx.strokeRect(stripX, stripY, stripW, stripH);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 10.5px monospace';
+    const enhTag = trace.enhancement ? `ENH:${trace.enhancementSchemaVersion}` : `ENH:BASE`;
+    ctx.fillText(
+      `ANIMATION INSIGHTS · ${trace.animState} · HS:${trace.visualHitstopFrames}f · ${trace.evalUs}us · ${trace.cacheStatus} · ${enhTag}`,
+      stripX + 8,
+      stripY + 15,
+    );
+
+    // 16-frame track cells
+    const cellW = 21;
+    const trackX = stripX + 8;
+    const trackY = stripY + 23;
+    for (let f = 0; f < trace.timelineFrames.length && f < 16; f++) {
+      const fr = trace.timelineFrames[f];
+      const cx = trackX + f * (cellW + 2);
+      ctx.fillStyle = fr.isActive
+        ? 'rgba(248, 113, 113, 0.72)'
+        : (fr.stage === 'RECOVERY' ? 'rgba(52, 211, 153, 0.40)' : 'rgba(245, 208, 115, 0.32)');
+      ctx.fillRect(cx, trackY, cellW, 18);
+      if (f === fi) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, trackY, cellW, 18);
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '9.5px monospace';
+      ctx.fillText(String(f).padStart(2, '0'), cx + 4, trackY + 12);
+    }
+
+    const notifiesTxt = trace.notifiesFired.length > 0 ? trace.notifiesFired.join(',') : 'NONE';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '10px monospace';
+    ctx.fillText(
+      `Notifies: ${notifiesTxt.slice(0, 42)} · Caps:${trace.capsuleCount} Tele:${trace.telegraphCount}`,
+      stripX + 8,
+      stripY + 57,
+    );
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(
+      `Spring:${trace.secondaryMotion.material} (${trace.secondaryMotion.dispX},${trace.secondaryMotion.dispY}) · Verdict:${trace.contactVerdict}`,
+      stripX + 8,
+      stripY + 72,
+    );
+  }
+
   ctx.restore();
   return snapshot;
 }
@@ -633,10 +835,12 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
     showScaleRuler: true,
     showHeatmap: false,
     showTrajectory: true,
+    showInsights: false,
     playerBaseZ: 0,
     lastSnapshot: null,
     lastTrajectory: null,
     lastHeatmap: null,
+    lastInsightsTrace: null,
   };
 
   function requestRedraw() {
@@ -665,6 +869,7 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
       if (typeof patch.showScaleRuler === 'boolean') state.showScaleRuler = patch.showScaleRuler;
       if (typeof patch.showHeatmap === 'boolean') state.showHeatmap = patch.showHeatmap;
       if (typeof patch.showTrajectory === 'boolean') state.showTrajectory = patch.showTrajectory;
+      if (typeof patch.showInsights === 'boolean') state.showInsights = patch.showInsights;
       if (Number.isFinite(patch.playerBaseZ)) state.playerBaseZ = Math.max(0, Number(patch.playerBaseZ));
       requestRedraw();
       return this.getState();
@@ -677,6 +882,18 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
     inspectTimeline(bossId, attackId = 'A01') {
       const st = sandbox?.getState?.() || {};
       return buildTimelineEventInspector(bossId || st.selectedBossId || 'ronin', attackId || st.selectedAttackId || 'A01');
+    },
+    inspectAnimationInsights(opts = {}) {
+      const st = sandbox?.getState?.() || {};
+      state.lastInsightsTrace = buildAnimationInsightsFrameTrace({
+        bossId: opts.bossId || st.selectedBossId || 'ronin',
+        attackId: opts.attackId || st.selectedAttackId || 'A01',
+        frameIdx: opts.frameIdx ?? st.selectedFrame ?? 7,
+        playerForm: opts.playerForm || st.playerForm || 'base',
+        playerBaseZ: opts.playerBaseZ ?? state.playerBaseZ,
+        ...opts,
+      });
+      return state.lastInsightsTrace;
     },
     recordTrajectory(opts = {}) {
       const st = sandbox?.getState?.() || {};
@@ -710,18 +927,30 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
     toggleBtn.id = 'cmp22CalibrationToggleBtn';
     toggleBtn.type = 'button';
     toggleBtn.textContent = 'CMP-22 Calibration: OFF';
-    toggleBtn.style.cssText = 'background:#161e2e;color:#f5d073;border:1px solid rgba(212,169,56,0.55);padding:4px 8px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;';
+    toggleBtn.style.cssText = 'background:#161e2e;color:#f5d073;border:1px solid rgba(212,169,56,0.55);padding:4px 8px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
     toggleBtn.addEventListener('click', () => {
       const on = api.setEnabled(!state.enabled);
       toggleBtn.textContent = on ? 'CMP-22 Calibration: ON' : 'CMP-22 Calibration: OFF';
       toggleBtn.style.background = on ? '#3a2b0d' : '#161e2e';
     });
 
+    const insightsBtn = documentRef.createElement('button');
+    insightsBtn.id = 'cmp22InsightsBtn';
+    insightsBtn.type = 'button';
+    insightsBtn.textContent = 'Insights';
+    insightsBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(56,189,248,0.45);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
+    insightsBtn.addEventListener('click', () => {
+      api.setOptions({ showInsights: !state.showInsights });
+      if (!state.enabled) toggleBtn.click();
+      insightsBtn.style.color = state.showInsights ? '#38bdf8' : '#cbd5e1';
+      insightsBtn.style.background = state.showInsights ? '#0f2940' : '#161e2e';
+    });
+
     const heatBtn = documentRef.createElement('button');
     heatBtn.id = 'cmp22HeatmapBtn';
     heatBtn.type = 'button';
     heatBtn.textContent = 'Heatmap';
-    heatBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;';
+    heatBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
     heatBtn.addEventListener('click', () => {
       api.setOptions({ showHeatmap: !state.showHeatmap });
       if (!state.enabled) toggleBtn.click();
@@ -732,13 +961,13 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
     trajBtn.id = 'cmp22TrajectoryBtn';
     trajBtn.type = 'button';
     trajBtn.textContent = 'Record Trace';
-    trajBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;';
+    trajBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
     trajBtn.addEventListener('click', () => {
       const trace = api.recordTrajectory();
       trajBtn.textContent = `Trace: ${trace.maxTipReachWu} WU`;
     });
 
-    bar.append(toggleBtn, heatBtn, trajBtn);
+    bar.append(toggleBtn, insightsBtn, heatBtn, trajBtn);
     documentRef.body.appendChild(bar);
   }
 

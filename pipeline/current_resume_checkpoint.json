@@ -1,31 +1,56 @@
 {
-  "updatedAt": "2026-12-19T14:44:30Z",
-  "milestone": "WORKSPACE_CLEANUP_RNG_PURITY_CHAR_CREATE_TISSUE_READY",
-  "workspaceSizeMb": 942,
-  "workspacePrunedMb": 2208.85,
-  "archiveManifest": "pipeline/ARCHIVE_MANIFEST.json",
+  "updatedAt": "2026-12-20T11:30:00.000Z",
+  "milestone": "KIZUNA_AAA_COMPLETE_COLD_TEST_READY",
+  "gitBranch": "main",
+  "gitTags": [
+    "kizuna-pre-enhancement-baseline",
+    "kizuna-rc-release-candidate",
+    "kizuna-quality-lock",
+    "kizuna-cold-test-ready",
+    "kizuna-aaa-complete-cold-test"
+  ],
   "cmp22HashLocks": "pipeline/approved_protected_locks.json",
+  "canonicalRequirementsLedger": "pipeline/KIZUNA_REQUIREMENTS_CANONICAL.json",
+  "canonicalChecklist": "pipeline/KIZUNA_FINAL_RELEASE_CHECKLIST.md",
+  "sevfNameAudit": "pipeline/SEVF_NAME_AUDIT.md",
+  "universeVisualParity": "pipeline/KIZUNA_UNIVERSE_VISUAL_PARITY.md",
+  "lowEndPerformance": "pipeline/KIZUNA_LOW_END_PERFORMANCE.md",
+  "videoAnimationQa": "pipeline/KIZUNA_VIDEO_ANIMATION_QA.md",
+  "codebaseCleanup": "pipeline/KIZUNA_CODEBASE_CLEANUP.md",
+  "securityLanPlatformQa": "pipeline/KIZUNA_SECURITY_LAN_PLATFORM_QA.md",
+  "fullSystemReadiness": "pipeline/KIZUNA_FULL_SYSTEM_READINESS.md",
+  "releasePremortem": "pipeline/KIZUNA_RELEASE_PREMORTEM.md",
+  "criticalPathEta": "pipeline/KIZUNA_CRITICAL_PATH_ETA.md",
+  "externalRunbooks": "docs/EXTERNAL_VERIFICATION_RUNBOOKS.md",
+  "steamBlueprint": "release/steam_electron_blueprint.json",
+  "steamRunbook": "docs/STEAM_PACKAGING_RUNBOOK.md",
+  "mobileSpec": "docs/MOBILE_TOUCH_AND_PWA_SPEC.md",
   "completedThisSession": [
-    "Pruned 2,208.85 MB duplicate handoff & raw export files with SHA-256 manifest recorded first; kept calibration sheets and models/pack/",
-    "Upgraded CMP-22 to SHA-256 hash locks in pipeline/approved_protected_locks.json",
-    "Re-verified all 4 prior fixes: naked start, live elite-kill quota, masked Bestiary/Grail, single canonical boss attack catalog",
-    "RNG & Difficulty Purity scrub: removed rollGuaranteedEarlyWeapon, hidden gamble +4 wave/+40 MF/isBoss/45% catalog cheat, lethal burn/poison 1-HP clamp, and stationary nearest-enemy auto-aim snap",
-    "Built full New Game flow: Title -> Save Slot -> 3-Beat Opening Cinematic (Jamina & descent, Next & Skip) -> Character Creation (Male/Female, Name, Hair/Hair Color/Facial Shape/Eyes/Lips/Nose/Body Type/Skin Tone, live preview + face inset, Randomize, Back, Summary) -> Wave 1 naked start",
-    "Added Masked Set Avatar Forms (6 forms masked as ??? until first 3-piece set awakening, revert on unequip, persistent discoveredForms)",
-    "Gated Developer Tools strictly behind ?dev=1 for clean Tissue Test first runs, added src/game/tissue_telemetry.mjs, and wrote docs/TISSUE_TEST_KIT.md",
-    "Generated missing models/pack/core_secrets.kpack.json.gz sidecar (32/32 gzip sidecars verified)",
-    "Captured live Chromium verification screenshots with 0 console errors"
+    "Permanent Creator-approved canonical display-name restoration: JAMINA -> SAHRA, SEV -> HAPPI across UI, 4-beat opening, Codex, Artifact Inspector, Global Craft Library, and docs while preserving internal IDs and protected assets",
+    "SevF audited separately in pipeline/SEVF_NAME_AUDIT.{md,json} (PENDING_CREATOR_NAMING_DECISION; 0 invented names)",
+    "Prebaked painterly ASCII Citadel Title & 4-Beat Opening canvas (src/game/title_citadel_scene.mjs) with 0 ctx.filter, 0 shadowBlur, >65% vista, and Hide/Show UI toggle",
+    "Added Swiss & Saxon Haute Horlogerie as 29th tradition in Global Craft Library and procedural engine dial rendering (233/233 distinct Aura-OFF renders, 0.7145 max same-class IoU, 0 collisions)",
+    "Cleared remaining 4 P1 boss parity slots (ronin.A03, vespa.A01, moonhowl.A01, brinebeard.A05) to reach 210/210 P3_PASS with 0 unwarned hazard slots and 6/6 protected SHA-256 locks intact",
+    "Hardened LAN WS (32KB cap, maxRooms=32, prototype scrubbing, finite clamping), Cloud Save (prototype/sign/keybind sanitization), and server.js (.aistudio block)",
+    "Delivered Steam & Mobile/PWA blueprints/runbooks and passed full 238/238 automated suite + live Chromium E2E smoke"
   ],
   "verification": {
-    "coreTests": "36/36 PASS",
-    "fullSuite": "154/172 PASS (18 failures are legacy tests still referencing deleted kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html mirror or old triggerCalibrationBossAttack boolean return)",
-    "assetValidation": "PASS (32/32 gzip sidecars, 6/6 locked benchmarks, 27 boss packs, 233 items)",
-    "compileAndLint": "PASS",
-    "browserConsoleErrors": 0
+    "protectedSha256": "6/6 benchmark boss packs intact; Sandbox HTML, Complete Edition, and 233-item DB locked",
+    "testSuite": "238/238 PASS (tests/*.test.mjs)",
+    "parityAudit": "P0=0, P1=0, P2=0, P3_PASS=210/210, avgIoU=0.922, avgPrec=0.924, unwarnedHazardSlots=0",
+    "craftLibrary": "29 traditions, 233/233 Aura-OFF distinct, 0 collisions, maxIoU=0.7145",
+    "terrainClearance": "31/31 standard waves PASS (minRemainingMarginPx=180)",
+    "simStress600f": "3 concurrent bosses (frost+ronin+vespa): avg=0.470ms, p95=0.854ms, p99=3.185ms",
+    "activeGameModules": "39/39 referenced (unrefGame=[])"
   },
-  "heldGates": [
-    "CMP-02 Firestore rules deploy remains HELD awaiting creator approval",
-    "Hardware GPU 30-wave soak remains external to headless container",
-    "EXCEL_SLOT_TBD Storm Sovereign slot remains explicitly flagged"
-  ]
+  "heldExternalGates": [
+    "Creator SevF naming decision (PENDING_CREATOR_NAMING_DECISION)",
+    "Creator Storm Sovereign mechanics & pack approval (HELD EXCEL_SLOT_TBD, maxPerRun=0)",
+    "Creator Cold Review queue visual sign-offs (Wave 2 hero forms, Wobble cape)",
+    "Runbook B: Physical weak-iGPU 30-min soak",
+    "Runbook C: Physical 2-PC Wi-Fi/LAN soak",
+    "Runbook D: Local JVM Firestore Emulator (16 cases)",
+    "Runbooks A/E/F: Human playtests, controller matrix, Steamworks Partner AppID swap (from placeholder 480) & CDN test"
+  ],
+  "nextExecutableAction": "Creator Cold Test on KIZUNA.html + SevF/Storm Sovereign Creator decisions"
 }

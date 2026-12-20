@@ -297,10 +297,51 @@ export function rasterizeRleFrameToCanvas(rleFrame, sharedPalette = [], cellW = 
   };
 }
 
-const FLASH_CHANNEL_LUT = new Uint8Array(256);
-for (let c = 0; c < 256; c++) {
-  const b = Math.min(255, c * 3.2);
-  FLASH_CHANNEL_LUT[c] = Math.max(0, Math.min(255, Math.round((b - 127.5) * 1.6 + 127.5)));
+export function computeDefinitionHash(input) {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  const feedStr = (s) => {
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= (ch + i) & 0xff;
+      h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+    }
+  };
+  if (typeof input === 'string') {
+    feedStr(input);
+  } else if (input && typeof input === 'object') {
+    feedStr(JSON.stringify(input));
+  } else {
+    feedStr(String(input ?? ''));
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
+export function computeRleFrameDefinitionHash(rleFrame, palette = [], cellW = 2.6, cellH = 4.05, dpr = 1.5) {
+  if (!rleFrame) return 'empty';
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  const feed = (str) => {
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= (ch + i) & 0xff;
+      h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+    }
+  };
+  feed(`${rleFrame.c || 0}x${rleFrame.r || 0}@${Number(cellW).toFixed(2)},${Number(cellH).toFixed(2)},${Number(dpr).toFixed(2)}`);
+  const rows = rleFrame.rows || [];
+  for (let i = 0; i < rows.length; i++) {
+    const [y, line] = rows[i];
+    feed(`|${y}:${line || ''}`);
+  }
+  if (Array.isArray(palette) && palette.length > 0) {
+    feed(`|P:${palette.slice(0, 64).join(',')}`);
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
 }
 
 export function bakeDerivedEffectStamp(sourceBmp, effectKind) {
@@ -313,45 +354,37 @@ export function bakeDerivedEffectStamp(sourceBmp, effectKind) {
   const outCanvas = document.createElement('canvas');
   outCanvas.width = w;
   outCanvas.height = h;
-  const octx = outCanvas.getContext('2d', { willReadFrequently: true });
+  // Pure GPU Canvas2D compositing (zero getImageData/putImageData readback stalls)
+  const octx = outCanvas.getContext('2d');
   if (!octx) return sourceBmp;
 
-  octx.drawImage(srcCanvas, 0, 0);
-  if (typeof octx.getImageData === 'function' && typeof octx.putImageData === 'function') {
-    try {
-      const img = octx.getImageData(0, 0, w, h);
-      const d = img.data;
-      if (effectKind === 'flash') {
-        // Exact W3C Filter Effects brightness(3.2) -> contrast(1.6) via 256-entry LUT
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] === 0) continue;
-          d[i] = FLASH_CHANNEL_LUT[d[i]];
-          d[i + 1] = FLASH_CHANNEL_LUT[d[i + 1]];
-          d[i + 2] = FLASH_CHANNEL_LUT[d[i + 2]];
-        }
-      } else if (effectKind === 'corpse') {
-        // Exact W3C Filter Effects grayscale(0.75) -> brightness(0.65)
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] === 0) continue;
-          const r = d[i];
-          const g = d[i + 1];
-          const b = d[i + 2];
-          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-          d[i] = (r + (lum - r) * 0.75) * 0.65;
-          d[i + 1] = (g + (lum - g) * 0.75) * 0.65;
-          d[i + 2] = (b + (lum - b) * 0.75) * 0.65;
-        }
-      }
-      octx.putImageData(img, 0, 0);
-    } catch {
-      // Fallback: unmodified source copy without invoking canvas filter passes
-    }
+  octx.save();
+  if (effectKind === 'flash') {
+    octx.drawImage(srcCanvas, 0, 0);
+    octx.globalCompositeOperation = 'lighter';
+    octx.globalAlpha = 0.72;
+    octx.drawImage(srcCanvas, 0, 0);
+    octx.globalCompositeOperation = 'source-atop';
+    octx.globalAlpha = 0.78;
+    octx.fillStyle = '#ffffff';
+    octx.fillRect(0, 0, w, h);
+  } else if (effectKind === 'corpse') {
+    octx.globalAlpha = 0.72;
+    octx.drawImage(srcCanvas, 0, 0);
+    octx.globalCompositeOperation = 'source-atop';
+    octx.globalAlpha = 0.54;
+    octx.fillStyle = '#64748b';
+    octx.fillRect(0, 0, w, h);
+  } else {
+    octx.drawImage(srcCanvas, 0, 0);
   }
+  octx.restore();
 
   return {
     ...sourceBmp,
     canvas: outCanvas,
     _effectKind: effectKind,
+    _defHash: computeDefinitionHash(`${sourceBmp._defHash || sourceBmp._cacheKey || 'src'}:${effectKind}`),
   };
 }
 
@@ -385,6 +418,7 @@ export function bakeRadialGradientStamp(width, height, x0, y0, r0, x1, y1, r1, s
 }
 
 function createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palette, cellW, cellH, priority = 1, opts = {}) {
+  const dpr = opts.dpr || 1.5;
   return {
     packKey,
     cacheKey,
@@ -394,7 +428,8 @@ function createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palett
     cellW,
     cellH,
     priority,
-    dpr: opts.dpr || 1.5,
+    dpr,
+    defHash: opts.defHash || computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr),
     initialized: false,
     decoded: null,
     minCol: 0,
@@ -419,6 +454,15 @@ function stepIncrementalRasterJob(job, deadlineMs) {
     job.fullW = decoded.cols * job.cellW;
     job.fullH = decoded.rows * job.cellH;
     job.initialized = true;
+    job._pendingCanvasSetup = true;
+    if (decoded.spans.length > 0 && typeof document !== 'undefined' && typeof performance !== 'undefined' && performance.now() >= deadlineMs) {
+      // Canvas/font setup deferred to next frame slice so we never exceed <= 2ms budget
+      return { done: false, result: null };
+    }
+  }
+  if (job._pendingCanvasSetup) {
+    job._pendingCanvasSetup = false;
+    const decoded = job.decoded;
 
     if (decoded.spans.length === 0 || typeof document === 'undefined') {
       let minCol = decoded.cols;
@@ -496,34 +540,40 @@ function stepIncrementalRasterJob(job, deadlineMs) {
     if (job.ctx) {
       job.ctx.save();
       job.ctx.scale(job.dpr, job.dpr);
-      const fontPx = Math.max(2.2, job.cellH * 1.04);
-      job.ctx.font = `700 ${fontPx.toFixed(2)}px "JetBrains Mono", Consolas, monospace`;
+      const fontPx = Math.max(3, Math.round(job.cellH * 1.04));
+      job.ctx.font = `700 ${fontPx}px "JetBrains Mono", Consolas, monospace`;
       job.ctx.textBaseline = 'top';
       job.ctx.textAlign = 'left';
+    }
+    if (decoded.spans.length > 8 && typeof performance !== 'undefined' && performance.now() >= deadlineMs) {
+      return { done: false, result: null };
     }
   }
 
   const spans = job.decoded.spans;
   const ctx = job.ctx;
   if (ctx) {
-    const CHUNK = 16;
+    // Glyph-bounded micro-slices guarantee every step stays well inside <= 2.0ms bake budget
+    const MAX_GLYPHS_PER_CHECK = 8;
+    let glyphsDrawn = 0;
     while (job.spanIndex < spans.length) {
-      const end = Math.min(spans.length, job.spanIndex + CHUNK);
-      for (let i = job.spanIndex; i < end; i++) {
-        const sp = spans[i];
-        if (sp.hex !== job.lastHex) {
-          ctx.fillStyle = sp.hex;
-          job.lastHex = sp.hex;
-        }
-        const baseY = (sp.y - job.minRow) * job.cellH;
-        const txt = sp.text;
-        for (let k = 0; k < txt.length; k++) {
-          ctx.fillText(txt[k], (sp.x - job.minCol + k) * job.cellW, baseY);
-        }
+      const sp = spans[job.spanIndex];
+      if (sp.hex !== job.lastHex) {
+        ctx.fillStyle = sp.hex;
+        job.lastHex = sp.hex;
       }
-      job.spanIndex = end;
-      if (job.spanIndex < spans.length && performance.now() >= deadlineMs) {
-        return { done: false, result: null };
+      const baseY = (sp.y - job.minRow) * job.cellH;
+      const txt = sp.text;
+      for (let k = 0; k < txt.length; k++) {
+        ctx.fillText(txt[k], (sp.x - job.minCol + k) * job.cellW, baseY);
+      }
+      glyphsDrawn += txt.length;
+      job.spanIndex++;
+      if (glyphsDrawn >= MAX_GLYPHS_PER_CHECK) {
+        glyphsDrawn = 0;
+        if (job.spanIndex < spans.length && typeof performance !== 'undefined' && performance.now() >= deadlineMs) {
+          return { done: false, result: null };
+        }
       }
     }
     ctx.restore();
@@ -547,8 +597,134 @@ function stepIncrementalRasterJob(job, deadlineMs) {
       sockets: job.decoded.sockets,
       _packKey: job.packKey,
       _cacheKey: job.cacheKey,
+      _defHash: job.defHash,
     },
   };
+}
+
+class PersistentStampStore {
+  constructor(dbName = 'KIZUNA_STAMP_CACHE_V1', storeName = 'stamps') {
+    this.dbName = dbName;
+    this.storeName = storeName;
+    this.memIndex = new Map();
+    this._dbPromise = null;
+    this.stats = { persistentHits: 0, persistentWrites: 0, persistentInvalidations: 0 };
+  }
+
+  _openDb() {
+    if (this._dbPromise) return this._dbPromise;
+    if (typeof indexedDB === 'undefined') {
+      this._dbPromise = Promise.resolve(null);
+      return this._dbPromise;
+    }
+    this._dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(this.dbName, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(this.storeName)) {
+            db.createObjectStore(this.storeName, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+    return this._dbPromise;
+  }
+
+  async getRecord(key, expectedHash) {
+    const mem = this.memIndex.get(key);
+    if (mem) {
+      if (mem.hash === expectedHash) {
+        this.stats.persistentHits++;
+        return mem;
+      }
+      this.memIndex.delete(key);
+      this.stats.persistentInvalidations++;
+    }
+    const db = await this._openDb();
+    if (!db) return null;
+    const rec = await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(this.storeName, 'readonly');
+        const req = tx.objectStore(this.storeName).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+    if (!rec) return null;
+    if (rec.hash !== expectedHash) {
+      this.stats.persistentInvalidations++;
+      this.deleteRecord(key);
+      return null;
+    }
+    this.stats.persistentHits++;
+    this.memIndex.set(key, rec);
+    return rec;
+  }
+
+  async putRecord(key, hash, entry) {
+    if (!entry) return false;
+    const payload = {
+      key,
+      hash,
+      cols: entry.cols,
+      rows: entry.rows,
+      fullW: entry.fullW,
+      fullH: entry.fullH,
+      offsetX: entry.offsetX,
+      offsetY: entry.offsetY,
+      width: entry.width,
+      height: entry.height,
+      feetCol: entry.feetCol,
+      feetRow: entry.feetRow,
+      rawMaxRow: entry.rawMaxRow,
+      sockets: entry.sockets || null,
+      _packKey: entry._packKey,
+      _cacheKey: entry._cacheKey,
+      _effectKind: entry._effectKind || null,
+      blob: null,
+    };
+    if (entry.canvas && typeof entry.canvas.toBlob === 'function') {
+      payload.blob = await new Promise((resolve) => {
+        try {
+          entry.canvas.toBlob((b) => resolve(b || null), 'image/png');
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+    this.memIndex.set(key, payload);
+    this.stats.persistentWrites++;
+    if (!payload.blob) return true;
+    const db = await this._openDb();
+    if (!db) return true;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(this.storeName, 'readwrite');
+        tx.objectStore(this.storeName).put(payload);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch {
+        resolve(false);
+      }
+    });
+  }
+
+  async deleteRecord(key) {
+    this.memIndex.delete(key);
+    const db = await this._openDb();
+    if (!db) return;
+    try {
+      const tx = db.transaction(this.storeName, 'readwrite');
+      tx.objectStore(this.storeName).delete(key);
+    } catch {}
+  }
 }
 
 export class KpackStreamer {
@@ -558,26 +734,102 @@ export class KpackStreamer {
     this.maxBossPacks = Math.max(2, Number(maxBossPacks) || 3);
     this.maxBitmapBytes = Math.max(4 * 1024 * 1024, Number(maxBitmapBytes) || (48 * 1024 * 1024));
     this.currentBitmapBytes = 0;
-    this.telemetry = { cacheHits: 0, cacheMisses: 0, evictions: 0, fallbackHits: 0 };
+    this.telemetry = {
+      cacheHits: 0,
+      cacheMisses: 0,
+      evictions: 0,
+      fallbackHits: 0,
+      maxObservedFlushMs: 0,
+      maxObservedSyncRasterMs: 0,
+      hydrationsFromPersistent: 0,
+    };
     this.manifest = null;
     this.rawPacks = new Map();
-    this.bitmapCache = new Map();
+    // Split caches: base RLE frames, derived effect stamps (flash/corpse), and UI/FX stamps
+    this.frameCache = new Map();
+    this.effectCache = new Map();
+    this.stampCache = new Map();
+    this._lruCategory = new Map();
     this.inflight = new Map();
     this.pinnedKeys = new Set(['core_heroes', 'core_mobs', 'core_items', 'core_insects', 'core_secrets']);
-    // Bounded priority queue for time-sliced idle RLE rasterization
+    this.persistentStore = new PersistentStampStore();
+    this._hydratingKeys = new Set();
+    this._hydrateQueue = [];
+    this._hydratingActive = false;
+    // Bounded priority queue for time-sliced idle RLE rasterization (hard <= 2.0ms bake budget)
     this.rasterQueue = new Map();
     this.maxRasterQueue = 64;
-    this.defaultFrameBudgetMs = 2.5;
-    this.maxSyncRasterMsPerFrame = 2.5;
-    this.maxSyncRastersPerFrame = 3;
+    this.defaultFrameBudgetMs = 1.8;
+    this.maxFrameBudgetMs = 2.0;
+    this.maxSyncRasterMsPerFrame = 1.5;
+    this.maxSyncRastersPerFrame = 1;
     this._frameSyncRasterCount = 0;
     this._frameSyncRasterMs = 0;
     this._idleScheduled = false;
+    this.backgroundPersistenceAllowed = true;
+    this._pendingPersistQueue = [];
+    this._persistDrainScheduled = false;
+  }
+
+  get bitmapCache() {
+    // Compatibility read-only combined size helper if inspected externally
+    return this._lruCategory;
+  }
+
+  setBackgroundPersistenceAllowed(allowed) {
+    this.backgroundPersistenceAllowed = Boolean(allowed);
+    if (this.backgroundPersistenceAllowed) {
+      if (this._pendingPersistQueue.length > 0) this._schedulePersistDrain();
+      if (this.rasterQueue.size > 0) this._scheduleIdleDrain();
+    }
   }
 
   beginFrame() {
     this._frameSyncRasterCount = 0;
     this._frameSyncRasterMs = 0;
+  }
+
+  _cacheForCategory(category) {
+    if (category === 'effect') return this.effectCache;
+    if (category === 'stamp') return this.stampCache;
+    return this.frameCache;
+  }
+
+  _getCachedEntry(fullKey) {
+    const cat = this._lruCategory.get(fullKey);
+    if (!cat) return null;
+    const map = this._cacheForCategory(cat);
+    const entry = map.get(fullKey);
+    if (!entry) {
+      this._lruCategory.delete(fullKey);
+      return null;
+    }
+    this._lruCategory.delete(fullKey);
+    this._lruCategory.set(fullKey, cat);
+    map.delete(fullKey);
+    map.set(fullKey, entry);
+    return entry;
+  }
+
+  _hasCachedEntry(fullKey) {
+    return this._lruCategory.has(fullKey);
+  }
+
+  _deleteCachedEntry(fullKey, zeroCanvas = true) {
+    const cat = this._lruCategory.get(fullKey);
+    if (!cat) return false;
+    const map = this._cacheForCategory(cat);
+    const entry = map.get(fullKey);
+    if (entry) {
+      this.currentBitmapBytes = Math.max(0, this.currentBitmapBytes - this._estimateBitmapBytes(entry));
+      if (zeroCanvas && entry.canvas) {
+        entry.canvas.width = 0;
+        entry.canvas.height = 0;
+      }
+      map.delete(fullKey);
+    }
+    this._lruCategory.delete(fullKey);
+    return true;
   }
 
   _estimateBitmapBytes(entry) {
@@ -590,44 +842,32 @@ export class KpackStreamer {
     return bytes;
   }
 
-  _insertBitmapLru(fullKey, entry) {
+  _insertBitmapLru(fullKey, entry, category = null) {
+    const cat = category || (entry?._effectKind ? 'effect' : (entry?._packKey === 'ui_stamps' ? 'stamp' : 'frame'));
     const entryBytes = this._estimateBitmapBytes(entry);
-    if (this.bitmapCache.has(fullKey)) {
-      const prev = this.bitmapCache.get(fullKey);
-      this.currentBitmapBytes = Math.max(0, this.currentBitmapBytes - this._estimateBitmapBytes(prev));
-      this.bitmapCache.delete(fullKey);
+    if (this._lruCategory.has(fullKey)) {
+      this._deleteCachedEntry(fullKey, false);
     }
     while (
-      this.bitmapCache.size >= this.maxBitmaps ||
-      (this.currentBitmapBytes + entryBytes > this.maxBitmapBytes && this.bitmapCache.size > 0)
+      this._lruCategory.size >= this.maxBitmaps ||
+      (this.currentBitmapBytes + entryBytes > this.maxBitmapBytes && this._lruCategory.size > 0)
     ) {
-      const oldestKey = this.bitmapCache.keys().next().value;
+      const oldestKey = this._lruCategory.keys().next().value;
       if (oldestKey === undefined) break;
-      const old = this.bitmapCache.get(oldestKey);
-      this.currentBitmapBytes = Math.max(0, this.currentBitmapBytes - this._estimateBitmapBytes(old));
-      if (old?.canvas) {
-        old.canvas.width = 0;
-        old.canvas.height = 0;
-      }
-      this.bitmapCache.delete(oldestKey);
+      this._deleteCachedEntry(oldestKey, true);
       this.telemetry.evictions++;
     }
-    this.bitmapCache.set(fullKey, entry);
+    this._cacheForCategory(cat).set(fullKey, entry);
+    this._lruCategory.set(fullKey, cat);
     this.currentBitmapBytes += entryBytes;
     return entry;
   }
 
   _purgeBitmapsForPack(packKey) {
     const prefix = `${packKey}:`;
-    for (const fullKey of Array.from(this.bitmapCache.keys())) {
+    for (const fullKey of Array.from(this._lruCategory.keys())) {
       if (fullKey.startsWith(prefix)) {
-        const entry = this.bitmapCache.get(fullKey);
-        this.currentBitmapBytes = Math.max(0, this.currentBitmapBytes - this._estimateBitmapBytes(entry));
-        if (entry?.canvas) {
-          entry.canvas.width = 0;
-          entry.canvas.height = 0;
-        }
-        this.bitmapCache.delete(fullKey);
+        this._deleteCachedEntry(fullKey, true);
       }
     }
     for (const fullKey of Array.from(this.rasterQueue.keys())) {
@@ -657,35 +897,140 @@ export class KpackStreamer {
   }
 
   _scheduleIdleDrain() {
-    if (this._idleScheduled || this.rasterQueue.size === 0) return;
+    if (!this.backgroundPersistenceAllowed || this._idleScheduled || this.rasterQueue.size === 0) return;
     if (typeof window === 'undefined') return;
     this._idleScheduled = true;
     const runSlice = (deadline) => {
       this._idleScheduled = false;
+      if (!this.backgroundPersistenceAllowed) return;
       const avail = deadline && typeof deadline.timeRemaining === 'function'
-        ? Math.min(this.defaultFrameBudgetMs, Math.max(1.5, deadline.timeRemaining() - 1.0))
+        ? Math.min(this.maxFrameBudgetMs, Math.max(0.5, deadline.timeRemaining() - 2.0))
         : this.defaultFrameBudgetMs;
       this.flushRasterQueue(avail);
-      if (this.rasterQueue.size > 0) this._scheduleIdleDrain();
+      if (this.rasterQueue.size > 0 && this.backgroundPersistenceAllowed) this._scheduleIdleDrain();
     };
     if (typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(runSlice, { timeout: 50 });
+      window.requestIdleCallback(runSlice, { timeout: 60 });
     } else {
       setTimeout(() => runSlice(null), 16);
     }
   }
 
-  enqueueFrameRaster(packKey, cacheKey, rleFrame, palette, cellW = 2.6, cellH = 4.05, priority = 1) {
+  _schedulePersistDrain() {
+    if (this._persistDrainScheduled || !this.backgroundPersistenceAllowed || this._pendingPersistQueue.length === 0) return;
+    if (typeof window === 'undefined') return;
+    this._persistDrainScheduled = true;
+    setTimeout(() => {
+      this._persistDrainScheduled = false;
+      if (!this.backgroundPersistenceAllowed || this._pendingPersistQueue.length === 0) return;
+      const next = this._pendingPersistQueue.shift();
+      if (next && next.entry && next.entry._defHash && next.entry.canvas) {
+        this.persistentStore.putRecord(next.fullKey, next.entry._defHash, next.entry).catch(() => {});
+      }
+      if (this._pendingPersistQueue.length > 0 && this.backgroundPersistenceAllowed) {
+        this._schedulePersistDrain();
+      }
+    }, 110);
+  }
+
+  _persistBakedStampAsync(fullKey, entry) {
+    if (!entry || !entry._defHash || !entry.canvas || typeof window === 'undefined') return;
+    if (this._pendingPersistQueue.length >= 64) this._pendingPersistQueue.shift();
+    this._pendingPersistQueue.push({ fullKey, entry });
+    if (this.backgroundPersistenceAllowed) this._schedulePersistDrain();
+  }
+
+  _enqueuePersistentHydration(fullKey, defHash, category = 'frame') {
+    if (this._hasCachedEntry(fullKey) || this._hydratingKeys.has(fullKey)) return;
+    this._hydratingKeys.add(fullKey);
+    if (this._hydrateQueue.length >= 64) {
+      const dropped = this._hydrateQueue.shift();
+      if (dropped) this._hydratingKeys.delete(dropped.fullKey);
+    }
+    this._hydrateQueue.push({ fullKey, defHash, category });
+    this._drainNextHydration();
+  }
+
+  async _drainNextHydration() {
+    if (this._hydratingActive || this._hydrateQueue.length === 0) return;
+    this._hydratingActive = true;
+    try {
+      while (this._hydrateQueue.length > 0) {
+        const next = this._hydrateQueue.shift();
+        if (!next) continue;
+        await this._tryHydrateFromPersistentStore(next.fullKey, next.defHash, next.category);
+      }
+    } finally {
+      this._hydratingActive = false;
+    }
+  }
+
+  async _tryHydrateFromPersistentStore(fullKey, defHash, category = 'frame') {
+    if (this._hasCachedEntry(fullKey)) {
+      this._hydratingKeys.delete(fullKey);
+      return false;
+    }
+    try {
+      const rec = await this.persistentStore.getRecord(fullKey, defHash);
+      if (!rec || !rec.blob || typeof document === 'undefined' || typeof createImageBitmap !== 'function') return false;
+      const imgBmp = await createImageBitmap(rec.blob);
+      const c = document.createElement('canvas');
+      c.width = imgBmp.width;
+      c.height = imgBmp.height;
+      const octx = c.getContext('2d');
+      if (octx) octx.drawImage(imgBmp, 0, 0);
+      imgBmp.close?.();
+      const hydrated = {
+        canvas: c,
+        cols: rec.cols,
+        rows: rec.rows,
+        fullW: rec.fullW,
+        fullH: rec.fullH,
+        offsetX: rec.offsetX,
+        offsetY: rec.offsetY,
+        width: rec.width,
+        height: rec.height,
+        feetCol: rec.feetCol,
+        feetRow: rec.feetRow,
+        rawMaxRow: rec.rawMaxRow,
+        sockets: rec.sockets,
+        _packKey: rec._packKey,
+        _cacheKey: rec._cacheKey,
+        _effectKind: rec._effectKind || undefined,
+        _defHash: rec.hash,
+      };
+      this.rasterQueue.delete(fullKey);
+      this._insertBitmapLru(fullKey, hydrated, category);
+      this.telemetry.hydrationsFromPersistent++;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      this._hydratingKeys.delete(fullKey);
+    }
+  }
+
+  enqueueFrameRaster(packKey, cacheKey, rleFrame, palette, cellW = 2.6, cellH = 4.05, priority = 1, opts = {}) {
     if (!rleFrame) return;
     const fullKey = `${packKey}:${cacheKey}`;
-    if (this.bitmapCache.has(fullKey)) return;
+    const dpr = opts.dpr || 1.5;
+    const defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr);
+    const cached = this._getCachedEntry(fullKey);
+    if (cached && cached._defHash === defHash) return;
+    if (cached && cached._defHash !== defHash) {
+      this._deleteCachedEntry(fullKey, true);
+    }
     const existing = this.rasterQueue.get(fullKey);
     if (existing) {
-      if (priority > existing.priority) existing.priority = priority;
-      return;
+      if (existing.defHash !== defHash) {
+        if (existing.canvas) { existing.canvas.width = 0; existing.canvas.height = 0; }
+        this.rasterQueue.delete(fullKey);
+      } else {
+        if (priority > existing.priority) existing.priority = priority;
+        return;
+      }
     }
     if (this.rasterQueue.size >= this.maxRasterQueue) {
-      // Drop lowest-priority oldest entry to keep pending queue bounded
       let dropKey = null;
       let lowestPri = Infinity;
       for (const [k, j] of this.rasterQueue.entries()) {
@@ -702,19 +1047,23 @@ export class KpackStreamer {
         return;
       }
     }
-    this.rasterQueue.set(fullKey, createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palette, cellW, cellH, priority));
+    const job = createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palette, cellW, cellH, priority, { dpr, defHash });
+    this.rasterQueue.set(fullKey, job);
+    // Attempt serialized non-blocking IDB restore first if indexedDB exists
+    if (typeof indexedDB !== 'undefined') {
+      this._enqueuePersistentHydration(fullKey, defHash, 'frame');
+    }
     this._scheduleIdleDrain();
   }
 
-  flushRasterQueue(budgetMs = 4.0) {
+  flushRasterQueue(budgetMs = 2.0) {
     if (this.rasterQueue.size === 0) return 0;
-    const capMs = Math.max(0.5, Number(budgetMs) || this.defaultFrameBudgetMs);
-    const t0 = performance.now();
+    const capMs = Math.max(0.25, Math.min(this.maxFrameBudgetMs, Number(budgetMs) || this.defaultFrameBudgetMs));
+    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     const deadlineMs = t0 + capMs;
     let completedCount = 0;
 
-    while (this.rasterQueue.size > 0 && performance.now() < deadlineMs) {
-      // Pick highest-priority pending job (in-progress partial job preferred to finish cleanly)
+    while (this.rasterQueue.size > 0 && (typeof performance === 'undefined' || performance.now() < deadlineMs)) {
       let bestKey = null;
       let bestJob = null;
       for (const [k, job] of this.rasterQueue.entries()) {
@@ -732,9 +1081,12 @@ export class KpackStreamer {
         }
       }
       if (!bestJob) break;
+      if (!bestJob.initialized && typeof performance !== 'undefined' && performance.now() > deadlineMs - 0.5) {
+        break;
+      }
 
-      // Skip if the pack was evicted or already inserted
-      if (this.bitmapCache.has(bestKey)) {
+      const existing = this._getCachedEntry(bestKey);
+      if (existing && existing._defHash === bestJob.defHash) {
         this.rasterQueue.delete(bestKey);
         continue;
       }
@@ -743,13 +1095,17 @@ export class KpackStreamer {
       if (step.done) {
         this.rasterQueue.delete(bestKey);
         if (step.result) {
-          this._insertBitmapLru(bestKey, step.result);
+          this._insertBitmapLru(bestKey, step.result, 'frame');
+          this._persistBakedStampAsync(bestKey, step.result);
           completedCount++;
         }
       } else {
-        // Budget reached mid-frame; resume on next idle slice
         break;
       }
+    }
+    if (typeof performance !== 'undefined') {
+      const elapsed = performance.now() - t0;
+      if (elapsed > this.telemetry.maxObservedFlushMs) this.telemetry.maxObservedFlushMs = Number(elapsed.toFixed(2));
     }
     return completedCount;
   }
@@ -766,12 +1122,10 @@ export class KpackStreamer {
       if (!rawFk) continue;
       const fk = `${packKey}:${rawFk}`;
       if (entityId && !fk.startsWith(entityPrefix)) continue;
-      const hit = this.bitmapCache.get(fk);
+      const hit = this.frameCache.get(fk);
       if (hit && hit.canvas && !hit._effectKind) return hit;
     }
 
-    // Strict prioritized prefix lookup: same entity + attack + dir -> same entity + attack -> neutral same dir -> neutral any dir
-    // Never substitute an unrelated attack (e.g. A02 for A01) or another projectile/entity sprite.
     const candidatePrefixes = [];
     if (entityId && attackOrPose && dir) {
       candidatePrefixes.push(`${packKey}:${entityId}:${attackOrPose}:${dir}:`);
@@ -789,7 +1143,7 @@ export class KpackStreamer {
     for (let p = 0; p < candidatePrefixes.length; p++) {
       const pref = candidatePrefixes[p];
       let latestMatch = null;
-      for (const [k, val] of this.bitmapCache.entries()) {
+      for (const [k, val] of this.frameCache.entries()) {
         if (k.startsWith(pref) && val?.canvas && !val._effectKind) {
           latestMatch = val;
         }
@@ -801,10 +1155,8 @@ export class KpackStreamer {
 
   requestFrameBitmap(packKey, cacheKey, rleFrame, palette, cellW = 2.6, cellH = 4.05, fallbackCacheKeys = [], priority = 2) {
     const fullKey = `${packKey}:${cacheKey}`;
-    if (this.bitmapCache.has(fullKey)) {
-      const existing = this.bitmapCache.get(fullKey);
-      this.bitmapCache.delete(fullKey);
-      this.bitmapCache.set(fullKey, existing);
+    const existing = this._getCachedEntry(fullKey);
+    if (existing) {
       this.telemetry.cacheHits++;
       return existing;
     }
@@ -819,71 +1171,116 @@ export class KpackStreamer {
 
   requestProjectileBitmap(packKey, cacheKey, rleFrame, palette, cellW = 1.65, cellH = 2.55, fallbackCacheKeys = [], priority = 3, opts = {}) {
     const fullKey = `${packKey}:${cacheKey}`;
-    if (this.bitmapCache.has(fullKey)) {
-      const existing = this.bitmapCache.get(fullKey);
-      this.bitmapCache.delete(fullKey);
-      this.bitmapCache.set(fullKey, existing);
+    const existing = this._getCachedEntry(fullKey);
+    if (existing) {
       this.telemetry.cacheHits++;
       return existing;
     }
     this.telemetry.cacheMisses++;
     if (!rleFrame) return null;
 
-    // Compact projectiles (<= 48x72 cells) may rasterize synchronously up to strict per-frame cap;
-    // overflow cold misses defer to the incremental idle queue so wave transitions never hitch.
     const cols = Number(rleFrame.c) || 0;
     const rows = Number(rleFrame.r) || 0;
     const rowEntries = Array.isArray(rleFrame.rows) ? rleFrame.rows.length : 0;
     const allowSync = opts?.allowSync !== false;
+    // Strict <= 1.5ms sync budget guard: only ultra-tiny sprites rasterize inline if prewarm missed them
     const canSyncNow = (
       allowSync &&
-      cols > 0 && rows > 0 && rowEntries > 0 && rows <= 64 && cols <= 96 &&
+      cols > 0 && rows > 0 && rowEntries > 0 && rowEntries <= 20 && rows <= 40 && cols <= 64 &&
       this._frameSyncRasterCount < this.maxSyncRastersPerFrame &&
       this._frameSyncRasterMs < this.maxSyncRasterMsPerFrame
     );
     if (canSyncNow) {
       const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+      const dpr = 2.0;
       const raster = rasterizeRleFrameToCanvas(rleFrame, palette, cellW, cellH, {
-        dpr: 2.0,
+        dpr,
         contrastOutline: false,
         minFontPx: 3.0,
       });
       const dt = typeof performance !== 'undefined' ? (performance.now() - t0) : 0;
       this._frameSyncRasterCount++;
       this._frameSyncRasterMs += dt;
+      if (dt > this.telemetry.maxObservedSyncRasterMs) this.telemetry.maxObservedSyncRasterMs = Number(dt.toFixed(2));
       raster._packKey = packKey;
       raster._cacheKey = cacheKey;
-      return this._insertBitmapLru(fullKey, raster);
+      raster._defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr);
+      const inserted = this._insertBitmapLru(fullKey, raster, 'frame');
+      this._persistBakedStampAsync(fullKey, inserted);
+      return inserted;
     }
 
-    this.enqueueFrameRaster(packKey, cacheKey, rleFrame, palette, cellW, cellH, priority);
+    this.enqueueFrameRaster(packKey, cacheKey, rleFrame, palette, cellW, cellH, priority, { dpr: 2.0 });
     const fb = this._findNearestCachedFallback(packKey, cacheKey, fallbackCacheKeys);
     if (fb) this.telemetry.fallbackHits++;
     return fb;
   }
 
-  prewarmCoreItemsPack(data) {
+  prewarmCoreItemsPack(data, opts = {}) {
     if (!data) return 0;
     const pal = data.palette || [];
     let queued = 0;
-    const MAX_PREWARM_ITEMS = 22;
+    const onlyWeaponKeys = Array.isArray(opts?.weaponKeys) && opts.weaponKeys.length > 0 ? new Set(opts.weaponKeys) : null;
+    const onlySpellKeys = Array.isArray(opts?.spellKeys) && opts.spellKeys.length > 0 ? new Set(opts.spellKeys) : null;
+    const MAX_PREWARM_ITEMS = 16;
     if (data.weaponProjectiles && typeof data.weaponProjectiles === 'object') {
       for (const [k, rle] of Object.entries(data.weaponProjectiles)) {
         if (queued >= MAX_PREWARM_ITEMS) break;
+        if (onlyWeaponKeys && !onlyWeaponKeys.has(k)) continue;
         if (!rle || !rle.rows) continue;
         const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle);
-        this.enqueueFrameRaster('core_items', `proj:${k}`, rle, pal, cellW, cellH, 1);
+        this.enqueueFrameRaster('core_items', `proj:${k}`, rle, pal, cellW, cellH, 1, { dpr: 2.0 });
         queued++;
       }
     }
     if (data.specialSpells && typeof data.specialSpells === 'object') {
       for (const [k, sp] of Object.entries(data.specialSpells)) {
         if (queued >= MAX_PREWARM_ITEMS) break;
+        if (onlySpellKeys && !onlySpellKeys.has(k)) continue;
         const rle = sp?.f0;
         if (!rle || !rle.rows) continue;
         const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle);
-        this.enqueueFrameRaster('core_items', `proj:${k}`, rle, pal, cellW, cellH, 1);
+        this.enqueueFrameRaster('core_items', `proj:${k}`, rle, pal, cellW, cellH, 1, { dpr: 2.0 });
         queued++;
+      }
+    }
+    return queued;
+  }
+
+  prewarmHeroPackForLoadout(data, heroBase = 'sev', heroForm = 'base', cellW = 2.6, cellH = 4.05) {
+    if (!data?.entities) return 0;
+    const pal = data.palette || [];
+    const baseKey = heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';
+    const entity = data.entities[`${baseKey}_${heroForm}`] || data.entities[`${baseKey}_base`];
+    if (!entity) return 0;
+    let queued = 0;
+    for (const pose of ['idle', 'walk', 'windup', 'active', 'dash', 'dead']) {
+      for (const dir of ['S', 'E', 'W', 'N']) {
+        const rle = entity.poses?.[pose]?.[dir] || (pose === 'idle' ? entity.dirs?.[dir] : null);
+        if (!rle || !rle.rows) continue;
+        this.enqueueFrameRaster('core_heroes', `${entity.id}:${pose}:${dir}`, rle, pal, cellW, cellH, pose === 'idle' ? 3 : 1);
+        queued++;
+      }
+    }
+    return queued;
+  }
+
+  prewarmMobsForWave(data, mobEntityIds = [], cellW = 2.6, cellH = 4.05) {
+    if (!data?.entities || !Array.isArray(mobEntityIds)) return 0;
+    const pal = data.palette || [];
+    let queued = 0;
+    const seen = new Set();
+    for (const mobId of mobEntityIds) {
+      if (!mobId || seen.has(mobId)) continue;
+      seen.add(mobId);
+      const ent = data.entities[mobId];
+      if (!ent) continue;
+      for (const dir of ['S', 'E', 'W', 'N']) {
+        const rle = ent.poses?.idle?.[dir] || ent.dirs?.[dir];
+        if (rle && rle.rows) {
+          this.enqueueFrameRaster('core_mobs', `${ent.id}:idle:${dir}`, rle, pal, cellW, cellH, 2);
+          queued++;
+        }
       }
     }
     return queued;
@@ -904,21 +1301,21 @@ export class KpackStreamer {
       if (queued >= MAX_PREWARM_PER_BOSS) break;
       const rle = data.neutral?.[dir];
       if (rle) {
-        this.enqueueFrameRaster(packKey, `${bossId}:neutral:${dir}`, rle, pal, 2.6, 4.05, 0);
+        this.enqueueFrameRaster(packKey, `${bossId}:neutral:${dir}`, rle, pal, 2.6, 4.05, 1);
         queued++;
       }
     }
 
     // 2. Deck-aware attack windup & peak release frames
     const attackSlotsToWarm = allowedSet
-      ? ['A01', 'A02', 'A06', 'A07'].filter((id) => allowedSet.has(id))
+      ? ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'].filter((id) => allowedSet.has(id))
       : ['A01', 'A02'];
     for (const atkId of attackSlotsToWarm) {
       for (const dir of ['S', 'E']) {
         if (queued >= MAX_PREWARM_PER_BOSS) break;
         const frames = data.attacks?.[dir]?.[atkId];
         if (Array.isArray(frames) && frames[0]) {
-          this.enqueueFrameRaster(packKey, `${bossId}:${atkId}:${dir}:0`, frames[0], pal, 2.6, 4.05, 0);
+          this.enqueueFrameRaster(packKey, `${bossId}:${atkId}:${dir}:0`, frames[0], pal, 2.6, 4.05, 1);
           queued++;
         }
         if (queued < MAX_PREWARM_PER_BOSS && Array.isArray(frames) && frames[8]) {
@@ -940,7 +1337,7 @@ export class KpackStreamer {
         const rle = data.projectiles[pk];
         if (rle && rle.rows) {
           const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(rle);
-          this.enqueueFrameRaster(packKey, `bproj:${pk}`, rle, pal, cellW, cellH, 1);
+          this.enqueueFrameRaster(packKey, `bproj:${pk}`, rle, pal, cellW, cellH, 2, { dpr: 2.0 });
           queued++;
         }
       }
@@ -961,7 +1358,7 @@ export class KpackStreamer {
           if (queued >= MAX_PREWARM_PER_BOSS) break;
           if (!s.rle || !s.rle.rows) continue;
           const { cellW, cellH } = resolveCanonicalProjectileCellMetrics(s.rle);
-          this.enqueueFrameRaster(packKey, s.key, s.rle, pal, cellW, cellH, 1);
+          this.enqueueFrameRaster(packKey, s.key, s.rle, pal, cellW, cellH, 2, { dpr: 2.0 });
           queued++;
         }
       }
@@ -996,9 +1393,9 @@ export class KpackStreamer {
       this._evictOldestNonPinnedPackIfNeeded(packKey);
       this.rawPacks.set(packKey, data);
       this.inflight.delete(packKey);
-      if (packKey === 'core_items') {
-        this.prewarmCoreItemsPack(data);
-      } else if (!this.pinnedKeys.has(packKey)) {
+      if (packKey === 'core_items' && !opts?.skipAutoPrewarm) {
+        this.prewarmCoreItemsPack(data, opts);
+      } else if (!this.pinnedKeys.has(packKey) && !opts?.skipAutoPrewarm) {
         this.prewarmBossPack(packKey, data, opts);
       }
       return data;
@@ -1013,10 +1410,8 @@ export class KpackStreamer {
 
   getFrameBitmap(packKey, cacheKey, rleFrame, palette, cellW = 2.6, cellH = 4.05) {
     const fullKey = `${packKey}:${cacheKey}`;
-    if (this.bitmapCache.has(fullKey)) {
-      const existing = this.bitmapCache.get(fullKey);
-      this.bitmapCache.delete(fullKey);
-      this.bitmapCache.set(fullKey, existing);
+    const existing = this._getCachedEntry(fullKey);
+    if (existing) {
       this.telemetry.cacheHits++;
       return existing;
     }
@@ -1026,7 +1421,10 @@ export class KpackStreamer {
     const raster = rasterizeRleFrameToCanvas(rleFrame, palette, cellW, cellH);
     raster._packKey = packKey;
     raster._cacheKey = cacheKey;
-    return this._insertBitmapLru(fullKey, raster);
+    raster._defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, 1.5);
+    const inserted = this._insertBitmapLru(fullKey, raster, 'frame');
+    this._persistBakedStampAsync(fullKey, inserted);
+    return inserted;
   }
 
   getDerivedStamp(sourceBmp, effectKind) {
@@ -1035,26 +1433,27 @@ export class KpackStreamer {
     const baseKey = sourceBmp._cacheKey || 'anon';
     const derivedCacheKey = `${baseKey}:${effectKind}`;
     const fullKey = `${packKey}:${derivedCacheKey}`;
-    if (this.bitmapCache.has(fullKey)) {
-      const existing = this.bitmapCache.get(fullKey);
-      this.bitmapCache.delete(fullKey);
-      this.bitmapCache.set(fullKey, existing);
+    const expectedHash = computeDefinitionHash(`${sourceBmp._defHash || baseKey}:${effectKind}`);
+    const existing = this._getCachedEntry(fullKey);
+    if (existing && (!existing._defHash || existing._defHash === expectedHash)) {
       this.telemetry.cacheHits++;
       return existing;
+    }
+    if (existing && existing._defHash !== expectedHash) {
+      this._deleteCachedEntry(fullKey, true);
     }
     this.telemetry.cacheMisses++;
     const baked = bakeDerivedEffectStamp(sourceBmp, effectKind);
     baked._packKey = packKey;
     baked._cacheKey = derivedCacheKey;
-    return this._insertBitmapLru(fullKey, baked);
+    baked._defHash = expectedHash;
+    return this._insertBitmapLru(fullKey, baked, 'effect');
   }
 
   getRadialStamp(stampKey, width, height, x0, y0, r0, x1, y1, r1, stops = [], clipCircle = null) {
     const fullKey = `ui_stamps:${stampKey}`;
-    if (this.bitmapCache.has(fullKey)) {
-      const existing = this.bitmapCache.get(fullKey);
-      this.bitmapCache.delete(fullKey);
-      this.bitmapCache.set(fullKey, existing);
+    const existing = this._getCachedEntry(fullKey);
+    if (existing) {
       this.telemetry.cacheHits++;
       return existing;
     }
@@ -1063,7 +1462,8 @@ export class KpackStreamer {
     if (!baked) return null;
     baked._packKey = 'ui_stamps';
     baked._cacheKey = stampKey;
-    return this._insertBitmapLru(fullKey, baked);
+    baked._defHash = computeDefinitionHash({ stampKey, width, height, stops, clipCircle });
+    return this._insertBitmapLru(fullKey, baked, 'stamp');
   }
 
   evictExcept(keepKeys = []) {
@@ -1085,11 +1485,18 @@ export class KpackStreamer {
       loadedPacks: Array.from(this.rawPacks.keys()),
       bossPacksLoaded,
       maxBossPacks: this.maxBossPacks,
-      cachedBitmaps: this.bitmapCache.size,
+      cachedBitmaps: this._lruCategory.size,
+      splitCacheCounts: {
+        frames: this.frameCache.size,
+        effects: this.effectCache.size,
+        stamps: this.stampCache.size,
+      },
       maxBitmaps: this.maxBitmaps,
       currentBitmapBytes: this.currentBitmapBytes,
       maxBitmapBytes: this.maxBitmapBytes,
       pendingRasterJobs: this.rasterQueue.size,
+      bakeBudgetMs: this.maxFrameBudgetMs,
+      ...this.persistentStore.stats,
       ...this.telemetry,
     };
   }

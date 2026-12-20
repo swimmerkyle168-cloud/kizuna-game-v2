@@ -11,6 +11,7 @@ import {
   MAX_SAVE_REVISION,
 } from './save_codex.mjs';
 import { MASTER_233_ITEMS_CATALOG } from './loot_economy.mjs';
+import { normalizeSisterName } from './canonical_names.mjs';
 
 const FIREBASE_CDN_VERSION = '11.4.0';
 export const MAX_CLOUD_DOCUMENT_BYTES = 900_000;
@@ -28,6 +29,11 @@ const ID_PATTERN = /^[a-zA-Z0-9_\-]+$/;
 const LABEL_PATTERN = /^[a-zA-Z0-9_\- ]+$/;
 const VALID_CATALOG_ID_SET = new Set(MASTER_233_ITEMS_CATALOG.map((it) => it.id));
 
+const FORBIDDEN_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const VALID_SIGN_ID_SET = new Set(['ECHO', 'GATE', 'PETAL', 'QUILL', 'RIBBON']);
+const ALLOWED_KEYBIND_ACTIONS = new Set(['up', 'down', 'left', 'right', 'dash', 'signature', 'interact', 'pause', 'codex']);
+const KEYCODE_PATTERN = /^[A-Za-z0-9_]{1,24}$/;
+
 function clampInt(val, min, max, fallback = min) {
   const n = Math.floor(Number(val));
   if (!Number.isFinite(n)) return fallback;
@@ -37,11 +43,25 @@ function clampInt(val, min, max, fallback = min) {
 function compactObjectKeys(obj, maxKeys, allowedKeys = null) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
   const out = {};
-  const keys = (allowedKeys ? Object.keys(obj).filter((k) => allowedKeys.includes(k)) : Object.keys(obj)).slice(0, maxKeys);
+  const ownKeys = Object.keys(obj).filter((k) => !FORBIDDEN_OBJ_KEYS.has(k));
+  const keys = (allowedKeys ? ownKeys.filter((k) => allowedKeys.includes(k)) : ownKeys).slice(0, maxKeys);
   for (const k of keys) {
     if (obj[k] !== undefined) out[k] = obj[k];
   }
   return out;
+}
+
+function sanitizeCloudKeybinds(rawKeybinds) {
+  if (!rawKeybinds || typeof rawKeybinds !== 'object' || Array.isArray(rawKeybinds)) return undefined;
+  const out = {};
+  for (const action of ALLOWED_KEYBIND_ACTIONS) {
+    if (!Object.prototype.hasOwnProperty.call(rawKeybinds, action)) continue;
+    const arr = Array.isArray(rawKeybinds[action]) ? rawKeybinds[action] : [];
+    out[action] = arr
+      .filter((code) => typeof code === 'string' && KEYCODE_PATTERN.test(code))
+      .slice(0, 4);
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 function compactStashItem(item) {
@@ -54,7 +74,7 @@ function compactStashItem(item) {
     'traits', 'prefixes', 'suffixes', 'artRecipe', 'customPrimaryHex', 'customHiHex', 'damagedLegacyStats',
   ];
   for (const k of allowed) {
-    if (item[k] !== undefined) out[k] = item[k];
+    if (Object.prototype.hasOwnProperty.call(item, k) && item[k] !== undefined) out[k] = item[k];
   }
   if (!out.id && !out.name) return null;
   return out;
@@ -70,10 +90,10 @@ export function migrateCloudPayloadToV3(rawSaveData, validCatalogIds = VALID_CAT
   if (!rawSaveData || typeof rawSaveData !== 'object' || Array.isArray(rawSaveData)) {
     return migrateAndSanitizeSave(null, validCatalogIds);
   }
-  const cloned = { ...rawSaveData };
+  const cloned = compactObjectKeys(rawSaveData, 64);
   // Upgrade legacy v1 shapes cleanly before v3 sanitization
-  if ((cloned.version === 1 || !cloned.version) && cloned.saveData && typeof cloned.saveData === 'object') {
-    Object.assign(cloned, cloned.saveData);
+  if ((cloned.version === 1 || !cloned.version) && cloned.saveData && typeof cloned.saveData === 'object' && !Array.isArray(cloned.saveData)) {
+    Object.assign(cloned, compactObjectKeys(cloned.saveData, 64));
   }
   if (cloned.equipped && !cloned.activeRun) {
     cloned.activeRun = {
@@ -110,7 +130,7 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
     .slice(0, MAX_STASH_CAPACITY);
 
   const bestiary = {};
-  const bKeys = Object.keys(sanitized.bestiary || {}).slice(0, 64);
+  const bKeys = Object.keys(sanitized.bestiary || {}).filter((bk) => !FORBIDDEN_OBJ_KEYS.has(bk)).slice(0, 64);
   for (const bk of bKeys) {
     const rec = sanitized.bestiary[bk];
     if (rec && typeof rec === 'object') {
@@ -127,32 +147,72 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
     throw new Error('INVALID_SAVE_LABEL');
   }
 
+  const rawSettings = compactObjectKeys(sanitized.settings, 12, [
+    'masterVol', 'bgmVol', 'sfxVol', 'colorblindMode', 'shakeScale',
+    'autoFire', 'skipTutorial', 'lootFilterMode', 'keybinds',
+  ]);
+  const cleanKeybinds = sanitizeCloudKeybinds(rawSettings.keybinds);
+  const settings = {
+    masterVol: Math.max(0, Math.min(1, Number(rawSettings.masterVol) || 0.7)),
+    bgmVol: Math.max(0, Math.min(1, Number(rawSettings.bgmVol) || 0.55)),
+    sfxVol: Math.max(0, Math.min(1, Number(rawSettings.sfxVol) || 0.75)),
+    colorblindMode: ['off', 'deuteranopia', 'tritanopia', 'high_contrast'].includes(rawSettings.colorblindMode)
+      ? rawSettings.colorblindMode
+      : 'off',
+    shakeScale: Math.max(0, Math.min(1, Number(rawSettings.shakeScale ?? 0.85))),
+    autoFire: Boolean(rawSettings.autoFire),
+    skipTutorial: Boolean(rawSettings.skipTutorial),
+    lootFilterMode: ['all', 'rare_plus', 'unique_plus'].includes(rawSettings.lootFilterMode)
+      ? rawSettings.lootFilterMode
+      : 'all',
+    ...(cleanKeybinds ? { keybinds: cleanKeybinds } : {}),
+  };
+
+  const rawStats = sanitized.stats || {};
+  const stats = {
+    highestWave: clampInt(rawStats.highestWave, 1, 999, 1),
+    highestNgPlus: clampInt(rawStats.highestNgPlus, 0, 99, 0),
+    highestClearedNgPlus: clampInt(rawStats.highestClearedNgPlus, 0, 99, 0),
+    ngPlusClears: clampInt(rawStats.ngPlusClears, 0, 100000, 0),
+    totalKills: clampInt(rawStats.totalKills, 0, 10000000, 0),
+    totalGrazes: clampInt(rawStats.totalGrazes, 0, 10000000, 0),
+    totalRuns: clampInt(rawStats.totalRuns, 0, 1000000, 0),
+    victories: clampInt(rawStats.victories, 0, 100000, 0),
+  };
+
+  const rawSecrets = sanitized.secrets || {};
+  const secrets = {
+    signsCollected: Array.isArray(rawSecrets.signsCollected)
+      ? rawSecrets.signsCollected.filter((s) => typeof s === 'string' && VALID_SIGN_ID_SET.has(s)).slice(0, 5)
+      : [],
+    feathers: clampInt(rawSecrets.feathers, 0, 5, 0),
+    stones: clampInt(rawSecrets.stones, 0, 3, 0),
+    jaminaFound: Boolean(rawSecrets.jaminaFound),
+    gatekeeperCleared: Boolean(rawSecrets.gatekeeperCleared),
+    stormCleared: Boolean(rawSecrets.stormCleared),
+    porkKingCleared: Boolean(rawSecrets.porkKingCleared),
+    spaceInvadersUnlocked: Boolean(rawSecrets.spaceInvadersUnlocked),
+  };
+
+  const safeSisterName = normalizeSisterName(sanitized.sisterName || sanitized.character?.sisterName);
   const payload = {
     version: 3,
     saveRevision: clampInt(sanitized.saveRevision, 1, MAX_SAVE_REVISION, 1),
     updatedAtMs: clampInt(sanitized.updatedAtMs, 0, Number.MAX_SAFE_INTEGER, 0),
-    settings: compactObjectKeys(sanitized.settings, 12, [
-      'masterVol', 'bgmVol', 'sfxVol', 'colorblindMode', 'shakeScale',
-      'autoFire', 'skipTutorial', 'lootFilterMode', 'keybinds',
-    ]),
-    stats: compactObjectKeys(sanitized.stats, 10, [
-      'highestWave', 'highestNgPlus', 'highestClearedNgPlus', 'ngPlusClears',
-      'totalKills', 'totalRuns', 'victories',
-    ]),
-    secrets: compactObjectKeys(sanitized.secrets, 10, [
-      'signsCollected', 'feathers', 'stones', 'jaminaFound',
-      'gatekeeperCleared', 'stormCleared', 'porkKingCleared', 'spaceInvadersUnlocked',
-    ]),
+    sisterName: safeSisterName,
+    settings,
+    stats,
+    secrets,
     bestiary,
     discoveredItems,
     stashUnlocked: Boolean(sanitized.stashUnlocked),
     stash,
     activeRun: sanitized.activeRun && typeof sanitized.activeRun === 'object'
-      ? compactObjectKeys(sanitized.activeRun, 16, [
+      ? compactObjectKeys({ ...sanitized.activeRun, sisterName: normalizeSisterName(sanitized.activeRun.sisterName || safeSisterName) }, 17, [
           'wave', 'mainLevelIndex', 'mainLevelsCompleted', 'secretLevelsCompleted',
-          'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'gold',
+          'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'sisterName', 'gold',
           'equipped', 'backpack', 'schedule', 'bossAppearanceCount',
-          'recoveryInventory', 'kills',
+          'recoveryInventory', 'kills', 'grazes',
         ])
       : null,
   };

@@ -39,10 +39,15 @@ export class LanCoopClient {
     this.playerId = null;
     this._playerToken = null;
     this.isHost = false;
+    this.sisterName = 'Sahra';
     this.inputSeq = 0;
     this.lastSnapshot = null;
     this.seenEventSeqs = new Set();
     this.remotePlayers = new Map();
+    this.lootDrops = [];
+    this.projectiles = [];
+    this.waveCleared = false;
+    this.downed = false;
     this.localPredicted = { x: 640, y: 600 };
     this.hashHistory = [];
     this.onEvent = typeof options.onEvent === 'function' ? options.onEvent : () => {};
@@ -90,6 +95,7 @@ export class LanCoopClient {
       this.playerId = msg.playerId;
       this._playerToken = msg.playerToken;
       this.isHost = Boolean(msg.isHost);
+      if (typeof msg.sisterName === 'string' && msg.sisterName.trim()) this.sisterName = msg.sisterName.trim().slice(0, 24);
       if (msg.snapshot) this._applySnapshot(msg.snapshot);
       if (Array.isArray(msg.recentEvents)) {
         for (const ev of msg.recentEvents) this._applyEvent(ev);
@@ -133,10 +139,15 @@ export class LanCoopClient {
       this.hashHistory.push({ tick: snap.tick, stateHash: snap.stateHash });
       if (this.hashHistory.length > 120) this.hashHistory.shift();
     }
+    this.waveCleared = Boolean(snap.waveCleared);
+    if (typeof snap.sisterName === 'string' && snap.sisterName.trim()) this.sisterName = snap.sisterName.trim().slice(0, 24);
+    if (Array.isArray(snap.lootDrops)) this.lootDrops = snap.lootDrops;
+    if (Array.isArray(snap.projectiles)) this.projectiles = snap.projectiles;
     const seen = new Set();
     for (const p of (snap.players || [])) {
       seen.add(p.playerId);
       if (p.playerId === this.playerId) {
+        this.downed = Boolean(p.downed);
         // Gentle local prediction reconciliation (> 8px correction)
         const err = Math.hypot(p.x - this.localPredicted.x, p.y - this.localPredicted.y);
         if (err > 8) {
@@ -158,7 +169,7 @@ export class LanCoopClient {
     this.onSnapshot(snap);
   }
 
-  async hostRoom({ name = 'Host Vanguard', heroBase = 'sev', seed, ngPlusLevel = 0 } = {}) {
+  async hostRoom({ name = 'Host Vanguard', heroBase = 'sev', sisterName = 'Sahra', seed, ngPlusLevel = 0 } = {}) {
     await this._open();
     this._send({
       t: 'host',
@@ -167,6 +178,7 @@ export class LanCoopClient {
       packManifestHash: this.packManifestHash,
       name,
       heroBase,
+      sisterName,
       seed,
       ngPlusLevel,
     });
@@ -200,6 +212,26 @@ export class LanCoopClient {
     this.localPredicted.x += mx * (260 / 60);
     this.localPredicted.y += my * (260 / 60);
     return this._send({ t: 'input', seq: this.inputSeq, mx, my, aimX, aimY, dash, attack });
+  }
+
+  claimLoot(dropId) {
+    return this._send({ t: 'claim_loot', dropId: String(dropId || '') });
+  }
+
+  reviveAlly(targetId) {
+    return this._send({ t: 'revive', targetId: String(targetId || '') });
+  }
+
+  readyNextWave(ready = true) {
+    return this._send({ t: 'ready_next', ready: Boolean(ready) });
+  }
+
+  requestBossAttack(fireImmediate = false) {
+    return this._send({ t: 'boss_attack_req', fireImmediate: Boolean(fireImmediate) });
+  }
+
+  rollLoot({ isBoss = true, bossId = null, x = 0, y = 0 } = {}) {
+    return this._send({ t: 'roll_loot', isBoss: Boolean(isBoss), bossId, x, y });
   }
 
   disconnect() {

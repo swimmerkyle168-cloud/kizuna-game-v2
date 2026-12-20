@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch5",
+  "bossId": "gatekeeper",
+  "displayName": "Sora Gateguard",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/core_secrets.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch5/gatekeeper_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 0,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "gatekeeper",
+      "slotId": "A01",
+      "attackClass": "SPREAD_FAN",
+      "name": "Astral Gate Spread",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 200,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "gatekeeper",
+      "slotId": "A02",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Sanctum Lance Bolt",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "gatekeeper",
+      "slotId": "A03",
+      "attackClass": "MELEE_SWEEP",
+      "name": "Threshold Halberd Sweep",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "gatekeeper",
+      "slotId": "A04",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Portal Step Lunge",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 60
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 47,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "gatekeeper",
+      "slotId": "A05",
+      "attackClass": "RADIAL_AOE",
+      "name": "Sanctum Seal Ring",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 49,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "gatekeeper",
+      "slotId": "A06",
+      "attackClass": "ORBIT_SWARM",
+      "name": "Sentinel Rift Call",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 132,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "gatekeeper",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Astral Judgement Beam OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 46,
+        "fire": 76,
+        "dur": 114
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 90,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

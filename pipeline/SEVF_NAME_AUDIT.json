@@ -1,0 +1,601 @@
+{
+  "status": "PENDING_CREATOR_NAMING_DECISION",
+  "inventedNameCount": 0,
+  "totalOccurrences": 97,
+  "internalIdPreserveCount": 68,
+  "playerVisibleDisplayCount": 26,
+  "canonicalMapperCount": 3,
+  "protectedPackIdsPreserved": [
+    "hero_sevf_base",
+    "hero_sevf_sunfire",
+    "hero_sevf_ice",
+    "hero_sevf_swarm",
+    "hero_sevf_tempest",
+    "hero_sevf_void",
+    "hero_sevf_werewolf"
+  ],
+  "occurrences": [
+    {
+      "file": "KIZUNA.html",
+      "line": 877,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "<button type=\"button\" class=\"cc-choice-btn\" data-cc-hero=\"sevf\" style=\"justify-content:center;padding:8px\">Female (SevF)</button>"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1693,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const heroKey = heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1779,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "const heroLabel = slot.heroBase === 'sevf' ? 'SevF · Astral Duelist' : 'Sev · Citadel Vanguard';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1921,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const heroBase = ccDraft.heroBase === 'sevf' ? 'sevf' : 'sev';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1922,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const app = ccDraft.appearance || (heroBase === 'sevf' ? DEFAULT_FEMALE_APPEARANCE : DEFAULT_PLAYER_APPEARANCE);"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1923,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const nameTxt = (ccDraft.name || '').trim() || (heroBase === 'sevf' ? 'SevF' : 'Sev');"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1924,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "const genderTxt = heroBase === 'sevf' ? 'Female (SevF)' : 'Male (Sev)';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1925,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const detailLabel = heroBase === 'sevf' ? 'Adorn' : 'Facial Hair';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1939,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const heroBase = ccDraft.heroBase === 'sevf' ? 'sevf' : 'sev';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1953,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "heroDesc.textContent = heroBase === 'sevf'"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1983,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "{ key: 'hairStyle', label: heroBase === 'sevf' ? 'Hair Style (Female)' : 'Hair Style (Male)', items: opts.hairStyle },"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 1985,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "{ key: 'facialHairOrAccessory', label: heroBase === 'sevf' ? 'Adornment / Mark' : 'Facial Hair / Mark', items: opts.facialHairOrAccessory },"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 2545,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const heroTitle = (p.characterName || (p.heroBase === 'sevf' ? 'SEVF' : 'SEV')).toUpperCase();"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 3123,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "<div style=\"font-size:11px;color:var(--muted);margin-top:2px\">${combat.player.heroBase === 'sevf' ? 'SevF · Sanctum Blade' : 'Sev · Citadel "
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 3697,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const nextHero = btn.dataset.ccHero === 'sevf' ? 'sevf' : 'sev';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 3699,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const swapDefaultName = !curName || curName === 'Sev' || curName === 'SevF';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 3700,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const defaultPreset = nextHero === 'sevf' ? 'sevf_sanctum' : 'sev_vanguard';"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 3704,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "name: swapDefaultName ? (nextHero === 'sevf' ? 'SevF' : 'Sev') : curName,"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 3717,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "name: rawName || (ccDraft.heroBase === 'sevf' ? 'SevF' : 'Sev'),"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 4517,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "entityId: combat.player.heroBase === 'sevf' ? 'SevF' : 'Sev',"
+    },
+    {
+      "file": "KIZUNA.html",
+      "line": 4768,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "if (urlParams.get('hero') === 'sevf') selectedHero = 'sevf';"
+    },
+    {
+      "file": "src/forge/sandbox_calibration_overlay.mjs",
+      "line": 11,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "* 1. Live 1.0x gameplay scale ruler + Sev/SevF 2.5D vertical hurtbox & socket overlay next to any boss"
+    },
+    {
+      "file": "src/forge/sandbox_calibration_overlay.mjs",
+      "line": 472,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "label: playerGender === 'female' ? 'SevF' : 'Sev',"
+    },
+    {
+      "file": "src/forge/sandbox_calibration_overlay.mjs",
+      "line": 696,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "// 5. Live Sev / SevF 2.5D Vertical Hurtbox Cylinder + 85% Core + Sockets"
+    },
+    {
+      "file": "src/game/arena_renderer.mjs",
+      "line": 911,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const baseKey = player.heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';"
+    },
+    {
+      "file": "src/game/attack_spatial_contract.mjs",
+      "line": 131,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "sevf: Object.freeze({"
+    },
+    {
+      "file": "src/game/attack_spatial_contract.mjs",
+      "line": 132,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'sevf',"
+    },
+    {
+      "file": "src/game/attack_spatial_contract.mjs",
+      "line": 2062,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "* Authoritative 2.5D player body contact volumes for BOTH Happi (internal id sev) and SevF (internal id sevf)."
+    },
+    {
+      "file": "src/game/attack_spatial_contract.mjs",
+      "line": 2068,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "sevf: { id: 'sevf', label: 'SevF (Female)', radiusPx: 13, minWorldY: 0.0, maxWorldY: 1.42 },"
+    },
+    {
+      "file": "src/game/attack_spatial_contract.mjs",
+      "line": 2564,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "* (Sev, SevF, transformed Werewolf/Valkyrie, mobs, elites, bosses, summons, flying entities)"
+    },
+    {
+      "file": "src/game/attack_spatial_contract.mjs",
+      "line": 2584,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "else if (rawBase === 'sevf' || rawBase === 'hero_sevf') archetypeKey = 'sevf';"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 9,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "*   - Internal IDs ('sev', 'sevf', 'hero_sev_base', 'sister_jamina',"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 12,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "*   - SevF has NO invented canonical replacement here; audited separately for"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 29,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "SEVF_INTERNAL_ID: 'sevf',"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 30,
+      "category": "CANONICAL_NAME_MAPPER",
+      "text": "SEVF_DISPLAY: 'SevF',"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 32,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "SEVF_TITLE: 'SevF · Sanctum Blade',"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 42,
+      "category": "CANONICAL_NAME_MAPPER",
+      "text": "return heroBase === 'sevf' ? CANONICAL_NAMES.SEVF_DISPLAY : CANONICAL_NAMES.PROTAGONIST_MALE;"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 46,
+      "category": "CANONICAL_NAME_MAPPER",
+      "text": "return heroBase === 'sevf' ? CANONICAL_NAMES.SEVF_TITLE : CANONICAL_NAMES.PROTAGONIST_MALE_TITLE;"
+    },
+    {
+      "file": "src/game/canonical_names.mjs",
+      "line": 52,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "if (heroBase !== 'sevf' && clean.toLowerCase() === 'sev') {"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 2,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "* KIZUNA Sev & SevF AAA Canvas2D Avatar Rig & 2.5D Ground-Anchor Blitter"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 6,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "* - All 14 Hero Forms (hero_sev_*, hero_sevf_* across base, ice, sunfire, swarm, tempest, void, werewolf)"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 42,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "sevf: Object.freeze({ shoulderFactor: 0.92, waistFactor: 0.84, browFactor: 0.88 }),"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 670,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const baseKey = p.heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 848,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const sexProf = SEX_SILHOUETTE_PROFILES[p.heroBase === 'sevf' ? 'sevf' : 'sev'] || SEX_SILHOUETTE_PROFILES.sev;"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 850,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "? { sx: baseBodyScale.sx * (p.heroBase === 'sevf' ? 0.96 : 1.02), sy: baseBodyScale.sy }"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 933,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const sexProf = SEX_SILHOUETTE_PROFILES[heroBase === 'sevf' ? 'sevf' : 'sev'] || SEX_SILHOUETTE_PROFILES.sev;"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 946,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const baseJawWidth = heroBase === 'sevf' ? 0.90 : 1.02;"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 959,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "ctx.lineTo(cx - jawRx * (heroBase === 'sevf' ? 0.80 : 0.92), cy + jawRy * 0.32);"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 961,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "ctx.lineTo(cx + jawRx * (heroBase === 'sevf' ? 0.80 : 0.92), cy + jawRy * 0.32);"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 1022,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "ctx.lineTo(cx + sx * (eyeDx + 3), eyeY - (heroBase === 'sevf' ? 4.8 : 3.8));"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 1071,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "ctx.strokeStyle = heroBase === 'sevf' ? '#9f3b4a' : '#5c2b29';"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 1088,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "if (heroBase !== 'sevf') {"
+    },
+    {
+      "file": "src/game/hero_avatar_rig.mjs",
+      "line": 1142,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "ctx.fillText(heroBase === 'sevf' ? 'FACE · F' : 'FACE · M', x + 4, y + 10);"
+    },
+    {
+      "file": "src/game/hydrogen_contracts.mjs",
+      "line": 7,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "*  3. Sev & SevF 8-Direction Animation & Equipment Socket Schema"
+    },
+    {
+      "file": "src/game/hydrogen_contracts.mjs",
+      "line": 81,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "* Per-direction Layer Z-order for 2.5D Canvas2D Sev/SevF equipment rendering:"
+    },
+    {
+      "file": "src/game/kpack_streamer.mjs",
+      "line": 1253,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const baseKey = heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';"
+    },
+    {
+      "file": "src/game/lan_multiplayer_server.mjs",
+      "line": 92,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "return raw === 'sevf' ? 'sevf' : 'sev';"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 25,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "{ id: 'sevf', label: 'Female · SevF (Sanctum Blade)', gender: 'female' },"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 165,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "sevf: Object.freeze({"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 211,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const sex = heroBase === 'sevf' ? 'sevf' : 'sev';"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 275,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "sevf: Object.freeze(["
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 286,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "return heroBase === 'sevf' ? CHARACTER_PRESETS_BY_SEX.sevf : CHARACTER_PRESETS_BY_SEX.sev;"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 290,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const targetSex = heroBase === 'sevf' || profile?.heroBase === 'sevf' ? 'sevf' : 'sev';"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 318,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const heroBase = src.heroBase === 'sevf' ? 'sevf' : (fallbackHeroBase === 'sevf' ? 'sevf' : 'sev');"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 324,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const defApp = heroBase === 'sevf' ? DEFAULT_FEMALE_APPEARANCE : DEFAULT_PLAYER_APPEARANCE;"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 362,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const heroBase = currentProfile?.heroBase === 'sevf' ? 'sevf' : (currentProfile?.heroBase === 'sev' ? 'sev' : pickRand(PLAYER_CUSTOMIZATION_"
+    },
+    {
+      "file": "src/game/save_codex.mjs",
+      "line": 843,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "const runHeroBase = ar.heroBase === 'sevf' ? 'sevf' : 'sev';"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 26,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "// 1. 14 PLAYER HERO AVATAR 3D RECIPES (Male Sev & Female SevF x 7 Forms)"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 259,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "// ── FEMALE SEVF (7 FORMS) ─────────────────────────────────────────────────"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 261,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'hero_sevf_base',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 262,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "name: 'SevF (Female · Base Valkyrie)',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 292,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'hero_sevf_sunfire',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 293,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "name: 'SevF (Female · Sunfire Seraph)',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 323,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'hero_sevf_ice',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 324,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "name: 'SevF (Female · Cryo Empress)',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 354,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'hero_sevf_swarm',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 355,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "name: 'SevF (Female · Hive Monarch)',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 385,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'hero_sevf_tempest',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 386,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "name: 'SevF (Female · Tempest Valkyrie)',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 416,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'hero_sevf_void',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 417,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "name: 'SevF (Female · Void Enchantress)',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 447,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "id: 'hero_sevf_werewolf',"
+    },
+    {
+      "file": "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+      "line": 448,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "name: 'SevF (Female · Lunar Huntress)',"
+    },
+    {
+      "file": "src/shared/kizuna_craft_library.mjs",
+      "line": 772,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "kizunaApplication: 'Shapes KIZUNA Mythic relics, Crossbows, Wands, and Sev/SevF equipment silhouette progression so items visibly reflect ra"
+    },
+    {
+      "file": "src/shared/kizuna_craft_library.mjs",
+      "line": 798,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "kizunaApplication: 'Guides KIZUNA Hero Avatar upgrades (Sev, SevF, Valkyrie preserving fire/ice wings, Werewolf) and boss attack anticipatio"
+    },
+    {
+      "file": "src/shared/kizuna_stage2_combat_2d.mjs",
+      "line": 1102,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "// Register exact per-frame active swept slice for 1:1 Sandbox Sev/SevF hit detection"
+    },
+    {
+      "file": "src/shared/kizuna_stage2_combat_2d.mjs",
+      "line": 1319,
+      "category": "INTERNAL_ID_PRESERVE",
+      "text": "// Register exact moving active swept slice for 1:1 Sandbox Sev/SevF hit detection"
+    },
+    {
+      "file": "docs/HYDROGEN_HANDOFF_SPEC.md",
+      "line": 24,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "- Centering by `fullH * 0.56` across mixed `128x74` (neutral) and `232x144` (attack) grids is **forbidden** because it causes vertical foot "
+    },
+    {
+      "file": "docs/HYDROGEN_HANDOFF_SPEC.md",
+      "line": 64,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "## 4. AAA Canvas2D Hero Avatar & Weapon Socket Contract (Sev & SevF)"
+    },
+    {
+      "file": "docs/HYDROGEN_HANDOFF_SPEC.md",
+      "line": 68,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "- `hero_sevf_{base,sunfire,ice,swarm,tempest,void,werewolf}`"
+    },
+    {
+      "file": "docs/KIZUNA_NARRATIVE_BIBLE.md",
+      "line": 4,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "- **Protagonist**: **Happi** (*Citadel Vanguard*, internal pack key `hero_sev_base`) or **SevF** (*Sanctum Blade*, internal pack key `hero_s"
+    },
+    {
+      "file": "docs/KIZUNA_NARRATIVE_BIBLE.md",
+      "line": 20,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "2. **Defeat Respects the Hero**: On lethal damage, Happi / SevF leaves a **Persistent Corpse** (`deadX`, `deadY`) beneath the `\"YOU DIED\"` o"
+    },
+    {
+      "file": "docs/KIZUNA_PLAYER_JOURNEY.md",
+      "line": 8,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "| **03 · Character Creation & Wave 1 Tutorial** | 0:40–2:00 | Personal investment & spatial trust | Create `Happi` or `SevF` (appearance & p"
+    },
+    {
+      "file": "docs/KIZUNA_WORLD_ART_BIBLE.md",
+      "line": 19,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "| **LORE** | Happi / SevF fall from the ash threshold into the subterranean abyss and ascend guided by **Dacer** (`DACERD`), collecting **5 "
+    },
+    {
+      "file": "docs/PERFORMANCE_SOAK_REPORT.md",
+      "line": 50,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "- **40-Run Descent QC (`sev`/`sevf`, Waves 1–31 + NG+1, Kirby-64 combos):** worst frame **`41.9 ms`** (`< 50 ms`, `40/40` PASS, `0` console/"
+    },
+    {
+      "file": "docs/PLAYER_100RUN_QC_REPORT.md",
+      "line": 9,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "| Descent (`sev` & `sevf`, curated + random seeds, Waves 1–31 + NG+1, melee + Kirby-64 drop-skill combos) | 40 | 40 | 0 | Worst frame **`41."
+    },
+    {
+      "file": "docs/ROUND2_COLD_TEST_REPORT.md",
+      "line": 22,
+      "category": "PLAYER_VISIBLE_DISPLAY",
+      "text": "- **Male (`sev`) & Female (`sevf`) Portraits (`272x284`):** Full-head and full-feet portrait framing (`live_cc_male.png`, `live_cc_female.pn"
+    }
+  ]
+}

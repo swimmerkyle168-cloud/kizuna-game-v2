@@ -261,7 +261,7 @@ test('5. Global Craft Library & 8 Blind Calibration Items (Aura-OFF IoU < 0.80, 
   assert.equal(lib.direct_copy_prohibited, true);
   assert.equal(Object.keys(lib.craftTraditions).length, 8);
   assert.equal(STONE_SETTINGS.length, 5);
-  assert.equal(Object.keys(CRAFT_TRADITIONS).length, 8);
+  assert.equal(Object.keys(CRAFT_TRADITIONS).length, 9);
   assert.equal(CALIBRATION_8_ITEM_IDS.length, 8);
 
   const audit = auditCatalogVisualCoverage();

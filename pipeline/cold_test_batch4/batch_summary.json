@@ -1,0 +1,76 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_SUMMARY_V1",
+  "batch": "cold_test_batch4",
+  "ok": true,
+  "bossCount": 6,
+  "slotsPassed": 42,
+  "slotsFailed": 0,
+  "excelSlotTbdFlags": [
+    "indie.A06"
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW",
+  "bosses": [
+    {
+      "bossId": "indie",
+      "displayName": "Indie",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [
+        "indie.A06"
+      ],
+      "contactSheetPng": "pipeline/cold_test_batch4/indie_cold_sheet.png"
+    },
+    {
+      "bossId": "librarian",
+      "displayName": "The Librarian",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch4/librarian_cold_sheet.png"
+    },
+    {
+      "bossId": "brinebeard",
+      "displayName": "Captain Brinebeard",
+      "protectedBenchmark": true,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch4/brinebeard_cold_sheet.png"
+    },
+    {
+      "bossId": "leviathan",
+      "displayName": "Leviathan",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch4/leviathan_cold_sheet.png"
+    },
+    {
+      "bossId": "thorndjinn",
+      "displayName": "Thorn Djinn",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch4/thorndjinn_cold_sheet.png"
+    },
+    {
+      "bossId": "bananqueen",
+      "displayName": "Banan Queen",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch4/bananqueen_cold_sheet.png"
+    }
+  ]
+}

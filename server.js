@@ -22,6 +22,24 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self' https://www.gstatic.com https://fonts.googleapis.com https://fonts.gstatic.com; " +
+    "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "img-src 'self' data: blob: https:; " +
+    "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com; " +
+    "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; " +
+    "worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
+  );
+  next();
+});
+
 const PROTECTED_PATHS = new Set([
   'server.js',
   'server.ts',
@@ -224,7 +242,7 @@ app.get('/models/pack/core_secrets.kpack.json', (_req, res) => {
 let cachedAuditPayload = null;
 let cachedAuditAt = 0;
 
-app.get('/api/pipeline/audit-status', (req, res) => {
+app.get('/api/pipeline/audit-status', requireDevToolsAccess, (req, res) => {
   const force = req.query?.refresh === '1';
   if (!force && cachedAuditPayload && Date.now() - cachedAuditAt < 15000) {
     res.setHeader('Cache-Control', 'no-store');
@@ -277,7 +295,7 @@ function sanitizeCharacterName(raw) {
   return raw.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 72);
 }
 
-app.get('/api/pipeline/queue', async (_req, res) => {
+app.get('/api/pipeline/queue', requireDevToolsAccess, async (_req, res) => {
   try {
     const queuePath = path.resolve(ROOT_DIR, 'kizuna-2-handoff', 'pipeline', 'roster_body_production_queue.json');
     const raw = await fs.promises.readFile(queuePath, 'utf8');
@@ -289,7 +307,7 @@ app.get('/api/pipeline/queue', async (_req, res) => {
   }
 });
 
-app.get('/api/forge/characters', async (_req, res) => {
+app.get('/api/forge/characters', requireDevToolsAccess, async (_req, res) => {
   try {
     await fs.promises.mkdir(CUSTOM_MODELS_DIR, { recursive: true });
     const entries = await fs.promises.readdir(CUSTOM_MODELS_DIR, { withFileTypes: true });
@@ -330,7 +348,7 @@ app.get('/api/forge/characters', async (_req, res) => {
   }
 });
 
-app.get('/api/forge/characters/:id', async (req, res) => {
+app.get('/api/forge/characters/:id', requireDevToolsAccess, async (req, res) => {
   const slug = String(req.params.id || '').trim().toLowerCase();
   const recipePath = resolveCustomModelPath(slug, '.recipe.json');
   if (!recipePath) {
@@ -641,7 +659,7 @@ async function walkWorkspaceFiles(dir, acc = []) {
   return acc;
 }
 
-app.get('/api/workspace/files', async (_req, res) => {
+app.get('/api/workspace/files', requireDevToolsAccess, async (_req, res) => {
   try {
     const files = await walkWorkspaceFiles(ROOT_DIR);
     res.setHeader('Cache-Control', 'no-store');
@@ -782,6 +800,20 @@ app.use('/models/pack', express.static(path.join(ROOT_DIR, 'models', 'pack'), ex
 app.use('/models/baked', express.static(path.join(ROOT_DIR, 'models', 'baked'), exportCacheStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'models', 'export'), exportCacheStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'export'), exportCacheStaticOpts));
+app.get(/^\/models\/export\/(.+\.json)$/, requireDevToolsAccess, (req, res) => {
+  const rel = String(req.params[0] || '');
+  if (!rel || rel.includes('..') || rel.includes('\\') || rel.includes('\0')) {
+    return res.status(400).json({ error: 'Invalid legacy export path.' });
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(200).json({
+    compat: true,
+    deprecated: true,
+    legacyPath: `/models/export/${rel}`,
+    activeRuntimeSource: 'models/pack/*.kpack.json',
+    notice: 'Legacy models/export JSON pruned post-kpack migration; active runtime uses models/pack/*.kpack.json.',
+  });
+});
 
 const RETIRED_YELLOW_PREVIEW_ROUTES = new Set([
   '/ROSTER_REVIEW.html',
@@ -794,8 +826,29 @@ const RETIRED_YELLOW_PREVIEW_ROUTES = new Set([
   '/NINETEEN_BOSS_COMPLETENESS_REVIEW.html',
 ]);
 
+const BLOCKED_STATIC_FILES = new Set([
+  '/server.js',
+  '/server.ts',
+  '/package.json',
+  '/package-lock.json',
+  '/firestore.rules',
+  '/firestore.rules.test.ts',
+  '/.gitignore',
+]);
+
 app.use((req, res, next) => {
   const reqPath = String(req.path || '');
+  const lowerPath = reqPath.toLowerCase();
+  if (
+    BLOCKED_STATIC_FILES.has(lowerPath) ||
+    lowerPath.startsWith('/.env') ||
+    lowerPath.startsWith('/.git') ||
+    lowerPath.startsWith('/.aistudio') ||
+    lowerPath.startsWith('/tests/') ||
+    lowerPath.startsWith('/scripts/')
+  ) {
+    return res.status(403).json({ error: 'Access to restricted server file is forbidden.' });
+  }
   const baseName = `/${path.posix.basename(reqPath)}`;
   if (RETIRED_YELLOW_PREVIEW_ROUTES.has(baseName)) {
     return res.status(410).json({
@@ -808,10 +861,28 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get('/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs', requireDevToolsAccess, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.sendFile(path.join(ROOT_DIR, 'src', 'shared', 'kizuna_items_db_233.mjs'));
+});
 app.use('/src', express.static(path.join(ROOT_DIR, 'src'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/scripts/lib', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'scripts', 'lib'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/models/source', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'source'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/models/export', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'export'), exportCacheStaticOpts));
+app.get(/^\/kizuna-2-handoff\/models\/export\/(.+\.json)$/, requireDevToolsAccess, (req, res) => {
+  const rel = String(req.params[0] || '');
+  if (!rel || rel.includes('..') || rel.includes('\\') || rel.includes('\0')) {
+    return res.status(400).json({ error: 'Invalid legacy export path.' });
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(200).json({
+    compat: true,
+    deprecated: true,
+    legacyPath: `/kizuna-2-handoff/models/export/${rel}`,
+    activeRuntimeSource: 'models/pack/*.kpack.json',
+    notice: 'Legacy models/export JSON pruned post-kpack migration; active runtime uses models/pack/*.kpack.json.',
+  });
+});
 app.use('/kizuna-2-handoff/public', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'public'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/assets', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'assets'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/pipeline', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'pipeline'), noStoreStaticOpts));

@@ -235,6 +235,36 @@ function main() {
     if (actual !== info.sha256) failures.push(`CMP22_LOCK_DRIFT: ${rel}`);
   }
 
+  // 11. Strategy Stack & Worst-Frame Budget Gate (Constitution #9)
+  const streamerTxt = fs.readFileSync(path.join(ROOT, 'src/game/kpack_streamer.mjs'), 'utf8');
+  const rendererTxt = fs.readFileSync(path.join(ROOT, 'src/game/arena_renderer.mjs'), 'utf8');
+  const fx2dTxt = fs.readFileSync(path.join(ROOT, 'src/shared/kizuna_modular_fx_2d.mjs'), 'utf8');
+  const stage2FxTxt = fs.readFileSync(path.join(ROOT, 'src/shared/kizuna_stage2_combat_2d.mjs'), 'utf8');
+  const kizunaHtmlTxt = fs.readFileSync(path.join(ROOT, 'KIZUNA.html'), 'utf8');
+
+  if (/\bgetImageData\s*\(/.test(streamerTxt) || /\bgetImageData\s*\(/.test(rendererTxt) || /\bgetImageData\s*\(/.test(fx2dTxt) || /\bgetImageData\s*\(/.test(stage2FxTxt)) {
+    failures.push('GPU_READBACK_STALL: getImageData() forbidden in kpack_streamer / arena_renderer / modular FX paths');
+  }
+  if (!/maxFrameBudgetMs\s*=\s*2\.0/.test(streamerTxt) || !/MAX_GLYPHS_PER_CHECK/.test(streamerTxt)) {
+    failures.push('BAKE_BUDGET_GATE: KpackStreamer must enforce maxFrameBudgetMs = 2.0 and glyph-bounded slicing');
+  }
+  if (!/frameCache\s*=\s*new Map/.test(streamerTxt) || !/effectCache\s*=\s*new Map/.test(streamerTxt) || !/stampCache\s*=\s*new Map/.test(streamerTxt)) {
+    failures.push('SPLIT_CACHE_GATE: KpackStreamer must keep frameCache, effectCache, and stampCache split');
+  }
+  if (!/class PersistentStampStore/.test(streamerTxt) || !/rec\.hash\s*!==\s*expectedHash/.test(streamerTxt)) {
+    failures.push('PERSISTENT_STAMP_CACHE: PersistentStampStore with hash invalidation missing');
+  }
+  if (/frameDeltaMs\s*<\s*250/.test(kizunaHtmlTxt) || !/worstTransitionFrameByWave/.test(kizunaHtmlTxt)) {
+    failures.push('HONEST_WORST_FRAME_GATE: recordFrameTime must never drop >=250ms spikes and must track worstTransitionFrameByWave');
+  }
+  if (!/prewarmIncomingWaveInShop/.test(kizunaHtmlTxt) || !/prewarmRendererStamps/.test(kizunaHtmlTxt) || !/runDescentDoorBeat/.test(kizunaHtmlTxt)) {
+    failures.push('WAITING_ROOM_PREWARM_GATE: Waiting-room prewarm, dummy first-cast stamp warmup, and descent door beat required');
+  }
+  if (!/effectCullLevel/.test(rendererTxt) || !/_dynamicEffectCullLevel/.test(kizunaHtmlTxt)) {
+    failures.push('DYNAMIC_CULL_GATE: PoE dynamic effect culling under load missing');
+  }
+  metrics.strategyStackGateOk = true;
+
   const out = { ok: failures.length === 0, budgets: BUDGETS, metrics, warnings, failures };
   console.log(JSON.stringify(out, null, 2));
   if (!out.ok) process.exit(1);

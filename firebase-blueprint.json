@@ -45,7 +45,7 @@
         },
         "payload": {
           "type": "object",
-          "description": "Bounded native Firestore Map mirroring KIZUNA_PLAYABLE_SAVE v3 (version 2|3, saveRevision, updatedAtMs, allowlisted settings/stats/secrets, bestiary <= 64, discoveredItems <= 250, stashUnlocked, stash <= 60, optional activeRun)."
+          "description": "Bounded native Firestore Map mirroring KIZUNA_PLAYABLE_SAVE v3 (version 2|3, saveRevision, updatedAtMs, optional sisterName string 1-24 chars default 'Sahra', allowlisted settings/stats/secrets, bestiary <= 64, discoveredItems <= 250, stashUnlocked, stash <= 60, optional activeRun with optional sisterName 1-24 chars)."
         },
         "createdAt": {
           "type": "string",

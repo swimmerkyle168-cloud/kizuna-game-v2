@@ -11,9 +11,19 @@ dist/
 *credentials*
 *secret*
 *token*
+!models/pack/core_secrets.kpack.json
+!pipeline/KIZUNA_SECRET_LEVEL_TRACE.json
 
 # OS & logs
 .DS_Store
 Thumbs.db
 *.log
 *.zip
+
+# Transient caches & generated compression sidecars
+.playwright-cli/
+.aistudio/
+models/pack/*.gz
+tmp/
+.cache/
+

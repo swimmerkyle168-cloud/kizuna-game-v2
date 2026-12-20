@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch3",
+  "bossId": "honeybear",
+  "displayName": "Honeybear",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_honeybear.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch3/honeybear_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "honeybear",
+      "slotId": "A01",
+      "attackClass": "MELEE_SWEEP",
+      "name": "Ursa Fury Swipes",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 12,
+        "fire": 16,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 54,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "honeybear",
+      "slotId": "A02",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Rolling Honey Jar",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "honeybear",
+      "slotId": "A03",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Honeypot Slowswipe",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "honeybear",
+      "slotId": "A04",
+      "attackClass": "RADIAL_AOE",
+      "name": "Honey Nova + 3-Bee Swarm",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 44,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "honeybear",
+      "slotId": "A05",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Overhead Honey Pot Swarm",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 220,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "honeybear",
+      "slotId": "A06",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Tummy Drum Shockwave",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 70
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 132,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "honeybear",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Christopher Robin Letter OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 46,
+        "fire": 76,
+        "dur": 112
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 89,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

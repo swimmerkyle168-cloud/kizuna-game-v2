@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch2",
+  "bossId": "wobble",
+  "displayName": "Wobble",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_wobble.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch2/wobble_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "wobble",
+      "slotId": "A01",
+      "attackClass": "MELEE_SWEEP",
+      "name": "Royal Mallet Swipe",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 24,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "wobble",
+      "slotId": "A02",
+      "attackClass": "RADIAL_AOE",
+      "name": "Whirlwind Barrel Spin",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 16,
+        "fire": 26,
+        "dur": 72
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 36,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "wobble",
+      "slotId": "A03",
+      "attackClass": "THROW_RETRIEVE",
+      "name": "Mallet Throw & Retrieval",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 44,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "wobble",
+      "slotId": "A04",
+      "attackClass": "LEAP_SLAM",
+      "name": "Seismic Floor Smack",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 30,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 43,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "wobble",
+      "slotId": "A05",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Cursed Purple Tomato Drop",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 62
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 84,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "wobble",
+      "slotId": "A06",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Triple Slam 6-Circle Slow",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 82
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 240,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "wobble",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Tomato Baseball Grand Slam OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 46,
+        "fire": 74,
+        "dur": 110
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 87,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch2",
+  "bossId": "isoka",
+  "displayName": "Isoka",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_isoka.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch2/isoka_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "isoka",
+      "slotId": "A01",
+      "attackClass": "THROW_RETRIEVE",
+      "name": "Razor Card Throw & Recall",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 16,
+        "fire": 26,
+        "dur": 52
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 38,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "isoka",
+      "slotId": "A02",
+      "attackClass": "SPREAD_FAN",
+      "name": "5-Card Fan Spread",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 200,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "isoka",
+      "slotId": "A03",
+      "attackClass": "ORBIT_SWARM",
+      "name": "Blessed Hammer 9-Card Orbit",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 396,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "isoka",
+      "slotId": "A04",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Crimson Neck-Swipe Dash",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 47,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "isoka",
+      "slotId": "A05",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Bungee 4-Turn Card",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 62
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 84,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "isoka",
+      "slotId": "A06",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Bungee Gum Snare Wall (15s)",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 46,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "isoka",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Black-Flame Red Ace OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 52,
+        "fire": 84,
+        "dur": 118
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 94,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

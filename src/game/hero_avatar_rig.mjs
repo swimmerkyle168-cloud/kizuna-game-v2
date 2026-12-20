@@ -17,6 +17,25 @@ import {
   evaluateItemAnimationPose,
   getAnimatedItemAsciiStamp,
 } from './item_animation_catalog.mjs';
+import {
+  evaluateWeaponPhaseMotion,
+  getWeaponClassPhaseCurve,
+} from './universal_animation_controller.mjs';
+
+const _heroMotionScratch = {
+  phase: 'coil',
+  swingAngleOffset: 0,
+  handAdvance: 0,
+  bodyLunge: 0,
+  squashX: 1,
+  squashY: 1,
+  smearAlpha: 0,
+  smearProgress: 0,
+  isReleaseWindow: false,
+  isCancelOpen: false,
+  style: 'crescent_arc',
+  curve: null,
+};
 
 export const SEX_SILHOUETTE_PROFILES = Object.freeze({
   sev: Object.freeze({ shoulderFactor: 1.08, waistFactor: 0.94, browFactor: 1.05 }),
@@ -483,7 +502,14 @@ function drawHeroAttackRibbon(ctx, p, animState, feetX, feetY) {
     return;
   }
   const dur = Math.max(1, p.attackAnimDuration || 12);
-  const t = 1 - Math.max(0, p.poseFrames || 0) / dur;
+  const rawT = 1 - Math.max(0, p.poseFrames || 0) / dur;
+  const t = (p.visualHitstopFrames || 0) > 0 && Number.isFinite(p._frozenAnimProg) ? p._frozenAnimProg : rawT;
+  const wType = p.lastAttackWeaponType || p.stats?.weaponType || 'Sword';
+  const motion = evaluateWeaponPhaseMotion(wType, t, _heroMotionScratch);
+  if (motion.smearAlpha <= 0.04 && motion.phase === 'coil') {
+    return;
+  }
+  const curve = motion.curve || getWeaponClassPhaseCurve(wType);
   const ele = p.stats?.element || 'physical';
   const bladeFinish = p.appearance?.bladeFinish && BLADE_FINISH_COLORS[p.appearance.bladeFinish]
     ? BLADE_FINISH_COLORS[p.appearance.bladeFinish]
@@ -492,33 +518,143 @@ function drawHeroAttackRibbon(ctx, p, animState, feetX, feetY) {
   const aim = p.aimAngle || 0;
   const cx = feetX;
   const cy = feetY - HERO_FOOT_OFFSET_Y;
+  const sp = motion.smearProgress;
+  const alpha = Math.max(0, Math.min(0.95, motion.smearAlpha * 0.92));
 
   ctx.save();
-  ctx.globalAlpha = Math.max(0, 0.85 * (1 - t * 0.65));
-  if (animState === HERO_ANIMATION_STATES.ATTACK_MELEE) {
-    const arcSpan = 1.45;
-    const leadAngle = aim - arcSpan * 0.5 + arcSpan * Math.min(1, t * 1.25);
-    const tailAngle = Math.max(aim - arcSpan * 0.5, leadAngle - 0.95);
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+
+  if (motion.style === 'linear_thrust') {
+    // Spear / Javelin: crisp piercing air-cone lance shooting forward from shoulder
+    const len = 18 + curve.smearRadiusPx * (0.45 + sp * 0.72);
+    const tipX = cx + Math.cos(aim) * len;
+    const tipY = cy + Math.sin(aim) * len;
+    const perp = aim + Math.PI * 0.5;
+    const halfW = (curve.smearWidthPx || 6) * (1 - sp * 0.35);
     ctx.strokeStyle = pal.edge;
-    ctx.lineWidth = 7 * (1 - t * 0.45);
-    ctx.lineCap = 'round';
+    ctx.lineWidth = halfW * 1.1;
     ctx.beginPath();
-    ctx.arc(cx, cy, 34, tailAngle, leadAngle);
+    ctx.moveTo(cx + Math.cos(aim) * 14, cy + Math.sin(aim) * 14);
+    ctx.lineTo(tipX, tipY);
     ctx.stroke();
 
     ctx.strokeStyle = pal.core;
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.arc(cx, cy, 34, Math.max(tailAngle, leadAngle - 0.55), leadAngle);
+    ctx.moveTo(cx + Math.cos(aim) * 20, cy + Math.sin(aim) * 20);
+    ctx.lineTo(tipX + Math.cos(aim) * 6, tipY + Math.sin(aim) * 6);
+    ctx.stroke();
+
+    // Twin air-slip chevrons flanking the thrust tip
+    ctx.strokeStyle = pal.edge;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(tipX - Math.cos(aim) * 14 + Math.cos(perp) * 9, tipY - Math.sin(aim) * 14 + Math.sin(perp) * 9);
+    ctx.lineTo(tipX + Math.cos(aim) * 5, tipY + Math.sin(aim) * 5);
+    ctx.lineTo(tipX - Math.cos(aim) * 14 - Math.cos(perp) * 9, tipY - Math.sin(aim) * 14 - Math.sin(perp) * 9);
+    ctx.stroke();
+  } else if (motion.style === 'parallel_rake') {
+    // Claw / Fist: 3 parallel curved talon rakes
+    const arcSpan = curve.arcSpanRad;
+    const leadAngle = aim - arcSpan * 0.5 + arcSpan * sp;
+    const tailAngle = Math.max(aim - arcSpan * 0.5, leadAngle - 1.05);
+    for (let rIdx = -1; rIdx <= 1; rIdx++) {
+      const r = curve.smearRadiusPx + rIdx * 6;
+      ctx.strokeStyle = rIdx === 0 ? pal.core : pal.edge;
+      ctx.lineWidth = rIdx === 0 ? 3.2 : 4.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, tailAngle, leadAngle);
+      ctx.stroke();
+    }
+  } else if (motion.style === 'twin_flick') {
+    // Dagger: fast tight cross-flick with bright leading glint
+    const arcSpan = curve.arcSpanRad;
+    const leadAngle = aim - arcSpan * 0.5 + arcSpan * sp;
+    const tailAngle = Math.max(aim - arcSpan * 0.5, leadAngle - 0.72);
+    ctx.strokeStyle = pal.edge;
+    ctx.lineWidth = 5.2 * (1 - sp * 0.3);
+    ctx.beginPath();
+    ctx.arc(cx, cy, curve.smearRadiusPx, tailAngle, leadAngle);
+    ctx.stroke();
+    ctx.strokeStyle = pal.core;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, curve.smearRadiusPx + 3, Math.max(tailAngle, leadAngle - 0.45), leadAngle + 0.14);
+    ctx.stroke();
+  } else if (motion.style === 'overhead_crush') {
+    // Hammer: thick heavy crescent smash + ground impact shock ring during hold
+    const arcSpan = curve.arcSpanRad;
+    const leadAngle = aim - arcSpan * 0.55 + arcSpan * sp;
+    const tailAngle = Math.max(aim - arcSpan * 0.55, leadAngle - 1.25);
+    ctx.strokeStyle = pal.edge;
+    ctx.lineWidth = 11 * (1 - sp * 0.35);
+    ctx.beginPath();
+    ctx.arc(cx, cy, curve.smearRadiusPx, tailAngle, leadAngle);
+    ctx.stroke();
+    ctx.strokeStyle = pal.core;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, curve.smearRadiusPx + 4, Math.max(tailAngle, leadAngle - 0.65), leadAngle);
+    ctx.stroke();
+    if (motion.phase === 'hold' || sp >= 0.75) {
+      const impX = cx + Math.cos(aim) * (curve.tipReachPx * 0.92);
+      const impY = cy + Math.sin(aim) * (curve.tipReachPx * 0.92);
+      ctx.strokeStyle = pal.core;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(impX, impY, 12 + (t - 0.4) * 32, 6 + (t - 0.4) * 16, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (motion.style === 'bash_wave') {
+    // Shield: convex pressure wave pushing outward along aim
+    const pushR = 16 + sp * 22;
+    ctx.strokeStyle = pal.edge;
+    ctx.lineWidth = 8 * (1 - sp * 0.4);
+    ctx.beginPath();
+    ctx.arc(cx, cy, pushR, aim - 0.68, aim + 0.68);
+    ctx.stroke();
+    ctx.strokeStyle = pal.core;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, pushR + 4, aim - 0.52, aim + 0.52);
+    ctx.stroke();
+  } else if (animState === HERO_ANIMATION_STATES.ATTACK_MELEE) {
+    // Sword (default crescent arc): Secret of Mana tip-leads tapered crescent
+    const arcSpan = curve.arcSpanRad;
+    const leadAngle = aim - arcSpan * 0.5 + arcSpan * sp;
+    const tailAngle = Math.max(aim - arcSpan * 0.5, leadAngle - 1.15);
+    ctx.strokeStyle = pal.edge;
+    ctx.lineWidth = (curve.smearWidthPx || 8.5) * (1 - sp * 0.38);
+    ctx.beginPath();
+    ctx.arc(cx, cy, curve.smearRadiusPx, tailAngle, leadAngle);
+    ctx.stroke();
+
+    ctx.strokeStyle = pal.core;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.arc(cx, cy, curve.smearRadiusPx + 3.5, Math.max(tailAngle, leadAngle - 0.62), leadAngle + curve.tipLeadRad * 0.5);
     ctx.stroke();
   } else {
-    // Crisp spell/bolt release flash ring
-    const muzzleX = cx + Math.cos(aim) * (20 + t * 14);
-    const muzzleY = cy + Math.sin(aim) * (20 + t * 14);
+    // Ranged / Cast (Bow, Crossbow, Wand, Staff, Charm): crisp tip-release muzzle flash ring
+    const muzzleDist = Math.max(20, curve.tipReachPx + sp * 10);
+    const muzzleX = cx + Math.cos(aim) * muzzleDist;
+    const muzzleY = cy + Math.sin(aim) * muzzleDist;
     ctx.strokeStyle = pal.edge;
-    ctx.lineWidth = 2.5 * (1 - t * 0.5);
+    ctx.lineWidth = 2.8 * (1 - sp * 0.4);
     ctx.beginPath();
-    ctx.ellipse(muzzleX, muzzleY, 6 + t * 10, 12 + t * 8, aim, 0, Math.PI * 2);
+    if (motion.style === 'bow_release' || motion.style === 'bolt_kick') {
+      // Crisp vertical release bowstring/muzzle flare
+      ctx.ellipse(muzzleX, muzzleY, 4 + sp * 6, 13 + sp * 7, aim, 0, Math.PI * 2);
+    } else {
+      // Expanding arcane rune ring for Wand / Staff / Charm
+      ctx.ellipse(muzzleX, muzzleY, 8 + sp * 12, 12 + sp * 11, aim, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = pal.core;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(muzzleX, muzzleY, 4 + sp * 5, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
@@ -637,12 +773,22 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     scaleY = 0.90;
   } else if (animState === HERO_ANIMATION_STATES.ATTACK_MELEE || animState === HERO_ANIMATION_STATES.ATTACK_CAST) {
     const dur = Math.max(1, p.attackAnimDuration || 12);
-    const prog = 1 - Math.max(0, p.poseFrames || 0) / dur;
-    const lunge = Math.sin(prog * Math.PI);
-    offsetX = Math.cos(p.aimAngle || 0) * lunge * 5.0;
-    offsetY = Math.sin(p.aimAngle || 0) * lunge * 3.0;
-    handAdvance = lunge * 10;
-    swingAngleOffset = (prog - 0.45) * 1.35;
+    const rawProg = 1 - Math.max(0, p.poseFrames || 0) / dur;
+    const isFrozen = (p.visualHitstopFrames || 0) > 0;
+    if (!isFrozen) {
+      p._frozenAnimProg = rawProg;
+    }
+    const prog = isFrozen && Number.isFinite(p._frozenAnimProg) ? p._frozenAnimProg : rawProg;
+    const wType = p.lastAttackWeaponType || p.stats?.weaponType || 'Sword';
+    const motion = evaluateWeaponPhaseMotion(wType, prog, _heroMotionScratch);
+    const microX = isFrozen ? ((tTime % 2 === 0 ? 1 : -1) * 1.2) : 0;
+    const microY = isFrozen ? ((tTime % 3 === 0 ? -1 : 1) * 0.8) : 0;
+    offsetX = Math.cos(p.aimAngle || 0) * motion.bodyLunge + microX;
+    offsetY = Math.sin(p.aimAngle || 0) * motion.bodyLunge * 0.62 + microY;
+    scaleX = motion.squashX;
+    scaleY = motion.squashY;
+    handAdvance = motion.handAdvance;
+    swingAngleOffset = motion.swingAngleOffset;
   } else if (animState === HERO_ANIMATION_STATES.HIT_REACT) {
     offsetX = -Math.cos(p.aimAngle || 0) * 4.0;
     offsetY = -Math.sin(p.aimAngle || 0) * 2.5;
@@ -999,24 +1145,25 @@ function drawFaceCloseupInset(ctx, x, y, size, heroBase, appearance, cols) {
 }
 
 export function computePortraitFitTransform(bmp, width = 272, height = 284, bodyScale = { sx: 1, sy: 1 }, heroBase = 'sev') {
-  const W = Math.max(120, Number(width) || 272);
-  const H = Math.max(140, Number(height) || 284);
-  const feetY = Math.min(H - 16, Math.round(H * 0.86));
-  const topMargin = 20;
-  const availableH = Math.max(40, feetY - topMargin);
-  const availableW = Math.max(48, W - 56);
+  const W = Math.max(48, Number(width) || 272);
+  const H = Math.max(52, Number(height) || 284);
+  const isMini = W < 140 || H < 140;
+  const feetY = isMini ? Math.round(H * 0.9) : Math.min(H - 16, Math.round(H * 0.86));
+  const topMargin = isMini ? 6 : 20;
+  const availableH = Math.max(28, feetY - topMargin);
+  const availableW = isMini ? Math.max(30, W - 12) : Math.max(48, W - 56);
   const rawH = Math.max(40, Number(bmp?.height) || 140);
   const rawW = Math.max(40, Number(bmp?.width) || 120);
   const effectiveSy = Math.max(0.75, Number(bodyScale?.sy) || 1.0);
   const effectiveSx = Math.max(0.75, Number(bodyScale?.sx) || 1.0);
-  const headroomRatio = 1.22;
+  const headroomRatio = isMini ? 1.08 : 1.22;
   const scaleByH = availableH / (rawH * effectiveSy * headroomRatio);
-  const scaleByW = availableW / (rawW * effectiveSx * 1.15);
+  const scaleByW = availableW / (rawW * effectiveSx * (isMini ? 1.05 : 1.15));
   const drawScale = Math.min(scaleByH, scaleByW);
   const drawW = rawW * drawScale;
   const drawH = rawH * drawScale;
   const scaledTotalH = drawH * effectiveSy * headroomRatio;
-  const topY = Math.max(18, Math.round(feetY - scaledTotalH));
+  const topY = Math.max(isMini ? 2 : 18, Math.round(feetY - scaledTotalH));
   const feetX = W >= 200 ? Math.round(W * 0.42) : Math.round(W * 0.5);
   return { drawScale, feetX, feetY, topY, drawW, drawH, heroBase };
 }

@@ -16,6 +16,11 @@ import {
   mapLegacyAttackClassToHydrogen8,
 } from './hydrogen_contracts.mjs';
 import { extractKpackAttackEnvelope } from './kpack_streamer.mjs';
+import {
+  computeWeaponTransformSnapshot,
+  evaluateWeaponPhaseMotion,
+  getWeaponClassPhaseCurve,
+} from './universal_animation_controller.mjs';
 
 export { CANONICAL_ATTACK_CLASSES_8, mapLegacyAttackClassToHydrogen8 };
 
@@ -2054,12 +2059,12 @@ export function buildAuthoritativeAttackEnvelope({
 }
 
 /**
- * Authoritative 2.5D player body contact volumes for BOTH real Sev and SevF.
+ * Authoritative 2.5D player body contact volumes for BOTH Happi (internal id sev) and SevF (internal id sevf).
  * Evaluates BOTH arena XY footprint AND world-space weapon height overlap so sky-high swings
  * cannot falsely hit ground-level players, while waist/torso sweeps intersect honestly.
  */
 export const PLAYER_25D_BODIES = Object.freeze({
-  sev:  { id: 'sev',  label: 'Sev (Male)',   radiusPx: 14, minWorldY: 0.0, maxWorldY: 1.48 },
+  sev:  { id: 'sev',  label: 'Happi (Male)', radiusPx: 14, minWorldY: 0.0, maxWorldY: 1.48 },
   sevf: { id: 'sevf', label: 'SevF (Female)', radiusPx: 13, minWorldY: 0.0, maxWorldY: 1.42 },
 });
 
@@ -3216,3 +3221,24 @@ export function extractKpackWeaponFrameMetrics(pack, direction = 'E', attackId =
   };
 }
 
+/**
+ * Shared weapon-motion spatial transform descriptor consumed by 2.5D contact checks
+ * and Sandbox calibration overlay. Derives grip/tip/reach directly from the unified
+ * universal_animation_controller phase curve without overriding canonical boss attack timings.
+ */
+export function evaluateWeaponMotionContactTransform(weaponType = 'Sword', progress = 0, originX = 0, originY = 0, aimAngle = 0) {
+  const snap = computeWeaponTransformSnapshot(weaponType, progress, aimAngle, originX, originY);
+  const curve = getWeaponClassPhaseCurve(weaponType);
+  return {
+    ...snap,
+    hitstopOnContactFrames: curve.hitstopFrames,
+    weaponPhaseSample: evaluateWeaponPhaseMotion(weaponType, progress),
+    capsule: {
+      x: snap.grip.x,
+      y: snap.grip.y,
+      x2: snap.tip.x,
+      y2: snap.tip.y,
+      radius: Math.max(8, (curve.smearWidthPx || 8) * 1.15),
+    },
+  };
+}

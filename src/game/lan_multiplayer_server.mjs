@@ -23,6 +23,20 @@ import path from 'node:path';
 import { computeSimStateHash } from './combat_core.mjs';
 import { ENGINE_CONSTANTS, getArenaDimensionsForWave } from './contracts.mjs';
 import { computeDeltaSnapshot } from '../engine/lean_primitives.mjs';
+import { getCanonicalBossAttackSpec } from './boss_attack_catalog.mjs';
+import {
+  ATTACK_RESOLUTION,
+  BODY_TARGET_SOCKETS,
+  evaluateUniversal25DContact,
+  resolveAttackContractDescriptor,
+} from './attack_spatial_contract.mjs';
+import {
+  UNIVERSAL_ANIM_STATES,
+  validateFiniteProjectile,
+  stepEntityAnimController,
+  triggerVisualHitstop,
+  stepVisualHitstop,
+} from './universal_animation_controller.mjs';
 
 import { LAN_PROTOCOL_VERSION, LAN_APP_VERSION } from './lan_multiplayer_client.mjs';
 export { LAN_PROTOCOL_VERSION, LAN_APP_VERSION };
@@ -70,8 +84,31 @@ export function computePackManifestHash(rootDir = process.cwd()) {
   }
 }
 
-function clamp(v, lo, hi) {
-  return Math.max(lo, Math.min(hi, v));
+const FORBIDDEN_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function hasForbiddenKeys(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 4) return false;
+  if (Array.isArray(obj)) {
+    for (let i = 0; i < Math.min(obj.length, 32); i++) {
+      if (hasForbiddenKeys(obj[i], depth + 1)) return true;
+    }
+    return false;
+  }
+  for (const key of Object.keys(obj)) {
+    if (FORBIDDEN_OBJECT_KEYS.has(key)) return true;
+    if (hasForbiddenKeys(obj[key], depth + 1)) return true;
+  }
+  return false;
+}
+
+function finiteNumber(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function clamp(v, lo, hi, fallback = lo) {
+  const n = finiteNumber(v, fallback);
+  return Math.max(lo, Math.min(hi, n));
 }
 
 function sanitizeHeroBase(raw) {
@@ -84,6 +121,13 @@ function sanitizeName(raw, fallback = 'Hunter') {
   return clean || fallback;
 }
 
+const VALID_DROP_SKILLS = new Set(['FIRE', 'ICE', 'HOMING', 'PIERCE', 'TRI', 'SPLIT', 'RAPID', 'BOMB']);
+function sanitizeDropSkillId(raw) {
+  if (typeof raw !== 'string') return null;
+  const up = raw.trim().toUpperCase();
+  return VALID_DROP_SKILLS.has(up) ? up : null;
+}
+
 export class LanMultiplayerHub {
   constructor(coopSessionManager, options = {}) {
     this.coop = coopSessionManager;
@@ -92,6 +136,7 @@ export class LanMultiplayerHub {
     this.contentHash = options.contentHash || `kizuna-${LAN_APP_VERSION}-${this.packManifestHash.slice(0, 8)}`;
     this.reconnectGraceMs = Number(options.reconnectGraceMs) || LAN_RECONNECT_GRACE_MS;
     this.simHz = Number(options.simHz) || LAN_SIM_HZ;
+    this.maxRooms = Math.max(4, Math.min(128, Number(options.maxRooms) || 32));
     this.rooms = new Map(); // roomCode -> room
     this.sessionToRoom = new Map(); // sessionId -> roomCode
     this.wss = null;
@@ -101,7 +146,11 @@ export class LanMultiplayerHub {
 
   attach(httpServer, wsPath = '/ws/lan') {
     if (this.wss) return this.wss;
-    this.wss = new WebSocketServer({ server: httpServer, path: wsPath });
+    this.wss = new WebSocketServer({
+      server: httpServer,
+      path: wsPath,
+      maxPayload: 32 * 1024,
+    });
     this.wss.on('connection', (ws) => this._handleConnection(ws));
     this.startLoop();
     return this.wss;
@@ -172,7 +221,7 @@ export class LanMultiplayerHub {
     }
   }
 
-  _createRoom({ hostName, heroBase, seed, ngPlusLevel = 0 }) {
+  _createRoom({ hostName, heroBase, seed, ngPlusLevel = 0, sisterName = 'Sahra' }) {
     const created = this.coop.createSession({ hostName, seed, ngPlusLevel });
     let roomCode = makeRoomCode();
     while (this.rooms.has(roomCode)) roomCode = makeRoomCode();
@@ -182,6 +231,7 @@ export class LanMultiplayerHub {
       roomCode,
       sessionId: created.sessionId,
       seed: created.session.seed,
+      sisterName: sanitizeName(sisterName, 'Sahra'),
       phase: 'lobby', // lobby | playing | ended
       tick: 0,
       wave: 1,
@@ -198,9 +248,18 @@ export class LanMultiplayerHub {
         maxHp: 1000,
         facingRad: Math.PI * 0.5,
         state: 'idle',
+        phase2: false,
+        defeated: false,
+        aiCooldownFrames: 75,
+        windupFrames: 0,
+        pendingAttack: null,
       },
+      waveCleared: false,
+      lootDrops: [],
       lootLog: [],
       recentEvents: [],
+      rejectedProjectiles: 0,
+      _nextProjId: 1,
       createdAtMs: Date.now(),
       updatedAtMs: Date.now(),
     };
@@ -241,7 +300,13 @@ export class LanMultiplayerHub {
       facingRad: -Math.PI * 0.5,
       dashCooldownFrames: 0,
       dashActiveFrames: 0,
+      attackCooldownFrames: 0,
+      invulnFrames: 0,
+      downed: false,
+      readyNextWave: false,
       potionCharges: 3,
+      dropSkillSlotA: null,
+      dropSkillSlotB: null,
       pose: 'idle',
       lastInputSeq: 0,
       input: { mx: 0, my: 0, aimX: 0, aimY: 0, dash: false, attack: false },
@@ -282,10 +347,31 @@ export class LanMultiplayerHub {
         maxHp: p.maxHp,
         facingRad: Math.round(p.facingRad * 1000) / 1000,
         dashActive: p.dashActiveFrames > 0,
+        downed: Boolean(p.downed),
+        readyNextWave: Boolean(p.readyNextWave),
+        dropSkillSlotA: p.dropSkillSlotA || null,
+        dropSkillSlotB: p.dropSkillSlotB || null,
         pose: p.pose,
+        animState: p.animState || UNIVERSAL_ANIM_STATES.IDLE,
+        visualHitstop: (p.visualHitstopFrames || 0) > 0,
         lastInputSeq: p.lastInputSeq,
       });
     }
+    const visibleLoot = room.lootDrops
+      .filter((d) => !d.claimedBy)
+      .map((d) => ({
+        dropId: d.dropId,
+        x: Math.round(d.x),
+        y: Math.round(d.y),
+        source: d.source,
+        bossId: d.bossId,
+      }));
+    const projCompact = room.projectiles.slice(0, 32).map((pr) => ({
+      id: pr.id,
+      x: Math.round(pr.x),
+      y: Math.round(pr.y),
+      r: pr.radius,
+    }));
     const simStateForHash = {
       tick: room.tick,
       wave: room.wave,
@@ -301,6 +387,7 @@ export class LanMultiplayerHub {
       phase: room.phase,
       tick: room.tick,
       wave: room.wave,
+      waveCleared: Boolean(room.waveCleared),
       seed: room.seed,
       arenaW: room.arenaW,
       arenaH: room.arenaH,
@@ -313,9 +400,16 @@ export class LanMultiplayerHub {
         maxHp: room.boss.maxHp,
         facingRad: Math.round(room.boss.facingRad * 1000) / 1000,
         state: room.boss.state,
+        animState: room.boss.animState || UNIVERSAL_ANIM_STATES.IDLE,
+        visualHitstop: (room.boss.visualHitstopFrames || 0) > 0,
+        phase2: Boolean(room.boss.phase2),
+        defeated: Boolean(room.boss.defeated),
       },
+      lootDrops: visibleLoot,
+      projectiles: projCompact,
       projCount: room.projectiles.length,
       projVisibleCount: this._countProjectilesInInterest(room, targetPlayer),
+      rejectedProjectiles: room.rejectedProjectiles || 0,
       stateHash: computeSimStateHash(simStateForHash),
     };
   }
@@ -343,26 +437,37 @@ export class LanMultiplayerHub {
     let boundPlayer = null;
 
     ws.on('message', (raw) => {
+      const rawStr = typeof raw === 'string' ? raw : Buffer.isBuffer(raw) ? raw.toString('utf8') : String(raw);
+      if (rawStr.length > 32768) {
+        this._sendJson(ws, { t: 'err', code: 'PACKET_TOO_LARGE', message: 'Packet exceeds 32 KB limit.' });
+        return;
+      }
       let msg;
       try {
-        msg = JSON.parse(String(raw));
+        msg = JSON.parse(rawStr);
       } catch {
         this._sendJson(ws, { t: 'err', code: 'BAD_JSON', message: 'Malformed JSON packet.' });
         return;
       }
-      if (!msg || typeof msg !== 'object') return;
+      if (!msg || typeof msg !== 'object' || Array.isArray(msg) || hasForbiddenKeys(msg)) return;
 
       if (msg.t === 'host') {
+        if (this.rooms.size >= this.maxRooms) {
+          this._sendJson(ws, { t: 'err', code: 'SERVER_ROOMS_FULL', message: 'Maximum active LAN rooms reached.' });
+          return;
+        }
         const vCheck = this._validateVersion(msg);
         if (!vCheck.ok) {
           this._sendJson(ws, { t: 'err', code: vCheck.code, message: vCheck.message });
           return;
         }
+        const safeSeed = Number.isFinite(Number(msg.seed)) ? Math.floor(Number(msg.seed)) : undefined;
+        const safeNgPlus = Math.floor(clamp(msg.ngPlusLevel, 0, 99, 0));
         const { room, hostPlayer } = this._createRoom({
           hostName: msg.name,
           heroBase: msg.heroBase,
-          seed: msg.seed,
-          ngPlusLevel: msg.ngPlusLevel,
+          seed: safeSeed,
+          ngPlusLevel: safeNgPlus,
         });
         hostPlayer.ws = ws;
         boundRoom = room;
@@ -502,17 +607,30 @@ export class LanMultiplayerHub {
       }
 
       if (msg.t === 'input') {
-        const seq = Math.floor(Number(msg.seq) || 0);
-        if (seq > boundPlayer.lastInputSeq) {
+        const seq = Math.floor(finiteNumber(msg.seq, 0));
+        if (seq > boundPlayer.lastInputSeq && seq <= Number.MAX_SAFE_INTEGER) {
           boundPlayer.lastInputSeq = seq;
           boundPlayer.input = {
-            mx: clamp(Number(msg.mx) || 0, -1, 1),
-            my: clamp(Number(msg.my) || 0, -1, 1),
-            aimX: Number(msg.aimX) || 0,
-            aimY: Number(msg.aimY) || 0,
+            mx: clamp(msg.mx, -1, 1, 0),
+            my: clamp(msg.my, -1, 1, 0),
+            aimX: clamp(msg.aimX, -8192, 8192, 0),
+            aimY: clamp(msg.aimY, -8192, 8192, 0),
             dash: Boolean(msg.dash),
             attack: Boolean(msg.attack),
           };
+        }
+        return;
+      }
+
+      if (msg.t === 'drop_skill') {
+        if (!boundPlayer.downed && boundPlayer.connected) {
+          boundPlayer.dropSkillSlotA = sanitizeDropSkillId(msg.slotA);
+          boundPlayer.dropSkillSlotB = sanitizeDropSkillId(msg.slotB);
+          this._broadcastEvent(boundRoom, 'player:drop_skill', {
+            playerId: boundPlayer.playerId,
+            slotA: boundPlayer.dropSkillSlotA,
+            slotB: boundPlayer.dropSkillSlotB,
+          });
         }
         return;
       }
@@ -524,11 +642,7 @@ export class LanMultiplayerHub {
 
       if (msg.t === 'boss_attack_req') {
         if (!boundPlayer.isHost) return;
-        const ev = this.coop.selectAuthoritativeBossAttack(boundRoom.sessionId, boundPlayer.token, {
-          tick: boundRoom.tick,
-        });
-        boundRoom.boss.state = ev.attackId;
-        this._broadcastEvent(boundRoom, 'boss:attack', ev);
+        this._triggerBossAttack(boundRoom, boundPlayer.token, msg.fireImmediate === true);
         return;
       }
 
@@ -537,15 +651,87 @@ export class LanMultiplayerHub {
           this._sendJson(ws, { t: 'err', code: 'HOST_ONLY', message: 'Only the authoritative host rolls boss loot.' });
           return;
         }
-        const drop = {
-          dropId: `drop_${boundRoom.seed}_${boundRoom.tick}_${boundRoom.lootLog.length + 1}`,
-          source: msg.isBoss ? 'boss_equipment' : 'mob_drop_skill_only',
+        const drop = this._spawnLootDrop(boundRoom, {
+          isBoss: Boolean(msg.isBoss),
           bossId: msg.bossId || boundRoom.boss.bossId,
-          seed: boundRoom.seed,
-          tick: boundRoom.tick,
-        };
-        boundRoom.lootLog.push(drop);
+          x: Number.isFinite(msg.x) ? Number(msg.x) : boundRoom.boss.x,
+          y: Number.isFinite(msg.y) ? Number(msg.y) : boundRoom.boss.y,
+        });
         this._broadcastEvent(boundRoom, 'loot:dropped', drop);
+        return;
+      }
+
+      if (msg.t === 'claim_loot') {
+        if (boundPlayer.downed || !boundPlayer.connected) {
+          this._sendJson(ws, { t: 'err', code: 'PLAYER_DOWNED', message: 'Downed players cannot pick up loot.' });
+          return;
+        }
+        const dropId = String(msg.dropId || '').trim();
+        const drop = boundRoom.lootDrops.find((d) => d.dropId === dropId);
+        if (!drop) {
+          this._sendJson(ws, { t: 'err', code: 'LOOT_NOT_FOUND', message: `Loot "${dropId}" does not exist.` });
+          return;
+        }
+        if (drop.claimedBy) {
+          this._sendJson(ws, { t: 'err', code: 'LOOT_ALREADY_CLAIMED', message: `Loot "${dropId}" was already claimed.` });
+          return;
+        }
+        // Atomic single-winner claim inside single-threaded host authority tick
+        drop.claimedBy = boundPlayer.playerId;
+        drop.claimedAtTick = boundRoom.tick;
+        this._broadcastEvent(boundRoom, 'loot:claimed', {
+          dropId: drop.dropId,
+          playerId: boundPlayer.playerId,
+          playerName: boundPlayer.name,
+          source: drop.source,
+        });
+        return;
+      }
+
+      if (msg.t === 'revive') {
+        if (boundPlayer.downed || !boundPlayer.connected) {
+          this._sendJson(ws, { t: 'err', code: 'PLAYER_DOWNED', message: 'You cannot revive while downed.' });
+          return;
+        }
+        const target = boundRoom.players.get(String(msg.targetId || ''));
+        if (!target || !target.downed || target.playerId === boundPlayer.playerId) {
+          this._sendJson(ws, { t: 'err', code: 'REVIVE_INVALID', message: 'Target ally is not downed.' });
+          return;
+        }
+        const dist = Math.hypot(target.x - boundPlayer.x, target.y - boundPlayer.y);
+        if (dist > 110) {
+          this._sendJson(ws, { t: 'err', code: 'REVIVE_OUT_OF_RANGE', message: 'Move closer to revive your ally.' });
+          return;
+        }
+        target.downed = false;
+        target.hp = Math.round(target.maxHp * 0.5);
+        target.invulnFrames = 60;
+        target.pose = 'idle';
+        this._broadcastEvent(boundRoom, 'player:revived', {
+          targetId: target.playerId,
+          targetName: target.name,
+          byPlayerId: boundPlayer.playerId,
+          byName: boundPlayer.name,
+          hp: target.hp,
+        });
+        return;
+      }
+
+      if (msg.t === 'ready_next') {
+        boundPlayer.readyNextWave = msg.ready !== false;
+        this._broadcastEvent(boundRoom, 'wave:ready', {
+          playerId: boundPlayer.playerId,
+          ready: boundPlayer.readyNextWave,
+        });
+        if (boundRoom.waveCleared) {
+          let allReady = true;
+          for (const pl of boundRoom.players.values()) {
+            if (pl.connected && !pl.readyNextWave) { allReady = false; break; }
+          }
+          if (allReady) {
+            this._advanceRoomWave(boundRoom);
+          }
+        }
         return;
       }
     });
@@ -596,7 +782,11 @@ export class LanMultiplayerHub {
       const marginY = ENGINE_CONSTANTS.ARENA_MARGIN_Y;
 
       for (const p of room.players.values()) {
-        if (!p.connected) { p.pose = 'idle'; continue; }
+        stepVisualHitstop(p);
+        if (!p.connected) { p.pose = 'idle'; stepEntityAnimController(p, UNIVERSAL_ANIM_STATES.IDLE, 12); continue; }
+        if (p.invulnFrames > 0) p.invulnFrames--;
+        if (p.attackCooldownFrames > 0) p.attackCooldownFrames--;
+        if (p.downed) { p.pose = 'dead'; stepEntityAnimController(p, UNIVERSAL_ANIM_STATES.DEFEAT, 12); continue; }
         if (p.dashCooldownFrames > 0) p.dashCooldownFrames--;
         if (p.dashActiveFrames > 0) p.dashActiveFrames--;
 
@@ -606,6 +796,7 @@ export class LanMultiplayerHub {
         if (p.input.dash && p.dashCooldownFrames <= 0) {
           p.dashActiveFrames = 12;
           p.dashCooldownFrames = ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES;
+          p.invulnFrames = Math.max(p.invulnFrames, 14);
           p.input.dash = false;
         }
         const spd = moveSpeed * (p.dashActiveFrames > 0 ? 2.6 : 1.0);
@@ -617,6 +808,157 @@ export class LanMultiplayerHub {
           p.facingRad = Math.atan2(ny, nx);
         }
         p.pose = p.dashActiveFrames > 0 ? 'dash' : p.input.attack ? 'active' : (mag > 0.05 ? 'walk' : 'idle');
+        stepEntityAnimController(
+          p,
+          p.dashActiveFrames > 0
+            ? UNIVERSAL_ANIM_STATES.DASH
+            : p.input.attack
+              ? UNIVERSAL_ANIM_STATES.ATTACK
+              : (mag > 0.05 ? UNIVERSAL_ANIM_STATES.WALK : UNIVERSAL_ANIM_STATES.IDLE),
+          14
+        );
+
+        // Authoritative player attack -> boss damage validation via canonical 2.5D spatial contract
+        if (p.input.attack && p.attackCooldownFrames <= 0 && !room.boss.defeated && !room.waveCleared) {
+          p.attackCooldownFrames = 20;
+          const playerReachPx = 420; // Matches canonical auto-weapon ceiling (250-450px)
+          const contact = evaluateUniversal25DContact({
+            resolution: ATTACK_RESOLUTION.TARGETED_MELEE,
+            activePhase: true,
+            damagePointReached: true,
+            attacker: { kind: p.heroBase || 'sev', x: p.x, y: p.y, baseZ: 0 },
+            target: { kind: 'boss', x: room.boss.x, y: room.boss.y, baseZ: 0, hurtboxRadius: 44 },
+            aimAngle: Math.atan2(room.boss.y - p.y, room.boss.x - p.x),
+            facingConeRad: Math.PI * 2,
+            combatReachPx: playerReachPx,
+            weaponElevationZ: 48,
+            weaponStrikeThicknessZ: 64,
+          });
+          if (contact.hit) {
+            const dmg = 45;
+            room.boss.hp = Math.max(0, room.boss.hp - dmg);
+            triggerVisualHitstop(p, 2);
+            triggerVisualHitstop(room.boss, 2);
+            this._broadcastEvent(room, 'boss:damaged', {
+              byPlayerId: p.playerId,
+              damage: dmg,
+              hp: room.boss.hp,
+              maxHp: room.boss.maxHp,
+              visualHitstopFrames: 2,
+              targetSocket: BODY_TARGET_SOCKETS.TORSO,
+            });
+            if (!room.boss.phase2 && room.boss.hp > 0 && room.boss.hp <= room.boss.maxHp * 0.5) {
+              room.boss.phase2 = true;
+              this._broadcastEvent(room, 'boss:phase', { phase: 2, bossId: room.boss.bossId });
+            }
+            if (room.boss.hp <= 0) {
+              room.boss.defeated = true;
+              room.boss.state = 'defeat';
+              stepEntityAnimController(room.boss, UNIVERSAL_ANIM_STATES.DEFEAT, 18);
+              room.waveCleared = true;
+              room.projectiles.length = 0;
+              const drop = this._spawnLootDrop(room, {
+                isBoss: true,
+                bossId: room.boss.bossId,
+                x: room.boss.x,
+                y: room.boss.y,
+              });
+              this._broadcastEvent(room, 'boss:defeated', {
+                bossId: room.boss.bossId,
+                wave: room.wave,
+                killerPlayerId: p.playerId,
+              });
+              this._broadcastEvent(room, 'loot:dropped', drop);
+              this._broadcastEvent(room, 'wave:cleared', { wave: room.wave, nextWave: Math.min(31, room.wave + 1) });
+            }
+          }
+        }
+      }
+
+      // Authoritative Boss AI scheduler + windup -> canonical attack spec projectile volley
+      stepVisualHitstop(room.boss);
+      if (!room.boss.defeated && !room.waveCleared) {
+        if (room.boss.windupFrames > 0) {
+          room.boss.windupFrames--;
+          stepEntityAnimController(room.boss, UNIVERSAL_ANIM_STATES.WINDUP, 14);
+          if (room.boss.windupFrames === 0 && room.boss.pendingAttack) {
+            this._fireBossProjectiles(room, room.boss.pendingAttack);
+            room.boss.pendingAttack = null;
+          }
+        } else {
+          stepEntityAnimController(room.boss, UNIVERSAL_ANIM_STATES.IDLE, 16);
+          room.boss.aiCooldownFrames--;
+          if (room.boss.aiCooldownFrames <= 0) {
+            const hostP = room.players.get(room.hostPlayerId);
+            if (hostP) {
+              this._triggerBossAttack(room, hostP.token, false);
+            }
+            room.boss.aiCooldownFrames = room.boss.phase2 ? 75 : 105;
+          }
+        }
+      }
+
+      // Advance server-owned projectiles with finite-number boundary guard & simultaneous damage across all live players
+      for (let pi = room.projectiles.length - 1; pi >= 0; pi--) {
+        const pr = room.projectiles[pi];
+        // Preserve synthetic static interest-culling fixtures (no owner field, no velocity) without corrupting coords
+        if (!pr.owner && pr.vx === undefined && pr.vy === undefined) {
+          if (!Number.isFinite(pr.x) || !Number.isFinite(pr.y)) {
+            room.projectiles.splice(pi, 1);
+            room.rejectedProjectiles = (room.rejectedProjectiles || 0) + 1;
+          }
+          continue;
+        }
+        if (!Number.isFinite(pr.x) || !Number.isFinite(pr.y) || !Number.isFinite(pr.vx) || !Number.isFinite(pr.vy)) {
+          room.projectiles.splice(pi, 1);
+          room.rejectedProjectiles = (room.rejectedProjectiles || 0) + 1;
+          continue;
+        }
+        pr.lifeFrames = (pr.lifeFrames || 0) + 1;
+        pr.x += pr.vx * dtSec;
+        pr.y += pr.vy * dtSec;
+        if (pr.lifeFrames > (pr.maxLifeFrames || 240) || pr.x < 0 || pr.x > room.arenaW || pr.y < 0 || pr.y > room.arenaH) {
+          room.projectiles.splice(pi, 1);
+          continue;
+        }
+        let consumed = false;
+        for (const p of room.players.values()) {
+          if (!p.connected || p.downed || p.dashActiveFrames > 0 || p.invulnFrames > 0) continue;
+          const contact = evaluateUniversal25DContact({
+            resolution: ATTACK_RESOLUTION.PROJECTILE,
+            activePhase: true,
+            shape: { kind: 'circle', x: pr.x, y: pr.y, radius: pr.radius || 14 },
+            target: { kind: p.heroBase || 'sev', x: p.x, y: p.y, baseZ: 0, hurtboxRadius: 15 },
+            weaponElevationZ: pr.elevationZ ?? 42,
+            weaponStrikeThicknessZ: pr.strikeThicknessZ ?? 34,
+          });
+          if (contact.hit) {
+            const dmg = pr.damage || 28;
+            p.hp = Math.max(0, p.hp - dmg);
+            p.invulnFrames = 24;
+            triggerVisualHitstop(p, 2);
+            this._broadcastEvent(room, 'player:damaged', {
+              playerId: p.playerId,
+              damage: dmg,
+              hp: p.hp,
+              projId: pr.id,
+              visualHitstopFrames: 2,
+            });
+            if (p.hp <= 0) {
+              p.downed = true;
+              p.pose = 'dead';
+              stepEntityAnimController(p, UNIVERSAL_ANIM_STATES.DEFEAT, 12);
+              this._broadcastEvent(room, 'player:downed', {
+                playerId: p.playerId,
+                name: p.name,
+                x: Math.round(p.x),
+                y: Math.round(p.y),
+              });
+            }
+            if (!pr.pierce) consumed = true;
+          }
+        }
+        if (consumed) room.projectiles.splice(pi, 1);
       }
 
       // Broadcast 30 Hz delta snapshots with per-client interest culling & slow-machine coalescing
@@ -650,5 +992,141 @@ export class LanMultiplayerHub {
         }
       }
     }
+  }
+
+  _spawnLootDrop(room, { isBoss = false, bossId = null, x = 0, y = 0 } = {}) {
+    const drop = {
+      dropId: `drop_${room.seed}_${room.tick}_${room.lootLog.length + 1}`,
+      source: isBoss ? 'boss_equipment' : 'mob_drop_skill_only',
+      bossId: bossId || room.boss.bossId,
+      x: Math.round(x),
+      y: Math.round(y),
+      seed: room.seed,
+      tick: room.tick,
+      claimedBy: null,
+      claimedAtTick: null,
+    };
+    room.lootLog.push(drop);
+    room.lootDrops.push(drop);
+    return drop;
+  }
+
+  _triggerBossAttack(room, hostToken, fireImmediate = false) {
+    let ev;
+    try {
+      ev = this.coop.selectAuthoritativeBossAttack(room.sessionId, hostToken, {
+        tick: room.tick,
+        phase2: room.boss.phase2,
+      });
+    } catch {
+      ev = { seq: this._eventSeq++, bossId: room.boss.bossId, attackId: 'A01', attackName: 'Volley', ohk: false, activationTick: room.tick + 12 };
+    }
+    room.boss.state = ev.attackId;
+    this._broadcastEvent(room, 'boss:attack', ev);
+    if (fireImmediate) {
+      this._fireBossProjectiles(room, ev);
+    } else {
+      room.boss.pendingAttack = ev;
+      room.boss.windupFrames = 14;
+    }
+    return ev;
+  }
+
+  _fireBossProjectiles(room, ev) {
+    const alive = [];
+    for (const pl of room.players.values()) {
+      if (pl.connected && !pl.downed) alive.push(pl);
+    }
+    if (alive.length === 0) return;
+    const attackId = ev?.attackId || 'A01';
+    const spec = getCanonicalBossAttackSpec(room.boss.bossId, attackId);
+    const contract = resolveAttackContractDescriptor(room.boss.bossId, attackId, spec);
+    const dmgBase = 16 + Math.round((room.wave || 1) * 1.1);
+    const dmg = spec
+      ? Math.max(8, Math.round(dmgBase * (spec.dmgMult || 1.0)))
+      : (ev?.ohk ? 75 : 28);
+    const baseSpeed = spec && Number.isFinite(spec.speed)
+      ? Math.max(180, Math.min(540, spec.speed * 42))
+      : (ev?.ohk ? 340 : 280);
+    const projRadius = spec && Number.isFinite(spec.halfW)
+      ? Math.max(10, Math.min(28, Math.round(spec.halfW * 0.55)))
+      : (ev?.ohk ? 18 : 14);
+    const elevZ = Number.isFinite(contract?.strikeElevationZ) ? contract.strikeElevationZ : 42;
+    const thickZ = Number.isFinite(contract?.strikeThicknessZ) ? contract.strikeThicknessZ : 34;
+
+    stepEntityAnimController(room.boss, UNIVERSAL_ANIM_STATES.CAST, 16);
+    const spawned = [];
+    for (const target of alive) {
+      const ang = Math.atan2(target.y - room.boss.y, target.x - room.boss.x);
+      room.boss.facingRad = ang;
+      const pr = {
+        id: room._nextProjId++,
+        owner: 'boss',
+        bossId: room.boss.bossId,
+        attackId,
+        x: room.boss.x + Math.cos(ang) * 24,
+        y: room.boss.y + Math.sin(ang) * 24,
+        vx: Math.cos(ang) * baseSpeed,
+        vy: Math.sin(ang) * baseSpeed,
+        radius: projRadius,
+        damage: dmg,
+        elevationZ: elevZ,
+        strikeThicknessZ: thickZ,
+        pierce: Boolean(spec?.ohk || ev?.ohk),
+        lifeFrames: 0,
+        maxLifeFrames: 210,
+      };
+      const vCheck = validateFiniteProjectile(pr, { requireVelocity: true });
+      if (!vCheck.ok) {
+        room.rejectedProjectiles = (room.rejectedProjectiles || 0) + 1;
+        continue;
+      }
+      room.projectiles.push(pr);
+      spawned.push({ id: pr.id, x: Math.round(pr.x), y: Math.round(pr.y), vx: Math.round(pr.vx), vy: Math.round(pr.vy), r: pr.radius });
+    }
+    this._broadcastEvent(room, 'boss:projectiles', {
+      attackId,
+      bossId: room.boss.bossId,
+      canonicalSpecUsed: Boolean(spec),
+      count: spawned.length,
+      projectiles: spawned,
+    });
+  }
+
+  _advanceRoomWave(room) {
+    room.wave = Math.min(31, room.wave + 1);
+    room.waveCleared = false;
+    room.projectiles.length = 0;
+    room.lootDrops.length = 0;
+    const arena = getArenaDimensionsForWave(room.wave);
+    room.arenaW = arena.width;
+    room.arenaH = arena.height;
+    const playerCount = Math.max(1, room.players.size);
+    const scale = 1 + (playerCount - 1) * 0.65;
+    room.boss.hp = Math.round((1000 + (room.wave - 1) * 180) * scale);
+    room.boss.maxHp = room.boss.hp;
+    room.boss.x = arena.width * 0.5;
+    room.boss.y = 190;
+    room.boss.phase2 = false;
+    room.boss.defeated = false;
+    room.boss.state = 'idle';
+    room.boss.aiCooldownFrames = 55;
+    room.boss.windupFrames = 0;
+    room.boss.pendingAttack = null;
+    for (const pl of room.players.values()) {
+      pl.readyNextWave = false;
+      if (pl.downed) {
+        pl.downed = false;
+        pl.hp = Math.round(pl.maxHp * 0.65);
+      } else {
+        pl.hp = Math.min(pl.maxHp, pl.hp + Math.round(pl.maxHp * 0.25));
+      }
+      pl.lastSnapSent = null;
+    }
+    this._broadcastEvent(room, 'wave:advance', {
+      wave: room.wave,
+      bossId: room.boss.bossId,
+      bossMaxHp: room.boss.maxHp,
+    });
   }
 }

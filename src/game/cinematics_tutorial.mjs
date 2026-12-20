@@ -2,45 +2,60 @@
  * KIZUNA Canonical Cinematics, Action Tutorial & Boss Entrance/Exit Director
  *
  * Single authoritative owner for:
- * 1. Brief skippable 3-beat Citadel Opening (~10s total, reduced-motion safe)
+ * 1. Brief skippable 4-beat Citadel Opening (~12s total, reduced-motion safe):
+ *    Beat 1: Sahra is missing
+ *    Beat 2: Happi goes looking for her
+ *    Beat 3: Happi falls into a hole
+ *    Beat 4: Arrival before the Citadel
  * 2. Play-through-action contextual Wave 1 tutorial (Move -> Dash -> Strike & Loot)
  * 3. Wave 2 Frost kinetic ice-shelf entrance & crystalline shatter defeat sequence
  */
 
-export const OPENING_3_BEATS = Object.freeze([
+export const OPENING_4_BEATS = Object.freeze([
   {
-    id: 'beat_1_threshold',
+    id: 'beat_1_sahra_missing',
     startFrame: 0,
     endFrame: 180,
-    title: 'BEAT I · THE SEALED THRESHOLD',
+    title: 'BEAT I · SAHRA IS MISSING',
     speaker: 'Dacer (The Archivist)',
-    line: 'Five Signs keep the deeper lock shut. No soul enters without reckoning.',
+    line: 'Before the sinkhole opened past the lantern-line, Sahra vanished—leaving only a torn crimson ribbon pressed into the frost.',
     accentHex: '#d4a938',
-    cameraFocus: 'threshold_seal',
+    cameraFocus: 'sahra_missing',
   },
   {
-    id: 'beat_2_ribbon',
+    id: 'beat_2_happi_searches',
     startFrame: 180,
-    endFrame: 400,
-    title: 'BEAT II · MIRROR & RIBBON ECHO',
-    speaker: 'Sev',
-    line: 'Jamina crossed these flagstones wearing a tattered ribbon... find her beyond the Rime Sanctuary.',
+    endFrame: 360,
+    title: 'BEAT II · HAPPI GOES SEARCHING',
+    speaker: 'Happi',
+    line: 'I tracked Sahra’s boot-prints past the ash threshold through mist that smelled of ozone and old stone—until the ground breathed hollow.',
     accentHex: '#38bdf8',
-    cameraFocus: 'mirror_echo',
+    cameraFocus: 'happi_search',
   },
   {
-    id: 'beat_3_courtyard',
-    startFrame: 400,
-    endFrame: 600,
-    title: 'BEAT III · COURTYARD VANGUARD',
-    speaker: 'Citadel Watch',
-    line: 'Draw blade, weave inside the outer rim, and break the first seal.',
+    id: 'beat_3_fall_into_hole',
+    startFrame: 360,
+    endFrame: 540,
+    title: 'BEAT III · INTO THE ABYSSAL FISSURE',
+    speaker: 'Dacer (The Archivist)',
+    line: 'Flagstone sheared away. Sky shrank to a knife-slit of pale ash as Happi fell through silence into buried architecture.',
+    accentHex: '#f59e0b',
+    cameraFocus: 'chasm_fall',
+  },
+  {
+    id: 'beat_4_citadel_arrival',
+    startFrame: 540,
+    endFrame: 720,
+    title: 'BEAT IV · BEFORE THE CITADEL GATE',
+    speaker: 'Happi',
+    line: 'At the bottom of the hole looms the obsidian Citadel. Five Signs lock the mirror gate—and Sahra’s trail leads inside.',
     accentHex: '#f87171',
-    cameraFocus: 'arena_center',
+    cameraFocus: 'citadel_gate',
   },
 ]);
 
-export const OPENING_TOTAL_FRAMES = 600;
+export const OPENING_3_BEATS = OPENING_4_BEATS;
+export const OPENING_TOTAL_FRAMES = 720;
 export const FROST_ENTRANCE_FRAMES = 126;
 
 export const MILESTONE_BOSS_CUES = Object.freeze({
@@ -123,7 +138,7 @@ export function createPresentationState(options = {}) {
       completed: skipOpening,
       skipped: false,
       frame: skipOpening ? OPENING_TOTAL_FRAMES : 0,
-      beatIndex: skipOpening ? 2 : 0,
+      beatIndex: skipOpening ? OPENING_4_BEATS.length - 1 : 0,
       reducedMotion,
     },
     tutorial: {
@@ -155,10 +170,10 @@ export function createPresentationState(options = {}) {
 export function getActiveOpeningBeat(pres) {
   if (!pres?.opening?.active) return null;
   const f = pres.opening.frame;
-  for (let i = 0; i < OPENING_3_BEATS.length; i++) {
-    const b = OPENING_3_BEATS[i];
+  for (let i = 0; i < OPENING_4_BEATS.length; i++) {
+    const b = OPENING_4_BEATS[i];
     if (f >= b.startFrame && f < b.endFrame) {
-      return { ...b, index: i, totalBeats: OPENING_3_BEATS.length, progress: (f - b.startFrame) / Math.max(1, b.endFrame - b.startFrame) };
+      return { ...b, index: i, totalBeats: OPENING_4_BEATS.length, progress: (f - b.startFrame) / Math.max(1, b.endFrame - b.startFrame) };
     }
   }
   return null;
@@ -172,7 +187,7 @@ export function stepOpeningBeat(pres, advanceFrames = 1) {
     pres.opening.frame = OPENING_TOTAL_FRAMES;
     pres.opening.active = false;
     pres.opening.completed = true;
-    pres.opening.beatIndex = OPENING_3_BEATS.length - 1;
+    pres.opening.beatIndex = OPENING_4_BEATS.length - 1;
     return { active: false, justCompleted: true, beat: null };
   }
   const beat = getActiveOpeningBeat(pres);

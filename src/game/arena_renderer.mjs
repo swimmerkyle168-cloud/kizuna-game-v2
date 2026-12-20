@@ -13,6 +13,7 @@ import {
   getBiomeForWave,
   getSemanticPalette,
 } from './contracts.mjs';
+import { paintStaticTerrainFloor } from './terrain_arena_system.mjs';
 import { getEffectiveDropSkillState } from './combat_engine.mjs';
 import {
   PROJECTILE_ASSET_STATE,
@@ -32,6 +33,12 @@ import {
   renderHeroAvatarRig,
 } from './hero_avatar_rig.mjs';
 import {
+  BOSS_SECONDARY_MOTION_BINDINGS,
+  createSecondarySpringState,
+  stepSecondarySpring,
+} from './universal_animation_controller.mjs';
+import { renderActiveRadialWavefronts } from './radial_wavefront_grammar.mjs';
+import {
   INSTANT_FACING_HALF_RAD,
   TELEGRAPH_SEMANTICS,
   resolveEntityHull,
@@ -49,6 +56,10 @@ import {
   ELEMENT_ASCII_PALETTES,
   drawDenseAsciiPlayerProjectile,
 } from './player_projectiles_and_skills.mjs';
+import {
+  drawDropRelicOnCanvas,
+  getDropRelicStamp,
+} from './drop_artifact_engine.mjs';
 
 const _EFFECT_STAMP_CACHE = new Map();
 const _MAX_EFFECT_STAMPS = 32;
@@ -73,6 +84,124 @@ function getVerticalBeamStamp(colorHex, width, height, alphaSuffix = '66') {
   gctx.fillRect(0, 0, width, height);
   _EFFECT_STAMP_CACHE.set(key, c);
   return c;
+}
+
+function getCachedAsciiEffectStamp(key, width, height, paintFn) {
+  if (_EFFECT_STAMP_CACHE.has(key)) return _EFFECT_STAMP_CACHE.get(key);
+  if (typeof document === 'undefined' || !document.createElement) return null;
+  if (_EFFECT_STAMP_CACHE.size >= _MAX_EFFECT_STAMPS) {
+    const firstKey = _EFFECT_STAMP_CACHE.keys().next().value;
+    _EFFECT_STAMP_CACHE.delete(firstKey);
+  }
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const gctx = c.getContext?.('2d');
+  if (!gctx) return null;
+  paintFn(gctx, width, height);
+  _EFFECT_STAMP_CACHE.set(key, c);
+  return c;
+}
+
+function getFrostA04PillarStamp(variant = 0) {
+  const v = ((variant % 3) + 3) % 3;
+  return getCachedAsciiEffectStamp(`frost_a04_pillar:${v}`, 28, 72, (gctx, w, h) => {
+    const cx = w * 0.5;
+    gctx.font = '700 9.5px "JetBrains Mono", Consolas, monospace';
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'middle';
+    const spireCh = v === 0 ? '/^\\' : (v === 1 ? ' A ' : '/|\\');
+    const tiers = [
+      { dy: 4, col: '#1e3a8a', txt: '===' },
+      { dy: 13, col: '#0284c7', txt: v === 0 ? '###' : '#=#' },
+      { dy: 22, col: '#0284c7', txt: '[#%]' },
+      { dy: 31, col: '#38bdf8', txt: v === 1 ? '|##|' : '[#%]' },
+      { dy: 40, col: '#7dd3fc', txt: '/#\\' },
+      { dy: 49, col: '#e0f2fe', txt: '|%|' },
+      { dy: 58, col: '#f8fafc', txt: spireCh },
+    ];
+    for (let i = 0; i < tiers.length; i++) {
+      gctx.fillStyle = tiers[i].col;
+      gctx.fillText(tiers[i].txt, cx, h - tiers[i].dy);
+    }
+  });
+}
+
+function getFrostA05CloudStamp() {
+  return getCachedAsciiEffectStamp('frost_a05_cloud:v1', 380, 74, (gctx, w, h) => {
+    const cx = w * 0.5;
+    const cy = h * 0.62;
+    gctx.font = '700 10px "JetBrains Mono", Consolas, monospace';
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'middle';
+    const cloudTiers = [
+      { dy: -36, col: '#e0f2fe', str: '    .-~*#%#*~-.    .-~*#%@@%#*~-.    .-~*#%#*~-.    ' },
+      { dy: -26, col: '#bae6fd', str: ' .~*#%@@@@@%#*~..~*#%@@@@@@@@@@%#*~..~*#%@@@@@%#*~. ' },
+      { dy: -16, col: '#7dd3fc', str: ':*#%@@@@@@@@@@@@#%@@@@@@@@@@@@@@@@#%@@@@@@@@@@@@#%*: ' },
+      { dy: -6, col: '#38bdf8', str: ':#%%@@@@@@@@@@@@@@@%%@@@@@@@@@@%%@@@@@@@@@@@@@@@%%#: ' },
+      { dy: 4, col: '#0284c7', str: '.:~*#%%##########%%#*~*######*~*#%%##########%%#*~:. ' },
+      { dy: 14, col: '#1e3a8a', str: '  . : ~ : = # % # = : ~ : ~~ : ~ : = # % # = : ~ : .  ' },
+    ];
+    for (let i = 0; i < cloudTiers.length; i++) {
+      gctx.fillStyle = cloudTiers[i].col;
+      gctx.fillText(cloudTiers[i].str, cx, cy + cloudTiers[i].dy);
+    }
+  });
+}
+
+function getFrostA05IcicleStamp(tall = true) {
+  return getCachedAsciiEffectStamp(tall ? 'frost_a05_icicle:tall' : 'frost_a05_icicle:short', 42, 62, (gctx, w, h) => {
+    const cx = w * 0.5;
+    const cy = h - 10;
+    gctx.font = '700 9.5px "JetBrains Mono", Consolas, monospace';
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'middle';
+    if (tall) {
+      gctx.fillStyle = '#0284c7'; gctx.fillText("  .' ", cx + 10, cy - 42);
+      gctx.fillStyle = '#38bdf8'; gctx.fillText('  /:/', cx + 8, cy - 34);
+      gctx.fillStyle = '#7dd3fc'; gctx.fillText(' /#||', cx + 6, cy - 26);
+      gctx.fillStyle = '#bae6fd'; gctx.fillText('/#%#|', cx + 4, cy - 18);
+      gctx.fillStyle = '#e0f2fe'; gctx.fillText('\\#@|/', cx + 2, cy - 10);
+      gctx.fillStyle = '#ffffff'; gctx.fillText(' \\|/ ', cx + 1, cy - 2);
+      gctx.fillStyle = '#ffffff'; gctx.fillText('  V  ', cx - 1, cy + 5);
+    } else {
+      gctx.fillStyle = '#38bdf8'; gctx.fillText("  .' ", cx + 7, cy - 30);
+      gctx.fillStyle = '#7dd3fc'; gctx.fillText(' /#| ', cx + 5, cy - 22);
+      gctx.fillStyle = '#bae6fd'; gctx.fillText('/#%\\ ', cx + 3, cy - 14);
+      gctx.fillStyle = '#f8fafc'; gctx.fillText('\\#|/ ', cx + 1, cy - 6);
+      gctx.fillStyle = '#ffffff'; gctx.fillText('  V  ', cx - 1, cy + 2);
+    }
+  });
+}
+
+function getFrostA06SpireStamp() {
+  return getCachedAsciiEffectStamp('frost_a06_spire:v1', 112, 118, (gctx, w, h) => {
+    const cx = w * 0.5;
+    const baseY = h - 8;
+    gctx.font = '700 10px "JetBrains Mono", Consolas, monospace';
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'middle';
+    const rows = [
+      { dy: 0, col: '#0284c7', txt: '<=/###====###\\=>' },
+      { dy: 8, col: '#0284c7', txt: '/###===###\\' },
+      { dy: 16, col: '#0284c7', txt: '/###===###\\' },
+      { dy: 24, col: '#38bdf8', txt: '</##%@#=\\>' },
+      { dy: 32, col: '#38bdf8', txt: '/##%@##\\' },
+      { dy: 40, col: '#38bdf8', txt: '</##%@#=\\>' },
+      { dy: 48, col: '#7dd3fc', txt: '/#%@#|\\' },
+      { dy: 56, col: '#7dd3fc', txt: '/#|%#|\\' },
+      { dy: 64, col: '#bae6fd', txt: '</#%|\\>' },
+      { dy: 72, col: '#bae6fd', txt: '/#%|\\' },
+      { dy: 80, col: '#e0f2fe', txt: '/#|\\' },
+      { dy: 88, col: '#e0f2fe', txt: '/#|\\' },
+      { dy: 96, col: '#f8fafc', txt: '/|\\' },
+      { dy: 104, col: '#ffffff', txt: '^' },
+    ];
+    for (let i = 0; i < rows.length; i++) {
+      gctx.fillStyle = rows[i].col;
+      gctx.fillText(rows[i].txt, cx, baseY - rows[i].dy);
+    }
+  });
 }
 
 export { blitGroundAnchoredSprite, computeGroundAnchoredRect, TELEGRAPH_SEMANTICS, drawTelegraphShape };
@@ -144,14 +273,34 @@ function drawSandboxAttackZones(ctx, state, streamer) {
       continue;
     }
     if (z.kind === 'frost_barrier_cage') {
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 7;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+      ctx.lineWidth = 5;
+      const pillarStamps = [
+        getFrostA04PillarStamp(0),
+        getFrostA04PillarStamp(1),
+        getFrostA04PillarStamp(2),
+      ];
+      const riseScale = z.lifeFrames < (z.warmupFrames || 10)
+        ? Math.max(0.35, z.lifeFrames / Math.max(1, z.warmupFrames || 10))
+        : 1.0;
       for (let g = 0; g < 3; g++) {
         const aStart = z.rotOffset + (Math.PI * 2 * g) / 3 + 0.34;
         const aEnd = z.rotOffset + (Math.PI * 2 * (g + 1)) / 3 - 0.34;
         ctx.beginPath();
         ctx.arc(z.x, z.y, z.radius, aStart, aEnd);
         ctx.stroke();
+
+        const steps = 11;
+        for (let stp = 0; stp <= steps; stp++) {
+          const a = aStart + ((aEnd - aStart) * stp) / steps;
+          const px = z.x + Math.cos(a) * z.radius;
+          const py = z.y + Math.sin(a) * z.radius;
+          const stBmp = pillarStamps[(stp + g) % 3];
+          if (stBmp) {
+            const dh = stBmp.height * riseScale;
+            ctx.drawImage(stBmp, px - stBmp.width * 0.5, py - dh + 6, stBmp.width, dh);
+          }
+        }
       }
       ctx.restore();
       continue;
@@ -184,30 +333,112 @@ function drawSandboxAttackZones(ctx, state, streamer) {
         ctx.fill();
       }
       ctx.strokeStyle = '#7dd3fc';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#e0f2fe';
-      for (let h = 0; h < 8; h++) {
-        const ha = z.lifeFrames * 0.08 + (Math.PI * 2 * h) / 8;
-        const hr = (z.radius * 0.72) * (((h * 37 + z.lifeFrames * 3) % 100) / 100);
-        ctx.fillRect(z.x + Math.cos(ha) * hr, z.y + Math.sin(ha) * hr - 8, 2, 10);
+
+      // Storm atmosphere tint band (flat fill — zero mainCtx gradients)
+      const cloudY = z.y - 160;
+      const stormScale = Math.max(0.75, (z.radius || 186) / 186);
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.08)';
+      ctx.fillRect(z.x - z.radius * 0.92, cloudY, z.radius * 1.84, (z.y + z.radius * 0.35) - cloudY);
+
+      const cloudBmp = getFrostA05CloudStamp();
+      const driftX = Math.sin(z.lifeFrames * 0.045) * 9;
+      if (cloudBmp) {
+        const cw = cloudBmp.width * stormScale;
+        const ch = cloudBmp.height * stormScale;
+        ctx.drawImage(cloudBmp, z.x + driftX - cw * 0.5, cloudY - ch * 0.62, cw, ch);
+      }
+
+      // Driving diagonal wind gusts
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let g = 0; g < 16; g++) {
+        const u = ((g / 16) + z.lifeFrames * 0.022) % 1;
+        const gx = z.x + ((g * 37) % Math.max(20, Math.round(z.radius * 1.6))) - z.radius * 0.8 - u * 26;
+        const gy = cloudY + 12 + u * (z.y - cloudY + z.radius * 0.28);
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx - 4, gy + 11);
+      }
+      ctx.stroke();
+
+      // 14 staggered falling jagged ASCII icicle spears + impact splashes
+      const tallIcicle = getFrostA05IcicleStamp(true);
+      const shortIcicle = getFrostA05IcicleStamp(false);
+      const shards = [
+        [-142, -22, 0.00, true], [-96, 26, 0.14, false], [-54, -38, 0.27, true], [-14, 12, 0.41, true],
+        [28, -28, 0.54, false], [72, 32, 0.68, true], [118, -16, 0.81, true], [152, 18, 0.93, false],
+        [-118, 8, 0.34, false], [-36, 42, 0.61, true], [46, 6, 0.08, true], [96, -40, 0.47, false],
+        [-76, -6, 0.74, true], [10, -46, 0.21, false],
+      ];
+      const baseProg = (z.lifeFrames / 60) * 2.15;
+      const cycleSpan = 1.28;
+      for (let si = 0; si < shards.length; si++) {
+        const [dx, dy, phase, tall] = shards[si];
+        const u = (baseProg + phase * cycleSpan) % cycleSpan;
+        const gx = z.x + dx * stormScale;
+        const gy = z.y + dy * stormScale * 0.65;
+        if (u < 0.96) {
+          const fallT = u / 0.96;
+          const curH = (1 - fallT) * 155;
+          const sx = gx + 0.28 * curH;
+          const sy = gy - curH;
+          if (fallT > 0.55) {
+            ctx.strokeStyle = fallT > 0.82 ? '#e0f2fe' : '#0284c7';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.ellipse(gx, gy, 8 * fallT, 4 * fallT, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          const stBmp = tall ? tallIcicle : shortIcicle;
+          if (stBmp) {
+            ctx.drawImage(stBmp, sx - stBmp.width * 0.5, sy - stBmp.height + 6, stBmp.width, stBmp.height);
+          } else {
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillRect(sx - 1, sy - 10, 2, 10);
+          }
+        } else {
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(gx - 7, gy - 3); ctx.lineTo(gx + 7, gy + 3);
+          ctx.moveTo(gx + 7, gy - 3); ctx.lineTo(gx - 7, gy + 3);
+          ctx.stroke();
+        }
       }
       ctx.restore();
       continue;
     }
     if (z.kind === 'frost_ice_spire') {
-      ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
-      ctx.strokeStyle = '#bae6fd';
-      ctx.lineWidth = 2;
+      const spireBmp = getFrostA06SpireStamp();
+      const warmed = z.lifeFrames >= (z.warmupFrames || 0);
+      const growFrac = warmed ? Math.min(1, 0.55 + ((z.lifeFrames - (z.warmupFrames || 0)) / 18) * 0.45) : Math.max(0.2, z.lifeFrames / Math.max(1, z.warmupFrames || 6) * 0.45);
+      ctx.fillStyle = warmed ? 'rgba(56, 189, 248, 0.16)' : 'rgba(251, 191, 36, 0.12)';
+      ctx.strokeStyle = warmed ? 'rgba(186, 230, 253, 0.72)' : '#fbbf24';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(z.x, z.y - z.radius * 1.15);
-      ctx.lineTo(z.x + z.radius * 0.65, z.y + z.radius * 0.35);
-      ctx.lineTo(z.x - z.radius * 0.65, z.y + z.radius * 0.35);
-      ctx.closePath();
+      ctx.ellipse(z.x, z.y + 3, z.radius, z.radius * 0.62, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      if (spireBmp) {
+        const dw = spireBmp.width * 0.92;
+        const dh = spireBmp.height * growFrac;
+        ctx.drawImage(spireBmp, z.x - dw * 0.5, z.y - dh + 8, dw, dh);
+      } else {
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(z.x, z.y - z.radius * 1.15);
+        ctx.lineTo(z.x + z.radius * 0.65, z.y + z.radius * 0.35);
+        ctx.lineTo(z.x - z.radius * 0.65, z.y + z.radius * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.restore();
       continue;
     }
@@ -455,6 +686,13 @@ function drawTelegraphShape(ctx, hb, pal, tick) {
       ctx.beginPath();
       ctx.ellipse(sh.x, sh.y + sh.radius * 0.08, Math.max(6, sh.radius * (1 - progress * 0.85)), Math.max(4, sh.radius * 0.64 * (1 - progress * 0.85)), 0, 0, Math.PI * 2);
       ctx.stroke();
+    }
+    if (hb.isFrostA06Spire && hb.spireStep) {
+      ctx.fillStyle = isActive ? '#e0f2fe' : '#bae6fd';
+      ctx.font = '800 11px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`(${hb.spireStep})`, sh.x, sh.y);
     }
     ctx.restore();
   } else if (sh.kind === 'ellipse') {
@@ -825,35 +1063,111 @@ function getStaticFloorLayer(w, h, fx, fy, fw, fh, biome, mapTier) {
   octx.lineWidth = 2.5;
   octx.strokeRect(fx, fy, fw, fh);
 
+  paintStaticTerrainFloor(octx, fx, fy, fw, fh, biome);
+
   staticFloorCache.key = key;
   staticFloorCache.canvas = off;
   return off;
 }
 
-function drawGoldDiamond(ctx, x, y, radius = 9, strokeHex = D2_CHROME_PALETTE.antiqueGold) {
+function drawPainterlyTacticalPip(ctx, x, y, tick = 0, goldHex = D2_CHROME_PALETTE.antiqueGold) {
   ctx.save();
   ctx.translate(x, y);
+  // Subtle directional rune ticks (no flat rotated diamond polygon!)
+  const spin = tick * 0.03;
+  ctx.font = '800 9px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = goldHex;
+  for (let k = 0; k < 4; k++) {
+    const a = spin + (k * Math.PI) / 2;
+    ctx.fillText('·', Math.cos(a) * 8.5, Math.sin(a) * 8.5);
+  }
+  // Compact 3D-lit astral center pip (shadow + core + top-left specular highlight)
+  ctx.fillStyle = 'rgba(7, 10, 18, 0.9)';
   ctx.beginPath();
-  ctx.moveTo(0, -radius);
-  ctx.lineTo(radius, 0);
-  ctx.lineTo(0, radius);
-  ctx.lineTo(-radius, 0);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(201, 162, 39, 0.25)';
+  ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
   ctx.fill();
-  ctx.lineWidth = 1.8;
-  ctx.strokeStyle = strokeHex;
-  ctx.stroke();
-
+  ctx.fillStyle = goldHex;
   ctx.beginPath();
-  ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#fef08a';
+  ctx.arc(0, 0, 3.0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fef9c3';
+  ctx.beginPath();
+  ctx.arc(-0.9, -0.9, 1.3, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
 
+export function prewarmRendererStamps(ctx, streamer, dims = { width: 1280, height: 720, marginX: 56, marginY: 64 }, biome = null, mapTier = '') {
+  if (!streamer) return 0;
+  const w = Number(dims?.width) || 1280;
+  const h = Number(dims?.height) || 720;
+  const fx = Number(dims?.marginX) || 56;
+  const fy = Number(dims?.marginY) || 64;
+  const fw = w - fx * 2;
+  const fh = h - fy - 28;
+  let warmed = 0;
+
+  // 1. Touch canvas glyph rasterizer off combat critical path (WC3 first-cast preload)
+  if (ctx && typeof ctx.save === 'function') {
+    ctx.save();
+    ctx.globalAlpha = 0.001;
+    ctx.font = '700 10px "JetBrains Mono", Consolas, monospace';
+    ctx.fillStyle = '#000000';
+    ctx.fillText('.:*@+=#', -200, -200);
+    ctx.restore();
+    warmed++;
+  }
+
+  // 2. Pre-bake Layer 1-2 static floor layer
+  if (biome) {
+    getStaticFloorLayer(w, h, fx, fy, fw, fh, biome, mapTier);
+    warmed++;
+  }
+
+  // 3. Pre-bake hero light, arena vignette, and low-HP border radial stamps
+  if (typeof streamer.getRadialStamp === 'function') {
+    streamer.getRadialStamp(
+      'hero_light:270:q',
+      135, 135, 67.5, 67.5, 4.5, 67.5, 67.5, 67.5,
+      [[0, 'rgba(201, 162, 39, 0.14)'], [0.45, 'rgba(56, 189, 248, 0.06)'], [1, 'rgba(0, 0, 0, 0)']]
+    );
+    const vigPad = 80;
+    const qVigW = Math.max(64, Math.round((w + vigPad * 2) * 0.25));
+    const qVigH = Math.max(48, Math.round((h + vigPad * 2) * 0.25));
+    streamer.getRadialStamp(
+      `vignette:${w}x${h}:${Math.round(fw)}x${Math.round(fh)}:q`,
+      qVigW, qVigH, qVigW * 0.5, qVigH * 0.5, Math.min(fw, fh) * 0.25 * 0.25,
+      qVigW * 0.5, qVigH * 0.5, w * 0.72 * 0.25,
+      [[0, 'rgba(0,0,0,0)'], [1, 'rgba(3, 3, 6, 0.52)']]
+    );
+    const qLw = Math.max(64, Math.round(w * 0.25));
+    const qLh = Math.max(48, Math.round(h * 0.25));
+    streamer.getRadialStamp(
+      `low_hp:${w}x${h}:q`,
+      qLw, qLh, qLw * 0.5, qLh * 0.5, qLh * 0.28,
+      qLw * 0.5, qLh * 0.5, qLw * 0.72,
+      [[0, 'rgba(0,0,0,0)'], [1, 'rgba(225, 29, 72, 1)']]
+    );
+    warmed += 3;
+  }
+
+  // 4. Pre-bake Frost dense ASCII zone stamps off combat path
+  getFrostA04PillarStamp(0);
+  getFrostA04PillarStamp(1);
+  getFrostA04PillarStamp(2);
+  getFrostA05CloudStamp();
+  getFrostA05IcicleStamp(true);
+  getFrostA05IcicleStamp(false);
+  getFrostA06SpireStamp();
+  warmed += 7;
+  return warmed;
+}
+
 export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   streamer?.beginFrame?.();
+  const effectCullLevel = Math.max(0, Math.min(2, Number(options.effectCullLevel) || 0));
   const w = state.arenaW;
   const h = state.arenaH;
   const baseBiome = director?.biome || getBiomeForWave(director?.wave || 1);
@@ -954,8 +1268,8 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   }
   if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
 
-  // Kinetic Boss Entrance / Defeat Floor Geometry (non-damaging spectacle)
-  const bossCue = options.presentation?.bossCue;
+  // Kinetic Boss Entrance / Defeat Floor Geometry (non-damaging spectacle — culled at level 2 under heavy load)
+  const bossCue = effectCullLevel < 2 ? options.presentation?.bossCue : null;
   if (bossCue?.active) {
     const t = Math.min(1, bossCue.frame / Math.max(1, bossCue.totalFrames));
     ctx.save();
@@ -1035,30 +1349,49 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.restore();
   }
 
+  // Citadel interactive exploration anchors (Cracked Cache / Ember Vent / Rune Pylon / Prism Mirror)
+  for (let i = 0; i < (state.citadelProps || []).length; i++) {
+    const cp = state.citadelProps[i];
+    if (!cp) continue;
+    const isSpent = Boolean(cp.triggered);
+    const onCd = (cp.cooldown || 0) > 0;
+    const propCol = cp.kind === 'cracked_cache'
+      ? '#fb923c'
+      : cp.kind === 'ember_vent'
+        ? '#38bdf8'
+        : cp.kind === 'rune_pylon'
+          ? '#facc15'
+          : '#e879f9';
+    const propGlyph = cp.kind === 'cracked_cache'
+      ? '[▓#▓]'
+      : cp.kind === 'ember_vent'
+        ? '{*≈*}'
+        : cp.kind === 'rune_pylon'
+          ? '║✦║'
+          : '<◇>';
+    ctx.save();
+    ctx.globalAlpha = isSpent ? 0.28 : (onCd ? 0.55 : 0.88);
+    ctx.fillStyle = 'rgba(4, 6, 12, 0.72)';
+    ctx.beginPath();
+    ctx.ellipse(cp.x, cp.y + 8, 16, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '800 12px "JetBrains Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(4, 6, 12, 0.92)';
+    ctx.fillText(propGlyph, cp.x + 1, cp.y + 1);
+    ctx.fillStyle = isSpent ? '#64748b' : propCol;
+    ctx.fillText(propGlyph, cp.x, cp.y);
+    ctx.restore();
+  }
+
   for (let i = 0; i < (state.dropPickups || []).length; i++) {
     const pk = state.dropPickups[i];
-    const sk = KIRBY_8_DROP_SKILLS.find((s) => s.id === pk.skillId) || KIRBY_8_DROP_SKILLS[0];
-    const baseSpec = BASE_DROP_SKILLS_8[pk.skillId] || BASE_DROP_SKILLS_8.FIRE;
-    const bob = Math.sin(state.tick * 0.12 + i) * 3;
-    ctx.save();
-    ctx.strokeStyle = sk.color;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(pk.x, pk.y + 12, 16, 7, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    drawDenseAsciiPlayerProjectile(ctx, {
-      x: pk.x,
-      y: pk.y + bob,
-      angle: 0,
-      radius: 13,
-      dropComboKey: pk.skillId,
-      lifeFrames: state.tick,
-    }, state.tick);
-    ctx.font = '800 10px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = sk.color;
-    ctx.fillText(`[${pk.skillId}] ${baseSpec?.name || sk.id}`, pk.x, pk.y - 21 + bob);
-    ctx.restore();
+    drawDropRelicOnCanvas(ctx, pk, p, state.tick, i);
+  }
+  for (let i = 0; i < (state.absorbingDropRelics || []).length; i++) {
+    const ab = state.absorbingDropRelics[i];
+    drawDropRelicOnCanvas(ctx, ab, p, state.tick, i);
   }
 
   // Layer 6: Ground Loot Drops
@@ -1251,16 +1584,68 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
         en.facingDir || 'S',
         en.attackId || 'A01'
       );
-      const drawY = en.y + BOSS_FOOT_OFFSET_Y - (en.liftY || 0);
-      if (!blitGroundAnchoredSprite(ctx, bBmp, en.x, drawY, 0.62 * (en.scale || 1) * frameScaleGuard, en.hitFlashFrames > 0, streamer, toeOffsetRows)) {
-        ctx.fillStyle = en.accentHex || '#f43f5e';
-        ctx.beginPath();
-        ctx.arc(en.x, en.y - (en.liftY || 0), en.hurtboxRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0b0b0d';
-        ctx.font = '700 12px Georgia, serif';
+      const hsFreeze = (en.visualHitstopFrames || 0) > 0;
+      const hsJitterX = hsFreeze ? ((state.tick % 2 === 0 ? 1 : -1) * 1.6) : 0;
+      const hsJitterY = hsFreeze ? ((state.tick % 3 === 0 ? -1 : 1) * 0.9) : 0;
+      const drawX = en.x + hsJitterX;
+      const drawY = en.y + BOSS_FOOT_OFFSET_Y - (en.liftY || 0) + hsJitterY;
+      // CMP-09 Material-Aware ASCII Secondary Motion (purely visual spring trail matching boss palette — zero hurtbox mutation, zero gradients/filters)
+      const secBind = BOSS_SECONDARY_MOTION_BINDINGS[en.bossId];
+      if (secBind && Array.isArray(secBind.glyphRows) && secBind.glyphRows.length > 0) {
+        if (!en._secSpring) {
+          en._secSpring = createSecondarySpringState(secBind.material);
+        }
+        const atkImp = en.attackState === 'casting' ? Math.sin((en.castTick || 0) * 0.45) * 2.2 : 0;
+        const impX = atkImp * Math.cos(en.castAngle || 0);
+        const impY = atkImp * Math.sin(en.castAngle || 0) * 0.6;
+        const spr = hsFreeze
+          ? en._secSpring
+          : stepSecondarySpring(en._secSpring, en.x, en.y, state.tick || 0, impX, impY);
+        const scale = en.scale || 1;
+        const ancY = drawY + secBind.anchorY * scale;
+        const rowCount = secBind.glyphRows.length;
+        const rowStep = (secBind.dropLen * scale) / Math.max(1, rowCount);
+        const fontSize = Math.max(9, Math.round(11 * scale));
+        ctx.save();
+        ctx.font = `700 ${fontSize}px monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText(en.displayName.slice(0, 12), en.x, en.y - (en.liftY || 0) + 4);
+        ctx.textBaseline = 'middle';
+        for (let rIdx = 0; rIdx < rowCount; rIdx++) {
+          const frac = (rIdx + 0.5) / rowCount;
+          const rx = drawX + spr.dispX * (0.28 + frac * 0.92);
+          const ry = ancY + rIdx * rowStep + spr.dispY * (0.18 + frac * 0.55);
+          ctx.fillStyle = rIdx === rowCount - 1 ? secBind.trimHex : secBind.primaryHex;
+          ctx.fillText(secBind.glyphRows[rIdx], rx, ry);
+        }
+        ctx.restore();
+      }
+      if (!blitGroundAnchoredSprite(ctx, bBmp, drawX, drawY, 0.62 * (en.scale || 1) * frameScaleGuard, en.hitFlashFrames > 0 || hsFreeze, streamer, toeOffsetRows)) {
+        const cy = en.y - (en.liftY || 0) + hsJitterY;
+        const r = Math.max(22, en.hurtboxRadius || 32);
+        ctx.save();
+        ctx.strokeStyle = en.accentHex || '#d4a938';
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(drawX, cy - r);
+        ctx.lineTo(drawX + r * 0.85, cy);
+        ctx.lineTo(drawX, cy + r);
+        ctx.lineTo(drawX - r * 0.85, cy);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([4, 4]);
+        ctx.globalAlpha = 0.42;
+        ctx.beginPath();
+        ctx.arc(drawX, cy, r * 0.62, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fde68a';
+        ctx.globalAlpha = 0.85;
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('◇', drawX, cy);
+        ctx.restore();
       }
     } else if (en.isSwattableMinion && en.bossPackKey && en.spriteKey) {
       const beePack = streamer?.rawPacks?.get(en.bossPackKey);
@@ -1332,20 +1717,25 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     const dropEff = getEffectiveDropSkillState(state);
     if (dropEff.orbitCount > 0) {
       ctx.save();
+      const slotIds = [p.dropSkillSlotA, p.dropSkillSlotB].filter(Boolean);
+      const orbFrame = Math.floor(state.tick / 14) % 2;
       for (let oi = 0; oi < dropEff.orbitCount; oi++) {
         const oa = state.tick * 0.065 + (Math.PI * 2 * oi) / dropEff.orbitCount;
-        const ox = p.x + Math.cos(oa) * 34;
-        const oy = p.y - 6 + Math.sin(oa) * 18;
-        const col = oi === 0 ? (dropEff.combo?.colorA || '#c9a227') : (dropEff.combo?.colorB || '#38bdf8');
-        ctx.globalAlpha = 0.28;
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(ox, oy, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+        const ox = p.x + Math.cos(oa) * 36;
+        const oy = p.y - 8 + Math.sin(oa) * 19;
+        const skA = slotIds[oi % slotIds.length] || dropEff.fullSpec?.idA || 'FIRE';
+        const skB = dropEff.isCombo ? (slotIds[(oi + 1) % slotIds.length] || dropEff.fullSpec?.idB) : null;
+        const orbStamp = getDropRelicStamp(skA, skB, orbFrame);
+        if (orbStamp?.canvas) {
+          ctx.drawImage(orbStamp.canvas, ox - 11, oy - 11, 22, 22);
+        } else {
+          const col = oi === 0 ? (dropEff.combo?.colorA || '#c9a227') : (dropEff.combo?.colorB || '#38bdf8');
+          ctx.font = '800 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = col;
+          ctx.fillText('*', ox, oy);
+        }
       }
       ctx.restore();
     }
@@ -1361,7 +1751,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.stroke();
     ctx.restore();
 
-    drawGoldDiamond(ctx, p.x, p.y, 7.5, D2_CHROME_PALETTE.antiqueGold);
+    drawPainterlyTacticalPip(ctx, p.x, p.y, state.tick, D2_CHROME_PALETTE.antiqueGold);
   }
 
   // Layer 10: Projectiles (1:1 Sandbox-Parity Canonical ASCII Sprites + 2.5D Ground Shadows)
@@ -1441,7 +1831,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
           ctx.ellipse(pr.x, pr.y + shadowOffY, shadowW, Math.max(4, shadowW * 0.32), 0, 0, Math.PI * 2);
           ctx.fill();
 
-          if (resolved.trailRle) {
+          if (resolved.trailRle && effectCullLevel === 0) {
             const trailBmp = fetchProjectileBitmap(streamer, pr.packKey, resolved.trailCacheKey, resolved.trailRle, bPack.palette, cw, ch, [], 2, { allowSync: false });
             if (trailBmp && trailBmp.canvas) {
               ctx.save();
@@ -1520,41 +1910,48 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
   }
   state.projectileRenderStats = projStats;
 
-  // Layer 11: Ascending Souls (70px minor / 130px Sovereign arcs)
-  for (let i = 0; i < (state.ascendingSouls || []).length; i++) {
-    const sl = state.ascendingSouls[i];
-    const alpha = Math.max(0, 1 - sl.life / sl.maxLife);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    const beamH = sl.heightPx || 70;
-    const beamW = sl.large ? 8 : 4;
-    const soulColor = sl.colorHex || '#38bdf8';
-    const soulStamp = getVerticalBeamStamp(soulColor, beamW, beamH, '');
-    if (soulStamp) {
-      ctx.drawImage(soulStamp, sl.x - beamW * 0.5, sl.y - beamH, beamW, beamH);
-    } else {
-      ctx.strokeStyle = soulColor;
-      ctx.lineWidth = sl.large ? 6 : 3;
-      ctx.beginPath();
-      ctx.moveTo(sl.x, sl.y);
-      ctx.quadraticCurveTo(sl.x + Math.sin(sl.life * 0.25) * (sl.large ? 18 : 8), sl.y - beamH * 0.5, sl.x, sl.y - beamH);
-      ctx.stroke();
-    }
+  // Layer 11: Ascending Souls (70px minor / 130px Sovereign arcs; culled at heavy load level 2)
+  if (effectCullLevel < 2) {
+    for (let i = 0; i < (state.ascendingSouls || []).length; i++) {
+      if (effectCullLevel === 1 && (i & 1) === 1) continue;
+      const sl = state.ascendingSouls[i];
+      const alpha = Math.max(0, 1 - sl.life / sl.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const beamH = sl.heightPx || 70;
+      const beamW = sl.large ? 8 : 4;
+      const soulColor = sl.colorHex || '#38bdf8';
+      const soulStamp = getVerticalBeamStamp(soulColor, beamW, beamH, '');
+      if (soulStamp) {
+        ctx.drawImage(soulStamp, sl.x - beamW * 0.5, sl.y - beamH, beamW, beamH);
+      } else {
+        ctx.strokeStyle = soulColor;
+        ctx.lineWidth = sl.large ? 6 : 3;
+        ctx.beginPath();
+        ctx.moveTo(sl.x, sl.y);
+        ctx.quadraticCurveTo(sl.x + Math.sin(sl.life * 0.25) * (sl.large ? 18 : 8), sl.y - beamH * 0.5, sl.x, sl.y - beamH);
+        ctx.stroke();
+      }
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(sl.x, sl.y - beamH * 0.15, sl.large ? 7 : 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(sl.x, sl.y - beamH * 0.15, sl.large ? 7 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
-  // Layer 12: Particles
+  // Layer 11b: Shared Radial Wavefront Grammar (material-distinct Nova/burst lifecycle)
+  renderActiveRadialWavefronts(ctx, state, effectCullLevel);
+
+  // Layer 12: Particles (PoE dynamic effect culling under load — gameplay telegraphs/hitboxes untouched)
   const parts = state.pools.particles;
+  const partStride = effectCullLevel >= 2 ? 4 : (effectCullLevel === 1 ? 2 : 1);
   ctx.save();
   ctx.font = '700 12px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  for (let i = 0; i < parts.length; i++) {
+  for (let i = 0; i < parts.length; i += partStride) {
     const pt = parts[i];
     if (!pt.active) continue;
     ctx.globalAlpha = Math.max(0, 1 - pt.life / pt.maxLife);

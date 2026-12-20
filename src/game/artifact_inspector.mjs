@@ -25,6 +25,7 @@ import {
   compareCandidateWithEquipped
 } from './loot_economy.mjs';
 import { getEnrichedItemLore } from '../shared/kizuna_item_lore_233.mjs';
+import { mapDisplayNarrativeText } from './canonical_names.mjs';
 
 function esc(str) {
   return String(str ?? '')
@@ -152,8 +153,8 @@ export function buildArtifactInspectionSnapshot(item, economy = null, preferredS
     rangePx,
     spell,
     stats,
-    lore: item.lore || getEnrichedItemLore(item.id)?.lore || '',
-    flavorText: item.flavorText || getEnrichedItemLore(item.id)?.flavorText || '',
+    lore: mapDisplayNarrativeText(item.lore || getEnrichedItemLore(item.id)?.lore || ''),
+    flavorText: mapDisplayNarrativeText(item.flavorText || getEnrichedItemLore(item.id)?.flavorText || ''),
     craftProvenance: getEnrichedItemLore(item.id),
     comparison: cmp
   };

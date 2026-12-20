@@ -1,0 +1,1128 @@
+{
+  "schemaVersion": "1.0.0-quality-lock",
+  "generatedAt": "2026-12-20T10:32:02.792Z",
+  "enhancementSchemaVersion": "1.0.0-nondestructive",
+  "engineAuthority": {
+    "singleSourceVerified": true,
+    "zeroDuplicateSim": true,
+    "modules": [
+      {
+        "name": "universal_animation_controller.mjs",
+        "role": "15-state FSM & 12 weapon-class curves",
+        "status": "PASS"
+      },
+      {
+        "name": "attack_spatial_contract.mjs",
+        "role": "2.5D swept contact & semantic body sockets",
+        "status": "PASS"
+      },
+      {
+        "name": "boss_enhancement_layer.mjs",
+        "role": "Non-destructive runtime overlay (6/6 SHA-256 bound)",
+        "status": "PASS"
+      },
+      {
+        "name": "combat_engine.mjs",
+        "role": "60 Hz simulation, damage, Space=Dash, auto-signatures",
+        "status": "PASS"
+      },
+      {
+        "name": "boss_director.mjs",
+        "role": "30-boss AI, 210 attacks, telegraph projection",
+        "status": "PASS"
+      },
+      {
+        "name": "hero_avatar_rig.mjs",
+        "role": "Sev / SevF / 14-form scales & socket aliases",
+        "status": "PASS"
+      },
+      {
+        "name": "arena_renderer.mjs + terrain_arena_system.mjs",
+        "role": "Static cached 5-biome + 3-secret ASCII renderer",
+        "status": "PASS"
+      }
+    ],
+    "protectedSha256": 6,
+    "animStates": 16
+  },
+  "paritySummary": {
+    "baseline": {
+      "P0_CRITICAL": 0,
+      "P1_HIGH": 19,
+      "P2_MEDIUM": 2,
+      "P3_PASS": 189,
+      "avgIoU": 0.886,
+      "avgPrecision": 0.9
+    },
+    "current": {
+      "P0_CRITICAL": 0,
+      "P1_HIGH": 8,
+      "P2_MEDIUM": 0,
+      "P3_PASS": 202,
+      "avgIoU": 0.909,
+      "avgPrecision": 0.914,
+      "timingErrorSlots": 0,
+      "missingVisualAssetSlots": 0
+    },
+    "bossesZeroWarn": 26,
+    "bossesTotal": 30,
+    "protectedAllIntact": true
+  },
+  "terrainStatus": {
+    "biomes": [
+      "obsidian_courtyard",
+      "amber_catacombs",
+      "sunken_foundry",
+      "briar_abyss",
+      "astral_sanctum"
+    ],
+    "secretArenas": [
+      {
+        "id": "hollow_tristram",
+        "maxPerRun": 1,
+        "trigger": "THREE_SUMMONING_STONES"
+      },
+      {
+        "id": "pork_hearth",
+        "maxPerRun": 1,
+        "trigger": "LEGACY_SECRET_PORTAL"
+      },
+      {
+        "id": "stormpeak_tbd",
+        "maxPerRun": 0,
+        "trigger": "CREATOR_GATE_HOLD"
+      }
+    ],
+    "clearance": {
+      "ok": true,
+      "checkedWaves": 31,
+      "failedWaves": [],
+      "minRemainingMarginPx": 180
+    }
+  },
+  "playerJourneyChromium": {
+    "titleScreen": {
+      "status": "PASS",
+      "buttons": [
+        "START GAME",
+        "LAN CO-OP (1–4)",
+        "SETTINGS",
+        "MANUAL & BREAKPOINTS",
+        "EXIT",
+        "DEVELOPER TOOLS"
+      ]
+    },
+    "saveFiles": {
+      "status": "PASS",
+      "slotsRendered": 3
+    },
+    "openingCharCreateTutorial": {
+      "status": "PASS",
+      "overlays": [
+        "screen-saves",
+        "screen-opening"
+      ],
+      "charOptions": [
+        "Male (Sev)",
+        "Female (SevF)"
+      ]
+    },
+    "wave1Combat": {
+      "status": "PASS",
+      "autoSignaturesCast": 1,
+      "spaceDashVerified": "DASH [Space]0.7s",
+      "missingAssets": 0,
+      "genericCircleFallbacks": 0,
+      "avgMs": 7.68,
+      "p50Ms": 4,
+      "p95Ms": 36.6,
+      "heapMB": 77.63,
+      "cachedBitmaps": "98/128 (45.1/96 MB)"
+    },
+    "shopHoverCompare": {
+      "status": "PASS",
+      "item": "Cinder Blade ★★",
+      "viewportClamped": true
+    },
+    "wave31Finale": {
+      "status": "PASS",
+      "gameState": "victory",
+      "mainLevelsCompleted": 1,
+      "avgMs": 7.33,
+      "heapMB": 92.89,
+      "missingAssets": 0
+    },
+    "ngPlus1Entry": {
+      "status": "PASS",
+      "gameState": "playing",
+      "wave": 1,
+      "ngPlus": 1,
+      "audioMotif": "whip_spark",
+      "missingAssets": 0
+    },
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "referenceSources": [
+    {
+      "game": "Diablo II",
+      "focus": "25 FPS tick rate, Action Frame vs total FPA, Faster Hit Recovery (FHR) stun-lock thresholds",
+      "status": "DOCUMENTED"
+    },
+    {
+      "game": "Dota 2 & Warcraft III: TFT",
+      "focus": "Uncancellable Damage/Attack Point vs cancellable Backswing; Attack Speed proportional scaling",
+      "status": "DOCUMENTED"
+    },
+    {
+      "game": "Path of Exile 1 vs 2",
+      "focus": "High-density clarity (PoE1) vs deliberate windups, dodge-roll animation cancel & recovery punish (PoE2)",
+      "status": "DOCUMENTED"
+    },
+    {
+      "game": "StarCraft / SC2 & Secret of Mana",
+      "focus": "Silhouette frame economy, direct sprite control, co-op pacing, recognizable unit identity",
+      "status": "DOCUMENTED"
+    },
+    {
+      "game": "Midway of Madness",
+      "focus": "Arena wave progression, shop intermissions, reward pacing across 31 levels",
+      "status": "DESIGN_REFERENCE"
+    }
+  ],
+  "sixPhaseMatrix": [
+    {
+      "id": "ronin_a01",
+      "attackClass": "Sword",
+      "label": "Ronin A01 (Iaijutsu)",
+      "bossId": "ronin",
+      "attackId": "A01",
+      "referenceGame": "Dota 2 / Warcraft III + Diablo II",
+      "referenceBenchmark": "Uncancellable Damage Point (~30-35% of clip) followed by cancellable backswing; Diablo II 25 FPS Action Frame registers hit mid-draw before follow-through.",
+      "kizuna": {
+        "curveStyle": "crescent_arc",
+        "releaseT": 0.32,
+        "cancelAt": 0.62,
+        "curveHitstopFrames": 2,
+        "windupRange": "F00-F05",
+        "activeRange": "F06-F09",
+        "recoveryRange": "F10-F15",
+        "hitstopVisualFrames": 3,
+        "rootDisplacementPx": 88,
+        "semanticTargetBand": "TORSO",
+        "bindingSpring": "robe_hem",
+        "enhancementSpring": "robe_hem",
+        "telegraphPolicy": "EXACT_DEFAULT",
+        "classification": "ENHANCED_PASS"
+      },
+      "phases": {
+        "anticipation": "F00-F05 coiled windup before draw; clear floor capsule locked prior to active frame.",
+        "loading": "Weapon curve releaseT=0.32; grip/blade pivot pre-loaded at TORSO band (24px z).",
+        "acceleration": "Snap crescent arc transitions cleanly into F06 active strike.",
+        "contact": "F06-F09 active swept capsule hits TORSO band; root displacement +88px.",
+        "followThrough": "Visual-only micro-hitstop (3f) on contact (0f on whiff); zero hurtbox drift.",
+        "recovery": "F10-F15 return to guard; curve cancelAt=0.62 matches WC3/Dota backswing readability."
+      },
+      "springNote": "Aligned & verified: universal_animation_controller and boss_enhancement_layer both bind robe_hem (tested by radial_wavefront_and_alignment.test.mjs).",
+      "verdict": "PASS"
+    },
+    {
+      "id": "wobble_a01",
+      "attackClass": "Hammer",
+      "label": "King Wobble A01 (Mallet Swipe)",
+      "bossId": "wobble",
+      "attackId": "A01",
+      "referenceGame": "Path of Exile 2 + Warcraft III",
+      "referenceBenchmark": "Deliberate heavy-weapon telegraph (longer windup ~40-45% clip) so players read weight and dodge into recovery instead of panic-rolling early.",
+      "kizuna": {
+        "curveStyle": "overhead_crush",
+        "releaseT": 0.42,
+        "cancelAt": 0.72,
+        "curveHitstopFrames": 3,
+        "windupRange": "F00-F05",
+        "activeRange": "F06-F09",
+        "recoveryRange": "F10-F15",
+        "hitstopVisualFrames": 4,
+        "rootDisplacementPx": 64,
+        "semanticTargetBand": "GROUND_TO_TORSO",
+        "bindingSpring": "cloth_cape",
+        "enhancementSpring": "cloth_cape",
+        "telegraphPolicy": "EXACT_DEFAULT",
+        "classification": "ENHANCED_PASS"
+      },
+      "phases": {
+        "anticipation": "F00-F05 heavy crouch/windup signals mallet threat with ground-to-torso arc.",
+        "loading": "Hammer overhead_crush curve releaseT=0.42 (slower load than Sword 0.32).",
+        "acceleration": "High-mass descent through F06-F09 active window with hammer-head swept contact.",
+        "contact": "GROUND_TO_TORSO contact band matches physical mallet head; root displacement +64px.",
+        "followThrough": "Heavy 4f visual-only hitstop on clean hit; cape spring whips outward with lag.",
+        "recovery": "F10-F15 extended settle (cancelAt=0.72) creates clear PoE2-style punish window."
+      },
+      "springNote": "Verified: cloth_cape secondary spring exhibits lag, whip, and settle without mutating hurtbox (CMP-09 pending Creator visual sign-off).",
+      "verdict": "PASS"
+    },
+    {
+      "id": "honeybear_a01",
+      "attackClass": "Multi-Strike",
+      "label": "Honey Bear A01 (Fury Swipes)",
+      "bossId": "honeybear",
+      "attackId": "A01",
+      "referenceGame": "Diablo II + Path of Exile 2",
+      "referenceBenchmark": "Multi-strike combos space distinct Action Frames across an extended active window with visible weight transfer per swipe.",
+      "kizuna": {
+        "curveStyle": "overhead_crush",
+        "releaseT": 0.42,
+        "cancelAt": 0.72,
+        "curveHitstopFrames": 3,
+        "windupRange": "F00-F03",
+        "activeRange": "F04-F12",
+        "recoveryRange": "F13-F15",
+        "hitstopVisualFrames": 3,
+        "rootDisplacementPx": 72,
+        "semanticTargetBand": "TORSO",
+        "bindingSpring": "fur_mane",
+        "enhancementSpring": "fur_mane",
+        "telegraphPolicy": "EXACT_DEFAULT",
+        "classification": "ENHANCED_PASS"
+      },
+      "phases": {
+        "anticipation": "F00-F03 compact preparatory windup before 3-stage combo.",
+        "loading": "Shoulder coil feeds curved Hammer sweep (releaseT=0.42).",
+        "acceleration": "Extended F04-F12 active envelope covers all 3 chained swipes cleanly.",
+        "contact": "TORSO-band swept sector tracks +72px forward momentum transfer.",
+        "followThrough": "3f visual-only hitstop punctuates hits; fur_mane spring trails swipes.",
+        "recovery": "F13-F15 crisp settle before next pattern selection."
+      },
+      "springNote": "Verified: live production boss_director + combat_engine pass 2.5D fairness for both Sev and SevF.",
+      "verdict": "PASS"
+    },
+    {
+      "id": "brinebeard_a01",
+      "attackClass": "Punch",
+      "label": "Brinebeard A01 (Anchor Punch)",
+      "bossId": "brinebeard",
+      "attackId": "A01",
+      "referenceGame": "Warcraft III + Dota 2",
+      "referenceBenchmark": "Direct melee strikes pair a short punchy Damage Point (~34%) with unmistakable shoulder silhouette and straight return line.",
+      "kizuna": {
+        "curveStyle": "bash_wave",
+        "releaseT": 0.34,
+        "cancelAt": 0.64,
+        "curveHitstopFrames": 3,
+        "windupRange": "F00-F05",
+        "activeRange": "F06-F10",
+        "recoveryRange": "F11-F15",
+        "hitstopVisualFrames": 3,
+        "rootDisplacementPx": 68,
+        "semanticTargetBand": "TORSO",
+        "bindingSpring": "chain_link",
+        "enhancementSpring": "chain_link",
+        "telegraphPolicy": "EXACT_DEFAULT",
+        "classification": "ENHANCED_PASS"
+      },
+      "phases": {
+        "anticipation": "F00-F05 anchor/shoulder pull-back locks linear punch corridor.",
+        "loading": "Shield bash_wave curve releaseT=0.34 matches rapid brawl cadence.",
+        "acceleration": "Fast straight-line burst across F06-F10 active window.",
+        "contact": "TORSO contact with exact reach capsule; root displacement +68px.",
+        "followThrough": "3f visual hitstop on hit; straight anchor return matches lunge axis.",
+        "recovery": "F11-F15 clean retraction (cancelAt=0.64)."
+      },
+      "springNote": "Aligned & verified: universal_animation_controller and boss_enhancement_layer both bind chain_link (tested by radial_wavefront_and_alignment.test.mjs).",
+      "verdict": "PASS"
+    },
+    {
+      "id": "frost_proj",
+      "attackClass": "Projectile",
+      "label": "Frost A02 & A07 (Orb Shatter & Crystal)",
+      "bossId": "frost",
+      "attackId": "A07",
+      "referenceGame": "StarCraft II + Dota 2",
+      "referenceBenchmark": "High-contrast projectile silhouettes traveling along warned flight corridors before delayed radial detonation; zero hidden hit edges.",
+      "kizuna": {
+        "curveStyle": "arcane_bloom",
+        "releaseT": 0.38,
+        "cancelAt": 0.64,
+        "curveHitstopFrames": 0,
+        "windupRange": "F00-F05",
+        "activeRange": "F06-F10",
+        "recoveryRange": "F11-F15",
+        "hitstopVisualFrames": 2,
+        "rootDisplacementPx": null,
+        "semanticTargetBand": "TORSO",
+        "bindingSpring": "robe_hem",
+        "enhancementSpring": "robe_hem",
+        "telegraphPolicy": "EXACT_DEFAULT",
+        "classification": "ENHANCED_PASS"
+      },
+      "phases": {
+        "anticipation": "F00-F05 crystal summon ring + 8 fragment spoke lanes warned upfront.",
+        "loading": "Staff arcane_bloom releaseT=0.38 keeps cast point readable.",
+        "acceleration": "A02 flight capsule connects muzzle to shatter ring; A07 spokes widened 15px -> 26px.",
+        "contact": "Both A02 (unw 0.99%) and A07 (CLEARED in this pass: 12.59% -> 0.00%, iou 0.709, prec 0.709, cov 1.000) hit cleanly at TORSO/GROUND.",
+        "followThrough": "Projectile flight clears recovery with zero lingering telegraph.",
+        "recovery": "F11-F15 caster settle; 0 timing errors across Frost A01-A07 (0warn)."
+      },
+      "springNote": "Verified: frost.A07 fixed non-destructively (boss_frost.kpack.json SHA-256 untouched); P1_HIGH reduced 9 -> 8.",
+      "verdict": "PASS"
+    },
+    {
+      "id": "lina_a06",
+      "attackClass": "Remote AoE",
+      "label": "Lina Reverse A06 (5-Way Sunlance)",
+      "bossId": "lina_reverse",
+      "attackId": "A06",
+      "referenceGame": "Dota 2 + Path of Exile 1/2",
+      "referenceBenchmark": "Spellcaster lanes telegraph exact safe pockets between beams before release, letting players step cleanly rather than guess.",
+      "kizuna": {
+        "curveStyle": "arcane_bloom",
+        "releaseT": 0.38,
+        "cancelAt": 0.64,
+        "curveHitstopFrames": 0,
+        "windupRange": "F00-F05",
+        "activeRange": "F06-F10",
+        "recoveryRange": "F11-F15",
+        "hitstopVisualFrames": 2,
+        "rootDisplacementPx": null,
+        "semanticTargetBand": "GROUND_AOE",
+        "bindingSpring": "wing_membrane",
+        "enhancementSpring": "wing_membrane",
+        "telegraphPolicy": "EXACT_SPREAD_LANES",
+        "classification": "METADATA_REPAIR"
+      },
+      "phases": {
+        "anticipation": "F00-F05 exact 5-lane sunlance capsules replace blunt oversized wedge.",
+        "loading": "Staff arcane_bloom curve releaseT=0.38 aligns wing spread cue.",
+        "acceleration": "5 parallel beam corridors ignite synchronously across full reach.",
+        "contact": "GROUND_AOE/TORSO band matches 0.00% unwarned damage (IoU 0.226 -> 0.803).",
+        "followThrough": "Zero lingering ground warning after projectile TTL ends.",
+        "recovery": "F11-F15 caster settle; Lina A01-A07 all 0warn."
+      },
+      "springNote": "Verified: wing_membrane spring active; boss_lina_reverse.kpack.json SHA-256 intact.",
+      "verdict": "PASS"
+    },
+    {
+      "id": "player_melee",
+      "attackClass": "Player Melee",
+      "label": "Sev / SevF Movement, Melee & Dash",
+      "bossId": "ronin",
+      "attackId": "A01",
+      "referenceGame": "Secret of Mana + Path of Exile 1/2 + Diablo II",
+      "referenceBenchmark": "Direct 8-way control, immediate dash i-frame response (PoE2-style roll cancel without breaking approved cooldown), automatic signature flow.",
+      "kizuna": {
+        "curveStyle": "crescent_arc (12 weapon-class curves)",
+        "releaseT": 0.32,
+        "cancelAt": 0.62,
+        "curveHitstopFrames": 2,
+        "windupRange": "F00-F05",
+        "activeRange": "F06-F09",
+        "recoveryRange": "F10-F15",
+        "hitstopVisualFrames": 2,
+        "rootDisplacementPx": 0,
+        "semanticTargetBand": "TORSO",
+        "bindingSpring": "cape_ribbon_plume",
+        "enhancementSpring": "cape_ribbon_plume",
+        "telegraphPolicy": "PLAYER_INPUT_DRIVEN",
+        "classification": "ENHANCED_PASS"
+      },
+      "phases": {
+        "anticipation": "Instant input response; WASD/Arrows 8-way facing with distinct Sev vs SevF silhouettes (IoU 0.684).",
+        "loading": "12 distinct weapon-class curves drive startup by equipped weapon type.",
+        "acceleration": "Live Space=Dash verified in Chromium (chip flips READY -> 0.7s cooldown with i-frames).",
+        "contact": "Live Wave 1 autoSignaturesCast=1 confirms automatic signature spells stay intact.",
+        "followThrough": "2f visual-only hitstop on clean melee impact (0f on whiff).",
+        "recovery": "Cancellable backswing post-cancelAt; Wave 1 & Wave 31 zero missing canonical assets."
+      },
+      "springNote": "Wave 1 Sev/SevF/Valkyrie/Werewolf reconstructed & wings locked; Wave 2 Swarm/Tempest/Void await Creator sign-off (CMP-10).",
+      "verdict": "PASS"
+    }
+  ],
+  "entityMatrix": [
+    {
+      "group": "Bosses",
+      "id": "frost",
+      "name": "frost",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "ronin",
+      "name": "ronin",
+      "attacks": 7,
+      "warnings": 2,
+      "status": "METADATA_FIX",
+      "note": "2/7 dynamic multi-beat or curved re-aim edges (protected .kpack SHA-256 intact)"
+    },
+    {
+      "group": "Bosses",
+      "id": "isoka",
+      "name": "isoka",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "moonhowl",
+      "name": "moonhowl",
+      "attacks": 7,
+      "warnings": 2,
+      "status": "METADATA_FIX",
+      "note": "2/7 dynamic multi-beat or curved re-aim edges (protected .kpack SHA-256 intact)"
+    },
+    {
+      "group": "Bosses",
+      "id": "lina_reverse",
+      "name": "lina_reverse",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "wobble",
+      "name": "wobble",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "forge_crimson_hornet",
+      "name": "forge_crimson_hornet",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "forge_broodmother_widow",
+      "name": "forge_broodmother_widow",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "forge_scarab_juggernaut",
+      "name": "forge_scarab_juggernaut",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "honeybear",
+      "name": "honeybear",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "vespa",
+      "name": "vespa",
+      "attacks": 7,
+      "warnings": 3,
+      "status": "METADATA_FIX",
+      "note": "3/7 dynamic multi-beat or curved re-aim edges (protected .kpack SHA-256 intact)"
+    },
+    {
+      "group": "Bosses",
+      "id": "gargantua",
+      "name": "gargantua",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "conductor",
+      "name": "conductor",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "dreadnot",
+      "name": "dreadnot",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "indie",
+      "name": "indie",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "librarian",
+      "name": "librarian",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "brinebeard",
+      "name": "brinebeard",
+      "attacks": 7,
+      "warnings": 1,
+      "status": "METADATA_FIX",
+      "note": "1/7 dynamic multi-beat or curved re-aim edges (protected .kpack SHA-256 intact)"
+    },
+    {
+      "group": "Bosses",
+      "id": "leviathan",
+      "name": "leviathan",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "thorndjinn",
+      "name": "thorndjinn",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "bananqueen",
+      "name": "bananqueen",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "sugarplum",
+      "name": "sugarplum",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "sora",
+      "name": "sora",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "starweaver",
+      "name": "starweaver",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "timeoracle",
+      "name": "timeoracle",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "pip",
+      "name": "pip",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "pop",
+      "name": "pop",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "porkking",
+      "name": "porkking",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "hollowwarden",
+      "name": "hollowwarden",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "gatekeeper",
+      "name": "gatekeeper",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "7/7 attacks P3_PASS with 0 timing errors and 0 missing assets"
+    },
+    {
+      "group": "Bosses",
+      "id": "storm",
+      "name": "storm",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "ART_REVIEW",
+      "note": "HELD EXCEL_SLOT_TBD (stormpeak_tbd maxPerRun: 0)"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_shambler",
+      "name": "shambler",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_sprinter",
+      "name": "sprinter",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_tank",
+      "name": "tank",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_mech",
+      "name": "mech",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_ghost",
+      "name": "ghost",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_pig",
+      "name": "pig",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_pig_elite",
+      "name": "pig elite",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Elite variant loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_mr_saturn",
+      "name": "mr saturn",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_gold_mob",
+      "name": "gold mob",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_scarab",
+      "name": "scarab",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_bee",
+      "name": "bee",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_wisp",
+      "name": "wisp",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_snake",
+      "name": "snake",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_nutcracker",
+      "name": "nutcracker",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "mob_mirror",
+      "name": "mirror",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Standard mob loaded from core_mobs.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "forge_crimson_hornet",
+      "name": "crimson hornet",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Forge insect boss/elite pack verified in core_insects.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "forge_broodmother_widow",
+      "name": "broodmother widow",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Forge insect boss/elite pack verified in core_insects.kpack.json"
+    },
+    {
+      "group": "Mobs & Elites",
+      "id": "forge_scarab_juggernaut",
+      "name": "scarab juggernaut",
+      "attacks": 7,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Forge insect boss/elite pack verified in core_insects.kpack.json"
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sev_base",
+      "name": "sev base",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Rebuilt unarmed male vanguard with broad pauldrons, V-taper cuirass, crimson half-cape, 8 directions, 3 base poses, calibrated sockets."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sevf_base",
+      "name": "sevf base",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Rebuilt distinct unarmed female silhouette with slender shoulders, cinched waist, flared pleated battle skirt, flowing twin hair/ribbon plumes (IoU 0.684 vs Sev)."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sev_sunfire",
+      "name": "sev sunfire",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Approved Fire Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sevf_sunfire",
+      "name": "sevf sunfire",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Approved Fire Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sev_ice",
+      "name": "sev ice",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Approved Ice Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sevf_ice",
+      "name": "sevf ice",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Approved Ice Valkyrie wings preserved 100% byte-intact; NECK/LEFT_HAND/RIGHT_HAND socket aliases verified."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sev_werewolf",
+      "name": "sev werewolf",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Rebuilt to locked hunched digitigrade beast plan: hunched lupine spine, heavy mane, long clawed forelimbs, bent digitigrade hind legs, lupine muzzle, swept tail."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sevf_werewolf",
+      "name": "sevf werewolf",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Rebuilt to locked hunched digitigrade huntress beast plan with silver-ash mane, crimson wraps, bent digitigrade hind legs, and elongated claws."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sev_swarm",
+      "name": "sev swarm",
+      "attacks": 1,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Queued for Wave 2 rollout after Creator approves Wave 1 Sev/SevF/Werewolf/Valkyrie calibration."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sevf_swarm",
+      "name": "sevf swarm",
+      "attacks": 1,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sev_tempest",
+      "name": "sev tempest",
+      "attacks": 1,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sevf_tempest",
+      "name": "sevf tempest",
+      "attacks": 1,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sev_void",
+      "name": "sev void",
+      "attacks": 1,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "group": "Player Forms",
+      "id": "hero_sevf_void",
+      "name": "sevf void",
+      "attacks": 1,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Queued for Wave 2 rollout after Creator approves Wave 1 calibration."
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "hollow_summoning_stone",
+      "name": "hollow summoning stone",
+      "attacks": 0,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Verified inside core_secrets.kpack.json"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "stone_storm",
+      "name": "stone storm",
+      "attacks": 0,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Pack anchor exists; boss spec HELD EXCEL_SLOT_TBD"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "portal_porkking",
+      "name": "portal porkking",
+      "attacks": 0,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Verified inside core_secrets.kpack.json"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "portal_gatekeeper",
+      "name": "portal gatekeeper",
+      "attacks": 0,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Verified inside core_secrets.kpack.json"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "portal_storm",
+      "name": "portal storm",
+      "attacks": 0,
+      "warnings": 1,
+      "status": "ART_REVIEW",
+      "note": "Pack anchor exists; boss spec HELD EXCEL_SLOT_TBD"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "portal_hollowwarden",
+      "name": "portal hollowwarden",
+      "attacks": 0,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Verified inside core_secrets.kpack.json"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "sister_jamina",
+      "name": "sister jamina",
+      "attacks": 0,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Verified inside core_secrets.kpack.json"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "vespa_suicide_bee",
+      "name": "Vespa 1-HP Suicide Bees",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Exact spawn rings projected non-destructively (vespa.A05 cleared 100% -> 0%)"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "vespa_turret_bee",
+      "name": "Vespa Side Turret Bees",
+      "attacks": 1,
+      "warnings": 1,
+      "status": "METADATA_FIX",
+      "note": "Dynamic live-player re-aim produces 81% static-snapshot divergence (vespa.A04)"
+    },
+    {
+      "group": "Summons & Secrets",
+      "id": "player_auto_signature_proj",
+      "name": "Player Auto-Signature Projectiles",
+      "attacks": 1,
+      "warnings": 0,
+      "status": "PASS",
+      "note": "Live Wave 1 autoSignaturesCast=1 with 0 generic circle fallbacks"
+    }
+  ],
+  "unresolvedDecisions": [
+    {
+      "id": "HOLD-STORM",
+      "label": "Storm Sovereign (EXCEL_SLOT_TBD)",
+      "state": "CREATOR_HOLD",
+      "detail": "stormpeak_tbd maxPerRun=0; awaiting Creator slot spec."
+    },
+    {
+      "id": "REVIEW-CMP10",
+      "label": "Wave 2 Hero Forms (Swarm, Tempest, Void)",
+      "state": "CREATOR_REVIEW",
+      "detail": "6 hero forms deferred pending Wave 1 sign-off."
+    },
+    {
+      "id": "REVIEW-CMP09",
+      "label": "King Wobble Cape Secondary Motion",
+      "state": "CREATOR_REVIEW",
+      "detail": "Spring math verified; visual approval pending."
+    },
+    {
+      "id": "REVIEW-CMP06-07",
+      "label": "Audio (30 Motifs) & Citadel Narrative",
+      "state": "CREATOR_REVIEW",
+      "detail": "Ready in Cold Review queue."
+    },
+    {
+      "id": "REVIEW-SPRING-LABEL",
+      "label": "Ronin / Brinebeard spring label nuance",
+      "state": "MINOR_CLEANUP",
+      "detail": "RESOLVED: universal_animation_controller now matches boss_enhancement_layer across all bosses (ronin=robe_hem, brinebeard=chain_link), verified by unit test."
+    },
+    {
+      "id": "EXT-RUNBOOKS",
+      "label": "External Hardware & Human Gates (Runbooks A-F)",
+      "state": "EXTERNAL_REQUIRED",
+      "detail": "iGPU 15m soak, 2-PC Wi-Fi LAN, 5-10 playtests, JDK Firestore Emulator, cross-browser/gamepad, CDN headers."
+    }
+  ]
+}

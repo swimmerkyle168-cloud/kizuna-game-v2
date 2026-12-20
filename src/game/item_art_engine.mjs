@@ -255,6 +255,13 @@ export const CRAFT_TRADITIONS = Object.freeze({
     surfaceTreatment: 'machined_chamfer',
     summary: 'Structurally secure prong/bezel tension collars with realistic stone proportions.',
   },
+  swiss_saxon_haute_horlogerie: {
+    id: 'swiss_saxon_haute_horlogerie',
+    label: 'Swiss & Saxon Haute Horlogerie',
+    stoneSetting: 'bezel',
+    surfaceTreatment: 'haute_horlogerie',
+    summary: 'Openworked tourbillon cages, Côtes de Genève guilloché, flame-blued steel hands, and ruby pivot jewels.',
+  },
 });
 
 export const STONE_SETTINGS = Object.freeze(['prong', 'bezel', 'kundan', 'channel', 'flush']);
@@ -733,20 +740,21 @@ export function resolveItemCraftIdentity(item, recipe = null) {
   const it = item || {};
   const rec = recipe || {};
   const cal8 = CALIBRATION_8_RECIPES[it.id];
-  const traditionKeys = Object.keys(CRAFT_TRADITIONS);
+  const fallbackTraditionKeys = Object.keys(CRAFT_TRADITIONS).filter((k) => k !== 'swiss_saxon_haute_horlogerie');
   const h = hashString(`${it.id || it.name}:${it.type || 'Sword'}:${it.element || 'physical'}`);
   let traditionId = rec.craftTradition || cal8?.craftTradition;
   if (!traditionId) {
     const n = String(it.name || '').toLowerCase();
     const bossId = getBossOriginForItem(it.id)?.bossId;
     if (n.includes('katana') || n.includes('ronin') || n.includes('seppuku') || bossId === 'ronin') traditionId = 'japanese_sword_fittings';
+    else if (n.includes('chrono') || n.includes('clock') || n.includes('watch') || n.includes('astrolabe') || n.includes('gear') || n.includes('pendulum') || bossId === 'timeoracle' || bossId === 'conductor') traditionId = 'swiss_saxon_haute_horlogerie';
     else if (n.includes('claw') || n.includes('fang') || n.includes('viper') || n.includes('bear') || n.includes('wolf')) traditionId = 'cartier_panthere_sculptural';
     else if (n.includes('chain') || n.includes('portcullis') || n.includes('iron') || n.includes('skull') || n.includes('thorn')) traditionId = 'westwood_nana_punk';
     else if (n.includes('crown') || n.includes('royal') || n.includes('gilded') || n.includes('sun') || n.includes('gold')) traditionId = 'akan_senegalese_goldwork';
     else if (n.includes('hourglass') || n.includes('compass') || n.includes('pendant') || n.includes('coin') || n.includes('bell')) traditionId = 'etruscan_goldsmithing';
     else if (n.includes('void') || n.includes('ember') || n.includes('phoenix') || n.includes('lotus') || n.includes('crimson')) traditionId = 'mughal_kundan_meenakari';
     else if (n.includes('crystal') || n.includes('prism') || n.includes('star') || n.includes('glacier') || n.includes('frost')) traditionId = 'tiffany_architectural';
-    else traditionId = traditionKeys[h % traditionKeys.length];
+    else traditionId = fallbackTraditionKeys[h % fallbackTraditionKeys.length];
   }
   const trad = CRAFT_TRADITIONS[traditionId] || CRAFT_TRADITIONS.gia_mechanical_settings;
   const idRec = resolveItemIdentityRecord(it);
@@ -2576,9 +2584,15 @@ function drawCraftsmanshipOverlay(ctx, S, recipe, pal) {
       ctx.fill();
     }
   } else if (surf === 'hamon_wave') {
-    // Japanese blade hamon temper wave & habaki gold collar
+    // Japanese blade hamon temper wave, habaki gold collar & Gotō nanako stippling
     ctx.fillStyle = pal.accHi;
     ctx.fillRect(-S * 0.055, S * 0.11, S * 0.11, S * 0.042);
+    for (let dx = -2; dx <= 2; dx++) {
+      ctx.beginPath();
+      ctx.arc(dx * S * 0.019, S * 0.131, Math.max(0.7, S * 0.009), 0, Math.PI * 2);
+      ctx.fillStyle = '#0f0e17';
+      ctx.fill();
+    }
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = Math.max(1, S * 0.014);
     ctx.beginPath();
@@ -2587,6 +2601,36 @@ function drawCraftsmanshipOverlay(ctx, S, recipe, pal) {
       ctx.quadraticCurveTo(S * 0.045, y - S * 0.03, S * 0.01, y);
     }
     ctx.stroke();
+  } else if (surf === 'haute_horlogerie') {
+    // Swiss/Saxon Haute Horlogerie: guilloché chapter ring, balance cock bridge, blued steel hands & ruby pivot
+    const cyDial = recipe.type === 'Charm' || recipe.type === 'Shield' ? 0 : -S * 0.12;
+    const dr = S * 0.125;
+    ctx.strokeStyle = pal.accHi;
+    ctx.lineWidth = Math.max(1, S * 0.014);
+    ctx.beginPath();
+    ctx.arc(0, cyDial, dr, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (Math.PI * 2 * i) / 12;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * dr * 0.78, cyDial + Math.sin(a) * dr * 0.78);
+      ctx.lineTo(Math.cos(a) * dr * 0.98, cyDial + Math.sin(a) * dr * 0.98);
+      ctx.stroke();
+    }
+    // Exposed tourbillon bridge & flame-blued Breguet hands
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.lineWidth = Math.max(1.1, S * 0.016);
+    ctx.beginPath();
+    ctx.moveTo(0, cyDial);
+    ctx.lineTo(dr * 0.62, cyDial - dr * 0.42);
+    ctx.moveTo(0, cyDial);
+    ctx.lineTo(-dr * 0.36, cyDial - dr * 0.56);
+    ctx.stroke();
+    // Synthetic ruby jewel bearing
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.arc(0, cyDial, Math.max(1.3, S * 0.02), 0, Math.PI * 2);
+    ctx.fill();
   } else if (surf === 'cast_relief') {
     // Akan stepped cast-gold ribs & embossed medallion
     ctx.strokeStyle = pal.hi;

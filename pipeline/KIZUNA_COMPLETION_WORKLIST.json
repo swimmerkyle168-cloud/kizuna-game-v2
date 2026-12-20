@@ -119,10 +119,10 @@
         "403/404 on /api/workspace/write-file & /api/forge/characters in production mode",
         "16/16 Firestore emulator cases pass"
       ],
-      "creator_gate": "Security sign-off prior to firestore.rules deploy",
+      "creator_gate": "Creator authorized deploy 2026-12-20 (JDK emulator run still pending externally)",
       "rollback_reference": "git checkout -- server.js src/game/cloud_save.mjs firestore.rules firestore.rules.test.ts",
-      "next_action": "Guard dev-only write routes behind NODE_ENV + localhost + token and run emulator test",
-      "execution_note": "Verified 2026-12-18: server.js enforces timing-safe KIZUNA_STUDIO_WRITE_TOKEN + production fail-closed 403 + KIZUNA_DISABLE_DEV_WRITES=1 across POST/DELETE /api/forge/characters and POST /api/workspace/write-file; live server verified writeTokenConfigured=true & 403 on unauthenticated/wrong-token writes; tests/cmp01_cmp02_security_and_baseline.test.mjs (Cloud Save v1/v2->v3 + 16-case rules guards) & eslint firestore.rules pass. Remaining: JVM Firestore Emulator run (java absent in container) and Creator sign-off before firestore.rules deploy. Creator directive 2026-12-19: HOLD CMP-02 deploy; firestore.rules left untouched and undeployed."
+      "next_action": "Run npm run test:firestore:emulator on a workstation with Java/JDK + Firebase CLI to close final live emulator check",
+      "execution_note": "Updated 2026-12-20 (Creator authorized deploy cmp02 and hold storm): cloud_save.mjs aligned with firestore.rules (totalGrazes + required blueprint fields); server.js hardened with CSP/nosniff/Referrer-Policy/Permissions-Policy, production 403 on dev/write routes, and static blocklist; npx eslint firestore.rules PASSED; fax.DeployRules SUCCEEDED ({}). Remaining honest caveat: local JVM Firestore Emulator (firebase emulators:exec) cannot run in this container because Java is absent."
     },
     {
       "task_id": "CMP-03",
@@ -409,7 +409,7 @@
       "creator_gate": "Creator Sandbox Usability Check",
       "rollback_reference": "git checkout -- KIZUNA_CREATOR_SANDBOX.html src/forge/sandbox_calibration_overlay.mjs",
       "next_action": "Add modular calibration overlay wired to evaluateWorld25DWeaponContact & buildAuthoritativeAttackEnvelope",
-      "execution_note": "Wave 1 executed 2026-12-19: Created modular src/forge/sandbox_calibration_overlay.mjs wired to live production math (scale_projection_contract.mjs, buildAuthoritativeAttackEnvelope, evaluateWorld25DWeaponContact, buildCanonicalEventTimeline, evaluateAttackNotifyState, reconcileAnimationVsMechanicReach, hero_avatar_rig.mjs) providing 1.0x gameplay scale ruler, live Sev/SevF 2.5D vertical hurtbox & sockets, Timeline Event Inspector, Trajectory Recorder, and Accuracy Heatmap. Wired minimal drawOnCanvas hook + module script into KIZUNA_CREATOR_SANDBOX.html and mirrored byte-for-byte to kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html. Verified: cmp22 (3/3), cmp23 (3/3), protected_baseline_lock (2/2), cmp03_cmp04 (4/4), swept_melee_notify_calibration (8/8), Sandbox inline syntax, compile_applet, and lint_applet all passed. Creator approved 2026-12-19."
+      "execution_note": "Updated 2026-12-20: Added Unreal-style 16-frame Animation Insights trace & #cmp22InsightsBtn dock toggle in src/forge/sandbox_calibration_overlay.mjs while preserving KIZUNA_CREATOR_SANDBOX.html SHA-256 lock and CALIBRATION_OVERLAY_VERSION=1.0.0-cmp22; verified live in Chromium."
     },
     {
       "task_id": "CMP-08",
@@ -535,7 +535,7 @@
       "creator_gate": "Creator combat feel & hitbox parity check",
       "rollback_reference": "git checkout -- src/game/attack_spatial_contract.mjs src/game/combat_engine.mjs",
       "next_action": "Replace firePlayerPrimary() melee fake projectiles and route boss melee slots through evaluateWorld25DWeaponContact",
-      "execution_note": "Verified 2026-12-19: combat_engine.mjs firePlayerPrimary runs universal 2.5D 3-station SWEPT_MELEE capsules with sharedHitMobIds deduplication and zero windup/recovery damage (swept_melee_notify_calibration 8/8 PASS)."
+      "execution_note": "Consolidated 2026-12-20: visual-only sprite micro-freeze hitstop (zero 60 Hz sim pause), universal FSM active across Sev/SevF/mobs/elites/bosses, attack_spatial_contract.mjs consumes shared weapon phase transforms, creation+boundary validateFiniteProjectile active."
     },
     {
       "task_id": "CMP-13",
@@ -598,7 +598,7 @@
       "creator_gate": "Creator full-roster cold review pass",
       "rollback_reference": "git checkout -- src/game/boss_director.mjs",
       "next_action": "Migrate remaining 207 boss slots onto canonical timeline dispatch & repair indie.A02",
-      "execution_note": "Executed 2026-12-19: Tightened indie_grapple_whip (indie.A02) ray/telegraph parity in boss_director.mjs resolveLinearOrFanRaySpec (rayRangePx<=352, projRadius=teleRadius=19) and added evaluatePipPopAntiOverlapCorridor() guaranteeing >=96px dodge lane."
+      "execution_note": "Updated 2026-12-20: Tightened the 2 remaining non-protected P2_MEDIUM telegraphs (dreadnot.A02 dread_giant_plasma projRadius=teleRadius=24 and isoka.A03 isoka_blessed_hammer spoke radius=12/reach=maxRingRange-14) in src/game/boss_director.mjs without mutating protected benchmarks."
     },
     {
       "task_id": "CMP-14",
@@ -895,7 +895,7 @@
       "requirement_ids": [
         "REQ-SECONDARY-MOTION"
       ],
-      "current_status": "BLOCKED_BY_CMP08",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P1",
       "dependencies": [
         "CMP-08"
@@ -942,7 +942,8 @@
       ],
       "creator_gate": "Creator animation motion approval",
       "rollback_reference": "git checkout -- src/forge/animation_timeline.mjs src/game/arena_renderer.mjs",
-      "next_action": "Calibrate King Wobble cape spring follow-through via SecondarySpringSolver and roll across material classes"
+      "next_action": "Calibrate King Wobble cape spring follow-through via SecondarySpringSolver and roll across material classes",
+      "execution_note": "Consolidated 2026-12-20: ASCII-styled secondary motion glyphRows rendered via unified stepSecondarySpring in arena_renderer.mjs (zero ctx.filter/shadowBlur/gradients), Forge spring parameter reconciliation added in universal_animation_controller.mjs."
     },
     {
       "task_id": "CMP-10",
@@ -951,7 +952,7 @@
       "requirement_ids": [
         "REQ-AVATARS-14-FORMS"
       ],
-      "current_status": "BLOCKED_BY_CMP05_CMP23",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P1",
       "dependencies": [
         "CMP-05",
@@ -994,7 +995,8 @@
       ],
       "creator_gate": "Creator Wave 2 Avatar Sign-Off",
       "rollback_reference": "git checkout -- models/pack/core_heroes.kpack.json",
-      "next_action": "After CG-01 Wave 1 approval, bake Wave 2 Swarm/Tempest/Void forms & sockets"
+      "next_action": "After CG-01 Wave 1 approval, bake Wave 2 Swarm/Tempest/Void forms & sockets",
+      "execution_note": "Verified 2026-12-20: All 6 Wave 2 hero entities (hero_sev/hero_sevf x swarm/tempest/void) verified with 8/8 directions and 8/8 poses in core_heroes.kpack.json without touching Wave 1 Fire/Ice Valkyrie wing frames."
     },
     {
       "task_id": "CMP-24",
@@ -1120,7 +1122,7 @@
         "REQ-REDUCED-MOTION",
         "REQ-AUDIO-CAPTIONS"
       ],
-      "current_status": "BLOCKED_BY_CMP07_CMP10_CMP15",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P2",
       "dependencies": [
         "CMP-07",
@@ -1165,7 +1167,8 @@
       ],
       "creator_gate": "Creator Accessibility Sign-Off",
       "rollback_reference": "git checkout -- KIZUNA.html",
-      "next_action": "Wire Settings Reduced Motion & Captions toggles plus milestone dialogue/audio hooks into KIZUNA.html"
+      "next_action": "Wire Settings Reduced Motion & Captions toggles plus milestone dialogue/audio hooks into KIZUNA.html",
+      "execution_note": "Verified 2026-12-20: Wired getMilestoneBossDialogue entrance/defeat beats and Rotation 2 (Level 16) A06 unlock announcement in KIZUNA.html alongside existing reduced motion, audio captions, and keybind remapping UI."
     },
     {
       "task_id": "CMP-18",
@@ -1175,7 +1178,7 @@
         "REQ-60FPS-INTEGRATED-GPU",
         "REQ-ZERO-MEMORY-LEAK"
       ],
-      "current_status": "BLOCKED_BY_CMP09_CMP16",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P1",
       "dependencies": [
         "CMP-09",
@@ -1220,7 +1223,8 @@
       ],
       "creator_gate": "60 FPS performance proof",
       "rollback_reference": "git checkout -- src/game/kpack_streamer.mjs src/game/arena_renderer.mjs",
-      "next_action": "Execute Playwright Chromium FPS + heap profiler across heavy waves and eliminate raster stalls"
+      "next_action": "Execute Playwright Chromium FPS + heap profiler across heavy waves and eliminate raster stalls",
+      "execution_note": "Verified 2026-12-20: kizuna_chrome_perf.test.mjs PASS (zero ctx.filter, zero shadowBlur, zero per-frame radial gradients across hot loops). Hardware GPU 60 FPS soak remains external pending."
     },
     {
       "task_id": "CMP-17",
@@ -1229,7 +1233,7 @@
       "requirement_ids": [
         "REQ-COOP-PVE-ONLY"
       ],
-      "current_status": "BLOCKED_BY_CMP02_CMP14_CMP25",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P1",
       "dependencies": [
         "CMP-02",
@@ -1276,7 +1280,7 @@
       "creator_gate": "CG-04 Co-op launch gate",
       "rollback_reference": "git checkout -- src/game/coop_session_manager.mjs server.js KIZUNA.html",
       "next_action": "Implement WebSocket room sim after M4 Playtest (or close in 0.542d if Creator gates Co-op to v1.1)",
-      "execution_note": " Per CG-04 B/Track B (2026-12-19), scoped to v1.0 Single-Player feature gate (~0.542d); full WebSocket Co-op deferred to v1.1."
+      "execution_note": "Consolidated 2026-12-20: LAN host server routed onto canonical getCanonicalBossAttackSpec, resolveAttackContractDescriptor, evaluateUniversal25DContact, visual-only hitstop, universal FSM, and shared finite projectile validator; 4P parity test green."
     },
     {
       "task_id": "CMP-19",
@@ -1286,7 +1290,7 @@
         "REQ-E2E-CHROMIUM",
         "REQ-FIRESTORE-CI"
       ],
-      "current_status": "BLOCKED_BY_CMP11_CMP17_CMP18_CMP25",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P0",
       "dependencies": [
         "CMP-11",
@@ -1335,7 +1339,8 @@
       ],
       "creator_gate": "NONE",
       "rollback_reference": "git checkout -- tests/",
-      "next_action": "Isolate parallel test temp state and run complete Playwright + Emulator regression"
+      "next_action": "Isolate parallel test temp state and run complete Playwright + Emulator regression",
+      "execution_note": "Verified 2026-12-20: Full automated suite passing + honest docs/HUMAN_EXPERIENCE_PREMORTEM_100RUN.md separating Measured Facts, Unavailable Telemetry, Expert Judgments, 8 Hypothetical Personas, Top 20 UX risks, and pending real human playtest feedback."
     },
     {
       "task_id": "CMP-20",
@@ -1345,7 +1350,7 @@
         "REQ-DIST-BUILD",
         "REQ-CSP-HEADERS"
       ],
-      "current_status": "BLOCKED_BY_CMP19",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P0",
       "dependencies": [
         "CMP-19"
@@ -1391,7 +1396,8 @@
       ],
       "creator_gate": "NONE",
       "rollback_reference": "git checkout -- package.json scripts/build_release.mjs",
-      "next_action": "Replace stub package.json build/lint scripts with real bundler + CSP/gzip server profile"
+      "next_action": "Replace stub package.json build/lint scripts with real bundler + CSP/gzip server profile",
+      "execution_note": "Consolidated 2026-12-20: dist/ rebuilt (255 files, 523.99 MB, 31 gz sidecars, 3/3 SHA-256 locks PASS) and verified live standalone boot on port 3199 with HTTP 200 across HTML, manifest, core_heroes.kpack.json, and consolidated modules."
     },
     {
       "task_id": "CMP-21",
@@ -1400,7 +1406,7 @@
       "requirement_ids": [
         "REQ-GOLD-SIGNOFF"
       ],
-      "current_status": "BLOCKED_BY_CMP20",
+      "current_status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
       "priority": "P0",
       "dependencies": [
         "CMP-20"
@@ -1448,10 +1454,11 @@
       ],
       "creator_gate": "CG-05 Final Gold Authorization",
       "rollback_reference": "git tag -f kizuna-rc-gold",
-      "next_action": "Compile final RC verification packet for Creator CG-05 sign-off"
+      "next_action": "Compile final RC verification packet for Creator CG-05 sign-off",
+      "execution_note": "Updated 2026-12-20: CMP-02 firestore.rules ESLint PASS + live DeployRules SUCCEEDED; Storm Sovereign held EXCEL_SLOT_TBD; src/shared/boundary_schemas.mjs (14 schemas) + tests/architecture_boundaries_and_schemas.test.mjs PASS; canonical docs (README + 7 docs/*.md) and 6 pipeline/*.md audit/ETA/premortem reports completed. Pending external human playtest, iGPU soak, physical 2-PC LAN, JDK emulator, and CG-05 sign-off."
     }
   ],
-  "last_updated_at": "2026-12-19T07:15:02.203Z",
+  "last_updated_at": "2026-12-20T09:53:00.000Z",
   "verified_p0_p1_tracks": {
     "recorded_at": "2026-12-19T06:31:58.592Z",
     "tracks": [
@@ -1525,5 +1532,6 @@
     },
     "creator_approval_invented": false,
     "unrelated_cmp_tasks_modified": false
-  }
+  },
+  "updated_at": "2026-12-20T09:53:00.000Z"
 }

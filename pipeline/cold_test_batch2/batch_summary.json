@@ -1,0 +1,72 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_SUMMARY_V1",
+  "batch": "cold_test_batch2",
+  "ok": true,
+  "bossCount": 6,
+  "slotsPassed": 42,
+  "slotsFailed": 0,
+  "excelSlotTbdFlags": [],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW",
+  "bosses": [
+    {
+      "bossId": "frost",
+      "displayName": "Frost Titan",
+      "protectedBenchmark": true,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch2/frost_cold_sheet.png"
+    },
+    {
+      "bossId": "ronin",
+      "displayName": "Ronin",
+      "protectedBenchmark": true,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch2/ronin_cold_sheet.png"
+    },
+    {
+      "bossId": "isoka",
+      "displayName": "Isoka",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch2/isoka_cold_sheet.png"
+    },
+    {
+      "bossId": "moonhowl",
+      "displayName": "Moonhowl",
+      "protectedBenchmark": true,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch2/moonhowl_cold_sheet.png"
+    },
+    {
+      "bossId": "lina_reverse",
+      "displayName": "Lina Reverse",
+      "protectedBenchmark": true,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch2/lina_reverse_cold_sheet.png"
+    },
+    {
+      "bossId": "wobble",
+      "displayName": "Wobble",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch2/wobble_cold_sheet.png"
+    }
+  ]
+}

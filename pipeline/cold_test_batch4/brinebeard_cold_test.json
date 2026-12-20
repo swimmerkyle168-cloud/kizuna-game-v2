@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch4",
+  "bossId": "brinebeard",
+  "displayName": "Captain Brinebeard",
+  "protectedBenchmark": true,
+  "packFile": "models/pack/boss_brinebeard.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch4/brinebeard_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "brinebeard",
+      "slotId": "A01",
+      "attackClass": "MELEE_LUNGE",
+      "name": "1.5x Iron-Fist Power Charge Rush",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "brinebeard",
+      "slotId": "A02",
+      "attackClass": "THROW_RETRIEVE",
+      "name": "Chained Anchor Hook & Reel",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 60
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "brinebeard",
+      "slotId": "A03",
+      "attackClass": "TARGETED_ZONE",
+      "name": "3 Arena Whirlpools",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 46,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "brinebeard",
+      "slotId": "A04",
+      "attackClass": "RADIAL_AOE",
+      "name": "3-Turn Whirlwind Anchor",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 72
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 44,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "brinebeard",
+      "slotId": "A05",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Pirate Ship Crosshair Barrage",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 24,
+        "fire": 40,
+        "dur": 70
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 50,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "brinebeard",
+      "slotId": "A06",
+      "attackClass": "SPREAD_FAN",
+      "name": "Crashing Tsunami Tidal Wave",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 24,
+        "fire": 38,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 48,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "brinebeard",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Abyssal Water Orb OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 48,
+        "fire": 78,
+        "dur": 114
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 90,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

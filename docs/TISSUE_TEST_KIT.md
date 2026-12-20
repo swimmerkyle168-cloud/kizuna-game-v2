@@ -12,7 +12,7 @@ Run an unbiased **cold-stranger Tissue Test** on KIZUNA with zero coaching, zero
 | # | Bar | Status | Verification Proof |
 |---|---|---|---|
 | 1 | Clean first run (no debug UI, fresh profile) | **READY** | Dev Tools launcher & Review tabs gated strictly behind `?dev=1`; fresh profile starts with 0 gear, 0/30 bosses, 0/233 items, 0/6 set forms. |
-| 2 | First 5 minutes teach the game without a manual | **READY** | Title → Save File → 3-beat Opening Cinematic (Jamina & descent, skippable) → Character Creation → Wave 1 bare-handed with in-arena action tutorial chip. |
+| 2 | First 5 minutes teach the game without a manual | **READY** | Title → Save File → 4-beat Opening Cinematic (Sahra & descent, skippable) → Character Creation → Wave 1 bare-handed with in-arena action tutorial chip. |
 | 3 | End-to-end Wave 1 → Shop → Wave 2 + Death path | **READY** | Elite-kill quota spawns Level 1 Guardian → Sanctuary Outpost shop → Level 2 descent; lethal HP/DoT triggers clean Defeat screen & restart. |
 | 4 | Telegraph truth | **READY** | Canonical single-source `CANONICAL_BOSS_ATTACK_SPECS` wired to both Sandbox and live combat; locked `0.85` inner hurtbox grace only. |
 | 5 | Performance stability | **READY (Software CPU)** | Pooled projectiles/particles, cached radial stamps, idle-frame rasterization; GPU soak remains hardware-gated outside headless container. |
@@ -47,7 +47,7 @@ Run an unbiased **cold-stranger Tissue Test** on KIZUNA with zero coaching, zero
 
 | Stage | Target Moment | What to Watch For | Pass Signal | Failure Signal (Log Timestamp) |
 |---|---|---|---|---|
-| **1. Discover** | Title → Opening → Char Create → Wave 1 | Notices Jamina setup, creates adventurer, enters Level 1 bare-handed. | Completes creation & begins moving/attacking within 90s. | Stuck on save slot or confused why equipment slots are empty. |
+| **1. Discover** | Title → Opening → Char Create → Wave 1 | Notices Sahra setup, creates adventurer, enters Level 1 bare-handed. | Completes creation & begins moving/attacking within 90s. | Stuck on save slot or confused why equipment slots are empty. |
 | **2. Hypothesize** | First mob pack & Elite counter | Notices `Elites: X/Y` counter and tests attacking/dashing. | Predicts killing elites summons the floor boss. | Wanders >15s asking where the boss is (`stuck_point` logged). |
 | **3. Test** | First boss telegraph & dash | Tests walking out of / dashing through red telegraph zones. | Uses Space/Right-Click dash or strafes out of windup. | Eats repeated hits believing telegraph edge != hitbox. |
 | **4. Observe** | First damage / death or boss loot drop | Sees HP bar, potion `[Q]`, and boss relic drop `[F]`/`[G]`. | Picks up loot or uses potion on their own. | Never notices `[Q]` potion or ground loot interaction. |
@@ -59,6 +59,6 @@ Run an unbiased **cold-stranger Tissue Test** on KIZUNA with zero coaching, zero
 
 ## 6. Cold-Stranger Simulation Findings & Fixes Applied Before Tissue Test
 1. **Dev UI Leak Fixed:** Previously `probeServerDevToolsCapability()` exposed `⚙ DEVELOPER TOOLS` on the Title Screen for every local visitor. Gated strictly behind `?dev=1` so cold testers see zero internal tools.
-2. **Opening → Character Creation Order Fixed:** Previously `skipOpening` ran after Wave 1 spawned. Wired Title → Save File → 3-Beat Opening Cinematic (Jamina & descent, with Next Beat & Skip) → Character Creation (Male/Female, Name, Hair/Hair Color/Face/Eyes/Lips/Nose/Body/Skin, live preview, Randomize, Back, Summary) → Wave 1 naked start.
+2. **Opening → Character Creation Order Fixed:** Previously `skipOpening` ran after Wave 1 spawned. Wired Title → Save File → 4-Beat Opening Cinematic (Sahra missing → Happi searches → falls into hole → Citadel arrival, with Next Beat & Skip) → Character Creation (Male/Female, Name, Hair/Hair Color/Face/Eyes/Lips/Nose/Body/Skin, live preview, Randomize, Back, Summary) → Wave 1 naked start.
 3. **Pure RNG & Zero Hidden Charity:** Removed Wave 1 guaranteed weapon drop, hidden Gamble `+4 wave / +40 MF / 45% catalog` boosts, lethal DoT 1-HP clamp, and stationary nearest-enemy auto-aim snap.
 4. **Set Avatar Forms Spoiling Fixed:** Removed any ability to select special forms at character creation and added masked (`???`) Set Avatar Forms Codex tracking that unlocks permanently only upon equipping a full 3-piece set.

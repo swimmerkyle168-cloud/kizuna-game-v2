@@ -6,10 +6,10 @@
   "policy": "Historical metallurgy and documented workshop craft are strictly separated from fictional cultivation, xuanhuan, light-novel, anime, donghua, and sci-fi extrapolations. No copyrighted illustrations, proprietary weapons, branded jewellery pieces, or sacred/restricted cultural designs may be reproduced.",
   "generatedAt": "2026-12-18T10:25:00.000Z",
   "summary": {
-    "historicalAndRegionalCraftTraditions": 28,
+    "historicalAndRegionalCraftTraditions": 29,
     "genreAndEntertainmentDesignTraditions": 8,
     "materialScienceProfiles": 22,
-    "documentedMasterCraftsmen": 11,
+    "documentedMasterCraftsmen": 12,
     "modernJewelleryHouses": 11,
     "itemFamilies": 8,
     "canonicalCatalogCount": 233,
@@ -20,13 +20,13 @@
     },
     "catalogByFamily": {
       "spectral_metalwork": 37,
-      "royal_jewellery": 45,
+      "royal_jewellery": 44,
+      "industrial_arcane_devices": 33,
       "crystalline_weapons": 16,
       "ancient_ceremonial_equipment": 24,
-      "mechanical_scifi_artifacts": 15,
       "forged_steel_relics": 50,
       "organic_bone_equipment": 16,
-      "industrial_arcane_devices": 30
+      "mechanical_scifi_artifacts": 13
     }
   },
   "craftTraditions": [
@@ -1493,6 +1493,63 @@
       "engineTraditionId": "gia_mechanical_settings",
       "engineMaterialId": "titanium_composite",
       "approvalStatus": "RESEARCH_VERIFIED"
+    },
+    {
+      "craftId": "swiss_saxon_haute_horlogerie",
+      "name": "Swiss & Saxon Haute Horlogerie, Tourbillon Escapements & Guilloché",
+      "region": "Central Europe / Geneva, Vallée de Joux & Glashütte",
+      "culture": "Swiss & Saxon Master Watchmaking Guilds (Geneva & Glashütte Lineages)",
+      "period": "18th–21st Century CE",
+      "historicalOrFictional": "HISTORICAL_CRAFT",
+      "materials": [
+        "brass",
+        "gold",
+        "steel",
+        "platinum",
+        "crystal",
+        "glass"
+      ],
+      "techniques": [
+        "tourbillon_carriage_machining",
+        "cotes_de_geneve_striping",
+        "flame_blued_steel_hands",
+        "synthetic_ruby_jewel_bearings",
+        "engine_turned_guilloche"
+      ],
+      "constructionPrinciples": [
+        "exposed_balance_cock_filigree",
+        "meshed_gear_train_load_paths",
+        "synthetic_ruby_pivot_bearings",
+        "multi_tiered_subdial_depth"
+      ],
+      "surfaceTreatment": [
+        "cotes_de_geneve_waves",
+        "guilloche_rosette",
+        "flame_blued_bevel"
+      ],
+      "visualGrammar": [
+        "openworked_tourbillon_cage",
+        "blued_breguet_hands",
+        "ruby_bearing_jewels",
+        "chapter_ring_indices"
+      ],
+      "compatibleItemTypes": [
+        "Charm",
+        "Wand",
+        "Staff",
+        "Crossbow",
+        "Shield"
+      ],
+      "historicalSources": [
+        "Musée International d’Horlogerie La Chaux-de-Fonds & Glashütte German Watch Museum archives"
+      ],
+      "culturalRestrictions": [
+        "Do not copy proprietary trademarked dial logos or watch models; extract mechanical escapement, guilloché, and jewel-bearing grammar only"
+      ],
+      "fictionalAdaptation": "Time Oracle chronometers, Conductor brass escapements, astrolabe charms, and gear-driven arcane relics.",
+      "engineTraditionId": "swiss_saxon_haute_horlogerie",
+      "engineMaterialId": "astral_brass",
+      "approvalStatus": "RESEARCH_VERIFIED"
     }
   ],
   "masterArtisansAndHouses": {
@@ -1584,6 +1641,14 @@
         "period": "16th–19th Century",
         "specialty": "Kundan 24k cold-fusion bezels & reverse meenakari enamel",
         "kizunaLesson": "Seat stones in continuous scalloped gold collars accented by saturated enamel petals."
+      },
+      {
+        "name": "Geneva & Glashütte Master Horologists",
+        "attributionType": "DOCUMENTED_WORKSHOP_TRADITION",
+        "region": "Switzerland / Saxony",
+        "period": "18th–20th Century",
+        "specialty": "Tourbillon escapements, flame-blued steel hands, ruby jewel bearings, and guilloché dials",
+        "kizunaLesson": "Expose functioning brass gear trains, ruby pivot jewels, and balanced chapter rings on clockwork relics."
       }
     ],
     "modernJewelleryHouses": [
@@ -1923,7 +1988,7 @@
         "layered_strap_and_buckle_details",
         "prism_sight_housing"
       ],
-      "kizunaApplication": "Shapes KIZUNA Mythic relics, Crossbows, Wands, and Sev/SevF equipment silhouette progression so items visibly reflect rarity, Trait Stats, and Special Spells.",
+      "kizunaApplication": "Shapes KIZUNA Mythic relics, Crossbows, Wands, and Happi/SevF equipment silhouette progression so items visibly reflect rarity, Trait Stats, and Special Spells.",
       "sourceReferences": [
         "General Japanese light-novel visual development and official artbook craft principles (non-derivative)"
       ],
@@ -1961,7 +2026,7 @@
         "layered_cape_and_sash_motion",
         "grounded_footwork_weight"
       ],
-      "kizunaApplication": "Guides KIZUNA Hero Avatar upgrades (Sev, SevF, Valkyrie preserving fire/ice wings, Werewolf) and boss attack anticipation/contact/recovery continuity within the universal combat-spatial contract.",
+      "kizunaApplication": "Guides KIZUNA Hero Avatar upgrades (Happi, SevF, Valkyrie preserving fire/ice wings, Werewolf) and boss attack anticipation/contact/recovery continuity within the universal combat-spatial contract.",
       "sourceReferences": [
         "Standard Japanese anime sakuga & Chinese action donghua production principles"
       ],
@@ -2855,11 +2920,12 @@
         "glass"
       ],
       "traditions": [
+        "swiss_saxon_haute_horlogerie",
         "westwood_nana_punk",
         "jln_fantasy_magitech_equipment",
         "renaissance_cellini_mannerist"
       ],
-      "visualCue": "Riveted frames, geared clockwork collars, hanging chains, and caged lens cores."
+      "visualCue": "Riveted frames, tourbillon escapements, geared clockwork collars, hanging chains, and caged lens cores."
     },
     "organic_bone_equipment": {
       "id": "organic_bone_equipment",
@@ -2934,7 +3000,7 @@
       },
       "normal_sevf": {
         "costumeConstruction": "Tailored agile bladedancer jacket, split trailing sash panels, asymmetric shoulder guard, and streamlined greaves.",
-        "silhouetteFocus": "Distinct narrower waist-to-cape flared silhouette (< 0.80 IoU vs Sev).",
+        "silhouetteFocus": "Distinct narrower waist-to-cape flared silhouette (< 0.80 IoU vs Happi).",
         "weaponOwnership": "Crisp wuxia/fencing wrist-alignment through WEAPON_SOCKET_R."
       },
       "valkyrie_fire_and_ice": {
@@ -2943,7 +3009,7 @@
       },
       "werewolf_forms": {
         "costumeConstruction": "Hunched digitigrade beast silhouette with torn mantle remnants and fur secondary motion.",
-        "silhouetteFocus": "Low predator profile (< 0.65 IoU vs humanoid Sev)."
+        "silhouetteFocus": "Low predator profile (< 0.65 IoU vs humanoid Happi)."
       }
     },
     "combatAnimationPrinciples": {

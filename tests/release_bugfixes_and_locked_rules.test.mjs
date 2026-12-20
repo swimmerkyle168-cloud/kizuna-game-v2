@@ -55,11 +55,11 @@ test('Item compare bugfix: Life Leech% delta reads stats.leechPct properly', () 
   assert.equal(leechDelta.diff, 13);
 });
 
-test('Story, Sister Jamina sprite, Ash Threshold typo, arena scale >15 & achievements', () => {
+test('Story, Sister Sahra (internal sister_jamina) sprite, Ash Threshold typo, arena scale >15 & achievements', () => {
   assert.equal(LOCKED_SACRED_VICTORY_LINE, 'You wanted to bring her home... at least you found her.');
   assert.equal(DACERD_STORY[0].title, 'Outer Ash Threshold');
   const secrets = JSON.parse(fs.readFileSync('models/pack/core_secrets.kpack.json', 'utf8'));
-  assert.ok(secrets.entities?.sister_jamina, 'Sister Jamina must have her own dedicated sprite');
+  assert.ok(secrets.entities?.sister_jamina, 'Sister Sahra (internal key sister_jamina) must have her own dedicated sprite');
   assert.equal(getArenaScaleForWave(15), 1.0);
   assert.equal(getArenaScaleForWave(16), 1.2);
   assert.deepEqual(getArenaDimensionsForWave(16), { scale: 1.2, width: 1536, height: 912 });

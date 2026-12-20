@@ -64,7 +64,7 @@ test('1. Permanent Boss Progression Invariants match creator authority', () => {
     thirdAppearanceAllowed: false,
     PipAndPopFixedAtLevel31: true,
     secretBossesExcludedFromRegularPool: true,
-    A06LockedBeforeLevel16: true,
+    A06LockedBeforeLevel16: false,
     A07LockedBeforeNGPlus: true,
   });
 
@@ -74,19 +74,19 @@ test('1. Permanent Boss Progression Invariants match creator authority', () => {
   }
 });
 
-test('2. Attack escalation gates (Rot 1 A01-A05, Rot 2 A01-A06, NG+ A01-A07) hold across 120 live AI rolls', () => {
-  // Levels 1..15 in NG: A01-A05 strictly, zero A06/A07 even if repeated or phase2
-  for (const lvl of [1, 5, 15]) {
+test('2. Attack escalation gates (Rot 1 A01-A06, Rot 2 A01-A06, NG+ A01-A07) hold across 120 live AI rolls', () => {
+  // Levels 1..15 in NG: A01-A06 unlocked (A07 strictly locked)
+  for (const lvl of [1, 2, 5, 15]) {
     const avail = getAvailableBossAttacks('frost', lvl, 0);
-    assert.deepEqual(avail.unlockedIds, ['A01', 'A02', 'A03', 'A04', 'A05']);
-    assert.ok(avail.lockedIds.includes('A06') && avail.lockedIds.includes('A07'));
+    assert.deepEqual(avail.unlockedIds, ['A01', 'A02', 'A03', 'A04', 'A05', 'A06']);
+    assert.deepEqual(avail.lockedIds, ['A07']);
 
     const counts = countAttackRolls('frost', lvl, 0, 120);
-    assert.equal(counts.A06, 0, `A06 must not fire at Main Level ${lvl}`);
+    assert.ok(counts.A06 > 0, `A06 must be eligible and fire in 120 rolls at Main Level ${lvl}`);
     assert.equal(counts.A07, 0, `A07 must not fire at Main Level ${lvl}`);
   }
 
-  // Levels 16..30 in NG: A01-A06 (A06 unlocked at L16; A07 still strictly locked)
+  // Levels 16..30 in NG: A01-A06 (A07 still strictly locked)
   for (const lvl of [16, 20, 30]) {
     const avail = getAvailableBossAttacks('frost', lvl, 0);
     assert.deepEqual(avail.unlockedIds, ['A01', 'A02', 'A03', 'A04', 'A05', 'A06']);
@@ -137,7 +137,7 @@ test('3. Secret levels follow current mainLevel threshold (never totalLevelsComp
     isSecretEncounter: true,
     activeSecretId: 'gatekeeper',
   });
-  assert.ok(!gkAvail.unlockedIds.includes('A06'), 'Secret level at mainLevel 15 must keep A06 locked');
+  assert.ok(gkAvail.unlockedIds.includes('A06'), 'Non-TBD secret Gatekeeper unlocks A06 in NG');
   assert.ok(!gkAvail.unlockedIds.includes('A07'), 'Secret level in initial NG must keep A07 locked even when totalLevelsCompleted=33');
 
   // Verify Pork King & Storm at mainLevel 18 (A06 allowed when non-TBD; A07 strictly locked in NG)
@@ -260,12 +260,12 @@ test('5. Deck-aware LRU prewarming skips locked A06/A07 sprites in Rotation 1 an
       },
     });
 
-    // Rotation 1: only A01..A05 allowed
+    // Rotation 1 & 2: A01..A06 allowed, A07 skipped
     const s1 = new KpackStreamer('/models/pack', 128, 3);
-    s1.prewarmBossPack('boss_frost', makeBossPackData(), { allowedAttackIds: ['A01', 'A02', 'A03', 'A04', 'A05'] });
+    s1.prewarmBossPack('boss_frost', makeBossPackData(), { allowedAttackIds: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06'] });
     const q1 = Array.from(s1.rasterQueue.keys());
     assert.ok(q1.some((k) => k.includes(':A01:')), 'A01 should prewarm in Rot 1');
-    assert.ok(!q1.some((k) => k.includes('A06')), 'A06 must NOT prewarm in Rot 1');
+    assert.ok(q1.some((k) => k.includes(':A06:')), 'A06 should prewarm in Rot 1');
     assert.ok(!q1.some((k) => k.includes('A07')), 'A07 must NOT prewarm in Rot 1');
 
     // Rotation 2: A01..A06 allowed
@@ -333,7 +333,7 @@ test('6. Authoritative Co-op PvE server API & client sync enforce server-owned e
 
     const peerSnap = await peerClient.joinSession(hostClient.sessionId, { playerName: 'SevF' });
     assert.deepEqual(peerSnap.scheduleSummary, hostSnap.scheduleSummary, 'Connected allies share identical 31-level schedule');
-    assert.deepEqual(peerSnap.currentEncounter.availableAttacks, ['A01', 'A02', 'A03', 'A04', 'A05']);
+    assert.deepEqual(peerSnap.currentEncounter.availableAttacks, ['A01', 'A02', 'A03', 'A04', 'A05', 'A06']);
 
     // Client tampering attempt to unlock A07 in NG must fail 403
     await assert.rejects(

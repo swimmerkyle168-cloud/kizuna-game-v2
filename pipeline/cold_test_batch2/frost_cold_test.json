@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch2",
+  "bossId": "frost",
+  "displayName": "Frost Titan",
+  "protectedBenchmark": true,
+  "packFile": "models/pack/boss_frost.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch2/frost_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "frost",
+      "slotId": "A01",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Frost Bolt",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "frost",
+      "slotId": "A02",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Frost Orb Shatter",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 24,
+        "fire": 38,
+        "dur": 74
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "frost",
+      "slotId": "A03",
+      "attackClass": "RADIAL_AOE",
+      "name": "Solid Frost Ring",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 24,
+        "fire": 40,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 53,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "frost",
+      "slotId": "A04",
+      "attackClass": "TARGETED_ZONE",
+      "name": "3-Gap Ice Barrier",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 26,
+        "fire": 42,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 150,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "frost",
+      "slotId": "A05",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Blizzard Hail (10s)",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 28,
+        "fire": 44,
+        "dur": 72
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 52,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "frost",
+      "slotId": "A06",
+      "attackClass": "TARGETED_ZONE",
+      "name": "5-Spike Ice Line (10s)",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 26,
+        "fire": 42,
+        "dur": 70
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 250,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "frost",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Central Crystal Iceberg OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 42,
+        "fire": 74,
+        "dur": 112
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 89,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

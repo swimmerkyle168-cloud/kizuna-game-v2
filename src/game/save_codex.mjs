@@ -3,6 +3,12 @@
  */
 
 import { encodeRleString, decodeRleString } from '../engine/lean_primitives.mjs';
+import {
+  getHeroDisplayName,
+  migrateDefaultHeroName,
+  normalizeSisterName,
+  DEFAULT_SISTER_NAME,
+} from './canonical_names.mjs';
 
 export const SAVE_STORAGE_KEY = 'KIZUNA_PLAYABLE_SAVE_V2';
 export const SAVE_SLOTS_KEY = 'KIZUNA_SAVE_SLOTS_V3';
@@ -20,7 +26,7 @@ export const VALID_ELEMENTS = Object.freeze(['physical', 'fire', 'ice', 'lightni
 
 export const PLAYER_CUSTOMIZATION_OPTIONS = Object.freeze({
   heroBase: Object.freeze([
-    { id: 'sev', label: 'Male · Sev (Citadel Vanguard)', gender: 'male' },
+    { id: 'sev', label: 'Male · Happi (Citadel Vanguard)', gender: 'male' },
     { id: 'sevf', label: 'Female · SevF (Sanctum Blade)', gender: 'female' },
   ]),
   hair: Object.freeze([
@@ -87,7 +93,7 @@ export const PLAYER_CUSTOMIZATION_OPTIONS = Object.freeze({
     { id: 'none', label: 'Bare Brow' },
     { id: 'gold_circlet', label: 'Antique Circlet' },
     { id: 'citadel_hood', label: 'Obsidian Hood' },
-    { id: 'ribbon_band', label: 'Jamina Ribbon' },
+    { id: 'ribbon_band', label: 'Sahra Ribbon' },
   ]),
   torso: Object.freeze([
     { id: 'citadel_tunic', label: 'Citadel Tunic' },
@@ -172,7 +178,7 @@ export const PLAYER_CUSTOMIZATION_BY_SEX = Object.freeze({
     facialHairOrAccessory: Object.freeze([
       { id: 'none', label: 'Bare Visage' },
       { id: 'gold_earcuffs', label: 'Gilded Ear Cuffs' },
-      { id: 'jamina_ribbon', label: 'Crimson Hair Ribbon' },
+      { id: 'jamina_ribbon', label: 'Sahra Crimson Ribbon' },
       { id: 'brow_bindi', label: 'Sanctum Jewel' },
       { id: 'tear_tattoo', label: 'Ashen Mark' },
     ]),
@@ -273,7 +279,7 @@ export const CHARACTER_PRESETS_BY_SEX = Object.freeze({
   ]),
   sevf: Object.freeze([
     { id: 'sevf_sanctum', name: 'Sanctum Valkyrie', desc: 'Silver high ponytail & gilded ear cuffs.', appearance: { ...DEFAULT_FEMALE_APPEARANCE } },
-    { id: 'sevf_jamina', name: 'Crimson Ribboner', desc: 'Flowing mantle bound with the Jamina ribbon.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'long_mantle', hair: 'long_mantle', hairColor: 'crimson_ember', facialHairOrAccessory: 'jamina_ribbon', eyes: 'wide', lips: 'full', paletteId: 'crimson_oath', skinTone: 'warm_ivory' } },
+    { id: 'sevf_jamina', name: 'Crimson Ribboner', desc: 'Flowing mantle bound with the Sahra ribbon.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'long_mantle', hair: 'long_mantle', hairColor: 'crimson_ember', facialHairOrAccessory: 'jamina_ribbon', eyes: 'wide', lips: 'full', paletteId: 'crimson_oath', skinTone: 'warm_ivory' } },
     { id: 'sevf_lunar_duelist', name: 'Eclipse Hime', desc: 'Sovereign hime cut with astral violet trim.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'hime_cut', hair: 'hime_cut', hairColor: 'midnight_indigo', facialHairOrAccessory: 'brow_bindi', eyes: 'sharp', faceShape: 'angular', paletteId: 'astral_violet', skinTone: 'ashen_citadel' } },
     { id: 'sevf_twin_blade', name: 'Briar Dancer', desc: 'Twin braids & nimble emerald watch garb.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'twin_braids', hair: 'twin_braids', hairColor: 'amber_gold', facialHairOrAccessory: 'gold_earcuffs', bodyType: 'athletic', lips: 'smirk', paletteId: 'emerald_watch', skinTone: 'olive_tan' } },
     { id: 'sevf_iron_bob', name: 'Steel Bob Sentinel', desc: 'Sharp Sanctum bob with duelist eye scar.', appearance: { ...DEFAULT_FEMALE_APPEARANCE, hairStyle: 'sanctum_bob', hair: 'sanctum_bob', hairColor: 'obsidian', facialHairOrAccessory: 'tear_tattoo', eyes: 'scarred', faceShape: 'chiseled', paletteId: 'obsidian_gold', skinTone: 'bronze' } },
@@ -315,8 +321,9 @@ export const DEFAULT_KEYBINDS = Object.freeze({
 export function sanitizeCharacterProfile(rawProfile, fallbackHeroBase = 'sev') {
   const src = rawProfile && typeof rawProfile === 'object' ? rawProfile : {};
   const heroBase = src.heroBase === 'sevf' ? 'sevf' : (fallbackHeroBase === 'sevf' ? 'sevf' : 'sev');
-  const defaultName = heroBase === 'sevf' ? 'SevF' : 'Sev';
+  const defaultName = getHeroDisplayName(heroBase);
   const rawName = typeof src.name === 'string' ? src.name.trim().replace(/\s+/g, ' ').slice(0, 20) : '';
+  const resolvedName = migrateDefaultHeroName(rawName, heroBase);
   const appIn = src.appearance && typeof src.appearance === 'object' ? src.appearance : {};
   const sexOpts = getCustomizationOptionsForSex(heroBase);
   const defApp = heroBase === 'sevf' ? DEFAULT_FEMALE_APPEARANCE : DEFAULT_PLAYER_APPEARANCE;
@@ -331,9 +338,11 @@ export function sanitizeCharacterProfile(rawProfile, fallbackHeroBase = 'sev') {
   };
 
   const resolvedHair = pickSex('hairStyle', appIn.hairStyle || appIn.hair, defApp.hairStyle);
+  const sisterName = normalizeSisterName(src.sisterName);
   return {
     heroBase,
-    name: rawName || defaultName,
+    name: resolvedName || defaultName,
+    sisterName,
     created: Boolean(src.created),
     appearance: {
       hair: resolvedHair,
@@ -360,12 +369,13 @@ export function randomizeCharacterProfile(currentProfile = null, rng = Math.rand
   const heroBase = currentProfile?.heroBase === 'sevf' ? 'sevf' : (currentProfile?.heroBase === 'sev' ? 'sev' : pickRand(PLAYER_CUSTOMIZATION_OPTIONS.heroBase));
   const opts = getCustomizationOptionsForSex(heroBase);
   const keepName = typeof currentProfile?.name === 'string' && currentProfile.name.trim().length > 0
-    ? currentProfile.name
-    : (heroBase === 'sevf' ? 'SevF' : 'Sev');
+    ? migrateDefaultHeroName(currentProfile.name, heroBase)
+    : getHeroDisplayName(heroBase);
   const chosenHair = pickRand(opts.hairStyle);
   return sanitizeCharacterProfile({
     heroBase,
     name: keepName,
+    sisterName: normalizeSisterName(currentProfile?.sisterName),
     created: Boolean(currentProfile?.created),
     appearance: {
       hair: chosenHair,
@@ -406,7 +416,8 @@ export function createDefaultSaveData() {
     version: SAVE_SCHEMA_VERSION,
     saveRevision: 1,
     updatedAtMs: 0,
-    character: sanitizeCharacterProfile({ heroBase: 'sev', name: 'Sev', created: false }, 'sev'),
+    sisterName: DEFAULT_SISTER_NAME,
+    character: sanitizeCharacterProfile({ heroBase: 'sev', name: 'Happi', sisterName: DEFAULT_SISTER_NAME, created: false }, 'sev'),
     settings: {
       masterVol: 0.75,
       bgmVol: 0.35,
@@ -748,7 +759,9 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
   base.saveRevision = clampInt(raw.saveRevision, 1, MAX_SAVE_REVISION, 1);
   base.updatedAtMs = clampInt(raw.updatedAtMs, 0, Number.MAX_SAFE_INTEGER, 0);
   const inferredHero = raw.character?.heroBase || raw.activeRun?.heroBase || 'sev';
-  base.character = sanitizeCharacterProfile(raw.character, inferredHero);
+  const resolvedSister = normalizeSisterName(raw.sisterName ?? raw.character?.sisterName ?? raw.activeRun?.sisterName);
+  base.sisterName = resolvedSister;
+  base.character = sanitizeCharacterProfile({ ...(raw.character || {}), sisterName: resolvedSister }, inferredHero);
   base.settings = sanitizeSettings(raw.settings, base.settings);
   base.stats = sanitizeStats(raw.stats);
   base.secrets = sanitizeSecrets(raw.secrets);
@@ -840,7 +853,7 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
     }
     const runHeroBase = ar.heroBase === 'sevf' ? 'sevf' : 'sev';
     const runChar = sanitizeCharacterProfile(
-      { heroBase: runHeroBase, name: ar.characterName || base.character.name, appearance: ar.appearance || base.character.appearance, created: true },
+      { heroBase: runHeroBase, name: ar.characterName || base.character.name, sisterName: ar.sisterName || base.sisterName, appearance: ar.appearance || base.character.appearance, created: true },
       runHeroBase
     );
     base.activeRun = {
@@ -854,6 +867,7 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
       ...(typeof ar.generatorVersion === 'string' && ar.generatorVersion ? { generatorVersion: ar.generatorVersion.slice(0, 32) } : {}),
       heroBase: runHeroBase,
       characterName: runChar.name,
+      sisterName: runChar.sisterName,
       appearance: runChar.appearance,
       gold: clampInt(ar.gold, 0, 99_999_999, 180),
       equipped: eqMig.equipped,
@@ -1019,6 +1033,7 @@ export function buildSaveSlotSummary(slotId, rawData) {
       slotId,
       occupied: false,
       characterName: 'Empty Slot',
+      sisterName: DEFAULT_SISTER_NAME,
       heroBase: 'sev',
       appearance: { ...DEFAULT_PLAYER_APPEARANCE },
       highestWave: 1,
@@ -1036,7 +1051,8 @@ export function buildSaveSlotSummary(slotId, rawData) {
   return {
     slotId,
     occupied: true,
-    characterName: clean.character?.name || (clean.character?.heroBase === 'sevf' ? 'SevF' : 'Sev'),
+    characterName: clean.character?.name || getHeroDisplayName(clean.character?.heroBase),
+    sisterName: normalizeSisterName(clean.sisterName || clean.character?.sisterName),
     heroBase: clean.character?.heroBase || 'sev',
     appearance: { ...(clean.character?.appearance || DEFAULT_PLAYER_APPEARANCE) },
     highestWave: clean.stats.highestWave,
@@ -1118,6 +1134,7 @@ export function createNewSaveSlot(
   }
   const fresh = createDefaultSaveData();
   fresh.character = sanitizeCharacterProfile({ ...characterProfile, created: true }, characterProfile?.heroBase || 'sev');
+  fresh.sisterName = fresh.character.sisterName;
   fresh.updatedAtMs = Date.now();
   store.slots[slotId] = fresh;
   store.activeSlotId = slotId;
@@ -1712,7 +1729,7 @@ export const ACHIEVEMENTS_CATALOG = Object.freeze([
   { id: 'citadel_cleared', title: 'Twin Eclipse Broken', desc: 'Clear Level 31 (Pip & Pop).' },
   { id: 'ng_plus_1', title: 'Second Descent', desc: 'Clear New Game Plus 1.' },
   { id: 'five_signs', title: 'Keeper of Five Signs', desc: 'Collect all 5 hidden Signs.' },
-  { id: 'jamina_found', title: 'At Least You Found Her', desc: 'Gather all 5 Feathers and unlock Sister Jamina.' },
+  { id: 'jamina_found', title: 'At Least You Found Her', desc: 'Gather all 5 Feathers and unlock Sister Sahra.' },
   { id: 'hollow_oath', title: 'Bell of Ash', desc: 'Defeat the optional Hollow Warden via 3 Summoning Stones.' },
   { id: 'pork_vault', title: 'Gilded Pantry', desc: 'Clear the secret Pork King encounter.' },
   { id: 'codex_50', title: 'Relic Archivist', desc: 'Discover 50 named items in the Codex.' },

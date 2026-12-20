@@ -405,6 +405,7 @@
       <button class="nav-tab" data-tab="items" type="button">Blind 8-Item Sheet</button>
       <button class="nav-tab" data-tab="avatars" type="button">Hero Avatar Calibration</button>
       <button class="nav-tab" data-tab="combat" type="button">Combat Spatial Calibration</button>
+      <button class="nav-tab" data-tab="quality_lock" type="button">6-Phase Quality Lock</button>
     </nav>
     <div class="top-links">
       <a class="top-link" href="/forge">Item Forge</a>
@@ -693,6 +694,55 @@
         </div>
       </div>
 
+      <!-- UNIFIED CREATOR COLD REVIEW QUEUE (RC CONSOLIDATED) -->
+      <div id="unified-review-queue" style="background:var(--bg-surface);border:1px solid var(--gold);border-radius:4px;padding:18px;margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--gold-bright);letter-spacing:0.06em;">
+              UNIFIED CREATOR REVIEW QUEUE · RC CANDIDATE · NON-DESTRUCTIVE ENHANCEMENT v1.0.0
+            </div>
+            <h3 style="margin:4px 0 0 0;font-family:var(--font-display);font-size:16px;color:var(--text-primary);">All Pending Sign-Offs, Holds &amp; Protected Asset Locks in One Queue</h3>
+          </div>
+          <div class="toolbar">
+            <a class="top-link" href="/kizuna">Boss Sandbox</a>
+            <a class="top-link" href="/forge">Creator Forge</a>
+            <a class="top-link" href="/play?dev=1">Live Game (?dev=1)</a>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:12px;">
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--gold-bright);">HELD · EXCEL_SLOT_TBD</div>
+            <div style="font-weight:700;margin-top:2px;">Storm Sovereign (Secret)</div>
+            <div style="color:var(--text-secondary);margin-top:2px;">Strictly held in <code>stormpeak_tbd</code> (<code>maxPerRun: 0</code>) awaiting Creator slot spec.</div>
+          </div>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:#4ade80;">PASS · 6/6 SHA-256 INTACT</div>
+            <div style="font-weight:700;margin-top:2px;">Non-Destructive Enhancement</div>
+            <div style="color:var(--text-secondary);margin-top:2px;">P1/RC_B <b>19 → 8</b> · P2 <b>2 → 0</b> · P3_PASS <b>189 → 202</b> · Reach <b>10 → 2</b> · 0 bytes art altered.</div>
+          </div>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--gold);">GATE · 0 STAGED</div>
+            <div style="font-weight:700;margin-top:2px;">ART_REVISION_REQUIRED</div>
+            <div style="color:var(--text-secondary);margin-top:2px;">Approved artwork stays locked; any frame change requires separate candidate approval.</div>
+          </div>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:#38bdf8;">READY · COMMIT 1f09c72</div>
+            <div style="font-weight:700;margin-top:2px;">5-Biome + 3-Secret Terrain</div>
+            <div style="color:var(--text-secondary);margin-top:2px;">Cached static ASCII arenas; 31/31 standard waves pass dodge clearance (≥180px margin).</div>
+          </div>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--gold-bright);">REVIEW · CMP-09 / CMP-10 / CMP-11</div>
+            <div style="font-weight:700;margin-top:2px;">Art &amp; Motion Batches</div>
+            <div style="color:var(--text-secondary);margin-top:2px;">Wobble cape springs (CMP-09), Wave 2 avatars (CMP-10), 233 Aura-OFF items (CMP-11).</div>
+          </div>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--gold-bright);">REVIEW · CMP-06 / CMP-07</div>
+            <div style="font-weight:700;margin-top:2px;">Audio &amp; Narrative Sign-Off</div>
+            <div style="color:var(--text-secondary);margin-top:2px;">30-boss procedural motifs (CMP-06) and Citadel story/dialogue pass (CMP-07).</div>
+          </div>
+        </div>
+      </div>
+
       <div id="cdSummaryCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px;"></div>
       <div id="cdGatesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px;"></div>
 
@@ -812,6 +862,70 @@
         </table>
       </div>
     </section>
+
+    <!-- TAB 6: 6-PHASE MOTION & PLAYABLE QUALITY LOCK -->
+    <section id="tab-quality_lock" class="panel">
+      <div class="section-header">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em;color:var(--gold-bright);margin-bottom:6px;">
+            Playable Quality Lock · Live 60 Hz Runtime Traces vs Documented Reference Benchmarks
+          </div>
+          <h2>6-Phase Motion Proof &amp; Entity Compatibility</h2>
+          <p>Read-only evidence loaded directly from <code>pipeline/KIZUNA_PLAYABLE_QUALITY_LOCK.json</code>. Zero fabricated measurements, zero static pill badges, and explicit text status labels on every row.</p>
+        </div>
+        <div class="toolbar">
+          <button id="btnQlRefresh" class="btn active" type="button">Refresh Quality Lock</button>
+          <a class="top-link" href="/kizuna">Boss Sandbox</a>
+          <a class="top-link" href="/play?dev=1">Live Game</a>
+        </div>
+      </div>
+
+      <div id="qlStatusBanner" style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);margin-bottom:16px;">Loading Quality Lock evidence…</div>
+      <div id="qlSummaryStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px;font-variant-numeric:tabular-nums;"></div>
+
+      <div style="margin-bottom:26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:16px;color:var(--text-primary);">6-Phase Attack-Class Comparison</h3>
+          <div id="qlClassFilters" class="toolbar" role="group" aria-label="Filter attack classes" style="flex-wrap:wrap;"></div>
+        </div>
+        <div id="qlSixPhaseGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;"></div>
+      </div>
+
+      <div style="overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;margin-bottom:24px;">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">Entity Compatibility Matrix</div>
+            <div id="qlEntityCounts" style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums;">—</div>
+          </div>
+          <div id="qlEntityFilters" class="toolbar" role="group" aria-label="Filter entity compatibility" style="flex-wrap:wrap;"></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans);font-variant-numeric:tabular-nums;">
+          <thead>
+            <tr style="background:var(--bg-elevated);color:var(--gold-bright);text-align:left;border-bottom:1px solid var(--border-hairline);">
+              <th style="padding:9px 12px;">Group</th>
+              <th style="padding:9px 12px;">Entity ID</th>
+              <th style="padding:9px 12px;">Name</th>
+              <th style="padding:9px 12px;text-align:right;">Attacks</th>
+              <th style="padding:9px 12px;text-align:right;">Warnings</th>
+              <th style="padding:9px 12px;">Status</th>
+              <th style="padding:9px 12px;">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="qlEntityTbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+        <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:16px;">
+          <h3 style="margin:0 0 10px 0;font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">Automated 31-Level + NG+ Browser Journey</h3>
+          <div id="qlJourneyList" style="font-size:12px;line-height:1.65;color:var(--text-secondary);"></div>
+        </div>
+        <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:16px;">
+          <h3 style="margin:0 0 10px 0;font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">Unresolved Decisions &amp; External Gates</h3>
+          <div id="qlDecisionsList" style="font-size:12px;line-height:1.65;color:var(--text-secondary);"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -857,6 +971,7 @@
       items: document.getElementById('tab-items'),
       avatars: document.getElementById('tab-avatars'),
       combat: document.getElementById('tab-combat'),
+      quality_lock: document.getElementById('tab-quality_lock'),
     };
     let activeTab = 'honeybear_a01';
     function activateColdReviewTab(nextTab, syncQuery = true) {
@@ -879,6 +994,7 @@
         ensureCombatReady();
         ensureCalibrationLibraryLoaded();
       }
+      if (activeTab === 'quality_lock') ensureQualityLockLoaded();
     }
     tabs.forEach((btn) => {
       btn.addEventListener('click', () => activateColdReviewTab(btn.dataset.tab, true));
@@ -2650,7 +2766,144 @@
       '#items': 'items',
       '#honeybear-a01': 'honeybear_a01',
       '#honeybear_a01': 'honeybear_a01',
+      '#quality-lock': 'quality_lock',
+      '#quality_lock': 'quality_lock',
     };
+
+    const qlState = { data: null, loaded: false, classFilter: 'All', entityFilter: 'All' };
+    const escQl = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function renderQualityLockView() {
+      const d = qlState.data;
+      if (!d) return;
+      const banner = document.getElementById('qlStatusBanner');
+      if (banner) {
+        banner.textContent = `Schema ${d.schemaVersion} · Generated ${d.generatedAt} · Protected SHA-256: ${d.paritySummary.protectedAllIntact ? '6/6 Intact' : 'Check Needed'} · Console Errors: ${d.playerJourneyChromium.consoleErrors}`;
+      }
+      const strip = document.getElementById('qlSummaryStrip');
+      if (strip) {
+        const p = d.paritySummary.current;
+        const b = d.paritySummary.baseline;
+        const items = [
+          ['Boss Attacks Passing', `${p.P3_PASS} / 210`, `Baseline ${b.P3_PASS}`],
+          ['P1 Benchmark Warnings', `${p.P1_HIGH}`, `Down from ${b.P1_HIGH}`],
+          ['P2 / P0 Defects', `${p.P2_MEDIUM} / ${p.P0_CRITICAL}`, `Down from ${b.P2_MEDIUM} / ${b.P0_CRITICAL}`],
+          ['Clean Bosses (0 Warn)', `${d.paritySummary.bossesZeroWarn} / ${d.paritySummary.bossesTotal}`, `Timing Errors ${p.timingErrorSlots}`],
+          ['Terrain Clearance', `${d.terrainStatus.clearance.checkedWaves}/31 Waves`, `Min Margin ${d.terrainStatus.clearance.minRemainingMarginPx}px`],
+          ['Live Avg Frame Time', `${d.playerJourneyChromium.wave1Combat.avgMs} ms`, `Wave 31 ${d.playerJourneyChromium.wave31Finale.avgMs} ms`],
+        ];
+        strip.innerHTML = items.map(([label, val, sub]) => `
+          <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:12px 14px;">
+            <div style="font-size:11px;color:var(--text-secondary);">${escQl(label)}</div>
+            <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--text-primary);margin-top:2px;">${escQl(val)}</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--gold);margin-top:2px;">${escQl(sub)}</div>
+          </div>
+        `).join('');
+      }
+      const classFilters = document.getElementById('qlClassFilters');
+      if (classFilters) {
+        const classes = ['All', ...d.sixPhaseMatrix.map((x) => x.attackClass)];
+        classFilters.innerHTML = classes.map((c) => `<button type="button" class="btn${qlState.classFilter === c ? ' active' : ''}" data-ql-class="${escQl(c)}" style="white-space:nowrap;">${escQl(c)}</button>`).join('');
+        classFilters.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => { qlState.classFilter = btn.dataset.qlClass; renderQualityLockView(); });
+        });
+      }
+      const grid = document.getElementById('qlSixPhaseGrid');
+      if (grid) {
+        const rows = qlState.classFilter === 'All' ? d.sixPhaseMatrix : d.sixPhaseMatrix.filter((x) => x.attackClass === qlState.classFilter);
+        grid.innerHTML = rows.map((row) => `
+          <article style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;">
+              <h4 style="margin:0;font-family:var(--font-display);font-size:14.5px;color:var(--text-primary);">${escQl(row.label)}</h4>
+              <span style="font-family:var(--font-mono);font-size:11px;color:#4ade80;">${escQl(row.verdict)}</span>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-bottom:10px;">
+              ${escQl(row.attackClass)} · ${escQl(row.kizuna.curveStyle)} · Release ${escQl(row.kizuna.releaseT)} · Cancel ${escQl(row.kizuna.cancelAt)} · HS ${escQl(row.kizuna.hitstopVisualFrames)}f
+            </div>
+            <div style="font-size:12px;color:var(--gold-bright);margin-bottom:8px;">Reference: ${escQl(row.referenceGame)}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;line-height:1.45;">${escQl(row.referenceBenchmark)}</div>
+            <div style="border-top:1px solid var(--border-subtle);padding-top:8px;display:grid;grid-template-columns:1fr;gap:5px;font-size:11.5px;color:var(--text-primary);line-height:1.4;">
+              <div><strong>Anticipation:</strong> ${escQl(row.phases.anticipation)}</div>
+              <div><strong>Loading:</strong> ${escQl(row.phases.loading)}</div>
+              <div><strong>Acceleration:</strong> ${escQl(row.phases.acceleration)}</div>
+              <div><strong>Contact:</strong> ${escQl(row.phases.contact)}</div>
+              <div><strong>Follow-Through:</strong> ${escQl(row.phases.followThrough)}</div>
+              <div><strong>Recovery:</strong> ${escQl(row.phases.recovery)}</div>
+            </div>
+            <div style="margin-top:10px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);">${escQl(row.springNote)}</div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="top-link" href="/kizuna?boss=${encodeURIComponent(row.bossId)}&attack=${encodeURIComponent(row.attackId)}" style="font-size:11px;">Inspect in Sandbox</a>
+              <a class="top-link" href="/play?dev=1" style="font-size:11px;">Test Live</a>
+            </div>
+          </article>
+        `).join('');
+      }
+      const entFilters = document.getElementById('qlEntityFilters');
+      if (entFilters) {
+        const opts = ['All', 'Bosses', 'Mobs & Elites', 'Player Forms', 'Summons & Secrets', 'METADATA_FIX', 'ART_REVIEW'];
+        entFilters.innerHTML = opts.map((o) => `<button type="button" class="btn${qlState.entityFilter === o ? ' active' : ''}" data-ql-ent="${escQl(o)}" style="white-space:nowrap;">${escQl(o)}</button>`).join('');
+        entFilters.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => { qlState.entityFilter = btn.dataset.qlEnt; renderQualityLockView(); });
+        });
+      }
+      const tbody = document.getElementById('qlEntityTbody');
+      const cntEl = document.getElementById('qlEntityCounts');
+      if (tbody) {
+        const list = qlState.entityFilter === 'All'
+          ? d.entityMatrix
+          : d.entityMatrix.filter((e) => e.group === qlState.entityFilter || e.status === qlState.entityFilter);
+        const byStatus = list.reduce((acc, e) => { acc[e.status] = (acc[e.status] || 0) + 1; return acc; }, {});
+        if (cntEl) cntEl.textContent = `${list.length} shown · PASS ${byStatus.PASS || 0} · METADATA_FIX ${byStatus.METADATA_FIX || 0} · ART_REVIEW ${byStatus.ART_REVIEW || 0} · MISSING ${byStatus.MISSING || 0}`;
+        tbody.innerHTML = list.map((e) => {
+          const col = e.status === 'PASS' ? '#4ade80' : e.status === 'ART_REVIEW' ? 'var(--gold-bright)' : '#38bdf8';
+          return `<tr style="border-bottom:1px solid var(--border-subtle);">
+            <td style="padding:7px 12px;color:var(--text-secondary);">${escQl(e.group)}</td>
+            <td style="padding:7px 12px;font-family:var(--font-mono);font-size:11.5px;">${escQl(e.id)}</td>
+            <td style="padding:7px 12px;">${escQl(e.name)}</td>
+            <td style="padding:7px 12px;text-align:right;font-family:var(--font-mono);">${escQl(e.attacks)}</td>
+            <td style="padding:7px 12px;text-align:right;font-family:var(--font-mono);">${escQl(e.warnings)}</td>
+            <td style="padding:7px 12px;font-family:var(--font-mono);font-size:11px;color:${col};">${escQl(e.status)}</td>
+            <td style="padding:7px 12px;color:var(--text-secondary);">${escQl(e.note)}</td>
+          </tr>`;
+        }).join('');
+      }
+      const jList = document.getElementById('qlJourneyList');
+      if (jList) {
+        const j = d.playerJourneyChromium;
+        jList.innerHTML = [
+          `Title &amp; Controls — <strong>${j.titleScreen.status}</strong> (${j.titleScreen.buttons.length} primary buttons)`,
+          `Save Files — <strong>${j.saveFiles.status}</strong> (${j.saveFiles.slotsRendered} slots rendered)`,
+          `Opening / Char Create / Tutorial — <strong>${j.openingCharCreateTutorial.status}</strong> (Male Sev &amp; Female SevF)`,
+          `Wave 1 Live — <strong>${j.wave1Combat.status}</strong> · Auto-Sig ${j.wave1Combat.autoSignaturesCast} · Space=Dash (${escQl(j.wave1Combat.spaceDashVerified)}) · Heap ${j.wave1Combat.heapMB} MB`,
+          `Shop Hover Comparison — <strong>${j.shopHoverCompare.status}</strong> (${escQl(j.shopHoverCompare.item)}, viewport-clamped)`,
+          `Wave 31 Finale — <strong>${j.wave31Finale.status}</strong> (${j.wave31Finale.gameState}, ${j.wave31Finale.avgMs} ms avg, ${j.wave31Finale.heapMB} MB heap)`,
+          `NG+1 Entry — <strong>${j.ngPlus1Entry.status}</strong> (Wave ${j.ngPlus1Entry.wave}, NG+${j.ngPlus1Entry.ngPlus}, motif ${escQl(j.ngPlus1Entry.audioMotif)})`,
+        ].map((line) => `<div style="border-bottom:1px solid var(--border-subtle);padding:5px 0;">${line}</div>`).join('');
+      }
+      const dList = document.getElementById('qlDecisionsList');
+      if (dList) {
+        dList.innerHTML = d.unresolvedDecisions.map((u) => `
+          <div style="border-bottom:1px solid var(--border-subtle);padding:5px 0;">
+            <strong style="color:var(--text-primary);">${escQl(u.label)}</strong> · <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold-bright);">${escQl(u.state)}</span><br/>
+            <span>${escQl(u.detail)}</span>
+          </div>
+        `).join('');
+      }
+    }
+    async function ensureQualityLockLoaded(force = false) {
+      if (qlState.loaded && !force) return renderQualityLockView();
+      const banner = document.getElementById('qlStatusBanner');
+      if (banner) banner.textContent = 'Loading pipeline/KIZUNA_PLAYABLE_QUALITY_LOCK.json…';
+      try {
+        const res = await fetch('/pipeline/KIZUNA_PLAYABLE_QUALITY_LOCK.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        qlState.data = await res.json();
+        qlState.loaded = true;
+        renderQualityLockView();
+      } catch (err) {
+        if (banner) banner.textContent = `Could not load Quality Lock JSON: ${err.message}`;
+      }
+    }
+    document.getElementById('btnQlRefresh')?.addEventListener('click', () => ensureQualityLockLoaded(true));
 
     function applyUrlRouteFromLocation() {
       try {

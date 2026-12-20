@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch2",
+  "bossId": "moonhowl",
+  "displayName": "Moonhowl",
+  "protectedBenchmark": true,
+  "packFile": "models/pack/boss_moonhowl.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch2/moonhowl_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "moonhowl",
+      "slotId": "A01",
+      "attackClass": "SPREAD_FAN",
+      "name": "Cyclone Wind Chakrams",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 40,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "moonhowl",
+      "slotId": "A02",
+      "attackClass": "BEAM_CORRIDOR",
+      "name": "Sonic Howl Sound Beam",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 62
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 49,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "moonhowl",
+      "slotId": "A03",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Savage Wolf Pounce",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 49,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "moonhowl",
+      "slotId": "A04",
+      "attackClass": "MELEE_SWEEP",
+      "name": "Multi-Stage Double Claw",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 49,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "moonhowl",
+      "slotId": "A05",
+      "attackClass": "SELF_BUFF",
+      "name": "Eclipse Haste Aura (10s)",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 16,
+        "fire": 28,
+        "dur": 54
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 38,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "moonhowl",
+      "slotId": "A06",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Astral Starfall",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 26,
+        "fire": 42,
+        "dur": 70
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 52,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "moonhowl",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Blood-Moon OHK Pounce",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 48,
+        "fire": 76,
+        "dur": 112
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 89,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

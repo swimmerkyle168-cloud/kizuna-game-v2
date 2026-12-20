@@ -1,0 +1,171 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch5",
+  "bossId": "porkking",
+  "displayName": "Pork King",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_porkking.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch5/porkking_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [
+    "porkking.A01",
+    "porkking.A02",
+    "porkking.A03",
+    "porkking.A04",
+    "porkking.A05",
+    "porkking.A06",
+    "porkking.A07"
+  ],
+  "all7SlotsParity": [
+    {
+      "bossId": "porkking",
+      "slotId": "A01",
+      "attackClass": "MELEE_SWEEP",
+      "name": "War-Haunch Double Cleave",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 28,
+        "dur": 54
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 43,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "porkking",
+      "slotId": "A02",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Rolling Boar Tusk Charge",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 62
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 47,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "porkking",
+      "slotId": "A03",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Scalding Broth Cauldron",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 92,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "porkking",
+      "slotId": "A04",
+      "attackClass": "THROW_RETRIEVE",
+      "name": "Butcher's Meat-Hook Pull",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "porkking",
+      "slotId": "A05",
+      "attackClass": "ORBIT_SWARM",
+      "name": "Royal Hoglet Raiders (1-HP)",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 132,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "porkking",
+      "slotId": "A06",
+      "attackClass": "LEAP_SLAM",
+      "name": "Glutton's Belly-Quake Rings",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 70
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 49,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "porkking",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Crimson Guillotine Feast OHK",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 46,
+        "fire": 76,
+        "dur": 112
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 89,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

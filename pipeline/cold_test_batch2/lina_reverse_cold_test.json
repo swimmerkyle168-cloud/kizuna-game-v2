@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch2",
+  "bossId": "lina_reverse",
+  "displayName": "Lina Reverse",
+  "protectedBenchmark": true,
+  "packFile": "models/pack/boss_lina_reverse.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch2/lina_reverse_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "lina_reverse",
+      "slotId": "A01",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Solar Greatwave",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "lina_reverse",
+      "slotId": "A02",
+      "attackClass": "RADIAL_AOE",
+      "name": "Sovereign Radial Sunburst",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 46,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "lina_reverse",
+      "slotId": "A03",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Magma Geyser Touching Line",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 24,
+        "fire": 38,
+        "dur": 68
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 51,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "lina_reverse",
+      "slotId": "A04",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Sovereign Magma Meteor Shower",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 26,
+        "fire": 42,
+        "dur": 74
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 50,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "lina_reverse",
+      "slotId": "A05",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Light Strike Array (火 Seal)",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 28,
+        "fire": 46,
+        "dur": 74
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 57,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "lina_reverse",
+      "slotId": "A06",
+      "attackClass": "SPREAD_FAN",
+      "name": "Twin Dragon-Breath 5-Way Sunlance",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 24,
+        "fire": 38,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 48,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "lina_reverse",
+      "slotId": "A07",
+      "attackClass": "RADIAL_AOE",
+      "name": "Supernova Phoenix Rebirth OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 46,
+        "fire": 78,
+        "dur": 114
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 87,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

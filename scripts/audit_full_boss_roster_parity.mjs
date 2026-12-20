@@ -411,7 +411,20 @@ function simulateProductionAttack(bossId, attackId, tier = 1) {
         teleShapes.push({ kind: 'circle', x: z.x, y: z.y, radius: z.radius });
       } else {
         if (firstDmgTick === null) firstDmgTick = f;
-        if (z.kind === 'isoka_bungee_wall') {
+        if (z.kind === 'frost_barrier_cage') {
+          for (let g = 0; g < 3; g++) {
+            const gapA = (z.rotOffset || 0) + (Math.PI * 2 * g) / 3;
+            dmgShapes.push({
+              kind: 'ring_arc',
+              x: z.x,
+              y: z.y,
+              innerRadius: Math.max(2, (z.radius || 224) - 18),
+              outerRadius: (z.radius || 224) + 18,
+              angle: gapA + Math.PI / 3,
+              halfAngle: Math.PI / 3 - 0.34,
+            });
+          }
+        } else if (z.kind === 'isoka_bungee_wall') {
           dmgShapes.push({ kind: 'capsule', x: z.x, y: z.y, x2: z.x2, y2: z.y2, radius: 14 });
         } else {
           dmgShapes.push({ kind: 'circle', x: z.x, y: z.y, radius: z.radius });

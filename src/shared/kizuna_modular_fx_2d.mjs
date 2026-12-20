@@ -1143,12 +1143,12 @@ function getModularFloorGlowStamp(mr, mg, mb, or, og, ob, glowOn) {
   const off = document.createElement('canvas');
   off.width = size;
   off.height = size;
-  const octx = off.getContext('2d', { willReadFrequently: true });
-  if (octx && typeof octx.getImageData === 'function' && typeof octx.putImageData === 'function') {
+  const octx = off.getContext('2d');
+  if (octx && typeof octx.createImageData === 'function' && typeof octx.putImageData === 'function') {
     const a0 = glowOn ? 0.36 : 0.22;
     const aMid = glowOn ? 0.18 : 0.10;
     try {
-      const img = octx.getImageData(0, 0, size, size);
+      const img = octx.createImageData(size, size);
       const d = img.data;
       if (d && d.length >= size * size * 4) {
         const half = (size - 1) * 0.5;

@@ -1,0 +1,118 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_SUMMARY_V1",
+  "batch": "cold_test_batch5",
+  "ok": true,
+  "bossCount": 6,
+  "slotsPassed": 42,
+  "slotsFailed": 0,
+  "excelSlotTbdFlags": [
+    "porkking.A01",
+    "porkking.A02",
+    "porkking.A03",
+    "porkking.A04",
+    "porkking.A05",
+    "porkking.A06",
+    "porkking.A07",
+    "hollowwarden.A01",
+    "hollowwarden.A02",
+    "hollowwarden.A03",
+    "hollowwarden.A04",
+    "hollowwarden.A05",
+    "hollowwarden.A06",
+    "hollowwarden.A07",
+    "storm.A01",
+    "storm.A02",
+    "storm.A03",
+    "storm.A04",
+    "storm.A05",
+    "storm.A06",
+    "storm.A07"
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW",
+  "bosses": [
+    {
+      "bossId": "sugarplum",
+      "displayName": "Sugarplum",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch5/sugarplum_cold_sheet.png"
+    },
+    {
+      "bossId": "sora",
+      "displayName": "Sora",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch5/sora_cold_sheet.png"
+    },
+    {
+      "bossId": "porkking",
+      "displayName": "Pork King",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [
+        "porkking.A01",
+        "porkking.A02",
+        "porkking.A03",
+        "porkking.A04",
+        "porkking.A05",
+        "porkking.A06",
+        "porkking.A07"
+      ],
+      "contactSheetPng": "pipeline/cold_test_batch5/porkking_cold_sheet.png"
+    },
+    {
+      "bossId": "hollowwarden",
+      "displayName": "Hollow Warden",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [
+        "hollowwarden.A01",
+        "hollowwarden.A02",
+        "hollowwarden.A03",
+        "hollowwarden.A04",
+        "hollowwarden.A05",
+        "hollowwarden.A06",
+        "hollowwarden.A07"
+      ],
+      "contactSheetPng": "pipeline/cold_test_batch5/hollowwarden_cold_sheet.png"
+    },
+    {
+      "bossId": "gatekeeper",
+      "displayName": "Sora Gateguard",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 0,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [],
+      "contactSheetPng": "pipeline/cold_test_batch5/gatekeeper_cold_sheet.png"
+    },
+    {
+      "bossId": "storm",
+      "displayName": "Storm Sovereign",
+      "protectedBenchmark": false,
+      "decodedFrameCount": 16,
+      "slotsPassed": 7,
+      "slotsTotal": 7,
+      "excelSlotTbdFlags": [
+        "storm.A01",
+        "storm.A02",
+        "storm.A03",
+        "storm.A04",
+        "storm.A05",
+        "storm.A06",
+        "storm.A07"
+      ],
+      "contactSheetPng": "pipeline/cold_test_batch5/storm_cold_sheet.png"
+    }
+  ]
+}

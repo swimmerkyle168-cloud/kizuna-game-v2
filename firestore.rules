@@ -89,11 +89,11 @@ service cloud.firestore {
       return ar == null
         || (
           ar is map
-          && ar.size() <= 16
+          && ar.size() <= 17
           && ar.keys().hasAll(['wave', 'heroBase', 'gold', 'backpack'])
           && ar.keys().hasOnly([
             'wave', 'mainLevelIndex', 'mainLevelsCompleted', 'secretLevelsCompleted',
-            'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'gold',
+            'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'sisterName', 'gold',
             'equipped', 'backpack', 'schedule', 'bossAppearanceCount',
             'recoveryInventory', 'kills', 'grazes'
           ])
@@ -105,6 +105,7 @@ service cloud.firestore {
           && (!('ngPlus' in ar) || (ar.ngPlus is int && ar.ngPlus >= 0 && ar.ngPlus <= 99))
           && (!('runSeed' in ar) || (ar.runSeed is int && ar.runSeed >= 1 && ar.runSeed <= 4294967295))
           && ar.heroBase in ['sev', 'sevf']
+          && (!('sisterName' in ar) || (ar.sisterName is string && ar.sisterName.size() >= 1 && ar.sisterName.size() <= 24))
           && ar.gold is int && ar.gold >= 0 && ar.gold <= 99999999
           && ar.backpack is list && ar.backpack.size() <= 24
           && (!('bossAppearanceCount' in ar) || (ar.bossAppearanceCount is map && ar.bossAppearanceCount.size() <= 24))
@@ -120,13 +121,14 @@ service cloud.firestore {
           'bestiary', 'discoveredItems', 'stashUnlocked', 'stash'
         ])
         && p.keys().hasOnly([
-          'version', 'saveRevision', 'updatedAtMs',
+          'version', 'saveRevision', 'updatedAtMs', 'sisterName',
           'settings', 'stats', 'secrets',
           'bestiary', 'discoveredItems', 'stashUnlocked', 'stash', 'activeRun'
         ])
         && p.version is int && p.version in [2, 3]
         && (!('saveRevision' in p) || (p.saveRevision is int && p.saveRevision >= 1 && p.saveRevision <= 10000000))
         && (!('updatedAtMs' in p) || (p.updatedAtMs is int && p.updatedAtMs >= 0))
+        && (!('sisterName' in p) || (p.sisterName is string && p.sisterName.size() >= 1 && p.sisterName.size() <= 24))
         && isValidSettingsMap(p.settings)
         && isValidStatsMap(p.stats)
         && isValidSecretsMap(p.secrets)

@@ -504,14 +504,14 @@ function getStage2GroundAuraStamp(hexColor) {
   const off = document.createElement('canvas');
   off.width = size;
   off.height = size;
-  const octx = off.getContext('2d', { willReadFrequently: true });
-  if (octx && typeof octx.getImageData === 'function' && typeof octx.putImageData === 'function') {
+  const octx = off.getContext('2d');
+  if (octx && typeof octx.createImageData === 'function' && typeof octx.putImageData === 'function') {
     const h = key.replace('#', '');
     const r = h.length >= 6 ? parseInt(h.slice(0, 2), 16) : 56;
     const g = h.length >= 6 ? parseInt(h.slice(2, 4), 16) : 189;
     const b = h.length >= 6 ? parseInt(h.slice(4, 6), 16) : 248;
     try {
-      const img = octx.getImageData(0, 0, size, size);
+      const img = octx.createImageData(size, size);
       const d = img.data;
       if (d && d.length >= size * size * 4) {
         const half = (size - 1) * 0.5;

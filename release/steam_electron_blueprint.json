@@ -1,0 +1,49 @@
+{
+  "schema": "KIZUNA_STEAM_ELECTRON_BLUEPRINT_V1",
+  "baseBlueprint": "release/electron_config_blueprint.json",
+  "appId": "com.kizuna.citadel",
+  "productName": "KIZUNA",
+  "version": "1.0.0",
+  "steam": {
+    "steamAppIdStatus": "PLACEHOLDER_SPACEWAR_480_UNTIL_CREATOR_ASSIGNS_PARTNER_APPID",
+    "sandboxAppId": 480,
+    "sdkBridge": "steamworks.js",
+    "cloudSavesBridge": {
+      "localKey": "KIZUNA_SAVE_SLOTS_V3",
+      "maxSlots": 3,
+      "syncTrigger": "manual_save_and_clean_exit"
+    },
+    "achievementsCount": 10,
+    "controllerSupport": "full_xinput_gamepad_plus_kb_mouse",
+    "multiplayerModel": "LAN_HOST_AUTHORITATIVE_WS_1_TO_4_PVE_SINGLEPLAYER_DEFAULT_V1"
+  },
+  "desktopShell": {
+    "entryServer": "server.js",
+    "nodeEnv": "production",
+    "port": 3000,
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "fullscreenToggleKey": "F11",
+      "contextIsolation": true,
+      "nodeIntegration": false,
+      "sandbox": true
+    }
+  },
+  "includedPaths": [
+    "dist/**",
+    "server.js",
+    "package.json",
+    "models/pack/pack_manifest.json",
+    "models/pack/*.kpack.json",
+    "models/pack/*.kpack.json.gz"
+  ],
+  "excludedDevPaths": [
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "KIZUNA_CHARACTER_FORGE.html",
+    "KIZUNA_COLD_REVIEW.html",
+    "pipeline/**",
+    "tests/**",
+    "scripts/**"
+  ]
+}

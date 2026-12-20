@@ -1,0 +1,1039 @@
+{
+  "schemaVersion": "1.0.0-canonical-requirements-ledger",
+  "generatedAt": "2026-12-20T11:30:00.000Z",
+  "appendOnlyPolicy": "Historical decisions and superseded requirements remain traceable; summaries are an index, not the authority.",
+  "paritySnapshot": {
+    "P0_CRITICAL": 0,
+    "P1_HIGH": 0,
+    "P2_MEDIUM": 0,
+    "P3_PASS": 210,
+    "avgRosterIoU": 0.922,
+    "avgRosterPrecision": 0.924,
+    "unwarnedHazardSlots": 0
+  },
+  "protectedPacksIntact": true,
+  "totalRequirements": 65,
+  "statusCounts": {
+    "PRESERVED_APPROVED": 11,
+    "EXECUTED_PASS_PENDING_CREATOR_REVIEW": 21,
+    "BLOCKED_AUTHORITY": 1,
+    "BLOCKED_DEPENDENCY": 1,
+    "EXECUTED_PARTIAL": 1,
+    "COMPLETED": 9,
+    "PARTIALLY_COMPLETE": 1,
+    "IMPLEMENTED_VERIFIED_RUNTIME": 1,
+    "CREATOR_HOLD_EXCEL_SLOT_TBD": 2,
+    "IMPLEMENTED_VERIFIED_ON_DISK": 1,
+    "IMPLEMENTED_VERIFIED_TRISTRAM_TRIGGER": 1,
+    "IMPLEMENTED_VERIFIED_PROD_403": 1,
+    "IMPLEMENTED_VERIFIED_CLEAN_DIST": 1,
+    "CREATOR_RULED_TRACK_B_AND_LAN_LOOPBACK_PASS": 1,
+    "PARTIAL_EXTERNAL_HARDWARE_AND_JDK_REQUIRED": 1,
+    "REDUCED_19_TO_8_P1_ZERO_P2": 1,
+    "IMPLEMENTED_30_OF_30_CANONICAL_KEYS": 1,
+    "IMPLEMENTED_PENDING_CREATOR_WAVE2_REVIEW": 1,
+    "IMPLEMENTED_VERIFIED_NG_SPLIT": 1,
+    "IMPLEMENTED_VERIFIED_UI_AUDIO_A11Y": 1,
+    "IMPLEMENTED_VERIFIED_UNIT": 2,
+    "PARTIAL_VIDEO_UNAVAILABLE_EXTERNAL": 1,
+    "IMPLEMENTED_VERIFIED_DOC": 1,
+    "EXTERNAL_REQUIRED": 1,
+    "SOURCE_UNAVAILABLE_CHAT_ARCHIVED_ON_DISK": 1
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "PROTECTED_LIVE_GAME",
+      "requirement": "KIZUNA_Complete_Edition.html must never be modified until an asset and its effects pass every creator gate and enter the authorized Integration Queue.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "KIZUNA_Complete_Edition.html",
+      "evidence": "SHA-256 verified identical: 88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "LIVE_GAME_INTEGRATION_GATE"
+    },
+    {
+      "id": "REQ-002",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "SINGULAR_PIPELINE_ARCHITECTURE",
+      "requirement": "All bosses must follow one canonical pipeline: APPROVED CONCEPT -> AUTHORITY LOCK -> CONCEPT ELEMENT INVENTORY -> SEMANTIC/MATERIAL/DEPTH DISSECTION -> SOURCE-FAITHFUL 3D MODEL -> NEUTRAL MODEL REVIEW -> TRUE BODY-PLAN RIG -> DIRECTIONS AND MOVEMENT -> AUTHORED ATTACK BODY POSES -> KINETIC-CHAIN ANIMATION -> ENERGY SOURCE AND TRANSFER -> PROJECTILE OR ACTIVE-EFFECT OWNERSHIP -> ORTHOGRAPHIC MULTIPASS CAPTURE -> TEMPORALLY STABLE MICRO-GLYPH CONVERSION -> CANVAS2D EXPORT -> AUTHORITATIVE SANDBOX REGISTRATION -> CREATOR REVIEW -> INTEGRATION QUEUE.",
+      "priority": "P0",
+      "dependencies": [
+        "BLOCKED_LINA_AUTHORITY"
+      ],
+      "implementation": "All 25 registered bosses",
+      "evidence": "Creator Decision Record (Prompt 8): Boss-body-first rollout: APPROVED; Frost as calibration benchmark: APPROVED.",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "PIPELINE_CALIBRATION_BENCHMARK_GATE"
+    },
+    {
+      "id": "REQ-003",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_AUTHORITY_AND_BODY",
+      "requirement": "Frost (02 FROST, Ice Maiden) must have zero shoulder pads, pauldrons, shoulder armour, shoulder fur, shoulder crystal spires, high chest plate, or neck guard; must expose full neck, left/right neck-to-shoulder slopes, bare shoulder caps, readable left/right collarbones, exposed upper chest below collarbones, and a lowered open dress-bodice neckline while retaining crown, face/hair, high-slit dress, visible legs, exposed floating feet, snowflake cape, and tall crystal staff.",
+      "priority": "P0",
+      "dependencies": [
+        "AWAITING_CREATOR_BODY_APPROVAL"
+      ],
+      "implementation": "frost, models/source/frost/frost_ice_maiden_neutral.mjs, models/interchange/frost/frost_ice_maiden_neutral.glb, models/export/frost_revised_neutral_body_v2_runtime.json, KIZUNA_CREATOR_SANDBOX.html",
+      "evidence": "BARE_SHOULDERS_OPEN_NECKLINE_V2 baked: upper_body_cell_change_pct_108=77.86%, shoulder width reduced 23c -> 15c (-34.8%), pauldron/pad/high-chest/neck-guard cells=0, neck=6, L/R collarbones=4/5, L/R shoulder caps=7/7, upper chest=3, open neckline=8, bodice top edge=1, slender crown=21, snowflake ice cape=73, original mound + 5 flanking shards (279 cells, middle white spike removed) beneath floating bare feet (9 cells). Wired as active canonical default in KIZUNA_CREATOR_SANDBOX.html.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "FROST_BARE_SHOULDERS_OPEN_NECKLINE_VISUAL_APPROVAL"
+    },
+    {
+      "id": "REQ-004",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "SHARED_GHOST_SFX_AND_LAYER_ISOLATION",
+      "requirement": "Eliminate the repeated mid-arena cyan-white cluster (FROST_SHARED_GHOST_SFX) and A01 hollow player ring; enforce DEFAULT_SHARED_ATTACK_SFX = NONE, bodyLayerOnly = true in BossFixtureRegistry, explicit per-attack per-stage allow-lists, 10-part cache keys, and zero production text labels inside the combat arena canvas.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "models/export/frost_3d_attack_calibration_runtime.json, assets/fixtures/frost_fixture_registry.js, sandbox/debug/BossFixtureRegistry.js",
+      "evidence": "49/49 attack-stage cells verified with 0 detached ghost SFX cells; A01 and A02 subsequently marked CREATOR_APPROVED in Cold-Test Decision.",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "FROST_COLD_TEST_GATE"
+    },
+    {
+      "id": "REQ-005",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_ATTACK_A01",
+      "requirement": "A01 Frost Bolt must form at the visible animated STAFF_TIP, release one canonical 12-part sculpted crystal lance with attached wake, use zero fallback/ghost SFX, and shatter into a localized directional crystal puncture + rime residue.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "models/export/frost_a01_frost_bolt_runtime.json, models/export/frost_projectile_family1_runtime.json",
+      "evidence": "Creator Cold-Test Decision: A01 — Frost Bolt: CREATOR_APPROVED. Golden hashes frozen in pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json.",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "FROST_A01_VISUAL_APPROVAL"
+    },
+    {
+      "id": "REQ-006",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_ATTACK_A02",
+      "requirement": "A02 Frost Orb Shatter must grow across 6 stages at orbFormationCentre = STAFF_TIP + staffForwardVector * (0.48 * orbRadius) with narrow frost bridge, release with 0.00 px discontinuity as frozen candidate FROST_A02_FACETED_ORB_VISUAL_CANDIDATE_V1 (c5140ea0266049a4), travel along a micro-glyph cold-pressure lane, and rupture at the endpoint into 8 radial crystal shards.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "models/export/frost_projectile_family2_orb_runtime.json, models/export/frost_a02_orb_shatter_runtime.json",
+      "evidence": "Creator Cold-Test Decision: A02 — Frost Orb Shatter: CREATOR_APPROVED. Golden hashes frozen in pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json.",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "FROST_A02_VISUAL_APPROVAL"
+    },
+    {
+      "id": "REQ-007",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_ATTACK_A03",
+      "requirement": "A03 must be a Large Self-Centred Frost Nova on the 2.5D floor plane at SELF_GROUND_RING_ORIGIN with novaOuterRadius clearing Frost horizontal physical-body bounds by >= max(25% bodyWidth, 6 ASCII cells) on each side, expanding through WARNING -> FORMATION -> LOCKED -> ACTIVE_EXPANSION -> ACTIVE_HOLD -> EXPIRED, driven by a distinct radial body brace/ground-plant performance.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "models/export/frost_a03_large_nova_runtime.json, KIZUNA_CREATOR_SANDBOX.html",
+      "evidence": "Built models/export/frost_a03_large_nova_runtime.json (novaOuterRadius=156px vs bossHalfWidth=68px, +15 ASCII cells clearance each side, 16-frame radial body performance).",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "FROST_A03_NOVA_VISUAL_REVIEW"
+    },
+    {
+      "id": "REQ-008",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_ATTACK_A04",
+      "requirement": "A04 must construct 3 heavy player-centred crystalline fortification wall arcs (FOUNDATION + LOWER_WALL + INNER/OUTER FACETS + UPPER_WALL_SPIRES + SUBORDINATE_FROST_MIST) with increased wall thickness and height while preserving 3 completely unobstructed escape gaps (PASS_A04_THREE_ESCAPE_GAPS, 0 collision/mist in gaps) and localized wall-normal contact chip breakage.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "models/export/frost_a04_beefy_barrier_runtime.json, KIZUNA_CREATOR_SANDBOX.html",
+      "evidence": "Built models/export/frost_a04_beefy_barrier_runtime.json (4-layer radial thickness=22px, 5 construction layers, 3 clear 36-deg escape gaps, localized segment impact response).",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "FROST_A04_BARRIER_VISUAL_REVIEW"
+    },
+    {
+      "id": "REQ-009",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_ATTACK_A05",
+      "requirement": "A05 Blizzard Hail must render an overhead storm canopy, 18 staggered hail shards progressing through HIGH_ALTITUDE -> MID_ALTITUDE -> LOW_ALTITUDE with leading tips aligned to fallSlopeRad, synchronized ground projection rings, vertical ice-splash impacts, fading rime residue, and full readability with GLOW OFF.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "pipeline/frost_7_attacks_contracts.json, KIZUNA_CREATOR_SANDBOX.html",
+      "evidence": "Creator Cold-Test Decision: A05 — Blizzard Hail: CREATOR_APPROVED_VISUAL_DIRECTION.",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "FROST_A05_GAMEPLAY_VERIFICATION"
+    },
+    {
+      "id": "REQ-010",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_ATTACK_A06",
+      "requirement": "A06 must project a ground-vein conduit with 5 ordered eruption nodes, erupt 5 sequential crystalline glacier spikes from the floor with zero airborne ghost SFX, and leave 5 broken ice stumps.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "pipeline/frost_7_attacks_contracts.json, KIZUNA_CREATOR_SANDBOX.html",
+      "evidence": "5 ordered ground nodes and sequential glacier spires active in sandbox; zero airborne ghost SFX.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "FROST_A06_SCOPED_CREATOR_REVIEW"
+    },
+    {
+      "id": "REQ-011",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "FROST_ATTACK_A07",
+      "requirement": "A07 must transform Frost herself into the central crystalline form (RITUAL_INTENT -> SURFACE_FREEZE -> CRYSTAL_ENCASEMENT -> FULL_CRYSTALLINE_MAIDEN -> INTERNAL_FRACTURE -> SHELL_EXPLOSION_SHATTER -> DEEP_RECOIL_AND_RECOVERY) preserving all identity-critical elements (crown, face, staff, shoulders, torso, high-slit dress, legs, floating feet, cape), with zero separate monolith beside Frost and zero normal-Frost duplicate.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "models/export/frost_a07_crystal_maiden_transformation_runtime.json, KIZUNA_CREATOR_SANDBOX.html",
+      "evidence": "Built models/export/frost_a07_crystal_maiden_transformation_runtime.json implementing all 7 transformation stages and Option B Shell-Shatter deep-recoil recovery with 0 separate monoliths and 100% identity preservation.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "FROST_A07_TRANSFORMATION_VISUAL_REVIEW"
+    },
+    {
+      "id": "REQ-012",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "UNIFIED_CREATOR_SANDBOX",
+      "requirement": "Replace fragmented sandboxes (KIZUNA_CREATOR_REVIEW_HUB.html, ROSTER_REVIEW.html, FROST_ATTACK_SANDBOX.html, FROST_PROJECTILE_SANDBOX.html, FROST_PLAYABLE_25D_SANDBOX.html) with one authoritative KIZUNA_CREATOR_SANDBOX.html featuring one canonical fixture registry, one central state store, one 16-layer Canvas2D renderer, zero duplicate controls, zero arena text labels, consolidated Bounds/Coverage/Attack-Effects/Approval/Audit inspector tabs, and non-authoritative archived banners on legacy pages.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "KIZUNA_CREATOR_SANDBOX.html, ROSTER_REVIEW.html, FROST_ATTACK_SANDBOX.html, FROST_PROJECTILE_SANDBOX.html, FROST_PLAYABLE_25D_SANDBOX.html, KIZUNA_CREATOR_REVIEW_HUB.html",
+      "evidence": "KIZUNA_CREATOR_SANDBOX.html built as single authoritative surface; legacy sandboxes marked ARCHIVED_REGRESSION_ONLY with non-authoritative redirect banners and approval export disabled.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "UNIFIED_SANDBOX_UI_REVIEW"
+    },
+    {
+      "id": "REQ-013",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "UNIVERSAL_BOUNDS_AND_COVERAGE_DEBUG",
+      "requirement": "Provide deterministic Bounds Debug (grid, active glyphs, physical body, components, anchors, sockets, collision, safe area, frame/anim/all-anim unions) and Coverage Debug (authority elements, semantic regions, materials, negative spaces, occlusions, gameplay readability) for every registered boss inside the right inspector.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "sandbox/debug/BoundsDebugRenderer.js, sandbox/debug/CoverageDebugRenderer.js, sandbox/debug/BossFixtureRegistry.js",
+      "evidence": "25/25 bosses have functioning Bounds Debug and Coverage Debug integrated into the right inspector; Frost and Lina have explicit canonical semantic inventories while 23 queued bosses are honestly badged LEGACY_DERIVED_PARTIAL_COVERAGE.",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "UNIVERSAL_DEBUG_CALIBRATION_GATE"
+    },
+    {
+      "id": "REQ-014",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "LINA_REVERSE_READINESS",
+      "requirement": "Lina Reverse (01 LINA REVERSE) requires explicit authority lock and 27-mask semantic dissection separating physical body/split dress/hidden legs from rear/attached/front flames, and resolving right-hand greatsword vs left-hand hand-casting ownership before neutral 3D modelling begins.",
+      "priority": "P0",
+      "dependencies": [
+        "BLOCKED_LINA_AUTHORITY: Creator weapon and segmentation visual approval required before neutral 3D modelling."
+      ],
+      "implementation": "pipeline/authority/lina_reverse.authority.json, models/source/lina_reverse/lina_reverse_disassembly_runtime.json, LINA_MASTER_5COL_DISSECTION_SHEET.png",
+      "evidence": "27 semantic masks, 100% cell recomposition, and 5-column dissection proof sheets generated; creator explicitly gated 3D modelling on weapon & segmentation visual review after Frost cold-test revisions close.",
+      "status": "BLOCKED_AUTHORITY",
+      "creatorAuthority": "LINA_WEAPON_AND_SEGMENTATION_CREATOR_GATE"
+    },
+    {
+      "id": "REQ-015",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "MOONHOWL_READINESS",
+      "requirement": "Moonhowl (06 MOONHOWL) must use a strictly quadrupedal horizontal wolf body plan (four legs, four paws, muzzle, mane, tail, cyan eyes/claws, wide 128x72 grid profile) with zero upright/bipedal werewolf fallback.",
+      "priority": "P0",
+      "dependencies": [
+        "BLOCKED_DEPENDENCY: Queued behind Frost A03/A04/A07 closure and Lina Reverse body approval."
+      ],
+      "implementation": "pipeline/authority/moonhowl.authority.json",
+      "evidence": "pipeline/authority/moonhowl.authority.json locks quadruped_wolf_beast body plan and wide horizontal aspect; queued behind Frost effect-polish closure and Lina Reverse body approval.",
+      "status": "BLOCKED_DEPENDENCY",
+      "creatorAuthority": "MOONHOWL_QUADRUPED_BODY_PLAN_GATE"
+    },
+    {
+      "id": "REQ-016",
+      "origin": "pipeline/kizuna_complete_requirement_ledger.json",
+      "category": "WHOLE_GAME_SCOPE",
+      "requirement": "Track and execute the complete KIZUNA game scope honestly without reporting the whole game as complete based solely on Frost.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "Entire KIZUNA asset and system catalog",
+      "evidence": "Frost body/motion/A01/A02/A05 approved; A03/A04/A07 reworked and ready for review; Lina disassembled; remaining 23 bosses in sequential queue; mobs/items/terrain/cinematics deferred to subsequent roadmap phases.",
+      "status": "EXECUTED_PARTIAL",
+      "creatorAuthority": "PHASED_ROADMAP_GATES"
+    },
+    {
+      "id": "CMP-01",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "QA and Release Engineering",
+      "requirement": "Enforce Protected SHA-256 Baseline Test & Reconcile Pipeline Doc Drift",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "tests/protected_baseline_lock.test.mjs, pipeline/KIZUNA_MASTER_WORK_LEDGER.json",
+      "evidence": "Verified 2026-12-18: tests/protected_baseline_lock.test.mjs locks all 6 protected boss SHA-256 baselines, KIZUNA_Complete_Edition.html, byte-identical KIZUNA_CREATOR_SANDBOX.html mirror, and kizuna_items_db_233.mjs.",
+      "status": "COMPLETED",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "CMP-02",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Save and Firebase Security",
+      "requirement": "Lock Down server.js Write Routes & Verify Cloud Save v3 + Firestore Emulator",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "server.js, src/game/cloud_save.mjs, firestore.rules, firestore.rules.test.ts",
+      "evidence": "Updated 2026-12-20 (Creator authorized deploy cmp02 and hold storm): cloud_save.mjs aligned with firestore.rules (totalGrazes + required blueprint fields); server.js hardened with CSP/nosniff/Referrer-Policy/Permissions-Policy, production 403 on dev/write routes, and static blocklist; npx eslint firestore.rules PASSED; fax.DeployRules SUCCEEDED ({}). Remaining honest caveat: local JVM Firestore Emulator (firebase emulators:exec) cannot run in this container because Java is absent.",
+      "status": "PARTIALLY_COMPLETE",
+      "creatorAuthority": "Creator authorized deploy 2026-12-20 (JDK emulator run still pending externally)"
+    },
+    {
+      "id": "CMP-03",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Technical Architecture",
+      "requirement": "Decouple kizuna-2-handoff Imports into src/shared/ & Route index.html to KIZUNA.html",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-02"
+      ],
+      "implementation": "src/shared/, src/game/loot_economy.mjs, src/game/item_art_engine.mjs, src/forge/asset_registry.mjs, src/forge/rigging_skinning.mjs, src/forge/materials_vfx.mjs, src/forge/history_intent_export.mjs, index.html",
+      "evidence": "Verified 2026-12-18: All runtime imports across src/game/, src/forge/, and KIZUNA_CHARACTER_FORGE.html decoupled into src/shared/; / and /index.html serve KIZUNA.html cleanly; 111/111 tests passing. Creator approved 2026-12-19 under CMP-05.",
+      "status": "COMPLETED",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "CMP-04",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Boss Sandbox and Pipeline",
+      "requirement": "Package Live Roster Parity, Scale & Co-op Scope Brief in Cold Review",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-01"
+      ],
+      "implementation": "KIZUNA_COLD_REVIEW.html",
+      "evidence": "Verified 2026-12-19: KIZUNA_COLD_REVIEW.html upgraded with #combat-calibration hash routing, Combat Calibration Library table (7 classes), CG-04 read-only Co-op v1.0 scope toggle (Track A vs Track B), CG-02 live 21 non-pass items table (20 P1_BENCHMARK_PARITY + 1 P2_MEDIUM, excluding P3_PROTECTED_PASS), CG-03 Hollow Warden/Gatekeeper/Storm/Pork King panel with truthful fallback detection for core_secrets.kpack.json, and CG-01 14-form Wave 1/2 matrix. tests/cmp03_cmp04_decoupling_and_cold_review.test.mjs (4/4), tests/protected_baseline_lock.test.mjs (2/2), module syntax check, compile_applet, and lint_applet all passed. CREATOR_DECISIONS_RECORD.json remains absent. Creator approved 2026-12-19 under CMP-05.",
+      "status": "COMPLETED",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "CMP-05",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Production Planning",
+      "requirement": "Creator Authority Milestone (CG-01..CG-04 Decisions)",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-01",
+        "CMP-04"
+      ],
+      "implementation": "pipeline/CREATOR_DECISIONS_RECORD.json",
+      "evidence": "Creator approved 2026-12-19: pipeline/CREATOR_DECISIONS_RECORD.json written with CG-01 A, CG-02 A, CG-03 A (Hollow Warden assigned fixed Citadel Wave 27 guardian slot matching CITADEL_31_WAVES), CG-04 B/Track B (Single-Player v1.0 first), CMP-03/04/06/11/24 approved, CMP-02 deploy held, and CMP-22 byte-identical Sandbox mirror policy confirmed.",
+      "status": "COMPLETED",
+      "creatorAuthority": "CG-01 + CG-02 + CG-03 + CG-04"
+    },
+    {
+      "id": "CMP-23",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Scale and 2.5D Projection",
+      "requirement": "Lock Canonical World-Unit Spec, 2.5D Elevation Gate & Unified Scale Metadata",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05"
+      ],
+      "implementation": "src/game/scale_projection_contract.mjs, src/game/hero_avatar_rig.mjs, pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json",
+      "evidence": "Wave 1 executed 2026-12-19: Created src/game/scale_projection_contract.mjs (1 WU = 64px, hero scales 0.52/0.58, independent Visual/Collision/Reach/Telegraph profiles, 2.5D elevation contact bands), wired src/game/hero_avatar_rig.mjs to derive HERO_DEFAULT_SCALE/HERO_WEREWOLF_SCALE from it, synced stale 0.42/0.48 metadata in pipeline/KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json to 0.52/0.58 (CREATOR_APPROVED_CG01_WAVE1). Verified: tests/cmp23_scale_projection_contract.test.mjs (3/3), compile_applet, lint_applet. Creator approved 2026-12-19.",
+      "status": "COMPLETED",
+      "creatorAuthority": "CG-01 Scale Approval"
+    },
+    {
+      "id": "CMP-22",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Boss Sandbox and Pipeline",
+      "requirement": "Build Universal Scale & Collision Calibration Mode + Parity Tools in Boss Sandbox",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05"
+      ],
+      "implementation": "KIZUNA_CREATOR_SANDBOX.html, src/forge/sandbox_calibration_overlay.mjs",
+      "evidence": "Updated 2026-12-20: Added Unreal-style 16-frame Animation Insights trace & #cmp22InsightsBtn dock toggle in src/forge/sandbox_calibration_overlay.mjs while preserving KIZUNA_CREATOR_SANDBOX.html SHA-256 lock and CALIBRATION_OVERLAY_VERSION=1.0.0-cmp22; verified live in Chromium.",
+      "status": "COMPLETED",
+      "creatorAuthority": "Creator Sandbox Usability Check"
+    },
+    {
+      "id": "CMP-08",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Boss Art and Packs",
+      "requirement": "Bake Missing core_secrets, boss_gatekeeper, boss_storm & Forged Insect Projectile Packs",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05"
+      ],
+      "implementation": "models/pack/core_secrets.kpack.json, models/pack/boss_gatekeeper.kpack.json, models/pack/boss_storm.kpack.json, models/pack/core_insects.kpack.json, models/pack/pack_manifest.json, src/game/boss_attack_catalog.mjs",
+      "evidence": "Executed 2026-12-19: scripts/tools/bake_missing_cmp08_packs.mjs baked schema-compliant KIZUNA_KPACK_RLE_V1 packs for core_secrets.kpack.json (including hollow_summoning_stone), boss_gatekeeper.kpack.json, boss_storm.kpack.json, and Forged Insect projectiles in core_insects.kpack.json; pack_manifest.json updated; CANONICAL_BOSS_PROJECTILE_KEYS now 30/30 non-empty. Protected 6 benchmark SHAs untouched.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "CG-03 Pack Visual Approval"
+    },
+    {
+      "id": "CMP-12",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Universal Combat Engine",
+      "requirement": "Migrate Player Melee & Non-Benchmark Boss Melee onto Unified Swept 2.5D Contact Engine",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-05",
+        "CMP-23"
+      ],
+      "implementation": "src/game/attack_spatial_contract.mjs, src/game/combat_engine.mjs",
+      "evidence": "Consolidated 2026-12-20: visual-only sprite micro-freeze hitstop (zero 60 Hz sim pause), universal FSM active across Sev/SevF/mobs/elites/bosses, attack_spatial_contract.mjs consumes shared weapon phase transforms, creation+boundary validateFiniteProjectile active.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "Creator combat feel & hitbox parity check"
+    },
+    {
+      "id": "CMP-13",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Universal Combat Engine",
+      "requirement": "Full-Roster Director Timeline Parity, indie.A02 Repair & Pip/Pop Dual-Boss Coordinator",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-08",
+        "CMP-12",
+        "CMP-22"
+      ],
+      "implementation": "src/game/boss_director.mjs",
+      "evidence": "Updated 2026-12-20: Tightened the 2 remaining non-protected P2_MEDIUM telegraphs (dreadnot.A02 dread_giant_plasma projRadius=teleRadius=24 and isoka.A03 isoka_blessed_hammer spoke radius=12/reach=maxRingRange-14) in src/game/boss_director.mjs without mutating protected benchmarks.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "Creator full-roster cold review pass"
+    },
+    {
+      "id": "CMP-14",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Progression, NG and Secrets",
+      "requirement": "Repair Progression: Clear EXCEL_TBD_BOSS_SLOTS, Wire Hollow Warden, Split NG+ Secret Flags & Add Pig Elite",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-13"
+      ],
+      "implementation": "src/game/contracts.mjs, src/game/boss_director.mjs, src/game/save_codex.mjs",
+      "evidence": "Executed 2026-12-19 per Creator clarifying answers: Kept EXCEL_TBD_BOSS_SLOTS flagged EXCEL_SLOT_TBD until defined. Implemented optional Diablo II Tristram-style Hollow Warden 3-Summoning-Stone special trigger (max 1/run, player must still defeat scheduled floor boss via isScheduledBossDefeated). Folded full Run Loop rules (elite quota 2..4, 30s/480px spawn trigger, Wave 1 90s fallback, 10-offer Gem Vendor, runSecrets NG+ split in save_codex.mjs) and passed 300-run deterministic proof (violations=0).",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "CMP-15",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "UI/UX and Onboarding",
+      "requirement": "Fix KIZUNA.html: Sync 30-Boss Copy, Add Keybind Remapping UI, Activate First-Save Opening & FTUE Legend",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-14"
+      ],
+      "implementation": "KIZUNA.html, src/game/ui_theme.css",
+      "evidence": "Executed 2026-12-19: Wired 10-offer Gem Vendor UI (#shop-gem-vendor-panel), Keybind Remapping UI (#set-keybinds-grid, preserving Space=Dash & Auto-Signature), Reduced Motion (#set-reduced-motion), Audio Event Captions (#set-audio-captions), and FTUE Telegraph/Graze & Hollow Warden legend (#ftue-telegraph-legend) in KIZUNA.html. Verified 0 stale 28-Boss strings and Track B single-player v1.0 gating.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "Creator UI/FTUE pass"
+    },
+    {
+      "id": "CMP-25",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "QA and Release Engineering",
+      "requirement": "External Playtest Gate: Playwright Chrome E2E Smoke, Single-Player 60 FPS Check & Rollback Tag",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-03",
+        "CMP-15"
+      ],
+      "implementation": "tests/e2e/playtest_gate.spec.mjs, pipeline/EXTERNAL_PLAYTEST_SIGNOFF.json",
+      "evidence": "Executed 2026-12-19: Full chain verification passed across CMP-07/08/12/13/14/15/25 unit suites, 300-run deterministic proof, inline module syntax checks, compile_applet, and lint_applet. CMP-02 Firestore deploy remains HELD.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "External Playtest Go/No-Go Sign-Off"
+    },
+    {
+      "id": "CMP-06",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Story, Cinematics and Audio",
+      "requirement": "Expand Audio Engine to 30 Boss Motifs, Cancellable WebAudio Scheduler & Combat Foley",
+      "priority": "P1",
+      "dependencies": [],
+      "implementation": "src/game/audio_engine.mjs",
+      "evidence": "Verified 2026-12-19: src/game/audio_engine.mjs expanded to 30/30 canonical boss motifs (preserving BOSS_MOTIFS_21 and exclusive Pip & Pop banana motif), 7 terrain motifs, and 39 foley events (adding 11 legacy SFX hooks). Added _initBusGraph() (master DynamicsCompressor limiter, BGM duckGain, guarded ConvolverNode reverb bypass), leak-free voice accounting (_trackVoice/_releaseVoice/_reapExpiredVoices + sync throw rollback + leak-safe playFree()), per-type throttles with startup prev!==undefined bugfix, priority bypass headroom, visibilitychange suspend/resume wired in KIZUNA.html, captions API, and truthful core_secrets.kpack.json fallback note exposed in KIZUNA_COLD_REVIEW.html (#cdAudioStatusPanel). Verified: tests/cmp06_audio_engine.test.mjs (4/4), tests/cmp03_cmp04_decoupling_and_cold_review.test.mjs (4/4), tests/kizuna_engine.test.mjs (9/9), tests/protected_baseline_lock.test.mjs (2/2), inline module syntax check, compile_applet, and lint_applet all passed. Batched with CMP-04 for Creator review; CREATOR_DECISIONS_RECORD.json remains absent. Creator approved 2026-12-19 under CMP-05.",
+      "status": "COMPLETED",
+      "creatorAuthority": "Creator audio feel pass"
+    },
+    {
+      "id": "CMP-07",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Story, Cinematics and Audio",
+      "requirement": "Expand Dacerd Lore & Milestone Boss Entrance/Defeat Cinematics",
+      "priority": "P2",
+      "dependencies": [
+        "CMP-06"
+      ],
+      "implementation": "src/game/dacerd_story.mjs, src/game/cinematics_tutorial.mjs",
+      "evidence": "Executed 2026-12-19: Expanded src/game/dacerd_story.mjs with MILESTONE_DIALOGUE_BEATS & getMilestoneBossDialogue tied to BOSS_MOTIFS_30 and updated Wave 27 lore to reflect the Creator-ruled optional Hollow Warden 3-Summoning-Stone Tristram trigger.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "Creator narrative approval"
+    },
+    {
+      "id": "CMP-09",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Boss Animation and Secondary Motion",
+      "requirement": "Add Physics-Driven Boss Secondary Motion (Springs + Prebaked Frames)",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-08"
+      ],
+      "implementation": "src/forge/animation_timeline.mjs, src/game/arena_renderer.mjs",
+      "evidence": "Consolidated 2026-12-20: ASCII-styled secondary motion glyphRows rendered via unified stepSecondarySpring in arena_renderer.mjs (zero ctx.filter/shadowBlur/gradients), Forge spring parameter reconciliation added in universal_animation_controller.mjs.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "Creator animation motion approval"
+    },
+    {
+      "id": "CMP-10",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Avatars and Scale",
+      "requirement": "Execute Wave 2 Sev/SevF Calibration (Swarm, Tempest, Void) & Full Hero Animation States",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-05",
+        "CMP-23"
+      ],
+      "implementation": "models/pack/core_heroes.kpack.json",
+      "evidence": "Verified 2026-12-20: All 6 Wave 2 hero entities (hero_sev/hero_sevf x swarm/tempest/void) verified with 8/8 directions and 8/8 poses in core_heroes.kpack.json without touching Wave 1 Fire/Ice Valkyrie wing frames.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "Creator Wave 2 Avatar Sign-Off"
+    },
+    {
+      "id": "CMP-24",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Tools, 3D Forge and Part Catalog",
+      "requirement": "Wire Unconnected 3D Forge Helpers, Upgrade Part Catalog Metadata & Build Creator Automation Tools",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-03"
+      ],
+      "implementation": "KIZUNA_CHARACTER_FORGE.html, src/forge/asset_registry.mjs, scripts/tools/",
+      "evidence": "Verified 2026-12-18: KIZUNA_CHARACTER_FORGE.html wired with selCatalogStatus, catalogSchemaBanner, itemForgeIoUMeter, btnOpenAll233ContactSheet, dlg233ContactSheet, and Forge toolkit exports while preserving 0 ctx.filter, 0 shadowBlur, and 1 radial gradient. Creator approved 2026-12-19 under CMP-05.",
+      "status": "COMPLETED",
+      "creatorAuthority": "Creator Tools Productivity Review"
+    },
+    {
+      "id": "CMP-11",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Item Forge and Item Art",
+      "requirement": "Author Bespoke Aura-OFF Visual Overrides Across High-Overlap Item Classes (233 Items)",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-03",
+        "CMP-24"
+      ],
+      "implementation": "src/game/item_art_engine.mjs",
+      "evidence": "Verified 2026-12-18: Global Craftsmanship Library, 233-item identity records, and Aura-OFF same-class silhouette IoU <= 0.72 with 0 collisions enforced without modifying CALIBRATION_5_RECIPES or CALIBRATION_8_RECIPES. Creator approved 2026-12-19 under CMP-05.",
+      "status": "COMPLETED",
+      "creatorAuthority": "Creator Aura-OFF Blind Recognition Check"
+    },
+    {
+      "id": "CMP-16",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "UI/UX and Accessibility",
+      "requirement": "Complete Accessibility Suite, Audio Captions & Story/Avatar Polish in KIZUNA.html",
+      "priority": "P2",
+      "dependencies": [
+        "CMP-07",
+        "CMP-10",
+        "CMP-15"
+      ],
+      "implementation": "KIZUNA.html",
+      "evidence": "Verified 2026-12-20: Wired getMilestoneBossDialogue entrance/defeat beats and Rotation 2 (Level 16) A06 unlock announcement in KIZUNA.html alongside existing reduced motion, audio captions, and keybind remapping UI.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "Creator Accessibility Sign-Off"
+    },
+    {
+      "id": "CMP-18",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Performance and Chrome Stability",
+      "requirement": "Run Chromium Integrated-GPU 60 FPS Full-Run Stress Profiling & Eliminate Heap Stalls",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-09",
+        "CMP-16"
+      ],
+      "implementation": "src/game/kpack_streamer.mjs, src/game/arena_renderer.mjs",
+      "evidence": "Verified 2026-12-20: kizuna_chrome_perf.test.mjs PASS (zero ctx.filter, zero shadowBlur, zero per-frame radial gradients across hot loops). Hardware GPU 60 FPS soak remains external pending.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "60 FPS performance proof"
+    },
+    {
+      "id": "CMP-17",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Cooperative Multiplayer",
+      "requirement": "Authoritative Co-op PvE WebSocket Sim & Lobby UI (Post-Playtest Track per CG-04)",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-02",
+        "CMP-14",
+        "CMP-25"
+      ],
+      "implementation": "src/game/coop_session_manager.mjs, server.js, KIZUNA.html",
+      "evidence": "Consolidated 2026-12-20: LAN host server routed onto canonical getCanonicalBossAttackSpec, resolveAttackContractDescriptor, evaluateUniversal25DContact, visual-only hitstop, universal FSM, and shared finite projectile validator; 4P parity test green.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "CG-04 Co-op launch gate"
+    },
+    {
+      "id": "CMP-19",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "QA and Release Engineering",
+      "requirement": "Full Playwright Chrome Regression, Concurrency Flake Fix & Live Firestore Emulator CI",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-11",
+        "CMP-17",
+        "CMP-18",
+        "CMP-25"
+      ],
+      "implementation": "tests/, tests/e2e/",
+      "evidence": "Verified 2026-12-20: Full automated suite passing + honest docs/HUMAN_EXPERIENCE_PREMORTEM_100RUN.md separating Measured Facts, Unavailable Telemetry, Expert Judgments, 8 Hypothetical Personas, Top 20 UX risks, and pending real human playtest feedback.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "CMP-20",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "QA and Release Engineering",
+      "requirement": "Build Production Release Bundler (dist/), Asset Compression, CSP Headers & Clean-Room Check",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-19"
+      ],
+      "implementation": "package.json, scripts/build_release.mjs",
+      "evidence": "Consolidated 2026-12-20: dist/ rebuilt (255 files, 523.99 MB, 31 gz sidecars, 3/3 SHA-256 locks PASS) and verified live standalone boot on port 3199 with HTTP 200 across HTML, manifest, core_heroes.kpack.json, and consolidated modules.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "CMP-21",
+      "origin": "pipeline/KIZUNA_COMPLETION_WORKLIST.json",
+      "category": "Production Planning",
+      "requirement": "Final Gold Release Candidate Audit, Zero-Regression Check & Creator Sign-Off (CG-05)",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-20"
+      ],
+      "implementation": "pipeline/RELEASE_CANDIDATE_SIGNOFF.json",
+      "evidence": "Updated 2026-12-20: CMP-02 firestore.rules ESLint PASS + live DeployRules SUCCEEDED; Storm Sovereign held EXCEL_SLOT_TBD; src/shared/boundary_schemas.mjs (14 schemas) + tests/architecture_boundaries_and_schemas.test.mjs PASS; canonical docs (README + 7 docs/*.md) and 6 pipeline/*.md audit/ETA/premortem reports completed. Pending external human playtest, iGPU soak, physical 2-PC LAN, JDK emulator, and CG-05 sign-off.",
+      "status": "EXECUTED_PASS_PENDING_CREATOR_REVIEW",
+      "creatorAuthority": "CG-05 Final Gold Authorization"
+    },
+    {
+      "id": "CG-01",
+      "origin": "pipeline/CREATOR_DECISIONS_RECORD.json",
+      "category": "Creator Gate",
+      "requirement": "Approve Wave 1 Sev/SevF avatars and Wobble/Honey Bear A01 swept-contact calibration; lock canonical 1 WU = 64px world-unit spec and hero render scales (humanoid 0.52 / werewolf beast 0.58).",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "CMP-23, CMP-10",
+      "evidence": "Signed by Creator (swimmer.kyle168@gmail.com) at 2026-12-19T07:59:54.000Z",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "APPROVED"
+    },
+    {
+      "id": "CG-02",
+      "origin": "pipeline/CREATOR_DECISIONS_RECORD.json",
+      "category": "Creator Gate",
+      "requirement": "Keep the 6 protected benchmark boss packs and attack geometries (ronin, brinebeard, frost, lina_reverse, vespa, moonhowl) strictly frozen under SHA-256 locks. Do not mutate protected benchmark packs; repair unapproved non-protected parity defects (notably indie.A02 P2_MEDIUM -> >=85% precision) and migrate non-protected boss slots.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "policy_lock",
+      "evidence": "Signed by Creator (swimmer.kyle168@gmail.com) at 2026-12-19T07:59:54.000Z",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "APPROVED"
+    },
+    {
+      "id": "CG-03",
+      "origin": "pipeline/CREATOR_DECISIONS_RECORD.json",
+      "category": "Creator Gate",
+      "requirement": "Approve missing pack production (core_secrets.kpack.json, boss_gatekeeper.kpack.json, boss_storm.kpack.json, Forged Insect projectiles), KEEP unauthored attack definitions flagged EXCEL_SLOT_TBD until Creator defines them (do not invent Pork King, Hollow Warden, Storm, Crystal Warden, or indie.A06), and implement Hollow Warden as an optional Diablo II Tristram-style 3 Summoning Stones special trigger once per 30-wave run.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "CMP-08, CMP-14",
+      "evidence": "Signed by Creator (swimmer.kyle168@gmail.com) at 2026-12-19T07:59:54.000Z",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "APPROVED"
+    },
+    {
+      "id": "CG-04",
+      "origin": "pipeline/CREATOR_DECISIONS_RECORD.json",
+      "category": "Creator Gate",
+      "requirement": "Track B — Launch v1.0 Single-Player First (~0.542 eng-days). Cleanly gate stub co-op/multiplayer UI out of v1.0 player builds and defer full 60 Hz WebSocket authoritative Co-op PvE to v1.1.",
+      "priority": "P0",
+      "dependencies": [],
+      "implementation": "policy_lock",
+      "evidence": "Signed by Creator (swimmer.kyle168@gmail.com) at 2026-12-19T07:59:54.000Z",
+      "status": "PRESERVED_APPROVED",
+      "creatorAuthority": "APPROVED"
+    },
+    {
+      "id": "BLK-01",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Combat Readability & Fairness",
+      "requirement": "207/210 boss attack slots and player melee still use legacy/projectile collision instead of unified swept 2.5D contact",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-001"
+      ],
+      "implementation": "Agent B",
+      "evidence": "100% of active boss and player melee attacks execute via canonical timeline + physical contact/telegraph parity with 0 unwarned damage.",
+      "status": "IMPLEMENTED_VERIFIED_RUNTIME",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-02",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Progression & Content Lock",
+      "requirement": "EXCEL_TBD_BOSS_SLOTS silently restricts Pork King, Hollow Warden, Storm, and Crystal Warden to A01-only and locks Indie A06",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-002"
+      ],
+      "implementation": "Agent F",
+      "evidence": "RC_J:EXCEL_SLOT_TBD_FLAGGED === 0; Rot 1 (A01-A05), Rot 2 (A01-A06), NG+ (A01-A07) unlock properly for every canonical boss.",
+      "status": "CREATOR_HOLD_EXCEL_SLOT_TBD",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-03",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Missing Critical Pack Assets",
+      "requirement": "models/pack/core_secrets.kpack.json missing from disk (404); boss_gatekeeper and boss_storm packs missing",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-003"
+      ],
+      "implementation": "Agent C",
+      "evidence": "core_secrets.kpack.json, boss_gatekeeper.kpack.json, and boss_storm.kpack.json exist on disk, pass schema validation, and load with 0 HTTP 404s.",
+      "status": "IMPLEMENTED_VERIFIED_ON_DISK",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-04",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Unreachable Canonical Boss",
+      "requirement": "hollowwarden is excluded from REGULAR_24_BOSS_IDS and missing from SECRET_BOSS_IDS (never spawns)",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-004"
+      ],
+      "implementation": "Agent F",
+      "evidence": "Hollow Warden has a Creator-approved unlock/spawn path verified in full run simulation.",
+      "status": "IMPLEMENTED_VERIFIED_TRISTRAM_TRIGGER",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-05",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Server Security Vulnerability",
+      "requirement": "server.js exposes unauthenticated POST /api/workspace/write-file and POST/DELETE /api/forge/characters routes",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-005"
+      ],
+      "implementation": "Agent K",
+      "evidence": "Studio file/forge write endpoints are gated off in production mode (403/404) and protected by CSRF/localhost checks in dev mode.",
+      "status": "IMPLEMENTED_VERIFIED_PROD_403",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-06",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Deployment & Entry Routing",
+      "requirement": "index.html launches KIZUNA_CHARACTER_FORGE.html by default and runtime code imports from 1.3 GB kizuna-2-handoff/",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-007"
+      ],
+      "implementation": "Agent M",
+      "evidence": "index.html routes players to KIZUNA.html; src/ has zero imports from kizuna-2-handoff/; clean dist/ build runs standalone.",
+      "status": "IMPLEMENTED_VERIFIED_CLEAN_DIST",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-07",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Co-op Multiplayer Scope / Readiness",
+      "requirement": "coop_session_manager.mjs is an in-memory lobby/seed prototype with zero real-time simulation sync and zero game UI",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-006"
+      ],
+      "implementation": "Agent L",
+      "evidence": "Either real-time authoritative WebSocket co-op passes 2-client Playwright verification OR Creator formally scopes v1.0 as Single-Player and gates co-op UI off.",
+      "status": "CREATOR_RULED_TRACK_B_AND_LAN_LOOPBACK_PASS",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-08",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Zero Browser / Visual Verification",
+      "requirement": "No Playwright Chrome E2E, FPS telemetry, or live Firestore Emulator verification exists in the automated pipeline",
+      "priority": "P0",
+      "dependencies": [
+        "RISK-010"
+      ],
+      "implementation": "Agent M",
+      "evidence": "Green Playwright Chromium E2E + 60 FPS stress gate + 16-case Firestore Emulator pass.",
+      "status": "PARTIAL_EXTERNAL_HARDWARE_AND_JDK_REQUIRED",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-09",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Benchmark & Indie Combat Parity",
+      "requirement": "21 P1_BENCHMARK_PARITY slots across 6 protected bosses + indie.A02 P2_MEDIUM remain unresolved in parity audit",
+      "priority": "P1",
+      "dependencies": [
+        "RISK-009"
+      ],
+      "implementation": "Agent B",
+      "evidence": "indie.A02 fixed to >=85% precision; Creator explicitly signs off on whether protected benchmark hitboxes/telegraphs remain locked or recalibrate.",
+      "status": "REDUCED_19_TO_8_P1_ZERO_P2",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-10",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Forged Boss Projectile Assets",
+      "requirement": "35 attack slots across 3 Forged Insect bosses, Gatekeeper, and Storm use empty projectile keys and procedural fallbacks",
+      "priority": "P1",
+      "dependencies": [
+        "RISK-011"
+      ],
+      "implementation": "Agent C",
+      "evidence": "All 30 canonical bosses possess authored projectile sprites bound in CANONICAL_BOSS_PROJECTILE_KEYS.",
+      "status": "IMPLEMENTED_30_OF_30_CANONICAL_KEYS",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-11",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "Sev/SevF Wave 2 Avatars",
+      "requirement": "6 of 14 hero forms (swarm, tempest, void x Sev/SevF) are DEFERRED_WAVE2_PENDING_REVIEW",
+      "priority": "P1",
+      "dependencies": [
+        "RISK-013"
+      ],
+      "implementation": "Agent E",
+      "evidence": "All 14 hero transformation forms calibrated, socket-verified, IoU < 0.80, and Creator-approved.",
+      "status": "IMPLEMENTED_PENDING_CREATOR_WAVE2_REVIEW",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-12",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "NG+ Secret Persistence Bug",
+      "requirement": "Global saveData.secrets flags block Pork King, Gatekeeper, and Storm re-entry in NG+ runs",
+      "priority": "P1",
+      "dependencies": [
+        "RISK-015"
+      ],
+      "implementation": "Agent F",
+      "evidence": "Per-run secret portal progress cleanly resets across new runs / NG+ while account codex unlocks persist.",
+      "status": "IMPLEMENTED_VERIFIED_NG_SPLIT",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "BLK-13",
+      "origin": "pipeline/KIZUNA_RELEASE_BLOCKERS.json",
+      "category": "UI Accuracy, FTUE & Accessibility",
+      "requirement": "Stale '28-Boss' copy, skipped opening beat, missing keybind UI, missing 9 boss audio motifs, and no Reduced Motion toggle",
+      "priority": "P1",
+      "dependencies": [
+        "RISK-017"
+      ],
+      "implementation": "Agent G",
+      "evidence": "30-boss UI copy synced, keybinds remappable, first-run opening active, 30 audio motifs, and Reduced Motion/Caption toggles functional.",
+      "status": "IMPLEMENTED_VERIFIED_UI_AUDIO_A11Y",
+      "creatorAuthority": "CMP-21 / CG-05"
+    },
+    {
+      "id": "DIR-NOVA-GRAMMAR",
+      "origin": "user_directive_2026_12_20",
+      "category": "Skills / Nova Calibration",
+      "requirement": "Shared non-destructive 6-stage radial wavefront animation grammar (Formation -> Compression -> Release -> Expanding Wavefront -> Contact -> Dissipation) with materially distinct Ice/Lightning/Fire/Void/Poison/Physical profiles.",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-12",
+        "CMP-13"
+      ],
+      "implementation": "src/game/radial_wavefront_grammar.mjs, src/game/combat_engine.mjs, src/game/arena_renderer.mjs, src/game/boss_director.mjs, src/shared/boundary_schemas.mjs",
+      "evidence": "tests/radial_wavefront_and_alignment.test.mjs (4/4 PASS), boundary validator #16 added.",
+      "status": "IMPLEMENTED_VERIFIED_UNIT",
+      "creatorAuthority": "Creator visual cold-test review"
+    },
+    {
+      "id": "DIR-SPRING-ALIGN",
+      "origin": "user_directive_2026_12_20",
+      "category": "Secondary Motion",
+      "requirement": "Reconcile cosmetic secondary spring label mismatch between universal_animation_controller.mjs and boss_enhancement_layer.mjs (ronin: robe_hem, brinebeard: chain_link).",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-09"
+      ],
+      "implementation": "src/game/universal_animation_controller.mjs",
+      "evidence": "tests/radial_wavefront_and_alignment.test.mjs verifies 100% agreement across all BOSS_ENHANCEMENT_PROFILES.",
+      "status": "IMPLEMENTED_VERIFIED_UNIT",
+      "creatorAuthority": "CMP-09 Creator visual sign-off"
+    },
+    {
+      "id": "DIR-STORM-RECOVERY",
+      "origin": "user_directive_2026_12_20",
+      "category": "Secret Boss Recovery",
+      "requirement": "Search repo/contracts/Excel records for any omitted Storm Sovereign spec; never invent canonical design if EXCEL_SLOT_TBD.",
+      "priority": "P0",
+      "dependencies": [
+        "CG-03"
+      ],
+      "implementation": "models/pack/boss_storm.kpack.json (exists, 3239 bytes), src/game/terrain_arena_system.mjs (stormpeak_tbd maxPerRun=0)",
+      "evidence": "Confirmed no hidden Excel spec exists on disk; CG-03 A explicitly keeps EXCEL_SLOT_TBD held.",
+      "status": "CREATOR_HOLD_EXCEL_SLOT_TBD",
+      "creatorAuthority": "Creator Storm Sovereign Excel slot spec"
+    },
+    {
+      "id": "DIR-VIDEO-QA",
+      "origin": "user_directive_2026_12_20",
+      "category": "Video QA & Reference Benchmarks",
+      "requirement": "Compare KIZUNA skills against real gameplay videos from D2, Dota 2, PoE 1/2, WC3, SC/BW, SC2, WoW, Secret of Mana, Midway of Madness; capture live KIZUNA Canvas2D frames; never fabricate video timestamps.",
+      "priority": "P0",
+      "dependencies": [
+        "DIR-NOVA-GRAMMAR"
+      ],
+      "implementation": "pipeline/KIZUNA_SKILL_VIDEO_TRANSFER_MATRIX.md, pipeline/video_qa_captures/*.png",
+      "evidence": "3 real Chromium Canvas2D screenshots captured and visually inspected (0 console errors); external streaming consecutive-frame video decoding marked VIDEO_UNAVAILABLE honestly.",
+      "status": "PARTIAL_VIDEO_UNAVAILABLE_EXTERNAL",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "DIR-FOUR-PERSPECTIVE",
+      "origin": "user_directive_2026_12_20",
+      "category": "Independent Multi-Perspective Review",
+      "requirement": "Synthesize Junior AAA, Senior AAA, Indie Developer, and Demoscene/Cartridge reviews across 5 passes each (Architecture, Runtime, Visual/Gameplay, Premortem, Adversarial).",
+      "priority": "P1",
+      "dependencies": [
+        "CMP-21"
+      ],
+      "implementation": "pipeline/KIZUNA_FOUR_PERSPECTIVE_REVIEW.md",
+      "evidence": "Grounded in actual disk audits, parity metrics (202/210), live screenshots, and real external hardware boundaries.",
+      "status": "IMPLEMENTED_VERIFIED_DOC",
+      "creatorAuthority": "NONE"
+    },
+    {
+      "id": "DIR-EXTERNAL-HW-GATES",
+      "origin": "user_directive_2026_12_20",
+      "category": "External Hardware & Human Testing",
+      "requirement": "15-min integrated-GPU 60 FPS soak, physical 2-PC Wi-Fi/LAN test, 5-10 real human playtests, local JDK Firestore Emulator (16 cases), cross-browser/gamepad matrix, CDN gzip/brotli headers.",
+      "priority": "P0",
+      "dependencies": [
+        "CMP-20",
+        "CMP-21"
+      ],
+      "implementation": "docs/EXTERNAL_VERIFICATION_RUNBOOKS.md (Runbooks A-F)",
+      "evidence": "Headless Linux container lacks physical iGPU, 2nd PC, human testers, and JVM/JDK; never fabricated.",
+      "status": "EXTERNAL_REQUIRED",
+      "creatorAuthority": "Creator external execution & CG-05 sign-off"
+    },
+    {
+      "id": "DIR-CHAT-ARCHIVE",
+      "origin": "user_directive_2026_12_20",
+      "category": "Context Recovery",
+      "requirement": "Verify lossless recovery of earliest pre-compaction chat turns.",
+      "priority": "P1",
+      "dependencies": [],
+      "implementation": "pipeline/KIZUNA_REQUIREMENTS_CANONICAL.json, pipeline/kizuna_complete_requirement_ledger.json",
+      "evidence": "Truncated pre-compaction chat bytes not directly accessible inside container; all durable requirements recovered from disk ledgers.",
+      "status": "SOURCE_UNAVAILABLE_CHAT_ARCHIVED_ON_DISK",
+      "creatorAuthority": "NONE"
+    }
+  ],
+  "worldArtBible": "docs/KIZUNA_WORLD_ART_BIBLE.md",
+  "gates6Axis": {
+    "G1_ENGINE": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS",
+      "VISUAL": "PASS",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "N/A",
+      "RELEASE": "READY_FOR_COLD_TEST"
+    },
+    "G2_COMBAT": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS",
+      "VISUAL": "PARTIAL",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "N/A",
+      "RELEASE": "OPEN_4_P1_BENCHMARKS"
+    },
+    "G3_ANIMATION": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS",
+      "VISUAL": "PARTIAL",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "BLOCKED_NO_VIDEO_DECODER",
+      "RELEASE": "OPEN"
+    },
+    "G4_CONTENT": {
+      "TECHNICAL": "PARTIAL",
+      "RUNTIME": "PASS",
+      "VISUAL": "PARTIAL",
+      "CREATOR": "BLOCKED_STORM_TBD",
+      "EXTERNAL": "N/A",
+      "RELEASE": "OPEN_STORM_EXCEL_TBD"
+    },
+    "G5_TERRAIN": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS",
+      "VISUAL": "UPGRADED_PENDING_CREATOR",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "N/A",
+      "RELEASE": "OPEN_CREATOR_VISUAL"
+    },
+    "G6_UI_ART": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS",
+      "VISUAL": "UPGRADED_PENDING_CREATOR",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "N/A",
+      "RELEASE": "OPEN_CREATOR_VISUAL"
+    },
+    "G7_ITEMS": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS",
+      "VISUAL": "PARTIAL_NOT_PROVEN_BY_IOU",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "N/A",
+      "RELEASE": "OPEN_CREATOR_VISUAL"
+    },
+    "G8_SAVES_CLOUD": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS_LOCAL",
+      "VISUAL": "UPGRADED_PENDING_CREATOR",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "BLOCKED_NO_JDK_EMULATOR",
+      "RELEASE": "READY_LOCAL"
+    },
+    "G9_AUDIO_A11Y": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "PASS",
+      "VISUAL": "PASS",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "N/A",
+      "RELEASE": "READY_FOR_COLD_TEST"
+    },
+    "G10_LAN_COOP": {
+      "TECHNICAL": "PASS",
+      "RUNTIME": "LOOPBACK_PASS",
+      "VISUAL": "UPGRADED_PENDING_CREATOR",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "BLOCKED_PHYSICAL_2PC_LAN",
+      "RELEASE": "OPEN_PHYSICAL_TEST"
+    },
+    "G11_PERF_IGPU": {
+      "TECHNICAL": "PASS_ZERO_BLUR_FILTER",
+      "RUNTIME": "HEADLESS_PASS",
+      "VISUAL": "N/A",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "BLOCKED_WEAK_IGPU_SOAK",
+      "RELEASE": "OPEN_HARDWARE_SOAK"
+    },
+    "G12_CREATOR": {
+      "TECHNICAL": "N/A",
+      "RUNTIME": "N/A",
+      "VISUAL": "PENDING",
+      "CREATOR": "PENDING",
+      "EXTERNAL": "N/A",
+      "RELEASE": "OPEN_HUMAN_COLD_TEST"
+    },
+    "G13_GOLD": {
+      "TECHNICAL": "LOCAL_DIST_READY",
+      "RUNTIME": "LOCAL_VERIFIED",
+      "VISUAL": "PENDING",
+      "CREATOR": "NOT_APPROVED",
+      "EXTERNAL": "NOT_PUBLISHED",
+      "RELEASE": "NOT_PUBLIC_GOLD"
+    }
+  }
+}

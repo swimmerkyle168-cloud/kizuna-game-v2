@@ -19,14 +19,14 @@ import {
   stepActionTutorial,
 } from '../src/game/cinematics_tutorial.mjs';
 
-test('1. 3-Beat Citadel Opening advances deterministically, skips safely & supports reduced motion', () => {
-  assert.equal(OPENING_3_BEATS.length, 3);
+test('1. 4-Beat Citadel Opening advances deterministically, skips safely & supports reduced motion', () => {
+  assert.equal(OPENING_3_BEATS.length, 4);
   const pres = createPresentationState({ skipOpening: false, skipTutorial: false, reducedMotion: false });
   assert.equal(pres.opening.active, true);
-  assert.equal(getActiveOpeningBeat(pres).id, 'beat_1_threshold');
+  assert.equal(getActiveOpeningBeat(pres).id, 'beat_1_sahra_missing');
 
   for (let i = 0; i < 200; i++) stepOpeningBeat(pres, 1);
-  assert.equal(getActiveOpeningBeat(pres).id, 'beat_2_ribbon');
+  assert.equal(getActiveOpeningBeat(pres).id, 'beat_2_happi_searches');
 
   // Immediate skip preserves state cleanly
   const didSkip = skipCitadelOpening(pres);

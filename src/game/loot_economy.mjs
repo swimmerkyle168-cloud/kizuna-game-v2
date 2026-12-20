@@ -30,6 +30,12 @@ import {
   getBossOriginForItem,
 } from './item_art_engine.mjs';
 
+import {
+  enforceItemTraitContract,
+  resolveItemSpellExecutionSpec,
+  DETERMINISTIC_EQUIP_ORDER,
+} from '../shared/item_spell_contracts.mjs';
+
 export {
   BASE_TYPES_TABLE,
   AFFIX_POOL_59,
@@ -152,7 +158,7 @@ export function rollBossSignatureDrop(bossId, wave = 1, rng = Math.random) {
   const chosenId = ids[Math.floor(rng() * ids.length)];
   const tpl = MASTER_233_ITEMS_CATALOG.find((it) => it.id === chosenId);
   if (!tpl) return null;
-  const item = rollItemStats(tpl, rng);
+  const item = enforceItemTraitContract(rollItemStats(tpl, rng));
   const stars = wave >= 25 ? 2 : wave >= 10 ? 1 : (rng() < 0.35 ? 1 : 0);
   return applyStarUpgrade(item, stars);
 }
@@ -314,15 +320,25 @@ export function computeLoadoutStats(equipped) {
   let maxSigStar = 0;
 
   for (let i = 0; i < items.length; i++) {
-    const it = items[i];
+    const it = enforceItemTraitContract(items[i]);
     const iMult = calcStarMultiplier(it.stars || 0);
     maxSigStar = Math.max(maxSigStar, calcSignatureStarMultiplier(it.stars || 0));
     if (it.rolledImplicit) applyStatKey(it.rolledImplicit.key, it.rolledImplicit.value, iMult);
     if (it.rolledTraits) for (const [k, v] of Object.entries(it.rolledTraits)) applyStatKey(k, v, iMult);
     if (it.set) setCounts[it.set] = (setCounts[it.set] || 0) + 1;
     if (it.specialSpell?.key) {
+      const spSpec = resolveItemSpellExecutionSpec(it.specialSpell.key);
       const cdSec = parseInt(String(it.specialSpell.cooldown || '10'), 10) || 10;
-      activeSpells.push({ key: it.specialSpell.key, name: it.specialSpell.name, pattern: it.specialSpell.pattern || 'single', cooldownFrames: cdSec * 60 });
+      activeSpells.push({
+        key: it.specialSpell.key,
+        name: it.specialSpell.name,
+        pattern: it.specialSpell.pattern || 'single',
+        archetype: spSpec?.archetype || 'single',
+        cooldownFrames: spSpec?.cooldownFrames || (cdSec * 60),
+        itemId: it.id,
+        itemName: it.name,
+        slot: DETERMINISTIC_EQUIP_ORDER[i] || it.slot || 'arm',
+      });
     }
   }
   stats.sigStarMult = maxSigStar;
@@ -440,7 +456,7 @@ export function rollLootDropForWave(wave = 1, magicFindPct = 0, isBoss = false, 
     if (pool.length === 0) item = rollRandomD2Item('Rare', {}, rng);
     else {
       const tpl = pool[Math.floor(rng() * pool.length)];
-      item = rollItemStats(tpl, rng);
+      item = enforceItemTraitContract(rollItemStats(tpl, rng));
     }
   }
   const starRoll = rng();

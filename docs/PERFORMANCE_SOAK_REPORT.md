@@ -39,3 +39,14 @@ After updating `src/game/kpack_streamer.mjs` with `beginFrame()`, a `2.5 ms` / `
 - **Real Hardware GPU Frame Times (60 FPS Chrome):** **UNVERIFIED** — All measurements above were captured inside headless Chromium using CPU software Skia Canvas 2D rasterization (`SwiftShader`/CPU). Cold wave-pack transition `fillText` cost and 60 FPS steady-state frame pacing on physical desktop GPU hardware remain to be measured on target hardware.
 - **Physical Two-Machine LAN Playtest:** **UNVERIFIED** — Only automated headless deterministic simulation/harness proof (`0` hash mismatches across 11 overlapping ticks) has run in-container.
 - **Human Boss Cold-Test Batch 1–5 Visual Sign-Off:** **UNVERIFIED** — Sheets are generated and inspected automatically/programmatically; final creative sign-off is yours.
+
+---
+
+## 3. 2026-12-20 Post-Fix Headless Chromium Verification (`maxSyncRastersPerFrame = 1`)
+
+- **Frost `A04` (Wave 2 / Wave 16):** worst frame **`33.5 ms` / `11.1 ms`** (`< 50 ms`, `SLOW: 75f`, `0` console errors).
+- **Frost `A05` (Wave 2 / Wave 16):** worst frame **`5.7 ms` / `4.3 ms`** (`< 50 ms`, `CHILL: 96f`, `0` console errors).
+- **Frost `A06` (Wave 2 / Wave 16):** worst frame **`6.9 ms` / `3.6 ms`** (`< 50 ms`, `CHILL: 120f`, `0` console errors).
+- **40-Run Descent QC (`sev`/`sevf`, Waves 1–31 + NG+1, Kirby-64 combos):** worst frame **`41.9 ms`** (`< 50 ms`, `40/40` PASS, `0` console/page errors).
+- **Note:** Real hardware GPU frame times remain **`unverified`** (CPU software Skia in headless Chromium only).
+

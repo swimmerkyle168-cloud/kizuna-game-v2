@@ -1,0 +1,163 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch3",
+  "bossId": "dreadnot",
+  "displayName": "Dreadnought",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_dreadnot.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch3/dreadnot_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [],
+  "all7SlotsParity": [
+    {
+      "bossId": "dreadnot",
+      "slotId": "A01",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Plasma Orb Volley",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 28,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 120,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "dreadnot",
+      "slotId": "A02",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "4s Charged Giant Plasma",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 28,
+        "fire": 44,
+        "dur": 74
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 56,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "dreadnot",
+      "slotId": "A03",
+      "attackClass": "BEAM_CORRIDOR",
+      "name": "Thin Red Laser Beam",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 45,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "dreadnot",
+      "slotId": "A04",
+      "attackClass": "BEAM_CORRIDOR",
+      "name": "5s Heavy Red Charge Beam",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 30,
+        "fire": 48,
+        "dur": 78
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 62,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "dreadnot",
+      "slotId": "A05",
+      "attackClass": "TARGETED_ZONE",
+      "name": "3-Zone Rocket Barrage",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 132,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "dreadnot",
+      "slotId": "A06",
+      "attackClass": "SPREAD_FAN",
+      "name": "Cluster Homing 4-Missiles",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 230,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "dreadnot",
+      "slotId": "A07",
+      "attackClass": "TARGETED_ZONE",
+      "name": "Proximity Landmine Trap OHK",
+      "excelSlotTbd": false,
+      "timing": {
+        "lock": 42,
+        "fire": 70,
+        "dur": 106
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 80,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

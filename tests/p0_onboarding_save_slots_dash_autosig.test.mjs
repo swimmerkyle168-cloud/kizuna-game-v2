@@ -247,7 +247,7 @@ test('P0-4: Character customization sanitization validates all 6 fields and port
     },
   }, 'sev');
   assert.equal(sanitized.heroBase, 'sev');
-  assert.equal(sanitized.name, 'Sev');
+  assert.equal(sanitized.name, 'Happi');
   assert.deepEqual(sanitized.appearance, DEFAULT_PLAYER_APPEARANCE);
   assert.ok(PLAYER_CUSTOMIZATION_OPTIONS.palettes.length >= 5);
 

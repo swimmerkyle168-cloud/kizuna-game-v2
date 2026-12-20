@@ -426,6 +426,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 0,
       auraElement: 'fire',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'breach_ignite',
+      label: 'Thaws Ice Seals & Cracks Oil Braziers',
+      interactsWith: Object.freeze(['cracked_cache', 'frost_seal']),
+    }),
+    tacticalTradeoff: 'High mid-range coverage and Fire Aura priming, at slight cast-commit recoil.',
     rowsA: ELEMENTAL_PROJECTILE_FORMS.fire.rowsA,
     rowsB: ELEMENTAL_PROJECTILE_FORMS.fire.rowsB,
   }),
@@ -470,6 +476,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 0,
       auraElement: 'ice',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'quench_bridge',
+      label: 'Cools Ember Vents & Chills Boss Dash Lanes',
+      interactsWith: Object.freeze(['ember_vent']),
+    }),
+    tacticalTradeoff: 'Strong chill control and pierce, trading swiftness for draw poise.',
     rowsA: ELEMENTAL_PROJECTILE_FORMS.ice.rowsA,
     rowsB: ELEMENTAL_PROJECTILE_FORMS.ice.rowsB,
   }),
@@ -514,6 +526,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 0,
       auraElement: 'void',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'astral_beacon',
+      label: 'Triggers Hidden Switches & Hunts Around Pillars',
+      interactsWith: Object.freeze(['rune_pylon', 'shard_mirror']),
+    }),
+    tacticalTradeoff: 'Effortless evasion uptime (+5% strafe), trading raw single-target burst.',
     rowsA: ELEMENTAL_PROJECTILE_FORMS.void.rowsA,
     rowsB: ELEMENTAL_PROJECTILE_FORMS.void.rowsB,
   }),
@@ -558,6 +576,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 0,
       auraElement: 'lightning',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'rune_resonate',
+      label: 'Charges Citadel Rune Pylons & Pierces Guard Shields',
+      interactsWith: Object.freeze(['rune_pylon']),
+    }),
+    tacticalTradeoff: 'Wall-to-wall rail penetration, balanced by rooted firing stance (-22% strafe).',
     rowsA: ELEMENTAL_PROJECTILE_FORMS.lightning.rowsA,
     rowsB: ELEMENTAL_PROJECTILE_FORMS.lightning.rowsB,
   }),
@@ -602,6 +626,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 0,
       auraElement: 'poison',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'wide_sweep',
+      label: 'Sweeps Briar Clusters & Multi-Trigger Seals',
+      interactsWith: Object.freeze(['cracked_cache', 'shard_mirror']),
+    }),
+    tacticalTradeoff: 'Deadly 3-barb close shotgun, risking proximity to boss slam arcs.',
     rowsA: ELEMENTAL_PROJECTILE_FORMS.poison.rowsA,
     rowsB: ELEMENTAL_PROJECTILE_FORMS.poison.rowsB,
   }),
@@ -647,6 +677,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 0,
       auraElement: 'void',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'prism_reflect',
+      label: 'Refracts Off Sanctuary Mirrors & Vault Angles',
+      interactsWith: Object.freeze(['shard_mirror', 'rune_pylon']),
+    }),
+    tacticalTradeoff: 'Wall-bank geometric coverage; relies on room edges for multi-hit bounce.',
     rowsA: [
       '      ./\\      ',
       '   .:/##@\\:.   ',
@@ -703,6 +739,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 0,
       auraElement: 'physical',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'gale_stride',
+      label: 'Grants +12% Strafe Swiftness & Clears Swarms',
+      interactsWith: Object.freeze(['rune_pylon']),
+    }),
+    tacticalTradeoff: 'Highest strafe mobility and cadence, trading single-hit armor punch.',
     rowsA: [
       '     ..---\\     ',
       ' ~~--===##@@>>> ',
@@ -755,6 +797,12 @@ export const BASE_DROP_SKILLS_8 = Object.freeze({
       explodeRadius: 92,
       auraElement: 'fire',
     }),
+    citadelUtility: Object.freeze({
+      tag: 'demolition_breach',
+      label: 'Shatters Cracked Citadel Caches & Barricades',
+      interactsWith: Object.freeze(['cracked_cache', 'frost_seal']),
+    }),
+    tacticalTradeoff: 'Colossal blast burst and demolition utility, at heavy -28% throw slowdown.',
     rowsA: [
       '      .,*\'~     ',
       '    ./[###]\\.   ',
@@ -967,6 +1015,29 @@ const FUSED_ASCII_TEMPLATES = Object.freeze({
   },
 });
 
+function buildComboCitadelUtility(idA, idB, mechanics = {}) {
+  const A = BASE_DROP_SKILLS_8[idA] || BASE_DROP_SKILLS_8.FIRE;
+  const B = BASE_DROP_SKILLS_8[idB] || A;
+  const interacts = Array.from(new Set([
+    ...(A.citadelUtility?.interactsWith || []),
+    ...(B.citadelUtility?.interactsWith || []),
+  ]));
+  const movePct = Math.round(((mechanics.moveSpeedMult ?? 1.0) - 1.0) * 100);
+  const moveDesc = movePct >= 5
+    ? `+${movePct}% evasion stride`
+    : movePct <= -12
+      ? `${movePct}% heavy brace`
+      : 'balanced poise';
+  return Object.freeze({
+    tag: `${A.citadelUtility?.tag || 'breach'}+${B.citadelUtility?.tag || 'utility'}`,
+    label: idA === idB
+      ? `Apex ${A.citadelUtility?.label || 'Citadel Mastery'}`
+      : `${A.name} + ${B.name}: ${interacts.join(' / ').replace(/_/g, ' ') || 'citadel resonance'}`,
+    tacticalSummary: `${moveDesc} · cadence ${mechanics.cadenceMult || 1}x · power ${mechanics.dmgMult || 1}x`,
+    interactsWith: Object.freeze(interacts),
+  });
+}
+
 function buildDynamicFusedCombo(idA, idB) {
   const key = makeComboKey(idA, idB);
   if (FUSED_ASCII_TEMPLATES[key]) {
@@ -986,6 +1057,8 @@ function buildDynamicFusedCombo(idA, idB) {
       accent: t.accent,
       playstyle: Object.freeze({ ...t.playstyle }),
       mechanics: Object.freeze({ ...t.mechanics }),
+      citadelUtility: buildComboCitadelUtility(idA, idB, t.mechanics),
+      tacticalTradeoff: t.playstyle?.defensiveCost || 'Balanced dual-element fusion.',
       rowsA: t.rowsA,
       rowsB: t.rowsB,
     });
@@ -1106,6 +1179,10 @@ function buildDynamicFusedCombo(idA, idB) {
       auraElement: A.element !== 'physical' ? A.element : B.element,
       secondaryAura: (B.element !== 'physical' && B.element !== A.element) ? B.element : null,
     }),
+    citadelUtility: buildComboCitadelUtility(idA, idB, { moveSpeedMult, cadenceMult, dmgMult }),
+    tacticalTradeoff: moveSpeedMult < 0.85
+      ? 'Heavy dual-cast recoil exchanged for overwhelming burst control.'
+      : 'Agile dual-element weaving tuned for sustained Citadel pressure.',
     rowsA: fusedRowsA,
     rowsB: fusedRowsB,
   });
@@ -1145,6 +1222,8 @@ export function resolveFullDropSkillSpec(slotA, slotB) {
     accent: base.accent,
     playstyle: base.playstyle,
     mechanics: base.mechanics,
+    citadelUtility: base.citadelUtility,
+    tacticalTradeoff: base.tacticalTradeoff,
     rowsA: base.rowsA,
     rowsB: base.rowsB,
   };

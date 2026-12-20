@@ -1,0 +1,171 @@
+{
+  "schema": "KIZUNA_COLD_TEST_BATCH_V1",
+  "batch": "cold_test_batch5",
+  "bossId": "storm",
+  "displayName": "Storm Sovereign",
+  "protectedBenchmark": false,
+  "packFile": "models/pack/boss_conductor.kpack.json",
+  "backgroundHex": "#000000",
+  "spriteScale": 2,
+  "effectsEnabled": false,
+  "contactSheetPng": "pipeline/cold_test_batch5/storm_cold_sheet.png",
+  "representativeSlots": [
+    "A01",
+    "A03",
+    "A05",
+    "A07"
+  ],
+  "decodedFrameCount": 16,
+  "excelSlotTbdFlags": [
+    "storm.A01",
+    "storm.A02",
+    "storm.A03",
+    "storm.A04",
+    "storm.A05",
+    "storm.A06",
+    "storm.A07"
+  ],
+  "all7SlotsParity": [
+    {
+      "bossId": "storm",
+      "slotId": "A01",
+      "attackClass": "SPREAD_FAN",
+      "name": "Tempest Arc Volley",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 200,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "storm",
+      "slotId": "A02",
+      "attackClass": "LINEAR_PROJECTILE",
+      "name": "Thunderbolt Spear",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 30,
+        "dur": 58
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 42,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "storm",
+      "slotId": "A03",
+      "attackClass": "MELEE_SWEEP",
+      "name": "Cyclone Blade Cleave",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 18,
+        "fire": 28,
+        "dur": 56
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 43,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "storm",
+      "slotId": "A04",
+      "attackClass": "MELEE_LUNGE",
+      "name": "Lightning Flash Dash",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 20,
+        "fire": 32,
+        "dur": 60
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 47,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "storm",
+      "slotId": "A05",
+      "attackClass": "RADIAL_AOE",
+      "name": "Eye of the Storm Nova",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 22,
+        "fire": 36,
+        "dur": 66
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 49,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "storm",
+      "slotId": "A06",
+      "attackClass": "ORBIT_SWARM",
+      "name": "Storm Wisp Squall",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 20,
+        "fire": 34,
+        "dur": 64
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 132,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    },
+    {
+      "bossId": "storm",
+      "slotId": "A07",
+      "attackClass": "OHK_CORRIDOR",
+      "name": "Sovereign Skyfall Beam OHK",
+      "excelSlotTbd": true,
+      "timing": {
+        "lock": 46,
+        "fire": 76,
+        "dur": 114
+      },
+      "timingOk": true,
+      "bakedMatch": true,
+      "windupDamageDealt": false,
+      "hasGeometry": true,
+      "activeHitboxesSeen": 90,
+      "activeProjectilesSeen": 0,
+      "activeZonesSeen": 0,
+      "ok": true
+    }
+  ],
+  "humanSignOffStatus": "UNVERIFIED_PENDING_CREATOR_VISUAL_REVIEW"
+}

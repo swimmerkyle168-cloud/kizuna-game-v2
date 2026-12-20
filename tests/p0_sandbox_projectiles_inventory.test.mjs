@@ -322,6 +322,9 @@ test('Track 2: Full 30-boss projectile catalog resolves to CANONICAL_ASSET_READY
       x: 620, y: 360, vx: 6, vy: 2, angle: 0.3, radius: 16, lifeFrames: 6, colorHex: '#38bdf8',
     };
 
+    // Step two frames so the per-frame cold-raster cap (maxSyncRastersPerFrame=1)
+    // completes both canonical projectile bitmaps without causing a frame spike.
+    renderArenaFrame(renderCanvas._ctx, state, director, testStreamer);
     renderArenaFrame(renderCanvas._ctx, state, director, testStreamer);
     assert.equal(state.projectileRenderStats.genericCircleFallbacks, 0);
     assert.equal(state.projectileRenderStats.missingAssetMarkersDrawn, 0);

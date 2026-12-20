@@ -1,0 +1,19 @@
+{
+  "name": "KIZUNA — Citadel Ascension",
+  "short_name": "KIZUNA",
+  "description": "Dense painterly ASCII 2.5D bullet-hell action RPG with 233 collectible relics, 31 Citadel levels, and 60 FPS precision.",
+  "start_url": "/KIZUNA.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#06070b",
+  "theme_color": "#d4a938",
+  "categories": ["games", "action", "rpg"],
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}
