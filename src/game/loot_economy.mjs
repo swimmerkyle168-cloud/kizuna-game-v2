@@ -191,6 +191,9 @@ export function createDefaultVendorBuffs() {
     cdrPct: 0,
     armorMitigationPct: 0,
     eleDmgPct: 0,
+    sigDmgPct: 0,
+    sigCdrPct: 0,
+    sigBonusTier: 0,
     purchases: 0,
   };
 }
@@ -263,6 +266,35 @@ export function computeLoadoutStats(equipped) {
     baseFrames = Math.max(14, Math.round(((wBase.baseFrames || 24) + (offBase.baseFrames || 24)) * 0.45));
   }
 
+  const armWeapons = weapons.slice(0, 2).map((w, idx) => {
+    const wb = BASE_TYPES_TABLE[w.type] || BASE_TYPES_TABLE.Sword;
+    const ws = calcStarMultiplier(w.stars || 0);
+    const wMin = w.rolledBaseDmg?.value
+      ? Math.round(Math.max(wb.dmgMin, w.rolledBaseDmg.value - 2) * ws)
+      : Math.round(wb.dmgMin * ws);
+    const wMax = w.rolledBaseDmg?.value
+      ? Math.round(Math.max(wb.dmgMax, w.rolledBaseDmg.value + 3) * ws)
+      : Math.round(wb.dmgMax * ws);
+    const slotName = (w === eq.leftArm || w === eq.weapon)
+      ? 'leftArm'
+      : (w === eq.rightArm || w === eq.shield)
+        ? 'rightArm'
+        : (idx === 0 ? 'leftArm' : 'rightArm');
+    return {
+      slot: slotName,
+      slotIndex: slotName === 'rightArm' ? 1 : 0,
+      itemId: w.id,
+      itemName: w.name,
+      weaponType: wb.type,
+      element: w.element || 'physical',
+      stars: Number(w.stars) || 0,
+      starMult: ws,
+      baseDmgMin: wMin,
+      baseDmgMax: wMax,
+      baseFrames: wb.baseFrames || 24,
+    };
+  });
+
   const stats = {
     baseDmgMin,
     baseDmgMax,
@@ -270,11 +302,13 @@ export function computeLoadoutStats(equipped) {
     weaponType: wBase.type,
     offhandWeaponType: offhandWeapon ? offhandWeapon.type : null,
     dualWield: Boolean(offhandWeapon),
+    armWeapons,
     element: primaryWeapon?.element || 'physical',
     edmgPct: 0, flatDmg: 0, flatEle: 0, eleDmgPct: 0, fireRatePct: 0, projSpeedPct: 0,
-    critChancePct: 8, critDmgPct: 100, deadlyChancePct: 0, cdrPct: 0, armorMitigationPct: 0,
+    critChancePct: 8, critDmgPct: 0, deadlyChancePct: 0, cdrPct: 0, armorMitigationPct: 0,
     flatDr: 0, moveSpeedPct: 0, maxHpBonus: 0, pierce: 0, bounce: 0, multiShot: 1,
-    lifeOnKill: 0, leechPct: 0, thorns: 0, magicFindPct: 0, goldFindPct: 0, sigDmgPct: 0, executePct: 0, dashChargeMax: 1,
+    lifeOnKill: 0, leechPct: 0, thorns: 0, magicFindPct: 0, goldFindPct: 0,
+    sigDmgPct: 0, sigCdrPct: 0, sigBonusTier: 0, executePct: 0, dashChargeMax: 1,
     starMult: wStarMult,
     sigStarMult: calcSignatureStarMultiplier(primaryWeapon?.stars || 0),
   };
@@ -297,6 +331,8 @@ export function computeLoadoutStats(equipped) {
       case 'heavy': case 'projsize': stats.edmgPct += Math.round(n * 0.5); break;
       case 'quick': case 'projrange': stats.projSpeedPct += n; break;
       case 'skilllvl': case 'droplvl': case 'sigdmg': case 'bossdmg': case 'opener': case 'pristine': stats.sigDmgPct += n; break;
+      case 'sigcdr': case 'spellcdr': case 'sigcd': stats.sigCdrPct += n; break;
+      case 'sigtier': case 'siglevel': case 'sigrank': stats.sigBonusTier += Math.max(1, Math.floor(n)); break;
       case 'execute': stats.executePct += n; break;
       case 'iron': stats.armorMitigationPct += n; break;
       case 'flatred': stats.flatDr += n; break;
@@ -314,6 +350,7 @@ export function computeLoadoutStats(equipped) {
     }
   };
 
+  const SLOT_ORDER = ['neck', 'leftArm', 'rightArm'];
   const items = getAllEquippedList(equipped);
   const setCounts = {};
   const activeSpells = [];
@@ -322,13 +359,22 @@ export function computeLoadoutStats(equipped) {
   for (let i = 0; i < items.length; i++) {
     const it = enforceItemTraitContract(items[i]);
     const iMult = calcStarMultiplier(it.stars || 0);
-    maxSigStar = Math.max(maxSigStar, calcSignatureStarMultiplier(it.stars || 0));
+    const iSigStar = calcSignatureStarMultiplier(it.stars || 0);
+    maxSigStar = Math.max(maxSigStar, iSigStar);
     if (it.rolledImplicit) applyStatKey(it.rolledImplicit.key, it.rolledImplicit.value, iMult);
     if (it.rolledTraits) for (const [k, v] of Object.entries(it.rolledTraits)) applyStatKey(k, v, iMult);
     if (it.set) setCounts[it.set] = (setCounts[it.set] || 0) + 1;
     if (it.specialSpell?.key) {
       const spSpec = resolveItemSpellExecutionSpec(it.specialSpell.key);
       const cdSec = parseInt(String(it.specialSpell.cooldown || '10'), 10) || 10;
+      const exactSlot = (it === eq.neck || items[i] === eq.neck)
+        ? 'neck'
+        : (it === eq.leftArm || items[i] === eq.leftArm || items[i] === eq.weapon)
+          ? 'leftArm'
+          : (it === eq.rightArm || items[i] === eq.rightArm || items[i] === eq.shield)
+            ? 'rightArm'
+            : (DETERMINISTIC_EQUIP_ORDER[i] || it.slot || 'arm');
+      const exactSlotIndex = SLOT_ORDER.indexOf(exactSlot) >= 0 ? SLOT_ORDER.indexOf(exactSlot) : Math.min(2, activeSpells.length);
       activeSpells.push({
         key: it.specialSpell.key,
         name: it.specialSpell.name,
@@ -337,7 +383,11 @@ export function computeLoadoutStats(equipped) {
         cooldownFrames: spSpec?.cooldownFrames || (cdSec * 60),
         itemId: it.id,
         itemName: it.name,
-        slot: DETERMINISTIC_EQUIP_ORDER[i] || it.slot || 'arm',
+        element: spSpec?.element || it.element || 'physical',
+        stars: Number(it.stars) || 0,
+        sigStarMult: iSigStar,
+        slot: exactSlot,
+        slotIndex: exactSlotIndex,
       });
     }
   }
@@ -379,6 +429,8 @@ export function computeLoadoutStats(equipped) {
   stats.multiShot = 1; // Strict guarantee: zero multishot outside active Kirby Drop Skills
   stats.critChancePct = Math.min(75, stats.critChancePct);
   stats.cdrPct = Math.min(50, stats.cdrPct);
+  stats.sigCdrPct = Math.min(40, Math.max(0, stats.sigCdrPct));
+  stats.sigBonusTier = Math.min(3, Math.max(0, Math.floor(stats.sigBonusTier)));
   stats.deadlyChancePct = Math.min(100, stats.deadlyChancePct);
   stats.armorMitigationPct = Math.min(75, stats.armorMitigationPct);
 
@@ -393,10 +445,18 @@ export function applyVendorBuffsToStats(stats, vendorBuffs) {
   stats.fireRatePct = (stats.fireRatePct || 0) + (Number(vendorBuffs.fireRatePct) || 0);
   stats.goldFindPct = (stats.goldFindPct || 0) + (Number(vendorBuffs.goldFindPct) || 0);
   stats.critChancePct = Math.min(75, (stats.critChancePct || 0) + (Number(vendorBuffs.critChancePct) || 0));
-  stats.critDmgPct = (stats.critDmgPct || 100) + (Number(vendorBuffs.critDmgPct) || 0);
+  stats.critDmgPct = (stats.critDmgPct || 0) + (Number(vendorBuffs.critDmgPct) || 0);
   stats.cdrPct = Math.min(50, (stats.cdrPct || 0) + (Number(vendorBuffs.cdrPct) || 0));
   stats.armorMitigationPct = Math.min(75, (stats.armorMitigationPct || 0) + (Number(vendorBuffs.armorMitigationPct) || 0));
   stats.chillResistPct = Math.min(75, (stats.chillResistPct || 0) + (Number(vendorBuffs.chillResistPct) || 0));
+  // Dedicated Signature Spell vendor scaling with explicit diminishing returns & hard caps
+  const rawVendorSigDmg = Math.max(0, Number(vendorBuffs.sigDmgPct) || 0);
+  const effVendorSigDmg = rawVendorSigDmg <= 120
+    ? rawVendorSigDmg
+    : Math.min(200, Math.round(120 + (rawVendorSigDmg - 120) * 0.5));
+  stats.sigDmgPct = (stats.sigDmgPct || 0) + effVendorSigDmg;
+  stats.sigCdrPct = Math.min(40, (stats.sigCdrPct || 0) + Math.max(0, Number(vendorBuffs.sigCdrPct) || 0));
+  stats.sigBonusTier = Math.min(3, (stats.sigBonusTier || 0) + Math.max(0, Math.floor(Number(vendorBuffs.sigBonusTier) || 0)));
   return stats;
 }
 
@@ -438,7 +498,55 @@ export function getLootDropRatesForWave(wave = 1, magicFindPct = 0, isBoss = fal
   return { mythicChance, setChance, uniqueChance, rareChance, magicChance };
 }
 
+const _REGISTERED_MOD_ITEMS = new Map();
+
+export function registerModItems(items = [], modId = 'custom_mod') {
+  if (!Array.isArray(items)) return 0;
+  let count = 0;
+  for (let i = 0; i < items.length; i++) {
+    const raw = items[i];
+    if (!raw || typeof raw !== 'object') continue;
+    const id = String(raw.id || `mod_item_${modId}_${i}`);
+    _REGISTERED_MOD_ITEMS.set(id, {
+      ...JSON.parse(JSON.stringify(raw)),
+      id,
+      modId: String(modId || 'custom_mod'),
+      name: String(raw.name || id),
+      rarity: ['Magic', 'Rare', 'Unique', 'Set', 'Mythic'].includes(raw.rarity) ? raw.rarity : 'Unique',
+      type: String(raw.type || 'Sword'),
+      slot: raw.slot || (raw.type === 'Charm' ? 'neck' : 'weapon'),
+      isModItem: true,
+    });
+    count++;
+  }
+  return count;
+}
+
+export function clearModItems(modId = null) {
+  if (!modId) {
+    _REGISTERED_MOD_ITEMS.clear();
+    return;
+  }
+  for (const [k, v] of _REGISTERED_MOD_ITEMS.entries()) {
+    if (v.modId === modId) _REGISTERED_MOD_ITEMS.delete(k);
+  }
+}
+
+export function getRegisteredModItems() {
+  return Array.from(_REGISTERED_MOD_ITEMS.values());
+}
+
 export function rollLootDropForWave(wave = 1, magicFindPct = 0, isBoss = false, rng = Math.random) {
+  // W07: When custom mod items are mounted, blend them into wave & boss loot tables cleanly
+  if (_REGISTERED_MOD_ITEMS.size > 0 && rng() < (isBoss ? 0.28 : 0.14)) {
+    const modPool = Array.from(_REGISTERED_MOD_ITEMS.values());
+    const tpl = modPool[Math.floor(rng() * modPool.length)];
+    const rolledMod = enforceItemTraitContract(rollItemStats(tpl, rng));
+    const starRoll = rng();
+    const stars = isBoss && starRoll < 0.25 ? 1 : 0;
+    return applyStarUpgrade({ ...rolledMod, isModItem: true, modId: tpl.modId }, stars);
+  }
+
   const { mythicChance, setChance, uniqueChance, rareChance } = getLootDropRatesForWave(wave, magicFindPct, isBoss);
 
   const r = rng();
@@ -742,7 +850,8 @@ export function applyGemVendorPurchase(economy, offer, context = {}) {
       break;
     case 'amethyst_cdr':
       b.cdrPct += 10;
-      message = 'Applied +10% Dash Cooldown Reduction.';
+      b.sigCdrPct = Math.min(40, (b.sigCdrPct || 0) + 8);
+      message = 'Applied +10% Dash CDR & +8% Signature CDR (Cap 40%).';
       break;
     case 'diamond_aegis':
       b.armorMitigationPct += 6;
@@ -775,7 +884,7 @@ export function applyGemVendorPurchase(economy, offer, context = {}) {
     case 'opal_socket': {
       const target = context.upgradeTarget || economy.equipped?.leftArm || economy.equipped?.rightArm || economy.equipped?.neck || economy.backpack?.[0] || null;
       if (target) {
-        const nextStars = Math.min(5, (target.stars || 0) + 1);
+        const nextStars = Math.min(2, (target.stars || 0) + 1);
         applyStarUpgrade(target, nextStars);
         message = `Upgraded ${target.name} to ★${nextStars}!`;
       } else {
@@ -786,7 +895,20 @@ export function applyGemVendorPurchase(economy, offer, context = {}) {
     }
     case 'amber_oath':
       b.eleDmgPct += 5;
-      message = 'Applied +5% Elemental Damage.';
+      b.sigDmgPct = Math.min(240, (b.sigDmgPct || 0) + 12);
+      message = 'Applied +5% Elemental & +12% Signature Spell Damage.';
+      break;
+    case 'sig_runestone':
+      b.sigDmgPct = Math.min(240, (b.sigDmgPct || 0) + 15);
+      message = 'Applied +15% Signature Spell Damage (diminishing returns above +120%).';
+      break;
+    case 'sig_hourglass':
+      b.sigCdrPct = Math.min(40, (b.sigCdrPct || 0) + 10);
+      message = `Applied +10% Signature CDR (now ${b.sigCdrPct}% / 40% cap).`;
+      break;
+    case 'sig_catalyst':
+      b.sigBonusTier = Math.min(3, (b.sigBonusTier || 0) + 1);
+      message = `Applied +1 Signature Bonus Tier (now Tier +${b.sigBonusTier} / +3 cap).`;
       break;
     default:
       break;
@@ -835,6 +957,9 @@ export function compareCandidateWithEquipped(economy, candidate, preferredSlot =
     ['Armor%', curStats.armorMitigationPct, nextStats.armorMitigationPct, '%'],
     ['Max HP', curStats.maxHpBonus, nextStats.maxHpBonus, ''],
     ['CDR%', curStats.cdrPct, nextStats.cdrPct, '%'],
+    ['Sig Dmg%', curStats.sigDmgPct || 0, nextStats.sigDmgPct || 0, '%'],
+    ['Sig CDR%', curStats.sigCdrPct || 0, nextStats.sigCdrPct || 0, '%'],
+    ['Sig Tier', curStats.sigBonusTier || 0, nextStats.sigBonusTier || 0, ''],
     ['Move Spd%', curStats.moveSpeedPct, nextStats.moveSpeedPct, '%'],
     ['Life Leech%', curStats.leechPct, nextStats.leechPct, '%'],
     ['Fire Res%', curStats.res?.fire || 0, nextStats.res?.fire || 0, '%'],
@@ -914,4 +1039,48 @@ export function compareCandidateWithEquipped(economy, candidate, preferredSlot =
     spellChange,
     traitChanges,
   };
+}
+
+/**
+ * Diablo II-style Light Radius stat computation.
+ * Base hero radius scales with equipped torches/helmets/weapons/charms,
+ * tying directly into `ascii_light_solver.mjs` visibility on deeper floors.
+ */
+export function computeLightRadiusStat(equipped = null, floorDepth = 1) {
+  let bonus = 0;
+  const list = equipped ? getAllEquippedList(equipped) : [];
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    if (!it) continue;
+    if (Number.isFinite(Number(it.lightRadius))) bonus += Number(it.lightRadius);
+    if (it.rarity === 'Mythic') bonus += 24;
+    else if (it.rarity === 'Unique' || it.rarity === 'Set') bonus += 14;
+    else if (it.rarity === 'Rare') bonus += 6;
+    if (it.element && it.element !== 'physical') bonus += 8;
+  }
+  const depthDimPct = Math.min(0.45, Math.max(0, (floorDepth - 1) * 0.035));
+  const baseRadius = 215 + Math.min(180, bonus);
+  return {
+    rawBonus: bonus,
+    ambientDimFactor: Number((1 - depthDimPct).toFixed(3)),
+    effectiveRadiusPx: Math.round(baseRadius * (1 - depthDimPct * 0.35)),
+  };
+}
+
+/**
+ * Deterministic Diablo II-style Treasure Class drop cascade.
+ * Walks weighted sub-TC tiers using a caller-supplied seeded RNG (`rng()`) so
+ * loot outcomes remain 100% reproducible for replays and lockstep tests.
+ */
+export function resolveTreasureClassDrop(tcName = 'TC_BOSS_ACT1', wave = 1, magicFindPct = 0, rng = Math.random) {
+  const isBoss = tcName.includes('BOSS') || tcName.includes('UBER');
+  const roll = rng();
+  const nodropChance = isBoss ? 0 : Math.max(0.05, 0.35 - Math.min(0.25, wave * 0.01));
+  if (roll < nodropChance) return { tcName, dropped: false, tier: 'NoDrop', item: null };
+  const tierRoll = rng();
+  const tier = isBoss
+    ? (tierRoll < 0.30 ? 'TC_MYTHIC_SIG' : tierRoll < 0.72 ? 'TC_SET_UNIQUE' : 'TC_RARE_CRAFT')
+    : (tierRoll < 0.08 ? 'TC_SET_UNIQUE' : tierRoll < 0.42 ? 'TC_RARE_CRAFT' : 'TC_MAGIC_BASE');
+  const item = rollLootDropForWave(wave, magicFindPct, isBoss, rng);
+  return { tcName, dropped: Boolean(item), tier, item };
 }
