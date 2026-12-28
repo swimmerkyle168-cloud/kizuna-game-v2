@@ -12,6 +12,8 @@
  *  - LRU-cached offscreen ASCII stamps (zero per-frame hot-loop allocation)
  */
 
+import { drawHdAsciiProjectile } from './hd_ascii_vfx_engine.mjs';
+
 // ---------------------------------------------------------------------------
 // 1. Canonical Dense-ASCII Weapon & Elemental Player Projectiles (6-Beat Law)
 // ---------------------------------------------------------------------------
@@ -1546,36 +1548,6 @@ export function getDenseAsciiProjectileStamp(spec, frameIdx = 0) {
 }
 
 export function drawDenseAsciiPlayerProjectile(ctx, pr, stateTick = 0) {
-  const spec = resolvePlayerProjectileVisualSpec(pr);
-  if (!spec) return false;
-  const frameIdx = Math.floor(((pr.lifeFrames || stateTick) || 0) / 5) % 2;
-  const stamp = getDenseAsciiProjectileStamp(spec, frameIdx);
-  const angle = pr.angle || Math.atan2(pr.vy || 0, pr.vx || 1);
-
-  ctx.save();
-  ctx.translate(pr.x, pr.y);
-  ctx.rotate(angle);
-  if (Math.cos(angle) < -0.15 && typeof ctx.scale === 'function') ctx.scale(1, -1);
-
-  if (stamp && stamp.canvas) {
-    const dw = stamp.width * spec.scale;
-    const dh = stamp.height * spec.scale;
-    ctx.drawImage(stamp.canvas, -dw * 0.5, -dh * 0.5, dw, dh);
-    ctx.restore();
-    return true;
-  }
-
-  // Headless / mock-canvas fallback: still renders dense multi-line ASCII directly
-  const rows = frameIdx === 1 && spec.rowsB ? spec.rowsB : spec.rowsA;
-  const lineH = 7.5;
-  const startY = -((rows.length - 1) * lineH) * 0.5;
-  ctx.font = '800 8px "JetBrains Mono", Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let i = 0; i < rows.length; i++) {
-    ctx.fillStyle = i === Math.floor(rows.length / 2) ? spec.coreHex : spec.midHex;
-    ctx.fillText(rows[i], 0, startY + i * lineH);
-  }
-  ctx.restore();
-  return true;
+  if (!ctx || !pr) return false;
+  return drawHdAsciiProjectile(ctx, pr, stateTick);
 }
