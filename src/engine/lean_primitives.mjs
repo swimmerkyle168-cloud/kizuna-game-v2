@@ -264,6 +264,9 @@ export function createCellGridRenderer(cols, rows, options = {}) {
  */
 export function createSoaProjectilePool(capacity = 512) {
   const cap = Math.max(16, Math.floor(Number(capacity) || 512));
+  const playerCap = Math.floor(cap / 2);
+  const enemyStart = playerCap;
+  const enemyCap = cap - enemyStart;
   const active = new Uint8Array(cap);
   const x = new Float32Array(cap);
   const y = new Float32Array(cap);
@@ -275,19 +278,38 @@ export function createSoaProjectilePool(capacity = 512) {
   const damage = new Float32Array(cap);
   const owner = new Uint8Array(cap); // 0=player, 1=enemy
   const kindId = new Uint16Array(cap);
-  let cursor = 0;
+  let playerCursor = 0;
+  let enemyCursor = enemyStart;
   let activeCount = 0;
+  let playerActiveCount = 0;
+  let enemyActiveCount = 0;
+  let peakPlayer = 0;
+  let peakEnemy = 0;
+  let droppedPlayer = 0;
+  let droppedEnemy = 0;
 
   return {
     capacity: cap,
+    playerCapacity: playerCap,
+    enemyCapacity: enemyCap,
     active,
     x, y, vx, vy,
     radius, life, maxLife, damage,
     owner, kindId,
     get activeCount() { return activeCount; },
+    get playerActiveCount() { return playerActiveCount; },
+    get enemyActiveCount() { return enemyActiveCount; },
+    get peakPlayer() { return peakPlayer; },
+    get peakEnemy() { return peakEnemy; },
+    get droppedPlayer() { return droppedPlayer; },
+    get droppedEnemy() { return droppedEnemy; },
     spawn(px, py, pvx, pvy, r, maxLifeFrames, dmg = 0, ownerCode = 1, kindCode = 0) {
-      for (let n = 0; n < cap; n++) {
-        const i = (cursor + n) % cap;
+      const isPlayer = (ownerCode & 0xff) === 0;
+      const start = isPlayer ? 0 : enemyStart;
+      const span = isPlayer ? playerCap : enemyCap;
+      let cursor = isPlayer ? playerCursor : enemyCursor;
+      for (let n = 0; n < span; n++) {
+        const i = start + ((cursor - start + n) % span);
         if (active[i] === 0) {
           active[i] = 1;
           x[i] = px; y[i] = py;
@@ -298,21 +320,36 @@ export function createSoaProjectilePool(capacity = 512) {
           damage[i] = dmg;
           owner[i] = ownerCode & 0xff;
           kindId[i] = kindCode & 0xffff;
-          cursor = (i + 1) % cap;
+          const nextCursor = start + ((i - start + 1) % span);
+          if (isPlayer) {
+            playerCursor = nextCursor;
+            playerActiveCount++;
+            if (playerActiveCount > peakPlayer) peakPlayer = playerActiveCount;
+          } else {
+            enemyCursor = nextCursor;
+            enemyActiveCount++;
+            if (enemyActiveCount > peakEnemy) peakEnemy = enemyActiveCount;
+          }
           activeCount++;
           return i;
         }
       }
+      if (isPlayer) droppedPlayer++;
+      else droppedEnemy++;
       return -1;
     },
     release(i) {
       if (i >= 0 && i < cap && active[i] === 1) {
         active[i] = 0;
         activeCount--;
+        if (i < enemyStart) playerActiveCount = Math.max(0, playerActiveCount - 1);
+        else enemyActiveCount = Math.max(0, enemyActiveCount - 1);
       }
     },
     stepAll(dtScale = 1, boundsW = 0, boundsH = 0) {
       let alive = 0;
+      let pAlive = 0;
+      let eAlive = 0;
       for (let i = 0; i < cap; i++) {
         if (active[i] === 0) continue;
         x[i] += vx[i] * dtScale;
@@ -326,14 +363,25 @@ export function createSoaProjectilePool(capacity = 512) {
           activeCount--;
         } else {
           alive++;
+          if (i < enemyStart) pAlive++;
+          else eAlive++;
         }
       }
+      playerActiveCount = pAlive;
+      enemyActiveCount = eAlive;
       return alive;
     },
     clear() {
       active.fill(0);
       activeCount = 0;
-      cursor = 0;
+      playerActiveCount = 0;
+      enemyActiveCount = 0;
+      playerCursor = 0;
+      enemyCursor = enemyStart;
+      peakPlayer = 0;
+      peakEnemy = 0;
+      droppedPlayer = 0;
+      droppedEnemy = 0;
     },
     estimatedBytes() {
       return active.byteLength + x.byteLength + y.byteLength + vx.byteLength +
