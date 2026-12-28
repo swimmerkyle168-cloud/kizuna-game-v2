@@ -3,6 +3,8 @@
  * Strictly concise physical descriptions + typographic curly quotes + Dacer's gatekeeper truth.
  */
 
+import { UNIVERSE_BIOME_BIBLE, getBiomeArtBible } from '../shared/universe_art_bible.mjs';
+
 export function typographicQuotes(str) {
   return String(str || '')
     .replace(/(^|[\s(\[])"/g, '$1“')
@@ -115,6 +117,234 @@ export function getDacerLoreForWave(wave = 1) {
     if (DACERD_STORY[i].wave <= wave) latest = DACERD_STORY[i];
   }
   return latest;
+}
+
+export const REMATCH_STORY_BEATS = Object.freeze({
+  frost: {
+    speaker: 'Frost',
+    title: 'Second Freeze — Rematch',
+    line: typographicQuotes('“You shattered my outer crown once already—let us see if that warmth survives the deeper shelf.”'),
+  },
+  ronin: {
+    speaker: 'Ronin',
+    title: 'Second Oath — Rematch',
+    line: typographicQuotes('“My scabbard still bears your notch from Rotation One. Draw steel; this time I yield no ground.”'),
+  },
+  moonhowl: {
+    speaker: 'Moonhowl',
+    title: 'Blood-Scent Memory — Rematch',
+    line: typographicQuotes('“The pack remembers the blade that felled me upstairs—this hunt runs twice as cold.”'),
+  },
+  brinebeard: {
+    speaker: 'Brinebeard',
+    title: 'Rising Tide — Rematch',
+    line: typographicQuotes('“Back again, deckhand? I salvaged twice the powder since you sank my first keel!”'),
+  },
+  thorndjinn: {
+    speaker: 'Thorn Djinn',
+    title: 'Second Bloom — Rematch',
+    line: typographicQuotes('“Pruned once in the upper halls, my roots drank deeper—step carefully among the new thorns.”'),
+  },
+  dreadnot: {
+    speaker: 'Dreadnought',
+    title: 'Reforged Bulkhead — Rematch',
+    line: typographicQuotes('“Plates bolted thicker since our last clash. No seam will split so easily a second time.”'),
+  },
+  conductor: {
+    speaker: 'Conductor',
+    title: 'Second Movement — Rematch',
+    line: typographicQuotes('“You survived the first overture—now endure the encore at double voltage.”'),
+  },
+});
+
+export const EQUIPPED_TAG_STORY_BEATS = Object.freeze({
+  boss_relic: {
+    speaker: 'Dacer',
+    title: 'Citadel Trophy Resonance',
+    line: typographicQuotes('“That boss relic hums against the flagstones—the Citadel’s wardens recognize their own fallen steel.”'),
+  },
+  ice: {
+    speaker: 'Dacer',
+    title: 'Rime-Tempered Edge',
+    line: typographicQuotes('“Frost-forged steel answers the deeper cold cleanly—watch the crystalline fracture lines.”'),
+  },
+  fire: {
+    speaker: 'Dacer',
+    title: 'Cinder-Lit Advance',
+    line: typographicQuotes('“Ember steel scorches through the damp vault air; Lina would nod at that flame.”'),
+  },
+  lightning: {
+    speaker: 'Dacer',
+    title: 'Voltaic Harmonics',
+    line: typographicQuotes('“Your storm-charged edge arcs toward the brass sconces—keep moving through the discharge.”'),
+  },
+  void: {
+    speaker: 'Dacer',
+    title: 'Astral Fracture',
+    line: typographicQuotes('“Void-etched iron bends the Citadel’s lantern light—even the mirror wards hesitate around it.”'),
+  },
+  poison: {
+    speaker: 'Dacer',
+    title: 'Alchemical Venom',
+    line: typographicQuotes('“Reagent-slick steel eats straight through chitin and brass plating alike.”'),
+  },
+});
+
+function formatBossDisplayName(bossId) {
+  const clean = String(bossId || 'Guardian').replace(/^forge_/, '').replace(/_/g, ' ').trim();
+  if (!clean) return 'Guardian';
+  return clean.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+}
+
+/**
+ * Priority-ranked Conditional Story Beat Matcher:
+ *   1. Rematch awareness (rotationTier === 2 when bossId already in defeatedHistory from Rotation 1)
+ *   2. Live equipped item / element / boss-relic tags
+ *   3. Rotation tier (1 vs 2) and floor depth (1..15 vs 16..30)
+ *   4. Fallback DACERD_STORY wave beat
+ */
+export function selectStoryBeatForRun(context = {}) {
+  const floor = Math.max(1, Math.min(31, Math.floor(Number(context.floor ?? context.wave ?? 1) || 1)));
+  const rotationTier = Number(context.rotationTier) === 2 || floor >= 16 ? 2 : 1;
+  const bossId = typeof context.bossId === 'string' ? context.bossId.trim() : '';
+  const defeatedHistory = Array.isArray(context.defeatedHistory) ? context.defeatedHistory : [];
+  const seenTriggers = new Set(Array.isArray(context.seenTriggers) ? context.seenTriggers : []);
+
+  // Priority 1: Rematch awareness (Rotation 2 encounter with a boss defeated in Rotation 1)
+  if (rotationTier === 2 && bossId) {
+    const prevRot1 = defeatedHistory.find(
+      (entry) => entry && entry.bossId === bossId && (Number(entry.rotationTier) === 1 || Number(entry.floor) <= 15)
+    );
+    if (prevRot1) {
+      const custom = REMATCH_STORY_BEATS[bossId];
+      const bossLabel = formatBossDisplayName(bossId);
+      const prevWeapon = prevRot1.weaponType ? ` with that ${prevRot1.weaponType}` : '';
+      return {
+        priority: 1,
+        reason: 'rematch',
+        triggerId: `story:rematch:${bossId}:r2`,
+        wave: floor,
+        rotationTier,
+        bossId,
+        speaker: custom?.speaker || bossLabel,
+        title: custom?.title || `${bossLabel} — Rotation II Rematch`,
+        line: custom?.line || typographicQuotes(`“You felled me on Floor ${prevRot1.floor || 1}${prevWeapon}. Rotation Two grants no second mercy.”`),
+      };
+    }
+  }
+
+  // Priority 2: Live equipped item / element / boss-relic tags
+  const equipped = context.equipped && typeof context.equipped === 'object' ? context.equipped : null;
+  const equippedList = equipped ? [equipped.leftArm, equipped.rightArm, equipped.neck].filter(Boolean) : [];
+  const explicitTags = Array.isArray(context.relicTags) ? context.relicTags : [];
+  const hasBossRelic = Boolean(
+    context.bossRelic ||
+    explicitTags.some((t) => typeof t === 'string' && (t.includes('boss') || t.includes('relic'))) ||
+    equippedList.some((it) => it && (it.rarity === 'Mythic' || it.rarity === 'Set' || it.rarity === 'Unique' || it.isBossRelic || String(it.id || '').includes('relic')))
+  );
+  if (hasBossRelic && !seenTriggers.has('story:tag:boss_relic')) {
+    const beat = EQUIPPED_TAG_STORY_BEATS.boss_relic;
+    return {
+      priority: 2,
+      reason: 'equipped_boss_relic',
+      triggerId: 'story:tag:boss_relic',
+      wave: floor,
+      rotationTier,
+      bossId,
+      speaker: beat.speaker,
+      title: beat.title,
+      line: beat.line,
+    };
+  }
+  const activeElement = String(
+    context.element ||
+    equipped?.leftArm?.element ||
+    equipped?.rightArm?.element ||
+    ''
+  ).toLowerCase();
+  if (activeElement && activeElement !== 'physical' && EQUIPPED_TAG_STORY_BEATS[activeElement]) {
+    const trigId = `story:tag:elem:${activeElement}`;
+    if (!seenTriggers.has(trigId) || context.forceTagBeat) {
+      const beat = EQUIPPED_TAG_STORY_BEATS[activeElement];
+      return {
+        priority: 2,
+        reason: 'equipped_element',
+        triggerId: trigId,
+        wave: floor,
+        rotationTier,
+        bossId,
+        speaker: beat.speaker,
+        title: beat.title,
+        line: beat.line,
+      };
+    }
+  }
+
+  // Priority 3: Rotation tier (1 vs 2) and floor depth (1..15 vs 16..30)
+  if (rotationTier === 2 && floor >= 16 && floor <= 30 && !seenTriggers.has(`story:rot2:depth:${floor}`)) {
+    const baseWaveBeat = getDacerLoreForWave(floor);
+    if (floor === 16) {
+      return {
+        priority: 3,
+        reason: 'rotation_depth',
+        triggerId: 'story:rot2:depth:16',
+        wave: floor,
+        rotationTier: 2,
+        bossId,
+        speaker: 'Dacer',
+        title: 'Rotation II — Inner Sanctum',
+        line: typographicQuotes('“Fifteen chambers cleared, Happi. Rotation Two doubles the Citadel’s wards—every familiar face returns sharper.”'),
+      };
+    }
+    if (floor >= 26 && floor <= 30) {
+      return {
+        priority: 3,
+        reason: 'rotation_depth',
+        triggerId: `story:rot2:depth:${floor}`,
+        wave: floor,
+        rotationTier: 2,
+        bossId,
+        speaker: baseWaveBeat.speaker || 'Dacer',
+        title: `${baseWaveBeat.title} (Deep Rotation II)`,
+        line: baseWaveBeat.line,
+      };
+    }
+  }
+
+  // Priority 4: Fallback DACERD_STORY wave beat
+  const fallback = getDacerLoreForWave(floor);
+  return {
+    priority: 4,
+    reason: 'wave_fallback',
+    triggerId: `story:wave:${fallback.wave}`,
+    wave: fallback.wave,
+    rotationTier,
+    bossId,
+    speaker: fallback.speaker,
+    title: fallback.title,
+    line: fallback.line,
+  };
+}
+
+export const REALM_ARCHITECTURAL_LORE = Object.freeze(
+  Object.fromEntries(
+    Object.entries(UNIVERSE_BIOME_BIBLE).map(([id, entry]) => [
+      id,
+      Object.freeze({
+        biomeId: entry.biomeId,
+        sectTitle: entry.sectTitle,
+        architecturalLineage: entry.architecturalLineage,
+        culturalTraditions: entry.culturalTraditions,
+        relicMaterials: entry.relicMaterials,
+        nanoBananaTextureUrl: entry.nanoBananaTextureUrl,
+        realmSubtitle: typographicQuotes(`"${entry.realmSubtitle}"`),
+      }),
+    ])
+  )
+);
+
+export function getRealmArchitecturalLore(biomeId = 'obsidian_courtyard') {
+  return REALM_ARCHITECTURAL_LORE[biomeId] || REALM_ARCHITECTURAL_LORE[getBiomeArtBible(biomeId).biomeId];
 }
 
 export function formatLoreTooltipHtml(title, bodyLine) {
