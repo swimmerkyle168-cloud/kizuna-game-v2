@@ -40,7 +40,7 @@ export const HERO_AVATAR_RECIPES = [
   // ── MALE SEV (7 FORMS) ────────────────────────────────────────────────────
   {
     id: 'hero_sev_base',
-    name: 'Sev (Male · Base Adventurer)',
+    name: 'Happi (Male · Base Adventurer)',
     heroGender: 'M',
     heroForm: 'base',
     entityClass: 'HERO',
@@ -71,7 +71,7 @@ export const HERO_AVATAR_RECIPES = [
   },
   {
     id: 'hero_sev_sunfire',
-    name: 'Sev (Male · Sunfire Form)',
+    name: 'Happi (Male · Sunfire Form)',
     heroGender: 'M',
     heroForm: 'sunfire',
     entityClass: 'HERO',
@@ -102,7 +102,7 @@ export const HERO_AVATAR_RECIPES = [
   },
   {
     id: 'hero_sev_ice',
-    name: 'Sev (Male · Cryo Glacier Form)',
+    name: 'Happi (Male · Cryo Glacier Form)',
     heroGender: 'M',
     heroForm: 'ice',
     entityClass: 'HERO',
@@ -133,7 +133,7 @@ export const HERO_AVATAR_RECIPES = [
   },
   {
     id: 'hero_sev_swarm',
-    name: 'Sev (Male · Hive Swarm Form)',
+    name: 'Happi (Male · Hive Swarm Form)',
     heroGender: 'M',
     heroForm: 'swarm',
     entityClass: 'HERO',
@@ -164,7 +164,7 @@ export const HERO_AVATAR_RECIPES = [
   },
   {
     id: 'hero_sev_tempest',
-    name: 'Sev (Male · Tempest Storm Form)',
+    name: 'Happi (Male · Tempest Storm Form)',
     heroGender: 'M',
     heroForm: 'tempest',
     entityClass: 'HERO',
@@ -195,7 +195,7 @@ export const HERO_AVATAR_RECIPES = [
   },
   {
     id: 'hero_sev_void',
-    name: 'Sev (Male · Void Eclipse Form)',
+    name: 'Happi (Male · Void Eclipse Form)',
     heroGender: 'M',
     heroForm: 'void',
     entityClass: 'HERO',
@@ -226,7 +226,7 @@ export const HERO_AVATAR_RECIPES = [
   },
   {
     id: 'hero_sev_werewolf',
-    name: 'Sev (Male · Bloodmoon Werewolf)',
+    name: 'Happi (Male · Bloodmoon Werewolf)',
     heroGender: 'M',
     heroForm: 'werewolf',
     entityClass: 'HERO',
@@ -1049,7 +1049,7 @@ export function recolorAsciiPacked(packed, profile) {
   const mapColor = (hex) => {
     if (!hex || typeof hex !== 'string' || hex[0] !== '#') return hex;
     const [r, g, b] = hexToRgb(hex);
-    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     const maxC = Math.max(r, g, b);
     const minC = Math.min(r, g, b);
     const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
