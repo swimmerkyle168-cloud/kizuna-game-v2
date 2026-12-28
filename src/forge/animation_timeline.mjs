@@ -20,6 +20,33 @@ export const ATTACK_STAGE_MARKERS = Object.freeze([
   'recovery'
 ]);
 
+export const FRAME_EVENT_TYPES = Object.freeze([
+  'SPAWN_TELEGRAPH',
+  'FIRE_SOCKET',
+  'SPAWN_BEAM',
+  'HITBOX_ACTIVE',
+  'SFX_TRIGGER',
+  'EMIT_PARTICLES'
+]);
+
+export const DEFAULT_FRAME_COUNT = 16;
+
+function stageToFrameEventType(stage, vfxBurst = false) {
+  if (stage === 'telegraph_peak') return 'SPAWN_TELEGRAPH';
+  if (stage === 'active_strike') return 'FIRE_SOCKET';
+  if (stage === 'follow_through') return 'HITBOX_ACTIVE';
+  if (stage === 'windup' && vfxBurst) return 'EMIT_PARTICLES';
+  return 'EMIT_PARTICLES';
+}
+
+function frameEventTypeToStage(type) {
+  if (type === 'SPAWN_TELEGRAPH') return 'telegraph_peak';
+  if (type === 'FIRE_SOCKET') return 'active_strike';
+  if (type === 'HITBOX_ACTIVE') return 'follow_through';
+  if (type === 'SFX_TRIGGER' || type === 'EMIT_PARTICLES') return 'windup';
+  return 'windup';
+}
+
 const THREE_INTERP_MAP = Object.freeze({
   STEP: THREE.InterpolateDiscrete,
   LINEAR: THREE.InterpolateLinear,
@@ -38,7 +65,14 @@ function eulerArrayToQuatArray(eulerArr) {
  * attack-stage event markers, root motion curves, and loop rules.
  */
 export function normalizeForgeAnimationClip(raw = {}) {
-  const duration = Math.max(0.05, Number(raw.duration) || 1.2);
+  const frameCount = Math.max(2, Math.min(64, Math.round(Number(raw.frameCount) || DEFAULT_FRAME_COUNT)));
+  const duration = Math.max(0.05, Number(raw.duration) || (raw.fps ? frameCount / Math.max(1, Number(raw.fps)) : 1.2));
+  const fps = Math.max(1, Math.min(60, Number(raw.fps) || Number((frameCount / duration).toFixed(2))));
+  const maxFrameIdx = frameCount - 1;
+
+  const frameToTime = (f) => Number(((Math.max(0, Math.min(maxFrameIdx, Math.round(Number(f) || 0))) / Math.max(1, maxFrameIdx)) * duration).toFixed(4));
+  const timeToFrame = (t) => Math.max(0, Math.min(maxFrameIdx, Math.round((Math.max(0, Math.min(duration, Number(t) || 0)) / duration) * maxFrameIdx)));
+
   const tracks = Array.isArray(raw.tracks)
     ? raw.tracks.map((tr) => ({
         boneName: tr.boneName || 'pelvis',
@@ -55,16 +89,69 @@ export function normalizeForgeAnimationClip(raw = {}) {
       }))
     : [];
 
-  const events = Array.isArray(raw.events)
+  const legacyEvents = Array.isArray(raw.events)
     ? [...raw.events]
-        .map((ev) => ({
-          time: Math.max(0, Math.min(duration, Number(ev.time) || 0)),
-          stage: ATTACK_STAGE_MARKERS.includes(ev.stage) ? ev.stage : 'windup',
-          label: String(ev.label || ev.stage || 'event'),
-          vfxBurst: !!ev.vfxBurst
-        }))
+        .map((ev) => {
+          const time = Number.isFinite(Number(ev.time))
+            ? Math.max(0, Math.min(duration, Number(ev.time)))
+            : frameToTime(ev.frame ?? 0);
+          return {
+            time,
+            frame: Number.isFinite(Number(ev.frame))
+              ? Math.max(0, Math.min(maxFrameIdx, Math.round(Number(ev.frame))))
+              : timeToFrame(time),
+            stage: ATTACK_STAGE_MARKERS.includes(ev.stage) ? ev.stage : 'windup',
+            label: String(ev.label || ev.stage || 'event'),
+            vfxBurst: !!ev.vfxBurst
+          };
+        })
         .sort((a, b) => a.time - b.time)
     : [];
+
+  const frameEvents = Array.isArray(raw.frameEvents)
+    ? [...raw.frameEvents]
+        .map((fe, idx) => {
+          const frame = Number.isFinite(Number(fe.frame))
+            ? Math.max(0, Math.min(maxFrameIdx, Math.round(Number(fe.frame))))
+            : timeToFrame(fe.time ?? 0);
+          const time = frameToTime(frame);
+          const type = FRAME_EVENT_TYPES.includes(fe.type) ? fe.type : 'SPAWN_TELEGRAPH';
+          return {
+            id: String(fe.id || `fe_${frame}_${idx}`),
+            frame,
+            time,
+            type,
+            socket: String(fe.socket || (type === 'FIRE_SOCKET' || type === 'EMIT_PARTICLES' ? 'WEAPON_TIP_R' : 'GROUND_ANCHOR')),
+            label: String(fe.label || type),
+            params: fe.params && typeof fe.params === 'object' && !Array.isArray(fe.params)
+              ? JSON.parse(JSON.stringify(fe.params))
+              : {}
+          };
+        })
+        .sort((a, b) => a.frame - b.frame)
+    : legacyEvents.map((ev, idx) => {
+        const type = stageToFrameEventType(ev.stage, ev.vfxBurst);
+        return {
+          id: `fe_leg_${ev.frame}_${idx}`,
+          frame: ev.frame,
+          time: ev.time,
+          type,
+          socket: type === 'FIRE_SOCKET' || type === 'EMIT_PARTICLES' ? 'WEAPON_TIP_R' : 'GROUND_ANCHOR',
+          label: ev.label,
+          params: ev.vfxBurst ? { vfxBurst: true } : {}
+        };
+      });
+
+  // Ensure legacy `events` stays synchronized when only `frameEvents` was provided
+  const events = legacyEvents.length > 0
+    ? legacyEvents
+    : frameEvents.map((fe) => ({
+        time: fe.time,
+        frame: fe.frame,
+        stage: frameEventTypeToStage(fe.type),
+        label: fe.label,
+        vfxBurst: fe.type === 'EMIT_PARTICLES' || fe.type === 'FIRE_SOCKET'
+      }));
 
   const rootMotion = Array.isArray(raw.rootMotion)
     ? [...raw.rootMotion]
@@ -79,10 +166,13 @@ export function normalizeForgeAnimationClip(raw = {}) {
     id: String(raw.id || `clip_${Date.now()}`),
     label: String(raw.label || raw.id || 'Untitled Clip'),
     category: raw.category || 'attack',
+    frameCount,
+    fps,
     duration,
     loopMode: raw.loopMode === 'repeat' || raw.loopMode === 'pingpong' ? raw.loopMode : 'once',
     tracks,
     events,
+    frameEvents,
     rootMotion
   };
 }
@@ -270,6 +360,10 @@ export class ForgeTimelinePlayer {
     this.actions = new Map();
     this.activeClipId = null;
     this.activeTime = 0;
+    this.activeFrame = 0;
+    this.isPlaying = false;
+    this._rafId = null;
+    this._lastRafMs = 0;
     this.springs = new SecondarySpringSolver();
   }
 
@@ -338,11 +432,83 @@ export class ForgeTimelinePlayer {
 
     syncRigBonesToSkeleton(this.rig, 'groups_to_skeleton');
 
+    const maxFrameIdx = Math.max(1, (norm.frameCount || DEFAULT_FRAME_COUNT) - 1);
+    const frame = Math.max(0, Math.min(maxFrameIdx, Math.round((clampedT / norm.duration) * maxFrameIdx)));
+    this.activeFrame = frame;
+
     const activeEvents = norm.events.filter((e) => Math.abs(e.time - clampedT) <= (opts.eventWindowSec ?? 0.08));
-    return { clipId, time: clampedT, activeEvents };
+    const activeFrameEvents = (norm.frameEvents || []).filter((fe) => fe.frame === frame);
+    return { clipId, time: clampedT, frame, frameCount: norm.frameCount || DEFAULT_FRAME_COUNT, activeEvents, activeFrameEvents };
+  }
+
+  seekFrame(clipId, frameIdx, opts = {}) {
+    const norm = this.clips.get(clipId);
+    if (!norm) throw new Error(`ForgeTimelinePlayer.seekFrame: unregistered clip "${clipId}"`);
+    const frameCount = norm.frameCount || DEFAULT_FRAME_COUNT;
+    const clampedFrame = Math.max(0, Math.min(frameCount - 1, Math.round(Number(frameIdx) || 0)));
+    const timeSec = (clampedFrame / Math.max(1, frameCount - 1)) * norm.duration;
+    const res = this.seek(clipId, timeSec, opts);
+    this.activeFrame = clampedFrame;
+    return {
+      ...res,
+      frame: clampedFrame,
+      frameCount,
+      activeFrameEvents: (norm.frameEvents || []).filter((fe) => fe.frame === clampedFrame)
+    };
+  }
+
+  playLoop(clipId, onFrame = null, opts = {}) {
+    const norm = this.clips.get(clipId);
+    if (!norm) throw new Error(`ForgeTimelinePlayer.playLoop: unregistered clip "${clipId}"`);
+    this.pause();
+    this.activeClipId = clipId;
+    this.isPlaying = true;
+    this._lastRafMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    let elapsed = Number.isFinite(opts.startTimeSec) ? opts.startTimeSec : (this.activeTime >= norm.duration ? 0 : this.activeTime);
+    let lastDispatchedFrame = -1;
+
+    const step = (nowMs) => {
+      if (!this.isPlaying) return;
+      const dt = Math.max(0, Math.min(0.1, (nowMs - this._lastRafMs) / 1000));
+      this._lastRafMs = nowMs;
+      const speed = Number(opts.speed) || 1;
+      elapsed += dt * speed;
+      if (elapsed > norm.duration) {
+        if (opts.loop !== false) {
+          elapsed = elapsed % norm.duration;
+          lastDispatchedFrame = -1;
+        } else {
+          elapsed = norm.duration;
+          this.isPlaying = false;
+        }
+      }
+      const res = this.seek(clipId, elapsed, opts);
+      const isNewFrame = res.frame !== lastDispatchedFrame;
+      lastDispatchedFrame = res.frame;
+      if (typeof onFrame === 'function') {
+        onFrame({ ...res, isNewFrame });
+      }
+      if (this.isPlaying && typeof requestAnimationFrame === 'function') {
+        this._rafId = requestAnimationFrame(step);
+      }
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+      this._rafId = requestAnimationFrame(step);
+    }
+    return this;
+  }
+
+  pause() {
+    this.isPlaying = false;
+    if (this._rafId != null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this._rafId);
+    }
+    this._rafId = null;
   }
 
   dispose() {
+    this.pause();
     this.mixer.stopAllAction();
     this.actions.clear();
     this.clips.clear();
