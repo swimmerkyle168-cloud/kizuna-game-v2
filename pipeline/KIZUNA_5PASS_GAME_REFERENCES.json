@@ -1,0 +1,299 @@
+{
+  "card_throw": {
+    "archetype": "card_throw",
+    "pass1_silhouette": {
+      "game": "Diablo II: Reign of the Warlock / Warcraft III",
+      "ref": "Eldritch Mirrored Blades & Warden Fan of Knives",
+      "lesson": "Full crisp projectile outline with high-contrast core emblem; cards must show ivory frame, double rim, corner rank, and giant suit symbol.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "Dota 2",
+      "ref": "Phantom Assassin Stifling Dagger cast-point",
+      "lesson": "Distinct raised-wrist glint flash before release tells players which angle the throw snaps from.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "StarCraft II",
+      "ref": "Galaxy Engine Missile Mover + Launch/Travel Actor",
+      "lesson": "Separate the rotating/flying card actor from the straight mover; attach a trailing ribbon wake — never a bare vertical dotted drop-stick.",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "Secret of Mana",
+      "ref": "Weapon charge flash + top-priority hit spark",
+      "lesson": "Brief 4-frame crisp white/gold slash burst on impact with card planting into ground ring.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "Path of Exile 2",
+      "ref": "Projectile clarity budgeting & rim outline",
+      "lesson": "Keep card edge high-contrast ivory/gold against dark obsidian floors so multiple flying cards stay readable.",
+      "confidence": "[sourced]"
+    }
+  },
+  "bungee_tether": {
+    "archetype": "bungee_tether",
+    "pass1_silhouette": {
+      "game": "Diablo II: Reign of the Warlock",
+      "ref": "Miasma Chain (Chaos Tree tether)",
+      "lesson": "Tethers must read as bold multi-layered elastic ribbons with dark outer border, saturated body, and bright inner core.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "Dota 2",
+      "ref": "Windranger Shackleshot / Io Tether cue",
+      "lesson": "Bright anchor beads at both connected endpoints before snap-tension activates.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "StarCraft II",
+      "ref": "SC2 Beam/Link Actor attached to two Site Ops",
+      "lesson": "Continuous tensioned ribbon between exact card anchors (never disconnected dots or thin single-pixel hairlines).",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "World of Warcraft",
+      "ref": "Raid chain-break / link-root floor indicator",
+      "lesson": "Explicit 1.0s ROOT icon & clear ground boundary ellipse along the tether capsule.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "Secret of Mana",
+      "ref": "High-contrast status color override",
+      "lesson": "Reserve vibrant elastic magenta-pink (#ff7ccb) exclusively for Bungee Gum so it never competes with blood/fire attacks.",
+      "confidence": "[sourced]"
+    }
+  },
+  "blade_slash": {
+    "archetype": "blade_slash",
+    "pass1_silhouette": {
+      "game": "Diablo II: Reign of the Warlock / WC3",
+      "ref": "Blade Warp & Blademaster Mirror Slash",
+      "lesson": "Swept curved crescent with bright sharpened leading edge and darker trailing metallic wake.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "Dota 2",
+      "ref": "Juggernaut / Sven backswing coil & glint",
+      "lesson": "Blade tip glint travels hilt-to-tip on windup frames before the fast release frame.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "Path of Exile 2",
+      "ref": "Active weapon-sweep collision parity",
+      "lesson": "Hitbox follows the exact curved swept arc from the sprite; hilt never deals phantom damage.",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "Secret of Mana",
+      "ref": "Hit-confirm freeze flash & directional sparks",
+      "lesson": "2-3 frame micro-hitstop ONLY on clean hit (zero on whiff).",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "StarCraft II",
+      "ref": "Separate Swing Actor vs Damage Cone Effect",
+      "lesson": "One authoritative sweep contract drives Sandbox preview and live arena hitbox.",
+      "confidence": "[sourced]"
+    }
+  },
+  "shuriken_chakram": {
+    "archetype": "shuriken_chakram",
+    "pass1_silhouette": {
+      "game": "Dota 2 / Warcraft III",
+      "ref": "Timbersaw Chakram & Huntress Moon Glaive",
+      "lesson": "Unmistakable 4-point star/ring silhouette with hollow center hub so spin reads cleanly.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "Dota 2",
+      "ref": "Mind-lift / windup telegraph ring",
+      "lesson": "Pulsing spin-up ring around the blade before launch.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "StarCraft II",
+      "ref": "Mover-driven boomerang with spin actor",
+      "lesson": "Spin the sprite visually while trail ring-buffer follows true travelAngle (never spinning trail!).",
+      "confidence": "[verified]"
+    },
+    "pass4_impact": {
+      "game": "Path of Exile 2",
+      "ref": "Bleed/shred spark burst along return tangent",
+      "lesson": "Sharp tangential spark spray indicating cut angle.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "World of Warcraft",
+      "ref": "Return-lane hard border warning",
+      "lesson": "Draw the return path clearly once boomerang apex locks.",
+      "confidence": "[sourced]"
+    }
+  },
+  "arrow_spear_stinger": {
+    "archetype": "arrow_spear_stinger",
+    "pass1_silhouette": {
+      "game": "Diablo II / Warcraft III",
+      "ref": "Amazon Guided Arrow / Necromancer Bone Spear / Priestess Searing Arrow",
+      "lesson": "Unmistakable 3-part silhouette: feathered fletching, crisp shaft, barbed bright arrowhead tip.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "Dota 2",
+      "ref": "Windranger Powershot bow-draw charge",
+      "lesson": "Visible bow tension line + Secret of Mana charge-flash at 100% draw.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "StarCraft II",
+      "ref": "Linear ballistic mover with leading muzzle glow",
+      "lesson": "Velocity-aligned streak tail behind fletching; never unoriented boxes.",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "PoE 2",
+      "ref": "Armor-pierce directional splinter burst",
+      "lesson": "Directional cone of splinters aligned to entry vector.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "World of Warcraft",
+      "ref": "Line-corridor hard border telegraph",
+      "lesson": "Fixed-path line shots use solid-edge corridor; homing shots use dashed tracking reticle.",
+      "confidence": "[verified]"
+    }
+  },
+  "meteor_orb_nova": {
+    "archetype": "meteor_orb_nova",
+    "pass1_silhouette": {
+      "game": "Diablo II / Diablo II: ROTW",
+      "ref": "Meteor, Frozen Orb, Apocalypse & Ring of Fire",
+      "lesson": "Cratered incandescent core with sweeping flame/frost corona and distinct expanding outer shock ring.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "World of Warcraft",
+      "ref": "Raid meteor soak/avoid swirly",
+      "lesson": "Filling inner timing ring reaching exact outer rim on impact frame.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "Secret of Mana",
+      "ref": "Exploder / Lucent Beam high-priority Z-layer",
+      "lesson": "Projectiles and falling meteors always render above ground decals with shrinking floor shadow showing exact Z-height.",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "Diablo II: ROTW",
+      "ref": "Ground Sigil & lingering fire/entropy cloud",
+      "lesson": "Post-impact inscribed rune/crater ring with crisp outer edge and controlled opacity.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "Path of Exile 2",
+      "ref": "Dark-floor value contrast discipline",
+      "lesson": "Keep lingering zone interiors <= 18% alpha so player silhouette and next incoming telegraph always stay legible.",
+      "confidence": "[sourced]"
+    }
+  },
+  "nautical_anchor_ship": {
+    "archetype": "nautical_anchor_ship",
+    "pass1_silhouette": {
+      "game": "Dota 2 / Warcraft III",
+      "ref": "Tidehunter Anchor Smash / Kunkka Ghostship",
+      "lesson": "Iconic nautical silhouettes: ring+stock+curved flukes for anchor; 3-mast billowing sails+hull+wake for war galleon.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "World of Warcraft",
+      "ref": "Captain flare & lane-wide ship warning",
+      "lesson": "Overhead golden flare + full-width ground corridor telegraph before ship launches.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "StarCraft II",
+      "ref": "Chain-link trailer + sweeping wake ribbon",
+      "lesson": "Trailing ocean foam chevron behind hull and forged iron chain links behind anchor.",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "Dota 2",
+      "ref": "Kunkka Ghostship crash foam burst",
+      "lesson": "Broad horizontal splash crest + brief stunned-ring indicator.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "Secret of Mana",
+      "ref": "Large boss attack silhouette priority",
+      "lesson": "Scale heavy siege projectiles cleanly with bold dark outline so they feel massive without obscuring the hero.",
+      "confidence": "[sourced]"
+    }
+  },
+  "swarm_bee_insect": {
+    "archetype": "swarm_bee_insect",
+    "pass1_silhouette": {
+      "game": "Warcraft III / StarCraft II",
+      "ref": "Carrion Swarm & Zerg Scourge/Mutalisk",
+      "lesson": "Distinct striped insect body, translucent buzzing wings, bright eye dot, and sharp rear/front stinger.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "World of Warcraft",
+      "ref": "Swarm cone / hive release cue",
+      "lesson": "Vibrating hive aura before staggered release volley.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "StarCraft II",
+      "ref": "Flocking sine-offset secondary wiggle on fixed mover",
+      "lesson": "Keep base collision mover strictly deterministic while wings beat optically.",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "Diablo II",
+      "ref": "Venom splash droplet + readable poison hue",
+      "lesson": "High-contrast acid-green/amber poison tint clearly separated from player dodge cyan.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "Path of Exile 2",
+      "ref": "Swarm cap & VFX budgeting",
+      "lesson": "Cluster visual priority onto leading swarm members; desaturate rear trail particles.",
+      "confidence": "[sourced]"
+    }
+  },
+  "music_book_misc": {
+    "archetype": "music_book_misc",
+    "pass1_silhouette": {
+      "game": "Diablo II: ROTW / Secret of Mana",
+      "ref": "Warlock Grimoire, Sigil of Death & Bardic Notes",
+      "lesson": "Literal object shapes: stemmed eighth-notes, open rune-inked grimoire, wax-sealed letters, royal crowns, spiked mallets.",
+      "confidence": "[sourced]"
+    },
+    "pass2_windup": {
+      "game": "World of Warcraft",
+      "ref": "Channel bar + glyph pulse ring",
+      "lesson": "Pulsing acoustic/rune rings radiate from instrument tip or open book pages.",
+      "confidence": "[sourced]"
+    },
+    "pass3_travel": {
+      "game": "Dota 2",
+      "ref": "Consistent leading bright dot for small themed missiles",
+      "lesson": "Ensure every themed glyph keeps a high-contrast core so players track speed and direction instantly.",
+      "confidence": "[sourced]"
+    },
+    "pass4_impact": {
+      "game": "Diablo II: ROTW",
+      "ref": "Inscribed ground Sigil burst",
+      "lesson": "Brief rotating rune seal matching the projectile color family.",
+      "confidence": "[sourced]"
+    },
+    "pass5_engine_gem": {
+      "game": "WC3",
+      "ref": "Faction palette discipline",
+      "lesson": "One dominant signature hue per boss prevents cross-boss visual muddiness.",
+      "confidence": "[sourced]"
+    }
+  }
+}
