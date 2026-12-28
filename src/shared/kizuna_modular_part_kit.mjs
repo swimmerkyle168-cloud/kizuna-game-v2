@@ -33,7 +33,11 @@ import {
   assertRigFinite,
   listPartObjectsManifest,
   rasterizeRigToAscii128,
-  sampleRigSockets
+  sampleRigSockets,
+  PART_ROLES,
+  DEFAULT_PROCEDURAL_GAIT_CONFIG,
+  normalizeProceduralGaitConfig,
+  applyProceduralGaitToThreeRig,
 } from './kizuna_3d_skeletal_engine.mjs';
 import {
   ENERGY_TYPES,
@@ -242,7 +246,7 @@ export const ARCHETYPES = {
       shoulderX: 0.185, shoulderY: 0.195, upperArmL: 0.35, forearmL: 0.33,
       hipX: 0.104, thighL: 0.565, calfL: 0.555
     },
-    camSpec: { target: [0.0, 1.18, 0.0], halfHeight: 1.44, elevationDeg: 13 },
+    camSpec: { target: [0.0, 1.18, 0.0], halfHeight: 1.44, elevationDeg: 38 },
     headScale: 0.80,
     torsoScale: [0.98, 1.0, 0.98],
     limbScale: 0.94
@@ -257,7 +261,7 @@ export const ARCHETYPES = {
       shoulderX: 0.252, shoulderY: 0.225, upperArmL: 0.365, forearmL: 0.34,
       hipX: 0.128, thighL: 0.57, calfL: 0.565
     },
-    camSpec: { target: [0.0, 1.20, 0.0], halfHeight: 1.44, elevationDeg: 13 },
+    camSpec: { target: [0.0, 1.20, 0.0], halfHeight: 1.44, elevationDeg: 38 },
     headScale: 0.79,
     torsoScale: [1.06, 1.02, 1.02],
     limbScale: 1.02
@@ -272,7 +276,7 @@ export const ARCHETYPES = {
       shoulderX: 0.36, shoulderY: 0.27, upperArmL: 0.40, forearmL: 0.36,
       hipX: 0.155, thighL: 0.54, calfL: 0.54
     },
-    camSpec: { target: [0.0, 1.22, 0.0], halfHeight: 1.50, elevationDeg: 13 },
+    camSpec: { target: [0.0, 1.22, 0.0], halfHeight: 1.50, elevationDeg: 38 },
     headScale: 0.92,
     torsoScale: [1.28, 1.08, 1.18],
     limbScale: 1.26
@@ -287,7 +291,7 @@ export const ARCHETYPES = {
       shoulderX: 0.22, shoulderY: 0.20, upperArmL: 0.30, forearmL: 0.28,
       hipX: 0.11, thighL: 0.36, calfL: 0.34
     },
-    camSpec: { target: [0.0, 1.10, 0.0], halfHeight: 1.40, elevationDeg: 13 },
+    camSpec: { target: [0.0, 1.10, 0.0], halfHeight: 1.40, elevationDeg: 38 },
     headScale: 0.86,
     torsoScale: [0.96, 0.98, 1.06],
     limbScale: 0.88
@@ -302,7 +306,7 @@ export const ARCHETYPES = {
       shoulderX: 0.24, shoulderY: 0.16, upperArmL: 0.42, forearmL: 0.40,
       hipX: 0.18, thighL: 0.45, calfL: 0.44
     },
-    camSpec: { target: [0.0, 0.84, 0.08], halfHeight: 1.24, elevationDeg: 11 },
+    camSpec: { target: [0.0, 0.84, 0.08], halfHeight: 1.24, elevationDeg: 38 },
     headScale: 1.02,
     torsoScale: [1.10, 1.02, 1.38],
     limbScale: 1.12
@@ -317,7 +321,7 @@ export const ARCHETYPES = {
       shoulderX: 0.21, shoulderY: 0.18, upperArmL: 0.31, forearmL: 0.29,
       hipX: 0.11, thighL: 0.46, calfL: 0.46
     },
-    camSpec: { target: [0.0, 1.02, 0.0], halfHeight: 1.36, elevationDeg: 13 },
+    camSpec: { target: [0.0, 1.02, 0.0], halfHeight: 1.36, elevationDeg: 38 },
     headScale: 0.88,
     torsoScale: [0.94, 0.92, 0.96],
     limbScale: 0.92
@@ -335,7 +339,7 @@ export const ARCHETYPES = {
       shoulderX: 0.36, shoulderY: 0.14, upperArmL: 0.28, forearmL: 0.24,
       hipX: 0.12, thighL: 0.40, calfL: 0.40
     },
-    camSpec: { target: [0.0, 1.18, 0.0], halfHeight: 1.24, elevationDeg: 11 },
+    camSpec: { target: [0.0, 1.18, 0.0], halfHeight: 1.24, elevationDeg: 38 },
     headScale: 0.92,
     torsoScale: [1.0, 1.0, 1.0],
     limbScale: 0.92
@@ -350,7 +354,7 @@ export const ARCHETYPES = {
       shoulderX: 0.22, shoulderY: 0.14, upperArmL: 0.34, forearmL: 0.34,
       hipX: 0.16, thighL: 0.36, calfL: 0.36
     },
-    camSpec: { target: [0.0, 1.08, 0.0], halfHeight: 1.50, elevationDeg: 13 },
+    camSpec: { target: [0.0, 1.08, 0.0], halfHeight: 1.50, elevationDeg: 38 },
     headScale: 0.92,
     torsoScale: [1.02, 1.0, 1.14],
     limbScale: 0.96
@@ -365,7 +369,7 @@ export const ARCHETYPES = {
       shoulderX: 0.26, shoulderY: 0.08, upperArmL: 0.34, forearmL: 0.32,
       hipX: 0.24, thighL: 0.56, calfL: 0.66
     },
-    camSpec: { target: [0.0, 0.72, 0.0], halfHeight: 1.44, elevationDeg: 16 },
+    camSpec: { target: [0.0, 0.72, 0.0], halfHeight: 1.44, elevationDeg: 38 },
     headScale: 0.96,
     torsoScale: [1.14, 0.94, 1.26],
     limbScale: 1.02
@@ -380,7 +384,7 @@ export const ARCHETYPES = {
       shoulderX: 0.30, shoulderY: 0.10, upperArmL: 0.36, forearmL: 0.34,
       hipX: 0.24, thighL: 0.42, calfL: 0.46
     },
-    camSpec: { target: [0.0, 0.70, 0.02], halfHeight: 1.38, elevationDeg: 15 },
+    camSpec: { target: [0.0, 0.70, 0.02], halfHeight: 1.38, elevationDeg: 38 },
     headScale: 1.02,
     torsoScale: [1.22, 1.0, 1.34],
     limbScale: 1.10
@@ -1438,6 +1442,28 @@ export const DEFAULT_FORGE_RECIPES = [
     aura: 'frost_crystals'
   }),
   makeCanonicalBossRecipe({
+    id: 'forge_storm_sovereign',
+    name: 'Storm Sovereign — Tempest Archon',
+    rosterSourceId: 'storm',
+    archetype: 'humanoid_tall',
+    stanceId: 'arcane_sovereign',
+    paletteId: 'storm_sovereign',
+    energyTether: { route: 'chest_to_weapon_r', energyType: 'storm_lightning', style: 'crackling_bolt', intensity: 0.72 },
+    bodyOverlayFx: { type: 'lightning_arcs', energyType: 'storm_lightning', layerPass: 'wrap', intensity: 0.62 },
+    aura: 'tempest_arcs'
+  }),
+  makeCanonicalBossRecipe({
+    id: 'forge_crystalwarden_golem',
+    name: 'Crystalwarden — Prism Golem',
+    rosterSourceId: 'crystalwarden',
+    archetype: 'humanoid_heavy',
+    stanceId: 'heavy_corsair',
+    paletteId: 'crystal_warden',
+    energyTether: { route: 'chest_to_weapon_r', energyType: 'cryo_frost', style: 'arcing_stream', intensity: 0.64 },
+    bodyOverlayFx: { type: 'rime_frost', energyType: 'cryo_frost', layerPass: 'wrap', intensity: 0.56 },
+    aura: 'frost_crystals'
+  }),
+  makeCanonicalBossRecipe({
     id: 'forge_hollowwarden_revenant',
     name: 'Hollow Warden — Spectral Knight',
     rosterSourceId: 'hollowwarden',
@@ -1911,6 +1937,98 @@ export function normalizeModularRecipe(raw) {
     }
   }
 
+  const weaponSubOverrides = r.weaponSubOverrides && typeof r.weaponSubOverrides === 'object' && !Array.isArray(r.weaponSubOverrides)
+    ? Object.fromEntries(
+        Object.entries(r.weaponSubOverrides)
+          .filter(([k, v]) => typeof k === 'string' && typeof v === 'string' && k.length <= 48 && v.length <= 96)
+      )
+    : {};
+
+  const nineLayerMaterial = r.nineLayerMaterial && typeof r.nineLayerMaterial === 'object' && !Array.isArray(r.nineLayerMaterial)
+    ? JSON.parse(JSON.stringify(r.nineLayerMaterial))
+    : null;
+
+  const crystalModifier = r.crystalModifier && typeof r.crystalModifier === 'object' && !Array.isArray(r.crystalModifier)
+    ? {
+        enabled: Boolean(r.crystalModifier.enabled),
+        targetBones: Array.isArray(r.crystalModifier.targetBones)
+          ? r.crystalModifier.targetBones.filter((b) => typeof b === 'string' && b.length <= 48).slice(0, 24)
+          : ['chest', 'upper_arm_R', 'upper_arm_L'],
+        shellThickness: clampNum(r.crystalModifier.shellThickness, 0.004, 0.12, 0.026),
+        spireLength: clampNum(r.crystalModifier.spireLength, 0.02, 0.65, 0.19),
+        density: Math.round(clampNum(r.crystalModifier.density, 1, 24, 6)),
+        crystalHex: typeof r.crystalModifier.crystalHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(r.crystalModifier.crystalHex)
+          ? r.crystalModifier.crystalHex
+          : '#7dd3fc'
+      }
+    : null;
+
+  const customClips = Array.isArray(r.customClips)
+    ? r.customClips.filter((c) => c && typeof c === 'object' && !Array.isArray(c)).slice(0, 24).map((c) => JSON.parse(JSON.stringify(c)))
+    : [];
+
+  const glbAttachment = r.glbAttachment && typeof r.glbAttachment === 'object' && !Array.isArray(r.glbAttachment)
+    ? {
+        name: typeof r.glbAttachment.name === 'string' ? r.glbAttachment.name.slice(0, 128) : '',
+        ...(typeof r.glbAttachment.url === 'string' && r.glbAttachment.url ? { url: r.glbAttachment.url.slice(0, 256) } : {}),
+        ...(typeof r.glbAttachment.category === 'string' && r.glbAttachment.category ? { category: r.glbAttachment.category.slice(0, 32) } : {}),
+        ...(typeof r.glbAttachment.meshStyle === 'string' && r.glbAttachment.meshStyle ? { meshStyle: r.glbAttachment.meshStyle.slice(0, 32) } : {}),
+        ...(typeof r.glbAttachment.socket === 'string' && r.glbAttachment.socket ? { socket: r.glbAttachment.socket.slice(0, 64) } : {}),
+        boneName: typeof r.glbAttachment.boneName === 'string' ? r.glbAttachment.boneName.slice(0, 64) : 'CHEST_CORE',
+        scale: clampNum(r.glbAttachment.scale, 0.05, 10, 1.0),
+        offsetY: clampNum(r.glbAttachment.offsetY, -5, 5, 0.0)
+      }
+    : null;
+
+  const customAttacks = r.customAttacks && typeof r.customAttacks === 'object' && !Array.isArray(r.customAttacks)
+    ? JSON.parse(JSON.stringify(r.customAttacks))
+    : null;
+
+  const customParticles = r.customParticles && typeof r.customParticles === 'object' && !Array.isArray(r.customParticles)
+    ? JSON.parse(JSON.stringify(r.customParticles))
+    : null;
+
+  const customSfx = r.customSfx && typeof r.customSfx === 'object' && !Array.isArray(r.customSfx)
+    ? JSON.parse(JSON.stringify(r.customSfx))
+    : null;
+
+  const provenanceLog = r.provenanceLog && typeof r.provenanceLog === 'object' && !Array.isArray(r.provenanceLog)
+    ? {
+        schema: 'KIZUNA_PROVENANCE_V1',
+        tool: typeof r.provenanceLog.tool === 'string' ? r.provenanceLog.tool.slice(0, 64) : 'KIZUNA_CHARACTER_FORGE',
+        sessionStartedAt: typeof r.provenanceLog.sessionStartedAt === 'string' ? r.provenanceLog.sessionStartedAt : null,
+        updatedAt: typeof r.provenanceLog.updatedAt === 'string' ? r.provenanceLog.updatedAt : null,
+        editCount: Math.max(0, Math.round(Number(r.provenanceLog.editCount) || 0)),
+        humanEditDurationMs: Math.max(0, Math.round(Number(r.provenanceLog.humanEditDurationMs) || 0)),
+        recipeSha256: typeof r.provenanceLog.recipeSha256 === 'string' ? r.provenanceLog.recipeSha256.slice(0, 64) : '',
+        events: Array.isArray(r.provenanceLog.events) ? r.provenanceLog.events.slice(-250) : []
+      }
+    : null;
+
+  const rawRoleTags = r.partRoleTags && typeof r.partRoleTags === 'object' && !Array.isArray(r.partRoleTags)
+    ? r.partRoleTags
+    : {};
+  const partRoleTags = {};
+  for (const [k, v] of Object.entries(rawRoleTags)) {
+    if (typeof k === 'string' && k.length <= 48 && PART_ROLES.includes(v)) {
+      partRoleTags[k] = v;
+    }
+  }
+
+  const proceduralGaitConfig = normalizeProceduralGaitConfig(r.proceduralGaitConfig);
+
+  const customBgmMotif = r.customBgmMotif && typeof r.customBgmMotif === 'object' && !Array.isArray(r.customBgmMotif)
+    ? {
+        enabled: Boolean(r.customBgmMotif.enabled),
+        bpm: clampNum(r.customBgmMotif.bpm, 70, 210, 128),
+        waveform: ['square', 'triangle', 'sawtooth', 'sine'].includes(r.customBgmMotif.waveform) ? r.customBgmMotif.waveform : 'square',
+        phase2PitchMult: clampNum(r.customBgmMotif.phase2PitchMult, 0.75, 1.5, 1.122),
+        steps: Array.isArray(r.customBgmMotif.steps)
+          ? r.customBgmMotif.steps.slice(0, 8).map((hz) => clampNum(hz, 0, 1400, 0))
+          : [220, 0, 261.6, 293.7, 329.6, 0, 293.7, 246.9],
+      }
+    : null;
+
   return {
     id: r.id || base.id,
     name: r.name || base.name,
@@ -1925,12 +2043,24 @@ export function normalizeModularRecipe(raw) {
     jointPose,
     jointOverrides,
     partTweaks,
+    partRoleTags,
+    proceduralGaitConfig,
     weaponForge,
     weaponForgeL,
     energyTether,
     bodyOverlayFx,
     asciiStyle,
-    parts: outParts
+    parts: outParts,
+    weaponSubOverrides,
+    nineLayerMaterial,
+    crystalModifier,
+    customClips,
+    ...(customAttacks ? { customAttacks } : {}),
+    ...(customParticles ? { customParticles } : {}),
+    ...(customSfx ? { customSfx } : {}),
+    ...(customBgmMotif ? { customBgmMotif } : {}),
+    glbAttachment,
+    ...(provenanceLog ? { provenanceLog } : {})
   };
 }
 
@@ -5573,35 +5703,98 @@ function attachBackPropPart(rig, backId, mats, tracker) {
     outerL.rotation.set(0.04, -0.14, 0.06);
     outerR.rotation.set(0.04,  0.14, -0.06);
   } else if (backId === 'conductor_jojo_cape') {
-    // Articulated 3-segment billowing Opera Wind Cape (cape_upper -> cape_mid -> cape_tail)
-    const capeUpper = rig.addBone('cape_upper', chest, 0, 0.22, -0.10);
-    const capeMid = rig.addBone('cape_mid', capeUpper, 0, -0.44, -0.14);
-    const capeTail = rig.addBone('cape_tail', capeMid, 0, -0.46, -0.15);
+    // Articulated Multi-Segment Cloth Mesh Cape (zero-GC vertex wave propagation, shoulder-pinned!)
+    const capeUpper = rig.addBone('cape_upper', chest, 0, 0.21, -0.09);
+    const capeMid = rig.addBone('cape_mid', capeUpper, 0, -0.40, -0.06);
+    const capeTail = rig.addBone('cape_tail', capeMid, 0, -0.42, -0.06);
 
     const gUp = makeSlotGroup(capeUpper, 'slot_cond_cape_upper', 0, tracker);
-    gUp.add(makePartMesh(createCurvedPanelGeo((v) => 0.50 + v * 0.20, (v) => -0.02 - v * 0.14, () => 0, 0.48, 8, 5, 0.056), mats.cloth, 'MOD_COND_CAPE_UPPER'));
-    gUp.add(makePartMesh(createCurvedPanelGeo((v) => 0.44 + v * 0.17, (v) => 0.00 - v * 0.12, () => 0, 0.45, 7, 4, 0.040), mats.darkCloth, 'MOD_COND_CAPE_LINING_U'));
+    // Tailored gilded collar clasp & shoulder mantle yoke (anchors cloth cleanly to shoulders)
+    const claspL = makePartMesh(new THREE.OctahedronGeometry(0.044, 0), mats.gold, 'MOD_COND_CAPE_CLASP_L');
+    claspL.position.set(0.185, 0.01, 0.05);
+    gUp.add(claspL);
+    const claspR = makePartMesh(new THREE.OctahedronGeometry(0.044, 0), mats.gold, 'MOD_COND_CAPE_CLASP_R');
+    claspR.position.set(-0.185, 0.01, 0.05);
+    gUp.add(claspR);
+    const collarMantle = makePartMesh(new THREE.TorusGeometry(0.20, 0.036, 6, 12, Math.PI * 1.15), mats.darkCloth, 'MOD_COND_CAPE_YOKE');
+    collarMantle.rotation.set(Math.PI * 0.5, 0, Math.PI * 0.92);
+    collarMantle.position.set(0, 0.02, 0.02);
+    gUp.add(collarMantle);
 
-    const gMid = makeSlotGroup(capeMid, 'slot_cond_cape_mid', 0, tracker);
-    gMid.add(makePartMesh(createCurvedPanelGeo((v) => 0.68 + v * 0.24, (v) => -v * 0.16, () => 0, 0.50, 9, 5, 0.056), mats.cloth, 'MOD_COND_CAPE_MID'));
-    gMid.add(makePartMesh(createCurvedPanelGeo((v) => 0.60 + v * 0.21, (v) => 0.02 - v * 0.14, () => 0, 0.47, 7, 4, 0.040), mats.darkCloth, 'MOD_COND_CAPE_LINING_M'));
+    // Continuous 6x8 multi-segment woven travel cloak mesh (outer fabric + subtle inner lining)
+    const clothOuter = createSegmentedClothMesh({
+      name: 'MOD_COND_CAPE_CLOTH_OUTER',
+      material: mats.cloth,
+      preset: 'woven_cloak',
+      cols: 6,
+      rows: 8,
+      topWidth: 0.42,
+      bottomWidth: 0.72,
+      length: 1.06,
+      shoulderWrap: 0.065,
+      pleatAmp: 0.028,
+      bodyClearanceZ: -0.10,
+    });
+    gUp.add(clothOuter);
 
-    const gTail = makeSlotGroup(capeTail, 'slot_cond_cape_tail', 0, tracker);
-    gTail.add(makePartMesh(createCurvedPanelGeo((v) => 0.90 + v * 0.28, (v) => -v * 0.22, () => 0, 0.52, 10, 6, 0.056), mats.cloth, 'MOD_COND_CAPE_MAIN'));
-    gTail.add(makePartMesh(createCurvedPanelGeo((v) => 0.80 + v * 0.24, (v) => 0.02 - v * 0.19, () => 0, 0.48, 8, 5, 0.040), mats.darkCloth, 'MOD_COND_CAPE_LINING'));
+    const clothLining = createSegmentedClothMesh({
+      name: 'MOD_COND_CAPE_CLOTH_LINING',
+      material: mats.darkCloth,
+      preset: 'woven_cloak',
+      cols: 6,
+      rows: 8,
+      topWidth: 0.37,
+      bottomWidth: 0.64,
+      length: 1.01,
+      shoulderWrap: 0.055,
+      pleatAmp: 0.022,
+      zOffset: 0.018,
+      bodyClearanceZ: -0.082,
+    });
+    gUp.add(clothLining);
 
-    for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-      gUp.add(makePartMesh(createCurvedPanelGeo(() => 0.065, (v) => -0.02 - v * 0.14, (v) => sgn * (0.24 + v * 0.10), 0.48, 3, 4, 0.036), mats.gold, `MOD_COND_CAPE_TRIM_U_${side}`));
-      gMid.add(makePartMesh(createCurvedPanelGeo(() => 0.072, (v) => -v * 0.16, (v) => sgn * (0.33 + v * 0.12), 0.50, 3, 4, 0.036), mats.gold, `MOD_COND_CAPE_TRIM_M_${side}`));
-      gTail.add(makePartMesh(createCurvedPanelGeo(() => 0.078, (v) => -v * 0.21, (v) => sgn * (0.44 + v * 0.13), 0.52, 4, 5, 0.036), mats.gold, `MOD_COND_CAPE_TRIM_${side}`));
-    }
-    capeUpper.rotation.set(0.10, 0.0, 0.04);
-    capeMid.rotation.set(0.14, 0.04, 0.05);
-    capeTail.rotation.set(0.18, 0.07, 0.06);
+    // Register cloth meshes on rig for zero-GC live kinematic stepping
+    if (!rig.dynamicFxRefs) rig.dynamicFxRefs = {};
+    if (!Array.isArray(rig.dynamicFxRefs.clothMeshes)) rig.dynamicFxRefs.clothMeshes = [];
+    rig.dynamicFxRefs.clothMeshes.push(clothOuter, clothLining);
+
+    // Subtle rest drape (hangs naturally downward along back — never a stiff horizontal slab!)
+    capeUpper.rotation.set(0.04, 0.0, 0.0);
+    capeMid.rotation.set(0.03, 0.0, 0.0);
+    capeTail.rotation.set(0.02, 0.0, 0.0);
   } else if (backId === 'brine_admiral_cape_coat') {
     const grp = makeSlotGroup(back, 'slot_brine_cape', 0, tracker);
-    grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.68 + v * 0.28, (v) => -0.04 - v * 0.40, () => 0, 1.42, 7, 5, 0.11), mats.cloth, 'MOD_BRINE_CAPE_COAT'));
-    grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.58 + v * 0.22, (v) => 0.0 - v * 0.34, () => 0, 1.34, 6, 4, 0.08), mats.ruby, 'MOD_BRINE_CAPE_LINING'));
+    const coatOuter = createSegmentedClothMesh({
+      name: 'MOD_BRINE_CAPE_COAT',
+      material: mats.cloth,
+      preset: 'heavy_leather',
+      cols: 6,
+      rows: 8,
+      topWidth: 0.72,
+      bottomWidth: 1.04,
+      length: 1.38,
+      shoulderWrap: 0.085,
+      pleatAmp: 0.022,
+      bodyClearanceZ: -0.12,
+    });
+    const coatLining = createSegmentedClothMesh({
+      name: 'MOD_BRINE_CAPE_LINING',
+      material: mats.ruby,
+      preset: 'heavy_leather',
+      cols: 6,
+      rows: 8,
+      topWidth: 0.62,
+      bottomWidth: 0.90,
+      length: 1.30,
+      shoulderWrap: 0.072,
+      pleatAmp: 0.018,
+      zOffset: 0.016,
+      bodyClearanceZ: -0.104,
+    });
+    grp.add(coatOuter, coatLining);
+    if (!rig.dynamicFxRefs) rig.dynamicFxRefs = {};
+    if (!Array.isArray(rig.dynamicFxRefs.clothMeshes)) rig.dynamicFxRefs.clothMeshes = [];
+    rig.dynamicFxRefs.clothMeshes.push(coatOuter, coatLining);
   } else if (backId === 'vespa_quad_wings') {
     // Swept-back predatory hornet blade wings with straight branching chitin veins & dark wingtip pterostigma!
     const upperPts = [[0, 0.02], [0.34, 0.24], [0.84, 0.44], [1.34, 0.54], [1.14, 0.26], [0.82, 0.05], [0.46, -0.05], [0.24, 0.00], [0.10, -0.08]];
@@ -5755,11 +5948,56 @@ function attachBackPropPart(rig, backId, mats, tracker) {
       page.rotation.set(0.35 * Math.cos(a), 0.45 * Math.sin(a), -a * 0.65);
       grp.add(page);
     }
-    grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.40 + v * 0.46, (v) => -0.04 - v * 0.20, () => 0, 1.08, 7, 5, 0.08), mats.cloth, 'MOD_LIB_CLOAK'));
+    const libCloak = createSegmentedClothMesh({
+      name: 'MOD_LIB_CLOAK',
+      material: mats.cloth,
+      preset: 'woven_cloak',
+      cols: 6,
+      rows: 8,
+      topWidth: 0.44,
+      bottomWidth: 0.88,
+      length: 1.08,
+      shoulderWrap: 0.068,
+      pleatAmp: 0.026,
+      bodyClearanceZ: -0.11,
+    });
+    grp.add(libCloak);
+    if (!rig.dynamicFxRefs) rig.dynamicFxRefs = {};
+    if (!Array.isArray(rig.dynamicFxRefs.clothMeshes)) rig.dynamicFxRefs.clothMeshes = [];
+    rig.dynamicFxRefs.clothMeshes.push(libCloak);
   } else if (backId === 'starweaver_cosmic_cloak') {
     const grp = makeSlotGroup(back, 'slot_star_cloak', 0, tracker);
-    grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.44 + v * 0.56, (v) => -0.04 - v * 0.24, () => 0, 1.24, 9, 6, 0.09), mats.cloth, 'MOD_STAR_CLOAK_MAIN'));
-    grp.add(makePartMesh(createCurvedPanelGeo((v) => 0.36 + v * 0.42, (v) => 0.0 - v * 0.18, () => 0, 1.14, 7, 5, 0.06), mats.armor, 'MOD_STAR_CLOAK_INNER'));
+    const starOuter = createSegmentedClothMesh({
+      name: 'MOD_STAR_CLOAK_MAIN',
+      material: mats.cloth,
+      preset: 'silk_sash',
+      cols: 6,
+      rows: 8,
+      topWidth: 0.48,
+      bottomWidth: 1.02,
+      length: 1.24,
+      shoulderWrap: 0.075,
+      pleatAmp: 0.032,
+      bodyClearanceZ: -0.12,
+    });
+    const starInner = createSegmentedClothMesh({
+      name: 'MOD_STAR_CLOAK_INNER',
+      material: mats.armor,
+      preset: 'silk_sash',
+      cols: 6,
+      rows: 8,
+      topWidth: 0.38,
+      bottomWidth: 0.84,
+      length: 1.14,
+      shoulderWrap: 0.062,
+      pleatAmp: 0.024,
+      zOffset: 0.016,
+      bodyClearanceZ: -0.104,
+    });
+    grp.add(starOuter, starInner);
+    if (!rig.dynamicFxRefs) rig.dynamicFxRefs = {};
+    if (!Array.isArray(rig.dynamicFxRefs.clothMeshes)) rig.dynamicFxRefs.clothMeshes = [];
+    rig.dynamicFxRefs.clothMeshes.push(starOuter, starInner);
     for (let i = 0; i < 3; i++) {
       const star = makePartMesh(new THREE.OctahedronGeometry(0.045, 0), mats.glow, `MOD_STAR_CLOAK_PIN_${i}`, { forceGlyph: '✦' });
       star.position.set((i - 1) * 0.26, -0.15 - i * 0.18, -0.18);
@@ -6672,7 +6910,8 @@ function attachDynamicFx3D(rig, recipe, mats) {
   fxGroup.name = 'dynamic_fx_group';
   rig.rootGroup.add(fxGroup);
   rig.dynamicFxGroup = fxGroup;
-  rig.dynamicFxRefs = { companionOrbit: null, tetherMeshes: [], overlayGroup: null };
+  const prevClothMeshes = Array.isArray(rig.dynamicFxRefs?.clothMeshes) ? rig.dynamicFxRefs.clothMeshes : [];
+  rig.dynamicFxRefs = { companionOrbit: null, tetherMeshes: [], overlayGroup: null, clothMeshes: prevClothMeshes };
 
   const glowHex = mats.glowHex || '#38bdf8';
 
@@ -6863,9 +7102,384 @@ function attachDynamicFx3D(rig, recipe, mats) {
   }
 }
 
-export function updateRigDynamicFx3D(rig, tSec = 0) {
+// ============================================================================
+// ZERO-GC MULTI-SEGMENT 3D CLOTH MESH SOLVER (Capes, Cloaks, Sashes, Mantles)
+// ============================================================================
+export const CLOTH_MATERIAL_PRESETS = Object.freeze({
+  silk_sash: Object.freeze({ stiffness: 0.22, drag: 1.38, waveAmp: 0.088, waveFreq: 5.8, gravitySag: 0.14, damping: 0.86, lateralFollow: 1.30 }),
+  woven_cloak: Object.freeze({ stiffness: 0.42, drag: 1.05, waveAmp: 0.062, waveFreq: 4.5, gravitySag: 0.24, damping: 0.82, lateralFollow: 1.00 }),
+  heavy_leather: Object.freeze({ stiffness: 0.74, drag: 0.58, waveAmp: 0.024, waveFreq: 3.1, gravitySag: 0.36, damping: 0.74, lateralFollow: 0.55 }),
+  feathered_mantle: Object.freeze({ stiffness: 0.50, drag: 1.16, waveAmp: 0.072, waveFreq: 5.1, gravitySag: 0.18, damping: 0.84, lateralFollow: 1.12 }),
+});
+
+export function createSegmentedClothMesh(opts = {}) {
+  const cols = Math.max(3, Math.min(12, Math.round(Number(opts.cols) || 6)));
+  const rows = Math.max(4, Math.min(14, Math.round(Number(opts.rows) || 8)));
+  const topWidth = Number(opts.topWidth) || 0.42;
+  const bottomWidth = Number(opts.bottomWidth) || 0.72;
+  const length = Number(opts.length) || 1.06;
+  const shoulderWrap = Number(opts.shoulderWrap) || 0.065;
+  const pleatAmp = Number(opts.pleatAmp) || 0.028;
+  const zOffset = Number(opts.zOffset) || 0.0;
+  const bodyClearanceZ = Number.isFinite(opts.bodyClearanceZ) ? Number(opts.bodyClearanceZ) : -0.10;
+  const presetKey = CLOTH_MATERIAL_PRESETS[opts.preset] ? opts.preset : 'woven_cloak';
+  const preset = CLOTH_MATERIAL_PRESETS[presetKey];
+
+  const vCols = cols + 1;
+  const vRows = rows + 1;
+  const vCount = vCols * vRows;
+  const positions = new Float32Array(vCount * 3);
+  const restX = new Float32Array(vCount);
+  const restY = new Float32Array(vCount);
+  const restZ = new Float32Array(vCount);
+  const uvs = new Float32Array(vCount * 2);
+  const indices = [];
+
+  for (let r = 0; r <= rows; r++) {
+    const v = r / rows;
+    // Slight smooth S-flare from shoulders down to lower hem
+    const width = topWidth + (bottomWidth - topWidth) * Math.pow(v, 0.88);
+    const y = -v * length;
+    const drapeZ = -0.02 - v * 0.10 - v * v * 0.04 + zOffset;
+    for (let c = 0; c <= cols; c++) {
+      const u = c / cols;
+      const centered = (u - 0.5) * 2.0; // -1..+1
+      const x = centered * width * 0.5;
+      // Curve top edges forward slightly around shoulders; deepen vertical pleats toward hem
+      const shoulderCurve = (1.0 - v * 0.75) * (1.0 - centered * centered) * -shoulderWrap;
+      const pleat = Math.cos(centered * Math.PI * 2.0) * pleatAmp * Math.pow(v, 1.15);
+      const z = drapeZ + shoulderCurve + pleat;
+      const idx = r * vCols + c;
+      restX[idx] = x;
+      restY[idx] = y;
+      restZ[idx] = z;
+      positions[idx * 3] = x;
+      positions[idx * 3 + 1] = y;
+      positions[idx * 3 + 2] = z;
+      uvs[idx * 2] = u;
+      uvs[idx * 2 + 1] = 1.0 - v;
+    }
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const a = r * vCols + c;
+      const b = a + 1;
+      const d = (r + 1) * vCols + c;
+      const e = d + 1;
+      indices.push(a, d, b, b, d, e);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  let mat = opts.material || new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.82, metalness: 0.04, side: THREE.DoubleSide });
+  if (mat && mat.side !== THREE.DoubleSide && typeof mat.clone === 'function') {
+    mat = mat.clone();
+    mat.side = THREE.DoubleSide;
+  }
+
+  const mesh = makePartMesh(geo, mat, opts.name || 'MOD_SEGMENTED_CLOTH');
+  mesh.userData.clothSim = {
+    cols,
+    rows,
+    vCols,
+    vRows,
+    length,
+    presetKey,
+    preset,
+    bodyClearanceZ,
+    restX,
+    restY,
+    restZ,
+    rowDispZ: new Float32Array(vRows),
+    rowDispX: new Float32Array(vRows),
+    rowVelZ: new Float32Array(vRows),
+    rowVelX: new Float32Array(vRows),
+    lastStepTime: -1,
+  };
+  return mesh;
+}
+
+export function stepSegmentedClothMesh(mesh, input = {}) {
+  const sim = mesh?.userData?.clothSim;
+  if (!sim || !mesh.geometry?.attributes?.position) return false;
+  const posAttr = mesh.geometry.attributes.position;
+  const arr = posAttr.array;
+  const { cols, rows, vCols, preset, restX, restY, restZ, rowDispZ, rowDispX, rowVelZ, rowVelX, length, bodyClearanceZ } = sim;
+
+  const dt = Math.max(0.004, Math.min(0.05, Number(input.dt) || 1 / 60));
+  const t = Number(input.timeSec) || 0;
+  const velFwd = Math.max(-2.5, Math.min(4.0, Number(input.localVelFwd) || 0));
+  const velRight = Math.max(-3.0, Math.min(3.0, Number(input.localVelRight) || 0));
+  const accelFwd = Math.max(-6.0, Math.min(6.0, Number(input.localAccelFwd) || 0));
+  const yawRate = Math.max(-8.0, Math.min(8.0, Number(input.yawRate) || 0));
+  const poseFlow = Math.max(-0.4, Math.min(1.4, Number(input.poseFlow) || 0));
+  const windX = Number(input.windX) || 0;
+  const windZ = Number(input.windZ) || 0;
+
+  // Compute physical backward billow + turn lateral sweep (stiffness & drag modulate response)
+  const speedMag = Math.hypot(velFwd, velRight);
+  const stiffnessFactor = 1.0 - preset.stiffness * 0.58;
+  const targetTrailZ = -(
+    Math.max(0, velFwd) * 0.24 * preset.drag +
+    Math.max(0, accelFwd) * 0.055 * preset.drag +
+    Math.max(0, poseFlow) * 0.28 * preset.drag +
+    speedMag * 0.06
+  ) * stiffnessFactor + Math.min(0, accelFwd) * 0.025 * stiffnessFactor + windZ * 0.08 * stiffnessFactor;
+
+  const targetSweepX = (
+    -velRight * 0.14 * preset.lateralFollow +
+    yawRate * 0.075 * preset.lateralFollow +
+    windX * 0.09
+  ) * stiffnessFactor;
+
+  // Row 0 is ALWAYS strictly pinned to shoulders/collar (zero drift!)
+  rowDispZ[0] = 0;
+  rowDispX[0] = 0;
+  rowVelZ[0] = 0;
+  rowVelX[0] = 0;
+
+  // Propagate delayed travelling wave & spring-damper down rows 1..rows
+  const springK = 22.0 + preset.stiffness * 26.0;
+  const damp = Math.pow(preset.damping, dt * 60.0);
+  const waveSpeed = preset.waveFreq + speedMag * 2.4;
+
+  for (let r = 1; r <= rows; r++) {
+    const v = r / rows;
+    const v2 = v * v;
+    const prevZ = rowDispZ[r - 1];
+    const prevX = rowDispX[r - 1];
+    // Phase delay increases strictly down each row -> true travelling wave, NEVER a rigid board!
+    const rowPhase = t * waveSpeed - r * 0.62;
+    const dynamicRippleZ = Math.sin(rowPhase) * preset.waveAmp * (0.45 + speedMag * 0.52 + Math.abs(poseFlow) * 0.35) * v2;
+    const dynamicRippleX = Math.cos(rowPhase * 0.78 - 0.35) * preset.waveAmp * 0.55 * (0.35 + speedMag * 0.45) * v2;
+
+    const desiredZ = prevZ * 0.62 + (targetTrailZ * v2) * 0.55 + dynamicRippleZ;
+    const desiredX = prevX * 0.65 + (targetSweepX * v2) * 0.58 + dynamicRippleX;
+
+    rowVelZ[r] = (rowVelZ[r] + (desiredZ - rowDispZ[r]) * springK * dt) * damp;
+    rowVelX[r] = (rowVelX[r] + (desiredX - rowDispX[r]) * springK * dt) * damp;
+
+    // Clamp extreme displacements so cloth length stays believable
+    const maxZ = length * 0.78 * v;
+    const maxX = length * 0.55 * v;
+    rowDispZ[r] = Math.max(-maxZ, Math.min(maxZ * 0.25, rowDispZ[r] + rowVelZ[r] * dt));
+    rowDispX[r] = Math.max(-maxX, Math.min(maxX, rowDispX[r] + rowVelX[r] * dt));
+  }
+
+  // Write vertex buffer in-place (zero allocations) with edge flutter & torso clearance
+  for (let r = 0; r <= rows; r++) {
+    const v = r / rows;
+    const dzRow = rowDispZ[r];
+    const dxRow = rowDispX[r];
+    // Preserve approximate cloth arc length: when cape trails backward (-Z), hem rises slightly (+Y)
+    const trailLiftY = Math.min(length * 0.42 * v, (dzRow * dzRow + dxRow * dxRow) * (0.52 / Math.max(0.25, length)));
+    for (let c = 0; c <= cols; c++) {
+      const idx = r * vCols + c;
+      const o = idx * 3;
+      if (r === 0) {
+        arr[o] = restX[idx];
+        arr[o + 1] = restY[idx];
+        arr[o + 2] = restZ[idx];
+        continue;
+      }
+      const uCentered = (c / cols - 0.5) * 2.0; // -1..+1
+      // Outer hem corners flutter subtly with horizontal phase offset
+      const edgeFlutter = Math.sin(t * waveSpeed * 1.15 - r * 0.68 + uCentered * 1.45) * preset.waveAmp * 0.48 * v * (0.35 + Math.abs(uCentered) * 0.65);
+      const edgeFlareX = uCentered * Math.abs(dzRow) * 0.14;
+      const vx = restX[idx] + dxRow + edgeFlareX;
+      const vy = restY[idx] + trailLiftY;
+      let vz = restZ[idx] + dzRow + edgeFlutter;
+
+      // Torso body-clearance cylinder guard: cape vertices never clip forward into character back/chest!
+      const torsoClear = bodyClearanceZ - (1.0 - Math.min(1.0, Math.abs(uCentered) * 1.1)) * 0.03 * (1.0 - v * 0.4);
+      if (vz > torsoClear) {
+        vz = torsoClear;
+      }
+      arr[o] = vx;
+      arr[o + 1] = vy;
+      arr[o + 2] = vz;
+    }
+  }
+
+  sim.lastStepTime = t;
+  posAttr.needsUpdate = true;
+  mesh.geometry.computeVertexNormals();
+  return true;
+}
+
+// ============================================================================
+// ENGINE-WIDE UNIVERSAL MATERIAL BREATHING & SECONDARY MOTION PIPELINE
+// Applies physically distinct breathing rules to EVERY material class across
+// ALL 3D sprites (Hero, Bosses, NPCs, Forge previews) with strictly ZERO GC!
+// ============================================================================
+export const MATERIAL_BREATHING_PROFILES = Object.freeze({
+  organic_torso: Object.freeze({ freqHz: 0.30, amp: 0.018, phaseLag: 0.0, stretchAllowed: true, mode: 'ribcage_breath' }),
+  cloth_woven:   Object.freeze({ freqHz: 0.34, amp: 0.032, phaseLag: 0.22, stretchAllowed: false, mode: 'cloth_wave' }),
+  cloth_silk:    Object.freeze({ freqHz: 0.48, amp: 0.044, phaseLag: 0.18, stretchAllowed: false, mode: 'cloth_wave' }),
+  heavy_leather: Object.freeze({ freqHz: 0.28, amp: 0.018, phaseLag: 0.38, stretchAllowed: false, mode: 'leather_weight' }),
+  armor_metal:   Object.freeze({ freqHz: 0.30, amp: 0.014, phaseLag: 0.08, stretchAllowed: false, mode: 'rigid_articulation' }),
+  hair_plume:    Object.freeze({ freqHz: 0.42, amp: 0.048, phaseLag: 0.52, stretchAllowed: false, mode: 'hair_sway' }),
+  feather_wing:  Object.freeze({ freqHz: 0.36, amp: 0.055, phaseLag: 0.34, stretchAllowed: false, mode: 'wing_breath' }),
+  fur_tail:      Object.freeze({ freqHz: 0.32, amp: 0.045, phaseLag: 0.62, stretchAllowed: false, mode: 'tail_breath' }),
+  crystal_arcane:Object.freeze({ freqHz: 0.58, amp: 0.180, phaseLag: 0.15, stretchAllowed: false, mode: 'emissive_pulse' }),
+});
+
+export function initUniversalMaterialBreathingCache(rig) {
+  if (!rig?.rootGroup) return null;
+  if (!rig.dynamicFxRefs) rig.dynamicFxRefs = {};
+  const emissiveTargets = [];
+  const hairSlots = [];
+  const clothFallbackSlots = [];
+  const wingBones = [];
+  const tailSlots = [];
+
+  const b = rig.bones || {};
+  for (const wKey of ['wing_UL', 'wing_UR', 'wing_LL', 'wing_LR', 'sugar_wing_L', 'sugar_wing_R', 'swWingLPiv', 'swWingRPiv']) {
+    if (b[wKey]) wingBones.push({ key: wKey, obj: b[wKey], sign: wKey.endsWith('R') ? -1 : 1 });
+  }
+
+  rig.rootGroup.traverse((obj) => {
+    const n = String(obj.name || '');
+    if (n.startsWith('slot_hair') || n.startsWith('slot_head_crest') || n.startsWith('slot_plume')) {
+      hairSlots.push({ obj, restRx: obj.rotation.x, restRz: obj.rotation.z });
+    } else if (n === 'slot_moon_wolf_tail' || n.includes('tail_slot')) {
+      tailSlots.push({ obj, restRx: obj.rotation.x, restRy: obj.rotation.y });
+    } else if (n.startsWith('slot_cape') || n.startsWith('slot_cloak') || n.startsWith('slot_scarf') || n.startsWith('slot_sash') || n.startsWith('slot_skirt')) {
+      clothFallbackSlots.push({ obj, restRx: obj.rotation.x, restRz: obj.rotation.z });
+    }
+    if (obj.isMesh && obj.material && !Array.isArray(obj.material)) {
+      const m = obj.material;
+      if (m.emissive && Number(m.emissiveIntensity) > 0.05) {
+        emissiveTargets.push({ mat: m, baseIntensity: Number(m.emissiveIntensity) || 0.6, phase: emissiveTargets.length * 0.73 });
+      }
+    }
+  });
+
+  const cache = {
+    emissiveTargets,
+    hairSlots,
+    clothFallbackSlots,
+    wingBones,
+    tailSlots,
+    seedPhase: ((String(rig.recipe?.id || 'rig').length * 1.37) % (Math.PI * 2)),
+  };
+  rig.dynamicFxRefs.breathCache = cache;
+  return cache;
+}
+
+export function stepUniversalMaterialBreathing3D(rig, tSec = 0, motionInput = null) {
+  if (!rig?.bones || !rig?.rest) return false;
+  const cache = rig.dynamicFxRefs?.breathCache || initUniversalMaterialBreathingCache(rig);
+  if (!cache) return false;
+
+  const t = Number.isFinite(tSec) ? tSec : 0;
+  const phase0 = cache.seedPhase || 0;
+  const speedMag = motionInput
+    ? Math.min(2.5, Math.hypot(Number(motionInput.localVelFwd) || 0, Number(motionInput.localVelRight) || 0))
+    : 0;
+  const yawRate = motionInput ? Math.max(-4, Math.min(4, Number(motionInput.yawRate) || 0)) : 0;
+  const breathCycle = Math.sin(t * Math.PI * 2 * MATERIAL_BREATHING_PROFILES.organic_torso.freqHz + phase0);
+  const b = rig.bones;
+  const r = rig.rest;
+
+  // 1. Core Ribcage Breathing + Rigid Articulated Armor Shoulder Lift (ZERO rubbery metal stretch!)
+  const chestBone = b.chest || b.chestPivot;
+  const chestRest = r.chest || r.chestPivot;
+  if (chestBone && chestRest) {
+    const breathAmp = MATERIAL_BREATHING_PROFILES.organic_torso.amp * (1.0 + speedMag * 0.25);
+    chestBone.position.y = chestRest.pos.y + breathCycle * breathAmp * 0.55;
+    chestBone.rotation.x += breathCycle * breathAmp * 0.45;
+  }
+
+  // Articulated rigid armor pauldrons: lift cleanly on inhale as rigid bodies (scale stays 1,1,1!)
+  const armorAmp = MATERIAL_BREATHING_PROFILES.armor_metal.amp;
+  const armorLift = Math.sin(t * Math.PI * 2 * MATERIAL_BREATHING_PROFILES.armor_metal.freqHz + phase0 - MATERIAL_BREATHING_PROFILES.armor_metal.phaseLag) * armorAmp;
+  if (b.shoulder_L && r.shoulder_L) {
+    b.shoulder_L.position.y = r.shoulder_L.pos.y + armorLift * 0.85;
+    b.shoulder_L.rotation.z += armorLift * 0.65;
+  }
+  if (b.shoulder_R && r.shoulder_R) {
+    b.shoulder_R.position.y = r.shoulder_R.pos.y + armorLift * 0.85;
+    b.shoulder_R.rotation.z -= armorLift * 0.65;
+  }
+
+  // 2. Hair & Plume Root-Anchored Delayed Breathing + Turn Inertia Sway
+  const hairProf = MATERIAL_BREATHING_PROFILES.hair_plume;
+  const hairWave = Math.sin(t * Math.PI * 2 * hairProf.freqHz + phase0 - hairProf.phaseLag);
+  for (let i = 0; i < cache.hairSlots.length; i++) {
+    const hs = cache.hairSlots[i];
+    hs.obj.rotation.x = hs.restRx + hairWave * hairProf.amp * (0.75 + speedMag * 0.35);
+    hs.obj.rotation.z = hs.restRz + Math.cos(t * 1.9 + phase0) * hairProf.amp * 0.55 - yawRate * 0.035;
+  }
+
+  // 3. Feather / Insect / Astral Wing Rhythmic Breathing Flare
+  const wingProf = MATERIAL_BREATHING_PROFILES.feather_wing;
+  const wingWave = Math.sin(t * Math.PI * 2 * wingProf.freqHz + phase0 - wingProf.phaseLag);
+  for (let i = 0; i < cache.wingBones.length; i++) {
+    const wb = cache.wingBones[i];
+    const wRest = r[wb.key];
+    if (wRest) {
+      wb.obj.rotation.y = wRest.rot.y + wb.sign * wingWave * wingProf.amp * (1.0 + speedMag * 0.5);
+      wb.obj.rotation.z = wRest.rot.z + wb.sign * Math.cos(t * 2.6 + i) * wingProf.amp * 0.32;
+    }
+  }
+
+  // 4. Fur & Tail Weighted Breathing Follow-Through (Quadrupeds & Wolf/Beast Tails)
+  const tailProf = MATERIAL_BREATHING_PROFILES.fur_tail;
+  const tailWave = Math.sin(t * Math.PI * 2 * tailProf.freqHz + phase0 - tailProf.phaseLag);
+  for (const [tk, mul] of [['tailBase', 0.65], ['tailMid', 1.0], ['tailTip', 1.45]]) {
+    if (b[tk] && r[tk]) {
+      b[tk].rotation.y = r[tk].rot.y + Math.sin(t * 2.1 + phase0 - mul * 0.6) * tailProf.amp * 2.2 * mul - yawRate * 0.05 * mul;
+      b[tk].rotation.x = r[tk].rot.x + tailWave * tailProf.amp * mul;
+    }
+  }
+  for (let i = 0; i < cache.tailSlots.length; i++) {
+    const ts = cache.tailSlots[i];
+    ts.obj.rotation.y = ts.restRy + Math.sin(t * 2.2 + phase0) * tailProf.amp * 2.4 - yawRate * 0.06;
+    ts.obj.rotation.x = ts.restRx + tailWave * tailProf.amp * 0.9;
+  }
+
+  // 5. Secondary Fabric / Sash / Skirt Fallback Breathing (for rigs without vertex cloth grids)
+  if (!rig.dynamicFxRefs?.clothMeshes?.length && cache.clothFallbackSlots.length > 0) {
+    const cProf = MATERIAL_BREATHING_PROFILES.cloth_woven;
+    const cWave = Math.sin(t * Math.PI * 2 * cProf.freqHz + phase0 - cProf.phaseLag);
+    for (let i = 0; i < cache.clothFallbackSlots.length; i++) {
+      const cs = cache.clothFallbackSlots[i];
+      cs.obj.rotation.x = cs.restRx + cWave * cProf.amp * (1.0 + speedMag * 0.65);
+      cs.obj.rotation.z = cs.restRz - yawRate * 0.04;
+    }
+  }
+
+  // 6. Crystal / Arcane / Ember Energy Breathing (rhythmic emissive luminance pulse — zero GC!)
+  const cryProf = MATERIAL_BREATHING_PROFILES.crystal_arcane;
+  for (let i = 0; i < cache.emissiveTargets.length; i++) {
+    const et = cache.emissiveTargets[i];
+    const pulse = 1.0 + Math.sin(t * Math.PI * 2 * cryProf.freqHz + et.phase + phase0) * cryProf.amp;
+    et.mat.emissiveIntensity = Math.max(0.08, et.baseIntensity * pulse);
+  }
+  return true;
+}
+
+const _defaultClothMotionScratch = {
+  dt: 1 / 60,
+  timeSec: 0,
+  localVelFwd: 0,
+  localVelRight: 0,
+  localAccelFwd: 0,
+  yawRate: 0,
+  poseFlow: 0.06,
+  windX: 0,
+  windZ: 0,
+};
+
+export function updateRigDynamicFx3D(rig, tSec = 0, motionInput = null) {
   if (rig?.dynamicFxRefs) {
-    const { companionOrbit, overlayGroup } = rig.dynamicFxRefs;
+    const { companionOrbit, overlayGroup, clothMeshes } = rig.dynamicFxRefs;
     if (companionOrbit) {
       companionOrbit.rotation.y = tSec * 0.95;
       companionOrbit.position.y = 1.15 + Math.sin(tSec * 2.2) * 0.05;
@@ -6873,10 +7487,32 @@ export function updateRigDynamicFx3D(rig, tSec = 0) {
     if (overlayGroup) {
       overlayGroup.rotation.y = -tSec * 0.72;
     }
+    if (Array.isArray(clothMeshes) && clothMeshes.length > 0) {
+      // Zero-GC scratch fill + subtle ribcage breathing wind coupling on every cloaked sprite!
+      const breathBreeze = Math.sin(tSec * Math.PI * 2 * MATERIAL_BREATHING_PROFILES.cloth_woven.freqHz) * 0.14;
+      _defaultClothMotionScratch.dt = motionInput ? motionInput.dt : (1 / 60);
+      _defaultClothMotionScratch.timeSec = tSec;
+      _defaultClothMotionScratch.localVelFwd = motionInput ? motionInput.localVelFwd : 0;
+      _defaultClothMotionScratch.localVelRight = motionInput ? motionInput.localVelRight : 0;
+      _defaultClothMotionScratch.localAccelFwd = motionInput ? motionInput.localAccelFwd : 0;
+      _defaultClothMotionScratch.yawRate = motionInput ? motionInput.yawRate : 0;
+      _defaultClothMotionScratch.poseFlow = motionInput ? motionInput.poseFlow : (0.06 + Math.abs(breathBreeze) * 0.35);
+      _defaultClothMotionScratch.windX = (motionInput?.windX ?? Math.sin(tSec * 0.9) * 0.20) + breathBreeze * 0.35;
+      _defaultClothMotionScratch.windZ = (motionInput?.windZ ?? Math.cos(tSec * 0.7) * 0.14) - Math.abs(breathBreeze) * 0.45;
+      for (let i = 0; i < clothMeshes.length; i++) {
+        stepSegmentedClothMesh(clothMeshes[i], _defaultClothMotionScratch);
+      }
+    }
   }
+
+  // Step engine-wide universal material breathing across EVERY rig (Hero, Bosses, NPCs, Forges)
+  stepUniversalMaterialBreathing3D(rig, tSec, motionInput);
+
   const b = rig?.bones;
   const r = rig?.rest;
-  if (b?.cape_upper && r?.cape_upper) {
+  // Only apply legacy bone-chain flutter if rig does NOT use the upgraded vertex cloth mesh solver
+  const hasVertexCloth = Boolean(rig?.dynamicFxRefs?.clothMeshes?.length);
+  if (!hasVertexCloth && b?.cape_upper && r?.cape_upper) {
     const gust = 0.08 + Math.sin(tSec * 2.1) * 0.07;
     b.cape_upper.rotation.x = r.cape_upper.rot.x + Math.sin(tSec * 2.6) * 0.11 + gust * 0.6;
     b.cape_upper.rotation.z = r.cape_upper.rot.z + Math.cos(tSec * 1.9) * 0.09;
@@ -6890,6 +7526,11 @@ export function updateRigDynamicFx3D(rig, tSec = 0) {
       b.cape_tail.rotation.y = r.cape_tail.rot.y + Math.sin(tSec * 2.0 - 1.2) * 0.14;
       b.cape_tail.rotation.z = r.cape_tail.rot.z + Math.cos(tSec * 1.9 - 1.4) * 0.18;
     }
+  } else if (hasVertexCloth && b?.cape_upper && r?.cape_upper) {
+    // Keep upper cape bone gently anchored to shoulder rest pose (avoid lifting cape upward into a slab!)
+    b.cape_upper.rotation.x = r.cape_upper.rot.x;
+    b.cape_upper.rotation.y = r.cape_upper.rot.y;
+    b.cape_upper.rotation.z = r.cape_upper.rot.z;
   }
   for (const [wKey, ph] of [['wheel_R', 0.0], ['wheel_L', 1.2]]) {
     if (b?.[wKey] && r?.[wKey]) {
@@ -8350,6 +8991,7 @@ export function buildCharacterRigFromRecipe(rawRecipe, glbAttachments = []) {
   };
 
   captureRestPose(rig);
+  initUniversalMaterialBreathingCache(rig);
   assertRigFinite(rig, `build_${recipe.id}`);
   return rig;
 }
@@ -8365,7 +9007,7 @@ function applyJointOverridesToRig(rig) {
   }
 }
 
-export function applyForgePose(rig, poseId = 'idle', phase = 0) {
+export function applyForgePose(rig, poseId = 'idle', phase = 0, poseOpts = null) {
   if (rig?.isOrbEntity) {
     const a = phase * Math.PI * 2;
     const s = Math.sin(a);
@@ -8419,6 +9061,9 @@ export function applyForgePose(rig, poseId = 'idle', phase = 0) {
   }
   const s = Math.sin(phase * Math.PI * 2);
   const c = Math.cos(phase * Math.PI * 2);
+  const moveBlend = poseOpts && Number.isFinite(poseOpts.moveBlend)
+    ? Math.max(0, Math.min(1, Number(poseOpts.moveBlend)))
+    : 1.0;
   let pose = {};
 
   if (poseId === 'windup') {
@@ -8460,15 +9105,45 @@ export function applyForgePose(rig, poseId = 'idle', phase = 0) {
       thighRFwd: 0.10, kneeRBend: 0.32, thighLFwd: -0.12, kneeLBend: 0.28,
       skirtFlare: 0.28, cloakFlow: 0.70, hairFlow: 0.60, wingFlap: 0.45 * c
     };
-  } else {
-    // Subtle heroic breathing cycle preserving the benchmark rest stance!
+  } else if (poseId === 'run' || poseId === 'walk') {
+    const stride = s * moveBlend;
+    const bounce = Math.abs(c) * moveBlend;
+    // Planted stance asymmetry: support leg stays straighter while swing leg lifts knee cleanly
     pose = {
-      liftY: s * 0.016,
-      spinePitch: s * 0.022,
-      armRFwd: c * 0.03,
-      armLFwd: -c * 0.03,
-      cloakFlow: 0.06 + s * 0.05,
-      wingFlap: s * 0.16
+      liftY: (0.015 + bounce * 0.042) * moveBlend,
+      lungeZ: 0.055 * moveBlend,
+      spinePitch: (0.14 + bounce * 0.04) * moveBlend,
+      spineYaw: stride * 0.15,
+      armRFwd: -stride * 0.54 + 0.14 * moveBlend,
+      armROut: 0.12 + 0.05 * moveBlend,
+      elbowRBend: 0.36 + (0.20 + Math.max(0, -stride) * 0.26) * moveBlend,
+      armLFwd: stride * 0.54 + 0.14 * moveBlend,
+      armLOut: 0.12 + 0.05 * moveBlend,
+      elbowLBend: 0.36 + (0.20 + Math.max(0, stride) * 0.26) * moveBlend,
+      thighRFwd: stride * 0.54,
+      kneeRBend: (0.10 + Math.max(0, -stride) * 0.60) * moveBlend,
+      thighLFwd: -stride * 0.54,
+      kneeLBend: (0.10 + Math.max(0, stride) * 0.60) * moveBlend,
+      skirtFlare: (0.16 + bounce * 0.08) * moveBlend,
+      cloakFlow: (0.48 + bounce * 0.16) * moveBlend,
+      hairFlow: (0.38 + bounce * 0.14) * moveBlend,
+      wingFlap: stride * 0.22,
+    };
+  } else {
+    // Organic living IDLE: ribcage breathing + subtle weight shift between hips (zero foot sliding!)
+    const sway = Math.sin(phase * Math.PI);
+    pose = {
+      liftY: s * 0.014,
+      spinePitch: s * 0.024,
+      spineYaw: sway * 0.032,
+      armRFwd: c * 0.028,
+      armROut: 0.08 + s * 0.014,
+      armLFwd: -c * 0.028,
+      armLOut: 0.08 + s * 0.014,
+      kneeRBend: Math.max(0, sway) * 0.04,
+      kneeLBend: Math.max(0, -sway) * 0.04,
+      cloakFlow: 0.04 + s * 0.03,
+      wingFlap: s * 0.14
     };
   }
 
@@ -8483,7 +9158,8 @@ export function applyForgePose(rig, poseId = 'idle', phase = 0) {
   if (b.wing_outer_L && r.wing_outer_L) b.wing_outer_L.rotation.y = r.wing_outer_L.rot.y - wFlare * 0.8;
   if (b.wing_outer_R && r.wing_outer_R) b.wing_outer_R.rotation.y = r.wing_outer_R.rot.y + wFlare * 0.8;
 
-  if (b.cape_upper && r.cape_upper) {
+  const hasVertexCloth = Boolean(rig?.dynamicFxRefs?.clothMeshes?.length);
+  if (!hasVertexCloth && b.cape_upper && r.cape_upper) {
     const flow = pose.cloakFlow || 0;
     const pWave = phase * Math.PI * 2;
     b.cape_upper.rotation.x = r.cape_upper.rot.x + flow * 0.35 + Math.sin(pWave) * 0.09;
@@ -8522,6 +9198,11 @@ export function applyForgePose(rig, poseId = 'idle', phase = 0) {
   }
 
   applyJointOverridesToRig(rig);
+  const gaitCfg = rig?.proceduralGaitConfig || rig?.recipe?.proceduralGaitConfig;
+  if (gaitCfg?.enabled) {
+    const moveSpd = (poseId === 'lunge' || poseId === 'slash') ? 1.35 : (poseId === 'windup' ? 0.5 : 0.85);
+    applyProceduralGaitToThreeRig(rig, gaitCfg, phase * 2.0, moveSpd, rig?.partRoleTags || rig?.recipe?.partRoleTags || {});
+  }
   assertRigFinite(rig, `forge_pose_${poseId}`);
 }
 
@@ -8563,9 +9244,15 @@ export function bakeRecipeToCanvas2DPack(rawRecipe, opts = {}) {
   // live 2-pass Canvas2D FX renders crisply around & over the sprite without frozen duplicates!
   if (rig.dynamicFxGroup) rig.dynamicFxGroup.visible = false;
 
+  if (recipe.proceduralGaitConfig?.enabled) {
+    rig.proceduralGaitConfig = recipe.proceduralGaitConfig;
+    rig.partRoleTags = recipe.partRoleTags || {};
+  }
+
   for (const [bucket, poseId] of poseMap) {
+    const gaitPhase = bucket === 'idle' ? 0.15 : (bucket === 'windup' ? 0.45 : 0.78);
     for (const dirSpec of DIRS_8_SPEC) {
-      applyForgePose(rig, poseId, 0);
+      applyForgePose(rig, poseId, recipe.proceduralGaitConfig?.enabled ? gaitPhase : 0);
       rig.rootGroup.rotation.y = dirSpec.yaw;
       const { packed: rawPacked, bounds } = rasterizeRigToAscii128(rig.rootGroup, cam, {
         cols: COLS,
@@ -8601,8 +9288,10 @@ export function bakeRecipeToCanvas2DPack(rawRecipe, opts = {}) {
   const safeId = String(recipe.id || `forge_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, '_');
   const weaponLabel = MODULAR_PART_CATALOG.weaponR.find((w) => w.id === recipe.parts.weaponR)?.label || 'Custom';
 
+  const prov = recipe.provenanceLog;
   return {
     schema_version: 'kizuna_modular_forge_pack_v4',
+    bakePitchDeg: 38,
     id: safeId,
     display_name: recipe.name || safeId,
     entity_class: recipe.entityClass || 'BOSS',
@@ -8611,6 +9300,14 @@ export function bakeRecipeToCanvas2DPack(rawRecipe, opts = {}) {
     accent_hex: mats.accentHex,
     glow_hex: mats.glowHex,
     baked_at: new Date().toISOString(),
+    provenanceSummary: prov
+      ? {
+          schema: prov.schema || 'KIZUNA_PROVENANCE_V1',
+          editCount: prov.editCount || 0,
+          humanEditDurationMs: prov.humanEditDurationMs || 0,
+          recipeSha256: prov.recipeSha256 || ''
+        }
+      : { schema: 'KIZUNA_PROVENANCE_V1', editCount: 0, humanEditDurationMs: 0, recipeSha256: '' },
     recipe,
     fx_profile: {
       companions: recipe.parts.companions || 'none',
