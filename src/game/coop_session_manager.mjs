@@ -25,8 +25,18 @@ import {
 export const COOP_MAX_SESSIONS = 64;
 export const COOP_MAX_PLAYERS_PER_SESSION = 4;
 export const COOP_SESSION_IDLE_TTL_MS = 30 * 60 * 1000;
+export const COOP_EVENT_RING_CAPACITY = 64;
 const VALID_SESSION_ID_RE = /^[a-f0-9]{12,32}$/;
 const VALID_ATTACK_ID_RE = /^A0[1-7]$/;
+
+function timingSafeSecretEquals(supplied, expected) {
+  if (typeof supplied !== 'string' || typeof expected !== 'string') return false;
+  if (!supplied || !expected) return false;
+  const a = Buffer.from(supplied, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 function sanitizePlayerName(raw, fallback = 'Hunter') {
   if (typeof raw !== 'string') return fallback;
@@ -57,15 +67,34 @@ export class CoopPveSessionManager {
     this.idleTtlMs = Math.max(10_000, Number(options.idleTtlMs) || COOP_SESSION_IDLE_TTL_MS);
     this.sessions = new Map();
     this.subscribers = new Map();
+    const reapIntervalMs = Math.max(15_000, Number(options.reapIntervalMs) || 60_000);
+    this._reaperTimer = options.enableReaper === false
+      ? null
+      : setInterval(() => this.reapExpiredSessions(Date.now()), reapIntervalMs);
+    this._reaperTimer?.unref?.();
   }
 
-  _pruneExpiredSessions(nowMs = Date.now()) {
+  stopReaper() {
+    if (this._reaperTimer) {
+      clearInterval(this._reaperTimer);
+      this._reaperTimer = null;
+    }
+  }
+
+  reapExpiredSessions(nowMs = Date.now()) {
+    let reaped = 0;
     for (const [sid, session] of this.sessions.entries()) {
       if (nowMs - session.updatedAtMs > this.idleTtlMs) {
         this.sessions.delete(sid);
         this.subscribers.delete(sid);
+        reaped++;
       }
     }
+    return reaped;
+  }
+
+  _pruneExpiredSessions(nowMs = Date.now()) {
+    this.reapExpiredSessions(nowMs);
     while (this.sessions.size >= this.maxSessions) {
       const oldestId = this.sessions.keys().next().value;
       if (!oldestId) break;
@@ -89,11 +118,28 @@ export class CoopPveSessionManager {
     if (typeof playerToken !== 'string' || playerToken.length < 16) {
       throw makeError('UNAUTHORIZED', 'Missing or malformed session Bearer token.', 401);
     }
-    const player = session.players.find((p) => p.token === playerToken);
+    const player = session.players.find((p) => timingSafeSecretEquals(playerToken, p.token));
     if (!player) {
       throw makeError('UNAUTHORIZED', 'Invalid session player token.', 401);
     }
     return player;
+  }
+
+  _requireHost(session, hostCredential, opts = null) {
+    const cred = typeof hostCredential === 'string' ? hostCredential.trim() : '';
+    const requireExplicit = Boolean(opts?.requireExplicitHostSecret);
+    if (!cred || cred.length < 16) {
+      throw makeError('HOST_SECRET_REQUIRED', 'Host secret is required for this session mutation.', 403);
+    }
+    if (timingSafeSecretEquals(cred, session.hostSecret)) {
+      return session.players.find((p) => p.isHost) || { isHost: true };
+    }
+    if (requireExplicit) {
+      throw makeError('HOST_SECRET_REQUIRED', 'Valid host secret is required for this session mutation.', 403);
+    }
+    const player = session.players.find((p) => timingSafeSecretEquals(cred, p.token));
+    if (player && player.isHost) return player;
+    throw makeError('HOST_ONLY', 'Only the session host can perform this mutation.', 403);
   }
 
   _buildCurrentEncounter(session, mainLevel, secretId = null) {
@@ -154,15 +200,42 @@ export class CoopPveSessionManager {
   }
 
   _broadcast(sessionId, eventType, payload) {
+    const session = this.sessions.get(sessionId);
+    if (session) {
+      if (!Array.isArray(session.eventRing)) session.eventRing = [];
+      session.eventSeq = (session.eventSeq || 0) + 1;
+      session.eventRing.push({
+        seq: session.eventSeq,
+        type: eventType,
+        payload,
+        tsMs: Date.now(),
+      });
+      if (session.eventRing.length > COOP_EVENT_RING_CAPACITY) {
+        session.eventRing.splice(0, session.eventRing.length - COOP_EVENT_RING_CAPACITY);
+      }
+    }
     const subs = this.subscribers.get(sessionId);
     if (!subs || subs.size === 0) return;
     for (const cb of subs) {
       try {
-        cb({ type: eventType, payload });
+        cb({ type: eventType, payload, seq: session?.eventSeq || 0 });
       } catch {
         // Ignore broken listener
       }
     }
+  }
+
+  getRecentEvents(sessionId, playerToken, sinceSeq = 0) {
+    const session = this._requireSession(sessionId);
+    this._requirePlayer(session, playerToken);
+    const minSeq = Math.max(0, Math.floor(Number(sinceSeq) || 0));
+    const ring = Array.isArray(session.eventRing) ? session.eventRing : [];
+    const events = ring.filter((ev) => ev.seq > minSeq);
+    return {
+      events,
+      lastSeq: session.eventSeq || 0,
+      capacity: COOP_EVENT_RING_CAPACITY,
+    };
   }
 
   subscribe(sessionId, playerToken, listener) {
@@ -188,11 +261,13 @@ export class CoopPveSessionManager {
     const sessionId = crypto.randomBytes(10).toString('hex');
     const playerId = `p_${crypto.randomBytes(6).toString('hex')}`;
     const playerToken = crypto.randomBytes(24).toString('hex');
+    const hostSecret = crypto.randomBytes(24).toString('hex');
     const nowMs = Date.now();
 
     const session = {
       sessionId,
       mode: 'coop_pve',
+      hostSecret,
       seed,
       ngPlusLevel,
       mainLevel: 1,
@@ -205,6 +280,8 @@ export class CoopPveSessionManager {
       bossAppearanceCount,
       globalOhkCooldownFrames: 0,
       attackSeq: 0,
+      eventSeq: 0,
+      eventRing: [],
       activeAttackEvent: null,
       rngStateSeed: (seed ^ 0xa5a55a5a) >>> 0,
       players: [{
@@ -223,6 +300,7 @@ export class CoopPveSessionManager {
       sessionId,
       playerId,
       playerToken,
+      hostSecret,
       session: this._serializePublicState(session),
     };
   }
@@ -272,10 +350,10 @@ export class CoopPveSessionManager {
    * Authoritatively commit the next encounter (main level 1..31 or optional secret).
    * Secret encounters never consume bossAppearanceCount or raise NG+ unlock thresholds.
    */
-  commitNextEncounter(sessionId, playerToken, rawParams = {}) {
+  commitNextEncounter(sessionId, hostCredential, rawParams = {}, opts = null) {
     rejectTamperFlags(rawParams);
     const session = this._requireSession(sessionId);
-    this._requirePlayer(session, playerToken);
+    this._requireHost(session, hostCredential, opts);
 
     const secretId = typeof rawParams.secretId === 'string' ? rawParams.secretId.trim().toLowerCase() : null;
     if (secretId) {
@@ -317,13 +395,10 @@ export class CoopPveSessionManager {
   /**
    * Start a new 31-main-level NG+ cycle (requires host token and resets bossAppearanceCount).
    */
-  startNewNgPlusCycle(sessionId, playerToken, rawParams = {}) {
+  startNewNgPlusCycle(sessionId, hostCredential, rawParams = {}, opts = null) {
     rejectTamperFlags(rawParams);
     const session = this._requireSession(sessionId);
-    const player = this._requirePlayer(session, playerToken);
-    if (!player.isHost) {
-      throw makeError('HOST_ONLY', 'Only the session host can advance to the next NG+ cycle.', 403);
-    }
+    this._requireHost(session, hostCredential, opts);
 
     const nextNg = Math.min(99, session.ngPlusLevel + 1);
     const nextSeed = (Number(rawParams.seed) >>> 0) || ((session.seed ^ (nextNg * 0x9e3779b1)) >>> 0) || 20260401;
