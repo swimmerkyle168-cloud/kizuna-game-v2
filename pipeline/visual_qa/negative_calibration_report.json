@@ -1,0 +1,447 @@
+{
+  "schemaVersion": "ANVIL2D_VISUAL_COLD_GATES_V1",
+  "generatedAt": "2026-12-27T04:36:35.814Z",
+  "surface": "all",
+  "baseUrl": "http://127.0.0.1:3000",
+  "thresholds": {
+    "V1_MIN_ROI_CHANGE_PCT": 0.03,
+    "V2_MAX_EDGE_PIXEL_SHARE": 0.15,
+    "V2_MAX_MASONRY_SALT_PEPPER_PCT": 0.08,
+    "V2_SALT_PEPPER_HIGH_LUMA": 0.85,
+    "V2_SALT_PEPPER_LOW_LUMA": 0.15,
+    "V2_STATIC_WIRE_HIGH_LUMA": 0.68,
+    "V2_STATIC_WIRE_LOW_LUMA": 0.4,
+    "V2_CONTOUR_GRAD_THRESHOLD": 0.35,
+    "V2_MAX_CONTOUR_MEAN_LUMA": 0.25,
+    "V3_MAX_ACTOR_BLEED_PCT": 0.05,
+    "V3_ERODE_RADIUS_PX": 2,
+    "V3_CLOSE_RADIUS_PX": 1,
+    "V3_FLOOR_CHANGE_DELTA": 24,
+    "V4_MAX_ARCHWAY_MEAN_LUMA": 0.22,
+    "V4_MAX_ARCHWAY_EDGE_DENSITY": 0.1,
+    "V4_ARCHWAY_GRAD_THRESHOLD": 0.16,
+    "V4_MIN_HAPPI_CONTRAST_DELTA": 0.25,
+    "V4_MAX_CORE_VFX_BURIAL_PCT": 0.1,
+    "V4_BURIAL_RGB_DELTA": 28,
+    "V5_TAB_OVERFLOW_TOL_PX": 1
+  },
+  "overallStatus": "FAIL",
+  "gates": {
+    "V2": {
+      "gate": "V2_START_CIRCUIT_STATIC_AND_OUTLINE_POLARITY",
+      "status": "FAIL",
+      "failures": [
+        "EDGE_OVERFIRE: foreground edgePixelShare=21.45% (> 15.00%)",
+        "CIRCUIT_BOARD_STATIC: flat masonry high-contrast static pair ratio=15.29% (strict=0.01%, > 8.00%)",
+        "INVERTED_WHITE_OUTLINE: primary depth-contour mean luminance=0.551 (> 0.250)"
+      ],
+      "metrics": {
+        "edgePixelShare": 0.2145,
+        "edgeShareSource": "glyphUsageHistogram(cols>=12)",
+        "distinctGlyphsRendered": 100,
+        "microAsciiCellCount": 1296000,
+        "masonrySaltPepperMax": 0.0001,
+        "masonryBroadStaticMax": 0.1529,
+        "contourMeanLumaMax": 0.5507,
+        "rois": {
+          "masonryLeft": {
+            "roi": {
+              "x": 490,
+              "y": 324,
+              "w": 115,
+              "h": 216
+            },
+            "pixelCount": 24840,
+            "meanLuma": 0.343,
+            "saltPepperRatio": 0.0001,
+            "highContrastPairRatioBroad": 0.077,
+            "edgeDensity": 0.6219,
+            "contourPixelCount": 10317,
+            "contourMeanLuma": 0.418,
+            "brightContourShare": 0.311,
+            "darkContourShare": 0.1691
+          },
+          "masonryRight": {
+            "roi": {
+              "x": 835,
+              "y": 324,
+              "w": 115,
+              "h": 216
+            },
+            "pixelCount": 24840,
+            "meanLuma": 0.5258,
+            "saltPepperRatio": 0,
+            "highContrastPairRatioBroad": 0.1529,
+            "edgeDensity": 0.7804,
+            "contourPixelCount": 13808,
+            "contourMeanLuma": 0.5507,
+            "brightContourShare": 0.5392,
+            "darkContourShare": 0.0026
+          },
+          "roof": {
+            "roi": {
+              "x": 533,
+              "y": 126,
+              "w": 374,
+              "h": 144
+            },
+            "pixelCount": 53856,
+            "meanLuma": 0.4112,
+            "saltPepperRatio": 0.0002,
+            "highContrastPairRatioBroad": 0.0436,
+            "edgeDensity": 0.4628,
+            "contourPixelCount": 18232,
+            "contourMeanLuma": 0.5088,
+            "brightContourShare": 0.402,
+            "darkContourShare": 0.1051
+          },
+          "stairs": {
+            "roi": {
+              "x": 576,
+              "y": 612,
+              "w": 288,
+              "h": 162
+            },
+            "pixelCount": 46656,
+            "meanLuma": 0.4609,
+            "saltPepperRatio": 0.0001,
+            "highContrastPairRatioBroad": 0.1085,
+            "edgeDensity": 0.745,
+            "contourPixelCount": 25531,
+            "contourMeanLuma": 0.5257,
+            "brightContourShare": 0.4504,
+            "darkContourShare": 0.0068
+          },
+          "silhouetteBand": {
+            "roi": {
+              "x": 374,
+              "y": 108,
+              "w": 691,
+              "h": 648
+            },
+            "pixelCount": 447768,
+            "meanLuma": 0.4325,
+            "saltPepperRatio": 0.0001,
+            "highContrastPairRatioBroad": 0.0857,
+            "edgeDensity": 0.6062,
+            "contourPixelCount": 191561,
+            "contourMeanLuma": 0.4943,
+            "brightContourShare": 0.4344,
+            "darkContourShare": 0.0569
+          }
+        }
+      }
+    },
+    "V1": {
+      "gate": "V1_NOOP_DIFF",
+      "status": "SKIPPED",
+      "failures": [],
+      "reason": "no --baseline supplied"
+    },
+    "V3": {
+      "gate": "V3_DIFFERENTIAL_ACTOR_OPACITY",
+      "status": "FAIL",
+      "failures": [
+        "ACTOR_TRANSLUCENT_BLEED: sev_happi_sandbox interior floor bleed=87.25% (> 5.00%)"
+      ],
+      "actors": {
+        "frost": {
+          "actorId": "frost_a01_f05",
+          "status": "PASS",
+          "failure": null,
+          "bbox": {
+            "x": 134,
+            "y": 221,
+            "w": 154,
+            "h": 184
+          },
+          "metrics": {
+            "fgPixels": 16937,
+            "interiorPixels": 14689,
+            "changedInteriorPixels": 40,
+            "rawHolePixels": 40,
+            "translucentInkPixels": 0,
+            "bleedPct": 0.0027
+          }
+        },
+        "sev_happi": {
+          "actorId": "sev_happi_sandbox",
+          "status": "FAIL",
+          "failure": "ACTOR_TRANSLUCENT_BLEED: sev_happi_sandbox interior floor bleed=87.25% (> 5.00%)",
+          "bbox": {
+            "x": 564,
+            "y": 260,
+            "w": 52,
+            "h": 53
+          },
+          "metrics": {
+            "fgPixels": 1218,
+            "interiorPixels": 886,
+            "changedInteriorPixels": 773,
+            "rawHolePixels": 102,
+            "translucentInkPixels": 671,
+            "bleedPct": 0.8725
+          }
+        },
+        "ronin": {
+          "actorId": "ronin_a01_f05_benchmark",
+          "status": "PASS",
+          "failure": null,
+          "bbox": {
+            "x": 182,
+            "y": 194,
+            "w": 117,
+            "h": 125
+          },
+          "metrics": {
+            "fgPixels": 6571,
+            "interiorPixels": 4997,
+            "changedInteriorPixels": 37,
+            "rawHolePixels": 33,
+            "translucentInkPixels": 4,
+            "bleedPct": 0.0074
+          }
+        }
+      }
+    },
+    "V4": {
+      "gate": "V4_FIGURE_GROUND_AND_VFX_BURIAL",
+      "status": "FAIL",
+      "failures": [
+        "NOISY_DOORWAY_ERASING_HAPPI: archway mean luma=0.505 (> 0.220)",
+        "NOISY_DOORWAY_ERASING_HAPPI: archway edge density=64.06% (> 10.00%)",
+        "NOISY_DOORWAY_ERASING_HAPPI: Happi-vs-archway contrast delta=0.022 (< 0.250)",
+        "VFX_OR_OVERLAY_BURIAL: frost_a01_f05 core head/torso obscured 19.12% (> 10.00%)"
+      ],
+      "subchecks": {
+        "start_archway": {
+          "subcheck": "start_archway",
+          "status": "FAIL",
+          "failures": [
+            "NOISY_DOORWAY_ERASING_HAPPI: archway mean luma=0.505 (> 0.220)",
+            "NOISY_DOORWAY_ERASING_HAPPI: archway edge density=64.06% (> 10.00%)",
+            "NOISY_DOORWAY_ERASING_HAPPI: Happi-vs-archway contrast delta=0.022 (< 0.250)"
+          ],
+          "metrics": {
+            "happiRoi": {
+              "x": 696,
+              "y": 504,
+              "w": 49,
+              "h": 108
+            },
+            "archRoi": {
+              "x": 641,
+              "y": 423,
+              "w": 158,
+              "h": 162
+            },
+            "archwayMeanLuma": 0.5049,
+            "archwayEdgeDensity": 0.6406,
+            "happiMeanLuma": 0.4828,
+            "contrastDelta": 0.0221
+          }
+        },
+        "combat_vfx_burial": {
+          "subcheck": "combat_vfx_burial",
+          "status": "FAIL",
+          "failures": [
+            "VFX_OR_OVERLAY_BURIAL: frost_a01_f05 core head/torso obscured 19.12% (> 10.00%)"
+          ],
+          "actors": {
+            "frost": {
+              "label": "frost_a01_f05",
+              "status": "FAIL",
+              "failure": "VFX_OR_OVERLAY_BURIAL: frost_a01_f05 core head/torso obscured 19.12% (> 10.00%)",
+              "coreRoi": {
+                "x": 177,
+                "y": 230,
+                "w": 68,
+                "h": 68
+              },
+              "metrics": {
+                "corePixels": 4560,
+                "obscuredPixels": 872,
+                "burialPct": 0.1912
+              }
+            },
+            "sev_happi": {
+              "label": "sev_happi_sandbox",
+              "status": "PASS",
+              "failure": null,
+              "coreRoi": {
+                "x": 579,
+                "y": 263,
+                "w": 23,
+                "h": 20
+              },
+              "metrics": {
+                "corePixels": 460,
+                "obscuredPixels": 0,
+                "burialPct": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "V5": {
+      "gate": "V5_LAYOUT_CLIPPING_DUPLICATES_AND_FRAMING",
+      "status": "FAIL",
+      "failures": [
+        "MENU_OVERLAPS_CITADEL (1440x900): menuRect.right=390 > citadelFocal.left=346",
+        "MENU_OVERLAPS_CITADEL (1280x720): menuRect.right=390 > citadelFocal.left=307",
+        "MENU_OVERLAPS_TOPBAR (1280x720): menuRect.top=20 < topBarRect.bottom=34"
+      ],
+      "subchecks": {
+        "studio_ui": {
+          "status": "PASS",
+          "failures": [],
+          "viewports": [
+            {
+              "viewport": {
+                "w": 1440,
+                "h": 900
+              },
+              "docOverflowX": 0,
+              "clippedCount": 0,
+              "clipped": [],
+              "tabOverflows": [],
+              "saveNoteCount": 1,
+              "keepCandCount": 1
+            },
+            {
+              "viewport": {
+                "w": 1280,
+                "h": 720
+              },
+              "docOverflowX": 0,
+              "clippedCount": 0,
+              "clipped": [],
+              "tabOverflows": [],
+              "saveNoteCount": 1,
+              "keepCandCount": 1
+            }
+          ]
+        },
+        "start_menu_framing": {
+          "status": "FAIL",
+          "failures": [
+            "MENU_OVERLAPS_CITADEL (1440x900): menuRect.right=390 > citadelFocal.left=346",
+            "MENU_OVERLAPS_CITADEL (1280x720): menuRect.right=390 > citadelFocal.left=307",
+            "MENU_OVERLAPS_TOPBAR (1280x720): menuRect.top=20 < topBarRect.bottom=34"
+          ],
+          "checks": [
+            {
+              "viewport": "1440x900",
+              "status": "FAIL",
+              "failures": [
+                "MENU_OVERLAPS_CITADEL (1440x900): menuRect.right=390 > citadelFocal.left=346"
+              ],
+              "menuRect": {
+                "left": 28,
+                "top": 107.5,
+                "right": 390,
+                "bottom": 792.5,
+                "w": 362,
+                "h": 685
+              },
+              "topBarRect": {
+                "left": 0,
+                "top": 0,
+                "right": 1440,
+                "bottom": 34,
+                "w": 1440,
+                "h": 34
+              },
+              "citadelFocal": {
+                "left": 345.59999999999997,
+                "right": 1094.4,
+                "top": 108,
+                "bottom": 792
+              }
+            },
+            {
+              "viewport": "1280x720",
+              "status": "FAIL",
+              "failures": [
+                "MENU_OVERLAPS_CITADEL (1280x720): menuRect.right=390 > citadelFocal.left=307",
+                "MENU_OVERLAPS_TOPBAR (1280x720): menuRect.top=20 < topBarRect.bottom=34"
+              ],
+              "menuRect": {
+                "left": 28,
+                "top": 20,
+                "right": 390,
+                "bottom": 700,
+                "w": 362,
+                "h": 680
+              },
+              "topBarRect": {
+                "left": 0,
+                "top": 0,
+                "right": 1280,
+                "bottom": 34,
+                "w": 1280,
+                "h": 34
+              },
+              "citadelFocal": {
+                "left": 307.2,
+                "right": 972.8,
+                "top": 86.39999999999999,
+                "bottom": 633.6
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "crops": {
+    "happi_archway_2x": {
+      "outPath": "pipeline/visual_qa/crops/happi_archway_2x.png",
+      "srcRoi": {
+        "x": 605,
+        "y": 396,
+        "w": 230,
+        "h": 225
+      },
+      "size": "460x450"
+    },
+    "citadel_masonry_2x": {
+      "outPath": "pipeline/visual_qa/crops/citadel_masonry_2x.png",
+      "srcRoi": {
+        "x": 446,
+        "y": 288,
+        "w": 202,
+        "h": 234
+      },
+      "size": "404x468"
+    },
+    "citadel_stairs_2x": {
+      "outPath": "pipeline/visual_qa/crops/citadel_stairs_2x.png",
+      "srcRoi": {
+        "x": 547,
+        "y": 585,
+        "w": 346,
+        "h": 198
+      },
+      "size": "692x396"
+    },
+    "frost_sev_combat_2x": {
+      "outPath": "pipeline/visual_qa/crops/frost_sev_combat_2x.png",
+      "srcRoi": {
+        "x": 98,
+        "y": 185,
+        "w": 554,
+        "h": 256
+      },
+      "size": "1108x512"
+    }
+  },
+  "screenshots": {
+    "startArt": ".playwright-cli/visual_gates/start_art_1440.png",
+    "startMenu1440": ".playwright-cli/visual_gates/start_menu_1440.png",
+    "startMenu1280": ".playwright-cli/visual_gates/start_menu_1280.png",
+    "frostVfxOn": ".playwright-cli/visual_gates/v4_frost_vfx_on.png",
+    "frostVfxOff": ".playwright-cli/visual_gates/v4_frost_vfx_off.png"
+  }
+}
