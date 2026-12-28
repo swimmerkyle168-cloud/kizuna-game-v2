@@ -1,11 +1,13 @@
 import express from 'express';
 import http from 'node:http';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import zlib from 'node:zlib';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { CoopPveSessionManager } from './src/game/coop_session_manager.mjs';
 import {
   LanMultiplayerHub,
@@ -13,6 +15,106 @@ import {
   LAN_APP_VERSION,
   getLanAddresses,
 } from './src/game/lan_multiplayer_server.mjs';
+let _studioReviewNotesSyncPromise = null;
+async function getStudioReviewNotesSyncModule() {
+  if (!isDevelopmentToolsEnabled()) {
+    const err = new Error('Developer tools are disabled in production.');
+    err.statusCode = 403;
+    err.code = 'DEV_TOOLS_DISABLED_IN_PRODUCTION';
+    throw err;
+  }
+  if (!_studioReviewNotesSyncPromise) {
+    const modPath = path.join(ROOT_DIR, 'src', 'forge', 'studio_review_notes_sync.mjs');
+    if (!fs.existsSync(modPath)) {
+      const err = new Error('Studio review notes sync module is stripped in standalone build.');
+      err.statusCode = 503;
+      err.code = 'FORGE_TOOLS_STRIPPED';
+      throw err;
+    }
+    _studioReviewNotesSyncPromise = import('./src/forge/studio_review_notes_sync.mjs');
+  }
+  return _studioReviewNotesSyncPromise;
+}
+import {
+  isPathInsideDir,
+  enqueueAtomicFileWrite,
+  enqueueAtomicChunkWrite,
+} from './src/server/path_and_atomic_io.mjs';
+import {
+  getBackupJobStatus,
+  getBackupPreview,
+  startBackupJob,
+} from './src/server/drive_backup_service.mjs';
+let _glbAssetStorePromise = null;
+async function getGlbAssetStoreModule() {
+  if (!isDevelopmentToolsEnabled()) {
+    const err = new Error('Developer tools are disabled in production.');
+    err.statusCode = 403;
+    err.code = 'DEV_TOOLS_DISABLED_IN_PRODUCTION';
+    throw err;
+  }
+  if (!_glbAssetStorePromise) {
+    const modPath = path.join(ROOT_DIR, 'src', 'server', 'glb_asset_store.mjs');
+    if (!fs.existsSync(modPath)) {
+      const err = new Error('GLB asset store module is stripped in standalone build.');
+      err.statusCode = 503;
+      err.code = 'GLB_STORE_STRIPPED';
+      throw err;
+    }
+    _glbAssetStorePromise = import('./src/server/glb_asset_store.mjs');
+  }
+  return _glbAssetStorePromise;
+}
+
+let _videoAnalyzerModulePromise = null;
+async function getVideoAnalyzerModule() {
+  if (!isDevelopmentToolsEnabled()) {
+    const err = new Error('Developer tools are disabled in production.');
+    err.statusCode = 403;
+    err.code = 'DEV_TOOLS_DISABLED_IN_PRODUCTION';
+    throw err;
+  }
+  if (!_videoAnalyzerModulePromise) {
+    const modPath = path.join(ROOT_DIR, 'src', 'server', 'gemini_video_analyzer.mjs');
+    if (!fs.existsSync(modPath)) {
+      const err = new Error('Video analyzer module is stripped in standalone build.');
+      err.statusCode = 503;
+      err.code = 'VIDEO_ANALYZER_STRIPPED';
+      throw err;
+    }
+    _videoAnalyzerModulePromise = import('./src/server/gemini_video_analyzer.mjs');
+  }
+  return _videoAnalyzerModulePromise;
+}
+
+let _nanoBananaServicePromise = null;
+let _nanoBananaServiceInstance = null;
+async function getNanoBananaService() {
+  if (!isDevelopmentToolsEnabled()) {
+    const err = new Error('Developer tools are disabled in production.');
+    err.statusCode = 403;
+    err.code = 'DEV_TOOLS_DISABLED_IN_PRODUCTION';
+    throw err;
+  }
+  if (!_nanoBananaServiceInstance) {
+    const modPath = path.join(ROOT_DIR, 'src', 'server', 'nano_banana_service.mjs');
+    if (!fs.existsSync(modPath)) {
+      const err = new Error('Nano Banana authoring service is stripped in standalone build.');
+      err.statusCode = 503;
+      err.code = 'NANO_BANANA_STRIPPED';
+      throw err;
+    }
+    if (!_nanoBananaServicePromise) {
+      _nanoBananaServicePromise = import('./src/server/nano_banana_service.mjs');
+    }
+    const mod = await _nanoBananaServicePromise;
+    _nanoBananaServiceInstance = new mod.NanoBananaService({
+      rootDir: ROOT_DIR,
+      glbModelsDir: GLB_MODELS_DIR,
+    });
+  }
+  return _nanoBananaServiceInstance;
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,7 +135,7 @@ app.use((_req, res, next) => {
     "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "img-src 'self' data: blob: https:; " +
-    "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com; " +
+    "connect-src 'self' blob: data: ws: wss: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com; " +
     "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; " +
     "worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
   );
@@ -155,7 +257,7 @@ function safeResolveWorkspacePath(relativePath) {
   }
 
   const resolved = path.resolve(ROOT_DIR, normalized);
-  if (!resolved.startsWith(ROOT_DIR + path.sep)) {
+  if (!isPathInsideDir(resolved, ROOT_DIR)) {
     return null;
   }
   return { normalized, resolved };
@@ -169,15 +271,22 @@ app.use('/vendor/three', express.static(path.join(ROOT_DIR, 'node_modules', 'thr
 app.get(['/', '/index.html'], (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const view = String(req.query?.view || '').toLowerCase();
+  const sandboxShortcut = String(req.query?.sandbox || '') === '1';
+  const backupShortcut = String(req.query?.backup || '') === '1';
   const fixture = String(req.query?.fixture || '').trim();
-  const wantsDevView = view === 'sandbox' || view === 'forge' || view === 'review' || Boolean(fixture);
+
+  if (view === 'backup' || view === 'drive-backup' || backupShortcut) {
+    return res.sendFile(path.join(ROOT_DIR, 'DRIVE_BACKUP.html'));
+  }
+
+  const wantsDevView = sandboxShortcut || view === 'sandbox' || view === 'forge' || view === 'review' || Boolean(fixture);
   if (wantsDevView && !isDevelopmentToolsEnabled()) {
     return res.status(403).json({
-      error: 'Developer tools are disabled in production.',
+      error: 'Developer tools are disabled in production. Set KIZUNA_ALLOW_DEV_TOOLS=1 to enable Creator Sandbox.',
       code: 'DEV_TOOLS_DISABLED_IN_PRODUCTION',
     });
   }
-  if (view === 'sandbox' || fixture) {
+  if (sandboxShortcut || view === 'sandbox' || fixture) {
     return res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CREATOR_SANDBOX.html'));
   }
   if (view === 'forge') {
@@ -189,7 +298,7 @@ app.get(['/', '/index.html'], (req, res) => {
   return res.sendFile(path.join(ROOT_DIR, 'KIZUNA.html'));
 });
 
-app.get(['/kizuna', '/sandbox', '/KIZUNA_CREATOR_SANDBOX.html'], requireDevToolsAccess, (_req, res) => {
+app.get(['/kizuna', '/sandbox', '/boss-sandbox', '/KIZUNA_CREATOR_SANDBOX.html'], requireDevToolsAccess, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA_CREATOR_SANDBOX.html'));
 });
@@ -207,6 +316,11 @@ app.get(['/play', '/KIZUNA.html'], (_req, res) => {
 app.get(['/review', '/KIZUNA_COLD_REVIEW.html'], requireDevToolsAccess, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(ROOT_DIR, 'KIZUNA_COLD_REVIEW.html'));
+});
+
+app.get(['/backup', '/drive-backup', '/DRIVE_BACKUP.html'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(ROOT_DIR, 'DRIVE_BACKUP.html'));
 });
 
 function ensureCoreSecretsPackOnDisk() {
@@ -274,19 +388,378 @@ app.get('/api/pipeline/audit-status', requireDevToolsAccess, (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// Universal Creator Cold-Test Verdict + Note Disk Sync (/api/cold-verdicts)
+// ---------------------------------------------------------------------------
+const COLD_VERDICTS_FILE_PATH = path.join(ROOT_DIR, 'pipeline', 'creator_cold_verdicts.json');
+const coldVerdictJsonParser = express.json({ limit: '512kb' });
+const VALID_VISUAL_MODES = new Set(['BEFORE', 'CANDIDATE', 'SPLIT']);
+const VALID_COLD_VERDICTS = new Set(['UNREVIEWED', 'KEEP_CANDIDATE', 'KEEP_ORIGINAL', 'NEEDS_TWEAK']);
+
+function normalizeColdVerdictEntry(assetId, raw = {}) {
+  const id = String(assetId || raw?.assetId || '').trim().slice(0, 160);
+  if (!id) return null;
+  const vRaw = String(raw?.verdict || 'UNREVIEWED').toUpperCase();
+  const verdict = VALID_COLD_VERDICTS.has(vRaw) ? vRaw : 'UNREVIEWED';
+  const notes = typeof raw?.notes === 'string' ? raw.notes.slice(0, 4000) : '';
+  const modeRaw = raw?.modeOverride ? String(raw.modeOverride).toUpperCase() : null;
+  const modeOverride = modeRaw && VALID_VISUAL_MODES.has(modeRaw) ? modeRaw : null;
+  const label = typeof raw?.label === 'string' ? raw.label.slice(0, 200) : '';
+  const sourceTool = typeof raw?.sourceTool === 'string' ? raw.sourceTool.slice(0, 80) : '';
+  const updatedAt = typeof raw?.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : new Date().toISOString();
+  return { assetId: id, verdict, notes, modeOverride, label, sourceTool, updatedAt };
+}
+
+async function readColdVerdictsStore() {
+  try {
+    const raw = await fs.promises.readFile(COLD_VERDICTS_FILE_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    const gm = String(parsed?.globalMode || 'CANDIDATE').toUpperCase();
+    const entries = {};
+    if (parsed?.entries && typeof parsed.entries === 'object') {
+      for (const [k, v] of Object.entries(parsed.entries)) {
+        const clean = normalizeColdVerdictEntry(k, v);
+        if (clean) entries[clean.assetId] = clean;
+      }
+    }
+    return {
+      schemaVersion: 'KIZUNA_COLD_VERDICTS_V1',
+      globalMode: VALID_VISUAL_MODES.has(gm) ? gm : 'CANDIDATE',
+      entries,
+      updatedAt: parsed?.updatedAt || null,
+    };
+  } catch {
+    return {
+      schemaVersion: 'KIZUNA_COLD_VERDICTS_V1',
+      globalMode: 'CANDIDATE',
+      entries: {},
+      updatedAt: null,
+    };
+  }
+}
+
+async function writeColdVerdictsStoreAtomic(data) {
+  await fs.promises.mkdir(path.dirname(COLD_VERDICTS_FILE_PATH), { recursive: true });
+  const tmpPath = `${COLD_VERDICTS_FILE_PATH}.tmp-${process.pid}-${Date.now()}`;
+  await fs.promises.writeFile(tmpPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  await fs.promises.rename(tmpPath, COLD_VERDICTS_FILE_PATH);
+}
+
+function requireColdVerdictWriteAccess(req, res, next) {
+  const isProd = String(process.env.NODE_ENV || '').toLowerCase() === 'production';
+  const writesDisabled = String(process.env.KIZUNA_DISABLE_DEV_WRITES || '') === '1';
+  const expectedToken = String(process.env.KIZUNA_STUDIO_WRITE_TOKEN || '').trim();
+  const suppliedToken = extractStudioWriteToken(req);
+
+  if (writesDisabled) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(403).json({ error: 'Studio write endpoints are disabled.' });
+  }
+  if (isProd) {
+    const allowProd = String(process.env.KIZUNA_ALLOW_PROD_STUDIO_WRITES || '') === '1';
+    if (!allowProd || !expectedToken || !timingSafeTokenEquals(suppliedToken, expectedToken)) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(403).json({ error: 'Studio write endpoints are disabled in production.' });
+    }
+    return next();
+  }
+  if (expectedToken && timingSafeTokenEquals(suppliedToken, expectedToken)) {
+    return next();
+  }
+  if (isLoopbackAddress(req.socket?.remoteAddress) || isLoopbackAddress(req.ip)) {
+    return next();
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(403).json({ error: 'Studio write token required for non-local write access.' });
+}
+
+app.get('/api/cold-verdicts', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const data = await readColdVerdictsStore();
+  return res.json({ ok: true, data });
+});
+
+app.post('/api/cold-verdicts', requireColdVerdictWriteAccess, coldVerdictJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const existing = await readColdVerdictsStore();
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const nextGlobalRaw = body.globalMode ? String(body.globalMode).toUpperCase() : existing.globalMode;
+    const globalMode = VALID_VISUAL_MODES.has(nextGlobalRaw) ? nextGlobalRaw : existing.globalMode;
+
+    const mergedEntries = { ...existing.entries };
+    if (body.entries && typeof body.entries === 'object') {
+      for (const [k, rawEntry] of Object.entries(body.entries)) {
+        const clean = normalizeColdVerdictEntry(k, rawEntry);
+        if (!clean) continue;
+        const prev = mergedEntries[clean.assetId];
+        const prevTs = prev?.updatedAt ? Date.parse(prev.updatedAt) || 0 : 0;
+        const nextTs = clean.updatedAt ? Date.parse(clean.updatedAt) || 0 : 0;
+        const isTargeted = body.patchAssetId && body.patchAssetId === clean.assetId;
+        if (!prev || isTargeted || nextTs >= prevTs) {
+          mergedEntries[clean.assetId] = clean;
+        }
+      }
+    }
+    if (body.entry && typeof body.entry === 'object') {
+      const cleanSingle = normalizeColdVerdictEntry(body.entry.assetId, body.entry);
+      if (cleanSingle) {
+        mergedEntries[cleanSingle.assetId] = cleanSingle;
+      }
+    }
+
+    const nextStore = {
+      schemaVersion: 'KIZUNA_COLD_VERDICTS_V1',
+      globalMode,
+      entries: mergedEntries,
+      updatedAt: new Date().toISOString(),
+    };
+    await writeColdVerdictsStoreAtomic(nextStore);
+    return res.json({ ok: true, data: nextStore });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err?.message || 'Failed to persist cold verdicts.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Anvil2D Studio AI-Readable Creator Review Notes Sync (/api/studio/review-notes)
+// Per-path async write queue + atomic .tmp -> rename strictly inside pipeline/
+// ---------------------------------------------------------------------------
+const PIPELINE_DIR = path.resolve(ROOT_DIR, 'pipeline');
+const STUDIO_REVIEW_NOTES_JSON_PATH = path.resolve(PIPELINE_DIR, 'CREATOR_COLD_TEST_NOTES.json');
+const STUDIO_REVIEW_NOTES_MD_PATH = path.resolve(PIPELINE_DIR, 'CREATOR_COLD_TEST_NOTES.md');
+const STUDIO_REVIEW_QUEUE_MD_PATH = path.resolve(PIPELINE_DIR, 'CREATOR_ART_REVIEW_QUEUE.md');
+const studioReviewNotesJsonParser = express.json({ limit: '512kb' });
+const _atomicWriteQueues = new Map();
+
+function assertPipelineFilePath(filePath) {
+  const resolved = path.resolve(filePath);
+  if (!isPathInsideDir(resolved, PIPELINE_DIR)) {
+    throw new Error(`Refusing write outside pipeline/: ${filePath}`);
+  }
+  return resolved;
+}
+
+function enqueueAtomicWrite(filePath, content) {
+  const safePath = assertPipelineFilePath(filePath);
+  return enqueueAtomicFileWrite(safePath, content, { baseDir: PIPELINE_DIR });
+}
+
+async function readStudioReviewNotesStore() {
+  const { createEmptyReviewNotesStore, mergeReviewNotesStores } = await getStudioReviewNotesSyncModule();
+  try {
+    const raw = await fs.promises.readFile(STUDIO_REVIEW_NOTES_JSON_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    return mergeReviewNotesStores(createEmptyReviewNotesStore(), parsed);
+  } catch {
+    return createEmptyReviewNotesStore();
+  }
+}
+
+app.get('/api/studio/review-notes', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const data = await readStudioReviewNotesStore();
+    return res.json({
+      ok: true,
+      data,
+      paths: {
+        json: 'pipeline/CREATOR_COLD_TEST_NOTES.json',
+        markdown: 'pipeline/CREATOR_COLD_TEST_NOTES.md',
+        verdicts: 'pipeline/creator_cold_verdicts.json',
+        queue: 'pipeline/CREATOR_ART_REVIEW_QUEUE.md',
+      },
+    });
+  } catch (err) {
+    return res.status(err?.statusCode || 500).json({ ok: false, error: err?.message || 'Failed to read studio review notes.' });
+  }
+});
+
+app.post('/api/studio/review-notes', requireColdVerdictWriteAccess, studioReviewNotesJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const {
+      STUDIO_REVIEW_NOTES_SCHEMA,
+      mergeReviewNotesStores,
+      normalizeReviewNoteEntry,
+      generateReviewNotesMarkdownDigest,
+      buildQueueDigestSection,
+      injectQueueDigestIntoMarkdown,
+    } = await getStudioReviewNotesSyncModule();
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const existing = await readStudioReviewNotesStore();
+    const incomingMap = {};
+
+    if (body.notesByAssetKey && typeof body.notesByAssetKey === 'object') {
+      const keys = Object.keys(body.notesByAssetKey);
+      if (keys.length > 1000) {
+        return res.status(400).json({ ok: false, error: 'Too many review note entries in a single sync payload.' });
+      }
+      for (const k of keys) {
+        const clean = normalizeReviewNoteEntry(k, body.notesByAssetKey[k]);
+        if (clean) incomingMap[clean.assetKey] = clean;
+      }
+    }
+
+    let patchKey = null;
+    if (body.entry && typeof body.entry === 'object') {
+      const cleanSingle = normalizeReviewNoteEntry(body.entry.assetKey, body.entry);
+      if (!cleanSingle) {
+        return res.status(400).json({ ok: false, error: 'Invalid review note entry: missing assetKey.' });
+      }
+      incomingMap[cleanSingle.assetKey] = cleanSingle;
+      patchKey = typeof body.patchAssetKey === 'string' && body.patchAssetKey.trim()
+        ? body.patchAssetKey.trim().slice(0, 160)
+        : cleanSingle.assetKey;
+    } else if (typeof body.patchAssetKey === 'string' && body.patchAssetKey.trim()) {
+      patchKey = body.patchAssetKey.trim().slice(0, 160);
+    }
+
+    const nextStore = mergeReviewNotesStores(
+      existing,
+      { schemaVersion: STUDIO_REVIEW_NOTES_SCHEMA, notesByAssetKey: incomingMap },
+      patchKey
+    );
+
+    const mdDigest = generateReviewNotesMarkdownDigest(nextStore);
+
+    // Mirror into legacy creator_cold_verdicts.json for backward compatibility
+    const legacyStore = await readColdVerdictsStore();
+    const legacyEntries = { ...legacyStore.entries };
+    for (const entry of Object.values(nextStore.notesByAssetKey)) {
+      const mapped = normalizeColdVerdictEntry(entry.assetKey, {
+        assetId: entry.assetKey,
+        verdict: entry.verdict,
+        notes: entry.note,
+        label: entry.displayName,
+        sourceTool: entry.surface,
+        updatedAt: entry.updatedAt,
+      });
+      if (mapped) {
+        const prev = legacyEntries[mapped.assetId];
+        const prevTs = prev?.updatedAt ? Date.parse(prev.updatedAt) || 0 : 0;
+        const nextTs = mapped.updatedAt ? Date.parse(mapped.updatedAt) || 0 : 0;
+        if (!prev || patchKey === mapped.assetId || nextTs >= prevTs) {
+          legacyEntries[mapped.assetId] = mapped;
+        }
+      }
+    }
+    const nextLegacyStore = {
+      schemaVersion: 'KIZUNA_COLD_VERDICTS_V1',
+      globalMode: legacyStore.globalMode,
+      entries: legacyEntries,
+      updatedAt: nextStore.updatedAt,
+    };
+
+    // Inject managed digest block into CREATOR_ART_REVIEW_QUEUE.md preserving Queues A/B/C
+    let existingQueueMd = '# KIZUNA / Anvil2D — Creator Art Review Queue\n';
+    try {
+      existingQueueMd = await fs.promises.readFile(STUDIO_REVIEW_QUEUE_MD_PATH, 'utf8');
+    } catch {
+      // Create file with header if absent
+    }
+    const nextQueueMd = injectQueueDigestIntoMarkdown(existingQueueMd, buildQueueDigestSection(nextStore));
+
+    await Promise.all([
+      enqueueAtomicWrite(STUDIO_REVIEW_NOTES_JSON_PATH, JSON.stringify(nextStore, null, 2) + '\n'),
+      enqueueAtomicWrite(STUDIO_REVIEW_NOTES_MD_PATH, mdDigest + '\n'),
+      enqueueAtomicWrite(COLD_VERDICTS_FILE_PATH, JSON.stringify(nextLegacyStore, null, 2) + '\n'),
+      enqueueAtomicWrite(STUDIO_REVIEW_QUEUE_MD_PATH, nextQueueMd),
+    ]);
+
+    return res.json({
+      ok: true,
+      data: nextStore,
+      syncedAt: nextStore.updatedAt,
+      filesUpdated: [
+        'pipeline/CREATOR_COLD_TEST_NOTES.json',
+        'pipeline/CREATOR_COLD_TEST_NOTES.md',
+        'pipeline/creator_cold_verdicts.json',
+        'pipeline/CREATOR_ART_REVIEW_QUEUE.md',
+      ],
+    });
+  } catch (err) {
+    return res.status(err?.statusCode || 500).json({ ok: false, error: err?.message || 'Failed to sync studio review notes.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// KIZUNA Video Lab — Server-Side YouTube Reference Analyzer (@google/genai)
+// Strictly server-side; API key is never exposed to clients or requested in UI.
+// ---------------------------------------------------------------------------
+const videoLabJsonParser = express.json({ limit: '64kb' });
+
+app.get('/api/video-lab/references', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const { listReferenceVideosWithStatus } = await getVideoAnalyzerModule();
+    return res.json(listReferenceVideosWithStatus(ROOT_DIR));
+  } catch (err) {
+    const status = Number(err?.statusCode) || 500;
+    return res.status(status).json({
+      ok: false,
+      error: err?.message || 'Video analyzer unavailable.',
+      code: err?.code || 'VIDEO_ANALYZER_UNAVAILABLE',
+    });
+  }
+});
+
+app.post('/api/video-lab/analyze-youtube', requireDevStudioWriteAccess, videoLabJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const videoId = typeof req.body?.videoId === 'string' ? req.body.videoId.trim() : '';
+  const analyzeAll = req.body?.all === true;
+  try {
+    const {
+      listReferenceVideosWithStatus,
+      analyzeSingleReferenceVideo,
+      analyzeAllReferenceVideos,
+    } = await getVideoAnalyzerModule();
+    if (analyzeAll) {
+      const results = await analyzeAllReferenceVideos(ROOT_DIR);
+      return res.json({ ok: results.every((r) => r.ok), results, catalog: listReferenceVideosWithStatus(ROOT_DIR) });
+    }
+    if (!videoId) {
+      return res.status(400).json({ error: 'Provide videoId or set all: true.', code: 'MISSING_VIDEO_ID' });
+    }
+    const result = await analyzeSingleReferenceVideo(ROOT_DIR, videoId);
+    return res.json({ ok: true, result, catalog: listReferenceVideosWithStatus(ROOT_DIR) });
+  } catch (err) {
+    const status = Number(err?.statusCode) || 500;
+    return res.status(status).json({
+      ok: false,
+      error: err?.message || 'YouTube video analysis failed.',
+      code: err?.code || 'VIDEO_ANALYSIS_ERROR',
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
 // KIZUNA Character Forge v3 — Project-File Character Library & 25-Boss Queue
 // Strictly confined inside models/custom/ with allowlist slug validation.
 // ---------------------------------------------------------------------------
 const CUSTOM_MODELS_DIR = path.resolve(ROOT_DIR, 'models', 'custom');
+const CUSTOM_ITEMS_DIR = path.resolve(CUSTOM_MODELS_DIR, 'items');
 const FORGE_SLUG_RE = /^[a-z0-9][a-z0-9_-]{1,63}$/;
-const ALLOWED_ENTITY_CLASSES = new Set(['BOSS', 'MINI_BOSS', 'MOB', 'NPC']);
+const ALLOWED_ENTITY_CLASSES = new Set(['HERO', 'BOSS', 'MINI_BOSS', 'MOB', 'NPC']);
 const forgeJsonParser = express.json({ limit: '12mb' });
 
 function resolveCustomModelPath(slug, suffix) {
   if (typeof slug !== 'string' || !FORGE_SLUG_RE.test(slug)) return null;
-  if (suffix !== '.recipe.json' && suffix !== '.pack.json') return null;
+  if (
+    suffix !== '.krecipe.json' &&
+    suffix !== '.kpack.json' &&
+    suffix !== '.recipe.json' &&
+    suffix !== '.pack.json'
+  ) return null;
   const resolved = path.resolve(CUSTOM_MODELS_DIR, `${slug}${suffix}`);
-  if (!resolved.startsWith(CUSTOM_MODELS_DIR + path.sep)) return null;
+  if (!isPathInsideDir(resolved, CUSTOM_MODELS_DIR)) return null;
+  return resolved;
+}
+
+function resolveCustomItemPath(slug, suffix = '.krecipe.json') {
+  if (typeof slug !== 'string' || !FORGE_SLUG_RE.test(slug)) return null;
+  if (suffix !== '.krecipe.json') return null;
+  const resolved = path.resolve(CUSTOM_ITEMS_DIR, `${slug}${suffix}`);
+  if (!isPathInsideDir(resolved, CUSTOM_ITEMS_DIR)) return null;
   return resolved;
 }
 
@@ -297,7 +770,7 @@ function sanitizeCharacterName(raw) {
 
 app.get('/api/pipeline/queue', requireDevToolsAccess, async (_req, res) => {
   try {
-    const queuePath = path.resolve(ROOT_DIR, 'kizuna-2-handoff', 'pipeline', 'roster_body_production_queue.json');
+    const queuePath = path.resolve(ROOT_DIR, 'pipeline', 'roster_body_production_queue.json');
     const raw = await fs.promises.readFile(queuePath, 'utf8');
     const parsed = JSON.parse(raw);
     res.setHeader('Cache-Control', 'no-store');
@@ -311,19 +784,37 @@ app.get('/api/forge/characters', requireDevToolsAccess, async (_req, res) => {
   try {
     await fs.promises.mkdir(CUSTOM_MODELS_DIR, { recursive: true });
     const entries = await fs.promises.readdir(CUSTOM_MODELS_DIR, { withFileTypes: true });
-    const characters = [];
+    const seen = new Map();
 
+    // Prefer .krecipe.json over legacy .recipe.json when both exist
     for (const entry of entries) {
-      if (!entry.isFile() || !entry.name.endsWith('.recipe.json')) continue;
-      const slug = entry.name.slice(0, -'.recipe.json'.length);
-      const recipePath = resolveCustomModelPath(slug, '.recipe.json');
+      if (!entry.isFile()) continue;
+      let slug = null;
+      let isNew = false;
+      if (entry.name.endsWith('.krecipe.json')) {
+        slug = entry.name.slice(0, -'.krecipe.json'.length);
+        isNew = true;
+      } else if (entry.name.endsWith('.recipe.json')) {
+        slug = entry.name.slice(0, -'.recipe.json'.length);
+      }
+      if (!slug || !FORGE_SLUG_RE.test(slug)) continue;
+      if (!seen.has(slug) || isNew) {
+        seen.set(slug, isNew ? '.krecipe.json' : '.recipe.json');
+      }
+    }
+
+    const characters = [];
+    for (const [slug, recipeSuffix] of seen.entries()) {
+      const recipePath = resolveCustomModelPath(slug, recipeSuffix);
       if (!recipePath) continue;
       try {
         const raw = await fs.promises.readFile(recipePath, 'utf8');
         const parsed = JSON.parse(raw);
-        const packPath = resolveCustomModelPath(slug, '.pack.json');
-        const hasPack = Boolean(packPath && fs.existsSync(packPath));
+        const kpackPath = resolveCustomModelPath(slug, '.kpack.json');
+        const legacyPackPath = resolveCustomModelPath(slug, '.pack.json');
+        const hasPack = Boolean((kpackPath && fs.existsSync(kpackPath)) || (legacyPackPath && fs.existsSync(legacyPackPath)));
         const stat = await fs.promises.stat(recipePath);
+        const recObj = parsed.recipe && typeof parsed.recipe === 'object' ? parsed.recipe : parsed;
         characters.push({
           id: slug,
           name: sanitizeCharacterName(parsed.name || slug),
@@ -332,8 +823,10 @@ app.get('/api/forge/characters', requireDevToolsAccess, async (_req, res) => {
           palette: typeof parsed.palette === 'string' ? parsed.palette : 'crimson_pyre',
           stance: typeof parsed.stance === 'string' ? parsed.stance : 'neutral',
           hasPack,
+          recipeFile: `models/custom/${slug}${recipeSuffix}`,
           updatedAt: parsed.updatedAt || stat.mtime.toISOString(),
-          recipe: parsed.recipe && typeof parsed.recipe === 'object' ? parsed.recipe : parsed,
+          provenanceSummary: parsed.provenanceSummary || recObj.provenanceLog || null,
+          recipe: recObj,
         });
       } catch (_readErr) {
         // Skip malformed file without failing the list response
@@ -350,16 +843,20 @@ app.get('/api/forge/characters', requireDevToolsAccess, async (_req, res) => {
 
 app.get('/api/forge/characters/:id', requireDevToolsAccess, async (req, res) => {
   const slug = String(req.params.id || '').trim().toLowerCase();
-  const recipePath = resolveCustomModelPath(slug, '.recipe.json');
-  if (!recipePath) {
+  const krecipePath = resolveCustomModelPath(slug, '.krecipe.json');
+  const legacyRecipePath = resolveCustomModelPath(slug, '.recipe.json');
+  if (!krecipePath || !legacyRecipePath) {
     return res.status(400).json({ error: 'Invalid character ID format.' });
   }
+  const recipePath = fs.existsSync(krecipePath) ? krecipePath : legacyRecipePath;
   try {
     if (!fs.existsSync(recipePath)) {
       return res.status(404).json({ error: 'Character not found.' });
     }
     const recipeData = JSON.parse(await fs.promises.readFile(recipePath, 'utf8'));
-    const packPath = resolveCustomModelPath(slug, '.pack.json');
+    const kpackPath = resolveCustomModelPath(slug, '.kpack.json');
+    const legacyPackPath = resolveCustomModelPath(slug, '.pack.json');
+    const packPath = (kpackPath && fs.existsSync(kpackPath)) ? kpackPath : legacyPackPath;
     let pack = null;
     if (packPath && fs.existsSync(packPath)) {
       try {
@@ -375,6 +872,7 @@ app.get('/api/forge/characters/:id', requireDevToolsAccess, async (req, res) => 
       entityClass: ALLOWED_ENTITY_CLASSES.has(recipeData.entityClass) ? recipeData.entityClass : 'BOSS',
       updatedAt: recipeData.updatedAt || null,
       recipe: recipeData.recipe && typeof recipeData.recipe === 'object' ? recipeData.recipe : recipeData,
+      provenanceLog: recipeData.provenanceLog || recipeData.recipe?.provenanceLog || null,
       pack,
     });
   } catch (_err) {
@@ -402,6 +900,159 @@ app.get('/api/studio/auth-status', (_req, res) => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// KIZUNA Drop-In .GLB Models & Custom PBR Textures API
+// ---------------------------------------------------------------------------
+const GLB_MODELS_DIR = path.resolve(ROOT_DIR, 'models', 'glb');
+const glbUploadJsonParser = express.json({ limit: '25mb' });
+
+app.get('/api/glb/manifest', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const { listGlbManifest } = await getGlbAssetStoreModule();
+    const manifest = await listGlbManifest(GLB_MODELS_DIR);
+    return res.json(manifest);
+  } catch (err) {
+    return res.status(err?.statusCode || 500).json({ error: err?.message || 'Failed to scan models/glb manifest.' });
+  }
+});
+
+app.post('/api/glb/upload', requireDevStudioWriteAccess, glbUploadJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const body = req.body && typeof req.body === 'object' ? req.body : null;
+  if (!body) {
+    return res.status(400).json({ error: 'Expected JSON payload { category, filename, dataBase64 }.' });
+  }
+  try {
+    const { ensureGlbDirectories, saveGlbAssetFromBase64 } = await getGlbAssetStoreModule();
+    await ensureGlbDirectories(GLB_MODELS_DIR);
+    const result = await saveGlbAssetFromBase64(GLB_MODELS_DIR, {
+      category: body.category,
+      filename: body.filename,
+      dataBase64: body.dataBase64,
+    });
+    if (!result.ok) {
+      return res.status(result.status || 400).json({ error: result.error });
+    }
+    return res.json({ ok: true, asset: result.asset });
+  } catch (err) {
+    return res.status(err?.statusCode || 500).json({ error: err?.message || 'Failed to persist uploaded .glb or PBR texture asset.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// KIZUNA / ANVIL2D — Non-Destructive Nano Banana Art Assistant API (Dev Only)
+// Never bundled into standalone gameplay; never exposes GEMINI_API_KEY to UI.
+// ---------------------------------------------------------------------------
+const nanoBananaJsonParser = express.json({ limit: '16mb' });
+
+function sendNanoBananaError(res, err) {
+  const status = Number(err?.statusCode) || 500;
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(status).json({
+    ok: false,
+    error: err?.message || 'Nano Banana operation failed.',
+    code: err?.code || 'NANO_BANANA_ERROR',
+  });
+}
+
+app.get('/api/nano-banana/status', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    return res.json(svc.getStatus());
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.get('/api/nano-banana/candidates', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    const candidates = await svc.listCandidates();
+    return res.json({ ok: true, count: candidates.length, candidates });
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.post('/api/nano-banana/generate', requireDevStudioWriteAccess, nanoBananaJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    const out = await svc.generateCandidate(req.body || {});
+    return res.status(201).json(out);
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.post('/api/nano-banana/cancel/:jobId', requireDevStudioWriteAccess, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    return res.json(svc.cancelJob(req.params.jobId));
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.post('/api/nano-banana/candidates/import', requireDevStudioWriteAccess, nanoBananaJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    const out = await svc.importLocalCandidate(req.body || {});
+    return res.status(201).json(out);
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.post('/api/nano-banana/candidates/:id/review', requireDevStudioWriteAccess, nanoBananaJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    const candidate = await svc.updateCandidateReview(req.params.id, req.body || {});
+    return res.json({ ok: true, candidate });
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.post('/api/nano-banana/candidates/:id/promote', requireDevStudioWriteAccess, nanoBananaJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    const out = await svc.promoteCandidate(req.params.id, req.body || {});
+    return res.json(out);
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.post('/api/nano-banana/candidates/:id/rollback', requireDevStudioWriteAccess, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    const out = await svc.rollbackCandidate(req.params.id);
+    return res.json(out);
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
+app.delete('/api/nano-banana/candidates/:id', requireDevStudioWriteAccess, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const svc = await getNanoBananaService();
+    const out = await svc.deleteCandidate(req.params.id);
+    return res.json(out);
+  } catch (err) {
+    return sendNanoBananaError(res, err);
+  }
+});
+
 app.post('/api/forge/characters', requireDevStudioWriteAccess, forgeJsonParser, async (req, res) => {
   const body = req.body && typeof req.body === 'object' ? req.body : null;
   if (!body) {
@@ -409,8 +1060,8 @@ app.post('/api/forge/characters', requireDevStudioWriteAccess, forgeJsonParser, 
   }
 
   const rawId = typeof body.id === 'string' ? body.id.trim().toLowerCase() : '';
-  const recipePath = resolveCustomModelPath(rawId, '.recipe.json');
-  const packPath = resolveCustomModelPath(rawId, '.pack.json');
+  const recipePath = resolveCustomModelPath(rawId, '.krecipe.json');
+  const packPath = resolveCustomModelPath(rawId, '.kpack.json');
   if (!recipePath || !packPath) {
     return res.status(400).json({ error: 'Character id must match ^[a-z0-9][a-z0-9_-]{1,63}$.' });
   }
@@ -427,20 +1078,33 @@ app.post('/api/forge/characters', requireDevStudioWriteAccess, forgeJsonParser, 
   }
 
   const nowIso = new Date().toISOString();
+  const provenanceLog = recipe.provenanceLog && typeof recipe.provenanceLog === 'object'
+    ? recipe.provenanceLog
+    : (body.provenanceLog && typeof body.provenanceLog === 'object' ? body.provenanceLog : null);
   const storedRecipeRecord = {
-    schema: 'KIZUNA_FORGE_CUSTOM_V3',
+    schema: 'KIZUNA_FORGE_CUSTOM_V4',
+    bakePitchDeg: 38,
     id: rawId,
     name,
     entityClass,
     archetype: typeof recipe.archetype === 'string' ? recipe.archetype : 'athletic_humanoid',
-    palette: typeof recipe.palette === 'string' ? recipe.palette : 'crimson_pyre',
-    stance: typeof recipe.stance === 'string' ? recipe.stance : 'neutral',
+    palette: typeof recipe.palette === 'string' ? recipe.palette : (typeof recipe.paletteId === 'string' ? recipe.paletteId : 'crimson_pyre'),
+    stance: typeof recipe.stance === 'string' ? recipe.stance : (typeof recipe.stanceId === 'string' ? recipe.stanceId : 'neutral'),
     updatedAt: nowIso,
+    provenanceSummary: provenanceLog
+      ? {
+          schema: provenanceLog.schema || 'KIZUNA_PROVENANCE_V1',
+          editCount: Number(provenanceLog.editCount) || 0,
+          humanEditDurationMs: Number(provenanceLog.humanEditDurationMs) || 0,
+          recipeSha256: String(provenanceLog.recipeSha256 || '').slice(0, 64),
+        }
+      : null,
     recipe: {
       ...recipe,
       id: rawId,
       name,
       entityClass,
+      ...(provenanceLog ? { provenanceLog } : {}),
     },
   };
 
@@ -452,8 +1116,13 @@ app.post('/api/forge/characters', requireDevStudioWriteAccess, forgeJsonParser, 
 
     let hasPack = false;
     if (body.pack && typeof body.pack === 'object' && !Array.isArray(body.pack)) {
+      const packToWrite = {
+        ...body.pack,
+        bakePitchDeg: 38,
+        provenanceSummary: storedRecipeRecord.provenanceSummary,
+      };
       const tmpPackPath = `${packPath}.${process.pid}.${Date.now()}.tmp`;
-      await fs.promises.writeFile(tmpPackPath, JSON.stringify(body.pack), 'utf8');
+      await fs.promises.writeFile(tmpPackPath, JSON.stringify(packToWrite), 'utf8');
       await fs.promises.rename(tmpPackPath, packPath);
       hasPack = true;
     }
@@ -466,8 +1135,8 @@ app.post('/api/forge/characters', requireDevStudioWriteAccess, forgeJsonParser, 
       entityClass,
       hasPack,
       updatedAt: nowIso,
-      recipeFile: `models/custom/${rawId}.recipe.json`,
-      packFile: hasPack ? `models/custom/${rawId}.pack.json` : null,
+      recipeFile: `models/custom/${rawId}.krecipe.json`,
+      packFile: hasPack ? `models/custom/${rawId}.kpack.json` : null,
     });
   } catch (_err) {
     res.status(500).json({ error: 'Failed to save custom character to project files.' });
@@ -476,21 +1145,23 @@ app.post('/api/forge/characters', requireDevStudioWriteAccess, forgeJsonParser, 
 
 app.delete('/api/forge/characters/:id', requireDevStudioWriteAccess, async (req, res) => {
   const slug = String(req.params.id || '').trim().toLowerCase();
-  const recipePath = resolveCustomModelPath(slug, '.recipe.json');
-  const packPath = resolveCustomModelPath(slug, '.pack.json');
-  if (!recipePath || !packPath) {
+  const candidates = [
+    resolveCustomModelPath(slug, '.krecipe.json'),
+    resolveCustomModelPath(slug, '.kpack.json'),
+    resolveCustomModelPath(slug, '.recipe.json'),
+    resolveCustomModelPath(slug, '.pack.json'),
+  ];
+  if (candidates.some((p) => !p)) {
     return res.status(400).json({ error: 'Invalid character ID format.' });
   }
 
   try {
     let deleted = false;
-    if (fs.existsSync(recipePath)) {
-      await fs.promises.unlink(recipePath);
-      deleted = true;
-    }
-    if (fs.existsSync(packPath)) {
-      await fs.promises.unlink(packPath);
-      deleted = true;
+    for (const filePath of candidates) {
+      if (fs.existsSync(filePath)) {
+        await fs.promises.unlink(filePath);
+        deleted = true;
+      }
     }
     if (!deleted) {
       return res.status(404).json({ error: 'Character not found.' });
@@ -499,6 +1170,221 @@ app.delete('/api/forge/characters/:id', requireDevStudioWriteAccess, async (req,
     res.json({ status: 'deleted', id: slug });
   } catch (_err) {
     res.status(500).json({ error: 'Failed to delete custom character.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// KIZUNA ItemForge — Lossless .krecipe.json Persistence (models/custom/items/)
+// ---------------------------------------------------------------------------
+app.get('/api/forge/items', requireDevToolsAccess, async (_req, res) => {
+  try {
+    await fs.promises.mkdir(CUSTOM_ITEMS_DIR, { recursive: true });
+    const entries = await fs.promises.readdir(CUSTOM_ITEMS_DIR, { withFileTypes: true });
+    const items = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.krecipe.json')) continue;
+      const slug = entry.name.slice(0, -'.krecipe.json'.length);
+      const itemPath = resolveCustomItemPath(slug, '.krecipe.json');
+      if (!itemPath) continue;
+      try {
+        const parsed = JSON.parse(await fs.promises.readFile(itemPath, 'utf8'));
+        const stat = await fs.promises.stat(itemPath);
+        items.push({
+          id: slug,
+          name: sanitizeCharacterName(parsed.name || slug),
+          updatedAt: parsed.updatedAt || stat.mtime.toISOString(),
+          itemData: parsed.itemData || null,
+          artRecipe: parsed.artRecipe || null,
+          provenanceLog: parsed.provenanceLog || null,
+          recipeFile: `models/custom/items/${slug}.krecipe.json`,
+        });
+      } catch (_readErr) {
+        // Skip malformed item file
+      }
+    }
+    items.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ directory: 'models/custom/items', count: items.length, items });
+  } catch (_err) {
+    res.status(500).json({ error: 'Failed to list saved custom items.' });
+  }
+});
+
+app.get('/api/forge/items/:id', requireDevToolsAccess, async (req, res) => {
+  const slug = String(req.params.id || '').trim().toLowerCase();
+  const itemPath = resolveCustomItemPath(slug, '.krecipe.json');
+  if (!itemPath) {
+    return res.status(400).json({ error: 'Invalid item ID format.' });
+  }
+  try {
+    if (!fs.existsSync(itemPath)) {
+      return res.status(404).json({ error: 'Item recipe not found.' });
+    }
+    const parsed = JSON.parse(await fs.promises.readFile(itemPath, 'utf8'));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(parsed);
+  } catch (_err) {
+    res.status(500).json({ error: 'Failed to read custom item recipe.' });
+  }
+});
+
+app.post('/api/forge/items', requireDevStudioWriteAccess, forgeJsonParser, async (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : null;
+  if (!body) {
+    return res.status(400).json({ error: 'Expected a JSON request body.' });
+  }
+  const rawId = typeof body.id === 'string' ? body.id.trim().toLowerCase() : '';
+  const itemPath = resolveCustomItemPath(rawId, '.krecipe.json');
+  if (!itemPath) {
+    return res.status(400).json({ error: 'Item id must match ^[a-z0-9][a-z0-9_-]{1,63}$.' });
+  }
+  const itemData = body.itemData && typeof body.itemData === 'object' && !Array.isArray(body.itemData) ? body.itemData : null;
+  if (!itemData) {
+    return res.status(400).json({ error: 'A valid itemData object is required.' });
+  }
+  const name = sanitizeCharacterName(body.name || itemData.name || rawId);
+  if (!name) {
+    return res.status(400).json({ error: 'Item name is required.' });
+  }
+  const nowIso = new Date().toISOString();
+  const record = {
+    schema: 'KIZUNA_ITEM_RECIPE_V1',
+    bakePitchDeg: 38,
+    id: rawId,
+    name,
+    updatedAt: nowIso,
+    itemData: { ...itemData, id: itemData.id || rawId, name },
+    artRecipe: body.artRecipe && typeof body.artRecipe === 'object' ? body.artRecipe : (itemData.artRecipe || null),
+    provenanceLog: body.provenanceLog && typeof body.provenanceLog === 'object' ? body.provenanceLog : null,
+  };
+  try {
+    await fs.promises.mkdir(CUSTOM_ITEMS_DIR, { recursive: true });
+    const tmpPath = `${itemPath}.${process.pid}.${Date.now()}.tmp`;
+    await fs.promises.writeFile(tmpPath, JSON.stringify(record, null, 2), 'utf8');
+    await fs.promises.rename(tmpPath, itemPath);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      status: 'saved',
+      id: rawId,
+      name,
+      updatedAt: nowIso,
+      recipeFile: `models/custom/items/${rawId}.krecipe.json`,
+    });
+  } catch (_err) {
+    res.status(500).json({ error: 'Failed to save custom item recipe.' });
+  }
+});
+
+app.delete('/api/forge/items/:id', requireDevStudioWriteAccess, async (req, res) => {
+  const slug = String(req.params.id || '').trim().toLowerCase();
+  const itemPath = resolveCustomItemPath(slug, '.krecipe.json');
+  if (!itemPath) {
+    return res.status(400).json({ error: 'Invalid item ID format.' });
+  }
+  try {
+    if (!fs.existsSync(itemPath)) {
+      return res.status(404).json({ error: 'Item recipe not found.' });
+    }
+    await fs.promises.unlink(itemPath);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ status: 'deleted', id: slug });
+  } catch (_err) {
+    res.status(500).json({ error: 'Failed to delete custom item recipe.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// KIZUNA Mod Archive Persistence — models/custom/mods/<modId>.kwad.json
+// Strictly confined inside models/custom/mods/ with allowlist slug validation.
+// ---------------------------------------------------------------------------
+const CUSTOM_MODS_DIR = path.resolve(ROOT_DIR, 'models', 'custom', 'mods');
+const MOD_SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+function resolveCustomModPath(modId) {
+  const slug = String(modId || '').trim().toLowerCase();
+  if (!MOD_SLUG_RE.test(slug)) return null;
+  const resolved = path.resolve(CUSTOM_MODS_DIR, `${slug}.kwad.json`);
+  if (!isPathInsideDir(resolved, CUSTOM_MODS_DIR)) return null;
+  return { slug, resolved };
+}
+
+app.get('/api/forge/mods', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    if (!fs.existsSync(CUSTOM_MODS_DIR)) return res.json({ mods: [] });
+    const files = (await fs.promises.readdir(CUSTOM_MODS_DIR)).filter((f) => f.endsWith('.kwad.json'));
+    const mods = [];
+    for (const f of files) {
+      const full = path.resolve(CUSTOM_MODS_DIR, f);
+      if (!isPathInsideDir(full, CUSTOM_MODS_DIR)) continue;
+      try {
+        const parsed = JSON.parse(await fs.promises.readFile(full, 'utf8'));
+        mods.push({
+          id: parsed?.manifest?.id || f.replace(/\.kwad\.json$/, ''),
+          name: parsed?.manifest?.name || f,
+          author: parsed?.manifest?.author || 'Creator',
+          version: parsed?.manifest?.version || '1.0.0',
+          bakePitchDeg: parsed?.manifest?.bakePitchDeg || 38,
+          payloadSha256: parsed?.integrity?.payloadSha256 || '',
+          file: `models/custom/mods/${f}`,
+        });
+      } catch (_err) { /* ignore malformed file */ }
+    }
+    return res.json({ mods });
+  } catch (_err) {
+    return res.status(500).json({ error: 'Failed to list custom mod archives.' });
+  }
+});
+
+app.get('/api/forge/mods/:id', requireDevToolsAccess, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const target = resolveCustomModPath(req.params.id);
+  if (!target) return res.status(400).json({ error: 'Invalid mod ID format.' });
+  if (!fs.existsSync(target.resolved)) return res.status(404).json({ error: 'Mod archive not found.' });
+  try {
+    const raw = await fs.promises.readFile(target.resolved, 'utf8');
+    return res.json(JSON.parse(raw));
+  } catch (_err) {
+    return res.status(500).json({ error: 'Failed to read custom mod archive.' });
+  }
+});
+
+app.post('/api/forge/mods', requireDevStudioWriteAccess, forgeJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : null;
+  if (!body || body.schema !== 'KIZUNA_KWAD_V1' || !body.manifest?.id) {
+    return res.status(400).json({ error: 'Expected a valid KIZUNA_KWAD_V1 mod archive.' });
+  }
+  const target = resolveCustomModPath(body.manifest.id);
+  if (!target) {
+    return res.status(400).json({ error: 'Mod manifest.id must match ^[a-z0-9][a-z0-9_-]{0,63}$.' });
+  }
+  try {
+    await fs.promises.mkdir(CUSTOM_MODS_DIR, { recursive: true });
+    const tmpPath = `${target.resolved}.${process.pid}.${Date.now()}.tmp`;
+    await fs.promises.writeFile(tmpPath, JSON.stringify(body, null, 2), 'utf8');
+    await fs.promises.rename(tmpPath, target.resolved);
+    return res.json({
+      status: 'saved',
+      id: target.slug,
+      file: `models/custom/mods/${target.slug}.kwad.json`,
+      payloadSha256: body.integrity?.payloadSha256 || '',
+    });
+  } catch (_err) {
+    return res.status(500).json({ error: 'Failed to save custom mod archive.' });
+  }
+});
+
+app.delete('/api/forge/mods/:id', requireDevStudioWriteAccess, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const target = resolveCustomModPath(req.params.id);
+  if (!target) return res.status(400).json({ error: 'Invalid mod ID format.' });
+  if (!fs.existsSync(target.resolved)) return res.status(404).json({ error: 'Mod archive not found.' });
+  try {
+    await fs.promises.unlink(target.resolved);
+    return res.json({ status: 'deleted', id: target.slug });
+  } catch (_err) {
+    return res.status(500).json({ error: 'Failed to delete custom mod archive.' });
   }
 });
 
@@ -526,6 +1412,14 @@ function extractBearerToken(req) {
   const auth = String(req.headers?.authorization || '');
   if (!auth.startsWith('Bearer ')) return '';
   return auth.slice(7).trim();
+}
+
+function extractCoopHostSecret(req) {
+  const headerSecret = String(req.headers?.['x-host-secret'] || '').trim();
+  if (headerSecret) return headerSecret;
+  const bodySecret = String(req.body?.hostSecret || '').trim();
+  if (bodySecret) return bodySecret;
+  return extractBearerToken(req);
 }
 
 function sendCoopError(res, err) {
@@ -570,7 +1464,12 @@ app.get('/api/coop/sessions/:id', (req, res) => {
 app.post('/api/coop/sessions/:id/encounter', coopJsonParser, (req, res) => {
   try {
     res.setHeader('Cache-Control', 'no-store');
-    const updated = coopSessionManager.commitNextEncounter(req.params.id, extractBearerToken(req), req.body || {});
+    const updated = coopSessionManager.commitNextEncounter(
+      req.params.id,
+      extractCoopHostSecret(req),
+      req.body || {},
+      { requireExplicitHostSecret: true },
+    );
     return res.json(updated);
   } catch (err) {
     return sendCoopError(res, err);
@@ -590,7 +1489,12 @@ app.post('/api/coop/sessions/:id/attack', coopJsonParser, (req, res) => {
 app.post('/api/coop/sessions/:id/ngplus', coopJsonParser, (req, res) => {
   try {
     res.setHeader('Cache-Control', 'no-store');
-    const updated = coopSessionManager.startNewNgPlusCycle(req.params.id, extractBearerToken(req), req.body || {});
+    const updated = coopSessionManager.startNewNgPlusCycle(
+      req.params.id,
+      extractCoopHostSecret(req),
+      req.body || {},
+      { requireExplicitHostSecret: true },
+    );
     return res.json(updated);
   } catch (err) {
     return sendCoopError(res, err);
@@ -601,6 +1505,12 @@ app.get('/api/coop/sessions/:id/events', (req, res) => {
   try {
     const token = extractBearerToken(req);
     const initial = coopSessionManager.getSessionState(req.params.id, token);
+    if (String(req.query?.mode || '').toLowerCase() === 'poll') {
+      res.setHeader('Cache-Control', 'no-store');
+      const since = Number(req.query?.since) || 0;
+      const poll = coopSessionManager.getRecentEvents(req.params.id, token, since);
+      return res.json({ ok: true, ...poll, session: initial });
+    }
     res.setHeader('Content-Type', 'text/event-stream; charset=UTF-8');
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Connection', 'keep-alive');
@@ -680,20 +1590,285 @@ app.post(
       return res.status(400).json({ error: 'Invalid or protected target path.' });
     }
 
-    if (fs.existsSync(safeTarget.resolved)) {
-      return res.json({ status: 'skipped', relativePath: safeTarget.normalized });
-    }
-
     try {
       const buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-      await fs.promises.mkdir(path.dirname(safeTarget.resolved), { recursive: true });
-      await fs.promises.writeFile(safeTarget.resolved, buffer);
-      res.json({ status: 'written', relativePath: safeTarget.normalized, bytes: buffer.length });
+      const writeResult = await enqueueAtomicFileWrite(safeTarget.resolved, buffer, {
+        baseDir: ROOT_DIR,
+        skipIfExists: true,
+      });
+      if (writeResult.status === 'skipped') {
+        return res.json({ status: 'skipped', relativePath: safeTarget.normalized });
+      }
+      res.json({ status: 'written', relativePath: safeTarget.normalized, bytes: writeResult.bytes });
     } catch (err) {
       res.status(500).json({ error: err?.message || 'Failed to write file.' });
     }
   },
 );
+
+app.post(
+  '/api/workspace/write-chunk',
+  requireDevStudioWriteAccess,
+  express.raw({ type: 'application/octet-stream', limit: '16mb' }),
+  async (req, res) => {
+    const relPath = typeof req.query?.path === 'string' ? req.query.path : '';
+    const offsetRaw = Number(req.query?.offset ?? 0);
+    const offset = Number.isFinite(offsetRaw) && offsetRaw >= 0 ? Math.floor(offsetRaw) : -1;
+    const safeTarget = safeResolveWorkspacePath(relPath);
+    if (!safeTarget || !safeTarget.normalized.startsWith('tmp_video_refs/') || offset < 0) {
+      return res.status(400).json({ error: 'Invalid chunk target path (restricted to tmp_video_refs/).' });
+    }
+    try {
+      const buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      await enqueueAtomicChunkWrite(safeTarget.resolved, buffer, offset, { baseDir: ROOT_DIR });
+      res.json({ status: 'chunk_written', relativePath: safeTarget.normalized, offset, bytes: buffer.length });
+    } catch (err) {
+      res.status(500).json({ error: err?.message || 'Failed to write file chunk.' });
+    }
+  },
+);
+
+const VIDEO_PULL_DIR = '/tmp/kizuna_video_refs';
+const VIDEO_FRAMES_DIR = path.join(ROOT_DIR, 'tmp_video_refs', 'frames');
+const DRIVE_ID_RE = /^[a-zA-Z0-9_-]{10,120}$/;
+const VIDEO_PULL_EXT_RE = /\.(mp4|webm|mov|mkv|m4v)$/i;
+
+function sanitizeVideoFilename(rawName) {
+  const base = path.basename(String(rawName || '').trim());
+  const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_+/g, '_');
+  if (!cleaned || cleaned.startsWith('.') || !VIDEO_PULL_EXT_RE.test(cleaned)) return null;
+  return cleaned.slice(0, 140);
+}
+
+function runFfmpegExtractFrames(videoPath, safeSlug, outDir) {
+  return new Promise((resolve) => {
+    const outPattern = path.join(outDir, `${safeSlug}_%02d.jpg`);
+    // Extract ~6 evenly-spaced reference frames across the first 4 minutes (fast, small ~80KB JPEGs)
+    execFile(
+      'ffmpeg',
+      ['-y', '-hide_banner', '-loglevel', 'error', '-i', videoPath, '-vf', 'fps=1/30,scale=960:-1', '-frames:v', '8', '-q:v', '4', outPattern],
+      { timeout: 60000 },
+      (err) => {
+        if (err) return resolve({ ok: false, error: err.message });
+        try {
+          const files = fs.readdirSync(outDir).filter((f) => f.startsWith(`${safeSlug}_`) && f.endsWith('.jpg')).sort();
+          resolve({ ok: true, frames: files.map((f) => `tmp_video_refs/frames/${f}`) });
+        } catch (e) {
+          resolve({ ok: false, error: e.message });
+        }
+      },
+    );
+  });
+}
+
+let _videoPullJob = {
+  running: false,
+  startedAt: 0,
+  finishedAt: 0,
+  total: 0,
+  downloaded: 0,
+  skipped: 0,
+  failed: 0,
+  totalFrames: 0,
+  currentFile: '',
+  currentBytes: 0,
+  currentTotalBytes: 0,
+  results: [],
+  lastError: '',
+};
+
+async function runBackgroundVideoPull(authHeader, items) {
+  await fs.promises.mkdir(VIDEO_PULL_DIR, { recursive: true });
+  await fs.promises.mkdir(VIDEO_FRAMES_DIR, { recursive: true });
+
+  for (const item of items) {
+    const id = String(item?.id || '').trim();
+    const safeName = sanitizeVideoFilename(item?.name);
+    const expectedSize = Number(item?.size || 0);
+    if (!DRIVE_ID_RE.test(id) || !safeName) {
+      _videoPullJob.results.push({ name: String(item?.name || ''), status: 'failed', error: 'Invalid Drive ID or video filename.' });
+      _videoPullJob.failed++;
+      continue;
+    }
+
+    const destPath = path.join(VIDEO_PULL_DIR, safeName);
+    const slug = safeName.replace(VIDEO_PULL_EXT_RE, '').slice(0, 64);
+    _videoPullJob.currentFile = safeName;
+    _videoPullJob.currentBytes = 0;
+    _videoPullJob.currentTotalBytes = expectedSize;
+
+    try {
+      let alreadyHave = false;
+      try {
+        const st = await fs.promises.stat(destPath);
+        if (st.size > 1024 * 1024 && (expectedSize <= 0 || Math.abs(st.size - expectedSize) < 4096)) {
+          alreadyHave = true;
+        }
+      } catch (_) {}
+
+      let bytes = 0;
+      if (!alreadyHave) {
+        const driveUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`;
+        const driveRes = await fetch(driveUrl, { headers: { Authorization: authHeader } });
+        if (!driveRes.ok || !driveRes.body) {
+          const errText = await driveRes.text().catch(() => '');
+          throw new Error(`Drive HTTP ${driveRes.status}: ${errText.slice(0, 140)}`);
+        }
+        const ws = fs.createWriteStream(destPath);
+        const nodeStream = Readable.fromWeb(driveRes.body);
+        nodeStream.on('data', (chunk) => {
+          _videoPullJob.currentBytes += chunk.length;
+        });
+        await pipeline(nodeStream, ws);
+        const st = await fs.promises.stat(destPath);
+        bytes = st.size;
+      } else {
+        const st = await fs.promises.stat(destPath);
+        bytes = st.size;
+      }
+
+      const frameRes = await runFfmpegExtractFrames(destPath, slug, VIDEO_FRAMES_DIR);
+      const frames = frameRes.ok ? frameRes.frames : [];
+      _videoPullJob.totalFrames += frames.length;
+      if (alreadyHave) _videoPullJob.skipped++;
+      else _videoPullJob.downloaded++;
+      _videoPullJob.results.push({
+        name: safeName,
+        status: alreadyHave ? 'skipped' : 'downloaded',
+        bytes,
+        vmPath: destPath,
+        frames,
+        frameError: frameRes.ok ? '' : (frameRes.error || ''),
+      });
+    } catch (err) {
+      try { await fs.promises.unlink(destPath); } catch (_) {}
+      const msg = err?.message || 'Download failed.';
+      _videoPullJob.failed++;
+      _videoPullJob.lastError = msg;
+      _videoPullJob.results.push({ name: safeName, status: 'failed', error: msg });
+    }
+  }
+
+  _videoPullJob.currentFile = '';
+  _videoPullJob.running = false;
+  _videoPullJob.finishedAt = Date.now();
+}
+
+app.get('/api/drive/pull-status', requireDevToolsAccess, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(_videoPullJob);
+});
+
+app.post(
+  '/api/drive/pull-videos',
+  requireDevToolsAccess,
+  express.json({ limit: '1mb' }),
+  async (req, res) => {
+    const authHeader = String(req.headers?.authorization || '');
+    if (!authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Missing Google Drive access token.' });
+    }
+    const items = Array.isArray(req.body?.files) ? req.body.files.slice(0, 12) : [];
+    if (items.length === 0) {
+      return res.status(400).json({ error: 'No video files provided.' });
+    }
+    if (_videoPullJob.running) {
+      return res.status(202).json({ accepted: true, alreadyRunning: true, job: _videoPullJob });
+    }
+
+    _videoPullJob = {
+      running: true,
+      startedAt: Date.now(),
+      finishedAt: 0,
+      total: items.length,
+      downloaded: 0,
+      skipped: 0,
+      failed: 0,
+      totalFrames: 0,
+      currentFile: items[0]?.name || '',
+      currentBytes: 0,
+      currentTotalBytes: Number(items[0]?.size || 0),
+      results: [],
+      lastError: '',
+    };
+
+    // Run async in background so reverse proxy returns 202 immediately (zero 503 timeouts!)
+    runBackgroundVideoPull(authHeader, items).catch((err) => {
+      _videoPullJob.running = false;
+      _videoPullJob.finishedAt = Date.now();
+      _videoPullJob.lastError = err?.message || 'Background pull crashed.';
+    });
+
+    res.status(202).json({ accepted: true, job: _videoPullJob });
+  },
+);
+
+app.get('/api/drive/backup-preview', requireDevToolsAccess, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const includeVideos = String(req.query?.includeVideos || '') === '1' || String(req.query?.includeVideos || '').toLowerCase() === 'true';
+  try {
+    const preview = await getBackupPreview(includeVideos);
+    res.json(preview);
+  } catch (err) {
+    res.status(500).json({ error: err?.message || 'Failed to scan workspace files.' });
+  }
+});
+
+app.get('/api/drive/backup-status', requireDevToolsAccess, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(getBackupJobStatus());
+});
+
+app.post(
+  '/api/drive/backup-everything',
+  requireDevToolsAccess,
+  express.json({ limit: '1mb' }),
+  async (req, res) => {
+    const authHeader = String(req.headers?.authorization || '');
+    if (!authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Missing Google Drive access token.' });
+    }
+    const folderName = req.body?.folderName;
+    const includeVideos = Boolean(req.body?.includeVideos);
+
+    try {
+      const result = await startBackupJob({ authHeader, folderName, includeVideos });
+      res.status(202).json(result);
+    } catch (err) {
+      res.status(500).json({ error: err?.message || 'Failed to start backup job.' });
+    }
+  },
+);
+
+app.get('/api/download-backup-zip', requireDevToolsAccess, (req, res) => {
+  const includeVideos = String(req.query?.includeVideos || '') === '1' || String(req.query?.includeVideos || '').toLowerCase() === 'true';
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+  const fileName = `KIZUNA_GITHUB_UPDATE_${timestamp}.zip`;
+  const scriptPath = path.resolve(ROOT_DIR, 'scripts', 'tools', 'create_backup_zip.py');
+  const args = [scriptPath, '--root', ROOT_DIR, '--stream'];
+  if (includeVideos) args.push('--include-videos');
+
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+
+  const pyProc = spawn('python3', args, { cwd: ROOT_DIR, stdio: ['ignore', 'pipe', 'pipe'] });
+  pyProc.stdout.pipe(res);
+
+  pyProc.on('error', () => {
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Failed to start zip stream.' });
+    } else {
+      res.end();
+    }
+  });
+
+  req.on('close', () => {
+    if (!pyProc.killed) {
+      try { pyProc.kill('SIGTERM'); } catch (_) {}
+    }
+  });
+});
 
 const exportCacheStaticOpts = {
   index: false,
@@ -725,7 +1900,7 @@ function createGzipJsonMiddleware(dirs, cacheControl) {
     let foundPath = null;
     for (const dir of dirs) {
       const candidate = path.resolve(dir, rel);
-      if (candidate.startsWith(dir + path.sep) && fs.existsSync(candidate)) {
+      if (isPathInsideDir(candidate, dir) && fs.existsSync(candidate)) {
         foundPath = candidate;
         break;
       }
@@ -798,6 +1973,8 @@ app.use('/pipeline', createGzipJsonMiddleware(
 
 app.use('/models/pack', express.static(path.join(ROOT_DIR, 'models', 'pack'), exportCacheStaticOpts));
 app.use('/models/baked', express.static(path.join(ROOT_DIR, 'models', 'baked'), exportCacheStaticOpts));
+app.use('/models/glb', express.static(GLB_MODELS_DIR, noStoreStaticOpts));
+app.use('/models/custom/candidates', requireDevToolsAccess, express.static(path.join(ROOT_DIR, 'models', 'custom', 'candidates'), noStoreStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'models', 'export'), exportCacheStaticOpts));
 app.use('/models/export', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'export'), exportCacheStaticOpts));
 app.get(/^\/models\/export\/(.+\.json)$/, requireDevToolsAccess, (req, res) => {
@@ -886,6 +2063,59 @@ app.get(/^\/kizuna-2-handoff\/models\/export\/(.+\.json)$/, requireDevToolsAcces
 app.use('/kizuna-2-handoff/public', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'public'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/assets', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'assets'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/pipeline', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'pipeline'), noStoreStaticOpts));
+const BACKEND_AUDIT_MD_PATH = path.join(ROOT_DIR, 'docs', 'CODEBASE_BACKEND_AUDIT_REPORT.md');
+function escapeHtmlForReader(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+app.get(['/CODEBASE_BACKEND_AUDIT_REPORT.md', '/backend-audit.md'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  return res.sendFile(BACKEND_AUDIT_MD_PATH);
+});
+
+app.get('/backend-audit', (_req, res) => {
+  try {
+    const rawMd = fs.readFileSync(BACKEND_AUDIT_MD_PATH, 'utf8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.send(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KIZUNA — Codebase &amp; Backend Audit Report</title>
+<style>
+  body { margin: 0; background: #0c111d; color: #e8e2d4; font: 14px/1.6 "JetBrains Mono", Consolas, monospace; }
+  header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: #121a2b; border-bottom: 1px solid #d4a938; }
+  header h1 { margin: 0; font-size: 15px; letter-spacing: 0.08em; color: #f3d27a; }
+  .actions { display: flex; gap: 10px; }
+  .btn { padding: 7px 14px; border: 1px solid #d4a938; background: #1c273d; color: #f5e6be; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+  .btn:hover { background: #293855; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 64px; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #0f1625; border: 1px solid rgba(212,169,56,0.28); padding: 24px; font: 13px/1.58 "JetBrains Mono", Consolas, monospace; color: #ebe6da; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>KIZUNA — CODEBASE &amp; BACKEND AUDIT REPORT (.MD)</h1>
+    <div class="actions">
+      <a class="btn" href="/CODEBASE_BACKEND_AUDIT_REPORT.md" target="_blank" rel="noopener">Open Raw .md</a>
+      <a class="btn" href="/CODEBASE_BACKEND_AUDIT_REPORT.md" download="CODEBASE_BACKEND_AUDIT_REPORT.md">Download .md</a>
+    </div>
+  </header>
+  <main><pre>${escapeHtmlForReader(rawMd)}</pre></main>
+</body>
+</html>`);
+  } catch {
+    return res.status(404).type('text/plain').send('CODEBASE_BACKEND_AUDIT_REPORT.md not found.');
+  }
+});
+
 app.use(express.static(path.join(ROOT_DIR, 'public'), noStoreStaticOpts));
 app.use(express.static(ROOT_DIR, noStoreStaticOpts));
 
