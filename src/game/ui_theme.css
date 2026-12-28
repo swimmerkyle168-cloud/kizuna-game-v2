@@ -27,27 +27,30 @@
   --kz-gold: #d4a938;
   --kz-gold-hi: #f6e08e;
   --kz-gold-deep: #7a581c;
+  --kz-verdigris: #3d8f7d;
+  --kz-verdigris-hi: #64c4ae;
   --kz-arcane-cyan: #38bdf8;
   --kz-arcane-violet: #a855f7;
   --kz-emerald: #34d399;
   --kz-crimson: #f87171;
   --kz-amber: #fbbf24;
   --kz-parchment: #e7d9b4;
+  --kz-five-signs-bar: linear-gradient(90deg, transparent 0%, #c83e4d 18%, #e2a43b 36%, #34b885 52%, #38bdf8 70%, #9b6cf6 84%, transparent 100%);
 
   --kz-text: #f1f5f9;
-  --kz-text-muted: #9aa6b8;
-  --kz-text-dim: #758296;
+  --kz-text-muted: #a4b1c4;
+  --kz-text-dim: #7b889c;
 
   --kz-font-display: 'Cinzel', Georgia, serif;
   --kz-font-lore: Georgia, 'Times New Roman', serif;
   --kz-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
   --kz-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Lightweight inline SVG corner brackets & bronze rivets (no runtime GPU blur) */
-  --kz-corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 14V5L5 1H14' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M4 11V6.5L6.5 4H11' fill='none' stroke='%238a6730' stroke-width='1'/%3E%3Crect x='5.5' y='5.5' width='2.5' height='2.5' fill='%23f6e08e' transform='rotate(45 6.75 6.75)'/%3E%3C/svg%3E");
-  --kz-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M8 1H17L21 5V14' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M11 4H15.5L18 6.5V11' fill='none' stroke='%238a6730' stroke-width='1'/%3E%3Crect x='14' y='5.5' width='2.5' height='2.5' fill='%23f6e08e' transform='rotate(45 15.25 6.75)'/%3E%3C/svg%3E");
-  --kz-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 8V17L5 21H14' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M4 11V15.5L6.5 18H11' fill='none' stroke='%238a6730' stroke-width='1'/%3E%3Crect x='5.5' y='14' width='2.5' height='2.5' fill='%23f6e08e' transform='rotate(45 6.75 15.25)'/%3E%3C/svg%3E");
-  --kz-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 8V17L17 21H8' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M18 11V15.5L15.5 18H11' fill='none' stroke='%238a6730' stroke-width='1'/%3E%3Crect x='14' y='14' width='2.5' height='2.5' fill='%23f6e08e' transform='rotate(45 15.25 15.25)'/%3E%3C/svg%3E");
+  /* Lightweight inline SVG oxidized verdigris-bronze-gold filigree corner brackets (no runtime GPU blur) */
+  --kz-corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M1 18V5.5L5.5 1H18' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M4.5 14V7.5L7.5 4.5H14' fill='none' stroke='%233d8f7d' stroke-width='1.1'/%3E%3Crect x='6.2' y='6.2' width='2.8' height='2.8' fill='%23f6e08e' transform='rotate(45 7.6 7.6)'/%3E%3Ccircle cx='14' cy='4.5' r='1.1' fill='%2364c4ae'/%3E%3Ccircle cx='4.5' cy='14' r='1.1' fill='%2364c4ae'/%3E%3C/svg%3E");
+  --kz-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M8 1H20.5L25 5.5V18' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M12 4.5H18.5L21.5 7.5V14' fill='none' stroke='%233d8f7d' stroke-width='1.1'/%3E%3Crect x='17' y='6.2' width='2.8' height='2.8' fill='%23f6e08e' transform='rotate(45 18.4 7.6)'/%3E%3Ccircle cx='12' cy='4.5' r='1.1' fill='%2364c4ae'/%3E%3Ccircle cx='21.5' cy='14' r='1.1' fill='%2364c4ae'/%3E%3C/svg%3E");
+  --kz-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M1 8V20.5L5.5 25H18' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M4.5 12V18.5L7.5 21.5H14' fill='none' stroke='%233d8f7d' stroke-width='1.1'/%3E%3Crect x='6.2' y='17' width='2.8' height='2.8' fill='%23f6e08e' transform='rotate(45 7.6 18.4)'/%3E%3Ccircle cx='14' cy='21.5' r='1.1' fill='%2364c4ae'/%3E%3Ccircle cx='4.5' cy='12' r='1.1' fill='%2364c4ae'/%3E%3C/svg%3E");
+  --kz-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M25 8V20.5L20.5 25H8' fill='none' stroke='%23d4a938' stroke-width='1.5'/%3E%3Cpath d='M21.5 12V18.5L18.5 21.5H12' fill='none' stroke='%233d8f7d' stroke-width='1.1'/%3E%3Crect x='17' y='17' width='2.8' height='2.8' fill='%23f6e08e' transform='rotate(45 18.4 18.4)'/%3E%3Ccircle cx='12' cy='21.5' r='1.1' fill='%2364c4ae'/%3E%3Ccircle cx='21.5' cy='12' r='1.1' fill='%2364c4ae'/%3E%3C/svg%3E");
   --kz-rivet-bar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='4' viewBox='0 0 24 4'%3E%3Cline x1='0' y1='2' x2='24' y2='2' stroke='%235c4420' stroke-width='1'/%3E%3Ccircle cx='12' cy='2' r='1.2' fill='%23a67c2e'/%3E%3C/svg%3E");
   --kz-chamfer-lg: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
   --kz-chamfer-md: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
@@ -64,22 +67,23 @@
   letter-spacing: 0.06em;
 }
 
-/* Forged Obsidian Stone Tablet Surface with Engraved SVG Corner Brackets */
+/* Forged Obsidian Stone Tablet Surface with Verdigris-Gold Filigree & Five-Signs Stained-Glass Crest */
 .kz-tablet-frame {
   position: relative;
   background:
+    var(--kz-five-signs-bar) left top / 100% 2px no-repeat,
     var(--kz-corner-tl) left top no-repeat,
     var(--kz-corner-tr) right top no-repeat,
     var(--kz-corner-bl) left bottom no-repeat,
     var(--kz-corner-br) right bottom no-repeat,
     var(--kz-stone-grain),
-    linear-gradient(180deg, rgba(22, 23, 33, 0.98) 0%, rgba(12, 13, 19, 0.99) 55%, rgba(8, 9, 14, 0.99) 100%);
+    linear-gradient(180deg, rgba(25, 27, 40, 0.97) 0%, rgba(14, 16, 25, 0.98) 54%, rgba(9, 10, 16, 0.99) 100%);
   border: 1px solid var(--kz-border-bronze-hi);
   box-shadow:
-    inset 0 1px 0 rgba(246, 224, 142, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.72),
-    inset 0 0 0 3px rgba(10, 11, 16, 0.85),
-    inset 0 0 0 4px rgba(92, 68, 32, 0.42),
+    inset 0 2px 0 rgba(246, 224, 142, 0.14),
+    inset 0 -1px 0 rgba(61, 143, 125, 0.22),
+    inset 0 0 0 3px rgba(10, 11, 18, 0.86),
+    inset 0 0 0 4px rgba(138, 103, 48, 0.42),
     0 24px 68px rgba(0, 0, 0, 0.88);
   border-radius: 2px;
 }
@@ -119,24 +123,39 @@
   justify-content: flex-start;
   align-items: center;
   background: transparent;
-  padding: 20px 28px;
+  padding: 44px 14px 14px;
 }
 
 #screen-title.title-screen-monumental .title-modal {
-  width: min(362px, 90vw);
-  max-height: calc(100vh - 40px);
+  width: min(276px, 21.8vw, 90vw);
+  max-height: calc(100vh - 58px);
   overflow-y: auto;
   margin: 0;
-  padding: 20px 22px 16px;
+  padding: 14px 16px 12px;
   text-align: center;
   background:
+    var(--kz-five-signs-bar) left top / 100% 2px no-repeat,
     var(--kz-corner-tl) left top no-repeat,
     var(--kz-corner-tr) right top no-repeat,
     var(--kz-corner-bl) left bottom no-repeat,
     var(--kz-corner-br) right bottom no-repeat,
     var(--kz-stone-grain),
-    linear-gradient(180deg, rgba(17, 18, 27, 0.95) 0%, rgba(9, 10, 15, 0.96) 100%);
+    linear-gradient(180deg, rgba(22, 24, 37, 0.94) 0%, rgba(12, 14, 22, 0.96) 55%, rgba(9, 10, 16, 0.97) 100%);
   transition: opacity 180ms ease;
+}
+
+#screen-title.title-screen-monumental .title-modal h1.logo {
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: 0.20em;
+  padding-left: 0.20em;
+}
+
+#screen-title.title-screen-monumental .title-modal .btn-primary,
+#screen-title.title-screen-monumental .title-modal .btn-secondary,
+#screen-title.title-screen-monumental .title-modal .btn-gold {
+  padding: 8px 12px;
+  font-size: 12px;
+  min-height: 35px;
 }
 
 #screen-title.title-ui-hidden .title-modal,
@@ -147,7 +166,7 @@
 
 .title-view-toggle {
   position: fixed;
-  top: 16px;
+  top: 54px;
   right: 18px;
   z-index: 36;
   padding: 7px 12px;
@@ -224,17 +243,25 @@ body.dev-tools-available #screen-title .title-view-toggle {
   padding: 8px 13px;
   border-radius: 2px;
   border: 1px solid var(--kz-border-bronze);
-  background: linear-gradient(180deg, #1d1f2b 0%, #12131b 100%);
+  border-top-color: var(--kz-border-bronze-hi);
+  background: linear-gradient(180deg, #232636 0%, #161824 55%, #11121b 100%);
   color: var(--kz-text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 224, 142, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 90ms ease;
 }
 
 .kz-btn:hover:not(:disabled) {
   border-color: var(--kz-border-gold);
-  background: linear-gradient(180deg, #272936 0%, #191a24 100%);
+  background: linear-gradient(180deg, #2e3247 0%, #1d202f 100%);
   color: var(--kz-gold-hi);
+}
+
+.kz-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .kz-btn:focus-visible {
@@ -249,20 +276,25 @@ body.dev-tools-available #screen-title .title-view-toggle {
 
 .kz-btn-gold {
   border-color: var(--kz-border-gold);
-  background: linear-gradient(180deg, rgba(96, 70, 28, 0.96), rgba(44, 31, 14, 0.98));
+  border-top-color: var(--kz-gold-hi);
+  background: linear-gradient(180deg, rgba(114, 82, 32, 0.96) 0%, rgba(68, 48, 20, 0.98) 58%, rgba(44, 30, 13, 0.99) 100%);
   color: var(--kz-gold-hi);
-  box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 185, 0.30),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.70),
+    0 3px 10px rgba(0, 0, 0, 0.48);
 }
 
 .kz-btn-gold:hover:not(:disabled) {
   border-color: var(--kz-gold-hi);
-  background: linear-gradient(180deg, rgba(122, 90, 36, 0.98), rgba(58, 42, 18, 0.99));
+  background: linear-gradient(180deg, rgba(138, 100, 38, 0.98) 0%, rgba(78, 56, 23, 0.99) 100%);
   color: #ffffff;
 }
 
 .kz-btn-cyan {
-  border-color: rgba(56, 189, 248, 0.48);
-  background: linear-gradient(180deg, rgba(16, 48, 76, 0.85), rgba(10, 28, 46, 0.92));
+  border-color: rgba(56, 189, 248, 0.52);
+  border-top-color: rgba(100, 196, 174, 0.65);
+  background: linear-gradient(180deg, rgba(18, 56, 84, 0.90), rgba(10, 30, 48, 0.94));
   color: #bae6fd;
 }
 
@@ -586,17 +618,19 @@ body.dev-tools-available #screen-title .title-view-toggle {
 /* One-Lens Unified Forged Citadel Frame Utilities */
 .kz-panel-bevel {
   background:
+    var(--kz-five-signs-bar) left top / 100% 2px no-repeat,
     var(--kz-corner-tl) left top no-repeat,
     var(--kz-corner-tr) right top no-repeat,
     var(--kz-corner-bl) left bottom no-repeat,
     var(--kz-corner-br) right bottom no-repeat,
     var(--kz-stone-grain),
-    linear-gradient(180deg, rgba(21, 22, 32, 0.98), rgba(10, 11, 16, 0.99));
+    linear-gradient(180deg, rgba(24, 26, 38, 0.98), rgba(11, 13, 20, 0.99));
   border: 1px solid var(--kz-border-bronze-hi);
   box-shadow:
-    inset 0 1px 0 rgba(246, 224, 142, 0.14),
-    inset 0 0 0 3px rgba(8, 9, 13, 0.78),
-    0 12px 34px rgba(0, 0, 0, 0.76);
+    inset 0 2px 0 rgba(246, 224, 142, 0.14),
+    inset 0 -1px 0 rgba(61, 143, 125, 0.20),
+    inset 0 0 0 3px rgba(8, 9, 14, 0.80),
+    0 12px 34px rgba(0, 0, 0, 0.78);
   border-radius: 2px;
 }
 
