@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "ANVIL2D_VISUAL_COLD_GATES_V1",
+  "generatedAt": "2026-12-27T16:55:44.620Z",
+  "surface": "all",
+  "baseUrl": "http://127.0.0.1:3000",
+  "thresholds": {
+    "V1_MIN_ROI_CHANGE_PCT": 0.03,
+    "V2_MAX_EDGE_PIXEL_SHARE": 0.15,
+    "V2_MAX_MASONRY_SALT_PEPPER_PCT": 0.08,
+    "V2_SALT_PEPPER_HIGH_LUMA": 0.85,
+    "V2_SALT_PEPPER_LOW_LUMA": 0.15,
+    "V2_STATIC_WIRE_HIGH_LUMA": 0.68,
+    "V2_STATIC_WIRE_LOW_LUMA": 0.4,
+    "V2_CONTOUR_GRAD_THRESHOLD": 0.35,
+    "V2_MAX_CONTOUR_MEAN_LUMA": 0.25,
+    "V3_MAX_ACTOR_BLEED_PCT": 0.05,
+    "V3_ERODE_RADIUS_PX": 2,
+    "V3_CLOSE_RADIUS_PX": 1,
+    "V3_FLOOR_CHANGE_DELTA": 24,
+    "V4_MAX_ARCHWAY_MEAN_LUMA": 0.22,
+    "V4_MAX_ARCHWAY_EDGE_DENSITY": 0.1,
+    "V4_ARCHWAY_GRAD_THRESHOLD": 0.16,
+    "V4_MIN_HAPPI_CONTRAST_DELTA": 0.25,
+    "V4_MAX_CORE_VFX_BURIAL_PCT": 0.1,
+    "V4_BURIAL_RGB_DELTA": 28,
+    "V5_TAB_OVERFLOW_TOL_PX": 1
+  },
+  "overallStatus": "PASS",
+  "gates": {
+    "V2": {
+      "gate": "V2_START_CIRCUIT_STATIC_AND_OUTLINE_POLARITY",
+      "status": "PASS",
+      "failures": [],
+      "metrics": {
+        "edgePixelShare": 0.0438,
+        "edgeShareSource": "glyphUsageHistogram(cols>=12)",
+        "distinctGlyphsRendered": 89,
+        "microAsciiCellCount": 1296000,
+        "masonrySaltPepperMax": 0,
+        "masonryBroadStaticMax": 0,
+        "contourMeanLumaMax": 0.2356,
+        "rois": {
+          "masonryLeft": {
+            "roi": {
+              "x": 490,
+              "y": 324,
+              "w": 115,
+              "h": 216
+            },
+            "pixelCount": 24840,
+            "meanLuma": 0.2467,
+            "saltPepperRatio": 0,
+            "highContrastPairRatioBroad": 0,
+            "edgeDensity": 0.156,
+            "contourPixelCount": 1487,
+            "contourMeanLuma": 0.1805,
+            "brightContourShare": 0,
+            "darkContourShare": 0.4694
+          },
+          "masonryRight": {
+            "roi": {
+              "x": 835,
+              "y": 324,
+              "w": 115,
+              "h": 216
+            },
+            "pixelCount": 24840,
+            "meanLuma": 0.2695,
+            "saltPepperRatio": 0,
+            "highContrastPairRatioBroad": 0,
+            "edgeDensity": 0.166,
+            "contourPixelCount": 1265,
+            "contourMeanLuma": 0.1977,
+            "brightContourShare": 0,
+            "darkContourShare": 0.4292
+          },
+          "roof": {
+            "roi": {
+              "x": 533,
+              "y": 126,
+              "w": 374,
+              "h": 144
+            },
+            "pixelCount": 53856,
+            "meanLuma": 0.199,
+            "saltPepperRatio": 0,
+            "highContrastPairRatioBroad": 0,
+            "edgeDensity": 0.092,
+            "contourPixelCount": 1487,
+            "contourMeanLuma": 0.2033,
+            "brightContourShare": 0,
+            "darkContourShare": 0.4876
+          },
+          "stairs": {
+            "roi": {
+              "x": 576,
+              "y": 612,
+              "w": 288,
+              "h": 162
+            },
+            "pixelCount": 46656,
+            "meanLuma": 0.3088,
+            "saltPepperRatio": 0,
+            "highContrastPairRatioBroad": 0,
+            "edgeDensity": 0.1957,
+            "contourPixelCount": 1601,
+            "contourMeanLuma": 0.2691,
+            "brightContourShare": 0.0012,
+            "darkContourShare": 0.3841
+          },
+          "silhouetteBand": {
+            "roi": {
+              "x": 374,
+              "y": 108,
+              "w": 691,
+              "h": 648
+            },
+            "pixelCount": 447768,
+            "meanLuma": 0.2411,
+            "saltPepperRatio": 0,
+            "highContrastPairRatioBroad": 0.0022,
+            "edgeDensity": 0.1755,
+            "contourPixelCount": 25773,
+            "contourMeanLuma": 0.2356,
+            "brightContourShare": 0.0544,
+            "darkContourShare": 0.3992
+          }
+        }
+      }
+    },
+    "V1": {
+      "gate": "V1_NOOP_DIFF",
+      "status": "SKIPPED",
+      "failures": [],
+      "reason": "no --baseline supplied"
+    },
+    "V3": {
+      "gate": "V3_DIFFERENTIAL_ACTOR_OPACITY",
+      "status": "PASS",
+      "failures": [],
+      "actors": {
+        "frost": {
+          "actorId": "frost_a01_f05",
+          "status": "PASS",
+          "failure": null,
+          "bbox": {
+            "x": 144,
+            "y": 250,
+            "w": 128,
+            "h": 153
+          },
+          "metrics": {
+            "fgPixels": 11634,
+            "interiorPixels": 9831,
+            "changedInteriorPixels": 5,
+            "rawHolePixels": 5,
+            "translucentInkPixels": 0,
+            "bleedPct": 0.0005
+          }
+        },
+        "sev_happi": {
+          "actorId": "sev_happi_sandbox",
+          "status": "PASS",
+          "failure": null,
+          "bbox": {
+            "x": 567,
+            "y": 207,
+            "w": 49,
+            "h": 103
+          },
+          "metrics": {
+            "fgPixels": 2304,
+            "interiorPixels": 1630,
+            "changedInteriorPixels": 39,
+            "rawHolePixels": 39,
+            "translucentInkPixels": 0,
+            "bleedPct": 0.0239
+          }
+        },
+        "ronin": {
+          "actorId": "ronin_a01_f05_benchmark",
+          "status": "PASS",
+          "failure": null,
+          "bbox": {
+            "x": 179,
+            "y": 191,
+            "w": 125,
+            "h": 128
+          },
+          "metrics": {
+            "fgPixels": 7364,
+            "interiorPixels": 5680,
+            "changedInteriorPixels": 235,
+            "rawHolePixels": 235,
+            "translucentInkPixels": 0,
+            "bleedPct": 0.0414
+          }
+        }
+      }
+    },
+    "V4": {
+      "gate": "V4_FIGURE_GROUND_AND_VFX_BURIAL",
+      "status": "PASS",
+      "failures": [],
+      "subchecks": {
+        "start_archway": {
+          "subcheck": "start_archway",
+          "status": "PASS",
+          "failures": [],
+          "metrics": {
+            "happiRoi": {
+              "x": 696,
+              "y": 464,
+              "w": 49,
+              "h": 117
+            },
+            "happiExcludeRoi": {
+              "x": 668,
+              "y": 446,
+              "w": 104,
+              "h": 140
+            },
+            "archRoi": {
+              "x": 641,
+              "y": 423,
+              "w": 158,
+              "h": 162
+            },
+            "archwayMeanLuma": 0.059,
+            "archwayEdgeDensity": 0.0164,
+            "happiMeanLuma": 0.3762,
+            "contrastDelta": 0.3172
+          }
+        },
+        "combat_vfx_burial": {
+          "subcheck": "combat_vfx_burial",
+          "status": "PASS",
+          "failures": [],
+          "actors": {
+            "frost": {
+              "label": "frost_a01_f05",
+              "status": "PASS",
+              "failure": null,
+              "coreRoi": {
+                "x": 180,
+                "y": 258,
+                "w": 56,
+                "h": 57
+              },
+              "metrics": {
+                "corePixels": 3112,
+                "obscuredPixels": 113,
+                "burialPct": 0.0363
+              }
+            },
+            "sev_happi": {
+              "label": "sev_happi_sandbox",
+              "status": "PASS",
+              "failure": null,
+              "coreRoi": {
+                "x": 581,
+                "y": 212,
+                "w": 22,
+                "h": 38
+              },
+              "metrics": {
+                "corePixels": 752,
+                "obscuredPixels": 7,
+                "burialPct": 0.0093
+              }
+            }
+          }
+        }
+      }
+    },
+    "V5": {
+      "gate": "V5_LAYOUT_CLIPPING_DUPLICATES_AND_FRAMING",
+      "status": "PASS",
+      "failures": [],
+      "subchecks": {
+        "studio_ui": {
+          "status": "PASS",
+          "failures": [],
+          "viewports": [
+            {
+              "viewport": {
+                "w": 1440,
+                "h": 900
+              },
+              "docOverflowX": 0,
+              "clippedCount": 0,
+              "clipped": [],
+              "tabOverflows": [],
+              "saveNoteCount": 1,
+              "keepCandCount": 1
+            },
+            {
+              "viewport": {
+                "w": 1280,
+                "h": 720
+              },
+              "docOverflowX": 0,
+              "clippedCount": 0,
+              "clipped": [],
+              "tabOverflows": [],
+              "saveNoteCount": 1,
+              "keepCandCount": 1
+            }
+          ]
+        },
+        "start_menu_framing": {
+          "status": "PASS",
+          "failures": [],
+          "checks": [
+            {
+              "viewport": "1440x900",
+              "status": "PASS",
+              "failures": [],
+              "menuRect": {
+                "left": 14,
+                "top": 151,
+                "right": 290,
+                "bottom": 779,
+                "w": 276,
+                "h": 628
+              },
+              "topBarRect": {
+                "left": 0,
+                "top": 0,
+                "right": 1440,
+                "bottom": 34,
+                "w": 1440,
+                "h": 34
+              },
+              "citadelFocal": {
+                "left": 345.59999999999997,
+                "right": 1094.4,
+                "top": 108,
+                "bottom": 792
+              }
+            },
+            {
+              "viewport": "1280x720",
+              "status": "PASS",
+              "failures": [],
+              "menuRect": {
+                "left": 14,
+                "top": 63,
+                "right": 290,
+                "bottom": 687,
+                "w": 276,
+                "h": 624
+              },
+              "topBarRect": {
+                "left": 0,
+                "top": 0,
+                "right": 1280,
+                "bottom": 34,
+                "w": 1280,
+                "h": 34
+              },
+              "citadelFocal": {
+                "left": 307.2,
+                "right": 972.8,
+                "top": 86.39999999999999,
+                "bottom": 633.6
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "crops": {
+    "happi_archway_2x": {
+      "outPath": "pipeline/visual_qa/crops/happi_archway_2x.png",
+      "srcRoi": {
+        "x": 605,
+        "y": 396,
+        "w": 230,
+        "h": 225
+      },
+      "size": "460x450"
+    },
+    "citadel_masonry_2x": {
+      "outPath": "pipeline/visual_qa/crops/citadel_masonry_2x.png",
+      "srcRoi": {
+        "x": 446,
+        "y": 288,
+        "w": 202,
+        "h": 234
+      },
+      "size": "404x468"
+    },
+    "citadel_stairs_2x": {
+      "outPath": "pipeline/visual_qa/crops/citadel_stairs_2x.png",
+      "srcRoi": {
+        "x": 547,
+        "y": 585,
+        "w": 346,
+        "h": 198
+      },
+      "size": "692x396"
+    },
+    "frost_sev_combat_2x": {
+      "outPath": "pipeline/visual_qa/crops/frost_sev_combat_2x.png",
+      "srcRoi": {
+        "x": 108,
+        "y": 171,
+        "w": 544,
+        "h": 268
+      },
+      "size": "1088x536"
+    }
+  },
+  "screenshots": {
+    "startArt": ".playwright-cli/visual_gates/start_art_1440.png",
+    "startMenu1440": ".playwright-cli/visual_gates/start_menu_1440.png",
+    "startMenu1280": ".playwright-cli/visual_gates/start_menu_1280.png",
+    "frostVfxOn": ".playwright-cli/visual_gates/v4_frost_vfx_on.png",
+    "frostVfxOff": ".playwright-cli/visual_gates/v4_frost_vfx_off.png"
+  }
+}
