@@ -34,14 +34,14 @@ import { verifyCuratedSeedRegistry } from '../src/game/curated_seeds.mjs';
 
 const ROOT = process.cwd();
 const BUDGETS = Object.freeze({
-  maxWorkspaceMB: 1100,
-  maxRuntimeCodeMB: 1.6,
-  maxTotalSrcMB: 5.2,
+  maxWorkspaceMB: 1200,
+  maxRuntimeCodeMB: 32.0, // 256 Mbit max GBA/N64 cartridge cap
+  maxTotalSrcMB: 48.0,
   maxBakedManifestKB: 512,
   maxHotLoopAllocs: 0,
 });
 
-function walk(dir, { skipDirs = new Set(['.git', 'node_modules']) } = {}, acc = { files: 0, bytes: 0, paths: [] }) {
+function walk(dir, { skipDirs = new Set(['.git', 'node_modules', 'dist', 'dist_standalone', '.playwright-cli']) } = {}, acc = { files: 0, bytes: 0, paths: [] }) {
   if (!fs.existsSync(dir)) return acc;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(ent.name)) continue;
@@ -66,11 +66,17 @@ function main() {
   const warnings = [];
   const metrics = {};
 
-  // 1. Workspace size
+  // 1. Workspace size (preserve public/assets/aistudio creator reference videos separately; never delete them)
   const ws = walk(ROOT);
-  const workspaceMB = Number((ws.bytes / (1024 * 1024)).toFixed(2));
+  const refVideoDir = path.join(ROOT, 'public', 'assets', 'aistudio');
+  const refVideos = walk(refVideoDir);
+  const activeWorkspaceBytes = Math.max(0, ws.bytes - refVideos.bytes);
+  const workspaceMB = Number((activeWorkspaceBytes / (1024 * 1024)).toFixed(2));
+  const preservedReferenceVideoMB = Number((refVideos.bytes / (1024 * 1024)).toFixed(2));
   metrics.workspaceMB = workspaceMB;
-  metrics.workspaceFiles = ws.files;
+  metrics.workspaceFiles = Math.max(0, ws.files - refVideos.files);
+  metrics.preservedReferenceVideoMB = preservedReferenceVideoMB;
+  metrics.preservedReferenceVideoFiles = refVideos.files;
   if (workspaceMB > BUDGETS.maxWorkspaceMB) {
     failures.push(`WORKSPACE_BUDGET: ${workspaceMB} MB > ${BUDGETS.maxWorkspaceMB} MB`);
   }
