@@ -5,8 +5,8 @@
   "sourcePath": "models/pack/boss_bananqueen.kpack.json",
   "bytes": 13631004,
   "fileSha256": "f867e9868cf1a518edae8d5731ead768d942cef5544dc3b649ccbfe3e218a41f",
-  "neutralSha256": "7af1f1dea3d54ae89be9ecadd639e7bba6d18aa8d9ccfdfc5f6a64a502547f5e",
-  "projectilesSha256": "c17404b4a874f27dc5f0895e5222eb0b3b394e49de1932284cdd9d9d2d66d711",
+  "neutralSha256": "7b7dd72e8f75c20aea087a2ef33e004da6c12b8065cb6218df237025d5969bc5",
+  "projectilesSha256": "330a96f8e1f1126e1cf82cecdf545b89943e5bac1c61f967a34a5aed56547475",
   "beforeCommitMetrics": {
     "A01": {
       "E": {
@@ -265,96 +265,96 @@
     "backupPath": "pipeline/fidelity/backups/boss_sora.kpack.json.bak",
     "sourcePath": "models/pack/boss_sora.kpack.json",
     "fileSha256": "83fd01b66288209835b960e30d7938ce74740070b8afc49d72c2a1f5130f73cf",
-    "neutralSha256": "6e3ec88bb7e1bf0a545937afffea6ac4ce01779da1c8188eac5b7b9d485c8437",
-    "projectilesSha256": "516356438c18380ebdb1e99dc5298fe316b76bfd81adf3a009421a7171b6d174",
+    "neutralSha256": "7af3e1274c5f352d52b67b38358d63b953c5a87096cea0f4b44abbbb6113b536",
+    "projectilesSha256": "a5e0b338fa88ba5dee8548263eea1e290c3bf4d4fb35b9b7f6bdccceed138d4a",
     "bytes": 10201791
   },
   "boss_leviathan": {
     "backupPath": "pipeline/fidelity/backups/boss_leviathan.kpack.json.bak",
     "sourcePath": "models/pack/boss_leviathan.kpack.json",
     "fileSha256": "d2a99980b4282ba2dddef91868fb961e8084b4e410c3c2b0476385d5eae4a10d",
-    "neutralSha256": "3fc1175ba356412d5fc7f88cc53e2ecab8fb2e86f50c749e87e46b0eb7bf884b",
-    "projectilesSha256": "295da0fa2c6c540e76bd2cdd7eb83b2263a57269e267f11bf85d3b8008d2b0c8",
+    "neutralSha256": "05fcb9c1b2c09ead8d8f0bd8ceab1f25406b23db1cc775b44fdd0c438d34db69",
+    "projectilesSha256": "2ef0675f641c3bf6a10de9c2419f88d3914e5df1c3d7d71ee310e8118b74fcb1",
     "bytes": 13697982
   },
   "boss_wobble": {
     "backupPath": "pipeline/fidelity/backups/boss_wobble.kpack.json.bak",
     "sourcePath": "models/pack/boss_wobble.kpack.json",
     "fileSha256": "974760bd271edbe35dffe7e9b9c81bb7ab7779ec90ef721cb40dda33707862f6",
-    "neutralSha256": "7eb92cb5efc27b104d00bc61b5248e4b5c879713446d06d8d9bbf86635a49874",
-    "projectilesSha256": "38060afa513454b964d147527bf041ce3cb9d4b3df9863030947c9ef2190b8e7",
+    "neutralSha256": "7d89c0d8a9ff144632e5d55c1efde103b5b34e8f66d8b0912591c200df7a6bde",
+    "projectilesSha256": "fa16010411744691ab2935c00ff9f0dc35f529635664353b13495bab57f890e7",
     "bytes": 14452765
   },
   "boss_honeybear": {
     "backupPath": "pipeline/fidelity/backups/boss_honeybear.kpack.json.bak",
     "sourcePath": "models/pack/boss_honeybear.kpack.json",
     "fileSha256": "b54dde2246adfc29ee1db72e36fb65716516ef6e48eeb3d7d6c972628099a66e",
-    "neutralSha256": "188f11b04002480c5cfaa682c476d867e4a3ba40856a3f06d96c68d5e5d1643d",
-    "projectilesSha256": "2aea94256f48453abc04ef08471197b1e19bcfd239fdc3b75739c069f3b202fe",
+    "neutralSha256": "5e840ecfd7530d2131d8565cd095e34326e8dec43bb29ed6b762f4c4aca8e986",
+    "projectilesSha256": "404fb8177174baf494dd79de61e5c3fe232b647ee3e5249b66e49f73bd226cad",
     "bytes": 16837397
   },
   "boss_porkking": {
     "backupPath": "pipeline/fidelity/backups/boss_porkking.kpack.json.bak",
     "sourcePath": "models/pack/boss_porkking.kpack.json",
     "fileSha256": "055d37f26dc9c98382b13f42a0d72a495cf54b4ebb2432335e0f190ca22e395c",
-    "neutralSha256": "82978edf26652dcea1dfdb926d653cd0bdce12207ad3d59b7df4406c9150c4e8",
-    "projectilesSha256": "50df7a4c837cdc2497ba63d973c3f86aae33f1c50b4736e78fb987d9a9ddff61",
+    "neutralSha256": "33e7f0d102099abf765a8aa1ab69648b5026d6ea8e068c73f1836f7dac46ec4c",
+    "projectilesSha256": "26c2a370c2138d245e86016b0f9a2b0217f03437660eeab3b9fdacb2215525a7",
     "bytes": 12588378
   },
   "boss_librarian": {
     "backupPath": "pipeline/fidelity/backups/boss_librarian.kpack.json.bak",
     "sourcePath": "models/pack/boss_librarian.kpack.json",
     "fileSha256": "aa9dee907789bc0ba8e48f1e429b2efa30870518ed8abd0c164416cf71f8a714",
-    "neutralSha256": "4adb7bee51a87d9692547bd587f9e2f1c59e900c5e085ebc1397fadbdbdb89df",
-    "projectilesSha256": "8bb9f8a3e26917a25347b94dd5eab7e5d9d5c513b3a701935e7df4b6d3515cc0",
+    "neutralSha256": "91e17b63de56d69dcab0deb99d41f0d76595e6327264f9c5069ea32c79f1ab25",
+    "projectilesSha256": "543d1270701fcf8baff9279a779e7b51aa83c637e930df9aacdbe5b1d4f6a4a9",
     "bytes": 12428012
   },
   "boss_hollowwarden": {
     "backupPath": "pipeline/fidelity/backups/boss_hollowwarden.kpack.json.bak",
     "sourcePath": "models/pack/boss_hollowwarden.kpack.json",
     "fileSha256": "a8980f46bc9c5dcc08bce838f76dbf0725c77a4aa6b038f57e808387c882ab4c",
-    "neutralSha256": "9e17baa92fc908d2955f858425c75b792c2f4d66b2e5fd238992c7f979f92089",
-    "projectilesSha256": "6095188245511b1a5ae760a3acbdea21552c117dab7f18067848f4ada3039ede",
+    "neutralSha256": "7625ccf10a8538c848f6b196cd9451419622af5ce652c25e9b1c40d2ff5cfa03",
+    "projectilesSha256": "1405d7576ef5961afcd7ab4019feeae7958edc7cc3afbcb2f9849c033c9506c5",
     "bytes": 10838591
   },
   "boss_gargantua": {
     "backupPath": "pipeline/fidelity/backups/boss_gargantua.kpack.json.bak",
     "sourcePath": "models/pack/boss_gargantua.kpack.json",
     "fileSha256": "de2a887d70ebe81876bc15c057ea8d90dbfeed56ff78b23ee2c7957dfff2449a",
-    "neutralSha256": "bea9c9c56a1cd14c81ebdcdb0c944fe3bf3771ba7395f97abb438126de89041c",
-    "projectilesSha256": "05e7a18205e746c90b8e01bdaa9e91472451a60443fa52f81c1d2ae6f860f1f9",
+    "neutralSha256": "2c1990662be89b06478fb3a53ce5a3d00438b370fa804b0f8f0d825db99d4821",
+    "projectilesSha256": "3a5b247618d3cffa3fbaef644e47b3de56c4a2fabf72e7468790bd3160e2e6a6",
     "bytes": 15870493
   },
   "boss_indie": {
     "backupPath": "pipeline/fidelity/backups/boss_indie.kpack.json.bak",
     "sourcePath": "models/pack/boss_indie.kpack.json",
     "fileSha256": "beb045aacbff16530dc8c816d462a956bda7f21da6348b5b40626057e7a2dba0",
-    "neutralSha256": "efb40540917c15e6decca18f8f9d4d885cef3420d0615ca07d9390948c26f58a",
-    "projectilesSha256": "5d7ea08a19bdf675f9dd382fe2da685d50cba2927dcf708a5b9ce7d9c7a004cd",
+    "neutralSha256": "812d274e3aa2d2d0fa1a184f48125750eb1a87459dd4a89ee912257023a4aa3e",
+    "projectilesSha256": "3f2950fab65de60d0f6e960d107cc07318b3687f7bfdcec5532036726009898a",
     "bytes": 10426582
   },
   "boss_thorndjinn": {
     "backupPath": "pipeline/fidelity/backups/boss_thorndjinn.kpack.json.bak",
     "sourcePath": "models/pack/boss_thorndjinn.kpack.json",
     "fileSha256": "7f89e7db38c5eaabe91e6c3f1fdfa7e0d2be3e42950c8aa85cd187e7bbd11166",
-    "neutralSha256": "e8dc4e5b0270dba35d22680b350f0670b165e37873ab85dc05080d8077391596",
-    "projectilesSha256": "92ca53b89278bc9904b03fb7a9edd1f87f411d4c20f88d29b0a067a54486ce30",
+    "neutralSha256": "0b48ebab914a75816e837771531b10ce2846b0e8bac78d71b90db960dc4bc388",
+    "projectilesSha256": "879054f803830f6deb27fbfc6d0ba3657b1a4a06e7e27808fddd64e764ddb6a3",
     "bytes": 15609559
   },
   "boss_timeoracle": {
     "backupPath": "pipeline/fidelity/backups/boss_timeoracle.kpack.json.bak",
     "sourcePath": "models/pack/boss_timeoracle.kpack.json",
     "fileSha256": "749f9a753953e0c20fd3dd59977a19ed89e3d2824701cac96c232d0a52588918",
-    "neutralSha256": "c79c4e94e30def9a40cbfd613b2e50a8fdcd96dc9f4506d3310f691396f56f9c",
-    "projectilesSha256": "8b1c54110d92b673abdecfc4c51ab1403769874580fed2f062d07f4ed8eaf0a6",
+    "neutralSha256": "e4311d9b46c7fda1ad52b122ce23ece2378bb9be3258ec0ca295e04d6a06f16a",
+    "projectilesSha256": "be4729b03f34c2eb3ea7021b33b011ebb9691b25e4c9c67bc3ccb6fb012aba28",
     "bytes": 20507589
   },
   "boss_dreadnot": {
     "backupPath": "pipeline/fidelity/backups/boss_dreadnot.kpack.json.bak",
     "sourcePath": "models/pack/boss_dreadnot.kpack.json",
     "fileSha256": "a4fe093fb46f35c18e0768b14668199ba27799e81cee9994ad36cd46ace97725",
-    "neutralSha256": "a7da24a6dc8f2873ae0253cc5e247589e9be0077ba2cf20b94f70da0722d4d84",
-    "projectilesSha256": "6987babb024de7f1af26ead2372160d6a63774a98e53977020ad9f0f575502c4",
+    "neutralSha256": "c11cf9c62c2b866ff60f707cf8fe835f75aad1b297f0c443c979cce5e5d4de3e",
+    "projectilesSha256": "217778a6a07e3c2db80b970e09e659dad441ac6c12e134f5053d505717c2635c",
     "bytes": 14477723
   }
 }
