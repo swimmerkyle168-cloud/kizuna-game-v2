@@ -269,8 +269,8 @@ export function applyAsciiStyleToPacked(packed, styleSpec) {
     r = (r - 110) * contrast + 110;
     g = (g - 110) * contrast + 110;
     b = (b - 110) * contrast + 110;
-    // Saturation
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    // Saturation (Rec.709 luminance)
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
     r = lum + (r - lum) * saturation;
     g = lum + (g - lum) * saturation;
     b = lum + (b - lum) * saturation;
@@ -288,7 +288,7 @@ export function applyAsciiStyleToPacked(packed, styleSpec) {
     const text = run[2];
     const color = run[3];
     const [ar, ag, ab] = adjustColor(color);
-    const lumNorm = (0.299 * ar + 0.587 * ag + 0.114 * ab) / 255;
+    const lumNorm = (0.2126 * ar + 0.7152 * ag + 0.0722 * ab) / 255;
 
     let newText = text;
     if (remapGlyph) {
