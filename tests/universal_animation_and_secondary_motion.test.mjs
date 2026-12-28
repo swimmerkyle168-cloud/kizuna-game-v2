@@ -15,8 +15,8 @@ import {
   BOSS_SECONDARY_MOTION_BINDINGS,
 } from '../src/game/universal_animation_controller.mjs';
 
-test('Universal 15-state FSM enforces legal transitions and DEFEAT interrupt', () => {
-  assert.equal(Object.keys(UNIVERSAL_ANIM_STATES).length, 16);
+test('Universal 22-state FSM (16 combat + 6 acting) enforces legal transitions and DEFEAT interrupt', () => {
+  assert.equal(Object.keys(UNIVERSAL_ANIM_STATES).length, 22);
   assert.equal(canTransitionAnimState('IDLE', 'WINDUP'), true);
   assert.equal(canTransitionAnimState('WINDUP', 'ATTACK'), true);
   assert.equal(canTransitionAnimState('ATTACK', 'CONTACT'), true);
@@ -137,4 +137,31 @@ test('CMP-10 Wave 2 hero forms (swarm, tempest, void) have full 8 directions and
       }
     }
   }
+});
+
+test('FL-08: Zero-alloc 3-beat anticipation coil, peak glint, active stretch, and recovery settle cues', async () => {
+  const { resolveActingPose, evaluateThreeBeatPose } = await import('../src/game/universal_animation_controller.mjs');
+  const out = {};
+  const wind = evaluateThreeBeatPose('WINDUP', 0.9, 0, out);
+  assert.equal(wind, out, 'must reuse caller-provided out object');
+  assert.equal(wind.beatPhase, 'ANTICIPATION');
+  assert.ok(wind.coilOffsetX < -5, 'windup must coil backward along aim axis');
+  assert.ok(wind.scaleX > 1 && wind.scaleY < 1, 'windup must squash horizontally');
+  assert.ok(wind.glintAlpha > 0.5, 'late windup must raise warning glint');
+
+  const act = evaluateThreeBeatPose('ACTIVE', 0.1, 0, out);
+  assert.equal(act.beatPhase, 'ACTIVE');
+  assert.ok(act.coilOffsetX > 5, 'active beat must snap forward');
+  assert.ok(act.scaleY > 1, 'active beat must stretch along impact');
+
+  const rec = evaluateThreeBeatPose('RECOVERY', 0.2, 0, out);
+  assert.equal(rec.beatPhase, 'RECOVERY');
+  assert.ok(rec.recoveryCueAlpha > 0.4, 'recovery beat must expose punish-window cue');
+  assert.equal(rec.glintAlpha, 0);
+
+  const poseOut = {};
+  resolveActingPose('IDLE', 'hero', 0.5, 10, poseOut);
+  assert.equal(typeof poseOut.coilOffsetX, 'number');
+  assert.equal(typeof poseOut.glintAlpha, 'number');
+  assert.equal(typeof poseOut.recoveryCueAlpha, 'number');
 });
