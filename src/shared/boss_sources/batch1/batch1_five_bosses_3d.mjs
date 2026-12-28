@@ -255,8 +255,10 @@ export function createIsoka3DRig() {
 
   // Sockets matching KIZUNA_CREATOR_SANDBOX.html & test suite
   addSocket('CARD_HAND_R', bones.weapon_R, 0, 0.18, 0.06);
+  addSocket('WEAPON_TIP_R', bones.weapon_R, 0, 0.18, 0.06);
   addSocket('CARD_FAN_L', bones.weapon_L, 0, 0.14, 0.06);
   addSocket('EYES_BROW', bones.head, 0, 0.13, 0.14);
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
 
   // Poised mature athletic fencing stance (clean capeless silhouette, tailored legs clearly separated!)
   bones.pelvis.rotation.y = 0.24;
@@ -556,11 +558,13 @@ export function createRonin3DRig() {
   }
 
   addSocket('KATANA_TIP', bones.weapon_R, 0.11, 1.66, 0);
+  addSocket('WEAPON_TIP_R', bones.weapon_R, 0.11, 1.66, 0);
   addSocket('KATANA_HILT', bones.weapon_R, 0.0, 0.12, 0);
   addSocket('THROW_HAND', bones.hand_L, 0, -0.04, 0.11);
   addSocket('BOW_GRIP', bones.hand_L, 0, -0.04, 0.09);
   addSocket('BOW_NOCK', bones.hand_R, 0, -0.04, 0.09);
   addSocket('SCABBARD_MOUTH', bones.pelvis, 0.19, 0.14, 0.16);
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
 
   // Grounded Wide Masculine Samurai Kendo / Iaijutsu Ready Stance (clear gap between legs!)
   bones.pelvis.rotation.y = 0.24;
@@ -1115,9 +1119,12 @@ export function createBrinebeard3DRig() {
   }
 
   addSocket('ANCHOR_HEAD', bones.weapon_L, 0, -0.17, 0.04);
+  addSocket('WEAPON_TIP_L', bones.weapon_L, 0, -0.17, 0.04);
   addSocket('BRAWLER_FIST', bones.hand_R, 0, -0.06, 0.11);
+  addSocket('WEAPON_TIP_R', bones.hand_R, 0, -0.06, 0.11);
   addSocket('SPYGLASS_HAND', bones.hand_R, 0, 0.04, 0.13);
   addSocket('HARPOON_HAND', bones.hand_L, 0, -0.04, 0.11);
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
 
   // Towering Emperor Corsair Stance
   bones.pelvis.rotation.y = -0.14;
@@ -1701,12 +1708,14 @@ export function createConductor3DRig() {
 
   // Exact Emission Sockets (matches Baton, Flute, Guqin, Taiko Drums & Vocal Chant!)
   addSocket('BATON_TIP', bones.weapon_R, 0, 0.78, 0);
+  addSocket('WEAPON_TIP_R', bones.weapon_R, 0, 0.78, 0);
   addSocket('OPEN_PALM_L', bones.hand_L, 0, -0.04, 0.11);
   addSocket('MOUTH_CHANT', bones.head, 0, 0.075, 0.14);
   addSocket('INSTRUMENT_CORE', bones.spine, 0, 0.18, 0.44);
   addSocket('FLUTE_TIP', instFlute, -0.35, 0, 0);
   addSocket('DRUM_L', rig.taikoL, 0, 0.14, 0);
   addSocket('DRUM_R', rig.taikoR, 0, 0.14, 0);
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
 
   // Dramatic JoJo-Style Phantom Maestro Conducting Stance
   bones.pelvis.rotation.y = 0.22;
@@ -2358,11 +2367,13 @@ export function createVespa3DRig() {
   }
 
   addSocket('STINGER_TIP', stinger, 0, -0.22, 0.30);
+  addSocket('WEAPON_TIP_R', stinger, 0, -0.22, 0.30);
   addSocket('COMMAND_CLAW', bones.hand_R, 0, -0.10, 0.11);
   addSocket('CROWN_APEX', bones.head, 0, 0.48, 0.03);
   addSocket('ABDOMEN_SAC', abdomen, 0, -0.38, -0.24);
   addSocket('WING_TIP_L', wing_UL, 1.34, 0.54, 0.01);
   addSocket('WING_TIP_R', wing_UR, -1.34, 0.54, 0.01);
+  addSocket('GROUND_ANCHOR', rig.rootGroup, 0, 0, 0);
 
   // Regal Hovering Wasp Monarch Stance
   bones.pelvis.position.y = 1.12;
