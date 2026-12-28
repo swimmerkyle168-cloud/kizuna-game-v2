@@ -1,0 +1,4209 @@
+{
+  "generatedAt": "2026-12-21T08:36:55.587Z",
+  "authorityNote": "No historical .xlsx found; pre-upgrade KIZUNA_CREATOR_SANDBOX.html is the creative attack master, upgraded onto the unified 60Hz engine.",
+  "totalBossAttacks": 210,
+  "totalCanonicalItems": 233,
+  "totalEvolutionCandidates": 10,
+  "attacks": [
+    {
+      "key": "frost.A01",
+      "bossId": "frost",
+      "attackId": "A01",
+      "name": "Frost Bolt",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "ICE",
+      "rangePx": 560,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "frost.A02",
+      "bossId": "frost",
+      "attackId": "A02",
+      "name": "Frost Orb Shatter",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "ICE",
+      "rangePx": 420,
+      "timing": {
+        "dur": 74,
+        "lock": 24,
+        "fire": 38
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "frost.A03",
+      "bossId": "frost",
+      "attackId": "A03",
+      "name": "Solid Frost Ring",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "ICE",
+      "rangePx": 480,
+      "timing": {
+        "dur": 66,
+        "lock": 24,
+        "fire": 40
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_ice_cage",
+      "candidateSummary": "Rising physical faceted icicle pillars forming enclosing wall segments around crisp escape gaps (Bone Prison readability).",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "frost.A04",
+      "bossId": "frost",
+      "attackId": "A04",
+      "name": "3-Gap Ice Barrier",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "ICE",
+      "rangePx": 520,
+      "timing": {
+        "dur": 68,
+        "lock": 26,
+        "fire": 42
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "frost.A05",
+      "bossId": "frost",
+      "attackId": "A05",
+      "name": "Blizzard Hail (10s)",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "ICE",
+      "rangePx": 620,
+      "timing": {
+        "dur": 72,
+        "lock": 28,
+        "fire": 44
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "frost.A06",
+      "bossId": "frost",
+      "attackId": "A06",
+      "name": "5-Spike Ice Line (10s)",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "ICE",
+      "rangePx": 460,
+      "timing": {
+        "dur": 70,
+        "lock": 26,
+        "fire": 42
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_blizzard",
+      "candidateSummary": "Overhead storm cloud canopy dropping individual crystalline shards with ground micro-impact bursts.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "frost.A07",
+      "bossId": "frost",
+      "attackId": "A07",
+      "name": "Central Crystal Iceberg OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "ICE",
+      "rangePx": 360,
+      "timing": {
+        "dur": 112,
+        "lock": 42,
+        "fire": 74
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "ronin.A01",
+      "bossId": "ronin",
+      "attackId": "A01",
+      "name": "Iaijutsu Horizon Cut",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STEEL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 58,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_ronin_sword",
+      "candidateSummary": "Weighted katana steel glint arc, 2.5D swept blade capsules, ink-steel afterimage wake, and impact sparks.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "ronin.A02",
+      "bossId": "ronin",
+      "attackId": "A02",
+      "name": "Windslash Crescent",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STEEL",
+      "rangePx": 620,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "ronin.A03",
+      "bossId": "ronin",
+      "attackId": "A03",
+      "name": "3 Staggered Windslashes",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STEEL",
+      "rangePx": 620,
+      "timing": {
+        "dur": 82,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "ronin.A04",
+      "bossId": "ronin",
+      "attackId": "A04",
+      "name": "6-Chakram / Shuriken Cone",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STEEL",
+      "rangePx": 460,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "ronin.A05",
+      "bossId": "ronin",
+      "attackId": "A05",
+      "name": "Omnislash 3x Dash",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STEEL",
+      "rangePx": 380,
+      "timing": {
+        "dur": 88,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "ronin.A06",
+      "bossId": "ronin",
+      "attackId": "A06",
+      "name": "Caltrop Spike Traps (10s)",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STEEL",
+      "rangePx": 480,
+      "timing": {
+        "dur": 66,
+        "lock": 24,
+        "fire": 38
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "ronin.A07",
+      "bossId": "ronin",
+      "attackId": "A07",
+      "name": "Yumi Longbow OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STEEL",
+      "rangePx": 680,
+      "timing": {
+        "dur": 118,
+        "lock": 52,
+        "fire": 84
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_ronin_sword",
+      "candidateSummary": "Weighted katana steel glint arc, 2.5D swept blade capsules, ink-steel afterimage wake, and impact sparks.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "isoka.A01",
+      "bossId": "isoka",
+      "attackId": "A01",
+      "name": "Razor Card Throw & Recall",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "ELASTIC",
+      "rangePx": 460,
+      "timing": {
+        "dur": 52,
+        "lock": 16,
+        "fire": 26
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_isoka_bungee_gum",
+      "candidateSummary": "Quivering twin harmonic elastic pink strands, 5-leg/4-turn 90° Bungee card, 9-card orbit ring, 6th-card recall clears walls.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "isoka.A02",
+      "bossId": "isoka",
+      "attackId": "A02",
+      "name": "5-Card Fan Spread",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "ELASTIC",
+      "rangePx": 640,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "isoka.A03",
+      "bossId": "isoka",
+      "attackId": "A03",
+      "name": "Blessed Hammer 9-Card Orbit",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "ELASTIC",
+      "rangePx": 440,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_isoka_bungee_gum",
+      "candidateSummary": "Quivering twin harmonic elastic pink strands, 5-leg/4-turn 90° Bungee card, 9-card orbit ring, 6th-card recall clears walls.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "isoka.A04",
+      "bossId": "isoka",
+      "attackId": "A04",
+      "name": "Crimson Neck-Swipe Dash",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "ELASTIC",
+      "rangePx": 320,
+      "timing": {
+        "dur": 58,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "isoka.A05",
+      "bossId": "isoka",
+      "attackId": "A05",
+      "name": "Bungee 4-Turn Card",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "ELASTIC",
+      "rangePx": 420,
+      "timing": {
+        "dur": 62,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_isoka_bungee_gum",
+      "candidateSummary": "Quivering twin harmonic elastic pink strands, 5-leg/4-turn 90° Bungee card, 9-card orbit ring, 6th-card recall clears walls.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "isoka.A06",
+      "bossId": "isoka",
+      "attackId": "A06",
+      "name": "Bungee Gum Snare Wall (15s)",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "ELASTIC",
+      "rangePx": 480,
+      "timing": {
+        "dur": 64,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_isoka_bungee_gum",
+      "candidateSummary": "Quivering twin harmonic elastic pink strands, 5-leg/4-turn 90° Bungee card, 9-card orbit ring, 6th-card recall clears walls.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "isoka.A07",
+      "bossId": "isoka",
+      "attackId": "A07",
+      "name": "Black-Flame Red Ace OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "ELASTIC",
+      "rangePx": 640,
+      "timing": {
+        "dur": 118,
+        "lock": 52,
+        "fire": 84
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "moonhowl.A01",
+      "bossId": "moonhowl",
+      "attackId": "A01",
+      "name": "Cyclone Wind Chakrams",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "VOID",
+      "rangePx": 560,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "moonhowl.A02",
+      "bossId": "moonhowl",
+      "attackId": "A02",
+      "name": "Sonic Howl Sound Beam",
+      "attackClass": "BEAM_CORRIDOR",
+      "materialTag": "VOID",
+      "rangePx": 584,
+      "timing": {
+        "dur": 62,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "moonhowl.A03",
+      "bossId": "moonhowl",
+      "attackId": "A03",
+      "name": "Savage Wolf Pounce",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "VOID",
+      "rangePx": 380,
+      "timing": {
+        "dur": 64,
+        "lock": 22,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "moonhowl.A04",
+      "bossId": "moonhowl",
+      "attackId": "A04",
+      "name": "Multi-Stage Double Claw",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "VOID",
+      "rangePx": 340,
+      "timing": {
+        "dur": 68,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "moonhowl.A05",
+      "bossId": "moonhowl",
+      "attackId": "A05",
+      "name": "Eclipse Haste Aura (10s)",
+      "attackClass": "SELF_BUFF",
+      "materialTag": "VOID",
+      "rangePx": 140,
+      "timing": {
+        "dur": 54,
+        "lock": 16,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "moonhowl.A06",
+      "bossId": "moonhowl",
+      "attackId": "A06",
+      "name": "Astral Starfall",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "VOID",
+      "rangePx": 560,
+      "timing": {
+        "dur": 70,
+        "lock": 26,
+        "fire": 42
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "moonhowl.A07",
+      "bossId": "moonhowl",
+      "attackId": "A07",
+      "name": "Blood-Moon OHK Pounce",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "VOID",
+      "rangePx": 500,
+      "timing": {
+        "dur": 112,
+        "lock": 48,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "lina_reverse.A01",
+      "bossId": "lina_reverse",
+      "attackId": "A01",
+      "name": "Solar Greatwave",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "FIRE",
+      "rangePx": 480,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_fireball",
+      "candidateSummary": "Incandescent 3D-lit magma core, turbulent dual flame plume, trailing embers, and floor scorch.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "lina_reverse.A02",
+      "bossId": "lina_reverse",
+      "attackId": "A02",
+      "name": "Sovereign Radial Sunburst",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "FIRE",
+      "rangePx": 500,
+      "timing": {
+        "dur": 64,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "lina_reverse.A03",
+      "bossId": "lina_reverse",
+      "attackId": "A03",
+      "name": "Magma Geyser Touching Line",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "FIRE",
+      "rangePx": 520,
+      "timing": {
+        "dur": 68,
+        "lock": 24,
+        "fire": 38
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "lina_reverse.A04",
+      "bossId": "lina_reverse",
+      "attackId": "A04",
+      "name": "Sovereign Magma Meteor Shower",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "FIRE",
+      "rangePx": 560,
+      "timing": {
+        "dur": 74,
+        "lock": 26,
+        "fire": 42
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "lina_reverse.A05",
+      "bossId": "lina_reverse",
+      "attackId": "A05",
+      "name": "Light Strike Array (火 Seal)",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "FIRE_STONE",
+      "rangePx": 520,
+      "timing": {
+        "dur": 74,
+        "lock": 28,
+        "fire": 46
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_meteor_storm",
+      "candidateSummary": "Diagonal sky-descending rocky boulders, converging ground shadow ellipses, staggered impacts, crater aftermath.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "lina_reverse.A06",
+      "bossId": "lina_reverse",
+      "attackId": "A06",
+      "name": "Twin Dragon-Breath 5-Way Sunlance",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "FIRE",
+      "rangePx": 880,
+      "timing": {
+        "dur": 66,
+        "lock": 24,
+        "fire": 38
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "lina_reverse.A07",
+      "bossId": "lina_reverse",
+      "attackId": "A07",
+      "name": "Supernova Phoenix Rebirth OHK",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "FIRE",
+      "rangePx": 440,
+      "timing": {
+        "dur": 114,
+        "lock": 46,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "wobble.A01",
+      "bossId": "wobble",
+      "attackId": "A01",
+      "name": "Royal Mallet Swipe",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 290,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 24
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "wobble.A02",
+      "bossId": "wobble",
+      "attackId": "A02",
+      "name": "Whirlwind Barrel Spin",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 146,
+      "timing": {
+        "dur": 72,
+        "lock": 16,
+        "fire": 26
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "wobble.A03",
+      "bossId": "wobble",
+      "attackId": "A03",
+      "name": "Mallet Throw & Retrieval",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 390,
+      "timing": {
+        "dur": 66,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "wobble.A04",
+      "bossId": "wobble",
+      "attackId": "A04",
+      "name": "Seismic Floor Smack",
+      "attackClass": "LEAP_SLAM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 195,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "wobble.A05",
+      "bossId": "wobble",
+      "attackId": "A05",
+      "name": "Cursed Purple Tomato Drop",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 280,
+      "timing": {
+        "dur": 62,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "wobble.A06",
+      "bossId": "wobble",
+      "attackId": "A06",
+      "name": "Triple Slam 6-Circle Slow",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 295,
+      "timing": {
+        "dur": 82,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "wobble.A07",
+      "bossId": "wobble",
+      "attackId": "A07",
+      "name": "Tomato Baseball Grand Slam OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 510,
+      "timing": {
+        "dur": 110,
+        "lock": 46,
+        "fire": 74
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "honeybear.A01",
+      "bossId": "honeybear",
+      "attackId": "A01",
+      "name": "Ursa Fury Swipes",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 350,
+      "timing": {
+        "dur": 64,
+        "lock": 12,
+        "fire": 16
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "honeybear.A02",
+      "bossId": "honeybear",
+      "attackId": "A02",
+      "name": "Rolling Honey Jar",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 460,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "honeybear.A03",
+      "bossId": "honeybear",
+      "attackId": "A03",
+      "name": "Honeypot Slowswipe",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 220,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "honeybear.A04",
+      "bossId": "honeybear",
+      "attackId": "A04",
+      "name": "Honey Nova + 3-Bee Swarm",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 145,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "honeybear.A05",
+      "bossId": "honeybear",
+      "attackId": "A05",
+      "name": "Overhead Honey Pot Swarm",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 270,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "honeybear.A06",
+      "bossId": "honeybear",
+      "attackId": "A06",
+      "name": "Tummy Drum Shockwave",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 70,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "honeybear.A07",
+      "bossId": "honeybear",
+      "attackId": "A07",
+      "name": "Christopher Robin Letter OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 520,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "vespa.A01",
+      "bossId": "vespa",
+      "attackId": "A01",
+      "name": "3-Bee Slinky Loop Formation",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 460,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "vespa.A02",
+      "bossId": "vespa",
+      "attackId": "A02",
+      "name": "Royal Stinger Straight Lunge",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 300,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "vespa.A03",
+      "bossId": "vespa",
+      "attackId": "A03",
+      "name": "Detached Barbed Stinger Shot",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 640,
+      "timing": {
+        "dur": 52,
+        "lock": 16,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "vespa.A04",
+      "bossId": "vespa",
+      "attackId": "A04",
+      "name": "3 Hovering Side-Turret Bees",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 620,
+      "timing": {
+        "dur": 64,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "vespa.A05",
+      "bossId": "vespa",
+      "attackId": "A05",
+      "name": "1-HP Killable Suicide Bee Swarm",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 460,
+      "timing": {
+        "dur": 62,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "vespa.A06",
+      "bossId": "vespa",
+      "attackId": "A06",
+      "name": "Triple Stinger Dash Lunge",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 270,
+      "timing": {
+        "dur": 82,
+        "lock": 16,
+        "fire": 26
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "vespa.A07",
+      "bossId": "vespa",
+      "attackId": "A07",
+      "name": "Red Royal Stinger Charge OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 520,
+      "timing": {
+        "dur": 116,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "brinebeard.A01",
+      "bossId": "brinebeard",
+      "attackId": "A01",
+      "name": "1.5x Iron-Fist Power Charge Rush",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "IRON_STONE",
+      "rangePx": 300,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "brinebeard.A02",
+      "bossId": "brinebeard",
+      "attackId": "A02",
+      "name": "Chained Anchor Hook & Reel",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "IRON_STONE",
+      "rangePx": 460,
+      "timing": {
+        "dur": 60,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": "vfx_brinebeard_hook",
+      "candidateSummary": "Articulated iron chain-link tether from socket to anchor head with Meat Hook pullback reel mechanic.",
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "brinebeard.A03",
+      "bossId": "brinebeard",
+      "attackId": "A03",
+      "name": "3 Arena Whirlpools",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "IRON_STONE",
+      "rangePx": 380,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "brinebeard.A04",
+      "bossId": "brinebeard",
+      "attackId": "A04",
+      "name": "3-Turn Whirlwind Anchor",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "IRON_STONE",
+      "rangePx": 220,
+      "timing": {
+        "dur": 72,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "brinebeard.A05",
+      "bossId": "brinebeard",
+      "attackId": "A05",
+      "name": "Pirate Ship Crosshair Barrage",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "IRON_STONE",
+      "rangePx": 460,
+      "timing": {
+        "dur": 70,
+        "lock": 24,
+        "fire": 40
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "brinebeard.A06",
+      "bossId": "brinebeard",
+      "attackId": "A06",
+      "name": "Crashing Tsunami Tidal Wave",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "IRON_STONE",
+      "rangePx": 540,
+      "timing": {
+        "dur": 68,
+        "lock": 24,
+        "fire": 38
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "brinebeard.A07",
+      "bossId": "brinebeard",
+      "attackId": "A07",
+      "name": "Abyssal Water Orb OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "IRON_STONE",
+      "rangePx": 560,
+      "timing": {
+        "dur": 114,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "conductor.A01",
+      "bossId": "conductor",
+      "attackId": "A01",
+      "name": "4/4 Chant Sine Score",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 660,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "conductor.A02",
+      "bossId": "conductor",
+      "attackId": "A02",
+      "name": "Half-Note Sine Score",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 840,
+      "timing": {
+        "dur": 60,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "conductor.A03",
+      "bossId": "conductor",
+      "attackId": "A03",
+      "name": "Concert Flute Echo Score",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 660,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "conductor.A04",
+      "bossId": "conductor",
+      "attackId": "A04",
+      "name": "Sonic Howl Blast",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 345,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "conductor.A05",
+      "bossId": "conductor",
+      "attackId": "A05",
+      "name": "Floating Guzheng 3-Way",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 900,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "conductor.A06",
+      "bossId": "conductor",
+      "attackId": "A06",
+      "name": "Whole-Map Taiko Drums",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 74,
+        "lock": 24,
+        "fire": 40
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "conductor.A07",
+      "bossId": "conductor",
+      "attackId": "A07",
+      "name": "Spinning Baton Chuck OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 720,
+      "timing": {
+        "dur": 114,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "porkking.A01",
+      "bossId": "porkking",
+      "attackId": "A01",
+      "name": "War-Haunch Double Cleave",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 210,
+      "timing": {
+        "dur": 54,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "porkking.A02",
+      "bossId": "porkking",
+      "attackId": "A02",
+      "name": "Rolling Boar Tusk Charge",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 360,
+      "timing": {
+        "dur": 62,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "porkking.A03",
+      "bossId": "porkking",
+      "attackId": "A03",
+      "name": "Scalding Broth Cauldron",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 280,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "porkking.A04",
+      "bossId": "porkking",
+      "attackId": "A04",
+      "name": "Butcher's Meat-Hook Pull",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "IRON_STONE",
+      "rangePx": 365,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "porkking.A05",
+      "bossId": "porkking",
+      "attackId": "A05",
+      "name": "Royal Hoglet Raiders (1-HP)",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 275,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "porkking.A06",
+      "bossId": "porkking",
+      "attackId": "A06",
+      "name": "Glutton's Belly-Quake Rings",
+      "attackClass": "LEAP_SLAM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 235,
+      "timing": {
+        "dur": 70,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "porkking.A07",
+      "bossId": "porkking",
+      "attackId": "A07",
+      "name": "Crimson Guillotine Feast OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 490,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gargantua.A01",
+      "bossId": "gargantua",
+      "attackId": "A01",
+      "name": "Bouncing Rolling Boulder",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 440,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gargantua.A02",
+      "bossId": "gargantua",
+      "attackId": "A02",
+      "name": "Shatter Boulder 4-Shard AoE",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 320,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gargantua.A03",
+      "bossId": "gargantua",
+      "attackId": "A03",
+      "name": "Falcon Punch Windup",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 225,
+      "timing": {
+        "dur": 62,
+        "lock": 22,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gargantua.A04",
+      "bossId": "gargantua",
+      "attackId": "A04",
+      "name": "Falcon Kick Strike",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 245,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gargantua.A05",
+      "bossId": "gargantua",
+      "attackId": "A05",
+      "name": "Diving 360 Grab & Throw",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 170,
+      "timing": {
+        "dur": 66,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gargantua.A06",
+      "bossId": "gargantua",
+      "attackId": "A06",
+      "name": "Colossal Titan Growth",
+      "attackClass": "SELF_BUFF",
+      "materialTag": "STONE_METAL",
+      "rangePx": 160,
+      "timing": {
+        "dur": 60,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gargantua.A07",
+      "bossId": "gargantua",
+      "attackId": "A07",
+      "name": "Skipping Stone Pitch OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 520,
+      "timing": {
+        "dur": 114,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "dreadnot.A01",
+      "bossId": "dreadnot",
+      "attackId": "A01",
+      "name": "Plasma Orb Volley",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 430,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "dreadnot.A02",
+      "bossId": "dreadnot",
+      "attackId": "A02",
+      "name": "4s Charged Giant Plasma",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 460,
+      "timing": {
+        "dur": 74,
+        "lock": 28,
+        "fire": 44
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "dreadnot.A03",
+      "bossId": "dreadnot",
+      "attackId": "A03",
+      "name": "Thin Red Laser Beam",
+      "attackClass": "BEAM_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 520,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "dreadnot.A04",
+      "bossId": "dreadnot",
+      "attackId": "A04",
+      "name": "5s Heavy Red Charge Beam",
+      "attackClass": "BEAM_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 520,
+      "timing": {
+        "dur": 78,
+        "lock": 30,
+        "fire": 48
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "dreadnot.A05",
+      "bossId": "dreadnot",
+      "attackId": "A05",
+      "name": "3-Zone Rocket Barrage",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 320,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "dreadnot.A06",
+      "bossId": "dreadnot",
+      "attackId": "A06",
+      "name": "Cluster Homing 4-Missiles",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 410,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "dreadnot.A07",
+      "bossId": "dreadnot",
+      "attackId": "A07",
+      "name": "Proximity Landmine Trap OHK",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 240,
+      "timing": {
+        "dur": 106,
+        "lock": 42,
+        "fire": 70
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "indie.A01",
+      "bossId": "indie",
+      "attackId": "A01",
+      "name": "Saturn-Ring Bullwhip Crack",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 215,
+      "timing": {
+        "dur": 54,
+        "lock": 16,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "indie.A02",
+      "bossId": "indie",
+      "attackId": "A02",
+      "name": "Red Grapple Pull Whip",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 370,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "indie.A03",
+      "bossId": "indie",
+      "attackId": "A03",
+      "name": "Purple Whip Flurry Zone",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 240,
+      "timing": {
+        "dur": 66,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "indie.A04",
+      "bossId": "indie",
+      "attackId": "A04",
+      "name": "Dug Pitfall Trap",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 255,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "indie.A05",
+      "bossId": "indie",
+      "attackId": "A05",
+      "name": "Shattering Snake Jar Swarm",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 285,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "indie.A06",
+      "bossId": "indie",
+      "attackId": "A06",
+      "name": "Rolling Temple Boulder Trap",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 480,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "indie.A07",
+      "bossId": "indie",
+      "attackId": "A07",
+      "name": "Frontier Revolver Snipe OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 540,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "librarian.A01",
+      "bossId": "librarian",
+      "attackId": "A01",
+      "name": "Open Grimoire Page Volley",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "librarian.A02",
+      "bossId": "librarian",
+      "attackId": "A02",
+      "name": "360 White Page Burst",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 255,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "librarian.A03",
+      "bossId": "librarian",
+      "attackId": "A03",
+      "name": "360 Blue Frost Spiral Pages",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "ICE",
+      "rangePx": 265,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "librarian.A04",
+      "bossId": "librarian",
+      "attackId": "A04",
+      "name": "6-Book AoE Barrage",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 300,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "librarian.A05",
+      "bossId": "librarian",
+      "attackId": "A05",
+      "name": "SHHH! Silence Zone",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 220,
+      "timing": {
+        "dur": 70,
+        "lock": 24,
+        "fire": 40
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "librarian.A06",
+      "bossId": "librarian",
+      "attackId": "A06",
+      "name": "Giant Tome Lunge Swipe",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 215,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "librarian.A07",
+      "bossId": "librarian",
+      "attackId": "A07",
+      "name": "Overdue Library Card OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "ELASTIC",
+      "rangePx": 500,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "leviathan.A01",
+      "bossId": "leviathan",
+      "attackId": "A01",
+      "name": "Hydro Orb Water Stream",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 450,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "leviathan.A02",
+      "bossId": "leviathan",
+      "attackId": "A02",
+      "name": "3-Pool Tentacle Whip Flail",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 295,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "leviathan.A03",
+      "bossId": "leviathan",
+      "attackId": "A03",
+      "name": "Abyssal Anchor Wave Ring",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "IRON_STONE",
+      "rangePx": 225,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "leviathan.A04",
+      "bossId": "leviathan",
+      "attackId": "A04",
+      "name": "Enraging Abyssal Growth",
+      "attackClass": "SELF_BUFF",
+      "materialTag": "STONE_METAL",
+      "rangePx": 168,
+      "timing": {
+        "dur": 60,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "leviathan.A05",
+      "bossId": "leviathan",
+      "attackId": "A05",
+      "name": "Shark Fin Dive Cruises",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 410,
+      "timing": {
+        "dur": 68,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "leviathan.A06",
+      "bossId": "leviathan",
+      "attackId": "A06",
+      "name": "Chasing Shark Bite Pool",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 280,
+      "timing": {
+        "dur": 70,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "leviathan.A07",
+      "bossId": "leviathan",
+      "attackId": "A07",
+      "name": "Jaws Breach Pool OHK",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "thorndjinn.A01",
+      "bossId": "thorndjinn",
+      "attackId": "A01",
+      "name": "Extending Oaken Arm Punch",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 320,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "thorndjinn.A02",
+      "bossId": "thorndjinn",
+      "attackId": "A02",
+      "name": "Vine Branch Grapple Pull",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 370,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "thorndjinn.A03",
+      "bossId": "thorndjinn",
+      "attackId": "A03",
+      "name": "6-Circle Ground Root Spikes",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 300,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "thorndjinn.A04",
+      "bossId": "thorndjinn",
+      "attackId": "A04",
+      "name": "Thorn Bramble Escape Maze",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 245,
+      "timing": {
+        "dur": 70,
+        "lock": 24,
+        "fire": 38
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "thorndjinn.A05",
+      "bossId": "thorndjinn",
+      "attackId": "A05",
+      "name": "360 Weed-Wacker Vine Spin",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 178,
+      "timing": {
+        "dur": 64,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "thorndjinn.A06",
+      "bossId": "thorndjinn",
+      "attackId": "A06",
+      "name": "4s Giant Seed Slow Roots",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 285,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "thorndjinn.A07",
+      "bossId": "thorndjinn",
+      "attackId": "A07",
+      "name": "Linear Thorn Spike OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 520,
+      "timing": {
+        "dur": 114,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "bananqueen.A01",
+      "bossId": "bananqueen",
+      "attackId": "A01",
+      "name": "Slippery Banana Peel (30s)",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "bananqueen.A02",
+      "bossId": "bananqueen",
+      "attackId": "A02",
+      "name": "Banana Bunch Cluster Grenade",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 330,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "bananqueen.A03",
+      "bossId": "bananqueen",
+      "attackId": "A03",
+      "name": "Banana Sceptre Lunge Swipe",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 205,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "bananqueen.A04",
+      "bossId": "bananqueen",
+      "attackId": "A04",
+      "name": "Banana Feast Haste & Trail",
+      "attackClass": "SELF_BUFF",
+      "materialTag": "STONE_METAL",
+      "rangePx": 210,
+      "timing": {
+        "dur": 58,
+        "lock": 16,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "bananqueen.A05",
+      "bossId": "bananqueen",
+      "attackId": "A05",
+      "name": "Banana Meteor Shower Jump",
+      "attackClass": "LEAP_SLAM",
+      "materialTag": "FIRE",
+      "rangePx": 310,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "bananqueen.A06",
+      "bossId": "bananqueen",
+      "attackId": "A06",
+      "name": "4-5 AoE Rapid Banana Toss",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 320,
+      "timing": {
+        "dur": 68,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "bananqueen.A07",
+      "bossId": "bananqueen",
+      "attackId": "A07",
+      "name": "Spinning Royal Crown OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 480,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sugarplum.A01",
+      "bossId": "sugarplum",
+      "attackId": "A01",
+      "name": "Nut Toss Projectile",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 54,
+        "lock": 16,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sugarplum.A02",
+      "bossId": "sugarplum",
+      "attackId": "A02",
+      "name": "Candy Bag 10-Sweet Spiral",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 280,
+      "timing": {
+        "dur": 66,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sugarplum.A03",
+      "bossId": "sugarplum",
+      "attackId": "A03",
+      "name": "Growing Giant Candy Cane",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 340,
+      "timing": {
+        "dur": 62,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sugarplum.A04",
+      "bossId": "sugarplum",
+      "attackId": "A04",
+      "name": "Magic Wand Lunge Swipe",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 195,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sugarplum.A05",
+      "bossId": "sugarplum",
+      "attackId": "A05",
+      "name": "3 Nutcracker Summon Volley",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 320,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sugarplum.A06",
+      "bossId": "sugarplum",
+      "attackId": "A06",
+      "name": "Sweet Sugar Dust Slow Ring",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 225,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sugarplum.A07",
+      "bossId": "sugarplum",
+      "attackId": "A07",
+      "name": "Growing Gobstopper OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 490,
+      "timing": {
+        "dur": 114,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "hollowwarden.A01",
+      "bossId": "hollowwarden",
+      "attackId": "A01",
+      "name": "Soul-Censer Cleave",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 205,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "hollowwarden.A02",
+      "bossId": "hollowwarden",
+      "attackId": "A02",
+      "name": "Will-o'-Wisp Tether Volley",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 60,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "hollowwarden.A03",
+      "bossId": "hollowwarden",
+      "attackId": "A03",
+      "name": "Grave-Shackle Double Sweep",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 195,
+      "timing": {
+        "dur": 64,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "hollowwarden.A04",
+      "bossId": "hollowwarden",
+      "attackId": "A04",
+      "name": "Mourning Mist Zone",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 250,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "hollowwarden.A05",
+      "bossId": "hollowwarden",
+      "attackId": "A05",
+      "name": "Lantern Wisp Swarm (1-HP)",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 270,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "hollowwarden.A06",
+      "bossId": "hollowwarden",
+      "attackId": "A06",
+      "name": "Spectral Phalanx Dash",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 340,
+      "timing": {
+        "dur": 62,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "hollowwarden.A07",
+      "bossId": "hollowwarden",
+      "attackId": "A07",
+      "name": "Toll of the Hollow Bell OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 500,
+      "timing": {
+        "dur": 114,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sora.A01",
+      "bossId": "sora",
+      "attackId": "A01",
+      "name": "Keyblade Slide Dash",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 280,
+      "timing": {
+        "dur": 54,
+        "lock": 16,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sora.A02",
+      "bossId": "sora",
+      "attackId": "A02",
+      "name": "Boomerang Keysword Throw",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "STEEL",
+      "rangePx": 410,
+      "timing": {
+        "dur": 62,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sora.A03",
+      "bossId": "sora",
+      "attackId": "A03",
+      "name": "Triple Energy Particle Shot",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sora.A04",
+      "bossId": "sora",
+      "attackId": "A04",
+      "name": "4-Chain Keyblade Flurry",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 195,
+      "timing": {
+        "dur": 68,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sora.A05",
+      "bossId": "sora",
+      "attackId": "A05",
+      "name": "Crimson Key Meteor Cast",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "FIRE",
+      "rangePx": 295,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sora.A06",
+      "bossId": "sora",
+      "attackId": "A06",
+      "name": "Lightning Spark Ground Circle",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "LIGHTNING",
+      "rangePx": 255,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "sora.A07",
+      "bossId": "sora",
+      "attackId": "A07",
+      "name": "Black Heart Chest Pulse OHK",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 114,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "starweaver.A01",
+      "bossId": "starweaver",
+      "attackId": "A01",
+      "name": "Shooting Star Trail",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 440,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "starweaver.A02",
+      "bossId": "starweaver",
+      "attackId": "A02",
+      "name": "5-Star Firework Split",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "FIRE",
+      "rangePx": 360,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "starweaver.A03",
+      "bossId": "starweaver",
+      "attackId": "A03",
+      "name": "Tracking Telegraph Sunbeam",
+      "attackClass": "BEAM_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 480,
+      "timing": {
+        "dur": 62,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "starweaver.A04",
+      "bossId": "starweaver",
+      "attackId": "A04",
+      "name": "Constellation Laser Web",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 340,
+      "timing": {
+        "dur": 68,
+        "lock": 24,
+        "fire": 38
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "starweaver.A05",
+      "bossId": "starweaver",
+      "attackId": "A05",
+      "name": "3-Star Rotating Sunbeams",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 320,
+      "timing": {
+        "dur": 74,
+        "lock": 24,
+        "fire": 40
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "starweaver.A06",
+      "bossId": "starweaver",
+      "attackId": "A06",
+      "name": "Gravity Pull Vortex",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 240,
+      "timing": {
+        "dur": 70,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "starweaver.A07",
+      "bossId": "starweaver",
+      "attackId": "A07",
+      "name": "Supernova Star Collapse OHK",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 265,
+      "timing": {
+        "dur": 116,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "timeoracle.A01",
+      "bossId": "timeoracle",
+      "attackId": "A01",
+      "name": "Pipe-Linked Gear Knockback",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "timeoracle.A02",
+      "bossId": "timeoracle",
+      "attackId": "A02",
+      "name": "Giant Barrier Blocking Gears",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 235,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "timeoracle.A03",
+      "bossId": "timeoracle",
+      "attackId": "A03",
+      "name": "Chrono Slow Field AoE",
+      "attackClass": "TARGETED_ZONE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 68,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "timeoracle.A04",
+      "bossId": "timeoracle",
+      "attackId": "A04",
+      "name": "15s Orbiting Gear Shield",
+      "attackClass": "SELF_BUFF",
+      "materialTag": "STONE_METAL",
+      "rangePx": 148,
+      "timing": {
+        "dur": 58,
+        "lock": 16,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "timeoracle.A05",
+      "bossId": "timeoracle",
+      "attackId": "A05",
+      "name": "Gear Rush Melee Smash",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 235,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "timeoracle.A06",
+      "bossId": "timeoracle",
+      "attackId": "A06",
+      "name": "Fire-Breath Mini-Dragon",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "FIRE",
+      "rangePx": 340,
+      "timing": {
+        "dur": 70,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "timeoracle.A07",
+      "bossId": "timeoracle",
+      "attackId": "A07",
+      "name": "Twin Clock Hands Sweep OHK",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 315,
+      "timing": {
+        "dur": 116,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pip.A01",
+      "bossId": "pip",
+      "attackId": "A01",
+      "name": "Orbiting Solar Spheres",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 225,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pip.A02",
+      "bossId": "pip",
+      "attackId": "A02",
+      "name": "Duo Charge / Chain Swing",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 330,
+      "timing": {
+        "dur": 62,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pip.A03",
+      "bossId": "pip",
+      "attackId": "A03",
+      "name": "Outer Prism Shatter",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 225,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pip.A04",
+      "bossId": "pip",
+      "attackId": "A04",
+      "name": "2 Static Mirror Decoys (1-HP)",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 250,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pip.A05",
+      "bossId": "pip",
+      "attackId": "A05",
+      "name": "Duo Chain Link w/ Pop",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 340,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pip.A06",
+      "bossId": "pip",
+      "attackId": "A06",
+      "name": "Mirrored Echo Summon",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 280,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pip.A07",
+      "bossId": "pip",
+      "attackId": "A07",
+      "name": "Bright Solar Pulse Nova OHK",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 265,
+      "timing": {
+        "dur": 116,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pop.A01",
+      "bossId": "pop",
+      "attackId": "A01",
+      "name": "Orbiting Eclipse Shards",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 235,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pop.A02",
+      "bossId": "pop",
+      "attackId": "A02",
+      "name": "Chain-Swing Pip Flail",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 285,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pop.A03",
+      "bossId": "pop",
+      "attackId": "A03",
+      "name": "Outer Shard Orbit Burst",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 215,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pop.A04",
+      "bossId": "pop",
+      "attackId": "A04",
+      "name": "2 Static Eclipse Decoys (1-HP)",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 250,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pop.A05",
+      "bossId": "pop",
+      "attackId": "A05",
+      "name": "Duo Chain Link w/ Pip",
+      "attackClass": "THROW_RETRIEVE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 340,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pop.A06",
+      "bossId": "pop",
+      "attackId": "A06",
+      "name": "Mirrored Shadow Summon",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "VOID",
+      "rangePx": 280,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "pop.A07",
+      "bossId": "pop",
+      "attackId": "A07",
+      "name": "Dark Eclipse Pulse Nova OHK",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 265,
+      "timing": {
+        "dur": 116,
+        "lock": 48,
+        "fire": 78
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_crimson_hornet.A01",
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A01",
+      "name": "Crimson Needle Fan",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 420,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_crimson_hornet.A02",
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A02",
+      "name": "Piercing Hornet Dart",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 480,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_crimson_hornet.A03",
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A03",
+      "name": "Wing-Blade Cleave",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 215,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_crimson_hornet.A04",
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A04",
+      "name": "Skewer Dive Lunge",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 290,
+      "timing": {
+        "dur": 60,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_crimson_hornet.A05",
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A05",
+      "name": "Venom Stinger Nova",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 225,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_crimson_hornet.A06",
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A06",
+      "name": "Drone Brood Call",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_crimson_hornet.A07",
+      "bossId": "forge_crimson_hornet",
+      "attackId": "A07",
+      "name": "Crimson Lance Beam OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 540,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_broodmother_widow.A01",
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A01",
+      "name": "Venom Fang Spray",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 410,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_broodmother_widow.A02",
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A02",
+      "name": "Silk Snare Bolt",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 470,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_broodmother_widow.A03",
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A03",
+      "name": "Fang Scythe Rend",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 210,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_broodmother_widow.A04",
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A04",
+      "name": "Arachnid Pounce Rush",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 280,
+      "timing": {
+        "dur": 60,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_broodmother_widow.A05",
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A05",
+      "name": "Acid Silk Ring",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 230,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_broodmother_widow.A06",
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A06",
+      "name": "Spiderling Hatch",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_broodmother_widow.A07",
+      "bossId": "forge_broodmother_widow",
+      "attackId": "A07",
+      "name": "Widow-Bite Beam OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 540,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_scarab_juggernaut.A01",
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A01",
+      "name": "Carapace Shard Fan",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 400,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_scarab_juggernaut.A02",
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A02",
+      "name": "Rolling Obsidian Shell",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 460,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_scarab_juggernaut.A03",
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A03",
+      "name": "Horn Gore Cleave",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 220,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_scarab_juggernaut.A04",
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A04",
+      "name": "Juggernaut Ram Charge",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 300,
+      "timing": {
+        "dur": 62,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_scarab_juggernaut.A05",
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A05",
+      "name": "Tectonic Shell Quake",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 230,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_scarab_juggernaut.A06",
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A06",
+      "name": "Scarab Swarmling Summon",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "forge_scarab_juggernaut.A07",
+      "bossId": "forge_scarab_juggernaut",
+      "attackId": "A07",
+      "name": "Solar Scarab Beam OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 540,
+      "timing": {
+        "dur": 112,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gatekeeper.A01",
+      "bossId": "gatekeeper",
+      "attackId": "A01",
+      "name": "Astral Gate Spread",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "STONE_METAL",
+      "rangePx": 440,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gatekeeper.A02",
+      "bossId": "gatekeeper",
+      "attackId": "A02",
+      "name": "Sanctum Lance Bolt",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 500,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gatekeeper.A03",
+      "bossId": "gatekeeper",
+      "attackId": "A03",
+      "name": "Threshold Halberd Sweep",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "STONE_METAL",
+      "rangePx": 225,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gatekeeper.A04",
+      "bossId": "gatekeeper",
+      "attackId": "A04",
+      "name": "Portal Step Lunge",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 300,
+      "timing": {
+        "dur": 60,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gatekeeper.A05",
+      "bossId": "gatekeeper",
+      "attackId": "A05",
+      "name": "Sanctum Seal Ring",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "STONE_METAL",
+      "rangePx": 235,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gatekeeper.A06",
+      "bossId": "gatekeeper",
+      "attackId": "A06",
+      "name": "Sentinel Rift Call",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "STONE_METAL",
+      "rangePx": 260,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "gatekeeper.A07",
+      "bossId": "gatekeeper",
+      "attackId": "A07",
+      "name": "Astral Judgement Beam OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "STONE_METAL",
+      "rangePx": 560,
+      "timing": {
+        "dur": 114,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "storm.A01",
+      "bossId": "storm",
+      "attackId": "A01",
+      "name": "Tempest Arc Volley",
+      "attackClass": "SPREAD_FAN",
+      "materialTag": "LIGHTNING",
+      "rangePx": 450,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "storm.A02",
+      "bossId": "storm",
+      "attackId": "A02",
+      "name": "Thunderbolt Spear",
+      "attackClass": "LINEAR_PROJECTILE",
+      "materialTag": "LIGHTNING",
+      "rangePx": 520,
+      "timing": {
+        "dur": 58,
+        "lock": 18,
+        "fire": 30
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "storm.A03",
+      "bossId": "storm",
+      "attackId": "A03",
+      "name": "Cyclone Blade Cleave",
+      "attackClass": "MELEE_SWEEP",
+      "materialTag": "LIGHTNING",
+      "rangePx": 225,
+      "timing": {
+        "dur": 56,
+        "lock": 18,
+        "fire": 28
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "storm.A04",
+      "bossId": "storm",
+      "attackId": "A04",
+      "name": "Lightning Flash Dash",
+      "attackClass": "MELEE_LUNGE",
+      "materialTag": "LIGHTNING",
+      "rangePx": 310,
+      "timing": {
+        "dur": 60,
+        "lock": 20,
+        "fire": 32
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "storm.A05",
+      "bossId": "storm",
+      "attackId": "A05",
+      "name": "Eye of the Storm Nova",
+      "attackClass": "RADIAL_AOE",
+      "materialTag": "LIGHTNING",
+      "rangePx": 240,
+      "timing": {
+        "dur": 66,
+        "lock": 22,
+        "fire": 36
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "storm.A06",
+      "bossId": "storm",
+      "attackId": "A06",
+      "name": "Storm Wisp Squall",
+      "attackClass": "ORBIT_SWARM",
+      "materialTag": "LIGHTNING",
+      "rangePx": 260,
+      "timing": {
+        "dur": 64,
+        "lock": 20,
+        "fire": 34
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    },
+    {
+      "key": "storm.A07",
+      "bossId": "storm",
+      "attackId": "A07",
+      "name": "Sovereign Skyfall Beam OHK",
+      "attackClass": "OHK_CORRIDOR",
+      "materialTag": "LIGHTNING",
+      "rangePx": 560,
+      "timing": {
+        "dur": 114,
+        "lock": 46,
+        "fire": 76
+      },
+      "oldSource": "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html",
+      "recoveredMasterSource": "KIZUNA_CREATOR_SANDBOX.html + src/game/boss_attack_catalog.mjs",
+      "candidateId": null,
+      "candidateSummary": null,
+      "verdict": "UNREVIEWED",
+      "notes": ""
+    }
+  ]
+}
