@@ -23,10 +23,10 @@ test('1. 4-Beat Citadel Opening advances deterministically, skips safely & suppo
   assert.equal(OPENING_3_BEATS.length, 4);
   const pres = createPresentationState({ skipOpening: false, skipTutorial: false, reducedMotion: false });
   assert.equal(pres.opening.active, true);
-  assert.equal(getActiveOpeningBeat(pres).id, 'beat_1_sahra_missing');
+  assert.equal(getActiveOpeningBeat(pres).id, 'shot_1_sahra_missing');
 
-  for (let i = 0; i < 200; i++) stepOpeningBeat(pres, 1);
-  assert.equal(getActiveOpeningBeat(pres).id, 'beat_2_happi_searches');
+  for (let i = 0; i < 240; i++) stepOpeningBeat(pres, 1);
+  assert.equal(getActiveOpeningBeat(pres).id, 'shot_2_happi_searches');
 
   // Immediate skip preserves state cleanly
   const didSkip = skipCitadelOpening(pres);
