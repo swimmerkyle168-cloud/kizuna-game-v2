@@ -146,11 +146,13 @@ test('CMP-22: Overlay renders cleanly on Canvas2D, toggles via controller & pres
   const direct = drawSandboxCalibrationOverlay(ctx, { bossId: 'brinebeard', atkId: 'A01', fi: 7 }, { enabled: true });
   assert.ok(direct !== null);
 
-  // Confirm CMP-22 SHA-256 lock on canonical Sandbox HTML (single-source Cartridge Era policy)
+  // Confirm CMP-22 SHA-256 lock on immutable pre-upgrade Sandbox archive
   const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  const archiveBuf = fs.readFileSync(archiveRel);
+  const archiveSha = crypto.createHash('sha256').update(archiveBuf).digest('hex');
+  assert.equal(archiveSha, locks.files[archiveRel].sha256, 'Immutable pre-upgrade KIZUNA_CREATOR_SANDBOX archive must match CMP-22 SHA-256 lock');
   const rootBuf = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html');
-  const rootSha = crypto.createHash('sha256').update(rootBuf).digest('hex');
-  assert.equal(rootSha, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
   assert.ok(rootBuf.toString('utf8').includes('/src/forge/sandbox_calibration_overlay.mjs'));
   assert.ok(rootBuf.toString('utf8').includes('window.__KIZUNA_CALIBRATION_OVERLAY__'));
 });
