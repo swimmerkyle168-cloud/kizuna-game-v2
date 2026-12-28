@@ -14,12 +14,16 @@ export const ENGINE_CONSTANTS = Object.freeze({
   HITSTOP_CRIT_FRAMES: 2,
   HITSTOP_KILL_FRAMES: 4,
   POOL_PROJECTILES_MAX: 512,
+  POOL_PROJECTILES_PLAYER_MAX: 256,
+  POOL_PROJECTILES_ENEMY_RESERVE: 256,
   POOL_PARTICLES_MAX: 400,
   POOL_FLOAT_TEXT_MAX: 64,
   POOL_HITBOXES_MAX: 128,
-  ARENA_W: 1280,
-  ARENA_H: 760,
-  ARENA_MARGIN_X: 64,
+  VIEWPORT_W: 1280,
+  VIEWPORT_H: 760,
+  ARENA_W: 2880,
+  ARENA_H: 1920,
+  ARENA_MARGIN_X: 72,
   ARENA_MARGIN_Y: 84,
   CELL_W: 2.6,
   CELL_H: 4.05,
@@ -56,6 +60,19 @@ export function angleToDir8(dx, dy) {
   const ang = Math.atan2(dy, dx);
   const idx = Math.round(((Math.PI / 2 - ang) / (Math.PI / 4) + 8) % 8);
   return DIR8_ORDER[idx] || 'S';
+}
+
+const BOSS_PACK_FACING_DIR_OFFSET = Object.freeze({
+  // Moonhowl's SHA-locked 38deg kpack rig faces +X instead of canonical +Z (-90deg / -2 octant steps).
+  moonhowl: -2,
+});
+
+export function resolveBossPackFacingDir(bossId, facingDir = 'S') {
+  const dir = DIR8_ORDER.includes(facingDir) ? facingDir : 'S';
+  const stepOffset = BOSS_PACK_FACING_DIR_OFFSET[bossId] || 0;
+  if (!stepOffset) return dir;
+  const idx = DIR8_ORDER.indexOf(dir);
+  return DIR8_ORDER[(idx + stepOffset + 8) % 8] || dir;
 }
 
 export function createSeededRng(seed = 0x4b495a55) {
@@ -304,9 +321,15 @@ export const DROP_SKILL_RADIUS_RULES = Object.freeze({
 });
 
 export const D2_IAS_BREAKPOINTS_PCT = Object.freeze([0, 15, 30, 45, 60]);
+export const D2_IAS_NEGATIVE_BREAKPOINTS_PCT = Object.freeze([-50, -35, -20, -10]);
+export const D2_IAS_FULL_LADDER_PCT = Object.freeze([-50, -35, -20, -10, 0, 15, 30, 45, 60]);
 
 export function calcD2BreakpointTierPct(fireRatePct = 0) {
-  const pct = Math.max(0, Number(fireRatePct) || 0);
+  const pct = Number(fireRatePct) || 0;
+  // Fair negative slows: chill/slow debuffs actually slow attack cadence down to -50% floor
+  if (pct < 0) {
+    return Math.max(-50, pct);
+  }
   let tier = 0;
   for (let i = 0; i < D2_IAS_BREAKPOINTS_PCT.length; i++) {
     if (pct >= D2_IAS_BREAKPOINTS_PCT[i]) tier = D2_IAS_BREAKPOINTS_PCT[i];
@@ -323,7 +346,16 @@ export function calcStarMultiplier(stars = 0) {
 
 export function calcSignatureStarMultiplier(stars = 0) {
   const clamped = Math.max(0, Math.min(ITEM_STAR_MAX, Math.floor(Number(stars) || 0)));
-  return Math.min(0.6, 0.5 * (1 + 0.25 * clamped));
+  // Strictly monotonic star bonus: 0★ = 0.00 (+0%), 1★ = 0.30 (+30%), 2★ = 0.60 (+60% hard cap).
+  return Number(Math.min(0.6, 0.3 * clamped).toFixed(2));
+}
+
+export const SIGNATURE_BONUS_TIER_MAX = 3;
+export const SIGNATURE_BONUS_TIER_TABLE = Object.freeze([0, 0.20, 0.35, 0.45]);
+
+export function calcSignatureBonusTierMult(tier = 0) {
+  const clamped = Math.max(0, Math.min(SIGNATURE_BONUS_TIER_MAX, Math.floor(Number(tier) || 0)));
+  return SIGNATURE_BONUS_TIER_TABLE[clamped] || 0;
 }
 
 export const BANNED_EQUIPMENT_AFFIX_KEYS = Object.freeze(['homing', 'multishot', 'splitshot', 'split']);
