@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { rasterizeSkinnedRigToAscii128 } from '../forge/rigging_skinning.mjs';
+import { rasterizeSkinnedRigToAscii128 } from '../shared/ascii_rasterizer_128.mjs';
 import { BASE_DROP_SKILLS_8, resolveFullDropSkillSpec } from './player_projectiles_and_skills.mjs';
 
 export const RELIC_LIFECYCLE_STATES = Object.freeze({
