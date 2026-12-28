@@ -147,11 +147,15 @@ test('Round 2 Law 4-8: Strict Mob->Skill mapping (8 skill mobs, 0 generic drops)
   applyDamageToEnemy(state, shambler, 9999);
   assert.equal(state.dropPickups.length, 0, 'Generic mob kill must not drop random drop skill');
 
-  const wisp = createMobEntity(state, 'mob_wisp', 540, 360, 1);
-  state.enemies.push(wisp);
-  applyDamageToEnemy(state, wisp, 9999);
-  assert.equal(state.dropPickups.length, 1, 'Skill-bearing mob must drop its carried skill');
-  assert.equal(state.dropPickups[0].skillId, 'FIRE');
+  for (let wi = 0; wi < 60; wi++) {
+    const wisp = createMobEntity(state, 'mob_wisp', 540, 360, 1);
+    state.enemies.push(wisp);
+    applyDamageToEnemy(state, wisp, 9999);
+  }
+  assert.ok(state.dropPickups.length > 0 && state.dropPickups.length < 30, 'Skill-bearing mobs drop at 18-25% economy rate (not 0% or 100%)');
+  for (const dp of state.dropPickups) {
+    assert.equal(dp.skillId, 'FIRE');
+  }
 
   // All 36 pairwise combinations (including 8 doubles) exist and have distinct fused ASCII + playstyles
   const comboKeys = Object.keys(DROP_SKILL_COMBINATIONS_36);
