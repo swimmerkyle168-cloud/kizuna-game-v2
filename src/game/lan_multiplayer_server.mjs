@@ -31,6 +31,10 @@ import {
   resolveAttackContractDescriptor,
 } from './attack_spatial_contract.mjs';
 import {
+  sweptProjectileHitsCircle,
+  pushProjectileTrailSample,
+} from './attack_trajectory_contract.mjs';
+import {
   UNIVERSAL_ANIM_STATES,
   validateFiniteProjectile,
   stepEntityAnimController,
@@ -915,8 +919,16 @@ export class LanMultiplayerHub {
           continue;
         }
         pr.lifeFrames = (pr.lifeFrames || 0) + 1;
+        pr.prevX = pr.x;
+        pr.prevY = pr.y;
         pr.x += pr.vx * dtSec;
         pr.y += pr.vy * dtSec;
+        const stepDx = pr.x - pr.prevX;
+        const stepDy = pr.y - pr.prevY;
+        if (stepDx * stepDx + stepDy * stepDy > 1e-6) {
+          pr.travelAngle = Math.atan2(stepDy, stepDx);
+        }
+        pushProjectileTrailSample(pr, pr.x, pr.y);
         if (pr.lifeFrames > (pr.maxLifeFrames || 240) || pr.x < 0 || pr.x > room.arenaW || pr.y < 0 || pr.y > room.arenaH) {
           room.projectiles.splice(pi, 1);
           continue;
@@ -924,15 +936,16 @@ export class LanMultiplayerHub {
         let consumed = false;
         for (const p of room.players.values()) {
           if (!p.connected || p.downed || p.dashActiveFrames > 0 || p.invulnFrames > 0) continue;
+          const sweptHitXY = sweptProjectileHitsCircle(pr, p.x, p.y, 15);
           const contact = evaluateUniversal25DContact({
             resolution: ATTACK_RESOLUTION.PROJECTILE,
             activePhase: true,
-            shape: { kind: 'circle', x: pr.x, y: pr.y, radius: pr.radius || 14 },
+            shape: { kind: 'capsule', x: pr.prevX, y: pr.prevY, x2: pr.x, y2: pr.y, radius: pr.radius || 14 },
             target: { kind: p.heroBase || 'sev', x: p.x, y: p.y, baseZ: 0, hurtboxRadius: 15 },
             weaponElevationZ: pr.elevationZ ?? 42,
             weaponStrikeThicknessZ: pr.strikeThicknessZ ?? 34,
           });
-          if (contact.hit) {
+          if (sweptHitXY && contact.hit) {
             const dmg = pr.damage || 28;
             p.hp = Math.max(0, p.hp - dmg);
             p.invulnFrames = 24;
