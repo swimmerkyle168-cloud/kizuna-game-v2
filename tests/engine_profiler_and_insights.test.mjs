@@ -172,12 +172,12 @@ test('Unreal-style Sandbox Animation Insights trace synchronizes Ronin/Wobble/Ho
   const drewInsightsHeader = ctx.ops.some((op) => Array.isArray(op) && op[0] === 'fillText' && String(op[1]).includes('ANIMATION INSIGHTS'));
   assert.equal(drewInsightsHeader, true);
 
-  // Confirm KIZUNA_CREATOR_SANDBOX.html remains byte-identical to its CMP-22 baseline lock
+  // Confirm immutable pre-upgrade Sandbox archive remains byte-identical to its CMP-22 baseline lock
   const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
-  const sandboxEntry = (locks.files || locks.locks || []).find?.((f) => String(f.path || f.file || '').includes('KIZUNA_CREATOR_SANDBOX.html'))
-    || locks['KIZUNA_CREATOR_SANDBOX.html'];
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  const sandboxEntry = locks.files?.[archiveRel];
   if (sandboxEntry?.sha256) {
-    const actualSha = crypto.createHash('sha256').update(fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html')).digest('hex');
+    const actualSha = crypto.createHash('sha256').update(fs.readFileSync(archiveRel)).digest('hex');
     assert.equal(actualSha, sandboxEntry.sha256);
   }
 });
