@@ -31,6 +31,29 @@
  *       rotation.y < 0 drives LEFT shoulder (+X) FORWARD (+Z) and RIGHT shoulder (-X) BACK (-Z)
  */
 import * as THREE from 'three';
+import { BAKE_PITCH_DEG, FLOOR_SQUASH, HEIGHT_SCALE } from './projection_38deg.mjs';
+import {
+  PART_ROLES,
+  DEFAULT_PROCEDURAL_GAIT_CONFIG,
+  normalizeProceduralGaitConfig,
+  solveTwoBoneIK,
+  createProceduralRigState,
+  stepProceduralCreatureGait,
+  applyProceduralGaitToThreeRig,
+} from './procedural_locomotion.mjs';
+
+export {
+  BAKE_PITCH_DEG,
+  FLOOR_SQUASH,
+  HEIGHT_SCALE,
+  PART_ROLES,
+  DEFAULT_PROCEDURAL_GAIT_CONFIG,
+  normalizeProceduralGaitConfig,
+  solveTwoBoneIK,
+  createProceduralRigState,
+  stepProceduralCreatureGait,
+  applyProceduralGaitToThreeRig,
+};
 
 export const COLS = 128;
 export const ROWS = 74;
@@ -108,7 +131,7 @@ export function createCameraForRig(spec = {}) {
   const aspect = spec.aspect ?? ((128 * 2.6) / (74 * 4.05));
   const halfW = halfH * aspect;
   const cam = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 30);
-  const el = THREE.MathUtils.degToRad(spec.elevationDeg ?? 14);
+  const el = THREE.MathUtils.degToRad(spec.elevationDeg ?? BAKE_PITCH_DEG);
   const d = 8.0;
   const [tx, ty, tz] = spec.target ?? [0.0, 1.02, 0.0];
   cam.position.set(tx, ty + Math.sin(el) * d, tz + Math.cos(el) * d);
@@ -118,26 +141,166 @@ export function createCameraForRig(spec = {}) {
   return cam;
 }
 
+const _fitCorner = new THREE.Vector3();
+const _fitBox = new THREE.Box3();
+const _fitMeshBox = new THREE.Box3();
+const _fitGroundVec = new THREE.Vector3();
+
+/**
+ * 2-pass auto-fitter at BAKE_PITCH_DEG = 38°:
+ * Sweeps neutral + optional attack pose callbacks across all 8 azimuths,
+ * measuring world mesh vertices/bounds projected into camera space so every
+ * frame of every clip stays strictly within |ndc| <= maxNdc (default 0.90)
+ * with zero clipping and zero inter-frame scale jitter.
+ */
+export function autoFitOrtho38Camera(rig, poseCallbacks = [], baseCamSpec = {}, opts = {}) {
+  const aspect = opts.aspect ?? baseCamSpec.aspect ?? ((COLS * 2.6) / (ROWS * 4.05));
+  const maxNdc = opts.maxNdc ?? 0.90;
+  const outCols = opts.cols ?? COLS;
+  const outRows = opts.rows ?? ROWS;
+  const refW = outCols * 4;
+  const refH = outRows * 6;
+  const baseHalfH = baseCamSpec.halfHeight ?? 1.24;
+  const sinEl = FLOOR_SQUASH;
+  const cosEl = HEIGHT_SCALE;
+
+  let minCamY = Infinity;
+  let maxCamY = -Infinity;
+  let maxAbsCamX = 0;
+
+  const measureCurrentPose = () => {
+    rig.rootGroup.updateMatrixWorld(true);
+    _fitBox.makeEmpty();
+    rig.rootGroup.traverse((child) => {
+      if (!child.isMesh || !child.visible || !child.geometry) return;
+      if (child.userData?.excludeFromFit) return;
+      if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+      if (!child.geometry.boundingBox) return;
+      _fitMeshBox.copy(child.geometry.boundingBox);
+      if (!isFinite(_fitMeshBox.min.x) || !isFinite(_fitMeshBox.max.x)) return;
+      // Measure 8 corners of mesh local AABB transformed into world space
+      const mn = _fitMeshBox.min;
+      const mx = _fitMeshBox.max;
+      const xs = [mn.x, mx.x];
+      const ys = [mn.y, mx.y];
+      const zs = [mn.z, mx.z];
+      for (let ix = 0; ix < 2; ix++) {
+        for (let iy = 0; iy < 2; iy++) {
+          for (let iz = 0; iz < 2; iz++) {
+            _fitCorner.set(xs[ix], ys[iy], zs[iz]).applyMatrix4(child.matrixWorld);
+            const camX = _fitCorner.x;
+            const camY = _fitCorner.y * cosEl - _fitCorner.z * sinEl;
+            if (Math.abs(camX) > maxAbsCamX) maxAbsCamX = Math.abs(camX);
+            if (camY < minCamY) minCamY = camY;
+            if (camY > maxCamY) maxCamY = camY;
+          }
+        }
+      }
+    });
+  };
+
+  const savedYaw = rig.rootGroup.rotation.y;
+  const azimuths = opts.azimuths ?? DIRS_8_SPEC.map((d) => d.yaw);
+
+  // Neutral sweep across 8 azimuths
+  resetRigPose(rig);
+  for (const yaw of azimuths) {
+    rig.rootGroup.rotation.y = yaw;
+    measureCurrentPose();
+  }
+  // Attack / pose callback sweeps
+  for (const cb of poseCallbacks) {
+    for (const yaw of azimuths) {
+      resetRigPose(rig);
+      cb(rig);
+      rig.rootGroup.rotation.y = yaw;
+      measureCurrentPose();
+    }
+  }
+  resetRigPose(rig);
+  rig.rootGroup.rotation.y = savedYaw;
+  rig.rootGroup.updateMatrixWorld(true);
+
+  if (!isFinite(minCamY) || !isFinite(maxCamY)) {
+    minCamY = -0.2;
+    maxCamY = 1.8;
+    maxAbsCamX = 0.8;
+  }
+
+  // Camera target lies at (0, targetY, 0); its camY is targetY * cosEl
+  const midCamY = (minCamY + maxCamY) * 0.5;
+  const targetY = Number((midCamY / cosEl).toFixed(4));
+  const spanY = Math.max(0.5, maxCamY - minCamY);
+  const halfH = Number(Math.max(
+    baseHalfH,
+    spanY / (2 * maxNdc),
+    maxAbsCamX / (maxNdc * aspect)
+  ).toFixed(4));
+
+  const camSpec = {
+    target: [0.0, targetY, 0.0],
+    halfHeight: halfH,
+    aspect,
+    elevationDeg: BAKE_PITCH_DEG,
+  };
+  const camera = createCameraForRig(camSpec);
+
+  // Compute ground anchor pixel & centerOffsetY in ref pixel space
+  _fitGroundVec.set(0, 0, 0).project(camera);
+  const gaPx = Math.round((_fitGroundVec.x * 0.5 + 0.5) * refW);
+  const gaPy = Math.round((-_fitGroundVec.y * 0.5 + 0.5) * refH);
+  _fitGroundVec.set(0, targetY, 0).project(camera);
+  const centerPy = Math.round((-_fitGroundVec.y * 0.5 + 0.5) * refH);
+
+  // Display pixels per 3D meter (using KIZUNA canonical ASCII cell pitch when 128x74)
+  const pxPerMeter = Number(((refH / 2) / halfH).toFixed(4));
+  return {
+    camera,
+    camSpec,
+    bakePitchDeg: BAKE_PITCH_DEG,
+    halfHeight: halfH,
+    targetY,
+    pxPerMeter,
+    groundAnchorPx: [gaPx, gaPy],
+    centerOffsetY: centerPy - gaPy,
+    maxAbsCamX: Number(maxAbsCamX.toFixed(4)),
+    minCamY: Number(minCamY.toFixed(4)),
+    maxCamY: Number(maxCamY.toFixed(4)),
+  };
+}
+
 /* ============================================================================
  * 1. SCULPTED 3D GEOMETRY PRIMITIVES (True Volumetric XYZ Forms)
  * ============================================================================ */
 
 export function makePartMesh(geometry, matSpec, partObjId, opts = {}) {
+  const spec = matSpec && typeof matSpec === 'object' ? matSpec : {};
+  const safeHex = spec.baseHex ?? spec.color ?? '#94a3b8';
+  const safeHexStr = typeof safeHex === 'number'
+    ? `#${safeHex.toString(16).padStart(6, '0')}`
+    : String(safeHex);
   const mesh = new THREE.Mesh(
     geometry,
-    new THREE.MeshBasicMaterial({ color: matSpec.baseHex, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({
+      color: safeHex,
+      side: THREE.DoubleSide,
+      transparent: false,
+      opacity: 1.0,
+      depthWrite: true,
+      depthTest: true,
+    })
   );
   mesh.name = opts.name || partObjId;
   mesh.userData = {
     partObjId,
     partLayer: opts.partLayer || 'BODY',
-    bank: matSpec.bank || 'cloth',
-    baseRgb: hexToRgb(matSpec.baseHex),
-    shadowRgb: hexToRgb(matSpec.shadowHex || matSpec.baseHex),
-    hiRgb: hexToRgb(matSpec.hiHex || matSpec.baseHex),
-    accentRgb: matSpec.accentHex ? hexToRgb(matSpec.accentHex) : null,
-    detailPattern: opts.detailPattern || matSpec.detailPattern || null,
-    emissive: !!matSpec.emissive,
+    bank: spec.bank || 'cloth',
+    baseRgb: hexToRgb(spec.baseHex || safeHexStr),
+    shadowRgb: hexToRgb(spec.shadowHex || spec.baseHex || safeHexStr),
+    hiRgb: hexToRgb(spec.hiHex || spec.baseHex || safeHexStr),
+    accentRgb: spec.accentHex ? hexToRgb(spec.accentHex) : null,
+    detailPattern: opts.detailPattern || spec.detailPattern || null,
+    emissive: !!spec.emissive,
     forceGlyph: opts.forceGlyph || null
   };
   return mesh;
@@ -1015,12 +1178,12 @@ export function rasterizeRigToAscii128(rootObj, camera, opts = {}) {
       }
 
       if (crimsonTint > 0) {
-        const lum = (0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2]) / 255;
+        const lum = (0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]) / 255;
         const tCol = lum > 0.65 ? [255, 195, 200] : (lum > 0.35 ? [238, 42, 62] : [138, 16, 32]);
         col = mixRgb(col, tCol, crimsonTint);
       }
       if (goldTint > 0) {
-        const lum = (0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2]) / 255;
+        const lum = (0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]) / 255;
         const tCol = lum > 0.65 ? [255, 245, 180] : [245, 168, 36];
         col = mixRgb(col, tCol, goldTint);
       }
@@ -1096,7 +1259,7 @@ export function rasterizeRigToAscii128(rootObj, camera, opts = {}) {
         const avgB = sumB / hits;
         const avgNx = sumNx / hits;
         const avgNy = sumNy / hits;
-        const lum = (0.299 * avgR + 0.587 * avgG + 0.114 * avgB) / 255;
+        const lum = (0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB) / 255;
 
         const bankName = BANK_LIST[domBank];
         let ch;
@@ -1153,8 +1316,13 @@ export function rasterizeRigToAscii128(rootObj, camera, opts = {}) {
   };
 }
 
+const _floorSockVec = new THREE.Vector3();
+const _originSockVec = new THREE.Vector3();
+
 /**
- * Projects all named 3D socket Object3Ds to dynamic pixel & cell coordinates WITHOUT artificial border clamping!
+ * Projects all named 3D socket Object3Ds to dual 3D + floor-projected coordinates
+ * relative to GROUND_ANCHOR (0, 0, 0) through the active 38° orthographic camera.
+ * Keeps legacy `pixel` / `cell` keys for full backwards compatibility.
  */
 export function sampleRigSockets(rig, camera, opts = {}) {
   const outCols = opts.cols || COLS;
@@ -1162,15 +1330,50 @@ export function sampleRigSockets(rig, camera, opts = {}) {
   const refW = outCols * 4;
   const refH = outRows * 6;
   rig.rootGroup.updateMatrixWorld(true);
+
+  _originSockVec.set(0, 0, 0).project(camera);
+  const gaPx = Math.round((_originSockVec.x * 0.5 + 0.5) * refW);
+  const gaPy = Math.round((-_originSockVec.y * 0.5 + 0.5) * refH);
+
   const out = {};
-  for (const [name, obj] of Object.entries(rig.sockets)) {
+  const socketEntries = rig.sockets ? Object.entries(rig.sockets) : [];
+  for (const [name, obj] of socketEntries) {
+    if (!obj || typeof obj.getWorldPosition !== 'function') continue;
     obj.getWorldPosition(_sockVec);
-    _sockVec.project(camera);
-    const px = Math.round((_sockVec.x * 0.5 + 0.5) * refW);
-    const py = Math.round((-_sockVec.y * 0.5 + 0.5) * refH);
+    const wx = Number(_sockVec.x.toFixed(4));
+    const wy = Number(_sockVec.y.toFixed(4));
+    const wz = Number(_sockVec.z.toFixed(4));
+
+    // Elevated weapon/socket tip projection
+    _floorSockVec.set(wx, wy, wz).project(camera);
+    const px = Math.round((_floorSockVec.x * 0.5 + 0.5) * refW);
+    const py = Math.round((-_floorSockVec.y * 0.5 + 0.5) * refH);
     const col = Math.round((px / refW) * outCols);
     const row = Math.round((py / refH) * outRows);
-    out[name] = { pixel: [px, py], cell: [col, row] };
+
+    // Ground-projected drop point directly below [x, 0, z]
+    _floorSockVec.set(wx, 0, wz).project(camera);
+    const fpx = Math.round((_floorSockVec.x * 0.5 + 0.5) * refW);
+    const fpy = Math.round((-_floorSockVec.y * 0.5 + 0.5) * refH);
+
+    out[name] = {
+      pixel: [px, py],
+      cell: [col, row],
+      worldPos: [wx, wy, wz],
+      muzzleOffset: [px - gaPx, py - gaPy],
+      floorOffset: [fpx - gaPx, fpy - gaPy],
+    };
+  }
+
+  // Always guarantee GROUND_ANCHOR socket entry
+  if (!out.GROUND_ANCHOR) {
+    out.GROUND_ANCHOR = {
+      pixel: [gaPx, gaPy],
+      cell: [Math.round((gaPx / refW) * outCols), Math.round((gaPy / refH) * outRows)],
+      worldPos: [0, 0, 0],
+      muzzleOffset: [0, 0],
+      floorOffset: [0, 0],
+    };
   }
   return out;
 }
