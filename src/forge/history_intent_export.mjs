@@ -58,8 +58,13 @@ function deepClone(val) {
  * ============================================================================ */
 
 export class ForgeCommandHistory {
-  constructor(initialState = {}, maxEntries = 80) {
+  constructor(initialState = {}, maxEntries = 80, opts = {}) {
     this._maxEntries = maxEntries;
+    this._toolName = String(opts.toolName || 'KIZUNA_CHARACTER_FORGE');
+    this._sessionStartedAt = new Date().toISOString();
+    this._sessionStartMs = Date.now();
+    this._provenanceEvents = [];
+    this._maxProvenanceEvents = 250;
     this._stack = [{
       seq: 0,
       label: 'Initial State',
@@ -91,6 +96,57 @@ export class ForgeCommandHistory {
     return this._cursor < this._stack.length - 1;
   }
 
+  recordEditEvent({ intentClass = 'COMPONENT_SWAP', action = 'edit', target = '', before = null, after = null, inputSource = 'human_ui' } = {}) {
+    const nowMs = Date.now();
+    const safeVal = (v) => {
+      if (v == null) return null;
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return v;
+      try {
+        const s = JSON.stringify(v);
+        return s.length <= 240 ? JSON.parse(s) : s.slice(0, 240);
+      } catch {
+        return String(v).slice(0, 240);
+      }
+    };
+    const ev = {
+      seq: this._provenanceEvents.length + 1,
+      ts: new Date(nowMs).toISOString(),
+      elapsedMs: Math.max(0, nowMs - this._sessionStartMs),
+      intentClass: String(intentClass || 'COMPONENT_SWAP').slice(0, 48),
+      action: String(action || 'edit').slice(0, 64),
+      target: String(target || '').slice(0, 96),
+      inputSource: String(inputSource || 'human_ui').slice(0, 32),
+      before: safeVal(before),
+      after: safeVal(after)
+    };
+    this._provenanceEvents.push(ev);
+    if (this._provenanceEvents.length > this._maxProvenanceEvents) {
+      this._provenanceEvents.shift();
+    }
+    return ev;
+  }
+
+  getProvenanceLog(recipeOrPayload = null) {
+    const nowMs = Date.now();
+    const targetPayload = recipeOrPayload != null ? recipeOrPayload : this._stack[this._cursor]?.snapshot;
+    let recipeSha256 = '';
+    try {
+      recipeSha256 = computeDeterministicContentHash(targetPayload || {});
+    } catch {
+      recipeSha256 = '';
+    }
+    return {
+      schema: 'KIZUNA_PROVENANCE_V1',
+      tool: this._toolName,
+      sessionStartedAt: this._sessionStartedAt,
+      updatedAt: new Date(nowMs).toISOString(),
+      editCount: this._provenanceEvents.length,
+      humanEditDurationMs: Math.max(0, nowMs - this._sessionStartMs),
+      recipeSha256,
+      events: this._provenanceEvents.slice()
+    };
+  }
+
   pushCommand(label, intentClass, nextState) {
     if (this._cursor < this._stack.length - 1) {
       this._stack.splice(this._cursor + 1);
@@ -108,18 +164,26 @@ export class ForgeCommandHistory {
       this._stack.shift();
     }
     this._cursor = this._stack.length - 1;
+    this.recordEditEvent({
+      intentClass: entry.intentClass,
+      action: entry.label,
+      target: nextState?.id || '',
+      inputSource: 'human_ui'
+    });
     return deepClone(entry.snapshot);
   }
 
   undo() {
     if (!this.canUndo()) return null;
     this._cursor--;
+    this.recordEditEvent({ intentClass: 'VALIDATION', action: 'undo', target: this._stack[this._cursor]?.label || '', inputSource: 'human_ui' });
     return this.current;
   }
 
   redo() {
     if (!this.canRedo()) return null;
     this._cursor++;
+    this.recordEditEvent({ intentClass: 'VALIDATION', action: 'redo', target: this._stack[this._cursor]?.label || '', inputSource: 'human_ui' });
     return this.current;
   }
 
@@ -606,12 +670,21 @@ export async function runDeterministicExportPipeline(rawRecipe, opts = {}) {
 
   const pack = {
     schema_version: 'kizuna_modular_forge_pack_v5',
+    bakePitchDeg: 38,
     id: safeId,
     display_name: recipe.name || safeId,
     entity_class: recipe.entityClass || 'BOSS',
     archetype: recipe.archetype || 'humanoid_regal',
     body_plan: rig.bodyPlan || 'biped',
     baked_at: new Date().toISOString(),
+    provenanceSummary: recipe.provenanceLog
+      ? {
+          schema: recipe.provenanceLog.schema || 'KIZUNA_PROVENANCE_V1',
+          editCount: recipe.provenanceLog.editCount || 0,
+          humanEditDurationMs: recipe.provenanceLog.humanEditDurationMs || 0,
+          recipeSha256: recipe.provenanceLog.recipeSha256 || computeDeterministicContentHash(recipe)
+        }
+      : { schema: 'KIZUNA_PROVENANCE_V1', editCount: 0, humanEditDurationMs: 0, recipeSha256: computeDeterministicContentHash(recipe) },
     recipe,
     nine_layer_material: nineLayer,
     modifiers: rig.modifiers || [],
