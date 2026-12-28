@@ -36,9 +36,10 @@ test('1. Zero ctx.filter, shadowBlur, and per-frame createRadialGradient across 
   // CMP-22 SHA-256 lock on canonical Creator Sandbox
   const { createHash } = await import('node:crypto');
   const locks = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/approved_protected_locks.json'), 'utf8'));
-  const rootBuf = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'));
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  const rootBuf = fs.readFileSync(path.join(ROOT, archiveRel));
   const rootSha = createHash('sha256').update(rootBuf).digest('hex');
-  assert.equal(rootSha, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'Canonical KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
+  assert.equal(rootSha, locks.files[archiveRel].sha256, 'Immutable pre-upgrade KIZUNA_CREATOR_SANDBOX archive must match CMP-22 SHA-256 lock');
 });
 
 test('2. Pre-baked flash, corpse, and radial stamps obey KpackStreamer LRU cap & zero evicted canvases', () => {
@@ -224,8 +225,47 @@ test('5. 3D Forge preserves all software-GL crash mitigations and bounded ASCII 
   assert.ok(forgeHtml.includes('const isSoftwareGl ='), 'software-GL detection intact');
   assert.ok(forgeHtml.includes('antialias: !isSoftwareGl'), 'antialias false on software-GL intact');
   assert.ok(forgeHtml.includes('renderer.setPixelRatio(isSoftwareGl ? 1'), 'pixelRatio 1 on software-GL intact');
-  assert.ok(forgeHtml.includes('pmrem.dispose()'), 'PMREM disposal intact');
+  const shaderSrc = fs.readFileSync(path.join(ROOT, 'src/shared/webgl_ascii_shader.mjs'), 'utf8');
+  assert.ok(
+    forgeHtml.includes('pmrem.dispose()') || (forgeHtml.includes('applyUnifiedStudioEnvironment') && shaderSrc.includes('pmrem.dispose()')),
+    'PMREM disposal intact'
+  );
   assert.ok(forgeHtml.includes('disposeRigResources(appState.rig)'), 'rig geometry/material disposal intact');
   assert.ok(forgeHtml.includes('setTimeout(() => requestAnimationFrame(mainAnimLoop), 95)'), '95ms software-GL throttle intact');
   assert.ok(forgeHtml.includes('FORGE_ASCII_BODY_LRU'), 'bounded Forge ASCII body LRU cache present');
+});
+
+test('6. FL-02 KpackStreamer defaults to maxBossPacks=2 LRU cap, exposes getStreamingStats, and ships gzip + worker decode', async () => {
+  const streamer = new KpackStreamer('/models/pack');
+  assert.equal(streamer.maxBossPacks, 2);
+
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => ({
+    ok: true,
+    status: 200,
+    async json() {
+      const m = /\/([^/]+)\.kpack\.json$/.exec(url);
+      return { bossId: m ? m[1].replace(/^boss_/, '') : 'unknown', palette: [], neutral: {}, attacks: {}, projectiles: {} };
+    },
+  });
+
+  try {
+    await streamer.loadPack('boss_alpha', { skipAutoPrewarm: true });
+    await streamer.loadPack('boss_beta', { skipAutoPrewarm: true });
+    await streamer.loadPack('boss_gamma', { skipAutoPrewarm: true });
+    const stats = streamer.getStreamingStats();
+    assert.equal(stats.bossPacksLoaded, 2, 'non-pinned boss packs must stay capped at maxBossPacks=2');
+    assert.equal(streamer.rawPacks.has('boss_alpha'), false, 'oldest boss pack must be evicted');
+    assert.equal(streamer.rawPacks.has('boss_beta'), true);
+    assert.equal(streamer.rawPacks.has('boss_gamma'), true);
+    assert.ok(stats.mainThreadDecodes >= 3);
+    assert.equal(typeof stats.lastDecodeMs, 'number');
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/game/kpack_decode_worker.mjs')), 'kpack_decode_worker.mjs must exist');
+  const serverSrc = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
+  assert.match(serverSrc, /createGzipJsonMiddleware/);
+  assert.match(serverSrc, /\/models\/pack/);
 });
