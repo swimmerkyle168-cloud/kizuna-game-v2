@@ -7,7 +7,10 @@ import {
   signOut,
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 
-const SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
+const SCOPES = [
+  'https://www.googleapis.com/auth/drive.readonly',
+  'https://www.googleapis.com/auth/drive.file',
+];
 const BATCH_SIZE = 100;
 const PROTECTED_PATHS = new Set([
   'server.js',
@@ -93,7 +96,10 @@ async function ensureFirebaseAuth() {
   for (const scope of SCOPES) {
     provider.addScope(scope);
   }
-  provider.setCustomParameters({ prompt: 'consent' });
+  provider.setCustomParameters({
+    prompt: 'consent',
+    include_granted_scopes: 'true',
+  });
 
   onAuthStateChanged(auth, (user) => {
     if (user && cachedAccessToken) {
@@ -121,6 +127,12 @@ async function driveFetchJson(url) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const apiMsg = data?.error?.message || `Google Drive request failed (${res.status})`;
+    const isScopeErr = res.status === 403 && /insufficient|scope/i.test(apiMsg);
+    if (isScopeErr) {
+      cachedAccessToken = null;
+      setAuthUi(false);
+      throw new Error('Google Drive read permission was not granted. Click "Sign in with Google" again and allow Google Drive access.');
+    }
     throw new Error(apiMsg);
   }
   return data;
@@ -138,10 +150,15 @@ async function handleGoogleSignIn() {
     }
     cachedAccessToken = credential.accessToken;
     setAuthUi(true, result.user?.email || result.user?.displayName || 'Google User');
-    setStatus('Connected to Google Drive. Searching for your Kizuna folder...', 'ok');
-    const found = await findKizunaFolder();
-    if (found) {
-      await scanSelectedFolder();
+    if (isYoutubeOnlyMode()) {
+      setStatus('Connected to Google Drive. Searching for your YouTube videos only...', 'ok');
+      await scanYoutubeVideosOnly();
+    } else {
+      setStatus('Connected to Google Drive. Searching for your Kizuna folder...', 'ok');
+      const found = await findKizunaFolder();
+      if (found) {
+        await scanSelectedFolder();
+      }
     }
   } catch (err) {
     console.error('Google sign-in error:', err);
@@ -232,6 +249,127 @@ async function fetchLocalWorkspaceFileSet() {
   return new Set(Array.isArray(data.files) ? data.files : []);
 }
 
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv|m4v)$/i;
+const YOUTUBE_NAME_RE = /(ytsave|youtube)/i;
+const CHUNK_BYTES = 8 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
+
+function isYoutubeOnlyMode() {
+  const chk = el('chkDriveYoutubeOnly');
+  return chk ? Boolean(chk.checked) : true;
+}
+
+function isVideoItem(item) {
+  const mime = String(item?.mimeType || '').toLowerCase();
+  const name = String(item?.name || '');
+  if (mime.startsWith('application/vnd.google-apps.')) return false;
+  return mime.startsWith('video/') || VIDEO_EXT_RE.test(name);
+}
+
+function isYoutubeVideoItem(item) {
+  return isVideoItem(item) && YOUTUBE_NAME_RE.test(String(item?.name || ''));
+}
+
+function formatBytesMB(bytes) {
+  const mb = (Number(bytes) || 0) / (1024 * 1024);
+  return `${mb.toFixed(1)} MB`;
+}
+
+async function scanYoutubeVideosOnly() {
+  scannedMissingFiles = [];
+  const dlBtn = el('btnDriveDownloadMissing');
+  if (dlBtn) dlBtn.disabled = true;
+
+  setStatus('Searching Google Drive for YouTube video files only...');
+  const localFiles = await fetchLocalWorkspaceFileSet();
+
+  const q = "trashed = false and (name contains 'YTSave' or name contains 'YouTube' or mimeType contains 'video/')";
+  const params = new URLSearchParams({
+    q,
+    fields: 'files(id,name,mimeType,size,modifiedTime)',
+    pageSize: '100',
+    supportsAllDrives: 'true',
+    includeItemsFromAllDrives: 'true',
+    orderBy: 'modifiedTime desc',
+  });
+
+  const data = await driveFetchJson(`https://www.googleapis.com/drive/v3/files?${params.toString()}`);
+  const allItems = Array.isArray(data.files) ? data.files : [];
+
+  // Prefer explicit YouTube/YTSave videos first; fall back to any video files if none match name pattern
+  let candidates = allItems.filter(isYoutubeVideoItem);
+  if (candidates.length === 0) {
+    candidates = allItems.filter(isVideoItem);
+  }
+
+  // Deduplicate repeated uploads by normalized filename (newest modifiedTime kept)
+  const seenNames = new Set();
+  const missingFiles = [];
+  let dupCount = 0;
+  let existingCount = 0;
+  let oversizeCount = 0;
+
+  for (const item of candidates) {
+    const rawName = typeof item.name === 'string' ? item.name.trim() : '';
+    if (!rawName || rawName === '.' || rawName === '..' || rawName.includes('/') || rawName.includes('\\') || rawName.includes('\0')) {
+      continue;
+    }
+    const key = rawName.toLowerCase();
+    if (seenNames.has(key)) {
+      dupCount++;
+      continue;
+    }
+    seenNames.add(key);
+
+    const relPath = normalizeRelativePath(`tmp_video_refs/${rawName}`);
+    if (!relPath) continue;
+
+    const size = Number(item.size || 0);
+    if (localFiles.has(relPath)) {
+      existingCount++;
+      continue;
+    }
+    if (size > MAX_VIDEO_BYTES) {
+      oversizeCount++;
+      continue;
+    }
+    missingFiles.push({
+      id: item.id,
+      name: rawName,
+      relativePath: relPath,
+      mimeType: item.mimeType || 'video/mp4',
+      size,
+    });
+  }
+
+  scannedMissingFiles = missingFiles;
+  const totalBytes = missingFiles.reduce((s, f) => s + f.size, 0);
+  const summaryEl = el('driveScanSummary');
+  if (summaryEl) {
+    const namesPreview = missingFiles.slice(0, 4).map((f) => `${f.name} (${formatBytesMB(f.size)})`).join(' · ');
+    const more = missingFiles.length > 4 ? ` · +${missingFiles.length - 4} more` : '';
+    summaryEl.textContent =
+      `YouTube videos: ${candidates.length} found (${dupCount} dup skipped, ${existingCount} local` +
+      `${oversizeCount ? `, ${oversizeCount} >2GB` : ''}) · Ready: ${missingFiles.length} (${formatBytesMB(totalBytes)})` +
+      (namesPreview ? ` — ${namesPreview}${more}` : '');
+  }
+
+  if (scannedMissingFiles.length === 0) {
+    setStatus(
+      oversizeCount > 0
+        ? `No downloadable YouTube videos under 2 GB (${oversizeCount} skipped).`
+        : 'All matching YouTube videos are already in tmp_video_refs/ (or none were found).',
+      'ok',
+    );
+  } else {
+    if (dlBtn) {
+      dlBtn.disabled = false;
+      dlBtn.textContent = `Download ${scannedMissingFiles.length} Video(s)`;
+    }
+    setStatus(`Found ${scannedMissingFiles.length} unique YouTube video(s) ready to save to tmp_video_refs/.`, 'ok');
+  }
+}
+
 async function scanSelectedFolder() {
   const sel = el('selDriveFolder');
   const folderId = sel?.value || activeFolderId;
@@ -239,27 +377,37 @@ async function scanSelectedFolder() {
     setStatus('Select a folder first.', 'error');
     return;
   }
+  const ytOnly = isYoutubeOnlyMode();
   activeFolderId = folderId;
   scannedMissingFiles = [];
   const dlBtn = el('btnDriveDownloadMissing');
   if (dlBtn) dlBtn.disabled = true;
 
-  setStatus('Loading local workspace file list and scanning Google Drive folder...');
+  setStatus(
+    ytOnly
+      ? 'Scanning selected folder for YouTube video files only...'
+      : 'Loading local workspace file list and scanning Google Drive folder...',
+  );
   const localFiles = await fetchLocalWorkspaceFileSet();
 
   const queue = [{ id: folderId, prefix: '' }];
   const visitedFolders = new Set([folderId]);
+  const seenNames = new Set();
   const missingFiles = [];
   let totalRemoteFiles = 0;
   let existingCount = 0;
+  let oversizeCount = 0;
 
   while (queue.length > 0) {
     const current = queue.shift();
     let pageToken = '';
 
     do {
+      const q = ytOnly
+        ? `'${escapeDriveQuery(current.id)}' in parents and trashed = false and (mimeType = 'application/vnd.google-apps.folder' or mimeType contains 'video/' or name contains 'YTSave' or name contains 'YouTube')`
+        : `'${escapeDriveQuery(current.id)}' in parents and trashed = false`;
       const params = new URLSearchParams({
-        q: `'${escapeDriveQuery(current.id)}' in parents and trashed = false`,
+        q,
         fields: 'nextPageToken,files(id,name,mimeType,size)',
         pageSize: '100',
         supportsAllDrives: 'true',
@@ -289,24 +437,40 @@ async function scanSelectedFolder() {
           continue;
         }
 
-        const relPath = normalizeRelativePath(current.prefix ? `${current.prefix}/${name}` : name);
+        if (ytOnly) {
+          if (!isVideoItem(item)) continue;
+          const dupKey = name.toLowerCase();
+          if (seenNames.has(dupKey)) continue;
+          seenNames.add(dupKey);
+        }
+
+        const relPath = normalizeRelativePath(
+          ytOnly ? `tmp_video_refs/${name}` : (current.prefix ? `${current.prefix}/${name}` : name),
+        );
         if (!relPath) continue;
 
         totalRemoteFiles++;
+        const size = Number(item.size || 0);
         if (localFiles.has(relPath)) {
           existingCount++;
+        } else if (ytOnly && size > MAX_VIDEO_BYTES) {
+          oversizeCount++;
         } else {
           missingFiles.push({
             id: item.id,
             name,
             relativePath: relPath,
             mimeType: item.mimeType || 'application/octet-stream',
-            size: Number(item.size || 0),
+            size,
           });
         }
       }
 
-      setStatus(`Scanning Google Drive... (${totalRemoteFiles} files checked, ${missingFiles.length} missing so far)`);
+      setStatus(
+        ytOnly
+          ? `Scanning for YouTube videos... (${totalRemoteFiles} matched, ${missingFiles.length} ready)`
+          : `Scanning Google Drive... (${totalRemoteFiles} files checked, ${missingFiles.length} missing so far)`,
+      );
       pageToken = data.nextPageToken || '';
     } while (pageToken);
   }
@@ -314,15 +478,28 @@ async function scanSelectedFolder() {
   scannedMissingFiles = missingFiles;
   const summaryEl = el('driveScanSummary');
   if (summaryEl) {
-    summaryEl.textContent = `Drive files: ${totalRemoteFiles} · Already local: ${existingCount} · Missing: ${scannedMissingFiles.length}`;
+    summaryEl.textContent = ytOnly
+      ? `Videos matched: ${totalRemoteFiles} · Already local: ${existingCount}${oversizeCount ? ` · >50MB skipped: ${oversizeCount}` : ''} · Ready: ${scannedMissingFiles.length}`
+      : `Drive files: ${totalRemoteFiles} · Already local: ${existingCount} · Missing: ${scannedMissingFiles.length}`;
   }
 
   if (scannedMissingFiles.length === 0) {
-    setStatus('All files from this Google Drive folder are already present locally!', 'ok');
+    setStatus(
+      ytOnly ? 'No missing video files found in this folder.' : 'All files from this Google Drive folder are already present locally!',
+      'ok',
+    );
   } else {
-    if (dlBtn) dlBtn.disabled = false;
+    if (dlBtn) {
+      dlBtn.disabled = false;
+      dlBtn.textContent = ytOnly ? `Download ${scannedMissingFiles.length} Video(s)` : 'Download Missing (100/batch)';
+    }
     const batches = Math.ceil(scannedMissingFiles.length / BATCH_SIZE);
-    setStatus(`Ready to download ${scannedMissingFiles.length} missing file(s) in ${batches} batch(es) of up to ${BATCH_SIZE}.`, 'ok');
+    setStatus(
+      ytOnly
+        ? `Ready to download ${scannedMissingFiles.length} video(s) into tmp_video_refs/.`
+        : `Ready to download ${scannedMissingFiles.length} missing file(s) in ${batches} batch(es) of up to ${BATCH_SIZE}.`,
+      'ok',
+    );
   }
 }
 
@@ -331,6 +508,49 @@ async function downloadAndSaveSingleFile(file) {
     const err = new Error('Google Drive session expired. Please sign in with Google again.');
     err.authExpired = true;
     throw err;
+  }
+
+  const isChunkedVideo = file.relativePath.startsWith('tmp_video_refs/') && file.size > CHUNK_BYTES;
+  if (isChunkedVideo) {
+    let offset = 0;
+    const total = file.size;
+    while (offset < total) {
+      const end = Math.min(total - 1, offset + CHUNK_BYTES - 1);
+      const dlRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`,
+        {
+          headers: {
+            Authorization: `Bearer ${cachedAccessToken}`,
+            Range: `bytes=${offset}-${end}`,
+          },
+        },
+      );
+      if (dlRes.status === 401) {
+        const err = new Error('Google Drive session expired. Please sign in with Google again.');
+        err.authExpired = true;
+        throw err;
+      }
+      if (!dlRes.ok && dlRes.status !== 206) {
+        throw new Error(`Drive chunk download failed (${dlRes.status})`);
+      }
+      const chunkBuf = await dlRes.arrayBuffer();
+      if (!chunkBuf.byteLength) break;
+      const writeRes = await fetch(
+        `/api/workspace/write-chunk?path=${encodeURIComponent(file.relativePath)}&offset=${offset}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: chunkBuf,
+        },
+      );
+      const writeData = await writeRes.json().catch(() => ({}));
+      if (!writeRes.ok) {
+        throw new Error(writeData.error || `Chunk save failed (${writeRes.status})`);
+      }
+      offset += chunkBuf.byteLength;
+      setStatus(`Streaming ${file.name} — ${formatBytesMB(offset)} / ${formatBytesMB(total)}...`);
+    }
+    return 'written';
   }
 
   const dlRes = await fetch(
@@ -381,6 +601,78 @@ async function downloadMissingInBatches() {
   let processed = 0;
 
   try {
+    const isVideoPull = scannedMissingFiles.every((f) => f.relativePath.startsWith('tmp_video_refs/'));
+    if (isVideoPull) {
+      if (!cachedAccessToken) {
+        setAuthUi(false);
+        throw new Error('Google Drive session expired. Please sign in again.');
+      }
+      setStatus(`Starting background pull for ${total} YouTube video(s) onto the VM...`);
+      if (progressBar) progressBar.style.width = '8%';
+      if (progressText) progressText.textContent = `Queued ${total} video(s) on VM server...`;
+
+      const startRes = await fetch('/api/drive/pull-videos', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${cachedAccessToken}`,
+        },
+        body: JSON.stringify({
+          files: scannedMissingFiles.map((f) => ({ id: f.id, name: f.name, size: f.size })),
+        }),
+      });
+      if (startRes.status === 401) {
+        cachedAccessToken = null;
+        setAuthUi(false);
+        throw new Error('Google Drive session expired. Please sign in again.');
+      }
+      const startData = await startRes.json().catch(() => ({}));
+      if (!startRes.ok && startRes.status !== 202) {
+        throw new Error(startData.error || `Server video pull failed (${startRes.status})`);
+      }
+
+      // Poll live progress every 1.5s until background job completes (never hits proxy timeout!)
+      let job = startData.job || { running: true, total };
+      while (job.running) {
+        await new Promise((r) => setTimeout(r, 1500));
+        const stRes = await fetch('/api/drive/pull-status', { cache: 'no-store' });
+        if (!stRes.ok) continue;
+        job = await stRes.json().catch(() => job);
+        const done = (job.downloaded || 0) + (job.skipped || 0) + (job.failed || 0);
+        const curFrac = job.currentTotalBytes > 0 ? Math.min(1, (job.currentBytes || 0) / job.currentTotalBytes) : 0;
+        const pct = Math.min(99, Math.round(((done + curFrac) / Math.max(1, job.total || total)) * 100));
+        if (progressBar) progressBar.style.width = `${Math.max(5, pct)}%`;
+        if (progressText) {
+          progressText.textContent = `${done}/${job.total || total} done (${job.downloaded || 0} saved, ${job.failed || 0} failed, ${job.totalFrames || 0} frames)`;
+        }
+        if (job.currentFile) {
+          setStatus(
+            `Pulling ${job.currentFile} — ${formatBytesMB(job.currentBytes || 0)} / ${formatBytesMB(job.currentTotalBytes || 0)}...`,
+          );
+        }
+      }
+
+      totalDownloaded = job.downloaded || 0;
+      totalSkipped = job.skipped || 0;
+      totalFailed = job.failed || 0;
+      const totalFrames = job.totalFrames || 0;
+      const firstErr = job.lastError || (Array.isArray(job.results) ? job.results.find((r) => r.status === 'failed')?.error : '') || '';
+
+      if (progressBar) progressBar.style.width = '100%';
+      if (progressText) {
+        progressText.textContent = `${totalDownloaded + totalSkipped + totalFailed}/${job.total || total} processed (${totalDownloaded} downloaded, ${totalSkipped} skipped, ${totalFailed} failed, ${totalFrames} frames extracted)`;
+      }
+      if (totalFailed === 0) scannedMissingFiles = [];
+      setStatus(
+        totalFailed > 0
+          ? `Pull finished with ${totalFailed} error(s): ${firstErr || 'Unknown error'}`
+          : `Saved ${totalDownloaded + totalSkipped} YouTube video(s) to VM (/tmp/kizuna_video_refs/) and extracted ${totalFrames} keyframe(s) to tmp_video_refs/frames/!`,
+        totalFailed > 0 ? 'error' : 'ok',
+      );
+      if (reloadBtn && totalFailed === 0) reloadBtn.style.display = 'inline-block';
+      return;
+    }
+
     for (let i = 0; i < totalBatches; i++) {
       const batch = scannedMissingFiles.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
       setStatus(`Downloading batch ${i + 1} of ${totalBatches} (${batch.length} files)...`);
@@ -453,13 +745,95 @@ function closeDriveModal() {
   if (modal) modal.style.display = 'none';
 }
 
+async function handleDriveBackupEverything() {
+  if (!cachedAccessToken) {
+    setStatus('Please sign in with Google first.', 'error');
+    return;
+  }
+  const folderInput = el('txtDriveBackupFolderName');
+  const folderName = folderInput ? folderInput.value.trim() : '';
+  const progressBox = el('driveBackupModalProgress');
+  const backupBtn = el('btnDriveBackupEverything');
+
+  if (backupBtn) {
+    backupBtn.disabled = true;
+    backupBtn.style.opacity = '0.5';
+  }
+  if (progressBox) {
+    progressBox.style.display = 'block';
+    progressBox.textContent = 'Initiating workspace backup to Google Drive...';
+    progressBox.style.color = 'var(--accent-amber)';
+  }
+
+  try {
+    const res = await fetch('/api/drive/backup-everything', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${cachedAccessToken}`,
+      },
+      body: JSON.stringify({ folderName, includeVideos: false }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+
+    const pollInterval = setInterval(async () => {
+      try {
+        const sRes = await fetch('/api/drive/backup-status', { cache: 'no-store' });
+        if (!sRes.ok) return;
+        const job = await sRes.json();
+        if (progressBox) {
+          progressBox.textContent = `[${job.percent || 0}%] ${job.stageText || 'Processing...'}`;
+        }
+        if (job.status === 'completed') {
+          clearInterval(pollInterval);
+          if (backupBtn) {
+            backupBtn.disabled = false;
+            backupBtn.style.opacity = '1';
+          }
+          if (progressBox) {
+            progressBox.innerHTML = `✓ Backup complete! <a href="${job.folderUrl || 'https://drive.google.com'}" target="_blank" style="color:var(--accent-cyan);text-decoration:underline;font-weight:bold;">Open in Google Drive ↗</a>`;
+          }
+          setStatus(`Backup complete! All files saved to "${job.folderName}".`, 'ok');
+        } else if (job.status === 'failed') {
+          clearInterval(pollInterval);
+          if (backupBtn) {
+            backupBtn.disabled = false;
+            backupBtn.style.opacity = '1';
+          }
+          if (progressBox) {
+            progressBox.textContent = `Error: ${job.error || 'Backup failed'}`;
+            progressBox.style.color = '#fca5a5';
+          }
+          setStatus(`Backup failed: ${job.error || 'Unknown error'}`, 'error');
+        }
+      } catch (_) {}
+    }, 1000);
+  } catch (err) {
+    if (backupBtn) {
+      backupBtn.disabled = false;
+      backupBtn.style.opacity = '1';
+    }
+    if (progressBox) {
+      progressBox.textContent = `Error: ${err.message}`;
+      progressBox.style.color = '#fca5a5';
+    }
+    setStatus(err.message, 'error');
+  }
+}
+
 function initDriveSyncUi() {
   const openBtn = el('btnOpenDriveSync');
   const sidebarOpenBtn = el('btnSidebarDriveSync');
   const closeBtn = el('btnCloseDriveSync');
+  const backupBtn = el('btnDriveBackupEverything');
   const signInBtn = el('btnDriveGoogleSignIn');
   const signOutBtn = el('btnDriveGoogleSignOut');
   const searchBtn = el('btnDriveFindFolder');
+  const findYtBtn = el('btnDriveFindYoutube');
   const scanBtn = el('btnDriveScanFolder');
   const dlBtn = el('btnDriveDownloadMissing');
   const reloadBtn = el('btnDriveReloadSandbox');
@@ -476,6 +850,10 @@ function initDriveSyncUi() {
   }
   if (signInBtn) signInBtn.addEventListener('click', handleGoogleSignIn);
   if (signOutBtn) signOutBtn.addEventListener('click', handleGoogleSignOut);
+  if (backupBtn) backupBtn.addEventListener('click', handleDriveBackupEverything);
+  if (findYtBtn) {
+    findYtBtn.addEventListener('click', () => scanYoutubeVideosOnly().catch((e) => setStatus(e.message, 'error')));
+  }
   if (searchBtn) {
     searchBtn.addEventListener('click', () =>
       findKizunaFolder(false)
