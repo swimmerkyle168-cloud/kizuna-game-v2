@@ -66,11 +66,10 @@ export const ATTACK_EVENT_STAGES = Object.freeze({
   RECOVERY_END: 'RECOVERY_END',
 });
 
-// Strict 5-layer Bullet-Hell / Action-RPG collision & visual separation (never collide entire sprite AABB)
+// Strict 4-layer Bullet-Hell / Action-RPG collision & visual separation (pure 0.85 inner hurtbox, zero graze)
 export const COMBAT_COLLISION_LAYERS = Object.freeze({
   HITBOX: 'HITBOX',
   HURTBOX: 'HURTBOX',
-  GRAZE_REGION: 'GRAZE_REGION',
   TELEGRAPH: 'TELEGRAPH',
   VISUAL_ART: 'VISUAL_ART',
 });
@@ -287,7 +286,7 @@ export const KPACK_SOCKET_REF = Object.freeze({
   CELL_H: 4.05,
   SCALE_X: 2.6 / 4, // 0.65
   SCALE_Y: 4.05 / 6, // 0.675
-  PROD_BOSS_SCALE: 0.62,
+  PROD_BOSS_SCALE: 0.6812, // Frost-anchored BASE_BOSS_SCALE (0.52 * 1.31)
 });
 
 export const DIR8_TO_ANGLE = Object.freeze({
@@ -326,35 +325,36 @@ export const CALIBRATED_ATTACK_PROFILES = Object.freeze({
         RECOVERY_START: 10,
         RECOVERY_END: 15,
       },
-      reachPx: 290,
+      reachPx: 246,
       halfW: 16,
       bladeRadiusPx: 14,
-      strikeElevationZ: 42, // Waist/torso strike height matching enlarged player hurtbox (0..92px), NOT overhead!
+      strikeElevationZ: 40, // Waist/torso strike height matching player hurtbox (0..58px), NOT overhead!
       strikeThicknessZ: 34,
       headStartFrac: 0.0,
-      runTotalPx: 140,
+      runTotalPx: 92,
       // 16-frame Ronin A01 trajectory calibrated from real models/pack/boss_ronin.kpack.json E.A01 sockets (GA=[116,107])
-      // with blade lowered onto the waist-level horizontal cutting plane during F06-F09 so steel visually slices directly through the hitbox.
+      // Wave 2 fix: eliminated double-counting of dispFwd + tipFwd so total reach (dispFwd + tipFwd) matches
+      // Ronin's real rendered KATANA_TIP (~242..248 px at s=1.0, ~184 px in world space at Frost-anchored boss_ronin scale).
       frames16: [
         // F00-F05: WINDUP (coiled iaijutsu stance in scabbard; ZERO active collision)
-        { fi: 0,  phase: 'WINDUP',   dispFwd: 0,   hiltFwd: 65,  hiltLat: -4,  tipFwd: -52, tipLat: -14, airH: 154, worldY: 1.62 },
-        { fi: 1,  phase: 'WINDUP',   dispFwd: 0,   hiltFwd: 52,  hiltLat: -6,  tipFwd: -76, tipLat: -16, airH: 148, worldY: 1.56 },
-        { fi: 2,  phase: 'WINDUP',   dispFwd: 0,   hiltFwd: 24,  hiltLat: -8,  tipFwd: -102,tipLat: -18, airH: 138, worldY: 1.48 },
-        { fi: 3,  phase: 'WINDUP',   dispFwd: 0,   hiltFwd: 2,   hiltLat: -10, tipFwd: -124,tipLat: -14, airH: 126, worldY: 1.38 },
-        { fi: 4,  phase: 'WINDUP',   dispFwd: 10,  hiltFwd: -6,  hiltLat: -10, tipFwd: -138,tipLat: -8,  airH: 112, worldY: 1.24 },
-        { fi: 5,  phase: 'WINDUP',   dispFwd: 26,  hiltFwd: 18,  hiltLat: -8,  tipFwd: -88, tipLat: -6,  airH: 96,  worldY: 1.08 },
-        // F06-F09: ACTIVE LOWERED WAIST-LEVEL IAIJUTSU HORIZON CUT (swept 3-station blade Hilt -> Mid -> Tip at airH=38..42px!)
-        { fi: 6,  phase: 'ACTIVE',   dispFwd: 58,  hiltFwd: 88,  hiltLat: -6,  tipFwd: 218, tipLat: -4,  airH: 42,  worldY: 0.78 },
-        { fi: 7,  phase: 'ACTIVE',   dispFwd: 98,  hiltFwd: 118, hiltLat: 0,   tipFwd: 284, tipLat: 2,   airH: 40,  worldY: 0.72 },
-        { fi: 8,  phase: 'ACTIVE',   dispFwd: 128, hiltFwd: 122, hiltLat: 3,   tipFwd: 288, tipLat: 5,   airH: 38,  worldY: 0.70 },
-        { fi: 9,  phase: 'ACTIVE',   dispFwd: 140, hiltFwd: 96,  hiltLat: 4,   tipFwd: 234, tipLat: 4,   airH: 44,  worldY: 0.76 },
+        { fi: 0,  phase: 'WINDUP',   dispFwd: 0,  hiltFwd: 34, hiltLat: -3, tipFwd: -28, tipLat: -8,  airH: 112, worldY: 1.54 },
+        { fi: 1,  phase: 'WINDUP',   dispFwd: 0,  hiltFwd: 26, hiltLat: -4, tipFwd: -42, tipLat: -9,  airH: 108, worldY: 1.48 },
+        { fi: 2,  phase: 'WINDUP',   dispFwd: 0,  hiltFwd: 14, hiltLat: -5, tipFwd: -56, tipLat: -10, airH: 100, worldY: 1.40 },
+        { fi: 3,  phase: 'WINDUP',   dispFwd: 0,  hiltFwd: 2,  hiltLat: -6, tipFwd: -68, tipLat: -8,  airH: 92,  worldY: 1.30 },
+        { fi: 4,  phase: 'WINDUP',   dispFwd: 6,  hiltFwd: -4, hiltLat: -6, tipFwd: -74, tipLat: -5,  airH: 82,  worldY: 1.18 },
+        { fi: 5,  phase: 'WINDUP',   dispFwd: 18, hiltFwd: 12, hiltLat: -4, tipFwd: -46, tipLat: -4,  airH: 72,  worldY: 1.04 },
+        // F06-F09: ACTIVE LOWERED WAIST-LEVEL IAIJUTSU HORIZON CUT (swept 3-station blade Hilt -> Mid -> Tip at airH=36..42px!)
+        { fi: 6,  phase: 'ACTIVE',   dispFwd: 40, hiltFwd: 44, hiltLat: -4, tipFwd: 152, tipLat: -3,  airH: 40,  worldY: 0.78 },
+        { fi: 7,  phase: 'ACTIVE',   dispFwd: 68, hiltFwd: 58, hiltLat: 0,  tipFwd: 174, tipLat: 2,   airH: 38,  worldY: 0.72 },
+        { fi: 8,  phase: 'ACTIVE',   dispFwd: 86, hiltFwd: 60, hiltLat: 2,  tipFwd: 162, tipLat: 4,   airH: 36,  worldY: 0.70 },
+        { fi: 9,  phase: 'ACTIVE',   dispFwd: 92, hiltFwd: 48, hiltLat: 3,  tipFwd: 136, tipLat: 3,   airH: 42,  worldY: 0.76 },
         // F10-F15: RECOVERY (re-sheath lift; ZERO telegraph, ZERO active collision!)
-        { fi: 10, phase: 'RECOVERY', dispFwd: 140, hiltFwd: 78,  hiltLat: 2,   tipFwd: 192, tipLat: -6,  airH: 126, worldY: 1.32 },
-        { fi: 11, phase: 'RECOVERY', dispFwd: 140, hiltFwd: 68,  hiltLat: 0,   tipFwd: 152, tipLat: -10, airH: 152, worldY: 1.54 },
-        { fi: 12, phase: 'RECOVERY', dispFwd: 136, hiltFwd: 62,  hiltLat: -2,  tipFwd: 102, tipLat: -12, airH: 168, worldY: 1.66 },
-        { fi: 13, phase: 'RECOVERY', dispFwd: 130, hiltFwd: 64,  hiltLat: -3,  tipFwd: 48,  tipLat: -14, airH: 172, worldY: 1.70 },
-        { fi: 14, phase: 'RECOVERY', dispFwd: 124, hiltFwd: 65,  hiltLat: -4,  tipFwd: -12, tipLat: -14, airH: 164, worldY: 1.66 },
-        { fi: 15, phase: 'RECOVERY', dispFwd: 120, hiltFwd: 65,  hiltLat: -4,  tipFwd: -52, tipLat: -14, airH: 154, worldY: 1.62 },
+        { fi: 10, phase: 'RECOVERY', dispFwd: 92, hiltFwd: 38, hiltLat: 2,  tipFwd: 96,  tipLat: -3,  airH: 96,  worldY: 1.28 },
+        { fi: 11, phase: 'RECOVERY', dispFwd: 90, hiltFwd: 34, hiltLat: 0,  tipFwd: 70,  tipLat: -5,  airH: 110, worldY: 1.48 },
+        { fi: 12, phase: 'RECOVERY', dispFwd: 86, hiltFwd: 30, hiltLat: -1, tipFwd: 44,  tipLat: -6,  airH: 118, worldY: 1.58 },
+        { fi: 13, phase: 'RECOVERY', dispFwd: 82, hiltFwd: 32, hiltLat: -2, tipFwd: 18,  tipLat: -7,  airH: 122, worldY: 1.62 },
+        { fi: 14, phase: 'RECOVERY', dispFwd: 76, hiltFwd: 34, hiltLat: -3, tipFwd: -8,  tipLat: -8,  airH: 116, worldY: 1.58 },
+        { fi: 15, phase: 'RECOVERY', dispFwd: 72, hiltFwd: 34, hiltLat: -3, tipFwd: -28, tipLat: -8,  airH: 112, worldY: 1.54 },
       ],
     },
   },
@@ -928,11 +928,11 @@ export function buildFutureDangerTelegraphFromSweptTrace(sweptFrames = [], fairn
   };
 }
 
-function distPointToSeg2D(px, py, ax, ay, bx, by) {
+export function distPointToSeg2D(px, py, ax, ay, bx, by) {
   const vx = bx - ax;
   const vy = by - ay;
   const lenSq = vx * vx + vy * vy;
-  const t = lenSq > 1e-6 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / lenSq)) : 0;
+  const t = lenSq > 1e-8 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / lenSq)) : 0;
   const cx = ax + vx * t;
   const cy = ay + vy * t;
   return Math.hypot(px - cx, py - cy);
@@ -996,11 +996,10 @@ export function evaluateWorld25DWeaponContact({
   }
 
   const hit = minEdgeDist <= playerHurtboxRadius;
-  const grazed = !hit && minEdgeDist <= playerGrazeRadius;
   return {
     hit,
-    grazed,
-    rejectionReason: hit ? null : (grazed ? 'GRAZE_ONLY' : 'OUT_OF_REACH'),
+    grazed: false,
+    rejectionReason: hit ? null : 'OUT_OF_REACH',
     horizontalDistPx: Number.isFinite(minEdgeDist) ? Number(Math.max(0, minEdgeDist).toFixed(2)) : Infinity,
     elevationGapZ: 0,
     weaponBottomZ,
@@ -1008,7 +1007,7 @@ export function evaluateWorld25DWeaponContact({
     targetZMin,
     targetZMax,
     playerHeightZ,
-    hitStation: hit || grazed ? hitStation : null,
+    hitStation: hit ? hitStation : null,
     minCenterDistPx: Number.isFinite(minCenterDist) ? Number(minCenterDist.toFixed(2)) : Infinity,
   };
 }
@@ -1312,13 +1311,12 @@ export function buildAuthoritativeAttackEnvelope({
     const defaultSevHurt = resolveEntity25DSpatialBody({ kind: 'sev', scale: s }).hurtVolume;
     const floorWarningProjection = projectFutureDangerFloorTelegraph(sweptFrames, defaultSevHurt, 6 * s);
 
-    // Unified lowered waist/torso-plane floor warning projection derived strictly from intersecting swept blade frames!
-    const fStart = profile.frames16[activeStart];
+    // Unified lowered waist/torso-plane floor warning projection anchored directly to Ronin's live body/lunge (ZERO dead gap!)
     const fPeak = profile.frames16[8];
-    const minBladeFwd = (fStart.dispFwd + fStart.hiltFwd) * s;
-    const maxBladeFwd = (fPeak.dispFwd + fPeak.tipFwd) * s;
-    const corridorOrigin = transformLocalToArena(originX, originY, aimAngle, minBladeFwd, 0);
-    const corridorLen = Math.max(40 * s, maxBladeFwd - minBladeFwd);
+    const corridorStartFwd = isActive ? Math.max(0, dispFwd) : 0;
+    const maxBladeFwd = Math.max(corridorStartFwd + 40 * s, (fPeak.dispFwd + fPeak.tipFwd) * s);
+    const corridorOrigin = transformLocalToArena(originX, originY, aimAngle, corridorStartFwd, 0);
+    const corridorLen = Math.max(40 * s, maxBladeFwd - corridorStartFwd);
     const corridorHalfW = bladeRadius + 6 * s;
 
     if (!isRecovery) {
@@ -1378,7 +1376,7 @@ export function buildAuthoritativeAttackEnvelope({
       sweptHitboxes,
       futureDangerTelegraph,
       floorWarningProjection,
-      corridor: { origin: corridorOrigin, len: corridorLen, halfW: corridorHalfW, ang: aimAngle, isWarningProjection: true },
+      corridor: { origin: corridorOrigin, len: corridorLen, halfW: corridorHalfW, ang: aimAngle, isWarningProjection: true, followCaster: true, casterRoot: { x: anchorX, y: anchorY } },
     };
   } else if (bossId === 'wobble' && attackId === 'A01' && wobbleA01Frame) {
     const isRecovery = wobbleA01Frame.phase === 'RECOVERY';
@@ -2589,24 +2587,47 @@ export function resolveEntity25DSpatialBody(entity = {}) {
   const scale = Math.max(0.25, Number(e.scale ?? e.scaleMul ?? 1.0) || 1.0);
 
   // Derive socket vertical ratios from real .kpack.json neutralSockets when supplied
+  // Prefer true 3D worldPos[1] heights (orthographic pitch-invariant) over screen pixel deltas
   let ratios = proto.ratios;
   const ns = e.neutralSockets?.S || e.neutralSockets?.E || e.neutralSockets;
-  if (ns?.GROUND_ANCHOR?.pixel && ns?.CROWN_APEX?.pixel) {
+  const clampR = (v) => Number(Math.max(0.05, Math.min(0.98, v)).toFixed(3));
+  if (Array.isArray(ns?.GROUND_ANCHOR?.worldPos) && Array.isArray(ns?.CROWN_APEX?.worldPos)) {
+    const gaY = Number(ns.GROUND_ANCHOR.worldPos[1]);
+    const crownY = Number(ns.CROWN_APEX.worldPos[1]);
+    const span = Math.max(0.25, crownY - gaY);
+    const chestY = Array.isArray(ns.CHEST_CORE?.worldPos) ? Number(ns.CHEST_CORE.worldPos[1]) : (gaY + span * proto.ratios.TORSO);
+    const neckY = Array.isArray(ns.NECK?.worldPos) ? Number(ns.NECK.worldPos[1]) : (gaY + span * proto.ratios.UPPER_BODY);
+    const weapY = Array.isArray(ns.WEAPON_TIP_R?.worldPos) ? Number(ns.WEAPON_TIP_R.worldPos[1]) : (gaY + span * proto.ratios.WEAPON);
+    const torsoR = clampR((chestY - gaY) / span);
+    const upperR = clampR(Math.max(torsoR + 0.08, (neckY - gaY) / span));
+    const headR = clampR(Math.max(upperR + 0.06, 0.90));
+    ratios = {
+      GROUND: 0.0,
+      LOWER_BODY: clampR(torsoR * 0.48),
+      TORSO: torsoR,
+      UPPER_BODY: upperR,
+      HEAD: headR,
+      WEAPON: clampR((weapY - gaY) / span),
+      CUSTOM_CONTACT: clampR(Number.isFinite(e.customContactRatio) ? e.customContactRatio : torsoR),
+    };
+  } else if (ns?.GROUND_ANCHOR?.pixel && ns?.CROWN_APEX?.pixel) {
     const gaY = Number(ns.GROUND_ANCHOR.pixel[1]);
     const crownY = Number(ns.CROWN_APEX.pixel[1]);
     const span = Math.max(20, gaY - crownY);
     const chestY = ns.CHEST_CORE?.pixel ? Number(ns.CHEST_CORE.pixel[1]) : (gaY - span * proto.ratios.TORSO);
     const neckY = ns.NECK?.pixel ? Number(ns.NECK.pixel[1]) : (gaY - span * proto.ratios.UPPER_BODY);
     const weapY = ns.WEAPON_TIP_R?.pixel ? Number(ns.WEAPON_TIP_R.pixel[1]) : (gaY - span * proto.ratios.WEAPON);
-    const clampR = (v) => Number(Math.max(0.05, Math.min(0.98, v)).toFixed(3));
+    const torsoR = clampR((gaY - chestY) / span);
+    const upperR = clampR(Math.max(torsoR + 0.08, (gaY - neckY) / span));
+    const headR = clampR(Math.max(upperR + 0.06, 0.90));
     ratios = {
       GROUND: 0.0,
-      LOWER_BODY: clampR(((gaY - chestY) / span) * 0.48),
-      TORSO: clampR((gaY - chestY) / span),
-      UPPER_BODY: clampR((gaY - neckY) / span),
-      HEAD: clampR(0.90),
+      LOWER_BODY: clampR(torsoR * 0.48),
+      TORSO: torsoR,
+      UPPER_BODY: upperR,
+      HEAD: headR,
       WEAPON: clampR((gaY - weapY) / span),
-      CUSTOM_CONTACT: clampR(Number.isFinite(e.customContactRatio) ? e.customContactRatio : ((gaY - chestY) / span)),
+      CUSTOM_CONTACT: clampR(Number.isFinite(e.customContactRatio) ? e.customContactRatio : torsoR),
     };
   }
 
@@ -2957,21 +2978,64 @@ export function projectFutureDangerFloorTelegraph(sweptFrames = [], targetHurtVo
   };
 }
 
-function testShapeXYAgainstRadius(px, py, radius, shape) {
+function circleOverlapsRotatedEllipse2D(px, py, cx, cy, rx, ry, angle, radius) {
+  const cos = Math.cos(-(angle || 0));
+  const sin = Math.sin(-(angle || 0));
+  const tx = px - cx;
+  const ty = py - cy;
+  const lx = tx * cos - ty * sin;
+  const ly = tx * sin + ty * cos;
+  const a = Math.max(1e-4, rx);
+  const b = Math.max(1e-4, ry);
+  if ((lx * lx) / (a * a) + (ly * ly) / (b * b) <= 1) return true;
+  if (radius <= 0) return false;
+  const ax = Math.abs(lx);
+  const ay = Math.abs(ly);
+  let exT = 0.7071067811865475;
+  let eyT = 0.7071067811865475;
+  const cdiff = a * a - b * b;
+  for (let i = 0; i < 4; i++) {
+    const x = a * exT;
+    const y = b * eyT;
+    const evX = (cdiff * exT * exT * exT) / a;
+    const evY = (-cdiff * eyT * eyT * eyT) / b;
+    const rdx = x - evX;
+    const rdy = y - evY;
+    const qdx = ax - evX;
+    const qdy = ay - evY;
+    const rLen = Math.hypot(rdx, rdy);
+    const qLen = Math.hypot(qdx, qdy);
+    if (qLen <= 1e-12) break;
+    const s = rLen / qLen;
+    const ntx = Math.min(1, Math.max(0, (qdx * s + evX) / a));
+    const nty = Math.min(1, Math.max(0, (qdy * s + evY) / b));
+    const tLen = Math.hypot(ntx, nty);
+    if (tLen <= 1e-12) break;
+    exT = ntx / tLen;
+    eyT = nty / tLen;
+  }
+  const dx = ax - a * exT;
+  const dy = ay - b * eyT;
+  return dx * dx + dy * dy <= radius * radius;
+}
+
+export function testShapeXYAgainstRadius(px, py, radius, shape) {
   if (!shape) return false;
   const r = Math.max(0, Number(radius) || 0);
   const kind = shape.kind || shape.type;
   if (kind === 'swept_multi_capsule' && Array.isArray(shape.segments)) {
     for (let i = 0; i < shape.segments.length; i++) {
       const seg = shape.segments[i];
-      const d = distPointToSeg2D(px, py, seg.x, seg.y, seg.x2 ?? seg.x, seg.y2 ?? seg.y);
+      const d = distPointToSeg2D(px, py, seg.x, seg.y, seg.x2 ?? seg.x1 ?? seg.x, seg.y2 ?? seg.y1 ?? seg.y);
       if (d <= (seg.radius || 0) + r) return true;
     }
     return false;
   }
   if (kind === 'capsule') {
-    if (Number.isFinite(shape.x2) && Number.isFinite(shape.y2)) {
-      return distPointToSeg2D(px, py, shape.x, shape.y, shape.x2, shape.y2) <= (shape.r ?? shape.radius ?? 0) + r;
+    const endX = Number.isFinite(shape.x2) ? shape.x2 : (Number.isFinite(shape.x1) ? shape.x1 : null);
+    const endY = Number.isFinite(shape.y2) ? shape.y2 : (Number.isFinite(shape.y1) ? shape.y1 : null);
+    if (endX !== null && endY !== null) {
+      return distPointToSeg2D(px, py, shape.x, shape.y, endX, endY) <= (shape.r ?? shape.radius ?? 0) + r;
     }
     const ang = shape.angle ?? shape.ang ?? 0;
     const len = shape.length ?? shape.len ?? 0;
@@ -2983,11 +3047,9 @@ function testShapeXYAgainstRadius(px, py, radius, shape) {
     return Math.hypot(px - shape.x, py - shape.y) <= (shape.r ?? shape.radius ?? 0) + r;
   }
   if (kind === 'ellipse') {
-    const rx = Math.max(1, (shape.rx ?? 1) + r);
-    const ry = Math.max(1, (shape.ry ?? shape.rx ?? 1) + r);
-    const dx = (px - shape.x) / rx;
-    const dy = (py - shape.y) / ry;
-    return dx * dx + dy * dy <= 1;
+    const rx = Math.max(1, shape.rx ?? 1);
+    const ry = Math.max(1, shape.ry ?? shape.rx ?? 1);
+    return circleOverlapsRotatedEllipse2D(px, py, shape.x, shape.y, rx, ry, shape.angle ?? shape.ang ?? 0, r);
   }
   if (kind === 'ring') {
     const d = Math.hypot(px - shape.x, py - shape.y);
@@ -3008,19 +3070,31 @@ function testShapeXYAgainstRadius(px, py, radius, shape) {
     }
     return Math.abs(localX) <= (shape.halfW ?? 0) + r && Math.abs(localY) <= (shape.halfH ?? 0) + r;
   }
-  if (kind === 'sector' || kind === 'cone') {
+  if (kind === 'sector' || kind === 'cone' || kind === 'ring_arc') {
     const cx = shape.cx ?? shape.x ?? 0;
     const cy = shape.cy ?? shape.y ?? 0;
     const dx = px - cx;
     const dy = py - cy;
     const d = Math.hypot(dx, dy);
-    const rMin = Math.max(0, (shape.rInner ?? 0) - r);
-    const rMax = (shape.rOuter ?? shape.radius ?? 0) + r;
+    const rawInner = Math.max(0, shape.rInner ?? shape.innerRadius ?? 0);
+    const rawOuter = Math.max(rawInner, shape.rOuter ?? shape.outerRadius ?? shape.radius ?? 0);
+    const rMin = Math.max(0, rawInner - r);
+    const rMax = rawOuter + r;
     if (d < rMin || d > rMax) return false;
     const angCenter = shape.angCenter ?? shape.angle ?? 0;
-    const halfSpan = shape.halfSpan ?? ((shape.arcRad ?? Math.PI * 0.5) * 0.5);
-    const angSlack = d > 1 ? Math.asin(Math.min(1, r / d)) : Math.PI;
-    return normalizeAngleDelta(Math.atan2(dy, dx), angCenter) <= halfSpan + angSlack;
+    const halfSpan = Number.isFinite(shape.halfSpan)
+      ? shape.halfSpan
+      : (Number.isFinite(shape.halfAngle)
+          ? shape.halfAngle
+          : (Number.isFinite(shape.arcSpan) ? shape.arcSpan * 0.5 : ((shape.arcRad ?? Math.PI * 0.5) * 0.5)));
+    if (halfSpan >= Math.PI - 1e-4) return true;
+    if (d <= 1e-6) return rawInner <= r + 1e-6;
+    if (normalizeAngleDelta(Math.atan2(dy, dx), angCenter) <= halfSpan) return true;
+    const aMin = angCenter - halfSpan;
+    const aMax = angCenter + halfSpan;
+    if (distPointToSeg2D(px, py, cx + Math.cos(aMin) * rawInner, cy + Math.sin(aMin) * rawInner, cx + Math.cos(aMin) * rawOuter, cy + Math.sin(aMin) * rawOuter) <= r) return true;
+    if (distPointToSeg2D(px, py, cx + Math.cos(aMax) * rawInner, cy + Math.sin(aMax) * rawInner, cx + Math.cos(aMax) * rawOuter, cy + Math.sin(aMax) * rawOuter) <= r) return true;
+    return false;
   }
   return isPointInsideSpatialShape(px, py, shape);
 }
@@ -3137,13 +3211,12 @@ export function evaluateUniversal25DContact({
       };
     }
     const hit = dist <= effectiveReach;
-    const grazed = !hit && dist <= effectiveReach + (hv.grazeRadius - hv.innerRadius);
     return {
       hit,
-      grazed,
-      status: hit ? 'HIT' : (grazed ? 'GRAZE' : 'SAFE'),
+      grazed: false,
+      status: hit ? 'HIT' : 'SAFE',
       resolution,
-      rejectionReason: hit ? null : (grazed ? 'GRAZE_ONLY' : 'OUT_OF_REACH'),
+      rejectionReason: hit ? null : 'OUT_OF_REACH',
       targetKind: targetBody.entityKind,
       targetZBand,
       weaponZBand,
@@ -3162,12 +3235,12 @@ export function evaluateUniversal25DContact({
       playerY: hv.y,
       playerBaseZ: hv.baseZ,
       playerHurtboxRadius: hv.innerRadius,
-      playerGrazeRadius: hv.grazeRadius,
       playerHeightZ: hv.height,
     });
     return {
       ...res,
-      status: res.hit ? 'HIT' : (res.grazed ? 'GRAZE' : 'SAFE'),
+      grazed: false,
+      status: res.hit ? 'HIT' : 'SAFE',
       resolution,
       targetKind: targetBody.entityKind,
       targetZBand,
@@ -3177,13 +3250,12 @@ export function evaluateUniversal25DContact({
 
   // Hybrid Models 2b / 3 / 4 / 5: Explicit 2.5D Shape (SWEPT_MELEE fallback shape, PROJECTILE, GROUND_AOE, PERSISTENT_FIELD)
   const hit = testShapeXYAgainstRadius(hv.x, hv.y, hv.innerRadius, shape);
-  const grazed = !hit && testShapeXYAgainstRadius(hv.x, hv.y, hv.grazeRadius, shape);
   return {
     hit,
-    grazed,
-    status: hit ? 'HIT' : (grazed ? 'GRAZE' : 'SAFE'),
+    grazed: false,
+    status: hit ? 'HIT' : 'SAFE',
     resolution,
-    rejectionReason: hit ? null : (grazed ? 'GRAZE_ONLY' : 'OUT_OF_REACH'),
+    rejectionReason: hit ? null : 'OUT_OF_REACH',
     targetKind: targetBody.entityKind,
     targetZBand,
     weaponZBand,
