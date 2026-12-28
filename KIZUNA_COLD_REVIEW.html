@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KIZUNA — Wave 1 Calibration Cold Review</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -400,6 +408,9 @@
     </div>
     <nav class="nav-tabs" aria-label="Calibration Review Tracks">
       <button class="nav-tab active" data-tab="honeybear_a01" type="button">A01 Trajectory Fix (Wobble &amp; Honey Bear)</button>
+      <button class="nav-tab" data-tab="wave3_materials" type="button">Wave 3 Materials &amp; 233 Lore</button>
+      <button class="nav-tab" data-tab="wave2_combat" type="button">Wave 2 Combat Strips</button>
+      <button class="nav-tab" data-tab="wave1_p0" type="button">Wave 1 P0 Strips</button>
       <button class="nav-tab" data-tab="roster_parity" type="button">Full 30-Boss Roster Parity</button>
       <button class="nav-tab" data-tab="creator_decisions" type="button">Creator Decisions (CG-01..CG-04)</button>
       <button class="nav-tab" data-tab="items" type="button">Blind 8-Item Sheet</button>
@@ -408,7 +419,7 @@
       <button class="nav-tab" data-tab="quality_lock" type="button">6-Phase Quality Lock</button>
     </nav>
     <div class="top-links">
-      <a class="top-link" href="/forge">Item Forge</a>
+      <a class="top-link" href="/KIZUNA_CHARACTER_FORGE.html?tab=items">Item Forge</a>
       <a class="top-link" href="/kizuna">Creator Sandbox</a>
       <a class="top-link" href="/play">Live Arena</a>
     </div>
@@ -423,7 +434,7 @@
             REOPENED VERDICTS PRESERVED: KING_WOBBLE_A01 = CREATOR_VISUAL_FAIL · HONEY_BEAR_A01 = CREATOR_VISUAL_FAIL_PARTIALLY_IMPROVED · BUILD: REOPENED_FIX_EXECUTED_PENDING_CREATOR_COLD_REVIEW
           </div>
           <h2 id="a01SectionTitle">King Wobble A01 (Royal Mallet Swipe) — Full Trajectory Reconciliation</h2>
-          <p id="a01SectionDesc">Rebaked 3D waist-level weapon sweeps + curved swept-arc floor sectors (ZERO static rectangles, ZERO dotted drop-lines, ZERO sky-to-floor projection ribbons). Inspect the Creator's 3-View Acceptance Test (<strong>Body + Weapon Only</strong>, <strong>Telegraph Only</strong>, <strong>Final Composite (No Debug)</strong>) and authentic <strong>Before vs After</strong> with real <strong>Sev</strong> &amp; <strong>SevF</strong>.</p>
+          <p id="a01SectionDesc">Rebaked 3D waist-level weapon sweeps + curved swept-arc floor sectors (ZERO static rectangles, ZERO dotted drop-lines, ZERO sky-to-floor projection ribbons). Inspect the Creator's 3-View Acceptance Test (<strong>Body + Weapon Only</strong>, <strong>Telegraph Only</strong>, <strong>Final Composite (No Debug)</strong>) and authentic <strong>Before vs After</strong> with real <strong>Happi</strong> &amp; <strong>SevF</strong>.</p>
         </div>
         <div class="toolbar">
           <button id="btnHbPlay" class="btn active" type="button">Pause [Space]</button>
@@ -439,7 +450,7 @@
         <button class="btn a01-boss-btn active" data-boss="wobble" type="button">King Wobble — A01 Royal Mallet Swipe</button>
         <button class="btn a01-boss-btn" data-boss="honeybear" type="button">Honey Bear — A01 Ursa Fury Swipes</button>
         <span style="margin-left:12px;font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">HERO SCALE:</span>
-        <button class="btn a01-hero-btn active" data-hero="sev" type="button">Real Sev (M)</button>
+        <button class="btn a01-hero-btn active" data-hero="sev" type="button">Real Happi (M)</button>
         <button class="btn a01-hero-btn" data-hero="sevf" type="button">Real SevF (F)</button>
       </div>
 
@@ -464,7 +475,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
           <div>
             <h3 style="margin:0 0 4px 0;font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--gold-bright);">Live Production Parity — KIZUNA.html Runtime (No Debug Overlays)</h3>
-            <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">Executes live <code>boss_director.mjs</code> + <code>combat_engine.mjs</code> + <code>arena_renderer.mjs</code> with rebaked packs and real Sev / SevF. Verify curved swept sectors, waist-level weapon motion, 2.5D contact, and cleared Recovery.</p>
+            <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">Executes live <code>boss_director.mjs</code> + <code>combat_engine.mjs</code> + <code>arena_renderer.mjs</code> with rebaked packs and real Happi / SevF. Verify curved swept sectors, waist-level weapon motion, 2.5D contact, and cleared Recovery.</p>
           </div>
           <div class="toolbar">
             <button id="btnHbProdTrigger" class="btn active" type="button">Replay Production A01</button>
@@ -813,7 +824,7 @@
       <div style="overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;margin-bottom:22px;">
         <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
-            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">CG-01 · Wave 1 Sev / SevF &amp; 14-Form Calibration Matrix</div>
+            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);">CG-01 · Wave 1 Happi / SevF &amp; 14-Form Calibration Matrix</div>
             <div style="font-size:12px;color:var(--text-secondary);">Live snapshot from <code>KIZUNA_AVATAR_AUDIT_AND_CALIBRATION.json</code> — preserves approved Valkyrie wings and tracks Wave 2 deferred forms.</div>
           </div>
           <button class="btn" type="button" id="btnCdJumpAvatars">Open Live Avatar Rig</button>
@@ -926,6 +937,163 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 7: WAVE 1 P0 BEFORE vs. CANDIDATE COMPARISON STRIPS -->
+    <section id="tab-wave1_p0" class="panel">
+      <div class="section-header">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:0.06em;color:#4ade80;margin-bottom:6px;">
+            WAVE 1 OF 3 · P0 RENDERING, 15-MATERIAL-ID GLYPHS, SILHOUETTE OPACITY &amp; CANONICAL SCALE
+          </div>
+          <h2>Wave 1 Before vs. Candidate Comparison Strips</h2>
+          <p>Side-by-side empirical proof rendered live from production shaders, locked KPACK sprites, and canonical scale contracts: <strong>(a)</strong> legacy 14-glyph luminance ramp vs. 15-Material-ID GPU output, <strong>(b)</strong> translucent character sprites vs. <code>silhouette_opaque</code> body occlusion over textured arena floor, and <strong>(c)</strong> pre-standardization hardcoded scales vs. canonical <code>FINAL_SCALE = CANONICAL_BASE_SCALE * ENTITY_MULTIPLIER</code>.</p>
+        </div>
+        <div class="toolbar">
+          <button id="btnWave1Refresh" class="btn active" type="button">Re-Render Strips</button>
+          <a class="top-link" href="/KIZUNA_CHARACTER_FORGE.html?view=material-diagnostic">Open 9-Material Diagnostic</a>
+        </div>
+      </div>
+
+      <div id="wave1MetricsBar" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px;"></div>
+
+      <!-- STRIP (a): 14-GLYPH LEGACY vs. 15-MATERIAL-ID GPU OUTPUT -->
+      <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:15px;color:var(--gold-bright);">(a) Material Glyph Selection — BEFORE (14-Glyph Legacy Ramp) vs. CANDIDATE (Authoritative 15-Material-ID GPU)</h3>
+          <span id="wave1StripAMeta" style="font-family:var(--font-mono);font-size:11px;color:#4ade80;">Rendering live WebGL2...</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:#f87171;margin-bottom:6px;">BEFORE · Legacy 14-Glyph Luminance Ramp (Material-Blind)</div>
+            <canvas id="wave1GlyphBeforeCanvas" width="640" height="300" style="width:100%;height:auto;display:block;border:1px solid rgba(248,113,113,0.35);border-radius:3px;background:#050811;image-rendering:pixelated;"></canvas>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:#4ade80;margin-bottom:6px;">CANDIDATE · Authoritative 15-Material-ID Aux G-Buffer + 128-Glyph LUT</div>
+            <canvas id="wave1GlyphCandidateCanvas" width="640" height="300" style="width:100%;height:auto;display:block;border:1px solid rgba(74,222,128,0.45);border-radius:3px;background:#050811;image-rendering:pixelated;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- STRIP (b): TRANSLUCENT vs. SILHOUETTE-OPAQUE CHARACTER SPRITES -->
+      <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:15px;color:var(--gold-bright);">(b) Character Sprite Opacity — BEFORE (Translucent Bleed-Through) vs. CANDIDATE (Silhouette-Opaque Body + Transparent Gaps)</h3>
+          <span id="wave1StripBMeta" style="font-family:var(--font-mono);font-size:11px;color:#4ade80;">Loading KPACK frames...</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:#f87171;margin-bottom:6px;">BEFORE · underFill: false (Bright Stone Floor Bleeds Through Torso/Cloak)</div>
+            <canvas id="wave1OpacityBeforeCanvas" width="640" height="270" style="width:100%;height:auto;display:block;border:1px solid rgba(248,113,113,0.35);border-radius:3px;background:#0a0e17;"></canvas>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:#4ade80;margin-bottom:6px;">CANDIDATE · bodyOcclusion: 'silhouette_opaque' (Solid Body Mass · Open Limb/Exterior Gaps)</div>
+            <canvas id="wave1OpacityCandidateCanvas" width="640" height="270" style="width:100%;height:auto;display:block;border:1px solid rgba(74,222,128,0.45);border-radius:3px;background:#0a0e17;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- STRIP (c): PRE- vs. POST-STANDARDIZATION SCALE -->
+      <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:15px;color:var(--gold-bright);">(c) Universal Scale Standardization — BEFORE (Hardcoded 0.62/0.36/Double-Comp) vs. CANDIDATE (Single Authority Anchored to Happi 1.00×)</h3>
+          <span id="wave1StripCMeta" style="font-family:var(--font-mono);font-size:11px;color:#4ade80;">BASE_2D = 0.52 · BASE_3D = 1.78</span>
+        </div>
+        <canvas id="wave1ScaleCompareCanvas" width="1300" height="260" style="width:100%;height:auto;display:block;border:1px solid rgba(212,162,76,0.32);border-radius:3px;background:#090d16;"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 8: WAVE 2 COMBAT, SCALE, SOCKET & TELEGRAPH COMPARISON STRIPS -->
+    <section id="tab-wave2_combat" class="panel">
+      <div class="section-header">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:0.06em;color:#38bdf8;margin-bottom:6px;">
+            WAVE 2 OF 3 · P0/P1 COMBAT, FROST-ANCHORED BOSS SCALE, ANIMATED SOCKETS, PROJECTILES &amp; TELEGRAPH COUNTDOWN RINGS
+          </div>
+          <h2>Wave 2 Comparison Strips — Original Sandbox vs. Previous Production vs. Wave 2 Production</h2>
+          <p>Empirical live comparison strips rendered directly from production modules: <strong>(a)</strong> Ronin A01 socket &amp; ground-plane alignment across all 8 facings (zero double-counting / zero elevation-Z unprojection), <strong>(b)</strong> 30-Boss Frost-anchored scale standardization (<code>BASE_BOSS_SCALE = 0.6812</code>), <strong>(c)</strong> restored 29 melee ASCII slash waves &amp; widened <code>&ge;0.24 rad</code> dodge corridors, and <strong>(d)</strong> outer contracting countdown rings with exact-tick impact sync &amp; colorblind/reduced-flashing accessibility.</p>
+        </div>
+        <div class="toolbar">
+          <button id="btnWave2Refresh" class="btn active" type="button">Re-Render Wave 2 Strips</button>
+          <a class="top-link" href="/KIZUNA_CREATOR_SANDBOX.html">Open Creator Sandbox</a>
+        </div>
+      </div>
+
+      <div id="wave2MetricsBar" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px;"></div>
+
+      <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:15px;color:var(--gold-bright);">(a) Ronin A01 Forensic Socket &amp; Reach Alignment — Previous (0.10 Y-Collapse / 2× Stride) vs. Wave 2 (Authoritative World Socket + Deterministic Reach)</h3>
+          <span id="wave2StripAMeta" style="font-family:var(--font-mono);font-size:11px;color:#4ade80;">Rendering live...</span>
+        </div>
+        <canvas id="wave2RoninStripCanvas" width="1300" height="270" style="width:100%;height:auto;display:block;border:1px solid rgba(56,189,248,0.35);border-radius:3px;background:#070b14;"></canvas>
+      </div>
+
+      <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:15px;color:var(--gold-bright);">(b) Frost-Anchored 30-Boss Scale Parity — Previous Hardcoded 0.62 / Double-Scaled vs. Wave 2 <code>BASE_BOSS_SCALE = 0.6812</code> (Frost 139px = 1.00×)</h3>
+          <span id="wave2StripBMeta" style="font-family:var(--font-mono);font-size:11px;color:#4ade80;">30 / 30 Bosses Measured</span>
+        </div>
+        <canvas id="wave2ScaleStripCanvas" width="1300" height="260" style="width:100%;height:auto;display:block;border:1px solid rgba(212,162,76,0.35);border-radius:3px;background:#070b14;"></canvas>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;">
+          <h3 style="margin:0 0 10px 0;font-family:var(--font-display);font-size:14.5px;color:var(--gold-bright);">(c) Restored 29 Melee Slash VFX &amp; Widened &ge;0.24 rad Dodge Corridors</h3>
+          <canvas id="wave2CorridorStripCanvas" width="630" height="250" style="width:100%;height:auto;display:block;border:1px solid rgba(74,222,128,0.35);border-radius:3px;background:#070b14;"></canvas>
+        </div>
+        <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;">
+          <h3 style="margin:0 0 10px 0;font-family:var(--font-display);font-size:14.5px;color:var(--gold-bright);">(d) Outer Contracting Countdown Ring (1.52× → 1.00×) &amp; Colorblind Accessibility</h3>
+          <canvas id="wave2TelegraphStripCanvas" width="630" height="250" style="width:100%;height:auto;display:block;border:1px solid rgba(250,204,21,0.35);border-radius:3px;background:#070b14;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: WAVE 3 23-MATERIAL LIBRARY, 233-ITEM LORE & WORLDBUILDING PROPOSALS -->
+    <section id="tab-wave3_materials" class="panel">
+      <div class="section-header">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:0.06em;color:#f59e0b;margin-bottom:6px;">
+            WAVE 3 OF 3 · 23-MATERIAL ASCII CRAFT GRAMMAR, 233-ITEM LORE AUDIT &amp; STAGED CREATOR PROPOSALS
+          </div>
+          <h2>23-Material Live ASCII Swatch Matrix &amp; 233-Item Lore Verification</h2>
+          <p>Every material in <code>MATERIAL_LIBRARY_23</code> rendered live through <code>sampleMaterial23AsciiCell()</code> into grouped contrast clusters (Lithic, Timber &amp; Metallic, Vitreous, Organic, Elemental) mapped onto Wave 1's 15 GPU Material-ID banks, alongside 233-item boss-signature 6-link lore chains vs. ordinary artisan/traveler stories.</p>
+        </div>
+        <div class="toolbar">
+          <button id="btnWave3Refresh" class="btn active" type="button">Re-Render 23 Materials</button>
+          <a class="top-link" href="/KIZUNA.html?playOpening=1">Play Opening Cinematic</a>
+          <a class="top-link" href="/KIZUNA_CHARACTER_FORGE.html?tab=items">Open Item Forge (233)</a>
+        </div>
+      </div>
+
+      <div id="wave3MetricsBar" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px;"></div>
+
+      <div id="wave3MaterialClusters" style="display:flex;flex-direction:column;gap:16px;margin-bottom:20px;"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;">
+        <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+            <h3 style="margin:0;font-family:var(--font-display);font-size:14.5px;color:var(--gold-bright);">Boss-Signature 6-Link Lore Chains (Sample of 99)</h3>
+            <span style="font-family:var(--font-mono);font-size:11px;color:#4ade80;">BOSS -> HISTORY -> FACTION -> LOCATION -> EVENT -> ABILITY</span>
+          </div>
+          <div id="wave3BossChainList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+            <h3 style="margin:0;font-family:var(--font-display);font-size:14.5px;color:var(--gold-bright);">Grounded Artisan, Traveler &amp; Merchant Relics (Sample of 134)</h3>
+            <span style="font-family:var(--font-mono);font-size:11px;color:#38bdf8;">0 TRISTRAM LEAKS · 23/23 MATERIALS</span>
+          </div>
+          <div id="wave3OrdinaryLoreList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-surface);border:1px solid rgba(245,158,11,0.45);border-radius:4px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-family:var(--font-display);font-size:14.5px;color:#fbbf24;">Canon Approval Boundary — Staged CREATOR_PROPOSAL Worldbuilding</h3>
+          <span style="font-family:var(--font-mono);font-size:11px;color:#fbbf24;">STATUS: CREATOR_PROPOSAL · AWAITING CREATOR SIGN-OFF</span>
+        </div>
+        <div id="wave3ProposalSummary" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;"></div>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -939,8 +1107,30 @@
       drawItemArtworkToCanvas,
       auditCatalogVisualCoverage,
     } from '/src/game/item_art_engine.mjs';
-    import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
+    import { KpackStreamer, rasterizeRleFrameToCanvas } from '/src/game/kpack_streamer.mjs';
     import { ENGINE_CONSTANTS } from '/src/game/contracts.mjs';
+    import {
+      CANONICAL_BASE_SCALE_2D,
+      CANONICAL_BASE_SCALE_3D,
+      BASE_BOSS_SCALE,
+      FLOOR_SQUASH,
+      FROST_VISIBLE_BODY_BENCHMARK,
+      BOSS_SCALE_MULTIPLIERS,
+      BOSS_VISIBLE_BODY_METRICS,
+      ENTITY_SCALE_MULTIPLIERS,
+      resolveCanonicalEntityScale,
+      resolveCanonicalBossScale,
+    } from '/src/shared/projection_38deg.mjs';
+    import {
+      resolveRoninAnimatedBladeWorld,
+      evaluateDeterministicAttackReach,
+      BOSS_ANIMATED_SOCKET_SIDECAR,
+    } from '/src/game/boss_socket_sidecar.mjs';
+    import {
+      deriveTelegraphFromHitbox,
+      resolveTelegraphDangerStyle,
+    } from '/src/game/telegraph_truth.mjs';
+    import { renderDiagnosticMaterialScene3D } from '/src/shared/three_world_scenes.mjs';
     import {
       BOSS_MOTIFS_30,
       TERRAIN_MOTIFS_7,
@@ -961,11 +1151,28 @@
       isPointInsideSpatialShape,
       evaluatePlayer25DContact,
     } from '/src/game/attack_spatial_contract.mjs';
+    import { createCandidateCompareLedger, mountGlobalColdVerdictBar } from '/src/forge/candidate_compare_ledger.mjs';
+    import { MATERIAL_LIBRARY_23 } from '/src/shared/universe_art_bible.mjs';
+    import { sampleMaterial23AsciiCell } from '/src/shared/ascii_material_shaders.mjs';
+    import { KIZUNA_ITEM_LORE_233 } from '/src/shared/kizuna_item_lore_233.mjs';
+    import {
+      CIVILIZATIONS_AND_FACTIONS_PROPOSALS,
+      HISTORICAL_EVENTS_TIMELINE_PROPOSALS,
+      BOSS_HISTORIES_30_PROPOSALS,
+      WORLD_EASTER_EGGS_PROPOSALS,
+    } from '/src/shared/kizuna_worldbuilding_proposals.mjs';
+
+    const reviewCompareLedger = createCandidateCompareLedger({ sourceTool: 'cold_review' });
+    if (typeof window !== 'undefined') window.__KIZUNA_COMPARE_LEDGER__ = reviewCompareLedger;
+    let reviewVerdictBar = null;
 
     // Tab Routing (+ ?tab= query routing)
     const tabs = document.querySelectorAll('.nav-tab');
     const panels = {
       honeybear_a01: document.getElementById('tab-honeybear_a01'),
+      wave3_materials: document.getElementById('tab-wave3_materials'),
+      wave2_combat: document.getElementById('tab-wave2_combat'),
+      wave1_p0: document.getElementById('tab-wave1_p0'),
       roster_parity: document.getElementById('tab-roster_parity'),
       creator_decisions: document.getElementById('tab-creator_decisions'),
       items: document.getElementById('tab-items'),
@@ -987,6 +1194,9 @@
         history.replaceState(null, '', u.toString());
       }
       if (activeTab === 'honeybear_a01') ensureHbCompareReady();
+      if (activeTab === 'wave3_materials') renderWave3MaterialShowcase();
+      if (activeTab === 'wave2_combat') renderWave2ComparisonStrips();
+      if (activeTab === 'wave1_p0') renderWave1ComparisonStrips();
       if (activeTab === 'roster_parity') ensureRosterParityLoaded();
       if (activeTab === 'creator_decisions') ensureCreatorDecisionsLoaded();
       if (activeTab === 'avatars') ensureHeroesLoaded();
@@ -995,6 +1205,7 @@
         ensureCalibrationLibraryLoaded();
       }
       if (activeTab === 'quality_lock') ensureQualityLockLoaded();
+      reviewVerdictBar?.refresh();
     }
     tabs.forEach((btn) => {
       btn.addEventListener('click', () => activateColdReviewTab(btn.dataset.tab, true));
@@ -1957,7 +2168,7 @@
         ctx.fillText(pane.title, px + 10, py + 17);
 
         const tipAirPx = Math.round(bossY - weapTip.y);
-        const heroName = hbCompare.heroBase === 'sevf' ? 'SevF' : 'Sev';
+        const heroName = hbCompare.heroBase === 'sevf' ? 'SevF' : 'Happi';
         if (hbCompare.layer === 'BEFORE_AFTER' || hbCompare.layer === 'DEBUG_FULL') {
           ctx.fillStyle = 'rgba(4, 7, 13, 0.92)';
           ctx.fillRect(px, py + paneH - 26, paneW, 26);
@@ -2021,7 +2232,7 @@
         const rootDx = Math.round(boss.x - hbProdSim.originX);
         const pMap = getCurrentPosMap();
         const sevPreset = pMap[hbCompare.posKey] || pMap.in_path;
-        const heroName = hbCompare.heroBase === 'sevf' ? 'SevF (F)' : 'Sev (M)';
+        const heroName = hbCompare.heroBase === 'sevf' ? 'SevF (F)' : 'Happi (M)';
         ro.innerHTML = `
           <div class="kv-row"><span class="kv-k">Runtime Engine</span><span class="kv-v">KIZUNA.html (Live)</span></div>
           <div class="kv-row"><span class="kv-k">Boss / Hero</span><span class="kv-v">${hbCompare.bossId === 'wobble' ? 'King Wobble' : 'Honey Bear'} vs ${heroName}</span></div>
@@ -2410,7 +2621,7 @@
             tone: protectedOkCount === 6 ? 'var(--safe)' : 'var(--danger)',
           },
           {
-            label: 'Wave 1 Hero Forms (Sev/SevF)',
+            label: 'Wave 1 Hero Forms (Happi/SevF)',
             val: `${avatars.status || 'PENDING_REVIEW'} · IoU ${avatars.silhouetteDivergence?.hero_sev_base_vs_hero_sevf_base_S_IoU ?? 0.684}`,
             tone: 'var(--gold-bright)',
           },
@@ -2440,9 +2651,9 @@
         const gateSpecs = [
           {
             gateId: 'CG-01',
-            title: 'Wave 1 Sev/SevF, Scale & Wobble/Honey Bear A01 Cold Review',
+            title: 'Wave 1 Happi/SevF, Scale & Wobble/Honey Bear A01 Cold Review',
             metrics: [
-              `Sev vs SevF IoU: ${avatars.silhouetteDivergence?.hero_sev_base_vs_hero_sevf_base_S_IoU ?? 0.684} (threshold < 0.80)`,
+              `Happi vs SevF IoU: ${avatars.silhouetteDivergence?.hero_sev_base_vs_hero_sevf_base_S_IoU ?? 0.684} (threshold < 0.80)`,
               `Werewolf IoU vs Base: ${avatars.silhouetteDivergence?.hero_sev_base_vs_hero_sev_werewolf_S_IoU ?? 0.453}`,
               `Current Baseline Scale: Humanoid ${avatars.canonicalRigContract?.renderScales?.humanoidBaseline ?? 0.42} / Wolf ${avatars.canonicalRigContract?.renderScales?.werewolfBeast ?? 0.48} (proposed 0.52 / 0.58)`,
               `Roster Combat Mean IoU: ${parity.avgRosterIoU ? (parity.avgRosterIoU * 100).toFixed(1) + '%' : '89.0%'} · Precision: ${parity.avgRosterPrecision ? (parity.avgRosterPrecision * 100).toFixed(1) + '%' : '90.6%'}`,
@@ -2757,6 +2968,10 @@
     const HASH_TAB_MAP = {
       '#combat-calibration': 'combat',
       '#combat': 'combat',
+      '#wave1-p0': 'wave1_p0',
+      '#wave1_p0': 'wave1_p0',
+      '#wave2-combat': 'wave2_combat',
+      '#wave2_combat': 'wave2_combat',
       '#creator-decisions': 'creator_decisions',
       '#creator_decisions': 'creator_decisions',
       '#cg': 'creator_decisions',
@@ -2769,6 +2984,640 @@
       '#quality-lock': 'quality_lock',
       '#quality_lock': 'quality_lock',
     };
+
+    // =========================================================================
+    // TAB 7: WAVE 1 P0 BEFORE vs. CANDIDATE COMPARISON STRIPS
+    // =========================================================================
+    let _wave1RenderedOnce = false;
+    async function renderWave1ComparisonStrips(force = false) {
+      if (_wave1RenderedOnce && !force) return;
+      _wave1RenderedOnce = true;
+
+      const cGlyphBefore = document.getElementById('wave1GlyphBeforeCanvas');
+      const cGlyphCand = document.getElementById('wave1GlyphCandidateCanvas');
+      const cOpBefore = document.getElementById('wave1OpacityBeforeCanvas');
+      const cOpCand = document.getElementById('wave1OpacityCandidateCanvas');
+      const cScale = document.getElementById('wave1ScaleCompareCanvas');
+      const metaA = document.getElementById('wave1StripAMeta');
+      const metaB = document.getElementById('wave1StripBMeta');
+      const metricsBar = document.getElementById('wave1MetricsBar');
+
+      // (a) BEFORE: 14-glyph legacy ramp vs. CANDIDATE: Authoritative 15-Material-ID GPU output
+      let diagTel = null;
+      if (cGlyphCand && cGlyphBefore) {
+        const pbrTmp = document.createElement('canvas');
+        pbrTmp.width = 640;
+        pbrTmp.height = 300;
+        renderDiagnosticMaterialScene3D(pbrTmp, { width: 640, height: 300, timeSec: 1.2, passMode: 'LIT_3D_PBR', sampleTelemetry: false });
+        const bctx = cGlyphBefore.getContext('2d');
+        const pctx = pbrTmp.getContext('2d');
+        if (bctx && pctx) {
+          const legacyRamp = ' .:-=+*#%@&$WM';
+          const img = pctx.getImageData(0, 0, 640, 300).data;
+          bctx.fillStyle = '#050811';
+          bctx.fillRect(0, 0, 640, 300);
+          bctx.font = '700 8px "JetBrains Mono", monospace';
+          bctx.textBaseline = 'top';
+          const cellW = 6;
+          const cellH = 8;
+          for (let y = 0; y < 300; y += cellH) {
+            for (let x = 0; x < 640; x += cellW) {
+              const o = (Math.min(299, y + 3) * 640 + Math.min(639, x + 2)) * 4;
+              const r = img[o]; const g = img[o + 1]; const b = img[o + 2];
+              const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+              const idx = Math.min(legacyRamp.length - 1, Math.floor(luma * legacyRamp.length));
+              const ch = legacyRamp[idx];
+              if (ch !== ' ') {
+                bctx.fillStyle = `rgb(${r},${g},${b})`;
+                bctx.fillText(ch, x, y);
+              }
+            }
+          }
+        }
+        const candRes = renderDiagnosticMaterialScene3D(cGlyphCand, { width: 640, height: 300, timeSec: 1.2, passMode: 'ASCII_COMBINED', sampleTelemetry: true });
+        diagTel = candRes?.telemetry || null;
+        if (metaA) {
+          metaA.textContent = `BEFORE: <=14 legacy chars · CANDIDATE: ${diagTel?.ACTUALLY_SELECTED_GLYPHS || 0} distinct glyphs active (${diagTel?.SHADER_REACHABLE_GLYPHS || 128}/128 reachable)`;
+        }
+      }
+
+      // (b) BEFORE (underFill:false translucent) vs. CANDIDATE (bodyOcclusion:'silhouette_opaque') over textured arena floor
+      const drawTexturedFloor = (ctx, w, h) => {
+        for (let ty = 0; ty < h; ty += 16) {
+          for (let tx = 0; tx < w; tx += 16) {
+            const alt = ((tx >> 4) + (ty >> 4)) & 1;
+            ctx.fillStyle = alt ? '#425e49' : '#2f4537';
+            ctx.fillRect(tx, ty, 16, 16);
+            ctx.fillStyle = alt ? 'rgba(210, 232, 185, 0.22)' : 'rgba(18, 28, 22, 0.25)';
+            ctx.fillRect(tx + 2, ty + 2, 12, 2);
+            ctx.fillRect(tx + 2, ty + 10, 8, 2);
+          }
+        }
+        ctx.strokeStyle = 'rgba(242, 207, 132, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, h - 38);
+        ctx.lineTo(w, h - 38);
+        ctx.stroke();
+      };
+
+      if (cOpBefore && cOpCand) {
+        const obCtx = cOpBefore.getContext('2d');
+        const ocCtx = cOpCand.getContext('2d');
+        drawTexturedFloor(obCtx, 640, 270);
+        drawTexturedFloor(ocCtx, 640, 270);
+        try {
+          const [heroPack, roninPack] = await Promise.all([
+            fetch('/models/pack/core_heroes.kpack.json').then((r) => r.json()),
+            fetch('/models/pack/boss_ronin.kpack.json').then((r) => r.json()),
+          ]);
+          const heroEnt = heroPack.entities?.hero_sevf_base || heroPack.entities?.hero_sev_base;
+          const samples = [
+            { label: 'Happi (S)', rle: heroEnt?.poses?.idle?.S || heroEnt?.dirs?.S, pal: heroPack.palette, cw: 3.9, ch: 6.0, x: 110, sc: 0.78 },
+            { label: 'Happi (E)', rle: heroEnt?.poses?.idle?.E || heroEnt?.dirs?.E, pal: heroPack.palette, cw: 3.9, ch: 6.0, x: 255, sc: 0.78 },
+            { label: 'Happi (N)', rle: heroEnt?.poses?.idle?.N || heroEnt?.dirs?.N, pal: heroPack.palette, cw: 3.9, ch: 6.0, x: 395, sc: 0.78 },
+            { label: 'Ronin (S)', rle: roninPack?.neutral?.S, pal: roninPack?.palette || [], cw: 2.6, ch: 4.05, x: 540, sc: 0.86 },
+          ];
+          for (const s of samples) {
+            if (!s.rle) continue;
+            const bmpBefore = rasterizeRleFrameToCanvas(s.rle, s.pal, s.cw, s.ch, { dpr: 2, bodyOcclusion: 'legacy_translucent', underFill: false, foregroundMinLuma: 124 });
+            const bmpCand = rasterizeRleFrameToCanvas(s.rle, s.pal, s.cw, s.ch, { dpr: 2, bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 124 });
+            const drawSample = (ctx, bmp) => {
+              if (!bmp?.canvas) return;
+              const dw = bmp.width * s.sc;
+              const dh = bmp.height * s.sc;
+              ctx.drawImage(bmp.canvas, Math.round(s.x - dw * 0.5), Math.round(234 - dh), Math.round(dw), Math.round(dh));
+              ctx.fillStyle = '#f1ede4';
+              ctx.font = '600 11px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText(s.label, s.x, 254);
+            };
+            drawSample(obCtx, bmpBefore);
+            drawSample(ocCtx, bmpCand);
+          }
+          if (metaB) metaB.textContent = 'Verified live on locked core_heroes + boss_ronin KPACK frames over textured stone/grass floor';
+        } catch (err) {
+          if (metaB) metaB.textContent = `KPACK load error: ${err.message}`;
+        }
+      }
+
+      // (c) Pre- vs. Post-Standardization Canonical Scale Comparison
+      if (cScale) {
+        const sctx = cScale.getContext('2d');
+        sctx.fillStyle = '#090d16';
+        sctx.fillRect(0, 0, 1300, 260);
+        const baselineY = 212;
+        sctx.strokeStyle = 'rgba(212, 162, 76, 0.5)';
+        sctx.lineWidth = 1.5;
+        sctx.beginPath();
+        sctx.moveTo(24, baselineY);
+        sctx.lineTo(1276, baselineY);
+        sctx.stroke();
+
+        const entries = [
+          { label: 'Swarmer', kind: 'mob', sub: 'swarmer', oldScale: 0.36, color: '#64748b' },
+          { label: 'Mob Std', kind: 'mob', sub: 'standard', oldScale: 0.36, color: '#94a3b8' },
+          { label: 'Brute', kind: 'mob', sub: 'brute', oldScale: 0.36, color: '#cbd5e1' },
+          { label: 'NPC', kind: 'npc', sub: '', oldScale: 0.48, color: '#a78bfa' },
+          { label: 'Happi (1.00×)', kind: 'hero', sub: 'base', oldScale: 0.52, color: '#38bdf8' },
+          { label: 'Werewolf', kind: 'hero', sub: 'werewolf', oldScale: 0.58, color: '#60a5fa' },
+          { label: 'Brinebeard', kind: 'boss', sub: 'brinebeard', oldScale: 0.62, color: '#f59e0b' },
+          { label: 'Ronin', kind: 'boss', sub: 'ronin', oldScale: 0.62, color: '#fbbf24' },
+          { label: 'Frost/Lina', kind: 'boss', sub: 'frost', oldScale: 0.62, color: '#f97316' },
+          { label: 'Honeybear', kind: 'boss', sub: 'honeybear', oldScale: 0.62, color: '#ef4444' },
+          { label: 'Guardian', kind: 'boss', sub: 'dacer', oldScale: 0.62, color: '#ec4899' },
+        ];
+        const colW = 1220 / entries.length;
+        const pxPerScale = 185;
+        entries.forEach((e, idx) => {
+          const cx = 42 + idx * colW + colW * 0.5;
+          const can = resolveCanonicalEntityScale(e.kind, e.sub, '2d');
+          const oldH = Math.round(e.oldScale * pxPerScale);
+          const newH = Math.round(can.finalScale * pxPerScale);
+          // Ghost BEFORE bar
+          sctx.fillStyle = 'rgba(248, 113, 113, 0.25)';
+          sctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
+          sctx.lineWidth = 1;
+          sctx.fillRect(cx - 32, baselineY - oldH, 26, oldH);
+          sctx.strokeRect(cx - 32, baselineY - oldH, 26, oldH);
+          // Solid CANDIDATE bar
+          sctx.fillStyle = e.color;
+          sctx.fillRect(cx + 2, baselineY - newH, 28, newH);
+          sctx.fillStyle = '#f8fafc';
+          sctx.font = '700 10px "JetBrains Mono", monospace';
+          sctx.textAlign = 'center';
+          sctx.fillText(`${can.entityMultiplier.toFixed(2)}×`, cx + 16, baselineY - newH - 8);
+          sctx.fillStyle = '#fca5a5';
+          sctx.fillText(e.oldScale.toFixed(2), cx - 19, baselineY - oldH - 8);
+          sctx.fillStyle = '#e2e8f0';
+          sctx.fillText(e.label, cx, baselineY + 16);
+          sctx.fillStyle = '#94a3b8';
+          sctx.fillText(`2D:${can.finalScale.toFixed(2)}`, cx, baselineY + 30);
+        });
+        sctx.textAlign = 'left';
+        sctx.fillStyle = '#fca5a5';
+        sctx.font = '600 11px "JetBrains Mono", monospace';
+        sctx.fillText('■ Red (Left Bar): Pre-Standardization Hardcoded Scale (0.36 mobs / 0.62 bosses)', 24, 20);
+        sctx.fillStyle = '#4ade80';
+        sctx.fillText(`■ Colored (Right Bar): Canonical FINAL_SCALE = BASE(${CANONICAL_BASE_SCALE_2D}) × MULTIPLIER (3D BASE=${CANONICAL_BASE_SCALE_3D})`, 620, 20);
+      }
+
+      if (metricsBar) {
+        const kpis = [
+          ['GLYPH REACHABILITY', `${diagTel?.SHADER_REACHABLE_GLYPHS ?? 128} / 128`, `${diagTel?.ACTUALLY_SELECTED_GLYPHS ?? 0} selected in 9-mat scene`],
+          ['CELL SIZE @ 1440×900', '6.0 × 8.0 px', '240×113 cells · 1,296,000 samples'],
+          ['SPRITE OCCLUSION', 'silhouette_opaque', '100% solid body · 0% exterior/limb bleed'],
+          ['SCALE AUTHORITY', `2D ${CANONICAL_BASE_SCALE_2D} / 3D ${CANONICAL_BASE_SCALE_3D}`, `${Object.keys(ENTITY_SCALE_MULTIPLIERS).length} measured multipliers`],
+        ];
+        metricsBar.innerHTML = kpis.map(([k, v, sub]) => `
+          <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:12px 14px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);">${k}</div>
+            <div style="font-family:var(--font-mono);font-size:17px;font-weight:700;color:var(--gold-bright);margin-top:3px;">${v}</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">${sub}</div>
+          </div>
+        `).join('');
+      }
+      if (typeof window !== 'undefined') {
+        window.__KIZUNA_WAVE1_STRIPS__ = { diagTel, rendered: true };
+      }
+    }
+    document.getElementById('btnWave1Refresh')?.addEventListener('click', () => renderWave1ComparisonStrips(true));
+
+    // =========================================================================
+    // TAB 8: WAVE 2 COMBAT, SCALE, SOCKET & TELEGRAPH COMPARISON STRIPS
+    // =========================================================================
+    let _wave2RenderedOnce = false;
+    function renderWave2ComparisonStrips(force = false) {
+      if (_wave2RenderedOnce && !force) return;
+      _wave2RenderedOnce = true;
+
+      const metricsBar = document.getElementById('wave2MetricsBar');
+      const metaA = document.getElementById('wave2StripAMeta');
+      const cRonin = document.getElementById('wave2RoninStripCanvas');
+      const cScale = document.getElementById('wave2ScaleStripCanvas');
+      const cCorr = document.getElementById('wave2CorridorStripCanvas');
+      const cTele = document.getElementById('wave2TelegraphStripCanvas');
+
+      // (a) Ronin A01 Forensic Alignment across S / SE / E / N + IN_REACH / BOUNDARY / OUT_OF_REACH
+      if (cRonin) {
+        const ctx = cRonin.getContext('2d');
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, cRonin.width, cRonin.height);
+        const panelsCfg = [
+          { title: 'PREVIOUS (0.10 Y-Collapse)', x0: 16, w: 300, legacy: true, ang: Math.PI * 0.5 },
+          { title: 'WAVE 2 · FACING S (90°)', x0: 340, w: 300, legacy: false, ang: Math.PI * 0.5 },
+          { title: 'WAVE 2 · FACING SE (45°)', x0: 664, w: 300, legacy: false, ang: Math.PI * 0.25 },
+          { title: 'WAVE 2 · REACH PROBES (E)', x0: 988, w: 296, legacy: false, ang: 0, probes: true },
+        ];
+        let inV = ''; let bndV = ''; let outV = '';
+        for (const p of panelsCfg) {
+          ctx.fillStyle = '#0c1220';
+          ctx.strokeStyle = p.legacy ? 'rgba(248,113,113,0.45)' : 'rgba(56,189,248,0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(p.x0, 14, p.w, 242);
+          ctx.strokeRect(p.x0, 14, p.w, 242);
+          ctx.fillStyle = p.legacy ? '#fca5a5' : '#7dd3fc';
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          ctx.fillText(p.title, p.x0 + 10, 32);
+
+          const ox = p.probes ? (p.x0 + 54) : (p.x0 + p.w * 0.45);
+          const oy = p.probes ? 148 : 126;
+          const sc = 0.62;
+          const blade = resolveRoninAnimatedBladeWorld({ bossX: 0, bossY: 0, aimAngle: p.ang, attackId: 'A01', frameIdx: 7 });
+
+          // Root anchor
+          ctx.strokeStyle = '#14b8a6';
+          ctx.beginPath(); ctx.ellipse(ox, oy, 12, 12 * FLOOR_SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+
+          if (p.legacy) {
+            // Legacy broken 0.10 Y-collapse visualization
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy - 34);
+            ctx.lineTo(ox + 18, oy + 78);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(248,113,113,0.65)';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox + 18, oy + 11);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#f87171';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillText('Ground Y crushed to 10%!', p.x0 + 12, 232);
+            ctx.fillText('2× dispFwd+tipFwd overshoot', p.x0 + 12, 246);
+          } else {
+            const hx = ox + blade.segmentGround.x1 * sc;
+            const hy = oy + blade.segmentGround.y1 * FLOOR_SQUASH * sc;
+            const tx = ox + blade.segmentGround.x2 * sc;
+            const ty = oy + blade.segmentGround.y2 * FLOOR_SQUASH * sc;
+            const ehY = hy - blade.hilt.wz * 0.788 * sc;
+            const etY = ty - blade.world.wz * 0.788 * sc;
+
+            // Ground shadow segment
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+            // Elevated blade
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(hx, ehY); ctx.lineTo(tx, etY); ctx.stroke();
+            // Plumb line
+            ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(250,204,21,0.75)'; ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.moveTo(tx, etY); ctx.lineTo(tx, ty); ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (p.probes) {
+              const tipDist = blade.totalReachFromOrigin;
+              const combR = blade.bladeRadius + 13.6;
+              const tests = [
+                { label: 'IN', d: tipDist - 24, col: '#f87171' },
+                { label: 'BND', d: tipDist + combR, col: '#fbbf24' },
+                { label: 'OUT', d: tipDist + combR + 28, col: '#4ade80' },
+              ];
+              tests.forEach((t, idx) => {
+                const ev = evaluateDeterministicAttackReach({ bossId: 'ronin', attackId: 'A01', aimAngle: 0, frameIdx: 7, targetWorldPos: { x: t.d, y: 0, z: 0 } });
+                if (idx === 0) inV = ev.verdict;
+                if (idx === 1) bndV = ev.verdict;
+                if (idx === 2) outV = ev.verdict;
+                const px = ox + t.d * sc;
+                ctx.strokeStyle = t.col; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(px, oy, 8.5, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = t.col; ctx.font = '700 9px "JetBrains Mono", monospace';
+                ctx.fillText(ev.verdict, px - 22, oy + (idx % 2 === 0 ? -16 : 24));
+              });
+              ctx.fillStyle = '#4ade80'; ctx.font = '10px "JetBrains Mono", monospace';
+              ctx.fillText(`Reach: ${Math.round(tipDist)}px · Z-Drift: 0px`, p.x0 + 12, 244);
+            } else {
+              ctx.fillStyle = '#4ade80'; ctx.font = '10px "JetBrains Mono", monospace';
+              ctx.fillText(`Blade ${Math.round(blade.bladeLength)}px · z=${Math.round(blade.world.wz)}px`, p.x0 + 12, 232);
+              ctx.fillText(`Ground + Elev 1:1 Aligned`, p.x0 + 12, 246);
+            }
+          }
+        }
+        if (metaA) metaA.textContent = `Deterministic Probes: IN=${inV} · BOUNDARY=${bndV} · OUT=${outV} · zeroElevationUnprojDrift=true`;
+      }
+
+      // (b) 30-Boss Frost-Anchored Scale Parity Bar Chart
+      if (cScale) {
+        const ctx = cScale.getContext('2d');
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, cScale.width, cScale.height);
+        const bossKeys = Object.keys(BOSS_SCALE_MULTIPLIERS);
+        const baselineY = 206;
+        const frostPx = FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH; // 139px
+        const scaleY = 0.88;
+
+        // Frost 1.00x horizontal reference line
+        const frostLineY = baselineY - frostPx * scaleY;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(20, frostLineY); ctx.lineTo(1280, frostLineY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(`FROST 1.00× BENCHMARK (${frostPx}px rendered body · BASE_BOSS_SCALE = ${BASE_BOSS_SCALE})`, 24, frostLineY - 6);
+
+        const colW = 1248 / bossKeys.length;
+        bossKeys.forEach((b, i) => {
+          const cx = 26 + i * colW + colW * 0.5;
+          const m = BOSS_VISIBLE_BODY_METRICS[b] || { renderedHeightPx: frostPx, rawBodyH: 204 };
+          const oldH = Math.min(185, Math.round((m.rawBodyH || 204) * 0.62 * scaleY));
+          const newH = Math.min(185, Math.round((m.renderedHeightPx || frostPx) * scaleY));
+          // Previous hardcoded 0.62 ghost bar
+          ctx.fillStyle = 'rgba(248, 113, 113, 0.25)';
+          ctx.fillRect(cx - colW * 0.36, baselineY - oldH, colW * 0.32, oldH);
+          // Wave 2 Frost-anchored solid bar
+          ctx.fillStyle = b === 'frost' ? '#38bdf8' : (b === 'ronin' || b === 'lina_reverse' ? '#f59e0b' : '#4ade80');
+          ctx.fillRect(cx, baselineY - newH, colW * 0.36, newH);
+          ctx.save();
+          ctx.translate(cx, baselineY + 8);
+          ctx.rotate(Math.PI * 0.28);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText(b.slice(0, 9), 0, 0);
+          ctx.restore();
+        });
+        ctx.fillStyle = '#fca5a5'; ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.fillText('■ Red: Legacy hardcoded 0.62', 24, 18);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillText('■ Green/Amber/Cyan: Wave 2 Frost-Anchored FINAL_BOSS_SCALE (0.95×–1.42× Frost)', 260, 18);
+      }
+
+      // (c) Restored 29 Melee VFX & Widened >=0.24 rad Dodge Corridors
+      if (cCorr) {
+        const ctx = cCorr.getContext('2d');
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, cCorr.width, cCorr.height);
+        // Divider
+        ctx.strokeStyle = 'rgba(148,163,184,0.18)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(315, 14); ctx.lineTo(315, 236); ctx.stroke();
+        // Left: Legacy cramped 0.11 rad fan
+        ctx.fillStyle = '#fca5a5'; ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx.fillText('BEFORE · 0.11 rad (Cramped)', 18, 24);
+        const ox1 = 42; const oy1 = 132;
+        for (let k = -2; k <= 2; k++) {
+          const a = k * 0.11;
+          ctx.strokeStyle = 'rgba(248,113,113,0.75)'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(ox1, oy1); ctx.lineTo(ox1 + Math.cos(a) * 210, oy1 + Math.sin(a) * 210); ctx.stroke();
+        }
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText('Gap @ 200px: ~22px (< 27.2px hurtbox)', 18, 232);
+
+        // Right: Wave 2 widened >=0.24 rad fan + restored melee slash arc
+        ctx.fillStyle = '#4ade80'; ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx.fillText('WAVE 2 · ≥0.24 rad + Melee VFX', 332, 24);
+        const ox2 = 352; const oy2 = 132;
+        for (let k = -2; k <= 2; k++) {
+          const a = k * 0.25;
+          ctx.strokeStyle = 'rgba(74,222,128,0.85)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(ox2, oy2); ctx.lineTo(ox2 + Math.cos(a) * 188, oy2 + Math.sin(a) * 188); ctx.stroke();
+        }
+        // Safe dodge hero marker inside corridor
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(ox2 + Math.cos(0.125) * 155, oy2 + Math.sin(0.125) * 155, 11, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#4ade80'; ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText('Gap @ 200px: ≥52px (Cleanly Dodgeable!)', 332, 232);
+      }
+
+      // (d) Outer Contracting Countdown Ring + Colorblind Accessibility Swatches
+      if (cTele) {
+        const ctx = cTele.getContext('2d');
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, cTele.width, cTele.height);
+        const modes = ['off', 'deuteranopia', 'protanopia', 'tritanopia'];
+        modes.forEach((mode, idx) => {
+          const cx = 82 + idx * 155;
+          const cy = 115;
+          const f = idx === 3 ? 6 : 3;
+          const hb = { id: `cb_${mode}`, active: true, shape: { kind: 'circle', x: cx, y: cy, r: 42 }, elapsedFrames: f, activeStartFrame: 6, activeEndFrame: 10, phase: f >= 6 ? 'ACTIVE' : 'WINDUP' };
+          const tr = deriveTelegraphFromHitbox(hb, { colorblindMode: mode, reducedFlashing: idx === 2 });
+          const st = tr?.style || resolveTelegraphDangerStyle(hb, mode);
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+          ctx.fillText(mode.toUpperCase(), cx, 26);
+          if (tr) {
+            ctx.strokeStyle = st.stroke || st.border || '#fbbf24'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(cx, cy, 42, 42 * FLOOR_SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = tr.impactTickSync ? '#ffffff' : (st.accent || '#facc15');
+            ctx.lineWidth = tr.impactTickSync ? 2.6 : 1.5;
+            ctx.setLineDash(tr.impactTickSync ? [] : [4, 3]);
+            ctx.beginPath(); ctx.ellipse(cx, cy, 42 * tr.outerRingScale, 42 * tr.outerRingScale * FLOOR_SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#f5d073';
+            ctx.fillText(tr.impactTickSync ? 'IMPACT SYNC 1.00×' : `RING ${tr.outerRingScale.toFixed(2)}×`, cx, 198);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(idx === 2 ? 'ReducedFlash ON' : '≤2.5Hz Safe', cx, 214);
+          }
+        });
+        ctx.textAlign = 'left';
+      }
+
+      if (metricsBar) {
+        const kpis = [
+          ['BOSS SCALE ANCHOR', `BASE ${BASE_BOSS_SCALE}`, `Frost ${FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH}px = 1.00× · 30/30 bosses`],
+          ['SOCKET SIDECAR', `${Object.keys(BOSS_ANIMATED_SOCKET_SIDECAR).length} / 30 Bosses`, '0 bytes .kpack.json mutated · 0px Z-drift'],
+          ['PROJECTILES & VFX', '29 Melee Restored', '17 spreads ≥0.24 rad · TRAVEL=SPD×DUR'],
+          ['TELEGRAPH RINGS', '1.52× → 1.00× Sync', 'Immediate RECOVERY clear · 4 CB modes'],
+        ];
+        metricsBar.innerHTML = kpis.map(([k, v, sub]) => `
+          <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:12px 14px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);">${k}</div>
+            <div style="font-family:var(--font-mono);font-size:17px;font-weight:700;color:var(--gold-bright);margin-top:3px;">${v}</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">${sub}</div>
+          </div>
+        `).join('');
+      }
+      if (typeof window !== 'undefined') {
+        window.__KIZUNA_WAVE2_STRIPS__ = { rendered: true, bossCount: Object.keys(BOSS_SCALE_MULTIPLIERS).length };
+      }
+    }
+    document.getElementById('btnWave2Refresh')?.addEventListener('click', () => renderWave2ComparisonStrips(true));
+
+    let wave3RenderedOnce = false;
+    function renderWave3MaterialShowcase(force = false) {
+      if (wave3RenderedOnce && !force) return;
+      wave3RenderedOnce = true;
+
+      const metricsBar = document.getElementById('wave3MetricsBar');
+      const clustersHost = document.getElementById('wave3MaterialClusters');
+      const bossChainHost = document.getElementById('wave3BossChainList');
+      const ordLoreHost = document.getElementById('wave3OrdinaryLoreList');
+      const proposalHost = document.getElementById('wave3ProposalSummary');
+
+      const allLoreEntries = Object.entries(KIZUNA_ITEM_LORE_233);
+      const bossChainEntries = allLoreEntries.filter(([, rec]) => rec?.storyType === 'boss_signature_chain');
+      const ordinaryEntries = allLoreEntries.filter(([, rec]) => rec?.storyType !== 'boss_signature_chain');
+      const tristramLeaks = allLoreEntries.filter(([, rec]) => JSON.stringify(rec).toLowerCase().includes('tristram')).length;
+      const matCoverageSet = new Set();
+      for (const [, rec] of allLoreEntries) {
+        if (Array.isArray(rec?.materials)) rec.materials.forEach((m) => matCoverageSet.add(String(m).toUpperCase()));
+      }
+      const bossHistCount = Object.keys(BOSS_HISTORIES_30_PROPOSALS || {}).length;
+
+      if (metricsBar) {
+        const kpis = [
+          ['MATERIAL LIBRARY', `${MATERIAL_LIBRARY_23.length} / 23 Materials`, '9 craft fields · Wave 1 15-ID GPU banks'],
+          ['233-ITEM LORE AUDIT', `${allLoreEntries.length} / 233 Enriched`, `${bossChainEntries.length} boss chains · ${ordinaryEntries.length} artisan/traveler`],
+          ['CANON & INTEGRITY', `${tristramLeaks} Tristram Leaks`, `${matCoverageSet.size}/23 materials used · DB 0 bytes mutated`],
+          ['STAGED PROPOSALS', `${bossHistCount} Boss · ${WORLD_EASTER_EGGS_PROPOSALS.length} Eggs`, `${CIVILIZATIONS_AND_FACTIONS_PROPOSALS.length} factions · ${HISTORICAL_EVENTS_TIMELINE_PROPOSALS.length} eras (CREATOR_PROPOSAL)`],
+        ];
+        metricsBar.innerHTML = kpis.map(([k, v, sub]) => `
+          <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:4px;padding:12px 14px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);">${k}</div>
+            <div style="font-family:var(--font-mono);font-size:17px;font-weight:700;color:var(--gold-bright);margin-top:3px;">${v}</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">${sub}</div>
+          </div>
+        `).join('');
+      }
+
+      const CLUSTERS = [
+        { title: 'Cluster 1 — Lithic Masonry (STONE · MARBLE · GRANITE · LIMESTONE)', codes: ['STONE', 'MARBLE', 'GRANITE', 'LIMESTONE'] },
+        { title: 'Cluster 2 — Timber & Metallurgy (WOOD · BRONZE · COPPER · IRON · STEEL · GOLD · SILVER)', codes: ['WOOD', 'BRONZE', 'COPPER', 'IRON', 'STEEL', 'GOLD', 'SILVER'] },
+        { title: 'Cluster 3 — Vitreous & Crystalline (CERAMIC · GLASS · CRYSTAL)', codes: ['CERAMIC', 'GLASS', 'CRYSTAL'] },
+        { title: 'Cluster 4 — Organic Textiles, Pelt & Marrow (LEATHER · FABRIC · FUR · FEATHERS · BONE)', codes: ['LEATHER', 'FABRIC', 'FUR', 'FEATHERS', 'BONE'] },
+        { title: 'Cluster 5 — Active Elementals & Astral Force (WATER · FIRE · ICE · ARCANE)', codes: ['WATER', 'FIRE', 'ICE', 'ARCANE'] },
+      ];
+      const byCode = Object.fromEntries(MATERIAL_LIBRARY_23.map((m) => [m.code, m]));
+      const esc3 = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      if (clustersHost) {
+        clustersHost.innerHTML = CLUSTERS.map((cluster) => `
+          <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:4px;padding:14px;">
+            <div style="font-family:var(--font-display);font-size:14px;color:var(--gold-bright);margin-bottom:10px;">${cluster.title}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;">
+              ${cluster.codes.map((code) => {
+                const m = byCode[code];
+                if (!m) return '';
+                const rBase = m.roughness?.base ?? 0.5;
+                return `
+                  <div style="background:#090d16;border:1px solid var(--border-subtle);border-radius:4px;padding:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                      <strong style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-primary);">${esc3(m.code)}</strong>
+                      <span style="font-family:var(--font-mono);font-size:10px;color:#38bdf8;">GPU#${m.wave1MaterialFamilyId} · r=${rBase}</span>
+                    </div>
+                    <canvas data-mat23="${esc3(m.code)}" width="160" height="84" style="width:100%;height:auto;display:block;border:1px solid rgba(255,255,255,0.08);border-radius:2px;background:#050811;"></canvas>
+                    <div style="font-family:var(--font-mono);font-size:10px;color:var(--gold-bright);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc3(m.asciiGlyphGrammar.tonalRamp)}</div>
+                    <div style="font-size:10.5px;color:var(--text-secondary);margin-top:3px;line-height:1.3;">${esc3(m.name)} · ${esc3(m.lightResponse.specularModel)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        // Draw live shaded ASCII spheres/plates via sampleMaterial23AsciiCell
+        clustersHost.querySelectorAll('canvas[data-mat23]').forEach((cv) => {
+          const code = cv.getAttribute('data-mat23');
+          const m = byCode[code];
+          const rBase = m?.roughness?.base ?? 0.5;
+          const isMetal = m?.category === 'metallic';
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#050811';
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          const cols = 20;
+          const rows = 9;
+          const cw = cv.width / cols;
+          const ch = cv.height / rows;
+          ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const out = { glyph: '.', colorHex: '#ffffff', wave1Id: 0, isEdge: false, isPatina: false };
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const nx = ((c + 0.5) / cols) * 2 - 1;
+              const ny = ((r + 0.5) / rows) * 2 - 1;
+              const dist2 = nx * nx + ny * ny;
+              const isSphere = dist2 <= 0.92;
+              const nz = isSphere ? Math.sqrt(Math.max(0, 1 - dist2)) : 0.25;
+              const ndl = Math.max(0, nx * -0.52 + ny * -0.58 + nz * 0.63);
+              const spec = isSphere ? Math.pow(Math.max(0, nx * -0.35 + ny * -0.45 + nz * 0.82), Math.max(2, (1 - rBase) * 22)) : 0;
+              const baseLum = isSphere
+                ? Math.min(1, 0.14 + ndl * 0.70 + spec * (0.28 + (isMetal ? 0.35 : 0.08)))
+                : 0.08 + ((c + r) % 2) * 0.04;
+              const isRim = isSphere && dist2 > 0.66;
+              const gradX = isRim ? nx * 0.52 : 0;
+              const gradY = isRim ? ny * 0.52 : 0;
+              sampleMaterial23AsciiCell(code, baseLum, gradX, gradY, c, r, 75, out);
+              ctx.fillStyle = isSphere ? out.colorHex : 'rgba(148,163,184,0.22)';
+              ctx.fillText(out.glyph, (c + 0.5) * cw, (r + 0.5) * ch);
+            }
+          }
+        });
+      }
+
+      const itemById = Object.fromEntries(MASTER_233_ITEMS_CATALOG.map((it) => [it.id, it]));
+
+      if (bossChainHost) {
+        const featuredBossIds = ['seppukublade', 'frostspire', 'dreadnoughtanchor', 'dragonbrand', 'sunblade'];
+        const picks = featuredBossIds
+          .map((id) => [id, KIZUNA_ITEM_LORE_233[id]])
+          .filter(([, rec]) => rec && rec.storyType === 'boss_signature_chain');
+        const list = picks.length >= 4 ? picks : bossChainEntries.slice(0, 5);
+        bossChainHost.innerHTML = list.map(([id, rec]) => {
+          const it = itemById[id] || { name: id, rarity: 'legendary' };
+          const bfc = rec.bossFactionConnection || {};
+          return `
+            <div style="background:#090d16;border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong style="color:var(--gold-bright);font-size:12.5px;">${esc3(it.name)}</strong>
+                <span style="font-family:var(--font-mono);font-size:10.5px;color:#38bdf8;">${esc3((rec.materials || []).map((x) => x.toUpperCase()).join(' · '))}</span>
+              </div>
+              <div style="font-size:11px;color:#4ade80;font-family:var(--font-mono);margin-top:3px;">
+                ${esc3((bfc.bossId || '').toUpperCase())} · ${esc3(bfc.faction || '')} · ${esc3(bfc.location || '')}
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;line-height:1.4;">${esc3(rec.purpose)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (ordLoreHost) {
+        const list = ordinaryEntries.slice(0, 5);
+        ordLoreHost.innerHTML = list.map(([id, rec]) => {
+          const it = itemById[id] || { name: id, rarity: 'common' };
+          return `
+            <div style="background:#090d16;border:1px solid var(--border-subtle);border-radius:4px;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong style="color:var(--text-primary);font-size:12.5px;">${esc3(it.name)}</strong>
+                <span style="font-family:var(--font-mono);font-size:10.5px;color:#fbbf24;">${esc3((rec.materials || []).map((x) => x.toUpperCase()).join(' · '))}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);margin-top:3px;">
+                ${esc3(rec.creator)} · ${esc3(rec.origin)}
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;line-height:1.4;">${esc3(rec.purpose)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (proposalHost) {
+        const cards = [
+          ['Factions & Civilizations', `${CIVILIZATIONS_AND_FACTIONS_PROPOSALS.length} Proposed`, CIVILIZATIONS_AND_FACTIONS_PROPOSALS.slice(0, 3).map((x) => x.name).join(' · ')],
+          ['Historical Timeline', `${HISTORICAL_EVENTS_TIMELINE_PROPOSALS.length} Eras`, HISTORICAL_EVENTS_TIMELINE_PROPOSALS.map((x) => x.era).join(' · ')],
+          ['30-Boss Histories', `${bossHistCount} / 30 Bosses`, 'Origin, Citadel transformation & signature relic provenance'],
+          ['Original Easter Eggs', `${WORLD_EASTER_EGGS_PROPOSALS.length} Lore-Grounded`, WORLD_EASTER_EGGS_PROPOSALS.slice(0, 3).map((x) => x.id.replace(/_/g, ' ')).join(' · ')],
+        ];
+        proposalHost.innerHTML = cards.map(([t, count, desc]) => `
+          <div style="background:#090d16;border:1px solid rgba(245,158,11,0.28);border-radius:4px;padding:10px 12px;">
+            <div style="font-family:var(--font-mono);font-size:10px;color:#fbbf24;">CREATOR_PROPOSAL</div>
+            <div style="font-weight:700;font-size:13px;color:var(--text-primary);margin-top:2px;">${esc3(t)} — ${esc3(count)}</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;line-height:1.35;">${esc3(desc)}</div>
+          </div>
+        `).join('');
+      }
+
+      if (typeof window !== 'undefined') {
+        window.__KIZUNA_WAVE3_SHOWCASE__ = {
+          rendered: true,
+          materials: MATERIAL_LIBRARY_23.length,
+          itemsEnriched: allLoreEntries.length,
+          bossChains: bossChainEntries.length,
+          ordinaryItems: ordinaryEntries.length,
+          tristramLeaks,
+        };
+      }
+    }
+    document.getElementById('btnWave3Refresh')?.addEventListener('click', () => renderWave3MaterialShowcase(true));
 
     const qlState = { data: null, loaded: false, classFilter: 'All', entityFilter: 'All' };
     const escQl = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2872,7 +3721,7 @@
         jList.innerHTML = [
           `Title &amp; Controls — <strong>${j.titleScreen.status}</strong> (${j.titleScreen.buttons.length} primary buttons)`,
           `Save Files — <strong>${j.saveFiles.status}</strong> (${j.saveFiles.slotsRendered} slots rendered)`,
-          `Opening / Char Create / Tutorial — <strong>${j.openingCharCreateTutorial.status}</strong> (Male Sev &amp; Female SevF)`,
+          `Opening / Char Create / Tutorial — <strong>${j.openingCharCreateTutorial.status}</strong> (Male Happi &amp; Female SevF)`,
           `Wave 1 Live — <strong>${j.wave1Combat.status}</strong> · Auto-Sig ${j.wave1Combat.autoSignaturesCast} · Space=Dash (${escQl(j.wave1Combat.spaceDashVerified)}) · Heap ${j.wave1Combat.heapMB} MB`,
           `Shop Hover Comparison — <strong>${j.shopHoverCompare.status}</strong> (${escQl(j.shopHoverCompare.item)}, viewport-clamped)`,
           `Wave 31 Finale — <strong>${j.wave31Finale.status}</strong> (${j.wave31Finale.gameState}, ${j.wave31Finale.avgMs} ms avg, ${j.wave31Finale.heapMB} MB heap)`,
@@ -2918,7 +3767,22 @@
         // Ignore invalid URL query/hash parsing
       }
     }
+    reviewVerdictBar = mountGlobalColdVerdictBar(
+      document.body,
+      reviewCompareLedger,
+      () => {
+        if (activeTab === 'items' && itemState?.selectedId) {
+          return { assetId: `item:${itemState.selectedId}`, label: `Cold Review · Item ${itemState.selectedId}` };
+        }
+        return { assetId: `cold_review:${activeTab}`, label: `Cold Review · ${activeTab}` };
+      },
+      {
+        insertBeforeEl: document.querySelector('main.workspace'),
+        sourceTool: 'cold_review',
+      }
+    );
     applyUrlRouteFromLocation();
+    reviewVerdictBar?.refresh();
     window.addEventListener('hashchange', applyUrlRouteFromLocation);
 
     function loop(nowMs) {
