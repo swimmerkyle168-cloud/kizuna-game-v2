@@ -48,3 +48,95 @@ export {
   computeDeltaSnapshot,
   applyDeltaSnapshot,
 } from './lean_primitives.mjs';
+
+export {
+  TIMELINE_STATES,
+  TIMELINE_EASINGS,
+  evalEasing,
+  sampleNumericTrack,
+  sampleDiscreteTrack,
+  createTimelineRunner,
+  loadTimelineClip,
+  seekTimeline,
+  skipTimelineToHandoff,
+  evaluateTimelineAt,
+  stepTimeline,
+} from './timeline_sequencer.mjs';
+
+export {
+  ECA_EVENTS,
+  ECA_CONDITIONS,
+  ECA_ACTIONS,
+  createEcaTriggerVm,
+  setStoryFlag,
+  getStoryFlag,
+  registerEcaTrigger,
+  registerInteractZone,
+  evaluateEcaCondition,
+  dispatchEcaEvent,
+  stepEcaZones,
+  exportEcaBlackboard,
+  importEcaBlackboard,
+} from './eca_trigger_vm.mjs';
+
+export {
+  STREAM_PRIORITY,
+  createStreamingScheduler,
+  enqueueStreamTask,
+  cancelStreamTag,
+  getPendingStreamCount,
+  stepStreamingBudget,
+} from './streaming_scheduler.mjs';
+
+export {
+  LIGHT_GLYPH_RAMP,
+  LIGHT_ARCHETYPES,
+  getLightArchetype,
+  createAsciiLightSolver,
+  beginLightFrame,
+  setCellNormal,
+  stampOccluderRect,
+  stampOccluderEllipse,
+  traceShadowRay,
+  submitLightSource,
+  submitArchetypeLight,
+  sampleCellLight,
+  sampleLightGlyphDensity,
+} from './ascii_light_solver.mjs';
+
+export {
+  MOD_STATE_FLAGS,
+  MOD_HOOKS,
+  createModifierPool,
+  registerModifierDef,
+  applyModifier,
+  removeModifier,
+  clearOwnerModifiers,
+  stepModifierPool,
+  evaluateOwnerModifiers,
+  hasModifierState,
+  dispatchModifierTakeDamage,
+  computeModifierPoolHash,
+} from './modifier_stack.mjs';
+
+export {
+  ABILITY_TAGS,
+  EFFECT_NODE_TYPES,
+  buildTagMask,
+  computeTaggedAbilityStats,
+  createEffectRuntime,
+  executeEffectNode,
+  stepEffectRuntime,
+} from './tag_effect_tree.mjs';
+
+export {
+  TRANSFORM_SOCKET_KIND,
+  createTransformGraph,
+  resetTransformGraph,
+  addTransformNode,
+  setLocalTransform,
+  setLocalPosition,
+  setLocalYaw,
+  updateWorldTransforms,
+  getWorldTransform,
+} from './transform_graph.mjs';
