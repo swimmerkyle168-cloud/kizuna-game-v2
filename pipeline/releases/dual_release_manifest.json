@@ -1,0 +1,46 @@
+{
+  "builtAt": "2026-12-21T12:11:52.435Z",
+  "protectedLocksChecked": 3,
+  "protectedLocksPassed": 3,
+  "protectedLocksFailed": [],
+  "productA": {
+    "product": "KIZUNA Complete Edition (Product A)",
+    "productId": "kizuna_game",
+    "version": "1.0.0-rc1",
+    "engineDependency": "anvil2d@1.0.0",
+    "builtAt": "2026-12-21T12:11:52.419Z",
+    "files": 253,
+    "totalMB": 443.53,
+    "dependencies": {
+      "@google/genai": "^3.12.0",
+      "@types/three": "^0.187.0",
+      "express": "^4.21.2",
+      "three": "^0.187.0",
+      "ws": "^8.23.4"
+    },
+    "strippedEditorTools": [
+      "src/forge/",
+      "KIZUNA_CREATOR_SANDBOX.html",
+      "KIZUNA_CHARACTER_FORGE.html",
+      "KIZUNA_COLD_REVIEW.html",
+      "src/server/gemini_video_analyzer.mjs"
+    ],
+    "strippedToolsAbsent": true,
+    "hardcodedSecretHits": [],
+    "securityAuditOk": true
+  },
+  "productB": {
+    "product": "Anvil2D Creator Engine / Forge Suite (Product B)",
+    "productId": "creator_engine",
+    "version": "1.0.0",
+    "builtAt": "2026-12-21T12:11:52.435Z",
+    "files": 25,
+    "totalMB": 0.55,
+    "dependencies": {},
+    "standaloneDemo": "examples/non_kizuna_engine_demo/demo.mjs",
+    "coreLeakageHits": [],
+    "hardcodedSecretHits": [],
+    "securityAuditOk": true
+  },
+  "dualReleaseOk": true
+}
