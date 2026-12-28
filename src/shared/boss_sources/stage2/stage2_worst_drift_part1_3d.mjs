@@ -209,7 +209,7 @@ export function applyPipPose3D(rig, atkId, fi) {
       outerSpinY: -t * Math.PI * 2.0,
       satOrbitYaw: t * Math.PI * 2.0,
       satOrbitPitch: 0.52,
-      chainPitch: -0.45 + act * 1.25,
+      chainPitch: -0.45 + act * 1.45,
       chainRoll: whip * 0.78
     };
   } else if (atkId === 'A03') {
@@ -737,7 +737,7 @@ export function createBananqueen3DRig() {
   const tipL = makePartMesh(new THREE.ConeGeometry(0.042, 0.16, 6), BQUEEN_MATS.banana, 'BQ_BANANA_TIP_L');
   tipL.position.set(0.01, 1.19, 0);
   tipL.rotation.z = 0.58;
-  sceptreL.add(sceptreL);
+  sceptreL.add(tipL);
   bones.weapon_L.add(sceptreL);
 
   // Left hand poised regal casting pose + resting sword stance
@@ -1023,11 +1023,11 @@ export function applyHollowWardenPose3D(rig, atkId, fi) {
       lungeZ: -cr * 0.18 + dash * 0.56,
       pelvisYaw: -cr * 0.30 + dash * 0.46,
       spineYaw: -cr * 0.36 + dash * 0.54,
-      spinePitch: cr * 0.26 + dash * 0.46,
-      armRFwd: -cr * 0.28 + dash * 1.54,
+      spinePitch: cr * 0.26 + dash * 0.58,
+      armRFwd: -cr * 0.28 + dash * 1.02,
       armROut: 0.14,
       elbowRBend: cr * 0.72 + dash * 0.08,
-      weaponRPitch: dash * 0.55,
+      weaponRPitch: dash * 1.10,
       armLFwd: -dash * 0.42,
       armLOut: 0.46,
       thighRFwd: dash * 0.54,
@@ -1399,8 +1399,8 @@ export function applyGargantuaPose3D(rig, atkId, fi) {
       lungeZ: -wind * 0.18 + strike * 0.52,
       pelvisYaw: -wind * 0.56 + strike * 0.72,
       spineYaw: -wind * 0.64 + strike * 0.82,
-      spinePitch: wind * 0.12 + strike * 0.28,
-      armRFwd: -wind * 0.48 + strike * 1.48,
+      spinePitch: wind * 0.12 + strike * 0.58,
+      armRFwd: -wind * 0.48 + strike * 1.18,
       armROut: wind * 0.36 - strike * 0.18,
       elbowRBend: wind * 1.05 + 0.08,
       armLFwd: strike * 0.36 - wind * 0.28,
@@ -1414,12 +1414,12 @@ export function applyGargantuaPose3D(rig, atkId, fi) {
     const cr = [0, 0.34, 0.72, 0.96, 1.0, 0.82, 0.18, 0, 0, 0, 0, 0, 0, 0, 0, 0][f];
     const kick = [0, 0, 0, 0, 0, 0.24, 0.86, 1.0, 1.0, 0.92, 0.72, 0.44, 0.22, 0.08, 0, 0][f];
     applyAnatomicalPose(rig, {
-      liftY: -cr * 0.12 + kick * 0.18,
+      liftY: -cr * 0.12 + kick * 0.12,
       lungeZ: -cr * 0.14 + kick * 0.54,
       pelvisYaw: -cr * 0.38 + kick * 0.52,
       spineYaw: -cr * 0.26 + kick * 0.40,
-      spinePitch: cr * 0.20 - kick * 0.18,
-      thighRFwd: cr * 0.92 + kick * 1.38,
+      spinePitch: cr * 0.20 + kick * 0.04,
+      thighRFwd: cr * 0.92 + kick * 1.16,
       kneeRBend: cr * 1.18 + 0.08,
       thighLFwd: -kick * 0.48,
       armRFwd: -kick * 0.36,
