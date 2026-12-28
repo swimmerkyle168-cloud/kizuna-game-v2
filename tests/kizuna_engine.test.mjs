@@ -234,7 +234,8 @@ test('7. Item Stars (0..2) 1.5x/0.6x Hard Caps & Boss Signature Drop Tables (3% 
   assert.equal(calcStarMultiplier(1), 1.25);
   assert.equal(calcStarMultiplier(2), 1.5);
   assert.equal(calcStarMultiplier(5), 1.5);
-  assert.equal(calcSignatureStarMultiplier(0), 0.5);
+  assert.equal(calcSignatureStarMultiplier(0), 0);
+  assert.equal(calcSignatureStarMultiplier(1), 0.3);
   assert.equal(calcSignatureStarMultiplier(2), 0.6);
 
   const sample = rollItemStats(MASTER_233_ITEMS_CATALOG[0], createSeededRng(3));
