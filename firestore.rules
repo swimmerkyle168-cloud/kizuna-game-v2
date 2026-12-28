@@ -89,13 +89,14 @@ service cloud.firestore {
       return ar == null
         || (
           ar is map
-          && ar.size() <= 17
+          && ar.size() <= 23
           && ar.keys().hasAll(['wave', 'heroBase', 'gold', 'backpack'])
           && ar.keys().hasOnly([
             'wave', 'mainLevelIndex', 'mainLevelsCompleted', 'secretLevelsCompleted',
             'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'sisterName', 'gold',
             'equipped', 'backpack', 'schedule', 'bossAppearanceCount',
-            'recoveryInventory', 'kills', 'grazes'
+            'recoveryInventory', 'kills', 'grazes', 'defeatedHistory', 'seenTriggers',
+            'storyBeatsSeen', 'bossLoreSeen', 'storyFlags', 'hubVisited'
           ])
           && ar.wave is int && ar.wave >= 1 && ar.wave <= 999
           && (!('mainLevelIndex' in ar) || (ar.mainLevelIndex is int && ar.mainLevelIndex >= 1 && ar.mainLevelIndex <= 31))
@@ -110,6 +111,12 @@ service cloud.firestore {
           && ar.backpack is list && ar.backpack.size() <= 24
           && (!('bossAppearanceCount' in ar) || (ar.bossAppearanceCount is map && ar.bossAppearanceCount.size() <= 24))
           && (!('recoveryInventory' in ar) || (ar.recoveryInventory is list && ar.recoveryInventory.size() <= 24))
+          && (!('defeatedHistory' in ar) || (ar.defeatedHistory is list && ar.defeatedHistory.size() <= 34 && (ar.defeatedHistory.size() == 0 || ar.defeatedHistory[0] is map)))
+          && (!('seenTriggers' in ar) || (ar.seenTriggers is list && ar.seenTriggers.size() <= 64 && (ar.seenTriggers.size() == 0 || (ar.seenTriggers[0] is string && ar.seenTriggers[0].size() <= 64))))
+          && (!('storyBeatsSeen' in ar) || (ar.storyBeatsSeen is list && ar.storyBeatsSeen.size() <= 64 && (ar.storyBeatsSeen.size() == 0 || (ar.storyBeatsSeen[0] is string && ar.storyBeatsSeen[0].size() <= 64))))
+          && (!('bossLoreSeen' in ar) || (ar.bossLoreSeen is list && ar.bossLoreSeen.size() <= 64 && (ar.bossLoreSeen.size() == 0 || (ar.bossLoreSeen[0] is string && ar.bossLoreSeen[0].size() <= 64))))
+          && (!('storyFlags' in ar) || (ar.storyFlags is map && ar.storyFlags.size() <= 64))
+          && (!('hubVisited' in ar) || ar.hubVisited is bool)
         );
     }
 
