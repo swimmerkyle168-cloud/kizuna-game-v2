@@ -62,7 +62,7 @@ test('Story, Sister Sahra (internal sister_jamina) sprite, Ash Threshold typo, a
   assert.ok(secrets.entities?.sister_jamina, 'Sister Sahra (internal key sister_jamina) must have her own dedicated sprite');
   assert.equal(getArenaScaleForWave(15), 1.0);
   assert.equal(getArenaScaleForWave(16), 1.2);
-  assert.deepEqual(getArenaDimensionsForWave(16), { scale: 1.2, width: 1536, height: 912 });
+  assert.deepEqual(getArenaDimensionsForWave(16), { scale: 1.2, width: 3456, height: 2304 });
 
   const save = createDefaultSaveData();
   save.bestiary.frost = { kills: 1, fastestSec: 20 };
@@ -74,3 +74,19 @@ test('Story, Sister Sahra (internal sister_jamina) sprite, Ash Threshold typo, a
   assert.ok(newly.includes('jamina_found'));
   assert.ok(newly.includes('hollow_oath'));
 });
+
+test('FL-01 release hygiene: zero EXCEL_SLOT_TBD or HELD strings leak into player announcements or secret arena names', async () => {
+  const html = fs.readFileSync('KIZUNA.html', 'utf8');
+  const announcements = [...html.matchAll(/queueAnnouncement\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(announcements.length > 0, 'Expected live queueAnnouncement calls in KIZUNA.html');
+  for (const call of announcements) {
+    assert.equal(/EXCEL_SLOT_TBD|\bHELD\b/i.test(call), false, `Dev flag leaked in announcement: ${call}`);
+  }
+  const { SECRET_ARENA_LAYOUTS } = await import('../src/game/terrain_arena_system.mjs');
+  for (const layout of Object.values(SECRET_ARENA_LAYOUTS)) {
+    assert.equal(/EXCEL_SLOT_TBD|\bHELD\b/i.test(layout.name), false, `Dev flag leaked in arena name: ${layout.name}`);
+  }
+  assert.equal(SECRET_ARENA_LAYOUTS.stormpeak_tbd.maxPerRun, 0, 'Stormpeak must remain sealed (maxPerRun: 0)');
+  assert.equal(SECRET_ARENA_LAYOUTS.stormpeak_tbd.sealedForRelease, true);
+});
+
