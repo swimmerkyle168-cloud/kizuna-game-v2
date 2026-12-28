@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIZUNA / Anvil2D — Export GitHub Updates to Google Drive</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #080b12;
+      --bg-panel: #0f1523;
+      --bg-surface: #0a0f1a;
+      --border: #1f2a40;
+      --border-strong: #2d3d5c;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --gold-border: rgba(245, 158, 11, 0.35);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.38);
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Compact Header — never clips on narrow preview panes */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(8, 11, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #080b12;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background: #172033;
+      border-color: #475569;
+    }
+
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .auth-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* Compact Main Card */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fbbf24;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .lead {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 520px;
+    }
+
+    /* Official Google Sign-In Button */
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .gsi-material-button {
+      user-select: none;
+      background-color: #ffffff;
+      border: 1px solid #747775;
+      border-radius: 9px;
+      color: #1f1f1f;
+      cursor: pointer;
+      font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      height: 40px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.15s, transform 0.1s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .gsi-material-button:hover { background-color: #f8fafc; }
+    .gsi-material-button:active { transform: scale(0.98); }
+    .gsi-material-button:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: #64748b;
+    }
+
+    /* Live Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 3px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .metric-value.gold { color: #fbbf24; }
+    .metric-value.emerald { color: #34d399; }
+
+    .metric-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--gold); }
+
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-desc {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Action Buttons — ALWAYS BRIGHT & CLICKABLE */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .actions-row { grid-template-columns: 1fr; }
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #080b12;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter 0.15s, transform 0.1s;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: #141c2e;
+      border-color: #475569;
+    }
+
+    /* Always-visible Status / Error Banner directly below buttons */
+    .banner {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .banner-info {
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd;
+    }
+
+    .banner-error {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: #fecaca;
+    }
+
+    /* Progress Panel */
+    .progress-card {
+      padding: 16px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #161f33;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      transition: width 0.35s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    /* Success Panel */
+    .success-card {
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .success-details {
+      background: rgba(8, 11, 18, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .detail-key { color: var(--text-muted); }
+
+    .btn-drive-open {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 9px;
+      background: var(--emerald);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Folder Breakdown Table */
+    details.inventory {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-surface);
+      padding: 10px 13px;
+    }
+
+    details.inventory summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.inventory summary::-webkit-details-marker { display: none; }
+
+    .folder-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 11.5px;
+    }
+
+    .folder-table th, .folder-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .folder-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 10.5px;
+    }
+
+    .folder-table td.num, .folder-table th.num { text-align: right; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">鍛</div>
+      <h1 class="brand-title">
+        <span>KIZUNA</span>
+        <span class="brand-tag mono">GITHUB → DRIVE</span>
+      </h1>
+    </div>
+
+    <nav class="nav-actions" aria-label="Workspace Navigation">
+      <div id="authHeaderBadge" class="auth-badge mono hidden">
+        <span class="auth-dot"></span>
+        <span id="authHeaderUser">Connected</span>
+      </div>
+      <button id="btnGoogleSignOut" type="button" class="btn-ghost hidden">Sign out</button>
+      <a class="nav-link" href="/play">Game</a>
+      <a class="nav-link" href="/sandbox">Sandbox</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="hero-row">
+        <div>
+          <div class="eyebrow mono">Zero-RAM Direct Stream to Google Drive</div>
+          <h2>Export GitHub Updates into One Drive Folder</h2>
+          <p class="lead">
+            Streams all GitHub-tracked files (excluding <code class="mono">.gitignore</code> clutter, with <code class="mono">.github/</code> also mirrored in <code class="mono">github-backup/</code>) straight into one folder in your <strong>My Drive</strong>.
+          </p>
+        </div>
+
+        <div class="auth-box">
+          <button id="btnGoogleSignIn" type="button" class="gsi-material-button">
+            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+            </svg>
+            <span>Sign in with Google</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Workspace Metrics -->
+      <div class="metrics-grid" aria-live="polite">
+        <div class="metric-card">
+          <div class="metric-label mono">GitHub Update Files</div>
+          <div id="statFileCount" class="metric-value">Scanning...</div>
+          <div class="metric-sub">All tracked files (.gitignore excluded)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label mono">Uncompressed Size</div>
+          <div id="statTotalSize" class="metric-value gold">Scanning...</div>
+          <div class="metric-sub">Streams directly with zero disk limit</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label mono">Drive Folder Contents</div>
+          <div class="metric-value emerald">3 Clean Files</div>
+          <div class="metric-sub">.zip archive + README + manifest</div>
+        </div>
+      </div>
+
+      <!-- Destination Folder Name -->
+      <div class="field-group">
+        <label for="inputFolderName" class="field-label mono">Google Drive Folder Name (saved in root of My Drive)</label>
+        <input id="inputFolderName" type="text" class="text-input mono" autocomplete="off" />
+      </div>
+
+      <!-- Reference Media Toggle -->
+      <label class="toggle-row" for="chkIncludeVideos">
+        <input id="chkIncludeVideos" type="checkbox" />
+        <span>
+          <span class="toggle-title">Also include large Creator Reference Media (<code class="mono">public/assets/aistudio/</code>)</span>
+          <span id="mediaToggleDesc" class="toggle-desc">Checking workspace media size...</span>
+        </span>
+      </label>
+
+      <!-- Action Buttons: ALWAYS ENABLED & ONE-CLICK -->
+      <div class="actions-row">
+        <button id="btnStartBackup" type="button" class="btn-primary">
+          <span id="btnStartBackupLabel">Sign in with Google &amp; Upload to Drive</span>
+        </button>
+        <a id="btnLocalDownload" href="/api/download-backup-zip?includeVideos=0" class="btn-secondary">
+          <span>Download .zip to Computer</span>
+        </a>
+      </div>
+
+      <!-- Always-visible Inline Status / Error Banner directly under buttons -->
+      <div id="inlineBanner" class="banner banner-info" role="status">
+        Click the orange button to sign in with Google and immediately stream everything into one folder in your <strong>My Drive</strong>, or click <strong>Download .zip to Computer</strong> to save it locally right now.
+      </div>
+
+      <!-- Active Progress Card -->
+      <div id="progressSection" class="progress-card hidden" aria-live="polite">
+        <div class="progress-header">
+          <strong id="progressTitle">Streaming GitHub Update Package to Google Drive...</strong>
+          <span id="progressPercent" class="mono" style="color:#fbbf24;font-weight:700;">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill"></div>
+        </div>
+        <div class="progress-meta mono">
+          <span id="progressDetail">Starting stream...</span>
+          <span id="progressTimer">0s elapsed</span>
+        </div>
+      </div>
+
+      <!-- Completed Success Card -->
+      <div id="successCard" class="success-card hidden" aria-live="polite">
+        <div>
+          <h3 style="margin:0;font-size:17px;color:#6ee7b7;">Uploaded to Your Google Drive!</h3>
+          <p style="margin:4px 0 0;font-size:12.5px;color:#cbd5e1;">
+            Saved inside one folder at the top level of your <strong>My Drive</strong>.
+          </p>
+        </div>
+
+        <div class="success-details mono">
+          <div class="detail-row">
+            <span class="detail-key">Drive Folder:</span>
+            <strong id="successFolderName" style="color:#fff;"></strong>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Archive File:</span>
+            <span id="successZipName"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Files Included:</span>
+            <span id="successFilesCount" style="color:#34d399;font-weight:700;"></span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a
+            id="btnOpenDriveFolder"
+            href="https://drive.google.com/drive/my-drive"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-drive-open"
+          >
+            Open Folder in Google Drive ↗
+          </a>
+          <button id="btnBackupAgain" type="button" class="btn-ghost">Run Another Backup</button>
+        </div>
+      </div>
+
+      <!-- Live Folder Breakdown -->
+      <details class="inventory">
+        <summary>
+          <span>Inspect exact folders included in this GitHub update package</span>
+          <span class="mono" style="font-size:11px;color:#94a3b8;">Expand ▾</span>
+        </summary>
+        <table class="folder-table mono">
+          <thead>
+            <tr>
+              <th>Folder</th>
+              <th class="num">Files</th>
+              <th class="num">Size</th>
+            </tr>
+          </thead>
+          <tbody id="folderTableBody">
+            <tr><td colspan="3" style="color:#64748b;">Loading workspace inventory...</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signInWithPopup,
+      signOut,
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+
+    const SCOPES = [
+      'https://www.googleapis.com/auth/drive.readonly',
+      'https://www.googleapis.com/auth/drive.file',
+    ];
+
+    let auth = null;
+    let provider = null;
+    let isSigningIn = false;
+    let isUploading = false;
+    let cachedAccessToken = null;
+    let pollInterval = null;
+    let timerInterval = null;
+    let backupStartTime = 0;
+
+    const el = (id) => document.getElementById(id);
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return `${n} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function generateDefaultFolderName() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `KIZUNA_GITHUB_UPDATE_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    }
+
+    function setBanner(html, type = 'info') {
+      const banner = el('inlineBanner');
+      if (!banner) return;
+      banner.className = `banner ${type === 'error' ? 'banner-error' : 'banner-info'}`;
+      banner.innerHTML = html;
+      banner.classList.remove('hidden');
+    }
+
+    function updateAuthUi(isSignedIn, email = '') {
+      const signInBtn = el('btnGoogleSignIn');
+      const signOutBtn = el('btnGoogleSignOut');
+      const headerBadge = el('authHeaderBadge');
+      const headerUser = el('authHeaderUser');
+      const startLabel = el('btnStartBackupLabel');
+
+      if (isSignedIn) {
+        signInBtn.classList.add('hidden');
+        signOutBtn.classList.remove('hidden');
+        headerBadge.classList.remove('hidden');
+        headerUser.textContent = email || 'Drive Connected';
+        startLabel.textContent = 'Upload Everything to One Google Drive Folder';
+      } else {
+        signInBtn.classList.remove('hidden');
+        signOutBtn.classList.add('hidden');
+        headerBadge.classList.add('hidden');
+        startLabel.textContent = 'Sign in with Google & Upload to Drive';
+      }
+    }
+
+    async function loadPreview() {
+      const includeVideos = el('chkIncludeVideos').checked;
+      el('btnLocalDownload').href = `/api/download-backup-zip?includeVideos=${includeVideos ? '1' : '0'}`;
+      el('statFileCount').textContent = 'Scanning...';
+      el('statTotalSize').textContent = 'Scanning...';
+
+      try {
+        const res = await fetch(`/api/drive/backup-preview?includeVideos=${includeVideos ? '1' : '0'}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        el('statFileCount').textContent = `${Number(data.totalFiles || 0).toLocaleString()} files`;
+        el('statTotalSize').textContent = formatBytes(data.totalUncompressedBytes || 0);
+
+        const mediaFiles = Number(data.excludedMediaFiles || 0);
+        const mediaBytes = Number(data.excludedMediaBytes || 0);
+        if (includeVideos) {
+          el('mediaToggleDesc').textContent = 'Currently INCLUDED in this backup package (streams directly with zero RAM spike).';
+        } else if (mediaFiles > 0) {
+          el('mediaToggleDesc').textContent = `Currently excluded (${mediaFiles} files, ${formatBytes(mediaBytes)}) so your GitHub update stays fast and clean.`;
+        } else {
+          el('mediaToggleDesc').textContent = 'No extra reference media excluded.';
+        }
+
+        const tbody = el('folderTableBody');
+        const folders = Array.isArray(data.folders) ? data.folders : [];
+        tbody.innerHTML = folders.length
+          ? folders
+              .map(
+                (f) =>
+                  `<tr><td>${escapeHtml(f.name)}</td><td class="num">${Number(f.files || 0).toLocaleString()}</td><td class="num">${formatBytes(f.bytes || 0)}</td></tr>`,
+              )
+              .join('')
+          : '<tr><td colspan="3">No files matched.</td></tr>';
+      } catch (err) {
+        el('statFileCount').textContent = 'Unavailable';
+        el('statTotalSize').textContent = '—';
+        el('folderTableBody').innerHTML = `<tr><td colspan="3" style="color:#fca5a5;">Scan error: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function initAuth() {
+      if (auth && provider) return;
+      const res = await fetch('/api/firebase-config', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load authentication config.');
+      const config = await res.json();
+      const app = initializeApp(config);
+      auth = getAuth(app);
+      provider = new GoogleAuthProvider();
+      for (const scope of SCOPES) {
+        provider.addScope(scope);
+      }
+      provider.setCustomParameters({
+        prompt: 'consent',
+        include_granted_scopes: 'true',
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (isSigningIn) return;
+        if (user && cachedAccessToken) {
+          updateAuthUi(true, user.email || user.displayName || 'Google User');
+        } else {
+          cachedAccessToken = null;
+          updateAuthUi(false);
+        }
+      });
+    }
+
+    async function signInWithGoogle() {
+      const topBtn = el('btnGoogleSignIn');
+      topBtn.disabled = true;
+      isSigningIn = true;
+      setBanner('Opening Google Sign-In popup — approve Google Drive access to continue...', 'info');
+      try {
+        await initAuth();
+        const result = await signInWithPopup(auth, provider);
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (!credential?.accessToken) {
+          throw new Error('Google sign-in finished, but no Google Drive access token was returned. Please try again and check the Drive permission box.');
+        }
+        cachedAccessToken = credential.accessToken;
+        const email = result.user?.email || result.user?.displayName || 'Google User';
+        updateAuthUi(true, email);
+        setBanner(`Connected as <code class="mono">${escapeHtml(email)}</code>.`, 'info');
+        return true;
+      } catch (err) {
+        const msg =
+          err?.code === 'auth/popup-blocked'
+            ? 'Your browser blocked the Google Sign-In popup inside the preview frame. Allow popups (or open the preview in a new tab), OR click <strong>Download .zip to Computer</strong> to download everything right now.'
+            : err?.code === 'auth/popup-closed-by-user'
+              ? 'Google Sign-In popup was closed before completing. Click the orange button again whenever you are ready.'
+              : escapeHtml(err?.message || 'Sign-in failed.');
+        setBanner(`<strong>Sign-In Issue:</strong> ${msg}`, 'error');
+        return false;
+      } finally {
+        isSigningIn = false;
+        topBtn.disabled = false;
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        if (auth) await signOut(auth);
+      } finally {
+        cachedAccessToken = null;
+        updateAuthUi(false);
+        setBanner('Signed out. Click the orange button to sign in &amp; upload, or use Download .zip to Computer.', 'info');
+      }
+    }
+
+    function stopTimers() {
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    async function handlePrimaryDriveAction() {
+      if (isUploading) return;
+
+      // One-click seamless flow: if not signed in yet, sign in first AND immediately upload!
+      if (!cachedAccessToken) {
+        const ok = await signInWithGoogle();
+        if (!ok || !cachedAccessToken) return;
+      }
+
+      await triggerBackup();
+    }
+
+    async function triggerBackup() {
+      const folderName = el('inputFolderName').value.trim() || generateDefaultFolderName();
+      const includeVideos = el('chkIncludeVideos').checked;
+
+      isUploading = true;
+      el('btnStartBackup').disabled = true;
+      el('successCard').classList.add('hidden');
+      el('progressSection').classList.remove('hidden');
+      el('progressPercent').textContent = '4%';
+      el('progressBar').style.width = '4%';
+      el('progressDetail').textContent = `Creating "${folderName}" in your Google Drive...`;
+      setBanner(`Streaming your GitHub update package directly into Google Drive folder <code class="mono">${escapeHtml(folderName)}</code>...`, 'info');
+      el('progressSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      backupStartTime = Date.now();
+      stopTimers();
+      timerInterval = setInterval(() => {
+        const elapsed = Math.round((Date.now() - backupStartTime) / 1000);
+        el('progressTimer').textContent = `${elapsed}s elapsed`;
+      }, 1000);
+
+      try {
+        const response = await fetch('/api/drive/backup-everything', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${cachedAccessToken}`,
+          },
+          body: JSON.stringify({ folderName, includeVideos }),
+        });
+
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(body?.error || `Request failed (HTTP ${response.status})`);
+        }
+
+        startStatusPolling();
+      } catch (err) {
+        isUploading = false;
+        el('btnStartBackup').disabled = false;
+        stopTimers();
+        el('progressSection').classList.add('hidden');
+        setBanner(`<strong>Upload Error:</strong> ${escapeHtml(err.message || 'Failed to start backup.')}`, 'error');
+      }
+    }
+
+    function startStatusPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(async () => {
+        try {
+          const res = await fetch('/api/drive/backup-status', { cache: 'no-store' });
+          if (!res.ok) return;
+          const status = await res.json();
+
+          const pct = Math.max(4, Math.min(100, Number(status.percent) || 0));
+          el('progressPercent').textContent = `${pct}%`;
+          el('progressBar').style.width = `${pct}%`;
+          el('progressDetail').textContent = status.stageText || 'Streaming to Google Drive...';
+
+          if (status.status === 'completed') {
+            isUploading = false;
+            el('btnStartBackup').disabled = false;
+            stopTimers();
+            showSuccess(status);
+          } else if (status.status === 'failed') {
+            isUploading = false;
+            el('btnStartBackup').disabled = false;
+            stopTimers();
+            el('progressSection').classList.add('hidden');
+            if (status.errorCode === 'DRIVE_AUTH_EXPIRED' || status.errorCode === 'DRIVE_SCOPE_MISSING') {
+              cachedAccessToken = null;
+              updateAuthUi(false);
+            }
+            setBanner(`<strong>Upload Failed:</strong> ${escapeHtml(status.error || 'Backup job failed.')}`, 'error');
+          }
+        } catch (_) {}
+      }, 900);
+    }
+
+    function showSuccess(status) {
+      el('progressSection').classList.add('hidden');
+      el('successFolderName').textContent = status.folderName || 'KIZUNA_GITHUB_UPDATE';
+      el('successZipName').textContent = status.zipFileName || 'archive.zip';
+      el('successFilesCount').textContent = `${Number(status.filesCount || 0).toLocaleString()} files (${formatBytes(status.uncompressedBytes)} → ${formatBytes(status.compressedBytes)} zip)`;
+      el('btnOpenDriveFolder').href =
+        status.folderUrl || (status.folderId ? `https://drive.google.com/drive/folders/${status.folderId}` : 'https://drive.google.com/drive/my-drive');
+      el('successCard').classList.remove('hidden');
+      setBanner('Done! Click <strong>Open Folder in Google Drive</strong> below to view your folder.', 'info');
+      el('successCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function checkExistingJob() {
+      try {
+        const res = await fetch('/api/drive/backup-status', { cache: 'no-store' });
+        if (!res.ok) return;
+        const status = await res.json();
+        if (status.status === 'creating_folder' || status.status === 'uploading_zip' || status.status === 'uploading_manifest') {
+          isUploading = true;
+          el('btnStartBackup').disabled = true;
+          el('progressSection').classList.remove('hidden');
+          backupStartTime = status.startedAt || Date.now();
+          startStatusPolling();
+        } else if (status.status === 'completed' && status.folderId) {
+          showSuccess(status);
+        }
+      } catch (_) {}
+    }
+
+    el('inputFolderName').value = generateDefaultFolderName();
+    el('btnGoogleSignIn').addEventListener('click', signInWithGoogle);
+    el('btnGoogleSignOut').addEventListener('click', handleSignOut);
+    el('btnStartBackup').addEventListener('click', handlePrimaryDriveAction);
+    el('chkIncludeVideos').addEventListener('change', loadPreview);
+    el('btnLocalDownload').addEventListener('click', () => {
+      setBanner('Streaming ZIP download started immediately — check your browser Downloads bar! (Runs with zero server RAM spikes even with videos included.)', 'info');
+    });
+    el('btnBackupAgain').addEventListener('click', () => {
+      el('successCard').classList.add('hidden');
+      el('inputFolderName').value = generateDefaultFolderName();
+    });
+
+    initAuth().catch((err) => setBanner(`<strong>Init Error:</strong> ${escapeHtml(err.message)}`, 'error'));
+    loadPreview();
+    checkExistingJob();
+  </script>
+</body>
+</html>
