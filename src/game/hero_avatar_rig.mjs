@@ -20,7 +20,15 @@ import {
 import {
   evaluateWeaponPhaseMotion,
   getWeaponClassPhaseCurve,
+  isActingAnimState,
+  resolveActingPose,
 } from './universal_animation_controller.mjs';
+import {
+  bakeLiveHeroAsciiSprite,
+  bakeLiveHeroAsciiFaceInset,
+} from './live_hero_ascii_baker.mjs';
+import { FLOOR_SQUASH } from '../shared/projection_38deg.mjs';
+import { drawActorDarkRimContour, shadeMetalSpecularGlyph } from '../shared/ascii_material_shaders.mjs';
 
 const _heroMotionScratch = {
   phase: 'coil',
@@ -36,6 +44,81 @@ const _heroMotionScratch = {
   style: 'crescent_arc',
   curve: null,
 };
+
+const _heroActingScratch = {
+  active: false,
+  stateId: null,
+  offsetX: 0,
+  offsetY: 0,
+  scaleX: 1,
+  scaleY: 1,
+  rotation: 0,
+  handAdvance: 0,
+  swingAngleOffset: 0,
+  auraAlpha: 0,
+  kpackClip: 'neutral',
+  frameIndex: 0,
+  liftY: 0,
+};
+
+const _liveEquipVisScratch = {
+  armorId: 'none',
+  helmId: 'none',
+  formId: 'base',
+  weaponId: 'none',
+  bladeFinish: 'citadel_steel',
+};
+
+const _itemAnimCtxScratch = {
+  tick: 0,
+  phase: 'idle',
+  progress: 0.5,
+  heroForm: 'base',
+};
+
+const _PORTRAIT_PEDESTAL_CACHE = new Map();
+const _MAX_PORTRAIT_PEDESTALS = 24;
+
+function makePedestalOffscreen(w, h) {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
+  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  return null;
+}
+
+export function getCachedPortraitPedestalStamp(width, height, trimHex = '#d4a938') {
+  const W = Math.max(32, Math.round(Number(width) || 272));
+  const H = Math.max(32, Math.round(Number(height) || 284));
+  const trim = String(trimHex || '#d4a938');
+  const key = `${W}|${H}|${trim}`;
+  if (_PORTRAIT_PEDESTAL_CACHE.has(key)) {
+    const hit = _PORTRAIT_PEDESTAL_CACHE.get(key);
+    _PORTRAIT_PEDESTAL_CACHE.delete(key);
+    _PORTRAIT_PEDESTAL_CACHE.set(key, hit);
+    return hit;
+  }
+  const canvas = makePedestalOffscreen(W, H);
+  if (!canvas || typeof canvas.getContext !== 'function') return null;
+  const g = canvas.getContext('2d');
+  if (!g || typeof g.createRadialGradient !== 'function') return null;
+  const bg = g.createRadialGradient(W * 0.44, H * 0.56, 8, W * 0.44, H * 0.56, Math.max(W, H) * 0.58);
+  bg.addColorStop(0, `${trim}38`);
+  bg.addColorStop(0.55, '#11121a');
+  bg.addColorStop(1, '#07080d');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  if (_PORTRAIT_PEDESTAL_CACHE.size >= _MAX_PORTRAIT_PEDESTALS) {
+    const oldest = _PORTRAIT_PEDESTAL_CACHE.keys().next().value;
+    if (oldest !== undefined) _PORTRAIT_PEDESTAL_CACHE.delete(oldest);
+  }
+  const stamp = { canvas, width: W, height: H, key };
+  _PORTRAIT_PEDESTAL_CACHE.set(key, stamp);
+  return stamp;
+}
 
 export const SEX_SILHOUETTE_PROFILES = Object.freeze({
   sev: Object.freeze({ shoulderFactor: 1.08, waistFactor: 0.94, browFactor: 1.05 }),
@@ -131,10 +214,122 @@ function safeQuadCurve(ctx, cpx, cpy, x, y) {
   else ctx.lineTo(x, y);
 }
 
-function drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, animTime = 0, scale = 1) {
+const _heroKineScratch = {
+  offsetX: 0,
+  offsetY: 0,
+  scaleX: 1,
+  scaleY: 1,
+  rotation: 0,
+  stridePhase: 0,
+  stepLift: 0,
+  footPlanted: true,
+  breathPhase: 0,
+  cloakLagX: 0,
+  cloakLagY: 0,
+  cloakRipple: 0,
+};
+
+/**
+ * Pure, zero-allocation grounded locomotion & secondary-motion solver for Happi's rig.
+ * - World-distance foot-locked stride phase: advances ONLY with actual world velocity (zero skating).
+ * - Planted stance flat-dwell: feet hold ground contact at stride troughs instead of constant sinusoidal bounce.
+ * - Organic ribcage breathing in IDLE: asymmetric inhale lift & calm exhale settle.
+ * - Directional lean/banking in WALK & DASH aligned to velocity.
+ * - 2nd-order damped cloak/sash spring lag with smooth braking overshoot.
+ */
+export function computeGroundedHeroKinematics(player, animState, tTime = 0, out = _heroKineScratch) {
+  const p = player || {};
+  const vx = Number.isFinite(p.vx) ? p.vx : 0;
+  const vy = Number.isFinite(p.vy) ? p.vy : 0;
+  const speed = Math.hypot(vx, vy);
+
+  // 1. World-distance foot-locked stride phase (zero advance while stationary)
+  let stridePhase = Number.isFinite(p._groundedStridePhase)
+    ? p._groundedStridePhase
+    : (Number.isFinite(p.walkCyclePhase) ? p.walkCyclePhase : 0);
+  if (speed > 0.05 && (animState === HERO_ANIMATION_STATES.WALK || animState === HERO_ANIMATION_STATES.DASH)) {
+    // 1 full half-stride per ~28 world pixels traveled
+    stridePhase += speed * 0.112;
+  } else if (speed <= 0.05) {
+    // Settle gracefully toward nearest planted stance trough (multiple of PI) without sudden snap
+    const nearestPlanted = Math.round(stridePhase / Math.PI) * Math.PI;
+    stridePhase += (nearestPlanted - stridePhase) * 0.22;
+  }
+  p._groundedStridePhase = stridePhase;
+
+  // 2. 2nd-order damped cloak/sash spring (trails behind velocity + overshoots gently on braking)
+  const targetLagX = Math.max(-14, Math.min(14, -vx * 2.15 + Math.sin(tTime * 0.075) * 1.1));
+  const targetLagY = Math.max(-8, Math.min(8, -vy * 1.15 + Math.cos(tTime * 0.06) * 0.45));
+  let lagX = Number.isFinite(p._cloakLagX) ? p._cloakLagX : 0;
+  let lagY = Number.isFinite(p._cloakLagY) ? p._cloakLagY : 0;
+  let velX = Number.isFinite(p._cloakVelX) ? p._cloakVelX : 0;
+  let velY = Number.isFinite(p._cloakVelY) ? p._cloakVelY : 0;
+  const kStiff = 0.18;
+  const kDamp = 0.68;
+  velX = (velX + (targetLagX - lagX) * kStiff) * kDamp;
+  velY = (velY + (targetLagY - lagY) * kStiff) * kDamp;
+  lagX += velX;
+  lagY += velY;
+  p._cloakLagX = lagX;
+  p._cloakLagY = lagY;
+  p._cloakVelX = velX;
+  p._cloakVelY = velY;
+
+  out.offsetX = 0;
+  out.offsetY = 0;
+  out.scaleX = 1;
+  out.scaleY = 1;
+  out.rotation = 0;
+  out.stridePhase = stridePhase;
+  out.stepLift = 0;
+  out.footPlanted = true;
+  out.breathPhase = tTime * 0.068;
+  out.cloakLagX = lagX;
+  out.cloakLagY = lagY;
+  out.cloakRipple = Math.sin(tTime * 0.14 + stridePhase * 0.65) * (1.2 + Math.min(3.5, speed * 0.55));
+
+  if (animState === HERO_ANIMATION_STATES.IDLE) {
+    // Asymmetric organic ribcage breathing (smooth inhale rise, relaxed exhale dwell)
+    const rawB = Math.sin(out.breathPhase);
+    const breath = rawB > 0 ? Math.pow(rawB, 0.85) : rawB * 0.72;
+    out.offsetY = -breath * 0.95;
+    out.scaleX = 1 - breath * 0.012;
+    out.scaleY = 1 + breath * 0.022;
+    out.rotation = Math.sin(out.breathPhase * 0.5) * 0.008;
+    out.footPlanted = true;
+  } else if (animState === HERO_ANIMATION_STATES.WALK) {
+    // Planted stance flat-dwell: foot holds ground while |sin| < 0.22, lifting cleanly mid-stride
+    const absSin = Math.abs(Math.sin(stridePhase));
+    const lift = absSin > 0.22 ? (absSin - 0.22) / 0.78 : 0;
+    const speedFactor = Math.min(1.15, Math.max(0.25, speed / 3.8));
+    const travelLean = Math.max(-0.085, Math.min(0.085, vx * 0.018));
+    out.stepLift = lift * speedFactor;
+    out.footPlanted = lift <= 0.02;
+    out.offsetY = -lift * 3.1 * speedFactor;
+    out.rotation = travelLean + Math.sin(stridePhase) * 0.032 * speedFactor;
+    // Ground-impact compression on planted foot, slight extension on stride apex
+    out.scaleX = out.footPlanted ? 1.022 : (1 - lift * 0.018);
+    out.scaleY = out.footPlanted ? 0.982 : (1 + lift * 0.024);
+  } else if (animState === HERO_ANIMATION_STATES.DASH) {
+    const dashSign = (p.dashDirX ?? vx) >= 0 ? 1 : -1;
+    out.rotation = dashSign * 0.19;
+    out.scaleX = 1.12;
+    out.scaleY = 0.89;
+    out.offsetY = -1.6;
+    out.footPlanted = false;
+  }
+
+  return out;
+}
+
+function drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, animTime = 0, scale = 1, kine = null) {
   if (!appearance || appearance.backProp === 'none') return;
   const cols = resolvePlayerAppearanceColors(appearance);
-  const sway = Math.sin(animTime * 0.12) * 2.5 * scale;
+  const lagX = kine && Number.isFinite(kine.cloakLagX) ? kine.cloakLagX : Math.sin(animTime * 0.12) * 2.5;
+  const lagY = kine && Number.isFinite(kine.cloakLagY) ? kine.cloakLagY : 0;
+  const ripple = kine && Number.isFinite(kine.cloakRipple) ? kine.cloakRipple : Math.sin(animTime * 0.12) * 1.4;
+  const sway = (lagX + ripple * 0.45) * scale;
+  const hemLift = Math.max(-5, Math.min(4, lagY * 0.5)) * scale;
   const facingNorth = dir === 'N' || dir === 'NE' || dir === 'NW';
   ctx.save();
   ctx.translate(feetX, feetY);
@@ -145,8 +340,8 @@ function drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, animTime = 
     ctx.beginPath();
     ctx.moveTo(-11 * scale, -42 * scale);
     ctx.lineTo(11 * scale, -42 * scale);
-    ctx.lineTo((18 + sway) * scale, -7 * scale);
-    safeQuadCurve(ctx, sway * 0.5 * scale, -3 * scale, (-18 + sway) * scale, -7 * scale);
+    ctx.lineTo(18 * scale + sway, -7 * scale + hemLift);
+    safeQuadCurve(ctx, sway * 0.65, -2.5 * scale + hemLift * 0.6, -18 * scale + sway, -7 * scale + hemLift);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -157,22 +352,23 @@ function drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, animTime = 
     ctx.beginPath();
     ctx.moveTo(-6 * scale, -40 * scale);
     ctx.lineTo(6 * scale, -40 * scale);
-    ctx.lineTo((14 + sway * 1.4) * scale, -14 * scale);
-    ctx.lineTo((4 + sway * 1.1) * scale, -18 * scale);
-    ctx.lineTo((-5 + sway * 0.9) * scale, -12 * scale);
+    ctx.lineTo(14 * scale + sway * 1.35, -14 * scale + hemLift);
+    ctx.lineTo(4 * scale + sway * 1.05, -18 * scale + hemLift * 0.7);
+    ctx.lineTo(-5 * scale + sway * 0.85, -12 * scale + hemLift);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   } else if (appearance.backProp === 'dawn_wings') {
     const spread = (facingNorth ? 1.08 : 0.96) * scale;
+    const flutter = Math.abs(ripple) * 0.85;
     ctx.fillStyle = cols.accent;
     ctx.strokeStyle = cols.trim;
     ctx.lineWidth = Math.max(1, 1.4 * scale);
     for (const sx of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(sx * 6 * scale, -38 * scale);
-      ctx.lineTo(sx * (24 + Math.abs(sway)) * spread, -52 * scale);
-      ctx.lineTo(sx * (20 + Math.abs(sway) * 0.6) * spread, -26 * scale);
+      ctx.lineTo(sx * (24 + flutter) * spread + sway * 0.25, -52 * scale + hemLift * 0.4);
+      ctx.lineTo(sx * (20 + flutter * 0.6) * spread + sway * 0.2, -26 * scale + hemLift * 0.3);
       ctx.lineTo(sx * 7 * scale, -30 * scale);
       ctx.closePath();
       ctx.globalAlpha = 0.86;
@@ -349,8 +545,13 @@ export function blitGroundAnchoredSprite(
   const targetCanvas = drawBmp?.canvas || bmp.canvas;
   const rect = computeGroundAnchoredRect(bmp, feetX, feetY, targetScale, toeOffsetRows);
   if (!rect) return false;
+  const wantRim = !flashWhite && (!transform || (transform.noRim !== true && (transform.alpha === undefined || transform.alpha >= 0.7)));
+  const rimW = transform?.rimWidth !== undefined ? transform.rimWidth : 1.45;
+  const rimA = transform?.rimAlpha !== undefined ? transform.rimAlpha : 0.90;
+  const rimC = transform?.rimColor || '#03060a';
 
   if (!transform) {
+    if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, rect.dx, rect.dy, rect.dw, rect.dh, rimW, rimA, rimC);
     ctx.drawImage(targetCanvas, rect.dx, rect.dy, rect.dw, rect.dh);
     return true;
   }
@@ -364,6 +565,7 @@ export function blitGroundAnchoredSprite(
   if (transform.scaleX !== undefined || transform.scaleY !== undefined) {
     ctx.scale(transform.scaleX ?? 1, transform.scaleY ?? 1);
   }
+  if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, rect.dx - feetX, rect.dy - feetY, rect.dw, rect.dh, rimW, rimA, rimC);
   ctx.drawImage(targetCanvas, rect.dx - feetX, rect.dy - feetY, rect.dw, rect.dh);
   ctx.restore();
   return true;
@@ -371,8 +573,10 @@ export function blitGroundAnchoredSprite(
 
 export function resolveHeroAnimationState(player) {
   if (!player) return HERO_ANIMATION_STATES.IDLE;
-  if (player.forceAnimState && Object.values(HERO_ANIMATION_STATES).includes(player.forceAnimState)) {
-    return player.forceAnimState;
+  if (player.forceAnimState) {
+    if (isActingAnimState(player.forceAnimState) || Object.values(HERO_ANIMATION_STATES).includes(player.forceAnimState)) {
+      return player.forceAnimState;
+    }
   }
   if (player.hp <= 0 || player.isDead) return HERO_ANIMATION_STATES.DEAD;
   if ((player.transformFrames || 0) > 0) return HERO_ANIMATION_STATES.TRANSFORM;
@@ -517,11 +721,14 @@ function drawHeroAttackRibbon(ctx, p, animState, feetX, feetY) {
   const pal = (ele === 'physical' && bladeFinish) ? bladeFinish : (ELEMENT_RIBBON_COLORS[ele] || ELEMENT_RIBBON_COLORS.physical);
   const aim = p.aimAngle || 0;
   const cx = feetX;
-  const cy = feetY - HERO_FOOT_OFFSET_Y;
+  const cy = feetY - 24;
   const sp = motion.smearProgress;
   const alpha = Math.max(0, Math.min(0.95, motion.smearAlpha * 0.92));
 
   ctx.save();
+  ctx.translate(cx, cy);
+  if (typeof ctx.scale === 'function') ctx.scale(1, FLOOR_SQUASH);
+  ctx.translate(-cx, -cy);
   ctx.globalAlpha = alpha;
   ctx.lineCap = 'round';
 
@@ -572,89 +779,115 @@ function drawHeroAttackRibbon(ctx, p, animState, feetX, feetY) {
     const arcSpan = curve.arcSpanRad;
     const leadAngle = aim - arcSpan * 0.5 + arcSpan * sp;
     const tailAngle = Math.max(aim - arcSpan * 0.5, leadAngle - 0.72);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, FLOOR_SQUASH);
     ctx.strokeStyle = pal.edge;
     ctx.lineWidth = 5.2 * (1 - sp * 0.3);
     ctx.beginPath();
-    ctx.arc(cx, cy, curve.smearRadiusPx, tailAngle, leadAngle);
+    ctx.arc(0, 0, curve.smearRadiusPx, tailAngle, leadAngle);
     ctx.stroke();
     ctx.strokeStyle = pal.core;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(cx, cy, curve.smearRadiusPx + 3, Math.max(tailAngle, leadAngle - 0.45), leadAngle + 0.14);
+    ctx.arc(0, 0, curve.smearRadiusPx + 3, Math.max(tailAngle, leadAngle - 0.45), leadAngle + 0.14);
     ctx.stroke();
+    ctx.restore();
   } else if (motion.style === 'overhead_crush') {
-    // Hammer: thick heavy crescent smash + ground impact shock ring during hold
+    // Hammer: thick heavy crescent smash + 38° floor-plane ground impact shock ring during hold
     const arcSpan = curve.arcSpanRad;
     const leadAngle = aim - arcSpan * 0.55 + arcSpan * sp;
     const tailAngle = Math.max(aim - arcSpan * 0.55, leadAngle - 1.25);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, FLOOR_SQUASH);
     ctx.strokeStyle = pal.edge;
     ctx.lineWidth = 11 * (1 - sp * 0.35);
     ctx.beginPath();
-    ctx.arc(cx, cy, curve.smearRadiusPx, tailAngle, leadAngle);
+    ctx.arc(0, 0, curve.smearRadiusPx, tailAngle, leadAngle);
     ctx.stroke();
     ctx.strokeStyle = pal.core;
     ctx.lineWidth = 3.4;
     ctx.beginPath();
-    ctx.arc(cx, cy, curve.smearRadiusPx + 4, Math.max(tailAngle, leadAngle - 0.65), leadAngle);
+    ctx.arc(0, 0, curve.smearRadiusPx + 4, Math.max(tailAngle, leadAngle - 0.65), leadAngle);
     ctx.stroke();
+    ctx.restore();
     if (motion.phase === 'hold' || sp >= 0.75) {
       const impX = cx + Math.cos(aim) * (curve.tipReachPx * 0.92);
-      const impY = cy + Math.sin(aim) * (curve.tipReachPx * 0.92);
+      const impY = cy + Math.sin(aim) * (curve.tipReachPx * 0.92) * FLOOR_SQUASH;
+      const impR = 12 + (t - 0.4) * 32;
       ctx.strokeStyle = pal.core;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(impX, impY, 12 + (t - 0.4) * 32, 6 + (t - 0.4) * 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(impX, impY, impR, impR * FLOOR_SQUASH, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
   } else if (motion.style === 'bash_wave') {
-    // Shield: convex pressure wave pushing outward along aim
+    // Shield: convex pressure wave pushing outward along aim on 38° floor plane
     const pushR = 16 + sp * 22;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, FLOOR_SQUASH);
     ctx.strokeStyle = pal.edge;
     ctx.lineWidth = 8 * (1 - sp * 0.4);
     ctx.beginPath();
-    ctx.arc(cx, cy, pushR, aim - 0.68, aim + 0.68);
+    ctx.arc(0, 0, pushR, aim - 0.68, aim + 0.68);
     ctx.stroke();
     ctx.strokeStyle = pal.core;
     ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(cx, cy, pushR + 4, aim - 0.52, aim + 0.52);
+    ctx.arc(0, 0, pushR + 4, aim - 0.52, aim + 0.52);
     ctx.stroke();
+    ctx.restore();
   } else if (animState === HERO_ANIMATION_STATES.ATTACK_MELEE) {
-    // Sword (default crescent arc): Secret of Mana tip-leads tapered crescent
+    // Sword (default crescent arc): 38° floor-plane tapered crescent + metal specular tip glint
     const arcSpan = curve.arcSpanRad;
     const leadAngle = aim - arcSpan * 0.5 + arcSpan * sp;
     const tailAngle = Math.max(aim - arcSpan * 0.5, leadAngle - 1.15);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, FLOOR_SQUASH);
     ctx.strokeStyle = pal.edge;
     ctx.lineWidth = (curve.smearWidthPx || 8.5) * (1 - sp * 0.38);
     ctx.beginPath();
-    ctx.arc(cx, cy, curve.smearRadiusPx, tailAngle, leadAngle);
+    ctx.arc(0, 0, curve.smearRadiusPx, tailAngle, leadAngle);
     ctx.stroke();
 
     ctx.strokeStyle = pal.core;
     ctx.lineWidth = 3.0;
     ctx.beginPath();
-    ctx.arc(cx, cy, curve.smearRadiusPx + 3.5, Math.max(tailAngle, leadAngle - 0.62), leadAngle + curve.tipLeadRad * 0.5);
+    ctx.arc(0, 0, curve.smearRadiusPx + 3.5, Math.max(tailAngle, leadAngle - 0.62), leadAngle + curve.tipLeadRad * 0.5);
     ctx.stroke();
+    ctx.restore();
+    // Crisp specular glyph at leading blade tip (Ansenjeo polished metal highlight)
+    if (typeof ctx.fillText === 'function') {
+      const tipX = cx + Math.cos(leadAngle) * (curve.smearRadiusPx + 4);
+      const tipY = cy + Math.sin(leadAngle) * (curve.smearRadiusPx + 4) * FLOOR_SQUASH;
+      const spec = shadeMetalSpecularGlyph(Math.cos(leadAngle), Math.sin(leadAngle), 0.65, -0.76, p?.appearance?.bladeFinish || 'citadel_steel');
+      ctx.fillStyle = spec.colorHex;
+      ctx.font = '800 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(spec.glyph, tipX, tipY);
+    }
   } else {
-    // Ranged / Cast (Bow, Crossbow, Wand, Staff, Charm): crisp tip-release muzzle flash ring
+    // Ranged / Cast (Bow, Crossbow, Wand, Staff, Charm): crisp 38°-projected tip-release muzzle flash ring
     const muzzleDist = Math.max(20, curve.tipReachPx + sp * 10);
     const muzzleX = cx + Math.cos(aim) * muzzleDist;
-    const muzzleY = cy + Math.sin(aim) * muzzleDist;
+    const muzzleY = cy + Math.sin(aim) * muzzleDist * FLOOR_SQUASH;
     ctx.strokeStyle = pal.edge;
     ctx.lineWidth = 2.8 * (1 - sp * 0.4);
     ctx.beginPath();
     if (motion.style === 'bow_release' || motion.style === 'bolt_kick') {
-      // Crisp vertical release bowstring/muzzle flare
-      ctx.ellipse(muzzleX, muzzleY, 4 + sp * 6, 13 + sp * 7, aim, 0, Math.PI * 2);
+      ctx.ellipse(muzzleX, muzzleY, 4 + sp * 6, (13 + sp * 7) * FLOOR_SQUASH, aim, 0, Math.PI * 2);
     } else {
-      // Expanding arcane rune ring for Wand / Staff / Charm
-      ctx.ellipse(muzzleX, muzzleY, 8 + sp * 12, 12 + sp * 11, aim, 0, Math.PI * 2);
+      ctx.ellipse(muzzleX, muzzleY, 8 + sp * 12, (12 + sp * 11) * FLOOR_SQUASH, aim, 0, Math.PI * 2);
     }
     ctx.stroke();
     ctx.strokeStyle = pal.core;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(muzzleX, muzzleY, 4 + sp * 5, 0, Math.PI * 2);
+    ctx.ellipse(muzzleX, muzzleY, 4 + sp * 5, (4 + sp * 5) * FLOOR_SQUASH, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
@@ -675,10 +908,13 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
   const zOrder = HERO_SOCKET_LAYER_Z[dir] || HERO_SOCKET_LAYER_Z.S;
   const sock = getHeroEquipmentSockets(p, heroBmp, packEntity);
 
+  const directScreen = Boolean(helpers.directScreenCoords);
+
   // Persistent Corpse (Layer 8 dead state)
   if (animState === HERO_ANIMATION_STATES.DEAD) {
     const cx = p.deadX || p.x;
-    const cy = p.deadY || p.y;
+    const rawDeadY = p.deadY || p.y;
+    const cy = directScreen ? rawDeadY : (rawDeadY * FLOOR_SQUASH);
     const deadBmp = helpers.deadBmp || heroBmp;
     ctx.save();
     ctx.globalAlpha = 0.88;
@@ -712,7 +948,7 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
   }
 
   const feetX = p.x;
-  const feetY = p.y + HERO_FOOT_OFFSET_Y;
+  const feetY = directScreen ? p.y : (p.y * FLOOR_SQUASH);
 
   // 1. Dash afterimage trail (4 ghost frames)
   if (Array.isArray(p.dashTrail) && p.dashTrail.length > 0 && heroBmp?.canvas) {
@@ -723,7 +959,7 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
         ctx,
         heroBmp,
         dt.x,
-        dt.y + HERO_FOOT_OFFSET_Y,
+        directScreen ? dt.y : (dt.y * FLOOR_SQUASH),
         heroScale,
         false,
         streamer,
@@ -747,30 +983,19 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     }
   }
 
-  // 3. Compute state-driven rig transform (strictly anchored around feet)
+  // 3. Compute state-driven grounded kinematics (world-distance foot-lock, ribcage breath, damped cloak spring)
   const tTime = p.animTime || state?.tick || 0;
-  let offsetX = 0;
-  let offsetY = 0;
-  let scaleX = 1;
-  let scaleY = 1;
-  let rotation = 0;
+  const kine = computeGroundedHeroKinematics(p, animState, tTime, _heroKineScratch);
+  let offsetX = kine.offsetX;
+  let offsetY = kine.offsetY;
+  let scaleX = kine.scaleX;
+  let scaleY = kine.scaleY;
+  let rotation = kine.rotation;
   let handAdvance = 0;
   let swingAngleOffset = 0;
 
-  if (animState === HERO_ANIMATION_STATES.IDLE) {
-    offsetY = Math.sin(tTime * 0.09) * 1.2;
-    scaleY = 1 + Math.sin(tTime * 0.09) * 0.015;
-  } else if (animState === HERO_ANIMATION_STATES.WALK) {
-    const ph = p.walkCyclePhase || (tTime * 0.24);
-    offsetY = -Math.abs(Math.sin(ph)) * 3.2;
-    rotation = Math.sin(ph) * 0.045;
-    scaleX = 1 + Math.abs(Math.sin(ph)) * 0.025;
-    scaleY = 1 - Math.abs(Math.sin(ph)) * 0.02;
-  } else if (animState === HERO_ANIMATION_STATES.DASH) {
-    const dashSign = (p.dashDirX || 1) >= 0 ? 1 : -1;
-    rotation = dashSign * 0.18;
-    scaleX = 1.12;
-    scaleY = 0.90;
+  if (animState === HERO_ANIMATION_STATES.IDLE || animState === HERO_ANIMATION_STATES.WALK || animState === HERO_ANIMATION_STATES.DASH) {
+    // Handled by grounded foot-locked locomotion & breathing solver above
   } else if (animState === HERO_ANIMATION_STATES.ATTACK_MELEE || animState === HERO_ANIMATION_STATES.ATTACK_CAST) {
     const dur = Math.max(1, p.attackAnimDuration || 12);
     const rawProg = 1 - Math.max(0, p.poseFrames || 0) / dur;
@@ -784,7 +1009,7 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     const microX = isFrozen ? ((tTime % 2 === 0 ? 1 : -1) * 1.2) : 0;
     const microY = isFrozen ? ((tTime % 3 === 0 ? -1 : 1) * 0.8) : 0;
     offsetX = Math.cos(p.aimAngle || 0) * motion.bodyLunge + microX;
-    offsetY = Math.sin(p.aimAngle || 0) * motion.bodyLunge * 0.62 + microY;
+    offsetY = Math.sin(p.aimAngle || 0) * motion.bodyLunge * FLOOR_SQUASH + microY;
     scaleX = motion.squashX;
     scaleY = motion.squashY;
     handAdvance = motion.handAdvance;
@@ -798,13 +1023,23 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     scaleX = 1.06 + pulse * 0.06;
     scaleY = 1.08 - pulse * 0.05;
     offsetY = -4 - Math.abs(pulse) * 4;
+  } else if (isActingAnimState(animState)) {
+    const act = resolveActingPose(animState, 'hero', p.actingProgress || 0, tTime, _heroActingScratch);
+    offsetX = act.offsetX;
+    offsetY = act.offsetY;
+    scaleX = act.scaleX;
+    scaleY = act.scaleY;
+    rotation = act.rotation;
+    handAdvance = act.handAdvance;
+    swingAngleOffset = act.swingAngleOffset;
   }
 
   const eq = p.equipment || {};
   const aim = p.aimAngle ?? zOrder.weaponAngleBias;
   const activeHand = p.attackHand === 'left' ? 'left' : 'right';
-  const leftSwing = (animState === HERO_ANIMATION_STATES.ATTACK_MELEE && activeHand === 'left') ? swingAngleOffset : 0;
-  const rightSwing = (animState === HERO_ANIMATION_STATES.ATTACK_MELEE && activeHand === 'right') ? swingAngleOffset : 0;
+  const actingSwing = isActingAnimState(animState) ? swingAngleOffset : 0;
+  const leftSwing = (animState === HERO_ANIMATION_STATES.ATTACK_MELEE && activeHand === 'left') ? swingAngleOffset : actingSwing * 0.5;
+  const rightSwing = (animState === HERO_ANIMATION_STATES.ATTACK_MELEE && activeHand === 'right') ? swingAngleOffset : actingSwing;
   const leftPush = activeHand === 'left' ? handAdvance : 0;
   const rightPush = activeHand === 'right' ? handAdvance : 0;
 
@@ -818,15 +1053,16 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
   const leftAngle = aim + Math.PI * 0.25 + leftSwing;
   const rightAngle = aim + Math.PI * 0.25 + rightSwing;
 
-  // Transform surge ring beneath/around hero
-  if (animState === HERO_ANIMATION_STATES.TRANSFORM) {
+  // Transform or acting channel/summon surge ring beneath/around hero
+  if (animState === HERO_ANIMATION_STATES.TRANSFORM || (isActingAnimState(animState) && _heroActingScratch.auraAlpha > 0.2)) {
     const tPulse = 0.5 + 0.5 * Math.sin(tTime * 0.35);
     ctx.save();
-    ctx.strokeStyle = form === 'werewolf' ? '#f59e0b' : form === 'ice' ? '#38bdf8' : '#fb923c';
+    ctx.strokeStyle = form === 'werewolf' ? '#f59e0b' : form === 'ice' ? '#38bdf8' : (form === 'void' ? '#c084fc' : '#fb923c');
     ctx.lineWidth = 2.4;
-    ctx.globalAlpha = 0.45 + tPulse * 0.35;
+    ctx.globalAlpha = animState === HERO_ANIMATION_STATES.TRANSFORM ? (0.45 + tPulse * 0.35) : _heroActingScratch.auraAlpha;
     ctx.beginPath();
-    ctx.ellipse(feetX, feetY - 2, 26 + tPulse * 14, 10 + tPulse * 5, 0, 0, Math.PI * 2);
+    const surgeRx = 26 + tPulse * 14;
+    ctx.ellipse(feetX, feetY - 2, surgeRx, surgeRx * FLOOR_SQUASH, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -836,61 +1072,126 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     ctx.globalAlpha = 0.55;
   }
 
-  const itemPhase = resolveSocketAnimPhase(p, animState);
+  _itemAnimCtxScratch.tick = tTime;
+  _itemAnimCtxScratch.phase = resolveSocketAnimPhase(p, animState);
   const itemDur = Math.max(1, p.attackAnimDuration || 12);
-  const itemProg = 1 - Math.max(0, p.poseFrames || 0) / itemDur;
-  const itemAnimCtx = { tick: tTime, phase: itemPhase, progress: itemProg, heroForm: form };
+  _itemAnimCtxScratch.progress = 1 - Math.max(0, p.poseFrames || 0) / itemDur;
+  _itemAnimCtxScratch.heroForm = form;
 
-  // 4. Back-Z appearance & equipment sockets (base appearance overlays only in base form; 3-piece set forms transform cleanly)
-  const facingBack = dir === 'N' || dir === 'NE' || dir === 'NW';
+  // 4. Back-Z equipment sockets
   const isBaseForm = !form || form === 'base';
-  const baseBodyScale = isBaseForm ? resolvePlayerAppearanceColors(p.appearance).bodyScale : { sx: 1, sy: 1 };
   const sexProf = SEX_SILHOUETTE_PROFILES[p.heroBase === 'sevf' ? 'sevf' : 'sev'] || SEX_SILHOUETTE_PROFILES.sev;
-  const bodyScale = isBaseForm
-    ? { sx: baseBodyScale.sx * (p.heroBase === 'sevf' ? 0.96 : 1.02), sy: baseBodyScale.sy }
-    : { sx: 1, sy: 1 };
-  if (isBaseForm && p.appearance && !facingBack) {
-    drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, heroScale / HERO_DEFAULT_SCALE);
+  _liveEquipVisScratch.armorId = eq.armor?.id || p.appearance?.equippedArmor || 'none';
+  _liveEquipVisScratch.helmId = eq.helm?.id || p.appearance?.equippedHelm || 'none';
+  _liveEquipVisScratch.formId = form;
+  _liveEquipVisScratch.weaponId = eq.leftHand?.id || eq.rightHand?.id || p.stats?.weaponType || 'none';
+  _liveEquipVisScratch.bladeFinish = p.appearance?.bladeFinish || 'citadel_steel';
+  // Prefer authentic high-craft painterly ASCII sprites from core_heroes.kpack.json (1,200+ luminous glyphs).
+  // Only invoke the parametric fallback baker when no authored .kpack frame is loaded yet or explicitly requested.
+  const wantLiveParametric = Boolean(isBaseForm && p.appearance && (p.appearance.renderMode === 'live_parametric' || !heroBmp?.canvas));
+  const liveHeroBmp = wantLiveParametric
+    ? bakeLiveHeroAsciiSprite(p.heroBase || 'sev', p.appearance, dir, _liveEquipVisScratch)
+    : null;
+  const activeBodyBmp = (heroBmp?.canvas && !wantLiveParametric) ? heroBmp : (liveHeroBmp || heroBmp);
+  const usingLiveBaked = Boolean(activeBodyBmp && activeBodyBmp.isLiveBakedHero);
+  const cellScaleComp = (!usingLiveBaked && !helpers.scaleOverridePreCompensated && Number(activeBodyBmp?._cellW) > 2.8)
+    ? (2.6 / Number(activeBodyBmp._cellW))
+    : 1.0;
+  let activeBodyScale = usingLiveBaked
+    ? (98 / Math.max(1, activeBodyBmp.height)) * (heroScale / HERO_DEFAULT_SCALE)
+    : (heroScale * cellScaleComp);
+  const targetH = Number(helpers.targetHeightPx);
+  if (Number.isFinite(targetH) && targetH > 0 && activeBodyBmp && activeBodyBmp.height > 0) {
+    activeBodyScale = targetH / activeBodyBmp.height;
   }
-  if (eq.neck && zOrder.neck === 'back') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true, itemAnimCtx);
-  if (eq.leftHand && zOrder.leftArm === 'back') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 24, false, itemAnimCtx);
-  if (eq.rightHand && zOrder.rightArm === 'back') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 24, false, itemAnimCtx);
+  if (helpers.outMetrics && activeBodyBmp) {
+    helpers.outMetrics.renderedHeightPx = Math.round((activeBodyBmp.height || 0) * activeBodyScale);
+    helpers.outMetrics.renderedWidthPx = Math.round((activeBodyBmp.width || 0) * activeBodyScale);
+    helpers.outMetrics.feetX = feetX;
+    helpers.outMetrics.feetY = feetY;
+  }
 
-  // 5. Hero 2.5D Ground-Anchored Body Sprite
+  const facingNorth = dir === 'N' || dir === 'NE' || dir === 'NW';
+  const backPropScale = (heroScale / HERO_DEFAULT_SCALE) * 0.92;
+  if (usingLiveBaked && p.appearance && p.appearance.backProp && p.appearance.backProp !== 'none' && !facingNorth) {
+    drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, backPropScale, kine);
+  }
+
+  if (eq.neck && zOrder.neck === 'back') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true, _itemAnimCtxScratch);
+  if (eq.leftHand && zOrder.leftArm === 'back') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 24, false, _itemAnimCtxScratch);
+  if (eq.rightHand && zOrder.rightArm === 'back') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 24, false, _itemAnimCtxScratch);
+
+  // 5. Hero 2.5D Ground-Anchored Body Sprite (authored .kpack painterly ASCII matching Lina/Frost!)
   const drewBody = blitGroundAnchoredSprite(
     ctx,
-    heroBmp,
+    activeBodyBmp,
     feetX,
     feetY,
-    heroScale,
+    activeBodyScale,
     p.hitFlashFrames > 0,
     streamer,
     0,
-    { offsetX, offsetY, scaleX: scaleX * bodyScale.sx, scaleY: scaleY * bodyScale.sy, rotation }
+    {
+      offsetX,
+      offsetY,
+      scaleX,
+      scaleY,
+      rotation,
+      noRim: helpers.noRim ?? false,
+      rimWidth: helpers.rimWidth !== undefined ? helpers.rimWidth : 1.45,
+      rimAlpha: helpers.rimAlpha !== undefined ? helpers.rimAlpha : 0.90,
+      rimColor: helpers.rimColor || '#03060a',
+    }
   );
   if (!drewBody) {
     const appCol = resolvePlayerAppearanceColors(p.appearance);
     ctx.fillStyle = appCol.trim || '#38bdf8';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 16 * sexProf.shoulderFactor, 0, Math.PI * 2);
+    ctx.arc(p.x, feetY - 16, 16 * sexProf.shoulderFactor, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 6. Front-Z appearance & equipment sockets (rendered in front of hero body)
-  if (isBaseForm && p.appearance) {
-    drawFrontAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, heroScale / HERO_DEFAULT_SCALE);
-    if (facingBack) {
-      drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, heroScale / HERO_DEFAULT_SCALE);
-    }
+  if (usingLiveBaked && p.appearance && p.appearance.backProp && p.appearance.backProp !== 'none' && facingNorth) {
+    drawBackAppearanceLayer(ctx, p.appearance, dir, feetX + offsetX, feetY + offsetY, tTime, backPropScale, kine);
   }
-  if (eq.neck && zOrder.neck === 'front') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true, itemAnimCtx);
-  if (eq.leftHand && zOrder.leftArm === 'front') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 24, false, itemAnimCtx);
-  if (eq.rightHand && zOrder.rightArm === 'front') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 24, false, itemAnimCtx);
+
+  // 6. Front-Z equipment sockets
+  if (eq.neck && zOrder.neck === 'front') drawEquipSocketItem(ctx, eq.neck, nx, ny, 0, 16, true, _itemAnimCtxScratch);
+  if (eq.leftHand && zOrder.leftArm === 'front') drawEquipSocketItem(ctx, eq.leftHand, lx, ly, leftAngle, 24, false, _itemAnimCtxScratch);
+  if (eq.rightHand && zOrder.rightArm === 'front') drawEquipSocketItem(ctx, eq.rightHand, rx, ry, rightAngle, 24, false, _itemAnimCtxScratch);
 
   ctx.restore();
 
-  // 7. Tapered Weapon Slash / Cast Ribbon
+  // 7. Tapered Weapon Slash / Cast Ribbon (plus restrained blade-finish glint in acting/cutscene poses)
   drawHeroAttackRibbon(ctx, p, animState, feetX, feetY);
+  if (isActingAnimState(animState) && (eq.leftHand || eq.rightHand || p.stats?.weaponType)) {
+    const ele = p.stats?.element || eq.rightHand?.element || eq.leftHand?.element || 'physical';
+    const bf = p.appearance?.bladeFinish && BLADE_FINISH_COLORS[p.appearance.bladeFinish]
+      ? BLADE_FINISH_COLORS[p.appearance.bladeFinish]
+      : null;
+    const rPal = (ele === 'physical' && bf) ? bf : (ELEMENT_RIBBON_COLORS[ele] || ELEMENT_RIBBON_COLORS.physical);
+    const tipOff = p.weaponSockets?.WEAPON_TIP_R?.muzzleOffset;
+    const wx0 = tipOff ? (feetX + tipOff[0] * 0.55) : rx;
+    const wy0 = tipOff ? (feetY + tipOff[1] * 0.55) : ry;
+    const wAng = rightAngle - 0.35;
+    const wLen = 22 * (heroScale / HERO_DEFAULT_SCALE);
+    ctx.save();
+    ctx.strokeStyle = rPal.edge;
+    ctx.lineWidth = 3.2;
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(wx0, wy0);
+    ctx.lineTo(wx0 + Math.cos(wAng) * wLen, wy0 + Math.sin(wAng) * wLen);
+    ctx.stroke();
+    ctx.strokeStyle = rPal.core;
+    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    ctx.moveTo(wx0, wy0);
+    ctx.lineTo(wx0 + Math.cos(wAng) * wLen, wy0 + Math.sin(wAng) * wLen);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   // 8. Optional Cold Review / Sandbox Socket Calibration Pins
   if (helpers.drawSocketDebug) {
@@ -1168,6 +1469,54 @@ export function computePortraitFitTransform(bmp, width = 272, height = 284, body
   return { drawScale, feetX, feetY, topY, drawW, drawH, heroBase };
 }
 
+/**
+ * Universal 3-point actor rim & bounce fill light (ZERO ctx.filter / ZERO ctx.shadowBlur).
+ * Separates dark hero, NPC, and boss silhouettes from bright portals and dark stone floors.
+ */
+export function drawActorRimAndFillLight(ctx, feetX, feetY, widthPx, heightPx, opts = {}) {
+  if (!ctx || typeof ctx.ellipse !== 'function') return;
+  const w = Math.max(20, Number(widthPx) || 48);
+  const h = Math.max(30, Number(heightPx) || 80);
+  const rimHex = opts.rimHex || '#7dd3fc';
+  const keyHex = opts.keyHex || '#fef08a';
+  const intensity = Math.max(0.15, Math.min(1.5, Number(opts.intensity) || 1.0));
+
+  ctx.save();
+  // 1. Ground-anchored contact occlusion shadow right beneath boots (zero pale cream halo!)
+  ctx.fillStyle = '#050811';
+  ctx.globalAlpha = Math.min(0.62, 0.46 * intensity);
+  ctx.beginPath();
+  ctx.ellipse(feetX, feetY + Math.max(1, h * 0.01), w * 0.34, Math.max(4, h * 0.065), 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#02040a';
+  ctx.globalAlpha = Math.min(0.45, 0.32 * intensity);
+  ctx.beginPath();
+  ctx.ellipse(feetX, feetY + Math.max(1, h * 0.015), w * 0.21, Math.max(3, h * 0.04), 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Subtle directional cool-edge rim highlight grazing left shoulder/blade
+  if (opts.useAdditive !== false && 'globalCompositeOperation' in ctx) {
+    ctx.globalCompositeOperation = 'lighter';
+  }
+  ctx.strokeStyle = rimHex;
+  ctx.lineWidth = Math.max(1.0, Math.min(1.6, w * 0.022));
+  ctx.globalAlpha = 0.20 * intensity;
+  ctx.beginPath();
+  ctx.ellipse(feetX, feetY - h * 0.52, w * 0.24, h * 0.28, 0, Math.PI * 1.16, Math.PI * 1.46);
+  ctx.stroke();
+
+  // 3. Subtle warm key glint grazing right shoulder
+  ctx.strokeStyle = keyHex;
+  ctx.lineWidth = Math.max(1.0, Math.min(1.5, w * 0.020));
+  ctx.globalAlpha = 0.18 * intensity;
+  ctx.beginPath();
+  ctx.ellipse(feetX, feetY - h * 0.50, w * 0.24, h * 0.26, 0, Math.PI * 1.56, Math.PI * 1.86);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 export function renderHeroPortraitWithAppearance(
   ctx,
   width,
@@ -1182,50 +1531,60 @@ export function renderHeroPortraitWithAppearance(
   const W = Number(width) || 272;
   const H = Number(height) || 284;
   const cols = resolvePlayerAppearanceColors(appearance);
-  const bodyScale = cols.bodyScale || BODY_TYPE_SCALES.athletic;
-  const fit = computePortraitFitTransform(heroBmp, W, H, bodyScale, heroBase);
+  const liveHero = bakeLiveHeroAsciiSprite(heroBase, appearance, dir);
+  const activeBmp = liveHero || heroBmp;
+  const fit = computePortraitFitTransform(activeBmp, W, H, { sx: 1, sy: 1 }, heroBase);
 
   ctx.save();
+  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, W, H);
 
-  // Dark obsidian & antique gold pedestal halo
-  const bg = ctx.createRadialGradient(W * 0.5, H * 0.56, 8, W * 0.5, H * 0.56, Math.max(W, H) * 0.55);
-  bg.addColorStop(0, `${cols.trim}30`);
-  bg.addColorStop(0.6, '#12121a');
-  bg.addColorStop(1, '#09090e');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  // Dark obsidian & antique gold pedestal halo (LRU-cached offscreen stamp; zero per-call gradients)
+  const pedestalStamp = getCachedPortraitPedestalStamp(W, H, cols.trim);
+  if (pedestalStamp && pedestalStamp.canvas && typeof ctx.drawImage === 'function') {
+    ctx.drawImage(pedestalStamp.canvas, 0, 0, W, H);
+  } else {
+    ctx.fillStyle = '#0d0e16';
+    ctx.fillRect(0, 0, W, H);
+  }
 
   const feetX = fit.feetX;
   const feetY = fit.feetY;
   const portraitScale = Math.min(W, H) / 215;
 
-  // Ground shadow
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  // Pedestal ground contact shadow + engraved 38° floor-squashed ring
+  const pedRx = 30 * portraitScale;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
   ctx.beginPath();
-  ctx.ellipse(feetX, feetY + 2, 24 * portraitScale * bodyScale.sx, 8 * portraitScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(feetX, feetY + 2, pedRx, pedRx * FLOOR_SQUASH * 0.55, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = `${cols.trim}66`;
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = `${cols.trim}88`;
+  ctx.lineWidth = 1.25;
   ctx.stroke();
 
-  const facingBack = dir === 'N' || dir === 'NE' || dir === 'NW';
-  if (!facingBack) {
-    drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, tick, portraitScale);
-  }
+  // Universal 3-point rim + warm pedestal bounce lighting behind portrait hero
+  drawActorRimAndFillLight(ctx, feetX, feetY, 72 * portraitScale, 126 * portraitScale, {
+    rimHex: '#7dd3fc',
+    bounceHex: cols.trim || '#fb923c',
+    keyHex: '#fef08a',
+    intensity: 0.92,
+  });
 
   let drew = false;
-  if (heroBmp && heroBmp.canvas) {
+  if (activeBmp && activeBmp.canvas) {
+    const drawScale = liveHero
+      ? Math.min((H * 0.80) / activeBmp.height, (W * 0.62) / activeBmp.width)
+      : fit.drawScale;
     drew = blitGroundAnchoredSprite(
       ctx,
-      heroBmp,
+      activeBmp,
       feetX,
       feetY,
-      fit.drawScale,
+      drawScale,
       false,
       null,
       0,
-      { offsetY: Math.sin(tick * 0.08) * 1.4, scaleX: bodyScale.sx, scaleY: bodyScale.sy }
+      { offsetY: Math.sin(tick * 0.08) * 1.3 }
     );
   }
   if (!drew) {
@@ -1233,7 +1592,7 @@ export function renderHeroPortraitWithAppearance(
     ctx.strokeStyle = cols.trim;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(feetX, feetY - 26 * portraitScale, 14 * portraitScale * bodyScale.sx, 20 * portraitScale * bodyScale.sy, 0, 0, Math.PI * 2);
+    ctx.ellipse(feetX, feetY - 26 * portraitScale, 14 * portraitScale, 20 * portraitScale, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = cols.skin;
@@ -1242,13 +1601,30 @@ export function renderHeroPortraitWithAppearance(
     ctx.fill();
   }
 
-  drawFrontAppearanceLayer(ctx, appearance, dir, feetX, feetY, portraitScale);
-  if (facingBack) {
-    drawBackAppearanceLayer(ctx, appearance, dir, feetX, feetY, tick, portraitScale);
-  }
-
+  // Dense 24-bit Painterly ASCII Face Close-Up Inset (replaces flat vector inset)
   if (W >= 180) {
-    drawFaceCloseupInset(ctx, W - 74, 8, 66, heroBase, appearance, cols);
+    const insetSize = 72;
+    const ix = W - insetSize - 8;
+    const iy = 8;
+    ctx.fillStyle = '#07080e';
+    ctx.strokeStyle = cols.trim;
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(ix, iy, insetSize, insetSize);
+    const faceStamp = bakeLiveHeroAsciiFaceInset(heroBase, appearance);
+    if (faceStamp && faceStamp.canvas) {
+      ctx.drawImage(faceStamp.canvas, ix + 1, iy + 1, insetSize - 2, insetSize - 2);
+    } else {
+      drawFaceCloseupInset(ctx, ix, iy, insetSize, heroBase, appearance, cols);
+    }
+    ctx.strokeRect(ix, iy, insetSize, insetSize);
+    if (typeof ctx.fillText === 'function') {
+      ctx.fillStyle = 'rgba(7, 8, 14, 0.78)';
+      ctx.fillRect(ix + 1, iy + insetSize - 13, insetSize - 2, 12);
+      ctx.fillStyle = cols.trim;
+      ctx.font = 'bold 8px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(heroBase === 'sevf' ? 'HD-ASCII · F' : 'HD-ASCII · M', ix + insetSize * 0.5, iy + insetSize - 4);
+    }
   }
 
   ctx.restore();
