@@ -21,13 +21,14 @@ test('CMP-01: All 6 protected benchmark boss .kpack.json files match approved_bo
   }
 });
 
-test('CMP-01: Protected KIZUNA_Complete_Edition.html, KIZUNA_CREATOR_SANDBOX.html & kizuna_items_db_233.mjs match CMP-22 SHA-256 hash locks', () => {
+test('CMP-01: Protected KIZUNA_Complete_Edition.html, pre-upgrade Sandbox archive & kizuna_items_db_233.mjs match CMP-22 SHA-256 hash locks', () => {
   assert.equal(fs.existsSync('KIZUNA_Complete_Edition.html'), true);
   assert.equal(fs.existsSync('KIZUNA_CREATOR_SANDBOX.html'), true);
+  assert.equal(fs.existsSync('pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html'), true, 'Immutable pre-upgrade Sandbox archive must exist');
   assert.equal(fs.existsSync('pipeline/approved_protected_locks.json'), true, 'CMP-22 SHA-256 lock file must exist');
   assert.equal(fs.existsSync('pipeline/ARCHIVE_MANIFEST.json'), true, 'Archive manifest must record removed duplicates before pruning');
   const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
-  for (const relPath of ['KIZUNA_CREATOR_SANDBOX.html', 'KIZUNA_Complete_Edition.html', 'src/shared/kizuna_items_db_233.mjs']) {
+  for (const relPath of ['pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html', 'KIZUNA_Complete_Edition.html', 'src/shared/kizuna_items_db_233.mjs']) {
     assert.ok(locks.files?.[relPath]?.sha256, `Missing SHA-256 lock for ${relPath}`);
     assert.equal(
       sha256(relPath),
