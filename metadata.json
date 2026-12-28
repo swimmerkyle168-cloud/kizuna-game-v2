@@ -1,5 +1,6 @@
 {
   "name": "KIZUNA — Citadel Ascension & Modular Forge",
   "description": "KIZUNA 2.5D dense micro-glyph bullet-hell action RPG and in-house 3D Character, Item, Animation, and ASCII Render Forge.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
