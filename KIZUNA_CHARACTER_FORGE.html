@@ -53,14 +53,16 @@
     /* Strict 3-Zone Top Bar */
     .topbar {
       height: 48px;
-      display: grid;
-      grid-template-columns: 220px 1fr 220px;
+      display: flex;
       align-items: center;
-      gap: 24px;
-      padding: 0 16px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
       background: var(--bg-chrome);
       border-bottom: 1px solid var(--border);
       user-select: none;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
     .brand {
       display: flex;
@@ -89,16 +91,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      min-width: 0;
     }
     .nav-tab {
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
       font-family: var(--font-ui);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 6px 13px;
+      padding: 6px 10px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
@@ -175,7 +178,7 @@
 
     /* Main Workspace */
     .workspace {
-      height: calc(100vh - 48px);
+      height: calc(100vh - 90px);
       width: 100%;
       position: relative;
       overflow: hidden;
@@ -1385,11 +1388,14 @@
       <button class="nav-tab" id="tabSandbox" type="button">Combat Sandbox</button>
       <button class="nav-tab active" data-view="forge" type="button">Character Forge</button>
       <button class="nav-tab" data-view="items" id="tabItemForge" type="button">⚔ Item Forge (233)</button>
+      <button class="nav-tab" data-view="material-diagnostic" id="tabMaterialDiagnostic" type="button">Material Diagnostic (9-Bank)</button>
       <button class="nav-tab" data-view="catalog" type="button">Part Catalog</button>
       <button class="nav-tab" data-view="gates" type="button">Pipeline Gates</button>
+      <a class="nav-tab" href="/KIZUNA_COLD_REVIEW.html" style="text-decoration:none;">Inspector</a>
     </nav>
     <div class="topbar-cta" style="gap:8px;">
-      <a class="nav-tab" href="/play" style="text-decoration:none;border-color:#059669;color:#6ee7b7;background:rgba(16,185,129,0.12);">▶ Play KIZUNA</a>
+      <span id="forgeLiveSyncStatus" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6ee7b7;letter-spacing:0.06em;border:1px solid rgba(16,185,129,0.4);padding:3px 7px;border-radius:2px;">SYNC: READY</span>
+      <a class="nav-tab" href="/KIZUNA.html" style="text-decoration:none;border-color:#059669;color:#6ee7b7;background:rgba(16,185,129,0.12);">▶ Play KIZUNA</a>
       <button class="btn-primary" id="btnBakeAndTest" type="button">Bake &amp; Test in Arena</button>
     </div>
   </header>
@@ -1471,7 +1477,7 @@
                 <button class="cam-btn active" id="btnGlow" type="button">Glow</button>
                 <button class="cam-btn active" id="btnFxOn" type="button" title="Toggle Companions, Tethers & Body Surface FX">FX</button>
                 <button class="cam-btn" id="btnSilhouette" type="button" title="Monochrome silhouette readability check">Silh</button>
-                <button class="cam-btn" id="btnScaleRuler" type="button" title="Show 64px KIZUNA Player reference ruler">Scale</button>
+                <button class="cam-btn" id="btnScaleRuler" type="button" title="Show 0.72x Happi (100px) vs 1.00x Frost (139px) live scale ruler">Scale</button>
                 <button class="cam-btn" id="btnCombatPreview" type="button" title="Stress-test floor telegraph + projectile">Telegraph</button>
               </div>
             </div>
@@ -1515,13 +1521,38 @@
             <span class="kz-tabular" id="lblTimelineTime" style="min-width:52px;color:var(--accent);">0.00s</span>
             <span class="kz-tabular" id="lblVisualDiffGate" title="Real rendered 128x74 ASCII cell diff vs baseline" style="padding:2px 7px;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);">Diff: baseline</span>
           </div>
-          <div class="timeline-row" style="justify-content:space-between;">
+          <div class="timeline-row" style="justify-content:space-between;flex-wrap:wrap;gap:5px;">
             <div class="timeline-events" id="timelineEventBar"></div>
-            <div style="display:flex;gap:5px;align-items:center;flex:0 1 360px;">
-              <input id="inpForgeIntent" type="text" placeholder="Intent command (e.g. swap blade to wavy flamberge, apply crystal shell)..." style="flex:1;background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:4px;font-size:11px;" />
+            <div id="sporeGaitBar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#86efac;font-weight:700;cursor:pointer;" title="Spore-Style Procedural Gait &amp; Secondary Motion">
+                <input id="chkSporeAutoGait" type="checkbox" />
+                Spore Auto-Gait
+              </label>
+              <label style="font-size:10px;color:#94a3b8;display:inline-flex;align-items:center;gap:3px;">Stride
+                <input id="rngSporeStride" type="range" min="0.4" max="2.0" step="0.05" value="1.0" style="width:48px;" />
+              </label>
+              <label style="font-size:10px;color:#94a3b8;display:inline-flex;align-items:center;gap:3px;">FlapHz
+                <input id="rngSporeFlapHz" type="range" min="0.5" max="6.0" step="0.25" value="2.4" style="width:48px;" />
+              </label>
+              <label style="font-size:10px;color:#94a3b8;display:inline-flex;align-items:center;gap:3px;">TailDamp
+                <input id="rngSporeTailDamp" type="range" min="0.1" max="0.95" step="0.05" value="0.65" style="width:48px;" />
+              </label>
+              <button class="cam-btn" id="btnXMirrorToggle" type="button" aria-pressed="false" title="Mirror Left/Right part tweaks along X axis">X-Mirror: OFF</button>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              <button class="cam-btn" id="btnToggleDopeSheet" type="button" aria-expanded="false">Dope Sheet (0–15)</button>
+              <button class="cam-btn" id="btnToggleSfxDesigner" type="button" aria-expanded="false">Particles &amp; SFX</button>
+              <button class="cam-btn" id="btnToggleKmapEditor" type="button" aria-expanded="false">Arena &amp; Triggers (.kmap)</button>
+              <button class="cam-btn" id="btnToggleKwadComposer" type="button" aria-expanded="false">Mod Composer (.kwad)</button>
+              <button class="cam-btn" id="btnCtrlF9Playtest" type="button" style="border-color:#22c55e;color:#86efac;" title="Push live rig + map to /play (Ctrl+F9)">Test Map (Ctrl+F9)</button>
+              <input id="inpForgeIntent" type="text" placeholder="Intent command..." style="width:130px;background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:4px;font-size:11px;" />
               <button class="cam-btn" id="btnRunIntent" type="button">Execute</button>
             </div>
           </div>
+          <div id="forgeDopeSheetMount" style="display:none;max-height:295px;overflow-y:auto;"></div>
+          <div id="forgeSfxParticleMount" style="display:none;max-height:295px;overflow-y:auto;"></div>
+          <div id="forgeKmapEditorMount" style="display:none;max-height:295px;overflow-y:auto;"></div>
+          <div id="forgeKwadComposerMount" style="display:none;max-height:295px;overflow-y:auto;"></div>
         </div>
       </div>
 
@@ -1646,10 +1677,58 @@
         </div>
       </div>
     </section>
+
+    <!-- VIEW 4: 9-MATERIAL DIAGNOSTIC SCENE & LIVE GLYPH TELEMETRY -->
+    <section class="view-panel" id="view-material-diagnostic">
+      <div class="full-page" style="max-width:1400px;">
+        <div class="page-header" style="margin-bottom:14px;">
+          <div>
+            <h1>9-Material Authoritative Material-ID Diagnostic Scene</h1>
+            <p>Identical faceted-orb + beveled-monolith + plinth geometry rendered under identical 38° studio lighting across <code>STONE, METAL, WOOD, FABRIC, FUR, FIRE, ICE, WATER, CRYSTAL</code>. Proves GPU material-ID bank selection &amp; distinct glyph output with zero RGB guessing.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn-secondary active" id="btnDiagModeAscii" type="button">ASCII Material-ID Pass</button>
+            <button class="btn-secondary" id="btnDiagModePbr" type="button">Lit 3D PBR Reference</button>
+            <button class="btn-secondary" id="btnDiagRerender" type="button">Re-Sample Telemetry</button>
+          </div>
+        </div>
+
+        <div id="diagSummaryStrip" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px;"></div>
+
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start;">
+          <div style="background:#070b14;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;padding:10px;">
+            <canvas id="diagMaterialsCanvas" data-testid="diagnostic-materials-canvas" width="1152" height="540" style="width:100%;height:auto;display:block;border-radius:4px;background:#050811;image-rendering:pixelated;"></canvas>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;font-family:var(--font-mono);font-size:10.5px;color:#cbd5e1;text-align:center;">
+              <div>Row 1: <strong style="color:#e2e8f0;">STONE</strong> · <strong style="color:#cbd5e1;">METAL</strong> · <strong style="color:#d6b08c;">WOOD</strong></div>
+              <div>Row 2: <strong style="color:#f87171;">FABRIC</strong> · <strong style="color:#d4b896;">FUR</strong> · <strong style="color:#fb923c;">FIRE</strong></div>
+              <div>Row 3: <strong style="color:#7dd3fc;">ICE</strong> · <strong style="color:#38bdf8;">WATER</strong> · <strong style="color:#c084fc;">CRYSTAL</strong></div>
+            </div>
+          </div>
+          <div style="background:rgba(10,16,30,0.92);border:1px solid var(--border);border-radius:8px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:0.06em;margin-bottom:8px;">LIVE GPU GLYPH FREQUENCY BY AUTHORITATIVE MATERIAL ID</div>
+            <div style="overflow-x:auto;">
+              <table id="diagGlyphTable" style="width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:11px;color:#e2e8f0;">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border-strong);color:#fde68a;text-align:left;">
+                    <th style="padding:5px 6px;">ID</th>
+                    <th style="padding:5px 6px;">Material</th>
+                    <th style="padding:5px 6px;text-align:right;">Distinct</th>
+                    <th style="padding:5px 6px;">Top Selected Glyphs (Live Frame)</th>
+                  </tr>
+                </thead>
+                <tbody id="diagGlyphTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <input id="inpGlbFile" type="file" accept=".glb,.gltf" style="display:none;" />
+  <input id="inpForgePbrDiffuse" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />
   <input id="inpRecipeFile" type="file" accept=".json" style="display:none;" />
+  <input id="inpKwadFile" type="file" accept=".json,.kwad.json" style="display:none;" />
   <div class="toast" id="toast"></div>
 
   <script type="module">
@@ -1659,6 +1738,26 @@
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import {
+      DIAGNOSTIC_MATERIAL_LIST_9,
+      renderArenaBiome3D,
+      renderDiagnosticMaterialScene3D,
+      renderItemArtifact3D,
+      renderPartPreview3D,
+      setGlbPreviewOverride,
+      clearGlbPreviewOverride,
+      setArenaCustomPbrTextures,
+      clearArenaCustomPbrTextures,
+    } from '/src/shared/three_world_scenes.mjs';
+    import {
+      createWebglAsciiRenderer,
+      applyUnifiedStudioEnvironment,
+      createProceduralFireMaterial,
+      createProceduralPbrMaps,
+      cycleActiveShaderPassMode,
+      setActiveShaderPassMode,
+    } from '/src/shared/webgl_ascii_shader.mjs';
+    import { normalizeGlbGroupGroundAnchor } from '/src/shared/glb_ascii_loader.mjs';
     import {
       ARCHETYPES,
       STANCE_PRESETS,
@@ -1785,6 +1884,70 @@
       verifyVisualDiffGate,
       verifyClipDistinctnessGate
     } from '/src/forge/history_intent_export.mjs';
+    import { createEngineLiveSyncBridge } from '/src/forge/live_sync_bridge.mjs';
+    import { mountAttackDopeSheet, createDefaultCustomAttacks } from '/src/forge/attack_dope_sheet.mjs';
+    import { mountSfxParticleDesigner, createDefaultCustomParticles, createDefaultCustomSfx } from '/src/forge/sfx_particle_designer.mjs';
+    import { mountKmapEditor } from '/src/forge/kmap_editor.mjs';
+    import { mountKwadComposer } from '/src/forge/kwad_composer_ui.mjs';
+    import { mountUnifiedLayeredForgeDrawer } from '/src/forge/unified_layered_forge.mjs';
+    import { createDefaultKmap } from '/src/shared/kmap_schema.mjs';
+    import { KizunaAudioEngine } from '/src/game/audio_engine.mjs';
+    import { createKwadModBundle, validateKwadModBundle } from '/src/shared/kwad_bundler.mjs';
+    import { mountNanoBananaStudioWidget } from '/src/forge/nano_banana_client.mjs';
+    import { createCandidateCompareLedger, mountGlobalColdVerdictBar } from '/src/forge/candidate_compare_ledger.mjs';
+    import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
+    import { renderHeroAvatarRig, drawActorRimAndFillLight } from '/src/game/hero_avatar_rig.mjs';
+    import {
+      FROST_VISIBLE_BODY_BENCHMARK,
+      HERO_TARGET_FROST_RATIO,
+      HERO_WEREWOLF_FROST_RATIO,
+      MOB_TARGET_FROST_RATIOS,
+      normalizeCanonicalBossId,
+      resolveCanonicalBossScale,
+    } from '/src/shared/projection_38deg.mjs';
+
+    const forgeSyncBridge = createEngineLiveSyncBridge({ sourceTool: 'character_forge' });
+    const forgeCompareLedger = createCandidateCompareLedger({ bridge: forgeSyncBridge, sourceTool: 'character_forge' });
+    if (typeof window !== 'undefined') window.__KIZUNA_COMPARE_LEDGER__ = forgeCompareLedger;
+    let forgeVerdictBar = null;
+    const forgeAudioEngine = new KizunaAudioEngine();
+    const charForgeHeroStreamer = new KpackStreamer();
+    const charForgeHeroMetrics = { renderedHeightPx: 100, activeBodyScale: 0.52 };
+    const charForgeHeroScratch = {
+      id: 'char_forge_happi_ruler',
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      aimAngle: 0,
+      facingDir: 'S',
+      heroBase: 'sev',
+      heroForm: 'base',
+      pose: 'idle',
+      walkCyclePhase: 0,
+      animTime: 0,
+      dashFrames: 0,
+      poseFrames: 0,
+      attackAnimDuration: 12,
+      attackHand: 'right',
+      lastAttackWeaponType: 'Sword',
+      hitFlashFrames: 0,
+      invulnFrames: 0,
+      hp: 100,
+      maxHp: 100,
+      isDead: false,
+      appearance: null,
+      equipment: { leftHand: null, rightHand: null, armor: null, helm: null },
+      stats: { weaponType: 'Sword' },
+    };
+    const charForgeSyncChannel = (typeof BroadcastChannel !== 'undefined')
+      ? new BroadcastChannel('kizuna_live_sync')
+      : null;
+    if (typeof charForgeHeroStreamer.loadPack === 'function') {
+      charForgeHeroStreamer.loadPack('core_heroes').then(() => {
+        if (appState.scaleRulerOn) drawAsciiCanvas();
+      }).catch(() => {});
+    }
 
     window.__KIZUNA_FORGE_TOOLKIT = Object.freeze({
       SecondarySpringSolver,
@@ -1916,8 +2079,14 @@
       weaponSubOverrides: {},
       timelineClipId: DEFAULT_7_ATTACK_BOSS_CLIPS[0].id,
       timelineTimeSec: 0,
+      timelineFrameIdx: 0,
       timelinePlaying: false,
       timelinePlayer: null,
+      dopeSheetApi: null,
+      sfxDesignerApi: null,
+      customAttacks: createDefaultCustomAttacks(),
+      customParticles: createDefaultCustomParticles(),
+      customSfx: createDefaultCustomSfx(),
       assetBrowserCat: 'all',
       assetBrowserSearch: '',
       baselineAsciiPacked: null,
@@ -1928,10 +2097,43 @@
     // -------------------------------------------------------------------------
     // Undo / Redo & Dirty State Management
     // -------------------------------------------------------------------------
-    function pushUndoSnapshot() {
+    function collectLosslessRecipeForSave(rawRecipe = appState.recipe) {
+      const merged = {
+        ...structuredClone(rawRecipe || appState.recipe),
+        weaponSubOverrides: { ...(appState.weaponSubOverrides || {}) },
+        nineLayerMaterial: appState.nineLayerMaterial ? structuredClone(appState.nineLayerMaterial) : null,
+        crystalModifier: appState.crystalModifier ? structuredClone(appState.crystalModifier) : null,
+        customClips: Array.isArray(rawRecipe?.customClips) ? structuredClone(rawRecipe.customClips) : [],
+        customAttacks: appState.customAttacks ? structuredClone(appState.customAttacks) : createDefaultCustomAttacks(rawRecipe?.customAttacks),
+        customParticles: appState.customParticles ? structuredClone(appState.customParticles) : createDefaultCustomParticles(rawRecipe?.customParticles),
+        customSfx: appState.customSfx ? structuredClone(appState.customSfx) : createDefaultCustomSfx(rawRecipe?.customSfx),
+        glbAttachment: appState.glbAttachment
+          ? {
+              name: appState.glbAttachment.name || '',
+              boneName: appState.glbBone || 'CHEST_CORE',
+              scale: Number(appState.glbScale) || 1.0,
+              offsetY: Number(appState.glbOffsetY) || 0.0
+            }
+          : (rawRecipe?.glbAttachment || null)
+      };
+      if (appState.commandHistory?.getProvenanceLog) {
+        merged.provenanceLog = appState.commandHistory.getProvenanceLog(merged);
+      }
+      return normalizeModularRecipe(merged);
+    }
+
+    function pushUndoSnapshot(actionLabel = 'character_edit', intentClass = 'COMPONENT_SWAP', target = '') {
       appState.undoStack.push(structuredClone(appState.recipe));
       if (appState.undoStack.length > 50) appState.undoStack.shift();
       appState.redoStack.length = 0;
+      if (appState.commandHistory?.recordEditEvent) {
+        appState.commandHistory.recordEditEvent({
+          intentClass,
+          action: actionLabel,
+          target: target || appState.selectedSlot || appState.recipe?.id || '',
+          inputSource: 'human_ui'
+        });
+      }
       markDirty(true);
       updateUndoButtons();
     }
@@ -2014,34 +2216,67 @@
     })();
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#050a14');
-    scene.fog = new THREE.FogExp2('#050a14', 0.042);
+    scene.background = new THREE.Color('#050811');
+    scene.fog = new THREE.FogExp2('#070c18', 0.036);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      alpha: false,
-      powerPreference: 'high-performance'
+    const initHostW = Math.max(320, threeHost.clientWidth || 720);
+    const initHostH = Math.max(240, threeHost.clientHeight || 540);
+    const forgeAscii = createWebglAsciiRenderer({
+      width: initHostW,
+      height: initHostH,
+      dynamicGrid: true,
+      targetCells: 1152000,
+      edgeThreshold: 0.20,
+      depthEdgeWeight: 16.0,
+      ambientFloor: 0.14,
+      contrast: 0.78,
+      saturation: 1.18,
+      shadowFloorHex: '#04060c',
+      exposure: 1.15,
     });
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.94;
+    const renderer = forgeAscii.supported && forgeAscii.renderer
+      ? forgeAscii.renderer
+      : new THREE.WebGLRenderer({ antialias: !isSoftwareGl, alpha: false, powerPreference: 'high-performance' });
+    if (!forgeAscii.supported) {
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+    }
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
     threeHost.appendChild(renderer.domElement);
+    window.__KIZUNA_FORGE_ASCII__ = forgeAscii;
+    window.__KIZUNA_SET_SHADER_PASS__ = (m) => { setActiveShaderPassMode(m); requestRender(); };
+    window.__KIZUNA_CYCLE_SHADER_PASS__ = () => { const next = cycleActiveShaderPassMode(); requestRender(); return next; };
+    window.addEventListener('keydown', (ev) => {
+      if (ev.code === 'KeyP' && !ev.ctrlKey && !ev.metaKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+        const next = cycleActiveShaderPassMode();
+        requestRender();
+        if (typeof showToast === 'function') showToast(`Render Pass: ${next}`);
+      }
+    });
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    applyUnifiedStudioEnvironment(renderer, scene, { intensity: 0.76 });
 
-    scene.add(new THREE.HemisphereLight('#b8d4f4', '#0e1628', 0.50));
-    const keyLight = new THREE.DirectionalLight('#fff4e4', 1.25);
-    keyLight.position.set(2.8, 4.6, 3.8);
+    // Unified Start-Screen Dota 2 3-Value Directional Lighting (warm ivory 38° key + cool slate fill)
+    scene.add(new THREE.HemisphereLight(0x6e85ad, 0x242b3a, 1.15));
+    const keyLight = new THREE.DirectionalLight(0xfff2d6, 2.8);
+    keyLight.position.set(-3.2, 5.4, 3.6);
+    keyLight.castShadow = true;
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight('#93c5fd', 0.38);
-    fillLight.position.set(-3.4, 2.2, 2.6);
+    const fillLight = new THREE.DirectionalLight('#93c5fd', 0.45);
+    fillLight.position.set(3.4, 2.4, 2.6);
     scene.add(fillLight);
-    const rimLight = new THREE.DirectionalLight('#38bdf8', 0.72);
-    rimLight.position.set(-2.6, 2.8, -3.4);
+    const rimLight = new THREE.DirectionalLight('#7dd3fc', 1.15);
+    rimLight.position.set(2.8, 3.0, -3.4);
     scene.add(rimLight);
+    const forgeBrazierL = new THREE.PointLight(0xffb56b, 14.0, 14, 1.45);
+    forgeBrazierL.position.set(-2.35, 1.65, -1.55);
+    const forgeBrazierR = new THREE.PointLight(0xffb56b, 14.0, 14, 1.45);
+    forgeBrazierR.position.set(2.35, 1.65, -1.55);
+    scene.add(forgeBrazierL, forgeBrazierR);
 
     const toonGradientMap = (() => {
       const data = new Uint8Array([46, 108, 186, 255]);
@@ -2053,8 +2288,65 @@
       return tex;
     })();
 
-    const floorGrid = new THREE.GridHelper(5.6, 18, '#1f3659', '#0d182b');
-    scene.add(floorGrid);
+    // Sculpted Citadel Shrine Dais + Flanking Fluted Columns + GLSL Fire Plumes (matches Start Screen!)
+    const forgeStoneMaps = createProceduralPbrMaps('stone_brick');
+    const forgeTrimMaps = createProceduralPbrMaps('weathered_iron');
+    const forgeStoneMat = new THREE.MeshStandardMaterial({
+      color: 0x9ab0cf,
+      roughness: 0.84,
+      metalness: 0.12,
+      normalMap: forgeStoneMaps.normalMap,
+      roughnessMap: forgeStoneMaps.roughnessMap,
+      aoMap: forgeStoneMaps.aoMap,
+      aoMapIntensity: 0.82,
+    });
+    try {
+      const forgeStoneTex = new THREE.TextureLoader().load('/src/assets/images/biome_obsidian_courtyard_1798145810029.jpg');
+      forgeStoneTex.colorSpace = THREE.SRGBColorSpace;
+      forgeStoneTex.wrapS = THREE.RepeatWrapping;
+      forgeStoneTex.wrapT = THREE.RepeatWrapping;
+      forgeStoneTex.repeat.set(2, 2);
+      forgeStoneMat.map = forgeStoneTex;
+      forgeStoneMat.needsUpdate = true;
+    } catch (_) {
+      forgeStoneMat.color.setHex(0x3f4e6b);
+    }
+    const forgeTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xc29e58,
+      roughness: 0.48,
+      metalness: 0.64,
+      normalMap: forgeTrimMaps.normalMap,
+      roughnessMap: forgeTrimMaps.roughnessMap,
+    });
+    const shrineStage = new THREE.Group();
+    const daisBase = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.02, 0.24, 8), forgeStoneMat);
+    daisBase.position.y = -0.24;
+    daisBase.receiveShadow = true;
+    shrineStage.add(daisBase);
+    const daisTop = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.54, 0.14, 8), forgeStoneMat);
+    daisTop.position.y = -0.07;
+    daisTop.receiveShadow = true;
+    shrineStage.add(daisTop);
+    const daisRim = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.045, 6, 16), forgeTrimMat);
+    daisRim.rotation.x = Math.PI * 0.5;
+    daisRim.position.y = 0.01;
+    shrineStage.add(daisRim);
+    const forgeFireMats = [];
+    for (const sx of [-2.45, 2.45]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 3.8, 10), forgeStoneMat);
+      col.position.set(sx, 1.65, -2.05);
+      shrineStage.add(col);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.30, 0.22, 8), forgeTrimMat);
+      cap.position.set(sx, 3.62, -2.05);
+      shrineStage.add(cap);
+      const fireMat = createProceduralFireMaterial({ seed: sx * 1.9 });
+      const flameA = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.18), fireMat);
+      flameA.position.set(sx * 0.88, 0.85, -1.45);
+      shrineStage.add(flameA);
+      forgeFireMats.push(fireMat);
+    }
+    scene.add(shrineStage);
+    const floorGrid = shrineStage;
 
     const contactShadowTex = (() => {
       const c = document.createElement('canvas');
@@ -2075,7 +2367,7 @@
       new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false })
     );
     contactShadow.rotation.x = -Math.PI * 0.5;
-    contactShadow.position.y = 0.002;
+    contactShadow.position.y = 0.012;
     scene.add(contactShadow);
 
     const floorRingGeo = new THREE.RingGeometry(0.48, 0.515, 40);
@@ -2084,10 +2376,10 @@
       floorRingGeo,
       new THREE.MeshBasicMaterial({ color: '#eab308', transparent: true, opacity: 0.44, depthWrite: false })
     );
-    floorRing.position.y = 0.006;
+    floorRing.position.y = 0.016;
     scene.add(floorRing);
 
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
+    const camera = new THREE.PerspectiveCamera(34, initHostW / initHostH, 0.1, 40);
     camera.position.set(0.0, 1.62, 4.75);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -2324,6 +2616,18 @@
             scaleX: sx, scaleY: sy, scaleZ: sz
           };
         }
+        // Live X-Mirror Symmetry for paired L/R weapon & limb slots
+        if (appState.xMirrorEnabled) {
+          const mirrorSlot = slot === 'weaponR' ? 'weaponL' : (slot === 'weaponL' ? 'weaponR' : null);
+          if (mirrorSlot) {
+            const twSrc = appState.recipe.partTweaks[slot] || {};
+            appState.recipe.partTweaks[mirrorSlot] = {
+              ...(appState.recipe.partTweaks[mirrorSlot] || {}),
+              ...twSrc,
+              offsetX: Number((-(twSrc.offsetX || 0)).toFixed(3)),
+            };
+          }
+        }
         markDirty(true);
       }
     });
@@ -2444,7 +2748,19 @@
         }
         const damped = controls.update();
         if (damped && !isSoftwareGl) keepAnimating = true;
-        renderer.render(scene, camera);
+        const nowSec = performance.now() * 0.001;
+        for (let fi = 0; fi < forgeFireMats.length; fi++) {
+          forgeFireMats[fi].uniforms.uTime.value = nowSec;
+        }
+        if (forgeAscii.supported) {
+          forgeAscii.render(scene, camera, {
+            time: nowSec,
+            shadowFloorHex: '#04060c',
+            exposure: 1.15,
+          });
+        } else {
+          renderer.render(scene, camera);
+        }
 
         const done = () => {
           renderBusy = false;
@@ -2468,7 +2784,11 @@
       const h = Math.max(120, threeHost.clientHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
+      if (forgeAscii.supported) {
+        forgeAscii.setSize(w, h);
+      } else {
+        renderer.setSize(w, h, false);
+      }
       requestRender();
     }
     new ResizeObserver(resizeThree).observe(threeHost);
@@ -2877,8 +3197,8 @@
         rootGroup,
         bones: { root: rootGroup, pelvis: rootGroup, chest: meshGroup },
         sockets: { GROUND_ANCHOR: pedRing, CHEST: meshGroup },
-        archetype: { label: `${item.rarity} ${item.type}`, camSpec: { target: [0, 1.05, 0], halfHeight: 1.18, elevationDeg: 14 } },
-        camSpec: { target: [0, 1.05, 0], halfHeight: 1.18, elevationDeg: 14 },
+        archetype: { label: `${item.rarity} ${item.type}`, camSpec: { target: [0, 1.05, 0], halfHeight: 1.18, elevationDeg: 38 } },
+        camSpec: { target: [0, 1.05, 0], halfHeight: 1.18, elevationDeg: 38 },
         materials: { accentHex: prof.rarityAccent, glowHex: prof.primary },
         isQuadruped: false,
         isD2ItemShowcase: true
@@ -2948,6 +3268,7 @@
       }
       appState.timelinePlayer = new ForgeTimelinePlayer(rig);
       for (const c of DEFAULT_7_ATTACK_BOSS_CLIPS) appState.timelinePlayer.registerClip(c);
+      globalThis.__KIZUNA_FORGE_TIMELINE_PLAYER__ = appState.timelinePlayer;
       appState.rig = rig;
       appState.stripCacheKey = '';
 
@@ -3019,6 +3340,8 @@
       if (!rig) return;
 
       if (!rig.isD2ItemShowcase) {
+        rig.proceduralGaitConfig = appState.recipe?.proceduralGaitConfig || null;
+        rig.partRoleTags = appState.recipe?.partRoleTags || {};
         if (appState.timelineTimeSec > 0 && appState.timelinePlayer) {
           appState.timelinePlayer.seek(appState.timelineClipId, appState.timelineTimeSec);
         } else {
@@ -3206,44 +3529,141 @@
         ctx.restore();
       }
 
-      // Layer 16: Optional 64px KIZUNA Player Scale Ruler (Real Arena Comparison)
-      if (appState.scaleRulerOn && !opts.isMini) {
-        const playerH = Math.max(44, bodyH * (appState.recipe.entityClass === 'MOB' ? 0.72 : 0.42));
-        const px = gx - Math.max(85, bodyW * 0.62);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
-        ctx.lineWidth = 1.4;
-        // Player stylized silhouette (head + torso + stance)
-        const headR = playerH * 0.12;
-        ctx.beginPath();
-        ctx.arc(px, gy - playerH + headR, headR, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(px, gy - playerH + headR * 2);
-        ctx.lineTo(px - headR * 1.4, gy - playerH * 0.36);
-        ctx.lineTo(px + headR * 1.4, gy - playerH * 0.36);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(px - headR * 0.7, gy - playerH * 0.36);
-        ctx.lineTo(px - headR * 0.9, gy);
-        ctx.moveTo(px + headR * 0.7, gy - playerH * 0.36);
-        ctx.lineTo(px + headR * 0.9, gy);
-        ctx.stroke();
+      // Layer 16: Live Normalized 0.72x Happi (100px) vs 1.00x Frost (139px) Reference Ruler
+      const entClass = String(appState.recipe?.entityClass || 'BOSS').toUpperCase();
+      const recId = String(appState.recipe?.id || 'frost');
+      let unitRatioVsFrost = 1.0;
+      if (entClass === 'BOSS') {
+        const bId = normalizeCanonicalBossId(recId) || 'frost';
+        unitRatioVsFrost = resolveCanonicalBossScale(bId, '2d')?.ratioVsFrost || 1.0;
+      } else if (entClass === 'MOB') {
+        const lowerId = recId.toLowerCase();
+        unitRatioVsFrost = lowerId.includes('swarmer') || lowerId.includes('imp') || lowerId.includes('wisp')
+          ? MOB_TARGET_FROST_RATIOS.swarmer
+          : (lowerId.includes('brute') || lowerId.includes('golem') || lowerId.includes('titan')
+            ? MOB_TARGET_FROST_RATIOS.brute
+            : MOB_TARGET_FROST_RATIOS.standard);
+      } else if (entClass === 'HERO') {
+        unitRatioVsFrost = /werewolf/i.test(recId) ? HERO_WEREWOLF_FROST_RATIO : HERO_TARGET_FROST_RATIO;
+      }
+      const frostRefH = Math.max(48, bodyH / Math.max(0.35, unitRatioVsFrost));
+      const happiRefH = Math.round(frostRefH * HERO_TARGET_FROST_RATIO);
 
-        // Dimension tick bar
-        ctx.strokeStyle = 'rgba(130, 152, 184, 0.55)';
-        ctx.setLineDash([3, 3]);
+      if (!opts.isMini) {
+        const telem = {
+          surface: 'character_forge',
+          bossId: normalizeCanonicalBossId(recId) || recId,
+          entityClass: entClass,
+          bossVisibleH: Math.round(bodyH),
+          frostBenchmarkPx: Math.round(frostRefH),
+          bossRatioVsFrost: Number((bodyH / Math.max(1, frostRefH)).toFixed(2)),
+          happiPx: happiRefH,
+          happiRatioVsFrost: HERO_TARGET_FROST_RATIO,
+          hasHeroSprite: Boolean(appState.scaleRulerOn),
+          isPlaceholderHero: false,
+          clipsTopOrBottom: oy < -2 || (gy + 8 > (y + h)),
+        };
+        window.__KIZUNA_FORGE_SCALE_TELEMETRY__ = telem;
+        window.__KIZUNA_SCALE_TELEMETRY__ = telem;
+      }
+
+      if (appState.scaleRulerOn && !opts.isMini) {
+        const px = Math.max(54, gx - Math.max(92, bodyW * 0.62));
+        if (!charForgeHeroStreamer.rawPacks.has('core_heroes')) {
+          charForgeHeroStreamer.loadPack?.('core_heroes')?.then?.(() => {
+            if (appState.scaleRulerOn) drawAsciiCanvas();
+          })?.catch?.(() => {});
+        }
+        const heroPack = charForgeHeroStreamer.rawPacks.get('core_heroes');
+        const heroEnt = heroPack?.entities?.hero_sev_base || null;
+        const heroRle = heroEnt?.poses?.idle?.S || heroEnt?.dirs?.S || null;
+        const heroBmp = (heroPack && heroRle)
+          ? charForgeHeroStreamer.getFrameBitmap?.('core_heroes', 'hero_sev_base:idle:S', heroRle, heroPack.palette, 3.9, 6.0, {
+              bodyOcclusion: 'silhouette_opaque',
+              foregroundMinLuma: 148,
+              dpr: 2,
+            })
+          : null;
+
+        const rp = charForgeHeroScratch;
+        rp.x = px;
+        rp.y = gy;
+        rp.facingDir = 'S';
+        rp.heroBase = 'sev';
+        rp.heroForm = 'base';
+        rp.pose = 'idle';
+        rp.animTime = Math.floor((appState.fxTimeSec || 0) * 60);
+        try {
+          const rawApp = localStorage.getItem('kizuna_custom_appearance_v1');
+          rp.appearance = rawApp ? JSON.parse(rawApp) : null;
+        } catch {
+          rp.appearance = null;
+        }
+        let eqItem = appState.activeD2Item || null;
+        if (!eqItem) {
+          try {
+            const rawEq = localStorage.getItem('kizuna_sandbox_equipped_item_v1');
+            eqItem = rawEq ? JSON.parse(rawEq) : null;
+          } catch {
+            eqItem = null;
+          }
+        }
+        rp.equipment.leftHand = eqItem;
+        rp.equipment.rightHand = eqItem;
+        rp.stats.weaponType = eqItem?.type || 'Sword';
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 4, 10, 0.58)';
         ctx.beginPath();
-        ctx.moveTo(px - 22, gy - playerH);
-        ctx.lineTo(gx + bodyW * 0.48, gy - playerH);
+        ctx.ellipse(px, gy + 1, 20, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        drawActorRimAndFillLight(ctx, px, gy, Math.round(happiRefH * 0.56), happiRefH, {
+          rimHex: '#7dd3fc',
+          bounceHex: '#fb923c',
+          keyHex: '#fef08a',
+          intensity: 0.85,
+        });
+        renderHeroAvatarRig(ctx, null, rp, charForgeHeroStreamer, heroBmp, {
+          directScreenCoords: true,
+          targetHeightPx: happiRefH,
+          neutralVisRows: heroBmp?.visRows || 0,
+          outMetrics: charForgeHeroMetrics,
+        });
+        const renderedHappiPx = charForgeHeroMetrics.renderedHeightPx || happiRefH;
+        if (window.__KIZUNA_FORGE_SCALE_TELEMETRY__) {
+          window.__KIZUNA_FORGE_SCALE_TELEMETRY__.happiPx = renderedHappiPx;
+          window.__KIZUNA_FORGE_SCALE_TELEMETRY__.happiRatioVsFrost = Number((renderedHappiPx / Math.max(1, frostRefH)).toFixed(2));
+          window.__KIZUNA_FORGE_SCALE_TELEMETRY__.hasHeroSprite = true;
+          window.__KIZUNA_FORGE_SCALE_TELEMETRY__.isPlaceholderHero = false;
+        }
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.52)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(Math.max(12, px - 42), gy - renderedHappiPx);
+        ctx.lineTo(Math.min(W - 12, gx + bodyW * 0.52), gy - renderedHappiPx);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.50)';
+        ctx.beginPath();
+        ctx.moveTo(Math.max(12, px - 42), gy - frostRefH);
+        ctx.lineTo(Math.min(W - 12, gx + bodyW * 0.52), gy - frostRefH);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#93c5fd';
-        ctx.font = '600 10px "JetBrains Mono", monospace';
+
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.textAlign = 'left';
+        ctx.fillText(`0.72x HAPPI (${renderedHappiPx}px · 100px@1x)`, Math.max(14, px - 40), gy - renderedHappiPx - 6);
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'right';
+        ctx.fillText(`1.00x FROST (${Math.round(frostRefH)}px · 139px@1x)`, Math.min(W - 14, gx + bodyW * 0.52), gy - frostRefH - 6);
+
+        ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'center';
-        ctx.fillText('PLAYER (64px)', px, gy + 14);
+        ctx.fillText(`HAPPI · ${(renderedHappiPx / Math.max(1, frostRefH)).toFixed(2)}x`, px, gy + 15);
         ctx.restore();
       }
 
@@ -3290,11 +3710,33 @@
       ctx.fillStyle = bgHex;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle arena tactical grid
-      ctx.strokeStyle = gridHex;
-      ctx.lineWidth = 1;
-      for (let gx = 28; gx < W; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (let gy = 28; gy < H; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      // Unified 3D Three.js + GLSL ASCII courtyard backdrop (graceful fallback to tactical grid)
+      const usedForge3d = appState.asciiViewMode !== 'strip' && renderArenaBiome3D(ctx, {
+        viewW: W,
+        viewH: H,
+        camX: 0,
+        camY: 0,
+        fx: -140,
+        fy: -120,
+        fw: W + 280,
+        fh: H * 1.9 + 220,
+        biomeId: palId === 'crimson_pyre' ? 'sunken_foundry' : (palId === 'hive_sovereign' ? 'amber_catacombs' : (palId === 'phantom_jester' || palId === 'grand_opera' ? 'astral_sanctum' : 'obsidian_courtyard')),
+        tick: Math.round((appState.fxTimeSec || 0) * 60),
+        cueZoom: 1,
+        waveDepth: 2,
+        heroX: W * 0.5,
+        heroY: H * 0.92,
+        heroElement: 'physical',
+        heroLightRadiusMult: 1.25,
+        bossX: appState.glbBone === 'full_body_stage' && appState.glbAttachment ? W * 0.5 : undefined,
+        bossY: appState.glbBone === 'full_body_stage' && appState.glbAttachment ? H * 0.92 : undefined,
+      });
+      if (!usedForge3d) {
+        ctx.strokeStyle = gridHex;
+        ctx.lineWidth = 1;
+        for (let gx = 28; gx < W; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+        for (let gy = 28; gy < H; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      }
 
       if (appState.asciiViewMode === 'strip' && appState.stripCacheDirs) {
         const cols = 4;
@@ -3576,14 +4018,15 @@
       }
     }
 
-    async function saveActiveCharacter({ openSandbox = false } = {}) {
+    async function saveActiveCharacter({ openSandbox = false, hotloadToArena = false } = {}) {
       appState.recipe.name = (appState.recipe.name || '').trim() || 'Custom Unit';
       // Keep custom slug distinct from built-in defaults if user renamed or edited a built-in
       const isDefaultId = DEFAULT_FORGE_RECIPES.some((d) => d.id === appState.recipe.id);
       const targetId = isDefaultId ? slugId(`${appState.recipe.name}_custom`) : slugId(appState.recipe.name);
       appState.recipe.id = targetId;
 
-      const cleanRecipe = normalizeModularRecipe(appState.recipe);
+      const cleanRecipe = collectLosslessRecipeForSave(appState.recipe);
+      appState.recipe = cleanRecipe;
       const pack = bakeRecipeToCanvas2DPack(cleanRecipe, {
         glbAttachments: appState.glbAttachment
           ? [{ ...appState.glbAttachment, boneName: appState.glbBone, scale: appState.glbScale, offsetY: appState.glbOffsetY }]
@@ -3603,6 +4046,7 @@
             name: cleanRecipe.name,
             entityClass: cleanRecipe.entityClass,
             recipe: cleanRecipe,
+            provenanceLog: cleanRecipe.provenanceLog || null,
             pack
           }
         });
@@ -3611,15 +4055,28 @@
         savedToDisk = false;
       }
 
+      const hotloadKind = cleanRecipe.entityClass === 'HERO' ? 'hero' : 'boss';
+      try {
+        forgeSyncBridge.publish('CUSTOM_ASSET_HOTLOAD', {
+          kind: hotloadKind,
+          id: cleanRecipe.id,
+          kpack: pack,
+          recipe: cleanRecipe
+        });
+      } catch (_err) { /* ignore if BroadcastChannel unavailable */ }
+
       markDirty(false);
       await refreshProjectCharacters();
 
-      if (openSandbox) {
+      if (hotloadToArena) {
+        showToast(`Hotloaded "${pack.display_name}" — opening arena playtest...`);
+        window.location.href = `/KIZUNA.html?dev=1&autostart=1&custom=${encodeURIComponent(cleanRecipe.id)}`;
+      } else if (openSandbox) {
         showToast(`Baked "${pack.display_name}" (8 dirs) — launching Combat Sandbox...`);
         goToCombatSandbox(pack.id);
       } else {
         showToast(savedToDisk
-          ? `Saved "${cleanRecipe.name}" to models/custom/${cleanRecipe.id} & browser library`
+          ? `Saved "${cleanRecipe.name}" (.krecipe.json + .kpack.json) to models/custom/${cleanRecipe.id}`
           : `Saved "${cleanRecipe.name}" to browser library`);
       }
     }
@@ -3863,6 +4320,7 @@
           renderEditorPane();
           syncQuickColorBar();
           autoFrameCameraForTab(appState.activeTab);
+          forgeVerdictBar?.refresh();
         });
       });
     }
@@ -4160,7 +4618,7 @@
               <div class="card-grid-1">${customAll.map((r) => renderCard(r, true)).join('')}</div>
               <div class="divider"></div>` : ''}
             ${heroes.length ? `
-              <div class="sub-heading"><span>Player Hero Avatars (Male Sev &amp; Female SevF · ${heroes.length})</span></div>
+              <div class="sub-heading"><span>Player Hero Avatars (Male Happi &amp; Female SevF · ${heroes.length})</span></div>
               <div class="card-grid-1">${heroes.map((r) => renderCard(r, false)).join('')}</div>
               <div class="divider"></div>` : ''}
             ${bosses.length ? `
@@ -4269,11 +4727,15 @@
             tintHex: mapping.tintHex,
             accentHex: mapping.accentHex
           };
+          try {
+            localStorage.setItem('kizuna_sandbox_equipped_item_v1', JSON.stringify(it));
+            charForgeSyncChannel?.postMessage({ type: 'SANDBOX_EQUIP_ITEM', item: it });
+          } catch (_e) {}
           markDirty(true);
           rebuildRig(false);
           renderIconRail();
           renderEditorPane();
-          showToast(`Equipped "${it.name}" onto ${appState.recipe.name}`);
+          showToast(`Equipped "${it.name}" onto ${appState.recipe.name} & synced to Sandbox`);
         });
 
         bodyEl.querySelectorAll('.visual-card[data-d2-item-id]').forEach((card) => {
@@ -5090,6 +5552,8 @@
           <div class="sub-heading"><span>9-Layer Material Preset</span></div>
           <div class="field"><select id="selNineLayerMat">${Object.values(MATERIAL_SURFACE_PRESETS).map((m) => `<option value="${m.id}" ${appState.nineLayerMaterial.physical.presetId === m.id ? 'selected' : ''}>${escHtml(m.label)} (${m.bank})</option>`).join('')}</select></div>
           <button class="btn-secondary" id="btnApplyNineLayer" type="button" style="width:100%;">Apply Material Preset to Selected Slot</button>
+          <div class="divider"></div>
+          <div id="forgeMatNanoBananaHost"></div>
         `;
         document.getElementById('chkCrystalEnabled')?.addEventListener('change', (e) => {
           cm.enabled = e.target.checked;
@@ -5126,6 +5590,34 @@
             showToast(`Applied 9-layer "${presetId}" material spec`);
           }
         });
+        const matNbHost = document.getElementById('forgeMatNanoBananaHost');
+        if (matNbHost) {
+          mountNanoBananaStudioWidget(matNbHost, {
+            instanceId: 'char_material',
+            defaultOperation: 'material_variation',
+            getContext: () => ({
+              materialId: appState.nineLayerMaterial?.physical?.presetId || 'steel',
+              biomeId: 'obsidian_courtyard',
+            }),
+            onPreviewCandidate: async (cand) => {
+              await setArenaCustomPbrTextures({ target: 'both', diffuseUrl: cand.imageUrl, repeatX: 6, repeatY: 6 });
+              drawAsciiCanvas();
+              showToast(`Previewing Nano Banana surface "${cand.id}" (Sobel Normal/Roughness + 38° ASCII)`);
+            },
+            onPromoted: async (_cand, asset) => {
+              appState.recipe.pbrTextureUrl = asset.url;
+              await setArenaCustomPbrTextures({ target: 'both', diffuseUrl: asset.url, repeatX: 6, repeatY: 6 });
+              drawAsciiCanvas();
+              showToast(`Promoted material study -> ${asset.url}`);
+            },
+            onRolledBack: () => {
+              delete appState.recipe.pbrTextureUrl;
+              clearArenaCustomPbrTextures();
+              drawAsciiCanvas();
+              showToast('Rolled back material study promotion');
+            },
+          });
+        }
         return;
       }
 
@@ -5153,6 +5645,7 @@
             <div class="field">
               <label for="selGlbBone">Attach Socket</label>
               <select id="selGlbBone">
+                <option value="full_body_stage" ${appState.glbBone === 'full_body_stage' ? 'selected' : ''}>Full-Body Stage (3D + ASCII)</option>
                 <option value="head" ${appState.glbBone === 'head' ? 'selected' : ''}>Head / Helm</option>
                 <option value="chest" ${appState.glbBone === 'chest' ? 'selected' : ''}>Chest / Torso</option>
                 <option value="back_prop" ${appState.glbBone === 'back_prop' ? 'selected' : ''}>Back / Wings</option>
@@ -5162,8 +5655,8 @@
               </select>
             </div>
             <div class="field">
-              <label>Mesh File</label>
-              <button class="btn-secondary" id="btnPickGlb" type="button" style="width:100%;">Import .GLB</button>
+              <label>Sculpted Mesh</label>
+              <button class="btn-secondary" id="btnPickGlb" type="button" style="width:100%;">Import Sculpted .GLB</button>
             </div>
           </div>
           <div class="field-row">
@@ -5176,19 +5669,26 @@
               <input id="rngGlbY" type="range" min="-0.6" max="0.6" step="0.02" value="${appState.glbOffsetY}" />
             </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">${appState.glbAttachment ? `Loaded: ${escHtml(appState.glbAttachment.name)}` : 'No custom .GLB attached'}</span>
-            <button class="cam-btn" id="btnClearGlb" type="button">Clear</button>
+            <div style="display:flex;gap:4px;">
+              <button class="cam-btn" id="btnPickForgePbr" type="button">Stage PBR Diffuse</button>
+              <button class="cam-btn" id="btnClearForgePbr" type="button">Reset PBR</button>
+              <button class="cam-btn" id="btnClearGlb" type="button">Clear .GLB</button>
+            </div>
           </div>
 
           <div class="divider"></div>
           <div class="sub-heading"><span>Save &amp; 11-Stage Deterministic Pipeline</span></div>
           <div class="action-grid">
             <button class="btn-primary" id="btnRun11StageExport" type="button" style="grid-column:span 2;">Run 11-Stage Pipeline (.GLB + v5 Pack)</button>
-            <button class="btn-secondary" id="btnSaveDiskExport" type="button">Save to Project</button>
+            <button class="btn-secondary" id="btnSaveDiskExport" type="button">Save (.krecipe + .kpack)</button>
+            <button class="btn-secondary" id="btnPlaytestArena" type="button">Playtest in Arena</button>
             <button class="btn-secondary" id="btnDownloadPack" type="button">Download Pack</button>
-            <button class="btn-secondary" id="btnExportJson" type="button">Export JSON</button>
-            <button class="btn-secondary" id="btnImportJson" type="button">Import JSON</button>
+            <button class="btn-secondary" id="btnExportJson" type="button">Export .krecipe.json</button>
+            <button class="btn-secondary" id="btnImportJson" type="button">Import .krecipe.json</button>
+            <button class="btn-primary" id="btnExportKwad" type="button">Export Mod (.kwad.json)</button>
+            <button class="btn-secondary" id="btnImportKwad" type="button">Import Mod (.kwad.json)</button>
             <button class="btn-secondary" id="btnExportGlb" type="button" style="grid-column:span 2;">Export Blender .GLB Rig</button>
           </div>
           <div id="exportStageLogBox" style="margin-top:8px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);"></div>
@@ -5197,7 +5697,8 @@
         document.getElementById('btnRun11StageExport')?.addEventListener('click', async () => {
           try {
             appState.recipe.id = slugId(appState.recipe.name);
-            const res = await runDeterministicExportPipeline(appState.recipe, {
+            const losslessRecipe = collectLosslessRecipeForSave(appState.recipe);
+            const res = await runDeterministicExportPipeline(losslessRecipe, {
               weaponSubOverrides: Object.keys(appState.weaponSubOverrides || {}).length ? { weaponR: appState.weaponSubOverrides } : undefined,
               crystalShellModifier: appState.crystalModifier,
               nineLayerMaterial: appState.nineLayerMaterial,
@@ -5227,8 +5728,15 @@
           if (appState.glbAttachment) rebuildRig();
         });
         document.getElementById('btnPickGlb').addEventListener('click', () => document.getElementById('inpGlbFile').click());
+        document.getElementById('btnPickForgePbr')?.addEventListener('click', () => document.getElementById('inpForgePbrDiffuse').click());
+        document.getElementById('btnClearForgePbr')?.addEventListener('click', () => {
+          clearArenaCustomPbrTextures();
+          drawAsciiCanvas();
+          showToast('Restored default procedural PBR floor');
+        });
         document.getElementById('btnClearGlb').addEventListener('click', () => {
           appState.glbAttachment = null;
+          clearGlbPreviewOverride('boss');
           rebuildRig();
           renderEditorPane();
           showToast('Cleared attached .GLB mesh');
@@ -5244,20 +5752,73 @@
           if (appState.glbAttachment) rebuildRig();
         });
         document.getElementById('btnSaveDiskExport').addEventListener('click', () => saveActiveCharacter({ openSandbox: false }));
+        document.getElementById('btnPlaytestArena')?.addEventListener('click', () => saveActiveCharacter({ hotloadToArena: true }));
         document.getElementById('btnDownloadPack').addEventListener('click', () => {
           appState.recipe.id = slugId(appState.recipe.name);
-          const pack = bakeRecipeToCanvas2DPack(appState.recipe, {
+          const pack = bakeRecipeToCanvas2DPack(collectLosslessRecipeForSave(appState.recipe), {
             glbAttachments: appState.glbAttachment ? [{ ...appState.glbAttachment, boneName: appState.glbBone, scale: appState.glbScale, offsetY: appState.glbOffsetY }] : []
           });
-          downloadJsonFile(`${pack.id}_canvas2d_pack.json`, pack);
-          showToast(`Downloaded 8-dir Canvas2D pack (${pack.id})`);
+          downloadJsonFile(`${pack.id}.kpack.json`, pack);
+          showToast(`Downloaded 8-dir .kpack.json (${pack.id})`);
         });
         document.getElementById('btnExportJson').addEventListener('click', () => {
           appState.recipe.id = slugId(appState.recipe.name);
-          downloadJsonFile(`${appState.recipe.id}_recipe.json`, appState.recipe);
-          showToast('Exported modular recipe JSON');
+          const fullRecipe = collectLosslessRecipeForSave(appState.recipe);
+          downloadJsonFile(`${fullRecipe.id}.krecipe.json`, {
+            schema: 'KIZUNA_FORGE_CUSTOM_V4',
+            bakePitchDeg: 38,
+            id: fullRecipe.id,
+            name: fullRecipe.name,
+            entityClass: fullRecipe.entityClass,
+            updatedAt: new Date().toISOString(),
+            recipe: fullRecipe,
+            provenanceLog: fullRecipe.provenanceLog || null
+          });
+          showToast('Exported lossless .krecipe.json with provenance log');
         });
         document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('inpRecipeFile').click());
+        document.getElementById('btnImportKwad')?.addEventListener('click', () => document.getElementById('inpKwadFile')?.click());
+        document.getElementById('btnExportKwad')?.addEventListener('click', async () => {
+          try {
+            appState.recipe.id = slugId(appState.recipe.name);
+            const fullRecipe = collectLosslessRecipeForSave(appState.recipe);
+            const pack = bakeRecipeToCanvas2DPack(fullRecipe, {
+              glbAttachments: appState.glbAttachment ? [{ ...appState.glbAttachment, boneName: appState.glbBone, scale: appState.glbScale, offsetY: appState.glbOffsetY }] : []
+            });
+            const kwad = await createKwadModBundle({
+              id: `${fullRecipe.id}_mod`,
+              name: `${fullRecipe.name} Mod Pack`,
+              author: 'KIZUNA Creator',
+              version: '1.0.0',
+              characters: [{
+                id: fullRecipe.id,
+                name: fullRecipe.name,
+                entityClass: fullRecipe.entityClass || 'BOSS',
+                recipe: fullRecipe,
+                kpack: pack
+              }],
+              items: Array.isArray(appState.customItems) ? appState.customItems : []
+            });
+            downloadJsonFile(`${kwad.manifest.id}.kwad.json`, kwad);
+            try {
+              await fetch('/api/forge/mods', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(kwad)
+              });
+            } catch (_err) { /* optional dev disk persistence */ }
+            forgeSyncBridge.publish('CUSTOM_ASSET_HOTLOAD', {
+              kind: fullRecipe.entityClass === 'HERO' ? 'hero' : 'boss',
+              id: fullRecipe.id,
+              kpack: pack,
+              recipe: fullRecipe,
+              modId: kwad.manifest.id
+            });
+            showToast(`Exported ${kwad.manifest.id}.kwad.json (${kwad.integrity.payloadSha256.slice(0, 10)})`);
+          } catch (err) {
+            showToast(`KWAD export failed: ${err?.message || err}`);
+          }
+        });
         document.getElementById('btnExportGlb').addEventListener('click', () => {
           if (!appState.rig) return;
           setSocketMarkersVisible(false);
@@ -5805,7 +6366,19 @@
       if (sumEl) sumEl.textContent = `Browse all ${totalCount} benchmark-extracted 3D pieces & orbiting companions across ${MODULAR_SLOT_ORDER.length} slots. Click any piece to equip it live.`;
 
       const statusFilter = document.getElementById('selCatalogStatus')?.value || 'ALL';
-      wrap.innerHTML = MODULAR_SLOT_ORDER.map((slot) => {
+      const activeSlotPreview = appState.activeTab || 'helm';
+      const activePartIdPreview = appState.recipe.parts[activeSlotPreview] || 'helm_none';
+      const catalogShowcaseHtml = `
+        <div style="margin-bottom:14px;background:rgba(7,12,24,0.86);border:1px solid rgba(212,169,56,0.38);border-radius:6px;padding:10px 12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <canvas id="cvsCatalogPart3D" width="480" height="220" style="width:420px;max-width:100%;height:auto;border-radius:4px;border:1px solid rgba(148,163,184,0.22);background:#050811;"></canvas>
+          <div style="flex:1;min-width:220px;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:#fde68a;margin-bottom:4px;">UNIFIED 3D-TO-ASCII PART SHRINE STAGE (1.15M+ CELLS)</div>
+            <div id="catalogPartStageLabel" style="font-size:13px;font-weight:700;color:#f8fafc;">${escHtml(SLOT_META[activeSlotPreview]?.full || activeSlotPreview)} · ${escHtml(activePartIdPreview)}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Hover or click any sculpted modular part below to inspect it live under the Start-Screen Studio PBR + GPU Micro-ASCII shader.</div>
+          </div>
+        </div>
+      `;
+      wrap.innerHTML = catalogShowcaseHtml + MODULAR_SLOT_ORDER.map((slot) => {
         const meta = SLOT_META[slot];
         const items = MODULAR_PART_CATALOG[slot].filter((item) => {
           const matchesText = !q || item.label.toLowerCase().includes(q) || item.source.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q) || meta.full.toLowerCase().includes(q);
@@ -5829,7 +6402,25 @@
           </div>`;
       }).join('');
 
+      const catStageCanvas = document.getElementById('cvsCatalogPart3D');
+      const catStageLabel = document.getElementById('catalogPartStageLabel');
+      const paintCatalog3D = (slotName, partId, titleText) => {
+        if (!catStageCanvas) return;
+        renderPartPreview3D(catStageCanvas, {
+          slot: slotName,
+          id: partId,
+          primaryHex: appState.recipe?.palette?.armor || '#94a3b8',
+          accentHex: appState.recipe?.palette?.trim || '#e2b857',
+          glowHex: appState.recipe?.palette?.glow || '#38bdf8',
+        }, { tick: 36 });
+        if (catStageLabel && titleText) catStageLabel.textContent = `${SLOT_META[slotName]?.full || slotName} · ${titleText}`;
+      };
+      paintCatalog3D(activeSlotPreview, activePartIdPreview, activePartIdPreview);
+
       wrap.querySelectorAll('.visual-card').forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          paintCatalog3D(card.dataset.catSlot, card.dataset.catId, card.querySelector('.vc-title')?.textContent || card.dataset.catId);
+        });
         card.addEventListener('click', () => {
           pushUndoSnapshot();
           appState.recipe.parts[card.dataset.catSlot] = card.dataset.catId;
@@ -6054,15 +6645,24 @@
       deselectForgeSlot(true);
       rebuildRig(false);
       renderItemForgeStudio();
+      forgeVerdictBar?.refresh();
     }
 
-    function commitLiveItemEdit(mutator, { rebuild3D = true, rerollStats = false } = {}) {
+    function commitLiveItemEdit(mutator, { rebuild3D = true, rerollStats = false, actionLabel = 'item_edit' } = {}) {
       if (!appState.activeD2Item) return;
       const working = structuredClone(appState.activeD2Item);
       mutator(working);
       appState.itemEditsById[working.id] = working;
       appState.activeD2Item = working;
       appState.activeD2Roll = syncActiveItemRollKeepingCustom(working, rerollStats);
+      if (appState.commandHistory?.recordEditEvent) {
+        appState.commandHistory.recordEditEvent({
+          intentClass: 'MATERIAL_EDIT',
+          action: actionLabel,
+          target: working.id,
+          inputSource: 'human_ui'
+        });
+      }
       sharedItemIconAtlas.invalidate(working.id);
       if (rebuild3D) rebuildRig(false);
       renderItemForgeStudio();
@@ -6273,12 +6873,13 @@
 
           <div class="item-edit-box" style="border-color:${prof.rarityAccent};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <strong style="font-size:11px;color:${prof.titleHex};">2D ICON ARTWORK &amp; CANONICAL RANGE</strong>
+              <strong style="font-size:11px;color:${prof.titleHex};">3D-TO-ASCII ARTIFACT SHRINE &amp; 2D ICON ARTWORK</strong>
               <div style="display:flex;align-items:center;gap:6px;">
                 <span style="font-size:10px;color:var(--text-muted);">${bossOwner ? `Boss Relic: ${escHtml(bossOwner.bossId)}` : 'Citadel / World Drop'}</span>
                 <button class="cam-btn" id="btnInspectActiveD2Item" type="button" title="Open Shared Right-Click / [I] Inspection Modal">Inspect [I]</button>
               </div>
             </div>
+            <canvas id="cvsItemArtifact3D" width="440" height="220" style="width:100%;height:auto;border-radius:4px;border:1px solid rgba(212,169,56,0.32);background:#050811;margin:4px 0 6px 0;"></canvas>
             <div class="item-scale-row">
               <div class="item-scale-cell"><canvas id="cvsItemPreview96" width="96" height="96"></canvas><span>96px Forge</span></div>
               <div class="item-scale-cell"><canvas id="cvsItemPreview64" width="64" height="64"></canvas><span>64px Tooltip</span></div>
@@ -6389,6 +6990,17 @@
             </div>
           </div>
 
+          <div class="item-edit-box" style="border-color:rgba(56,189,248,0.35);">
+            <div id="itemNanoBananaStudyRow" style="display:${artRecipe.candidateArt?.assetUrl ? 'flex' : 'none'};align-items:center;gap:8px;padding:6px;background:rgba(2,6,23,0.7);border:1px solid rgba(56,189,248,0.28);border-radius:5px;margin-bottom:4px;">
+              <img id="imgItemNanoStudyPreview" src="${escHtml(artRecipe.candidateArt?.assetUrl || '')}" alt="Nano Banana Item Study Preview" width="56" height="56" style="width:56px;height:56px;object-fit:contain;border-radius:4px;background:#050811;border:1px solid rgba(255,255,255,0.12);" />
+              <div style="font-size:10px;color:#cbd5e1;min-width:0;flex:1;">
+                <div style="font-weight:700;color:#7dd3fc;">Attached Reference Study (Visual Only)</div>
+                <div id="lblItemNanoStudyMeta" style="font-family:var(--font-mono);font-size:9px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;">${escHtml(artRecipe.candidateArt?.assetUrl || '')}</div>
+              </div>
+            </div>
+            <div id="itemNanoBananaHost"></div>
+          </div>
+
           <div class="item-edit-box" style="border-color:${prof.rarityAccent};">
             <div style="display:flex;gap:6px;align-items:center;">
               <select id="selItemQuickSwitch" aria-label="Quick Switch Item" style="flex:1;background:#0a1222;border:1px solid ${prof.rarityAccent};color:${prof.titleHex};font-weight:700;font-size:11.5px;padding:5px 7px;border-radius:5px;">
@@ -6404,6 +7016,11 @@
               ${it.specialSpell ? `<button class="cam-btn ${appState.activeD2PreviewMode === 'spell' ? 'active' : ''}" data-itemforge-mode="spell" type="button">Special Spell</button>` : ''}
               <span style="margin-left:auto;font-family:var(--font-mono);font-size:11px;color:#facc15;font-weight:700;">${roll.goldValue || 0}g</span>
               <button class="cam-btn" id="btnItemRerollRolls" type="button">Reroll</button>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+              <button class="cam-btn active" id="btnSaveItemKrecipe" type="button">Save Item (.krecipe.json)</button>
+              <button class="cam-btn" id="btnExportItemJson" type="button">Export Item JSON</button>
+              <button class="cam-btn" id="btnPlaytestItemArena" type="button">Playtest in Arena</button>
             </div>
 
             <div class="item-edit-grid">
@@ -6598,9 +7215,78 @@
           });
         });
       } else {
+        const cvsArtifact3d = document.getElementById('cvsItemArtifact3D');
+        if (cvsArtifact3d && it) {
+          renderItemArtifact3D(cvsArtifact3d, {
+            kind: it.type || it.slot || 'sword',
+            primaryHex: prof.primaryHex || '#cbd5e1',
+            accentHex: prof.rarityAccent || '#e2b857',
+            glowHex: prof.titleHex || '#38bdf8',
+          }, { tick: 42 });
+        }
         document.getElementById('btnInspectActiveD2Item')?.addEventListener('click', () => {
           if (it) sharedArtifactInspector.openInspectModal(it);
         });
+        const itemNbHost = document.getElementById('itemNanoBananaHost');
+        if (itemNbHost && it) {
+          mountNanoBananaStudioWidget(itemNbHost, {
+            instanceId: 'item_forge_233',
+            defaultOperation: 'item_component',
+            getContext: () => {
+              const ctxCraftId = resolveItemCraftIdentity(it, artRecipe);
+              return {
+                materialId: artRecipe?.material === 'ancient_gold' || artRecipe?.material === 'ancient_bronze' ? 'tarnished_brass' : 'steel',
+                biomeId: 'obsidian_courtyard',
+                itemContext: {
+                  id: it.id,
+                  name: it.name,
+                  type: it.type,
+                  element: it.element,
+                  craftTradition: ctxCraftId?.craftTradition || '',
+                  craftLibraryName: ctxCraftId?.craftLibraryName || '',
+                  stoneSetting: ctxCraftId?.stoneSetting || '',
+                  lore: it.lore || '',
+                },
+              };
+            },
+            onPreviewCandidate: (cand) => {
+              const row = document.getElementById('itemNanoBananaStudyRow');
+              const img = document.getElementById('imgItemNanoStudyPreview');
+              const meta = document.getElementById('lblItemNanoStudyMeta');
+              if (row && img) {
+                row.style.display = 'flex';
+                img.src = cand.imageUrl;
+              }
+              if (meta) {
+                meta.textContent = `${cand.id} · ${cand.APPROVAL_STATUS} · Hash ${String(cand.OUTPUT_HASH || '').slice(0, 10)}`;
+              }
+              showToast(`Previewing study "${cand.id}" alongside "${it.name}" icons`);
+            },
+            onPromoted: (cand, asset) => {
+              commitLiveItemEdit((w) => {
+                const baseArt = w.artRecipe || resolveItemArtRecipe(w, appState.itemForgeVariantIdx || 0);
+                w.artRecipe = {
+                  ...baseArt,
+                  candidateArt: {
+                    assetId: cand.id,
+                    assetUrl: asset.url,
+                    modelId: cand.MODEL_ID,
+                    sourceHash: cand.SOURCE_HASH,
+                    outputHash: cand.OUTPUT_HASH,
+                    exportVersion: cand.EXPORT_VERSION,
+                  },
+                };
+              }, { rebuild3D: false, rerollStats: false });
+              showToast(`Attached promoted study "${asset.url}" to "${it.name}" (stats unchanged)`);
+            },
+            onRolledBack: () => {
+              commitLiveItemEdit((w) => {
+                if (w.artRecipe?.candidateArt) delete w.artRecipe.candidateArt;
+              }, { rebuild3D: false, rerollStats: false });
+              showToast(`Rolled back item study for "${it.name}"`);
+            },
+          });
+        }
         // Draw multi-scale 96 / 64 / 48 Canvas2D item previews
         [[96, 'cvsItemPreview96'], [64, 'cvsItemPreview64'], [48, 'cvsItemPreview48']].forEach(([sz, cid]) => {
           const c = document.getElementById(cid);
@@ -6780,6 +7466,46 @@
           renderItemForgeStudio();
           showToast(`Rerolled [Min–Max] stats for "${appState.activeD2Item.name}"`);
         });
+        const buildItemKrecipePayload = () => {
+          const itemSlug = slugId(it.id || it.name || 'custom_item');
+          const prov = appState.commandHistory?.getProvenanceLog ? appState.commandHistory.getProvenanceLog(it) : null;
+          return {
+            schema: 'KIZUNA_ITEM_RECIPE_V1',
+            bakePitchDeg: 38,
+            id: itemSlug,
+            name: it.name || itemSlug,
+            updatedAt: new Date().toISOString(),
+            itemData: structuredClone(it),
+            artRecipe: it.artRecipe ? structuredClone(it.artRecipe) : resolveItemArtRecipe(it, appState.itemForgeVariantIdx || 0),
+            provenanceLog: prov
+          };
+        };
+        document.getElementById('btnSaveItemKrecipe')?.addEventListener('click', async () => {
+          const payload = buildItemKrecipePayload();
+          let ok = false;
+          try {
+            const res = await requestJson('/api/forge/items', { method: 'POST', body: payload });
+            ok = Boolean(res.ok);
+          } catch (_err) { ok = false; }
+          try {
+            forgeSyncBridge.publish('CUSTOM_ASSET_HOTLOAD', { kind: 'item', id: payload.id, itemData: payload.itemData, recipe: payload });
+          } catch (_err) { /* ignore */ }
+          showToast(ok
+            ? `Saved item "${payload.name}" to models/custom/items/${payload.id}.krecipe.json`
+            : `Hotloaded item "${payload.name}" (disk save unavailable)`);
+        });
+        document.getElementById('btnExportItemJson')?.addEventListener('click', () => {
+          const payload = buildItemKrecipePayload();
+          downloadJsonFile(`${payload.id}.krecipe.json`, payload);
+          showToast(`Exported "${payload.id}.krecipe.json"`);
+        });
+        document.getElementById('btnPlaytestItemArena')?.addEventListener('click', () => {
+          const payload = buildItemKrecipePayload();
+          try {
+            forgeSyncBridge.publish('CUSTOM_ASSET_HOTLOAD', { kind: 'item', id: payload.id, itemData: payload.itemData, recipe: payload });
+          } catch (_err) { /* ignore */ }
+          window.location.href = `/KIZUNA.html?dev=1&autostart=1&item=${encodeURIComponent(payload.id)}`;
+        });
         document.getElementById('inpItemName')?.addEventListener('change', (e) => {
           commitLiveItemEdit((w) => { w.name = e.target.value.trim() || w.name; }, { rebuild3D: true });
         });
@@ -6937,6 +7663,7 @@
         deselectForgeSlot(true);
         renderItemForgeStudio();
         setTimeout(() => { resizeThree(); resizeAsciiCanvas(); rebuildRig(false); }, 25);
+        forgeVerdictBar?.refresh();
         return;
       }
 
@@ -6951,7 +7678,87 @@
       }
       if (viewId === 'catalog') renderCatalogView(document.getElementById('inpCatalogSearch').value);
       if (viewId === 'gates') loadPipelineGatesView();
+      if (viewId === 'material-diagnostic') renderMaterialDiagnosticView();
+      forgeVerdictBar?.refresh();
     }
+
+    let _diagMode = 'ASCII_COMBINED';
+    function renderMaterialDiagnosticView(modeOverride = null) {
+      if (modeOverride) _diagMode = modeOverride;
+      const canvas = document.getElementById('diagMaterialsCanvas');
+      const strip = document.getElementById('diagSummaryStrip');
+      const tbody = document.getElementById('diagGlyphTableBody');
+      const btnAscii = document.getElementById('btnDiagModeAscii');
+      const btnPbr = document.getElementById('btnDiagModePbr');
+      btnAscii?.classList.toggle('active', _diagMode === 'ASCII_COMBINED');
+      btnPbr?.classList.toggle('active', _diagMode === 'LIT_3D_PBR');
+      if (!canvas) return null;
+
+      const res = renderDiagnosticMaterialScene3D(canvas, {
+        width: 1152,
+        height: 540,
+        timeSec: 1.4,
+        passMode: _diagMode,
+        sampleTelemetry: true,
+      });
+      const tel = res?.telemetry || null;
+      if (typeof window !== 'undefined') {
+        window.__KIZUNA_DIAGNOSTIC_TELEMETRY__ = {
+          mode: _diagMode,
+          materials: res?.materials || DIAGNOSTIC_MATERIAL_LIST_9,
+          grid: res?.grid || null,
+          telemetry: tel,
+        };
+      }
+      if (strip) {
+        const distinctMap = tel?.DISTINCT_GLYPHS_PER_MATERIAL || {};
+        const activeMats = Object.values(distinctMap).filter((n) => Number(n) > 0).length;
+        const microSamples = tel?.microAsciiCellCount || res?.grid?.microSampleCount || 0;
+        const gridCols = tel?.gridCols || res?.grid?.cols || 0;
+        const gridRows = tel?.gridRows || res?.grid?.rows || 0;
+        const pxX = tel?.pixelsPerCellX ? Number(tel.pixelsPerCellX).toFixed(1) : '6.0';
+        const pxY = tel?.pixelsPerCellY ? Number(tel.pixelsPerCellY).toFixed(1) : '8.0';
+        const cards = [
+          ['AUTHORIZED GLYPHS', tel?.AUTHORIZED_GLYPHS ?? 128, 'Master atlas contract'],
+          ['REGISTERED GLYPHS', tel?.REGISTERED_GLYPHS ?? 128, '12×16 GPU atlas tiles'],
+          ['SHADER REACHABLE', tel?.SHADER_REACHABLE_GLYPHS ?? 128, '15 material LUT banks'],
+          ['ACTUALLY SELECTED', tel?.ACTUALLY_SELECTED_GLYPHS ?? 0, `Across ${activeMats} active mats`],
+          ['CELL SIZE (1440×900)', `${pxX} × ${pxY} px`, '2:1 atlas supersample'],
+          ['MICRO-SAMPLES', `${(microSamples / 1000).toFixed(0)}k`, `Grid ${gridCols}×${gridRows}`],
+        ];
+        strip.innerHTML = cards.map(([k, v, sub]) => `
+          <div style="background:rgba(10,16,30,0.92);border:1px solid var(--border);border-radius:6px;padding:8px 10px;">
+            <div style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono);">${k}</div>
+            <div style="font-size:18px;font-weight:700;color:#fde68a;font-family:var(--font-mono);margin-top:2px;">${v}</div>
+            <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${sub}</div>
+          </div>
+        `).join('');
+      }
+      if (tbody) {
+        const distinctMap = tel?.DISTINCT_GLYPHS_PER_MATERIAL || {};
+        const freqMap = tel?.GLYPH_FREQUENCY_PER_MATERIAL || {};
+        const matRows = DIAGNOSTIC_MATERIAL_LIST_9.map((fam, idx) => {
+          const dist = distinctMap[fam] || 0;
+          const rawFreq = freqMap[fam];
+          const entries = Array.isArray(rawFreq)
+            ? rawFreq.map((g) => [g.char, g.count])
+            : Object.entries(rawFreq || {}).sort((a, b) => b[1] - a[1]);
+          const topList = entries.slice(0, 12).map(([ch, cnt]) => `<span style="display:inline-block;padding:1px 4px;margin:1px;border:1px solid rgba(148,163,184,0.28);border-radius:3px;background:#0f172a;color:#f8fafc;">${escHtml(ch)}<sub style="color:#94a3b8;margin-left:2px;">${cnt}</sub></span>`).join('');
+          return `<tr style="border-bottom:1px solid rgba(148,163,184,0.14);">
+            <td style="padding:6px;color:#94a3b8;">${idx}</td>
+            <td style="padding:6px;font-weight:700;color:#fde68a;">${fam}</td>
+            <td style="padding:6px;text-align:right;color:${dist >= 6 ? '#4ade80' : '#fbbf24'};font-weight:700;">${dist}</td>
+            <td style="padding:6px;">${topList || '<span style="color:#64748b;">—</span>'}</td>
+          </tr>`;
+        }).join('');
+        tbody.innerHTML = matRows;
+      }
+      return res;
+    }
+
+    document.getElementById('btnDiagModeAscii')?.addEventListener('click', () => renderMaterialDiagnosticView('ASCII_COMBINED'));
+    document.getElementById('btnDiagModePbr')?.addEventListener('click', () => renderMaterialDiagnosticView('LIT_3D_PBR'));
+    document.getElementById('btnDiagRerender')?.addEventListener('click', () => renderMaterialDiagnosticView());
 
     // -------------------------------------------------------------------------
     // Global UI Wiring
@@ -7220,22 +8027,51 @@
         }
       });
 
-      // Hidden file inputs for GLB drop-in and JSON import
+      // Hidden file inputs for GLB drop-in, PBR stage textures, and JSON import
       const gltfLoader = new GLTFLoader();
-      document.getElementById('inpGlbFile').addEventListener('change', (e) => {
+      document.getElementById('inpGlbFile').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        const buf = await file.arrayBuffer().catch(() => null);
+        if (!buf) return;
+        if (appState.glbBone === 'full_body_stage') {
+          try {
+            const info = await setGlbPreviewOverride({ role: 'boss', source: buf, name: file.name, scale: appState.glbScale });
+            appState.glbAttachment = { scene: new THREE.Group(), name: file.name, isFullBody: true };
+            drawAsciiCanvas();
+            renderEditorPane();
+            showToast(`Loaded 3D Stage .GLB "${info.name}" (min.y=${Number(info.bounds?.min?.[1] || 0).toFixed(3)})`);
+          } catch (err) {
+            showToast(`Failed to load .GLB: ${err?.message || 'invalid file'}`);
+          }
+          e.target.value = '';
+          return;
+        }
         const url = URL.createObjectURL(file);
         gltfLoader.load(url, (gltf) => {
           URL.revokeObjectURL(url);
-          appState.glbAttachment = { scene: gltf.scene, name: file.name };
+          const norm = normalizeGlbGroupGroundAnchor(gltf.scene, { targetHeight: 0.72, name: file.name });
+          appState.glbAttachment = { scene: norm.rootGroup, name: file.name };
           rebuildRig();
           renderEditorPane();
-          showToast(`Attached Blender mesh "${file.name}" to ${appState.glbBone}`);
+          showToast(`Attached & calibrated .GLB "${file.name}" to ${appState.glbBone}`);
         }, undefined, (err) => {
           URL.revokeObjectURL(url);
           showToast(`Failed to load GLB: ${err?.message || 'invalid file'}`);
         });
+        e.target.value = '';
+      });
+      document.getElementById('inpForgePbrDiffuse')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        try {
+          await setArenaCustomPbrTextures({ target: 'both', diffuseUrl: url, repeatX: 6, repeatY: 6 });
+          drawAsciiCanvas();
+          showToast(`Applied custom PBR Diffuse + Sobel Normal/Roughness (${file.name})`);
+        } catch (err) {
+          showToast(`PBR texture error: ${err?.message || err}`);
+        }
         e.target.value = '';
       });
 
@@ -7244,15 +8080,86 @@
         if (!file) return;
         try {
           const parsed = JSON.parse(await file.text());
-          pushUndoSnapshot();
-          appState.recipe = normalizeModularRecipe(parsed.recipe || parsed);
+          pushUndoSnapshot('import_recipe', 'EXPORT', file.name);
+          const imported = normalizeModularRecipe(parsed.recipe || parsed);
+          if (parsed.provenanceLog && !imported.provenanceLog) {
+            imported.provenanceLog = parsed.provenanceLog;
+          }
+          appState.recipe = imported;
+          appState.weaponSubOverrides = { ...(imported.weaponSubOverrides || {}) };
+          if (imported.nineLayerMaterial) appState.nineLayerMaterial = structuredClone(imported.nineLayerMaterial);
+          if (imported.crystalModifier) appState.crystalModifier = structuredClone(imported.crystalModifier);
+          if (imported.glbAttachment) {
+            appState.glbBone = imported.glbAttachment.boneName || appState.glbBone;
+            appState.glbScale = Number(imported.glbAttachment.scale) || 1.0;
+            appState.glbOffsetY = Number(imported.glbAttachment.offsetY) || 0.0;
+          }
+          appState.customAttacks = createDefaultCustomAttacks(imported.customAttacks || parsed.customAttacks);
+          appState.customParticles = createDefaultCustomParticles(imported.customParticles || parsed.customParticles);
+          appState.customSfx = createDefaultCustomSfx(imported.customSfx || parsed.customSfx);
+          appState.recipe.customAttacks = structuredClone(appState.customAttacks);
+          appState.recipe.customParticles = structuredClone(appState.customParticles);
+          appState.recipe.customSfx = structuredClone(appState.customSfx);
+          appState.dopeSheetApi?.setAttacks(appState.customAttacks);
+          appState.sfxDesignerApi?.setData({ customParticles: appState.customParticles, customSfx: appState.customSfx });
+          try { forgeAudioEngine?.registerCustomSfxPatches?.(appState.customSfx); } catch (_) {}
           syncActiveCharBar();
           rebuildRig(true);
           renderIconRail();
           renderEditorPane();
-          showToast(`Imported "${appState.recipe.name}"`);
+          showToast(`Imported lossless "${appState.recipe.name}"`);
         } catch (err) {
           showToast(`Invalid recipe JSON: ${err.message}`);
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('inpKwadFile')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const check = await validateKwadModBundle(parsed);
+          if (!check.ok) {
+            showToast(`Rejected .kwad mod: ${check.errors.join('; ')}`);
+            e.target.value = '';
+            return;
+          }
+          pushUndoSnapshot('import_kwad', 'EXPORT', file.name);
+          const primaryChar = Array.isArray(parsed.assets?.characters) ? parsed.assets.characters[0] : null;
+          const rawRec = primaryChar?.recipe || parsed.recipe || {};
+          const imported = normalizeModularRecipe(rawRec);
+          const kwadProv = Array.isArray(parsed.provenanceLog)
+            ? parsed.provenanceLog.find((p) => p?.assetId === primaryChar?.id)?.log || parsed.provenanceLog[0]?.log
+            : parsed.provenanceLog;
+          if (kwadProv && !imported.provenanceLog) {
+            imported.provenanceLog = kwadProv;
+          }
+          appState.recipe = imported;
+          appState.weaponSubOverrides = { ...(imported.weaponSubOverrides || {}) };
+          if (imported.nineLayerMaterial) appState.nineLayerMaterial = structuredClone(imported.nineLayerMaterial);
+          if (imported.crystalModifier) appState.crystalModifier = structuredClone(imported.crystalModifier);
+          if (imported.glbAttachment) {
+            appState.glbBone = imported.glbAttachment.boneName || appState.glbBone;
+            appState.glbScale = Number(imported.glbAttachment.scale) || 1.0;
+            appState.glbOffsetY = Number(imported.glbAttachment.offsetY) || 0.0;
+          }
+          appState.customAttacks = createDefaultCustomAttacks(imported.customAttacks);
+          appState.customParticles = createDefaultCustomParticles(imported.customParticles);
+          appState.customSfx = createDefaultCustomSfx(imported.customSfx);
+          appState.recipe.customAttacks = structuredClone(appState.customAttacks);
+          appState.recipe.customParticles = structuredClone(appState.customParticles);
+          appState.recipe.customSfx = structuredClone(appState.customSfx);
+          appState.dopeSheetApi?.setAttacks(appState.customAttacks);
+          appState.sfxDesignerApi?.setData({ customParticles: appState.customParticles, customSfx: appState.customSfx });
+          try { forgeAudioEngine?.registerCustomSfxPatches?.(appState.customSfx); } catch (_) {}
+          syncActiveCharBar();
+          rebuildRig(true);
+          renderIconRail();
+          renderEditorPane();
+          showToast(`Verified & imported .kwad "${parsed.manifest?.name || appState.recipe.name}"`);
+        } catch (err) {
+          showToast(`Invalid .kwad file: ${err?.message || 'parse error'}`);
         }
         e.target.value = '';
       });
@@ -7363,7 +8270,59 @@
           });
         }
       };
+      const btnTlPlay = document.getElementById('btnTimelinePlay');
+      const setTimelineFrameAndPose = (frameIdx) => {
+        const clip = DEFAULT_7_ATTACK_BOSS_CLIPS.find((c) => c.id === appState.timelineClipId) || DEFAULT_7_ATTACK_BOSS_CLIPS[0];
+        const f = Math.max(0, Math.min(15, Math.round(Number(frameIdx) || 0)));
+        appState.timelineFrameIdx = f;
+        appState.timelineTimeSec = (f / 15) * (clip.duration || 1.1);
+        if (appState.timelinePlayer) {
+          try { appState.timelinePlayer.seekFrame(clip.id, f); } catch (_err) { /* ignore */ }
+        }
+        syncTimelineUi();
+        appState.dopeSheetApi?.setFrame(f);
+        updatePoseAndAscii(true);
+        requestRender();
+      };
+      const toggleTimelineLoop = () => {
+        if (!appState.timelinePlayer) return;
+        if (appState.timelinePlayer.isPlaying) {
+          appState.timelinePlayer.pause();
+          appState.timelinePlaying = false;
+          if (btnTlPlay) btnTlPlay.textContent = 'Play';
+          appState.dopeSheetApi?.render();
+          return;
+        }
+        appState.timelinePlaying = true;
+        if (btnTlPlay) btnTlPlay.textContent = 'Pause';
+        appState.timelinePlayer.playLoop(appState.timelineClipId, ({ time, frame, isNewFrame }) => {
+          appState.timelineTimeSec = time;
+          appState.timelineFrameIdx = frame;
+          if (scrubRng) scrubRng.value = String(time);
+          if (timeLbl) timeLbl.textContent = `F${String(frame).padStart(2, '0')} (${time.toFixed(2)}s)`;
+          if (isNewFrame) {
+            appState.dopeSheetApi?.setFrame(frame);
+            const activeAtk = appState.dopeSheetApi?.getActiveAttack();
+            for (const fe of (activeAtk?.frameEvents || [])) {
+              if (fe.frame !== frame) continue;
+              if (fe.type === 'SFX_TRIGGER') {
+                forgeAudioEngine.registerCustomSfxPatches(appState.customSfx);
+                forgeAudioEngine.playEvent(fe.params?.patchId || 'bossWindup');
+              } else if (fe.type === 'EMIT_PARTICLES') {
+                appState.sfxDesignerApi?.triggerBurst(fe.params?.presetId);
+              }
+            }
+          }
+          updatePoseAndAscii(false);
+          requestRender();
+        }, { loop: true });
+        appState.dopeSheetApi?.render();
+      };
+      if (btnTlPlay) btnTlPlay.textContent = 'Play';
       clipSel?.addEventListener('change', (e) => {
+        appState.timelinePlayer?.pause();
+        appState.timelinePlaying = false;
+        if (btnTlPlay) btnTlPlay.textContent = 'Play';
         appState.timelineClipId = e.target.value;
         appState.timelineTimeSec = 0.42;
         syncTimelineUi();
@@ -7371,16 +8330,225 @@
         requestRender();
       });
       scrubRng?.addEventListener('input', (e) => {
+        const clip = DEFAULT_7_ATTACK_BOSS_CLIPS.find((c) => c.id === appState.timelineClipId) || DEFAULT_7_ATTACK_BOSS_CLIPS[0];
         appState.timelineTimeSec = Number(e.target.value);
+        appState.timelineFrameIdx = Math.max(0, Math.min(15, Math.round((appState.timelineTimeSec / Math.max(0.05, clip.duration)) * 15)));
         syncTimelineUi();
+        appState.dopeSheetApi?.setFrame(appState.timelineFrameIdx);
         updatePoseAndAscii(true);
         requestRender();
       });
-      document.getElementById('btnTimelinePlay')?.addEventListener('click', () => {
-        appState.timelineTimeSec = appState.timelineTimeSec > 0 ? 0 : 0.45;
-        syncTimelineUi();
+      btnTlPlay?.addEventListener('click', toggleTimelineLoop);
+
+      // Mount Visual 16-Frame Attack Dope Sheet, Particles/SFX, WC3 .kmap Editor & .kwad Mod Composer
+      const dopeMount = document.getElementById('forgeDopeSheetMount');
+      const sfxMount = document.getElementById('forgeSfxParticleMount');
+      const kmapMount = document.getElementById('forgeKmapEditorMount');
+      const kwadMount = document.getElementById('forgeKwadComposerMount');
+      if (!appState.activeKmap) appState.activeKmap = createDefaultKmap();
+      if (!appState.recipe.proceduralGaitConfig) {
+        appState.recipe.proceduralGaitConfig = { enabled: false, strideScale: 1.0, flapHz: 2.4, tailDamping: 0.65 };
+      }
+
+      if (dopeMount) {
+        appState.dopeSheetApi = mountAttackDopeSheet(dopeMount, {
+          initialAttacks: appState.customAttacks,
+          isPlaying: () => Boolean(appState.timelinePlayer?.isPlaying),
+          getCustomSfx: () => appState.customSfx,
+          getCustomParticles: () => appState.customParticles,
+          onSelectAttack: (atk) => {
+            if (atk?.clipId && DEFAULT_7_ATTACK_BOSS_CLIPS.some((c) => c.id === atk.clipId)) {
+              appState.timelineClipId = atk.clipId;
+              syncTimelineUi();
+            }
+          },
+          onSeekFrame: (f) => setTimelineFrameAndPose(f),
+          onTogglePlay: () => toggleTimelineLoop(),
+          onFrameEventCross: (_f, dueEvents) => {
+            // W05: Synchronized live particle burst + WebAudio audition on frame crossing
+            for (const ev of dueEvents) {
+              if (ev.type === 'EMIT_PARTICLES') {
+                appState.sfxDesignerApi?.triggerBurst(ev.params?.presetId);
+              } else if (ev.type === 'SFX_TRIGGER') {
+                const pId = ev.params?.patchId || 'sfx_riser_flame';
+                forgeAudioEngine.unlock?.();
+                if (!forgeAudioEngine.playSynthPatch(pId, { priority: true, throttleMs: 0 })) {
+                  forgeAudioEngine.playEvent(pId);
+                }
+              }
+            }
+          },
+          onChange: (nextAttacks, info) => {
+            appState.customAttacks = nextAttacks;
+            appState.recipe.customAttacks = structuredClone(nextAttacks);
+            appState.commandHistory?.recordEditEvent?.({
+              intentClass: 'TIMELINE_ATTACK_EDIT',
+              action: info?.action || 'dope_sheet_edit',
+              target: info?.slot || 'A01',
+              inputSource: 'human_ui',
+              detail: info?.detail || null
+            });
+            markDirty(true);
+          }
+        });
+      }
+      if (sfxMount) {
+        appState.sfxDesignerApi = mountSfxParticleDesigner(sfxMount, {
+          initialParticles: appState.customParticles,
+          initialSfx: appState.customSfx,
+          initialBgmMotif: appState.recipe.customBgmMotif || null,
+          audioEngine: forgeAudioEngine,
+          onChange: ({ customParticles, customSfx, customBgmMotif, kind, action, detail }) => {
+            appState.customParticles = customParticles;
+            appState.customSfx = customSfx;
+            appState.recipe.customParticles = structuredClone(customParticles);
+            appState.recipe.customSfx = structuredClone(customSfx);
+            if (customBgmMotif) appState.recipe.customBgmMotif = structuredClone(customBgmMotif);
+            forgeAudioEngine.registerCustomSfxPatches(customSfx);
+            appState.commandHistory?.recordEditEvent?.({
+              intentClass: kind === 'sfx' || kind === 'bgm' ? 'SFX_SYNTH_EDIT' : 'PARTICLE_VFX_EDIT',
+              action: action || 'sfx_particle_edit',
+              target: detail?.id || kind,
+              inputSource: 'human_ui',
+              detail: detail || null
+            });
+            markDirty(true);
+          }
+        });
+      }
+
+      const triggerCtrlF9Playtest = (overrideMap = null) => {
+        const kmapPayload = overrideMap || appState.kmapEditorApi?.getKmap() || appState.activeKmap || createDefaultKmap();
+        const recipeOut = normalizeModularRecipe({
+          ...appState.recipe,
+          customAttacks: appState.customAttacks,
+          customParticles: appState.customParticles,
+          customSfx: appState.customSfx,
+        });
+        let bakedPack = null;
+        try {
+          bakedPack = bakeRecipeToCanvas2DPack(recipeOut);
+        } catch (_err) { bakedPack = null; }
+        const bundle = {
+          kind: 'kizuna_ctrl_f9_playtest',
+          sentAt: Date.now(),
+          recipe: recipeOut,
+          kpack: bakedPack,
+          kmap: kmapPayload,
+        };
+        try {
+          localStorage.setItem('kizuna_ctrl_f9_playtest_v1', JSON.stringify(bundle));
+        } catch (_err) { /* ignore storage quota */ }
+        try {
+          const ch = new BroadcastChannel('kizuna_live_sync');
+          ch.postMessage(bundle);
+          setTimeout(() => ch.close(), 250);
+        } catch (_err) { /* ignore */ }
+        forgeSyncBridge?.broadcastAsset?.({ kind: 'boss', id: recipeOut.id, recipe: recipeOut, kpack: bakedPack });
+        showToast(`Ctrl+F9 Playtest pushed "${recipeOut.name}" + "${kmapPayload.name}" to /play!`);
+      };
+
+      if (kmapMount) {
+        appState.kmapEditorApi = mountKmapEditor(kmapMount, {
+          initialKmap: appState.activeKmap,
+          onChange: (nextKmap) => {
+            appState.activeKmap = nextKmap;
+          },
+          onTestInArena: (kmapPayload) => triggerCtrlF9Playtest(kmapPayload),
+        });
+      }
+
+      if (kwadMount) {
+        appState.kwadComposerApi = mountKwadComposer(kwadMount, {
+          initialName: `${appState.recipe?.name || 'KIZUNA'} Pack`,
+          getActiveCharacter: (bakeNow = false) => {
+            const rec = normalizeModularRecipe({
+              ...appState.recipe,
+              customAttacks: appState.customAttacks,
+              customParticles: appState.customParticles,
+              customSfx: appState.customSfx,
+            });
+            return {
+              id: rec.id,
+              name: rec.name,
+              entityClass: rec.entityClass || 'BOSS',
+              recipe: rec,
+              kpack: bakeNow ? bakeRecipeToCanvas2DPack(rec) : null,
+            };
+          },
+          getActiveKmap: () => appState.kmapEditorApi?.getKmap() || appState.activeKmap || createDefaultKmap(),
+          onExported: (bundle) => showToast(`Exported ${bundle.manifest.id}.kwad.json (SHA-256 verified)`),
+        });
+      }
+
+      if (!appState.layeredForgeApi) {
+        appState.layeredForgeApi = mountUnifiedLayeredForgeDrawer({
+          documentRef: document,
+        });
+      }
+
+      // Mutually exclusive bottom drawer manager (keeps 3D/2D viewports clean)
+      const drawerPairs = [
+        [document.getElementById('btnToggleDopeSheet'), dopeMount, () => appState.dopeSheetApi?.refreshPreview()],
+        [document.getElementById('btnToggleSfxDesigner'), sfxMount, null],
+        [document.getElementById('btnToggleKmapEditor'), kmapMount, () => appState.kmapEditorApi?.render()],
+        [document.getElementById('btnToggleKwadComposer'), kwadMount, () => appState.kwadComposerApi?.render()],
+      ];
+      for (const [btn, mount, onOpen] of drawerPairs) {
+        btn?.addEventListener('click', () => {
+          if (!mount) return;
+          const open = mount.style.display === 'none';
+          for (const [oBtn, oMount] of drawerPairs) {
+            if (oMount) oMount.style.display = 'none';
+            oBtn?.setAttribute('aria-expanded', 'false');
+            oBtn?.classList.remove('active');
+          }
+          if (open) {
+            mount.style.display = 'block';
+            btn.setAttribute('aria-expanded', 'true');
+            btn.classList.add('active');
+            if (typeof onOpen === 'function') onOpen();
+          }
+          try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+        });
+      }
+
+      // Spore Auto-Gait + X-Mirror controls
+      const chkSpore = document.getElementById('chkSporeAutoGait');
+      const rngStride = document.getElementById('rngSporeStride');
+      const rngFlap = document.getElementById('rngSporeFlapHz');
+      const rngTail = document.getElementById('rngSporeTailDamp');
+      const syncSporeFromUi = () => {
+        appState.recipe.proceduralGaitConfig = {
+          enabled: Boolean(chkSpore?.checked),
+          strideScale: Number(rngStride?.value) || 1.0,
+          flapHz: Number(rngFlap?.value) || 2.4,
+          tailDamping: Number(rngTail?.value) || 0.65,
+        };
+        if (appState.rig) appState.rig.proceduralGaitConfig = appState.recipe.proceduralGaitConfig;
         updatePoseAndAscii(true);
         requestRender();
+        markDirty(true);
+      };
+      chkSpore?.addEventListener('change', syncSporeFromUi);
+      rngStride?.addEventListener('input', syncSporeFromUi);
+      rngFlap?.addEventListener('input', syncSporeFromUi);
+      rngTail?.addEventListener('input', syncSporeFromUi);
+
+      const btnXMirror = document.getElementById('btnXMirrorToggle');
+      btnXMirror?.addEventListener('click', () => {
+        appState.xMirrorEnabled = !appState.xMirrorEnabled;
+        btnXMirror.textContent = appState.xMirrorEnabled ? 'X-Mirror: ON' : 'X-Mirror: OFF';
+        btnXMirror.setAttribute('aria-pressed', String(appState.xMirrorEnabled));
+        btnXMirror.classList.toggle('active', appState.xMirrorEnabled);
+      });
+
+      document.getElementById('btnCtrlF9Playtest')?.addEventListener('click', () => triggerCtrlF9Playtest());
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.key === 'F9') {
+          e.preventDefault();
+          triggerCtrlF9Playtest();
+        }
       });
       document.getElementById('btnRunIntent')?.addEventListener('click', () => {
         const inp = document.getElementById('inpForgeIntent');
@@ -7409,6 +8577,40 @@
       syncTimelineUi();
     }
 
+    // Mount Universal Cold-Test Verdict + Note + Save Note & Sync bar
+    forgeVerdictBar = mountGlobalColdVerdictBar(
+      document.body,
+      forgeCompareLedger,
+      () => {
+        if (appState.activeView === 'items' && appState.activeD2Item) {
+          return {
+            assetId: `item:${appState.activeD2Item.id}`,
+            label: `Item Forge · ${appState.activeD2Item.name || appState.activeD2Item.id}`,
+          };
+        }
+        if (appState.activeView === 'catalog') {
+          return {
+            assetId: `catalog:${appState.activeTab || 'all'}`,
+            label: `Part Catalog · ${appState.activeTab || 'all'}`,
+          };
+        }
+        if (appState.activeView === 'gates') {
+          return { assetId: 'forge:pipeline_gates', label: 'Pipeline Gates' };
+        }
+        const slot = appState.selectedForgeSlot || appState.activeTab || 'presets';
+        const recId = appState.recipe?.id || 'custom_hero';
+        return {
+          assetId: `character:${recId}:${slot}`,
+          label: `Character Forge · ${appState.recipe?.name || recId} (${slot})`,
+        };
+      },
+      {
+        insertBeforeEl: document.querySelector('.workspace'),
+        sourceTool: 'character_forge',
+        onSaved: ({ label, verdict }) => showToast(`${label}: ${verdict} saved & synced`),
+      }
+    );
+
     // Boot Character Forge v3
     wireGlobalUI();
     syncActiveCharBar();
@@ -7418,9 +8620,26 @@
     resizeAsciiCanvas();
     rebuildRig(false);
     refreshProjectCharacters();
-    if (new URLSearchParams(window.location.search).get('view') === 'items') {
+    const _bootParams = new URLSearchParams(window.location.search);
+    const _initViewParam = String(_bootParams.get('view') || _bootParams.get('tab') || '').toLowerCase();
+    if (_initViewParam === 'items' || _initViewParam === 'item' || _initViewParam === 'item-forge') {
       switchView('items');
+    } else if (_initViewParam === 'catalog') {
+      switchView('catalog');
+    } else if (_initViewParam === 'gates') {
+      switchView('gates');
+    } else if (_initViewParam === 'material-diagnostic') {
+      switchView('material-diagnostic');
     }
+    if (_bootParams.get('scaleRuler') === '1' || _bootParams.get('scaleRuler') === 'true') {
+      appState.scaleRulerOn = true;
+      document.getElementById('btnScaleRuler')?.classList.add('active');
+      charForgeHeroStreamer.loadPack?.('core_heroes')?.then?.(() => {
+        if (appState.scaleRulerOn) drawAsciiCanvas();
+      })?.catch?.(() => {});
+      drawAsciiCanvas();
+    }
+    forgeVerdictBar?.refresh();
     requestAnimationFrame(mainAnimLoop);
   </script>
 </body>
