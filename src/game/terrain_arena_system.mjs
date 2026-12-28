@@ -1082,11 +1082,14 @@ export function getHdAsciiObstacleStamp(biomeId = 'obsidian_courtyard', variant 
         ? (lum > 0.82 ? '@' : lum > 0.68 ? '*' : '+')
         : (Math.abs(xNorm) > 0.88 ? '|' : _HD_ASCII_RAMP[glyphIdx]);
 
-      const px = pad + c * cellW;
-      const py = pad + r * cellH;
-      // Dark obsidian micro-backing gives solid silhouette against floor without flat vector strokes
-      octx.fillStyle = 'rgba(4, 6, 11, 0.76)';
-      octx.fillRect(px, py, cellW + 0.5, cellH + 0.4);
+      const px = Math.round(pad + c * cellW);
+      const py = Math.round(pad + r * cellH);
+      const boxW = Math.max(1, Math.round(pad + (c + 1) * cellW) - px);
+      const boxH = Math.max(1, Math.round(pad + (r + 1) * cellH) - py);
+      // Material-tinted backing strictly on occupied pillar cells (no heavy flat black halo)
+      if ('imageSmoothingEnabled' in octx) octx.imageSmoothingEnabled = false;
+      octx.fillStyle = rgbStr(cr * 0.20, cg * 0.20, cb * 0.24, 0.86);
+      octx.fillRect(px, py, boxW, boxH);
       octx.fillStyle = rgbStr(cr, cg, cb, isCore ? 0.98 : 0.94);
       octx.fillText(ch, px, py);
     }
@@ -1393,10 +1396,6 @@ export function drawScrollingBiomeFloor(ctx, camX, camY, viewW, viewH, worldW, w
   const sfh = fh * FLOOR_SQUASH;
   const fogRgb = BIOME_FOG_RGB[bId] || BIOME_FOG_RGB.obsidian_courtyard;
   const pal = BIOME_ARCH_PALETTES[bId] || BIOME_ARCH_PALETTES.obsidian_courtyard;
-
-  // Outer 3-plane abyss void around fortress perimeter walls with distant subterranean spires & haze
-  ctx.fillStyle = biome?.bgHex || '#060911';
-  ctx.fillRect(camX - 40, camY - 40, viewW + 80, viewH + 80);
 
   // Subtle distant abyssal masonry strata + subterranean gothic spire silhouettes beyond outer walls
   const northVisible = camY < sfy + 8;

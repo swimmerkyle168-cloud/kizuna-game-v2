@@ -20,6 +20,12 @@ let currentBackupJob = {
   compressedBytes: 0,
   bytesUploaded: 0,
   includeVideos: false,
+  changedOnly: false,
+  mode: 'full',
+  newFilesCount: 0,
+  modifiedFilesCount: 0,
+  deletedFilesCount: 0,
+  baselineSavedAt: null,
   startedAt: 0,
   finishedAt: 0,
   error: null,
@@ -54,16 +60,28 @@ export function buildGithubPushReadme({
   uncompressedBytes,
   compressedBytes,
   includeVideos,
+  mode = 'full',
+  baselineSavedAt = null,
+  newFilesCount = 0,
+  modifiedFilesCount = 0,
+  deletedFiles = [],
   folders = [],
 }) {
   const folderLines = folders
     .slice(0, 20)
     .map((f) => `- ${String(f.name).padEnd(22)} ${String(f.files).padStart(5)} files  (${formatBytes(f.bytes)})`)
     .join('\n');
+  const isDelta = mode === 'changed_only';
+  const modeLabel = isDelta
+    ? `Incremental Changes Only (since ${baselineSavedAt || 'last saved baseline'}: ${newFilesCount} new, ${modifiedFilesCount} modified, ${deletedFiles.length} deleted)`
+    : `Full Workspace Snapshot (${includeVideos ? 'Includes Reference Media' : 'Code & Assets — Large Reference Videos Excluded'})`;
+  const deletedSection = (isDelta && deletedFiles.length > 0)
+    ? `\n## Files Deleted Since Last Baseline (remove these in your local repo)\n${deletedFiles.slice(0, 80).map((p) => `- ${p}`).join('\n')}${deletedFiles.length > 80 ? `\n- ...and ${deletedFiles.length - 80} more (see BACKUP_MANIFEST.json)` : ''}\n`
+    : '';
 
   return `# ${folderName}
 Created: ${new Date().toUTCString()}
-Package Type: GitHub-Ready Workspace Update (${includeVideos ? 'Includes Reference Media' : 'Code & Assets — Large Reference Videos Excluded'})
+Package Type: ${modeLabel}
 Total Files Packaged: ${Number(filesCount || 0).toLocaleString()}
 Mirrored .github/ Copies in github-backup/: ${Number(mirroredGithubFiles || 0).toLocaleString()}
 Uncompressed Size: ${formatBytes(uncompressedBytes)}
@@ -71,7 +89,7 @@ Zip Archive: ${zipFileName} (${formatBytes(compressedBytes)})
 
 ## Included Folders
 ${folderLines || '- All tracked workspace folders'}
-
+${deletedSection}
 ## How to Push These Updates to GitHub
 1. Download '${zipFileName}' from this Google Drive folder.
 2. Extract it into your local GitHub repo clone folder (overwriting updated files):
@@ -108,15 +126,17 @@ function classifyDriveError(status, errText, fallbackPrefix) {
 }
 
 /**
- * Returns live workspace file counts & folder breakdown using create_backup_zip.py --summary.
+ * Returns live workspace file counts, baseline diff stats & folder breakdown using create_backup_zip.py --summary.
  */
-export function getBackupPreview(includeVideos = false) {
+export function getBackupPreview(includeVideos = false, opts = {}) {
+  const changedOnly = Boolean(opts?.changedOnly);
   return new Promise((resolve, reject) => {
     const scriptPath = path.resolve(ROOT_DIR, 'scripts', 'tools', 'create_backup_zip.py');
     const args = [scriptPath, '--root', ROOT_DIR, '--summary'];
     if (includeVideos) args.push('--include-videos');
+    if (changedOnly) args.push('--changed-only');
 
-    execFile('python3', args, { cwd: ROOT_DIR, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+    execFile('python3', args, { cwd: ROOT_DIR, maxBuffer: 8 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) {
         return reject(new Error(`Workspace scan failed: ${stderr || err.message}`));
       }
@@ -125,6 +145,30 @@ export function getBackupPreview(includeVideos = false) {
         resolve(parsed);
       } catch (parseErr) {
         reject(new Error(`Invalid scan response: ${parseErr.message}`));
+      }
+    });
+  });
+}
+
+/**
+ * Atomically saves the current workspace SHA-256 snapshot to GITHUB_SYNC_BASELINE.json
+ * so future "Only New & Changed Files" exports include only modified/new files.
+ */
+export function saveSyncBaseline({ includeVideos = false, note = '' } = {}) {
+  return new Promise((resolve, reject) => {
+    const scriptPath = path.resolve(ROOT_DIR, 'scripts', 'tools', 'create_backup_zip.py');
+    const args = [scriptPath, '--root', ROOT_DIR, '--save-baseline'];
+    if (includeVideos) args.push('--include-videos');
+    if (note) args.push('--note', String(note).slice(0, 140));
+
+    execFile('python3', args, { cwd: ROOT_DIR, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (err) {
+        return reject(new Error(`Baseline save failed: ${stderr || err.message}`));
+      }
+      try {
+        resolve(JSON.parse(String(stdout || '').trim()));
+      } catch (parseErr) {
+        reject(new Error(`Invalid baseline response: ${parseErr.message}`));
       }
     });
   });
@@ -349,7 +393,7 @@ export async function uploadResumableStream({
 /**
  * Initiates zero-RAM streaming workspace backup into a single Google Drive folder.
  */
-export async function startBackupJob({ authHeader, folderName, includeVideos = false }) {
+export async function startBackupJob({ authHeader, folderName, includeVideos = false, changedOnly = false }) {
   if (
     currentBackupJob.status !== 'idle' &&
     currentBackupJob.status !== 'completed' &&
@@ -360,7 +404,8 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
   const safeFolderName = sanitizeFolderName(folderName, timestamp);
-  const zipFileName = `KIZUNA_GITHUB_UPDATE_${timestamp}.zip`;
+  const zipPrefix = changedOnly ? 'KIZUNA_GITHUB_CHANGES' : 'KIZUNA_GITHUB_UPDATE';
+  const zipFileName = `${zipPrefix}_${timestamp}.zip`;
 
   currentBackupJob = {
     id: `backup_${Date.now()}`,
@@ -378,6 +423,12 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
     compressedBytes: 0,
     bytesUploaded: 0,
     includeVideos: Boolean(includeVideos),
+    changedOnly: Boolean(changedOnly),
+    mode: changedOnly ? 'changed_only' : 'full',
+    newFilesCount: 0,
+    modifiedFilesCount: 0,
+    deletedFilesCount: 0,
+    baselineSavedAt: null,
     startedAt: Date.now(),
     finishedAt: 0,
     error: null,
@@ -387,6 +438,18 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
   (async () => {
     let pyProc = null;
     try {
+      // Pre-check incremental diff so we fail fast instead of creating an empty Drive folder
+      if (changedOnly) {
+        const preview = await getBackupPreview(Boolean(includeVideos), { changedOnly: true });
+        if (preview.totalFiles === 0 && (preview.deletedFilesCount || 0) === 0) {
+          throw Object.assign(new Error('No new or modified files since the last saved GitHub sync baseline.'), { code: 'NO_CHANGES' });
+        }
+        currentBackupJob.mode = preview.mode || 'changed_only';
+        currentBackupJob.newFilesCount = preview.newFilesCount || 0;
+        currentBackupJob.modifiedFilesCount = preview.modifiedFilesCount || 0;
+        currentBackupJob.deletedFilesCount = preview.deletedFilesCount || 0;
+      }
+
       // Step 1: Verify Google Drive token & create folder first (fast fail on auth issues)
       const folderInfo = await createDriveFolder(authHeader, safeFolderName);
       currentBackupJob.folderId = folderInfo.id;
@@ -408,6 +471,7 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
       const scriptPath = path.resolve(ROOT_DIR, 'scripts', 'tools', 'create_backup_zip.py');
       const args = [scriptPath, '--root', ROOT_DIR, '--stream'];
       if (includeVideos) args.push('--include-videos');
+      if (changedOnly) args.push('--changed-only');
 
       pyProc = spawn('python3', args, { cwd: ROOT_DIR, stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -484,6 +548,15 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
       currentBackupJob.stageText = 'Uploading GitHub sync instructions & file manifest...';
 
       const foldersList = completeStats?.folders || scanInfo.folders || [];
+      const resolvedMode = completeStats?.mode || scanInfo.mode || currentBackupJob.mode;
+      const newCount = completeStats?.newFilesCount ?? scanInfo.newFilesCount ?? 0;
+      const modCount = completeStats?.modifiedFilesCount ?? scanInfo.modifiedFilesCount ?? 0;
+      const deletedList = Array.isArray(completeStats?.deletedFiles) ? completeStats.deletedFiles : [];
+      currentBackupJob.mode = resolvedMode;
+      currentBackupJob.newFilesCount = newCount;
+      currentBackupJob.modifiedFilesCount = modCount;
+      currentBackupJob.deletedFilesCount = deletedList.length;
+
       const readmeContent = buildGithubPushReadme({
         folderName: safeFolderName,
         zipFileName,
@@ -492,6 +565,11 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
         uncompressedBytes: currentBackupJob.uncompressedBytes,
         compressedBytes: currentBackupJob.compressedBytes,
         includeVideos: Boolean(includeVideos),
+        mode: resolvedMode,
+        baselineSavedAt: completeStats?.baselineSavedAt || scanInfo.baselineSavedAt || null,
+        newFilesCount: newCount,
+        modifiedFilesCount: modCount,
+        deletedFiles: deletedList,
         folders: foldersList,
       });
 
@@ -507,11 +585,18 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
         {
           backupId: currentBackupJob.id,
           createdAt: new Date().toISOString(),
+          mode: resolvedMode,
+          baselineSource: completeStats?.baselineSource || scanInfo.baselineSource || 'none',
+          baselineSavedAt: completeStats?.baselineSavedAt || scanInfo.baselineSavedAt || null,
           folderName: safeFolderName,
           folderId: folderInfo.id,
           archiveFileName: zipFileName,
           filesArchived: currentBackupJob.filesCount,
           mirroredGithubFiles: currentBackupJob.mirroredGithubFiles,
+          newFilesCount: newCount,
+          modifiedFilesCount: modCount,
+          deletedFilesCount: deletedList.length,
+          deletedFiles: deletedList,
           uncompressedBytes: currentBackupJob.uncompressedBytes,
           compressedBytes: currentBackupJob.compressedBytes,
           includedVideos: Boolean(includeVideos),
@@ -529,10 +614,19 @@ export async function startBackupJob({ authHeader, folderName, includeVideos = f
         manifestContent,
       );
 
+      // Update local SHA-256 sync baseline after a successful Drive upload
+      try {
+        const saved = await saveSyncBaseline({
+          includeVideos: Boolean(includeVideos),
+          note: `Uploaded to Drive folder ${safeFolderName}`,
+        });
+        currentBackupJob.baselineSavedAt = saved.savedAt || null;
+      } catch (_) {}
+
       currentBackupJob.status = 'completed';
       currentBackupJob.percent = 100;
       currentBackupJob.finishedAt = Date.now();
-      currentBackupJob.stageText = `Complete! Saved ${currentBackupJob.filesCount.toLocaleString()} GitHub update files (${formatBytes(currentBackupJob.compressedBytes)}) into "${safeFolderName}".`;
+      currentBackupJob.stageText = `Complete! Saved ${currentBackupJob.filesCount.toLocaleString()} ${resolvedMode === 'changed_only' ? 'changed' : 'GitHub update'} files (${formatBytes(currentBackupJob.compressedBytes)}) into "${safeFolderName}".`;
     } catch (err) {
       if (pyProc && !pyProc.killed) {
         try { pyProc.kill('SIGTERM'); } catch (_) {}

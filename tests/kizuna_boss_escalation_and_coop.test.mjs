@@ -275,13 +275,13 @@ test('5. Deck-aware LRU prewarming skips locked A06/A07 sprites in Rotation 1 an
     assert.ok(q2.some((k) => k.includes(':A06:')), 'A06 must prewarm in Rot 2');
     assert.ok(!q2.some((k) => k.includes('A07')), 'A07 must NOT prewarm in Rot 2');
 
-    // NG+: full A01..A07 allowed, 128-bitmap cap & 48 MB budget preserved
+    // NG+: full A01..A07 allowed, 128 explicit bitmap cap & PSP 24 MB KPACK LRU budget preserved
     const s3 = new KpackStreamer('/models/pack', 128, 3);
     s3.prewarmBossPack('boss_frost', makeBossPackData(), { allowedAttackIds: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'] });
     const q3 = Array.from(s3.rasterQueue.keys());
     assert.ok(q3.some((k) => k.includes(':A06:')) && q3.some((k) => k.includes(':A07:')), 'Both A06 & A07 prewarm in NG+');
     assert.equal(s3.maxBitmaps, 128);
-    assert.equal(s3.maxBitmapBytes, 48 * 1024 * 1024);
+    assert.equal(s3.maxBitmapBytes, 24 * 1024 * 1024);
   } finally {
     globalThis.document = prevDoc;
   }

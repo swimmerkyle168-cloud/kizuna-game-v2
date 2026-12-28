@@ -643,7 +643,8 @@ export function spawnWaveEncounter(state, director, waveNumber = 1) {
   const cx = state.arenaW * 0.5;
   const cy = state.arenaH * 0.5;
   const isLarge = state.arenaW >= 1800 && state.arenaH >= 1200;
-  const bossY = isLarge ? Math.round(cy - 175) : 210;
+  const marginY = state.marginY || 64;
+  const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   const rotTier = director.bossRotationIndex;
   state.obstacles = generateBiomeObstacles(director.biome?.id || 'obsidian_courtyard', state.arenaW, state.arenaH, waveNumber);
@@ -705,7 +706,8 @@ export function spawnMainLevelEncounter(state, director, mainLevelIndex = 1, opt
   const cx = state.arenaW * 0.5;
   const cy = state.arenaH * 0.5;
   const isLarge = state.arenaW >= 1800 && state.arenaH >= 1200;
-  const bossY = isLarge ? Math.round(cy - 175) : 210;
+  const marginY = state.marginY || 64;
+  const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
 
   if (def.kind === 'twin') {
@@ -779,7 +781,8 @@ export function spawnSecretPorkKingEncounter(state, director) {
   const cx = state.arenaW * 0.5;
   const cy = state.arenaH * 0.5;
   const isLarge = state.arenaW >= 1800 && state.arenaH >= 1200;
-  const bossY = isLarge ? Math.round(cy - 175) : 210;
+  const marginY = state.marginY || 64;
+  const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   state.obstacles = generateBiomeObstacles('amber_catacombs', state.arenaW, state.arenaH, 77);
   const scale = (1 + (director.mainLevelIndex || director.wave || 15) * 0.03) * Math.pow(1.25, director.ngPlus || 0);
@@ -806,7 +809,8 @@ export function spawnSecretGatekeeperEncounter(state, director) {
   const cx = state.arenaW * 0.5;
   const cy = state.arenaH * 0.5;
   const isLarge = state.arenaW >= 1800 && state.arenaH >= 1200;
-  const bossY = isLarge ? Math.round(cy - 175) : 210;
+  const marginY = state.marginY || 64;
+  const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   state.obstacles = generateBiomeObstacles('obsidian_courtyard', state.arenaW, state.arenaH, 88);
   state.enemies.push(createBossEntity(state, 'gatekeeper', cx, bossY, 1 + (director.ngPlus || 0) * 0.3, {
@@ -829,7 +833,8 @@ export function spawnSecretStormEncounter(state, director) {
   const cx = state.arenaW * 0.5;
   const cy = state.arenaH * 0.5;
   const isLarge = state.arenaW >= 1800 && state.arenaH >= 1200;
-  const bossY = isLarge ? Math.round(cy - 175) : 210;
+  const marginY = state.marginY || 64;
+  const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   state.obstacles = generateBiomeObstacles('astral_sanctum', state.arenaW, state.arenaH, 99);
   state.enemies.push(createBossEntity(state, 'storm', cx, bossY, 1 + (director.ngPlus || 0) * 0.3, {
@@ -3592,36 +3597,136 @@ function executeBossCastRelease(state, boss, director) {
 }
 
 function stepBossMovement(state, boss) {
+  const marginX = state.marginX || 64;
+  const marginY = state.marginY || 64;
+  const arenaW = state.arenaW || 2880;
+  const arenaH = state.arenaH || 1920;
+  const cx = arenaW * 0.5;
+  const cy = arenaH * 0.5;
+  const hardMinX = marginX + 48;
+  const hardMaxX = arenaW - marginX - 48;
+  const hardMinY = marginY + 80;
+  const hardMaxY = arenaH - Math.max(96, marginY + 60);
+  const leashMinX = Math.min(cx - 120, marginX + 140);
+  const leashMaxX = Math.max(cx + 120, arenaW - marginX - 140);
+  const leashMinY = Math.min(cy - 120, marginY + 140);
+  const leashMaxY = Math.max(cy + 120, arenaH - marginY - 140);
+
   if (boss.chargeActive) {
     boss.x += boss.vx; boss.y += boss.vy;
     boss.vx *= 0.88; boss.vy *= 0.88;
     if (Math.hypot(boss.vx, boss.vy) < 0.8) boss.chargeActive = false;
   } else {
     const p = state.player;
+    // Strictly world-space deltas (never mix FLOOR_SQUASH screen Y with world Y)
     const dx = p.x - boss.x;
     const dy = p.y - boss.y;
     const dist = Math.hypot(dx, dy) || 1;
     const ux = dx / dist;
     const uy = dy / dist;
+    // Deterministic orbit sign per boss entity ID so twin bosses flank instead of stacking
+    const orbitSign = ((Number(boss.id) || 0) % 2 === 0) ? 1 : -1;
+    const tx = -uy * orbitSign;
+    const ty = ux * orbitSign;
 
     let moveX = 0;
     let moveY = 0;
+    const padX = marginX + 160;
+    const padY = marginY + 160;
+    const maxSafeX = arenaW - padX;
+    const maxSafeY = arenaH - 180;
     const pol = boss.policy;
     if (pol === 'bruiser') {
       if (dist > 135) { moveX = ux * 1.45; moveY = uy * 1.45; }
     } else if (pol === 'kiter') {
-      if (dist < 230) { moveX = -ux * 1.5; moveY = -uy * 1.5; }
-      else if (dist > 360) { moveX = ux * 1.1; moveY = uy * 1.1; }
-      moveX += -uy * 0.9; moveY += ux * 0.9;
+      if (dist < 230) {
+        let retreatX = -ux * 1.35;
+        let retreatY = -uy * 1.35;
+        const nearWall = boss.y <= padY || boss.y >= maxSafeY || boss.x <= padX || boss.x >= maxSafeX;
+        const pushingNorth = boss.y <= padY && retreatY < 0;
+        const pushingSouth = boss.y >= maxSafeY && retreatY > 0;
+        const pushingWest = boss.x <= padX && retreatX < 0;
+        const pushingEast = boss.x >= maxSafeX && retreatX > 0;
+        if (pushingNorth || pushingSouth || pushingWest || pushingEast || nearWall) {
+          // Redirect retreat tangentially around the player toward arena center (cx, cy)
+          const candAx = -uy;
+          const candAy = ux;
+          const toCenterX = cx - boss.x;
+          const toCenterY = cy - boss.y;
+          const dotA = candAx * toCenterX + candAy * toCenterY;
+          const pick = dotA >= 0 ? 1 : -1;
+          moveX = candAx * pick * 1.45;
+          moveY = candAy * pick * 1.45;
+          if (pushingNorth) moveY = Math.max(0.35, moveY);
+          else if (pushingSouth) moveY = Math.min(-0.35, moveY);
+          if (pushingWest) moveX = Math.max(0.35, moveX);
+          else if (pushingEast) moveX = Math.min(-0.35, moveX);
+        } else {
+          // Clamp desired retreat point inside interior combat leash
+          const targetX = Math.max(padX, Math.min(maxSafeX, boss.x + retreatX * 48));
+          const targetY = Math.max(padY, Math.min(maxSafeY, boss.y + retreatY * 48));
+          const rdx = targetX - boss.x;
+          const rdy = targetY - boss.y;
+          const rlen = Math.hypot(rdx, rdy);
+          if (rlen > 1) {
+            moveX = (rdx / rlen) * 1.2;
+            moveY = (rdy / rlen) * 1.2;
+          }
+          moveX += tx * 1.15;
+          moveY += ty * 1.15;
+        }
+      } else if (dist > 380) {
+        moveX = ux * 1.25 + tx * 0.7;
+        moveY = uy * 1.25 + ty * 0.7;
+      } else {
+        moveX = tx * 1.15;
+        moveY = ty * 1.15;
+      }
     } else if (pol === 'orbiter') {
       const radial = dist > 250 ? 0.6 : dist < 170 ? -0.6 : 0;
-      moveX = ux * radial - uy * 1.45; moveY = uy * radial + ux * 1.45;
+      moveX = ux * radial + tx * 1.45;
+      moveY = uy * radial + ty * 1.45;
     } else if (pol === 'charger') {
       const radial = dist > 260 ? 1.1 : 0.2;
-      moveX = ux * radial - uy * 1.1; moveY = uy * radial + ux * 1.1;
+      moveX = ux * radial + tx * 1.1;
+      moveY = uy * radial + ty * 1.1;
     } else {
-      moveX = (state.arenaW * 0.5 - boss.x) * 0.015;
-      moveY = (205 - boss.y) * 0.015;
+      // Turret / anchor policy: player-aware combat anchor (no legacy y=205 north-wall pull)
+      if (dist > 440) {
+        moveX = ux * 0.85;
+        moveY = uy * 0.85;
+      } else if (dist < 170) {
+        moveX = -uy * 0.55 - ux * 0.45;
+        moveY = ux * 0.55 - uy * 0.45;
+        if (boss.y <= padY && moveY < 0) moveY = 0.25;
+        else if (boss.y >= maxSafeY && moveY > 0) moveY = -0.25;
+      } else {
+        moveX = -uy * 0.35;
+        moveY = ux * 0.35;
+      }
+      const distCenter = Math.hypot(cx - boss.x, cy - boss.y);
+      const maxArenaR = Math.min(arenaW, arenaH) * 0.42;
+      if (distCenter > maxArenaR && distCenter > 1) {
+        moveX += ((cx - boss.x) / distCenter) * 0.45;
+        moveY += ((cy - boss.y) / distCenter) * 0.45;
+      }
+    }
+
+    // Soft tangent steering if any boss is pressed against top/bottom wall while maneuvering
+    if (boss.y <= marginY + 95 && moveY < 0) {
+      const tangSign = boss.x < cx ? 1 : -1;
+      moveX = moveX * 0.4 + tangSign * 1.25;
+      moveY = 0.35;
+    } else if (boss.y >= arenaH - marginY - 95 && moveY > 0) {
+      const tangSign = boss.x < cx ? 1 : -1;
+      moveX = moveX * 0.4 + tangSign * 1.25;
+      moveY = -0.35;
+    }
+
+    // Soft max-leash for ALL boss policies so no boss wanders off-screen
+    if (dist > 620) {
+      moveX += ux * 1.15;
+      moveY += uy * 1.15;
     }
 
     const mult = (boss.phase2 ? 1.25 : 1.0) * (boss.hasteFrames > 0 ? 1.28 : 1.0);
@@ -3629,8 +3734,8 @@ function stepBossMovement(state, boss) {
     boss.y += moveY * mult;
   }
 
-  boss.x = Math.max(state.marginX + 48, Math.min(state.arenaW - state.marginX - 48, boss.x));
-  boss.y = Math.max(state.marginY + 52, Math.min(state.arenaH - 96, boss.y));
+  boss.x = Math.max(hardMinX, Math.min(hardMaxX, boss.x));
+  boss.y = Math.max(hardMinY, Math.min(hardMaxY, boss.y));
 }
 
 export function stepBossDirector(state, director) {
@@ -3718,6 +3823,11 @@ export function stepBossDirector(state, director) {
         en.attackFrame = Math.min(15, Math.floor((en.castTick / Math.max(1, en.castDuration)) * 16));
         const customRecipe = !CANONICAL_BOSS_ATTACK_SPECS[en.bossId] ? getCustomBossRecipe(en.bossId) : null;
         if (customRecipe?.customAttacks?.[en.attackId]) {
+          if (en.castTick < en.castLockTick && p) {
+            en.castAngle = Math.atan2(p.y - en.y, p.x - en.x);
+            en.lockedCastAngle = en.castAngle;
+            en.facingDir = angleToDir8(p.x - en.x, p.y - en.y);
+          }
           if (en.attackFrame !== prevFrame) {
             executeCustomRecipeAttack(state, en, customRecipe.customAttacks[en.attackId], {
               frame: en.attackFrame,
@@ -3766,7 +3876,11 @@ export function stepBossDirector(state, director) {
               pz.y = Math.max(state.marginY + 50, Math.min(state.arenaH - 70, p.y + (pz.offsetY || 0)));
             }
           }
-          en.facingDir = angleToDir8(Math.cos(en.castAngle), Math.sin(en.castAngle));
+          const trackDx = p ? (p.x - en.x) : Math.cos(en.castAngle);
+          const trackDy = p ? (p.y - en.y) : Math.sin(en.castAngle);
+          en.facingDir = Math.hypot(trackDx, trackDy) >= 1e-4
+            ? angleToDir8(trackDx, trackDy)
+            : angleToDir8(Math.cos(en.castAngle), Math.sin(en.castAngle));
           en.pose = 'windup';
         } else {
           en.targetLockState = en.castTick >= en.castFireTick ? 'RELEASED' : 'LOCKED';
@@ -4233,13 +4347,14 @@ export function stepEliteQuotaProgression(state, director) {
     eq.bossSpawned = true;
     state.eliteQuotaBossSpawned = true;
     spawnedBoss = true;
-    const boss = createBossEntity(state, eq.bossId, eq.cx ?? (state.arenaW * 0.5), eq.cy ?? 210, eq.waveScale || 1, {
+    const fallbackBossY = Math.max((state.marginY || 64) + 120, Math.round((state.arenaH || 1920) * 0.5 - 175));
+    const boss = createBossEntity(state, eq.bossId, eq.cx ?? (state.arenaW * 0.5), eq.cy ?? fallbackBossY, eq.waveScale || 1, {
       rotationTier: eq.rotationTier || 1,
       encounterInstanceId: eq.encounterInstanceId,
     });
     state.enemies.push(boss);
     if (typeof spawnFloatText === 'function') {
-      spawnFloatText(state, boss.x, 128, `GUARDIAN: ${(boss.displayName || eq.bossId).toUpperCase()}`, '#f59e0b', 1.25, 64);
+      spawnFloatText(state, boss.x, boss.y - 68, `GUARDIAN: ${(boss.displayName || eq.bossId).toUpperCase()}`, '#f59e0b', 1.25, 64);
     }
     if (Array.isArray(state.events)) {
       state.events.push({
@@ -4375,23 +4490,19 @@ export function activateHollowWardenStone(state, director, stoneIdx = 0) {
     director.hollowWardenSummoned = true;
     summoned = true;
     if (Array.isArray(state.enemies)) {
-      const meta = BOSS_CATALOG_28.hollowwarden;
-      state.enemies.push({
-        id: `opt_hollowwarden_${director.wave || 1}`,
-        bossId: 'hollowwarden',
-        name: meta.name,
-        title: 'Optional Oath-Keeper (Tristram Trigger)',
-        isBoss: true,
-        isOptionalTristramBoss: true,
-        replacesLevelBoss: false,
-        x: (state.arenaW || 1280) * 0.5,
-        y: 190,
-        hp: meta.baseHp || 5400,
-        maxHp: meta.baseHp || 5400,
-        hurtboxRadius: 40,
-        dead: false,
-        excelStatus: 'EXCEL_SLOT_TBD',
+      const cx = (state.arenaW || 2880) * 0.5;
+      const py = Number.isFinite(state.player?.y) ? state.player.y : ((state.arenaH || 1920) * 0.5 + 165);
+      const spawnY = Math.max((state.marginY || 64) + 160, Math.min((state.arenaH || 1920) - 180, py - 240));
+      const scale = (1 + ((director.mainLevelIndex || director.wave || 15) - 1) * 0.03) * Math.pow(1.25, director.ngPlus || 0);
+      const hw = createBossEntity(state, 'hollowwarden', cx, spawnY, scale, {
+        isSecretBoss: true,
+        rotationTier: director.bossRotationIndex || 1,
+        encounterInstanceId: `opt_hollowwarden_${director.wave || 1}`,
       });
+      hw.title = 'Optional Oath-Keeper (Tristram Trigger)';
+      hw.isOptionalTristramBoss = true;
+      hw.replacesLevelBoss = false;
+      state.enemies.push(hw);
     }
   }
   return {
@@ -4613,8 +4724,9 @@ export function spawnCustomModBoss(state, bossId, opts = {}) {
   if (!state || !bossId) return null;
   const recipe = opts.recipe || getCustomBossRecipe(bossId);
   if (recipe && !getCustomBossRecipe(bossId)) registerCustomBossRecipe(bossId, recipe);
+  const marginY = state.marginY || 64;
   const x = Number.isFinite(opts.x) ? opts.x : state.arenaW * 0.5;
-  const y = Number.isFinite(opts.y) ? opts.y : Math.round(state.arenaH * 0.34);
+  const y = Number.isFinite(opts.y) ? opts.y : Math.max(marginY + 120, Math.round((state.arenaH || 1920) * 0.5 - 175));
   const hp = Math.max(200, Math.round(Number(opts.hp) || 1650));
   const scale = Math.max(0.7, Math.min(1.8, Number(opts.scale ?? recipe?.scale) || 1.05));
   const entity = {

@@ -70,11 +70,11 @@ export const CANONICAL_BASE_SCALE_2D = 0.52;
 export const CANONICAL_BASE_SCALE_3D = 1.78;
 
 /**
- * P0 Frost-Anchored Visible-Body Boss Scale Authority (Wave 2).
+ * P0 Frost-Anchored Visible-Body Boss Scale Authority (Reconciled to Production 2.6 x 4.05 Cells).
  * Measured directly from non-transparent ASCII body rows in models/pack/boss_*.kpack.json
- * at production rasterization metrics (cellW = 3.9 px, cellH = 6.0 px):
- *   Frost visible body = 78 cols x 34 rows -> rawBodyH = 204 px.
- *   BASE_BOSS_SCALE    = 0.52 * 1.31 = 0.6812 -> Frost rendered height = 139 px (1.00x).
+ * at production rasterization metrics (cellW = 2.6 px, cellH = 4.05 px):
+ *   Frost visible body = 78 cols x 34 rows -> rawBodyH = 137.7 px.
+ *   BASE_BOSS_SCALE    = 139 / 137.7 = 1.0094 -> Frost rendered height = 139 px (1.00x).
  *   FINAL_BOSS_SCALE   = BASE_BOSS_SCALE * BOSS_SCALE_MULTIPLIERS[bossId]
  */
 export const FROST_VISIBLE_BODY_BENCHMARK = Object.freeze({
@@ -82,15 +82,15 @@ export const FROST_VISIBLE_BODY_BENCHMARK = Object.freeze({
   packFile: 'models/pack/boss_frost.kpack.json',
   visCols: 78,
   visRows: 34,
-  cellW: 3.9,
-  cellH: 6.0,
-  rawBodyW: 304.2,
-  rawBodyH: 204,
-  baseBossScale2d: Number((CANONICAL_BASE_SCALE_2D * 1.31).toFixed(4)),
+  cellW: 2.6,
+  cellH: 4.05,
+  rawBodyW: 202.8,
+  rawBodyH: 137.7,
+  baseBossScale2d: Number((139 / (34 * 4.05)).toFixed(4)),
   renderedBodyH: 139,
 });
 
-export const BASE_BOSS_SCALE = FROST_VISIBLE_BODY_BENCHMARK.baseBossScale2d; // 0.6812
+export const BASE_BOSS_SCALE = FROST_VISIBLE_BODY_BENCHMARK.baseBossScale2d; // 1.0094
 
 /**
  * Measured 2-decimal per-boss multipliers anchored to Frost (1.00 = 139 px visible body).
@@ -187,10 +187,12 @@ export const BOSS_VISIBLE_BODY_METRICS = Object.freeze(
   )
 );
 
+const _BOSS_BASE_MULT_2D = BASE_BOSS_SCALE / CANONICAL_BASE_SCALE_2D;
+
 const _BOSS_ENTITY_MULTIPLIERS_2D = Object.fromEntries(
   Object.entries(BOSS_SCALE_MULTIPLIERS).map(([bossId, bossMult]) => [
     `boss_${bossId}`,
-    Number((1.31 * bossMult).toFixed(2)),
+    Number((_BOSS_BASE_MULT_2D * bossMult).toFixed(2)),
   ])
 );
 

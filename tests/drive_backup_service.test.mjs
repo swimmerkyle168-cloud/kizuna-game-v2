@@ -147,3 +147,61 @@ with zipfile.ZipFile(io.BytesIO(data), 'r') as zf:
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('create_backup_zip.py --save-baseline and --changed-only package only new and modified files', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kizuna-zip-delta-'));
+  try {
+    fs.mkdirSync(path.join(tmpDir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'src', 'keep.js'), 'export const keep = 1;\n');
+    fs.writeFileSync(path.join(tmpDir, 'src', 'edit.js'), 'export const v = 1;\n');
+    fs.writeFileSync(path.join(tmpDir, 'src', 'remove.js'), 'export const gone = true;\n');
+
+    const scriptPath = path.resolve(process.cwd(), 'scripts', 'tools', 'create_backup_zip.py');
+    const saved = JSON.parse(
+      execFileSync('python3', [scriptPath, '--root', tmpDir, '--save-baseline', '--note', 'unit-test'], {
+        encoding: 'utf8',
+      }),
+    );
+    assert.equal(saved.status, 'OK');
+    assert.equal(saved.fileCount, 3);
+
+    // Mutate workspace: keep one unchanged, edit one, delete one, add one
+    fs.writeFileSync(path.join(tmpDir, 'src', 'edit.js'), 'export const v = 2;\n');
+    fs.writeFileSync(path.join(tmpDir, 'src', 'added.js'), 'export const fresh = true;\n');
+    fs.rmSync(path.join(tmpDir, 'src', 'remove.js'));
+
+    const summary = JSON.parse(
+      execFileSync('python3', [scriptPath, '--root', tmpDir, '--summary', '--changed-only'], {
+        encoding: 'utf8',
+      }),
+    );
+    assert.equal(summary.mode, 'changed_only');
+    assert.equal(summary.baselineSource, 'sha256_baseline');
+    assert.equal(summary.newFilesCount, 1);
+    assert.equal(summary.modifiedFilesCount, 1);
+    assert.equal(summary.unchangedFilesCount, 1);
+    assert.equal(summary.deletedFilesCount, 1);
+    assert.equal(summary.totalFiles, 2);
+
+    const zipBytes = execFileSync('python3', [scriptPath, '--root', tmpDir, '--stream', '--changed-only'], {
+      maxBuffer: 10 * 1024 * 1024,
+    });
+    const inspectPy = `
+import sys, io, zipfile, json
+with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()), 'r') as zf:
+    assert zf.testzip() is None
+    manifest = json.loads(zf.read('BACKUP_MANIFEST.json').decode('utf-8'))
+    print(json.dumps({'names': zf.namelist(), 'deleted': manifest['deletedFiles'], 'mode': manifest['mode']}))
+`;
+    const parsed = JSON.parse(execFileSync('python3', ['-c', inspectPy], { input: zipBytes, encoding: 'utf8' }));
+    const names = new Set(parsed.names);
+    assert.equal(parsed.mode, 'changed_only');
+    assert.ok(names.has('src/edit.js'));
+    assert.ok(names.has('src/added.js'));
+    assert.ok(!names.has('src/keep.js'));
+    assert.deepEqual(parsed.deleted, ['src/remove.js']);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+

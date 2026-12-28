@@ -166,17 +166,21 @@ export function shadeMetalSpecularGlyph(nx, ny, lightDirX, lightDirY, finishId =
  * Shade reflective water / mirror portal cells with scrolling horizontal wave ripples
  * reflecting inverted colors & luminance from nearby flames, portals, or standing actors.
  */
-const _waterScratch = { glyph: '~', r: 40, g: 75, b: 120, alpha: 0.75 };
+const _waterScratch = { glyph: '~', r: 40, g: 75, b: 120, colorHex: '#284b78', alpha: 0.75 };
 export function shadeWaterReflectionCell(col, row, tick, srcR, srcG, srcB, srcLum01 = 0.5, out = _waterScratch) {
   const wavePhase = Math.sin(row * 0.55 + tick * 0.095 + Math.cos(col * 0.18 - tick * 0.04) * 1.6);
   const rippleIdx = Math.min(3, Math.max(0, Math.floor((wavePhase * 0.5 + 0.5) * 3.99)));
   const crest = wavePhase > 0.55 ? 1.24 : (wavePhase < -0.45 ? 0.74 : 0.96);
   const refl = Math.max(0.22, Math.min(1.15, (0.38 + srcLum01 * 0.72) * crest));
   // Subtle deep indigo water tint blended with reflected flame/portal/actor RGB
+  const r = Math.min(255, Math.round(14 * 0.25 + srcR * 0.75 * refl));
+  const g = Math.min(255, Math.round(28 * 0.25 + srcG * 0.75 * refl));
+  const b = Math.min(255, Math.round(52 * 0.28 + srcB * 0.72 * refl));
   out.glyph = WATER_RIPPLE_GLYPHS[rippleIdx];
-  out.r = Math.min(255, Math.round(14 * 0.25 + srcR * 0.75 * refl));
-  out.g = Math.min(255, Math.round(28 * 0.25 + srcG * 0.75 * refl));
-  out.b = Math.min(255, Math.round(52 * 0.28 + srcB * 0.72 * refl));
+  out.r = r;
+  out.g = g;
+  out.b = b;
+  out.colorHex = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
   out.alpha = Math.min(0.95, 0.42 + srcLum01 * 0.48);
   return out;
 }
@@ -305,29 +309,22 @@ export function getDarkRimSilhouetteCanvas(srcCanvas, rimColor = '#04060c') {
 }
 
 /**
- * Draw a crisp 8-neighbor dark ink silhouette contour directly behind a sprite (zero per-frame allocs).
- * Blits 4 orthogonal + 4 diagonal passes of the WeakMap-cached `source-in` silhouette canvas so
- * curved robes, shoulders, crystalline staves, and hair tips never suffer stair-stepped breaks.
+ * Draw a lightweight 4-neighbor orthogonal dark rim behind a sprite (zero per-frame allocs).
+ * Capped at rimPx <= 1.0 and alpha <= 0.45 so already-baked sprites never stack a heavy double black halo.
  */
-export function drawActorDarkRimContour(ctx, srcCanvas, dx, dy, dw, dh, rimPx = 1.45, alpha = 0.90, rimColor = '#03060a') {
-  if (!ctx || !srcCanvas || typeof ctx.drawImage !== 'function') return false;
+export function drawActorDarkRimContour(ctx, srcCanvas, dx, dy, dw, dh, rimPx = 1.0, alpha = 0.45, rimColor = '#03060a', skip = false) {
+  if (skip || !ctx || !srcCanvas || typeof ctx.drawImage !== 'function') return false;
   const sil = getDarkRimSilhouetteCanvas(srcCanvas, rimColor);
   if (!sil) return false;
-  const r = Math.max(1.0, Math.min(2.5, Number(rimPx) || 1.45));
-  const d = r * 0.72;
+  const r = Math.max(0.5, Math.min(1.0, Number(rimPx) || 1.0));
+  const safeA = Math.max(0, Math.min(0.45, Number(alpha) || 0.45));
+  if (safeA <= 0.005) return false;
   const prevAlpha = ctx.globalAlpha;
-  // Orthogonal solid ink rim
-  ctx.globalAlpha = prevAlpha * alpha;
+  ctx.globalAlpha = prevAlpha * safeA;
   ctx.drawImage(sil, dx - r, dy, dw, dh);
   ctx.drawImage(sil, dx + r, dy, dw, dh);
   ctx.drawImage(sil, dx, dy - r, dw, dh);
   ctx.drawImage(sil, dx, dy + r, dw, dh);
-  // Diagonal corner seal eliminates gaps along slanted shoulders/robes/weapons
-  ctx.globalAlpha = prevAlpha * (alpha * 0.88);
-  ctx.drawImage(sil, dx - d, dy - d, dw, dh);
-  ctx.drawImage(sil, dx + d, dy - d, dw, dh);
-  ctx.drawImage(sil, dx - d, dy + d, dw, dh);
-  ctx.drawImage(sil, dx + d, dy + d, dw, dh);
   ctx.globalAlpha = prevAlpha;
   return true;
 }

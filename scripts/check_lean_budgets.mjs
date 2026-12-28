@@ -31,12 +31,15 @@ import {
   applyDeltaSnapshot,
 } from '../src/engine/lean_primitives.mjs';
 import { verifyCuratedSeedRegistry } from '../src/game/curated_seeds.mjs';
+import { PSP_MEMORY_BUDGET_BYTES } from '../src/game/contracts.mjs';
 
 const ROOT = process.cwd();
 const BUDGETS = Object.freeze({
-  maxWorkspaceMB: 1200,
-  maxRuntimeCodeMB: 32.0, // 256 Mbit max GBA/N64 cartridge cap
-  maxTotalSrcMB: 48.0,
+  maxWorkspaceMB: 1200, // Development disk budget (reference videos tracked separately)
+  maxRuntimeCodeMB: 32.0, // Standalone runtime JS/HTML bundle budget
+  maxTotalSrcMB: 48.0, // All src/ incl. 233-item catalog & lore DBs
+  maxGameManagedRuntimeMB: 64.0, // PSP-2000/3000 class game-managed runtime RAM cap
+  maxKpackLruMB: 24.0, // Sprite & opaque silhouette underlay LRU cap
   maxBakedManifestKB: 512,
   maxHotLoopAllocs: 0,
 });
@@ -268,6 +271,32 @@ function main() {
   }
   if (!/effectCullLevel/.test(rendererTxt) || !/_dynamicEffectCullLevel/.test(kizunaHtmlTxt)) {
     failures.push('DYNAMIC_CULL_GATE: PoE dynamic effect culling under load missing');
+  }
+
+  // 12. PSP-2000/3000 64 MB Game-Managed Runtime Memory Contract Gate
+  const pspBucketSum =
+    PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.GEOMETRY_RIGS_ANIM_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.AUDIO_SFX_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.SIM_SOA_STATE_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.UI_CATALOG_REGISTRY_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.STREAMING_SCRATCH_BYTES;
+  metrics.pspTargetClass = PSP_MEMORY_BUDGET_BYTES.TARGET_CLASS;
+  metrics.pspTotalGameManagedMB = Number((PSP_MEMORY_BUDGET_BYTES.TOTAL_GAME_MANAGED_BYTES / (1024 * 1024)).toFixed(2));
+  metrics.pspBucketSumMB = Number((pspBucketSum / (1024 * 1024)).toFixed(2));
+  metrics.pspKpackLruMB = Number((PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES / (1024 * 1024)).toFixed(2));
+  metrics.pspKpackMaxBitmaps = PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BITMAPS;
+  if (pspBucketSum !== PSP_MEMORY_BUDGET_BYTES.TOTAL_GAME_MANAGED_BYTES || metrics.pspTotalGameManagedMB > BUDGETS.maxGameManagedRuntimeMB) {
+    failures.push(`PSP_MEMORY_CONTRACT: bucket sum ${metrics.pspBucketSumMB} MB != ${metrics.pspTotalGameManagedMB} MB`);
+  }
+  if (metrics.pspKpackLruMB > BUDGETS.maxKpackLruMB) {
+    failures.push(`PSP_KPACK_LRU_BUDGET: ${metrics.pspKpackLruMB} MB > ${BUDGETS.maxKpackLruMB} MB`);
+  }
+  if (/new KpackStreamer\([^)]*96\s*\*\s*1024\s*\*\s*1024/.test(kizunaHtmlTxt)) {
+    failures.push('PSP_KPACK_CAP_EXCEEDED: KIZUNA.html still allocates legacy 96 MB KpackStreamer LRU');
+  }
+  if (!/window\.__KIZUNA_MEMORY_PROFILE__/.test(kizunaHtmlTxt)) {
+    failures.push('PSP_MEMORY_TELEMETRY_MISSING: window.__KIZUNA_MEMORY_PROFILE__ missing in KIZUNA.html');
   }
   metrics.strategyStackGateOk = true;
 

@@ -137,13 +137,13 @@ export const CANONICAL_BOSS_ATTACK_SPECS = Object.freeze({
     A07: { id: 'A07', name: 'Yumi Longbow OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'ronin_yumi_ohk', spriteKey: 'A07_YUMI_PIERCING_ARROW', rangePx: 680, halfW: 28, aoeR: 0, speed: 14.5, dur: 118, lock: 52, fire: 84, cd: 420, weight: 12, dmgMult: 2.5, status: null, ohk: true },
   },
   isoka: {
-    A01: { id: 'A01', name: 'Razor Card Throw & Recall', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.THROW_RETRIEVE, effectKind: 'isoka_razor_card', spriteKey: 'A01_RAZOR_SUIT_CARD', rangePx: 460, halfW: 18, aoeR: 24, speed: 8.6, dur: 52, lock: 16, fire: 26, cd: 85, weight: 30, dmgMult: 0.95, status: null, ohk: false, tier2: { speedMult: 1.18 } },
-    A02: { id: 'A02', name: '5-Card Fan Spread', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'isoka_fan_cards', spriteKey: 'A02_FAN_CARD', rangePx: 640, halfW: 20, aoeR: 0, speed: 7.6, dur: 58, lock: 18, fire: 30, cd: 120, weight: 25, dmgMult: 0.9, status: null, ohk: false, tier2: { extraProj: 2 } },
-    A03: { id: 'A03', name: 'Blessed Hammer 9-Card Orbit', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'isoka_blessed_hammer', spriteKey: 'A03_BLESSED_HAMMER_CARD', rangePx: 440, halfW: 0, aoeR: 320, speed: 4.8, dur: 64, lock: 20, fire: 34, cd: 175, weight: 20, dmgMult: 0.85, status: null, ohk: false },
-    A04: { id: 'A04', name: 'Crimson Neck-Swipe Dash', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'isoka_crimson_lunge', spriteKey: 'A04_CRIMSON_LUNGE_CARD', rangePx: 320, halfW: 26, aoeR: 0, dur: 58, lock: 20, fire: 32, cd: 145, weight: 18, dmgMult: 1.3, status: null, ohk: false },
-    A05: { id: 'A05', name: 'Bungee 4-Turn Card', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'isoka_bungee_turn', spriteKey: 'A05_BUNGEE_TURN_CARD', rangePx: 420, halfW: 20, aoeR: 0, speed: 8.4, dur: 62, lock: 20, fire: 32, cd: 170, weight: 18, dmgMult: 1.05, status: null, ohk: false },
-    A06: { id: 'A06', name: 'Bungee Gum Snare Wall (15s)', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.TARGETED_ZONE, effectKind: 'isoka_bungee_wall', spriteKey: 'A06_RUBBER_SNARE_CARD', rangePx: 480, halfW: 0, aoeR: 150, speed: 7.0, dur: 64, lock: 22, fire: 36, cd: 230, weight: 15, dmgMult: 0.7, status: 'ROOT', ohk: false },
-    A07: { id: 'A07', name: 'Black-Flame Red Ace OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'isoka_red_ace_ohk', spriteKey: 'A07_BLACKFLAME_RED_ACE', rangePx: 640, halfW: 28, aoeR: 0, speed: 13.0, dur: 118, lock: 52, fire: 84, cd: 420, weight: 12, dmgMult: 2.5, status: null, ohk: true },
+    A01: { id: 'A01', name: 'Razor Card Throw & Recall', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.THROW_RETRIEVE, effectKind: 'isoka_razor_card', spriteKey: 'A01_RAZOR_SUIT_CARD', rangePx: 460, halfW: 13, aoeR: 18, speed: 8.6, dur: 52, lock: 16, fire: 26, cd: 85, weight: 30, dmgMult: 0.95, status: null, ohk: false, cellW: 1.10, cellH: 1.65, tier2: { speedMult: 1.18 } },
+    A02: { id: 'A02', name: '5-Card Fan Spread', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'isoka_fan_cards', spriteKey: 'A02_FAN_CARD', rangePx: 640, halfW: 13, aoeR: 0, speed: 7.6, dur: 58, lock: 18, fire: 30, cd: 120, weight: 25, dmgMult: 0.9, status: null, ohk: false, cellW: 1.10, cellH: 1.65, tier2: { extraProj: 2 } },
+    A03: { id: 'A03', name: 'Blessed Hammer 9-Card Orbit', tier: 'RADIAL_AOE', attackClass: ATTACK_CLASSES.ORBIT_SWARM, effectKind: 'isoka_blessed_hammer', spriteKey: 'A03_BLESSED_HAMMER_CARD', rangePx: 440, halfW: 0, aoeR: 320, speed: 4.8, dur: 64, lock: 20, fire: 34, cd: 175, weight: 20, dmgMult: 0.85, status: null, ohk: false, cellW: 1.10, cellH: 1.65 },
+    A04: { id: 'A04', name: 'Crimson Neck-Swipe Dash', tier: 'MELEE_RUSH', attackClass: ATTACK_CLASSES.MELEE_LUNGE, effectKind: 'isoka_crimson_lunge', spriteKey: 'A04_CRIMSON_LUNGE_CARD', rangePx: 320, halfW: 24, aoeR: 0, dur: 58, lock: 20, fire: 32, cd: 145, weight: 18, dmgMult: 1.3, status: null, ohk: false, cellW: 1.10, cellH: 1.65 },
+    A05: { id: 'A05', name: 'Bungee 4-Turn Card', tier: 'MID_TACTICAL', attackClass: ATTACK_CLASSES.LINEAR_PROJECTILE, effectKind: 'isoka_bungee_turn', spriteKey: 'A05_BUNGEE_TURN_CARD', rangePx: 420, halfW: 13, aoeR: 0, speed: 8.4, dur: 62, lock: 20, fire: 32, cd: 170, weight: 18, dmgMult: 1.05, status: null, ohk: false, cellW: 1.10, cellH: 1.65 },
+    A06: { id: 'A06', name: 'Bungee Gum Snare Wall (15s)', tier: 'TARGETED_ZONE', attackClass: ATTACK_CLASSES.TARGETED_ZONE, effectKind: 'isoka_bungee_wall', spriteKey: 'A06_RUBBER_SNARE_CARD', rangePx: 480, halfW: 0, aoeR: 150, speed: 7.0, dur: 64, lock: 22, fire: 36, cd: 230, weight: 15, dmgMult: 0.7, status: 'ROOT', ohk: false, cellW: 1.10, cellH: 1.65 },
+    A07: { id: 'A07', name: 'Black-Flame Red Ace OHK', tier: 'OHK_CORRIDOR', attackClass: ATTACK_CLASSES.OHK_CORRIDOR, effectKind: 'isoka_red_ace_ohk', spriteKey: 'A07_BLACKFLAME_RED_ACE', rangePx: 640, halfW: 18, aoeR: 0, speed: 13.0, dur: 118, lock: 52, fire: 84, cd: 420, weight: 12, dmgMult: 2.5, status: null, ohk: true, cellW: 1.25, cellH: 1.85 },
   },
   moonhowl: {
     A01: { id: 'A01', name: 'Cyclone Wind Chakrams', tier: 'LONG_LANE', attackClass: ATTACK_CLASSES.SPREAD_FAN, effectKind: 'moonhowl_chakram', spriteKey: 'A01_LUNAR_SCYTHE', rangePx: 560, halfW: 28, aoeR: 0, speed: 8.2, dur: 58, lock: 18, fire: 30, cd: 98, weight: 28, dmgMult: 1.0, status: null, ohk: false, tier2: { speedMult: 1.15 } },
@@ -469,11 +469,22 @@ export function getHdAsciiProjectileFrame(hdPack, bossId, attackId, spriteKey = 
   return null;
 }
 
-function buildHdResolvedResult(hdEntry, hdPack, pr) {
+function buildHdResolvedResult(hdEntry, hdPack, pr, spec = null) {
   const bKey = hdEntry.bossId || normalizeHdBossId(pr.bossId) || 'boss';
   const aKey = hdEntry.attackId || pr.attackId || 'A01';
-  const cellW = Number(hdEntry.cellW) || 1.55;
-  const cellH = Number(hdEntry.cellH) || 2.35;
+  const resolvedSpec = spec || getCanonicalBossAttackSpec(bKey, aKey);
+  let cellW = Number(hdEntry.cellW) || 1.55;
+  let cellH = Number(hdEntry.cellH) || 2.35;
+  if (Number(resolvedSpec?.cellW) > 0) cellW = Math.min(cellW, Number(resolvedSpec.cellW));
+  if (Number(resolvedSpec?.cellH) > 0) cellH = Math.min(cellH, Number(resolvedSpec.cellH));
+  if (bKey === 'isoka') {
+    // Keep Isoka's thrown & orbiting playing cards strictly hand-sized (~17.5x24.5px; 21x28px for A07 Red Ace OHK)
+    const isOhk = aKey === 'A07' || Boolean(pr?.isOhk);
+    const targetW = isOhk ? 21.0 : 17.5;
+    const targetH = isOhk ? 28.0 : 24.5;
+    cellW = Number(Math.min(cellW, targetW / Math.max(1, Number(hdEntry.c) || 28)).toFixed(3));
+    cellH = Number(Math.min(cellH, targetH / Math.max(1, Number(hdEntry.r) || 22)).toFixed(3));
+  }
   return {
     ok: true,
     mode: 'hd_ascii',
@@ -515,7 +526,7 @@ export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0, opts = {}) 
   if (opts?.hdAsciiPack && opts?.visualMode !== 'BEFORE' && !pr.isFragment) {
     const hdEntry = getHdAsciiProjectileFrame(opts.hdAsciiPack, pr.bossId, pr.attackId, spriteKey);
     if (hdEntry && isValidRleFrame(hdEntry)) {
-      return buildHdResolvedResult(hdEntry, opts.hdAsciiPack, pr);
+      return buildHdResolvedResult(hdEntry, opts.hdAsciiPack, pr, spec);
     }
   }
 

@@ -720,27 +720,29 @@ export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {})
     ctx.stroke();
   }
 
-  // 5. Live Sev / SevF 2.5D Vertical Hurtbox Cylinder + 85% Core + Sockets
+  // 5. Live Sev / SevF Ground-Projected 85% Hurtbox Ellipse + 4-Corner Floor Ticks + Sockets
   const hd = snapshot.hero.dimensionsPx;
   const hX = snapshot.hero.x;
   const hY = snapshot.hero.y;
-  const hTopY = hY - hd.hurtboxHeightPx * scale - snapshot.hero.baseZ * scale;
 
-  // Pure 85% bullet-hell inner hurtbox core (no graze outer ring)
+  // Ground-projected 85% bullet-hell inner hurtbox ellipse + 4-corner floor ticks strictly under Happi's feet (zero torso overlap)
+  const hRx = hd.hurtboxRadiusPx * scale;
+  const hRy = hRx * FLOOR_SQUASH;
+  const hArm = Math.max(4, 5.5 * scale);
   ctx.strokeStyle = snapshot.contact.hit ? '#ef4444' : '#34d399';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.arc(hX, hY, hd.hurtboxRadiusPx * scale, 0, Math.PI * 2);
+  ctx.ellipse(hX, hY, hRx, hRy, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  // 2.5D heightZ column
-  ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
-  ctx.strokeRect(
-    hX - hd.hurtboxRadiusPx * scale,
-    hTopY,
-    hd.hurtboxRadiusPx * 2 * scale,
-    hd.hurtboxHeightPx * scale
-  );
+  ctx.strokeStyle = snapshot.contact.hit ? 'rgba(239, 68, 68, 0.85)' : 'rgba(52, 211, 153, 0.78)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(hX - hRx, hY - hRy + hArm); ctx.lineTo(hX - hRx, hY - hRy); ctx.lineTo(hX - hRx + hArm, hY - hRy);
+  ctx.moveTo(hX + hRx - hArm, hY - hRy); ctx.lineTo(hX + hRx, hY - hRy); ctx.lineTo(hX + hRx, hY - hRy + hArm);
+  ctx.moveTo(hX - hRx, hY + hRy - hArm); ctx.lineTo(hX - hRx, hY + hRy); ctx.lineTo(hX - hRx + hArm, hY + hRy);
+  ctx.moveTo(hX + hRx - hArm, hY + hRy); ctx.lineTo(hX + hRx, hY + hRy); ctx.lineTo(hX + hRx, hY + hRy - hArm);
+  ctx.stroke();
 
   // Socket dots (GROUND_ANCHOR, NECK, LEFT_HAND, RIGHT_HAND)
   ctx.fillStyle = '#f5d073';

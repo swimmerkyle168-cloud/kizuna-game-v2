@@ -27,7 +27,12 @@ import {
   bakeLiveHeroAsciiSprite,
   bakeLiveHeroAsciiFaceInset,
 } from './live_hero_ascii_baker.mjs';
-import { FLOOR_SQUASH } from '../shared/projection_38deg.mjs';
+import {
+  FLOOR_SQUASH,
+  FROST_VISIBLE_BODY_BENCHMARK,
+  HERO_TARGET_FROST_RATIO,
+  HERO_WEREWOLF_FROST_RATIO,
+} from '../shared/projection_38deg.mjs';
 import { drawActorDarkRimContour, shadeMetalSpecularGlyph } from '../shared/ascii_material_shaders.mjs';
 
 const _heroMotionScratch = {
@@ -550,24 +555,33 @@ export function blitGroundAnchoredSprite(
   const rimA = transform?.rimAlpha !== undefined ? transform.rimAlpha : 0.90;
   const rimC = transform?.rimColor || '#03060a';
 
+  const dx = Math.round(rect.dx);
+  const dy = Math.round(rect.dy);
+  const dw = Math.max(1, Math.round(rect.dw));
+  const dh = Math.max(1, Math.round(rect.dh));
+  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
+
   if (!transform) {
-    if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, rect.dx, rect.dy, rect.dw, rect.dh, rimW, rimA, rimC);
-    ctx.drawImage(targetCanvas, rect.dx, rect.dy, rect.dw, rect.dh);
+    if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, dx, dy, dw, dh, rimW, rimA, rimC);
+    ctx.drawImage(targetCanvas, dx, dy, dw, dh);
     return true;
   }
 
   ctx.save();
   if (transform.alpha !== undefined) ctx.globalAlpha *= transform.alpha;
-  const pivotX = feetX + (transform.offsetX || 0);
-  const pivotY = feetY + (transform.offsetY || 0);
+  const pivotX = Math.round(feetX + (transform.offsetX || 0));
+  const pivotY = Math.round(feetY + (transform.offsetY || 0));
   ctx.translate(pivotX, pivotY);
   if (transform.rotation) ctx.rotate(transform.rotation);
   if (transform.scaleX !== undefined || transform.scaleY !== undefined) {
     ctx.scale(transform.scaleX ?? 1, transform.scaleY ?? 1);
   }
-  if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, rect.dx - feetX, rect.dy - feetY, rect.dw, rect.dh, rimW, rimA, rimC);
-  ctx.drawImage(targetCanvas, rect.dx - feetX, rect.dy - feetY, rect.dw, rect.dh);
+  const localDx = Math.round(rect.dx - feetX);
+  const localDy = Math.round(rect.dy - feetY);
+  if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, localDx, localDy, dw, dh, rimW, rimA, rimC);
+  ctx.drawImage(targetCanvas, localDx, localDy, dw, dh);
   ctx.restore();
+  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
   return true;
 }
 
@@ -1094,15 +1108,25 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
     : null;
   const activeBodyBmp = (heroBmp?.canvas && !wantLiveParametric) ? heroBmp : (liveHeroBmp || heroBmp);
   const usingLiveBaked = Boolean(activeBodyBmp && activeBodyBmp.isLiveBakedHero);
-  const cellScaleComp = (!usingLiveBaked && !helpers.scaleOverridePreCompensated && Number(activeBodyBmp?._cellW) > 2.8)
-    ? (2.6 / Number(activeBodyBmp._cellW))
-    : 1.0;
-  let activeBodyScale = usingLiveBaked
-    ? (98 / Math.max(1, activeBodyBmp.height)) * (heroScale / HERO_DEFAULT_SCALE)
-    : (heroScale * cellScaleComp);
+  const frostRatio = form === 'werewolf' ? HERO_WEREWOLF_FROST_RATIO : HERO_TARGET_FROST_RATIO;
+  const canonicalHeroTargetPx = Math.round(FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH * frostRatio);
   const targetH = Number(helpers.targetHeightPx);
+  let activeBodyScale;
   if (Number.isFinite(targetH) && targetH > 0 && activeBodyBmp && activeBodyBmp.height > 0) {
     activeBodyScale = targetH / activeBodyBmp.height;
+  } else if (helpers.scaleOverride) {
+    const cellScaleComp = (!usingLiveBaked && !helpers.scaleOverridePreCompensated && Number(activeBodyBmp?._cellW) > 2.8)
+      ? (2.6 / Number(activeBodyBmp._cellW))
+      : 1.0;
+    activeBodyScale = usingLiveBaked
+      ? (canonicalHeroTargetPx / Math.max(1, activeBodyBmp?.height || 1)) * (heroScale / HERO_DEFAULT_SCALE)
+      : (heroScale * cellScaleComp);
+  } else if (activeBodyBmp && activeBodyBmp.height > 0) {
+    // Normalize Happi directly against Frost visible-body benchmark (0.72x base ~100px, 0.80x werewolf ~111px)
+    // so Happi is ALWAYS strictly smaller than Frost (139px) across Arena, Boss Sandbox, and Forge.
+    activeBodyScale = canonicalHeroTargetPx / activeBodyBmp.height;
+  } else {
+    activeBodyScale = heroScale;
   }
   if (helpers.outMetrics && activeBodyBmp) {
     helpers.outMetrics.renderedHeightPx = Math.round((activeBodyBmp.height || 0) * activeBodyScale);

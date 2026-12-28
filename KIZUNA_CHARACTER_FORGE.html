@@ -56,13 +56,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 0 14px;
+      gap: 10px;
+      padding: 0 12px;
       background: var(--bg-chrome);
       border-bottom: 1px solid var(--border);
       user-select: none;
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: hidden;
     }
     .brand {
       display: flex;
@@ -91,7 +90,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
     }
     .nav-tab {
@@ -99,9 +98,9 @@
       border: 1px solid transparent;
       color: var(--text-muted);
       font-family: var(--font-ui);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
@@ -2130,7 +2129,7 @@
         appState.commandHistory.recordEditEvent({
           intentClass,
           action: actionLabel,
-          target: target || appState.selectedSlot || appState.recipe?.id || '',
+          target: target || appState.selectedForgeSlot || appState.recipe?.id || '',
           inputSource: 'human_ui'
         });
       }
@@ -3578,9 +3577,9 @@
         const heroEnt = heroPack?.entities?.hero_sev_base || null;
         const heroRle = heroEnt?.poses?.idle?.S || heroEnt?.dirs?.S || null;
         const heroBmp = (heroPack && heroRle)
-          ? charForgeHeroStreamer.getFrameBitmap?.('core_heroes', 'hero_sev_base:idle:S', heroRle, heroPack.palette, 3.9, 6.0, {
+          ? charForgeHeroStreamer.getFrameBitmap?.('core_heroes', 'hero_sev_base:idle:S', heroRle, heroPack.palette, 2.6, 4.05, {
               bodyOcclusion: 'silhouette_opaque',
-              foregroundMinLuma: 148,
+              foregroundMinLuma: 72,
               dpr: 2,
             })
           : null;
@@ -3644,12 +3643,12 @@
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(Math.max(12, px - 42), gy - renderedHappiPx);
-        ctx.lineTo(Math.min(W - 12, gx + bodyW * 0.52), gy - renderedHappiPx);
+        ctx.lineTo(Math.min(x + w - 12, gx + bodyW * 0.52), gy - renderedHappiPx);
         ctx.stroke();
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.50)';
         ctx.beginPath();
         ctx.moveTo(Math.max(12, px - 42), gy - frostRefH);
-        ctx.lineTo(Math.min(W - 12, gx + bodyW * 0.52), gy - frostRefH);
+        ctx.lineTo(Math.min(x + w - 12, gx + bodyW * 0.52), gy - frostRefH);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -3659,7 +3658,7 @@
         ctx.fillText(`0.72x HAPPI (${renderedHappiPx}px · 100px@1x)`, Math.max(14, px - 40), gy - renderedHappiPx - 6);
         ctx.fillStyle = '#fde047';
         ctx.textAlign = 'right';
-        ctx.fillText(`1.00x FROST (${Math.round(frostRefH)}px · 139px@1x)`, Math.min(W - 14, gx + bodyW * 0.52), gy - frostRefH - 6);
+        ctx.fillText(`1.00x FROST (${Math.round(frostRefH)}px · 139px@1x)`, Math.min(x + w - 14, gx + bodyW * 0.52), gy - frostRefH - 6);
 
         ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'center';
@@ -4729,6 +4728,7 @@
           };
           try {
             localStorage.setItem('kizuna_sandbox_equipped_item_v1', JSON.stringify(it));
+            forgeSyncBridge.publish('SANDBOX_EQUIP_ITEM', { item: it });
             charForgeSyncChannel?.postMessage({ type: 'SANDBOX_EQUIP_ITEM', item: it });
           } catch (_e) {}
           markDirty(true);
@@ -7219,7 +7219,7 @@
         if (cvsArtifact3d && it) {
           renderItemArtifact3D(cvsArtifact3d, {
             kind: it.type || it.slot || 'sword',
-            primaryHex: prof.primaryHex || '#cbd5e1',
+            primaryHex: it.customPrimaryHex || prof.primary || '#cbd5e1',
             accentHex: prof.rarityAccent || '#e2b857',
             glowHex: prof.titleHex || '#38bdf8',
           }, { tick: 42 });
@@ -7321,9 +7321,10 @@
             const match = MASTER_233_ITEMS_CATALOG.find((x) => x.id === cid);
             if (match) selectItemInItemForge(match, { switchToEdit: true, reroll: true });
             else {
-              const cDef = CALIBRATION_5_RECIPES[cid];
+              const cDef = CALIBRATION_8_RECIPES[cid] || CALIBRATION_5_RECIPES[cid];
+              if (!cDef) return;
               selectItemInItemForge({
-                id: cid, name: 'Initiate Citadel Blade', rarity: 'Magic', type: cDef.type, slot: 'hand',
+                id: cid, name: cDef.calibrationRole || 'Initiate Citadel Blade', rarity: 'Magic', type: cDef.type, slot: 'hand',
                 element: 'physical', set: null, traits: ['edmg', 'fleet'], specialSpell: null,
                 lore: 'Standard-issue blade issued at the Outer Courtyard gate.'
               }, { switchToEdit: true, reroll: true });

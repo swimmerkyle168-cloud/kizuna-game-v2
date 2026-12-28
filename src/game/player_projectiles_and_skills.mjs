@@ -12,7 +12,7 @@
  *  - LRU-cached offscreen ASCII stamps (zero per-frame hot-loop allocation)
  */
 
-import { drawHdAsciiProjectile } from './hd_ascii_vfx_engine.mjs';
+// Pure handcrafted directional ASCII projectile renderer (zero alphabet-soup bypass)
 
 // ---------------------------------------------------------------------------
 // 1. Canonical Dense-ASCII Weapon & Elemental Player Projectiles (6-Beat Law)
@@ -1513,6 +1513,23 @@ export function getDenseAsciiProjectileStamp(spec, frameIdx = 0) {
 
   ctx.save();
   ctx.scale(dpr, dpr);
+
+  // Pass 1: Tight, shape-matched opaque dark ink silhouette backing (#05080f, alpha 0.90)
+  // strictly behind occupied glyph cells so every blade/bolt/fusion reads cleanly over every biome
+  if (typeof ctx.fillRect === 'function') {
+    ctx.fillStyle = 'rgba(5, 8, 15, 0.90)';
+    for (let r = 0; r < rows.length; r++) {
+      const line = rows[r];
+      const y = pad + r * cellH;
+      for (let c = 0; c < line.length; c++) {
+        if (line[c] === ' ') continue;
+        const x = pad + c * cellW;
+        ctx.fillRect(x - 1.3, y - 0.9, cellW + 2.6, cellH + 1.8);
+      }
+    }
+  }
+
+  // Pass 2: Bright directional geometric glyphs with crisp dark ink edge lock
   ctx.font = '800 8.5px "JetBrains Mono", Consolas, monospace';
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
@@ -1527,9 +1544,12 @@ export function getDenseAsciiProjectileStamp(spec, frameIdx = 0) {
       const ch = line[c];
       if (ch === ' ') continue;
       const x = pad + c * cellW;
-      // Crisp 1px obsidian backing offset for instant readability on every biome floor
-      ctx.fillStyle = 'rgba(4, 6, 12, 0.92)';
-      ctx.fillText(ch, x + 0.8, y + 0.8);
+      if (typeof ctx.strokeText === 'function') {
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = '#05080f';
+        ctx.strokeText(ch, x, y);
+      }
       if (coreChars.has(ch)) ctx.fillStyle = spec.coreHex;
       else if (midChars.has(ch)) ctx.fillStyle = spec.midHex;
       else ctx.fillStyle = spec.edgeHex;
@@ -1547,7 +1567,86 @@ export function getDenseAsciiProjectileStamp(spec, frameIdx = 0) {
   return entry;
 }
 
+const _PLAYER_WAKE_GLYPHS = Object.freeze(['*', '+', '~', ':', '.']);
+
 export function drawDenseAsciiPlayerProjectile(ctx, pr, stateTick = 0) {
   if (!ctx || !pr) return false;
-  return drawHdAsciiProjectile(ctx, pr, stateTick);
+  const spec = resolvePlayerProjectileVisualSpec(pr);
+  if (!spec) return false;
+
+  const hasVel = Number.isFinite(pr.vx) && Number.isFinite(pr.vy) && (Math.abs(pr.vx) > 0.01 || Math.abs(pr.vy) > 0.01);
+  const angle = hasVel ? Math.atan2(pr.vy, pr.vx) : (Number.isFinite(pr.angle) ? pr.angle : 0);
+  const life = pr.lifeFrames || stateTick || 0;
+  const frameIdx = Math.floor(life / 5) % 2;
+
+  // Zero-GC pre-allocated 5-slot trail ring buffer for tight geometric slipstream wake
+  if (!pr._pTrailX) {
+    pr._pTrailX = new Float32Array(5);
+    pr._pTrailY = new Float32Array(5);
+    pr._pTrailLen = 0;
+    pr._pTrailHead = 0;
+    pr._pTrailLastTick = -1;
+  }
+  if (pr._pTrailLastTick !== stateTick) {
+    pr._pTrailLastTick = stateTick;
+    pr._pTrailHead = (pr._pTrailHead + 1) % 5;
+    pr._pTrailX[pr._pTrailHead] = pr.x;
+    pr._pTrailY[pr._pTrailHead] = pr.y;
+    if (pr._pTrailLen < 5) pr._pTrailLen++;
+  }
+
+  ctx.save();
+  if (pr._pTrailLen >= 2 && typeof ctx.fillText === 'function') {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 8px "JetBrains Mono", Consolas, monospace';
+    for (let s = 1; s < pr._pTrailLen; s++) {
+      const idx = (pr._pTrailHead - s + 5) % 5;
+      const tx = pr._pTrailX[idx];
+      const ty = pr._pTrailY[idx];
+      const frac = 1 - s / pr._pTrailLen;
+      ctx.globalAlpha = frac * 0.72;
+      ctx.fillStyle = s === 1 ? spec.midHex : spec.edgeHex;
+      ctx.fillText(_PLAYER_WAKE_GLYPHS[Math.min(_PLAYER_WAKE_GLYPHS.length - 1, s)], tx, ty);
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  const stamp = getDenseAsciiProjectileStamp(spec, frameIdx);
+  ctx.translate(pr.x, pr.y);
+  ctx.rotate(angle);
+  if (Math.cos(angle) < -0.15 && typeof ctx.scale === 'function') {
+    ctx.scale(1, -1);
+  }
+
+  if (stamp && stamp.canvas && typeof ctx.drawImage === 'function') {
+    const scale = Number(pr.renderScaleOverride) > 0 ? Number(pr.renderScaleOverride) : (spec.scale || 1.0);
+    const dw = Math.max(8, Math.round(stamp.width * scale));
+    const dh = Math.max(8, Math.round(stamp.height * scale));
+    const isDownscaling = (stamp.canvas.width > dw + 2) || (stamp.canvas.height > dh + 2);
+    const prevSmooth = ctx.imageSmoothingEnabled;
+    const prevQuality = ctx.imageSmoothingQuality;
+    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = isDownscaling;
+    if (isDownscaling && 'imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(stamp.canvas, Math.round(-dw * 0.5), Math.round(-dh * 0.5), dw, dh);
+    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = prevSmooth;
+    if ('imageSmoothingQuality' in ctx && prevQuality !== undefined) ctx.imageSmoothingQuality = prevQuality;
+    ctx.restore();
+    return true;
+  }
+
+  // Headless Node mock-canvas fallback: render handcrafted directional geometric rows
+  const rows = (frameIdx === 1 && spec.rowsB) ? spec.rowsB : spec.rowsA;
+  if (Array.isArray(rows) && rows.length > 0 && typeof ctx.fillText === 'function') {
+    ctx.font = '800 8px "JetBrains Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const mid = Math.floor(rows.length / 2);
+    ctx.fillStyle = '#05080f';
+    ctx.fillText(rows[mid].trim(), 1, 1);
+    ctx.fillStyle = spec.coreHex || '#fef08a';
+    ctx.fillText(rows[mid].trim(), 0, 0);
+  }
+  ctx.restore();
+  return true;
 }

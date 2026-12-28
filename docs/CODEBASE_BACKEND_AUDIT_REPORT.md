@@ -357,7 +357,7 @@ npm run test:all
 | **Precomputed LUTs over `Math.pow`** | 256-entry `Float32Array` `_SPEC_POW9_LUT`, `_EDGE_POW18_LUT`, `_EDGE_POW20_LUT`, `_CHIARO_POW108_LUT` | `src/game/live_hero_ascii_baker.mjs` | Extend LUT quantization to CPU fallback lighting in `ascii_light_solver.mjs` |
 | **Zero-Alloc SoA Pools & Ring Buffers** | Fixed SoA pools (`512` projectiles, `400` particles, `128` hitboxes, `64` float texts) + spatial integer hash `cellSize = 96` | `src/engine/lean_primitives.mjs`, `combat_engine.mjs` | Merge static arena cover geometry into `THREE.InstancedMesh` per biome |
 | **Dirty-Flag Uniform Cache** | `_uniformDirtyCache` guards uniform writes + renderer tone exposure per frame | `src/shared/webgl_ascii_shader.mjs` | Promote uniform block (`UBO` when WebGL2 UBO binding active) for multi-pass shaders |
-| **Progressive RLE1 + Budgeted LRU Decode** | `.kpack.json` + `.br`/`.gz` HTTP streaming, `48 MB` memory LRU, max `1.5 ms` sync / `<= 2 ms` idle raster flush | `src/game/kpack_streamer.mjs`, `server.js` | Move RLE1 decompression to Dedicated Worker `OffscreenCanvas` bitmap pipeline |
+| **Progressive RLE1 + Budgeted LRU Decode** | `.kpack.json` + `.br`/`.gz` HTTP streaming, **PSP 24 MB / 256-bitmap** memory LRU (`64 MB` total runtime contract), max `1.5 ms` sync / `<= 2 ms` idle raster flush | `src/game/kpack_streamer.mjs`, `server.js` | Move RLE1 decompression to Dedicated Worker `OffscreenCanvas` bitmap pipeline |
 | **No Expensive 2D State Stalls** | `0` runtime `ctx.filter`, `ctx.shadowBlur`, `backdrop-filter`, or live `ctx.getImageData()` | `src/game/ui_theme.css`, `arena_renderer.mjs`, `ascii_vfx_renderer.mjs` | Batch dynamic Canvas2D glyphs into single-atlas WebGL2 instanced quad pass (`gl.drawElementsInstanced`) |
 
 ---
@@ -438,7 +438,7 @@ Click **Enter Chamber →**, play for 30 seconds, then click **Copy Report** in 
   2. Dirty-gated `auxDirty` Pass 1A G-buffer caching when camera/biome/entities are unchanged.
   3. One-shot `renderer.compile(scene, camera)` per scene to eliminate the `524.9 ms` Pass 1B shader compile hitch.
   4. Capped HiDPI WebGL output at `MAX_HARDWARE_OUT_PIXELS = 1,360,000` (keeps `>= 1,152,000` micro-samples and exact `213×95` glyph grid, slashes WebGL→Canvas2D blit by ~38%).
-  5. Raised `KpackStreamer` `maxBitmaps` from `128 → 256` (`96 MB` byte cap unchanged) to stop `1.5×` DPR LRU thrashing.
+  5. Aligned `KpackStreamer` to **PSP-2000/3000 `256` bitmaps / `24 MB` LRU** (`64 MB` total game-managed cap, replacing legacy `128 / 48 MB` defaults and `KIZUNA.html`'s `96 MB` override) to eliminate `1.5×` DPR LRU thrashing while staying inside 64 MB.
   6. Added `frameActive` & `presentGap` metrics to `window.__KIZUNA_PERF_PROFILE__` so the next RTX 2070 SUPER run isolates JS/GPU work vs. compositor wait cleanly.
 
 ### G. Honest Verification Boundaries
@@ -527,5 +527,30 @@ Click **Enter Chamber →**, play for 30 seconds, then click **Copy Report** in 
     - `V4`: `archwayMeanLuma = 0.0590`, `archwayEdgeDensity = 1.64%`, `happiMeanLuma = 0.3762`, `contrastDelta = 0.3172`; `combat_vfx_burial` `frost = 3.63%`, `sev_happi = 0.93%`.
     - `V5`: `0` horizontal overflow, `0` clipped controls, clean Start Menu framing at `1440×900` and `1280×720`.
   - `npm run build:standalone` -> **`cleanRoomOk: true` (`exit 0`)**: `279` files (`757.71 MB`), `9/9` protected SHA-256 locks passing, `standaloneBoot.ok: true` (`/play` `200`, `/forge` `403`, `/sandbox` `403`, `/api/pack-manifest` `200`, empty `stderr`).
+
+### M. PSP-2000 / PSP-3000 64 MB Memory Budget Revision & 6-Scenario Live Profile
+- **Contract (`src/game/contracts.mjs :: PSP_MEMORY_BUDGET_BYTES`, exact `64 MiB` = `67,108,864` B):**
+  - `KPACK & Opaque Underlay LRU`: `24 MB` (`maxBitmaps = 256`, `maxBossPacks = 3` in-game / `2` constructor default)
+  - `3D Geometry, Rigs & Animation`: `12 MB` · `Audio & SFX`: `10 MB` · `Sim SoA & Combat State`: `6 MB` (`512` proj [256/256], `400` particles, `128` hitboxes, `64` float texts) · `UI, 233-Item Catalog & Registries`: `4 MB` · `Streaming Scratchpad`: `8 MB`
+- **Separated Diagnostic Categories (never added into 64 MB total):** JS Heap (`performance.memory`), Est. GPU VRAM (`getGpuMemoryEstimate()` = `renderer.info.memory` + tracked `width*height*bpp`), Forge Editor RAM, `public/assets/aistudio/` dev videos & `1,200 MB` workspace disk budget, and standalone package size (`scripts/check_lean_budgets.mjs`).
+- **Audited Limits Updated:**
+  - `scripts/check_lean_budgets.mjs:38` — `maxRuntimeCodeMB: 32.0` N64 cartridge comment → PSP-2000/3000 `64 MB` runtime / `24 MB` LRU contract gate added.
+  - `src/game/kpack_streamer.mjs:1256` — `128 bmp / 48 MB` → `256 bmp / 24 MB` (`maxBossPacks` default kept at `2`) + `getMemoryBreakdown()`.
+  - `KIZUNA.html:2118` — `256 bmp / 3 bp / 96 MB` → `PSP_MEMORY_BUDGET_BYTES` (`256 bmp / 3 bp / 24 MB`) + `window.__KIZUNA_MEMORY_PROFILE__`.
+  - `KIZUNA.html:6970-6975` — profiler fallbacks `128 / 48 MB` → `256 / 24 MB`.
+  - `src/game/hydrogen_contracts.mjs:65-67` — `128 / 48 MB` → `256 / 24 MB` + `MAX_GAME_MANAGED_BYTES: 64 MB`.
+  - `src/game/engine_profiler_insights.mjs:82-84` — `128 / 48 MB` → `256 / 24 MB`.
+- **6-Scenario Live Profile (`1440×900`, `SWIFTSHADER_DIAGNOSTIC_ONLY`, `0` console errors):**
+
+| Scenario | Game-Managed MB | KPACK LRU MB | JS Heap MB (diag) | Est. GPU MB | Draw Calls | P50 / P95 / P99 ms | Under 64 MB? |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 1. Title Screen (Citadel) | `9.22` | `4.99` (11 bmp, 1 bp) | `117.30` | `36.23` | `2,472` | `130.7 / 5502.7 / 5502.7` | YES |
+| 2. Normal Combat (Frost + Mobs + Happi) | `9.38` | `5.08` (12 bmp, 1 bp) | `77.63` | `16.87` | `305` | `27.8 / 63.8 / 63.8` (`active 18.3`) | YES |
+| 3. Dense Projectiles (NG+ OHK Frost) | `9.39` | `5.08` (12 bmp, 1 bp) | `77.63` | `16.87` | `154` | `935.1 / 1060.3 / 1060.3` (`active 12.2`) | YES |
+| 4. Heavy Boss (Wave 31 Twin Finale: Pip & Pop) | `11.70` | `5.89` (14 bmp, 2 bp) | `77.63` | `18.96` | `174` | `251.2 / 881.1 / 881.1` (`active 13.8`) | YES |
+| 5. Opening / Citadel Cinematic | `10.12` | `5.70` (12 bmp, 1 bp) | `110.63` | `16.87` | `0` (Canvas2D) | `18.6 / 2724.3 / 2724.3` | YES |
+| 6. Asset Streaming Transition (`ronin→conductor→sugarplum→frost`) | `12.43` (pk `13.40`) | `5.36` (pk `6.22`, **3 bp cap**) | `77.63` | `19.21` | `305` | `939.3 / 1097.0 / 1097.0` (`active 12.3`) | YES |
+
+- **Fidelity Confirmed:** `1,153,404` combat / `1,296,000` title micro-samples (`>= 1,152,000`), `128/128` authorized glyphs, `512` partitioned SoA projectile pool, `0` unbounded growth across 4 boss swaps.
 
 *Keep this report synced whenever an API route, combat formula, shader constant, or pool cap changes.*

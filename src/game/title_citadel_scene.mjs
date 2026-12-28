@@ -34,7 +34,8 @@ import {
 } from './lighting_shadow_engine.mjs';
 import { bakeLiveHeroAsciiSprite } from './live_hero_ascii_baker.mjs';
 import { renderHeroAvatarRig, drawActorRimAndFillLight, HERO_DEFAULT_SCALE } from './hero_avatar_rig.mjs';
-import { FLOOR_SQUASH, WORLD_3D_SCALE_CONTRACT } from '../shared/projection_38deg.mjs';
+import { ENGINE_CONSTANTS } from './contracts.mjs';
+import { FLOOR_SQUASH, WORLD_3D_SCALE_CONTRACT, FROST_VISIBLE_BODY_BENCHMARK } from '../shared/projection_38deg.mjs';
 import {
   hashCell01,
   shadeAnsenjeoFireCell,
@@ -1457,9 +1458,9 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
       const safeDir = (ent.poses?.idle?.[dir] || ent.dirs?.[dir]) ? dir : 'N';
       const rle = ent.poses?.idle?.[safeDir] || ent.dirs?.[safeDir] || ent.dirs?.S;
       if (rle && typeof heroState.streamer.getFrameBitmap === 'function') {
-        kpackHeroBmp = heroState.streamer.getFrameBitmap('core_heroes', `${ent.id}:idle:${safeDir}:title`, rle, cPack.palette, 4.2, 6.4, {
+        kpackHeroBmp = heroState.streamer.getFrameBitmap('core_heroes', `${ent.id}:idle:${safeDir}:title`, rle, cPack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, {
           bodyOcclusion: 'silhouette_opaque',
-          foregroundMinLuma: 218,
+          foregroundMinLuma: 72,
           dpr: 2,
         });
       }
@@ -1491,6 +1492,18 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
     _titleStateProxy.tick = tick * animScale;
 
     const isKpack = Boolean(kpackHeroBmp && liveSprite === kpackHeroBmp && !liveSprite.isLiveBakedHero);
+    globalThis.__KIZUNA_HERO_DEBUG__ = {
+      source: isKpack ? 'kpack' : 'live_baked_ellipsoid',
+      surface: 'title',
+      packKey: 'core_heroes',
+      pose: 'idle',
+      dir,
+      cellW: ENGINE_CONSTANTS.CELL_W,
+      cellH: ENGINE_CONSTANTS.CELL_H,
+      foregroundMinLuma: 72,
+      visibleBodyPx: Math.round(heightPx),
+      frostBenchmarkPx: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
+    };
     const refH = isKpack
       ? Math.max(96, Number(liveSprite.height) * 1.02 || 256)
       : (liveSprite.isLiveBakedHero ? 98 : Math.max(48, Number(liveSprite.height) || 98));
@@ -1511,15 +1524,16 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
     ctx.fill();
     renderHeroAvatarRig(ctx, _titleStateProxy, _titleHeroProxy, heroState?.streamer || null, liveSprite, _titleRigHelpers);
 
-    // Subtle cool moonlit + warm brazier ground bounce right at Happi's boots (keeps her chest/cloak ASCII crisp!)
-    const veilGrad = ctx.createRadialGradient(x, y + 2 * layout.s + breatheY, 4 * layout.s, x, y + 2 * layout.s + breatheY, 36 * layout.s);
-    veilGrad.addColorStop(0, 'rgba(147, 197, 253, 0.20)');
-    veilGrad.addColorStop(0.55, 'rgba(255, 180, 96, 0.08)');
-    veilGrad.addColorStop(1, 'rgba(147, 197, 253, 0)');
-    ctx.fillStyle = veilGrad;
-    ctx.beginPath();
-    ctx.ellipse(x, y + 2 * layout.s + breatheY, 36 * layout.s, 13 * layout.s, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Crisp ASCII ground bounce marks flanking Happi's grounded shadow (zero smooth radial gradients!)
+    ctx.font = `700 ${Math.max(8, Math.round(9 * layout.s))}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = '#93c5fd';
+    ctx.fillText('· : ·', x - 14 * layout.s, y + 4 * layout.s + breatheY);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText('· : ·', x + 14 * layout.s, y + 4 * layout.s + breatheY);
+    ctx.globalAlpha = 1;
 
     const [gr, gg, gb] = resolveHeroLanternRgb(heroState);
     const bfProf = BLADE_FINISH_PROFILES[bladeFinish] || BLADE_FINISH_PROFILES.citadel_steel;
@@ -1660,10 +1674,10 @@ export function renderCitadelSceneCanvas(ctx, width, height, opts = {}) {
   }
 
   // Real live-baked player hero sprite facing the portal with rim contour + 38° shadow
-  const heroShadow = drawCanonicalHappiOnStage(ctx, layout, opts.heroState, tick, animScale);
+  const heroShadow = opts.hideHero ? null : drawCanonicalHappiOnStage(ctx, layout, opts.heroState, tick, animScale);
 
   if (opts.showLightDiagnostics) {
-    drawLightDiagnosticsOverlay(ctx, layout.lights, layout.occluders, layout.probeGrid, [heroShadow]);
+    drawLightDiagnosticsOverlay(ctx, layout.lights, layout.occluders, layout.probeGrid, heroShadow ? [heroShadow] : []);
   }
   return true;
 }

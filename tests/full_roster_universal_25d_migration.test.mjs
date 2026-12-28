@@ -363,7 +363,7 @@ test('9. 60 Hz Performance Benchmark & Memory Budget Contract (Heavy Multi-Boss 
   const avgMs = elapsedMs / frames;
   assert.ok(avgMs < 4.0, `Expected <4.0ms/frame headless sim budget (60 Hz target 16.67ms), got ${avgMs.toFixed(3)}ms/frame`);
 
-  // Verify 48MB / 128 bitmap cache caps remain intact in kpack_streamer.mjs
+  // Verify PSP-2000/3000 24 MiB / 256 bitmap cache contract remains wired in kpack_streamer.mjs
   const streamerSrc = fs.readFileSync(path.join(ROOT, 'src/game/kpack_streamer.mjs'), 'utf8');
-  assert.ok(streamerSrc.includes('48 * 1024 * 1024') || streamerSrc.includes('48') && streamerSrc.includes('128'), 'kpack_streamer.mjs must preserve 48MB / 128 bitmap cache budget');
+  assert.ok(streamerSrc.includes('PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES') && streamerSrc.includes('PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BITMAPS'), 'kpack_streamer.mjs must enforce PSP_MEMORY_BUDGET_BYTES 24 MiB / 256 bitmap cache budget');
 });

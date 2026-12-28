@@ -23,19 +23,20 @@ export const VFX_CLAMPS = Object.freeze({
 
 const MONO_FONT_FAMILY = '"JetBrains Mono", Consolas, monospace';
 
-const FIRE_CORE_GLYPHS = ['@', '#', '%', '&', '✦', 'W', 'M', 'Q', '0', '$', '8', 'B'];
-const FIRE_MID_GLYPHS = ['#', '%', '&', 'W', '^', '*', 'X', 'Y', 'S', 'Z', '}', '{', '(', ')'];
-const FIRE_OUTER_GLYPHS = ['^', '~', '*', '+', '/', '\\', '╱', '╲', '>', '<', 'v', 'r', 'c', ';'];
+// Pure directional & geometric ASCII VFX glyph banks (ZERO alphanumeric letter clouds [A-Za-z0-9])
+const FIRE_CORE_GLYPHS = ['@', '#', '%', '&', '✦', '*', '▓', '▒', '◈', '❖', '◆', '▲'];
+const FIRE_MID_GLYPHS = ['#', '%', '&', '^', '*', '~', '}', '{', '(', ')', '╱', '╲', '>', '<'];
+const FIRE_OUTER_GLYPHS = ['^', '~', '*', '+', '/', '\\', '╱', '╲', '>', '<', ';', ':'];
 const EMBER_GLYPHS = ['·', '.', '+', '*', '\'', ':', '`', ',', '^', '~'];
 
-const ICE_CORE_GLYPHS = ['◆', '✦', '@', '#', '*', '✧', '◈', '❖', '❄', 'X', 'H'];
+const ICE_CORE_GLYPHS = ['◆', '✦', '@', '#', '*', '✧', '◈', '❖', '❄', '◇', '▲'];
 const ICE_BODY_GLYPHS = ['◇', '╱', '╲', '┃', '▲', '+', '*', '│', '║', '├', '┤', '┌', '┐'];
 const ICE_MIST_GLYPHS = ['*', '+', ':', '·', '.', '`', '\'', ',', '~', ';'];
 
 const LIGHTNING_GLYPHS = ['⚡', '/', '\\', '>', '<', '*', '+', '~', '╱', '╲', '║', '!', '|'];
 const VOID_GLYPHS = ['@', '%', '#', '~', '*', '+', ':', '·', '◈', '░', '▒', '≈', '&'];
 const HOLY_GLYPHS = ['✦', '✧', '+', '*', '@', '#', ':', '·', '◈', '☀', '※', '¤'];
-const POISON_GLYPHS = ['@', '&', '%', '~', 'o', '*', ':', '·', '§', '∞', '≈', 's', 'c'];
+const POISON_GLYPHS = ['@', '&', '%', '~', '*', ':', '·', '§', '∞', '≈', '◈', '+'];
 const STEEL_GLYPHS = ['/', '\\', '=', '-', '>', '<', '*', '+', '·', '╱', '╲', '─', '│', '║'];
 
 const PALETTES = Object.freeze({
@@ -181,6 +182,13 @@ export function drawAsciiVolumetricFireball(ctx, x, y, angle = 0, radius = 16, t
         color = pal[5];
         glyph = EMBER_GLYPHS[hashIdx % EMBER_GLYPHS.length];
         alpha = 0.44;
+      }
+
+      // Tight shape-matched opaque dark ink silhouette backing (#05080f, alpha 0.88) behind core/mid flame cells
+      if (heat > 0.34 && typeof ctx.fillRect === 'function') {
+        ctx.globalAlpha = 0.88;
+        ctx.fillStyle = '#05080f';
+        ctx.fillRect(wx - step * 0.56, wy - step * 0.56, step * 1.12, step * 1.12);
       }
 
       ctx.globalAlpha = alpha;
@@ -618,7 +626,7 @@ export function drawAsciiElementalProjectile(ctx, x, y, angle = 0, radius = 14, 
 
 const _BUNGEE_GLYPHS = ['~', '=', '≈', '∼', ':', '✦'];
 const _RONIN_BLADE_GLYPHS = ['━', '═', '╱', '╲', '✦', '·'];
-const _CHAIN_LINK_GLYPHS = ['[=]', 'o', '═', '⟋', '─'];
+const _CHAIN_LINK_GLYPHS = ['[=]', '◈', '═', '⟋', '─'];
 const _LIGHTNING_GLYPHS = ['/', '\\', '✦', '*', '⚡', ':'];
 
 /**

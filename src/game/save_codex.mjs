@@ -824,7 +824,7 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
   base.stats = sanitizeStats(raw.stats);
   base.secrets = sanitizeSecrets(raw.secrets);
   base.cinematicsSeen = Array.isArray(raw.cinematicsSeen)
-    ? Array.from(new Set(raw.cinematicsSeen.filter((x) => typeof x === 'string' && x.trim().length > 0).map((x) => x.trim().slice(0, 64)))).slice(0, 64)
+    ? Array.from(new Set(raw.cinematicsSeen.filter((x) => typeof x === 'string' && x.trim().length > 0).map((x) => x.trim().slice(0, 64)))).slice(0, 128)
     : [];
 
   base.discoveryVersion = DISCOVERY_VERSION;
@@ -2044,3 +2044,54 @@ export function pollGamepadInput(prevButtons = {}) {
     nextButtons,
   };
 }
+
+/**
+ * Records a completed or skipped Tier 1 / Tier 2 cinematicId in saveData.cinematicsSeen
+ * (and activeRun.seenTriggers when a run is active) so story cutscenes fire once per
+ * campaign progression and never re-trigger on reload.
+ */
+export function recordCinematicSeen(saveData, cinematicId) {
+  if (!saveData || typeof saveData !== 'object') return false;
+  const cleanId = typeof cinematicId === 'string' ? cinematicId.trim().slice(0, 64) : '';
+  if (!cleanId) return false;
+  if (!Array.isArray(saveData.cinematicsSeen)) saveData.cinematicsSeen = [];
+  let added = false;
+  if (!saveData.cinematicsSeen.includes(cleanId)) {
+    saveData.cinematicsSeen.push(cleanId);
+    if (saveData.cinematicsSeen.length > 128) {
+      saveData.cinematicsSeen = saveData.cinematicsSeen.slice(-128);
+    }
+    added = true;
+  }
+  if (saveData.activeRun && typeof saveData.activeRun === 'object') {
+    if (!Array.isArray(saveData.activeRun.seenTriggers)) saveData.activeRun.seenTriggers = [];
+    if (!saveData.activeRun.seenTriggers.includes(cleanId)) {
+      saveData.activeRun.seenTriggers.push(cleanId);
+      if (saveData.activeRun.seenTriggers.length > 128) {
+        saveData.activeRun.seenTriggers = saveData.activeRun.seenTriggers.slice(-128);
+      }
+    }
+  }
+  return added;
+}
+
+export function hasCinematicBeenSeen(saveData, cinematicId) {
+  if (!saveData || typeof saveData !== 'object' || !cinematicId) return false;
+  const cleanId = String(cinematicId).trim();
+  if (!cleanId) return false;
+  if (Array.isArray(saveData.cinematicsSeen) && saveData.cinematicsSeen.includes(cleanId)) {
+    return true;
+  }
+  if (Array.isArray(saveData.activeRun?.seenTriggers) && saveData.activeRun.seenTriggers.includes(cleanId)) {
+    return true;
+  }
+  return false;
+}
+
+export function getSeenCinematicIds(saveData) {
+  if (!saveData || typeof saveData !== 'object') return [];
+  const a = Array.isArray(saveData.cinematicsSeen) ? saveData.cinematicsSeen : [];
+  const b = Array.isArray(saveData.activeRun?.seenTriggers) ? saveData.activeRun.seenTriggers : [];
+  return Array.from(new Set([...a, ...b]));
+}
+

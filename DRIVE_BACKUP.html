@@ -647,6 +647,16 @@
         <input id="inputFolderName" type="text" class="text-input mono" autocomplete="off" />
       </div>
 
+      <!-- Incremental Delta Sync Toggle -->
+      <label class="toggle-row" for="chkChangedOnly" style="border-color: var(--gold-border);">
+        <input id="chkChangedOnly" type="checkbox" checked />
+        <span style="flex:1;">
+          <span class="toggle-title">Only upload newest changes since last GitHub sync</span>
+          <span id="baselineDesc" class="toggle-desc">Checking saved baseline snapshot...</span>
+        </span>
+        <button id="btnSaveBaseline" type="button" class="btn-ghost" style="flex-shrink:0;align-self:center;">Save Baseline</button>
+      </label>
+
       <!-- Reference Media Toggle -->
       <label class="toggle-row" for="chkIncludeVideos">
         <input id="chkIncludeVideos" type="checkbox" />
@@ -661,7 +671,7 @@
         <button id="btnStartBackup" type="button" class="btn-primary">
           <span id="btnStartBackupLabel">Sign in with Google &amp; Upload to Drive</span>
         </button>
-        <a id="btnLocalDownload" href="/api/download-backup-zip?includeVideos=0" class="btn-secondary">
+        <a id="btnLocalDownload" href="/api/download-backup-zip?includeVideos=0&changedOnly=1" class="btn-secondary">
           <span>Download .zip to Computer</span>
         </a>
       </div>
@@ -727,9 +737,10 @@
       <!-- Live Folder Breakdown -->
       <details class="inventory">
         <summary>
-          <span>Inspect exact folders included in this GitHub update package</span>
+          <span>Inspect exact folders &amp; changed files in this package</span>
           <span class="mono" style="font-size:11px;color:#94a3b8;">Expand ▾</span>
         </summary>
+        <div id="changedFilesBox" class="mono" style="margin-top:10px;font-size:11px;color:#cbd5e1;"></div>
         <table class="folder-table mono">
           <thead>
             <tr>
@@ -825,19 +836,31 @@
 
     async function loadPreview() {
       const includeVideos = el('chkIncludeVideos').checked;
-      el('btnLocalDownload').href = `/api/download-backup-zip?includeVideos=${includeVideos ? '1' : '0'}`;
+      const changedOnly = el('chkChangedOnly').checked;
+      el('btnLocalDownload').href = `/api/download-backup-zip?includeVideos=${includeVideos ? '1' : '0'}&changedOnly=${changedOnly ? '1' : '0'}`;
       el('statFileCount').textContent = 'Scanning...';
       el('statTotalSize').textContent = 'Scanning...';
 
       try {
-        const res = await fetch(`/api/drive/backup-preview?includeVideos=${includeVideos ? '1' : '0'}`, {
+        const res = await fetch(`/api/drive/backup-preview?includeVideos=${includeVideos ? '1' : '0'}&changedOnly=${changedOnly ? '1' : '0'}`, {
           cache: 'no-store',
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        el('statFileCount').textContent = `${Number(data.totalFiles || 0).toLocaleString()} files`;
+        const isDelta = data.mode === 'changed_only';
+        el('statFileCount').textContent = `${Number(data.totalFiles || 0).toLocaleString()} ${isDelta ? 'changed' : 'files'}`;
         el('statTotalSize').textContent = formatBytes(data.totalUncompressedBytes || 0);
+
+        const baseDate = data.baselineSavedAt ? new Date(data.baselineSavedAt).toLocaleString() : 'none';
+        const diffSummary = `${Number(data.newFilesCount || 0).toLocaleString()} new · ${Number(data.modifiedFilesCount || 0).toLocaleString()} modified · ${Number(data.unchangedFilesCount || 0).toLocaleString()} unchanged · ${Number(data.deletedFilesCount || 0).toLocaleString()} deleted`;
+        if (!data.baselineExists) {
+          el('baselineDesc').textContent = 'No baseline saved yet — click Save Baseline after your first GitHub push to track exact SHA-256 changes.';
+        } else if (data.baselineSource === 'manifest_paths_only') {
+          el('baselineDesc').textContent = `Path-only baseline (${baseDate}): ${diffSummary}. Click Save Baseline once pushed to GitHub so edited files are detected by SHA-256.`;
+        } else {
+          el('baselineDesc').textContent = `SHA-256 baseline (${baseDate}): ${diffSummary}. (No live .git/ connection in this workspace.)`;
+        }
 
         const mediaFiles = Number(data.excludedMediaFiles || 0);
         const mediaBytes = Number(data.excludedMediaBytes || 0);
@@ -849,6 +872,20 @@
           el('mediaToggleDesc').textContent = 'No extra reference media excluded.';
         }
 
+        const changedBox = el('changedFilesBox');
+        const changedPreview = Array.isArray(data.changedFilesPreview) ? data.changedFilesPreview : [];
+        if (isDelta && changedPreview.length > 0) {
+          changedBox.innerHTML = `<div style="margin-bottom:6px;color:#fbbf24;">Detected changes (${diffSummary}):</div>` +
+            changedPreview.slice(0, 40).map((item) => {
+              const color = item.status === 'new' ? '#34d399' : (item.status === 'deleted' ? '#f87171' : '#fbbf24');
+              return `<div style="padding:2px 0;color:${color};">[${escapeHtml(item.status.toUpperCase())}] ${escapeHtml(item.path)}</div>`;
+            }).join('');
+        } else if (isDelta) {
+          changedBox.innerHTML = '<div style="color:#6ee7b7;margin-bottom:6px;">No new, modified, or deleted files compared to the current baseline.</div>';
+        } else {
+          changedBox.innerHTML = '';
+        }
+
         const tbody = el('folderTableBody');
         const folders = Array.isArray(data.folders) ? data.folders : [];
         tbody.innerHTML = folders.length
@@ -858,11 +895,36 @@
                   `<tr><td>${escapeHtml(f.name)}</td><td class="num">${Number(f.files || 0).toLocaleString()}</td><td class="num">${formatBytes(f.bytes || 0)}</td></tr>`,
               )
               .join('')
-          : '<tr><td colspan="3">No files matched.</td></tr>';
+          : '<tr><td colspan="3">No files matched for this mode.</td></tr>';
       } catch (err) {
         el('statFileCount').textContent = 'Unavailable';
         el('statTotalSize').textContent = '—';
         el('folderTableBody').innerHTML = `<tr><td colspan="3" style="color:#fca5a5;">Scan error: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function handleSaveBaseline(ev) {
+      ev?.preventDefault?.();
+      ev?.stopPropagation?.();
+      const btn = el('btnSaveBaseline');
+      btn.disabled = true;
+      btn.textContent = 'Hashing...';
+      try {
+        const includeVideos = el('chkIncludeVideos').checked;
+        const res = await fetch('/api/drive/backup-save-baseline', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ includeVideos, note: 'Marked synced from /drive-backup' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+        setBanner(`Saved SHA-256 baseline (<code class="mono">${Number(data.fileCount || 0).toLocaleString()}</code> files). Future backups will include only new or modified files.`, 'info');
+        await loadPreview();
+      } catch (err) {
+        setBanner(`<strong>Baseline Error:</strong> ${escapeHtml(err.message)}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Baseline';
       }
     }
 
@@ -913,9 +975,9 @@
       } catch (err) {
         const msg =
           err?.code === 'auth/popup-blocked'
-            ? 'Your browser blocked the Google Sign-In popup inside the preview frame. Allow popups (or open the preview in a new tab), OR click <strong>Download .zip to Computer</strong> to download everything right now.'
+            ? 'Your browser blocked the Google Sign-In popup inside the preview frame. Open this page in a new browser tab to sign in, OR click <strong>Download .zip to Computer</strong> right now.'
             : err?.code === 'auth/popup-closed-by-user'
-              ? 'Google Sign-In popup was closed before completing. Click the orange button again whenever you are ready.'
+              ? 'Google Sign-In popup closed before finishing (common inside the embedded preview frame). Open <code class="mono">/drive-backup</code> in a full browser tab and click the orange button, or use <strong>Download .zip to Computer</strong>.'
               : escapeHtml(err?.message || 'Sign-in failed.');
         setBanner(`<strong>Sign-In Issue:</strong> ${msg}`, 'error');
         return false;
@@ -955,6 +1017,7 @@
     async function triggerBackup() {
       const folderName = el('inputFolderName').value.trim() || generateDefaultFolderName();
       const includeVideos = el('chkIncludeVideos').checked;
+      const changedOnly = el('chkChangedOnly').checked;
 
       isUploading = true;
       el('btnStartBackup').disabled = true;
@@ -963,7 +1026,7 @@
       el('progressPercent').textContent = '4%';
       el('progressBar').style.width = '4%';
       el('progressDetail').textContent = `Creating "${folderName}" in your Google Drive...`;
-      setBanner(`Streaming your GitHub update package directly into Google Drive folder <code class="mono">${escapeHtml(folderName)}</code>...`, 'info');
+      setBanner(`Streaming ${changedOnly ? 'only your newest changed files' : 'your full workspace'} directly into Google Drive folder <code class="mono">${escapeHtml(folderName)}</code>...`, 'info');
       el('progressSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       backupStartTime = Date.now();
@@ -980,7 +1043,7 @@
             'Content-Type': 'application/json',
             Authorization: `Bearer ${cachedAccessToken}`,
           },
-          body: JSON.stringify({ folderName, includeVideos }),
+          body: JSON.stringify({ folderName, includeVideos, changedOnly }),
         });
 
         const body = await response.json().catch(() => ({}));
@@ -1064,13 +1127,17 @@
     el('btnGoogleSignIn').addEventListener('click', signInWithGoogle);
     el('btnGoogleSignOut').addEventListener('click', handleSignOut);
     el('btnStartBackup').addEventListener('click', handlePrimaryDriveAction);
+    el('btnSaveBaseline').addEventListener('click', handleSaveBaseline);
+    el('chkChangedOnly').addEventListener('change', loadPreview);
     el('chkIncludeVideos').addEventListener('change', loadPreview);
     el('btnLocalDownload').addEventListener('click', () => {
-      setBanner('Streaming ZIP download started immediately — check your browser Downloads bar! (Runs with zero server RAM spikes even with videos included.)', 'info');
+      const changedOnly = el('chkChangedOnly').checked;
+      setBanner(`Streaming ${changedOnly ? 'delta changes' : 'full workspace'} ZIP download started — check your Downloads bar. Click <strong>Save Baseline</strong> after pushing to GitHub!`, 'info');
     });
     el('btnBackupAgain').addEventListener('click', () => {
       el('successCard').classList.add('hidden');
       el('inputFolderName').value = generateDefaultFolderName();
+      loadPreview();
     });
 
     initAuth().catch((err) => setBanner(`<strong>Init Error:</strong> ${escapeHtml(err.message)}`, 'error'));

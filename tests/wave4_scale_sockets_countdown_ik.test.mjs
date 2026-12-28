@@ -36,7 +36,7 @@ import {
 } from '../src/game/player_projectiles_and_skills.mjs';
 
 test('Wave 4.1: Frost visible-body scale benchmark & all 30 normalized boss metrics', () => {
-  assert.equal(BASE_BOSS_SCALE, 0.6812);
+  assert.equal(BASE_BOSS_SCALE, 1.0094);
   assert.equal(FROST_VISIBLE_BODY_BENCHMARK.bossId, 'frost');
   assert.equal(FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH, 139);
   const ids = Object.keys(BOSS_VISIBLE_BODY_METRICS);

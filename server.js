@@ -43,6 +43,7 @@ import {
 import {
   getBackupJobStatus,
   getBackupPreview,
+  saveSyncBaseline,
   startBackupJob,
 } from './src/server/drive_backup_service.mjs';
 let _glbAssetStorePromise = null;
@@ -135,6 +136,7 @@ app.use((_req, res, next) => {
     "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "img-src 'self' data: blob: https:; " +
+    "media-src 'self' data: blob:; " +
     "connect-src 'self' blob: data: ws: wss: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com; " +
     "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; " +
     "worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
@@ -529,7 +531,6 @@ const STUDIO_REVIEW_NOTES_JSON_PATH = path.resolve(PIPELINE_DIR, 'CREATOR_COLD_T
 const STUDIO_REVIEW_NOTES_MD_PATH = path.resolve(PIPELINE_DIR, 'CREATOR_COLD_TEST_NOTES.md');
 const STUDIO_REVIEW_QUEUE_MD_PATH = path.resolve(PIPELINE_DIR, 'CREATOR_ART_REVIEW_QUEUE.md');
 const studioReviewNotesJsonParser = express.json({ limit: '512kb' });
-const _atomicWriteQueues = new Map();
 
 function assertPipelineFilePath(filePath) {
   const resolved = path.resolve(filePath);
@@ -1806,13 +1807,30 @@ app.post(
 app.get('/api/drive/backup-preview', requireDevToolsAccess, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const includeVideos = String(req.query?.includeVideos || '') === '1' || String(req.query?.includeVideos || '').toLowerCase() === 'true';
+  const changedOnly = String(req.query?.changedOnly || '') === '1' || String(req.query?.changedOnly || '').toLowerCase() === 'true';
   try {
-    const preview = await getBackupPreview(includeVideos);
+    const preview = await getBackupPreview(includeVideos, { changedOnly });
     res.json(preview);
   } catch (err) {
     res.status(500).json({ error: err?.message || 'Failed to scan workspace files.' });
   }
 });
+
+app.post(
+  '/api/drive/backup-save-baseline',
+  requireDevToolsAccess,
+  express.json({ limit: '64kb' }),
+  async (req, res) => {
+    const includeVideos = Boolean(req.body?.includeVideos);
+    const note = typeof req.body?.note === 'string' ? req.body.note.slice(0, 140) : 'Saved from /drive-backup';
+    try {
+      const result = await saveSyncBaseline({ includeVideos, note });
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({ error: err?.message || 'Failed to save sync baseline.' });
+    }
+  },
+);
 
 app.get('/api/drive/backup-status', requireDevToolsAccess, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -1830,9 +1848,10 @@ app.post(
     }
     const folderName = req.body?.folderName;
     const includeVideos = Boolean(req.body?.includeVideos);
+    const changedOnly = Boolean(req.body?.changedOnly);
 
     try {
-      const result = await startBackupJob({ authHeader, folderName, includeVideos });
+      const result = await startBackupJob({ authHeader, folderName, includeVideos, changedOnly });
       res.status(202).json(result);
     } catch (err) {
       res.status(500).json({ error: err?.message || 'Failed to start backup job.' });
@@ -1842,11 +1861,13 @@ app.post(
 
 app.get('/api/download-backup-zip', requireDevToolsAccess, (req, res) => {
   const includeVideos = String(req.query?.includeVideos || '') === '1' || String(req.query?.includeVideos || '').toLowerCase() === 'true';
+  const changedOnly = String(req.query?.changedOnly || '') === '1' || String(req.query?.changedOnly || '').toLowerCase() === 'true';
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
-  const fileName = `KIZUNA_GITHUB_UPDATE_${timestamp}.zip`;
+  const fileName = `${changedOnly ? 'KIZUNA_GITHUB_CHANGES' : 'KIZUNA_GITHUB_UPDATE'}_${timestamp}.zip`;
   const scriptPath = path.resolve(ROOT_DIR, 'scripts', 'tools', 'create_backup_zip.py');
   const args = [scriptPath, '--root', ROOT_DIR, '--stream'];
   if (includeVideos) args.push('--include-videos');
+  if (changedOnly) args.push('--changed-only');
 
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/zip');

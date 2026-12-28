@@ -17,6 +17,7 @@ import {
   getBiomeForWave,
   getSemanticPalette,
   resolveBossPackFacingDir,
+  resolveBossAttackFrameAndMirror,
 } from './contracts.mjs';
 import {
   paintStaticTerrainFloor,
@@ -30,7 +31,9 @@ import {
   FLOOR_SQUASH,
   HEIGHT_SCALE,
   projectTelegraphTransform,
+  resolveCanonicalBossScale,
   resolveCanonicalEntityScale,
+  FROST_VISIBLE_BODY_BENCHMARK,
 } from '../shared/projection_38deg.mjs';
 import {
   shadeAnsenjeoFireCell,
@@ -755,8 +758,11 @@ function drawSandboxAttackZones(ctx, state, streamer) {
       if (rle) {
         const bmp = fetchFrameNonBlocking(streamer, z.packKey, `zone:${z.spriteKey}`, rle, bPack.palette, 0.9, 1.35);
         if (bmp && bmp.canvas) {
-          ctx.drawImage(bmp.canvas, z.x - bmp.width * 0.5, zy - bmp.height * 0.5, bmp.width, bmp.height);
-          ctx.drawImage(bmp.canvas, z.x2 - bmp.width * 0.5, zy2 - bmp.height * 0.5, bmp.width, bmp.height);
+          const cardFit = Math.min(1, 24 / Math.max(1, bmp.height));
+          const dw = bmp.width * cardFit;
+          const dh = bmp.height * cardFit;
+          ctx.drawImage(bmp.canvas, z.x - dw * 0.5, zy - dh * 0.5, dw, dh);
+          ctx.drawImage(bmp.canvas, z.x2 - dw * 0.5, zy2 - dh * 0.5, dw, dh);
         }
       }
       ctx.restore();
@@ -815,7 +821,11 @@ function drawSandboxAttackZones(ctx, state, streamer) {
       if (rle) {
         const bmp = fetchFrameNonBlocking(streamer, z.packKey, `zone:${z.spriteKey}`, rle, zPack.palette, 0.95, 1.4);
         if (bmp && bmp.canvas) {
-          ctx.drawImage(bmp.canvas, z.x - bmp.width * 0.5, zy - bmp.height * 0.5, bmp.width, bmp.height);
+          const isIsokaCard = z.bossId === 'isoka' || z.kind === 'isoka_planted_card';
+          const fit = isIsokaCard ? Math.min(1, 24 / Math.max(1, bmp.height)) : 1;
+          const dw = bmp.width * fit;
+          const dh = bmp.height * fit;
+          ctx.drawImage(bmp.canvas, z.x - dw * 0.5, zy - dh * 0.5, dw, dh);
         }
       }
     }
@@ -1366,27 +1376,57 @@ export function resolveBossVisualPackKey(streamer, boss) {
   return boss.packKey || null;
 }
 
+const _bossLookupScratch = { rle: null, mappedDir: 'S', mirrorX: false, usedFallback: false, lungeLean: false, frameIndex: 0, sourceKey: 'neutral' };
+const _bossFlipTransformScratch = { scaleX: -1, scaleY: 1, offsetX: 0, offsetY: 0, rimColor: '#03060a', rimWidth: 1.45, rimAlpha: 0.90 };
+const _bossLeanTransformScratch = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0, rotation: 0, rimColor: '#03060a', rimWidth: 1.45, rimAlpha: 0.90 };
+
 export function getHeroBitmap(streamer, player, forcePose = null) {
   const pack = streamer?.rawPacks?.get('core_heroes');
-  if (!pack) return null;
+  const pose = forcePose || player.pose || 'idle';
+  const dir = player.facingDir || 'S';
+  const HERO_CELL_W = ENGINE_CONSTANTS.CELL_W;
+  const HERO_CELL_H = ENGINE_CONSTANTS.CELL_H;
+  if (!pack) {
+    globalThis.__KIZUNA_HERO_DEBUG__ = {
+      source: 'live_baked_ellipsoid',
+      surface: 'arena',
+      packKey: 'core_heroes',
+      pose,
+      dir,
+      cellW: HERO_CELL_W,
+      cellH: HERO_CELL_H,
+      foregroundMinLuma: 58,
+      visibleBodyPx: 0,
+      frostBenchmarkPx: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
+    };
+    return null;
+  }
   const baseKey = player.heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';
   const form = player.heroForm || 'base';
   const entity = pack.entities?.[`${baseKey}_${form}`] || pack.entities?.[`${baseKey}_base`];
   if (!entity) return null;
-  const pose = forcePose || player.pose || 'idle';
-  const dir = player.facingDir || 'S';
   const rle = entity.poses?.[pose]?.[dir] || entity.dirs?.[dir] || entity.dirs?.S || entity.poses?.idle?.S;
   if (!rle) return null;
-  const HERO_CELL_W = 3.9;
-  const HERO_CELL_H = 6.0;
   const fallbacks = [`${entity.id}:idle:${dir}`, `${entity.id}:idle:S`, `${baseKey}_base:idle:S`];
-  const heroOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 148, dpr: 2 };
+  const heroOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 58, dpr: 2 };
   const bmp = fetchFrameNonBlocking(streamer, 'core_heroes', `${entity.id}:${pose}:${dir}`, rle, pack.palette, HERO_CELL_W, HERO_CELL_H, fallbacks, 3, heroOpts);
-  if (bmp) return bmp;
-  const baseRle = entity.poses?.idle?.[dir] || entity.poses?.idle?.S || entity.dirs?.[dir] || entity.dirs?.S || rle;
-  return typeof streamer.getFrameBitmap === 'function'
-    ? streamer.getFrameBitmap('core_heroes', `${entity.id}:idle:${dir}`, baseRle, pack.palette, HERO_CELL_W, HERO_CELL_H, heroOpts)
-    : null;
+  const resolved = bmp || (typeof streamer.getFrameBitmap === 'function'
+    ? streamer.getFrameBitmap('core_heroes', `${entity.id}:idle:${dir}`, entity.poses?.idle?.[dir] || entity.poses?.idle?.S || entity.dirs?.[dir] || entity.dirs?.S || rle, pack.palette, HERO_CELL_W, HERO_CELL_H, heroOpts)
+    : null);
+  globalThis.__KIZUNA_HERO_DEBUG__ = {
+    source: resolved?.canvas ? 'kpack' : 'live_baked_ellipsoid',
+    surface: 'arena',
+    packKey: 'core_heroes',
+    entityId: entity.id,
+    pose,
+    dir,
+    cellW: HERO_CELL_W,
+    cellH: HERO_CELL_H,
+    foregroundMinLuma: 58,
+    visibleBodyPx: resolved?.height ? Math.round(resolved.height) : 0,
+    frostBenchmarkPx: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
+  };
+  return resolved;
 }
 
 export function getMobBitmap(streamer, mob) {
@@ -1399,16 +1439,23 @@ export function getMobBitmap(streamer, mob) {
   const rle = entity.poses?.[pose]?.[dir] || entity.dirs?.[dir] || entity.dirs?.S;
   if (!rle) return null;
   const fallbacks = [`${entity.id}:idle:${dir}`, `${entity.id}:idle:S`];
-  const bmp = fetchFrameNonBlocking(streamer, 'core_mobs', `${entity.id}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, fallbacks, 2);
+  const mobOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 56, dpr: 2 };
+  const bmp = fetchFrameNonBlocking(streamer, 'core_mobs', `${entity.id}:${pose}:${dir}`, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, fallbacks, 2, mobOpts);
   if (bmp) return bmp;
   // Synchronously warm the base idle:S sprite ONCE on first appearance so mobs never flash as fallback shapes
   const baseRle = entity.poses?.idle?.S || entity.dirs?.S || rle;
   return typeof streamer.getFrameBitmap === 'function'
-    ? streamer.getFrameBitmap('core_mobs', `${entity.id}:idle:S`, baseRle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H)
+    ? streamer.getFrameBitmap('core_mobs', `${entity.id}:idle:S`, baseRle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, mobOpts)
     : null;
 }
 
-export function getBossBitmap(streamer, boss, actingPose = null) {
+export function getBossBitmap(streamer, boss, actingPose = null, metaOut = null, dxToTarget = 0) {
+  if (metaOut) {
+    metaOut.mirrorX = false;
+    metaOut.lungeLean = false;
+    metaOut.usedFallback = false;
+    metaOut.mappedDir = boss?.facingDir || 'S';
+  }
   if (!streamer) return null;
   const visualPackKey = resolveBossVisualPackKey(streamer, boss);
   const pack = visualPackKey ? streamer.rawPacks.get(visualPackKey) : null;
@@ -1442,26 +1489,37 @@ export function getBossBitmap(streamer, boss, actingPose = null) {
   }
 
   const dirBossId = visualPackKey === 'boss_sora' ? 'sora' : boss.bossId;
-  const dir = resolveBossPackFacingDir(dirBossId, boss.facingDir || 'S');
-  let rle = null;
-  let key = `${boss.bossId}:neutral:${dir}`;
-  const fallbacks = [`${boss.bossId}:neutral:${dir}`, `${boss.bossId}:neutral:S`];
-  if (actingPose && actingPose.kpackClip && actingPose.kpackClip !== 'neutral' && pack.attacks?.[dir]?.[actingPose.kpackClip]) {
-    const frames = pack.attacks[dir][actingPose.kpackClip];
-    const idx = Math.max(0, Math.min(frames.length - 1, actingPose.frameIndex || 0));
-    rle = frames[idx] || pack.neutral?.[dir];
-    key = `${boss.bossId}:${actingPose.kpackClip}:${dir}:${idx}`;
-  } else if (boss.attackState === 'casting' && pack.attacks?.[dir]?.[boss.attackId]) {
-    const frames = pack.attacks[dir][boss.attackId];
-    const idx = Math.max(0, Math.min(frames.length - 1, boss.attackFrame || 0));
-    rle = frames[idx] || pack.neutral?.[dir];
-    key = `${boss.bossId}:${boss.attackId}:${dir}:${idx}`;
-    if (idx > 0) fallbacks.unshift(`${boss.bossId}:${boss.attackId}:${dir}:${idx - 1}`);
-    if (idx > 1) fallbacks.splice(1, 0, `${boss.bossId}:${boss.attackId}:${dir}:0`);
-  } else {
-    rle = pack.neutral?.[dir] || pack.neutral?.S;
+  const activeClip = (actingPose && actingPose.kpackClip && actingPose.kpackClip !== 'neutral')
+    ? actingPose.kpackClip
+    : (boss.attackState === 'casting' ? boss.attackId : null);
+  const activeFrame = (actingPose && actingPose.kpackClip && actingPose.kpackClip !== 'neutral')
+    ? (actingPose.frameIndex || 0)
+    : (boss.attackFrame || 0);
+  const resolved = resolveBossAttackFrameAndMirror(
+    pack,
+    dirBossId,
+    boss.facingDir || 'S',
+    activeClip,
+    activeFrame,
+    dxToTarget,
+    _bossLookupScratch
+  );
+  const dir = resolved.mappedDir;
+  if (metaOut) {
+    metaOut.mirrorX = resolved.mirrorX;
+    metaOut.lungeLean = resolved.lungeLean;
+    metaOut.usedFallback = resolved.usedFallback;
+    metaOut.mappedDir = dir;
   }
+  const rle = resolved.rle;
   if (!rle) return null;
+  const key = `${boss.bossId}:${resolved.sourceKey}`;
+  const fallbacks = [`${boss.bossId}:neutral:${dir}`, `${boss.bossId}:neutral:S`];
+  if (activeClip && !resolved.usedFallback && resolved.frameIndex > 0) {
+    fallbacks.unshift(`${boss.bossId}:${activeClip}:${dir}:${resolved.frameIndex - 1}`);
+    if (resolved.frameIndex > 1) fallbacks.splice(1, 0, `${boss.bossId}:${activeClip}:${dir}:0`);
+  }
+  // Universal Frost/Lina silhouette parity: opaque connected-core backing + foregroundMinLuma: 76 + #03060a rim
   const bossOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 76, dpr: 2 };
   const bmp = fetchFrameNonBlocking(streamer, visualPackKey, key, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, fallbacks, 3, bossOpts);
   if (bmp) return bmp;
@@ -1491,11 +1549,7 @@ function blitCroppedSprite(ctx, bmp, cx, cy, targetScale = 1, flashWhite = false
   const dy = Math.round(cy - (bmp.fullH * targetScale) * 0.56 + bmp.offsetY * targetScale);
   const dw = Math.max(1, Math.round(bmp.width * targetScale));
   const dh = Math.max(1, Math.round(bmp.height * targetScale));
-  const isDownscaling = targetCanvas.width > dw + 2 || targetCanvas.height > dh + 2;
-  if ('imageSmoothingEnabled' in ctx) {
-    ctx.imageSmoothingEnabled = isDownscaling;
-    if (isDownscaling && 'imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
-  }
+  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
   ctx.drawImage(targetCanvas, dx, dy, dw, dh);
   return true;
 }
@@ -1532,41 +1586,6 @@ function resolveArenaFloorColors(biome, director) {
   return biome;
 }
 
-const staticFloorCache = { key: '', canvas: null };
-
-function getStaticFloorLayer(w, h, fx, fy, fw, fh, biome, mapTier) {
-  if (typeof document === 'undefined') return null;
-  const key = `${w}:${h}:${fx}:${fy}:${biome.bgHex}:${biome.floorHex}:${biome.gridLineHex}:${biome.borderHex}:${mapTier || ''}`;
-  if (staticFloorCache.canvas && staticFloorCache.key === key) return staticFloorCache.canvas;
-
-  const off = staticFloorCache.canvas || document.createElement('canvas');
-  off.width = w;
-  off.height = h;
-  const octx = off.getContext('2d');
-  if (!octx) return null;
-
-  octx.fillStyle = biome.bgHex;
-  octx.fillRect(0, 0, w, h);
-  octx.fillStyle = biome.floorHex;
-  octx.fillRect(fx, fy, fw, fh);
-
-  octx.strokeStyle = biome.gridLineHex;
-  octx.lineWidth = 1;
-  octx.beginPath();
-  for (let gx = fx + 64; gx < fx + fw; gx += 64) { octx.moveTo(gx, fy); octx.lineTo(gx, fy + fh); }
-  for (let gy = fy + 64; gy < fy + fh; gy += 64) { octx.moveTo(fx, gy); octx.lineTo(fx + fw, gy); }
-  octx.stroke();
-
-  octx.strokeStyle = biome.borderHex;
-  octx.lineWidth = 2.5;
-  octx.strokeRect(fx, fy, fw, fh);
-
-  paintStaticTerrainFloor(octx, fx, fy, fw, fh, biome);
-
-  staticFloorCache.key = key;
-  staticFloorCache.canvas = off;
-  return off;
-}
 
 function drawPainterlyTacticalPip(ctx, x, y, tick = 0, goldHex = D2_CHROME_PALETTE.antiqueGold) {
   ctx.save();
@@ -1789,8 +1808,8 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
             ? '#7c3a32'
             : (arch === 'caster' ? '#58407a' : (arch === 'swarmer' ? '#3a6b60' : '#733846'));
           ms.speed = Math.hypot(Number(e.vx) || 0, Number(e.vy) || 0);
-          ms.windup = Number(e.windupTimer || e.telegraphTimer || 0);
-          ms.attacking = Number(e.attackTimer || e.lungeTimer || 0);
+          ms.windup = e.pose === 'windup' ? 1 : 0;
+          ms.attacking = e.pose === 'active' ? 1 : 0;
           _arenaMobActiveScratch.push(ms);
         }
       }
@@ -1801,14 +1820,17 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       let sn = 0;
       for (let i = 0; i < sList.length && sn < _arenaSlashScratch.length; i++) {
         const hb = sList[i];
-        if (!hb || hb.active === false || !Number.isFinite(hb.x) || !Number.isFinite(hb.y)) continue;
-        if (hb.kind === 'slash' || hb.kind === 'melee' || hb.arc) {
+        const sx = hb?.shape?.x ?? hb?.x;
+        const sy = hb?.shape?.y ?? hb?.y;
+        if (!hb || hb.active === false || !Number.isFinite(sx) || !Number.isFinite(sy)) continue;
+        const sk = hb.shape?.kind || hb.kind;
+        if (sk === 'slash' || sk === 'melee' || sk === 'ring_arc' || sk === 'sector' || hb.arc) {
           const ss = _arenaSlashScratch[sn++];
-          ss.x = hb.x;
-          ss.y = hb.y;
-          ss.z = Number(hb.z) || 0;
-          ss.angle = Number(hb.angle) || Math.atan2(p.aimY || 0, p.aimX || 1);
-          ss.radius = Number(hb.radius || hb.r) || 64;
+          ss.x = sx;
+          ss.y = sy;
+          ss.z = Number(hb.shape?.elevationZ ?? hb.z) || 0;
+          ss.angle = Number(hb.shape?.angle ?? hb.angle) || Math.atan2(p.aimY || 0, p.aimX || 1);
+          ss.radius = Number(hb.shape?.outerRadius || hb.shape?.radius || hb.radius || hb.r) || 64;
           ss.color = hb.color || '#ffe4b5';
           ss.alpha = 0.72;
           _arenaSlashActiveScratch.push(ss);
@@ -1840,13 +1862,13 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     _arena3dOptsScratch.heroX = p.isDead ? (p.deadX || p.x) : p.x;
     _arena3dOptsScratch.heroY = p.isDead ? (p.deadY || p.y) : p.y;
     _arena3dOptsScratch.heroZ = Number(p.z) || 0;
-    _arena3dOptsScratch.heroFacing = Number.isFinite(p.facingAngle) ? p.facingAngle : Math.atan2(p.aimY || 0, p.aimX || 1);
+    _arena3dOptsScratch.heroFacing = Number.isFinite(p.aimAngle) ? p.aimAngle : (Number.isFinite(p.facingRad) ? p.facingRad : 0);
     const heroSpeed = Math.hypot(Number(p.vx) || 0, Number(p.vy) || 0);
-    _arena3dOptsScratch.heroPose = p.dashTimer > 0
+    _arena3dOptsScratch.heroPose = (p.dashFrames || 0) > 0
       ? 'lunge'
-      : (p.attackTimer > 0 || p.fireCooldown > 0.14
+      : (p.pose === 'attack' || (p.attackCooldownFrames || 0) > 8
         ? 'slash'
-        : (p.castTimer > 0 ? 'cast' : (heroSpeed > 12 ? 'run' : 'idle')));
+        : (p.pose === 'move' || heroSpeed > 0.5 ? 'run' : 'idle'));
     _arena3dOptsScratch.heroGender = p.appearance?.gender || p.gender || 'm';
     _arena3dOptsScratch.heroElement = p.stats?.element || p.equipment?.rightHand?.element || 'physical';
     _arena3dOptsScratch.heroLightRadiusMult = Math.max(0.7, Math.min(2.2, (Number(p.stats?.lightRadius) || 100) / 100));
@@ -1854,7 +1876,11 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     _arena3dOptsScratch.bossY = primaryBoss ? primaryBoss.y : NaN;
     _arena3dOptsScratch.bossZ = primaryBoss ? (Number(primaryBoss.z) || 0) : 0;
     _arena3dOptsScratch.bossFacing = primaryBoss ? Math.atan2(p.y - primaryBoss.y, p.x - primaryBoss.x) : 0;
-    _arena3dOptsScratch.bossPose = primaryBoss ? (primaryBoss.windupTimer > 0 ? 'windup' : (primaryBoss.casting ? 'cast' : 'idle')) : 'idle';
+    _arena3dOptsScratch.bossPose = primaryBoss
+      ? (primaryBoss.attackState === 'casting'
+        ? (primaryBoss.castTick < primaryBoss.castLockTick ? 'windup' : 'cast')
+        : 'idle')
+      : 'idle';
     _arena3dOptsScratch.bossName = primaryBoss?.displayName || primaryBoss?.name || '';
     _arena3dOptsScratch.bossId = primaryBoss?.bossId || primaryBoss?.entityId || (typeof primaryBoss?.id === 'string' ? primaryBoss.id : (primaryBoss?.archetype || ''));
     _arena3dOptsScratch.bossElement = primaryBoss?.element || 'magic_fire';
@@ -2644,7 +2670,8 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       const actingPose = hasActing
         ? resolveActingPose(en.actingState, 'boss', Number.isFinite(en.actingProgress) ? en.actingProgress : 0.5, state.tick || 0, _bossActingScratch)
         : null;
-      const bBmp = getBossBitmap(streamer, en, actingPose);
+      const dxToTarget = state.player ? (state.player.x - en.x) : 0;
+      const bBmp = getBossBitmap(streamer, en, actingPose, _bossLookupScratch, dxToTarget);
       const bPack = visualPackKey ? streamer?.rawPacks?.get(visualPackKey) : null;
       const dirBossId = visualPackKey === 'boss_sora' ? 'sora' : en.bossId;
       const packFacingDir = resolveBossPackFacingDir(dirBossId, en.facingDir || 'S');
@@ -2717,8 +2744,27 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
       const bossBreath = computeMaterialBreathModulation(bossBreathMat, (state.tick || 0) / 60, (en.id || 0) * 1.13);
       const bDrawX = drawX + (hsFreeze ? 0 : bossBreath.swayX * 0.45);
       const bDrawY = drawY - (hsFreeze ? 0 : bossBreath.liftY * 1.8);
-      const bossCanonicalScale = resolveCanonicalEntityScale('boss', en.bossId || en.archetype || '', '2d', { instanceScale: en.buffScaleMult || 1 }).finalScale;
-      if (!use3dBossActors && !blitGroundAnchoredSprite(ctx, bBmp, bDrawX, bDrawY, bossCanonicalScale * frameScaleGuard, en.hitFlashFrames > 0 || hsFreeze, streamer, toeOffsetRows)) {
+      const bossCanonicalScale = resolveCanonicalBossScale(en.bossId || en.archetype || 'frost', '2d', { buffScaleMult: en.buffScaleMult || 1 }).finalScale2d;
+      let bossDrawScale = bossCanonicalScale * frameScaleGuard;
+      if (bBmp && bBmp.height > 0) {
+        const maxBossH = Math.max(160, (state.viewH || ctx.canvas?.height || 720) * 0.45);
+        if (bBmp.height * bossDrawScale > maxBossH) {
+          bossDrawScale = maxBossH / bBmp.height;
+        }
+      }
+      let bossTransform = null;
+      if (_bossLookupScratch.mirrorX) {
+        _bossFlipTransformScratch.scaleX = -1;
+        _bossFlipTransformScratch.offsetX = 0;
+        _bossFlipTransformScratch.offsetY = 0;
+        bossTransform = _bossFlipTransformScratch;
+      } else if (_bossLookupScratch.lungeLean) {
+        const leanSign = dxToTarget < 0 ? -1 : 1;
+        _bossLeanTransformScratch.offsetX = leanSign * 4;
+        _bossLeanTransformScratch.rotation = leanSign * 0.06;
+        bossTransform = _bossLeanTransformScratch;
+      }
+      if (!use3dBossActors && !blitGroundAnchoredSprite(ctx, bBmp, bDrawX, bDrawY, bossDrawScale, en.hitFlashFrames > 0 || hsFreeze, streamer, toeOffsetRows, bossTransform)) {
         const cy = drawY - 38 * (en.scale || 1);
         const r = Math.max(22, en.hurtboxRadius || 32);
         ctx.save();
@@ -3281,7 +3327,9 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
 
   // Layer 14c: Dota 2 / PoE2 Tactical Corner Minimap (for 4-5x scrolling dungeons)
   if ((w > viewW + 40 || h > viewH + 40) && !(activeBossCue && (activeBossCue.letterboxRatio || 0) > 0.04)) {
-    drawTacticalMinimap(ctx, state, director, biome, camX, camY, viewW, viewH);
+    if (state.showMinimap !== false) {
+      drawTacticalMinimap(ctx, state, director, biome, camX, camY, viewW, viewH);
+    }
   }
 
   // Layer 14d: In-Arena Scene Block Widescreen Letterbox & Live Caption
@@ -3482,51 +3530,29 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
  * Mobs, Drop Relics, Secret Stones/Signs, and Happi's live heading.
  */
 function drawTacticalMinimap(ctx, state, director, biome, camX, camY, viewW, viewH) {
-  const mmW = 216;
-  const mmH = 136;
-  const padRight = 16;
-  const padBottom = 16;
+  if (state.showMinimap === false) return;
+  const mmW = 164;
+  const mmH = 104;
+  const padRight = 14;
+  const padBottom = 14;
   const x0 = viewW - mmW - padRight;
   const y0 = viewH - mmH - padBottom;
   const w = Math.max(1, state.arenaW || 2880);
   const h = Math.max(1, state.arenaH || 1920);
-  const sx = (mmW - 12) / w;
-  const sy = (mmH - 24) / h;
-  const mapX = x0 + 6;
-  const mapY = y0 + 18;
-  const mapW = mmW - 12;
-  const mapH = mmH - 24;
+  const sx = mmW / w;
+  const sy = mmH / h;
+  const mapX = x0;
+  const mapY = y0;
+  const mapW = mmW;
+  const mapH = mmH;
 
   ctx.save();
-  // Obsidian tablet backing + antique bronze bevel border (Diablo II / PoE2 chrome)
-  ctx.fillStyle = 'rgba(6, 8, 14, 0.86)';
+  // Translucent Zelda OoT corner map (zero opaque slab / heavy bronze border / header bar)
+  ctx.fillStyle = 'rgba(5, 8, 14, 0.34)';
   ctx.fillRect(x0, y0, mmW, mmH);
-  ctx.strokeStyle = D2_CHROME_PALETTE.borderBronze;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x0, y0, mmW, mmH);
-  ctx.strokeStyle = 'rgba(201, 162, 39, 0.42)';
+  ctx.strokeStyle = 'rgba(212, 169, 56, 0.38)';
   ctx.lineWidth = 1;
-  ctx.strokeRect(x0 + 2.5, y0 + 2.5, mmW - 5, mmH - 5);
-
-  // Header strip with full biome label
-  ctx.fillStyle = 'rgba(18, 16, 12, 0.92)';
-  ctx.fillRect(x0 + 2, y0 + 2, mmW - 4, 14);
-  ctx.font = '700 8px "JetBrains Mono", monospace';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = D2_CHROME_PALETTE.antiqueGold;
-  const shortBiome = String(biome?.name || 'CITADEL').toUpperCase().slice(0, 26);
-  ctx.fillText(shortBiome, x0 + 7, y0 + 9.5);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(231, 217, 180, 0.72)';
-  ctx.fillText(`W${director?.wave || 1}`, x0 + mmW - 7, y0 + 9.5);
-
-  // Playable dungeon floor tint inside minimap
-  ctx.fillStyle = 'rgba(16, 22, 34, 0.72)';
-  ctx.fillRect(mapX, mapY, mapW, mapH);
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(mapX, mapY, mapW, mapH);
+  ctx.strokeRect(x0 + 0.5, y0 + 0.5, mmW - 1, mmH - 1);
 
   // Sculpted kiting pillars (slate stone dots)
   const obs = state.obstacles || [];

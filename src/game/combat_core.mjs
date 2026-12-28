@@ -84,6 +84,7 @@ export const TELEGRAPH_SEMANTICS = Object.freeze({
 
 const HUGE_BOSS_IDS = new Set([
   'leviathan', 'golem', 'honeybear', 'porkking', 'frost', 'brinebeard', 'storm', 'dragon', 'scarab',
+  'gargantua', 'forge_scarab_juggernaut',
 ]);
 
 export function resolveEntityHull(entityOrClass, opts = {}) {
@@ -157,8 +158,10 @@ export function resolveUnitSeparation(entities, bounds = null, iterations = 1) {
         let dist = Math.hypot(dx, dy);
         if (dist >= minDist) continue;
         if (dist < 1e-4) {
-          // Deterministic tie-break vector when centers coincide
-          const angle = ((i * 73 + j * 37) % 360) * (Math.PI / 180);
+          // Deterministic entity-ID hash tie-break vector across full 360 deg (zero north/-Y bias)
+          const idA = Number.isFinite(Number(a.id)) ? Number(a.id) : (i + 1);
+          const idB = Number.isFinite(Number(b.id)) ? Number(b.id) : (j + 1);
+          const angle = (((idA * 137 + idB * 53 + i * 29 + j * 17) & 0x7fffffff) % 360) * (Math.PI / 180);
           dx = Math.cos(angle);
           dy = Math.sin(angle);
           dist = 1;
@@ -410,21 +413,25 @@ export function computeSimStateHash(state) {
     h = fnv1aMixInt(h, Math.round((b.y || 0) * 100));
     h = fnv1aMixInt(h, Math.round((b.hp || 0) * 100));
     h = fnv1aMixInt(h, Math.round((b.facingRad || 0) * 1000));
-    h = fnv1aMixStr(h, b.activeAttack?.id || b.state || '');
+    h = fnv1aMixStr(h, b.attackId || b.activeAttack?.id || b.state || '');
     h = fnv1aMixInt(h, b.entityHitstopFrames || 0);
   }
 
-  const projs = Array.isArray(state.projectiles) ? state.projectiles : [];
-  h = fnv1aMixInt(h, projs.length);
+  const projs = Array.isArray(state.pools?.projectiles)
+    ? state.pools.projectiles
+    : (Array.isArray(state.projectiles) ? state.projectiles : []);
+  let activeProjCount = 0;
   for (let i = 0; i < projs.length; i++) {
     const pr = projs[i];
-    if (!pr) continue;
+    if (!pr || pr.active === false) continue;
+    activeProjCount++;
     h = fnv1aMixInt(h, Math.round((pr.x || 0) * 100));
     h = fnv1aMixInt(h, Math.round((pr.y || 0) * 100));
     h = fnv1aMixInt(h, Math.round((pr.vx || 0) * 100));
     h = fnv1aMixInt(h, Math.round((pr.vy || 0) * 100));
     h = fnv1aMixStr(h, pr.spriteKey || pr.kind || '');
   }
+  h = fnv1aMixInt(h, activeProjCount);
 
   return (h >>> 0).toString(16).padStart(8, '0');
 }

@@ -2,7 +2,7 @@
  * KIZUNA Sparse RLE Sprite Pack (.kpack) Encoder / Decoder & Async Wave Streamer
  */
 
-import { resolveBossPackFacingDir } from './contracts.mjs';
+import { resolveBossPackFacingDir, PSP_MEMORY_BUDGET_BYTES } from './contracts.mjs';
 
 export const KPACK_SCHEMA = 'KIZUNA_KPACK_RLE_V1';
 
@@ -131,7 +131,9 @@ export function buildSilhouetteOcclusionMask(decoded, minCol = 0, minRow = 0, cr
       const n8 = ortho + diag;
 
       if (occ[idx] === 1) {
-        if (ortho >= 2 || n8 >= 4) {
+        // Connected-core rule: cells with >=2 occupied 8-neighbors form solid body mass (#060a12 @ 0.97 + #03060a rim).
+        // Isolated 1-cell detached outer aura/ember spark glyphs (<2 8-neighbors) stay luminous with zero dark boxes.
+        if (n8 >= 2) {
           mask[idx] = 1;
           interiorBodyCells++;
         } else {
@@ -223,21 +225,32 @@ export function computeEnclosedInteriorHoleMask(occ, cCols, cRows) {
 }
 
 /**
- * Derive a deep opaque shadow-tinted backing color (#060a12 base, hue-harmonized to cell tone).
- * Alpha stays in [0.92..0.96] so floor ASCII glyphs never bleed through robes or crystalline torsos.
+ * Derive a dark material-matched backing strictly from an occupied cell's own RGB
+ * (r * 0.22, g * 0.22, b * 0.26 @ alpha 0.90) instead of flat #000000 void black.
  */
-export function deriveActorOpaqueUnderlayStyle(hex = '#94a3b8', alpha = 0.96) {
-  const safeA = Math.max(0.94, Math.min(0.98, Number(alpha) || 0.96));
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
-  if (!m) return `rgba(6, 10, 18, ${safeA.toFixed(2)})`;
-  const v = parseInt(m[1], 16);
-  const r = (v >> 16) & 255;
-  const g = (v >> 8) & 255;
-  const b = v & 255;
-  // Blend 78% obsidian navy (#060a12) + 22% actor pigment so Frost stays cool-navy, Lina warm-ember, Ronin ink-iron
-  const br = Math.round(6 * 0.78 + r * 0.22);
-  const bg = Math.round(10 * 0.78 + g * 0.22);
-  const bb = Math.round(18 * 0.78 + b * 0.22);
+export function deriveActorOpaqueUnderlayStyle(hex = '#94a3b8', alpha = 0.90) {
+  const safeA = Number.isFinite(Number(alpha)) ? Math.max(0, Math.min(1, Number(alpha))) : 0.90;
+  const s = String(hex || '');
+  let r = 100;
+  let g = 108;
+  let b = 122;
+  const m6 = /^#?([0-9a-f]{6})$/i.exec(s);
+  if (m6) {
+    const v = parseInt(m6[1], 16);
+    r = (v >> 16) & 255;
+    g = (v >> 8) & 255;
+    b = v & 255;
+  } else {
+    const m3 = /^#?([0-9a-f]{3})$/i.exec(s);
+    if (m3) {
+      r = parseInt(m3[1][0], 16) * 17;
+      g = parseInt(m3[1][1], 16) * 17;
+      b = parseInt(m3[1][2], 16) * 17;
+    }
+  }
+  const br = Math.round(r * 0.22);
+  const bg = Math.round(g * 0.22);
+  const bb = Math.round(b * 0.26);
   return `rgba(${br}, ${bg}, ${bb}, ${safeA.toFixed(2)})`;
 }
 
@@ -283,26 +296,23 @@ export function getCachedGlyphAtlasTile(ch, hex, tilePxW, tilePxH, underFill = t
   if (!tctx) return null;
   if ('imageSmoothingEnabled' in tctx) tctx.imageSmoothingEnabled = false;
   if (underFill && typeof tctx.fillRect === 'function') {
-    // Solid opaque backing per interior body cell eliminates terrain bleed-through completely
+    // Solid opaque backing per occupied cell eliminates terrain bleed-through completely
     tctx.fillStyle = deriveSculpturalUnderFillStyle(hex, band, safeUnderAlpha);
     tctx.fillRect(0, 0, tw, th);
   }
   if (typeof tctx.fillText === 'function') {
-    const fontPx = Math.max(2.5, th * (underFill ? 1.00 : 1.12));
-    tctx.font = `900 ${fontPx.toFixed(2)}px "JetBrains Mono", Consolas, monospace`;
+    // Integer monospace font size derived cleanly from cellH * dpr (tw/th already scaled by dpr)
+    const fontPx = Math.max(3, Math.round(th * (underFill ? 1.0 : 1.04)));
+    tctx.font = `900 ${fontPx}px "JetBrains Mono", Consolas, monospace`;
     tctx.textBaseline = 'top';
     tctx.textAlign = 'left';
     const rawHex = hex || '#e2e8f0';
     const drawHex = !underFill
-      ? liftForegroundAsciiHex(rawHex, fgMin || 92)
+      ? liftForegroundAsciiHex(rawHex, fgMin || 56)
       : (fgMin > 0 ? liftForegroundAsciiHex(rawHex, fgMin) : rawHex);
-    // Tight glyph-hugging stroke halo (zero rectangular brick box on thin tips) preserves crisp readability
-    if (typeof tctx.strokeText === 'function') {
-      tctx.lineJoin = 'round';
-      tctx.lineWidth = Math.max(0.85, Math.min(3.0, tw * (underFill ? 0.22 : 0.44)));
-      tctx.strokeStyle = deriveSculpturalUnderFillStyle(rawHex, band, underFill ? 0.68 : 0.96);
-      tctx.strokeText(ch, 0, 0);
-    }
+    // Crisp 1px dark drop-offset behind glyph stroke so thin characters pop without chunky black boxes
+    tctx.fillStyle = 'rgba(4, 6, 12, 0.75)';
+    tctx.fillText(ch, 1, 1);
     tctx.fillStyle = drawHex;
     tctx.fillText(ch, 0, 0);
   }
@@ -361,6 +371,15 @@ export function resolveCanonicalProjectileCellMetrics(rle, pr = null) {
       cellW = Math.round(cellW * boost * 100) / 100;
       cellH = Math.round(cellH * boost * 100) / 100;
     }
+  }
+  if (pr?.bossId === 'isoka') {
+    const isOhk = pr?.attackId === 'A07' || Boolean(pr?.isOhk);
+    const targetW = isOhk ? 24.0 : 19.5;
+    const targetH = isOhk ? 28.0 : 24.5;
+    return {
+      cellW: Math.max(0.65, Math.min(cellW, Number((targetW / Math.max(1, cols)).toFixed(3)))),
+      cellH: Math.max(1.10, Math.min(cellH, Number((targetH / Math.max(1, rows)).toFixed(3)))),
+    };
   }
   return {
     cellW: Math.max(MIN_CELL_W, cellW),
@@ -568,122 +587,67 @@ export function rasterizeRleFrameToCanvas(rleFrame, sharedPalette = [], cellW = 
   const bodyOcclusion = typeof opts.bodyOcclusion === 'string'
     ? opts.bodyOcclusion
     : (opts.underFill === false ? 'none' : 'solid_fill');
-  const useSilhouetteOpaque = bodyOcclusion === 'silhouette_opaque';
-  const useUnderFill = useSilhouetteOpaque ? true : (opts.underFill !== false);
-  const underFillAlpha = useSilhouetteOpaque
-    ? 1.0
-    : (Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 1.0);
+  const useMaterialBacking = bodyOcclusion === 'silhouette_opaque' || bodyOcclusion === 'cell_tinted';
+  const useUnderFill = useMaterialBacking ? false : (opts.underFill !== false);
+  const underFillAlpha = Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 0.90;
   const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : 0;
   const tilePxW = Math.max(2, Math.round(cellW * dpr));
   const tilePxH = Math.max(2, Math.round(cellH * dpr));
   const canBlitAtlas = typeof ctx.drawImage === 'function';
   if (!canBlitAtlas) {
-    if (typeof ctx.scale === 'function') ctx.scale(dpr, dpr);
-    const fontPx = Math.max(opts.minFontPx || 2.2, cellH * 1.04);
-    ctx.font = `700 ${fontPx.toFixed(2)}px "JetBrains Mono", Consolas, monospace`;
+    const fontPx = Math.max(3, Math.round(cellH * dpr));
+    ctx.font = `700 ${fontPx}px "JetBrains Mono", Consolas, monospace`;
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
   }
 
-  const silhouette = useSilhouetteOpaque
-    ? buildSilhouetteOcclusionMask(decoded, minCol, minRow, cropCols, cropRows)
-    : null;
   const rowDenom = Math.max(1, cropRows - 1);
 
-  // Pass 1 (Universal Actor Opaque Underlay + 1-Cell Morphological Interior Close + Enclosed-Hole Seal):
-  // Uses border flood-fill + safe 1-cell interior bridge so ALL enclosed interior cavities and 1-cell
-  // interior fabric pinholes receive a deep hue-harmonized opaque shadow underlay (#060a12 @ 0.97),
-  // while exterior gaps between limbs, robes, staves, and weapons remain 100% transparent (alpha = 0).
-  if (silhouette && typeof ctx.fillRect === 'function') {
-    const { occ, mask, cellHex } = silhouette;
-    const { enclosed } = computeEnclosedInteriorHoleMask(occ, cropCols, cropRows);
-    // 1-cell morphological interior close: seal narrow 1-cell gaps pinched between occupied body cells
-    // (opposing vertical+horizontal neighbors or >=3 orthogonal neighbors) without bloating exterior limbs.
-    const solidMask = new Uint8Array(cropCols * cropRows);
-    for (let ly = 0; ly < cropRows; ly++) {
-      const rowOff = ly * cropCols;
-      for (let lx = 0; lx < cropCols; lx++) {
-        const idx = rowOff + lx;
-        const m = mask[idx];
-        if (m === 1 || m === 2 || enclosed[idx] === 1) {
-          solidMask[idx] = 1;
-          continue;
-        }
-        const nU = ly > 0 ? occ[idx - cropCols] : 0;
-        const nD = ly + 1 < cropRows ? occ[idx + cropCols] : 0;
-        const nL = lx > 0 ? occ[idx - 1] : 0;
-        const nR = lx + 1 < cropCols ? occ[idx + 1] : 0;
-        const orthoCount = nU + nD + nL + nR;
-        if (m === 3) {
-          if (orthoCount > 0) solidMask[idx] = 1;
-        } else if (orthoCount >= 3 || (nU && nD && (nL || nR)) || (nL && nR && (nU || nD))) {
-          solidMask[idx] = 1;
-        }
-      }
-    }
-    const fillW = canBlitAtlas ? (Math.ceil(cellW * dpr) + 1) : (cellW + 0.65);
-    const fillH = canBlitAtlas ? (Math.ceil(cellH * dpr) + 1) : (cellH + 0.65);
-    const rimPx = Math.max(1, Math.min(2, Math.round(dpr)));
-    // Subpass 1A: Crisp 1-2px dark exterior ink contour (#03060a) baked once into the cached sprite
-    ctx.fillStyle = '#03060a';
-    for (let ly = 0; ly < cropRows; ly++) {
-      const drawY = canBlitAtlas ? Math.floor(ly * cellH * dpr) : (ly * cellH);
-      const rowOff = ly * cropCols;
-      for (let lx = 0; lx < cropCols; lx++) {
-        if (solidMask[rowOff + lx] !== 1) continue;
-        const drawX = canBlitAtlas ? Math.floor(lx * cellW * dpr) : (lx * cellW);
-        ctx.fillRect(drawX - rimPx, drawY - rimPx, fillW + rimPx * 2, fillH + rimPx * 2);
-      }
-    }
-    // Subpass 1B: Opaque hue-harmonized obsidian backing (#060a12 @ 0.97) blocking floor bleed-through
-    for (let ly = 0; ly < cropRows; ly++) {
-      const drawY = canBlitAtlas ? Math.floor(ly * cellH * dpr) : (ly * cellH);
-      const rowOff = ly * cropCols;
-      for (let lx = 0; lx < cropCols; lx++) {
-        const idx = rowOff + lx;
-        if (solidMask[idx] !== 1) continue;
-        const sampleHex = cellHex[idx]
-          || (ly > 0 ? cellHex[idx - cropCols] : null)
-          || (lx > 0 ? cellHex[idx - 1] : null)
-          || (ly + 1 < cropRows ? cellHex[idx + cropCols] : null)
-          || (lx + 1 < cropCols ? cellHex[idx + 1] : null)
-          || '#475569';
-        ctx.fillStyle = deriveActorOpaqueUnderlayStyle(sampleHex, 0.97);
-        const drawX = canBlitAtlas ? Math.floor(lx * cellW * dpr) : (lx * cellW);
-        ctx.fillRect(drawX, drawY, fillW, fillH);
-      }
-    }
-  }
-
+  // Strict transparent negative space: empty RLE cells (gaps between legs, under arms, inside
+  // wings/weapons, outside silhouette) stay 100% transparent (alpha = 0). No flood fills, no
+  // span bridges, and no dilated black #000000 boxes around gaps.
+  // When bodyOcclusion is 'silhouette_opaque' or 'cell_tinted', paint a dark material-matched
+  // backing STRICTLY inside each occupied non-space glyph cell (ch !== ' ').
   let lastHex = '';
   for (let i = 0; i < decoded.spans.length; i++) {
     const sp = decoded.spans[i];
     const ly = sp.y - minRow;
     const relRow = ly / rowDenom;
     const rowBand = relRow < 0.34 ? 't' : (relRow > 0.68 ? 'b' : 'm');
-    const baseY = ly * cellH;
-    const drawY = Math.round(baseY * dpr);
+    const drawY = Math.round(ly * cellH * dpr);
+    const cellBoxH = Math.max(tilePxH, Math.round((ly + 1) * cellH * dpr) - drawY);
     const txt = sp.text;
+    const backingStyle = useMaterialBacking ? deriveSculpturalUnderFillStyle(sp.hex, rowBand, 0.88) : null;
     if (canBlitAtlas) {
       for (let k = 0; k < txt.length; k++) {
         const ch = txt[k];
         if (ch === ' ') continue;
         const lx = sp.x - minCol + k;
-        const cellUseUnderFill = silhouette
-          ? (silhouette.mask[ly * cropCols + lx] === 1)
-          : useUnderFill;
-        const tile = getCachedGlyphAtlasTile(ch, sp.hex, tilePxW, tilePxH, cellUseUnderFill, rowBand, underFillAlpha, foregroundMinLuma);
         const drawX = Math.round(lx * cellW * dpr);
+        if (backingStyle && typeof ctx.fillRect === 'function') {
+          const cellBoxW = Math.max(tilePxW, Math.round((lx + 1) * cellW * dpr) - drawX);
+          ctx.fillStyle = backingStyle;
+          ctx.fillRect(drawX, drawY, cellBoxW, cellBoxH);
+        }
+        const tile = getCachedGlyphAtlasTile(ch, sp.hex, tilePxW, tilePxH, useUnderFill, rowBand, underFillAlpha, foregroundMinLuma);
         if (tile) ctx.drawImage(tile, drawX, drawY);
       }
     } else {
-      if (sp.hex !== lastHex) {
-        ctx.fillStyle = sp.hex;
-        lastHex = sp.hex;
-      }
+      const drawHex = foregroundMinLuma > 0 ? liftForegroundAsciiHex(sp.hex, foregroundMinLuma) : sp.hex;
       for (let k = 0; k < txt.length; k++) {
-        const cx = (sp.x - minCol + k) * cellW;
-        ctx.fillText(txt[k], cx, baseY);
+        const ch = txt[k];
+        if (ch === ' ') continue;
+        const lx = sp.x - minCol + k;
+        const drawX = Math.round(lx * cellW * dpr);
+        if (backingStyle && typeof ctx.fillRect === 'function') {
+          const cellBoxW = Math.max(tilePxW, Math.round((lx + 1) * cellW * dpr) - drawX);
+          ctx.fillStyle = backingStyle;
+          ctx.fillRect(drawX, drawY, cellBoxW, cellBoxH);
+        }
+        ctx.fillStyle = 'rgba(4, 6, 12, 0.75)';
+        ctx.fillText(ch, drawX + 1, drawY + 1);
+        ctx.fillStyle = drawHex;
+        ctx.fillText(ch, drawX, drawY);
       }
     }
   }
@@ -729,7 +693,7 @@ export function computeDefinitionHash(input) {
   return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
 }
 
-export function computeRleFrameDefinitionHash(rleFrame, palette = [], cellW = 2.6, cellH = 4.05, dpr = 1.5, occlusionMode = 'silhouette_opaque') {
+export function computeRleFrameDefinitionHash(rleFrame, palette = [], cellW = 2.6, cellH = 4.05, dpr = 1.5, occlusionMode = 'silhouette_opaque', foregroundMinLuma = 0, underFill = false, underFillAlpha = 0.88) {
   if (!rleFrame) return 'empty';
   let h1 = 0x811c9dc5;
   let h2 = 0x9e3779b9;
@@ -742,7 +706,9 @@ export function computeRleFrameDefinitionHash(rleFrame, palette = [], cellW = 2.
       h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
     }
   };
-  feed(`occV2:${occlusionMode}:${rleFrame.c || 0}x${rleFrame.r || 0}@${Number(cellW).toFixed(2)},${Number(cellH).toFixed(2)},${Number(dpr).toFixed(2)}`);
+  const ufA = Math.round((Number.isFinite(Number(underFillAlpha)) ? Number(underFillAlpha) : 0.88) * 100);
+  const fgMin = Math.round(Number(foregroundMinLuma) || 0);
+  feed(`occV3:${occlusionMode}:${rleFrame.c || 0}x${rleFrame.r || 0}@${Number(cellW).toFixed(2)},${Number(cellH).toFixed(2)},${Number(dpr).toFixed(2)}|fg${fgMin}|uf${underFill ? 1 : 0}|a${ufA}`);
   const rows = rleFrame.rows || [];
   for (let i = 0; i < rows.length; i++) {
     const [y, line] = rows[i];
@@ -832,12 +798,10 @@ function createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palett
   const isBossPack = typeof packKey === 'string' && packKey.startsWith('boss_');
   const dpr = opts.dpr || ((isHeroPack || isBossPack) ? 2 : 1.5);
   const bodyOcclusion = resolveDefaultBodyOcclusion(packKey, cacheKey, opts);
-  const useSilhouetteOpaque = bodyOcclusion === 'silhouette_opaque';
-  const underFill = useSilhouetteOpaque ? true : (typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
-  const underFillAlpha = useSilhouetteOpaque
-    ? 1.0
-    : (Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 1.0);
-  const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 114 : (isBossPack ? 76 : 0));
+  const useMaterialBacking = bodyOcclusion === 'silhouette_opaque' || bodyOcclusion === 'cell_tinted';
+  const underFill = useMaterialBacking ? false : (typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
+  const underFillAlpha = Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 0.90;
+  const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 58 : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
   return {
     packKey,
     cacheKey,
@@ -852,7 +816,7 @@ function createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palett
     underFill,
     underFillAlpha,
     foregroundMinLuma,
-    defHash: opts.defHash || computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr, bodyOcclusion),
+    defHash: opts.defHash || computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr, bodyOcclusion, foregroundMinLuma, underFill, underFillAlpha),
     initialized: false,
     decoded: null,
     silhouette: null,
@@ -973,79 +937,19 @@ function stepIncrementalRasterJob(job, deadlineMs) {
       job._tilePxW = Math.max(2, Math.round(job.cellW * job.dpr));
       job._tilePxH = Math.max(2, Math.round(job.cellH * job.dpr));
       if (!job._canBlitAtlas) {
-        if (typeof job.ctx.scale === 'function') job.ctx.scale(job.dpr, job.dpr);
-        const fontPx = Math.max(3, Math.round(job.cellH * 1.04));
+        const fontPx = Math.max(3, Math.round(job.cellH * job.dpr));
         job.ctx.font = `700 ${fontPx}px "JetBrains Mono", Consolas, monospace`;
         job.ctx.textBaseline = 'top';
         job.ctx.textAlign = 'left';
       }
-      if (job.bodyOcclusion === 'silhouette_opaque') {
-        job.silhouette = buildSilhouetteOcclusionMask(decoded, job.minCol, job.minRow, job.cropCols, job.cropRows);
-        if (typeof job.ctx.fillRect === 'function') {
-          job._silEnclosed = computeEnclosedInteriorHoleMask(job.silhouette.occ, job.cropCols, job.cropRows).enclosed;
-          job._silFillW = job._canBlitAtlas ? (job._tilePxW + 1) : (job.cellW + 0.5);
-          job._silFillH = job._canBlitAtlas ? (job._tilePxH + 1) : (job.cellH + 0.5);
-          job._silRow = 0;
-          job._pendingSilhouette = true;
-        }
-      }
+      // Strict transparent negative space: no flood-fill, no morphological gap bridging, and
+      // no dilated black rim boxes; occupied-cell material-tinted backing is painted strictly
+      // inside non-space glyph cells during the span pass below.
+      job._useMaterialBacking = job.bodyOcclusion === 'silhouette_opaque' || job.bodyOcclusion === 'cell_tinted';
     }
     if (decoded.spans.length > 8 && typeof performance !== 'undefined' && performance.now() >= deadlineMs) {
       return { done: false, result: null };
     }
-  }
-
-  if (job._pendingSilhouette && job.silhouette && job.ctx && typeof job.ctx.fillRect === 'function') {
-    const { occ, mask, cellHex } = job.silhouette;
-    const enclosed = job._silEnclosed;
-    const fillW = job._silFillW;
-    const fillH = job._silFillH;
-    const startRow = job._silRow || 0;
-    const inkW = fillW + 2;
-    const inkH = fillH + 2;
-    const inkOff = job._canBlitAtlas ? 1 : 1;
-    for (let ly = startRow; ly < job.cropRows; ly++) {
-      if (ly > startRow && (ly & 3) === 0 && typeof performance !== 'undefined' && performance.now() >= deadlineMs) {
-        job._silRow = ly;
-        return { done: false, result: null };
-      }
-      const drawY = job._canBlitAtlas ? Math.round(ly * job.cellH * job.dpr) : (ly * job.cellH);
-      const rowOff = ly * job.cropCols;
-      for (let lx = 0; lx < job.cropCols; lx++) {
-        const idx = rowOff + lx;
-        const m = mask[idx];
-        const isEnclosedHole = enclosed[idx] === 1;
-        if (m !== 1 && m !== 2 && m !== 3 && !isEnclosedHole) continue;
-        if (m === 3) {
-          const orthoCount =
-            (ly > 0 ? occ[idx - job.cropCols] : 0) +
-            (ly + 1 < job.cropRows ? occ[idx + job.cropCols] : 0) +
-            (lx > 0 ? occ[idx - 1] : 0) +
-            (lx + 1 < job.cropCols ? occ[idx + 1] : 0);
-          if (orthoCount === 0) continue;
-        }
-        const drawX = job._canBlitAtlas ? Math.round(lx * job.cellW * job.dpr) : (lx * job.cellW);
-        // Subpass 1A: Crisp 1-2px dark exterior ink rim (#03060a) on boundary cells only
-        const isBoundary =
-          ly === 0 || ly + 1 >= job.cropRows || lx === 0 || lx + 1 >= job.cropCols ||
-          occ[idx - job.cropCols] === 0 || occ[idx + job.cropCols] === 0 ||
-          occ[idx - 1] === 0 || occ[idx + 1] === 0;
-        if (isBoundary) {
-          job.ctx.fillStyle = '#03060a';
-          job.ctx.fillRect(drawX - inkOff, drawY - inkOff, inkW, inkH);
-        }
-        const sampleHex = cellHex[idx]
-          || (ly > 0 ? cellHex[idx - job.cropCols] : null)
-          || (lx > 0 ? cellHex[idx - 1] : null)
-          || (ly + 1 < job.cropRows ? cellHex[idx + job.cropCols] : null)
-          || (lx + 1 < job.cropCols ? cellHex[idx + 1] : null)
-          || '#475569';
-        // Subpass 1B: Opaque shadow-tinted backing (#060a12, alpha 0.94..0.98)
-        job.ctx.fillStyle = deriveActorOpaqueUnderlayStyle(sampleHex, 0.96);
-        job.ctx.fillRect(drawX, drawY, fillW, fillH);
-      }
-    }
-    job._pendingSilhouette = false;
   }
 
   const spans = job.decoded.spans;
@@ -1055,34 +959,47 @@ function stepIncrementalRasterJob(job, deadlineMs) {
     const MAX_GLYPHS_PER_CHECK = 8;
     let glyphsDrawn = 0;
     const rowDenom = Math.max(1, (job.cropRows || job.decoded.rows || 1) - 1);
+    const useMaterialBacking = Boolean(job._useMaterialBacking);
+    const defaultUnderFill = useMaterialBacking ? false : (job.underFill !== false);
     while (job.spanIndex < spans.length) {
       const sp = spans[job.spanIndex];
       const ly = sp.y - job.minRow;
-      const baseY = ly * job.cellH;
-      const drawY = Math.round(baseY * job.dpr);
+      const drawY = Math.round(ly * job.cellH * job.dpr);
+      const cellBoxH = Math.max(job._tilePxH, Math.round((ly + 1) * job.cellH * job.dpr) - drawY);
       const txt = sp.text;
       const relRow = Math.max(0, Math.min(1, ly / rowDenom));
       const rowBand = relRow < 0.34 ? 't' : (relRow > 0.68 ? 'b' : 'm');
+      const backingStyle = useMaterialBacking ? deriveSculpturalUnderFillStyle(sp.hex, rowBand, 0.88) : null;
       if (job._canBlitAtlas) {
-        const defaultUnderFill = job.underFill !== false;
-        const silMask = job.silhouette?.mask || null;
-        const silCols = job.cropCols || 1;
         for (let k = 0; k < txt.length; k++) {
           const ch = txt[k];
           if (ch === ' ') continue;
           const lx = sp.x - job.minCol + k;
-          const cellUseUnderFill = silMask ? (silMask[ly * silCols + lx] === 1) : defaultUnderFill;
-          const tile = getCachedGlyphAtlasTile(ch, sp.hex, job._tilePxW, job._tilePxH, cellUseUnderFill, rowBand, job.underFillAlpha ?? 1.0, job.foregroundMinLuma ?? 0);
           const drawX = Math.round(lx * job.cellW * job.dpr);
+          if (backingStyle && typeof ctx.fillRect === 'function') {
+            const cellBoxW = Math.max(job._tilePxW, Math.round((lx + 1) * job.cellW * job.dpr) - drawX);
+            ctx.fillStyle = backingStyle;
+            ctx.fillRect(drawX, drawY, cellBoxW, cellBoxH);
+          }
+          const tile = getCachedGlyphAtlasTile(ch, sp.hex, job._tilePxW, job._tilePxH, defaultUnderFill, rowBand, job.underFillAlpha ?? 0.88, job.foregroundMinLuma ?? 0);
           if (tile) ctx.drawImage(tile, drawX, drawY);
         }
       } else {
-        if (sp.hex !== job.lastHex) {
-          ctx.fillStyle = job.underFill === false ? liftForegroundAsciiHex(sp.hex, job.foregroundMinLuma || 72) : sp.hex;
-          job.lastHex = sp.hex;
-        }
+        const drawHex = (job.foregroundMinLuma || 0) > 0 ? liftForegroundAsciiHex(sp.hex, job.foregroundMinLuma) : sp.hex;
         for (let k = 0; k < txt.length; k++) {
-          ctx.fillText(txt[k], (sp.x - job.minCol + k) * job.cellW, baseY);
+          const ch = txt[k];
+          if (ch === ' ') continue;
+          const lx = sp.x - job.minCol + k;
+          const drawX = Math.round(lx * job.cellW * job.dpr);
+          if (backingStyle && typeof ctx.fillRect === 'function') {
+            const cellBoxW = Math.max(job._tilePxW, Math.round((lx + 1) * job.cellW * job.dpr) - drawX);
+            ctx.fillStyle = backingStyle;
+            ctx.fillRect(drawX, drawY, cellBoxW, cellBoxH);
+          }
+          ctx.fillStyle = 'rgba(4, 6, 12, 0.75)';
+          ctx.fillText(ch, drawX + 1, drawY + 1);
+          ctx.fillStyle = drawHex;
+          ctx.fillText(ch, drawX, drawY);
         }
       }
       glyphsDrawn += txt.length;
@@ -1249,11 +1166,16 @@ class PersistentStampStore {
 }
 
 export class KpackStreamer {
-  constructor(baseUrl = '/models/pack', maxBitmaps = 128, maxBossPacks = 2, maxBitmapBytes = 48 * 1024 * 1024) {
+  constructor(
+    baseUrl = '/models/pack',
+    maxBitmaps = PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BITMAPS,
+    maxBossPacks = PSP_MEMORY_BUDGET_BYTES.KPACK_DEFAULT_MAX_BOSS_PACKS,
+    maxBitmapBytes = PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES
+  ) {
     this.baseUrl = baseUrl.replace(/\/$/, '');
-    this.maxBitmaps = Math.max(16, Number(maxBitmaps) || 128);
-    this.maxBossPacks = Math.max(2, Number(maxBossPacks) || 2);
-    this.maxBitmapBytes = Math.max(4 * 1024 * 1024, Number(maxBitmapBytes) || (48 * 1024 * 1024));
+    this.maxBitmaps = Math.max(16, Number(maxBitmaps) || PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BITMAPS);
+    this.maxBossPacks = Math.max(2, Number(maxBossPacks) || PSP_MEMORY_BUDGET_BYTES.KPACK_DEFAULT_MAX_BOSS_PACKS);
+    this.maxBitmapBytes = Math.max(4 * 1024 * 1024, Number(maxBitmapBytes) || PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES);
     this.currentBitmapBytes = 0;
     this.telemetry = {
       cacheHits: 0,
@@ -1566,13 +1488,11 @@ export class KpackStreamer {
     const fullKey = `${packKey}:${cacheKey}`;
     const dpr = Math.max(1, Math.min(2, Number(opts.dpr) || ((isHeroPack || isBossPack) ? 2 : (this.displayDpr || 1.5))));
     const bodyOcclusion = resolveDefaultBodyOcclusion(packKey, cacheKey, opts);
-    const useSilhouetteOpaque = bodyOcclusion === 'silhouette_opaque';
-    const underFill = useSilhouetteOpaque ? true : (typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
-    const underFillAlpha = useSilhouetteOpaque
-      ? 1.0
-      : (Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 1.0);
-    const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 114 : (isBossPack ? 76 : 0));
-    const defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr, bodyOcclusion);
+    const useMaterialBacking = bodyOcclusion === 'silhouette_opaque' || bodyOcclusion === 'cell_tinted';
+    const underFill = useMaterialBacking ? false : (typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
+    const underFillAlpha = Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 0.90;
+    const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 58 : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
+    const defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr, bodyOcclusion, foregroundMinLuma, underFill, underFillAlpha);
     const cached = this._getCachedEntry(fullKey);
     if (cached && cached._defHash === defHash) return;
     if (cached && cached._defHash !== defHash) {
@@ -1816,7 +1736,7 @@ export class KpackStreamer {
     return queued;
   }
 
-  prewarmHeroPackForLoadout(data, heroBase = 'sev', heroForm = 'base', cellW = 3.9, cellH = 6.0) {
+  prewarmHeroPackForLoadout(data, heroBase = 'sev', heroForm = 'base', cellW = 2.6, cellH = 4.05) {
     if (!data?.entities) return 0;
     const pal = data.palette || [];
     const baseKey = heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';
@@ -1827,7 +1747,7 @@ export class KpackStreamer {
       for (const dir of ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']) {
         const rle = entity.poses?.[pose]?.[dir] || (pose === 'idle' ? entity.dirs?.[dir] : null);
         if (!rle || !rle.rows) continue;
-        this.enqueueFrameRaster('core_heroes', `${entity.id}:${pose}:${dir}`, rle, pal, cellW, cellH, pose === 'idle' ? 3 : 1, { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 148, dpr: 2 });
+        this.enqueueFrameRaster('core_heroes', `${entity.id}:${pose}:${dir}`, rle, pal, cellW, cellH, pose === 'idle' ? 3 : 1, { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 58, dpr: 2 });
         queued++;
       }
     }
@@ -2050,18 +1970,16 @@ export class KpackStreamer {
     const isBossPack = typeof packKey === 'string' && packKey.startsWith('boss_');
     const dpr = Number(opts?.dpr) || ((isHeroPack || isBossPack) ? 2 : (this.displayDpr || 1.5));
     const bodyOcclusion = resolveDefaultBodyOcclusion(packKey, cacheKey, opts);
-    const useSilhouetteOpaque = bodyOcclusion === 'silhouette_opaque';
-    const underFill = useSilhouetteOpaque ? true : (opts && typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
-    const underFillAlpha = useSilhouetteOpaque
-      ? 1.0
-      : (Number.isFinite(Number(opts?.underFillAlpha)) ? Number(opts.underFillAlpha) : 1.0);
-    const foregroundMinLuma = Number.isFinite(Number(opts?.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 114 : (isBossPack ? 76 : 0));
+    const useMaterialBacking = bodyOcclusion === 'silhouette_opaque' || bodyOcclusion === 'cell_tinted';
+    const underFill = useMaterialBacking ? false : (opts && typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
+    const underFillAlpha = Number.isFinite(Number(opts?.underFillAlpha)) ? Number(opts.underFillAlpha) : 0.90;
+    const foregroundMinLuma = Number.isFinite(Number(opts?.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 58 : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
     const raster = rasterizeRleFrameToCanvas(rleFrame, palette, cellW, cellH, { dpr, bodyOcclusion, underFill, underFillAlpha, foregroundMinLuma });
     raster._packKey = packKey;
     raster._cacheKey = cacheKey;
     raster._cellW = cellW;
     raster._cellH = cellH;
-    raster._defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr, bodyOcclusion);
+    raster._defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr, bodyOcclusion, foregroundMinLuma, underFill, underFillAlpha);
     const inserted = this._insertBitmapLru(fullKey, raster, 'frame');
     this._persistBakedStampAsync(fullKey, inserted);
     return inserted;
@@ -2159,6 +2077,67 @@ export class KpackStreamer {
       currentBitmapBytes: this.currentBitmapBytes,
       maxBitmapBytes: this.maxBitmapBytes,
       pendingRasterJobs: this.rasterQueue.size,
+    };
+  }
+
+  getMemoryBreakdown() {
+    let bossPacksLoaded = 0;
+    let pinnedPacksLoaded = 0;
+    let rawPackEstBytes = 0;
+    for (const [k, pack] of this.rawPacks.entries()) {
+      if (this.pinnedKeys.has(k)) pinnedPacksLoaded++;
+      else bossPacksLoaded++;
+      if (pack && typeof pack._estBytes === 'number') {
+        rawPackEstBytes += pack._estBytes;
+      } else if (pack) {
+        // Conservative compact runtime estimate based on palette/frame counts (zero stringify in hot path)
+        const neutCount = pack.neutral ? Object.keys(pack.neutral).length : 0;
+        const projCount = pack.projectiles ? Object.keys(pack.projectiles).length : 0;
+        let atkFrames = 0;
+        if (pack.attacks) {
+          for (const d of Object.values(pack.attacks)) {
+            if (!d || typeof d !== 'object') continue;
+            for (const frames of Object.values(d)) {
+              if (Array.isArray(frames)) atkFrames += frames.length;
+            }
+          }
+        }
+        const est = (neutCount + projCount + atkFrames) * 1400 + 8192;
+        try { pack._estBytes = est; } catch (_) {}
+        rawPackEstBytes += est;
+      }
+    }
+    let rasterQueueBytes = 0;
+    for (const job of this.rasterQueue.values()) {
+      if (job?.canvas && job.canvas.width > 0 && job.canvas.height > 0) {
+        rasterQueueBytes += job.canvas.width * job.canvas.height * 4;
+      } else {
+        rasterQueueBytes += 512;
+      }
+    }
+    let frameBytes = 0;
+    let effectBytes = 0;
+    let stampBytes = 0;
+    for (const e of this.frameCache.values()) frameBytes += this._estimateBitmapBytes(e);
+    for (const e of this.effectCache.values()) effectBytes += this._estimateBitmapBytes(e);
+    for (const e of this.stampCache.values()) stampBytes += this._estimateBitmapBytes(e);
+    const glyphAtlasEstBytes = _GLYPH_ATLAS_CACHE.size * 256;
+    const underFillStyleCacheBytes = _UNDER_FILL_STYLE_CACHE.size * 96;
+    return {
+      bitmapLruBytes: this.currentBitmapBytes,
+      maxBitmapBytes: this.maxBitmapBytes,
+      cachedBitmaps: this._lruCategory.size,
+      maxBitmaps: this.maxBitmaps,
+      splitBytes: { frameBytes, effectBytes, stampBytes },
+      rawPackEstBytes,
+      pinnedPacksLoaded,
+      bossPacksLoaded,
+      maxBossPacks: this.maxBossPacks,
+      rasterQueueEntries: this.rasterQueue.size,
+      rasterQueueBytes,
+      glyphAtlasEntries: _GLYPH_ATLAS_CACHE.size,
+      glyphAtlasEstBytes,
+      underFillStyleCacheBytes,
     };
   }
 }

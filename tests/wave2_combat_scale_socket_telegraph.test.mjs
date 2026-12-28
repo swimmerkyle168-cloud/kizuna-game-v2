@@ -55,8 +55,10 @@ function sha256File(relPath) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
-test('Wave 2.1: Frost-anchored BASE_BOSS_SCALE = 0.6812 and 30-boss 2-decimal multipliers with zero double-scaling', () => {
-  assert.equal(BASE_BOSS_SCALE, 0.6812);
+test('Wave 2.1: Frost-anchored BASE_BOSS_SCALE = 1.0094 (2.6x4.05 cells) and 30-boss 2-decimal multipliers with zero double-scaling', () => {
+  assert.equal(BASE_BOSS_SCALE, 1.0094);
+  assert.equal(FROST_VISIBLE_BODY_BENCHMARK.cellW, 2.6);
+  assert.equal(FROST_VISIBLE_BODY_BENCHMARK.cellH, 4.05);
   assert.equal(FROST_VISIBLE_BODY_BENCHMARK.visRows, 34);
   assert.equal(FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH, 139);
 

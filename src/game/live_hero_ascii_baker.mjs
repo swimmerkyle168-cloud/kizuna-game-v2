@@ -17,7 +17,7 @@
 
 import { BAKE_PITCH_DEG, FLOOR_SQUASH, HEIGHT_SCALE, pitchPoint38 } from '../shared/projection_38deg.mjs';
 
-const HD_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+const HD_RAMP = " .'`^\",:;~+_-=<>!*#%@▓";
 
 // Cartridge-era precomputed LUTs (256-entry Float32Arrays built once at module load, 0 inner-loop Math.pow)
 const _SPEC_POW9_LUT = new Float32Array(256);
@@ -271,11 +271,11 @@ export function bakeLiveHeroAsciiSprite(heroBase = 'sev', appearance = null, dir
   const cosY = Math.cos(yaw);
   const facingFront = cosY > -0.15;
 
-  // Ultra-fine Lina/Frost-grade micro-ASCII grid: 108 cols x 144 rows (exact logicalW/logicalH & GROUND_ANCHOR preserved!)
-  const cols = 108;
-  const rows = 144;
-  const cellW = 1.29;
-  const cellH = 1.74;
+  // Crisp legible ASCII grid: 40 cols x 54 rows (preserves exact logicalW=140 / logicalH=252 & GROUND_ANCHOR ratios)
+  const cols = 40;
+  const rows = 54;
+  const cellW = 3.5;
+  const cellH = 4.65;
   const dpr = 2;
   const logicalW = Math.ceil(cols * cellW);
   const logicalH = Math.ceil(rows * cellH);
@@ -353,7 +353,8 @@ export function bakeLiveHeroAsciiSprite(heroBase = 'sev', appearance = null, dir
 
   ctx.save();
   ctx.scale(dpr, dpr);
-  ctx.font = `700 ${(cellH * 1.12).toFixed(1)}px "JetBrains Mono", Consolas, monospace`;
+  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
+  ctx.font = `700 ${Math.max(4, Math.round(cellH))}px "JetBrains Mono", Consolas, monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
@@ -675,11 +676,10 @@ export function bakeLiveHeroAsciiSprite(heroBase = 'sev', appearance = null, dir
       const liftG = Math.min(255, Math.max(8, Math.round(finalRgb[1] * (0.94 + chiaroscuroLift * 0.24) + 4)));
       const liftB = Math.min(255, Math.max(8, Math.round(finalRgb[2] * (0.94 + chiaroscuroLift * 0.24) + 6)));
 
-      // Full 70+ character chiaroscuro calligraphic ramp + directional edge ink alignment
-      const surfaceHash = (col * 17 + row * 31 + ((col * row) & 15)) % 7 - 3;
+      // Full 70+ character chiaroscuro calligraphic ramp + directional edge ink alignment (zero random jitter)
       let ch;
       if (spec > 0.36 || lum > 0.88) {
-        ch = spec > 0.50 ? '@' : ((surfaceHash & 1) === 0 ? '*' : '✦');
+        ch = spec > 0.50 ? '@' : '✦';
       } else if (bestN.nz < 0.40) {
         const ax = Math.abs(bestN.nx);
         const ay = Math.abs(bestN.ny);
@@ -687,21 +687,19 @@ export function bakeLiveHeroAsciiSprite(heroBase = 'sev', appearance = null, dir
         else if (ay > ax * 1.75) ch = bestN.ny > 0 ? '─' : '_';
         else ch = (bestN.nx * bestN.ny >= 0) ? '╱' : '╲';
       } else {
-        const baseIdx = Math.round((0.14 + chiaroscuroLift * 0.84) * rampLen);
-        const ri = Math.max(2, Math.min(rampLen, baseIdx + surfaceHash));
+        const ri = Math.max(2, Math.min(rampLen, Math.round((0.14 + chiaroscuroLift * 0.84) * rampLen)));
         ch = HD_RAMP[ri];
       }
 
-      // Universal opaque hue-harmonized body underlay (#060a12 @ 0.97) eliminates terrain bleed-through
-      // while preserving 100% transparent exterior gaps between limbs, cloaks, and weapons.
-      const ur = Math.round(6 * 0.78 + liftR * 0.22);
-      const ug = Math.round(10 * 0.78 + liftG * 0.22);
-      const ub = Math.round(18 * 0.78 + liftB * 0.22);
-      ctx.fillStyle = `rgba(${ur},${ug},${ub},0.97)`;
-      ctx.fillRect(px - 0.25, py - 0.25, cellW + 0.55, cellH + 0.55);
+      // Material-matched backing strictly inside each occupied integer-aligned cell (zero bleed outside cell)
+      const ur = Math.round(liftR * 0.22);
+      const ug = Math.round(liftG * 0.22);
+      const ub = Math.round(liftB * 0.26);
+      ctx.fillStyle = `rgba(${ur},${ug},${ub},0.88)`;
+      ctx.fillRect(Math.floor(px), Math.floor(py), Math.ceil(cellW), Math.ceil(cellH));
 
       ctx.fillStyle = `rgb(${liftR},${liftG},${liftB})`;
-      ctx.fillText(ch, px + cellW * 0.5, py + cellH * 0.52);
+      ctx.fillText(ch, Math.round(px + cellW * 0.5), Math.round(py + cellH * 0.52));
     }
   }
   ctx.restore();
@@ -710,8 +708,8 @@ export function bakeLiveHeroAsciiSprite(heroBase = 'sev', appearance = null, dir
     const oldest = _HERO_BAKE_CACHE.keys().next().value;
     _HERO_BAKE_CACHE.delete(oldest);
   }
-  // Compute dual WEAPON_TIP_R socket (right hand) at 38° pitch relative to GROUND_ANCHOR
-  const rawHandRx = -shHalf * 1.18;
+  // Compute dual WEAPON_TIP_R socket (right hand) aligned with drawn pRHand (+shHalf side) at 38° pitch
+  const rawHandRx = shHalf * 1.18;
   const rawHandRy = yWaist - 0.10 * hs;
   const rawHandRz = 0.24;
   const wWorldX = rawHandRx * cosY + rawHandRz * sinY;
@@ -793,10 +791,10 @@ export function bakeLiveHeroAsciiFaceInset(heroBase = 'sev', appearance = null) 
   const facial = app.facialHairOrAccessory || 'none';
   const lipRgb = isFem ? [196, 86, 102] : [148, 86, 82];
 
-  const cols = 48;
-  const rows = 48;
-  const cellW = 1.52;
-  const cellH = 1.625;
+  const cols = 16;
+  const rows = 16;
+  const cellW = 4.5;
+  const cellH = 4.8;
   const dpr = 2;
   const logicalW = Math.ceil(cols * cellW);
   const logicalH = Math.ceil(rows * cellH);
@@ -811,9 +809,10 @@ export function bakeLiveHeroAsciiFaceInset(heroBase = 'sev', appearance = null) 
 
   ctx.save();
   ctx.scale(dpr, dpr);
+  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#07080e';
   ctx.fillRect(0, 0, logicalW, logicalH);
-  ctx.font = `700 ${(cellH * 1.15).toFixed(1)}px "JetBrains Mono", monospace`;
+  ctx.font = `700 ${Math.max(4, Math.round(cellH))}px "JetBrains Mono", monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
@@ -902,12 +901,12 @@ export function bakeLiveHeroAsciiFaceInset(heroBase = 'sev', appearance = null) 
       const lit = shadeRgb(rgb, diff, 0.15, rim, pal.trim, 1.0);
       const lum = (0.2126 * lit[0] + 0.7152 * lit[1] + 0.0722 * lit[2]) / 255;
 
-      ctx.fillStyle = `rgba(${(lit[0] * 0.25) | 0},${(lit[1] * 0.25) | 0},${(lit[2] * 0.25) | 0},0.9)`;
-      ctx.fillRect(px, py, Math.ceil(cellW + 0.2), Math.ceil(cellH + 0.2));
+      ctx.fillStyle = `rgba(${(lit[0] * 0.25) | 0},${(lit[1] * 0.25) | 0},${(lit[2] * 0.25) | 0},0.88)`;
+      ctx.fillRect(Math.floor(px), Math.floor(py), Math.ceil(cellW), Math.ceil(cellH));
 
       const ri = Math.max(4, Math.min(rampLen, Math.round((0.20 + lum * 0.78) * rampLen)));
       ctx.fillStyle = `rgb(${lit[0]},${lit[1]},${lit[2]})`;
-      ctx.fillText(HD_RAMP[ri], px + cellW * 0.5, py + cellH * 0.52);
+      ctx.fillText(HD_RAMP[ri], Math.round(px + cellW * 0.5), Math.round(py + cellH * 0.52));
     }
   }
   ctx.restore();

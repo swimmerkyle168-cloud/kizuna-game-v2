@@ -32,6 +32,25 @@ Target: **60 FPS (16.67 ms frame duration)**.
 - UI and main-thread work: 1.5 ms
 - Headroom: 4.17 ms
 
+## 5B. Memory Budget — PSP-2000 / PSP-3000 Class (64 MB Game-Managed Runtime Target)
+Replaces prior N64-class cartridge assumptions while preserving every zero-GC, atlas, RLE1, and DMA streaming optimization. Visual quality (`1,152,000` ASCII micro-samples, `128` authorized glyphs, cached opaque silhouette underlays, `512` partitioned SoA projectiles) must NEVER be reduced to save bytes.
+
+**Game-Managed Runtime Memory (`PSP_MEMORY_BUDGET_BYTES`, exact `64 MiB` cap):**
+- `KPACK / Sprite & Opaque Underlay LRU Cache`: **24 MB** (`maxBitmaps = 256`, `maxBossPacks = 3` in game / `2` default constructor)
+- `3D Geometry, Rigs & Animation Buffers`: **12 MB**
+- `Audio & SFX Buffers`: **10 MB**
+- `Simulation SoA Pools & Deterministic Combat State`: **6 MB** (`512` proj [256/256], `400` particles, `128` hitboxes, `64` float texts)
+- `UI, 233-Item Catalog & Runtime Registries`: **4 MB** (`kizuna_items_db_233.mjs` ~243 KB, lore ~600 KB, glyph tile cache)
+- `Streaming Scratchpad & Transition Headroom`: **8 MB** (`rasterQueue` scratchpads, inflight decode buffers)
+
+**Strictly Separated Budgets (NEVER conflated with the 64 MB target):**
+- **JavaScript Heap**: `performance.memory.usedJSHeapSize` (diagnostic only)
+- **GPU Textures, Buffers & Render Targets (VRAM estimate)**: computed deterministically from `renderer.info.memory` + tracked `width * height * bpp` (`getGpuMemoryEstimate()`)
+- **Editor / Creator Forge Memory**: tracked separately and stripped from `dist_standalone/`
+- **Development Reference Media (`public/assets/aistudio/`) & `1,200 MB` Workspace Disk Budget**: excluded from runtime RAM and `dist_standalone/`
+- **Standalone Release Package Size**: verified independently via `scripts/check_lean_budgets.mjs`
+
+
 ## 6. Integrated Graphics Testing
 Test on representative integrated-graphics hardware across idle arena, ordinary combat, multiple mobs, elite encounters, boss encounters, and maximum visual-effect density.
 

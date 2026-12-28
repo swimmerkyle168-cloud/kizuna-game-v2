@@ -886,49 +886,6 @@ function buildGothicWallBay(width, height, stoneMat, darkStoneMat, trimMat, iron
 
 // buildWarlockStatue imported from ./world_scene_modular_kit.mjs (M10).
 
-// Helper: D2R-style Wrought-Iron Spear Fence Palisade on Low Stone Curb
-function buildIronPalisade(length, height, stoneMat, ironMat, postCount = 7) {
-  const grp = new THREE.Group();
-  const curb = new THREE.Mesh(new THREE.BoxGeometry(length, 0.36, 0.42), stoneMat);
-  curb.position.y = 0.18;
-  curb.castShadow = true;
-  curb.receiveShadow = true;
-  grp.add(curb);
-
-  for (const s of [-1, 1]) {
-    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.48, height + 0.52, 0.52), stoneMat);
-    pier.position.set(s * length * 0.5, (height + 0.52) * 0.5, 0);
-    pier.castShadow = true;
-    pier.receiveShadow = true;
-    grp.add(pier);
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.38, 4), stoneMat);
-    cap.position.set(s * length * 0.5, height + 0.70, 0);
-    cap.rotation.y = Math.PI * 0.25;
-    grp.add(cap);
-  }
-
-  for (const ry of [height * 0.42, height * 0.88]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(length - 0.3, 0.07, 0.08), ironMat);
-    rail.position.y = 0.36 + ry;
-    grp.add(rail);
-  }
-
-  const barGeo = new THREE.CylinderGeometry(0.032, 0.032, height, 5);
-  const tipGeo = new THREE.ConeGeometry(0.065, 0.22, 4);
-  for (let i = 0; i < postCount; i++) {
-    const frac = (i + 0.5) / postCount - 0.5;
-    const x = frac * (length - 0.75);
-    const bar = new THREE.Mesh(barGeo, ironMat);
-    bar.position.set(x, 0.36 + height * 0.5, 0);
-    bar.castShadow = true;
-    grp.add(bar);
-    const tip = new THREE.Mesh(tipGeo, ironMat);
-    tip.position.set(x, 0.36 + height + 0.11, 0);
-    grp.add(tip);
-  }
-  return grp;
-}
-
 // Helper: Twisted Gnarled Gothic Deadwood / Briar Tree (no lollipop spheres!)
 function buildGnarledTree(barkMat, foliageMat = null, seed = 1) {
   const grp = new THREE.Group();
@@ -1679,6 +1636,16 @@ let _arenaSceneBundle = null;
 let _portraitAscii = null;
 let _portraitSceneBundle = null;
 
+export const UNIFIED_WORLD_ASCII_PROFILE = Object.freeze({
+  edgeThreshold: 0.15,
+  depthEdgeWeight: 21.0,
+  ambientFloor: 0.06,
+  contrast: 0.90,
+  saturation: 1.16,
+  exposure: 1.14,
+  shadowFloorHex: '#04060c',
+});
+
 function ensureTitleAscii(W, H) {
   if (_titleAscii && !_titleAscii.supported) return null;
   if (!_titleAscii) {
@@ -1687,220 +1654,13 @@ function ensureTitleAscii(W, H) {
       height: H,
       dynamicGrid: true,
       targetCells: 1152000,
-      edgeThreshold: 0.22,
-      depthEdgeWeight: 18.0,
-      ambientFloor: 0.10,
-      contrast: 0.78,
-      saturation: 1.15,
-      shadowFloorHex: '#030408',
-      exposure: 1.15,
+      ...UNIFIED_WORLD_ASCII_PROFILE,
     });
     if (!_titleAscii.supported) return null;
     if (typeof window !== 'undefined') window.__KIZUNA_TITLE_ASCII__ = _titleAscii;
   }
   _titleAscii.setSize(W, H);
   return _titleAscii;
-}
-
-function buildCourtyardBuildingWing(opts) {
-  const {
-    width = 6.2,
-    depth = 5.4,
-    groundH = 3.2,
-    upperH = 2.85,
-    roofH = 2.75,
-    stoneMat,
-    plasterMat,
-    woodMat,
-    roofMat,
-    trimMat,
-    windowLitMat,
-    ironMat,
-    faceDir = 1, // +1 faces +X (left wing facing courtyard), -1 faces -X (right wing facing courtyard)
-    hasChimney = true,
-  } = opts;
-
-  const grp = new THREE.Group();
-  grp.name = faceDir > 0 ? 'CITADEL_BUILDING_WING_L' : 'CITADEL_BUILDING_WING_R';
-
-  // Ground masonry story (load-bearing stone base with recessed arched oak door & warm lit windows)
-  const baseFooting = new THREE.Mesh(new THREE.BoxGeometry(depth + 0.36, 0.38, width + 0.36), stoneMat);
-  baseFooting.position.y = 0.19;
-  baseFooting.receiveShadow = true;
-  baseFooting.castShadow = true;
-  grp.add(baseFooting);
-
-  const groundBox = new THREE.Mesh(new THREE.BoxGeometry(depth, groundH, width), stoneMat);
-  groundBox.position.y = groundH * 0.5;
-  groundBox.castShadow = true;
-  groundBox.receiveShadow = true;
-  grp.add(groundBox);
-
-  // Heavy oak bressummer cornice separating ground masonry from overhanging half-timbered upper story
-  const beamBelt = new THREE.Mesh(new THREE.BoxGeometry(depth + 0.42, 0.24, width + 0.32), woodMat);
-  beamBelt.position.y = groundH + 0.10;
-  beamBelt.castShadow = true;
-  grp.add(beamBelt);
-
-  // Overhanging upper half-timbered story (warm cream-ochre plaster infill framed by dark oak posts & cross braces)
-  const uD = depth + 0.34;
-  const uW = width + 0.18;
-  const upperBox = new THREE.Mesh(new THREE.BoxGeometry(uD, upperH, uW), plasterMat);
-  upperBox.position.y = groundH + 0.22 + upperH * 0.5;
-  upperBox.castShadow = true;
-  upperBox.receiveShadow = true;
-  grp.add(upperBox);
-
-  const faceX = faceDir * (uD * 0.5 + 0.02);
-  const groundFaceX = faceDir * (depth * 0.5 + 0.02);
-
-  // Timber framing vertical posts & horizontal rails on courtyard-facing facade
-  const postCount = 4;
-  for (let pi = 0; pi < postCount; pi++) {
-    const pz = -uW * 0.46 + (pi / (postCount - 1)) * (uW * 0.92);
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, upperH + 0.08, 0.18), woodMat);
-    post.position.set(faceX, groundH + 0.22 + upperH * 0.5, pz);
-    post.castShadow = true;
-    grp.add(post);
-  }
-  const midRail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, uW + 0.04), woodMat);
-  midRail.position.set(faceX, groundH + 0.22 + upperH * 0.50, 0);
-  grp.add(midRail);
-  const topPlate = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.20, uW + 0.12), woodMat);
-  topPlate.position.set(faceX, groundH + 0.22 + upperH, 0);
-  grp.add(topPlate);
-
-  // Ground-floor recessed arched oak door + stone voussoir surround + wrought-iron wall lantern
-  const doorZ = -width * 0.16;
-  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.38, 1.48), trimMat);
-  doorFrame.position.set(groundFaceX, 1.19, doorZ);
-  grp.add(doorFrame);
-  const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.18, 1.16), woodMat);
-  doorLeaf.position.set(groundFaceX + faceDir * 0.04, 1.09, doorZ);
-  grp.add(doorLeaf);
-
-  // Ground-floor warm glowing arched window
-  const gWinZ = width * 0.24;
-  const gWinFrame = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.56, 1.16), stoneMat);
-  gWinFrame.position.set(groundFaceX, 1.72, gWinZ);
-  grp.add(gWinFrame);
-  const gWinGlass = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.30, 0.90), windowLitMat);
-  gWinGlass.position.set(groundFaceX + faceDir * 0.06, 1.72, gWinZ);
-  grp.add(gWinGlass);
-  const gWinMullionV = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.32, 0.07), woodMat);
-  gWinMullionV.position.set(groundFaceX + faceDir * 0.08, 1.72, gWinZ);
-  grp.add(gWinMullionV);
-  const gWinMullionH = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.92), woodMat);
-  gWinMullionH.position.set(groundFaceX + faceDir * 0.08, 1.72, gWinZ);
-  grp.add(gWinMullionH);
-
-  // Upper-story twin warm glowing mullioned windows with timber sills & shutters
-  for (const wz of [-width * 0.22, width * 0.22]) {
-    const wy = groundH + 0.22 + upperH * 0.56;
-    const winGlass = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.16, 0.92), windowLitMat);
-    winGlass.position.set(faceX + faceDir * 0.02, wy, wz);
-    grp.add(winGlass);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 1.16), woodMat);
-    sill.position.set(faceX + faceDir * 0.06, wy - 0.64, wz);
-    grp.add(sill);
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 1.14), woodMat);
-    lintel.position.set(faceX + faceDir * 0.04, wy + 0.64, wz);
-    grp.add(lintel);
-    const mv = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.18, 0.06), woodMat);
-    mv.position.set(faceX + faceDir * 0.05, wy, wz);
-    grp.add(mv);
-    const mh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.94), woodMat);
-    mh.position.set(faceX + faceDir * 0.05, wy, wz);
-    grp.add(mh);
-  }
-
-  // Hanging forged-iron wall lantern attached physically to stone wall beside door
-  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.08), ironMat);
-  bracket.position.set(groundFaceX + faceDir * 0.38, 2.38, doorZ + 0.88);
-  grp.add(bracket);
-  const lanternCap = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.18, 4), ironMat);
-  lanternCap.position.set(groundFaceX + faceDir * 0.68, 2.24, doorZ + 0.88);
-  lanternCap.rotation.y = Math.PI * 0.25;
-  grp.add(lanternCap);
-  const lanternGlow = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.30, 0.22), windowLitMat);
-  lanternGlow.position.set(groundFaceX + faceDir * 0.68, 2.04, doorZ + 0.88);
-  grp.add(lanternGlow);
-
-  // Steep pitched terracotta / warm-slate tiled roof (true extruded triangular prism!)
-  const roofBaseY = groundH + 0.22 + upperH;
-  const rHalfD = uD * 0.5 + 0.52;
-  const roofShape = new THREE.Shape();
-  roofShape.moveTo(-rHalfD, 0);
-  roofShape.lineTo(0, roofH);
-  roofShape.lineTo(rHalfD, 0);
-  roofShape.closePath();
-  const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: uW + 0.56, bevelEnabled: false });
-  roofGeo.translate(0, 0, -(uW + 0.56) * 0.5);
-  const roofMesh = new THREE.Mesh(roofGeo, roofMat);
-  roofMesh.position.y = roofBaseY;
-  roofMesh.castShadow = true;
-  roofMesh.receiveShadow = true;
-  grp.add(roofMesh);
-
-  // Ridge beam capping roof crest
-  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, uW + 0.66), trimMat);
-  ridge.position.y = roofBaseY + roofH;
-  grp.add(ridge);
-
-  // Solid stone chimney rising cleanly through the pitched roof
-  if (hasChimney) {
-    const chimH = roofH + 1.45;
-    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.92, chimH, 0.96), stoneMat);
-    chimney.position.set(-faceDir * (depth * 0.22), roofBaseY + chimH * 0.5 - 0.15, width * 0.28);
-    chimney.castShadow = true;
-    grp.add(chimney);
-    const chimCap = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.18, 1.16), trimMat);
-    chimCap.position.set(-faceDir * (depth * 0.22), roofBaseY + chimH - 0.12, width * 0.28);
-    grp.add(chimCap);
-  }
-
-  return grp;
-}
-
-function buildCourtyardCypressTree(trunkMat, leafDarkMat, leafLightMat, seed = 1) {
-  const grp = new THREE.Group();
-  const hScale = 0.86 + (seed % 3) * 0.12;
-  // Tapered gnarled dark bark trunk with visible root flare
-  const rootFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 0.42, 7), trunkMat);
-  rootFlare.position.y = 0.21;
-  grp.add(rootFlare);
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.22, 1.85 * hScale, 7), trunkMat);
-  trunk.position.y = 0.92 * hScale;
-  trunk.castShadow = true;
-  grp.add(trunk);
-
-  // Organic layered dark pine/cypress bough clusters (ZERO plastic geometric traffic cones!)
-  const clusters = [
-    { x: 0.0,   y: 1.95, z: 0.0,   sx: 1.05, sy: 0.68, sz: 1.02, mat: leafDarkMat },
-    { x: -0.46, y: 2.02, z: 0.28,  sx: 0.66, sy: 0.50, sz: 0.62, mat: leafLightMat },
-    { x: 0.48,  y: 2.15, z: -0.22, sx: 0.64, sy: 0.48, sz: 0.60, mat: leafDarkMat },
-    { x: 0.08,  y: 2.68, z: 0.08,  sx: 0.86, sy: 0.62, sz: 0.84, mat: leafDarkMat },
-    { x: -0.34, y: 2.74, z: -0.20, sx: 0.54, sy: 0.44, sz: 0.52, mat: leafLightMat },
-    { x: 0.30,  y: 2.86, z: 0.24,  sx: 0.52, sy: 0.42, sz: 0.50, mat: leafLightMat },
-    { x: -0.05, y: 3.36, z: 0.02,  sx: 0.66, sy: 0.58, sz: 0.64, mat: leafDarkMat },
-    { x: 0.22,  y: 3.45, z: -0.14, sx: 0.42, sy: 0.38, sz: 0.40, mat: leafLightMat },
-    { x: 0.0,   y: 3.98, z: 0.0,   sx: 0.44, sy: 0.54, sz: 0.42, mat: leafLightMat },
-    { x: 0.02,  y: 4.46, z: 0.0,   sx: 0.24, sy: 0.38, sz: 0.24, mat: leafDarkMat },
-  ];
-  const lobeGeo = new THREE.IcosahedronGeometry(0.76, 1);
-  for (let i = 0; i < clusters.length; i++) {
-    const c = clusters[i];
-    const m = new THREE.Mesh(lobeGeo, c.mat);
-    const jx = Math.sin(seed * 3.1 + i * 2.3) * 0.07;
-    const jz = Math.cos(seed * 2.7 + i * 1.9) * 0.07;
-    m.position.set(c.x + jx, c.y * hScale, c.z + jz);
-    m.scale.set(c.sx, c.sy * hScale, c.sz);
-    m.rotation.set(seed * 0.4 + i * 0.7, seed + i * 1.1, i * 0.3);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    grp.add(m);
-  }
-  return grp;
 }
 
 function buildSanctuaryFloweringTree(trunkMat, _darkFoliageMat, _brightFoliageMat, _blossomMat = null, seed = 1) {
@@ -3239,6 +2999,243 @@ function createTitleCathedralScene3D(ascii) {
   heroLight.position.set(0, 2.35, -1.6);
   scene.add(heroLight);
 
+  // Reusable Tier-1 Cinematic Storytelling Props (hidden during normal title mode; zero per-frame allocations)
+  const sahraStoryGroup = new THREE.Group();
+  sahraStoryGroup.visible = false;
+  // Sahra's dropped leather satchel + scroll resting on the sunlit courtyard terrace
+  const cinSatchelBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.30, 0.22), leatherSatchelMat);
+  cinSatchelBody.position.set(1.55, 0.72, 3.15);
+  cinSatchelBody.rotation.set(0.18, -0.52, 0.14);
+  cinSatchelBody.castShadow = true;
+  cinSatchelBody.receiveShadow = true;
+  sahraStoryGroup.add(cinSatchelBody);
+  const cinSatchelFlap = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.10, 0.24), leatherSatchelMat);
+  cinSatchelFlap.position.set(1.55, 0.85, 3.16);
+  cinSatchelFlap.rotation.set(0.24, -0.52, 0.14);
+  sahraStoryGroup.add(cinSatchelFlap);
+  const cinSatchelClasp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), trimMat);
+  cinSatchelClasp.position.set(1.48, 0.78, 3.26);
+  sahraStoryGroup.add(cinSatchelClasp);
+  const cinScrollMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.36, 8), blossomIvoryMat);
+  cinScrollMesh.position.set(1.26, 0.63, 3.38);
+  cinScrollMesh.rotation.set(Math.PI * 0.5, 0.2, 0.82);
+  sahraStoryGroup.add(cinScrollMesh);
+  // Stone terrace post & Sahra's fluttering crimson ribbon caught in the golden-hour breeze
+  const cinRibbonPost = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.12, 0.32), marbleMat);
+  cinRibbonPost.position.set(2.35, 1.06, 3.35);
+  cinRibbonPost.castShadow = true;
+  cinRibbonPost.receiveShadow = true;
+  sahraStoryGroup.add(cinRibbonPost);
+  const cinRibbonPostCap = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.12, 0.40), trimMat);
+  cinRibbonPostCap.position.set(2.35, 1.65, 3.35);
+  sahraStoryGroup.add(cinRibbonPostCap);
+  const ribbonSegments = [];
+  const cinRibbonSegGeo = new THREE.PlaneGeometry(0.28, 0.085);
+  for (let ri = 0; ri < 4; ri++) {
+    const seg = new THREE.Mesh(cinRibbonSegGeo, bannerMat);
+    seg.position.set(2.50 + ri * 0.24, 1.54 - ri * 0.05, 3.35);
+    sahraStoryGroup.add(seg);
+    ribbonSegments.push(seg);
+  }
+  scene.add(sahraStoryGroup);
+
+  // Fractured Abyssal Threshold Fissure (visible during happi_search & chasm_fall)
+  const fissureGroup = new THREE.Group();
+  fissureGroup.visible = false;
+  const fissureCoreMat = tagAsciiMaterialFamily(
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
+    'ENERGY',
+    { roughnessOverride: 0.18 }
+  );
+  const fissureHaloMat = tagAsciiMaterialFamily(
+    new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.58, side: THREE.DoubleSide }),
+    'ENERGY',
+    { roughnessOverride: 0.22 }
+  );
+  const fissureCore = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 3.6), fissureCoreMat);
+  fissureCore.rotation.x = -Math.PI * 0.5;
+  fissureCore.position.set(0.0, 0.57, 3.65);
+  fissureGroup.add(fissureCore);
+  const fissureHalo = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 4.2), fissureHaloMat);
+  fissureHalo.rotation.x = -Math.PI * 0.5;
+  fissureHalo.position.set(0.0, 0.56, 3.65);
+  fissureGroup.add(fissureHalo);
+  for (let fi = 0; fi < 6; fi++) {
+    const side = (fi & 1) === 0 ? -1 : 1;
+    const zOff = (Math.floor(fi / 2) - 1) * 1.12;
+    const shard = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.88), darkStoneMat);
+    shard.position.set(side * (0.96 + (fi % 3) * 0.12), 0.62, 3.65 + zOff);
+    shard.rotation.set(0.08 * side, 0.22 * (fi - 2.5), -0.18 * side);
+    shard.castShadow = true;
+    shard.receiveShadow = true;
+    fissureGroup.add(shard);
+  }
+  scene.add(fissureGroup);
+
+  const fissureLight = new THREE.PointLight(0x38bdf8, 0.0, 14, 1.5);
+  fissureLight.position.set(0.0, 1.15, 3.65);
+  scene.add(fissureLight);
+
+  // Pre-allocated color/vector scratch constants so cinematic lighting shifts have zero GC pressure
+  const _titleDefaults = {
+    bg: new THREE.Color(0x0b1b36),
+    fogColor: new THREE.Color(0x162d4f),
+    fogDensity: 0.013,
+    skyZenith: new THREE.Color(0x060d1e),
+    skyMid: new THREE.Color(0x0e1f3e),
+    skyHorizon: new THREE.Color(0x1a3458),
+    skyMoonGlow: new THREE.Color(0x94bef0),
+    skyMoonDir: new THREE.Vector3(0.42, 0.34, -0.84).normalize(),
+    hemiSky: new THREE.Color(0x628cd0),
+    hemiGround: new THREE.Color(0x2a241f),
+    hemiIntensity: 0.98,
+    sunColor: new THREE.Color(0xc4ddff),
+    sunIntensity: 1.85,
+    sunPos: new THREE.Vector3(12, 18, 10),
+    rimColor: new THREE.Color(0x78beff),
+    rimIntensity: 0.36,
+    camFov: 52,
+  };
+  const _cinColorA = new THREE.Color();
+  const _cinColorB = new THREE.Color();
+
+  function restoreTitleDefaults() {
+    sahraStoryGroup.visible = false;
+    fissureGroup.visible = false;
+    fissureLight.intensity = 0.0;
+    scene.background.copy(_titleDefaults.bg);
+    scene.fog.color.copy(_titleDefaults.fogColor);
+    scene.fog.density = _titleDefaults.fogDensity;
+    skyMat.uniforms.uZenith.value.copy(_titleDefaults.skyZenith);
+    skyMat.uniforms.uMid.value.copy(_titleDefaults.skyMid);
+    skyMat.uniforms.uHorizon.value.copy(_titleDefaults.skyHorizon);
+    skyMat.uniforms.uMoonGlow.value.copy(_titleDefaults.skyMoonGlow);
+    skyMat.uniforms.uMoonDir.value.copy(_titleDefaults.skyMoonDir);
+    hemi.color.copy(_titleDefaults.hemiSky);
+    hemi.groundColor.copy(_titleDefaults.hemiGround);
+    hemi.intensity = _titleDefaults.hemiIntensity;
+    sunDirLight.color.copy(_titleDefaults.sunColor);
+    sunDirLight.intensity = _titleDefaults.sunIntensity;
+    sunDirLight.position.copy(_titleDefaults.sunPos);
+    rearRim.color.copy(_titleDefaults.rimColor);
+    rearRim.intensity = _titleDefaults.rimIntensity;
+    if (cam.fov !== _titleDefaults.camFov) {
+      cam.fov = _titleDefaults.camFov;
+      cam.updateProjectionMatrix();
+    }
+  }
+
+  function applyCinematicShot(shotFocus, progress, tick, animScale, opts = {}) {
+    const p = Math.max(0, Math.min(1, Number(progress) || 0));
+    const t = (tick * animScale) / 60;
+    // Step shared living world props (braziers, banners, clouds, birds, petals, embers) first
+    update(tick, animScale, opts.heroState || null, 'cinematic', true);
+    restoreTitleDefaults();
+
+    if (shotFocus === 'sahra_missing') {
+      // Shot 1: Golden-Hour Sanctuary Courtyard — tracking past balustrade, blossoming trees & Sahra's ribbon/satchel
+      sahraStoryGroup.visible = true;
+      scene.background.setHex(0x281e27);
+      scene.fog.color.setHex(0x473337);
+      scene.fog.density = 0.011;
+      skyMat.uniforms.uZenith.value.setHex(0x182747);
+      skyMat.uniforms.uMid.value.setHex(0x69424f);
+      skyMat.uniforms.uHorizon.value.setHex(0xde9159);
+      skyMat.uniforms.uMoonGlow.value.setHex(0xffe7ad);
+      skyMat.uniforms.uMoonDir.value.set(-0.54, 0.26, -0.80).normalize();
+      hemi.color.setHex(0xffcb8c);
+      hemi.groundColor.setHex(0x4a3529);
+      hemi.intensity = 1.24;
+      sunDirLight.color.setHex(0xffdca3);
+      sunDirLight.intensity = 2.65;
+      sunDirLight.position.set(-14, 11.5, 9);
+      rearRim.color.setHex(0xffab6e);
+      rearRim.intensity = 0.56;
+      lightL.intensity *= 0.65;
+      lightR.intensity *= 0.65;
+      for (let ri = 0; ri < ribbonSegments.length; ri++) {
+        const seg = ribbonSegments[ri];
+        const wave = Math.sin(t * 3.1 + ri * 0.95) * (0.04 + ri * 0.032);
+        seg.position.y = 1.54 - ri * 0.045 + wave;
+        seg.position.z = 3.35 + Math.cos(t * 2.4 + ri * 0.8) * (0.02 + ri * 0.025);
+        seg.rotation.z = Math.sin(t * 3.1 + ri * 0.95) * 0.22;
+      }
+      cam.fov = 48;
+      cam.updateProjectionMatrix();
+      cam.position.set(-3.6 + p * 5.1, 2.38 - p * 0.34, 9.1 - p * 2.55);
+      cam.lookAt(0.35 + p * 1.48, 1.48 - p * 0.24, 2.65 - p * 0.55);
+    } else if (shotFocus === 'happi_search') {
+      // Shot 2: Dusk-to-Indigo Perimeter Search — camera pushing across flagstones toward fractured threshold
+      fissureGroup.visible = true;
+      _cinColorA.setHex(0x1f192f);
+      _cinColorB.setHex(0x091326);
+      scene.background.copy(_cinColorA).lerp(_cinColorB, p);
+      _cinColorA.setHex(0x33253b);
+      _cinColorB.setHex(0x112540);
+      scene.fog.color.copy(_cinColorA).lerp(_cinColorB, p);
+      scene.fog.density = 0.015 + p * 0.004;
+      skyMat.uniforms.uZenith.value.setHex(0x0a1024).lerp(_cinColorB.setHex(0x050b1a), p);
+      skyMat.uniforms.uMid.value.setHex(0x3a243d).lerp(_cinColorB.setHex(0x0e203d), p);
+      skyMat.uniforms.uHorizon.value.setHex(0x8c4d45).lerp(_cinColorB.setHex(0x173557), p);
+      skyMat.uniforms.uMoonGlow.value.setHex(0xd4a47c).lerp(_cinColorB.setHex(0x8cc2f5), p);
+      hemi.color.setHex(0x8e729c).lerp(_cinColorB.setHex(0x4b77b8), p);
+      hemi.groundColor.setHex(0x282128);
+      hemi.intensity = 1.02 - p * 0.14;
+      sunDirLight.color.setHex(0xe39c76).lerp(_cinColorB.setHex(0x8cb8eb), p);
+      sunDirLight.intensity = 1.68 - p * 0.22;
+      sunDirLight.position.set(10 - p * 4, 12, 9);
+      rearRim.color.setHex(0x52c8ff);
+      rearRim.intensity = 0.44 + p * 0.34;
+      const pulse = 0.85 + 0.15 * Math.sin(t * 6.4);
+      fissureLight.intensity = (4.8 + p * 11.2) * pulse;
+      fissureCoreMat.opacity = 0.68 + p * 0.30;
+      fissureHaloMat.opacity = 0.36 + p * 0.32;
+      cam.fov = 50;
+      cam.updateProjectionMatrix();
+      cam.position.set(-4.1 + p * 4.1, 2.52 - p * 0.52, 11.2 - p * 3.7);
+      cam.lookAt(0.0, 1.08 + p * 0.18, 3.2 - p * 1.65);
+    } else if (shotFocus === 'chasm_fall') {
+      // Shot 3: Plunging Citadel Stonework Shaft — high-angle drop toward blazing twin braziers below
+      fissureGroup.visible = true;
+      scene.background.setHex(0x050812);
+      scene.fog.color.setHex(0x0a1426);
+      scene.fog.density = 0.020;
+      skyMat.uniforms.uZenith.value.setHex(0x03060f);
+      skyMat.uniforms.uMid.value.setHex(0x081326);
+      skyMat.uniforms.uHorizon.value.setHex(0x142b47);
+      hemi.color.setHex(0x4f78ad);
+      hemi.groundColor.setHex(0x3a2014);
+      hemi.intensity = 0.82;
+      sunDirLight.color.setHex(0x9bd6ff);
+      sunDirLight.intensity = 2.15;
+      sunDirLight.position.set(0.8, 22, 2.4);
+      rearRim.color.setHex(0xff9b42);
+      rearRim.intensity = 0.65 + p * 0.45;
+      lightL.intensity = 18.0 + p * 12.5;
+      lightR.intensity = 17.5 + p * 12.5;
+      fissureLight.intensity = 8.5 * (1.0 - p * 0.55);
+      const swayX = Math.sin(t * 2.4) * (opts.reducedMotion ? 0.03 : 0.14);
+      cam.fov = 58;
+      cam.updateProjectionMatrix();
+      cam.position.set(swayX, 13.6 - p * 7.5, 5.4 - p * 2.3);
+      cam.lookAt(0.0, 1.45 - p * 0.35, 0.25 - p * 2.55);
+    } else {
+      // Shot 4 (citadel_gate): Majestic dolly-settle onto the Five-Sign Citadel Archway & real 3D banners/braziers
+      const handoff = p >= 0.78 ? Math.min(1, (p - 0.78) / 0.22) : 0;
+      const handoffSmooth = handoff * handoff * (3 - 2 * handoff);
+      cam.fov = 52;
+      cam.updateProjectionMatrix();
+      const settleY = 5.05 - p * 0.80;
+      const settleZ = 16.3 - p * 1.95;
+      cam.position.set(0.0, settleY + (4.25 - settleY) * handoffSmooth, settleZ + (14.35 - settleZ) * handoffSmooth);
+      cam.lookAt(0.0, 4.02 - p * 0.44, -4.8);
+      lightL.intensity *= 1.08 + p * 0.14;
+      lightR.intensity *= 1.08 + p * 0.14;
+      portalLight.intensity = 2.8 + p * 1.6;
+    }
+    cam.updateMatrixWorld();
+  }
+
   function update(tick, animScale, heroState, variant, hideUi = false) {
     const t = (tick * animScale) / 60;
     const isTitle = variant === 'title';
@@ -3340,6 +3337,8 @@ function createTitleCathedralScene3D(ascii) {
     scene,
     cam,
     update,
+    applyCinematicShot,
+    restoreTitleDefaults,
     dispose() {
       scene.traverse((obj) => {
         if (obj.geometry?.dispose) obj.geometry.dispose();
@@ -3381,6 +3380,7 @@ export function renderTitleCathedral3D(ctx, W, H, opts = {}) {
     return true;
   }
 
+  _titleSceneBundle.restoreTitleDefaults();
   _titleSceneBundle.cam.aspect = W / Math.max(1, H);
   _titleSceneBundle.cam.updateProjectionMatrix();
   _titleSceneBundle.update(tick, animScale, opts.heroState || null, variant, hideUi);
@@ -3400,15 +3400,9 @@ export function renderTitleCathedral3D(ctx, W, H, opts = {}) {
   }
 
   const webglCanvas = ascii.render(_titleSceneBundle.scene, _titleSceneBundle.cam, {
+    ...UNIFIED_WORLD_ASCII_PROFILE,
     menuDimWidth: (variant === 'title' && !hideUi) ? 0.19 : 0.0,
     time: (tick * animScale) / 60,
-    shadowFloorHex: '#050812',
-    edgeThreshold: 0.18,
-    depthEdgeWeight: 20.0,
-    ambientFloor: 0.08,
-    contrast: 0.90,
-    exposure: 1.16,
-    saturation: 1.14,
     passMode: opts.passMode,
   });
   _lastActiveAsciiRenderer = ascii;
@@ -3416,6 +3410,41 @@ export function renderTitleCathedral3D(ctx, W, H, opts = {}) {
   _lastTitleRenderCanvas = webglCanvas;
   _lastTitleRenderKey = cacheKey;
   _lastTitleRenderMs = nowMs;
+  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(webglCanvas, 0, 0, W, H);
+  return true;
+}
+
+/**
+ * Renders any Tier-1 Opening Cutscene shot (`sahra_missing`, `happi_search`, `chasm_fall`, `citadel_gate`)
+ * through the EXACT shared 3D Sanctuary + GPU GLSL ASCII Post-Process pipeline (`_titleSceneBundle` + `_titleAscii`,
+ * `UNIFIED_WORLD_ASCII_PROFILE`, fine 4x6/5x7 cells, 1-2px ink contours, 128 glyphs, 15 material banks).
+ * Zero additional WebGL context is ever created.
+ */
+export function renderCinematicShot3D(ctx, W, H, shotFocus = 'citadel_gate', progress = 0, tick = 0, opts = {}) {
+  if (!ctx || !isWebGlSupported()) return false;
+  const ascii = ensureTitleAscii(W, H);
+  if (!ascii) return false;
+  if (!_titleSceneBundle) {
+    _titleSceneBundle = createTitleCathedralScene3D(ascii);
+  }
+  const animScale = opts.reducedMotion ? 0 : (Number.isFinite(opts.envAnimIntensity) ? opts.envAnimIntensity : 1);
+  const p = Math.max(0, Math.min(1, Number(progress) || 0));
+
+  _titleSceneBundle.cam.aspect = W / Math.max(1, H);
+  _titleSceneBundle.applyCinematicShot(shotFocus, p, Number(tick) || 0, animScale, opts);
+
+  const webglCanvas = ascii.render(_titleSceneBundle.scene, _titleSceneBundle.cam, {
+    ...UNIFIED_WORLD_ASCII_PROFILE,
+    menuDimWidth: 0.0,
+    time: ((Number(tick) || 0) * animScale) / 60,
+    passMode: opts.passMode,
+  });
+
+  // Restore Start Screen defaults immediately so the Title Screen never inherits cinematic lighting or props
+  _titleSceneBundle.restoreTitleDefaults();
+  _lastActiveAsciiRenderer = ascii;
+  if (!webglCanvas) return false;
   if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
   ctx.drawImage(webglCanvas, 0, 0, W, H);
   return true;
@@ -3432,13 +3461,7 @@ function ensureArenaAscii(W, H) {
       height: H,
       dynamicGrid: true,
       targetCells: 1152000,
-      edgeThreshold: 0.14,
-      depthEdgeWeight: 22.0,
-      ambientFloor: 0.06,
-      contrast: 0.90,
-      saturation: 1.20,
-      shadowFloorHex: '#04060c',
-      exposure: 1.16,
+      ...UNIFIED_WORLD_ASCII_PROFILE,
     });
     if (!_arenaAscii.supported) return null;
   }
@@ -4246,9 +4269,10 @@ function createArenaBiomeScene3D(ascii) {
       const paintedFloorTex = getBiomePaintedAlbedoTexture(biomeId, ascii.renderer, repX, repY);
       if (paintedFloorTex && !_customPbrState.textureSet) {
         floorMat.map = paintedFloorTex;
-        floorMat.color.setHex(bible.restTintHex || 0xa6b8d2);
-        floorMat.roughness = bible.floorRoughness ?? 0.86;
-        floorMat.envMapIntensity = bible.floorEnvIntensity ?? 0.38;
+        floorMat.color.setHex(bible.restTintHex || 0x7c8ea8);
+        floorMat.color.multiplyScalar(0.84);
+        floorMat.roughness = bible.floorRoughness ?? 0.88;
+        floorMat.envMapIntensity = bible.floorEnvIntensity ?? 0.32;
         floorMat.needsUpdate = true;
       } else {
         floorMat.color.setHex(pal.stoneHex);
@@ -4601,7 +4625,7 @@ function createArenaBiomeScene3D(ascii) {
       tileMat.normalMap = tSet.normalMap || defaultMaterialMaps.tile.normalMap;
       tileMat.roughnessMap = tSet.roughnessMap || defaultMaterialMaps.tile.roughnessMap;
       tileMat.aoMap = tSet.aoMap || defaultMaterialMaps.tile.aoMap;
-      floorMat.color.setHex(0xc8d2e0);
+      floorMat.color.setHex(0x909eb4);
       tileMat.color.setHex(0xe2e8f0);
     } else {
       floorMat.map = defaultMaterialMaps.floor.map;
@@ -4684,23 +4708,54 @@ function createArenaBiomeScene3D(ascii) {
     syncLayout(fx, fy, fw, fh, biomeId);
 
     // Choose camera: Cinematic Perspective Cutscene Camera vs Exact 38° Orthographic Camera
+    // Supports Kojima-style continuous glide (`cutsceneCam.blendToOrtho`: 0 -> 1) straight into
+    // the exact 38° orthographic live gameplay camera pose with zero snap cut.
+    const orthoTargetX = (camX + viewW * 0.5) * WORLD_SCALE;
+    const orthoTargetZ = ((camY + viewH * 0.5) / FLOOR_SQUASH) * WORLD_SCALE;
+    const orthoDist = 50;
+    const orthoPosY = orthoDist * FLOOR_SQUASH;
+    const orthoPosZ = orthoTargetZ + orthoDist * HEIGHT_SCALE;
+
     let activeCam = orthoCam;
     if (opts.cutsceneCam && opts.cutsceneCam.active) {
       const cc = opts.cutsceneCam;
-      cineCam.aspect = viewW / Math.max(1, viewH);
-      cineCam.fov = Number(cc.fov) || 40;
-      cineCam.updateProjectionMatrix();
-      cineCam.position.set(
-        (Number(cc.posX) || (fx + fw * 0.5)) * WORLD_SCALE,
-        Math.max(0.6, (Number(cc.posZ) || 140) * WORLD_SCALE),
-        (Number(cc.posY) || (fy + fh * 0.5 + 320)) * WORLD_SCALE
-      );
-      cineCam.lookAt(
-        (Number(cc.lookX) || (fx + fw * 0.5)) * WORLD_SCALE,
-        Math.max(0.2, (Number(cc.lookZ) || 75) * WORLD_SCALE),
-        (Number(cc.lookY) || (fy + fh * 0.5)) * WORLD_SCALE
-      );
-      activeCam = cineCam;
+      const handoffBlend = Math.max(0, Math.min(1, Number(cc.blendToOrtho) || 0));
+      if (handoffBlend >= 0.995) {
+        const halfW = (viewW * 0.5 * WORLD_SCALE) / cueZoom;
+        const halfH = (viewH * 0.5 * WORLD_SCALE) / cueZoom;
+        orthoCam.left = -halfW;
+        orthoCam.right = halfW;
+        orthoCam.top = halfH;
+        orthoCam.bottom = -halfH;
+        orthoCam.updateProjectionMatrix();
+        orthoCam.position.set(orthoTargetX, orthoPosY, orthoPosZ);
+        orthoCam.lookAt(orthoTargetX, 0, orthoTargetZ);
+        activeCam = orthoCam;
+      } else {
+        const ease = handoffBlend * handoffBlend * (3 - 2 * handoffBlend);
+        const startPosX = (Number(cc.posX) || (fx + fw * 0.5)) * WORLD_SCALE;
+        const startPosY = Math.max(0.6, (Number(cc.posZ) || 140) * WORLD_SCALE);
+        const startPosZ = (Number(cc.posY) || (fy + fh * 0.5 + 320)) * WORLD_SCALE;
+        const startLookX = (Number(cc.lookX) || (fx + fw * 0.5)) * WORLD_SCALE;
+        const startLookY = Math.max(0.2, (Number(cc.lookZ) || 75) * WORLD_SCALE);
+        const startLookZ = (Number(cc.lookY) || (fy + fh * 0.5)) * WORLD_SCALE;
+        const baseFov = Number(cc.fov) || 40;
+        cineCam.aspect = viewW / Math.max(1, viewH);
+        // Narrow FOV subtly as handoff approaches orthographic projection to eliminate jump on switch
+        cineCam.fov = baseFov + (26 - baseFov) * ease;
+        cineCam.updateProjectionMatrix();
+        cineCam.position.set(
+          startPosX + (orthoTargetX - startPosX) * ease,
+          startPosY + (orthoPosY * 0.55 - startPosY) * ease,
+          startPosZ + (orthoPosZ * 0.62 - startPosZ) * ease
+        );
+        cineCam.lookAt(
+          startLookX + (orthoTargetX - startLookX) * ease,
+          startLookY * (1 - ease),
+          startLookZ + (orthoTargetZ - startLookZ) * ease
+        );
+        activeCam = cineCam;
+      }
     } else {
       const halfW = (viewW * 0.5 * WORLD_SCALE) / cueZoom;
       const halfH = (viewH * 0.5 * WORLD_SCALE) / cueZoom;
@@ -4710,11 +4765,8 @@ function createArenaBiomeScene3D(ascii) {
       orthoCam.bottom = -halfH;
       orthoCam.updateProjectionMatrix();
 
-      const targetX = (camX + viewW * 0.5) * WORLD_SCALE;
-      const targetZ = ((camY + viewH * 0.5) / FLOOR_SQUASH) * WORLD_SCALE;
-      const dist = 50;
-      orthoCam.position.set(targetX, dist * FLOOR_SQUASH, targetZ + dist * HEIGHT_SCALE);
-      orthoCam.lookAt(targetX, 0, targetZ);
+      orthoCam.position.set(orthoTargetX, orthoPosY, orthoPosZ);
+      orthoCam.lookAt(orthoTargetX, 0, orthoTargetZ);
     }
 
     // Sync wall sconce GLSL flames
@@ -4722,8 +4774,9 @@ function createArenaBiomeScene3D(ascii) {
       wallSconceFlames[i].uniforms.uTime.value = t;
     }
 
-    // Sync pooled obstacle pillars + GLSL fire plumes
+    // Sync pooled obstacle pillars + GLSL fire plumes (cap active point lights to 4 nearest to camera center)
     const obs = opts.obstacles || null;
+    const _nearestObs = [];
     for (let i = 0; i < MAX_OBS_PILLARS; i++) {
       const ob = obs && i < obs.length ? obs[i] : null;
       const pGrp = obsPool[i];
@@ -4740,10 +4793,19 @@ function createArenaBiomeScene3D(ascii) {
       pGrp.scale.set(rScale, 1, rScale);
       obsFireMats[i].uniforms.uTime.value = t;
       if (i < obsPointLights.length) {
-        const flk = 0.88 + brazierArch.flickerAmp * Math.sin(t * brazierArch.flickerHz * 0.8 + i * 2.1);
-        obsPointLights[i].position.set(ox + Math.sin(t * 7.1 + i) * 0.06, 4.05, oz);
-        obsPointLights[i].intensity = 12.5 * flk;
+        obsPointLights[i].intensity = 0;
+        const ddx = ox - orthoTargetX;
+        const ddz = oz - orthoTargetZ;
+        _nearestObs.push({ i, ox, oz, distSq: ddx * ddx + ddz * ddz });
       }
+    }
+    if (_nearestObs.length > 1) _nearestObs.sort((a, b) => a.distSq - b.distSq);
+    const maxActiveObsLights = Math.min(4, _nearestObs.length);
+    for (let k = 0; k < maxActiveObsLights; k++) {
+      const { i, ox, oz } = _nearestObs[k];
+      const flk = 0.88 + brazierArch.flickerAmp * Math.sin(t * brazierArch.flickerHz * 0.8 + i * 2.1);
+      obsPointLights[i].position.set(ox + Math.sin(t * 7.1 + i) * 0.06, 4.05, oz);
+      obsPointLights[i].intensity = 12.5 * flk;
     }
 
     // Sync sculpted 3D Hub Shrine Altars
@@ -4827,9 +4889,9 @@ function createArenaBiomeScene3D(ascii) {
     const flkA = 0.88 + brazierArch.flickerAmp * Math.sin(t * brazierArch.flickerHz * 0.86 + 0.9);
     const flkB = 0.88 + brazierArch.flickerAmp * Math.cos(t * brazierArch.flickerHz * 0.80 + 2.4);
     const waveDepth = Math.max(1, Number(opts.waveDepth) || 1);
-    const dimMult = isHub ? 1.16 : Math.max(0.96, Math.min(1.12, 1.12 - (waveDepth - 1) * 0.012));
-    hemi.intensity = 1.48 * dimMult;
-    moonDir.intensity = 2.65 * dimMult;
+    const dimMult = isHub ? 1.12 : Math.max(0.92, Math.min(1.06, 1.06 - (waveDepth - 1) * 0.012));
+    hemi.intensity = 0.90 * dimMult;
+    moonDir.intensity = 1.85 * dimMult;
     brazierNW.intensity = 15.0 * flkA;
     brazierNE.intensity = 16.0 * flkB;
 
@@ -5232,7 +5294,7 @@ export function renderArenaBiome3D(ctx, opts = {}) {
   }
   const { pal, activeCam, frameInfo } = _arenaSceneBundle.updateFrame(opts);
   _lastArenaFrameInfo = frameInfo || null;
-  const biomeKey = `${opts.biomeId || 'citadel_arena'}:${Math.round(opts.arenaFloor?.w || 0)}x${Math.round(opts.arenaFloor?.h || 0)}:${viewW}x${viewH}:${Boolean(opts.render3dEntities)}`;
+  const biomeKey = `${opts.biomeId || 'citadel_arena'}:${Math.round(Number(opts.fw) || viewW)}x${Math.round(Number(opts.fh) || viewH)}:${viewW}x${viewH}:${Boolean(opts.render3dEntities)}`;
   const hasDynamic3d = Boolean(opts.render3dEntities || opts.cinematicShot || opts.isHub);
   _arenaShadowFrameCtr++;
   const shadowDirty = biomeKey !== _lastArenaShadowKey || (hasDynamic3d && (_arenaShadowFrameCtr % 4 === 0));
@@ -5241,15 +5303,10 @@ export function renderArenaBiome3D(ctx, opts = {}) {
   const auxDirty = hasDynamic3d || auxKey !== _lastArenaAuxKey;
   if (auxDirty) _lastArenaAuxKey = auxKey;
   const webglCanvas = ascii.render(_arenaSceneBundle.scene, activeCam, {
+    ...UNIFIED_WORLD_ASCII_PROFILE,
     time: (Number(opts.tick) || 0) / 60,
-    shadowFloorHex: pal?.shadowFloorHex || '#04060c',
-    edgeThreshold: 0.14,
-    depthEdgeWeight: 22.0,
-    ambientFloor: 0.06,
-    contrast: 0.90,
+    shadowFloorHex: pal?.shadowFloorHex || UNIFIED_WORLD_ASCII_PROFILE.shadowFloorHex,
     menuDimWidth: 0.0,
-    exposure: 1.16,
-    saturation: 1.20,
     passMode: opts.passMode,
     shadowDirty,
     auxDirty,
@@ -5277,8 +5334,8 @@ function ensurePortraitAscii(W, H) {
       width: W,
       height: H,
       dynamicGrid: false,
-      cellW: 2.0,
-      cellH: 2.6,
+      cellW: 4,
+      cellH: 6,
       edgeThreshold: 0.18,
       depthEdgeWeight: 16.0,
       ambientFloor: 0.14,
@@ -5873,6 +5930,17 @@ export function getLastRenderStats(target = 'active') {
     r.setPerfProbeEnabled(true);
   }
   return typeof r.getLastRenderStats === 'function' ? r.getLastRenderStats() : null;
+}
+
+export function getGpuMemoryEstimate(target = 'active') {
+  let r = _lastActiveAsciiRenderer;
+  if (target === 'title' && _titleAscii) r = _titleAscii;
+  else if (target === 'arena' && _arenaAscii) r = _arenaAscii;
+  else if (target === 'portrait' && _portraitAscii) r = _portraitAscii;
+  else if (target === 'showcase' && _showcaseAscii) r = _showcaseAscii;
+  else if (target === 'diagnostic' && _diagMaterialAscii) r = _diagMaterialAscii;
+  if (!r || typeof r.getGpuMemoryEstimate !== 'function') return null;
+  return r.getGpuMemoryEstimate();
 }
 
 export function sampleActiveGlyphTelemetry(target = 'active', stride = 2) {

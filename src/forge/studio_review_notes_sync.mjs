@@ -264,6 +264,7 @@ export function escapeHtml(str) {
 export class StudioReviewNotesClient {
   constructor(opts = {}) {
     this.storage = opts.storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    this.offlineStore = opts.offlineStore || null;
     this.fetchFn = opts.fetchFn || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     this.apiUrl = opts.apiUrl || STUDIO_REVIEW_NOTES_API;
     this.storageKey = opts.storageKey || STUDIO_REVIEW_NOTES_STORAGE_KEY;
@@ -272,6 +273,31 @@ export class StudioReviewNotesClient {
     this.lastSyncedAt = null;
     this.lastError = null;
     this.listeners = new Set();
+  }
+
+  attachOfflineStore(offlineStore) {
+    this.offlineStore = offlineStore || null;
+    return this;
+  }
+
+  async hydrateFromOfflineStore() {
+    if (!this.offlineStore || typeof this.offlineStore.listOfflineReviewNotes !== 'function') {
+      return { ok: false, count: 0 };
+    }
+    try {
+      const list = await this.offlineStore.listOfflineReviewNotes();
+      if (!Array.isArray(list) || list.length === 0) return { ok: true, count: 0 };
+      const incoming = { notesByAssetKey: {} };
+      for (const item of list) {
+        if (item?.assetKey) incoming.notesByAssetKey[item.assetKey] = item;
+      }
+      this.store = mergeReviewNotesStores(this.store, incoming);
+      this._saveLocal();
+      this._emit({ type: 'OFFLINE_HYDRATED', count: list.length, store: this.store });
+      return { ok: true, count: list.length };
+    } catch {
+      return { ok: false, count: 0 };
+    }
   }
 
   _loadLocal() {
@@ -338,6 +364,9 @@ export class StudioReviewNotesClient {
     this.store.notesByAssetKey[clean.assetKey] = clean;
     this.store.updatedAt = clean.updatedAt;
     this._saveLocal();
+    if (this.offlineStore && typeof this.offlineStore.saveOfflineReviewNote === 'function') {
+      void this.offlineStore.saveOfflineReviewNote(clean).catch(() => {});
+    }
     this.syncState = 'UNSAVED';
     this._emit({ type: 'STAGED', assetKey: clean.assetKey, entry: clean });
     return clean;

@@ -176,6 +176,7 @@ export function mountNanoBananaStudioWidget(host, opts = {}) {
     needsStudioToken: false,
     statusTone: 'info',
     statusText: 'Stage a Nano Banana or Local PNG candidate (non-destructive; never edits combat/stats).',
+    offlineAi: false,
     serverStatus: null,
     authStatus: null,
     candidates: [],
@@ -205,10 +206,17 @@ export function mountNanoBananaStudioWidget(host, opts = {}) {
       ]);
       state.serverStatus = st;
       state.authStatus = auth;
+      state.offlineAi = !st || st.configured === false || (typeof navigator !== 'undefined' && navigator.onLine === false);
+      if (state.offlineAi) {
+        state.statusTone = 'info';
+        state.statusText = 'Offline Mode — AI generation disabled; manual authoring & Local PNG import remain active.';
+      }
       if (auth?.writeTokenConfigured) state.needsStudioToken = true;
       state.candidates = Array.isArray(list?.candidates) ? list.candidates : [];
     } catch {
-      // keep existing UI state cleanly
+      state.offlineAi = true;
+      state.statusTone = 'info';
+      state.statusText = 'Offline Mode — AI generation disabled; manual authoring & Local PNG import remain active.';
     }
     render();
   }
@@ -219,9 +227,11 @@ export function mountNanoBananaStudioWidget(host, opts = {}) {
     const activeBiome = ctx.biomeId || state.biomeId;
     const activeMat = ctx.materialId || state.materialId;
     const resolvedModel = effectiveModelForSelection();
-    const budgetText = state.serverStatus?.budget
-      ? `${state.serverStatus.budget.remaining}/${state.serverStatus.budget.limit} calls`
-      : 'Dev API';
+    const budgetText = state.offlineAi
+      ? 'Offline Mode'
+      : (state.serverStatus?.budget
+        ? `${state.serverStatus.budget.remaining}/${state.serverStatus.budget.limit} calls`
+        : 'Dev API');
     const statusColor = state.statusTone === 'error'
       ? '#fca5a5'
       : state.statusTone === 'ok'
@@ -254,7 +264,7 @@ export function mountNanoBananaStudioWidget(host, opts = {}) {
       <div data-testid="nano-banana-studio-${uid}" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <strong style="font-size:10.5px;color:#fde047;">NANO BANANA ART ASSISTANT (CANDIDATE VAULT)</strong>
-          <span style="font-size:9px;font-family:var(--font-mono);color:#94a3b8;">${esc(budgetText)}</span>
+          <span data-nb-offline-badge style="font-size:9px;font-family:var(--font-mono);color:${state.offlineAi ? '#fdba74' : '#94a3b8'};">${esc(budgetText)}</span>
         </div>
 
         ${activeItem ? `
@@ -304,7 +314,7 @@ export function mountNanoBananaStudioWidget(host, opts = {}) {
         </div>
 
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button id="${uid}_btnGen" type="button" ${state.busy ? 'disabled' : ''} style="flex:1;font-size:10px;background:#0369a1;color:#f0f9ff;border-color:#38bdf8;">${state.busy ? 'Generating...' : 'Generate Candidate'}</button>
+          <button id="${uid}_btnGen" type="button" ${state.busy || state.offlineAi ? 'disabled' : ''} title="${state.offlineAi ? 'AI endpoints unreachable — Offline Mode active' : 'Generate Nano Banana candidate'}" style="flex:1;font-size:10px;background:${state.offlineAi ? '#1e293b' : '#0369a1'};color:${state.offlineAi ? '#94a3b8' : '#f0f9ff'};border-color:${state.offlineAi ? '#334155' : '#38bdf8'};">${state.busy ? 'Generating...' : (state.offlineAi ? 'AI Offline (Manual Mode)' : 'Generate Candidate')}</button>
           ${state.busy && state.activeJobId ? `<button id="${uid}_btnCancel" type="button" style="font-size:10px;color:#fca5a5;">Cancel</button>` : ''}
           <button id="${uid}_btnImport" type="button" ${state.busy ? 'disabled' : ''} style="font-size:10px;">Import Local PNG</button>
           <input id="${uid}_inpImport" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />

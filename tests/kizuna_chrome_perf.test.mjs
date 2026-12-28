@@ -269,3 +269,26 @@ test('6. FL-02 KpackStreamer defaults to maxBossPacks=2 LRU cap, exposes getStre
   assert.match(serverSrc, /createGzipJsonMiddleware/);
   assert.match(serverSrc, /\/models\/pack/);
 });
+
+test('7. PSP-2000/3000 64 MB game-managed memory contract sums cleanly & exposes getMemoryBreakdown', async () => {
+  const { PSP_MEMORY_BUDGET_BYTES } = await import('../src/game/contracts.mjs');
+  const sum =
+    PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.GEOMETRY_RIGS_ANIM_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.AUDIO_SFX_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.SIM_SOA_STATE_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.UI_CATALOG_REGISTRY_BYTES +
+    PSP_MEMORY_BUDGET_BYTES.STREAMING_SCRATCH_BYTES;
+  assert.equal(PSP_MEMORY_BUDGET_BYTES.TARGET_CLASS, 'PSP-2000/3000');
+  assert.equal(PSP_MEMORY_BUDGET_BYTES.TOTAL_GAME_MANAGED_BYTES, 64 * 1024 * 1024);
+  assert.equal(sum, PSP_MEMORY_BUDGET_BYTES.TOTAL_GAME_MANAGED_BYTES);
+
+  const streamer = new KpackStreamer('/models/pack');
+  assert.equal(streamer.maxBitmaps, 256);
+  assert.equal(streamer.maxBitmapBytes, 24 * 1024 * 1024);
+  assert.equal(streamer.maxBossPacks, 2);
+  const bd = streamer.getMemoryBreakdown();
+  assert.equal(bd.maxBitmapBytes, 24 * 1024 * 1024);
+  assert.equal(bd.maxBitmaps, 256);
+  assert.ok(bd.bitmapLruBytes <= bd.maxBitmapBytes);
+});

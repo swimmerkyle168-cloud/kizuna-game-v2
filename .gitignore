@@ -1,6 +1,7 @@
 # Dependencies & build output
 node_modules/
 dist/
+dist_standalone/
 
 # Secrets & environment files
 .env
@@ -23,7 +24,10 @@ Thumbs.db
 # Transient caches & generated compression sidecars
 .playwright-cli/
 .aistudio/
-models/pack/*.gz
+*.gz
+GITHUB_SYNC_BASELINE.json
 tmp/
 .cache/
 
+# Dev-only creator reference media (kept locally, excluded from GitHub)
+public/assets/aistudio/

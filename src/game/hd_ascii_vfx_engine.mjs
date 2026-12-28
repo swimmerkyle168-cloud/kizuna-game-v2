@@ -18,7 +18,8 @@ import { resolveProjectileScaleProfile, getProjectileScaleAudit } from './scale_
 
 export { getProjectileScaleAudit };
 
-const HD_GLYPH_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+// Pure structural/painterly ASCII symbol ramp (ZERO [A-Za-z0-9] letters or digits)
+const HD_GLYPH_RAMP = " .'`^\",:;~+_-=<>!*#%@▓";
 
 const _HD_STAMP_CACHE = new Map();
 const _MAX_HD_STAMPS = 220;
@@ -32,17 +33,17 @@ export const HD_ELEMENT_RAMPS = Object.freeze({
   },
   ice: {
     stops: [[8, 34, 62], [14, 116, 178], [56, 189, 248], [165, 232, 255], [236, 252, 255]],
-    wakeGlyphs: ['*', '+', 'x', ':', '.'],
+    wakeGlyphs: ['*', '+', '~', ':', '.'],
     groundGlowRgba: 'rgba(56, 189, 248, 0.20)',
   },
   lightning: {
     stops: [[24, 18, 68], [67, 56, 202], [96, 165, 250], [186, 230, 253], [240, 249, 255]],
-    wakeGlyphs: ['z', 'N', '~', '-', '.'],
+    wakeGlyphs: ['/', '\\', '~', '-', '.'],
     groundGlowRgba: 'rgba(99, 102, 241, 0.22)',
   },
   poison: {
     stops: [[6, 36, 18], [21, 128, 61], [34, 197, 94], [163, 230, 53], [236, 252, 203]],
-    wakeGlyphs: ['o', '~', ':', ',', '.'],
+    wakeGlyphs: ['*', '~', ':', ',', '.'],
     groundGlowRgba: 'rgba(34, 197, 94, 0.19)',
   },
   void: {
@@ -77,7 +78,7 @@ export const HD_ELEMENT_RAMPS = Object.freeze({
   },
   hostile_crimson: {
     stops: [[38, 6, 14], [136, 19, 55], [225, 29, 72], [251, 113, 133], [255, 228, 230]],
-    wakeGlyphs: ['x', '+', '~', ':', '.'],
+    wakeGlyphs: ['*', '+', '~', ':', '.'],
     groundGlowRgba: 'rgba(225, 29, 72, 0.22)',
   },
 });
@@ -190,7 +191,7 @@ function evaluate3DProjectileVoxel(archetype, u, v, frameIdx) {
         nz: z * 1.05,
         matBias,
         rimBoost: isSootRim ? 0.08 : 0.42,
-        edgeChar: isSootRim ? (v > headShiftV ? 'v' : '^') : (radial > 0.72 && eddy > 0.2 ? '*' : null),
+        edgeChar: isSootRim ? (v > headShiftV ? '~' : '^') : (radial > 0.72 && eddy > 0.2 ? '*' : null),
       };
     }
     // Forked, curling flame tongues tearing backward from the combustion shoulder
@@ -626,13 +627,17 @@ export function getHdAsciiProjectileStamp(archetype, element = 'fire', secondary
       const rimBoostedShade = isRimBand ? clamp01(shade + 0.18) : shade;
       const rgb = sampleRamp(colStops, rimBoostedShade);
 
+      // Tight shape-matched opaque dark ink silhouette backing (#05080f, alpha 0.90) behind bright geometric glyphs
+      ctx.fillStyle = 'rgba(5, 8, 15, 0.90)';
+      ctx.fillRect(px - 0.85, py - 0.65, Math.ceil(cellW + 1.9), Math.ceil(cellH + 1.5));
+
       const isIncandescent = (elA === 'fire' || elA === 'holy' || elA === 'lightning' || elA === 'ice' || elA === 'prism') && (vox.matBias || 0) > -0.25;
-      const bgScale = isIncandescent ? 0.50 : 0.24;
-      const bgAlpha = isIncandescent ? 0.72 : 0.92;
+      const bgScale = isIncandescent ? 0.36 : 0.22;
+      const bgAlpha = isIncandescent ? 0.64 : 0.82;
       ctx.fillStyle = `rgba(${(rgb[0] * bgScale) | 0},${(rgb[1] * bgScale) | 0},${(rgb[2] * bgScale) | 0},${bgAlpha})`;
       ctx.fillRect(px, py, Math.ceil(cellW + 0.3), Math.ceil(cellH + 0.3));
 
-      // Select painterly glyph by luminance density or high-contrast structural rim lock
+      // Select crisp geometric density glyph (ZERO alphanumeric letters)
       const ch = vox.edgeChar || (isRimBand ? '#' : HD_GLYPH_RAMP[Math.max(4, Math.min(rampLen, Math.round((0.20 + rimBoostedShade * 0.78) * rampLen)))]);
       ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
       ctx.fillText(ch, px + cellW * 0.5, py + cellH * 0.54);
@@ -856,8 +861,13 @@ export function drawHdAsciiProjectile(ctx, pr, stateTick = 0) {
     const dh = Number(pr.renderScaleOverride) > 0
       ? stamp.height * Number(pr.renderScaleOverride)
       : (desc.targetHeightPx || (stamp.height * desc.scale));
-    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
+    const isDownscaling = dw < (stamp.canvas.width || stamp.width) || dh < (stamp.canvas.height || stamp.height);
+    if ('imageSmoothingEnabled' in ctx) {
+      ctx.imageSmoothingEnabled = isDownscaling;
+      if (isDownscaling && 'imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    }
     ctx.drawImage(stamp.canvas, Math.round(-dw * 0.5), Math.round(-dh * 0.5), Math.max(1, Math.round(dw)), Math.max(1, Math.round(dh)));
+    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
     ctx.restore();
     return true;
   }

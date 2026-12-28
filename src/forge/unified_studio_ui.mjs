@@ -75,6 +75,8 @@ import {
   deriveTelegraphFromHitbox,
   resolveTelegraphDangerStyle,
 } from '../game/telegraph_truth.mjs';
+import { createOfflineCreatorStore } from './offline_creator_store.mjs';
+import { createOfflineAuthoringController } from './offline_authoring_workspace.mjs';
 
 const STUDIO_GROUPS = [
   {
@@ -104,6 +106,7 @@ const STUDIO_GROUPS = [
     id: 'creature_forge',
     label: 'Creature & Character Forge',
     tabs: [
+      { id: 'offline_author', label: 'Offline Authoring' },
       { id: 'boss', label: 'Boss Forge' },
       { id: 'character', label: 'Character Forge' },
       { id: 'parts', label: 'Part Catalog' },
@@ -596,16 +599,18 @@ function injectStyles() {
     .kiz-toast {
       position: fixed;
       bottom: 16px;
-      right: 16px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 99995;
       background: #1c1912;
       border: 1px solid #d4a938;
       color: #f3e5b5;
-      padding: 8px 12px;
+      padding: 8px 14px;
       border-radius: 3px;
       font-size: 12px;
       font-weight: 600;
       display: none;
+      pointer-events: none;
     }
   `;
   document.head.appendChild(style);
@@ -618,12 +623,20 @@ export function initUnifiedStudioOverlay() {
 
   const syncBridge = createEngineLiveSyncBridge({ sourceTool: 'sandbox_unified_studio' });
   const compareLedger = createCandidateCompareLedger({ bridge: syncBridge, sourceTool: 'sandbox_unified_studio' });
-  const reviewNotesClient = createStudioReviewNotesClient();
-  void compareLedger.syncFromServer();
+  const offlineStore = createOfflineCreatorStore();
+  const reviewNotesClient = createStudioReviewNotesClient({ offlineStore });
+  void compareLedger.syncFromServer().catch(() => {});
+  void offlineStore.probeConnectivity().then(() => {
+    updateSyncBadges();
+  }).catch(() => {});
+  void reviewNotesClient.hydrateFromOfflineStore().then(() => {
+    refreshReviewRail();
+    updateBarState();
+  }).catch(() => {});
   void reviewNotesClient.hydrateFromServer().then(() => {
     refreshReviewRail();
     updateBarState();
-  });
+  }).catch(() => {});
 
   // Unified Undo / Redo state for Scene/Kitbash/Sculpt/Terrain
   const sceneState = {
@@ -710,6 +723,21 @@ export function initUnifiedStudioOverlay() {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2600);
   }
+
+  const offlineAuthor = createOfflineAuthoringController({
+    offlineStore,
+    reviewNotesClient,
+    syncBridge,
+    toast,
+    onWorkspaceChanged: () => {
+      if (drawer.classList.contains('is-open') && activeTab === 'offline_author') {
+        renderDrawerBody();
+      } else {
+        updateSyncBadges();
+      }
+    },
+  });
+  void offlineAuthor.initFromIndexedDb().catch(() => {});
 
   // Persistent Top Studio Ribbon (single row, zero duplicate BEFORE/CANDIDATE/SPLIT)
   const bar = document.createElement('div');
@@ -836,6 +864,26 @@ export function initUnifiedStudioOverlay() {
         label: `${inspectorState.bossId}.${inspectorState.attackId}`,
       };
     }
+    if (activeTab === 'offline_author') {
+      const activePkg = offlineAuthor.getActivePackage();
+      if (activePkg) {
+        const prefix = activePkg.assetType === 'BOSS' || activePkg.assetType === 'CHARACTER' || activePkg.assetType === 'MOB'
+          ? 'creature'
+          : (activePkg.assetType === 'ITEM' || activePkg.assetType === 'WEAPON' || activePkg.assetType === 'ARMOUR' ? 'item' : activePkg.assetType.toLowerCase());
+        return {
+          assetKey: `${prefix}:${activePkg.assetId}`,
+          assetId: activePkg.assetId,
+          surface: `offline_${activePkg.assetType.toLowerCase()}`,
+          label: `${activePkg.assetType} · ${activePkg.displayName}`,
+        };
+      }
+      return {
+        assetKey: 'studio:offline_authoring',
+        assetId: 'offline_authoring',
+        surface: 'offline_authoring',
+        label: 'Offline Authoring Workspace',
+      };
+    }
     if (activeTab === 'boss') {
       return {
         assetKey: `creature:${sceneState.bossId}`,
@@ -906,16 +954,24 @@ export function initUnifiedStudioOverlay() {
   let lastRailKey = '';
 
   function updateSyncBadges() {
-    const text = reviewNotesClient.getStatusBadgeText();
+    const conn = offlineStore.connectivity;
     const state = reviewNotesClient.syncState;
-    const cls = state === 'SYNCED' ? 'is-synced'
+    const isOfflineMode = state === 'OFFLINE' || conn.mode === 'FULLY_OFFLINE';
+    const text = isOfflineMode
+      ? 'Saved Locally (Offline)'
+      : reviewNotesClient.getStatusBadgeText();
+    const cls = state === 'SYNCED' && !isOfflineMode ? 'is-synced'
       : state === 'UNSAVED' ? 'is-unsaved'
         : state === 'SAVING' ? 'is-saving'
-          : state === 'OFFLINE' ? 'is-offline'
+          : isOfflineMode || conn.mode === 'LOCAL_SERVER_AI_OFFLINE' ? 'is-offline'
             : '';
     railSyncEl.textContent = text;
     railSyncEl.className = `kiz-rail-sync ${cls}`.trim();
-    topSyncEl.textContent = state === 'SYNCED' ? text.replace('Synced to Disk', 'Synced') : (state === 'UNSAVED' ? 'Unsaved' : state === 'OFFLINE' ? 'Offline (Local)' : 'Local');
+    topSyncEl.textContent = isOfflineMode
+      ? 'Saved Locally (Offline)'
+      : (conn.mode === 'LOCAL_SERVER_AI_OFFLINE'
+        ? 'Offline Mode (AI Off)'
+        : (state === 'SYNCED' ? text.replace('Synced to Disk', 'Synced') : (state === 'UNSAVED' ? 'Unsaved' : 'Local')));
     topSyncEl.className = `kiz-sb-sync ${cls}`.trim();
   }
 
@@ -1081,9 +1137,27 @@ export function initUnifiedStudioOverlay() {
   });
   window.addEventListener('keydown', (ev) => {
     if (!drawer.classList.contains('is-open')) return;
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
+    const mod = ev.ctrlKey || ev.metaKey;
+    if (!mod) return;
+    const k = ev.key.toLowerCase();
+    if (k === 's') {
       ev.preventDefault();
+      if (activeTab === 'offline_author' && offlineAuthor.getActivePackage()) {
+        void offlineAuthor.saveNow();
+      }
       void saveActiveReviewNoteNow();
+      return;
+    }
+    const inTextField = ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA' || ev.target.isContentEditable);
+    if (inTextField) return;
+    if (k === 'z' && !ev.shiftKey) {
+      ev.preventDefault();
+      if (activeTab === 'offline_author') offlineAuthor.undo();
+      else doUndo();
+    } else if (k === 'y' || (k === 'z' && ev.shiftKey)) {
+      ev.preventDefault();
+      if (activeTab === 'offline_author') offlineAuthor.redo();
+      else doRedo();
     }
   });
 
@@ -1210,6 +1284,11 @@ export function initUnifiedStudioOverlay() {
   function renderDrawerBody() {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     updateBarState();
+
+    if (activeTab === 'offline_author') {
+      offlineAuthor.renderIntoPanels({ mountTabPanels, bodyEl });
+      return;
+    }
 
     if (activeTab === 'combat_coverage') {
       const bossIds = Object.keys(BOSS_SCALE_MULTIPLIERS);
@@ -2777,10 +2856,19 @@ export function initUnifiedStudioOverlay() {
     compareLedger,
     syncBridge,
     reviewNotesClient,
+    offlineStore,
+    offlineAuthor,
     openTab: (id) => {
       activeTab = id;
       drawer.classList.add('is-open');
       toggleBtn.textContent = 'Hide Studio';
+      renderDrawerBody();
+    },
+    openConflictReview: (mergeResult) => {
+      activeTab = 'offline_author';
+      drawer.classList.add('is-open');
+      toggleBtn.textContent = 'Hide Studio';
+      offlineAuthor.openConflictReview(mergeResult);
       renderDrawerBody();
     },
   };

@@ -21,8 +21,8 @@ export const ASCII_EDGE_GLYPHS = '|/\\-_';
 export const ASCII_ATLAS_GLYPHS = ASCII_LUMINANCE_RAMP + ASCII_EDGE_GLYPHS;
 export const ASCII_GLYPH_COUNT = ASCII_ATLAS_GLYPHS.length; // 14 (legacy single-row compatibility)
 export const TARGET_MICRO_ASCII_CELLS = 1152000; // Sub-cell micro-sample framebuffer budget (>= 1.152M samples/frame)
-export const LEGIBLE_GLYPH_CELL_W = 6; // Crisp legible glyph cell width at 1x DPR (240 cols @ 1440px, 320 cols @ 1920px)
-export const LEGIBLE_GLYPH_CELL_H = 8; // Crisp legible glyph cell height at 1x DPR (113 rows @ 900px, 135 rows @ 1080px)
+export const LEGIBLE_GLYPH_CELL_W = 5; // Fine architectural glyph cell width at 1x DPR (auto 4x6 at >= 1280px)
+export const LEGIBLE_GLYPH_CELL_H = 7; // Fine architectural glyph cell height at 1x DPR (auto 4x6 at >= 1280px)
 
 // Canonical Rec.709 luminance weights (standardized across GLSL, JS telemetry, light solver, rasterizer, and KPACK)
 export const REC709_LUMA_WEIGHTS = Object.freeze([0.2126, 0.7152, 0.0722]);
@@ -421,14 +421,17 @@ export function evaluateCellGlyphSelection({
     Math.min(0.999, boostedLum * 0.88 + curvatureCue * 0.22 + normalSlope * 0.65 + anisoCue + roughGrain)
   );
 
-  // Tier 1 (sharp depth jump) + Tier 2 (high-threshold geometric normal crease); ZERO raw fBM / matBoundary noise
-  const isEdge = (dEdge > edgeThreshold * 2.15 || normalCurvature > 0.94) && depthNorm < 0.994;
+  // Tier 1 (coherent outer depth jump) + Tier 2 (major geometric normal crease); synced with GLSL thresholds
+  const isVegetationMat = matId === 13;
+  const isEdge = !isVegetationMat && (dEdge > edgeThreshold * 2.25 || normalCurvature > 0.90) && depthNorm < 0.992;
+  const horizBias = Math.abs(normalY) > 0.58 && absY >= absX * 0.65;
   let slot;
   let mode = 'primary';
   if (isEdge) {
     let eIdx = 0;
-    if (absX > absY * 1.65) eIdx = 0;
-    else if (absY > absX * 1.65) eIdx = 3;
+    if (horizBias) eIdx = 3;
+    else if (absX > absY * 1.60) eIdx = 0;
+    else if (absY > absX * 1.60) eIdx = 3;
     else eIdx = (gx * gy > 0) ? 2 : 1;
     slot = bank.edgeSlots[eIdx];
     mode = 'edge';
@@ -560,8 +563,10 @@ export function computeMicroAsciiGrid(width, height, opts = {}) {
   const dpr = Math.max(1, Math.min(2, Number(opts.dpr) || 1));
   const useDynamic = opts.dynamicGrid !== false && w >= 320 && h >= 200;
 
-  const targetCellW = Math.max(4, Number(opts.legibleCellW || opts.cellW) || LEGIBLE_GLYPH_CELL_W);
-  const targetCellH = Math.max(6, Number(opts.legibleCellH || opts.cellH) || LEGIBLE_GLYPH_CELL_H);
+  const defaultCellW = w >= 1280 ? 4 : LEGIBLE_GLYPH_CELL_W;
+  const defaultCellH = w >= 1280 ? 6 : LEGIBLE_GLYPH_CELL_H;
+  const targetCellW = Math.max(4, Number(opts.legibleCellW || opts.cellW) || defaultCellW);
+  const targetCellH = Math.max(6, Number(opts.legibleCellH || opts.cellH) || defaultCellH);
 
   let framebufferWidth = Math.round(w * dpr);
   let framebufferHeight = Math.round(h * dpr);
@@ -1090,8 +1095,8 @@ export function createAsciiGlyphAtlas(opts = {}) {
         if (cols === 16 && c >= 12) {
           const edgeKind = c - 12; // 0: vertical, 1: diag '/', 2: diag '\', 3: horizontal
           const bankMod = r % 8;
-          const strokeW = Math.max(1, Math.round(cellW * (bankMod === 2 ? 0.38 : 0.28)));
-          const strokeH = Math.max(1, Math.round(cellH * (bankMod === 2 ? 0.26 : 0.20)));
+          const strokeW = Math.max(1, Math.round(cellW * (bankMod === 2 ? 0.24 : 0.18)));
+          const strokeH = Math.max(1, Math.round(cellH * (bankMod === 2 ? 0.20 : 0.16)));
           if (edgeKind === 0) {
             if (bankMod === 1) {
               // Wood double vertical grain
@@ -1114,13 +1119,13 @@ export function createAsciiGlyphAtlas(opts = {}) {
               }
             }
           } else if (edgeKind === 1 || edgeKind === 2) {
-            const steps = 4;
-            const dw = Math.max(2, strokeW);
+            const steps = 6;
+            const dw = Math.max(1, strokeW);
             const dh = Math.max(2, Math.ceil(cellH / steps));
             for (let s = 0; s < steps; s++) {
               const frac = s / (steps - 1);
               const gxPos = edgeKind === 1 ? (1 - frac) : frac;
-              const jitter = (bankMod === 6 && s === 1) ? 1 : 0;
+              const jitter = (bankMod === 6 && s === 2) ? 1 : 0;
               ctx.fillRect(
                 ox + Math.round(gxPos * Math.max(1, cellW - dw)) + jitter,
                 oy + Math.round(frac * Math.max(1, cellH - dh)),
@@ -1303,6 +1308,24 @@ export function createAsciiGlyphAtlas(opts = {}) {
         }
       }
     }
+    // One-shot gentle contrast curve at atlas build time (keeps anti-aliased curves smooth at 4x6 / 6x8 without harsh jagged aliasing)
+    if (typeof ctx.getImageData === 'function' && typeof ctx.putImageData === 'function') {
+      try {
+        const img = ctx.getImageData(0, 0, canvasW, canvasH);
+        const data = img.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const raw = data[i];
+          const v = raw <= 20 ? 0 : Math.min(255, Math.round(Math.pow((raw - 20) / 235, 0.84) * 255));
+          data[i] = v;
+          data[i + 1] = v;
+          data[i + 2] = v;
+          data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      } catch {
+        // Ignore readback restriction in exotic sandboxes
+      }
+    }
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -1475,7 +1498,7 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     float m01 = texture2D(tAtlas, atlasUvForCell(glyphCol, bankRow, l01)).r;
     float m11 = texture2D(tAtlas, atlasUvForCell(glyphCol, bankRow, l11)).r;
     float boxAvg = (m00 + m10 + m01 + m11) * 0.25;
-    // Slight stroke contrast sharpening keeps 6x8 letters crisp rather than grey-smudged
+    // Smooth supersampled stroke transition preserves delicate curves and reduces mechanical stair-stepping
     float crispBox = smoothstep(0.14, 0.72, boxAvg);
     return (minCell < 10.5) ? crispBox : mix(mCenter, crispBox, smoothstep(0.32, 0.72, focalWeight));
   }
@@ -1491,7 +1514,7 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     // Authoritative Material-ID + View-Space Surface Normal + Roughness from tMatAux (ZERO RGB guessing!)
     vec4 aux = texture2D(tMatAux, clamp(cellCenterUv, 0.0, 1.0));
     float matIdRaw = floor(aux.r * 16.0);
-    bool isAuxSky = (matIdRaw >= 14.5) || (aux.a <= 0.004);
+    bool isAuxSky = (matIdRaw >= 15.0) || (aux.a <= 0.004);
     float matId = isAuxSky ? 0.0 : clamp(matIdRaw, 0.0, 14.0);
     vec2 nxy = aux.gb * 2.0 - 1.0;
     float nz = sqrt(max(0.0, 1.0 - min(1.0, dot(nxy, nxy))));
@@ -1522,12 +1545,20 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
       if (a11.a > 0.004 && a11.r < 0.90) c11 = cCenter;
     }
     vec3 linColor = (c00 + c10 + c01 + c11) * 0.25;
-    vec3 centerColor = linearToSrgb(acesFilmic(linColor * uExposure));
+    vec3 cellCenterColor = linearToSrgb(acesFilmic(linColor * uExposure));
+    // Sub-cell per-pixel shaded surface sample keeps carved stone, mortar, arches, stair treads & moon craters razor sharp
+    vec3 pxColor = sampleSrgbColor(vUv);
+    float pxDepth = sampleDepthNorm(vUv);
 
-    // Early classification for deep void / far sky skips 12 redundant neighbor texture fetches!
-    float lum = dot(centerColor, REC709_LUMA);
-    bool isDeepVoid = (centerDepth >= 0.9992 && lum < 0.012) || (isAuxSky && lum < 0.012);
+    // Early classification for deep void / far sky skips redundant neighbor texture fetches!
+    float lumCell = dot(cellCenterColor, REC709_LUMA);
+    bool isDeepVoid = (centerDepth >= 0.9992 && lumCell < 0.012) || (isAuxSky && lumCell < 0.012);
     bool isFarSky = (centerDepth >= 0.990 || isAuxSky) && !isDeepVoid;
+    // Blend 58% cell-averaged color with 42% per-pixel sample (calm texture coherence without high-freq seam chatter)
+    vec3 centerColor = isDeepVoid
+      ? cellCenterColor
+      : mix(cellCenterColor, pxColor, isFarSky ? 0.80 : 0.42);
+    float lum = dot(centerColor, REC709_LUMA);
     float cellStipple = hash12(cellIdx);
 
     float lgx = 0.0;
@@ -1611,17 +1642,23 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     float absX = abs(gx);
     float absY = abs(gy);
 
-    // Calm multi-cue tonal index (material bank + luminance + gentle surface shading, NO harsh salt-and-pepper noise)
+    // Material & surface-class flags for selective edge hierarchy (object form first, texture last)
+    bool isVegetation = (abs(matId - 13.0) < 0.25);
+    bool isEmissiveMat = (abs(matId - 9.0) < 0.25 || abs(matId - 14.0) < 0.25);
+    bool isFlatFloor = (surfNormal.y > 0.72) && (dSilPos < uEdgeThreshold * 3.10);
+
+    // Calm multi-cue tonal index (preserves all 15 material banks & 128 glyphs while damping distant hill stripes)
     float fresnelRim = pow(1.0 - nz, 2.0);
-    float normalSlope = surfNormal.x * 0.08 - surfNormal.y * 0.05;
+    float normalSlope = surfNormal.x * 0.06 - surfNormal.y * 0.04;
     float baseSurfaceLift = isDeepVoid ? 0.0 : max(uAmbientFloor, 0.05);
     float boostedLum = isDeepVoid
       ? 0.0
-      : clamp(pow(max(0.0, lum), max(0.62, uContrast * 0.96)) * 1.02 + baseSurfaceLift * 0.36, 0.04, 0.999);
-    float curvatureCue = clamp(dLap * 0.12 + normalCurvature * 0.16, 0.0, 0.14);
-    float anisoCue = (absX > absY * 1.45) ? 0.03 : ((absY > absX * 1.45) ? -0.03 : 0.0);
-    float roughGrain = (smoothWave - 0.5) * mix(0.03, 0.08, roughness);
-    float multiCueIndex = clamp(boostedLum * 0.88 + curvatureCue * 0.22 + normalSlope + anisoCue + roughGrain, 0.0, 0.999);
+      : clamp(pow(max(0.0, lum), max(0.66, uContrast * 1.00)) * 0.96 + baseSurfaceLift * 0.34, 0.04, 0.999);
+    float curvatureCue = clamp(dLap * 0.08 + normalCurvature * 0.10, 0.0, 0.10);
+    float anisoCue = (absX > absY * 1.55) ? 0.02 : ((absY > absX * 1.55) ? -0.02 : 0.0);
+    float roughGrain = (smoothWave - 0.5) * mix(0.02, 0.055, roughness);
+    float distToneCalm = (matId < 0.25) ? mix(1.0, 0.38, isDistantVista) : mix(1.0, 0.62, isDistantVista);
+    float multiCueIndex = clamp((boostedLum * 0.88 + curvatureCue * 0.18 + normalSlope + anisoCue + roughGrain) * distToneCalm, 0.0, 0.999);
 
     // Subtle left-edge atmospheric menu dim (only active when uMenuDimWidth > 0, never crushes Hide UI mode)
     float menuDim = 1.0;
@@ -1629,30 +1666,38 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
       menuDim = mix(0.68, 1.0, smoothstep(uMenuDimWidth * 0.72, uMenuDimWidth * 1.18, cellCenterUv.x));
     }
 
-    // 2-TIER CLEAN DARK-INK HIERARCHY (kills matBoundary & flat-wall circuit-board wireframe noise):
-    // Tier 1: Outer silhouettes strictly from sharp single-sided depth discontinuity
-    bool isDepthSil = (dSilPos > uEdgeThreshold * 2.15) && (centerDepth < 0.994) && (isDistantVista < 0.65);
+    // 4-TIER SELECTIVE CONTOUR HIERARCHY:
+    //   Tier 1 (PRIMARY):   Coherent outer silhouettes from true foreground depth jumps only.
+    //                       Vegetation requires a much larger jump so individual leaf cards never shred into black clouds.
+    //   Tier 2 (SECONDARY): Restrained structural creases only on sharp non-coplanar, non-foliage foreground geometry.
+    //   Tier 3 (TERTIARY):  Material bank transitions (NO dark contour ink box around material boundaries).
+    //   Tier 4 (MICRO):     Calm surface detail glyphs harmonized with cell background pigment.
+    float silThresh = isVegetation ? (uEdgeThreshold * 5.20) : (uEdgeThreshold * 2.25);
+    bool isDepthSil = (dSilPos > silThresh) && (centerDepth < 0.992) && (isDistantVista < 0.55) && !isEmissiveMat;
     bool isPrimarySilhouette = !isFarSky && !isDeepVoid && isDepthSil;
 
-    // Tier 2: True 3D geometric creases ONLY (high normal discontinuity on roof eaves, stair nosings, corners)
+    // Suppress structural crease noise on foliage, emissives, distant vista, and coplanar courtyard floor flagstones
     bool isStructuralEdge = !isFarSky && !isDeepVoid && !isPrimarySilhouette &&
-      (normalCurvature > 0.94) && (isDistantVista < 0.44) && (centerDepth < 0.88);
+      !isVegetation && !isEmissiveMat && !isFlatFloor &&
+      (normalCurvature > 0.90) && (isDistantVista < 0.30) && (centerDepth < 0.52);
 
     bool isEdge = isPrimarySilhouette || isStructuralEdge;
-    bool nearSilhouette = !isPrimarySilhouette && (dSilPos > uEdgeThreshold * 1.35);
-    bool nearStructCrease = !isEdge && (normalCurvature > 0.65) && (isDistantVista < 0.50);
+    bool nearSilhouette = !isPrimarySilhouette && !isVegetation && (dSilPos > uEdgeThreshold * 1.65) && (isDistantVista < 0.55);
+    bool nearStructCrease = !isEdge && !isVegetation && !isFlatFloor && (normalCurvature > 0.78) && (isDistantVista < 0.35);
     bool nearContour = nearSilhouette || nearStructCrease;
 
     float focalSharpness = isFarSky ? 0.0 : clamp(
-      (smoothstep(uEdgeThreshold * 1.25, uEdgeThreshold * 2.60, dSilPos) * 0.85 +
-       smoothstep(0.65, 0.98, normalCurvature) * 0.42) *
-      (1.0 - isDistantVista * 0.78),
+      (smoothstep(uEdgeThreshold * 1.45, uEdgeThreshold * 2.75, dSilPos) * (isVegetation ? 0.25 : 0.78) +
+       smoothstep(0.76, 1.0, normalCurvature) * (isVegetation || isFlatFloor ? 0.0 : 0.32)) *
+      (1.0 - isDistantVista * 0.85),
       0.0,
       1.0
     );
 
     float glyphCol = 0.0;
     float renderBank = 0.0;
+    float baseGlyphCol = 0.0;
+    float baseRenderBank = 0.0;
     float skyBayer = bayer4x4(cellIdx);
 
     if (uAtlasRows >= 7.5) {
@@ -1663,6 +1708,8 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
           : lookupMaterialLut(0.0, 21.0);
         glyphCol = voidSlot.x;
         renderBank = voidSlot.y;
+        baseGlyphCol = glyphCol;
+        baseRenderBank = renderBank;
       } else if (isFarSky) {
         // Cohesive sparse ASCII atmospheric sky & cratered moon dither (no blurry non-ASCII mismatch!)
         float skyTone = clamp(lum * 1.15 + (skyBayer - 0.5) * 0.20, 0.0, 0.99);
@@ -1670,10 +1717,19 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
         vec3 skySlot = lookupMaterialLut(0.0, clamp(lutSkyCol, 0.0, 3.0));
         glyphCol = skySlot.x;
         renderBank = skySlot.y;
+        baseGlyphCol = glyphCol;
+        baseRenderBank = renderBank;
       } else {
         vec3 lutHeader = lookupMaterialLut(matId, 0.0);
         float primaryCount = lutHeader.z;
         float lutCol = clamp(floor(multiCueIndex * primaryCount), 0.0, primaryCount - 1.0);
+        float baseLutCol = lutCol;
+        if (matId > 1.5 && abs(matId - 13.0) > 0.5 && (1.0 - roughness) * fresnelRim > 0.48 && lum > 0.58) {
+          baseLutCol = (patchHash > 0.88) ? 21.0 : 20.0;
+        }
+        vec3 baseResolved = lookupMaterialLut(matId, baseLutCol);
+        baseGlyphCol = baseResolved.x;
+        baseRenderBank = baseResolved.y;
         if (isEdge) {
           float eIdx = 0.0;
           if (horizBias) eIdx = 3.0;
@@ -1681,9 +1737,8 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
           else if (absY > absX * 1.60) eIdx = 3.0;
           else eIdx = (gx * gy > 0.0) ? 2.0 : 1.0;
           lutCol = 16.0 + eIdx;
-        } else if (matId > 1.5 && abs(matId - 13.0) > 0.5 && (1.0 - roughness) * fresnelRim > 0.48 && lum > 0.58) {
-          // Glossy metal/crystal glint only — zero random salt-and-pepper noise on stone or foliage
-          lutCol = (patchHash > 0.88) ? 21.0 : 20.0;
+        } else {
+          lutCol = baseLutCol;
         }
         vec3 resolved = lookupMaterialLut(matId, lutCol);
         glyphCol = resolved.x;
@@ -1742,92 +1797,188 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     }
     vec3 liftedCol = pow(max(vec3(0.0), chroma), vec3(mix(0.98, 0.94, focalSharpness)));
 
-    // HARMONIZED TONAL CELL BACKGROUNDS & FOREGROUNDS (kills salt-and-pepper circuit-board static!):
-    //   Lit interior cells:    bg = lit * 0.72..0.84, fg = lit * 1.06..1.18
-    //   Shadow interior cells: bg = lit * 0.55..0.68, fg = lit * 0.78..0.90
-    // Shadows and distant masonry stay tightly grouped so architecture reads as monumental shaded stone!
-    float litMix = smoothstep(0.06, 0.36, bLum);
-    float distCalm = 1.0 - isDistantVista * 0.45;
-    float silAo = nearSilhouette ? 0.90 : 1.0;
-    float silDamp = nearSilhouette ? 0.85 : 1.0;
+    // HARMONIZED TONAL CELL BACKGROUNDS & FOREGROUNDS (form-first monumental architecture, zero mechanical static!):
+    //   Lit interior cells:    bg = lit * 0.72, fg = lit * 1.08
+    //   Shadow interior cells: bg = lit * 0.58, fg = lit * 0.86
+    //   Vegetation:            bg = lit * 0.56, fg = lit * 1.12 (keeps cherry blossoms & ginkgo luminous)
+    float litMix = smoothstep(0.06, 0.38, bLum);
+    float distCalm = 1.0 - isDistantVista * 0.66;
+    float silAo = nearSilhouette ? 0.94 : 1.0;
+    float silDamp = nearSilhouette ? 0.90 : 1.0;
 
-    bool isVegetation = (abs(matId - 13.0) < 0.25);
-    bool isEmissiveMat = (abs(matId - 9.0) < 0.25 || abs(matId - 14.0) < 0.25);
     vec3 substrateCol = (!isDeepVoid && !isFarSky && matId < 0.25) ? chroma : liftedCol;
     if (!isDeepVoid && !isFarSky && !isEmissiveMat && matId >= 0.25) {
       float archLum = dot(substrateCol, REC709_LUMA);
-      if (archLum > 0.40) {
-        float rolledArchLum = 0.40 + (archLum - 0.40) * 0.38;
+      float shoulder = isVegetation ? 0.52 : 0.42;
+      if (archLum > shoulder) {
+        float rolledArchLum = shoulder + (archLum - shoulder) * 0.46;
         substrateCol *= (rolledArchLum / max(archLum, 0.0001));
       }
     }
 
-    float bgScale = mix(0.60, 0.78, litMix);
-    float fgScale = mix(0.84, 1.12, litMix);
+    // Restrained sub-cell contour ink (suppressed on vegetation & distant hills so edges feel drawn, not stamped!)
+    float inkSilMask = 0.0;
+    float inkCreaseMask = 0.0;
+    if (!isDeepVoid && !isFarSky && !isEmissiveMat) {
+      vec2 pxStep = vec2(1.25) / max(vec2(1.0), uResolution);
+      float pdL = sampleDepthNorm(vUv + vec2(-pxStep.x, 0.0));
+      float pdR = sampleDepthNorm(vUv + vec2( pxStep.x, 0.0));
+      float pdT = sampleDepthNorm(vUv + vec2( 0.0,  pxStep.y));
+      float pdB = sampleDepthNorm(vUv + vec2( 0.0, -pxStep.y));
+      float pxSilPos = (
+        max(0.0, pdL - pxDepth) +
+        max(0.0, pdR - pxDepth) +
+        max(0.0, pdT - pxDepth) +
+        max(0.0, pdB - pxDepth)
+      ) * uDepthEdgeWeight;
+      if (pxDepth < 0.992 && isDistantVista < 0.55) {
+        // Gate pixel silhouette cleanly against vegetation internal leaf jumps
+        float pxSilLo = isVegetation ? (uEdgeThreshold * 4.20) : (uEdgeThreshold * 1.65);
+        float pxSilHi = isVegetation ? (uEdgeThreshold * 6.50) : (uEdgeThreshold * 3.10);
+        inkSilMask = smoothstep(pxSilLo, pxSilHi, pxSilPos) * (1.0 - isDistantVista * 0.80) * (isVegetation ? 0.35 : 1.0);
+      }
+      if (!isVegetation && !isFlatFloor && pxDepth < 0.52 && isDistantVista < 0.30) {
+        vec3 pnL = sampleAuxNormal(vUv + vec2(-pxStep.x, 0.0));
+        vec3 pnR = sampleAuxNormal(vUv + vec2( pxStep.x, 0.0));
+        vec3 pnT = sampleAuxNormal(vUv + vec2( 0.0,  pxStep.y));
+        vec3 pnB = sampleAuxNormal(vUv + vec2( 0.0, -pxStep.y));
+        float pxNormCurv = clamp((length(pnR - pnL) + length(pnT - pnB)) * 0.45, 0.0, 1.0);
+        // Only true sharp geometric corners pass (NOT curved arches, flutes, or masonry mortar)
+        inkCreaseMask = smoothstep(0.92, 1.18, pxNormCurv) * 0.36;
+      }
+    }
+    float inkMask = clamp(max(inkSilMask, inkCreaseMask), 0.0, 1.0);
+
+    // Harmonized bg/fg tonal pairing (sculptural lit-vs-shadow separation, zero harsh mechanical static!)
+    float bgScale = mix(0.54, 0.76, litMix);
+    float fgScale = mix(0.84, 1.16, litMix);
     if (isEmissiveMat) {
-      bgScale = mix(0.76, 0.92, litMix);
-      fgScale = mix(1.02, 1.24, litMix);
+      bgScale = mix(0.52, 0.70, litMix);
+      fgScale = mix(1.14, 1.40, litMix);
     } else if (isVegetation) {
-      bgScale = mix(0.64, 0.80, litMix);
-      fgScale = mix(0.88, 1.14, litMix);
+      bgScale = mix(0.54, 0.74, litMix);
+      fgScale = mix(0.92, 1.22, litMix);
     }
 
     vec3 baseBg = isDeepVoid
       ? uShadowFloorColor
       : (isFarSky
-        ? balancedColor * mix(0.93, 0.96, smoothstep(0.20, 0.65, lum))
-        : clamp(mix(uShadowFloorColor * 0.22, substrateCol * bgScale, 0.88) * silAo, 0.0, 1.0));
+        ? balancedColor * mix(0.94, 0.98, smoothstep(0.20, 0.65, lum))
+        : clamp(mix(uShadowFloorColor * 0.28, substrateCol * bgScale, 0.92) * silAo, 0.0, 1.0));
 
     vec3 interiorFg = isFarSky
       ? clamp(balancedColor * mix(1.03, 1.07, smoothstep(0.25, 0.70, lum)), 0.0, 1.0)
-      : clamp(mix(baseBg, substrateCol * fgScale, mix(0.55, 0.90, litMix) * distCalm * silDamp), 0.0, 1.0);
+      : clamp(mix(baseBg, substrateCol * fgScale, mix(0.76, 0.98, litMix) * distCalm * silDamp), 0.0, 1.0);
 
-    // Prevent bright 1-cell roof/gable/rose-glass bevel fringe directly next to dark Tier 1 & Tier 2 contours
-    if (!isDeepVoid && !isFarSky && nearContour && !isEmissiveMat && bLum > 0.30) {
-      float fringeCalm = smoothstep(0.30, 0.62, bLum) * 0.46;
+    // Gently calm bright rim directly adjacent to dark silhouette ink
+    if (!isDeepVoid && !isFarSky && nearContour && !isEmissiveMat && bLum > 0.34) {
+      float fringeCalm = smoothstep(0.34, 0.66, bLum) * 0.24;
       baseBg *= (1.0 - fringeCalm);
-      interiorFg *= (1.0 - fringeCalm * 0.88);
+      interiorFg *= (1.0 - fringeCalm * 0.65);
     }
 
-    // Tier 1 & Tier 2 SOLID DARK INK POLARITY (crisp navy-black ink, NEVER bright white wireframes!)
-    vec3 darkInkPrimary = mix(substrateCol * 0.14, vec3(0.02, 0.03, 0.05), 0.85);
-    vec3 darkInkStruct  = mix(substrateCol * 0.34, vec3(0.04, 0.055, 0.09), 0.70);
+    // Restrained dark navy ink polarity (material-tinted dark ink; lighter touch on foliage canopies!)
+    vec3 darkInkPrimary = mix(substrateCol * 0.16, vec3(0.025, 0.035, 0.062), 0.76);
+    vec3 darkInkStruct  = mix(substrateCol * 0.42, vec3(0.035, 0.048, 0.082), 0.52);
+    float silInkAmt = isVegetation ? 0.22 : 0.44;
+    float silBgInkAmt = isVegetation ? 0.05 : 0.12;
 
     vec3 fgCol = isPrimarySilhouette
-      ? darkInkPrimary
-      : (isStructuralEdge ? darkInkStruct : interiorFg);
+      ? mix(interiorFg, darkInkPrimary, silInkAmt)
+      : (isStructuralEdge ? mix(interiorFg, darkInkStruct, 0.34) : interiorFg);
     vec3 bgCol = isPrimarySilhouette
-      ? mix(darkInkPrimary, baseBg * 0.42, 0.22)
-      : (isStructuralEdge ? mix(baseBg, darkInkStruct, 0.42) : baseBg);
+      ? mix(baseBg, darkInkPrimary, silBgInkAmt)
+      : (isStructuralEdge ? mix(baseBg, darkInkStruct, 0.07) : baseBg);
 
     fgCol *= menuDim;
     bgCol *= menuDim;
 
     float tierGlyphStrength = isPrimarySilhouette
-      ? 0.92
+      ? (isVegetation ? 0.50 : 0.64)
       : (isStructuralEdge
         ? 0.56
         : (isFarSky
-          ? (lum > 0.28 ? 0.30 : 0.16)
-          : clamp(mix(0.28, 0.62, litMix) * distCalm * (isEmissiveMat ? 1.12 : (isVegetation ? 1.04 : 0.94)), 0.20, 0.68)));
+          ? (lum > 0.28 ? 0.28 : 0.14)
+          : clamp(mix(0.32, 0.60, litMix) * distCalm * (isEmissiveMat ? 1.15 : (isVegetation ? 1.06 : 0.98)), 0.18, 0.66)));
     float glyphBlend = isDeepVoid ? 0.0 : glyphMask * tierGlyphStrength;
     vec3 outRgb = mix(bgCol, fgCol, glyphBlend);
 
-    // Optional 4-Pass Isolation Debug Strip Modes (uDebugTier: 1=Pass A Silhouettes, 2=Pass B +Structural, 3=Pass C Quiet Shadows)
-    if (uDebugTier > 0.5 && uDebugTier < 1.5) {
-      vec3 clay = isFarSky ? balancedColor * menuDim : mix(vec3(0.42, 0.45, 0.50), balancedColor * 0.85, 0.55) * menuDim;
-      outRgb = isPrimarySilhouette ? mix(clay * 0.32, darkInkPrimary * menuDim, max(0.78, glyphMask)) : clay;
-    } else if (uDebugTier >= 1.5 && uDebugTier < 2.5) {
-      vec3 clay = isFarSky ? balancedColor * menuDim : mix(vec3(0.38, 0.41, 0.47), balancedColor * 0.88, 0.65) * menuDim;
-      if (isPrimarySilhouette) outRgb = mix(clay * 0.32, darkInkPrimary * menuDim, max(0.78, glyphMask));
-      else if (isStructuralEdge) outRgb = mix(clay * 0.66, darkInkStruct * menuDim, max(0.50, glyphMask));
-      else outRgb = clay;
-    } else if (uDebugTier >= 2.5 && uDebugTier < 3.5) {
-      vec3 quietFg = isPrimarySilhouette ? darkInkPrimary : (isStructuralEdge ? darkInkStruct : mix(baseBg, substrateCol * 0.96, 0.55 * litMix));
-      outRgb = mix(bgCol, quietFg * menuDim, glyphBlend);
+    // Subtle thin outer silhouette ink (primary=0.64, structural=0.40, vegetation softened)
+    if (inkMask > 0.005) {
+      float inkStrength = mix(0.40, 0.64, inkSilMask) * (isVegetation ? 0.55 : 1.0);
+      outRgb = mix(outRgb, darkInkPrimary * menuDim, inkMask * inkStrength);
     }
 
-    outRgb = max(outRgb, uShadowFloorColor * 0.30);
+    // Optional Isolation Debug Strip Modes:
+    //   1=Clay Silhouettes, 2=Clay +Structural, 3=Quiet Shadows
+    //   4=Material ID / Depth, 5=View-Space Normals, 6=Silhouette Mask, 7=Structural Edge Mask
+    //   8=No Outline Pass (Material Texture), 9=Silhouettes Only, 10=Silhouettes + Structural
+    if (uDebugTier > 0.5 && uDebugTier < 1.5) {
+      vec3 clay = isFarSky ? balancedColor * menuDim : mix(vec3(0.42, 0.45, 0.50), balancedColor * 0.85, 0.55) * menuDim;
+      outRgb = mix(clay, darkInkPrimary * menuDim, max(inkSilMask * 0.65, isPrimarySilhouette ? glyphMask * 0.48 : 0.0));
+    } else if (uDebugTier >= 1.5 && uDebugTier < 2.5) {
+      vec3 clay = isFarSky ? balancedColor * menuDim : mix(vec3(0.38, 0.41, 0.47), balancedColor * 0.88, 0.65) * menuDim;
+      outRgb = mix(clay, darkInkPrimary * menuDim, max(inkMask * 0.62, isEdge ? glyphMask * 0.42 : 0.0));
+    } else if (uDebugTier >= 2.5 && uDebugTier < 3.5) {
+      vec3 quietFg = isPrimarySilhouette ? darkInkPrimary : (isStructuralEdge ? darkInkStruct : mix(baseBg, substrateCol * 1.04, 0.68 * litMix));
+      outRgb = mix(bgCol, quietFg * menuDim, glyphBlend);
+      if (inkMask > 0.005) outRgb = mix(outRgb, darkInkPrimary * menuDim, inkMask * 0.58);
+    } else if (uDebugTier >= 3.5 && uDebugTier < 4.5) {
+      // Mode 4 (B): Authoritative Material/Object ID tint + Linear Depth contour
+      float dVis = isFarSky ? 0.08 : clamp(1.0 - centerDepth * 1.15, 0.14, 1.0);
+      vec3 idCol = vec3(
+        0.5 + 0.45 * cos(6.28318 * (matId / 15.0 + 0.00)),
+        0.5 + 0.45 * cos(6.28318 * (matId / 15.0 + 0.33)),
+        0.5 + 0.45 * cos(6.28318 * (matId / 15.0 + 0.67))
+      );
+      outRgb = isDeepVoid ? vec3(0.02, 0.02, 0.04) : (isFarSky ? vec3(0.08, 0.10, 0.18) : idCol * dVis);
+    } else if (uDebugTier >= 4.5 && uDebugTier < 5.5) {
+      // Mode 5 (C): View-Space Surface Normals from tMatAux
+      outRgb = isDeepVoid ? vec3(0.02, 0.02, 0.04) : (isFarSky ? vec3(0.05, 0.07, 0.12) : surfNormal * 0.5 + 0.5);
+    } else if (uDebugTier >= 5.5 && uDebugTier < 6.5) {
+      // Mode 6 (D): Silhouette Mask (cyan = cell-level isPrimarySilhouette, red = pixel-level inkSilMask)
+      float cellSil = isPrimarySilhouette ? 1.0 : 0.0;
+      outRgb = vec3(inkSilMask, cellSil * 0.90, cellSil * 1.0);
+      if (!isPrimarySilhouette && inkSilMask < 0.01) {
+        outRgb = vec3(clamp(dSilPos * 0.45, 0.0, 0.18));
+      }
+    } else if (uDebugTier >= 6.5 && uDebugTier < 7.5) {
+      // Mode 7 (E): Structural Edge Mask (amber = cell-level isStructuralEdge, magenta = pixel-level inkCreaseMask)
+      float cellStruct = isStructuralEdge ? 1.0 : 0.0;
+      outRgb = vec3(max(cellStruct * 0.95, inkCreaseMask), cellStruct * 0.72, inkCreaseMask * 0.95);
+      if (!isStructuralEdge && inkCreaseMask < 0.01) {
+        outRgb = vec3(clamp(normalCurvature * 0.35, 0.0, 0.28));
+      }
+    } else if (uDebugTier >= 7.5 && uDebugTier < 8.5) {
+      // Mode 8 (Wave 4 A): NO OUTLINE PASS — Pure interior material-aware ASCII glyphs only
+      float pureMask = sampleGlyphMask(baseGlyphCol, baseRenderBank, px, uCellSize, focalSharpness);
+      float noEdgeStrength = isFarSky
+        ? (lum > 0.28 ? 0.28 : 0.14)
+        : clamp(mix(0.34, 0.58, litMix) * distCalm * (isEmissiveMat ? 1.15 : (isVegetation ? 1.04 : 0.96)), 0.18, 0.64);
+      outRgb = mix(baseBg * menuDim, interiorFg * menuDim, isDeepVoid ? 0.0 : pureMask * noEdgeStrength);
+    } else if (uDebugTier >= 8.5 && uDebugTier < 9.5) {
+      // Mode 9 (Wave 4 B): SILHOUETTES ONLY over material-aware ASCII (no structural edge pass)
+      float silOnlyMask = isPrimarySilhouette
+        ? glyphMask
+        : sampleGlyphMask(baseGlyphCol, baseRenderBank, px, uCellSize, focalSharpness);
+      vec3 sFg = isPrimarySilhouette ? mix(interiorFg, darkInkPrimary, 0.42) : interiorFg;
+      vec3 sBg = isPrimarySilhouette ? mix(baseBg, darkInkPrimary, 0.12) : baseBg;
+      float sStr = isPrimarySilhouette
+        ? 0.62
+        : (isFarSky ? (lum > 0.28 ? 0.28 : 0.14) : clamp(mix(0.34, 0.58, litMix) * distCalm * (isEmissiveMat ? 1.15 : (isVegetation ? 1.04 : 0.96)), 0.18, 0.64));
+      outRgb = mix(sBg * menuDim, sFg * menuDim, isDeepVoid ? 0.0 : silOnlyMask * sStr);
+      if (inkSilMask > 0.005) {
+        outRgb = mix(outRgb, darkInkPrimary * menuDim, inkSilMask * 0.62);
+      }
+    } else if (uDebugTier >= 9.5 && uDebugTier < 10.5) {
+      // Mode 10 (Wave 4 C): SILHOUETTES + STRUCTURAL EDGES (before final distance attenuation balance)
+      outRgb = mix(bgCol, fgCol, glyphBlend);
+      if (inkMask > 0.005) {
+        outRgb = mix(outRgb, darkInkPrimary * menuDim, inkMask * mix(0.40, 0.62, inkSilMask));
+      }
+    }
+
+    outRgb = max(outRgb, uShadowFloorColor * 0.24);
     gl_FragColor = vec4(outRgb, 1.0);
   }
 `;
@@ -3048,6 +3199,47 @@ export function createWebglAsciiRenderer(opts = {}) {
         atlasFilter: 'NearestFilter',
         materialIdAuthority: 'tMatAux_G_BUFFER',
         contextLost,
+      };
+    },
+    getGpuMemoryEstimate() {
+      const rtW = renderTarget.width || 0;
+      const rtH = renderTarget.height || 0;
+      const colorTargetBytes = rtW * rtH * 4;
+      const depthTexBytes = rtW * rtH * 4;
+      const auxW = matAuxTarget.width || 0;
+      const auxH = matAuxTarget.height || 0;
+      const matAuxTargetBytes = auxW * auxH * 4;
+      const atlasCanvas = atlas?.texture?.image;
+      const atlasBytes = atlasCanvas && atlasCanvas.width && atlasCanvas.height
+        ? atlasCanvas.width * atlasCanvas.height * 4
+        : 0;
+      const lutImg = materialLutTex?.image;
+      const lutBytes = lutImg && lutImg.width && lutImg.height
+        ? lutImg.width * lutImg.height * 4
+        : 0;
+      const smSize = isSoftwareGl ? 1024 : 2048;
+      const shadowMapBytes = renderer.shadowMap?.enabled ? smSize * smSize * 4 : 0;
+      const memInfo = renderer.info?.memory || { geometries: 0, textures: 0 };
+      const trackedTargetsBytes = colorTargetBytes + depthTexBytes + matAuxTargetBytes + atlasBytes + lutBytes + shadowMapBytes;
+      // Conservative estimate for unmanaged scene textures/VBOs counted by renderer.info.memory
+      const extraSceneTexCount = Math.max(0, (memInfo.textures || 0) - 5);
+      const estSceneTexBytes = extraSceneTexCount * 256 * 256 * 4;
+      const estGeometryBytes = (memInfo.geometries || 0) * 16384;
+      return {
+        colorTargetBytes,
+        depthTexBytes,
+        matAuxTargetBytes,
+        atlasBytes,
+        lutBytes,
+        shadowMapBytes,
+        trackedTargetsBytes,
+        estSceneTexBytes,
+        estGeometryBytes,
+        totalEstimatedGpuBytes: trackedTargetsBytes + estSceneTexBytes + estGeometryBytes,
+        geometries: memInfo.geometries || 0,
+        textures: memInfo.textures || 0,
+        programs: renderer.info?.programs ? renderer.info.programs.length : 0,
+        source: 'renderer_info_plus_tracked_targets_bpp',
       };
     },
     dispose() {

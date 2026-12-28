@@ -29,6 +29,37 @@ export const ENGINE_CONSTANTS = Object.freeze({
   CELL_H: 4.05,
 });
 
+/**
+ * PSP-2000 / PSP-3000 Class Game-Managed Runtime Memory Contract (64 MiB hard cap).
+ * Sub-buckets sum exactly to 64 MiB (67,108,864 bytes).
+ * Preserves 1,152,000 ASCII cells, 128 authorized glyphs, 512 SoA projectiles,
+ * and cached opaque silhouette underlays while preventing mid-fight LRU thrashing.
+ */
+export const PSP_MEMORY_BUDGET_BYTES = Object.freeze({
+  TARGET_CLASS: 'PSP-2000/3000',
+  TOTAL_GAME_MANAGED_BYTES: 64 * 1024 * 1024,      // 64 MiB exact ceiling
+  KPACK_AND_UNDERLAY_LRU_BYTES: 24 * 1024 * 1024,  // 24 MiB: sprites, opaque underlays, derived stamps
+  GEOMETRY_RIGS_ANIM_BYTES: 12 * 1024 * 1024,      // 12 MiB: 3D geometries, rigs, animations, packed frames
+  AUDIO_SFX_BYTES: 10 * 1024 * 1024,               // 10 MiB: Web Audio IR, noise buffers, SFX/BGM patches
+  SIM_SOA_STATE_BYTES: 6 * 1024 * 1024,            //  6 MiB: 512 SoA proj, 400 particles, 128 hitboxes, state
+  UI_CATALOG_REGISTRY_BYTES: 4 * 1024 * 1024,      //  4 MiB: 233-item catalog, lore, glyph tile cache, UI state
+  STREAMING_SCRATCH_BYTES: 8 * 1024 * 1024,        //  8 MiB: rasterQueue scratchpad & transition headroom
+  KPACK_MAX_BITMAPS: 256,
+  KPACK_MAX_BOSS_PACKS: 3,                         // active boss + next preload + twin/secret headroom
+  KPACK_DEFAULT_MAX_BOSS_PACKS: 2,                 // strict constructor default (active + preload)
+});
+
+/**
+ * Budgets tracked strictly SEPARATELY from the 64 MiB game-managed runtime target.
+ */
+export const SEPARATED_MEMORY_BUDGETS = Object.freeze({
+  JS_HEAP: 'DIAGNOSTIC_ONLY_PERFORMANCE_MEMORY',
+  GPU_VRAM_ESTIMATE: 'RENDERER_INFO_PLUS_TRACKED_TARGETS_BPP',
+  EDITOR_FORGE_MEMORY: 'SEPARATE_DEV_ONLY_STRIPPED_FROM_STANDALONE',
+  WORKSPACE_DISK_MB: 1200,
+  DEV_REFERENCE_MEDIA_POLICY: 'SEPARATE_FROM_RUNTIME_EXCLUDED_FROM_DIST',
+});
+
 export function getArenaScaleForWave(wave = 1) {
   return Number(wave) > 15 ? 1.2 : 1.0;
 }
@@ -62,7 +93,7 @@ export function angleToDir8(dx, dy) {
   return DIR8_ORDER[idx] || 'S';
 }
 
-const BOSS_PACK_FACING_DIR_OFFSET = Object.freeze({
+export const BOSS_PACK_FACING_DIR_OFFSET = Object.freeze({
   // Moonhowl's SHA-locked 38deg kpack rig faces +X instead of canonical +Z (-90deg / -2 octant steps).
   moonhowl: -2,
 });
@@ -73,6 +104,95 @@ export function resolveBossPackFacingDir(bossId, facingDir = 'S') {
   if (!stepOffset) return dir;
   const idx = DIR8_ORDER.indexOf(dir);
   return DIR8_ORDER[(idx + stepOffset + 8) % 8] || dir;
+}
+
+const _SIDE_EAST_DIRS = new Set(['E', 'NE', 'SE']);
+const _SIDE_WEST_DIRS = new Set(['W', 'NW', 'SW']);
+
+/**
+ * Shared 3-tier boss directional attack-pose lookup with zero-snap horizontal mirror fallback:
+ *  1. Prefer exact mapped 8-dir directional pose frame (`pack.attacks[mappedDir][attackClip]`).
+ *  2. If the pose only exists in 1-2 side-facing frames (e.g. only `E` or `W`), mirror horizontally
+ *     around the ground anchor (`mirrorX = true`) whenever striking toward the opposite side.
+ *  3. If facing purely N/S or cannot mirror cleanly, fall back to `pack.neutral[mappedDir]`
+ *     with `lungeLean = true` rather than snapping sideways to East.
+ */
+export function resolveBossAttackFrameAndMirror(pack, bossId, facingDir = 'S', attackClip = null, frameIdx = 0, dxToTarget = 0, out = null) {
+  const res = out || { rle: null, mappedDir: 'S', mirrorX: false, usedFallback: false, lungeLean: false, frameIndex: 0, sourceKey: 'neutral' };
+  const mappedDir = resolveBossPackFacingDir(bossId, facingDir || 'S');
+  res.mappedDir = mappedDir;
+  res.mirrorX = false;
+  res.usedFallback = false;
+  res.lungeLean = false;
+  res.frameIndex = Math.max(0, Number(frameIdx) || 0);
+  res.sourceKey = 'neutral';
+  res.rle = null;
+
+  if (!pack || typeof pack !== 'object') return res;
+
+  if (attackClip && pack.attacks && typeof pack.attacks === 'object') {
+    const pickFrame = (frames) => {
+      if (!Array.isArray(frames) || frames.length === 0) return null;
+      const idx = Math.max(0, Math.min(frames.length - 1, res.frameIndex));
+      res.frameIndex = idx;
+      return frames[idx] || null;
+    };
+
+    // Tier 1: exact mapped 8-dir attack frame
+    const exactFrames = pack.attacks[mappedDir]?.[attackClip];
+    if (Array.isArray(exactFrames) && exactFrames.length > 0) {
+      res.rle = pickFrame(exactFrames);
+      res.sourceKey = `${attackClip}:${mappedDir}:${res.frameIndex}`;
+      return res;
+    }
+
+    // Collect available directions for sparse/single-direction attack poses
+    const availDirs = [];
+    for (let i = 0; i < DIR8_ORDER.length; i++) {
+      const d = DIR8_ORDER[i];
+      const f = pack.attacks[d]?.[attackClip];
+      if (Array.isArray(f) && f.length > 0) availDirs.push(d);
+    }
+
+    // Tier 2: sparse (1-2 dir) side-facing pose -> mirror horizontally toward target
+    if (availDirs.length > 0 && availDirs.length <= 2) {
+      const eastKey = availDirs.find((d) => _SIDE_EAST_DIRS.has(d));
+      const westKey = availDirs.find((d) => _SIDE_WEST_DIRS.has(d));
+      const wantWest = dxToTarget < -1 || _SIDE_WEST_DIRS.has(facingDir);
+      const wantEast = dxToTarget > 1 || _SIDE_EAST_DIRS.has(facingDir);
+      if (eastKey && wantWest) {
+        res.rle = pickFrame(pack.attacks[eastKey][attackClip]);
+        res.mirrorX = true;
+        res.sourceKey = `${attackClip}:${eastKey}:${res.frameIndex}:flip`;
+        return res;
+      }
+      if (westKey && wantEast) {
+        res.rle = pickFrame(pack.attacks[westKey][attackClip]);
+        res.mirrorX = true;
+        res.sourceKey = `${attackClip}:${westKey}:${res.frameIndex}:flip`;
+        return res;
+      }
+      // Tier 3: cannot mirror cleanly (e.g. facing pure N/S) -> fall back to neutral facingDir with lungeLean
+      res.rle = pack.neutral?.[mappedDir] || pack.neutral?.S || null;
+      res.usedFallback = true;
+      res.lungeLean = true;
+      res.sourceKey = `neutral:${mappedDir}`;
+      return res;
+    }
+
+    if (availDirs.length > 0) {
+      // Sparse non-trivial coverage -> prefer neutral facing dir rather than snapping sideways
+      res.rle = pack.neutral?.[mappedDir] || pack.neutral?.S || null;
+      res.usedFallback = true;
+      res.lungeLean = true;
+      res.sourceKey = `neutral:${mappedDir}`;
+      return res;
+    }
+  }
+
+  res.rle = pack.neutral?.[mappedDir] || pack.neutral?.S || null;
+  res.sourceKey = `neutral:${mappedDir}`;
+  return res;
 }
 
 export function createSeededRng(seed = 0x4b495a55) {

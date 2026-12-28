@@ -19,29 +19,31 @@ import { renderHeroAvatarRig, blitGroundAnchoredSprite, HERO_DEFAULT_SCALE } fro
 import { BOSS_MOTIFS_30, BANANA_MOTIF_ID } from './audio_engine.mjs';
 import { UNIVERSAL_ANIM_STATES } from './universal_animation_controller.mjs';
 import { FLOOR_SQUASH } from '../shared/projection_38deg.mjs';
-import { renderCitadelSceneCanvas } from './title_citadel_scene.mjs';
-import {
-  sampleWindWaveGrassGlyph,
-} from '../shared/ascii_material_shaders.mjs';
+import { renderCinematicShot3D } from '../shared/three_world_scenes.mjs';
 
 import {
   createTimelineRunner,
   loadTimelineClip,
   stepTimeline,
   skipTimelineToHandoff,
+  evalEasing,
+  sampleNumericTrack,
+  sampleDiscreteTrack,
   TIMELINE_EASINGS,
 } from '../engine/timeline_sequencer.mjs';
+import {
+  CINEMA_BRIDGE_TYPES,
+  CINEMA_SLOT_STATUSES,
+  resolveCinemaSlot,
+} from '../engine/cinema_video_player.mjs';
 import {
   LIGHT_TYPES,
   LIGHT_MOBILITY,
   SHADOW_POLICIES,
   createLightSource,
   computeProjectedShadow25D,
-  drawLightPool2D,
   drawEntityContactAndCastShadow,
 } from './lighting_shadow_engine.mjs';
-
-const _cinGrassScratch = { glyph: ';', swayX: 0, alpha: 0.45, gust: 0 };
 
 export const SCENE_BLOCK_SLOTS = Object.freeze([
   'floor_arrival',
@@ -589,7 +591,15 @@ function drawHeroOpaqueSilhouetteBacking(ctx, baked, x, y, scaleOverride, alpha)
   _cutsceneSilCtx.globalCompositeOperation = 'source-over';
   const prevAlpha = ctx.globalAlpha;
   ctx.globalAlpha = prevAlpha * alpha;
-  blitGroundAnchoredSprite(ctx, { ...baked, canvas: _cutsceneSilCanvas }, x, y, scaleOverride, false, null, 0, null);
+  // Mirror renderHeroAvatarRig exact body scale so silhouette underlay is 1:1 pixel-locked (zero oversized/offset blob)
+  const usingLiveBaked = Boolean(baked.isLiveBakedHero);
+  const cellScaleComp = (!usingLiveBaked && Number(baked._cellW) > 2.8)
+    ? (2.6 / Number(baked._cellW))
+    : 1.0;
+  const silScale = usingLiveBaked
+    ? (98 / Math.max(1, baked.height || srcH)) * (scaleOverride / HERO_DEFAULT_SCALE)
+    : (scaleOverride * cellScaleComp);
+  blitGroundAnchoredSprite(ctx, { ...baked, canvas: _cutsceneSilCanvas }, x, y, silScale, false, null, 0, null);
   ctx.globalAlpha = prevAlpha;
 }
 
@@ -618,9 +628,27 @@ export function drawLiveHeroActor(ctx, hero, x, y, heightPx, dirOverride, active
   _cutsceneEquipVisScratch.weaponId = eq.rightHand?.id || eq.leftHand?.id || weaponType || 'none';
   _cutsceneEquipVisScratch.bladeFinish = bladeFinish;
 
+  let kpackHeroBmp = hero?.heroBmp || null;
+  if (!kpackHeroBmp && !hero?.customCanvas && hero?.streamer?.rawPacks?.get) {
+    const cPack = hero.streamer.rawPacks.get('core_heroes');
+    const baseKey = heroBase === 'sevf' ? 'hero_sevf' : 'hero_sev';
+    const ent = cPack?.entities?.[`${baseKey}_${formId}`] || cPack?.entities?.[`${baseKey}_base`];
+    if (ent && cPack?.palette && typeof hero.streamer.getFrameBitmap === 'function') {
+      const safeDir = (ent.poses?.idle?.[dir] || ent.dirs?.[dir]) ? dir : 'S';
+      const rle = ent.poses?.idle?.[safeDir] || ent.dirs?.[safeDir] || ent.dirs?.S;
+      if (rle) {
+        kpackHeroBmp = hero.streamer.getFrameBitmap('core_heroes', `${ent.id}:idle:${safeDir}:cutscene`, rle, cPack.palette, 2.6, 4.05, {
+          bodyOcclusion: 'silhouette_opaque',
+          foregroundMinLuma: 72,
+          dpr: 2,
+        });
+      }
+    }
+  }
+
   const baked = hero?.customCanvas
     ? { canvas: hero.customCanvas, width: hero.customCanvas.width || 64, height: hero.customCanvas.height || 80, weaponSockets: hero.weaponSockets || null }
-    : (hero?.heroBmp || bakeLiveHeroAsciiSprite(heroBase, hero?.appearance || null, dir, _cutsceneEquipVisScratch));
+    : (kpackHeroBmp || bakeLiveHeroAsciiSprite(heroBase, hero?.appearance || null, dir, _cutsceneEquipVisScratch));
 
   _cutsceneHeroProxy.x = x;
   _cutsceneHeroProxy.y = y / FLOOR_SQUASH;
@@ -629,7 +657,7 @@ export function drawLiveHeroActor(ctx, hero, x, y, heightPx, dirOverride, active
   _cutsceneHeroProxy.facingDir = dir;
   _cutsceneHeroProxy.aimAngle = (dir === 'W' || dir === 'NW' || dir === 'SW') ? Math.PI : -0.35;
   _cutsceneHeroProxy.lastAttackWeaponType = weaponType;
-  _cutsceneHeroProxy.forceAnimState = hero?.actingState || UNIVERSAL_ANIM_STATES.POSE_READY;
+  _cutsceneHeroProxy.forceAnimState = hero?.actingState || UNIVERSAL_ANIM_STATES.IDLE;
   _cutsceneHeroProxy.actingProgress = hero?.actingProgress || 0;
   _cutsceneHeroProxy.animTime = tick;
   _cutsceneHeroProxy.appearance = hero?.appearance
@@ -645,12 +673,18 @@ export function drawLiveHeroActor(ctx, hero, x, y, heightPx, dirOverride, active
   _cutsceneHeroProxy.weaponSockets = hero?.weaponSockets || baked?.weaponSockets || null;
   _cutsceneStateProxy.tick = tick;
 
-  // Live-baked hero sprites already embed the canonical 98px logical stature inside their 251px HD canvas;
-  // dividing by 251 caused a 61% double-shrink when renderHeroAvatarRig applied HERO_DEFAULT_SCALE again.
-  const refH = baked?.isLiveBakedHero ? 98 : Math.max(48, Number(baked?.height) || 98);
-  const scaleOut = Math.max(0.35, (heightPx / refH) * HERO_DEFAULT_SCALE);
+  const isKpack = Boolean(kpackHeroBmp && baked === kpackHeroBmp && !baked.isLiveBakedHero);
+  const refH = isKpack
+    ? Math.max(96, Number(baked.height) || 256)
+    : (baked?.isLiveBakedHero ? 98 : Math.max(48, Number(baked?.height) || 98));
+  const scaleOut = Math.max(0.28, (heightPx / refH) * (isKpack ? 0.90 : HERO_DEFAULT_SCALE));
   _cutsceneRigHelpersScratch.scaleOverride = scaleOut;
+  _cutsceneRigHelpersScratch.scaleOverridePreCompensated = isKpack;
   _cutsceneRigHelpersScratch.showWeaponGlint = false;
+  _cutsceneRigHelpersScratch.noRim = false;
+  _cutsceneRigHelpersScratch.rimColor = '#03060a';
+  _cutsceneRigHelpersScratch.rimWidth = 1.25;
+  _cutsceneRigHelpersScratch.rimAlpha = 0.88;
 
   if (opaqueBackdropAlpha > 0.01) {
     drawHeroOpaqueSilhouetteBacking(ctx, baked, x, y, scaleOut, opaqueBackdropAlpha);
@@ -667,8 +701,48 @@ export function drawLiveHeroActor(ctx, hero, x, y, heightPx, dirOverride, active
 }
 
 /**
- * Renders a single directed cinematic frame using the live Happi rig, optional live floor boss,
- * source-driven lighting/shadows, wind motion, camera zoom/pan, and widescreen letterbox bars.
+ * Headless / no-WebGL ASCII-quantized fallback for Tier-1 Opening shots.
+ * Uses strictly cell-quantized ASCII glyphs (ZERO smooth linear/radial gradients or flat cartoon vectors).
+ */
+function renderAsciiQuantizedCinematicFallback(ctx, W, H, focus, p, tick) {
+  const cellW = 10;
+  const cellH = 14;
+  const cols = Math.ceil(W / cellW);
+  const rows = Math.ceil(H / cellH);
+  const horizonRow = Math.floor(rows * (focus === 'chasm_fall' ? 0.16 : 0.56));
+  const palettes = {
+    sahra_missing: { bg: '#161119', sky: '#c98856', ground: '#6b655c', accent: '#f3d08b' },
+    happi_search: { bg: '#090e1c', sky: '#495b7d', ground: '#374151', accent: '#38bdf8' },
+    chasm_fall: { bg: '#05070e', sky: '#1e3a5f', ground: '#1b1d26', accent: '#fb923c' },
+    citadel_gate: { bg: '#081224', sky: '#24416b', ground: '#4a4e57', accent: '#f59e0b' },
+  };
+  const pal = palettes[focus] || palettes.citadel_gate;
+  const skyGlyphs = ['.', ':', '~', '-'];
+  const stoneGlyphs = ['#', '=', '+', ':', '%'];
+
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = '700 11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+
+  const shift = Math.floor(p * 8 + tick * 0.06);
+  for (let r = 0; r < rows; r += 2) {
+    const isSky = r < horizonRow;
+    const isAccentBand = Math.abs(r - horizonRow) <= 2;
+    ctx.fillStyle = isAccentBand ? pal.accent : (isSky ? pal.sky : pal.ground);
+    for (let c = 0; c < cols; c += 2) {
+      const h = (c * 31 + r * 17 + shift) & 7;
+      const ch = isSky ? skyGlyphs[h & 3] : stoneGlyphs[h % stoneGlyphs.length];
+      ctx.fillText(ch, c * cellW, r * cellH);
+    }
+  }
+}
+
+/**
+ * Renders a single directed Tier-1 cinematic frame through the unified 3D-to-ASCII
+ * Sanctuary shader (`renderCinematicShot3D`) with the live Happi rig, live floor boss,
+ * source-driven directional cast shadows, Kojima handoff camera glide, and 2.39:1 letterbox.
  */
 export function renderDirectedCinematicFrame(ctx, width, height, cast, shot, progress = 0, tick = 0, opts = {}) {
   if (!ctx || !width || !height) return false;
@@ -681,39 +755,71 @@ export function renderDirectedCinematicFrame(ctx, width, height, cast, shot, pro
   const anim = reducedMotion ? 0.12 : envAnim;
   const effectiveTick = tick * anim;
   const focus = shot?.cameraFocus || 'citadel_gate';
-  const zoom = (shot?.zoomFrom || 1) + ((shot?.zoomTo || 1) - (shot?.zoomFrom || 1)) * p * (reducedMotion ? 0.25 : 1);
-  const panX = (shot?.panX || 0) * p * (reducedMotion ? 0.2 : 1);
-  const panY = (shot?.panY || 0) * p * (reducedMotion ? 0.2 : 1);
+  const shotStartF = Number.isFinite(shot?.startFrame) ? shot.startFrame : (
+    focus === 'sahra_missing' ? 0 : focus === 'happi_search' ? 210 : focus === 'chasm_fall' ? 420 : 630
+  );
+  const shotEndF = Number.isFinite(shot?.endFrame) ? shot.endFrame : (shotStartF + 210);
+  const globalFrame = shotStartF + p * Math.max(1, shotEndF - shotStartF);
+  const directedSample = evaluateTier1DirectorFrame(OPENING_DIRECTOR_SCENE, globalFrame, {
+    viewW: W,
+    viewH: H,
+    liveCamTargetX: Number.isFinite(opts.liveCamTargetX) ? opts.liveCamTargetX : W * 0.5,
+    liveCamTargetY: Number.isFinite(opts.liveCamTargetY) ? opts.liveCamTargetY : H * 0.5,
+    reducedMotion,
+  });
+
+  // Kojima-style continuous glide on final beat (citadel_gate p >= 0.78 -> zoom 1.0, pan 0, letterbox slides out)
+  const handoffEase = focus === 'citadel_gate' && p >= 0.78
+    ? evalDirectorEase('easeInOutCubic', Math.min(1, (p - 0.78) / 0.22))
+    : 0;
+  const baseZoom = (shot?.zoomFrom || 1) + ((shot?.zoomTo || 1) - (shot?.zoomFrom || 1)) * p * (reducedMotion ? 0.25 : 1);
+  const zoom = baseZoom + (1.0 - baseZoom) * handoffEase;
+  const basePanX = (shot?.panX || 0) * p * (reducedMotion ? 0.2 : 1);
+  const basePanY = (shot?.panY || 0) * p * (reducedMotion ? 0.2 : 1);
+  const panX = basePanX * (1 - handoffEase);
+  const panY = basePanY * (1 - handoffEase);
+
+  const happiTrack = directedSample.actors.happi;
+  const heroStateFor3D = cast?.hero
+    ? {
+        ...cast.hero,
+        actingState: happiTrack?.pose || UNIVERSAL_ANIM_STATES.POSE_READY,
+        actingProgress: p,
+        dir: happiTrack?.dir || 'N',
+      }
+    : null;
 
   ctx.save();
   if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#05070c';
   ctx.fillRect(0, 0, W, H);
 
-  // Camera transform (pixel-crisp nearest-neighbor scaling)
+  // 1. Unified 3D-to-ASCII World Backdrop (shared _titleSceneBundle + _titleAscii, ZERO flat Canvas2D cartoons!)
+  const rendered3D = renderCinematicShot3D(ctx, W, H, focus, p, effectiveTick, {
+    heroState: heroStateFor3D,
+    reducedMotion,
+    envAnimIntensity: anim,
+    passMode: opts.passMode,
+  });
+  if (!rendered3D) {
+    renderAsciiQuantizedCinematicFallback(ctx, W, H, focus, p, effectiveTick);
+  }
+
+  // 2. Subtle pixel-crisp framing transform for live ASCII actors (camera rail is already driven in 3D)
   ctx.save();
   if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
-  ctx.translate(W * 0.5 - panX, H * 0.5 - panY);
-  ctx.scale(zoom, zoom);
+  const actorZoom = 1 + (zoom - 1) * 0.25;
+  ctx.translate(W * 0.5 - panX * 0.16, H * 0.5 - panY * 0.16);
+  ctx.scale(actorZoom, actorZoom);
   ctx.translate(-W * 0.5, -H * 0.5);
 
   if (focus === 'citadel_gate') {
-    // Reuse the living painterly ASCII Citadel stage with Happi's REAL live sprite placed inside!
-    renderCitadelSceneCanvas(ctx, W, H, {
-      variant: 'title',
-      tick,
-      reducedMotion,
-      envAnimIntensity: envAnim,
-      decorativeVfx,
-      heroState: cast?.hero || null,
-      showLightDiagnostics: Boolean(opts.showLightDiagnostics),
-    });
-    // Optional incoming floor boss silhouette towering behind the Five-Sign Gate via unified ground-anchor blitter
-    if (cast?.boss) {
+    // Incoming floor's live boss sprite standing beyond the threshold (unified ASCII sprite only — never a vector circle!)
+    if (cast?.boss && (cast.boss.canvas || cast.boss.packedFrame)) {
       const bossX = W * 0.56;
       const bossY = H * 0.49;
       ctx.save();
-      ctx.globalAlpha = 0.25 + p * 0.52;
+      ctx.globalAlpha = 0.28 + p * 0.52;
       if (cast.boss.canvas) {
         const bh = Math.min(H * 0.32, 220);
         const targetScale = bh / Math.max(1, cast.boss.canvas.height || 96);
@@ -730,697 +836,76 @@ export function renderDirectedCinematicFrame(ctx, width, height, cast, shot, pro
         );
       } else if (cast.boss.packedFrame) {
         drawPackedBossFrame(ctx, cast.boss.packedFrame, bossX, bossY, Math.min(H * 0.32, 200));
-      } else {
-        // Architectural rune sigil behind gate when no bitmap is supplied yet
-        ctx.strokeStyle = cast.boss.accentHex || '#f87171';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(bossX, bossY - 64, 48 + Math.sin(effectiveTick * 0.05) * 4, 0, Math.PI * 2);
-        ctx.stroke();
       }
       ctx.restore();
     }
-    // D2R part5-part1 @ 01:40 & part6 @ 01:00–01:15: Dark foreground archway framing,
-    // rhythmic crimson heraldic banners, and 0.35–0.55s diegetic brazier charge-up shift.
-    const brazierCharge = p < 0.08 ? 0 : (p < 0.34 ? Math.min(1, (p - 0.08) / 0.24) : 1);
-    const archGlowA = 0.06 + brazierCharge * 0.22 + Math.sin(effectiveTick * 0.11) * 0.03 * anim;
-    const archWingW = Math.round(W * 0.115);
-    const bannerSpecs = [
-      { bx: W * 0.155, topY: H * 0.12, h: H * 0.44, phase: 0.2 },
-      { bx: W * 0.845, topY: H * 0.12, h: H * 0.44, phase: 1.9 },
-    ];
-    for (let bi = 0; bi < bannerSpecs.length; bi++) {
-      const bn = bannerSpecs[bi];
-      const swayTop = Math.sin(effectiveTick * 0.055 + bn.phase) * 3 * anim;
-      const swayMid = Math.sin(effectiveTick * 0.072 + bn.phase + 0.9) * 10 * anim;
-      const swayHem = Math.sin(effectiveTick * 0.088 + bn.phase + 1.8) * 16 * anim;
-      // Dark bronze banner crossbar
-      ctx.fillStyle = '#1f1612';
-      ctx.fillRect(bn.bx - 22, bn.topY - 4, 44, 6);
-      // Crimson woven banner cloth with gold trim border
-      ctx.fillStyle = '#7f1d1d';
-      ctx.beginPath();
-      ctx.moveTo(bn.bx - 16, bn.topY);
-      ctx.lineTo(bn.bx + 16, bn.topY);
-      ctx.quadraticCurveTo(bn.bx + 18 + swayMid, bn.topY + bn.h * 0.52, bn.bx + 14 + swayHem, bn.topY + bn.h * 0.88);
-      ctx.lineTo(bn.bx + swayHem * 0.92, bn.topY + bn.h);
-      ctx.lineTo(bn.bx - 14 + swayHem, bn.topY + bn.h * 0.88);
-      ctx.quadraticCurveTo(bn.bx - 18 + swayMid, bn.topY + bn.h * 0.52, bn.bx - 16 + swayTop * 0.3, bn.topY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = `rgba(212, 169, 56, ${(0.55 + brazierCharge * 0.28).toFixed(2)})`;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      // Central woven emblem line
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(bn.bx, bn.topY + 14);
-      ctx.lineTo(bn.bx + swayMid * 0.72, bn.topY + bn.h * 0.72);
-      ctx.stroke();
+
+    // Live equipped, opaque dark-rimmed Happi actor advancing across the 3D Citadel threshold
+    if (happiTrack && happiTrack.visible !== false) {
+      const brazierCharge = p < 0.08 ? 0 : (p < 0.34 ? Math.min(1, (p - 0.08) / 0.24) : 1);
+      const cyanPulse = directedSample.lighting.cyanBrazierCharge;
+      const hx4 = W * happiTrack.x;
+      const hy4 = H * happiTrack.y;
+      const heroH4 = Math.min(168, H * 0.24 * (happiTrack.scale || 1));
+      const torchL = createLightSource({
+        lightId: 'shot4_torch_left', sourceEntity: 'brazier_l', sourcePosition: { x: W * 0.36, y: H * 0.58 },
+        heightZ: 68, lightType: LIGHT_TYPES.FIRE, mobility: LIGHT_MOBILITY.STATIONARY,
+        color: '#fb923c', intensity: 1.05 + brazierCharge * 0.35, radius: W * 0.48,
+        shadowPolicy: SHADOW_POLICIES.PROJECTED_25D, phaseSeed: 1.1,
+      });
+      const cyanR = createLightSource({
+        lightId: 'shot4_cyan_right', sourceEntity: 'brazier_r', sourcePosition: { x: W * 0.64, y: H * 0.58 },
+        heightZ: 64, lightType: LIGHT_TYPES.RUNE, mobility: LIGHT_MOBILITY.STATIONARY,
+        color: '#38bdf8', intensity: 0.72 + cyanPulse * 0.75, radius: W * 0.44,
+        shadowPolicy: SHADOW_POLICIES.PROJECTED_25D, phaseSeed: 2.3,
+      });
+      const heroShot4 = cast?.hero
+        ? { ...cast.hero, actingState: happiTrack.pose || UNIVERSAL_ANIM_STATES.POSE_READY, actingProgress: p }
+        : null;
+      drawLiveHeroActor(ctx, heroShot4, hx4, hy4, heroH4, happiTrack.dir || 'N', [torchL, cyanR], 0.42, effectiveTick, 0.96);
     }
-    // Warm twin brazier charge-up halos flanking the archway piers
-    const bzrPositions = [W * 0.19, W * 0.81];
-    for (let bz = 0; bz < bzrPositions.length; bz++) {
-      const bzx = bzrPositions[bz];
-      const bzy = H * 0.62;
-      const bGrad = ctx.createRadialGradient(bzx, bzy, 6, bzx, bzy, 128 + brazierCharge * 54);
-      bGrad.addColorStop(0, `rgba(255, 241, 194, ${(archGlowA * 1.15).toFixed(3)})`);
-      bGrad.addColorStop(0.42, `rgba(249, 115, 22, ${(archGlowA * 0.72).toFixed(3)})`);
-      bGrad.addColorStop(1, 'rgba(10, 12, 20, 0)');
-      ctx.fillStyle = bGrad;
-      ctx.beginPath();
-      ctx.arc(bzx, bzy, 182, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Dark foreground obsidian archway piers & upper vault framing the Citadel entrance
-    ctx.fillStyle = '#070910';
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(W, 0);
-    ctx.lineTo(W, H);
-    ctx.lineTo(W - archWingW, H);
-    ctx.lineTo(W - archWingW, H * 0.34);
-    ctx.quadraticCurveTo(W - archWingW * 0.85, H * 0.10, W * 0.5, H * 0.085);
-    ctx.quadraticCurveTo(archWingW * 0.85, H * 0.10, archWingW, H * 0.34);
-    ctx.lineTo(archWingW, H);
-    ctx.lineTo(0, H);
-    ctx.closePath();
-    ctx.fill();
-    // Subtle dark-bronze inner bevel catching brazier warmth
-    ctx.strokeStyle = `rgba(217, 119, 6, ${(0.18 + brazierCharge * 0.34).toFixed(2)})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(archWingW, H);
-    ctx.lineTo(archWingW, H * 0.34);
-    ctx.quadraticCurveTo(archWingW * 0.85, H * 0.10, W * 0.5, H * 0.085);
-    ctx.quadraticCurveTo(W - archWingW * 0.85, H * 0.10, W - archWingW, H * 0.34);
-    ctx.lineTo(W - archWingW, H);
-    ctx.stroke();
   } else if (focus === 'sahra_missing') {
-    // STAGE 0: BRIGHT, COLOURFUL, LIVING SUNLIT ORCHARD TERRACE MORNING (5200K warm daylight)
-    // Transitions emotionally into subtle dread via Sahra's torn crimson ribbon & hairline cobblestone crack.
-    const skyBands = [
-      { y0: 0.00, y1: 0.14, hex: '#4a90c8' },
-      { y0: 0.14, y1: 0.27, hex: '#6fb3de' },
-      { y0: 0.27, y1: 0.40, hex: '#a4d4ec' },
-      { y0: 0.40, y1: 0.51, hex: '#e5e8d8' },
-      { y0: 0.51, y1: 0.60, hex: '#ffe6b8' },
-    ];
-    for (let bi = 0; bi < skyBands.length; bi++) {
-      const b = skyBands[bi];
-      ctx.fillStyle = b.hex;
-      ctx.fillRect(0, Math.floor(H * b.y0), W, Math.ceil(H * (b.y1 - b.y0)) + 2);
-    }
-
-    // Warm morning sun halo (upper-right sky, crisp stepped golden disk + ASCII rays)
-    const sunX = W * 0.79;
-    const sunY = H * 0.17;
-    ctx.fillStyle = 'rgba(255, 241, 184, 0.22)';
-    ctx.beginPath(); ctx.arc(sunX, sunY, 72, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255, 246, 206, 0.42)';
-    ctx.beginPath(); ctx.arc(sunX, sunY, 44, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fffbeb';
-    ctx.beginPath(); ctx.arc(sunX, sunY, 24, 0, Math.PI * 2); ctx.fill();
-
-    // Diagonal golden morning sunbeams filtering down toward the terrace
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 244, 202, 0.12)';
-    for (let ri = 0; ri < 4; ri++) {
-      const rx = W * (0.28 + ri * 0.18) + Math.sin(effectiveTick * 0.015 + ri) * 8;
-      ctx.beginPath();
-      ctx.moveTo(sunX - 18 + ri * 10, sunY + 18);
-      ctx.lineTo(sunX + 18 + ri * 10, sunY + 24);
-      ctx.lineTo(rx + 64, H * 0.68);
-      ctx.lineTo(rx - 28, H * 0.68);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Soft drifting sunlit cumulus clouds in clean ASCII stipple
-    ctx.font = '700 11px "JetBrains Mono", monospace';
-    for (let band = 0; band < 4; band++) {
-      const cy = H * (0.10 + band * 0.072);
-      const drift = (effectiveTick * (0.22 + band * 0.08) + band * 195) % (W + 300) - 150;
-      ctx.fillStyle = band % 2 === 0 ? 'rgba(255, 252, 240, 0.72)' : 'rgba(254, 243, 199, 0.52)';
-      const glyph = band % 2 === 0 ? ' ··==══==·· ' : ' .~~===~~. ';
-      ctx.fillText(glyph, drift, cy);
-      ctx.fillText(glyph, (drift + W * 0.48) % (W + 280) - 140, cy + 7);
-    }
-
-    // Layered sunlit terraced jade-blue mountains & morning valley orchard ridges
-    ctx.font = '700 12px "JetBrains Mono", monospace';
-    for (let x = 0; x < W; x += 14) {
-      const farY = H * 0.37 + Math.sin(x * 0.0075 + 0.5) * 34 + Math.cos(x * 0.019) * 12;
-      ctx.fillStyle = '#6c9db8';
-      ctx.fillRect(x, farY, 15, H * 0.60 - farY);
-      ctx.fillStyle = '#b9dceb';
-      ctx.fillText('^', x, farY + 4);
-      const midY = H * 0.46 + Math.sin(x * 0.012 + 1.9) * 20 + Math.cos(x * 0.028) * 9;
-      ctx.fillStyle = '#3d7c6b';
-      ctx.fillRect(x, midY, 15, H * 0.60 - midY);
-      ctx.fillStyle = '#66b38b';
-      ctx.fillText('/\\'[Math.floor(x / 14) % 2], x, midY + 4);
-      ctx.fillStyle = '#2d6355';
-      ctx.fillText(':', x, midY + 16);
-    }
-
-    // Distant Tang-Song curved-eave timber village pavilions nestled into valley mist
-    const pavilions = [
-      { rx: W * 0.14, ry: H * 0.525, scale: 1.0, roofHex: '#355f6b', trimHex: '#d4a938' },
-      { rx: W * 0.25, ry: H * 0.535, scale: 0.82, roofHex: '#7c3f34', trimHex: '#eab308' },
-      { rx: W * 0.74, ry: H * 0.522, scale: 0.94, roofHex: '#355f6b', trimHex: '#d4a938' },
-    ];
-    for (let ri = 0; ri < pavilions.length; ri++) {
-      const pv = pavilions[ri];
-      const rx = pv.rx;
-      const ry = pv.ry;
-      const sc = pv.scale;
-      // Timber plinth & plastered cream-stone walls
-      ctx.fillStyle = '#9e8b74';
-      ctx.fillRect(rx - 28 * sc, ry + 18 * sc, 56 * sc, 6 * sc);
-      ctx.fillStyle = '#e7dac2';
-      ctx.fillRect(rx - 24 * sc, ry, 48 * sc, 19 * sc);
-      // Dark cedar pillars & shoji lattice mullions
-      ctx.fillStyle = '#4a2e1b';
-      ctx.fillRect(rx - 24 * sc, ry, 3 * sc, 19 * sc);
-      ctx.fillRect(rx + 21 * sc, ry, 3 * sc, 19 * sc);
-      ctx.fillRect(rx - 10 * sc, ry, 2 * sc, 19 * sc);
-      ctx.fillRect(rx + 8 * sc, ry, 2 * sc, 19 * sc);
-      // Warm glowing paper-screen window
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(rx - 7 * sc, ry + 5 * sc, 14 * sc, 9 * sc);
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(rx - 5 * sc, ry + 7 * sc, 10 * sc, 5 * sc);
-      // Curved Tang-Song upturned eaves (upper + lower tier)
-      ctx.fillStyle = pv.roofHex;
-      ctx.beginPath();
-      ctx.moveTo(rx - 36 * sc, ry + 1 * sc);
-      ctx.quadraticCurveTo(rx - 14 * sc, ry - 4 * sc, rx, ry - 18 * sc);
-      ctx.quadraticCurveTo(rx + 14 * sc, ry - 4 * sc, rx + 36 * sc, ry + 1 * sc);
-      ctx.quadraticCurveTo(rx, ry + 4 * sc, rx - 36 * sc, ry + 1 * sc);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = pv.trimHex;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      // Roof tile ASCII texture
-      ctx.fillStyle = 'rgba(255, 248, 228, 0.38)';
-      ctx.font = '700 9px "JetBrains Mono", monospace';
-      ctx.fillText('╱▓╲', rx - 9 * sc, ry - 4 * sc);
-      if (decorativeVfx) {
-        ctx.fillStyle = 'rgba(255, 250, 235, 0.48)';
-        ctx.font = '700 11px "JetBrains Mono", monospace';
-        const smY = ry - 22 * sc - ((effectiveTick * 0.35 + ri * 17) % 34);
-        const smX = rx + 12 * sc + Math.sin(effectiveTick * 0.05 + ri) * 6;
-        ctx.fillText('~', smX, smY);
-        ctx.fillText('·', smX + 5, smY - 11);
-      }
-    }
-
-    // Sunlit honey-limestone garden balustrade & Tang-Song timber pergola archway
-    const horizY = H * 0.58;
-    ctx.fillStyle = '#d6c5ab';
-    ctx.fillRect(0, horizY - 16, W, 16);
-    ctx.fillStyle = '#a38f73';
-    ctx.fillRect(0, horizY - 18, W, 3);
-    ctx.font = '700 10px "JetBrains Mono", monospace';
-    for (let x = 16; x < W - 16; x += 48) {
-      ctx.fillStyle = '#b9a68b';
-      ctx.fillRect(x, horizY - 15, 10, 15);
-      ctx.fillStyle = '#efe3cc';
-      ctx.fillRect(x - 2, horizY - 19, 14, 4);
-      ctx.fillStyle = '#806d55';
-      ctx.fillText('║', x + 2, horizY - 5);
-    }
-
-    // Warm spirit-cedar Tang-Song garden lantern-posts framing left & right foreground (kept safely inside letterbox/zoom)
-    const postPositions = [W * 0.09, W * 0.91];
-    for (let pi = 0; pi < postPositions.length; pi++) {
-      const px = postPositions[pi];
-      const capY = H * 0.23;
-      ctx.fillStyle = '#5c3821';
-      ctx.fillRect(px - 8, capY, 16, H * 0.36);
-      ctx.fillStyle = '#8c5a37';
-      ctx.fillRect(px - 8, capY, 4, H * 0.36);
-      // Curved bronze-trimmed garden lamp cap & warm paper lantern
-      ctx.fillStyle = '#3d2415';
-      ctx.beginPath();
-      ctx.moveTo(px - 26, capY + 2);
-      ctx.quadraticCurveTo(px, capY - 16, px + 26, capY + 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#d4a938';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.fillStyle = '#d4a938';
-      ctx.fillRect(px - 10, capY + 24, 20, 3);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(px - 7, capY + 4, 14, 14);
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(px - 4, capY + 7, 8, 8);
-    }
-
-    // Sculpted gnarled orchard & cherry-blossom trees (layered organic ASCII canopy clouds, ZERO flat ovals)
-    const orchardTrees = [
-      { bx: W * 0.06, by: H * 0.57, dir: 1, trunk: '#533522', bark: '#7c5236', deep: '#1e5638', mid: '#2f7f50', hi: '#78d49c', bloom: '#fda4af' },
-      { bx: W * 0.94, by: H * 0.57, dir: -1, trunk: '#4c301e', bark: '#744b30', deep: '#1c4f35', mid: '#2a7549', hi: '#86efac', bloom: '#fde68a' },
-    ];
-    for (let ti = 0; ti < orchardTrees.length; ti++) {
-      const tr = orchardTrees[ti];
-      const sway = Math.sin(effectiveTick * 0.042 + ti * 2.1) * 4.5 * anim;
-      // Curved gnarled trunk & sweeping boughs
-      ctx.strokeStyle = tr.trunk;
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(tr.bx, tr.by);
-      ctx.quadraticCurveTo(tr.bx + tr.dir * 26, tr.by - 88, tr.bx + tr.dir * 58 + sway * 0.4, tr.by - 156);
-      ctx.stroke();
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(tr.bx + tr.dir * 22, tr.by - 92);
-      ctx.quadraticCurveTo(tr.bx + tr.dir * 66, tr.by - 118, tr.bx + tr.dir * 116 + sway * 0.6, tr.by - 134);
-      ctx.stroke();
-      // Bark highlight grain
-      ctx.strokeStyle = tr.bark;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(tr.bx - 3, tr.by - 6);
-      ctx.quadraticCurveTo(tr.bx + tr.dir * 22, tr.by - 88, tr.bx + tr.dir * 54 + sway * 0.4, tr.by - 154);
-      ctx.stroke();
-
-      // Multi-lobe painterly ASCII foliage cloud clusters (layered deep shadow -> emerald -> sunlit blossoms)
-      const lobes = [
-        { ox: tr.dir * 38, oy: -168, rx: 54, ry: 34 },
-        { ox: tr.dir * 96, oy: -146, rx: 64, ry: 36 },
-        { ox: tr.dir * 144, oy: -124, rx: 46, ry: 26 },
-        { ox: tr.dir * 66, oy: -194, rx: 52, ry: 28 },
-      ];
-      ctx.font = '700 12px "JetBrains Mono", monospace';
-      for (let li = 0; li < lobes.length; li++) {
-        const lb = lobes[li];
-        const lx = tr.bx + lb.ox + sway * (0.6 + li * 0.12);
-        const ly = tr.by + lb.oy;
-        ctx.fillStyle = tr.deep;
-        ctx.beginPath(); ctx.ellipse(lx + 4, ly + 6, lb.rx, lb.ry, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = tr.mid;
-        ctx.beginPath(); ctx.ellipse(lx, ly, lb.rx * 0.92, lb.ry * 0.88, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = tr.hi;
-        ctx.beginPath(); ctx.ellipse(lx - tr.dir * 8, ly - 8, lb.rx * 0.56, lb.ry * 0.48, 0, 0, Math.PI * 2); ctx.fill();
-        // Painterly ASCII leaf & blossom texture glyphs across each organic lobe
-        for (let gi = 0; gi < 11; gi++) {
-          const ang = (gi / 11) * Math.PI * 2 + li * 0.9 + ti;
-          const rr = 0.25 + ((gi * 29 + li * 13) % 66) * 0.01;
-          const gx = lx + Math.cos(ang) * lb.rx * rr;
-          const gy = ly + Math.sin(ang) * lb.ry * rr;
-          ctx.fillStyle = gi % 3 === 0 ? tr.bloom : (gi % 2 === 0 ? '#dcfce7' : '#14532d');
-          ctx.fillText(gi % 3 === 0 ? '✿' : (gi % 2 === 0 ? '♣' : '▓'), gx, gy);
-        }
-      }
-    }
-
-    // Sunlit honey-limestone cobblestone terrace with cerulean glazed ceramic runner
-    ctx.fillStyle = '#cbb89d';
-    ctx.fillRect(0, horizY, W, H - horizY);
-    ctx.fillStyle = '#e6d6bc';
-    ctx.fillRect(0, horizY, W, 3);
-    ctx.font = '700 10px "JetBrains Mono", monospace';
-    for (let row = 0; row < 8; row++) {
-      const fy = horizY + 8 + row * 24;
-      const stepX = 58 + row * 8;
-      const off = (row % 2) * (stepX * 0.5);
-      ctx.fillStyle = 'rgba(120, 98, 72, 0.34)';
-      ctx.fillRect(0, fy, W, 1);
-      for (let x = -stepX; x < W + stepX; x += stepX) {
-        ctx.fillRect(x + off, fy, 1, 24);
-        if ((x + row * 19) % 3 === 0) {
-          ctx.fillStyle = 'rgba(255, 248, 228, 0.45)';
-          ctx.fillText('·', x + off + 14, fy + 13);
-          ctx.fillStyle = 'rgba(120, 98, 72, 0.34)';
-        }
-      }
-    }
-
-    // Glazed cerulean ceramic terrace runner (foreshadows Citadel Sanctuary runner)
-    ctx.fillStyle = '#28749c';
-    ctx.beginPath();
-    ctx.moveTo(W * 0.44, horizY);
-    ctx.lineTo(W * 0.56, horizY);
-    ctx.lineTo(W * 0.64, H);
-    ctx.lineTo(W * 0.36, H);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#e6c267';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Living sunlit wind-wave grass & wildflower tufts lining the terrace balustrade
-    ctx.font = '700 11px "JetBrains Mono", monospace';
-    for (let gx = 24; gx < W - 24; gx += 26) {
-      if (gx > W * 0.41 && gx < W * 0.59) continue;
-      const gOut = sampleWindWaveGrassGlyph(gx, horizY, effectiveTick, 0.72, _cinGrassScratch);
-      ctx.fillStyle = (gx % 52 === 0) ? '#34d399' : '#228b54';
-      ctx.fillText(gOut.glyph, gx + gOut.swayX, horizY - 2);
-    }
-
-    // Subtle hairline seismic crack foreshadowing the fracture on the far right terrace
-    const crackX = W * 0.72;
-    const crackY = H * 0.69;
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(crackX - 24, crackY - 6);
-    ctx.lineTo(crackX + 8, crackY + 4);
-    ctx.lineTo(crackX + 34, crackY - 2);
-    ctx.lineTo(crackX + 68, crackY + 12);
-    ctx.stroke();
-    ctx.strokeStyle = `rgba(56, 189, 248, ${(0.22 + 0.18 * Math.sin(effectiveTick * 0.09)).toFixed(2)})`;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Morning wrought-bronze lantern post with warm brass bell-lantern & Sahra's vivid crimson ribbon
-    const lanternX = W * 0.47;
-    const lanternY = H * 0.63;
     const sunKeyLight = createLightSource({
-      lightId: 'shot1_morning_sun', sourceEntity: 'sun', sourcePosition: { x: sunX, y: sunY },
+      lightId: 'shot1_morning_sun', sourceEntity: 'sun', sourcePosition: { x: W * 0.16, y: H * 0.18 },
       heightZ: 420, lightType: LIGHT_TYPES.MOON, mobility: LIGHT_MOBILITY.STATIC,
       color: '#ffe6b8', intensity: 1.05, radius: W * 0.95, shadowPolicy: SHADOW_POLICIES.PROJECTED_25D,
     });
-    // Grounded soft shadow beneath lantern post
-    ctx.fillStyle = 'rgba(63, 80, 110, 0.34)';
-    ctx.beginPath(); ctx.ellipse(lanternX - 10, lanternY + 4, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
-    // Cedar & bronze morning lantern post
-    ctx.fillStyle = '#4a3525';
-    ctx.fillRect(lanternX - 24, lanternY - 82, 6, 82);
-    ctx.fillRect(lanternX - 28, lanternY - 8, 14, 8);
-    ctx.fillRect(lanternX - 24, lanternY - 82, 28, 4);
-    const swing = Math.sin(effectiveTick * 0.055) * 4 * anim;
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(lanternX - 1 + swing * 0.4, lanternY - 78, 2, 16);
-    ctx.fillStyle = '#d4a938';
-    ctx.fillRect(lanternX - 9 + swing, lanternY - 62, 18, 22);
-    ctx.fillStyle = '#fffbeb';
-    ctx.fillRect(lanternX - 5 + swing, lanternY - 58, 10, 14);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(lanternX - 3 + swing, lanternY - 55, 6, 9);
-
-    // Sahra's torn crimson silk ribbon knotted to the lantern post, fluttering brightly in the morning wind
-    const rx0 = lanternX - 18;
-    const ry0 = lanternY - 46;
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.strokeStyle = pass === 0 ? '#be123c' : '#fb7185';
-      ctx.lineWidth = pass === 0 ? 6 : 2.5;
-      ctx.beginPath();
-      ctx.moveTo(rx0, ry0);
-      for (let i = 1; i <= 12; i++) {
-        const rx = rx0 + i * 10.5;
-        const ry = ry0 - 3 + Math.sin(effectiveTick * 0.12 + i * 0.58 - pass * 0.4) * (3 + i * 1.1);
-        ctx.lineTo(rx, ry);
-      }
-      ctx.stroke();
-    }
-
-    // Sahra's fresh dust & blossom boot-prints leading from the lantern toward the cracked edge
-    ctx.fillStyle = 'rgba(120, 82, 54, 0.38)';
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.ellipse(lanternX + 36 + i * 36, lanternY + 14 + (i % 2 === 0 ? -4 : 5), 6.5, 2.6, 0.12, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Live animated Happi walking in from the left terrace, pausing to inspect Sahra's crimson ribbon
     const walkFrac = Math.min(1, p / 0.62);
     const strideBob = walkFrac < 1 ? Math.abs(Math.sin(effectiveTick * 0.24)) * 3.5 * anim : Math.sin(effectiveTick * 0.08) * 1.0;
-    const hx1 = W * (0.24 + walkFrac * 0.16);
-    const hy1 = H * 0.68 - strideBob;
-    const heroH1 = Math.min(144, H * 0.24);
+    const hx1 = happiTrack ? W * happiTrack.x : W * (0.24 + walkFrac * 0.16);
+    const hy1 = (happiTrack ? H * happiTrack.y : H * 0.72) - strideBob;
+    const heroH1 = Math.min(148, H * 0.24 * (happiTrack?.scale || 1));
     const heroShot1 = cast?.hero
-      ? { ...cast.hero, actingState: walkFrac < 0.98 ? UNIVERSAL_ANIM_STATES.WALK : UNIVERSAL_ANIM_STATES.POSE_READY, actingProgress: p }
+      ? { ...cast.hero, actingState: happiTrack?.pose || (walkFrac < 0.98 ? UNIVERSAL_ANIM_STATES.WALK : UNIVERSAL_ANIM_STATES.POSE_READY), actingProgress: p }
       : null;
-    drawLiveHeroActor(ctx, heroShot1, hx1, hy1, heroH1, 'E', sunKeyLight, 0.36, effectiveTick, 0.95);
-
-    // Drifting sunlit orchard blossoms & golden pollen flecks (living morning world)
-    if (decorativeVfx) {
-      ctx.font = '700 11px "JetBrains Mono", monospace';
-      for (let i = 0; i < 28; i++) {
-        const px = ((i * 107 + effectiveTick * 1.45) % (W + 40)) - 20;
-        const py = ((i * 67 + effectiveTick * 0.55 + Math.sin(effectiveTick * 0.06 + i) * 14) % (H * 0.86));
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(253, 164, 175, 0.88)' : (i % 3 === 1 ? 'rgba(254, 243, 199, 0.82)' : 'rgba(134, 239, 172, 0.72)');
-        ctx.fillText(i % 4 === 0 ? '✿' : (i % 2 === 0 ? '*' : '·'), px, py);
-      }
-    }
+    drawLiveHeroActor(ctx, heroShot1, hx1, hy1, heroH1, happiTrack?.dir || 'E', sunKeyLight, 0.36, effectiveTick, 0.95);
   } else if (focus === 'happi_search') {
-    // STAGE 0 -> STAGE 1 TRANSITION: Warm afternoon amber on left cooling into ozone twilight over the abyssal sinkhole
-    const duskGrad = ctx.createLinearGradient(0, 0, W, H * 0.62);
-    duskGrad.addColorStop(0, '#47364e');
-    duskGrad.addColorStop(0.45, '#293550');
-    duskGrad.addColorStop(1, '#0e1628');
-    ctx.fillStyle = duskGrad;
-    ctx.fillRect(0, 0, W, H * 0.60);
-
-    // Warm departing sunset glow fading seamlessly across the full left sky (zero horizontal seam)
-    const warmHorizon = ctx.createRadialGradient(0, H * 0.56, 12, W * 0.06, H * 0.52, W * 0.68);
-    warmHorizon.addColorStop(0, 'rgba(245, 158, 11, 0.50)');
-    warmHorizon.addColorStop(0.45, 'rgba(234, 88, 12, 0.22)');
-    warmHorizon.addColorStop(1, 'rgba(14, 22, 40, 0)');
-    ctx.fillStyle = warmHorizon;
-    ctx.fillRect(0, 0, W, H * 0.60);
-
-    // Subtle micro-tremor as Happi nears the unstable crumbling edge (p > 0.72)
     if (p > 0.72 && !reducedMotion) {
-      const quake = (p - 0.72) * 8;
-      ctx.translate(Math.sin(effectiveTick * 1.9) * quake, Math.cos(effectiveTick * 2.3) * quake * 0.6);
+      const quake = (p - 0.72) * 6;
+      ctx.translate(Math.sin(effectiveTick * 1.9) * quake, Math.cos(effectiveTick * 2.3) * quake * 0.5);
     }
-
-    // Seamless twilight horizon mountain ridge (continuous gradient — ZERO hard vertical color seam)
-    const ridgeGrad = ctx.createLinearGradient(0, H * 0.38, W, H * 0.56);
-    ridgeGrad.addColorStop(0, '#4a3542');
-    ridgeGrad.addColorStop(0.38, '#2d2d45');
-    ridgeGrad.addColorStop(0.72, '#1a243b');
-    ridgeGrad.addColorStop(1, '#10182b');
-    ctx.fillStyle = ridgeGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, H * 0.58);
-    for (let x = 0; x <= W; x += 16) {
-      const hy = H * 0.42 + Math.sin(x * 0.009 + 1.1) * 24 + Math.cos(x * 0.021) * 9;
-      ctx.lineTo(x, hy);
-    }
-    ctx.lineTo(W, H * 0.58);
-    ctx.closePath();
-    ctx.fill();
-    ctx.font = '700 11px "JetBrains Mono", monospace';
-    for (let x = 8; x < W; x += 18) {
-      const tX = x / Math.max(1, W);
-      const hy = H * 0.42 + Math.sin(x * 0.009 + 1.1) * 24 + Math.cos(x * 0.021) * 9;
-      const rr = Math.round(186 * (1 - tX) + 56 * tX);
-      const gg = Math.round(118 * (1 - tX) + 84 * tX);
-      const bb = Math.round(82 * (1 - tX) + 126 * tX);
-      ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
-      ctx.fillText(x % 36 === 0 ? '▲' : '^', x, hy + 4);
-    }
-
-    // Courtyard flagstones cooling from warm ochre-limestone (left) into cold twilight slate (right)
-    const groundGrad = ctx.createLinearGradient(0, H * 0.54, W, H * 0.85);
-    groundGrad.addColorStop(0, '#3e332c');
-    groundGrad.addColorStop(0.45, '#20293d');
-    groundGrad.addColorStop(1, '#0c1220');
-    ctx.fillStyle = groundGrad;
-    ctx.fillRect(0, H * 0.54, W, H * 0.46);
-    for (let row = 0; row < 8; row++) {
-      const fy = H * 0.56 + row * 25;
-      ctx.fillStyle = 'rgba(116, 140, 178, 0.22)';
-      ctx.fillRect(0, fy, W, 1);
-      for (let x = (row % 2) * 32; x < W; x += 64 + row * 6) {
-        ctx.fillRect(x, fy, 1, 25);
-      }
-    }
-
-    // Warm village lantern receding behind Happi on the left (visual anchor to Stage 0 warmth)
-    const backLanternX = W * 0.16;
-    const backLanternY = H * 0.62;
     const warmBackLight = createLightSource({
-      lightId: 'shot2_village_lantern', sourceEntity: 'lantern', sourcePosition: { x: backLanternX, y: backLanternY - 46 },
+      lightId: 'shot2_village_lantern', sourceEntity: 'lantern', sourcePosition: { x: W * 0.16, y: H * 0.54 },
       heightZ: 44, lightType: LIGHT_TYPES.FIRE, mobility: LIGHT_MOBILITY.STATIONARY,
-      color: '#fb923c', intensity: 1.15, radius: Math.min(W, H) * 0.34, sourceRadius: 16,
+      color: '#fb923c', intensity: 1.12, radius: Math.min(W, H) * 0.36, sourceRadius: 16,
       flickerProfile: 'irregular_ember', shadowPolicy: SHADOW_POLICIES.NONE, phaseSeed: 1.4,
     });
-    drawLightPool2D(ctx, warmBackLight, effectiveTick, anim);
-    ctx.fillStyle = '#3d2b1f';
-    ctx.fillRect(backLanternX - 4, backLanternY - 68, 5, 68);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(backLanternX - 7, backLanternY - 52, 11, 16);
-    ctx.fillStyle = '#fef3c7';
-    ctx.fillRect(backLanternX - 4, backLanternY - 49, 5, 10);
-
-    // Jagged fractured abyssal sinkhole ahead on the right (ALWAYS visible, never a smooth geometric oval!)
-    const fissureX = W * 0.70;
-    const fissureY = H * 0.67;
     const fissureLight = createLightSource({
-      lightId: 'shot2_fissure', sourceEntity: 'abyss_fissure', sourcePosition: { x: fissureX, y: fissureY },
+      lightId: 'shot2_fissure', sourceEntity: 'abyss_fissure', sourcePosition: { x: W * 0.62, y: H * 0.68 },
       heightZ: 12, lightType: LIGHT_TYPES.RUNE, mobility: LIGHT_MOBILITY.STATIONARY,
       color: '#38bdf8', intensity: 1.18 + p * 0.25, radius: Math.min(W, H) * 0.42, sourceRadius: 30,
       flickerProfile: 'harmonic_rune', shadowPolicy: SHADOW_POLICIES.PROJECTED_25D, phaseSeed: 0.7,
     });
-    drawLightPool2D(ctx, fissureLight, effectiveTick, anim);
-
-    // Jagged zigzag floor fracture lines radiating from the crumbling chasm rim
-    for (let ci = 0; ci < 9; ci++) {
-      const ang = (ci / 9) * Math.PI * 2 + 0.24;
-      const len = (96 + p * 54) * (ci % 2 === 0 ? 1.18 : 0.86);
-      const midX = fissureX + Math.cos(ang + 0.08) * (len * 0.56);
-      const midY = fissureY + Math.sin(ang + 0.08) * (len * 0.56) * 0.36;
-      const endX = fissureX + Math.cos(ang - 0.05) * len;
-      const endY = fissureY + Math.sin(ang - 0.05) * len * 0.36;
-      ctx.strokeStyle = '#070b14';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath(); ctx.moveTo(fissureX, fissureY); ctx.lineTo(midX, midY); ctx.lineTo(endX, endY); ctx.stroke();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.58)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-
-    // Multi-vertex jagged fractured stone chasm polygon + sheared ashlar rim ledges
-    const rimRx = 112 + p * 26;
-    const rimRy = 35 + p * 10;
-    const jagCount = 20;
-    const drawJaggedRim = (scaleX, scaleY, yOff) => {
-      ctx.beginPath();
-      for (let ji = 0; ji < jagCount; ji++) {
-        const ang = (ji / jagCount) * Math.PI * 2;
-        const jag = 0.84 + ((ji * 7 + 3) % 5) * 0.075;
-        const px = fissureX + Math.cos(ang) * rimRx * scaleX * jag;
-        const py = fissureY + yOff + Math.sin(ang) * rimRy * scaleY * jag;
-        if (ji === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-    };
-    // Crumbled outer shelf
-    ctx.fillStyle = '#182438';
-    drawJaggedRim(1.13, 1.16, 4);
-    ctx.fill();
-    // Deep abyssal void
-    ctx.fillStyle = '#02040a';
-    drawJaggedRim(1.0, 1.0, 0);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(125, 211, 252, 0.78)';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    // Broken flagstone debris chunks & rising cyan ASCII rift mist
-    ctx.font = '700 12px "JetBrains Mono", monospace';
-    for (let i = 0; i < 16; i++) {
-      const ang = (i / 16) * Math.PI * 2 + effectiveTick * 0.010;
-      const wx = fissureX + Math.cos(ang) * (rimRx * 0.82);
-      const wy = fissureY + Math.sin(ang) * (rimRy * 0.78) - ((effectiveTick * 0.85 + i * 9) % 42);
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(186, 230, 253, 0.68)' : (i % 2 === 0 ? 'rgba(125, 211, 252, 0.48)' : 'rgba(56, 189, 248, 0.34)');
-      ctx.fillText(i % 3 === 0 ? '░' : (i % 2 === 0 ? '~' : ':'), wx, wy);
-    }
-
-    // Sahra's boot-prints trail leading straight to the chasm lip
-    ctx.fillStyle = 'rgba(203, 213, 225, 0.38)';
-    for (let i = 0; i < 7; i++) {
-      ctx.beginPath();
-      ctx.ellipse(W * 0.24 + i * 46, H * 0.67 + (i % 2 === 0 ? -4 : 4), 7, 3, 0.08, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // D2R part3-part1 @ 01:52.5: Warm overhead lone torch/lantern pool carving Happi out of indigo dusk
-    const hx2 = W * (0.24 + p * 0.30);
-    const overheadPoolX = hx2 + 12;
-    const overheadPoolY = H * 0.24;
-    const overheadGrad = ctx.createRadialGradient(overheadPoolX, overheadPoolY, 8, overheadPoolX, H * 0.64, Math.min(W, H) * 0.42);
-    overheadGrad.addColorStop(0, 'rgba(255, 224, 150, 0.28)');
-    overheadGrad.addColorStop(0.38, 'rgba(245, 158, 11, 0.14)');
-    overheadGrad.addColorStop(1, 'rgba(14, 22, 40, 0)');
-    ctx.fillStyle = overheadGrad;
-    ctx.fillRect(0, 0, W, H * 0.86);
-    // Warm overhead sconce flame bracket silhouette
-    ctx.fillStyle = '#1f1612';
-    ctx.fillRect(overheadPoolX - 2, 0, 4, overheadPoolY - 4);
-    ctx.fillStyle = '#fb923c';
-    ctx.fillRect(overheadPoolX - 5, overheadPoolY - 6, 10, 10);
-    ctx.fillStyle = '#fef3c7';
-    ctx.fillRect(overheadPoolX - 2, overheadPoolY - 4, 4, 6);
-
-    // Live animated Happi actively walking forward toward the glowing fissure with Wave 2 opaque backing
-    const strideBob2 = Math.abs(Math.sin(effectiveTick * 0.28)) * 4.2 * anim;
-    const hy2 = H * 0.67 - strideBob2;
+    const strideBob2 = Math.abs(Math.sin(effectiveTick * 0.28)) * 4.0 * anim;
+    const hx2 = happiTrack ? W * happiTrack.x : W * (0.24 + p * 0.30);
+    const hy2 = (happiTrack ? H * happiTrack.y : H * 0.72) - strideBob2;
+    const heroH2 = Math.min(144, H * 0.23 * (happiTrack?.scale || 1));
     const heroShot2 = cast?.hero
-      ? { ...cast.hero, actingState: UNIVERSAL_ANIM_STATES.WALK, actingProgress: p }
+      ? { ...cast.hero, actingState: happiTrack?.pose || UNIVERSAL_ANIM_STATES.WALK, actingProgress: p }
       : null;
-    drawLiveHeroActor(ctx, heroShot2, hx2, hy2, Math.min(134, H * 0.22), 'E', [warmBackLight, fissureLight], 0.50, effectiveTick, 0.95);
-
-    // Footstep dust kicks & crumbling rim pebbles
-    if (decorativeVfx && anim > 0.15) {
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.46)';
-      ctx.font = '700 11px "JetBrains Mono", monospace';
-      ctx.fillText('~', hx2 - 26, hy2 - 4);
-      ctx.fillText('·', hx2 - 38, hy2 - 10);
-      if (p > 0.60) {
-        for (let di = 0; di < 6; di++) {
-          const dropY = fissureY + ((effectiveTick * 3.2 + di * 19) % 44);
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-          ctx.fillText(di % 2 === 0 ? '#' : 'o', fissureX - 64 + di * 22, dropY);
-        }
-      }
-    }
+    drawLiveHeroActor(ctx, heroShot2, hx2, hy2, heroH2, happiTrack?.dir || 'E', [warmBackLight, fissureLight], 0.48, effectiveTick, 0.95);
   } else {
-    // SHOT 3: chasm_fall — Dynamic vertical shaft descent from shrinking sky slit to warm Citadel braziers below
-    ctx.fillStyle = '#04060d';
-    ctx.fillRect(0, 0, W, H);
-
-    // Shrinking overhead volumetric sky knife-slit (smooth tapered shaft — ZERO hard rectangular box!)
-    const slitW = Math.max(46, (1 - p * 0.66) * 320);
-    const shaftGlow = ctx.createRadialGradient(W * 0.5, 0, slitW * 0.12, W * 0.5, H * 0.08, Math.max(slitW * 1.45, H * 0.52));
-    shaftGlow.addColorStop(0, p < 0.45 ? 'rgba(253, 224, 154, 0.42)' : 'rgba(148, 179, 224, 0.28)');
-    shaftGlow.addColorStop(0.42, p < 0.45 ? 'rgba(217, 164, 96, 0.14)' : 'rgba(71, 85, 105, 0.10)');
-    shaftGlow.addColorStop(1, 'rgba(4, 6, 13, 0)');
-    ctx.fillStyle = shaftGlow;
-    ctx.fillRect(0, 0, W, H * 0.66);
-
-    // Tapered diagonal moonlight/sky cone pouring down past the chasm rim
-    const beamGrad = ctx.createLinearGradient(W * 0.5, 0, W * 0.5, H * 0.62);
-    beamGrad.addColorStop(0, p < 0.45 ? 'rgba(254, 243, 199, 0.28)' : 'rgba(186, 230, 253, 0.18)');
-    beamGrad.addColorStop(0.65, 'rgba(30, 41, 59, 0.05)');
-    beamGrad.addColorStop(1, 'rgba(4, 6, 13, 0)');
-    ctx.fillStyle = beamGrad;
-    ctx.beginPath();
-    ctx.moveTo(W * 0.5 - slitW * 0.5, 0);
-    ctx.lineTo(W * 0.5 + slitW * 0.5, 0);
-    ctx.lineTo(W * 0.5 + slitW * 1.25, H * 0.62);
-    ctx.lineTo(W * 0.5 - slitW * 1.25, H * 0.62);
-    ctx.closePath();
-    ctx.fill();
-
-    // Stratified parallax vertical canyon & buried Citadel masonry walls rushing upward (smooth gradient, zero seam)
-    ctx.font = '700 13px "JetBrains Mono", monospace';
-    const scrollY = (effectiveTick * 7.2 + p * 340) % 28;
-    const wallLeftW = W * (0.17 + p * 0.05);
-    const wallRightX = W - wallLeftW;
-    const wallGrad = ctx.createLinearGradient(0, 0, 0, H);
-    wallGrad.addColorStop(0, '#2a221d');
-    wallGrad.addColorStop(0.45, '#191d2c');
-    wallGrad.addColorStop(1, '#0e1526');
-    ctx.fillStyle = wallGrad;
-    ctx.fillRect(0, 0, wallLeftW, H);
-    ctx.fillRect(wallRightX, 0, wallLeftW, H);
-    for (let y = -28; y < H + 28; y += 28) {
-      const yy = y + scrollY;
-      const tW = Math.min(1, Math.max(0, yy / H));
-      const rr = Math.round(118 * (1 - tW) + 46 * tW);
-      const gg = Math.round(96 * (1 - tW) + 64 * tW);
-      const bb = Math.round(76 * (1 - tW) + 98 * tW);
-      ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
-      ctx.fillText('▓##|||]', wallLeftW - 58, yy + 14);
-      ctx.fillText('[|||##▓', wallRightX + 4, yy + 14);
-      ctx.fillStyle = 'rgba(71, 94, 133, 0.72)';
-      ctx.fillText('|', wallLeftW + 18, yy + 10);
-      ctx.fillText('|', wallRightX - 24, yy + 10);
-    }
-
-    // D2R part6 @ 01:00: 0.35–0.55s diegetic brazier charge-up anticipation warming buried Citadel braziers
+    // SHOT 3: chasm_fall — Live Happi plunging down the 3D Citadel stonework shaft toward glowing braziers below
     const fallCharge = p < 0.58 ? 0 : Math.min(1, (p - 0.58) / 0.26);
     const bottomGlow = createLightSource({
       lightId: 'shot3_citadel_depth', sourceEntity: 'citadel_depth', sourcePosition: { x: W * 0.5, y: H * 0.96 },
@@ -1429,59 +914,32 @@ export function renderDirectedCinematicFrame(ctx, width, height, cast, shot, pro
       intensity: 0.58 + p * 0.85 + fallCharge * 0.95, radius: H * (0.60 + fallCharge * 0.14),
       flickerProfile: 'irregular_ember', shadowPolicy: SHADOW_POLICIES.NONE, phaseSeed: 3.3,
     });
-    drawLightPool2D(ctx, bottomGlow, effectiveTick, anim);
-
-    // Silhouette of buried Citadel pagoda eaves & twin braziers warming from ember to white-gold
-    const baseY = H * (1.06 - p * 0.16);
-    ctx.fillStyle = '#090d18';
-    ctx.fillRect(W * 0.28, baseY - 22, W * 0.44, 60);
-    const brazierCore = fallCharge > 0.6 ? '#fef3c7' : (fallCharge > 0.25 ? '#fb923c' : '#c2410c');
-    ctx.fillStyle = brazierCore;
-    ctx.fillRect(W * 0.36, baseY - 28 - fallCharge * 4, 12 + fallCharge * 4, 10 + fallCharge * 4);
-    ctx.fillRect(W * 0.64 - 12 - fallCharge * 4, baseY - 28 - fallCharge * 4, 12 + fallCharge * 4, 10 + fallCharge * 4);
-
-    // Live Happi actively plunging & bracing with trailing crimson scarf/ribbon arc (Wave 2 opaque backing)
-    const fallX = W * 0.5 + Math.sin(effectiveTick * 0.11) * 18;
-    const fallY = H * (0.28 + p * 0.34);
+    const fallX = (happiTrack ? W * happiTrack.x : W * 0.5) + Math.sin(effectiveTick * 0.11) * 14 * (1 - p * 0.4);
+    const fallY = happiTrack ? H * happiTrack.y : H * (0.28 + p * 0.36);
     ctx.save();
     ctx.translate(fallX, fallY);
-    // Wind-whipped trailing ribbon/cloak streak rising upward behind falling Happi
-    ctx.strokeStyle = 'rgba(244, 63, 94, 0.78)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -18);
-    ctx.quadraticCurveTo(Math.sin(effectiveTick * 0.25) * 18, -56, -Math.sin(effectiveTick * 0.2) * 14, -96);
-    ctx.stroke();
-    ctx.rotate(Math.sin(p * Math.PI * 1.4) * 0.24);
+    ctx.rotate(Math.sin(p * Math.PI * 1.4) * 0.20);
     const heroShot3 = cast?.hero
-      ? { ...cast.hero, actingState: UNIVERSAL_ANIM_STATES.POSE_DESCEND, actingProgress: p }
+      ? { ...cast.hero, actingState: happiTrack?.pose || UNIVERSAL_ANIM_STATES.POSE_DESCEND, actingProgress: p }
       : null;
-    drawLiveHeroActor(ctx, heroShot3, 0, 44, Math.min(122, H * 0.20), 'S', bottomGlow, 0.0, effectiveTick, 0.95);
+    drawLiveHeroActor(ctx, heroShot3, 0, 44, Math.min(126, H * 0.21 * (happiTrack?.scale || 1)), 'S', bottomGlow, 0.0, effectiveTick, 0.95);
     ctx.restore();
 
-    // Vertical airflow speed lines & shearing ASCII stone rubble streaming upward
+    // Crisp quantized ASCII rushing wind & rising brazier ember flecks (zero gradients, zero vector ribbons)
     if (decorativeVfx && !reducedMotion) {
-      ctx.strokeStyle = 'rgba(186, 214, 255, 0.28)';
-      ctx.lineWidth = 1.2;
-      for (let i = 0; i < 14; i++) {
-        const lx = W * (0.24 + (i / 13) * 0.52);
-        const ly = H - ((i * 113 + effectiveTick * 22) % H);
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(lx, ly + 36);
-        ctx.stroke();
-      }
       ctx.font = '700 12px "JetBrains Mono", monospace';
-      for (let di = 0; di < 10; di++) {
-        const dx = W * (0.26 + ((di * 53) % 48) * 0.01);
-        const dy = H - ((di * 97 + effectiveTick * 12) % H);
-        ctx.fillStyle = di % 3 === 0 ? 'rgba(251, 146, 60, 0.65)' : 'rgba(203, 213, 225, 0.52)';
-        ctx.fillText(di % 3 === 0 ? '*' : (di % 2 === 0 ? '#' : 'o'), dx, dy);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let di = 0; di < 12; di++) {
+        const dx = W * (0.24 + ((di * 53) % 52) * 0.01);
+        const dy = H - ((di * 97 + effectiveTick * 14) % H);
+        ctx.fillStyle = di % 3 === 0 ? 'rgba(251, 146, 60, 0.72)' : 'rgba(186, 230, 253, 0.52)';
+        ctx.fillText(di % 3 === 0 ? '*' : (di % 2 === 0 ? '|' : ':'), Math.round(dx), Math.round(dy));
       }
     }
   }
 
-  ctx.restore(); // exit camera transform
+  ctx.restore(); // exit actor framing transform
 
   // D2R part6 @ 01:55–02:00: Crisp 1–2 frame impact flash -> black cuts entering/exiting the chasm fall,
   // smooth short dissolves elsewhere.
@@ -1512,14 +970,19 @@ export function renderDirectedCinematicFrame(ctx, width, height, cast, shot, pro
     }
   }
 
-  // Subtle edge vignette + widescreen letterbox bars (WC3 / D2R cinematic framing)
-  const barH = Math.round(H * (shot?.letterboxRatio || 0.075));
-  ctx.fillStyle = '#030408';
-  ctx.fillRect(0, 0, W, barH);
-  ctx.fillRect(0, H - barH, W, barH);
-  ctx.fillStyle = 'rgba(212, 169, 56, 0.35)';
-  ctx.fillRect(0, barH, W, 1);
-  ctx.fillRect(0, H - barH - 1, W, 1);
+  // Crisp 2.39:1 widescreen letterbox slide-in/out (retracts smoothly during Kojima handoff!)
+  const targetRatio = Number.isFinite(directedSample?.dialogue?.letterboxRatio)
+    ? directedSample.dialogue.letterboxRatio
+    : (shot?.letterboxRatio || 0.095);
+  const barH = Math.round(H * targetRatio * (1 - handoffEase));
+  if (barH > 0) {
+    ctx.fillStyle = '#030408';
+    ctx.fillRect(0, 0, W, barH);
+    ctx.fillRect(0, H - barH, W, barH);
+    ctx.fillStyle = `rgba(212, 169, 56, ${(0.35 * (1 - handoffEase)).toFixed(3)})`;
+    ctx.fillRect(0, barH, W, 1);
+    ctx.fillRect(0, H - barH - 1, W, 1);
+  }
 
   ctx.restore();
   return true;
@@ -2139,3 +1602,626 @@ export function stepActionTutorial(pres, combat, director, backpackCount = 0) {
 
   return TUTORIAL_STEPS[tut.stepIndex] || null;
 }
+
+// ---------------------------------------------------------------------------
+// TIER 1 IN-ENGINE TIMELINE DIRECTOR (4-Track Data-Driven Cutscene Architecture)
+// ---------------------------------------------------------------------------
+// Tracks per scene:
+//   - cameraTrack:         smooth ease-in/out pan, zoom, and Kojima continuous glide into live camera
+//   - actorTrack:          explicit facing, walk/stop, cast/emote poses, foot-locked opaque dark-rimmed actors
+//   - lightingAndVfxTrack: diegetic warm torch pools, charging cyan braziers (0.35–0.55s anticipation), shadow shifts, ASCII cues
+//   - dialogueTrack:       restrained, non-expository captions synced to visual beats + 2.39:1 letterbox slide-in/out
+
+function clamp01(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(1, n));
+}
+
+function evalDirectorEase(easeName, uRaw) {
+  const u = clamp01(uRaw);
+  if (easeName === 'easeInCubic') return u * u * u;
+  return evalEasing(easeName || TIMELINE_EASINGS.EASE_IN_OUT_CUBIC, u);
+}
+
+function sampleNormalizedNumericTrack(track, tNorm, fallback = 0) {
+  if (!Array.isArray(track) || track.length === 0) return fallback;
+  // Support legacy { frame, value } tracks via engine sampleNumericTrack
+  if (Object.prototype.hasOwnProperty.call(track[0], 'frame')) {
+    return sampleNumericTrack(track, tNorm, fallback);
+  }
+  const t = clamp01(tNorm);
+  if (t <= track[0].t) return Number(track[0].v);
+  const last = track[track.length - 1];
+  if (t >= last.t) return Number(last.v);
+  for (let i = 0; i < track.length - 1; i++) {
+    const a = track[i];
+    const b = track[i + 1];
+    if (t >= a.t && t <= b.t) {
+      const span = b.t - a.t;
+      if (span <= 1e-6) return Number(b.v);
+      const u = evalDirectorEase(b.ease || a.ease || TIMELINE_EASINGS.EASE_IN_OUT_CUBIC, (t - a.t) / span);
+      return Number(a.v) + (Number(b.v) - Number(a.v)) * u;
+    }
+  }
+  return Number(last.v);
+}
+
+function sampleNormalizedDiscreteTrack(track, tNorm, fallback = null) {
+  if (!Array.isArray(track) || track.length === 0) return fallback;
+  if (Object.prototype.hasOwnProperty.call(track[0], 'frame')) {
+    return sampleDiscreteTrack(track, tNorm, fallback);
+  }
+  const t = clamp01(tNorm);
+  let chosen = fallback;
+  for (let i = 0; i < track.length; i++) {
+    if (track[i].t <= t) chosen = track[i].v;
+    else break;
+  }
+  return chosen;
+}
+
+function interpolateActorTrack(keyframes, tNorm) {
+  if (!Array.isArray(keyframes) || keyframes.length === 0) return null;
+  const t = clamp01(tNorm);
+  if (t <= keyframes[0].t) {
+    return {
+      ...keyframes[0],
+      visible: keyframes[0].visible !== false,
+      footLocked: true,
+      opaqueBacking: true,
+      rimColor: keyframes[0].rimColor || '#fde68a',
+    };
+  }
+  const last = keyframes[keyframes.length - 1];
+  if (t >= last.t) {
+    return {
+      ...last,
+      visible: last.visible !== false,
+      footLocked: true,
+      opaqueBacking: true,
+      rimColor: last.rimColor || '#fde68a',
+    };
+  }
+  for (let i = 0; i < keyframes.length - 1; i++) {
+    const a = keyframes[i];
+    const b = keyframes[i + 1];
+    if (t >= a.t && t <= b.t) {
+      const span = Math.max(1e-6, b.t - a.t);
+      const u = evalDirectorEase(b.ease || a.ease || TIMELINE_EASINGS.EASE_IN_OUT_CUBIC, (t - a.t) / span);
+      return {
+        id: a.id || b.id,
+        x: a.x + (b.x - a.x) * u,
+        y: a.y + (b.y - a.y) * u,
+        scale: (a.scale ?? 1) + ((b.scale ?? 1) - (a.scale ?? 1)) * u,
+        dir: u < 0.92 ? a.dir : b.dir,
+        pose: u < 0.92 ? a.pose : b.pose,
+        visible: u < 0.98 ? (a.visible !== false) : (b.visible !== false),
+        footLocked: true,
+        opaqueBacking: true,
+        rimColor: b.rimColor || a.rimColor || '#fde68a',
+      };
+    }
+  }
+  return { ...last, visible: last.visible !== false, footLocked: true, opaqueBacking: true };
+}
+
+export const OPENING_DIRECTOR_SCENE = Object.freeze({
+  sceneId: 'opening_citadel_descent',
+  cinematicId: 'opening_citadel_descent',
+  tier: 1,
+  totalFrames: OPENING_TOTAL_FRAMES,
+  fps: 60,
+  letterboxAspect: '2.39:1',
+  cameraTrack: Object.freeze({
+    x: [
+      { t: 0.00, v: -28, ease: 'easeInOutCubic' },
+      { t: 0.25, v: 28, ease: 'easeInOutCubic' },
+      { t: 0.50, v: 56, ease: 'easeInOutCubic' },
+      { t: 0.75, v: 0, ease: 'easeOutCubic' },
+      { t: 0.92, v: 0, ease: 'easeInOutCubic' },
+      { t: 1.00, v: 0, ease: 'easeOutCubic' },
+    ],
+    y: [
+      { t: 0.00, v: -8, ease: 'easeInOutCubic' },
+      { t: 0.25, v: 0, ease: 'easeInOutCubic' },
+      { t: 0.50, v: 18, ease: 'easeInOutCubic' },
+      { t: 0.75, v: -20, ease: 'easeOutCubic' },
+      { t: 0.92, v: -6, ease: 'easeInOutCubic' },
+      { t: 1.00, v: 0, ease: 'easeOutCubic' },
+    ],
+    zoom: [
+      { t: 0.00, v: 1.02, ease: 'easeInOutCubic' },
+      { t: 0.25, v: 1.12, ease: 'easeInOutCubic' },
+      { t: 0.50, v: 1.18, ease: 'easeInOutCubic' },
+      { t: 0.75, v: 1.24, ease: 'easeOutCubic' },
+      { t: 0.92, v: 1.08, ease: 'easeInOutCubic' },
+      { t: 1.00, v: 1.00, ease: 'easeOutCubic' },
+    ],
+    handoffToLiveCam: [
+      { t: 0.00, v: 0.0, ease: 'linear' },
+      { t: 0.91, v: 0.0, ease: 'linear' },
+      { t: 1.00, v: 1.0, ease: 'easeInOutCubic' },
+    ],
+  }),
+  actorTrack: Object.freeze({
+    happi: Object.freeze([
+      { t: 0.00, id: 'happi', x: 0.24, y: 0.68, scale: 1.00, dir: 'E', pose: UNIVERSAL_ANIM_STATES.WALK, visible: true, rimColor: '#fef3c7', ease: 'easeOutCubic' },
+      { t: 0.16, id: 'happi', x: 0.40, y: 0.68, scale: 1.00, dir: 'E', pose: UNIVERSAL_ANIM_STATES.POSE_READY, visible: true, rimColor: '#fef3c7', ease: 'easeInOutCubic' },
+      { t: 0.26, id: 'happi', x: 0.24, y: 0.67, scale: 0.96, dir: 'E', pose: UNIVERSAL_ANIM_STATES.WALK, visible: true, rimColor: '#fb923c', ease: 'easeInOutCubic' },
+      { t: 0.49, id: 'happi', x: 0.54, y: 0.67, scale: 0.96, dir: 'E', pose: UNIVERSAL_ANIM_STATES.WALK, visible: true, rimColor: '#38bdf8', ease: 'easeInCubic' },
+      { t: 0.50, id: 'happi', x: 0.50, y: 0.28, scale: 0.92, dir: 'S', pose: UNIVERSAL_ANIM_STATES.POSE_DESCEND, visible: true, rimColor: '#bae6fd', ease: 'linear' },
+      { t: 0.74, id: 'happi', x: 0.50, y: 0.62, scale: 0.94, dir: 'S', pose: UNIVERSAL_ANIM_STATES.POSE_DESCEND, visible: true, rimColor: '#fb923c', ease: 'easeOutCubic' },
+      { t: 0.76, id: 'happi', x: 0.50, y: 0.80, scale: 1.06, dir: 'N', pose: UNIVERSAL_ANIM_STATES.WALK, visible: true, rimColor: '#fb923c', ease: 'easeOutCubic' },
+      { t: 0.90, id: 'happi', x: 0.50, y: 0.73, scale: 1.02, dir: 'N', pose: UNIVERSAL_ANIM_STATES.POSE_READY, visible: true, rimColor: '#38bdf8', ease: 'easeInOutCubic' },
+      { t: 1.00, id: 'happi', x: 0.50, y: 0.70, scale: 1.00, dir: 'N', pose: UNIVERSAL_ANIM_STATES.IDLE, visible: true, rimColor: '#fde68a', ease: 'easeOutCubic' },
+    ]),
+    sahra_ribbon: Object.freeze([
+      { t: 0.00, id: 'sahra_ribbon', x: 0.47, y: 0.63, scale: 1.0, dir: 'E', pose: 'flutter', visible: true, rimColor: '#fb7185' },
+      { t: 0.25, id: 'sahra_ribbon', x: 0.47, y: 0.63, scale: 1.0, dir: 'E', pose: 'flutter', visible: false, rimColor: '#fb7185' },
+    ]),
+    boss_guardian: Object.freeze([
+      { t: 0.00, id: 'boss_guardian', x: 0.56, y: 0.49, scale: 1.0, dir: 'S', pose: UNIVERSAL_ANIM_STATES.IDLE, visible: false, rimColor: '#38bdf8' },
+      { t: 0.75, id: 'boss_guardian', x: 0.56, y: 0.49, scale: 1.0, dir: 'S', pose: UNIVERSAL_ANIM_STATES.POSE_READY, visible: true, rimColor: '#38bdf8' },
+      { t: 1.00, id: 'boss_guardian', x: 0.56, y: 0.49, scale: 1.0, dir: 'S', pose: UNIVERSAL_ANIM_STATES.POSE_READY, visible: true, rimColor: '#38bdf8' },
+    ]),
+  }),
+  lightingAndVfxTrack: Object.freeze({
+    sunLuminance: [
+      { t: 0.00, v: 0.92, ease: 'linear' },
+      { t: 0.24, v: 0.82, ease: 'easeInOutCubic' },
+      { t: 0.48, v: 0.34, ease: 'easeInOutCubic' },
+      { t: 0.74, v: 0.14, ease: 'easeOutCubic' },
+      { t: 1.00, v: 0.24, ease: 'easeOutCubic' },
+    ],
+    shadowDepth: [
+      { t: 0.00, v: 0.18, ease: 'linear' },
+      { t: 0.25, v: 0.42, ease: 'easeInOutCubic' },
+      { t: 0.55, v: 0.86, ease: 'easeInCubic' },
+      { t: 0.82, v: 0.74, ease: 'easeOutCubic' },
+      { t: 1.00, v: 0.58, ease: 'easeOutCubic' },
+    ],
+    torchPoolIntensity: [
+      { t: 0.00, v: 0.25, ease: 'linear' },
+      { t: 0.30, v: 0.88, ease: 'easeInOutCubic' },
+      { t: 0.65, v: 0.65, ease: 'easeInOutCubic' },
+      { t: 0.80, v: 1.15, ease: 'easeOutCubic' },
+      { t: 1.00, v: 1.05, ease: 'easeOutCubic' },
+    ],
+    // Charging cyan braziers with 0.45s anticipation (27 frames at 60fps = 0.032 normalized span)
+    cyanBrazierCharge: [
+      { t: 0.00, v: 0.0, ease: 'linear' },
+      { t: 0.76, v: 0.0, ease: 'linear' },
+      { t: 0.792, v: 1.0, ease: 'easeInCubic' },
+      { t: 0.86, v: 0.78, ease: 'easeOutCubic' },
+      { t: 1.00, v: 0.52, ease: 'easeOutCubic' },
+    ],
+    brazierAnticipationSec: 0.45,
+    asciiAtmosphere: [
+      { t: 0.00, v: 'sunlit_blossom_pollen' },
+      { t: 0.25, v: 'twilight_rift_mist' },
+      { t: 0.50, v: 'chasm_airflow_rubble' },
+      { t: 0.75, v: 'citadel_ember_glyphs' },
+    ],
+  }),
+  dialogueTrack: Object.freeze({
+    letterboxRatio: [
+      { t: 0.00, v: 0.0, ease: 'easeOutCubic' },
+      { t: 0.04, v: 0.105, ease: 'easeOutCubic' },
+      { t: 0.91, v: 0.105, ease: 'linear' },
+      { t: 1.00, v: 0.0, ease: 'easeInOutCubic' },
+    ],
+    cues: Object.freeze(OPENING_SHOT_LIST.map((shot) => ({
+      id: shot.id,
+      t: shot.startFrame / OPENING_TOTAL_FRAMES,
+      endT: shot.endFrame / OPENING_TOTAL_FRAMES,
+      speaker: shot.speaker,
+      title: shot.title,
+      line: shot.line,
+      accentHex: shot.accentHex,
+    }))),
+  }),
+});
+
+export const TIER1_DIRECTOR_SCENES = Object.freeze({
+  opening_citadel_descent: OPENING_DIRECTOR_SCENE,
+  act2_rotation_escalation: Object.freeze({
+    sceneId: 'act2_rotation_escalation',
+    cinematicId: 'tier1_act2_rotation_escalation',
+    tier: 1,
+    totalFrames: 240,
+    fps: 60,
+    letterboxAspect: '2.39:1',
+    cameraTrack: Object.freeze({
+      x: [{ t: 0, v: -36 }, { t: 0.7, v: 12 }, { t: 1, v: 0 }],
+      y: [{ t: 0, v: -24 }, { t: 0.7, v: -8 }, { t: 1, v: 0 }],
+      zoom: [{ t: 0, v: 1.18 }, { t: 0.75, v: 1.10 }, { t: 1, v: 1.0 }],
+      handoffToLiveCam: [{ t: 0, v: 0 }, { t: 0.76, v: 0 }, { t: 1, v: 1 }],
+    }),
+    actorTrack: Object.freeze({
+      happi: Object.freeze([
+        { t: 0, id: 'happi', x: 0.48, y: 0.72, scale: 1.0, dir: 'N', pose: UNIVERSAL_ANIM_STATES.POSE_READY, visible: true, rimColor: '#fb923c' },
+        { t: 1, id: 'happi', x: 0.50, y: 0.70, scale: 1.0, dir: 'N', pose: UNIVERSAL_ANIM_STATES.IDLE, visible: true, rimColor: '#fde68a' },
+      ]),
+    }),
+    lightingAndVfxTrack: Object.freeze({
+      sunLuminance: [{ t: 0, v: 0.22 }, { t: 1, v: 0.26 }],
+      shadowDepth: [{ t: 0, v: 0.72 }, { t: 1, v: 0.56 }],
+      torchPoolIntensity: [{ t: 0, v: 1.1 }, { t: 1, v: 1.0 }],
+      cyanBrazierCharge: [{ t: 0, v: 0 }, { t: 0.18, v: 1.0 }, { t: 1, v: 0.45 }],
+      brazierAnticipationSec: 0.45,
+      asciiAtmosphere: [{ t: 0, v: 'foundry_ember_shift' }],
+    }),
+    dialogueTrack: Object.freeze({
+      letterboxRatio: [{ t: 0, v: 0 }, { t: 0.08, v: 0.105 }, { t: 0.80, v: 0.105 }, { t: 1, v: 0 }],
+      cues: Object.freeze([
+        { id: 'act2_turn', t: 0.05, endT: 0.85, speaker: 'Dacer', title: 'THE MIRROR TURNS', line: 'Rotation II opens. Every warden remembers your footsteps.', accentHex: '#f59e0b' },
+      ]),
+    }),
+  }),
+  act3_sanctum_threshold: Object.freeze({
+    sceneId: 'act3_sanctum_threshold',
+    cinematicId: 'tier1_act3_sanctum_threshold',
+    tier: 1,
+    totalFrames: 240,
+    fps: 60,
+    letterboxAspect: '2.39:1',
+    cameraTrack: Object.freeze({
+      x: [{ t: 0, v: 24 }, { t: 0.75, v: 0 }, { t: 1, v: 0 }],
+      y: [{ t: 0, v: -30 }, { t: 0.75, v: -8 }, { t: 1, v: 0 }],
+      zoom: [{ t: 0, v: 1.22 }, { t: 0.78, v: 1.08 }, { t: 1, v: 1.0 }],
+      handoffToLiveCam: [{ t: 0, v: 0 }, { t: 0.78, v: 0 }, { t: 1, v: 1 }],
+    }),
+    actorTrack: Object.freeze({
+      happi: Object.freeze([
+        { t: 0, id: 'happi', x: 0.50, y: 0.78, scale: 1.02, dir: 'N', pose: UNIVERSAL_ANIM_STATES.WALK, visible: true, rimColor: '#a78bfa' },
+        { t: 1, id: 'happi', x: 0.50, y: 0.70, scale: 1.0, dir: 'N', pose: UNIVERSAL_ANIM_STATES.POSE_READY, visible: true, rimColor: '#38bdf8' },
+      ]),
+    }),
+    lightingAndVfxTrack: Object.freeze({
+      sunLuminance: [{ t: 0, v: 0.16 }, { t: 1, v: 0.24 }],
+      shadowDepth: [{ t: 0, v: 0.82 }, { t: 1, v: 0.58 }],
+      torchPoolIntensity: [{ t: 0, v: 0.85 }, { t: 1, v: 0.95 }],
+      cyanBrazierCharge: [{ t: 0, v: 0 }, { t: 0.18, v: 1.0 }, { t: 1, v: 0.70 }],
+      brazierAnticipationSec: 0.45,
+      asciiAtmosphere: [{ t: 0, v: 'astral_rift_glyphs' }],
+    }),
+    dialogueTrack: Object.freeze({
+      letterboxRatio: [{ t: 0, v: 0 }, { t: 0.08, v: 0.105 }, { t: 0.80, v: 0.105 }, { t: 1, v: 0 }],
+      cues: Object.freeze([
+        { id: 'act3_breach', t: 0.05, endT: 0.85, speaker: 'Dacer', title: 'THE ASTRAL SANCTUM', line: 'Beyond this seal wait Pip and Pop—and the glass behind them.', accentHex: '#a78bfa' },
+      ]),
+    }),
+  }),
+  finale_citadel_dawn: Object.freeze({
+    sceneId: 'finale_citadel_dawn',
+    cinematicId: 'tier1_finale_citadel_dawn',
+    tier: 1,
+    totalFrames: 240,
+    fps: 60,
+    letterboxAspect: '2.39:1',
+    cameraTrack: Object.freeze({
+      x: [{ t: 0, v: 0 }, { t: 1, v: 0 }],
+      y: [{ t: 0, v: 12 }, { t: 0.8, v: -18 }, { t: 1, v: 0 }],
+      zoom: [{ t: 0, v: 1.14 }, { t: 0.8, v: 1.04 }, { t: 1, v: 1.0 }],
+      handoffToLiveCam: [{ t: 0, v: 0 }, { t: 0.80, v: 0 }, { t: 1, v: 1 }],
+    }),
+    actorTrack: Object.freeze({
+      happi: Object.freeze([
+        { t: 0, id: 'happi', x: 0.46, y: 0.72, scale: 1.0, dir: 'E', pose: UNIVERSAL_ANIM_STATES.POSE_READY, visible: true, rimColor: '#fef3c7' },
+        { t: 1, id: 'happi', x: 0.50, y: 0.70, scale: 1.0, dir: 'N', pose: UNIVERSAL_ANIM_STATES.IDLE, visible: true, rimColor: '#fef3c7' },
+      ]),
+    }),
+    lightingAndVfxTrack: Object.freeze({
+      sunLuminance: [{ t: 0, v: 0.28 }, { t: 1, v: 0.86 }],
+      shadowDepth: [{ t: 0, v: 0.64 }, { t: 1, v: 0.20 }],
+      torchPoolIntensity: [{ t: 0, v: 0.9 }, { t: 1, v: 0.3 }],
+      cyanBrazierCharge: [{ t: 0, v: 0.5 }, { t: 1, v: 0.0 }],
+      brazierAnticipationSec: 0.45,
+      asciiAtmosphere: [{ t: 0, v: 'citadel_dawn_petals' }],
+    }),
+    dialogueTrack: Object.freeze({
+      letterboxRatio: [{ t: 0, v: 0 }, { t: 0.08, v: 0.105 }, { t: 0.82, v: 0.105 }, { t: 1, v: 0 }],
+      cues: Object.freeze([
+        { id: 'finale_dawn', t: 0.05, endT: 0.85, speaker: 'Sahra', title: 'BEYOND THE MIRROR', line: 'You kept every promise, Happi. Let us go home.', accentHex: '#f6e08e' },
+      ]),
+    }),
+  }),
+});
+
+/**
+ * Deterministically evaluates all 4 keyframe tracks (cameraTrack, actorTrack, lightingAndVfxTrack, dialogueTrack)
+ * for any Tier 1 Director scene at a given frame index.
+ */
+export function evaluateTier1DirectorFrame(sceneOrId, frame = 0, opts = {}) {
+  const scene = typeof sceneOrId === 'string'
+    ? (TIER1_DIRECTOR_SCENES[sceneOrId] || OPENING_DIRECTOR_SCENE)
+    : (sceneOrId || OPENING_DIRECTOR_SCENE);
+  const totalFrames = Math.max(1, Number(scene.totalFrames) || OPENING_TOTAL_FRAMES);
+  const clampedFrame = Math.max(0, Math.min(totalFrames, Number(frame) || 0));
+  const t = clampedFrame / totalFrames;
+  const reducedMotion = Boolean(opts.reducedMotion);
+  const viewW = Number(opts.viewW) || 1280;
+  const viewH = Number(opts.viewH) || 760;
+  const liveCamTargetX = Number.isFinite(opts.liveCamTargetX) ? opts.liveCamTargetX : viewW * 0.5;
+  const liveCamTargetY = Number.isFinite(opts.liveCamTargetY) ? opts.liveCamTargetY : viewH * 0.5;
+
+  const cam = scene.cameraTrack || {};
+  const handoffBlend = sampleNormalizedNumericTrack(cam.handoffToLiveCam, t, 0);
+  const motionScale = reducedMotion ? 0.25 : 1;
+  const rawPanX = sampleNormalizedNumericTrack(cam.x, t, 0) * motionScale;
+  const rawPanY = sampleNormalizedNumericTrack(cam.y, t, 0) * motionScale;
+  const rawZoom = 1 + (sampleNormalizedNumericTrack(cam.zoom, t, 1) - 1) * motionScale;
+
+  // Kojima continuous glide: smoothly converges to liveCamTargetX/Y and zoom 1.0 as handoffBlend -> 1
+  const camera = {
+    x: (viewW * 0.5 + rawPanX) * (1 - handoffBlend) + liveCamTargetX * handoffBlend,
+    y: (viewH * 0.5 + rawPanY) * (1 - handoffBlend) + liveCamTargetY * handoffBlend,
+    panX: rawPanX * (1 - handoffBlend),
+    panY: rawPanY * (1 - handoffBlend),
+    zoom: rawZoom + (1.0 - rawZoom) * handoffBlend,
+    handoffBlend,
+    controlsReady: handoffBlend >= 0.995 || clampedFrame >= totalFrames,
+  };
+
+  const actors = {};
+  if (scene.actorTrack && typeof scene.actorTrack === 'object') {
+    for (const [actorKey, keyframes] of Object.entries(scene.actorTrack)) {
+      actors[actorKey] = interpolateActorTrack(keyframes, t);
+    }
+  }
+
+  const lv = scene.lightingAndVfxTrack || {};
+  const lighting = {
+    sunLuminance: sampleNormalizedNumericTrack(lv.sunLuminance, t, 0.4),
+    shadowDepth: sampleNormalizedNumericTrack(lv.shadowDepth, t, 0.5),
+    torchPoolIntensity: sampleNormalizedNumericTrack(lv.torchPoolIntensity, t, 0.8),
+    cyanBrazierCharge: sampleNormalizedNumericTrack(lv.cyanBrazierCharge, t, 0),
+    brazierAnticipationSec: Number(lv.brazierAnticipationSec) || 0.45,
+    asciiAtmosphere: sampleNormalizedDiscreteTrack(lv.asciiAtmosphere, t, 'citadel_ember_glyphs'),
+  };
+
+  const dl = scene.dialogueTrack || {};
+  const letterboxRatio = sampleNormalizedNumericTrack(dl.letterboxRatio, t, 0.105) * (1 - handoffBlend);
+  const cues = Array.isArray(dl.cues) ? dl.cues : [];
+  let activeCue = null;
+  for (let i = 0; i < cues.length; i++) {
+    if (t >= cues[i].t && t <= cues[i].endT) {
+      activeCue = cues[i];
+      break;
+    }
+  }
+
+  return {
+    sceneId: scene.sceneId,
+    cinematicId: scene.cinematicId,
+    frame: clampedFrame,
+    totalFrames,
+    progress: t,
+    camera,
+    actors,
+    lighting,
+    dialogue: {
+      letterboxRatio,
+      cue: activeCue,
+    },
+  };
+}
+
+export function createTier1DirectorState(sceneOrId = 'opening_citadel_descent', opts = {}) {
+  const scene = typeof sceneOrId === 'string'
+    ? (TIER1_DIRECTOR_SCENES[sceneOrId] || OPENING_DIRECTOR_SCENE)
+    : (sceneOrId || OPENING_DIRECTOR_SCENE);
+  return {
+    scene,
+    sceneId: scene.sceneId,
+    cinematicId: scene.cinematicId,
+    frame: 0,
+    totalFrames: scene.totalFrames,
+    active: true,
+    paused: false,
+    completed: false,
+    skipped: false,
+    reducedMotion: Boolean(opts.reducedMotion),
+    lastSample: evaluateTier1DirectorFrame(scene, 0, opts),
+  };
+}
+
+export function stepTier1Director(directorState, advanceFrames = 1, opts = {}) {
+  if (!directorState || !directorState.active) {
+    return { active: false, justCompleted: false, sample: directorState?.lastSample || null };
+  }
+  if (directorState.paused) {
+    return { active: true, paused: true, justCompleted: false, sample: directorState.lastSample };
+  }
+  const mult = directorState.reducedMotion ? 2 : 1;
+  directorState.frame = Math.min(directorState.totalFrames, directorState.frame + Math.max(0, advanceFrames) * mult);
+  const sample = evaluateTier1DirectorFrame(directorState.scene, directorState.frame, {
+    ...opts,
+    reducedMotion: directorState.reducedMotion,
+  });
+  directorState.lastSample = sample;
+  if (directorState.frame >= directorState.totalFrames) {
+    directorState.active = false;
+    directorState.completed = true;
+    return { active: false, justCompleted: true, sample };
+  }
+  return { active: true, paused: false, justCompleted: false, sample };
+}
+
+export function skipTier1Director(directorState, opts = {}) {
+  if (!directorState) return null;
+  directorState.frame = directorState.totalFrames;
+  directorState.active = false;
+  directorState.paused = false;
+  directorState.completed = true;
+  directorState.skipped = true;
+  directorState.lastSample = evaluateTier1DirectorFrame(directorState.scene, directorState.totalFrames, opts);
+  return directorState.lastSample;
+}
+
+// ---------------------------------------------------------------------------
+// TWO-TIER CINEMA ORCHESTRATOR & GALLERY REGISTRY
+// ---------------------------------------------------------------------------
+
+export const TWO_TIER_TRIGGER_REGISTRY = Object.freeze({
+  opening_citadel_descent: Object.freeze({
+    triggerId: 'opening_citadel_descent',
+    tier2SlotId: 'opening_myth',
+    tier1SceneId: 'opening_citadel_descent',
+    tier2CinematicId: 'tier2_opening_myth',
+    tier1CinematicId: 'opening_citadel_descent',
+    bridgeOutType: CINEMA_BRIDGE_TYPES.ASCII_DISSOLVE,
+  }),
+  act1_citadel_descent: Object.freeze({
+    triggerId: 'act1_citadel_descent',
+    tier2SlotId: 'act1_citadel_descent',
+    tier1SceneId: 'opening_citadel_descent',
+    tier2CinematicId: 'tier2_act1_citadel_descent',
+    tier1CinematicId: 'opening_citadel_descent',
+    bridgeOutType: CINEMA_BRIDGE_TYPES.FLASH_CUT,
+  }),
+  act2_turning_point: Object.freeze({
+    triggerId: 'act2_turning_point',
+    tier2SlotId: 'act2_turning_point',
+    tier1SceneId: 'act2_rotation_escalation',
+    tier2CinematicId: 'tier2_act2_turning_point',
+    tier1CinematicId: 'tier1_act2_rotation_escalation',
+    bridgeOutType: CINEMA_BRIDGE_TYPES.ASCII_DISSOLVE,
+  }),
+  act3_abyss_breach: Object.freeze({
+    triggerId: 'act3_abyss_breach',
+    tier2SlotId: 'act3_abyss_breach',
+    tier1SceneId: 'act3_sanctum_threshold',
+    tier2CinematicId: 'tier2_act3_abyss_breach',
+    tier1CinematicId: 'tier1_act3_sanctum_threshold',
+    bridgeOutType: CINEMA_BRIDGE_TYPES.FLASH_CUT,
+  }),
+  finale_twins_outro: Object.freeze({
+    triggerId: 'finale_twins_outro',
+    tier2SlotId: 'finale_twins_outro',
+    tier1SceneId: 'finale_citadel_dawn',
+    tier2CinematicId: 'tier2_finale_twins_outro',
+    tier1CinematicId: 'tier1_finale_citadel_dawn',
+    bridgeOutType: CINEMA_BRIDGE_TYPES.BLACK_FADE,
+  }),
+});
+
+/**
+ * Resolves the exact two-tier execution plan for a story trigger:
+ * - Suppresses repeat auto-play if already recorded in save-ledger (`seenCinematics`), unless `forceReplay: true`
+ * - Prefers Tier 2 fullscreen movie -> bridgeOut -> Tier 1 when manifest slot status is READY
+ * - Cleanly falls back to Tier 1 in-engine sequence when slot is PENDING_RENDER or unavailable
+ */
+export function resolveTwoTierCinematicPlan(triggerId, opts = {}) {
+  const entry = TWO_TIER_TRIGGER_REGISTRY[triggerId] || null;
+  const manifest = opts.manifest || null;
+  const seenList = Array.isArray(opts.seenCinematics) ? opts.seenCinematics : [];
+  const forceReplay = Boolean(opts.forceReplay);
+
+  if (!entry) {
+    const directSlot = resolveCinemaSlot(manifest, triggerId);
+    if (!directSlot) {
+      return {
+        shouldPlay: false,
+        mode: 'none',
+        reason: 'unknown_trigger',
+        tier2Slot: null,
+        tier1SceneId: null,
+        cinematicIdsToPersist: [],
+      };
+    }
+    const alreadySeen = seenList.includes(directSlot.cinematicId);
+    if (alreadySeen && !forceReplay) {
+      return {
+        shouldPlay: false,
+        mode: 'skip_already_seen',
+        reason: 'already_seen',
+        tier2Slot: directSlot,
+        tier1SceneId: directSlot.fallbackTier1SceneId || null,
+        cinematicIdsToPersist: [],
+      };
+    }
+    const canPlayTier2 = directSlot.status === CINEMA_SLOT_STATUSES.READY && Boolean(directSlot.videoSrc || directSlot.videoSrcWebm);
+    return {
+      shouldPlay: true,
+      mode: canPlayTier2 ? 'tier2_then_tier1' : 'tier1_fallback',
+      reason: canPlayTier2 ? 'tier2_ready' : 'pending_render',
+      tier2Slot: directSlot,
+      tier1SceneId: directSlot.fallbackTier1SceneId || 'opening_citadel_descent',
+      cinematicIdsToPersist: [directSlot.cinematicId, directSlot.fallbackTier1SceneId].filter(Boolean),
+    };
+  }
+
+  const alreadySeen = seenList.includes(entry.tier1CinematicId) || seenList.includes(entry.tier2CinematicId);
+  if (alreadySeen && !forceReplay) {
+    return {
+      shouldPlay: false,
+      mode: 'skip_already_seen',
+      reason: 'already_seen',
+      tier2Slot: resolveCinemaSlot(manifest, entry.tier2SlotId),
+      tier1SceneId: entry.tier1SceneId,
+      cinematicIdsToPersist: [],
+    };
+  }
+
+  const slot = resolveCinemaSlot(manifest, entry.tier2SlotId);
+  const canPlayTier2 = Boolean(slot && slot.status === CINEMA_SLOT_STATUSES.READY && (slot.videoSrc || slot.videoSrcWebm));
+
+  return {
+    shouldPlay: true,
+    mode: canPlayTier2 ? 'tier2_then_tier1' : 'tier1_fallback',
+    reason: canPlayTier2 ? 'tier2_ready' : 'pending_render',
+    tier2Slot: slot,
+    tier1SceneId: entry.tier1SceneId,
+    cinematicIdsToPersist: [entry.tier1CinematicId, entry.tier2CinematicId],
+  };
+}
+
+/**
+ * Determines whether a manifest slot is unlocked in the Cinema Gallery / Replay screen.
+ * Launch Trailer is always unlocked; story movies unlock once viewed (either Tier 2 or linked Tier 1).
+ */
+export function isCinematicUnlockedInGallery(slot, seenCinematics = []) {
+  if (!slot || typeof slot !== 'object') return false;
+  if (slot.galleryUnlockMode === 'always' || slot.slotId === 'launch_trailer') return true;
+  const seen = Array.isArray(seenCinematics) ? seenCinematics : [];
+  if (seen.includes(slot.cinematicId) || seen.includes(slot.slotId)) return true;
+  if (slot.fallbackTier1SceneId && seen.includes(slot.fallbackTier1SceneId)) return true;
+  return false;
+}
+
+/**
+ * Builds the Cinema Gallery card list for the Start Screen & Codex.
+ */
+export function listCinemaGalleryEntries(manifest, seenCinematics = []) {
+  const slots = Array.isArray(manifest?.slots) ? manifest.slots : [];
+  return slots.map((slot) => {
+    const unlocked = isCinematicUnlockedInGallery(slot, seenCinematics);
+    const isPlatesReady = slot.status === CINEMA_SLOT_STATUSES.READY
+      && slot.playbackType === 'storyboard_plates'
+      && Array.isArray(slot.plates) && slot.plates.length > 0;
+    const isVideoReady = slot.status === CINEMA_SLOT_STATUSES.READY
+      && (isPlatesReady || Boolean(slot.videoSrc || slot.videoSrcWebm));
+    return {
+      slotId: slot.slotId,
+      cinematicId: slot.cinematicId,
+      title: slot.title,
+      actLabel: slot.actLabel || 'CINEMA',
+      description: slot.description || '',
+      durationSec: slot.durationSec || 60,
+      aspectRatio: slot.aspectRatio || '2.39:1',
+      playbackType: slot.playbackType || 'video',
+      bridgeOutType: slot.bridgeOutType || CINEMA_BRIDGE_TYPES.BLACK_FADE,
+      status: slot.status,
+      isVideoReady,
+      isPlatesReady,
+      playbackLabel: isPlatesReady
+        ? 'DIABLO II STORYBOARD PLATES (TIER 2)'
+        : (isVideoReady ? 'THEATRICAL MOVIE (TIER 2)' : 'IN-ENGINE DIRECTED CUTSCENE (TIER 1 FALLBACK)'),
+      fallbackTier1SceneId: slot.fallbackTier1SceneId || 'opening_citadel_descent',
+      unlocked,
+    };
+  });
+}
+

@@ -7717,9 +7717,7 @@
       const canonicalBossInfo = window.__KIZUNA_WAVE2_BRIDGE__?.resolveCanonicalBossScale
         ? window.__KIZUNA_WAVE2_BRIDGE__.resolveCanonicalBossScale(activeCanonicalBossId, '2d')
         : { bossMultiplier: 1.0, renderedHeightPx: 139, ratioVsFrost: 1.0, visRows: 34 };
-      const frostAnchoredMult = (STATE.scaleMode === 'GAMEPLAY_SCALE')
-        ? Math.max(0.75, Math.min(1.42, canonicalBossInfo.bossMultiplier || 1.0))
-        : 1.0;
+      const frostAnchoredMult = Math.max(0.45, Math.min(1.50, canonicalBossInfo.bossMultiplier || 1.0));
       const baseScaleModeMul = (STATE.scaleMode === 'REVIEW_SCALE'
         ? 1.32
         : (STATE.scaleMode === 'FIT_FULL_BODY'
@@ -8580,14 +8578,18 @@
         S: 'FRONT', SE: 'SOUTHEAST', E: 'LEFT_SIDE', NE: 'NORTHEAST',
         N: 'REAR', NW: 'NORTHWEST', W: 'RIGHT_SIDE', SW: 'SOUTHWEST'
       };
-      const mappedDirKey = DIR_COMPASS_MAP[STATE.selectedDirection] || 'FRONT';
       const effectiveBatch1Dir = (isBatch1 && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
         ? 'E'
         : STATE.selectedDirection;
       const effectiveStage2Dir = (isStage2 && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
         ? 'E'
         : STATE.selectedDirection;
-      const activeRequestedDir = isBatch1 ? effectiveBatch1Dir : (isStage2 ? effectiveStage2Dir : STATE.selectedDirection);
+      const rawRequestedDir = isBatch1 ? effectiveBatch1Dir : (isStage2 ? effectiveStage2Dir : STATE.selectedDirection);
+      const bossOrientDir = (isMoon && window.__KIZUNA_BOSS_ORIENT__?.resolveBossPackFacingDir)
+        ? window.__KIZUNA_BOSS_ORIENT__.resolveBossPackFacingDir('moonhowl', rawRequestedDir)
+        : rawRequestedDir;
+      const mappedDirKey = DIR_COMPASS_MAP[bossOrientDir] || 'FRONT';
+      const activeRequestedDir = isMoon ? bossOrientDir : rawRequestedDir;
       // On-demand lazy loader trigger whenever user switches boss, direction, or Auto-Face rotates to an uncached direction
       if (!isCustomForge) {
         ensureBossAssetsLoaded(STATE.selectedBossId, activeRequestedDir);
@@ -8595,7 +8597,7 @@
 
       const frostDirPkg = (isFrost && (STATE.selectedDirection !== 'S' || STATE.playerMovedInArena)) ? DATA.frostDirCycles?.[STATE.selectedDirection] : null;
       const linaDirPkg = (isLina && STATE.selectedDirection !== 'S') ? DATA.linaDirCycles?.[STATE.selectedDirection] : null;
-      const moonDirPkg = (isMoon && (STATE.selectedDirection !== 'S' || STATE.playerMovedInArena)) ? DATA.moonhowlDirCycles?.[STATE.selectedDirection] : null;
+      const moonDirPkg = (isMoon && (bossOrientDir !== 'S' || STATE.playerMovedInArena)) ? DATA.moonhowlDirCycles?.[bossOrientDir] : null;
       const batch1Neutral = isBatch1 ? DATA[`${batch1Id}Neutral`] : null;
       const batch1Cal = isBatch1 ? DATA[`${batch1Id}CalRuntime`] : null;
       const batch1DirPkg = isBatch1 ? DATA[`${batch1Id}DirCycles`]?.[effectiveBatch1Dir] : null;
@@ -8797,10 +8799,10 @@
         Math.round(H * 0.45),
         Math.round((canonicalBossInfo?.renderedHeightPx || 139) * camZoomMul)
       );
-      const cellH = (STATE.scaleMode === 'GAMEPLAY_SCALE' && measuredBossVisRows > 0)
-        ? Math.max(0.75, canonicalBossTargetPx / measuredBossVisRows)
+      const cellH = (measuredBossVisRows > 0)
+        ? Math.max(0.55, canonicalBossTargetPx / measuredBossVisRows)
         : ((isHiGrid ? 4.05 : 5.0) * scaleMul);
-      const cellW = (STATE.scaleMode === 'GAMEPLAY_SCALE' && measuredBossVisRows > 0)
+      const cellW = (measuredBossVisRows > 0)
         ? (cellH * aspectPerRow)
         : ((isHiGrid ? 2.6 : 3.2) * scaleMul);
       const bodyTile = bodyPacked ? bakeGlyphTile10Part(bodyPacked, cellW, cellH, {
@@ -9791,7 +9793,7 @@
                 ((isHoneyed || isHoneySlow) ? honeyBadgeTxt :
                 (isChilled ? `CHILLED (-${getPlayerChillPct()}% SPD · ${getPlayerChillRemainingSec().toFixed(1)}s)` :
                 (isSpikeSlow ? (batch1Id === 'conductor' ? `UNSTABLE DRUM SLOW (-45% SPD) + DoT (-${STATE.playerDrumTotalDmg || 3} DMG · ${getPlayerDrumSlowRemainingSec().toFixed(1)}s)` : `CALTROP SLOW (-45% SPD) + BLEED (-${STATE.playerCaltropTotalDmg || 4} DMG)`) :
-                (isBurning ? (isMoon ? 'SCORCHED! (DRAG @)' : 'BURNING! (DRAG @)') : 'PLAYER (64/88)'))))))))),
+                (isBurning ? (isMoon ? 'SCORCHED! (DRAG @)' : 'BURNING! (DRAG @)') : (STATE.playerGender === 'female' || STATE.playerGender === 'F' ? 'SevF' : 'Happi'))))))))),
             playerX, pTop - 6
           );
         }
@@ -22031,14 +22033,90 @@
       line: 'Steel remembers every oath struck upon this floor.',
       controlsLocked: true,
       playing: false,
+      previewTier: 'tier1',
+      tier2SlotId: 'opening_myth',
+      tier2BridgeOut: 'ascii_dissolve',
+      tier2PlateDurationSec: 6.0,
+      tier2LocalFiles: [],
+      tier2LocalUrls: [],
+      tier2Player: null,
       rules: [
         { id: 'rule_1', event: 'ON_ENTER_ZONE', condType: 'ONCE_PER_RUN', condKey: 'intro_fired', actionType: 'PLAY_CUTSCENE', actionArg: 'boss_intro' },
         { id: 'rule_2', event: 'ON_BOSS_DEFEAT', condType: 'FLAG_UNSET', condKey: 'ronin_slain', actionType: 'SET_FLAG', actionArg: 'ronin_slain' },
       ],
-      lastEvalLog: 'Ready · Pure src/engine TimelineSequencer + ECA VM loaded',
+      lastEvalLog: 'Ready · Pure src/engine TimelineSequencer + ECA VM + Tier 2 Cinema Player loaded',
       bridge: null,
       engineMod: null,
     };
+
+    function ensureSandboxTier2OverlayDom() {
+      let root = document.getElementById('sb-tier2-cinema-overlay');
+      if (root) {
+        return {
+          root,
+          video: document.getElementById('sb-t2-video'),
+          plateStage: document.getElementById('sb-t2-plate-stage'),
+          plateImg: document.getElementById('sb-t2-plate-img'),
+          platePrevImg: document.getElementById('sb-t2-plate-prev'),
+          vignetteLayer: document.getElementById('sb-t2-vignette'),
+          titleEl: document.getElementById('sb-t2-title'),
+          actLabelEl: document.getElementById('sb-t2-act'),
+          subtitleBox: document.getElementById('sb-t2-sub'),
+          progressFill: document.getElementById('sb-t2-prog'),
+          pauseBtn: document.getElementById('sb-t2-pause'),
+          skipBtn: document.getElementById('sb-t2-skip'),
+          bridgeLayer: document.getElementById('sb-t2-bridge'),
+        };
+      }
+      const style = document.createElement('style');
+      style.textContent = `
+        #sb-tier2-cinema-overlay{position:fixed;inset:0;z-index:6500;display:none;flex-direction:column;align-items:center;justify-content:center;background:#020306;color:#f4ead2;user-select:none}
+        #sb-tier2-cinema-overlay.active{display:flex}
+        #sb-tier2-cinema-overlay .sb-t2-stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:2.39/1;max-height:92vh;background:#000;overflow:hidden;border-top:1px solid rgba(212,169,56,.4);border-bottom:1px solid rgba(212,169,56,.4);box-shadow:0 24px 80px rgba(0,0,0,.95)}
+        #sb-t2-video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+        #sb-t2-plate-stage{position:absolute;inset:0;display:none;overflow:hidden;background:#040509}
+        #sb-t2-plate-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.08) saturate(.94)}
+        #sb-t2-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(2,3,7,.56) 76%,rgba(1,2,5,.92) 100%);z-index:3}
+        #sb-t2-top{position:fixed;top:16px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;z-index:6505}
+        #sb-t2-sub{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);max-width:min(800px,90vw);padding:8px 18px;background:rgba(4,6,11,.88);border:1px solid rgba(212,169,56,.4);color:#f7eed6;font-family:Georgia,serif;font-size:15px;display:none;z-index:6505;text-align:center}
+        #sb-t2-rail{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:6505}
+        #sb-t2-prog{height:100%;width:0%;background:linear-gradient(90deg,#9a6e24,#f6e08e)}
+        #sb-t2-bridge{position:fixed;inset:0;z-index:6510;display:none;pointer-events:none;align-items:center;justify-content:center;font-family:"JetBrains Mono",monospace;font-size:12px;white-space:pre;color:#7dd3fc}
+        #sb-t2-bridge.active{display:flex}
+        #sb-t2-bridge.bridge-flash_cut{background:#fff7e6}
+        #sb-t2-bridge.bridge-black_fade{background:#020306}
+        #sb-t2-bridge.bridge-ascii_dissolve{background:rgba(4,7,14,.94)}
+      `;
+      document.head.appendChild(style);
+      root = document.createElement('div');
+      root.id = 'sb-tier2-cinema-overlay';
+      root.setAttribute('aria-hidden', 'true');
+      root.innerHTML = `
+        <div id="sb-t2-top">
+          <div>
+            <div id="sb-t2-act" style="font-size:10px;letter-spacing:.2em;color:#d4a938;font-weight:700">TIER 2 CINEMA PREVIEW</div>
+            <div id="sb-t2-title" style="font-size:15px;font-family:Georgia,serif;font-weight:700;color:#f7eed6">KIZUNA</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button id="sb-t2-pause" type="button" style="background:rgba(10,12,18,.88);color:#e7d9b4;border:1px solid rgba(212,169,56,.45);padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">Pause [Space]</button>
+            <button id="sb-t2-skip" type="button" style="background:rgba(10,12,18,.92);color:#f6e08e;border:1px solid rgba(212,169,56,.7);padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">Skip [Enter / Esc]</button>
+          </div>
+        </div>
+        <div class="sb-t2-stage">
+          <video id="sb-t2-video" playsinline preload="none"></video>
+          <div id="sb-t2-plate-stage">
+            <img id="sb-t2-plate-prev" alt="" style="opacity:0" />
+            <img id="sb-t2-plate-img" alt="Cinema Storyboard Plate" style="opacity:0" />
+          </div>
+          <div id="sb-t2-vignette"></div>
+        </div>
+        <div id="sb-t2-sub"></div>
+        <div id="sb-t2-rail"><div id="sb-t2-prog"></div></div>
+        <div id="sb-t2-bridge"></div>
+      `;
+      document.body.appendChild(root);
+      return ensureSandboxTier2OverlayDom();
+    }
 
     function renderCutsceneEcaTab(body) {
       if (window.__KIZUNA_STANDALONE__ === true) {
@@ -22058,9 +22136,45 @@
           <button data-eca-del="${idx}" style="margin-left:auto;padding:1px 6px;font-size:10px;background:#3f1d2e;color:#fda4af;border:1px solid #881337;cursor:pointer;">×</button>
         </div>
       `).join('');
+      const localSummary = st.tier2LocalFiles.length > 0
+        ? `${st.tier2LocalFiles.length} file(s) staged: ${st.tier2LocalFiles.map((f) => f.name).join(', ')}`
+        : 'Drop MP4/WebM or keyframe plate PNG/JPG to preview Diablo II pacing';
 
       body.innerHTML = `
         <div class="insp-section">
+          <div class="insp-sec-title"><span>🎞️ TIER 1 (ASCII) vs. TIER 2 (CINEMA) PREVIEW</span></div>
+          <div style="display:flex;gap:4px;margin-bottom:6px;">
+            <button id="ce-mode-t1" type="button" style="flex:1;padding:5px 6px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid ${st.previewTier === 'tier1' ? '#38bdf8' : '#334155'};background:${st.previewTier === 'tier1' ? '#0c4a6e' : '#0f172a'};color:${st.previewTier === 'tier1' ? '#e0f2fe' : '#94a3b8'};">Tier 1 · Unified ASCII</button>
+            <button id="ce-mode-t2" type="button" style="flex:1;padding:5px 6px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid ${st.previewTier === 'tier2' ? '#d4a938' : '#334155'};background:${st.previewTier === 'tier2' ? '#3b2809' : '#0f172a'};color:${st.previewTier === 'tier2' ? '#fef3c7' : '#94a3b8'};">Tier 2 · Cinema Movie/Plates</button>
+          </div>
+          ${st.previewTier === 'tier2' ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+              <label style="font-size:10px;color:#94a3b8;">Manifest Slot
+                <select id="ce-t2-slot" style="width:100%;margin-top:2px;">
+                  ${['opening_myth','launch_trailer','act1_citadel_descent','act2_turning_point','act3_abyss_breach','finale_twins_outro'].map((s) => `<option value="${s}" ${st.tier2SlotId === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </label>
+              <label style="font-size:10px;color:#94a3b8;">Bridge-Out Handoff
+                <select id="ce-t2-bridge" style="width:100%;margin-top:2px;">
+                  ${['ascii_dissolve','flash_cut','black_fade'].map((b) => `<option value="${b}" ${st.tier2BridgeOut === b ? 'selected' : ''}>${b}</option>`).join('')}
+                </select>
+              </label>
+            </div>
+            <div style="margin-bottom:6px;">
+              <label style="display:block;font-size:10px;color:#94a3b8;margin-bottom:3px;">Local MP4 / WebM or Keyframe Plate Loader</label>
+              <input id="ce-t2-file" type="file" accept="video/mp4,video/webm,image/png,image/jpeg,image/webp" multiple style="width:100%;font-size:10px;color:#cbd5e1;background:#060b14;border:1px solid #1e293b;padding:4px;" />
+              <div id="ce-t2-file-status" style="font-size:9.5px;color:#fbbf24;margin-top:3px;word-break:break-word;">${localSummary}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="ce-t2-play-local" type="button" style="flex:1;padding:6px;background:#78350f;color:#fef3c7;border:1px solid #d4a938;font-weight:700;cursor:pointer;font-size:10.5px;">▶ Preview Local Media</button>
+              <button id="ce-t2-play-slot" type="button" style="flex:1;padding:6px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;cursor:pointer;font-size:10.5px;">Test Manifest Slot</button>
+            </div>
+          ` : `
+            <div style="font-size:10px;color:#94a3b8;line-height:1.4;">Tier 1 Opening &amp; Boss Cutscenes render through the unified 3D Sanctuary + GPU ASCII pipeline (zero flat Canvas2D cartoons). Use the timeline below to scrub or hot-inject into <code>/play</code>.</div>
+          `}
+        </div>
+
+        <div class="insp-section" style="margin-top:8px;">
           <div class="insp-sec-title"><span>🎬 CUTSCENE &amp; CAMERA TIMELINE</span></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
             <label style="font-size:10px;color:#94a3b8;">Slot
@@ -22147,7 +22261,86 @@
           const bMod = await import('/src/forge/live_sync_bridge.mjs');
           st.bridge = bMod.createEngineLiveSyncBridge({ sourceTool: 'creator_sandbox' });
         }
+        if (!st.tier2Player) {
+          const cMod = await import('/src/engine/cinema_video_player.mjs');
+          st.tier2Player = cMod.createCinemaVideoPlayer({
+            manifestUrl: '/assets/cinematics/cinematics_manifest.json',
+            dom: ensureSandboxTier2OverlayDom(),
+          });
+        }
       };
+
+      document.getElementById('ce-mode-t1')?.addEventListener('click', () => { st.previewTier = 'tier1'; renderCutsceneEcaTab(body); });
+      document.getElementById('ce-mode-t2')?.addEventListener('click', () => { st.previewTier = 'tier2'; renderCutsceneEcaTab(body); });
+      document.getElementById('ce-t2-slot')?.addEventListener('change', (e) => { st.tier2SlotId = e.target.value; });
+      document.getElementById('ce-t2-bridge')?.addEventListener('change', (e) => { st.tier2BridgeOut = e.target.value; });
+      document.getElementById('ce-t2-file')?.addEventListener('change', (e) => {
+        for (const u of st.tier2LocalUrls) { try { URL.revokeObjectURL(u); } catch (_) {} }
+        st.tier2LocalUrls = [];
+        st.tier2LocalFiles = Array.from(e.target.files || []);
+        for (const f of st.tier2LocalFiles) {
+          st.tier2LocalUrls.push(URL.createObjectURL(f));
+        }
+        const statusEl = document.getElementById('ce-t2-file-status');
+        if (statusEl) {
+          statusEl.textContent = st.tier2LocalFiles.length > 0
+            ? `${st.tier2LocalFiles.length} file(s) staged: ${st.tier2LocalFiles.map((f) => f.name).join(', ')}`
+            : 'No local media staged';
+        }
+      });
+      document.getElementById('ce-t2-play-local')?.addEventListener('click', async () => {
+        await ensureModules();
+        if (st.tier2LocalFiles.length === 0) {
+          st.lastEvalLog = 'Tier 2 Preview: select an .mp4/.webm video or 1+ keyframe plate PNG/JPG first.';
+          const logEl = document.getElementById('ce-eval-log');
+          if (logEl) logEl.textContent = st.lastEvalLog;
+          return;
+        }
+        const firstFile = st.tier2LocalFiles[0];
+        const isVideo = firstFile.type.startsWith('video/') || /\.(mp4|webm)$/i.test(firstFile.name);
+        let res;
+        if (isVideo) {
+          res = await st.tier2Player.playLocalPreview({
+            playbackType: 'video',
+            videoSrc: st.tier2LocalUrls[0],
+            title: firstFile.name,
+            actLabel: 'TIER 2 VIDEO PREVIEW',
+            bridgeOutType: st.tier2BridgeOut,
+            subtitles: st.line ? [{ startSec: 0.4, endSec: 8.0, speaker: st.speaker || 'Dacer', text: st.line }] : [],
+          });
+        } else {
+          const plates = st.tier2LocalUrls.map((url, idx) => ({
+            imageSrc: url,
+            durationSec: st.tier2PlateDurationSec,
+            zoomFrom: idx % 2 === 0 ? 1.02 : 1.06,
+            zoomTo: idx % 2 === 0 ? 1.13 : 1.01,
+            panX: idx % 2 === 0 ? -24 : 24,
+            panY: -8,
+            vignetteStrength: 0.80,
+            speaker: st.speaker || 'Dacer',
+            subtitle: idx === 0 ? (st.line || firstFile.name) : st.tier2LocalFiles[idx]?.name || '',
+          }));
+          res = await st.tier2Player.playLocalPreview({
+            playbackType: 'storyboard_plates',
+            plates,
+            title: `${st.tier2SlotId} (${plates.length} plate${plates.length > 1 ? 's' : ''})`,
+            actLabel: 'TIER 2 DIABLO II PLATES PREVIEW',
+            bridgeOutType: st.tier2BridgeOut,
+          });
+        }
+        st.lastEvalLog = `Tier 2 Local Preview finished -> outcome=${res?.outcome} bridge=${res?.bridgeOut?.bridgeOutType || st.tier2BridgeOut}`;
+        const logEl = document.getElementById('ce-eval-log');
+        if (logEl) logEl.textContent = st.lastEvalLog;
+      });
+      document.getElementById('ce-t2-play-slot')?.addEventListener('click', async () => {
+        await ensureModules();
+        const res = await st.tier2Player.playSlot(st.tier2SlotId);
+        st.lastEvalLog = res?.played
+          ? `Tier 2 Manifest Slot "${st.tier2SlotId}" played -> outcome=${res.outcome} (${res.playbackType})`
+          : `Tier 2 Manifest Slot "${st.tier2SlotId}" -> graceful fallback (${res?.reason || 'pending_media'}) into Tier 1 (${res?.fallbackTier1SceneId || 'opening_citadel_descent'})`;
+        const logEl = document.getElementById('ce-eval-log');
+        if (logEl) logEl.textContent = st.lastEvalLog;
+      });
 
       const evaluateScrub = async () => {
         await ensureModules();
@@ -24123,6 +24316,8 @@
     import { renderArenaBiome3D } from '/src/shared/three_world_scenes.mjs';
     import { mountGlbPbrInspectorPanel } from '/src/forge/glb_pbr_studio_panel.mjs';
     import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
+    import { resolveBossPackFacingDir, resolveBossAttackFrameAndMirror } from '/src/game/contracts.mjs';
+    window.__KIZUNA_BOSS_ORIENT__ = { resolveBossPackFacingDir, resolveBossAttackFrameAndMirror };
     import {
       renderHeroAvatarRig,
       drawActorRimAndFillLight,
@@ -24167,11 +24362,25 @@
       if (!ent) return null;
       const rle = ent.poses?.[pose]?.[dir] || ent.dirs?.[dir] || ent.dirs?.S || ent.poses?.idle?.S;
       if (!rle) return null;
-      return sandboxHeroStreamer.getFrameBitmap?.('core_heroes', `${ent.id}:${pose}:${dir}`, rle, pack.palette, 3.9, 6.0, {
+      const bmp = sandboxHeroStreamer.getFrameBitmap?.('core_heroes', `${ent.id}:${pose}:${dir}`, rle, pack.palette, 2.6, 4.05, {
         bodyOcclusion: 'silhouette_opaque',
-        foregroundMinLuma: 148,
+        foregroundMinLuma: 72,
         dpr: 2,
       }) || null;
+      window.__KIZUNA_HERO_DEBUG__ = {
+        source: bmp?.canvas ? 'kpack' : 'live_baked_ellipsoid',
+        surface: 'sandbox',
+        packKey: 'core_heroes',
+        entityId: ent.id,
+        pose,
+        dir,
+        cellW: 2.6,
+        cellH: 4.05,
+        foregroundMinLuma: 72,
+        visibleBodyPx: bmp?.height ? Math.round(bmp.height) : 0,
+        frostBenchmarkPx: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
+      };
+      return bmp;
     }
     function getMobBitmapForSandbox(mobType = 'shambler', pose = 'idle', dir = 'S') {
       const pack = sandboxHeroStreamer.rawPacks.get('core_mobs');
@@ -24183,9 +24392,9 @@
       if (!ent) return null;
       const rle = ent.poses?.[pose]?.[dir] || ent.dirs?.[dir] || ent.dirs?.S || ent.poses?.idle?.S;
       if (!rle) return null;
-      return sandboxHeroStreamer.getFrameBitmap?.('core_mobs', `${ent.id}:${pose}:${dir}`, rle, pack.palette, 3.9, 6.0, {
+      return sandboxHeroStreamer.getFrameBitmap?.('core_mobs', `${ent.id}:${pose}:${dir}`, rle, pack.palette, 2.6, 4.05, {
         bodyOcclusion: 'silhouette_opaque',
-        foregroundMinLuma: 148,
+        foregroundMinLuma: 72,
         dpr: 2,
       }) || null;
     }

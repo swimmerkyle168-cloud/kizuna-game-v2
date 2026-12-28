@@ -679,13 +679,17 @@ export class KizunaAudioEngine {
   }
 
   duckBgm(level = 0.25, durationSec = 0.65) {
-    const clamped = Math.max(0.05, Math.min(1.0, Number(level) || 0.25));
+    const clamped = Math.max(0.02, Math.min(1.0, Number(level) || 0.25));
     this.duckLevel = clamped;
     if (this.duckRestoreTimer) {
       clearTimeout(this.duckRestoreTimer);
       this.duckRestoreTimer = null;
     }
     this.applyVolumes();
+    // durationSec === 0 holds the duck until restoreDuckNow() is called (used by Tier 2 Cinema Player)
+    if (durationSec === 0) {
+      return this.duckLevel;
+    }
     const ms = Math.max(80, Math.min(4000, Math.round((Number(durationSec) || 0.65) * 1000)));
     if (typeof setTimeout === 'function') {
       this.duckRestoreTimer = setTimeout(() => {
@@ -698,6 +702,13 @@ export class KizunaAudioEngine {
       }
     }
     return this.duckLevel;
+  }
+
+  setCinemaBgmDuck(ducked, level = 0.06) {
+    if (ducked) {
+      return this.duckBgm(level, 0);
+    }
+    return this.restoreDuckNow();
   }
 
   restoreDuckNow() {
@@ -962,6 +973,27 @@ export class KizunaAudioEngine {
       recentCaptionsCount: this.recentCaptions.length,
       activeMotifId: this.getActiveBgmMotif().id,
       fallbackPackNote: SECRET_PACK_AUDIO_FALLBACK_NOTE,
+    };
+  }
+
+  getMemoryBytes() {
+    const irBuf = this.reverbNode?.buffer;
+    const irBufferBytes = irBuf ? irBuf.length * irBuf.numberOfChannels * 4 : 0;
+    let noiseBufferBytes = 0;
+    if (this.noiseBuffers) {
+      for (const k of ['white', 'pink', 'metallic']) {
+        const b = this.noiseBuffers[k];
+        if (b && b.length) noiseBufferBytes += b.length * (b.numberOfChannels || 1) * 4;
+      }
+    }
+    const customPatchCount = this.customSfxPatches ? (this.customSfxPatches.size || 0) : 0;
+    const customMotifCount = this.customBgmMotifs ? (this.customBgmMotifs.size || 0) : 0;
+    const customPatchBytes = customPatchCount * 512 + customMotifCount * 1024;
+    return {
+      irBufferBytes,
+      noiseBufferBytes,
+      customPatchBytes,
+      totalBytes: irBufferBytes + noiseBufferBytes + customPatchBytes,
     };
   }
 

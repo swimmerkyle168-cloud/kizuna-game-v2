@@ -21,6 +21,7 @@ import {
   evaluateWeaponPhaseMotion,
   getWeaponClassPhaseCurve,
 } from './universal_animation_controller.mjs';
+import { BASE_BOSS_SCALE } from '../shared/projection_38deg.mjs';
 
 export { CANONICAL_ATTACK_CLASSES_8, mapLegacyAttackClassToHydrogen8 };
 
@@ -286,7 +287,7 @@ export const KPACK_SOCKET_REF = Object.freeze({
   CELL_H: 4.05,
   SCALE_X: 2.6 / 4, // 0.65
   SCALE_Y: 4.05 / 6, // 0.675
-  PROD_BOSS_SCALE: 0.6812, // Frost-anchored BASE_BOSS_SCALE (0.52 * 1.31)
+  PROD_BOSS_SCALE: BASE_BOSS_SCALE, // Frost-anchored BASE_BOSS_SCALE (1.0094 at 2.6x4.05 cells)
 });
 
 export const DIR8_TO_ANGLE = Object.freeze({

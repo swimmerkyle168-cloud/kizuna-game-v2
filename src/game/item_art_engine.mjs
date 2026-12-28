@@ -2855,6 +2855,26 @@ export class ItemIconAtlas {
     this.cache.clear();
     this.dataUrlCache.clear();
   }
+
+  invalidate(itemId = null) {
+    if (!itemId) {
+      this.clear();
+      return;
+    }
+    const prefix = `${itemId}:`;
+    for (const key of this.cache.keys()) {
+      if (key.startsWith(prefix)) {
+        const oldC = this.cache.get(key);
+        if (oldC) { oldC.width = 0; oldC.height = 0; }
+        this.cache.delete(key);
+      }
+    }
+    for (const key of this.dataUrlCache.keys()) {
+      if (key.startsWith(prefix)) {
+        this.dataUrlCache.delete(key);
+      }
+    }
+  }
 }
 
 export const sharedItemIconAtlas = new ItemIconAtlas(360);

@@ -249,6 +249,16 @@ export function rasterizeSkinnedRigToAscii128(rootObj, camera, opts = {}) {
 
   const glyphs = new Array(outCols * outRows).fill(' ');
   const colors = new Array(outCols * outRows).fill('');
+  const cellCount = outCols * outRows;
+  const cellHits = new Uint8Array(cellCount);
+  const cellR = new Float32Array(cellCount);
+  const cellG = new Float32Array(cellCount);
+  const cellB = new Float32Array(cellCount);
+  const cellNx = new Float32Array(cellCount);
+  const cellNy = new Float32Array(cellCount);
+  const cellZ = new Float32Array(cellCount);
+  const cellBank = new Uint8Array(cellCount);
+  const cellForced = new Uint16Array(cellCount);
   let minRow = outRows - 1, maxRow = 0, minCol = outCols - 1, maxCol = 0;
 
   for (let r = 0; r < outRows; r++) {
@@ -276,43 +286,89 @@ export function rasterizeSkinnedRigToAscii128(rootObj, camera, opts = {}) {
           }
         }
       }
+      const idx = r * outCols + c;
+      cellHits[idx] = hits;
+      cellZ[idx] = frontZ;
       if (hits >= 3) {
         if (r < minRow) minRow = r;
         if (r > maxRow) maxRow = r;
         if (c < minCol) minCol = c;
         if (c > maxCol) maxCol = c;
-
-        const avgR = sumR / hits;
-        const avgG = sumG / hits;
-        const avgB = sumB / hits;
-        const avgNx = sumNx / hits;
-        const avgNy = sumNy / hits;
-        const lum = (0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB) / 255;
-        const bankName = BANK_LIST[domBank];
-
-        let ch;
-        if (forced) {
-          ch = String.fromCharCode(forced);
-        } else if (bankName === 'flame') {
-          const edgeChars = ['^', "'", '~', '*', 's', '`'];
-          ch = edgeChars[(r * 7 + c * 13 + Math.floor(flamePhase * 5)) % edgeChars.length];
-        } else if (hits <= 8) {
-          const ang = Math.atan2(avgNy, avgNx);
-          const absA = Math.abs(ang);
-          if (absA > 2.6 || absA < 0.55) ch = '|';
-          else if (absA > 1.15 && absA < 1.95) ch = '-';
-          else ch = (avgNx * avgNy > 0) ? '/' : '\\';
-        } else {
-          const bank = MATERIAL_BANKS[bankName] || MATERIAL_BANKS.cloth;
-          const jitter = ((r * 7 + c * 13) % 3 === 0) ? 0.08 : 0;
-          const bi = Math.max(0, Math.min(bank.length - 1, Math.floor((lum + jitter) * bank.length)));
-          ch = bank[bi];
-        }
-
-        const idx = r * outCols + c;
-        glyphs[idx] = ch;
-        colors[idx] = rgbToHexQ(avgR, avgG, avgB);
+        cellR[idx] = sumR / hits;
+        cellG[idx] = sumG / hits;
+        cellB[idx] = sumB / hits;
+        cellNx[idx] = sumNx / hits;
+        cellNy[idx] = sumNy / hits;
+        cellBank[idx] = domBank;
+        cellForced[idx] = forced;
       }
+    }
+  }
+
+  for (let r = 0; r < outRows; r++) {
+    for (let c = 0; c < outCols; c++) {
+      const idx = r * outCols + c;
+      const hits = cellHits[idx];
+      if (hits < 3) continue;
+
+      const avgR = cellR[idx];
+      const avgG = cellG[idx];
+      const avgB = cellB[idx];
+      const avgNx = cellNx[idx];
+      const avgNy = cellNy[idx];
+      const frontZ = cellZ[idx];
+      const lum = (0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB) / 255;
+      const bankName = BANK_LIST[cellBank[idx]];
+      const forced = cellForced[idx];
+
+      // Interior normal-crease & depth-step detector (curved armor folds get directional strokes)
+      let isInteriorCrease = false;
+      let edgeNx = avgNx;
+      let edgeNy = avgNy;
+      if (hits > 8 && c > 0 && c + 1 < outCols && r > 0 && r + 1 < outRows) {
+        const iL = idx - 1, iR = idx + 1, iU = idx - outCols, iD = idx + outCols;
+        if (cellHits[iL] >= 3 && cellHits[iR] >= 3 && cellHits[iU] >= 3 && cellHits[iD] >= 3) {
+          const zDiffX = Math.abs(cellZ[iR] - cellZ[iL]);
+          const zDiffY = Math.abs(cellZ[iD] - cellZ[iU]);
+          const nDiffX = Math.hypot(cellNx[iR] - cellNx[iL], cellNy[iR] - cellNy[iL]);
+          const nDiffY = Math.hypot(cellNx[iD] - cellNx[iU], cellNy[iD] - cellNy[iU]);
+          const depthStep = Math.max(zDiffX, zDiffY);
+          const normCrease = nDiffX + nDiffY;
+          if (depthStep > 0.14 || normCrease > 0.72) {
+            isInteriorCrease = true;
+            if (zDiffX + nDiffX >= zDiffY + nDiffY) {
+              edgeNx = cellNx[iR] - cellNx[iL];
+              edgeNy = cellNy[iR] - cellNy[iL];
+            } else {
+              edgeNx = cellNx[iD] - cellNx[iU];
+              edgeNy = cellNy[iD] - cellNy[iU];
+            }
+          }
+        }
+      }
+
+      let ch;
+      if (forced) {
+        ch = String.fromCharCode(forced);
+      } else if (bankName === 'flame') {
+        const edgeChars = ['^', "'", '~', '*', 's', '`'];
+        ch = edgeChars[(r * 7 + c * 13 + Math.floor(flamePhase * 5)) % edgeChars.length];
+      } else if (hits <= 8 || isInteriorCrease) {
+        const dirNx = isInteriorCrease ? edgeNx : avgNx;
+        const dirNy = isInteriorCrease ? edgeNy : avgNy;
+        const ang = Math.atan2(dirNy, dirNx);
+        const absA = Math.abs(ang);
+        if (absA > 2.6 || absA < 0.55) ch = '|';
+        else if (absA > 1.15 && absA < 1.95) ch = '-';
+        else ch = (dirNx * dirNy > 0) ? '/' : '\\';
+      } else {
+        const bank = MATERIAL_BANKS[bankName] || MATERIAL_BANKS.cloth;
+        const bi = Math.max(0, Math.min(bank.length - 1, Math.floor(lum * bank.length)));
+        ch = bank[bi];
+      }
+
+      glyphs[idx] = ch;
+      colors[idx] = rgbToHexQ(avgR, avgG, avgB);
     }
   }
 

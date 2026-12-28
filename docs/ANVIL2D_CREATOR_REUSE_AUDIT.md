@@ -1,47 +1,44 @@
-# Anvil2D / KIZUNA — Creator Forge Reuse & Context Ownership Audit (Wave 1)
+# ANVIL2D / KIZUNA — Offline-First Creator Authoring Reuse Audit
 
-> **Scope:** Source-verified audit of `KIZUNA_CREATOR_SANDBOX.html`, `KIZUNA_CHARACTER_FORGE.html`, `KIZUNA_COLD_REVIEW.html`, all `src/forge/*.mjs` modules, and `server.js` prior to Wave 1 Studio UI & disk-sync upgrades. Zero files deleted; zero `.kpack.json` or `kizuna_items_db_233.mjs` IDs altered.
-
----
-
-## 1. WebGL & Canvas Context Ownership Audit
-
-| Surface / Module | `new THREE.WebGLRenderer` Count | Rendering Owner | Tab-Switch Cleanup | Risk Status |
-|---|---:|---|---|---|
-| `src/forge/*.mjs` (all 19 modules) | `0` | Pure Canvas2D + pure JS helpers | `unified_studio_ui.mjs` cancels `animRaf` on every tab switch | **CLEAN** |
-| `src/forge/candidate_preview_renderer.mjs` | `0` | Pure Canvas2D (`renderCandidatePreview`) | Stateless per-frame draw | **CLEAN** |
-| `KIZUNA_CREATOR_SANDBOX.html` | `0` inline | Shared singleton `renderArenaBiome3D` (`src/shared/three_world_scenes.mjs`) | Single shared WebGL context | **CLEAN** |
-| `KIZUNA_CHARACTER_FORGE.html` | `1` (line `2192`) | Local Three.js viewport + shared `renderArenaBiome3D`, `renderPartPreview3D`, `renderItemArtifact3D` | Reuses single local renderer | **SAFE** |
-| `KIZUNA_COLD_REVIEW.html` | `0` | Pure Canvas2D / DOM review sheet | No GPU context allocation | **CLEAN** |
-
-**Verdict:** Switching Studio tabs never allocates competing or leaked `WebGLRenderer` contexts.
+> **Audit Scope:** `src/forge/*`, `KIZUNA_CREATOR_SANDBOX.html`, `KIZUNA_CHARACTER_FORGE.html`, `server.js`, `src/game/mod_registry.mjs`, `src/shared/kwad_bundler.mjs`, `src/forge/studio_review_notes_sync.mjs`, `src/forge/history_intent_export.mjs`, and `src/forge/nano_banana_client.mjs`.
+> **Rule:** Extend the existing Unified Sandbox & Forge IN PLACE. Zero second editor, zero duplicate WebGL context, zero mutation of SHA-256-locked `.kpack.json` files or `src/shared/kizuna_items_db_233.mjs`.
 
 ---
 
-## 2. Capability Reuse Matrix
+## 1. Existing Authoring Systems Audited (Reuse Inventory)
 
-| Capability / Module | Status | Key Reusable Exports / Routes | Notes / Wave 1 Action |
-|---|---|---|---|
-| **Unified Studio Overlay** (`src/forge/unified_studio_ui.mjs`) | `WORKING_BUT_DISCONNECTED` | `initUnifiedStudioOverlay()`, `window.__KIZUNA_UNIFIED_STUDIO__` | Clipping at `1280x720`, duplicate verdict/mode bars, 18-tab horizontal scrollbar, missing unified right-rail sync. **Repaired in Wave 1.** |
-| **Candidate Preview Renderer** (`src/forge/candidate_preview_renderer.mjs`) | `WORKING_END_TO_END` | `renderCandidatePreview(ctx, w, h, candidateId, mode, timeSec, splitRatio)` | Pure Canvas2D, zero `ctx.filter`/`shadowBlur`. Reused with centered `Fit / 1x / 2x` zoom & backdrop swatch. |
-| **Candidate Compare Ledger** (`src/forge/candidate_compare_ledger.mjs`) | `WORKING_BUT_DISCONNECTED` | `createCandidateCompareLedger`, `CandidateCompareLedger`, `mountGlobalColdVerdictBar`, `COLD_TEST_VERDICTS`, `PREVIEW_MODES` | Synced only to `creator_cold_verdicts.json` and showed static `Synced` text before confirmation. **Upgraded to honest disk sync in Wave 1.** |
-| **Review Notes Disk Sync** (`server.js` + `src/forge/studio_review_notes_sync.mjs`) | `MISSING` | `GET /api/studio/review-notes`, `POST /api/studio/review-notes` | Added atomic `.tmp -> rename` per-path async write queue writing `CREATOR_COLD_TEST_NOTES.json`, `CREATOR_COLD_TEST_NOTES.md`, and syncing `CREATOR_ART_REVIEW_QUEUE.md`. |
-| **Legacy Cold Verdicts API** (`server.js`) | `WORKING_END_TO_END` | `GET /api/cold-verdicts`, `POST /api/cold-verdicts` | Preserved for backward compatibility and kept mirrored with `CREATOR_COLD_TEST_NOTES.json`. |
-| **Unified Layered Forge** (`src/forge/unified_layered_forge.mjs`) | `WORKING_END_TO_END` | `createLayeredForgeDocument`, `createForgeHistoryController`, `mountUnifiedLayeredForgeDrawer` | Undo/redo history controller reusable across Forge views. |
-| **Asset Registry** (`src/forge/asset_registry.mjs`) | `WORKING_END_TO_END` | `AssetRegistry`, `buildDefaultAssetRegistry`, `DEFAULT_FORGE_ASSET_REGISTRY`, `computeDeterministicContentHash`, `assembleModularWeapon`, `swapWeaponSubComponent`, `ensureAnatomicalUnderlay` | Authoritative modular parts & deterministic content hash helpers. |
-| **Rigging & Skinning** (`src/forge/rigging_skinning.mjs`) | `WORKING_END_TO_END` | `BODY_PLANS`, `JOINT_LIMITS`, `createBodyPlanSkeleton`, `computeAutoWeights`, `normalizeVertexWeights`, `enforceRigJointLimits` | Clean Three.js skeleton/skinning pipeline. |
-| **Nano Banana Client** (`src/forge/nano_banana_client.mjs` + `server.js`) | `WORKING_END_TO_END` | `mountNanoBananaStudioWidget`, `/api/nano-banana/*` (status, candidates, generate, cancel, import, review, promote, rollback) | Server-side guarded with `requireDevStudioWriteAccess`. |
-| **Attack Dope Sheet** (`src/forge/attack_dope_sheet.mjs`) | `WORKING_END_TO_END` | `ATTACK_SLOT_IDS`, `normalizeCustomAttackSpec`, `renderTelegraphPreview38`, `mountAttackDopeSheet` | Pure 38° telegraph preview helpers. |
-| **Calibration Overlay** (`src/forge/sandbox_calibration_overlay.mjs`) | `WORKING_END_TO_END` | `drawSandboxCalibrationOverlay`, `drawWave2ForensicOverlay`, `createSandboxCalibrationController` | Upgraded to thin 4-corner ground brackets (zero torso occlusion). |
-| **Excel Sync Exporter** (`src/forge/excel_sync_exporter.mjs`) | `WORKING_END_TO_END` | `buildSpreadsheetMlWorkbook`, `buildSandboxMasterSyncBundle`, `triggerBrowserDownload` | Preserved and wired cleanly to right header button without clipping. |
-| **Live Sync Bridge** (`src/forge/live_sync_bridge.mjs`) | `WORKING_END_TO_END` | `createEngineLiveSyncBridge` | BroadcastChannel + local draft lifecycle (`DRAFT -> VALIDATED -> APPROVED -> PROMOTED -> ROLLBACK`). |
-| **Character / Item / Mod APIs** (`server.js`) | `WORKING_END_TO_END` | `/api/forge/characters*`, `/api/forge/items*`, `/api/forge/mods*`, `/api/glb/*` | All read routes use `requireDevToolsAccess`; all writes use `requireDevStudioWriteAccess`. |
+| Existing Subsystem | Primary Module(s) | Current Offline Status (No AI / Internet) | Current Server-Stopped Status (`server.js` Down) | Reuse & Extension Plan |
+|---|---|---|---|---|
+| **Unified Studio Overlay & Navigation** | `src/forge/unified_studio_ui.mjs`, `KIZUNA_CREATOR_SANDBOX.html` | **Works** — 40px top bar, 2-level nav, 3-pane layout, single right-rail `Creator Review & Sync` | **Partial** — UI loads if cached/served, but `compareLedger.syncFromServer()`, `reviewNotesClient.hydrateFromServer()`, and `fetch('/pipeline/KIZUNA_BLIND_VISUAL_AUDIT.json')` fail gracefully; no IndexedDB asset workspace or unified 10-type New Asset flow | Extend in place with `OfflineCreatorStore` (IndexedDB), 10-type New Asset flow, Boss/Item vertical depth, `Ctrl+Z`/`Ctrl+Y` (`>=50` steps), `Ctrl+S`, named snapshots, validated `*.anvilpkg.json` Export/Import, and Conflict Diff UI |
+| **Canonical Asset Registry & Modular Weapon Smith** | `src/forge/asset_registry.mjs`, `src/shared/kizuna_modular_part_kit.mjs` | **Works 100% Offline** — pure client-side `AssetRegistry`, `WEAPON_SUBCOMPONENT_CATALOG` (`blade`/`guard`/`grip`/`pommel`), `CRYSTAL_SHELL_PRESETS`, `ensureAnatomicalUnderlay` | **Works 100% Offline** | Reuse directly; add `registerCreatorPackageInRegistry()` so offline-authored Bosses/Items/Assets register under canonical IDs with 38° / Frost-scale parity |
+| **Part Catalog, Kitbash, Sculpt & Paint/Material** | `src/forge/unified_studio_ui.mjs`, `src/forge/materials_vfx.mjs` | **Works Offline** — canvas kitbashing, contour vertex editing, material ramp swatches | **Partial** — undo stack capped at 40 steps and only tracked ephemeral `sceneState` in memory (lost on browser reload; not bound to a persistent asset package) | Bind directly to active `CreatorAssetPackage` in `OfflineCreatorStore`, raise Undo/Redo stack to `>= 60` steps with `Ctrl+Z`/`Ctrl+Y`, and autosave every edit to IndexedDB |
+| **Rigging, Skinning, Animation Timeline & 11-Stage Bake** | `src/forge/rigging_skinning.mjs`, `src/forge/animation_timeline.mjs`, `src/forge/history_intent_export.mjs` | **Works 100% Offline** — CPU-skinned 128×74 ASCII rasterizer, `ForgeCommandHistory` (80 steps), `ForgeTimelinePlayer`, `DEFAULT_7_ATTACK_BOSS_CLIPS`, `runDeterministicExportPipeline` | **Works 100% Offline** | Reuse `normalizeForgeAnimationClip`, `DEFAULT_7_ATTACK_BOSS_CLIPS`, and `KRECIPE`-compatible hierarchy inside `CreatorAssetPackage` |
+| **Attack, Socket, Projectile & Telegraph Authoring** | `src/game/boss_attack_catalog.mjs`, `src/game/attack_spatial_contract.mjs`, `src/game/telegraph_truth.mjs`, `src/game/player_projectiles_and_skills.mjs`, `src/game/hd_ascii_vfx_engine.mjs` | **Works 100% Offline** — pure deterministic 38° math, 60Hz trajectory contract, live Canvas2D dense ASCII & HD projectile renderers | **Works 100% Offline** | Wire live "Test Attack & Projectile vs Happi" stage directly into Boss Forge inside Unified Studio using production projectile renderers and Frost-anchored scale normalization |
+| **Cold Review Notes (`Save Note & Sync`)** | `src/forge/studio_review_notes_sync.mjs`, `server.js` (`/api/studio/review-notes`) | **Works** — writes to `localStorage` first, syncs to `pipeline/CREATOR_COLD_TEST_NOTES.json` & `.md` when server is reachable | **Partial** — falls back to `localStorage` (`Saved Locally (Offline — Retry Sync)`), but lacks IndexedDB mirror and package-linked `reviewNotes` export | Mirror notes into IndexedDB (`review_notes` store) + link into `CreatorAssetPackage.reviewNotes` while keeping the single right-rail `Save Note & Sync` UI and disk sync intact |
+| **Nano Banana AI Art Assistant** | `src/forge/nano_banana_client.mjs`, `src/forge/glb_pbr_studio_panel.mjs`, `src/server/nano_banana_service.mjs` | **FAILS / NOISY** — calls `/api/nano-banana/status`, `/candidates`, `/generate`; when AI or internet is unreachable, buttons remain clickable and error on click; lacks clear `Offline Mode` auto-disable | **FAILS / NOISY** — `/api/nano-banana/*` fetch failures leave active Generate button enabled | Upgrade `nano_banana_client.mjs` to probe status cleanly, hide/disable AI generation controls with an unobtrusive `Offline Mode (AI Disabled)` banner while keeping Local PNG import working offline |
+| **Forge Character & Item Persistence** | `KIZUNA_CHARACTER_FORGE.html`, `server.js` (`/api/forge/characters`, `/api/forge/items`, `/api/forge/mods`) | **Partial** — writes to `localStorage` (`kizuna_custom_forge_recipes_v1`, 5MB browser quota) + server POST | **Fails Server Sync / Quota Risk** — `POST /api/forge/characters` and `/api/forge/items` fail when `server.js` is stopped; large recipes/packs risk `localStorage` quota exhaustion; zero crash-recovery prompt or named versioned snapshots | Add `src/forge/offline_creator_store.mjs` backed by IndexedDB (`anvil2d_offline_creator_v1`) with autosave, crash recovery, named snapshots, and validated `*.anvilpkg.json` export/import |
+| **Mod & Package Serialization (`KRECIPE`, `KPACK`, `KMAP`, `KWAD`)** | `src/shared/kwad_bundler.mjs`, `src/game/mod_registry.mjs`, `src/forge/kmap_editor.mjs`, `src/forge/excel_sync_exporter.mjs` | **Works Offline** — `mod_registry.mjs` already uses IndexedDB (`kizuna_mod_registry_v1`) + SHA-256 `canonicalStringify` for `.kwad.json` | **Works Offline** — but lacks a unified 10-type `CreatorAssetPackage` envelope (`baseSnapshot`, `sourceHashes`, `creatorEdits`, `reviewNotes`) and lacks 3-way conflict detection for AI handoff | Introduce `src/shared/creator_asset_package.mjs` (`schemaVersion: "1.0.0"`), `src/forge/creator_package_merge.mjs`, and CLI `scripts/import_creator_package.mjs` |
 
 ---
 
-## 3. Protected Assets & Invariants Preserved
+## 2. Failure Matrix Summary (Before Repair)
 
-- SHA-256-locked `.kpack.json` packs (`ronin`, `brinebeard`, `frost`, `lina_reverse`, `vespa`, `moonhowl`) — untouched.
-- `public/assets/aistudio/*.mp4` reference videos — untouched.
-- `src/shared/kizuna_items_db_233.mjs` canonical item IDs — read-only, untouched.
-- `KIZUNA_CHARACTER_FORGE.html` & `KIZUNA_COLD_REVIEW.html` standalone functionality — preserved intact.
+### Mode A — Local `server.js` Running, AI / External Internet Unreachable
+1. `nano_banana_client.mjs` keeps AI Generate buttons enabled even when Gemini/AI endpoints or API keys are offline, producing runtime error toasts on click.
+2. External requests (fonts, Drive backup, YouTube Video Lab `/api/video-lab/analyze-youtube`) fail if triggered; no global unobtrusive `Offline Mode` indicator informs the creator that manual authoring is 100% available.
+3. Unified Studio tabs (`Boss Forge`, `Part Catalog`, `Kitbash`, `Sculpt`, `Paint`, `Item Forge`) operate on transient in-memory `sceneState` rather than a unified, versioned `CreatorAssetPackage`.
+
+### Mode B — `server.js` Completely Stopped / Disconnected Browser
+1. `POST /api/studio/review-notes`, `POST /api/cold-verdicts`, `GET/POST /api/forge/characters`, `GET/POST /api/forge/items`, `POST /api/glb/upload`, and `GET /api/pipeline/*` all fail with network errors.
+2. `unified_studio_ui.mjs` had no IndexedDB persistence for authored assets, no named versioned snapshots, no crash-recovery prompt on reload, and no `Ctrl+Z`/`Ctrl+Y` keyboard bindings or `>= 50`-step undo/redo history.
+3. No portable `*.anvilpkg.json` package exporter with strict pre-download dependency validation or SHA-256 section checksums existed.
+4. No deterministic 3-way merge tool (`BASE` vs `OFFLINE CREATOR` vs `CURRENT PRODUCTION`) existed to prevent AI sessions from silently overwriting manual creator edits.
+
+---
+
+## 3. Target Offline-First Architecture (In-Place Upgrade)
+
+1. **Shared Schema & Validator (`src/shared/creator_asset_package.mjs`):** Single `CreatorAssetPackage` (`schemaVersion: "1.0.0"`) supporting all 10 types (`BOSS | CHARACTER | MOB | ITEM | WEAPON | ARMOUR | SPRITE | SPELL | PROJECTILE | ENVIRONMENT_OBJECT`) with `baseHash`, `baseSnapshot`, `KRECIPE`-compatible `sourceRecipe`, section SHA-256 `sourceHashes`, `creatorEdits`, `reviewNotes`, `dependencies`, and strict validator.
+2. **IndexedDB + Non-Destructive Undo/Redo Store (`src/forge/offline_creator_store.mjs`):** IndexedDB (`anvil2d_offline_creator_v1`) storing packages, named versioned snapshots, recovery metadata, and offline Cold-Test Notes; `>= 60`-step Undo/Redo stack (`Ctrl+Z` / `Ctrl+Y`), `Ctrl+S` save, debounced autosave, crash recovery banner, and two-mode offline status detection.
+3. **3-Way Merge & AI Handoff CLI (`src/forge/creator_package_merge.mjs` + `scripts/import_creator_package.mjs`):** Field-path 3-way merge refusing silent overwrites, outputting structured conflict manifests, generating `pipeline/CREATOR_PACKAGE_IMPORT_PLAN.md`, and wiring an interactive Studio Conflict Diff resolver (`Keep Creator` | `Keep Production` | `Save Both as Variant`).
+4. **In-Place Unified Sandbox Upgrade (`src/forge/unified_studio_ui.mjs`, `src/forge/nano_banana_client.mjs`, `src/forge/studio_review_notes_sync.mjs`):** Full vertical manual depth for `NEW BOSS` (parts, kitbash, material, rig/animation, custom attack + live projectile vs Happi) and `NEW ITEM/WEAPON` (sub-components, metallurgy, custom stats without mutating canonical 233 DB), plus shared creation flow for all 10 types.

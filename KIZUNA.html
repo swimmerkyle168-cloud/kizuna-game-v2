@@ -69,143 +69,355 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
+    /* === KIRBY x ZELDA (OoT / Majora's Mask) BORDERLESS FLOATING COMBAT HUD === */
     #hud {
       position: fixed; inset: 0; pointer-events: none;
-      display: none; flex-direction: column; justify-content: space-between; padding: 12px 18px;
+      display: none; flex-direction: column; justify-content: space-between;
+      padding: 12px 14px 14px;
+      text-shadow: 0 1px 0 #05080f, 0 -1px 0 #05080f, 1px 0 0 #05080f, -1px 0 0 #05080f, 0 2px 6px rgba(0, 0, 0, 0.85);
     }
     body[data-state="playing"] #hud { display: flex; }
-    .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; }
+
+    /* Zero heavy slabs, borders, or SVG corner filigree on live combat HUD widgets */
     .hud-card {
-      background:
-        var(--kz-corner-tl) left top no-repeat,
-        var(--kz-corner-tr) right top no-repeat,
-        var(--kz-corner-bl) left bottom no-repeat,
-        var(--kz-corner-br) right bottom no-repeat,
-        linear-gradient(180deg, rgba(20, 21, 30, 0.94), rgba(10, 11, 16, 0.96));
-      border: 1px solid var(--kz-border-bronze-hi, #8a6730);
-      border-radius: 2px; padding: 9px 14px; pointer-events: auto;
-      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.14), inset 0 0 14px rgba(0, 0, 0, 0.72), 0 8px 24px rgba(0, 0, 0, 0.65);
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      pointer-events: none;
     }
-    .hud-player { min-width: 264px; }
+
+    /* Top-Left: Zelda OoT / MM Floating Vitals Cluster */
+    .hud-player {
+      display: flex; flex-direction: column; gap: 4px;
+      min-width: 216px; max-width: 240px;
+    }
+    .hud-vitals-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-vitals-head #hud-hero-label { color: #f6e08e; font-size: 11px; }
+    .hud-hp-track {
+      position: relative; width: 216px; height: 12px;
+      background: rgba(6, 9, 16, 0.56);
+      border: 1.5px solid #05080f;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+    .hud-hp-trail {
+      position: absolute; inset: 0 auto 0 0; height: 100%; width: 100%;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%);
+      z-index: 1;
+    }
+    .hud-hp-fill {
+      position: relative; z-index: 2; height: 100%; width: 100%;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 62%, #7f1d1d 100%);
+      box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.45);
+    }
+    .hud-shield-track {
+      position: relative; width: 216px; height: 4px;
+      background: rgba(6, 9, 16, 0.58);
+      border: 1px solid #05080f;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .hud-shield-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.65);
+    }
+    .hud-hp-num {
+      position: absolute; inset: 0; z-index: 4;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 6px; font-size: 9px; font-weight: 800; color: #f8fafc;
+      letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
     .bar-track {
-      width: 100%; height: 11px; background: #07080c; border-radius: 1px;
-      overflow: hidden; border: 1px solid var(--kz-border-bronze-hi, #6b5024); margin-top: 5px;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+      width: 100%; height: 11px; background: rgba(6, 9, 16, 0.48); border-radius: 999px;
+      overflow: hidden; border: 1.5px solid #05080f;
     }
     .bar-fill { height: 100%; transition: width 0.08s linear; }
-    .hp-fill { background: linear-gradient(180deg, #dc2626 0%, #991b1b 60%, #5c0f0f 100%); box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.35); }
-    .shield-fill { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #075985 100%); height: 5px; }
+    .hp-fill { background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%); }
+    .shield-fill { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); height: 100%; }
 
-    /* 10-Chunk Segmented Element-Colored Boss HP Bar + Delayed Golden Damage-Chunk Trailing Meter */
-    .boss-bar-shell {
-      position: relative; width: 100%; margin-top: 5px;
+    .hud-vitals-pips {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
-    .boss-bar-chunks {
-      display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
-      width: 100%; height: 16px; padding: 2px; background: #06070a;
-      border: 1px solid var(--kz-border-bronze-hi, #a47b35); border-radius: 1px;
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.92), 0 4px 16px rgba(0, 0, 0, 0.55);
-      position: relative;
+    .vital-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 6px; border-radius: 999px;
+      background: rgba(6, 9, 16, 0.42);
+      border: 1px solid rgba(5, 8, 15, 0.92);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      font-family: var(--kz-font-mono, monospace);
+      font-size: 9.5px; font-weight: 800; color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
     }
-    .boss-chunk {
-      background: #17151c; border-radius: 0; overflow: hidden; position: relative;
-      border-right: 1px solid rgba(212, 169, 56, 0.16);
+    .vital-pill.ready { color: #ecfeff; }
+    .vital-key { color: #94a3b8; font-size: 8.5px; font-weight: 700; }
+    .dash-pip-row { display: inline-flex; align-items: center; gap: 3px; }
+    .dash-pip {
+      width: 8px; height: 8px; border-radius: 50%;
+      border: 1px solid #05080f;
+      background: rgba(15, 23, 42, 0.72);
+      transition: background 0.08s, transform 0.08s;
     }
-    .boss-chunk-trail {
+    .dash-pip.full {
+      background: radial-gradient(circle at 32% 30%, #a5f3fc 0%, #06b6d4 58%, #0e7490 100%);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.65);
+    }
+    .pot-dot {
+      width: 8px; height: 10px; border-radius: 3px 3px 5px 5px;
+      border: 1px solid #05080f;
+      background: linear-gradient(180deg, #fda4af 0%, #e11d48 70%, #881337 100%);
+      box-shadow: 0 0 4px rgba(244, 63, 94, 0.55);
+      display: inline-block;
+    }
+    .pot-dot.empty { background: rgba(30, 41, 59, 0.75); box-shadow: none; }
+    .hud-status-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 0; }
+    .status-chip {
+      display: none; align-items: center; padding: 1px 5px; border-radius: 999px;
+      font-family: var(--kz-font-mono, monospace); font-size: 8.5px; font-weight: 800;
+      letter-spacing: 0.05em; border: 1px solid #05080f; background: rgba(6, 9, 16, 0.68);
+    }
+    .status-chip.on { display: inline-flex; }
+    .status-chip.chill { color: #7dd3fc; }
+    .status-chip.burn { color: #fdba74; }
+    .status-chip.poison { color: #86efac; }
+    .status-chip.root { color: #f9a8d4; }
+    .status-chip.slow { color: #cbd5e1; }
+
+    /* Top-Right: Zelda C-Button / Kirby Copy-Ability Floating Cluster */
+    .hud-actions {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+      pointer-events: none;
+    }
+    .hud-meta-row {
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap;
+      font-family: var(--kz-font-mono, monospace); font-variant-numeric: tabular-nums;
+    }
+    .hud-meta-pill {
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(6, 9, 16, 0.38);
+      border: 1px solid rgba(5, 8, 15, 0.88);
+      font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #f8fafc;
+      white-space: nowrap;
+    }
+    .hud-meta-pill.wave { color: #f6e08e; }
+    .hud-meta-pill.gold { color: #fde047; }
+    .hud-btn {
+      background: rgba(6, 9, 16, 0.44); color: #e2e8f0; border: 1px solid rgba(5, 8, 15, 0.92);
+      white-space: nowrap; border-radius: 999px; padding: 3px 8px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; pointer-events: auto;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 1px 2px #05080f;
+    }
+    .hud-btn:hover { border-color: #f6e08e; color: #f6e08e; background: rgba(18, 16, 12, 0.72); }
+    .hud-btn.secret-glow { border-color: #f6e08e; color: #fef08a; background: rgba(68, 46, 14, 0.72); }
+
+    .hud-ability-row {
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+      pointer-events: auto;
+    }
+    /* Kirby Copy-Ability Badge */
+    .kirby-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 7px 2px 3px; border-radius: 999px;
+      background: rgba(6, 9, 16, 0.44);
+      border: 1.5px solid #05080f;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      cursor: pointer; pointer-events: auto;
+      font-family: var(--kz-font-mono, monospace);
+      font-size: 9.5px; font-weight: 800; color: #cbd5e1;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    .kirby-badge:hover { transform: translateY(-1px); }
+    .kirby-badge.ready { color: #f8fafc; box-shadow: 0 0 0 1px rgba(246, 224, 142, 0.42), 0 2px 8px rgba(0, 0, 0, 0.55); }
+    .kirby-badge.locked { border-color: #ef4444; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.55), 0 2px 8px rgba(0, 0, 0, 0.55); }
+    .kirby-badge.fusion {
+      border-color: #05080f;
+      box-shadow: 0 0 0 1.5px rgba(250, 204, 21, 0.72), 0 2px 10px rgba(0, 0, 0, 0.62);
+      background: rgba(34, 24, 8, 0.62);
+      color: #fef08a;
+    }
+    .skill-relic-thumb {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(5, 8, 15, 0.72); border: 1px solid #05080f;
+      flex-shrink: 0; display: block;
+    }
+    .kirby-label { display: flex; flex-direction: column; line-height: 1.05; }
+    .kirby-label small { font-size: 8px; color: #94a3b8; letter-spacing: 0.04em; }
+    .kirby-badge.fusion .kirby-label small { color: #fde047; }
+
+    /* Zelda C-Button Circular Signature Cooldown Rings (Neck / L-Arm / R-Arm) */
+    .zelda-c-row {
+      display: flex; align-items: center; justify-content: flex-end; gap: 5px;
+    }
+    .c-ring {
+      --cd-pct: 0%;
+      --ring-col: #facc15;
+      position: relative; width: 28px; height: 28px; border-radius: 50%;
+      background: conic-gradient(var(--ring-col) var(--cd-pct), rgba(6, 9, 16, 0.58) 0%);
+      border: 1.5px solid #05080f;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.58);
+      pointer-events: auto;
+    }
+    .c-ring.ready {
+      background: radial-gradient(circle at 35% 30%, rgba(254, 240, 138, 0.32), rgba(6, 9, 16, 0.56) 72%);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.65), 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .c-ring.empty { opacity: 0.38; box-shadow: none; }
+    .c-ring-inner {
+      width: 21px; height: 21px; border-radius: 50%;
+      background: rgba(6, 9, 16, 0.78);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--kz-font-mono, monospace);
+      font-size: 9.5px; font-weight: 800; color: #f6e08e;
+    }
+    .c-ring.empty .c-ring-inner { color: #64748b; }
+
+    /* Bottom-Center: Borderless Kirby-Style Boss Health Bar(s) with Delayed Golden Chunk Drain */
+    .hud-bottom-stack {
+      display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%;
+    }
+    .hud-boss {
+      width: min(560px, 54vw);
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .hud-boss.visible { display: flex; }
+    .boss-unit-bar { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+    .boss-unit-bar.chunk-hit { animation: kzBossBarShake 0.085s steps(2, end) 1; }
+    @keyframes kzBossBarShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2.5px, 1px); }
+      50% { transform: translate(2.5px, -1px); }
+      75% { transform: translate(-1.5px, -1px); }
+      100% { transform: translate(0, 0); }
+    }
+    .boss-unit-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding: 0 2px;
+    }
+    .hud-boss-name {
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #f8fafc; font-family: var(--kz-font-display, Georgia, serif);
+      text-shadow: 0 1px 0 #05080f, 0 -1px 0 #05080f, 1px 0 0 #05080f, -1px 0 0 #05080f, 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+    .phase-tag {
+      display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 2px;
+      background: #991b1b; color: #fee2e2; font-size: 8.5px; font-weight: 800;
+      letter-spacing: 0.08em; border: 1px solid #05080f; vertical-align: middle;
+    }
+    .boss-unit-hp {
+      font-family: var(--kz-font-mono, monospace); font-size: 10px; font-weight: 800;
+      color: #e2e8f0; font-variant-numeric: tabular-nums;
+    }
+    .boss-bar-track {
+      position: relative; width: 100%; height: 13px;
+      background: rgba(6, 9, 16, 0.56);
+      border: 1.5px solid #05080f;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 12px rgba(0, 0, 0, 0.62);
+    }
+    .boss-unit-bar.twin .boss-bar-track { height: 10px; }
+    .boss-bar-track.chunk-hit {
+      filter: brightness(1.65) contrast(1.08);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.72), 0 3px 14px rgba(0, 0, 0, 0.72);
+    }
+    .boss-bar-trail {
       position: absolute; inset: 0 auto 0 0; height: 100%; width: 100%;
-      background: linear-gradient(180deg, #fde68a 0%, #d97706 100%);
-      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-      opacity: 0.92;
+      background: linear-gradient(180deg, #fef08a 0%, #fbbf24 100%);
+      z-index: 1;
     }
-    .boss-chunk-fill {
+    .boss-bar-fill {
       position: relative; z-index: 2; height: 100%; width: 100%;
       background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
-      transition: width 0.05s linear;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
-    .boss-phase-notch {
-      position: absolute; top: -2px; bottom: -2px; left: 50%; width: 2px;
-      transform: translateX(-50%); background: #f6e08e; z-index: 5; pointer-events: none;
-      opacity: 0.85;
+    .boss-bar-ticks {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      background: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(10% - 1px),
+        rgba(5, 8, 15, 0.46) calc(10% - 1px),
+        rgba(5, 8, 15, 0.46) 10%
+      );
     }
+    .boss-phase2-notch {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      margin-left: -1px; z-index: 4; pointer-events: none;
+      background: rgba(246, 224, 142, 0.78);
+      box-shadow: 0 0 4px rgba(246, 224, 142, 0.45);
+    }
+    #hud-boss-deck {
+      font-family: var(--kz-font-mono, monospace);
+      font-size: 9.5px; color: #94a3b8; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    body:not(.dev-mode) #hud-boss-deck { display: none; }
 
     /* Always-Visible Unified Creator Workspace Top Bar (Dev / Preview Mode) */
     #creator-topbar {
       position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 80;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 0 8px; overflow: hidden; box-sizing: border-box;
       background: rgba(7, 8, 13, 0.92);
       border-bottom: 1px solid rgba(138, 103, 48, 0.55);
       font-family: var(--kz-font-mono, "JetBrains Mono", monospace);
-      font-size: 11px; letter-spacing: 0.06em;
+      font-size: 10.5px; letter-spacing: 0.04em;
     }
     body.prod-locked #creator-topbar { display: none; }
-    .ctb-brand { color: #f6e08e; font-weight: 800; white-space: nowrap; }
-    .ctb-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+    .ctb-brand { color: #f6e08e; font-weight: 800; white-space: nowrap; flex-shrink: 0; font-size: 10.5px; }
+    .ctb-links { display: flex; align-items: center; gap: 3px; flex: 1 1 auto; min-width: 0; overflow: hidden; scrollbar-width: none; }
+    .ctb-links::-webkit-scrollbar { display: none; }
     .ctb-link {
-      color: #cbd5e1; text-decoration: none; white-space: nowrap;
-      padding: 4px 10px; border: 1px solid transparent; border-radius: 2px;
-      font-size: 10.5px; font-weight: 700; transition: border-color 0.12s, color 0.12s;
+      color: #cbd5e1; text-decoration: none; white-space: nowrap; flex-shrink: 0;
+      padding: 3px 6px; border: 1px solid transparent; border-radius: 2px;
+      font-size: 10px; font-weight: 700; transition: border-color 0.12s, color 0.12s;
     }
     .ctb-link:hover { border-color: rgba(212, 169, 56, 0.65); color: #f6e08e; }
     .ctb-link.active { border-color: #d4a938; color: #f6e08e; background: rgba(212, 169, 56, 0.12); }
-    .ctb-sync { color: #6ee7b7; font-size: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ctb-sync { color: #6ee7b7; font-size: 9.5px; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
     body:not(.prod-locked) #hud { top: 34px; }
-
-    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-    .hud-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; display: flex; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-    .hud-boss { flex: 1; max-width: 560px; margin: 0 auto; text-align: center; display: none; }
-    .hud-boss.visible { display: block; }
-    .hud-boss-name { font-size: 15px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kz-gold-hi, #f6e08e); font-family: var(--kz-font-display, Georgia, serif); }
-    .phase-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 1px; background: #6b1414; color: #fecaca; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; border: 1px solid #ef4444; }
-    .hud-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .hud-btn {
-      background: linear-gradient(180deg, #1d1f2a 0%, #101118 100%); color: var(--text); border: 1px solid var(--kz-border-bronze, #5c4420); white-space: nowrap;
-      border-radius: 2px; padding: 6px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; pointer-events: auto;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    }
-    .hud-btn:hover { border-color: var(--gold); color: var(--kz-gold-hi, #f6e08e); }
-    .hud-btn.secret-glow { border-color: var(--gold); color: var(--kz-gold-hi, #f6e08e); background: linear-gradient(180deg, #3b2a10, #1f1608); }
 
     #announce-banner {
       align-self: center;
-      background:
-        var(--kz-corner-tl) left top no-repeat,
-        var(--kz-corner-tr) right top no-repeat,
-        var(--kz-corner-bl) left bottom no-repeat,
-        var(--kz-corner-br) right bottom no-repeat,
-        linear-gradient(180deg, rgba(16, 15, 22, 0.97), rgba(9, 9, 13, 0.97));
-      border: 1px solid var(--gold); border-radius: 2px; padding: 10px 26px;
+      background: rgba(6, 9, 16, 0.56);
+      border-top: 1px solid rgba(246, 224, 142, 0.55);
+      border-bottom: 1px solid rgba(246, 224, 142, 0.55);
+      padding: 6px 22px;
       text-align: center; opacity: 0; transform: translateY(-6px); transition: opacity 0.18s ease, transform 0.18s ease;
-      max-width: 640px; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(8, 8, 12, 0.9), 0 12px 34px rgba(0,0,0,0.86);
+      max-width: 560px; pointer-events: none;
     }
     #announce-banner.visible { opacity: 1; transform: translateY(0); }
-    #announce-title { font-family: var(--kz-font-display, Georgia, serif); font-size: 13.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kz-gold-hi, #f6e08e); }
-    #announce-sub { font-size: 11.5px; color: var(--kz-parchment, #e7d9b4); font-family: Georgia, serif; font-style: italic; margin-top: 2px; }
+    #announce-title { font-family: var(--kz-font-display, Georgia, serif); font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #f6e08e; }
+    #announce-sub { font-size: 11px; color: #e7d9b4; font-family: Georgia, serif; font-style: italic; margin-top: 1px; }
 
     .dacer-lore-strip {
-      align-self: center; font-size: 11.5px; font-style: italic; font-family: Georgia, serif;
-      color: var(--kz-parchment, #e7d9b4); background: linear-gradient(90deg, transparent, rgba(12, 11, 16, 0.88) 12%, rgba(12, 11, 16, 0.88) 88%, transparent);
-      border-top: 1px solid rgba(212, 169, 56, 0.25); border-bottom: 1px solid rgba(212, 169, 56, 0.25);
-      padding: 4px 20px; max-width: 720px; text-align: center;
+      align-self: center; font-size: 11px; font-style: italic; font-family: Georgia, serif;
+      color: #e7d9b4; background: transparent;
+      border: none; padding: 1px 12px; max-width: 640px; text-align: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.45s ease;
     }
-
-    .hud-bottom { display: flex; align-items: flex-end; justify-content: center; gap: 9px; flex-wrap: wrap; }
-    .skill-chip {
-      background: linear-gradient(180deg, rgba(20, 21, 30, 0.94), rgba(10, 11, 16, 0.96));
-      border: 1px solid #443419; border-radius: 2px;
-      padding: 6px 12px; min-width: 114px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
-      pointer-events: auto;
-      box-shadow: inset 0 1px 0 rgba(246, 224, 142, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
-      font-family: var(--kz-font-mono, monospace);
+    .cue-lock-chip, .tutorial-chip {
+      background: rgba(6, 9, 16, 0.52); border: 1px solid rgba(5, 8, 15, 0.9);
+      border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 700;
+      color: #f8fafc; pointer-events: auto; display: inline-flex; align-items: center; gap: 6px;
     }
-    .skill-chip.ready { border-color: var(--kz-border-bronze-hi, #8a6730); color: var(--text); }
-    .skill-chip.locked { border-color: #ef4444; box-shadow: inset 0 0 0 1px rgba(239,68,68,0.28); }
-    .skill-chip.clickable { cursor: pointer; }
-    .skill-chip span { display: block; font-size: 9.5px; color: var(--muted); margin-top: 2px; letter-spacing: 0.04em; }
-    .skill-chip.with-relic { display: flex; align-items: center; gap: 7px; text-align: left; padding: 5px 10px; min-width: 142px; }
-    .skill-relic-thumb { width: 32px; height: 32px; border-radius: 2px; background: #07090f; border: 1px solid #4a371b; flex-shrink: 0; display: block; }
-    #chip-fusion-preview { border-color: var(--gold); background: linear-gradient(180deg, rgba(32, 24, 12, 0.96), rgba(11, 10, 15, 0.98)); min-width: 176px; }
-    #chip-fusion-preview .fusion-kicker { font-size: 9px; color: var(--gold); letter-spacing: 0.09em; text-transform: uppercase; }
 
     .overlay {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
@@ -217,6 +429,7 @@
     body[data-state="saves"] #screen-saves { display: flex; }
     body[data-state="char-create"] #screen-char-create { display: flex; }
     body[data-state="opening"] #screen-opening { display: flex; }
+    body[data-state="cinema-gallery"] #screen-cinema-gallery { display: flex; }
     .overlay.active { display: flex; z-index: 50; }
     body[data-state="descent"] #screen-descent-door { display: flex; }
     body[data-state="shop"] #screen-shop { display: flex; }
@@ -573,6 +786,290 @@
     #hud.cutscene-letterbox-active .cue-lock-chip {
       margin-bottom: 84px;
     }
+
+    /* Tier 2 Fullscreen Diablo II-Style Theatrical Cinema Player (z-index: 65, above WebGL/Canvas2D, zero ASCII post-process) */
+    #cinema-player-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #020306;
+      color: #f4ead2;
+      user-select: none;
+    }
+    #cinema-player-overlay.active {
+      display: flex;
+    }
+    .cinema-stage-viewport {
+      position: relative;
+      width: min(100vw, 177.78vh);
+      aspect-ratio: 2.39 / 1;
+      max-height: 100vh;
+      background: #000;
+      overflow: hidden;
+      border-top: 1px solid rgba(212, 169, 56, 0.34);
+      border-bottom: 1px solid rgba(212, 169, 56, 0.34);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.96);
+    }
+    #cinema-player-overlay[data-aspect="16:9"] .cinema-stage-viewport {
+      aspect-ratio: 16 / 9;
+    }
+    #cinema-video-el {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+    .cinema-plate-stage {
+      position: absolute;
+      inset: 0;
+      display: none;
+      overflow: hidden;
+      background: #040509;
+    }
+    .cinema-plate-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform, opacity;
+      filter: contrast(1.08) saturate(0.94);
+    }
+    .cinema-vignette-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 42%, rgba(2, 3, 7, 0.56) 76%, rgba(1, 2, 5, 0.92) 100%);
+      opacity: 0.78;
+      z-index: 3;
+    }
+    .cinema-grain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.14;
+      background-image:
+        radial-gradient(rgba(255, 224, 150, 0.22) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 0);
+      background-size: 28px 28px, 19px 19px;
+      background-position: 0 0, 9px 13px;
+      z-index: 4;
+    }
+    .cinema-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    #cinema-pause-btn {
+      background: rgba(10, 12, 18, 0.84);
+      color: #e7d9b4;
+      border: 1px solid rgba(212, 169, 56, 0.45);
+      border-radius: 2px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    #cinema-pause-btn:hover {
+      background: rgba(28, 22, 12, 0.94);
+    }
+    .cinema-topbar {
+      position: fixed;
+      top: 18px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 93;
+      pointer-events: none;
+    }
+    .cinema-topbar-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+    }
+    #cinema-act-label {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    #cinema-title-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f7eed6;
+      letter-spacing: 0.05em;
+    }
+    #cinema-skip-btn {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(10, 12, 18, 0.86);
+      color: #f6e08e;
+      border: 1px solid rgba(212, 169, 56, 0.65);
+      border-radius: 2px;
+      padding: 7px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    #cinema-skip-btn:hover {
+      background: rgba(34, 26, 12, 0.94);
+    }
+    .cinema-skip-fill {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0%;
+      background: #f6e08e;
+      pointer-events: none;
+    }
+    #cinema-subtitle-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      max-width: min(820px, 90vw);
+      padding: 8px 18px;
+      background: rgba(4, 6, 11, 0.84);
+      border: 1px solid rgba(212, 169, 56, 0.35);
+      border-radius: 2px;
+      color: #f7eed6;
+      font-family: Georgia, serif;
+      font-size: 16px;
+      line-height: 1.45;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      display: none;
+      z-index: 93;
+    }
+    .cinema-progress-rail {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.10);
+      z-index: 93;
+    }
+    #cinema-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #9a6e24, #f6e08e);
+      transition: width 120ms linear;
+    }
+    .cinema-bridge-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      pointer-events: none;
+    }
+    .cinema-bridge-layer.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cinema-bridge-layer.bridge-flash_cut {
+      background: #fff7e6;
+      animation: kzCinemaFlash 140ms ease-out forwards;
+    }
+    .cinema-bridge-layer.bridge-black_fade {
+      background: #020306;
+      animation: kzCinemaFade 300ms ease-in-out forwards;
+    }
+    .cinema-bridge-layer.bridge-ascii_dissolve {
+      background: rgba(4, 7, 14, 0.94);
+      color: #7dd3fc;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.15;
+      white-space: pre;
+      letter-spacing: 0.16em;
+      text-align: center;
+      overflow: hidden;
+      animation: kzCinemaAsciiDissolve 360ms ease-in-out forwards;
+    }
+    @keyframes kzCinemaFlash {
+      0% { opacity: 0.96; }
+      45% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+    @keyframes kzCinemaFade {
+      0% { opacity: 0; }
+      45% { opacity: 1; }
+      100% { opacity: 0.98; }
+    }
+    @keyframes kzCinemaAsciiDissolve {
+      0% { opacity: 0.15; }
+      50% { opacity: 0.98; }
+      100% { opacity: 0.10; }
+    }
+
+    /* Cinema Gallery Grid (Start Screen Modal + Codex Section) */
+    .cinema-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cinema-card {
+      background: #0a0c13;
+      border: 1px solid #3c2e18;
+      border-radius: 3px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+    .cinema-card.unlocked {
+      border-color: rgba(212, 169, 56, 0.68);
+    }
+    .cinema-card.locked {
+      opacity: 0.56;
+      border-style: dashed;
+    }
+    .cinema-card-act {
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .cinema-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .cinema-card-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .cinema-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      color: #93c5fd;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 7px;
+    }
     .restore-diff-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; text-align: left;
     }
@@ -606,7 +1103,27 @@
         inset 0 0 0 4px rgba(138, 103, 48, 0.36),
         0 28px 72px rgba(0, 0, 0, 0.92);
     }
-    .title-modal { width: min(276px, 21.8vw, 92vw); text-align: center; padding: 14px 16px 12px; }
+    .title-modal {
+      width: min(306px, 24vw, 92vw);
+      max-height: 92vh;
+      overflow: hidden;
+      text-align: center;
+      padding: 10px 14px 9px;
+      scrollbar-width: none;
+    }
+    .title-modal::-webkit-scrollbar { display: none; }
+    .title-modal .title-menu-stack { gap: 4px; margin: 6px auto 5px; width: 100%; }
+    .title-modal .title-menu-stack .btn-primary {
+      font-size: 13.5px; padding: 7px 12px; min-height: 32px; letter-spacing: 0.12em;
+    }
+    .title-modal .title-menu-stack .btn-gold,
+    .title-modal .title-menu-stack .btn-secondary {
+      font-size: 11px; letter-spacing: 0.06em; padding: 5px 10px; min-height: 27px;
+    }
+    .title-modal h1.logo { font-size: clamp(26px, 2.8vw, 36px); }
+    .title-modal .subtitle { font-size: 11px; margin: 2px 0 6px; }
+    .title-modal .title-slot-meta { font-size: 10.5px; margin-top: 4px; }
+    .title-modal .controls-strip { margin-top: 5px; padding-top: 5px; font-size: 9.5px; gap: 3px 6px; }
     h1.logo {
       margin: 0; font-size: clamp(32px, 3.6vw, 44px); font-weight: 800; letter-spacing: 0.24em;
       padding-left: 0.24em;
@@ -763,10 +1280,8 @@
       .bar-fill, .boss-chunk-fill, #announce-banner, .item-row, .item-tile { transition: none !important; }
     }
   </style>
-  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="KIZUNA" />
 </head>
@@ -793,84 +1308,96 @@
 
   <div id="hud">
     <div class="hud-top">
-      <div class="hud-card hud-player">
-        <div class="hud-row">
-          <span id="hud-hero-label" class="d2-serif">HAPPI · BASE FORM</span>
-          <span id="hud-hp-text">200 / 200</span>
+      <!-- Top-Left: Zelda OoT / Majora's Mask Borderless Floating Vitals -->
+      <div class="hud-player">
+        <div class="hud-vitals-head">
+          <span id="hud-hero-label" class="d2-serif">HAPPI · BASE</span>
         </div>
-        <div class="bar-track"><div id="hud-hp-bar" class="bar-fill hp-fill" style="width:100%"></div></div>
-        <div id="hud-shield-track" class="bar-track" style="height:5px;display:none"><div id="hud-shield-bar" class="bar-fill shield-fill" style="width:0%"></div></div>
-        <div class="hud-sub">
-          <span style="color:var(--gold)">Gold: <b id="hud-gold">180</b>g</span>
-          <span>Kills: <b id="hud-kills">0</b></span>
-          <span id="hud-secrets-mini" style="color:#e7d9b4">Signs: <b>0/5</b> · Fth: <b>0/5</b> · Stn: <b>0/3</b></span>
+        <div class="hud-hp-track">
+          <div id="hud-hp-trail" class="hud-hp-trail" style="width:100%"></div>
+          <div id="hud-hp-bar" class="hud-hp-fill" style="width:100%"></div>
+          <div id="hud-hp-text" class="hud-hp-num">200/200</div>
+        </div>
+        <div id="hud-shield-track" class="hud-shield-track" style="display:none">
+          <div id="hud-shield-bar" class="hud-shield-fill" style="width:0%"></div>
+        </div>
+        <div class="hud-vitals-pips">
+          <div class="vital-pill ready" id="chip-dash" title="Dash [Space]">
+            <span class="dash-pip-row" id="hud-dash-pips"><span class="dash-pip full"></span></span>
+            <span class="vital-key">[SPC]</span>
+            <span id="hud-dash-cd" style="display:none"></span>
+          </div>
+          <div class="vital-pill ready" id="chip-pot" title="Potion [Q]">
+            <span id="hud-pot-dots" style="display:inline-flex;gap:2px;align-items:center"><span class="pot-dot"></span><span class="pot-dot"></span><span class="pot-dot"></span></span>
+            <span id="hud-pot-text">3/3</span>
+            <span class="vital-key">[Q]</span>
+          </div>
+        </div>
+        <div class="hud-status-row" id="hud-status-row">
+          <span class="status-chip chill" id="st-chill">CHILL</span>
+          <span class="status-chip burn" id="st-burn">BURN</span>
+          <span class="status-chip poison" id="st-poison">PSN</span>
+          <span class="status-chip root" id="st-root">ROOT</span>
+          <span class="status-chip slow" id="st-slow">SLOW</span>
         </div>
       </div>
 
-      <div id="hud-boss-box" class="hud-card hud-boss">
-        <div class="hud-boss-name">
-          <span id="hud-boss-name">FROST TITAN</span>
-          <span id="hud-boss-phase" class="phase-tag" style="display:none">PHASE 2</span>
+      <!-- Top-Right: Zelda C-Button / Kirby Copy-Ability Floating Cluster -->
+      <div class="hud-actions">
+        <div class="hud-meta-row">
+          <span class="hud-meta-pill wave" id="hud-wave-label" title="Outer Obsidian Courtyard">WAVE 1 / 31</span>
+          <span class="hud-meta-pill gold"><b id="hud-gold">180</b>g</span>
+          <span class="hud-meta-pill" id="hud-kills">0 K</span>
+          <span class="hud-meta-pill" id="hud-secrets-mini" style="display:none"></span>
+          <button class="hud-btn secret-glow" id="btn-hud-porkking" style="display:none">Pork King</button>
+          <button class="hud-btn secret-glow" id="btn-hud-gatekeeper" style="display:none">Gatekeeper</button>
+          <button class="hud-btn secret-glow" id="btn-hud-storm" style="display:none">Storm</button>
+          <button class="hud-btn" id="btn-hud-shop">Loot [Tab]</button>
+          <button class="hud-btn" id="btn-hud-pause">Menu [Esc]</button>
         </div>
-        <div class="boss-bar-shell">
-          <div id="hud-boss-chunks" class="boss-bar-chunks"></div>
-          <div class="boss-phase-notch" title="Phase II Threshold (50%)"></div>
+        <div class="hud-ability-row">
+          <div class="kirby-badge" id="chip-drop-a" title="Click or press [1] to lock/unlock Slot A">
+            <canvas id="hud-relic-canvas-a" class="skill-relic-thumb" width="24" height="24"></canvas>
+            <div class="kirby-label" id="hud-drop-a-text">ORB<small>[1]</small></div>
+          </div>
+          <div class="kirby-badge" id="chip-drop-b" title="Click or press [2] to lock/unlock Slot B">
+            <canvas id="hud-relic-canvas-b" class="skill-relic-thumb" width="24" height="24"></canvas>
+            <div class="kirby-label" id="hud-drop-b-text">EMPTY<small>[2]</small></div>
+          </div>
+          <div class="kirby-badge fusion" id="chip-fusion-preview" style="display:none" title="Active Kirby Skill Fusion">
+            <canvas id="hud-relic-canvas-fusion" class="skill-relic-thumb" width="24" height="24"></canvas>
+            <div class="kirby-label">
+              <span id="hud-fusion-name">FUSION</span>
+              <small id="hud-fusion-kicker">RELIC</small>
+            </div>
+          </div>
         </div>
-        <div class="hud-sub" style="justify-content:center">
-          <span id="hud-boss-sub">Glacial Sovereign</span>
-          <span id="hud-boss-hp" class="kz-tabular">780 / 780</span>
+        <div class="zelda-c-row" id="chip-sig">
+          <div class="c-ring empty" id="c-ring-neck" title="Neck Signature"><div class="c-ring-inner">N</div></div>
+          <div class="c-ring empty" id="c-ring-left" title="Left Arm Signature"><div class="c-ring-inner">L</div></div>
+          <div class="c-ring empty" id="c-ring-right" title="Right Arm Signature"><div class="c-ring-inner">R</div></div>
         </div>
-        <div id="hud-boss-deck" class="kz-tabular" style="font-size:10px;color:#93c5fd;text-align:center;margin-top:3px;letter-spacing:0.04em">ROT 1 · DECK: A01–A06 · APP 1/2</div>
-      </div>
-
-      <div class="hud-card hud-actions">
-        <div style="text-align:right;margin-right:4px">
-          <div style="font-size:12px;font-weight:800;color:var(--gold)" id="hud-wave-label">LEVEL 1 / 31</div>
-          <div style="font-size:10px;color:var(--muted)" id="hud-biome-label">Outer Obsidian Courtyard</div>
-        </div>
-        <button class="hud-btn secret-glow" id="btn-hud-porkking" style="display:none">Pork King Lair</button>
-        <button class="hud-btn secret-glow" id="btn-hud-gatekeeper" style="display:none">Gatekeeper Portal</button>
-        <button class="hud-btn secret-glow" id="btn-hud-storm" style="display:none">Storm Altar</button>
-        <button class="hud-btn" id="btn-hud-shop">Loot [Tab]</button>
-        <button class="hud-btn" id="btn-hud-pause">Menu [Esc]</button>
       </div>
     </div>
 
-    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
       <div id="announce-banner">
         <div id="announce-title"></div>
         <div id="announce-sub"></div>
       </div>
     </div>
 
-    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+    <!-- Bottom-Center: Borderless Kirby-Style Boss Health Bar(s) -->
+    <div class="hud-bottom-stack">
       <div id="hud-boss-cue-lock" class="cue-lock-chip kz-tabular" style="display:none">
         <span id="hud-boss-cue-text">FROST TITAN DESCENDS</span>
-        <button type="button" class="hud-btn" id="btn-skip-boss-cue" style="padding:3px 8px;font-size:10.5px">Skip [Enter / Esc]</button>
+        <button type="button" class="hud-btn" id="btn-skip-boss-cue" style="padding:2px 7px;font-size:9.5px">Skip [Enter/Esc]</button>
       </div>
       <div id="hud-tutorial-chip" class="tutorial-chip" style="display:none"></div>
       <div id="hud-dacer-lore" class="dacer-lore-strip"></div>
-      <div class="hud-bottom">
-        <div class="skill-chip ready" id="chip-dash">DASH [Space]<span>READY</span></div>
-        <div class="skill-chip ready" id="chip-sig">SIGNATURE [Auto]<span>AUTO · READY</span></div>
-        <div class="skill-chip ready" id="chip-pot">POTION [Q]<span>3 / 3</span></div>
-        <div class="skill-chip ready" id="chip-fire">WEAPON <span id="chip-weapon-name">Sword · Auto</span></div>
-        <div class="skill-chip clickable with-relic" id="chip-drop-a" title="Click or press [1] to lock/unlock Slot A">
-          <canvas id="hud-relic-canvas-a" class="skill-relic-thumb" width="32" height="32"></canvas>
-          <div id="hud-drop-a-text">DROP A [1]<span>ORB · 300px</span></div>
-        </div>
-        <div class="skill-chip clickable with-relic" id="chip-drop-b" title="Click or press [2] to lock/unlock Slot B">
-          <canvas id="hud-relic-canvas-b" class="skill-relic-thumb" width="32" height="32"></canvas>
-          <div id="hud-drop-b-text">DROP B [2]<span>EMPTY · UNLOCKED</span></div>
-        </div>
-        <div class="skill-chip with-relic" id="chip-fusion-preview" style="display:none" title="Active Kirby 64 Skill Fusion & Citadel Exploration Utility">
-          <canvas id="hud-relic-canvas-fusion" class="skill-relic-thumb" width="34" height="34"></canvas>
-          <div>
-            <div class="fusion-kicker" id="hud-fusion-kicker">ACTIVE RELIC</div>
-            <div id="hud-fusion-name" style="font-size:10.5px;color:#f6e08e">NONE</div>
-            <span id="hud-fusion-util">—</span>
-          </div>
-        </div>
+      <div id="hud-boss-box" class="hud-boss">
+        <div id="hud-boss-bars"></div>
+        <div id="hud-boss-deck"></div>
       </div>
     </div>
   </div>
@@ -887,6 +1414,51 @@
         <button type="button" class="btn-primary" id="btn-next-opening">Continue →</button>
         <button type="button" class="btn-gold" id="btn-skip-opening">Skip Opening [Esc]</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Tier 2 Fullscreen Diablo II-Style Cinema / Storyboard Plate Player (z-index 65, zero ASCII post-process) -->
+  <div id="cinema-player-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Theatrical Cinema Player" data-aspect="2.39:1">
+    <div class="cinema-topbar">
+      <div class="cinema-topbar-meta">
+        <span id="cinema-act-label" class="kz-tabular">THEATRICAL CINEMA</span>
+        <span id="cinema-title-label" class="d2-serif">KIZUNA</span>
+      </div>
+      <div class="cinema-topbar-actions">
+        <button type="button" id="cinema-pause-btn" aria-label="Pause or Resume Cinema">Pause [Space]</button>
+        <button type="button" id="cinema-skip-btn" aria-label="Skip Cinema">
+          Skip [Enter / Esc]
+          <span id="cinema-skip-progress" class="cinema-skip-fill"></span>
+        </button>
+      </div>
+    </div>
+    <div class="cinema-stage-viewport">
+      <video id="cinema-video-el" playsinline preload="none"></video>
+      <div id="cinema-plate-stage" class="cinema-plate-stage">
+        <img id="cinema-plate-prev" class="cinema-plate-img" alt="" style="opacity:0" />
+        <img id="cinema-plate-img" class="cinema-plate-img" alt="Theatrical Cinema Plate" style="opacity:0" />
+      </div>
+      <div id="cinema-vignette-layer" class="cinema-vignette-layer" aria-hidden="true"></div>
+      <div class="cinema-grain-layer" aria-hidden="true"></div>
+    </div>
+    <div id="cinema-subtitle-bar" role="status" aria-live="polite"></div>
+    <div class="cinema-progress-rail"><div id="cinema-progress-fill"></div></div>
+    <div id="cinema-bridge-layer" class="cinema-bridge-layer" aria-hidden="true"></div>
+  </div>
+
+  <!-- Cinema Gallery / Replay Modal (Accessible from Start Screen) -->
+  <div id="screen-cinema-gallery" class="overlay" role="dialog" aria-modal="true" aria-labelledby="cinema-gallery-title">
+    <div class="modal kz-panel-bevel" style="width:min(960px,95vw)">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="kz-tabular" style="font-size:10px;letter-spacing:0.2em;color:var(--kz-parchment,#e7d9b4);opacity:0.78">TWO-TIER CINEMA ARCHIVE</div>
+          <h2 id="cinema-gallery-title" class="d2-serif" style="margin:2px 0 0;font-size:23px;color:var(--gold)">Cinema Gallery &amp; Replay</h2>
+          <div id="cinema-gallery-sub" style="font-size:12px;color:var(--muted);margin-top:2px">Replay the Launch Trailer and unlocked Tier 2 theatrical movies or Tier 1 in-engine directed cutscenes.</div>
+        </div>
+        <button type="button" class="btn-secondary" id="cinema-gallery-close-btn">Back</button>
+      </div>
+      <div class="kz-divider">◇</div>
+      <div id="cinema-gallery-grid" class="cinema-gallery-grid"></div>
     </div>
   </div>
 
@@ -925,13 +1497,14 @@
       <h1 class="logo">KIZUNA</h1>
       <div class="subtitle">“Five Signs keep the deeper lock shut — find Sahra beyond the mirror.”</div>
 
-      <div class="title-menu-stack" style="margin:12px auto 8px;gap:7px">
+      <div class="title-menu-stack" style="margin:8px auto 6px;gap:5px">
         <button type="button" class="btn-primary" id="btn-title-start-game" data-start="true">START GAME</button>
         <button type="button" class="btn-gold" id="btn-title-hub">CITADEL CAMP</button>
         <button type="button" class="btn-gold" id="resume-run-btn" style="display:none">CONTINUE</button>
         <button type="button" class="btn-gold" id="start-ngplus-btn" style="display:none">ENTER NG+</button>
         <button type="button" class="btn-gold" id="title-stash-btn" style="display:none">CROSS-RUN STASH</button>
         <button type="button" class="btn-secondary" id="title-codex-btn" style="display:none">CODEX / BESTIARY</button>
+        <button type="button" class="btn-secondary" id="title-cinema-btn">CINEMA GALLERY</button>
         <button type="button" class="btn-gold" id="title-invaders-btn" style="display:none">SPACE INVADERS TRIBUTE</button>
         <button type="button" class="btn-secondary" id="title-lan-btn">LAN CO-OP (1–4)</button>
         <button type="button" class="btn-secondary" id="title-settings-btn">SETTINGS</button>
@@ -943,9 +1516,9 @@
       </div>
 
       <div id="title-slot-status" class="title-slot-meta">Select START GAME to choose or create a Save File.</div>
-      <div id="title-exit-note" class="title-slot-meta" style="color:#f6dc82;min-height:14px"></div>
+      <div id="title-exit-note" class="title-slot-meta" style="color:#f6dc82;min-height:12px"></div>
 
-      <div class="controls-strip" style="margin-top:8px;padding-top:8px;font-size:10.5px;gap:6px 10px">
+      <div class="controls-strip" style="margin-top:6px;padding-top:6px;font-size:10px;gap:4px 8px">
         <span><span class="kbd">WASD</span> Move</span>
         <span><span class="kbd">Mouse</span> Aim</span>
         <span><span class="kbd">Space / RMB</span> Dash</span>
@@ -1254,6 +1827,8 @@
           <div id="codex-summary" style="font-size:13px;font-weight:700"></div>
           <input id="codex-search" type="search" placeholder="Search discovered entries..." aria-label="Search discovered codex entries" style="background:#0d0d11;color:#f8fafc;border:1px solid #3f3119;border-radius:4px;padding:5px 9px;font-size:12px;min-width:200px" />
         </div>
+        <h4 style="margin:14px 0 6px;color:var(--gold)">Cinema Gallery &amp; Replay</h4>
+        <div id="codex-cinema-gallery" class="cinema-gallery-grid" style="margin-bottom:14px"></div>
         <h4 style="margin:6px 0;color:var(--gold)">Boss Bestiary</h4>
         <div id="codex-bosses" class="codex-grid"></div>
         <h4 style="margin:14px 0 6px;color:var(--gold)">Skill Carrier Bestiary (8)</h4>
@@ -1428,7 +2003,7 @@
 
   <script type="module">
     import {
-      ENGINE_CONSTANTS, LOCKED_SACRED_VICTORY_LINE, D2_IAS_BREAKPOINTS_PCT,
+      ENGINE_CONSTANTS, PSP_MEMORY_BUDGET_BYTES, SEPARATED_MEMORY_BUDGETS, LOCKED_SACRED_VICTORY_LINE, D2_IAS_BREAKPOINTS_PCT,
       createSeededRng, triggerBufferedAction, getArenaDimensionsForWave, getBiomeForWave,
     } from '/src/game/contracts.mjs';
     import { screenToFloor, FLOOR_SQUASH } from '/src/shared/projection_38deg.mjs';
@@ -1494,12 +2069,13 @@
       exportSaveJson, importSaveJson, pollGamepadInput,
       isStashUnlocked, extractItemsToStash, withdrawStashItem, removeStashItem,
       createRecoverySnapshot, loadRecoverySnapshot, restoreFromRecoverySnapshot, compareSaveRevisions,
+      recordCinematicSeen, hasCinematicBeenSeen, getSeenCinematicIds,
     } from '/src/game/save_codex.mjs';
     import {
       BASE_DROP_SKILLS_8, MOB_TO_DROP_SKILL_MAP, DROP_SKILL_COMBINATIONS_36, ELEMENTAL_REACTIONS_CATALOG,
     } from '/src/game/player_projectiles_and_skills.mjs';
     import { renderHeroPortraitWithAppearance } from '/src/game/hero_avatar_rig.mjs';
-    import { renderHeroPortrait3D, setThreeWorldPerfProbeEnabled, getLastRenderStats, getThreeWorldDiagnostics } from '/src/shared/three_world_scenes.mjs';
+    import { renderHeroPortrait3D, setThreeWorldPerfProbeEnabled, getLastRenderStats, getThreeWorldDiagnostics, getGpuMemoryEstimate } from '/src/shared/three_world_scenes.mjs';
     import { sharedItemIconAtlas } from '/src/game/item_art_engine.mjs';
     import { sharedArtifactInspector } from '/src/game/artifact_inspector.mjs';
     import {
@@ -1508,12 +2084,18 @@
     } from '/src/game/cloud_save.mjs';
     import { getDacerLoreForWave, formatLoreTooltipHtml, getMilestoneBossDialogue, selectStoryBeatForRun } from '/src/game/dacerd_story.mjs';
     import {
-      OPENING_SHOT_LIST, OPENING_4_BEATS, createPresentationState, getActiveOpeningBeat, stepOpeningBeat,
+      OPENING_SHOT_LIST, OPENING_4_BEATS, OPENING_DIRECTOR_SCENE, TIER1_DIRECTOR_SCENES,
+      createPresentationState, getActiveOpeningBeat, stepOpeningBeat,
       skipCitadelOpening, pauseOpeningCinematic, resumeOpeningCinematic,
       refreshCinematicCast, renderDirectedCinematicFrame, hasTriggerPlayed, markTriggerPlayed,
+      evaluateTier1DirectorFrame, resolveTwoTierCinematicPlan, listCinemaGalleryEntries,
       startFrostEntranceCue, startFrostShatterCue, startArenaSceneBlock, startRotationTransitionCue, fastForwardBossCue, skipBossCue, stepBossCueFrame,
       resetTutorialForRun, stepActionTutorial,
     } from '/src/game/cinematics_tutorial.mjs';
+    import {
+      createCinemaVideoPlayer,
+      CINEMA_BRIDGE_TYPES,
+    } from '/src/engine/cinema_video_player.mjs';
     import { createTriggerRuntimeState, stepKmapTriggers } from '/src/game/trigger_engine.mjs';
     import {
       getHeroDisplayName, getHeroRoleLabel,
@@ -1533,7 +2115,12 @@
 
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
-    const streamer = new KpackStreamer('/models/pack', 256, 3, 96 * 1024 * 1024);
+    const streamer = new KpackStreamer(
+      '/models/pack',
+      PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BITMAPS,
+      PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BOSS_PACKS,
+      PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES
+    );
     const LOGICAL_VIEW_W = ENGINE_CONSTANTS.VIEWPORT_W || 1280;
     const LOGICAL_VIEW_H = ENGINE_CONSTANTS.VIEWPORT_H || 760;
     const _canvasHiDpiState = { physW: LOGICAL_VIEW_W, physH: LOGICAL_VIEW_H, dpr: 1, effScaleX: 1, effScaleY: 1 };
@@ -1672,9 +2259,10 @@
             if (kind === 'boss') registerCustomBossRecipe(id, payload.recipe);
             if (payload.recipe.customSfx) audio.registerCustomSfxPatches(payload.recipe.customSfx);
           }
-          if (combat && Array.isArray(combat.bosses)) {
-            for (const b of combat.bosses) {
-              if (b.id === id || b.packKey === packKey || b.packKey === id) {
+          if (combat && Array.isArray(combat.enemies)) {
+            for (const b of combat.enemies) {
+              if (!b.isBoss) continue;
+              if (b.bossId === id || b.id === id || b.packKey === packKey || b.packKey === id) {
                 b.packKey = packKey;
               }
             }
@@ -1725,8 +2313,7 @@
           triggerHooks: {
             onForceBossAttack: (st, boss, slot) => forceCustomBossAttackSlot(st, boss, slot),
             onShowBannerText: (_st, text) => {
-              const ann = document.getElementById('announce-banner');
-              if (ann) { ann.textContent = text; ann.style.opacity = '1'; }
+              queueAnnouncement(text, '', '#38bdf8');
             },
             onPlaySfxPatch: (_st, patchId) => {
               audio.unlock();
@@ -2029,25 +2616,58 @@
         .replace(/'/g, '&#39;');
     }
 
-    // 10-chunk Boss Bar DOM cells with delayed golden damage-chunk trailing fill
-    const bossChunkFills = [];
-    const bossChunkTrails = [];
-    let bossTrailPct = 1;
-    let lastBossHpSum = -1;
-    const bossChunksContainer = document.getElementById('hud-boss-chunks');
-    for (let i = 0; i < 10; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'boss-chunk';
+    // Per-boss Kirby-style HP bar state (delayed golden damage-chunk hold + 4-frame crit shake/flash + twin bars)
+    const bossBarsContainer = document.getElementById('hud-boss-bars');
+    const bossChunkState = new Map();
+    const bossBarState = { primaryBossId: null, twinIds: '' };
+    const bossBarSlots = [];
+    let dacerLoreFadeTimer = null;
+    let playerHpTrailPct = 1;
+    let playerHpTrailHoldFrames = 0;
+    let lastPlayerHp = -1;
+
+    function createBossBarSlot(slotIndex = 0) {
+      const root = document.createElement('div');
+      root.className = 'boss-unit-bar';
+      const head = document.createElement('div');
+      head.className = 'boss-unit-head';
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'hud-boss-name';
+      const nameEl = document.createElement('span');
+      if (slotIndex === 0) nameEl.id = 'hud-boss-name';
+      const phaseEl = document.createElement('span');
+      phaseEl.className = 'phase-tag';
+      phaseEl.textContent = 'P2';
+      phaseEl.style.display = 'none';
+      nameWrap.appendChild(nameEl);
+      nameWrap.appendChild(phaseEl);
+      const hpEl = document.createElement('span');
+      hpEl.className = 'boss-unit-hp';
+      if (slotIndex === 0) hpEl.id = 'hud-boss-hp';
+      head.appendChild(nameWrap);
+      head.appendChild(hpEl);
+
+      const track = document.createElement('div');
+      track.className = 'boss-bar-track';
       const trail = document.createElement('div');
-      trail.className = 'boss-chunk-trail';
+      trail.className = 'boss-bar-trail';
       const fill = document.createElement('div');
-      fill.className = 'boss-chunk-fill';
-      cell.appendChild(trail);
-      cell.appendChild(fill);
-      bossChunksContainer.appendChild(cell);
-      bossChunkTrails.push(trail);
-      bossChunkFills.push(fill);
+      fill.className = 'boss-bar-fill';
+      const ticks = document.createElement('div');
+      ticks.className = 'boss-bar-ticks';
+      const phase2Notch = document.createElement('div');
+      phase2Notch.className = 'boss-phase2-notch';
+
+      track.appendChild(trail);
+      track.appendChild(fill);
+      track.appendChild(ticks);
+      track.appendChild(phase2Notch);
+      root.appendChild(head);
+      root.appendChild(track);
+      bossBarsContainer.appendChild(root);
+      return { root, nameEl, phaseEl, hpEl, track, trail, fill, bossId: null };
     }
+    for (let i = 0; i < 2; i++) bossBarSlots.push(createBossBarSlot(i));
 
     const ELEMENT_COLORS = {
       fire: '#fb923c', ice: '#38bdf8', lightning: '#facc15',
@@ -2744,8 +3364,22 @@
       const alreadySeenOpening = Array.isArray(saveData?.cinematicsSeen) && saveData.cinematicsSeen.includes('opening_citadel_descent');
       if (!skipOpeningFirst && !saveData.settings.skipTutorial && !alreadySeenOpening) {
         openingMode = 'char-create';
-        renderPreCreateOpeningBeat(0);
-        setScreenState('opening');
+        // Attempt Tier 2 Diablo II Opening Myth first; if PENDING_MEDIA or missing, fall back seamlessly into Tier 1 unified ASCII opening!
+        cinemaPlayer.playSlot('opening_myth').then((res) => {
+          if (res?.played) {
+            recordCinematicSeen(saveData, 'opening_citadel_descent');
+            if (res.cinematicId) recordCinematicSeen(saveData, res.cinematicId);
+            writeSaveData(saveData);
+            openingMode = 'arena';
+            setScreenState('char-create');
+            return;
+          }
+          renderPreCreateOpeningBeat(0);
+          setScreenState('opening');
+        }).catch(() => {
+          renderPreCreateOpeningBeat(0);
+          setScreenState('opening');
+        });
         return;
       }
       setScreenState('char-create');
@@ -3131,6 +3765,14 @@
         const titleTxt = formatNarrativeText(lore.title);
         const lineTxt = formatNarrativeText(lore.line);
         strip.innerHTML = `<b style="color:#c9a227">${escHtml(lore.speaker)} · ${escHtml(titleTxt)} (to ${escHtml(advName)}):</b> ${escHtml(lineTxt)}`;
+        strip.style.opacity = '1';
+        strip.style.pointerEvents = 'none';
+        if (dacerLoreFadeTimer) clearTimeout(dacerLoreFadeTimer);
+        dacerLoreFadeTimer = setTimeout(() => {
+          strip.style.opacity = '0';
+          strip.style.pointerEvents = 'none';
+          dacerLoreFadeTimer = null;
+        }, 5000);
       }
     }
 
@@ -3167,12 +3809,159 @@
       renderOpeningCinematicCanvas(shot, shot.progress || 0);
     }
 
+    let cinemaGalleryReturnState = 'title';
+    const cinemaPlayer = createCinemaVideoPlayer({
+      manifestUrl: '/assets/cinematics/cinematics_manifest.json',
+      dom: {
+        root: document.getElementById('cinema-player-overlay'),
+        video: document.getElementById('cinema-video-el'),
+        plateStage: document.getElementById('cinema-plate-stage'),
+        plateImg: document.getElementById('cinema-plate-img'),
+        platePrevImg: document.getElementById('cinema-plate-prev'),
+        vignetteLayer: document.getElementById('cinema-vignette-layer'),
+        titleEl: document.getElementById('cinema-title-label'),
+        actLabelEl: document.getElementById('cinema-act-label'),
+        subtitleBox: document.getElementById('cinema-subtitle-bar'),
+        progressFill: document.getElementById('cinema-progress-fill'),
+        pauseBtn: document.getElementById('cinema-pause-btn'),
+        skipBtn: document.getElementById('cinema-skip-btn'),
+        skipProgressFill: document.getElementById('cinema-skip-progress'),
+        bridgeLayer: document.getElementById('cinema-bridge-layer'),
+      },
+      onAudioDuck: (ducked, meta) => {
+        if (typeof audio?.setCinemaBgmDuck === 'function') {
+          audio.setCinemaBgmDuck(Boolean(ducked), meta?.level ?? 0.06);
+        }
+      },
+      getVolume: () => (saveData?.settings?.masterVol ?? 0.75) * (saveData?.settings?.cinematicsVol ?? 0.85),
+      isReducedMotion: () => Boolean(prefersReducedMotion || saveData?.settings?.reducedMotion),
+      onCinemaComplete: (res) => {
+        if (res?.cinematicId) {
+          recordCinematicSeen(saveData, res.cinematicId);
+          writeSaveData(saveData);
+        }
+      },
+    });
+
+    async function renderCinemaGalleryInto(containerEl) {
+      if (!containerEl) return;
+      const manifest = await cinemaPlayer.ensureManifest();
+      const seenIds = getSeenCinematicIds(saveData);
+      const entries = listCinemaGalleryEntries(manifest, seenIds);
+      if (entries.length === 0) {
+        containerEl.innerHTML = '<div style="font-size:12px;color:var(--muted)">Cinema manifest unavailable.</div>';
+        return;
+      }
+      containerEl.innerHTML = entries.map((entry) => {
+        const badgeText = entry.isPlatesReady
+          ? 'TIER 2 PLATES'
+          : (entry.isVideoReady ? 'TIER 2 MOVIE' : 'TIER 1 ASCII');
+        const btnLabel = entry.unlocked
+          ? (entry.isPlatesReady ? 'Play Cinema Plates' : (entry.isVideoReady ? 'Play Movie' : 'Replay In-Engine'))
+          : 'Locked (Unlock in Campaign)';
+        return `<div class="cinema-card ${entry.unlocked ? 'unlocked' : 'locked'}" data-cinema-slot="${escHtml(entry.slotId)}">
+          <div>
+            <div class="cinema-card-act kz-tabular">${escHtml(entry.actLabel)} · ${escHtml(entry.aspectRatio)}</div>
+            <div class="cinema-card-title d2-serif">${escHtml(entry.title)}</div>
+            <div class="cinema-card-desc">${escHtml(entry.description)}</div>
+          </div>
+          <div class="cinema-card-meta kz-tabular">
+            <span>${escHtml(badgeText)} · ${Math.round(entry.durationSec)}s</span>
+            <button type="button" class="${entry.unlocked ? 'btn-gold' : 'btn-secondary'} cinema-replay-btn" data-replay-slot="${escHtml(entry.slotId)}" ${entry.unlocked ? '' : 'disabled'} style="padding:4px 10px;font-size:10.5px;min-height:28px">${escHtml(btnLabel)}</button>
+          </div>
+        </div>`;
+      }).join('');
+      containerEl.querySelectorAll('.cinema-replay-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const slotId = btn.dataset.replaySlot;
+          if (slotId) replayCinemaGallerySlot(slotId);
+        };
+      });
+    }
+
+    async function openCinemaGalleryModal(returnTo = 'title') {
+      cinemaGalleryReturnState = returnTo || 'title';
+      setScreenState('cinema-gallery');
+      await renderCinemaGalleryInto(document.getElementById('cinema-gallery-grid'));
+    }
+
+    async function replayCinemaGallerySlot(slotId) {
+      const manifest = await cinemaPlayer.ensureManifest();
+      const seenIds = getSeenCinematicIds(saveData);
+      const entries = listCinemaGalleryEntries(manifest, seenIds);
+      const entry = entries.find((e) => e.slotId === slotId);
+      if (!entry || !entry.unlocked) return;
+
+      const result = await cinemaPlayer.playSlot(slotId, { manifest });
+      if (result.played && result.cinematicId) {
+        recordCinematicSeen(saveData, result.cinematicId);
+        writeSaveData(saveData);
+        if (gameState === 'cinema-gallery') {
+          await renderCinemaGalleryInto(document.getElementById('cinema-gallery-grid'));
+        }
+        return;
+      }
+
+      // Graceful fallback into linked Tier 1 directed sequence (zero errors, zero soft-lock!)
+      openingMode = 'gallery-replay';
+      _activeOpeningCast = refreshCinematicCast({
+        heroState: getLiveHeroStateForCinematic(),
+        mainLevelIndex: director?.mainLevelIndex || 1,
+        ngPlusLevel: director?.ngPlusLevel || 0,
+        biome: director?.biome || null,
+      });
+      presentation = createPresentationState({
+        skipOpening: false,
+        skipTutorial: true,
+        reducedMotion: Boolean(prefersReducedMotion || saveData?.settings?.reducedMotion),
+        seenTriggers: getSeenCinematicIds(saveData),
+        cast: _activeOpeningCast,
+      });
+      const pauseBtn = document.getElementById('btn-pause-opening');
+      if (pauseBtn) pauseBtn.textContent = 'Pause';
+      syncOpeningOverlayUI(getActiveOpeningBeat(presentation));
+      setScreenState('opening');
+    }
+
+    window.__KIZUNA_CINEMA__ = {
+      getState: () => cinemaPlayer.getState(),
+      getManifest: () => cinemaPlayer.ensureManifest(),
+      playSlot: (slotId, opts = {}) => cinemaPlayer.playSlot(slotId, opts),
+      openGallery: (ret = 'title') => openCinemaGalleryModal(ret),
+      closeGallery: () => setScreenState(cinemaGalleryReturnState || 'title'),
+      jumpOpeningShot: (shotIdx = 0, progress = 0.5) => {
+        const clamped = Math.max(0, Math.min(OPENING_SHOT_LIST.length - 1, Number(shotIdx) || 0));
+        const shot = OPENING_SHOT_LIST[clamped];
+        if (!shot) return false;
+        const p = Math.max(0, Math.min(1, Number(progress) || 0));
+        if (!_activeOpeningCast) {
+          _activeOpeningCast = refreshCinematicCast({
+            heroState: getLiveHeroStateForCinematic(),
+            mainLevelIndex: director?.mainLevelIndex || 1,
+            ngPlusLevel: director?.ngPlusLevel || 0,
+            biome: director?.biome || null,
+          });
+        }
+        if (presentation?.opening) {
+          presentation.opening.paused = true;
+          presentation.opening.frame = shot.startFrame + Math.round((shot.endFrame - shot.startFrame) * p);
+          presentation.opening.shotIndex = clamped;
+          presentation.opening.beatIndex = clamped;
+        }
+        syncOpeningOverlayUI({ ...shot, progress: p, overallProgress: (clamped + p) / OPENING_SHOT_LIST.length });
+        return true;
+      },
+    };
+
     function finishOpeningAndEnterArena(skipped = false) {
       if (skipped) tissue.record('opening_skip', { mode: openingMode });
-      if (!Array.isArray(saveData.cinematicsSeen)) saveData.cinematicsSeen = [];
-      if (!saveData.cinematicsSeen.includes('opening_citadel_descent')) {
-        saveData.cinematicsSeen.push('opening_citadel_descent');
-        writeSaveData(saveData);
+      recordCinematicSeen(saveData, 'opening_citadel_descent');
+      writeSaveData(saveData);
+      if (openingMode === 'gallery-replay') {
+        openingMode = 'arena';
+        skipCitadelOpening(presentation);
+        openCinemaGalleryModal(cinemaGalleryReturnState || 'title');
+        return;
       }
       if (openingMode === 'char-create') {
         openingMode = 'arena';
@@ -3401,12 +4190,23 @@
       updateDacerLoreBanner();
       tissue.record('wave_start', { level: mainLvl, ngPlus: explicitNg, naked: !economy.equipped.leftArm && !economy.equipped.rightArm && !economy.equipped.neck });
       if (showOpening) {
-        openingMode = 'arena';
-        if (!Array.isArray(saveData.cinematicsSeen)) saveData.cinematicsSeen = [];
-        if (!saveData.cinematicsSeen.includes('opening_citadel_descent')) {
-          saveData.cinematicsSeen.push('opening_citadel_descent');
-          writeSaveData(saveData);
+        // Two-Tier Cinema Flow: check lazy-loaded manifest for READY Tier 2 Opening Myth;
+        // if READY, play fullscreen video -> bridgeOut -> Tier 1; if PENDING_RENDER/missing, seamlessly enter Tier 1.
+        const cinemaManifest = await cinemaPlayer.ensureManifest();
+        const plan = resolveTwoTierCinematicPlan('opening_citadel_descent', {
+          manifest: cinemaManifest,
+          seenCinematics: seenTriggers,
+          forceReplay: forceOpening,
+        });
+        if (plan.shouldPlay && plan.mode === 'tier2_then_tier1' && plan.tier2Slot) {
+          const t2Res = await cinemaPlayer.playSlot(plan.tier2Slot.slotId, { manifest: cinemaManifest });
+          if (t2Res.played && t2Res.cinematicId) {
+            recordCinematicSeen(saveData, t2Res.cinematicId);
+          }
         }
+        openingMode = 'arena';
+        recordCinematicSeen(saveData, 'opening_citadel_descent');
+        writeSaveData(saveData);
         const pauseBtn = document.getElementById('btn-pause-opening');
         if (pauseBtn) pauseBtn.textContent = 'Pause';
         syncOpeningOverlayUI(getActiveOpeningBeat(presentation));
@@ -3686,35 +4486,103 @@
       if (!combat || !director) return;
       const p = combat.player;
       const heroTitle = (p.characterName || getHeroDisplayName(p.heroBase)).toUpperCase();
-      setTextCached('hud-hero-label', `${heroTitle} · ${(p.heroForm || 'base').toUpperCase()} FORM`);
-      setTextCached('hud-hp-text', `${p.hp} / ${p.maxHp}`);
-      setStyleCached('w:hp', document.getElementById('hud-hp-bar'), 'width', `${Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100))}%`);
+      setTextCached('hud-hero-label', `${heroTitle} · ${(p.heroForm || 'base').toUpperCase()}`);
 
-      const shTrack = document.getElementById('hud-shield-track');
-      if (p.shieldHp > 0) {
-        setStyleCached('d:sh', shTrack, 'display', 'block');
-        setStyleCached('w:sh', document.getElementById('hud-shield-bar'), 'width', `${Math.min(100, (p.shieldHp / (p.maxHp * 0.4)) * 100)}%`);
-      } else {
-        setStyleCached('d:sh', shTrack, 'display', 'none');
+      const hpPct = Math.max(0, Math.min(1, p.hp / Math.max(1, p.maxHp)));
+      if (lastPlayerHp < 0 || p.hp > lastPlayerHp) {
+        playerHpTrailPct = hpPct;
+        playerHpTrailHoldFrames = 0;
+      } else if (p.hp < lastPlayerHp) {
+        playerHpTrailHoldFrames = Math.min(16, Math.max(playerHpTrailHoldFrames, 10));
+      } else if (playerHpTrailHoldFrames > 0) {
+        playerHpTrailHoldFrames--;
+      } else if (playerHpTrailPct > hpPct) {
+        playerHpTrailPct = Math.max(hpPct, playerHpTrailPct - 0.012);
+      }
+      lastPlayerHp = p.hp;
+
+      setTextCached('hud-hp-text', `${p.hp}/${p.maxHp}`);
+      setStyleCached('w:hp', document.getElementById('hud-hp-bar'), 'width', `${(hpPct * 100).toFixed(1)}%`);
+      setStyleCached('w:hpt', document.getElementById('hud-hp-trail'), 'width', `${(Math.max(hpPct, playerHpTrailPct) * 100).toFixed(1)}%`);
+      const shPct = p.shieldHp > 0 ? Math.min(100, (p.shieldHp / Math.max(1, p.maxHp)) * 100) : 0;
+      setStyleCached('d:shTrk', document.getElementById('hud-shield-track'), 'display', shPct > 0 ? 'block' : 'none');
+      setStyleCached('w:sh', document.getElementById('hud-shield-bar'), 'width', `${shPct.toFixed(1)}%`);
+
+      // Dash pips (Zelda magic-style compact pips)
+      const dashMax = Math.max(1, Math.min(3, Math.floor(p.stats?.dashChargeMax || 1)));
+      const dashCur = Math.max(0, Math.min(dashMax, Number(p.dashCharges ?? (p.dashCooldownFrames <= 0 ? 1 : 0))));
+      const dashKey = `${dashCur}/${dashMax}`;
+      if (hudDomCache['h:dashPips'] !== dashKey) {
+        hudDomCache['h:dashPips'] = dashKey;
+        const pipHost = document.getElementById('hud-dash-pips');
+        if (pipHost) {
+          let html = '';
+          for (let d = 0; d < dashMax; d++) html += `<span class="dash-pip${d < dashCur ? ' full' : ''}"></span>`;
+          pipHost.innerHTML = html;
+        }
+      }
+      const dashReady = p.dashCooldownFrames <= 0 && p.framesSinceLastDash >= ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES;
+      const dashCdEl = document.getElementById('hud-dash-cd');
+      if (dashCdEl) {
+        const showCd = dashCur <= 0 && !dashReady;
+        setStyleCached('d:dashCd', dashCdEl, 'display', showCd ? 'inline' : 'none');
+        if (showCd) setTextCached('hud-dash-cd', `${(Math.max(p.dashCooldownFrames, p.dashRechargeFrames || 0, ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES - p.framesSinceLastDash) / 60).toFixed(1)}s`);
       }
 
-      setTextCached('hud-gold', economy.gold);
-      setTextCached('hud-kills', p.kills);
-      const eqStatus = getEliteQuotaStatus(director);
-      const eqTag = (eqStatus.active && !eqStatus.bossSpawned)
-        ? ` · <b style="color:#f59e0b">Elites: ${eqStatus.slain}/${eqStatus.required}</b>`
-        : '';
-      setHtmlCached('hud-secrets-mini', `Signs: <b>${combat.secrets.signsCollected.length}/5</b> · Fth: <b>${combat.secrets.feathers}/5</b> · Stn: <b>${combat.secrets.stones}/3</b> · Sec: <b>${director.secretLevelsCompleted || 0}/3</b>${eqTag}`);
+      // Potion bottle dots (Zelda bottle compactness)
+      const potMax = Math.max(1, p.maxPotionCharges || 3);
+      const potCur = Math.max(0, Math.min(potMax, p.potionCharges || 0));
+      const potTxt = `${potCur}/${potMax}`;
+      setTextCached('hud-pot-text', potTxt);
+      if (hudDomCache['h:potDots'] !== potTxt) {
+        hudDomCache['h:potDots'] = potTxt;
+        const potHost = document.getElementById('hud-pot-dots');
+        if (potHost) {
+          let html = '';
+          for (let q = 0; q < Math.min(5, potMax); q++) html += `<span class="pot-dot${q < potCur ? '' : ' empty'}"></span>`;
+          potHost.innerHTML = html;
+        }
+      }
 
-      const secretTitles = { porkking: 'SECRET: PORK KING LAIR', gatekeeper: 'SECRET: GATEKEEPER SANCTUM', storm: 'SECRET: STORM SOVEREIGN' };
+      // Active status chips only when active
+      const toggleStatus = (id, key, on) => {
+        if (hudDomCache[key] === on) return;
+        hudDomCache[key] = on;
+        document.getElementById(id)?.classList.toggle('on', Boolean(on));
+      };
+      toggleStatus('st-chill', 'st:chill', (p.chillFrames || 0) > 0);
+      toggleStatus('st-burn', 'st:burn', (p.burnFrames || 0) > 0);
+      toggleStatus('st-poison', 'st:poison', (p.poisonFrames || 0) > 0);
+      toggleStatus('st-root', 'st:root', (p.rootFrames || 0) > 0);
+      toggleStatus('st-slow', 'st:slow', (p.slowFrames || 0) > 0 && (p.chillFrames || 0) <= 0);
+
+      // Top-Right: Wave, Gold, Kills & Conditional Elites/Secrets
+      setTextCached('hud-gold', economy.gold);
+      setTextCached('hud-kills', `${p.kills || 0} K`);
+      const secretsMiniEl = document.getElementById('hud-secrets-mini');
+      if (secretsMiniEl) {
+        const eq = director.eliteQuota;
+        const elitePart = (eq && !eq.bossSpawned) ? `ELITES ${eq.slain || 0}/${eq.required || 0}` : '';
+        const secCount = (combat.secrets?.signsCollected?.length || 0) + (combat.secrets?.feathers || 0) + (combat.secrets?.stones || 0);
+        const secPart = secCount > 0 ? `SEC ${secCount}` : '';
+        const miniTxt = [elitePart, secPart].filter(Boolean).join(' · ');
+        setStyleCached('d:secMini', secretsMiniEl, 'display', miniTxt ? 'inline-block' : 'none');
+        if (miniTxt) setTextCached('hud-secrets-mini', miniTxt);
+      }
+      const secretTitles = { porkking: 'PORK KING LAIR', gatekeeper: 'GATEKEEPER', storm: 'STORM SOVEREIGN' };
       setTextCached('hud-wave-label', combat.spaceInvaders.active
-        ? `SPACE INVADERS · R${combat.spaceInvaders.waveNum}`
+        ? `INVADERS · R${combat.spaceInvaders.waveNum}`
         : director.isSecretEncounter
-          ? (secretTitles[director.activeSecretId] || 'SECRET ENCOUNTER')
-          : (director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · L${director.mainLevelIndex} / 31` : `LEVEL ${director.mainLevelIndex} / 31`));
-      setTextCached('hud-biome-label', combat.spaceInvaders.active
-        ? `Pip & Pop Tribute Score: ${combat.spaceInvaders.score}`
-        : `${director.mapLabel || 'Citadel'} · ${director.biome?.name || ''}${director.bossRotationIndex === 2 && !director.isSecretEncounter ? ' · Rotation II' : ''}`);
+          ? (secretTitles[director.activeSecretId] || 'SECRET')
+          : (director.ngPlusLevel > 0 ? `NG+${director.ngPlusLevel} · W${director.mainLevelIndex}` : `WAVE ${director.mainLevelIndex}`));
+      const waveEl = document.getElementById('hud-wave-label');
+      if (waveEl) {
+        const biomeTip = `${director.mapLabel || 'Citadel'} · ${director.biome?.name || ''}`;
+        if (hudDomCache['tip:wave'] !== biomeTip) {
+          hudDomCache['tip:wave'] = biomeTip;
+          waveEl.title = biomeTip;
+        }
+      }
 
       const pkReady = combat.secrets.porkKingArmed && !combat.secrets.porkKingTriggered && !combat.secrets.porkKingCleared;
       const gkReady = combat.secrets.gatekeeperArmed && !combat.secrets.gatekeeperSpawned;
@@ -3723,118 +4591,20 @@
       setStyleCached('d:gk', document.getElementById('btn-hud-gatekeeper'), 'display', gkReady ? 'inline-block' : 'none');
       setStyleCached('d:st', document.getElementById('btn-hud-storm'), 'display', stReady ? 'inline-block' : 'none');
 
-      liveBossesScratch.length = 0;
-      for (let i = 0; i < combat.enemies.length; i++) {
-        const e = combat.enemies[i];
-        if (e.isBoss && !e.dead && e.hp > 0) liveBossesScratch.push(e);
-      }
-      const bossBox = document.getElementById('hud-boss-box');
-      if (liveBossesScratch.length > 0) {
-        if (hudDomCache['vis:boss'] !== '1') {
-          hudDomCache['vis:boss'] = '1';
-          bossBox.classList.add('visible');
-        }
-        let hpSum = 0;
-        let maxSum = 0;
-        let anyPhase2 = false;
-        let bossNamesStr = '';
-        for (let bi = 0; bi < liveBossesScratch.length; bi++) {
-          const b = liveBossesScratch[bi];
-          hpSum += b.hp;
-          maxSum += b.maxHp;
-          if (b.phase2) anyPhase2 = true;
-          bossNamesStr += (bi > 0 ? ' & ' : '') + b.displayName;
-        }
-        const pctTotal = Math.max(0, Math.min(1, hpSum / Math.max(1, maxSum)));
-        const elemCol = ELEMENT_COLORS[liveBossesScratch[0].element] || '#dc2626';
-
-        // Trigger delayed golden damage-chunk decay & audio cue on real HP chunk drops
-        if (lastBossHpSum < 0 || hpSum > lastBossHpSum) {
-          bossTrailPct = pctTotal;
-        } else if (hpSum < lastBossHpSum) {
-          const dropFrac = (lastBossHpSum - hpSum) / Math.max(1, maxSum);
-          if (dropFrac >= 0.04) {
-            try { audio.playEvent('damageChunk'); } catch (_err) { /* ignore */ }
-          }
-          bossTrailPct = Math.max(pctTotal, bossTrailPct - 0.0085);
-        } else if (bossTrailPct > pctTotal) {
-          bossTrailPct = Math.max(pctTotal, bossTrailPct - 0.006);
-        }
-        lastBossHpSum = hpSum;
-
-        for (let ci = 0; ci < 10; ci++) {
-          const chunkFrac = Math.max(0, Math.min(1, (pctTotal * 10) - ci));
-          const trailFrac = Math.max(chunkFrac, Math.min(1, (bossTrailPct * 10) - ci));
-          setStyleCached(`bw:${ci}`, bossChunkFills[ci], 'width', `${(chunkFrac * 100).toFixed(1)}%`);
-          setStyleCached(`bt:${ci}`, bossChunkTrails[ci], 'width', `${(trailFrac * 100).toFixed(1)}%`);
-          setStyleCached(`bc:${ci}`, bossChunkFills[ci], 'background', elemCol);
-        }
-
-        setTextCached('hud-boss-name', bossNamesStr.toUpperCase());
-        setTextCached('hud-boss-sub', `${liveBossesScratch[0].title || 'Citadel Warden'} · ${(liveBossesScratch[0].element || 'physical').toUpperCase()}`);
-        setTextCached('hud-boss-hp', `${hpSum} / ${maxSum}`);
-        setStyleCached('d:bph', document.getElementById('hud-boss-phase'), 'display', anyPhase2 ? 'inline-block' : 'none');
-        const deckEl = document.getElementById('hud-boss-deck');
-        if (deckEl) {
-          const leadBoss = liveBossesScratch[0];
-          const avail = getAvailableBossAttacks(leadBoss.bossId, director.mainLevelIndex || 1, director.ngPlusLevel || 0, {
-            isSecretEncounter: Boolean(director.isSecretEncounter),
-            activeSecretId: director.activeSecretId || null,
-          });
-          const tierTag = avail.ngPlusLevel > 0 ? `NG+${avail.ngPlusLevel}` : (director.isSecretEncounter ? `SECRET · ROT ${avail.rotationTier}` : `ROT ${avail.rotationTier}`);
-          const unlockedRange = avail.unlockedIds.length > 0 ? avail.unlockedIds.join(',') : 'NONE';
-          const appCount = director.bossAppearanceCount && Object.prototype.hasOwnProperty.call(director.bossAppearanceCount, leadBoss.bossId)
-            ? ` · APP ${Math.max(1, director.bossAppearanceCount[leadBoss.bossId] || 1)}/2`
-            : '';
-          setTextCached('hud-boss-deck', `${tierTag} · DECK: ${unlockedRange}${appCount}`);
-        }
-      } else if (hudDomCache['vis:boss'] !== '0') {
-        hudDomCache['vis:boss'] = '0';
-        bossBox.classList.remove('visible');
-      }
-
-      const dashChip = document.getElementById('chip-dash');
-      const dashReady = p.dashCooldownFrames <= 0 && p.framesSinceLastDash >= ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES;
-      if (hudDomCache['c:dash'] !== dashReady) {
-        hudDomCache['c:dash'] = dashReady;
-        dashChip.classList.toggle('ready', dashReady);
-      }
-      const dashSpanTxt = dashReady ? 'READY' : `${(Math.max(p.dashCooldownFrames, ENGINE_CONSTANTS.DASH_MIN_FLOOR_FRAMES - p.framesSinceLastDash) / 60).toFixed(1)}s`;
-      if (hudDomCache['t:dash'] !== dashSpanTxt) {
-        hudDomCache['t:dash'] = dashSpanTxt;
-        dashChip.querySelector('span').textContent = dashSpanTxt;
-      }
-
-      const sigChip = document.getElementById('chip-sig');
-      const sigReady = p.signatureCooldownFrames <= 0;
-      if (hudDomCache['c:sig'] !== sigReady) {
-        hudDomCache['c:sig'] = sigReady;
-        sigChip.classList.toggle('ready', sigReady);
-      }
-      const sigSpanTxt = sigReady ? 'AUTO · READY' : `AUTO · ${(p.signatureCooldownFrames / 60).toFixed(1)}s`;
-      if (hudDomCache['t:sig'] !== sigSpanTxt) {
-        hudDomCache['t:sig'] = sigSpanTxt;
-        sigChip.querySelector('span').textContent = sigSpanTxt;
-      }
-
-      const potTxt = `${p.potionCharges} / ${p.maxPotionCharges}`;
-      if (hudDomCache['t:pot'] !== potTxt) {
-        hudDomCache['t:pot'] = potTxt;
-        document.getElementById('chip-pot').querySelector('span').textContent = potTxt;
-      }
-      setTextCached('chip-weapon-name', `${p.stats.dualWield ? `${p.stats.weaponType}+${p.stats.offhandWeaponType}` : p.stats.weaponType} · ${saveData.settings.autoFire ? 'Auto' : 'Click'}`);
-
+      // Kirby Copy-Ability Badges (Slot A / Slot B / Fusion)
       const eff = getEffectiveDropSkillState(combat);
       const chipA = document.getElementById('chip-drop-a');
       const chipB = document.getElementById('chip-drop-b');
-      const txtA = document.getElementById('hud-drop-a-text') || chipA;
-      const txtB = document.getElementById('hud-drop-b-text') || chipB;
-      const dropAHtml = `DROP A [1] ${p.dropSkillLockA ? '🔒' : ''}<span>${p.dropSkillSlotA || 'ORB'} · ${eff.reachPx}px</span>`;
+      const txtA = document.getElementById('hud-drop-a-text');
+      const txtB = document.getElementById('hud-drop-b-text');
+      const shortA = String(p.dropSkillSlotA || 'ORB').split(/[\s_]+/)[0].slice(0, 7).toUpperCase();
+      const shortB = String(p.dropSkillSlotB || 'EMPTY').split(/[\s_]+/)[0].slice(0, 7).toUpperCase();
+      const dropAHtml = `${shortA}<small>${p.dropSkillLockA ? '🔒' : ''}[1]</small>`;
       if (hudDomCache['h:dropA'] !== dropAHtml) {
         hudDomCache['h:dropA'] = dropAHtml;
-        chipA.classList.toggle('ready', Boolean(p.dropSkillSlotA));
-        chipA.classList.toggle('locked', p.dropSkillLockA);
-        txtA.innerHTML = dropAHtml;
+        chipA?.classList.toggle('ready', Boolean(p.dropSkillSlotA));
+        chipA?.classList.toggle('locked', Boolean(p.dropSkillLockA));
+        if (txtA) txtA.innerHTML = dropAHtml;
       }
       const keySlotA = p.dropSkillSlotA || '';
       if (hudDomCache['c:relicA'] !== keySlotA) {
@@ -3842,13 +4612,12 @@
         renderDropRelicPortrait(document.getElementById('hud-relic-canvas-a'), p.dropSkillSlotA, null, combat.tick);
       }
 
-      const comboLabel = (eff.fullSpec?.name || eff.combo?.name || '').slice(0, 18);
-      const dropBHtml = `DROP B [2] ${p.dropSkillLockB ? '🔒' : ''}<span>${p.dropSkillSlotB || 'EMPTY'} · ${eff.isCombo ? comboLabel : (p.dropSkillLockB ? 'LOCKED' : 'UNLOCKED')}</span>`;
+      const dropBHtml = `${shortB}<small>${p.dropSkillLockB ? '🔒' : ''}[2]</small>`;
       if (hudDomCache['h:dropB'] !== dropBHtml) {
         hudDomCache['h:dropB'] = dropBHtml;
-        chipB.classList.toggle('ready', Boolean(p.dropSkillSlotB));
-        chipB.classList.toggle('locked', p.dropSkillLockB);
-        txtB.innerHTML = dropBHtml;
+        chipB?.classList.toggle('ready', Boolean(p.dropSkillSlotB));
+        chipB?.classList.toggle('locked', Boolean(p.dropSkillLockB));
+        if (txtB) txtB.innerHTML = dropBHtml;
       }
       const keySlotB = p.dropSkillSlotB || '';
       if (hudDomCache['c:relicB'] !== keySlotB) {
@@ -3859,7 +4628,7 @@
       const fusionBox = document.getElementById('chip-fusion-preview');
       if (fusionBox) {
         const showFusion = Boolean(eff.hasAny && eff.fullSpec);
-        setStyleCached('d:fusionBox', fusionBox, 'display', showFusion ? 'flex' : 'none');
+        setStyleCached('d:fusionBox', fusionBox, 'display', showFusion ? 'inline-flex' : 'none');
         if (showFusion) {
           const fKey = `${eff.fullSpec.comboKey || eff.fullSpec.key}:${eff.isCombo ? '1' : '0'}`;
           if (hudDomCache['h:fusionKey'] !== fKey) {
@@ -3870,15 +4639,130 @@
               eff.isCombo ? eff.fullSpec.idB : null,
               combat.tick
             );
-            setTextCached('hud-fusion-kicker', eff.isCombo ? `FUSION · ${eff.fullSpec.idA}+${eff.fullSpec.idB}` : `ACTIVE · ${eff.fullSpec.idA}`);
-            setTextCached('hud-fusion-name', eff.fullSpec.name || 'Relic Skill');
-            const interacts = Array.isArray(eff.fullSpec.citadelUtility?.interactsWith)
-              ? eff.fullSpec.citadelUtility.interactsWith.map((s) => s.replace(/_/g, ' ')).slice(0, 2).join(' · ')
-              : (eff.fullSpec.citadelUtility?.label || eff.fullSpec.concept || '');
-            setTextCached('hud-fusion-util', interacts);
-            fusionBox.title = `${eff.fullSpec.name}: ${eff.fullSpec.concept}\nTrade-off: ${eff.fullSpec.tacticalTradeoff || eff.fullSpec.playstyle?.defensiveCost || ''}\nCitadel Utility: ${eff.fullSpec.citadelUtility?.label || interacts}`;
+            const fShort = String(eff.fullSpec.name || 'FUSION').split(/\s+/)[0].toUpperCase();
+            setTextCached('hud-fusion-name', fShort);
+            setTextCached('hud-fusion-kicker', eff.isCombo ? 'FUSION' : 'RELIC');
+            fusionBox.title = `${eff.fullSpec.name}: ${eff.fullSpec.concept || ''}`;
           }
         }
+      }
+
+      // Zelda C-Button Circular Cooldown Rings (Neck / Left Arm / Right Arm)
+      const eq = economy.equipped || {};
+      const sigCds = Array.isArray(p.sigCooldowns) ? p.sigCooldowns : [p.signatureCooldownFrames || 0, 0, 0];
+      const syncCRing = (id, key, item, cdFrames, maxCd = 240) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const hasItem = Boolean(item);
+        const ready = hasItem && cdFrames <= 0;
+        const pct = hasItem && cdFrames > 0 ? Math.max(0, Math.min(100, 100 - (cdFrames / Math.max(1, maxCd)) * 100)) : 100;
+        const stateSig = `${hasItem ? 1 : 0}:${ready ? 1 : 0}:${Math.round(pct)}`;
+        if (hudDomCache[key] === stateSig) return;
+        hudDomCache[key] = stateSig;
+        el.classList.toggle('empty', !hasItem);
+        el.classList.toggle('ready', ready);
+        el.style.setProperty('--cd-pct', `${pct.toFixed(0)}%`);
+        el.title = hasItem ? `${item.name}${ready ? ' (Ready)' : ` (${(cdFrames / 60).toFixed(1)}s)`}` : 'Empty Signature Slot';
+      };
+      syncCRing('c-ring-neck', 'cr:n', eq.neck, sigCds[0] || 0, 240);
+      syncCRing('c-ring-left', 'cr:l', eq.leftArm, sigCds[1] || 0, 240);
+      syncCRing('c-ring-right', 'cr:r', eq.rightArm, sigCds[2] || 0, 240);
+
+      // Bottom-Center: Borderless Kirby-Style Boss Health Bars (20-frame held gold chunk drain, 5-frame .chunk-hit on >=3.5% drop, twin bars)
+      liveBossesScratch.length = 0;
+      for (let i = 0; i < combat.enemies.length; i++) {
+        const e = combat.enemies[i];
+        if (e.isBoss && !e.dead && e.hp > 0) liveBossesScratch.push(e);
+      }
+      const bossBox = document.getElementById('hud-boss-box');
+      if (liveBossesScratch.length > 0) {
+        if (hudDomCache['vis:boss'] !== '1') {
+          hudDomCache['vis:boss'] = '1';
+          bossBox?.classList.add('visible');
+        }
+        const primaryId = liveBossesScratch[0].id;
+        const twinSig = liveBossesScratch.length > 1 ? `${liveBossesScratch[0].id}:${liveBossesScratch[1].id}` : `${primaryId}`;
+        if (bossBarState.primaryBossId !== primaryId || bossBarState.twinIds !== twinSig) {
+          bossBarState.primaryBossId = primaryId;
+          bossBarState.twinIds = twinSig;
+        }
+        const isTwin = liveBossesScratch.length > 1;
+        for (const key of bossChunkState.keys()) {
+          if (!liveBossesScratch.some((b) => b.id === key)) bossChunkState.delete(key);
+        }
+        for (let si = 0; si < bossBarSlots.length; si++) {
+          const slot = bossBarSlots[si];
+          const b = liveBossesScratch[si];
+          if (!b) {
+            slot.bossId = null;
+            setStyleCached(`bd:${si}`, slot.root, 'display', 'none');
+            continue;
+          }
+          setStyleCached(`bd:${si}`, slot.root, 'display', 'flex');
+          slot.root.classList.toggle('twin', isTwin);
+
+          const livePct = Math.max(0, Math.min(1, b.hp / Math.max(1, b.maxHp)));
+          let st = bossChunkState.get(b.id);
+          if (!st || slot.bossId !== b.id) {
+            slot.bossId = b.id;
+            st = { lastHp: b.hp, hpChunkDisplay: livePct, hpChunkHoldFrames: 0, chunkHitFrames: 0 };
+            bossChunkState.set(b.id, st);
+          }
+          if (b.hp > st.lastHp) {
+            st.hpChunkDisplay = livePct;
+            st.hpChunkHoldFrames = 0;
+          } else if (b.hp < st.lastHp) {
+            const dropFrac = (st.lastHp - b.hp) / Math.max(1, b.maxHp);
+            st.hpChunkHoldFrames = 20;
+            if (dropFrac >= 0.035) {
+              st.chunkHitFrames = 5;
+              try { audio.playEvent('damageChunk'); } catch (_err) { /* ignore */ }
+            }
+          } else if (st.hpChunkHoldFrames > 0) {
+            st.hpChunkHoldFrames--;
+          } else if (st.hpChunkDisplay > livePct) {
+            const drain = Math.max(0.006, (st.hpChunkDisplay - livePct) * 0.14);
+            st.hpChunkDisplay = Math.max(livePct, st.hpChunkDisplay - drain);
+          }
+          st.lastHp = b.hp;
+
+          if (st.chunkHitFrames > 0) {
+            st.chunkHitFrames--;
+            slot.root.classList.add('chunk-hit');
+            slot.track.classList.add('chunk-hit');
+          } else {
+            slot.root.classList.remove('chunk-hit');
+            slot.track.classList.remove('chunk-hit');
+          }
+
+          const elemCol = ELEMENT_COLORS[b.element] || '#ef4444';
+          const nameTxt = (b.displayName || 'BOSS').toUpperCase();
+          if (hudDomCache[`bn:${si}`] !== nameTxt) {
+            hudDomCache[`bn:${si}`] = nameTxt;
+            slot.nameEl.textContent = nameTxt;
+          }
+          setStyleCached(`bp:${si}`, slot.phaseEl, 'display', b.phase2 ? 'inline-block' : 'none');
+          const hpTxt = `${Math.ceil(b.hp)}/${Math.ceil(b.maxHp)}`;
+          if (hudDomCache[`bh:${si}`] !== hpTxt) {
+            hudDomCache[`bh:${si}`] = hpTxt;
+            slot.hpEl.textContent = hpTxt;
+          }
+          setStyleCached(`bf:${si}`, slot.fill, 'width', `${(livePct * 100).toFixed(2)}%`);
+          setStyleCached(`bt:${si}`, slot.trail, 'width', `${(Math.max(livePct, st.hpChunkDisplay) * 100).toFixed(2)}%`);
+          setStyleCached(`bc:${si}`, slot.fill, 'background', `linear-gradient(180deg, ${elemCol} 0%, #7f1d1d 100%)`);
+        }
+        if (document.body.classList.contains('dev-mode')) {
+          const b0 = liveBossesScratch[0];
+          const deckTxt = `${b0.bossId || b0.id} · ${b0.attackId || b0.attackState || 'idle'} · ${b0.movePolicy || 'default'}`;
+          setTextCached('hud-boss-deck', deckTxt);
+        }
+      } else if (hudDomCache['vis:boss'] !== '0') {
+        hudDomCache['vis:boss'] = '0';
+        bossBarState.primaryBossId = null;
+        bossBarState.twinIds = '';
+        for (let si = 0; si < bossBarSlots.length; si++) bossBarSlots[si].bossId = null;
+        bossChunkState.clear();
+        bossBox?.classList.remove('visible');
       }
     }
 
@@ -4448,6 +5332,10 @@
       manualHtml += `</div>`;
       document.getElementById('manual-content').innerHTML = manualHtml;
 
+      const codexCinemaBox = document.getElementById('codex-cinema-gallery');
+      if (codexCinemaBox) {
+        renderCinemaGalleryInto(codexCinemaBox);
+      }
       const slainCount = getDefeatedBossCount(saveData);
       const seenCount = getSeenBossCount(saveData);
       const mobsCount = (saveData.discoveredMobs || []).length;
@@ -4557,6 +5445,10 @@
       document.getElementById('set-master-vol').value = saveData.settings.masterVol;
       document.getElementById('set-bgm-vol').value = saveData.settings.bgmVol;
       document.getElementById('set-sfx-vol').value = saveData.settings.sfxVol;
+      const ambEl = document.getElementById('set-ambience-vol');
+      if (ambEl) ambEl.value = saveData.settings.ambienceVol ?? 0.6;
+      const cinEl = document.getElementById('set-cinematics-vol');
+      if (cinEl) cinEl.value = saveData.settings.cinematicsVol ?? 0.85;
       document.getElementById('set-shake').value = saveData.settings.shakeScale;
       document.getElementById('set-colorblind').value = saveData.settings.colorblindMode;
       document.getElementById('set-autofire').checked = Boolean(saveData.settings.autoFire);
@@ -4768,6 +5660,16 @@
         return;
       }
       tissue.markPlayerActivity();
+      if (cinemaPlayer.isActive() && (e.code === 'Escape' || e.code === 'Enter')) {
+        e.preventDefault();
+        cinemaPlayer.skip(`key_${e.code}`);
+        return;
+      }
+      if (gameState === 'cinema-gallery' && e.code === 'Escape') {
+        e.preventDefault();
+        setScreenState(cinemaGalleryReturnState || 'title');
+        return;
+      }
       if (gameState === 'opening' && (e.code === 'Escape' || e.code === 'Enter')) {
         e.preventDefault();
         finishOpeningAndEnterArena(true);
@@ -4829,6 +5731,10 @@
         if (gameState === 'playing' || gameState === 'shop') {
           e.preventDefault(); setScreenState(gameState === 'playing' ? 'shop' : 'playing'); return;
         }
+      }
+      if (e.code === 'KeyM' && combat && (gameState === 'playing' || gameState === 'hub') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        combat.showMinimap = combat.showMinimap === false;
+        return;
       }
       if (gameState !== 'playing' && gameState !== 'hub') return;
       if (!combat) return;
@@ -5277,6 +6183,8 @@
     };
     document.getElementById('title-manual-btn').onclick = () => openPauseTab('pause-manual');
     document.getElementById('title-codex-btn').onclick = () => openPauseTab('pause-codex');
+    document.getElementById('title-cinema-btn').onclick = () => openCinemaGalleryModal('title');
+    document.getElementById('cinema-gallery-close-btn').onclick = () => setScreenState(cinemaGalleryReturnState || 'title');
     document.getElementById('title-settings-btn').onclick = () => openPauseTab('pause-settings');
 
     document.getElementById('review-boss-select').onchange = (e) => {
@@ -5785,7 +6693,7 @@
               preCreateOpeningFrame = Math.min(dur, preCreateOpeningFrame + dtOpenFrames);
               const shotProgress = Math.max(0, Math.min(1, preCreateOpeningFrame / dur));
               renderOpeningCinematicCanvas(activeShot, shotProgress);
-            } else if (combat && director) {
+            } else if (presentation?.opening?.active) {
               const beatStep = stepOpeningBeat(presentation, dtOpenFrames);
               if (beatStep.justCompleted) {
                 finishOpeningAndEnterArena();
@@ -6064,12 +6972,12 @@
             activeProjectiles: activeProjCount,
             rejectedProjectiles: combat.rejectedProjectiles || 0,
             cachedBitmaps: cacheStats?.cachedBitmaps ?? 0,
-            maxBitmaps: cacheStats?.maxBitmaps ?? 128,
+            maxBitmaps: cacheStats?.maxBitmaps ?? PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BITMAPS,
             currentBitmapBytes: cacheStats?.currentBitmapBytes ?? 0,
-            maxBitmapBytes: cacheStats?.maxBitmapBytes ?? (48 * 1024 * 1024),
+            maxBitmapBytes: cacheStats?.maxBitmapBytes ?? PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES,
             pendingRasterJobs: cacheStats?.pendingRasterJobs ?? 0,
             bossPacksLoaded: cacheStats?.bossPacksLoaded ?? 0,
-            maxBossPacks: cacheStats?.maxBossPacks ?? 3,
+            maxBossPacks: cacheStats?.maxBossPacks ?? PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BOSS_PACKS,
           }
         );
         if (frameProfiler.enabled) {
@@ -6083,7 +6991,7 @@
               duration: combat.player.animStateDuration || 12,
               phase: combat.player.attackPhase || 'idle',
               visualHitstopFrames: combat.player.visualHitstopFrames || 0,
-              weaponClass: combat.player.weaponType || 'Sword',
+              weaponClass: combat.player.stats?.weaponType || 'Sword',
               contactVerdict: combat.player.visualHitstopFrames > 0 ? 'HIT' : 'CLEAR',
             });
             if (liveBossesScratch.length > 0) {
@@ -6095,11 +7003,11 @@
                 animState: b.animState || 'IDLE',
                 frame: b.animStateFrame || 0,
                 duration: b.animStateDuration || 16,
-                phase: b.activeAttack?.id || 'idle',
+                phase: b.attackId || 'idle',
                 visualHitstopFrames: b.visualHitstopFrames || 0,
                 springDispX: b.secondarySpring?.dispX || 0,
                 springDispY: b.secondarySpring?.dispY || 0,
-                contactVerdict: b.activeAttack ? 'ACTIVE' : 'CLEAR',
+                contactVerdict: b.attackState === 'casting' ? 'ACTIVE' : 'CLEAR',
               });
             }
           }
@@ -6325,6 +7233,93 @@
             note: isSoftwareGl
               ? 'DIAGNOSTIC ONLY (SwiftShader CPU WebGL); validate Gate G14 on real hardware GPU.'
               : (frameStats.p95 <= 16.67 ? 'PASS' : 'OVER_BUDGET'),
+          },
+          memoryProfile: window.__KIZUNA_MEMORY_PROFILE__ ? window.__KIZUNA_MEMORY_PROFILE__.snapshot() : null,
+        };
+      },
+    };
+
+    // Deterministic PSP-2000 / PSP-3000 64 MB Game-Managed Runtime Memory Telemetry
+    const _pspMemPeak = { totalBytes: 0, kpackBytes: 0, jsHeapBytes: 0, gpuBytes: 0, samples: 0 };
+    const _toMB = (b) => Number((b / (1024 * 1024)).toFixed(2));
+    window.__KIZUNA_MEMORY_PROFILE__ = {
+      budgets: PSP_MEMORY_BUDGET_BYTES,
+      separatedCategories: SEPARATED_MEMORY_BUDGETS,
+      resetPeak() {
+        _pspMemPeak.totalBytes = 0;
+        _pspMemPeak.kpackBytes = 0;
+        _pspMemPeak.jsHeapBytes = 0;
+        _pspMemPeak.gpuBytes = 0;
+        _pspMemPeak.samples = 0;
+      },
+      snapshot() {
+        const mem = typeof streamer.getMemoryBreakdown === 'function' ? streamer.getMemoryBreakdown() : {
+          bitmapLruBytes: 0, maxBitmapBytes: PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES,
+          cachedBitmaps: 0, maxBitmaps: PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BITMAPS,
+          splitBytes: { frameBytes: 0, effectBytes: 0, stampBytes: 0 },
+          rawPackEstBytes: 0, pinnedPacksLoaded: 0, bossPacksLoaded: 0, maxBossPacks: PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BOSS_PACKS,
+          rasterQueueEntries: 0, rasterQueueBytes: 0, glyphAtlasEntries: 0, glyphAtlasEstBytes: 0, underFillStyleCacheBytes: 0,
+        };
+        const aud = typeof audio?.getMemoryBytes === 'function' ? audio.getMemoryBytes() : { totalBytes: 0, irBufferBytes: 0, noiseBufferBytes: 0, customPatchBytes: 0 };
+        const enemyCount = combat?.enemies?.length || 0;
+        const projMax = ENGINE_CONSTANTS.POOL_PROJECTILES_MAX || 512;
+        const partMax = ENGINE_CONSTANTS.POOL_PARTICLES_MAX || 400;
+        const hbMax = ENGINE_CONSTANTS.POOL_HITBOXES_MAX || 128;
+        const ftMax = ENGINE_CONSTANTS.POOL_FLOAT_TEXT_MAX || 64;
+        const simPoolBytes = projMax * 192 + partMax * 80 + hbMax * 128 + ftMax * 128 + enemyCount * 1024 + 65536;
+        const itemIconEntries = sharedItemIconAtlas?.cache?.size || 0;
+        const itemIconBytes = itemIconEntries * (48 * 48 * 4);
+        // Canonical 233-item catalog (~243 KB JS source) + lore (~600 KB JS source) + glyph/UI caches
+        const uiCatalogBytes = mem.glyphAtlasEstBytes + mem.underFillStyleCacheBytes + itemIconBytes + 863 * 1024 + 131072;
+        const rigAnimBytes = mem.rawPackEstBytes + enemyCount * 2048 + 524288;
+        const streamingScratchBytes = mem.rasterQueueBytes + (streamer?.inflight?.size || 0) * 65536;
+        const kpackLruBytes = mem.bitmapLruBytes;
+        const totalGameManagedBytes =
+          kpackLruBytes + rigAnimBytes + aud.totalBytes + simPoolBytes + uiCatalogBytes + streamingScratchBytes;
+
+        const targetKey = gameState === 'title' ? 'title' : 'arena';
+        const gpuEst = getGpuMemoryEstimate(targetKey) || getGpuMemoryEstimate('active') || null;
+        const glStats = getLastRenderStats(targetKey) || getLastRenderStats('active') || null;
+        const diag = getThreeWorldDiagnostics();
+        const asciiDiag = gameState === 'title' ? (diag?.titleAscii || diag?.arenaAscii) : (diag?.arenaAscii || diag?.titleAscii);
+        const jsHeapSupported = typeof performance !== 'undefined' && Boolean(performance.memory);
+        const jsHeapUsedBytes = jsHeapSupported ? performance.memory.usedJSHeapSize : 0;
+
+        _pspMemPeak.samples++;
+        if (totalGameManagedBytes > _pspMemPeak.totalBytes) _pspMemPeak.totalBytes = totalGameManagedBytes;
+        if (kpackLruBytes > _pspMemPeak.kpackBytes) _pspMemPeak.kpackBytes = kpackLruBytes;
+        if (jsHeapUsedBytes > _pspMemPeak.jsHeapBytes) _pspMemPeak.jsHeapBytes = jsHeapUsedBytes;
+        const gpuTotalBytes = gpuEst?.totalEstimatedGpuBytes || 0;
+        if (gpuTotalBytes > _pspMemPeak.gpuBytes) _pspMemPeak.gpuBytes = gpuTotalBytes;
+
+        const buckets = {
+          kpackAndUnderlayLru: { bytes: kpackLruBytes, mb: _toMB(kpackLruBytes), capMB: _toMB(PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES), cachedBitmaps: mem.cachedBitmaps, maxBitmaps: mem.maxBitmaps, bossPacksLoaded: mem.bossPacksLoaded, maxBossPacks: mem.maxBossPacks, pinnedPacksLoaded: mem.pinnedPacksLoaded, splitBytes: mem.splitBytes },
+          geometryRigsAnim: { bytes: rigAnimBytes, mb: _toMB(rigAnimBytes), capMB: _toMB(PSP_MEMORY_BUDGET_BYTES.GEOMETRY_RIGS_ANIM_BYTES), rawPackEstBytes: mem.rawPackEstBytes },
+          audioSfx: { bytes: aud.totalBytes, mb: _toMB(aud.totalBytes), capMB: _toMB(PSP_MEMORY_BUDGET_BYTES.AUDIO_SFX_BYTES), detail: aud },
+          simSoaState: { bytes: simPoolBytes, mb: _toMB(simPoolBytes), capMB: _toMB(PSP_MEMORY_BUDGET_BYTES.SIM_SOA_STATE_BYTES), projMax, partMax, hbMax, ftMax },
+          uiCatalogRegistry: { bytes: uiCatalogBytes, mb: _toMB(uiCatalogBytes), capMB: _toMB(PSP_MEMORY_BUDGET_BYTES.UI_CATALOG_REGISTRY_BYTES), itemIconEntries, glyphAtlasEntries: mem.glyphAtlasEntries },
+          streamingScratch: { bytes: streamingScratchBytes, mb: _toMB(streamingScratchBytes), capMB: _toMB(PSP_MEMORY_BUDGET_BYTES.STREAMING_SCRATCH_BYTES), rasterQueueEntries: mem.rasterQueueEntries, inflight: streamer?.inflight?.size || 0 },
+        };
+
+        return {
+          targetClass: PSP_MEMORY_BUDGET_BYTES.TARGET_CLASS,
+          gameState,
+          capBytes: PSP_MEMORY_BUDGET_BYTES.TOTAL_GAME_MANAGED_BYTES,
+          capMB: _toMB(PSP_MEMORY_BUDGET_BYTES.TOTAL_GAME_MANAGED_BYTES),
+          totalGameManagedBytes,
+          totalGameManagedMB: _toMB(totalGameManagedBytes),
+          peakGameManagedMB: _toMB(_pspMemPeak.totalBytes),
+          peakKpackLruMB: _toMB(_pspMemPeak.kpackBytes),
+          under64MBCap: totalGameManagedBytes <= PSP_MEMORY_BUDGET_BYTES.TOTAL_GAME_MANAGED_BYTES,
+          kpackUnder24MBCap: kpackLruBytes <= PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES,
+          evictions: streamer?.telemetry?.evictions || 0,
+          buckets,
+          // Strictly separated diagnostic categories (NEVER added into 64 MB game-managed total)
+          separated: {
+            jsHeap: { supported: jsHeapSupported, usedMB: _toMB(jsHeapUsedBytes), peakMB: _toMB(_pspMemPeak.jsHeapBytes), policy: SEPARATED_MEMORY_BUDGETS.JS_HEAP },
+            estimatedGpu: gpuEst ? { ...gpuEst, totalEstimatedGpuMB: _toMB(gpuTotalBytes), peakMB: _toMB(_pspMemPeak.gpuBytes), policy: SEPARATED_MEMORY_BUDGETS.GPU_VRAM_ESTIMATE } : null,
+            drawCalls: glStats ? { pass1Calls: glStats.totalPass1Calls, pass2Calls: glStats.pass2Calls, totalDrawCalls: (glStats.totalPass1Calls || 0) + (glStats.pass2Calls || 0), triangles: (glStats.totalPass1Triangles || 0) + (glStats.pass2Triangles || 0) } : null,
+            cellMath: asciiDiag ? { microAsciiCellCount: asciiDiag.microAsciiCellCount, glyphCellCount: asciiDiag.glyphCellCount, atlasGlyphCount: asciiDiag.atlasGlyphCount, gridCols: asciiDiag.gridCols, gridRows: asciiDiag.gridRows } : null,
           },
         };
       },

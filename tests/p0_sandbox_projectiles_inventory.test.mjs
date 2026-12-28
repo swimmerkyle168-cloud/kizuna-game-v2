@@ -214,7 +214,7 @@ test('Track 2: Full 30-boss projectile catalog resolves to CANONICAL_ASSET_READY
   globalThis.document = { createElement: () => makeMockCanvas(128, 64) };
   try {
     const packDir = path.join(ROOT, 'models', 'pack');
-    const streamer = new KpackStreamer('/models/pack', 128, 3, 48 * 1024 * 1024);
+    const streamer = new KpackStreamer('/models/pack', 256, 3, 24 * 1024 * 1024);
 
     // Verify all 6 explicit PROJECTILE_ASSET_STATE classifications
     assert.equal(resolveCanonicalAttackFrame(null, null).assetState, PROJECTILE_ASSET_STATE.CANONICAL_ASSET_INVALID);
@@ -305,7 +305,7 @@ test('Track 2: Full 30-boss projectile catalog resolves to CANONICAL_ASSET_READY
     const renderCanvas = makeMockCanvas(1280, 760);
     const frostPack = JSON.parse(fs.readFileSync(path.join(packDir, 'boss_frost.kpack.json'), 'utf8'));
     const roninPack = JSON.parse(fs.readFileSync(path.join(packDir, 'boss_ronin.kpack.json'), 'utf8'));
-    const testStreamer = new KpackStreamer('/models/pack', 128, 3, 48 * 1024 * 1024);
+    const testStreamer = new KpackStreamer('/models/pack', 256, 3, 24 * 1024 * 1024);
     testStreamer.rawPacks.set('boss_frost', frostPack);
     testStreamer.rawPacks.set('boss_ronin', roninPack);
 
@@ -333,8 +333,8 @@ test('Track 2: Full 30-boss projectile catalog resolves to CANONICAL_ASSET_READY
     assert.equal((state.missingCanonicalAssets || []).length, 0);
 
     const cacheStats = testStreamer.getCacheStats();
-    assert.ok(cacheStats.cachedBitmaps <= 128);
-    assert.ok(cacheStats.currentBitmapBytes <= 48 * 1024 * 1024);
+    assert.ok(cacheStats.cachedBitmaps <= 256);
+    assert.ok(cacheStats.currentBitmapBytes <= 24 * 1024 * 1024);
   } finally {
     globalThis.document = prevDoc;
   }

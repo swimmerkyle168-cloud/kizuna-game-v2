@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "ANVIL2D_SUBTITLES_V1",
+  "slotId": "launch_trailer",
+  "language": "en",
+  "cues": [
+    {
+      "startSec": 0.8,
+      "endSec": 4.6,
+      "speaker": "Dacer",
+      "text": "Beneath every quiet courtyard sleeps a older lock."
+    },
+    {
+      "startSec": 5.6,
+      "endSec": 10.2,
+      "speaker": "",
+      "text": "One bond broken. Thirty-one chambers between you and the mirror."
+    },
+    {
+      "startSec": 11.4,
+      "endSec": 16.0,
+      "speaker": "Happi",
+      "text": "I'm coming, Sahra."
+    }
+  ]
+}
