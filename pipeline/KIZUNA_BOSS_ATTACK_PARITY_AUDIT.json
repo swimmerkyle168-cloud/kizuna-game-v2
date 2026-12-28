@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generatedAt": "2026-12-20T12:45:36.429Z",
+    "generatedAt": "2026-12-20T13:27:57.453Z",
     "phase": "snapshot",
     "canonicalBossCount": 30,
     "totalAttackSlots": 210,
@@ -57,38 +57,38 @@
     "protectedBenchmarks": {
       "ronin": {
         "packPath": "models/pack/boss_ronin.kpack.json",
-        "expectedSha256": "572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907",
-        "actualSha256": "572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907",
+        "expectedSha256": "4c65fdc5585b21bd3b202dd4e02fb2b12e14fc47bdfe0d735e763088757896b7",
+        "actualSha256": "4c65fdc5585b21bd3b202dd4e02fb2b12e14fc47bdfe0d735e763088757896b7",
         "intact": true
       },
       "brinebeard": {
         "packPath": "models/pack/boss_brinebeard.kpack.json",
-        "expectedSha256": "b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af",
-        "actualSha256": "b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af",
+        "expectedSha256": "8a19e40a034fbc30ffa9060e86b7c098de72b08432ed32904193f38ad5780e1c",
+        "actualSha256": "8a19e40a034fbc30ffa9060e86b7c098de72b08432ed32904193f38ad5780e1c",
         "intact": true
       },
       "frost": {
         "packPath": "models/pack/boss_frost.kpack.json",
-        "expectedSha256": "ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551",
-        "actualSha256": "ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551",
+        "expectedSha256": "d294ae43e71327d08659730118641d88fa7617b4037eaf077db6b767dc70422a",
+        "actualSha256": "d294ae43e71327d08659730118641d88fa7617b4037eaf077db6b767dc70422a",
         "intact": true
       },
       "lina_reverse": {
         "packPath": "models/pack/boss_lina_reverse.kpack.json",
-        "expectedSha256": "65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec",
-        "actualSha256": "65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec",
+        "expectedSha256": "dad36abc23bfc9c933ab91bdba3d0b2d49e8d5dbc1a8393aac9a3d07a09504eb",
+        "actualSha256": "dad36abc23bfc9c933ab91bdba3d0b2d49e8d5dbc1a8393aac9a3d07a09504eb",
         "intact": true
       },
       "vespa": {
         "packPath": "models/pack/boss_vespa.kpack.json",
-        "expectedSha256": "e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb",
-        "actualSha256": "e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb",
+        "expectedSha256": "0606c7ef8a5eb19ff7187be3df4707986df3a028c1b34e7b7d5579697e706f07",
+        "actualSha256": "0606c7ef8a5eb19ff7187be3df4707986df3a028c1b34e7b7d5579697e706f07",
         "intact": true
       },
       "moonhowl": {
         "packPath": "models/pack/boss_moonhowl.kpack.json",
-        "expectedSha256": "b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189",
-        "actualSha256": "b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189",
+        "expectedSha256": "644b2e09cf34afe70ced6123a42f18688ccffe93af42ccd240c78b62174c62fb",
+        "actualSha256": "644b2e09cf34afe70ced6123a42f18688ccffe93af42ccd240c78b62174c62fb",
         "intact": true
       }
     }
@@ -3772,7 +3772,7 @@
               "GROUND"
             ],
             "observedElevationZ": 13.8,
-            "observed25DEntities": 864,
+            "observed25DEntities": 858,
             "migratedToUniversal25D": true,
             "telePts": 2253,
             "dmgPts": 378,
@@ -4293,7 +4293,7 @@
           "prodT1": {
             "triggered": true,
             "teleShapeCount": 1,
-            "dmgShapeCount": 344,
+            "dmgShapeCount": 343,
             "totalProjSpawned": 1,
             "totalZonesSpawned": 1,
             "totalShardsSpawned": 0,
@@ -4317,7 +4317,7 @@
               "GROUND"
             ],
             "observedElevationZ": 15.2,
-            "observed25DEntities": 937,
+            "observed25DEntities": 932,
             "migratedToUniversal25D": true,
             "telePts": 1896,
             "dmgPts": 1117,
