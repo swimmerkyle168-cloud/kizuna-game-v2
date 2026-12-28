@@ -285,9 +285,10 @@ test('7. Real WebSocket 4-Player LAN Parity Soak (Delta + Interest Culling + Rec
     await waitFor(() => p2.playerId && p3.playerId && p4.playerId);
 
     const room = hub.getRoomByCode(host.roomCode);
+    const p2Ref = room.players.get(p2.playerId) || { x: 640, y: 560 };
     // Seed 20 synthetic projectiles: 10 nearby, 10 far outside LAN_INTEREST_RADIUS_PX
-    for (let i = 0; i < 10; i++) room.projectiles.push({ x: 640, y: 560 });
-    for (let i = 0; i < 10; i++) room.projectiles.push({ x: 640 + LAN_INTEREST_RADIUS_PX + 450, y: 560 });
+    for (let i = 0; i < 10; i++) room.projectiles.push({ x: p2Ref.x, y: p2Ref.y });
+    for (let i = 0; i < 10; i++) room.projectiles.push({ x: p2Ref.x + LAN_INTEREST_RADIUS_PX + 450, y: p2Ref.y });
 
     host.startMatch();
     // Drive 60+ frames (~1s real time = >30 snapshots, 60+ sim ticks) + reconnect ally 3
