@@ -446,10 +446,56 @@ function isValidRleFrame(rle) {
   return Boolean(rle && Number(rle.c) > 0 && Number(rle.r) > 0 && Array.isArray(rle.rows) && rle.rows.length > 0);
 }
 
+function normalizeHdBossId(bossId) {
+  if (!bossId) return null;
+  if (bossId === 'lina' || bossId === 'infernal_lina') return 'lina_reverse';
+  if (bossId === 'moon') return 'moonhowl';
+  return String(bossId);
+}
+
+/**
+ * Resolves a high-density multi-row ASCII projectile frame from the companion
+ * boss_projectiles_hd_ascii.kpack.json pack (never mutating SHA-locked boss packs).
+ */
+export function getHdAsciiProjectileFrame(hdPack, bossId, attackId, spriteKey = null) {
+  if (!hdPack || typeof hdPack !== 'object') return null;
+  const canonicalBoss = normalizeHdBossId(bossId);
+  if (canonicalBoss && attackId && hdPack.byBossAttack?.[canonicalBoss]?.[attackId]) {
+    return hdPack.byBossAttack[canonicalBoss][attackId];
+  }
+  if (spriteKey && hdPack.bySpriteKey?.[spriteKey]) {
+    return hdPack.bySpriteKey[spriteKey];
+  }
+  return null;
+}
+
+function buildHdResolvedResult(hdEntry, hdPack, pr) {
+  const bKey = hdEntry.bossId || normalizeHdBossId(pr.bossId) || 'boss';
+  const aKey = hdEntry.attackId || pr.attackId || 'A01';
+  const cellW = Number(hdEntry.cellW) || 1.55;
+  const cellH = Number(hdEntry.cellH) || 2.35;
+  return {
+    ok: true,
+    mode: 'hd_ascii',
+    assetState: PROJECTILE_ASSET_STATE.CANONICAL_ASSET_READY,
+    rle: hdEntry,
+    palette: Array.isArray(hdPack?.palette) ? hdPack.palette : null,
+    cacheKey: `hd:${bKey}:${aKey}`,
+    trailRle: isValidRleFrame(hdEntry.trail) ? hdEntry.trail : null,
+    trailCacheKey: `hdtrail:${bKey}:${aKey}`,
+    alreadyOriented: false,
+    cellW,
+    cellH,
+    displayLabel: hdEntry.displayLabel || aKey,
+    archetype: hdEntry.archetype || null,
+  };
+}
+
 /**
  * Resolves a boss projectile or lifecycle stage frame directly from the loaded .kpack.json,
  * returning one of the 6 explicit PROJECTILE_ASSET_STATE classifications and Sandbox-parity cell metrics.
- * Never silently substitutes generic circles or mismatched sprites.
+ * When opts.hdAsciiPack is provided and opts.visualMode !== 'BEFORE', prefers the high-density
+ * multi-row ASCII companion projectile frame while keeping exact BEFORE rollback.
  */
 export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0, opts = {}) {
   if (!pr || typeof pr !== 'object') {
@@ -463,6 +509,16 @@ export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0, opts = {}) 
   }
 
   const spec = (pr.bossId && pr.attackId) ? getCanonicalBossAttackSpec(pr.bossId, pr.attackId) : null;
+  const spriteKey = pr.spriteKey || spec?.spriteKey || null;
+
+  // Dual-pack CANDIDATE / BEFORE switch: serve HD-ASCII companion art unless creator explicitly selected BEFORE
+  if (opts?.hdAsciiPack && opts?.visualMode !== 'BEFORE' && !pr.isFragment) {
+    const hdEntry = getHdAsciiProjectileFrame(opts.hdAsciiPack, pr.bossId, pr.attackId, spriteKey);
+    if (hdEntry && isValidRleFrame(hdEntry)) {
+      return buildHdResolvedResult(hdEntry, opts.hdAsciiPack, pr);
+    }
+  }
+
   const isApprovedProcedural = Boolean(
     pr.kind === 'sandbox_effect' ||
     pr.sandboxProcedural ||
@@ -489,7 +545,6 @@ export function resolveCanonicalAttackFrame(pack, pr, stateTick = 0, opts = {}) 
     };
   }
 
-  const spriteKey = pr.spriteKey || spec?.spriteKey || null;
   if (!spriteKey) {
     return {
       ok: false,
