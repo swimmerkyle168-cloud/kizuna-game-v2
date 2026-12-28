@@ -20,6 +20,7 @@ import {
   getWobbleA01RunDisplacement,
 } from '../game/attack_spatial_contract.mjs';
 import { getCanonicalBossAttackSpec } from '../game/boss_attack_catalog.mjs';
+import { FLOOR_SQUASH } from './projection_38deg.mjs';
 
 export const STAGE2_BOSS_THEMES = {
   hollowwarden: { primary: '#94a3b8', glow: '#f59e0b', accent: '#f1f5f9', dark: '#1e293b' },
@@ -370,7 +371,7 @@ function drawFloorRing(ctx, x, y, r, color, fillAlpha = 0.14, progress = 1, dash
   const locked = p >= 0.82 && p < 1;
   ctx.save();
   ctx.beginPath();
-  ctx.ellipse(x, y, r, r * 0.56, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y, r, r * FLOOR_SQUASH, 0, 0, Math.PI * 2);
   ctx.fillStyle = color;
   ctx.globalAlpha = fillAlpha;
   ctx.fill();
@@ -384,7 +385,7 @@ function drawFloorRing(ctx, x, y, r, color, fillAlpha = 0.14, progress = 1, dash
   // Advancing fill-wave ring reaching 100% right at active impact
   if (p > 0 && p < 1) {
     ctx.beginPath();
-    ctx.ellipse(x, y, r * p, r * 0.56 * p, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, r * p, r * FLOOR_SQUASH * p, 0, 0, Math.PI * 2);
     ctx.globalAlpha = locked ? 0.34 : 0.24;
     ctx.fillStyle = color;
     ctx.fill();
@@ -945,15 +946,15 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     if (bossId === 'timeoracle') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.14, ohkP, false);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, isOhk: true, tag: 'A07' });
       ctx.save();
       ctx.strokeStyle = 'rgba(254, 243, 199, 0.55)';
       ctx.lineWidth = 1.5 * s;
       for (let h = 0; h < 12; h++) {
         const a = (h / 12) * Math.PI * 2;
         ctx.beginPath();
-        ctx.moveTo(ox + Math.cos(a) * R * 0.86, oy + Math.sin(a) * R * 0.56 * 0.86);
-        ctx.lineTo(ox + Math.cos(a) * R * 0.98, oy + Math.sin(a) * R * 0.56 * 0.98);
+        ctx.moveTo(ox + Math.cos(a) * R * 0.86, oy + Math.sin(a) * R * FLOOR_SQUASH * 0.86);
+        ctx.lineTo(ox + Math.cos(a) * R * 0.98, oy + Math.sin(a) * R * FLOOR_SQUASH * 0.98);
         ctx.stroke();
       }
       ctx.restore();
@@ -962,7 +963,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     if (bossId === 'starweaver' || bossId === 'pip' || bossId === 'pop' || bossId === 'sora') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.18, ohkP, false);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, isOhk: true, tag: 'A07' });
       return;
     }
     if (bossId === 'leviathan') {
@@ -970,14 +971,14 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#06b6d4', 0.22, ohkP, false);
       drawFloorRing(ctx, tPos.x, tPos.y, R * 1.03, '#ef4444', 0.08, ohkP, true);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, isOhk: true, tag: 'A07' });
       return;
     }
     if (bossId === 'dreadnot') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#ef4444', 0.18, ohkP, true);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, isOhk: true, tag: 'A07' });
       return;
     }
     // Linear OHK corridor (honeybear, wobble, librarian, gargantua, bananqueen, sugarplum, thorndjinn, indie, hollowwarden, porkking)
@@ -997,7 +998,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       for (const puddle of sbState.honeyPuddles) {
         const remSec = Math.max(0, (puddle.expiresAt - nowMs) / 1000);
         drawFloorRing(ctx, puddle.x, puddle.y, puddle.r, '#f59e0b', 0.24, 1, false);
-        reg(g, { type: 'ellipse', x: puddle.x, y: puddle.y, rx: puddle.r, ry: puddle.r * 0.56, active: true, tag: puddle.source || 'PUDDLE', statusFx: 'SLOW' });
+        reg(g, { type: 'ellipse', x: puddle.x, y: puddle.y, rx: puddle.r, ry: puddle.r * FLOOR_SQUASH, active: true, tag: puddle.source || 'PUDDLE', statusFx: 'SLOW' });
         ctx.save();
         ctx.font = `800 ${Math.round(10.5 * s)}px "JetBrains Mono", monospace`;
         ctx.fillStyle = '#fef08a';
@@ -1158,18 +1159,18 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.22, wProg, false);
       drawFloorRing(ctx, ox, oy, R * 0.68, '#fde047', 0.10, wProg, true);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A04' });
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#f59e0b', 0.22, wProg, false);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A05' });
     } else if (atkId === 'A06') {
       const seed = sbState ? (sbState.honeyBearCastSeed || 0) : 0;
       const circles = getHoneyDrumCircles(ox, oy, s, g.canvasW, g.canvasH, seed);
       for (const c of circles) {
         drawFloorRing(ctx, c.x, c.y, c.r, c.isSelf ? '#facc15' : '#f59e0b', c.isSelf ? 0.18 : 0.14, wProg, !c.isSelf);
-        reg(g, { type: 'ellipse', x: c.x, y: c.y, rx: c.r, ry: c.r * 0.56, active: false, tag: 'A06' });
+        reg(g, { type: 'ellipse', x: c.x, y: c.y, rx: c.r, ry: c.r * FLOOR_SQUASH, active: false, tag: 'A06' });
       }
     }
     return;
@@ -1193,11 +1194,11 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#94a3b8', 0.22, wProg, true);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A04' });
     } else if (atkId === 'A05') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.16, wProg, true);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A05' });
     }
     return;
   }
@@ -1214,16 +1215,16 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#f97316', 0.22, wProg, false);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A03' });
     } else if (atkId === 'A05') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.16, wProg, true);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A05' });
     } else if (atkId === 'A06') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.18, wProg, false);
       drawFloorRing(ctx, ox, oy, R * 0.55, '#facc15', 0.12, wProg, true);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A06' });
     }
     return;
   }
@@ -1336,7 +1337,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     } else if (atkId === 'A02') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#38bdf8', 0.18, wProg);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A02' });
     } else if (atkId === 'A04') {
       const env = buildAuthoritativeAttackEnvelope({
         bossId: 'wobble', attackId: 'A04', originX: baseOx, originY: baseOy, aimAngle: aim.ang, frameIdx: fi, totalFrames: 16, scale: s, spec,
@@ -1344,12 +1345,12 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const sh = env.telegraphShapes[0] || { x: baseOx + aim.ux * 118 * s, y: baseOy + aim.uy * 118 * s, rx: spec.aoeR * s };
       const impP = Math.min(1, fi / 7);
       drawFloorRing(ctx, sh.x, sh.y, sh.rx, '#38bdf8', 0.22, impP);
-      reg(g, { type: 'ellipse', x: sh.x, y: sh.y, rx: sh.rx, ry: sh.rx * 0.56, active: false, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: sh.x, y: sh.y, rx: sh.rx, ry: sh.rx * FLOOR_SQUASH, active: false, tag: 'A04' });
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#a855f7', 0.20, wProg, true);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A05' });
     } else if (atkId === 'A06') {
       const R = spec.aoeR * s;
       for (let i = 0; i < 6; i++) {
@@ -1359,7 +1360,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
         const unlockFi = i < 2 ? 6 : (i < 4 ? 8 : 10);
         const pairProg = Math.min(1, Math.max(0.15, fi / unlockFi));
         drawFloorRing(ctx, cx, cy, R, '#60a5fa', 0.18, pairProg, fi < unlockFi);
-        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A06' });
       }
     }
     return;
@@ -1374,17 +1375,17 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     } else if (atkId === 'A02' || atkId === 'A03') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, atkId === 'A03' ? '#38bdf8' : '#fef3c7', 0.15, wProg);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
     } else if (atkId === 'A04') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#f59e0b', 0.18, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A04' });
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#a855f7', 0.22, wProg, true);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A05' });
       ctx.save();
       ctx.font = `800 ${Math.round(12 * s)}px "JetBrains Mono", monospace`;
       ctx.fillStyle = '#e9d5ff';
@@ -1416,18 +1417,18 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#f97316', 0.20, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A02' });
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + 0.4;
         const sx0 = tPos.x + Math.cos(a) * R * 0.88;
         const sy0 = tPos.y + Math.sin(a) * R * 0.52;
         drawFloorRing(ctx, sx0, sy0, 32 * s, '#fde047', 0.14, wProg);
-        reg(g, { type: 'ellipse', x: sx0, y: sy0, rx: 32 * s, ry: 32 * 0.56 * s, active: false, tag: 'A02' });
+        reg(g, { type: 'ellipse', x: sx0, y: sy0, rx: 32 * s, ry: 32 * FLOOR_SQUASH * s, active: false, tag: 'A02' });
       }
     } else if (atkId === 'A05' || atkId === 'A06') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, atkId === 'A06' ? '#ef4444' : '#f97316', 0.18, wProg);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
     }
     return;
   }
@@ -1466,7 +1467,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
         const zx = tPos.x + k * 84 * s;
         const zy = tPos.y + (k === 0 ? -18 : 22) * s;
         drawFloorRing(ctx, zx, zy, R, '#d4af37', 0.20, wProg);
-        reg(g, { type: 'ellipse', x: zx, y: zy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+        reg(g, { type: 'ellipse', x: zx, y: zy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A05' });
       });
     } else if (atkId === 'A06') {
       const len = spec.rangePx * s, hw = spec.halfW * s * 0.55;
@@ -1488,7 +1489,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#fde047', 0.14, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A02' });
     } else if (atkId === 'A04') {
       const pts = [
         [ox + aim.ux * 95 * s - aim.nx * 70 * s, oy + aim.uy * 95 * s - aim.ny * 70 * s],
@@ -1521,7 +1522,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#a855f7', 0.22, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A06' });
     }
     return;
   }
@@ -1536,7 +1537,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#facc15', 0.18, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
     } else if (atkId === 'A05' || atkId === 'A06') {
       const base = atkId === 'A05' ? { x: ox, y: oy } : getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
@@ -1545,7 +1546,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
         const cx = base.x + Math.cos(a) * 82 * s;
         const cy = base.y + Math.sin(a) * 48 * s;
         drawFloorRing(ctx, cx, cy, R, '#facc15', 0.18, wProg);
-        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
       }
     }
     return;
@@ -1561,11 +1562,11 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#38bdf8', 0.22, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A03' });
     } else if (atkId === 'A04') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#f59e0b', 0.14, wProg, true);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A04' });
     } else if (atkId === 'A06') {
       const dxPos = ox + aim.nx * 88 * s;
       const dyPos = oy + aim.ny * 54 * s;
@@ -1586,9 +1587,9 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     } else if (atkId === 'A02') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#e879f9', 0.16, wProg);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A02' });
     } else if (atkId === 'A05') {
-      const len = spec.rangePx * s, hw = spec.halfW * s * 0.56;
+      const len = spec.rangePx * s, hw = spec.halfW * s * FLOOR_SQUASH;
       [-1, 0, 1].forEach((k) => {
         const nx0 = ox + aim.nx * k * 68 * s;
         const ny0 = oy + aim.ny * k * 46 * s;
@@ -1598,7 +1599,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     } else if (atkId === 'A06') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#fbcfe8', 0.20, wProg, true);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A06' });
     }
     return;
   }
@@ -1616,13 +1617,13 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
         const cx = ox + Math.cos(a) * 140 * s;
         const cy = oy + Math.sin(a) * 84 * s;
         drawFloorRing(ctx, cx, cy, R, '#22c55e', 0.20, wProg);
-        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A03' });
       }
     } else if (atkId === 'A04') {
       // Bramble Maze with 3 explicit safe escape gaps (exact ring_arc 1:1 parity!)
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
-      const rx = spec.aoeR * 0.64 * s;
-      const ry = rx * 0.58;
+      const rx = spec.aoeR * s;
+      const ry = rx * FLOOR_SQUASH;
       const arcsDeg = [[18, 102], [138, 222], [258, 342]];
       ctx.save();
       ctx.strokeStyle = '#22c55e';
@@ -1637,12 +1638,12 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     } else if (atkId === 'A05') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#22c55e', 0.18, wProg);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A05' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A05' });
     } else if (atkId === 'A06') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#84cc16', 0.20, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A06' });
     }
     return;
   }
@@ -1660,17 +1661,17 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
         const cx = tPos.x + k * 78 * s;
         const cy = tPos.y + (k === 0 ? -24 : 24) * s;
         drawFloorRing(ctx, cx, cy, R, '#06b6d4', 0.20, wProg);
-        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A02' });
       });
     } else if (atkId === 'A03' || atkId === 'A04') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#22d3ee', 0.18, wProg);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
     } else if (atkId === 'A06') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#06b6d4', 0.24, wProg);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A06' });
     }
     return;
   }
@@ -1684,7 +1685,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const midR = (outerR + innerR) * 0.5;
       drawFloorRing(ctx, ox, oy, outerR, '#facc15', 0.16, wProg);
       drawFloorRing(ctx, ox, oy, innerR, '#04070d', 0.48, 1, true);
-      reg(g, { type: 'ring_arc', x: ox, y: oy, rx: midR, ry: midR * 0.56, thickness: (outerR - innerR), active: false, tag: 'A01' });
+      reg(g, { type: 'ring_arc', x: ox, y: oy, rx: midR, ry: midR * FLOOR_SQUASH, thickness: (outerR - innerR), active: false, tag: 'A01' });
     } else if (atkId === 'A02' || atkId === 'A06') {
       const len = spec.rangePx * s, hw = spec.halfW * s;
       drawFloorLane(ctx, ox, oy, aim.ang, len, hw, atkId === 'A06' ? '#d97706' : '#ef4444', wProg);
@@ -1694,12 +1695,12 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const cy = oy + aim.uy * 135 * s;
       const R = spec.aoeR * s;
       drawFloorRing(ctx, cx, cy, R, '#a855f7', 0.20, wProg);
-      reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: false, tag: 'A03' });
+      reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A03' });
     } else if (atkId === 'A04' || atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, atkId === 'A04' ? '#78350f' : '#22c55e', atkId === 'A04' ? 0.34 : 0.18, wProg, atkId === 'A04');
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
     }
     return;
   }
@@ -1720,7 +1721,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, atkId === 'A05' ? '#ef4444' : '#facc15', 0.22, wProg, atkId === 'A06');
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
     }
     return;
   }
@@ -1730,7 +1731,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
     if (atkId === 'A01' || atkId === 'A03') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, th.primary, 0.15, wProg, true);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: atkId });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: atkId });
     } else if (atkId === 'A02') {
       if (bossId === 'pip') {
         const len = spec.rangePx * s, hw = spec.halfW * s;
@@ -1740,7 +1741,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
         // Pop's Chain-Swing Pip Flail sweeps a full orbital ring
         const R = spec.aoeR * s;
         drawFloorRing(ctx, ox, oy, R, th.primary, 0.16, wProg, false);
-        reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: false, tag: 'A02' });
+        reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A02' });
       }
     } else if (atkId === 'A04') {
       const R = spec.aoeR * s;
@@ -1748,7 +1749,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
         const mx = ox + sgn * 102 * s;
         const my = oy;
         drawFloorRing(ctx, mx, my, R, th.glow, 0.16, wProg, true);
-        reg(g, { type: 'ellipse', x: mx, y: my, rx: R, ry: R * 0.56, active: false, tag: 'A04' });
+        reg(g, { type: 'ellipse', x: mx, y: my, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A04' });
       });
     } else if (atkId === 'A05') {
       const len = spec.rangePx * s, hw = spec.halfW * s;
@@ -1758,7 +1759,7 @@ export function drawStage2FloorLayer(ctx, bossId, atkId, fi, g, opts = {}) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx * 0.55, s);
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, th.glow, 0.18, wProg, true);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: false, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: false, tag: 'A06' });
     }
   }
 }
@@ -1990,7 +1991,7 @@ function drawCrispMultiSheathBeam(ctx, sx, sy, ox, oy, ang, len, halfW, outerCol
 
   ctx.globalAlpha = 0.88;
   ctx.strokeStyle = midCol;
-  ctx.lineWidth = Math.max(6 * s, halfW * 0.56);
+  ctx.lineWidth = Math.max(6 * s, halfW * FLOOR_SQUASH);
   ctx.stroke();
 
   ctx.globalAlpha = 0.98;
@@ -2411,16 +2412,16 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
       ctx.lineWidth = 4.0 * s;
       ctx.beginPath();
-      ctx.ellipse(ox, oy, R, R * 0.56, 0, 0, Math.PI * 2);
+      ctx.ellipse(ox, oy, R, R * FLOOR_SQUASH, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
       for (let k = 0; k < 10; k++) {
         const a = (k / 10) * Math.PI * 2 + 0.18;
         const px = ox + Math.cos(a) * R * 0.92;
-        const py = oy + Math.sin(a) * R * 0.56 * 0.92 - (1 - splashT) * 30 * s;
+        const py = oy + Math.sin(a) * R * FLOOR_SQUASH * 0.92 - (1 - splashT) * 30 * s;
         drawSpriteOrAscii(ctx, g, 'A04_SPLAT_POT', px, py, a, 2.0 * s, 3.1 * s, 'o@o', '#facc15', '#ffffff', 17 * s, glowOn);
       }
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: Math.max(24 * s, R), ry: Math.max(14 * s, R * 0.56), active: true, tag: 'A04', statusFx: 'SLOW' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: Math.max(24 * s, R), ry: Math.max(14 * s, R * FLOOR_SQUASH), active: true, tag: 'A04', statusFx: 'SLOW' });
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       if (fi >= 8 && fi <= 11) {
@@ -2433,11 +2434,11 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const famKey = `A05_THROWN_POT_${(fi - 8) % 4}`;
         drawSpriteOrAscii(ctx, g, famKey, gx, pyAir, lobT * 1.8, 2.3 * s, 3.6 * s, '[H]', '#d97706', '#fef08a', 24 * s, glowOn);
         if (fi >= 10) {
-          drawStage2GroundRingWithTether(ctx, g, gx, pyAir, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#f59e0b', 'A05', 'SLOW');
+          drawStage2GroundRingWithTether(ctx, g, gx, pyAir, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#f59e0b', 'A05', 'SLOW');
         }
       } else if (fi >= 12) {
         drawSpriteOrAscii(ctx, g, 'A05_SPLASH_RING', tPos.x, tPos.y - 10 * s, 0, 2.35 * s, 3.55 * s, '*~*', '#facc15', '#ffffff', 16 * s, glowOn);
-        drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 10 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#facc15', 'A05', 'SLOW');
+        drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 10 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#facc15', 'A05', 'SLOW');
       }
     } else if (atkId === 'A06') {
       const seed = sbState ? (sbState.honeyBearCastSeed || 0) : 0;
@@ -2446,7 +2447,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       for (const c of circles) {
         drawFloorRing(ctx, c.x, c.y, c.r * pulse, '#facc15', 0.20, 1);
         drawSpriteOrAscii(ctx, g, 'A06_DRUM_WAVE', c.x, c.y - 10 * s, 0, (c.isSelf ? 2.45 : 1.95) * s, (c.isSelf ? 3.7 : 2.95) * s, '((o))', '#fde047', '#ffffff', 14 * s, glowOn);
-        reg(g, { type: 'ellipse', x: c.x, y: c.y, rx: c.r * pulse, ry: c.r * 0.56 * pulse, active: true, tag: 'A06', statusFx: 'SLOW' });
+        reg(g, { type: 'ellipse', x: c.x, y: c.y, rx: c.r * pulse, ry: c.r * FLOOR_SQUASH * pulse, active: true, tag: 'A06', statusFx: 'SLOW' });
       }
     } else if (atkId === 'A07' && fi >= 10) {
       const startX = g.sockB_X ?? sx;
@@ -2505,7 +2506,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         statusFx: atkId === 'A03' ? 'SLOW' : ''
       });
     } else if (atkId === 'A02') {
-      [-0.22, 0, 0.22].forEach((da) => fireLinear('A02_WISP_ORB', '(~o~)', '#f59e0b', spec.rangePx, 17, 2.5, da, g.sockB_X ?? sx, g.sockB_Y ?? sy, spec.halfW * 0.56));
+      [-0.22, 0, 0.22].forEach((da) => fireLinear('A02_WISP_ORB', '(~o~)', '#f59e0b', spec.rangePx, 17, 2.5, da, g.sockB_X ?? sx, g.sockB_Y ?? sy, spec.halfW * FLOOR_SQUASH));
     } else if (atkId === 'A04') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       const R = spec.aoeR * s;
@@ -2513,7 +2514,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const ma = fi * 0.32 + (m * Math.PI * 2) / 3;
         drawSpriteOrAscii(ctx, g, 'A04_MOURNING_MIST', tPos.x + Math.cos(ma) * R * 0.42, tPos.y + Math.sin(ma) * R * 0.22 - 14 * s, ma * 0.2, 2.1 * s, 3.2 * s, '(~)', '#cbd5e1', '#f8fafc', 16 * s, glowOn);
       }
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, R, R * 0.56, '#94a3b8', 'A04', 'SLOW');
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, R, R * FLOOR_SQUASH, '#94a3b8', 'A04', 'SLOW');
     } else if (atkId === 'A05') {
       const positions = [0, 1, 2].map((i) => {
         const a = fi * 0.48 + (i * Math.PI * 2) / 3;
@@ -2599,7 +2600,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         drawSpriteOrAscii(ctx, g, 'A03_CAULDRON', gx, gy - Math.sin(lobT * Math.PI) * 95 * s - 12 * s, lobT * 2.5, 2.2 * s, 3.4 * s, '[POT]', '#f97316', '#fef08a', 20 * s, glowOn);
       } else {
         drawSpriteOrAscii(ctx, g, 'A03_BROTH_SPLASH', tPos.x, tPos.y - 12 * s, 0, 2.4 * s, 3.6 * s, '~*~', '#f97316', '#ffffff', 16 * s, glowOn);
-        drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 12 * s, tPos.x, tPos.y, R, R * 0.56, '#f97316', 'A03', 'BURN');
+        drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 12 * s, tPos.x, tPos.y, R, R * FLOOR_SQUASH, '#f97316', 'A03', 'BURN');
       }
     } else if (atkId === 'A04') {
       const reachT = t <= 0.55 ? t / 0.55 : (1 - t) / 0.45;
@@ -2635,7 +2636,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.24, 1);
       drawFloorRing(ctx, ox, oy, R * 0.62, '#facc15', 0.14, 1, true);
       drawSpriteOrAscii(ctx, g, 'A06_BELLY_QUAKE', ox, oy - 14 * s, 0, 2.5 * s, 3.7 * s, '((@))', '#ef4444', '#fef08a', 18 * s, glowOn);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A06' });
     } else if (atkId === 'A07' && fi >= 10) {
       const len = spec.rangePx * s;
       const cx = ox + aim.ux * len * ohkT;
@@ -2721,7 +2722,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const my = oy + Math.sin(a) * spec.aoeR * 0.44 * s;
       drawSpriteOrAscii(ctx, g, `A03_MALLET_${fi % 2}`, mx, my - 22 * s, a, 2.25 * s, 3.4 * s, '[==]', '#facc15', '#ffffff', 22 * s, glowOn, 1, 1, 0.25, true);
       drawStage2GroundRingWithTether(ctx, g, mx, my - 22 * s, mx, my, 34 * s, 19 * s, '#facc15', 'A02');
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A02' });
     } else if (atkId === 'A03') {
       // Mallet throw out (F6-F8), hover/spin at max range (F8-F10) while Wobble charges forward to catch/retrieve (F9-F13)
       const throwPhase = fi <= 9 ? Math.min(1, (fi - 6) / 2.5) : 1;
@@ -2747,12 +2748,12 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
           drawStage2GroundRingWithTether(ctx, g, g.sockA_X, g.sockA_Y, imp.x, imp.y, 44 * s, 24 * s, '#38bdf8', 'A04');
         }
         drawFloorRing(ctx, imp.x, imp.y, R, '#38bdf8', 0.28, 1);
-        reg(g, { type: 'ellipse', x: imp.x, y: imp.y, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
+        reg(g, { type: 'ellipse', x: imp.x, y: imp.y, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A04' });
       }
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       fireLinear('A05_TOMATO', '(X)', '#a855f7', tPos.dist / s, 19, 4, 0, sx, sy, 28, false, 'SLOW');
-      if (fi >= 10) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05', statusFx: 'SLOW' });
+      if (fi >= 10) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A05', statusFx: 'SLOW' });
     } else if (atkId === 'A06') {
       const R = spec.aoeR * s;
       if (fi >= 6 && fi <= 12 && Number.isFinite(g.sockA_X)) {
@@ -2766,7 +2767,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const cx = ox + Math.cos(a) * 145 * s;
         const cy = oy + Math.sin(a) * 86 * s;
         drawSpriteOrAscii(ctx, g, 'A04_BRINE_SPLASH', cx, cy - 10 * s, a, 1.9 * s, 2.9 * s, '~~~', '#60a5fa', '#ffffff', 16 * s, glowOn);
-        drawStage2GroundRingWithTether(ctx, g, cx, cy - 10 * s, cx, cy, R, R * 0.56, '#60a5fa', 'A06', 'SLOW');
+        drawStage2GroundRingWithTether(ctx, g, cx, cy - 10 * s, cx, cy, R, R * FLOOR_SQUASH, '#60a5fa', 'A06', 'SLOW');
       }
     } else if (atkId === 'A07' && fi >= 10) {
       fireLinear('A07_TOMATO_OHK', '((*))', '#c084fc', spec.rangePx, 24, 12, 0, sx, sy, spec.halfW, true);
@@ -2789,7 +2790,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2;
           const px = tPos.x + Math.cos(a) * R;
-          const py = tPos.y + Math.sin(a) * R * 0.56;
+          const py = tPos.y + Math.sin(a) * R * FLOOR_SQUASH;
           drawSpriteOrAscii(ctx, g, 'A01_PAGE_WHITE', px, py - 10 * s, a, 1.6 * s, 2.5 * s, '[~]', '#fef3c7', '#ffffff', 14 * s, glowOn);
           reg(g, { type: 'circle', x: px, y: py, r: 22 * s, active: fi >= 9, tag: 'A02' });
         }
@@ -2799,7 +2800,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + t * 3.2;
         const px = ox + Math.cos(a) * R;
-        const py = oy + Math.sin(a) * R * 0.56;
+        const py = oy + Math.sin(a) * R * FLOOR_SQUASH;
         drawSpriteOrAscii(ctx, g, 'A03_PAGE_FROST', px, py - 12 * s, a, 1.8 * s, 2.8 * s, '[*]', '#38bdf8', '#ffffff', 15 * s, glowOn);
         reg(g, { type: 'circle', x: px, y: py, r: 24 * s, active: true, tag: 'A03', statusFx: 'SLOW' });
       }
@@ -2811,11 +2812,11 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const by = tPos.y + Math.sin(i * 1.3) * 24 * s;
         drawSpriteOrAscii(ctx, g, 'A04_TOME_0', bx, by - (1 - drop) * 115 * s, drop * 2.4, 1.9 * s, 2.9 * s, '[B]', '#f43f5e', '#fef3c7', 16 * s, glowOn);
       }
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: fi >= 8, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: fi >= 8, tag: 'A04' });
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       drawSpriteOrAscii(ctx, g, 'A05_SILENCE_SEAL', tPos.x, tPos.y - 20 * s, 0, 2.2 * s, 3.4 * s, '[X]', '#e879f9', '#ffffff', 16 * s, glowOn);
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 20 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#a855f7', 'A05', 'SILENCE');
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 20 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#a855f7', 'A05', 'SILENCE');
     } else if (atkId === 'A06') {
       drawStage2LiveWeaponHitbox(ctx, g, {
         aim, ox, oy, s, glowOn,
@@ -2845,13 +2846,13 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       fireLinear('A01_BOULDER_0', '(#)', '#c8a484', tPos.dist / s, 22, 6, 0, sx, sy, 32);
       if (fi >= 10) {
-        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A02' });
         for (let i = 0; i < 4; i++) {
           const a = (i / 4) * Math.PI * 2 + 0.4;
           const sx0 = tPos.x + Math.cos(a) * spec.aoeR * 0.88 * s;
           const sy0 = tPos.y + Math.sin(a) * spec.aoeR * 0.52 * s;
           drawSpriteOrAscii(ctx, g, 'A02_SHARD', sx0, sy0 - 12 * s, a, 1.9 * s, 2.9 * s, '<#>', '#fde047', '#ffffff', 16 * s, glowOn);
-          reg(g, { type: 'ellipse', x: sx0, y: sy0, rx: 32 * s, ry: 32 * 0.56 * s, active: true, tag: 'A02' });
+          reg(g, { type: 'ellipse', x: sx0, y: sy0, rx: 32 * s, ry: 32 * FLOOR_SQUASH * s, active: true, tag: 'A02' });
         }
       }
     } else if (atkId === 'A03') {
@@ -2887,7 +2888,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const gx = ox + aim.ux * 95 * s * t;
       const gy = oy + aim.uy * 95 * s * t;
       drawSpriteOrAscii(ctx, g, 'A05_GRAB_CLAW', gx, gy - 20 * s, aim.ang, 2.35 * s, 3.55 * s, '((@))', '#f97316', '#ffffff', 22 * s, glowOn);
-      drawStage2GroundRingWithTether(ctx, g, gx, gy - 20 * s, ox, oy, spec.aoeR * s, spec.aoeR * 0.56 * s, '#f97316', 'A05');
+      drawStage2GroundRingWithTether(ctx, g, gx, gy - 20 * s, ox, oy, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#f97316', 'A05');
     } else if (atkId === 'A06') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#f97316', 0.22, 1);
@@ -2895,7 +2896,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const a = fi * 0.45 + (i * Math.PI) / 2;
         drawSpriteOrAscii(ctx, g, 'A06_TITAN_AURA', ox + Math.cos(a) * R * 0.58, oy + Math.sin(a) * R * 0.34 - 28 * s, a, 1.85 * s, 2.85 * s, '<#>', '#fde047', '#ffffff', 16 * s, glowOn);
       }
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A06' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A06' });
     } else if (atkId === 'A07' && fi >= 10) {
       fireLinear('A07_SKIP_SLAB', '(o)', '#fde047', spec.rangePx, 20, 10, 0, sx, sy, spec.halfW, true);
     }
@@ -2950,7 +2951,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const yAir = ty - (1 - t) * 145 * s;
         drawGroundShadow(ctx, tx, ty, 16 * s, 8 * s, '#d4af37');
         drawSpriteOrAscii(ctx, g, 'A05_ROCKET', tx, yAir, 0, 2.0 * s, 3.1 * s, 'v#v', '#d4af37', '#f43f5e', 20 * s, glowOn);
-        if (fi >= 9) reg(g, { type: 'ellipse', x: tx, y: ty, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05' });
+        if (fi >= 9) reg(g, { type: 'ellipse', x: tx, y: ty, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A05' });
       });
     } else if (atkId === 'A06') {
       [-0.36, -0.12, 0.12, 0.36].forEach((da) => fireLinear('A05_ROCKET', '=>*', '#f43f5e', spec.rangePx, 17, 0, da, sx, sy, spec.halfW * 0.6));
@@ -2959,7 +2960,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const R = spec.aoeR * s;
       drawFloorRing(ctx, tPos.x, tPos.y, R, '#f43f5e', 0.25, 1, true);
       drawSpriteOrAscii(ctx, g, 'A07_LANDMINE', tPos.x, tPos.y - 8 * s, 0, 2.3 * s, 3.5 * s, '[X]', '#d4af37', '#f43f5e', 20 * s, glowOn);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: R, ry: R * FLOOR_SQUASH, active: true, isOhk: true, tag: 'A07' });
     }
     return;
   }
@@ -2979,7 +2980,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
           }
         }
       }
-      if (fi >= 10) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+      if (fi >= 10) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A02' });
     } else if (atkId === 'A03') {
       drawCrispMultiSheathBeam(ctx, sx, sy, ox, oy, aim.ang, spec.rangePx * s, spec.halfW * s, '#a855f7', '#fde047', '#ffffff', s, g, 'A01_STAR', 'A03', glowOn);
     } else if (atkId === 'A04') {
@@ -3009,12 +3010,12 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
     } else if (atkId === 'A06') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       drawSpriteOrAscii(ctx, g, 'A06_GRAVITY_VORTEX', tPos.x, tPos.y - 14 * s, -fi * 0.45, 2.4 * s, 3.6 * s, '((*))', '#a855f7', '#ffffff', 24 * s, glowOn);
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#a855f7', 'A06', 'PULL');
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#a855f7', 'A06', 'PULL');
     } else if (atkId === 'A07' && fi >= 10) {
       const R = spec.aoeR * s * Math.min(1, 0.35 + ohkT * 0.68);
       drawFloorRing(ctx, ox, oy, R, '#fde047', 0.32, 1);
       drawSpriteOrAscii(ctx, g, 'A07_SUPERNOVA', ox, oy - 34 * s, ohkT * 2, 2.5 * s, 3.8 * s, '*SUPERNOVA*', '#fef08a', '#ffffff', 16 * s, glowOn);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, isOhk: true, tag: 'A07' });
     }
     return;
   }
@@ -3024,12 +3025,12 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
     if (atkId === 'A01') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       fireLinear('A01_PEEL', ')', '#facc15', tPos.dist / s, 18, 8, 0, sx, sy, 24);
-      if (fi >= 9) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A01', statusFx: 'SLOW' });
+      if (fi >= 9) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A01', statusFx: 'SLOW' });
     } else if (atkId === 'A02') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       fireLinear('A02_BUNCH', ')))', '#facc15', tPos.dist / s, 20, 6, 0, sx, sy, 26);
       if (fi >= 10) {
-        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A02' });
+        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A02' });
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
           drawSpriteOrAscii(ctx, g, 'A01_PEEL', tPos.x + Math.cos(a) * 58 * s, tPos.y + Math.sin(a) * 36 * s - 12 * s, a, 1.7 * s, 2.6 * s, ')', '#fef08a', '#ffffff', 18 * s, glowOn);
@@ -3066,7 +3067,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const tx = base.x + Math.cos(a) * 82 * s;
         const ty = base.y + Math.sin(a) * 48 * s;
         drawSpriteOrAscii(ctx, g, 'A02_BUNCH', tx, ty - (1 - t) * 110 * s, fi, 1.8 * s, 2.8 * s, ')', '#facc15', '#ffffff', 18 * s, glowOn);
-        if (fi >= 9) reg(g, { type: 'ellipse', x: tx, y: ty, rx: R, ry: R * 0.56, active: true, tag: atkId });
+        if (fi >= 9) reg(g, { type: 'ellipse', x: tx, y: ty, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: atkId });
       }
     } else if (atkId === 'A07' && fi >= 10) {
       fireLinear(`A07_CROWN_${fi % 2}`, '{W}', '#fde047', spec.rangePx, 26, 10, 0, sx, sy, spec.halfW, true);
@@ -3081,14 +3082,14 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
     } else if (atkId === 'A03') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       drawSpriteOrAscii(ctx, g, 'A03_CHRONO_SUNDIAL', tPos.x, tPos.y - 14 * s, 0, 2.25 * s, 3.45 * s, '[T]', '#38bdf8', '#ffffff', 16 * s, glowOn);
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#38bdf8', 'A03', 'SLOW');
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 14 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#38bdf8', 'A03', 'SLOW');
     } else if (atkId === 'A04') {
       const R = spec.aoeR * s;
       for (let i = 0; i < 6; i++) {
         const a = fi * 0.5 + (i / 6) * Math.PI * 2;
         drawSpriteOrAscii(ctx, g, 'A04_SHIELD_GEAR', ox + Math.cos(a) * R * 0.85, oy + Math.sin(a) * R * 0.48 - 20 * s, a, 1.8 * s, 2.8 * s, '[O]', '#fbbf24', '#ffffff', 18 * s, glowOn);
       }
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A04' });
     } else if (atkId === 'A05') {
       drawStage2LiveWeaponHitbox(ctx, g, {
         aim, ox, oy, s, glowOn,
@@ -3119,9 +3120,9 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const sweep = ((fi - 6) / 10) * Math.PI * 2;
       const R = spec.aoeR * s;
       const hx1 = ox + Math.cos(sweep) * R;
-      const hy1 = oy + Math.sin(sweep) * R * 0.56;
+      const hy1 = oy + Math.sin(sweep) * R * FLOOR_SQUASH;
       const hx2 = ox + Math.cos(sweep * 0.5 + 1.2) * R * 0.65;
-      const hy2 = oy + Math.sin(sweep * 0.5 + 1.2) * R * 0.56 * 0.65;
+      const hy2 = oy + Math.sin(sweep * 0.5 + 1.2) * R * FLOOR_SQUASH * 0.65;
       const a1 = Math.atan2(hy1 - oy, hx1 - ox);
       const a2 = Math.atan2(hy2 - oy, hx2 - ox);
       const d1 = Math.hypot(hx1 - ox, hy1 - oy);
@@ -3153,7 +3154,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + t * 2.5;
         const px = ox + Math.cos(a) * R;
-        const py = oy + Math.sin(a) * R * 0.56;
+        const py = oy + Math.sin(a) * R * FLOOR_SQUASH;
         drawSpriteOrAscii(ctx, g, 'A02_CANDY', px, py - 12 * s, a, 1.8 * s, 2.8 * s, '<>', i % 2 ? '#e879f9' : '#f43f5e', '#ffffff', 16 * s, glowOn);
         reg(g, { type: 'circle', x: px, y: py, r: 22 * s, active: true, tag: 'A02' });
       }
@@ -3197,7 +3198,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const a = fi * 0.45 + (i / 8) * Math.PI * 2;
         drawSpriteOrAscii(ctx, g, 'A06_SUGAR_DUST', ox + Math.cos(a) * R * 0.68, oy + Math.sin(a) * R * 0.38 - 14 * s, a, 1.75 * s, 2.65 * s, '*', '#fbcfe8', '#ffffff', 16 * s, glowOn);
       }
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A06', statusFx: 'SLOW' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A06', statusFx: 'SLOW' });
     } else if (atkId === 'A07' && fi >= 10) {
       fireLinear('A07_GOBSTOPPER', '(@)', '#e879f9', spec.rangePx, 20 + ohkT * 20, 9, 0, sx, sy, spec.halfW, true);
     }
@@ -3273,12 +3274,12 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const cx = ox + Math.cos(a) * 140 * s;
         const cy = oy + Math.sin(a) * 84 * s;
         drawSpriteOrAscii(ctx, g, 'A03_THORN', cx, cy - 14 * s, 0, 1.9 * s, 2.9 * s, '/|\\', '#22c55e', '#fb7185', 20 * s, glowOn);
-        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * 0.56, active: true, tag: 'A03' });
+        reg(g, { type: 'ellipse', x: cx, y: cy, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A03' });
       }
     } else if (atkId === 'A04') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
-      const rx = spec.aoeR * 0.64 * s;
-      const ry = rx * 0.58;
+      const rx = spec.aoeR * s;
+      const ry = rx * FLOOR_SQUASH;
       const arcsDeg = [[18, 102], [138, 222], [258, 342]];
       arcsDeg.forEach(([d0, d1]) => {
         for (let step = 0; step < 4; step++) {
@@ -3297,12 +3298,12 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       drawSpriteOrAscii(ctx, g, 'A05_VINE_WHIP', ox, oy - 20 * s, a, 2.3 * s, 3.5 * s, '~~~*', '#22c55e', '#fef08a', 20 * s, glowOn, whipStretch, 1.0, 0.08, true);
       drawSpriteOrAscii(ctx, g, 'A05_VINE_WHIP', ox, oy - 20 * s, a + Math.PI, 2.3 * s, 3.5 * s, '~~~*', '#22c55e', '#fef08a', 20 * s, glowOn, whipStretch, 1.0, 0.08, true);
       if (fi >= 7 && fi <= 12) {
-        drawStage2GroundRingWithTether(ctx, g, ox + Math.cos(a) * R * 0.8, oy + Math.sin(a) * R * 0.44 - 16 * s, ox, oy, R, R * 0.56, '#22c55e', 'A05');
+        drawStage2GroundRingWithTether(ctx, g, ox + Math.cos(a) * R * 0.8, oy + Math.sin(a) * R * 0.44 - 16 * s, ox, oy, R, R * FLOOR_SQUASH, '#22c55e', 'A05');
       }
     } else if (atkId === 'A06') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       drawSpriteOrAscii(ctx, g, 'A06_SEED', tPos.x, tPos.y - 14 * s, 0, 2.1 * s, 3.2 * s, '~~~ROOTS~~~', '#84cc16', '#ffffff', 16 * s, glowOn);
-      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A06', statusFx: 'SLOW' });
+      reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A06', statusFx: 'SLOW' });
     } else if (atkId === 'A07' && fi >= 10) {
       fireLinear('A07_LANCE', '===>>>', '#fb7185', spec.rangePx, 24, 0, 0, sx, sy, spec.halfW, true);
     }
@@ -3319,13 +3320,13 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const cx = tPos.x + k * 78 * s;
         const cy = tPos.y + (k === 0 ? -24 : 24) * s;
         drawSpriteOrAscii(ctx, g, 'A02_TENTACLE_WHIP', cx, cy - 18 * s, fi * 0.35 - Math.PI * 0.4, 2.2 * s, 3.4 * s, '~S~', '#06b6d4', '#ecfeff', 20 * s, glowOn, 1.0, 1.0, 0.25, true);
-        drawStage2GroundRingWithTether(ctx, g, cx, cy - 18 * s, cx, cy, spec.aoeR * s, spec.aoeR * 0.56 * s, '#06b6d4', 'A02');
+        drawStage2GroundRingWithTether(ctx, g, cx, cy - 18 * s, cx, cy, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#06b6d4', 'A02');
       });
     } else if (atkId === 'A03') {
       const R = spec.aoeR * s * Math.min(1, 0.35 + t * 0.70);
       drawFloorRing(ctx, ox, oy, R, '#22d3ee', 0.28, 1);
       drawSpriteOrAscii(ctx, g, 'A03_ANCHOR', ox + Math.cos(fi) * R * 0.7, oy + Math.sin(fi) * R * 0.4 - 16 * s, fi * 0.5, 2.0 * s, 3.1 * s, '[+]', '#22d3ee', '#ffffff', 20 * s, glowOn);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A03' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A03' });
     } else if (atkId === 'A04') {
       const R = spec.aoeR * s;
       drawFloorRing(ctx, ox, oy, R, '#22d3ee', 0.22, 1);
@@ -3333,17 +3334,17 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const a = fi * 0.45 + (i * Math.PI) / 2;
         drawSpriteOrAscii(ctx, g, 'A04_ABYSS_CREST', ox + Math.cos(a) * R * 0.55, oy + Math.sin(a) * R * 0.32 - 32 * s, a, 1.9 * s, 2.9 * s, '<#>', '#67e8f9', '#ffffff', 16 * s, glowOn);
       }
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, tag: 'A04' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, tag: 'A04' });
     } else if (atkId === 'A05') {
       fireLinear('A05_SHARK_FIN', '/^\\', '#38bdf8', spec.rangePx, 24, 0, 0, sx, sy, spec.halfW);
     } else if (atkId === 'A06') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       drawSpriteOrAscii(ctx, g, 'A06_SHARK_JAWS', tPos.x, tPos.y - 20 * s, 0, 2.4 * s, 3.6 * s, '<JAWS>', '#67e8f9', '#ffffff', 22 * s, glowOn, 1.0, 0.9 + Math.abs(Math.sin(fi)) * 0.3, 0.5, false);
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 20 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#06b6d4', 'A06');
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 20 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#06b6d4', 'A06');
     } else if (atkId === 'A07' && fi >= 10) {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       drawSpriteOrAscii(ctx, g, 'A07_BREACH_JAWS_OHK', tPos.x, tPos.y - 28 * s, 0, 2.8 * s, 4.2 * s, '/^JAWS^\\', '#ef4444', '#ecfeff', 24 * s, glowOn, 1.05, 0.95 + ohkT * 0.3, 0.5, false);
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 28 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#ef4444', 'A07', '', true);
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 28 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#ef4444', 'A07', '', true);
     }
     return;
   }
@@ -3356,7 +3357,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const midR = (outerR + innerR) * 0.5;
       const a = aim.ang + (t - 0.5) * 2.1;
       const tipX = ox + Math.cos(a) * midR;
-      const tipY = oy + Math.sin(a) * midR * 0.56 - 14 * s;
+      const tipY = oy + Math.sin(a) * midR * FLOOR_SQUASH - 14 * s;
       const rootX = g.gripSockX ?? sx;
       const rootY = g.gripSockY ?? sy;
       ctx.save();
@@ -3368,7 +3369,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       ctx.stroke();
       ctx.restore();
       drawSpriteOrAscii(ctx, g, 'A01_BULLWHIP_LASH', tipX, tipY, a + Math.PI * 0.5, 2.4 * s, 3.6 * s, '~~~*', '#facc15', '#ffffff', 22 * s, glowOn);
-      reg(g, { type: 'ring_arc', x: ox, y: oy, rx: midR, ry: midR * 0.56, thickness: (outerR - innerR), active: fi >= 7 && fi <= 12, tag: 'A01' });
+      reg(g, { type: 'ring_arc', x: ox, y: oy, rx: midR, ry: midR * FLOOR_SQUASH, thickness: (outerR - innerR), active: fi >= 7 && fi <= 12, tag: 'A01' });
     } else if (atkId === 'A02') {
       const rootX = g.gripSockX ?? sx;
       const rootY = g.gripSockY ?? sy;
@@ -3397,11 +3398,11 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const cy = oy + aim.uy * 135 * s;
       drawSpriteOrAscii(ctx, g, 'A03_PURPLE_WHIP_FLURRY', cx, cy - 16 * s, fi * 0.8, 2.35 * s, 3.55 * s, '~~~*~~~', '#a855f7', '#ffffff', 20 * s, glowOn);
       drawSpriteOrAscii(ctx, g, 'A03_PURPLE_WHIP_FLURRY', cx, cy - 16 * s, -fi * 0.8 + 1.5, 2.15 * s, 3.25 * s, '~~~', '#e879f9', '#ffffff', 16 * s, glowOn);
-      drawStage2GroundRingWithTether(ctx, g, cx, cy - 16 * s, cx, cy, spec.aoeR * s, spec.aoeR * 0.56 * s, '#a855f7', 'A03');
+      drawStage2GroundRingWithTether(ctx, g, cx, cy - 16 * s, cx, cy, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#a855f7', 'A03');
     } else if (atkId === 'A04') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       drawSpriteOrAscii(ctx, g, 'A04_PITFALL_TRAP', tPos.x, tPos.y - 4 * s, 0, 2.4 * s, 3.6 * s, '(PIT)', '#d97706', '#fef3c7', 16 * s, glowOn);
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 4 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#d97706', 'A04', 'ROOT');
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 4 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#d97706', 'A04', 'ROOT');
     } else if (atkId === 'A05') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       if (fi < 10) {
@@ -3469,7 +3470,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       const yAir = tPos.y - (1 - t) * 150 * s;
       drawGroundShadow(ctx, tPos.x, tPos.y, 20 * s, 9 * s);
       drawSpriteOrAscii(ctx, g, 'A05_METEOR', tPos.x, yAir, fi * 0.5, 2.3 * s, 3.5 * s, '((*))', '#ef4444', '#fef08a', 26 * s, glowOn);
-      if (fi >= 9) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A05' });
+      if (fi >= 9) reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A05' });
     } else if (atkId === 'A06') {
       const tPos = getClampedTarget(ox, oy, aim, spec.rangePx, s);
       [-1, 0, 1].forEach((k) => {
@@ -3477,12 +3478,12 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         const by = tPos.y + Math.abs(k) * 10 * s;
         drawSpriteOrAscii(ctx, g, 'A06_THUNDER_BOLT', bx, by - 34 * s, 0, 2.1 * s, 3.2 * s, '/|/', '#facc15', '#ffffff', 20 * s, glowOn, 1.0, 1.25, 0.5, false);
       });
-      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 34 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * 0.56 * s, '#facc15', 'A06');
+      drawStage2GroundRingWithTether(ctx, g, tPos.x, tPos.y - 34 * s, tPos.x, tPos.y, spec.aoeR * s, spec.aoeR * FLOOR_SQUASH * s, '#facc15', 'A06');
     } else if (atkId === 'A07' && fi >= 10) {
       const R = spec.aoeR * s * Math.min(1, 0.35 + ohkT * 0.68);
       drawFloorRing(ctx, ox, oy, R, '#18181b', 0.42, 1);
       drawSpriteOrAscii(ctx, g, 'A07_BLACK_HEART', ox, oy - 30 * s, 0, 2.5 * s, 3.8 * s, '<BLACK HEART>', '#ef4444', '#ffffff', 20 * s, glowOn, 1.15 + ohkT * 0.45, 1.15 + ohkT * 0.45, 0.5, false);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, isOhk: true, tag: 'A07' });
     }
     return;
   }
@@ -3501,7 +3502,7 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + fi * 0.36;
         const px = ox + Math.cos(a) * R;
-        const py = oy + Math.sin(a) * R * 0.56;
+        const py = oy + Math.sin(a) * R * FLOOR_SQUASH;
         drawSpriteOrAscii(ctx, g, orbFam, px, py - 18 * s, a, 1.9 * s, 2.9 * s, isPip ? '<*>' : '<>', th.primary, '#ffffff', 17 * s, glowOn);
         reg(g, { type: 'circle', x: px, y: py, r: 24 * s, active: true, tag: atkId });
       }
@@ -3548,13 +3549,13 @@ export function drawStage2ActiveEffects(ctx, bossId, atkId, fi, g, glowOn = true
         drawGroundShadow(ctx, tPos.x, tPos.y + 6 * s, 18 * s, 8 * s);
         drawSpriteOrAscii(ctx, g, mirrorFam, tPos.x, tPos.y - 24 * s, 0, 2.3 * s, 3.5 * s, '[ECHO 6s]', '#e879f9', '#ffffff', 14 * s, glowOn);
         drawAsciiToken(ctx, tPos.x, tPos.y - 44 * s, '1HP', '#fef08a', '#ffffff', 9 * s, 0, false);
-        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * 0.56 * s, active: true, tag: 'A06_1HP' });
+        reg(g, { type: 'ellipse', x: tPos.x, y: tPos.y, rx: spec.aoeR * s, ry: spec.aoeR * FLOOR_SQUASH * s, active: true, tag: 'A06_1HP' });
       }
     } else if (atkId === 'A07' && fi >= 10) {
       const R = spec.aoeR * s * Math.min(1, 0.35 + ohkT * 0.68);
       drawFloorRing(ctx, ox, oy, R, '#ef4444', 0.34, 1);
       drawSpriteOrAscii(ctx, g, novaFam, ox, oy - 30 * s, ohkT * 1.4, 2.6 * s, 3.9 * s, isPip ? '*SOLAR NOVA*' : '*ECLIPSE NOVA*', '#fef08a', '#ffffff', 17 * s, glowOn, 1.2 + ohkT * 0.55, 1.2 + ohkT * 0.55, 0.5, false);
-      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * 0.56, active: true, isOhk: true, tag: 'A07' });
+      reg(g, { type: 'ellipse', x: ox, y: oy, rx: R, ry: R * FLOOR_SQUASH, active: true, isOhk: true, tag: 'A07' });
     }
   }
 }
