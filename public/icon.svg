@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#070b14"/>
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="#eab308" stroke-width="14"/>
+  <polygon points="256,74 398,256 256,438 114,256" fill="#131c31" stroke="#38bdf8" stroke-width="10"/>
+  <text x="256" y="294" text-anchor="middle" font-family="monospace" font-weight="900" font-size="148" fill="#fef08a">K</text>
+</svg>
