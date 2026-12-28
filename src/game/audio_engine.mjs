@@ -63,6 +63,7 @@ export const FOLEY_EVENT_CATALOG = Object.freeze([
   'meleeSwing', 'meleeHit', 'parryBlock', 'ohkWarning', 'bossRoar', 'bossWindup', 'dropSpawn', 'uiConfirm',
   'clink', 'jump', 'dodge', 'uiHover', 'uiMove', 'uiError',
   'bossBark', 'bossIdle', 'jaminaLine', 'porkKingOink', 'shieldReact',
+  'steelDraw', 'bungeeSnap', 'cardFlick', 'iceFracture', 'chainRattle', 'cannonBroadside', 'damageChunk', 'hookLatch',
 ]);
 
 export const AUDIO_EVENT_THROTTLES_MS = Object.freeze({
@@ -152,6 +153,124 @@ export const AUDIO_EVENT_CAPTIONS = Object.freeze({
 export const SECRET_PACK_AUDIO_FALLBACK_NOTE =
   'core_secrets.kpack.json is baked (CMP-08, fallback:false); secret encounter cues combine baked sprite triggers with procedural WebAudio synthesis.';
 
+export const NOISE_BUFFER_TYPES = Object.freeze(['white', 'pink', 'metallic']);
+
+export const DEFAULT_CUSTOM_SFX_PATCHES = Object.freeze({
+  sfx_riser_flame: {
+    id: 'sfx_riser_flame',
+    label: 'Solar Flame Windup Riser',
+    waveform: 'sawtooth',
+    startFreqHz: 145,
+    endFreqHz: 560,
+    durationSec: 0.36,
+    attackSec: 0.025,
+    releaseSec: 0.10,
+    filterType: 'bandpass',
+    filterStartHz: 320,
+    filterEndHz: 2400,
+    filterQ: 3.2,
+    noiseType: 'pink',
+    noiseMix: 0.28,
+    gain: 0.28,
+    impactTransient: {
+      enabled: true,
+      delaySec: 0.34,
+      subFreqHz: 78,
+      noiseType: 'white',
+      noiseBurstSec: 0.11,
+      gain: 0.36,
+    },
+  },
+  sfx_impact_slam: {
+    id: 'sfx_impact_slam',
+    label: 'Seismic Ground Slam',
+    waveform: 'triangle',
+    startFreqHz: 140,
+    endFreqHz: 42,
+    durationSec: 0.28,
+    attackSec: 0.008,
+    releaseSec: 0.18,
+    filterType: 'lowpass',
+    filterStartHz: 1600,
+    filterEndHz: 180,
+    filterQ: 1.8,
+    noiseType: 'metallic',
+    noiseMix: 0.42,
+    gain: 0.36,
+    impactTransient: {
+      enabled: true,
+      delaySec: 0,
+      subFreqHz: 58,
+      noiseType: 'pink',
+      noiseBurstSec: 0.14,
+      gain: 0.40,
+    },
+  },
+  sfx_arcane_shatter: {
+    id: 'sfx_arcane_shatter',
+    label: 'Crystalline Arcane Shatter',
+    waveform: 'sine',
+    startFreqHz: 1480,
+    endFreqHz: 620,
+    durationSec: 0.24,
+    attackSec: 0.01,
+    releaseSec: 0.14,
+    filterType: 'highpass',
+    filterStartHz: 2200,
+    filterEndHz: 680,
+    filterQ: 4.5,
+    noiseType: 'metallic',
+    noiseMix: 0.35,
+    gain: 0.26,
+    impactTransient: {
+      enabled: false,
+      delaySec: 0,
+      subFreqHz: 90,
+      noiseType: 'metallic',
+      noiseBurstSec: 0.08,
+      gain: 0.25,
+    },
+  },
+});
+
+function clampAudioNum(v, lo, hi, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(lo, Math.min(hi, n));
+}
+
+export function normalizeSynthPatchSpec(raw = {}, fallbackId = 'custom_sfx') {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const validWaves = ['sine', 'triangle', 'sawtooth', 'square'];
+  const validFilters = ['lowpass', 'highpass', 'bandpass', 'notch', 'peaking'];
+  const imp = r.impactTransient && typeof r.impactTransient === 'object' ? r.impactTransient : {};
+  return {
+    id: String(r.id || fallbackId).slice(0, 64),
+    label: String(r.label || r.id || fallbackId).slice(0, 80),
+    waveform: validWaves.includes(r.waveform) ? r.waveform : 'sawtooth',
+    startFreqHz: clampAudioNum(r.startFreqHz, 35, 6000, 180),
+    endFreqHz: clampAudioNum(r.endFreqHz, 35, 6000, 520),
+    durationSec: clampAudioNum(r.durationSec, 0.03, 2.5, 0.30),
+    attackSec: clampAudioNum(r.attackSec, 0.002, 0.8, 0.02),
+    releaseSec: clampAudioNum(r.releaseSec, 0.01, 1.5, 0.10),
+    filterType: validFilters.includes(r.filterType) ? r.filterType : 'bandpass',
+    filterStartHz: clampAudioNum(r.filterStartHz, 60, 12000, 420),
+    filterEndHz: clampAudioNum(r.filterEndHz, 60, 12000, 2200),
+    filterQ: clampAudioNum(r.filterQ, 0.3, 18, 2.4),
+    noiseType: NOISE_BUFFER_TYPES.includes(r.noiseType) ? r.noiseType : 'white',
+    noiseMix: clampAudioNum(r.noiseMix, 0, 1, 0.22),
+    gain: clampAudioNum(r.gain, 0.02, 0.8, 0.28),
+    impactTransient: {
+      enabled: Boolean(imp.enabled),
+      delaySec: clampAudioNum(imp.delaySec, 0, 2.0, 0),
+      subFreqHz: clampAudioNum(imp.subFreqHz, 32, 420, 72),
+      noiseType: NOISE_BUFFER_TYPES.includes(imp.noiseType) ? imp.noiseType : 'white',
+      noiseBurstSec: clampAudioNum(imp.noiseBurstSec, 0.02, 0.6, 0.10),
+      gain: clampAudioNum(imp.gain, 0.02, 0.8, 0.34),
+    },
+  };
+}
+
 export class KizunaAudioEngine {
   constructor() {
     this.ctx = null;
@@ -165,6 +284,8 @@ export class KizunaAudioEngine {
     this.masterVol = 0.75;
     this.bgmVol = 0.38;
     this.sfxVol = 0.8;
+    this.ambienceVol = 0.45;
+    this.cinematicsVol = 0.85;
     this.muted = false;
     this.suspended = false;
     this.wasBgmPlayingBeforeSuspend = false;
@@ -191,6 +312,11 @@ export class KizunaAudioEngine {
     this.phase2 = false;
     this.biomeIndex = 0;
     this.currentBossIds = [];
+    this.noiseBuffers = null;
+    this.customSynthPatches = new Map(
+      Object.entries(DEFAULT_CUSTOM_SFX_PATCHES).map(([k, v]) => [k, normalizeSynthPatchSpec(v, k)])
+    );
+    this.customBgmMotifs = new Map();
   }
 
   unlock() {
@@ -270,12 +396,225 @@ export class KizunaAudioEngine {
     this.sfxGain.connect(this.masterGain);
     this.bgmGain.connect(this.duckGain);
     this.duckGain.connect(this.masterGain);
+    this._ensureNoiseBuffers(ctx);
   }
 
-  setVolumes({ masterVol, bgmVol, sfxVol } = {}) {
+  _ensureNoiseBuffers(ctx) {
+    if (!ctx || typeof ctx.createBuffer !== 'function') return null;
+    if (this.noiseBuffers && this.noiseBuffers._ctx === ctx) return this.noiseBuffers;
+    const sr = ctx.sampleRate || 44100;
+    const len = Math.max(512, Math.floor(sr * 1.0));
+
+    // Deterministic seeded PRNG so noise buffers stay consistent across runs
+    let seed = 0x51a7c0de >>> 0;
+    const nextRand = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return (seed / 0xffffffff) * 2 - 1;
+    };
+
+    const white = ctx.createBuffer(1, len, sr);
+    const wData = white.getChannelData(0);
+    for (let i = 0; i < len; i++) wData[i] = nextRand();
+
+    const pink = ctx.createBuffer(1, len, sr);
+    const pData = pink.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const wn = nextRand();
+      b0 = 0.99765 * b0 + wn * 0.099046;
+      b1 = 0.96300 * b1 + wn * 0.2965164;
+      b2 = 0.57000 * b2 + wn * 1.0526913;
+      pData[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + wn * 0.1848) * 0.22));
+    }
+
+    const metallic = ctx.createBuffer(1, len, sr);
+    const mData = metallic.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const ring = Math.sin(t * 2 * Math.PI * 1430) * Math.sin(t * 2 * Math.PI * 2270) * 0.55;
+      mData[i] = Math.max(-1, Math.min(1, ring + nextRand() * 0.45));
+    }
+
+    this.noiseBuffers = { _ctx: ctx, white, pink, metallic };
+    return this.noiseBuffers;
+  }
+
+  registerCustomSfxPatches(patchMap = {}) {
+    if (!patchMap || typeof patchMap !== 'object') return 0;
+    let count = 0;
+    for (const [id, spec] of Object.entries(patchMap)) {
+      if (!spec || typeof spec !== 'object') continue;
+      this.customSynthPatches.set(id, normalizeSynthPatchSpec({ ...spec, id }, id));
+      count++;
+    }
+    return count;
+  }
+
+  clearCustomSfxPatches() {
+    this.customSynthPatches = new Map(
+      Object.entries(DEFAULT_CUSTOM_SFX_PATCHES).map(([k, v]) => [k, normalizeSynthPatchSpec(v, k)])
+    );
+  }
+
+  registerCustomBgmMotif(bossId, motifSpec) {
+    if (!bossId || !motifSpec || typeof motifSpec !== 'object') return false;
+    if (bossId === 'pip' || bossId === 'pop') return false;
+    const rawSteps = Array.isArray(motifSpec.steps) ? motifSpec.steps : (Array.isArray(motifSpec.notes) ? motifSpec.notes : []);
+    const notes = rawSteps.map((hz) => Math.max(0, Math.min(1400, Number(hz) || 0))).filter((hz) => hz > 0);
+    if (notes.length === 0) return false;
+    const validWaves = ['sine', 'triangle', 'sawtooth', 'square'];
+    this.customBgmMotifs.set(String(bossId), {
+      id: `custom_bgm_${bossId}`,
+      wave: validWaves.includes(motifSpec.waveform || motifSpec.wave) ? (motifSpec.waveform || motifSpec.wave) : 'square',
+      notes,
+      phase2PitchMult: Math.max(0.75, Math.min(1.5, Number(motifSpec.phase2PitchMult) || 1.122)),
+      bpm: Math.max(70, Math.min(210, Number(motifSpec.bpm) || 128)),
+    });
+    return true;
+  }
+
+  clearCustomBgmMotifs() {
+    this.customBgmMotifs.clear();
+  }
+
+  /**
+   * Data-driven WebAudio synth player supporting windup pitch risers, cached noise bursts,
+   * BiquadFilterNode frequency sweeps, and impact transients.
+   * Reuses sfxGain, compressor limiter, reverb send, voice cap, and throttling.
+   */
+  playSynthPatch(patchSpecOrId, opts = {}) {
+    if (this.muted || this.suspended) return false;
+    const rawPatch = typeof patchSpecOrId === 'string'
+      ? this.customSynthPatches.get(patchSpecOrId)
+      : patchSpecOrId;
+    if (!rawPatch || typeof rawPatch !== 'object') return false;
+    const patch = normalizeSynthPatchSpec(rawPatch, rawPatch.id || 'patch');
+
+    if (!this.ctx && typeof window !== 'undefined') this.unlock();
+    if (!this.ctx || this.ctx.state !== 'running') return false;
+
+    const nowMs = Date.now();
+    const throttleKey = `patch:${patch.id}`;
+    const throttleMs = Number.isFinite(opts.throttleMs) ? opts.throttleMs : 45;
+    if (throttleMs > 0) {
+      const prevMs = this.lastPlayedAt.get(throttleKey) || 0;
+      if (nowMs - prevMs < throttleMs) {
+        this.throttledEvents++;
+        return false;
+      }
+      this.lastPlayedAt.set(throttleKey, nowMs);
+    }
+
+    const baseTime = this.ctx.currentTime || 0;
+    this._reapExpiredVoices(baseTime);
+    const priority = Boolean(opts.priority);
+    const hardCap = priority ? (this.maxVoices + this.priorityVoiceHeadroom) : this.maxVoices;
+    if (this.activeVoices >= hardCap) return false;
+
+    const startAt = baseTime + Math.max(0, Number(opts.delaySec) || 0);
+    const dur = patch.durationSec;
+    const peakGain = patch.gain * (Number.isFinite(opts.gainScale) ? opts.gainScale : 1);
+
+    // Optional BiquadFilterNode envelope sweep
+    let busEntry = this.sfxGain;
+    let filter = null;
+    if (typeof this.ctx.createBiquadFilter === 'function') {
+      filter = this.ctx.createBiquadFilter();
+      filter.type = patch.filterType;
+      filter.Q?.setValueAtTime?.(patch.filterQ, startAt);
+      filter.frequency?.setValueAtTime?.(patch.filterStartHz, startAt);
+      filter.frequency?.exponentialRampToValueAtTime?.(Math.max(40, patch.filterEndHz), startAt + dur);
+      filter.connect(this.sfxGain);
+      if (this.reverbAvailable && this.reverbEnabled && this.reverbNode) {
+        try { filter.connect(this.reverbNode); } catch (_err) { /* ignore */ }
+      }
+      busEntry = filter;
+    }
+
+    // 1. Primary pitched oscillator (windup riser / sweep)
+    const osc = this.ctx.createOscillator();
+    const oscGain = this.ctx.createGain();
+    osc.type = patch.waveform;
+    osc.frequency.setValueAtTime(patch.startFreqHz, startAt);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(35, patch.endFreqHz), startAt + dur);
+    oscGain.gain.setValueAtTime(0.0001, startAt);
+    oscGain.gain.linearRampToValueAtTime(Math.max(0.001, peakGain), startAt + Math.min(patch.attackSec, dur * 0.5));
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+    osc.connect(oscGain);
+    oscGain.connect(busEntry);
+
+    const oscVoice = { osc, gainNode: oscGain, startAt, stopAt: startAt + dur + 0.02, tag: `patch:${patch.id}` };
+    this._trackVoice(oscVoice);
+    osc.onended = () => this._releaseVoice(oscVoice);
+    try {
+      osc.start(startAt);
+      osc.stop(oscVoice.stopAt);
+    } catch (_err) {
+      this._releaseVoice(oscVoice);
+      this.voicesLeakedPrevented++;
+    }
+
+    // 2. Optional cached noise buffer sweep
+    const noiseBufs = this._ensureNoiseBuffers(this.ctx);
+    if (patch.noiseMix > 0.01 && noiseBufs && typeof this.ctx.createBufferSource === 'function' && this.activeVoices < hardCap) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = noiseBufs[patch.noiseType] || noiseBufs.white;
+      src.loop = true;
+      const nGain = this.ctx.createGain();
+      nGain.gain.setValueAtTime(0.0001, startAt);
+      nGain.gain.linearRampToValueAtTime(Math.max(0.001, peakGain * patch.noiseMix), startAt + Math.min(patch.attackSec, dur * 0.4));
+      nGain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+      src.connect(nGain);
+      nGain.connect(busEntry);
+      const nVoice = { osc: src, gainNode: nGain, startAt, stopAt: startAt + dur + 0.02, tag: `patch_noise:${patch.id}` };
+      this._trackVoice(nVoice);
+      src.onended = () => this._releaseVoice(nVoice);
+      try {
+        src.start(startAt);
+        src.stop(nVoice.stopAt);
+      } catch (_err) {
+        this._releaseVoice(nVoice);
+        this.voicesLeakedPrevented++;
+      }
+    }
+
+    // 3. Optional impact transient (sub punch + short noise crunch)
+    const imp = patch.impactTransient;
+    if (imp?.enabled && this.activeVoices < hardCap) {
+      const impDelay = (Number(opts.delaySec) || 0) + (imp.delaySec || 0);
+      this._scheduleTone(impDelay, imp.subFreqHz * 1.8, 'sine', Math.max(0.06, imp.noiseBurstSec * 1.4), imp.gain, this.sfxGain, Math.max(32, imp.subFreqHz * 0.65), { priority, tag: `patch_imp:${patch.id}` });
+      if (noiseBufs && typeof this.ctx.createBufferSource === 'function' && this.activeVoices < hardCap) {
+        const iStart = baseTime + Math.max(0, impDelay);
+        const iDur = imp.noiseBurstSec;
+        const iSrc = this.ctx.createBufferSource();
+        iSrc.buffer = noiseBufs[imp.noiseType] || noiseBufs.white;
+        const iGain = this.ctx.createGain();
+        iGain.gain.setValueAtTime(Math.max(0.001, imp.gain * 0.7), iStart);
+        iGain.gain.exponentialRampToValueAtTime(0.0001, iStart + iDur);
+        iSrc.connect(iGain);
+        iGain.connect(this.sfxGain);
+        const iVoice = { osc: iSrc, gainNode: iGain, startAt: iStart, stopAt: iStart + iDur + 0.02, tag: `patch_imp_n:${patch.id}` };
+        this._trackVoice(iVoice);
+        iSrc.onended = () => this._releaseVoice(iVoice);
+        try {
+          iSrc.start(iStart);
+          iSrc.stop(iVoice.stopAt);
+        } catch (_err) {
+          this._releaseVoice(iVoice);
+          this.voicesLeakedPrevented++;
+        }
+      }
+    }
+
+    return true;
+  }
+
+  setVolumes({ masterVol, bgmVol, sfxVol, ambienceVol, cinematicsVol } = {}) {
     if (typeof masterVol === 'number') this.masterVol = Math.max(0, Math.min(1, masterVol));
     if (typeof bgmVol === 'number') this.bgmVol = Math.max(0, Math.min(1, bgmVol));
     if (typeof sfxVol === 'number') this.sfxVol = Math.max(0, Math.min(1, sfxVol));
+    if (typeof ambienceVol === 'number') this.ambienceVol = Math.max(0, Math.min(1, ambienceVol));
+    if (typeof cinematicsVol === 'number') this.cinematicsVol = Math.max(0, Math.min(1, cinematicsVol));
     this.applyVolumes();
   }
 
@@ -484,6 +823,7 @@ export class KizunaAudioEngine {
     }
     for (let i = 0; i < this.currentBossIds.length; i++) {
       const id = this.currentBossIds[i];
+      if (this.customBgmMotifs.has(id)) return this.customBgmMotifs.get(id);
       if (BOSS_MOTIFS_30[id]) return BOSS_MOTIFS_30[id];
     }
     const terrain = TERRAIN_MOTIFS_7[this.biomeIndex % TERRAIN_MOTIFS_7.length] || TERRAIN_MOTIFS_7[0];
@@ -497,7 +837,8 @@ export class KizunaAudioEngine {
       const step = this.bgmStep++;
       const motif = this.getActiveBgmMotif();
       const notes = motif.notes;
-      const note = notes[step % notes.length] * (this.phase2 && step % 4 === 2 ? 1.5 : 1);
+      const p2Shift = this.phase2 ? (motif.phase2PitchMult || (step % 4 === 2 ? 1.5 : 1)) : 1;
+      const note = notes[step % notes.length] * p2Shift;
       this._scheduleTone(0, note * 0.5, motif.wave || 'triangle', 0.22, 0.14, this.bgmGain);
       if (this.phase2 || step % 2 === 0) {
         const arp = notes[(step * 2 + 1) % notes.length] * (this.phase2 ? 2 : 1);
@@ -803,7 +1144,41 @@ export class KizunaAudioEngine {
           this._scheduleTone(idx * 0.12, f, 'sawtooth', 0.3, 0.22, null, null, pOpts);
         });
         break;
+      case 'steelDraw':
+        this._scheduleTone(0, 1480, 'sawtooth', 0.08, 0.14, null, 2860, pOpts);
+        this._scheduleTone(0.03, 980, 'triangle', 0.16, 0.16, null, 420, pOpts);
+        break;
+      case 'bungeeSnap':
+        this._scheduleTone(0, 190, 'sawtooth', 0.11, 0.24, null, 620, pOpts);
+        this._scheduleTone(0.04, 580, 'sine', 0.14, 0.2, null, 180, pOpts);
+        break;
+      case 'cardFlick':
+        this._scheduleTone(0, 920, 'triangle', 0.045, 0.14, null, 1520, pOpts);
+        break;
+      case 'iceFracture':
+        this._scheduleTone(0, 1680, 'triangle', 0.09, 0.22, null, 740, pOpts);
+        this._scheduleTone(0.02, 2420, 'sine', 0.12, 0.16, null, 1280, pOpts);
+        this._scheduleTone(0.05, 880, 'square', 0.06, 0.1, null, 310, pOpts);
+        break;
+      case 'chainRattle':
+      case 'hookLatch':
+        this._scheduleTone(0, 420, 'square', 0.05, 0.18, null, 280, pOpts);
+        this._scheduleTone(0.045, 620, 'triangle', 0.06, 0.16, null, 340, pOpts);
+        this._scheduleTone(0.09, 260, 'sawtooth', 0.12, 0.24, null, 110, pOpts);
+        break;
+      case 'cannonBroadside':
+        this.duckBgm(0.35, 0.45);
+        this._scheduleTone(0, 130, 'sawtooth', 0.34, 0.36, null, 42, pOpts);
+        this._scheduleTone(0.02, 90, 'triangle', 0.42, 0.3, null, 38, pOpts);
+        break;
+      case 'damageChunk':
+        this._scheduleTone(0, 160, 'sawtooth', 0.14, 0.24, null, 64, pOpts);
+        this._scheduleTone(0.02, 340, 'triangle', 0.08, 0.12, null, 120, pOpts);
+        break;
       default:
+        if (this.customSynthPatches.has(type)) {
+          return this.playSynthPatch(type);
+        }
         return false;
     }
 
