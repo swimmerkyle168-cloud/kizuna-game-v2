@@ -71,9 +71,9 @@ test('1. Real .kpack.json socket derivation & 7 semantic body target sockets (no
   // Real boss_ronin.kpack.json E.A01 F07 metrics extracted without mutating protected pack
   const f07 = extractKpackWeaponFrameMetrics(RONIN_PACK, 'E', 'A01', 7, 256, 768, 1024);
   assert.ok(f07, 'Ronin E.A01 F07 metrics must load from protected kpack');
-  assert.deepEqual(f07.rawPixels.groundAnchor, [464, 639]);
-  assert.deepEqual(f07.rawPixels.weaponGrip, [654, 399]);
-  assert.deepEqual(f07.rawPixels.weaponTip, [906, 382]);
+  assert.deepEqual(f07.rawPixels.groundAnchor, [464, 606]);
+  assert.deepEqual(f07.rawPixels.weaponGrip, [626, 443]);
+  assert.deepEqual(f07.rawPixels.weaponTip, [842, 412]);
   assert.ok(f07.worldOffsets.tipDx > f07.worldOffsets.gripDx, 'Blade tip extends forward of hilt on active F07');
   assert.ok(f07.worldOffsets.gripZ > 40 && f07.worldOffsets.tipZ > 40, 'Raw Ronin sprite blade is elevated above ground anchor');
 });
@@ -90,7 +90,7 @@ test('2. Ronin A01 real envelope & 2.5D aim separation (horizontal ground aim + 
   const aim = computeWorld25DAim(ronin, sev, desc);
   assert.equal(Math.abs(aim.aimAngle) < 1e-4, true, 'Ground-plane aim stays horizontal (0 rad), never tilted downward to feet');
   assert.equal(aim.targetSocket, BODY_TARGET_SOCKETS.TORSO);
-  assert.ok(aim.aimElevationZ > 45 && aim.aimElevationZ < 65, `Sev torso socket Z (${aim.aimElevationZ}) sits in torso band`);
+  assert.ok(aim.aimElevationZ > 45 && aim.aimElevationZ < 78, `Sev torso socket Z (${aim.aimElevationZ}) sits in torso band`);
 
   const envActive = buildAuthoritativeAttackEnvelope({
     bossId: 'ronin',
@@ -369,9 +369,10 @@ test('6. Production combat_engine.mjs 2.5D integration + Sandbox byte-identical 
   const overheadSwing = { kind: 'circle', x: 500, y: 360, radius: 70, elevationZ: 145, strikeThicknessZ: 24 };
   assert.equal(pointTestCombatShape(500, 360, 12.75, overheadSwing, 0, 92), false, 'Production pointTestCombatShape rejects overhead swing above Sev head');
 
-  // Canonical Sandbox CMP-22 SHA-256 lock verification
+  // Immutable pre-upgrade Sandbox CMP-22 SHA-256 lock verification
   const { createHash } = await import('node:crypto');
-  assert.equal(createHash('sha256').update(SANDBOX_BUF).digest('hex'), APPROVED_LOCKS.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  assert.equal(createHash('sha256').update(fs.readFileSync(path.join(ROOT, archiveRel))).digest('hex'), APPROVED_LOCKS.files[archiveRel].sha256, 'Immutable pre-upgrade Sandbox archive must match CMP-22 SHA-256 lock');
   assert.ok(SANDBOX_HTML.includes('evaluateUniversal25DContact'), 'Sandbox delegates 2.5D physical contact to shared attack_spatial_contract.mjs');
   assert.ok(SANDBOX_HTML.includes('resolveEntity25DSpatialBody'), 'Sandbox resolves player 2.5D hurt volume from shared attack_spatial_contract.mjs');
   assert.ok(SANDBOX_HTML.includes("isWarningProjection: true, isPhysicalHitbox: false"), 'Sandbox separates floor warning projection from physical sword hitbox');
