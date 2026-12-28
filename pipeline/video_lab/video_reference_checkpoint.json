@@ -1,0 +1,376 @@
+{
+  "schemaVersion": "1.1.0-video-reference-checkpoint",
+  "updatedAt": "2026-12-25T08:08:00.000Z",
+  "artLedgerPath": ".github/skills/kizuna-video-reference-craft/SKILL.md",
+  "gameEngineModified": false,
+  "creatorAssetsDeleted": false,
+  "storageCapacity": {
+    "filesystemAvailable": "503G",
+    "filesystemUsed": "1.8G (1%)",
+    "referenceVideosDirSize": "277M (11 MP4 files)",
+    "supports2GBVideoLibrary": true,
+    "note": "Real disk has 503G free (easily fits 2GB+ / 100+ clips). scripts/check_lean_budgets.mjs enforces a separate 1200 MB release workspace limit and currently counts public/assets/aistudio."
+  },
+  "workflowGuardrails": {
+    "maxConcurrentVideoWorkers": 1,
+    "segmentSeconds": 60,
+    "boundedFramesPerSegment": true,
+    "forbidParallelTestAllAndPlaywright": true,
+    "forbidFullRepoDumps": true,
+    "writeLargeFindingsToDiskFirst": true,
+    "playwrightWarning": "Software WebGL (SwiftShader) renders 1,152,021 ASCII cells in KIZUNA; do not run Playwright alongside heavy shell test suites."
+  },
+  "lastFailureDiagnosis": {
+    "lastSuccessfulOperation": "Single-worker labeled contact-sheet audits for all 11 on-disk MP4 files (#1–#4, #7–#13) — 184 labeled frames total",
+    "failingOperation": "Historical Turn 1 parallel `npm run test:all` + `playwright-cli open/resize/screenshot` on http://localhost:3000",
+    "errorOrExitCode": "RPC::CANCELLED: context canceled (timeout after ~6m36s); resolved by strict sequential single-worker bounded execution",
+    "confirmedCause": "Confirmed agent-workflow concurrency/overload (not a KIZUNA crash)."
+  },
+  "separateIssues": [
+    {
+      "id": "WORKSPACE_BUDGET_OVERFLOW",
+      "metric": "1356.47 MB vs 1200 MB budget (check_lean_budgets.mjs)",
+      "status": "deferred_release_cleanup",
+      "note": "Separate from AI execution crash. Do not delete creator reference videos or assets."
+    },
+    {
+      "id": "TEST_ALL_TWO_FAILURES",
+      "metric": "361 pass / 2 fail in npm run test:all",
+      "status": "pending_targeted_check",
+      "note": "Run only targeted test files later, never full output dumps alongside Playwright."
+    }
+  ],
+  "completedSegments": [
+    {
+      "ledgerIndex": 1,
+      "videoId": "RIW5LguE49Y",
+      "part": "part6",
+      "title": "Diablo II: Resurrected — Lord of Destruction Ending (Tyrael & Worldstone Sanctum)",
+      "timestamps": "00:00–02:11",
+      "durationSec": 131.805538,
+      "resolution": "1920x1080@29.97fps",
+      "sizeBytes": 30155911,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_d2r_part6/d2r_part6_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_RIW5LguE49Y_Diablo-2-Resurrected-ALL-Cinematics-Acts-I-V_001_1080p-part6_664dda80.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 2,
+      "videoId": "xSgi9f6nWqU",
+      "part": "part15",
+      "title": "Secret of Mana PS4 Remake — Mana Beast Finale",
+      "timestamps": "00:00–02:12",
+      "durationSec": 132.309479,
+      "resolution": "1280x720@30fps",
+      "sizeBytes": 31962466,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_som_part15/som_part15_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_xSgi9f6nWqU_Secret-of-Mana-PS4-Remake-Every-Boss_001_720p-part15_9b538278.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 3,
+      "videoId": "RIW5LguE49Y",
+      "part": "part2-part2",
+      "title": "Diablo II: Resurrected — Act II Desert Journey & Tal Rasha's Tomb",
+      "timestamps": "00:00–02:30",
+      "durationSec": 150.016354,
+      "resolution": "1920x1080@29.97fps",
+      "sizeBytes": 24184136,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_d2r_part2/d2r_part2_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_RIW5LguE49Y_Diablo-2-Resurrected-ALL-Cinematics-Acts-I-V_001_1080p-part2-part2_956f9c1a.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 4,
+      "videoId": "xSgi9f6nWqU",
+      "part": "part14-part2",
+      "title": "Secret of Mana PS4 Remake — Mana Beast Sky Deck (First Half; corrects legacy Dark Lich label)",
+      "timestamps": "00:00–02:30",
+      "durationSec": 150.001094,
+      "resolution": "1280x720@30fps",
+      "sizeBytes": 35749469,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_som_part14/som_part14_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_xSgi9f6nWqU_Secret-of-Mana-PS4-Remake-Every-Boss_001_720p-part14-part2_044bf436.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 5,
+      "videoId": "xSgi9f6nWqU",
+      "part": "part13",
+      "researchCategory": "professional_gameplay",
+      "title": "Secret of Mana PS4 Remake — Blue Dragon, King Vampire & Dread Slime",
+      "timestamps": "00:00–02:30",
+      "durationSec": 150.166667,
+      "resolution": "1280x720@30fps",
+      "sizeBytes": 39284588,
+      "sha256": "886db020f609",
+      "framesExamined": 8,
+      "frameSheets": [".playwright-cli/recovered_vids/step_1219_grid.jpg"],
+      "sourcePath": ".aistudio/artifacts/brain/1777529c-e808-4a63-bd72-0a6b66b34c27/.system_generated/logs/media/step_1219_media_0.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 6,
+      "videoId": "xSgi9f6nWqU",
+      "part": "part12",
+      "researchCategory": "professional_gameplay",
+      "title": "Secret of Mana PS4 Remake — Outdoor Meadow, Alpine Snow & Moss Ruin Biomes",
+      "timestamps": "00:00–02:30",
+      "durationSec": 150.033333,
+      "resolution": "1280x720@30fps",
+      "sizeBytes": 39386877,
+      "sha256": "29258ddb91ec",
+      "framesExamined": 8,
+      "frameSheets": [".playwright-cli/recovered_vids/step_1223_grid.jpg"],
+      "sourcePath": ".aistudio/artifacts/brain/1777529c-e808-4a63-bd72-0a6b66b34c27/.system_generated/logs/media/step_1223_media_0.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 7,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part10",
+      "title": "Diablo II: Resurrected Infernal Edition — Warlock vs. Izual",
+      "timestamps": "00:00–00:59",
+      "durationSec": 60.016667,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 16094766,
+      "framesExamined": 23,
+      "frameSheets": [
+        ".playwright-cli/ref_part10/part10_grid_00_60.jpg",
+        ".playwright-cli/forensic_strips/izual_cold_nova_consec.jpg"
+      ],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part10_da980d6c.mp4",
+      "status": "contact_sheet_and_consecutive_verified"
+    },
+    {
+      "ledgerIndex": 8,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part08",
+      "title": "Diablo II: Resurrected Infernal Edition — Kurast Docks & Warlock vs. Mephisto",
+      "timestamps": "00:00–00:59",
+      "durationSec": 60.002899,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 20363472,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_part08/part08_grid_00_60.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part08_f3383dd4.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 9,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part09",
+      "title": "Diablo II: Resurrected Infernal Edition — Mephisto Finale & Plains of Despair (Burning Souls & Izual)",
+      "timestamps": "00:00–00:59",
+      "durationSec": 60.016667,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 22863504,
+      "framesExamined": 24,
+      "frameSheets": [
+        ".playwright-cli/ref_part09/part09_grid_00_60.jpg",
+        ".playwright-cli/ref_part09/part09_mephisto_end.jpg",
+        ".playwright-cli/ref_part09/part09_izual_open.jpg"
+      ],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part09_ec865ce1.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 10,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part07",
+      "title": "Diablo II: Resurrected Infernal Edition — Mephisto Mid-Fight & Kurast Docks Hub",
+      "timestamps": "00:00–00:59",
+      "durationSec": 60.016667,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 16542197,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_part07/part07_grid_00_60.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part07_cec47f8c.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 11,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part06",
+      "title": "Diablo II: Resurrected Infernal Edition — Council / Geleb Flamefinger & Mephisto Opening",
+      "timestamps": "00:00–00:59",
+      "durationSec": 60.002188,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 21331218,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_part06/part06_grid_00_60.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part06_7274f4d9.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 12,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part05",
+      "title": "Diablo II: Resurrected Infernal Edition — Duriel Finale & Travincal Council Entrance",
+      "timestamps": "00:00–00:59",
+      "durationSec": 60.001823,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 19250972,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_part05/part05_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part05_80032795.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 13,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part10b",
+      "title": "Diablo II: Resurrected Infernal Edition — Harrogath & Throne of Destruction Waves 1–3",
+      "timestamps": "00:00–01:59.9",
+      "durationSec": 127.909861,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 43807105,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_part10_baal/part10_baal_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part10_865ddabf.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 14,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part17",
+      "title": "Diablo II: Resurrected Infernal Edition — Baal Defeat, Worldstone Chamber & Tyrael Epilogue",
+      "timestamps": "00:00–02:07",
+      "durationSec": 127.876788,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 33405851,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_part17/part17_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part17_165e16ab.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 15,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part16",
+      "title": "Diablo II: Resurrected Infernal Edition — Worldstone Chamber vs. Baal & Harrogath Resupply",
+      "timestamps": "00:00–02:07",
+      "durationSec": 127.860677,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 43049440,
+      "framesExamined": 16,
+      "frameSheets": [".playwright-cli/ref_part16/part16_grid.jpg"],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part16_b964673d.mp4",
+      "status": "contact_sheet_verified"
+    },
+    {
+      "ledgerIndex": 16,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part14",
+      "title": "Diablo II: Resurrected Infernal Edition — Throne of Destruction Wave 5 (Minion of Destruction) & Harrogath Resupply",
+      "timestamps": "00:00–02:07",
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part14_e52f65a3.mp4",
+      "evidenceMode": "inline_timestamped_frames",
+      "status": "inline_frames_verified"
+    },
+    {
+      "ledgerIndex": 17,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part11",
+      "title": "Diablo II: Resurrected Infernal Edition — Throne of Destruction Waves 3–5 (Bartuc, Venom Lords & Minion Spawn)",
+      "timestamps": "00:00–02:07",
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part11_896bf3ce.mp4",
+      "evidenceMode": "inline_timestamped_frames",
+      "status": "inline_frames_verified"
+    },
+    {
+      "ledgerIndex": 18,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part09_29d72def",
+      "title": "Diablo II: Resurrected Infernal Edition — Nihlathak Finale & Arreat Summit vs. The Ancients (Madawc, Korlic & Talic)",
+      "timestamps": "00:00–02:07",
+      "durationSec": 127.856806,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 44673322,
+      "framesExamined": 135,
+      "evidenceMode": "inline_timestamped_frames_and_consecutive_contact_sheets",
+      "frameSheets": [
+        ".playwright-cli/forensic_strips/ancients_ww_leap_consec.jpg"
+      ],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part09_29d72def.mp4",
+      "status": "contact_sheet_and_consecutive_verified"
+    },
+    {
+      "ledgerIndex": 19,
+      "videoId": "xSgi9f6nWqU",
+      "part": "part14-part1",
+      "title": "Secret of Mana PS4 Remake — Dark Lich, Mana Sword & Mana Beast Opening",
+      "timestamps": "00:00–02:29",
+      "framesExamined": 150,
+      "evidenceMode": "inline_timestamped_frames",
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_xSgi9f6nWqU_Secret-of-Mana-PS4-Remake-Every-Boss_001_720p-part14-part1_435c7fb6.mp4",
+      "status": "inline_frames_verified"
+    },
+    {
+      "ledgerIndex": 20,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part06_1df7347a",
+      "title": "Diablo II: Resurrected Infernal Edition — Hellforge (Hephasto), Chaos Sanctuary vs. Diablo & Pandemonium Fortress",
+      "timestamps": "00:00–02:07",
+      "durationSec": 127.91,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 43018752,
+      "sha256": "1df7347ab9d5af6474bd9c914b9cf85fe3772cdf7b14118df80e13932a503aa9",
+      "framesExamined": 150,
+      "evidenceMode": "inline_timestamped_frames_and_consecutive_contact_sheets",
+      "frameSheets": [
+        ".playwright-cli/ref_part06_1df7347a/part06_win1_00_64.jpg",
+        ".playwright-cli/ref_part06_1df7347a/part06_win2_64_128.jpg",
+        ".playwright-cli/ref_part06_1df7347a/part06_diablo_hose_consecutive.jpg"
+      ],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part06_1df7347a.mp4",
+      "status": "contact_sheet_and_consecutive_verified"
+    },
+    {
+      "ledgerIndex": 21,
+      "videoId": "zOVbpaO0TvI",
+      "part": "part08_0758f118",
+      "title": "Diablo II: Resurrected Infernal Edition — Diablo Defeat, Bloody Foothills (Shenk the Overseer) & Halls of Vaught (Nihlathak)",
+      "timestamps": "00:00–02:07",
+      "durationSec": 127.85026,
+      "resolution": "1280x720@60fps",
+      "sizeBytes": 47360334,
+      "sha256": "0758f118b75b59a68dcfe3dc783fd85fe7cc85fc8a95ae69cad02e348c993071",
+      "framesExamined": 24,
+      "evidenceMode": "contact_sheet_verified",
+      "frameSheets": [
+        ".playwright-cli/ref_part08_diablo_shenk/part08_0758f118_grid.jpg",
+        ".playwright-cli/ref_part08_diablo_shenk/part08_diablo_climax.jpg",
+        ".playwright-cli/ref_part08_diablo_shenk/part08_shenk_nihlathak.jpg"
+      ],
+      "sourcePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part08_0758f118.mp4",
+      "status": "contact_sheet_verified"
+    }
+  ],
+  "sha256Deduplication": {
+    "auditedAt": "2026-12-25T08:18:00.000Z",
+    "totalMp4FilesOnDisk": 20,
+    "uniqueSha256Count": 19,
+    "exactBinaryDuplicates": [
+      {
+        "sha256": "29d72def9b4fa07555abdd37400aa387ac5d4f1d35290a2dea141c2ae3ba9159",
+        "canonicalPath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part09_29d72def.mp4",
+        "duplicatePath": "public/assets/aistudio/YTSave.to_YouTube_Media_zOVbpaO0TvI_Diablo-2-Resurrected-Infernal-Edition-Reign-of-the-Warlock-Warlock-vs-All-Bosses_001_720p-part09__1__29d72def.mp4",
+        "ledgerIndex": 18,
+        "preservationRule": "Preserved on disk without deletion; skipped during re-analysis."
+      }
+    ]
+  },
+  "storageStatus": {
+    "filesystemSize": "504G",
+    "used": "1.1G",
+    "available": "503G",
+    "note": "Plenty of free disk space for 100+ videos / 2+ GB; lean workspace budget gate (1200 MB) applies only to check_lean_budgets.mjs release cleanup."
+  },
+  "pendingSegments": [],
+  "nextSafeTask": "Entries #1–#21 are verified (all 20 on-disk MP4 files = 19 unique SHA-256 hashes + 1 preserved duplicate accounted for). Send the next video clip (one clip per turn) to append Entry #22."
+}
