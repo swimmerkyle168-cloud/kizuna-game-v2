@@ -64,7 +64,7 @@ function formatStatEntries(item) {
   if (item.stars > 0) {
     rows.push({
       label: `Item Stars (${'★'.repeat(item.stars)})`,
-      value: `${(item.starMult || 1).toFixed(2)}x · Sig ${(item.sigStarMult || 0.5).toFixed(2)}x`
+      value: `${(item.starMult || 1).toFixed(2)}x · Sig ${(item.sigStarMult ?? 0).toFixed(2)}x`
     });
   }
   if (item.set) {
@@ -185,8 +185,16 @@ function renderComparisonColumnHtml(snap, columnTag, isInspected) {
     : '';
 
   const cp = snap.craftProvenance;
+  const matTags = Array.isArray(cp?.materials) && cp.materials.length > 0
+    ? `<div><strong style="color:var(--kz-text);">Materials (23-Lib):</strong> ${esc(cp.materials.map((m) => String(m).toUpperCase()).join(' · '))}</div>`
+    : '';
+  const creatorRow = cp?.creator ? `<div><strong style="color:var(--kz-text);">Creator:</strong> ${esc(cp.creator)}</div>` : '';
+  const originRow = cp?.origin ? `<div><strong style="color:var(--kz-text);">Origin:</strong> ${esc(cp.origin)}</div>` : '';
+  const chainRow = cp?.bossFactionConnection?.kind === 'boss_signature_chain'
+    ? `<div><strong style="color:var(--kz-gold-hi);">Boss Chain:</strong> ${esc(cp.bossFactionConnection.bossId.toUpperCase())} · ${esc(cp.bossFactionConnection.faction)}</div>`
+    : '';
   const craftStrip = cp
-    ? `<div class="kz-tt-section" style="font-size:10px;color:var(--kz-text-muted);line-height:1.35;">${cp.metallurgy ? `<div><strong style="color:var(--kz-text);">Metallurgy:</strong> ${esc(cp.metallurgy.id.replace(/_/g, ' '))}</div>` : ''}${cp.spiritCraft ? `<div><strong style="color:var(--kz-text);">Spirit Craft:</strong> ${esc(cp.spiritCraft.category)}</div>` : ''}${cp.scifiFusion ? `<div><strong style="color:var(--kz-text);">Alloy Fusion:</strong> ${esc(cp.scifiFusion.material.split('(')[0].trim())}</div>` : ''}${cp.scroll ? `<div><strong style="color:var(--kz-text);">Seal Scroll:</strong> ${esc(cp.scroll.school)}</div>` : ''}</div>`
+    ? `<div class="kz-tt-section" style="font-size:10px;color:var(--kz-text-muted);line-height:1.35;">${matTags}${creatorRow}${originRow}${chainRow}${cp.metallurgy ? `<div><strong style="color:var(--kz-text);">Metallurgy:</strong> ${esc(cp.metallurgy.id.replace(/_/g, ' '))}</div>` : ''}${cp.spiritCraft ? `<div><strong style="color:var(--kz-text);">Spirit Craft:</strong> ${esc(cp.spiritCraft.category)}</div>` : ''}${cp.scifiFusion ? `<div><strong style="color:var(--kz-text);">Alloy Fusion:</strong> ${esc(cp.scifiFusion.material.split('(')[0].trim())}</div>` : ''}${cp.scroll ? `<div><strong style="color:var(--kz-text);">Seal Scroll:</strong> ${esc(cp.scroll.school)}</div>` : ''}</div>`
     : '';
   const loreHtml = snap.lore
     ? `${craftStrip}<div class="kz-tt-section" style="color:var(--kz-gold-hi);font-style:italic;font-size:10.5px;">${esc(snap.lore)}${snap.flavorText ? `<div style="margin-top:4px;color:var(--kz-text-muted);">${esc(snap.flavorText)}</div>` : ''}</div>`
