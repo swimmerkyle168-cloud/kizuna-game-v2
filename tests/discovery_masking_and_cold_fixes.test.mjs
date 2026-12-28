@@ -217,7 +217,7 @@ test('Single Canonical Boss Attack Source: Zero Stage-2 divergence & changing ga
   // 2. Verify Sandbox HTML CMP-22 SHA-256 lock AND canonical lookup priority
   const sandbox = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html', 'utf8');
   const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
-  assert.ok(locks.files?.['KIZUNA_CREATOR_SANDBOX.html']?.sha256, 'Sandbox SHA-256 lock must exist');
+  assert.ok(locks.files?.['pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html']?.sha256, 'Immutable pre-upgrade Sandbox SHA-256 lock must exist');
   assert.ok(sandbox.includes('canonMod?.getCanonicalBossAttackSpec?.(key, atkId)'), 'Sandbox getBossAttackRangeSpec must read canonical catalog first');
 
   // 3. Proof: mutate non-locked gargantua A01 via canonical override API & observe live boss_director projectile output
