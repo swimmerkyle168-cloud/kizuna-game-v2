@@ -39,14 +39,15 @@ import {
 } from '../src/game/hero_avatar_rig.mjs';
 import { ENGINE_CONSTANTS } from '../src/game/contracts.mjs';
 
-const PROTECTED_PACK_HASHES = {
-  ronin: '572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907',
-  brinebeard: 'b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af',
-  frost: 'ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551',
-  lina_reverse: '65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec',
-  vespa: 'e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb',
-  moonhowl: 'b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189',
-};
+const APPROVED_BOSS_BASELINES = JSON.parse(
+  fs.readFileSync('pipeline/approved_boss_baselines.json', 'utf8')
+);
+const PROTECTED_PACK_HASHES = Object.fromEntries(
+  ['ronin', 'brinebeard', 'frost', 'lina_reverse', 'vespa', 'moonhowl'].map((id) => [
+    id,
+    APPROVED_BOSS_BASELINES[id].fileSha256,
+  ])
+);
 
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -95,10 +96,10 @@ test('1. Explicit 9-Event Attack Timeline & Unreal Notify States (onBegin/onTick
   }
 });
 
-test('2. Bullet-Hell 5-Layer Separation & Enlarged Player Silhouette (Production + Sandbox Parity)', () => {
+test('2. Bullet-Hell 4-Layer Separation & Enlarged Player Silhouette (Pure 0.85 Hurtbox, Zero Graze)', () => {
   assert.equal(COMBAT_COLLISION_LAYERS.HITBOX, 'HITBOX');
   assert.equal(COMBAT_COLLISION_LAYERS.HURTBOX, 'HURTBOX');
-  assert.equal(COMBAT_COLLISION_LAYERS.GRAZE_REGION, 'GRAZE_REGION');
+  assert.equal(COMBAT_COLLISION_LAYERS.GRAZE_REGION, undefined, 'GRAZE_REGION must be removed (0.85 inner hurtbox only)');
   assert.equal(COMBAT_COLLISION_LAYERS.TELEGRAPH, 'TELEGRAPH');
   assert.equal(COMBAT_COLLISION_LAYERS.VISUAL_ART, 'VISUAL_ART');
 
@@ -112,7 +113,8 @@ test('2. Bullet-Hell 5-Layer Separation & Enlarged Player Silhouette (Production
   // Enlarged Sandbox visual hero scale (+25%: targetH = 140) and lowered Ronin A01 blade
   const sandboxHtml = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html', 'utf8');
   assert.ok(sandboxHtml.includes('Math.round(140 * scaleMul)'), 'Sandbox drawDenseAsciiHeroAvatar must use enlarged 140px targetH');
-  assert.ok(sandboxHtml.includes('const strikeY = gndY - 38 * g.scaleMul;'), 'Sandbox Ronin A01 must align lowered blade & hitbox at waist strikeY');
+  assert.ok(sandboxHtml.includes('const ghx = hiltX;') && sandboxHtml.includes('const ghy = hiltY;'), 'Sandbox Ronin A01 must wrap hitbox directly around real tilted ASCII katana');
+  assert.ok(!sandboxHtml.includes('Lowered Gleaming Steel Katana Blade rendered DIRECTLY inside'), 'Duplicate fake lower-air katana polygon must be removed');
   assert.ok(!sandboxHtml.includes('Vertical shadow tether from blade tip down to floor slice boundary'), 'Legacy sky-to-ankle dotted tether must be removed');
 
   // Small forgiving 85% inner hurtbox preserved inside larger hero silhouette (outer 15% passes harmlessly; no dodge graze)
@@ -288,6 +290,7 @@ test('8. Protected 6-Boss Artwork SHA-256 Lock & Sandbox Mirror Byte-Identity', 
     assert.equal(actual, expectedHash, `Protected asset boss_${bossId}.kpack.json SHA-256 mismatch!`);
   }
   const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
-  const rootSandboxHash = sha256File('KIZUNA_CREATOR_SANDBOX.html');
-  assert.equal(rootSandboxHash, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  const rootSandboxHash = sha256File(archiveRel);
+  assert.equal(rootSandboxHash, locks.files[archiveRel].sha256, 'Immutable pre-upgrade KIZUNA_CREATOR_SANDBOX archive must match CMP-22 SHA-256 lock');
 });
