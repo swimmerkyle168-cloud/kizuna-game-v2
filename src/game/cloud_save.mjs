@@ -208,11 +208,12 @@ export function buildCloudSaveDocument(rawSaveData, ownerUid, label = 'Citadel P
     stashUnlocked: Boolean(sanitized.stashUnlocked),
     stash,
     activeRun: sanitized.activeRun && typeof sanitized.activeRun === 'object'
-      ? compactObjectKeys({ ...sanitized.activeRun, sisterName: normalizeSisterName(sanitized.activeRun.sisterName || safeSisterName) }, 17, [
+      ? compactObjectKeys({ ...sanitized.activeRun, sisterName: normalizeSisterName(sanitized.activeRun.sisterName || safeSisterName) }, 24, [
           'wave', 'mainLevelIndex', 'mainLevelsCompleted', 'secretLevelsCompleted',
           'totalLevelsCompleted', 'ngPlus', 'runSeed', 'heroBase', 'sisterName', 'gold',
           'equipped', 'backpack', 'schedule', 'bossAppearanceCount',
-          'recoveryInventory', 'kills', 'grazes',
+          'recoveryInventory', 'kills', 'grazes', 'defeatedHistory', 'seenTriggers',
+          'storyBeatsSeen', 'bossLoreSeen', 'storyFlags', 'hubVisited',
         ])
       : null,
   };
