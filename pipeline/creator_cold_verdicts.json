@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "KIZUNA_COLD_VERDICTS_V1",
+  "globalMode": "CANDIDATE",
+  "entries": {
+    "vfx_fireball": {
+      "assetId": "vfx_fireball",
+      "verdict": "KEEP_CANDIDATE",
+      "notes": "Wave 1 verified: Fireball & Pyro Plume crisp contrast, tight core silhouette, zero clipping.",
+      "modeOverride": "SPLIT",
+      "label": "Fireball & Pyro Plume",
+      "sourceTool": "cold_test_compare",
+      "updatedAt": "2026-12-27T08:53:02.817Z"
+    },
+    "fx_fireball_plume": {
+      "assetId": "fx_fireball_plume",
+      "verdict": "KEEP_CANDIDATE",
+      "notes": "Wave 1 live disk sync check — verify plume silhouette readability.",
+      "modeOverride": null,
+      "label": "fx_fireball_plume",
+      "sourceTool": "cold_test_compare",
+      "updatedAt": "2026-12-27T08:44:06.121Z"
+    }
+  },
+  "updatedAt": "2026-12-27T08:53:03.468Z"
+}
