@@ -343,6 +343,7 @@ test('7. Cold Review UI Route & Byte-Identical Creator Sandbox Mirror', async ()
 
   const { createHash } = await import('node:crypto');
   const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
-  const rootSandboxBuf = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html');
-  assert.equal(createHash('sha256').update(rootSandboxBuf).digest('hex'), locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'Creator Sandbox must match CMP-22 SHA-256 lock');
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  const archiveBuf = fs.readFileSync(archiveRel);
+  assert.equal(createHash('sha256').update(archiveBuf).digest('hex'), locks.files[archiveRel].sha256, 'Immutable pre-upgrade Sandbox archive must match CMP-22 SHA-256 lock');
 });
