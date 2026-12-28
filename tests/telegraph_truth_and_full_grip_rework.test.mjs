@@ -123,3 +123,37 @@ test('Track 3: SharedArtifactInspector enriches all 233 items with metallurgy ×
   assert.ok(snap.flavorText.length > 10);
   assert.ok(snap.craftProvenance?.metallurgy?.id === 'japanese_tamahagane_mokume_shakudo');
 });
+
+test('FL-05 & FL-06: Telegraph padding clamp, Tier-1 lethal lock dimming, colorblind patterns, Frost under-fill lift, and Sandbox inspector guard', async () => {
+  const { hasActiveTier1LethalLock, resolveTelegraphDangerStyle } = await import('../src/game/telegraph_truth.mjs');
+  const { deriveSculpturalUnderFillStyle } = await import('../src/game/kpack_streamer.mjs');
+
+  // 1. Padding clamp prevents oversized telegraph corridors
+  const clamped = resolveProjectileVolleyGeometry({
+    originX: 0, originY: 0, aimAngle: 0, rayCount: 1, rayRangePx: 300, projRadius: 16, telePaddingPx: 40,
+  });
+  assert.ok(clamped[0].shape.radius <= 20, `Expected <= 20px clamped telegraph radius, got ${clamped[0].shape.radius}`);
+
+  // 2. Tier-1 lethal lock auto-dimming detection
+  assert.equal(hasActiveTier1LethalLock([{ active: true, owner: 'enemy', phase: TELEGRAPH_PHASE.TRACKING, isOhk: true }]), false);
+  assert.equal(hasActiveTier1LethalLock([{ active: true, owner: 'enemy', phase: TELEGRAPH_PHASE.LOCKED, isOhk: true }]), true);
+  assert.equal(hasActiveTier1LethalLock([{ active: true, owner: 'enemy', phase: TELEGRAPH_PHASE.ACTIVE, tier: 1 }]), true);
+  assert.equal(hasActiveTier1LethalLock([{ active: true, owner: 'player', phase: TELEGRAPH_PHASE.ACTIVE, isOhk: true }]), false);
+
+  // 3. Colorblind geometric telegraph patterns
+  const deut = resolveTelegraphDangerStyle({ owner: 'enemy', isOhk: true, phase: TELEGRAPH_PHASE.LOCKED }, 'deuteranopia');
+  assert.equal(deut.rimPattern, 'double_chevron');
+  assert.ok(Array.isArray(deut.lineDash) && deut.lineDash.length > 0);
+  assert.notEqual(deut.stroke, '#ff2a55');
+
+  // 4. Vertical value lift (top brighter than bottom for coherent floating boss silhouettes)
+  const top = deriveSculpturalUnderFillStyle('#38bdf8', 't');
+  const bot = deriveSculpturalUnderFillStyle('#38bdf8', 'b');
+  const topR = Number(/rgba\((\d+),/.exec(top)[1]);
+  const botR = Number(/rgba\((\d+),/.exec(bot)[1]);
+  assert.ok(topR > botR, `Expected top under-fill lift (${top}) brighter than bottom (${bot})`);
+
+  // 5. Sandbox Hitbox / Dodge Rule fallback guard
+  const sbSrc = fs.readFileSync(path.resolve('KIZUNA_CREATOR_SANDBOX.html'), 'utf8');
+  assert.match(sbSrc, /const dodgeNote = spec\.note \|\|/);
+});
