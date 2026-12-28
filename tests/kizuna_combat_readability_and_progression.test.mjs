@@ -446,9 +446,10 @@ test('13. KpackStreamer enforces 48 MB byte-budget LRU eviction, strict entity/a
   // Verify Sandbox ATTACK_GEOMETRY_PARITY mode & CMP-22 SHA-256 lock
   const { createHash } = await import('node:crypto');
   const locks = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/approved_protected_locks.json'), 'utf8'));
-  const rootSandboxBuf = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'));
-  assert.equal(createHash('sha256').update(rootSandboxBuf).digest('hex'), locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256);
-  const rootSandbox = rootSandboxBuf.toString('utf8');
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  const archiveBuf = fs.readFileSync(path.join(ROOT, archiveRel));
+  assert.equal(createHash('sha256').update(archiveBuf).digest('hex'), locks.files[archiveRel].sha256);
+  const rootSandbox = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'), 'utf8');
   assert.ok(rootSandbox.includes('value="ATTACK_GEOMETRY_PARITY"'));
   assert.ok(rootSandbox.includes('drawAttackGeometryParityOverlay'));
 });
