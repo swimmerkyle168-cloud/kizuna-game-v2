@@ -14,6 +14,29 @@
       }
     }
   </script>
+  <script>
+    (function () {
+      try {
+        if ('caches' in window) {
+          caches.keys().then(function (keys) {
+            var stale = keys.filter(function (k) { return k === 'kizuna-runtime-v1'; });
+            if (!stale.length) return;
+            Promise.all(stale.map(function (k) { return caches.delete(k); })).then(function () {
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  regs.forEach(function (r) { r.update().catch(function () {}); });
+                }).catch(function () {});
+              }
+              if (!window.__KIZUNA_MODULE_BOOTED__ && !sessionStorage.getItem('kizuna_sw_v2_recovered')) {
+                sessionStorage.setItem('kizuna_sw_v2_recovered', '1');
+                window.location.reload();
+              }
+            }).catch(function () {});
+          }).catch(function () {});
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="manifest" href="/public/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,6 +66,8 @@
       height: min(100vh, calc(100vw * 760 / 1280));
       background: #0b0b0d; border: 2px solid var(--border); cursor: crosshair;
       box-shadow: 0 0 42px rgba(0, 0, 0, 0.88);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
     #hud {
       position: fixed; inset: 0; pointer-events: none;
@@ -71,26 +96,66 @@
     .hp-fill { background: linear-gradient(180deg, #dc2626 0%, #991b1b 60%, #5c0f0f 100%); box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.35); }
     .shield-fill { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #075985 100%); height: 5px; }
 
-    /* 10-Chunk Segmented Element-Colored Boss HP Bar */
+    /* 10-Chunk Segmented Element-Colored Boss HP Bar + Delayed Golden Damage-Chunk Trailing Meter */
+    .boss-bar-shell {
+      position: relative; width: 100%; margin-top: 5px;
+    }
     .boss-bar-chunks {
       display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
-      width: 100%; height: 14px; padding: 2px; background: #06070a;
-      border: 1px solid var(--kz-border-bronze-hi, #8a6730); border-radius: 1px; margin-top: 5px;
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+      width: 100%; height: 16px; padding: 2px; background: #06070a;
+      border: 1px solid var(--kz-border-bronze-hi, #a47b35); border-radius: 1px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.92), 0 4px 16px rgba(0, 0, 0, 0.55);
+      position: relative;
     }
     .boss-chunk {
       background: #17151c; border-radius: 0; overflow: hidden; position: relative;
-      border-right: 1px solid rgba(212, 169, 56, 0.14);
+      border-right: 1px solid rgba(212, 169, 56, 0.16);
+    }
+    .boss-chunk-trail {
+      position: absolute; inset: 0 auto 0 0; height: 100%; width: 100%;
+      background: linear-gradient(180deg, #fde68a 0%, #d97706 100%);
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0.92;
     }
     .boss-chunk-fill {
-      height: 100%; width: 100%; background: #dc2626; transition: width 0.06s linear;
+      position: relative; z-index: 2; height: 100%; width: 100%;
+      background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      transition: width 0.05s linear;
     }
+    .boss-phase-notch {
+      position: absolute; top: -2px; bottom: -2px; left: 50%; width: 2px;
+      transform: translateX(-50%); background: #f6e08e; z-index: 5; pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Always-Visible Unified Creator Workspace Top Bar (Dev / Preview Mode) */
+    #creator-topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 80;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 0 14px;
+      background: rgba(7, 8, 13, 0.92);
+      border-bottom: 1px solid rgba(138, 103, 48, 0.55);
+      font-family: var(--kz-font-mono, "JetBrains Mono", monospace);
+      font-size: 11px; letter-spacing: 0.06em;
+    }
+    body.prod-locked #creator-topbar { display: none; }
+    .ctb-brand { color: #f6e08e; font-weight: 800; white-space: nowrap; }
+    .ctb-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+    .ctb-link {
+      color: #cbd5e1; text-decoration: none; white-space: nowrap;
+      padding: 4px 10px; border: 1px solid transparent; border-radius: 2px;
+      font-size: 10.5px; font-weight: 700; transition: border-color 0.12s, color 0.12s;
+    }
+    .ctb-link:hover { border-color: rgba(212, 169, 56, 0.65); color: #f6e08e; }
+    .ctb-link.active { border-color: #d4a938; color: #f6e08e; background: rgba(212, 169, 56, 0.12); }
+    .ctb-sync { color: #6ee7b7; font-size: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    body:not(.prod-locked) #hud { top: 34px; }
 
     .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
     .hud-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; display: flex; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-    .hud-boss { flex: 1; max-width: 516px; margin: 0 auto; text-align: center; display: none; }
+    .hud-boss { flex: 1; max-width: 560px; margin: 0 auto; text-align: center; display: none; }
     .hud-boss.visible { display: block; }
-    .hud-boss-name { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kz-gold-hi, #f6e08e); font-family: var(--kz-font-display, Georgia, serif); }
+    .hud-boss-name { font-size: 15px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kz-gold-hi, #f6e08e); font-family: var(--kz-font-display, Georgia, serif); }
     .phase-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 1px; background: #6b1414; color: #fecaca; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; border: 1px solid #ef4444; }
     .hud-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .hud-btn {
@@ -157,14 +222,28 @@
     body[data-state="shop"] #screen-shop { display: flex; }
     body[data-state="paused"] #screen-pause { display: flex; }
     body[data-state="stash"] #screen-stash-vault { display: flex; }
+    body[data-state="hub"] #hub-bar { display: flex; }
     body[data-state="victory"] #screen-end, body[data-state="defeat"] #screen-end { display: flex; }
+    #hub-bar {
+      display: none; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      z-index: 28; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+      padding: 10px 16px; border-radius: 6px; border: 1px solid var(--border);
+      background: rgba(9, 10, 16, 0.92); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72);
+      font-size: 12px; color: var(--text); max-width: 94vw;
+    }
+    #hub-dialogue-banner {
+      display: none; position: fixed; left: 50%; top: 52px; transform: translateX(-50%);
+      z-index: 29; max-width: 680px; width: 90vw; padding: 12px 18px; border-radius: 6px;
+      border: 1px solid #c9a227; background: rgba(11, 10, 16, 0.94); color: #f6e7c2;
+      font-family: Georgia, serif; font-size: 13.5px; line-height: 1.45; text-align: center;
+    }
     .dev-only-tab { display: none; }
     body.dev-mode .dev-only-tab, body.dev-tools-available .dev-only-tab { display: inline-block; }
 
     .dev-tools-launcher {
       display: none;
       position: fixed;
-      top: 16px;
+      top: 52px;
       right: 18px;
       z-index: 35;
       padding: 8px 14px;
@@ -441,20 +520,17 @@
     }
 
     .opening-stage {
-      width: min(780px, 92vw);
-      background:
-        var(--kz-corner-tl) left top no-repeat,
-        var(--kz-corner-tr) right top no-repeat,
-        var(--kz-corner-bl) left bottom no-repeat,
-        var(--kz-corner-br) right bottom no-repeat,
-        var(--kz-stone-grain),
-        linear-gradient(180deg, rgba(20, 21, 31, 0.98), rgba(9, 10, 15, 0.99));
-      border: 1px solid var(--kz-border-gold, #d4a938);
-      border-radius: 2px;
-      padding: 30px 36px;
-      box-shadow: inset 0 0 0 3px rgba(8, 9, 13, 0.9), inset 0 0 0 4px rgba(138, 103, 48, 0.4), 0 28px 72px rgba(0, 0, 0, 0.94);
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      width: min(860px, 94vw);
+      background: linear-gradient(180deg, rgba(10, 12, 18, 0.72), rgba(5, 6, 10, 0.90));
+      border: 1px solid rgba(212, 169, 56, 0.52);
+      border-radius: 3px;
+      padding: 14px 22px 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
       text-align: center;
-      position: relative;
       z-index: 2;
     }
     .opening-progress-track {
@@ -486,6 +562,16 @@
       color: #bae6fd;
       display: flex; align-items: center; gap: 10px;
       pointer-events: auto;
+    }
+    #hud.cutscene-letterbox-active .hud-top,
+    #hud.cutscene-letterbox-active .dacer-lore-strip,
+    #hud.cutscene-letterbox-active .hud-bottom {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+    #hud.cutscene-letterbox-active .cue-lock-chip {
+      margin-bottom: 84px;
     }
     .restore-diff-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; text-align: left;
@@ -520,7 +606,7 @@
         inset 0 0 0 4px rgba(138, 103, 48, 0.36),
         0 28px 72px rgba(0, 0, 0, 0.92);
     }
-    .title-modal { width: min(362px, 92vw); text-align: center; padding: 20px 22px 16px; }
+    .title-modal { width: min(276px, 21.8vw, 92vw); text-align: center; padding: 14px 16px 12px; }
     h1.logo {
       margin: 0; font-size: clamp(32px, 3.6vw, 44px); font-weight: 800; letter-spacing: 0.24em;
       padding-left: 0.24em;
@@ -677,8 +763,30 @@
       .bar-fill, .boss-chunk-fill, #announce-banner, .item-row, .item-tile { transition: none !important; }
     }
   </style>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KIZUNA" />
 </head>
 <body data-state="title">
+  <nav id="creator-topbar" aria-label="Creator Workspace">
+    <span class="ctb-brand">KIZUNA ENGINE</span>
+    <div class="ctb-links">
+      <a class="ctb-link active" href="/KIZUNA.html">Play</a>
+      <a class="ctb-link" href="/KIZUNA_CREATOR_SANDBOX.html">Boss Sandbox</a>
+      <a class="ctb-link" href="/KIZUNA_CHARACTER_FORGE.html">Character Forge</a>
+      <a class="ctb-link" href="/KIZUNA_CHARACTER_FORGE.html?tab=items">Item Forge</a>
+      <a class="ctb-link" href="/KIZUNA_CHARACTER_FORGE.html?tab=catalog">Part Catalog</a>
+      <a class="ctb-link" href="/KIZUNA_COLD_REVIEW.html">Inspector</a>
+      <a id="ctb-drive-backup" class="ctb-link" href="/drive-backup" style="background:#151b26;border-color:rgba(245,158,11,0.5);color:#fbbf24;">Drive Backup</a>
+    </div>
+    <button id="ctb-import-kwad" type="button" class="ctb-link" style="cursor:pointer;background:#151b26;border-color:rgba(56,189,248,0.45);color:#bae6fd;">Import Mod (.kwad)</button>
+    <button id="ctb-visual-mode" type="button" class="ctb-link" style="cursor:pointer;background:#151b26;border-color:rgba(212,169,56,0.45);color:#f3e5b5;">MODE: CANDIDATE</button>
+    <span id="ctb-sync-badge" class="ctb-sync">LIVE SYNC: ON</span>
+  </nav>
+  <input id="inp-kwad-mod-file" type="file" accept=".json,.kwad.json" style="display:none" />
   <div id="stage-wrap">
     <canvas id="game-canvas" width="1280" height="760"></canvas>
   </div>
@@ -704,10 +812,13 @@
           <span id="hud-boss-name">FROST TITAN</span>
           <span id="hud-boss-phase" class="phase-tag" style="display:none">PHASE 2</span>
         </div>
-        <div id="hud-boss-chunks" class="boss-bar-chunks"></div>
+        <div class="boss-bar-shell">
+          <div id="hud-boss-chunks" class="boss-bar-chunks"></div>
+          <div class="boss-phase-notch" title="Phase II Threshold (50%)"></div>
+        </div>
         <div class="hud-sub" style="justify-content:center">
           <span id="hud-boss-sub">Glacial Sovereign</span>
-          <span id="hud-boss-hp">780 / 780</span>
+          <span id="hud-boss-hp" class="kz-tabular">780 / 780</span>
         </div>
         <div id="hud-boss-deck" class="kz-tabular" style="font-size:10px;color:#93c5fd;text-align:center;margin-top:3px;letter-spacing:0.04em">ROT 1 · DECK: A01–A06 · APP 1/2</div>
       </div>
@@ -767,22 +878,29 @@
   <div id="screen-opening" class="overlay opening-screen-cinematic">
     <canvas id="opening-scene-canvas" class="kz-scene-canvas" aria-hidden="true"></canvas>
     <div class="opening-stage">
-      <div id="opening-beat-label" class="kz-tabular" style="font-size:11px;font-weight:700;letter-spacing:0.14em;color:var(--gold)">BEAT I · SAHRA MISSING</div>
-      <h2 id="opening-speaker" class="d2-serif" style="margin:4px 0 6px;font-size:21px;color:var(--text)">Dacer (The Archivist)</h2>
-      <p id="opening-line" style="font-family:Georgia,serif;font-style:italic;font-size:14.5px;color:#e7d9b4;line-height:1.5;margin:0"></p>
-      <div class="opening-progress-track"><div id="opening-progress-fill" class="opening-progress-fill"></div></div>
+      <div id="opening-beat-label" class="kz-tabular" style="font-size:10.5px;font-weight:700;letter-spacing:0.16em;color:var(--gold)">SAHRA'S VANISHING</div>
+      <h2 id="opening-speaker" class="d2-serif" style="margin:3px 0 4px;font-size:18px;color:var(--text)">Dacer (The Archivist)</h2>
+      <p id="opening-line" style="font-family:Georgia,serif;font-style:italic;font-size:13.5px;color:#e7d9b4;line-height:1.45;margin:0"></p>
+      <div class="opening-progress-track" style="margin:10px 0 10px"><div id="opening-progress-fill" class="opening-progress-fill"></div></div>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
-        <button type="button" class="btn-primary" id="btn-next-opening">Next Beat →</button>
-        <button type="button" class="btn-gold" id="btn-skip-opening">Skip Opening [Enter / Esc]</button>
+        <button type="button" class="btn-secondary" id="btn-pause-opening">Pause</button>
+        <button type="button" class="btn-primary" id="btn-next-opening">Continue →</button>
+        <button type="button" class="btn-gold" id="btn-skip-opening">Skip Opening [Esc]</button>
       </div>
     </div>
   </div>
 
-  <div id="screen-descent-door" class="overlay" style="background:rgba(4,4,7,0.92);z-index:35;pointer-events:auto;">
-    <div style="text-align:center;max-width:420px;padding:24px 28px;border:1px solid var(--border);background:#0c0c12;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+  <div id="screen-descent-door" class="overlay" style="background:rgba(4,4,7,0.94);z-index:35;pointer-events:auto;">
+    <div style="text-align:center;max-width:460px;width:92vw;padding:26px 30px;border:1px solid var(--border);background:#0c0c12;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,0.88);">
       <div class="kz-tabular" style="font-size:11px;letter-spacing:0.18em;color:var(--gold);font-weight:800;">CITADEL DESCENT</div>
       <div id="descent-door-title" class="d2-serif" style="margin-top:6px;font-size:22px;color:var(--text);font-weight:800;">Descending...</div>
-      <div id="descent-door-sub" class="kz-tabular" style="margin-top:6px;font-size:12px;color:var(--muted);">Sealing chamber thresholds</div>
+      <div id="descent-door-sub" class="kz-tabular" style="margin-top:6px;font-size:12px;color:var(--muted);">Baking lighting, probes &amp; live cast</div>
+      <div id="descent-cast-line" class="kz-tabular" style="margin-top:8px;font-size:11px;color:#93c5fd;">Preparing live hero &amp; chamber boss</div>
+      <div class="opening-progress-track" style="margin:14px 0 12px;height:6px;">
+        <div id="descent-bake-fill" class="opening-progress-fill" style="width:0%"></div>
+      </div>
+      <div id="descent-bake-status" class="kz-tabular" style="font-size:11px;color:#cbd5e1;min-height:16px;margin-bottom:12px;">Baking chamber illumination…</div>
+      <button type="button" class="btn-gold" id="btn-descent-continue" disabled style="min-width:190px;opacity:0.55;cursor:not-allowed;">Baking… (3.0–5.0s)</button>
     </div>
   </div>
 
@@ -790,6 +908,7 @@
     <canvas id="title-scene-canvas" class="kz-scene-canvas" aria-hidden="true"></canvas>
     <button type="button" id="btn-title-toggle-ui" class="title-view-toggle" aria-pressed="false" title="Toggle menu visibility to view the Citadel artwork">Hide UI</button>
     <button type="button" id="btn-title-dev-tools" class="dev-tools-launcher" aria-label="Developer Tools">⚙ DEVELOPER TOOLS</button>
+    <button type="button" id="btn-title-drive-backup" class="dev-tools-launcher" style="right:195px;border-color:rgba(245,158,11,0.55);color:#fbbf24;background:rgba(24,19,10,0.88);" aria-label="Drive Backup">📦 DRIVE BACKUP</button>
     <div class="modal title-modal">
       <svg width="68" height="44" viewBox="0 0 86 54" aria-hidden="true" style="margin:0 auto 2px;display:block">
         <line x1="2" y1="27" x2="22" y2="27" stroke="#8a6730" stroke-width="1"/>
@@ -808,6 +927,7 @@
 
       <div class="title-menu-stack" style="margin:12px auto 8px;gap:7px">
         <button type="button" class="btn-primary" id="btn-title-start-game" data-start="true">START GAME</button>
+        <button type="button" class="btn-gold" id="btn-title-hub">CITADEL CAMP</button>
         <button type="button" class="btn-gold" id="resume-run-btn" style="display:none">CONTINUE</button>
         <button type="button" class="btn-gold" id="start-ngplus-btn" style="display:none">ENTER NG+</button>
         <button type="button" class="btn-gold" id="title-stash-btn" style="display:none">CROSS-RUN STASH</button>
@@ -815,6 +935,9 @@
         <button type="button" class="btn-gold" id="title-invaders-btn" style="display:none">SPACE INVADERS TRIBUTE</button>
         <button type="button" class="btn-secondary" id="title-lan-btn">LAN CO-OP (1–4)</button>
         <button type="button" class="btn-secondary" id="title-settings-btn">SETTINGS</button>
+        <button type="button" class="btn-secondary" id="title-import-kwad-btn">LOAD MOD (.KWAD)</button>
+        <button type="button" class="btn-secondary" id="title-mod-manager-btn">MOD MANAGER</button>
+        <button type="button" class="btn-secondary" id="title-pwa-install-btn" style="display:none">INSTALL APP</button>
         <button type="button" class="btn-secondary" id="title-manual-btn">MANUAL &amp; BREAKPOINTS</button>
         <button type="button" class="btn-secondary" id="title-exit-btn">EXIT</button>
       </div>
@@ -993,6 +1116,21 @@
     </div>
   </div>
 
+  <div id="screen-mod-manager" class="overlay" style="display:none;z-index:85">
+    <div class="modal" style="max-width:680px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0;font-size:18px;color:var(--gold)">MOD MANAGER &amp; CUSTOM ARENA (.KWAD / .KMAP)</h2>
+        <button type="button" class="btn-secondary" id="mod-mgr-close-btn">Close</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button type="button" class="btn-primary" id="mod-mgr-import-btn">+ Import .kwad.json</button>
+        <button type="button" class="btn-gold" id="mod-mgr-launch-custom-btn">Play Custom Boss / Map</button>
+        <span id="mod-mgr-status" style="font-size:11.5px;color:var(--muted);align-self:center;margin-left:auto"></span>
+      </div>
+      <div id="mod-mgr-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto"></div>
+    </div>
+  </div>
+
   <div id="screen-pause" class="overlay">
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -1016,6 +1154,7 @@
           <button class="btn-secondary" id="pause-open-shop">Open Loadout / Shop</button>
           <button class="btn-gold" id="pause-invaders-btn" style="display:none">Play Space Invaders Tribute</button>
           <button class="btn-secondary" id="pause-restart-btn">Restart Run (Wave 1)</button>
+          <button class="btn-secondary" id="pause-mod-manager-btn">Mod Manager</button>
           <button class="btn-secondary dev-only-tab" id="pause-dev-tools-btn">Developer Tools</button>
           <button class="btn-secondary" id="pause-bug-report-btn">Copy Bug Report</button>
           <button class="btn-secondary" id="pause-title-btn">Save &amp; Return to Title</button>
@@ -1027,12 +1166,16 @@
         <div class="setting-row"><span>Master Volume</span><input type="range" id="set-master-vol" min="0" max="1" step="0.05" /></div>
         <div class="setting-row"><span>Music Volume</span><input type="range" id="set-bgm-vol" min="0" max="1" step="0.05" /></div>
         <div class="setting-row"><span>SFX Volume</span><input type="range" id="set-sfx-vol" min="0" max="1" step="0.05" /></div>
+        <div class="setting-row"><span>Ambience Volume</span><input type="range" id="set-ambience-vol" min="0" max="1" step="0.05" /></div>
+        <div class="setting-row"><span>Cinematics Volume</span><input type="range" id="set-cinematics-vol" min="0" max="1" step="0.05" /></div>
+        <div class="setting-row"><span>Environmental Animation Intensity</span><input type="range" id="set-env-anim" min="0" max="1" step="0.05" value="1" /></div>
         <div class="setting-row"><span>Screen Shake Intensity</span><input type="range" id="set-shake" min="0" max="1" step="0.05" /></div>
         <div class="setting-row">
           <span>Colorblind Telegraph Palette</span>
           <select id="set-colorblind" class="select-input">
             <option value="off">Standard (Amber / Crimson)</option>
             <option value="deuteranopia">Deuteranopia (Gold / Orange)</option>
+            <option value="protanopia">Protanopia (Gold / Sky Blue)</option>
             <option value="tritanopia">Tritanopia (Orange / Cyan)</option>
             <option value="high_contrast">High Contrast Instrument</option>
           </select>
@@ -1050,6 +1193,14 @@
           <label><input type="checkbox" id="set-reduced-motion" /> Minimize camera shake &amp; speed up intros</label>
         </div>
         <div class="setting-row">
+          <span>Reduced Flashing</span>
+          <label><input type="checkbox" id="set-reduced-flashing" /> Steady non-pulsing telegraphs &amp; impact rings</label>
+        </div>
+        <div class="setting-row">
+          <span>Decorative Ambient VFX</span>
+          <label><input type="checkbox" id="set-decorative-vfx" checked /> Keep ambient embers/ripples (never hides telegraphs)</label>
+        </div>
+        <div class="setting-row">
           <span>Audio Event Captions</span>
           <label><input type="checkbox" id="set-audio-captions" /> Show live combat cue captions</label>
         </div>
@@ -1061,7 +1212,7 @@
           <strong style="color:var(--gold)">Telegraph &amp; Combat Legend:</strong>
           <span style="color:#fbbf24">Amber = Windup warning</span> ·
           <span style="color:#f87171">Crimson = Active damage</span> ·
-          <span style="color:#facc15">Gold Rim = Graze (−0.25s Dash CD)</span> ·
+          <span style="color:#34d399">0.85 Inner Hurtbox = Precision Dodge Core</span> ·
           <span style="color:#c084fc">3 Summoning Stones = Optional Hollow Warden (floor boss still required)</span>
         </div>
         <div class="setting-row">
@@ -1246,6 +1397,10 @@
           <strong>COMBAT CALIBRATION</strong>
           <span>Inspect 2.5D hit-detection contracts, melee sweep curves, telegraph alignment, and 210-attack parity.</span>
         </a>
+        <a class="dev-tool-card" href="/drive-backup" style="border-color:rgba(245,158,11,0.35);">
+          <strong style="color:#f59e0b">GOOGLE DRIVE BACKUP</strong>
+          <span>One-click backup: download entire 1,736+ file codebase &amp; assets into a single Google Drive folder.</span>
+        </a>
       </div>
       <div style="margin-top:14px;padding-top:10px;border-top:1px solid #2b2213">
         <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:#93c5fd;text-transform:uppercase">Quick-Jump Boss Sandbox Fixtures</div>
@@ -1260,14 +1415,30 @@
     </div>
   </div>
 
+  <div id="hub-dialogue-banner" role="status"></div>
+  <div id="hub-bar" aria-label="Citadel Camp Controls">
+    <span class="kz-tabular" style="color:var(--gold);font-weight:800;letter-spacing:0.1em">CITADEL CAMP</span>
+    <span id="hub-zone-prompt" style="color:#cbd5e1">Walk with WASD to a shrine · Press [E] to interact</span>
+    <button type="button" class="btn-secondary" id="hub-btn-dacer" style="padding:5px 10px;font-size:11px">Dacer</button>
+    <button type="button" class="btn-secondary" id="hub-btn-stash" style="padding:5px 10px;font-size:11px">Vault Stash</button>
+    <button type="button" class="btn-secondary" id="hub-btn-forge" style="padding:5px 10px;font-size:11px">Forge Outpost</button>
+    <button type="button" class="btn-primary" id="hub-btn-descent" style="padding:5px 12px;font-size:11px">Descend Gate →</button>
+    <button type="button" class="btn-secondary" id="hub-btn-title" style="padding:5px 10px;font-size:11px">Title [Esc]</button>
+  </div>
+
   <script type="module">
     import {
       ENGINE_CONSTANTS, LOCKED_SACRED_VICTORY_LINE, D2_IAS_BREAKPOINTS_PCT,
       createSeededRng, triggerBufferedAction, getArenaDimensionsForWave, getBiomeForWave,
     } from '/src/game/contracts.mjs';
+    import { screenToFloor, FLOOR_SQUASH } from '/src/shared/projection_38deg.mjs';
+    import { setGlbPreviewOverride, setArenaCustomPbrTextures } from '/src/shared/three_world_scenes.mjs';
     import {
       createEngineClock, createSeededRngStreams, createFrameProfiler,
       createReplayRecorder, createMonomorphicShapeVerifier, cookFlatIdTable,
+      createEcaTriggerVm, registerInteractZone, registerEcaTrigger, stepEcaZones,
+      ECA_EVENTS, ECA_ACTIONS, exportEcaBlackboard, importEcaBlackboard,
+      createStreamingScheduler, enqueueStreamTask, stepStreamingBudget, STREAM_PRIORITY,
     } from '/src/engine/index.mjs';
     import { GENERATOR_VERSION, CURATED_SEEDS, getCuratedSeedById } from '/src/game/curated_seeds.mjs';
     import { computeSimStateHash } from '/src/game/combat_core.mjs';
@@ -1275,14 +1446,15 @@
       CANONICAL_BOSS_ATTACK_SPECS, getCanonicalBossAttackSpec,
       setCanonicalBossAttackOverride, clearCanonicalBossAttackOverrides, getCanonicalBossAttackOverrides,
     } from '/src/game/boss_attack_catalog.mjs';
-    import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
+    import { KpackStreamer, injectRuntimeKpack, convertForgePackToRuntimeKpack } from '/src/game/kpack_streamer.mjs';
     import {
-      createCombatState, resetCombatInputs, stepCombatFrame,
+      createCombatState, resetCombatInputs, snapCameraToPlayer, stepCombatFrame,
       toggleDropSkillLock, getEffectiveDropSkillState, startSpaceInvadersMode,
       spawnDropSkillPickup, equipDropSkill, executeDropSkillRelease,
+      applyKmapToCombatState,
     } from '/src/game/combat_engine.mjs';
     import {
-      BOSS_CATALOG_28, CITADEL_31_WAVES, REGULAR_24_BOSS_IDS, BOSS_PROGRESSION_INVARIANTS,
+      BOSS_CATALOG_28, SECRET_BOSS_CATALOG, CITADEL_31_WAVES, REGULAR_24_BOSS_IDS, BOSS_PROGRESSION_INVARIANTS,
       createDirectorState, createRunSchedule,
       getMainLevelEncounterDef, getRequiredPacksForMainLevel, spawnMainLevelEncounter,
       spawnWaveEncounter, stepBossDirector, isWaveCleared, getRequiredPacksForWave, getWaveDefinition,
@@ -1291,7 +1463,11 @@
       generateGemVendorOffers, getGemVendorRestockCost, purchaseGemVendorRestock,
       RUN_LOOP_RULES, HOLLOW_WARDEN_TRIGGER_CONFIG,
       getEliteQuotaForWave, getEliteQuotaStatus,
+      registerCustomBossRecipe, clearCustomBossRecipes, spawnCustomModBoss, forceCustomBossAttackSlot,
     } from '/src/game/boss_director.mjs';
+    const resolveBossCatalogMeta = (id) => BOSS_CATALOG_28[id] || SECRET_BOSS_CATALOG[id] || null;
+    import { mountKwadModIntoRuntime } from '/src/shared/kwad_bundler.mjs';
+    import { createModRegistry } from '/src/game/mod_registry.mjs';
     import {
       MASTER_233_ITEMS_CATALOG, SETS_DEFINITION, HARD_CAPS, FRAME_BREAKPOINTS_60FPS, RARITY_COLORS, LOOT_FILTER_PRESETS,
       CANONICAL_EQUIP_SLOTS, EQUIP_SLOT_LABELS, ensureItemInstanceId, getItemCompatibleSlots, isItemCompatibleWithSlot,
@@ -1300,7 +1476,7 @@
       equipItemFromEconomy, sellItemForGold, sellFilteredBackpackItems, gambleMysteryItem,
       compareCandidateWithEquipped, filterLootItem,
       getCanonicalWeaponRangePx, getCanonicalSpellInfo, getBossOriginForItem,
-      isHandItem,
+      isHandItem, registerModItems, clearModItems,
     } from '/src/game/loot_economy.mjs';
     import { KizunaAudioEngine } from '/src/game/audio_engine.mjs';
     import {
@@ -1323,33 +1499,86 @@
       BASE_DROP_SKILLS_8, MOB_TO_DROP_SKILL_MAP, DROP_SKILL_COMBINATIONS_36, ELEMENTAL_REACTIONS_CATALOG,
     } from '/src/game/player_projectiles_and_skills.mjs';
     import { renderHeroPortraitWithAppearance } from '/src/game/hero_avatar_rig.mjs';
+    import { renderHeroPortrait3D, setThreeWorldPerfProbeEnabled, getLastRenderStats, getThreeWorldDiagnostics } from '/src/shared/three_world_scenes.mjs';
     import { sharedItemIconAtlas } from '/src/game/item_art_engine.mjs';
     import { sharedArtifactInspector } from '/src/game/artifact_inspector.mjs';
     import {
       subscribeCloudAuth, signInCloudWithGoogle, signOutCloud,
       uploadCloudBackup, downloadCloudBackup,
     } from '/src/game/cloud_save.mjs';
-    import { getDacerLoreForWave, formatLoreTooltipHtml, getMilestoneBossDialogue } from '/src/game/dacerd_story.mjs';
+    import { getDacerLoreForWave, formatLoreTooltipHtml, getMilestoneBossDialogue, selectStoryBeatForRun } from '/src/game/dacerd_story.mjs';
     import {
-      OPENING_4_BEATS, createPresentationState, getActiveOpeningBeat, stepOpeningBeat, skipCitadelOpening,
-      startFrostEntranceCue, startFrostShatterCue, skipBossCue, stepBossCueFrame,
+      OPENING_SHOT_LIST, OPENING_4_BEATS, createPresentationState, getActiveOpeningBeat, stepOpeningBeat,
+      skipCitadelOpening, pauseOpeningCinematic, resumeOpeningCinematic,
+      refreshCinematicCast, renderDirectedCinematicFrame, hasTriggerPlayed, markTriggerPlayed,
+      startFrostEntranceCue, startFrostShatterCue, startArenaSceneBlock, startRotationTransitionCue, fastForwardBossCue, skipBossCue, stepBossCueFrame,
       resetTutorialForRun, stepActionTutorial,
     } from '/src/game/cinematics_tutorial.mjs';
+    import { createTriggerRuntimeState, stepKmapTriggers } from '/src/game/trigger_engine.mjs';
     import {
       getHeroDisplayName, getHeroRoleLabel,
       DEFAULT_SISTER_NAME, normalizeSisterName, resolveDialogueVariables,
     } from '/src/game/canonical_names.mjs';
     import { renderCitadelSceneCanvas } from '/src/game/title_citadel_scene.mjs';
-    import { renderArenaFrame, prewarmRendererStamps } from '/src/game/arena_renderer.mjs';
+    import { bakeLightProbeGrid } from '/src/game/lighting_shadow_engine.mjs';
+    import { renderArenaFrame, prewarmRendererStamps, getLastArenaRenderSplit } from '/src/game/arena_renderer.mjs';
     import { createTissueTelemetry } from '/src/game/tissue_telemetry.mjs';
     import { createEngineProfilerInsights, drawProfilerHudOverlay } from '/src/game/engine_profiler_insights.mjs';
     import { BOSS_ENHANCEMENT_SCHEMA_VERSION } from '/src/game/boss_enhancement_layer.mjs';
-    import { buildArenaLayoutForWave } from '/src/game/terrain_arena_system.mjs';
+    import { buildArenaLayoutForWave, registerCustomBiomePreset, clearCustomBiomePresets } from '/src/game/terrain_arena_system.mjs';
     import { renderDropRelicPortrait } from '/src/game/drop_artifact_engine.mjs';
+
+    window.__KIZUNA_MODULE_BOOTED__ = true;
+    try { sessionStorage.removeItem('kizuna_sw_v2_recovered'); } catch (_) {}
 
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
-    const streamer = new KpackStreamer('/models/pack', 128, 3, 96 * 1024 * 1024);
+    const streamer = new KpackStreamer('/models/pack', 256, 3, 96 * 1024 * 1024);
+    const LOGICAL_VIEW_W = ENGINE_CONSTANTS.VIEWPORT_W || 1280;
+    const LOGICAL_VIEW_H = ENGINE_CONSTANTS.VIEWPORT_H || 760;
+    const _canvasHiDpiState = { physW: LOGICAL_VIEW_W, physH: LOGICAL_VIEW_H, dpr: 1, effScaleX: 1, effScaleY: 1 };
+    function syncCanvasHiDPI() {
+      const rect = canvas.getBoundingClientRect?.();
+      const dpr = Math.max(1, Math.min(2, Number(window.devicePixelRatio) || 1));
+      const cssW = rect && rect.width > 120 ? rect.width : LOGICAL_VIEW_W;
+      const cssH = rect && rect.height > 80 ? rect.height : LOGICAL_VIEW_H;
+      const physW = Math.max(LOGICAL_VIEW_W, Math.round(cssW * dpr));
+      const physH = Math.max(LOGICAL_VIEW_H, Math.round(cssH * dpr));
+      if (canvas.width !== physW || canvas.height !== physH) {
+        canvas.width = physW;
+        canvas.height = physH;
+      }
+      _canvasHiDpiState.physW = physW;
+      _canvasHiDpiState.physH = physH;
+      _canvasHiDpiState.dpr = dpr;
+      _canvasHiDpiState.effScaleX = physW / LOGICAL_VIEW_W;
+      _canvasHiDpiState.effScaleY = physH / LOGICAL_VIEW_H;
+      if (ctx) ctx.imageSmoothingEnabled = false;
+      if (typeof streamer.setDisplayDpr === 'function') {
+        streamer.setDisplayDpr(Math.max(1, Math.min(2, Math.max(_canvasHiDpiState.effScaleX, _canvasHiDpiState.effScaleY))));
+      }
+    }
+    function applyCanvasLogicalTransform() {
+      if (!ctx) return;
+      ctx.setTransform(_canvasHiDpiState.effScaleX, 0, 0, _canvasHiDpiState.effScaleY, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+    }
+    function buildArenaRenderOpts(extra = {}) {
+      return {
+        ...extra,
+        logicalW: LOGICAL_VIEW_W,
+        logicalH: LOGICAL_VIEW_H,
+        dpr: Math.max(1, Math.min(2, Math.max(_canvasHiDpiState.effScaleX, _canvasHiDpiState.effScaleY))),
+        viewportPxW: _canvasHiDpiState.physW,
+        viewportPxH: _canvasHiDpiState.physH,
+      };
+    }
+    syncCanvasHiDPI();
+    window.addEventListener('resize', () => {
+      syncCanvasHiDPI();
+      titleForceRender = true;
+      needsStaticRender = true;
+    });
     const audio = new KizunaAudioEngine();
     const tissue = createTissueTelemetry();
     tissue.record('session_start', { href: typeof window !== 'undefined' ? window.location.pathname : '/KIZUNA.html' });
@@ -1368,6 +1597,361 @@
     function closeDevToolsModal() {
       const modal = document.getElementById('screen-dev-tools');
       if (modal) modal.style.display = 'none';
+    }
+    // Hide unified creator top bar when explicitly flagged as standalone or public production
+    const isStandaloneBuild = Boolean(typeof window !== 'undefined' && window.__KIZUNA_STANDALONE__ === true);
+    if (isStandaloneBuild || (typeof window !== 'undefined' && window.location?.search?.includes('prod=1'))) {
+      document.body.classList.add('prod-locked');
+    }
+    const _forgeSyncSubscribers = [];
+    let _realForgeSyncBridge = null;
+    const forgeSyncBridge = {
+      publish(type, payload) {
+        if (_realForgeSyncBridge) _realForgeSyncBridge.publish(type, payload);
+      },
+      subscribe(fn) {
+        if (typeof fn !== 'function') return () => {};
+        _forgeSyncSubscribers.push(fn);
+        if (_realForgeSyncBridge) return _realForgeSyncBridge.subscribe(fn);
+        return () => {
+          const idx = _forgeSyncSubscribers.indexOf(fn);
+          if (idx >= 0) _forgeSyncSubscribers.splice(idx, 1);
+        };
+      },
+    };
+    if (!isStandaloneBuild && !document.body.classList.contains('prod-locked')) {
+      import('/src/forge/live_sync_bridge.mjs')
+        .then((mod) => {
+          if (typeof mod?.createEngineLiveSyncBridge !== 'function') return;
+          _realForgeSyncBridge = mod.createEngineLiveSyncBridge({ sourceTool: 'play_runtime' });
+          for (const sub of _forgeSyncSubscribers) _realForgeSyncBridge.subscribe(sub);
+        })
+        .catch(() => { /* Standalone/prod stripped src/forge/ — safe no-op */ });
+    }
+    const VISUAL_MODE_KEY = 'kizuna_cold_test_visual_mode_v1';
+    function applyVisualModeUi(mode) {
+      const norm = mode === 'BEFORE' ? 'BEFORE' : 'CANDIDATE';
+      globalThis.__KIZUNA_VISUAL_MODE__ = norm;
+      const btn = document.getElementById('ctb-visual-mode');
+      if (btn) btn.textContent = `MODE: ${norm}`;
+    }
+    try {
+      applyVisualModeUi(window.localStorage?.getItem(VISUAL_MODE_KEY) || 'CANDIDATE');
+    } catch (_err) {
+      applyVisualModeUi('CANDIDATE');
+    }
+    document.getElementById('ctb-visual-mode')?.addEventListener('click', () => {
+      const next = globalThis.__KIZUNA_VISUAL_MODE__ === 'BEFORE' ? 'CANDIDATE' : 'BEFORE';
+      try { window.localStorage?.setItem(VISUAL_MODE_KEY, next); } catch (_err) { /* ignore */ }
+      applyVisualModeUi(next);
+      forgeSyncBridge.publish('VISUAL_MODE_CHANGED', { mode: next, assetId: null });
+    });
+    const applyCustomAssetHotload = (payload) => {
+      if (!payload || typeof payload !== 'object') return false;
+      const { kind, id, kpack, itemData } = payload;
+      const badge = document.getElementById('ctb-sync-badge');
+      if (kind === 'item' && itemData && typeof itemData === 'object') {
+        globalThis.__KIZUNA_CUSTOM_ITEMS__ = globalThis.__KIZUNA_CUSTOM_ITEMS__ || {};
+        const itemKey = id || itemData.id;
+        if (itemKey) globalThis.__KIZUNA_CUSTOM_ITEMS__[itemKey] = itemData;
+        if (Array.isArray(MASTER_233_ITEMS_CATALOG)) {
+          const idx = MASTER_233_ITEMS_CATALOG.findIndex((x) => x.id === itemKey);
+          if (idx >= 0) MASTER_233_ITEMS_CATALOG[idx] = { ...MASTER_233_ITEMS_CATALOG[idx], ...itemData };
+        }
+        if (badge) badge.textContent = `HOTLOAD ITEM: ${String(itemKey || '').slice(0, 20)}`;
+        needsStaticRender = true;
+        return true;
+      }
+      if ((kind === 'boss' || kind === 'hero') && id && kpack) {
+        const packKey = kind === 'boss' ? `boss_${id}` : `hero_${id}`;
+        const runtimePack = convertForgePackToRuntimeKpack(kpack);
+        if (runtimePack) {
+          injectRuntimeKpack(streamer, packKey, runtimePack);
+          injectRuntimeKpack(streamer, id, runtimePack);
+          if (payload.recipe && typeof payload.recipe === 'object') {
+            if (kind === 'boss') registerCustomBossRecipe(id, payload.recipe);
+            if (payload.recipe.customSfx) audio.registerCustomSfxPatches(payload.recipe.customSfx);
+          }
+          if (combat && Array.isArray(combat.bosses)) {
+            for (const b of combat.bosses) {
+              if (b.id === id || b.packKey === packKey || b.packKey === id) {
+                b.packKey = packKey;
+              }
+            }
+          }
+          if (badge) badge.textContent = `HOTLOAD ${kind.toUpperCase()}: ${String(id).slice(0, 18)}`;
+          needsStaticRender = true;
+          return true;
+        }
+      }
+      return false;
+    };
+    const modRegistry = createModRegistry({
+      onHotloadAsset: (p) => applyCustomAssetHotload(p),
+      registerCustomBossRecipe: (id, rec) => registerCustomBossRecipe(id, rec),
+      clearCustomBossRecipes: () => clearCustomBossRecipes(),
+      registerCustomSfxPatches: (sfxMap) => audio.registerCustomSfxPatches(sfxMap),
+      clearCustomSfxPatches: () => audio.clearCustomSfxPatches(),
+      registerCustomBgmMotif: (id, motif) => audio.registerCustomBgmMotif(id, motif),
+      clearCustomBgmMotifs: () => audio.clearCustomBgmMotifs(),
+      registerModItems: (items, modId) => registerModItems(items, modId),
+      clearModItems: (modId) => clearModItems(modId),
+      registerCustomBiomePreset: (id, preset) => {
+        registerCustomBiomePreset(id, preset);
+        globalThis.__KIZUNA_CUSTOM_BIOME_PRESET__ = { modId: id, preset };
+      },
+      clearCustomBiomePresets: () => {
+        clearCustomBiomePresets();
+        globalThis.__KIZUNA_CUSTOM_BIOME_PRESET__ = null;
+      },
+    });
+    window.__KIZUNA_MOD_REGISTRY__ = modRegistry;
+
+    let activeKmapTriggerRuntime = null;
+    const launchCustomModEncounter = async (overrideBoss = null, overrideKmap = null) => {
+      const bosses = modRegistry.getActiveCustomBosses();
+      const maps = modRegistry.getActiveCustomMaps();
+      const chosenBoss = overrideBoss || bosses[0] || null;
+      const chosenMap = overrideKmap || maps[0] || null;
+      if (!chosenBoss && !chosenMap) {
+        const st = document.getElementById('mod-mgr-status');
+        if (st) st.textContent = 'Mount a .kwad.json mod or press Ctrl+F9 in Forge first.';
+        return false;
+      }
+      await startNewRun(1, null, { skipOpening: true });
+      activeKmapTriggerRuntime = null;
+      if (chosenMap && combat) {
+        const normalizedMap = applyKmapToCombatState(combat, chosenMap, {
+          triggerHooks: {
+            onForceBossAttack: (st, boss, slot) => forceCustomBossAttackSlot(st, boss, slot),
+            onShowBannerText: (_st, text) => {
+              const ann = document.getElementById('announce-banner');
+              if (ann) { ann.textContent = text; ann.style.opacity = '1'; }
+            },
+            onPlaySfxPatch: (_st, patchId) => {
+              audio.unlock();
+              if (!audio.playSynthPatch(patchId, { priority: true })) audio.playEvent(patchId);
+            },
+          },
+        });
+        activeKmapTriggerRuntime = createTriggerRuntimeState(normalizedMap || chosenMap);
+        combat.triggerRuntime = null;
+      }
+      if (chosenBoss && combat) {
+        if (chosenBoss.kpack) {
+          applyCustomAssetHotload({ kind: 'boss', id: chosenBoss.id, kpack: chosenBoss.kpack, recipe: chosenBoss.recipe });
+        }
+        if (chosenBoss.recipe?.customBgmMotif?.enabled) {
+          audio.registerCustomBgmMotif(chosenBoss.id, chosenBoss.recipe.customBgmMotif);
+        }
+        const bSpawn = chosenMap?.spawns?.find((s) => s.kind === 'boss');
+        spawnCustomModBoss(combat, chosenBoss.id, {
+          name: chosenBoss.name || chosenBoss.recipe?.name || chosenBoss.id,
+          recipe: chosenBoss.recipe,
+          kpack: chosenBoss.kpack,
+          x: bSpawn?.x,
+          y: bSpawn?.y,
+        });
+        audio.setCurrentBossIds([chosenBoss.id]);
+      }
+      const mm = document.getElementById('screen-mod-manager');
+      if (mm) mm.style.display = 'none';
+      return true;
+    };
+    window.__KIZUNA_LAUNCH_CUSTOM_ENCOUNTER__ = launchCustomModEncounter;
+
+    const renderModManagerList = () => {
+      const listEl = document.getElementById('mod-mgr-list');
+      const statusEl = document.getElementById('mod-mgr-status');
+      if (!listEl) return;
+      const mods = modRegistry.listMods();
+      if (statusEl) statusEl.textContent = `${mods.length} mod(s) installed`;
+      if (mods.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:10px;border:1px dashed #334155">No .kwad.json mods mounted yet. Import one above or press Ctrl+F9 in Character Forge.</div>';
+        return;
+      }
+      listEl.innerHTML = mods.map((m) => `
+        <div style="border:1px solid ${m.enabled ? '#eab308' : '#334155'};background:#0b1120;padding:8px 10px;border-radius:4px;display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong style="color:#fef08a;font-size:13px">${m.name}</strong>
+            <span style="font-size:11px;color:#94a3b8">v${m.version} by ${m.author}</span>
+            <span style="font-size:10.5px;color:#38bdf8;font-family:monospace;margin-left:auto">SHA-256 ${m.sha256.slice(0, 12)}…</span>
+          </div>
+          <div style="font-size:11px;color:#cbd5e1;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <span>Chars: ${m.characterCount}</span>
+            <span>Items: ${m.itemCount}</span>
+            <span>Maps: ${m.mapCount}</span>
+            <span>Provenance: ${m.provenanceCount}</span>
+            <label style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+              <input type="checkbox" data-mod-toggle="${m.id}" ${m.enabled ? 'checked' : ''} /> Enabled
+            </label>
+            <button type="button" class="btn-secondary" data-mod-remove="${m.id}" style="padding:2px 8px;font-size:10.5px">Remove</button>
+          </div>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('[data-mod-toggle]').forEach((chk) => {
+        chk.addEventListener('change', async () => {
+          await modRegistry.setModEnabled(chk.dataset.modToggle, chk.checked);
+          renderModManagerList();
+        });
+      });
+      listEl.querySelectorAll('[data-mod-remove]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await modRegistry.removeMod(btn.dataset.modRemove);
+          renderModManagerList();
+        });
+      });
+    };
+
+    const openModManagerModal = () => {
+      const mm = document.getElementById('screen-mod-manager');
+      if (mm) {
+        mm.style.display = 'flex';
+        renderModManagerList();
+      }
+    };
+
+    const mountKwadModFromObject = async (kwadObj) => {
+      const res = await modRegistry.mountKwadMod(kwadObj);
+      const badge = document.getElementById('ctb-sync-badge');
+      const note = document.getElementById('title-exit-note');
+      if (res.ok) {
+        const msg = `MOD LOADED: ${res.entry.kwad.manifest.name} (${res.summary.activeBosses} bosses, ${res.summary.activeMaps} maps, ${res.summary.activeItems} items)`;
+        if (badge) badge.textContent = msg.slice(0, 38);
+        if (note) note.textContent = msg;
+        renderModManagerList();
+      } else {
+        const errMsg = `Mod rejected: ${res.errors[0] || 'invalid .kwad.json'}`;
+        if (badge) badge.textContent = errMsg.slice(0, 38);
+        if (note) note.textContent = errMsg;
+      }
+      return res;
+    };
+    window.__KIZUNA_MOUNT_KWAD__ = mountKwadModFromObject;
+    modRegistry.loadFromStorage().then(() => renderModManagerList()).catch(() => {});
+
+    const triggerKwadPicker = () => document.getElementById('inp-kwad-mod-file')?.click();
+    document.getElementById('ctb-import-kwad')?.addEventListener('click', triggerKwadPicker);
+    document.getElementById('title-import-kwad-btn')?.addEventListener('click', triggerKwadPicker);
+    document.getElementById('mod-mgr-import-btn')?.addEventListener('click', triggerKwadPicker);
+    document.getElementById('title-mod-manager-btn')?.addEventListener('click', openModManagerModal);
+    document.getElementById('pause-mod-manager-btn')?.addEventListener('click', openModManagerModal);
+    document.getElementById('mod-mgr-close-btn')?.addEventListener('click', () => {
+      const mm = document.getElementById('screen-mod-manager');
+      if (mm) mm.style.display = 'none';
+    });
+    document.getElementById('mod-mgr-launch-custom-btn')?.addEventListener('click', () => {
+      launchCustomModEncounter();
+    });
+
+    // Ctrl+F9 Instant Playtest BroadcastChannel & localStorage bridge
+    const applyCtrlF9PlaytestPayload = async (payload) => {
+      if (!payload || payload.kind !== 'kizuna_ctrl_f9_playtest') return false;
+      const bossArg = payload.recipe
+        ? { id: payload.recipe.id || 'forge_custom', name: payload.recipe.name || 'Forge Boss', recipe: payload.recipe, kpack: payload.kpack || null }
+        : null;
+      return launchCustomModEncounter(bossArg, payload.kmap || null);
+    };
+    try {
+      const ctrlF9Ch = new BroadcastChannel('kizuna_live_sync');
+      ctrlF9Ch.onmessage = (ev) => {
+        if (ev?.data?.kind === 'kizuna_ctrl_f9_playtest') {
+          applyCtrlF9PlaytestPayload(ev.data);
+        }
+      };
+    } catch (_err) { /* ignore */ }
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'kizuna_ctrl_f9_playtest_v1' && ev.newValue) {
+        try { applyCtrlF9PlaytestPayload(JSON.parse(ev.newValue)); } catch (_e) { /* ignore */ }
+      }
+    });
+
+    // W10: PWA Service Worker & In-App Install Prompt
+    let deferredInstallPrompt = null;
+    const pwaBtn = document.getElementById('title-pwa-install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (pwaBtn) pwaBtn.style.display = '';
+    });
+    pwaBtn?.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        pwaBtn.style.display = 'none';
+      }
+    });
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+          .then((reg) => { reg.update().catch(() => {}); })
+          .catch(() => {});
+      });
+    }
+
+    document.getElementById('inp-kwad-mod-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        await mountKwadModFromObject(parsed);
+      } catch (err) {
+        const note = document.getElementById('title-exit-note');
+        if (note) note.textContent = `Invalid .kwad.json file: ${err?.message || err}`;
+      }
+      e.target.value = '';
+    });
+    forgeSyncBridge.subscribe((msg) => {
+      const badge = document.getElementById('ctb-sync-badge');
+      if (msg?.type === 'OVERRIDE_PROMOTED' && msg.payload?.data && msg.payload?.assetKey) {
+        const [bId, aId] = String(msg.payload.assetKey).split(':');
+        if (bId && aId) setCanonicalBossAttackOverride(bId, aId, msg.payload.data);
+        if (badge) badge.textContent = `SYNC: PROMOTED ${msg.payload.assetKey}`;
+      } else if (msg?.type === 'DRAFT_SAVED' && badge) {
+        badge.textContent = `SYNC: DRAFT ${msg.payload?.assetKey || ''}`.slice(0, 32);
+      } else if (msg?.type === 'VISUAL_MODE_CHANGED' && msg.payload?.mode) {
+        if (!msg.payload.assetId) applyVisualModeUi(msg.payload.mode);
+        else {
+          globalThis.__KIZUNA_CANDIDATE_OVERRIDES__ = globalThis.__KIZUNA_CANDIDATE_OVERRIDES__ || {};
+          globalThis.__KIZUNA_CANDIDATE_OVERRIDES__[msg.payload.assetId] = msg.payload.mode;
+        }
+        if (badge) badge.textContent = `VIEW: ${msg.payload.mode}`;
+      } else if (msg?.type === 'VERDICT_UPDATED' && badge) {
+        badge.textContent = `VERDICT: ${msg.payload?.verdict || ''}`.slice(0, 32);
+      } else if (msg?.type === 'CUSTOM_ASSET_HOTLOAD') {
+        applyCustomAssetHotload(msg.payload);
+      }
+    });
+    async function loadCustomForgeAssetsIfDev() {
+      if (!isDevMode || !devToolsEnabled) return;
+      try {
+        const cRes = await fetch('/api/forge/characters', { cache: 'no-store' });
+        if (cRes.ok) {
+          const cData = await cRes.json();
+          for (const ch of (cData?.characters || [])) {
+            if (!ch?.hasPack || !ch?.id) continue;
+            const dRes = await fetch(`/api/forge/characters/${encodeURIComponent(ch.id)}`, { cache: 'no-store' });
+            if (!dRes.ok) continue;
+            const detail = await dRes.json();
+            if (detail?.pack) {
+              const kind = detail.entityClass === 'HERO' ? 'hero' : 'boss';
+              applyCustomAssetHotload({ kind, id: detail.id, kpack: detail.pack, recipe: detail.recipe });
+            }
+          }
+        }
+      } catch (_err) { /* ignore optional dev preload */ }
+      try {
+        const iRes = await fetch('/api/forge/items', { cache: 'no-store' });
+        if (iRes.ok) {
+          const iData = await iRes.json();
+          for (const it of (iData?.items || [])) {
+            if (it?.itemData && it?.id) {
+              applyCustomAssetHotload({ kind: 'item', id: it.id, itemData: it.itemData });
+            }
+          }
+        }
+      } catch (_err) { /* ignore optional dev preload */ }
     }
     async function probeServerDevToolsCapability() {
       if (!isDevMode) {
@@ -1445,16 +2029,23 @@
         .replace(/'/g, '&#39;');
     }
 
-    // 10-chunk Boss Bar DOM cells
+    // 10-chunk Boss Bar DOM cells with delayed golden damage-chunk trailing fill
     const bossChunkFills = [];
+    const bossChunkTrails = [];
+    let bossTrailPct = 1;
+    let lastBossHpSum = -1;
     const bossChunksContainer = document.getElementById('hud-boss-chunks');
     for (let i = 0; i < 10; i++) {
       const cell = document.createElement('div');
       cell.className = 'boss-chunk';
+      const trail = document.createElement('div');
+      trail.className = 'boss-chunk-trail';
       const fill = document.createElement('div');
       fill.className = 'boss-chunk-fill';
+      cell.appendChild(trail);
       cell.appendChild(fill);
       bossChunksContainer.appendChild(cell);
+      bossChunkTrails.push(trail);
       bossChunkFills.push(fill);
     }
 
@@ -1573,8 +2164,10 @@
 
     let _shopPrewarmPromise = null;
     let _shopPrewarmWaveKey = null;
+    const _warmupInflightPromises = new Map();
 
     function prewarmIncomingWaveInShop(nextWave, dir = null) {
+      if (gameState !== 'shop') return null;
       const targetWave = Math.max(1, Math.min(31, Number(nextWave) || 1));
       const ngLvl = Math.max(0, Number(dir?.ngPlusLevel ?? dir?.ngPlus ?? 0));
       const key = `${targetWave}:${ngLvl}:${combat?.player?.heroBase || selectedHero}:${combat?.player?.heroForm || 'base'}`;
@@ -1584,27 +2177,253 @@
       return _shopPrewarmPromise;
     }
 
+    const streamingScheduler = createStreamingScheduler({ maxFrameBudgetMs: 2.0 });
+    function enqueueNextFloorPrewarm(nextWave, dir = null, priority = STREAM_PRIORITY.LOW) {
+      const targetWave = Math.max(1, Math.min(31, Number(nextWave) || 1));
+      const encDef = dir?.schedule?.levels ? getMainLevelEncounterDef(dir, targetWave) : getWaveDefinition(targetWave);
+      const bossIds = encDef?.bosses || [];
+      for (let i = 0; i < bossIds.length; i++) {
+        const bId = bossIds[i];
+        const packKey = bId === 'gatekeeper' ? 'boss_sora' : resolveBossCatalogMeta(bId)?.pack;
+        if (!packKey) continue;
+        enqueueStreamTask(streamingScheduler, {
+          key: `pack:${packKey}:w${targetWave}`,
+          priority,
+          estMs: 1.4,
+          run: () => { streamer.loadPack(packKey, { skipAutoPrewarm: true }).catch(() => null); },
+        });
+      }
+    }
+
+    const HUB_STATIONS = [
+      { id: 'zone_dacer', station: 'lore', label: 'DACER · LOREKEEPER', x: 350, y: 310, r: 74, color: '#c9a227' },
+      { id: 'zone_stash', station: 'stash', label: 'VAULT STASH', x: 640, y: 245, r: 74, color: '#38bdf8' },
+      { id: 'zone_forge', station: 'shop', label: 'FORGE ANVIL', x: 930, y: 310, r: 74, color: '#fb923c' },
+      { id: 'zone_descent', station: 'descent', label: 'DESCENT GATE', x: 640, y: 525, r: 82, color: '#f43f5e' },
+    ];
+    let hubInteractQueued = false;
+    let hubVisitedFlag = Boolean(saveData?.activeRun?.hubVisited);
+    const storyBeatsSeenSet = new Set(Array.isArray(saveData?.activeRun?.storyBeatsSeen) ? saveData.activeRun.storyBeatsSeen : []);
+    const bossLoreSeenSet = new Set(Array.isArray(saveData?.activeRun?.bossLoreSeen) ? saveData.activeRun.bossLoreSeen : []);
+    const hubEcaVm = createEcaTriggerVm({
+      storyFlags: saveData?.activeRun?.storyFlags || {},
+    });
+    function handleHubEcaAction(act) {
+      if (!act) return;
+      if (act.type === ECA_ACTIONS.OPEN_HUB_STATION) {
+        openHubStation(act.station);
+      } else if (act.type === ECA_ACTIONS.TRANSITION_FLOOR) {
+        if (saveData.activeRun) {
+          startNewRun(saveData.activeRun.mainLevelIndex || saveData.activeRun.wave || 1, saveData.activeRun);
+        } else {
+          startNewRun(1, null);
+        }
+      }
+    }
+    for (let i = 0; i < HUB_STATIONS.length; i++) {
+      const st = HUB_STATIONS[i];
+      registerInteractZone(hubEcaVm, { id: st.id, x: st.x, y: st.y, radius: st.r, label: st.label, station: st.station });
+      registerEcaTrigger(hubEcaVm, {
+        id: `trig_${st.id}`,
+        event: ECA_EVENTS.ON_INTERACT,
+        zoneId: st.id,
+        actions: st.station === 'descent'
+          ? [{ type: ECA_ACTIONS.TRANSITION_FLOOR }]
+          : [{ type: ECA_ACTIONS.OPEN_HUB_STATION, station: st.station }],
+      });
+    }
+
+    function openHubStation(station) {
+      const dlgEl = document.getElementById('hub-dialogue-banner');
+      if (station === 'lore') {
+        const beat = selectStoryBeatForRun({
+          floor: director?.mainLevelIndex || director?.wave || 1,
+          rotationTier: (director?.mainLevelIndex || 1) >= 16 ? 2 : 1,
+          bossId: '',
+          defeatedHistory: director?.defeatedHistory || [],
+          seenTriggers: presentation?.triggerLedger?.serialize ? presentation.triggerLedger.serialize() : [],
+          equipped: economy?.equipped || null,
+          element: combat?.player?.stats?.element || '',
+        });
+        hubEcaVm.storyFlags.spokeToDacer = true;
+        if (beat?.id) storyBeatsSeenSet.add(beat.id);
+        const line = beat?.line
+          ? formatNarrativeText(beat.line)
+          : formatNarrativeText('Dacer: “Rest by the brazier, traveler. Five Signs seal the deeper Sanctum — Sahra awaits beyond the mirror.”');
+        if (dlgEl) {
+          dlgEl.textContent = `${beat?.speaker || 'Dacer'}: ${line}`;
+          dlgEl.style.display = 'block';
+          clearTimeout(openHubStation._t);
+          openHubStation._t = setTimeout(() => { dlgEl.style.display = 'none'; }, 5400);
+        }
+      } else if (station === 'stash') {
+        setScreenState('stash');
+      } else if (station === 'shop') {
+        if (!economy) economy = createStarterEconomy(runRng);
+        setScreenState('shop');
+      }
+    }
+
+    async function enterCitadelHub() {
+      hubVisitedFlag = true;
+      await warmupCoreAndWavePacks(1, director, { shopSafeRoom: true });
+      const initProfile = sanitizeCharacterProfile(saveData.character, selectedHero);
+      if (!combat) {
+        combat = createCombatState({
+          heroBase: initProfile.heroBase,
+          characterName: initProfile.name,
+          appearance: initProfile.appearance,
+          rng: runRng,
+        });
+      }
+      if (!director) director = createDirectorState();
+      if (!economy) economy = createStarterEconomy(runRng);
+      loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
+      combat.combatEnabled = false;
+      combat.enemies.length = 0;
+      if (combat.pools?.projectiles) {
+        for (let i = 0; i < combat.pools.projectiles.length; i++) combat.pools.projectiles[i].active = false;
+      }
+      if (combat.pools?.hitboxes) {
+        for (let i = 0; i < combat.pools.hitboxes.length; i++) combat.pools.hitboxes[i].active = false;
+      }
+      const cx = Math.round((combat.arenaW || 1920) * 0.5);
+      const cy = Math.round((combat.arenaH || 1920) * 0.5);
+      HUB_STATIONS[0].x = cx - 310; HUB_STATIONS[0].y = cy - 45;
+      HUB_STATIONS[1].x = cx;       HUB_STATIONS[1].y = cy - 195;
+      HUB_STATIONS[2].x = cx + 310; HUB_STATIONS[2].y = cy - 45;
+      HUB_STATIONS[3].x = cx;       HUB_STATIONS[3].y = cy + 235;
+      for (let i = 0; i < HUB_STATIONS.length; i++) {
+        const st = HUB_STATIONS[i];
+        registerInteractZone(hubEcaVm, { id: st.id, x: st.x, y: st.y, radius: st.r, label: st.label, station: st.station });
+      }
+      combat.player.x = cx;
+      combat.player.y = cy;
+      combat.player.hp = combat.player.maxHp;
+      combat.player.isDead = false;
+      snapCameraToPlayer(combat);
+      combat.obstacles = [
+        { x: cx - 390, y: cy - 130, radius: 22, height: 40, kind: 'pillar' },
+        { x: cx + 390, y: cy - 130, radius: 22, height: 40, kind: 'pillar' },
+        { x: cx - 390, y: cy + 140, radius: 22, height: 40, kind: 'pillar' },
+        { x: cx + 390, y: cy + 140, radius: 22, height: 40, kind: 'pillar' },
+      ];
+      combat.hubShrines = HUB_STATIONS.map((st) => ({
+        x: st.x,
+        y: st.y,
+        kind: st.id === 'descent' || st.id === 'gate' || st.station === 'descend' || st.station === 'descent' ? 'portal' : 'shrine',
+      }));
+      enqueueNextFloorPrewarm(saveData.activeRun?.mainLevelIndex || 1, director, STREAM_PRIORITY.LOW);
+      setScreenState('hub');
+    }
+
+    function drawHubStationsOverlay(c2d, tickNow) {
+      if (!c2d || !combat) return;
+      const maxCamX = Math.max(0, (combat.arenaW || LOGICAL_VIEW_W) - LOGICAL_VIEW_W);
+      const maxCamY = Math.max(0, Math.round((combat.arenaH || LOGICAL_VIEW_H) * FLOOR_SQUASH) - LOGICAL_VIEW_H);
+      const camX = Math.round(Math.max(0, Math.min(maxCamX, Number(combat.camera?.x) || 0)));
+      const camY = Math.round(Math.max(0, Math.min(maxCamY, Number(combat.camera?.y) || 0)));
+      c2d.save();
+      c2d.translate(-camX, -camY);
+      c2d.textAlign = 'center';
+      c2d.textBaseline = 'middle';
+      const pulse = 0.85 + Math.sin(tickNow * 0.08) * 0.15;
+      for (let i = 0; i < HUB_STATIONS.length; i++) {
+        const st = HUB_STATIONS[i];
+        const sy = st.y * FLOOR_SQUASH;
+        const near = combat?.player && Math.hypot(combat.player.x - st.x, combat.player.y - st.y) <= st.r;
+        c2d.strokeStyle = near ? '#fef08a' : st.color;
+        c2d.lineWidth = near ? 2.4 : 1.4;
+        c2d.globalAlpha = near ? 0.92 : 0.56 * pulse;
+        c2d.beginPath();
+        c2d.ellipse(st.x, sy, st.r * 0.72, st.r * 0.72 * FLOOR_SQUASH, 0, 0, Math.PI * 2);
+        c2d.stroke();
+        c2d.fillStyle = st.color;
+        c2d.globalAlpha = near ? 0.18 : 0.08;
+        c2d.fill();
+        c2d.globalAlpha = 0.96;
+        const labelDrop = st.station === 'stash' ? -88 : 44;
+        c2d.font = '700 11px "JetBrains Mono", monospace';
+        c2d.fillStyle = 'rgba(3, 4, 8, 0.80)';
+        const lblW = Math.max(88, st.label.length * 7.2 + 16);
+        c2d.fillRect(st.x - lblW * 0.5, sy + labelDrop - 9, lblW, 18);
+        c2d.fillStyle = near ? '#fef08a' : '#e2e8f0';
+        c2d.fillText(st.label, st.x, sy + labelDrop);
+        if (near) {
+          c2d.font = '700 10px "JetBrains Mono", monospace';
+          c2d.fillStyle = '#38bdf8';
+          c2d.fillText('[E] INTERACT', st.x, sy + labelDrop + 16);
+        }
+      }
+      c2d.restore();
+    }
+
+    forgeSyncBridge.subscribe(async (msg) => {
+      if (!msg || msg.type !== 'HOT_INJECT_SCENARIO') return;
+      const sc = msg.payload?.scenario;
+      if (!sc || typeof sc !== 'object') return;
+      if (sc.glbUrls && typeof sc.glbUrls === 'object') {
+        for (const role of ['hero', 'boss', 'prop']) {
+          const entry = sc.glbUrls[role];
+          if (entry?.url) {
+            await setGlbPreviewOverride({ role, url: entry.url, scale: entry.scale, rotY: entry.rotY }).catch(() => null);
+          }
+        }
+      }
+      if (sc.customPbr && sc.customPbr.diffuseUrl) {
+        await setArenaCustomPbrTextures(sc.customPbr).catch(() => null);
+      }
+      if (sc.storyFlags && typeof sc.storyFlags === 'object') {
+        importEcaBlackboard(hubEcaVm, { storyFlags: sc.storyFlags });
+      }
+      if (sc.mode === 'hub') {
+        await enterCitadelHub();
+        return;
+      }
+      const targetWave = Math.max(1, Math.min(31, Number(sc.wave) || director?.wave || 1));
+      if (!combat || !director || gameState !== 'playing') {
+        await startNewRun(targetWave, null);
+      }
+      if (sc.bossId && combat && director) {
+        const meta = resolveBossCatalogMeta(sc.bossId);
+        if (meta?.pack) await streamer.loadPack(meta.pack, { skipAutoPrewarm: true }).catch(() => null);
+        if (sc.bossId === 'gatekeeper') await streamer.loadPack('boss_sora', { skipAutoPrewarm: true }).catch(() => null);
+        startArenaSceneBlock(presentation, sc.slot || 'boss_intro', {
+          bossId: sc.bossId,
+          bossName: meta?.name || sc.bossId,
+          heroEntity: combat.player,
+          cameraZoom: Number(sc.cameraZoom) || 1.12,
+          durationFrames: Number(sc.durationFrames) || 96,
+          heroActingState: sc.heroActingState || null,
+          bossActingState: sc.bossActingState || null,
+          speaker: sc.speaker || 'Director',
+          line: sc.line || `Hot-Injected ${sc.slot || 'boss_intro'} · ${sc.bossId}`,
+          controlsLocked: Boolean(sc.controlsLocked),
+        });
+      }
+      queueAnnouncement('HOT INJECT APPLIED', `${sc.slot || 'scenario'} · ${sc.bossId || 'live'}`, '#38bdf8');
+    });
+
     function setScreenState(nextState) {
       hideItemTooltip();
       gameState = nextState;
       document.body.dataset.state = nextState;
       needsStaticRender = true;
       streamer?.setBackgroundPersistenceAllowed?.(nextState !== 'playing' && nextState !== 'descent');
-      if (nextState !== 'playing' && combat) resetCombatInputs(combat);
+      if (nextState !== 'playing' && nextState !== 'hub' && combat) resetCombatInputs(combat);
       if (nextState === 'title') {
+        titleForceRender = true;
         syncTitleUI();
-        prewarmIncomingWaveInShop(1, director);
       }
       if (nextState === 'saves') {
         renderSaveSlotsScreen();
-        prewarmIncomingWaveInShop(1, director);
       }
       if (nextState === 'char-create') {
         renderCharCreateScreen();
-        prewarmIncomingWaveInShop(1, director);
       }
       if (nextState === 'opening') {
-        prewarmIncomingWaveInShop(1, director);
+        openingLastRenderMs = -1e9;
+        openingLastRenderDurationMs = 0;
       }
       if (nextState === 'stash') renderStashVault();
       if (nextState === 'shop') {
@@ -1616,8 +2435,7 @@
       if (nextState === 'paused') renderCodexAndManual();
     }
 
-    async function warmupCoreAndWavePacks(waveNum, dir = null, opts = {}) {
-      await streamer.loadManifest();
+    function warmupCoreAndWavePacks(waveNum, dir = null, opts = {}) {
       const useMain = Boolean(dir?.schedule?.levels);
       const mainLvl = useMain
         ? Math.max(1, Math.min(31, Number(waveNum) || dir?.mainLevelIndex || 1))
@@ -1625,14 +2443,24 @@
       const ngLvl = Math.max(0, Number(dir?.ngPlusLevel ?? dir?.ngPlus ?? (waveNum > 31 ? Math.floor((waveNum - 1) / 31) : 0)));
       const encDef = useMain ? getMainLevelEncounterDef(dir, mainLvl) : getWaveDefinition(waveNum);
       const activeIds = encDef?.bosses || [];
-      const req = new Set(['core_heroes', 'core_mobs', 'core_items', 'core_insects', 'core_secrets']);
+      const heroBaseKey = combat?.player?.heroBase || selectedHero || 'sev';
+      const heroFormKey = combat?.player?.heroForm || 'base';
+      const inflightKey = `${mainLvl}:${ngLvl}:${useMain ? 'main' : 'def'}:${activeIds.join(',')}:${heroBaseKey}:${heroFormKey}:${opts?.shopSafeRoom ? 'safe' : 'run'}`;
+      if (_warmupInflightPromises.has(inflightKey)) {
+        return _warmupInflightPromises.get(inflightKey);
+      }
+
+      const task = (async () => {
+        await streamer.loadManifest();
+        const req = new Set(['core_heroes', 'core_mobs', 'core_items', 'core_insects', 'core_secrets']);
 
       const packAllowedMap = new Map();
       const waveMobIds = new Set();
       activeIds.forEach((bossId) => {
-        const meta = BOSS_CATALOG_28[bossId];
+        const meta = resolveBossCatalogMeta(bossId);
         if (!meta?.pack) return;
         req.add(meta.pack);
+        if (bossId === 'gatekeeper') req.add('boss_sora');
         if (meta.adds) waveMobIds.add(meta.adds);
         const avail = getAvailableBossAttacks(bossId, mainLvl, ngLvl, {
           isSecretEncounter: Boolean(dir?.isSecretEncounter),
@@ -1646,7 +2474,10 @@
       if (encDef?.mobs) encDef.mobs.forEach((m) => waveMobIds.add(m));
       if (waveMobIds.size === 0) waveMobIds.add('mob_shambler');
 
-      const activeBossPacks = activeIds.map((id) => BOSS_CATALOG_28[id]?.pack).filter(Boolean);
+      const activeBossPacks = Array.from(new Set(activeIds.flatMap((id) => {
+        const p = resolveBossCatalogMeta(id)?.pack;
+        return id === 'gatekeeper' ? [p, 'boss_sora'] : [p];
+      }).filter(Boolean)));
       const loadPackSelective = (packKey) => {
         const allowedSet = packAllowedMap.get(packKey);
         const packOpts = allowedSet ? { allowedAttackIds: Array.from(allowedSet) } : { skipAutoPrewarm: true };
@@ -1702,9 +2533,17 @@
           spawnWaveEncounter(dummyCombat, dummyDir, 1);
           dummyCombat.input.fire = true;
           stepCombatFrame(dummyCombat, (st) => stepBossDirector(st, dummyDir), []);
-          renderArenaFrame(ctx, dummyCombat, dummyDir, streamer, { colorblindMode: 'off', shakeScale: 0, effectCullLevel: 0 });
-        } catch {}
-      }
+          applyCanvasLogicalTransform();
+          renderArenaFrame(ctx, dummyCombat, dummyDir, streamer, buildArenaRenderOpts({ colorblindMode: 'off', shakeScale: 0, effectCullLevel: 0 }));
+          } catch {}
+        }
+      })();
+      _warmupInflightPromises.set(inflightKey, task);
+      return task.finally(() => {
+        if (_warmupInflightPromises.get(inflightKey) === task) {
+          _warmupInflightPromises.delete(inflightKey);
+        }
+      });
     }
 
     function getHeroPreviewBitmap(heroBase = 'sev', dir = 'S') {
@@ -1751,39 +2590,124 @@
 
     let openingMode = 'arena';
     let preCreateOpeningBeatIdx = 0;
+    let preCreateOpeningFrame = 0;
+    let _lastOpeningStepMs = 0;
     let sceneVistaTick = 0;
     let activeOpeningBeatVariant = 'beat_1_sahra_missing';
 
-    function renderScreenCitadelBackdrop(canvasId, variant) {
+    function getLiveHeroStateForCinematic() {
+      const p = combat?.player || null;
+      const charProfile = saveData?.character || null;
+      const liveApp = p?.appearance || charProfile?.appearance || ccDraft?.appearance || null;
+      const eq = economy?.equipped || null;
+      return {
+        name: p?.characterName || charProfile?.name || ccDraft?.name || 'Happi',
+        heroBase: p?.heroBase || charProfile?.heroBase || ccDraft?.heroBase || selectedHero || 'sev',
+        appearance: liveApp,
+        equipped: eq,
+        formId: p?.heroForm || p?.activeSetForm || 'base',
+        weaponType: p?.stats?.weaponType || eq?.leftArm?.type || eq?.rightArm?.type || 'Sword',
+        weaponName: eq?.leftArm?.name || eq?.rightArm?.name || null,
+        bladeFinish: liveApp?.bladeFinish || 'citadel_steel',
+        element: p?.stats?.element || eq?.leftArm?.element || eq?.rightArm?.element || 'physical',
+        weaponSockets: p?.weaponSockets || null,
+        actingState: p?.actingState || null,
+        streamer,
+        dir: 'NE',
+      };
+    }
+
+    function getSceneAccessibilityOpts() {
+      const s = saveData?.settings || {};
+      const rm = Boolean(prefersReducedMotion || s.reducedMotion);
+      const envAnim = s.envAnimIntensity === undefined ? 1 : Number(s.envAnimIntensity);
+      const decVfx = s.decorativeVfx !== false;
+      return {
+        reducedMotion: rm,
+        envAnimIntensity: Number.isFinite(envAnim) ? envAnim : 1,
+        decorativeVfx: decVfx,
+      };
+    }
+
+    let _activeOpeningShot = OPENING_SHOT_LIST[0];
+    let _activeOpeningCast = null;
+
+    let titleLastRenderMs = -1e9;
+    let titleLastRenderDurationMs = 0;
+    let titleForceRender = true;
+    let openingLastRenderMs = -1e9;
+    let openingLastRenderDurationMs = 0;
+
+    function renderScreenCitadelBackdrop(canvasId, variant, forceRender = false) {
       const cvs = document.getElementById(canvasId);
       if (!cvs) return;
       const w = Math.max(320, Math.round(cvs.clientWidth || window.innerWidth || 1280));
       const h = Math.max(240, Math.round(cvs.clientHeight || window.innerHeight || 720));
-      if (cvs.width !== w || cvs.height !== h) {
-        cvs.width = w;
-        cvs.height = h;
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const tw = Math.round(w * dpr);
+      const th = Math.round(h * dpr);
+      if (cvs.width !== tw || cvs.height !== th) {
+        cvs.width = tw;
+        cvs.height = th;
       }
       const sctx = cvs.getContext('2d');
       if (sctx) {
+        if (typeof sctx.setTransform === 'function') sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if ('imageSmoothingEnabled' in sctx) sctx.imageSmoothingEnabled = false;
+        const titleHero = getLiveHeroStateForCinematic();
+        if (variant === 'title' && titleHero) titleHero.dir = 'N';
+        const isTitleUiHidden = variant === 'title' && Boolean(document.getElementById('screen-title')?.classList.contains('title-ui-hidden'));
         renderCitadelSceneCanvas(sctx, w, h, {
           variant,
           tick: sceneVistaTick,
-          reducedMotion: Boolean(prefersReducedMotion),
+          hideUi: isTitleUiHidden,
+          forceRender,
+          heroState: titleHero,
+          ...getSceneAccessibilityOpts(),
         });
       }
     }
 
+    function renderOpeningCinematicCanvas(shot, progress = 0) {
+      const cvs = document.getElementById('opening-scene-canvas');
+      if (!cvs) return;
+      const w = Math.max(320, Math.round(cvs.clientWidth || window.innerWidth || 1280));
+      const h = Math.max(240, Math.round(cvs.clientHeight || window.innerHeight || 720));
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const tw = Math.round(w * dpr);
+      const th = Math.round(h * dpr);
+      if (cvs.width !== tw || cvs.height !== th) {
+        cvs.width = tw;
+        cvs.height = th;
+      }
+      const sctx = cvs.getContext('2d');
+      if (!sctx) return;
+      if (typeof sctx.setTransform === 'function') sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if ('imageSmoothingEnabled' in sctx) sctx.imageSmoothingEnabled = false;
+      if (!_activeOpeningCast) {
+        _activeOpeningCast = refreshCinematicCast({
+          heroState: getLiveHeroStateForCinematic(),
+          mainLevelIndex: director?.mainLevelIndex || 1,
+          ngPlusLevel: director?.ngPlusLevel || 0,
+          biome: director?.biome || null,
+        });
+      }
+      renderDirectedCinematicFrame(sctx, w, h, _activeOpeningCast, shot || _activeOpeningShot, progress, sceneVistaTick, getSceneAccessibilityOpts());
+    }
+
     function renderPreCreateOpeningBeat(idx) {
-      const clamped = Math.max(0, Math.min(OPENING_4_BEATS.length - 1, idx));
+      const clamped = Math.max(0, Math.min(OPENING_SHOT_LIST.length - 1, idx));
       preCreateOpeningBeatIdx = clamped;
-      const beat = OPENING_4_BEATS[clamped];
-      const progress = (clamped + 1) / OPENING_4_BEATS.length;
-      syncOpeningOverlayUI({ ...beat, progress });
+      preCreateOpeningFrame = 0;
+      const shot = OPENING_SHOT_LIST[clamped];
+      _activeOpeningCast = refreshCinematicCast({ heroState: getLiveHeroStateForCinematic(), mainLevelIndex: 1 });
+      const progress = 0.08;
+      syncOpeningOverlayUI({ ...shot, progress, overallProgress: (clamped + progress) / OPENING_SHOT_LIST.length });
       const nextBtn = document.getElementById('btn-next-opening');
       if (nextBtn) {
-        nextBtn.textContent = clamped < OPENING_4_BEATS.length - 1 ? 'Next Beat →' : 'Forge Your Adventurer →';
+        nextBtn.textContent = clamped < OPENING_SHOT_LIST.length - 1 ? 'Next Scene →' : 'Forge Your Adventurer →';
       }
-      tissue.record('opening_beat', { beatId: beat.id, index: clamped });
+      tissue.record('opening_shot', { shotId: shot.id, index: clamped });
     }
 
     function getActiveSisterName() {
@@ -1817,7 +2741,8 @@
         heroBase: 'sev',
         appearance: { ...DEFAULT_PLAYER_APPEARANCE },
       }, 'sev');
-      if (!skipOpeningFirst && !saveData.settings.skipTutorial) {
+      const alreadySeenOpening = Array.isArray(saveData?.cinematicsSeen) && saveData.cinematicsSeen.includes('opening_citadel_descent');
+      if (!skipOpeningFirst && !saveData.settings.skipTutorial && !alreadySeenOpening) {
         openingMode = 'char-create';
         renderPreCreateOpeningBeat(0);
         setScreenState('opening');
@@ -1892,11 +2817,26 @@
           const c = card.querySelector(`[data-slot-canvas="${slot.slotId}"]`);
           const pctx = c?.getContext('2d');
           if (pctx) {
-            renderHeroPortraitWithAppearance(
-              pctx, c.width, c.height,
-              getHeroPreviewBitmap(slot.heroBase, 'S'),
-              slot.heroBase, slot.appearance, 'S', 0
-            );
+            const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+            const lw = 72;
+            const lh = 82;
+            c.width = Math.round(lw * dpr);
+            c.height = Math.round(lh * dpr);
+            const slotRendered3d = renderHeroPortrait3D(c, {
+              gender: slot.heroBase === 'sevf' ? 'f' : 'm',
+              element: slot.appearance?.palette || 'physical',
+              yaw: 0.12,
+              tick: 0,
+            });
+            if (!slotRendered3d) {
+              if (typeof pctx.setTransform === 'function') pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              if ('imageSmoothingEnabled' in pctx) pctx.imageSmoothingEnabled = false;
+              renderHeroPortraitWithAppearance(
+                pctx, lw, lh,
+                getHeroPreviewBitmap(slot.heroBase, 'S'),
+                slot.heroBase, slot.appearance, 'S', 0
+              );
+            }
           }
         }
       });
@@ -1962,14 +2902,36 @@
       const c = document.getElementById('cc-preview-canvas');
       const pctx = c?.getContext('2d');
       if (!pctx) return;
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const lw = Number(c.dataset.logicalW) || 272;
+      const lh = Number(c.dataset.logicalH) || 284;
+      c.dataset.logicalW = String(lw);
+      c.dataset.logicalH = String(lh);
+      const tw = Math.round(lw * dpr);
+      const th = Math.round(lh * dpr);
+      if (c.width !== tw || c.height !== th) {
+        c.width = tw;
+        c.height = th;
+      }
       const dir = CC_DIRS[ccDirIndex] || 'S';
       const dirEl = document.getElementById('cc-dir-label');
       if (dirEl) dirEl.textContent = CC_DIR_NAMES[dir] || dir;
-      renderHeroPortraitWithAppearance(
-        pctx, c.width, c.height,
-        getHeroPreviewBitmap(ccDraft.heroBase, dir),
-        ccDraft.heroBase, ccDraft.appearance, dir, ccAnimTick
-      );
+      const dirYawMap = { S: 0, SE: 0.78, E: 1.57, NE: 2.35, N: 3.14, NW: -2.35, W: -1.57, SW: -0.78 };
+      const ccRendered3d = renderHeroPortrait3D(c, {
+        gender: ccDraft.heroBase === 'sevf' ? 'f' : 'm',
+        element: ccDraft.appearance?.palette || 'physical',
+        yaw: dirYawMap[dir] ?? 0,
+        tick: ccAnimTick,
+      });
+      if (!ccRendered3d) {
+        if (typeof pctx.setTransform === 'function') pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if ('imageSmoothingEnabled' in pctx) pctx.imageSmoothingEnabled = false;
+        renderHeroPortraitWithAppearance(
+          pctx, lw, lh,
+          getHeroPreviewBitmap(ccDraft.heroBase, dir),
+          ccDraft.heroBase, ccDraft.appearance, dir, ccAnimTick
+        );
+      }
     }
 
     function labelForOption(optKey, val, heroBase = ccDraft?.heroBase || 'sev') {
@@ -1989,15 +2951,14 @@
       const genderTxt = heroBase === 'sevf' ? 'Female (SevF)' : 'Male (Happi)';
       const detailLabel = heroBase === 'sevf' ? 'Adorn' : 'Facial Hair';
       box.innerHTML = `
-        <div style="color:var(--gold);font-weight:800;margin-bottom:3px">CHARACTER SUMMARY</div>
+        <div style="color:var(--gold);font-weight:800;margin-bottom:3px">CHARACTER SUMMARY (LIVE HD-ASCII)</div>
         <div><b>Name:</b> ${escHtml(nameTxt)} · <b>Form:</b> ${escHtml(genderTxt)}</div>
         <div><b>Sister:</b> ${escHtml(sisterTxt)} <span style="color:#94a3b8">(Saved in chronicle)</span></div>
-        <div><b>Hair:</b> ${escHtml(labelForOption('hairStyle', app.hairStyle || app.hair, heroBase))} (${escHtml(labelForOption('hairColor', app.hairColor, heroBase))})</div>
-        <div><b>${detailLabel}:</b> ${escHtml(labelForOption('facialHairOrAccessory', app.facialHairOrAccessory, heroBase))}</div>
-        <div><b>Face:</b> ${escHtml(labelForOption('faceShape', app.faceShape, heroBase))} · <b>Eyes:</b> ${escHtml(labelForOption('eyes', app.eyes, heroBase))}</div>
-        <div><b>Nose:</b> ${escHtml(labelForOption('nose', app.nose, heroBase))} · <b>Lips:</b> ${escHtml(labelForOption('lips', app.lips, heroBase))}</div>
         <div><b>Body:</b> ${escHtml(labelForOption('bodyType', app.bodyType, heroBase))} · <b>Skin:</b> ${escHtml(labelForOption('skinTone', app.skinTone, heroBase))}</div>
-        <div style="color:#94a3b8;margin-top:3px"><b>Start Loadout:</b> Bare-Handed (0 Gear · Earn Relics in Run)</div>
+        <div><b>Hair:</b> ${escHtml(labelForOption('hairStyle', app.hairStyle || app.hair, heroBase))} (${escHtml(labelForOption('hairColor', app.hairColor, heroBase))})</div>
+        <div><b>${detailLabel}:</b> ${escHtml(labelForOption('facialHairOrAccessory', app.facialHairOrAccessory, heroBase))} · <b>Eyes:</b> ${escHtml(labelForOption('eyeColor', app.eyeColor || 'amber', heroBase))}</div>
+        <div><b>Outfit:</b> ${escHtml(labelForOption('torso', app.torso || 'citadel_tunic', heroBase))} · <b>Cloak:</b> ${escHtml(labelForOption('backProp', app.backProp || 'none', heroBase))}</div>
+        <div style="color:#94a3b8;margin-top:3px"><b>Start Loadout:</b> Bare-Handed (Cosmetic Outfit · 0 Gear Stats)</div>
       `;
     }
 
@@ -2049,15 +3010,20 @@
       if (groupsBox) {
         const opts = getCustomizationOptionsForSex(heroBase);
         const sections = [
+          { key: 'bodyType', label: 'Body Build & Proportions', items: opts.bodyType },
+          { key: 'skinTone', label: 'Skin Tone', items: opts.skinTone, isSwatch: true },
           { key: 'hairStyle', label: heroBase === 'sevf' ? 'Hair Style (Female)' : 'Hair Style (Male)', items: opts.hairStyle },
           { key: 'hairColor', label: 'Hair Color', items: opts.hairColor, isSwatch: true },
+          { key: 'torso', label: 'Starter Outfit (Cosmetic · 0 Stats)', items: opts.torso },
+          { key: 'backProp', label: 'Cloak / Mantle (Cosmetic)', items: opts.backProp },
+          { key: 'paletteId', label: 'Outfit Fabric & Trim Palette', items: opts.palettes, isSwatch: true },
+          { key: 'headgear', label: 'Headgear / Circlet', items: opts.headgear },
           { key: 'facialHairOrAccessory', label: heroBase === 'sevf' ? 'Adornment / Mark' : 'Facial Hair / Mark', items: opts.facialHairOrAccessory },
+          { key: 'eyeColor', label: 'Eye Color', items: opts.eyeColor, isSwatch: true },
           { key: 'faceShape', label: 'Facial Shape', items: opts.faceShape },
-          { key: 'eyes', label: 'Eyes', items: opts.eyes },
+          { key: 'eyes', label: 'Eye Expression', items: opts.eyes },
           { key: 'lips', label: 'Lips', items: opts.lips },
           { key: 'nose', label: 'Nose', items: opts.nose },
-          { key: 'bodyType', label: 'Body Type', items: opts.bodyType },
-          { key: 'skinTone', label: 'Skin Tone', items: opts.skinTone, isSwatch: true },
         ];
         groupsBox.innerHTML = sections.map((sec) => {
           const curVal = ccDraft.appearance[sec.key] ?? (sec.key === 'hairStyle' ? ccDraft.appearance.hair : undefined);
@@ -2121,6 +3087,12 @@
         schedule: director.schedule,
         bossAppearanceCount: director.bossAppearanceCount || null,
         kills: combat.player.kills,
+        defeatedHistory: Array.isArray(director.defeatedHistory) ? director.defeatedHistory.slice(0, 34) : [],
+        seenTriggers: presentation?.triggerLedger?.serialize ? presentation.triggerLedger.serialize().slice(0, 64) : [],
+        storyBeatsSeen: Array.from(storyBeatsSeenSet).slice(0, 64),
+        bossLoreSeen: Array.from(bossLoreSeenSet).slice(0, 64),
+        storyFlags: exportEcaBlackboard(hubEcaVm).storyFlags,
+        hubVisited: Boolean(hubVisitedFlag),
       };
       saveData.stats.highestWave = Math.max(saveData.stats.highestWave || 1, director.mainLevelIndex || director.wave);
       saveData.stats.highestNgPlus = Math.max(saveData.stats.highestNgPlus || 0, director.ngPlusLevel || director.ngPlus || 0);
@@ -2139,7 +3111,20 @@
     }
 
     function updateDacerLoreBanner() {
-      const lore = getDacerLoreForWave(director?.wave || 1);
+      const activeFloor = director?.mainLevelIndex || director?.wave || 1;
+      const activeBoss = combat?.enemies?.find((e) => e.isBoss && !e.dead) || null;
+      const lore = selectStoryBeatForRun({
+        floor: activeFloor,
+        rotationTier: activeFloor >= 16 ? 2 : 1,
+        bossId: activeBoss?.bossId || activeBoss?.entityId || '',
+        defeatedHistory: director?.defeatedHistory || [],
+        seenTriggers: presentation?.triggerLedger?.serialize ? presentation.triggerLedger.serialize() : [],
+        equipped: economy?.equipped || null,
+        element: combat?.player?.stats?.element || '',
+      }) || getDacerLoreForWave(activeFloor);
+      if (lore?.triggerId && presentation?.triggerLedger) {
+        markTriggerPlayed(presentation.triggerLedger, lore.triggerId);
+      }
       const strip = document.getElementById('hud-dacer-lore');
       if (strip && lore) {
         const advName = getActiveHeroName();
@@ -2168,20 +3153,27 @@
       return info;
     }
 
-    function syncOpeningOverlayUI(beat) {
-      if (!beat) return;
-      activeOpeningBeatVariant = beat.id || 'beat_1_sahra_missing';
-      document.getElementById('opening-beat-label').textContent = formatNarrativeText(beat.title);
-      document.getElementById('opening-beat-label').style.color = beat.accentHex;
-      document.getElementById('opening-speaker').textContent = formatNarrativeText(beat.speaker);
-      document.getElementById('opening-line').textContent = `“${formatNarrativeText(beat.line)}”`;
-      document.getElementById('opening-progress-fill').style.width = `${Math.round(beat.progress * 100)}%`;
-      document.getElementById('opening-progress-fill').style.background = beat.accentHex;
-      renderScreenCitadelBackdrop('opening-scene-canvas', activeOpeningBeatVariant);
+    function syncOpeningOverlayUI(shot) {
+      if (!shot) return;
+      activeOpeningBeatVariant = shot.id || 'shot_1_sahra_missing';
+      _activeOpeningShot = shot;
+      document.getElementById('opening-beat-label').textContent = formatNarrativeText(shot.title);
+      document.getElementById('opening-beat-label').style.color = shot.accentHex;
+      document.getElementById('opening-speaker').textContent = formatNarrativeText(shot.speaker);
+      document.getElementById('opening-line').textContent = `“${formatNarrativeText(shot.line)}”`;
+      const fillPct = Number.isFinite(shot.overallProgress) ? shot.overallProgress : shot.progress;
+      document.getElementById('opening-progress-fill').style.width = `${Math.round(Math.max(0, Math.min(1, fillPct || 0)) * 100)}%`;
+      document.getElementById('opening-progress-fill').style.background = shot.accentHex;
+      renderOpeningCinematicCanvas(shot, shot.progress || 0);
     }
 
     function finishOpeningAndEnterArena(skipped = false) {
       if (skipped) tissue.record('opening_skip', { mode: openingMode });
+      if (!Array.isArray(saveData.cinematicsSeen)) saveData.cinematicsSeen = [];
+      if (!saveData.cinematicsSeen.includes('opening_citadel_descent')) {
+        saveData.cinematicsSeen.push('opening_citadel_descent');
+        writeSaveData(saveData);
+      }
       if (openingMode === 'char-create') {
         openingMode = 'arena';
         setScreenState('char-create');
@@ -2197,10 +3189,30 @@
     }
 
     function triggerWaveEntranceCues(waveNum) {
-      if (combat?.enemies) {
-        const frost = combat.enemies.find((e) => e.isBoss && (e.bossId === 'frost' || e.entityId === 'frost'));
-        if (frost && (waveNum === 2 || waveNum === 1)) startFrostEntranceCue(presentation, frost);
-      }
+      if (!combat?.enemies) return;
+      const bossEnt = combat.enemies.find((e) => e.isBoss && !e.dead);
+      if (!bossEnt) return;
+      const floor = director?.mainLevelIndex || waveNum || 1;
+      const rotationTier = floor >= 16 ? 2 : 1;
+      const storyBeat = selectStoryBeatForRun({
+        floor,
+        rotationTier,
+        bossId: bossEnt.bossId || bossEnt.entityId || '',
+        defeatedHistory: director?.defeatedHistory || [],
+        seenTriggers: presentation?.triggerLedger?.serialize ? presentation.triggerLedger.serialize() : [],
+        equipped: economy?.equipped || null,
+        element: combat?.player?.stats?.element || '',
+      });
+      startArenaSceneBlock(presentation, 'boss_intro', {
+        bossEntity: bossEnt,
+        bossId: bossEnt.bossId || bossEnt.entityId,
+        bossName: bossEnt.displayName || bossEnt.name,
+        heroEntity: combat?.player || null,
+        floor,
+        rotationTier,
+        speaker: storyBeat?.priority <= 2 ? storyBeat.speaker : undefined,
+        line: storyBeat?.priority <= 2 ? formatNarrativeText(storyBeat.line) : undefined,
+      });
     }
 
     async function startNewRun(startWave = 1, resumeSaved = null, opts = {}) {
@@ -2212,9 +3224,14 @@
 
       const autoQuery = urlParams.get('autostart') === '1';
       const allowArbitraryWave = Boolean(resumeSaved || opts.ngPlusStart || isDevMode || autoQuery);
+      const rawRequestedBossId = (allowArbitraryWave && !resumeSaved && !opts.ngPlusStart)
+        ? String(opts.bossId || (autoQuery ? (urlParams.get('boss') || '') : '') || '').trim()
+        : '';
+      const requestedBossId = resolveBossCatalogMeta(rawRequestedBossId) ? rawRequestedBossId : '';
       const requestedWave = allowArbitraryWave ? (Number(startWave) || 1) : 1;
       const explicitNg = opts.ngPlusLevel ?? resumeSaved?.ngPlus ?? (requestedWave > 31 ? Math.floor((requestedWave - 1) / 31) : 0);
-      const mainLvl = Math.max(1, Math.min(31, resumeSaved?.mainLevelIndex || (((Math.max(1, requestedWave) - 1) % 31) + 1)));
+      const baseMainLvl = Math.max(1, Math.min(31, resumeSaved?.mainLevelIndex || (((Math.max(1, requestedWave) - 1) % 31) + 1)));
+      const mainLvl = (requestedBossId === 'pip' || requestedBossId === 'pop') ? 31 : baseMainLvl;
       const seedParam = urlParams.get('seedId') ? getCuratedSeedById(urlParams.get('seedId')).seed : (Number(urlParams.get('seed')) || 0);
       const explicitSeed = Number(opts.seed) || (opts.curatedSeedId ? getCuratedSeedById(opts.curatedSeedId).seed : 0) || seedParam;
       const seed = resumeSaved?.runSeed || explicitSeed || ((Date.now() ^ (mainLvl * 7919) ^ ((explicitNg + 1) * 131071)) >>> 0);
@@ -2248,15 +3265,24 @@
         ? resumeSaved.schedule
         : createRunSchedule(seed, explicitNg);
 
-      if (!resumeSaved && !opts.ngPlusStart && allowArbitraryWave && mainLvl > 1 && mainLvl < 31) {
-        const presetBoss = CITADEL_31_WAVES[mainLvl - 1]?.bosses?.[0];
-        if (presetBoss && BOSS_CATALOG_28[presetBoss]) {
+      if (!resumeSaved && !opts.ngPlusStart && allowArbitraryWave) {
+        if (requestedBossId && BOSS_CATALOG_28[requestedBossId] && requestedBossId !== 'pip' && requestedBossId !== 'pop') {
           schedule.levels[mainLvl - 1] = {
             ...schedule.levels[mainLvl - 1],
-            bossId: presetBoss,
-            bosses: [presetBoss],
-            encounterInstanceId: `ng${explicitNg}_preset_L${mainLvl}_${presetBoss}`,
+            bossId: requestedBossId,
+            bosses: [requestedBossId],
+            encounterInstanceId: `ng${explicitNg}_req_L${mainLvl}_${requestedBossId}`,
           };
+        } else if (mainLvl > 1 && mainLvl < 31) {
+          const presetBoss = CITADEL_31_WAVES[mainLvl - 1]?.bosses?.[0];
+          if (presetBoss && BOSS_CATALOG_28[presetBoss]) {
+            schedule.levels[mainLvl - 1] = {
+              ...schedule.levels[mainLvl - 1],
+              bossId: presetBoss,
+              bosses: [presetBoss],
+              encounterInstanceId: `ng${explicitNg}_preset_L${mainLvl}_${presetBoss}`,
+            };
+          }
         }
       }
 
@@ -2265,6 +3291,7 @@
         seed,
         schedule,
         bossAppearanceCount: resumeSaved?.bossAppearanceCount || null,
+        defeatedHistory: Array.isArray(resumeSaved?.defeatedHistory) ? resumeSaved.defeatedHistory : [],
       });
       director.pendingNextMainLevel = null;
       if (resumeSaved) {
@@ -2318,7 +3345,12 @@
 
       beginWaveTransitionProfiling(mainLvl);
       const waveWarmupPromise = warmupCoreAndWavePacks(mainLvl, director);
-      const showOpening = mainLvl === 1 && explicitNg === 0 && !resumeSaved && !opts.skipOpening && !saveData.settings.skipTutorial && !autoQuery;
+      const baseSeenTriggers = Array.isArray(saveData?.cinematicsSeen) ? saveData.cinematicsSeen : [];
+      const runSeenTriggers = Array.isArray(resumeSaved?.seenTriggers) ? resumeSaved.seenTriggers : [];
+      const seenTriggers = Array.from(new Set([...baseSeenTriggers, ...runSeenTriggers]));
+      const openingAlreadySeen = seenTriggers.includes('opening_citadel_descent');
+      const forceOpening = Boolean(opts.forceOpening);
+      const showOpening = forceOpening || (mainLvl === 1 && explicitNg === 0 && !resumeSaved && !opts.skipOpening && !saveData.settings.skipTutorial && !autoQuery && !openingAlreadySeen);
       if (!showOpening && typeof requestAnimationFrame === 'function') {
         await runDescentDoorBeat(mainLvl, waveWarmupPromise);
       } else {
@@ -2327,14 +3359,39 @@
       const dims = getArenaDimensionsForWave(mainLvl);
       combat.arenaW = dims.width;
       combat.arenaH = dims.height;
-      spawnMainLevelEncounter(combat, director, mainLvl, { useEliteQuota: !allowArbitraryWave && mainLvl < 31 });
+      if (requestedBossId === 'gatekeeper') {
+        await Promise.all([
+          streamer.loadPack('core_secrets', { skipAutoPrewarm: true }).catch(() => null),
+          streamer.loadPack('boss_sora', { skipAutoPrewarm: true }).catch(() => null),
+        ]);
+        spawnSecretGatekeeperEncounter(combat, director);
+      } else if (requestedBossId === 'storm') {
+        await streamer.loadPack('boss_conductor', { skipAutoPrewarm: true }).catch(() => null);
+        spawnSecretStormEncounter(combat, director);
+      } else {
+        spawnMainLevelEncounter(combat, director, mainLvl, {
+          useEliteQuota: !allowArbitraryWave && !requestedBossId && mainLvl < 31,
+        });
+      }
       waveStartTick = combat.tick;
       waveClearPendingFrames = 0;
+
+      const bossEnt = combat.enemies.find((e) => e.isBoss);
+      _activeOpeningCast = refreshCinematicCast({
+        heroState: getLiveHeroStateForCinematic(),
+        bossId: bossEnt?.bossId || bossEnt?.entityId || null,
+        bossName: bossEnt?.displayName || bossEnt?.name || null,
+        biome: director?.biome || null,
+        mainLevelIndex: mainLvl,
+        ngPlusLevel: explicitNg,
+      });
 
       presentation = createPresentationState({
         skipOpening: !showOpening,
         skipTutorial: Boolean(saveData.settings.skipTutorial),
-        reducedMotion: Boolean(prefersReducedMotion),
+        reducedMotion: Boolean(prefersReducedMotion || saveData.settings.reducedMotion),
+        seenTriggers,
+        cast: _activeOpeningCast,
       });
       resetTutorialForRun(presentation, combat, mainLvl);
       triggerWaveEntranceCues(mainLvl);
@@ -2345,6 +3402,13 @@
       tissue.record('wave_start', { level: mainLvl, ngPlus: explicitNg, naked: !economy.equipped.leftArm && !economy.equipped.rightArm && !economy.equipped.neck });
       if (showOpening) {
         openingMode = 'arena';
+        if (!Array.isArray(saveData.cinematicsSeen)) saveData.cinematicsSeen = [];
+        if (!saveData.cinematicsSeen.includes('opening_citadel_descent')) {
+          saveData.cinematicsSeen.push('opening_citadel_descent');
+          writeSaveData(saveData);
+        }
+        const pauseBtn = document.getElementById('btn-pause-opening');
+        if (pauseBtn) pauseBtn.textContent = 'Pause';
         syncOpeningOverlayUI(getActiveOpeningBeat(presentation));
         setScreenState('opening');
       } else {
@@ -2684,9 +3748,25 @@
         const pctTotal = Math.max(0, Math.min(1, hpSum / Math.max(1, maxSum)));
         const elemCol = ELEMENT_COLORS[liveBossesScratch[0].element] || '#dc2626';
 
+        // Trigger delayed golden damage-chunk decay & audio cue on real HP chunk drops
+        if (lastBossHpSum < 0 || hpSum > lastBossHpSum) {
+          bossTrailPct = pctTotal;
+        } else if (hpSum < lastBossHpSum) {
+          const dropFrac = (lastBossHpSum - hpSum) / Math.max(1, maxSum);
+          if (dropFrac >= 0.04) {
+            try { audio.playEvent('damageChunk'); } catch (_err) { /* ignore */ }
+          }
+          bossTrailPct = Math.max(pctTotal, bossTrailPct - 0.0085);
+        } else if (bossTrailPct > pctTotal) {
+          bossTrailPct = Math.max(pctTotal, bossTrailPct - 0.006);
+        }
+        lastBossHpSum = hpSum;
+
         for (let ci = 0; ci < 10; ci++) {
           const chunkFrac = Math.max(0, Math.min(1, (pctTotal * 10) - ci));
+          const trailFrac = Math.max(chunkFrac, Math.min(1, (bossTrailPct * 10) - ci));
           setStyleCached(`bw:${ci}`, bossChunkFills[ci], 'width', `${(chunkFrac * 100).toFixed(1)}%`);
+          setStyleCached(`bt:${ci}`, bossChunkTrails[ci], 'width', `${(trailFrac * 100).toFixed(1)}%`);
           setStyleCached(`bc:${ci}`, bossChunkFills[ci], 'background', elemCol);
         }
 
@@ -3244,11 +4324,19 @@
       const dollCanvas = dollWrap.querySelector('#shop-paperdoll-canvas');
       const dollCtx = dollCanvas?.getContext('2d');
       if (dollCtx) {
-        renderHeroPortraitWithAppearance(
-          dollCtx, dollCanvas.width, dollCanvas.height,
-          getHeroPreviewBitmap(combat.player.heroBase, 'S'),
-          combat.player.heroBase, activeApp, 'S', combat.tick || 0
-        );
+        const dollRendered3d = renderHeroPortrait3D(dollCanvas, {
+          gender: combat.player.heroBase === 'sevf' ? 'f' : 'm',
+          element: combat.player.heroForm || activeApp?.palette || 'physical',
+          yaw: 0.16,
+          tick: combat.tick || 0,
+        });
+        if (!dollRendered3d) {
+          renderHeroPortraitWithAppearance(
+            dollCtx, dollCanvas.width, dollCanvas.height,
+            getHeroPreviewBitmap(combat.player.heroBase, 'S'),
+            combat.player.heroBase, activeApp, 'S', combat.tick || 0
+          );
+        }
       }
 
       const slotSpecs = [
@@ -3371,7 +4459,7 @@
       const query = searchEl ? searchEl.value : '';
       document.getElementById('codex-summary').textContent = `Bosses: ${seenCount}/30 (${slainCount} Slain) · Mobs: ${mobsCount}/8 · Combos: ${combosCount}/36 · Reactions: ${reactionsCount}/8 · Forms: ${formsCount}/6 · Items: ${discCount}/233 · Highest Wave: ${saveData.stats.highestWave}`;
       const bossDisplays = filterMaskedCodexEntries(
-        Object.values(BOSS_CATALOG_28).map((b) => getBestiaryDisplayEntry(saveData, b)),
+        [...Object.values(BOSS_CATALOG_28), ...Object.values(SECRET_BOSS_CATALOG)].map((b) => getBestiaryDisplayEntry(saveData, b)),
         query
       );
       document.getElementById('codex-bosses').innerHTML = bossDisplays.map((entry) => {
@@ -3476,6 +4564,12 @@
       if (skipChk) skipChk.checked = Boolean(saveData.settings.skipTutorial);
       const rmChk = document.getElementById('set-reduced-motion');
       if (rmChk) rmChk.checked = Boolean(saveData.settings.reducedMotion);
+      const rfChk = document.getElementById('set-reduced-flashing');
+      if (rfChk) rfChk.checked = Boolean(saveData.settings.reducedFlashing);
+      const envEl = document.getElementById('set-env-anim');
+      if (envEl) envEl.value = saveData.settings.envAnimIntensity === undefined ? 1 : Number(saveData.settings.envAnimIntensity);
+      const decChk = document.getElementById('set-decorative-vfx');
+      if (decChk) decChk.checked = saveData.settings.decorativeVfx !== false;
       const capChk = document.getElementById('set-audio-captions');
       if (capChk) capChk.checked = Boolean(saveData.settings.audioCaptions);
       if (typeof audio?.setCaptionsEnabled === 'function') audio.setCaptionsEnabled(Boolean(saveData.settings.audioCaptions));
@@ -3679,12 +4773,46 @@
         finishOpeningAndEnterArena(true);
         return;
       }
-      if (gameState === 'playing' && presentation?.bossCue?.controlsLocked && (e.code === 'Escape' || e.code === 'Enter')) {
-        e.preventDefault();
-        skipBossCue(presentation, combat?.enemies || []);
-        return;
+      if (gameState === 'hub') {
+        if (e.code === 'KeyE' || e.code === 'Enter') {
+          e.preventDefault();
+          hubInteractQueued = true;
+          return;
+        }
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          setScreenState('title');
+          return;
+        }
+      }
+      if (gameState === 'playing' && presentation?.bossCue?.controlsLocked) {
+        if (e.code === 'Escape' || e.code === 'Enter') {
+          e.preventDefault();
+          skipBossCue(presentation, combat?.enemies || [], combat?.player || null);
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          fastForwardBossCue(presentation, 3);
+          return;
+        }
       }
       if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (isDevMode && e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        const nextPass = typeof window.__KIZUNA_CYCLE_SHADER_PASS__ === 'function'
+          ? window.__KIZUNA_CYCLE_SHADER_PASS__()
+          : 'FINAL_ASCII';
+        let badge = document.getElementById('dev-shader-pass-badge');
+        if (!badge) {
+          badge = document.createElement('div');
+          badge.id = 'dev-shader-pass-badge';
+          badge.style.cssText = 'position:fixed;top:10px;right:10px;z-index:99999;padding:4px 9px;background:rgba(4,8,16,0.88);border:1px solid #c9a227;color:#ffe4b5;font:700 11px "JetBrains Mono",monospace;pointer-events:none;letter-spacing:0.06em;';
+          document.body.appendChild(badge);
+        }
+        badge.textContent = `PASS [P]: ${nextPass}`;
+        return;
+      }
       if (e.code === 'Escape' || e.code === 'KeyP') {
         hideItemTooltip();
         if (gameState === 'saves') { setScreenState('title'); return; }
@@ -3702,11 +4830,13 @@
           e.preventDefault(); setScreenState(gameState === 'playing' ? 'shop' : 'playing'); return;
         }
       }
-      if (gameState !== 'playing' || !combat) return;
+      if (gameState !== 'playing' && gameState !== 'hub') return;
+      if (!combat) return;
       if (isBound('up', e.code)) combat.input.up = true;
       if (isBound('down', e.code)) combat.input.down = true;
       if (isBound('left', e.code)) combat.input.left = true;
       if (isBound('right', e.code)) combat.input.right = true;
+      if (gameState !== 'playing') return;
       if (isBound('dash', e.code) || e.code === 'Space') { e.preventDefault(); triggerBufferedAction(combat.inputBuffer, 'dash'); }
       if (isBound('potion', e.code)) triggerBufferedAction(combat.inputBuffer, 'potion');
       if (isBound('interact', e.code)) handleInteractPickupOrSell(false);
@@ -3732,11 +4862,20 @@
     canvas.addEventListener('mousemove', (e) => {
       if (!combat) return;
       const rect = canvas.getBoundingClientRect();
-      const ax = ((e.clientX - rect.left) / rect.width) * ENGINE_CONSTANTS.ARENA_W;
-      const ay = ((e.clientY - rect.top) / rect.height) * ENGINE_CONSTANTS.ARENA_H;
-      combat.input.aimX = ax;
-      combat.input.aimY = ay;
-      combat.input.useCursorAim = true;
+      const viewW = LOGICAL_VIEW_W;
+      const viewH = LOGICAL_VIEW_H;
+      const camX = combat.camera?.x || 0;
+      const camY = combat.camera?.y || 0;
+      const screenX = ((e.clientX - rect.left) / rect.width) * viewW;
+      const screenY = ((e.clientY - rect.top) / rect.height) * viewH;
+      const floorPt = screenToFloor(screenX, screenY, camX, camY);
+      const ax = floorPt.wx ?? floorPt.x;
+      const ay = floorPt.wy ?? floorPt.y;
+      if (Number.isFinite(ax) && Number.isFinite(ay)) {
+        combat.input.aimX = ax;
+        combat.input.aimY = ay;
+        combat.input.useCursorAim = true;
+      }
 
       if (gameState === 'playing' && combat.groundDrops.length > 0) {
         const hoveredDrop = combat.groundDrops.find((d) => Math.hypot(ax - d.x, ay - d.y) <= 28);
@@ -3767,6 +4906,9 @@
     document.getElementById('chip-drop-b').onclick = () => { if (combat) toggleDropSkillLock(combat, 'B'); };
 
     document.getElementById('btn-title-dev-tools')?.addEventListener('click', () => openDevToolsModal());
+    document.getElementById('btn-title-drive-backup')?.addEventListener('click', () => {
+      window.location.assign('/drive-backup');
+    });
     document.getElementById('pause-dev-tools-btn')?.addEventListener('click', () => openDevToolsModal());
     document.getElementById('btn-close-dev-tools')?.addEventListener('click', () => closeDevToolsModal());
     document.getElementById('screen-dev-tools')?.addEventListener('click', (e) => {
@@ -3781,6 +4923,15 @@
       document.getElementById('title-exit-note').textContent = '';
       setScreenState('saves');
     };
+    document.getElementById('btn-title-hub').onclick = () => { enterCitadelHub(); };
+    document.getElementById('hub-btn-dacer').onclick = () => openHubStation('lore');
+    document.getElementById('hub-btn-stash').onclick = () => openHubStation('stash');
+    document.getElementById('hub-btn-forge').onclick = () => openHubStation('shop');
+    document.getElementById('hub-btn-descent').onclick = () => {
+      if (saveData.activeRun) startNewRun(saveData.activeRun.mainLevelIndex || saveData.activeRun.wave || 1, saveData.activeRun);
+      else startNewRun(1, null);
+    };
+    document.getElementById('hub-btn-title').onclick = () => setScreenState('title');
     document.getElementById('start-ngplus-btn').onclick = () => {
       const nextNg = (saveData.stats?.highestClearedNgPlus || 0) + 1;
       startNewRun(1, null, { ngPlusLevel: nextNg, ngPlusStart: true });
@@ -3916,7 +5067,10 @@
     const triggerGatekeeper = async () => {
       if (!combat || !director) return;
       if (director.pendingNextMainLevel == null) director.pendingNextMainLevel = director.mainLevelIndex || 1;
-      await streamer.loadPack('core_secrets').catch(() => null);
+      await Promise.all([
+        streamer.loadPack('core_secrets').catch(() => null),
+        streamer.loadPack('boss_sora').catch(() => null),
+      ]);
       spawnSecretGatekeeperEncounter(combat, director);
       setScreenState('playing');
       queueAnnouncement('SECRET 2: SORA GATEGUARD', 'Keeper of the Five Signs awakens!', '#c9a227');
@@ -3927,7 +5081,7 @@
       await streamer.loadPack('boss_conductor').catch(() => null);
       spawnSecretStormEncounter(combat, director);
       setScreenState('playing');
-      queueAnnouncement('SECRET 3: STORM SOVEREIGN', 'Optional Three-Stone Encounter (EXCEL_SLOT_TBD Guard Active)', '#38bdf8');
+      queueAnnouncement('SECRET 3: STORM SOVEREIGN', 'The Three Summoning Stones resonate—the Storm Sanctum remains sealed for now.', '#38bdf8');
     };
     document.getElementById('btn-hud-porkking').onclick = triggerPorkKing;
     document.getElementById('shop-porkking-btn').onclick = triggerPorkKing;
@@ -3981,9 +5135,9 @@
     function populateReviewBossSelect() {
       const sel = document.getElementById('review-boss-select');
       if (!sel || sel.options.length > 0) return;
-      const pool = [...REGULAR_24_BOSS_IDS, 'pip', 'pop'];
+      const pool = [...REGULAR_24_BOSS_IDS, 'porkking', 'hollowwarden', 'pip', 'pop', 'gatekeeper', 'storm'];
       pool.forEach((id) => {
-        const meta = BOSS_CATALOG_28[id];
+        const meta = resolveBossCatalogMeta(id);
         if (!meta) return;
         const opt = document.createElement('option');
         opt.value = id;
@@ -3997,8 +5151,11 @@
       const box = document.getElementById('review-tier-summary');
       if (!box) return;
       const tier = REVIEW_TIERS[activeReviewTierKey] || REVIEW_TIERS.ROT1;
-      const avail = getAvailableBossAttacks(activeReviewBossId, tier.mainLevel, tier.ngPlusLevel, {});
-      const bossMeta = BOSS_CATALOG_28[activeReviewBossId] || { name: activeReviewBossId };
+      const avail = getAvailableBossAttacks(activeReviewBossId, tier.mainLevel, tier.ngPlusLevel, {
+        isSecretEncounter: Boolean(SECRET_BOSS_CATALOG[activeReviewBossId]),
+        activeSecretId: SECRET_BOSS_CATALOG[activeReviewBossId] ? activeReviewBossId : null,
+      });
+      const bossMeta = resolveBossCatalogMeta(activeReviewBossId) || { name: activeReviewBossId };
       const appCount = director?.bossAppearanceCount?.[activeReviewBossId] ?? 0;
 
       document.querySelectorAll('.review-tier-btn').forEach((b) => {
@@ -4024,16 +5181,20 @@
 
     async function applyPlayableReviewTier(tierKey = activeReviewTierKey, bossId = activeReviewBossId) {
       activeReviewTierKey = REVIEW_TIERS[tierKey] ? tierKey : 'ROT1';
-      activeReviewBossId = BOSS_CATALOG_28[bossId] ? bossId : 'frost';
+      activeReviewBossId = resolveBossCatalogMeta(bossId) ? bossId : 'frost';
       const tier = REVIEW_TIERS[activeReviewTierKey];
-      const avail = getAvailableBossAttacks(activeReviewBossId, tier.mainLevel, tier.ngPlusLevel, {});
+      const isSecret = Boolean(SECRET_BOSS_CATALOG[activeReviewBossId]);
+      const avail = getAvailableBossAttacks(activeReviewBossId, tier.mainLevel, tier.ngPlusLevel, {
+        isSecretEncounter: isSecret,
+        activeSecretId: isSecret ? activeReviewBossId : null,
+      });
 
       if (!combat) combat = createCombatState({ heroBase: selectedHero, rng: runRng });
       if (!economy) economy = createStarterEconomy(runRng);
       if (!director) director = createDirectorState({ ngPlusLevel: tier.ngPlusLevel, seed: runRng ? 20260401 : 20260401 });
 
       const reviewSched = createRunSchedule(director.runSeed || 20260401, tier.ngPlusLevel);
-      if (tier.mainLevel < 31 && activeReviewBossId !== 'pip' && activeReviewBossId !== 'pop') {
+      if (!isSecret && tier.mainLevel < 31 && activeReviewBossId !== 'pip' && activeReviewBossId !== 'pop') {
         reviewSched.levels[tier.mainLevel - 1] = {
           ...reviewSched.levels[tier.mainLevel - 1],
           bossId: activeReviewBossId,
@@ -4046,14 +5207,27 @@
       director.schedule = reviewSched;
       director.mainLevelIndex = (activeReviewBossId === 'pip' || activeReviewBossId === 'pop') ? 31 : tier.mainLevel;
 
-      const packKey = BOSS_CATALOG_28[activeReviewBossId]?.pack;
+      const packKey = resolveBossCatalogMeta(activeReviewBossId)?.pack;
       if (packKey) {
         await streamer.loadManifest().catch(() => null);
         await streamer.loadPack(packKey, { allowedAttackIds: avail.unlockedIds }).catch(() => null);
+        if (activeReviewBossId === 'gatekeeper') {
+          await streamer.loadPack('boss_sora', { skipAutoPrewarm: true }).catch(() => null);
+        }
       }
-      spawnMainLevelEncounter(combat, director, director.mainLevelIndex);
+      if (activeReviewBossId === 'gatekeeper') {
+        spawnSecretGatekeeperEncounter(combat, director);
+      } else if (activeReviewBossId === 'storm') {
+        spawnSecretStormEncounter(combat, director);
+      } else {
+        spawnMainLevelEncounter(combat, director, director.mainLevelIndex);
+      }
       loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
       combat.player.hp = combat.player.maxHp;
+      combat.player.isDead = false;
+      waveClearPendingFrames = 0;
+      if (gameState !== 'playing') setScreenState('playing');
+      if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(8.0);
       needsStaticRender = true;
       renderReviewPanelSummary();
       return avail;
@@ -4143,13 +5317,29 @@
       const btn = document.getElementById('btn-title-toggle-ui');
       if (!scr || !btn) return;
       const hidden = scr.classList.toggle('title-ui-hidden');
+      titleForceRender = true;
+      needsStaticRender = true;
       btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
       btn.textContent = hidden ? 'Show UI' : 'Hide UI';
     });
 
+    const pauseOpeningBtn = document.getElementById('btn-pause-opening');
+    if (pauseOpeningBtn) {
+      pauseOpeningBtn.onclick = () => {
+        if (!presentation?.opening?.active) return;
+        if (presentation.opening.paused) {
+          resumeOpeningCinematic(presentation);
+          pauseOpeningBtn.textContent = 'Pause';
+        } else {
+          pauseOpeningCinematic(presentation);
+          pauseOpeningBtn.textContent = 'Resume';
+        }
+      };
+    }
+
     document.getElementById('btn-next-opening').onclick = () => {
       if (openingMode === 'char-create') {
-        if (preCreateOpeningBeatIdx + 1 < OPENING_4_BEATS.length) {
+        if (preCreateOpeningBeatIdx + 1 < OPENING_SHOT_LIST.length) {
           renderPreCreateOpeningBeat(preCreateOpeningBeatIdx + 1);
         } else {
           finishOpeningAndEnterArena(false);
@@ -4159,31 +5349,96 @@
       }
     };
     document.getElementById('btn-skip-opening').onclick = () => finishOpeningAndEnterArena(true);
-    document.getElementById('btn-skip-boss-cue').onclick = () => skipBossCue(presentation, combat?.enemies || []);
+    document.getElementById('btn-skip-boss-cue').onclick = () => skipBossCue(presentation, combat?.enemies || [], combat?.player || null);
 
     async function runDescentDoorBeat(nextLevel, prewarmPromise = null) {
       if (_descentBeatActive) return;
       _descentBeatActive = true;
       const titleEl = document.getElementById('descent-door-title');
       const subEl = document.getElementById('descent-door-sub');
+      const castEl = document.getElementById('descent-cast-line');
+      const fillEl = document.getElementById('descent-bake-fill');
+      const statusEl = document.getElementById('descent-bake-status');
+      const contBtn = document.getElementById('btn-descent-continue');
       const biome = getBiomeForWave(nextLevel);
-      if (titleEl) titleEl.textContent = `Descending to Level ${nextLevel} / 31`;
-      if (subEl) subEl.textContent = biome?.name || 'Deepening Citadel Corridor';
+      const bossHint = biome?.bossName || biome?.name || 'Chamber Guardian';
+      const heroName = getLiveHeroStateForCinematic().name || 'Happi';
+      if (titleEl) titleEl.textContent = `Level ${nextLevel} / 31 · ${biome?.name || 'Citadel Chamber'}`;
+      if (subEl) subEl.textContent = 'Baking light probes, shadows & live cast assets';
+      if (castEl) castEl.textContent = `Cast: ${heroName} (Live Rig) vs ${bossHint}`;
+      if (fillEl) fillEl.style.width = '6%';
+      if (statusEl) statusEl.textContent = 'Warming sprite packs & clearing raster queues…';
+      if (contBtn) {
+        contBtn.disabled = true;
+        contBtn.style.opacity = '0.55';
+        contBtn.style.cursor = 'not-allowed';
+        contBtn.textContent = 'Baking Chamber…';
+      }
       setScreenState('descent');
-      if (prewarmPromise) await prewarmPromise;
       const startMs = performance.now();
-      const minDoorMs = 240;
-      const maxDoorMs = 900;
+      const minBakeMs = 3000;
+      const targetBakeMs = 4200;
+      let prewarmDone = !prewarmPromise;
+      if (prewarmPromise) {
+        prewarmPromise.finally(() => { prewarmDone = true; });
+      }
+      // Bake floor 2.5D light probe grid during the intentional 3-5s window
+      try {
+        bakeLightProbeGrid(1280, 720, [], 16, 9, [16, 22, 34]);
+        _activeOpeningCast = refreshCinematicCast({
+          heroState: getLiveHeroStateForCinematic(),
+          mainLevelIndex: nextLevel,
+          ngPlusLevel: director?.ngPlusLevel || 0,
+          biome,
+        });
+      } catch (_err) { /* ignore headless mock */ }
+
       await new Promise((resolve) => {
-        const step = () => {
-          streamer.flushRasterQueue(1.8);
-          const elapsed = performance.now() - startMs;
-          const drained = streamer.rasterQueue.size === 0;
-          if ((elapsed >= minDoorMs && drained) || elapsed >= maxDoorMs) {
+        let unlocked = false;
+        const onUnlockClick = () => { cleanup(); resolve(); };
+        const onKey = (ev) => {
+          if (unlocked && (ev.key === 'Enter' || ev.key === ' ')) {
+            ev.preventDefault();
+            cleanup();
             resolve();
-            return;
           }
-          requestAnimationFrame(step);
+        };
+        const cleanup = () => {
+          if (contBtn) contBtn.removeEventListener('click', onUnlockClick);
+          window.removeEventListener('keydown', onKey);
+        };
+        window.addEventListener('keydown', onKey);
+        const step = () => {
+          if (typeof streamer?.flushRasterQueue === 'function') streamer.flushRasterQueue(6.0);
+          const elapsed = performance.now() - startMs;
+          const drained = !streamer?.rasterQueue || streamer.rasterQueue.size === 0;
+          const pct = Math.min(100, Math.round((elapsed / targetBakeMs) * 100));
+          if (fillEl) fillEl.style.width = `${pct}%`;
+          if (!unlocked) {
+            if (elapsed < 1400 && statusEl) {
+              statusEl.textContent = `Baking textures & sprite queue (${streamer?.rasterQueue?.size || 0} pending)…`;
+            } else if (elapsed < 2800 && statusEl) {
+              statusEl.textContent = 'Baking 2.5D light probes & contact shadows…';
+            } else if (statusEl) {
+              statusEl.textContent = `Refreshed live cast (${heroName}) · finalizing chamber…`;
+            }
+            const ready = prewarmDone && drained && elapsed >= minBakeMs;
+            const autoTimeout = prewarmDone && elapsed >= 5000;
+            if (ready || autoTimeout) {
+              unlocked = true;
+              if (fillEl) fillEl.style.width = '100%';
+              if (statusEl) statusEl.textContent = 'Chamber baked and ready. Click below to enter.';
+              if (contBtn) {
+                contBtn.disabled = false;
+                contBtn.style.opacity = '1';
+                contBtn.style.cursor = 'pointer';
+                contBtn.textContent = 'Enter Chamber →';
+                contBtn.addEventListener('click', onUnlockClick, { once: true });
+              }
+              return;
+            }
+            requestAnimationFrame(step);
+          }
         };
         requestAnimationFrame(step);
       });
@@ -4207,6 +5462,7 @@
         triggerWaveEntranceCues(nextLevel);
         updateDacerLoreBanner();
         if (nextLevel === 16) {
+          startRotationTransitionCue(presentation, 2, director.ngPlusLevel || 0);
           queueAnnouncement(
             'ROTATION 2 BEGINS · A06 UNLOCKED',
             'All Citadel bosses awaken their sixth technique from Level 16–30',
@@ -4260,11 +5516,16 @@
     bindSetting('set-master-vol', 'masterVol');
     bindSetting('set-bgm-vol', 'bgmVol');
     bindSetting('set-sfx-vol', 'sfxVol');
+    bindSetting('set-ambience-vol', 'ambienceVol');
+    bindSetting('set-cinematics-vol', 'cinematicsVol');
+    bindSetting('set-env-anim', 'envAnimIntensity');
     bindSetting('set-shake', 'shakeScale');
     bindSetting('set-colorblind', 'colorblindMode');
     bindSetting('set-autofire', 'autoFire', true);
     bindSetting('set-skiptutorial', 'skipTutorial', true);
     bindSetting('set-reduced-motion', 'reducedMotion', true);
+    bindSetting('set-reduced-flashing', 'reducedFlashing', true);
+    bindSetting('set-decorative-vfx', 'decorativeVfx', true);
     bindSetting('set-audio-captions', 'audioCaptions', true);
     const capEl = document.getElementById('set-audio-captions');
     if (capEl) capEl.addEventListener('change', (e) => audio.setCaptionsEnabled(Boolean(e.target.checked)));
@@ -4457,22 +5718,87 @@
 
       sceneVistaTick++;
       if (gameState === 'title') {
-        renderScreenCitadelBackdrop('title-scene-canvas', 'title');
-        if (typeof streamer.flushRasterQueue === 'function' && streamer.rasterQueue?.size > 0) {
-          streamer.flushRasterQueue(1.8);
-        }
-      } else if (gameState === 'opening') {
-        if (openingMode === 'char-create') {
-          renderScreenCitadelBackdrop('opening-scene-canvas', activeOpeningBeatVariant);
-        } else if (combat && director) {
-          const beatStep = stepOpeningBeat(presentation, 1);
-          if (beatStep.justCompleted) {
-            finishOpeningAndEnterArena();
-          } else if (beatStep.beat) {
-            syncOpeningOverlayUI(beatStep.beat);
+        if (!document.hidden) {
+          const titleAscii = window.__KIZUNA_TITLE_ASCII__;
+          const isSwTitle = Boolean(titleAscii?.isSoftwareGl || titleAscii?.getDiagnostics?.()?.isSoftwareGl);
+          const isHeavyTitle = isSwTitle || titleLastRenderDurationMs >= 120;
+          const minTitleIntervalMs = isHeavyTitle
+            ? Math.max(850, Math.min(2000, titleLastRenderDurationMs * 1.25))
+            : 33;
+          const forceNow = titleForceRender || needsStaticRender;
+          if (forceNow || (nowMs - titleLastRenderMs) >= minTitleIntervalMs) {
+            titleForceRender = false;
+            if (needsStaticRender) needsStaticRender = false;
+            const tRenderStart = performance.now();
+            renderScreenCitadelBackdrop('title-scene-canvas', 'title', forceNow);
+            const tRenderEnd = performance.now();
+            titleLastRenderDurationMs = Math.max(0, tRenderEnd - tRenderStart);
+            titleLastRenderMs = tRenderEnd;
+          }
+          stepStreamingBudget(streamingScheduler);
+          if (typeof streamer.flushRasterQueue === 'function' && streamer.rasterQueue?.size > 0) {
+            streamer.flushRasterQueue(1.8);
           }
         }
-        if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(1.8);
+      } else if (gameState === 'hub' && combat && director) {
+        combat.input.fire = false;
+        engineClock.advance(rawDt, () => {
+          stepCombatFrame(combat, null, [], { controlsLocked: false });
+          const nearZone = stepEcaZones(hubEcaVm, combat.player.x, combat.player.y, hubInteractQueued, handleHubEcaAction);
+          hubInteractQueued = false;
+          const promptEl = document.getElementById('hub-zone-prompt');
+          if (promptEl) {
+            setTextCached('hub-zone-prompt', nearZone ? `[E] Interact: ${nearZone.label}` : 'Walk with WASD to a shrine · Press [E] to interact');
+          }
+        });
+        applyCanvasLogicalTransform();
+        renderArenaFrame(ctx, combat, director, streamer, buildArenaRenderOpts({
+          colorblindMode: saveData.settings.colorblindMode,
+          reducedFlashing: Boolean(saveData.settings.reducedFlashing || saveData.settings.reducedMotion),
+          shakeScale: 0,
+          presentation,
+          effectCullLevel: 0,
+          isHub: true,
+          shrines: HUB_STATIONS,
+        }));
+        drawHubStationsOverlay(ctx, sceneVistaTick);
+        stepStreamingBudget(streamingScheduler);
+        if (typeof streamer.flushRasterQueue === 'function' && streamer.rasterQueue?.size > 0) {
+          streamer.flushRasterQueue(1.6);
+        }
+      } else if (gameState === 'opening') {
+        if (!document.hidden) {
+          const titleAscii = window.__KIZUNA_TITLE_ASCII__;
+          const isSwOpening = Boolean(titleAscii?.isSoftwareGl || titleAscii?.getDiagnostics?.()?.isSoftwareGl);
+          const isHeavyOpening = isSwOpening && (_activeOpeningShot?.cameraFocus === 'citadel_gate' || openingLastRenderDurationMs >= 100);
+          const minOpeningIntervalMs = isHeavyOpening
+            ? Math.max(850, Math.min(2000, openingLastRenderDurationMs * 1.25))
+            : (openingLastRenderDurationMs >= 100 ? Math.max(300, openingLastRenderDurationMs * 1.2) : 16);
+          if (openingLastRenderMs < 0 || (nowMs - openingLastRenderMs) >= minOpeningIntervalMs) {
+            const tOpenStart = performance.now();
+            const dtOpenMs = _lastOpeningStepMs > 0 ? Math.min(480, Math.max(8, tOpenStart - _lastOpeningStepMs)) : 16.67;
+            _lastOpeningStepMs = tOpenStart;
+            const dtOpenFrames = Math.max(1, Math.min(18, dtOpenMs / 16.6667));
+            if (openingMode === 'char-create') {
+              const activeShot = _activeOpeningShot || OPENING_SHOT_LIST[preCreateOpeningBeatIdx] || OPENING_SHOT_LIST[0];
+              const dur = Math.max(90, (activeShot.endFrame || 210) - (activeShot.startFrame || 0));
+              preCreateOpeningFrame = Math.min(dur, preCreateOpeningFrame + dtOpenFrames);
+              const shotProgress = Math.max(0, Math.min(1, preCreateOpeningFrame / dur));
+              renderOpeningCinematicCanvas(activeShot, shotProgress);
+            } else if (combat && director) {
+              const beatStep = stepOpeningBeat(presentation, dtOpenFrames);
+              if (beatStep.justCompleted) {
+                finishOpeningAndEnterArena();
+              } else if (beatStep.beat) {
+                syncOpeningOverlayUI(beatStep.beat);
+              }
+            }
+            const tOpenEnd = performance.now();
+            openingLastRenderDurationMs = Math.max(0, tOpenEnd - tOpenStart);
+            openingLastRenderMs = tOpenEnd;
+          }
+          if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(1.8);
+        }
       } else if (gameState === 'playing' && combat && director) {
         const pad = pollGamepadInput(prevPadButtons);
         prevPadButtons = pad.nextButtons;
@@ -4494,12 +5820,20 @@
 
         const simStartMs = performance.now();
         engineClock.advance(rawDt, () => {
-          const cueStep = stepBossCueFrame(presentation, combat.enemies);
+          const cueStep = stepBossCueFrame(presentation, combat.enemies, combat.player);
           const cueLockChip = document.getElementById('hud-boss-cue-lock');
+          const hudRoot = document.getElementById('hud');
+          if (hudRoot) {
+            const wantLetterboxHud = Boolean(cueStep.active && cueStep.controlsLocked);
+            if (hudRoot.classList.contains('cutscene-letterbox-active') !== wantLetterboxHud) {
+              hudRoot.classList.toggle('cutscene-letterbox-active', wantLetterboxHud);
+            }
+          }
           if (cueLockChip) {
             if (cueStep.active && cueStep.controlsLocked) {
               setStyleCached('d:cuelock', cueLockChip, 'display', 'flex');
-              setTextCached('hud-boss-cue-text', `FROST TITAN DESCENDS · CONTROL RETURNS IN ${cueStep.remainingSec.toFixed(1)}s`);
+              const cueTitle = presentation?.bossCue?.label || 'BOSS ENCOUNTER';
+              setTextCached('hud-boss-cue-text', `${cueTitle} · CONTROL RETURNS IN ${cueStep.remainingSec.toFixed(1)}s`);
             } else {
               setStyleCached('d:cuelock', cueLockChip, 'display', 'none');
             }
@@ -4508,18 +5842,50 @@
           stepCombatFrame(
             combat,
             cueStep.controlsLocked ? null : ((st) => stepBossDirector(st, director)),
-            loadoutInfo?.activeSpells || []
+            loadoutInfo?.activeSpells || [],
+            { controlsLocked: cueStep.controlsLocked }
           );
+          if (activeKmapTriggerRuntime && !cueStep.controlsLocked) {
+            stepKmapTriggers(combat, activeKmapTriggerRuntime, 1 / 60, combat.triggerHooks || {});
+          }
           if (combat.tick <= 7200) {
             replayRecorder.recordFrame(combat.tick, combat.input);
             if (combat.tick % 60 === 0) replayRecorder.recordHash(combat.tick, computeSimStateHash(combat));
           }
           for (let i = 0; i < combat.events.length; i++) {
             const ev = combat.events[i];
-            audio.playEvent(ev.type);
+            if (ev.customSfxPatch) {
+              audio.playSynthPatch(ev.customSfxPatch);
+            } else {
+              audio.playEvent(ev.type);
+            }
             if (ev.type === 'bossKill') {
               recordBossDefeat(saveData, ev.enemyId, Math.max(1, (combat.tick - waveStartTick) / 60));
-              if (ev.enemyId === 'frost') startFrostShatterCue(presentation, ev.x, ev.y);
+              const killFloor = director.mainLevelIndex || director.wave || 1;
+              const killTier = killFloor >= 16 ? 2 : 1;
+              if (!Array.isArray(director.defeatedHistory)) director.defeatedHistory = [];
+              director.defeatedHistory.push({
+                floor: killFloor,
+                rotationTier: killTier,
+                bossId: String(ev.enemyId || 'boss'),
+                weaponType: combat.player?.stats?.weaponType || 'Sword',
+                element: combat.player?.stats?.element || 'physical',
+              });
+              if (director.defeatedHistory.length > 34) director.defeatedHistory.length = 34;
+              if (ev.enemyId === 'frost') {
+                startFrostShatterCue(presentation, ev.x, ev.y);
+              } else {
+                startArenaSceneBlock(presentation, 'boss_outro', {
+                  bossId: ev.enemyId,
+                  x: ev.x,
+                  y: ev.y,
+                  heroEntity: combat.player,
+                  floor: killFloor,
+                  rotationTier: killTier,
+                });
+              }
+              if (ev.enemyId) bossLoreSeenSet.add(String(ev.enemyId));
+              enqueueNextFloorPrewarm((director.mainLevelIndex || director.wave || 1) + 1, director, STREAM_PRIORITY.NORMAL);
               spawnGroundLoot(ev.x, ev.y, true);
               const sigDrop = rollBossSignatureDrop(ev.enemyId, director.wave, runRng);
               if (sigDrop) {
@@ -4563,10 +5929,35 @@
                 writeSaveData(saveData);
                 queueAnnouncement('BESTIARY ENTRY DISCOVERED', `${String(ev.displayName || ev.bossId).toUpperCase()}`, '#94a3b8');
               }
+              const guardianEnt = combat.enemies.find((e) => e.isBoss && !e.dead && (e.bossId === ev.bossId || e.entityId === ev.bossId)) || null;
+              const gFloor = director.mainLevelIndex || director.wave || 1;
+              const gTier = gFloor >= 16 ? 2 : 1;
+              const gStory = selectStoryBeatForRun({
+                floor: gFloor,
+                rotationTier: gTier,
+                bossId: ev.bossId || '',
+                defeatedHistory: director.defeatedHistory || [],
+                seenTriggers: presentation?.triggerLedger?.serialize ? presentation.triggerLedger.serialize() : [],
+                equipped: economy?.equipped || null,
+                element: combat.player?.stats?.element || '',
+              });
+              startArenaSceneBlock(presentation, 'boss_intro', {
+                bossEntity: guardianEnt,
+                bossId: ev.bossId,
+                bossName: ev.displayName || ev.bossId,
+                heroEntity: combat.player,
+                floor: gFloor,
+                rotationTier: gTier,
+                speaker: gStory?.priority <= 2 ? gStory.speaker : undefined,
+                line: gStory?.priority <= 2 ? formatNarrativeText(gStory.line) : undefined,
+              });
+              updateDacerLoreBanner();
               const entBeat = getMilestoneBossDialogue(ev.bossId, 'entrance');
               queueAnnouncement(
                 'LEVEL GUARDIAN AWAKENED',
-                entBeat ? formatNarrativeText(entBeat.line) : `${String(ev.displayName || ev.bossId).toUpperCase()}`,
+                gStory?.priority === 1
+                  ? formatNarrativeText(gStory.line)
+                  : (entBeat ? formatNarrativeText(entBeat.line) : `${String(ev.displayName || ev.bossId).toUpperCase()}`),
                 '#ef4444'
               );
             }
@@ -4623,12 +6014,14 @@
         }
 
         const renderStartMs = performance.now();
-        renderArenaFrame(ctx, combat, director, streamer, {
+        applyCanvasLogicalTransform();
+        renderArenaFrame(ctx, combat, director, streamer, buildArenaRenderOpts({
           colorblindMode: saveData.settings.colorblindMode,
+          reducedFlashing: Boolean(saveData.settings.reducedFlashing || saveData.settings.reducedMotion),
           shakeScale: saveData.settings.shakeScale,
           presentation,
           effectCullLevel: _dynamicEffectCullLevel,
-        });
+        }));
         const uiStartMs = performance.now();
         syncHud();
         const uiElapsedMs = performance.now() - uiStartMs;
@@ -4636,6 +6029,9 @@
         let fxElapsedMs = 0;
         if (renderElapsedMs + uiElapsedMs < 11.0 && typeof streamer.flushRasterQueue === 'function') {
           const fxStartMs = performance.now();
+          if (presentation?.bossCue?.slot === 'boss_outro' || presentation?.bossCue?.slot === 'floor_descent') {
+            stepStreamingBudget(streamingScheduler);
+          }
           streamer.flushRasterQueue(Math.min(2.0, 11.0 - (renderElapsedMs + uiElapsedMs)));
           fxElapsedMs = performance.now() - fxStartMs;
         }
@@ -4643,6 +6039,9 @@
         _lastStageTimings.render = Number(renderElapsedMs.toFixed(2));
         _lastStageTimings.fx = Number(fxElapsedMs.toFixed(2));
         _lastStageTimings.ui = Number(uiElapsedMs.toFixed(2));
+        if (window.__KIZUNA_PERF_PROFILE_ACTIVE__ === true && _kizunaPerfState.running) {
+          _recordPerfSample(simElapsedMs, renderElapsedMs, fxElapsedMs, uiElapsedMs);
+        }
         let activeProjCount = 0;
         const projPool = combat.pools?.projectiles;
         if (projPool) {
@@ -4677,7 +6076,7 @@
           if (combat.tick % 4 === 0) {
             frameProfiler.recordAnimInsight({
               tick: combat.tick,
-              entityId: combat.player.heroBase === 'sevf' ? 'SevF' : 'Sev',
+              entityId: getHeroDisplayName(combat.player.heroBase),
               entityKind: 'hero',
               animState: combat.player.animState || 'IDLE',
               frame: combat.player.animStateFrame || 0,
@@ -4704,7 +6103,7 @@
               });
             }
           }
-          drawProfilerHudOverlay(ctx, frameProfiler, { canvasWidth: canvas.width });
+          drawProfilerHudOverlay(ctx, frameProfiler, { canvasWidth: LOGICAL_VIEW_W });
         }
       } else if (gameState === 'char-create') {
         ccAnimTick++;
@@ -4712,7 +6111,8 @@
         if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(1.8);
       } else if (combat && director && needsStaticRender) {
         needsStaticRender = false;
-        renderArenaFrame(ctx, combat, director, streamer, { colorblindMode: saveData.settings.colorblindMode, shakeScale: 0, presentation, effectCullLevel: 0 });
+        applyCanvasLogicalTransform();
+        renderArenaFrame(ctx, combat, director, streamer, buildArenaRenderOpts({ colorblindMode: saveData.settings.colorblindMode, shakeScale: 0, presentation, effectCullLevel: 0 }));
         if (typeof streamer.flushRasterQueue === 'function') streamer.flushRasterQueue(1.8);
       } else if (typeof streamer.flushRasterQueue === 'function' && streamer.rasterQueue?.size > 0) {
         streamer.flushRasterQueue(1.8);
@@ -4725,6 +6125,290 @@
       getEvents: () => tissue.getEvents(),
       exportJson: () => tissue.exportJson(),
     };
+
+    const _PERF_MAX_SAMPLES = 3600;
+    const _kizunaPerfState = {
+      running: false,
+      startMs: 0,
+      endMs: 0,
+      durationSec: 0,
+      count: 0,
+      writeIdx: 0,
+      frameTotal: new Float32Array(_PERF_MAX_SAMPLES),
+      cpuSim: new Float32Array(_PERF_MAX_SAMPLES),
+      cpuRenderSubmit: new Float32Array(_PERF_MAX_SAMPLES),
+      webglPass1: new Float32Array(_PERF_MAX_SAMPLES),
+      webglPass1A: new Float32Array(_PERF_MAX_SAMPLES),
+      webglPass1B: new Float32Array(_PERF_MAX_SAMPLES),
+      webglPass2: new Float32Array(_PERF_MAX_SAMPLES),
+      canvas2dPass3: new Float32Array(_PERF_MAX_SAMPLES),
+      streamingUpload: new Float32Array(_PERF_MAX_SAMPLES),
+      uiSync: new Float32Array(_PERF_MAX_SAMPLES),
+      heapStartBytes: 0,
+      heapLastBytes: 0,
+      heapPeakBytes: 0,
+      gcDipCount: 0,
+      lastFrameTs: 0,
+      frameActive: new Float32Array(_PERF_MAX_SAMPLES),
+      presentGap: new Float32Array(_PERF_MAX_SAMPLES),
+      sortScratch: new Float32Array(_PERF_MAX_SAMPLES),
+    };
+    function _perfStats(buf, len) {
+      if (len <= 0) return { count: 0, p50: 0, p95: 0, p99: 0, max: 0, mean: 0 };
+      const tmp = _kizunaPerfState.sortScratch;
+      let sum = 0;
+      for (let i = 0; i < len; i++) {
+        const v = buf[i];
+        tmp[i] = v;
+        sum += v;
+      }
+      const view = tmp.subarray(0, len);
+      view.sort();
+      const pick = (q) => view[Math.min(len - 1, Math.max(0, Math.floor((len - 1) * q)))];
+      return {
+        count: len,
+        p50: Number(pick(0.5).toFixed(3)),
+        p95: Number(pick(0.95).toFixed(3)),
+        p99: Number(pick(0.99).toFixed(3)),
+        max: Number(view[len - 1].toFixed(3)),
+        mean: Number((sum / len).toFixed(3)),
+      };
+    }
+    function _recordPerfSample(simMs, renderMs, fxMs, uiMs) {
+      const now = performance.now();
+      const ps = _kizunaPerfState;
+      if (ps.durationSec > 0 && now - ps.startMs >= ps.durationSec * 1000) {
+        ps.running = false;
+        ps.endMs = now;
+        window.__KIZUNA_PERF_PROFILE_ACTIVE__ = false;
+        setThreeWorldPerfProbeEnabled(false);
+        return;
+      }
+      const frameDt = ps.lastFrameTs > 0 ? (now - ps.lastFrameTs) : (simMs + renderMs + fxMs + uiMs);
+      ps.lastFrameTs = now;
+      const idx = ps.writeIdx;
+      const glStats = getLastRenderStats('arena') || getLastRenderStats('active');
+      const split = getLastArenaRenderSplit();
+      const p1a = glStats ? glStats.pass1aCpuMs : 0;
+      const p1b = glStats ? glStats.pass1bCpuMs : 0;
+      const p2 = glStats ? (glStats.gpuPass2Available ? glStats.pass2GpuMs : glStats.pass2CpuMs) : 0;
+      const activeMs = simMs + renderMs + fxMs + uiMs;
+      ps.frameTotal[idx] = frameDt;
+      ps.frameActive[idx] = activeMs;
+      ps.presentGap[idx] = Math.max(0, frameDt - activeMs);
+      ps.cpuSim[idx] = simMs;
+      ps.cpuRenderSubmit[idx] = Math.max(0, renderMs - (split.webglMs || 0));
+      ps.webglPass1A[idx] = p1a;
+      ps.webglPass1B[idx] = p1b;
+      ps.webglPass1[idx] = p1a + p1b;
+      ps.webglPass2[idx] = p2;
+      ps.canvas2dPass3[idx] = split.pass3Canvas2dMs || 0;
+      ps.streamingUpload[idx] = fxMs;
+      ps.uiSync[idx] = uiMs;
+      ps.writeIdx = (idx + 1) % _PERF_MAX_SAMPLES;
+      if (ps.count < _PERF_MAX_SAMPLES) ps.count++;
+      const mem = typeof performance !== 'undefined' && performance.memory ? performance.memory.usedJSHeapSize : 0;
+      if (mem > 0) {
+        if (ps.heapLastBytes > 0 && mem < ps.heapLastBytes - 262144) ps.gcDipCount++;
+        ps.heapLastBytes = mem;
+        if (mem > ps.heapPeakBytes) ps.heapPeakBytes = mem;
+      }
+    }
+    window.__KIZUNA_PERF_PROFILE_ACTIVE__ = false;
+    window.__KIZUNA_PERF_PROFILE__ = {
+      start(durationSec = 30) {
+        const ps = _kizunaPerfState;
+        ps.running = true;
+        ps.startMs = performance.now();
+        ps.endMs = 0;
+        ps.durationSec = Math.max(0, Number(durationSec) || 0);
+        ps.count = 0;
+        ps.writeIdx = 0;
+        ps.lastFrameTs = 0;
+        const mem = typeof performance !== 'undefined' && performance.memory ? performance.memory.usedJSHeapSize : 0;
+        ps.heapStartBytes = mem;
+        ps.heapLastBytes = mem;
+        ps.heapPeakBytes = mem;
+        ps.gcDipCount = 0;
+        window.__KIZUNA_PERF_PROFILE_ACTIVE__ = true;
+        setThreeWorldPerfProbeEnabled(true);
+        return { ok: true, durationSec: ps.durationSec };
+      },
+      stop() {
+        _kizunaPerfState.running = false;
+        _kizunaPerfState.endMs = performance.now();
+        window.__KIZUNA_PERF_PROFILE_ACTIVE__ = false;
+        setThreeWorldPerfProbeEnabled(false);
+        return this.getReport();
+      },
+      isRunning: () => _kizunaPerfState.running,
+      getReport() {
+        const ps = _kizunaPerfState;
+        const n = ps.count;
+        const diag = getThreeWorldDiagnostics();
+        const asciiDiag = diag?.arenaAscii || diag?.titleAscii || null;
+        const glStats = getLastRenderStats('arena') || getLastRenderStats('active') || diag?.lastRenderStats || null;
+        const isSoftwareGl = Boolean(glStats?.isSoftwareGl ?? asciiDiag?.isSoftwareGl);
+        const frameStats = _perfStats(ps.frameTotal, n);
+        const heapSupported = ps.heapStartBytes > 0 || (typeof performance !== 'undefined' && Boolean(performance.memory));
+        const endMem = ps.heapLastBytes || (heapSupported ? performance.memory.usedJSHeapSize : 0);
+        const cacheStats = typeof streamer.getCacheStats === 'function' ? streamer.getCacheStats() : null;
+        return {
+          environment: {
+            isSoftwareGl,
+            gpuRenderer: glStats?.gpuRenderer || 'unknown',
+            label: isSoftwareGl ? 'SWIFTSHADER_DIAGNOSTIC_ONLY' : 'HARDWARE_GPU',
+            viewport: `${window.innerWidth}x${window.innerHeight}`,
+            dpr: window.devicePixelRatio || 1,
+            elapsedSec: Number((((ps.endMs || performance.now()) - ps.startMs) / 1000).toFixed(2)),
+            samples: n,
+          },
+          gpuTimerSource: glStats?.gpuTimerSource || 'cpu_fallback',
+          cellMath: asciiDiag ? {
+            framebufferWidth: asciiDiag.framebufferWidth,
+            framebufferHeight: asciiDiag.framebufferHeight,
+            gridCols: asciiDiag.gridCols,
+            gridRows: asciiDiag.gridRows,
+            glyphCellCount: asciiDiag.glyphCellCount,
+            microAsciiCellCount: asciiDiag.microAsciiCellCount,
+            pixelsPerCellX: asciiDiag.pixelsPerCellX,
+            pixelsPerCellY: asciiDiag.pixelsPerCellY,
+            atlasGlyphCount: asciiDiag.atlasGlyphCount,
+            shaderSelectableGlyphCount: asciiDiag.shaderSelectableGlyphCount,
+          } : null,
+          rendererInfo: glStats ? {
+            pass1aCalls: glStats.pass1aCalls,
+            pass1aTriangles: glStats.pass1aTriangles,
+            pass1bCalls: glStats.pass1bCalls,
+            pass1bTriangles: glStats.pass1bTriangles,
+            totalPass1Calls: glStats.totalPass1Calls,
+            totalPass1Triangles: glStats.totalPass1Triangles,
+            pass2Calls: glStats.pass2Calls,
+            pass2Triangles: glStats.pass2Triangles,
+            geometries: glStats.geometries,
+            textures: glStats.textures,
+            programs: glStats.programs,
+          } : null,
+          stages: {
+            frameTotal: frameStats,
+            frameActive: _perfStats(ps.frameActive, n),
+            presentGap: _perfStats(ps.presentGap, n),
+            cpuSim: _perfStats(ps.cpuSim, n),
+            cpuRenderSubmit: _perfStats(ps.cpuRenderSubmit, n),
+            webglPass1: _perfStats(ps.webglPass1, n),
+            webglPass1A: _perfStats(ps.webglPass1A, n),
+            webglPass1B: _perfStats(ps.webglPass1B, n),
+            webglPass2: _perfStats(ps.webglPass2, n),
+            canvas2dPass3: _perfStats(ps.canvas2dPass3, n),
+            streamingUpload: _perfStats(ps.streamingUpload, n),
+            uiSync: _perfStats(ps.uiSync, n),
+          },
+          heap: {
+            supported: heapSupported,
+            startUsedMB: Number((ps.heapStartBytes / (1024 * 1024)).toFixed(2)),
+            endUsedMB: Number((endMem / (1024 * 1024)).toFixed(2)),
+            deltaMB: Number(((endMem - ps.heapStartBytes) / (1024 * 1024)).toFixed(2)),
+            peakUsedMB: Number((ps.heapPeakBytes / (1024 * 1024)).toFixed(2)),
+            gcDipCount: ps.gcDipCount,
+          },
+          streaming: {
+            maxObservedFlushMs: streamer?.telemetry?.maxObservedFlushMs ?? 0,
+            cachedBitmaps: cacheStats?.cachedBitmaps ?? 0,
+            currentBitmapBytes: cacheStats?.currentBitmapBytes ?? 0,
+            pendingRasterJobs: cacheStats?.pendingRasterJobs ?? 0,
+            bossPacksLoaded: cacheStats?.bossPacksLoaded ?? 0,
+          },
+          gateG14: {
+            targetP95Ms: 16.67,
+            measuredP95Ms: frameStats.p95,
+            pass: !isSoftwareGl && n > 0 && frameStats.p95 <= 16.67,
+            note: isSoftwareGl
+              ? 'DIAGNOSTIC ONLY (SwiftShader CPU WebGL); validate Gate G14 on real hardware GPU.'
+              : (frameStats.p95 <= 16.67 ? 'PASS' : 'OVER_BUDGET'),
+          },
+        };
+      },
+    };
+
+    // Opt-in URL-triggered hardware soak (?perf=30): zero UI/overhead during normal gameplay.
+    (() => {
+      const rawPerf = urlParams.get('perf');
+      if (!rawPerf) return;
+      const parsed = Number(rawPerf);
+      const durationSec = Math.max(5, Math.min(120, rawPerf === '1' ? 30 : (Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : 30)));
+      const badge = document.createElement('div');
+      badge.id = 'kizuna-perf-soak-badge';
+      badge.style.cssText = 'position:fixed;top:48px;right:16px;z-index:99999;background:rgba(10,12,18,0.92);color:#e8c97a;border:1px solid rgba(232,201,122,0.55);padding:8px 12px;font:600 12px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;border-radius:4px;pointer-events:none;';
+      badge.textContent = `PERF TEST: Click "Enter Chamber →" to begin (${durationSec}s)`;
+      document.body.appendChild(badge);
+
+      let started = false;
+      let startAt = 0;
+      const poll = window.setInterval(() => {
+        if (!started) {
+          if (gameState !== 'playing') return;
+          if (presentation?.bossCue?.controlsLocked) {
+            badge.textContent = `PERF TEST: Starting after intro… (${durationSec}s)`;
+            return;
+          }
+          started = true;
+          startAt = performance.now();
+          window.__KIZUNA_PERF_PROFILE__.start(durationSec);
+          badge.textContent = `PERF TEST RUNNING: ${durationSec}s left…`;
+          return;
+        }
+        const elapsedSec = (performance.now() - startAt) / 1000;
+        const leftSec = Math.max(0, Math.ceil(durationSec - elapsedSec));
+        if (elapsedSec < durationSec) {
+          badge.textContent = `PERF TEST RUNNING: ${leftSec}s left…`;
+          return;
+        }
+        window.clearInterval(poll);
+        const report = window.__KIZUNA_PERF_PROFILE__.stop();
+        window.__KIZUNA_PERF_REPORT__ = report;
+        const json = JSON.stringify(report, null, 2);
+        badge.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'kizuna-perf-report-modal';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(5,7,12,0.82);display:flex;align-items:center;justify-content:center;padding:24px;';
+        const card = document.createElement('div');
+        card.style.cssText = 'width:min(680px,95vw);max-height:85vh;background:#0f131c;color:#e6ecf5;border:1px solid #d4b05c;border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px;font:13px/1.4 ui-sans-serif,system-ui,sans-serif;';
+        const title = document.createElement('div');
+        title.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:15px;color:#f1d385;';
+        title.textContent = `Perf Report — ${report.environment.label} · P95 ${report.stages.frameTotal.p95} ms (${report.gateG14.note})`;
+        const ta = document.createElement('textarea');
+        ta.readOnly = true;
+        ta.value = json;
+        ta.style.cssText = 'width:100%;height:340px;background:#090b10;color:#c9e1ff;border:1px solid #2b3548;border-radius:4px;padding:10px;font:12px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical;box-sizing:border-box;';
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Copy Report';
+        copyBtn.style.cssText = 'background:#d4b05c;color:#0b0e14;border:none;border-radius:4px;padding:8px 14px;font-weight:700;cursor:pointer;';
+        copyBtn.addEventListener('click', async () => {
+          ta.focus();
+          ta.select();
+          try {
+            await navigator.clipboard.writeText(json);
+            copyBtn.textContent = 'Copied!';
+          } catch {
+            try { document.execCommand('copy'); copyBtn.textContent = 'Copied!'; } catch { copyBtn.textContent = 'Selected — press Ctrl+C'; }
+          }
+          setTimeout(() => { copyBtn.textContent = 'Copy Report'; }, 2000);
+        });
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.textContent = 'Close';
+        closeBtn.style.cssText = 'background:#1e2636;color:#e6ecf5;border:1px solid #39465e;border-radius:4px;padding:8px 14px;cursor:pointer;';
+        closeBtn.addEventListener('click', () => overlay.remove());
+        actions.append(copyBtn, closeBtn);
+        card.append(title, ta, actions);
+        overlay.appendChild(card);
+        document.body.appendChild(overlay);
+      }, 250);
+    })();
 
     window.__KIZUNA_DEBUG__ = {
       getSnapshot: () => {
@@ -4952,12 +6636,18 @@
 
     async function boot() {
       await probeServerDevToolsCapability();
+      await loadCustomForgeAssetsIfDev();
       syncSettingsControls();
       syncTitleUI();
       if (urlParams.get('hero') === 'sevf') selectedHero = 'sevf';
       const waveQ = (isDevMode || urlParams.get('autostart') === '1') ? (Number(urlParams.get('wave')) || 1) : 1;
-      if (urlParams.get('autostart') === '1') {
-        await startNewRun(waveQ, null);
+      const bossQ = (isDevMode || urlParams.get('autostart') === '1') ? (urlParams.get('boss') || '') : '';
+      if (urlParams.get('hub') === '1') {
+        await enterCitadelHub();
+      } else if (urlParams.get('playOpening') === '1') {
+        await startNewRun(1, null, { forceOpening: true });
+      } else if (urlParams.get('autostart') === '1') {
+        await startNewRun(waveQ, null, bossQ ? { bossId: bossQ } : {});
       } else {
         await warmupCoreAndWavePacks(1);
         const initProfile = sanitizeCharacterProfile(saveData.character, selectedHero);
