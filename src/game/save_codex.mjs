@@ -19,7 +19,7 @@ export const MAX_STASH_CAPACITY = 60;
 export const MAX_SAVE_REVISION = 10_000_000;
 
 export const VALID_SIGN_IDS = Object.freeze(['ECHO', 'GATE', 'PETAL', 'QUILL', 'RIBBON']);
-export const VALID_COLORBLIND_MODES = Object.freeze(['off', 'deuteranopia', 'tritanopia', 'high_contrast']);
+export const VALID_COLORBLIND_MODES = Object.freeze(['off', 'deuteranopia', 'protanopia', 'tritanopia', 'high_contrast']);
 export const VALID_LOOT_FILTER_MODES = Object.freeze(['all', 'rare_plus', 'unique_plus']);
 export const VALID_RARITIES = Object.freeze(['Magic', 'Rare', 'Unique', 'Set', 'Mythic']);
 export const VALID_ELEMENTS = Object.freeze(['physical', 'fire', 'ice', 'lightning', 'poison', 'void']);
@@ -37,17 +37,34 @@ export const PLAYER_CUSTOMIZATION_OPTIONS = Object.freeze({
     { id: 'short_crop', label: 'Short Crop' },
     { id: 'wolf_mane', label: 'Ash Wolf Mane' },
     { id: 'ronin_topknot', label: 'Ronin Topknot' },
+    { id: 'braided_dread', label: 'Iron Braids' },
+    { id: 'noble_waves', label: 'Noble Waves' },
+    { id: 'monk_shaved', label: 'Ascetic Shaved' },
     { id: 'sanctum_bob', label: 'Sanctum Bob' },
     { id: 'twin_braids', label: 'Citadel Twin Braids' },
     { id: 'hime_cut', label: 'Sovereign Hime Cut' },
+    { id: 'valkyrie_plume', label: 'Valkyrie Plume' },
+    { id: 'wild_curls', label: 'Wild Tempest Curls' },
   ]),
   hairColor: Object.freeze([
     { id: 'obsidian', label: 'Obsidian Black', hex: '#1f232b' },
     { id: 'ash_silver', label: 'Ash Silver', hex: '#cbd5e1' },
+    { id: 'snow_ivory', label: 'Snow Ivory', hex: '#f1f5f9' },
     { id: 'amber_gold', label: 'Amber Gold', hex: '#d99b38' },
-    { id: 'crimson_ember', label: 'Crimson Ember', hex: '#991b1b' },
-    { id: 'midnight_indigo', label: 'Midnight Indigo', hex: '#312e81' },
-    { id: 'chestnut', label: 'Chestnut', hex: '#5c3a21' },
+    { id: 'copper_flame', label: 'Copper Flame', hex: '#d4602a' },
+    { id: 'crimson_ember', label: 'Crimson Ember', hex: '#b0262c' },
+    { id: 'chestnut', label: 'Chestnut', hex: '#6c4226' },
+    { id: 'emerald_moss', label: 'Emerald Moss', hex: '#2c8660' },
+    { id: 'midnight_indigo', label: 'Midnight Indigo', hex: '#3a3694' },
+    { id: 'amethyst_void', label: 'Amethyst Void', hex: '#8e48c6' },
+  ]),
+  eyeColor: Object.freeze([
+    { id: 'amber', label: 'Amber Gold', hex: '#f5bc42' },
+    { id: 'sapphire', label: 'Citadel Sapphire', hex: '#48b8fa' },
+    { id: 'emerald', label: 'Briar Emerald', hex: '#3ad688' },
+    { id: 'crimson', label: 'Blood Crimson', hex: '#ee485c' },
+    { id: 'violet', label: 'Astral Violet', hex: '#c080fc' },
+    { id: 'silver', label: 'Rime Silver', hex: '#dee8f6' },
   ]),
   faceShape: Object.freeze([
     { id: 'chiseled', label: 'Chiseled' },
@@ -80,39 +97,57 @@ export const PLAYER_CUSTOMIZATION_OPTIONS = Object.freeze({
     { id: 'athletic', label: 'Athletic' },
     { id: 'broad', label: 'Broad' },
     { id: 'lithe', label: 'Lithe' },
+    { id: 'sentinel', label: 'Tall Sentinel' },
+    { id: 'compact', label: 'Stout Compact' },
   ]),
   skinTone: Object.freeze([
     { id: 'porcelain', label: 'Porcelain', hex: '#f4dfd0' },
     { id: 'warm_ivory', label: 'Warm Ivory', hex: '#e8c4a6' },
-    { id: 'olive_tan', label: 'Olive Tan', hex: '#cfa07a' },
-    { id: 'bronze', label: 'Bronze', hex: '#a6724c' },
-    { id: 'deep_umber', label: 'Deep Umber', hex: '#6d442d' },
-    { id: 'ashen_citadel', label: 'Ashen Pale', hex: '#c7cbd6' },
+    { id: 'golden_sand', label: 'Golden Sand', hex: '#d8ae80' },
+    { id: 'olive_tan', label: 'Olive Tan', hex: '#c69872' },
+    { id: 'sienna', label: 'Warm Sienna', hex: '#b07a54' },
+    { id: 'bronze', label: 'Bronze', hex: '#9e6a46' },
+    { id: 'chestnut_brown', label: 'Chestnut', hex: '#805236' },
+    { id: 'deep_umber', label: 'Deep Umber', hex: '#623c28' },
+    { id: 'obsidian_dusk', label: 'Obsidian Dusk', hex: '#4a3e4e' },
+    { id: 'ashen_citadel', label: 'Ashen Pale', hex: '#c4cad6' },
   ]),
   headgear: Object.freeze([
     { id: 'none', label: 'Bare Brow' },
     { id: 'gold_circlet', label: 'Antique Circlet' },
     { id: 'citadel_hood', label: 'Obsidian Hood' },
     { id: 'ribbon_band', label: 'Sahra Ribbon' },
+    { id: 'iron_browguard', label: 'Iron Browguard' },
+    { id: 'scholar_laurel', label: 'Briar Laurel' },
   ]),
   torso: Object.freeze([
-    { id: 'citadel_tunic', label: 'Citadel Tunic' },
-    { id: 'obsidian_plate', label: 'Obsidian Plate' },
+    { id: 'citadel_tunic', label: 'Vanguard Tunic' },
+    { id: 'wanderer_coat', label: 'Wanderer Coat' },
+    { id: 'citadel_brigandine', label: 'Citadel Brigandine' },
+    { id: 'ash_monk_robes', label: 'Ash Monk Robes' },
+    { id: 'runic_surcoat', label: 'Runic Surcoat' },
+    { id: 'nomad_vest', label: 'Nomad Vest' },
+    { id: 'sanctum_mantle', label: 'Sanctum Mantle' },
+    { id: 'shadow_garb', label: 'Shadow Garb' },
+    { id: 'obsidian_plate', label: 'Obsidian Cuirass' },
     { id: 'gilded_tabard', label: 'Gilded Tabard' },
     { id: 'rime_coat', label: 'Rime Coat' },
   ]),
   backProp: Object.freeze([
     { id: 'none', label: 'No Cloak' },
+    { id: 'tattered_traveler_cloak', label: 'Traveler Cloak' },
     { id: 'obsidian_cloak', label: 'Obsidian Cloak' },
     { id: 'gilded_scarf', label: 'Gilded Scarf' },
+    { id: 'scholar_cape', label: 'Half-Shoulder Cape' },
     { id: 'dawn_wings', label: 'Dawn Pinions' },
   ]),
   palettes: Object.freeze([
-    { id: 'obsidian_gold', label: 'Obsidian & Gold', primary: '#1e2433', trim: '#d4a938', accent: '#f5d073' },
-    { id: 'rime_silver', label: 'Rime & Silver', primary: '#17283b', trim: '#7dd3fc', accent: '#e0f2fe' },
-    { id: 'crimson_oath', label: 'Crimson Oath', primary: '#2f141c', trim: '#f43f5e', accent: '#fda4af' },
-    { id: 'astral_violet', label: 'Astral Violet', primary: '#241738', trim: '#c084fc', accent: '#f3e8ff' },
-    { id: 'emerald_watch', label: 'Emerald Watch', primary: '#122922', trim: '#34d399', accent: '#a7f3d0' },
+    { id: 'obsidian_gold', label: 'Obsidian & Gold', primary: '#242a3a', trim: '#d4a938', accent: '#f5d073', hex: '#d4a938' },
+    { id: 'rime_silver', label: 'Rime & Silver', primary: '#1c3048', trim: '#7dd3fc', accent: '#e0f2fe', hex: '#7dd3fc' },
+    { id: 'crimson_oath', label: 'Crimson Oath', primary: '#3a161e', trim: '#f43f5e', accent: '#fda4af', hex: '#f43f5e' },
+    { id: 'astral_violet', label: 'Astral Violet', primary: '#2c1a48', trim: '#c084fc', accent: '#f3e8ff', hex: '#c084fc' },
+    { id: 'emerald_watch', label: 'Emerald Watch', primary: '#163026', trim: '#34d399', accent: '#a7f3d0', hex: '#34d399' },
+    { id: 'sandstone_iron', label: 'Sandstone & Brass', primary: '#44382a', trim: '#dab270', accent: '#f6e8ca', hex: '#dab270' },
   ]),
   bladeFinish: Object.freeze([
     { id: 'citadel_steel', label: 'Citadel Steel' },
@@ -131,12 +166,15 @@ export const PLAYER_CUSTOMIZATION_BY_SEX = Object.freeze({
       { id: 'short_crop', label: 'Soldier Crop' },
       { id: 'wolf_mane', label: 'Ash Wolf Mane' },
       { id: 'ronin_topknot', label: 'Ronin Topknot' },
+      { id: 'braided_dread', label: 'Iron Braids' },
+      { id: 'noble_waves', label: 'Noble Waves' },
+      { id: 'monk_shaved', label: 'Ascetic Shaved' },
     ]),
     facialHairOrAccessory: Object.freeze([
       { id: 'clean_shaven', label: 'Clean Shaven' },
       { id: 'stubble_shadow', label: 'Battle Stubble' },
       { id: 'vanguard_goatee', label: 'Iron Goatee' },
-      { id: 'warden_beard', label: 'Short Warden Beard' },
+      { id: 'warden_beard', label: 'Warden Beard' },
       { id: 'jaw_scar', label: 'Cheek Scar' },
     ]),
     faceShape: Object.freeze([
@@ -165,6 +203,9 @@ export const PLAYER_CUSTOMIZATION_BY_SEX = Object.freeze({
       { id: 'lean', label: 'Lean Striker' },
       { id: 'athletic', label: 'Athletic Vanguard' },
       { id: 'broad', label: 'Broad Bulwark' },
+      { id: 'sentinel', label: 'Tall Sentinel' },
+      { id: 'compact', label: 'Stout Compact' },
+      { id: 'lithe', label: 'Lithe Duelist' },
     ]),
   }),
   sevf: Object.freeze({
@@ -174,6 +215,9 @@ export const PLAYER_CUSTOMIZATION_BY_SEX = Object.freeze({
       { id: 'sanctum_bob', label: 'Sanctum Bob' },
       { id: 'twin_braids', label: 'Citadel Twin Braids' },
       { id: 'hime_cut', label: 'Sovereign Hime Cut' },
+      { id: 'valkyrie_plume', label: 'Valkyrie Plume' },
+      { id: 'wild_curls', label: 'Wild Tempest Curls' },
+      { id: 'short_crop', label: 'Pixie Crop' },
     ]),
     facialHairOrAccessory: Object.freeze([
       { id: 'none', label: 'Bare Visage' },
@@ -208,6 +252,9 @@ export const PLAYER_CUSTOMIZATION_BY_SEX = Object.freeze({
       { id: 'lithe', label: 'Lithe Acrobat' },
       { id: 'athletic', label: 'Athletic Blade' },
       { id: 'lean', label: 'Slender Mystic' },
+      { id: 'sentinel', label: 'Tall Valkyrie' },
+      { id: 'broad', label: 'Broad Shieldmaiden' },
+      { id: 'compact', label: 'Compact Agile' },
     ]),
   }),
 });
@@ -221,12 +268,16 @@ export function getCustomizationOptionsForSex(heroBase = 'sev') {
     hair: sexSpec.hairStyle,
     facialHairOrAccessory: sexSpec.facialHairOrAccessory,
     hairColor: PLAYER_CUSTOMIZATION_OPTIONS.hairColor,
+    eyeColor: PLAYER_CUSTOMIZATION_OPTIONS.eyeColor,
     faceShape: sexSpec.faceShape,
     eyes: sexSpec.eyes,
     lips: sexSpec.lips,
     nose: sexSpec.nose,
     bodyType: sexSpec.bodyType,
     skinTone: PLAYER_CUSTOMIZATION_OPTIONS.skinTone,
+    torso: PLAYER_CUSTOMIZATION_OPTIONS.torso.slice(0, 8),
+    backProp: PLAYER_CUSTOMIZATION_OPTIONS.backProp,
+    headgear: PLAYER_CUSTOMIZATION_OPTIONS.headgear,
     palettes: PLAYER_CUSTOMIZATION_OPTIONS.palettes,
     bladeFinish: PLAYER_CUSTOMIZATION_OPTIONS.bladeFinish,
   };
@@ -236,6 +287,7 @@ export const DEFAULT_PLAYER_APPEARANCE = Object.freeze({
   hair: 'classic_swept',
   hairStyle: 'classic_swept',
   hairColor: 'obsidian',
+  eyeColor: 'amber',
   facialHairOrAccessory: 'clean_shaven',
   faceShape: 'chiseled',
   eyes: 'sharp',
@@ -245,7 +297,7 @@ export const DEFAULT_PLAYER_APPEARANCE = Object.freeze({
   skinTone: 'warm_ivory',
   headgear: 'none',
   torso: 'citadel_tunic',
-  backProp: 'none',
+  backProp: 'tattered_traveler_cloak',
   paletteId: 'obsidian_gold',
   bladeFinish: 'citadel_steel',
 });
@@ -254,6 +306,7 @@ export const DEFAULT_FEMALE_APPEARANCE = Object.freeze({
   hair: 'high_ponytail',
   hairStyle: 'high_ponytail',
   hairColor: 'ash_silver',
+  eyeColor: 'sapphire',
   facialHairOrAccessory: 'gold_earcuffs',
   faceShape: 'oval',
   eyes: 'keen',
@@ -262,8 +315,8 @@ export const DEFAULT_FEMALE_APPEARANCE = Object.freeze({
   bodyType: 'lithe',
   skinTone: 'porcelain',
   headgear: 'none',
-  torso: 'citadel_tunic',
-  backProp: 'none',
+  torso: 'sanctum_mantle',
+  backProp: 'scholar_cape',
   paletteId: 'rime_silver',
   bladeFinish: 'antique_gold',
 });
@@ -348,6 +401,7 @@ export function sanitizeCharacterProfile(rawProfile, fallbackHeroBase = 'sev') {
       hair: resolvedHair,
       hairStyle: resolvedHair,
       hairColor: pickShared('hairColor', 'hairColor', defApp.hairColor),
+      eyeColor: pickShared('eyeColor', 'eyeColor', defApp.eyeColor || 'amber'),
       facialHairOrAccessory: pickSex('facialHairOrAccessory', appIn.facialHairOrAccessory, defApp.facialHairOrAccessory),
       faceShape: pickSex('faceShape', appIn.faceShape, defApp.faceShape),
       eyes: pickSex('eyes', appIn.eyes, defApp.eyes),
@@ -381,6 +435,7 @@ export function randomizeCharacterProfile(currentProfile = null, rng = Math.rand
       hair: chosenHair,
       hairStyle: chosenHair,
       hairColor: pickRand(opts.hairColor),
+      eyeColor: pickRand(opts.eyeColor),
       facialHairOrAccessory: pickRand(opts.facialHairOrAccessory),
       faceShape: pickRand(opts.faceShape),
       eyes: pickRand(opts.eyes),
@@ -388,9 +443,9 @@ export function randomizeCharacterProfile(currentProfile = null, rng = Math.rand
       nose: pickRand(opts.nose),
       bodyType: pickRand(opts.bodyType),
       skinTone: pickRand(opts.skinTone),
-      headgear: 'none',
-      torso: 'citadel_tunic',
-      backProp: 'none',
+      headgear: pickRand(opts.headgear),
+      torso: pickRand(opts.torso),
+      backProp: pickRand(opts.backProp),
       paletteId: pickRand(opts.palettes),
       bladeFinish: pickRand(opts.bladeFinish),
     },
@@ -427,6 +482,7 @@ export function createDefaultSaveData() {
       autoFire: true,
       skipTutorial: false,
       reducedMotion: false,
+      reducedFlashing: false,
       audioCaptions: false,
       lootFilterMode: 'all',
       keybinds: JSON.parse(JSON.stringify(DEFAULT_KEYBINDS)),
@@ -471,6 +527,7 @@ export function createDefaultSaveData() {
     discoveredReactions: [],
     discoveryVersion: 2,
     achievements: [],
+    cinematicsSeen: [],
     stashUnlocked: false,
     stash: [],
     activeRun: null,
@@ -530,6 +587,7 @@ function sanitizeSettings(rawSettings, fallbackSettings) {
     autoFire: s.autoFire !== undefined ? Boolean(s.autoFire) : fallbackSettings.autoFire,
     skipTutorial: Boolean(s.skipTutorial),
     reducedMotion: s.reducedMotion !== undefined ? Boolean(s.reducedMotion) : Boolean(fallbackSettings.reducedMotion),
+    reducedFlashing: s.reducedFlashing !== undefined ? Boolean(s.reducedFlashing) : Boolean(fallbackSettings.reducedFlashing),
     audioCaptions: s.audioCaptions !== undefined ? Boolean(s.audioCaptions) : Boolean(fallbackSettings.audioCaptions),
     lootFilterMode: VALID_LOOT_FILTER_MODES.includes(s.lootFilterMode) ? s.lootFilterMode : 'all',
     keybinds: kbOut,
@@ -659,7 +717,7 @@ export function sanitizeStashItem(item, validCatalogIds = null, recoveryStashLis
 
   const stars = clampInt(src.stars, 0, 2, 0);
   const starMult = Number(Math.min(1.5, Math.max(1, 1 + stars * 0.25)).toFixed(2));
-  const sigStarMult = Number(Math.min(0.6, Math.max(0.5, 0.5 + stars * 0.05)).toFixed(2));
+  const sigStarMult = Number(Math.min(0.6, Math.max(0, 0.3 * stars)).toFixed(2));
   const out = {
     id: idStr || `rand_${nameStr.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 32)}`,
     instanceId: typeof src.instanceId === 'string' && src.instanceId ? src.instanceId.slice(0, 64) : `${idStr || 'item'}_${clampInt(src.rolledAt, 0, Number.MAX_SAFE_INTEGER, 0)}`,
@@ -765,6 +823,9 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
   base.settings = sanitizeSettings(raw.settings, base.settings);
   base.stats = sanitizeStats(raw.stats);
   base.secrets = sanitizeSecrets(raw.secrets);
+  base.cinematicsSeen = Array.isArray(raw.cinematicsSeen)
+    ? Array.from(new Set(raw.cinematicsSeen.filter((x) => typeof x === 'string' && x.trim().length > 0).map((x) => x.trim().slice(0, 64)))).slice(0, 64)
+    : [];
 
   base.discoveryVersion = DISCOVERY_VERSION;
   const legacyDiscovery = (Number(raw.discoveryVersion) || 0) < DISCOVERY_VERSION;
@@ -856,6 +917,46 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
       { heroBase: runHeroBase, name: ar.characterName || base.character.name, sisterName: ar.sisterName || base.sisterName, appearance: ar.appearance || base.character.appearance, created: true },
       runHeroBase
     );
+    const cleanDefeatedHistory = Array.isArray(ar.defeatedHistory)
+      ? ar.defeatedHistory
+          .filter((entry) => entry && typeof entry === 'object' && typeof entry.bossId === 'string' && entry.bossId.length > 0)
+          .slice(0, 34)
+          .map((entry) => ({
+            floor: clampInt(entry.floor, 1, 999, 1),
+            rotationTier: clampInt(entry.rotationTier, 1, 2, Number(entry.floor) >= 16 ? 2 : 1),
+            bossId: String(entry.bossId).slice(0, 48),
+            weaponType: typeof entry.weaponType === 'string' && entry.weaponType ? entry.weaponType.slice(0, 32) : 'Sword',
+            element: VALID_ELEMENTS.includes(entry.element) ? entry.element : 'physical',
+          }))
+      : [];
+    const cleanSeenTriggers = Array.isArray(ar.seenTriggers)
+      ? Array.from(
+          new Set(
+            ar.seenTriggers
+              .filter((t) => typeof t === 'string' && t.trim().length > 0)
+              .map((t) => t.trim().slice(0, 64))
+          )
+        ).slice(0, 64)
+      : [];
+    const cleanStoryBeatsSeen = Array.isArray(ar.storyBeatsSeen)
+      ? Array.from(new Set(ar.storyBeatsSeen.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim().slice(0, 64)))).slice(0, 64)
+      : [];
+    const cleanBossLoreSeen = Array.isArray(ar.bossLoreSeen)
+      ? Array.from(new Set(ar.bossLoreSeen.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim().slice(0, 64)))).slice(0, 64)
+      : [];
+    const cleanStoryFlags = {};
+    if (ar.storyFlags && typeof ar.storyFlags === 'object' && !Array.isArray(ar.storyFlags)) {
+      const flagKeys = Object.keys(ar.storyFlags).slice(0, 64);
+      for (let i = 0; i < flagKeys.length; i++) {
+        const k = String(flagKeys[i]).slice(0, 48);
+        const v = ar.storyFlags[flagKeys[i]];
+        if (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) {
+          cleanStoryFlags[k] = v;
+        } else if (typeof v === 'string') {
+          cleanStoryFlags[k] = v.slice(0, 64);
+        }
+      }
+    }
     base.activeRun = {
       wave: clampInt(ar.wave, 1, 999, 1),
       mainLevelIndex: clampInt(ar.mainLevelIndex ?? ar.wave, 1, 31, clampInt(ar.wave, 1, 31, 1)),
@@ -876,6 +977,12 @@ export function migrateAndSanitizeSave(raw, validCatalogIds = null, recoveryStas
       ...(cleanCounts ? { bossAppearanceCount: cleanCounts } : {}),
       ...(mergedRecovery.length > 0 ? { recoveryInventory: mergedRecovery } : {}),
       kills: clampInt(ar.kills, 0, 1_000_000, 0),
+      defeatedHistory: cleanDefeatedHistory,
+      seenTriggers: cleanSeenTriggers,
+      storyBeatsSeen: cleanStoryBeatsSeen,
+      bossLoreSeen: cleanBossLoreSeen,
+      storyFlags: cleanStoryFlags,
+      hubVisited: Boolean(ar.hubVisited),
       ...(Array.isArray(ar.gemVendorOffers)
         ? {
             gemVendorOffers: ar.gemVendorOffers.slice(0, 10).map((offer) => {
@@ -1092,10 +1199,17 @@ export function saveSlotData(
 ) {
   if (!SAVE_SLOT_IDS.includes(slotId)) return false;
   const store = ensureSlotsStore(storage);
+  const existing = store.slots[slotId];
+  const existingRev = existing ? clampInt(existing.saveRevision, 1, MAX_SAVE_REVISION, 1) : 0;
+  const incomingRev = clampInt(data?.saveRevision, 1, MAX_SAVE_REVISION, 1);
+  if (options.rejectStaleRevision && existingRev > 0 && incomingRev < existingRev) {
+    return false;
+  }
   const recoveryList = buildRecoveryStashLookup(storage);
   const clean = migrateAndSanitizeSave(data, null, recoveryList);
   if (!options.preserveRevision) {
-    clean.saveRevision = clampInt((Number(clean.saveRevision) || 1) + 1, 1, MAX_SAVE_REVISION, 1);
+    const baseRev = Math.max(existingRev, incomingRev);
+    clean.saveRevision = clampInt(baseRev + 1, 1, MAX_SAVE_REVISION, 1);
   }
   if (!options.preserveTimestamp) {
     clean.updatedAtMs = Date.now();
@@ -1109,6 +1223,64 @@ export function saveSlotData(
     store.activeSlotId = slotId;
   }
   return persistSlotsStore(store, storage);
+}
+
+/**
+ * Node-only atomic disk writer for KIZUNA save snapshots.
+ * Uses dynamic imports so save_codex.mjs stays 100% browser-compatible.
+ */
+export async function writeSaveFileAtomicNode(filePath, saveData, opts = {}) {
+  const fs = await import('node:fs/promises');
+  const path = await import('node:path');
+  const crypto = await import('node:crypto');
+  const resolved = path.resolve(String(filePath));
+  const clean = migrateAndSanitizeSave(saveData);
+  const incomingRev = clampInt(clean.saveRevision, 1, MAX_SAVE_REVISION, 1);
+  let existingRev = 0;
+  try {
+    const rawPrev = await fs.readFile(resolved, 'utf8');
+    const prevParsed = JSON.parse(rawPrev);
+    existingRev = clampInt(prevParsed?.saveRevision, 1, MAX_SAVE_REVISION, 1);
+  } catch {
+    existingRev = 0;
+  }
+  if (opts.rejectStaleRevision !== false && existingRev > 0 && incomingRev < existingRev) {
+    return { ok: false, reason: 'STALE_SAVE_REVISION', existingRev, incomingRev };
+  }
+  if (!opts.preserveRevision) {
+    clean.saveRevision = clampInt(Math.max(existingRev, incomingRev) + 1, 1, MAX_SAVE_REVISION, 1);
+  }
+  if (!opts.preserveTimestamp) {
+    clean.updatedAtMs = Date.now();
+  }
+  const payload = JSON.stringify(clean, null, 2);
+  const buf = Buffer.from(payload, 'utf8');
+  await fs.mkdir(path.dirname(resolved), { recursive: true });
+  const tmpPath = `${resolved}.tmp-${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+  try {
+    await fs.writeFile(tmpPath, buf);
+    const stat = await fs.stat(tmpPath);
+    if (stat.size !== buf.length) {
+      throw new Error(`Save temp byte-count mismatch: ${stat.size} != ${buf.length}`);
+    }
+    const roundTrip = JSON.parse(await fs.readFile(tmpPath, 'utf8'));
+    if (roundTrip.saveRevision !== clean.saveRevision) {
+      throw new Error('Save temp verification failed: saveRevision mismatch.');
+    }
+    await fs.rename(tmpPath, resolved);
+    if (saveData && typeof saveData === 'object') {
+      saveData.saveRevision = clean.saveRevision;
+      saveData.updatedAtMs = clean.updatedAtMs;
+    }
+    return { ok: true, path: resolved, bytes: buf.length, saveRevision: clean.saveRevision };
+  } catch (err) {
+    try {
+      await fs.unlink(tmpPath);
+    } catch {
+      // Ignore cleanup error
+    }
+    throw err;
+  }
 }
 
 export function selectActiveSaveSlot(slotId, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
