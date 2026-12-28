@@ -1283,6 +1283,14 @@ export function createSugarPlum3DRig() {
 
 export function applySugarPlumPose3D(rig, atkId, fi) {
   applyCustom16FramePose(rig, atkId, fi, { caster: true, floatH: 0.04, leftMain: true });
+  const f = Math.max(0, Math.min(15, Math.round(fi || 0)));
+  if (atkId === 'A04' && f >= 6 && f <= 10) {
+    const dip = Math.sin(((f - 5) / 6) * Math.PI) * 0.25;
+    if (rig.bones?.spine) rig.bones.spine.rotation.x += dip * 0.45;
+    if (rig.bones?.upper_arm_L) rig.bones.upper_arm_L.rotation.x += dip;
+    if (rig.bones?.weapon_L) rig.bones.weapon_L.rotation.x += dip * 0.8;
+    if (rig.bones?.weapon_R) rig.bones.weapon_R.rotation.x += dip * 0.8;
+  }
 }
 
 /* ============================================================================
@@ -1446,6 +1454,16 @@ export const STAGE2_REMAINING_PART1_REGISTRY = {
     stubAttacks: [],
     camSpec: { target: [0, 1.12, 0], halfHeight: 1.34, elevationDeg: 13 },
     createRig: createLibrarian3DRig,
-    applyPose: (rig, atkId, f) => applyCustom16FramePose(rig, atkId, f, { caster: true, floatH: 0.08, leftMain: true })
+    applyPose: (rig, atkId, f) => {
+      applyCustom16FramePose(rig, atkId, f, { caster: true, floatH: 0.08, leftMain: true });
+      const fi = Math.max(0, Math.min(15, Math.round(f || 0)));
+      if (atkId === 'A06' && fi >= 6 && fi <= 10) {
+        const dip = Math.sin(((fi - 5) / 6) * Math.PI) * 0.58;
+        if (rig.bones?.pelvis) rig.bones.pelvis.position.y -= dip * 0.24;
+        if (rig.bones?.spine) rig.bones.spine.rotation.x += dip * 0.35;
+        if (rig.bones?.upper_arm_R) rig.bones.upper_arm_R.rotation.x += dip * 0.8;
+        if (rig.bones?.weapon_R) rig.bones.weapon_R.rotation.x += dip * 0.9;
+      }
+    }
   }
 };
