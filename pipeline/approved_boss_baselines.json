@@ -1,9 +1,9 @@
 {
   "ronin": {
-    "fileSha256": "572cbdde79b740978973cc7104c028cdfd3aac5d34d34b8cebedfe0edc9ba907",
-    "neutralHash": "a60e6ec2350796556b3b06adfbe48396cf0900d79fce8560fe16776392167e1a",
-    "attacksHash": "0bb062f6e4f06be8bcadf74f631946525e371506f4a54ec825ded77233b28223",
-    "projectilesHash": "fbff0af4c1d7ee51401aaeed4a858406f07b7d7e44051ac39cc6c8600ca2fb91",
+    "fileSha256": "4c65fdc5585b21bd3b202dd4e02fb2b12e14fc47bdfe0d735e763088757896b7",
+    "neutralHash": "82000f436151d4ed5ba0b8b80bb5333e5aeba029b9009e9b0a5e944b9c5c672d",
+    "attacksHash": "ac7bec709b42411cbac343dddb2ffb1d7ce2d0b41244fbd453d8b0e14d202e24",
+    "projectilesHash": "31dd8754c5ecbccc4511e86c82f1f577a34ec052f10fa2ccd679fe5fc3127ccc",
     "projKeys": [
       "A02_WINDSLASH_CRESCENT",
       "A03_STAGGERED_SLASH_BLADE",
@@ -19,13 +19,14 @@
       "A05",
       "A06",
       "A07"
-    ]
+    ],
+    "bakePitchDeg": 38
   },
   "brinebeard": {
-    "fileSha256": "b98d1d5d8af1e99d99793b40d04b89b02b7381685ee610fcdb6eb559319079af",
-    "neutralHash": "9fafcd347d8ac77461d2d1d1c43df22e16383a10055dc074cc4d6d29b1fa826a",
-    "attacksHash": "39ccfc038c8c987f3f36b703040b9ca449cc5a3d1cf026d6f9dcf2ccf8576d53",
-    "projectilesHash": "40a4db5cf72f145fb50d69c9ece90353f56ac1e879945ffaa1ea24b6f19c622d",
+    "fileSha256": "8a19e40a034fbc30ffa9060e86b7c098de72b08432ed32904193f38ad5780e1c",
+    "neutralHash": "76bb6f92c9b4cdcf2463309ba5c0f82b6e68dd78f9972665e77c81057fb231ee",
+    "attacksHash": "6bc244923403f7bba98b5d972ac6bb44c5d4f42e8b1fde9e7b3161fced72a6fd",
+    "projectilesHash": "9913962eda3bbcc4dc9faf0eb8ef9dc6382ac49f6a67182e1ae72c3f50ae9ff4",
     "projKeys": [
       "A02_CHAINED_ANCHOR",
       "A03_WHIRLPOOL_GEYSER",
@@ -41,13 +42,14 @@
       "A05",
       "A06",
       "A07"
-    ]
+    ],
+    "bakePitchDeg": 38
   },
   "frost": {
-    "fileSha256": "ae140520cd6dadde8137e5b139acba4fbe78af740d3d5b033446a23ea6f3d551",
-    "neutralHash": "0156ebcaf519b507c85da9d560a626af690559bf349bfb95233035fcac49d4e9",
-    "attacksHash": "c9fcf581d07d5d6a659bc5c1b1335b7fd6ff1a924a62d0d625076dbcf2c29f3c",
-    "projectilesHash": "0adf6612b3fc43c1f079a9dd753168467725a89ad375054d84be3aa7b940b32f",
+    "fileSha256": "d294ae43e71327d08659730118641d88fa7617b4037eaf077db6b767dc70422a",
+    "neutralHash": "de1d06ba661bcb9f7880066d77f50dbb1fab87eb0f4da5f3521347361c619d98",
+    "attacksHash": "924754f10e249db974527333a47b16ffd4c73fe1aa50ba6d7c7245da15778dd9",
+    "projectilesHash": "547735fd045a29003c174db921dabc788c3f65af3e6c382debbcd75601f36bc3",
     "projKeys": [
       "F1_BOLT",
       "F2_ORB"
@@ -60,13 +62,14 @@
       "A05",
       "A06",
       "A07"
-    ]
+    ],
+    "bakePitchDeg": 38
   },
   "lina_reverse": {
-    "fileSha256": "65c834dbe8f993c841df58a7d338cfcf3297187d104b8840769f3529913d37ec",
-    "neutralHash": "a8612a11ac9228d123d9de57205e0f0eb6d45962051e6d59c6abd0faf43189c9",
-    "attacksHash": "1486aaeb6bbd377a91cd4a373be7a775c1374134d43f5b0cd59f6ec370e65448",
-    "projectilesHash": "d617445ee692d107b400d7a82cb6f90e44314875f999da1750a4b443b7f29b29",
+    "fileSha256": "dad36abc23bfc9c933ab91bdba3d0b2d49e8d5dbc1a8393aac9a3d07a09504eb",
+    "neutralHash": "961e74ad4b48d802a0e7c3df857982aabd517dc8adcf2f8dde3561e0eaba6356",
+    "attacksHash": "3c0b172e96a2e7c53ab82de8781b10df4798210da754202fc8eb822f220a315c",
+    "projectilesHash": "f18299a754d913ed1bfec248805c78b3fc2b51666035817c0826bf3dbb40c1f2",
     "projKeys": [
       "A01_SOLAR_GREATWAVE",
       "A02_SUNBURST_ORB",
@@ -82,13 +85,14 @@
       "A05",
       "A06",
       "A07"
-    ]
+    ],
+    "bakePitchDeg": 38
   },
   "vespa": {
-    "fileSha256": "e9cf16341eee6f505bbda651cec42c7770f778a90257017c2e90cca02db553cb",
-    "neutralHash": "62010582a395162e98065edf7b5b4b1444c370971adadf5476bd31480ff13dbc",
-    "attacksHash": "1c4f51777563041da261cf901f837b14def290c2e96a09203d6dc875e10bb231",
-    "projectilesHash": "d85ebf643e5d0384bb42706cbce4c88f8577a73ad88564caf3f521b9d3c7caf5",
+    "fileSha256": "0606c7ef8a5eb19ff7187be3df4707986df3a028c1b34e7b7d5579697e706f07",
+    "neutralHash": "c599d692ea21ae61a3d7c33e214fe9497392feb93fafedc94c99a2161e22f35b",
+    "attacksHash": "5780a9e092d7ae800cbe1f4b609e1f578ab5d7af8675ea42c1dc3c8e9ef99315",
+    "projectilesHash": "3c124cd9a3a6e3bb2fa40efba99746a2ecb1e9b8cdac5f2d00956e1b978b5157",
     "projKeys": [
       "A01_HORNET_DRONE",
       "A03_BARBED_STINGER_BOLT",
@@ -103,13 +107,14 @@
       "A05",
       "A06",
       "A07"
-    ]
+    ],
+    "bakePitchDeg": 38
   },
   "moonhowl": {
-    "fileSha256": "b98b6347855e5f3a87922e5458e09fac05817a2a40456b0ee56c0c5bafa3d189",
-    "neutralHash": "5f2959a0be97983e0a868eeb6ff146ce9c39515d825604dbb6f7b20e23e10b48",
-    "attacksHash": "8afc11869d7c351cf450674d5d71c92944027c479f005711ea4a58ceebd35534",
-    "projectilesHash": "c7a82a6dd134cdcdeae42c77abfe2ee68f7fcd6f1b17a1e831bb74562dffbefd",
+    "fileSha256": "644b2e09cf34afe70ced6123a42f18688ccffe93af42ccd240c78b62174c62fb",
+    "neutralHash": "8994bbd40856ed800cffd4a2a42a21415dcdb5bda0242396e258c662935ca2f9",
+    "attacksHash": "da9ebb7101ce89af7bba6244be4b09f3914381c277081b7bf3cd4092a1f50a6b",
+    "projectilesHash": "c4b86b62f36e726dda858b0a7ca8a51beb369304ed54c264c2995dbe3fe04816",
     "projKeys": [
       "A01_LUNAR_SCYTHE",
       "A02_LUNAR_FANG_SPEAR",
@@ -126,6 +131,7 @@
       "A05",
       "A06",
       "A07"
-    ]
+    ],
+    "bakePitchDeg": 38
   }
 }
