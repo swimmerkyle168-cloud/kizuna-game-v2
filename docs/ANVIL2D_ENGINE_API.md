@@ -101,3 +101,13 @@ Authoring a new boss requires **zero engine code edits**:
 | `heapDeltaMB` | `+1.53 MB` | **`+1.43 MB`** | Bounded |
 
 *Note: Real-browser GPU render-pass soak numbers are distinct from headless Node simulation timings above and are verified separately.*
+
+---
+
+## 5. Modular Asset Pipeline & QA Tooling (FL-04 / FL-09 / FL-12)
+
+- **Lore Factory GLB Ingest CLI**: `npm run lore:ingest -- --self-test` converts orthographic sprite sheets into beveled binary `.glb` meshes + lossless `.krecipe.json` drafts using `exportGeometryToGlbBuffer()`.
+- **Global-Craft Biome Architecture GLBs**: `node scripts/tools/build_biome_architecture_glbs.mjs` deterministically builds the 5 canonical biome `.glb` props under `models/glb/props/` (`obsidian_dougong_pillar.glb`, `zimbabwe_chevron_monolith.glb`, `coricancha_crucible_pylon.glb`, `taprohm_marajoara_root_pier.glb`, `intihuatana_armillary_spire.glb`).
+- **Deterministic Gameplay QA Capture CLI**: `npm run qa:capture -- --boss <id> --attack <A01..A07> --duration <sec> --seed <n> --mode <normal|diagnostic> --dry-run` emits deterministic `trace.json` parity metrics and captures rolling `latest.webm` + `sheet.png` when Playwright & `ffmpeg` are available.
+- **Engine Boundary Guarantee**: Zero imports from `three`, DOM, or `src/game/` inside `src/engine/` (`engineLayerLeaks === 0`).
+
