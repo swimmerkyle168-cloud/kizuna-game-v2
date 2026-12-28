@@ -116,7 +116,7 @@ test('TERRAIN_MATERIALS covers all 5 Citadel biomes and keeps Storm Sovereign ar
     assert.ok(mat.wallTopGlyph && mat.wallSideGlyph && mat.cornerGlyph && mat.pillarGlyph);
     assert.ok(mat.floorRuneGlyphs.length >= 4);
   }
-  assert.equal(TERRAIN_SCHEMA_VERSION, '1.0.0-kizuna-terrain');
+  assert.equal(TERRAIN_SCHEMA_VERSION, '1.1.0-kizuna-painterly-terrain');
   assert.ok(SECRET_ARENA_LAYOUTS.hollow_tristram);
   assert.ok(SECRET_ARENA_LAYOUTS.pork_hearth);
   assert.equal(SECRET_ARENA_LAYOUTS.stormpeak_tbd.maxPerRun, 0, 'Storm Sovereign secret arena must remain HELD');
