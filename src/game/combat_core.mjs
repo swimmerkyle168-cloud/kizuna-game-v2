@@ -385,6 +385,7 @@ export function computeSimStateHash(state) {
     h = fnv1aMixInt(h, Math.round((p.facingRad || 0) * 1000));
     h = fnv1aMixInt(h, p.dashCooldownFrames || 0);
     h = fnv1aMixInt(h, p.potionCharges || 0);
+    h = fnv1aMixInt(h, p.entityHitstopFrames || 0);
   }
 
   const enemies = Array.isArray(state.enemies) ? state.enemies : [];
@@ -396,6 +397,7 @@ export function computeSimStateHash(state) {
     h = fnv1aMixInt(h, Math.round((e.x || 0) * 100));
     h = fnv1aMixInt(h, Math.round((e.y || 0) * 100));
     h = fnv1aMixInt(h, Math.round((e.hp || 0) * 100));
+    h = fnv1aMixInt(h, e.entityHitstopFrames || 0);
   }
 
   const bosses = Array.isArray(state.bosses) ? state.bosses : (state.boss ? [state.boss] : []);
@@ -409,6 +411,7 @@ export function computeSimStateHash(state) {
     h = fnv1aMixInt(h, Math.round((b.hp || 0) * 100));
     h = fnv1aMixInt(h, Math.round((b.facingRad || 0) * 1000));
     h = fnv1aMixStr(h, b.activeAttack?.id || b.state || '');
+    h = fnv1aMixInt(h, b.entityHitstopFrames || 0);
   }
 
   const projs = Array.isArray(state.projectiles) ? state.projectiles : [];
