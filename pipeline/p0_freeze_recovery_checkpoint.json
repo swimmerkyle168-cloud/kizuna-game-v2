@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "KIZUNA_RECOVERY_CHECKPOINT_V1",
+  "savedAt": "2026-12-27T06:07:30Z",
+  "incidentErrorId": "80A09B22",
+  "lastSuccessfulTask": "Updated verify_visual_cold_gates.mjs Isoka A06 selector ([data-atk-id=\"A06\"]), added neutralOnly fast-path in sandbox_kpack_adapter.mjs, compiled applet cleanly, and restarted dev server.",
+  "failedOperation": "Playwright Chromium capture for 30-boss lineup (p0_sandbox_30boss_height_lineup.png) stalled with RPC::CANCELLED because setLineupMode(true) fetched all 28 raw .kpack.json files (>450 MB total JSON) over HTTP inside headless Chromium simultaneously.",
+  "rootCause": "Individual full boss_*.kpack.json packs are 15-30 MB each (>450 MB total), so browser-side JSON.parse of all 28 files for a 30-boss neutral lineup exhausts memory/CPU under SwiftShader even when only the neutral.S frame is needed.",
+  "changedApproachForRetry": "Add lightweight read-only server endpoint GET /api/sandbox/boss-neutral/:bossId in server.js that extracts only { palette, neutral, neutralSockets } (or core_insects entity idle/dirs) from cached server reads (~8-20 KB per boss instead of 15-30 MB), and route neutralOnly:true in sandbox_kpack_adapter.mjs through that endpoint with fetchRawPack fallback.",
+  "isokaA06SelectorStatus": "SAVED_VERIFIED (scripts/verify_visual_cold_gates.mjs lines 1170-1172 uses document.querySelector('[data-atk-id=\"A06\"]') || document.querySelector('[data-atk-id=\"A01\"]'))",
+  "preservedModifiedFiles": [
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "KIZUNA_CHARACTER_FORGE.html",
+    "src/forge/unified_studio_ui.mjs",
+    "src/forge/sandbox_kpack_adapter.mjs",
+    "src/shared/projection_38deg.mjs",
+    "src/game/scale_projection_contract.mjs",
+    "src/game/kpack_streamer.mjs",
+    "src/game/hero_avatar_rig.mjs",
+    "src/game/boss_attack_catalog.mjs",
+    "src/game/arena_renderer.mjs",
+    "scripts/verify_visual_cold_gates.mjs",
+    "tests/wave2_combat_scale_socket_telegraph.test.mjs",
+    "tests/swept_melee_notify_calibration.test.mjs",
+    "docs/MATH_AND_COMBAT.md"
+  ],
+  "completedVisualCaptures": [
+    "pipeline/visual_qa/p0_sandbox_frost_happi.png",
+    "pipeline/visual_qa/p0_sandbox_isoka_happi_cards.png"
+  ],
+  "remainingUnfinishedTasks": [
+    "Add lightweight /api/sandbox/boss-neutral/:bossId endpoint for fast 30-boss lineup loading without fetching 450MB",
+    "Capture & inspect remaining 4 live Chromium PNGs: p0_sandbox_30boss_height_lineup.png, p0_item_forge_equip_parity.png, p0_creator_forge_parity.png, p0_kizuna_live_parity.png",
+    "Run node scripts/verify_visual_cold_gates.mjs --surface=all and confirm V1-V7 PASS",
+    "Co-execute compile_applet + lint_applet, then sequentially run verify_38deg_projection_unity.mjs, check_lean_budgets.mjs, and npm run test:all"
+  ],
+  "verifiedTestsDuringRecovery": {
+    "nodeSyntaxCheck": "PASS (verify_visual_cold_gates.mjs, sandbox_kpack_adapter.mjs, unified_studio_ui.mjs)",
+    "targetedTests": "PASS 15/15 (tests/wave2_combat_scale_socket_telegraph.test.mjs + tests/swept_melee_notify_calibration.test.mjs)"
+  }
+}
