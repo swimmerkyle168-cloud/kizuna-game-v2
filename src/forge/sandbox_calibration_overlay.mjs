@@ -23,6 +23,7 @@ import {
   getEntityDimensionsPx,
   evaluateElevationContact,
 } from '../game/scale_projection_contract.mjs';
+import { getHeroDisplayName } from '../game/canonical_names.mjs';
 import {
   getCalibratedAttackProfile,
   buildCanonicalEventTimeline,
@@ -47,9 +48,41 @@ import {
   BOSS_ENHANCEMENT_SCHEMA_VERSION,
   resolveBossEnhancement,
 } from '../game/boss_enhancement_layer.mjs';
+import {
+  BASE_BOSS_SCALE,
+  FLOOR_SQUASH,
+  HEIGHT_SCALE,
+  FROST_VISIBLE_BODY_BENCHMARK,
+  BOSS_VISIBLE_BODY_METRICS,
+  normalizeCanonicalBossId,
+  resolveCanonicalBossScale,
+} from '../shared/projection_38deg.mjs';
+import {
+  resolveWorldWeaponSocket,
+  resolveRoninAnimatedBladeWorld,
+  evaluateDeterministicAttackReach,
+} from '../game/boss_socket_sidecar.mjs';
+import {
+  deriveTelegraphFromHitbox,
+  resolveTelegraphDangerStyle,
+} from '../game/telegraph_truth.mjs';
 
 export const CALIBRATION_OVERLAY_VERSION = '1.0.0-cmp22';
+export const WAVE2_FORENSIC_OVERLAY_VERSION = '2.0.0-wave2-forensic';
 export const CALIBRATION_CONSOLIDATED_CONTRACT = true;
+
+export const WAVE2_TEN_STAGES = Object.freeze([
+  { idx: 0, id: 'SOURCE_ART',  label: '1. Source Art',  frameIdx: 0 },
+  { idx: 1, id: 'ANIMATION',   label: '2. Animation',   frameIdx: 1 },
+  { idx: 2, id: 'FORMATION',   label: '3. Formation',   frameIdx: 2 },
+  { idx: 3, id: 'PROJECTILE',  label: '4. Projectile',  frameIdx: 4 },
+  { idx: 4, id: 'TRAJECTORY',  label: '5. Trajectory',  frameIdx: 5 },
+  { idx: 5, id: 'TELEGRAPH',   label: '6. Telegraph',   frameIdx: 5 },
+  { idx: 6, id: 'COLLISION',   label: '7. Collision',   frameIdx: 6 },
+  { idx: 7, id: 'DAMAGE',      label: '8. Damage',      frameIdx: 7 },
+  { idx: 8, id: 'IMPACT',      label: '9. Impact',      frameIdx: 8 },
+  { idx: 9, id: 'RECOVERY',    label: '10. Recovery',   frameIdx: 12 },
+]);
 
 export function inspectWeaponClassCurve(weaponType = 'Sword', sampleCount = 16) {
   const curve = getWeaponClassPhaseCurve(weaponType);
@@ -346,29 +379,26 @@ export function computeCalibrationAccuracyHeatmap({
         playerY: py,
         playerBaseZ,
         playerHurtboxRadius: heroDims.hurtboxRadiusPx,
-        playerGrazeRadius: heroDims.collisionRadiusPx * 1.48,
         playerHeightZ: heroDims.hurtboxHeightPx,
       });
       const inTelegraph = pointInAnyShape(px, py, env?.telegraphShapes);
       const status = contact.hit
         ? 'HIT'
-        : (contact.grazed ? 'GRAZE' : (contact.rejectionReason || 'OUT_OF_REACH'));
+        : (contact.rejectionReason || 'OUT_OF_REACH');
 
       counts.total++;
       if (contact.hit) {
         counts.hit++;
         if (inTelegraph) counts.telegraphedHit++;
         else counts.untelegraphedHit++;
-      } else if (contact.grazed) {
-        counts.graze++;
       } else if (status === 'OVERHEAD_CLEARANCE') {
         counts.overheadClearance++;
       }
-      if (inTelegraph && !contact.hit && !contact.grazed) {
+      if (inTelegraph && !contact.hit) {
         counts.falseAlarmTelegraph++;
       }
 
-      if (contact.hit || contact.grazed || inTelegraph) {
+      if (contact.hit || inTelegraph) {
         cells.push({
           x: Math.round(px),
           y: Math.round(py),
@@ -448,7 +478,6 @@ export function evaluateCalibrationSnapshot({
     playerY,
     playerBaseZ,
     playerHurtboxRadius: heroDims.hurtboxRadiusPx,
-    playerGrazeRadius: heroDims.collisionRadiusPx * 1.48,
     playerHeightZ: heroDims.hurtboxHeightPx,
   });
 
@@ -469,7 +498,7 @@ export function evaluateCalibrationSnapshot({
     attackId,
     frameIdx,
     hero: {
-      label: playerGender === 'female' ? 'SevF' : 'Sev',
+      label: getHeroDisplayName(playerGender === 'female' ? 'sevf' : 'sev'),
       gender: playerGender,
       form: playerForm,
       renderScale: heroRenderScale,
@@ -542,7 +571,7 @@ export function buildAnimationInsightsFrameTrace({
   const binding = BOSS_SECONDARY_MOTION_BINDINGS[bossId] || null;
   const verdict = snapshot.contact.hit
     ? `HIT:${snapshot.contact.hitStation || 'CONTACT'}`
-    : (snapshot.contact.grazed ? 'GRAZE' : (snapshot.contact.rejectionReason || 'CLEAR'));
+    : (snapshot.contact.rejectionReason || 'CLEAR');
   const stage = snapshot.currentFrameAudit?.stage || 'IDLE';
   const animState = stage === 'ACTIVE'
     ? UNIVERSAL_ANIM_STATES.ATTACK
@@ -654,8 +683,6 @@ export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {})
       const c = heatmap.cells[i];
       if (c.status === 'HIT') {
         ctx.fillStyle = c.inTelegraph ? 'rgba(239, 68, 68, 0.34)' : 'rgba(249, 115, 22, 0.55)';
-      } else if (c.status === 'GRAZE') {
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
       } else {
         ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
       }
@@ -699,14 +726,7 @@ export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {})
   const hY = snapshot.hero.y;
   const hTopY = hY - hd.hurtboxHeightPx * scale - snapshot.hero.baseZ * scale;
 
-  // Graze outer ring
-  ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(hX, hY, hd.collisionRadiusPx * 1.48 * scale, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // 85% bullet-hell inner hurtbox core
+  // Pure 85% bullet-hell inner hurtbox core (no graze outer ring)
   ctx.strokeStyle = snapshot.contact.hit ? '#ef4444' : '#34d399';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -733,7 +753,7 @@ export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {})
   // 6. Compact Top-Left Calibration Verdict Badge
   const verdict = snapshot.contact.hit
     ? `HIT (${snapshot.contact.hitStation || 'CONTACT'})`
-    : (snapshot.contact.grazed ? 'GRAZE' : (snapshot.contact.rejectionReason || 'CLEAR'));
+    : (snapshot.contact.rejectionReason || 'CLEAR');
   ctx.fillStyle = 'rgba(9, 12, 20, 0.88)';
   ctx.strokeStyle = 'rgba(212, 169, 56, 0.72)';
   ctx.lineWidth = 1;
@@ -827,17 +847,318 @@ export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {})
 }
 
 /**
+ * Wave 2 Authoritative Forensic Overlay:
+ * Renders Boss Root & Ground Anchor (z=0), Frost-anchored Visible Body Bounds,
+ * 3D Animated Weapon Socket + Ground Shadow + Vertical Plumb Line, Player Ground Anchor
+ * + 0.85x Inner Hurtbox, Blue Targeting Line + Attack Path, Outer Contracting Countdown Ring,
+ * and deterministic IN_REACH / BOUNDARY / OUT_OF_REACH / OVERHEAD_CLEARANCE verdict.
+ */
+export function drawWave2ForensicOverlay(ctx, frameInfo, overlayState = {}) {
+  if (!ctx || (!overlayState?.forensicEnabled && !overlayState?.enabled)) return null;
+  const bossId = normalizeCanonicalBossId(frameInfo?.bossId || 'ronin') || 'ronin';
+  const attackId = frameInfo?.atkId || 'A01';
+  const fi = Number.isFinite(frameInfo?.fi) ? frameInfo.fi : 7;
+  const originX = Number.isFinite(frameInfo?.groundOriginX) ? frameInfo.groundOriginX : (frameInfo?.originX ?? 480);
+  const originY = Number.isFinite(frameInfo?.groundOriginY) ? frameInfo.groundOriginY : (frameInfo?.originY ?? 340);
+  const playerX = Number.isFinite(frameInfo?.playerX) ? frameInfo.playerX : originX + 140;
+  const playerY = Number.isFinite(frameInfo?.playerY) ? frameInfo.playerY : originY;
+  const targetX = Number.isFinite(frameInfo?.targetX) ? frameInfo.targetX : playerX;
+  const targetY = Number.isFinite(frameInfo?.targetY) ? frameInfo.targetY : playerY;
+  const scaleMul = Number.isFinite(frameInfo?.scaleMul) ? frameInfo.scaleMul : 1.0;
+  const colorblindMode = overlayState.colorblindMode || 'off';
+  const reducedFlashing = Boolean(overlayState.reducedFlashing);
+
+  // Convert screen-space delta back to arena world-space floor delta (pure floor plane, ZERO Z unprojection!)
+  const dxWorld = (targetX - originX) / Math.max(0.25, scaleMul);
+  const dyWorld = (targetY - originY) / Math.max(0.25, scaleMul * FLOOR_SQUASH);
+  const aimAngle = Math.atan2(dyWorld, dxWorld);
+
+  const playerDxWorld = (playerX - originX) / Math.max(0.25, scaleMul);
+  const playerDyWorld = (playerY - originY) / Math.max(0.25, scaleMul * FLOOR_SQUASH);
+
+  const scaleInfo = resolveCanonicalBossScale(bossId, '2d');
+  const bodyMetrics = BOSS_VISIBLE_BODY_METRICS[bossId] || BOSS_VISIBLE_BODY_METRICS.frost;
+  const reachEval = evaluateDeterministicAttackReach({
+    boss: { bossId, x: 0, y: 0, aimAngle },
+    bossId,
+    attackId,
+    aimAngle,
+    frameIdx: fi,
+    totalFrames: 16,
+    targetWorldPos: { x: playerDxWorld, y: playerDyWorld, z: Number(overlayState.playerBaseZ) || 0 },
+    targetHurtboxRadius: 13.6,
+    targetBaseZ: Number(overlayState.playerBaseZ) || 0,
+    targetHeightZ: 57.6,
+  });
+
+  const sock = bossId === 'ronin'
+    ? resolveRoninAnimatedBladeWorld({ bossX: 0, bossY: 0, aimAngle, attackId, frameIdx: fi, totalFrames: 16 })
+    : resolveWorldWeaponSocket({ boss: { bossId, x: 0, y: 0, aimAngle }, bossId, attackId, frameIdx: fi, totalFrames: 16, aimAngle, mode: 'melee' });
+
+  // Helper: map local world (wx, wy, wz) anchored at Boss Ground (originX, originY) to canvas screen coords
+  const toCanvas = (wx, wy, wz = 0) => ({
+    x: originX + wx * scaleMul,
+    y: originY + wy * FLOOR_SQUASH * scaleMul - wz * HEIGHT_SCALE * scaleMul,
+  });
+
+  const layerFilter = overlayState?.layerFilter || 'all';
+  const showGroundLayer = layerFilter === 'all' || layerFilter === 'ground';
+  const showHudLayer = layerFilter === 'all' || layerFilter === 'hud';
+
+  const hiltGround = toCanvas(sock.hilt.wx, sock.hilt.wy, 0);
+  const hiltElev = toCanvas(sock.hilt.wx, sock.hilt.wy, sock.hilt.wz);
+  const hasLiveTip = bossId !== 'ronin' && Number.isFinite(frameInfo?.staffTipX) && Number.isFinite(frameInfo?.staffTipY);
+  const tipGround = hasLiveTip
+    ? { x: frameInfo.staffTipX, y: Math.max(originY - 12 * scaleMul, Math.min(originY + 24 * scaleMul, originY + (frameInfo.staffTipX - originX) * 0.08)) }
+    : toCanvas(sock.world.wx, sock.world.wy, 0);
+  const tipElev = hasLiveTip
+    ? { x: frameInfo.staffTipX, y: frameInfo.staffTipY }
+    : toCanvas(sock.world.wx, sock.world.wy, sock.world.wz);
+  const displayTipZ = hasLiveTip
+    ? Math.max(0, Math.round((tipGround.y - tipElev.y) / Math.max(0.25, HEIGHT_SCALE * scaleMul)))
+    : Math.round(sock.world.wz);
+
+  // Build synthetic authoritative hitbox for live outer contracting countdown ring inspection
+  const activeStartFrame = 6;
+  const activeEndFrame = 10;
+  const isRecovery = fi >= activeEndFrame;
+  const hbSpec = {
+    id: `forensic_${bossId}_${attackId}`,
+    active: true,
+    shape: { kind: 'circle', x: tipGround.x, y: tipGround.y, r: Math.max(24, (sock.bladeRadius || 18) * 2.1 * scaleMul) },
+    elapsedFrames: fi,
+    activeStartFrame,
+    activeEndFrame,
+    phase: isRecovery ? 'RECOVERY' : (fi >= activeStartFrame ? 'ACTIVE' : 'WINDUP'),
+    damage: 24,
+    isOhk: attackId === 'A07',
+  };
+  const teleTruth = deriveTelegraphFromHitbox(hbSpec, { colorblindMode, reducedFlashing });
+  const teleStyle = teleTruth?.style || resolveTelegraphDangerStyle(hbSpec, colorblindMode);
+
+  ctx.save();
+
+  // ---- LAYER A (GROUND & UNDER-ACTOR TELEGRAPHS — drawn strictly underneath Frost & Sev!) ----
+  if (showGroundLayer) {
+    // 1. Boss Root & Ground Anchor (z = 0)
+    ctx.strokeStyle = '#14b8a6';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(originX, originY, 22 * scaleMul, 22 * FLOOR_SQUASH * scaleMul, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(originX - 10, originY); ctx.lineTo(originX + 10, originY);
+    ctx.moveTo(originX, originY - 8); ctx.lineTo(originX, originY + 8);
+    ctx.stroke();
+    ctx.fillStyle = '#5eead4';
+    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+    ctx.fillText(`ROOT z=0 (${bossId})`, originX - 42, originY + 18 * scaleMul);
+
+    // 2. Blue Targeting Line + thin ground-projected 4-corner target bracket (strictly under actors)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.56)';
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(targetX, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const tRx = 10 * scaleMul;
+    const tRy = 10 * FLOOR_SQUASH * scaleMul;
+    const tArm = 4 * scaleMul;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(targetX - tRx, targetY - tRy + tArm); ctx.lineTo(targetX - tRx, targetY - tRy); ctx.lineTo(targetX - tRx + tArm, targetY - tRy);
+    ctx.moveTo(targetX + tRx - tArm, targetY - tRy); ctx.lineTo(targetX + tRx, targetY - tRy); ctx.lineTo(targetX + tRx, targetY - tRy + tArm);
+    ctx.moveTo(targetX - tRx, targetY + tRy - tArm); ctx.lineTo(targetX - tRx, targetY + tRy); ctx.lineTo(targetX - tRx + tArm, targetY + tRy);
+    ctx.moveTo(targetX + tRx - tArm, targetY + tRy); ctx.lineTo(targetX + tRx, targetY + tRy); ctx.lineTo(targetX + tRx, targetY + tRy - tArm);
+    ctx.stroke();
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = '700 8.5px "JetBrains Mono", monospace';
+    ctx.fillText('TARGET', targetX + tRx + 6 * scaleMul, targetY + tRy + 12 * scaleMul);
+    ctx.restore();
+
+    // 3. Ground-plane attack segment (z = 0)
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.70)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(hiltGround.x, hiltGround.y);
+    ctx.lineTo(tipGround.x, tipGround.y);
+    ctx.stroke();
+
+    // 4. Outer Contracting Countdown Ring (from live deriveTelegraphFromHitbox)
+    if (teleTruth) {
+      const innerR = hbSpec.shape.r;
+      const outerR = innerR * teleTruth.outerRingScale;
+      ctx.save();
+      ctx.strokeStyle = teleStyle?.stroke || teleStyle?.border || '#fbbf24';
+      ctx.globalAlpha = teleTruth.impactTickSync ? 0.95 : (reducedFlashing ? 0.78 : 0.85);
+      ctx.lineWidth = teleTruth.impactTickSync ? 2.4 : 1.6;
+      ctx.beginPath();
+      ctx.ellipse(tipGround.x, tipGround.y, innerR, innerR * FLOOR_SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = teleStyle?.accent || '#facc15';
+      ctx.lineWidth = teleTruth.impactTickSync ? 2.6 : 1.4;
+      ctx.setLineDash(teleTruth.impactTickSync ? [] : [5, 3]);
+      ctx.beginPath();
+      ctx.ellipse(tipGround.x, tipGround.y, outerR, outerR * FLOOR_SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Player Ground Anchor + thin 4-corner 0.85x hurtbox brackets (strictly under feet, zero torso overlap)
+    const innerHeroR = 13.6 * scaleMul;
+    const hRx = innerHeroR;
+    const hRy = innerHeroR * FLOOR_SQUASH;
+    const hArm = 5.5 * scaleMul;
+    ctx.save();
+    ctx.strokeStyle = reachEval.canDamage ? '#ef4444' : '#34d399';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    // 4 crisp ground-projected corner ticks
+    ctx.moveTo(playerX - hRx, playerY - hRy + hArm); ctx.lineTo(playerX - hRx, playerY - hRy); ctx.lineTo(playerX - hRx + hArm, playerY - hRy);
+    ctx.moveTo(playerX + hRx - hArm, playerY - hRy); ctx.lineTo(playerX + hRx, playerY - hRy); ctx.lineTo(playerX + hRx, playerY - hRy + hArm);
+    ctx.moveTo(playerX - hRx, playerY + hRy - hArm); ctx.lineTo(playerX - hRx, playerY + hRy); ctx.lineTo(playerX - hRx + hArm, playerY + hRy);
+    ctx.moveTo(playerX + hRx - hArm, playerY + hRy); ctx.lineTo(playerX + hRx, playerY + hRy); ctx.lineTo(playerX + hRx, playerY + hRy - hArm);
+    ctx.stroke();
+    ctx.fillStyle = reachEval.canDamage ? '#fca5a5' : '#6ee7b7';
+    ctx.font = '700 8.5px "JetBrains Mono", monospace';
+    ctx.fillText('0.85× HB', playerX + hRx + 6 * scaleMul, playerY + hRy + 6 * scaleMul);
+    ctx.restore();
+  }
+
+  if (!showHudLayer) {
+    ctx.restore();
+    return { version: CALIBRATION_OVERLAY_VERSION, layerFilter, bossId, attackId, frameIdx: fi, reachEval, teleTruth };
+  }
+
+  // ---- LAYER D/HUD (non-occluding bracket ticks + live socket pin + verdict badge) ----
+  // Corner-tick body bounds (leaves actor interior 100% unobstructed!)
+  const bodyPxH = bodyMetrics?.renderedHeightPx || FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH;
+  const visW = Math.round((bodyMetrics?.visRows ? bodyMetrics.visRows * 2.2 : 78) * scaleInfo.finalScale * scaleMul * 2.2);
+  const visH = Math.round(bodyPxH * scaleMul);
+  const bxL = originX - visW * 0.5;
+  const bxR = originX + visW * 0.5;
+  const byT = originY - visH;
+  const tickL = 10;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(245, 208, 115, 0.58)';
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(bxL, byT + tickL); ctx.lineTo(bxL, byT); ctx.lineTo(bxL + tickL, byT);
+  ctx.moveTo(bxR - tickL, byT); ctx.lineTo(bxR, byT); ctx.lineTo(bxR, byT + tickL);
+  ctx.moveTo(bxL, originY - tickL); ctx.lineTo(bxL, originY); ctx.lineTo(bxL + tickL, originY);
+  ctx.moveTo(bxR - tickL, originY); ctx.lineTo(bxR, originY); ctx.lineTo(bxR, originY - tickL);
+  ctx.stroke();
+  ctx.fillStyle = '#f5d073';
+  ctx.font = '700 9.5px "JetBrains Mono", monospace';
+  const bodyLabelY = Math.abs(byT - 8 - tipElev.y) < 18 ? (originY + 32 * scaleMul) : (byT - 8);
+  ctx.fillText(
+    `BODY ${bodyPxH}px (${scaleInfo.bossMultiplier.toFixed(2)}× Frost · scale ${scaleInfo.finalScale.toFixed(4)})`,
+    bxL,
+    bodyLabelY
+  );
+  ctx.restore();
+  // Socket & tip markers (pinned cleanly to live animated socket apex!)
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tipElev.x, tipElev.y); ctx.lineTo(tipGround.x, tipGround.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.arc(tipElev.x, tipElev.y, 4.0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.arc(tipGround.x, tipGround.y, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fef08a';
+  ctx.font = '700 9px "JetBrains Mono", monospace';
+  ctx.fillText(`${sock.socketName} z=${displayTipZ}px`, tipElev.x + 10, tipElev.y - 4);
+
+  // 7. Wave 2 Forensic HUD Verdict Badge (Top-Right under Hero Bar)
+  const stageIdx = Number.isInteger(overlayState.stageStepIdx) && overlayState.stageStepIdx >= 0
+    ? overlayState.stageStepIdx
+    : Math.min(9, Math.floor((fi / 15) * 9));
+  const stageObj = WAVE2_TEN_STAGES[stageIdx] || WAVE2_TEN_STAGES[0];
+  const verdictColors = {
+    IN_REACH: '#f87171',
+    BOUNDARY: '#fbbf24',
+    OUT_OF_REACH: '#4ade80',
+    OVERHEAD_CLEARANCE: '#38bdf8',
+    INACTIVE_PHASE: '#cbd5e1',
+  };
+  const vCol = verdictColors[reachEval.verdict] || '#e2e8f0';
+  const bx = Math.max(14, (ctx.canvas?.width || 1100) - 424);
+  const by = 48;
+  ctx.fillStyle = 'rgba(8, 12, 22, 0.92)';
+  ctx.strokeStyle = vCol;
+  ctx.lineWidth = 1.4;
+  ctx.fillRect(bx, by, 410, 96);
+  ctx.strokeRect(bx, by, 410, 96);
+
+  ctx.fillStyle = '#f5d073';
+  ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+  ctx.fillText(`WAVE 2 FORENSIC · ${bossId.toUpperCase()} ${attackId} F${String(fi).padStart(2, '0')} · ${stageObj.label.toUpperCase()}`, bx + 10, by + 17);
+
+  ctx.fillStyle = vCol;
+  ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+  ctx.fillText(`VERDICT: ${reachEval.verdict} (margin ${reachEval.signedMarginPx >= 0 ? '+' : ''}${reachEval.signedMarginPx}px · max ${Math.round(reachEval.maxReachPx)}px)`, bx + 10, by + 35);
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText(
+    `Scale: ${scaleInfo.finalScale.toFixed(4)} (${scaleInfo.bossMultiplier.toFixed(2)}× Frost ${BASE_BOSS_SCALE}) · Socket: ${sock.socketName}`,
+    bx + 10,
+    by + 53
+  );
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText(
+    `Countdown: ${teleTruth ? `${(teleTruth.countdownRatio * 100).toFixed(0)}% (ring ${teleTruth.outerRingScale.toFixed(2)}×)` : 'CLEARED (RECOVERY)'} · Z-Drift: 0px`,
+    bx + 10,
+    by + 70
+  );
+  ctx.fillStyle = '#7dd3fc';
+  ctx.fillText(
+    `Access: CB=${colorblindMode} · ReducedFlash=${reducedFlashing ? 'ON' : 'OFF'} · ImpactSync=${teleTruth?.impactTickSync ? 'LOCK!' : 'no'}`,
+    bx + 10,
+    by + 86
+  );
+
+  ctx.restore();
+  return {
+    bossId,
+    attackId,
+    frameIdx: fi,
+    stage: stageObj,
+    scaleInfo,
+    bodyMetrics,
+    socket: sock,
+    reachEval,
+    telegraph: teleTruth,
+    colorblindMode,
+    reducedFlashing,
+  };
+}
+
+/**
  * Interactive controller wired into KIZUNA_CREATOR_SANDBOX.html.
  */
 export function createSandboxCalibrationController({ sandbox = null, documentRef = null } = {}) {
   const state = {
     enabled: false,
+    forensicEnabled: false,
+    stageStepIdx: -1,
+    reducedFlashing: false,
+    colorblindMode: 'off',
     showScaleRuler: true,
     showHeatmap: false,
     showTrajectory: true,
     showInsights: false,
     playerBaseZ: 0,
     lastSnapshot: null,
+    lastForensicReport: null,
     lastTrajectory: null,
     lastHeatmap: null,
     lastInsightsTrace: null,
@@ -845,46 +1166,115 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
 
   function requestRedraw() {
     try {
-      if (sandbox?.setScaleMode && sandbox?.getState) {
-        const s = sandbox.getState();
-        sandbox.setScaleMode(s.scaleMode || '1.0x');
+      const sb = sandbox || (typeof window !== 'undefined' ? window.KIZUNA_UNIFIED_SANDBOX : null);
+      if (sb?.setScaleMode && sb?.getState) {
+        const s = sb.getState();
+        sb.setScaleMode(s.scaleMode || 'GAMEPLAY_SCALE');
       }
     } catch (_err) {
       // Ignore if sandbox not booted yet
     }
   }
 
+  const CB_MODES = ['off', 'deuteranopia', 'protanopia', 'tritanopia', 'high_contrast'];
+
   const api = {
     version: CALIBRATION_OVERLAY_VERSION,
     worldUnitPx: WORLD_UNIT_PX,
     heroRenderScales: HERO_RENDER_SCALES,
     elevationBands: ELEVATION_Z_BANDS,
+    tenStages: WAVE2_TEN_STAGES,
     getState: () => ({ ...state }),
+    getForensicReport: () => state.lastForensicReport,
     setEnabled(next) {
       state.enabled = Boolean(next);
       requestRedraw();
       return state.enabled;
+    },
+    setForensicEnabled(next) {
+      state.forensicEnabled = Boolean(next);
+      const btn = documentRef?.getElementById('wave2ForensicToggleBtn');
+      if (btn) {
+        btn.textContent = state.forensicEnabled ? 'Forensic: ON' : 'Forensic: OFF';
+        btn.style.background = state.forensicEnabled ? '#0f3d2e' : '#161e2e';
+        btn.style.color = state.forensicEnabled ? '#4ade80' : '#cbd5e1';
+      }
+      requestRedraw();
+      return state.forensicEnabled;
+    },
+    setStageStep(idx) {
+      const n = Number(idx);
+      if (!Number.isFinite(n) || n < 0) {
+        state.stageStepIdx = -1;
+      } else {
+        state.stageStepIdx = Math.max(0, Math.min(WAVE2_TEN_STAGES.length - 1, Math.round(n)));
+        const stage = WAVE2_TEN_STAGES[state.stageStepIdx];
+        const sb = sandbox || (typeof window !== 'undefined' ? window.KIZUNA_UNIFIED_SANDBOX : null);
+        if (sb?.setFrame) sb.setFrame(stage.frameIdx);
+      }
+      const btn = documentRef?.getElementById('wave2StageStepBtn');
+      if (btn) {
+        btn.textContent = state.stageStepIdx >= 0
+          ? `Stage ${state.stageStepIdx + 1}/10: ${WAVE2_TEN_STAGES[state.stageStepIdx].id}`
+          : '10-Stage Step';
+      }
+      requestRedraw();
+      return state.stageStepIdx;
+    },
+    setAccessibility({ reducedFlashing, colorblindMode } = {}) {
+      if (typeof reducedFlashing === 'boolean') state.reducedFlashing = reducedFlashing;
+      if (typeof colorblindMode === 'string' && CB_MODES.includes(colorblindMode)) {
+        state.colorblindMode = colorblindMode;
+      }
+      const rfBtn = documentRef?.getElementById('wave2ReducedFlashBtn');
+      if (rfBtn) {
+        rfBtn.textContent = state.reducedFlashing ? 'RedFlash: ON' : 'RedFlash: OFF';
+        rfBtn.style.color = state.reducedFlashing ? '#38bdf8' : '#cbd5e1';
+      }
+      const cbBtn = documentRef?.getElementById('wave2ColorblindBtn');
+      if (cbBtn) {
+        cbBtn.textContent = `CB: ${state.colorblindMode}`;
+        cbBtn.style.color = state.colorblindMode !== 'off' ? '#fbbf24' : '#cbd5e1';
+      }
+      requestRedraw();
+      return { reducedFlashing: state.reducedFlashing, colorblindMode: state.colorblindMode };
     },
     setOptions(patch = {}) {
       if (typeof patch.showScaleRuler === 'boolean') state.showScaleRuler = patch.showScaleRuler;
       if (typeof patch.showHeatmap === 'boolean') state.showHeatmap = patch.showHeatmap;
       if (typeof patch.showTrajectory === 'boolean') state.showTrajectory = patch.showTrajectory;
       if (typeof patch.showInsights === 'boolean') state.showInsights = patch.showInsights;
+      if (typeof patch.forensicEnabled === 'boolean') state.forensicEnabled = patch.forensicEnabled;
+      if (typeof patch.reducedFlashing === 'boolean') state.reducedFlashing = patch.reducedFlashing;
+      if (typeof patch.colorblindMode === 'string' && CB_MODES.includes(patch.colorblindMode)) state.colorblindMode = patch.colorblindMode;
       if (Number.isFinite(patch.playerBaseZ)) state.playerBaseZ = Math.max(0, Number(patch.playerBaseZ));
       requestRedraw();
       return this.getState();
     },
+    drawGroundOnCanvas(ctx, frameInfo) {
+      if (!state.forensicEnabled) return null;
+      return drawWave2ForensicOverlay(ctx, frameInfo, { ...state, layerFilter: 'ground' });
+    },
     drawOnCanvas(ctx, frameInfo) {
-      if (!state.enabled) return null;
-      state.lastSnapshot = drawSandboxCalibrationOverlay(ctx, frameInfo, state);
-      return state.lastSnapshot;
+      let out = null;
+      if (state.enabled) {
+        state.lastSnapshot = drawSandboxCalibrationOverlay(ctx, frameInfo, state);
+        out = state.lastSnapshot;
+      }
+      if (state.forensicEnabled) {
+        state.lastForensicReport = drawWave2ForensicOverlay(ctx, frameInfo, {
+          ...state,
+          layerFilter: frameInfo?.groundPreDrawn ? 'hud' : 'all',
+        });
+      }
+      return out || state.lastForensicReport;
     },
     inspectTimeline(bossId, attackId = 'A01') {
-      const st = sandbox?.getState?.() || {};
+      const st = (sandbox || window?.KIZUNA_UNIFIED_SANDBOX)?.getState?.() || {};
       return buildTimelineEventInspector(bossId || st.selectedBossId || 'ronin', attackId || st.selectedAttackId || 'A01');
     },
     inspectAnimationInsights(opts = {}) {
-      const st = sandbox?.getState?.() || {};
+      const st = (sandbox || window?.KIZUNA_UNIFIED_SANDBOX)?.getState?.() || {};
       state.lastInsightsTrace = buildAnimationInsightsFrameTrace({
         bossId: opts.bossId || st.selectedBossId || 'ronin',
         attackId: opts.attackId || st.selectedAttackId || 'A01',
@@ -896,7 +1286,7 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
       return state.lastInsightsTrace;
     },
     recordTrajectory(opts = {}) {
-      const st = sandbox?.getState?.() || {};
+      const st = (sandbox || window?.KIZUNA_UNIFIED_SANDBOX)?.getState?.() || {};
       state.lastTrajectory = recordAttackTrajectory({
         bossId: opts.bossId || st.selectedBossId || 'ronin',
         attackId: opts.attackId || st.selectedAttackId || 'A01',
@@ -905,7 +1295,7 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
       return state.lastTrajectory;
     },
     computeHeatmap(opts = {}) {
-      const st = sandbox?.getState?.() || {};
+      const st = (sandbox || window?.KIZUNA_UNIFIED_SANDBOX)?.getState?.() || {};
       state.lastHeatmap = computeCalibrationAccuracyHeatmap({
         bossId: opts.bossId || st.selectedBossId || 'ronin',
         attackId: opts.attackId || st.selectedAttackId || 'A01',
@@ -919,26 +1309,55 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
   };
 
   if (documentRef && documentRef.body && !documentRef.getElementById('cmp22CalibrationToggleBtn')) {
+    const canvasHost = documentRef.getElementById('canvasStage') || documentRef.body;
+    const isCanvasHost = canvasHost && canvasHost.id === 'canvasStage';
     const bar = documentRef.createElement('div');
     bar.id = 'cmp22CalibrationDock';
-    bar.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:6px;align-items:center;background:#0b101b;border:1px solid rgba(212,169,56,0.65);padding:6px 8px;border-radius:4px;font-family:monospace;font-size:11px;color:#f5d073;';
+    bar.style.cssText = isCanvasHost
+      ? 'position:absolute;right:10px;bottom:10px;z-index:25;display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:rgba(11,16,27,0.94);border:1px solid rgba(212,169,56,0.65);padding:5px 7px;border-radius:4px;font-family:monospace;font-size:10.5px;color:#f5d073;box-shadow:0 2px 10px rgba(0,0,0,0.55);'
+      : 'position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:#0b101b;border:1px solid rgba(212,169,56,0.65);padding:6px 8px;border-radius:4px;font-family:monospace;font-size:11px;color:#f5d073;';
 
-    const toggleBtn = documentRef.createElement('button');
-    toggleBtn.id = 'cmp22CalibrationToggleBtn';
-    toggleBtn.type = 'button';
-    toggleBtn.textContent = 'CMP-22 Calibration: OFF';
-    toggleBtn.style.cssText = 'background:#161e2e;color:#f5d073;border:1px solid rgba(212,169,56,0.55);padding:4px 8px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
+    const mkBtn = (id, label, border = 'rgba(148,163,184,0.35)') => {
+      const b = documentRef.createElement('button');
+      b.id = id;
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = `background:#161e2e;color:#cbd5e1;border:1px solid ${border};padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;`;
+      return b;
+    };
+
+    const forensicBtn = mkBtn('wave2ForensicToggleBtn', 'Forensic: OFF', 'rgba(74,222,128,0.55)');
+    forensicBtn.addEventListener('click', () => {
+      api.setForensicEnabled(!state.forensicEnabled);
+    });
+
+    const stageBtn = mkBtn('wave2StageStepBtn', '10-Stage Step', 'rgba(250,204,21,0.45)');
+    stageBtn.addEventListener('click', () => {
+      if (!state.forensicEnabled) api.setForensicEnabled(true);
+      const next = (state.stageStepIdx + 1) % WAVE2_TEN_STAGES.length;
+      api.setStageStep(next);
+    });
+
+    const rfBtn = mkBtn('wave2ReducedFlashBtn', 'RedFlash: OFF', 'rgba(56,189,248,0.45)');
+    rfBtn.addEventListener('click', () => {
+      api.setAccessibility({ reducedFlashing: !state.reducedFlashing });
+    });
+
+    const cbBtn = mkBtn('wave2ColorblindBtn', 'CB: off', 'rgba(251,191,36,0.45)');
+    cbBtn.addEventListener('click', () => {
+      const next = CB_MODES[(CB_MODES.indexOf(state.colorblindMode) + 1) % CB_MODES.length];
+      api.setAccessibility({ colorblindMode: next });
+    });
+
+    const toggleBtn = mkBtn('cmp22CalibrationToggleBtn', 'CMP-22: OFF', 'rgba(212,169,56,0.55)');
+    toggleBtn.style.color = '#f5d073';
     toggleBtn.addEventListener('click', () => {
       const on = api.setEnabled(!state.enabled);
-      toggleBtn.textContent = on ? 'CMP-22 Calibration: ON' : 'CMP-22 Calibration: OFF';
+      toggleBtn.textContent = on ? 'CMP-22: ON' : 'CMP-22: OFF';
       toggleBtn.style.background = on ? '#3a2b0d' : '#161e2e';
     });
 
-    const insightsBtn = documentRef.createElement('button');
-    insightsBtn.id = 'cmp22InsightsBtn';
-    insightsBtn.type = 'button';
-    insightsBtn.textContent = 'Insights';
-    insightsBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(56,189,248,0.45);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
+    const insightsBtn = mkBtn('cmp22InsightsBtn', 'Insights', 'rgba(56,189,248,0.45)');
     insightsBtn.addEventListener('click', () => {
       api.setOptions({ showInsights: !state.showInsights });
       if (!state.enabled) toggleBtn.click();
@@ -946,29 +1365,21 @@ export function createSandboxCalibrationController({ sandbox = null, documentRef
       insightsBtn.style.background = state.showInsights ? '#0f2940' : '#161e2e';
     });
 
-    const heatBtn = documentRef.createElement('button');
-    heatBtn.id = 'cmp22HeatmapBtn';
-    heatBtn.type = 'button';
-    heatBtn.textContent = 'Heatmap';
-    heatBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
+    const heatBtn = mkBtn('cmp22HeatmapBtn', 'Heatmap');
     heatBtn.addEventListener('click', () => {
       api.setOptions({ showHeatmap: !state.showHeatmap });
       if (!state.enabled) toggleBtn.click();
       heatBtn.style.color = state.showHeatmap ? '#f5d073' : '#cbd5e1';
     });
 
-    const trajBtn = documentRef.createElement('button');
-    trajBtn.id = 'cmp22TrajectoryBtn';
-    trajBtn.type = 'button';
-    trajBtn.textContent = 'Record Trace';
-    trajBtn.style.cssText = 'background:#161e2e;color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 7px;border-radius:3px;cursor:pointer;font-family:inherit;font-size:11px;white-space:nowrap;';
+    const trajBtn = mkBtn('cmp22TrajectoryBtn', 'Record Trace');
     trajBtn.addEventListener('click', () => {
       const trace = api.recordTrajectory();
       trajBtn.textContent = `Trace: ${trace.maxTipReachWu} WU`;
     });
 
-    bar.append(toggleBtn, insightsBtn, heatBtn, trajBtn);
-    documentRef.body.appendChild(bar);
+    bar.append(forensicBtn, stageBtn, rfBtn, cbBtn, toggleBtn, insightsBtn, heatBtn, trajBtn);
+    canvasHost.appendChild(bar);
   }
 
   return api;
