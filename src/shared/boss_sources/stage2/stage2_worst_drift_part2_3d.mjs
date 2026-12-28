@@ -754,6 +754,12 @@ export function applyTimeOraclePose3D(rig, atkId, fi) {
     rig.attackFocus.visible = f > 0 && (atkId === 'A05' || atkId === 'A07');
   }
   applyCustom16FramePose(rig, atkId, fi, { caster: true, floatH: 0.04 });
+  if (atkId === 'A05' && f >= 6 && f <= 10) {
+    const dip = Math.sin(((f - 5) / 6) * Math.PI) * 0.28;
+    if (rig.bones?.spine) rig.bones.spine.rotation.x += dip * 0.5;
+    if (rig.bones?.upper_arm_R) rig.bones.upper_arm_R.rotation.x += dip;
+    if (rig.bones?.weapon_R) rig.bones.weapon_R.rotation.x += dip * 0.9;
+  }
   if (rig.clockHands) {
     const ph = (f / 15) * Math.PI * (atkId === 'A07' ? 2.0 : 0.75);
     rig.clockHands.minHandGroup.rotation.z = -0.72 - ph * 1.4;
@@ -1015,10 +1021,11 @@ export function applyThornDjinnPose3D(rig, atkId, fi) {
       lungeZ: -wind * 0.16 + strike * 0.44 - (isPull ? strike * 0.16 : 0),
       pelvisYaw: -wind * 0.48 + strike * 0.62,
       spineYaw: -wind * 0.58 + strike * 0.74,
-      spinePitch: wind * 0.12 + strike * 0.30,
-      armRFwd: -wind * 0.48 + strike * 1.46,
+      spinePitch: wind * 0.12 + (isPull ? strike * 0.30 : strike * 0.55),
+      armRFwd: -wind * 0.48 + (isPull ? strike * 1.46 : strike * 1.12),
       armROut: wind * 0.36 - strike * 0.14,
       elbowRBend: wind * 0.96 + 0.06,
+      weaponRPitch: isPull ? 0 : strike * 0.35,
       armLFwd: -strike * 0.24,
       armLOut: 0.42
     });
