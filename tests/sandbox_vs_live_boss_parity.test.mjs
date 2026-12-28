@@ -137,6 +137,8 @@ test('3. Frost A05 (Blizzard) matches Sandbox 186px radius, 10s (600f) non-chann
   state.player.x = bliz.x;
   state.player.y = bliz.y;
   state.player.chillFrames = 0;
+  state.player.invulnFrames = 0;
+  state.player.grazeInvulnFrames = 0;
   for (let f = 0; f < 32; f++) {
     stepCombatFrame(state, (st) => stepBossDirector(st, director));
   }
@@ -198,6 +200,8 @@ test('4. Frost A06 (5-Spike Ice Line) matches Sandbox 460px line, exact 5 telegr
   state.player.x = spires[0].x + 5;
   state.player.y = spires[0].y;
   state.player.chillFrames = 0;
+  state.player.invulnFrames = 0;
+  state.player.grazeInvulnFrames = 0;
   spires[0].lifeFrames = 33;
   stepCombatFrame(state, (st) => stepBossDirector(st, director));
   const sep = Math.hypot(state.player.x - spires[0].x, state.player.y - spires[0].y);
