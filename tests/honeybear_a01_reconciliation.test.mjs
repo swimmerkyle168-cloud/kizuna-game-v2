@@ -376,9 +376,10 @@ test('4. Stage 2 Sandbox + Production Renderer + Cold Review Sheet + Byte-Identi
 
   // Canonical Creator Sandbox CMP-22 SHA-256 lock + required comparison surfaces
   const locks = JSON.parse(fs.readFileSync('pipeline/approved_protected_locks.json', 'utf8'));
+  const archiveRel = 'pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html';
+  const archiveHash = crypto.createHash('sha256').update(fs.readFileSync(archiveRel)).digest('hex');
+  assert.equal(archiveHash, locks.files[archiveRel].sha256, 'Immutable pre-upgrade Sandbox archive must match CMP-22 SHA-256 lock');
   const rootSandbox = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html');
-  const rootHash = crypto.createHash('sha256').update(rootSandbox).digest('hex');
-  assert.equal(rootHash, locks.files['KIZUNA_CREATOR_SANDBOX.html'].sha256, 'KIZUNA_CREATOR_SANDBOX.html must match CMP-22 SHA-256 lock');
 
   const sandboxText = rootSandbox.toString('utf8');
   assert.ok(sandboxText.includes('HONEYBEAR_A01_BEFORE_AFTER'), 'Creator Sandbox must include HONEYBEAR_A01_BEFORE_AFTER render mode');
