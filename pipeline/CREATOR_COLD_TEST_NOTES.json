@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "ANVIL2D_CREATOR_REVIEW_NOTES_V1",
+  "updatedAt": "2026-12-27T08:53:02.851Z",
+  "notesByAssetKey": {
+    "vfx_fireball": {
+      "assetKey": "vfx_fireball",
+      "surface": "cold_test_compare",
+      "assetId": "vfx_fireball",
+      "displayName": "Fireball & Pyro Plume",
+      "verdict": "KEEP_CANDIDATE",
+      "note": "Wave 1 verified: Fireball & Pyro Plume crisp contrast, tight core silhouette, zero clipping.",
+      "tags": [],
+      "updatedAt": "2026-12-27T08:53:02.818Z",
+      "revision": 8
+    }
+  }
+}
