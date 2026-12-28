@@ -1,0 +1,1095 @@
+{
+  "generatedAt": "2026-12-24T22:36:08.939Z",
+  "seed": 20260401,
+  "sweepSummary": {
+    "bossCount": 30,
+    "totalSlots": 210,
+    "missingSpecs": 0,
+    "slotsWithTelegraph": 210,
+    "slotsWithProj": 164,
+    "slotsWithZone": 93,
+    "lingerOffendersCount": 0,
+    "lingerOffendersCountNote": "deriveTelegraphFromHitbox returns TRACKING or non-recovery on phase===linger",
+    "lingerOffendersSample": [],
+    "activeBeforeFireCount": 76,
+    "activeBeforeFireSample": [
+      {
+        "slot": "frost:A03",
+        "firstHbActiveTick": 39,
+        "firstProjSpawnTick": null
+      },
+      {
+        "slot": "frost:A04",
+        "firstHbActiveTick": 41,
+        "firstProjSpawnTick": null
+      },
+      {
+        "slot": "frost:A05",
+        "firstHbActiveTick": 43,
+        "firstProjSpawnTick": null
+      },
+      {
+        "slot": "frost:A06",
+        "firstHbActiveTick": 41,
+        "firstProjSpawnTick": null
+      },
+      {
+        "slot": "isoka:A06",
+        "firstHbActiveTick": 35,
+        "firstProjSpawnTick": 142
+      },
+      {
+        "slot": "moonhowl:A05",
+        "firstHbActiveTick": 27,
+        "firstProjSpawnTick": 124
+      },
+      {
+        "slot": "moonhowl:A06",
+        "firstHbActiveTick": 41,
+        "firstProjSpawnTick": 148
+      },
+      {
+        "slot": "lina_reverse:A03",
+        "firstHbActiveTick": 37,
+        "firstProjSpawnTick": 154
+      },
+      {
+        "slot": "lina_reverse:A05",
+        "firstHbActiveTick": 45,
+        "firstProjSpawnTick": null
+      },
+      {
+        "slot": "wobble:A01",
+        "firstHbActiveTick": 23,
+        "firstProjSpawnTick": 140
+      },
+      {
+        "slot": "wobble:A04",
+        "firstHbActiveTick": 29,
+        "firstProjSpawnTick": 140
+      },
+      {
+        "slot": "wobble:A06",
+        "firstHbActiveTick": 31,
+        "firstProjSpawnTick": 158
+      },
+      {
+        "slot": "honeybear:A01",
+        "firstHbActiveTick": 15,
+        "firstProjSpawnTick": null
+      },
+      {
+        "slot": "honeybear:A03",
+        "firstHbActiveTick": 29,
+        "firstProjSpawnTick": null
+      },
+      {
+        "slot": "honeybear:A04",
+        "firstHbActiveTick": 33,
+        "firstProjSpawnTick": null
+      }
+    ],
+    "zeroTelegraphDamageCount": 0,
+    "zeroTelegraphDamage": [],
+    "droppedWzOffendersCount": 4,
+    "droppedWzOffenders": [
+      "gargantua:A01",
+      "gargantua:A07",
+      "bananqueen:A06",
+      "sugarplum:A01"
+    ],
+    "sameTickJumpOffendersCount": 164,
+    "sameTickJumpOffendersSample": [
+      "frost:A01",
+      "frost:A02",
+      "ronin:A01",
+      "ronin:A02",
+      "ronin:A03",
+      "ronin:A04",
+      "ronin:A05",
+      "ronin:A06",
+      "ronin:A07",
+      "isoka:A01",
+      "isoka:A02",
+      "isoka:A03",
+      "isoka:A04",
+      "isoka:A05",
+      "isoka:A06"
+    ],
+    "unprotectedBoomerangCount": 1,
+    "unprotectedBoomerang": [
+      "brinebeard:A02"
+    ],
+    "phase2ExtraProjCount": 11,
+    "phase2ExtraProj": [
+      {
+        "slot": "frost:A01",
+        "p1MaxP": 1,
+        "p2MaxP": 3,
+        "p1MaxHb": 1,
+        "p2MaxHb": 1
+      },
+      {
+        "slot": "ronin:A07",
+        "p1MaxP": 1,
+        "p2MaxP": 2,
+        "p1MaxHb": 1,
+        "p2MaxHb": 1
+      },
+      {
+        "slot": "lina_reverse:A01",
+        "p1MaxP": 1,
+        "p2MaxP": 4,
+        "p1MaxHb": 1,
+        "p2MaxHb": 1
+      },
+      {
+        "slot": "lina_reverse:A02",
+        "p1MaxP": 10,
+        "p2MaxP": 13,
+        "p1MaxHb": 1,
+        "p2MaxHb": 1
+      },
+      {
+        "slot": "brinebeard:A07",
+        "p1MaxP": 8,
+        "p2MaxP": 9,
+        "p1MaxHb": 9,
+        "p2MaxHb": 9
+      },
+      {
+        "slot": "conductor:A07",
+        "p1MaxP": 1,
+        "p2MaxP": 9,
+        "p1MaxHb": 1,
+        "p2MaxHb": 1
+      },
+      {
+        "slot": "dreadnot:A07",
+        "p1MaxP": 0,
+        "p2MaxP": 1,
+        "p1MaxHb": 1,
+        "p2MaxHb": 1
+      },
+      {
+        "slot": "leviathan:A07",
+        "p1MaxP": 0,
+        "p2MaxP": 9,
+        "p1MaxHb": 1,
+        "p2MaxHb": 1
+      },
+      {
+        "slot": "bananqueen:A01",
+        "p1MaxP": 1,
+        "p2MaxP": 5,
+        "p1MaxHb": 2,
+        "p2MaxHb": 2
+      },
+      {
+        "slot": "gatekeeper:A06",
+        "p1MaxP": 0,
+        "p2MaxP": 9,
+        "p1MaxHb": 3,
+        "p2MaxHb": 3
+      },
+      {
+        "slot": "storm:A07",
+        "p1MaxP": 1,
+        "p2MaxP": 5,
+        "p1MaxHb": 5,
+        "p2MaxHb": 5
+      }
+    ],
+    "errorCount": 0,
+    "allErrors": []
+  },
+  "wzLeakProof": {
+    "samePoolSlot": true,
+    "activeAfterHopper": false,
+    "wzAfterHopperExpired": 26.097094407082338,
+    "reusedWzBeforeStep": 26.097094407082338,
+    "reusedElevationZ": 46
+  },
+  "deepTraces": [
+    {
+      "label": "Isoka A05 Bungee Gum",
+      "bossId": "isoka",
+      "attackId": "A05",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 20,
+      "initFireTick": 32,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 31,
+      "releaseTick": 61,
+      "firstProjTick": 31,
+      "firstZoneTick": null,
+      "initHitboxesCount": 5,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "capsule",
+          "x": 960,
+          "y": 560,
+          "x2": 960,
+          "y2": 765,
+          "radius": 15,
+          "angle": 1.571
+        },
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "capsule",
+          "x": 960,
+          "y": 780,
+          "x2": 755,
+          "y2": 780,
+          "radius": 15,
+          "angle": 3.142
+        },
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "capsule",
+          "x": 740,
+          "y": 780,
+          "x2": 740,
+          "y2": 575,
+          "radius": 15,
+          "angle": 4.712
+        },
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "capsule",
+          "x": 740,
+          "y": 560,
+          "x2": 945,
+          "y2": 560,
+          "radius": 15,
+          "angle": 6.283
+        },
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "capsule",
+          "x": 960,
+          "y": 560,
+          "x2": 960,
+          "y2": 765,
+          "radius": 15,
+          "angle": 7.854
+        }
+      ],
+      "firstProjCount": 1,
+      "firstProjSnapshot": [
+        {
+          "kind": "boss_attack",
+          "x": 960,
+          "y": 592.4,
+          "vx": 0,
+          "vy": 8.4,
+          "traveledPx": 8.4,
+          "radius": 12,
+          "damage": 16,
+          "elevationZ": 46,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 4,
+          "bungeeLegRange": 220,
+          "maxRangePx": 1100,
+          "maxLifeFrames": 240
+        }
+      ],
+      "firstZoneCount": 0,
+      "firstZoneSnapshot": null,
+      "bungeeCorners": [
+        {
+          "x": 960,
+          "y": 584
+        }
+      ],
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Frost A01 Lance (Phase 2)",
+      "bossId": "frost",
+      "attackId": "A01",
+      "phase2": true,
+      "initCastTick": 0,
+      "initLockTick": 16,
+      "initFireTick": 25,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 24,
+      "releaseTick": 49,
+      "firstProjTick": 24,
+      "firstZoneTick": 33,
+      "initHitboxesCount": 1,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 17,
+          "visualOnly": false,
+          "shapeKind": "capsule",
+          "x": 960,
+          "y": 560,
+          "x2": 960,
+          "y2": 1162,
+          "radius": 20,
+          "angle": 1.571
+        }
+      ],
+      "firstProjCount": 3,
+      "firstProjSnapshot": [
+        {
+          "kind": "boss_attack",
+          "x": 968.15,
+          "y": 600.18,
+          "vx": 1.79,
+          "vy": 8.82,
+          "traveledPx": 9,
+          "radius": 13,
+          "damage": 15,
+          "elevationZ": 46,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 560,
+          "maxLifeFrames": 120
+        },
+        {
+          "kind": "boss_attack",
+          "x": 960,
+          "y": 601,
+          "vx": 0,
+          "vy": 9,
+          "traveledPx": 9,
+          "radius": 13,
+          "damage": 15,
+          "elevationZ": 46,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 560,
+          "maxLifeFrames": 120
+        },
+        {
+          "kind": "boss_attack",
+          "x": 951.85,
+          "y": 600.18,
+          "vx": -1.79,
+          "vy": 8.82,
+          "traveledPx": 9,
+          "radius": 13,
+          "damage": 15,
+          "elevationZ": 46,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 560,
+          "maxLifeFrames": 120
+        }
+      ],
+      "firstZoneCount": 1,
+      "firstZoneSnapshot": [
+        {
+          "kind": "frost_bolt_residue",
+          "x": 984.2,
+          "y": 679.6,
+          "r": 38,
+          "damage": 0,
+          "visualOnly": true,
+          "warmupFrames": 0,
+          "lifeFrames": 0,
+          "maxLifeFrames": 26
+        }
+      ],
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Frost A04 Barrier Cage",
+      "bossId": "frost",
+      "attackId": "A04",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 26,
+      "initFireTick": 42,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 41,
+      "releaseTick": 67,
+      "firstProjTick": null,
+      "firstZoneTick": 41,
+      "initHitboxesCount": 3,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "ring_arc",
+          "x": 960,
+          "y": 820,
+          "radius": 64,
+          "angle": 1.977
+        },
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "ring_arc",
+          "x": 960,
+          "y": 820,
+          "radius": 64,
+          "angle": 4.072
+        },
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "ring_arc",
+          "x": 960,
+          "y": 820,
+          "radius": 64,
+          "angle": 6.166
+        }
+      ],
+      "firstProjCount": 0,
+      "firstProjSnapshot": null,
+      "firstZoneCount": 1,
+      "firstZoneSnapshot": [
+        {
+          "kind": "frost_barrier_cage",
+          "x": 960,
+          "y": 820,
+          "r": 224,
+          "damage": 10,
+          "visualOnly": false,
+          "warmupFrames": 10,
+          "lifeFrames": 1,
+          "maxLifeFrames": 360
+        }
+      ],
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Frost A05 Blizzard",
+      "bossId": "frost",
+      "attackId": "A05",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 28,
+      "initFireTick": 44,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 43,
+      "releaseTick": 71,
+      "firstProjTick": null,
+      "firstZoneTick": 43,
+      "initHitboxesCount": 1,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "circle",
+          "x": 960,
+          "y": 820,
+          "radius": 186,
+          "angle": 0
+        }
+      ],
+      "firstProjCount": 0,
+      "firstProjSnapshot": null,
+      "firstZoneCount": 1,
+      "firstZoneSnapshot": [
+        {
+          "kind": "frost_blizzard",
+          "x": 960,
+          "y": 820,
+          "r": 186,
+          "damage": 11,
+          "visualOnly": false,
+          "warmupFrames": 12,
+          "lifeFrames": 1,
+          "maxLifeFrames": 600
+        }
+      ],
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Ronin A01 Sword / Iaijutsu",
+      "bossId": "ronin",
+      "attackId": "A01",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 20,
+      "initFireTick": 32,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 31,
+      "releaseTick": 57,
+      "firstProjTick": 31,
+      "firstZoneTick": null,
+      "initHitboxesCount": 1,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 20,
+          "visualOnly": false,
+          "shapeKind": "capsule",
+          "x": 960,
+          "y": 560,
+          "x2": 960,
+          "y2": 1095,
+          "radius": 36,
+          "angle": 1.571
+        }
+      ],
+      "firstProjCount": 1,
+      "firstProjSnapshot": [
+        {
+          "kind": "boss_attack",
+          "x": 960,
+          "y": 591.5,
+          "vx": 0,
+          "vy": 7.5,
+          "traveledPx": 7.5,
+          "radius": 14,
+          "damage": 17,
+          "elevationZ": 46,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 320,
+          "maxLifeFrames": 50
+        }
+      ],
+      "firstZoneCount": 0,
+      "firstZoneSnapshot": null,
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Brinebeard A02 Anchor Hook",
+      "bossId": "brinebeard",
+      "attackId": "A02",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 18,
+      "initFireTick": 30,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 29,
+      "releaseTick": 59,
+      "firstProjTick": 29,
+      "firstZoneTick": null,
+      "initHitboxesCount": 1,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "capsule",
+          "x": 960,
+          "y": 576,
+          "x2": 960,
+          "y2": 995,
+          "radius": 25,
+          "angle": 1.571
+        }
+      ],
+      "firstProjCount": 1,
+      "firstProjSnapshot": [
+        {
+          "kind": "boss_attack",
+          "x": 982,
+          "y": 584.6,
+          "vx": 0,
+          "vy": 8.6,
+          "traveledPx": 8.6,
+          "radius": 21,
+          "damage": 17,
+          "elevationZ": 46,
+          "straightReturn": false,
+          "boomerangAtFrame": 49,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 846,
+          "maxLifeFrames": 110
+        }
+      ],
+      "firstZoneCount": 0,
+      "firstZoneSnapshot": null,
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Lina Reverse A04 Meteor Shower",
+      "bossId": "lina_reverse",
+      "attackId": "A04",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 26,
+      "initFireTick": 42,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 41,
+      "releaseTick": 73,
+      "firstProjTick": 41,
+      "firstZoneTick": 41,
+      "initHitboxesCount": 1,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "circle",
+          "x": 960,
+          "y": 820,
+          "radius": 193,
+          "angle": 0
+        }
+      ],
+      "firstProjCount": 4,
+      "firstProjSnapshot": [
+        {
+          "kind": "boss_attack",
+          "x": 1050,
+          "y": 605.5,
+          "vx": 0,
+          "vy": 5.5,
+          "traveledPx": 5.5,
+          "radius": 14,
+          "damage": 19,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 230,
+          "maxLifeFrames": 45
+        },
+        {
+          "kind": "boss_attack",
+          "x": 960,
+          "y": 605.5,
+          "vx": 0,
+          "vy": 5.5,
+          "traveledPx": 5.5,
+          "radius": 14,
+          "damage": 19,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 230,
+          "maxLifeFrames": 45
+        },
+        {
+          "kind": "boss_attack",
+          "x": 870,
+          "y": 605.5,
+          "vx": 0,
+          "vy": 5.5,
+          "traveledPx": 5.5,
+          "radius": 14,
+          "damage": 19,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 230,
+          "maxLifeFrames": 45
+        },
+        {
+          "kind": "boss_attack",
+          "x": 960,
+          "y": 605.5,
+          "vx": 0,
+          "vy": 5.5,
+          "traveledPx": 5.5,
+          "radius": 14,
+          "damage": 19,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 230,
+          "maxLifeFrames": 45
+        }
+      ],
+      "firstZoneCount": 1,
+      "firstZoneSnapshot": [
+        {
+          "kind": "lina_meteor_zone",
+          "x": 960,
+          "y": 820,
+          "r": 175,
+          "damage": 13,
+          "visualOnly": false,
+          "warmupFrames": 14,
+          "lifeFrames": 1,
+          "maxLifeFrames": 600
+        }
+      ],
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Lina Reverse A05",
+      "bossId": "lina_reverse",
+      "attackId": "A05",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 28,
+      "initFireTick": 46,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 45,
+      "releaseTick": 73,
+      "firstProjTick": null,
+      "firstZoneTick": 45,
+      "initHitboxesCount": 1,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 23,
+          "visualOnly": false,
+          "shapeKind": "circle",
+          "x": 960,
+          "y": 820,
+          "radius": 135,
+          "angle": 0
+        }
+      ],
+      "firstProjCount": 0,
+      "firstProjSnapshot": null,
+      "firstZoneCount": 1,
+      "firstZoneSnapshot": [
+        {
+          "kind": "lina_light_strike",
+          "x": 960,
+          "y": 820,
+          "r": 135,
+          "damage": 20,
+          "visualOnly": false,
+          "warmupFrames": 10,
+          "lifeFrames": 1,
+          "maxLifeFrames": 120
+        }
+      ],
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    },
+    {
+      "label": "Lina Reverse A07 Nova",
+      "bossId": "lina_reverse",
+      "attackId": "A07",
+      "phase2": false,
+      "initCastTick": 0,
+      "initLockTick": 46,
+      "initFireTick": 78,
+      "tick0BossCastTick": 1,
+      "tick0HbElapsed": 1,
+      "firstHbActiveTick": 77,
+      "releaseTick": 113,
+      "firstProjTick": 77,
+      "firstZoneTick": 77,
+      "initHitboxesCount": 1,
+      "initHitboxes": [
+        {
+          "phase": "windup_track",
+          "elapsedFrames": 0,
+          "damage": 0,
+          "visualOnly": true,
+          "shapeKind": "ring_arc",
+          "x": 960,
+          "y": 560,
+          "radius": 64,
+          "angle": 0
+        }
+      ],
+      "firstProjCount": 12,
+      "firstProjSnapshot": [
+        {
+          "kind": "boss_attack",
+          "x": 966.2,
+          "y": 560,
+          "vx": 6.2,
+          "vy": 0,
+          "traveledPx": 6.2,
+          "radius": 14,
+          "damage": 29,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 440,
+          "maxLifeFrames": 80
+        },
+        {
+          "kind": "boss_attack",
+          "x": 965.37,
+          "y": 563.1,
+          "vx": 5.37,
+          "vy": 3.1,
+          "traveledPx": 6.2,
+          "radius": 14,
+          "damage": 29,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 440,
+          "maxLifeFrames": 80
+        },
+        {
+          "kind": "boss_attack",
+          "x": 963.1,
+          "y": 565.37,
+          "vx": 3.1,
+          "vy": 5.37,
+          "traveledPx": 6.2,
+          "radius": 14,
+          "damage": 29,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 440,
+          "maxLifeFrames": 80
+        },
+        {
+          "kind": "boss_attack",
+          "x": 960,
+          "y": 566.2,
+          "vx": 0,
+          "vy": 6.2,
+          "traveledPx": 6.2,
+          "radius": 14,
+          "damage": 29,
+          "elevationZ": 12,
+          "straightReturn": false,
+          "boomerangAtFrame": 0,
+          "bungeeTurnsLeft": 0,
+          "bungeeLegRange": 260,
+          "maxRangePx": 440,
+          "maxLifeFrames": 80
+        }
+      ],
+      "firstZoneCount": 1,
+      "firstZoneSnapshot": [
+        {
+          "kind": "lina_phoenix_ohk",
+          "x": 960,
+          "y": 560,
+          "r": 320,
+          "damage": 38,
+          "visualOnly": false,
+          "warmupFrames": 0,
+          "lifeFrames": 1,
+          "maxLifeFrames": 48
+        }
+      ],
+      "bungeeCorners": null,
+      "hookReturnSamples": null,
+      "execRecordSummary": {
+        "parity": {
+          "trajectoryErrorPx": 0,
+          "trailAlignmentErrorPx": 0,
+          "telegraphCoveragePct": 100,
+          "falseSafeDamageCount": 0,
+          "impactTimingErrorTicks": 0,
+          "duplicateDamageCount": 0,
+          "visualCollisionParity": true,
+          "hasNaN": false,
+          "frameCount": 50,
+          "impactCount": 0,
+          "damageCount": 0,
+          "trailCapacity": 14,
+          "gatesPassed": true
+        },
+        "bungeeTurnCount": null
+      }
+    }
+  ]
+}
