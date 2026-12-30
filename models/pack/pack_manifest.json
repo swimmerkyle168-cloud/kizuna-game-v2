@@ -1,1 +1,234 @@
-{"schema":"KIZUNA_KPACK_RLE_V1","generatedAt":"2026-12-23T09:09:19.114Z","packs":{"core_heroes":{"bytes":12219639,"count":14,"posesPerHero":8,"bakePitchDeg":38},"core_mobs":{"bytes":6786932,"count":15,"projCount":15,"bakePitchDeg":38},"core_items":{"bytes":82395,"count":9,"bakePitchDeg":38},"core_insects":{"bytes":1446153,"count":3,"projCount":6},"boss_frost":{"bossId":"frost","bytes":6605562,"dirs":8,"projCount":2,"bakePitchDeg":38},"boss_lina_reverse":{"bossId":"lina_reverse","bytes":18884307,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_moonhowl":{"bossId":"moonhowl","bytes":7542383,"dirs":8,"projCount":6,"bakePitchDeg":38},"boss_isoka":{"bossId":"isoka","bytes":16842605,"dirs":8,"projCount":7,"bakePitchDeg":38},"boss_ronin":{"bossId":"ronin","bytes":9723475,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_brinebeard":{"bossId":"brinebeard","bytes":12082425,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_conductor":{"bossId":"conductor","bytes":30412712,"dirs":8,"projCount":9,"bakePitchDeg":38},"boss_vespa":{"bossId":"vespa","bytes":18820261,"dirs":8,"projCount":4,"bakePitchDeg":38},"boss_bananqueen":{"bossId":"bananqueen","bytes":21069790,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_dreadnot":{"bossId":"dreadnot","bytes":20108490,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_gargantua":{"bossId":"gargantua","bytes":19998024,"dirs":8,"projCount":8,"bakePitchDeg":38},"boss_hollowwarden":{"bossId":"hollowwarden","bytes":11416026,"dirs":8,"projCount":6,"bakePitchDeg":38},"boss_honeybear":{"bossId":"honeybear","bytes":16514456,"dirs":8,"projCount":15,"bakePitchDeg":38},"boss_indie":{"bossId":"indie","bytes":12504572,"dirs":8,"projCount":9,"bakePitchDeg":38},"boss_leviathan":{"bossId":"leviathan","bytes":13234288,"dirs":8,"projCount":7,"bakePitchDeg":38},"boss_librarian":{"bossId":"librarian","bytes":17682146,"dirs":8,"projCount":6,"bakePitchDeg":38},"boss_pip":{"bossId":"pip","bytes":14565836,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_pop":{"bossId":"pop","bytes":15275933,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_porkking":{"bossId":"porkking","bytes":16500654,"dirs":8,"projCount":8,"bakePitchDeg":38},"boss_sora":{"bossId":"sora","bytes":15567929,"dirs":8,"projCount":7,"bakePitchDeg":38},"boss_starweaver":{"bossId":"starweaver","bytes":16912441,"dirs":8,"projCount":5,"bakePitchDeg":38},"boss_sugarplum":{"bossId":"sugarplum","bytes":21065818,"dirs":8,"projCount":7,"bakePitchDeg":38},"boss_thorndjinn":{"bossId":"thorndjinn","bytes":20618628,"dirs":8,"projCount":7,"bakePitchDeg":38},"boss_timeoracle":{"bossId":"timeoracle","bytes":28699482,"dirs":8,"projCount":7,"bakePitchDeg":38},"boss_wobble":{"bossId":"wobble","bytes":11947260,"dirs":8,"projCount":6,"bakePitchDeg":38},"core_secrets":{"bytes":3357,"count":18},"boss_gatekeeper":{"bossId":"gatekeeper","bytes":3021,"dirs":8,"projCount":4},"boss_storm":{"bossId":"storm","bytes":3239,"dirs":8,"projCount":4},"boss_projectiles_hd_ascii":{"bytes":452398,"bakePitchDeg":38}},"totalPackedBytes":435592637,"totalPackedMB":415.4,"bakePitchDeg":38}
+{
+  "schema": "KIZUNA_KPACK_RLE_V1",
+  "generatedAt": "2026-12-30T08:49:02.685Z",
+  "packs": {
+    "core_heroes": {
+      "bytes": 12094857,
+      "count": 14,
+      "posesPerHero": 8,
+      "bakePitchDeg": 38
+    },
+    "core_mobs": {
+      "bytes": 6787527,
+      "count": 15,
+      "projCount": 15,
+      "bakePitchDeg": 38
+    },
+    "core_items": {
+      "bytes": 82413,
+      "count": 9,
+      "bakePitchDeg": 38
+    },
+    "core_insects": {
+      "bytes": 1500661,
+      "count": 3,
+      "projCount": 6,
+      "bakePitchDeg": 38
+    },
+    "boss_frost": {
+      "bossId": "frost",
+      "bytes": 6605562,
+      "dirs": 8,
+      "projCount": 2,
+      "bakePitchDeg": 38
+    },
+    "boss_lina_reverse": {
+      "bossId": "lina_reverse",
+      "bytes": 18884307,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_moonhowl": {
+      "bossId": "moonhowl",
+      "bytes": 7542383,
+      "dirs": 8,
+      "projCount": 6,
+      "bakePitchDeg": 38
+    },
+    "boss_isoka": {
+      "bossId": "isoka",
+      "bytes": 16842605,
+      "dirs": 8,
+      "projCount": 7,
+      "bakePitchDeg": 38
+    },
+    "boss_ronin": {
+      "bossId": "ronin",
+      "bytes": 9723475,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_brinebeard": {
+      "bossId": "brinebeard",
+      "bytes": 12082425,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_conductor": {
+      "bossId": "conductor",
+      "bytes": 30412712,
+      "dirs": 8,
+      "projCount": 9,
+      "bakePitchDeg": 38
+    },
+    "boss_vespa": {
+      "bossId": "vespa",
+      "bytes": 18820261,
+      "dirs": 8,
+      "projCount": 4,
+      "bakePitchDeg": 38
+    },
+    "boss_bananqueen": {
+      "bossId": "bananqueen",
+      "bytes": 25061859,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_dreadnot": {
+      "bossId": "dreadnot",
+      "bytes": 21241483,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_gargantua": {
+      "bossId": "gargantua",
+      "bytes": 19998024,
+      "dirs": 8,
+      "projCount": 8,
+      "bakePitchDeg": 38
+    },
+    "boss_hollowwarden": {
+      "bossId": "hollowwarden",
+      "bytes": 11416026,
+      "dirs": 8,
+      "projCount": 6,
+      "bakePitchDeg": 38
+    },
+    "boss_honeybear": {
+      "bossId": "honeybear",
+      "bytes": 16514456,
+      "dirs": 8,
+      "projCount": 15,
+      "bakePitchDeg": 38
+    },
+    "boss_indie": {
+      "bossId": "indie",
+      "bytes": 12504572,
+      "dirs": 8,
+      "projCount": 9,
+      "bakePitchDeg": 38
+    },
+    "boss_leviathan": {
+      "bossId": "leviathan",
+      "bytes": 14252763,
+      "dirs": 8,
+      "projCount": 7,
+      "bakePitchDeg": 38
+    },
+    "boss_librarian": {
+      "bossId": "librarian",
+      "bytes": 20900236,
+      "dirs": 8,
+      "projCount": 6,
+      "bakePitchDeg": 38
+    },
+    "boss_pip": {
+      "bossId": "pip",
+      "bytes": 19835781,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_pop": {
+      "bossId": "pop",
+      "bytes": 17606490,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_porkking": {
+      "bossId": "porkking",
+      "bytes": 21452714,
+      "dirs": 8,
+      "projCount": 8,
+      "bakePitchDeg": 38
+    },
+    "boss_sora": {
+      "bossId": "sora",
+      "bytes": 15567929,
+      "dirs": 8,
+      "projCount": 7,
+      "bakePitchDeg": 38
+    },
+    "boss_starweaver": {
+      "bossId": "starweaver",
+      "bytes": 20237898,
+      "dirs": 8,
+      "projCount": 5,
+      "bakePitchDeg": 38
+    },
+    "boss_sugarplum": {
+      "bossId": "sugarplum",
+      "bytes": 21065818,
+      "dirs": 8,
+      "projCount": 7,
+      "bakePitchDeg": 38
+    },
+    "boss_thorndjinn": {
+      "bossId": "thorndjinn",
+      "bytes": 20618628,
+      "dirs": 8,
+      "projCount": 7,
+      "bakePitchDeg": 38
+    },
+    "boss_timeoracle": {
+      "bossId": "timeoracle",
+      "bytes": 28699482,
+      "dirs": 8,
+      "projCount": 7,
+      "bakePitchDeg": 38
+    },
+    "boss_wobble": {
+      "bossId": "wobble",
+      "bytes": 14214965,
+      "dirs": 8,
+      "projCount": 6,
+      "bakePitchDeg": 38
+    },
+    "core_secrets": {
+      "bytes": 3375,
+      "count": 18,
+      "bakePitchDeg": 38
+    },
+    "boss_gatekeeper": {
+      "bossId": "gatekeeper",
+      "bytes": 119812,
+      "dirs": 8,
+      "projCount": 4,
+      "bakePitchDeg": 38
+    },
+    "boss_storm": {
+      "bossId": "storm",
+      "bytes": 95759,
+      "dirs": 8,
+      "projCount": 4,
+      "bakePitchDeg": 38
+    },
+    "boss_projectiles_hd_ascii": {
+      "bytes": 452416,
+      "bakePitchDeg": 38
+    },
+    "boss_30_neutrals": {
+      "bytes": 3440476,
+      "bakePitchDeg": 38
+    }
+  },
+  "totalPackedBytes": 466680150,
+  "totalPackedMB": 445.06,
+  "bakePitchDeg": 38
+}

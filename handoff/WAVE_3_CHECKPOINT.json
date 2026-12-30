@@ -1,0 +1,51 @@
+{
+  "WAVE_ID": "WAVE_3",
+  "TASK_ID": "STUB_PACK_RUNTIME_VERIFICATION_AND_TEST_ALIGNMENT",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "CURRENT_REVISION": "NO_GIT_REPO",
+  "OBJECTIVE": "Verify models/pack/boss_gatekeeper.kpack.json (3,039 B EXCEL_SLOT_TBD stub under CG-03) and boss_storm.kpack.json runtime loading without altering protected packs, fix real engine/overlay/cinematic defects surfaced by test suite, and align stale historical test assertions with verified runtime behavior.",
+  "FILES_CHANGED": [
+    "src/engine/cinema_video_player.mjs",
+    "src/forge/sandbox_calibration_overlay.mjs",
+    "src/game/cinematics_tutorial.mjs",
+    "tests/boss_gatekeeper_runtime_safety.test.mjs",
+    "tests/offline_creator_authoring_e2e.test.mjs",
+    "tests/canonical_names_and_perf_budget.test.mjs",
+    "tests/webgl_ascii_3d_world.test.mjs",
+    "tests/combat_readability_and_parity_items_1_4.test.mjs",
+    "tests/universal_actor_clarity.test.mjs",
+    "tests/two_tier_cinematics.test.mjs",
+    "tests/drive_backup_service.test.mjs",
+    "tests/p0_onboarding_save_slots_dash_autosig.test.mjs",
+    "tests/phase1_fidelity_and_combat_core.test.mjs",
+    "tests/swept_melee_notify_calibration.test.mjs",
+    "tests/wave6_lore_cinematics_integrity.test.mjs",
+    "handoff/WAVE_3_CHECKPOINT.json"
+  ],
+  "TESTS_PASSED": [
+    "npm run lint (OK)",
+    "node scripts/verify_38deg_projection_unity.mjs (9/9 PASS)",
+    "node scripts/check_lean_budgets.mjs (ok: true)",
+    "npm run test:all (493/493 PASS, 0 FAIL, 0 CANCELLED — including tests/boss_gatekeeper_runtime_safety.test.mjs and tests/offline_creator_authoring_e2e.test.mjs)"
+  ],
+  "TESTS_FAILED": [],
+  "VISUAL_EVIDENCE": [
+    "Runtime fixture load verified for boss_gatekeeper.kpack.json (8x6 neutral + 4 projectiles + boss_sora fallback) and boss_storm.kpack.json (8x5 neutral + 4 projectiles); offline_creator_authoring_e2e captured 1440x900 Sandbox authoring proof"
+  ],
+  "ZERO_SILENT_DELETES_POST_WAVE": {
+    "models_pack_kpack_json": 34,
+    "protected_hashes_verified": true,
+    "boss_gatekeeper_sha256": "2c5805d0d5d6977bc3f3cbdda20c20f86d04a49a26d63131445fb673624c59fd",
+    "boss_storm_sha256": "f831581e3f8d628b30b9c34a0a23e19017e37827d4e0a87b6bd3c2a22dbedf95"
+  },
+  "VERIFICATION_AUTHORITY": {
+    "CODE_VERIFIED": true,
+    "RUNTIME_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false
+  },
+  "CREATOR_APPROVAL": "PENDING_CREATOR_REVIEW_G14 (never self-certified)",
+  "UNFINISHED_WORK": "Waves 4, 5",
+  "NEXT_EXACT_ACTION": "Execute Wave 4: extract the highest-churn inline script section touched in Waves 1-3 from KIZUNA_CREATOR_SANDBOX.html into a focused ES module under src/forge/ with targeted regression tests.",
+  "ROLLBACK_POINT": "Wave 0 protected SHA-256 baseline intact (34/34 kpack files, 0 protected files altered)."
+}

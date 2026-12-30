@@ -17,11 +17,12 @@ description: Render 3D PBR scenes through a 2-pass WebGL2 GLSL micro-ASCII post-
 5. **Hard 2.0 ms Time-Sliced Raster Queue:** Never synchronously rasterize an entire sprite pack on wave load. Prewarm in waiting rooms, cap synchronous in-frame rasters (`<= 1` / `<= 1.5 ms`), and drain background queues in glyph-bounded slices (`<= 2.0 ms/flush`) backed by an IndexedDB hash-validated stamp cache.
 
 ## Step-by-Step Implementation Blueprint
-1. **Build the Procedural Glyph Atlas:** Render 14 glyphs (9 luminance ramp + 5 directional edges) onto a HiDPI strip canvas and upload as a `THREE.CanvasTexture` with `NearestFilter` and `generateMipmaps = false`.
-2. **Write the Pass 2 Fragment Shader:**
+1. **Build the Procedural 128-Entry Glyph Atlas (126 Authorized Glyphs):** Render 126 authorized strictly unique BMP glyphs (`ATLAS_GLYPH_COUNT = 128`, slots `0..125` + `2` reserved slots) mapped across **15 Material Families (`0..14`)** onto a HiDPI canvas using crisp pixel-aligned vector strokes for edges, blocks, geometric/botanical/water symbols (zero tofu boxes on Linux headless Chromium), and upload as a `THREE.CanvasTexture` with `NearestFilter` and `generateMipmaps = false`. Preserve legacy 14-glyph exports (`ASCII_GLYPH_COUNT = 14`) for backwards compatibility.
+2. **Write the Pass 2 Fragment Shader & On-Demand Telemetry:**
    - Compute `cellId = floor(vUv * uGridSize)` and `cellUv = fract(vUv * uGridSize)`.
    - Average a 2×2 color box inside each cell; compute 4-neighbor linearized depth Laplacian and luminance gradient.
-   - Blend colored cell under-fills with 2×2 supersampled atlas glyph lookups; expose a `uPassMode` uniform (`FINAL_ASCII | LIT_3D_PBR | NORMALS_AND_DEPTH`) for live visual debugging.
+   - Route each cell to one of the **15 Material Families (`0..14`)** via `selectMaterialBank(...)` / material LUT (`materialLutTex`, with strict cyan/saturation gating on `water_ice` so cool indigo masonry stays in `stone_masonry`) and select its glyph using multi-cue scoring (`luminance + curvatureCue + anisoCue + 3×3 coherent patchHash`) or directional edge glyphs on silhouettes.
+   - Blend colored cell under-fills with adaptive 1-tap / 2×2 supersampled atlas lookups; expose `uPassMode` (`FINAL_ASCII | LIT_3D_PBR | NORMALS_AND_DEPTH | GLYPH_ATLAS_DIAGNOSTIC`) and an explicit on-demand diagnostic sampler (`sampleGlyphUsageTelemetry`) that is never invoked inside the combat hot loop.
 3. **Implement `KpackStreamer`:**
    - Store baked frames as row-indexed RLE spans (`"col:palIdx:glyphRun"`), pre-compressed on disk as `.br` / `.gz` sidecars served with ETag/304.
    - Persist rasterized stamps in IndexedDB (`PersistentStampStore`) keyed by `(packKey, clipKey, hash)` and invalidate on hash mismatch.

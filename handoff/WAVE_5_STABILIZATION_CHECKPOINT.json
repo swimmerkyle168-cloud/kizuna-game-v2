@@ -1,0 +1,26 @@
+{
+  "WAVE_ID": "WAVE_5",
+  "OBJECTIVE": "Bounded extraction of cohesive high-risk subsystems from KIZUNA_CREATOR_SANDBOX.html and webgl_ascii_shader.mjs into tested ES modules without full rewrites.",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "EXACT_FILES": [
+    "src/forge/sandbox_runtime_loader.mjs",
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "src/shared/shader_diagnostics.mjs",
+    "src/shared/webgl_ascii_shader.mjs",
+    "src/shared/three_world_scenes.mjs",
+    "tests/sandbox_runtime_loader.test.mjs",
+    "tests/shader_failure_safety.test.mjs",
+    "handoff/WAVE_5_STABILIZATION_CHECKPOINT.json"
+  ],
+  "TEST_RESULTS": [
+    "npm run lint (OK)",
+    "node --test tests/shader_failure_safety.test.mjs tests/sandbox_runtime_loader.test.mjs tests/webgl_ascii_3d_world.test.mjs (18/18 PASS)"
+  ],
+  "ROLLBACK": "Inline/re-export boundaries preserve 100% existing exports; Wave 0 immutable snapshot intact.",
+  "VERIFICATION_AUTHORITY": {
+    "TECH_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false
+  },
+  "NEXT_READY_TASK": "WAVE 6: Identical-camera A/B comparison (4x6 vs 6x8 and stone separation)"
+}

@@ -20,7 +20,10 @@ import { ITEM_SPECIAL_SPELL_PROFILES_233 } from '../src/shared/item_spell_contra
 const ROOT = process.cwd();
 
 test('Upgraded Senior Dev Team skill encodes all 8 landmark games and blind audit laws', () => {
-  const skill = fs.readFileSync(path.join(ROOT, 'skills/senior-dev-team/SKILL.md'), 'utf8');
+  const skill =
+    fs.readFileSync(path.join(ROOT, 'skills/senior-dev-team/SKILL.md'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(ROOT, 'skills/senior-dev-team/references/discipline_matrix_and_checklists.md'), 'utf8');
   for (const game of ['Warcraft III', 'StarCraft II', 'Dota 2', 'Diablo II', 'Reign of the Warlock', 'Path of Exile 2', 'Secret of Mana', 'World of Warcraft']) {
     assert.ok(skill.includes(game), `SKILL.md missing ${game}`);
   }

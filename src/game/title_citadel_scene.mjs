@@ -31,6 +31,8 @@ import {
   computeProjectedShadow25D,
   drawEntityContactAndCastShadow,
   drawLightDiagnosticsOverlay,
+  computeSpriteLightingEnvelope,
+  createSpriteLightingEnvelope,
 } from './lighting_shadow_engine.mjs';
 import { bakeLiveHeroAsciiSprite } from './live_hero_ascii_baker.mjs';
 import { renderHeroAvatarRig, drawActorRimAndFillLight, HERO_DEFAULT_SCALE } from './hero_avatar_rig.mjs';
@@ -198,6 +200,16 @@ const _titleHeroProxy = {
 };
 const _titleStateProxy = { tick: 0 };
 const _titleRigHelpers = { scaleOverride: HERO_DEFAULT_SCALE, showWeaponGlint: true };
+const _titleHeroLightEnv = createSpriteLightingEnvelope();
+const _titleSanctuaryLightsScratch = [
+  { lightType: LIGHT_TYPES.MOON, falloff: 'parallel', direction: { x: 0.08, y: 0.58, z: 0.81 }, rgb: [132, 168, 214], intensity: 0.62, flickerProfile: 'steady_directional', phaseSeed: 0 },
+  { lightType: LIGHT_TYPES.RUNE, sourcePosition: { x: 0, y: 0 }, heightZ: 68, radius: 340, sourceRadius: 48, rgb: [94, 240, 234], intensity: 0, flickerProfile: 'harmonic_rune', phaseSeed: 0.7 },
+  { lightType: LIGHT_TYPES.FIRE, sourcePosition: { x: 0, y: 0 }, heightZ: 34, radius: 250, sourceRadius: 22, rgb: [255, 174, 72], intensity: 0, flickerProfile: 'irregular_ember', phaseSeed: 1.3 },
+  { lightType: LIGHT_TYPES.FIRE, sourcePosition: { x: 0, y: 0 }, heightZ: 34, radius: 250, sourceRadius: 22, rgb: [255, 168, 66], intensity: 0, flickerProfile: 'irregular_ember', phaseSeed: 2.9 },
+  { lightType: LIGHT_TYPES.FIRE, sourcePosition: { x: 0, y: 0 }, heightZ: 42, radius: 320, sourceRadius: 28, rgb: [255, 148, 52], intensity: 0, flickerProfile: 'irregular_ember', phaseSeed: 4.1 },
+  { lightType: LIGHT_TYPES.FIRE, sourcePosition: { x: 0, y: 0 }, heightZ: 42, radius: 320, sourceRadius: 28, rgb: [255, 148, 52], intensity: 0, flickerProfile: 'irregular_ember', phaseSeed: 5.5 },
+  { lightType: LIGHT_TYPES.FIRE, sourcePosition: { x: 0, y: 0 }, heightZ: 6, radius: 190, sourceRadius: 34, rgb: [214, 178, 118], intensity: 0.24, floorSpill: true, flickerProfile: 'steady_directional', phaseSeed: 0 },
+];
 
 // Canonical 3D Sanctuary Architecture Constants
 const ARCH_Z = 5.45;
@@ -839,7 +851,14 @@ function bakeCitadelGBuffer3D(variant) {
 // ---------------------------------------------------------------------------
 // Authoritative LightSource Registry & Diagnostics (Preserves Test Contracts)
 // ---------------------------------------------------------------------------
+const _LAYOUT_CACHE = new Map();
+const MAX_LAYOUT_CACHE = 8;
+
 export function buildCitadelSceneLayout(W, H, variant = 'title') {
+  const cacheKey = `${variant}:${W}:${H}`;
+  if (_LAYOUT_CACHE.has(cacheKey)) {
+    return _LAYOUT_CACHE.get(cacheKey);
+  }
   const cam = makeCamera(variant);
   const s = Math.min(W / 1280, H / 720);
 
@@ -973,13 +992,18 @@ export function buildCitadelSceneLayout(W, H, variant = 'title') {
   ];
 
   const probeGrid = bakeLightProbeGrid(W, H, lights, 18, 12, [8, 12, 22]);
-  return {
+  const layoutResult = {
     W, H, s, cam, cx: portalCenter.x, gateY: portalCenter.y, daisY: heroAnchor.y, variant,
     brazierL, brazierR, portalCenter, crystalL, crystalR, heroWorld, heroAnchor, moonPos,
     occluders, lights, probeGrid,
     plateId: 'citadel_3d_raycast',
     validation: validateLightRegistry(lights),
   };
+  if (_LAYOUT_CACHE.size >= MAX_LAYOUT_CACHE) {
+    _LAYOUT_CACHE.delete(_LAYOUT_CACHE.keys().next().value);
+  }
+  _LAYOUT_CACHE.set(cacheKey, layoutResult);
+  return layoutResult;
 }
 
 function getOrBakeCitadelStage(variant, W, H) {
@@ -1287,12 +1311,11 @@ function render3DCitadelToBuffer(gbuf, layout, heroState, tick, animScale) {
       const fgG = df.g;
       const fgB = df.b;
 
-      // Deep solid stone under-tone gives razor-sharp Diablo II mass without muddiness
-      const bgScale = mat === MAT_PILLAR ? 0.24 : (mat === MAT_IRON ? 0.18 : 0.22);
-      const bgR = Math.min(255, Math.round(fgR * bgScale) + 3);
-      const bgG = Math.min(255, Math.round(fgG * bgScale) + 5);
-      const bgB = Math.min(255, Math.round(fgB * bgScale) + 10);
-      stampGlyphCell(col, row, gi, packAbgr(fgR, fgG, fgB), packAbgr(bgR, bgG, bgB));
+      // Pure neutral dark obsidian cell negative space: 100% of Citadel chroma & lighting lives on ASCII glyphs
+      const bgR = 5;
+      const bgG = 7;
+      const bgB = 12;
+      stampGlyphCell(col, row, gi, packAbgr(Math.min(255, Math.round(fgR * 1.14 + 6)), Math.min(255, Math.round(fgG * 1.14 + 6)), Math.min(255, Math.round(fgB * 1.14 + 6))), packAbgr(bgR, bgG, bgB));
     }
   }
 
@@ -1390,9 +1413,147 @@ const _DEFAULT_TITLE_APPEARANCE = Object.freeze({
   hairColor: 'chestnut',
   hairStyle: 'classic_swept',
   torso: 'runic_surcoat',
-  backProp: 'scholar_cape',
+  backProp: 'none',
   bladeFinish: 'gilded_sun',
 });
+
+function drawCastShadowVectorRibbon(ctx, baseX, baseY, dirX, dirY, lenPx, bodyWidthPx, alpha, squash = 0.62) {
+  if (lenPx < 4 || alpha <= 0.01) return;
+  const endX = baseX + dirX * lenPx;
+  const endY = baseY + dirY * lenPx * squash;
+  const midX = baseX + dirX * lenPx * 0.48;
+  const midY = baseY + dirY * lenPx * 0.48 * squash;
+  const perpX = -dirY;
+  const perpY = dirX * squash;
+
+  // Soft outer penumbra gradient fading gracefully along the stone causeway
+  const gPen = ctx.createLinearGradient(baseX, baseY, endX, endY);
+  gPen.addColorStop(0.0, `rgba(2, 4, 10, ${(alpha * 0.84).toFixed(3)})`);
+  gPen.addColorStop(0.55, `rgba(3, 6, 14, ${(alpha * 0.48).toFixed(3)})`);
+  gPen.addColorStop(1.0, 'rgba(3, 6, 14, 0)');
+  ctx.fillStyle = gPen;
+  ctx.beginPath();
+  ctx.moveTo(baseX - perpX * (bodyWidthPx * 0.46), baseY - perpY * (bodyWidthPx * 0.46));
+  ctx.quadraticCurveTo(
+    midX - perpX * (bodyWidthPx * 0.72),
+    midY - perpY * (bodyWidthPx * 0.72),
+    endX - perpX * (bodyWidthPx * 0.24),
+    endY - perpY * (bodyWidthPx * 0.24)
+  );
+  ctx.quadraticCurveTo(
+    endX + dirX * (bodyWidthPx * 0.35),
+    endY + dirY * (bodyWidthPx * 0.35) * squash,
+    endX + perpX * (bodyWidthPx * 0.24),
+    endY + perpY * (bodyWidthPx * 0.24)
+  );
+  ctx.quadraticCurveTo(
+    midX + perpX * (bodyWidthPx * 0.72),
+    midY + perpY * (bodyWidthPx * 0.72),
+    baseX + perpX * (bodyWidthPx * 0.46),
+    baseY + perpY * (bodyWidthPx * 0.46)
+  );
+  ctx.closePath();
+  ctx.fill();
+
+  // Crisp inner umbra core (shoulders & twin leg gap silhouette)
+  const gUmb = ctx.createLinearGradient(baseX, baseY, endX * 0.85 + baseX * 0.15, endY * 0.85 + baseY * 0.15);
+  gUmb.addColorStop(0.0, `rgba(1, 2, 7, ${(alpha * 0.92).toFixed(3)})`);
+  gUmb.addColorStop(0.65, `rgba(2, 4, 11, ${(alpha * 0.46).toFixed(3)})`);
+  gUmb.addColorStop(1.0, 'rgba(2, 4, 11, 0)');
+  ctx.fillStyle = gUmb;
+  ctx.beginPath();
+  ctx.moveTo(baseX - perpX * (bodyWidthPx * 0.28), baseY - perpY * (bodyWidthPx * 0.28));
+  ctx.quadraticCurveTo(
+    midX - perpX * (bodyWidthPx * 0.44),
+    midY - perpY * (bodyWidthPx * 0.44),
+    baseX + dirX * lenPx * 0.82,
+    baseY + dirY * lenPx * 0.82 * squash
+  );
+  ctx.quadraticCurveTo(
+    midX + perpX * (bodyWidthPx * 0.44),
+    midY + perpY * (bodyWidthPx * 0.44),
+    baseX + perpX * (bodyWidthPx * 0.28),
+    baseY + perpY * (bodyWidthPx * 0.28)
+  );
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawGroundProjectedHumanoidShadow(ctx, x, y, s, layoutW, layoutH, anchors, heroFireWake, heroPortalWake) {
+  // 1. Overhead oculus directional shadow (always present in dormant & lit sanctuary)
+  drawCastShadowVectorRibbon(
+    ctx,
+    x,
+    y + 1.5 * s,
+    0.42,
+    0.91,
+    (36 + 10 * heroPortalWake) * s,
+    20 * s,
+    0.58 - 0.14 * heroPortalWake,
+    0.66
+  );
+
+  // 2. Long Jade Spirit Gate forward-cast silhouette shadow down the causeway flagstones
+  if (heroPortalWake > 0.02) {
+    const pX = (anchors?.portalLight && Number.isFinite(anchors.portalLight.u)) ? layoutW * anchors.portalLight.u : x;
+    const pY = (anchors?.portalLight && Number.isFinite(anchors.portalLight.v)) ? layoutH * anchors.portalLight.v : (y - 120 * s);
+    let dx = x - pX;
+    let dy = Math.max(24 * s, y - pY);
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+    // Main cast body torso + tapered humanoid leg shadow reaching cleanly across foreground stones
+    drawCastShadowVectorRibbon(
+      ctx,
+      x,
+      y + 2 * s,
+      dx,
+      dy,
+      (124 * heroPortalWake) * s,
+      25 * s,
+      0.84 * heroPortalWake,
+      0.70
+    );
+    // Split leg shadow extension tips near distal end of the causeway shadow
+    const legAngleL = Math.atan2(dy, dx) - 0.09;
+    const legAngleR = Math.atan2(dy, dx) + 0.09;
+    drawCastShadowVectorRibbon(ctx, x - 6 * s, y + 2 * s, Math.cos(legAngleL), Math.sin(legAngleL), (108 * heroPortalWake) * s, 9.5 * s, 0.56 * heroPortalWake, 0.70);
+    drawCastShadowVectorRibbon(ctx, x + 6 * s, y + 2 * s, Math.cos(legAngleR), Math.sin(legAngleR), (108 * heroPortalWake) * s, 9.5 * s, 0.56 * heroPortalWake, 0.70);
+  }
+
+  // 3. Foreground Left & Right Lantern diagonal cross-shadows away from live 3D lantern coordinates
+  if (heroFireWake > 0.02) {
+    const lLx = (anchors?.lanternL && Number.isFinite(anchors.lanternL.u)) ? layoutW * anchors.lanternL.u : (x - 135 * s);
+    const lLy = (anchors?.lanternL && Number.isFinite(anchors.lanternL.v)) ? layoutH * anchors.lanternL.v : (y + 12 * s);
+    let dlx = x - lLx;
+    let dly = y - lLy;
+    const lenL = Math.hypot(dlx, dly) || 1;
+    dlx /= lenL;
+    dly /= lenL;
+    drawCastShadowVectorRibbon(ctx, x, y + 1.5 * s, dlx, dly, (72 * heroFireWake) * s, 18 * s, 0.64 * heroFireWake, 0.56);
+
+    const lRx = (anchors?.lanternR && Number.isFinite(anchors.lanternR.u)) ? layoutW * anchors.lanternR.u : (x + 135 * s);
+    const lRy = (anchors?.lanternR && Number.isFinite(anchors.lanternR.v)) ? layoutH * anchors.lanternR.v : (y + 12 * s);
+    let drx = x - lRx;
+    let dry = y - lRy;
+    const lenR = Math.hypot(drx, dry) || 1;
+    drx /= lenR;
+    dry /= lenR;
+    drawCastShadowVectorRibbon(ctx, x, y + 1.5 * s, drx, dry, (68 * heroFireWake) * s, 18 * s, 0.62 * heroFireWake, 0.56);
+  }
+
+  // 4. Crisp dual boot-sole contact AO anchoring feet physically onto the stone slabs
+  const soleA = Math.min(0.92, 0.64 + 0.14 * heroFireWake + 0.14 * heroPortalWake);
+  ctx.fillStyle = `rgba(1, 3, 9, ${soleA.toFixed(2)})`;
+  ctx.beginPath();
+  ctx.ellipse(x - 7.5 * s, y + 1.5 * s, 10 * s, 4.4 * s, -0.08, 0, Math.PI * 2);
+  ctx.ellipse(x + 7.5 * s, y + 1.5 * s, 10 * s, 4.4 * s, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = `rgba(2, 4, 10, ${(soleA * 0.68).toFixed(2)})`;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2.4 * s, 22 * s, 6.4 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
 
 function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
   const heroBase = heroState?.heroBase === 'sevf' ? 'sevf' : 'sev';
@@ -1401,17 +1562,18 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
     ? {
         ..._DEFAULT_TITLE_APPEARANCE,
         ...rawApp,
-        backProp: rawApp.backProp && rawApp.backProp !== 'none' ? rawApp.backProp : _DEFAULT_TITLE_APPEARANCE.backProp,
+        backProp: rawApp.backProp !== undefined ? rawApp.backProp : _DEFAULT_TITLE_APPEARANCE.backProp,
         hairColor: rawApp.hairColor || _DEFAULT_TITLE_APPEARANCE.hairColor,
         paletteId: rawApp.paletteId || _DEFAULT_TITLE_APPEARANCE.paletteId,
       }
     : _DEFAULT_TITLE_APPEARANCE;
   const dir = heroState?.dir || 'NE';
+  const anchors = typeof globalThis !== 'undefined' ? globalThis.__KIZUNA_TITLE_ANCHORS__ : null;
   let x = heroState?.x ?? layout.heroAnchor.x;
   let y = heroState?.y ?? layout.heroAnchor.y;
   if (heroState?.x == null && heroState?.y == null && layout.variant === 'title') {
     // Ground Happi dead-center on the live projected 3D sanctuary threshold inside the dark shadowed archway
-    const anchor = globalThis.__KIZUNA_TITLE_ANCHORS__?.hero;
+    const anchor = anchors?.hero;
     if (anchor && Number.isFinite(anchor.u) && Number.isFinite(anchor.v)) {
       x = layout.W * anchor.u;
       y = layout.H * anchor.v;
@@ -1448,7 +1610,14 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
   _heroEquipScratch.bladeFinish = bladeFinish;
   _heroEquipScratch.formId = formId;
 
-  // Prefer authentic painterly ASCII sprite from core_heroes.kpack.json (1,200+ luminous glyphs matching Lina/Frost!)
+  // Sync Title Hero lighting dynamically to live Start-Screen ritual ignition (dormant moonlight vs awakened portal + braziers!)
+  const isNorthFacing = dir === 'N' || dir === 'NE' || dir === 'NW';
+  const titleIg = (layout.variant === 'title' && typeof globalThis !== 'undefined' && Number.isFinite(globalThis.__KIZUNA_TITLE_IGNITION__))
+    ? Math.max(0, Math.min(1, globalThis.__KIZUNA_TITLE_IGNITION__))
+    : 1.0;
+  const heroFireWake = Math.max(0, Math.min(1, (titleIg - 0.12) / 0.56));
+  const heroPortalWake = Math.max(0, Math.min(1, (titleIg - 0.32) / 0.68));
+  const heroTitleMinLuma = isNorthFacing ? Math.round(92 + 12 * Math.max(heroFireWake * 0.45, heroPortalWake)) : 96;
   let kpackHeroBmp = heroState?.heroBmp || null;
   if (!kpackHeroBmp && heroState?.streamer?.rawPacks?.get) {
     const cPack = heroState.streamer.rawPacks.get('core_heroes');
@@ -1458,9 +1627,9 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
       const safeDir = (ent.poses?.idle?.[dir] || ent.dirs?.[dir]) ? dir : 'N';
       const rle = ent.poses?.idle?.[safeDir] || ent.dirs?.[safeDir] || ent.dirs?.S;
       if (rle && typeof heroState.streamer.getFrameBitmap === 'function') {
-        kpackHeroBmp = heroState.streamer.getFrameBitmap('core_heroes', `${ent.id}:idle:${safeDir}:title`, rle, cPack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, {
+        kpackHeroBmp = heroState.streamer.getFrameBitmap('core_heroes', `${ent.id}:idle:${safeDir}:title_lit`, rle, cPack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, {
           bodyOcclusion: 'silhouette_opaque',
-          foregroundMinLuma: 72,
+          foregroundMinLuma: heroTitleMinLuma,
           dpr: 2,
         });
       }
@@ -1500,7 +1669,8 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
       dir,
       cellW: ENGINE_CONSTANTS.CELL_W,
       cellH: ENGINE_CONSTANTS.CELL_H,
-      foregroundMinLuma: 72,
+      foregroundMinLuma: heroTitleMinLuma,
+      backlitRim: isNorthFacing ? '#9feae2' : '#d6f5ee',
       visibleBodyPx: Math.round(heightPx),
       frostBenchmarkPx: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
     };
@@ -1511,28 +1681,101 @@ function drawCanonicalHappiOnStage(ctx, layout, heroState, tick, animScale) {
     _titleRigHelpers.scaleOverridePreCompensated = isKpack;
     _titleRigHelpers.showWeaponGlint = Boolean(!isKpack && (lHand || rHand || heroState?.weaponName || weaponType));
     _titleRigHelpers.noRim = false;
+    // Restore crisp dark obsidian exterior contour so ONLY directional physical gradients carry outer glow!
     _titleRigHelpers.rimColor = '#03060a';
-    _titleRigHelpers.rimWidth = 1.25;
-    _titleRigHelpers.rimAlpha = 0.88;
+    _titleRigHelpers.rimWidth = 1.15;
+    _titleRigHelpers.rimAlpha = 0.64;
+
+    // Physical multi-source light-transport envelope computed directly from the 3D Sanctuary's live light anchors!
+    const _hEnv = _titleHeroLightEnv;
+    const _sLights = _titleSanctuaryLightsScratch;
+    // 0: Overhead Oculus Moonlight (subtle cool sculpt on crown & shoulders)
+    _sLights[0].intensity = 0.42 + 0.08 * titleIg;
+    _sLights[0].rgb = titleIg > 0.2 ? [132, 186, 218] : [124, 156, 198];
+    // 1: Jade Spirit Gate Backlight (synced directly to live projected portalLight anchor)
+    _sLights[1].sourcePosition.x = (anchors?.portalLight && Number.isFinite(anchors.portalLight.u)) ? layout.W * anchors.portalLight.u : x;
+    _sLights[1].sourcePosition.y = (anchors?.portalLight && Number.isFinite(anchors.portalLight.v)) ? layout.H * anchors.portalLight.v : (y - heightPx * 1.10);
+    _sLights[1].radius = 360 * layout.s;
+    _sLights[1].intensity = 1.32 * heroPortalWake;
+    _sLights[1].rgb = [98, 224, 218];
+    // 2: Left Foreground Lantern (warm amber side rim grazing left cloak & arm)
+    _sLights[2].sourcePosition.x = (anchors?.lanternL && Number.isFinite(anchors.lanternL.u)) ? layout.W * anchors.lanternL.u : (x - 112 * layout.s);
+    _sLights[2].sourcePosition.y = (anchors?.lanternL && Number.isFinite(anchors.lanternL.v)) ? layout.H * anchors.lanternL.v : (y - heightPx * 0.28);
+    _sLights[2].radius = 300 * layout.s;
+    _sLights[2].intensity = 1.28 * heroFireWake;
+    _sLights[2].rgb = [255, 182, 84];
+    // 3: Right Foreground Lantern (warm amber cross-rim grazing right cloak & hip)
+    _sLights[3].sourcePosition.x = (anchors?.lanternR && Number.isFinite(anchors.lanternR.u)) ? layout.W * anchors.lanternR.u : (x + 120 * layout.s);
+    _sLights[3].sourcePosition.y = (anchors?.lanternR && Number.isFinite(anchors.lanternR.v)) ? layout.H * anchors.lanternR.v : (y - heightPx * 0.30);
+    _sLights[3].radius = 300 * layout.s;
+    _sLights[3].intensity = 1.24 * heroFireWake;
+    _sLights[3].rgb = [255, 178, 76];
+    // 4: Left Outer Dais Brazier (subtle distant warm edge)
+    _sLights[4].sourcePosition.x = (anchors?.brazierL && Number.isFinite(anchors.brazierL.u)) ? layout.W * anchors.brazierL.u : (x - 185 * layout.s);
+    _sLights[4].sourcePosition.y = (anchors?.brazierL && Number.isFinite(anchors.brazierL.v)) ? layout.H * anchors.brazierL.v : (y - heightPx * 0.85);
+    _sLights[4].radius = 350 * layout.s;
+    _sLights[4].intensity = 0.72 * heroFireWake;
+    _sLights[4].rgb = [255, 158, 62];
+    // 5: Right Outer Dais Brazier (subtle distant warm edge)
+    _sLights[5].sourcePosition.x = (anchors?.brazierR && Number.isFinite(anchors.brazierR.u)) ? layout.W * anchors.brazierR.u : (x + 185 * layout.s);
+    _sLights[5].sourcePosition.y = (anchors?.brazierR && Number.isFinite(anchors.brazierR.v)) ? layout.H * anchors.brazierR.v : (y - heightPx * 0.85);
+    _sLights[5].radius = 350 * layout.s;
+    _sLights[5].intensity = 0.68 * heroFireWake;
+    _sLights[5].rgb = [255, 158, 62];
+    // 6: Causeway Flagstone Ground Bounce (soft warm-jade reflection on boots)
+    _sLights[6].sourcePosition.x = x;
+    _sLights[6].sourcePosition.y = y + 16 * layout.s;
+    _sLights[6].radius = 210 * layout.s;
+    _sLights[6].intensity = 0.16 + 0.50 * Math.max(heroFireWake * 0.78, heroPortalWake);
+    _sLights[6].rgb = heroPortalWake > 0.35 ? [148, 212, 206] : [214, 176, 118];
+
+    computeSpriteLightingEnvelope(x, y - heightPx * 0.48, _sLights, {
+      tick,
+      animScale: Math.max(0.25, animScale),
+      materialResponse: 'CLOTH',
+      exposure: isNorthFacing ? 0.92 : 0.84,
+      maxBackAlpha: 0.72,
+      maxSideAlpha: 0.66,
+      maxBounceAlpha: 0.32,
+      maxCoreAlpha: 0.01,
+    }, _hEnv);
+
+    _titleRigHelpers.lightEnv = _hEnv;
+    _titleRigHelpers.lightStrength = 0.98;
+    _titleRigHelpers.lightAlpha = 0.66 + 0.22 * Math.max(heroFireWake * 0.8, heroPortalWake);
+    _titleRigHelpers.lightBlend = 'screen';
+    _titleRigHelpers.selfShadowAlpha = isNorthFacing
+      ? (0.36 + 0.16 * Math.max(heroFireWake * 0.5, heroPortalWake))
+      : 0.22;
+    _titleRigHelpers.selfShadowRgb = heroPortalWake > 0.35 ? [8, 16, 30] : [10, 14, 28];
 
     ctx.save();
     if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
-    // Ground-anchored contact occlusion shadow right beneath Happi's boots (keeps archway behind head 100% calm)
-    ctx.fillStyle = 'rgba(2, 4, 10, 0.62)';
-    ctx.beginPath();
-    ctx.ellipse(x, y + 2 * layout.s + breatheY, 26 * layout.s, 8 * layout.s, 0, 0, Math.PI * 2);
-    ctx.fill();
+    drawGroundProjectedHumanoidShadow(
+      ctx,
+      x,
+      y + breatheY,
+      layout.s,
+      layout.W,
+      layout.H,
+      anchors,
+      heroFireWake,
+      heroPortalWake
+    );
     renderHeroAvatarRig(ctx, _titleStateProxy, _titleHeroProxy, heroState?.streamer || null, liveSprite, _titleRigHelpers);
 
-    // Crisp ASCII ground bounce marks flanking Happi's grounded shadow (zero smooth radial gradients!)
+    // Subtle ground bounce glint flanking Happi's grounded shadow (synced to active portal + lanterns)
     ctx.font = `700 ${Math.max(8, Math.round(9 * layout.s))}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.globalAlpha = 0.34;
-    ctx.fillStyle = '#93c5fd';
-    ctx.fillText('· : ·', x - 14 * layout.s, y + 4 * layout.s + breatheY);
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillText('· : ·', x + 14 * layout.s, y + 4 * layout.s + breatheY);
+    ctx.globalAlpha = 0.18 + 0.22 * heroPortalWake;
+    ctx.fillStyle = heroPortalWake > 0.2 ? '#7eeef5' : '#8fb8e6';
+    ctx.fillText('· : ·', x - 15 * layout.s, y + 4 * layout.s + breatheY);
+    if (heroFireWake > 0.05) {
+      ctx.globalAlpha = 0.36 * heroFireWake;
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('· : ·', x + 15 * layout.s, y + 4 * layout.s + breatheY);
+    }
     ctx.globalAlpha = 1;
 
     const [gr, gg, gb] = resolveHeroLanternRgb(heroState);
@@ -1598,10 +1841,10 @@ export function renderCitadelSceneCanvas(ctx, width, height, opts = {}) {
   const animScale = reducedMotion ? 0 : envAnim;
 
   if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
-  const { gbuf, layout } = getOrBakeCitadelStage(variant, W, H);
+  const layout = buildCitadelSceneLayout(W, H, variant);
 
   // Prefer Real 3D Three.js Cathedral + GPU GLSL Post-Process ASCII Shader (PCFSoftShadowMap + FogExp2);
-  // gracefully fall back to the CPU analytic raycast G-buffer in Node / non-WebGL environments.
+  // gracefully fall back to the CPU analytic raycast G-buffer only in Node / non-WebGL environments.
   const usedWebgl3D = !opts.forceCpuFallback && renderTitleCathedral3D(ctx, W, H, {
     variant,
     tick,
@@ -1612,6 +1855,7 @@ export function renderCitadelSceneCanvas(ctx, width, height, opts = {}) {
     heroState: opts.heroState ?? null,
   });
   if (!usedWebgl3D) {
+    const { gbuf } = getOrBakeCitadelStage(variant, W, H);
     if (ensureRasterBuffer()) {
       render3DCitadelToBuffer(gbuf, layout, opts.heroState ?? null, tick, animScale);
       _rastCtx.putImageData(_rastImg, 0, 0);
@@ -1622,8 +1866,9 @@ export function renderCitadelSceneCanvas(ctx, width, height, opts = {}) {
     }
   }
 
-  // Subtle decorative rising embers & dust motes (preserves accessibility toggle & test contract)
-  if (decorativeVfx && animScale > 0) {
+  // Legacy 2D fallback embers & reflection bands ONLY when 3D WebGL scene is unavailable
+  // (Prevents stale outdoor 2D brazier coordinates and orphan screen-space dust motes from floating over 3D Concept C!)
+  if (!usedWebgl3D && decorativeVfx && animScale > 0) {
     ctx.save();
     const t = tick * animScale;
     ctx.font = `700 ${Math.max(8, Math.round(10 * layout.s))}px "JetBrains Mono", monospace`;
@@ -1642,21 +1887,8 @@ export function renderCitadelSceneCanvas(ctx, width, height, opts = {}) {
         ctx.fillText(DUST_GLYPHS[ei & 3], ex, ey);
       }
     }
-    for (let di = 0; di < 12; di++) {
-      const life = ((t * 0.0014 + di * 0.083) % 1);
-      const dx = W * (0.28 + ((di * 0.137 + Math.sin(t * 0.008 + di) * 0.022) % 0.68));
-      const dy = H * (0.94 - life * 0.86);
-      // Keep the dark sanctuary doorway silhouette behind Happi calm and readable
-      if (dx >= W * 0.42 && dx <= W * 0.58 && dy >= H * 0.41 && dy <= H * 0.66) continue;
-      const a = Math.sin(life * Math.PI) * 0.42;
-      if (a < 0.08) continue;
-      ctx.globalAlpha = a;
-      ctx.fillStyle = (di % 3 === 0) ? '#7dd3fc' : '#fed7aa';
-      ctx.fillText(DUST_GLYPHS[di & 3], dx, dy);
-    }
     ctx.globalAlpha = 1;
 
-    // Grounded floorSpill light reflection bands below braziers & mirror portal
     for (const l of layout.lights) {
       if (!l.floorSpill) continue;
       const sp = l.floorSpill;
@@ -1684,4 +1916,5 @@ export function renderCitadelSceneCanvas(ctx, width, height, opts = {}) {
 
 export function clearCitadelSceneCache() {
   _SCENE_CACHE.clear();
+  _LAYOUT_CACHE.clear();
 }

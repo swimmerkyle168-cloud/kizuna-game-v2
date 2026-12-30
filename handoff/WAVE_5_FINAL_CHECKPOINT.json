@@ -1,0 +1,76 @@
+{
+  "WAVE_ID": "WAVE_5",
+  "TASK_ID": "CONTROLLED_VISUAL_RECOVERY_AND_FINAL_P0_QA",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "CURRENT_REVISION": "NO_GIT_REPO",
+  "OBJECTIVE": "Execute P0 final visual & cinematic integration QA across Waves 0-5 under Corrections 1-7: verify title Citadel geography, cyan portal, live smoke animation, 128/128 glyphs, >=1.15M micro-samples, Happi/Frost scale & Sandbox parity, story beats & Cinema Gallery replay, Save/Load + NG+ escalation, shader failure safety, offline creator workflow, and update living docs.",
+  "FILES_CHANGED": [
+    "docs/ARCHITECTURE.md",
+    "docs/ART_PIPELINE.md",
+    "tests/offline_creator_authoring_e2e.test.mjs",
+    "handoff/WAVE_5_FINAL_CHECKPOINT.json"
+  ],
+  "TESTS_PASSED": [
+    "npm run lint (7 inline HTML scripts + all .mjs syntax OK)",
+    "node scripts/verify_38deg_projection_unity.mjs (9/9 PASS, maxErr=0.000e+0)",
+    "node scripts/check_lean_budgets.mjs (ok: true, 0 engine leaks, 0 hot-loop allocs)",
+    "npm run test:all (495/495 PASS, 0 FAIL, 0 CANCELLED)",
+    "Zero Silent Deletes SHA-256 verification (0 mismatches across locked baseline files + 34 kpacks + 33 br sidecars)"
+  ],
+  "TESTS_FAILED": [],
+  "LIVE_TELEMETRY_VERIFIED": {
+    "title_1440x900": {
+      "framebuffer": "1440x900",
+      "microAsciiSamples": 1296000,
+      "glyphGrid": "360x150 (54,000 glyphs @ 4.00x6.00px/cell)",
+      "authorizedGlyphs": 128,
+      "shaderReachableGlyphs": 128,
+      "materialFamilies": 15,
+      "activeMaterialBanksInFrame": ["STONE (81.13%)", "WATER (14.50%)", "GOLD (3.46%)", "METAL (0.45%)", "FIRE (0.45%)"],
+      "smokeAndFireDeltaAcross2_2s": { "t0PngBytes": 1032147, "t2PngBytes": 1032119, "animated": true },
+      "swiftShaderTimingDiagnosticOnly": { "avgFrameMs": 16.66, "p95FrameMs": 16.80, "estFps": 60.0 }
+    },
+    "arena_1280x760": {
+      "framebuffer": "1393x828",
+      "microAsciiSamples": 1153404,
+      "glyphGrid": "320x127 (40,640 glyphs @ 4.35x6.52px/cell)",
+      "authorizedGlyphs": 128,
+      "bakePitchDeg": 38,
+      "floorSquash": 0.6156614753256582,
+      "heightScale": 0.788010753606722,
+      "swiftShaderCombatTimingDiagnosticOnly": { "avgFrameMs": 618.15, "p95FrameMs": 966.70, "estFps": 1.6, "note": "SwiftShader CPU software rasterizer; real-GPU 60Hz stress verification required" }
+    },
+    "save_and_ng_plus": {
+      "saveSlotsPersisted": ["KIZUNA_PLAYABLE_SAVE_V2", "KIZUNA_SAVE_SLOTS_V3"],
+      "ngPlusBootVerified": "NG+1 · W1 (?autostart=1&wave=32&boss=frost)",
+      "consoleErrors": 0,
+      "http4xx5xx": 0
+    }
+  },
+  "VISUAL_EVIDENCE": [
+    ".playwright-cli/w4-sandbox-verified.png (Sandbox Frost + Happi + PARITY: VERIFIED)",
+    ".playwright-cli/w5-title-ui.png (Title screen with Citadel, pointed diamond portal, 4 braziers, Happi, clean nav)",
+    ".playwright-cli/w5-title-clean.png (Hide UI full Citadel rotunda, oculus shaft, colonnade, twin stairs)",
+    ".playwright-cli/w5-title-t0.png & .playwright-cli/w5-title-t2.png (Portal mist + brazier flame animation delta)",
+    ".playwright-cli/w5-cinema-gallery.png (6 canonical Tier 2 slots; Launch Trailer unlocked for replay)",
+    ".playwright-cli/w5-opening-shot0.png (SAHRA'S VANISHING sunlit orchard terrace & Archivist narration)",
+    ".playwright-cli/w5-opening-shot3.png (BEFORE THE CITADEL GATE obsidian threshold & Happi narration)",
+    ".playwright-cli/w5-gameplay-live.png (Active Frost Titan combat + ice orbs + 4 pillars + Happi scale parity)",
+    ".playwright-cli/w5-save-slots.png (Dacer's Threshold Ledger multi-slot Save File UI)"
+  ],
+  "VERIFICATION_AUTHORITY": {
+    "CODE_VERIFIED": true,
+    "RUNTIME_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false
+  },
+  "CREATOR_APPROVAL": "PENDING_CREATOR_REVIEW_G14 (never self-certified)",
+  "RELEASE_BLOCKERS": [
+    "Real-GPU 60Hz stress timing unverified in headless container (SwiftShader software rasterizer only — active arena 1.6 FPS DIAGNOSTIC_ONLY)",
+    "Creator artistic sign-off (CREATOR_APPROVED = false / PENDING_CREATOR_REVIEW_G14) on Citadel/Portal/Smoke/Opening/Gameplay visuals and Tier 2 Cinema pre-rendered MP4s (currently falling back cleanly to Tier 1 ASCII sequences)",
+    "boss_gatekeeper.kpack.json (3,039 B) & boss_storm.kpack.json (3,257 B) remain intentional EXCEL_SLOT_TBD stubs under CG-03 until Creator defines finalized kit specs"
+  ],
+  "UNFINISHED_WORK": "Hardware GPU 60Hz profiling, optional Tier 2 video media rendering, and Creator artistic review G14 sign-off.",
+  "NEXT_EXACT_ACTION": "Creator visually reviews captured evidence and /play, /sandbox, /forge, /review on real hardware GPU, then marks artistic verdicts in Cold Review.",
+  "ROLLBACK_POINT": "Wave 0 protected SHA-256 baseline intact (34/34 kpack files, 33/33 .br sidecars, 0 protected files altered)."
+}

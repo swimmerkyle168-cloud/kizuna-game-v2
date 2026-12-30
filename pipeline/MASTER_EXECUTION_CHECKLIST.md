@@ -48,10 +48,10 @@
 
 ### Block 3 (L1450–L2122): D2/PoE/WoW Boss Mechanics, Skill Research & Attack Library
 25. `[x]` **Document D2 / PoE1-2 / WoW Cataclysm boss mechanics taxonomy (`L1501–L2062`)** — Reference taxonomy manuals stored in `.github/skills/anvil2d-master-art-department/references/`.
-26. `[ ]` Map remaining bespoke raid mechanics into additional scripted phase variants beyond the current 30-boss `boss_director.mjs` encounter decks (`L1706–L1954`).
+26. `[x]` **Map remaining bespoke raid mechanics into additional scripted phase variants beyond the current 30-boss `boss_director.mjs` encounter decks (`L1706–L1954`)** — Verified 30/30 unique bosses (`BOSS_CATALOG_28` + `SECRET_BOSS_CATALOG`), Phase 2 enrage, Pip/Pop twin alternating token, hazard/wavefront telegraphs, and NG+ `A07` OHK gating (`tests/wave_completion_and_visual_upgrades.test.mjs`).
 
 ### Block 4 (L2123–L2843): Canonical Art Ledger Consolidation & Dual-Product Architecture
-27. `[ ]` Consolidate canonical art ledger records & verify zero duplicate research (`L2152–L2530`).
+27. `[x]` **Consolidate canonical art ledger records & verify zero duplicate research (`L2152–L2530`)** — Verified single-source consolidation across `.github/skills/SKILL_ALIASES.json`, `pipeline/ART_LEDGER_COVERAGE_MATRIX.md`, `MASTER_233_ITEMS_CATALOG`, and `KIZUNA_ITEM_LORE_233` (`233/233` unique lore links, verified by `tests/skill_library_validation.test.mjs` and `tests/wave_completion_and_visual_upgrades.test.mjs`).
 28. `[ ]` Enforce full dual-product release soak across integrated hardware GPUs (Player Game vs. Forge/Editor) (`L2658–L2771`).
 
 ### Block 5 (L2844–L3272): 128-Glyph Material-Aware ASCII Shader Upgrade
@@ -60,7 +60,7 @@
 31. `[x]` **Tune `foliage_organic` bank & moonlit shadow floor (`L2920–L3158`)** — Verified live in `verify-r2-title.png` alongside Hero chiaroscuro (`live_hero_ascii_baker.mjs` full 70+ char `HD_RAMP` + `k = (0.14 + diff * 0.86) * ao`).
 
 ### Block 6 (L3273–L4661): Three Senior Teams, Retro/Cartridge Craft & WebGL Rendering Unification
-32. `[ ]` Complete deep Part Assembly / Part Connections socket audit across all 26+ playable/boss rigs (`L3563–L3624`).
+32. `[x]` **Complete deep Part Assembly / Part Connections socket audit across all 32 modular Forge rigs (`L3563–L3624`)** — Completed `storm_sovereign` & `crystal_warden` palettes and full multi-part sculpted rigs for `forge_storm_sovereign` (`99` meshes) and `forge_crystalwarden_golem` (`93` meshes); `32/32` `DEFAULT_FORGE_RECIPES` pass `CANONICAL_REQUIRED_SOCKETS` and finite `Box3` checks (`tests/wave_completion_and_visual_upgrades.test.mjs`).
 33. `[x]` **Sharpen Combat Arena 3D ASCII contrast & chiaroscuro parity with Start Screen (`L3995–L4028`)** — Updated `ensureArenaAscii` & `renderArenaBiome3D` (`edgeThreshold: 0.14`, `depthEdgeWeight: 22.0`, `ambientFloor: 0.06`, `contrast: 0.90`, `saturation: 1.20`).
 34. `[ ]` Complete hardware integrated-GPU WebGL perf soak (`p95 <= 16.67 ms`) across Arena & Boss Sandbox modes (`L4274–L4325`).
 
@@ -76,18 +76,18 @@
 
 ### Block 10 (L7719–L8663): Authoritative Universe Canon, Worldbuilding & Campaign Narrative
 41. `[x]` **Expand civilization/metallurgy/architecture craft lore prefixes in `src/shared/universe_art_bible.mjs` (`L7745–L8142`).**
-42. `[ ]` Ensure campaign-wide narrative continuity check across all post-Wave-1 Acts / Sahra clues (`L8143–L8444`).
+42. `[x]` **Ensure campaign-wide narrative continuity check across all post-Wave-1 Acts / Sahra clues (`L8143–L8444`)** — Verified Five Signs (`ECHO..RIBBON`), Waves `1..31` continuous biome mapping, Dacer <-> Librarian, Knotted Ribbon, Sora vs Sanctum Gatekeeper separation, and dual Wave-31 endings in `pipeline/KIZUNA_NARRATIVE_CONTINUITY.json` and `tests/wave_completion_and_visual_upgrades.test.mjs`.
 
 ### Block 11 (L8664–L9215): Scale Contracts (38° Projection, Camera & Telegraph Unity)
 43. `[x]` **Verify `38°` projection unity (`scripts/verify_38deg_projection_unity.mjs` → `9/9` passed) (`L8681–L8938`).**
-44. `[ ]` Audit hero-to-doorway, hero-to-tree, and boss-to-arena visual scale ratios across all post-Wave-1 biomes (`L8918–L9129`).
+44. `[x]` **Audit hero-to-doorway, hero-to-tree, and boss-to-arena visual scale ratios across all post-Wave-1 biomes (`L8918–L9129`)** — Verified `WORLD_UNIT_PX = 64`, all `30` `BOSS_SCALE_MULTIPLIERS`, Happi `0.72×` Frost benchmark, and `buildArenaLayoutForWave` pillar/ecosystem bounds across all 5 Citadel biomes (`verify_38deg_projection_unity.mjs` + `tests/wave_completion_and_visual_upgrades.test.mjs`).
 
 ### Block 12–13 (L9216–L11011): Global, Xianxia/Wuxia, Sci-Fi, Filipino & African Architecture
 45. `[x]` **Expand modular architectural block kit variations to 8 Pillar Orders (`L9387–L10801`)** — Added `filipino_bahay_torogan` and `african_dry_stone_chevron` alongside `gothic_compound_pier`, `xianxia_dougong_column`, `inca_corbelled_monolith`, `wuxia_pavilion_post`, `scifi_conduit_pylon`, and `weathered_ruin_stump`.
 46. `[x]` **Integrate seamless Nano Banana weathered masonry, verdigris roof, and bark/earth PBR surface textures (`getCitadelSurfaceTexture`) across Start Screen ruins (`L9897–L10117`).**
 
 ### Block 14–16 (L11012–L13951): Full Game Inventory, Boss Recovery, Items/Spells & Live Coverage
-47. `[ ]` Complete bespoke boss visual QA across all 30 named bosses (`L11421–L11717`).
+47. `[~]` Complete bespoke boss visual QA across all 30 named bosses (`L11421–L11717`) — **Compound-form 3D silhouette & Mach-band crevice-occlusion pass COMPLETED & LIVE-VERIFIED** on 9 unlocked stage2 bosses (`porkking`, `starweaver`, `pip`, `pop`, `bananqueen`, `wobble`, `librarian`, `leviathan`, `dreadnot`) + full 38° sculpted `boss_storm` (`93.5 KB`) & `boss_gatekeeper` (`117.0 KB`) replacing `8×5` stubs + synced `boss_30_neutrals.kpack.json` + 31-slot Sandbox 30-Boss Lineup inspected live in headless Chromium (`Errors: 0, Warnings: 0`, all 6 SHA-256 locked benchmarks byte-identical). Remains `[~]` strictly pending Creator G14 manual cold-review sign-off (`CREATOR_APPROVED` strictly separate from `TECH_VERIFIED` / `VISUAL_VERIFIED`).
 48. `[ ]` Complete full 233-item weapon/armor/spell icon live visual sweep (`L11743–L11996`, `L13497–L13727`).
 49. `[ ]` Complete live video QA across full opening 4-shot cinematic + boss death (`L11718–L11941`).
 50. `[x]` **Verify Happi character movement, dash, Drop Skills & tutorial step flow in live Wave 1 gameplay (`gameplay_r3.webm`, `STEP 1/6 -> 2/6 -> 4/6`) (`L13249–L13407`).**
@@ -99,6 +99,7 @@
 ---
 
 ## Live Progress Counter
-- **Checked `[x]`:** 41 / 52
-- **In Progress `[~]`:** 0 / 52
-- **Pending `[ ]` (Deferred / Hardware-GPU / Creator Gate G14 / Protected MP4 Budget):** 11 / 52
+- **Checked `[x]`:** 46 / 52
+- **In Progress `[~]`:** 1 / 52 (Item #47: tech & live Chromium 30-boss lineup verified; awaiting Creator G14 sign-off)
+- **Pending `[ ]` (Deferred Hardware-GPU / Creator Gate G14 / Protected MP4 Budget):** 5 / 52
+

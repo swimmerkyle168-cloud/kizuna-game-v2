@@ -198,11 +198,19 @@ export function createDreadnought3DRig() {
     bones.chest.add(pVein);
 
     for (let sp = 0; sp < 2; sp++) {
-      const fin = makePartMesh(new THREE.ConeGeometry(0.030, 0.13, 4), DREAD_MATS.ancientGold, `DREAD_PAULDRON_FIN_${side}_${sp}`);
+      const fin = makePartMesh(new THREE.ConeGeometry(0.032, 0.14, 4), DREAD_MATS.ancientGold, `DREAD_PAULDRON_FIN_${side}_${sp}`);
       fin.position.set(sgn * (0.36 + sp * 0.11), 0.48 - sp * 0.04, 0.0);
       fin.rotation.z = -sgn * (0.18 + sp * 0.24);
       bones.chest.add(fin);
     }
+    // Angled beveled relic hood-flanges breaking boxy torso corners into sharp ancient citadel silhouettes
+    const hoodFlange = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.20, 0.14], [sgn * 0.26, -0.04], [sgn * 0.10, -0.14]], 0.045, 0.008),
+      DREAD_MATS.obsidianAlloy, `DREAD_HOOD_FLANGE_${side}`
+    );
+    hoodFlange.position.set(sgn * 0.24, 0.34, 0.14);
+    hoodFlange.rotation.y = -sgn * 0.34;
+    bones.chest.add(hoodFlange);
   }
 
   // 6. Ancient Sentinel Relic Helm (Obsidian + Ivory Faceplate + Gilded Crown Crest + Dual Cyan/Crimson Visor)
@@ -1128,50 +1136,93 @@ export function createLeviathan3DRig() {
   bellyPlate.position.set(0, 0.14, 0.18);
   bones.chest.add(bellyPlate);
 
-  const scar = makePartMesh(new THREE.BoxGeometry(0.26, 0.036, 0.05), LEV_MATS.scarRed, 'LEV_CHEST_SCAR');
-  scar.position.set(-0.04, 0.22, 0.295);
+  // Sculpted Pectoral Muscle Plates + 3-Slit Dark Gill Rakers + Draped Shipwreck Iron Shoulder Chain
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const pecRidge = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.22, 0.04], [sgn * 0.20, -0.14], [sgn * 0.02, -0.12]], 0.065, 0.014),
+      LEV_MATS.sharkTop, `LEV_PEC_RIDGE_${side}`
+    );
+    pecRidge.position.set(sgn * 0.06, 0.26, 0.21);
+    pecRidge.rotation.y = -sgn * 0.24;
+    bones.chest.add(pecRidge);
+    const shFin = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.24, 0.22], [sgn * 0.16, 0.0], [sgn * 0.04, -0.06]], 0.032, 0.008),
+      LEV_MATS.sharkTop, `LEV_SHOULDER_FIN_${side}`
+    );
+    shFin.position.set(sgn * 0.30, 0.26, -0.04);
+    shFin.rotation.y = -sgn * 0.26;
+    bones.chest.add(shFin);
+    for (let g = 0; g < 3; g++) {
+      const gill = makePartMesh(new THREE.BoxGeometry(0.028, 0.11, 0.055), LEV_MATS.scarRed, `LEV_GILL_${side}_${g}`);
+      gill.position.set(sgn * (0.25 + g * 0.022), 0.24 - g * 0.055, 0.14 - g * 0.035);
+      gill.rotation.z = sgn * 0.22;
+      bones.chest.add(gill);
+    }
+  }
+  for (let ch = 0; ch < 6; ch++) {
+    const link = makePartMesh(new THREE.TorusGeometry(0.056, 0.018, 6, 12), LEV_MATS.anchorIron, `LEV_CHEST_CHAIN_${ch}`);
+    link.position.set(-0.24 + ch * 0.095, 0.34 - ch * 0.065, 0.24 + Math.sin(ch * 0.6) * 0.05);
+    link.rotation.set(0.3, (ch % 2) * 0.9, 0.52);
+    bones.chest.add(link);
+  }
+
+  const scar = makePartMesh(new THREE.BoxGeometry(0.28, 0.038, 0.05), LEV_MATS.scarRed, 'LEV_CHEST_SCAR');
+  scar.position.set(-0.04, 0.22, 0.30);
   scar.rotation.z = 0.45;
   bones.chest.add(scar);
 
   // Towering Swept Shark Dorsal Fin on Back
   const dorsalFin = makePartMesh(
-    createExtrudedGeo([[0, 0], [0, 0.68], [-0.46, 0.42], [-0.26, 0.04]], 0.055, 0.010),
+    createExtrudedGeo([[0, 0], [0, 0.72], [-0.48, 0.44], [-0.28, 0.04]], 0.058, 0.010),
     LEV_MATS.sharkTop, 'LEV_DORSAL_FIN'
   );
   dorsalFin.rotation.y = Math.PI * 0.5;
   dorsalFin.position.set(0, 0.04, -0.22);
   bones.chest.add(dorsalFin);
 
-  // Unmistakable Elongated Great-White Shark Head + Pointed Snout + Wide Toothy Jaws!
-  const cranium = makePartMesh(new THREE.SphereGeometry(0.21, 12, 10), LEV_MATS.sharkTop, 'LEV_SHARK_HEAD');
-  cranium.scale.set(1.06, 0.92, 1.25);
+  // Unmistakable Elongated Great-White Shark Head: Armored Brow Ridges, Pointed Snout, Gaping Maw & Upper+Lower Fangs!
+  const cranium = makePartMesh(new THREE.SphereGeometry(0.215, 12, 10), LEV_MATS.sharkTop, 'LEV_SHARK_HEAD');
+  cranium.scale.set(1.08, 0.92, 1.26);
   cranium.position.set(0, 0.14, 0.06);
   bones.head.add(cranium);
 
-  const snout = makePartMesh(new THREE.ConeGeometry(0.165, 0.36, 10), LEV_MATS.sharkTop, 'LEV_SHARK_SNOUT');
+  const snout = makePartMesh(new THREE.ConeGeometry(0.17, 0.38, 10), LEV_MATS.sharkTop, 'LEV_SHARK_SNOUT');
   snout.rotation.x = Math.PI * 0.46;
-  snout.scale.set(1.08, 1.0, 0.68);
-  snout.position.set(0, 0.19, 0.28);
+  snout.scale.set(1.10, 1.0, 0.68);
+  snout.position.set(0, 0.19, 0.29);
   bones.head.add(snout);
 
-  const lowerJaw = makePartMesh(new THREE.BoxGeometry(0.22, 0.075, 0.28), LEV_MATS.bellyPale, 'LEV_LOWER_JAW');
-  lowerJaw.position.set(0, 0.04, 0.20);
-  lowerJaw.rotation.x = 0.18;
+  const mawVoid = makePartMesh(new THREE.BoxGeometry(0.21, 0.085, 0.22), LEV_MATS.scarRed, 'LEV_MAW_INTERIOR');
+  mawVoid.position.set(0, 0.088, 0.21);
+  bones.head.add(mawVoid);
+
+  const lowerJaw = makePartMesh(new THREE.BoxGeometry(0.23, 0.075, 0.29), LEV_MATS.bellyPale, 'LEV_LOWER_JAW');
+  lowerJaw.position.set(0, 0.032, 0.21);
+  lowerJaw.rotation.x = 0.20;
   bones.head.add(lowerJaw);
 
   for (let t = -2; t <= 2; t++) {
-    const fangTop = makePartMesh(new THREE.ConeGeometry(0.020, 0.065, 4), LEV_MATS.fangWhite, `LEV_FANG_TOP_${t + 2}`);
-    fangTop.position.set(t * 0.042, 0.125, 0.32 - Math.abs(t) * 0.032);
+    const fangTop = makePartMesh(new THREE.ConeGeometry(0.022, 0.072, 4), LEV_MATS.fangWhite, `LEV_FANG_TOP_${t + 2}`);
+    fangTop.position.set(t * 0.044, 0.125, 0.33 - Math.abs(t) * 0.032);
     fangTop.rotation.x = Math.PI;
     bones.head.add(fangTop);
+    if (Math.abs(t) <= 1) {
+      const fangBot = makePartMesh(new THREE.ConeGeometry(0.018, 0.058, 4), LEV_MATS.fangWhite, `LEV_FANG_BOT_${t + 1}`);
+      fangBot.position.set(t * 0.055, 0.075, 0.31 - Math.abs(t) * 0.028);
+      bones.head.add(fangBot);
+    }
   }
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const eye = makePartMesh(new THREE.SphereGeometry(0.034, 7, 5), LEV_MATS.eyeCyan, `LEV_EYE_${side}`, { forceGlyph: '@' });
-    eye.position.set(sgn * 0.135, 0.19, 0.20);
+    const brow = makePartMesh(new THREE.BoxGeometry(0.11, 0.045, 0.18), LEV_MATS.sharkTop, `LEV_BROW_RIDGE_${side}`);
+    brow.position.set(sgn * 0.125, 0.235, 0.20);
+    brow.rotation.z = -sgn * 0.24;
+    bones.head.add(brow);
+    const eye = makePartMesh(new THREE.SphereGeometry(0.036, 7, 5), LEV_MATS.eyeCyan, `LEV_EYE_${side}`, { forceGlyph: '@' });
+    eye.position.set(sgn * 0.142, 0.19, 0.21);
     bones.head.add(eye);
   }
 
-  // Muscular Fin-Vaned Arms
+  // Muscular Fin-Vaned Arms + Shipwreck Wrist Shackles
   addSculptedHumanLimbs(bones, {
     upperArm: LEV_MATS.sharkTop,
     forearm: LEV_MATS.sharkTop,
@@ -1182,34 +1233,44 @@ export function createLeviathan3DRig() {
   });
   for (const [sgn, side, fArm] of [[-1, 'R', bones.forearm_R], [1, 'L', bones.forearm_L]]) {
     const armFin = makePartMesh(
-      createExtrudedGeo([[0, 0], [sgn * 0.18, -0.10], [sgn * 0.04, -0.28]], 0.024, 0.005),
+      createExtrudedGeo([[0, 0], [sgn * 0.22, -0.10], [sgn * 0.05, -0.32]], 0.028, 0.006),
       LEV_MATS.sharkTop, `LEV_ARM_FIN_${side}`
     );
     armFin.position.set(sgn * 0.06, -0.06, -0.02);
     fArm.add(armFin);
+    const shackle = makePartMesh(new THREE.TorusGeometry(0.095, 0.022, 6, 12), LEV_MATS.anchorIron, `LEV_WRIST_SHACKLE_${side}`);
+    shackle.rotation.x = Math.PI * 0.5;
+    shackle.position.set(0, -0.26, 0);
+    fArm.add(shackle);
   }
 
-  // Heavy Iron Sea Anchor Gripped Diagonally + Hanging Chain Links (Right Hand weapon_R)
+  // Heavy Iron Sea Anchor Gripped Diagonally + Barbed Flukes + Hanging Chain Links (Right Hand weapon_R)
   const anchor = new THREE.Group();
   anchor.position.set(0.08, -0.02, 0.08);
   anchor.rotation.set(0.24, 0, -0.68);
-  anchor.add(makePartMesh(new THREE.CylinderGeometry(0.038, 0.042, 1.32, 8), LEV_MATS.anchorIron, 'LEV_ANCHOR_SHAFT'));
-  const cross = makePartMesh(new THREE.BoxGeometry(0.38, 0.068, 0.068), LEV_MATS.anchorIron, 'LEV_ANCHOR_CROSSBAR');
+  anchor.add(makePartMesh(new THREE.CylinderGeometry(0.040, 0.044, 1.34, 8), LEV_MATS.anchorIron, 'LEV_ANCHOR_SHAFT'));
+  const cross = makePartMesh(new THREE.BoxGeometry(0.42, 0.072, 0.072), LEV_MATS.anchorIron, 'LEV_ANCHOR_CROSSBAR');
   cross.position.set(0, -0.44, 0);
   anchor.add(cross);
-  const fluke = makePartMesh(new THREE.TorusGeometry(0.30, 0.048, 7, 14, Math.PI), LEV_MATS.anchorIron, 'LEV_ANCHOR_FLUKE');
+  const fluke = makePartMesh(new THREE.TorusGeometry(0.32, 0.052, 7, 14, Math.PI), LEV_MATS.anchorIron, 'LEV_ANCHOR_FLUKE');
   fluke.position.set(0, 0.50, 0);
   fluke.rotation.z = Math.PI;
   anchor.add(fluke);
+  for (const sgn of [-1, 1]) {
+    const barb = makePartMesh(new THREE.ConeGeometry(0.062, 0.16, 4), LEV_MATS.anchorIron, `LEV_ANCHOR_BARB_${sgn > 0 ? 'L' : 'R'}`);
+    barb.position.set(sgn * 0.32, 0.52, 0);
+    barb.rotation.z = -sgn * 0.35;
+    anchor.add(barb);
+  }
   for (let c = 0; c < 5; c++) {
-    const link = makePartMesh(new THREE.TorusGeometry(0.045, 0.014, 5, 10), LEV_MATS.anchorIron, `LEV_ANCHOR_CHAIN_${c}`);
+    const link = makePartMesh(new THREE.TorusGeometry(0.048, 0.015, 5, 10), LEV_MATS.anchorIron, `LEV_ANCHOR_CHAIN_${c}`);
     link.position.set(-0.08 * c, -0.62 - c * 0.08, 0.04);
     link.rotation.y = (c % 2) * Math.PI * 0.5;
     anchor.add(link);
   }
   bones.weapon_R.add(anchor);
 
-  // Muscular Curved Teal-and-White Shark-Serpent Tail Coiling at Base (NO octopus legs!)
+  // Muscular Curved Teal-and-White Shark-Serpent Tail + Serrated Dorsal Spines Coiling at Base
   const tailCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0.02, 0),
     new THREE.Vector3(-0.18, -0.34, 0.02),
@@ -1227,9 +1288,16 @@ export function createLeviathan3DRig() {
     new THREE.Vector3(0.40, -0.88, 0.30)
   ]);
   bones.pelvis.add(makePartMesh(new THREE.TubeGeometry(tailStripe, 14, 0.105, 8, false), LEV_MATS.bellyPale, 'LEV_TAIL_BELLY'));
+  for (let s = 0; s < 4; s++) {
+    const tPos = tailCurve.getPoint(0.28 + s * 0.16);
+    const spineFin = makePartMesh(new THREE.ConeGeometry(0.048, 0.18, 4), LEV_MATS.sharkTop, `LEV_TAIL_SPINE_${s}`);
+    spineFin.position.set(tPos.x, tPos.y + 0.16, tPos.z - 0.06);
+    spineFin.rotation.z = -0.45 + s * 0.24;
+    bones.pelvis.add(spineFin);
+  }
 
   const tailFin = makePartMesh(
-    createExtrudedGeo([[0, 0], [0.24, 0.34], [0.06, 0.04], [0.28, -0.22]], 0.036, 0.008),
+    createExtrudedGeo([[0, 0], [0.28, 0.40], [0.06, 0.05], [0.32, -0.26]], 0.040, 0.008),
     LEV_MATS.sharkTop, 'LEV_CAUDAL_FIN'
   );
   tailFin.position.set(0.68, -0.66, 0.06);

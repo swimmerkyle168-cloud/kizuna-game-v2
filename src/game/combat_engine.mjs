@@ -43,6 +43,7 @@ import {
 import { getCanonicalWeaponRangePx } from './item_art_engine.mjs';
 import {
   generateBiomeObstacles,
+  generateBiomeEcosystemProps,
   resolveCircleObstacleCollisions,
   projectileHitsObstacle,
 } from './terrain_arena_system.mjs';
@@ -470,6 +471,10 @@ export function createCombatState(options = {}) {
   const startCamX = Math.max(0, Math.min(Math.max(0, arenaW - viewW), startPlayerX - viewW * 0.5));
   const startCamY = Math.max(0, Math.min(Math.max(0, arenaH - viewH), startPlayerY - viewH * 0.5));
   const initialObstacles = generateBiomeObstacles(options.biomeId || 'obsidian_courtyard', arenaW, arenaH, options.seed || 1);
+  const initialEcosystemProps = generateBiomeEcosystemProps(options.biomeId || 'obsidian_courtyard', arenaW, arenaH, options.seed || 1, {
+    obstacles: initialObstacles,
+    heroSpawn: { x: startPlayerX, y: startPlayerY },
+  });
 
   return {
     arenaW,
@@ -485,6 +490,7 @@ export function createCombatState(options = {}) {
       viewH,
     },
     obstacles: initialObstacles,
+    ecosystemProps: initialEcosystemProps,
     tick: 0,
     ngPlus: options.ngPlus || 0,
     hitstopFrames: 0,
@@ -1902,7 +1908,7 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
     for (let w = 0; w < waves; w++) {
       const angOff = w * (Math.PI / bolts);
       for (let i = 0; i < bolts; i++) {
-        const ang = (Math.PI * 2 * i) / bolts + angOff;
+        const ang = baseAng + (Math.PI * 2 * i) / bolts + angOff;
         spawnProjectile(state, {
           owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
           x: p.x, y: p.y, vx: Math.cos(ang) * (spd + w * 1.1), vy: Math.sin(ang) * (spd + w * 1.1),
@@ -1956,6 +1962,7 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
         const a = (Math.PI * 2 * i) / nodes;
         spawnProjectile(state, {
           owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
+          prisonSpire: true,
           x: tx + Math.cos(a) * 68, y: ty + Math.sin(a) * 68,
           vx: -Math.cos(a) * 2.6, vy: -Math.sin(a) * 2.6,
           radius: 12, ...sdNode, element: elem, colorHex: col,
@@ -1985,14 +1992,13 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
     }
   } else if (arch === 'spiral') {
     const arms = spec.count || 6;
-    const baseSpin = (state.tick || 0) * 0.14;
     const sd = sigDmg(1);
     for (let i = 0; i < arms; i++) {
-      const ang = baseSpin + (Math.PI * 2 * i) / arms;
+      const ang = baseAng + (Math.PI * 2 * i) / arms;
       spawnProjectile(state, {
         owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
         x: p.x + Math.cos(ang) * 16, y: p.y + Math.sin(ang) * 16,
-        vx: Math.cos(ang) * (spec.speed || 7.4), vy: Math.sin(ang) * (spec.speed || 7.4),
+        vx: Math.cos(ang) * (spec.speed || 8.0), vy: Math.sin(ang) * (spec.speed || 8.0),
         radius: spec.radius || 12, ...sd, element: elem, colorHex: col,
         angle: ang, loopAmp: spec.loopAmp || 2.6, loopFreq: spec.loopFreq || 0.18, loopPhase: i * 0.7,
         maxLifeFrames: spec.maxLifeFrames || 92, pierceLeft: spec.pierceLeft || 2,
@@ -2004,7 +2010,7 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
     const count = spec.count || 2;
     const sd = sigDmg(1);
     for (let i = 0; i < count; i++) {
-      const ang = baseAng + (i - (count - 1) * 0.5) * 0.45;
+      const ang = baseAng + (i - (count - 1) * 0.5) * 0.42;
       spawnProjectile(state, {
         owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
         x: p.x + Math.cos(ang) * 22, y: p.y + Math.sin(ang) * 22,
@@ -2047,15 +2053,15 @@ export function triggerSignatureSpell(state, spellKey = 'spell_fan_volley', isPe
       lockFrame: 1, activeStartFrame: 2, activeEndFrame: 14, totalFrames: 18,
       ...sigDmg(1.25), element: elem, label: spellKey, trackPlayer: true,
     });
-    const bolts = Math.max(4, spec.count || 4);
+    const bolts = Math.max(8, spec.count || 8);
     const sdBolt = sigDmg(0.65);
     for (let i = 0; i < bolts; i++) {
-      const ang = (Math.PI * 2 * i) / bolts;
+      const ang = baseAng + (Math.PI * 2 * i) / bolts;
       spawnProjectile(state, {
         owner: 'player', kind: 'spell', weaponType: wType, packKey: 'core_items', spriteKey: spellKey,
-        x: p.x, y: p.y, vx: Math.cos(ang) * 6.8, vy: Math.sin(ang) * 6.8,
-        radius: 11, ...sdBolt, element: elem, colorHex: col,
-        angle: ang, maxLifeFrames: 38, pierceLeft: 1, isSpecial: true,
+        x: p.x, y: p.y, vx: Math.cos(ang) * 7.6, vy: Math.sin(ang) * 7.6,
+        radius: 12, ...sdBolt, element: elem, colorHex: col,
+        angle: ang, maxLifeFrames: 56, pierceLeft: 1, isSpecial: true,
       });
     }
   } else if (arch === 'single') {
@@ -3105,13 +3111,18 @@ export function stepCombatFrame(state, stepBossDirectorFn = null, activeSpells =
     if (pr.homing && pr.owner === 'player') {
       const target = getNearestEnemy(state, pr.x, pr.y);
       if (target) {
+        const dx = target.x - pr.x;
+        const dy = target.y - pr.y;
+        const dist = Math.hypot(dx, dy);
         const spd = Math.hypot(pr.vx, pr.vy) || 8;
-        const desired = Math.atan2(target.y - pr.y, target.x - pr.x);
+        const desired = Math.atan2(dy, dx);
         const cur = Math.atan2(pr.vy, pr.vx);
         let diff = desired - cur;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        const nextAng = cur + Math.max(-0.09, Math.min(0.09, diff));
+        // Close-range adaptive steering prevents wolves/summons from orbiting outside Frost or Lina hurtbox
+        const maxTurn = dist < 175 ? 0.34 : 0.16;
+        const nextAng = cur + Math.max(-maxTurn, Math.min(maxTurn, diff));
         pr.vx = Math.cos(nextAng) * spd;
         pr.vy = Math.sin(nextAng) * spd;
       }

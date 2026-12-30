@@ -252,7 +252,8 @@
     "structuredFieldsPerItem": 10,
     "bossSignature6LinkChains": 99,
     "groundedNonBossArtisanTravelerStories": 134,
-    "tristramLeaksRemaining": 0,
+    "tristramOssuaryItemLoreLeaksRemaining": 0,
+    "noteTristramCanon": "hollow_tristram optional 3-Stone Hollow Warden trigger remains intentional canon (dacerd_story.mjs:43, CG-03).",
     "materialsCovered": "23/23"
   },
   "stagedCreatorProposals": {

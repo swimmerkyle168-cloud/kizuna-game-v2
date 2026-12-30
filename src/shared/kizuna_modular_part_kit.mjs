@@ -396,6 +396,7 @@ export const STANCE_PRESETS = [
   { id: 'regal_frost_floating', label: 'Floating Empress',  source: 'FROST' },
   { id: 'acrobat_duelist',      label: 'Acrobat Duelist',   source: 'ISOKA' },
   { id: 'samurai_ready',        label: 'Samurai Ready',     source: 'RONIN' },
+  { id: 'adventurer_grounded',  label: 'Adventurer Ready',  source: 'HAPPI' },
   { id: 'heavy_corsair',        label: 'Heavy Emperor',     source: 'BRINE' },
   { id: 'hover_monarch',        label: 'Hover Monarch',     source: 'VESPA' },
   { id: 'quadruped_prowl',      label: 'Quadruped Prowl',   source: 'MOON' },
@@ -753,6 +754,30 @@ export const PALETTE_PRESETS = {
     metal: '#facc15',
     hair: '#ca8a04',
     detailPattern: 'chitin_ribs'
+  },
+  storm_sovereign: {
+    id: 'storm_sovereign',
+    label: 'Storm Sovereign (Tempest)',
+    primary: '#1e3a8a',
+    secondary: '#0f172a',
+    accent: '#facc15',
+    skin: '#dbeafe',
+    glow: '#38bdf8',
+    metal: '#e2e8f0',
+    hair: '#e0f2fe',
+    detailPattern: 'blade_runes'
+  },
+  crystal_warden: {
+    id: 'crystal_warden',
+    label: 'Crystalwarden (Prism Golem)',
+    primary: '#1d4ed8',
+    secondary: '#0f172a',
+    accent: '#22d3ee',
+    skin: '#94a3b8',
+    glow: '#67e8f9',
+    metal: '#e0f2fe',
+    hair: '#bae6fd',
+    detailPattern: 'plate_ribs'
   }
 };
 
@@ -1445,12 +1470,27 @@ export const DEFAULT_FORGE_RECIPES = [
     id: 'forge_storm_sovereign',
     name: 'Storm Sovereign — Tempest Archon',
     rosterSourceId: 'storm',
-    archetype: 'humanoid_tall',
-    stanceId: 'arcane_sovereign',
+    archetype: 'humanoid_regal',
+    stanceId: 'regal_sovereign',
     paletteId: 'storm_sovereign',
-    energyTether: { route: 'chest_to_weapon_r', energyType: 'storm_lightning', style: 'crackling_bolt', intensity: 0.72 },
-    bodyOverlayFx: { type: 'lightning_arcs', energyType: 'storm_lightning', layerPass: 'wrap', intensity: 0.62 },
-    aura: 'tempest_arcs'
+    energyTether: { route: 'crown_conduit', energyType: 'abyssal_sea', style: 'crackling_bolt', intensity: 0.72 },
+    bodyOverlayFx: { type: 'lightning_sheath', energyType: 'abyssal_sea', layerPass: 'wrap', intensity: 0.62 },
+    companions: 'isoka_lightning_arcs',
+    aura: 'harmonic_runes',
+    overrides: {
+      head: 'samurai_shadowed',
+      hair: 'conductor_blonde_mane',
+      headgear: 'frost_crystal_diadem',
+      collar: 'conductor_jojo_collar',
+      torso: 'conductor_tuxedo',
+      shoulders: 'moon_crescent_mantle',
+      waist: 'star_astrolabe_rings',
+      legs: 'frost_split_gown',
+      arms: 'conductor_gold_cuff_gloves',
+      backProp: 'floating_orchestra_halo',
+      weaponR: 'obsidian_flamberge',
+      weaponL: 'frost_floating_diamond'
+    }
   }),
   makeCanonicalBossRecipe({
     id: 'forge_crystalwarden_golem',
@@ -1461,7 +1501,22 @@ export const DEFAULT_FORGE_RECIPES = [
     paletteId: 'crystal_warden',
     energyTether: { route: 'chest_to_weapon_r', energyType: 'cryo_frost', style: 'arcing_stream', intensity: 0.64 },
     bodyOverlayFx: { type: 'rime_frost', energyType: 'cryo_frost', layerPass: 'wrap', intensity: 0.56 },
-    aura: 'frost_crystals'
+    companions: 'frost_cryo_shards',
+    aura: 'frost_crystals',
+    overrides: {
+      head: 'dread_tvisor_helm',
+      hair: 'none',
+      headgear: 'frost_crystal_diadem',
+      collar: 'armored_gorget',
+      torso: 'gargantua_crag_torso',
+      shoulders: 'frost_ice_crystal_mantle',
+      waist: 'armored_hip_faulds',
+      legs: 'gargantua_boulder_legs',
+      arms: 'gargantua_boulder_arms',
+      backProp: 'floating_orchestra_halo',
+      weaponR: 'glacial_spire_staff',
+      weaponL: 'thorned_tower_shield'
+    }
   }),
   makeCanonicalBossRecipe({
     id: 'forge_hollowwarden_revenant',
@@ -6933,30 +6988,34 @@ function attachDynamicFx3D(rig, recipe, mats) {
 
     if (compId === 'lina_twin_dragons') {
       const p = customCompPal || ENERGY_TYPES.solar_flame;
+      orbitGrp.userData.isFigureEight = true;
       for (let d = 0; d < 2; d++) {
-        const sgn = d === 0 ? 1 : -1;
+        const headA = d * Math.PI + 0.72;
+        const arcSpan = Math.PI * 0.96;
         const pts = [];
-        for (let i = 0; i <= 18; i++) {
-          const u = i / 18;
-          const a = d * Math.PI + sgn * (u * Math.PI * 1.45);
-          const r = 0.78 + Math.sin(u * Math.PI * 2) * 0.10;
-          const y = (u - 0.5) * 0.85 * sgn + Math.sin(a * 1.2) * 0.24;
-          pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+        for (let i = 0; i <= 22; i++) {
+          const u = i / 22;
+          const a = headA - (1 - u) * arcSpan;
+          // True 3D Infinity Figure-8 (Lemniscate / Lissajous 1:2) sweeping cleanly around wings & waist
+          const x = Math.sin(a) * 1.24;
+          const y = Math.sin(a * 2.0) * 0.56;
+          const z = Math.cos(a) * 0.64;
+          pts.push(new THREE.Vector3(x, y, z));
         }
         const curve = new THREE.CatmullRomCurve3(pts);
-        orbitGrp.add(makeFxMesh3D(new THREE.TubeGeometry(curve, 28, 0.044, 7, false), p.outer, p.mid, `FX_DRAGON_BODY_${d}`, 0.94));
-        orbitGrp.add(makeFxMesh3D(new THREE.TubeGeometry(curve, 24, 0.022, 6, false), p.core, p.core, `FX_DRAGON_CORE_${d}`, 0.96));
+        orbitGrp.add(makeFxMesh3D(new THREE.TubeGeometry(curve, 32, 0.056, 7, false), p.outer, p.mid, `FX_DRAGON_BODY_${d}`, 0.96));
+        orbitGrp.add(makeFxMesh3D(new THREE.TubeGeometry(curve, 28, 0.028, 6, false), p.core, p.core, `FX_DRAGON_CORE_${d}`, 0.98));
 
         const headPos = pts[pts.length - 1];
         const prevPos = pts[pts.length - 2];
         const headGrp = new THREE.Group();
         headGrp.position.copy(headPos);
         headGrp.lookAt(headPos.clone().add(headPos.clone().sub(prevPos)));
-        const snout = makeFxMesh3D(new THREE.ConeGeometry(0.075, 0.24, 6), p.mid, p.outer, `FX_DRAGON_HEAD_${d}`);
+        const snout = makeFxMesh3D(new THREE.ConeGeometry(0.095, 0.29, 6), p.mid, p.outer, `FX_DRAGON_HEAD_${d}`);
         snout.rotation.x = Math.PI * 0.5;
         headGrp.add(snout);
         for (const hs of [-1, 1]) {
-          const horn = makeFxMesh3D(new THREE.ConeGeometry(0.018, 0.18, 5), p.core, p.mid, `FX_DRAGON_HORN_${d}_${hs}`);
+          const horn = makeFxMesh3D(new THREE.ConeGeometry(0.018, 0.19, 5), p.core, p.mid, `FX_DRAGON_HORN_${d}_${hs}`);
           horn.position.set(hs * 0.055, 0.045, -0.07);
           horn.rotation.set(-0.75, 0, hs * 0.35);
           headGrp.add(horn);
@@ -7137,17 +7196,19 @@ export function createSegmentedClothMesh(opts = {}) {
 
   for (let r = 0; r <= rows; r++) {
     const v = r / rows;
-    // Slight smooth S-flare from shoulders down to lower hem
+    // Slight smooth S-flare from shoulders down to lower hem + organic rippled bottom edge (never a straight ruler hem!)
     const width = topWidth + (bottomWidth - topWidth) * Math.pow(v, 0.88);
-    const y = -v * length;
+    const baseY = -v * length;
     const drapeZ = -0.02 - v * 0.10 - v * v * 0.04 + zOffset;
     for (let c = 0; c <= cols; c++) {
       const u = c / cols;
       const centered = (u - 0.5) * 2.0; // -1..+1
-      const x = centered * width * 0.5;
-      // Curve top edges forward slightly around shoulders; deepen vertical pleats toward hem
+      const hemUndulation = (Math.sin(centered * Math.PI * 2.4 + 0.45) * 0.032 + Math.cos(centered * Math.PI * 4.2) * 0.014) * Math.pow(v, 1.35);
+      const y = baseY + hemUndulation;
+      const x = centered * width * 0.5 + Math.sin(v * Math.PI + centered * 1.4) * 0.018 * centered;
+      // Curve top edges forward slightly around shoulders; deepen asymmetric cloth pleats toward hem
       const shoulderCurve = (1.0 - v * 0.75) * (1.0 - centered * centered) * -shoulderWrap;
-      const pleat = Math.cos(centered * Math.PI * 2.0) * pleatAmp * Math.pow(v, 1.15);
+      const pleat = (Math.cos(centered * Math.PI * 2.0) * pleatAmp + Math.sin(centered * Math.PI * 1.5 + v * 2.2) * pleatAmp * 0.65) * Math.pow(v, 1.10);
       const z = drapeZ + shoulderCurve + pleat;
       const idx = r * vCols + c;
       restX[idx] = x;
@@ -7481,8 +7542,14 @@ export function updateRigDynamicFx3D(rig, tSec = 0, motionInput = null) {
   if (rig?.dynamicFxRefs) {
     const { companionOrbit, overlayGroup, clothMeshes } = rig.dynamicFxRefs;
     if (companionOrbit) {
-      companionOrbit.rotation.y = tSec * 0.95;
-      companionOrbit.position.y = 1.15 + Math.sin(tSec * 2.2) * 0.05;
+      if (companionOrbit.userData?.isFigureEight) {
+        companionOrbit.rotation.y = Math.sin(tSec * 0.85) * 0.24;
+        companionOrbit.rotation.z = Math.sin(tSec * 0.65) * 0.07;
+        companionOrbit.position.y = 1.14 + Math.sin(tSec * 2.1) * 0.05;
+      } else {
+        companionOrbit.rotation.y = tSec * 0.95;
+        companionOrbit.position.y = 1.15 + Math.sin(tSec * 2.2) * 0.05;
+      }
     }
     if (overlayGroup) {
       overlayGroup.rotation.y = -tSec * 0.72;
@@ -8679,6 +8746,20 @@ function applyHeroicStance(rig, stanceId, archId, parts) {
     b.calf_L.rotation.set(0.28, 0, 0);
     b.thigh_R.rotation.set(0.24, 0, -0.16);
     b.calf_R.rotation.set(0.20, 0, 0);
+  } else if (stanceId === 'adventurer_grounded') {
+    // Canonical capeless hero stance: grounded athletic footing, blade held low/ready at right side, balanced left arm
+    b.pelvis.rotation.y = 0.14;
+    b.spine.rotation.y = -0.08;
+    b.head.rotation.y = -0.06;
+    b.upper_arm_R.rotation.set(-0.18, 0.12, -0.22);
+    b.forearm_R.rotation.set(-0.28, 0, 0);
+    b.weapon_R.rotation.set(0.32, 0.10, 0.14);
+    b.upper_arm_L.rotation.set(-0.12, -0.08, 0.18);
+    b.forearm_L.rotation.set(-0.24, 0, 0);
+    b.thigh_L.rotation.set(-0.14, 0, 0.08);
+    b.calf_L.rotation.set(0.14, 0, 0);
+    b.thigh_R.rotation.set(0.12, 0, -0.08);
+    b.calf_R.rotation.set(0.12, 0, 0);
   } else if (stanceId === 'heavy_corsair') {
     // Brinebeard's towering emperor corsair stance
     b.pelvis.rotation.y = -0.14;

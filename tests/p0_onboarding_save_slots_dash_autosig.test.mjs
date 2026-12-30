@@ -267,8 +267,8 @@ test('P0-5: KIZUNA.html enforces clean player onboarding, removes dev title clut
   assert.ok(html.includes('id="screen-char-create"'), 'Must include player-safe Character Creation screen');
   assert.ok(html.includes('id="screen-slot-confirm"'), 'Must include explicit overwrite/delete confirmation modal');
   assert.ok(html.includes('id="shop-paperdoll-canvas"'), 'Shop paperdoll must render customized avatar');
-  assert.ok(html.includes('DASH [Space]'), 'HUD dash chip must advertise Space');
-  assert.ok(html.includes('SIGNATURE [Auto]'), 'HUD signature chip must advertise Auto');
+  assert.ok(html.includes('Dash [Space]'), 'HUD dash chip must advertise Space');
+  assert.ok(html.includes('Signature casts automatically') || html.includes('Auto Signature'), 'HUD/title must advertise automatic Signature');
   assert.ok(html.includes('.dev-only-tab'), '3-Tier Review tab must be gated behind dev-only-tab');
 
   // Forbidden developer controls & legacy strings on Title / Input

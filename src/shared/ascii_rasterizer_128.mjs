@@ -205,6 +205,14 @@ export function rasterizeSkinnedRigToAscii128(rootObj, camera, opts = {}) {
         ? mixRgb(baseRgb, hiRgb, Math.min(1, (shade - 0.44) / 0.56))
         : mixRgb(shadowRgb, baseRgb, Math.max(0, (shade + 0.22) / 0.66));
 
+      if (!emissive) {
+        if (ndl > 0.35) {
+          col = mixRgb(col, [255, 240, 210], Math.min(0.14, (ndl - 0.35) * 0.22));
+        } else if (ndl < -0.10) {
+          col = mixRgb(col, [26, 40, 68], Math.min(0.18, (-0.10 - ndl) * 0.24));
+        }
+      }
+
       if (detailPattern === 'crystal_facets') {
         const facet = Math.abs(Math.sin(lx * 24 + ly * 32) + Math.cos(lz * 28));
         if (facet > 1.35 || rim > 0.34) col = mixRgb(col, hiRgb, 0.80);
@@ -305,37 +313,65 @@ export function rasterizeSkinnedRigToAscii128(rootObj, camera, opts = {}) {
     }
   }
 
+  const camDepthSpan = Math.max(1, (camera.far || 50) - (camera.near || 0.1));
+  const depthCreviceThresh = (2.0 * 0.14) / camDepthSpan;
+
   for (let r = 0; r < outRows; r++) {
     for (let c = 0; c < outCols; c++) {
       const idx = r * outCols + c;
       const hits = cellHits[idx];
       if (hits < 3) continue;
 
-      const avgR = cellR[idx];
-      const avgG = cellG[idx];
-      const avgB = cellB[idx];
+      let avgR = cellR[idx];
+      let avgG = cellG[idx];
+      let avgB = cellB[idx];
       const avgNx = cellNx[idx];
       const avgNy = cellNy[idx];
       const frontZ = cellZ[idx];
-      const lum = (0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB) / 255;
       const bankName = BANK_LIST[cellBank[idx]];
       const forced = cellForced[idx];
 
-      // Interior normal-crease & depth-step detector (curved armor folds get directional strokes)
+      // Interior normal-crease & Mach-band depth-step detector
       let isInteriorCrease = false;
+      let isCreviceRecessed = false;
+      let isForegroundLip = false;
       let edgeNx = avgNx;
       let edgeNy = avgNy;
-      if (hits > 8 && c > 0 && c + 1 < outCols && r > 0 && r + 1 < outRows) {
+      if (bankName !== 'flame' && c > 0 && c + 1 < outCols && r > 0 && r + 1 < outRows) {
         const iL = idx - 1, iR = idx + 1, iU = idx - outCols, iD = idx + outCols;
-        if (cellHits[iL] >= 3 && cellHits[iR] >= 3 && cellHits[iU] >= 3 && cellHits[iD] >= 3) {
+        let minNeighborZ = frontZ;
+        let maxNeighborZ = frontZ;
+        if (cellHits[iL] >= 3) { if (cellZ[iL] < minNeighborZ) minNeighborZ = cellZ[iL]; if (cellZ[iL] > maxNeighborZ) maxNeighborZ = cellZ[iL]; }
+        if (cellHits[iR] >= 3) { if (cellZ[iR] < minNeighborZ) minNeighborZ = cellZ[iR]; if (cellZ[iR] > maxNeighborZ) maxNeighborZ = cellZ[iR]; }
+        if (cellHits[iU] >= 3) { if (cellZ[iU] < minNeighborZ) minNeighborZ = cellZ[iU]; if (cellZ[iU] > maxNeighborZ) maxNeighborZ = cellZ[iU]; }
+        if (cellHits[iD] >= 3) { if (cellZ[iD] < minNeighborZ) minNeighborZ = cellZ[iD]; if (cellZ[iD] > maxNeighborZ) maxNeighborZ = cellZ[iD]; }
+
+        if (minNeighborZ < frontZ - depthCreviceThresh) {
+          isCreviceRecessed = true;
+          avgR = avgR * 0.64 + 6;
+          avgG = avgG * 0.64 + 8;
+          avgB = avgB * 0.68 + 14;
+        } else if (maxNeighborZ > frontZ + depthCreviceThresh) {
+          isForegroundLip = true;
+          avgR = Math.min(255, avgR * 1.10 + 6);
+          avgG = Math.min(255, avgG * 1.09 + 5);
+          avgB = Math.min(255, avgB * 1.06 + 3);
+        }
+
+        if (hits > 8 && cellHits[iL] >= 3 && cellHits[iR] >= 3 && cellHits[iU] >= 3 && cellHits[iD] >= 3) {
           const zDiffX = Math.abs(cellZ[iR] - cellZ[iL]);
           const zDiffY = Math.abs(cellZ[iD] - cellZ[iU]);
           const nDiffX = Math.hypot(cellNx[iR] - cellNx[iL], cellNy[iR] - cellNy[iL]);
           const nDiffY = Math.hypot(cellNx[iD] - cellNx[iU], cellNy[iD] - cellNy[iU]);
           const depthStep = Math.max(zDiffX, zDiffY);
           const normCrease = nDiffX + nDiffY;
-          if (depthStep > 0.14 || normCrease > 0.72) {
+          if (depthStep > depthCreviceThresh * 1.5 || normCrease > 0.72) {
             isInteriorCrease = true;
+            if (!isCreviceRecessed && !isForegroundLip) {
+              avgR *= 0.82;
+              avgG *= 0.82;
+              avgB = Math.min(255, avgB * 0.86 + 6);
+            }
             if (zDiffX + nDiffX >= zDiffY + nDiffY) {
               edgeNx = cellNx[iR] - cellNx[iL];
               edgeNy = cellNy[iR] - cellNy[iL];
@@ -346,6 +382,8 @@ export function rasterizeSkinnedRigToAscii128(rootObj, camera, opts = {}) {
           }
         }
       }
+
+      const lum = (0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB) / 255;
 
       let ch;
       if (forced) {
@@ -363,7 +401,8 @@ export function rasterizeSkinnedRigToAscii128(rootObj, camera, opts = {}) {
         else ch = (dirNx * dirNy > 0) ? '/' : '\\';
       } else {
         const bank = MATERIAL_BANKS[bankName] || MATERIAL_BANKS.cloth;
-        const bi = Math.max(0, Math.min(bank.length - 1, Math.floor(lum * bank.length)));
+        const lumMod = isCreviceRecessed ? Math.max(0, lum - 0.12) : (isForegroundLip ? Math.min(0.99, lum + 0.08) : lum);
+        const bi = Math.max(0, Math.min(bank.length - 1, Math.floor(lumMod * bank.length)));
         ch = bank[bi];
       }
 

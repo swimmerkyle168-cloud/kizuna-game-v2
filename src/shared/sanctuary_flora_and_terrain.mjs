@@ -658,26 +658,29 @@ export function buildBranchingWindsweptPine(trunkMat, seed = 1) {
   return grp;
 }
 
-export function buildHangingIvyVine(length = 1.6, seed = 1) {
+export function buildHangingIvyVine(length = 1.6, seed = 1, opts = {}) {
   const grp = new THREE.Group();
-  const mat = makeSprayMaterial('ivy', 1, 0xa8d6b2);
+  const tintHex = Number.isFinite(opts?.tintHex) ? opts.tintHex : 0xa8d6b2;
+  const mat = makeSprayMaterial('ivy', 1, tintHex);
   const segs = Math.max(2, Math.round(length * 1.25));
-  const geo = new THREE.PlaneGeometry(0.42, 0.86);
+  const cardScale = Number.isFinite(opts?.cardScale) ? opts.cardScale : 1.0;
+  const geo = new THREE.PlaneGeometry(0.42 * cardScale, 0.86 * cardScale);
   for (let i = 0; i < segs; i++) {
     const m = new THREE.Mesh(geo, mat);
-    m.position.set(Math.sin(seed + i * 1.2) * 0.06, -0.35 - i * (length / segs), (i % 2) * 0.04);
+    m.position.set(Math.sin(seed + i * 1.2) * 0.06, -0.35 * cardScale - i * (length / segs), (i % 2) * 0.04);
     m.rotation.set(0.08, seed + i * 0.9, Math.sin(seed + i) * 0.14);
     grp.add(m);
   }
   return grp;
 }
 
-export function buildFernRosette(scale = 1.0, seed = 1) {
+export function buildFernRosette(scale = 1.0, seed = 1, opts = {}) {
   const grp = new THREE.Group();
-  const mat = makeSprayMaterial('fern', 1, 0xb6deb8);
+  const tintHex = Number.isFinite(opts?.tintHex) ? opts.tintHex : 0xb6deb8;
+  const mat = makeSprayMaterial('fern', 1, tintHex);
   const geo = new THREE.PlaneGeometry(0.48, 0.72);
   geo.translate(0, 0.34, 0);
-  const count = 6;
+  const count = opts?.frondCount || 6;
   for (let i = 0; i < count; i++) {
     const ang = (i / count) * Math.PI * 2 + seed;
     const m = new THREE.Mesh(geo, mat);
@@ -797,4 +800,207 @@ export function disposeFloraTexCache() {
   }
   _texCache.clear();
 }
+
+const _ecoMatCache = new Map();
+
+function _getCachedEcoMat(key, factory) {
+  let mat = _ecoMatCache.get(key);
+  if (!mat) {
+    mat = factory();
+    _ecoMatCache.set(key, mat);
+  }
+  return mat;
+}
+
+export function disposeEcoMatCache() {
+  for (const mat of _ecoMatCache.values()) {
+    try { mat?.dispose?.(); } catch (_) {}
+  }
+  _ecoMatCache.clear();
+}
+
+function _tagEcoMat(mat, family, id, roughness = 0.78) {
+  mat.userData = mat.userData || {};
+  mat.userData.asciiMaterialFamily = family;
+  mat.userData.asciiMaterialId = id;
+  mat.userData.asciiRoughnessOverride = roughness;
+  return mat;
+}
+
+/**
+ * ECO-E4 (`fungi_seep_polypore`): Tiered crescent bracket shelves hugging damp column bases.
+ * Stylized ASCII-legible scale (~0.24–0.40m shelf span) so forms read cleanly at 4×6 cell resolution.
+ */
+export function buildSeepShelfPolypore3D(seed = 1, scale = 1.0) {
+  const grp = new THREE.Group();
+  grp.name = 'ECO_FUNGI_SEEP_POLYPORE';
+  grp.userData.ecoSpeciesId = 'fungi_seep_polypore';
+  grp.userData.ecoAnimProfile = 'spore_release_drift';
+  const topMat = _getCachedEcoMat('polypore_top', () => _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.86, metalness: 0.02 }), 'BONE', 8, 0.86));
+  const rimMat = _getCachedEcoMat('polypore_rim', () => _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0xc2b9a5, roughness: 0.78, metalness: 0.02 }), 'BONE', 8, 0.78));
+  for (let i = 0; i < 4; i++) {
+    const r = (0.28 - i * 0.042 + sHash(seed + i * 3.1) * 0.03) * scale;
+    const shelf = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.74, 0.055 * scale, 7, 1, false, 0, Math.PI * 1.18), i % 2 === 0 ? topMat : rimMat);
+    shelf.position.set(0, (i * 0.088 + 0.035) * scale, (i % 2 === 0 ? 0.025 : -0.015) * scale);
+    shelf.rotation.set(0.08, -Math.PI * 0.55 + (sHash(seed + i) - 0.5) * 0.55, 0);
+    shelf.scale.set(1.24, 1.0, 0.80);
+    grp.add(shelf);
+  }
+  return grp;
+}
+
+/**
+ * ECO-E4 (`fungi_quartz_cap`): Slender translucent pale stems + angled bell caps legible in wet rubble.
+ */
+export function buildQuartzCapMushroomCluster3D(seed = 1, scale = 1.0) {
+  const grp = new THREE.Group();
+  grp.name = 'ECO_FUNGI_QUARTZ_CAP';
+  grp.userData.ecoSpeciesId = 'fungi_quartz_cap';
+  grp.userData.ecoAnimProfile = 'spore_release_drift';
+  const stemMat = _getCachedEcoMat('quartz_stem', () => _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0xb0b8c2, roughness: 0.80, metalness: 0.0 }), 'BONE', 8, 0.80));
+  const capMat = _getCachedEcoMat('quartz_cap', () => _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0xcbe0ee, roughness: 0.52, metalness: 0.04, emissive: 0x1e3850, emissiveIntensity: 0.28 }), 'ICE', 10, 0.52));
+  for (let i = 0; i < 4; i++) {
+    const h = (0.18 + sHash(seed + i * 5.3) * 0.16) * scale;
+    const ang = (i / 4) * Math.PI * 2 + seed * 0.9;
+    const off = (i === 0 ? 0 : 0.11 + sHash(seed + i) * 0.06) * scale;
+    const x = Math.cos(ang) * off;
+    const z = Math.sin(ang) * off;
+    const lean = (sHash(seed + i * 2.1) - 0.5) * 0.28;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.020 * scale, 0.030 * scale, h, 5), stemMat);
+    stem.position.set(x, h * 0.5, z);
+    stem.rotation.z = lean;
+    grp.add(stem);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry((0.075 + (i === 0 ? 0.032 : 0)) * scale, 0.088 * scale, 6), capMat);
+    cap.position.set(x - Math.sin(lean) * h * 0.5, h + 0.022 * scale, z);
+    cap.rotation.z = lean * 1.1;
+    grp.add(cap);
+  }
+  return grp;
+}
+
+/**
+ * ECO-E4 (`fungi_spore_lantern`): Overarching bell caps with cool jade luciferin rim glow (`briar_abyss`).
+ */
+export function buildSporeLanternFungusCluster3D(seed = 1, scale = 1.0) {
+  const grp = new THREE.Group();
+  grp.name = 'ECO_FUNGI_SPORE_LANTERN';
+  grp.userData.ecoSpeciesId = 'fungi_spore_lantern';
+  grp.userData.ecoAnimProfile = 'bioluminescence_breath';
+  const stalkMat = _getCachedEcoMat('spore_stalk', () => _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0x4c463d, roughness: 0.88 }), 'WOOD', 3, 0.88));
+  const capMat = _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0x52a898, roughness: 0.42, emissive: 0x1e7a6e, emissiveIntensity: 0.55 }), 'CRYSTAL', 12, 0.42);
+  grp.userData.ecoPulseMats = [capMat];
+  grp.userData.ecoBaseEmissive = [0.55];
+  for (let i = 0; i < 3; i++) {
+    const h = (0.30 + i * 0.11 + sHash(seed + i * 4.1) * 0.06) * scale;
+    const x = Math.cos(i * 2.2 + seed) * 0.11 * scale;
+    const z = Math.sin(i * 2.2 + seed) * 0.11 * scale;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, 0, z),
+      new THREE.Vector3(x + 0.05 * scale, h * 0.55, z),
+      new THREE.Vector3(x + 0.11 * scale, h, z + (i - 1) * 0.03 * scale),
+    ]);
+    const stalk = new THREE.Mesh(new THREE.TubeGeometry(curve, 6, 0.024 * scale, 5, false), stalkMat);
+    grp.add(stalk);
+    const bell = new THREE.Mesh(new THREE.LatheGeometry([
+      new THREE.Vector2(0.010 * scale, 0.10 * scale),
+      new THREE.Vector2(0.095 * scale, 0.055 * scale),
+      new THREE.Vector2(0.135 * scale, 0.0),
+    ], 8), capMat);
+    bell.position.set(x + 0.11 * scale, h - 0.065 * scale, z + (i - 1) * 0.03 * scale);
+    grp.add(bell);
+  }
+  return grp;
+}
+
+/**
+ * ECO-E4 (`flora_moonblossom`): Delicate 4-petal pale ice-blue star blooms legible in wet seams.
+ */
+export function buildMoonblossomTuft3D(seed = 1, scale = 1.0) {
+  const grp = new THREE.Group();
+  grp.name = 'ECO_FLORA_MOONBLOSSOM';
+  grp.userData.ecoSpeciesId = 'flora_moonblossom';
+  grp.userData.ecoAnimProfile = 'bioluminescence_breath';
+  const stemMat = _getCachedEcoMat('moon_stem', () => _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0x426a58, roughness: 0.85 }), 'VEGETATION', 13, 0.85));
+  const petalMat = _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0x9ce2f2, roughness: 0.38, emissive: 0x2c7894, emissiveIntensity: 0.48 }), 'CRYSTAL', 12, 0.38);
+  const coreMat = _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0xe6f8ff, roughness: 0.30, emissive: 0x6ac8e2, emissiveIntensity: 0.65 }), 'CRYSTAL', 12, 0.30);
+  grp.userData.ecoPulseMats = [petalMat, coreMat];
+  grp.userData.ecoBaseEmissive = [0.48, 0.65];
+  grp.userData.ecoPhaseSeed = sHash(seed * 3.17);
+  for (let i = 0; i < 3; i++) {
+    const h = (0.20 + sHash(seed + i * 3.7) * 0.12) * scale;
+    const bx = Math.cos(i * 2.1 + seed) * 0.11 * scale;
+    const bz = Math.sin(i * 2.1 + seed) * 0.11 * scale;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012 * scale, 0.016 * scale, h, 4), stemMat);
+    stem.position.set(bx, h * 0.5, bz);
+    stem.rotation.z = (sHash(seed + i) - 0.5) * 0.25;
+    grp.add(stem);
+    const flower = new THREE.Group();
+    flower.position.set(bx, h + 0.012 * scale, bz);
+    for (let p = 0; p < 4; p++) {
+      const pa = (p / 4) * Math.PI * 2 + seed * 0.4;
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.036 * scale, 0.095 * scale, 3), petalMat);
+      petal.rotation.set(Math.PI * 0.40, pa, 0);
+      petal.position.set(Math.sin(pa) * 0.048 * scale, 0.008 * scale, Math.cos(pa) * 0.048 * scale);
+      flower.add(petal);
+    }
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.025 * scale, 0), coreMat);
+    flower.add(core);
+    grp.add(flower);
+  }
+  return grp;
+}
+
+/**
+ * ECO-E4 (`fauna_cave_moth`): Swept-wing dusty-ivory moths orbiting static brazier sockets.
+ */
+export function buildAmbientMothCluster3D(count = 3, seed = 1) {
+  const grp = new THREE.Group();
+  grp.name = 'ECO_FAUNA_CAVE_MOTH_CLUSTER';
+  grp.userData.ecoSpeciesId = 'fauna_cave_moth';
+  grp.userData.ecoAnimProfile = 'insect_flight_orbit';
+  const wingMat = _tagEcoMat(new THREE.MeshStandardMaterial({ color: 0xe6dec8, roughness: 0.68, emissive: 0x4e4228, emissiveIntensity: 0.35, side: THREE.DoubleSide, transparent: true, opacity: 0.46 }), 'FEATHERS', 7, 0.68);
+  const moths = [];
+  for (let i = 0; i < count; i++) {
+    const moth = new THREE.Group();
+    moth.userData.ecoPhaseSeed = sHash(seed + i * 7.1);
+    const lWing = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.095, 3), wingMat);
+    lWing.rotation.set(0.18, 0.0, Math.PI * 0.46);
+    lWing.position.set(-0.044, 0, 0);
+    const rWing = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.095, 3), wingMat);
+    rWing.rotation.set(0.18, 0.0, -Math.PI * 0.46);
+    rWing.position.set(0.044, 0, 0);
+    moth.add(lWing, rWing);
+    moth.userData.lWing = lWing;
+    moth.userData.rWing = rWing;
+    grp.add(moth);
+    moths.push(moth);
+  }
+  grp.userData.moths = moths;
+  grp.userData.wingMat = wingMat;
+  return grp;
+}
+
+/**
+ * ECO-E4 (`spore_release_drift`): Subtle ascending fungal spores anchored to damp fungi clusters.
+ * Fade is driven via per-spore mesh scale so multiple clusters safely share the cached material.
+ */
+export function buildSporeDriftCluster3D(count = 4, seed = 1) {
+  const grp = new THREE.Group();
+  grp.name = 'ECO_FUNGI_SPORE_DRIFT';
+  grp.userData.ecoAnimProfile = 'spore_release_drift';
+  const mat = _getCachedEcoMat('spore_drift', () => _tagEcoMat(new THREE.MeshBasicMaterial({ color: 0xbce6dc, transparent: true, opacity: 0.54 }), 'CRYSTAL', 12, 0.40));
+  const spores = [];
+  const geo = new THREE.OctahedronGeometry(0.024, 0);
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(geo, mat);
+    m.userData.ecoPhaseSeed = sHash(seed + i * 11.3);
+    grp.add(m);
+    spores.push(m);
+  }
+  grp.userData.spores = spores;
+  grp.userData.sporeMat = mat;
+  return grp;
+}
+
+
 

@@ -15,6 +15,26 @@
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import {
+  nextShaderRendererId,
+  getGlobalShaderDiagnostics,
+  subscribeShaderDiagnostics,
+  formatShaderErrorReport,
+  reportShaderFailure,
+  clearShaderFailure,
+  validateGlslProgram,
+  syncShaderDiagnosticBanner,
+} from './shader_diagnostics.mjs';
+
+export {
+  getGlobalShaderDiagnostics,
+  subscribeShaderDiagnostics,
+  formatShaderErrorReport,
+  reportShaderFailure,
+  clearShaderFailure,
+  validateGlslProgram,
+  syncShaderDiagnosticBanner,
+};
 
 export const ASCII_LUMINANCE_RAMP = '  ·:;+=#▓';
 export const ASCII_EDGE_GLYPHS = '|/\\-_';
@@ -348,6 +368,8 @@ export function evaluateCellGlyphSelection({
   dgy = 0,
   dLap = 0,
   normalCurvature = 0,
+  minNormDot = 1.0,
+  isFlatFloor = false,
   cellX = 0,
   cellY = 0,
   depthNorm = 0.1,
@@ -423,7 +445,8 @@ export function evaluateCellGlyphSelection({
 
   // Tier 1 (coherent outer depth jump) + Tier 2 (major geometric normal crease); synced with GLSL thresholds
   const isVegetationMat = matId === 13;
-  const isEdge = !isVegetationMat && (dEdge > edgeThreshold * 2.25 || normalCurvature > 0.90) && depthNorm < 0.992;
+  const isStructCrease = !isVegetationMat && !isFlatFloor && (normalCurvature > 0.84 || minNormDot < 0.62);
+  const isEdge = !isVegetationMat && (dEdge > edgeThreshold * 2.15 || isStructCrease) && depthNorm < 0.992;
   const horizBias = Math.abs(normalY) > 0.58 && absY >= absX * 0.65;
   let slot;
   let mode = 'primary';
@@ -437,13 +460,29 @@ export function evaluateCellGlyphSelection({
     mode = 'edge';
   } else if (
     matId > 1.5 && Math.abs(matId - 13.0) > 0.5 &&
-    ((1.0 - rClamped) * fresnelRim > 0.48 && lum > 0.58)
+    ((1.0 - rClamped) * fresnelRim > 0.44 && lum > 0.54)
   ) {
     const aIdx = patchHash > 0.88 ? 1 : 0;
     slot = bank.accentSlots[aIdx];
     mode = 'accent';
   } else {
-    const pIdx = Math.max(0, Math.min(bank.primaryCount - 1, Math.floor(multiCueIndex * bank.primaryCount)));
+    let pIdx;
+    if (matId === 0 && isFlatFloor) {
+      // Calm floor paving grammar stays strictly inside ['·', '.', ',', ':', ';'] (0..4)
+      const floorCue = Math.min(0.999, 0.10 + multiCueIndex * 0.90);
+      pIdx = Math.max(0, Math.min(4, Math.floor(floorCue * 4.85)));
+    } else {
+      // Solid-Material Density Floor: deep shadow crevices breathe sparsely, while lit solid 3D surfaces
+      // step onto full-bodied structural ASCII glyphs so materials read solid without painted cell boxes.
+      const solidFloorT = Math.max(0, Math.min(1, (lum - 0.045) / 0.16));
+      const maxMinCol = 1.0;
+      const solidMinCol = solidFloorT * Math.min(Math.max(0, bank.primaryCount - 3), maxMinCol);
+      const shapedCue = matId === 0
+        ? Math.max(0, Math.min(0.999, Math.pow(Math.max(0, multiCueIndex), 0.96)))
+        : multiCueIndex;
+      const mappedCol = solidMinCol + shapedCue * Math.max(1, bank.primaryCount - 1 - solidMinCol);
+      pIdx = Math.max(0, Math.min(bank.primaryCount - 1, Math.floor(mappedCol)));
+    }
     slot = bank.primarySlots[pIdx];
   }
 
@@ -567,9 +606,13 @@ export function computeMicroAsciiGrid(width, height, opts = {}) {
   const defaultCellH = w >= 1280 ? 6 : LEGIBLE_GLYPH_CELL_H;
   const targetCellW = Math.max(4, Number(opts.legibleCellW || opts.cellW) || defaultCellW);
   const targetCellH = Math.max(6, Number(opts.legibleCellH || opts.cellH) || defaultCellH);
+  const intCellW = Math.max(4, Math.round(targetCellW));
+  const intCellH = Math.max(6, Math.round(targetCellH));
 
   let framebufferWidth = Math.round(w * dpr);
   let framebufferHeight = Math.round(h * dpr);
+  let gridCols;
+  let gridRows;
   if (useDynamic) {
     const targetSamples = Math.max(1100000, Math.round(Number(opts.targetCells) || TARGET_MICRO_ASCII_CELLS));
     const currentSamples = framebufferWidth * framebufferHeight;
@@ -581,12 +624,30 @@ export function computeMicroAsciiGrid(width, height, opts = {}) {
       framebufferWidth = Math.min(2240, framebufferWidth);
       framebufferHeight = Math.min(1440, framebufferHeight);
     }
+    // Snap framebuffer dimensions to EXACT integer multiples of (snapCellW x snapCellH)
+    // so every ASCII glyph maps 1:1 to physical pixels with ZERO fractional sub-pixel moiré or glitching,
+    // while scaling integer cell size on upscaled small viewports (<1280px) so glyphs remain >= 6x8px legible.
+    const fbScaleX = framebufferWidth / Math.max(1, w);
+    const fbScaleY = framebufferHeight / Math.max(1, h);
+    const snapCellW = w >= 1280 ? intCellW : Math.max(6, Math.round(targetCellW * Math.max(1, fbScaleX)));
+    const snapCellH = w >= 1280 ? intCellH : Math.max(8, Math.round(targetCellH * Math.max(1, fbScaleY)));
+    const maxCols = Math.max(16, Math.floor(2240 / snapCellW));
+    const maxRows = Math.max(12, Math.floor(1440 / snapCellH));
+    gridCols = Math.max(16, Math.min(maxCols, Math.round(framebufferWidth / snapCellW)));
+    gridRows = Math.max(12, Math.min(maxRows, Math.round(framebufferHeight / snapCellH)));
+    if (gridCols * snapCellW * gridRows * snapCellH < targetSamples) {
+      const bump = Math.sqrt(targetSamples / Math.max(1, gridCols * snapCellW * gridRows * snapCellH));
+      gridCols = Math.min(maxCols, Math.ceil(gridCols * bump));
+      gridRows = Math.min(maxRows, Math.ceil(gridRows * bump));
+    }
+    framebufferWidth = gridCols * snapCellW;
+    framebufferHeight = gridRows * snapCellH;
+  } else {
+    const physCellW = targetCellW * (framebufferWidth / Math.max(1, w));
+    const physCellH = targetCellH * (framebufferHeight / Math.max(1, h));
+    gridCols = Math.max(16, Math.round(framebufferWidth / physCellW));
+    gridRows = Math.max(12, Math.round(framebufferHeight / physCellH));
   }
-
-  const physCellW = targetCellW * (framebufferWidth / Math.max(1, w));
-  const physCellH = targetCellH * (framebufferHeight / Math.max(1, h));
-  const gridCols = Math.max(16, Math.round(framebufferWidth / physCellW));
-  const gridRows = Math.max(12, Math.round(framebufferHeight / physCellH));
   const pixelsPerCellX = Number((framebufferWidth / gridCols).toFixed(4));
   const pixelsPerCellY = Number((framebufferHeight / gridRows).toFixed(4));
   const glyphCellCount = gridCols * gridRows;
@@ -714,7 +775,7 @@ function tileFbm(u, v, basePeriod, octaves, seed) {
  */
 export function createProceduralPbrMaps(kind = 'stone_brick', opts = {}) {
   const resolvedKind = PBR_MAP_KINDS.includes(kind) ? kind : 'stone_brick';
-  const size = Math.max(32, Math.min(256, Math.round(Number(opts.size) || 256)));
+  const size = Math.max(32, Math.min(256, Math.round(Number(opts.size) || 128)));
   const seed = Number.isFinite(opts.seed) ? (opts.seed | 0) : 0;
   const cracks = Math.max(0, Math.min(1, Number(opts.cracks) || 0));
   const chips = Math.max(0, Math.min(1, Number(opts.chips) || 0));
@@ -1013,6 +1074,8 @@ export function isWebGlSupported() {
   return _cachedWebGlSupported;
 }
 
+// Shader failure diagnostics extracted to ./shader_diagnostics.mjs (Wave 5).
+
 /**
  * Generates a crisp HiDPI 2D monospace glyph texture atlas wrapped in a
  * THREE.CanvasTexture with THREE.NearestFilter (zero mipmap/bilinear blur).
@@ -1070,16 +1133,21 @@ export function createAsciiGlyphAtlas(opts = {}) {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, canvasW, canvasH);
 
-    // Draw razor-sharp white glyphs on black so red channel serves as crisp alpha mask
+    // Draw crisp full-bodied white glyphs on black so red channel serves as a solid-reading alpha mask.
+    // Bold 900-weight edge-to-edge proportions close dark sidebearing & row gaps while preserving readable letter counters.
     ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = 'rgba(255,255,255,0.94)';
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(1.25, cellW * 0.145);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const fontSize = Math.max(7, Math.round(cellH * 0.90));
-    ctx.font = `800 ${fontSize}px "JetBrains Mono", "Consolas", "Courier New", monospace`;
+    const fontSize = Math.max(11, Math.round(cellH * 1.10));
+    ctx.font = `900 ${fontSize}px "JetBrains Mono", "Consolas", "Courier New", monospace`;
     if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
 
-    const px1 = Math.max(1, Math.round(cellW * 0.26));
-    const py1 = Math.max(1, Math.round(cellH * 0.18));
+    const px1 = Math.max(2, Math.round(cellW * 0.30));
+    const py1 = Math.max(2, Math.round(cellH * 0.25));
 
     for (let r = 0; r < rows; r++) {
       const bankGlyphs = Array.from(spec.banks[r]?.glyphs || ASCII_ATLAS_GLYPHS);
@@ -1091,26 +1159,24 @@ export function createAsciiGlyphAtlas(opts = {}) {
         const cy = oy + cellH * 0.52;
 
         // Material-styled crisp pixel-aligned directional edge glyphs (cols 12..15 on 16-col banks)
-        // Guarantees razor-sharp directional silhouettes and ZERO missing-font tofu on Linux headless Chromium.
+        // Subtle organic texture dashes break straight CRT wireframe lines while preserving sharp directional cues.
         if (cols === 16 && c >= 12) {
           const edgeKind = c - 12; // 0: vertical, 1: diag '/', 2: diag '\', 3: horizontal
           const bankMod = r % 8;
-          const strokeW = Math.max(1, Math.round(cellW * (bankMod === 2 ? 0.24 : 0.18)));
-          const strokeH = Math.max(1, Math.round(cellH * (bankMod === 2 ? 0.20 : 0.16)));
+          const strokeW = Math.max(1, Math.round(cellW * (bankMod === 2 ? 0.22 : 0.17)));
+          const strokeH = Math.max(1, Math.round(cellH * (bankMod === 2 ? 0.19 : 0.15)));
           if (edgeKind === 0) {
             if (bankMod === 1) {
-              // Wood double vertical grain
-              ctx.fillRect(ox + Math.round(cellW * 0.18), oy, Math.max(1, strokeW - 1), cellH);
-              ctx.fillRect(ox + Math.round(cellW * 0.62), oy, Math.max(1, strokeW - 1), cellH);
-            } else if (bankMod === 3 || bankMod === 4 || bankMod === 7) {
-              // Fabric stitched / foliage stem / water ripple vertical
+              ctx.fillRect(ox + Math.round(cellW * 0.20), oy + 1, Math.max(1, strokeW - 1), cellH - 2);
+              ctx.fillRect(ox + Math.round(cellW * 0.62), oy, Math.max(1, strokeW - 1), cellH - 3);
+            } else if (bankMod === 0 || bankMod === 3 || bankMod === 4 || bankMod === 7) {
+              // Organic weathered vertical contour (micro-broken strokes avoid rigid CAD ruler lines)
               const dashStep = bankMod === 4 ? 3 : 4;
               for (let py = 0; py < cellH; py += dashStep) {
-                const xOff = bankMod === 7 ? ((py & 4) ? 1 : -1) : 0;
+                const xOff = (bankMod === 7 || bankMod === 0) ? ((py & 4) ? 1 : 0) : 0;
                 ctx.fillRect(Math.round(cx - strokeW * 0.5) + xOff, oy + py, strokeW, Math.max(1, dashStep - 1));
               }
             } else {
-              // Stone / metal / crystal / fire solid vertical edge
               ctx.fillRect(Math.round(cx - strokeW * 0.5), oy, strokeW, cellH);
               if (bankMod === 5) {
                 ctx.fillRect(Math.round(cx - strokeW), oy + Math.round(cellH * 0.42), strokeW * 2, strokeH);
@@ -1125,7 +1191,7 @@ export function createAsciiGlyphAtlas(opts = {}) {
             for (let s = 0; s < steps; s++) {
               const frac = s / (steps - 1);
               const gxPos = edgeKind === 1 ? (1 - frac) : frac;
-              const jitter = (bankMod === 6 && s === 2) ? 1 : 0;
+              const jitter = ((bankMod === 6 || bankMod === 0) && s === 2) ? 1 : 0;
               ctx.fillRect(
                 ox + Math.round(gxPos * Math.max(1, cellW - dw)) + jitter,
                 oy + Math.round(frac * Math.max(1, cellH - dh)),
@@ -1134,17 +1200,15 @@ export function createAsciiGlyphAtlas(opts = {}) {
               );
             }
             if (bankMod === 1 || bankMod === 5) {
-              // Corner serif accent for wood/crystal bevel diagonals
               ctx.fillRect(edgeKind === 1 ? ox + cellW - dw : ox, oy, dw, strokeH);
             }
           } else {
             if (bankMod === 1) {
-              // Wood double plank seam
-              ctx.fillRect(ox + 1, oy + Math.round(cellH * 0.25), Math.max(2, cellW - 2), strokeH);
-              ctx.fillRect(ox + 1, oy + Math.round(cellH * 0.62), Math.max(2, cellW - 2), strokeH);
-            } else if (bankMod === 3 || bankMod === 4 || bankMod === 7) {
+              ctx.fillRect(ox + 1, oy + Math.round(cellH * 0.25), Math.max(2, cellW - 3), strokeH);
+              ctx.fillRect(ox + 2, oy + Math.round(cellH * 0.62), Math.max(2, cellW - 3), strokeH);
+            } else if (bankMod === 0 || bankMod === 3 || bankMod === 4 || bankMod === 7) {
               for (let px = 0; px < cellW; px += 3) {
-                const yOff = bankMod === 7 ? ((px & 2) ? -1 : 1) : 0;
+                const yOff = (bankMod === 7 || bankMod === 0) ? ((px & 2) ? -1 : 0) : 0;
                 ctx.fillRect(ox + px, Math.round(cy - strokeH * 0.5) + yOff, 2, strokeH);
               }
             } else {
@@ -1155,18 +1219,19 @@ export function createAsciiGlyphAtlas(opts = {}) {
         }
 
         if (ch === '▓' || ch === '▒' || ch === '░' || ch === '█') {
-          const padX = ch === '█' ? 0 : Math.max(0, Math.floor(cellW * 0.08));
-          const padY = ch === '█' ? 0 : Math.max(0, Math.floor(cellH * 0.06));
           if (ch === '█') {
-            ctx.fillRect(ox + 1, oy + 1, Math.max(2, cellW - 2), Math.max(2, cellH - 2));
+            ctx.fillRect(ox, oy, cellW, cellH);
           } else {
-            const step = Math.max(1, Math.floor(cellW * 0.25));
-            for (let py = padY; py < cellH - padY; py += step) {
-              for (let px = padX; px < cellW - padX; px += step) {
-                const checker = (((px / step) | 0) + ((py / step) | 0));
+            // Non-uniform mineral/masonry organic grain (breaks rigid CRT checkerboard grid lines!)
+            const step = Math.max(1, Math.floor(cellW * 0.20));
+            for (let py = 0; py < cellH; py += step) {
+              for (let px = 0; px < cellW; px += step) {
+                const gx = (px / step) | 0;
+                const gy = (py / step) | 0;
+                const h = ((gx * 73 + gy * 139 + r * 31 + c * 17) ^ ((gx + 1) * (gy + 3))) & 7;
                 const fillCell = ch === '▓'
-                  ? (checker % 2 === 0 || py === padY)
-                  : (ch === '▒' ? (checker % 2 === 0) : (checker % 3 === 0));
+                  ? (h !== 0)
+                  : (ch === '▒' ? (h >= 2) : (h >= 4));
                 if (fillCell) {
                   ctx.fillRect(ox + px, oy + py, step, step);
                 }
@@ -1174,51 +1239,52 @@ export function createAsciiGlyphAtlas(opts = {}) {
             }
           }
         } else if (ch === '▪') {
-          const sw = Math.max(3, Math.round(cellW * 0.56));
-          const sh = Math.max(4, Math.round(cellH * 0.48));
+          const sw = Math.max(5, Math.round(cellW * 0.80));
+          const sh = Math.max(6, Math.round(cellH * 0.72));
           ctx.fillRect(Math.round(cx - sw * 0.5), Math.round(cy - sh * 0.5), sw, sh);
         } else if (ch === '◇' || ch === '◈' || ch === '◊' || ch === '♦') {
-          const rx = Math.max(2, Math.round(cellW * 0.36));
-          const ry = Math.max(3, Math.round(cellH * 0.38));
+          const rx = Math.max(3, Math.round(cellW * 0.42));
+          const ry = Math.max(4, Math.round(cellH * 0.43));
           for (let dy = -ry; dy <= ry; dy++) {
             const span = Math.max(0, Math.round(rx * (1 - Math.abs(dy) / Math.max(1, ry))));
             if (ch === '♦') {
-              ctx.fillRect(Math.round(cx - span), Math.round(cy + dy), Math.max(1, span * 2 + 1), 1);
+              ctx.fillRect(Math.round(cx - span), Math.round(cy + dy), Math.max(2, span * 2 + 1), 1);
             } else {
-              ctx.fillRect(Math.round(cx - span), Math.round(cy + dy), 1, 1);
-              ctx.fillRect(Math.round(cx + span), Math.round(cy + dy), 1, 1);
+              // 2px sculpted crystal facets prevent hollow black holes at 4x6 cell scale
+              ctx.fillRect(Math.round(cx - span), Math.round(cy + dy), 2, 1);
+              ctx.fillRect(Math.round(cx + Math.max(0, span - 1)), Math.round(cy + dy), 2, 1);
             }
           }
           if (ch === '◈' || ch === '◊') {
-            ctx.fillRect(Math.round(cx - 1), Math.round(cy - 1), 2, 2);
+            ctx.fillRect(Math.round(cx - 2), Math.round(cy - 2), 4, 4);
           }
         } else if (ch === '✦' || ch === '✹') {
-          const armW = Math.max(3, Math.round(cellW * 0.78));
-          const armH = Math.max(4, Math.round(cellH * 0.74));
-          ctx.fillRect(Math.round(cx - armW * 0.5), Math.round(cy - 1), armW, 2);
-          ctx.fillRect(Math.round(cx - 1), Math.round(cy - armH * 0.5), 2, armH);
+          const armW = Math.max(4, Math.round(cellW * 0.84));
+          const armH = Math.max(5, Math.round(cellH * 0.82));
+          ctx.fillRect(Math.round(cx - armW * 0.5), Math.round(cy - 1), armW, 3);
+          ctx.fillRect(Math.round(cx - 1), Math.round(cy - armH * 0.5), 3, armH);
           if (ch === '✹') {
-            ctx.fillRect(Math.round(cx - 2), Math.round(cy - 2), 4, 4);
-            ctx.fillRect(ox + 1, oy + 2, 1, 1);
-            ctx.fillRect(ox + cellW - 2, oy + 2, 1, 1);
-            ctx.fillRect(ox + 1, oy + cellH - 3, 1, 1);
-            ctx.fillRect(ox + cellW - 2, oy + cellH - 3, 1, 1);
+            ctx.fillRect(Math.round(cx - 2), Math.round(cy - 2), 5, 5);
+            ctx.fillRect(ox + 1, oy + 2, 2, 2);
+            ctx.fillRect(ox + cellW - 3, oy + 2, 2, 2);
+            ctx.fillRect(ox + 1, oy + cellH - 4, 2, 2);
+            ctx.fillRect(ox + cellW - 3, oy + cellH - 4, 2, 2);
           }
         } else if (ch === '♣' || ch === '♠') {
-          ctx.fillRect(Math.round(cx - 1), oy + 2, 2, Math.max(3, cellH - 4));
-          ctx.fillRect(Math.round(cx - 3), oy + Math.round(cellH * (ch === '♣' ? 0.32 : 0.42)), 6, 3);
+          ctx.fillRect(Math.round(cx - 1), oy + 1, 3, Math.max(4, cellH - 2));
+          ctx.fillRect(Math.round(cx - 4), oy + Math.round(cellH * (ch === '♣' ? 0.30 : 0.40)), 8, 4);
           if (ch === '♣') {
-            ctx.fillRect(Math.round(cx - 2), oy + 2, 4, 2);
+            ctx.fillRect(Math.round(cx - 3), oy + 1, 6, 3);
           } else {
-            ctx.fillRect(Math.round(cx - 2), oy + Math.round(cellH * 0.25), 4, 2);
+            ctx.fillRect(Math.round(cx - 3), oy + Math.round(cellH * 0.22), 6, 3);
           }
         } else if (ch === '≈' || ch === '∼' || ch === '∿') {
-          const rowsWave = ch === '≈' ? [0.30, 0.64] : [0.48];
+          const rowsWave = ch === '≈' ? [0.28, 0.64] : [0.46];
           for (const rf of rowsWave) {
             const wy = oy + Math.round(cellH * rf);
             for (let px = 0; px < cellW; px++) {
               const dy = Math.round(Math.sin((px / Math.max(1, cellW - 1)) * Math.PI * (ch === '∿' ? 2.5 : 2.0)) * 1.4);
-              ctx.fillRect(ox + px, wy + dy, 1, 2);
+              ctx.fillRect(ox + px, wy + dy, 1, 3);
             }
           }
         } else if (ch === '°') {
@@ -1243,54 +1309,52 @@ export function createAsciiGlyphAtlas(opts = {}) {
             }
           }
         } else if (ch === '·' || ch === '.') {
-          const sw = Math.max(2, Math.round(cellW * 0.30));
-          const sh = Math.max(2, Math.round(cellH * 0.22));
-          const dotY = ch === '.' ? (oy + Math.round(cellH * 0.70)) : Math.round(cy - sh * 0.5);
+          const sw = Math.max(3, Math.round(cellW * 0.36));
+          const sh = Math.max(3, Math.round(cellH * 0.26));
+          const dotY = ch === '.' ? (oy + Math.round(cellH * 0.66)) : Math.round(cy - sh * 0.5);
           ctx.fillRect(Math.round(cx - sw * 0.5), dotY, sw, sh);
         } else if (ch === ':') {
-          const sw = Math.max(2, Math.round(cellW * 0.32));
-          const sh = Math.max(2, Math.round(cellH * 0.22));
-          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.22), sw, sh);
-          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.62), sw, sh);
+          const sw = Math.max(3, Math.round(cellW * 0.38));
+          const sh = Math.max(3, Math.round(cellH * 0.25));
+          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.18), sw, sh);
+          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.58), sw, sh);
         } else if (ch === ';') {
-          const sw = Math.max(2, Math.round(cellW * 0.32));
-          const sh = Math.max(2, Math.round(cellH * 0.20));
-          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.20), sw, sh);
-          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.56), sw, sh);
-          ctx.fillRect(Math.round(cx - sw * 0.8), oy + Math.round(cellH * 0.72), sw, sh);
+          const sw = Math.max(3, Math.round(cellW * 0.38));
+          const sh = Math.max(3, Math.round(cellH * 0.24));
+          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.16), sw, sh);
+          ctx.fillRect(Math.round(cx - sw * 0.5), oy + Math.round(cellH * 0.52), sw, sh);
+          ctx.fillRect(Math.round(cx - sw * 0.8), oy + Math.round(cellH * 0.70), sw, sh);
         } else if (ch === '+') {
-          const armW = Math.max(2, Math.round(cellW * 0.72));
-          const armH = Math.max(2, Math.round(cellH * 0.62));
+          const armW = Math.max(4, Math.round(cellW * 0.94));
+          const armH = Math.max(4, Math.round(cellH * 0.86));
           ctx.fillRect(Math.round(cx - armW * 0.5), Math.round(cy - py1 * 0.5), armW, py1);
           ctx.fillRect(Math.round(cx - px1 * 0.5), Math.round(cy - armH * 0.5), px1, armH);
         } else if (ch === '=' || ch === '═') {
-          const bw = Math.max(3, cellW - 2);
-          ctx.fillRect(ox + 1, oy + Math.round(cellH * 0.24), bw, py1);
-          ctx.fillRect(ox + 1, oy + Math.round(cellH * 0.60), bw, py1);
+          const bw = Math.max(4, cellW);
+          ctx.fillRect(ox, oy + Math.round(cellH * 0.20), bw, py1);
+          ctx.fillRect(ox, oy + Math.round(cellH * 0.58), bw, py1);
         } else if (ch === '#') {
-          const bw = Math.max(3, cellW - 1);
-          const bh = Math.max(4, cellH - 1);
-          ctx.fillRect(ox + Math.round(cellW * 0.22), oy + 1, px1, bh);
-          ctx.fillRect(ox + Math.round(cellW * 0.62), oy + 1, px1, bh);
-          ctx.fillRect(ox, oy + Math.round(cellH * 0.26), bw, py1);
-          ctx.fillRect(ox, oy + Math.round(cellH * 0.60), bw, py1);
+          ctx.fillRect(ox + Math.round(cellW * 0.18), oy, px1, cellH);
+          ctx.fillRect(ox + Math.round(cellW * 0.58), oy, px1, cellH);
+          ctx.fillRect(ox, oy + Math.round(cellH * 0.22), cellW, py1);
+          ctx.fillRect(ox, oy + Math.round(cellH * 0.58), cellW, py1);
         } else if (ch === '|' || ch === '║' || ch === '│') {
-          const w = Math.max(2, Math.round(cellW * (ch === '║' ? 0.24 : 0.34)));
+          const w = Math.max(2, Math.round(cellW * (ch === '║' ? 0.28 : 0.40)));
           if (ch === '║') {
-            ctx.fillRect(ox + Math.round(cellW * 0.18), oy, w, cellH);
+            ctx.fillRect(ox + Math.round(cellW * 0.14), oy, w, cellH);
             ctx.fillRect(ox + Math.round(cellW * 0.58), oy, w, cellH);
           } else {
             ctx.fillRect(Math.round(cx - w * 0.5), oy, w, cellH);
           }
         } else if (ch === '-' || ch === '─') {
-          const h = Math.max(2, Math.round(cellH * 0.22));
-          ctx.fillRect(ox + 1, Math.round(cy - h * 0.5), Math.max(2, cellW - 2), h);
+          const h = Math.max(3, Math.round(cellH * 0.28));
+          ctx.fillRect(ox, Math.round(cy - h * 0.5), cellW, h);
         } else if (ch === '_') {
-          const h = Math.max(2, Math.round(cellH * 0.22));
+          const h = Math.max(3, Math.round(cellH * 0.28));
           ctx.fillRect(ox, oy + cellH - h, cellW, h);
         } else if (ch === '/' || ch === '\\' || ch === '╱' || ch === '╲') {
           const steps = 4;
-          const dw = Math.max(2, Math.round(cellW * 0.32));
+          const dw = Math.max(3, Math.round(cellW * 0.38));
           const dh = Math.max(2, Math.ceil(cellH / steps));
           const isSlash = ch === '/' || ch === '╱';
           for (let s = 0; s < steps; s++) {
@@ -1304,7 +1368,18 @@ export function createAsciiGlyphAtlas(opts = {}) {
             );
           }
         } else if (ch !== ' ') {
-          ctx.fillText(ch, cx, cy);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(ox, oy, cellW, cellH);
+          ctx.clip();
+          // Expand slightly to neutralize monospace sidebearings & line-height gutters so adjacent glyphs knit organically
+          ctx.translate(cx, cy);
+          ctx.scale(1.24, 1.14);
+          if (ch !== ',' && ch !== '\'' && ch !== '`' && ch !== '^') {
+            ctx.strokeText(ch, 0, 0);
+          }
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
         }
       }
     }
@@ -1488,7 +1563,16 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     if ((glyphCol <= 0.001 && bankRow <= 0.001) || (minCell >= 10.5 && focalWeight < 0.32)) {
       return mCenter;
     }
-    vec2 sub = vec2(0.25);
+    // Fast 2-tap diagonal AA on dense small cells cuts ~2.6M atlas fetches/frame while staying razor sharp!
+    if (minCell <= 6.5) {
+      vec2 lA = fract((px + vec2(-0.28, -0.22)) / cellSize);
+      vec2 lB = fract((px + vec2( 0.28,  0.22)) / cellSize);
+      float mA = texture2D(tAtlas, atlasUvForCell(glyphCol, bankRow, lA)).r;
+      float mB = texture2D(tAtlas, atlasUvForCell(glyphCol, bankRow, lB)).r;
+      float sig = mix((mCenter + mA + mB) * 0.3333, max(mCenter, max(mA, mB)), 0.58);
+      return smoothstep(0.12, 0.36, sig);
+    }
+    vec2 sub = vec2(0.30);
     vec2 l00 = fract((px + vec2(-sub.x, -sub.y)) / cellSize);
     vec2 l10 = fract((px + vec2( sub.x, -sub.y)) / cellSize);
     vec2 l01 = fract((px + vec2(-sub.x,  sub.y)) / cellSize);
@@ -1498,15 +1582,39 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     float m01 = texture2D(tAtlas, atlasUvForCell(glyphCol, bankRow, l01)).r;
     float m11 = texture2D(tAtlas, atlasUvForCell(glyphCol, bankRow, l11)).r;
     float boxAvg = (m00 + m10 + m01 + m11) * 0.25;
-    // Smooth supersampled stroke transition preserves delicate curves and reduces mechanical stair-stepping
-    float crispBox = smoothstep(0.14, 0.72, boxAvg);
-    return (minCell < 10.5) ? crispBox : mix(mCenter, crispBox, smoothstep(0.32, 0.72, focalWeight));
+    float peakStroke = max(mCenter, max(max(m00, m10), max(m01, m11)));
+    float strokeSignal = mix(boxAvg, peakStroke, 0.56);
+    float crispBox = smoothstep(0.11, 0.37, strokeSignal);
+    return (minCell < 10.5) ? crispBox : mix(mCenter, crispBox, smoothstep(0.24, 0.62, focalWeight));
   }
 
   void main() {
     vec2 px = vUv * uResolution;
-    vec2 cellIdx = floor(px / uCellSize);
-    vec2 cellCenterUv = (cellIdx * uCellSize + uCellSize * 0.5) / uResolution;
+    // Organic multi-scale masonry/foliage cell stagger across ALL matte rock, floor, walls, stairs, water & portal
+    // Breaks rigid vertical/horizontal CRT column/row alignments while keeping glyph shapes razor sharp!
+    vec2 rawCellIdx = floor(px / uCellSize);
+    vec4 rawAux = texture2D(tMatAux, clamp(((rawCellIdx + 0.5) * uCellSize) / uResolution, vec2(0.0), vec2(1.0)));
+    float rawMat = floor(rawAux.r * 16.0);
+    bool isFluidOrPortalRaw = (abs(rawMat - 11.0) < 0.25) || (abs(rawMat - 14.0) < 0.25);
+    bool organicStagger = (rawAux.a > 0.004) && (rawMat < 14.5) && (abs(rawMat - 9.0) > 0.25);
+    float rowNoise = hash12(vec2(rawCellIdx.y * 0.41, 4.19)) - 0.5;
+    float colNoise = hash12(vec2(7.73, rawCellIdx.x * 0.47)) - 0.5;
+    float diagDrift = sin(rawCellIdx.y * 0.21 - rawCellIdx.x * 0.17) * 0.5;
+    float wavePhase = sin(rawCellIdx.y * 0.29 + rawCellIdx.x * 0.13 + uTime * (isFluidOrPortalRaw ? 1.65 : 0.0));
+    float brickOffX = organicStagger
+      ? (isFluidOrPortalRaw
+          ? (mod(rawCellIdx.y, 2.0) * 0.48 + wavePhase * 0.40 + rowNoise * 0.48) * uCellSize.x
+          : (mod(rawCellIdx.y, 2.0) * 0.48 + rowNoise * 0.56 + diagDrift * 0.34 + wavePhase * 0.22) * uCellSize.x)
+      : 0.0;
+    float brickOffY = organicStagger
+      ? (isFluidOrPortalRaw
+          ? (mod(rawCellIdx.x, 2.0) * 0.46 + cos(rawCellIdx.x * 0.27 - uTime * 1.1) * 0.36) * uCellSize.y
+          : (mod(rawCellIdx.x, 2.0) * 0.38 + colNoise * 0.36 + diagDrift * 0.24) * uCellSize.y)
+      : 0.0;
+    vec2 gridOff = vec2(brickOffX, brickOffY);
+    vec2 gridPx = px + gridOff;
+    vec2 cellIdx = floor(gridPx / uCellSize);
+    vec2 cellCenterUv = clamp(((cellIdx + 0.5) * uCellSize - gridOff) / uResolution, vec2(0.0), vec2(1.0));
     vec2 stepUv = uCellSize / uResolution;
 
     float centerDepth = sampleDepthNorm(cellCenterUv);
@@ -1554,10 +1662,12 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     float lumCell = dot(cellCenterColor, REC709_LUMA);
     bool isDeepVoid = (centerDepth >= 0.9992 && lumCell < 0.012) || (isAuxSky && lumCell < 0.012);
     bool isFarSky = (centerDepth >= 0.990 || isAuxSky) && !isDeepVoid;
-    // Blend 58% cell-averaged color with 42% per-pixel sample (calm texture coherence without high-freq seam chatter)
+    // Rich sub-cell 2010-3D shading carried INSIDE the colored ASCII glyph strokes preserves fine stair treads,
+    // carved masonry bevels, mortar seams, and gilded trim instead of flattening 4x6 cells to blocky single colors!
+    vec3 pxMicroRelief = isDeepVoid ? vec3(0.0) : clamp((pxColor - cellCenterColor) * 0.96, vec3(-0.22), vec3(0.28));
     vec3 centerColor = isDeepVoid
       ? cellCenterColor
-      : mix(cellCenterColor, pxColor, isFarSky ? 0.80 : 0.42);
+      : clamp(mix(cellCenterColor, pxColor, isFarSky ? 0.58 : 0.78) + pxMicroRelief * 0.38, 0.0, 1.0);
     float lum = dot(centerColor, REC709_LUMA);
     float cellStipple = hash12(cellIdx);
 
@@ -1568,6 +1678,8 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     float dLap = 0.0;
     float dSilPos = 0.0;
     float normalCurvature = 0.0;
+    float minNormDot = 1.0;
+    float dBehindJump = 0.0;
     float smoothWave = 0.5;
     float patchHash = cellStipple;
     float isDistantVista = isFarSky ? 1.0 : smoothstep(0.22, 0.50, centerDepth);
@@ -1598,6 +1710,9 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
         max(0.0, dTC - centerDepth) +
         max(0.0, dBC - centerDepth)
       ) * uDepthEdgeWeight;
+      // Opposite-sided crevice jump for recessed background/floor occluded right behind closer foreground geometry
+      float dMinNeighbor = min(min(dML, dMR), min(dTC, dBC));
+      dBehindJump = max(0.0, centerDepth - dMinNeighbor) * uDepthEdgeWeight;
 
       // Single 4-tap read of tMatAux yields neighbor surface normals for true 3D geometric creases
       vec4 aTC = texture2D(tMatAux, clamp(cellCenterUv + vec2( 0.0,       stepUv.y), 0.0, 1.0));
@@ -1616,6 +1731,7 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
       float nDx = length(nMR - nML);
       float nDy = length(nTC - nBC);
       normalCurvature = clamp((nDx + nDy) * 0.45, 0.0, 1.0);
+      minNormDot = min(min(dot(surfNormal, nML), dot(surfNormal, nMR)), min(dot(surfNormal, nTC), dot(surfNormal, nBC)));
       horizBias = (nDy > nDx * 1.15) || (abs(surfNormal.y) > 0.58 && abs(dgy) >= abs(dgx) * 0.65);
 
       // Smooth spatial wave (eliminates salt-and-pepper per-cell grain on flat stone walls & canopies)
@@ -1647,18 +1763,18 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
     bool isEmissiveMat = (abs(matId - 9.0) < 0.25 || abs(matId - 14.0) < 0.25);
     bool isFlatFloor = (surfNormal.y > 0.72) && (dSilPos < uEdgeThreshold * 3.10);
 
-    // Calm multi-cue tonal index (preserves all 15 material banks & 128 glyphs while damping distant hill stripes)
+    // Sculptural 3D normal-aware multi-cue tonal index (separates adjacent facets of the SAME material by orientation & depth)
     float fresnelRim = pow(1.0 - nz, 2.0);
-    float normalSlope = surfNormal.x * 0.06 - surfNormal.y * 0.04;
-    float baseSurfaceLift = isDeepVoid ? 0.0 : max(uAmbientFloor, 0.05);
+    float normalSlope = surfNormal.x * 0.14 + surfNormal.y * 0.10;
+    float baseSurfaceLift = isDeepVoid ? 0.0 : max(uAmbientFloor, 0.04);
     float boostedLum = isDeepVoid
       ? 0.0
-      : clamp(pow(max(0.0, lum), max(0.66, uContrast * 1.00)) * 0.96 + baseSurfaceLift * 0.34, 0.04, 0.999);
-    float curvatureCue = clamp(dLap * 0.08 + normalCurvature * 0.10, 0.0, 0.10);
-    float anisoCue = (absX > absY * 1.55) ? 0.02 : ((absY > absX * 1.55) ? -0.02 : 0.0);
-    float roughGrain = (smoothWave - 0.5) * mix(0.02, 0.055, roughness);
-    float distToneCalm = (matId < 0.25) ? mix(1.0, 0.38, isDistantVista) : mix(1.0, 0.62, isDistantVista);
-    float multiCueIndex = clamp((boostedLum * 0.88 + curvatureCue * 0.18 + normalSlope + anisoCue + roughGrain) * distToneCalm, 0.0, 0.999);
+      : clamp(pow(max(0.0, lum), max(0.62, uContrast * 0.94)) * 1.08 + baseSurfaceLift * 0.28, 0.02, 0.999);
+    float curvatureCue = clamp(dLap * 0.10 + normalCurvature * 0.14, 0.0, 0.14);
+    float anisoCue = (absX > absY * 1.55) ? 0.025 : ((absY > absX * 1.55) ? -0.025 : 0.0);
+    float roughGrain = (smoothWave - 0.5) * mix(0.03, 0.085, roughness);
+    float distToneCalm = (matId < 0.25) ? mix(1.0, 0.74, isDistantVista) : mix(1.0, 0.82, isDistantVista);
+    float multiCueIndex = clamp((boostedLum * 0.92 + curvatureCue * 0.22 + normalSlope + anisoCue + roughGrain) * distToneCalm, 0.0, 0.999);
 
     // Subtle left-edge atmospheric menu dim (only active when uMenuDimWidth > 0, never crushes Hide UI mode)
     float menuDim = 1.0;
@@ -1666,30 +1782,37 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
       menuDim = mix(0.68, 1.0, smoothstep(uMenuDimWidth * 0.72, uMenuDimWidth * 1.18, cellCenterUv.x));
     }
 
-    // 4-TIER SELECTIVE CONTOUR HIERARCHY:
-    //   Tier 1 (PRIMARY):   Coherent outer silhouettes from true foreground depth jumps only.
-    //                       Vegetation requires a much larger jump so individual leaf cards never shred into black clouds.
-    //   Tier 2 (SECONDARY): Restrained structural creases only on sharp non-coplanar, non-foliage foreground geometry.
-    //   Tier 3 (TERTIARY):  Material bank transitions (NO dark contour ink box around material boundaries).
-    //   Tier 4 (MICRO):     Calm surface detail glyphs harmonized with cell background pigment.
-    float silThresh = isVegetation ? (uEdgeThreshold * 5.20) : (uEdgeThreshold * 2.25);
-    bool isDepthSil = (dSilPos > silThresh) && (centerDepth < 0.992) && (isDistantVista < 0.55) && !isEmissiveMat;
+    // 4-TIER SELECTIVE CONTOUR HIERARCHY (Diablo II + FF Pixel Remaster painterly edge restraint):
+    //   Tier 1 (PRIMARY):   Gentle foreground object silhouettes from BIG true depth jumps only (zero slab/brick box outlines!).
+    //   Tier 2 (SECONDARY): Soft crease separation strictly on dramatic close architectural corners (never flat floors or dome).
+    //   Tier 3 (TERTIARY):  Subtle crevice AO behind foreground overlaps.
+    //   Tier 4 (MICRO):     Rich material-varied non-repeating glyphs without horizontal '=' CRT scanlines.
+    float silThresh = isVegetation ? (uEdgeThreshold * 7.20) : (uEdgeThreshold * 3.85);
+    bool isDepthSil = (dSilPos > silThresh) && (centerDepth < 0.992) && (isDistantVista < 0.52) && !isEmissiveMat && !isFlatFloor;
     bool isPrimarySilhouette = !isFarSky && !isDeepVoid && isDepthSil;
 
-    // Suppress structural crease noise on foliage, emissives, distant vista, and coplanar courtyard floor flagstones
+    // Only mark sharp close architectural folds — keep rock dome, stairs & floor completely free of cartoon marker lines!
     bool isStructuralEdge = !isFarSky && !isDeepVoid && !isPrimarySilhouette &&
       !isVegetation && !isEmissiveMat && !isFlatFloor &&
-      (normalCurvature > 0.90) && (isDistantVista < 0.30) && (centerDepth < 0.52);
+      (normalCurvature > 0.96 || minNormDot < 0.36) && (isDistantVista < 0.34) && (centerDepth < 0.62);
+
+    float silBehind = !isFarSky && !isDeepVoid && !isEmissiveMat
+      ? smoothstep(uEdgeThreshold * 1.15, uEdgeThreshold * 3.40, dBehindJump) * (1.0 - isDistantVista * 0.72)
+      : 0.0;
+    float normCreaseAo = !isFarSky && !isDeepVoid && !isVegetation && !isEmissiveMat && !isFlatFloor
+      ? smoothstep(0.68, 0.28, minNormDot) * (1.0 - isDistantVista * 0.65)
+      : 0.0;
+    float creviceAo = clamp(1.0 - max(silBehind * 0.48, normCreaseAo * 0.36), 0.42, 1.0);
 
     bool isEdge = isPrimarySilhouette || isStructuralEdge;
-    bool nearSilhouette = !isPrimarySilhouette && !isVegetation && (dSilPos > uEdgeThreshold * 1.65) && (isDistantVista < 0.55);
-    bool nearStructCrease = !isEdge && !isVegetation && !isFlatFloor && (normalCurvature > 0.78) && (isDistantVista < 0.35);
+    bool nearSilhouette = !isPrimarySilhouette && !isVegetation && (dSilPos > uEdgeThreshold * 2.40) && (isDistantVista < 0.48);
+    bool nearStructCrease = !isEdge && !isVegetation && !isFlatFloor && (normalCurvature > 0.86 || minNormDot < 0.54) && (isDistantVista < 0.35);
     bool nearContour = nearSilhouette || nearStructCrease;
 
     float focalSharpness = isFarSky ? 0.0 : clamp(
-      (smoothstep(uEdgeThreshold * 1.45, uEdgeThreshold * 2.75, dSilPos) * (isVegetation ? 0.25 : 0.78) +
-       smoothstep(0.76, 1.0, normalCurvature) * (isVegetation || isFlatFloor ? 0.0 : 0.32)) *
-      (1.0 - isDistantVista * 0.85),
+      (smoothstep(uEdgeThreshold * 1.35, uEdgeThreshold * 2.65, dSilPos) * (isVegetation ? 0.28 : 0.82) +
+       max(smoothstep(0.72, 0.98, normalCurvature), smoothstep(0.76, 0.40, minNormDot)) * (isVegetation || isFlatFloor ? 0.0 : 0.42)) *
+      (1.0 - isDistantVista * 0.75),
       0.0,
       1.0
     );
@@ -1711,10 +1834,14 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
         baseGlyphCol = glyphCol;
         baseRenderBank = renderBank;
       } else if (isFarSky) {
-        // Cohesive sparse ASCII atmospheric sky & cratered moon dither (no blurry non-ASCII mismatch!)
-        float skyTone = clamp(lum * 1.15 + (skyBayer - 0.5) * 0.20, 0.0, 0.99);
-        float lutSkyCol = lum > 0.34 ? floor(skyTone * 4.0) : (skyTone > 0.22 ? 1.0 : 0.0);
-        vec3 skySlot = lookupMaterialLut(0.0, clamp(lutSkyCol, 0.0, 3.0));
+        // Cohesive ASCII atmospheric sky, cratered moon & radiant skylight oculus:
+        // Uses airy celestial/mist glyphs (· ° ○ ◌ ~ ✦) — NEVER chunky white '▓' checkerboard blobs!
+        float skyTone = clamp(lum * 1.10 + (skyBayer - 0.5) * 0.16, 0.0, 0.99);
+        float lutSkyCol = lum > 0.46
+          ? clamp(1.0 + floor(smoothstep(0.46, 0.92, lum) * 5.0), 1.0, 6.0)
+          : (lum > 0.28 ? floor(skyTone * 3.0) : (skyTone > 0.20 ? 1.0 : 0.0));
+        float skyMatId = lum > 0.46 ? 14.0 : 11.0;
+        vec3 skySlot = lookupMaterialLut(skyMatId, clamp(lutSkyCol, 0.0, 6.0));
         glyphCol = skySlot.x;
         renderBank = skySlot.y;
         baseGlyphCol = glyphCol;
@@ -1722,27 +1849,83 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
       } else {
         vec3 lutHeader = lookupMaterialLut(matId, 0.0);
         float primaryCount = lutHeader.z;
-        float lutCol = clamp(floor(multiCueIndex * primaryCount), 0.0, primaryCount - 1.0);
+        // True Multi-Material Amalgamation: real-life stone, floors, columns & rock combine weathered mineral,
+        // moss/lichen pockets, earth/grime veins & chiseled bevels — NEVER monotonous single-glyph wallpaper!
+        float pickMatId = matId;
+        float creviceDensityDrop = silBehind * 1.05 + normCreaseAo * 0.65;
+        float lutCol = 0.0;
+        float varSeed = hash12(cellIdx * 0.73 + vec2(matId * 3.1, 1.7));
+        float patchBroad = smoothstep(0.28, 0.74, smoothWave);
+        float veinOsc = sin(vUv.x * 26.0 + smoothWave * 5.2 - vUv.y * 19.0) * 0.5 + 0.5;
+        if (matId < 0.25 && isFlatFloor) {
+          // Solid interlocking pure-ASCII flagstones: stay in dense readable glyphs (:+░▒#% c s m n v r)
+          // while deep shadow recesses dip down to ':' / ',' without sparse tiny dots punching black holes.
+          float floorCue = clamp(multiCueIndex * 0.88 + (smoothWave - 0.5) * 0.34 + (varSeed - 0.5) * 0.16, 0.0, 0.999);
+          float minFloorSlot = mix(2.0, 5.0, smoothstep(0.03, 0.16, lum));
+          lutCol = clamp(floor(minFloorSlot + floorCue * (primaryCount - 1.0 - minFloorSlot) - silBehind * 0.65), minFloorSlot, primaryCount - 1.0);
+          if (abs(lutCol - 6.0) < 0.4) {
+            lutCol = (varSeed > 0.45) ? 7.0 : 5.0; // replace flat '=' with stippled '░' or '+'
+          }
+          // Natural amalgamated mineral/earth/lichen/moss pockets on floors
+          if (patchBroad > 0.64 && veinOsc > 0.52) {
+            pickMatId = (varSeed > 0.52) ? 4.0 : 5.0; // curved organic stone/grime weave (c s m n)
+            lutCol = clamp(floor(6.0 + floorCue * 5.0), 6.0, 11.0);
+          } else if (roughness < 0.86 && varSeed > 0.72) {
+            pickMatId = 11.0; // damp mineral pebble shimmer (~ ≈ o O)
+            lutCol = clamp(floor(4.0 + floorCue * 5.0), 3.0, 10.0);
+          } else if (patchBroad < 0.32 && veinOsc > 0.68) {
+            pickMatId = 13.0; // dry mossy/lichen floor seam grain (u n w v)
+            lutCol = clamp(floor(4.0 + floorCue * 5.0), 3.0, 9.0);
+          }
+        } else {
+          // Solid columns, stairs, rock cavern dome & props: interlocking multi-material ASCII grains without painted fill
+          float maxMinCol = (matId < 0.25) ? 5.0 : 3.2;
+          float solidMinCol = mix(maxMinCol * 0.45, maxMinCol, smoothstep(0.025, 0.18, lum));
+          solidMinCol = min(max(0.0, primaryCount - 3.0), solidMinCol);
+          float shapedCue = (matId < 0.25)
+            ? clamp(pow(max(multiCueIndex, 0.0), 0.92) + (smoothWave - 0.5) * 0.28 + (varSeed - 0.5) * 0.16, 0.0, 0.999)
+            : clamp(multiCueIndex + (smoothWave - 0.5) * 0.18, 0.0, 0.999);
+          float mappedCol = solidMinCol + shapedCue * max(1.0, primaryCount - 1.0 - solidMinCol);
+          lutCol = clamp(floor(mappedCol - creviceDensityDrop * 0.55), solidMinCol, primaryCount - 1.0);
+          if (matId < 0.25) {
+            if (abs(lutCol - 6.0) < 0.4) {
+              lutCol = (varSeed > 0.5) ? 8.0 : 7.0; // '▒' or '░' instead of '=' CRT bar
+            }
+            if (surfNormal.y < -0.15 && isDistantVista > 0.22 && patchBroad > 0.42) {
+              pickMatId = 4.0; // natural weathered limestone grain on cavern ceiling
+              lutCol = clamp(floor(6.0 + shapedCue * 5.0), 6.0, 11.0);
+            } else if (patchBroad > 0.68 && veinOsc > 0.46) {
+              pickMatId = 5.0; // earthy mortar / sedimentary seam amalgamation (n m [ ])
+              lutCol = clamp(floor(5.0 + shapedCue * 5.0), 5.0, 10.0);
+            } else if (varSeed > 0.78 && abs(surfNormal.x) > 0.45) {
+              pickMatId = 8.0; // chiseled travertine/bone mineral fleck on column flanks
+              lutCol = clamp(floor(5.0 + shapedCue * 5.0), 5.0, 10.0);
+            }
+          }
+        }
         float baseLutCol = lutCol;
-        if (matId > 1.5 && abs(matId - 13.0) > 0.5 && (1.0 - roughness) * fresnelRim > 0.48 && lum > 0.58) {
+        if (matId > 1.5 && abs(matId - 13.0) > 0.5 && (1.0 - roughness) * fresnelRim > 0.44 && lum > 0.54) {
           baseLutCol = (patchHash > 0.88) ? 21.0 : 20.0;
         }
-        vec3 baseResolved = lookupMaterialLut(matId, baseLutCol);
+        vec3 baseResolved = lookupMaterialLut(pickMatId, baseLutCol);
         baseGlyphCol = baseResolved.x;
         baseRenderBank = baseResolved.y;
-        if (isEdge) {
+        // Organic broken contour edges (never draw an unbroken computer-straight ruler line along masonry!)
+        bool brokenContourKeep = (hash12(cellIdx * 1.37 + vec2(3.1, 7.3)) > 0.22) || (smoothWave > 0.68);
+        if (isPrimarySilhouette && brokenContourKeep) {
           float eIdx = 0.0;
           if (horizBias) eIdx = 3.0;
           else if (absX > absY * 1.60) eIdx = 0.0;
           else if (absY > absX * 1.60) eIdx = 3.0;
           else eIdx = (gx * gy > 0.0) ? 2.0 : 1.0;
           lutCol = 16.0 + eIdx;
+          vec3 edgeResolved = lookupMaterialLut(matId, lutCol);
+          glyphCol = edgeResolved.x;
+          renderBank = edgeResolved.y;
         } else {
-          lutCol = baseLutCol;
+          glyphCol = baseGlyphCol;
+          renderBank = baseRenderBank;
         }
-        vec3 resolved = lookupMaterialLut(matId, lutCol);
-        glyphCol = resolved.x;
-        renderBank = resolved.y;
         if (uAtlasRows > 8.5 && focalSharpness > 0.62 && (smoothWave * 0.55 + curvatureCue * 0.85) > 0.72) {
           renderBank = clamp(renderBank + 8.0, 0.0, uAtlasRows - 1.0);
         }
@@ -1768,59 +1951,115 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
       }
     }
 
-    float glyphMask = sampleGlyphMask(glyphCol, renderBank, px, uCellSize, isEdge ? 1.0 : focalSharpness);
+    // Zero sub-pixel strokeWarp preserves razor-crisp carved masonry, stair treads, and ironwork edges
+    vec2 strokeWarp = vec2(0.0);
+    float glyphMask = sampleGlyphMask(glyphCol, renderBank, gridPx + strokeWarp, uCellSize, isPrimarySilhouette ? 1.0 : focalSharpness);
 
     // Chiaroscuro color balance (keeps twilight sky, warm masonry & crimson/gold accents cohesive)
     vec3 balancedColor = centerColor;
     if (!isDeepVoid && !isFarSky) {
-      vec3 chromaticLift = mix(vec3(0.018, 0.025, 0.042), balancedColor * 0.40 + vec3(0.016, 0.022, 0.036), 0.55);
+      vec3 chromaticLift = mix(vec3(0.016, 0.022, 0.036), balancedColor * 0.38 + vec3(0.014, 0.019, 0.032), 0.52);
       balancedColor = max(balancedColor, chromaticLift);
     }
 
     float bLum = dot(balancedColor, REC709_LUMA);
-    float adaptiveSat = mix(min(uSaturation, 1.04), min(uSaturation * 1.06, 1.18), focalSharpness);
+    float adaptiveSat = mix(min(uSaturation * 1.02, 1.14), min(uSaturation * 1.12, 1.24), focalSharpness);
     vec3 chroma = mix(vec3(bLum), balancedColor, adaptiveSat);
-    // Cap STONE (matId == 0) HSV saturation <= 0.34 & smooth moonlit highlight rolloff
+    // Restrained saturation + sculpted highlight shoulder on BOTH flat floors AND angled stair treads/risers
+    // (stops blurry white block blowout on carved staircases and restores crisp dark-riser separation!)
+    bool isStairOrSlope = !isFlatFloor && (surfNormal.y > 0.34);
+    // Broad painterly warm-sandstone / cool-slate / mossy-olive wash breaks flat single-color stone expanses!
     if (!isDeepVoid && !isFarSky && matId < 0.25) {
+      float macroA = sin(vUv.x * 11.5 + vUv.y * 6.2 + centerDepth * 5.0) * 0.5 + 0.5;
+      float macroB = cos(vUv.x * 7.3 - vUv.y * 13.8 - centerDepth * 3.4) * 0.5 + 0.5;
+      vec3 macroWarm = vec3(1.22, 0.99, 0.78);
+      vec3 macroCool = vec3(0.76, 0.92, 1.24);
+      vec3 macroMoss = vec3(0.86, 1.04, 0.88);
+      vec3 macroTint = mix(mix(macroCool, macroWarm, macroA), macroMoss, macroB * (isFlatFloor ? 0.34 : 0.18));
+      chroma *= mix(vec3(1.0), macroTint, isFlatFloor ? 0.58 : 0.32);
+
+      // Allow rich warm sandstone/amber fire bounce vs cool slate-indigo moonlight variation (classical oil glazing)
+      float stoneSatCap = isFlatFloor ? 0.62 : (isStairOrSlope ? 0.62 : 0.66);
       float cMax = max(chroma.r, max(chroma.g, chroma.b));
       float cMin = min(chroma.r, min(chroma.g, chroma.b));
       float cSat = cMax > 0.0001 ? (cMax - cMin) / cMax : 0.0;
-      if (cSat > 0.34) {
-        float sScale = 0.34 / cSat;
+      if (cSat > stoneSatCap) {
+        float sScale = stoneSatCap / cSat;
         chroma = vec3(cMax) - (vec3(cMax) - chroma) * sScale;
       }
       float sLum = dot(chroma, REC709_LUMA);
-      if (sLum > 0.30) {
-        float rolledLum = 0.30 + (sLum - 0.30) * 0.28;
+      float stoneShoulder = isFlatFloor ? 0.44 : (isStairOrSlope ? 0.38 : 0.58);
+      if (sLum > stoneShoulder) {
+        float rolledLum = stoneShoulder + (sLum - stoneShoulder) * (isStairOrSlope ? 0.24 : 0.40);
         chroma *= (rolledLum / max(sLum, 0.0001));
       }
     }
-    vec3 liftedCol = pow(max(vec3(0.0), chroma), vec3(mix(0.98, 0.94, focalSharpness)));
+    vec3 liftedCol = pow(max(vec3(0.0), chroma), vec3(mix(0.95, 0.90, focalSharpness)));
 
-    // HARMONIZED TONAL CELL BACKGROUNDS & FOREGROUNDS (form-first monumental architecture, zero mechanical static!):
-    //   Lit interior cells:    bg = lit * 0.72, fg = lit * 1.08
-    //   Shadow interior cells: bg = lit * 0.58, fg = lit * 0.86
-    //   Vegetation:            bg = lit * 0.56, fg = lit * 1.12 (keeps cherry blossoms & ginkgo luminous)
-    float litMix = smoothstep(0.06, 0.38, bLum);
-    float distCalm = 1.0 - isDistantVista * 0.66;
-    float silAo = nearSilhouette ? 0.94 : 1.0;
-    float silDamp = nearSilhouette ? 0.90 : 1.0;
+    // CLASSICAL REALISM PAINTERLY VALUE SHIFT (Gurney / Sorolla / Rembrandt / Sargent):
+    // 1. No pure black shadows: darks shift to darker, cooler/earthier chromatic versions of EACH material's hue.
+    // 2. Warm key highlights: lights shift lighter & subtly warmer (ivory/ochre), rolled off gently (no flat white blowouts).
+    // 3. Notan value grouping: recessed vaults & floors keep readable atmospheric darks instead of pitch-black holes.
+    // 4. Lost-and-found edges: crisp dark ink ONLY where light meets shadow; soften edges inside deep shadow.
+    float litMix = smoothstep(0.04, 0.42, bLum);
+    float shadowMix = 1.0 - smoothstep(0.02, 0.34, bLum);
+    float hiMix = smoothstep(0.42, 0.90, bLum);
+    float distCalm = 1.0 - isDistantVista * 0.22;
+    float silAo = nearSilhouette ? 0.92 : 1.0;
+    float silDamp = nearSilhouette ? 0.97 : 1.0;
 
-    vec3 substrateCol = (!isDeepVoid && !isFarSky && matId < 0.25) ? chroma : liftedCol;
-    if (!isDeepVoid && !isFarSky && !isEmissiveMat && matId >= 0.25) {
+    // Dota 2 / SC2 / WoW Half-Lambert wrapped hemisphere fill so flat floors & curved domes read solid
+    float upPlane = clamp(surfNormal.y * 0.5 + 0.5, 0.0, 1.0);
+    float halfLambertWrap = pow(upPlane, 1.25);
+    vec3 skyCoolShadow = vec3(0.145, 0.195, 0.335);
+    vec3 earthWarmBounce = vec3(0.165, 0.122, 0.098);
+    vec3 planeAmbientFill = mix(earthWarmBounce, skyCoolShadow, halfLambertWrap);
+
+    // Classical oil glazing (cool ultramarine recesses vs warm burnt-umber bounce) + crisp scumbled highlights
+    vec3 safeMatBase = max(chroma, vec3(0.088, 0.098, 0.138));
+    float warmPoolHint = smoothstep(0.02, 0.18, chroma.r - chroma.b);
+    vec3 glazeTempShift = mix(vec3(0.86, 0.94, 1.16), vec3(1.14, 0.94, 0.78), warmPoolHint);
+    vec3 matShadowTint = mix(safeMatBase * 0.64 * glazeTempShift, planeAmbientFill, 0.32);
+    vec3 matHighlightTint = mix(liftedCol, liftedCol * vec3(1.09, 1.03, 0.90) + vec3(0.04, 0.032, 0.014), 0.36);
+
+    // Smoothly blend material shadow -> midtone -> warm lit highlight across luminance
+    vec3 painterCol = (!isDeepVoid && !isFarSky && !isEmissiveMat)
+      ? mix(mix(matShadowTint, chroma, litMix), matHighlightTint, hiMix * 0.58)
+      : liftedCol;
+
+    // 3D normal-oriented sculptural facet shading & subtle warm/cool directional temperature split
+    float faceShade = (!isDeepVoid && !isFarSky && !isFlatFloor && !isEmissiveMat)
+      ? clamp(0.86 + surfNormal.x * 0.20 + surfNormal.y * 0.15 + (1.0 - nz) * 0.14, 0.72, 1.20)
+      : 1.0;
+    vec3 warmCoolNormal = (!isDeepVoid && !isFarSky && !isEmissiveMat)
+      ? vec3(1.0 + surfNormal.x * 0.08, 1.0 + surfNormal.y * 0.03, 1.0 - surfNormal.x * 0.08)
+      : vec3(1.0);
+    // Cool aerial perspective gently recedes distant colonnade piers behind warm/crisp foreground masonry
+    vec3 aerialTint = mix(vec3(1.0), vec3(0.82, 0.90, 1.12), isDistantVista * 0.58);
+
+    vec3 substrateCol = painterCol * faceShade * warmCoolNormal * aerialTint;
+    if (!isDeepVoid && !isFarSky && !isEmissiveMat) {
+      // Soft painterly highlight shoulder roll-off prevents blown-out white stairs / oculus rim
       float archLum = dot(substrateCol, REC709_LUMA);
-      float shoulder = isVegetation ? 0.52 : 0.42;
+      float shoulder = isVegetation ? 0.72 : (isStairOrSlope ? 0.52 : (matId >= 0.25 ? 0.68 : 0.62));
       if (archLum > shoulder) {
-        float rolledArchLum = shoulder + (archLum - shoulder) * 0.46;
+        float rolledArchLum = shoulder + (archLum - shoulder) * (isStairOrSlope ? 0.30 : 0.42);
         substrateCol *= (rolledArchLum / max(archLum, 0.0001));
+      }
+      // Guarantee solid chromatic shadow luminance so dark stonework & domes keep rich hue
+      float minPainterLum = isFlatFloor ? 0.105 : 0.118;
+      float curLum = dot(substrateCol, REC709_LUMA);
+      if (curLum < minPainterLum) {
+        substrateCol = mix(matShadowTint, substrateCol + matShadowTint * 0.62, curLum / max(minPainterLum, 0.001));
       }
     }
 
-    // Restrained sub-cell contour ink (suppressed on vegetation & distant hills so edges feel drawn, not stamped!)
+    // FF1/FF2 Pixel Remaster + Rembrandt soft contour: NO harsh thick black marker outlines on stone slabs/floors/dome!
+    float litEdgeFocus = mix(0.18, 0.85, smoothstep(0.08, 0.48, bLum));
     float inkSilMask = 0.0;
     float inkCreaseMask = 0.0;
-    if (!isDeepVoid && !isFarSky && !isEmissiveMat) {
-      vec2 pxStep = vec2(1.25) / max(vec2(1.0), uResolution);
+    if (!isDeepVoid && !isFarSky && !isEmissiveMat && !isFlatFloor) {
+      vec2 pxStep = vec2(0.75) / max(vec2(1.0), uResolution);
       float pdL = sampleDepthNorm(vUv + vec2(-pxStep.x, 0.0));
       float pdR = sampleDepthNorm(vUv + vec2( pxStep.x, 0.0));
       float pdT = sampleDepthNorm(vUv + vec2( 0.0,  pxStep.y));
@@ -1831,81 +2070,81 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
         max(0.0, pdT - pxDepth) +
         max(0.0, pdB - pxDepth)
       ) * uDepthEdgeWeight;
-      if (pxDepth < 0.992 && isDistantVista < 0.55) {
-        // Gate pixel silhouette cleanly against vegetation internal leaf jumps
-        float pxSilLo = isVegetation ? (uEdgeThreshold * 4.20) : (uEdgeThreshold * 1.65);
-        float pxSilHi = isVegetation ? (uEdgeThreshold * 6.50) : (uEdgeThreshold * 3.10);
-        inkSilMask = smoothstep(pxSilLo, pxSilHi, pxSilPos) * (1.0 - isDistantVista * 0.80) * (isVegetation ? 0.35 : 1.0);
+      if (pxDepth < 0.992 && isDistantVista < 0.50) {
+        float pxSilLo = isVegetation ? (uEdgeThreshold * 6.40) : (uEdgeThreshold * 3.10);
+        float pxSilHi = isVegetation ? (uEdgeThreshold * 9.00) : (uEdgeThreshold * 4.80);
+        inkSilMask = smoothstep(pxSilLo, pxSilHi, pxSilPos) * (1.0 - isDistantVista * 0.85) * (isVegetation ? 0.14 : 0.30) * litEdgeFocus;
       }
-      if (!isVegetation && !isFlatFloor && pxDepth < 0.52 && isDistantVista < 0.30) {
+      if (!isVegetation && pxDepth < 0.48 && isDistantVista < 0.30) {
         vec3 pnL = sampleAuxNormal(vUv + vec2(-pxStep.x, 0.0));
         vec3 pnR = sampleAuxNormal(vUv + vec2( pxStep.x, 0.0));
         vec3 pnT = sampleAuxNormal(vUv + vec2( 0.0,  pxStep.y));
         vec3 pnB = sampleAuxNormal(vUv + vec2( 0.0, -pxStep.y));
         float pxNormCurv = clamp((length(pnR - pnL) + length(pnT - pnB)) * 0.45, 0.0, 1.0);
-        // Only true sharp geometric corners pass (NOT curved arches, flutes, or masonry mortar)
-        inkCreaseMask = smoothstep(0.92, 1.18, pxNormCurv) * 0.36;
+        inkCreaseMask = smoothstep(1.05, 1.32, pxNormCurv) * 0.08 * litEdgeFocus;
       }
     }
     float inkMask = clamp(max(inkSilMask, inkCreaseMask), 0.0, 1.0);
 
-    // Harmonized bg/fg tonal pairing (sculptural lit-vs-shadow separation, zero harsh mechanical static!)
-    float bgScale = mix(0.54, 0.76, litMix);
-    float fgScale = mix(0.84, 1.16, litMix);
+    // Zero chromatic background bleed (bgScale = 0.0): ASCII glyphs carry 100% of material hue & value,
+    // seated over a rich twilight chromatic obsidian base rather than dead void #000000.
+    float bgScale = 0.0;
+    float fgScale = mix(1.16, 1.48, litMix);
     if (isEmissiveMat) {
-      bgScale = mix(0.52, 0.70, litMix);
-      fgScale = mix(1.14, 1.40, litMix);
+      fgScale = mix(1.26, 1.66, litMix);
     } else if (isVegetation) {
-      bgScale = mix(0.54, 0.74, litMix);
-      fgScale = mix(0.92, 1.22, litMix);
+      fgScale = mix(0.92, 1.24, litMix);
+    } else if (isFlatFloor && matId < 0.25) {
+      fgScale = mix(0.98, 1.28, litMix);
+    } else if (isStairOrSlope && matId < 0.25) {
+      fgScale = mix(0.96, 1.24, litMix);
     }
 
+    vec3 obsidianFloor = max(uShadowFloorColor, vec3(0.036, 0.046, 0.078));
     vec3 baseBg = isDeepVoid
-      ? uShadowFloorColor
+      ? mix(obsidianFloor, skyCoolShadow * 0.42, 0.35)
       : (isFarSky
-        ? balancedColor * mix(0.94, 0.98, smoothstep(0.20, 0.65, lum))
-        : clamp(mix(uShadowFloorColor * 0.28, substrateCol * bgScale, 0.92) * silAo, 0.0, 1.0));
+        ? obsidianFloor * mix(0.96, 1.36, smoothstep(0.22, 0.72, lum))
+        : obsidianFloor * mix(0.72, 0.96, silAo));
 
     vec3 interiorFg = isFarSky
-      ? clamp(balancedColor * mix(1.03, 1.07, smoothstep(0.25, 0.70, lum)), 0.0, 1.0)
-      : clamp(mix(baseBg, substrateCol * fgScale, mix(0.76, 0.98, litMix) * distCalm * silDamp), 0.0, 1.0);
+      ? clamp(balancedColor * mix(1.22, 1.58, smoothstep(0.18, 0.68, lum)) + vec3(0.05, 0.065, 0.115), 0.0, 1.0)
+      : clamp(max(matShadowTint * 0.92, substrateCol * fgScale) * distCalm * silDamp * mix(0.78, 1.0, creviceAo), 0.0, 1.0);
 
-    // Gently calm bright rim directly adjacent to dark silhouette ink
-    if (!isDeepVoid && !isFarSky && nearContour && !isEmissiveMat && bLum > 0.34) {
-      float fringeCalm = smoothstep(0.34, 0.66, bLum) * 0.24;
-      baseBg *= (1.0 - fringeCalm);
-      interiorFg *= (1.0 - fringeCalm * 0.65);
-    }
-
-    // Restrained dark navy ink polarity (material-tinted dark ink; lighter touch on foliage canopies!)
-    vec3 darkInkPrimary = mix(substrateCol * 0.16, vec3(0.025, 0.035, 0.062), 0.76);
-    vec3 darkInkStruct  = mix(substrateCol * 0.42, vec3(0.035, 0.048, 0.082), 0.52);
-    float silInkAmt = isVegetation ? 0.22 : 0.44;
-    float silBgInkAmt = isVegetation ? 0.05 : 0.12;
+    // Rembrandt chromatic darks + material-faithful rimmed silhouette polarity
+    vec3 darkInkPrimary = mix(vec3(0.032, 0.040, 0.072), matShadowTint * 0.48, 0.55);
+    vec3 matHueDir = normalize(substrateCol + vec3(0.020, 0.024, 0.034));
+    vec3 rimTintPrimary = clamp(substrateCol * 1.36 + matHueDir * (0.09 + 0.11 * fresnelRim), 0.0, 1.0);
+    vec3 rimTintStruct  = clamp(substrateCol * 1.20 + matHueDir * 0.06, 0.0, 1.0);
+    float silInkAmt = (isVegetation ? 0.18 : 0.34) * mix(0.55, 1.0, litEdgeFocus);
+    float silBgInkAmt = (isVegetation ? 0.06 : 0.10) * litEdgeFocus;
 
     vec3 fgCol = isPrimarySilhouette
-      ? mix(interiorFg, darkInkPrimary, silInkAmt)
-      : (isStructuralEdge ? mix(interiorFg, darkInkStruct, 0.34) : interiorFg);
+      ? mix(interiorFg, rimTintPrimary, silInkAmt)
+      : (isStructuralEdge ? mix(interiorFg, rimTintStruct, 0.24) : interiorFg);
     vec3 bgCol = isPrimarySilhouette
       ? mix(baseBg, darkInkPrimary, silBgInkAmt)
-      : (isStructuralEdge ? mix(baseBg, darkInkStruct, 0.07) : baseBg);
+      : baseBg;
 
     fgCol *= menuDim;
     bgCol *= menuDim;
 
+    float floorStrengthMul = (isFlatFloor && matId < 0.25 && !isPrimarySilhouette && !isStructuralEdge) ? 0.94 : (isStairOrSlope && matId < 0.25 ? 0.96 : 1.0);
     float tierGlyphStrength = isPrimarySilhouette
-      ? (isVegetation ? 0.50 : 0.64)
+      ? (isVegetation ? 0.92 : 0.98)
       : (isStructuralEdge
-        ? 0.56
+        ? 0.96
         : (isFarSky
-          ? (lum > 0.28 ? 0.28 : 0.14)
-          : clamp(mix(0.32, 0.60, litMix) * distCalm * (isEmissiveMat ? 1.15 : (isVegetation ? 1.06 : 0.98)), 0.18, 0.66)));
-    float glyphBlend = isDeepVoid ? 0.0 : glyphMask * tierGlyphStrength;
+          ? (lum > 0.22 ? 0.74 : 0.50)
+          : clamp(mix(0.88, 1.00, litMix) * floorStrengthMul * mix(0.78, 1.0, creviceAo) * (isDistantVista > 0.5 ? 0.92 : 1.0) * (isEmissiveMat ? 1.15 : 1.0), 0.74, 1.0)));
+    float glyphBlend = isDeepVoid ? 0.0 : clamp(glyphMask * tierGlyphStrength, 0.0, 1.0);
+    // Honest 100% pure ASCII glyph output (bgScale = 0.0): ZERO painted under-tile rectangles or solidShadowVeil!
+    // Surface solidity comes strictly from interlocking ASCII glyph masks over deep obsidian #030408 background.
     vec3 outRgb = mix(bgCol, fgCol, glyphBlend);
 
-    // Subtle thin outer silhouette ink (primary=0.64, structural=0.40, vegetation softened)
+    // Very restrained painterly shadow accent strictly on close depth jumps
     if (inkMask > 0.005) {
-      float inkStrength = mix(0.40, 0.64, inkSilMask) * (isVegetation ? 0.55 : 1.0);
+      float inkStrength = mix(0.08, 0.17, inkSilMask) * (isVegetation ? 0.32 : 1.0) * (1.0 - glyphBlend * 0.65);
       outRgb = mix(outRgb, darkInkPrimary * menuDim, inkMask * inkStrength);
     }
 
@@ -1920,7 +2159,7 @@ export const ASCII_POST_FRAGMENT_SHADER = /* glsl */ `
       vec3 clay = isFarSky ? balancedColor * menuDim : mix(vec3(0.38, 0.41, 0.47), balancedColor * 0.88, 0.65) * menuDim;
       outRgb = mix(clay, darkInkPrimary * menuDim, max(inkMask * 0.62, isEdge ? glyphMask * 0.42 : 0.0));
     } else if (uDebugTier >= 2.5 && uDebugTier < 3.5) {
-      vec3 quietFg = isPrimarySilhouette ? darkInkPrimary : (isStructuralEdge ? darkInkStruct : mix(baseBg, substrateCol * 1.04, 0.68 * litMix));
+      vec3 quietFg = isPrimarySilhouette ? darkInkPrimary : (isStructuralEdge ? rimTintStruct : mix(baseBg, substrateCol * 1.04, 0.68 * litMix));
       outRgb = mix(bgCol, quietFg * menuDim, glyphBlend);
       if (inkMask > 0.005) outRgb = mix(outRgb, darkInkPrimary * menuDim, inkMask * 0.58);
     } else if (uDebugTier >= 3.5 && uDebugTier < 4.5) {
@@ -2159,6 +2398,7 @@ const MAT_AUX_FIRE_FRAGMENT_SHADER = /* glsl */ `
  * Converts any (scene, camera) pair into a crisp ASCII-shaded canvas.
  */
 export function createWebglAsciiRenderer(opts = {}) {
+  const rendererId = String(opts.rendererId || nextShaderRendererId('webgl_ascii'));
   const initW = Math.max(48, Math.round(Number(opts.width) || 1920));
   const initH = Math.max(48, Math.round(Number(opts.height) || 1080));
   const gridOpts = {
@@ -2173,6 +2413,15 @@ export function createWebglAsciiRenderer(opts = {}) {
   let cellH = activeGrid.cellH;
 
   if (!isWebGlSupported()) {
+    const unsupportedHealth = {
+      ok: false,
+      runnable: false,
+      rendererId,
+      preservedLastGood: false,
+      fallbackMode: 'fallback_2d',
+      error: formatShaderErrorReport({ rendererId, stage: 'capability', label: 'webgl_probe', message: 'WebGL2/WebGL unavailable; 2D fallback active', fallbackMode: 'fallback_2d' }),
+      errorCount: 1,
+    };
     return {
       supported: false,
       isSoftwareGl: false,
@@ -2185,11 +2434,15 @@ export function createWebglAsciiRenderer(opts = {}) {
         cellH = activeGrid.cellH;
       },
       render() { return null; },
+      updatePostShader() { return { ok: false, preservedLastGood: false, error: unsupportedHealth.error }; },
+      getShaderHealth() { return { ...unsupportedHealth }; },
       getDiagnostics() {
         return {
           supported: false,
+          rendererId,
           isSoftwareGl: false,
           renderer: 'fallback_2d',
+          shaderHealth: { ...unsupportedHealth },
           width: activeGrid.width,
           height: activeGrid.height,
           cols: activeGrid.cols,
@@ -2224,6 +2477,7 @@ export function createWebglAsciiRenderer(opts = {}) {
       preserveDrawingBuffer: true,
     });
     if (!gl) {
+      reportShaderFailure({ rendererId, stage: 'context', label: 'getContext', message: 'WebGL context creation returned null', fallbackMode: 'fallback_2d' });
       return {
         supported: false,
         isSoftwareGl: false,
@@ -2232,7 +2486,9 @@ export function createWebglAsciiRenderer(opts = {}) {
         reason: 'context_failed',
         setSize() {},
         render() { return null; },
-        getDiagnostics() { return { supported: false, isSoftwareGl: false, renderer: 'fallback_2d' }; },
+        updatePostShader() { return { ok: false, preservedLastGood: false, error: getGlobalShaderDiagnostics().lastError }; },
+        getShaderHealth() { return { ok: false, runnable: false, rendererId, preservedLastGood: false, fallbackMode: 'fallback_2d', error: getGlobalShaderDiagnostics().lastError, errorCount: 1 }; },
+        getDiagnostics() { return { supported: false, rendererId, isSoftwareGl: false, renderer: 'fallback_2d', shaderHealth: { ok: false, runnable: false, fallbackMode: 'fallback_2d' } }; },
         dispose() {},
       };
     }
@@ -2247,6 +2503,7 @@ export function createWebglAsciiRenderer(opts = {}) {
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
+    renderer.debug.checkShaderErrors = true;
     renderer.setPixelRatio(dpr);
     renderer.setSize(initW, initH, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -2259,21 +2516,80 @@ export function createWebglAsciiRenderer(opts = {}) {
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setClearColor(opts.clearColor ?? 0x030408, 1);
   } catch (err) {
+    const msg = String(err?.message || err);
+    reportShaderFailure({ rendererId, stage: 'init', label: 'WebGLRenderer', message: msg, fallbackMode: 'fallback_2d' });
     return {
       supported: false,
       isSoftwareGl: false,
       canvas: null,
       renderer: null,
-      reason: String(err?.message || err),
+      reason: msg,
       setSize() {},
       render() { return null; },
-      getDiagnostics() { return { supported: false, reason: String(err?.message || err) }; },
+      updatePostShader() { return { ok: false, preservedLastGood: false, error: getGlobalShaderDiagnostics().lastError }; },
+      getShaderHealth() { return { ok: false, runnable: false, rendererId, preservedLastGood: false, fallbackMode: 'fallback_2d', error: getGlobalShaderDiagnostics().lastError, errorCount: 1 }; },
+      getDiagnostics() { return { supported: false, rendererId, reason: msg, shaderHealth: { ok: false, runnable: false, fallbackMode: 'fallback_2d' } }; },
       dispose() {},
     };
   }
 
   const activeDpr = renderer.getPixelRatio();
   const glCtx = renderer.getContext();
+  let _activeRenderStage = 'init';
+  let _frameShaderError = null;
+  let _postMatEverSucceeded = false;
+  let _shaderHealth = {
+    ok: true,
+    runnable: true,
+    rendererId,
+    preservedLastGood: false,
+    fallbackMode: 'none',
+    error: null,
+    errorCount: 0,
+  };
+  const _recordRuntimeShaderError = (stage, label, details = {}) => {
+    const report = formatShaderErrorReport({
+      rendererId,
+      stage,
+      label,
+      vertexLog: details.vertexLog,
+      fragmentLog: details.fragmentLog,
+      programLog: details.programLog,
+      message: details.message,
+      preservedLastGood: Boolean(details.preservedLastGood),
+      fallbackMode: details.fallbackMode || 'none',
+    });
+    _frameShaderError = report;
+    _shaderHealth = {
+      ok: false,
+      runnable: Boolean(details.preservedLastGood),
+      rendererId,
+      preservedLastGood: Boolean(details.preservedLastGood),
+      fallbackMode: report.fallbackMode,
+      error: report,
+      errorCount: (_shaderHealth.errorCount || 0) + 1,
+    };
+    reportShaderFailure(report);
+    return report;
+  };
+  renderer.debug.onShaderError = (errGl, program, vShader, fShader) => {
+    let vertexLog = '';
+    let fragmentLog = '';
+    let programLog = '';
+    try {
+      vertexLog = String(errGl?.getShaderInfoLog?.(vShader) || '').trim();
+      fragmentLog = String(errGl?.getShaderInfoLog?.(fShader) || '').trim();
+      programLog = String(errGl?.getProgramInfoLog?.(program) || '').trim();
+    } catch (_) {}
+    _recordRuntimeShaderError(_activeRenderStage || 'webgl_program', 'three_shader_compile', {
+      vertexLog,
+      fragmentLog,
+      programLog,
+      message: fragmentLog || vertexLog || programLog || 'Three.js ShaderProgram compilation failed',
+      preservedLastGood: Boolean(_postMatEverSucceeded && _activeRenderStage === 'pass2'),
+      fallbackMode: _activeRenderStage === 'pass2' ? (_postMatEverSucceeded ? 'preserved_last_shader' : 'lit_3d_pbr_fallback') : 'safe_2d_fallback',
+    });
+  };
   const debugExt = glCtx?.getExtension ? glCtx.getExtension('WEBGL_debug_renderer_info') : null;
   const gpuRendererString = glCtx
     ? String(glCtx.getParameter(debugExt ? debugExt.UNMASKED_RENDERER_WEBGL : glCtx.RENDERER) || 'unknown')
@@ -2355,13 +2671,15 @@ export function createWebglAsciiRenderer(opts = {}) {
   gridOpts.dpr = activeDpr;
   activeGrid = computeMicroAsciiGrid(initW, initH, gridOpts);
   const { tw: targetOutW, th: targetOutH } = _computeCappedOutDims(activeGrid);
+  const initSnapW = Math.max(4, Math.round(activeGrid.pixelsPerCellX));
+  const initSnapH = Math.max(6, Math.round(activeGrid.pixelsPerCellY));
   const logicalOutW = Math.max(48, Math.ceil(targetOutW / activeDpr));
   const logicalOutH = Math.max(48, Math.ceil(targetOutH / activeDpr));
   renderer.setSize(logicalOutW, logicalOutH, false);
   const physOutW = Math.round(logicalOutW * activeDpr);
   const physOutH = Math.round(logicalOutH * activeDpr);
-  cellW = physOutW / activeGrid.gridCols;
-  cellH = physOutH / activeGrid.gridRows;
+  cellW = isSoftwareGl ? Math.max(4, Math.round(physOutW / activeGrid.gridCols)) : initSnapW;
+  cellH = isSoftwareGl ? Math.max(6, Math.round(physOutH / activeGrid.gridRows)) : initSnapH;
   let atlas = createAsciiGlyphAtlas({
     cellW: 12,
     cellH: 16,
@@ -2428,17 +2746,24 @@ export function createWebglAsciiRenderer(opts = {}) {
       const rough = ud.asciiRoughnessOverride !== undefined
         ? Number(ud.asciiRoughnessOverride)
         : (origMat.roughness !== undefined ? Number(origMat.roughness) : 0.72);
-      const alphaTex = origMat.alphaMap || ((origMat.alphaTest > 0 || origMat.transparent) ? origMat.map : null);
+      const customAuxFrag = typeof ud.asciiAuxFragmentShader === 'string' && ud.asciiAuxFragmentShader.length > 0
+        ? ud.asciiAuxFragmentShader
+        : null;
+      const alphaTex = customAuxFrag ? null : (origMat.alphaMap || ((origMat.alphaTest > 0 || origMat.transparent) ? origMat.map : null));
+      const auxUniforms = {
+        uMatIdNorm: { value: matIdNorm },
+        uRoughness: { value: Math.max(0.04, Math.min(1.0, rough)) },
+        uUseAlphaMap: { value: alphaTex ? 1.0 : 0.0 },
+        uAlphaTest: { value: Math.max(0.18, Number(origMat.alphaTest) || 0.25) },
+        tAlphaMap: { value: alphaTex || null },
+      };
+      if (origMat.uniforms?.uSeed) {
+        auxUniforms.uSeed = origMat.uniforms.uSeed;
+      }
       cached = new THREE.ShaderMaterial({
-        uniforms: {
-          uMatIdNorm: { value: matIdNorm },
-          uRoughness: { value: Math.max(0.04, Math.min(1.0, rough)) },
-          uUseAlphaMap: { value: alphaTex ? 1.0 : 0.0 },
-          uAlphaTest: { value: Math.max(0.18, Number(origMat.alphaTest) || 0.25) },
-          tAlphaMap: { value: alphaTex || null },
-        },
+        uniforms: auxUniforms,
         vertexShader: MAT_AUX_VERTEX_SHADER,
-        fragmentShader: MAT_AUX_FRAGMENT_SHADER,
+        fragmentShader: customAuxFrag || MAT_AUX_FRAGMENT_SHADER,
         side: origMat.side ?? THREE.FrontSide,
         depthWrite: true,
         depthTest: true,
@@ -2529,7 +2854,7 @@ export function createWebglAsciiRenderer(opts = {}) {
   const postGeo = new THREE.PlaneGeometry(2, 2);
 
   const shadowFloorColor = new THREE.Color(opts.shadowFloorHex || '#050811');
-  const postMat = new THREE.ShaderMaterial({
+  let postMat = new THREE.ShaderMaterial({
     uniforms: {
       tColor: { value: renderTarget.texture },
       tDepth: { value: depthTex },
@@ -2563,6 +2888,7 @@ export function createWebglAsciiRenderer(opts = {}) {
     depthTest: false,
     depthWrite: false,
   });
+  let _lastGoodPostMat = null;
 
   const postQuad = new THREE.Mesh(postGeo, postMat);
   postScene.add(postQuad);
@@ -2654,6 +2980,11 @@ export function createWebglAsciiRenderer(opts = {}) {
   const onContextLost = (ev) => {
     ev?.preventDefault?.();
     contextLost = true;
+    _recordRuntimeShaderError('webgl_context', 'webglcontextlost', {
+      message: 'WebGL context lost — rendering fallback active until restored',
+      preservedLastGood: false,
+      fallbackMode: 'safe_2d_fallback',
+    });
   };
   const onContextRestored = () => {
     contextLost = false;
@@ -2661,6 +2992,16 @@ export function createWebglAsciiRenderer(opts = {}) {
       atlas.texture.needsUpdate = true;
       materialLutTex.needsUpdate = true;
       postMat.needsUpdate = true;
+      _shaderHealth = {
+        ok: true,
+        runnable: true,
+        rendererId,
+        preservedLastGood: false,
+        fallbackMode: 'none',
+        error: null,
+        errorCount: _shaderHealth.errorCount,
+      };
+      clearShaderFailure(rendererId);
     }
   };
   canvas?.addEventListener?.('webglcontextlost', onContextLost, false);
@@ -2669,13 +3010,15 @@ export function createWebglAsciiRenderer(opts = {}) {
   const logGridMetrics = (grid) => {
     if (typeof console !== 'undefined' && typeof console.info === 'function') {
       console.info(
-        `[WebglAsciiRenderer] Legible Glyph Grid ${grid.gridCols}x${grid.gridRows} (${grid.glyphCellCount.toLocaleString()} glyphs @ ${grid.pixelsPerCellX.toFixed(2)}x${grid.pixelsPerCellY.toFixed(2)}px/cell), ` +
+        `[WebglAsciiRenderer:${rendererId}] Legible Glyph Grid ${grid.gridCols}x${grid.gridRows} (${grid.glyphCellCount.toLocaleString()} glyphs @ ${grid.pixelsPerCellX.toFixed(2)}x${grid.pixelsPerCellY.toFixed(2)}px/cell), ` +
         `Framebuffer ${grid.framebufferWidth}x${grid.framebufferHeight} (${grid.microSampleCount.toLocaleString()} micro-samples), 15 Material Families -> 128-glyph Atlas`
       );
     }
   };
   logGridMetrics(activeGrid);
 
+  let _lastOutW = logicalOutW;
+  let _lastOutH = logicalOutH;
   function setSize(w, h) {
     if (disposed) return;
     const nw = Math.max(48, Math.round(Number(w) || initW));
@@ -2691,22 +3034,31 @@ export function createWebglAsciiRenderer(opts = {}) {
       targetOutW = Math.max(48, Math.round(targetOutW * scale));
       targetOutH = Math.max(48, Math.round(targetOutH * scale));
     }
+    const snapW = Math.max(4, Math.round(activeGrid.pixelsPerCellX));
+    const snapH = Math.max(6, Math.round(activeGrid.pixelsPerCellY));
     const outW = Math.max(48, Math.ceil(targetOutW / activeDpr));
     const outH = Math.max(48, Math.ceil(targetOutH / activeDpr));
     const pOutW = Math.round(outW * activeDpr);
     const pOutH = Math.round(outH * activeDpr);
-    cellW = pOutW / activeGrid.gridCols;
-    cellH = pOutH / activeGrid.gridRows;
-    renderer.setSize(outW, outH, false);
+    cellW = isSoftwareGl ? Math.max(4, Math.round(pOutW / activeGrid.gridCols)) : snapW;
+    cellH = isSoftwareGl ? Math.max(6, Math.round(pOutH / activeGrid.gridRows)) : snapH;
+    const outChanged = (outW !== _lastOutW || outH !== _lastOutH);
+    if (outChanged) {
+      _lastOutW = outW;
+      _lastOutH = outH;
+      renderer.setSize(outW, outH, false);
+      postMat.uniforms.uResolution.value.set(pOutW, pOutH);
+      logGridMetrics(activeGrid);
+    }
+    postMat.uniforms.uCellSize.value.set(cellW, cellH);
     const nextRtW = Math.max(48, Math.min(nw, isSoftwareGl ? 720 : nw));
     const nextRtH = Math.max(48, Math.min(nh, isSoftwareGl ? 450 : nh));
-    renderTarget.setSize(nextRtW, nextRtH);
-    matAuxTarget.setSize(nextRtW, nextRtH);
-    _hasRenderedAuxOnce = false;
-    renderer.shadowMap.needsUpdate = true;
-    postMat.uniforms.uResolution.value.set(pOutW, pOutH);
-    postMat.uniforms.uCellSize.value.set(cellW, cellH);
-    logGridMetrics(activeGrid);
+    if (nextRtW !== renderTarget.width || nextRtH !== renderTarget.height) {
+      renderTarget.setSize(nextRtW, nextRtH);
+      matAuxTarget.setSize(nextRtW, nextRtH);
+      _hasRenderedAuxOnce = false;
+      renderer.shadowMap.needsUpdate = true;
+    }
   }
 
   const _uniformDirtyCache = {
@@ -2725,6 +3077,67 @@ export function createWebglAsciiRenderer(opts = {}) {
   let _hasRenderedShadowOnce = false;
   const _compiledScenes = new WeakSet();
 
+  function _hasUnrunnableProgram() {
+    const progs = renderer.info?.programs;
+    if (!Array.isArray(progs)) return false;
+    for (let i = 0; i < progs.length; i++) {
+      if (progs[i]?.diagnostics?.runnable === false) return true;
+    }
+    return false;
+  }
+
+  function updatePostShader(nextFragmentShader, nextVertexShader = ASCII_POST_VERTEX_SHADER, label = 'post_ascii_override') {
+    if (disposed || contextLost) {
+      return { ok: false, preservedLastGood: false, error: _shaderHealth.error };
+    }
+    const check = validateGlslProgram(glCtx, nextVertexShader, nextFragmentShader, label);
+    if (!check.ok) {
+      const preserved = Boolean(_postMatEverSucceeded || _lastGoodPostMat);
+      const report = _recordRuntimeShaderError(check.stage, label, {
+        vertexLog: check.vertexLog,
+        fragmentLog: check.fragmentLog,
+        programLog: check.programLog,
+        message: check.message,
+        preservedLastGood: preserved,
+        fallbackMode: preserved ? 'preserved_last_shader' : (_shaderHealth.fallbackMode || 'lit_3d_pbr_fallback'),
+      });
+      return { ok: false, preservedLastGood: preserved, error: report };
+    }
+    const prevMat = postMat;
+    const nextMat = new THREE.ShaderMaterial({
+      uniforms: THREE.UniformsUtils.clone(prevMat.uniforms),
+      vertexShader: nextVertexShader,
+      fragmentShader: nextFragmentShader,
+      depthTest: false,
+      depthWrite: false,
+    });
+    // Re-bind live DataTexture/RenderTarget references directly so uniform clone doesn't decouple render targets
+    nextMat.uniforms.tColor.value = renderTarget.texture;
+    nextMat.uniforms.tDepth.value = depthTex;
+    nextMat.uniforms.tMatAux.value = matAuxTarget.texture;
+    nextMat.uniforms.tMaterialLut.value = materialLutTex;
+    nextMat.uniforms.tAtlas.value = atlas.texture;
+    if (_postMatEverSucceeded) {
+      if (_lastGoodPostMat && _lastGoodPostMat !== prevMat) {
+        try { _lastGoodPostMat.dispose(); } catch (_) {}
+      }
+      _lastGoodPostMat = prevMat;
+    }
+    postMat = nextMat;
+    postQuad.material = postMat;
+    _shaderHealth = {
+      ok: true,
+      runnable: true,
+      rendererId,
+      preservedLastGood: false,
+      fallbackMode: 'none',
+      error: null,
+      errorCount: _shaderHealth.errorCount,
+    };
+    clearShaderFailure(rendererId);
+    return { ok: true, preservedLastGood: false, error: null };
+  }
+
   function render(scene, camera, renderOpts = null) {
     if (disposed || contextLost || !scene || !camera) return null;
     if (renderOpts) {
@@ -2732,6 +3145,8 @@ export function createWebglAsciiRenderer(opts = {}) {
         if (postMat.uniforms.uCellSize.value.x !== renderOpts.cellW || postMat.uniforms.uCellSize.value.y !== renderOpts.cellH) {
           postMat.uniforms.uCellSize.value.set(renderOpts.cellW, renderOpts.cellH);
         }
+      } else if (postMat.uniforms.uCellSize.value.x !== cellW || postMat.uniforms.uCellSize.value.y !== cellH) {
+        postMat.uniforms.uCellSize.value.set(cellW, cellH);
       }
       if (renderOpts.edgeThreshold !== undefined && renderOpts.edgeThreshold !== _uniformDirtyCache.edgeThreshold) {
         _uniformDirtyCache.edgeThreshold = renderOpts.edgeThreshold;
@@ -2784,124 +3199,209 @@ export function createWebglAsciiRenderer(opts = {}) {
     const far = camera.far ?? 120.0;
     const isOrtho = camera.isOrthographicCamera ? 1.0 : 0.0;
 
-    if (activeMode === 'LIT_3D_PBR') {
-      renderer.setRenderTarget(null);
-      renderer.render(scene, camera);
-      return canvas;
-    }
-
-    if (activeMode === 'NORMALS_AND_DEPTH') {
-      const prevOverride = scene.overrideMaterial;
-      scene.overrideMaterial = normalDebugMat;
-      renderer.setRenderTarget(renderTarget);
-      renderer.render(scene, camera);
-      scene.overrideMaterial = prevOverride;
-
-      depthDebugMat.uniforms.uNear.value = near;
-      depthDebugMat.uniforms.uFar.value = far;
-      depthDebugMat.uniforms.uIsOrtho.value = isOrtho;
-      postQuad.material = depthDebugMat;
-      renderer.setRenderTarget(null);
-      renderer.render(postScene, postCam);
-      postQuad.material = postMat;
-      return canvas;
-    }
-
-    if (activeMode === 'GLYPH_ATLAS_DIAGNOSTIC') {
-      atlasDebugMat.uniforms.tAtlas.value = atlas.texture;
-      atlasDebugMat.uniforms.uAtlasCols.value = atlas.cols;
-      atlasDebugMat.uniforms.uAtlasRows.value = atlas.rows;
-      postQuad.material = atlasDebugMat;
-      renderer.setRenderTarget(null);
-      renderer.render(postScene, postCam);
-      postQuad.material = postMat;
-      return canvas;
-    }
-
-    postMat.uniforms.uNear.value = near;
-    postMat.uniforms.uFar.value = far;
-    postMat.uniforms.uIsOrtho.value = isOrtho;
-    postMat.uniforms.uExposure.value = renderer.toneMappingExposure;
-
-    const needShadow = !_hasRenderedShadowOnce || (renderOpts ? renderOpts.shadowDirty !== false : true);
-    if (needShadow) {
-      renderer.shadowMap.needsUpdate = true;
-      _hasRenderedShadowOnce = true;
-    }
-    const needAux = !_hasRenderedAuxOnce || (renderOpts ? renderOpts.auxDirty !== false : true);
-    if (!_compiledScenes.has(scene)) {
-      _compiledScenes.add(scene);
-      try { renderer.compile(scene, camera); } catch (_) {}
-    }
-
-    if (!perfProbeEnabled) {
-      // Pass 1A: Render authoritative Material-ID + View-Space Normal + Roughness auxiliary G-buffer (dirty-gated!)
-      if (needAux) {
-        _renderMaterialAuxPass(scene, camera);
-        _hasRenderedAuxOnce = true;
+    _frameShaderError = null;
+    try {
+      if (activeMode === 'LIT_3D_PBR') {
+        _activeRenderStage = 'pass1b';
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+        _activeRenderStage = 'idle';
+        if (_frameShaderError) return null;
+        return canvas;
       }
 
-      // Pass 1B: Render real 3D Three.js scene (linear radiance + depth + cached PCFShadowMap)
+      if (activeMode === 'NORMALS_AND_DEPTH') {
+        _activeRenderStage = 'pass1b';
+        const prevOverride = scene.overrideMaterial;
+        scene.overrideMaterial = normalDebugMat;
+        renderer.setRenderTarget(renderTarget);
+        renderer.render(scene, camera);
+        scene.overrideMaterial = prevOverride;
+
+        _activeRenderStage = 'pass2';
+        depthDebugMat.uniforms.uNear.value = near;
+        depthDebugMat.uniforms.uFar.value = far;
+        depthDebugMat.uniforms.uIsOrtho.value = isOrtho;
+        postQuad.material = depthDebugMat;
+        renderer.setRenderTarget(null);
+        renderer.render(postScene, postCam);
+        postQuad.material = postMat;
+        _activeRenderStage = 'idle';
+        if (_frameShaderError) return null;
+        return canvas;
+      }
+
+      if (activeMode === 'GLYPH_ATLAS_DIAGNOSTIC') {
+        _activeRenderStage = 'pass2';
+        atlasDebugMat.uniforms.tAtlas.value = atlas.texture;
+        atlasDebugMat.uniforms.uAtlasCols.value = atlas.cols;
+        atlasDebugMat.uniforms.uAtlasRows.value = atlas.rows;
+        postQuad.material = atlasDebugMat;
+        renderer.setRenderTarget(null);
+        renderer.render(postScene, postCam);
+        postQuad.material = postMat;
+        _activeRenderStage = 'idle';
+        if (_frameShaderError) return null;
+        return canvas;
+      }
+
+      postMat.uniforms.uNear.value = near;
+      postMat.uniforms.uFar.value = far;
+      postMat.uniforms.uIsOrtho.value = isOrtho;
+      postMat.uniforms.uExposure.value = renderer.toneMappingExposure;
+
+      const needShadow = !_hasRenderedShadowOnce || (renderOpts ? renderOpts.shadowDirty !== false : true);
+      if (needShadow) {
+        renderer.shadowMap.needsUpdate = true;
+        _hasRenderedShadowOnce = true;
+      }
+      const needAux = !_hasRenderedAuxOnce || (renderOpts ? renderOpts.auxDirty !== false : true);
+      if (!_compiledScenes.has(scene)) {
+        _compiledScenes.add(scene);
+        try {
+          _activeRenderStage = 'pass1b';
+          renderer.compile(scene, camera);
+        } catch (compErr) {
+          _recordRuntimeShaderError('pass1b_compile', 'scene_compile', {
+            message: String(compErr?.message || compErr),
+            preservedLastGood: false,
+            fallbackMode: 'safe_2d_fallback',
+          });
+        }
+      }
+
+      let pass1Error = _frameShaderError;
+      let pass2Error = null;
+      const runPass2WithRecovery = () => {
+        _activeRenderStage = 'pass2';
+        _frameShaderError = null;
+        postQuad.material = postMat;
+        renderer.setRenderTarget(null);
+        renderer.render(postScene, postCam);
+        if (_frameShaderError || _hasUnrunnableProgram()) {
+          pass2Error = _frameShaderError || formatShaderErrorReport({
+            rendererId,
+            stage: 'pass2',
+            label: 'post_ascii',
+            message: 'Post-process ASCII shader program not runnable',
+            preservedLastGood: Boolean(_lastGoodPostMat && _lastGoodPostMat !== postMat),
+            fallbackMode: (_lastGoodPostMat && _lastGoodPostMat !== postMat) ? 'preserved_last_shader' : 'lit_3d_pbr_fallback',
+          });
+          if (_lastGoodPostMat && _lastGoodPostMat !== postMat) {
+            postMat = _lastGoodPostMat;
+            postQuad.material = postMat;
+            _frameShaderError = null;
+            renderer.setRenderTarget(null);
+            renderer.render(postScene, postCam);
+            if (!_frameShaderError) {
+              return 'preserved';
+            }
+          }
+          if (!pass1Error) {
+            _activeRenderStage = 'pass1b_fallback';
+            _frameShaderError = null;
+            renderer.setRenderTarget(null);
+            renderer.render(scene, camera);
+            if (!_frameShaderError) {
+              _shaderHealth.fallbackMode = 'lit_3d_pbr_fallback';
+              if (_shaderHealth.error) _shaderHealth.error.fallbackMode = 'lit_3d_pbr_fallback';
+              reportShaderFailure(_shaderHealth.error || pass2Error);
+              return 'lit_3d_fallback';
+            }
+          }
+          return 'failed';
+        }
+        _postMatEverSucceeded = true;
+        if (!_lastGoodPostMat) _lastGoodPostMat = postMat;
+        return 'ok';
+      };
+
+      if (!perfProbeEnabled) {
+        if (needAux) {
+          _activeRenderStage = 'pass1a';
+          _frameShaderError = null;
+          _renderMaterialAuxPass(scene, camera);
+          if (_frameShaderError) pass1Error = _frameShaderError;
+          _hasRenderedAuxOnce = true;
+        }
+
+        _activeRenderStage = 'pass1b';
+        _frameShaderError = null;
+        renderer.setRenderTarget(renderTarget);
+        renderer.render(scene, camera);
+        if (_frameShaderError) pass1Error = _frameShaderError;
+
+        const p2State = runPass2WithRecovery();
+        _activeRenderStage = 'idle';
+        if (p2State === 'failed' || pass1Error) return null;
+        return canvas;
+      }
+
+      _drainGpuQueries();
+      const nowFn = (typeof performance !== 'undefined' && performance.now) ? performance.now.bind(performance) : Date.now;
+
+      // Pass 1A
+      const t1a0 = nowFn();
+      let p1aCalls = 0;
+      let p1aTris = 0;
+      if (needAux) {
+        _activeRenderStage = 'pass1a';
+        _frameShaderError = null;
+        const q1a = _beginGpuQuery('p1a');
+        _renderMaterialAuxPass(scene, camera);
+        _endGpuQuery(q1a);
+        if (_frameShaderError) pass1Error = _frameShaderError;
+        p1aCalls = renderer.info.render.calls;
+        p1aTris = renderer.info.render.triangles;
+        _hasRenderedAuxOnce = true;
+      }
+      const t1a1 = nowFn();
+
+      // Pass 1B
+      _activeRenderStage = 'pass1b';
+      _frameShaderError = null;
+      const q1b = _beginGpuQuery('p1b');
       renderer.setRenderTarget(renderTarget);
       renderer.render(scene, camera);
+      _endGpuQuery(q1b);
+      if (_frameShaderError) pass1Error = _frameShaderError;
+      const t1b1 = nowFn();
+      const p1bCalls = renderer.info.render.calls;
+      const p1bTris = renderer.info.render.triangles;
 
-      // Pass 2: Fullscreen GLSL Material-Aware ASCII Post-Process (15 Families -> 128-Glyph Atlas)
-      postQuad.material = postMat;
-      renderer.setRenderTarget(null);
-      renderer.render(postScene, postCam);
+      // Pass 2
+      const q2 = _beginGpuQuery('p2');
+      const p2State = runPass2WithRecovery();
+      _endGpuQuery(q2);
+      const t21 = nowFn();
+
+      _activeRenderStage = 'idle';
+      _activeRenderStats.pass1aCpuMs = t1a1 - t1a0;
+      _activeRenderStats.pass1bCpuMs = t1b1 - t1a1;
+      _activeRenderStats.pass2CpuMs = t21 - t1b1;
+      _activeRenderStats.pass1aCalls = p1aCalls;
+      _activeRenderStats.pass1aTriangles = p1aTris;
+      _activeRenderStats.pass1bCalls = p1bCalls;
+      _activeRenderStats.pass1bTriangles = p1bTris;
+      _activeRenderStats.totalPass1Calls = p1aCalls + p1bCalls;
+      _activeRenderStats.totalPass1Triangles = p1aTris + p1bTris;
+      _activeRenderStats.pass2Calls = renderer.info.render.calls;
+      _activeRenderStats.pass2Triangles = renderer.info.render.triangles;
+      _activeRenderStats.geometries = renderer.info.memory.geometries;
+      _activeRenderStats.textures = renderer.info.memory.textures;
+      _activeRenderStats.programs = renderer.info.programs ? renderer.info.programs.length : 0;
+
+      if (p2State === 'failed' || pass1Error) return null;
       return canvas;
+    } catch (renderErr) {
+      _activeRenderStage = 'idle';
+      _recordRuntimeShaderError('render_exception', 'webgl_render', {
+        message: String(renderErr?.message || renderErr),
+        preservedLastGood: false,
+        fallbackMode: 'safe_2d_fallback',
+      });
+      return null;
     }
-
-    _drainGpuQueries();
-    const nowFn = (typeof performance !== 'undefined' && performance.now) ? performance.now.bind(performance) : Date.now;
-
-    // Pass 1A
-    const t1a0 = nowFn();
-    let p1aCalls = 0;
-    let p1aTris = 0;
-    if (needAux) {
-      const q1a = _beginGpuQuery('p1a');
-      _renderMaterialAuxPass(scene, camera);
-      _endGpuQuery(q1a);
-      p1aCalls = renderer.info.render.calls;
-      p1aTris = renderer.info.render.triangles;
-      _hasRenderedAuxOnce = true;
-    }
-    const t1a1 = nowFn();
-
-    // Pass 1B
-    const q1b = _beginGpuQuery('p1b');
-    renderer.setRenderTarget(renderTarget);
-    renderer.render(scene, camera);
-    _endGpuQuery(q1b);
-    const t1b1 = nowFn();
-    const p1bCalls = renderer.info.render.calls;
-    const p1bTris = renderer.info.render.triangles;
-
-    // Pass 2
-    const q2 = _beginGpuQuery('p2');
-    postQuad.material = postMat;
-    renderer.setRenderTarget(null);
-    renderer.render(postScene, postCam);
-    _endGpuQuery(q2);
-    const t21 = nowFn();
-
-    _activeRenderStats.pass1aCpuMs = t1a1 - t1a0;
-    _activeRenderStats.pass1bCpuMs = t1b1 - t1a1;
-    _activeRenderStats.pass2CpuMs = t21 - t1b1;
-    _activeRenderStats.pass1aCalls = p1aCalls;
-    _activeRenderStats.pass1aTriangles = p1aTris;
-    _activeRenderStats.pass1bCalls = p1bCalls;
-    _activeRenderStats.pass1bTriangles = p1bTris;
-    _activeRenderStats.totalPass1Calls = p1aCalls + p1bCalls;
-    _activeRenderStats.totalPass1Triangles = p1aTris + p1bTris;
-    _activeRenderStats.pass2Calls = renderer.info.render.calls;
-    _activeRenderStats.pass2Triangles = renderer.info.render.triangles;
-    _activeRenderStats.geometries = renderer.info.memory.geometries;
-    _activeRenderStats.textures = renderer.info.memory.textures;
-    _activeRenderStats.programs = renderer.info.programs ? renderer.info.programs.length : 0;
-
-    return canvas;
   }
 
   let lastGlyphTelemetry = null;
@@ -3105,6 +3605,7 @@ export function createWebglAsciiRenderer(opts = {}) {
 
   return {
     supported: true,
+    rendererId,
     isSoftwareGl,
     shadowMapSize: isSoftwareGl ? 1024 : 2048,
     canvas,
@@ -3113,6 +3614,25 @@ export function createWebglAsciiRenderer(opts = {}) {
     setSize,
     setAtlasSize,
     render,
+    updatePostShader,
+    validateShaderSource(fragmentShader, vertexShader = ASCII_POST_VERTEX_SHADER, label = 'custom_probe') {
+      return validateGlslProgram(glCtx, vertexShader, fragmentShader, label);
+    },
+    getShaderHealth() {
+      return { ..._shaderHealth, contextLost };
+    },
+    clearShaderError() {
+      _shaderHealth = {
+        ok: true,
+        runnable: true,
+        rendererId,
+        preservedLastGood: false,
+        fallbackMode: 'none',
+        error: null,
+        errorCount: _shaderHealth.errorCount,
+      };
+      return clearShaderFailure(rendererId);
+    },
     setPerfProbeEnabled(enabled) {
       perfProbeEnabled = Boolean(enabled);
       if (!perfProbeEnabled && _gpuQueryRing && timerExt) {
@@ -3155,6 +3675,7 @@ export function createWebglAsciiRenderer(opts = {}) {
     getDiagnostics() {
       return {
         supported: true,
+        rendererId,
         isSoftwareGl,
         renderer: 'webgl2_glsl_ascii_shader',
         passMode: localPassMode || _globalShaderPassMode,
@@ -3199,6 +3720,7 @@ export function createWebglAsciiRenderer(opts = {}) {
         atlasFilter: 'NearestFilter',
         materialIdAuthority: 'tMatAux_G_BUFFER',
         contextLost,
+        shaderHealth: { ..._shaderHealth, contextLost },
       };
     },
     getGpuMemoryEstimate() {
@@ -3245,6 +3767,7 @@ export function createWebglAsciiRenderer(opts = {}) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearShaderFailure(rendererId);
       canvas?.removeEventListener?.('webglcontextlost', onContextLost, false);
       canvas?.removeEventListener?.('webglcontextrestored', onContextRestored, false);
       for (let i = 0; i < _auxMatDisposables.length; i++) {
@@ -3253,6 +3776,10 @@ export function createWebglAsciiRenderer(opts = {}) {
       _auxMatDisposables.length = 0;
       postGeo.dispose();
       postMat.dispose();
+      if (_lastGoodPostMat && _lastGoodPostMat !== postMat) {
+        try { _lastGoodPostMat.dispose(); } catch (_) {}
+      }
+      _lastGoodPostMat = null;
       normalDebugMat.dispose();
       depthDebugMat.dispose();
       atlasDebugMat.dispose();

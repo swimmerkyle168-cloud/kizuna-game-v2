@@ -1,0 +1,137 @@
+{
+  "schema": "ANVIL2D_SKILL_ALIASES_V1",
+  "updatedAt": "2026-12-30",
+  "canonicalRoot": ".github/skills",
+  "deprecationPolicy": "LEGACY_MIRRORS_DEPRECATED_NO_AUTO_DELETE",
+  "ownershipMatrix": {
+    "anvil2d-master-art-department": {
+      "domain": "Master Art Constitution, 3-Authority Split, Happi capeless silhouette, Lina/Frost/Ronin benchmark bounds, source-art forensics (ART-0), functional architecture, settlement resource logic, circulation, historical stratigraphy, ECO-E2..E5 ecology, lore placement, and Two-Tier cinematic geography.",
+      "primarySources": [
+        "src/shared/universe_art_bible.mjs",
+        "src/shared/kizuna_avatars_mobs_items_3d.mjs",
+        ".github/skills/anvil2d-master-art-department/references/architecture_ecology_and_cinematic_geography.md",
+        ".github/skills/anvil2d-master-art-department/references/citadel_architectural_craft_and_biomes.md",
+        "pipeline/approved_boss_baselines.json"
+      ],
+      "protectedBenchmarksNote": "boss_lina_reverse and boss_frost are protected BOSS SPRITE benchmarks (SHA-256 locked). Do not extrapolate sprite locks to block upgrades on non-locked projectiles, item spells, or non-locked entity visuals."
+    },
+    "anvil2d-living-art-direction": {
+      "domain": "Stage 0->4 Progressive Darkness curve, chromatic shadow planes vs pure-glyph obsidian gap substrate (bgScale=0.0), Value-Before-Hue readability rules, material-aware ASCII craft, and D2R/FF/SoM visual discipline.",
+      "primarySources": [
+        "src/shared/ascii_material_shaders.mjs",
+        ".github/skills/anvil2d-living-art-direction/references/art_principles.md",
+        ".github/skills/anvil2d-living-art-direction/references/artist_research.md",
+        ".github/skills/anvil2d-living-art-direction/references/human_perception_and_compound_form_ascii.md"
+      ]
+    },
+    "kizuna-video-reference-craft": {
+      "domain": "Frame-accurate motion, anticipation/recovery cadence, impact weight, and cinema timing forensics anchored strictly in SHA-256 deduplicated on-disk MP4s under pipeline/video_lab.",
+      "primarySources": [
+        "src/server/gemini_video_analyzer.mjs",
+        "pipeline/video_lab/video_reference_checkpoint.json",
+        "pipeline/video_lab/audit_210_parity.json"
+      ]
+    },
+    "webgl2-micro-ascii-shader-and-rle-streaming": {
+      "domain": "2-pass WebGL2 PBR-to-ASCII post-processor (126 authorized glyphs in 128-entry atlas, 15 material families, 1,152,000+ micro-cells), software-WebGL parity, and 2.0 ms/frame time-sliced RLE KpackStreamer.",
+      "primarySources": [
+        "src/shared/webgl_ascii_shader.mjs",
+        "src/game/kpack_streamer.mjs",
+        "src/shared/three_world_scenes.mjs"
+      ]
+    },
+    "unified-38deg-projection-and-telegraph-unity": {
+      "domain": "38-degree projection math (FLOOR_SQUASH=0.6157, HEIGHT_SCALE=0.788), 2.5D elevation band gates, Frost visible body ratio (0.72), dual sockets, and 1:1 hitbox-to-telegraph unity.",
+      "primarySources": [
+        "src/shared/projection_38deg.mjs",
+        "src/game/telegraph_truth.mjs",
+        "scripts/verify_38deg_projection_unity.mjs"
+      ]
+    },
+    "anvil2d-zero-gc-hot-loop": {
+      "domain": "Reusable pure src/engine kernel (SoA pools, 60 Hz fixed accumulator, Mulberry32 sub-streams, modifier stacks, memory/frame budgets) & cartridge-era 2nd-game engine boundary isolation.",
+      "primarySources": [
+        "src/engine/anvil2d_core.mjs",
+        "src/engine/lean_primitives.mjs",
+        "src/engine/modifier_stack.mjs",
+        "scripts/check_lean_budgets.mjs",
+        "tests/reusable_engine_future_game.test.mjs"
+      ]
+    },
+    "asymmetric-combat-fsm-and-boss-director": {
+      "domain": "22-state asymmetric animation FSM, 4-phase weapon curves, contact-only entity hitstop, damped secondary-motion springs, deterministic boss schedules (300+ seeds), and Phase 2 encounter gates.",
+      "primarySources": [
+        "src/game/universal_animation_controller.mjs",
+        "src/game/boss_director.mjs",
+        "src/game/combat_engine.mjs"
+      ]
+    },
+    "modular-kpack-kmap-kwad-mod-pipeline": {
+      "domain": "Lossless .krecipe.json, zero-alloc ECA .kmap.json, deterministic ECO-E5 placement, SHA-256 .kwad.json mods, live BroadcastChannel sync, locked file hashes, and clean-room dual release builds.",
+      "primarySources": [
+        "src/shared/ecosystem_placement_rules.mjs",
+        "src/game/terrain_arena_system.mjs",
+        "src/game/mod_registry.mjs",
+        "src/forge/live_sync_bridge.mjs",
+        "scripts/build_release.mjs",
+        "scripts/build_dual_releases.mjs"
+      ]
+    },
+    "authoritative-coop-lan-and-hardened-persistence": {
+      "domain": "60 Hz/30 Hz WebSocket LAN co-op hub (/ws/lan), anti-tamper REST+SSE sessions, hardened monotonic Firestore cloud saves, LAN loopback diagnostics, and secret safety.",
+      "primarySources": [
+        "src/game/lan_multiplayer_server.mjs",
+        "src/game/coop_session_manager.mjs",
+        "src/game/cloud_save.mjs",
+        "firestore.rules",
+        "scripts/lan_two_machine_proof_harness.mjs"
+      ]
+    },
+    "visual-qa-verification": {
+      "domain": "Mandatory multi-keyframe browser visual QA gate (live captures, V1-V5 cold gates, 3-pass shader debug, value hierarchy, 38-deg overlay checks, memory caps).",
+      "primarySources": [
+        "scripts/verify_visual_cold_gates.mjs",
+        "scripts/tools/capture_gameplay_qa.mjs",
+        "KIZUNA_COLD_REVIEW.html",
+        "src/forge/sandbox_unified_workspace_adapter.mjs"
+      ]
+    },
+    "senior-dev-team": {
+      "domain": "15-lead AAA governance, cold-test gates, single CMP worklist, Art Ledger, code quality/hashes/provenance, and strict 3-Authority release gates.",
+      "primarySources": [
+        "docs/AAA_AUDIT_AND_PREMORTEM.md",
+        "pipeline/CREATOR_DECISIONS_RECORD.json",
+        "src/forge/candidate_compare_ledger.mjs",
+        "scripts/check_html_inline_scripts.mjs"
+      ]
+    }
+  },
+  "deprecatedAliases": {
+    "skills/*": "DEPRECATED_STALE_MIRROR_USE_.github/skills/*",
+    "github-backup/skills/*": "DEPRECATED_ARCHIVAL_SNAPSHOT_USE_.github/skills/*"
+  },
+  "aliases": {
+    "skills/anvil2d-living-art-direction": ".github/skills/anvil2d-living-art-direction",
+    "skills/anvil2d-master-art-department": ".github/skills/anvil2d-master-art-department",
+    "skills/anvil2d-zero-gc-hot-loop": ".github/skills/anvil2d-zero-gc-hot-loop",
+    "skills/asymmetric-combat-fsm-and-boss-director": ".github/skills/asymmetric-combat-fsm-and-boss-director",
+    "skills/authoritative-coop-lan-and-hardened-persistence": ".github/skills/authoritative-coop-lan-and-hardened-persistence",
+    "skills/kizuna-video-reference-craft": ".github/skills/kizuna-video-reference-craft",
+    "skills/modular-kpack-kmap-kwad-mod-pipeline": ".github/skills/modular-kpack-kmap-kwad-mod-pipeline",
+    "skills/senior-dev-team": ".github/skills/senior-dev-team",
+    "skills/unified-38deg-projection-and-telegraph-unity": ".github/skills/unified-38deg-projection-and-telegraph-unity",
+    "skills/visual-qa-verification": ".github/skills/visual-qa-verification",
+    "skills/webgl2-micro-ascii-shader-and-rle-streaming": ".github/skills/webgl2-micro-ascii-shader-and-rle-streaming",
+    "github-backup/skills/anvil2d-living-art-direction": ".github/skills/anvil2d-living-art-direction",
+    "github-backup/skills/anvil2d-master-art-department": ".github/skills/anvil2d-master-art-department",
+    "github-backup/skills/modular-kpack-kmap-kwad-mod-pipeline": ".github/skills/modular-kpack-kmap-kwad-mod-pipeline",
+    "github-backup/skills/webgl2-micro-ascii-shader-and-rle-streaming": ".github/skills/webgl2-micro-ascii-shader-and-rle-streaming",
+    "github-backup/skills/kizuna-video-reference-craft": ".github/skills/kizuna-video-reference-craft",
+    "github-backup/skills/senior-dev-team": ".github/skills/senior-dev-team"
+  },
+  "authoritySeparation": {
+    "TECH_VERIFIED": "Automated unit tests, lint, 38-deg unity, lean budgets, and shader telemetry.",
+    "VISUAL_VERIFIED": "Live multi-keyframe browser captures inspected against readability & animation criteria.",
+    "CREATOR_APPROVED": "Recorded exclusively from explicit Creator decisions in pipeline/CREATOR_DECISIONS_RECORD.json or Unified Studio verdicts — never self-certified by agents."
+  }
+}

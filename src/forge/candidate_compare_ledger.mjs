@@ -9,9 +9,12 @@
  */
 
 import { createEngineLiveSyncBridge } from './live_sync_bridge.mjs';
+import { createOfflineCreatorStore } from './offline_creator_store.mjs';
+import { createStudioReviewNotesClient } from './studio_review_notes_sync.mjs';
 
 export const VISUAL_MODE_STORAGE_KEY = 'kizuna_cold_test_visual_mode_v1';
 export const VERDICT_LEDGER_STORAGE_KEY = 'kizuna_cold_test_verdicts_v1';
+export const VERDICT_BUNDLE_SCHEMA = 'KIZUNA_COLD_VERDICT_BUNDLE_V1';
 
 export const PREVIEW_MODES = Object.freeze({
   BEFORE: 'BEFORE',
@@ -179,8 +182,12 @@ export class CandidateCompareLedger {
     this.sourceTool = opts.sourceTool || 'candidate_compare';
     this.fetchFn = opts.fetchFn || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     this.enableServerSync = canUseHttpServerSync(opts.enableServerSync, opts.fetchFn);
+    this.offlineStore = opts.offlineStore || null;
+    this.reviewNotesClient = opts.reviewNotesClient || null;
     this.serverSyncTimer = null;
     this.lastServerSyncAt = null;
+    this.syncState = 'LOCAL_ONLY'; // 'LOCAL_ONLY' | 'UNSAVED' | 'SAVING' | 'SYNCED' | 'OFFLINE'
+    this.pendingSync = false;
     this.candidates = Array.isArray(opts.candidates) && opts.candidates.length > 0
       ? opts.candidates.map((c) => ({ ...c }))
       : DEFAULT_EVOLUTION_CANDIDATES.map((c) => ({ ...c }));
@@ -220,10 +227,142 @@ export class CandidateCompareLedger {
         if (typeof msg.payload.sourceTool === 'string' && msg.payload.sourceTool) entry.sourceTool = msg.payload.sourceTool;
         entry.updatedAt = msg.payload.updatedAt || new Date().toISOString();
         this._saveEntries();
+        this._mirrorEntryOffline(entry);
         this._syncGlobalFlag();
         this._emit({ type: 'VERDICT', assetId: msg.payload.assetId, entry: { ...entry } });
       }
     });
+  }
+
+  attachOfflinePersistence({ offlineStore = null, reviewNotesClient = null } = {}) {
+    if (offlineStore) this.offlineStore = offlineStore;
+    if (reviewNotesClient) {
+      this.reviewNotesClient = reviewNotesClient;
+      if (this.offlineStore && typeof this.reviewNotesClient.attachOfflineStore === 'function') {
+        this.reviewNotesClient.attachOfflineStore(this.offlineStore);
+      }
+    }
+    return this;
+  }
+
+  _toReviewNoteRecord(entry) {
+    if (!entry || !entry.assetId) return null;
+    const rawKey = String(entry.assetId);
+    const surface = entry.sourceTool || (rawKey.startsWith('cold_review:') ? 'cold_review' : this.sourceTool);
+    return {
+      assetKey: rawKey,
+      surface,
+      assetId: rawKey,
+      displayName: entry.label || rawKey,
+      verdict: normalizeVerdict(entry.verdict),
+      note: typeof entry.notes === 'string' ? entry.notes : '',
+      tags: [],
+      updatedAt: entry.updatedAt || new Date().toISOString(),
+    };
+  }
+
+  _mirrorEntryOffline(entry) {
+    const rec = this._toReviewNoteRecord(entry);
+    if (!rec) return;
+    if (this.reviewNotesClient && typeof this.reviewNotesClient.stageLocal === 'function') {
+      const staged = this.reviewNotesClient.stageLocal(rec);
+      if (staged && entry.updatedAt) {
+        staged.updatedAt = entry.updatedAt;
+      }
+    } else if (this.offlineStore && typeof this.offlineStore.saveOfflineReviewNote === 'function') {
+      void this.offlineStore.saveOfflineReviewNote(rec).catch(() => {});
+    }
+  }
+
+  _hasAnyReviewContent() {
+    for (const e of Object.values(this.entries)) {
+      if (!e) continue;
+      if (e.verdict !== COLD_TEST_VERDICTS.UNREVIEWED || String(e.notes || '').trim() || e.modeOverride) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async hydrateOfflinePersistence() {
+    let hydratedCount = 0;
+    let changed = false;
+    if (this.reviewNotesClient && typeof this.reviewNotesClient.hydrateFromOfflineStore === 'function') {
+      const res = await this.reviewNotesClient.hydrateFromOfflineStore();
+      if (res?.ok && res.count > 0) hydratedCount += res.count;
+      const allNotes = this.reviewNotesClient.getAllNotes();
+      for (const rec of Object.values(allNotes)) {
+        if (this._mergeIncomingEntry(rec.assetKey, {
+          verdict: rec.verdict,
+          notes: rec.note,
+          label: rec.displayName,
+          sourceTool: rec.surface,
+          updatedAt: rec.updatedAt,
+        })) {
+          changed = true;
+        }
+      }
+    } else if (this.offlineStore && typeof this.offlineStore.listOfflineReviewNotes === 'function') {
+      try {
+        const list = await this.offlineStore.listOfflineReviewNotes();
+        if (Array.isArray(list)) {
+          hydratedCount = list.length;
+          for (const rec of list) {
+            if (!rec?.assetKey) continue;
+            if (this._mergeIncomingEntry(rec.assetKey, {
+              verdict: rec.verdict,
+              notes: rec.note,
+              label: rec.displayName,
+              sourceTool: rec.surface,
+              updatedAt: rec.updatedAt,
+            })) {
+              changed = true;
+            }
+          }
+        }
+      } catch {
+        // ignore IndexedDB fallback errors
+      }
+    }
+
+    if (changed) {
+      this._saveEntries();
+      this._syncGlobalFlag();
+      this._emit({ type: 'OFFLINE_HYDRATED', count: hydratedCount });
+    }
+    return { ok: true, count: hydratedCount, changed };
+  }
+
+  _mergeIncomingEntry(assetId, raw, { preferIncoming = false } = {}) {
+    if (!assetId || !raw || typeof raw !== 'object') return false;
+    const inVerdict = normalizeVerdict(raw.verdict);
+    const inNotes = typeof raw.notes === 'string'
+      ? raw.notes
+      : (typeof raw.note === 'string' ? raw.note : '');
+    const inMode = raw.modeOverride ? normalizePreviewMode(raw.modeOverride) : null;
+    const inTs = raw.updatedAt ? Date.parse(raw.updatedAt) || 0 : 0;
+    const cur = this.entries[assetId];
+    const curTs = cur?.updatedAt ? Date.parse(cur.updatedAt) || 0 : 0;
+    const curIsEmpty = !cur || (
+      cur.verdict === COLD_TEST_VERDICTS.UNREVIEWED &&
+      !String(cur.notes || '').trim() &&
+      !cur.modeOverride
+    );
+    const inHasContent = inVerdict !== COLD_TEST_VERDICTS.UNREVIEWED || Boolean(inNotes.trim()) || Boolean(inMode);
+    if (!inHasContent && !preferIncoming) return false;
+    if (preferIncoming || curIsEmpty || inTs >= curTs) {
+      const target = this._ensureEntry(assetId);
+      target.verdict = inVerdict;
+      target.notes = inNotes;
+      if (inMode) target.modeOverride = inMode;
+      if (typeof raw.label === 'string' && raw.label) target.label = raw.label;
+      else if (typeof raw.displayName === 'string' && raw.displayName) target.label = raw.displayName;
+      if (typeof raw.sourceTool === 'string' && raw.sourceTool) target.sourceTool = raw.sourceTool;
+      else if (typeof raw.surface === 'string' && raw.surface) target.sourceTool = raw.surface;
+      target.updatedAt = raw.updatedAt || target.updatedAt || new Date().toISOString();
+      return true;
+    }
+    return false;
   }
 
   _readStorageString(key) {
@@ -321,10 +460,21 @@ export class CandidateCompareLedger {
   }
 
   async syncFromServer() {
-    if (!this.enableServerSync || !this.fetchFn) return { ok: false, offline: true };
+    if (!this.enableServerSync || !this.fetchFn) {
+      if (this._hasAnyReviewContent()) this.syncState = 'OFFLINE';
+      return { ok: false, offline: true };
+    }
     try {
-      const res = await this.fetchFn(COLD_VERDICTS_API_URL, { cache: 'no-store' });
-      if (!res.ok) return { ok: false, status: res.status };
+      const [res, notesHyd] = await Promise.all([
+        this.fetchFn(COLD_VERDICTS_API_URL, { cache: 'no-store' }),
+        this.reviewNotesClient && typeof this.reviewNotesClient.hydrateFromServer === 'function'
+          ? this.reviewNotesClient.hydrateFromServer()
+          : Promise.resolve(null),
+      ]);
+      if (!res.ok) {
+        this.syncState = 'OFFLINE';
+        return { ok: false, status: res.status };
+      }
       const json = await res.json();
       const data = json?.data || {};
       let changed = false;
@@ -336,26 +486,28 @@ export class CandidateCompareLedger {
           changed = true;
         }
       }
+      let localNewer = Boolean(notesHyd?.localNewer);
       if (data.entries && typeof data.entries === 'object') {
         for (const [k, raw] of Object.entries(data.entries)) {
-          if (!raw || typeof raw !== 'object') continue;
-          const srvVerdict = normalizeVerdict(raw.verdict);
-          const srvNotes = typeof raw.notes === 'string' ? raw.notes : '';
-          const srvTs = raw.updatedAt ? Date.parse(raw.updatedAt) || 0 : 0;
-          const cur = this.entries[k];
-          const curTs = cur?.updatedAt ? Date.parse(cur.updatedAt) || 0 : 0;
-          const curIsEmpty = !cur || (cur.verdict === COLD_TEST_VERDICTS.UNREVIEWED && !String(cur.notes || '').trim());
-          const srvHasContent = srvVerdict !== COLD_TEST_VERDICTS.UNREVIEWED || Boolean(srvNotes.trim()) || Boolean(raw.modeOverride);
-          if (srvHasContent && (curIsEmpty || srvTs >= curTs)) {
-            const target = this._ensureEntry(k);
-            target.verdict = srvVerdict;
-            target.notes = srvNotes;
-            target.modeOverride = raw.modeOverride ? normalizePreviewMode(raw.modeOverride) : target.modeOverride;
-            if (typeof raw.label === 'string' && raw.label) target.label = raw.label;
-            if (typeof raw.sourceTool === 'string' && raw.sourceTool) target.sourceTool = raw.sourceTool;
-            target.updatedAt = raw.updatedAt || target.updatedAt;
-            changed = true;
+          if (this._mergeIncomingEntry(k, raw)) changed = true;
+        }
+        // Detect if local has entries newer than server
+        for (const [k, cur] of Object.entries(this.entries)) {
+          if (!cur) continue;
+          const hasLocal = cur.verdict !== COLD_TEST_VERDICTS.UNREVIEWED || String(cur.notes || '').trim() || cur.modeOverride;
+          if (!hasLocal) continue;
+          const srv = data.entries[k];
+          const cTs = cur.updatedAt ? Date.parse(cur.updatedAt) || 0 : 0;
+          const sTs = srv?.updatedAt ? Date.parse(srv.updatedAt) || 0 : 0;
+          if (!srv || cTs > sTs) {
+            localNewer = true;
+            break;
           }
+        }
+      }
+      if (notesHyd?.ok && this.reviewNotesClient) {
+        for (const rec of Object.values(this.reviewNotesClient.getAllNotes())) {
+          if (this._mergeIncomingEntry(rec.assetKey, rec)) changed = true;
         }
       }
       if (changed) {
@@ -363,15 +515,23 @@ export class CandidateCompareLedger {
         this._syncGlobalFlag();
         this._emit({ type: 'SERVER_SYNC' });
       }
+      this.pendingSync = localNewer;
+      this.syncState = localNewer ? 'UNSAVED' : 'SYNCED';
       this.lastServerSyncAt = new Date().toISOString();
-      return { ok: true, changed, data };
+      return { ok: true, changed, localNewer, data };
     } catch (_err) {
+      this.syncState = 'OFFLINE';
       return { ok: false, offline: true };
     }
   }
 
   async saveToServerNow(patchAssetId = null) {
-    if (!this.enableServerSync || !this.fetchFn) return { ok: false, synced: false, offline: true };
+    if (!this.enableServerSync || !this.fetchFn) {
+      this.pendingSync = true;
+      this.syncState = 'OFFLINE';
+      return { ok: false, synced: false, offline: true };
+    }
+    this.syncState = 'SAVING';
     try {
       const payload = {
         globalMode: this.globalMode,
@@ -380,16 +540,33 @@ export class CandidateCompareLedger {
           ? { [patchAssetId]: this.entries[patchAssetId] }
           : this.entries,
       };
-      const res = await this.fetchFn(COLD_VERDICTS_API_URL, {
+      const coldPromise = this.fetchFn(COLD_VERDICTS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) return { ok: false, synced: false, status: res.status };
+      let notesPromise = Promise.resolve({ ok: true, synced: true });
+      if (this.reviewNotesClient && typeof this.reviewNotesClient.saveAndSync === 'function') {
+        const rec = patchAssetId && this.entries[patchAssetId]
+          ? this._toReviewNoteRecord(this.entries[patchAssetId])
+          : null;
+        notesPromise = this.reviewNotesClient.saveAndSync(rec);
+      }
+      const [res, notesRes] = await Promise.all([coldPromise, notesPromise]);
+      if (!res || !res.ok) {
+        this.pendingSync = true;
+        this.syncState = 'OFFLINE';
+        return { ok: false, synced: false, status: res?.status || 0 };
+      }
       const json = await res.json();
+      const notesOk = !this.reviewNotesClient || Boolean(notesRes?.synced);
+      this.pendingSync = !notesOk;
+      this.syncState = notesOk ? 'SYNCED' : 'OFFLINE';
       this.lastServerSyncAt = new Date().toISOString();
-      return { ok: true, synced: true, data: json?.data || null, savedAt: this.lastServerSyncAt };
+      return { ok: true, synced: true, notesSynced: notesOk, data: json?.data || null, savedAt: this.lastServerSyncAt };
     } catch (_err) {
+      this.pendingSync = true;
+      this.syncState = 'OFFLINE';
       return { ok: false, synced: false, offline: true };
     }
   }
@@ -419,7 +596,10 @@ export class CandidateCompareLedger {
     entry.modeOverride = mode ? normalizePreviewMode(mode) : null;
     entry.updatedAt = new Date().toISOString();
     this._saveEntries();
+    this._mirrorEntryOffline(entry);
     this._syncGlobalFlag();
+    this.pendingSync = true;
+    this.syncState = 'UNSAVED';
     this.bridge.publish('VISUAL_MODE_CHANGED', { mode: entry.modeOverride || this.globalMode, assetId });
     this._emit({ type: 'MODE', mode: entry.modeOverride || this.globalMode, assetId });
     this._scheduleServerSync(assetId);
@@ -453,7 +633,10 @@ export class CandidateCompareLedger {
     if (meta && typeof meta.sourceTool === 'string' && meta.sourceTool.trim()) entry.sourceTool = meta.sourceTool.trim();
     entry.updatedAt = new Date().toISOString();
     this._saveEntries();
+    this._mirrorEntryOffline(entry);
     this._syncGlobalFlag();
+    this.pendingSync = true;
+    this.syncState = 'UNSAVED';
     this.bridge.publish('VERDICT_UPDATED', {
       assetId,
       verdict: entry.verdict,
@@ -465,6 +648,66 @@ export class CandidateCompareLedger {
     this._emit({ type: 'VERDICT', assetId, entry: { ...entry } });
     this._scheduleServerSync(assetId);
     return { ...entry };
+  }
+
+  exportJson() {
+    const reviewNotes = this.reviewNotesClient && typeof this.reviewNotesClient.getAllNotes === 'function'
+      ? this.reviewNotesClient.getAllNotes()
+      : {};
+    return JSON.stringify({
+      schemaVersion: VERDICT_BUNDLE_SCHEMA,
+      exportedAt: new Date().toISOString(),
+      sourceTool: this.sourceTool,
+      globalMode: this.globalMode,
+      entries: this.entries,
+      reviewNotes,
+    }, null, 2);
+  }
+
+  importJson(rawJson, { preferIncoming = true } = {}) {
+    const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Invalid cold review JSON bundle');
+    }
+    let importedCount = 0;
+    if (parsed.globalMode) {
+      this.globalMode = normalizePreviewMode(parsed.globalMode);
+      this._writeStorageString(VISUAL_MODE_STORAGE_KEY, this.globalMode);
+    }
+
+    const candidateMaps = [];
+    if (parsed.entries && typeof parsed.entries === 'object') candidateMaps.push(parsed.entries);
+    if (parsed.notesByAssetKey && typeof parsed.notesByAssetKey === 'object') candidateMaps.push(parsed.notesByAssetKey);
+    if (parsed.reviewNotes && typeof parsed.reviewNotes === 'object') candidateMaps.push(parsed.reviewNotes);
+    if (candidateMaps.length === 0) candidateMaps.push(parsed);
+
+    for (const srcMap of candidateMaps) {
+      for (const [k, raw] of Object.entries(srcMap)) {
+        if (!raw || typeof raw !== 'object') continue;
+        if (!('verdict' in raw) && !('notes' in raw) && !('note' in raw) && !('modeOverride' in raw)) continue;
+        const assetId = String(raw.assetId || raw.assetKey || k).trim();
+        if (!assetId) continue;
+        if (this._mergeIncomingEntry(assetId, raw, { preferIncoming })) {
+          this._mirrorEntryOffline(this.entries[assetId]);
+          importedCount++;
+        }
+      }
+    }
+
+    if (this.reviewNotesClient && typeof this.reviewNotesClient.importJson === 'function' && parsed.notesByAssetKey) {
+      try {
+        this.reviewNotesClient.importJson(parsed);
+      } catch {
+        // ignore if already merged via _mirrorEntryOffline
+      }
+    }
+
+    this._saveEntries();
+    this._syncGlobalFlag();
+    this.pendingSync = true;
+    this.syncState = 'UNSAVED';
+    this._emit({ type: 'IMPORTED', importedCount });
+    return { ok: true, importedCount, globalMode: this.globalMode };
   }
 
   getEntry(assetId) {
@@ -650,6 +893,23 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
     document.head.appendChild(style);
   }
 
+  // Ensure IndexedDB offline store + StudioReviewNotesClient are attached unless explicitly disabled
+  if (opts.enableOfflineStore !== false && !ledger.offlineStore) {
+    const existingOffline = (typeof window !== 'undefined' && window.__KIZUNA_OFFLINE_STORE__) || null;
+    const existingNotes = (typeof window !== 'undefined' && window.__KIZUNA_REVIEW_NOTES_CLIENT__) || null;
+    const offlineStore = opts.offlineStore || existingOffline || createOfflineCreatorStore({ storage: ledger.storage });
+    const reviewNotesClient = opts.reviewNotesClient || existingNotes || createStudioReviewNotesClient({
+      storage: ledger.storage,
+      offlineStore,
+      fetchFn: ledger.fetchFn,
+    });
+    ledger.attachOfflinePersistence({ offlineStore, reviewNotesClient });
+    if (typeof window !== 'undefined') {
+      if (!window.__KIZUNA_OFFLINE_STORE__) window.__KIZUNA_OFFLINE_STORE__ = offlineStore;
+      if (!window.__KIZUNA_REVIEW_NOTES_CLIENT__) window.__KIZUNA_REVIEW_NOTES_CLIENT__ = reviewNotesClient;
+    }
+  }
+
   const dock = document.createElement('div');
   dock.className = 'kiz-cv-dock';
   dock.setAttribute('data-kiz-verdict-dock', '1');
@@ -663,8 +923,11 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
     </div>
     <input type="text" class="kiz-cv-note" data-cv-note placeholder="Creator cold-test note for this tab / asset..." aria-label="Creator cold-test note" />
     <button type="button" class="kiz-cv-btn kiz-cv-btn-save" data-cv-save>Save Note &amp; Sync</button>
+    <button type="button" class="kiz-cv-btn" data-cv-export title="Export verdicts and notes as JSON">Export JSON</button>
+    <button type="button" class="kiz-cv-btn" data-cv-import title="Import verdicts and notes from JSON">Import JSON</button>
     <button type="button" class="kiz-cv-btn" data-cv-copy>Copy Prompt</button>
-    <span class="kiz-cv-status" data-cv-status>Local (Not Synced)</span>
+    <input type="file" data-cv-import-file accept=".json,application/json" style="display:none;" />
+    <span class="kiz-cv-status" data-cv-status title="Click to retry server sync when offline">Saved Locally (Checking Sync...)</span>
   `;
 
   if (opts.insertBeforeEl && opts.insertBeforeEl.parentNode === parentEl) {
@@ -677,6 +940,9 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
   const noteEl = dock.querySelector('[data-cv-note]');
   const statusEl = dock.querySelector('[data-cv-status]');
   const saveBtn = dock.querySelector('[data-cv-save]');
+  const exportBtn = dock.querySelector('[data-cv-export]');
+  const importBtn = dock.querySelector('[data-cv-import]');
+  const importFileEl = dock.querySelector('[data-cv-import-file]');
   const copyBtn = dock.querySelector('[data-cv-copy]');
   const verdictBtns = Array.from(dock.querySelectorAll('[data-cv-verdict]'));
 
@@ -699,6 +965,37 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
     return { assetId: 'studio:general', label: 'Studio Active View' };
   }
 
+  function updateStatusLabel(explicitText = null) {
+    if (explicitText) {
+      statusEl.textContent = explicitText;
+      return;
+    }
+    if (dirtyAssetId) {
+      statusEl.textContent = 'Unsaved note...';
+      statusEl.style.color = '#f59e0b';
+      return;
+    }
+    const stamp = ledger.lastServerSyncAt
+      ? new Date(ledger.lastServerSyncAt).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      : '';
+    if (ledger.syncState === 'SAVING') {
+      statusEl.textContent = 'Syncing...';
+      statusEl.style.color = '#38bdf8';
+    } else if (ledger.syncState === 'SYNCED' && stamp) {
+      statusEl.textContent = `Synced to Disk · ${stamp}`;
+      statusEl.style.color = '#34d399';
+    } else if (ledger.syncState === 'OFFLINE') {
+      statusEl.textContent = 'Saved Locally (Offline — Retry Sync)';
+      statusEl.style.color = '#fbbf24';
+    } else if (ledger.syncState === 'UNSAVED') {
+      statusEl.textContent = 'Saved Locally (Pending Sync)';
+      statusEl.style.color = '#fbbf24';
+    } else {
+      statusEl.textContent = ledger._hasAnyReviewContent() ? 'Saved Locally (Not Synced)' : 'Local Ready';
+      statusEl.style.color = '#94a3b8';
+    }
+  }
+
   function refresh() {
     const ctx = resolveCtx();
     const switched = ctx.assetId !== activeAssetId;
@@ -712,6 +1009,7 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
       noteEl.value = entry.notes || '';
       dirtyAssetId = null;
     }
+    updateStatusLabel();
   }
 
   async function commitSave(nextVerdict = activeVerdict, triggerSource = 'button') {
@@ -723,10 +1021,10 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
       sourceTool: opts.sourceTool || ledger.sourceTool,
     });
     dirtyAssetId = null;
-    statusEl.textContent = 'Syncing...';
+    updateStatusLabel('Syncing...');
     const srv = await ledger.saveToServerNow(ctx.assetId);
     const stamp = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    statusEl.textContent = srv?.synced ? `Saved & Synced ${stamp}` : `Saved Local ${stamp}`;
+    updateStatusLabel(srv?.synced ? `Saved & Synced · ${stamp}` : `Saved Locally (Offline) · ${stamp}`);
     if (typeof opts.onSaved === 'function') {
       opts.onSaved({ assetId: ctx.assetId, label: ctx.label, verdict: v, notes: notesVal, triggerSource, server: srv });
     }
@@ -742,7 +1040,7 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
 
   noteEl.addEventListener('input', () => {
     dirtyAssetId = activeAssetId;
-    statusEl.textContent = 'Unsaved note...';
+    updateStatusLabel('Unsaved note...');
   });
 
   noteEl.addEventListener('keydown', (ev) => {
@@ -754,6 +1052,51 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
 
   saveBtn.addEventListener('click', () => {
     void commitSave(activeVerdict, 'save_button');
+  });
+
+  statusEl.style.cursor = 'pointer';
+  statusEl.addEventListener('click', () => {
+    if (ledger.syncState === 'OFFLINE' || ledger.syncState === 'UNSAVED') {
+      void ledger.saveToServerNow(null).then(() => refresh());
+    }
+  });
+
+  exportBtn?.addEventListener('click', () => {
+    const jsonStr = ledger.exportJson();
+    try {
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KIZUNA_COLD_VERDICTS_${opts.sourceTool || 'studio'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      updateStatusLabel('Exported JSON');
+    } catch {
+      updateStatusLabel('Export Ready');
+    }
+  });
+
+  importBtn?.addEventListener('click', () => {
+    importFileEl?.click();
+  });
+
+  importFileEl?.addEventListener('change', async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = ledger.importJson(text, { preferIncoming: true });
+      refresh();
+      const srv = await ledger.saveToServerNow(null);
+      updateStatusLabel(srv?.synced ? `Imported ${res.importedCount} & Synced` : `Imported ${res.importedCount} (Saved Locally)`);
+    } catch {
+      updateStatusLabel('Import JSON Failed');
+    } finally {
+      ev.target.value = '';
+    }
   });
 
   copyBtn.addEventListener('click', () => {
@@ -770,18 +1113,23 @@ export function mountGlobalColdVerdictBar(parentEl, ledger, resolveContextFn, op
   });
 
   const unsub = ledger.subscribe((ev) => {
-    if (ev?.type === 'VERDICT' || ev?.type === 'SERVER_SYNC' || ev?.type === 'MODE') {
+    if (ev?.type === 'VERDICT' || ev?.type === 'SERVER_SYNC' || ev?.type === 'MODE' || ev?.type === 'OFFLINE_HYDRATED' || ev?.type === 'IMPORTED') {
       refresh();
     }
   });
 
-  void ledger.syncFromServer().then(() => refresh());
+  void ledger.hydrateOfflinePersistence().then(() => {
+    refresh();
+    return ledger.syncFromServer();
+  }).then(() => refresh());
   refresh();
 
   return {
     el: dock,
     refresh,
     commitSave,
+    exportJson: () => ledger.exportJson(),
+    importJson: (raw) => ledger.importJson(raw),
     dispose: () => {
       unsub();
       dock.remove();

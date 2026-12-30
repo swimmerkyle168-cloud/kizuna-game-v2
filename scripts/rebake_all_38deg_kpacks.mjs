@@ -17,6 +17,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
@@ -64,6 +65,16 @@ const CANONICAL_25 = [
 
 function sha256Hex(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function writePackWithBrotli(packPath, obj) {
+  const json = JSON.stringify(obj);
+  fs.writeFileSync(packPath, json, 'utf8');
+  const br = zlib.brotliCompressSync(Buffer.from(json, 'utf8'), {
+    params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 },
+  });
+  fs.writeFileSync(`${packPath}.br`, br);
+  return Buffer.byteLength(json, 'utf8');
 }
 
 function hydrateMaterialColorsForRasterizer(rootGroup) {
@@ -506,24 +517,26 @@ function bakeSingleBoss(bossId) {
     ...(existing.projectileDesignSheets ? { projectileDesignSheets: existing.projectileDesignSheets } : {}),
   };
 
-  fs.writeFileSync(packPath, JSON.stringify(outPack), 'utf8');
-  const bytes = fs.statSync(packPath).size;
+  const bytes = writePackWithBrotli(packPath, outPack);
   const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(`[38° BAKE] boss_${bossId}: ${(bytes / (1024 * 1024)).toFixed(2)} MB | pal=${palette.length} | maxNDC=${maxNdcObserved.toFixed(3)} | halfH=${fitA.halfHeight} | ${elapsed}s`);
   return { bossId, bytes, maxNdc: maxNdcObserved };
 }
 
-function bakeCoreBundle(packId, recipes, poseList = ['idle', 'windup', 'active']) {
+function bakeCoreBundle(packId, recipes, poseList = ['idle', 'windup', 'active'], opts = {}) {
   const t0 = Date.now();
   const packPath = path.join(PACK_DIR, `${packId}.kpack.json`);
   const existing = fs.existsSync(packPath) ? JSON.parse(fs.readFileSync(packPath, 'utf8')) : {};
+  const onlyIds = Array.isArray(opts.onlyIds) && opts.onlyIds.length > 0 ? new Set(opts.onlyIds) : null;
   const oldPal = existing.palette || [];
-  const palette = [];
+  const palette = onlyIds && Array.isArray(oldPal) ? [...oldPal] : [];
   const lookup = new Map();
-  const entities = {};
+  palette.forEach((h, i) => lookup.set(String(h).toLowerCase(), i));
+  const entities = onlyIds && existing.entities ? { ...existing.entities } : {};
 
   for (const rawRec of recipes) {
     const id = rawRec.id;
+    if (onlyIds && !onlyIds.has(id)) continue;
     const rig = buildCharacterRigFromRecipe(rawRec);
     hydrateMaterialColorsForRasterizer(rig.rootGroup);
     ensureNeutralWeaponAlias(rig);
@@ -558,6 +571,27 @@ function bakeCoreBundle(packId, recipes, poseList = ['idle', 'windup', 'active']
           if (rig.bones.thigh_L) rig.bones.thigh_L.rotation.x = 0.35;
         } else if (poseKey === 'dash' && rig.bones?.spine) {
           rig.bones.spine.rotation.x = 0.42;
+          if (rig.bones.thigh_R) rig.bones.thigh_R.rotation.x = -0.32;
+          if (rig.bones.thigh_L) rig.bones.thigh_L.rotation.x = 0.40;
+          if (rig.bones.upper_arm_R) rig.bones.upper_arm_R.rotation.x = 0.55;
+        } else if (poseKey === 'hit_react') {
+          if (rig.bones?.spine) { rig.bones.spine.rotation.x = -0.40; rig.bones.spine.rotation.y = -0.22; }
+          if (rig.bones?.head) rig.bones.head.rotation.x = -0.28;
+          if (rig.bones?.upper_arm_R) rig.bones.upper_arm_R.rotation.z = 0.52;
+          if (rig.bones?.upper_arm_L) rig.bones.upper_arm_L.rotation.z = -0.48;
+          if (rig.bones?.pelvis) rig.bones.pelvis.position.z = -0.14;
+        } else if (poseKey === 'dead') {
+          if (rig.bones?.pelvis) { rig.bones.pelvis.rotation.x = -1.28; rig.bones.pelvis.position.y = Math.max(0.18, (rig.bones.pelvis.position.y || 0.9) * 0.24); }
+          if (rig.bones?.upper_arm_R) rig.bones.upper_arm_R.rotation.z = 0.72;
+          if (rig.bones?.upper_arm_L) rig.bones.upper_arm_L.rotation.z = -0.68;
+          if (rig.bones?.head) rig.bones.head.rotation.x = -0.25;
+        } else if (poseKey === 'transform') {
+          if (rig.bones?.spine) rig.bones.spine.rotation.x = -0.22;
+          if (rig.bones?.chest) rig.bones.chest.rotation.x = -0.14;
+          if (rig.bones?.upper_arm_R) { rig.bones.upper_arm_R.rotation.z = 0.95; rig.bones.upper_arm_R.rotation.x = -0.35; }
+          if (rig.bones?.upper_arm_L) { rig.bones.upper_arm_L.rotation.z = -0.95; rig.bones.upper_arm_L.rotation.x = -0.35; }
+          if (rig.bones?.thigh_R) rig.bones.thigh_R.rotation.z = 0.22;
+          if (rig.bones?.thigh_L) rig.bones.thigh_L.rotation.z = -0.22;
         }
         rig.rootGroup.rotation.y = dirSpec.yaw;
         rig.rootGroup.updateMatrixWorld(true);
@@ -623,54 +657,170 @@ function bakeCoreBundle(packId, recipes, poseList = ['idle', 'windup', 'active']
     ...(existing.attackAssetIndex ? { attackAssetIndex: existing.attackAssetIndex } : {}),
     ...(existing.projectileDesignSheets ? { projectileDesignSheets: existing.projectileDesignSheets } : {}),
   };
-  fs.writeFileSync(packPath, JSON.stringify(outPack), 'utf8');
-  const bytes = fs.statSync(packPath).size;
+  const bytes = writePackWithBrotli(packPath, outPack);
   console.log(`[38° CORE] ${packId}: ${Object.keys(entities).length} entities | ${(bytes / (1024 * 1024)).toFixed(2)} MB | ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   return { bytes, count: Object.keys(entities).length };
 }
 
-function upgradeProxyBossPacks() {
-  const conductor = JSON.parse(fs.readFileSync(path.join(PACK_DIR, 'boss_conductor.kpack.json'), 'utf8'));
-  const stormPath = path.join(PACK_DIR, 'boss_storm.kpack.json');
-  if (fs.existsSync(stormPath)) {
-    const storm = JSON.parse(fs.readFileSync(stormPath, 'utf8'));
-    storm.bakePitchDeg = BAKE_PITCH_DEG;
-    storm.halfHeight = conductor.halfHeight;
-    storm.targetY = conductor.targetY;
-    storm.pxPerMeter = conductor.pxPerMeter;
-    storm.groundAnchorPx = conductor.groundAnchorPx;
-    storm.centerOffsetY = conductor.centerOffsetY;
-    storm.neutralSockets = conductor.neutralSockets;
-    storm.neutralCam = conductor.neutralCam;
-    storm.attackCam = conductor.attackCam;
-    storm.proxyRig = 'conductor_38deg';
-    // Give storm valid 38° dual-socketed neutral frames proxied from conductor
-    storm.neutral = conductor.neutral;
-    storm.palette = [...new Set([...(storm.palette || []), ...(conductor.palette || [])])];
-    fs.writeFileSync(stormPath, JSON.stringify(storm), 'utf8');
-    console.log('[38° PROXY] boss_storm upgraded with conductor 38° rig + dual sockets');
+function remapRleFrameToPalette(fr, oldPal, lookup, palette) {
+  if (!fr || !Array.isArray(fr.rows)) return fr;
+  const rows = fr.rows.map(([ry, rowStr]) => {
+    if (!rowStr) return [ry, rowStr];
+    const segs = rowStr.split('\t').map((seg) => {
+      const parts = seg.split(':');
+      if (parts.length < 3) return seg;
+      const hex = (oldPal[Number(parts[1])] || '#ffffff').toLowerCase();
+      let ni = lookup.get(hex);
+      if (ni === undefined) { ni = palette.length; lookup.set(hex, ni); palette.push(hex); }
+      parts[1] = String(ni);
+      return parts.join(':');
+    });
+    return [ry, segs.join('\t')];
+  });
+  return { ...fr, rows };
+}
+
+function bakeSculptedTbdBossPack(packFile, recipe, metaOverrides = {}) {
+  const t0 = Date.now();
+  const packPath = path.join(PACK_DIR, packFile);
+  const existing = fs.existsSync(packPath) ? JSON.parse(fs.readFileSync(packPath, 'utf8')) : {};
+  const oldPal = existing.palette || [];
+  const palette = [];
+  const lookup = new Map();
+
+  const rig = buildCharacterRigFromRecipe(recipe);
+  hydrateMaterialColorsForRasterizer(rig.rootGroup);
+  ensureNeutralWeaponAlias(rig);
+  const baseSpec = rig.camSpec || rig.archetype?.camSpec || { target: [0, 1.05, 0], halfHeight: 1.56, elevationDeg: BAKE_PITCH_DEG };
+  const fit = autoFitOrtho38Camera(rig, [], { ...baseSpec, elevationDeg: BAKE_PITCH_DEG }, { cols: COLS, rows: ROWS });
+
+  const neutral = {};
+  const neutralSockets = {};
+  for (const dirSpec of DIRS_8_SPEC) {
+    resetRigPose(rig);
+    rig.rootGroup.rotation.y = dirSpec.yaw;
+    rig.rootGroup.updateMatrixWorld(true);
+    const { packed } = rasterizeRigToAscii128(rig.rootGroup, fit.camera, { cols: COLS, rows: ROWS });
+    const sockets = sampleRigSockets(rig, fit.camera, { cols: COLS, rows: ROWS });
+    neutralSockets[dirSpec.code] = sockets;
+    neutral[dirSpec.code] = encodePackedFrameToRle({ ...packed, sockets }, lookup, palette);
   }
-  const gkPath = path.join(PACK_DIR, 'boss_gatekeeper.kpack.json');
-  if (fs.existsSync(gkPath)) {
-    const gk = JSON.parse(fs.readFileSync(gkPath, 'utf8'));
-    gk.bakePitchDeg = BAKE_PITCH_DEG;
-    gk.halfHeight = 1.66;
-    gk.targetY = 1.18;
-    gk.pxPerMeter = 128;
-    gk.groundAnchorPx = [256, 360];
-    gk.centerOffsetY = -120;
-    gk.neutralSockets = {
-      GROUND_ANCHOR: { worldPos: [0, 0, 0], muzzleOffset: [0, 0], floorOffset: [0, 0], pixel: [256, 360], cell: [64, 60] },
-      WEAPON_TIP_R: { worldPos: [0.35, 1.35, 0.28], muzzleOffset: [45, -135], floorOffset: [45, 22], pixel: [301, 225], cell: [75, 37] },
-    };
-    if (gk.neutral) {
-      for (const fr of Object.values(gk.neutral)) {
-        if (fr && typeof fr === 'object') fr.s = gk.neutralSockets;
-      }
+
+  const projectiles = {};
+  for (const [k, fr] of Object.entries(existing.projectiles || {})) {
+    projectiles[k] = remapRleFrameToPalette(fr, oldPal, lookup, palette);
+  }
+  const projectileStages = {};
+  for (const [k, st] of Object.entries(existing.projectileStages || {})) {
+    const outSt = {};
+    for (const [sk, arr] of Object.entries(st || {})) {
+      outSt[sk] = Array.isArray(arr) ? arr.map((fr) => remapRleFrameToPalette(fr, oldPal, lookup, palette)) : arr;
     }
-    fs.writeFileSync(gkPath, JSON.stringify(gk), 'utf8');
-    console.log('[38° META] boss_gatekeeper upgraded with 38° header + dual GROUND_ANCHOR/WEAPON_TIP_R');
+    projectileStages[k] = outSt;
   }
+
+  const outPack = {
+    ...existing,
+    schema: KPACK_SCHEMA,
+    bakePitchDeg: BAKE_PITCH_DEG,
+    halfHeight: fit.halfHeight,
+    targetY: fit.targetY,
+    pxPerMeter: fit.pxPerMeter,
+    groundAnchorPx: fit.groundAnchorPx,
+    centerOffsetY: fit.centerOffsetY,
+    neutralCam: {
+      halfHeight: fit.halfHeight,
+      targetY: fit.targetY,
+      pxPerMeter: fit.pxPerMeter,
+      groundAnchorPx: fit.groundAnchorPx,
+      centerOffsetY: fit.centerOffsetY,
+      cols: COLS,
+      rows: ROWS,
+    },
+    neutralSockets,
+    palette,
+    neutral,
+    attacks: existing.attacks || {},
+    projectiles,
+    projectileStages,
+    attackAssetIndex: existing.attackAssetIndex || Object.keys(projectiles),
+    ...metaOverrides,
+  };
+
+  const bytes = writePackWithBrotli(packPath, outPack);
+  console.log(`[38° SCULPTED TBD] ${packFile}: ${(bytes / 1024).toFixed(1)} KB | pal=${palette.length} | halfH=${fit.halfHeight} | ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+}
+
+function upgradeProxyBossPacks() {
+  const stormRecipe = DEFAULT_FORGE_RECIPES.find((r) => r.id === 'forge_storm_sovereign');
+  if (stormRecipe) {
+    bakeSculptedTbdBossPack('boss_storm.kpack.json', stormRecipe, {
+      packId: 'boss_storm',
+      bossId: 'storm',
+      displayName: 'Storm Sovereign',
+      excelStatus: 'EXCEL_SLOT_TBD',
+      fallback: false,
+    });
+  }
+  const gatekeeperRecipe = {
+    id: 'forge_sanctum_gatekeeper',
+    name: 'Sora Gateguard — Sanctum Gatekeeper',
+    archetype: 'humanoid_heavy',
+    stanceId: 'samurai_ready',
+    paletteId: 'maestro_amethyst',
+    parts: {
+      head: 'dread_tvisor_helm',
+      hair: 'none',
+      headgear: 'frost_crystal_diadem',
+      collar: 'armored_gorget',
+      torso: 'conductor_tuxedo',
+      shoulders: 'moon_crescent_mantle',
+      waist: 'star_astrolabe_rings',
+      legs: 'armored_hip_faulds',
+      arms: 'conductor_gold_cuff_gloves',
+      backProp: 'starweaver_cosmic_cloak',
+      weaponR: 'glacial_spire_staff',
+      weaponL: 'thorned_tower_shield',
+    },
+  };
+  bakeSculptedTbdBossPack('boss_gatekeeper.kpack.json', gatekeeperRecipe, {
+    packId: 'boss_gatekeeper',
+    bossId: 'gatekeeper',
+    displayName: 'Sora Gateguard',
+    excelStatus: 'EXCEL_SLOT_TBD',
+    fallback: false,
+  });
+}
+
+function syncBoss30NeutralsPack() {
+  const out = { bakePitchDeg: BAKE_PITCH_DEG };
+  for (const file of fs.readdirSync(PACK_DIR).filter((f) => f.startsWith('boss_') && f.endsWith('.kpack.json') && f !== 'boss_30_neutrals.kpack.json' && f !== 'boss_projectiles_hd_ascii.kpack.json').sort()) {
+    const key = file.replace(/\.kpack\.json$/, '');
+    const p = JSON.parse(fs.readFileSync(path.join(PACK_DIR, file), 'utf8'));
+    out[key] = {
+      palette: p.palette || [],
+      neutral: p.neutral || {},
+      neutralSockets: p.neutralSockets || {},
+      displayName: p.displayName || p.bossId || key,
+    };
+  }
+  const insectsPath = path.join(PACK_DIR, 'core_insects.kpack.json');
+  if (fs.existsSync(insectsPath)) {
+    const ins = JSON.parse(fs.readFileSync(insectsPath, 'utf8'));
+    const slimEntities = {};
+    for (const [eid, ent] of Object.entries(ins.entities || {})) {
+      slimEntities[eid] = {
+        id: ent.id || eid,
+        displayName: ent.displayName || eid,
+        dirs: ent.dirs || {},
+        neutralSockets: ent.neutralSockets || {},
+      };
+    }
+    out.core_insects = { palette: ins.palette || [], entities: slimEntities };
+  }
+  const outPath = path.join(PACK_DIR, 'boss_30_neutrals.kpack.json');
+  const bytes = writePackWithBrotli(outPath, out);
+  console.log(`[NEUTRALS SYNC] boss_30_neutrals.kpack.json: ${Object.keys(out).length - 1} packs | ${(bytes / (1024 * 1024)).toFixed(2)} MB`);
 }
 
 function updateManifest() {
@@ -729,9 +879,30 @@ async function main() {
   const workersArg = args.find((a) => a.startsWith('--workers='));
   const workers = Math.max(1, Math.min(8, Number(workersArg?.split('=')[1] || 4)));
 
+  const heroArg = args.find((a) => a.startsWith('--hero='));
+  if (heroArg) {
+    const heroIds = heroArg.split('=')[1].split(',').map((s) => s.trim()).filter(Boolean);
+    bakeCoreBundle('core_heroes', HERO_AVATAR_RECIPES, ['idle', 'windup', 'active', 'walk', 'dash', 'hit_react', 'dead', 'transform'], { onlyIds: heroIds });
+    updateManifest();
+    return;
+  }
+
   if (bossArg) {
     const bossId = bossArg.split('=')[1];
     bakeSingleBoss(bossId);
+    if (!args.includes('--skip-manifest')) updateManifest();
+    return;
+  }
+
+  if (args.includes('--tbd-bosses') || args.includes('--insects') || args.includes('--sync-neutrals')) {
+    if (args.includes('--tbd-bosses')) upgradeProxyBossPacks();
+    if (args.includes('--insects')) {
+      const insectRecipes = DEFAULT_FORGE_RECIPES.filter((r) =>
+        r.id === 'forge_crimson_hornet' || r.id === 'forge_broodmother_widow' || r.id === 'forge_scarab_juggernaut'
+      );
+      bakeCoreBundle('core_insects', insectRecipes, ['idle', 'windup', 'active']);
+    }
+    if (args.includes('--sync-neutrals')) syncBoss30NeutralsPack();
     if (!args.includes('--skip-manifest')) updateManifest();
     return;
   }
@@ -757,8 +928,10 @@ async function main() {
     if (running.length > 0) await Promise.race(running);
   }
 
-  // Upgrade proxy boss packs
-  upgradeProxyBossPacks();
+  // Upgrade sculpted TBD boss packs
+  if (!args.includes('--skip-tbd')) {
+    upgradeProxyBossPacks();
+  }
 
   // Bake core bundles
   if (!args.includes('--skip-core')) {
@@ -770,6 +943,7 @@ async function main() {
     bakeCoreBundle('core_insects', insectRecipes, ['idle', 'windup', 'active']);
   }
 
+  syncBoss30NeutralsPack();
   updateManifest();
 
   if (!args.includes('--skip-baselines')) {

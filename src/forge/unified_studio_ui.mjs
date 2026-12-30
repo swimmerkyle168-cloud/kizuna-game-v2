@@ -47,12 +47,16 @@ import {
   renderCitadelSceneCanvas,
   getTitleSceneDiagnostics,
 } from '../game/title_citadel_scene.mjs';
+import { auditAsciiCanvasVisualQuality } from '../shared/scene_introspection_bridge.mjs';
 import {
   drawHdAsciiProjectile,
   drawFireballImpactDissipation,
+  drawElementalAoEDissipation,
   drawLegacyBalloonFireballPreview,
   inspectProjectileSilhouette,
   getProjectileScaleAudit,
+  resolveHdProjectileDescriptor,
+  HD_ELEMENT_RAMPS,
 } from '../game/hd_ascii_vfx_engine.mjs';
 
 import {
@@ -80,52 +84,83 @@ import { createOfflineAuthoringController } from './offline_authoring_workspace.
 
 const STUDIO_GROUPS = [
   {
-    id: 'review',
-    label: 'Review',
+    id: 'sandbox',
+    label: 'Sandbox',
     tabs: [
-      { id: 'compare', label: 'Cold-Test Compare' },
-      { id: 'combat_coverage', label: 'Wave 2 Combat' },
-      { id: 'audit', label: 'Visual Audit' },
-      { id: 'lighting_scale', label: 'Lighting & Scale' },
-      { id: 'export', label: 'Save / Export' },
+      { id: 'boss_live', label: 'Bosses' },
+      { id: 'inspector', label: 'Combat & Maps' },
+      { id: 'compare', label: 'Audit & Mods' },
     ],
   },
   {
-    id: 'combat_world',
-    label: 'Combat & World',
+    id: 'forge',
+    label: 'Forge',
     tabs: [
-      { id: 'inspector', label: 'Attack Inspector' },
-      { id: 'scene', label: 'Scene Editor' },
-      { id: 'timeline', label: 'Timeline (10)' },
-      { id: 'vfx', label: 'VFX / Projectile' },
-      { id: 'collision', label: 'Collision 2.5D' },
-      { id: 'terrain', label: 'Terrain / Dungeon' },
-    ],
-  },
-  {
-    id: 'creature_forge',
-    label: 'Creature & Character Forge',
-    tabs: [
-      { id: 'offline_author', label: 'Offline Authoring' },
-      { id: 'boss', label: 'Boss Forge' },
-      { id: 'character', label: 'Character Forge' },
-      { id: 'parts', label: 'Part Catalog' },
-      { id: 'kitbash', label: 'Kitbash' },
-      { id: 'sculpt', label: 'Sculpt / Contour' },
-      { id: 'material', label: 'Paint' },
-    ],
-  },
-  {
-    id: 'item_forge',
-    label: 'Item Forge',
-    tabs: [
-      { id: 'item', label: 'Item Forge (233)' },
+      { id: 'character', label: 'Characters' },
+      { id: 'item', label: 'Items' },
+      { id: 'parts', label: 'Parts & Materials' },
     ],
   },
 ];
 
 const STUDIO_MODULES = STUDIO_GROUPS.flatMap((g) => g.tabs.map((t) => ({ ...t, groupId: g.id })));
-const TAB_TO_GROUP = Object.fromEntries(STUDIO_MODULES.map((m) => [m.id, m.groupId]));
+const TAB_TO_GROUP = {
+  boss_live: 'sandbox',
+  inspector: 'sandbox',
+  dope_sheet: 'sandbox',
+  vfx: 'sandbox',
+  timeline: 'sandbox',
+  sfx_fx: 'sandbox',
+  collision: 'sandbox',
+  terrain: 'sandbox',
+  compare: 'sandbox',
+  combat_coverage: 'sandbox',
+  audit: 'sandbox',
+  lighting_scale: 'sandbox',
+  offline_author: 'sandbox',
+  kwad_bundle: 'sandbox',
+  export: 'sandbox',
+  character: 'forge',
+  boss: 'forge',
+  kitbash: 'forge',
+  sculpt: 'forge',
+  scene: 'forge',
+  item: 'forge',
+  parts: 'forge',
+  materials: 'forge',
+  roster_vfx: 'sandbox',
+  material: 'forge',
+};
+
+const SUB_TAB_OPTIONS = {
+  combat: [
+    { id: 'inspector', label: 'Inspector' },
+    { id: 'roster_vfx', label: 'Roster & VFX' },
+    { id: 'dope_sheet', label: 'Spells (233)' },
+    { id: 'vfx', label: 'VFX' },
+    { id: 'sfx_fx', label: 'SFX' },
+    { id: 'collision', label: 'Collision' },
+    { id: 'terrain', label: '.kmap' },
+  ],
+  audit: [
+    { id: 'compare', label: 'Compare' },
+    { id: 'combat_coverage', label: 'Coverage' },
+    { id: 'audit', label: 'Audit' },
+    { id: 'lighting_scale', label: 'Lighting' },
+    { id: 'offline_author', label: 'Offline' },
+    { id: 'kwad_bundle', label: '.kwad' },
+    { id: 'export', label: 'Export' },
+  ],
+  characters: [
+    { id: 'character', label: 'Heroes & Rigs' },
+    { id: 'boss', label: 'Boss Roster' },
+    { id: 'kitbash', label: 'Kitbash & Sculpt' },
+  ],
+  parts_mat: [
+    { id: 'parts', label: 'Part Catalog' },
+    { id: 'materials', label: 'Materials (15-Bank)' },
+  ],
+};
 
 const VERDICT_DOT_COLORS = Object.freeze({
   KEEP_CANDIDATE: '#4ade80',
@@ -196,22 +231,49 @@ function injectStyles() {
       right: 0;
       width: 100%;
       max-width: 100vw;
-      height: 40px;
+      height: 44px;
       z-index: 99980;
-      background: #0c1017;
-      border-bottom: 1px solid rgba(212, 169, 56, 0.36);
+      background: #0a0d13;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 0 12px;
+      gap: 14px;
+      padding: 0 16px;
       overflow-x: hidden;
       font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
       color: #e5e7eb;
-      font-size: 12px;
+      font-size: 12.5px;
       font-variant-numeric: tabular-nums;
     }
-    body.kiz-studio-mounted { padding-top: 40px !important; }
+    body.kiz-studio-mounted { padding-top: 78px !important; }
+    .kiz-top-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #0f141e;
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .kiz-top-tab {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .kiz-top-tab:hover { color: #f1f5f9; }
+    .kiz-top-tab.is-active {
+      background: rgba(212, 169, 56, 0.16);
+      color: #f8e6ab;
+      box-shadow: inset 0 -1px 0 rgba(212, 169, 56, 0.65);
+    }
     .kiz-sb-zone {
       display: flex;
       align-items: center;
@@ -271,14 +333,14 @@ function injectStyles() {
 
     #kiz-studio-drawer {
       position: fixed;
-      top: 40px;
+      top: 78px;
       left: 0;
       right: 0;
       bottom: 0;
       width: 100%;
       max-width: 100vw;
       z-index: 99970;
-      background: #090c12;
+      background: #080b10;
       display: none;
       flex-direction: column;
       overflow-x: hidden;
@@ -290,77 +352,117 @@ function injectStyles() {
     #kiz-studio-drawer.is-open { display: flex; }
 
     .kiz-nav-shell {
-      background: #0d1118;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0b0f16;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
       width: 100%;
       overflow: hidden;
     }
-    .kiz-group-nav {
+    body.kiz-studio-mounted #usf-workspace-dock { display: none !important; }
+    .kiz-group-nav { display: none !important; }
+    .kiz-sub-strip {
+      position: fixed;
+      top: 44px;
+      left: 0;
+      right: 0;
+      height: 34px;
+      z-index: 99975;
+      background: #0b0f16;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 6px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      min-width: 0;
-    }
-    .kiz-group-btn {
-      background: transparent;
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 3px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .kiz-group-btn:hover { background: rgba(255,255,255,0.05); color: #f8fafc; }
-    .kiz-group-btn.is-active {
-      background: #231d11;
-      border-color: #d4a938;
-      color: #f6e7b8;
+      padding: 0 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
     .kiz-sub-nav {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 5px 12px;
-      background: #0a0e15;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      width: 100%;
+      background: transparent;
       min-width: 0;
+      scrollbar-width: none;
     }
     .kiz-tab {
       background: transparent;
       color: #94a3b8;
-      border: 1px solid transparent;
-      border-radius: 3px;
-      padding: 4px 10px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 5px 12px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
-    .kiz-tab:hover { color: #f1f5f9; background: rgba(255,255,255,0.04); }
-    .kiz-tab.is-active { color: #f3e5b5; background: #1c1912; border-color: rgba(212, 169, 56, 0.55); }
+    .kiz-tab:hover { color: #f1f5f9; }
+    .kiz-tab.is-active { color: #f6e09e; border-bottom-color: #d4a938; }
+    .kiz-seg-group {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #101622;
+      padding: 2px;
+      border-radius: 4px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      flex-shrink: 0;
+    }
+    .kiz-seg-btn {
+      background: transparent;
+      border: none;
+      border-radius: 3px;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .kiz-seg-btn:hover { color: #f1f5f9; }
+    .kiz-seg-btn.is-active { background: #1e293b; color: #f8e6ab; }
 
     .kiz-drawer-body {
       flex: 1;
       display: grid;
-      grid-template-columns: 276px minmax(0, 1fr) 304px;
+      grid-template-columns: 268px minmax(0, 1fr) 304px;
       min-height: 0;
       min-width: 0;
       width: 100%;
       overflow: hidden;
     }
+    .kiz-drawer-body.is-rail-collapsed {
+      grid-template-columns: 268px minmax(0, 1fr);
+    }
+    .kiz-drawer-body.is-rail-collapsed #kiz-review-rail { display: none; }
+    .kiz-drawer-body.is-fullwidth-forge {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kiz-drawer-body.is-fullwidth-forge #kiz-left-pane { display: none; }
+    .kiz-drawer-body.is-fullwidth-forge #kiz-review-rail { display: none; }
+    .kiz-drawer-body.is-fullwidth-forge.is-rail-open {
+      grid-template-columns: minmax(0, 1fr) 304px;
+    }
+    .kiz-drawer-body.is-fullwidth-forge.is-rail-open #kiz-review-rail { display: flex; }
+    .kiz-drawer-body.is-fullwidth-forge .kiz-pane-center {
+      padding: 0;
+      gap: 0;
+      overflow: hidden;
+    }
     @media (max-width: 1320px) {
       .kiz-drawer-body {
-        grid-template-columns: 248px minmax(0, 1fr) 304px;
+        grid-template-columns: 244px minmax(0, 1fr) 292px;
       }
-      #kiz-studio-bar { padding: 0 10px; gap: 8px; }
+      .kiz-drawer-body.is-rail-collapsed {
+        grid-template-columns: 244px minmax(0, 1fr);
+      }
+      #kiz-studio-bar { padding: 0 10px; gap: 6px; }
       .kiz-btn { padding: 4px 8px; }
     }
     #kiz-studio-drawer code {
@@ -739,7 +841,10 @@ export function initUnifiedStudioOverlay() {
   });
   void offlineAuthor.initFromIndexedDb().catch(() => {});
 
-  // Persistent Top Studio Ribbon (single row, zero duplicate BEFORE/CANDIDATE/SPLIT)
+  // Single Unified Studio Top Ribbon (5 clean workspaces, zero duplicate bars or redundant utility buttons)
+  let reviewRailVisible = false;
+  let persistentForgeFrame = null;
+  let persistentForgeView = null;
   const bar = document.createElement('div');
   bar.id = 'kiz-studio-bar';
   if (typeof window !== 'undefined') {
@@ -748,31 +853,48 @@ export function initUnifiedStudioOverlay() {
   }
   bar.innerHTML = `
     <div class="kiz-sb-zone">
-      <span class="kiz-sb-brand">ANVIL2D STUDIO</span>
+      <span class="kiz-sb-brand">KIZUNA</span>
       <span class="kiz-sb-sep"></span>
-      <span class="kiz-sb-summary" id="kiz-verdict-summary">0 Keep · 0 Orig · 0 Tweak · 10 Open</span>
-      <span class="kiz-sb-sync" id="kiz-top-sync-badge">Saved Locally</span>
+      <div class="kiz-top-tabs" role="tablist" aria-label="Primary Workspace">
+        <button type="button" class="kiz-top-tab" id="kiz-quick-sandbox" data-ws="sandbox" role="tab">Sandbox</button>
+        <button type="button" class="kiz-top-tab" id="kiz-quick-char" data-ws="forge" role="tab">Forge</button>
+      </div>
     </div>
     <div class="kiz-sb-zone">
-      <button type="button" class="kiz-btn kiz-btn-gold" id="kiz-btn-toggle-studio">Open Studio</button>
-      <button type="button" class="kiz-btn" id="kiz-btn-export-xls">Export Excel</button>
-      <a class="kiz-btn kiz-btn-link" href="/KIZUNA.html">Play KIZUNA</a>
+      <span class="kiz-sb-summary" id="kiz-verdict-summary" style="display:none;">0 Keep · 0 Orig · 0 Tweak · 10 Open</span>
+      <span class="kiz-sb-sync" id="kiz-top-sync-badge">Local</span>
+      <button type="button" class="kiz-btn kiz-btn-sm" id="kiz-btn-toggle-rail" title="Show/Hide Review Notes">Notes</button>
+      <a class="kiz-btn kiz-btn-sm kiz-btn-gold kiz-btn-link" href="/KIZUNA.html">Play</a>
+      <span style="display:none;" aria-hidden="true">
+        <button type="button" id="kiz-quick-combat">Combat &amp; Maps</button>
+        <button type="button" id="kiz-quick-review">Audit &amp; Mods</button>
+        <button type="button" id="kiz-quick-export">Export</button>
+        <button type="button" id="kiz-quick-items">Item Forge (233)</button>
+        <button type="button" id="kiz-quick-parts">Part Catalog</button>
+        <button type="button" id="kiz-btn-drive-sync">Drive Sync</button>
+        <button type="button" id="kiz-btn-toggle-studio">Open Studio</button>
+        <button type="button" id="kiz-btn-export-xls">Export</button>
+      </span>
     </div>
   `;
   document.body.appendChild(bar);
 
-  // Full Studio Drawer with 2-level grouped navigation + persistent shared right rail
+  const subStrip = document.createElement('div');
+  subStrip.className = 'kiz-sub-strip';
+  subStrip.id = 'kiz-sub-strip';
+  subStrip.innerHTML = `<div class="kiz-sub-nav" id="kiz-sub-nav"></div>`;
+  document.body.appendChild(subStrip);
+
+  // Full Studio Drawer with collapsible shared right rail
   const drawer = document.createElement('div');
   drawer.id = 'kiz-studio-drawer';
   const groupBtnsHtml = STUDIO_GROUPS.map((g) => `<button type="button" class="kiz-group-btn" data-group="${g.id}">${escapeHtml(g.label)}</button>`).join('');
   drawer.innerHTML = `
-    <div class="kiz-nav-shell">
+    <div class="kiz-nav-shell" style="display:none;">
       <div class="kiz-group-nav" id="kiz-group-nav">
         ${groupBtnsHtml}
-        <div style="flex:1;min-width:8px;"></div>
         <button type="button" class="kiz-btn kiz-btn-sm" id="kiz-btn-close-studio">Close (Esc)</button>
       </div>
-      <div class="kiz-sub-nav" id="kiz-sub-nav"></div>
     </div>
     <div class="kiz-drawer-body" id="kiz-drawer-body">
       <div class="kiz-pane" id="kiz-left-pane"></div>
@@ -815,7 +937,7 @@ export function initUnifiedStudioOverlay() {
   const bodyEl = drawer.querySelector('#kiz-drawer-body');
   const leftPane = drawer.querySelector('#kiz-left-pane');
   const centerPane = drawer.querySelector('#kiz-center-pane');
-  const subNavEl = drawer.querySelector('#kiz-sub-nav');
+  const subNavEl = subStrip.querySelector('#kiz-sub-nav');
   const toggleBtn = bar.querySelector('#kiz-btn-toggle-studio');
 
   const railTitleEl = drawer.querySelector('#kiz-rail-title');
@@ -830,7 +952,64 @@ export function initUnifiedStudioOverlay() {
   const railExtrasBodyEl = drawer.querySelector('#kiz-rail-extras-body');
   const railImportFileEl = drawer.querySelector('#kiz-rail-import-file');
 
-  function mountTabPanels({ leftHtml = '', centerHtml = '', extrasHtml = '', extrasTitle = 'Tab Controls', extrasOpen = false }) {
+  const railToggleBtn = bar.querySelector('#kiz-btn-toggle-rail');
+
+  function syncBodyLayoutClasses(fullWidthForge = false) {
+    bodyEl.classList.toggle('is-fullwidth-forge', Boolean(fullWidthForge));
+    bodyEl.classList.toggle('is-rail-open', Boolean(fullWidthForge && reviewRailVisible));
+    bodyEl.classList.toggle('is-rail-collapsed', Boolean(!fullWidthForge && !reviewRailVisible));
+    if (railToggleBtn) {
+      railToggleBtn.classList.toggle('is-active', Boolean(reviewRailVisible));
+    }
+  }
+
+  function syncTopWorkspaceActiveState() {
+    const isOpen = drawer.classList.contains('is-open');
+    const activeGroup = isOpen ? (TAB_TO_GROUP[activeTab] || 'sandbox') : 'sandbox';
+    bar.querySelectorAll('[data-ws]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.ws === activeGroup);
+    });
+  }
+
+  function mountPersistent3DForge(viewId) {
+    syncBodyLayoutClasses(true);
+    leftPane.innerHTML = '';
+    railExtrasBodyEl.innerHTML = '';
+    railExtrasEl.style.display = 'none';
+    railExtrasEl.open = false;
+
+    if (!persistentForgeFrame) {
+      persistentForgeFrame = document.createElement('iframe');
+      persistentForgeFrame.id = 'kiz-persistent-forge-frame';
+      persistentForgeFrame.title = 'KIZUNA Unified 3D Creator Forge';
+      persistentForgeFrame.style.cssText = 'width:100%;height:100%;border:none;display:block;background:#05070c;';
+      persistentForgeFrame.src = `/KIZUNA_CHARACTER_FORGE.html?embed=1&tab=${encodeURIComponent(viewId)}`;
+      persistentForgeView = viewId;
+    } else if (persistentForgeView !== viewId) {
+      persistentForgeView = viewId;
+      try {
+        persistentForgeFrame.contentWindow?.postMessage(
+          { type: 'KIZUNA_FORGE_SWITCH_VIEW', view: viewId },
+          window.location.origin
+        );
+      } catch {
+        persistentForgeFrame.src = `/KIZUNA_CHARACTER_FORGE.html?embed=1&tab=${encodeURIComponent(viewId)}`;
+      }
+    }
+
+    if (persistentForgeFrame.parentElement !== centerPane) {
+      centerPane.innerHTML = '';
+      centerPane.appendChild(persistentForgeFrame);
+    }
+    refreshReviewRail();
+  }
+
+  function mountTabPanels({ leftHtml = '', centerHtml = '', extrasHtml = '', extrasTitle = 'Tab Controls', extrasOpen = false, fullWidth = false }) {
+    // Detach persistent iframe cleanly before replacing centerPane HTML so it never loses state or gets destroyed
+    if (persistentForgeFrame && persistentForgeFrame.parentElement === centerPane) {
+      persistentForgeFrame.remove();
+    }
+    syncBodyLayoutClasses(fullWidth);
     leftPane.innerHTML = leftHtml;
     centerPane.innerHTML = centerHtml;
     if (String(extrasHtml || '').trim()) {
@@ -1042,17 +1221,62 @@ export function initUnifiedStudioOverlay() {
   }
 
   function renderSubNav() {
-    const activeGroupId = TAB_TO_GROUP[activeTab] || 'review';
-    drawer.querySelectorAll('[data-group]').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.group === activeGroupId);
-    });
+    const isOpen = drawer.classList.contains('is-open');
+    const activeGroupId = isOpen ? (TAB_TO_GROUP[activeTab] || 'sandbox') : 'sandbox';
+    syncTopWorkspaceActiveState();
     const grp = STUDIO_GROUPS.find((g) => g.id === activeGroupId) || STUDIO_GROUPS[0];
-    subNavEl.innerHTML = grp.tabs.map((t) => `<button type="button" class="kiz-tab ${t.id === activeTab ? 'is-active' : ''}" data-tab="${t.id}">${escapeHtml(t.label)}</button>`).join('');
+    const inCombat = ['inspector', 'roster_vfx', 'dope_sheet', 'vfx', 'timeline', 'sfx_fx', 'collision', 'terrain'].includes(activeTab);
+    const inAudit = ['compare', 'combat_coverage', 'audit', 'lighting_scale', 'offline_author', 'kwad_bundle', 'export'].includes(activeTab);
+    const inChars = ['character', 'boss', 'kitbash', 'sculpt', 'scene'].includes(activeTab);
+    const inParts = ['parts', 'materials', 'material'].includes(activeTab);
+
+    let segList = null;
+    if (isOpen && inCombat) segList = SUB_TAB_OPTIONS.combat;
+    else if (isOpen && inAudit) segList = SUB_TAB_OPTIONS.audit;
+    else if (isOpen && inChars) segList = SUB_TAB_OPTIONS.characters;
+    else if (isOpen && inParts) segList = SUB_TAB_OPTIONS.parts_mat;
+
+    let rightHtml = '';
+    if (segList) {
+      rightHtml = `<div class="kiz-seg-group">${segList.map((o) => {
+        const on = activeTab === o.id || (o.id === 'vfx' && activeTab === 'timeline') || (o.id === 'kitbash' && (activeTab === 'sculpt' || activeTab === 'scene')) || (o.id === 'materials' && activeTab === 'material');
+        return `<button type="button" class="kiz-seg-btn ${on ? 'is-active' : ''}" data-tab="${o.id}">${escapeHtml(o.label)}</button>`;
+      }).join('')}${inAudit ? `<button type="button" class="kiz-seg-btn" id="kiz-sub-drive-sync" title="Sync Missing Files from Google Drive">Drive Sync</button>` : ''}</div>`;
+    } else if (isOpen && activeTab === 'item') {
+      rightHtml = `<div class="kiz-seg-group">
+        <button type="button" class="kiz-seg-btn ${sceneState.embedItemForge !== false ? 'is-active' : ''}" id="kiz-sub-item-3d">3D Forge</button>
+        <button type="button" class="kiz-seg-btn ${sceneState.embedItemForge === false ? 'is-active' : ''}" id="kiz-sub-item-quick">233 Audit</button>
+      </div>`;
+    }
+
+    subNavEl.innerHTML = grp.tabs.map((t) => {
+      const isAct = (!isOpen && t.id === 'boss_live') ||
+        (isOpen && t.id === 'inspector' && inCombat) ||
+        (isOpen && t.id === 'compare' && inAudit) ||
+        (isOpen && t.id === 'character' && inChars) ||
+        (isOpen && t.id === 'parts' && inParts) ||
+        (isOpen && t.id === activeTab);
+      return `<button type="button" class="kiz-tab ${isAct ? 'is-active' : ''}" data-tab="${t.id}">${escapeHtml(t.label)}</button>`;
+    }).join('') + rightHtml;
+
     subNavEl.querySelectorAll('[data-tab]').forEach((t) => {
       t.addEventListener('click', () => {
-        activeTab = t.dataset.tab;
+        const nextId = t.dataset.tab;
+        if (nextId === 'boss_live') {
+          closeStudioToSandbox();
+          return;
+        }
+        activeTab = nextId;
+        if (!drawer.classList.contains('is-open')) drawer.classList.add('is-open');
         renderDrawerBody();
       });
+    });
+    subNavEl.querySelector('#kiz-sub-item-3d')?.addEventListener('click', () => { sceneState.embedItemForge = true; renderDrawerBody(); });
+    subNavEl.querySelector('#kiz-sub-item-quick')?.addEventListener('click', () => { sceneState.embedItemForge = false; renderDrawerBody(); });
+    subNavEl.querySelector('#kiz-sub-drive-sync')?.addEventListener('click', () => {
+      const driveBtn = document.getElementById('btnOpenDriveSync') || document.getElementById('btnSidebarDriveSync');
+      if (driveBtn) driveBtn.click();
+      else window.location.href = '/drive-backup';
     });
   }
 
@@ -2109,6 +2333,10 @@ export function initUnifiedStudioOverlay() {
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#e2e8f0;margin:6px 0;cursor:pointer;">
             <input type="checkbox" id="kiz-ls-rm" ${ls.reducedMotion ? 'checked' : ''} /> Reduced Motion Mode
           </label>
+          <h3 style="margin-top:12px;">Scene MCP Visual Audit</h3>
+          <div id="kiz-ls-mcp-audit" style="font-size:11.5px;color:#cbd5e1;line-height:1.5;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);border-radius:5px;padding:8px;margin-bottom:10px;">
+            Running live scene audit...
+          </div>
           <h3 style="margin-top:12px;">Light Sources</h3>
           <div>
             ${sceneDiag.lights.map((l) => `
@@ -2152,6 +2380,25 @@ export function initUnifiedStudioOverlay() {
             decorativeVfx: ls.decorativeVfx,
             showLightDiagnostics: ls.showDiagnostics,
           });
+          const mcpBox = bodyEl.querySelector('#kiz-ls-mcp-audit');
+          if (mcpBox) {
+            const qa = auditAsciiCanvasVisualQuality(tcv, {
+              heroAnchor: window.__KIZUNA_TITLE_ANCHORS__?.hero || { u: 0.5, v: 0.65 },
+            });
+            const sceneMeta = window.__KIZUNA_SCENE_MCP__?.getSceneInfo?.({ limit: 8 }) || null;
+            if (qa.ok) {
+              const fillPct = Math.round(qa.solidMaterialFillRatio * 100);
+              const fillCol = qa.solidMaterialFillRatio >= 0.44 ? '#4ade80' : '#f59e0b';
+              const backCol = qa.playerBack.tooDark ? '#fb7185' : '#4ade80';
+              const blowCol = qa.specularBlowoutPct <= 1.8 ? '#4ade80' : '#fb7185';
+              mcpBox.innerHTML = `
+                Solid Fill: <b style="color:${fillCol};">${fillPct}%</b> · Blowout: <b style="color:${blowCol};">${qa.specularBlowoutPct}%</b><br/>
+                Happi Back Luma: <b style="color:${backCol};">${qa.playerBack.meanLitLuma}</b> (p75 ${qa.playerBack.p75Luma})<br/>
+                Chroma Buckets: <b>${qa.chromaBuckets}</b>${sceneMeta?.ok ? ` · 3D Meshes: <b>${sceneMeta.visibleMeshCount}</b> · Banks: <b>${sceneMeta.activeMaterialFamiliesCount}</b>` : ''}<br/>
+                Flags: <span style="color:${qa.issues.length === 0 ? '#4ade80' : '#fbbf24'};">${qa.issues.length === 0 ? 'ALL CLEAR' : escapeHtml(qa.issues.join(', '))}</span>
+              `;
+            }
+          }
         }
         const fcv = bodyEl.querySelector('#kiz-ls-fireball-cv');
         if (fcv) {
@@ -2292,7 +2539,255 @@ export function initUnifiedStudioOverlay() {
       return;
     }
 
-    if (activeTab === 'scene' || activeTab === 'kitbash' || activeTab === 'parts') {
+    if (activeTab === 'parts') {
+      mountPersistent3DForge('catalog');
+      return;
+    }
+
+    if (activeTab === 'materials') {
+      mountPersistent3DForge('material-diagnostic');
+      return;
+    }
+
+    if (activeTab === 'roster_vfx') {
+      const bossIds = Object.keys(CANONICAL_BOSS_ATTACK_SPECS);
+      if (!sceneState.bossId || !CANONICAL_BOSS_ATTACK_SPECS[sceneState.bossId]) {
+        sceneState.bossId = inspectorState.bossId || 'frost';
+      }
+      inspectorState.bossId = sceneState.bossId;
+      const atks = Object.values(CANONICAL_BOSS_ATTACK_SPECS[sceneState.bossId] || {});
+      const totalAtks = bossIds.reduce((n, id) => n + Object.keys(CANONICAL_BOSS_ATTACK_SPECS[id] || {}).length, 0);
+      const fmtBossName = (id) => String(id || '').replace(/_/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+      mountTabPanels({
+        leftHtml: `
+          <h3>30 Bosses (${totalAtks} Attacks)</h3>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            ${bossIds.map((bid) => {
+              const first = Object.values(CANONICAL_BOSS_ATTACK_SPECS[bid] || {})[0] || {};
+              const desc = resolveHdProjectileDescriptor({ ...first, bossId: bid, owner: 'boss' });
+              return `<div class="kiz-list-row ${bid === sceneState.bossId ? 'is-active' : ''}" data-rv-boss="${escapeHtml(bid)}">
+                <div class="kiz-row-top"><span class="kiz-list-title">${escapeHtml(fmtBossName(bid))}</span><span class="kiz-list-sub" style="font-size:10px;color:#38bdf8;">${escapeHtml(desc.element)}</span></div>
+                <div class="kiz-list-sub">${Object.keys(CANONICAL_BOSS_ATTACK_SPECS[bid] || {}).length} attacks · synced</div>
+              </div>`;
+            }).join('')}
+          </div>
+        `,
+        centerHtml: `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;color:#f8e6ab;font-size:14px;">${escapeHtml(fmtBossName(sceneState.bossId))} — Telegraph → Active VFX → Impact Roster</h3>
+              <div class="kiz-list-sub" style="white-space:normal;">Every attack plays live in 3 stages: Amber Telegraph Lock → Shape-Matched HD-ASCII Attack → Elemental Impact Burst.</div>
+            </div>
+            <button type="button" class="kiz-btn kiz-btn-sm" id="kiz-rv-open-insp">Open in Inspector</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-top:6px;">
+            ${atks.map((a) => {
+              const d = resolveHdProjectileDescriptor({ ...a, bossId: sceneState.bossId, owner: 'boss' });
+              return `<div style="background:#0c111a;border:1px solid rgba(148,163,184,0.18);border-radius:5px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <strong style="color:#f1f5f9;font-size:12px;">${escapeHtml(a.id)} · ${escapeHtml(a.name)}</strong>
+                  <span style="font-size:10px;color:#facc15;font-family:monospace;">${escapeHtml(d.element.toUpperCase())} · ${escapeHtml(d.archetype)}</span>
+                </div>
+                <canvas data-rv-canvas="${escapeHtml(a.id)}" width="300" height="86" style="width:100%;height:86px;background:#05080f;border:1px solid rgba(148,163,184,0.14);border-radius:4px;display:block;"></canvas>
+                <div class="kiz-list-sub" style="white-space:normal;">Class: ${escapeHtml(a.attackClass)} · Lock: ${a.lock || 20}f · Fire: ${a.fire || 32}f · Sprite: ${escapeHtml(a.spriteKey || 'HD-ASCII Procedural')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        `,
+        fullWidth: false,
+      });
+      leftPane.querySelectorAll('[data-rv-boss]').forEach((el) => {
+        el.addEventListener('click', () => {
+          sceneState.bossId = el.dataset.rvBoss;
+          inspectorState.bossId = el.dataset.rvBoss;
+          renderDrawerBody();
+        });
+      });
+      centerPane.querySelector('#kiz-rv-open-insp')?.addEventListener('click', () => {
+        activeTab = 'inspector';
+        renderDrawerBody();
+      });
+      const canvases = Array.from(centerPane.querySelectorAll('[data-rv-canvas]'));
+      const renderRosterFrame = (tTick) => {
+        for (const cv of canvases) {
+          const aid = cv.dataset.rvCanvas;
+          const atk = atks.find((x) => x.id === aid);
+          if (!atk) continue;
+          const ctx2 = cv.getContext('2d');
+          if (!ctx2) continue;
+          const d = resolveHdProjectileDescriptor({ ...atk, bossId: sceneState.bossId, owner: 'boss' });
+          const ramp = HD_ELEMENT_RAMPS[d.element] || HD_ELEMENT_RAMPS.physical;
+          const [s0, s1, s2, s3, s4] = ramp.stops;
+          const nameLow = `${atk.name || ''} ${atk.attackClass || ''}`.toLowerCase();
+          ctx2.clearRect(0, 0, cv.width, cv.height);
+          ctx2.fillStyle = '#05080f';
+          ctx2.fillRect(0, 0, cv.width, cv.height);
+          const cy = 44;
+          const sx = 148;
+          // Stage 1: Telegraph lock ring (0..92px)
+          const pulse = 0.5 + 0.5 * Math.sin(tTick * 0.12);
+          ctx2.strokeStyle = atk.ohk ? `rgba(244,63,94,${0.55 + pulse * 0.4})` : `rgba(250,204,21,${0.5 + pulse * 0.35})`;
+          ctx2.lineWidth = 1.6;
+          ctx2.beginPath();
+          ctx2.ellipse(48, cy, 24, 15, 0, 0, Math.PI * 2);
+          ctx2.stroke();
+          ctx2.fillStyle = 'rgba(148,163,184,0.8)';
+          ctx2.font = '600 9px monospace';
+          ctx2.textAlign = 'center';
+          ctx2.fillText('1. TELEGRAPH', 48, 76);
+
+          // Stage 2: Shape-matched Active HD-ASCII VFX (96..204px)
+          let stage2Label = '2. PROJECTILE';
+          if (atk.ohk || atk.attackClass === 'OHK_CORRIDOR' || /crystal|iceberg|beam|corridor|laser/.test(nameLow)) {
+            // Towering rising crystal/beam corridor
+            stage2Label = atk.ohk ? '2. OHK CORRIDOR' : '2. BEAM / CORE';
+            const grow = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(tTick * 0.11));
+            ctx2.fillStyle = `rgba(${s1[0]},${s1[1]},${s1[2]},0.35)`;
+            ctx2.fillRect(sx - 38, cy - 20 * grow, 76, 40 * grow);
+            ctx2.fillStyle = `rgba(${s3[0]},${s3[1]},${s3[2]},0.85)`;
+            ctx2.font = '700 10px monospace';
+            const coreGlyphs = ['/\\', '<>', '##', '▓', '*'];
+            for (let k = -3; k <= 3; k++) {
+              const gx = sx + k * 10;
+              const h = (k === 0 ? 28 : (Math.abs(k) === 1 ? 22 : 14)) * grow;
+              ctx2.fillStyle = k === 0 ? `rgb(${s4[0]},${s4[1]},${s4[2]})` : `rgb(${s2[0]},${s2[1]},${s2[2]})`;
+              ctx2.fillText(coreGlyphs[(Math.abs(k) + Math.floor(tTick / 6)) % coreGlyphs.length], gx, cy - h * 0.55);
+              ctx2.fillText('|', gx, cy + 4);
+            }
+          } else if (/blizzard|hail|rain|starfall|skyfall|storm|meteor/.test(nameLow)) {
+            // Diagonal driving hail/meteors/sky-bolts
+            stage2Label = '2. SKYFALL / STORM';
+            const glyphs = d.element === 'ice' ? ['<>', '*', '/', '\\', ':'] : (d.element === 'lightning' ? ['/', '\\', '!', '*'] : ['*', 'o', '+', ':']);
+            for (let i = 0; i < 9; i++) {
+              const p = ((tTick * 0.045) + i * 0.13) % 1;
+              const fx = sx - 32 + (i % 5) * 16 - p * 12;
+              const fy = 10 + p * 54;
+              ctx2.fillStyle = i % 3 === 0 ? `rgb(${s4[0]},${s4[1]},${s4[2]})` : `rgb(${s3[0]},${s3[1]},${s3[2]})`;
+              ctx2.font = '700 10px monospace';
+              ctx2.fillText(glyphs[(i + Math.floor(tTick / 5)) % glyphs.length], fx, fy);
+              ctx2.strokeStyle = `rgba(${s2[0]},${s2[1]},${s2[2]},0.65)`;
+              ctx2.lineWidth = 1.2;
+              ctx2.beginPath();
+              ctx2.moveTo(fx + 5, fy - 11);
+              ctx2.lineTo(fx, fy - 2);
+              ctx2.stroke();
+            }
+          } else if (/barrier|wall|spike|cage|pillar/.test(nameLow)) {
+            // Jagged rising barrier walls / 5-spike line
+            stage2Label = '2. BARRIER / SPIKES';
+            const rise = 0.35 + 0.65 * Math.min(1, ((tTick % 56) / 28));
+            const num = /5-spike|five/.test(nameLow) ? 5 : 4;
+            for (let i = 0; i < num; i++) {
+              const px = sx - (num - 1) * 9 + i * 18;
+              const h = (18 + (i % 2) * 10) * rise;
+              ctx2.fillStyle = `rgb(${s2[0]},${s2[1]},${s2[2]})`;
+              ctx2.beginPath();
+              ctx2.moveTo(px - 6, cy + 12);
+              ctx2.lineTo(px, cy + 12 - h);
+              ctx2.lineTo(px + 6, cy + 12);
+              ctx2.closePath();
+              ctx2.fill();
+              ctx2.fillStyle = `rgb(${s4[0]},${s4[1]},${s4[2]})`;
+              ctx2.font = '700 9px monospace';
+              ctx2.fillText('^', px, cy + 8 - h);
+            }
+          } else if (atk.attackClass === 'RADIAL_AOE' || /ring|nova|wave|pulse|aura/.test(nameLow)) {
+            // Expanding 38-deg elemental nova ring
+            stage2Label = '2. RADIAL NOVA';
+            const p = (tTick % 52) / 52;
+            const rx = 10 + p * 32;
+            const ry = 6 + p * 18;
+            ctx2.strokeStyle = `rgba(${s3[0]},${s3[1]},${s3[2]},${(1 - p * 0.55).toFixed(2)})`;
+            ctx2.lineWidth = 2.4;
+            ctx2.beginPath();
+            ctx2.ellipse(sx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx2.stroke();
+            ctx2.fillStyle = `rgb(${s4[0]},${s4[1]},${s4[2]})`;
+            ctx2.font = '700 9px monospace';
+            for (let i = 0; i < 8; i++) {
+              const ang = (i / 8) * Math.PI * 2 + tTick * 0.06;
+              ctx2.fillText(i % 2 === 0 ? '*' : '<>', sx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry);
+            }
+          } else {
+            // Sculpted flying HD-ASCII projectile (boosted slightly for showcase clarity)
+            const flyT = (tTick % 68) / 68;
+            const px = 104 + flyT * 88;
+            drawHdAsciiProjectile(ctx2, {
+              ...atk,
+              bossId: sceneState.bossId,
+              owner: 'boss',
+              x: px,
+              y: cy,
+              angle: 0,
+              radius: 18,
+              renderScaleOverride: 0.92,
+              lifeFrames: tTick,
+            }, tTick);
+          }
+          ctx2.fillStyle = 'rgba(148,163,184,0.8)';
+          ctx2.font = '600 9px monospace';
+          ctx2.textAlign = 'center';
+          ctx2.fillText(stage2Label, sx, 76);
+
+          // Stage 3: Elemental Impact Dissipation (208..296px)
+          const impP = ((tTick + 24) % 60) / 60;
+          drawElementalAoEDissipation(ctx2, 250, cy, d.element, impP, tTick, 28);
+          ctx2.fillStyle = 'rgba(148,163,184,0.8)';
+          ctx2.fillText('3. IMPACT', 250, 76);
+        }
+      };
+      let rTick = 0;
+      renderRosterFrame(rTick);
+      const tickRoster = () => {
+        if (activeTab !== 'roster_vfx' || !drawer.classList.contains('is-open')) return;
+        rTick += 1;
+        renderRosterFrame(rTick);
+        animRaf = requestAnimationFrame(tickRoster);
+      };
+      cancelAnimationFrame(animRaf);
+      animRaf = requestAnimationFrame(tickRoster);
+      return;
+    }
+
+    if (activeTab === 'dope_sheet' || activeTab === 'sfx_fx' || activeTab === 'kwad_bundle') {
+      const adapter = window.__KIZUNA_UNIFIED_SANDBOX_ADAPTER__;
+      if (activeTab === 'dope_sheet') {
+        const subTool = sceneState.dopeSubTool || 'attacks';
+        mountTabPanels({
+          fullWidth: true,
+          centerHtml: `
+            <div style="display:flex;flex-direction:column;height:100%;padding:12px 16px;gap:10px;overflow-y:auto;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="kiz-btn kiz-btn-sm ${subTool === 'attacks' ? 'is-active' : ''}" id="kiz-ds-attacks">Attacks &amp; Projectiles (Dope Sheet)</button>
+                <button type="button" class="kiz-btn kiz-btn-sm ${subTool === 'spells' ? 'is-active' : ''}" id="kiz-ds-spells">Item Spells (233 Contracts)</button>
+              </div>
+              <div id="kiz-adapter-panel-host" style="flex:1;min-height:420px;"></div>
+            </div>
+          `,
+        });
+        centerPane.querySelector('#kiz-ds-attacks')?.addEventListener('click', () => { sceneState.dopeSubTool = 'attacks'; renderDrawerBody(); });
+        centerPane.querySelector('#kiz-ds-spells')?.addEventListener('click', () => { sceneState.dopeSubTool = 'spells'; renderDrawerBody(); });
+        const host = centerPane.querySelector('#kiz-adapter-panel-host');
+        if (host && adapter?.mountToolInto) {
+          adapter.mountToolInto(subTool, host);
+        } else if (host) {
+          host.innerHTML = '<div style="color:#94a3b8;padding:16px;">Loading Combat Editor adapter...</div>';
+        }
+        return;
+      }
+      const toolKey = activeTab === 'sfx_fx' ? 'sfx' : 'kwad';
+      mountTabPanels({
+        fullWidth: true,
+        centerHtml: `<div id="kiz-adapter-panel-host" style="padding:14px 16px;overflow-y:auto;height:100%;"></div>`,
+      });
+      const host = centerPane.querySelector('#kiz-adapter-panel-host');
+      if (host && adapter?.mountToolInto) {
+        adapter.mountToolInto(toolKey, host);
+      }
+      return;
+    }
+
+    if (activeTab === 'scene' || activeTab === 'kitbash') {
       const selNode = sceneState.nodes.find((n) => n.id === sceneState.selectedNodeId) || sceneState.nodes[0];
       mountTabPanels({
         leftHtml: `
@@ -2561,12 +3056,17 @@ export function initUnifiedStudioOverlay() {
     }
 
     if (activeTab === 'item') {
+      const embedItems = sceneState.embedItemForge !== false;
+      if (embedItems) {
+        mountPersistent3DForge('items');
+        return;
+      }
       const q = sceneState.itemQuery.toLowerCase();
       const filtered = MASTER_233_ITEMS_CATALOG.filter((it) => `${it.id} ${it.name} ${it.slot || ''}`.toLowerCase().includes(q)).slice(0, 60);
       const selItem = MASTER_233_ITEMS_CATALOG.find((it) => it.id === sceneState.selectedItemId) || filtered[0] || MASTER_233_ITEMS_CATALOG[0];
       mountTabPanels({
         leftHtml: `
-          <h3>233-Item DB (Read-Only)</h3>
+          <h3>Item Forge · 233 DB</h3>
           <input id="kiz-item-q" class="kiz-input" placeholder="Search 233 items..." value="${escapeHtml(sceneState.itemQuery)}" style="margin-bottom:8px;" />
           ${filtered.map((it) => {
             const v = getResolvedVerdictForKey(`item:${it.id}`);
@@ -2588,7 +3088,7 @@ export function initUnifiedStudioOverlay() {
           <div class="kiz-canvas-stage" style="background:#05070c;">
             <canvas id="kiz-item-canvas" width="600" height="300" style="width:100%;max-width:640px;height:auto;aspect-ratio:2/1;"></canvas>
           </div>
-          <div style="color:#cbd5e1;font-size:12px;line-height:1.45;">Strict zero-hallucination rule: canonical IDs and stats stay locked inside <code style="color:#f3e5b5;">kizuna_items_db_233.mjs</code>. Review notes save to <code>item:${escapeHtml(selItem?.id || '')}</code>.</div>
+          <div style="color:#cbd5e1;font-size:12px;line-height:1.45;">Canonical IDs and stats stay locked inside <code style="color:#f3e5b5;">kizuna_items_db_233.mjs</code>. Use <strong>3D Item Forge</strong> in the top-right bar to sculpt or inspect items in full 3D.</div>
         `,
         extrasTitle: 'Material Swatches',
         extrasOpen: false,
@@ -2619,11 +3119,15 @@ export function initUnifiedStudioOverlay() {
     }
 
     if (activeTab === 'character') {
+      const embedChar = sceneState.embedCharForge !== false;
+      if (embedChar) {
+        mountPersistent3DForge('forge');
+        return;
+      }
       mountTabPanels({
         leftHtml: `
-          <h3>Character Forge</h3>
-          <p style="color:#cbd5e1;font-size:12px;line-height:1.45;">Compare the upgraded 60×82 Happi armor density directly against the 48×66 baseline, or open full Character Forge.</p>
-          <a class="kiz-btn kiz-btn-gold kiz-btn-link" href="/KIZUNA_CHARACTER_FORGE.html" style="width:100%;justify-content:center;">Open Full Character Forge</a>
+          <h3>Happi Density Compare</h3>
+          <p style="color:#cbd5e1;font-size:12px;line-height:1.45;">Compare 48×66 vs 60×82 Happi armor density side-by-side. Switch back to <strong>3D Forge</strong> in the top-right bar for full-width sculpting.</p>
         `,
         centerHtml: `
           <div class="kiz-compare-toolbar">
@@ -2724,9 +3228,34 @@ export function initUnifiedStudioOverlay() {
     }
 
     if (activeTab === 'terrain') {
+      const terrainSub = sceneState.terrainSub || 'kmap';
+      if (terrainSub === 'kmap') {
+        mountTabPanels({
+          fullWidth: true,
+          centerHtml: `
+            <div style="display:flex;flex-direction:column;height:100%;padding:12px 16px;gap:10px;overflow-y:auto;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="kiz-btn kiz-btn-sm is-active" id="kiz-ter-mode-kmap">Environment (.kmap Editor)</button>
+                <button type="button" class="kiz-btn kiz-btn-sm" id="kiz-ter-mode-pillars">Quick Cover Pillars Grid</button>
+              </div>
+              <div id="kiz-kmap-panel-host" style="flex:1;min-height:420px;"></div>
+            </div>
+          `,
+        });
+        centerPane.querySelector('#kiz-ter-mode-pillars')?.addEventListener('click', () => { sceneState.terrainSub = 'pillars'; renderDrawerBody(); });
+        const host = centerPane.querySelector('#kiz-kmap-panel-host');
+        if (host && window.__KIZUNA_UNIFIED_SANDBOX_ADAPTER__?.mountToolInto) {
+          window.__KIZUNA_UNIFIED_SANDBOX_ADAPTER__.mountToolInto('kmap', host);
+        }
+        return;
+      }
       mountTabPanels({
         leftHtml: `
           <h3>Dungeon Terrain Editor</h3>
+          <div style="display:flex;gap:4px;margin-bottom:8px;">
+            <button type="button" class="kiz-btn kiz-btn-sm" id="kiz-ter-mode-kmap" style="flex:1;">.kmap Editor</button>
+            <button type="button" class="kiz-btn kiz-btn-sm is-active" id="kiz-ter-mode-pillars" style="flex:1;">Cover Grid</button>
+          </div>
           <p style="color:#cbd5e1;font-size:12px;line-height:1.45;">Click any arena grid cell to toggle a 2.5D extruded cover pillar. Pillar positions sync as engine terrain drafts.</p>
           <div class="kiz-list-sub">Active Pillars: ${sceneState.pillars.length}</div>
           <button type="button" class="kiz-btn kiz-btn-gold kiz-btn-sm" id="kiz-ter-save" style="width:100%;margin-top:10px;">Save Terrain Layout</button>
@@ -2745,6 +3274,7 @@ export function initUnifiedStudioOverlay() {
         extrasOpen: true,
         extrasHtml: `<canvas id="kiz-ter-canvas" class="kiz-canvas-box" width="260" height="170"></canvas>`,
       });
+      bodyEl.querySelector('#kiz-ter-mode-kmap')?.addEventListener('click', () => { sceneState.terrainSub = 'kmap'; renderDrawerBody(); });
       bodyEl.querySelectorAll('[data-gx]').forEach((el) => el.addEventListener('click', () => {
         pushUndo();
         const gx = Number(el.dataset.gx);
@@ -2820,18 +3350,52 @@ export function initUnifiedStudioOverlay() {
     bodyEl.querySelectorAll('[data-rb]').forEach((el) => el.addEventListener('click', () => { syncBridge.rollbackPromotion(el.dataset.rb); toast('Rolled back override'); renderDrawerBody(); }));
   }
 
-  // Wire top bar & 2-level group navigation events
+  // Wire unified single top bar & workspace navigation events
   bar.querySelector('#kiz-btn-export-xls')?.addEventListener('click', exportExcelNow);
-  toggleBtn?.addEventListener('click', () => {
-    const open = !drawer.classList.contains('is-open');
-    drawer.classList.toggle('is-open', open);
-    toggleBtn.textContent = open ? 'Hide Studio' : 'Open Studio';
-    if (open) renderDrawerBody();
-  });
-  drawer.querySelector('#kiz-btn-close-studio')?.addEventListener('click', () => {
+  const openStudioTab = (id) => {
+    if (id === 'boss_live') {
+      closeStudioToSandbox();
+      return;
+    }
+    activeTab = id;
+    drawer.classList.add('is-open');
+    toggleBtn.textContent = 'Hide Studio';
+    syncTopWorkspaceActiveState();
+    renderDrawerBody();
+  };
+  const closeStudioToSandbox = () => {
     drawer.classList.remove('is-open');
     toggleBtn.textContent = 'Open Studio';
+    syncTopWorkspaceActiveState();
+    renderSubNav();
+  };
+  bar.querySelector('#kiz-quick-sandbox')?.addEventListener('click', closeStudioToSandbox);
+  bar.querySelector('#kiz-quick-char')?.addEventListener('click', () => openStudioTab('character'));
+  bar.querySelector('#kiz-quick-combat')?.addEventListener('click', () => openStudioTab('inspector'));
+  bar.querySelector('#kiz-quick-review')?.addEventListener('click', () => openStudioTab('compare'));
+  bar.querySelector('#kiz-quick-export')?.addEventListener('click', () => openStudioTab('offline_author'));
+  bar.querySelector('#kiz-quick-items')?.addEventListener('click', () => openStudioTab('item'));
+  bar.querySelector('#kiz-quick-parts')?.addEventListener('click', () => openStudioTab('parts'));
+  bar.querySelector('#kiz-btn-toggle-rail')?.addEventListener('click', () => {
+    reviewRailVisible = !reviewRailVisible;
+    if (!drawer.classList.contains('is-open')) {
+      openStudioTab('compare');
+      return;
+    }
+    const isFull = bodyEl.classList.contains('is-fullwidth-forge');
+    syncBodyLayoutClasses(isFull);
   });
+  bar.querySelector('#kiz-btn-drive-sync')?.addEventListener('click', () => {
+    const driveBtn = document.getElementById('btnOpenDriveSync') || document.getElementById('btnSidebarDriveSync');
+    if (driveBtn) driveBtn.click();
+    else window.location.href = '/drive-backup';
+  });
+  toggleBtn?.addEventListener('click', () => {
+    const open = !drawer.classList.contains('is-open');
+    if (open) openStudioTab(activeTab || 'character');
+    else closeStudioToSandbox();
+  });
+  drawer.querySelector('#kiz-btn-close-studio')?.addEventListener('click', closeStudioToSandbox);
   drawer.querySelectorAll('[data-group]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const grp = STUDIO_GROUPS.find((g) => g.id === btn.dataset.group);
@@ -2844,13 +3408,41 @@ export function initUnifiedStudioOverlay() {
   });
   window.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && drawer.classList.contains('is-open')) {
-      drawer.classList.remove('is-open');
-      toggleBtn.textContent = 'Open Studio';
+      closeStudioToSandbox();
     }
   });
 
   compareLedger.subscribe(() => updateBarState());
   updateBarState();
+  syncTopWorkspaceActiveState();
+
+  // Support unified deep links: /KIZUNA_CREATOR_SANDBOX.html?tab=character|item|items|parts|catalog|materials|boss|compare|inspector|dope_sheet|sfx|kwad|export
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const rawTab = String(params.get('tab') || '').toLowerCase();
+    const tabMap = {
+      character: 'character',
+      forge: 'character',
+      item: 'item',
+      items: 'item',
+      parts: 'parts',
+      catalog: 'parts',
+      materials: 'materials',
+      'material-diagnostic': 'materials',
+      boss: 'boss',
+      compare: 'compare',
+      inspector: 'inspector',
+      dope_sheet: 'dope_sheet',
+      attacks: 'dope_sheet',
+      spells: 'dope_sheet',
+      sfx: 'sfx_fx',
+      kwad: 'kwad_bundle',
+      export: 'export',
+    };
+    if (rawTab && tabMap[rawTab]) {
+      openStudioTab(tabMap[rawTab]);
+    }
+  } catch { /* ignore */ }
 
   const api = {
     compareLedger,
@@ -2858,12 +3450,7 @@ export function initUnifiedStudioOverlay() {
     reviewNotesClient,
     offlineStore,
     offlineAuthor,
-    openTab: (id) => {
-      activeTab = id;
-      drawer.classList.add('is-open');
-      toggleBtn.textContent = 'Hide Studio';
-      renderDrawerBody();
-    },
+    openTab: openStudioTab,
     openConflictReview: (mergeResult) => {
       activeTab = 'offline_author';
       drawer.classList.add('is-open');

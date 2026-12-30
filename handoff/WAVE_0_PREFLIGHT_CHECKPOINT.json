@@ -1,0 +1,69 @@
+{
+  "WAVE_ID": "WAVE_0",
+  "TASK_ID": "PREFLIGHT_ZERO_SILENT_DELETES_AND_STUB_CLASSIFICATION",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "CURRENT_REVISION": "NO_GIT_REPO",
+  "FILES_CHANGED": [
+    "handoff/WAVE_0_PREFLIGHT_CHECKPOINT.json"
+  ],
+  "TESTS_PASSED": [
+    "npm run lint (7 inline scripts + all .mjs syntax OK)",
+    "node scripts/verify_38deg_projection_unity.mjs (9/9 PASS)",
+    "node scripts/check_lean_budgets.mjs (ok: true)",
+    "SHA-256 protected baseline lock check (3/3 locked files + 6/6 protected boss packs match)"
+  ],
+  "TESTS_FAILED": [
+    "466/486 baseline unit tests pass; 20 subtests across 15 files failed pre-existing (triaged into Wave 3)"
+  ],
+  "VISUAL_EVIDENCE": [
+    "Inspected baseline pipeline/visual_qa/wave3_live_combat.png",
+    "Inspected baseline pipeline/visual_qa/wave3_sandbox.png",
+    "Inspected baseline pipeline/visual_qa/p0_sandbox_frost_happi.png",
+    "Inspected baseline pipeline/visual_qa/wave2_live_combat_keyframes.png"
+  ],
+  "BASELINE_SPLIT": {
+    "TECHNICAL_BASELINE": "Server running :3000, WebGL2 ASCII shader + 128-glyph atlas + 15 material families + 38deg 9/9 unity + save/NG+ slots",
+    "ARTISTIC_TARGET": "Mountain Citadel geography, pointed cyan diamond portal, FBM smoke animation, 1.15M ASCII cells, material separation, Story/Cinematics canon"
+  },
+  "ZERO_SILENT_DELETES": {
+    "dist_standalone_exists": false,
+    "dist_standalone_note": "Not built yet in workspace (npm run build:standalone creates it when invoked; .gitignore excludes it)",
+    "models_pack_kpack_json": 34,
+    "models_pack_br_sidecars": 33,
+    "missing_br_only": ["core_secrets.kpack.json"],
+    "protected_sha256": {
+      "KIZUNA_Complete_Edition.html": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d",
+      "pipeline/archive/KIZUNA_CREATOR_SANDBOX.pre_upgrade.html": "faa231788bb96baeb4e5781a67ec5ed7fd42402d7e0723563d9012521cf50ef5",
+      "src/shared/kizuna_items_db_233.mjs": "f86810ec6df07fe15670db8f867fb88f472db1e7640600662d76c6aeaa77ad66",
+      "boss_ronin.kpack.json": "4c65fdc5585b21bd3b202dd4e02fb2b12e14fc47bdfe0d735e763088757896b7",
+      "boss_brinebeard.kpack.json": "8a19e40a034fbc30ffa9060e86b7c098de72b08432ed32904193f38ad5780e1c",
+      "boss_frost.kpack.json": "d294ae43e71327d08659730118641d88fa7617b4037eaf077db6b767dc70422a",
+      "boss_lina_reverse.kpack.json": "dad36abc23bfc9c933ab91bdba3d0b2d49e8d5dbc1a8393aac9a3d07a09504eb",
+      "boss_vespa.kpack.json": "0606c7ef8a5eb19ff7187be3df4707986df3a028c1b34e7b7d5579697e706f07",
+      "boss_moonhowl.kpack.json": "644b2e09cf34afe70ced6123a42f18688ccffe93af42ccd240c78b62174c62fb",
+      "boss_gatekeeper.kpack.json": "2c5805d0d5d6977bc3f3cbdda20c20f86d04a49a26d63131445fb673624c59fd",
+      "boss_storm.kpack.json": "f831581e3f8d628b30b9c34a0a23e19017e37827d4e0a87b6bd3c2a22dbedf95"
+    }
+  },
+  "BOSS_GATEKEEPER_CLASSIFICATION": {
+    "status": "INTENTIONAL_AUTHORED_STUB_EXCEL_SLOT_TBD",
+    "bytes": 3039,
+    "schema": "KIZUNA_KPACK_RLE_V1",
+    "excelStatus": "EXCEL_SLOT_TBD",
+    "attacks": 0,
+    "projectiles": ["GATE_HALBERD_ARC", "GATE_SEAL_ORB", "GATE_MIRROR_SHARD", "GATE_SANCTUM_BOLT"],
+    "neutralDimensions": "8x6 across 8 dirs (N..NW)",
+    "action": "Preserve untouched under CREATOR_DECISIONS_RECORD.json CG-03 keep_excel_slot_tbd_until_defined; verify runtime load safety only in Wave 3."
+  },
+  "FILE_OWNERSHIP": {
+    "wave1": ["KIZUNA_CREATOR_SANDBOX.html", "KIZUNA_COLD_REVIEW.html", "src/forge/studio_review_notes_sync.mjs"],
+    "wave2": ["src/shared/webgl_ascii_shader.mjs", "src/shared/three_world_scenes.mjs", "KIZUNA.html", "KIZUNA_CHARACTER_FORGE.html"],
+    "wave3": ["tests/*.test.mjs", "models/pack/boss_gatekeeper.kpack.json (read-only verify)"],
+    "wave4": ["Highest-churn touched module extraction"],
+    "wave5": ["pipeline/visual_qa/*", "handoff/*"]
+  },
+  "CREATOR_APPROVAL": "PENDING_CREATOR_REVIEW_G14 (never self-certified)",
+  "UNFINISHED_WORK": "Waves 1, 2, 3, 4, 5",
+  "NEXT_EXACT_ACTION": "Execute Wave 1: inspect & repair Sandbox asset loading and offline Cold Review persistence (Save Note, Sync Verdict, IndexedDB/localStorage save -> restart -> reopen -> export -> re-import)",
+  "ROLLBACK_POINT": "Zero source files altered yet; all Wave 0 SHA-256 hashes recorded."
+}

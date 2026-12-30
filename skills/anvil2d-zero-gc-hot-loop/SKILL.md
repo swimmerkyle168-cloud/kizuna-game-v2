@@ -17,11 +17,11 @@ description: Build a deterministic 60 Hz fixed-timestep game loop with zero per-
 5. **Render & Budget Hygiene:** Forbid `ctx.filter`, `ctx.shadowBlur`, and `ctx.getImageData()` in hot Canvas2D paths. Enforce hard frame budgets (`<= 2.0 ms/frame` for background rasterization) and never filter out `>= 250 ms` frame spikes from profiling telemetry.
 
 ## Step-by-Step Implementation Blueprint
-1. **Core Timing & Determinism (`src/engine/core.mjs`):**
+1. **Core Timing & Determinism (`src/engine/anvil2d_core.mjs`):**
    - Implement `createDeterministicStream(seed)` (Mulberry32) and `hashStringFnv1a(str)` for stream derivation and FNV-1a state hashing.
    - Implement `createEngineClock(fixedDt = 1/60, maxSteps = 8)` and `createFrameProfiler(120)` backed by a `Float32Array` ring buffer.
    - Implement `createSpatialHashGrid(cellSize = 96)` with integer cell keys `((cx + 2048) << 12) | ((cy + 2048) & 0xfff)`.
-2. **SoA Pools & Scratch Buffers (`src/engine/pools.mjs`):**
+2. **SoA Pools & Scratch Buffers (`src/engine/lean_primitives.mjs` & `src/engine/modifier_stack.mjs`):**
    - Allocate fixed-capacity `Float32Array`/`Int32Array`/`Uint8Array` pools for projectiles, particles, modifiers (with bitmask `stateMask`), and hierarchical transforms (iterative ancestor stack).
    - Provide reusable module-level scratch objects (`_outScratch`, `_optsScratch`) passed into hot math and rendering helpers.
 3. **Wire the Main Loop:**
@@ -29,7 +29,7 @@ description: Build a deterministic 60 Hz fixed-timestep game loop with zero per-
    - Poll inputs into a fixed input buffer.
    - Call `clock.advance(Math.min(0.05, frameDeltaMs / 1000), fixedStep)`.
    - Submit render commands, then drain background streaming/raster queues only when elapsed frame time `< 11 ms` (capped at `<= 2.0 ms`).
-4. **Automated Budget Gate (`scripts/check_budgets.mjs`):**
+4. **Automated Budget Gate (`scripts/check_lean_budgets.mjs`):**
    - Assert zero engine layer leaks, zero forbidden Canvas2D stalls, `0` net hot-loop heap growth over 60 simulated ticks, monomorphic object shapes, and flat-ID table round-trip integrity.
 
 ## Anti-Patterns & Pitfalls Solved

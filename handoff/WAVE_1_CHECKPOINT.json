@@ -1,0 +1,46 @@
+{
+  "WAVE_ID": "WAVE_1",
+  "TASK_ID": "SANDBOX_ASSET_LOADING_AND_OFFLINE_COLD_REVIEW_PERSISTENCE",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "CURRENT_REVISION": "NO_GIT_REPO",
+  "OBJECTIVE": "Repair Boss Sandbox asset loading (eliminate 404 legacy export fetches) and repair offline Cold Review + Forge Save Note / Sync Creator Verdict persistence (IndexedDB + localStorage save -> restart -> reopen -> export JSON -> import JSON).",
+  "FILES_CHANGED": [
+    "src/forge/sandbox_kpack_adapter.mjs",
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "src/forge/studio_review_notes_sync.mjs",
+    "src/forge/candidate_compare_ledger.mjs",
+    "tests/hd_ascii_projectiles_and_sandbox_loader.test.mjs",
+    "tests/studio_review_note_sync.test.mjs",
+    "handoff/WAVE_1_CHECKPOINT.json"
+  ],
+  "TESTS_PASSED": [
+    "npm run lint (7 inline scripts + all .mjs + server syntax OK)",
+    "tests/hd_ascii_projectiles_and_sandbox_loader.test.mjs (7/7 PASS)",
+    "tests/studio_review_note_sync.test.mjs (8/8 PASS)",
+    "tests/unified_studio_before_candidate.test.mjs (7/7 PASS)",
+    "Live Playwright /sandbox: hero/mob/item/insect fixture selectors populated, 0 404s, 0 console errors",
+    "Live Playwright /review offline (aborted /api/** across browser close & persistent profile reopen): note + NEEDS_TWEAK persisted to IndexedDB, restored on reopen, exported JSON, and re-imported after clearing localStorage",
+    "Live Playwright /forge: verdict dock + Export/Import + NotesClient + OfflineStore mounted cleanly, 0 404s, 0 console errors"
+  ],
+  "TESTS_FAILED": [
+    "tests/offline_creator_authoring_e2e.test.mjs: 2/3 PASS; test 3 timed out at 30s SwiftShader runCommandFdSafe timeout (line 303, triaged into Wave 3)"
+  ],
+  "VISUAL_EVIDENCE": [
+    "Playwright route DOM/runtime checks executed on /sandbox, /review (offline across browser restart), and /forge"
+  ],
+  "ZERO_SILENT_DELETES_POST_WAVE": {
+    "models_pack_kpack_json": 34,
+    "models_pack_br_sidecars": 33,
+    "protected_hashes_verified": true
+  },
+  "VERIFICATION_AUTHORITY": {
+    "CODE_VERIFIED": true,
+    "RUNTIME_VERIFIED": true,
+    "VISUAL_VERIFIED": false,
+    "CREATOR_APPROVED": false
+  },
+  "CREATOR_APPROVAL": "PENDING_CREATOR_REVIEW_G14 (never self-certified)",
+  "UNFINISHED_WORK": "Waves 2, 3, 4, 5",
+  "NEXT_EXACT_ACTION": "Execute Wave 2: audit /src/shared/webgl_ascii_shader.mjs, /src/shared/three_world_scenes.mjs, /KIZUNA.html, /KIZUNA_CREATOR_SANDBOX.html, and /KIZUNA_CHARACTER_FORGE.html for shader failure safety, diagnostics, previous-shader preservation, honest verified badges, and live route checks on /play, /sandbox, and /forge.",
+  "ROLLBACK_POINT": "Wave 0 protected SHA-256 baseline intact (34/34 kpack files, 0 protected files altered)."
+}

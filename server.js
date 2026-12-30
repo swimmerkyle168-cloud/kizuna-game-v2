@@ -9,6 +9,7 @@ import zlib from 'node:zlib';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { CoopPveSessionManager } from './src/game/coop_session_manager.mjs';
+import { resolveBossPackInfo } from './src/forge/sandbox_kpack_adapter.mjs';
 import {
   LanMultiplayerHub,
   LAN_PROTOCOL_VERSION,
@@ -40,12 +41,26 @@ import {
   enqueueAtomicFileWrite,
   enqueueAtomicChunkWrite,
 } from './src/server/path_and_atomic_io.mjs';
-import {
-  getBackupJobStatus,
-  getBackupPreview,
-  saveSyncBaseline,
-  startBackupJob,
-} from './src/server/drive_backup_service.mjs';
+let _driveBackupServicePromise = null;
+async function getDriveBackupServiceModule() {
+  if (!isDevelopmentToolsEnabled()) {
+    const err = new Error('Developer tools are disabled in production.');
+    err.statusCode = 403;
+    err.code = 'DEV_TOOLS_DISABLED_IN_PRODUCTION';
+    throw err;
+  }
+  if (!_driveBackupServicePromise) {
+    const modPath = path.join(ROOT_DIR, 'src', 'server', 'drive_backup_service.mjs');
+    if (!fs.existsSync(modPath)) {
+      const err = new Error('Drive backup service module is stripped in standalone build.');
+      err.statusCode = 503;
+      err.code = 'DRIVE_BACKUP_STRIPPED';
+      throw err;
+    }
+    _driveBackupServicePromise = import('./src/server/drive_backup_service.mjs');
+  }
+  return _driveBackupServicePromise;
+}
 let _glbAssetStorePromise = null;
 async function getGlbAssetStoreModule() {
   if (!isDevelopmentToolsEnabled()) {
@@ -781,6 +796,123 @@ app.get('/api/pipeline/queue', requireDevToolsAccess, async (_req, res) => {
   }
 });
 
+const PACK_MODELS_DIR = path.resolve(ROOT_DIR, 'models', 'pack');
+const _bossNeutralCache = new Map();
+
+app.get('/api/sandbox/boss-neutral/:bossId', async (req, res) => {
+  const rawBossId = String(req.params.bossId || '').trim().toLowerCase();
+  if (!FORGE_SLUG_RE.test(rawBossId)) {
+    return res.status(400).json({ error: 'Invalid boss identifier.' });
+  }
+  const info = resolveBossPackInfo(rawBossId);
+  if (!info || !FORGE_SLUG_RE.test(info.packKey)) {
+    return res.status(404).json({ error: 'Unknown boss pack.' });
+  }
+  const cacheKey = `${info.packKey}:${info.canonicalId}`;
+  if (_bossNeutralCache.has(cacheKey)) {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.json(_bossNeutralCache.get(cacheKey));
+  }
+
+  // Fast path: read single boss neutral slice from consolidated boss_30_neutrals.kpack.json if present
+  try {
+    const consolidatedPath = path.resolve(PACK_MODELS_DIR, 'boss_30_neutrals.kpack.json');
+    if (isPathInsideDir(consolidatedPath, PACK_MODELS_DIR) && fs.existsSync(consolidatedPath)) {
+      const consolidated = JSON.parse(await fs.promises.readFile(consolidatedPath, 'utf8'));
+      const slice = consolidated?.[info.packKey];
+      if (slice && typeof slice === 'object') {
+        const payload = info.isInsectEntity
+          ? {
+              schema: slice.schema || 'kizuna_core_insects_kpack_v1',
+              packId: 'core_insects',
+              bossId: info.bossId,
+              canonicalId: info.canonicalId,
+              packKey: info.packKey,
+              palette: Array.isArray(slice.palette) ? slice.palette : ['#f8fafc'],
+              entities: slice.entities?.[info.entityId]
+                ? { [info.entityId]: slice.entities[info.entityId] }
+                : (slice.entities || {}),
+            }
+          : {
+              schema: slice.schema || 'kizuna_boss_kpack_v1',
+              packId: slice.packId || info.packKey,
+              bossId: info.bossId,
+              canonicalId: info.canonicalId,
+              packKey: info.packKey,
+              displayName: slice.displayName || info.canonicalId,
+              rigArchetype: slice.rigArchetype || null,
+              isOrbEntity: Boolean(slice.isOrbEntity),
+              palette: Array.isArray(slice.palette) ? slice.palette : ['#f8fafc'],
+              neutral: slice.neutral || null,
+              neutralSockets: slice.neutralSockets || null,
+            };
+        _bossNeutralCache.set(cacheKey, payload);
+        res.setHeader('Cache-Control', 'public, max-age=300');
+        return res.json(payload);
+      }
+    }
+  } catch {
+    // Fall through to individual pack extraction
+  }
+
+  const packPath = path.resolve(PACK_MODELS_DIR, `${info.packKey}.kpack.json`);
+  if (!isPathInsideDir(packPath, PACK_MODELS_DIR)) {
+    return res.status(400).json({ error: 'Invalid pack path.' });
+  }
+  try {
+    const rawPack = JSON.parse(await fs.promises.readFile(packPath, 'utf8'));
+    let payload;
+    if (info.isInsectEntity) {
+      const entity = rawPack?.entities?.[info.entityId];
+      if (!entity) return res.status(404).json({ error: 'Insect entity not found in pack.' });
+      payload = {
+        schema: rawPack.schema || 'kizuna_core_insects_kpack_v1',
+        packId: rawPack.packId || 'core_insects',
+        bossId: info.bossId,
+        canonicalId: info.canonicalId,
+        packKey: info.packKey,
+        palette: Array.isArray(rawPack.palette) ? rawPack.palette : ['#f8fafc'],
+        entities: {
+          [info.entityId]: {
+            id: entity.id || info.entityId,
+            displayName: entity.displayName || info.entityId,
+            entityClass: entity.entityClass || 'BOSS',
+            archetype: entity.archetype || 'custom_3d',
+            accentHex: entity.accentHex || '#38bdf8',
+            glowHex: entity.glowHex || entity.accentHex || '#38bdf8',
+            projectileKey: entity.projectileKey || null,
+            neutralSockets: entity.neutralSockets || null,
+            dirs: entity.dirs || null,
+            poses: entity.poses?.idle ? { idle: entity.poses.idle } : undefined,
+          },
+        },
+      };
+    } else {
+      payload = {
+        schema: rawPack.schema || 'kizuna_boss_kpack_v1',
+        packId: rawPack.packId || info.packKey,
+        bossId: info.bossId,
+        canonicalId: info.canonicalId,
+        packKey: info.packKey,
+        displayName: rawPack.displayName || info.canonicalId,
+        rigArchetype: rawPack.rigArchetype || null,
+        isOrbEntity: Boolean(rawPack.isOrbEntity),
+        palette: Array.isArray(rawPack.palette) ? rawPack.palette : ['#f8fafc'],
+        neutral: rawPack.neutral || null,
+        neutralSockets: rawPack.neutralSockets || null,
+      };
+    }
+    _bossNeutralCache.set(cacheKey, payload);
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.json(payload);
+  } catch (err) {
+    if (err?.code === 'ENOENT') {
+      return res.status(404).json({ error: `Pack ${info.packKey} not found.` });
+    }
+    return res.status(500).json({ error: 'Failed to load boss neutral sprite.' });
+  }
+});
+
 app.get('/api/forge/characters', requireDevToolsAccess, async (_req, res) => {
   try {
     await fs.promises.mkdir(CUSTOM_MODELS_DIR, { recursive: true });
@@ -1291,6 +1423,94 @@ app.delete('/api/forge/items/:id', requireDevStudioWriteAccess, async (req, res)
     res.json({ status: 'deleted', id: slug });
   } catch (_err) {
     res.status(500).json({ error: 'Failed to delete custom item recipe.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Unified Sandbox Draft Persistence: /api/kmap and /api/cinematics
+// Strictly confined inside pipeline/ with slug validation & atomic writes.
+// ---------------------------------------------------------------------------
+const KMAP_DRAFTS_DIR = path.resolve(ROOT_DIR, 'pipeline', 'kmap_drafts');
+const KMAP_SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+const CINEMATICS_DRAFT_PATH = path.resolve(ROOT_DIR, 'pipeline', 'cinematics_draft.json');
+const CINEMATICS_CANON_PATH = path.resolve(ROOT_DIR, 'public', 'assets', 'cinematics', 'cinematics_manifest.json');
+const draftJsonParser = express.json({ limit: '2mb' });
+
+app.get('/api/kmap', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    if (!fs.existsSync(KMAP_DRAFTS_DIR)) return res.json({ kmaps: [] });
+    const files = (await fs.promises.readdir(KMAP_DRAFTS_DIR)).filter((f) => f.endsWith('.kmap.json'));
+    const kmaps = files.map((f) => f.replace(/\.kmap\.json$/, '')).sort();
+    return res.json({ kmaps });
+  } catch {
+    return res.status(500).json({ error: 'Failed to list .kmap drafts.' });
+  }
+});
+
+app.get('/api/kmap/:id', requireDevToolsAccess, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const slug = String(req.params.id || '').trim().toLowerCase();
+  if (!KMAP_SLUG_RE.test(slug)) return res.status(400).json({ error: 'Invalid .kmap ID format.' });
+  const target = path.resolve(KMAP_DRAFTS_DIR, `${slug}.kmap.json`);
+  if (!isPathInsideDir(target, KMAP_DRAFTS_DIR)) return res.status(400).json({ error: 'Invalid .kmap path.' });
+  try {
+    if (!fs.existsSync(target)) return res.status(404).json({ error: '.kmap draft not found.' });
+    const raw = await fs.promises.readFile(target, 'utf8');
+    return res.json({ id: slug, kmap: JSON.parse(raw) });
+  } catch {
+    return res.status(500).json({ error: 'Failed to read .kmap draft.' });
+  }
+});
+
+app.post('/api/kmap', requireDevStudioWriteAccess, draftJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const slug = String(req.body?.id || '').trim().toLowerCase();
+  const kmap = req.body?.kmap;
+  if (!KMAP_SLUG_RE.test(slug) || !kmap || typeof kmap !== 'object') {
+    return res.status(400).json({ error: 'Valid id and kmap object required.' });
+  }
+  const target = path.resolve(KMAP_DRAFTS_DIR, `${slug}.kmap.json`);
+  if (!isPathInsideDir(target, KMAP_DRAFTS_DIR)) return res.status(400).json({ error: 'Invalid .kmap path.' });
+  try {
+    await fs.promises.mkdir(KMAP_DRAFTS_DIR, { recursive: true });
+    await enqueueAtomicFileWrite(target, JSON.stringify({ ...kmap, id: slug, savedAt: new Date().toISOString() }, null, 2));
+    return res.json({ status: 'saved', id: slug });
+  } catch {
+    return res.status(500).json({ error: 'Failed to persist .kmap draft.' });
+  }
+});
+
+app.get('/api/cinematics', requireDevToolsAccess, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const canonical = fs.existsSync(CINEMATICS_CANON_PATH)
+      ? JSON.parse(await fs.promises.readFile(CINEMATICS_CANON_PATH, 'utf8'))
+      : null;
+    const draft = fs.existsSync(CINEMATICS_DRAFT_PATH)
+      ? JSON.parse(await fs.promises.readFile(CINEMATICS_DRAFT_PATH, 'utf8'))
+      : null;
+    return res.json({ canonical, draft });
+  } catch {
+    return res.status(500).json({ error: 'Failed to load cinematics manifest.' });
+  }
+});
+
+app.post('/api/cinematics', requireDevStudioWriteAccess, draftJsonParser, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const manifest = req.body?.manifest;
+  if (!manifest || typeof manifest !== 'object' || !Array.isArray(manifest.slots)) {
+    return res.status(400).json({ error: 'Valid cinematics manifest object with slots[] required.' });
+  }
+  try {
+    await fs.promises.mkdir(path.dirname(CINEMATICS_DRAFT_PATH), { recursive: true });
+    await enqueueAtomicFileWrite(
+      CINEMATICS_DRAFT_PATH,
+      JSON.stringify({ ...manifest, draftSavedAt: new Date().toISOString() }, null, 2)
+    );
+    return res.json({ status: 'saved_draft', path: 'pipeline/cinematics_draft.json' });
+  } catch {
+    return res.status(500).json({ error: 'Failed to save cinematics draft.' });
   }
 });
 
@@ -1809,10 +2029,11 @@ app.get('/api/drive/backup-preview', requireDevToolsAccess, async (req, res) => 
   const includeVideos = String(req.query?.includeVideos || '') === '1' || String(req.query?.includeVideos || '').toLowerCase() === 'true';
   const changedOnly = String(req.query?.changedOnly || '') === '1' || String(req.query?.changedOnly || '').toLowerCase() === 'true';
   try {
+    const { getBackupPreview } = await getDriveBackupServiceModule();
     const preview = await getBackupPreview(includeVideos, { changedOnly });
     res.json(preview);
   } catch (err) {
-    res.status(500).json({ error: err?.message || 'Failed to scan workspace files.' });
+    res.status(err?.statusCode || 500).json({ error: err?.message || 'Failed to scan workspace files.' });
   }
 });
 
@@ -1824,17 +2045,23 @@ app.post(
     const includeVideos = Boolean(req.body?.includeVideos);
     const note = typeof req.body?.note === 'string' ? req.body.note.slice(0, 140) : 'Saved from /drive-backup';
     try {
+      const { saveSyncBaseline } = await getDriveBackupServiceModule();
       const result = await saveSyncBaseline({ includeVideos, note });
       res.json(result);
     } catch (err) {
-      res.status(500).json({ error: err?.message || 'Failed to save sync baseline.' });
+      res.status(err?.statusCode || 500).json({ error: err?.message || 'Failed to save sync baseline.' });
     }
   },
 );
 
-app.get('/api/drive/backup-status', requireDevToolsAccess, (_req, res) => {
+app.get('/api/drive/backup-status', requireDevToolsAccess, async (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json(getBackupJobStatus());
+  try {
+    const { getBackupJobStatus } = await getDriveBackupServiceModule();
+    res.json(getBackupJobStatus());
+  } catch (err) {
+    res.status(err?.statusCode || 500).json({ error: err?.message || 'Failed to load backup status.' });
+  }
 });
 
 app.post(
@@ -1851,10 +2078,11 @@ app.post(
     const changedOnly = Boolean(req.body?.changedOnly);
 
     try {
+      const { startBackupJob } = await getDriveBackupServiceModule();
       const result = await startBackupJob({ authHeader, folderName, includeVideos, changedOnly });
       res.status(202).json(result);
     } catch (err) {
-      res.status(500).json({ error: err?.message || 'Failed to start backup job.' });
+      res.status(err?.statusCode || 500).json({ error: err?.message || 'Failed to start backup job.' });
     }
   },
 );
@@ -2059,10 +2287,75 @@ app.use((req, res, next) => {
   next();
 });
 
+// Fast mtime-validated in-memory gzip middleware for large JS/MJS/HTML/CSS assets (cuts ~9.7MB Start Screen transfer by >70%)
+const _GZIP_STATIC_CACHE = new Map();
+const _GZIP_STATIC_MAX_ENTRIES = 96;
+const _GZIP_TEXT_MIME = Object.freeze({
+  '.js': 'text/javascript; charset=UTF-8',
+  '.mjs': 'text/javascript; charset=UTF-8',
+  '.html': 'text/html; charset=UTF-8',
+  '.css': 'text/css; charset=UTF-8',
+  '.svg': 'image/svg+xml; charset=UTF-8',
+  '.json': 'application/json; charset=UTF-8',
+});
+
+function createGzipTextMiddleware(baseDir, cacheControl = 'no-store') {
+  return (req, res, next) => {
+    if (req.method !== 'GET') return next();
+    const ae = String(req.headers['accept-encoding'] || '');
+    if (!ae.includes('gzip')) return next();
+    const rel = String(req.path || '').replace(/^\/+/, '');
+    if (!rel || rel.includes('..') || rel.includes('\0')) return next();
+    const ext = path.extname(rel).toLowerCase();
+    const mime = _GZIP_TEXT_MIME[ext];
+    if (!mime) return next();
+    const fullPath = path.resolve(baseDir, rel);
+    if (!isPathInsideDir(fullPath, baseDir)) return next();
+    try {
+      const stat = fs.statSync(fullPath);
+      if (!stat.isFile() || stat.size < 1024 || stat.size > 4 * 1024 * 1024) return next();
+      const cacheKey = `${fullPath}:${stat.size}:${Math.floor(stat.mtimeMs)}`;
+      let gzBuf = _GZIP_STATIC_CACHE.get(cacheKey);
+      if (!gzBuf) {
+        const raw = fs.readFileSync(fullPath);
+        gzBuf = zlib.gzipSync(raw, { level: 5 });
+        if (_GZIP_STATIC_CACHE.size >= _GZIP_STATIC_MAX_ENTRIES) {
+          _GZIP_STATIC_CACHE.delete(_GZIP_STATIC_CACHE.keys().next().value);
+        }
+        _GZIP_STATIC_CACHE.set(cacheKey, gzBuf);
+      }
+      const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}-gz"`;
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Cache-Control', cacheControl);
+      res.setHeader('ETag', etag);
+      if (cacheControl !== 'no-store' && req.headers['if-none-match'] === etag) {
+        return res.status(304).end();
+      }
+      res.setHeader('Content-Type', mime);
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Content-Length', String(gzBuf.length));
+      return res.end(gzBuf);
+    } catch (_err) {
+      return next();
+    }
+  };
+}
+
+const immutableVendorStaticOpts = {
+  index: false,
+  etag: true,
+  lastModified: true,
+  maxAge: '1d',
+};
+
 app.get('/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs', requireDevToolsAccess, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   return res.sendFile(path.join(ROOT_DIR, 'src', 'shared', 'kizuna_items_db_233.mjs'));
 });
+app.use('/vendor', createGzipTextMiddleware(path.join(ROOT_DIR, 'vendor'), 'public, max-age=86400'));
+app.use('/vendor', express.static(path.join(ROOT_DIR, 'vendor'), immutableVendorStaticOpts));
+app.use('/src/assets/images', express.static(path.join(ROOT_DIR, 'src', 'assets', 'images'), immutableVendorStaticOpts));
+app.use('/src', createGzipTextMiddleware(path.join(ROOT_DIR, 'src'), 'no-store'));
 app.use('/src', express.static(path.join(ROOT_DIR, 'src'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/scripts/lib', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'scripts', 'lib'), noStoreStaticOpts));
 app.use('/kizuna-2-handoff/models/source', express.static(path.join(ROOT_DIR, 'kizuna-2-handoff', 'models', 'source'), noStoreStaticOpts));
@@ -2137,7 +2430,11 @@ app.get('/backend-audit', (_req, res) => {
   }
 });
 
+app.use('/vendor', createGzipTextMiddleware(path.join(ROOT_DIR, 'public', 'vendor'), 'public, max-age=86400'));
+app.use('/vendor', express.static(path.join(ROOT_DIR, 'public', 'vendor'), immutableVendorStaticOpts));
+app.use(createGzipTextMiddleware(path.join(ROOT_DIR, 'public'), 'no-store'));
 app.use(express.static(path.join(ROOT_DIR, 'public'), noStoreStaticOpts));
+app.use(createGzipTextMiddleware(ROOT_DIR, 'no-store'));
 app.use(express.static(ROOT_DIR, noStoreStaticOpts));
 
 const server = http.createServer(app);

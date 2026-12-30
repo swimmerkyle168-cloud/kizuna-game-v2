@@ -57,18 +57,45 @@ export function createStarweaver3DRig() {
     STAR_MATS.robe, 'STAR_CLOAK_BACK'
   ));
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const pad = makePartMesh(new THREE.SphereGeometry(0.13, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.55), STAR_MATS.mantle, `STAR_MANTLE_${side}`);
-    pad.scale.set(1.2, 0.65, 0.95);
-    pad.position.set(sgn * 0.24, 0.24, 0);
+    const pad = makePartMesh(new THREE.SphereGeometry(0.145, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), STAR_MATS.mantle, `STAR_MANTLE_${side}`);
+    pad.scale.set(1.26, 0.68, 0.96);
+    pad.position.set(sgn * 0.25, 0.24, 0);
     bones.chest.add(pad);
+    // Secondary scalloped celestial shoulder wing-lame & hanging gold astro-ribbon
+    const upperLame = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.22, 0.14], [sgn * 0.30, 0.04], [sgn * 0.16, -0.05]], 0.036, 0.008),
+      STAR_MATS.gold, `STAR_SHOULDER_CREST_${side}`
+    );
+    upperLame.position.set(sgn * 0.18, 0.27, -0.02);
+    upperLame.rotation.y = -sgn * 0.18;
+    bones.chest.add(upperLame);
+    const frontStole = makePartMesh(
+      createCurvedPanelGeo((v) => 0.11 + v * 0.04, (v) => 0.17 + v * 0.12, (v) => sgn * (0.12 + v * 0.06), 1.06, 6, 3, 0.03),
+      STAR_MATS.mantle, `STAR_FRONT_STOLE_${side}`
+    );
+    frontStole.position.set(0, 0.04, 0.02);
+    bones.pelvis.add(frontStole);
+    const hemWeight = makePartMesh(new THREE.OctahedronGeometry(0.042, 0), STAR_MATS.gold, `STAR_STOLE_WEIGHT_${side}`);
+    hemWeight.position.set(sgn * 0.18, -0.98, 0.29);
+    bones.pelvis.add(hemWeight);
   }
 
+  // Gilded Zodiac Pectoral Gorget + Central Sunburst Chest Brooch
+  const gorget = makePartMesh(new THREE.TorusGeometry(0.185, 0.026, 7, 16), STAR_MATS.gold, 'STAR_ZODIAC_GORGET');
+  gorget.rotation.x = Math.PI * 0.5;
+  gorget.position.set(0, 0.28, 0.02);
+  bones.chest.add(gorget);
+  const chestBrooch = makePartMesh(new THREE.OctahedronGeometry(0.065, 0), STAR_MATS.starGlow, 'STAR_CHEST_BROOCH');
+  chestBrooch.scale.set(1.0, 1.35, 0.45);
+  chestBrooch.position.set(0, 0.19, 0.21);
+  bones.chest.add(chestBrooch);
+
   // Wide Tilted Golden Astrolabe Rings Orbiting Waist!
-  const waistRing1 = makePartMesh(new THREE.TorusGeometry(0.68, 0.016, 6, 32), STAR_MATS.gold, 'STAR_WAIST_ASTROLABE_1');
+  const waistRing1 = makePartMesh(new THREE.TorusGeometry(0.68, 0.018, 6, 32), STAR_MATS.gold, 'STAR_WAIST_ASTROLABE_1');
   waistRing1.position.set(0, 0.08, 0.02);
   waistRing1.rotation.set(1.22, 0.36, 0.18);
   bones.pelvis.add(waistRing1);
-  const waistRing2 = makePartMesh(new THREE.TorusGeometry(0.54, 0.014, 6, 28), STAR_MATS.starGlow, 'STAR_WAIST_ASTROLABE_2');
+  const waistRing2 = makePartMesh(new THREE.TorusGeometry(0.54, 0.015, 6, 28), STAR_MATS.starGlow, 'STAR_WAIST_ASTROLABE_2');
   waistRing2.position.set(0, 0.10, 0.02);
   waistRing2.rotation.set(1.36, -0.44, -0.14);
   bones.pelvis.add(waistRing2);
@@ -79,7 +106,7 @@ export function createStarweaver3DRig() {
     bones.pelvis.add(node);
   }
 
-  // Deep Shadowed Hood + Glowing Slit Eyes + Circular Golden Celestial Halo Behind Head!
+  // Deep Shadowed Hood + Sculpted Pointed Cowl Brim + Glowing Slit Eyes + Sunburst Celestial Halo!
   const cowl = makePartMesh(new THREE.SphereGeometry(0.145, 10, 8), STAR_MATS.shadow, 'STAR_HOOD_VOID');
   cowl.position.set(0, 0.12, 0.02);
   bones.head.add(cowl);
@@ -89,14 +116,33 @@ export function createStarweaver3DRig() {
     eye.rotation.z = sgn * 0.16;
     bones.head.add(eye);
   }
-  const hood = makePartMesh(new THREE.SphereGeometry(0.18, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), STAR_MATS.mantle, 'STAR_HOOD');
+  const hood = makePartMesh(new THREE.SphereGeometry(0.185, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), STAR_MATS.mantle, 'STAR_HOOD');
   hood.scale.set(1.06, 1.15, 1.18);
   hood.position.set(0, 0.16, -0.02);
   hood.rotation.x = -0.28;
   bones.head.add(hood);
-  const halo = makePartMesh(new THREE.TorusGeometry(0.30, 0.018, 6, 24), STAR_MATS.gold, 'STAR_HEAD_HALO');
+  const hoodBrim = makePartMesh(new THREE.TorusGeometry(0.155, 0.022, 6, 16, Math.PI * 1.45), STAR_MATS.gold, 'STAR_HOOD_BRIM');
+  hoodBrim.position.set(0, 0.14, 0.10);
+  hoodBrim.rotation.z = -0.72;
+  bones.head.add(hoodBrim);
+  const hoodTip = makePartMesh(new THREE.ConeGeometry(0.135, 0.28, 8), STAR_MATS.robe, 'STAR_HOOD_PEAK');
+  hoodTip.position.set(0, 0.30, -0.10);
+  hoodTip.rotation.x = -0.68;
+  bones.head.add(hoodTip);
+  const halo = makePartMesh(new THREE.TorusGeometry(0.32, 0.022, 7, 28), STAR_MATS.gold, 'STAR_HEAD_HALO');
   halo.position.set(0, 0.22, -0.14);
   bones.head.add(halo);
+  const haloInner = makePartMesh(new THREE.TorusGeometry(0.24, 0.012, 6, 20), STAR_MATS.starGlow, 'STAR_HEAD_HALO_INNER');
+  haloInner.position.set(0, 0.22, -0.14);
+  bones.head.add(haloInner);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rayH = i % 2 === 0 ? 0.15 : 0.095;
+    const ray = makePartMesh(new THREE.ConeGeometry(0.022, rayH, 4), i % 2 === 0 ? STAR_MATS.gold : STAR_MATS.starGlow, `STAR_HALO_RAY_${i}`);
+    ray.position.set(Math.cos(a) * (0.35 + rayH * 0.32), 0.22 + Math.sin(a) * (0.35 + rayH * 0.32), -0.14);
+    ray.rotation.z = a - Math.PI * 0.5;
+    bones.head.add(ray);
+  }
 
   addSculptedHumanLimbs(bones, {
     upperArm: STAR_MATS.robe,
@@ -106,19 +152,39 @@ export function createStarweaver3DRig() {
   }, 'STAR', {
     upperArmL: 0.36, forearmL: 0.35, armScale: 0.92, includeLegs: false
   });
+  for (const [side, fArm] of [['R', bones.forearm_R], ['L', bones.forearm_L]]) {
+    const cuff = makePartMesh(new THREE.CylinderGeometry(0.072, 0.115, 0.14, 10), STAR_MATS.mantle, `STAR_CUFF_FLARE_${side}`);
+    cuff.position.set(0, -0.26, 0);
+    fArm.add(cuff);
+    const cuffRim = makePartMesh(new THREE.TorusGeometry(0.112, 0.016, 6, 12), STAR_MATS.gold, `STAR_CUFF_RIM_${side}`);
+    cuffRim.rotation.x = Math.PI * 0.5;
+    cuffRim.position.set(0, -0.32, 0);
+    fArm.add(cuffRim);
+  }
 
   // Tall Golden Sun-Star Astrolabe Staff (Left Hand weapon_L) + Cosmic Orb (Right Hand weapon_R)
   const staff = new THREE.Group();
   staff.position.set(0, 0, 0.06);
   staff.add(makePartMesh(new THREE.CylinderGeometry(0.020, 0.024, 1.48, 8), STAR_MATS.gold, 'STAR_STAFF_SHAFT'));
-  const ringTop = makePartMesh(new THREE.TorusGeometry(0.16, 0.020, 6, 18), STAR_MATS.gold, 'STAR_STAFF_RING_OUT');
+  const staffCollar = makePartMesh(new THREE.TorusGeometry(0.055, 0.018, 6, 10), STAR_MATS.gold, 'STAR_STAFF_COLLAR');
+  staffCollar.rotation.x = Math.PI * 0.5;
+  staffCollar.position.set(0, 0.62, 0);
+  staff.add(staffCollar);
+  const ringTop = makePartMesh(new THREE.TorusGeometry(0.175, 0.022, 6, 18), STAR_MATS.gold, 'STAR_STAFF_RING_OUT');
   ringTop.position.set(0, 0.80, 0);
   staff.add(ringTop);
-  const ringIn = makePartMesh(new THREE.TorusGeometry(0.10, 0.016, 6, 14), STAR_MATS.starGlow, 'STAR_STAFF_RING_IN');
+  const ringIn = makePartMesh(new THREE.TorusGeometry(0.105, 0.016, 6, 14), STAR_MATS.starGlow, 'STAR_STAFF_RING_IN');
   ringIn.position.set(0, 0.80, 0);
   ringIn.rotation.y = 0.65;
   staff.add(ringIn);
-  const starApex = makePartMesh(new THREE.OctahedronGeometry(0.088, 0), STAR_MATS.starGlow, 'STAR_STAFF_CORE');
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const prong = makePartMesh(new THREE.ConeGeometry(0.022, 0.11, 4), STAR_MATS.gold, `STAR_STAFF_PRONG_${i}`);
+    prong.position.set(Math.cos(a) * 0.21, 0.80 + Math.sin(a) * 0.21, 0);
+    prong.rotation.z = a - Math.PI * 0.5;
+    staff.add(prong);
+  }
+  const starApex = makePartMesh(new THREE.OctahedronGeometry(0.092, 0), STAR_MATS.starGlow, 'STAR_STAFF_CORE');
   starApex.position.set(0, 0.80, 0);
   staff.add(starApex);
   bones.weapon_L.add(staff);
@@ -126,6 +192,10 @@ export function createStarweaver3DRig() {
   const weaveOrb = makePartMesh(new THREE.OctahedronGeometry(0.09, 0), STAR_MATS.starGlow, 'STAR_WEAVE_ORB');
   weaveOrb.position.set(0, -0.02, 0.08);
   bones.weapon_R.add(weaveOrb);
+  const weaveRing = makePartMesh(new THREE.TorusGeometry(0.135, 0.014, 5, 14), STAR_MATS.gold, 'STAR_WEAVE_RING');
+  weaveRing.position.set(0, -0.02, 0.08);
+  weaveRing.rotation.set(0.7, 0.4, 0.2);
+  bones.weapon_R.add(weaveRing);
 
   bones.upper_arm_R.rotation.set(-0.46, 0.16, -0.24);
   bones.forearm_R.rotation.set(-0.68, 0, 0);
@@ -434,7 +504,7 @@ export function createPorkKing3DRig() {
   });
   const { bones, addSocket } = rig;
 
-  // Exposed Plump Rosy-Pink Bare Belly + Gold Belt + Gold Ruby Necklace!
+  // Exposed Plump Rosy-Pink Bare Belly Framed by Open Crimson-Gold Royal Vest Lapels & Gilded Waist Tassets!
   const belly = makePartMesh(new THREE.SphereGeometry(0.39, 14, 12), PORK_MATS.pinkSkin, 'PORK_BARE_BELLY');
   belly.scale.set(1.12, 1.04, 1.04);
   belly.position.set(0, 0.12, 0.04);
@@ -442,28 +512,70 @@ export function createPorkKing3DRig() {
   const chest = makePartMesh(createUpwardLatheGeo([[0, 0.34], [0.5, 0.36], [1, 0.24]], 0.36, 12), PORK_MATS.pinkSkin, 'PORK_BARE_CHEST');
   bones.chest.add(chest);
 
-  const belt = makePartMesh(new THREE.TorusGeometry(0.40, 0.036, 7, 16), PORK_MATS.gold, 'PORK_ROYAL_BELT');
+  // Open Royal Crimson Velvet Vest Lapels + Gold Edging Flanking the Bare Belly (compound shapes breaking round torso!)
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const vestFlank = makePartMesh(
+      createExtrudedGeo([[0, -0.34], [sgn * 0.24, -0.30], [sgn * 0.28, 0.28], [sgn * 0.08, 0.34]], 0.065, 0.012),
+      PORK_MATS.capeRed, `PORK_VEST_LAPEL_${side}`
+    );
+    vestFlank.position.set(sgn * 0.19, 0.06, 0.27);
+    vestFlank.rotation.y = -sgn * 0.56;
+    bones.chest.add(vestFlank);
+    const vestGoldTrim = makePartMesh(new THREE.BoxGeometry(0.036, 0.58, 0.055), PORK_MATS.gold, `PORK_VEST_TRIM_${side}`);
+    vestGoldTrim.position.set(sgn * 0.21, 0.06, 0.33);
+    vestGoldTrim.rotation.y = -sgn * 0.42;
+    bones.chest.add(vestGoldTrim);
+    // Scalloped crimson & gold royal hip tassets + leather straps
+    const tasset = makePartMesh(
+      createExtrudedGeo([[-0.12, 0], [0.12, 0], [0.15, -0.30], [0, -0.38], [-0.15, -0.30]], 0.045, 0.008),
+      PORK_MATS.capeRed, `PORK_HIP_TASSET_${side}`
+    );
+    tasset.position.set(sgn * 0.34, -0.02, 0.14);
+    tasset.rotation.y = sgn * 0.72;
+    tasset.rotation.z = sgn * 0.16;
+    bones.pelvis.add(tasset);
+    const tassetTrim = makePartMesh(new THREE.BoxGeometry(0.24, 0.04, 0.06), PORK_MATS.gold, `PORK_TASSET_TRIM_${side}`);
+    tassetTrim.position.set(sgn * 0.35, -0.26, 0.15);
+    tassetTrim.rotation.y = sgn * 0.72;
+    bones.pelvis.add(tassetTrim);
+  }
+  // Royal Crimson Loin-Tabard Apron Hanging Below the Gold Belt Buckle
+  const loinTabard = makePartMesh(
+    createExtrudedGeo([[-0.13, 0], [0.13, 0], [0.16, -0.32], [0, -0.42], [-0.16, -0.32]], 0.038, 0.008),
+    PORK_MATS.capeRed, 'PORK_LOIN_TABARD'
+  );
+  loinTabard.position.set(0, -0.05, 0.39);
+  bones.pelvis.add(loinTabard);
+
+  const belt = makePartMesh(new THREE.TorusGeometry(0.41, 0.042, 7, 18), PORK_MATS.gold, 'PORK_ROYAL_BELT');
   belt.rotation.x = Math.PI * 0.5;
   belt.position.set(0, -0.02, 0.04);
   bones.pelvis.add(belt);
-  const buckle = makePartMesh(new THREE.OctahedronGeometry(0.085, 0), PORK_MATS.gold, 'PORK_BELLY_CREST');
-  buckle.scale.set(1.0, 1.1, 0.4);
-  buckle.position.set(0, -0.02, 0.43);
+  const buckle = makePartMesh(new THREE.OctahedronGeometry(0.095, 0), PORK_MATS.gold, 'PORK_BELLY_CREST');
+  buckle.scale.set(1.05, 1.15, 0.45);
+  buckle.position.set(0, -0.02, 0.44);
   bones.pelvis.add(buckle);
+  const buckleRuby = makePartMesh(new THREE.OctahedronGeometry(0.048, 0), PORK_MATS.ruby, 'PORK_BUCKLE_RUBY');
+  buckleRuby.position.set(0, -0.02, 0.475);
+  bones.pelvis.add(buckleRuby);
 
-  // Gold Chain & Ruby Chest Medallion
-  const chain = makePartMesh(new THREE.TorusGeometry(0.24, 0.022, 6, 16), PORK_MATS.gold, 'PORK_GOLD_CHAIN');
+  // Gold Chain & Ruby Chest Medallion + Plush Fur Cape Collar
+  const chain = makePartMesh(new THREE.TorusGeometry(0.24, 0.024, 6, 16), PORK_MATS.gold, 'PORK_GOLD_CHAIN');
   chain.rotation.x = Math.PI * 0.45;
   chain.position.set(0, 0.25, 0.08);
   bones.chest.add(chain);
-  const medallion = makePartMesh(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 10), PORK_MATS.ruby, 'PORK_RUBY_MEDALLION');
+  const medallion = makePartMesh(new THREE.CylinderGeometry(0.078, 0.078, 0.034, 10), PORK_MATS.ruby, 'PORK_RUBY_MEDALLION');
   medallion.rotation.x = Math.PI * 0.5;
-  medallion.position.set(0, 0.14, 0.34);
+  medallion.position.set(0, 0.14, 0.35);
   bones.chest.add(medallion);
+  const furCollar = makePartMesh(new THREE.TorusGeometry(0.28, 0.068, 8, 16), PORK_MATS.bone, 'PORK_FUR_COLLAR');
+  furCollar.rotation.x = Math.PI * 0.5;
+  furCollar.position.set(0, 0.30, -0.02);
+  bones.chest.add(furCollar);
 
   // Flowing Crimson Royal Velvet Cape Draped Over Shoulders
   const cape = makePartMesh(
-    createCurvedPanelGeo((v) => 0.62 + v * 0.46, (v) => -0.06 - v * 0.22, () => 0, 1.12, 7, 5, 0.10),
+    createCurvedPanelGeo((v) => 0.64 + v * 0.48, (v) => -0.06 - v * 0.22, () => 0, 1.12, 7, 5, 0.10),
     PORK_MATS.capeRed, 'PORK_ROYAL_CAPE'
   );
   cape.position.set(0, 0.26, -0.06);
@@ -474,32 +586,67 @@ export function createPorkKing3DRig() {
     bones.chest.add(shoulderMantle);
   }
 
-  // Boar King Head, Flat Round Pink Snout, Pointed Ears, Tusks & Small 5-Pt Gold Crown
+  // Sculpted Boar King Head: Furrowed Brow Ridges, Cheek Jowls, Deep Nostrils, Bristled Mane Crest, Double Tusks & 5-Pt Gold Crown
   const head = makePartMesh(new THREE.SphereGeometry(0.23, 12, 10), PORK_MATS.pinkSkin, 'PORK_HEAD');
-  head.scale.set(1.08, 0.96, 1.04);
+  head.scale.set(1.10, 0.94, 1.06);
   head.position.set(0, 0.15, 0.02);
   bones.head.add(head);
-  const snout = makePartMesh(new THREE.CylinderGeometry(0.095, 0.105, 0.14, 12), PORK_MATS.pinkSkin, 'PORK_SNOUT');
+  const snout = makePartMesh(new THREE.CylinderGeometry(0.095, 0.115, 0.16, 12), PORK_MATS.pinkSkin, 'PORK_SNOUT');
   snout.rotation.x = Math.PI * 0.5;
-  snout.position.set(0, 0.12, 0.24);
+  snout.position.set(0, 0.115, 0.245);
   bones.head.add(snout);
-  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const ear = makePartMesh(new THREE.ConeGeometry(0.072, 0.16, 5), PORK_MATS.pinkSkin, `PORK_EAR_${side}`);
-    ear.position.set(sgn * 0.21, 0.28, 0);
-    ear.rotation.z = -sgn * 0.95;
-    bones.head.add(ear);
-    const tusk = makePartMesh(new THREE.ConeGeometry(0.028, 0.12, 5), PORK_MATS.bone, `PORK_TUSK_${side}`);
-    tusk.position.set(sgn * 0.11, 0.12, 0.23);
-    tusk.rotation.z = -sgn * 0.45;
-    bones.head.add(tusk);
+  const snoutBridge = makePartMesh(new THREE.BoxGeometry(0.14, 0.075, 0.16), PORK_MATS.pinkSkin, 'PORK_SNOUT_BRIDGE');
+  snoutBridge.position.set(0, 0.175, 0.20);
+  snoutBridge.rotation.x = 0.28;
+  bones.head.add(snoutBridge);
+  const lowerJaw = makePartMesh(new THREE.BoxGeometry(0.22, 0.085, 0.18), PORK_MATS.pinkSkin, 'PORK_LOWER_JAW');
+  lowerJaw.position.set(0, 0.035, 0.165);
+  bones.head.add(lowerJaw);
+  for (let m = 0; m < 4; m++) {
+    const bristle = makePartMesh(new THREE.ConeGeometry(0.055, 0.18, 5), PORK_MATS.darkHoof, `PORK_MANE_CREST_${m}`);
+    bristle.position.set(0, 0.29 - m * 0.06, -0.15 - m * 0.045);
+    bristle.rotation.x = -0.85 - m * 0.14;
+    bones.head.add(bristle);
   }
-  const crown = makePartMesh(new THREE.CylinderGeometry(0.13, 0.115, 0.10, 10), PORK_MATS.gold, 'PORK_CROWN');
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const brow = makePartMesh(new THREE.BoxGeometry(0.105, 0.044, 0.075), PORK_MATS.darkHoof, `PORK_BROW_RIDGE_${side}`);
+    brow.position.set(sgn * 0.095, 0.225, 0.205);
+    brow.rotation.z = -sgn * 0.26;
+    bones.head.add(brow);
+    const eye = makePartMesh(new THREE.SphereGeometry(0.026, 6, 5), PORK_MATS.gold, `PORK_EYE_${side}`, { forceGlyph: '@' });
+    eye.position.set(sgn * 0.092, 0.19, 0.22);
+    bones.head.add(eye);
+    const nostril = makePartMesh(new THREE.SphereGeometry(0.022, 6, 5), PORK_MATS.darkHoof, `PORK_NOSTRIL_${side}`);
+    nostril.position.set(sgn * 0.042, 0.125, 0.325);
+    bones.head.add(nostril);
+    const jowl = makePartMesh(new THREE.SphereGeometry(0.105, 8, 7), PORK_MATS.pinkSkin, `PORK_JOWL_${side}`);
+    jowl.scale.set(0.95, 0.85, 0.90);
+    jowl.position.set(sgn * 0.175, 0.075, 0.11);
+    bones.head.add(jowl);
+    const ear = makePartMesh(new THREE.ConeGeometry(0.075, 0.18, 5), PORK_MATS.pinkSkin, `PORK_EAR_${side}`);
+    ear.position.set(sgn * 0.22, 0.29, -0.01);
+    ear.rotation.z = -sgn * 0.92;
+    bones.head.add(ear);
+    const tuskMain = makePartMesh(new THREE.ConeGeometry(0.034, 0.16, 6), PORK_MATS.bone, `PORK_TUSK_${side}`);
+    tuskMain.position.set(sgn * 0.125, 0.135, 0.235);
+    tuskMain.rotation.z = -sgn * 0.48;
+    tuskMain.rotation.x = 0.22;
+    bones.head.add(tuskMain);
+    const tuskSide = makePartMesh(new THREE.ConeGeometry(0.024, 0.10, 5), PORK_MATS.bone, `PORK_CHEEK_TUSK_${side}`);
+    tuskSide.position.set(sgn * 0.17, 0.085, 0.195);
+    tuskSide.rotation.z = -sgn * 0.78;
+    bones.head.add(tuskSide);
+  }
+  const crown = makePartMesh(new THREE.CylinderGeometry(0.14, 0.122, 0.11, 10), PORK_MATS.gold, 'PORK_CROWN');
   crown.position.set(0, 0.37, 0);
   bones.head.add(crown);
+  const crownVelvet = makePartMesh(new THREE.SphereGeometry(0.115, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), PORK_MATS.capeRed, 'PORK_CROWN_VELVET');
+  crownVelvet.position.set(0, 0.40, 0);
+  bones.head.add(crownVelvet);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
-    const pt = makePartMesh(new THREE.ConeGeometry(0.028, 0.10, 5), PORK_MATS.gold, `PORK_CROWN_PT_${i}`);
-    pt.position.set(Math.cos(a) * 0.11, 0.46, Math.sin(a) * 0.11);
+    const pt = makePartMesh(new THREE.ConeGeometry(0.030, 0.12, 5), PORK_MATS.gold, `PORK_CROWN_PT_${i}`);
+    pt.position.set(Math.cos(a) * 0.12, 0.47, Math.sin(a) * 0.12);
     bones.head.add(pt);
   }
 
@@ -516,35 +663,54 @@ export function createPorkKing3DRig() {
     armScale: 1.38, legScale: 1.34
   });
 
-  // Dark-Folklore Iron-Studded Butcher Shoulder Mantle Caps + Crimson Cape
+  // Riveted Iron & Gold Forearm Vambraces + Tiered Flanged Butcher Shoulder Pauldrons
+  for (const [side, fArm] of [['R', bones.forearm_R], ['L', bones.forearm_L]]) {
+    const bracer = makePartMesh(new THREE.CylinderGeometry(0.115, 0.095, 0.20, 10), PORK_MATS.iron, `PORK_VAMBRACE_${side}`);
+    bracer.position.set(0, -0.18, 0);
+    fArm.add(bracer);
+    const bracerBand = makePartMesh(new THREE.TorusGeometry(0.108, 0.018, 6, 12), PORK_MATS.gold, `PORK_VAMBRACE_BAND_${side}`);
+    bracerBand.rotation.x = Math.PI * 0.5;
+    bracerBand.position.set(0, -0.18, 0);
+    fArm.add(bracerBand);
+  }
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const ironCap = makePartMesh(new THREE.SphereGeometry(0.195, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.50), PORK_MATS.iron, `PORK_IRON_PAULDRON_${side}`);
-    ironCap.position.set(sgn * 0.34, 0.26, 0.0);
+    const ironCap = makePartMesh(new THREE.SphereGeometry(0.215, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), PORK_MATS.iron, `PORK_IRON_PAULDRON_${side}`);
+    ironCap.position.set(sgn * 0.35, 0.27, 0.0);
     ironCap.rotation.z = -sgn * 0.28;
     bones.chest.add(ironCap);
-    const spike = makePartMesh(new THREE.ConeGeometry(0.036, 0.13, 5), PORK_MATS.gold, `PORK_PAULDRON_STUD_${side}`);
-    spike.position.set(sgn * 0.44, 0.34, 0.02);
+    const pauldronRim = makePartMesh(new THREE.TorusGeometry(0.205, 0.024, 6, 14), PORK_MATS.gold, `PORK_PAULDRON_RIM_${side}`);
+    pauldronRim.rotation.x = Math.PI * 0.5;
+    pauldronRim.rotation.y = -sgn * 0.28;
+    pauldronRim.position.set(sgn * 0.36, 0.25, 0.0);
+    bones.chest.add(pauldronRim);
+    const spike = makePartMesh(new THREE.ConeGeometry(0.042, 0.16, 5), PORK_MATS.gold, `PORK_PAULDRON_STUD_${side}`);
+    spike.position.set(sgn * 0.46, 0.37, 0.02);
     spike.rotation.z = -sgn * 0.65;
     bones.chest.add(spike);
   }
-  const noseRing = makePartMesh(new THREE.TorusGeometry(0.052, 0.014, 6, 12), PORK_MATS.gold, 'PORK_NOSE_RING');
-  noseRing.position.set(0, 0.075, 0.315);
+  const noseRing = makePartMesh(new THREE.TorusGeometry(0.056, 0.016, 6, 12), PORK_MATS.gold, 'PORK_NOSE_RING');
+  noseRing.position.set(0, 0.072, 0.328);
   bones.head.add(noseRing);
 
   // Giant Iron-Banded Roasted War-Haunch Cleaver Scepter (`weapon_R`)
   const drumstick = new THREE.Group();
   drumstick.position.set(0, 0.0, 0.06);
-  drumstick.add(makePartMesh(new THREE.CylinderGeometry(0.036, 0.044, 0.62, 8), PORK_MATS.bone, 'PORK_DRUMSTICK_BONE'));
+  drumstick.add(makePartMesh(new THREE.CylinderGeometry(0.038, 0.046, 0.64, 8), PORK_MATS.bone, 'PORK_DRUMSTICK_BONE'));
   const meatClub = makePartMesh(new THREE.SphereGeometry(0.22, 12, 10), PORK_MATS.meat, 'PORK_DRUMSTICK_MEAT');
   meatClub.scale.set(0.95, 1.38, 0.95);
   meatClub.position.set(0, 0.44, 0);
   drumstick.add(meatClub);
-  const ironBand = makePartMesh(new THREE.TorusGeometry(0.215, 0.026, 6, 12), PORK_MATS.iron, 'PORK_CLUB_BAND');
-  ironBand.rotation.x = Math.PI * 0.5;
-  ironBand.position.set(0, 0.44, 0);
-  drumstick.add(ironBand);
+  for (const by of [0.34, 0.54]) {
+    const ironBand = makePartMesh(new THREE.TorusGeometry(0.215, 0.026, 6, 12), PORK_MATS.iron, `PORK_CLUB_BAND_${by}`);
+    ironBand.rotation.x = Math.PI * 0.5;
+    ironBand.position.set(0, by, 0);
+    drumstick.add(ironBand);
+  }
+  const clubCrownSpike = makePartMesh(new THREE.ConeGeometry(0.048, 0.16, 5), PORK_MATS.gold, 'PORK_CLUB_SPIKE');
+  clubCrownSpike.position.set(0, 0.78, 0);
+  drumstick.add(clubCrownSpike);
   const cleaverEdge = makePartMesh(
-    createExtrudedGeo([[0.16, -0.18], [0.36, -0.14], [0.40, 0.16], [0.16, 0.22]], 0.028, 0.006),
+    createExtrudedGeo([[0.16, -0.20], [0.38, -0.15], [0.42, 0.18], [0.16, 0.24]], 0.030, 0.006),
     PORK_MATS.iron, 'PORK_CLEAVER_CREST'
   );
   cleaverEdge.position.set(0, 0.44, 0);
@@ -554,7 +720,7 @@ export function createPorkKing3DRig() {
   // Left-Hand Iron Butcher's Meat-Hook Ring (`weapon_L`, used in A04 Hook Pull & A03 Cauldron Heave)
   const meatHook = new THREE.Group();
   meatHook.position.set(0, -0.02, 0.06);
-  meatHook.add(makePartMesh(new THREE.TorusGeometry(0.11, 0.020, 6, 12, Math.PI * 1.35), PORK_MATS.iron, 'PORK_BUTCHER_HOOK'));
+  meatHook.add(makePartMesh(new THREE.TorusGeometry(0.125, 0.022, 6, 12, Math.PI * 1.35), PORK_MATS.iron, 'PORK_BUTCHER_HOOK'));
   bones.weapon_L.add(meatHook);
 
   bones.upper_arm_R.rotation.set(-0.42, 0.12, -0.24);

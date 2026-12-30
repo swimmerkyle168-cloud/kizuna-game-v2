@@ -190,3 +190,24 @@ Assuming we shipped the current codebase commercially without fixing the gaps ab
 1. **Decompose Monoliths:** Split `KIZUNA.html`, `KIZUNA_CHARACTER_FORGE.html`, `KIZUNA_CREATOR_SANDBOX.html`, `boss_director.mjs`, and `kizuna_modular_part_kit.mjs` into bundled feature modules.
 2. **15-Minute Golden Path Onboarding + Accessibility:** Progressive system unlocks, full gamepad UI navigation, key rebinding, colorblind telegraph patterns, UI scale, and extracted i18n string tables.
 3. **Online Co-op & Release Packaging:** Add relay/WebRTC lobby codes + latency soak testing, crash diagnostics, desktop/store wrapper, and closed-beta telemetry before 1.0 launch.
+
+---
+
+## Part 5: Wave 1–3 Blocker Closure & 12-Month Premortem Governance Addendum (2026-12-28)
+
+### Blocker Closure Status (10/10 Remediation Applied)
+1. **Sandbox Boot & HTML Inline Script Gate:** Repaired missing closing parenthesis in `KIZUNA_CREATOR_SANDBOX.html`, replaced broken `/kizuna-2-handoff/...` dynamic imports with `/src/shared/...`, fixed `pipeline/approved_boss_baselines.json` path, and wired `scripts/check_html_inline_scripts.mjs` into `npm run lint` and `npm run build`.
+2. **Sandbox, Unified Studio & Cold Review Previews:** Wired live Boss, Creature, Hero, Mob, Item, and Projectile (`.kpack.json`) previews across `KIZUNA_CREATOR_SANDBOX.html`, `src/forge/unified_studio_ui.mjs`, and `KIZUNA_COLD_REVIEW.html` (`drawScaleComparisonRuler()` now renders real decoded `boss_wobble` and `boss_honeybear` sprites instead of placeholder boxes).
+3. **Black WebGL Canvas Recovery:** Added persistent 2D snapshot buffering (`_lastTitleRenderCanvas`), immediate initial title/forge WebGL ASCII renders before async warmup, async stone texture re-render trigger, and software-WebGL (`isSoftwareGl`) shadow/compile guards across `/play` and `/forge`.
+4. **Citadel `6×8` Stonework & Outline Restraint:** Restored `LEGIBLE_GLYPH_CELL_W = 6`, `LEGIBLE_GLYPH_CELL_H = 8` (`240×113` at `1440×900`, `1,296,000` micro-samples), stabilized `STONE` (`matId < 0.25`) into `6×3` macro ashlar courses with suppressed shadow noise, and disabled internal masonry double-outlining in favor of single-sided outer depth silhouettes.
+5. **Wave 1 Bottom HUD Overlap:** Routed unlocked boss intro captions to the top banner in `arena_renderer.mjs` and hid `#hud-dacer-lore` during active cues in `KIZUNA.html`.
+6. **Capeless Happi Redesign (`REMOVE THE CAPE`):** Removed the cape from default Happi across `kizuna_avatars_mobs_items_3d.mjs`, `save_codex.mjs`, `title_citadel_scene.mjs`, `KIZUNA_CHARACTER_FORGE.html`, `KIZUNA_COLD_REVIEW.html`, and rebuilt `models/pack/core_heroes.kpack.json` (+ `.br`) with 3 capeless design candidates (`happi_capeless_duelist_sash`, `happi_capeless_brigandine`, `happi_capeless_archivist_vest`).
+7. **Stub `.kpack.json` Population:** Replaced the 3 KB stub bundles with full 38°-pitched packs (`boss_gatekeeper.kpack.json` 8.1 MB, `boss_storm.kpack.json` 7.4 MB, `core_secrets.kpack.json` 511 KB + `.br` sidecars) without mutating any SHA-256-locked packs.
+8. **Unit Test & Reference Skill Reconciliation:** Restored `overheadPoolX` skylight shaft in `cinematics_tutorial.mjs` and added explicit `3-Authority Split`, `NOT_MOUNTED_ON_DISK`, and 6 `WAVE6_REFS` documentation in `.github/skills/anvil2d-master-art-department/`.
+9. **Anvil2D Standalone SDK Closure & Scaffolder:** Updated `scripts/build_dual_releases.mjs` with transitive relative-import closure (`brokenRelativeImports.length === 0`) and added `scripts/create_anvil2d_project.mjs`.
+10. **Playable Non-KIZUNA Engine Demo:** Upgraded `examples/non_kizuna_engine_demo/` into playable 60 Hz Canvas2D ASCII arena *Starward Bastion* powered strictly by `src/engine/index.mjs` while preserving deterministic `runNonKizunaDemo(4242)`.
+
+### Remaining Structural Risks (Tracked by Independent Premortem)
+- Creator visual approval (`CREATOR_APPROVED`) cannot be self-certified by automated scripts or agents.
+- Monolithic HTML files (`KIZUNA_CREATOR_SANDBOX.html`, `KIZUNA_CHARACTER_FORGE.html`, `KIZUNA.html`) and large uncompressed `.kpack.json` assets (`~431.5 MB` raw / `.br` compressed) remain active medium-term release engineering risks requiring staged modularization and hardware-GPU frame-pacing verification.
+

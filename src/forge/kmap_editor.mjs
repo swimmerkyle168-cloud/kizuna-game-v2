@@ -44,11 +44,30 @@ function esc(s) {
 export function mountKmapEditor(containerEl, opts = {}) {
   if (!containerEl) return null;
 
-  let kmap = normalizeKmap(opts.initialKmap || createDefaultKmap());
+  const storageKey = typeof opts.storageKey === 'string' && opts.storageKey.trim() ? opts.storageKey.trim() : null;
+  let initialRaw = opts.initialKmap;
+  if (!initialRaw && storageKey) {
+    try {
+      const saved = globalThis.localStorage?.getItem(storageKey);
+      if (saved) initialRaw = JSON.parse(saved);
+    } catch {}
+  }
+  let kmap = normalizeKmap(initialRaw || createDefaultKmap());
   let activeTool = 'region';
   let selectedTriggerId = kmap.triggers[0]?.id || null;
 
+  const persistDraft = () => {
+    if (!storageKey) return false;
+    try {
+      globalThis.localStorage?.setItem(storageKey, JSON.stringify(kmap));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const emitChange = (action, detail) => {
+    persistDraft();
     if (typeof opts.onChange === 'function') {
       opts.onChange(structuredClone(kmap), { action, detail });
     }
@@ -401,7 +420,22 @@ export function mountKmapEditor(containerEl, opts = {}) {
     setKmap(next) {
       kmap = normalizeKmap(next || createDefaultKmap());
       selectedTriggerId = kmap.triggers[0]?.id || null;
+      persistDraft();
       render();
+    },
+    saveDraft: persistDraft,
+    loadDraft() {
+      if (!storageKey) return null;
+      try {
+        const saved = globalThis.localStorage?.getItem(storageKey);
+        if (!saved) return null;
+        kmap = normalizeKmap(JSON.parse(saved));
+        selectedTriggerId = kmap.triggers[0]?.id || null;
+        render();
+        return structuredClone(kmap);
+      } catch {
+        return null;
+      }
     },
     render,
   };

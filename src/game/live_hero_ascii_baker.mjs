@@ -660,21 +660,28 @@ export function bakeLiveHeroAsciiSprite(heroBase = 'sev', appearance = null, dir
 
       if (!bestN || !bestRgb) continue;
 
-      // Dual Scene-Matched Lighting via cartridge-era 256-entry LUTs (cool portal rim + warm brazier graze)
-      const diff = Math.max(0, bestN.nx * lx + bestN.ny * ly + bestN.nz * lz);
+      // Dual Scene-Matched 3-Point Lighting via cartridge-era 256-entry LUTs
+      // Includes physical overhead oculus/sky fill + rear lantern bounce when hero faces North so the back never crushes dark.
+      const isBackView = dir === 'N' || dir === 'NE' || dir === 'NW';
+      const baseDiff = Math.max(0, bestN.nx * lx + bestN.ny * ly + bestN.nz * lz);
+      const backFill = isBackView
+        ? (0.24 + Math.max(0, bestN.ny) * 0.36 + Math.max(0, bestN.nz) * 0.20)
+        : (Math.max(0, bestN.ny) * 0.14);
+      const diff = Math.min(1.18, Math.max(baseDiff, backFill) + (isBackView ? baseDiff * 0.28 : 0));
       const specIdx = Math.round(clamp01(bestN.nz * 0.76 + bestN.ny * 0.44 - bestN.nx * 0.34) * 255);
       const spec = _SPEC_POW9_LUT[specIdx] * bestSpec;
       const edgeIdx = Math.round((1 - clamp01(bestN.nz)) * 255);
-      const coolRim = _EDGE_POW18_LUT[edgeIdx] * (0.48 + Math.max(0, bestN.ny) * 0.42);
-      const warmBounce = _EDGE_POW20_LUT[edgeIdx] * Math.max(0, Math.abs(bestN.nx) * 0.72 - bestN.ny * 0.25);
-      const finalRgb = shadeRgb(bestRgb, diff, spec, coolRim, [148, 226, 255], bestAo, warmBounce, [255, 178, 88]);
+      const coolRim = _EDGE_POW18_LUT[edgeIdx] * ((isBackView ? 0.68 : 0.48) + Math.max(0, bestN.ny) * 0.46);
+      const warmBounce = _EDGE_POW20_LUT[edgeIdx] * Math.max(0, Math.abs(bestN.nx) * (isBackView ? 0.84 : 0.72) - bestN.ny * 0.22);
+      const finalRgb = shadeRgb(bestRgb, diff, spec, coolRim, [156, 234, 236], Math.max(bestAo, isBackView ? 0.84 : 0.72), warmBounce, [255, 186, 96]);
 
       // Pure luminous transparent ASCII glyphs (ZERO opaque fillRect blocks — matches Lina/Frost standard!)
       const lum = (0.2126 * finalRgb[0] + 0.7152 * finalRgb[1] + 0.0722 * finalRgb[2]) / 255;
       const chiaroscuroLift = _CHIARO_POW108_LUT[Math.round(clamp01(lum) * 255)];
-      const liftR = Math.min(255, Math.max(8, Math.round(finalRgb[0] * (0.94 + chiaroscuroLift * 0.24) + 4)));
-      const liftG = Math.min(255, Math.max(8, Math.round(finalRgb[1] * (0.94 + chiaroscuroLift * 0.24) + 4)));
-      const liftB = Math.min(255, Math.max(8, Math.round(finalRgb[2] * (0.94 + chiaroscuroLift * 0.24) + 6)));
+      const backMinBoost = isBackView ? 18 : 6;
+      const liftR = Math.min(255, Math.max(backMinBoost, Math.round(finalRgb[0] * (0.96 + chiaroscuroLift * 0.24) + (isBackView ? 10 : 4))));
+      const liftG = Math.min(255, Math.max(backMinBoost, Math.round(finalRgb[1] * (0.96 + chiaroscuroLift * 0.24) + (isBackView ? 11 : 4))));
+      const liftB = Math.min(255, Math.max(backMinBoost + 4, Math.round(finalRgb[2] * (0.96 + chiaroscuroLift * 0.24) + (isBackView ? 14 : 6))));
 
       // Full 70+ character chiaroscuro calligraphic ramp + directional edge ink alignment (zero random jitter)
       let ch;
@@ -691,14 +698,14 @@ export function bakeLiveHeroAsciiSprite(heroBase = 'sev', appearance = null, dir
         ch = HD_RAMP[ri];
       }
 
-      // Material-matched backing strictly inside each occupied integer-aligned cell (zero bleed outside cell)
-      const ur = Math.round(liftR * 0.22);
-      const ug = Math.round(liftG * 0.22);
-      const ub = Math.round(liftB * 0.26);
-      ctx.fillStyle = `rgba(${ur},${ug},${ub},0.88)`;
+      // Neutral obsidian cell occlusion only (ZERO chromatic background box — 100% of color lives on glyphs)
+      ctx.fillStyle = 'rgba(4,6,11,0.90)';
       ctx.fillRect(Math.floor(px), Math.floor(py), Math.ceil(cellW), Math.ceil(cellH));
 
-      ctx.fillStyle = `rgb(${liftR},${liftG},${liftB})`;
+      const gr = Math.min(255, Math.round(liftR * 1.12 + 6));
+      const gg = Math.min(255, Math.round(liftG * 1.12 + 6));
+      const gb = Math.min(255, Math.round(liftB * 1.12 + 6));
+      ctx.fillStyle = `rgb(${gr},${gg},${gb})`;
       ctx.fillText(ch, Math.round(px + cellW * 0.5), Math.round(py + cellH * 0.52));
     }
   }
@@ -901,11 +908,11 @@ export function bakeLiveHeroAsciiFaceInset(heroBase = 'sev', appearance = null) 
       const lit = shadeRgb(rgb, diff, 0.15, rim, pal.trim, 1.0);
       const lum = (0.2126 * lit[0] + 0.7152 * lit[1] + 0.0722 * lit[2]) / 255;
 
-      ctx.fillStyle = `rgba(${(lit[0] * 0.25) | 0},${(lit[1] * 0.25) | 0},${(lit[2] * 0.25) | 0},0.88)`;
+      ctx.fillStyle = 'rgba(4,6,11,0.90)';
       ctx.fillRect(Math.floor(px), Math.floor(py), Math.ceil(cellW), Math.ceil(cellH));
 
       const ri = Math.max(4, Math.min(rampLen, Math.round((0.20 + lum * 0.78) * rampLen)));
-      ctx.fillStyle = `rgb(${lit[0]},${lit[1]},${lit[2]})`;
+      ctx.fillStyle = `rgb(${Math.min(255, Math.round(lit[0] * 1.12 + 6))},${Math.min(255, Math.round(lit[1] * 1.12 + 6))},${Math.min(255, Math.round(lit[2] * 1.12 + 6))})`;
       ctx.fillText(HD_RAMP[ri], Math.round(px + cellW * 0.5), Math.round(py + cellH * 0.52));
     }
   }

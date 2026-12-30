@@ -33,6 +33,10 @@ export const BOSS_PACK_ID_ALIASES = {
   moonhowl: 'moonhowl',
   moon: 'moonhowl',
   frost: 'frost',
+  sora: 'sora',
+  gateguard: 'gatekeeper',
+  gatekeeper: 'gatekeeper',
+  storm: 'storm',
 };
 
 /**
@@ -134,6 +138,7 @@ export function rleToSandboxPacked(rle, palette = [], fallbackSockets = null) {
     g: chars.join(''),
     p: compactPalette,
     ci,
+    occupied: ci.length,
     ...(sockets ? { sockets } : {}),
   };
 }
@@ -396,9 +401,14 @@ export function convertBossKpackToSandboxBundle(rawBossId, rawPack, hdPack = nul
 // ---------------------------------------------------------------------------
 const _rawPackCache = new Map();
 const _rawPackInflight = new Map();
+const _neutralRawCache = new Map();
+const _neutralInflight = new Map();
 const _bundleCache = new Map();
+const _neutralBundleCache = new Map();
 let _hdPackCache = null;
 let _hdPackInflight = null;
+let _boss30NeutralsCache = null;
+let _boss30NeutralsInflight = null;
 
 async function fetchJsonSafe(url) {
   const res = await fetch(url, { credentials: 'same-origin' });
@@ -425,6 +435,33 @@ export function getCachedHdAsciiProjectilePack() {
   return _hdPackCache;
 }
 
+export async function loadBoss30NeutralsPack() {
+  if (_boss30NeutralsCache) return _boss30NeutralsCache;
+  if (_boss30NeutralsInflight) return _boss30NeutralsInflight;
+  _boss30NeutralsInflight = fetchJsonSafe('/models/pack/boss_30_neutrals.kpack.json')
+    .then((data) => {
+      if (data && typeof data === 'object') {
+        _boss30NeutralsCache = data;
+        for (const [k, v] of Object.entries(data)) {
+          if (k === 'bakePitchDeg' || !v || typeof v !== 'object') continue;
+          if (k === 'core_insects' && v.entities) {
+            for (const eid of Object.keys(v.entities)) {
+              _neutralRawCache.set(`core_insects:${eid}`, v);
+            }
+          } else {
+            _neutralRawCache.set(`${k}:${k.replace(/^boss_/, '')}`, v);
+          }
+        }
+      }
+      return _boss30NeutralsCache;
+    })
+    .catch(() => null)
+    .finally(() => {
+      _boss30NeutralsInflight = null;
+    });
+  return _boss30NeutralsInflight;
+}
+
 async function fetchRawPack(packKey) {
   if (_rawPackCache.has(packKey)) return _rawPackCache.get(packKey);
   if (_rawPackInflight.has(packKey)) return _rawPackInflight.get(packKey);
@@ -441,12 +478,50 @@ async function fetchRawPack(packKey) {
   return p;
 }
 
-export async function loadBossPackForSandbox(rawBossId) {
+export async function fetchNeutralBossPack(rawBossId) {
+  const info = resolveBossPackInfo(rawBossId);
+  if (!info) return null;
+  if (_rawPackCache.has(info.packKey)) return _rawPackCache.get(info.packKey);
+
+  const nKey = `${info.packKey}:${info.canonicalId}`;
+  if (_neutralRawCache.has(nKey)) return _neutralRawCache.get(nKey);
+  if (_neutralInflight.has(nKey)) return _neutralInflight.get(nKey);
+
+  const p = fetchJsonSafe(`/api/sandbox/boss-neutral/${encodeURIComponent(info.bossId)}`)
+    .then((data) => {
+      if (data && (data.neutral || data.entities)) {
+        _neutralRawCache.set(nKey, data);
+        return data;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .then((data) => data || fetchRawPack(info.packKey))
+    .finally(() => {
+      _neutralInflight.delete(nKey);
+    });
+  _neutralInflight.set(nKey, p);
+  return p;
+}
+
+export async function loadBossPackForSandbox(rawBossId, options = {}) {
   const info = resolveBossPackInfo(rawBossId);
   if (!info) return null;
 
   const cacheKey = `${info.packKey}:${info.canonicalId}`;
   if (_bundleCache.has(cacheKey)) return _bundleCache.get(cacheKey);
+
+  if (options && options.neutralOnly) {
+    if (_neutralBundleCache.has(cacheKey)) return _neutralBundleCache.get(cacheKey);
+    const neutralRaw = await fetchNeutralBossPack(rawBossId);
+    if (!neutralRaw) return null;
+    const bundle = convertBossKpackToSandboxBundle(rawBossId, neutralRaw, null);
+    if (bundle) {
+      bundle.isNeutralOnly = true;
+      _neutralBundleCache.set(cacheKey, bundle);
+    }
+    return bundle;
+  }
 
   const [rawPack, hdPack] = await Promise.all([
     fetchRawPack(info.packKey),
@@ -457,6 +532,192 @@ export async function loadBossPackForSandbox(rawBossId) {
   const bundle = convertBossKpackToSandboxBundle(rawBossId, rawPack, hdPack);
   if (bundle) _bundleCache.set(cacheKey, bundle);
   return bundle;
+}
+
+export function convertEntityPackToSandboxFixtures(rawPack, options = {}) {
+  if (!rawPack || typeof rawPack !== 'object' || !rawPack.entities || typeof rawPack.entities !== 'object') {
+    return [];
+  }
+  const palette = Array.isArray(rawPack.palette) && rawPack.palette.length > 0 ? rawPack.palette : ['#f8fafc'];
+  const entityClass = options.entityClass || null;
+  const flagKey = options.flagKey || null;
+  const out = [];
+
+  for (const [entryKey, entity] of Object.entries(rawPack.entities)) {
+    if (!entity || typeof entity !== 'object') continue;
+    const id = String(entity.id || entryKey);
+    const directions = {};
+    let fallbackPacked = null;
+
+    for (const d of DIR8) {
+      const dirSocket = entity.neutralSockets?.[d] || entity.neutralSockets?.S || null;
+      const rle = entity.dirs?.[d] || entity.poses?.idle?.[d] || null;
+      const packed = rleToSandboxPacked(rle, palette, dirSocket);
+      if (packed) {
+        if (!fallbackPacked) fallbackPacked = packed;
+        directions[d] = packed;
+        const compassKey = DIR_COMPASS_MAP[d];
+        if (compassKey) {
+          directions[compassKey] = {
+            ascii_108: packed,
+            ascii_128: packed,
+            cols: packed.cols,
+            rows: packed.rows,
+          };
+        }
+      }
+    }
+
+    if (!fallbackPacked) continue;
+    for (const d of DIR8) {
+      if (!directions[d]) directions[d] = fallbackPacked;
+      const compassKey = DIR_COMPASS_MAP[d];
+      if (compassKey && !directions[compassKey]) {
+        directions[compassKey] = {
+          ascii_108: fallbackPacked,
+          ascii_128: fallbackPacked,
+          cols: fallbackPacked.cols,
+          rows: fallbackPacked.rows,
+        };
+      }
+    }
+
+    const pose_directions = {};
+    if (entity.poses && typeof entity.poses === 'object') {
+      for (const [poseName, poseDirs] of Object.entries(entity.poses)) {
+        if (!poseDirs || typeof poseDirs !== 'object') continue;
+        const mappedPose = {};
+        let poseFallback = null;
+        for (const d of DIR8) {
+          const packed = rleToSandboxPacked(poseDirs[d], palette);
+          if (packed) {
+            if (!poseFallback) poseFallback = packed;
+            mappedPose[d] = packed;
+          }
+        }
+        if (poseFallback) {
+          for (const d of DIR8) {
+            if (!mappedPose[d]) mappedPose[d] = poseFallback;
+          }
+          pose_directions[poseName] = mappedPose;
+        }
+      }
+    }
+
+    const sPacked = directions.S || fallbackPacked;
+    const sCols = Math.max(1, Number(sPacked.cols) || 128);
+    const sRows = Math.max(1, Number(sPacked.rows) || 74);
+    const gaCell = entity.neutralSockets?.S?.GROUND_ANCHOR?.cell || sPacked.sockets?.GROUND_ANCHOR?.cell || null;
+    const spineCol = Array.isArray(gaCell) && Number.isFinite(Number(gaCell[0]))
+      ? Number(gaCell[0])
+      : Math.round(sCols * 0.5);
+    const feetRow = Array.isArray(gaCell) && Number.isFinite(Number(gaCell[1]))
+      ? Number(gaCell[1])
+      : Math.round(sRows * 0.88);
+
+    const fixture = {
+      id,
+      name: entity.displayName || id,
+      display_name: entity.displayName || id,
+      entity_class: entity.entityClass || entityClass || 'BOSS',
+      archetype: entity.archetype || 'custom_3d',
+      accent_hex: entity.accentHex || '#38bdf8',
+      glow_hex: entity.glowHex || entity.accentHex || '#38bdf8',
+      mob_key: id.replace(/^mob_/, ''),
+      projectile_key: entity.projectileKey || null,
+      visual_centerline: {
+        spine_col: spineCol,
+        feet_row: feetRow,
+        norm_x: spineCol / sCols,
+        norm_feet_y: feetRow / sRows,
+        norm_core_y: Math.max(0.25, (feetRow / sRows) * 0.54),
+      },
+      directions,
+      pose_directions,
+    };
+    if (flagKey) fixture[flagKey] = true;
+    out.push(fixture);
+  }
+  return out;
+}
+
+export function convertItemsKpackToSandboxPack(rawItemsPack) {
+  if (!rawItemsPack || typeof rawItemsPack !== 'object' || !rawItemsPack.items) return null;
+  const palette = Array.isArray(rawItemsPack.palette) && rawItemsPack.palette.length > 0
+    ? rawItemsPack.palette
+    : ['#f8fafc'];
+
+  const items = {};
+  for (const [itemType, angles] of Object.entries(rawItemsPack.items || {})) {
+    if (!angles || typeof angles !== 'object') continue;
+    const angleOut = {};
+    for (const [angleKey, rle] of Object.entries(angles)) {
+      const packed = rleToSandboxPacked(rle, palette);
+      if (packed) angleOut[angleKey] = packed;
+    }
+    if (Object.keys(angleOut).length > 0) items[itemType] = angleOut;
+  }
+
+  const weapon_projectiles = {};
+  for (const [wpType, rle] of Object.entries(rawItemsPack.weaponProjectiles || {})) {
+    const packed = rleToSandboxPacked(rle, palette);
+    if (packed) weapon_projectiles[wpType] = packed;
+  }
+
+  const special_spells = {};
+  for (const [spellKey, frames] of Object.entries(rawItemsPack.specialSpells || {})) {
+    if (!frames || typeof frames !== 'object') continue;
+    const f0 = rleToSandboxPacked(frames.f0, palette);
+    const f1 = rleToSandboxPacked(frames.f1 || frames.f0, palette);
+    if (f0) {
+      special_spells[spellKey] = { f0, f1: f1 || f0 };
+    }
+  }
+
+  return {
+    schema: rawItemsPack.schema || 'kizuna_core_items_kpack_v1',
+    packId: rawItemsPack.packId || 'core_items',
+    items,
+    weapon_projectiles,
+    special_spells,
+  };
+}
+
+let _coreFixturesBundlePromise = null;
+let _coreFixturesBundleCache = null;
+
+export async function loadCoreFixturesBundleForSandbox() {
+  if (_coreFixturesBundleCache) return _coreFixturesBundleCache;
+  if (_coreFixturesBundlePromise) return _coreFixturesBundlePromise;
+  _coreFixturesBundlePromise = Promise.all([
+    fetchRawPack('core_insects'),
+    fetchRawPack('core_heroes'),
+    fetchRawPack('core_mobs'),
+    fetchRawPack('core_items'),
+  ])
+    .then(([insectsRaw, heroesRaw, mobsRaw, itemsRaw]) => {
+      const bundle = {
+        creatures: insectsRaw
+          ? convertEntityPackToSandboxFixtures(insectsRaw, { entityClass: 'BOSS', flagKey: '_builtinCreatureBoss' })
+          : [],
+        heroes: heroesRaw
+          ? convertEntityPackToSandboxFixtures(heroesRaw, { entityClass: 'HERO', flagKey: '_builtinHeroAvatar' })
+          : [],
+        mobs: mobsRaw
+          ? convertEntityPackToSandboxFixtures(mobsRaw, { entityClass: 'MOB', flagKey: '_builtinDungeonMob' })
+          : [],
+        d2ItemsAsciiPack: itemsRaw ? convertItemsKpackToSandboxPack(itemsRaw) : null,
+      };
+      if (bundle.creatures.length || bundle.heroes.length || bundle.mobs.length || bundle.d2ItemsAsciiPack) {
+        _coreFixturesBundleCache = bundle;
+      }
+      return bundle;
+    })
+    .catch(() => ({ creatures: [], heroes: [], mobs: [], d2ItemsAsciiPack: null }))
+    .finally(() => {
+      _coreFixturesBundlePromise = null;
+    });
+  return _coreFixturesBundlePromise;
 }
 
 export function getCachedBossBundleForSandbox(rawBossId) {
@@ -476,7 +737,12 @@ if (typeof window !== 'undefined') {
     resolveBossPackInfo,
     rleToSandboxPacked,
     convertBossKpackToSandboxBundle,
+    convertEntityPackToSandboxFixtures,
+    convertItemsKpackToSandboxPack,
     loadBossPackForSandbox,
+    loadBoss30NeutralsPack,
+    fetchNeutralBossPack,
+    loadCoreFixturesBundleForSandbox,
     loadHdAsciiProjectilePack,
     getCachedHdAsciiProjectilePack,
     getCachedBossBundleForSandbox,

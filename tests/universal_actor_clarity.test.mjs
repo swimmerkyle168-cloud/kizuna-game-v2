@@ -42,17 +42,17 @@ test('1. Flood-fill enclosed hole detector seals multi-cell hollow torsos withou
   assert.equal(enclosed[cCols - 1], 0);
 });
 
-test('2. Hue-harmonized opaque actor underlay stays inside [0.94..0.98] obsidian-navy blend range', () => {
+test('2. Hue-harmonized opaque actor underlay stays inside [0..1] obsidian-navy blend range', () => {
   const cool = deriveActorOpaqueUnderlayStyle('#7dd3fc', 0.96);
   const warm = deriveActorOpaqueUnderlayStyle('#fb923c', 0.96);
-  const clampedLow = deriveActorOpaqueUnderlayStyle('#ffffff', 0.1);
-  const clampedHigh = deriveActorOpaqueUnderlayStyle('#ffffff', 1.0);
+  const clampedLow = deriveActorOpaqueUnderlayStyle('#ffffff', -0.2);
+  const clampedHigh = deriveActorOpaqueUnderlayStyle('#ffffff', 1.4);
 
   assert.match(cool, /^rgba\(\d+, \d+, \d+, 0\.96\)$/);
   assert.match(warm, /^rgba\(\d+, \d+, \d+, 0\.96\)$/);
   assert.notEqual(cool, warm, 'Underlay must subtly hue-harmonize with actor pigment');
-  assert.ok(clampedLow.endsWith('0.94)'));
-  assert.ok(clampedHigh.endsWith('0.98)'));
+  assert.ok(clampedLow.endsWith('0.00)'));
+  assert.ok(clampedHigh.endsWith('1.00)'));
 });
 
 test('3. drawActorDarkRimContour uses WeakMap-cached silhouette canvas and blits all 8 directions with zero per-frame allocs', () => {
@@ -86,16 +86,16 @@ test('3. drawActorDarkRimContour uses WeakMap-cached silhouette canvas and blits
       drawImage(_img, x, y) { draws.push([Number(x.toFixed(2)), Number(y.toFixed(2))]); },
     };
 
-    const ok1 = drawActorDarkRimContour(ctx, src, 10, 20, 48, 64, 1.5, 0.90, '#03060a');
+    const ok1 = drawActorDarkRimContour(ctx, src, 10, 20, 48, 64, 1.0, 0.45, '#03060a');
     assert.equal(ok1, true);
-    assert.equal(draws.length, 8, 'Must blit 4 orthogonal + 4 diagonal rim passes');
+    assert.equal(draws.length, 4, 'Must blit 4 orthogonal rim passes');
     assert.equal(created.length, 1, 'First call caches exactly 1 silhouette canvas');
     assert.equal(ctx.globalAlpha, 1.0, 'Must restore caller globalAlpha');
 
     draws.length = 0;
-    const ok2 = drawActorDarkRimContour(ctx, src, 10, 20, 48, 64, 1.5, 0.90, '#03060a');
+    const ok2 = drawActorDarkRimContour(ctx, src, 10, 20, 48, 64, 1.0, 0.45, '#03060a');
     assert.equal(ok2, true);
-    assert.equal(draws.length, 8);
+    assert.equal(draws.length, 4);
     assert.equal(created.length, 1, 'Subsequent frames MUST reuse cached silhouette (zero alloc)');
   } finally {
     globalThis.document = prevDoc;

@@ -14,12 +14,12 @@ export function typographicQuotes(str) {
 }
 
 export const DACERD_STORY = Object.freeze([
-  { wave: 1,  speaker: 'Dacer',  title: 'Outer Ash Threshold',   line: typographicQuotes('“Below the sinkhole, courtyard flagstones still bear Happi’s first landing scars—five Signs keep the deeper lock shut.”') },
+  { wave: 1,  speaker: 'Dacer',  title: 'Outer Ash Threshold',   line: typographicQuotes('“Below the sinkhole, courtyard flagstones still bear Happi’s first landing scars—five Signs drift to different chambers on every climb, keeping the deeper lock shut.”') },
   { wave: 2,  speaker: 'Frost',  title: 'Rime Sanctuary',        line: typographicQuotes('“Ice preserves what grief refuses to bury—memory crystallized like contraband amber. Step softly over her shelf.”') },
   { wave: 3,  speaker: 'Ronin',  title: 'Broken Scabbard',       line: typographicQuotes('“Forged steel remembers every oath broken before the outer bulkhead slammed shut.”') },
-  { wave: 4,  speaker: 'Isoka',  title: 'First Sign — Echo',     line: typographicQuotes('“Sahra crossed this gallery wearing a tattered crimson ribbon; look beneath the mirror shard for the Sign of Echo.”') },
+  { wave: 4,  speaker: 'Isoka',  title: 'Hall of Mirrors',       line: typographicQuotes('“Sahra crossed this gallery and left her crimson ribbon knotted deliberately as a farewell—not torn in a struggle.”') },
   { wave: 5,  speaker: 'Moonhowl', title: 'Howling Watch',       line: typographicQuotes('“Predators read scent in snow long after an echo fades. Adaptation is the only law down here.”') },
-  { wave: 6,  speaker: 'Lina',   title: 'Twin-Dragon Hearth',    line: typographicQuotes('“She carried cinders in bare palms just to light Sahra’s descent down the iron stairwell.”') },
+  { wave: 6,  speaker: 'Lina',   title: 'Twin-Dragon Hearth',    line: typographicQuotes('“She carried cinders in bare palms to light Sahra’s descent—remembering that crimson ribbon knotted deliberately in farewell.”') },
   { wave: 7,  speaker: 'Wobble', title: 'Alchemical Vat',        line: typographicQuotes('“Half the Citadel’s synthetic reagents curdled when the vat-core split—stone and organism weeping as one.”') },
   { wave: 8,  speaker: 'Dacer',  title: 'Amber Hive',            line: typographicQuotes('“Do not mistake honey for mercy. The hive seals intruders inside living resin vaults.”') },
   { wave: 9,  speaker: 'Hornet', title: 'Stinger Vanguard',      line: typographicQuotes('“One venom-needle slows the pulse; weave cleanly inside the outer rim.”') },
@@ -33,13 +33,13 @@ export const DACERD_STORY = Object.freeze([
   { wave: 17, speaker: 'Conductor', title: 'Voltaic Pit',        line: typographicQuotes('“Raise your ear for the fourth bar; the brass solenoid discharges straight down the centerline.”') },
   { wave: 18, speaker: 'Dreadnought', title: 'Second Stone',     line: typographicQuotes('“Riveted hull-plating bound in dark sinew hides the second Summoning Stone inside its ballast.”') },
   { wave: 19, speaker: 'Indie',  title: 'Drafting Table',        line: typographicQuotes('“Blueprints stained with tea and lightning—does the Citadel mirror us, or remember something older?”') },
-  { wave: 20, speaker: 'Librarian', title: 'Fourth Sign — Quill',line: typographicQuotes('“Pressed inside the banned ledger lies the Sign of Quill, inked with Sahra’s initials.”') },
+  { wave: 20, speaker: 'Librarian', title: 'The |DACERD| Ledger', line: typographicQuotes('“The |DACERD| rune carved into the banned ledger’s spine pulses warm—an echo in Dacer’s own voice beside Sahra’s inked margin.”') },
   { wave: 21, speaker: 'Dacer',  title: 'Archive Steps',         line: typographicQuotes('“Rotation Two tightens every security ward behind us; watch for twin lanes where single bolts once flew.”') },
   { wave: 22, speaker: 'Brinebeard', title: 'Sunken Quay',        line: typographicQuotes('“Barnacles choke the anchor chain, yet his sea-shanty still rattles the soaked iron ribs.”') },
   { wave: 23, speaker: 'Leviathan', title: 'Trench Coil',        line: typographicQuotes('“Cold current warns two beats before the jaw breaches the black water.”') },
   { wave: 24, speaker: 'Thorn Djinn', title: 'Briar Lamp',       line: typographicQuotes('“Every bramble remembers the hand that pruned it—symbiosis written in sap and scar.”') },
   { wave: 25, speaker: 'Dacer',  title: 'Third Storm Stone',     line: typographicQuotes('“Canopy gold conceals the final Summoning Stone—three stones now answer the Storm.”') },
-  { wave: 26, speaker: 'Sugarplum', title: 'Fifth Sign — Ribbon',line: typographicQuotes('“Frosted lace knots around the Sign of Ribbon. Five Signs now unseal Sora Gateguard.”') },
+  { wave: 26, speaker: 'Sugarplum', title: 'Frosted Parapet',     line: typographicQuotes('“Frosted lace chills the parapet. Gather all five shifting Signs on any climb to unseal the Sanctum Gatekeeper—separate from Sora’s watch.”') },
   { wave: 27, speaker: 'Hollow Warden', title: 'Tristram Summoning Stones', line: typographicQuotes('“Three iron stones hum off the beaten path—wake all three once per climb to summon the optional Hollow Warden while the true floor boss still waits.”') },
   { wave: 28, speaker: 'Sora',   title: 'Threshold Truth',       line: typographicQuotes('“I barred this Citadel not out of malice, Happi—Sahra stepped beyond the mirror on her own terms, choosing transformation over captivity.”') },
   { wave: 29, speaker: 'Starweaver', title: 'Astral Loom',       line: typographicQuotes('“Threads of scorched gold pull orbital vectors tighter across the sanctum—memory and machinery braided in void.”') },
@@ -75,7 +75,7 @@ export const MILESTONE_DIALOGUE_BEATS = Object.freeze({
   gatekeeper: {
     bossId: 'gatekeeper',
     motifId: 'sanctum_seal_organ',
-    entrance: typographicQuotes('“Five Signs gathered. Draw blade, Happi—prove you are ready for what Sora hid behind the mirror.”'),
+    entrance: typographicQuotes('“Five Signs gathered across the shifting chambers. Draw blade, Happi—the Sanctum Gatekeeper bars what lies behind the mirror.”'),
     defeat: typographicQuotes('“The Sanctum Seal parts. Sahra’s trail lies clear ahead.”'),
   },
   storm: {

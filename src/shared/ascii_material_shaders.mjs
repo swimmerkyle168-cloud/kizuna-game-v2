@@ -392,6 +392,7 @@ export function shadeDepthNormalAsciiGrid(
   const ambRgb = opts?.ambRgb || [0.16, 0.20, 0.30];
   const edgeThr = opts?.edgeThreshold ?? 0.28;
   const underAlpha = opts?.underAlpha ?? 0.90;
+  const isFloorTile = Boolean(opts?.isFloorTile);
   const cellW = opts?.cellW ?? 4;
   const cellH = opts?.cellH ?? 4;
   const tick = Number(opts?.tick) || 0;
@@ -419,18 +420,29 @@ export function shadeDepthNormalAsciiGrid(
       const dC = depthBuf[i];
       const xL = x > 0 ? x - 1 : 0;
       const xR = x < cols - 1 ? x + 1 : cols - 1;
-      const dDx = depthBuf[y * cols + xR] - depthBuf[y * cols + xL];
-      const dDy = depthBuf[yDn * cols + x] - depthBuf[yUp * cols + x];
+      const iL = y * cols + xL;
+      const iR = y * cols + xR;
+      const iU = yUp * cols + x;
+      const iD = yDn * cols + x;
+      const dDx = depthBuf[iR] - depthBuf[iL];
+      const dDy = depthBuf[iD] - depthBuf[iU];
 
       const nx = normalXBuf[i];
       const ny = normalYBuf[i];
       const nz = normalZBuf[i];
-      const nDx = Math.abs(normalXBuf[y * cols + xR] - normalXBuf[y * cols + xL]) +
-                  Math.abs(normalYBuf[y * cols + xR] - normalYBuf[y * cols + xL]);
-      const nDy = Math.abs(normalXBuf[yDn * cols + x] - normalXBuf[yUp * cols + x]) +
-                  Math.abs(normalZBuf[yDn * cols + x] - normalZBuf[yUp * cols + x]);
+      const nDx = Math.abs(normalXBuf[iR] - normalXBuf[iL]) +
+                  Math.abs(normalYBuf[iR] - normalYBuf[iL]);
+      const nDy = Math.abs(normalXBuf[iD] - normalXBuf[iU]) +
+                  Math.abs(normalZBuf[iD] - normalZBuf[iU]);
+      const minNormDot = Math.min(
+        nx * normalXBuf[iL] + ny * normalYBuf[iL] + nz * normalZBuf[iL],
+        nx * normalXBuf[iR] + ny * normalYBuf[iR] + nz * normalZBuf[iR],
+        nx * normalXBuf[iU] + ny * normalYBuf[iU] + nz * normalZBuf[iU],
+        nx * normalXBuf[iD] + ny * normalYBuf[iD] + nz * normalZBuf[iD]
+      );
 
-      const edgeMag = Math.abs(dDx) * 1.45 + Math.abs(dDy) * 1.45 + (nDx + nDy) * 0.65;
+      const edgeMag = Math.abs(dDx) * 1.45 + Math.abs(dDy) * 1.45 + (nDx + nDy) * 0.65 + (isFloorTile ? 0 : Math.max(0, 0.72 - minNormDot) * 1.35);
+      const creviceAo = (!isFloorTile && minNormDot < 0.72) ? Math.max(0.56, 1.0 - (0.72 - minNormDot) * 0.85) : 1.0;
       const keyDot = Math.max(0, nx * keyX + ny * keyY + nz * keyZ);
       const rimDot = Math.max(0, Math.pow(Math.max(0, nx * rimX + ny * rimY + nz * rimZ), 1.8));
       const isMetal = mat === ASCII_MAT_IDS.METAL;
@@ -453,13 +465,14 @@ export function shadeDepthNormalAsciiGrid(
         lr = Math.max(lr, 1.15); lg = Math.max(lg, 1.15); lb = Math.max(lb, 1.15);
       }
 
-      const r = Math.min(255, Math.max(0, Math.round(aR * lr + spec * (isLiquid ? 110 : 185))));
-      const g = Math.min(255, Math.max(0, Math.round(aG * lg + spec * (isLiquid ? 150 : 190))));
-      const b = Math.min(255, Math.max(0, Math.round(aB * lb + spec * (isLiquid ? 210 : 205))));
+      const floorShadeMul = isFloorTile ? 0.84 : creviceAo;
+      const r = Math.min(255, Math.max(0, Math.round((aR * lr + spec * (isLiquid ? 110 : 185)) * floorShadeMul)));
+      const g = Math.min(255, Math.max(0, Math.round((aG * lg + spec * (isLiquid ? 150 : 190)) * floorShadeMul)));
+      const b = Math.min(255, Math.max(0, Math.round((aB * lb + spec * (isLiquid ? 210 : 205)) * floorShadeMul)));
       const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 
       let ch;
-      if (edgeMag > edgeThr && mat !== ASCII_MAT_IDS.LIQUID) {
+      if (edgeMag > edgeThr && mat !== ASCII_MAT_IDS.LIQUID && !isFloorTile) {
         const ax = Math.abs(dDx) + nDx * 0.45;
         const ay = Math.abs(dDy) + nDy * 0.45;
         if (ax > ay * 1.35) ch = _DEPTH_NORMAL_DIR_CHARS[0]; // '|'
@@ -474,6 +487,11 @@ export function shadeDepthNormalAsciiGrid(
         ch = _DEPTH_NORMAL_FOL_CHARS[idxF];
       } else if (spec > 0.55) {
         ch = spec > 0.78 ? '*' : '+';
+      } else if (isFloorTile && mat === ASCII_MAT_IDS.STONE) {
+        // Calm sparse stone ground stipples (' ', '·', '.', ':', ';') so arena floor stays subordinate to vertical props & fighters
+        const seamCue = (Math.abs(dDx) + Math.abs(dDy)) > 0.22;
+        if (seamCue) ch = (lum > 0.24) ? ':' : '.';
+        else ch = (lum < 0.16) ? ' ' : (lum < 0.30 ? '·' : (lum < 0.46 ? '.' : ':'));
       } else {
         ch = sampleStoneStippleGlyph(lum, dDx * 0.5, dDy * 0.5, x, y);
       }
@@ -482,10 +500,15 @@ export function shadeDepthNormalAsciiGrid(
       if (ctx) {
         const px = x * cellW;
         const pyTop = y * cellH;
-        ctx.fillStyle = `rgba(${(r * 0.20) | 0},${(g * 0.20) | 0},${(b * 0.20) | 0},${underAlpha})`;
+        // Neutral obsidian cell backing (zero background hue tinting) — color & lighting live purely in glyphs
+        ctx.fillStyle = `rgba(4,6,11,${underAlpha})`;
         ctx.fillRect(px, pyTop, cellW + 0.25, cellH + 0.25);
         if (ch !== ' ') {
-          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          const boost = isFloorTile ? 1.06 : 1.18;
+          const gr = Math.min(255, Math.round(r * boost + (isFloorTile ? 4 : 8)));
+          const gg = Math.min(255, Math.round(g * boost + (isFloorTile ? 4 : 8)));
+          const gb = Math.min(255, Math.round(b * boost + (isFloorTile ? 4 : 8)));
+          ctx.fillStyle = `rgb(${gr},${gg},${gb})`;
           ctx.fillText(ch, px + cellW * 0.5, py);
         }
       }
@@ -505,11 +528,21 @@ export function shadeDepthNormalAsciiGrid(
 }
 
 export const BIOME_FOG_RGB = Object.freeze({
-  obsidian_courtyard: [6, 9, 18],
-  amber_catacombs: [20, 11, 6],
-  sunken_foundry: [18, 9, 7],
-  briar_abyss: [6, 15, 11],
-  astral_sanctum: [7, 10, 24],
+  obsidian_courtyard: [16, 23, 40],
+  rime_watch_shelf: [18, 30, 50],
+  mirror_hearth_hall: [32, 22, 32],
+  amber_catacombs: [34, 24, 14],
+  chevron_granary_nave: [38, 28, 18],
+  honeybear_pantry_crypt: [36, 26, 16],
+  sunken_foundry: [16, 26, 32],
+  voltaic_brass_pit: [24, 28, 42],
+  ledger_archive_hall: [20, 24, 38],
+  briar_abyss: [14, 28, 24],
+  sunken_timber_quay: [14, 26, 34],
+  tristram_stone_barrow: [22, 28, 26],
+  astral_sanctum: [20, 18, 40],
+  celestial_loom_deck: [28, 20, 44],
+  clockwork_oracle_spire: [22, 22, 42],
 });
 
 const _depthFogScratch = { r: 0, g: 0, b: 0, fogFactor: 0 };

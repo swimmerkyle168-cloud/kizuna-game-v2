@@ -125,16 +125,16 @@ export const BOSS_SCALE_MULTIPLIERS = Object.freeze({
   gatekeeper: 0.80,
   storm: 0.83,
   hollowwarden: 0.99,
-  forge_crimson_hornet: 1.10,
-  forge_broodmother_widow: 1.16,
-  forge_scarab_juggernaut: 1.22,
+  forge_crimson_hornet: 1.08,
+  forge_broodmother_widow: 0.74,
+  forge_scarab_juggernaut: 0.80,
 });
 
 const _BOSS_VIS_ROWS_30 = Object.freeze({
   frost: 34,
   moonhowl: 29,
   pip: 44,
-  pop: 44,
+  pop: 43,
   sugarplum: 43,
   isoka: 61,
   indie: 58,
@@ -144,7 +144,7 @@ const _BOSS_VIS_ROWS_30 = Object.freeze({
   vespa: 48,
   conductor: 55,
   librarian: 56,
-  starweaver: 56,
+  starweaver: 58,
   timeoracle: 54,
   wobble: 45,
   brinebeard: 56,
@@ -152,15 +152,15 @@ const _BOSS_VIS_ROWS_30 = Object.freeze({
   thorndjinn: 47,
   lina_reverse: 44,
   dreadnot: 56,
-  porkking: 58,
+  porkking: 59,
   gargantua: 52,
   leviathan: 48,
-  gatekeeper: 56,
-  storm: 55,
+  gatekeeper: 54,
+  storm: 53,
   hollowwarden: 48,
-  forge_crimson_hornet: 34,
-  forge_broodmother_widow: 34,
-  forge_scarab_juggernaut: 34,
+  forge_crimson_hornet: 31,
+  forge_broodmother_widow: 53,
+  forge_scarab_juggernaut: 52,
 });
 
 export const BOSS_VISIBLE_BODY_METRICS = Object.freeze(
@@ -253,8 +253,8 @@ export function resolveEntityScaleProfileKey(entityKind = 'hero', subId = '', do
   }
   if (kind === 'npc') return 'npc';
   if (kind === 'mob' || kind === 'enemy' || kind.startsWith('mob_')) {
-    if (kind === 'mob_swarmer' || sub === 'swarmer') return 'mob_swarmer';
-    if (kind === 'mob_brute' || sub === 'brute') return 'mob_brute';
+    if (kind === 'mob_swarmer' || sub === 'swarmer' || /orb|wisp|bee|insect|swarmer|flying|fairy|saturn|mirror|scarab/.test(sub)) return 'mob_swarmer';
+    if (kind === 'mob_brute' || sub === 'brute' || /heavy|tank|mech|pig_elite|brute|golem|ogre|juggernaut/.test(sub)) return 'mob_brute';
     return 'mob_standard';
   }
   if (kind === 'boss' || kind.startsWith('boss_')) {
@@ -396,6 +396,45 @@ export const MOB_TARGET_FROST_RATIOS = Object.freeze({
   standard: 0.70,
   brute: 0.88,
 });
+
+/**
+ * Exact measured visible body rows from models/pack/core_mobs.kpack.json (at cellH = 4.05 px).
+ * Eliminates raw bounding-box variance across mobs (44–61 rows) so swarmers, standard mobs,
+ * and heavy brutes maintain crisp Frost-anchored hierarchy in combat and Unified Forge.
+ */
+export const MOB_VISIBLE_BODY_ROWS = Object.freeze({
+  mob_shambler: 49,
+  mob_sprinter: 58,
+  mob_tank: 60,
+  mob_mech: 59,
+  mob_ghost: 49,
+  mob_pig: 55,
+  mob_pig_elite: 61,
+  mob_mr_saturn: 46,
+  mob_gold_mob: 55,
+  mob_scarab: 55,
+  mob_bee: 45,
+  mob_wisp: 44,
+  mob_snake: 53,
+  mob_nutcracker: 46,
+  mob_mirror: 49,
+});
+
+export function resolveNormalizedMobScale(mobIdOrArchetype = 'mob_shambler', archetype = '', cellH = FROST_VISIBLE_BODY_BENCHMARK.cellH) {
+  const normId = String(mobIdOrArchetype || '').toLowerCase();
+  const key = normId.startsWith('mob_') ? normId : `mob_${normId}`;
+  const visRows = MOB_VISIBLE_BODY_ROWS[key] || 52;
+  const tierKey = resolveEntityScaleProfileKey('mob', `${normId} ${archetype}`, '2d');
+  const ratio = tierKey === 'mob_swarmer'
+    ? MOB_TARGET_FROST_RATIOS.swarmer
+    : (tierKey === 'mob_brute' ? MOB_TARGET_FROST_RATIOS.brute : MOB_TARGET_FROST_RATIOS.standard);
+  return computeNormalizedRenderScale({
+    visRows,
+    targetRatioVsFrost: ratio,
+    cellH,
+    frostRenderedBodyH: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
+  });
+}
 
 /**
  * Measures the bounding box of non-empty ASCII cells from a packed grid

@@ -27,7 +27,7 @@ description: Enforce a single canonical orthographic pitch (38°) across 3D came
 4. **Unify Collision & Telegraph Primitives:**
    - Implement `pointTestCombatShape` with continuous swept segment tests (`sweptProjectileHitsCircle`) and an inner player hurtbox grace scale (`0.85`).
    - Drive floor telegraph rendering directly from active hitbox objects; clear/deactivate hitboxes at the exact frame `RECOVERY` starts.
-5. **Write an Automated Unity Test (`scripts/verify_projection_unity.mjs`):**
+5. **Write an Automated Unity Test (`scripts/verify_38deg_projection_unity.mjs`):**
    - Assert `bakePitchDeg === 38` on all packs, `|ndc| <= 0.92` (zero clipping), dual-socket presence, and `< 1e-6` round-trip projection error.
 
 ## Anti-Patterns & Pitfalls Solved

@@ -7,7 +7,8 @@ import {
   createSeededRng, getBiomeForWave, KIRBY_8_DROP_SKILLS, KIRBY_COMBO_NAMES,
   resolveDropComboSpec, DROP_SKILL_RADIUS_RULES, D2_IAS_BREAKPOINTS_PCT,
   calcD2BreakpointTierPct, calcStarMultiplier, calcSignatureStarMultiplier,
-  SECRET_SIGNS, LOCKED_SACRED_VICTORY_LINE, calcNgAutoWeaponScale,
+  SECRET_SIGNS, LOCKED_SACRED_VICTORY_LINE, BITTERSWEET_TRUE_ENDING_LINE,
+  resolveEndingDialogue, calcNgAutoWeaponScale,
 } from '../src/game/contracts.mjs';
 import {
   encodePackedFrameToRle, decodeRleFrameToSpans, rasterizeRleFrameToCanvas, KpackStreamer,
@@ -20,7 +21,7 @@ import {
 } from '../src/game/combat_engine.mjs';
 import {
   BOSS_CATALOG_28, SECRET_BOSS_CATALOG, REGULAR_24_BOSS_IDS, CITADEL_31_WAVES, createDirectorState,
-  createRunSchedule, getMainLevelEncounterDef, spawnWaveEncounter, stepBossDirector, isWaveCleared,
+  createRunSchedule, assignSignWavesForSchedule, getMainLevelEncounterDef, spawnWaveEncounter, stepBossDirector, isWaveCleared,
   getWaveDefinition, isExcelSlotTbd, spawnSecretGatekeeperEncounter, spawnSecretStormEncounter,
   LEGACY_WAVE15_PORKKING_DISABLED,
 } from '../src/game/boss_director.mjs';
@@ -265,10 +266,21 @@ test('8. Secrets (5 Signs -> Gatekeeper, 5 Feathers -> Jamina, 3 Stones -> Storm
   const dir = createDirectorState();
 
   assert.equal(SECRET_SIGNS.length, 5);
+  const signLayoutA = assignSignWavesForSchedule(101, 0);
+  const signLayoutB = assignSignWavesForSchedule(202, 0);
+  const wavesA = Object.values(signLayoutA.signWaveList);
+  const wavesB = Object.values(signLayoutB.signWaveList);
+  assert.equal(new Set(wavesA).size, 5, 'All 5 randomized Signs must occupy distinct waves');
+  assert.ok(wavesA.every((w) => w >= 2 && w <= 30), 'Signs must stay within waves 2..30');
+  assert.notDeepEqual(wavesA, wavesB, 'Different run seeds should randomize Five Signs wave layout');
+
   for (const sign of SECRET_SIGNS) {
-    spawnWaveEncounter(st, dir, sign.waveHint);
+    const assignedWave = dir.schedule.signWaveList[sign.id];
+    assert.ok(assignedWave >= 2 && assignedWave <= 30, `Sign ${sign.id} should be assigned within waves 2..30`);
+    spawnWaveEncounter(st, dir, assignedWave);
     const signObj = st.secretObjects.find((o) => o.kind === 'sign');
-    assert.ok(signObj, `Sign ${sign.id} should spawn at wave ${sign.waveHint}`);
+    assert.ok(signObj, `Sign ${sign.id} should spawn at randomized wave ${assignedWave}`);
+    assert.equal(signObj.signId, sign.id);
     st.player.x = signObj.x; st.player.y = signObj.y;
     stepCombatFrame(st);
   }
@@ -278,6 +290,13 @@ test('8. Secrets (5 Signs -> Gatekeeper, 5 Feathers -> Jamina, 3 Stones -> Storm
   spawnSecretGatekeeperEncounter(st, dir);
   assert.equal(st.enemies[0].bossId, 'gatekeeper');
   assert.equal(st.enemies[0].isSecretBoss, true);
+  assert.equal(SECRET_BOSS_CATALOG.gatekeeper.name, 'Sanctum Gatekeeper');
+  assert.ok(REGULAR_24_BOSS_IDS.includes('sora'), 'Sora stays in the randomized regular boss pool');
+
+  // ST-01: Sad standard ending vs bittersweet true ending
+  const sadEnding = resolveEndingDialogue({ feathers: 0, jaminaFound: false });
+  assert.equal(sadEnding.endingType, 'sad_standard');
+  assert.equal(sadEnding.line, LOCKED_SACRED_VICTORY_LINE);
 
   for (const w of [5, 10, 15, 20, 25]) {
     spawnWaveEncounter(st, dir, w);
@@ -287,6 +306,9 @@ test('8. Secrets (5 Signs -> Gatekeeper, 5 Feathers -> Jamina, 3 Stones -> Storm
   }
   assert.equal(st.secrets.jaminaFound, true);
   assert.equal(LOCKED_SACRED_VICTORY_LINE, 'You wanted to bring her home... at least you found her.');
+  const trueEnding = resolveEndingDialogue({ feathers: st.secrets.feathers, jaminaFound: st.secrets.jaminaFound });
+  assert.equal(trueEnding.endingType, 'bittersweet_true');
+  assert.equal(trueEnding.line, BITTERSWEET_TRUE_ENDING_LINE);
 
   for (const w of [10, 18, 25]) {
     spawnWaveEncounter(st, dir, w);
@@ -366,6 +388,19 @@ test('9. Space Invaders Tribute, Persistent Corpse, 70/130px Souls, Dacer Quotes
   assert.equal(audio.scheduledVoices.size, 5);
   assert.equal(audio.muteAll(true), true);
   assert.equal(audio.scheduledVoices.size, 0);
+
+  // ST-02: Dacer <-> Librarian |DACERD| rune echo
+  assert.ok(MILESTONE_BOSS_CUES.librarian.outroLine.includes('|DACERD|'));
+  assert.ok(getDacerLoreForWave(20).line.includes('|DACERD|'));
+
+  // ST-03: Crimson ribbon knotted deliberately as a farewell
+  assert.ok(MILESTONE_BOSS_CUES.isoka.outroLine.includes('knotted deliberately'));
+  assert.ok(MILESTONE_BOSS_CUES.lina_reverse.outroLine.includes('knotted deliberately'));
+  assert.ok(getDacerLoreForWave(4).line.includes('knotted deliberately'));
+  assert.ok(getDacerLoreForWave(6).line.includes('knotted deliberately'));
+
+  // ST-04: Sanctum Gatekeeper title separated from Sora
+  assert.ok(MILESTONE_BOSS_CUES.gatekeeper.entranceLabel.startsWith('SANCTUM GATEKEEPER'));
 
   // Milestone & rotation transition cues
   const pres = createPresentationState({ skipOpening: true });

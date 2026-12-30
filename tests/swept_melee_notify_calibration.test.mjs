@@ -112,7 +112,7 @@ test('2. Bullet-Hell 4-Layer Separation & Enlarged Player Silhouette (Pure 0.85 
 
   // Enlarged Sandbox visual hero scale (+25%: targetH = 140) and lowered Ronin A01 blade
   const sandboxHtml = fs.readFileSync('KIZUNA_CREATOR_SANDBOX.html', 'utf8');
-  assert.ok(sandboxHtml.includes('Math.round(140 * scaleMul)'), 'Sandbox drawDenseAsciiHeroAvatar must use enlarged 140px targetH');
+  assert.ok(sandboxHtml.includes('Math.round(frostBaseH * mobRatio * heroZoomMul)'), 'Sandbox drawDenseAsciiHeroAvatar must use enlarged proportional hero targetH');
   assert.ok(sandboxHtml.includes('const ghx = hiltX;') && sandboxHtml.includes('const ghy = hiltY;'), 'Sandbox Ronin A01 must wrap hitbox directly around real tilted ASCII katana');
   assert.ok(!sandboxHtml.includes('Lowered Gleaming Steel Katana Blade rendered DIRECTLY inside'), 'Duplicate fake lower-air katana polygon must be removed');
   assert.ok(!sandboxHtml.includes('Vertical shadow tether from blade tip down to floor slice boundary'), 'Legacy sky-to-ankle dotted tether must be removed');

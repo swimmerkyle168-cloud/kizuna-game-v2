@@ -627,19 +627,19 @@ export function getHdAsciiProjectileStamp(archetype, element = 'fire', secondary
       const rimBoostedShade = isRimBand ? clamp01(shade + 0.18) : shade;
       const rgb = sampleRamp(colStops, rimBoostedShade);
 
-      // Tight shape-matched opaque dark ink silhouette backing (#05080f, alpha 0.90) behind bright geometric glyphs
-      ctx.fillStyle = 'rgba(5, 8, 15, 0.90)';
-      ctx.fillRect(px - 0.85, py - 0.65, Math.ceil(cellW + 1.9), Math.ceil(cellH + 1.5));
+      // Tight shape-matched neutral obsidian silhouette lock (#04060b) — ZERO colored cell boxes behind glyphs
+      ctx.fillStyle = 'rgba(4, 6, 11, 0.90)';
+      ctx.fillRect(px - 0.55, py - 0.45, Math.ceil(cellW + 1.1), Math.ceil(cellH + 0.9));
 
-      const isIncandescent = (elA === 'fire' || elA === 'holy' || elA === 'lightning' || elA === 'ice' || elA === 'prism') && (vox.matBias || 0) > -0.25;
-      const bgScale = isIncandescent ? 0.36 : 0.22;
-      const bgAlpha = isIncandescent ? 0.64 : 0.82;
-      ctx.fillStyle = `rgba(${(rgb[0] * bgScale) | 0},${(rgb[1] * bgScale) | 0},${(rgb[2] * bgScale) | 0},${bgAlpha})`;
-      ctx.fillRect(px, py, Math.ceil(cellW + 0.3), Math.ceil(cellH + 0.3));
-
-      // Select crisp geometric density glyph (ZERO alphanumeric letters)
+      // Select crisp geometric density glyph (ZERO alphanumeric letters; 100% color lives on the glyph itself)
       const ch = vox.edgeChar || (isRimBand ? '#' : HD_GLYPH_RAMP[Math.max(4, Math.min(rampLen, Math.round((0.20 + rimBoostedShade * 0.78) * rampLen)))]);
-      ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      if (typeof ctx.strokeText === 'function') {
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = '#04060b';
+        ctx.strokeText(ch, px + cellW * 0.5, py + cellH * 0.54);
+      }
+      ctx.fillStyle = `rgb(${Math.min(255, Math.round(rgb[0] * 1.12 + 8))},${Math.min(255, Math.round(rgb[1] * 1.12 + 8))},${Math.min(255, Math.round(rgb[2] * 1.12 + 8))})`;
       ctx.fillText(ch, px + cellW * 0.5, py + cellH * 0.54);
     }
   }
@@ -710,6 +710,46 @@ export function inspectProjectileSilhouette(archetype = 'fireball_meteor', frame
 }
 
 /**
+ * Semantic resolver mapping boss IDs, effectKinds, attack names, and statuses
+ * to visually believable HD-ASCII elements & sculpted 3D archetypes.
+ */
+export function inferBossElementAndArchetype(pr = {}) {
+  const hay = `${pr.effectKind || ''} ${pr.name || ''} ${pr.bossId || ''} ${pr.sourceMobId || ''} ${pr.mobId || ''} ${pr.entityId || ''} ${pr.status || ''} ${pr.element || ''} ${pr.colorHex || ''}`.toLowerCase();
+  const atkClass = String(pr.attackClass || '').toUpperCase();
+  let element = HD_ELEMENT_RAMPS[String(pr.element || '').toLowerCase()]
+    ? String(pr.element).toLowerCase()
+    : null;
+  let archetype = null;
+
+  if (!element) {
+    if (/(frost|blizzard|ice|rime|glacial|chill|snow|hail|freeze|cryst|brine|tidal|whirlpool|water|hydro|leviathan|shark|anchor|sea|mob_wisp|38bdf8|60a5fa|7dd3fc)/.test(hay)) element = 'ice';
+    else if (/(storm|thunder|lightning|volt|arc|plasma|spark|tempest|skyfall|shock|conductor|dread|beam|sonic|taiko|chant|note|flute|guzheng|mob_mech|eab308)/.test(hay)) element = 'lightning';
+    else if (/(fire|flame|magma|lava|meteor|phoenix|sunburst|sunlance|pyre|ember|burn|lina|solar|pork|cauldron|hearth|f97316|ef4444)/.test(hay)) element = 'fire';
+    else if (/(poison|venom|acid|toxin|vespa|hornet|widow|bee|spider|stinger|brood|plague|thorn|briar|vine|bramble|seed|djinn|mob_bee|mob_shambler|4ade80|84cc16)/.test(hay)) element = 'poison';
+    else if (/(void|moonhowl|bloodmoon|eclipse|shadow|abyss|starfall|dark|wraith|night|hollow|isoka|bungee|ace|card|pop|mob_ghost|a855f7|c084fc)/.test(hay)) element = 'void';
+    else if (/(holy|astral|gatekeeper|gate_|scarab|angel|judgement|radiant|divine|starweaver|sacred|honey|banan|sugar|ribbon|oracle|clock|time|crown|pip|mob_scarab|mob_gold|facc15)/.test(hay)) element = 'holy';
+    else if (/(wind|gale|cyclone|ronin|iaijutsu|tornado|shuriken|slash|gust|whip|indie|pitfall|mob_sprinter|2dd4bf)/.test(hay)) element = 'wind';
+    else if (/(bomb|barrel|boulder|cannon|rocket|landmine|missile|granite|seismic|quake|hammer|slam|wobble|garg|cleaver|revolver|hook|meat|mob_mr_saturn|mob_tank)/.test(hay)) element = 'bomb';
+    else if (/(prism|mirror|rainbow|crystal|sora|librarian|page|tome|quill|seal|mob_mirror)/.test(hay)) element = 'prism';
+  }
+  if (!element) return null;
+
+  if (element === 'ice') archetype = /(spike|ring|barrier|cage)/.test(hay) ? 'frost_lance' : 'frost_lance';
+  else if (element === 'lightning') archetype = /(beam|spear|rail|skyfall|thin|heavy)/.test(hay) ? 'lightning_rail' : 'lightning_rail';
+  else if (element === 'fire') archetype = 'fireball_meteor';
+  else if (element === 'poison') archetype = /(spray|fan|dart|needle|stinger|shot)/.test(hay) ? 'venom_stinger' : 'venom_stinger';
+  else if (element === 'void') archetype = /(beam|howl|starfall|orb|chakram)/.test(hay) ? 'void_wraith_eye' : 'void_wraith_eye';
+  else if (element === 'holy') archetype = /(spread|lance|judgement|ray)/.test(hay) ? 'holy_lance' : 'prism_sawblade';
+  else if (element === 'wind') archetype = /(crescent|cleave|slash|iaijutsu)/.test(hay) ? 'sword_crescent' : 'wind_needles';
+  else if (element === 'bomb') archetype = /(hammer|slam|quake|punch|cleave)/.test(hay) ? 'hammer_shockwave' : 'siege_bomb';
+  else if (element === 'prism') archetype = 'prism_sawblade';
+
+  if (atkClass === 'MELEE_SWEEP' && !archetype) archetype = 'sword_crescent';
+  if (atkClass === 'MELEE_LUNGE' && !archetype) archetype = 'spear_thrust';
+  return { element, archetype: archetype || 'arcane_orb' };
+}
+
+/**
  * Resolve exact 3D archetype & dual-element pigment ramps for ANY player projectile,
  * Drop Skill (8 base), Kirby Fusion (36 combos), weapon shot, or procedural enemy/boss projectile.
  */
@@ -738,25 +778,18 @@ export function resolveHdProjectileDescriptor(pr) {
     };
   }
 
-  // 2. Hostile procedural / mob projectiles (crimson/elemental threat clarity)
-  if (isEnemy) {
-    const elRaw = String(pr.element || '').toLowerCase();
-    const el = HD_ELEMENT_RAMPS[elRaw] ? elRaw : 'hostile_crimson';
-    let archetype = 'arcane_orb';
-    if (el === 'fire') archetype = 'fireball_meteor';
-    else if (el === 'ice') archetype = 'frost_lance';
-    else if (el === 'poison') archetype = 'venom_stinger';
-    else if (el === 'lightning') archetype = 'lightning_rail';
-    else if (el === 'void') archetype = 'void_wraith_eye';
-    else if (el === 'wind') archetype = 'wind_needles';
-    else if (pr.kind === 'mob_shot') archetype = 'dagger_dart';
+  // 2. Boss / EffectKind / Semantic Enemy Lookup (prevents frost_blizzard -> physical arcane_orb!)
+  const semantic = inferBossElementAndArchetype(pr);
+  if (isEnemy || pr.effectKind || pr.bossId) {
+    const el = semantic?.element || (HD_ELEMENT_RAMPS[String(pr.element || '').toLowerCase()] ? String(pr.element).toLowerCase() : (isEnemy ? 'hostile_crimson' : 'physical'));
+    const archetype = semantic?.archetype || (pr.kind === 'mob_shot' ? 'dagger_dart' : 'arcane_orb');
     const sp = resolveProjectileScaleProfile(archetype, pr);
     const r = Number(pr.radius) || 13;
     const targetW = Math.max(sp.minLengthPx, Math.min(sp.maxLengthPx, sp.defaultLengthPx * (0.86 + Math.min(0.30, Math.max(-0.18, (r - 13) / 36)))));
     return {
       archetype,
       element: el,
-      secondaryElement: el === 'hostile_crimson' ? null : 'hostile_crimson',
+      secondaryElement: (isEnemy && el !== 'hostile_crimson') ? 'hostile_crimson' : null,
       scaleProfileId: sp.id,
       targetWidthPx: Math.round(targetW),
       targetHeightPx: Math.round(targetW * sp.aspectRatio),
@@ -950,6 +983,156 @@ export function drawLegacyBalloonFireballPreview(ctx, x, y, widthPx = 84, height
   ctx.fillStyle = 'rgba(255, 247, 214, 0.9)';
   ctx.fillText('@@@###@@@', 0, -4);
   ctx.fillText('###OOO###', 0, 5);
+  ctx.restore();
+  return true;
+}
+
+/**
+ * Believable elemental post-telegraph AoE burst & dissipation renderer
+ * (Blizzard falling crystal hail, Lightning forked sky-bolts, Magma embers, Venom pools, Void shards).
+ * Zero canvas filters, zero blur halos — crisp 38-deg foreshortened geometry + ASCII lettering.
+ */
+export function drawElementalAoEDissipation(ctx, x, y, element = 'fire', progress = 0.5, tick = 0, radius = 34) {
+  if (!ctx) return false;
+  const el = HD_ELEMENT_RAMPS[element] ? element : 'fire';
+  if (el === 'fire') return drawFireballImpactDissipation(ctx, x, y, progress, tick, radius);
+  const ramp = HD_ELEMENT_RAMPS[el];
+  const p = clamp01(progress);
+  const fade = 1 - p;
+  if (fade <= 0.02) return false;
+  const [s0, s1, s2, s3, s4] = ramp.stops;
+  ctx.save();
+
+  // Chromatic 38-deg ground frost/scorch/crack skirt
+  ctx.fillStyle = `rgba(${s0[0]},${s0[1]},${s0[2]},${(fade * 0.44).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 6, radius * (0.58 + p * 0.62), radius * (0.30 + p * 0.24), 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Expanding danger-to-impact shock ring
+  ctx.strokeStyle = `rgba(${s2[0]},${s2[1]},${s2[2]},${(fade * 0.85).toFixed(3)})`;
+  ctx.lineWidth = Math.max(1.2, 2.8 * fade);
+  ctx.beginPath();
+  ctx.ellipse(x, y + 4, radius * (0.28 + p * 0.78), radius * (0.16 + p * 0.44), 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 10px "JetBrains Mono", monospace';
+
+  if (el === 'ice') {
+    // Blizzard / Frost: angled driving sleet shards & crystalline diamond burst
+    const iceGlyphs = ['<>', '*', '+', '/', '\\', ':'];
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2 + tick * 0.09 + p * 1.4;
+      const dist = radius * (0.18 + ((i * 37) % 10) * 0.085) * (0.7 + p * 0.6);
+      const ex = x + Math.cos(ang) * dist - p * 10;
+      const ey = y + Math.sin(ang) * dist * 0.56 - (1 - p) * (18 + (i % 4) * 11);
+      const col = i % 3 === 0 ? s4 : (i % 2 === 0 ? s3 : s2);
+      ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(fade * 0.94).toFixed(3)})`;
+      ctx.fillText(iceGlyphs[i % iceGlyphs.length], ex, ey);
+    }
+    ctx.strokeStyle = `rgba(${s3[0]},${s3[1]},${s3[2]},${(fade * 0.78).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    for (let k = 0; k < 5; k++) {
+      const sx = x + (k - 2) * (radius * 0.28) + Math.sin(tick * 0.3 + k) * 5;
+      const sy = y + ((k % 2) * 8 - 4) - (1 - p) * 26;
+      ctx.beginPath();
+      ctx.moveTo(sx + 5, sy - 14);
+      ctx.lineTo(sx - 2, sy);
+      ctx.stroke();
+    }
+  } else if (el === 'lightning') {
+    // Storm / Lightning: sharp forked zigzag arcs slamming down + crackle sparks
+    ctx.strokeStyle = `rgba(${s4[0]},${s4[1]},${s4[2]},${(fade * 0.96).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.2, 3.0 * fade);
+    for (let b = 0; b < 3; b++) {
+      const bx = x + (b - 1) * (radius * 0.34);
+      ctx.beginPath();
+      ctx.moveTo(bx + Math.sin(tick + b) * 6, y - radius * 1.45);
+      ctx.lineTo(bx - 9, y - radius * 0.85);
+      ctx.lineTo(bx + 10, y - radius * 0.38);
+      ctx.lineTo(bx, y + 3);
+      ctx.stroke();
+    }
+    const zGlyphs = ['/', '\\', '*', '+', ':'];
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2 + tick * 0.22;
+      const dist = radius * (0.24 + p * 0.88);
+      const col = i % 2 === 0 ? s4 : s2;
+      ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(fade * 0.92).toFixed(3)})`;
+      ctx.fillText(zGlyphs[i % zGlyphs.length], x + Math.cos(ang) * dist, y + Math.sin(ang) * dist * 0.56);
+    }
+  } else {
+    // Poison / Void / Holy / Wind / Bomb themed ASCII burst
+    const gList = ramp.wakeGlyphs;
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2 + tick * 0.06;
+      const dist = radius * (0.22 + p * 0.90) * (0.78 + (i % 3) * 0.14);
+      const ex = x + Math.cos(ang) * dist;
+      const ey = y + Math.sin(ang) * dist * 0.54 - p * (8 + (i % 3) * 7);
+      const col = i % 3 === 0 ? s4 : (i % 2 === 0 ? s3 : s1);
+      ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(fade * 0.90).toFixed(3)})`;
+      ctx.fillText(gList[i % gList.length], ex, ey);
+    }
+  }
+  ctx.restore();
+  return true;
+}
+
+// Sculpted multi-line painterly ASCII mob silhouettes (replaces generic `{#}` box & bare `=(#)>` text)
+const MOB_ASCII_SILHOUETTES = Object.freeze({
+  shambler: { element: 'poison', rows: ['  (o.o)  ', ' /|###|\\ ', '  / \\\\   ', '  |  |   '], altRows: ['  (o.o)  ', ' /|###|\\ ', '   // \\  ', '  |  |   '] },
+  sprinter: { element: 'hostile_crimson', rows: ['  /<@>\\  ', ' /#|#|#\\ ', '   / \\>  '], altRows: ['  /<@>\\  ', ' \\#|#|#/ ', '  </ \\   '] },
+  tank:     { element: 'physical', rows: [' [=[=]=] ', ' /####|\\ ', ' |####|| ', ' [|][|]  '], altRows: [' [=[=]=] ', ' /####|\\ ', ' |####|| ', '  [|][|] '] },
+  mech:     { element: 'lightning', rows: ['  [+o+]  ', ' /|[#]|\\ ', '  |=#=|  ', '  _| |_  '], altRows: ['  [+o+]  ', ' \\|[#]|/ ', '  |=#=|  ', '  _| |_  '] },
+  ghost:    { element: 'void', rows: ['  .oOo.  ', ' /@ * @\\ ', ' ( ~~~ ) ', '  ^ ^ ^  '], altRows: ['  .oOo.  ', ' /@ + @\\ ', ' ( ~~~ ) ', '   ^ ^   '] },
+  pig:      { element: 'fire', rows: ['  ^---^  ', ' (o@@o ) ', ' /####\\~ ', '  |  |   '], altRows: ['  ^---^  ', ' ( o@@o) ', ' ~\\####\\ ', '   |  |  '] },
+  pig_elite:{ element: 'holy', rows: ['  \\^^^/  ', ' (o@@o ) ', ' [####]~ ', '  || ||  '], altRows: ['  /^^^\\  ', ' ( o@@o) ', ' ~[####] ', '  || ||  '] },
+  gold_mob: { element: 'holy', rows: ['  <***>  ', '  {$$$}  ', '  /| |\\  ', '  /   \\  '], altRows: ['  <+++>  ', '  {$$$}  ', '  \\| |/  ', '  /   \\  '] },
+  mr_saturn:{ element: 'bomb', rows: ['   _|_   ', '  (o_o)  ', '  >=#=<  ', '   \\_/   '], altRows: ['   /_\\   ', '  (o_o)  ', '  >=#=<  ', '   \\_/   '] },
+  bee:      { element: 'holy', rows: ['  \\|/    ', ' =(###)> ', '  /|\\    '], altRows: ['  ~ ~    ', ' =(#*#)> ', '  ~ ~    '] },
+  scarab:   { element: 'holy', rows: ['  \\<+>/  ', ' /#####\\ ', ' <|=#=|> ', '  /   \\  '], altRows: ['  /<+>\\  ', ' /#####\\ ', ' <|=#=|> ', '  \\   /  '] },
+  wisp:     { element: 'ice', rows: ['   <>    ', '  (<*>)  ', '   \\:/   '], altRows: ['   /\\    ', '  (<+>)  ', '   :*:   '] },
+  mirror:   { element: 'prism', rows: ['  /<|>\\  ', '  |[+]|  ', '  \\<|>/  '], altRows: ['  /<|>\\  ', '  |[*]|  ', '  \\<|>/  '] },
+});
+
+/**
+ * Draw a distinct, shaded, hue-shifted multi-line ASCII silhouette for ANY mob type
+ * whenever its pre-baked RLE bitmap isn't loaded yet (zero `{#}` boxes or bare `=(#)>` text).
+ */
+export function drawSculptedMobAsciiFallback(ctx, mob, x, sy, tick = 0, hitFlash = false) {
+  if (!ctx || !mob) return false;
+  const rawId = String(mob.entityId || mob.mobId || mob.id || 'shambler').toLowerCase().replace(/^mob_/, '');
+  const key = MOB_ASCII_SILHOUETTES[rawId]
+    ? rawId
+    : (mob.isGoldGoblin ? 'gold_mob'
+      : (mob.isSwattableMinion ? 'bee'
+        : (mob.archetype === 'caster' ? 'ghost' : (mob.archetype === 'brute' ? 'tank' : 'shambler'))));
+  const spec = MOB_ASCII_SILHOUETTES[key];
+  const ramp = HD_ELEMENT_RAMPS[spec.element] || HD_ELEMENT_RAMPS.physical;
+  const [s0, s1, s2, s3, s4] = ramp.stops;
+  const alt = (Math.floor((tick || 0) / 14) & 1) === 1;
+  const rows = alt ? spec.altRows : spec.rows;
+  const hover = (key === 'ghost' || key === 'wisp' || key === 'bee' || key === 'mirror') ? Math.sin((tick || 0) * 0.14) * 3.5 : Math.abs(Math.sin((tick || 0) * 0.12)) * -1.8;
+
+  ctx.save();
+  // Chromatic grounded contact shadow (darker tint of material hue, never flat pure black)
+  ctx.fillStyle = `rgba(${Math.round(s0[0] * 0.7)},${Math.round(s0[1] * 0.7)},${Math.round(s0[2] * 0.7)},0.48)`;
+  ctx.beginPath();
+  ctx.ellipse(x, sy + 2, key === 'tank' || key === 'pig_elite' ? 16 : 11, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.font = '700 10px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const rowStep = 10.5;
+  const baseTop = sy - rows.length * rowStep * 0.88 + hover;
+  for (let ri = 0; ri < rows.length; ri++) {
+    const col = hitFlash ? [255, 252, 232] : (ri === 0 ? s4 : (ri === 1 ? s3 : (ri === 2 ? s2 : s1)));
+    ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+    ctx.fillText(rows[ri], x, baseTop + ri * rowStep);
+  }
   ctx.restore();
   return true;
 }

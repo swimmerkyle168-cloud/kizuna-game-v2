@@ -27,7 +27,7 @@ import {
   STAGE2_RANGE_SPECS,
   drawStage2FloorLayer,
   drawStage2ActiveEffects,
-} from '../kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs';
+} from '../src/shared/kizuna_stage2_combat_2d.mjs';
 
 function createMockCanvasCtx() {
   const ops = [];

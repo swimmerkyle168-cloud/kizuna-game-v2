@@ -33,8 +33,14 @@ import {
   projectTelegraphTransform,
   resolveCanonicalBossScale,
   resolveCanonicalEntityScale,
+  resolveNormalizedMobScale,
   FROST_VISIBLE_BODY_BENCHMARK,
 } from '../shared/projection_38deg.mjs';
+import {
+  LIGHT_TYPES,
+  computeSpriteLightingEnvelope,
+  createSpriteLightingEnvelope,
+} from './lighting_shadow_engine.mjs';
 import {
   shadeAnsenjeoFireCell,
   sampleStoneStippleGlyph,
@@ -58,7 +64,7 @@ import {
   sampleLightGlyphDensity,
 } from '../engine/ascii_light_solver.mjs';
 import { getEffectiveDropSkillState } from './combat_engine.mjs';
-import { drawHdAsciiProjectile } from './hd_ascii_vfx_engine.mjs';
+import { drawHdAsciiProjectile, drawSculptedMobAsciiFallback } from './hd_ascii_vfx_engine.mjs';
 import {
   PROJECTILE_ASSET_STATE,
   resolveCanonicalAttackFrame,
@@ -88,6 +94,28 @@ import {
   isActingAnimState,
   resolveActingPose,
 } from './universal_animation_controller.mjs';
+import {
+  BIO_ASCII_MARK_MAKING_11,
+  selectEcoAsciiGlyph,
+  sampleEcoAnimation,
+  ECO_PRIORITY_ASSET_SPECS,
+} from '../shared/ecosystem_art_and_animation.mjs';
+
+const _ecoAnimScratch = { dx: 0, dy: 0, dz: 0, rotX: 0, rotZ: 0, glow: 1, alpha: 1 };
+const _ECO_SPECIES_RENDER_MAP = Object.freeze({
+  flora_velvet_moss: Object.freeze({ markClass: 'MOSS', animProfile: 'foliage_sway_fern', hex: '#4f7a61', accentHex: '#6ea381' }),
+  flora_cavern_fern: Object.freeze({ markClass: 'LEAVES', animProfile: 'foliage_sway_fern', hex: '#48765c', accentHex: '#74ab89' }),
+  flora_moonblossom: Object.freeze({ markClass: 'PETALS', animProfile: 'bioluminescence_breath', hex: '#7ab8c8', accentHex: '#b4e6f2' }),
+  flora_amber_resin_lichen: Object.freeze({ markClass: 'LICHENS', animProfile: 'wind_canopy_gust', hex: '#947a4c', accentHex: '#bea06a' }),
+  fungi_waxcap_saprophyte: Object.freeze({ markClass: 'FUNGI', animProfile: 'spore_release_drift', hex: '#9e8860', accentHex: '#cbb383' }),
+  flora_foundry_crust_lichen: Object.freeze({ markClass: 'LICHENS', animProfile: 'wind_canopy_gust', hex: '#8b6852', accentHex: '#b5886c' }),
+  fungi_rust_puffball: Object.freeze({ markClass: 'FUNGI', animProfile: 'spore_release_drift', hex: '#9b6e52', accentHex: '#c68f6d' }),
+  flora_banyan_briar_bamboo: Object.freeze({ markClass: 'LEAVES', animProfile: 'foliage_sway_fern', hex: '#46735a', accentHex: '#6ca082' }),
+  fungi_spore_lantern: Object.freeze({ markClass: 'FUNGI', animProfile: 'bioluminescence_breath', hex: '#5da693', accentHex: '#8ad4bf' }),
+  fungi_astral_mycorrhiza: Object.freeze({ markClass: 'LICHENS', animProfile: 'bioluminescence_breath', hex: '#6c8aa6', accentHex: '#9ac0e0' }),
+  fungi_seep_polypore: Object.freeze({ markClass: 'FUNGI', animProfile: 'spore_release_drift', hex: '#7c8791', accentHex: '#aab5c0' }),
+  fungi_quartz_cap: Object.freeze({ markClass: 'FUNGI', animProfile: 'spore_release_drift', hex: '#899eb0', accentHex: '#b6ccd9' }),
+});
 import { renderActiveRadialWavefronts } from './radial_wavefront_grammar.mjs';
 import {
   INSTANT_FACING_HALF_RAD,
@@ -201,6 +229,126 @@ const _bossActingScratch = {
 };
 const _dropRelicPkScratch = {};
 const _dropRelicPlayerScratch = { x: 0, y: 0 };
+const _arenaActorLightEnv = createSpriteLightingEnvelope();
+const _arenaHeroHelpersScratch = { lightEnv: null, lightStrength: 0.58, lightAlpha: 0.42, lightBlend: 'screen' };
+const _arenaMobLitScratch = { lightEnv: null, lightStrength: 0.62, lightAlpha: 0.44, lightBlend: 'screen', rimColor: '#6b7b94', rimAlpha: 0.42, rimWidth: 1.05 };
+const _arenaSceneLights = [];
+function _hexToRgbFast(hex, outArr) {
+  const s = String(hex || '#ffd28a').replace('#', '');
+  const full = s.length === 3 ? (s[0] + s[0] + s[1] + s[1] + s[2] + s[2]) : s.padEnd(6, '8').slice(0, 6);
+  const n = parseInt(full, 16);
+  outArr[0] = (n >> 16) & 255;
+  outArr[1] = (n >> 8) & 255;
+  outArr[2] = n & 255;
+}
+function _ensureArenaLightSlot(idx) {
+  while (_arenaSceneLights.length <= idx) {
+    _arenaSceneLights.push({
+      lightType: LIGHT_TYPES.FIRE,
+      falloff: 'inverse_square',
+      sourcePosition: { x: 0, y: 0 },
+      direction: { x: -0.25, y: 0.55, z: 0.80 },
+      heightZ: 34,
+      radius: 260,
+      sourceRadius: 18,
+      rgb: [255, 190, 110],
+      intensity: 0,
+      flickerProfile: 'steady_directional',
+      phaseSeed: 0,
+      floorSpill: null,
+    });
+  }
+  return _arenaSceneLights[idx];
+}
+function _gatherArenaLightSourcesForActor(state, ax, ay) {
+  let cnt = 0;
+  // 0: Directional biome sky light (subtle cool moonlight or warm solar key)
+  const sky = _ensureArenaLightSlot(cnt++);
+  sky.lightType = LIGHT_TYPES.MOON;
+  sky.falloff = 'parallel';
+  sky.intensity = 0.55;
+  sky.direction.x = -0.22;
+  sky.direction.y = 0.56;
+  sky.direction.z = 0.80;
+  const biHex = state?.biome?.accentHex || state?.biome?.fogHex || '#8cb8de';
+  _hexToRgbFast(biHex, sky.rgb);
+  // Up to 4 nearby lit braziers/pillars/obstacles
+  const obs = state?.obstacles;
+  if (Array.isArray(obs)) {
+    let addedObs = 0;
+    for (let i = 0; i < obs.length && addedObs < 4; i++) {
+      const ob = obs[i];
+      if (!ob || (!ob.isBrazier && !ob.isTorch && !ob.lightColor && ob.kind !== 'brazier')) continue;
+      const sx = ob.x;
+      const sy = ob.y * FLOOR_SQUASH;
+      if (Math.hypot(sx - ax, sy - ay) > 420) continue;
+      const sl = _ensureArenaLightSlot(cnt++);
+      sl.lightType = LIGHT_TYPES.FIRE;
+      sl.falloff = 'inverse_square';
+      sl.sourcePosition.x = sx;
+      sl.sourcePosition.y = sy - 16;
+      sl.heightZ = 34;
+      sl.radius = 290;
+      sl.sourceRadius = 22;
+      sl.intensity = 1.25;
+      _hexToRgbFast(ob.lightColor || '#ff9e42', sl.rgb);
+      sl.phaseSeed = i * 1.7;
+      addedObs++;
+    }
+  }
+  // Up to 3 nearby active AoE / explosion zones
+  const zones = state?.zones;
+  if (Array.isArray(zones)) {
+    let addedZ = 0;
+    for (let i = 0; i < zones.length && addedZ < 3; i++) {
+      const z = zones[i];
+      if (!z) continue;
+      const sx = z.x;
+      const sy = z.y * FLOOR_SQUASH;
+      const rad = Math.max(110, (z.radius || 80) * 1.6);
+      if (Math.hypot(sx - ax, sy - ay) > rad * 1.45) continue;
+      const sl = _ensureArenaLightSlot(cnt++);
+      sl.lightType = LIGHT_TYPES.RUNE;
+      sl.falloff = 'inverse_square';
+      sl.sourcePosition.x = sx;
+      sl.sourcePosition.y = sy;
+      sl.heightZ = 18;
+      sl.radius = rad;
+      sl.sourceRadius = Math.max(18, (z.radius || 60) * 0.4);
+      const ageT = Math.min(1, (z.lifeFrames || 0) / Math.max(1, z.maxLifeFrames || 40));
+      sl.intensity = (1.35 - ageT * 0.55);
+      _hexToRgbFast(z.colorHex || '#fb923c', sl.rgb);
+      sl.phaseSeed = i * 0.9;
+      addedZ++;
+    }
+  }
+  // Up to 4 nearest active glowing projectiles
+  const projs = state?.pools?.projectiles;
+  if (Array.isArray(projs)) {
+    let addedP = 0;
+    for (let i = 0; i < projs.length && addedP < 4; i++) {
+      const pr = projs[i];
+      if (!pr || !pr.active) continue;
+      const sx = pr.x;
+      const sy = pr.y * FLOOR_SQUASH;
+      if (Math.hypot(sx - ax, sy - ay) > 220) continue;
+      const sl = _ensureArenaLightSlot(cnt++);
+      sl.lightType = LIGHT_TYPES.PROJECTILE;
+      sl.falloff = 'inverse_square';
+      sl.sourcePosition.x = sx;
+      sl.sourcePosition.y = sy;
+      sl.heightZ = 24;
+      sl.radius = 190;
+      sl.sourceRadius = 14;
+      sl.intensity = pr.isOhk ? 1.55 : 0.95;
+      _hexToRgbFast(pr.colorHex || '#7dd3fc', sl.rgb);
+      sl.phaseSeed = i * 0.5;
+      addedP++;
+    }
+  }
+  _arenaSceneLights.length = cnt;
+  return _arenaSceneLights;
+}
 
 function getVerticalBeamStamp(colorHex, width, height, alphaSuffix = '66') {
   const key = `${colorHex}|${width}x${height}|${alphaSuffix}`;
@@ -507,12 +655,41 @@ function drawSandboxAttackZones(ctx, state, streamer) {
     // 2. Frost A03 Solid Frost Ring, A04 3-Gap Ice Barrier, A05 Blizzard, A06 5 Ice Spires, A07 Central Crystal
     if (z.kind === 'frost_ring_fx') {
       const t = z.lifeFrames / Math.max(1, z.maxLifeFrames);
-      const rNow = 60 + t * (z.radius - 60);
-      ctx.strokeStyle = '#7dd3fc';
-      ctx.lineWidth = 8 * (1 - t * 0.5);
+      const easeOut = 1 - Math.pow(1 - t, 2.2);
+      const rNow = 56 + easeOut * (z.radius - 56);
+      const rTrail = Math.max(24, rNow - 24 * (1 - t * 0.35));
+      // Outer frost pressure halo
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+      ctx.lineWidth = Math.max(2, 16 * (1 - t * 0.55));
       ctx.beginPath();
       ctx.ellipse(z.x, zy, rNow, rNow * FLOOR_SQUASH, 0, 0, Math.PI * 2);
       ctx.stroke();
+      // Main crystalline frost wave ring
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = Math.max(2, 8 * (1 - t * 0.45));
+      ctx.beginPath();
+      ctx.ellipse(z.x, zy, rNow, rNow * FLOOR_SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Trailing ice shard rim
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.ellipse(z.x, zy, rTrail, rTrail * FLOOR_SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Crisp ASCII radiating frost burst glyphs
+      const shardN = 16;
+      ctx.font = '800 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e0f2fe';
+      for (let s = 0; s < shardN; s++) {
+        const a = (Math.PI * 2 * s) / shardN + t * 0.35;
+        const sx = z.x + Math.cos(a) * rNow;
+        const sy = zy + Math.sin(a) * rNow * FLOOR_SQUASH;
+        ctx.fillText((s & 1) === 0 ? '*' : '◇', sx, sy);
+      }
       ctx.restore();
       continue;
     }
@@ -800,20 +977,72 @@ function drawSandboxAttackZones(ctx, state, streamer) {
       continue;
     }
 
-    // 4b. Generic canonical zone with optional sprite stamp (Caltrops, Planted Card, Puddles)
-    ctx.fillStyle = `${z.colorHex || '#f59e0b'}2e`;
-    ctx.strokeStyle = z.colorHex || '#f59e0b';
-    ctx.lineWidth = 1.8;
+    // 4b. Canonical 3-Beat AoE Detonation / Shockwave / Explosion Burst (guarantees every AoE reads as an explosive impact, never a flat circle!)
+    const zCol = z.colorHex || '#f59e0b';
+    const zMax = Math.max(1, z.maxLifeFrames || 60);
+    const zWarm = Math.max(0, z.warmupFrames || 0);
+    const zIsWarmup = z.lifeFrames < zWarm;
+    const zProg = zIsWarmup
+      ? Math.min(1, z.lifeFrames / Math.max(1, zWarm))
+      : Math.min(1, (z.lifeFrames - zWarm) / Math.max(1, zMax - zWarm));
+    const zRad = Math.max(18, z.radius || 56);
+    const isHazardTick = !z.hitOnce && zMax >= 120;
+    const burstScale = zIsWarmup ? (0.35 + 0.65 * zProg) : (isHazardTick ? (0.94 + 0.06 * Math.sin(z.lifeFrames * 0.28)) : (0.52 + 0.60 * Math.pow(zProg, 0.55)));
+    const curR = zRad * Math.min(1.12, burstScale);
+
+    // Base glowing floor pool
+    ctx.fillStyle = `${zCol}${zIsWarmup ? '22' : (isHazardTick ? '34' : '42')}`;
     ctx.beginPath();
-    ctx.ellipse(z.x, zy, z.radius, z.radius * FLOOR_SQUASH, 0, 0, Math.PI * 2);
+    ctx.ellipse(z.x, zy, zRad, zRad * FLOOR_SQUASH, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Expanding shockwave detonation ring
+    ctx.strokeStyle = zCol;
+    ctx.lineWidth = zIsWarmup ? 1.8 : Math.max(2.0, (1 - zProg) * 6.5 + 1.8);
+    if (zIsWarmup) ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.ellipse(z.x, zy, curR, curR * FLOOR_SQUASH, 0, 0, Math.PI * 2);
     ctx.stroke();
+    if (zIsWarmup) ctx.setLineDash([]);
+
+    // Active explosion core flash + ASCII radial spark/shrapnel starburst
+    if (!zIsWarmup) {
+      const sparkGlyphs = z.kind?.includes('frost') || z.kind?.includes('ice') || z.kind?.includes('star')
+        ? ['*', '◇', '✦', '+']
+        : (z.kind?.includes('bee') || z.kind?.includes('swarm') || z.kind?.includes('drum')
+          ? ['~', '•', '*', 'o']
+          : ['*', '▲', '#', '✦']);
+      const sparkCount = Math.min(14, Math.max(6, Math.round(zRad / 14)));
+      const flashA = isHazardTick ? (0.58 + 0.22 * Math.sin(z.lifeFrames * 0.35)) : Math.max(0.18, 1 - zProg * 0.85);
+      ctx.font = `800 ${Math.max(10, Math.min(16, Math.round(zRad * 0.16)))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = zCol;
+      ctx.globalAlpha = alpha * flashA;
+      for (let sk = 0; sk < sparkCount; sk++) {
+        const angS = (Math.PI * 2 * sk) / sparkCount + (isHazardTick ? z.lifeFrames * 0.03 : zProg * 0.65);
+        const radFrac = isHazardTick ? (0.45 + 0.45 * ((sk * 3 + Math.floor(z.lifeFrames / 5)) % 4) / 3) : (0.28 + 0.78 * zProg);
+        const sx = z.x + Math.cos(angS) * zRad * radFrac;
+        const lift = isHazardTick ? (4 + ((sk + Math.floor(z.lifeFrames / 6)) % 3) * 5) : (Math.sin(Math.min(1, zProg * 1.4) * Math.PI) * Math.min(28, zRad * 0.28));
+        const sy = zy + Math.sin(angS) * zRad * radFrac * FLOOR_SQUASH - lift;
+        ctx.fillText(sparkGlyphs[(sk + Math.floor(z.lifeFrames / 6)) % sparkGlyphs.length], sx, sy);
+      }
+      // Crisp bright detonation core center
+      if (!isHazardTick && zProg < 0.42) {
+        ctx.fillStyle = '#fff7ed';
+        ctx.globalAlpha = alpha * (1 - zProg / 0.42) * 0.85;
+        ctx.beginPath();
+        ctx.ellipse(z.x, zy, zRad * 0.38 * (1 - zProg * 0.6), zRad * 0.38 * FLOOR_SQUASH * (1 - zProg * 0.6), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = alpha;
+    }
 
     if (z.packKey && z.spriteKey) {
       const zPack = streamer?.rawPacks?.get(z.packKey);
       const stg = zPack?.projectileStages?.[z.spriteKey];
-      const rle = zPack?.projectiles?.[z.spriteKey]
-        || stg?.impact?.[0]
+      const rle = stg?.impact?.[0]
+        || zPack?.projectiles?.[z.spriteKey]
         || stg?.residue?.[0]
         || stg?.travel?.[0]
         || stg?.formation?.[0]
@@ -1377,8 +1606,9 @@ export function resolveBossVisualPackKey(streamer, boss) {
 }
 
 const _bossLookupScratch = { rle: null, mappedDir: 'S', mirrorX: false, usedFallback: false, lungeLean: false, frameIndex: 0, sourceKey: 'neutral' };
-const _bossFlipTransformScratch = { scaleX: -1, scaleY: 1, offsetX: 0, offsetY: 0, rimColor: '#03060a', rimWidth: 1.45, rimAlpha: 0.90 };
-const _bossLeanTransformScratch = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0, rotation: 0, rimColor: '#03060a', rimWidth: 1.45, rimAlpha: 0.90 };
+const _bossFlipTransformScratch = { scaleX: -1, scaleY: 1, offsetX: 0, offsetY: 0, rimColor: '#ffd48a', rimWidth: 1.35, rimAlpha: 0.52 };
+const _bossLeanTransformScratch = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0, rotation: 0, rimColor: '#ffd48a', rimWidth: 1.35, rimAlpha: 0.52 };
+const _bossLitTransformScratch = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0, rimColor: '#ffd48a', rimWidth: 1.30, rimAlpha: 0.46 };
 
 export function getHeroBitmap(streamer, player, forcePose = null) {
   const pack = streamer?.rawPacks?.get('core_heroes');
@@ -1395,7 +1625,7 @@ export function getHeroBitmap(streamer, player, forcePose = null) {
       dir,
       cellW: HERO_CELL_W,
       cellH: HERO_CELL_H,
-      foregroundMinLuma: 58,
+      foregroundMinLuma: 74,
       visibleBodyPx: 0,
       frostBenchmarkPx: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
     };
@@ -1408,7 +1638,7 @@ export function getHeroBitmap(streamer, player, forcePose = null) {
   const rle = entity.poses?.[pose]?.[dir] || entity.dirs?.[dir] || entity.dirs?.S || entity.poses?.idle?.S;
   if (!rle) return null;
   const fallbacks = [`${entity.id}:idle:${dir}`, `${entity.id}:idle:S`, `${baseKey}_base:idle:S`];
-  const heroOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 58, dpr: 2 };
+  const heroOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 74, dpr: 2 };
   const bmp = fetchFrameNonBlocking(streamer, 'core_heroes', `${entity.id}:${pose}:${dir}`, rle, pack.palette, HERO_CELL_W, HERO_CELL_H, fallbacks, 3, heroOpts);
   const resolved = bmp || (typeof streamer.getFrameBitmap === 'function'
     ? streamer.getFrameBitmap('core_heroes', `${entity.id}:idle:${dir}`, entity.poses?.idle?.[dir] || entity.poses?.idle?.S || entity.dirs?.[dir] || entity.dirs?.S || rle, pack.palette, HERO_CELL_W, HERO_CELL_H, heroOpts)
@@ -1422,7 +1652,7 @@ export function getHeroBitmap(streamer, player, forcePose = null) {
     dir,
     cellW: HERO_CELL_W,
     cellH: HERO_CELL_H,
-    foregroundMinLuma: 58,
+    foregroundMinLuma: 74,
     visibleBodyPx: resolved?.height ? Math.round(resolved.height) : 0,
     frostBenchmarkPx: FROST_VISIBLE_BODY_BENCHMARK.renderedBodyH,
   };
@@ -1519,8 +1749,8 @@ export function getBossBitmap(streamer, boss, actingPose = null, metaOut = null,
     fallbacks.unshift(`${boss.bossId}:${activeClip}:${dir}:${resolved.frameIndex - 1}`);
     if (resolved.frameIndex > 1) fallbacks.splice(1, 0, `${boss.bossId}:${activeClip}:${dir}:0`);
   }
-  // Universal Frost/Lina silhouette parity: opaque connected-core backing + foregroundMinLuma: 76 + #03060a rim
-  const bossOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 76, dpr: 2 };
+  // Luminous rim-lit boss silhouette parity: opaque connected-core backing + foregroundMinLuma: 88
+  const bossOpts = { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 88, dpr: 2 };
   const bmp = fetchFrameNonBlocking(streamer, visualPackKey, key, rle, pack.palette, ENGINE_CONSTANTS.CELL_W, ENGINE_CONSTANTS.CELL_H, fallbacks, 3, bossOpts);
   if (bmp) return bmp;
   // Synchronously warm neutral:dir once on first encounter frame so bosses never appear as wireframe diamonds
@@ -2339,6 +2569,54 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
     ctx.restore();
   }
 
+  // ECO-E5: Deterministic ecological micro-props (pure colored ASCII glyphs with dark outline, zero chromatic cell fills, zero-GC, culled by viewport & cullLevel)
+  const ecoProps = state.ecosystemProps;
+  if (ecoProps && ecoProps.length > 0 && effectCullLevel < 2) {
+    const tSec = (state.tick || 0) * (1 / 60);
+    const camMinX = camX - 48;
+    const camMaxX = camX + viewW + 48;
+    const camMinY = camY - 48;
+    const camMaxY = camY + viewH + 48;
+    ctx.save();
+    ctx.font = '700 11px "JetBrains Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < ecoProps.length; i++) {
+      const ep = ecoProps[i];
+      if (!ep) continue;
+      if (ep.x < camMinX || ep.x > camMaxX) continue;
+      const epSy = ep.y * FLOOR_SQUASH;
+      if (epSy < camMinY || epSy > camMaxY) continue;
+      const meta = _ECO_SPECIES_RENDER_MAP[ep.speciesId]
+        || (ECO_PRIORITY_ASSET_SPECS[i % ECO_PRIORITY_ASSET_SPECS.length]?.markClass === 'PETALS'
+          ? _ECO_SPECIES_RENDER_MAP.flora_moonblossom
+          : _ECO_SPECIES_RENDER_MAP.flora_velvet_moss);
+      const specClass = BIO_ASCII_MARK_MAKING_11[meta.markClass] ? meta.markClass : 'MOSS';
+      sampleEcoAnimation(meta.animProfile, tSec, ep.x * 0.01, 0, ep.y * 0.01, (i * 0.173) % 1, _ecoAnimScratch);
+      const swayX = _ecoAnimScratch.rotZ * 18 + _ecoAnimScratch.dx * 6;
+      const swayY = _ecoAnimScratch.dy * 4;
+      const gCore = selectEcoAsciiGlyph(specClass, 0.55 + (_ecoAnimScratch.glow - 1) * 0.3, 0, 0.15);
+      const gLeft = selectEcoAsciiGlyph(specClass, 0.32, 3, 0.30);
+      const gRight = selectEcoAsciiGlyph(specClass, 0.38, 4, 0.30);
+      const sc = ep.scale || 1;
+      const gx = ep.x + swayX;
+      const gy = epSy - 4 + swayY;
+      ctx.globalAlpha = Math.max(0.28, Math.min(0.68, 0.48 * _ecoAnimScratch.alpha * _ecoAnimScratch.glow));
+      ctx.strokeStyle = '#04060b';
+      ctx.lineWidth = 2.0;
+      ctx.strokeText(gLeft, gx - 7 * sc, gy + 1);
+      ctx.strokeText(gRight, gx + 7 * sc, gy + 1);
+      ctx.strokeText(gCore, gx, gy - 3 * sc);
+      ctx.fillStyle = meta.hex;
+      ctx.fillText(gLeft, gx - 7 * sc, gy + 1);
+      ctx.fillText(gRight, gx + 7 * sc, gy + 1);
+      ctx.fillStyle = meta.accentHex;
+      ctx.fillText(gCore, gx, gy - 3 * sc);
+    }
+    ctx.restore();
+  }
+
   _dropRelicPlayerScratch.x = p.x;
   _dropRelicPlayerScratch.y = p.y * FLOOR_SQUASH;
   const dropPickups = state.dropPickups;
@@ -2651,9 +2929,20 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
             rimHex: '#7dd3fc',
             bounceHex: '#fb923c',
             keyHex: '#fef08a',
-            intensity: 0.72,
+            intensity: 0.36,
           });
-          renderHeroAvatarRig(ctx, state, p, streamer, heroBmp);
+          const heroLights = _gatherArenaLightSourcesForActor(state, p.x, p.y * FLOOR_SQUASH);
+          computeSpriteLightingEnvelope(p.x, p.y * FLOOR_SQUASH - 34, heroLights, {
+            tick: state.tick || 0,
+            materialResponse: 'CLOTH',
+            exposure: 0.68,
+            maxBackAlpha: 0.28,
+            maxSideAlpha: 0.26,
+            maxBounceAlpha: 0.18,
+            maxCoreAlpha: 0.08,
+          }, _arenaActorLightEnv);
+          _arenaHeroHelpersScratch.lightEnv = _arenaActorLightEnv;
+          renderHeroAvatarRig(ctx, state, p, streamer, heroBmp, _arenaHeroHelpersScratch);
         }
       } else if (!use3dActors) {
         const deadBmp = getHeroBitmap(streamer, p, 'dead');
@@ -2752,18 +3041,41 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
           bossDrawScale = maxBossH / bBmp.height;
         }
       }
-      let bossTransform = null;
+      const bossRimHex = en.accentHex || (en.element === 'cryo' ? '#7dd3fc' : (en.element === 'void' || en.element === 'shadow' ? '#c4b5fd' : '#ffd28a'));
+      const bossRimAlpha = hsFreeze ? 0.65 : (0.42 + 0.14 * Math.sin(((state.tick || 0) * 0.045) + (en.x || 0) * 0.01));
+      let bossTransform = _bossLitTransformScratch;
       if (_bossLookupScratch.mirrorX) {
         _bossFlipTransformScratch.scaleX = -1;
         _bossFlipTransformScratch.offsetX = 0;
         _bossFlipTransformScratch.offsetY = 0;
+        _bossFlipTransformScratch.rimColor = bossRimHex;
+        _bossFlipTransformScratch.rimAlpha = bossRimAlpha;
         bossTransform = _bossFlipTransformScratch;
       } else if (_bossLookupScratch.lungeLean) {
         const leanSign = dxToTarget < 0 ? -1 : 1;
         _bossLeanTransformScratch.offsetX = leanSign * 4;
         _bossLeanTransformScratch.rotation = leanSign * 0.06;
+        _bossLeanTransformScratch.rimColor = bossRimHex;
+        _bossLeanTransformScratch.rimAlpha = bossRimAlpha;
         bossTransform = _bossLeanTransformScratch;
+      } else {
+        _bossLitTransformScratch.rimColor = bossRimHex;
+        _bossLitTransformScratch.rimAlpha = bossRimAlpha;
       }
+      const bossLights = _gatherArenaLightSourcesForActor(state, bDrawX, bDrawY);
+      computeSpriteLightingEnvelope(bDrawX, bDrawY - 58, bossLights, {
+        tick: state.tick || 0,
+        materialResponse: 'FORGED_METAL',
+        exposure: 0.72,
+        maxBackAlpha: 0.30,
+        maxSideAlpha: 0.28,
+        maxBounceAlpha: 0.20,
+        maxCoreAlpha: 0.09,
+      }, _arenaActorLightEnv);
+      bossTransform.lightEnv = _arenaActorLightEnv;
+      bossTransform.lightStrength = 0.62;
+      bossTransform.lightAlpha = 0.44;
+      bossTransform.lightBlend = 'screen';
       if (!use3dBossActors && !blitGroundAnchoredSprite(ctx, bBmp, bDrawX, bDrawY, bossDrawScale, en.hitFlashFrames > 0 || hsFreeze, streamer, toeOffsetRows, bossTransform)) {
         const cy = drawY - 38 * (en.scale || 1);
         const r = Math.max(22, en.hurtboxRadius || 32);
@@ -2807,9 +3119,7 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
         drewBee = blitCroppedSprite(ctx, beeBmp, en.x, enSy - 14, 1.0, en.hitFlashFrames > 0, streamer);
       }
       if (!drewBee) {
-        drawProceduralAsciiProjectile(ctx, { x: en.x, y: enSy - 14, angle: 0, radius: 11, lifeFrames: state.tick }, {
-          glyph: '=(#)>', altGlyph: '=(*)>', primaryHex: '#fbbf24', accentHex: '#fef08a', shadowHex: 'rgba(15,23,42,0.45)',
-        }, state.tick);
+        drawSculptedMobAsciiFallback(ctx, { ...en, entityId: en.entityId || 'bee', isSwattableMinion: true }, en.x, enSy, state.tick, en.hitFlashFrames > 0);
       }
       ctx.fillStyle = '#fde047';
       ctx.font = '800 9px monospace';
@@ -2825,21 +3135,22 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
         ctx.globalAlpha = 0.45 + 0.35 * Math.sin((en.spawnGraceFrames || 0) * 0.4);
       }
       const mobBreath = computeMaterialBreathModulation(en.archetype === 'caster' ? 'silk' : (en.archetype === 'brute' ? 'metal' : 'organic'), (state.tick || 0) / 60, (en.id || 0) * 0.77);
-      const mobCanonicalScale = resolveCanonicalEntityScale('mob', en.archetype || 'standard', '2d', { instanceScale: en.buffScaleMult || 1 }).finalScale;
-      if (!use3dActors && !blitGroundAnchoredSprite(ctx, mBmp, en.x + mobBreath.swayX * 0.35, enSy - mobBreath.liftY * 1.4, mobCanonicalScale, en.hitFlashFrames > 0, streamer, 0)) {
-        // Dark-iron ASCII silhouette fallback (ZERO neon pink balls!)
-        ctx.fillStyle = 'rgba(12, 16, 26, 0.85)';
-        ctx.strokeStyle = en.accentHex || '#94a3b8';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(en.x - 10, enSy - 26, 20, 22, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '800 10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('{#}', en.x, enSy - 15);
+      const mobBaseScale = resolveNormalizedMobScale(en.mobId || en.entityId || en.archetype || 'mob_shambler', en.archetype || 'standard');
+      const mobCanonicalScale = mobBaseScale * (Number.isFinite(en.buffScaleMult) && en.buffScaleMult > 0 ? en.buffScaleMult : 1.0);
+      const mobLights = _gatherArenaLightSourcesForActor(state, en.x, enSy);
+      computeSpriteLightingEnvelope(en.x, enSy - 24, mobLights, {
+        tick: state.tick || 0,
+        materialResponse: 'CLOTH',
+        exposure: 0.70,
+        maxBackAlpha: 0.26,
+        maxSideAlpha: 0.24,
+        maxBounceAlpha: 0.16,
+        maxCoreAlpha: 0.07,
+      }, _arenaActorLightEnv);
+      _arenaMobLitScratch.lightEnv = _arenaActorLightEnv;
+      _arenaMobLitScratch.rimColor = en.accentHex || '#8ca3bf';
+      if (!use3dActors && !blitGroundAnchoredSprite(ctx, mBmp, en.x + mobBreath.swayX * 0.35, enSy - mobBreath.liftY * 1.4, mobCanonicalScale, en.hitFlashFrames > 0, streamer, 0, _arenaMobLitScratch)) {
+        drawSculptedMobAsciiFallback(ctx, en, en.x + mobBreath.swayX * 0.35, enSy - mobBreath.liftY * 1.4, state.tick, en.hitFlashFrames > 0);
       }
       if (en.hp < en.maxHp) {
         const bw = 34;
@@ -3015,15 +3326,9 @@ export function renderArenaFrame(ctx, state, director, streamer, options = {}) {
           projStats.proceduralApproved++;
           projStats.proceduralAsciiDrawn++;
         } else if (!pr.packKey && !pr.spriteKey && (pr.kind === 'mob_shot' || pr.kind === 'orb')) {
-          if (!use3dActors) {
-            drawProceduralAsciiProjectile(ctx, pr, {
-              glyph: '<*>',
-              altGlyph: '<+>',
-              primaryHex: pr.colorHex || '#fb7185',
-              accentHex: '#fff1f2',
-              shadowHex: 'rgba(2,6,23,0.4)',
-            }, state.tick);
-          }
+          // Always render sculpted elemental HD-ASCII mob shots (visible in BOTH 2D and 3D modes!)
+          ctx.globalAlpha = use3dActors ? 0.94 : 0.98;
+          drawHdAsciiProjectile(ctx, pr, state.tick);
           projStats.proceduralApproved++;
           projStats.proceduralAsciiDrawn++;
         } else {

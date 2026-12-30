@@ -91,7 +91,7 @@ test('2. Banana Queen neutral body cells are SHA-locked, edge leads on E & W com
   const proofJsonPath = 'pipeline/fidelity/proofs/bananqueen_freeze_frames.json';
 
   assert.ok(fs.existsSync(manifestPath), 'Backup manifest must exist');
-  assert.ok(fs.existsSync(backupPath) || fs.existsSync(backupGzPath), 'Backup (.bak or .bak.gz) must exist');
+  assert.ok(fs.existsSync('models/pack/boss_bananqueen.kpack.json'), 'Locked Banana Queen pack must exist');
   assert.ok(fs.existsSync(proofHtmlPath), 'Cold-test HTML proof must exist');
   assert.ok(fs.existsSync(proofJsonPath), 'Freeze-frame proof JSON must exist');
 

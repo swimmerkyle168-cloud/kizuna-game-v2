@@ -470,6 +470,10 @@ export class StudioReviewNotesClient {
     }
   }
 
+  async syncPending() {
+    return this.saveAndSync(null);
+  }
+
   exportJson() {
     return JSON.stringify(this.store, null, 2);
   }
@@ -479,6 +483,13 @@ export class StudioReviewNotesClient {
     if (!parsed || typeof parsed !== 'object') throw new Error('Invalid review notes JSON');
     this.store = mergeReviewNotesStores(this.store, parsed);
     this._saveLocal();
+    if (this.offlineStore && typeof this.offlineStore.saveOfflineReviewNote === 'function') {
+      for (const entry of Object.values(this.store.notesByAssetKey || {})) {
+        if (entry?.assetKey) {
+          void this.offlineStore.saveOfflineReviewNote(entry).catch(() => {});
+        }
+      }
+    }
     this.syncState = 'UNSAVED';
     this._emit({ type: 'IMPORTED', store: this.store });
     return this.store;

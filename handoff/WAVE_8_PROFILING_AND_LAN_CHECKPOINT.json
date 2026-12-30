@@ -1,0 +1,42 @@
+{
+  "WAVE_ID": "WAVE_8_AND_8B",
+  "TASK_ID": "REAL_GPU_PROFILING_SEPARATION_AND_LAN_MULTI_CLIENT_SMOKE",
+  "OBJECTIVE": "Separate blocked physical-GPU 60 Hz profiling (WAVE 8) from automated two-client WebSocket LAN co-op smoke verification (WAVE 8B) without misrepresenting SwiftShader CPU timings.",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "EXACT_FILES": [
+    "scripts/lan_two_machine_proof_harness.mjs",
+    "tests/lan_multiplayer_ws.test.mjs",
+    "tests/lan_coop_pve_full_sync.test.mjs",
+    "handoff/WAVE_8_PROFILING_AND_LAN_CHECKPOINT.json"
+  ],
+  "WAVE_8_PHYSICAL_GPU_PROFILING": {
+    "status": "BLOCKED_ENVIRONMENT_NO_PHYSICAL_GPU",
+    "detectedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "isSoftwareGl": true,
+    "diagnosticReferenceNote": "SwiftShader CPU-emulated timings recorded previously (title avgFrameMs: 16.66, arena avgFrameMs: 618.15 ms / 1.6 FPS) are classified strictly DIAGNOSTIC_ONLY and NEVER certified as hardware 60 Hz compliance.",
+    "requiredExternalAction": "Run local desktop hardware GPU 60 Hz stress profiling on target workstation / consumer GPU before release sign-off."
+  },
+  "WAVE_8B_LAN_SMOKE_AND_SYNC": {
+    "status": "PASS_LOOPBACK_AUTOMATED",
+    "testSuitesPassed": [
+      "node --test tests/lan_multiplayer_ws.test.mjs tests/lan_coop_pve_full_sync.test.mjs (2/2 suites PASS)"
+    ],
+    "proofHarnessOutput": {
+      "ok": true,
+      "protocolVersion": "KIZUNA_LAN_WS_V1",
+      "packManifestHash": "6b7713cce1ec6ad4",
+      "overlappingTicksChecked": 11,
+      "hashMismatches": 0,
+      "sampleTick": 20,
+      "sampleStateHash": "5618e030"
+    },
+    "physicalTwoMachineDeviceStatus": "UNVERIFIED (loopback multi-client WS verified; physical two-host Wi-Fi/LAN test requires two separate devices)"
+  },
+  "VERIFICATION_AUTHORITY": {
+    "TECH_VERIFIED": true,
+    "VISUAL_VERIFIED": false,
+    "CREATOR_APPROVED": false,
+    "HARDWARE_GPU_60HZ_VERIFIED": false
+  },
+  "NEXT_READY_TASK": "WAVE 9: Independent Release Builds (dist_standalone, dist/kizuna_game, dist/creator_engine)"
+}

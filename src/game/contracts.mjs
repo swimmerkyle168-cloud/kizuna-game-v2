@@ -207,55 +207,115 @@ export function createSeededRng(seed = 0x4b495a55) {
 }
 
 export const CITADEL_BIOMES = Object.freeze([
+  // Act I — Watch-Gate Courtyard (W1–7)
   {
     id: 'obsidian_courtyard',
+    parentBiomeId: 'obsidian_courtyard',
     name: 'Outer Obsidian Courtyard',
-    waves: [1, 7],
-    bgHex: '#060911',
-    floorHex: '#0a0f1c',
-    gridLineHex: '#131c31',
-    borderHex: '#1e293b',
-    accentHex: '#38bdf8',
+    waves: [1, 2],
+    bgHex: '#0d1322', floorHex: '#131d33', gridLineHex: '#1e2c48', borderHex: '#2f4162', accentHex: '#38bdf8',
   },
+  {
+    id: 'rime_watch_shelf',
+    parentBiomeId: 'obsidian_courtyard',
+    name: 'Rime-Carved Watch Shelf',
+    waves: [3, 4],
+    bgHex: '#0e1726', floorHex: '#16253b', gridLineHex: '#243a59', borderHex: '#3a5980', accentHex: '#7dd3fc',
+  },
+  {
+    id: 'mirror_hearth_hall',
+    parentBiomeId: 'obsidian_courtyard',
+    name: 'Cracked Hearth & Mirror Hall',
+    waves: [5, 7],
+    bgHex: '#18121a', floorHex: '#241a24', gridLineHex: '#382735', borderHex: '#593b44', accentHex: '#fb923c',
+  },
+  // Act II — Amber Hive & Catacombs (W8–13)
   {
     id: 'amber_catacombs',
-    name: 'Amber Hive & Catacombs',
-    waves: [8, 13],
-    bgHex: '#0a0806',
-    floorHex: '#120e0a',
-    gridLineHex: '#231b12',
-    borderHex: '#3f2e18',
-    accentHex: '#f59e0b',
+    parentBiomeId: 'amber_catacombs',
+    name: 'Amber Hive Catacombs',
+    waves: [8, 9],
+    bgHex: '#1a130b', floorHex: '#261b10', gridLineHex: '#3d2c19', borderHex: '#634625', accentHex: '#f59e0b',
   },
+  {
+    id: 'chevron_granary_nave',
+    parentBiomeId: 'amber_catacombs',
+    name: 'Chevron Granary Nave',
+    waves: [10, 11],
+    bgHex: '#1c1510', floorHex: '#2b2017', gridLineHex: '#453322', borderHex: '#6e5233', accentHex: '#fbbf24',
+  },
+  {
+    id: 'honeybear_pantry_crypt',
+    parentBiomeId: 'amber_catacombs',
+    name: 'Sealed Pantry & Resin Vault',
+    waves: [12, 13],
+    bgHex: '#19140d', floorHex: '#271e12', gridLineHex: '#3f301d', borderHex: '#6b4f2a', accentHex: '#eab308',
+  },
+  // Act III — Sunken Quarry & Relic Foundry (W14–20)
   {
     id: 'sunken_foundry',
-    name: 'Sunken Quarry & Relic Foundry',
-    waves: [14, 20],
-    bgHex: '#060a0c',
-    floorHex: '#0b1317',
-    gridLineHex: '#14232a',
-    borderHex: '#1e3a42',
-    accentHex: '#2dd4bf',
+    parentBiomeId: 'sunken_foundry',
+    name: 'Coricancha Relic Foundry',
+    waves: [14, 15],
+    bgHex: '#0d171c', floorHex: '#132229', gridLineHex: '#1f3740', borderHex: '#31545f', accentHex: '#2dd4bf',
   },
+  {
+    id: 'voltaic_brass_pit',
+    parentBiomeId: 'sunken_foundry',
+    name: 'Voltaic Brass Crescendo Pit',
+    waves: [16, 17],
+    bgHex: '#141720', floorHex: '#1d2230', gridLineHex: '#2e364c', borderHex: '#4d526e', accentHex: '#facc15',
+  },
+  {
+    id: 'ledger_archive_hall',
+    parentBiomeId: 'sunken_foundry',
+    name: 'Banned Ledger Archive',
+    waves: [18, 20],
+    bgHex: '#12151f', floorHex: '#1c202e', gridLineHex: '#2b3246', borderHex: '#454e6b', accentHex: '#60a5fa',
+  },
+  // Act IV — Briar Trench & Sunken Sea (W21–27)
   {
     id: 'briar_abyss',
-    name: 'Briar Trench & Sunken Sea',
-    waves: [21, 27],
-    bgHex: '#060a08',
-    floorHex: '#0a120e',
-    gridLineHex: '#13241c',
-    borderHex: '#1c3b2d',
-    accentHex: '#34d399',
+    parentBiomeId: 'briar_abyss',
+    name: 'Briar Ravine & Mist Gorge',
+    waves: [21, 22],
+    bgHex: '#0d1a16', floorHex: '#132620', gridLineHex: '#1f3d33', borderHex: '#315e4f', accentHex: '#34d399',
   },
   {
+    id: 'sunken_timber_quay',
+    parentBiomeId: 'briar_abyss',
+    name: 'Barnacled Timber Quay',
+    waves: [23, 24],
+    bgHex: '#0c181e', floorHex: '#12242c', gridLineHex: '#1d3844', borderHex: '#2f5869', accentHex: '#22d3ee',
+  },
+  {
+    id: 'tristram_stone_barrow',
+    parentBiomeId: 'briar_abyss',
+    name: 'Summoning Barrow & Briar Sanctum',
+    waves: [25, 27],
+    bgHex: '#131618', floorHex: '#1e2226', gridLineHex: '#30363d', borderHex: '#4c545c', accentHex: '#a3e635',
+  },
+  // Act V — Astral Gate & Twin Sanctum (W28–31+)
+  {
     id: 'astral_sanctum',
-    name: 'Astral Gate & Twin Sanctum',
-    waves: [28, 999],
-    bgHex: '#07060d',
-    floorHex: '#0d0b1a',
-    gridLineHex: '#1a1633',
-    borderHex: '#2f2759',
-    accentHex: '#c084fc',
+    parentBiomeId: 'astral_sanctum',
+    name: 'Solstice Mirror Gate',
+    waves: [28, 28],
+    bgHex: '#111022', floorHex: '#191732', gridLineHex: '#29254f', borderHex: '#423b7a', accentHex: '#c084fc',
+  },
+  {
+    id: 'celestial_loom_deck',
+    parentBiomeId: 'astral_sanctum',
+    name: 'Nine-Heavens Celestial Loom',
+    waves: [29, 29],
+    bgHex: '#161124', floorHex: '#211a36', gridLineHex: '#362a57', borderHex: '#574382', accentHex: '#e879f9',
+  },
+  {
+    id: 'clockwork_oracle_spire',
+    parentBiomeId: 'astral_sanctum',
+    name: 'Sandless Clockwork Sanctum',
+    waves: [30, 999],
+    bgHex: '#121324', floorHex: '#1b1d36', gridLineHex: '#2d3054', borderHex: '#4d4d7c', accentHex: '#fbbf24',
   },
 ]);
 
@@ -480,17 +540,42 @@ export function calcSignatureBonusTierMult(tier = 0) {
 
 export const BANNED_EQUIPMENT_AFFIX_KEYS = Object.freeze(['homing', 'multishot', 'splitshot', 'split']);
 
+/**
+ * Canonical 5 Signs for unlocking the Sanctum Gatekeeper.
+ * Note: `waveHint` is retained solely as a legacy static fallback; runtime runs assign all 5 Signs
+ * to distinct randomized waves in `2..30` per run via `assignSignWavesForSchedule` (`boss_director.mjs`).
+ */
 export const SECRET_SIGNS = Object.freeze([
-  { id: 'ECHO',   name: 'Sign of Echo',   waveHint: 4,  spriteKey: 'DENSE_SIGN_ECHO',   note: 'Carved near Isoka’s hall of mirrors.' },
-  { id: 'GATE',   name: 'Sign of Gate',   waveHint: 11, spriteKey: 'DENSE_SIGN_GATE',   note: 'Etched into the sunken hive threshold.' },
-  { id: 'PETAL',  name: 'Sign of Petal',  waveHint: 16, spriteKey: 'DENSE_SIGN_PETAL',  note: 'Pressed beside Gargantua’s fallen cairn.' },
-  { id: 'QUILL',  name: 'Sign of Quill',  waveHint: 20, spriteKey: 'DENSE_SIGN_QUILL',  note: 'Bound between silenced Librarian ledgers.' },
-  { id: 'RIBBON', name: 'Sign of Ribbon', waveHint: 26, spriteKey: 'DENSE_SIGN_RIBBON', note: 'Knotted along Sugarplum’s frost parapet.' },
+  { id: 'ECHO',   name: 'Sign of Echo',   waveHint: 4,  spriteKey: 'DENSE_SIGN_ECHO',   note: 'A drifting mirror-carved sign tied to Sahra’s passage.' },
+  { id: 'GATE',   name: 'Sign of Gate',   waveHint: 11, spriteKey: 'DENSE_SIGN_GATE',   note: 'Etched into whatever threshold answers the climb.' },
+  { id: 'PETAL',  name: 'Sign of Petal',  waveHint: 16, spriteKey: 'DENSE_SIGN_PETAL',  note: 'A dried blossom sigil left beside fallen stone.' },
+  { id: 'QUILL',  name: 'Sign of Quill',  waveHint: 20, spriteKey: 'DENSE_SIGN_QUILL',  note: 'Inked between silenced ledger pages.' },
+  { id: 'RIBBON', name: 'Sign of Ribbon', waveHint: 26, spriteKey: 'DENSE_SIGN_RIBBON', note: 'A crimson knot left deliberately as a farewell.' },
 ]);
 
 export const SECRET_FEATHER_TARGET = 5;
 export const SUMMONING_STONE_TARGET = 3;
 export const LOCKED_SACRED_VICTORY_LINE = 'You wanted to bring her home... at least you found her.';
+export const BITTERSWEET_TRUE_ENDING_LINE = 'Five feathers warm your palm as the ash lifts—she waits beyond the mirror, free, and finally knows you came.';
+
+export function resolveEndingDialogue({ feathers = 0, jaminaFound = false } = {}) {
+  const f = Math.max(0, Math.floor(Number(feathers) || 0));
+  const isTrueEnding = Boolean(jaminaFound) || f >= SECRET_FEATHER_TARGET;
+  if (isTrueEnding) {
+    return Object.freeze({
+      endingType: 'bittersweet_true',
+      speaker: 'Sahra',
+      title: 'BEYOND THE MIRROR',
+      line: BITTERSWEET_TRUE_ENDING_LINE,
+    });
+  }
+  return Object.freeze({
+    endingType: 'sad_standard',
+    speaker: 'Dacer',
+    title: 'CITADEL DAWN',
+    line: LOCKED_SACRED_VICTORY_LINE,
+  });
+}
 
 export const NG_TIERS = Object.freeze([
   { ngPlus: 0, name: 'Citadel Arena',      waveRange: [1, 31],  mapStyle: 'arena',      autoWeaponMult: 1 },

@@ -32,14 +32,14 @@ import {
  * 1. PIP (DUO) — Faceted Solar Prism Celestial Orb (Native ORB_ENTITY Rig)
  * ============================================================================ */
 const PIP_MATS = {
-  orbCore:  { baseHex: '#fef3c7', shadowHex: '#c78c28', hiHex: '#ffffff', accentHex: '#fffbeb', bank: 'gold', emissive: true },
-  orbFacet: { baseHex: '#f5c451', shadowHex: '#8a5210', hiHex: '#fef9c3', accentHex: '#ffffff', bank: 'gold', detailPattern: 'filigree' },
+  orbCore:  { baseHex: '#f5d78e', shadowHex: '#7c4a12', hiHex: '#fffbeb', accentHex: '#fef3c7', bank: 'gold', detailPattern: 'filigree' },
+  orbFacet: { baseHex: '#d99b26', shadowHex: '#5c3108', hiHex: '#fef08a', accentHex: '#ffffff', bank: 'armor', detailPattern: 'plate_ribs' },
   orbRim:   { baseHex: '#fde68a', shadowHex: '#92400e', hiHex: '#ffffff', bank: 'glow', emissive: true },
-  faceDark: { baseHex: '#3f2e18', shadowHex: '#1c1408', hiHex: '#78582c', bank: 'dark' },
-  crown:    { baseHex: '#fbbf24', shadowHex: '#78350f', hiHex: '#fef9c3', bank: 'gold' },
-  brass:    { baseHex: '#d99b26', shadowHex: '#6b420c', hiHex: '#fef08a', bank: 'gold', detailPattern: 'filigree' },
-  wingCream:{ baseHex: '#f5ebd6', shadowHex: '#9c8664', hiHex: '#ffffff', accentHex: '#fef3c7', bank: 'wing', detailPattern: 'pleats' },
-  chain:    { baseHex: '#e2c06b', shadowHex: '#694e1b', hiHex: '#ffffff', bank: 'metal' },
+  faceDark: { baseHex: '#2e1f0e', shadowHex: '#120b04', hiHex: '#6b4a22', bank: 'dark' },
+  crown:    { baseHex: '#eab308', shadowHex: '#713f12', hiHex: '#fef9c3', bank: 'gold' },
+  brass:    { baseHex: '#b47a18', shadowHex: '#4f2f08', hiHex: '#fde68a', bank: 'metal', detailPattern: 'filigree' },
+  wingCream:{ baseHex: '#f5ebd6', shadowHex: '#8d7654', hiHex: '#ffffff', accentHex: '#fef3c7', bank: 'wing', detailPattern: 'feathers' },
+  chain:    { baseHex: '#d4af37', shadowHex: '#5c4112', hiHex: '#fef9c3', bank: 'metal' },
   stardust: { baseHex: '#fde047', shadowHex: '#ca8a04', hiHex: '#ffffff', bank: 'glow', emissive: true }
 };
 
@@ -54,87 +54,115 @@ export function createPip3DRig() {
   });
   const { bones } = rig;
 
-  // 1. Faceted Solar Prism Core (icosahedral crystal + 8 meridian gold prism ribs)
-  const coreFacet = makePartMesh(new THREE.IcosahedronGeometry(0.41, 1), PIP_MATS.orbCore, 'PIP_SOLAR_CORE');
+  // 1. Sculpted Solar Astrolabe Core (non-emissive faceted gold hull + filigree sun-mask brow/cheek plates + equatorial girdle)
+  const coreFacet = makePartMesh(new THREE.IcosahedronGeometry(0.40, 1), PIP_MATS.orbCore, 'PIP_SOLAR_CORE');
   bones.core.add(coreFacet);
 
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    const rib = makePartMesh(new THREE.BoxGeometry(0.036, 0.72, 0.055), PIP_MATS.orbFacet, `PIP_PRISM_RIB_${i}`);
+    const rib = makePartMesh(new THREE.BoxGeometry(0.044, 0.74, 0.068), PIP_MATS.orbFacet, `PIP_PRISM_RIB_${i}`);
     rib.position.set(Math.sin(a) * 0.37, 0, Math.cos(a) * 0.37);
     rib.rotation.y = a;
     bones.core.add(rib);
   }
+  const eqGirdle = makePartMesh(new THREE.TorusGeometry(0.415, 0.036, 7, 20), PIP_MATS.brass, 'PIP_EQUATOR_GIRDLE');
+  eqGirdle.rotation.x = Math.PI * 0.5;
+  bones.core.add(eqGirdle);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.52;
+    const stud = makePartMesh(new THREE.OctahedronGeometry(0.045, 0), PIP_MATS.crown, `PIP_GIRDLE_STUD_${i}`);
+    stud.position.set(Math.sin(a) * 0.44, 0, Math.cos(a) * 0.44);
+    bones.core.add(stud);
+  }
 
-  // Subtle glowing inner halo framing the solar face
-  const faceHalo = makePartMesh(new THREE.TorusGeometry(0.435, 0.022, 7, 24), PIP_MATS.orbRim, 'PIP_CORE_HALO');
+  // Beveled Sun-Mask Filigree Brow & Cheek Crest Plates Framing the Face
+  const browCrest = makePartMesh(
+    createExtrudedGeo([[-0.24, 0.02], [-0.10, 0.12], [0, 0.16], [0.10, 0.12], [0.24, 0.02], [0.14, 0.0], [0, 0.05], [-0.14, 0.0]], 0.042, 0.008),
+    PIP_MATS.brass, 'PIP_SUNMASK_BROW'
+  );
+  browCrest.position.set(0, 0.115, 0.355);
+  bones.core.add(browCrest);
+
+  // Crisp glowing inner halo framing the solar face
+  const faceHalo = makePartMesh(new THREE.TorusGeometry(0.445, 0.022, 7, 24), PIP_MATS.orbRim, 'PIP_CORE_HALO');
   faceHalo.position.set(0, 0, -0.02);
   bones.core.add(faceHalo);
 
   // Mischievous squinting golden-astral eyes & curved smirk on +Z core face
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
     const eyeSquint = makePartMesh(new THREE.BoxGeometry(0.115, 0.036, 0.048), PIP_MATS.faceDark, `PIP_SQUINT_EYE_${side}`, { forceGlyph: '^' });
-    eyeSquint.position.set(sgn * 0.135, 0.06, 0.385);
+    eyeSquint.position.set(sgn * 0.135, 0.06, 0.388);
     eyeSquint.rotation.z = sgn * 0.28;
     bones.core.add(eyeSquint);
 
     const pupilDot = makePartMesh(new THREE.SphereGeometry(0.030, 6, 5), PIP_MATS.faceDark, `PIP_EYE_DOT_${side}`);
-    pupilDot.position.set(sgn * 0.125, 0.036, 0.398);
+    pupilDot.position.set(sgn * 0.125, 0.036, 0.402);
     bones.core.add(pupilDot);
 
-    const cheek = makePartMesh(new THREE.SphereGeometry(0.048, 7, 5), PIP_MATS.crown, `PIP_CHEEK_${side}`);
-    cheek.scale.set(1.2, 0.7, 0.4);
-    cheek.position.set(sgn * 0.21, -0.02, 0.355);
-    bones.core.add(cheek);
+    const cheekPlate = makePartMesh(
+      createExtrudedGeo([[0, -0.05], [sgn * 0.16, 0.02], [sgn * 0.12, -0.09], [sgn * 0.02, -0.10]], 0.032, 0.006),
+      PIP_MATS.brass, `PIP_CHEEK_PLATE_${side}`
+    );
+    cheekPlate.position.set(sgn * 0.15, -0.02, 0.345);
+    cheekPlate.rotation.y = -sgn * 0.38;
+    bones.core.add(cheekPlate);
   }
   const smileCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.14, -0.05, 0.388),
-    new THREE.Vector3(-0.06, -0.095, 0.412),
-    new THREE.Vector3(0.06, -0.095, 0.412),
-    new THREE.Vector3(0.14, -0.05, 0.388)
+    new THREE.Vector3(-0.14, -0.05, 0.392),
+    new THREE.Vector3(-0.06, -0.095, 0.416),
+    new THREE.Vector3(0.06, -0.095, 0.416),
+    new THREE.Vector3(0.14, -0.05, 0.392)
   ]);
-  bones.core.add(makePartMesh(new THREE.TubeGeometry(smileCurve, 10, 0.018, 6, false), PIP_MATS.faceDark, 'PIP_SMILE'));
+  bones.core.add(makePartMesh(new THREE.TubeGeometry(smileCurve, 10, 0.020, 6, false), PIP_MATS.faceDark, 'PIP_SMILE'));
 
-  // 2. Three-Point Solar Spire Crown mounted on crown_apex bone
-  const crownBand = makePartMesh(new THREE.CylinderGeometry(0.165, 0.145, 0.075, 10), PIP_MATS.crown, 'PIP_CROWN_BAND');
+  // 2. Stepped Three-Point Solar Spire Crown mounted on crown_apex bone
+  const crownBand = makePartMesh(new THREE.CylinderGeometry(0.18, 0.155, 0.085, 12), PIP_MATS.crown, 'PIP_CROWN_BAND');
   crownBand.position.set(0, 0.05, 0);
   bones.crown_apex.add(crownBand);
+  const crownRim = makePartMesh(new THREE.TorusGeometry(0.185, 0.020, 6, 16), PIP_MATS.brass, 'PIP_CROWN_RIM');
+  crownRim.rotation.x = Math.PI * 0.5;
+  crownRim.position.set(0, 0.09, 0);
+  bones.crown_apex.add(crownRim);
   for (let i = 0; i < 3; i++) {
-    const ox = (i - 1) * 0.115;
-    const h = i === 1 ? 0.21 : 0.155;
-    const pt = makePartMesh(new THREE.ConeGeometry(0.044, h, 5), PIP_MATS.crown, `PIP_CROWN_PT_${i}`);
-    pt.position.set(ox, 0.14 + (i === 1 ? 0.028 : 0), 0.02);
+    const ox = (i - 1) * 0.125;
+    const h = i === 1 ? 0.24 : 0.175;
+    const pt = makePartMesh(new THREE.ConeGeometry(0.048, h, 5), PIP_MATS.crown, `PIP_CROWN_PT_${i}`);
+    pt.position.set(ox, 0.15 + (i === 1 ? 0.032 : 0), 0.02);
     pt.rotation.z = -ox * 1.4;
     bones.crown_apex.add(pt);
-    const jewel = makePartMesh(new THREE.OctahedronGeometry(0.028, 0), PIP_MATS.stardust, `PIP_CROWN_ORB_${i}`);
-    jewel.position.set(ox * 1.15, 0.24 + (i === 1 ? 0.045 : 0), 0.02);
+    const jewel = makePartMesh(new THREE.OctahedronGeometry(0.030, 0), PIP_MATS.stardust, `PIP_CROWN_ORB_${i}`);
+    jewel.position.set(ox * 1.15, 0.26 + (i === 1 ? 0.05 : 0), 0.02);
     bones.crown_apex.add(jewel);
   }
 
-  // 3. Counter-Rotating Gyroscopic Brass Armillary Rings + Celestial Wing Pinion Fins
-  const innerTorus = makePartMesh(new THREE.TorusGeometry(0.62, 0.030, 7, 28), PIP_MATS.brass, 'PIP_GYRO_INNER_RING');
+  // 3. Counter-Rotating Gyroscopic Brass Armillary Rings + Layered Celestial Wing Pinion Fins
+  const innerTorus = makePartMesh(new THREE.TorusGeometry(0.62, 0.034, 7, 28), PIP_MATS.brass, 'PIP_GYRO_INNER_RING');
   innerTorus.rotation.set(0.52, 0.34, 0.18);
   bones.inner_ring.add(innerTorus);
   for (let n = 0; n < 4; n++) {
     const a = (n / 4) * Math.PI * 2;
-    const node = makePartMesh(new THREE.OctahedronGeometry(0.058, 0), PIP_MATS.stardust, `PIP_INNER_NODE_${n}`);
+    const node = makePartMesh(new THREE.OctahedronGeometry(0.062, 0), PIP_MATS.stardust, `PIP_INNER_NODE_${n}`);
     node.position.set(Math.cos(a) * 0.62, Math.sin(a) * 0.26, Math.sin(a) * 0.52);
     bones.inner_ring.add(node);
   }
 
-  const outerTorus = makePartMesh(new THREE.TorusGeometry(0.80, 0.026, 7, 32), PIP_MATS.orbFacet, 'PIP_GYRO_OUTER_RING');
+  const outerTorus = makePartMesh(new THREE.TorusGeometry(0.80, 0.028, 7, 32), PIP_MATS.orbFacet, 'PIP_GYRO_OUTER_RING');
   outerTorus.rotation.set(-0.46, -0.32, 0.44);
   bones.outer_ring.add(outerTorus);
-  // Sculpted Feathery Solar Pinion Fins extending from the outer armillary ring (signature celestial silhouette!)
+  // Layered Feathery Solar Pinion Fins + Gilded Covert Mounts (distinct celestial wings!)
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    for (let f = 0; f < 3; f++) {
-      const len = 0.42 - f * 0.06;
+    const wingMount = makePartMesh(new THREE.BoxGeometry(0.11, 0.38, 0.075), PIP_MATS.brass, `PIP_WING_COVERT_${side}`);
+    wingMount.position.set(sgn * 0.72, 0.06, -0.04);
+    wingMount.rotation.z = sgn * 0.18;
+    bones.outer_ring.add(wingMount);
+    for (let f = 0; f < 4; f++) {
+      const len = 0.48 - f * 0.06;
       const fin = makePartMesh(
-        createExtrudedGeo([[0, 0], [sgn * len * 0.55, 0.095], [sgn * len, 0.02], [sgn * len * 0.68, -0.08]], 0.022, 0.005),
-        PIP_MATS.wingCream, `PIP_GYRO_PINION_${side}_${f}`
+        createExtrudedGeo([[0, 0], [sgn * len * 0.55, 0.105], [sgn * len, 0.025], [sgn * len * 0.68, -0.085]], 0.024, 0.006),
+        f === 0 ? PIP_MATS.crown : PIP_MATS.wingCream, `PIP_GYRO_PINION_${side}_${f}`
       );
-      fin.position.set(sgn * 0.74, 0.18 - f * 0.14, -0.06);
-      fin.rotation.z = sgn * (0.34 - f * 0.24);
+      fin.position.set(sgn * 0.74, 0.24 - f * 0.13, -0.06);
+      fin.rotation.z = sgn * (0.40 - f * 0.22);
       fin.rotation.y = -sgn * 0.22;
       bones.outer_ring.add(fin);
     }
@@ -336,75 +364,104 @@ export function createPop3DRig() {
   });
   const { bones } = rig;
 
-  // 1. Dodeca-Faceted Obsidian Lunar Core + Jagged Amethyst Meridian Fins
+  // 1. Dodeca-Faceted Obsidian Lunar Core + Horned Eclipse Brow Visor + Studded Girdle
   const coreObs = makePartMesh(new THREE.DodecahedronGeometry(0.41, 0), POP_MATS.obsidian, 'POP_OBSIDIAN_CORE');
   bones.core.add(coreObs);
 
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + 0.26;
-    const rib = makePartMesh(new THREE.BoxGeometry(0.036, 0.70, 0.052), POP_MATS.amethyst, `POP_ECLIPSE_RIB_${i}`);
+    const rib = makePartMesh(new THREE.BoxGeometry(0.044, 0.72, 0.064), POP_MATS.amethyst, `POP_ECLIPSE_RIB_${i}`);
     rib.position.set(Math.sin(a) * 0.36, 0, Math.cos(a) * 0.36);
     rib.rotation.y = a;
     bones.core.add(rib);
   }
+  const popGirdle = makePartMesh(new THREE.TorusGeometry(0.415, 0.034, 7, 18), POP_MATS.silver, 'POP_ECLIPSE_GIRDLE');
+  popGirdle.rotation.x = Math.PI * 0.5;
+  bones.core.add(popGirdle);
 
-  const auraRing = makePartMesh(new THREE.TorusGeometry(0.435, 0.025, 7, 24), POP_MATS.violetRim, 'POP_NEON_RIM');
+  // Carved Horned Obsidian-Silver Brow Visor & Cheek Plates Framing Fierce Eyes
+  const browVisor = makePartMesh(
+    createExtrudedGeo([[-0.26, 0.08], [-0.14, 0.16], [0, 0.06], [0.14, 0.16], [0.26, 0.08], [0.15, 0.0], [0, -0.03], [-0.15, 0.0]], 0.042, 0.008),
+    POP_MATS.silver, 'POP_ECLIPSE_VISOR'
+  );
+  browVisor.position.set(0, 0.125, 0.355);
+  bones.core.add(browVisor);
+
+  const auraRing = makePartMesh(new THREE.TorusGeometry(0.445, 0.025, 7, 24), POP_MATS.violetRim, 'POP_NEON_RIM');
   auraRing.position.set(0, 0, -0.01);
   bones.core.add(auraRing);
 
-  // Fierce slanted neon-violet eyes + jagged frowning grimace on +Z core face
+  // Fierce slanted neon-violet eyes + armored cheek guards + jagged frowning grimace on +Z core face
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
     const eye = makePartMesh(
       createExtrudedGeo([[0, -0.03], [sgn * 0.145, 0.06], [sgn * 0.115, -0.048]], 0.038, 0.005),
       POP_MATS.eyeGlow, `POP_ANGRY_EYE_${side}`, { forceGlyph: '@' }
     );
-    eye.position.set(sgn * 0.055, 0.05, 0.375);
+    eye.position.set(sgn * 0.055, 0.05, 0.382);
     bones.core.add(eye);
+    const cheekGuard = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.16, 0.04], [sgn * 0.18, -0.10], [sgn * 0.04, -0.12]], 0.034, 0.006),
+      POP_MATS.amethyst, `POP_CHEEK_GUARD_${side}`
+    );
+    cheekGuard.position.set(sgn * 0.15, -0.04, 0.34);
+    cheekGuard.rotation.y = -sgn * 0.38;
+    bones.core.add(cheekGuard);
   }
   const frownCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.15, -0.105, 0.382),
-    new THREE.Vector3(-0.06, -0.062, 0.404),
-    new THREE.Vector3(0.06, -0.062, 0.404),
-    new THREE.Vector3(0.15, -0.105, 0.382)
+    new THREE.Vector3(-0.15, -0.105, 0.388),
+    new THREE.Vector3(-0.06, -0.062, 0.408),
+    new THREE.Vector3(0.06, -0.062, 0.408),
+    new THREE.Vector3(0.15, -0.105, 0.388)
   ]);
-  bones.core.add(makePartMesh(new THREE.TubeGeometry(frownCurve, 10, 0.020, 6, false), POP_MATS.violetRim, 'POP_FROWN_MOUTH'));
+  bones.core.add(makePartMesh(new THREE.TubeGeometry(frownCurve, 10, 0.022, 6, false), POP_MATS.violetRim, 'POP_FROWN_MOUTH'));
 
-  // 2. Jagged Shadow-Flame Eclipse Crown on crown_apex
+  // 2. Tiered Obsidian Circlet + Jagged Shadow-Flame Eclipse Crown on crown_apex
+  const crownCirclet = makePartMesh(new THREE.CylinderGeometry(0.24, 0.21, 0.075, 10), POP_MATS.silver, 'POP_CROWN_CIRCLET');
+  crownCirclet.position.set(0, 0.04, 0);
+  bones.crown_apex.add(crownCirclet);
   for (let i = 0; i < 7; i++) {
     const a = ((i - 3) / 3) * 1.10;
-    const h = 0.22 + (i % 2 === 0 ? 0.12 : 0.03);
-    const spike = makePartMesh(new THREE.ConeGeometry(0.058, h, 5), i % 2 === 0 ? POP_MATS.violetRim : POP_MATS.batWing, `POP_FLAME_SPIKE_${i}`);
-    spike.position.set(Math.sin(a) * 0.24, 0.08 + Math.cos(a) * 0.06, -0.02 + (i % 3 - 1) * 0.03);
+    const h = 0.24 + (i % 2 === 0 ? 0.14 : 0.04);
+    const spike = makePartMesh(new THREE.ConeGeometry(0.062, h, 5), i % 2 === 0 ? POP_MATS.violetRim : POP_MATS.batWing, `POP_FLAME_SPIKE_${i}`);
+    spike.position.set(Math.sin(a) * 0.25, 0.10 + Math.cos(a) * 0.06, -0.02 + (i % 3 - 1) * 0.03);
     spike.rotation.z = -a * 0.88;
     bones.crown_apex.add(spike);
   }
 
-  // 3. Counter-Tilted Silver-Amethyst Gyro Rings + Bat-Pinion Shard Blades
-  const innerTorus = makePartMesh(new THREE.TorusGeometry(0.62, 0.028, 7, 26), POP_MATS.silver, 'POP_GYRO_INNER_RING');
+  // 3. Counter-Tilted Silver-Amethyst Gyro Rings + Layered Bat-Pinion Shard Blades + Wing Spurs
+  const innerTorus = makePartMesh(new THREE.TorusGeometry(0.62, 0.032, 7, 26), POP_MATS.silver, 'POP_GYRO_INNER_RING');
   innerTorus.rotation.set(-0.54, 0.36, -0.22);
   bones.inner_ring.add(innerTorus);
   for (let n = 0; n < 4; n++) {
     const a = (n / 4) * Math.PI * 2 + 0.4;
-    const shard = makePartMesh(new THREE.ConeGeometry(0.052, 0.20, 4), POP_MATS.eyeGlow, `POP_INNER_SHARD_${n}`);
+    const shard = makePartMesh(new THREE.ConeGeometry(0.056, 0.22, 4), POP_MATS.eyeGlow, `POP_INNER_SHARD_${n}`);
     shard.position.set(Math.cos(a) * 0.62, Math.sin(a) * 0.28, Math.sin(a) * 0.50);
     shard.rotation.z = a - Math.PI * 0.5;
     bones.inner_ring.add(shard);
   }
 
-  const outerTorus = makePartMesh(new THREE.TorusGeometry(0.80, 0.026, 7, 30), POP_MATS.amethyst, 'POP_GYRO_OUTER_RING');
+  const outerTorus = makePartMesh(new THREE.TorusGeometry(0.80, 0.028, 7, 30), POP_MATS.amethyst, 'POP_GYRO_OUTER_RING');
   outerTorus.rotation.set(0.48, -0.34, -0.46);
   bones.outer_ring.add(outerTorus);
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
     const membrane = makePartMesh(
       createExtrudedGeo([
-        [0, 0.10], [sgn * 0.46, 0.38], [sgn * 0.38, 0.12],
-        [sgn * 0.52, -0.02], [sgn * 0.34, -0.16], [sgn * 0.10, -0.14]
-      ], 0.022, 0.005),
+        [0, 0.12], [sgn * 0.50, 0.42], [sgn * 0.40, 0.14],
+        [sgn * 0.56, -0.02], [sgn * 0.36, -0.18], [sgn * 0.10, -0.16]
+      ], 0.024, 0.006),
       POP_MATS.batWing, `POP_GYRO_BAT_FIN_${side}`
     );
     membrane.position.set(sgn * 0.72, 0.08, -0.06);
     membrane.rotation.y = -sgn * 0.24;
     bones.outer_ring.add(membrane);
+    const wingSpar = makePartMesh(new THREE.CylinderGeometry(0.018, 0.028, 0.62, 6), POP_MATS.silver, `POP_WING_SPAR_${side}`);
+    wingSpar.position.set(sgn * 0.96, 0.28, -0.04);
+    wingSpar.rotation.z = -sgn * 0.88;
+    bones.outer_ring.add(wingSpar);
+    const wingClaw = makePartMesh(new THREE.ConeGeometry(0.036, 0.16, 4), POP_MATS.silver, `POP_WING_CLAW_${side}`);
+    wingClaw.position.set(sgn * 1.18, 0.46, -0.04);
+    wingClaw.rotation.z = -sgn * 0.58;
+    bones.outer_ring.add(wingClaw);
   }
 
   const eqRing = makePartMesh(new THREE.TorusGeometry(0.68, 0.018, 6, 26, Math.PI * 1.65), POP_MATS.violetRim, 'POP_EQUATOR_ECLIPSE');
@@ -586,7 +643,7 @@ const BQUEEN_MATS = {
   gown:     { baseHex: '#5a1e2e', shadowHex: '#250912', hiHex: '#9a3b52', accentHex: '#eab308', bank: 'cloth', detailPattern: 'pleats' },
   bodice:   { baseHex: '#3f1523', shadowHex: '#1b070e', hiHex: '#7c2b44', accentHex: '#facc15', bank: 'armor', detailPattern: 'filigree' },
   gold:     { baseHex: '#eab308', shadowHex: '#854d0e', hiHex: '#fef08a', accentHex: '#ffffff', bank: 'gold' },
-  banana:   { baseHex: '#facc15', shadowHex: '#a16207', hiHex: '#fef9c3', bank: 'gold', emissive: true }
+  banana:   { baseHex: '#eab308', shadowHex: '#713f12', hiHex: '#fef9c3', accentHex: '#ffffff', bank: 'gold', detailPattern: 'blade_runes' }
 };
 
 export function createBananqueen3DRig() {
@@ -597,7 +654,7 @@ export function createBananqueen3DRig() {
   });
   const { bones, addSocket } = rig;
 
-  // Tall Floor-Length Flared Pleated Ballgown Skirt (overlapping sculpted drape + lathe inner bell)
+  // Tall Floor-Length Flared Pleated Ballgown Skirt + Scalloped Gilded Peplum Overskirt Tiers
   const innerGown = makePartMesh(
     createUpwardLatheGeo([[0, 0.56], [0.22, 0.44], [0.55, 0.29], [0.85, 0.17], [1, 0.135]], 1.14, 16, 1.06, 0.92),
     BQUEEN_MATS.gown, 'BQ_GOWN_CORE'
@@ -605,45 +662,86 @@ export function createBananqueen3DRig() {
   innerGown.position.set(0, -1.14, 0);
   bones.pelvis.add(innerGown);
 
-  // Flowing front/side/back pleated gown drape panels for dramatic silhouette
+  // Flowing front/side/back pleated gown drape panels + scalloped gold-edged peplum flaps
   bones.skirt_back.add(makePartMesh(
-    createCurvedPanelGeo((v) => 0.36 + v * 0.72, (v) => -0.02 - v * 0.24, () => 0, 1.12, 8, 5, 0.08),
+    createCurvedPanelGeo((v) => 0.38 + v * 0.74, (v) => -0.02 - v * 0.24, () => 0, 1.12, 8, 5, 0.08),
     BQUEEN_MATS.gown, 'BQ_GOWN_TRAIN_BACK'
   ));
   for (const [sgn, side, sb] of [[-1, 'R', bones.skirt_R], [1, 'L', bones.skirt_L]]) {
     sb.add(makePartMesh(
-      createCurvedPanelGeo((v) => 0.26 + v * 0.42, (v) => -0.01 - v * 0.08, (v) => sgn * (0.04 + v * 0.22), 1.08, 7, 4, 0.05),
+      createCurvedPanelGeo((v) => 0.26 + v * 0.44, (v) => -0.01 - v * 0.08, (v) => sgn * (0.04 + v * 0.22), 1.08, 7, 4, 0.05),
       BQUEEN_MATS.gown, `BQ_GOWN_PANEL_${side}`
     ));
+    const peplum = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.22, -0.06], [sgn * 0.28, -0.34], [sgn * 0.08, -0.42], [0, -0.30]], 0.036, 0.008),
+      BQUEEN_MATS.bodice, `BQ_PEPLUM_TIER_${side}`
+    );
+    peplum.position.set(sgn * 0.10, 0.02, 0.12);
+    peplum.rotation.y = -sgn * 0.42;
+    bones.pelvis.add(peplum);
+    const peplumTrim = makePartMesh(new THREE.BoxGeometry(0.24, 0.028, 0.045), BQUEEN_MATS.gold, `BQ_PEPLUM_TRIM_${side}`);
+    peplumTrim.position.set(sgn * 0.21, -0.31, 0.16);
+    peplumTrim.rotation.y = -sgn * 0.42;
+    bones.pelvis.add(peplumTrim);
   }
+  const frontSash = makePartMesh(
+    createCurvedPanelGeo((v) => 0.14 - v * 0.04, (v) => 0.15 + v * 0.34, () => 0, 0.92, 6, 3, 0.03),
+    BQUEEN_MATS.gold, 'BQ_FRONT_GOLD_SASH'
+  );
+  frontSash.position.set(0, 0.04, 0.02);
+  bones.pelvis.add(frontSash);
 
-  // Ornate Gold-Filigreed Corset Bodice & Royal Gold Waist Belt
+  // Ornate Gold-Filigreed Corset Bodice + Corset Ribs & Royal Gold Waist Belt
   const corset = makePartMesh(
     createUpwardLatheGeo([[0, 0.125], [0.35, 0.132], [0.75, 0.185], [1, 0.140]], 0.36, 14, 1.10, 0.82),
     BQUEEN_MATS.bodice, 'BQ_CORSET_BODICE'
   );
   corset.position.set(0, -0.03, 0);
   bones.chest.add(corset);
-  const waistSash = makePartMesh(new THREE.TorusGeometry(0.142, 0.024, 7, 16), BQUEEN_MATS.gold, 'BQ_GOLD_BELT');
+  for (const sgn of [-1, 0, 1]) {
+    const rib = makePartMesh(new THREE.BoxGeometry(0.022, 0.28, 0.035), BQUEEN_MATS.gold, `BQ_CORSET_RIB_${sgn + 1}`);
+    rib.position.set(sgn * 0.075, 0.13, 0.16 - Math.abs(sgn) * 0.02);
+    rib.rotation.z = -sgn * 0.14;
+    bones.chest.add(rib);
+  }
+  const waistSash = makePartMesh(new THREE.TorusGeometry(0.148, 0.028, 7, 16), BQUEEN_MATS.gold, 'BQ_GOLD_BELT');
   waistSash.rotation.x = Math.PI * 0.5;
   waistSash.scale.set(1.08, 0.82, 1.0);
   waistSash.position.set(0, 0.05, 0);
   bones.pelvis.add(waistSash);
-  const beltGem = makePartMesh(new THREE.OctahedronGeometry(0.045, 0), BQUEEN_MATS.banana, 'BQ_WAIST_BROOCH');
-  beltGem.scale.set(0.9, 1.3, 0.5);
-  beltGem.position.set(0, 0.05, 0.135);
+  const beltGem = makePartMesh(new THREE.OctahedronGeometry(0.052, 0), BQUEEN_MATS.banana, 'BQ_WAIST_BROOCH');
+  beltGem.scale.set(0.9, 1.35, 0.5);
+  beltGem.position.set(0, 0.05, 0.145);
   bones.pelvis.add(beltGem);
 
-  // Sculpted Royal Pauldron Collar & Jeweled Gold Gorget
-  const gorget = makePartMesh(new THREE.TorusGeometry(0.155, 0.022, 6, 14), BQUEEN_MATS.gold, 'BQ_ROYAL_COLLAR');
+  // Sculpted High Fanned Crimson-Gold Royal Collar Crest + Tiered Pauldrons & Jeweled Gold Gorget
+  const fanCollar = makePartMesh(
+    createExtrudedGeo([[-0.28, 0.0], [-0.36, 0.30], [-0.14, 0.38], [0, 0.34], [0.14, 0.38], [0.36, 0.30], [0.28, 0.0]], 0.032, 0.008),
+    BQUEEN_MATS.bodice, 'BQ_ROYAL_FAN_COLLAR'
+  );
+  fanCollar.position.set(0, 0.22, -0.14);
+  fanCollar.rotation.x = -0.22;
+  bones.chest.add(fanCollar);
+  const fanCollarTrim = makePartMesh(new THREE.TorusGeometry(0.32, 0.018, 6, 18, Math.PI), BQUEEN_MATS.gold, 'BQ_FAN_COLLAR_RIM');
+  fanCollarTrim.position.set(0, 0.30, -0.13);
+  fanCollarTrim.rotation.x = -0.22;
+  bones.chest.add(fanCollarTrim);
+
+  const gorget = makePartMesh(new THREE.TorusGeometry(0.16, 0.024, 6, 14), BQUEEN_MATS.gold, 'BQ_ROYAL_COLLAR');
   gorget.rotation.x = Math.PI * 0.5;
   gorget.position.set(0, 0.26, 0.01);
   bones.chest.add(gorget);
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const sh = makePartMesh(new THREE.SphereGeometry(0.105, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.55), BQUEEN_MATS.bodice, `BQ_PAULDRON_${side}`);
-    sh.scale.set(1.22, 0.68, 0.94);
-    sh.position.set(sgn * 0.21, 0.23, 0);
+    const sh = makePartMesh(new THREE.SphereGeometry(0.115, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.55), BQUEEN_MATS.bodice, `BQ_PAULDRON_${side}`);
+    sh.scale.set(1.26, 0.70, 0.96);
+    sh.position.set(sgn * 0.22, 0.23, 0);
     bones.chest.add(sh);
+    const shFin = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.16, 0.11], [sgn * 0.18, 0.02], [sgn * 0.06, -0.04]], 0.026, 0.006),
+      BQUEEN_MATS.gold, `BQ_PAULDRON_WING_${side}`
+    );
+    shFin.position.set(sgn * 0.20, 0.26, 0);
+    bones.chest.add(shFin);
   }
 
   // Slender Royal Neck, Sculpted Regal Face, Long Billowing Blonde Hair & 5-Peak Crown
@@ -651,8 +749,8 @@ export function createBananqueen3DRig() {
   buildSculptedHeadParts(bones.head, BQUEEN_MATS.skin, BQUEEN_MATS.eyeGold, 'BQ', 0.80);
 
   // Full Blonde Hair Shell + Flowing Side Locks + Long Cascading Back Mane
-  const hairCap = makePartMesh(new THREE.SphereGeometry(0.145, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.65), BQUEEN_MATS.blonde, 'BQ_HAIR_CAP');
-  hairCap.scale.set(1.06, 1.08, 1.08);
+  const hairCap = makePartMesh(new THREE.SphereGeometry(0.148, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.65), BQUEEN_MATS.blonde, 'BQ_HAIR_CAP');
+  hairCap.scale.set(1.08, 1.08, 1.08);
   hairCap.position.set(0, 0.15, -0.018);
   hairCap.rotation.x = -0.25;
   bones.head.add(hairCap);
@@ -677,15 +775,18 @@ export function createBananqueen3DRig() {
     BQUEEN_MATS.blonde, 'BQ_HAIR_MANE_TIP'
   ));
 
-  // Tall 5-Peak Jeweled Golden Crown
-  const crownBase = makePartMesh(new THREE.CylinderGeometry(0.145, 0.132, 0.095, 12), BQUEEN_MATS.gold, 'BQ_CROWN_RING');
+  // Tall 5-Peak Jeweled Golden Crown + Crimson Crown Cap
+  const crownBase = makePartMesh(new THREE.CylinderGeometry(0.15, 0.135, 0.095, 12), BQUEEN_MATS.gold, 'BQ_CROWN_RING');
   crownBase.position.set(0, 0.29, 0);
   bones.head.add(crownBase);
+  const crownGem = makePartMesh(new THREE.OctahedronGeometry(0.034, 0), BQUEEN_MATS.eyeGold, 'BQ_CROWN_JEWEL');
+  crownGem.position.set(0, 0.30, 0.145);
+  bones.head.add(crownGem);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
-    const h = i === 0 ? 0.22 : 0.16;
-    const peak = makePartMesh(new THREE.ConeGeometry(0.034, h, 5), BQUEEN_MATS.gold, `BQ_CROWN_PEAK_${i}`);
-    peak.position.set(Math.sin(a) * 0.125, 0.36 + (i === 0 ? 0.025 : 0), Math.cos(a) * 0.125);
+    const h = i === 0 ? 0.23 : 0.17;
+    const peak = makePartMesh(new THREE.ConeGeometry(0.036, h, 5), BQUEEN_MATS.gold, `BQ_CROWN_PEAK_${i}`);
+    peak.position.set(Math.sin(a) * 0.13, 0.36 + (i === 0 ? 0.025 : 0), Math.cos(a) * 0.13);
     bones.head.add(peak);
   }
 
@@ -705,17 +806,20 @@ export function createBananqueen3DRig() {
   const sceptreR = new THREE.Group();
   sceptreR.position.set(0, 0.0, 0.04);
   sceptreR.add(makePartMesh(new THREE.CylinderGeometry(0.020, 0.024, 0.56, 8), BQUEEN_MATS.bodice, 'BQ_SCEPTRE_HILT_R'));
-  const guardR = makePartMesh(new THREE.TorusGeometry(0.085, 0.020, 6, 12), BQUEEN_MATS.gold, 'BQ_SCEPTRE_GUARD_R');
+  const guardR = makePartMesh(new THREE.TorusGeometry(0.095, 0.022, 6, 12), BQUEEN_MATS.gold, 'BQ_SCEPTRE_GUARD_R');
   guardR.position.set(0, 0.18, 0);
   sceptreR.add(guardR);
+  const crossR = makePartMesh(new THREE.BoxGeometry(0.24, 0.032, 0.045), BQUEEN_MATS.gold, 'BQ_SCEPTRE_CROSS_R');
+  crossR.position.set(0, 0.21, 0);
+  sceptreR.add(crossR);
   const crescentArcR = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0.22, 0),
     new THREE.Vector3(-0.16, 0.48, 0.04),
     new THREE.Vector3(-0.22, 0.84, 0.02),
     new THREE.Vector3(-0.04, 1.14, 0)
   ]);
-  sceptreR.add(makePartMesh(new THREE.TubeGeometry(crescentArcR, 14, 0.048, 8, false), BQUEEN_MATS.banana, 'BQ_BANANA_CRESCENT_R'));
-  const tipR = makePartMesh(new THREE.ConeGeometry(0.042, 0.16, 6), BQUEEN_MATS.banana, 'BQ_BANANA_TIP_R');
+  sceptreR.add(makePartMesh(new THREE.TubeGeometry(crescentArcR, 14, 0.050, 8, false), BQUEEN_MATS.banana, 'BQ_BANANA_CRESCENT_R'));
+  const tipR = makePartMesh(new THREE.ConeGeometry(0.044, 0.16, 6), BQUEEN_MATS.banana, 'BQ_BANANA_TIP_R');
   tipR.position.set(-0.01, 1.19, 0);
   tipR.rotation.z = -0.58;
   sceptreR.add(tipR);
@@ -724,17 +828,20 @@ export function createBananqueen3DRig() {
   const sceptreL = new THREE.Group();
   sceptreL.position.set(0, 0.0, 0.04);
   sceptreL.add(makePartMesh(new THREE.CylinderGeometry(0.020, 0.024, 0.56, 8), BQUEEN_MATS.bodice, 'BQ_SCEPTRE_HILT_L'));
-  const guardL = makePartMesh(new THREE.TorusGeometry(0.085, 0.020, 6, 12), BQUEEN_MATS.gold, 'BQ_SCEPTRE_GUARD_L');
+  const guardL = makePartMesh(new THREE.TorusGeometry(0.095, 0.022, 6, 12), BQUEEN_MATS.gold, 'BQ_SCEPTRE_GUARD_L');
   guardL.position.set(0, 0.18, 0);
   sceptreL.add(guardL);
+  const crossL = makePartMesh(new THREE.BoxGeometry(0.24, 0.032, 0.045), BQUEEN_MATS.gold, 'BQ_SCEPTRE_CROSS_L');
+  crossL.position.set(0, 0.21, 0);
+  sceptreL.add(crossL);
   const crescentArcL = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0.22, 0),
     new THREE.Vector3(0.16, 0.48, 0.04),
     new THREE.Vector3(0.22, 0.84, 0.02),
     new THREE.Vector3(0.04, 1.14, 0)
   ]);
-  sceptreL.add(makePartMesh(new THREE.TubeGeometry(crescentArcL, 14, 0.048, 8, false), BQUEEN_MATS.banana, 'BQ_BANANA_CRESCENT_L'));
-  const tipL = makePartMesh(new THREE.ConeGeometry(0.042, 0.16, 6), BQUEEN_MATS.banana, 'BQ_BANANA_TIP_L');
+  sceptreL.add(makePartMesh(new THREE.TubeGeometry(crescentArcL, 14, 0.050, 8, false), BQUEEN_MATS.banana, 'BQ_BANANA_CRESCENT_L'));
+  const tipL = makePartMesh(new THREE.ConeGeometry(0.044, 0.16, 6), BQUEEN_MATS.banana, 'BQ_BANANA_TIP_L');
   tipL.position.set(0.01, 1.19, 0);
   tipL.rotation.z = 0.58;
   sceptreL.add(tipL);

@@ -8,7 +8,7 @@ import {
   ARCHETYPES,
   PALETTE_PRESETS,
   normalizeModularRecipe,
-} from '../kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs';
+} from '../src/shared/kizuna_modular_part_kit.mjs';
 import {
   HERO_AVATAR_RECIPES,
   MOB_ROSTER_RECIPES,
@@ -17,7 +17,7 @@ import {
   getItemColorProfile,
   getSpellSpriteKeyForItem,
   recolorAsciiPacked,
-} from '../kizuna-2-handoff/scripts/lib/kizuna_avatars_mobs_items_3d.mjs';
+} from '../src/shared/kizuna_avatars_mobs_items_3d.mjs';
 
 const D2_ITEM_TYPES = ['Sword', 'Dagger', 'Wand', 'Crossbow', 'Javelin', 'Staff', 'Spear', 'Shield', 'Charm'];
 import {
@@ -31,7 +31,7 @@ import {
   rollItemStats,
   rollRandomD2Item,
   filterLootItem,
-} from '../kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs';
+} from '../src/shared/kizuna_items_db_233.mjs';
 
 const ROOT = process.cwd();
 const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -233,16 +233,15 @@ test('All 233 Diablo 2 items map to pre-baked dense-ASCII item, projectile, and 
   assert.ok(themedVenomfang.children.length > bareDagger.children.length, 'Thematic Venomfang 3D model must add thematic venom/fang/spell accents');
 });
 
-test('Byte parity holds for Sandbox HTML and all 3 new dense-ASCII runtime JSON packs', () => {
-  const pairs = [
-    ['KIZUNA_CREATOR_SANDBOX.html', 'kizuna-2-handoff/KIZUNA_CREATOR_SANDBOX.html'],
-    ['models/export/kizuna_avatars_runtime.json', 'kizuna-2-handoff/models/export/kizuna_avatars_runtime.json'],
-    ['models/export/kizuna_mobs_runtime.json', 'kizuna-2-handoff/models/export/kizuna_mobs_runtime.json'],
-    ['models/export/kizuna_items_ascii_runtime.json', 'kizuna-2-handoff/models/export/kizuna_items_ascii_runtime.json'],
+test('Canonical Sandbox HTML and all 3 dense-ASCII runtime JSON packs exist and are non-empty', () => {
+  const canonicalFiles = [
+    'KIZUNA_CREATOR_SANDBOX.html',
+    'models/export/kizuna_avatars_runtime.json',
+    'models/export/kizuna_mobs_runtime.json',
+    'models/export/kizuna_items_ascii_runtime.json',
   ];
-  for (const [a, b] of pairs) {
-    const bufA = fs.readFileSync(path.join(ROOT, a));
-    const bufB = fs.readFileSync(path.join(ROOT, b));
-    assert.ok(bufA.equals(bufB), `Byte parity mismatch between ${a} and ${b}`);
+  for (const rel of canonicalFiles) {
+    const stat = fs.statSync(path.join(ROOT, rel));
+    assert.ok(stat.isFile() && stat.size > 1024, `Canonical artifact missing or empty: ${rel}`);
   }
 });

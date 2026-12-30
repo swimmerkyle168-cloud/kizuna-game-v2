@@ -136,6 +136,91 @@ function buildProductAGame() {
   return manifest;
 }
 
+function extractRelativeSpecifiers(sourceText) {
+  const scrubbed = sourceText.replace(/`(?:\\[\s\S]|[^`])*`/g, '""');
+  const specs = new Set();
+  const patterns = [
+    /\b(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g,
+    /\bimport\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g,
+  ];
+  for (const re of patterns) {
+    let m;
+    while ((m = re.exec(scrubbed)) !== null) {
+      if (m[1]) specs.add(m[1]);
+    }
+  }
+  return Array.from(specs);
+}
+
+function collectMjsFiles(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir)) {
+    const full = path.join(dir, entry);
+    const st = fs.statSync(full);
+    if (st.isDirectory()) collectMjsFiles(full, out);
+    else if (/\.(mjs|js)$/.test(entry)) out.push(full);
+  }
+  return out;
+}
+
+function resolveAndCopyTransitiveImports(outDir, stats) {
+  const queue = collectMjsFiles(outDir);
+  const visited = new Set(queue.map((f) => path.resolve(f)));
+  const broken = [];
+
+  while (queue.length > 0) {
+    const outFile = queue.shift();
+    const relFromOut = path.relative(outDir, outFile).replace(/\\/g, '/');
+    const srcDir = path.dirname(path.join(ROOT, relFromOut));
+    const text = fs.readFileSync(outFile, 'utf8');
+    const specs = extractRelativeSpecifiers(text);
+
+    for (const spec of specs) {
+      const cleanSpec = spec.split('?')[0].split('#')[0];
+      const targetSrc = path.resolve(srcDir, cleanSpec);
+      const targetRel = path.relative(ROOT, targetSrc).replace(/\\/g, '/');
+      if (targetRel.startsWith('..')) {
+        broken.push({ from: relFromOut, specifier: spec, reason: 'OUTSIDE_REPO' });
+        continue;
+      }
+      if (!fs.existsSync(targetSrc) || !fs.statSync(targetSrc).isFile()) {
+        broken.push({ from: relFromOut, specifier: spec, reason: 'MISSING_SOURCE' });
+        continue;
+      }
+      const targetOut = path.join(outDir, targetRel);
+      if (!fs.existsSync(targetOut)) {
+        fs.mkdirSync(path.dirname(targetOut), { recursive: true });
+        fs.copyFileSync(targetSrc, targetOut);
+        stats.files += 1;
+        stats.bytes += fs.statSync(targetSrc).size;
+      }
+      const resolvedOut = path.resolve(targetOut);
+      if (/\.(mjs|js)$/.test(targetOut) && !visited.has(resolvedOut)) {
+        visited.add(resolvedOut);
+        queue.push(targetOut);
+      }
+    }
+  }
+
+  return broken;
+}
+
+function auditRelativeImportClosure(outDir) {
+  const broken = [];
+  for (const filePath of collectMjsFiles(outDir)) {
+    const rel = path.relative(outDir, filePath).replace(/\\/g, '/');
+    const text = fs.readFileSync(filePath, 'utf8');
+    for (const spec of extractRelativeSpecifiers(text)) {
+      const cleanSpec = spec.split('?')[0].split('#')[0];
+      const target = path.resolve(path.dirname(filePath), cleanSpec);
+      if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+        broken.push({ from: rel, specifier: spec });
+      }
+    }
+  }
+  return broken;
+}
+
 function buildProductBEngine() {
   if (fs.existsSync(OUT_ENGINE)) fs.rmSync(OUT_ENGINE, { recursive: true, force: true });
   fs.mkdirSync(OUT_ENGINE, { recursive: true });
@@ -150,15 +235,21 @@ function buildProductBEngine() {
     'src/game/lighting_shadow_engine.mjs',
     'src/game/hd_ascii_vfx_engine.mjs',
     'src/game/material_ascii_vfx.mjs',
+    'scripts/create_anvil2d_project.mjs',
     'examples/non_kizuna_engine_demo',
   ];
   for (const rel of engineFiles) {
     copyTree(path.join(ROOT, rel), path.join(OUT_ENGINE, rel), stats);
   }
 
-  // Verify zero KIZUNA-specific leakage inside core src/engine and standalone demo
+  // Pull in all transitive local imports needed by src/forge & shared contracts so the SDK is self-contained.
+  resolveAndCopyTransitiveImports(OUT_ENGINE, stats);
+  const brokenRelativeImports = auditRelativeImportClosure(OUT_ENGINE);
+
+  // Verify zero KIZUNA-specific leakage inside core src/engine, project scaffolder, and standalone demo
   const coreLeakage = [
     ...scanDirectoryForPattern(path.join(OUT_ENGINE, 'src', 'engine'), /KIZUNA|isoka|brinebeard|honeybear|Sahra/i),
+    ...scanDirectoryForPattern(path.join(OUT_ENGINE, 'scripts'), /KIZUNA|isoka|brinebeard|honeybear|Sahra/i),
     ...scanDirectoryForPattern(path.join(OUT_ENGINE, 'examples', 'non_kizuna_engine_demo'), /from\s+['"][^'"]*(?:game\/|shared\/|forge\/)|isoka|brinebeard|honeybear|Sahra/i),
   ];
   const secretHits = scanDirectoryForPattern(OUT_ENGINE, /AIzaSy[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z]{20,}/);
@@ -172,9 +263,12 @@ function buildProductBEngine() {
     totalMB: Number((stats.bytes / (1024 * 1024)).toFixed(2)),
     dependencies: {},
     standaloneDemo: 'examples/non_kizuna_engine_demo/demo.mjs',
+    playableDemoHtml: 'examples/non_kizuna_engine_demo/index.html',
+    projectScaffolder: 'scripts/create_anvil2d_project.mjs',
     coreLeakageHits: coreLeakage,
+    brokenRelativeImports,
     hardcodedSecretHits: secretHits,
-    securityAuditOk: secretHits.length === 0 && coreLeakage.length === 0,
+    securityAuditOk: secretHits.length === 0 && coreLeakage.length === 0 && brokenRelativeImports.length === 0,
   };
   fs.writeFileSync(path.join(OUT_ENGINE, 'RELEASE_MANIFEST.json'), JSON.stringify(manifest, null, 2));
   return manifest;

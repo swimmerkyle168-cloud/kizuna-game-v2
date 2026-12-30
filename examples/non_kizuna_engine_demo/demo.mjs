@@ -161,8 +161,9 @@ export function runNonKizunaDemo(seed = 4242) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (typeof process !== 'undefined' && process.argv && process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
   const out = runNonKizunaDemo();
   console.log(JSON.stringify({ ...out, exportedJson: `[${out.exportedJson.length} bytes]` }, null, 2));
   if (!out.ok) process.exitCode = 1;
 }
+

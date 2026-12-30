@@ -21,6 +21,8 @@
 - `.github/skills/kizuna-video-reference-craft/SKILL.md`
 - `.github/skills/anvil2d-master-art-department/SKILL.md`
 - `.github/skills/anvil2d-living-art-direction/SKILL.md`
+- `.github/skills/senior-dev-team/SKILL.md`
+- `.github/skills/SKILL_ALIASES.json` (canonical ownership matrix & deprecated mirror aliases)
 
 ## Mandatory Engineering Rules
 

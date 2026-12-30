@@ -1375,27 +1375,42 @@
       .forge-editor { width: 380px; }
       .playbook-grid { grid-template-columns: 1fr; }
     }
+    body.is-embedded .topbar,
+    body.is-embedded .kiz-cv-dock,
+    body.is-embedded #btnOpenLayeredForge,
+    body.is-embedded #btnToggleDopeSheet,
+    body.is-embedded #btnToggleSfxDesigner,
+    body.is-embedded #btnToggleKmapEditor,
+    body.is-embedded #btnToggleKwadComposer { display: none !important; }
+    body.is-embedded .workspace { height: 100vh !important; }
   </style>
 </head>
 <body>
+  <script>
+    try {
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.body.classList.add('is-embedded');
+      }
+    } catch (_) {}
+  </script>
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">K4</div>
       <span>KIZUNA Forge</span>
     </div>
     <nav class="nav-tabs" role="tablist">
-      <button class="nav-tab" id="tabSandbox" type="button">Combat Sandbox</button>
+      <button class="nav-tab" id="tabSandbox" type="button">Unified Forge</button>
       <button class="nav-tab active" data-view="forge" type="button">Character Forge</button>
-      <button class="nav-tab" data-view="items" id="tabItemForge" type="button">⚔ Item Forge (233)</button>
-      <button class="nav-tab" data-view="material-diagnostic" id="tabMaterialDiagnostic" type="button">Material Diagnostic (9-Bank)</button>
+      <button class="nav-tab" data-view="items" id="tabItemForge" type="button">Item Forge (233)</button>
+      <button class="nav-tab" data-view="material-diagnostic" id="tabMaterialDiagnostic" type="button">Materials (9-Bank)</button>
       <button class="nav-tab" data-view="catalog" type="button">Part Catalog</button>
       <button class="nav-tab" data-view="gates" type="button">Pipeline Gates</button>
       <a class="nav-tab" href="/KIZUNA_COLD_REVIEW.html" style="text-decoration:none;">Inspector</a>
     </nav>
     <div class="topbar-cta" style="gap:8px;">
-      <span id="forgeLiveSyncStatus" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6ee7b7;letter-spacing:0.06em;border:1px solid rgba(16,185,129,0.4);padding:3px 7px;border-radius:2px;">SYNC: READY</span>
-      <a class="nav-tab" href="/KIZUNA.html" style="text-decoration:none;border-color:#059669;color:#6ee7b7;background:rgba(16,185,129,0.12);">▶ Play KIZUNA</a>
-      <button class="btn-primary" id="btnBakeAndTest" type="button">Bake &amp; Test in Arena</button>
+      <span id="forgeLiveSyncStatus" style="display:none" aria-hidden="true">SYNC: READY</span>
+      <a class="nav-tab" href="/KIZUNA.html" style="text-decoration:none;border-color:#059669;color:#6ee7b7;background:rgba(16,185,129,0.12);">Play KIZUNA</a>
+      <button class="btn-primary" id="btnBakeAndTest" type="button">Bake &amp; Test</button>
     </div>
   </header>
 
@@ -1755,6 +1770,9 @@
       createProceduralPbrMaps,
       cycleActiveShaderPassMode,
       setActiveShaderPassMode,
+      subscribeShaderDiagnostics,
+      getGlobalShaderDiagnostics,
+      reportShaderFailure,
     } from '/src/shared/webgl_ascii_shader.mjs';
     import { normalizeGlbGroupGroundAnchor } from '/src/shared/glb_ascii_loader.mjs';
     import {
@@ -1799,6 +1817,7 @@
     } from '/src/shared/kizuna_modular_part_kit.mjs?v=FORGE_V5_2';
     import {
       HERO_AVATAR_RECIPES,
+      HAPPI_CAPELESS_CANDIDATES,
       MOB_ROSTER_RECIPES,
       buildItem3DGroup,
       buildWeaponProjectile3DGroup,
@@ -1806,7 +1825,7 @@
       getItemColorProfile,
       getForgeWeaponMappingForItem,
       getSpellSpriteKeyForItem
-    } from '/src/shared/kizuna_avatars_mobs_items_3d.mjs?v=FORGE_V6_0';
+    } from '/src/shared/kizuna_avatars_mobs_items_3d.mjs?v=FORGE_V6_1';
     import {
       MASTER_233_ITEMS_CATALOG,
       AFFIX_POOL_59,
@@ -2221,6 +2240,7 @@
     const initHostW = Math.max(320, threeHost.clientWidth || 720);
     const initHostH = Math.max(240, threeHost.clientHeight || 540);
     const forgeAscii = createWebglAsciiRenderer({
+      rendererId: 'character_forge',
       width: initHostW,
       height: initHostH,
       dynamicGrid: true,
@@ -2237,6 +2257,22 @@
       ? forgeAscii.renderer
       : new THREE.WebGLRenderer({ antialias: !isSoftwareGl, alpha: false, powerPreference: 'high-performance' });
     if (!forgeAscii.supported) {
+      renderer.debug.checkShaderErrors = true;
+      renderer.debug.onShaderError = (errGl, program, vShader, fShader) => {
+        const fLog = String(errGl?.getShaderInfoLog?.(fShader) || '').trim();
+        const vLog = String(errGl?.getShaderInfoLog?.(vShader) || '').trim();
+        const pLog = String(errGl?.getProgramInfoLog?.(program) || '').trim();
+        reportShaderFailure({
+          rendererId: 'character_forge_fallback',
+          stage: 'fallback_shader',
+          label: 'three_renderer',
+          fragmentLog: fLog,
+          vertexLog: vLog,
+          programLog: pLog,
+          message: fLog || vLog || pLog || 'Character Forge WebGL shader compile failed',
+          fallbackMode: 'viewport_overlay',
+        });
+      };
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2247,6 +2283,26 @@
     renderer.domElement.style.display = 'block';
     threeHost.appendChild(renderer.domElement);
     window.__KIZUNA_FORGE_ASCII__ = forgeAscii;
+    window.__KIZUNA_SHADER_DIAG_SUMMARY__ = getGlobalShaderDiagnostics;
+    const syncForgeStatusBadge = (diag) => {
+      const badge = document.getElementById('forgeLiveSyncStatus');
+      if (!badge) return;
+      const healthy = !diag || diag.healthy !== false;
+      if (!healthy) {
+        if (!badge.dataset.healthyText) badge.dataset.healthyText = badge.textContent || 'SYNC: READY';
+        badge.textContent = `SHADER DIAGNOSTIC (${String(diag.lastError?.stage || 'error').toUpperCase()})`;
+        badge.style.color = '#fecaca';
+        badge.style.borderColor = 'rgba(248,113,113,0.75)';
+        badge.style.background = 'rgba(127,29,29,0.45)';
+      } else {
+        badge.textContent = badge.dataset.healthyText || 'SYNC: READY';
+        badge.style.color = '#6ee7b7';
+        badge.style.borderColor = 'rgba(16,185,129,0.4)';
+        badge.style.background = 'transparent';
+      }
+    };
+    subscribeShaderDiagnostics(syncForgeStatusBadge);
+    syncForgeStatusBadge(getGlobalShaderDiagnostics());
     window.__KIZUNA_SET_SHADER_PASS__ = (m) => { setActiveShaderPassMode(m); requestRender(); };
     window.__KIZUNA_CYCLE_SHADER_PASS__ = () => { const next = cycleActiveShaderPassMode(); requestRender(); return next; };
     window.addEventListener('keydown', (ev) => {
@@ -2751,14 +2807,47 @@
         for (let fi = 0; fi < forgeFireMats.length; fi++) {
           forgeFireMats[fi].uniforms.uTime.value = nowSec;
         }
+        let renderedOk = false;
+        let overlayReason = '';
         if (forgeAscii.supported) {
-          forgeAscii.render(scene, camera, {
+          const outCanvas = forgeAscii.render(scene, camera, {
             time: nowSec,
             shadowFloorHex: '#04060c',
             exposure: 1.15,
           });
+          renderedOk = Boolean(outCanvas);
+          if (!renderedOk) {
+            const sHealth = forgeAscii.getShaderHealth?.();
+            overlayReason = sHealth?.error?.message || 'WebGL ASCII shader rendering unavailable';
+          }
         } else {
-          renderer.render(scene, camera);
+          try {
+            renderer.render(scene, camera);
+            renderedOk = true;
+          } catch (renderErr) {
+            overlayReason = String(renderErr?.message || renderErr || 'WebGL render failed');
+            reportShaderFailure({
+              rendererId: 'character_forge_fallback',
+              stage: 'render',
+              label: 'three_renderer',
+              message: overlayReason,
+              fallbackMode: 'viewport_overlay',
+            });
+          }
+        }
+
+        let fallbackEl = document.getElementById('forge-viewport-fallback');
+        if (!renderedOk) {
+          if (!fallbackEl) {
+            fallbackEl = document.createElement('div');
+            fallbackEl.id = 'forge-viewport-fallback';
+            fallbackEl.style.cssText = 'position:absolute;inset:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,8,12,0.92);border:1px solid #f87171;border-radius:6px;color:#fecaca;font:600 12px/1.5 "JetBrains Mono",monospace;padding:16px;text-align:center;z-index:20;';
+            threeHost.appendChild(fallbackEl);
+          }
+          fallbackEl.textContent = `CHARACTER FORGE VIEWPORT DIAGNOSTIC: ${overlayReason || 'Shader failure'}`;
+          fallbackEl.style.display = 'flex';
+        } else if (fallbackEl) {
+          fallbackEl.style.display = 'none';
         }
 
         const done = () => {
@@ -2774,6 +2863,15 @@
     controls.addEventListener('change', requestRender);
     renderer.domElement.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      if (!forgeAscii.supported) {
+        reportShaderFailure({
+          rendererId: 'character_forge_fallback',
+          stage: 'webgl_context',
+          label: 'webglcontextlost',
+          message: 'WebGL context paused — restoring viewport...',
+          fallbackMode: 'viewport_overlay',
+        });
+      }
       showToast('WebGL context paused — restoring viewport...');
     });
     renderer.domElement.addEventListener('webglcontextrestored', () => requestRender());
@@ -3622,7 +3720,7 @@
           rimHex: '#7dd3fc',
           bounceHex: '#fb923c',
           keyHex: '#fef08a',
-          intensity: 0.85,
+          intensity: 0.36,
         });
         renderHeroAvatarRig(ctx, null, rp, charForgeHeroStreamer, heroBmp, {
           directScreenCoords: true,
@@ -3735,6 +3833,10 @@
         ctx.lineWidth = 1;
         for (let gx = 28; gx < W; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
         for (let gy = 28; gy < H; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      } else {
+        // Calm figure-ground atmospheric scrim over 3D arena backdrop so Lina & all sprites pop crisply
+        ctx.fillStyle = 'rgba(4, 7, 14, 0.54)';
+        ctx.fillRect(0, 0, W, H);
       }
 
       if (appState.asciiViewMode === 'strip' && appState.stripCacheDirs) {
@@ -3808,14 +3910,30 @@
       if (octx) {
         octx.save();
         octx.scale(dpr, dpr);
+        const gStr = packed.g;
+        const palette = packed.p;
+        const ci = packed.ci;
+        // Pass 1: Neutral ultra-dark obsidian silhouette backing only (pure foreground ASCII glyphs carry 100% of color & rim edge)
+        if (!silhouetteOn) {
+          const padW = cellW * 1.12;
+          const padH = cellH * 1.04;
+          octx.fillStyle = '#03050a';
+          for (let r = 0; r < packed.rows; r++) {
+            const cy = (r + 0.5) * cellH;
+            const rowOff = r * packed.cols;
+            for (let c = 0; c < packed.cols; c++) {
+              if (gStr[rowOff + c] === ' ') continue;
+              const cx = (c + 0.5) * cellW;
+              octx.fillRect(cx - padW * 0.58, cy - padH * 0.54, padW * 1.16, padH * 1.08);
+            }
+          }
+        }
+        // Pass 2: Crisp foreground ASCII glyphs on top of opaque silhouette
         const fontSize = Math.max(4, Math.round(cellH * 1.08));
         octx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
         octx.textAlign = 'center';
         octx.textBaseline = 'middle';
         let ciPtr = 0;
-        const gStr = packed.g;
-        const palette = packed.p;
-        const ci = packed.ci;
         let lastHex = '';
         for (let r = 0; r < packed.rows; r++) {
           const py = (r + 0.5) * cellH;
@@ -4398,6 +4516,7 @@
         ];
 
 
+        const allWave4Happi = HAPPI_CAPELESS_CANDIDATES.map((h) => normalizeModularRecipe(h));
         const allHeroes = HERO_AVATAR_RECIPES.map((h) => normalizeModularRecipe(h));
         const allBosses = DEFAULT_FORGE_RECIPES.filter((r) => r.entityClass === 'BOSS');
         const allMobs = [
@@ -4423,6 +4542,7 @@
             || (meta?.sourceLabel || '').toLowerCase().includes(q)
             || (ARCHETYPES[r.archetype]?.label || '').toLowerCase().includes(q);
         };
+        const wave4Candidates = allWave4Happi.filter(matchItem);
         const heroes = allHeroes.filter(matchItem);
         const bosses = allBosses.filter(matchItem);
         const mobs = allMobs.filter(matchItem);
@@ -4435,9 +4555,58 @@
           search: q
         }));
 
-        subEl.textContent = `${allHeroes.length} heroes · ${allBosses.length} bosses · ${allMobs.length} mobs · ${MASTER_233_ITEMS_CATALOG.length} D2 items`;
-        actionsEl.innerHTML = `<button class="cam-btn" id="btnRandHead" type="button">Randomize</button>`;
+        subEl.textContent = `${allWave4Happi.length} Wave 4 candidates · ${allHeroes.length} heroes · ${allBosses.length} bosses · ${allMobs.length} mobs`;
+        actionsEl.innerHTML = `<button class="cam-btn" id="btnWave4StudyModal" type="button" style="border-color:#f5c542;color:#fde047;">Wave 4 Study</button><button class="cam-btn" id="btnRandHead" type="button">Randomize</button>`;
         document.getElementById('btnRandHead').addEventListener('click', randomizeCharacter);
+        const openWave4StudyModal = () => {
+          let dlg = document.getElementById('wave4StudyModal');
+          if (!dlg) {
+            dlg = document.createElement('div');
+            dlg.id = 'wave4StudyModal';
+            dlg.setAttribute('role', 'dialog');
+            dlg.setAttribute('aria-modal', 'true');
+            dlg.setAttribute('aria-label', 'Wave 4 Happi No-Cape Candidate Study Sheet');
+            dlg.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(3,7,18,0.88);display:flex;align-items:center;justify-content:center;padding:16px;';
+            document.body.appendChild(dlg);
+          }
+          dlg.innerHTML = `
+            <div style="max-width:1280px;width:96vw;max-height:94vh;overflow:auto;background:#0b1120;border:1px solid #f5c542;border-radius:10px;padding:14px;color:#e2e8f0;box-shadow:0 24px 64px rgba(0,0,0,0.75);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:15px;font-weight:700;color:#fde047;">Wave 4 — 3 NO-CAPE Happi Concept Candidates (Awaiting Creator Approval)</div>
+                  <div style="font-size:11px;color:#94a3b8;">Front · Side · Back (No-Cape Check) · 38° Gameplay ASCII · Pure Silhouette · Material &amp; Equipment Audit. Click any candidate in the Roster tab to orbit live in 3D.</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button class="cam-btn" data-load-w4="happi_capeless_duelist_sash" type="button">Inspect A in 3D</button>
+                  <button class="cam-btn" data-load-w4="happi_capeless_brigandine" type="button">Inspect B in 3D</button>
+                  <button class="cam-btn" data-load-w4="happi_capeless_archivist_vest" type="button">Inspect C in 3D</button>
+                  <button class="cam-btn" id="btnCloseWave4Study" type="button" style="border-color:#ef4444;color:#fca5a5;">Close</button>
+                </div>
+              </div>
+              <img src="/assets/wave4-happi-candidates-study.png?v=2" alt="Wave 4 Happi No-Cape Candidate Study Sheet" style="width:100%;height:auto;display:block;border-radius:6px;border:1px solid #334155;" />
+            </div>`;
+          dlg.style.display = 'flex';
+          dlg.querySelector('#btnCloseWave4Study')?.addEventListener('click', () => { dlg.style.display = 'none'; });
+          dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.style.display = 'none'; });
+          dlg.querySelectorAll('[data-load-w4]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = allWave4Happi.find((c) => c.id === btn.dataset.loadW4);
+              if (!target) return;
+              pushUndoSnapshot();
+              appState.activeD2Item = null;
+              deselectForgeSlot(true);
+              appState.recipe = normalizeModularRecipe(structuredClone(target));
+              markDirty(false);
+              syncActiveCharBar();
+              rebuildRig(true);
+              renderIconRail();
+              renderEditorPane();
+              dlg.style.display = 'none';
+              showToast('Inspecting ' + appState.recipe.name);
+            });
+          });
+        };
+        document.getElementById('btnWave4StudyModal')?.addEventListener('click', openWave4StudyModal);
 
         const renderCard = (r, isCustom) => {
           const pal = PALETTE_PRESETS[r.paletteId] || PALETTE_PRESETS.crimson_pyre;
@@ -4616,6 +4785,11 @@
               <div class="sub-heading"><span>My Saved Characters (${customAll.length})</span></div>
               <div class="card-grid-1">${customAll.map((r) => renderCard(r, true)).join('')}</div>
               <div class="divider"></div>` : ''}
+            ${wave4Candidates.length ? `
+              <div class="sub-heading"><span style="color:#fde047;">Wave 4 — NO-CAPE Happi Candidates (${wave4Candidates.length} · Awaiting Approval)</span></div>
+              <div class="card-grid-1">${wave4Candidates.map((r) => renderCard(r, false)).join('')}</div>
+              <div style="margin:6px 0 8px;"><button class="cam-btn" id="btnOpenWave4SheetInline" type="button" style="width:100%;border-color:#f5c542;color:#fde047;">Open Full Front / Side / Back / 38° ASCII / Silhouette Study Sheet</button></div>
+              <div class="divider"></div>` : ''}
             ${heroes.length ? `
               <div class="sub-heading"><span>Player Hero Avatars (Male Happi &amp; Female SevF · ${heroes.length})</span></div>
               <div class="card-grid-1">${heroes.map((r) => renderCard(r, false)).join('')}</div>
@@ -4752,12 +4926,15 @@
           });
         });
 
+        document.getElementById('btnOpenWave4SheetInline')?.addEventListener('click', openWave4StudyModal);
+
         bodyEl.querySelectorAll('.visual-card[data-preset-id]').forEach((card) => {
           card.addEventListener('click', () => {
             const id = card.dataset.presetId;
             const pool = [
               ...appState.projectCharacters.map((c) => normalizeModularRecipe(c.recipe || c)),
               ...getSavedRecipesLocal(),
+              ...allWave4Happi,
               ...allHeroes,
               ...allMobs,
               ...DEFAULT_FORGE_RECIPES
@@ -8641,6 +8818,19 @@
       drawAsciiCanvas();
     }
     forgeVerdictBar?.refresh();
+    window.addEventListener('message', (ev) => {
+      if (ev.origin && ev.origin !== window.location.origin) return;
+      const msg = ev.data;
+      if (!msg || msg.type !== 'KIZUNA_FORGE_SWITCH_VIEW') return;
+      const view = String(msg.view || '').toLowerCase();
+      if (view === 'forge' || view === 'items' || view === 'catalog' || view === 'material-diagnostic' || view === 'gates') {
+        switchView(view);
+        requestAnimationFrame(() => {
+          resizeThree();
+          resizeAsciiCanvas();
+        });
+      }
+    });
     requestAnimationFrame(mainAnimLoop);
   </script>
 </body>

@@ -63,59 +63,108 @@ export function createKingWobble3DRig() {
   sash.position.set(0, 0.14, 0.34);
   sash.rotation.z = -0.34;
   bones.chest.add(sash);
+  const orderStar = makePartMesh(new THREE.OctahedronGeometry(0.068, 0), WOBBLE_MATS.gold, 'WOBBLE_ORDER_MEDALLION');
+  orderStar.scale.set(1.0, 1.1, 0.45);
+  orderStar.position.set(0.10, 0.16, 0.375);
+  bones.chest.add(orderStar);
+  const waistBelt = makePartMesh(new THREE.TorusGeometry(0.36, 0.032, 7, 16), WOBBLE_MATS.greatcoat, 'WOBBLE_COAT_BELT');
+  waistBelt.rotation.x = Math.PI * 0.5;
+  waistBelt.position.set(0, -0.02, 0.03);
+  bones.pelvis.add(waistBelt);
+  const beltBuckle = makePartMesh(new THREE.BoxGeometry(0.12, 0.10, 0.05), WOBBLE_MATS.gold, 'WOBBLE_BELT_BUCKLE');
+  beltBuckle.position.set(0, -0.02, 0.38);
+  bones.pelvis.add(beltBuckle);
 
-  // Royal Fur-Trimmed Slate Greatcoat + Plush Ermine Collar
+  // Royal Fur-Trimmed Slate Greatcoat + Tailored Lapels + Gilded Naval Epaulets + Plush Ermine Collar
   const coatBack = makePartMesh(
-    createCurvedPanelGeo((v) => 0.58 + v * 0.42, (v) => -0.06 - v * 0.22, () => 0, 1.12, 7, 5, 0.10),
+    createCurvedPanelGeo((v) => 0.62 + v * 0.44, (v) => -0.06 - v * 0.22, () => 0, 1.12, 7, 5, 0.10),
     WOBBLE_MATS.greatcoat, 'WOBBLE_GREATCOAT_BACK'
   );
   coatBack.position.set(0, 0.26, -0.06);
   bones.chest.add(coatBack);
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const furTrim = makePartMesh(new THREE.BoxGeometry(0.11, 0.86, 0.10), WOBBLE_MATS.ermineFur, `WOBBLE_COAT_FUR_TRIM_${side}`);
-    furTrim.position.set(sgn * 0.26, -0.14, 0.24);
+    const coatLapel = makePartMesh(
+      createExtrudedGeo([[0, -0.44], [sgn * 0.20, -0.40], [sgn * 0.24, 0.26], [sgn * 0.04, 0.30]], 0.055, 0.010),
+      WOBBLE_MATS.greatcoat, `WOBBLE_COAT_LAPEL_${side}`
+    );
+    coatLapel.position.set(sgn * 0.20, -0.02, 0.24);
+    coatLapel.rotation.y = -sgn * 0.46;
+    bones.chest.add(coatLapel);
+    const furTrim = makePartMesh(new THREE.BoxGeometry(0.10, 0.84, 0.09), WOBBLE_MATS.ermineFur, `WOBBLE_COAT_FUR_TRIM_${side}`);
+    furTrim.position.set(sgn * 0.24, -0.14, 0.27);
     bones.chest.add(furTrim);
+    // Naval gold shoulder epaulets with hanging fringe + brass double-breasted buttons
+    const epaulet = makePartMesh(new THREE.BoxGeometry(0.22, 0.065, 0.16), WOBBLE_MATS.gold, `WOBBLE_EPAULET_${side}`);
+    epaulet.position.set(sgn * 0.35, 0.30, 0.02);
+    epaulet.rotation.z = -sgn * 0.26;
+    bones.chest.add(epaulet);
+    const epFringe = makePartMesh(new THREE.CylinderGeometry(0.065, 0.075, 0.12, 8), WOBBLE_MATS.gold, `WOBBLE_EP_FRINGE_${side}`);
+    epFringe.position.set(sgn * 0.45, 0.24, 0.02);
+    bones.chest.add(epFringe);
+    for (let b = 0; b < 3; b++) {
+      const btn = makePartMesh(new THREE.SphereGeometry(0.026, 6, 5), WOBBLE_MATS.gold, `WOBBLE_BTN_${side}_${b}`);
+      btn.position.set(sgn * 0.19, 0.12 - b * 0.14, 0.34);
+      bones.chest.add(btn);
+    }
   }
-  const ermineCollar = makePartMesh(new THREE.TorusGeometry(0.29, 0.075, 8, 16), WOBBLE_MATS.ermineFur, 'WOBBLE_ERMINE_COLLAR');
+  const ermineCollar = makePartMesh(new THREE.TorusGeometry(0.30, 0.080, 8, 16), WOBBLE_MATS.ermineFur, 'WOBBLE_ERMINE_COLLAR');
   ermineCollar.rotation.x = Math.PI * 0.5;
   ermineCollar.position.set(0, 0.28, 0.0);
   bones.chest.add(ermineCollar);
 
-  // Penguin Monarch Head, White Cheek Patches, Sharp Beak, & 5-Point Gold Crown
+  // Emperor Penguin Monarch Head: Sculpted Brow-Tuft Crests, White Cheek Patches, Hinged Beak & Jeweled Sovereign Crown
   const head = makePartMesh(new THREE.SphereGeometry(0.22, 12, 10), WOBBLE_MATS.penguinDark, 'WOBBLE_HEAD');
   head.position.set(0, 0.16, 0.01);
   bones.head.add(head);
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const cheek = makePartMesh(new THREE.SphereGeometry(0.11, 8, 7), WOBBLE_MATS.penguinWhite, `WOBBLE_CHEEK_${side}`);
+    const cheek = makePartMesh(new THREE.SphereGeometry(0.115, 8, 7), WOBBLE_MATS.penguinWhite, `WOBBLE_CHEEK_${side}`);
     cheek.scale.set(0.85, 0.95, 0.65);
     cheek.position.set(sgn * 0.095, 0.14, 0.145);
     bones.head.add(cheek);
-    const eye = makePartMesh(new THREE.SphereGeometry(0.024, 6, 5), WOBBLE_MATS.penguinDark, `WOBBLE_EYE_${side}`);
-    eye.position.set(sgn * 0.09, 0.19, 0.205);
+    const crestTuft = makePartMesh(
+      createExtrudedGeo([[0, 0], [sgn * 0.18, 0.09], [sgn * 0.22, 0.02], [sgn * 0.08, -0.04]], 0.032, 0.006),
+      WOBBLE_MATS.gold, `WOBBLE_BROW_CREST_${side}`
+    );
+    crestTuft.position.set(sgn * 0.11, 0.225, 0.14);
+    crestTuft.rotation.y = -sgn * 0.32;
+    bones.head.add(crestTuft);
+    const eye = makePartMesh(new THREE.SphereGeometry(0.028, 6, 5), WOBBLE_MATS.penguinDark, `WOBBLE_EYE_${side}`);
+    eye.position.set(sgn * 0.095, 0.19, 0.21);
     bones.head.add(eye);
   }
-  const beak = makePartMesh(new THREE.ConeGeometry(0.072, 0.22, 8), WOBBLE_MATS.beak, 'WOBBLE_BEAK');
+  const beak = makePartMesh(new THREE.ConeGeometry(0.075, 0.24, 8), WOBBLE_MATS.beak, 'WOBBLE_BEAK');
   beak.rotation.x = Math.PI * 0.52;
-  beak.position.set(0, 0.125, 0.26);
+  beak.position.set(0, 0.13, 0.265);
   bones.head.add(beak);
-  const crownBase = makePartMesh(new THREE.CylinderGeometry(0.145, 0.125, 0.11, 10), WOBBLE_MATS.gold, 'WOBBLE_CROWN');
+  const beakLower = makePartMesh(new THREE.ConeGeometry(0.052, 0.17, 6), WOBBLE_MATS.beak, 'WOBBLE_BEAK_LOWER');
+  beakLower.rotation.x = Math.PI * 0.58;
+  beakLower.position.set(0, 0.095, 0.24);
+  bones.head.add(beakLower);
+  const crownBase = makePartMesh(new THREE.CylinderGeometry(0.155, 0.132, 0.115, 10), WOBBLE_MATS.gold, 'WOBBLE_CROWN');
   crownBase.position.set(0, 0.38, 0);
   bones.head.add(crownBase);
+  const crownOrb = makePartMesh(new THREE.OctahedronGeometry(0.052, 0), WOBBLE_MATS.gold, 'WOBBLE_CROWN_ORB');
+  crownOrb.position.set(0, 0.52, 0);
+  bones.head.add(crownOrb);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
-    const pt = makePartMesh(new THREE.ConeGeometry(0.032, 0.12, 5), WOBBLE_MATS.gold, `WOBBLE_CROWN_PT_${i}`);
-    pt.position.set(Math.cos(a) * 0.12, 0.48, Math.sin(a) * 0.12);
+    const pt = makePartMesh(new THREE.ConeGeometry(0.034, 0.13, 5), WOBBLE_MATS.gold, `WOBBLE_CROWN_PT_${i}`);
+    pt.position.set(Math.cos(a) * 0.128, 0.485, Math.sin(a) * 0.128);
     bones.head.add(pt);
   }
 
-  // Greatcoat Sleeved Flippers + Orange Webbed Penguin Feet
+  // Greatcoat Sleeved Flippers + Brass Cuff Bands + Orange Webbed Penguin Feet
   for (const [side, uArm, fArm, hand, thigh, calf, foot] of [
     ['R', bones.upper_arm_R, bones.forearm_R, bones.hand_R, bones.thigh_R, bones.calf_R, bones.foot_R],
     ['L', bones.upper_arm_L, bones.forearm_L, bones.hand_L, bones.thigh_L, bones.calf_L, bones.foot_L]
   ]) {
     uArm.add(makePartMesh(createTaperedLimbGeo([[0, 0.09], [0.5, 0.105], [1, 0.085]], 0.34, 8, 0.85, 1.05), WOBBLE_MATS.greatcoat, `WOBBLE_SLEEVE_U_${side}`));
     fArm.add(makePartMesh(createTaperedLimbGeo([[0, 0.085], [0.7, 0.080], [1, 0.055]], 0.32, 8, 0.72, 1.05), WOBBLE_MATS.greatcoat, `WOBBLE_SLEEVE_F_${side}`));
-    const furCuff = makePartMesh(new THREE.TorusGeometry(0.072, 0.024, 6, 12), WOBBLE_MATS.ermineFur, `WOBBLE_CUFF_FUR_${side}`);
+    const brassCuff = makePartMesh(new THREE.TorusGeometry(0.082, 0.018, 6, 12), WOBBLE_MATS.gold, `WOBBLE_CUFF_BRASS_${side}`);
+    brassCuff.rotation.x = Math.PI * 0.5;
+    brassCuff.position.set(0, -0.22, 0);
+    fArm.add(brassCuff);
+    const furCuff = makePartMesh(new THREE.TorusGeometry(0.074, 0.026, 6, 12), WOBBLE_MATS.ermineFur, `WOBBLE_CUFF_FUR_${side}`);
     furCuff.rotation.x = Math.PI * 0.5;
     furCuff.position.set(0, -0.28, 0);
     fArm.add(furCuff);
@@ -130,13 +179,13 @@ export function createKingWobble3DRig() {
     foot.add(webFoot);
   }
 
-  // Huge Iron-Banded Wooden Barrel Great-Mallet Held by Lower Grip, Pitched Forward Barrel-First (+Z)
+  // Huge Iron-Banded Wooden Barrel Great-Mallet with Iron End-Bosses & Gold Studs
   const mallet = new THREE.Group();
   mallet.position.set(0, -0.02, 0.06);
   const haftMesh = makePartMesh(new THREE.CylinderGeometry(0.036, 0.044, 1.18, 8), WOBBLE_MATS.wood, 'WOBBLE_MALLET_HAFT');
   haftMesh.position.set(0, 0.44, 0);
   mallet.add(haftMesh);
-  const pommel = makePartMesh(new THREE.SphereGeometry(0.056, 7, 6), WOBBLE_MATS.iron, 'WOBBLE_MALLET_POMMEL');
+  const pommel = makePartMesh(new THREE.SphereGeometry(0.062, 7, 6), WOBBLE_MATS.iron, 'WOBBLE_MALLET_POMMEL');
   pommel.position.set(0, -0.15, 0);
   mallet.add(pommel);
   const barrel = makePartMesh(
@@ -146,11 +195,18 @@ export function createKingWobble3DRig() {
   barrel.rotation.z = Math.PI * 0.5;
   barrel.position.set(0.29, 1.00, 0);
   mallet.add(barrel);
-  for (const ox of [-0.18, 0.18]) {
-    const band = makePartMesh(new THREE.TorusGeometry(0.235, 0.026, 6, 14), WOBBLE_MATS.iron, `WOBBLE_BARREL_BAND_${ox > 0 ? 'L' : 'R'}`);
+  for (const ox of [-0.22, -0.08, 0.08, 0.22]) {
+    const r = Math.abs(ox) > 0.15 ? 0.225 : 0.258;
+    const band = makePartMesh(new THREE.TorusGeometry(r, 0.024, 6, 14), WOBBLE_MATS.iron, `WOBBLE_BARREL_BAND_${ox}`);
     band.rotation.y = Math.PI * 0.5;
     band.position.set(ox, 1.00, 0);
     mallet.add(band);
+  }
+  for (const sgn of [-1, 1]) {
+    const boss = makePartMesh(new THREE.ConeGeometry(0.075, 0.14, 6), WOBBLE_MATS.gold, `WOBBLE_BARREL_BOSS_${sgn > 0 ? 'L' : 'R'}`);
+    boss.rotation.z = -sgn * Math.PI * 0.5;
+    boss.position.set(sgn * 0.34, 1.00, 0);
+    mallet.add(boss);
   }
   bones.weapon_R.add(mallet);
 
@@ -1314,7 +1370,7 @@ export function createLibrarian3DRig() {
   });
   const { bones, addSocket } = rig;
 
-  // Tall Pleated Layered Scholar Robes + Gold-Trimmed Stole
+  // Tall Pleated Layered Scholar Robes + Archival Shoulder Capelet + Crossbody Scroll Bandolier + Twin Stole Ribbons
   const skirt = makePartMesh(
     createUpwardLatheGeo([[0, 0.46], [0.28, 0.35], [0.65, 0.22], [1, 0.15]], 1.16, 16, 1.06, 0.90),
     LIB_MATS.robe, 'LIB_ROBE_SKIRT'
@@ -1322,33 +1378,78 @@ export function createLibrarian3DRig() {
   skirt.position.set(0, -1.16, 0);
   bones.pelvis.add(skirt);
   bones.chest.add(makePartMesh(createUpwardLatheGeo([[0, 0.16], [0.55, 0.23], [1, 0.15]], 0.38, 14), LIB_MATS.robe, 'LIB_CHEST'));
+  const capelet = makePartMesh(
+    createUpwardLatheGeo([[0, 0.34], [0.55, 0.29], [1, 0.16]], 0.24, 14, 1.14, 0.96),
+    LIB_MATS.stole, 'LIB_ARCHIVAL_CAPELET'
+  );
+  capelet.position.set(0, 0.14, 0);
+  bones.chest.add(capelet);
+  const capeletRim = makePartMesh(new THREE.TorusGeometry(0.33, 0.018, 6, 18), LIB_MATS.gold, 'LIB_CAPELET_RIM');
+  capeletRim.rotation.x = Math.PI * 0.5;
+  capeletRim.scale.set(1.12, 0.95, 1.0);
+  capeletRim.position.set(0, 0.15, 0);
+  bones.chest.add(capeletRim);
   const stole = makePartMesh(new THREE.BoxGeometry(0.18, 0.62, 0.26), LIB_MATS.stole, 'LIB_GOLD_STOLE');
   stole.position.set(0, 0.04, 0.04);
   bones.chest.add(stole);
+  for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
+    const stoleRibbon = makePartMesh(
+      createCurvedPanelGeo((v) => 0.10 + v * 0.03, (v) => 0.18 + v * 0.12, (v) => sgn * (0.11 + v * 0.05), 1.02, 6, 3, 0.03),
+      LIB_MATS.stole, `LIB_STOLE_RIBBON_${side}`
+    );
+    stoleRibbon.position.set(0, 0.04, 0.03);
+    bones.pelvis.add(stoleRibbon);
+    const clasp = makePartMesh(new THREE.OctahedronGeometry(0.042, 0), LIB_MATS.gold, `LIB_CAPE_CLASP_${side}`);
+    clasp.position.set(sgn * 0.13, 0.24, 0.21);
+    bones.chest.add(clasp);
+  }
+  const claspChain = makePartMesh(new THREE.TorusGeometry(0.13, 0.014, 5, 14, Math.PI), LIB_MATS.gold, 'LIB_CLASP_CHAIN');
+  claspChain.rotation.z = Math.PI;
+  claspChain.position.set(0, 0.24, 0.22);
+  bones.chest.add(claspChain);
+  // Crossbody Scroll-Holster Bandolier + Waist Cord
+  const bandolier = makePartMesh(new THREE.BoxGeometry(0.08, 0.56, 0.05), LIB_MATS.gold, 'LIB_SCROLL_BANDOLIER');
+  bandolier.position.set(0.02, 0.10, 0.22);
+  bandolier.rotation.z = 0.52;
+  bones.chest.add(bandolier);
+  for (let s = 0; s < 3; s++) {
+    const tube = makePartMesh(new THREE.CylinderGeometry(0.028, 0.028, 0.19, 7), LIB_MATS.parchment, `LIB_BELT_SCROLL_${s}`);
+    tube.position.set(-0.10 + s * 0.09, 0.02 + s * 0.06, 0.245);
+    tube.rotation.z = -0.35;
+    bones.chest.add(tube);
+  }
   bones.skirt_back.add(makePartMesh(
     createCurvedPanelGeo((v) => 0.42 + v * 0.48, (v) => -0.04 - v * 0.20, () => 0, 1.10, 7, 5, 0.08),
     LIB_MATS.robe, 'LIB_BACK_DRAPE'
   ));
 
-  // Hooded Elderly Sage Face + Spectacles + Long Sculpted White Beard!
+  // Hooded Elderly Sage Face + Sculpted Cowl Brim + Spectacles + Layered Flowing White Beard!
   buildSculptedHeadParts(bones.head, LIB_MATS.skin, LIB_MATS.arcaneBook, 'LIB', 0.82);
-  const hood = makePartMesh(new THREE.SphereGeometry(0.175, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), LIB_MATS.robe, 'LIB_HOOD_SHELL');
-  hood.scale.set(1.06, 1.14, 1.18);
+  const hood = makePartMesh(new THREE.SphereGeometry(0.18, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), LIB_MATS.robe, 'LIB_HOOD_SHELL');
+  hood.scale.set(1.08, 1.14, 1.18);
   hood.position.set(0, 0.16, -0.02);
   hood.rotation.x = -0.32;
   bones.head.add(hood);
-  const hoodPeak = makePartMesh(new THREE.ConeGeometry(0.14, 0.24, 8), LIB_MATS.robe, 'LIB_HOOD_PEAK');
+  const hoodRim = makePartMesh(new THREE.TorusGeometry(0.16, 0.022, 6, 16, Math.PI * 1.4), LIB_MATS.gold, 'LIB_HOOD_BRIM');
+  hoodRim.position.set(0, 0.15, 0.10);
+  hoodRim.rotation.z = -0.68;
+  bones.head.add(hoodRim);
+  const hoodPeak = makePartMesh(new THREE.ConeGeometry(0.145, 0.26, 8), LIB_MATS.robe, 'LIB_HOOD_PEAK');
   hoodPeak.position.set(0, 0.32, -0.06);
   hoodPeak.rotation.x = -0.52;
   bones.head.add(hoodPeak);
 
   for (const [sgn, side] of [[-1, 'R'], [1, 'L']]) {
-    const lens = makePartMesh(new THREE.TorusGeometry(0.032, 0.008, 5, 12), LIB_MATS.gold, `LIB_SPECTACLE_${side}`);
+    const lens = makePartMesh(new THREE.TorusGeometry(0.034, 0.009, 5, 12), LIB_MATS.gold, `LIB_SPECTACLE_${side}`);
     lens.position.set(sgn * 0.048, 0.14, 0.148);
     bones.head.add(lens);
+    const sideBeard = makePartMesh(new THREE.ConeGeometry(0.045, 0.26, 6), LIB_MATS.beard, `LIB_BEARD_LOCK_${side}`);
+    sideBeard.rotation.x = Math.PI;
+    sideBeard.position.set(sgn * 0.085, -0.04, 0.13);
+    bones.head.add(sideBeard);
   }
   const beardMain = makePartMesh(
-    createCurvedPanelGeo((v) => 0.20 * (1 - v * 0.65), (v) => 0.12 - v * 0.02, () => 0, 0.44, 5, 3, 0.04),
+    createCurvedPanelGeo((v) => 0.22 * (1 - v * 0.65), (v) => 0.13 - v * 0.02, () => 0, 0.46, 5, 3, 0.04),
     LIB_MATS.beard, 'LIB_LONG_WHITE_BEARD'
   );
   beardMain.position.set(0, 0.06, 0.04);
@@ -1376,26 +1477,39 @@ export function createLibrarian3DRig() {
   }, 'LIB', {
     upperArmL: 0.36, forearmL: 0.35, armScale: 0.96, includeLegs: false
   });
+  for (const [side, fArm] of [['R', bones.forearm_R], ['L', bones.forearm_L]]) {
+    const cuff = makePartMesh(new THREE.CylinderGeometry(0.075, 0.115, 0.13, 10), LIB_MATS.stole, `LIB_CUFF_${side}`);
+    cuff.position.set(0, -0.26, 0);
+    fArm.add(cuff);
+  }
 
-  // Cradled Open Glowing Arcane Book (Left Hand weapon_L)
+  // Cradled Heavy Brass-Bound Open Glowing Arcane Grimoire (Left Hand weapon_L)
   const book = new THREE.Group();
   book.position.set(0, 0.02, 0.12);
+  const coverL = makePartMesh(new THREE.BoxGeometry(0.22, 0.29, 0.022), LIB_MATS.gold, 'LIB_BOOK_COVER_L');
+  coverL.position.set(-0.095, 0, -0.018);
+  coverL.rotation.y = 0.42;
+  const coverR = makePartMesh(new THREE.BoxGeometry(0.22, 0.29, 0.022), LIB_MATS.gold, 'LIB_BOOK_COVER_R');
+  coverR.position.set(0.095, 0, -0.018);
+  coverR.rotation.y = -0.42;
   const pageL = makePartMesh(new THREE.BoxGeometry(0.20, 0.26, 0.025), LIB_MATS.parchment, 'LIB_BOOK_PAGE_L');
   pageL.position.set(-0.09, 0, 0);
   pageL.rotation.y = 0.42;
   const pageR = makePartMesh(new THREE.BoxGeometry(0.20, 0.26, 0.025), LIB_MATS.parchment, 'LIB_BOOK_PAGE_R');
   pageR.position.set(0.09, 0, 0);
   pageR.rotation.y = -0.42;
-  const glowOrb = makePartMesh(new THREE.OctahedronGeometry(0.09, 0), LIB_MATS.arcaneBook, 'LIB_BOOK_ARCANE_LIGHT');
+  const bookmark = makePartMesh(new THREE.BoxGeometry(0.032, 0.24, 0.014), LIB_MATS.arcaneBook, 'LIB_BOOK_RIBBON');
+  bookmark.position.set(0, -0.18, 0.02);
+  const glowOrb = makePartMesh(new THREE.OctahedronGeometry(0.095, 0), LIB_MATS.arcaneBook, 'LIB_BOOK_ARCANE_LIGHT');
   glowOrb.position.set(0, 0.08, 0.08);
-  book.add(pageL, pageR, glowOrb);
+  book.add(coverL, coverR, pageL, pageR, bookmark, glowOrb);
   bones.weapon_L.add(book);
 
   // Feathered Scholar Quill / Wand (Right Hand weapon_R)
   const quill = new THREE.Group();
   quill.position.set(0, 0, 0.05);
   quill.add(makePartMesh(new THREE.CylinderGeometry(0.016, 0.020, 0.88, 7), LIB_MATS.gold, 'LIB_QUILL_ROD'));
-  const plume = makePartMesh(new THREE.ConeGeometry(0.075, 0.34, 6), LIB_MATS.parchment, 'LIB_QUILL_FEATHER');
+  const plume = makePartMesh(new THREE.ConeGeometry(0.082, 0.38, 6), LIB_MATS.parchment, 'LIB_QUILL_FEATHER');
   plume.position.set(0, 0.56, 0);
   quill.add(plume);
   bones.weapon_R.add(quill);

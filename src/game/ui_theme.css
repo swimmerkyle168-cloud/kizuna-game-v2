@@ -123,16 +123,19 @@
   justify-content: flex-start;
   align-items: center;
   background: transparent;
-  padding: 40px 14px 12px 14px;
+  padding: 54px 28px 24px 32px;
+  box-sizing: border-box;
   overflow: hidden;
 }
 
 #screen-title.title-screen-monumental .title-modal {
-  width: min(312px, 24vw, 92vw);
-  max-height: calc(100vh - 58px);
-  overflow: hidden;
+  width: min(312px, 27vw, calc(100vw - 44px));
+  max-height: calc(100vh - 78px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
   margin: 0;
-  padding: 10px 14px 10px;
+  padding: 20px 20px 16px;
   text-align: center;
   background:
     var(--kz-five-signs-bar) left top / 100% 2px no-repeat,
@@ -141,29 +144,29 @@
     var(--kz-corner-bl) left bottom no-repeat,
     var(--kz-corner-br) right bottom no-repeat,
     var(--kz-stone-grain),
-    linear-gradient(180deg, rgba(22, 24, 37, 0.94) 0%, rgba(12, 14, 22, 0.96) 55%, rgba(9, 10, 16, 0.97) 100%);
+    linear-gradient(180deg, rgba(13, 16, 25, 0.88) 0%, rgba(8, 10, 16, 0.93) 60%, rgba(6, 7, 12, 0.95) 100%);
   transition: opacity 180ms ease;
 }
 
 #screen-title.title-screen-monumental .title-modal h1.logo {
-  font-size: clamp(22px, 2.0vw, 30px);
-  letter-spacing: 0.20em;
-  padding-left: 0.20em;
-  margin: 2px 0 4px;
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  margin: 2px 0 5px;
 }
 
 #screen-title.title-screen-monumental .title-modal .subtitle {
-  font-size: 11px;
-  line-height: 1.3;
-  margin-bottom: 4px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  margin-bottom: 6px;
 }
 
 #screen-title.title-screen-monumental .title-modal .btn-primary,
 #screen-title.title-screen-monumental .title-modal .btn-secondary,
 #screen-title.title-screen-monumental .title-modal .btn-gold {
-  padding: 6px 10px;
+  padding: 8px 12px;
   font-size: 11.5px;
-  min-height: 30px;
+  min-height: 34px;
   line-height: 1.15;
 }
 
@@ -175,16 +178,16 @@
 
 .title-view-toggle {
   position: fixed;
-  top: 54px;
-  right: 18px;
+  top: 50px;
+  right: 20px;
   z-index: 36;
-  padding: 7px 12px;
+  padding: 6px 12px;
   border-radius: 2px;
-  border: 1px solid var(--kz-border-bronze-hi, #8a6730);
-  background: linear-gradient(180deg, rgba(20, 22, 32, 0.92), rgba(10, 11, 16, 0.95));
+  border: 1px solid rgba(154, 120, 58, 0.58);
+  background: rgba(10, 12, 18, 0.92);
   color: var(--kz-gold-hi, #f6e08e);
   font-family: var(--kz-font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -196,7 +199,7 @@
 }
 
 body.dev-tools-available #screen-title .title-view-toggle {
-  right: 196px;
+  right: 20px;
 }
 
 #screen-opening.opening-screen-cinematic {

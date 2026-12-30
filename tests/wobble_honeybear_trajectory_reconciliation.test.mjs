@@ -15,7 +15,7 @@ import {
   getHoneyBearA01LungeDisplacement,
 } from '../src/game/attack_spatial_contract.mjs';
 import { CANONICAL_BOSS_ATTACK_SPECS } from '../src/game/boss_attack_catalog.mjs';
-import { STAGE2_RANGE_SPECS } from '../kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs';
+import { STAGE2_RANGE_SPECS } from '../src/shared/kizuna_stage2_combat_2d.mjs';
 import { createCombatState, stepCombatFrame } from '../src/game/combat_engine.mjs';
 import { createDirectorState, createBossEntity, stepBossDirector, triggerCalibrationBossAttack } from '../src/game/boss_director.mjs';
 

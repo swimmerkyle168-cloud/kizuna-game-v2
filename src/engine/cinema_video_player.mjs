@@ -904,7 +904,9 @@ export function createCinemaVideoPlayer(options = {}) {
 
         let rafId = null;
         let elapsedSec = 0;
-        let lastFrameMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        let lastFrameMs = typeof playOpts.nowFn === 'function'
+          ? playOpts.nowFn()
+          : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : 0);
         let activePlateIdx = -1;
         let loadFailed = false;
 
@@ -962,7 +964,9 @@ export function createCinemaVideoPlayer(options = {}) {
         };
         applyPauseToMedia = (isPaused) => {
           if (!isPaused) {
-            lastFrameMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+            lastFrameMs = typeof playOpts.nowFn === 'function'
+              ? playOpts.nowFn()
+              : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : 0);
           }
         };
 

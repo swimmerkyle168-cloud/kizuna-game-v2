@@ -97,17 +97,25 @@ test('1. Multi-segment 3D cloth pins shoulder row, propagates traveling waves, e
   assert.ok(hemDisp > midDisp * 1.3, `Expected hem displacement (${hemDisp.toFixed(4)}) > mid (${midDisp.toFixed(4)})`);
 });
 
-test('2. Happi (hero_sev_base) live 3D rig mounts segmented cloth meshes and steps cleanly without NaN', () => {
+test('2. Happi (hero_sev_base) builds capeless per canon while caped Forge rigs mount segmented cloth meshes cleanly without NaN', () => {
   const recipe = HERO_AVATAR_RECIPES.find((r) => r.id === 'hero_sev_base');
   assert.ok(recipe, 'hero_sev_base recipe must exist');
+  assert.equal(recipe.parts?.backProp, 'none', 'Canonical Happi (hero_sev_base) must be capeless (NO CAPE rule)');
   const rig = buildCharacterRigFromRecipe(recipe);
   assert.ok(rig?.rootGroup, 'Hero rig rootGroup must build');
-  assert.ok(Array.isArray(rig.dynamicFxRefs?.clothMeshes) && rig.dynamicFxRefs.clothMeshes.length >= 2, 'Happi cape must register segmented outer + lining cloth meshes');
-
   applyForgePose(rig, 'run', 0.35, { moveBlend: 0.9 });
   updateRigDynamicFx3D(rig, 1.25, { dt: 1 / 60, localVelFwd: 2.1, localVelRight: 0.3, localAccelFwd: 1.5, yawRate: 1.2, poseFlow: 0.6 });
 
-  const arr = rig.dynamicFxRefs.clothMeshes[0].geometry.attributes.position.array;
+  const capedRig = buildCharacterRigFromRecipe({
+    ...recipe,
+    parts: { ...recipe.parts, backProp: 'conductor_jojo_cape' },
+  });
+  assert.ok(Array.isArray(capedRig.dynamicFxRefs?.clothMeshes) && capedRig.dynamicFxRefs.clothMeshes.length >= 2, 'Caped modular rig must register segmented outer + lining cloth meshes');
+
+  applyForgePose(capedRig, 'run', 0.35, { moveBlend: 0.9 });
+  updateRigDynamicFx3D(capedRig, 1.25, { dt: 1 / 60, localVelFwd: 2.1, localVelRight: 0.3, localAccelFwd: 1.5, yawRate: 1.2, poseFlow: 0.6 });
+
+  const arr = capedRig.dynamicFxRefs.clothMeshes[0].geometry.attributes.position.array;
   for (let i = 0; i < arr.length; i++) {
     assert.ok(Number.isFinite(arr[i]), `Cloth vertex component ${i} must be finite`);
   }

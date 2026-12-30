@@ -1,31 +1,25 @@
 ---
 name: modular-kpack-kmap-kwad-mod-pipeline
-description: Design lossless creator recipes (.krecipe.json), zero-alloc Event-Condition-Action arena maps (.kmap.json), SHA-256 signed mod bundles (.kwad.json), live cross-tab BroadcastChannel hot-reloading, and clean-room standalone builds. Use when building moddable games with embedded creation studios.
+description: Manage lossless .krecipe.json recipes, zero-alloc ECA .kmap.json arenas (ECO-E5), SHA-256 .kwad.json mods, cross-tab BroadcastChannel sync, provenance locks, and clean-room dual standalone release builds.
 ---
 
-# Modular Asset Packing, ECA Scripting & Mod Registry Pipeline
+# Modular Asset Packing, Mod Registry & Dual-Release Engineering
 
-## Trigger Conditions
-- Shipping an in-browser creator suite alongside a playable game with instant hot-reload and player-mountable mod bundles.
-- Stripping authoring studios cleanly out of standalone player distributions.
+> **Canonical Scope:** Owns `.kpack.json`/`.krecipe.json`/`.kmap.json`/`.kwad.json` schemas, `BroadcastChannel` hot-reload (`src/forge/live_sync_bridge.mjs`), `src/game/mod_registry.mjs`, `ECO-E5` arena wiring (`src/game/terrain_arena_system.mjs`), protected hashes, and clean-room dual releases (`scripts/build_release.mjs`, `scripts/build_dual_releases.mjs`).
 
-## Core Architectural Rules & Contracts
-1. **Lossless Recipe + Provenance Schema (`.krecipe.json`):** Every authored character/item stores raw modular inputs, material overrides, custom attack dope sheets, custom SFX patches, GLB attachments, and an immutable `provenanceLog` of edit events. Round-tripping through `normalizeRecipe(JSON.parse(JSON.stringify(r)))` MUST lose zero fields.
-2. **Zero-Alloc ECA Map Runtime (`.kmap.json`):** Allocate typed-array trigger state (`runCounts`, `timerAccum`, `firedOneShot`, `prevPlayerInRegion`, `hazardActive`) once at map load so `stepTriggers()` executes every 60 Hz frame with zero heap allocations.
-3. **Canonical SHA-256 Mod Integrity (`.kwad.json`):** Bundle characters, items, maps, and biome presets into a single archive whose `integrity.payloadSha256` is computed over deterministic `canonicalStringify(payload)`. Reject tampered or malformed bundles before mounting.
-4. **Atomic Disk Writes & Dual-Mode Distribution:** Server studio write routes MUST write to a `.tmp` sibling and call `fs.promises.rename()`, gated by loopback or timing-safe token auth (`crypto.timingSafeEqual`). Production/standalone builds MUST exclude all studio HTML/modules and return HTTP `403` on studio routes.
+## Triggers
+- Modifying pack schemas, authoring/ingest tools, `ECO-E5` map triggers, SHA-256 mod integrity, atomic disk routes, or standalone `KIZUNA` / `Anvil2D` release builds.
 
-## Step-by-Step Implementation Blueprint
-1. **Schema & Validator Layer (`src/shared/`):**
-   - Implement `normalizeRecipe`, `normalizeKmap` (validating arena bounds, regions, spawns, and trigger enums), and `createKwadModBundle` / `validateKwadModBundle` (with Web Crypto / Node `crypto` SHA-256).
-2. **Runtime Mod Registry (`src/game/mod_registry.mjs`):**
-   - Persist mounted `.kwad.json` mods in IndexedDB (with `localStorage` fallback), maintain deterministic `loadOrder`, and expose `syncRuntimeHooks()` to atomically clear and re-register custom bosses, SFX patches, BGM motifs, mod items, and biome presets.
-3. **Live Cross-Tab Sync (`src/forge/live_sync_bridge.mjs`):**
-   - Use `BroadcastChannel` to push draft/promoted revisions from the Forge tab directly into the running Game tab without page reload.
-4. **Clean-Room Release Script (`scripts/build_release.mjs`):**
-   - Verify SHA-256 protected baseline locks, copy only runtime directories, strip studio paths, inject `window.__STANDALONE__ = true`, boot an ephemeral production server, and assert `200` on `/play` and `403` on `/forge` & `/sandbox`.
+## Core Workflow
+1. **Lossless Recipe & Zero-Alloc ECA Maps:** Round-trip `normalizeRecipe` with full `provenanceLog` zero field loss; pre-allocate typed arrays (`runCounts`, `timerAccum`, `firedOneShot`, `prevPlayerInRegion`) on `.kmap.json` load.
+2. **Canonical Mod Hashes & Hot-Reload:** Sign `.kwad.json` bundles using key-sorted `canonicalStringify(payload)` SHA-256; reject tampering before IndexedDB persistence or `BroadcastChannel` live push.
+3. **Protect Locked Hashes & Audit Classifications:** Verify `KIZUNA_Complete_Edition.html`, Frost `A01/A02/A05`, and protected `.kpack.json` locks (`pipeline/approved_protected_locks.json`); classify `boss_gatekeeper`, `boss_storm`, and `core_secrets` packs explicitly.
+4. **Build Clean-Room Dual Releases:** Write studio edits via `.tmp` + `fs.promises.rename()` (timing-safe token auth), then run `scripts/build_release.mjs` / `scripts/build_dual_releases.mjs` stripping studio files and asserting `200` on `/play` and `403` on `/forge` & `/sandbox`.
 
-## Anti-Patterns & Pitfalls Solved
-- **Non-deterministic `JSON.stringify` hashing:** Object key ordering differences invalidate SHA-256 mod signatures across runtimes; always sort keys via `canonicalStringify`.
-- **Directly overwriting JSON files in `POST` handlers:** Mid-write crashes corrupt creator work; always write `.tmp` then atomically `rename`.
-- **Shipping dev/editor code and write APIs in player builds:** Creates security exposure and bloats runtime bundles; enforce automated clean-room exclusion checks.
+## Non-Duplicated Invariants & Legacy Triage
+- Never use raw `JSON.stringify` for SHA-256 signing; never ship editor HTML/forge routes inside `dist/kizuna_game/` or `dist_standalone/`.
+- Classify unreferenced one-off `scripts/*.mjs` and `scripts/tools/*.mjs` utilities explicitly as archival/maintenance tools rather than adding competing runtime packers.
+
+## Failure Modes & Output Contract
+- **Failure Modes:** Non-canonical JSON key order breaking mod verification; shipping Forge tools inside standalone game builds; direct non-atomic overwrites corrupting JSON; silent mutation of locked packs.
+- **Output / Checkpoint Contract:** Report `LOCKS_VERIFIED | DIST_SHA256 | STUDIO_403_CHECK | BUILD_STATUS`, passing `npm run lint`, `npm run build`, and `node --test tests/e2e_kwad_lifecycle.test.mjs tests/protected_baseline_lock.test.mjs`.

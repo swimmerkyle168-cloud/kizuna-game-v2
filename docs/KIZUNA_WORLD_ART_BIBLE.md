@@ -1,7 +1,8 @@
 # KIZUNA World Art Bible — Lore-Driven Environmental & UI Grammar
 
-**Status:** Canonical Art Direction Constitution (companion to `docs/KIZUNA_NARRATIVE_BIBLE.md` and `pipeline/KIZUNA_ONE_LENS_ART_DIRECTION.md`).
+**Status:** Canonical Art Direction Constitution (companion to `docs/KIZUNA_NARRATIVE_BIBLE.md`, `docs/KIZUNA_ECOSYSTEM_BIBLE.md`, and `pipeline/KIZUNA_ONE_LENS_ART_DIRECTION.md`).
 **Zero-Invention Rule:** Every architectural motif, material, relic, sigil, and UI ornament below derives strictly from established files: `src/game/dacerd_story.mjs`, `docs/KIZUNA_NARRATIVE_BIBLE.md`, `src/game/contracts.mjs`, `src/game/terrain_arena_system.mjs`, and `pipeline/KIZUNA_ONE_LENS_ART_DIRECTION.md`.
+**Ecology & Rose Window Alignment (`ECO-E1 / ECO-E2`):** Stage 0 (`sunlit_threshold_village`) hosts open-sky trees (`sakura`, `ginkgo`, `pine`, `cypress`), whereas Stage 1 (`obsidian_courtyard`) is a subterranean mountain cavern beneath the sinkhole oculus hosting damp crevice ferns, rim ivy, moss, seep fungi, and moonblossoms. The Title Cathedral Rose Window is canonically **`8-petal`** displaying the Five Signs color sequence (`Ruby, Amber, Emerald, Cerulean, Amethyst`).
 
 ---
 

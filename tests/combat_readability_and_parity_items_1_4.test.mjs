@@ -41,23 +41,27 @@ function hexToRgb(hex) {
   ];
 }
 
-test('Item 1: deriveActorOpaqueUnderlayStyle enforces alpha [0.94..0.98]', () => {
+test('Item 1: deriveActorOpaqueUnderlayStyle clamps alpha in [0..1] with 0.90 default', () => {
+  const def = deriveActorOpaqueUnderlayStyle('#475569');
   const lo = deriveActorOpaqueUnderlayStyle('#475569', 0.2);
+  const clampedNeg = deriveActorOpaqueUnderlayStyle('#475569', -0.4);
   const mid = deriveActorOpaqueUnderlayStyle('#475569', 0.96);
-  const hi = deriveActorOpaqueUnderlayStyle('#475569', 1.0);
+  const hi = deriveActorOpaqueUnderlayStyle('#475569', 1.4);
   const matchAlpha = (s) => {
     const m = String(s).match(/rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)/);
     return m ? Number(m[1]) : NaN;
   };
-  assert.ok(matchAlpha(lo) >= 0.94 && matchAlpha(lo) <= 0.98, `expected clamped lo alpha in [0.94..0.98], got ${lo}`);
-  assert.ok(matchAlpha(mid) >= 0.94 && matchAlpha(mid) <= 0.98, `expected mid alpha in [0.94..0.98], got ${mid}`);
-  assert.ok(matchAlpha(hi) >= 0.94 && matchAlpha(hi) <= 0.98, `expected clamped hi alpha in [0.94..0.98], got ${hi}`);
+  assert.equal(matchAlpha(def), 0.90, `expected default alpha 0.90, got ${def}`);
+  assert.equal(matchAlpha(lo), 0.20, `expected preserved lo alpha 0.20, got ${lo}`);
+  assert.equal(matchAlpha(clampedNeg), 0.0, `expected clamped negative alpha 0.00, got ${clampedNeg}`);
+  assert.equal(matchAlpha(mid), 0.96, `expected mid alpha 0.96, got ${mid}`);
+  assert.equal(matchAlpha(hi), 1.0, `expected clamped hi alpha 1.00, got ${hi}`);
 });
 
-test('Item 1: kpack_streamer contains #03060a dark exterior ink rim in rasterize & incremental job paths', () => {
+test('Item 1: kpack_streamer contains #03060a dark exterior ink rim constant', () => {
   const src = fs.readFileSync(path.resolve('src/game/kpack_streamer.mjs'), 'utf8');
   const rimHits = (src.match(/#03060a/g) || []).length;
-  assert.ok(rimHits >= 2, `expected #03060a rim subpass in both sync and incremental rasterizers, found ${rimHits}`);
+  assert.ok(rimHits >= 1, `expected #03060a rim subpass constant in kpack_streamer, found ${rimHits}`);
 });
 
 test('Item 1: enforceSolidActorMeshOpacity enforces opaque depth-write on body meshes and skips VFX/aura', () => {

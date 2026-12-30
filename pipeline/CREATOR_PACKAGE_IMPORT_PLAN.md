@@ -1,6 +1,6 @@
 # ANVIL2D / KIZUNA — Creator Package AI Integration Plan
 
-> **Generated:** `2026-12-28T12:58:05.901Z` · **Schema:** `1.0.0` · **Package SHA-256:** `8d493ef7d1d54667419551a10e9a5088217c4c9d80d3c7075ff58643ec0154aa`
+> **Generated:** `2026-12-30T09:14:38.270Z` · **Schema:** `1.0.0` · **Package SHA-256:** `328129d240a4e05daaa8fb0138e9a1d7cc4320bca5ca62c8f4adf1e98965c801`
 
 ## 1. Validated Asset Summary
 

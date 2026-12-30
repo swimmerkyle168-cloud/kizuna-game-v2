@@ -34,6 +34,7 @@ import {
   HERO_WEREWOLF_FROST_RATIO,
 } from '../shared/projection_38deg.mjs';
 import { drawActorDarkRimContour, shadeMetalSpecularGlyph } from '../shared/ascii_material_shaders.mjs';
+import { drawPhysicallyLitSpriteOverlay } from './lighting_shadow_engine.mjs';
 
 const _heroMotionScratch = {
   phase: 'coil',
@@ -559,11 +560,17 @@ export function blitGroundAnchoredSprite(
   const dy = Math.round(rect.dy);
   const dw = Math.max(1, Math.round(rect.dw));
   const dh = Math.max(1, Math.round(rect.dh));
-  if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
+  const srcPhysH = Number(targetCanvas?.height) || dh;
+  const useSsaaDownscale = dh < srcPhysH * 0.85;
+  if ('imageSmoothingEnabled' in ctx) {
+    ctx.imageSmoothingEnabled = useSsaaDownscale;
+    if (useSsaaDownscale && 'imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+  }
 
   if (!transform) {
     if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, dx, dy, dw, dh, rimW, rimA, rimC);
     ctx.drawImage(targetCanvas, dx, dy, dw, dh);
+    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
     return true;
   }
 
@@ -573,13 +580,28 @@ export function blitGroundAnchoredSprite(
   const pivotY = Math.round(feetY + (transform.offsetY || 0));
   ctx.translate(pivotX, pivotY);
   if (transform.rotation) ctx.rotate(transform.rotation);
-  if (transform.scaleX !== undefined || transform.scaleY !== undefined) {
-    ctx.scale(transform.scaleX ?? 1, transform.scaleY ?? 1);
+  const sx = transform.scaleX ?? 1;
+  const sy = transform.scaleY ?? 1;
+  if ((sx !== 1 || sy !== 1) && typeof ctx.scale === 'function') {
+    ctx.scale(sx, sy);
+  }
+  if ('imageSmoothingEnabled' in ctx) {
+    ctx.imageSmoothingEnabled = useSsaaDownscale;
+    if (useSsaaDownscale && 'imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
   }
   const localDx = Math.round(rect.dx - feetX);
   const localDy = Math.round(rect.dy - feetY);
   if (wantRim && rimA > 0.01) drawActorDarkRimContour(ctx, targetCanvas, localDx, localDy, dw, dh, rimW, rimA, rimC);
   ctx.drawImage(targetCanvas, localDx, localDy, dw, dh);
+  if (!flashWhite && transform.lightEnv && transform.lightEnv.totalEnergy > 0.015) {
+    drawPhysicallyLitSpriteOverlay(ctx, targetCanvas, localDx, localDy, dw, dh, transform.lightEnv, {
+      strength: transform.lightStrength ?? 1.0,
+      compositeAlpha: transform.lightAlpha ?? 0.80,
+      blendMode: transform.lightBlend || 'screen',
+      selfShadowAlpha: transform.selfShadowAlpha ?? 0,
+      selfShadowRgb: transform.selfShadowRgb || null,
+    });
+  }
   ctx.restore();
   if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
   return true;
@@ -1165,6 +1187,12 @@ export function renderHeroAvatarRig(ctx, state, player, streamer, heroBmp, helpe
       rimWidth: helpers.rimWidth !== undefined ? helpers.rimWidth : 1.45,
       rimAlpha: helpers.rimAlpha !== undefined ? helpers.rimAlpha : 0.90,
       rimColor: helpers.rimColor || '#03060a',
+      lightEnv: helpers.lightEnv || null,
+      lightStrength: helpers.lightStrength,
+      lightAlpha: helpers.lightAlpha,
+      lightBlend: helpers.lightBlend,
+      selfShadowAlpha: helpers.selfShadowAlpha,
+      selfShadowRgb: helpers.selfShadowRgb,
     }
   );
   if (!drewBody) {
@@ -1519,21 +1547,21 @@ export function drawActorRimAndFillLight(ctx, feetX, feetY, widthPx, heightPx, o
   ctx.ellipse(feetX, feetY + Math.max(1, h * 0.015), w * 0.21, Math.max(3, h * 0.04), 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Subtle directional cool-edge rim highlight grazing left shoulder/blade
+  // 2. Subtle directional cool-edge rim highlight grazing left shoulder/blade (soft screen, never blows out!)
   if (opts.useAdditive !== false && 'globalCompositeOperation' in ctx) {
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'screen';
   }
   ctx.strokeStyle = rimHex;
-  ctx.lineWidth = Math.max(1.0, Math.min(1.6, w * 0.022));
-  ctx.globalAlpha = 0.20 * intensity;
+  ctx.lineWidth = Math.max(0.9, Math.min(1.4, w * 0.018));
+  ctx.globalAlpha = 0.14 * intensity;
   ctx.beginPath();
   ctx.ellipse(feetX, feetY - h * 0.52, w * 0.24, h * 0.28, 0, Math.PI * 1.16, Math.PI * 1.46);
   ctx.stroke();
 
   // 3. Subtle warm key glint grazing right shoulder
   ctx.strokeStyle = keyHex;
-  ctx.lineWidth = Math.max(1.0, Math.min(1.5, w * 0.020));
-  ctx.globalAlpha = 0.18 * intensity;
+  ctx.lineWidth = Math.max(0.9, Math.min(1.3, w * 0.017));
+  ctx.globalAlpha = 0.12 * intensity;
   ctx.beginPath();
   ctx.ellipse(feetX, feetY - h * 0.50, w * 0.24, h * 0.26, 0, Math.PI * 1.56, Math.PI * 1.86);
   ctx.stroke();

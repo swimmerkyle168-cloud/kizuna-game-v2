@@ -1,0 +1,59 @@
+{
+  "WAVE_ID": "WAVE_6",
+  "TASK_ID": "AB_4X6_VS_6X8_TECHNICAL_BASELINE_COMPARISON",
+  "OBJECTIVE": "Perform an identical-camera 1440x900 A/B visual and telemetry comparison between 4x6 desktop technical baseline cells and 6x8 legible comparison cells without altering production defaults.",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "EXACT_FILES": [
+    "src/shared/three_world_scenes.mjs",
+    "src/shared/webgl_ascii_shader.mjs",
+    ".playwright-cli/w6-ab-4x6.png",
+    ".playwright-cli/w6-ab-6x8.png",
+    "handoff/WAVE_6_AB_BASELINE_CHECKPOINT.json"
+  ],
+  "DEPENDENCIES": [
+    "WAVE_5_STABILIZATION_CHECKPOINT.json"
+  ],
+  "ROOT_CAUSE": "Evaluated stone/citadel readability trade-off between fine silhouette detail (4x6) and larger single-glyph legibility (6x8) on an identical 1440x900 Start Screen camera using opt-in runtime override globalThis.__KIZUNA_AB_CELL_OVERRIDE__.",
+  "IMPLEMENTATION": {
+    "abHook": "globalThis.__KIZUNA_AB_CELL_OVERRIDE__ in src/shared/three_world_scenes.mjs (renderTitleCathedral3D)",
+    "restorationGuard": "Default uCellSize restoration guard in src/shared/webgl_ascii_shader.mjs:2911",
+    "variantA_baseline_4x6": {
+      "capturePath": ".playwright-cli/w6-ab-4x6.png",
+      "viewport": "1440x900 (Hide UI)",
+      "cellX": 4,
+      "cellY": 6,
+      "microSamples": 1296000,
+      "stoneSharePct": 81.27,
+      "distinctStoneGlyphs": 16,
+      "waterSharePct": 14.20,
+      "goldSharePct": 3.58,
+      "fireSharePct": 0.46,
+      "consoleErrors": 0
+    },
+    "variantB_comparison_6x8": {
+      "capturePath": ".playwright-cli/w6-ab-6x8.png",
+      "viewport": "1440x900 (Hide UI)",
+      "cellX": 6,
+      "cellY": 8,
+      "microSamples": 1296000,
+      "stoneSharePct": 81.25,
+      "distinctStoneGlyphs": 16,
+      "waterSharePct": 14.20,
+      "goldSharePct": 3.58,
+      "fireSharePct": 0.47,
+      "autoRestoredCellX": 4,
+      "consoleErrors": 0
+    },
+    "visualComparisonFinding": "6x8 enlarges individual glyphs (O, J, Z, =) for stronger single-character readability at the cost of coarser colonnade/stair stepping; 4x6 preserves finer Citadel vault/stair silhouettes while maintaining >= 1,152,000 micro-samples."
+  },
+  "ROLLBACK": "Delete globalThis.__KIZUNA_AB_CELL_OVERRIDE__ hook in three_world_scenes.mjs; production baseline remains 4x6 untouched.",
+  "VERIFICATION_AUTHORITY": {
+    "TECH_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false,
+    "TECHNICAL_BASELINE": "4x6 desktop cells retained pending Creator selection",
+    "ARTISTIC_TARGET": "CREATOR_REVIEW_REQUIRED (Concept C Subterranean Citadel 4x6 vs 6x8)"
+  },
+  "CREATOR_APPROVAL": "PENDING_CREATOR_REVIEW_G14",
+  "NEXT_READY_TASK": "WAVE 7: Structured Cold Review Ledger across Citadel, Happi, Frost, Lina, Ronin, Stubs, Projectiles, UI, and Cinematics"
+}

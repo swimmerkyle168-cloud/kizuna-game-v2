@@ -33,13 +33,12 @@ export function deriveSculpturalUnderFillStyle(hex = '#e2e8f0', rowBand = 'm', a
     }
   }
   const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  // Preserve hue vibrancy instead of crushing bright golds/crimsons into muddy olive-brown bricks
-  const lift = band === 't' ? 1.12 : (band === 'b' ? 0.88 : 1.0);
-  const satScale = luma > 120 ? 0.42 : 0.52;
-  const dr = Math.min(138, Math.max(12, Math.round((8 + r * satScale + luma * 0.12) * lift)));
-  const dg = Math.min(138, Math.max(12, Math.round((8 + g * satScale + luma * 0.12) * lift)));
-  const db = Math.min(148, Math.max(14, Math.round((10 + b * satScale + luma * 0.14) * lift)));
-  const style = `rgba(${dr},${dg},${db},${safeAlpha})`;
+  // Strictly neutral obsidian occlusion backing (ZERO hue bleed into background boxes);
+  // 100% of character color & lighting lives inside the foreground ASCII glyphs while
+  // preserving subtle vertical value separation (top slightly higher value than bottom).
+  const bandBase = band === 't' ? 9 : (band === 'b' ? 4 : 6);
+  const v = Math.min(14, Math.max(3, Math.round(bandBase + (luma / 255) * 3)));
+  const style = `rgba(${v},${v},${v + 3},${safeAlpha})`;
   if (_UNDER_FILL_STYLE_CACHE.size > 1024) _UNDER_FILL_STYLE_CACHE.clear();
   _UNDER_FILL_STYLE_CACHE.set(key, style);
   return style;
@@ -307,11 +306,10 @@ export function getCachedGlyphAtlasTile(ch, hex, tilePxW, tilePxH, underFill = t
     tctx.textBaseline = 'top';
     tctx.textAlign = 'left';
     const rawHex = hex || '#e2e8f0';
-    const drawHex = !underFill
-      ? liftForegroundAsciiHex(rawHex, fgMin || 56)
-      : (fgMin > 0 ? liftForegroundAsciiHex(rawHex, fgMin) : rawHex);
+    const minLumaTarget = underFill ? Math.max(46, fgMin) : (fgMin || 56);
+    const drawHex = liftForegroundAsciiHex(rawHex, minLumaTarget);
     // Crisp 1px dark drop-offset behind glyph stroke so thin characters pop without chunky black boxes
-    tctx.fillStyle = 'rgba(4, 6, 12, 0.75)';
+    tctx.fillStyle = 'rgba(4, 6, 12, 0.78)';
     tctx.fillText(ch, 1, 1);
     tctx.fillStyle = drawHex;
     tctx.fillText(ch, 0, 0);
@@ -801,7 +799,10 @@ function createIncrementalRasterJob(packKey, cacheKey, fullKey, rleFrame, palett
   const useMaterialBacking = bodyOcclusion === 'silhouette_opaque' || bodyOcclusion === 'cell_tinted';
   const underFill = useMaterialBacking ? false : (typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
   const underFillAlpha = Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 0.90;
-  const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 58 : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
+  const isHeroNorth = isHeroPack && /(?:^|:)(?:N|NE|NW)(?:$|:)/.test(String(cacheKey || ''));
+  const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma))
+    ? Number(opts.foregroundMinLuma)
+    : (isHeroPack ? (isHeroNorth ? 116 : 92) : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
   return {
     packKey,
     cacheKey,
@@ -1491,7 +1492,10 @@ export class KpackStreamer {
     const useMaterialBacking = bodyOcclusion === 'silhouette_opaque' || bodyOcclusion === 'cell_tinted';
     const underFill = useMaterialBacking ? false : (typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
     const underFillAlpha = Number.isFinite(Number(opts.underFillAlpha)) ? Number(opts.underFillAlpha) : 0.90;
-    const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 58 : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
+    const isHeroNorth = isHeroPack && /(?:^|:)(?:N|NE|NW)(?:$|:)/.test(String(cacheKey || ''));
+    const foregroundMinLuma = Number.isFinite(Number(opts.foregroundMinLuma))
+      ? Number(opts.foregroundMinLuma)
+      : (isHeroPack ? (isHeroNorth ? 116 : 92) : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
     const defHash = computeRleFrameDefinitionHash(rleFrame, palette, cellW, cellH, dpr, bodyOcclusion, foregroundMinLuma, underFill, underFillAlpha);
     const cached = this._getCachedEntry(fullKey);
     if (cached && cached._defHash === defHash) return;
@@ -1747,7 +1751,8 @@ export class KpackStreamer {
       for (const dir of ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']) {
         const rle = entity.poses?.[pose]?.[dir] || (pose === 'idle' ? entity.dirs?.[dir] : null);
         if (!rle || !rle.rows) continue;
-        this.enqueueFrameRaster('core_heroes', `${entity.id}:${pose}:${dir}`, rle, pal, cellW, cellH, pose === 'idle' ? 3 : 1, { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: 58, dpr: 2 });
+        const heroDirMinLuma = (dir === 'N' || dir === 'NE' || dir === 'NW') ? 116 : 92;
+        this.enqueueFrameRaster('core_heroes', `${entity.id}:${pose}:${dir}`, rle, pal, cellW, cellH, pose === 'idle' ? 3 : 1, { bodyOcclusion: 'silhouette_opaque', foregroundMinLuma: heroDirMinLuma, dpr: 2 });
         queued++;
       }
     }
@@ -1973,7 +1978,10 @@ export class KpackStreamer {
     const useMaterialBacking = bodyOcclusion === 'silhouette_opaque' || bodyOcclusion === 'cell_tinted';
     const underFill = useMaterialBacking ? false : (opts && typeof opts.underFill === 'boolean' ? opts.underFill : !(isHeroPack || isBossPack));
     const underFillAlpha = Number.isFinite(Number(opts?.underFillAlpha)) ? Number(opts.underFillAlpha) : 0.90;
-    const foregroundMinLuma = Number.isFinite(Number(opts?.foregroundMinLuma)) ? Number(opts.foregroundMinLuma) : (isHeroPack ? 58 : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
+    const isHeroNorth = isHeroPack && /(?:^|:)(?:N|NE|NW)(?:$|:)/.test(String(cacheKey || ''));
+    const foregroundMinLuma = Number.isFinite(Number(opts?.foregroundMinLuma))
+      ? Number(opts.foregroundMinLuma)
+      : (isHeroPack ? (isHeroNorth ? 116 : 92) : (isBossPack ? 76 : (packKey === 'core_mobs' ? 56 : 0)));
     const raster = rasterizeRleFrameToCanvas(rleFrame, palette, cellW, cellH, { dpr, bodyOcclusion, underFill, underFillAlpha, foregroundMinLuma });
     raster._packKey = packKey;
     raster._cacheKey = cacheKey;

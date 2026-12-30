@@ -200,7 +200,7 @@ test('3. Phase A (Pure Offline Playwright Authoring + Full Browser Restart) & Ph
     const open1 = await runCommandFdSafe(
       'playwright-cli',
       [`-s=${sessionName}`, 'open', '--browser=chromium', '--persistent', `--profile=${profileDir}`, sandboxUrl],
-      { timeoutMs: 30000 }
+      { timeoutMs: 45000 }
     );
     assert.equal(open1.ok, true, `Session 1 open failed: ${open1.stderr || open1.error}`);
 
@@ -275,7 +275,7 @@ test('3. Phase A (Pure Offline Playwright Authoring + Full Browser Restart) & Ph
           author.state.projectileTest = { active: true, progress: 0.62, hit: false, rafId: 0 };
           window.__KIZUNA_UNIFIED_STUDIO__.openTab('offline_author');
         });
-        await page.screenshot({ path: ${JSON.stringify(SCREENSHOT_BOSS_REL)}, timeout: 15000 });
+        await page.screenshot({ path: ${JSON.stringify(SCREENSHOT_BOSS_REL)}, timeout: 30000, animations: 'disabled' });
 
         const topBadge = await page.textContent('#kiz-top-sync-badge');
         const overflowX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -298,9 +298,9 @@ test('3. Phase A (Pure Offline Playwright Authoring + Full Browser Restart) & Ph
           sha256: pkg.sourceHashes.packageSha256,
         });
       }`],
-      { timeoutMs: 30000 }
+      { timeoutMs: 75000 }
     );
-    assert.equal(res1.ok, true, `Session 1 run-code failed: ${res1.stderr || res1.error}`);
+    assert.equal(res1.ok, true, `Session 1 run-code failed: ${res1.stderr || res1.error || res1.stdout}`);
     const s1 = extractRunCodeJson(res1.stdout);
     assert.ok(s1, `Session 1 JSON result missing: ${res1.stdout}`);
     assert.equal(s1.connectivityMode, 'FULLY_OFFLINE');
@@ -326,7 +326,7 @@ test('3. Phase A (Pure Offline Playwright Authoring + Full Browser Restart) & Ph
     const open2 = await runCommandFdSafe(
       'playwright-cli',
       [`-s=${sessionName}`, 'open', '--browser=chromium', '--persistent', `--profile=${profileDir}`, sandboxUrl],
-      { timeoutMs: 30000 }
+      { timeoutMs: 45000 }
     );
     assert.equal(open2.ok, true, `Session 2 open failed: ${open2.stderr || open2.error}`);
 
@@ -399,9 +399,9 @@ test('3. Phase A (Pure Offline Playwright Authoring + Full Browser Restart) & Ph
 
         return JSON.stringify({ reloaded, exportRes });
       }`],
-      { timeoutMs: 30000 }
+      { timeoutMs: 75000 }
     );
-    assert.equal(res2.ok, true, `Session 2 run-code failed: ${res2.stderr || res2.error}`);
+    assert.equal(res2.ok, true, `Session 2 run-code failed: ${res2.stderr || res2.error || res2.stdout}`);
     const s2 = extractRunCodeJson(res2.stdout);
     assert.ok(s2, `Session 2 JSON result missing: ${res2.stdout}`);
     phaseAReloadSummary = s2.reloaded;
@@ -514,7 +514,7 @@ test('3. Phase A (Pure Offline Playwright Authoring + Full Browser Restart) & Ph
           window.__KIZUNA_UNIFIED_STUDIO__.openConflictReview(payload);
         }, mr);
         await page.waitForSelector('[data-testid="offline-conflict-diff-panel"]', { timeout: 8000 });
-        await page.screenshot({ path: ${JSON.stringify(SCREENSHOT_CONFLICT_REL)}, timeout: 15000 });
+        await page.screenshot({ path: ${JSON.stringify(SCREENSHOT_CONFLICT_REL)}, timeout: 30000, animations: 'disabled' });
 
         // Click Keep Creator on attacks.A01.damage & Save Both on remaining
         const rowCount = await page.locator('[data-conflict-row]').count();
@@ -524,9 +524,9 @@ test('3. Phase A (Pure Offline Playwright Authoring + Full Browser Restart) & Ph
         const resolvedStatus = await page.evaluate(() => window.__KIZUNA_UNIFIED_STUDIO__.offlineAuthor.state.activeMergeResult.status);
         return JSON.stringify({ rowCount, overflowX, resolvedStatus });
       }`],
-      { timeoutMs: 25000 }
+      { timeoutMs: 45000 }
     );
-    assert.equal(res3.ok, true, `Conflict UI capture failed: ${res3.stderr || res3.error}`);
+    assert.equal(res3.ok, true, `Conflict UI capture failed: ${res3.stderr || res3.error || res3.stdout}`);
     const s3 = extractRunCodeJson(res3.stdout);
     assert.ok(s3 && s3.rowCount >= 2, `Expected >= 2 rendered conflict rows, got ${JSON.stringify(s3)}`);
     assert.equal(s3.overflowX, false, 'Zero horizontal overflow in Conflict Diff UI at 1440x900');

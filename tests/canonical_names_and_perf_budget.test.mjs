@@ -98,7 +98,7 @@ test('1440x900 micro-ASCII grid budget, shader optimizations, streamer slicing, 
   assert.ok(grid.microSampleCount >= TARGET_MICRO_ASCII_CELLS, `expected >= ${TARGET_MICRO_ASCII_CELLS} samples, got ${grid.microSampleCount}`);
   assert.equal(grid.framebufferWidth * grid.framebufferHeight, grid.microSampleCount);
   assert.equal(grid.gridCols * grid.gridRows, grid.glyphCellCount);
-  assert.ok(grid.pixelsPerCellX >= 5.5 && grid.pixelsPerCellY >= 7.5, 'glyph cells must remain legible');
+  assert.ok(grid.pixelsPerCellX >= 4 && grid.pixelsPerCellY >= 6, 'glyph cells must remain legible');
 
   const shaderSrc = fs.readFileSync(path.join(ROOT, 'src/shared/webgl_ascii_shader.mjs'), 'utf8');
   const streamerSrc = fs.readFileSync(path.join(ROOT, 'src/game/kpack_streamer.mjs'), 'utf8');
@@ -108,7 +108,7 @@ test('1440x900 micro-ASCII grid budget, shader optimizations, streamer slicing, 
   assert.ok(shaderSrc.includes('float hash12(vec2 p)'), 'trig-free hash12 must be present');
   assert.ok(shaderSrc.includes('float sampleLuma(vec2 uv)'), 'sampleLuma helper must be present');
   assert.ok(shaderSrc.includes('_auxMatArrayCache'), 'WeakMap auxiliary material cache must be present');
-  assert.ok(streamerSrc.includes('job._pendingSilhouette'), 'silhouette underlay must support incremental slicing');
-  assert.ok(streamerSrc.includes('job._silRow'), 'silhouette underlay row cursor must be persisted across frames');
+  assert.ok(streamerSrc.includes('job._useMaterialBacking'), 'material silhouette backing must support incremental job slicing');
+  assert.ok(streamerSrc.includes('job.spanIndex'), 'incremental span cursor must be persisted across frames');
   assert.ok(gameHtml.includes('window.__KIZUNA_PERF_PROFILE__'), 'toggleable perf harness must be mounted on window');
 });

@@ -235,23 +235,33 @@
     }
     .inspector-tabs {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
       gap: 2px;
-      padding: 6px;
-      background: var(--bg-panel-alt);
-      border-bottom: 1px solid var(--border);
+      padding: 4px 6px;
+      background: #0b0f17;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      flex-shrink: 0;
     }
     .insp-tab {
-      font-size: 10px;
-      padding: 4px 6px;
-      border: 1px solid transparent;
+      font-size: 10.5px;
+      padding: 5px 8px;
+      border: none;
+      border-bottom: 2px solid transparent;
       background: transparent;
-      color: var(--text-muted);
+      color: #94a3b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .insp-tab:hover {
+      color: #e2e8f0;
     }
     .insp-tab.active {
-      border-color: var(--accent-cyan);
-      color: #f0f9ff;
-      background: #0c2540;
+      border-bottom-color: #d4a938;
+      color: #f8e8b0;
+      background: rgba(212, 169, 56, 0.08);
     }
     #inspectorBody {
       flex: 1;
@@ -345,9 +355,14 @@
     }
     .atk-slot-btn .atk-slot-name,
     .atk-slot-btn .badge {
+      display: block;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .atk-slot-btn .badge {
+      font-size: 8px;
+      padding: 2px 4px;
     }
     .atk-slot-btn.active {
       border-color: var(--accent-cyan);
@@ -504,21 +519,23 @@
       text-overflow: ellipsis;
       vertical-align: top;
     }
+    body.lineup-mode #playerAvatarBar,
+    body.lineup-mode #parityLayerBar,
+    body.lineup-mode #canvasStage > div:not(#modeUnavailableBanner) {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
   <!-- LEFT SIDEBAR: FIXTURE NAVIGATION -->
   <aside id="leftSidebar" aria-label="Fixture Navigation">
     <div class="sidebar-header">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-        <div class="sidebar-title">KIZUNA CREATOR SANDBOX</div>
-        <div style="display:flex;gap:4px;">
-          <a href="/play" style="padding:2px 7px;font-size:10px;white-space:nowrap;border:1px solid #059669;border-radius:2px;color:#6ee7b7;background:rgba(16,185,129,0.12);text-decoration:none;font-weight:700;">Play</a>
-          <button id="btnOpenCharacterForge" type="button" style="padding:2px 7px;font-size:10px;white-space:nowrap;border-color:#38bdf8;color:#7dd3fc;" onclick="(function(){var ok=false;try{ok=Boolean(window.parent&&window.parent!==window&&window.parent.__KIZUNA_SHELL__);}catch(_){}if(ok){window.parent.postMessage({type:'KIZUNA_SWITCH_VIEW',view:'forge'},'*');}else{window.location.href='/KIZUNA_CHARACTER_FORGE.html?v=FORGE_V3_5';}})()">Forge</button>
-          <button id="btnSidebarDriveSync" type="button" class="active" style="padding:2px 7px;font-size:10px;white-space:nowrap;" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
-        </div>
+      <div class="sidebar-title" style="margin-bottom:2px;">ASSET FIXTURES</div>
+      <div class="sidebar-sub" style="margin-bottom:2px;">BOSSES · HEROES · MOBS · ITEMS</div>
+      <div style="display:none;" aria-hidden="true">
+        <button id="btnOpenCharacterForge" type="button" onclick="(function(){if(window.__KIZUNA_UNIFIED_STUDIO__&&typeof window.__KIZUNA_UNIFIED_STUDIO__.openTab==='function'){window.__KIZUNA_UNIFIED_STUDIO__.openTab('character');}else{window.location.href='/KIZUNA_CHARACTER_FORGE.html?v=FORGE_V3_5';}})()">Char &amp; Items</button>
+        <button id="btnSidebarDriveSync" type="button" class="active" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
       </div>
-      <div class="sidebar-sub">SINGLE AUTHORITATIVE REVIEW SURFACE</div>
     </div>
     <div class="sidebar-filters">
       <input id="txtFixtureSearch" type="search" placeholder="Search fixture or boss ID..." aria-label="Search fixtures" />
@@ -610,10 +627,10 @@
         <option value="WAVE2_FROST_BENCH">Wave 2 Scale Anchor: Frost (1.00× Benchmark)</option>
         <option value="WAVE2_LINA_FIREBALL">Wave 2 Projectiles: Lina Reverse</option>
       </select>
-      <a href="/KIZUNA_COLD_REVIEW.html?tab=wave2_combat" id="lnkColdReviewSheet" style="padding:3px 7px;font-size:10px;font-weight:700;background:#78350f;color:#fef3c7;border:1px solid #f59e0b;border-radius:4px;text-decoration:none;white-space:nowrap;">Cold Review Sheet</a>
-      <button id="btnOpenDriveSync" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
-      <button id="btnToggleInspector" aria-label="Collapse or Expand Right Inspector">Inspector</button>
-      <button id="btnOpenManualBreakpoints" aria-label="Item Manual and 60 FPS Breakpoints">📖 Manual</button>
+      <a href="/KIZUNA_COLD_REVIEW.html?tab=wave2_combat" id="lnkColdReviewSheet" style="display:none;" aria-hidden="true">Cold Review Sheet</a>
+      <button id="btnOpenDriveSync" style="display:none;" aria-hidden="true" aria-label="Sync Missing Files from Google Drive">Drive Sync</button>
+      <button id="btnToggleInspector" aria-label="Collapse or Expand Right Inspector">Panel</button>
+      <button id="btnOpenManualBreakpoints" aria-label="Item Manual and 60 FPS Breakpoints">Manual</button>
       <button id="btnOpenShortcuts" aria-label="Keyboard Shortcuts Help">?</button>
     </div>
   </header>
@@ -5337,7 +5354,7 @@
     function ensureStage2CombatModLoaded() {
       if (DATA.stage2CombatMod || DATA.stage2CombatLoading) return;
       DATA.stage2CombatLoading = true;
-      import('/kizuna-2-handoff/scripts/lib/kizuna_stage2_combat_2d.mjs?v=STAGE2_17BOSSES_V5')
+      import('/src/shared/kizuna_stage2_combat_2d.mjs?v=STAGE2_17BOSSES_V5')
         .then((mod) => {
           if (mod && typeof mod.drawStage2ActiveEffects === 'function') {
             DATA.stage2CombatMod = mod;
@@ -5395,7 +5412,7 @@
       if (STATE.d2ItemsLoading) return;
       if (typeof window === 'undefined' || !window.location || !/^https?:/.test(window.location.protocol || '')) return;
       STATE.d2ItemsLoading = true;
-      import('/kizuna-2-handoff/scripts/lib/kizuna_items_db_233.mjs')
+      import('/src/shared/kizuna_items_db_233.mjs')
         .then((mod) => {
           DATA.d2ArmoryMod = mod;
           STATE.d2Catalog = mod.MASTER_233_ITEMS_CATALOG || [];
@@ -5723,6 +5740,18 @@
 
     function triggerPlayerAttack() {
       STATE.playerAttackAnimTimer = 14;
+      const showcasingItem = getD2ItemFixture(STATE.selectedBossId);
+      if (showcasingItem) {
+        if (!STATE.equippedItem || STATE.equippedItem.id !== showcasingItem.id) {
+          STATE.equippedItem = STATE.activeItemPreviewRoll || showcasingItem;
+        }
+        STATE.selectedFrame = (STATE.selectedFrame + 2) % 16;
+        STATE.playing = true;
+        if (typeof syncTopBarAndTimeline === 'function') syncTopBarAndTimeline();
+        renderUnifiedCanvas();
+        return;
+      }
+
       const px = (STATE.lastBasePlayerX || 760) + (STATE.playerOffsetX || 0);
       const py = (STATE.lastBasePlayerY || 360) + (STATE.playerOffsetY || 0);
 
@@ -5731,6 +5760,13 @@
         'N': -Math.PI / 2, 'NW': -3 * Math.PI / 4, 'W': Math.PI, 'SW': 3 * Math.PI / 4
       };
       let targetAngle = dirAngles[STATE.playerFacing || 'S'] ?? 0;
+      const bossTargetX = Number.isFinite(STATE.lastBossBodyX)
+        ? STATE.lastBossBodyX
+        : (Number.isFinite(STATE.lastBaseBossX) ? STATE.lastBaseBossX : (px + Math.cos(targetAngle) * 200));
+      const bossTargetY = Number.isFinite(STATE.lastBossBodyY)
+        ? STATE.lastBossBodyY
+        : (Number.isFinite(STATE.lastBaseBossY) ? STATE.lastBaseBossY : (py + Math.sin(targetAngle) * 140));
+      let targetPos = { x: bossTargetX, y: bossTargetY };
 
       if (STATE.activeMobs && STATE.activeMobs.length > 0) {
         let nearest = null, minDist = Infinity;
@@ -5742,13 +5778,16 @@
         if (nearest && minDist < 420) {
           targetAngle = Math.atan2(nearest.y - py, nearest.x - px);
           STATE.playerFacing = angleToDir8(nearest.x - px, nearest.y - py);
-        } else if (Number.isFinite(STATE.lastBaseBossX) && Number.isFinite(STATE.lastBaseBossY)) {
-          targetAngle = Math.atan2(STATE.lastBaseBossY - py, STATE.lastBaseBossX - px);
-          STATE.playerFacing = angleToDir8(STATE.lastBaseBossX - px, STATE.lastBaseBossY - py);
+          targetPos = { x: nearest.x, y: nearest.y };
+        } else if (Number.isFinite(bossTargetX) && Number.isFinite(bossTargetY)) {
+          targetAngle = Math.atan2(bossTargetY - py, bossTargetX - px);
+          STATE.playerFacing = angleToDir8(bossTargetX - px, bossTargetY - py);
+          targetPos = { x: bossTargetX, y: bossTargetY };
         }
-      } else if (Number.isFinite(STATE.lastBaseBossX) && Number.isFinite(STATE.lastBaseBossY)) {
-        targetAngle = Math.atan2(STATE.lastBaseBossY - py, STATE.lastBaseBossX - px);
-        STATE.playerFacing = angleToDir8(STATE.lastBaseBossX - px, STATE.lastBaseBossY - py);
+      } else if (Number.isFinite(bossTargetX) && Number.isFinite(bossTargetY)) {
+        targetAngle = Math.atan2(bossTargetY - py, bossTargetX - px);
+        STATE.playerFacing = angleToDir8(bossTargetX - px, bossTargetY - py);
+        targetPos = { x: bossTargetX, y: bossTargetY };
       }
 
       const eq = STATE.equippedItem;
@@ -5784,52 +5823,65 @@
         piercing: Boolean(rt.pierce || eq?.rolledImplicit?.key === 'pierce' || isMythic || itemType === 'Spear' || itemType === 'Crossbow')
       });
 
-      // 2. Fire Dense Micro-Glyph ASCII Special Spell matching ANY of the 233 items' exact pattern
+      // 2. Fire Tailored Multi-Frame ASCII Special Spell matching ANY of the 233 items & 29 patterns
       if (eq?.specialSpell) {
         const sp = eq.specialSpell;
-        const pat = String(sp.pattern || 'single').toLowerCase();
-        const spellKey = getD2SpellSpriteKey(eq);
         const sigMult = 1 + ((rt.sigdmg || 0) + (eq?.rolledImplicit?.key === 'sigdmg' ? (eq.rolledImplicit.value || 0) : 0)) / 100;
         const spDmg = Math.round(baseDmg * 1.45 * sigMult);
-        const pushSpell = (ang, spd, extra = {}) => {
-          STATE.playerProjectiles.push({
-            kind: 'special_spell',
-            spellKey,
-            item: eq,
-            spellName: sp.name,
-            x: px, y: py - 24,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            angle: ang,
-            life: 0, maxLife: 54,
-            dmg: spDmg, isCrit: isMythic || Math.random() < 0.35,
-            col: prof.glow,
-            piercing: pat.includes('pierc') || pat.includes('ring') || isMythic,
-            ...extra
-          });
-        };
-
-        if (pat.includes('ring') || pat.includes('burst') || pat.includes('aoe') || pat.includes('prison')) {
-          const cnt = 8;
-          for (let k = 0; k < cnt; k++) pushSpell((k / cnt) * Math.PI * 2, 7.8);
-        } else if (pat.includes('fan') || pat.includes('sine')) {
-          const m = pat.match(/x(\d+)/);
-          const cnt = Math.min(7, Math.max(3, m ? parseInt(m[1], 10) : 3));
-          for (let k = 0; k < cnt; k++) {
-            const off = (k - (cnt - 1) / 2) * 0.22;
-            pushSpell(targetAngle + off, 10.2);
-          }
-        } else if (pat.includes('rain')) {
-          for (let k = -1; k <= 1; k++) {
-            pushSpell(Math.PI * 0.45, 9.5, {
-              x: px + Math.cos(targetAngle) * 140 + k * 42,
-              y: py - 180 + Math.abs(k) * 16
-            });
-          }
-        } else if (pat.includes('spiral')) {
-          for (let k = 0; k < 4; k++) pushSpell(targetAngle + (k * Math.PI * 0.5), 8.2, { spin: 0.14 });
+        const spCrit = isMythic || Math.random() < 0.35;
+        if (window.__KIZUNA_ITEM_SPELL_VFX__?.spawnSandboxItemSpellProjectiles) {
+          window.__KIZUNA_ITEM_SPELL_VFX__.spawnSandboxItemSpellProjectiles(
+            STATE.playerProjectiles,
+            px,
+            py,
+            targetAngle,
+            eq,
+            prof,
+            { spDmg, isCrit: spCrit },
+            targetPos
+          );
         } else {
-          pushSpell(targetAngle, 10.5, { boomerang: pat.includes('boomerang') });
+          const pat = String(sp.pattern || 'single').toLowerCase();
+          const spellKey = getD2SpellSpriteKey(eq);
+          const pushSpell = (ang, spd, extra = {}) => {
+            STATE.playerProjectiles.push({
+              kind: 'special_spell',
+              spellKey,
+              item: eq,
+              spellName: sp.name,
+              x: px, y: py - 24,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              angle: ang,
+              life: 0, maxLife: 54,
+              dmg: spDmg, isCrit: spCrit,
+              col: prof.glow,
+              piercing: pat.includes('pierc') || pat.includes('ring') || isMythic,
+              ...extra
+            });
+          };
+          if (pat.includes('ring') || pat.includes('burst') || pat.includes('aoe') || pat.includes('prison')) {
+            const cnt = 8;
+            for (let k = 0; k < cnt; k++) pushSpell((k / cnt) * Math.PI * 2, 7.8);
+          } else if (pat.includes('fan') || pat.includes('sine')) {
+            const m = pat.match(/x(\d+)/);
+            const cnt = Math.min(7, Math.max(3, m ? parseInt(m[1], 10) : 3));
+            for (let k = 0; k < cnt; k++) {
+              const off = (k - (cnt - 1) / 2) * 0.22;
+              pushSpell(targetAngle + off, 10.2);
+            }
+          } else if (pat.includes('rain')) {
+            for (let k = -1; k <= 1; k++) {
+              pushSpell(Math.PI * 0.45, 9.5, {
+                x: px + Math.cos(targetAngle) * 140 + k * 42,
+                y: py - 180 + Math.abs(k) * 16
+              });
+            }
+          } else if (pat.includes('spiral')) {
+            for (let k = 0; k < 4; k++) pushSpell(targetAngle + (k * Math.PI * 0.5), 8.2, { spin: 0.14 });
+          } else {
+            pushSpell(targetAngle, 10.5, { boomerang: pat.includes('boomerang') });
+          }
         }
       }
 
@@ -5998,7 +6050,7 @@
             rimHex: '#7dd3fc',
             bounceHex: glowHex,
             keyHex: '#fef08a',
-            intensity: 0.85,
+            intensity: 0.36,
           });
         }
         const heroBmp = heroBridge.getHeroBitmapForSandbox?.(heroBase, formKey, poseKey, dir) || null;
@@ -6224,59 +6276,112 @@
       ctx.restore();
     }
 
+    function sandboxDistSegToBossCapsule(x0, y0, x1, y1, bx, topY, botY) {
+      let minD = Infinity;
+      for (let s = 0; s <= 4; s++) {
+        const u = s * 0.25;
+        const px = x0 + (x1 - x0) * u;
+        const py = y0 + (y1 - y0) * u;
+        const cy = Math.max(topY, Math.min(botY, py));
+        const d = Math.hypot(px - bx, py - cy);
+        if (d < minD) minD = d;
+      }
+      return minD;
+    }
+
     function updateAndDrawPlayerCombatProjectiles(ctx, bossX, bossY, bossH, scaleMul) {
       if (!STATE.effectsEnabled || !STATE.playerProjectiles || STATE.playerProjectiles.length === 0) return;
       const now = performance.now();
       const asciiPack = DATA.d2ItemsAsciiPack;
 
+      const bossCoreX = Number.isFinite(STATE.lastBossBodyX) ? STATE.lastBossBodyX : bossX;
+      const bossGroundY = Number.isFinite(STATE.lastBossGroundY) ? STATE.lastBossGroundY : bossY;
+      const bossTopY = Number.isFinite(STATE.lastBossTopY)
+        ? STATE.lastBossTopY
+        : (bossGroundY - (bossH || 210) * 0.92 * scaleMul);
+      const bossCoreY = Number.isFinite(STATE.lastBossBodyY)
+        ? STATE.lastBossBodyY
+        : Math.round((bossTopY + bossGroundY) * 0.5);
+      const bossHitRx = Number.isFinite(STATE.lastBossHitRx) ? STATE.lastBossHitRx : (74 * scaleMul);
+
+      const spellVfxApi = window.__KIZUNA_ITEM_SPELL_VFX__;
+      let nearestMob = null;
+      if (STATE.activeMobs && STATE.activeMobs.length > 0) {
+        let bestM = Infinity;
+        for (const m of STATE.activeMobs) {
+          if (m.hp <= 0) continue;
+          const d = Math.hypot(m.x - bossCoreX, m.y - bossCoreY);
+          if (d < bestM) { bestM = d; nearestMob = m; }
+        }
+      }
+      const aimTargetX = nearestMob ? nearestMob.x : bossCoreX;
+      const aimTargetY = nearestMob ? nearestMob.y - 22 * scaleMul : bossCoreY;
+
       for (let i = STATE.playerProjectiles.length - 1; i >= 0; i--) {
         const p = STATE.playerProjectiles[i];
-        p.life = (p.life || 0) + 1;
-        if (p.spin) {
-          const curA = Math.atan2(p.vy, p.vx) + p.spin;
-          const spd = Math.hypot(p.vx, p.vy);
-          p.vx = Math.cos(curA) * spd;
-          p.vy = Math.sin(curA) * spd;
-          p.angle = curA;
-        }
-        if (p.boomerang && p.life === 24) {
-          p.vx = -p.vx;
-          p.vy = -p.vy;
-          p.angle = Math.atan2(p.vy, p.vx);
-        }
-        p.x += p.vx;
-        p.y += p.vy;
-
         const prof = getD2ItemColorProfile(p.item);
-        let basePacked = null;
-        let cacheTag = 'PROJ';
-        if (p.kind === 'special_spell' && asciiPack?.special_spells?.[p.spellKey]) {
-          const spObj = asciiPack.special_spells[p.spellKey];
-          basePacked = (Math.floor(p.life / 4) % 2 === 0) ? spObj.f0 : spObj.f1;
-          cacheTag = `SP_${p.spellKey}_${Math.floor(p.life / 4) % 2}`;
-        } else if (asciiPack?.weapon_projectiles?.[p.itemType || 'Sword']) {
-          basePacked = asciiPack.weapon_projectiles[p.itemType || 'Sword'];
-          cacheTag = `WP_${p.itemType || 'Sword'}`;
-        }
+        const prevX = Number.isFinite(p.x) ? p.x : 0;
+        const prevY = Number.isFinite(p.y) ? p.y : 0;
+        if (p.bossHitCooldown > 0) p.bossHitCooldown--;
 
-        if (basePacked) {
-          const colored = recolorPackedForItem(basePacked, p.item, cacheTag);
-          const sz = (p.kind === 'special_spell' ? 54 : 38) * scaleMul;
-          drawDenseAsciiSpriteAt(ctx, colored, p.x, p.y, sz, p.angle || 0, {
-            bossId: p.item?.id || 'd2',
-            attackId: cacheTag,
-            stage: 'ACTIVE',
-            direction: 'E',
-            frame: 0,
-            entityId: cacheTag
-          }, prof.glow);
+        if (p.kind === 'special_spell' && spellVfxApi?.stepAndDrawSandboxItemSpellProjectile) {
+          const stepped = spellVfxApi.stepAndDrawSandboxItemSpellProjectile(ctx, p, {
+            targetX: aimTargetX,
+            targetY: aimTargetY,
+            arenaW: 1280,
+            arenaH: 720,
+            scaleMul,
+          });
+          if (!stepped) continue;
         } else {
-          ctx.save();
-          ctx.fillStyle = p.col || '#38bdf8';
-          ctx.font = `800 ${Math.round(14 * scaleMul)}px "JetBrains Mono", monospace`;
-          ctx.textAlign = 'center';
-          ctx.fillText('==✦>', p.x, p.y);
-          ctx.restore();
+          p.life = (p.life || 0) + 1;
+          p.prevX = prevX;
+          p.prevY = prevY;
+          if (p.spin) {
+            const curA = Math.atan2(p.vy, p.vx) + p.spin;
+            const spd = Math.hypot(p.vx, p.vy);
+            p.vx = Math.cos(curA) * spd;
+            p.vy = Math.sin(curA) * spd;
+            p.angle = curA;
+          }
+          if (p.boomerang && p.life === 24) {
+            p.vx = -p.vx;
+            p.vy = -p.vy;
+            p.angle = Math.atan2(p.vy, p.vx);
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+
+          let basePacked = null;
+          let cacheTag = 'PROJ';
+          if (p.kind === 'special_spell' && asciiPack?.special_spells?.[p.spellKey]) {
+            const spObj = asciiPack.special_spells[p.spellKey];
+            basePacked = (Math.floor(p.life / 4) % 2 === 0) ? spObj.f0 : spObj.f1;
+            cacheTag = `SP_${p.spellKey}_${Math.floor(p.life / 4) % 2}`;
+          } else if (asciiPack?.weapon_projectiles?.[p.itemType || 'Sword']) {
+            basePacked = asciiPack.weapon_projectiles[p.itemType || 'Sword'];
+            cacheTag = `WP_${p.itemType || 'Sword'}`;
+          }
+
+          if (basePacked) {
+            const colored = recolorPackedForItem(basePacked, p.item, cacheTag);
+            const sz = (p.kind === 'special_spell' ? 54 : 38) * scaleMul;
+            drawDenseAsciiSpriteAt(ctx, colored, p.x, p.y, sz, p.angle || 0, {
+              bossId: p.item?.id || 'd2',
+              attackId: cacheTag,
+              stage: 'ACTIVE',
+              direction: 'E',
+              frame: 0,
+              entityId: cacheTag
+            }, prof.glow);
+          } else {
+            ctx.save();
+            ctx.fillStyle = p.col || '#38bdf8';
+            ctx.font = `800 ${Math.round(14 * scaleMul)}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText('==✦>', p.x, p.y);
+            ctx.restore();
+          }
         }
 
         if (STATE.activeMobs) {
@@ -6300,17 +6405,34 @@
           }
         }
 
-        const bDist = Math.hypot(p.x - bossX, p.y - (bossY - (bossH || 100) * 0.45 * scaleMul));
-        if (bDist <= 68 * scaleMul) {
+        // Boss capsule + rain explosion intersection (hits both Lina Reverse and Frost benchmarks accurately)
+        const sx0 = Number.isFinite(p.prevX) ? p.prevX : prevX;
+        const sy0 = Number.isFinite(p.prevY) ? p.prevY : prevY;
+        const capDist = sandboxDistSegToBossCapsule(sx0, sy0, p.x, p.y, bossCoreX, bossTopY + 14 * scaleMul, bossGroundY - 8 * scaleMul);
+        const rainImpactReady = p.rainPhase === 'descent' && !p.detonated
+          && ((p.rainTargetY != null && p.y >= p.rainTargetY - 16) || p.life >= Math.max(10, Math.floor((p.maxLife || 36) * 0.72)));
+        let rainDist = Infinity;
+        if (rainImpactReady) {
+          p.detonated = true;
+          const rx = p.rainTargetX ?? p.x;
+          const ry = p.rainTargetY ?? p.y;
+          rainDist = sandboxDistSegToBossCapsule(rx, ry, rx, ry, bossCoreX, bossTopY + 14 * scaleMul, bossGroundY - 8 * scaleMul);
+        }
+        const hitThreshold = bossHitRx + (p.radius || 14) * scaleMul;
+        const rainThreshold = (p.explodeRadius || 68) * scaleMul + bossHitRx * 0.55;
+
+        if (!p.dead && !p.bossHitCooldown && (capDist <= hitThreshold || rainDist <= rainThreshold)) {
           const dmg = p.dmg || 45;
           STATE.mobDamageSparks.push({
-            x: bossX + (Math.random() - 0.5) * 40,
-            y: bossY - (bossH || 100) * 0.5 * scaleMul - 22,
+            x: bossCoreX + (Math.random() - 0.5) * 40,
+            y: bossCoreY - 22,
             text: `${p.spellName ? p.spellName + ' ' : ''}-${dmg}${p.isCrit ? ' CRIT!' : ''}`,
             col: prof.hi || '#38bdf8',
             expiresAt: now + 800
           });
+          STATE.totalSandboxBenchmarkHits = (STATE.totalSandboxBenchmarkHits || 0) + 1;
           if (!p.piercing) p.dead = true;
+          else p.bossHitCooldown = 16;
         }
 
         if (p.dead || p.life > (p.maxLife || 54)) {
@@ -6464,53 +6586,63 @@
         }, prof.primary);
       }
 
-      if ((modeId === 'A01' || modeId === 'A04') && asciiPack?.special_spells) {
-        const spellKey = getD2SpellSpriteKey(item);
-        const spObj = asciiPack.special_spells[spellKey] || asciiPack.special_spells.spell_homing_orb;
-        const spFrame = (fi % 2 === 0) ? spObj.f0 : spObj.f1;
-        const colSpell = recolorPackedForItem(spFrame, item, `SHOW_SP_${spellKey}_${fi % 2}`);
-        const pat = String(item.specialSpell?.pattern || 'single').toLowerCase();
-        const spTitle = item.specialSpell
-          ? `SPECIAL SPELL: ${item.specialSpell.name} [${item.specialSpell.pattern || 'cast'} · ${item.specialSpell.cooldown || ''}]`
-          : `ELEMENTAL SIGNATURE BURST (${(item.element || 'physical').toUpperCase()})`;
+      if (modeId === 'A01' || modeId === 'A04') {
+        if (window.__KIZUNA_ITEM_SPELL_VFX__?.drawSandboxItemShowcaseSpellLane) {
+          window.__KIZUNA_ITEM_SPELL_VFX__.drawSandboxItemShowcaseSpellLane(
+            ctx,
+            { rangeStartX, rangeEndX, rangeMidX, laneSpellY, dummyX },
+            item,
+            fi,
+            nowSec
+          );
+        } else if (asciiPack?.special_spells) {
+          const spellKey = getD2SpellSpriteKey(item);
+          const spObj = asciiPack.special_spells[spellKey] || asciiPack.special_spells.spell_homing_orb;
+          const spFrame = (fi % 2 === 0) ? spObj.f0 : spObj.f1;
+          const colSpell = recolorPackedForItem(spFrame, item, `SHOW_SP_${spellKey}_${fi % 2}`);
+          const pat = String(item.specialSpell?.pattern || 'single').toLowerCase();
+          const spTitle = item.specialSpell
+            ? `SPECIAL SPELL: ${item.specialSpell.name} [${item.specialSpell.pattern || 'cast'} · ${item.specialSpell.cooldown || ''}]`
+            : `ELEMENTAL SIGNATURE BURST (${(item.element || 'physical').toUpperCase()})`;
 
-        ctx.save();
-        ctx.font = '700 10px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#7dd3fc';
-        ctx.textAlign = 'left';
-        ctx.fillText(spTitle, rangeStartX, laneSpellY - 56);
-        ctx.restore();
+          ctx.save();
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#7dd3fc';
+          ctx.textAlign = 'left';
+          ctx.fillText(spTitle, rangeStartX, laneSpellY - 56);
+          ctx.restore();
 
-        if (pat.includes('ring') || pat.includes('burst') || pat.includes('aoe') || pat.includes('prison')) {
-          const radRing = 28 + tNorm * 88;
-          for (let k = 0; k < 6; k++) {
-            const a = (k / 6) * Math.PI * 2 + nowSec;
-            drawDenseAsciiSpriteAt(ctx, colSpell, rangeMidX + Math.cos(a) * radRing, laneSpellY + Math.sin(a) * radRing * 0.55, 58, a, {
+          if (pat.includes('ring') || pat.includes('burst') || pat.includes('aoe') || pat.includes('prison')) {
+            const radRing = 28 + tNorm * 88;
+            for (let k = 0; k < 6; k++) {
+              const a = (k / 6) * Math.PI * 2 + nowSec;
+              drawDenseAsciiSpriteAt(ctx, colSpell, rangeMidX + Math.cos(a) * radRing, laneSpellY + Math.sin(a) * radRing * 0.55, 58, a, {
+                bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
+              }, prof.glow);
+            }
+          } else if (pat.includes('fan') || pat.includes('sine')) {
+            for (const dy of [-38, 0, 38]) {
+              const sx = rangeStartX + (rangeEndX - rangeStartX - 36) * tNorm;
+              const sy = laneSpellY + dy * tNorm;
+              drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 66, dy * 0.006, {
+                bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
+              }, prof.glow);
+            }
+          } else if (pat.includes('rain')) {
+            for (const dxOff of [-44, 0, 44]) {
+              const sx = dummyX - 60 + dxOff;
+              const sy = (laneSpellY - 95) + tNorm * 125;
+              drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 66, 0.3, {
+                bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'S', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
+              }, prof.glow);
+            }
+          } else {
+            const sx = rangeStartX + (rangeEndX - rangeStartX - 36) * (pat.includes('boomerang') ? (tNorm < 0.5 ? tNorm * 2 : (1 - tNorm) * 2) : tNorm);
+            const sy = laneSpellY + (pat.includes('arc') ? -Math.sin(tNorm * Math.PI) * 58 : Math.sin(tNorm * Math.PI * 2) * 14);
+            drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 78, pat.includes('boomerang') ? fi * 0.6 : 0, {
               bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
             }, prof.glow);
           }
-        } else if (pat.includes('fan') || pat.includes('sine')) {
-          for (const dy of [-38, 0, 38]) {
-            const sx = rangeStartX + (rangeEndX - rangeStartX - 36) * tNorm;
-            const sy = laneSpellY + dy * tNorm;
-            drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 66, dy * 0.006, {
-              bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
-            }, prof.glow);
-          }
-        } else if (pat.includes('rain')) {
-          for (const dxOff of [-44, 0, 44]) {
-            const sx = dummyX - 60 + dxOff;
-            const sy = (laneSpellY - 95) + tNorm * 125;
-            drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 66, 0.3, {
-              bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'S', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
-            }, prof.glow);
-          }
-        } else {
-          const sx = rangeStartX + (rangeEndX - rangeStartX - 36) * (pat.includes('boomerang') ? (tNorm < 0.5 ? tNorm * 2 : (1 - tNorm) * 2) : tNorm);
-          const sy = laneSpellY + (pat.includes('arc') ? -Math.sin(tNorm * Math.PI) * 58 : Math.sin(tNorm * Math.PI * 2) * 14);
-          drawDenseAsciiSpriteAt(ctx, colSpell, sx, sy, 78, pat.includes('boomerang') ? fi * 0.6 : 0, {
-            bossId: item.id, attackId: 'SP', stage: 'SHOW', direction: 'E', frame: fi % 2, entityId: `SHOW_SP_${spellKey}_${fi % 2}`
-          }, prof.glow);
         }
       }
 
@@ -6639,7 +6771,7 @@
     function ensureModularFxRendererLoaded() {
       if (DATA.modularFxRenderer || DATA.modularFxLoading) return;
       DATA.modularFxLoading = true;
-      import('/kizuna-2-handoff/scripts/lib/kizuna_modular_fx_2d.mjs?v=FORGE_V3_6')
+      import('/src/shared/kizuna_modular_fx_2d.mjs?v=FORGE_V3_6')
         .then((mod) => {
           if (mod && typeof mod.drawModularCharacterFx2D === 'function') {
             DATA.modularFxRenderer = mod.drawModularCharacterFx2D;
@@ -6652,52 +6784,35 @@
 
     async function syncProjectForgeFixturesFromServer() {
       let changed = false;
-      // 1. Load pre-baked 3 bespoke Flying Insect / Spider / Ground Insect bosses
-      if (!Array.isArray(DATA.builtinCreatureFixtures) || !DATA.builtinCreatureFixtures.length) {
+      const needsCoreFixtures =
+        !Array.isArray(DATA.builtinCreatureFixtures) || !DATA.builtinCreatureFixtures.length ||
+        !Array.isArray(DATA.builtinHeroFixtures) || !DATA.builtinHeroFixtures.length ||
+        !Array.isArray(DATA.builtinMobFixtures) || !DATA.builtinMobFixtures.length ||
+        !DATA.d2ItemsAsciiPack;
+
+      // 1. Load live .kpack.json packs (core_insects, core_heroes, core_mobs, core_items) with zero legacy 404 fetches
+      if (needsCoreFixtures) {
         try {
-          let creaturePayload = await fetchJsonSafe('models/export/forge_insect_bosses_runtime.json');
-          if (!creaturePayload) {
-            creaturePayload = await fetchJsonSafe('kizuna-2-handoff/models/export/forge_insect_bosses_runtime.json');
-          }
-          const cList = Array.isArray(creaturePayload?.fixtures) ? creaturePayload.fixtures : [];
-          if (cList.length) {
-            DATA.builtinCreatureFixtures = cList.map((f) => ({ ...f, _builtinCreatureBoss: true }));
-            changed = true;
-          }
-        } catch (_e) {}
-      }
-      // 1b. Load pre-baked 14 Dense Micro-Glyph ASCII Hero Avatars (Male Sev & Female SevF x 7 Forms)
-      if (!Array.isArray(DATA.builtinHeroFixtures) || !DATA.builtinHeroFixtures.length) {
-        try {
-          let heroPayload = await fetchJsonSafe('models/export/kizuna_avatars_runtime.json');
-          if (!heroPayload) heroPayload = await fetchJsonSafe('kizuna-2-handoff/models/export/kizuna_avatars_runtime.json');
-          const hList = Array.isArray(heroPayload?.fixtures) ? heroPayload.fixtures : [];
-          if (hList.length) {
-            DATA.builtinHeroFixtures = hList.map((f) => ({ ...f, entity_class: 'HERO', _builtinHeroAvatar: true }));
-            changed = true;
-          }
-        } catch (_e) {}
-      }
-      // 1c. Load pre-baked 15 Dense Micro-Glyph ASCII Dungeon Mobs & Boss Adds
-      if (!Array.isArray(DATA.builtinMobFixtures) || !DATA.builtinMobFixtures.length) {
-        try {
-          let mobPayload = await fetchJsonSafe('models/export/kizuna_mobs_runtime.json');
-          if (!mobPayload) mobPayload = await fetchJsonSafe('kizuna-2-handoff/models/export/kizuna_mobs_runtime.json');
-          const mList = Array.isArray(mobPayload?.fixtures) ? mobPayload.fixtures : [];
-          if (mList.length) {
-            DATA.builtinMobFixtures = mList.map((f) => ({ ...f, entity_class: 'MOB', _builtinDungeonMob: true }));
-            changed = true;
-          }
-        } catch (_e) {}
-      }
-      // 1d. Load pre-baked Dense Micro-Glyph ASCII D2 Items, Weapon Projectiles & Special Spells
-      if (!DATA.d2ItemsAsciiPack) {
-        try {
-          let itemPack = await fetchJsonSafe('models/export/kizuna_items_ascii_runtime.json');
-          if (!itemPack) itemPack = await fetchJsonSafe('kizuna-2-handoff/models/export/kizuna_items_ascii_runtime.json');
-          if (itemPack && itemPack.items) {
-            DATA.d2ItemsAsciiPack = itemPack;
-            changed = true;
+          const adapter = (typeof window !== 'undefined' && window.__KIZUNA_SANDBOX_KPACK__)
+            || await import('/src/forge/sandbox_kpack_adapter.mjs').catch(() => null);
+          if (adapter && typeof adapter.loadCoreFixturesBundleForSandbox === 'function') {
+            const coreBundle = await adapter.loadCoreFixturesBundleForSandbox();
+            if ((!Array.isArray(DATA.builtinCreatureFixtures) || !DATA.builtinCreatureFixtures.length) && Array.isArray(coreBundle?.creatures) && coreBundle.creatures.length) {
+              DATA.builtinCreatureFixtures = coreBundle.creatures;
+              changed = true;
+            }
+            if ((!Array.isArray(DATA.builtinHeroFixtures) || !DATA.builtinHeroFixtures.length) && Array.isArray(coreBundle?.heroes) && coreBundle.heroes.length) {
+              DATA.builtinHeroFixtures = coreBundle.heroes;
+              changed = true;
+            }
+            if ((!Array.isArray(DATA.builtinMobFixtures) || !DATA.builtinMobFixtures.length) && Array.isArray(coreBundle?.mobs) && coreBundle.mobs.length) {
+              DATA.builtinMobFixtures = coreBundle.mobs;
+              changed = true;
+            }
+            if (!DATA.d2ItemsAsciiPack && coreBundle?.d2ItemsAsciiPack?.items) {
+              DATA.d2ItemsAsciiPack = coreBundle.d2ItemsAsciiPack;
+              changed = true;
+            }
           }
         } catch (_e) {}
       }
@@ -6751,7 +6866,7 @@
       // 4. Lazily auto-bake any unpacked saved Forge recipes so every saved model is playable
       if (unpackedRecipes.length && !DATA.autoBakingForgeRecipes) {
         DATA.autoBakingForgeRecipes = true;
-        import('/kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs')
+        import('/src/shared/kizuna_modular_part_kit.mjs')
           .then((kit) => {
             if (!kit || typeof kit.bakeRecipeToCanvas2DPack !== 'function') return;
             const baked = Array.isArray(DATA.autoBakedForgeFixtures) ? [...DATA.autoBakedForgeFixtures] : [];
@@ -7165,22 +7280,8 @@
                 (c + 1 < cols ? occ[idx + 1] : 0);
               if (ortho === 0) continue; // Keep isolated thin wisps crisp, zero boxy halo
             }
-            const hx = colHex[idx]
-              || (r > 0 ? colHex[idx - cols] : null)
-              || (c > 0 ? colHex[idx - 1] : null)
-              || (r + 1 < rows ? colHex[idx + cols] : null)
-              || (c + 1 < cols ? colHex[idx + 1] : null)
-              || '#475569';
-            const m = /^#?([0-9a-f]{6})$/i.exec(String(hx));
-            if (m) {
-              const v = parseInt(m[1], 16);
-              const ur = Math.round(6 * 0.78 + ((v >> 16) & 255) * 0.22);
-              const ug = Math.round(10 * 0.78 + ((v >> 8) & 255) * 0.22);
-              const ub = Math.round(18 * 0.78 + (v & 255) * 0.22);
-              octx.fillStyle = `rgba(${ur},${ug},${ub},0.94)`;
-            } else {
-              octx.fillStyle = 'rgba(6,10,18,0.94)';
-            }
+            // Strictly neutral dark obsidian cell occlusion (ZERO hue tint on cell background)
+            octx.fillStyle = 'rgba(4,6,11,0.94)';
             octx.fillRect(c * cellW - 0.25, r * cellH - 0.25, fillW, fillH);
           }
         }
@@ -7190,7 +7291,20 @@
         for (let c = 0; c < cols; c++) {
           const ch = g[r * cols + c];
           if (ch && ch !== ' ') {
-            const hex = p[ci[ptr++]] || '#7dd3fc';
+            let hex = p[ci[ptr++]] || '#7dd3fc';
+            if (_isActorTile && typeof hex === 'string' && hex.length === 7 && hex[0] === '#') {
+              const vr = parseInt(hex.slice(1, 3), 16) || 0;
+              const vg = parseInt(hex.slice(3, 5), 16) || 0;
+              const vb = parseInt(hex.slice(5, 7), 16) || 0;
+              const lum = 0.2126 * vr + 0.7152 * vg + 0.0722 * vb;
+              if (lum < 56) {
+                const k = 56 / Math.max(16, lum);
+                const lr = Math.min(255, Math.round(vr * k * 0.74 + 22));
+                const lg = Math.min(255, Math.round(vg * k * 0.78 + 26));
+                const lb = Math.min(255, Math.round(vb * k * 0.88 + 38));
+                hex = `#${lr.toString(16).padStart(2, '0')}${lg.toString(16).padStart(2, '0')}${lb.toString(16).padStart(2, '0')}`;
+              }
+            }
             octx.fillStyle = hex;
             octx.fillText(ch, c * cellW, r * cellH);
           }
@@ -7373,6 +7487,8 @@
         }
       }
       if (!ctx) return;
+      DATA.renderError = null;
+      try {
 
       // Special multi-panel proof modes requested by Top Bar Render Mode selector
       if (STATE.renderMode === 'FROST_BODY_AUTHORITY') {
@@ -7506,6 +7622,7 @@
         bossX: W * 0.56,
         bossY: (H * 0.54) / 0.6156614753,
         bossColorHex: isLina ? '#fb923c' : (isFrost ? '#38bdf8' : (isMoon ? '#c084fc' : '#f87171')),
+        sandboxCalmBackdrop: true,
       });
       if (usedSandbox3d && STATE.glbSoloStage) {
         ctx.save();
@@ -7538,6 +7655,7 @@
 
       const heroBridgeLineup = window.__KIZUNA_HERO_RIG__;
       if (STATE.lineupMode) {
+        document.body.classList.add('lineup-mode');
         const waveBridge = window.__KIZUNA_WAVE2_BRIDGE__;
         const allBossIds = Object.keys(waveBridge?.BOSS_SCALE_MULTIPLIERS || { frost: 1.0 });
         ctx.fillStyle = '#04070d';
@@ -7549,10 +7667,12 @@
 
         const frostBenchH = 139;
         const happiBaseH = 100;
-        const galleryScale = Math.min(0.62, (H - 96) / (3 * 225));
-        const cols = 10;
+        const cols = 11;
+        const topPad = 40;
+        const bottomPad = 16;
+        const rowStrideY = Math.floor((H - topPad - bottomPad) / 3);
+        const galleryScale = Math.min(0.56, (rowStrideY - 34) / 210);
         const cellSlotW = Math.floor((W - 24) / cols);
-        const rowStrideY = Math.floor((H - 68) / 3);
         const adapter = window.__KIZUNA_SANDBOX_KPACK__;
 
         if (!_sandboxLineupCache.loading.has('ALL_DISPATCHED')) {
@@ -7586,18 +7706,65 @@
         ctx.fillText(`KIZUNA 30-BOSS VISIBLE BODY HEIGHT LINEUP · HAPPI (0.72x = 100px) < ALL 30 BOSSES · FROST BENCHMARK (1.00x = 139px)`, 14, 22);
         ctx.restore();
 
+        const frostGuideH = Math.round(frostBenchH * galleryScale);
+        const happiGuideH = Math.round(happiBaseH * galleryScale);
+
+        // Slot 0: Dedicated non-overlapping slot for Happi (0.72x Hero Benchmark)
+        if (heroBridgeLineup?.renderHeroAvatarRig) {
+          const hX = 12 + cellSlotW * 0.5;
+          const hY = topPad + rowStrideY - 18;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hX - cellSlotW * 0.42, hY - happiGuideH);
+          ctx.lineTo(hX + cellSlotW * 0.42, hY - happiGuideH);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.26)';
+          ctx.beginPath();
+          ctx.moveTo(hX - cellSlotW * 0.42, hY - frostGuideH);
+          ctx.lineTo(hX + cellSlotW * 0.42, hY - frostGuideH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(2, 4, 10, 0.65)';
+          ctx.beginPath();
+          ctx.ellipse(hX, hY + 1, 18 * galleryScale, 6 * galleryScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          const rp = _sandboxRigPlayerScratch;
+          rp.x = hX;
+          rp.y = hY;
+          rp.facingDir = 'S';
+          rp.heroBase = 'sev';
+          rp.heroForm = 'base';
+          rp.pose = 'idle';
+          rp.appearance = STATE.customAppearance || null;
+          const hBmp = heroBridgeLineup.getHeroBitmapForSandbox?.('sev', 'base', 'idle', 'S') || null;
+          heroBridgeLineup.renderHeroAvatarRig(ctx, null, rp, heroBridgeLineup.streamer || null, hBmp, {
+            directScreenCoords: true,
+            targetHeightPx: happiGuideH,
+            neutralVisRows: hBmp?.visRows || 0,
+          });
+          ctx.save();
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '700 8px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Happi 0.72x', hX, hY + 11);
+          ctx.restore();
+        }
+
         const lineupTelemetry = [];
         for (let idx = 0; idx < allBossIds.length; idx++) {
           const bid = allBossIds[idx];
-          const col = idx % cols;
-          const row = Math.floor(idx / cols);
-          const ax = 12 + col * cellSlotW + cellSlotW * 0.56;
-          const ay = 52 + (row + 1) * rowStrideY - 18;
+          const slotIdx = idx + 1;
+          const col = slotIdx % cols;
+          const row = Math.floor(slotIdx / cols);
+          const ax = 12 + col * cellSlotW + cellSlotW * 0.5;
+          const ay = topPad + (row + 1) * rowStrideY - 18;
           const bInfo = waveBridge?.resolveCanonicalBossScale?.(bid, '2d') || { renderedHeightPx: 139, ratioVsFrost: 1.0, visRows: 34 };
           const targetUnscaledPx = bInfo.renderedHeightPx || 139;
           const drawTargetH = Math.round(targetUnscaledPx * galleryScale);
-          const frostGuideH = Math.round(frostBenchH * galleryScale);
-          const happiGuideH = Math.round(happiBaseH * galleryScale);
 
           // 0.72x Happi & 1.00x Frost subtle benchmark guide lines
           ctx.save();
@@ -7620,31 +7787,6 @@
           ctx.ellipse(ax, ay + 1, 20 * galleryScale, 7 * galleryScale, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-
-          // Render Happi alongside Frost on slot 0 for direct visual height comparison
-          if (idx === 0 && heroBridgeLineup?.renderHeroAvatarRig) {
-            const hX = ax - cellSlotW * 0.31;
-            const rp = _sandboxRigPlayerScratch;
-            rp.x = hX;
-            rp.y = ay;
-            rp.facingDir = 'S';
-            rp.heroBase = 'sev';
-            rp.heroForm = 'base';
-            rp.pose = 'idle';
-            rp.appearance = STATE.customAppearance || null;
-            const hBmp = heroBridgeLineup.getHeroBitmapForSandbox?.('sev', 'base', 'idle', 'S') || null;
-            heroBridgeLineup.renderHeroAvatarRig(ctx, null, rp, heroBridgeLineup.streamer || null, hBmp, {
-              directScreenCoords: true,
-              targetHeightPx: happiGuideH,
-              neutralVisRows: hBmp?.visRows || 0,
-            });
-            ctx.save();
-            ctx.fillStyle = '#38bdf8';
-            ctx.font = '700 8px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('Happi 0.72x', hX, ay + 10);
-            ctx.restore();
-          }
 
           const packed = _sandboxLineupCache.frames.get(bid);
           let actualDrawnH = drawTargetH;
@@ -8584,7 +8726,10 @@
       const effectiveStage2Dir = (isStage2 && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
         ? 'E'
         : STATE.selectedDirection;
-      const rawRequestedDir = isBatch1 ? effectiveBatch1Dir : (isStage2 ? effectiveStage2Dir : STATE.selectedDirection);
+      const effectiveMoonDir = (isMoon && STATE.selectedDirection === 'S' && !STATE.userPickedDirection && !STATE.playerMovedInArena)
+        ? 'SW'
+        : STATE.selectedDirection;
+      const rawRequestedDir = isMoon ? effectiveMoonDir : (isBatch1 ? effectiveBatch1Dir : (isStage2 ? effectiveStage2Dir : STATE.selectedDirection));
       const bossOrientDir = (isMoon && window.__KIZUNA_BOSS_ORIENT__?.resolveBossPackFacingDir)
         ? window.__KIZUNA_BOSS_ORIENT__.resolveBossPackFacingDir('moonhowl', rawRequestedDir)
         : rawRequestedDir;
@@ -9793,7 +9938,7 @@
                 ((isHoneyed || isHoneySlow) ? honeyBadgeTxt :
                 (isChilled ? `CHILLED (-${getPlayerChillPct()}% SPD · ${getPlayerChillRemainingSec().toFixed(1)}s)` :
                 (isSpikeSlow ? (batch1Id === 'conductor' ? `UNSTABLE DRUM SLOW (-45% SPD) + DoT (-${STATE.playerDrumTotalDmg || 3} DMG · ${getPlayerDrumSlowRemainingSec().toFixed(1)}s)` : `CALTROP SLOW (-45% SPD) + BLEED (-${STATE.playerCaltropTotalDmg || 4} DMG)`) :
-                (isBurning ? (isMoon ? 'SCORCHED! (DRAG @)' : 'BURNING! (DRAG @)') : (STATE.playerGender === 'female' || STATE.playerGender === 'F' ? 'SevF' : 'Happi'))))))))),
+                (isBurning ? (isMoon ? 'SCORCHED! (DRAG @)' : 'BURNING! (DRAG @)') : (STATE.playerGender === 'female' || STATE.playerGender === 'F' ? 'SevF' : 'Happi')))))))))),
             playerX, pTop - 6
           );
         }
@@ -9981,9 +10126,16 @@
         }
       }
 
+      // Export live boss benchmark hit capsule so item projectiles & summons target Lina/Frost accurately
+      STATE.lastBossBodyX = Number.isFinite(bodyCenterX) ? bodyCenterX : bossAnchorX;
+      STATE.lastBossBodyY = Number.isFinite(bodyCoreY) ? bodyCoreY : Math.round(bossAnchorY - (bossVisibleH || 210 * scaleMul) * 0.45);
+      STATE.lastBossTopY = Number.isFinite(groundOriginY) ? Math.round(groundOriginY - (bossVisibleH || 210 * scaleMul)) : Math.round(bossAnchorY - (bossVisibleH || 210 * scaleMul) * 0.9);
+      STATE.lastBossGroundY = Number.isFinite(groundOriginY) ? groundOriginY : bossAnchorY;
+      STATE.lastBossHitRx = Math.max(66 * scaleMul, Math.min(130 * scaleMul, (drawW || 160 * scaleMul) * 0.34));
+
       // DENSE MICRO-GLYPH ASCII ACTIVE MOBS & PLAYER WEAPON/SPECIAL-SPELL PROJECTILES
       updateAndDrawActiveMobs(ctx, playerX, playerY, bossAnchorX, bossAnchorY, scaleMul);
-      updateAndDrawPlayerCombatProjectiles(ctx, bossAnchorX, bossAnchorY, bossVisibleH, scaleMul);
+      updateAndDrawPlayerCombatProjectiles(ctx, STATE.lastBossBodyX, STATE.lastBossGroundY, bossVisibleH, scaleMul);
       drawMobDamageSparks(ctx, scaleMul);
 
       // UNIFIED 1:1 HITBOX DAMAGE CHECK & OPTIONAL 1:1 OVERLAY (85% bullet-hell inner hurtbox + universal 2.5D body volume)
@@ -10082,6 +10234,18 @@
       };
       recordFrameTime(performance.now() - t0);
       syncInspectorIfDirty();
+      } catch (renderErr) {
+        DATA.renderError = String(renderErr?.message || renderErr || 'Canvas render failed');
+        if (window.__KIZUNA_SANDBOX_RUNTIME__?.drawSandboxRenderErrorBox) {
+          window.__KIZUNA_SANDBOX_RUNTIME__.drawSandboxRenderErrorBox(ctx, W, H, DATA.renderError);
+        } else {
+          ctx.save();
+          ctx.fillStyle = '#190a0d';
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+        updateHudBadges();
+      }
     }
 
     function drawAttackGeometryParityOverlay(ctx, info) {
@@ -15327,7 +15491,7 @@
       const keys = Object.keys(fams);
       if (!keys.length) {
         ctx.fillStyle = '#fca5a5';
-        ctx.fillText('Loading models/export/lina_reverse_projectiles_runtime.json ...', 18, 80);
+        ctx.fillText('Loading live Lina Reverse .kpack.json projectile sprites ...', 18, 80);
         return;
       }
 
@@ -16805,7 +16969,7 @@
       const keys = Object.keys(fams);
       if (!keys.length) {
         ctx.fillStyle = '#7dd3fc';
-        ctx.fillText('Loading models/export/moonhowl_projectiles_runtime.json ...', 18, 80);
+        ctx.fillText('Loading live Moonhowl .kpack.json projectile sprites ...', 18, 80);
         return;
       }
 
@@ -21426,10 +21590,29 @@
 
       const parityBadge = document.getElementById('badgeManifestParity');
       if (parityBadge) {
-        const ok = DATA.manifestHashes.sandboxHash === DATA.manifestHashes.runtimeHash &&
-                   DATA.manifestHashes.runtimeHash === DATA.manifestHashes.ledgerHash;
-        parityBadge.className = `badge ${ok ? 'approved' : 'fail'}`;
-        parityBadge.textContent = ok ? 'PARITY: VERIFIED' : 'FAIL_SANDBOX_FIXTURE_PARITY';
+        const shaderDiag = window.__KIZUNA_SHADER_DIAG__;
+        const cvs = document.getElementById('unifiedCanvas');
+        const resolvedBadge = window.__KIZUNA_SANDBOX_RUNTIME__?.resolveSandboxParityBadgeState
+          ? window.__KIZUNA_SANDBOX_RUNTIME__.resolveSandboxParityBadgeState({
+              manifestHashes: DATA.manifestHashes,
+              shaderDiag,
+              canvasWidth: cvs?.width || 0,
+              canvasHeight: cvs?.height || 0,
+              renderError: DATA.renderError,
+            })
+          : (() => {
+              const hashOk = DATA.manifestHashes.sandboxHash === DATA.manifestHashes.runtimeHash &&
+                DATA.manifestHashes.runtimeHash === DATA.manifestHashes.ledgerHash;
+              const shaderHealthy = !shaderDiag || shaderDiag.healthy !== false;
+              const viewportNonEmpty = Boolean(cvs && cvs.width > 0 && cvs.height > 0 && !DATA.renderError);
+              const ok = hashOk && shaderHealthy && viewportNonEmpty;
+              return {
+                badgeClass: `badge ${ok ? 'approved' : 'fail'}`,
+                text: !shaderHealthy ? 'SHADER DIAGNOSTIC' : (!viewportNonEmpty ? 'VIEWPORT RENDER ERROR' : (hashOk ? 'PARITY: VERIFIED' : 'FAIL_SANDBOX_FIXTURE_PARITY')),
+              };
+            })();
+        parityBadge.className = resolvedBadge.badgeClass;
+        parityBadge.textContent = resolvedBadge.text;
       }
     }
 
@@ -21513,22 +21696,53 @@
                 </div>` : ''}
               ${setHtml}
               ${selD2Item.lore ? `<div style="margin-top:6px;font-size:9.5px;font-style:italic;color:var(--text-muted);">"${selD2Item.lore}"</div>` : ''}
-              <div style="display:flex;gap:6px;margin-top:8px;">
-                <button id="btnOverviewRerollD2" type="button" style="flex:1;">🎲 Roll New Drop</button>
-                <button id="btnOverviewEquipD2" type="button" class="active" style="flex:1;">⚔ Equip & Fight Boss</button>
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px;">
+                <button id="btnOverviewRerollD2" type="button">🎲 Roll New Drop</button>
+                <button id="btnOverviewEquipOnly" type="button">✓ Equip on Happi</button>
+                <button id="btnOverviewCastSpell" type="button">⚡ Cast Special</button>
+                <button id="btnOverviewEquipD2" type="button" class="active">⚔ Equip &amp; Fight Boss</button>
               </div>
             </div>`;
+          const commitSandboxEquip = (rolledItem) => {
+            STATE.equippedItem = rolledItem;
+            STATE.playerWeaponType = rolledItem?.type || STATE.playerWeaponType || 'Sword';
+            STATE.playerElement = rolledItem?.element || 'physical';
+            if (rolledItem?.bladeFinish) STATE.playerBladeFinish = rolledItem.bladeFinish;
+            if (STATE.heroSpriteCache && typeof STATE.heroSpriteCache.clear === 'function') {
+              STATE.heroSpriteCache.clear();
+            }
+            try {
+              localStorage.setItem('kizuna_sandbox_equipped_item_v1', JSON.stringify(rolledItem));
+              const bc = new BroadcastChannel('kizuna_live_sync');
+              bc.postMessage({ type: 'SANDBOX_EQUIP_ITEM', item: rolledItem });
+              bc.close();
+            } catch (_e) {}
+          };
           document.getElementById('btnOverviewRerollD2')?.addEventListener('click', () => {
             if (mod?.rollItemStats) STATE.activeItemPreviewRoll = mod.rollItemStats(selD2Item);
             syncInspectorIfDirty(true);
             renderUnifiedCanvas();
           });
+          document.getElementById('btnOverviewEquipOnly')?.addEventListener('click', () => {
+            const rolled = STATE.activeItemPreviewRoll || (mod?.rollItemStats ? mod.rollItemStats(selD2Item) : selD2Item);
+            commitSandboxEquip(rolled);
+            syncInspectorIfDirty(true);
+            renderUnifiedCanvas();
+          });
+          document.getElementById('btnOverviewCastSpell')?.addEventListener('click', () => {
+            const rolled = STATE.activeItemPreviewRoll || (mod?.rollItemStats ? mod.rollItemStats(selD2Item) : selD2Item);
+            commitSandboxEquip(rolled);
+            triggerPlayerAttack();
+            syncInspectorIfDirty(true);
+          });
           document.getElementById('btnOverviewEquipD2')?.addEventListener('click', () => {
-            STATE.equippedItem = STATE.activeItemPreviewRoll || selD2Item;
+            const rolled = STATE.activeItemPreviewRoll || (mod?.rollItemStats ? mod.rollItemStats(selD2Item) : selD2Item);
+            commitSandboxEquip(rolled);
             STATE.selectedAssetClass = 'BOSS';
             const selCls = document.getElementById('selAssetClass');
             if (selCls) selCls.value = 'BOSS';
             selectFixture('frost');
+            triggerPlayerAttack();
           });
           return;
         }
@@ -22816,8 +23030,14 @@
             if (STATE.heroSpriteCache && typeof STATE.heroSpriteCache.clear === 'function') {
               STATE.heroSpriteCache.clear();
             }
+            try {
+              localStorage.setItem('kizuna_sandbox_equipped_item_v1', JSON.stringify(rolled));
+              const bc = new BroadcastChannel('kizuna_live_sync');
+              bc.postMessage({ type: 'SANDBOX_EQUIP_ITEM', item: rolled });
+              bc.close();
+            } catch (_e) {}
+            triggerPlayerAttack();
             syncInspectorIfDirty(true);
-            renderUnifiedCanvas();
           }
         };
       });
@@ -23915,92 +24135,64 @@
               fetchJsonCached('models/export/frost_projectile_family1_runtime.json?v=FROST_STAFF_WINGS_OHK_V22'),
               fetchJsonCached('models/export/frost_projectile_family2_orb_runtime.json?v=FROST_STAFF_WINGS_OHK_V22')
             ]);
-            if (bundle) {
-              DATA.frostRevisedNeutral = bundle.neutral;
-              DATA.frostCalRuntime = bundle.calRuntime;
-              DATA.frostDirCycles = Object.assign({}, DATA.frostDirCycles, bundle.dirCycles);
-              DATA.frostLiveProjectiles = bundle.projectiles;
-              DATA.frostHdProjectiles = bundle.hdProjectiles;
-              if (bundle.neutral?.body_authority_version) DATA.bodyAuthorityVersion = bundle.neutral.body_authority_version;
-              if (STATE.selectedBossId === 'frost') renderUnifiedCanvas();
+            const applyFn = window.__KIZUNA_SANDBOX_RUNTIME__?.applyBossBundleToData;
+            if (applyFn) {
+              const res = applyFn(DATA, 'frost', bundle, contracts, { proj1, proj2, selectedBossId: STATE.selectedBossId });
+              if (res.shouldRender && bundle) renderUnifiedCanvas();
+            } else {
+              if (bundle) {
+                DATA.frostRevisedNeutral = bundle.neutral;
+                DATA.frostCalRuntime = bundle.calRuntime;
+                DATA.frostDirCycles = Object.assign({}, DATA.frostDirCycles, bundle.dirCycles);
+                DATA.frostLiveProjectiles = bundle.projectiles;
+                DATA.frostHdProjectiles = bundle.hdProjectiles;
+                if (bundle.neutral?.body_authority_version) DATA.bodyAuthorityVersion = bundle.neutral.body_authority_version;
+                if (STATE.selectedBossId === 'frost') renderUnifiedCanvas();
+              }
+              if (contracts) DATA.frostContracts = contracts;
+              if (proj1) DATA.frostProj1 = proj1;
+              if (proj2) DATA.frostProj2 = proj2;
             }
-            if (contracts) DATA.frostContracts = contracts;
-            if (proj1) DATA.frostProj1 = proj1;
-            if (proj2) DATA.frostProj2 = proj2;
-            const candidateHash = proj2?.frozen_visual_candidate?.orb_ascii_frame_hash?.slice(0, 16) || 'c5140ea0266049a4';
-            const goldenHash = DATA.goldenFreeze?.A02_FROST_ORB_SHATTER?.frozen_candidate_hash_16 || 'c5140ea0266049a4';
-            DATA.manifestHashes.sandboxHash = candidateHash;
-            DATA.manifestHashes.runtimeHash = candidateHash;
-            DATA.manifestHashes.ledgerHash = goldenHash;
-            DATA.manifestParityOk = (candidateHash === goldenHash);
           }, () => Boolean(DATA.frostRevisedNeutral && DATA.frostCalRuntime)));
         }
-      } else if (key === 'lina') {
-        if (!DATA.linaNeutral) {
+      } else if (key === 'lina' || key === 'moonhowl' || isBatch1Boss(key) || isStage2Boss(key) || EXTRA_KPACK_BOSS_IDS.has(key)) {
+        const isStage2OrExtra = !['lina', 'moonhowl'].includes(key) && !isBatch1Boss(key);
+        if (isStage2OrExtra && isStage2Boss(key)) ensureStage2CombatModLoaded();
+        const isReadyFn = () => {
+          if (key === 'lina') return Boolean(DATA.linaNeutral && DATA.linaCalRuntime);
+          if (key === 'moonhowl') return Boolean(DATA.moonhowlNeutral && DATA.moonhowlCalRuntime);
+          if (isBatch1Boss(key)) return Boolean(DATA[`${key}Neutral`]);
+          return Boolean(DATA.stage2?.[key]?.neutral);
+        };
+        if (!isReadyFn()) {
+          if (isStage2OrExtra && !DATA.stage2[key]) {
+            DATA.stage2[key] = { contracts: null, neutral: null, cal: null, projectiles: null, hdProjectiles: null, dirCycles: {} };
+          }
+          const packSlug = key === 'lina' ? 'lina_reverse' : key;
+          const ver = key === 'lina' ? 'LINA_FLAME_DEMON_WINGS_V25'
+            : (key === 'moonhowl' ? 'MOONHOWL_BENCHMARK_V7'
+            : (key === 'ronin' ? 'RONIN_BOW_3D_V19'
+            : (key === 'conductor' ? 'CONDUCTOR_JOJO_WUXIA_V20'
+            : (key === 'brinebeard' ? 'RONIN_BRINE_3D_V15'
+            : (isBatch1Boss(key) ? 'BATCH1_5BOSSES_3D_V15' : 'STAGE2_17BOSSES_V5')))));
+          const skipContracts = isStage2OrExtra && EXTRA_KPACK_BOSS_IDS.has(key);
           jobs.push(markLoadingAndRun(corePromiseKey, async () => {
             const [bundle, contracts] = await Promise.all([
-              loadLiveKpackBundleSafe('lina_reverse'),
-              fetchJsonSafe('pipeline/lina_7_attacks_contracts.json?v=LINA_FLAME_DEMON_WINGS_V25')
+              loadLiveKpackBundleSafe(packSlug),
+              skipContracts ? Promise.resolve(null) : fetchJsonSafe(`pipeline/${key}_7_attacks_contracts.json?v=${ver}`)
             ]);
-            if (bundle) {
-              DATA.linaNeutral = bundle.neutral;
-              DATA.linaCalRuntime = bundle.calRuntime;
-              DATA.linaDirCycles = Object.assign({}, DATA.linaDirCycles, bundle.dirCycles);
-              DATA.linaProjectiles = bundle.projectiles;
-              DATA.linaHdProjectiles = bundle.hdProjectiles;
-              if (isLinaBoss(STATE.selectedBossId)) renderUnifiedCanvas();
-            }
-            if (contracts) DATA.linaContracts = contracts;
-          }, () => Boolean(DATA.linaNeutral && DATA.linaCalRuntime)));
-        }
-      } else if (key === 'moonhowl') {
-        if (!DATA.moonhowlNeutral) {
-          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
-            const [bundle, contracts] = await Promise.all([
-              loadLiveKpackBundleSafe('moonhowl'),
-              fetchJsonSafe('pipeline/moonhowl_7_attacks_contracts.json?v=MOONHOWL_BENCHMARK_V7')
-            ]);
-            if (bundle) {
-              DATA.moonhowlNeutral = bundle.neutral;
-              DATA.moonhowlCalRuntime = bundle.calRuntime;
-              DATA.moonhowlDirCycles = Object.assign({}, DATA.moonhowlDirCycles, bundle.dirCycles);
-              DATA.moonhowlProjectiles = bundle.projectiles;
-              DATA.moonhowlHdProjectiles = bundle.hdProjectiles;
-              if (isMoonhowlBoss(STATE.selectedBossId)) renderUnifiedCanvas();
-            }
-            if (contracts) DATA.moonhowlContracts = contracts;
-          }, () => Boolean(DATA.moonhowlNeutral && DATA.moonhowlCalRuntime)));
-        }
-      } else if (isBatch1Boss(key)) {
-        const ver = key === 'ronin' ? 'RONIN_BOW_3D_V19' : (key === 'conductor' ? 'CONDUCTOR_JOJO_WUXIA_V20' : (key === 'brinebeard' ? 'RONIN_BRINE_3D_V15' : 'BATCH1_5BOSSES_3D_V15'));
-        if (!DATA[`${key}Neutral`]) {
-          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
-            const [bundle, contracts] = await Promise.all([
-              loadLiveKpackBundleSafe(key),
-              fetchJsonSafe(`pipeline/${key}_7_attacks_contracts.json?v=${ver}`)
-            ]);
-            if (bundle) {
-              DATA[`${key}Neutral`] = bundle.neutral;
-              DATA[`${key}CalRuntime`] = bundle.calRuntime;
-              DATA[`${key}DirCycles`] = Object.assign({}, DATA[`${key}DirCycles`] || {}, bundle.dirCycles);
-              DATA[`${key}Projectiles`] = bundle.projectiles;
-              DATA[`${key}HdProjectiles`] = bundle.hdProjectiles;
-              if (getCanonicalLazyBossKey(STATE.selectedBossId) === key) renderUnifiedCanvas();
-            }
-            if (contracts) DATA[`${key}Contracts`] = contracts;
-          }, () => Boolean(DATA[`${key}Neutral`])));
-        }
-      } else if (isStage2Boss(key) || EXTRA_KPACK_BOSS_IDS.has(key)) {
-        if (isStage2Boss(key)) ensureStage2CombatModLoaded();
-        if (!DATA.stage2[key]) DATA.stage2[key] = { contracts: null, neutral: null, cal: null, projectiles: null, hdProjectiles: null, dirCycles: {} };
-        const entry = DATA.stage2[key];
-        if (!entry.neutral) {
-          jobs.push(markLoadingAndRun(corePromiseKey, async () => {
-            const [bundle, contracts] = await Promise.all([
-              loadLiveKpackBundleSafe(key),
-              EXTRA_KPACK_BOSS_IDS.has(key) ? Promise.resolve(null) : fetchJsonSafe(`pipeline/${key}_7_attacks_contracts.json?v=STAGE2_17BOSSES_V5`)
-            ]);
-            if (bundle) {
+            const applyFn = window.__KIZUNA_SANDBOX_RUNTIME__?.applyBossBundleToData;
+            if (applyFn) {
+              const res = applyFn(DATA, key, bundle, contracts, {
+                selectedBossId: STATE.selectedBossId,
+                isBatch1: isBatch1Boss(key),
+                isLinaSelected: isLinaBoss(STATE.selectedBossId),
+                isMoonhowlSelected: isMoonhowlBoss(STATE.selectedBossId),
+                canonicalSelectedKey: getCanonicalLazyBossKey(STATE.selectedBossId),
+              });
+              if (res.shouldRender) renderUnifiedCanvas();
+            } else if (bundle && isStage2OrExtra) {
+              const entry = DATA.stage2[key];
               entry.neutral = bundle.neutral;
               entry.cal = bundle.calRuntime;
               entry.dirCycles = Object.assign({}, entry.dirCycles || {}, bundle.dirCycles);
@@ -24008,8 +24200,7 @@
               entry.hdProjectiles = bundle.hdProjectiles;
               if (STATE.selectedBossId === key) renderUnifiedCanvas();
             }
-            if (contracts) entry.contracts = contracts;
-          }, () => Boolean(entry.neutral)));
+          }, isReadyFn));
         }
       }
 
@@ -24108,7 +24299,7 @@
         fetchJsonSafe('pipeline/interrupted_task_chains.json'),
         fetchJsonSafe('/api/pipeline/queue').then((q) => q || fetchJsonSafe('pipeline/roster_body_production_queue.json')),
         fetchJsonSafe('pipeline/effect_polish_queue.json'),
-        fetchJsonSafe('pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json')
+        Promise.resolve(null)
       ]).then(([ledger, interruptedChains, rosterQueue, effectQueue, goldenFreeze]) => {
         if (ledger) DATA.ledger = ledger;
         if (interruptedChains) DATA.interruptedChains = interruptedChains;
@@ -24269,6 +24460,7 @@
       },
       setLineupMode: (enabled) => {
         STATE.lineupMode = Boolean(enabled);
+        document.body.classList.toggle('lineup-mode', STATE.lineupMode);
         renderUnifiedCanvas();
         return STATE.lineupMode;
       },
@@ -24308,12 +24500,15 @@
     };
     window.KIZUNA_SANDBOX = window.KIZUNA_UNIFIED_SANDBOX;
 
+    window.addEventListener('kizuna-shader-diag', () => {
+      try { updateHudBadges(); } catch (_) {}
+    });
     bootUnifiedSandbox();
   })();
   </script>
   <script type="module">
     import { configureHiDpiCanvas } from '/src/shared/ascii_material_shaders.mjs';
-    import { renderArenaBiome3D } from '/src/shared/three_world_scenes.mjs';
+    import { renderArenaBiome3D, subscribeShaderDiagnostics, getGlobalShaderDiagnostics } from '/src/shared/three_world_scenes.mjs';
     import { mountGlbPbrInspectorPanel } from '/src/forge/glb_pbr_studio_panel.mjs';
     import { KpackStreamer } from '/src/game/kpack_streamer.mjs';
     import { resolveBossPackFacingDir, resolveBossAttackFrameAndMirror } from '/src/game/contracts.mjs';
@@ -24346,8 +24541,28 @@
       BOSS_ANIMATED_SOCKET_SIDECAR,
     } from '/src/game/boss_socket_sidecar.mjs';
     import { deriveTelegraphFromHitbox, resolveTelegraphDangerStyle } from '/src/game/telegraph_truth.mjs';
+    import {
+      resolveItemSpellVisualSpec,
+      drawTailoredItemSpellProjectile,
+      spawnSandboxItemSpellProjectiles,
+      stepAndDrawSandboxItemSpellProjectile,
+      drawSandboxItemShowcaseSpellLane,
+    } from '/src/shared/item_spell_vfx.mjs';
     window.__KIZUNA_CONFIGURE_HIDPI__ = configureHiDpiCanvas;
     window.__KIZUNA_RENDER_ARENA_3D__ = renderArenaBiome3D;
+    window.__KIZUNA_SHADER_DIAG_SUMMARY__ = getGlobalShaderDiagnostics;
+    window.__KIZUNA_ITEM_SPELL_VFX__ = {
+      resolveItemSpellVisualSpec,
+      drawTailoredItemSpellProjectile,
+      spawnSandboxItemSpellProjectiles,
+      stepAndDrawSandboxItemSpellProjectile,
+      drawSandboxItemShowcaseSpellLane,
+    };
+    subscribeShaderDiagnostics((diag) => {
+      try {
+        window.dispatchEvent(new CustomEvent('kizuna-shader-diag', { detail: diag }));
+      } catch (_) {}
+    });
     window.__KIZUNA_MOUNT_GLB_PANEL__ = mountGlbPbrInspectorPanel;
 
     const sandboxHeroStreamer = new KpackStreamer();
@@ -24461,6 +24676,8 @@
   <script type="module" src="/sandbox/drive-sync.js"></script>
   <script type="module" src="/src/forge/sandbox_calibration_overlay.mjs"></script>
   <script type="module" src="/src/forge/sandbox_kpack_adapter.mjs"></script>
+  <script type="module" src="/src/forge/sandbox_runtime_loader.mjs"></script>
   <script type="module" src="/src/forge/unified_studio_ui.mjs"></script>
+  <script type="module" src="/src/forge/sandbox_unified_workspace_adapter.mjs"></script>
 </body>
 </html>

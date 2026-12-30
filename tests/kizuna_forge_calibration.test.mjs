@@ -5,12 +5,12 @@ import * as THREE from 'three';
 import {
   createCameraForRig,
   makePartMesh
-} from '../kizuna-2-handoff/scripts/lib/kizuna_3d_skeletal_engine.mjs';
+} from '../src/shared/kizuna_3d_skeletal_engine.mjs';
 import {
   DEFAULT_FORGE_RECIPES,
   buildCharacterRigFromRecipe,
   disposeRigResources
-} from '../kizuna-2-handoff/scripts/lib/kizuna_modular_part_kit.mjs';
+} from '../src/shared/kizuna_modular_part_kit.mjs';
 import {
   ALL_BODY_PLANS,
   DEFAULT_FORGE_ASSET_REGISTRY,

@@ -32,17 +32,17 @@ import {
 import * as THREE from 'three';
 import { makePartMesh, createHumanoidSkeleton } from '../src/shared/kizuna_3d_skeletal_engine.mjs';
 
-test('1. Pre-flight cell-size & legibility proof at 1440x900 reconciles 6x8 legible glyphs with >=1,152,000 micro-samples', () => {
-  assert.equal(LEGIBLE_GLYPH_CELL_W, 6);
-  assert.equal(LEGIBLE_GLYPH_CELL_H, 8);
+test('1. Pre-flight cell-size & legibility proof at 1440x900 reconciles 5x7 base (4x6 desktop) glyphs with >=1,152,000 micro-samples', () => {
+  assert.equal(LEGIBLE_GLYPH_CELL_W, 5);
+  assert.equal(LEGIBLE_GLYPH_CELL_H, 7);
   const g = computeMicroAsciiGrid(1440, 900, { dpr: 1 });
   assert.equal(g.framebufferWidth, 1440);
   assert.equal(g.framebufferHeight, 900);
-  assert.equal(g.cols, 240);
-  assert.equal(g.rows, 113);
-  assert.ok(g.pixelsPerCellX >= 6.0 && g.pixelsPerCellX <= 6.05);
-  assert.ok(g.pixelsPerCellY >= 7.9 && g.pixelsPerCellY <= 8.05);
-  assert.equal(g.glyphCellCount, 240 * 113);
+  assert.equal(g.cols, 360);
+  assert.equal(g.rows, 150);
+  assert.ok(g.pixelsPerCellX >= 4.0 && g.pixelsPerCellX <= 4.05);
+  assert.ok(g.pixelsPerCellY >= 5.9 && g.pixelsPerCellY <= 6.05);
+  assert.equal(g.glyphCellCount, 360 * 150);
   assert.ok(g.microSampleCount >= 1152000, `Expected >= 1,152,000 micro-samples, got ${g.microSampleCount}`);
   assert.equal(g.totalCells, g.microSampleCount);
 });

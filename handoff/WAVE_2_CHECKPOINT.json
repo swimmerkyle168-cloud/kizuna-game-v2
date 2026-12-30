@@ -1,0 +1,45 @@
+{
+  "WAVE_ID": "WAVE_2",
+  "TASK_ID": "SHADER_FAILURE_SAFETY_DIAGNOSTICS_AND_HONEST_BADGES",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "CURRENT_REVISION": "NO_GIT_REPO",
+  "OBJECTIVE": "Audit and harden WebGL ASCII shader pipeline so single compile/link errors never silently blank /play, /sandbox, or /forge viewports, preserve last working shader where feasible, surface actionable GLSL diagnostics, and gate VERIFIED / PARITY / SYNC badges against shader/render failures.",
+  "FILES_CHANGED": [
+    "src/shared/webgl_ascii_shader.mjs",
+    "src/shared/three_world_scenes.mjs",
+    "KIZUNA.html",
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "KIZUNA_CHARACTER_FORGE.html",
+    "tests/shader_failure_safety.test.mjs",
+    "handoff/WAVE_2_CHECKPOINT.json"
+  ],
+  "TESTS_PASSED": [
+    "npm run lint (7 inline HTML scripts + all .mjs + server syntax OK)",
+    "node --test tests/shader_failure_safety.test.mjs (4/4 PASS)",
+    "node --test tests/hd_ascii_projectiles_and_sandbox_loader.test.mjs (7/7 PASS)",
+    "Live Playwright /play: healthy boot (1,296,000 micro-samples, 128-glyph atlas, 0 errors); injected invalid shader -> updatePostShader returned {ok:false, preservedLastGood:true}, banner visible, viewport non-blank, clearShaderError() cleanly recovered",
+    "Live Playwright /sandbox: healthy boot (PARITY: VERIFIED, 0 errors); injected invalid shader -> banner visible, #badgeManifestParity switched to SHADER DIAGNOSTIC, viewport preserved non-blank",
+    "Live Playwright /forge: healthy boot (SYNC: READY, 0 errors); injected invalid shader -> {ok:false, preservedLastGood:true}, banner visible, #forgeLiveSyncStatus switched to SHADER DIAGNOSTIC (VERTEX_COMPILE), viewport preserved non-blank"
+  ],
+  "TESTS_FAILED": [],
+  "VISUAL_EVIDENCE": [
+    ".playwright-cli/w2-play-shader-err.png (inspected visually: preserved Cathedral ASCII viewport + red diagnostic banner)",
+    ".playwright-cli/w2-sandbox-shader-err.png (inspected visually: preserved Arena Frost vs Happi viewport + red diagnostic banner)",
+    ".playwright-cli/w2-forge-shader-err.png (inspected visually: preserved Forge 3D+2D Lina viewport + red diagnostic banner + SYNC badge switched)"
+  ],
+  "ZERO_SILENT_DELETES_POST_WAVE": {
+    "models_pack_kpack_json": 34,
+    "models_pack_br_sidecars": 33,
+    "protected_hashes_verified": true
+  },
+  "VERIFICATION_AUTHORITY": {
+    "CODE_VERIFIED": true,
+    "RUNTIME_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false
+  },
+  "CREATOR_APPROVAL": "PENDING_CREATOR_REVIEW_G14 (never self-certified)",
+  "UNFINISHED_WORK": "Waves 3, 4, 5",
+  "NEXT_EXACT_ACTION": "Execute Wave 3: run full npm run test:all in isolation (no browser open), verify models/pack/boss_gatekeeper.kpack.json and boss_storm.kpack.json runtime loading without altering protected packs, and repair confirmed defects / align failing tests.",
+  "ROLLBACK_POINT": "Wave 0 protected SHA-256 baseline intact (34/34 kpack files, 0 protected files altered)."
+}

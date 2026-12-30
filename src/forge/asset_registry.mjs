@@ -17,6 +17,7 @@ import {
   SWORD_SMITH_OPTIONS
 } from '../shared/kizuna_modular_part_kit.mjs';
 import { CANONICAL_BOSS_META } from '../shared/kizuna_canonical_boss_adapter.mjs';
+import { ECO_PRIORITY_ASSET_SPECS } from '../shared/ecosystem_art_and_animation.mjs';
 
 export const ALL_BODY_PLANS = Object.freeze([
   'biped',
@@ -585,6 +586,36 @@ export function buildDefaultAssetRegistry() {
     dependencies: ['clavicle_R', 'clavicle_L', 'chest'],
     metadata: { tag: 'In-review shoulder mantle prototype', rawId: 'none' }
   });
+
+  // 6. Register ECO-E4 priority flora, fungi & ambient fauna candidate assets (draft, TECHNICAL_BASELINE untouched)
+  for (const eco of ECO_PRIORITY_ASSET_SPECS) {
+    reg.register({
+      id: eco.id,
+      label: eco.label,
+      version: '1.0.0-eco-e4',
+      owner: 'ecosystem_pipeline',
+      author: 'KIZUNA Art Dept',
+      type: eco.type,
+      slot: 'environment_eco',
+      source: 'ECO_E4_CANDIDATE',
+      sourceFile: 'src/shared/sanctuary_flora_and_terrain.mjs',
+      compatibleBodyPlans: ['static_prop'],
+      attachmentPoints: ['root'],
+      materialIds: [eco.materialBank.toLowerCase()],
+      semanticIds: [eco.speciesId, eco.markClass.toLowerCase(), 'eco_e4_candidate'],
+      boundsDim: [...eco.boundsDim],
+      defaultParentBone: 'root',
+      approvalStatus: 'draft',
+      dependencies: [],
+      metadata: {
+        bakePitchDeg: 38,
+        materialBankId: eco.materialBankId,
+        animProfile: eco.animProfile,
+        builderFn: eco.builderFn,
+        biomes: [...eco.biomes],
+      },
+    });
+  }
 
   return reg;
 }

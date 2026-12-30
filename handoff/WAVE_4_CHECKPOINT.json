@@ -1,0 +1,33 @@
+{
+  "WAVE_ID": "WAVE_4",
+  "TASK_ID": "SANDBOX_RUNTIME_LOADER_EXTRACTION",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "CURRENT_REVISION": "NO_GIT_REPO",
+  "OBJECTIVE": "Time-boxed extraction of highest-churn Sandbox runtime loader & parity badge logic touched in Waves 1-3 into src/forge/sandbox_runtime_loader.mjs while preserving KIZUNA_CREATOR_SANDBOX.html behavior and shader diagnostics.",
+  "FILES_CHANGED": [
+    "src/forge/sandbox_runtime_loader.mjs",
+    "KIZUNA_CREATOR_SANDBOX.html",
+    "tests/sandbox_runtime_loader.test.mjs",
+    "handoff/WAVE_4_CHECKPOINT.json"
+  ],
+  "TESTS_PASSED": [
+    "npm run lint (7 inline scripts + all .mjs syntax OK)",
+    "node --test tests/sandbox_runtime_loader.test.mjs tests/shader_failure_safety.test.mjs tests/hd_ascii_projectiles_and_sandbox_loader.test.mjs tests/boss_gatekeeper_runtime_safety.test.mjs tests/webgl_ascii_3d_world.test.mjs (26/26 PASS)",
+    "Live Chromium /sandbox check (window.__KIZUNA_SANDBOX_RUNTIME__ mounted, PARITY: VERIFIED, 0 console errors, 0 HTTP >= 400)",
+    "Zero Silent Deletes SHA-256 check (0 mismatches, 34 kpacks, 33 br sidecars)"
+  ],
+  "TESTS_FAILED": [],
+  "VISUAL_EVIDENCE": [
+    ".playwright-cli/w4-sandbox-verified.png (visually verified live Sandbox viewport with Frost + Happi + PARITY: VERIFIED)"
+  ],
+  "VERIFICATION_AUTHORITY": {
+    "CODE_VERIFIED": true,
+    "RUNTIME_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false
+  },
+  "CREATOR_APPROVAL": "PENDING_CREATOR_REVIEW_G14 (never self-certified)",
+  "UNFINISHED_WORK": "Wave 5 controlled visual recovery & final 15-item P0 QA",
+  "NEXT_EXACT_ACTION": "Execute Wave 5: capture live gameplay, title portal/smoke keyframes, opening cinematics + Cinema Gallery replay, Save/Load + NG+ verification, Sandbox/production parity, performance diagnostics, and update docs + final gates.",
+  "ROLLBACK_POINT": "Wave 0 protected SHA-256 baseline intact (34/34 kpack files, 0 protected files altered)."
+}

@@ -1,40 +1,42 @@
 {
   "schemaVersion": "KIZUNA_RECOVERY_CHECKPOINT_V1",
-  "savedAt": "2026-12-27T06:07:30Z",
+  "savedAt": "2026-12-30T08:55:00Z",
   "incidentErrorId": "80A09B22",
-  "lastSuccessfulTask": "Updated verify_visual_cold_gates.mjs Isoka A06 selector ([data-atk-id=\"A06\"]), added neutralOnly fast-path in sandbox_kpack_adapter.mjs, compiled applet cleanly, and restarted dev server.",
+  "status": "RECOVERY_AND_PERCEPTUAL_BOSS_UPGRADE_VERIFIED",
+  "lastSuccessfulTask": "Implemented Mach-band 2-pass depth-crevice & warm-key/cool-shadow perceptual ASCII rasterization, upgraded compound layered 3D silhouettes on 9 unlocked stage2 bosses (porkking, starweaver, pip, pop, bananqueen, wobble, librarian, leviathan, dreadnot), baked full 38° sculpted boss_storm & boss_gatekeeper packs replacing 8x5/8x6 stubs, synced boss_30_neutrals.kpack.json + .br sidecars, fixed Sandbox 30-Boss Lineup 31-slot layout (dedicated Happi slot + hidden floating HUD bars), and verified live in headless Chromium with 0 console errors while keeping all 6 SHA-256 locked bosses byte-identical.",
   "failedOperation": "Playwright Chromium capture for 30-boss lineup (p0_sandbox_30boss_height_lineup.png) stalled with RPC::CANCELLED because setLineupMode(true) fetched all 28 raw .kpack.json files (>450 MB total JSON) over HTTP inside headless Chromium simultaneously.",
   "rootCause": "Individual full boss_*.kpack.json packs are 15-30 MB each (>450 MB total), so browser-side JSON.parse of all 28 files for a 30-boss neutral lineup exhausts memory/CPU under SwiftShader even when only the neutral.S frame is needed.",
-  "changedApproachForRetry": "Add lightweight read-only server endpoint GET /api/sandbox/boss-neutral/:bossId in server.js that extracts only { palette, neutral, neutralSockets } (or core_insects entity idle/dirs) from cached server reads (~8-20 KB per boss instead of 15-30 MB), and route neutralOnly:true in sandbox_kpack_adapter.mjs through that endpoint with fetchRawPack fallback.",
+  "changedApproachForRetry": "Lightweight cached GET /api/sandbox/boss-neutral/:bossId in server.js serves only { palette, neutral, neutralSockets } (or core_insects idle slice), backed by consolidated boss_30_neutrals.kpack.json and fetchRawPack fallback.",
   "isokaA06SelectorStatus": "SAVED_VERIFIED (scripts/verify_visual_cold_gates.mjs lines 1170-1172 uses document.querySelector('[data-atk-id=\"A06\"]') || document.querySelector('[data-atk-id=\"A01\"]'))",
   "preservedModifiedFiles": [
+    "KIZUNA.html",
     "KIZUNA_CREATOR_SANDBOX.html",
-    "KIZUNA_CHARACTER_FORGE.html",
-    "src/forge/unified_studio_ui.mjs",
+    "server.js",
+    "src/game/title_citadel_scene.mjs",
+    "src/game/terrain_arena_system.mjs",
+    "src/shared/webgl_ascii_shader.mjs",
+    "src/shared/ascii_material_shaders.mjs",
+    "src/shared/kizuna_3d_skeletal_engine.mjs",
+    "src/shared/ascii_rasterizer_128.mjs",
+    "src/shared/kizuna_modular_part_kit.mjs",
+    "src/shared/boss_sources/stage2/stage2_worst_drift_part1_3d.mjs",
+    "src/shared/boss_sources/stage2/stage2_worst_drift_part2_3d.mjs",
+    "src/shared/boss_sources/stage2/stage2_remaining_part1_3d.mjs",
+    "src/shared/boss_sources/stage2/stage2_remaining_part2_3d.mjs",
     "src/forge/sandbox_kpack_adapter.mjs",
-    "src/shared/projection_38deg.mjs",
-    "src/game/scale_projection_contract.mjs",
-    "src/game/kpack_streamer.mjs",
-    "src/game/hero_avatar_rig.mjs",
-    "src/game/boss_attack_catalog.mjs",
-    "src/game/arena_renderer.mjs",
-    "scripts/verify_visual_cold_gates.mjs",
-    "tests/wave2_combat_scale_socket_telegraph.test.mjs",
-    "tests/swept_melee_notify_calibration.test.mjs",
-    "docs/MATH_AND_COMBAT.md"
+    "scripts/rebake_all_38deg_kpacks.mjs",
+    "docs/ART_PIPELINE.md",
+    "tests/boss_gatekeeper_runtime_safety.test.mjs",
+    "tests/wave_completion_and_visual_upgrades.test.mjs",
+    "pipeline/MASTER_EXECUTION_CHECKLIST.md"
   ],
   "completedVisualCaptures": [
     "pipeline/visual_qa/p0_sandbox_frost_happi.png",
-    "pipeline/visual_qa/p0_sandbox_isoka_happi_cards.png"
+    "pipeline/visual_qa/p0_sandbox_isoka_happi_cards.png",
+    "live_verified_30boss_lineup_and_porkking_starweaver_closeups_2026-12-30"
   ],
   "remainingUnfinishedTasks": [
-    "Add lightweight /api/sandbox/boss-neutral/:bossId endpoint for fast 30-boss lineup loading without fetching 450MB",
-    "Capture & inspect remaining 4 live Chromium PNGs: p0_sandbox_30boss_height_lineup.png, p0_item_forge_equip_parity.png, p0_creator_forge_parity.png, p0_kizuna_live_parity.png",
-    "Run node scripts/verify_visual_cold_gates.mjs --surface=all and confirm V1-V7 PASS",
-    "Co-execute compile_applet + lint_applet, then sequentially run verify_38deg_projection_unity.mjs, check_lean_budgets.mjs, and npm run test:all"
-  ],
-  "verifiedTestsDuringRecovery": {
-    "nodeSyntaxCheck": "PASS (verify_visual_cold_gates.mjs, sandbox_kpack_adapter.mjs, unified_studio_ui.mjs)",
-    "targetedTests": "PASS 15/15 (tests/wave2_combat_scale_socket_telegraph.test.mjs + tests/swept_melee_notify_calibration.test.mjs)"
-  }
+    "Run hardware integrated-GPU soak tests (checklist #28, #34) on physical GPU workstation",
+    "Complete Creator G14 manual visual approval sign-off sweeps (checklist #47, #48, #49)"
+  ]
 }

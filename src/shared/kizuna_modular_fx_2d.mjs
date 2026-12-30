@@ -354,13 +354,13 @@ function drawSerpentineFlameDragon2D(ctx, dIdx, geom, pass, tSec, pal, glowOn) {
   const { centerX, groundY, bodyH, scaleMul } = geom;
   const s = scaleMul || 1;
   const isRear = pass === 'REAR';
-  const dirSign = dIdx === 0 ? 1 : -1;
-  const headTheta = dirSign * (tSec * 1.05) + dIdx * Math.PI;
-  const arcSpan = Math.PI * 1.46;
-  const rxBase = Math.max(58 * s, bodyH * 0.44);
-  const spanY = bodyH * 0.78;
+  // True Infinity Figure-8 (Lemniscate / Lissajous 1:2) around Lina's center with opposing twin phase!
+  const headTheta = tSec * 1.15 + 0.72 + dIdx * Math.PI;
+  const arcSpan = Math.PI * 0.96;
+  const rxBase = Math.max(98 * s, bodyH * 0.80);
+  const spanY = bodyH * 0.58;
   const midY = groundY - bodyH * 0.52;
-  const segCount = 26;
+  const segCount = 28;
 
   const [dr, dg, db] = hexToRgbLocal(pal.deep);
   const [or, og, ob] = hexToRgbLocal(pal.outer);
@@ -370,21 +370,18 @@ function drawSerpentineFlameDragon2D(ctx, dIdx, geom, pass, tSec, pal, glowOn) {
   const pts = [];
   for (let i = 0; i <= segCount; i++) {
     const u = i / segCount; // 0 = flame tail -> 1 = dragon skull
-    const theta = headTheta - dirSign * (1 - u) * arcSpan;
-    const depth = Math.sin(theta);
-    const vWave = Math.sin(theta + dIdx * Math.PI * 0.65) * (spanY * 0.33);
-    const coilLift = (u - 0.5) * spanY * (dIdx === 0 ? 0.34 : -0.30);
-    const slither = Math.sin(u * Math.PI * 4.0 - tSec * 6.2 + dIdx * 2.1) * 5.2 * s * Math.sin(u * Math.PI);
-    const rx = rxBase * (0.86 + 0.14 * Math.cos(theta * 2.0 + dIdx));
+    const theta = headTheta - (1 - u) * arcSpan;
+    const depth = -Math.cos(theta);
+    const slither = Math.sin(u * Math.PI * 4.0 - tSec * 6.2 + dIdx * 2.1) * 3.6 * s * Math.sin(u * Math.PI);
     pts.push({
-      x: centerX + Math.cos(theta) * rx + slither * 0.38,
-      y: midY + vWave + coilLift + depth * 12 * s + slither,
+      x: centerX + Math.sin(theta) * rxBase + slither * 0.24,
+      y: midY + Math.sin(theta * 2.0) * (spanY * 0.52) + slither,
       depth,
       u
     });
   }
 
-  const baseAlpha = isRear ? 0.66 : 0.62;
+  const baseAlpha = isRear ? 0.76 : 0.64;
   const n = pts.length;
   const animTick = Math.floor(tSec * 4.5);
   const rimGlyphs = ['.', "'", '^', '~', '-'];
@@ -403,22 +400,28 @@ function drawSerpentineFlameDragon2D(ctx, dIdx, geom, pass, tSec, pal, glowOn) {
     if ((isRear && midDepth >= 0) || (!isRear && midDepth < 0)) continue;
 
     const u = (i + 0.5) / (n - 1);
-    const thickness = Math.sin(Math.pow(u, 0.70) * Math.PI) * 0.88 + 0.28 * Math.pow(u, 1.32);
-    const coreW = Math.max(1.4, 7.4 * thickness * s);
-    const depthEdgeFade = Math.min(1, 0.70 + Math.abs(midDepth) * 0.75);
-    const segAlpha = Math.min(0.88, baseAlpha * depthEdgeFade * (0.68 + u * 0.32));
+    const thickness = Math.sin(Math.pow(u, 0.70) * Math.PI) * 0.80 + 0.24 * Math.pow(u, 1.32);
+    const coreW = Math.max(1.2, 5.8 * thickness * s);
+    const depthEdgeFade = Math.min(1, 0.66 + Math.abs(midDepth) * 0.68);
+    const segAlpha = Math.min(0.80, baseAlpha * depthEdgeFade * (0.64 + u * 0.30));
 
-    ctx.strokeStyle = `rgba(${Math.round(dr * 0.3)}, ${Math.round(dg * 0.3)}, ${Math.round(db * 0.45)}, ${(segAlpha * 0.42).toFixed(3)})`;
-    ctx.lineWidth = coreW * 1.35;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    if (isRear) {
+      ctx.strokeStyle = `rgba(${Math.round(dr * 0.3)}, ${Math.round(dg * 0.3)}, ${Math.round(db * 0.45)}, ${(segAlpha * 0.26).toFixed(3)})`;
+      ctx.lineWidth = coreW * 1.15;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
 
-    ctx.strokeStyle = `rgba(${dr}, ${dg}, ${db}, ${(segAlpha * 0.34).toFixed(3)})`;
-    ctx.lineWidth = Math.max(0.8, coreW * 0.42);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-
-    ctx.strokeStyle = `rgba(${mr}, ${mg}, ${mb}, ${(segAlpha * 0.36).toFixed(3)})`;
-    ctx.lineWidth = Math.max(0.6, 0.85 * s);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.strokeStyle = `rgba(${dr}, ${dg}, ${db}, ${(segAlpha * 0.20).toFixed(3)})`;
+      ctx.lineWidth = Math.max(0.7, coreW * 0.32);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    } else {
+      // Keep Lina's upper face clear while showing the crisp Figure-8 crossing across waist/hips!
+      const segY = (a.y + b.y) * 0.5;
+      const inFaceBox = (segY < groundY - bodyH * 0.60) && (Math.abs(((a.x + b.x) * 0.5) - centerX) < rxBase * 0.28);
+      if (inFaceBox) continue;
+      ctx.strokeStyle = `rgba(${mr}, ${mg}, ${mb}, ${(segAlpha * 0.22).toFixed(3)})`;
+      ctx.lineWidth = Math.max(0.5, 0.75 * s);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
 
     const dx = b.x - a.x;
     const dy = b.y - a.y;
@@ -869,7 +872,7 @@ function drawEnergyTether2D(ctx, tetherSpec, geom, pass, tSec, fallbackGlowHex, 
   const sockets = geom.socketsPx || {};
 
   ctx.save();
-  ctx.globalAlpha = 0.42 + intensity * 0.54;
+  ctx.globalAlpha = 0.28 + intensity * 0.36;
 
   for (let pIdx = 0; pIdx < routeDef.sockets.length; pIdx++) {
     const [kA, kB] = routeDef.sockets[pIdx];
@@ -942,42 +945,46 @@ function drawEnergyTether2D(ctx, tetherSpec, geom, pass, tSec, fallbackGlowHex, 
         ctx.stroke();
       }
     } else {
-      // arcing_stream (flowing quadratic curve + traveling energy pulses)
+      // arcing_stream (delicate quadratic energy wisp + traveling pulses)
       const bow = Math.sin(tSec * 2.6 + pIdx) * 14 * s + 10 * s;
       const cx = (x0 + x1) * 0.5 + nx * bow;
       const cy = (y0 + y1) * 0.5 + ny * bow;
       ctx.strokeStyle = pal.outer;
-      ctx.lineWidth = (2.6 + intensity * 1.4) * s;
+      ctx.lineWidth = (1.5 + intensity * 0.8) * s;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.quadraticCurveTo(cx, cy, x1, y1);
       ctx.stroke();
 
       ctx.strokeStyle = pal.core;
-      ctx.lineWidth = 1.2 * s;
+      ctx.lineWidth = 0.75 * s;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.quadraticCurveTo(cx, cy, x1, y1);
       ctx.stroke();
 
-      // 2 traveling conduit beads along the quadratic curve
+      // 2 delicate traveling conduit beads along the quadratic curve
       for (let b = 0; b < 2; b++) {
         const u = (tSec * 1.1 + b * 0.5 + pIdx * 0.25) % 1;
         const mu = 1 - u;
         const bx = mu * mu * x0 + 2 * mu * u * cx + u * u * x1;
         const by = mu * mu * y0 + 2 * mu * u * cy + u * u * y1;
-        ctx.fillStyle = pal.core;
+        ctx.fillStyle = pal.mid;
         ctx.beginPath();
-        ctx.arc(bx, by, (2.4 + intensity) * s, 0, Math.PI * 2);
+        ctx.arc(bx, by, (1.5 + intensity * 0.55) * s, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Anchored socket ignition sparks at endpoints
+    // Anchored delicate socket ignition sparks at endpoints
     for (const [ex, ey] of [[x0, y0], [x1, y1]]) {
+      ctx.fillStyle = pal.mid;
+      ctx.beginPath();
+      ctx.arc(ex, ey, (1.7 + intensity * 0.7) * s, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = pal.core;
       ctx.beginPath();
-      ctx.arc(ex, ey, (2.6 + intensity * 1.2) * s, 0, Math.PI * 2);
+      ctx.arc(ex, ey, (0.9 + intensity * 0.35) * s, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -1018,23 +1025,26 @@ function drawBodyOverlayFx2D(ctx, overlaySpec, geom, pass, tSec, fallbackGlowHex
       ctx.fillStyle = life < 0.25 ? pal.core : (life < 0.55 ? pal.mid : (life < 0.82 ? pal.outer : pal.deep));
       ctx.fillText(flameGlyphs[(i + Math.floor(tSec * 5)) % flameGlyphs.length], sx, sy);
     }
-    const strands = Math.round(2 + intensity * 2);
-    for (let i = 0; i < strands; i++) {
-      ctx.beginPath();
-      for (let k = 0; k <= 14; k++) {
-        const u = k / 14;
-        const a = u * Math.PI * 2.2 + tSec * 2.6 + i * 2.1;
-        const x = centerX + Math.sin(a) * rx * (0.58 + (1 - u) * 0.44);
-        const y = groundY - bodyH * (0.10 + u * 0.78);
-        if (k === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    // Keep ribbon curves strictly behind the character silhouette (REAR pass) so they frame rather than slash across face/torso
+    if (pass === 'REAR') {
+      const strands = Math.round(2 + intensity * 1.5);
+      for (let i = 0; i < strands; i++) {
+        ctx.beginPath();
+        for (let k = 0; k <= 14; k++) {
+          const u = k / 14;
+          const a = u * Math.PI * 2.1 + tSec * 2.4 + i * 2.1;
+          const x = centerX + Math.sin(a) * rx * (0.94 + (1 - u) * 0.42);
+          const y = groundY - bodyH * (0.10 + u * 0.78);
+          if (k === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = pal.deep;
+        ctx.lineWidth = (1.9 + intensity * 0.8) * s;
+        ctx.stroke();
+        ctx.strokeStyle = i % 2 === 0 ? pal.mid : pal.outer;
+        ctx.lineWidth = (0.9 + intensity * 0.4) * s;
+        ctx.stroke();
       }
-      ctx.strokeStyle = pal.deep;
-      ctx.lineWidth = (2.8 + intensity * 1.2) * s;
-      ctx.stroke();
-      ctx.strokeStyle = i % 2 === 0 ? pal.mid : pal.outer;
-      ctx.lineWidth = (1.3 + intensity * 0.6) * s;
-      ctx.stroke();
     }
   } else if (type === 'rime_frost') {
     // 1:1 Combat Sandbox sub-zero spiraling frost mist & twinkling diamond crystals

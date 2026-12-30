@@ -13,6 +13,10 @@
  */
 
 // Pure handcrafted directional ASCII projectile renderer (zero alphabet-soup bypass)
+import {
+  resolveItemSpellVisualSpec,
+  drawTailoredItemSpellProjectile,
+} from '../shared/item_spell_vfx.mjs';
 
 // ---------------------------------------------------------------------------
 // 1. Canonical Dense-ASCII Weapon & Elemental Player Projectiles (6-Beat Law)
@@ -1469,6 +1473,27 @@ export function resolvePlayerProjectileVisualSpec(pr) {
     }
   }
 
+  if (pr.kind === 'spell' && !pr.dropComboKey) {
+    const itemSpec = resolveItemSpellVisualSpec(pr.item || pr.spriteKey || pr.spellKey || pr);
+    if (itemSpec) {
+      return {
+        key: itemSpec.key,
+        rowsA: itemSpec.rowsA,
+        rowsB: itemSpec.rowsB,
+        rowsC: itemSpec.rowsC,
+        motif: itemSpec.motif,
+        archetype: itemSpec.archetype,
+        trailGlyphs: itemSpec.trailGlyphs,
+        trailHex: itemSpec.trailHex,
+        coreHex: itemSpec.coreHex,
+        midHex: pr.colorHex || itemSpec.midHex,
+        edgeHex: itemSpec.edgeHex,
+        scale: Math.max(0.88, Math.min(1.52, itemSpec.scale || ((pr.radius || 12) / 12.5))),
+        itemSpellSpec: itemSpec,
+      };
+    }
+  }
+
   const element = String(pr.element || 'physical').toLowerCase();
   const weaponType = pr.weaponType || (pr.kind === 'spell' ? 'Staff' : 'Fist');
   const pal = ELEMENT_ASCII_PALETTES[element] || ELEMENT_ASCII_PALETTES.physical;
@@ -1514,22 +1539,7 @@ export function getDenseAsciiProjectileStamp(spec, frameIdx = 0) {
   ctx.save();
   ctx.scale(dpr, dpr);
 
-  // Pass 1: Tight, shape-matched opaque dark ink silhouette backing (#05080f, alpha 0.90)
-  // strictly behind occupied glyph cells so every blade/bolt/fusion reads cleanly over every biome
-  if (typeof ctx.fillRect === 'function') {
-    ctx.fillStyle = 'rgba(5, 8, 15, 0.90)';
-    for (let r = 0; r < rows.length; r++) {
-      const line = rows[r];
-      const y = pad + r * cellH;
-      for (let c = 0; c < line.length; c++) {
-        if (line[c] === ' ') continue;
-        const x = pad + c * cellW;
-        ctx.fillRect(x - 1.3, y - 0.9, cellW + 2.6, cellH + 1.8);
-      }
-    }
-  }
-
-  // Pass 2: Bright directional geometric glyphs with crisp dark ink edge lock
+  // Pure glyph rendering with crisp dark ink stroke outline (no background cell boxes)
   ctx.font = '800 8.5px "JetBrains Mono", Consolas, monospace';
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
@@ -1546,7 +1556,7 @@ export function getDenseAsciiProjectileStamp(spec, frameIdx = 0) {
       const x = pad + c * cellW;
       if (typeof ctx.strokeText === 'function') {
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 2.0;
         ctx.strokeStyle = '#05080f';
         ctx.strokeText(ch, x, y);
       }
@@ -1573,6 +1583,9 @@ export function drawDenseAsciiPlayerProjectile(ctx, pr, stateTick = 0) {
   if (!ctx || !pr) return false;
   const spec = resolvePlayerProjectileVisualSpec(pr);
   if (!spec) return false;
+  if (spec.itemSpellSpec && pr.kind === 'spell' && !pr.dropComboKey) {
+    return drawTailoredItemSpellProjectile(ctx, pr, stateTick, { spec: spec.itemSpellSpec });
+  }
 
   const hasVel = Number.isFinite(pr.vx) && Number.isFinite(pr.vy) && (Math.abs(pr.vx) > 0.01 || Math.abs(pr.vy) > 0.01);
   const angle = hasVel ? Math.atan2(pr.vy, pr.vx) : (Number.isFinite(pr.angle) ? pr.angle : 0);

@@ -252,3 +252,67 @@ test('Reload survival persists and rehydrates notes across Cold-Test, Item Forge
   }
 });
 
+test('CandidateCompareLedger persists offline to OfflineCreatorStore, reopens cleanly, and supports export/import JSON', async () => {
+  const { createCandidateCompareLedger, COLD_TEST_VERDICTS } = await import('../src/forge/candidate_compare_ledger.mjs');
+  const { createOfflineCreatorStore } = await import('../src/forge/offline_creator_store.mjs');
+
+  const sharedLs = makeMemoryStorage();
+  const offlineStore1 = createOfflineCreatorStore({ indexedDB: null, localStorage: sharedLs, fetchFn: null });
+  const notes1 = createStudioReviewNotesClient({ storage: sharedLs, offlineStore: offlineStore1, fetchFn: null });
+  const ledger1 = createCandidateCompareLedger({
+    storage: sharedLs,
+    offlineStore: offlineStore1,
+    reviewNotesClient: notes1,
+    enableServerSync: false,
+    useBroadcastChannel: false,
+  });
+
+  ledger1.setVerdict('cold_review:honeybear_a01', COLD_TEST_VERDICTS.NEEDS_TWEAK, 'Tighten trajectory arc', {
+    label: 'Cold Review · honeybear_a01',
+    sourceTool: 'cold_review',
+  });
+  const offRes = await ledger1.saveToServerNow('cold_review:honeybear_a01');
+  assert.equal(offRes.synced, false);
+  assert.equal(ledger1.syncState, 'OFFLINE');
+
+  const exported = ledger1.exportJson();
+  ledger1.dispose();
+
+  // Simulate reopen after restart with cleared localStorage for verdicts but preserved OfflineCreatorStore
+  const freshVerdictLs = makeMemoryStorage();
+  const offlineStore2 = createOfflineCreatorStore({ indexedDB: null, localStorage: sharedLs, fetchFn: null });
+  const notes2 = createStudioReviewNotesClient({ storage: freshVerdictLs, offlineStore: offlineStore2, fetchFn: null });
+  const ledger2 = createCandidateCompareLedger({
+    storage: freshVerdictLs,
+    offlineStore: offlineStore2,
+    reviewNotesClient: notes2,
+    enableServerSync: false,
+    useBroadcastChannel: false,
+  });
+
+  const hyd = await ledger2.hydrateOfflinePersistence();
+  assert.equal(hyd.ok, true);
+  assert.equal(ledger2.getEntry('cold_review:honeybear_a01').verdict, COLD_TEST_VERDICTS.NEEDS_TWEAK);
+  assert.equal(ledger2.getEntry('cold_review:honeybear_a01').notes, 'Tighten trajectory arc');
+
+  // Clear and verify JSON re-import into a completely clean instance
+  const cleanLs = makeMemoryStorage();
+  const cleanOffline = createOfflineCreatorStore({ indexedDB: null, localStorage: cleanLs, fetchFn: null });
+  const cleanNotes = createStudioReviewNotesClient({ storage: cleanLs, offlineStore: cleanOffline, fetchFn: null });
+  const ledger3 = createCandidateCompareLedger({
+    storage: cleanLs,
+    offlineStore: cleanOffline,
+    reviewNotesClient: cleanNotes,
+    enableServerSync: false,
+    useBroadcastChannel: false,
+  });
+  const imp = ledger3.importJson(exported);
+  assert.equal(imp.ok, true);
+  assert.ok(imp.importedCount >= 1);
+  assert.equal(ledger3.getEntry('cold_review:honeybear_a01').notes, 'Tighten trajectory arc');
+  assert.equal(cleanNotes.getNote('cold_review:honeybear_a01')?.verdict, 'NEEDS_TWEAK');
+  ledger2.dispose();
+  ledger3.dispose();
+});
+
+

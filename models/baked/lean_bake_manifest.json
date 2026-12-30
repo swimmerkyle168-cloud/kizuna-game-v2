@@ -1289,7 +1289,7 @@
     "count": 210,
     "bossCount": 30,
     "roundTripOk": true,
-    "digest": "6c762087d28c7f87502037d78e38561ae2bd227a011e897ca25c5e590b2601a1",
+    "digest": "5416dce7d755e5f8c0e02edb76f50e5b573c11a1466ed01faddee3dba98ff7fb",
     "shapes": [
       {
         "id": "frost.A01",
@@ -1540,15 +1540,15 @@
         "attackId": "A01",
         "attackClass": "THROW_RETRIEVE",
         "rangePx": 460,
-        "halfW": 18,
-        "aoeR": 24,
+        "halfW": 13,
+        "aoeR": 18,
         "dur": 52,
         "lock": 16,
         "fire": 26,
         "ohk": false,
         "shape": {
           "kind": "circle",
-          "radius": 24
+          "radius": 18
         }
       },
       {
@@ -1557,7 +1557,7 @@
         "attackId": "A02",
         "attackClass": "SPREAD_FAN",
         "rangePx": 640,
-        "halfW": 20,
+        "halfW": 13,
         "aoeR": 0,
         "dur": 58,
         "lock": 18,
@@ -1566,7 +1566,7 @@
         "shape": {
           "kind": "capsule",
           "length": 640,
-          "halfW": 20
+          "halfW": 13
         }
       },
       {
@@ -1592,7 +1592,7 @@
         "attackId": "A04",
         "attackClass": "MELEE_LUNGE",
         "rangePx": 320,
-        "halfW": 26,
+        "halfW": 24,
         "aoeR": 0,
         "dur": 58,
         "lock": 20,
@@ -1601,7 +1601,7 @@
         "shape": {
           "kind": "capsule",
           "length": 320,
-          "halfW": 26
+          "halfW": 24
         }
       },
       {
@@ -1610,7 +1610,7 @@
         "attackId": "A05",
         "attackClass": "LINEAR_PROJECTILE",
         "rangePx": 420,
-        "halfW": 20,
+        "halfW": 13,
         "aoeR": 0,
         "dur": 62,
         "lock": 20,
@@ -1619,7 +1619,7 @@
         "shape": {
           "kind": "capsule",
           "length": 420,
-          "halfW": 20
+          "halfW": 13
         }
       },
       {
@@ -1645,7 +1645,7 @@
         "attackId": "A07",
         "attackClass": "OHK_CORRIDOR",
         "rangePx": 640,
-        "halfW": 28,
+        "halfW": 18,
         "aoeR": 0,
         "dur": 118,
         "lock": 52,
@@ -1654,7 +1654,7 @@
         "shape": {
           "kind": "capsule",
           "length": 640,
-          "halfW": 28
+          "halfW": 18
         }
       },
       {
@@ -4975,7 +4975,7 @@
     "packCount": 34,
     "totalRawBytes": 436542729,
     "totalGzBytes": 112074038,
-    "totalBrBytes": 88913455,
+    "totalBrBytes": 88913316,
     "brSavingsVsRawPct": 79.6,
     "brSavingsVsGzPct": 20.7,
     "packs": {
@@ -5033,7 +5033,7 @@
         "contentHashedName": "boss_gatekeeper.2c5805d0d5d6.kpack.json",
         "rawBytes": 3039,
         "gzBytes": 700,
-        "brBytes": 793
+        "brBytes": 654
       },
       "boss_hollowwarden.kpack.json": {
         "sha256": "1134fcf8c2f634737592baac00976dc2a70c521ce9b58dca19a6b660174c5514",
@@ -5219,5 +5219,5 @@
       }
     }
   },
-  "manifestHash": "07478afe5028698ab8e7742683bd4d748fa271199b7075c9b40d073770850b49"
+  "manifestHash": "84bc992272b18c5acf7e9a76eb4a477c1bd0ce502067fb09ad77d8872b6afbdc"
 }

@@ -35,7 +35,7 @@ import {
   emitParticlePreset,
   DEFAULT_CUSTOM_PARTICLE_PRESETS,
 } from './combat_engine.mjs';
-import { generateBiomeObstacles } from './terrain_arena_system.mjs';
+import { generateBiomeObstacles, generateBiomeEcosystemProps } from './terrain_arena_system.mjs';
 import {
   ATTACK_CLASSES,
   ATTACK_RESOLUTION,
@@ -114,7 +114,7 @@ export const SECRET_BOSS_CATALOG = Object.freeze({
   gatekeeper: {
     id: 'gatekeeper',
     pack: 'core_secrets',
-    name: 'Sora Gateguard',
+    name: 'Sanctum Gatekeeper',
     title: 'Keeper of the Five Signs',
     element: 'void',
     policy: 'orbiter',
@@ -304,10 +304,38 @@ export function commitRegularBossEncounter(bossAppearanceCount, bossId) {
 }
 
 /**
+ * Deterministically assigns the 5 canonical Signs to 5 distinct randomized waves in [2..30]
+ * for each run seed so Sign locations vary every climb without colliding with arrival (1) or finale (31).
+ */
+export function assignSignWavesForSchedule(seed = 20260401, ngPlusLevel = 0) {
+  const s = (Number(seed) >>> 0) || 20260401;
+  const ng = Math.max(0, Math.floor(Number(ngPlusLevel) || 0));
+  const signRng = createSeededRng((s ^ ((ng + 29) * 0xc2b2ae35)) >>> 0);
+  const candidates = [];
+  for (let w = 2; w <= 30; w++) candidates.push(w);
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(signRng() * (i + 1));
+    const tmp = candidates[i];
+    candidates[i] = candidates[j];
+    candidates[j] = tmp;
+  }
+  const signWaveMap = {};
+  const signWaveList = {};
+  for (let i = 0; i < SECRET_SIGNS.length; i++) {
+    const sign = SECRET_SIGNS[i];
+    const wave = candidates[i];
+    signWaveMap[wave] = sign.id;
+    signWaveList[sign.id] = wave;
+  }
+  return { signWaveMap, signWaveList };
+}
+
+/**
  * Canonical 31-Main-Level Schedule:
  *   - Levels 1-15:  Rotation 1 (15 encounters from REGULAR_24_BOSS_IDS)
  *   - Levels 16-30: Rotation 2 (15 encounters from same 24-boss pool; shared bossAppearanceCount persists and caps at 2)
  *   - Level 31:     Pip & Pop Twin Finale
+ *   - Five Signs:   5 distinct randomized waves in 2..30 per run (`signWaveMap`, `signWaveList`)
  */
 export function createRunSchedule(seed = 20260401, ngPlusLevel = 0, options = {}) {
   const s = (Number(seed) >>> 0) || 20260401;
@@ -371,7 +399,8 @@ export function createRunSchedule(seed = 20260401, ngPlusLevel = 0, options = {}
     bossRotationIndex: 2,
     encounterInstanceId: `ng${ng}_finale_L31_pip_pop`,
   });
-  return { seed: s, ngPlusLevel: ng, levels, bossAppearanceCount };
+  const { signWaveMap, signWaveList } = assignSignWavesForSchedule(s, ng);
+  return { seed: s, ngPlusLevel: ng, levels, bossAppearanceCount, signWaveMap, signWaveList };
 }
 
 function resolveNgMapMeta(ngPlus = 0, subIdx = 0) {
@@ -558,7 +587,14 @@ export function maybeSpawnWaveSecretProp(state, director) {
   const cx = state.arenaW * 0.5;
   const cy = state.arenaH * 0.5;
   const isLarge = state.arenaW >= 1800 && state.arenaH >= 1200;
-  const signSpec = SECRET_SIGNS.find((s) => s.waveHint === wave);
+  const assignedSignId = (!director.useStaticSignHints && director?.schedule?.signWaveMap)
+    ? director.schedule.signWaveMap[wave]
+    : null;
+  const signSpec = assignedSignId
+    ? SECRET_SIGNS.find((s) => s.id === assignedSignId)
+    : (director.useStaticSignHints || !director?.schedule?.signWaveMap)
+      ? SECRET_SIGNS.find((s) => s.waveHint === wave)
+      : null;
   if (signSpec && !state.secrets.signsCollected.includes(signSpec.id)) {
     state.secretObjects.push({
       kind: 'sign',
@@ -648,6 +684,11 @@ export function spawnWaveEncounter(state, director, waveNumber = 1) {
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   const rotTier = director.bossRotationIndex;
   state.obstacles = generateBiomeObstacles(director.biome?.id || 'obsidian_courtyard', state.arenaW, state.arenaH, waveNumber);
+  state.ecosystemProps = generateBiomeEcosystemProps(director.biome?.id || 'obsidian_courtyard', state.arenaW, state.arenaH, waveNumber, {
+    obstacles: state.obstacles,
+    heroSpawn: { x: cx, y: playerY },
+    bossSpawn: { x: cx, y: bossY },
+  });
 
   if (def.kind === 'swarm') {
     const mobs = def.mobs || [];
@@ -709,6 +750,11 @@ export function spawnMainLevelEncounter(state, director, mainLevelIndex = 1, opt
   const marginY = state.marginY || 64;
   const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
+  state.ecosystemProps = generateBiomeEcosystemProps(director.biome?.id || 'obsidian_courtyard', state.arenaW, state.arenaH, def.mainLevelIndex, {
+    obstacles: state.obstacles,
+    heroSpawn: { x: cx, y: playerY },
+    bossSpawn: { x: cx, y: bossY },
+  });
 
   if (def.kind === 'twin') {
     state.enemies.push(createBossEntity(state, 'pip', cx - 220, bossY, waveScale, {
@@ -785,6 +831,11 @@ export function spawnSecretPorkKingEncounter(state, director) {
   const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   state.obstacles = generateBiomeObstacles('amber_catacombs', state.arenaW, state.arenaH, 77);
+  state.ecosystemProps = generateBiomeEcosystemProps('amber_catacombs', state.arenaW, state.arenaH, 77, {
+    obstacles: state.obstacles,
+    heroSpawn: { x: cx, y: playerY },
+    bossSpawn: { x: cx, y: bossY },
+  });
   const scale = (1 + (director.mainLevelIndex || director.wave || 15) * 0.03) * Math.pow(1.25, director.ngPlus || 0);
   state.enemies.push(createBossEntity(state, 'porkking', cx, bossY, scale, {
     isSecretBoss: true,
@@ -813,6 +864,11 @@ export function spawnSecretGatekeeperEncounter(state, director) {
   const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   state.obstacles = generateBiomeObstacles('obsidian_courtyard', state.arenaW, state.arenaH, 88);
+  state.ecosystemProps = generateBiomeEcosystemProps('obsidian_courtyard', state.arenaW, state.arenaH, 88, {
+    obstacles: state.obstacles,
+    heroSpawn: { x: cx, y: playerY },
+    bossSpawn: { x: cx, y: bossY },
+  });
   state.enemies.push(createBossEntity(state, 'gatekeeper', cx, bossY, 1 + (director.ngPlus || 0) * 0.3, {
     isSecretBoss: true,
     secretKind: 'gatekeeper',
@@ -837,6 +893,11 @@ export function spawnSecretStormEncounter(state, director) {
   const bossY = isLarge ? Math.round(cy - 175) : Math.max(marginY + 110, Math.round(cy - Math.min(160, state.arenaH * 0.14)));
   const playerY = isLarge ? Math.round(cy + 165) : Math.round(state.arenaH * 0.74);
   state.obstacles = generateBiomeObstacles('astral_sanctum', state.arenaW, state.arenaH, 99);
+  state.ecosystemProps = generateBiomeEcosystemProps('astral_sanctum', state.arenaW, state.arenaH, 99, {
+    obstacles: state.obstacles,
+    heroSpawn: { x: cx, y: playerY },
+    bossSpawn: { x: cx, y: bossY },
+  });
   state.enemies.push(createBossEntity(state, 'storm', cx, bossY, 1 + (director.ngPlus || 0) * 0.3, {
     isSecretBoss: true,
     secretKind: 'storm',
@@ -2208,6 +2269,7 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
       kind: 'frost_ring_fx', bossId: 'frost', attackId: 'A03',
       x: boss.x, y: boss.y, radius: spec.aoeR, damage: 0, maxLifeFrames: 34, visualOnly: true, colorHex: '#7dd3fc',
     });
+    if (Array.isArray(state.events)) state.events.push({ type: 'aoeExplosion', bossId: 'frost', attackId: 'A03', x: boss.x, y: boss.y, radius: spec.aoeR, colorHex: '#7dd3fc' });
     return;
   }
   if (ek === 'frost_barrier_cage') {
@@ -2539,7 +2601,15 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
         kind: 'astral_starfall', bossId: 'moonhowl', attackId: 'A06', packKey: boss.packKey, spriteKey: spec.spriteKey,
         x: sx, y: sy, radius: 74, damage: dmg, hitOnce: true, warmupFrames: 24 + i * 5, maxLifeFrames: 64 + i * 5, colorHex: '#cbd5e1',
       });
+      // Visible descending astral star projectile crashing into each telegraph zone!
+      spawnCanonicalBossProj(state, boss, spec, {
+        x: sx + 22, y: Math.max(state.marginY + 8, sy - (210 + i * 18)),
+        vx: -0.75, vy: 7.4,
+        radius: 13, damage: Math.round(dmg * 0.65), maxRangePx: 260, maxLifeFrames: 32 + i * 4,
+        colorHex: '#e2e8f0',
+      });
     }
+    if (Array.isArray(state.events)) state.events.push({ type: 'aoeExplosion', bossId: 'moonhowl', attackId: 'A06', x: boss.castTargetX, y: boss.castTargetY, radius: 140, colorHex: '#cbd5e1' });
     return;
   }
   if (ek === 'moonhowl_bloodmoon_ohk') {
@@ -2576,14 +2646,25 @@ function executeCanonicalBossRelease(state, boss, director, spec) {
   if (ek === 'lina_magma_line') {
     for (let i = 1; i <= 8; i++) {
       const dist = i * 62;
+      const cx = Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(ang) * dist));
+      const cy = Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(ang) * dist));
       spawnAttackZone(state, {
         kind: 'lina_magma_crater', bossId: 'lina_reverse', attackId: 'A03',
-        x: Math.max(state.marginX + 36, Math.min(state.arenaW - state.marginX - 36, boss.x + Math.cos(ang) * dist)),
-        y: Math.max(state.marginY + 36, Math.min(state.arenaH - 64, boss.y + Math.sin(ang) * dist)),
+        x: cx,
+        y: cy,
         radius: 52, damage: Math.round(dmg * 0.75), tickInterval: 30, maxLifeFrames: 180, warmupFrames: i * 4,
         statusEffect: 'BURN', colorHex: '#fb923c',
       });
+      // Fiery geyser cinder pop rising out of each crater
+      spawnCanonicalBossProj(state, boss, spec, {
+        x: cx, y: cy,
+        vx: Math.cos(ang + (i % 2 === 0 ? 0.55 : -0.55)) * 2.4,
+        vy: -3.2,
+        radius: 11, damage: Math.round(dmg * 0.4), maxRangePx: 120, maxLifeFrames: 28 + i * 2,
+        colorHex: '#fdba74',
+      });
     }
+    if (Array.isArray(state.events)) state.events.push({ type: 'aoeExplosion', bossId: 'lina_reverse', attackId: 'A03', x: boss.x + Math.cos(ang) * 200, y: boss.y + Math.sin(ang) * 200, radius: 180, colorHex: '#fb923c' });
     return;
   }
   if (ek === 'lina_meteor_shower') {

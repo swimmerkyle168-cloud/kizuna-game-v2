@@ -13,6 +13,8 @@ import {
   resolveBossPackInfo,
   rleToSandboxPacked,
   convertBossKpackToSandboxBundle,
+  convertEntityPackToSandboxFixtures,
+  convertItemsKpackToSandboxPack,
   DIR8,
   DIR_COMPASS_MAP,
 } from '../src/forge/sandbox_kpack_adapter.mjs';
@@ -203,4 +205,43 @@ test('FL-07: Multi-stage material ASCII VFX primitives render cleanly with zero 
   assert.match(rendererSrc, /drawBlizzardFallingShafts/);
   assert.match(rendererSrc, /drawStarMeteorDescent/);
   assert.match(rendererSrc, /drawUkiyoTidalCrest/);
+});
+
+test('Core entity & item .kpack.json adapters hydrate insects (3), heroes (14), mobs (15), and items without dead runtime 404s', () => {
+  const insectsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'models/pack/core_insects.kpack.json'), 'utf8'));
+  const heroesRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'models/pack/core_heroes.kpack.json'), 'utf8'));
+  const mobsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'models/pack/core_mobs.kpack.json'), 'utf8'));
+  const itemsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'models/pack/core_items.kpack.json'), 'utf8'));
+
+  const creatures = convertEntityPackToSandboxFixtures(insectsRaw, { entityClass: 'BOSS', flagKey: '_builtinCreatureBoss' });
+  const heroes = convertEntityPackToSandboxFixtures(heroesRaw, { entityClass: 'HERO', flagKey: '_builtinHeroAvatar' });
+  const mobs = convertEntityPackToSandboxFixtures(mobsRaw, { entityClass: 'MOB', flagKey: '_builtinDungeonMob' });
+  const itemPack = convertItemsKpackToSandboxPack(itemsRaw);
+
+  assert.equal(creatures.length, 3);
+  assert.equal(creatures[0]._builtinCreatureBoss, true);
+  assert.ok(creatures[0].directions.S.g.length > 0 && creatures[0].pose_directions.active.S.g.length > 0);
+
+  assert.equal(heroes.length, 14);
+  assert.equal(heroes[0]._builtinHeroAvatar, true);
+  assert.ok(heroes.some((h) => h.id === 'hero_sev_base'));
+
+  assert.equal(mobs.length, 15);
+  assert.equal(mobs[0]._builtinDungeonMob, true);
+  assert.ok(mobs.some((m) => m.mob_key === 'tank'));
+
+  assert.ok(itemPack && itemPack.items.Sword.hero.occupied > 0);
+  assert.ok(itemPack.weapon_projectiles.Sword.g.length > 0);
+  assert.ok(itemPack.special_spells.spell_meteor.f0.g.length > 0);
+  assert.ok(itemPack.special_spells.spell_meteor.f1.g.length > 0);
+
+  const sandboxHtml = fs.readFileSync(path.join(ROOT, 'KIZUNA_CREATOR_SANDBOX.html'), 'utf8');
+  for (const deadFile of [
+    'forge_insect_bosses_runtime.json',
+    'kizuna_avatars_runtime.json',
+    'kizuna_mobs_runtime.json',
+    'kizuna_items_ascii_runtime.json',
+  ]) {
+    assert.ok(!sandboxHtml.includes(deadFile), `Sandbox still references removed legacy runtime file: ${deadFile}`);
+  }
 });

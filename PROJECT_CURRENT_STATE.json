@@ -1,0 +1,219 @@
+{
+  "schema_version": "4.0",
+  "active_part": "PART_B1",
+  "updated_at": "2026-12-30T16:43:00.000Z",
+  "env_mode": "CLOUD_REPO",
+  "active_pack": "PART_B1",
+  "last_completed_gate": "ART-0",
+  "completed_gates": ["STAB-0", "ART-0"],
+  "part_b_completed_gates": ["HR-0A", "ART-0", "SKILL-0", "SKILL-1A", "SKILL-1B"],
+  "next_ready_gate": "ART-1",
+  "base_revision": "UNVERIFIED_NO_DOT_GIT_IN_CONTAINER",
+  "durable_backup_status": "OPERATOR_OFF_CONTAINER_REQUIRED",
+  "state_file": "PROJECT_CURRENT_STATE.json",
+  "active_file_locks": [
+    "KIZUNA_Complete_Edition.html",
+    "models/pack/boss_gatekeeper.kpack.json",
+    "models/pack/boss_storm.kpack.json",
+    "models/pack/core_secrets.kpack.json"
+  ],
+  "creator_approvals": [
+    "FROST_A01",
+    "FROST_A02_V1",
+    "FROST_A05",
+    "BENCHMARK_ROSTER_FROST_LINA_MOONHOWL_ISOKA"
+  ],
+  "stab0_audit": {
+    "status": "TECH_VERIFIED_WITH_AWAITING_OPERATOR_GATE",
+    "git_provenance": {
+      "workspace_git_present": false,
+      "parent_git_present": false,
+      "note": "No .git directory in /app/applet or /app; zero git init or resets performed."
+    },
+    "durable_recovery_snapshot": {
+      "outside_tmp": true,
+      "manifest_path": "pipeline/recovery/wave0_durable_manifest.json",
+      "manifest_bytes": 323818,
+      "manifest_mtime": "2026-12-30T05:19:45.462Z",
+      "manifest_sha256": "a4cb97c6ad98466d7af921439efc6f449e0076ae22e6ac30aa3f83e2fa5b1fca",
+      "manifest_entry_count": 1674,
+      "archive_path": "pipeline/recovery/wave0_source_snapshot.tar.gz",
+      "archive_bytes": 158200641,
+      "archive_mtime": "2026-12-30T05:19:44.104Z",
+      "archive_sha256": "b9991fcbdf749854da2343ab2dbaba4b54d26cf2d12f94c878adf0692abd3862",
+      "backup_manifest_path": "BACKUP_MANIFEST.json",
+      "backup_manifest_bytes": 94913,
+      "backup_manifest_sha256": "9d0e43fda4f563c97efe58ce17df7dd6a3839208cad8f104ed416c42d3ed7dcc",
+      "backup_manifest_file_count": 1532,
+      "off_container_verified": false,
+      "operator_action": "Download pipeline/recovery/wave0_source_snapshot.tar.gz & wave0_durable_manifest.json off-container before destructive actions."
+    },
+    "zero_silent_deletes_inventory": [
+      {
+        "path": "KIZUNA_Complete_Edition.html",
+        "exists": true,
+        "bytes": 1383445,
+        "lines": 9524,
+        "mtime": "2026-12-30T02:22:40.359Z",
+        "sha256": "88a9c5ef86016f180b398f81421d39eb80fa1170cdea1c78709dd445c5d37d7d"
+      },
+      {
+        "path": "pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json",
+        "exists": false,
+        "status": "MISSING_INPUT",
+        "alternate_matches": [
+          {
+            "path": "kizuna-2-handoff/pipeline/regressions/frost_a01_a02_a04_a05_a06_frozen_golden.json",
+            "bytes": 1846,
+            "mtime": "2026-12-30T02:22:42.262Z",
+            "sha256": "00884dfba2f79b97626483cc7955b1c1cbab2b8d2b05421ca681b3c541cf1d38"
+          },
+          {
+            "path": "models/source/frost/frost_full_body_ascii_golden_v1.json",
+            "bytes": 33647,
+            "mtime": "2026-12-30T02:22:51.163Z",
+            "sha256": "d6f7aa079da8d058edee9adcf33cbc40cc01474b23ed166c70d5865b6b42f4f3"
+          }
+        ]
+      },
+      {
+        "path": "models/pack/boss_gatekeeper.kpack.json",
+        "exists": true,
+        "bytes": 119812,
+        "mtime": "2026-12-30T08:46:52.261Z",
+        "sha256": "8c144008b92e4ffdc188f711c2d4c93385107bf855c650ffbb98ad84a1e8f050",
+        "sidecar_br_bytes": 36389,
+        "sidecar_br_sha256": "b2412a3240d5bf0230fdcb607f5c10b61d5cb64533d5142732b5f77f97e07c70"
+      },
+      {
+        "path": "models/pack/boss_storm.kpack.json",
+        "exists": true,
+        "bytes": 95759,
+        "mtime": "2026-12-30T08:46:51.957Z",
+        "sha256": "4c32046e06e22d0af4d9f87806d23d69fb9e840a4db22e059272ca71bfe9f7ee",
+        "sidecar_br_bytes": 28411,
+        "sidecar_br_sha256": "197aa9f1f4991e7da1178ee479ff8a4cf3bc88344ac51775b02a90da7dc5a360"
+      },
+      {
+        "path": "models/pack/core_secrets.kpack.json",
+        "exists": true,
+        "bytes": 3375,
+        "mtime": "2026-12-30T02:22:51.160Z",
+        "sha256": "dd543022427def5309b09f986b6e4c2080d7f59817b09ec17a1f70b213be31c1",
+        "sidecar_br_bytes": 1137,
+        "sidecar_br_sha256": "4e66e991d78700973e7e68510d7d782cbd1baad47f724ab0b8c544ae0aac79c7"
+      },
+      {
+        "path": "models/pack/pack_manifest.json",
+        "exists": true,
+        "bytes": 4842,
+        "mtime": "2026-12-30T08:49:02.687Z",
+        "sha256": "298aed73edc1b854e72c9f0273a808f1476a9e849b7f2fe715745708f2f3cb95"
+      },
+      {
+        "path": "BACKUP_MANIFEST.json",
+        "exists": true,
+        "bytes": 94913,
+        "mtime": "2026-12-30T02:22:40.304Z",
+        "sha256": "9d0e43fda4f563c97efe58ce17df7dd6a3839208cad8f104ed416c42d3ed7dcc"
+      },
+      {
+        "path": "kizuna-CLEAN.html",
+        "exists": false,
+        "status": "MISSING_INPUT"
+      },
+      {
+        "path": "config/unified_style_v3.json",
+        "exists": false,
+        "status": "MISSING_INPUT"
+      }
+    ],
+    "secret_scanning_triage": {
+      "alert_1_path": "kizuna-2-handoff/firebase-applet-config.json#L4@464697f2",
+      "alert_1_present_in_workspace": false,
+      "alert_2_path": "firebase-applet-config.json#L4@5bc1ce18",
+      "alert_2_present_in_workspace": true,
+      "alert_2_ignored_in_gitignore": false,
+      "code_references": [
+        "server.js:167",
+        "server.js:1756",
+        "src/game/cloud_save.mjs:270",
+        "sandbox/drive-sync.js:20",
+        "BACKUP_MANIFEST.json:116",
+        "pipeline/recovery/wave0_durable_manifest.json:1661",
+        "docs/ARCHIVE_MANIFEST.json:1033",
+        "pipeline/ARCHIVE_MANIFEST.json:1033"
+      ],
+      "requires_operator_gate": "AWAITING_OPERATOR_GATE",
+      "reason": "Google Cloud Console HTTP-referrer/API restrictions, key rotation decision, and GitHub secret-scanning alert dismissal cannot be verified from inside this container."
+    }
+  },
+  "open_blockers": [
+    "Google Cloud Console HTTP-referrer/API restrictions & rotation check for firebase-applet-config.json alerts #1 & #2 (AWAITING_OPERATOR_GATE)",
+    "Off-container backup download of pipeline/recovery/wave0_source_snapshot.tar.gz (OPERATOR_OFF_CONTAINER_REQUIRED)",
+    "Vercel master bun run build exit 1 (latest observed commit 22da730)",
+    "3 small KPACK classifications (boss_gatekeeper/boss_storm upgraded in models/pack; core_secrets still 3375 B — audit in STAB-1)",
+    "486-test baseline (466 pass / 20 fail)",
+    "14 MP4 terrain/map audit on master vs 6 PENDING_MEDIA cinematic slots",
+    "Reconcile 8 v4.0 material profiles vs 15 WebGL banks vs 19 target materials",
+    "Missing exact pipeline/regressions/frost_a01_a02_a05_creator_approved_golden.json, kizuna-CLEAN.html, and config/unified_style_v3.json (MISSING_INPUT)"
+  ],
+  "art0_forensics": {
+    "status": "TECH_VERIFIED_READ_ONLY",
+    "verified_at": "2026-12-30T16:43:00.000Z",
+    "pipeline_split_count": 4,
+    "first_loss_stages": {
+      "HAPPI": "SOURCE/CONCEPT -> LIVE PARAMETRIC vs KPACK SPLIT (live_hero_ascii_baker.mjs uses CPU raycast capsules/ellipsoids + HD_RAMP; core_heroes.kpack.json hero_sev_base is 128x74 @ 144.7103 px/m, halfHeight 1.5341; title_citadel_scene.mjs:1909 composites Title Happi on Canvas2D over blitted WebGL2)",
+      "PLAYER_AVATARS": "RIG -> ASCII BAKE (HERO_AVATAR_RECIPES has 14 recipes: hero_sev_base & hero_sevf_base have backProp='none', while 12/14 attach boss wings/capes/tails; rasterizeSkinnedRigToAscii128 uses 3x4 subsamples/cell into 128x74 KPACK)",
+      "LINA": "MATERIAL -> RIG/ANIMATION -> ASCII BAKE (lina_solar_blade_3d.mjs builds 64 makePartMesh parts with 6 procedural detailPatterns; rebake_all_38deg_kpacks.mjs hydrateMaterialColorsForRasterizer flattens material response; KPACK shifts 128x74 neutral @ 114.374 px/m to 236x152 attack)",
+      "FROST": "ASCII BAKE (rebake_all_38deg_kpacks.mjs:191-194 bakes boss_frost.kpack.json at 108x60 for BOTH neutral & attacks instead of 128x74 / 232x144, yielding 95.7549 px/m and halfHeight 2.1063)",
+      "RONIN": "MATERIAL -> ASCII BAKE (no standalone boss_sources/ronin folder; built via BATCH1_3D_REGISTRY in kizuna_canonical_boss_adapter.mjs; rebaked at 128x74 neutral -> 232x144 attack @ 124.7121 px/m, halfHeight 3.1397)",
+      "START_SCREEN": "GPU RENDER -> COMPOSITE (renderTitleCathedral3D renders Concept C Sanctuary via WebGL2 with dynamicGrid targetCells=1152000 & 4x6 cell fallback; drawCanonicalHappiOnStage at title_citadel_scene.mjs:1909 draws Hero + projected shadow on Canvas2D outside WebGL2 depth buffer, PCF shadow map, and SHADER_PASS_MODES)"
+    }
+  },
+  "skill0_audit": {
+    "status": "TECH_VERIFIED_READ_ONLY",
+    "canonical_count": 11,
+    "canonical_root": ".github/skills",
+    "skill_library_validation_test": "7/7 PASS (tests/skill_library_validation.test.mjs)",
+    "duplicate_mirror_roots": {
+      "skills": "10 SKILL.md + 1 references dir (missing anvil2d-master-art-department; anvil2d-living-art-direction stale 5115B/ec72a235c6d7 vs 8876B/9d2b191b7406 and missing human_perception_and_compound_form_ascii.md)",
+      "github-backup/skills": "2 SKILL.md + 2 orphan references dirs without SKILL.md (webgl2-micro-ascii-shader stale 4571B/2cc25d2cbede vs 4645B/b820e679eace)"
+    },
+    "key_findings": [
+      "Zero scripts/ dirs inside any .github/skills/* module; 40/62 scripts in scripts/ and scripts/tools/ are unreferenced across skills, docs, AGENTS.md, and package.json.",
+      "AGENTS.md omits .github/skills/senior-dev-team/SKILL.md and SKILL_ALIASES.json.",
+      "build_dual_releases.mjs is cited in SKILL_ALIASES.json but not wired into package.json scripts.",
+      "anvil2d-living-art-direction conflicts with webgl_ascii_shader.mjs/human_perception_and_compound_form_ascii.md on #030408 vs bgScale=0.0, solidShadowVeil<=0.36 vs 0.0, and stale Storm Sovereign maxPerRun=0 lock.",
+      "anvil2d-master-art-department has 3 NOT_MOUNTED_ON_DISK references and delegates ecology/settlement resource logic without explicit ECO-E5/world bible linkage.",
+      "Duplicated cross-skill boilerplate (126/128 glyphs, 15 banks, 1.152M cells, Lina/Frost locks, 3-Authority Split) across 4 skills."
+    ]
+  },
+  "skill1a_consolidation": {
+    "status": "TECH_VERIFIED",
+    "updated_files": [
+      ".github/skills/anvil2d-master-art-department/SKILL.md (34L)",
+      ".github/skills/anvil2d-master-art-department/references/architecture_ecology_and_cinematic_geography.md",
+      ".github/skills/anvil2d-living-art-direction/SKILL.md (36L)",
+      ".github/skills/anvil2d-living-art-direction/references/human_perception_and_compound_form_ascii.md",
+      ".github/skills/kizuna-video-reference-craft/SKILL.md (33L)"
+    ],
+    "verification": "13/13 PASS (tests/skill_library_validation.test.mjs + tests/ecosystem_canon_and_contracts.test.mjs)"
+  },
+  "skill1b_consolidation": {
+    "status": "TECH_VERIFIED",
+    "updated_files": [
+      ".github/skills/webgl2-micro-ascii-shader-and-rle-streaming/SKILL.md (25L)",
+      ".github/skills/anvil2d-zero-gc-hot-loop/SKILL.md (26L)",
+      ".github/skills/unified-38deg-projection-and-telegraph-unity/SKILL.md (25L)",
+      ".github/skills/asymmetric-combat-fsm-and-boss-director/SKILL.md (25L)",
+      ".github/skills/modular-kpack-kmap-kwad-mod-pipeline/SKILL.md (25L)",
+      ".github/skills/authoritative-coop-lan-and-hardened-persistence/SKILL.md (24L)",
+      ".github/skills/visual-qa-verification/SKILL.md (25L)",
+      ".github/skills/senior-dev-team/SKILL.md (25L)",
+      ".github/skills/SKILL_ALIASES.json (recorded deprecatedAliases for skills/* & github-backup/skills/*)",
+      "AGENTS.md (indexed senior-dev-team & SKILL_ALIASES.json)"
+    ],
+    "verification": "19/19 PASS (skill_library_validation + reusable_engine_future_game + webgl_ascii_128_atlas), 9/9 verify_38deg_projection_unity PASS, check_lean_budgets ok=true"
+  }
+}

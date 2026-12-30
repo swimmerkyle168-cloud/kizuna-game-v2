@@ -1,0 +1,58 @@
+{
+  "WAVE_ID": "WAVE_10",
+  "TASK_ID": "FINAL_VERIFICATION_AND_STABILIZATION_STATUS",
+  "OBJECTIVE": "Execute final AGENTS.md verification gates, Living Document sync, and produce an evidence-grounded separation of engineering completeness, content completion, physical-GPU profiling status, Creator artistic approval status, and release readiness.",
+  "BASE_REVISION": "NO_GIT_REPO (exported snapshot anchored to Wave 0 /tmp recovery manifest & workspace hashes)",
+  "EXACT_FILES": [
+    "docs/ARCHITECTURE.md",
+    "docs/ART_PIPELINE.md",
+    "server.js",
+    "handoff/WAVE_6_AB_BASELINE_CHECKPOINT.json",
+    "handoff/WAVE_7_COLD_REVIEW_LEDGER.json",
+    "handoff/WAVE_8_PROFILING_AND_LAN_CHECKPOINT.json",
+    "handoff/WAVE_9_RELEASE_BUILDS_CHECKPOINT.json",
+    "handoff/WAVE_10_FINAL_STATUS_CHECKPOINT.json"
+  ],
+  "TEST_RESULTS": {
+    "npm_run_lint": "PASS (7 inline HTML scripts + all .mjs + server.js OK)",
+    "verify_38deg_projection_unity": "PASS (9/9 checks passed, 31/31 packs bakePitchDeg=38, maxErr=0.000e+0)",
+    "check_lean_budgets": "PASS (ok: true, engineLayerLeaks: 0, pspTotalGameManagedMB: 64, failures: [])",
+    "full_test_suite_98_files_sequential": "495/495 PASS (Batch 1: 238/238 PASS, Batch 2: 113/113 PASS, Batch 3: 144/144 PASS, 0 FAIL, 0 CANCELLED, 0 SKIPPED)",
+    "build_standalone": "PASS (cleanRoomOk: true, 187 files, 23.45 MB, 34/34 .br + .gz sidecars, 9/9 protected locks, /play=200, /forge=403, /sandbox=403)",
+    "build_dual_releases": "PASS (dualReleaseOk: true, kizuna_game 295 files / 631.52 MB, creator_engine 104 files / 4.60 MB, 0 core leakage, 0 broken imports)"
+  },
+  "FINAL_METRICS": {
+    "COMPLETED_REQUIREMENTS": [
+      "Wave 0: Snapshot/origin audit + zero silent delete check (34 kpacks)",
+      "Wave 1: Stub classification (boss_gatekeeper, boss_storm = INTENTIONAL_STUB; core_secrets = complete pack + restored .br sidecar)",
+      "Wave 2-4: Full test reconciliation (495/495 PASS), offline Cold Review IndexedDB persistence, shared WebGL shader failure safety & honest diagnostics",
+      "Wave 5: Extracted sandbox_runtime_loader.mjs and shader_diagnostics.mjs cleanly with re-exports and 18/18 tests",
+      "Wave 6: Identical-camera 1440x900 A/B comparison (4x6 baseline vs 6x8) preserving 1,296,000 micro-samples and 128-glyph atlas",
+      "Wave 7: Hash-locked 15-asset Cold Review Ledger separating TECH_VERIFIED, VISUAL_VERIFIED, and CREATOR_APPROVED",
+      "Wave 8B: Automated two-client WS LAN co-op loopback verification (11 overlapping ticks, 0 hash mismatches)",
+      "Wave 9: Fixed server.js standalone lazy-load of drive_backup_service.mjs; verified clean dist_standalone + dual product builds",
+      "Wave 10: Updated ARCHITECTURE.md / ART_PIPELINE.md and passed all lint, 38deg unity, lean budget, and 495-test gates"
+    ],
+    "REMAINING_BLOCKERS": [
+      "REAL_GPU_60HZ_PROFILING: Container environment uses SwiftShader software WebGL (DIAGNOSTIC_ONLY); physical consumer GPU 60 Hz frame-time sign-off cannot be executed in this container.",
+      "PHYSICAL_TWO_MACHINE_LAN: Loopback multi-client WebSocket sync verified; physical two-host Wi-Fi/LAN execution requires two hardware devices.",
+      "AUTHORED_CONTENT_AND_CREATOR_SIGNOFF: 2 intentional TBD boss packs (boss_gatekeeper, boss_storm), 6 Tier 2 video MP4/WebM slots (PENDING_RENDER), and Creator artistic approval of Concept C Citadel, Capeless Happi, 4x6 vs 6x8 preference, UI, and Opening Cinematics."
+    ],
+    "VISUAL_APPROVAL_STATUS": "VISUAL_VERIFIED_BY_CAPTURE (not self-certified; awaiting Creator verdict across 9 unapproved ledger items while 6 packs remain locked in pipeline/approved_boss_baselines.json)",
+    "OFFLINE_CREATOR_STATUS": "VERIFIED (IndexedDB persistence across browser restart, Save Note + Sync Creator Verdict, JSON export/import, offline mode guards)",
+    "TEST_PASS_RATE": "495/495 (100.0%) across all 98 test files",
+    "REAL_GPU_PERFORMANCE": "BLOCKED_ENVIRONMENT_NO_PHYSICAL_GPU (SwiftShader avgFrameMs 16.66 title / 618.15 arena classified DIAGNOSTIC_ONLY)",
+    "RELEASE_REPRODUCIBILITY": "VERIFIED (dist_standalone cleanRoomOk=true, dist/kizuna_game + dist/creator_engine dualReleaseOk=true, pinned bun.lock + package.json SHA-256 hashes)"
+  },
+  "SEPARATED_READINESS_VERDICT": {
+    "ENGINEERING_READINESS": "READY (495/495 tests pass, lint + 38deg + lean budgets + standalone/dual builds green)",
+    "CONTENT_READINESS": "PARTIAL (31/33 boss/entity packs + full 233-item lore + Tier 1 cinematics complete; boss_gatekeeper/boss_storm TBD stubs + Tier 2 MP4/WebM renders pending)",
+    "ARTISTIC_APPROVAL_READINESS": "PENDING_CREATOR_REVIEW_G14 (Citadel Concept C, 4x6 vs 6x8 choice, Capeless Happi, Cinematics, and UI await Creator verdict)",
+    "RELEASE_READINESS": "CONDITIONAL_PENDING_HARDWARE_GPU_60HZ_AND_CREATOR_SIGNOFF"
+  },
+  "VERIFICATION_AUTHORITY": {
+    "TECH_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false
+  }
+}

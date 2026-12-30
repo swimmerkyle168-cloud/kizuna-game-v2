@@ -27,6 +27,7 @@ import {
 } from '../shared/ascii_material_shaders.mjs';
 import { stampOccluderEllipse, submitLightSource } from '../engine/ascii_light_solver.mjs';
 import { getRealmArchitecturalLore } from './dacerd_story.mjs';
+import { generateDeterministicEcoPlacements } from '../shared/ecosystem_placement_rules.mjs';
 
 export const TERRAIN_SCHEMA_VERSION = '1.1.0-kizuna-painterly-terrain';
 
@@ -143,9 +144,59 @@ export const BIOME_ARCH_PALETTES = Object.freeze({
     core:  { bank: 'crystal',  baseRgb: [56, 189, 188], shadowRgb: [14, 72, 78], hiRgb: [192, 248, 244], emissive: true },
   },
   astral_sanctum: {
-    stone: { bank: 'obsidian', baseRgb: capRgbHsvSaturation([62, 56, 98]), shadowRgb: capRgbHsvSaturation([18, 14, 34]), hiRgb: capRgbHsvSaturation([142, 134, 198]) },
-    trim:  { bank: 'gold',     baseRgb: [214, 174, 74], shadowRgb: [76, 54, 18], hiRgb: [254, 234, 152], detailPattern: 'filigree' },
-    core:  { bank: 'crystal',  baseRgb: [168, 118, 248], shadowRgb: [56, 26, 108], hiRgb: [236, 218, 255], emissive: true },
+    stone: { bank: 'obsidian', baseRgb: capRgbHsvSaturation([62, 56, 98]), shadowRgb: capRgbHsvSaturation([24, 20, 46]), hiRgb: capRgbHsvSaturation([142, 134, 198]) },
+    trim:  { bank: 'gold',     baseRgb: [214, 174, 74], shadowRgb: [86, 62, 24], hiRgb: [254, 234, 152], detailPattern: 'filigree' },
+    core:  { bank: 'crystal',  baseRgb: [168, 118, 248], shadowRgb: [64, 34, 118], hiRgb: [236, 218, 255], emissive: true },
+  },
+  rime_watch_shelf: {
+    stone: { bank: 'stone',    baseRgb: capRgbHsvSaturation([62, 82, 112]), shadowRgb: capRgbHsvSaturation([24, 38, 62]), hiRgb: capRgbHsvSaturation([146, 186, 224]) },
+    trim:  { bank: 'crystal',  baseRgb: [125, 211, 252], shadowRgb: [38, 86, 126], hiRgb: [224, 246, 255], detailPattern: 'filigree' },
+    core:  { bank: 'crystal',  baseRgb: [56, 189, 248], shadowRgb: [18, 76, 124], hiRgb: [232, 250, 255], emissive: true },
+  },
+  mirror_hearth_hall: {
+    stone: { bank: 'obsidian', baseRgb: capRgbHsvSaturation([74, 54, 68]), shadowRgb: capRgbHsvSaturation([34, 22, 32]), hiRgb: capRgbHsvSaturation([142, 108, 124]) },
+    trim:  { bank: 'gold',     baseRgb: [214, 134, 68], shadowRgb: [88, 42, 22], hiRgb: [254, 214, 152], detailPattern: 'filigree' },
+    core:  { bank: 'flame',    baseRgb: [249, 115, 22], shadowRgb: [108, 36, 14], hiRgb: [254, 228, 146], emissive: true },
+  },
+  chevron_granary_nave: {
+    stone: { bank: 'stone',    baseRgb: capRgbHsvSaturation([112, 82, 48]), shadowRgb: capRgbHsvSaturation([46, 30, 18]), hiRgb: capRgbHsvSaturation([192, 148, 86]) },
+    trim:  { bank: 'gold',     baseRgb: [228, 172, 58], shadowRgb: [94, 60, 18], hiRgb: [255, 228, 138], detailPattern: 'filigree' },
+    core:  { bank: 'crystal',  baseRgb: [251, 191, 36], shadowRgb: [118, 72, 16], hiRgb: [255, 242, 182], emissive: true },
+  },
+  honeybear_pantry_crypt: {
+    stone: { bank: 'stone',    baseRgb: capRgbHsvSaturation([104, 74, 40]), shadowRgb: capRgbHsvSaturation([44, 28, 14]), hiRgb: capRgbHsvSaturation([186, 138, 72]) },
+    trim:  { bank: 'gold',     baseRgb: [234, 179, 8], shadowRgb: [96, 66, 14], hiRgb: [254, 240, 138], detailPattern: 'filigree' },
+    core:  { bank: 'flame',    baseRgb: [245, 158, 11], shadowRgb: [112, 58, 12], hiRgb: [255, 236, 164], emissive: true },
+  },
+  voltaic_brass_pit: {
+    stone: { bank: 'metal',    baseRgb: capRgbHsvSaturation([66, 74, 96]), shadowRgb: capRgbHsvSaturation([26, 30, 48]), hiRgb: capRgbHsvSaturation([142, 154, 186]) },
+    trim:  { bank: 'gold',     baseRgb: [218, 176, 56], shadowRgb: [86, 64, 18], hiRgb: [254, 232, 128], detailPattern: 'filigree' },
+    core:  { bank: 'crystal',  baseRgb: [250, 204, 21], shadowRgb: [104, 82, 16], hiRgb: [255, 248, 184], emissive: true },
+  },
+  ledger_archive_hall: {
+    stone: { bank: 'obsidian', baseRgb: capRgbHsvSaturation([58, 68, 96]), shadowRgb: capRgbHsvSaturation([24, 28, 48]), hiRgb: capRgbHsvSaturation([132, 148, 192]) },
+    trim:  { bank: 'gold',     baseRgb: [188, 152, 82], shadowRgb: [72, 52, 24], hiRgb: [242, 218, 156], detailPattern: 'filigree' },
+    core:  { bank: 'crystal',  baseRgb: [96, 165, 250], shadowRgb: [32, 62, 118], hiRgb: [214, 234, 255], emissive: true },
+  },
+  sunken_timber_quay: {
+    stone: { bank: 'wood',     baseRgb: capRgbHsvSaturation([48, 72, 86]), shadowRgb: capRgbHsvSaturation([20, 32, 44]), hiRgb: capRgbHsvSaturation([112, 154, 176]) },
+    trim:  { bank: 'metal',    baseRgb: [92, 132, 142], shadowRgb: [32, 52, 60], hiRgb: [168, 214, 224] },
+    core:  { bank: 'crystal',  baseRgb: [34, 211, 238], shadowRgb: [14, 86, 108], hiRgb: [204, 250, 255], emissive: true },
+  },
+  tristram_stone_barrow: {
+    stone: { bank: 'stone',    baseRgb: capRgbHsvSaturation([66, 76, 72]), shadowRgb: capRgbHsvSaturation([28, 36, 34]), hiRgb: capRgbHsvSaturation([138, 156, 146]) },
+    trim:  { bank: 'wood',     baseRgb: [96, 118, 74], shadowRgb: [36, 48, 26], hiRgb: [172, 206, 132] },
+    core:  { bank: 'crystal',  baseRgb: [163, 230, 53], shadowRgb: [58, 92, 18], hiRgb: [236, 252, 188], emissive: true },
+  },
+  celestial_loom_deck: {
+    stone: { bank: 'obsidian', baseRgb: capRgbHsvSaturation([76, 54, 108]), shadowRgb: capRgbHsvSaturation([32, 22, 52]), hiRgb: capRgbHsvSaturation([164, 132, 214]) },
+    trim:  { bank: 'gold',     baseRgb: [228, 182, 92], shadowRgb: [88, 62, 24], hiRgb: [255, 236, 168], detailPattern: 'filigree' },
+    core:  { bank: 'crystal',  baseRgb: [232, 121, 249], shadowRgb: [92, 34, 112], hiRgb: [252, 218, 255], emissive: true },
+  },
+  clockwork_oracle_spire: {
+    stone: { bank: 'obsidian', baseRgb: capRgbHsvSaturation([64, 62, 104]), shadowRgb: capRgbHsvSaturation([26, 24, 48]), hiRgb: capRgbHsvSaturation([148, 144, 204]) },
+    trim:  { bank: 'gold',     baseRgb: [234, 179, 58], shadowRgb: [92, 66, 18], hiRgb: [255, 234, 148], detailPattern: 'filigree' },
+    core:  { bank: 'crystal',  baseRgb: [251, 191, 36], shadowRgb: [108, 74, 16], hiRgb: [255, 244, 190], emissive: true },
   },
 });
 
@@ -440,6 +491,13 @@ export function buildArenaLayoutForWave(wave = 1) {
 
   const realmLore = getRealmArchitecturalLore(biome.id);
 
+  const heroSpawn = Object.freeze({ x: centerX, y: Math.round(walkY + walkH * 0.72) });
+  const bossSpawn = Object.freeze({ x: centerX, y: Math.round(walkY + walkH * 0.30) });
+  const ecosystemProps = generateBiomeEcosystemProps(biome.id, dims.width, dims.height, Math.max(1, Number(wave) || 1), {
+    heroSpawn,
+    bossSpawn,
+  });
+
   return Object.freeze({
     schemaVersion: TERRAIN_SCHEMA_VERSION,
     wave: Math.max(1, Number(wave) || 1),
@@ -453,8 +511,8 @@ export function buildArenaLayoutForWave(wave = 1) {
     scale: dims.scale,
     walkableRect: Object.freeze({ x: walkX, y: walkY, w: walkW, h: walkH }),
     cameraBounds: Object.freeze({ minX: 0, minY: 0, maxX: dims.width, maxY: dims.height }),
-    heroSpawn: Object.freeze({ x: centerX, y: Math.round(walkY + walkH * 0.72) }),
-    bossSpawn: Object.freeze({ x: centerX, y: Math.round(walkY + walkH * 0.30) }),
+    heroSpawn,
+    bossSpawn,
     eliteZones: Object.freeze([
       Object.freeze({ x: Math.round(walkX + walkW * 0.22), y: Math.round(walkY + walkH * 0.28), radius: 72 }),
       Object.freeze({ x: Math.round(walkX + walkW * 0.78), y: Math.round(walkY + walkH * 0.28), radius: 72 }),
@@ -462,6 +520,7 @@ export function buildArenaLayoutForWave(wave = 1) {
     secretAnchor: Object.freeze({ x: Math.round(walkX + walkW * 0.5), y: Math.round(walkY + walkH * 0.14) }),
     pillars,
     material: mat,
+    ecosystemProps,
   });
 }
 
@@ -893,6 +952,33 @@ export function generateBiomeObstacles(biomeId = 'obsidian_courtyard', arenaW = 
 }
 
 /**
+ * ECO-E5: Extends the existing arena obstacle/layout pipeline with deterministic,
+ * habitat-validated ecological micro-props (zero competing world generator!).
+ */
+export function generateBiomeEcosystemProps(
+  biomeId = 'obsidian_courtyard',
+  arenaW = ENGINE_CONSTANTS.ARENA_W,
+  arenaH = ENGINE_CONSTANTS.ARENA_H,
+  seed = 1,
+  opts = null
+) {
+  const bId = BIOME_ARCH_PALETTES[biomeId] ? biomeId : 'obsidian_courtyard';
+  const obs = Array.isArray(opts?.obstacles)
+    ? opts.obstacles
+    : generateBiomeObstacles(bId, arenaW, arenaH, seed);
+  return generateDeterministicEcoPlacements({
+    biomeId: bId,
+    seed,
+    arenaW,
+    arenaH,
+    obstacles: obs,
+    heroSpawn: opts?.heroSpawn || null,
+    bossSpawn: opts?.bossSpawn || null,
+    maxProps: Number(opts?.maxProps) > 0 ? Number(opts.maxProps) : 24,
+  });
+}
+
+/**
  * Smooth circle-vs-obstacle pushout & slide so Happi, mobs, and bosses glide effortlessly around kiting cover.
  */
 export function resolveCircleObstacleCollisions(entity, obstacles, entityRadius = 18) {
@@ -1086,11 +1172,14 @@ export function getHdAsciiObstacleStamp(biomeId = 'obsidian_courtyard', variant 
       const py = Math.round(pad + r * cellH);
       const boxW = Math.max(1, Math.round(pad + (c + 1) * cellW) - px);
       const boxH = Math.max(1, Math.round(pad + (r + 1) * cellH) - py);
-      // Material-tinted backing strictly on occupied pillar cells (no heavy flat black halo)
+      // Strictly neutral obsidian occlusion backing; pigment and shading come purely from ASCII glyphs
       if ('imageSmoothingEnabled' in octx) octx.imageSmoothingEnabled = false;
-      octx.fillStyle = rgbStr(cr * 0.20, cg * 0.20, cb * 0.24, 0.86);
+      octx.fillStyle = 'rgba(4, 6, 11, 0.90)';
       octx.fillRect(px, py, boxW, boxH);
-      octx.fillStyle = rgbStr(cr, cg, cb, isCore ? 0.98 : 0.94);
+      const gr = Math.min(255, Math.round(cr * 1.16 + 8));
+      const gg = Math.min(255, Math.round(cg * 1.16 + 8));
+      const gb = Math.min(255, Math.round(cb * 1.16 + 8));
+      octx.fillStyle = rgbStr(gr, gg, gb, isCore ? 0.99 : 0.96);
       octx.fillText(ch, px, py);
     }
   }
@@ -1358,6 +1447,7 @@ export function getTiledBiomeFloorChunk(biome, mapTier = '', opts = null) {
     ambRgb: [0.22, 0.24, 0.34],
     edgeThreshold: 0.32,
     underAlpha: 0.90,
+    isFloorTile: true,
   });
 
   // 2. Subtle architectural rune medallion at tile center (aids spatial speed reading while scrolling!)

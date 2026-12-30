@@ -1,0 +1,68 @@
+{
+  "WAVE_ID": "WAVE_9",
+  "TASK_ID": "INDEPENDENT_STANDALONE_AND_DUAL_PRODUCT_RELEASE_BUILDS",
+  "OBJECTIVE": "Build and verify clean-room standalone server (dist_standalone) and separated dual products (dist/kizuna_game and dist/creator_engine) with zero KIZUNA core leakage and verified production boot/isolation.",
+  "BASE_REVISION": "NO_GIT_REPO",
+  "EXACT_FILES": [
+    "server.js",
+    "dist_standalone/RELEASE_MANIFEST.json",
+    "dist/kizuna_game/RELEASE_MANIFEST.json",
+    "dist/creator_engine/RELEASE_MANIFEST.json",
+    "pipeline/releases/dual_release_manifest.json",
+    "handoff/WAVE_9_RELEASE_BUILDS_CHECKPOINT.json"
+  ],
+  "ROOT_CAUSE": "server.js had a static top-level ES import of ./src/server/drive_backup_service.mjs, causing dist_standalone/server.js to crash on boot when dev modules were stripped. Converted to dev-guarded dynamic loader getDriveBackupServiceModule() matching glb_asset_store / nano_banana_service / studio_review_notes_sync.",
+  "BUILD_ARTIFACTS_AND_HASHES": {
+    "package_json_sha256": "6f85ab476e2514fe1045314496b9eecad28f587888bc3b5ea31c9d6e9fef93db",
+    "bun_lock_sha256": "69ec84ced8a4c023d61562d4ee8185147b7036fc6f73fec6d1dba015c5863ded",
+    "dist_standalone": {
+      "manifestPath": "dist_standalone/RELEASE_MANIFEST.json",
+      "manifestSha256": "b5125a9d0ecdc34b74c5fac013df5ca1c1b42dd5f4daa3f9e7dfd3e1800ba5a3",
+      "files": 187,
+      "totalMB": 23.45,
+      "brSidecars": 34,
+      "gzSidecars": 34,
+      "protectedLocksPassed": "9/9",
+      "standaloneBoot": {
+        "ok": true,
+        "playStatus": 200,
+        "hasStandaloneFlag": true,
+        "forgeStatus": 403,
+        "sandboxStatus": 403,
+        "packManifestStatus": 200
+      },
+      "cleanRoomOk": true
+    },
+    "dist_kizuna_game": {
+      "manifestPath": "dist/kizuna_game/RELEASE_MANIFEST.json",
+      "manifestSha256": "069a02de17e4d3dcee3da05c8e11dfe1a722a77972aed13a1259fad6b91301a2",
+      "version": "1.0.0-rc1",
+      "files": 295,
+      "totalMB": 631.52,
+      "strippedToolsAbsent": true,
+      "hardcodedSecretHits": 0,
+      "securityAuditOk": true
+    },
+    "dist_creator_engine": {
+      "manifestPath": "dist/creator_engine/RELEASE_MANIFEST.json",
+      "manifestSha256": "cdb7476cc15f63cee3ebd1c455e60dfd3ed0611a944b9e3e1528f6cd2e3bd4fd",
+      "version": "1.0.0",
+      "files": 104,
+      "totalMB": 4.6,
+      "coreLeakageHits": 0,
+      "brokenRelativeImports": 0,
+      "hardcodedSecretHits": 0,
+      "securityAuditOk": true,
+      "standaloneDemoExecution": "node dist/creator_engine/examples/non_kizuna_engine_demo/demo.mjs -> ok: true, hitTick: 37, exportReloadOk: true"
+    },
+    "dual_release_manifest_sha256": "7b1bec1831a10b8870b27c5a1dd54ec3b03868c926996cf295b22b2af2e49633",
+    "dualReleaseOk": true
+  },
+  "ROLLBACK": "Delete dist_standalone/ and dist/ directories; revert getDriveBackupServiceModule() in server.js.",
+  "VERIFICATION_AUTHORITY": {
+    "TECH_VERIFIED": true,
+    "VISUAL_VERIFIED": false,
+    "CREATOR_APPROVED": false
+  },
+  "NEXT_READY_TASK": "WAVE 10: Final AGENTS.md verification gates (lint, 38deg unity, lean budgets, full npm run test:all) and Final Status Checkpoint"
+}

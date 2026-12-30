@@ -370,29 +370,50 @@
     }
     body:not(.dev-mode) #hud-boss-deck { display: none; }
 
-    /* Always-Visible Unified Creator Workspace Top Bar (Dev / Preview Mode) */
+    /* Clean 3-Zone Unified Creator Workspace Top Bar (Dev / Preview Mode) */
     #creator-topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 80;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 0 8px; overflow: hidden; box-sizing: border-box;
-      background: rgba(7, 8, 13, 0.92);
-      border-bottom: 1px solid rgba(138, 103, 48, 0.55);
-      font-family: var(--kz-font-mono, "JetBrains Mono", monospace);
-      font-size: 10.5px; letter-spacing: 0.04em;
+      position: fixed; top: 0; left: 0; right: 0; height: 38px; z-index: 80;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+      padding: 0 20px; overflow: hidden; box-sizing: border-box;
+      background: rgba(7, 9, 14, 0.94);
+      border-bottom: 1px solid rgba(154, 120, 58, 0.42);
+      font-family: var(--kz-font-sans, "Plus Jakarta Sans", system-ui, sans-serif);
+      font-size: 11px; letter-spacing: 0.04em;
     }
     body.prod-locked #creator-topbar { display: none; }
-    .ctb-brand { color: #f6e08e; font-weight: 800; white-space: nowrap; flex-shrink: 0; font-size: 10.5px; }
-    .ctb-links { display: flex; align-items: center; gap: 3px; flex: 1 1 auto; min-width: 0; overflow: hidden; scrollbar-width: none; }
-    .ctb-links::-webkit-scrollbar { display: none; }
+    .ctb-brand {
+      font-family: var(--kz-font-display, "Cinzel", Georgia, serif);
+      color: #f6e08e; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      font-size: 12.5px; letter-spacing: 0.18em; justify-self: start;
+    }
+    .ctb-links {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      min-width: 0; overflow: hidden; justify-self: center;
+    }
+    .ctb-actions {
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      min-width: 0; justify-self: end;
+    }
     .ctb-link {
       color: #cbd5e1; text-decoration: none; white-space: nowrap; flex-shrink: 0;
-      padding: 3px 6px; border: 1px solid transparent; border-radius: 2px;
-      font-size: 10px; font-weight: 700; transition: border-color 0.12s, color 0.12s;
+      padding: 5px 10px; border: 1px solid transparent; border-radius: 2px;
+      background: transparent;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+      transition: border-color 0.14s, color 0.14s, background 0.14s;
     }
-    .ctb-link:hover { border-color: rgba(212, 169, 56, 0.65); color: #f6e08e; }
-    .ctb-link.active { border-color: #d4a938; color: #f6e08e; background: rgba(212, 169, 56, 0.12); }
-    .ctb-sync { color: #6ee7b7; font-size: 9.5px; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-    body:not(.prod-locked) #hud { top: 34px; }
+    .ctb-link:hover { border-color: rgba(212, 169, 56, 0.48); color: #f6e08e; background: rgba(212, 169, 56, 0.07); }
+    .ctb-link.active { border-color: rgba(212, 169, 56, 0.72); color: #f6e08e; background: rgba(212, 169, 56, 0.13); }
+    .ctb-action-btn {
+      color: #e2e8f0; text-decoration: none; white-space: nowrap; flex-shrink: 0;
+      padding: 4px 10px; border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 2px;
+      background: rgba(15, 20, 30, 0.72); cursor: pointer;
+      font-family: var(--kz-font-mono, "JetBrains Mono", monospace);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+      transition: border-color 0.14s, color 0.14s;
+    }
+    .ctb-action-btn:hover { border-color: rgba(212, 169, 56, 0.7); color: #f6e08e; }
+    .ctb-sync { display: none; }
+    body:not(.prod-locked) #hud { top: 38px; }
 
     #announce-banner {
       align-self: center;
@@ -779,7 +800,7 @@
     #hud.cutscene-letterbox-active .hud-top,
     #hud.cutscene-letterbox-active .dacer-lore-strip,
     #hud.cutscene-letterbox-active .hud-bottom {
-      opacity: 0;
+      opacity: 0 !important;
       pointer-events: none;
       transition: opacity 160ms ease;
     }
@@ -1104,26 +1125,50 @@
         0 28px 72px rgba(0, 0, 0, 0.92);
     }
     .title-modal {
-      width: min(306px, 24vw, 92vw);
-      max-height: 92vh;
-      overflow: hidden;
+      width: min(312px, 27vw, calc(100vw - 44px));
+      max-height: calc(100vh - 76px);
+      overflow-y: auto;
+      overflow-x: hidden;
       text-align: center;
-      padding: 10px 14px 9px;
+      padding: 20px 20px 16px;
       scrollbar-width: none;
     }
     .title-modal::-webkit-scrollbar { display: none; }
-    .title-modal .title-menu-stack { gap: 4px; margin: 6px auto 5px; width: 100%; }
+    .title-modal .title-menu-stack { gap: 7px; margin: 14px auto 10px; width: 100%; }
     .title-modal .title-menu-stack .btn-primary {
-      font-size: 13.5px; padding: 7px 12px; min-height: 32px; letter-spacing: 0.12em;
+      font-size: 13.5px; padding: 10px 14px; min-height: 38px; letter-spacing: 0.14em;
     }
-    .title-modal .title-menu-stack .btn-gold,
+    .title-modal .title-menu-stack .btn-gold {
+      font-size: 11.5px; letter-spacing: 0.1em; padding: 8px 12px; min-height: 34px;
+    }
     .title-modal .title-menu-stack .btn-secondary {
-      font-size: 11px; letter-spacing: 0.06em; padding: 5px 10px; min-height: 27px;
+      font-size: 11px; letter-spacing: 0.06em; padding: 7px 10px; min-height: 32px;
     }
-    .title-modal h1.logo { font-size: clamp(26px, 2.8vw, 36px); }
-    .title-modal .subtitle { font-size: 11px; margin: 2px 0 6px; }
-    .title-modal .title-slot-meta { font-size: 10.5px; margin-top: 4px; }
-    .title-modal .controls-strip { margin-top: 5px; padding-top: 5px; font-size: 9.5px; gap: 3px 6px; }
+    .title-secondary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%;
+    }
+    .title-utility-links {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 4px 12px; margin: 12px 0 8px; padding-top: 11px;
+      border-top: 1px solid rgba(138, 103, 48, 0.28);
+    }
+    .title-util-link {
+      background: transparent; border: none; padding: 3px 2px; margin: 0;
+      color: #b7c2d4; font-family: var(--kz-font-sans, "Plus Jakarta Sans", system-ui, sans-serif);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      cursor: pointer; transition: color 0.14s ease;
+    }
+    .title-util-link:hover { color: #f6e08e; }
+    .title-util-sep { color: rgba(138, 103, 48, 0.55); font-size: 10px; user-select: none; }
+    .title-modal h1.logo { font-size: clamp(26px, 2.5vw, 34px); margin: 2px 0 5px; }
+    .title-modal .subtitle { font-size: 11.5px; line-height: 1.42; margin: 2px 0 6px; color: rgba(231, 217, 180, 0.88); }
+    .title-modal .title-slot-meta { font-size: 10.5px; margin-top: 4px; color: #8c9bb0; }
+    .title-modal .controls-strip.title-controls-quiet {
+      margin-top: 10px; padding-top: 8px; font-size: 9.5px; gap: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      color: rgba(164, 178, 198, 0.72); letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
     h1.logo {
       margin: 0; font-size: clamp(32px, 3.6vw, 44px); font-weight: 800; letter-spacing: 0.24em;
       padding-left: 0.24em;
@@ -1287,19 +1332,18 @@
 </head>
 <body data-state="title">
   <nav id="creator-topbar" aria-label="Creator Workspace">
-    <span class="ctb-brand">KIZUNA ENGINE</span>
+    <span class="ctb-brand">KIZUNA</span>
     <div class="ctb-links">
       <a class="ctb-link active" href="/KIZUNA.html">Play</a>
-      <a class="ctb-link" href="/KIZUNA_CREATOR_SANDBOX.html">Boss Sandbox</a>
-      <a class="ctb-link" href="/KIZUNA_CHARACTER_FORGE.html">Character Forge</a>
-      <a class="ctb-link" href="/KIZUNA_CHARACTER_FORGE.html?tab=items">Item Forge</a>
-      <a class="ctb-link" href="/KIZUNA_CHARACTER_FORGE.html?tab=catalog">Part Catalog</a>
+      <a class="ctb-link" href="/KIZUNA_CREATOR_SANDBOX.html?tab=character">Unified Forge</a>
       <a class="ctb-link" href="/KIZUNA_COLD_REVIEW.html">Inspector</a>
-      <a id="ctb-drive-backup" class="ctb-link" href="/drive-backup" style="background:#151b26;border-color:rgba(245,158,11,0.5);color:#fbbf24;">Drive Backup</a>
     </div>
-    <button id="ctb-import-kwad" type="button" class="ctb-link" style="cursor:pointer;background:#151b26;border-color:rgba(56,189,248,0.45);color:#bae6fd;">Import Mod (.kwad)</button>
-    <button id="ctb-visual-mode" type="button" class="ctb-link" style="cursor:pointer;background:#151b26;border-color:rgba(212,169,56,0.45);color:#f3e5b5;">MODE: CANDIDATE</button>
-    <span id="ctb-sync-badge" class="ctb-sync">LIVE SYNC: ON</span>
+    <div class="ctb-actions">
+      <button id="ctb-visual-mode" type="button" class="ctb-action-btn" style="border-color:rgba(212,169,56,0.45);color:#f3e5b5;">MODE: CANDIDATE</button>
+      <a id="ctb-drive-backup" class="ctb-action-btn" href="/drive-backup" style="border-color:rgba(245,158,11,0.38);color:#fbbf24;">Backup</a>
+      <button id="ctb-import-kwad" type="button" style="display:none" aria-hidden="true">Import Mod</button>
+      <span id="ctb-sync-badge" class="ctb-sync" aria-hidden="true"></span>
+    </div>
   </nav>
   <input id="inp-kwad-mod-file" type="file" accept=".json,.kwad.json" style="display:none" />
   <div id="stage-wrap">
@@ -1479,53 +1523,55 @@
   <div id="screen-title" class="overlay title-screen-monumental">
     <canvas id="title-scene-canvas" class="kz-scene-canvas" aria-hidden="true"></canvas>
     <button type="button" id="btn-title-toggle-ui" class="title-view-toggle" aria-pressed="false" title="Toggle menu visibility to view the Citadel artwork">Hide UI</button>
-    <button type="button" id="btn-title-dev-tools" class="dev-tools-launcher" aria-label="Developer Tools">⚙ DEVELOPER TOOLS</button>
-    <button type="button" id="btn-title-drive-backup" class="dev-tools-launcher" style="right:195px;border-color:rgba(245,158,11,0.55);color:#fbbf24;background:rgba(24,19,10,0.88);" aria-label="Drive Backup">📦 DRIVE BACKUP</button>
+    <button type="button" id="btn-title-dev-tools" class="dev-tools-launcher" style="display:none !important" aria-hidden="true">Developer Tools</button>
+    <button type="button" id="btn-title-drive-backup" class="dev-tools-launcher" style="display:none !important" aria-hidden="true">Drive Backup</button>
     <div class="modal title-modal">
-      <svg width="68" height="44" viewBox="0 0 86 54" aria-hidden="true" style="margin:0 auto 2px;display:block">
+      <svg width="64" height="40" viewBox="0 0 86 54" aria-hidden="true" style="margin:0 auto 4px;display:block">
         <line x1="2" y1="27" x2="22" y2="27" stroke="#8a6730" stroke-width="1"/>
         <line x1="64" y1="27" x2="84" y2="27" stroke="#8a6730" stroke-width="1"/>
         <circle cx="43" cy="27" r="21" fill="none" stroke="#5c4420" stroke-width="1" stroke-dasharray="3 3"/>
-        <path d="M43 4 L64 27 L43 50 L22 27 Z" fill="#0a0b10" stroke="#d4a938" stroke-width="1.5"/>
-        <path d="M43 11 L57 27 L43 43 L29 27 Z" fill="none" stroke="#8a6730" stroke-width="1"/>
-        <circle cx="43" cy="27" r="5" fill="#38bdf8" fill-opacity="0.9"/>
-        <circle cx="43" cy="27" r="2" fill="#f0f9ff"/>
+        <path d="M43 4 L64 27 L43 50 L22 27 Z" fill="#0a0d12" stroke="#d4a938" stroke-width="1.5"/>
+        <path d="M43 11 L57 27 L43 43 L29 27 Z" fill="none" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1"/>
+        <circle cx="43" cy="27" r="5" fill="#5eead4" fill-opacity="0.9"/>
+        <circle cx="43" cy="27" r="2" fill="#f0fdfa"/>
         <polygon points="43,1 45,6 41,6" fill="#f6e08e"/>
         <polygon points="43,53 45,48 41,48" fill="#f6e08e"/>
       </svg>
-      <div class="kz-divider" style="margin:2px auto 6px;max-width:290px">I · ARCHIVE OF DACER · XXXI</div>
+      <div class="kz-divider" style="margin:2px auto 6px;max-width:250px">I · ARCHIVE OF DACER · XXXI</div>
       <h1 class="logo">KIZUNA</h1>
-      <div class="subtitle">“Five Signs keep the deeper lock shut — find Sahra beyond the mirror.”</div>
+      <div class="subtitle">“Five Signs keep the deeper lock shut — find Sahra beyond the jade gate.”</div>
 
-      <div class="title-menu-stack" style="margin:8px auto 6px;gap:5px">
+      <div class="title-menu-stack">
         <button type="button" class="btn-primary" id="btn-title-start-game" data-start="true">START GAME</button>
         <button type="button" class="btn-gold" id="btn-title-hub">CITADEL CAMP</button>
         <button type="button" class="btn-gold" id="resume-run-btn" style="display:none">CONTINUE</button>
         <button type="button" class="btn-gold" id="start-ngplus-btn" style="display:none">ENTER NG+</button>
         <button type="button" class="btn-gold" id="title-stash-btn" style="display:none">CROSS-RUN STASH</button>
         <button type="button" class="btn-secondary" id="title-codex-btn" style="display:none">CODEX / BESTIARY</button>
-        <button type="button" class="btn-secondary" id="title-cinema-btn">CINEMA GALLERY</button>
         <button type="button" class="btn-gold" id="title-invaders-btn" style="display:none">SPACE INVADERS TRIBUTE</button>
-        <button type="button" class="btn-secondary" id="title-lan-btn">LAN CO-OP (1–4)</button>
-        <button type="button" class="btn-secondary" id="title-settings-btn">SETTINGS</button>
-        <button type="button" class="btn-secondary" id="title-import-kwad-btn">LOAD MOD (.KWAD)</button>
-        <button type="button" class="btn-secondary" id="title-mod-manager-btn">MOD MANAGER</button>
+        <div class="title-secondary-grid">
+          <button type="button" class="btn-secondary" id="title-lan-btn">LAN CO-OP</button>
+          <button type="button" class="btn-secondary" id="title-settings-btn">SETTINGS</button>
+        </div>
         <button type="button" class="btn-secondary" id="title-pwa-install-btn" style="display:none">INSTALL APP</button>
-        <button type="button" class="btn-secondary" id="title-manual-btn">MANUAL &amp; BREAKPOINTS</button>
-        <button type="button" class="btn-secondary" id="title-exit-btn">EXIT</button>
+        <button type="button" id="title-import-kwad-btn" style="display:none" aria-hidden="true">LOAD MOD (.KWAD)</button>
+      </div>
+
+      <div class="title-utility-links" role="navigation" aria-label="Additional Menu Options">
+        <button type="button" class="title-util-link" id="title-cinema-btn">Cinema</button>
+        <span class="title-util-sep" aria-hidden="true">·</span>
+        <button type="button" class="title-util-link" id="title-mod-manager-btn">Mods</button>
+        <span class="title-util-sep" aria-hidden="true">·</span>
+        <button type="button" class="title-util-link" id="title-manual-btn">Manual</button>
+        <span class="title-util-sep" aria-hidden="true">·</span>
+        <button type="button" class="title-util-link" id="title-exit-btn">Exit</button>
       </div>
 
       <div id="title-slot-status" class="title-slot-meta">Select START GAME to choose or create a Save File.</div>
       <div id="title-exit-note" class="title-slot-meta" style="color:#f6dc82;min-height:12px"></div>
 
-      <div class="controls-strip" style="margin-top:6px;padding-top:6px;font-size:10px;gap:4px 8px">
-        <span><span class="kbd">WASD</span> Move</span>
-        <span><span class="kbd">Mouse</span> Aim</span>
-        <span><span class="kbd">Space / RMB</span> Dash</span>
-        <span><span class="kbd">Auto</span> Signature</span>
-        <span><span class="kbd">1 / 2</span> Lock</span>
-        <span><span class="kbd">Q</span> Potion</span>
-        <span><span class="kbd">F / G</span> Gear</span>
+      <div class="controls-strip title-controls-quiet">
+        WASD Move · Mouse Aim · Space Dash · Q Heal
       </div>
     </div>
   </div>
@@ -1953,19 +1999,19 @@
       </div>
       <div class="dev-tools-grid">
         <a class="dev-tool-card" href="/KIZUNA_CREATOR_SANDBOX.html">
-          <strong>BOSS SANDBOX</strong>
-          <span>Test individual bosses, A01–A07 attacks, frame-by-frame playback, collision hitboxes, telegraphs &amp; projectiles.</span>
+          <strong>UNIFIED FORGE · BOSS SANDBOX</strong>
+          <span>Test bosses, A01–A07 attacks, frame-by-frame playback, collision hitboxes, telegraphs &amp; projectiles.</span>
         </a>
-        <a class="dev-tool-card" href="/KIZUNA_CHARACTER_FORGE.html">
-          <strong>CHARACTER FORGE</strong>
-          <span>Sculpt, inspect, and export 8-direction ASCII heroes, mobs, and boss rigs with socket placement.</span>
+        <a class="dev-tool-card" href="/KIZUNA_CREATOR_SANDBOX.html?tab=character">
+          <strong>UNIFIED FORGE · CHARACTER FORGE</strong>
+          <span>Sculpt, inspect, and export 8-direction ASCII heroes, mobs, and boss rigs inside Unified Forge.</span>
         </a>
-        <a class="dev-tool-card" href="/KIZUNA_CHARACTER_FORGE.html?tab=items">
-          <strong>ITEM FORGE</strong>
-          <span>Inspect and calibrate all 233 named relics, weapons, shields, charms, aura states, and craftsmanship detail.</span>
+        <a class="dev-tool-card" href="/KIZUNA_CREATOR_SANDBOX.html?tab=item">
+          <strong>UNIFIED FORGE · ITEM FORGE (233)</strong>
+          <span>Inspect and calibrate all 233 named relics, weapons, shields, charms, and craftsmanship detail.</span>
         </a>
         <a class="dev-tool-card" href="/KIZUNA_COLD_REVIEW.html">
-          <strong>COLD REVIEW</strong>
+          <strong>COLD REVIEW INSPECTOR</strong>
           <span>Multi-tier visual &amp; gameplay review across Rotation I/II, NG+, and approved benchmark locks.</span>
         </a>
         <a class="dev-tool-card" href="/KIZUNA_COLD_REVIEW.html#combat-calibration">
@@ -1974,7 +2020,7 @@
         </a>
         <a class="dev-tool-card" href="/drive-backup" style="border-color:rgba(245,158,11,0.35);">
           <strong style="color:#f59e0b">GOOGLE DRIVE BACKUP</strong>
-          <span>One-click backup: download entire 1,736+ file codebase &amp; assets into a single Google Drive folder.</span>
+          <span>One-click backup: download the entire codebase &amp; assets into a single Google Drive folder.</span>
         </a>
       </div>
       <div style="margin-top:14px;padding-top:10px;border-top:1px solid #2b2213">
@@ -2003,7 +2049,7 @@
 
   <script type="module">
     import {
-      ENGINE_CONSTANTS, PSP_MEMORY_BUDGET_BYTES, SEPARATED_MEMORY_BUDGETS, LOCKED_SACRED_VICTORY_LINE, D2_IAS_BREAKPOINTS_PCT,
+      ENGINE_CONSTANTS, PSP_MEMORY_BUDGET_BYTES, SEPARATED_MEMORY_BUDGETS, LOCKED_SACRED_VICTORY_LINE, resolveEndingDialogue, D2_IAS_BREAKPOINTS_PCT,
       createSeededRng, triggerBufferedAction, getArenaDimensionsForWave, getBiomeForWave,
     } from '/src/game/contracts.mjs';
     import { screenToFloor, FLOOR_SQUASH } from '/src/shared/projection_38deg.mjs';
@@ -2075,7 +2121,7 @@
       BASE_DROP_SKILLS_8, MOB_TO_DROP_SKILL_MAP, DROP_SKILL_COMBINATIONS_36, ELEMENTAL_REACTIONS_CATALOG,
     } from '/src/game/player_projectiles_and_skills.mjs';
     import { renderHeroPortraitWithAppearance } from '/src/game/hero_avatar_rig.mjs';
-    import { renderHeroPortrait3D, setThreeWorldPerfProbeEnabled, getLastRenderStats, getThreeWorldDiagnostics, getGpuMemoryEstimate } from '/src/shared/three_world_scenes.mjs';
+    import { renderHeroPortrait3D, setThreeWorldPerfProbeEnabled, getLastRenderStats, getThreeWorldDiagnostics, getGpuMemoryEstimate, subscribeShaderDiagnostics, getGlobalShaderDiagnostics } from '/src/shared/three_world_scenes.mjs';
     import { sharedItemIconAtlas } from '/src/game/item_art_engine.mjs';
     import { sharedArtifactInspector } from '/src/game/artifact_inspector.mjs';
     import {
@@ -2108,10 +2154,26 @@
     import { createEngineProfilerInsights, drawProfilerHudOverlay } from '/src/game/engine_profiler_insights.mjs';
     import { BOSS_ENHANCEMENT_SCHEMA_VERSION } from '/src/game/boss_enhancement_layer.mjs';
     import { buildArenaLayoutForWave, registerCustomBiomePreset, clearCustomBiomePresets } from '/src/game/terrain_arena_system.mjs';
+    import { ECO_LORE_AND_GAMEPLAY_HOOKS } from '/src/shared/ecosystem_placement_rules.mjs';
     import { renderDropRelicPortrait } from '/src/game/drop_artifact_engine.mjs';
 
     window.__KIZUNA_MODULE_BOOTED__ = true;
     try { sessionStorage.removeItem('kizuna_sw_v2_recovered'); } catch (_) {}
+    subscribeShaderDiagnostics((diag) => {
+      const badge = document.getElementById('dev-shader-pass-badge');
+      if (badge && diag) {
+        if (!diag.healthy) {
+          badge.textContent = `SHADER ERROR (${String(diag.lastError?.stage || 'compile').toUpperCase()})`;
+          badge.style.borderColor = '#ef4444';
+          badge.style.color = '#fecaca';
+        } else {
+          const passMode = typeof window.__KIZUNA_GET_SHADER_PASS__ === 'function' ? window.__KIZUNA_GET_SHADER_PASS__() : 'FINAL_ASCII';
+          badge.textContent = `PASS [P]: ${passMode}`;
+          badge.style.borderColor = '#c9a227';
+          badge.style.color = '#ffe4b5';
+        }
+      }
+    });
 
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
@@ -2121,12 +2183,19 @@
       PSP_MEMORY_BUDGET_BYTES.KPACK_MAX_BOSS_PACKS,
       PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES
     );
+    let isEmbeddedPreviewFrame = false;
+    try { isEmbeddedPreviewFrame = window.self !== window.top; } catch (_) { isEmbeddedPreviewFrame = true; }
+    function getSafeCanvasDpr() {
+      const raw = Number(window.devicePixelRatio) || 1;
+      const cap = isEmbeddedPreviewFrame ? 1 : 1.5;
+      return Math.max(1, Math.min(cap, raw));
+    }
     const LOGICAL_VIEW_W = ENGINE_CONSTANTS.VIEWPORT_W || 1280;
     const LOGICAL_VIEW_H = ENGINE_CONSTANTS.VIEWPORT_H || 760;
     const _canvasHiDpiState = { physW: LOGICAL_VIEW_W, physH: LOGICAL_VIEW_H, dpr: 1, effScaleX: 1, effScaleY: 1 };
     function syncCanvasHiDPI() {
       const rect = canvas.getBoundingClientRect?.();
-      const dpr = Math.max(1, Math.min(2, Number(window.devicePixelRatio) || 1));
+      const dpr = getSafeCanvasDpr();
       const cssW = rect && rect.width > 120 ? rect.width : LOGICAL_VIEW_W;
       const cssH = rect && rect.height > 80 ? rect.height : LOGICAL_VIEW_H;
       const physW = Math.max(LOGICAL_VIEW_W, Math.round(cssW * dpr));
@@ -2142,7 +2211,7 @@
       _canvasHiDpiState.effScaleY = physH / LOGICAL_VIEW_H;
       if (ctx) ctx.imageSmoothingEnabled = false;
       if (typeof streamer.setDisplayDpr === 'function') {
-        streamer.setDisplayDpr(Math.max(1, Math.min(2, Math.max(_canvasHiDpiState.effScaleX, _canvasHiDpiState.effScaleY))));
+        streamer.setDisplayDpr(Math.max(1, Math.min(1.5, Math.max(_canvasHiDpiState.effScaleX, _canvasHiDpiState.effScaleY))));
       }
     }
     function applyCanvasLogicalTransform() {
@@ -2155,7 +2224,7 @@
         ...extra,
         logicalW: LOGICAL_VIEW_W,
         logicalH: LOGICAL_VIEW_H,
-        dpr: Math.max(1, Math.min(2, Math.max(_canvasHiDpiState.effScaleX, _canvasHiDpiState.effScaleY))),
+        dpr: Math.max(1, Math.min(1.5, Math.max(_canvasHiDpiState.effScaleX, _canvasHiDpiState.effScaleY))),
         viewportPxW: _canvasHiDpiState.physW,
         viewportPxH: _canvasHiDpiState.physH,
       };
@@ -2469,7 +2538,7 @@
         pwaBtn.style.display = 'none';
       }
     });
-    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    if (!isEmbeddedPreviewFrame && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
           .then((reg) => { reg.update().catch(() => {}); })
@@ -2870,11 +2939,17 @@
         const line = beat?.line
           ? formatNarrativeText(beat.line)
           : formatNarrativeText('Dacer: “Rest by the brazier, traveler. Five Signs seal the deeper Sanctum — Sahra awaits beyond the mirror.”');
+        const activeBiomeId = getBiomeForWave(director?.mainLevelIndex || director?.wave || 1)?.id || 'obsidian_courtyard';
+        const ecoHook = ECO_LORE_AND_GAMEPLAY_HOOKS.find((h) => h.biomeId === activeBiomeId) || ECO_LORE_AND_GAMEPLAY_HOOKS[0];
+        const tagLabel = ecoHook?.loreStatus === 'CANON_ANCHORED' ? 'Canon Ecology' : 'Field Proposal';
+        const ecoLine = ecoHook
+          ? ` — [${tagLabel}] ${ecoHook.environmentalStory} (${ecoHook.alchemyProposal})`
+          : '';
         if (dlgEl) {
-          dlgEl.textContent = `${beat?.speaker || 'Dacer'}: ${line}`;
+          dlgEl.textContent = `${beat?.speaker || 'Dacer'}: ${line}${ecoLine}`;
           dlgEl.style.display = 'block';
           clearTimeout(openHubStation._t);
-          openHubStation._t = setTimeout(() => { dlgEl.style.display = 'none'; }, 5400);
+          openHubStation._t = setTimeout(() => { dlgEl.style.display = 'none'; }, 6400);
         }
       } else if (station === 'stash') {
         setScreenState('stash');
@@ -3112,7 +3187,9 @@
         streamer.loadPack('core_secrets', { skipAutoPrewarm: true }).catch(() => null),
         ...activeBossPacks.map((k) => loadPackSelective(k)),
       ]);
-      if (!opts?.shopSafeRoom) {
+      const curBitmapBytes = typeof streamer.getCacheStats === 'function' ? (streamer.getCacheStats().currentBitmapBytes || 0) : 0;
+      const maxBitmapBytes = PSP_MEMORY_BUDGET_BYTES.KPACK_AND_UNDERLAY_LRU_BYTES || (48 * 1024 * 1024);
+      if (!opts?.shopSafeRoom || curBitmapBytes > maxBitmapBytes * 0.65) {
         streamer.evictExcept(Array.from(req));
       }
 
@@ -3145,7 +3222,7 @@
           { cx: 176, cy: 176, r: 176 }
         );
       }
-      if (!window.__KIZUNA_DUMMY_JIT_WARMED__) {
+      if (gameState !== 'title' && !window.__KIZUNA_DUMMY_JIT_WARMED__) {
         window.__KIZUNA_DUMMY_JIT_WARMED__ = true;
         try {
           const dummyCombat = createCombatState({ heroBase: 'sev', rng: createSeededRng(1) });
@@ -3263,7 +3340,7 @@
       if (!cvs) return;
       const w = Math.max(320, Math.round(cvs.clientWidth || window.innerWidth || 1280));
       const h = Math.max(240, Math.round(cvs.clientHeight || window.innerHeight || 720));
-      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const dpr = getSafeCanvasDpr();
       const tw = Math.round(w * dpr);
       const th = Math.round(h * dpr);
       if (cvs.width !== tw || cvs.height !== th) {
@@ -3277,14 +3354,16 @@
         const titleHero = getLiveHeroStateForCinematic();
         if (variant === 'title' && titleHero) titleHero.dir = 'N';
         const isTitleUiHidden = variant === 'title' && Boolean(document.getElementById('screen-title')?.classList.contains('title-ui-hidden'));
-        renderCitadelSceneCanvas(sctx, w, h, {
-          variant,
-          tick: sceneVistaTick,
-          hideUi: isTitleUiHidden,
-          forceRender,
-          heroState: titleHero,
-          ...getSceneAccessibilityOpts(),
-        });
+        try {
+          renderCitadelSceneCanvas(sctx, w, h, {
+            variant,
+            tick: sceneVistaTick,
+            hideUi: isTitleUiHidden,
+            forceRender,
+            heroState: titleHero,
+            ...getSceneAccessibilityOpts(),
+          });
+        } catch (_renderErr) {}
       }
     }
 
@@ -3293,7 +3372,7 @@
       if (!cvs) return;
       const w = Math.max(320, Math.round(cvs.clientWidth || window.innerWidth || 1280));
       const h = Math.max(240, Math.round(cvs.clientHeight || window.innerHeight || 720));
-      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const dpr = getSafeCanvasDpr();
       const tw = Math.round(w * dpr);
       const th = Math.round(h * dpr);
       if (cvs.width !== tw || cvs.height !== th) {
@@ -3451,7 +3530,7 @@
           const c = card.querySelector(`[data-slot-canvas="${slot.slotId}"]`);
           const pctx = c?.getContext('2d');
           if (pctx) {
-            const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+            const dpr = getSafeCanvasDpr();
             const lw = 72;
             const lh = 82;
             c.width = Math.round(lw * dpr);
@@ -3536,7 +3615,7 @@
       const c = document.getElementById('cc-preview-canvas');
       const pctx = c?.getContext('2d');
       if (!pctx) return;
-      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const dpr = getSafeCanvasDpr();
       const lw = Number(c.dataset.logicalW) || 272;
       const lh = Number(c.dataset.logicalH) || 284;
       c.dataset.logicalW = String(lw);
@@ -4431,11 +4510,22 @@
       const secBox = document.getElementById('end-secret-ending');
       const secLineEl = document.getElementById('end-secret-line');
       const jaminaCanvas = document.getElementById('end-jamina-canvas');
-      if (isVictory && combat?.secrets?.jaminaFound) {
+      if (isVictory) {
+        const ending = resolveEndingDialogue({
+          feathers: combat?.secrets?.feathers || 0,
+          jaminaFound: Boolean(combat?.secrets?.jaminaFound),
+        });
         secBox.style.display = 'block';
-        if (secLineEl) secLineEl.textContent = `“${formatNarrativeText(LOCKED_SACRED_VICTORY_LINE)}”`;
-        if (jaminaCanvas) jaminaCanvas.setAttribute('aria-label', `Sister ${getActiveSisterName()}`);
-        renderSisterJaminaEndingSprite();
+        if (secLineEl) secLineEl.textContent = `“${formatNarrativeText(ending.line)}”`;
+        if (ending.endingType === 'bittersweet_true') {
+          if (jaminaCanvas) {
+            jaminaCanvas.style.display = '';
+            jaminaCanvas.setAttribute('aria-label', `Sister ${getActiveSisterName()}`);
+          }
+          renderSisterJaminaEndingSprite();
+        } else if (jaminaCanvas) {
+          jaminaCanvas.style.display = 'none';
+        }
       } else {
         secBox.style.display = 'none';
       }
@@ -5825,9 +5915,58 @@
       commitInventoryDragDrop({ zone: 'equipped', slot: 'leftArm' }, { zone: 'equipped', slot: 'rightArm' });
     });
 
-    document.getElementById('btn-title-start-game').onclick = () => {
+    const _titleStartBtn = document.getElementById('btn-title-start-game');
+    let _hoverPrebakeTriggered = false;
+    let _startRitualPending = false;
+    const _triggerHoverIgnite = (on) => {
+      try {
+        if (!on && _startRitualPending) return; // keep sanctuary locked lit while awakening ritual runs!
+        window.__KIZUNA_SET_TITLE_IGNITION_TARGET__?.(on ? 1.0 : 0.0);
+        if (on && !_hoverPrebakeTriggered) {
+          _hoverPrebakeTriggered = true;
+          const warm = () => {
+            try {
+              if (typeof window.__KIZUNA_PREWARM_ASSETS__ === 'function') window.__KIZUNA_PREWARM_ASSETS__();
+              else if (typeof preloadCorePacks === 'function') preloadCorePacks();
+            } catch { /* non-fatal warmup */ }
+          };
+          if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 600 });
+          else setTimeout(warm, 80);
+        }
+      } catch { /* non-fatal */ }
+    };
+    _titleStartBtn?.addEventListener('mouseenter', () => _triggerHoverIgnite(true));
+    _titleStartBtn?.addEventListener('mouseleave', () => _triggerHoverIgnite(false));
+    _titleStartBtn?.addEventListener('focus', () => _triggerHoverIgnite(true));
+    _titleStartBtn?.addEventListener('blur', () => _triggerHoverIgnite(false));
+    _titleStartBtn.onclick = () => {
+      if (_startRitualPending) return;
+      _startRitualPending = true;
+      _triggerHoverIgnite(true);
       document.getElementById('title-exit-note').textContent = '';
-      setScreenState('saves');
+      const origLabel = _titleStartBtn.textContent || 'START GAME';
+      const statusEl = document.getElementById('title-slot-status');
+      const origStatus = statusEl ? statusEl.textContent : '';
+      const curIg = Number.isFinite(window.__KIZUNA_TITLE_IGNITION__) ? window.__KIZUNA_TITLE_IGNITION__ : 0;
+      const holdMs = curIg >= 0.96 ? 450 : Math.max(1200, Math.round((1.0 - curIg) * 3500) + 350);
+      _titleStartBtn.disabled = true;
+      _titleStartBtn.textContent = 'AWAKENING…';
+      if (statusEl) statusEl.textContent = 'Lighting sanctuary braziers & awakening the Jade Gate…';
+      const startTs = performance.now();
+      const poll = () => {
+        const elapsed = performance.now() - startTs;
+        const igNow = Number.isFinite(window.__KIZUNA_TITLE_IGNITION__) ? window.__KIZUNA_TITLE_IGNITION__ : 0;
+        if ((igNow >= 0.98 && elapsed >= Math.min(holdMs, 3500)) || elapsed >= Math.max(holdMs, 3800)) {
+          _startRitualPending = false;
+          _titleStartBtn.disabled = false;
+          _titleStartBtn.textContent = origLabel;
+          if (statusEl && statusEl.textContent.startsWith('Lighting sanctuary')) statusEl.textContent = origStatus;
+          setScreenState('saves');
+          return;
+        }
+        setTimeout(poll, 120);
+      };
+      setTimeout(poll, 120);
     };
     document.getElementById('btn-title-hub').onclick = () => { enterCitadelHub(); };
     document.getElementById('hub-btn-dacer').onclick = () => openHubStation('lore');
@@ -6923,13 +7062,19 @@
 
         const renderStartMs = performance.now();
         applyCanvasLogicalTransform();
-        renderArenaFrame(ctx, combat, director, streamer, buildArenaRenderOpts({
-          colorblindMode: saveData.settings.colorblindMode,
-          reducedFlashing: Boolean(saveData.settings.reducedFlashing || saveData.settings.reducedMotion),
-          shakeScale: saveData.settings.shakeScale,
-          presentation,
-          effectCullLevel: _dynamicEffectCullLevel,
-        }));
+        try {
+          renderArenaFrame(ctx, combat, director, streamer, buildArenaRenderOpts({
+            colorblindMode: saveData.settings.colorblindMode,
+            reducedFlashing: Boolean(saveData.settings.reducedFlashing || saveData.settings.reducedMotion),
+            shakeScale: saveData.settings.shakeScale,
+            presentation,
+            effectCullLevel: _dynamicEffectCullLevel,
+          }));
+        } catch (renderErr) {
+          if (typeof console !== 'undefined' && console.warn) {
+            console.warn('[KIZUNA] Recovered arena render frame error:', renderErr?.message || renderErr);
+          }
+        }
         const uiStartMs = performance.now();
         syncHud();
         const uiElapsedMs = performance.now() - uiStartMs;
@@ -7630,21 +7775,25 @@
     };
 
     async function boot() {
-      await probeServerDevToolsCapability();
-      await loadCustomForgeAssetsIfDev();
       syncSettingsControls();
       syncTitleUI();
       if (urlParams.get('hero') === 'sevf') selectedHero = 'sevf';
       const waveQ = (isDevMode || urlParams.get('autostart') === '1') ? (Number(urlParams.get('wave')) || 1) : 1;
       const bossQ = (isDevMode || urlParams.get('autostart') === '1') ? (urlParams.get('boss') || '') : '';
       if (urlParams.get('hub') === '1') {
+        await probeServerDevToolsCapability();
+        await loadCustomForgeAssetsIfDev();
         await enterCitadelHub();
       } else if (urlParams.get('playOpening') === '1') {
+        await probeServerDevToolsCapability();
+        await loadCustomForgeAssetsIfDev();
         await startNewRun(1, null, { forceOpening: true });
       } else if (urlParams.get('autostart') === '1') {
+        await probeServerDevToolsCapability();
+        await loadCustomForgeAssetsIfDev();
         await startNewRun(waveQ, null, bossQ ? { bossId: bossQ } : {});
       } else {
-        await warmupCoreAndWavePacks(1);
+        // Initialize starter state synchronously so the Start Screen renders its sanctuary backdrop on frame 1 (<100ms)
         const initProfile = sanitizeCharacterProfile(saveData.character, selectedHero);
         combat = createCombatState({
           heroBase: initProfile.heroBase,
@@ -7654,9 +7803,44 @@
         });
         director = createDirectorState(); economy = createStarterEconomy(runRng);
         loadoutInfo = applyLoadoutToPlayer(combat.player, economy);
-        spawnWaveEncounter(combat, director, 1);
         updateDacerLoreBanner();
         needsStaticRender = true;
+        titleForceRender = true;
+        // Stage 1: Yield 3D cathedral frame 1 to the very first paint tick so DOMContentLoaded & Title UI appear instantly (<600ms)
+        const scheduleIdle = typeof window.requestIdleCallback === 'function'
+          ? (fn) => window.requestIdleCallback(fn, { timeout: 1400 })
+          : (fn) => setTimeout(fn, 650);
+        requestAnimationFrame(() => {
+          if (gameState === 'title' && !document.hidden) {
+            const t0 = performance.now();
+            renderScreenCitadelBackdrop('title-scene-canvas', 'title', true);
+            titleLastRenderDurationMs = Math.max(0, performance.now() - t0);
+            titleLastRenderMs = performance.now();
+            titleForceRender = false;
+            needsStaticRender = false;
+          }
+          // Stage 2 (post-paint): fetch ONLY lightweight core_heroes pack so Happi upgrades to canonical kpack sprite right away
+          streamer.loadManifest()
+            .then(() => streamer.loadPack('core_heroes', { skipAutoPrewarm: true }))
+            .then(() => {
+              if (gameState === 'title') {
+                titleForceRender = true;
+                needsStaticRender = true;
+              }
+            })
+            .catch(() => null);
+        });
+        // Stage 3 (browser idle): pre-warm dev tools & wave-1 combat packs without contending with Start Screen load
+        scheduleIdle(() => {
+          (async () => {
+            await probeServerDevToolsCapability().catch(() => null);
+            await loadCustomForgeAssetsIfDev().catch(() => null);
+            if (gameState === 'title' && combat && (!combat.enemies || combat.enemies.length === 0)) {
+              spawnWaveEncounter(combat, director, 1);
+            }
+            await warmupCoreAndWavePacks(1).catch(() => null);
+          })();
+        });
       }
       lastTimeMs = performance.now();
       requestAnimationFrame(mainLoop);

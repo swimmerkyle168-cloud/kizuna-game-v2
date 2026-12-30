@@ -20,6 +20,13 @@ import { BOSS_MOTIFS_30, BANANA_MOTIF_ID } from './audio_engine.mjs';
 import { UNIVERSAL_ANIM_STATES } from './universal_animation_controller.mjs';
 import { FLOOR_SQUASH } from '../shared/projection_38deg.mjs';
 import { renderCinematicShot3D } from '../shared/three_world_scenes.mjs';
+import {
+  LOCKED_SACRED_VICTORY_LINE,
+  BITTERSWEET_TRUE_ENDING_LINE,
+  resolveEndingDialogue,
+} from './contracts.mjs';
+
+export { resolveEndingDialogue };
 
 import {
   createTimelineRunner,
@@ -278,9 +285,9 @@ function buildBossCueEntry(bossId, accentHex, entranceLabel, defeatLabel, durati
 export const MILESTONE_BOSS_CUES = Object.freeze({
   frost: buildBossCueEntry('frost', '#38bdf8', 'FROST TITAN · GLACIAL SOVEREIGN', 'GLACIAL CROWN SHATTERED', 126, UNIVERSAL_ANIM_STATES.POSE_DESCEND, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Step softly across the rime shelf—only unbroken poise leaves this sanctuary.', 'The glacial crown cracks, revealing the mirror shard beneath.'),
   ronin: buildBossCueEntry('ronin', '#f43f5e', 'RONIN · CRIMSON WANDERER', 'SCABBARD SHEATHED', 96, UNIVERSAL_ANIM_STATES.POSE_READY, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'One oath kept in steel outweighs a thousand whispered at the gate.', 'Carry my edge deeper than my resolve held.'),
-  isoka: buildBossCueEntry('isoka', '#c084fc', 'ISOKA · SHADOW KITSUNE', 'MIRROR VEIL LIFTED', 96, UNIVERSAL_ANIM_STATES.POSE_TAUNT, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Three tails cast nine reflections—strike the one that breathes.', 'The foxfire gutters out; only true footsteps remain.'),
+  isoka: buildBossCueEntry('isoka', '#c084fc', 'ISOKA · SHADOW KITSUNE', 'MIRROR VEIL LIFTED', 96, UNIVERSAL_ANIM_STATES.POSE_TAUNT, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Three tails cast nine reflections—strike the one that breathes.', 'The foxfire gutters out; Sahra’s crimson ribbon lies knotted deliberately as a farewell.'),
   moonhowl: buildBossCueEntry('moonhowl', '#94a3b8', 'MOONHOWL · LUNAR LYCAN', 'PACK ALPHA SILENCED', 96, UNIVERSAL_ANIM_STATES.POSE_TAUNT, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Predators read scent in snow long after an echo fades.', 'The silver howl falls quiet across the courtyard.'),
-  lina_reverse: buildBossCueEntry('lina_reverse', '#fb923c', 'LINA REVERSE · TWIN-DRAGON PYROMANCER', 'TWIN HEARTH QUENCHED', 102, UNIVERSAL_ANIM_STATES.POSE_CHANNEL, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Cinders carried in bare palms still burn at the bottom of the well.', 'Her twin flames bow before the iron stairwell.'),
+  lina_reverse: buildBossCueEntry('lina_reverse', '#fb923c', 'LINA REVERSE · TWIN-DRAGON PYROMANCER', 'TWIN HEARTH QUENCHED', 102, UNIVERSAL_ANIM_STATES.POSE_CHANNEL, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Cinders carried in bare palms still burn at the bottom of the well.', 'Her twin flames bow before the iron stairwell—warming the crimson ribbon knotted deliberately in farewell.'),
   wobble: buildBossCueEntry('wobble', '#4ade80', 'WOBBLE · GELATINOUS CALAMITY', 'VAT CORE STABILIZED', 90, UNIVERSAL_ANIM_STATES.POSE_SUMMON, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Stone and synthetic reagent surge as a single hungry tide.', 'The alchemical ooze settles back into cold glass.'),
   forge_crimson_hornet: buildBossCueEntry('forge_crimson_hornet', '#ef4444', 'CRIMSON HORNET · STINGER VANGUARD', 'VANGUARD WING CLIPPED', 90, UNIVERSAL_ANIM_STATES.POSE_DESCEND, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'A venom needle hums faster than the eye can follow.', 'The crimson carapace hits the flagstones still.'),
   forge_broodmother_widow: buildBossCueEntry('forge_broodmother_widow', '#a855f7', 'BROODMOTHER WIDOW · SILK MATRIARCH', 'SILK WEB SEVERED', 96, UNIVERSAL_ANIM_STATES.POSE_SUMMON, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Every strand in this catacomb remembers the footsteps of intruders.', 'The brood loom unravels into quiet dust.'),
@@ -292,7 +299,7 @@ export const MILESTONE_BOSS_CUES = Object.freeze({
   conductor: buildBossCueEntry('conductor', '#eab308', 'THE CONDUCTOR · VOLTAIC MAESTRO', 'SOLENOID FINALE CUT', 102, UNIVERSAL_ANIM_STATES.POSE_CHANNEL, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Count to the fourth bar—the brass solenoid discharges down center.', 'Sparks die across the baton as the pit powers down.'),
   dreadnot: buildBossCueEntry('dreadnot', '#ef4444', 'DREADNOUGHT · TAINTED RELIC ENGINE', 'RELIC BOILER EXTINGUISHED', 102, UNIVERSAL_ANIM_STATES.POSE_SUMMON, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Riveted hull-plating bound in dark sinew rolls into firing line.', 'Steam vents from the hull; the relic engine halts.'),
   indie: buildBossCueEntry('indie', '#2dd4bf', 'INDIE · ARCANE ARTIFICER', 'BLUEPRINT ARCHIVE CLOSED', 96, UNIVERSAL_ANIM_STATES.POSE_READY, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Blueprints stained with tea and lightning crackle to life.', 'The artificer folds his drafting whip with a wry nod.'),
-  librarian: buildBossCueEntry('librarian', '#60a5fa', 'THE LIBRARIAN · SILENT ARCHIVIST', 'BANNED LEDGER UNSEALED', 96, UNIVERSAL_ANIM_STATES.POSE_CHANNEL, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Silence in the stacks—every unreturned page demands a toll.', 'The forbidden ledger opens to Sahra’s inked margin.'),
+  librarian: buildBossCueEntry('librarian', '#60a5fa', 'THE LIBRARIAN · SILENT ARCHIVIST', 'BANNED LEDGER UNSEALED', 96, UNIVERSAL_ANIM_STATES.POSE_CHANNEL, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Silence in the stacks—every unreturned page demands a toll.', 'The |DACERD| rune pulses along the banned ledger—an echo speaking in Dacer’s voice beside Sahra’s inked margin.'),
   brinebeard: buildBossCueEntry('brinebeard', '#0ea5e9', 'CAPTAIN BRINEBEARD · DROWNED CORSAIR', 'ANCHOR CHAIN PARTED', 96, UNIVERSAL_ANIM_STATES.POSE_TAUNT, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Barnacles choke the anchor chain, yet his broadside still rings true.', 'The drowned captain salutes as the sunken quay stills.'),
   leviathan: buildBossCueEntry('leviathan', '#10b981', 'LEVIATHAN · TRENCH SERPENT', 'BLACK WATER CALMED', 102, UNIVERSAL_ANIM_STATES.POSE_DESCEND, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Cold current warns two beats before the trench jaw breaches.', 'The serpent coils sink beneath glassy dark water.'),
   thorndjinn: buildBossCueEntry('thorndjinn', '#22c55e', 'THORN DJINN · BRIAR GENIE', 'BRIAR LAMP EXTINGUISHED', 96, UNIVERSAL_ANIM_STATES.POSE_SUMMON, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Every bramble remembers the hand that pruned it.', 'The briar crown wilts back into the brass lamp.'),
@@ -304,7 +311,7 @@ export const MILESTONE_BOSS_CUES = Object.freeze({
   timeoracle: buildBossCueEntry('timeoracle', '#e879f9', 'TIME ORACLE · CHRONOS ARBITER', 'SANDLESS GLASS PAUSED', 108, UNIVERSAL_ANIM_STATES.POSE_CHANNEL, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Escapement teeth grind past midnight—what we call time is a lock cylinder.', 'The pendulum halts; the twin gate swings wide.'),
   pip: buildBossCueEntry('pip', '#fb923c', 'PIP · SOLAR TWIN', 'SOLAR ACT BROKEN', 108, UNIVERSAL_ANIM_STATES.POSE_TAUNT, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Curtain up on the solar half—try keeping pace with the starfield!', 'Solar tempo falters as the stage lights dim.'),
   pop: buildBossCueEntry('pop', '#818cf8', 'POP · LUNAR TWIN', 'LUNAR ACT BROKEN', 108, UNIVERSAL_ANIM_STATES.POSE_TAUNT, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Eclipse inversion! Step wrong and the mirror steals your footing!', 'The lunar encore shatters in twin silence.'),
-  gatekeeper: buildBossCueEntry('gatekeeper', '#a855f7', 'SORA GATEGUARD · THRESHOLD SEAL', 'SANCTUM MIRROR UNLOCKED', 114, UNIVERSAL_ANIM_STATES.POSE_READY, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Five Signs gathered. Prove you are ready for what lies behind the mirror.', 'The Sanctum Seal parts. Sahra’s trail lies clear ahead.'),
+  gatekeeper: buildBossCueEntry('gatekeeper', '#a855f7', 'SANCTUM GATEKEEPER · THRESHOLD SEAL', 'SANCTUM MIRROR UNLOCKED', 114, UNIVERSAL_ANIM_STATES.POSE_READY, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Five Signs gathered. Prove you are ready for what lies behind the mirror.', 'The Sanctum Seal parts. Sahra’s trail lies clear ahead.'),
   storm: buildBossCueEntry('storm', '#38bdf8', 'STORM SOVEREIGN · TEMPEST CROWN', 'THUNDERSTONE PACIFIED', 114, UNIVERSAL_ANIM_STATES.POSE_DESCEND, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Three thunderstones crack the sky above the peaks. Stand inside the eye.', 'The tempest kneels; the horizon steadies beneath your boots.'),
   pip_pop: buildBossCueEntry('pip_pop', '#fde047', 'PIP & POP · TWIN STARFIELD BETRAYAL', 'CITADEL ASCENSION COMPLETE', 120, UNIVERSAL_ANIM_STATES.POSE_TAUNT, UNIVERSAL_ANIM_STATES.POSE_KNEEL, 'Curtain up, twin act begins! Dodge the peel and catch our starfield tempo!', 'Encore denied! The Citadel’s upper seal gives way to Ascension.', BANANA_MOTIF_ID),
   ng_plus_crown: buildBossCueEntry('ng_plus_crown', '#f97316', 'NEW GAME+ · CITADEL RESETS IN IRON', 'ASCENDED CROWN CLAIMED', 90, UNIVERSAL_ANIM_STATES.POSE_CHANNEL, UNIVERSAL_ANIM_STATES.POSE_READY, 'The sandless glass flips again—every secret stone, sign, and feather wakes anew.', 'Ascended Crown claimed. The archives bow to a second reckoning.', 'chronos_chime'),
@@ -711,7 +718,7 @@ function renderAsciiQuantizedCinematicFallback(ctx, W, H, focus, p, tick) {
   const rows = Math.ceil(H / cellH);
   const horizonRow = Math.floor(rows * (focus === 'chasm_fall' ? 0.16 : 0.56));
   const palettes = {
-    sahra_missing: { bg: '#161119', sky: '#c98856', ground: '#6b655c', accent: '#f3d08b' },
+    sahra_missing: { bg: '#4a90c8', sky: '#ffe6b8', ground: '#6b655c', accent: '#f3d08b' },
     happi_search: { bg: '#090e1c', sky: '#495b7d', ground: '#374151', accent: '#38bdf8' },
     chasm_fall: { bg: '#05070e', sky: '#1e3a5f', ground: '#1b1d26', accent: '#fb923c' },
     citadel_gate: { bg: '#081224', sky: '#24416b', ground: '#4a4e57', accent: '#f59e0b' },
@@ -862,6 +869,18 @@ export function renderDirectedCinematicFrame(ctx, width, height, cast, shot, pro
       const heroShot4 = cast?.hero
         ? { ...cast.hero, actingState: happiTrack.pose || UNIVERSAL_ANIM_STATES.POSE_READY, actingProgress: p }
         : null;
+      const bannerSpecs = [
+        { x: W * 0.27, y: H * 0.24, sway: Math.sin(effectiveTick * 0.06) * 3.5 },
+        { x: W * 0.73, y: H * 0.24, sway: Math.sin(effectiveTick * 0.06 + 1.4) * 3.5 },
+      ];
+      ctx.save();
+      ctx.globalAlpha = 0.34 * (1 - handoffEase);
+      ctx.fillStyle = '#7f1d1d';
+      for (let b = 0; b < bannerSpecs.length; b++) {
+        const bs = bannerSpecs[b];
+        ctx.fillRect(bs.x - 5 + bs.sway * 0.35, bs.y, 10, H * 0.14);
+      }
+      ctx.restore();
       drawLiveHeroActor(ctx, heroShot4, hx4, hy4, heroH4, happiTrack.dir || 'N', [torchL, cyanR], 0.42, effectiveTick, 0.96);
     }
   } else if (focus === 'sahra_missing') {
@@ -907,6 +926,10 @@ export function renderDirectedCinematicFrame(ctx, width, height, cast, shot, pro
   } else {
     // SHOT 3: chasm_fall — Live Happi plunging down the 3D Citadel stonework shaft toward glowing braziers below
     const fallCharge = p < 0.58 ? 0 : Math.min(1, (p - 0.58) / 0.26);
+    const overheadPoolX = W * 0.5 + Math.sin(effectiveTick * 0.04) * 10;
+    const shaftLightAlpha = Math.max(0.06, 0.26 * (1 - p * 0.75));
+    ctx.fillStyle = `rgba(186, 230, 253, ${shaftLightAlpha.toFixed(3)})`;
+    ctx.fillRect(Math.round(overheadPoolX - 38), 0, 76, Math.round(H * (0.28 + (1 - p) * 0.22)));
     const bottomGlow = createLightSource({
       lightId: 'shot3_citadel_depth', sourceEntity: 'citadel_depth', sourcePosition: { x: W * 0.5, y: H * 0.96 },
       heightZ: 60, lightType: LIGHT_TYPES.FIRE, mobility: LIGHT_MOBILITY.STATIC,
@@ -1923,7 +1946,18 @@ export const TIER1_DIRECTOR_SCENES = Object.freeze({
     dialogueTrack: Object.freeze({
       letterboxRatio: [{ t: 0, v: 0 }, { t: 0.08, v: 0.105 }, { t: 0.82, v: 0.105 }, { t: 1, v: 0 }],
       cues: Object.freeze([
-        { id: 'finale_dawn', t: 0.05, endT: 0.85, speaker: 'Sahra', title: 'BEYOND THE MIRROR', line: 'You kept every promise, Happi. Let us go home.', accentHex: '#f6e08e' },
+        {
+          id: 'finale_dawn',
+          t: 0.05,
+          endT: 0.85,
+          speaker: 'Dacer',
+          title: 'CITADEL DAWN',
+          line: LOCKED_SACRED_VICTORY_LINE,
+          trueEndingSpeaker: 'Sahra',
+          trueEndingTitle: 'BEYOND THE MIRROR',
+          trueEndingLine: BITTERSWEET_TRUE_ENDING_LINE,
+          accentHex: '#f6e08e',
+        },
       ]),
     }),
   }),

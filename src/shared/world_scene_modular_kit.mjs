@@ -83,24 +83,57 @@ export const MIST_FRAG = /* glsl */ `
   }
 `;
 
+const LIQUID_POOL_MASK_GLSL = /* glsl */ `
+  float liquidPoolRim(vec2 uv, vec2 seed) {
+    vec2 p = (uv - 0.5) * 2.0;
+    float warpA = fFbm(p * 1.75 + seed) - 0.5;
+    float warpB = fFbm(p * 3.10 + seed.yx * 1.37 + vec2(4.2, -2.7)) - 0.5;
+    float lobe = 1.0 + 0.22 * sin(atan(p.y, p.x) * 3.0 + seed.x);
+    float d = length(p * vec2(1.0, 0.90)) * lobe + warpA * 0.44 + warpB * 0.18;
+    float edgeFade = smoothstep(0.98, 0.72, max(abs(p.x), abs(p.y)));
+    return smoothstep(0.88, 0.48, d) * edgeFade;
+  }
+`;
+
 export const LIQUID_POOL_FRAG = /* glsl */ `
   precision highp float;
   uniform float uTime;
+  uniform vec2 uSeed;
   uniform vec3 uBaseColor;
   uniform vec3 uGlowColor;
   varying vec2 vUv;
   ${SHARED_FBM_GLSL}
+  ${LIQUID_POOL_MASK_GLSL}
 
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
-    float warp = fFbm(p * 1.9 + vec2(3.1, 7.4)) - 0.5;
-    float d = length(p * vec2(1.0, 0.88)) + warp * 0.38;
-    float flow = fFbm(p * 2.8 + vec2(uTime * 0.14, -uTime * 0.11));
-    float glint = fFbm(p * 4.6 + vec2(-uTime * 0.18 + flow, uTime * 0.09));
-    float sheen = smoothstep(0.45, 0.86, glint * 0.72 + flow * 0.28);
-    float rim = smoothstep(0.95, 0.58, d);
-    vec3 col = mix(uBaseColor, uGlowColor, sheen * 0.52 + (1.0 - min(1.0, d)) * 0.16);
-    gl_FragColor = vec4(col * rim, rim * 0.82);
+    float warp = fFbm(p * 1.8 + uSeed) - 0.5;
+    float d = length(p * vec2(1.0, 0.90)) + warp * 0.40;
+    float flow = fFbm(p * 2.7 + uSeed * 0.4 + vec2(uTime * 0.11, -uTime * 0.09));
+    float glint = fFbm(p * 4.4 + uSeed * 0.7 + vec2(-uTime * 0.14 + flow, uTime * 0.08));
+    float sheen = smoothstep(0.52, 0.88, glint * 0.70 + flow * 0.30);
+    float rim = liquidPoolRim(vUv, uSeed);
+    if (rim <= 0.004) discard;
+    vec3 col = mix(uBaseColor, uGlowColor, sheen * 0.34 + (1.0 - min(1.0, d)) * 0.10);
+    gl_FragColor = vec4(col, rim * 0.68);
+  }
+`;
+
+export const LIQUID_POOL_AUX_FRAG = /* glsl */ `
+  precision highp float;
+  uniform float uMatIdNorm;
+  uniform float uRoughness;
+  uniform vec2 uSeed;
+  varying vec3 vAuxViewNormal;
+  varying vec2 vAuxUv;
+  ${SHARED_FBM_GLSL}
+  ${LIQUID_POOL_MASK_GLSL}
+
+  void main() {
+    float rim = liquidPoolRim(vAuxUv, uSeed);
+    if (rim < 0.28) discard;
+    vec3 n = normalize(vAuxViewNormal);
+    gl_FragColor = vec4(uMatIdNorm, n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, uRoughness);
   }
 `;
 

@@ -591,3 +591,419 @@ export function drawLightDiagnosticsOverlay(ctx, lights = [], occluders = [], pr
   }
   ctx.restore();
 }
+
+let _spriteLitScratch = null;
+let _spriteLitCtx = null;
+let _spriteErodeScratch = null;
+let _spriteErodeCtx = null;
+
+function ensureScratchPair(canvasRef, ctxRef, tw, th) {
+  if (!canvasRef) {
+    if (typeof OffscreenCanvas !== 'undefined') {
+      canvasRef = new OffscreenCanvas(tw, th);
+    } else if (typeof document !== 'undefined' && document.createElement) {
+      canvasRef = document.createElement('canvas');
+      canvasRef.width = tw;
+      canvasRef.height = th;
+    } else {
+      return [null, null];
+    }
+    ctxRef = canvasRef.getContext('2d');
+  } else if (canvasRef.width < tw || canvasRef.height < th) {
+    canvasRef.width = Math.max(canvasRef.width, tw);
+    canvasRef.height = Math.max(canvasRef.height, th);
+    ctxRef = canvasRef.getContext('2d');
+  }
+  return [canvasRef, ctxRef];
+}
+
+function ensureSpriteLitScratch(w, h) {
+  const tw = Math.max(4, Math.min(1024, Math.ceil(w)));
+  const th = Math.max(4, Math.min(1024, Math.ceil(h)));
+  [_spriteLitScratch, _spriteLitCtx] = ensureScratchPair(_spriteLitScratch, _spriteLitCtx, tw, th);
+  return _spriteLitCtx;
+}
+
+function ensureSpriteErodeScratch(w, h) {
+  const tw = Math.max(4, Math.min(1024, Math.ceil(w)));
+  const th = Math.max(4, Math.min(1024, Math.ceil(h)));
+  [_spriteErodeScratch, _spriteErodeCtx] = ensureScratchPair(_spriteErodeScratch, _spriteErodeCtx, tw, th);
+  return _spriteErodeCtx;
+}
+
+function resetLitChannel(ch) {
+  ch.r = 0;
+  ch.g = 0;
+  ch.b = 0;
+  ch.energy = 0;
+}
+
+function accumulateLitChannel(ch, r, g, b, weight) {
+  if (weight <= 0.0005) return;
+  ch.r += r * weight;
+  ch.g += g * weight;
+  ch.b += b * weight;
+  ch.energy += weight;
+}
+
+function finalizeLitChannel(ch, maxStrength = 0.72) {
+  if (ch.energy <= 0.001) {
+    ch.r = 0; ch.g = 0; ch.b = 0; ch.alpha = 0;
+    return ch;
+  }
+  const inv = 1 / ch.energy;
+  ch.r = Math.max(0, Math.min(255, Math.round(ch.r * inv)));
+  ch.g = Math.max(0, Math.min(255, Math.round(ch.g * inv)));
+  ch.b = Math.max(0, Math.min(255, Math.round(ch.b * inv)));
+  // Physically soft shoulder tone-curve (Reinhard-inspired) so stacked lights bask sprites richly without washing out internal ASCII detail!
+  ch.alpha = Math.min(maxStrength, (ch.energy / (ch.energy + 0.85)) * maxStrength);
+  return ch;
+}
+
+export function createSpriteLightingEnvelope() {
+  return {
+    backTop: { r: 0, g: 0, b: 0, energy: 0, alpha: 0 },
+    leftWrap: { r: 0, g: 0, b: 0, energy: 0, alpha: 0 },
+    rightWrap: { r: 0, g: 0, b: 0, energy: 0, alpha: 0 },
+    bottomBounce: { r: 0, g: 0, b: 0, energy: 0, alpha: 0 },
+    frontFill: { r: 0, g: 0, b: 0, energy: 0, alpha: 0 },
+    coreGlow: { r: 0, g: 0, b: 0, energy: 0, alpha: 0 },
+    dominantR: 160,
+    dominantG: 200,
+    dominantB: 235,
+    totalEnergy: 0,
+    backStrength: 0,
+  };
+}
+
+/**
+ * Physically-motivated multi-source 2D sprite light-transport solver.
+ * Evaluates inverse-square + sourceRadius irradiance from active scene lights across
+ * 5 directional hemispheres (back/crown Fresnel scatter, left/right side wrap, ground bounce,
+ * and subtle front fill) so sprites bask naturally in nearby portals, braziers, lanterns, and spells.
+ */
+export function computeSpriteLightingEnvelope(entityX, entityY, lights = [], opts = null, out = null) {
+  const env = out || createSpriteLightingEnvelope();
+  resetLitChannel(env.backTop);
+  resetLitChannel(env.leftWrap);
+  resetLitChannel(env.rightWrap);
+  resetLitChannel(env.bottomBounce);
+  resetLitChannel(env.frontFill);
+  resetLitChannel(env.coreGlow);
+  env.totalEnergy = 0;
+  env.backStrength = 0;
+
+  if (!Array.isArray(lights) || lights.length === 0) return env;
+  const tick = Number(opts?.tick) || 0;
+  const animScale = opts?.animScale !== undefined ? Number(opts.animScale) : 1;
+  const centerZ = Number(opts?.centerZ) || 34;
+  const mat = MATERIAL_RESPONSE_PROFILES[opts?.materialResponse || 'CLOTH'] || MATERIAL_RESPONSE_PROFILES.CLOTH;
+  const exposure = Number.isFinite(opts?.exposure) ? Number(opts.exposure) : 1.0;
+
+  let bestE = 0;
+  let domR = 160;
+  let domG = 200;
+  let domB = 235;
+
+  for (let i = 0; i < lights.length; i++) {
+    const l = lights[i];
+    if (!l || l.intensity <= 0.002) continue;
+    const mod = evaluateLightModulation(l, tick, animScale);
+    const rgb = l.rgb || [255, 220, 170];
+    const lr = rgb[0];
+    const lg = rgb[1];
+    const lb = rgb[2];
+    const isSky = l.lightType === LIGHT_TYPES.MOON || l.lightType === LIGHT_TYPES.SUN || l.falloff === 'parallel';
+
+    let w = 0;
+    let dx = 0;
+    let dy = -1;
+    let dz = 0.5;
+    if (isSky) {
+      w = l.intensity * mod * mat.diffuse * 0.48 * exposure;
+      dx = Number(l.direction?.x) || 0;
+      dy = -(Math.abs(Number(l.direction?.y) || 0.55));
+      dz = Math.max(0.25, Number(l.direction?.z) || 0.65);
+    } else {
+      const lx = Number(l.sourcePosition?.x ?? l.x) || 0;
+      const ly = Number(l.sourcePosition?.y ?? l.y) || 0;
+      const lz = Number(l.heightZ) || 40;
+      dx = lx - entityX;
+      dy = ly - entityY;
+      dz = (lz - centerZ) * 0.55;
+      const dist = Math.hypot(dx, dy, dz);
+      const rad = Math.max(24, Number(l.radius) || 220);
+      if (dist >= rad * 1.35) continue;
+      // Smooth inverse-square + soft windowing (Unreal/Cycles inspired) so light wraps gracefully with distance
+      const softR = Math.max(16, (Number(l.sourceRadius) || 18) * 2.4 + rad * 0.34);
+      const invSq = 1 / (1 + (dist / softR) * (dist / softR));
+      const win = Math.max(0, 1 - Math.pow(dist / (rad * 1.35), 3));
+      w = l.intensity * mod * invSq * win * mat.tintWeight * 0.85 * exposure;
+      if (dist > 0.001) {
+        dx /= dist;
+        dy /= dist;
+        dz /= dist;
+      } else {
+        dx = 0; dy = -0.3; dz = 0.9;
+      }
+    }
+    if (w <= 0.003) continue;
+
+    // Distribute irradiance into directional hemispheres relative to the camera-facing sprite
+    const backFac = Math.max(0, -dy) * 0.88 + Math.max(0, dz) * 0.38;
+    const frontFac = Math.max(0, dy) * 0.72 + Math.max(0, dz) * 0.16;
+    const leftFac = Math.max(0, -dx);
+    const rightFac = Math.max(0, dx);
+    const lowFac = (l.heightZ !== undefined && l.heightZ < 24) ? 0.88 : (l.floorSpill ? 0.52 : 0.22);
+
+    accumulateLitChannel(env.backTop, lr, lg, lb, w * (isSky ? 0.92 : (0.18 + backFac * 1.05)));
+    accumulateLitChannel(env.leftWrap, lr, lg, lb, w * (0.10 + leftFac * 1.15));
+    accumulateLitChannel(env.rightWrap, lr, lg, lb, w * (0.10 + rightFac * 1.15));
+    accumulateLitChannel(env.bottomBounce, lr, lg, lb, w * lowFac * (0.45 + Math.max(0, Math.abs(dx) * 0.45)));
+    accumulateLitChannel(env.frontFill, lr, lg, lb, w * frontFac * 0.42);
+    // Core scatter softly tints mid-torso/cloak folds without obscuring glyph strokes
+    accumulateLitChannel(env.coreGlow, lr, lg, lb, w * (isSky ? 0.14 : (0.28 + backFac * 0.22)));
+
+    env.totalEnergy += w;
+    if (backFac > 0.35) env.backStrength += w * backFac;
+    if (w > bestE) {
+      bestE = w;
+      domR = lr; domG = lg; domB = lb;
+    }
+  }
+
+  finalizeLitChannel(env.backTop, Number(opts?.maxBackAlpha) || 0.56);
+  finalizeLitChannel(env.leftWrap, Number(opts?.maxSideAlpha) || 0.52);
+  finalizeLitChannel(env.rightWrap, Number(opts?.maxSideAlpha) || 0.52);
+  finalizeLitChannel(env.bottomBounce, Number(opts?.maxBounceAlpha) || 0.40);
+  finalizeLitChannel(env.frontFill, Number(opts?.maxFillAlpha) || 0.26);
+  finalizeLitChannel(env.coreGlow, Number(opts?.maxCoreAlpha) || 0.24);
+  env.dominantR = domR;
+  env.dominantG = domG;
+  env.dominantB = domB;
+  return env;
+}
+
+/**
+ * Pixel-tight silhouette-clipped directional sprite light-wrap & backscatter pass.
+ * Draws smooth directional gradients STRICTLY inside the sprite's exact alpha silhouette
+ * via a pooled offscreen canvas (source-in -> screen), preserving 100% of internal ASCII detail
+ * while making heroes, bosses, and mobs visibly bask in surrounding glow.
+ * Zero ctx.filter, zero shadowBlur, zero per-frame canvas allocations.
+ */
+export function drawPhysicallyLitSpriteOverlay(ctx, spriteCanvas, dx, dy, dw, dh, lightEnv, opts = null) {
+  if (!ctx || !spriteCanvas || !lightEnv || lightEnv.totalEnergy <= 0.015) return false;
+  const w = Math.max(4, Math.ceil(dw));
+  const h = Math.max(4, Math.ceil(dh));
+  const sCtx = ensureSpriteLitScratch(w, h);
+  const eCtx = ensureSpriteErodeScratch(w, h);
+  if (!sCtx) return false;
+
+  const strength = opts?.strength !== undefined ? Number(opts.strength) : 1.0;
+  const minDim = Math.min(w, h);
+  const r1 = Math.max(3, Math.round(minDim * 0.040));
+  const d2 = Math.max(3, Math.round(minDim * 0.048));
+  const d3 = Math.max(4, Math.round(minDim * 0.056));
+
+  // 0. True Volumetric Core Self-Shadowing Pass (eroded inward away from lit rim, composited via 'multiply')
+  // Darkens the silhouette interior (back spine / torso core away from portal & lantern edge catch)
+  // so outer rim light genuinely sculpts 3D form rather than flattening Happi into a bright cutout.
+  const selfShadowAlpha = Math.max(0, Math.min(0.72, Number(opts?.selfShadowAlpha) || 0));
+  if (selfShadowAlpha > 0.015 && eCtx && _spriteErodeScratch) {
+    const ssRgb = Array.isArray(opts?.selfShadowRgb) && opts.selfShadowRgb.length >= 3
+      ? opts.selfShadowRgb
+      : [10, 16, 32];
+    eCtx.save();
+    eCtx.setTransform(1, 0, 0, 1, 0, 0);
+    eCtx.clearRect(0, 0, w, h);
+
+    // Seal 1px internal ASCII glyph gaps so core shadow respects outer body mass cleanly
+    eCtx.globalCompositeOperation = 'source-over';
+    eCtx.globalAlpha = 1;
+    eCtx.drawImage(spriteCanvas, 0, 0, w, h);
+    eCtx.drawImage(spriteCanvas, -1, 0, w, h);
+    eCtx.drawImage(spriteCanvas, 1, 0, w, h);
+    eCtx.drawImage(spriteCanvas, 0, -1, w, h);
+    eCtx.drawImage(spriteCanvas, 0, 1, w, h);
+
+    // Erode inward past outer lit rim (r1 + d2) so rim edges stay 100% un-darkened
+    const rimIn = r1 + Math.max(2, Math.round(d2 * 0.72));
+    const rimDiag = Math.max(1, Math.round(rimIn * 0.707));
+    eCtx.globalCompositeOperation = 'destination-in';
+    eCtx.drawImage(spriteCanvas, -rimIn, 0, w, h);
+    eCtx.drawImage(spriteCanvas,  rimIn, 0, w, h);
+    eCtx.drawImage(spriteCanvas, 0, -rimIn, w, h);
+    eCtx.drawImage(spriteCanvas, 0,  rimIn, w, h);
+    eCtx.drawImage(spriteCanvas, -rimDiag, -rimDiag, w, h);
+    eCtx.drawImage(spriteCanvas,  rimDiag, -rimDiag, w, h);
+    eCtx.drawImage(spriteCanvas, -rimDiag,  rimDiag, w, h);
+    eCtx.drawImage(spriteCanvas,  rimDiag,  rimDiag, w, h);
+
+    // Fill eroded core with vertical shading gradient (soft crown, deeper spine/lower folds)
+    eCtx.globalCompositeOperation = 'source-in';
+    const gShadow = eCtx.createLinearGradient(0, h * 0.08, 0, h * 0.92);
+    gShadow.addColorStop(0.0, `rgba(${ssRgb[0]},${ssRgb[1]},${ssRgb[2]},0.36)`);
+    gShadow.addColorStop(0.28, `rgba(${ssRgb[0]},${ssRgb[1]},${ssRgb[2]},0.92)`);
+    gShadow.addColorStop(0.76, `rgba(${ssRgb[0]},${ssRgb[1]},${ssRgb[2]},1.00)`);
+    gShadow.addColorStop(1.0, `rgba(${ssRgb[0]},${ssRgb[1]},${ssRgb[2]},0.84)`);
+    eCtx.fillStyle = gShadow;
+    eCtx.fillRect(0, 0, w, h);
+    eCtx.restore();
+
+    ctx.save();
+    const prevComp0 = ctx.globalCompositeOperation;
+    const prevAlpha0 = ctx.globalAlpha;
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = selfShadowAlpha;
+    ctx.drawImage(_spriteErodeScratch, 0, 0, w, h, dx, dy, dw, dh);
+    ctx.globalCompositeOperation = prevComp0;
+    ctx.globalAlpha = prevAlpha0;
+    ctx.restore();
+  }
+
+  const bt = lightEnv.backTop;
+  const lw = lightEnv.leftWrap;
+  const rw = lightEnv.rightWrap;
+  const bb = lightEnv.bottomBounce;
+  const cg = lightEnv.coreGlow;
+  const ff = lightEnv.frontFill;
+
+  sCtx.save();
+  sCtx.setTransform(1, 0, 0, 1, 0, 0);
+  sCtx.clearRect(0, 0, w, h);
+
+  // 1. Seed silhouette mask from exact rendered frame
+  sCtx.globalCompositeOperation = 'source-over';
+  sCtx.globalAlpha = 1;
+  sCtx.drawImage(spriteCanvas, 0, 0, w, h);
+
+  // 2. Clip all directional light-transport gradients strictly to the sprite's exact pixel silhouette
+  sCtx.globalCompositeOperation = 'source-in';
+
+  // Restrained ambient core bounce (eroded near-zero at torso center so silhouette light tapers smoothly)
+  if (cg.alpha > 0.01) {
+    sCtx.fillStyle = `rgba(${cg.r},${cg.g},${cg.b},${Math.min(0.18, cg.alpha * 0.50 * strength).toFixed(3)})`;
+    sCtx.fillRect(0, 0, w, h);
+  }
+
+  // Overhead / Backlit Fresnel edge graze (wraps crown & shoulders cleanly along top contour)
+  if (bt.alpha > 0.01) {
+    const gTop = sCtx.createLinearGradient(0, 0, 0, h * 0.60);
+    gTop.addColorStop(0.0, `rgba(${bt.r},${bt.g},${bt.b},${Math.min(0.96, bt.alpha * 1.32 * strength).toFixed(3)})`);
+    gTop.addColorStop(0.40, `rgba(${bt.r},${bt.g},${bt.b},${Math.min(0.60, bt.alpha * 0.78 * strength).toFixed(3)})`);
+    gTop.addColorStop(0.80, `rgba(${bt.r},${bt.g},${bt.b},${Math.min(0.22, bt.alpha * 0.30 * strength).toFixed(3)})`);
+    gTop.addColorStop(1.0, `rgba(${bt.r},${bt.g},${bt.b},0)`);
+    sCtx.fillStyle = gTop;
+    sCtx.fillRect(0, 0, w, h * 0.62);
+  }
+
+  // Left-side directional edge wrap (flanking lantern / brazier grazing outer left contour)
+  if (lw.alpha > 0.01) {
+    const gL = sCtx.createLinearGradient(0, h * 0.16, w * 0.50, h * 0.48);
+    gL.addColorStop(0.0, `rgba(${lw.r},${lw.g},${lw.b},${Math.min(0.96, lw.alpha * 1.30 * strength).toFixed(3)})`);
+    gL.addColorStop(0.45, `rgba(${lw.r},${lw.g},${lw.b},${Math.min(0.48, lw.alpha * 0.64 * strength).toFixed(3)})`);
+    gL.addColorStop(1.0, `rgba(${lw.r},${lw.g},${lw.b},0)`);
+    sCtx.fillStyle = gL;
+    sCtx.fillRect(0, 0, w * 0.52, h);
+  }
+
+  // Right-side directional edge wrap
+  if (rw.alpha > 0.01) {
+    const gR = sCtx.createLinearGradient(w, h * 0.16, w * 0.50, h * 0.48);
+    gR.addColorStop(0.0, `rgba(${rw.r},${rw.g},${rw.b},${Math.min(0.96, rw.alpha * 1.30 * strength).toFixed(3)})`);
+    gR.addColorStop(0.45, `rgba(${rw.r},${rw.g},${rw.b},${Math.min(0.48, rw.alpha * 0.64 * strength).toFixed(3)})`);
+    gR.addColorStop(1.0, `rgba(${rw.r},${rw.g},${rw.b},0)`);
+    sCtx.fillStyle = gR;
+    sCtx.fillRect(w * 0.48, 0, w * 0.52, h);
+  }
+
+  // Ground-bounce warmth rising softly across boots & lower cloak hem
+  if (bb.alpha > 0.01) {
+    const gBot = sCtx.createLinearGradient(0, h, 0, h * 0.68);
+    gBot.addColorStop(0.0, `rgba(${bb.r},${bb.g},${bb.b},${Math.min(0.72, bb.alpha * 1.08 * strength).toFixed(3)})`);
+    gBot.addColorStop(0.48, `rgba(${bb.r},${bb.g},${bb.b},${Math.min(0.30, bb.alpha * 0.45 * strength).toFixed(3)})`);
+    gBot.addColorStop(1.0, `rgba(${bb.r},${bb.g},${bb.b},0)`);
+    sCtx.fillStyle = gBot;
+    sCtx.fillRect(0, h * 0.66, w, h * 0.34);
+  }
+
+  if (ff.alpha > 0.01) {
+    sCtx.fillStyle = `rgba(${ff.r},${ff.g},${ff.b},${Math.min(0.12, ff.alpha * 0.22 * strength).toFixed(3)})`;
+    sCtx.fillRect(w * 0.16, h * 0.12, w * 0.68, h * 0.68);
+  }
+
+  // 3. Smooth Contour-Inward Taper Mask via Morphological Silhouette Erosion (ZERO ctx.filter / ZERO shadowBlur!)
+  // Outer perimeter (0..r1 px) stays at 100% directional glow, feathering naturally through r2 & r3 down to ~3% at deep spine.
+  if (eCtx && _spriteErodeScratch) {
+    eCtx.save();
+    eCtx.setTransform(1, 0, 0, 1, 0, 0);
+    eCtx.clearRect(0, 0, w, h);
+
+    // Seal 1px internal ASCII stroke pinholes so erosion tracks ONLY the true outer contour
+    eCtx.globalCompositeOperation = 'source-over';
+    eCtx.globalAlpha = 1;
+    eCtx.drawImage(spriteCanvas, 0, 0, w, h);
+    eCtx.drawImage(spriteCanvas, -1, 0, w, h);
+    eCtx.drawImage(spriteCanvas, 1, 0, w, h);
+    eCtx.drawImage(spriteCanvas, 0, -1, w, h);
+    eCtx.drawImage(spriteCanvas, 0, 1, w, h);
+
+    // Ring 1 erosion (depth > r1 inside silhouette): feather down to ~60% (outer rim stays 100%)
+    eCtx.globalCompositeOperation = 'destination-in';
+    const e1 = r1 + 1;
+    const d1Diag = Math.max(1, Math.round(e1 * 0.707));
+    eCtx.drawImage(spriteCanvas, -e1, 0, w, h);
+    eCtx.drawImage(spriteCanvas,  e1, 0, w, h);
+    eCtx.drawImage(spriteCanvas, 0, -e1, w, h);
+    eCtx.drawImage(spriteCanvas, 0,  e1, w, h);
+    eCtx.drawImage(spriteCanvas, -d1Diag, -d1Diag, w, h);
+    eCtx.drawImage(spriteCanvas,  d1Diag, -d1Diag, w, h);
+    eCtx.drawImage(spriteCanvas, -d1Diag,  d1Diag, w, h);
+    eCtx.drawImage(spriteCanvas,  d1Diag,  d1Diag, w, h);
+
+    sCtx.globalCompositeOperation = 'destination-out';
+    sCtx.globalAlpha = 0.40;
+    sCtx.drawImage(_spriteErodeScratch, 0, 0, w, h, 0, 0, w, h);
+
+    // Ring 2 erosion (depth > r1 + d2 inside silhouette): feather down to ~24%
+    eCtx.globalCompositeOperation = 'destination-in';
+    eCtx.globalAlpha = 1;
+    eCtx.drawImage(_spriteErodeScratch, -d2, 0, w, h, 0, 0, w, h);
+    eCtx.drawImage(_spriteErodeScratch,  d2, 0, w, h, 0, 0, w, h);
+    eCtx.drawImage(_spriteErodeScratch, 0, -d2, w, h, 0, 0, w, h);
+    eCtx.drawImage(_spriteErodeScratch, 0,  d2, w, h, 0, 0, w, h);
+
+    sCtx.globalCompositeOperation = 'destination-out';
+    sCtx.globalAlpha = 0.60;
+    sCtx.drawImage(_spriteErodeScratch, 0, 0, w, h, 0, 0, w, h);
+
+    // Ring 3 erosion (depth > r1 + d2 + d3 deep torso spine): drop down to ~3%
+    eCtx.globalCompositeOperation = 'destination-in';
+    eCtx.globalAlpha = 1;
+    eCtx.drawImage(_spriteErodeScratch, -d3, 0, w, h, 0, 0, w, h);
+    eCtx.drawImage(_spriteErodeScratch,  d3, 0, w, h, 0, 0, w, h);
+    eCtx.drawImage(_spriteErodeScratch, 0, -d3, w, h, 0, 0, w, h);
+    eCtx.drawImage(_spriteErodeScratch, 0,  d3, w, h, 0, 0, w, h);
+
+    sCtx.globalCompositeOperation = 'destination-out';
+    sCtx.globalAlpha = 0.84;
+    sCtx.drawImage(_spriteErodeScratch, 0, 0, w, h, 0, 0, w, h);
+
+    eCtx.restore();
+  }
+
+  sCtx.restore();
+
+  // 4. Composite smoothly tapered outer-edge light-wrap over core-shaded base sprite
+  ctx.save();
+  const prevComp = ctx.globalCompositeOperation;
+  const prevAlpha = ctx.globalAlpha;
+  ctx.globalCompositeOperation = opts?.blendMode || 'screen';
+  ctx.globalAlpha = Math.max(0.08, Math.min(0.86, opts?.compositeAlpha !== undefined ? Number(opts.compositeAlpha) : 0.62));
+  ctx.drawImage(_spriteLitScratch, 0, 0, w, h, dx, dy, dw, dh);
+  ctx.globalCompositeOperation = prevComp;
+  ctx.globalAlpha = prevAlpha;
+  ctx.restore();
+  return true;
+}
+

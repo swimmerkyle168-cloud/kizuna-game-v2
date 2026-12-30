@@ -732,7 +732,11 @@ export function drawSandboxCalibrationOverlay(ctx, frameInfo, overlayState = {})
   ctx.strokeStyle = snapshot.contact.hit ? '#ef4444' : '#34d399';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.ellipse(hX, hY, hRx, hRy, 0, 0, Math.PI * 2);
+  if (typeof ctx.ellipse === 'function') {
+    ctx.ellipse(hX, hY, hRx, hRy, 0, 0, Math.PI * 2);
+  } else if (typeof ctx.arc === 'function') {
+    ctx.arc(hX, hY, hRx, 0, Math.PI * 2);
+  }
   ctx.stroke();
 
   ctx.strokeStyle = snapshot.contact.hit ? 'rgba(239, 68, 68, 0.85)' : 'rgba(52, 211, 153, 0.78)';

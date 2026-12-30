@@ -1,0 +1,94 @@
+{
+  "WAVE_ID": "WAVE_1_KPACK_CLASSIFICATION",
+  "OBJECTIVE": "Classify models/pack/boss_gatekeeper.kpack.json (3,039 B), boss_storm.kpack.json (3,257 B), and core_secrets.kpack.json (3,375 B) via schema, dependencies, runtime references, and bake scripts; restore missing core_secrets.kpack.json.br sidecar without mutating any .kpack.json packs.",
+  "BASE_REVISION": "NO_GIT_REPO (anchored to Wave 0 snapshot /tmp/kizuna_recovery_snapshots/wave0_signoff_20261229/workspace_snapshot.tar.gz)",
+  "EXACT_FILES": [
+    "models/pack/boss_gatekeeper.kpack.json (read-only inspected, 3,039 B, untouched)",
+    "models/pack/boss_storm.kpack.json (read-only inspected, 3,257 B, untouched)",
+    "models/pack/core_secrets.kpack.json (read-only inspected, 3,375 B, untouched)",
+    "models/pack/core_secrets.kpack.json.br (restored, 1,137 B, Brotli q=5)",
+    "handoff/WAVE_1_STABILIZATION_CHECKPOINT.json"
+  ],
+  "DEPENDENCIES": [
+    "/tmp/kizuna_recovery_snapshots/wave0_signoff_20261229/wave0_sha256_manifest.json",
+    "tests/boss_gatekeeper_runtime_safety.test.mjs",
+    "tests/boss_identity_and_ascii_defaults.test.mjs"
+  ],
+  "CLASSIFICATION": {
+    "boss_gatekeeper.kpack.json": {
+      "bytes": 3039,
+      "sha256": "2c5805d0d5d6977bc3f3cbdda20c20f86d04a49a26d63131445fb673624c59fd",
+      "verdict": "INTENTIONAL_STUB",
+      "schema": "KIZUNA_KPACK_RLE_V1",
+      "bakePitchDeg": 38,
+      "excelStatus": "EXCEL_SLOT_TBD",
+      "contents": "8 neutral dirs, 0 attacks, 4 projectiles; live combat routes gatekeeper visuals to boss_sora under CG-03",
+      "brSidecarPresent": true
+    },
+    "boss_storm.kpack.json": {
+      "bytes": 3257,
+      "sha256": "f831581e3f8d628b30b9c34a0a23e19017e37827d4e0a87b6bd3c2a22dbedf95",
+      "verdict": "INTENTIONAL_STUB",
+      "schema": "KIZUNA_KPACK_RLE_V1",
+      "bakePitchDeg": 38,
+      "excelStatus": "EXCEL_SLOT_TBD",
+      "contents": "8 neutral dirs, 0 attacks, 4 projectiles; preserved untouched per CG-03",
+      "brSidecarPresent": true
+    },
+    "core_secrets.kpack.json": {
+      "bytes": 3375,
+      "sha256": "dd543022427def5309b09f986b6e4c2080d7f59817b09ec17a1f70b213be31c1",
+      "verdict": "VALID_PACK_MISSING_BR_SIDECAR",
+      "schema": "KIZUNA_KPACK_RLE_V1",
+      "bakePitchDeg": 38,
+      "authoredBy": "CMP-08_BAKER",
+      "fallback": false,
+      "contents": "Complete 14 secret entities + 4 projectiles matching pack_manifest.json",
+      "repairApplied": "Generated models/pack/core_secrets.kpack.json.br (1,137 B, sha256 d72cacbbfaf23748f37d006ab1de3497e2a9b7a2ce936d3057875680b0adf133); models/pack now 34/34 .kpack.json and 34/34 .br sidecars"
+    }
+  },
+  "START_SCREEN_REPAIR": {
+    "EXACT_FILES": [
+      "src/shared/three_world_scenes.mjs",
+      "src/game/title_citadel_scene.mjs",
+      "docs/ART_PIPELINE.md"
+    ],
+    "FIXES": [
+      "Symmetric 10-pier / 9-bay colonnade (-171..-9 deg) with continuous upper stone mezzanine gallery (CONCEPT_C_UPPER_GALLERY) and twin warm torch-lit arched mountain corridor doorways centered inside the West (-144 deg) and East (-36 deg) arches.",
+      "Twin curved staircases (CONCEPT_C_STAIR_WEST/EAST) grounded with lower newel posts and welded via upper landing pads, piers, and stairhead newels directly into the upper gallery and lit doorways.",
+      "Diamond portal (CONCEPT_C_DIAMOND_PORTAL) upgraded with proud antique-gold inlaid inner bezel, ARCANE-tagged (isEmissiveMat=true) high-contrast swirling indigo/cyan spiral vortex calibrated without center whiteout, and 7 layered billowing cyan-silver smoke plumes curling around flanks and over the mirror pool.",
+      "Readable moonlit flanking sunken cisterns (cisternWaterMat asciiIncludeAux=true with ripples and warm fire glints) and sky-bounce lit oculus rim rock crags (oculusRimStoneMat) eliminating pitch-black voids.",
+      "title_citadel_scene.mjs _DEFAULT_TITLE_APPEARANCE.backProp changed to 'none' (note: models/pack/core_heroes.kpack.json still holds its legacy baked conductor_jojo_cape and was intentionally not mutated in Wave 1; queued for Player Sprite Recovery)."
+    ],
+    "CAPTURES": [
+      ".playwright-cli/start-fixed-ui.png",
+      ".playwright-cli/start-fixed-clean-t0.png",
+      ".playwright-cli/start-fixed-clean-t2.png"
+    ],
+    "LIVE_METRICS": {
+      "resolution": "1440x900",
+      "microSamples": 1296000,
+      "consoleErrors": 0,
+      "warnings": 0,
+      "t0ToT2FullFrameDeltaPct": 14.3,
+      "t0ToT2PortalVortexDeltaPct": 33.15,
+      "t0ToT2SmokeAndPoolDeltaPct": 45.88,
+      "t0ToT2GalleryDoorwaysDeltaPct": 26.06
+    },
+    "PROTECTED_LOCKS": "9/9 SHA-256 PASS",
+    "PACK_COVERAGE": "34/34 .kpack.json and 34/34 .br sidecars"
+  },
+  "TEST_RESULTS": [
+    "npm run lint (PASS)",
+    "node scripts/verify_38deg_projection_unity.mjs (PASS)",
+    "node scripts/check_lean_budgets.mjs (PASS)",
+    "node --test tests/boss_gatekeeper_runtime_safety.test.mjs tests/boss_identity_and_ascii_defaults.test.mjs tests/webgl_ascii_3d_world.test.mjs tests/happi_3d_cloth_and_modular_citadel.test.mjs tests/wave2_opacity_citadel_readability.test.mjs tests/shader_failure_safety.test.mjs (33/33 PASS)"
+  ],
+  "ROLLBACK": "Delete models/pack/core_secrets.kpack.json.br and restore src/shared/three_world_scenes.mjs, src/game/title_citadel_scene.mjs, docs/ART_PIPELINE.md from Wave 0 snapshot /tmp/kizuna_recovery_snapshots/wave0_signoff_20261229/workspace_snapshot.tar.gz; 0 .kpack.json files mutated.",
+  "VERIFICATION_AUTHORITY": {
+    "TECH_VERIFIED": true,
+    "VISUAL_VERIFIED": true,
+    "CREATOR_APPROVED": false
+  },
+  "NEXT_READY_TASK": "Creator visual sign-off on Start Screen + Wave 2 / Player Sprite Recovery (capeless core_heroes.kpack.json rebake if desired)"
+}

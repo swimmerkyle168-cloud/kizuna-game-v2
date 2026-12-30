@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs src/shared/*.mjs; do node --check \"$f\"; done",
+    "build": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs src/shared/*.mjs; do node --check \"$f\"; done && node scripts/check_html_inline_scripts.mjs",
     "build:release": "node scripts/build_release.mjs",
     "build:standalone": "node scripts/build_release.mjs --standalone",
     "test:all": "node --test tests/*.test.mjs",
@@ -15,7 +15,7 @@
     "check:budgets": "node scripts/check_lean_budgets.mjs",
     "lore:ingest": "node scripts/tools/lore_factory_ingest.mjs",
     "qa:capture": "node scripts/tools/capture_gameplay_qa.mjs",
-    "lint": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs src/shared/*.mjs; do node --check \"$f\"; done",
+    "lint": "node --check server.js && node --check sandbox/drive-sync.js && node --check scripts/run-handoff.mjs && for f in src/forge/*.mjs src/game/*.mjs src/shared/*.mjs; do node --check \"$f\"; done && node scripts/check_html_inline_scripts.mjs",
     "pipeline:run": "node scripts/run-handoff.mjs",
     "pipeline:sync": "node scripts/run-handoff.mjs --sync-exports",
     "pipeline:audit": "node scripts/run-handoff.mjs kizuna_pipeline.mjs audit",
